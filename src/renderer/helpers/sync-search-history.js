@@ -170,11 +170,13 @@ export function createSearchHistorySyncMarks(storage) {
   // Without a working storage, the marks stay in this window until it closes.
   /** @type {Record<string, SearchHistorySyncMarks>} */
   let unsaved = {}
+  // Set while the storage refuses writes, so reads include the refused ones
+  let writeFailed = false
 
   /** @returns {Record<string, SearchHistorySyncMarks>} */
   function readAll() {
     try {
-      const saved = storage ? JSON.parse(storage.getItem(MARKS_STORAGE_KEY) ?? '{}') : unsaved
+      const saved = storage && !writeFailed ? JSON.parse(storage.getItem(MARKS_STORAGE_KEY) ?? '{}') : unsaved
       return isRecord(saved) ? saved : {}
     } catch {
       return unsaved
@@ -187,7 +189,10 @@ export function createSearchHistorySyncMarks(storage) {
     try {
       if (Object.keys(all).length === 0) storage?.removeItem(MARKS_STORAGE_KEY)
       else storage?.setItem(MARKS_STORAGE_KEY, JSON.stringify(all))
-    } catch {}
+      writeFailed = false
+    } catch {
+      writeFailed = true
+    }
   }
 
   // A `searchHistoryMarksScope`, so never an inherited property's name

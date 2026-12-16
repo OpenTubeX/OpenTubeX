@@ -1521,7 +1521,7 @@ Settings:
     Clear Channel Index Confirmation: Kaydedilen kanallar temizlensin mi?
     Channel Index Effect: Kanal sayfaları artık çevrim dışı açılamayacak ve komut paleti, aboneliklerinizin videoları yeniden kaydedilene kadar onları bulamayacak. Abonelikleriniz değiştirilmeyecek.
     Comment Pins: Sabitlenen yorumlar
-    Comment Pins Description: Videolarda ve gönderilerde sabitlediğiniz yorumlar ve YouTube artık döndürmediğinde de gösterilmeye devam eden kopyaları.
+    Comment Pins Description: Videolarda ve gönderilerde sabitlediğiniz yorumlar.
   Subscription Settings:
     Advanced: Gelişmiş
     Pin Header While Scrolling: "Kaydırırken Sayfa Başlığını Sabitle"

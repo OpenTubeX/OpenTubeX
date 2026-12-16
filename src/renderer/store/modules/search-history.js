@@ -1,6 +1,6 @@
 import { toRaw } from 'vue'
 import { MIXED_SEARCH_HISTORY_ENTRIES_DISPLAY_LIMIT } from '../../../constants'
-import { DBSearchHistoryHandlers, getDataScope } from '../../../datastores/handlers/index'
+import { DBSearchHistoryHandlers, getDataScope, withDataScope } from '../../../datastores/handlers/index'
 import { getRetentionCutoff } from '../../../history'
 import { searchHistoryMarksScope, searchHistorySyncMarks } from '../../helpers/sync-search-history'
 import {
@@ -116,24 +116,32 @@ const actions = {
     const entry = state.searchHistoryEntries.find(entry => entry._id === _id)
     // Sync removes it on the other devices too. The mark comes first, so a
     // sync that runs before the removal finishes cannot bring the search back.
-    const scope = searchHistoryMarksScope(rootState.settings, getDataScope())
+    // Both go to the profile shown now, even if another one is shown meanwhile.
+    const dataScope = getDataScope()
+    const scope = searchHistoryMarksScope(rootState.settings, dataScope)
     try {
       if (entry && rootGetters.getSyncServerSyncSearchHistory) {
-        await searchHistorySyncMarks.remove(scope, getSearchHistoryEntryKeyFromEntry(entry))
+        // Later than the search, also when the clock went back since
+        await searchHistorySyncMarks.remove(scope, getSearchHistoryEntryKeyFromEntry(entry), Math.max(Date.now(), entry.lastUpdatedAt + 1))
       }
-      await DBSearchHistoryHandlers.delete(_id)
-      commit('removeSearchHistoryEntryFromList', _id)
+      await withDataScope(dataScope, () => DBSearchHistoryHandlers.delete(_id))
+      if (getDataScope() === dataScope) commit('removeSearchHistoryEntryFromList', _id)
     } catch (errMessage) {
       console.error(errMessage)
     }
   },
 
-  async removeAllSearchHistoryEntries({ commit, rootGetters, rootState }) {
-    const scope = searchHistoryMarksScope(rootState.settings, getDataScope())
+  async removeAllSearchHistoryEntries({ commit, rootGetters, rootState, state }) {
+    const dataScope = getDataScope()
+    const scope = searchHistoryMarksScope(rootState.settings, dataScope)
     try {
-      if (rootGetters.getSyncServerSyncSearchHistory) await searchHistorySyncMarks.clear(scope)
-      await DBSearchHistoryHandlers.deleteAll()
-      commit('setSearchHistoryEntries', [])
+      if (rootGetters.getSyncServerSyncSearchHistory) {
+        // Later than every search shown, also when the clock went back since
+        const newest = state.searchHistoryEntries.reduce((at, entry) => Math.max(at, entry.lastUpdatedAt + 1), 0)
+        await searchHistorySyncMarks.clear(scope, Math.max(Date.now(), newest))
+      }
+      await withDataScope(dataScope, () => DBSearchHistoryHandlers.deleteAll())
+      if (getDataScope() === dataScope) commit('setSearchHistoryEntries', [])
       return true
     } catch (errMessage) {
       console.error(errMessage)

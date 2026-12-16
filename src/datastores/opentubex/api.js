@@ -290,7 +290,8 @@ export const commentPins = defineDatastoreApi('comment pins', {
     broadcast: (_args, changed) => changed.length > 0 ? upsert(changed) : null,
   },
   removeProfile: {
-    validate: ([profileId]) => check(typeof profileId === 'string' && profileId !== '', 'invalid profile ID'),
+    validate: ([profileId, profileIds = []]) => check(typeof profileId === 'string' && profileId !== '' &&
+      Array.isArray(profileIds) && profileIds.every((/** @type {unknown} */ id) => typeof id === 'string'), 'invalid profile ID'),
     broadcast: (_args, changed) => changed.length > 0 ? upsert(changed) : null,
   },
   deleteAll: {

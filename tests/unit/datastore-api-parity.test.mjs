@@ -477,6 +477,7 @@ const recorded = {
     ],
     removeProfile: [
       { name: 'refuses a missing profile ID', args: [''], rejects: /^invalid profile ID$/ },
+      { name: 'refuses other profiles that are no IDs', args: ['main', [1]], rejects: /^invalid profile ID$/ },
       {
         name: 'sends the unpinned records',
         args: ['main'],

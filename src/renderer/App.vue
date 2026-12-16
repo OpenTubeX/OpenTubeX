@@ -1201,7 +1201,9 @@ onMounted(async () => {
       ? dataScopeReady.then(() => store.dispatch('grabSearchHistoryEntries'))
       : null
     // Older versions kept the pins in the local storage. Sync waits for them.
-    const commentPinsReady = profilesReady.then(() => migrateLegacyCommentPins(store.getters.getProfileList), () => {})
+    // Without the profiles, separate profiles' pins can't find their data, so
+    // they stay where they are until a later start reads the profiles.
+    const commentPinsReady = profilesReady.then(profiles => profiles === null ? undefined : migrateLegacyCommentPins(store.getters.getProfileList), () => {})
     await Promise.all([initialLibraryReady, capacitorIntegrationsReady])
     // A launch link may have opened a page that shows what startup deferred,
     // including another one while those reads ran.

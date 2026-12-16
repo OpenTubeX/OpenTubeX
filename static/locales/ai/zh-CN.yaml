@@ -1521,7 +1521,7 @@ Settings:
     Clear Channel Index Confirmation: 要清除已保存的频道吗？
     Channel Index Effect: 频道页面将无法再离线打开，命令面板在这些视频重新保存之前也找不到你订阅的视频。你的订阅不会改变。
     Comment Pins: 已置顶的评论
-    Comment Pins Description: 你在视频和帖子中置顶的评论，以及在 YouTube 不再返回它们时仍会显示的副本。
+    Comment Pins Description: 你在视频和帖子中置顶的评论。
   Subscription Settings:
     Advanced: 高级
     Pin Header While Scrolling: "滚动时固定页面标题栏"

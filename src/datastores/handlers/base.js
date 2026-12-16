@@ -11,8 +11,8 @@ import { getSecretCipher } from '../secretCipher'
 import { decodeSettings, encodeSetting, migrateSecretSettings } from '../secretSettings'
 import { MAIN_PROFILE_ID, PlaylistVideoAddResult } from '../../constants'
 import { capHistoryDescription, hasReachedWatchedThreshold, mergeUndatedHistoryRecord, mergeTakeoutHistoryRecord, migrateLegacyHistoryRecord, newestUniqueHistoryRecords } from '../../history'
-import { getSearchHistoryEntryKeyFromEntry, mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt } from '../../search-history'
-import { changedCommentPinRecords, isProfileCommentPinKey, normalizeCommentPinRecord } from '../../commentPins.js'
+import { getSearchHistoryEntryKeyFromEntry, mergeSearchHistoryEntries, normalizeSearchHistoryEntry, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt } from '../../search-history'
+import { changedCommentPinRecords, commentPinKeyOwner, normalizeCommentPinRecord } from '../../commentPins.js'
 import { createRecommendationStore } from '../recommendations'
 import { createSyncSnapshotStore } from '../syncSnapshotStore.js'
 import { WATCH_STATS_MIGRATION_ID, findHistoricalAdjustment, findSearchHistory, findWatchStatsDays } from '../backupReaders.js'
@@ -1671,9 +1671,10 @@ class SearchHistory {
   static db = db
   /** When the history was last cleared, so a search made before it, such as a link that waited for its title, is not saved. */
   static clearedAt = -Infinity
-  /** When each query was last removed, for the same reason. */
-  static removedAt = new Map()
-  /** When each search was last removed in any window, by its key, for sync merges that read before. */
+  /**
+   * When each search was last removed, by its key, for the same reason and
+   * for sync merges that read the history before.
+   */
   static removedKeyAt = new Map()
 
   /**
@@ -1686,26 +1687,13 @@ class SearchHistory {
     return findSearchHistory(this.db.searchHistory)
   }
 
-  /**
-   * @param {string} key A `getSearchHistoryEntryKey`
-   * @returns {string | null} its query, or null for a key that is no search's
-   */
-  static keyQuery(key) {
-    try {
-      const parts = JSON.parse(key)
-      return Array.isArray(parts) && typeof parts[0] === 'string' ? parts[0] : null
-    } catch {
-      return null
-    }
-  }
-
   static upsert(searchHistoryEntry) {
     return this.runWrite(() => this._upsert(searchHistoryEntry))
   }
 
   /** @returns {Promise<object | null>} the saved entry, or null when the history was cleared or the entry removed after the search */
   static async _upsert(searchHistoryEntry) {
-    const removedAt = Math.max(this.clearedAt, this.removedAt.get(searchHistoryEntry.query) ?? -Infinity)
+    const removedAt = Math.max(this.clearedAt, this.removedKeyAt.get(getSearchHistoryEntryKeyFromEntry(normalizeSearchHistoryEntry(searchHistoryEntry))) ?? -Infinity)
     if (searchHistoryEntry.lastUpdatedAt < removedAt) return null
 
     // Separate queries, as SQLite looks up neither part of an $or by index
@@ -1748,10 +1736,7 @@ class SearchHistory {
       const removedAt = new Map(removals.map(({ key, at }) => [key, at]))
       // Link saves still waiting for their title must not bring removed searches back.
       this.clearedAt = Math.max(this.clearedAt, clearedAt)
-      for (const { key, at } of removals) {
-        const query = this.keyQuery(key)
-        if (query !== null) this.removedAt.set(query, Math.max(this.removedAt.get(query) ?? -Infinity, at))
-      }
+      for (const { key, at } of removals) this.removedKeyAt.set(key, Math.max(this.removedKeyAt.get(key) ?? -Infinity, at))
       const current = await this.db.searchHistory.findAsync({})
       const kept = current.filter(entry => {
         const lastUpdatedAt = entry.lastUpdatedAt
@@ -1777,10 +1762,7 @@ class SearchHistory {
     const removedAt = Date.now()
     return this.runWrite(async () => {
       const [entry] = await this.db.searchHistory.findAsync({ _id })
-      if (entry != null) {
-        this.removedAt.set(entry.query ?? entry._id, removedAt)
-        this.removedKeyAt.set(getSearchHistoryEntryKeyFromEntry(entry), removedAt)
-      }
+      if (entry != null) this.removedKeyAt.set(getSearchHistoryEntryKeyFromEntry(entry), removedAt)
       return this.db.searchHistory.removeAsync({ _id: _id })
     })
   }
@@ -1798,7 +1780,6 @@ class SearchHistory {
 
   static deleteAll() {
     this.clearedAt = Date.now()
-    this.removedAt.clear()
     this.removedKeyAt.clear()
     return this.runWrite(() => this.db.searchHistory.removeAsync({}, { multi: true }))
   }
@@ -1856,13 +1837,15 @@ class CommentPins {
    * Unpins the comments of a removed profile, also on the devices it syncs
    * with, as a record without pins that is newer than each saved one.
    * @param {string} profileId
+   * @param {string[]} profileIds The other profiles, whose IDs can start like this one's
    * @returns {Promise<object[]>} the records that changed
    */
-  static removeProfile(profileId) {
+  static removeProfile(profileId, profileIds = []) {
     return this.runWrite(async () => {
       const now = Date.now()
+      const ids = [profileId, ...profileIds]
       const removed = (await this.find())
-        .filter(record => isProfileCommentPinKey(record._id, profileId) && record.commentIds?.length > 0)
+        .filter(record => commentPinKeyOwner(record._id, ids) === profileId && record.commentIds?.length > 0)
         .map(({ _id, updatedAt }) => ({ _id, commentIds: [], commentSnapshots: [], updatedAt: Math.max(now, (updatedAt ?? 0) + 1) }))
       if (removed.length > 0) await this.db.commentPins.replaceManyAsync(removed)
       return removed
@@ -2506,7 +2489,6 @@ function createScopedHandlers(scope) {
       static db = scopedDb
       static runWrite = createSerialQueue()
       static clearedAt = -Infinity
-      static removedAt = new Map()
       static removedKeyAt = new Map()
     },
     commentPins: class extends CommentPins {

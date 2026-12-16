@@ -54,7 +54,7 @@ async function createDevice (t) {
     () => scope,
     (next, operation) => {
       const previous = scope
-      scope = next
+      scope = next ?? null
       try {
         return operation()
       } finally {
@@ -376,9 +376,11 @@ test('removing a profile unpins its comments, also for the devices it syncs with
   await device.saveCommentPins('kept:video:a', { commentIds: new Set(['b']), commentSnapshots: [] })
   // Pinned on a device whose clock is ahead
   await device.handlers.mergeImported([{ _id: 'removed:video:ahead', commentIds: ['c'], commentSnapshots: [], updatedAt: Date.now() + 60_000 }])
-  // A profile whose ID starts like the removed one keeps its pins.
+  // Profiles whose IDs start like the removed one keep their pins.
   await device.saveCommentPins('removed:other:video:a', { commentIds: new Set(['d']), commentSnapshots: [] })
-  await device.removeProfileCommentPins('removed')
+  await device.saveCommentPins('removed:video:video:b', { commentIds: new Set(['e']), commentSnapshots: [] })
+  await device.removeProfileCommentPins('removed', ['kept', 'removed:video'])
+  assert.deepEqual([...(await device.loadCommentPins('removed:video:video:b')).commentIds], ['e'])
   assert.deepEqual([...(await device.loadCommentPins('removed:video:ahead')).commentIds], [])
   assert.deepEqual([...(await device.loadCommentPins('removed:other:video:a')).commentIds], ['d'])
   assert.deepEqual([...(await device.loadCommentPins('removed:video:a')).commentIds], [])
@@ -405,6 +407,7 @@ test('devices with different copies of pins saved before they synced agree on on
   const merged = sharedPins.mergeCommentPins(phone, laptop)
   assert.deepEqual(sharedPins.mergeCommentPins(laptop, phone), merged)
   assert.deepEqual(sharedPins.mergeCommentPins(merged, phone), merged)
+  assert.deepEqual(sharedPins.mergeCommentPins(merged, laptop), merged)
   // Replies pinned on either device keep their copies.
   assert.deepEqual(merged[contentKey].commentSnapshots[0].replies.map(reply => reply.id), ['laptop-reply', 'phone-reply'])
 })

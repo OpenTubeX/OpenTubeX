@@ -1521,7 +1521,7 @@ Settings:
     Clear Channel Index Confirmation: Vill du rensa de sparade kanalerna?
     Channel Index Effect: Kanalsidor kan inte längre öppnas offline, och kommandopaletten hittar inte videorna från dina prenumerationer förrän de har sparats igen. Dina prenumerationer ändras inte.
     Comment Pins: Fästa kommentarer
-    Comment Pins Description: Kommentarer som du har fäst på videor och inlägg, med kopior som fortsätter att visas när YouTube inte längre returnerar dem.
+    Comment Pins Description: Kommentarer som du har fäst på videor och inlägg.
   Subscription Settings:
     Advanced: Avancerat
     Pin Header While Scrolling: "Fäst sidhuvudet vid rullning"

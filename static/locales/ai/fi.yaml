@@ -1521,7 +1521,7 @@ Settings:
     Clear Channel Index Confirmation: Tyhjennetäänkö tallennetut kanavat?
     Channel Index Effect: Kanavasivuja ei voi enää avata ilman verkkoyhteyttä, eikä komentopaletti löydä tilaustesi videoita ennen kuin ne on tallennettu uudelleen. Tilauksiasi ei muuteta.
     Comment Pins: Kiinnitetyt kommentit
-    Comment Pins Description: Videoihin ja julkaisuihin kiinnittämäsi kommentit sekä niiden kopiot, jotka näkyvät edelleen, kun YouTube ei enää palauta niitä.
+    Comment Pins Description: Videoihin ja julkaisuihin kiinnittämäsi kommentit.
   Subscription Settings:
     Advanced: Lisäasetukset
     Pin Header While Scrolling: "Kiinnitä sivun otsikkoalue vierittäessä"

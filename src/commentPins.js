@@ -193,7 +193,9 @@ function combineSnapshots(left, right) {
       byId.set(snapshot.id, snapshot)
       continue
     }
-    const [first, second] = compareText(JSON.stringify(snapshot), JSON.stringify(other)) > 0 ? [snapshot, other] : [other, snapshot]
+    // Replies combine on their own, so the combined copy keeps winning.
+    const withoutReplies = (/** @type {Record<string, any>} */ { replies: _, ...fields }) => JSON.stringify(fields)
+    const [first, second] = compareText(withoutReplies(snapshot), withoutReplies(other)) > 0 ? [snapshot, other] : [other, snapshot]
     byId.set(snapshot.id, { ...first, replies: combineSnapshots(first.replies, second.replies) })
   }
   return [...byId.values()].sort((a, b) => compareText(a.id, b.id))
@@ -250,6 +252,22 @@ export function mergeCommentPins(...values) {
  */
 export function isProfileCommentPinKey(key, profileId) {
   return key.startsWith(`${profileId}:video:`) || key.startsWith(`${profileId}:post:`)
+}
+
+/**
+ * The profile a `getCommentPinStorageKey` belongs to. Profile IDs can contain
+ * colons, so the longest one that fits owns it.
+ * @param {string} key
+ * @param {Iterable<string>} profileIds
+ * @returns {string | null}
+ */
+export function commentPinKeyOwner(key, profileIds) {
+  /** @type {string | null} */
+  let owner = null
+  for (const profileId of profileIds) {
+    if (isProfileCommentPinKey(key, profileId) && (owner === null || profileId.length > owner.length)) owner = profileId
+  }
+  return owner
 }
 
 /**

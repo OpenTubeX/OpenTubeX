@@ -1521,7 +1521,7 @@ Settings:
     Clear Channel Index Confirmation: Törli a mentett csatornákat?
     Channel Index Effect: A csatornaoldalak többé nem nyílnak meg offline, és a parancspaletta nem találja meg a feliratkozásaid videóit, amíg újra nem lesznek mentve. A feliratkozásaid nem változnak.
     Comment Pins: Kitűzött hozzászólások
-    Comment Pins Description: A videókhoz és bejegyzésekhez kitűzött hozzászólásaid, olyan másolatokkal, amelyek akkor is láthatók maradnak, ha a YouTube már nem adja vissza őket.
+    Comment Pins Description: A videókhoz és bejegyzésekhez kitűzött hozzászólásaid.
   Subscription Settings:
     Advanced: Speciális
     Pin Header While Scrolling: "Oldalfejléc rögzítése görgetéskor"

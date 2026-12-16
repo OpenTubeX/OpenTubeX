@@ -1521,7 +1521,7 @@ Settings:
     Clear Channel Index Confirmation: Vymazať uložené kanály?
     Channel Index Effect: Stránky kanálov sa už nebudú otvárať offline a paleta príkazov nenájde videá z vašich odberov, kým nebudú znova uložené. Vaše odbery sa nezmenia.
     Comment Pins: Pripnuté komentáre
-    Comment Pins Description: Komentáre, ktoré ste pripli k videám a príspevkom, s kópiami, ktoré zostanú zobrazené, aj keď ich YouTube už nevracia.
+    Comment Pins Description: Komentáre, ktoré ste pripli k videám a príspevkom.
   Subscription Settings:
     Advanced: Rozšírené
     Pin Header While Scrolling: "Pripnúť hlavičku stránky pri posúvaní"

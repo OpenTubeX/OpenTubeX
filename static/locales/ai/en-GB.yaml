@@ -1472,7 +1472,7 @@ Settings:
     Clear Channel Index Confirmation: Clear the saved channels?
     Channel Index Effect: Channel pages can no longer open offline, and the command palette won't find the videos of your subscriptions until they are saved again. Your subscriptions will not be changed.
     Comment Pins: Pinned comments
-    Comment Pins Description: Comments you pinned on videos and posts, with copies that stay shown when YouTube no longer returns them.
+    Comment Pins Description: Comments you pinned on videos and posts.
   Subscription Settings:
     Advanced: Advanced
     Pin Header While Scrolling: "Pin page header while scrolling"

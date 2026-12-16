@@ -1716,7 +1716,7 @@ Settings:
     Clear Channel Index Confirmation: 저장된 채널을 지우시겠습니까?
     Channel Index Effect: 채널 페이지를 더 이상 오프라인으로 열 수 없으며, 다시 저장될 때까지 명령 팔레트에서 구독 채널의 동영상을 찾을 수 없습니다. 구독은 변경되지 않습니다.
     Comment Pins: 고정한 댓글
-    Comment Pins Description: 동영상과 게시물에서 고정한 댓글과, YouTube가 더 이상 반환하지 않아도 계속 표시되는 사본입니다.
+    Comment Pins Description: 동영상과 게시물에서 고정한 댓글입니다.
   Subscription Settings:
     Advanced: 고급
     Pin Header While Scrolling: "스크롤할 때 페이지 헤더 고정"

@@ -462,6 +462,7 @@ const actions = {
   async removeProfile({ commit, dispatch, getters, rootState }, profileId) {
     try {
       const separate = getters.profileById(profileId)?.separate === true
+      const otherProfileIds = getters.getProfileList.map(profile => profile._id).filter(id => id !== profileId)
       // Its own settings, which the datastore deletes too, can be saving.
       await withProfileSettingsLock(profileId, () => DBProfileHandlers.delete(profileId))
       commit('removeProfileFromList', profileId)
@@ -469,7 +470,7 @@ const actions = {
       commit('setProfileOwnSettings', { profileId, settings: null })
       // The datastores delete the rest of its data. The profile is gone even
       // if its queue or statistics reset can't be deleted.
-      if (!separate) await removeProfileCommentPins(profileId).catch(error => console.error(error))
+      if (!separate) await removeProfileCommentPins(profileId, otherProfileIds).catch(error => console.error(error))
       if (separate) {
         await forgetWatchQueueScope(profileId).catch(error => console.error(error))
         if (rootState.settings?.syncServerScopedWatchStatsResets?.[profileId]) {

@@ -2244,7 +2244,7 @@ Settings:
     Search History: Search history
     Search History Description: Stores searches you chose to remember.
     Comment Pins: Pinned comments
-    Comment Pins Description: Comments you pinned on videos and posts, with copies that stay shown when YouTube no longer returns them.
+    Comment Pins Description: Comments you pinned on videos and posts.
     Delete Search History: Delete search history
     Delete Search History Confirmation: Delete all saved search history?
     Search History Effect: Saved search suggestions from your previous searches will disappear. The current session cache will remain.

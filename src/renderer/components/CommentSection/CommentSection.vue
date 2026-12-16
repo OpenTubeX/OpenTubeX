@@ -871,12 +871,18 @@ const commentPinStorageKey = computed(() => {
 })
 const personalPinnedCommentIds = ref(new Set())
 const personalPinnedCommentSnapshots = ref([])
+// The data scope of the shown profile, which becomes active only once a
+// profile switch has loaded it
+const commentPinScope = computed(() => store.getters.getActiveDataScope ?? null)
 // Bumped by each change of the pins shown, so a read that finishes later
 // cannot undo a pin made meanwhile.
 let commentPinRevision = 0
+// The key whose saved pins are shown. Until then, a save would replace them.
+let loadedCommentPinKey = null
 
-function showCommentPins({ commentIds, commentSnapshots }) {
+function showCommentPins({ commentIds, commentSnapshots }, contentKey = commentPinStorageKey.value) {
   commentPinRevision++
+  loadedCommentPinKey = contentKey
   personalPinnedCommentIds.value = commentIds
   personalPinnedCommentSnapshots.value = commentSnapshots
 }
@@ -884,25 +890,31 @@ function showCommentPins({ commentIds, commentSnapshots }) {
 async function readCommentPins(contentKey) {
   const revision = ++commentPinRevision
   try {
-    const pins = await loadCommentPins(contentKey)
-    if (revision === commentPinRevision && contentKey === commentPinStorageKey.value) showCommentPins(pins)
+    const pins = await loadCommentPins(contentKey, commentPinScope.value)
+    if (revision === commentPinRevision && contentKey === commentPinStorageKey.value) showCommentPins(pins, contentKey)
   } catch (error) {
     console.error('Unable to load the pinned comments', error)
   }
 }
 
 /**
- * Shows and saves the pins of the comments shown.
+ * Shows and saves the pins of the comments shown. Before their saved pins
+ * have loaded, it reads them again instead.
  * @param {{ commentIds: Set<string>, commentSnapshots: Comment[] }} pins
  */
 function setCommentPins(pins) {
-  showCommentPins(pins)
-  saveCommentPins(commentPinStorageKey.value, pins).catch(error => console.error('Unable to save the pinned comments', error))
+  const contentKey = commentPinStorageKey.value
+  if (loadedCommentPinKey !== contentKey) {
+    readCommentPins(contentKey)
+    return
+  }
+  showCommentPins(pins, contentKey)
+  saveCommentPins(contentKey, pins, commentPinScope.value).catch(error => console.error('Unable to save the pinned comments', error))
 }
 
 readCommentPins(commentPinStorageKey.value)
 // Sync and other windows can pin or unpin comments of this video meanwhile.
-onBeforeUnmount(onCommentPinsChanged(() => commentPinStorageKey.value, showCommentPins))
+onBeforeUnmount(onCommentPinsChanged(() => commentPinStorageKey.value, pins => showCommentPins(pins)))
 let fullscreenScrollTop = 0
 // Bumped whenever the loaded list is replaced, so responses for the previous
 // list (another sort order, a reload, another highlighted comment) are dropped.
@@ -1319,7 +1331,7 @@ function closeSortSheet() {
 }
 
 watch(commentPinStorageKey, (contentKey) => {
-  showCommentPins({ commentIds: new Set(), commentSnapshots: [] })
+  showCommentPins({ commentIds: new Set(), commentSnapshots: [] }, null)
   readCommentPins(contentKey)
   commentFilterMenuOpen.value = false
   creatorCommentsOnly.value = false

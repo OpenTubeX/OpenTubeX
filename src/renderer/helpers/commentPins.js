@@ -1,6 +1,6 @@
-import { DBCommentPinsHandlers, getDataScope, withDataScope } from '../../datastores/handlers/index.js'
+import { DBCommentPinsHandlers, withDataScope } from '../../datastores/handlers/index.js'
 import { isValidSeparateProfileId } from '../../datastores/profileDatastoreNames.js'
-import { getReplyPinMarkerPrefix, hasPinnedCommentReply, isProfileCommentPinKey, normalizeCommentPinRecord, normalizePinState, sanitizeCommentSnapshot } from '../../commentPins.js'
+import { commentPinKeyOwner, getReplyPinMarkerPrefix, hasPinnedCommentReply, normalizeCommentPinRecord, normalizePinState, sanitizeCommentSnapshot } from '../../commentPins.js'
 import { emitCommentPinsChanged, emitCommentPinsSaved, onCommentPinsChanged as onChanged } from './sync-comment-pins.js'
 
 export { hasPinnedCommentReply }
@@ -32,12 +32,14 @@ function toPins(record) {
 }
 
 /**
- * The pins of one video or post in the data the app shows.
+ * The pins of one video or post.
  * @param {string} contentKey A `getCommentPinStorageKey`
+ * @param {string | null} scope The data scope of the key's profile, which a
+ *   profile switch can make active only later
  */
-export async function loadCommentPins(contentKey) {
+export async function loadCommentPins(contentKey, scope) {
   await legacyMigration
-  return toPins(await DBCommentPinsHandlers.findOne(contentKey))
+  return toPins(await withDataScope(scope, () => DBCommentPinsHandlers.findOne(contentKey)))
 }
 
 /**
@@ -45,10 +47,11 @@ export async function loadCommentPins(contentKey) {
  * without pins, so sync removes them on other devices too.
  * @param {string} contentKey A `getCommentPinStorageKey`
  * @param {{ commentIds: Set<string>, commentSnapshots: object[] }} pins
+ * @param {string | null} scope The data scope of the key's profile
  */
-export async function saveCommentPins(contentKey, { commentIds, commentSnapshots }) {
+export async function saveCommentPins(contentKey, { commentIds, commentSnapshots }, scope) {
   const { updatedAt: _, ...pinState } = normalizePinState({ commentIds: Array.from(commentIds), commentSnapshots })
-  await DBCommentPinsHandlers.upsert({ _id: contentKey, ...pinState, updatedAt: Date.now() })
+  await withDataScope(scope, () => DBCommentPinsHandlers.upsert({ _id: contentKey, ...pinState, updatedAt: Date.now() }))
   emitCommentPinsSaved()
 }
 
@@ -64,9 +67,11 @@ let electronChangesInstalled = false
 export function onCommentPinsChanged(contentKey, listener) {
   if (process.env.IS_ELECTRON && !electronChangesInstalled) {
     electronChangesInstalled = true
-    window.ftElectron.handleSyncCommentPins((_event, records, scope) => {
-      // Only clearing every pin sends no records, which nothing shown needs.
-      if (scope === getDataScope() && Array.isArray(records)) emitCommentPinsChanged(records)
+    // Keys name their profile, so the records of other data scopes match no
+    // comments shown. Only clearing every pin sends no records, which nothing
+    // shown needs.
+    window.ftElectron.handleSyncCommentPins((_event, records) => {
+      if (Array.isArray(records)) emitCommentPinsChanged(records)
     })
   }
   return onChanged(records => {
@@ -94,9 +99,10 @@ export function mergePinnedCommentSnapshots(liveComments, commentSnapshots) {
  * also on the devices it syncs with. A separate profile's pins go with its
  * datastores.
  * @param {string} profileId
+ * @param {string[]} profileIds The other profiles
  */
-export async function removeProfileCommentPins(profileId) {
-  const removed = await withDataScope(null, () => DBCommentPinsHandlers.removeProfile(profileId))
+export async function removeProfileCommentPins(profileId, profileIds) {
+  const removed = await withDataScope(null, () => DBCommentPinsHandlers.removeProfile(profileId, profileIds))
   if (removed.length === 0) return
   emitCommentPinsChanged(removed)
   emitCommentPinsSaved()
@@ -132,12 +138,11 @@ async function moveLegacyCommentPins(profiles, storage) {
     storage.removeItem(LEGACY_STORAGE_KEY)
     return
   }
-  // Profile IDs can contain colons, so the longest one that fits owns a key.
-  const byLength = profiles.toSorted((a, b) => b._id.length - a._id.length)
+  const profileById = new Map(profiles.map(profile => [profile._id, profile]))
   /** @type {Map<string | null, object[]>} */
   const byScope = new Map()
   for (const [_id, pinState] of Object.entries(stored)) {
-    const owner = byLength.find(profile => isProfileCommentPinKey(_id, profile._id))
+    const owner = profileById.get(commentPinKeyOwner(_id, profileById.keys()))
     // Pins of profiles that no longer exist go to the shared data, as before.
     const scope = owner?.separate === true && isValidSeparateProfileId(owner._id) ? owner._id : null
     if (!byScope.has(scope)) byScope.set(scope, [])

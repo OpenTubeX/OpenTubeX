@@ -7,6 +7,7 @@ import {
   getSearchHistoryEntryKey,
   getSearchHistoryEntryKeyFromEntry,
   mergeSearchHistoryEntries,
+  normalizeSearchHistoryEntry,
   resolveSearchHistoryEntry,
   sortSearchHistoryByLastUpdatedAt,
 } from '../../src/search-history.js'
@@ -21,7 +22,7 @@ function createSearchHistory(t) {
   t.after(() => db.searchHistory.driver.close())
   return vm.runInNewContext(
     source.slice(source.indexOf('class SearchHistory {'), source.indexOf('\nclass SubscriptionCache {')) + '\nSearchHistory',
-    { db, createSerialQueue, ...backupReaders, getSearchHistoryEntryKeyFromEntry, mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt }
+    { db, createSerialQueue, ...backupReaders, getSearchHistoryEntryKeyFromEntry, normalizeSearchHistoryEntry, mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt }
   )
 }
 
@@ -179,6 +180,15 @@ test('a search removed in another window while a sync merges stays removed', asy
   await handlers.delete(saved._id)
   await handlers.mergeSynced({ ...merge, cutoff: null })
   assert.deepEqual(await handlers.find(), [])
+})
+
+test('a removal of a search with some filters leaves a pending save with others', async (t) => {
+  const handlers = createSearchHistory(t)
+  const now = Date.now()
+  const week = await handlers.upsert({ query: 'cats', searchSettings: { time: 'week' }, lastUpdatedAt: now - 1000 })
+  await handlers.delete(week._id)
+  assert.notEqual(await handlers.upsert({ query: 'cats', lastUpdatedAt: now - 1000 }), null)
+  assert.equal(await handlers.upsert({ query: 'cats', searchSettings: { time: 'week' }, lastUpdatedAt: now - 1000 }), null)
 })
 
 test('the retention period removes expired searches that another device still has', async (t) => {
