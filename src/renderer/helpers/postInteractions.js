@@ -4,113 +4,34 @@ import store from '../store/index'
 import i18n from '../i18n/index'
 import { getLocalPollResults } from './api/local'
 import { rateYouTubePost, voteInYouTubePoll } from './api/youtube-account'
-import { ERROR_TOAST_ICON, showToast } from './utils'
+import { countWithOwn as getCountWithOwn, createAccountActionState, getChangeCount } from './accountActionState'
 import { getYouTubeChannelKey } from './youtube-account-state'
 
-/**
- * What the account did with posts here: votes in polls, answers to quizzes,
- * and ratings. Posts load without the account, so what it did elsewhere is
- * unknown and only what it does here shows. Kept in memory, as the keys
- * contain the sign-in token, and shared, so a post shows them in feeds and on
- * its page alike.
- */
-function createPostState() {
-  /** @type {Map<string, any>} */
-  const values = reactive(new Map())
-  /**
-   * Changes of a post go out one at a time, in the order they were made. The
-   * value YouTube has is what a failed change returns to.
-   * @type {Map<string, { pending: number, promise: Promise<void>, confirmed: any }>}
-   */
-  const queues = new Map()
+// Votes in polls, answers to quizzes, and ratings of posts. Kept in memory,
+// as the keys contain the sign-in token, and shared, so a post shows them in
+// feeds and on its page alike.
+const votes = createAccountActionState()
+const ratings = createAccountActionState()
 
-  /**
-   * @param {string} key
-   * @param {any} value null for none
-   */
-  function set(key, value) {
-    if (value === null) values.delete(key)
-    else values.set(key, value)
-  }
-
-  return {
-    /** @param {string} key */
-    get: key => values.get(key) ?? null,
-    /**
-     * The value YouTube last confirmed, which changes still going out lack.
-     * @param {string} key
-     */
-    confirmed: key => queues.has(key) ? queues.get(key).confirmed : values.get(key) ?? null,
-    /**
-     * @param {string} key
-     * @param {any} value
-     * @param {(confirmed: any) => Promise<void>} send changes YouTube's value, as last confirmed, to `value`
-     * @param {(error: string) => string} failedMessage the toast for a failed change
-     * @param {() => void} [onSent]
-     */
-    change(key, value, send, failedMessage, onSent) {
-      let queue = queues.get(key)
-      if (!queue) {
-        queue = { pending: 0, promise: Promise.resolve(), confirmed: values.get(key) ?? null }
-        queues.set(key, queue)
-      }
-      set(key, value)
-      queue.pending++
-      queue.promise = queue.promise.then(async () => {
-        try {
-          // From what YouTube has, as an earlier change in the queue can fail.
-          if (queue.confirmed !== value) await send(queue.confirmed)
-          queue.confirmed = value
-          onSent?.()
-        } catch (error) {
-          console.error(error)
-          showToast({ message: failedMessage(error?.message ?? String(error)), icon: ERROR_TOAST_ICON })
-        } finally {
-          // Once every change went out, show the value YouTube has.
-          if (--queue.pending === 0) {
-            set(key, queue.confirmed)
-            queues.delete(key)
-          }
-        }
-      })
-    }
-  }
-}
-
-const votes = createPostState()
-const ratings = createPostState()
-
-/**
- * The public count shown when the account last changed its vote or like here,
- * and whether it includes the account's earlier one.
- * @type {Map<string, { count: number | null, includesOwn: boolean }>}
- */
+/** @type {Map<string, import('./accountActionState').ShownCount>} */
 const shownCounts = reactive(new Map())
 
 /**
- * Remembers the count a change is made with. Counts load without the account,
- * so one loaded before any change here lacks it, and one loaded after an
- * earlier change includes that.
  * @param {string} key
  * @param {number | null} count
- * @param {boolean} hadOwn whether YouTube had the account's vote or like before the change, as last confirmed
+ * @param {boolean} hadOwn
  */
 function rememberCount(key, count, hadOwn) {
-  const known = shownCounts.get(key)
-  shownCounts.set(key, { count, includesOwn: known ? (known.count === count ? known.includesOwn : hadOwn) : false })
+  shownCounts.set(key, getChangeCount(shownCounts.get(key), count, hadOwn))
 }
 
 /**
- * The count shown with the account's vote or like made here. A count loaded
- * since the last change includes it already.
  * @param {string} key
  * @param {number | null} count
- * @param {boolean} hasOwn whether the account has its vote or like
+ * @param {boolean} hasOwn
  */
 function countWithOwn(key, count, hasOwn) {
-  const known = shownCounts.get(key)
-  if (count == null || known?.count !== count) return count
-  return count + (hasOwn ? 1 : 0) - (known.includesOwn ? 1 : 0)
+  return getCountWithOwn(shownCounts.get(key), count, hasOwn)
 }
 
 /** @param {string} error */

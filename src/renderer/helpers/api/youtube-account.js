@@ -8,6 +8,7 @@ import { getLocalContentLanguage, getLocalSignatureTimestamp, localApiFetch, par
 import { parseInRequestLanguage } from '../youtube-text'
 import { YOUTUBE_USER_AGENT_HEADER, YOUTUBE_USER_AGENTS } from '../../../youTubeUserAgent.js'
 import { getSelectedYouTubeProfile, isSignedInToYouTube } from '../youtube-account-state.js'
+import { DBCommentRatingHandlers } from '../../../datastores/handlers/index'
 import {
   commentActionParams,
   createCommentParams,
@@ -244,8 +245,10 @@ async function refreshCredentials(credentials) {
 
   // The user removed the app from their Google account or changed the password.
   if (data.error === 'invalid_grant' || response.status === 401) {
-    if (getAccount()?.credentials.refresh_token === credentials.refresh_token) {
+    const account = getAccount()
+    if (account?.credentials.refresh_token === credentials.refresh_token) {
       await store.dispatch('updateYouTubeAccount', null)
+      await deleteCommentRatings(account.signInId)
       const message = i18n.global.t('Settings.YouTube Account Settings.Signed out by YouTube')
       showToast({ message, icon: ERROR_TOAST_ICON })
       recordNotification({
@@ -531,15 +534,32 @@ async function revokeSignIn(refreshToken) {
 }
 
 /**
+ * The comment ratings belong to the sign-in, see src/commentRatings.js. A
+ * failed deletion does not stop the sign-out. What it leaves stays hidden,
+ * as later sign-ins have other IDs, until the limit drops it.
+ * @param {string | undefined} signInId the sign-in that ended
+ */
+async function deleteCommentRatings(signInId) {
+  if (typeof signInId !== 'string') return
+  try {
+    await DBCommentRatingHandlers.deleteSignIn(signInId)
+  } catch (error) {
+    console.error('Could not delete the comment ratings', error)
+  }
+}
+
+/**
  * Signs out on this device and revokes the sign-in at Google.
  * @returns {Promise<boolean>} whether Google confirmed the revocation
  */
 export async function signOutOfYouTubeAccount() {
   // Also a sign-out whose removal was not saved, so trying again works.
   if (!isSignedInToYouTube(store.getters)) return true
-  const refreshToken = store.getters.getYouTubeAccount.credentials.refresh_token
+  const { credentials: { refresh_token: refreshToken }, signInId } = store.getters.getYouTubeAccount
   signedOutRefreshTokens.add(refreshToken)
   const removed = await store.dispatch('updateYouTubeAccount', null)
+  // Deleting the ratings holds up neither the revocation nor its result.
+  deleteCommentRatings(signInId)
   const revoked = await revokeSignIn(refreshToken)
   if (!removed) throw new Error('Could not remove the YouTube account from this device')
   return revoked
@@ -755,8 +775,9 @@ export async function editYouTubeComment(target, commentId, text, account) {
  * @param {import('./youtube-account-parsers.js').YouTubeCommentAction} action
  * @param {string} commentId
  * @param {YouTubeCommentTarget} target
+ * @param {YouTubeAccount | null} [account] acts as this sign-in and channel instead of the ones in use
  */
-export async function performYouTubeCommentAction(action, commentId, target) {
+export async function performYouTubeCommentAction(action, commentId, target, account) {
   await withAccount(async innertube => {
     const response = await innertube.actions.execute('/comment/perform_comment_action', {
       actions: [commentActionParams(action, commentId, target)]
@@ -764,7 +785,7 @@ export async function performYouTubeCommentAction(action, commentId, target) {
     if (!isCommentActionSuccessful(response.data, action, commentId)) {
       throw new Error(`YouTube did not ${action} the comment`)
     }
-  })
+  }, { account })
 }
 
 /**

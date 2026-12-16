@@ -24,6 +24,7 @@ const historyUpdates = updates => ({ event: 'applySyncChanges', data: { insertio
 const now = Date.now()
 const channelId = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const otherChannelId = 'UCbbbbbbbbbbbbbbbbbbbbbb'
+const commentRating = { _id: 'sign-in\n\ncomment', signInId: 'sign-in', pageId: '', commentId: 'comment', rating: 'LIKE', count: 3, includesOwn: false, ratedAt: now }
 
 /**
  * @typedef {object} RecordedCase
@@ -448,6 +449,44 @@ const recorded = {
       name: 'sends the deletion',
       calls: [['deleteAll', []]],
       broadcasts: [{ event: GENERAL.DELETE_ALL }],
+      reply: null,
+    }],
+  },
+
+  commentRatings: {
+    find: [{ name: 'is a full read', data: undefined, result: [], reply: [] }],
+    save: [{
+      name: 'refuses a rating whose ID names another comment',
+      args: [{ ...commentRating, _id: 'sign-in\n\nother' }],
+      rejects: /^invalid comment rating$/,
+    }, {
+      name: 'sends the rating and the older ones it dropped',
+      args: [commentRating],
+      result: ['sign-in\n\nold'],
+      calls: [['save', [commentRating]]],
+      broadcasts: [upsert({ rating: commentRating, removed: ['sign-in\n\nold'] })],
+      reply: ['sign-in\n\nold'],
+    }],
+    delete: [{
+      name: 'refuses IDs that are no list',
+      args: [commentRating._id],
+      rejects: /^invalid comment rating IDs$/,
+    }, {
+      name: 'sends the deletion',
+      args: [[commentRating._id]],
+      calls: [['delete', [[commentRating._id]]]],
+      broadcasts: [{ event: GENERAL.DELETE_MULTIPLE, data: [commentRating._id] }],
+      reply: null,
+    }],
+    deleteSignIn: [{
+      name: 'refuses a missing sign-in',
+      args: [],
+      rejects: /^invalid sign-in ID$/,
+    }, {
+      name: 'sends the sign-in whose ratings it deleted',
+      args: ['sign-in'],
+      calls: [['deleteSignIn', ['sign-in']]],
+      broadcasts: [{ event: GENERAL.DELETE_ALL, data: 'sign-in' }],
       reply: null,
     }],
   },
