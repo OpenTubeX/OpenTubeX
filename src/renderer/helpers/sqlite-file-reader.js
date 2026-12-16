@@ -130,14 +130,13 @@ function parseDefaultValue(definition) {
 }
 
 /**
- * The text SQLite stores for a numeric literal in a TEXT column: integers
- * without leading zeros, and reals with at least one decimal, such as `7.0`.
+ * The text that rows written before ALTER TABLE added a TEXT column read for
+ * its numeric default: reals as written, such as `1e20` or `7.0`, and integers
+ * without leading zeros.
  * @param {string} literal
  */
 function numericLiteralText(literal) {
-  const value = Number(literal)
-  if (!/[.e]/i.test(literal)) return String(value)
-  return Number.isInteger(value) && Math.abs(value) < 1e15 ? `${value}.0` : String(value)
+  return /[.e]/i.test(literal) ? literal : BigInt(literal.replace(/^\+/, '')).toString()
 }
 
 // Text that NUMERIC, INTEGER and REAL columns store as a number
