@@ -31,8 +31,13 @@
 
 .collaboratorRow {
   display: flex;
+
+  /* When the name or handle does not fit on one line beside the subscribe
+     button, the button moves below them instead of squeezing them into a
+     narrow column. */
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 8px 16px;
   justify-content: space-between;
   padding-block: 10px;
   padding-inline: 12px;
@@ -83,29 +88,21 @@
   overflow-wrap: anywhere;
 }
 
+.collaboratorSubtitlePart {
+  display: inline-block;
+  max-inline-size: 100%;
+}
+
 .initialCursor {
   cursor: initial;
 }
 
+/* The button stays at the end, also on its own line. */
+.collaboratorRow > :not(.collaboratorLink) {
+  margin-inline-start: auto;
+}
+
 @media screen and (width <= 460px) {
-  .collaboratorRow {
-    align-items: center;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  /* A name too long to fit beside the avatar moves below it instead of wrapping
-     next to it. */
-  .collaboratorLink {
-    flex-wrap: wrap;
-    justify-content: center;
-    row-gap: 8px;
-  }
-
-  .collaboratorText {
-    text-align: center;
-  }
-
   .collaboratorsList {
     min-inline-size: min(300px, 80vi);
   }
