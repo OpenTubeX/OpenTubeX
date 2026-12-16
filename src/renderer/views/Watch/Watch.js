@@ -4877,7 +4877,7 @@ export default defineComponent({
               })
               ?.projection_type ?? null
             // The panoramic HLS rendition of VR180 videos is a flat view, so their
-            // mesh streams, which pack both eyes' half spheres, are shown instead
+            // mesh streams, which hold a half sphere, are shown instead
             if (this.vrProjection === 'MESH' && videoInfo.isVr180) {
               this.vrProjection = 'VR180'
             }
