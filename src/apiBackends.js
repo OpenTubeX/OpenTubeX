@@ -27,6 +27,27 @@ export function getApiOrder(backend, fallback, supportsLocalApi = !!process.env.
 }
 
 /**
+ * The origins of the preferred API while the user allows falling back to the
+ * other one. Requests to them fail when their server is unreachable, instead
+ * of waiting for it, so their callers can use the other API.
+ * @param {string} backend the backendPreference setting
+ * @param {boolean} fallback the backendFallback setting
+ * @param {string} apiServerUrl the Invidious instance or Yattee server
+ * @param {boolean} [supportsLocalApi]
+ * @returns {string[]}
+ */
+export function getFallbackOrigins(backend, fallback, apiServerUrl, supportsLocalApi = !!process.env.SUPPORTS_LOCAL_API) {
+  const [preferred, alternative] = getApiOrder(backend, fallback, supportsLocalApi)
+  if (!alternative) return []
+  if (preferred === 'local') return ['https://www.youtube.com']
+  try {
+    return [new URL(apiServerUrl).origin]
+  } catch {
+    return []
+  }
+}
+
+/**
  * Whether an Invidious instance serves requests as the preferred or fallback backend.
  * @param {string} backend
  * @param {boolean} fallback

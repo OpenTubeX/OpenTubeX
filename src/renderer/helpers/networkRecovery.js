@@ -42,6 +42,8 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
   const shutdown = new AbortController()
   const origins = new Map()
   const delegatedSignals = new WeakMap()
+  // The preferred backend's origins, whose callers fall back to the other backend
+  const fallbackOrigins = new Set()
   let state
   let restoredTimer
   let online = isOnline()
@@ -118,6 +120,9 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
    */
   async function run(originKey, task, { signal: callerSignal, retry = true, retryDuringOutage = false, isNetworkError = error => classifyRequestFailure(error) === 'network', onWait = () => {} } = {}) {
     const canAttempt = retryDuringOutage ? isDeviceOnline : isOnline
+    // An unreachable server whose callers can use another backend fails at once, but
+    // during an internet outage the other backend can't answer either, so it waits.
+    const failsOver = () => fallbackOrigins.has(originKey) && isOnline()
     const signal = callerSignal ? AbortSignal.any([callerSignal, shutdown.signal]) : shutdown.signal
     if (signal.aborted) throw createAbortError()
     if (connectivity) await waitForPromise(connectivity.ready, signal)
@@ -138,7 +143,7 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
           await waitForPromise(origin.probe, signal)
           continue
         }
-        if (!canAttempt() || origin.failed) {
+        if (!canAttempt() || (origin.failed && !failsOver())) {
           onWait()
           origin.failed = true
           let release
@@ -165,7 +170,7 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
                     throw error
                   }
                   if (online && connectivity) await waitForPromise(connectivity.check(), signal)
-                  if (!retry) throw error
+                  if (!retry || failsOver()) throw error
                   origin.failed = true
                   delay = Math.min(delay * 2, 60000)
                 }
@@ -186,7 +191,7 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
         } catch (error) {
           if (signal.aborted || !await isNetworkError(error)) throw error
           if (online && connectivity) await waitForPromise(connectivity.check(), signal)
-          if (!retry) throw error
+          if (!retry || failsOver()) throw error
           origin.failed = true
         }
       }
@@ -219,6 +224,16 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
       return () => delegatedSignals.delete(signal)
     },
     ownsRequests(signal) { return delegatedSignals.has(signal) },
+    /**
+     * Sets the origins of the preferred backend while the backend fallback is
+     * on. Their requests fail when the server can't be reached but the internet
+     * can, so their callers can use the other backend instead of waiting.
+     * @param {Iterable<string>} origins
+     */
+    setFallbackOrigins(origins) {
+      fallbackOrigins.clear()
+      for (const origin of origins) fallbackOrigins.add(origin)
+    },
     ownsDeadline(signal) { return delegatedSignals.get(signal) === true },
     /** Origins whose requests wait for a recovery probe. */
     get waitingOrigins() { return waitingOrigins() },
@@ -265,6 +280,11 @@ const RETRY_FEEDBACK_MS = 1000
 /** Like {@link retryWaitingRequests}, but takes at least long enough for a Retry button's spinner to be noticed. */
 export async function retryWaitingRequestsVisibly() {
   await Promise.all([retryWaitingRequests(), new Promise(resolve => setTimeout(resolve, RETRY_FEEDBACK_MS))])
+}
+
+/** @param {Iterable<string>} origins see `setFallbackOrigins` of {@link createNetworkRecovery} */
+export function setFallbackOrigins(origins) {
+  initializeNetworkRecovery().setFallbackOrigins(origins)
 }
 
 /** Lets a caller with its own retries handle a request's failures outside the recovery queue. */

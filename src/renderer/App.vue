@@ -367,7 +367,8 @@ import FtButton from './components/FtButton/FtButton.vue'
 import FtMobileContextMenu from './components/FtMobileContextMenu/FtMobileContextMenu.vue'
 import FtFindBar from './components/FtFindBar/FtFindBar.vue'
 import TabSwitcherOverlay from './components/TabBar/TabSwitcherOverlay.vue'
-import { getConnectionState, initializeNetworkRecovery } from './helpers/networkRecovery'
+import { getConnectionState, initializeNetworkRecovery, setFallbackOrigins } from './helpers/networkRecovery'
+import { getFallbackOrigins } from '../apiBackends'
 import FtProgressBar from './components/FtProgressBar/FtProgressBar.vue'
 
 import store from './store/index'
@@ -937,6 +938,7 @@ async function completeTutorial() {
 }
 
 let removeInternetConnectivitySettingsListener = null
+let removeFallbackOriginsListener = null
 let removeIosContextMenu = null
 let removeShimmerVisibility = null
 
@@ -1009,6 +1011,11 @@ onMounted(async () => {
     removeInternetConnectivitySettingsListener = store.watch(
       () => store.getters.getInternetConnectivityChecks,
       enabled => initializeNetworkRecovery().setInternetChecksEnabled(enabled),
+      { immediate: true, flush: 'sync' }
+    )
+    removeFallbackOriginsListener = store.watch(
+      () => getFallbackOrigins(store.getters.getBackendPreference, store.getters.getBackendFallback, store.getters.getApiServerUrl),
+      setFallbackOrigins,
       { immediate: true, flush: 'sync' }
     )
     return tutorialState
@@ -1328,6 +1335,7 @@ onBeforeUnmount(() => {
   cancelPageSwipe()
   removeShimmerVisibility?.()
   removeInternetConnectivitySettingsListener?.()
+  removeFallbackOriginsListener?.()
   tabletTabStripQuery.removeEventListener('change', handleTabletTabStripChange)
   releasePageSwipeGesture()
   capacitorTabService?.dispose()

@@ -48,6 +48,28 @@ test('a stalled route pauses concurrent requests, probes with backoff, and resum
   assert.equal(states.at(-1), 'online')
 })
 
+test('the preferred backend fails at once when only its server is unreachable, so its callers can fall back, but waits out an outage', async t => {
+  const { recovery, connect } = setup(t)
+  recovery.setFallbackOrigins(['https://invidious.example'])
+  let fail = true
+  const task = async () => { if (fail) throw new TypeError('Failed to fetch'); return 'ok' }
+  await assert.rejects(recovery.run('https://invidious.example', task), { name: 'TypeError' })
+  // Requests elsewhere still wait for their server.
+  let settled = false
+  const other = recovery.run('https://www.youtube.com', task).finally(() => { settled = true })
+  await flush()
+  assert.equal(settled, false)
+
+  // The other backend can't answer while the internet is down either.
+  connect(false)
+  const duringOutage = recovery.run('https://invidious.example', task)
+  await flush()
+  fail = false
+  connect(true)
+  t.mock.timers.tick(5000)
+  assert.deepEqual(await Promise.all([duringOutage, other]), ['ok', 'ok'])
+})
+
 test('an unavailable optional host does not block other services or mistake their responses for its recovery', async t => {
   const { recovery, states } = setup(t)
   const controller = new AbortController()

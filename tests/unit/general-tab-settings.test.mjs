@@ -101,6 +101,8 @@ test('mobile startup waits for saved settings before restoring tabs', async () =
       watch(getter, callback) { callback(getter()); return () => {} },
     },
     initializeNetworkRecovery: () => ({ setInternetChecksEnabled: value => connectivityChoices.push(value) }),
+    getFallbackOrigins: () => [],
+    setFallbackOrigins: () => {},
     initializeCapacitorYtDlp: () => {},
     initializeCapacitorTabPreviews: () => {},
     initializeCapacitorTabAvatars: () => {},

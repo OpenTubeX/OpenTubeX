@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getApiOrder } from '../../src/apiBackends.js'
+import { getApiOrder, getFallbackOrigins } from '../../src/apiBackends.js'
 import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
 
 const events = []
@@ -77,6 +77,15 @@ test('orders the APIs by preference, fallback setting and build support', () => 
   for (const backend of ['local', 'invidious', 'yattee']) {
     assert.deepEqual(getApiOrder(backend, true, false), ['invidious'])
   }
+})
+
+test('only the preferred API fails over to the other one, and only when the user allows falling back', () => {
+  assert.deepEqual(getFallbackOrigins('invidious', true, 'https://invidious.example/', true), ['https://invidious.example'])
+  assert.deepEqual(getFallbackOrigins('yattee', true, 'https://yattee.example', true), ['https://yattee.example'])
+  assert.deepEqual(getFallbackOrigins('local', true, 'https://invidious.example', true), ['https://www.youtube.com'])
+  assert.deepEqual(getFallbackOrigins('invidious', false, 'https://invidious.example', true), [])
+  assert.deepEqual(getFallbackOrigins('invidious', true, 'https://invidious.example', false), [])
+  assert.deepEqual(getFallbackOrigins('invidious', true, '', true), [])
 })
 
 test('a successful request neither falls back nor warns', async () => {
