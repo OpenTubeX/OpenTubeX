@@ -2998,12 +2998,14 @@ async function getLocalPostIdOfVideoId(videoId) {
 /**
  * @param {string} url
  * @param {object} [options]
- * @param {boolean} [options.throwOnNetworkError] whether a failed connection throws
- *   instead of reading as an address without a channel
+ * @param {boolean} [options.throwOnRequestFailure] whether a failed connection throws
+ *   instead of reading as an address without a channel. YouTube answers
+ *   addresses without channels with HTTP errors, so those don't throw.
+ * @param {AbortSignal} [options.signal]
  */
-export async function getLocalChannelId(url, { throwOnNetworkError = false } = {}) {
+export async function getLocalChannelId(url, { throwOnRequestFailure = false, signal } = {}) {
   try {
-    const innertube = await createInnertube()
+    const innertube = await createInnertube({ signal })
 
     // Resolve URL and allow 1 redirect, as YouTube should just do 1
     // We want to avoid an endless loop
@@ -3021,7 +3023,7 @@ export async function getLocalChannelId(url, { throwOnNetworkError = false } = {
       }
     }
   } catch (e) {
-    if (throwOnNetworkError && isRecoverableNetworkError(e)) throw e
+    if (signal?.aborted || (throwOnRequestFailure && isRecoverableNetworkError(e))) throw e
   }
 
   return null

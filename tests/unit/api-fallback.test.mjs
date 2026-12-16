@@ -15,11 +15,11 @@ function respond(name, value = api[name].result) {
 }
 /** Channel IDs that the resolvers find, which read a failed connection as no channel unless asked to throw */
 const resolvedIds = { local: null, invidious: null }
-function resolveId(name, { throwOnNetworkError = false } = {}) {
+function resolveId(name, { throwOnRequestFailure = false } = {}) {
   try {
     return respond(name, resolvedIds[name])
   } catch (error) {
-    if (throwOnNetworkError) throw error
+    if (throwOnRequestFailure) throw error
     return null
   }
 }

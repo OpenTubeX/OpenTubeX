@@ -2,7 +2,6 @@ import { invidiousGetChannelId, invidiousGetChannelInfo, youtubeImageUrlToInvidi
 import { getLocalChannel, getLocalChannelId, parseLocalChannelHeader, parseLocalSubscriberCount } from './api/local'
 import { parseInRequestLanguage } from './youtube-text'
 import { requestWithFallback } from './api/fallback'
-import { waitUnlessAborted } from './abortable'
 
 export const isMissingChannelError = err => err?.message === 'This channel does not exist.'
 
@@ -84,15 +83,18 @@ export function checkYoutubeChannelId(id) {
   return /^UC[\w-]{22}$/.test(id)
 }
 
-/** Channel ID resolvers that throw when they can't connect, so the other backend can answer */
+/**
+ * Channel ID resolvers that throw when their request fails, so the other backend can answer
+ * @type {Record<'local' | 'invidious', (url: string, signal?: AbortSignal) => Promise<string | null>>}
+ */
 const channelIdResolvers = {
-  local: url => getLocalChannelId(url, { throwOnNetworkError: true }),
-  invidious: url => invidiousGetChannelId(url, { throwOnNetworkError: true }),
+  local: (url, signal) => getLocalChannelId(url, { throwOnRequestFailure: true, signal }),
+  invidious: (url, signal) => invidiousGetChannelId(url, { throwOnRequestFailure: true, signal }),
 }
 
 /**
  * Resolves a channel URL, such as one with a handle, to the channel's ID with
- * the preferred backend, and its fallback when that one can't be reached
+ * the preferred backend, and its fallback when that one's request fails
  * @param {string} url
  * @param {{ preference: string, fallback: boolean }} backendOptions
  * @returns {Promise<string | null>} null when there is no channel at the URL,
@@ -122,8 +124,7 @@ export async function resolveChannelId(url, { preference, fallback }) {
  */
 export async function loadChannelSummary(channelId, url, backendOptions, signal) {
   const resolveId = async getChannelId => {
-    // Resolving a handle takes no signal, so its deadline stops the wait instead.
-    const id = checkYoutubeChannelId(channelId) ? channelId : await waitUnlessAborted(getChannelId(url), signal)
+    const id = checkYoutubeChannelId(channelId) ? channelId : await getChannelId(url, signal)
     signal.throwIfAborted()
     return id
   }
