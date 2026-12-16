@@ -995,8 +995,8 @@ test.describe('manual comment loading', () => {
     await expect(like).not.toHaveText(likes)
 
     // The like is saved once YouTube confirms it.
-    const savedRatings = () => readDatastore(app.userDataDir, 'comment-ratings').split('\n').filter(Boolean).map(line => JSON.parse(line))
-    await expect.poll(savedRatings).toEqual([expect.objectContaining({ signInId: 'sign-in', pageId: '', rating: 'LIKE' })])
+    const savedRatings = () => readDatastore(app.userDataDir, 'account-ratings').split('\n').filter(Boolean).map(line => JSON.parse(line))
+    await expect.poll(savedRatings).toEqual([expect.objectContaining({ signInId: 'sign-in', pageId: '', kind: 'comment', rating: 'LIKE' })])
 
     // The like stays after the app starts again, with the count it was made with.
     await page.reload()

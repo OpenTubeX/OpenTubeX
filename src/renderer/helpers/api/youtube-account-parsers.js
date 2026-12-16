@@ -3,6 +3,7 @@ import { YTNodes } from 'youtubei.js'
 import { calculatePublishedDate } from '../feed-metadata.js'
 import { isLocalizedCountText, isLocalizedRelativeTime, parseCompactNumber } from '../youtube-text.js'
 import { createLocalFeedParsers } from './local-feed-parsers.js'
+import { encodeProtoParams as encodeParams } from './protobufParams.js'
 
 // Signed-in requests use the YouTube TV client, the only one that accepts
 // tokens from the TV sign-in. Its responses mostly use TV renderers, which
@@ -37,52 +38,6 @@ function bestThumbnail(thumbnails) {
   return url.startsWith('//') ? `https:${url}` : url
 }
 
-// Protobuf, only as much as the comment parameters need: varints, strings and
-// nested messages, written in the order given.
-
-/**
- * @param {number[]} out
- * @param {number} value
- */
-function writeVarint(out, value) {
-  let remaining = value
-  while (remaining > 0x7f) {
-    out.push((remaining & 0x7f) | 0x80)
-    remaining = Math.floor(remaining / 128)
-  }
-  out.push(remaining)
-}
-
-/**
- * @typedef {[number, number | string | ProtoField[]]} ProtoField
- * @param {ProtoField[]} fields
- * @returns {number[]}
- */
-function encodeProto(fields) {
-  const out = []
-  for (const [field, value] of fields) {
-    if (typeof value === 'number') {
-      writeVarint(out, field << 3)
-      writeVarint(out, value)
-      continue
-    }
-
-    const bytes = typeof value === 'string' ? [...new TextEncoder().encode(value)] : encodeProto(value)
-    writeVarint(out, (field << 3) | 2)
-    writeVarint(out, bytes.length)
-    out.push(...bytes)
-  }
-  return out
-}
-
-/**
- * Standard base64, URL-encoded, as YouTube's clients send these parameters.
- * @param {ProtoField[]} fields
- */
-function encodeParams(fields) {
-  return encodeURIComponent(btoa(String.fromCharCode(...encodeProto(fields))))
-}
-
 /**
  * What comments are on: a video, or a post, which YouTube identifies with its
  * channel.
@@ -98,7 +53,7 @@ function encodeParams(fields) {
  * @param {string} [commentId] a linked reply comes after its thread's comment
  */
 export function createPostCommentsContinuation(postId, channelId, newestFirst = false, commentId = undefined) {
-  /** @type {ProtoField[]} */
+  /** @type {import('./protobufParams.js').ProtoField[]} */
   const options = [[15, 2], [29, postId], [30, channelId]]
   if (commentId) options.splice(1, 0, [16, commentId])
   if (newestFirst) options.unshift([6, 1])
@@ -121,7 +76,7 @@ export function createCommentParams(target) {
  */
 export function createReplyParams(target, commentId) {
   const threadId = commentId.split('.')[0]
-  /** @type {ProtoField[]} */
+  /** @type {import('./protobufParams.js').ProtoField[]} */
   const fields = 'postId' in target
     ? [[4, threadId], [5, [[1, 0]]], [10, 1]]
     : [[2, target.videoId], [4, threadId], [5, [[1, 0]]], [10, 7]]
@@ -154,7 +109,7 @@ const COMMENT_ACTION_TYPES = { like: 5, unlike: 5, dislike: 4, undislike: 4, del
  * @param {YouTubeCommentTarget} target
  */
 export function commentActionParams(action, commentId, target) {
-  /** @type {ProtoField[]} */
+  /** @type {import('./protobufParams.js').ProtoField[]} */
   const fields = 'postId' in target
     ? [[1, COMMENT_ACTION_TYPES[action]], [2, 7], [3, commentId], [22, target.postId], [23, target.channelId]]
     : [[1, COMMENT_ACTION_TYPES[action]], [2, 2], [3, commentId], [5, target.videoId]]
@@ -173,7 +128,7 @@ export function commentActionParams(action, commentId, target) {
  * @param {boolean} [isCorrectAnswer] whether the choice is a quiz's correct answer, unset for polls
  */
 export function pollVoteParams(postId, channelId, choiceIndex, vote, isCorrectAnswer = undefined) {
-  /** @type {ProtoField[]} */
+  /** @type {import('./protobufParams.js').ProtoField[]} */
   const fields = [[1, vote ? 9 : 10], [3, postId], [11, channelId], [12, choiceIndex]]
   if (isCorrectAnswer !== undefined) fields.push([40, 1], [41, isCorrectAnswer ? 1 : 0])
   return encodeParams(fields)
@@ -657,6 +612,82 @@ export function parseVideoRating(data) {
   return (data?.frameworkUpdates?.entityBatchUpdate?.mutations ?? [])
     .map(mutation => mutation?.payload?.likeStatusEntity?.likeStatus)
     .find(status => ratings.includes(status)) ?? null
+}
+
+/**
+ * The continuation of the TV client's first page of a video's comments, like
+ * the TV app's sort menu has it.
+ * @param {string} videoId
+ * @param {boolean} newestFirst
+ */
+export function createVideoCommentsContinuation(videoId, newestFirst) {
+  return decodeURIComponent(encodeParams([
+    [2, [[2, videoId]]],
+    [3, 6],
+    [6, [[4, [[4, videoId], [6, newestFirst ? 1 : 0], [15, 2], [62, 1]]], [6, 1], [8, 'engagement-panel-comments-section']]]
+  ]))
+}
+
+/**
+ * The rating, null for none, or undefined when YouTube didn't say, which must
+ * not take back a rating made here.
+ * @param {unknown} status
+ * @returns {'LIKE' | 'DISLIKE' | null | undefined}
+ */
+const parseVoteStatus = status => status === 'LIKE' || status === 'DISLIKE' ? status : status === 'INDIFFERENT' ? null : undefined
+
+/**
+ * @typedef {object} CommentRatingsPage
+ * @property {[string, 'LIKE' | 'DISLIKE' | null][]} ratings the account's rating of each comment, by ID
+ * @property {string | null} continuation the next page
+ * @property {[string, string][]} replyContinuations the first page of each comment's replies, by ID
+ */
+
+/**
+ * @param {any} data TV `next` response for a page of comments or replies
+ * @returns {CommentRatingsPage}
+ */
+export function parseCommentRatingsPage(data) {
+  const section = data?.continuationContents?.itemSectionContinuation
+  /** @type {CommentRatingsPage} */
+  const page = { ratings: [], continuation: null, replyContinuations: [] }
+  for (const item of section?.contents ?? []) {
+    // A page of replies starts with the comment they reply to.
+    const comment = item?.commentRenderer ?? item?.commentThreadRenderer?.comment?.commentRenderer
+    if (typeof comment?.commentId !== 'string') continue
+    const rating = parseVoteStatus(comment.voteStatus)
+    if (rating !== undefined) page.ratings.push([comment.commentId, rating])
+    const replies = comment.detailViewEndpoint?.showEngagementPanelEndpoint?.engagementPanel
+      ?.engagementPanelSectionListRenderer?.content?.sectionListRenderer?.contents?.[0]
+      ?.itemSectionRenderer?.continuations?.[0]?.reloadContinuationData?.continuation
+    // Replies have no replies of their own.
+    if (typeof replies === 'string' && !comment.commentId.includes('.')) page.replyContinuations.push([comment.commentId, replies])
+  }
+  const next = section?.continuations?.[0]?.nextContinuationData?.continuation
+  page.continuation = typeof next === 'string' ? next : null
+  return page
+}
+
+/**
+ * @param {any} data TV `browse` response for a channel
+ * @returns {[string, 'LIKE' | 'DISLIKE' | null][]} the account's rating of each of its newest posts, by ID
+ */
+export function parseChannelPostRatings(data) {
+  /** @type {Map<string, 'LIKE' | 'DISLIKE' | null>} */
+  const ratings = new Map()
+  /** @param {any} value */
+  const visit = value => {
+    if (!value || typeof value !== 'object') return
+    const post = value.postRenderer
+    if (typeof post?.postId === 'string') {
+      const rating = parseVoteStatus(post.voteStatus)
+      if (rating !== undefined) ratings.set(post.postId, rating)
+      return
+    }
+    for (const child of Object.values(value)) visit(child)
+  }
+  visit(data?.contents)
+  return [...ratings]
 }
 
 /**

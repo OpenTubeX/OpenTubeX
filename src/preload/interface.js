@@ -31,7 +31,7 @@ const datastoreSyncChannels = new Map([
   [IpcChannels.DB_SEARCH_HISTORY, IpcChannels.SYNC_SEARCH_HISTORY],
   [IpcChannels.DB_SUBSCRIPTION_CACHE, IpcChannels.SYNC_SUBSCRIPTION_CACHE],
   [IpcChannels.DB_FEED_CACHE, IpcChannels.SYNC_FEED_CACHE],
-  [IpcChannels.DB_COMMENT_RATINGS, IpcChannels.SYNC_COMMENT_RATINGS],
+  [IpcChannels.DB_ACCOUNT_RATINGS, IpcChannels.SYNC_ACCOUNT_RATINGS],
 ])
 
 /**
@@ -1113,7 +1113,7 @@ export default {
    */
   handleSyncCommentPins: handler => subscribe(IpcChannels.SYNC_COMMENT_PINS, ({ event, data, scope }) => handler(event, data, scope ?? null)),
 
-  dbCommentRatings: datastoreRequests(IpcChannels.DB_COMMENT_RATINGS),
+  dbAccountRatings: datastoreRequests(IpcChannels.DB_ACCOUNT_RATINGS),
 
   /**
    * @param {(route: string, tabId?: string) => void} handler
@@ -1545,8 +1545,8 @@ export default {
   /**
    * @param {(event: number, data: any) => void} handler
    */
-  handleSyncCommentRatings: (handler) => {
-    listenForSync(IpcChannels.SYNC_COMMENT_RATINGS, ({ event, data }) => handler(event, data))
+  handleSyncAccountRatings: (handler) => {
+    listenForSync(IpcChannels.SYNC_ACCOUNT_RATINGS, ({ event, data }) => handler(event, data))
   },
 
   // Tab management API

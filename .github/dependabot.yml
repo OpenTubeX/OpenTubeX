@@ -22,6 +22,7 @@ updates:
           - "@rspack/cli"
           - "@rspack/core"
     allow:
+      - dependency-name: "@bufbuild/protobuf"
       - dependency-name: "@capacitor-community/keep-awake"
       - dependency-name: "@capacitor-community/screen-brightness"
       - dependency-name: "@capacitor/android"
@@ -40,6 +41,7 @@ updates:
       - dependency-name: "@capawesome/capacitor-screen-orientation"
       - dependency-name: "@capawesome/capacitor-settings-launcher"
       - dependency-name: "@capawesome/capacitor-volume"
+      - dependency-name: "@floating-ui/dom"
       - dependency-name: "@fontsource-variable/figtree"
       - dependency-name: "@fontsource-variable/geist"
       - dependency-name: "@fontsource-variable/google-sans"
@@ -92,6 +94,7 @@ updates:
       - dependency-name: "rspack-vue-loader"
       - dependency-name: "sax"
       - dependency-name: "srcset"
+      - dependency-name: "string-argv"
       - dependency-name: "typescript"
       - dependency-name: "unist-util-visit"
       - dependency-name: "vfile"

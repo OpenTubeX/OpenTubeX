@@ -519,7 +519,8 @@ Settings:
     Keep Playlists: "Pleylistləri saxla"
     Remove Playlists: "Bu cihazdan sil"
     Keep Playlists Failed: "Pleylistləri saxlamaq mümkün olmadı: {error}"
-    Rate Videos: "Videoları və paylaşımları bəyənmək və bəyənməmək"
+    Show Ratings From YouTube: "YouTube-dakı bəyənmə və bəyənməmələrinizi göstərmək"
+    Ratings Notice: "Söndürüldükdə yalnız OpenTubeX-də etdiyiniz bəyənmə və bəyənməmələr göstərilir, digər YouTube tətbiqlərindəkilər yox."
     Sync Now: "İndi sinxronlaşdır"
     Synced: "YouTube ilə sinxronlaşdırıldı"
     Sync Failed: "YouTube ilə sinxronlaşdırmaq mümkün olmadı: {error}"
@@ -2936,7 +2937,7 @@ Tooltips:
     Sync Playlists: "YouTube pleylistləriniz, “Sonra baxın” və “Bəyənilən videolar” “Pleylistləriniz” bölməsində görünür və burada onlara etdiyiniz dəyişikliklər YouTube-da da edilir. Onlar digər cihazlarınızla sinxronlaşdırılmır və bütün pleylistləri ixrac etdikdə və ya məlumatlarınızın ehtiyat nüsxəsini çıxardıqda daxil edilmir. Bunu söndürdükdə və ya çıxış etdikdə onları bu cihazda adi pleylistlər kimi saxlaya bilərsiniz. Hər iki halda onlar YouTube-da qalır."
     Add to YouTube Watch History: "Oxutduğunuz videoları YouTube baxış tarixçənizə əlavə edir ki, tövsiyələr onlardan öyrənsin, əgər tarixçə YouTube-da dayandırılmayıbsa."
     YouTube Watch History: "YouTube-un bu kanalla baxdığınız videoları bütün cihazlarda yadda saxlayıb-saxlamaması. Bunu söndürmək YouTube-da baxış tarixçəsini dayandırır."
-    Rate Videos: "Videolarda və paylaşımlarda bəyən və bəyənmə düymələrini göstərir. Qiymətləndirmənizi göstərmək üçün açdığınız hər video hesabınızla YouTube-da yoxlanılır, buna görə YouTube hansı videoları açdığınızı öyrənir, hətta onlar baxış tarixçənizə əlavə edilməsə belə. Paylaşımların qiymətləndirmələri yoxlanılmır, ona görə yalnız burada verdikləriniz göstərilir."
+    Show Ratings From YouTube: "Burada etdiyiniz bəyənmə və bəyənməmələr həmişə göstərilir. Bu, başqa yerlərdə videolarda, şərhlərdə və kanalın ən yeni paylaşımlarında etdiklərinizi də göstərir. Onları tapmaq üçün açdığınız videolar, şərhlər və paylaşımlar hesabınızla YouTube-da yoxlanılır, buna görə YouTube nə açdığınızı öyrənir, hətta baxış tarixçənizə əlavə edilməsə belə. Sorğulardakı səslər və köhnə paylaşımların bəyənmələri yoxlanıla bilməz."
     Play With Account: "YouTube-un daxil olmadan blokladığı videoları, məsələn yaş məhdudiyyətli olanları, dərhal hesabınızla yenidən sınayır. Bu zaman YouTube onları oynatdığınızı görür."
   General Settings:
     Translate Automatically: "Hər tərcümə YouTube-a göndərilən bir sorğudur. Avtomatik tərcümə daha çox sorğu göndərir və bu, YouTube-un bağlantınızdan gələn sorğuları müvəqqəti məhdudlaşdırması ehtimalını artırır."
@@ -3298,6 +3299,7 @@ Downloads:
     Moving Files: 'Fayllar köçürülür…'
     Saving: 'Endirmə qovluğuna saxlanılır…'
     Fixing File: 'Media faylı düzəldilir…'
+    Time Left: '{time} qalıb'
   Log:
     Show: 'yt-dlp jurnalını göstər'
     Title: 'yt-dlp jurnalı'

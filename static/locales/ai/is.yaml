@@ -496,7 +496,8 @@ Settings:
     Keep Playlists: "Halda spilunarlistum"
     Remove Playlists: "Fjarlægja úr þessu tæki"
     Keep Playlists Failed: "Ekki tókst að halda spilunarlistunum: {error}"
-    Rate Videos: "Líka við og líka ekki við myndskeið og færslur"
+    Show Ratings From YouTube: "Sýna það sem þú hefur líkað við og ekki líkað við á YouTube"
+    Ratings Notice: "Þegar slökkt er á þessu birtist aðeins það sem þú líkar við og líkar ekki við í OpenTubeX, ekki það sem þú gerðir í öðrum YouTube-forritum."
     Sync Subscriptions: "Samstilla áskriftir við YouTube"
     Sync Playlists: "Samstilla spilunarlista við YouTube"
     Sync Now: "Samstilla núna"
@@ -2919,7 +2920,7 @@ Tooltips:
     Watch Posted Comments: "Athugasemdir sem þú birtir hér eru vaktaðar sjálfkrafa fyrir svör, svo lengi sem kveikt er á tilkynningum um svör í tilkynningastillingum."
     Add to YouTube Watch History: "Bætir myndskeiðum sem þú spilar við áhorfsferilinn þinn á YouTube, svo meðmæli læri af þeim, nema ferillinn sé í bið á YouTube."
     YouTube Watch History: "Hvort YouTube vistar myndskeiðin sem þú horfir á með þessari rás, á öllum tækjum. Ef slökkt er á þessu er gert hlé á áhorfsferlinum á YouTube."
-    Rate Videos: "Sýnir hnappa til að líka við og líka ekki við myndskeið og færslur. Til að sýna einkunnina þína er hvert myndskeið sem þú opnar flett upp á YouTube með reikningnum þínum, svo YouTube veit hvaða myndskeið þú opnar, jafnvel þegar þeim er ekki bætt við áhorfsferilinn þinn. Einkunnum færslna er ekki flett upp, svo aðeins þær sem þú gefur hér birtast."
+    Show Ratings From YouTube: "Það sem þú líkar við og líkar ekki við hér birtist alltaf. Þetta sýnir líka það sem þú gerðir annars staðar, á myndskeiðum, athugasemdum og nýjustu færslum rásar. Til að finna það er myndskeiðum, athugasemdum og færslum sem þú opnar flett upp á YouTube með reikningnum þínum, svo YouTube veit hvað þú opnar, jafnvel þegar því er ekki bætt við áhorfsferilinn þinn. Ekki er hægt að fletta upp atkvæðum í könnunum og því sem þú líkaðir við í eldri færslum."
     Sync Subscriptions: "Samstillir „Allar rásir“ og YouTube-áskriftirnar þínar, í báðar áttir. Ef þú segir upp áskrift á YouTube er rásin fjarlægð úr öllum notkunarsniðum."
     Sync Playlists: "YouTube-spilunarlistarnir þínir, „Horfa síðar“ og „Myndskeið sem mér líkar“ birtast í „Spilunarlistarnir þínir“, og breytingar sem þú gerir á þeim hér eru einnig gerðar á YouTube. Þeir eru ekki samstilltir við önnur tæki þín og eru ekki teknir með þegar þú flytur út alla spilunarlista eða tekur afrit af gögnunum þínum. Þegar þú slekkur á þessu eða skráir þig út geturðu haldið þeim á þessu tæki sem venjulegum spilunarlistum. Þeir verða áfram á YouTube hvort sem er."
     Play With Account: "Reynir strax aftur með reikningnum þínum við myndskeið sem YouTube lokar á án innskráningar, t.d. aldurstakmörkuð myndskeið. YouTube sér þá að þú spilar þau."
@@ -3283,6 +3284,7 @@ Downloads:
     Moving Files: 'Færi skrár…'
     Saving: 'Vista í niðurhalsmöppuna…'
     Fixing File: 'Laga miðlaskrána…'
+    Time Left: '{time} eftir'
   Log:
     Show: 'Sýna yt-dlp-annál'
     Title: 'yt-dlp-annáll'

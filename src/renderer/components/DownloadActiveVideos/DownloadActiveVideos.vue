@@ -37,12 +37,12 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtLinearProgress from '../FtLinearProgress/FtLinearProgress.vue'
-import { downloadActivityText } from '../../helpers/downloadActivity'
+import { downloadActivityText, formatDownloadPercent } from '../../helpers/downloadActivity'
 
 const props = defineProps({
   download: { type: Object, required: true }
 })
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // The parts of a split playlist download several videos at once, so show each of them
 const videos = computed(() => {
@@ -54,7 +54,7 @@ const videos = computed(() => {
     const percent = Number.isFinite(video.percent) ? Math.min(100, Math.max(0, video.percent)) : 0
     // Each video names its phase and post-processor, but not yt-dlp's latest line
     let statusText = downloadActivityText({ status: video.status, step: video.step }, t)
-    if (video.status === 'downloading') statusText = video.live ? t('Downloads.Recording') : `${percent.toFixed(1)}%`
+    if (video.status === 'downloading') statusText = video.live ? t('Downloads.Recording') : formatDownloadPercent(percent, locale.value)
     return {
       label: [position > 0 ? String(position) : '', video.title || video.videoId].filter(Boolean).join(' • '),
       statusText,

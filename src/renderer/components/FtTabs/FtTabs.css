@@ -115,6 +115,17 @@
   border-inline-start: 1px solid var(--divider-color);
 }
 
+/* Tabs share the row equally, and longer labels take the room they need on one line,
+   even past the row's end when the owner shows something else there. */
+.materialTabs.fitLabels[role='tablist'] :deep([role='tab']) {
+  flex: 1 1 0;
+  min-inline-size: max-content;
+}
+
+.materialTabs.fitLabels[role='tablist'] :deep([role='tab'] > .materialTabLabel) {
+  white-space: nowrap;
+}
+
 /* Selection fades in place while the pill springs open from its center.
    Mounting or revealing a page needs no entrance. */
 .materialTabs[role='tablist'] :deep([role='tab']::before) {

@@ -695,7 +695,8 @@ Settings:
     Keep Playlists: "Hou afspeellyste"
     Remove Playlists: "Verwyder van hierdie toestel"
     Keep Playlists Failed: "Kon nie die afspeellyste hou nie: {error}"
-    Rate Videos: "Hou van en hou nie van video's en plasings nie"
+    Show Ratings From YouTube: "Wys waarvan jy op YouTube hou en nie hou nie"
+    Ratings Notice: "Wanneer dit af is, word net gewys waarvan jy in OpenTubeX hou of nie hou nie, nie dié van ander YouTube-apps nie."
     Sync Now: "Sinkroniseer nou"
     Synced: "Met YouTube gesinkroniseer"
     Sync Failed: "Kon nie met YouTube sinkroniseer nie: {error}"
@@ -3198,7 +3199,7 @@ Tooltips:
     Sync Playlists: "U YouTube-afspeellyste, “Kyk later” en “Video’s waarvan gehou is” verskyn in “U afspeellyste”, en veranderinge wat u hier daaraan aanbring, word ook op YouTube aangebring. Hulle word nie na u ander toestelle gesinkroniseer of ingesluit wanneer u alle afspeellyste uitvoer of u data rugsteun nie. As u dit afskakel of afmeld, kan u hulle as gewone afspeellyste op hierdie toestel hou. Hulle bly in elk geval op YouTube."
     Add to YouTube Watch History: "Voeg die video’s wat u speel by u YouTube-kykgeskiedenis, sodat aanbevelings daaruit leer, tensy dit op YouTube onderbreek is."
     YouTube Watch History: "Of YouTube die video’s wat u met hierdie kanaal kyk, op elke toestel stoor. As u dit afskakel, word die kykgeskiedenis op YouTube onderbreek."
-    Rate Videos: "Wys knoppies om van video's en plasings te hou of nie te hou nie. Om jou gradering te wys, word elke video wat jy oopmaak met jou rekening op YouTube opgesoek, sodat YouTube leer watter video's jy oopmaak, selfs wanneer hulle nie by jou kykgeskiedenis gevoeg word nie. Graderings van plasings word nie opgesoek nie, so net dié wat jy hier gee, word gewys."
+    Show Ratings From YouTube: "Waarvan jy hier hou of nie hou nie, word altyd gewys. Dit wys ook dié wat jy elders gegee het, op video's, kommentaar en 'n kanaal se nuutste plasings. Om hulle te vind, word die video's, kommentaar en plasings wat jy oopmaak met jou rekening op YouTube opgesoek, sodat YouTube leer wat jy oopmaak, selfs wanneer dit nie by jou kykgeskiedenis gevoeg word nie. Stemme in peilings en hou-van's op ouer plasings kan nie opgesoek word nie."
     Play With Account: "Probeer video’s wat YouTube sonder aanmelding blokkeer, soos dié met ’n ouderdomsbeperking, dadelik weer met jou rekening. YouTube sien dan dat jy hulle speel."
   General Settings:
     Translate Automatically: "Elke vertaling is 'n versoek aan YouTube. Outomatiese vertaling stuur baie meer daarvan, wat dit meer waarskynlik maak dat YouTube versoeke van jou verbinding tydelik beperk."
@@ -3577,6 +3578,7 @@ Downloads:
     Moving Files: 'Skuif lêers…'
     Saving: 'Stoor in die aflaaivouer…'
     Fixing File: 'Herstel die medialêer…'
+    Time Left: 'nog {time}'
   Log:
     Show: 'Wys yt-dlp-logboek'
     Title: 'yt-dlp-logboek'

@@ -498,7 +498,8 @@ Settings:
     Keep Playlists: "Păstrați listele de redare"
     Remove Playlists: "Eliminați de pe acest dispozitiv"
     Keep Playlists Failed: "Listele de redare nu au putut fi păstrate: {error}"
-    Rate Videos: "Apreciază și nu aprecia videoclipuri și postări"
+    Show Ratings From YouTube: "Afișează aprecierile și neaprecierile tale de pe YouTube"
+    Ratings Notice: "Când este dezactivată, se afișează doar aprecierile și neaprecierile pe care le dați în OpenTubeX, nu și cele din alte aplicații YouTube."
     Sync Now: "Sincronizați acum"
     Synced: "Sincronizat cu YouTube"
     Sync Failed: "Sincronizarea cu YouTube nu a reușit: {error}"
@@ -2911,7 +2912,7 @@ Tooltips:
     Sync Playlists: "Listele dvs. de redare de pe YouTube, „Vizionează mai târziu” și „Videoclipuri apreciate” apar în „Listele tale de redare”, iar modificările pe care le faceți aici în ele se fac și pe YouTube. Acestea nu sunt sincronizate cu celelalte dispozitive ale dvs. și nu sunt incluse când exportați toate listele de redare sau faceți o copie de rezervă a datelor. Când dezactivați această opțiune sau vă deconectați, le puteți păstra pe acest dispozitiv ca liste de redare obișnuite. În orice caz, ele rămân pe YouTube."
     Add to YouTube Watch History: "Adaugă videoclipurile pe care le redați în istoricul vizionărilor YouTube, astfel încât recomandările să învețe din ele, cu excepția cazului în care istoricul este întrerupt pe YouTube."
     YouTube Watch History: "Dacă YouTube salvează videoclipurile pe care le vizionați cu acest canal, pe toate dispozitivele. Dezactivarea acestei opțiuni întrerupe istoricul vizionărilor pe YouTube."
-    Rate Videos: "Afișează butoanele de apreciere și neapreciere pe videoclipuri și postări. Pentru a-ți afișa evaluarea, fiecare videoclip pe care îl deschizi este căutat pe YouTube cu contul tău, așa că YouTube află ce videoclipuri deschizi, chiar și atunci când nu sunt adăugate în istoricul de vizionare. Evaluările postărilor nu sunt căutate, așa că apar doar cele pe care le dai aici."
+    Show Ratings From YouTube: "Aprecierile și neaprecierile pe care le dai aici apar mereu. Această opțiune le afișează și pe cele date în altă parte, pe videoclipuri, comentarii și cele mai noi postări ale unui canal. Pentru a le găsi, videoclipurile, comentariile și postările pe care le deschizi sunt căutate pe YouTube cu contul tău, așa că YouTube află ce deschizi, chiar și atunci când nu este adăugat în istoricul de vizionare. Voturile din sondaje și aprecierile postărilor mai vechi nu pot fi căutate."
     Play With Account: "Reîncearcă imediat cu contul dvs. videoclipurile pe care YouTube le blochează fără conectare, cum ar fi cele cu restricție de vârstă. YouTube vede apoi că le redați."
   General Settings:
     Translate Automatically: "Fiecare traducere este o cerere către YouTube. Traducerea automată trimite mult mai multe cereri, ceea ce face mai probabil ca YouTube să limiteze temporar cererile de la conexiunea ta."
@@ -3273,6 +3274,7 @@ Downloads:
     Moving Files: 'Se mută fișierele…'
     Saving: 'Se salvează în folderul de descărcare…'
     Fixing File: 'Se repară fișierul media…'
+    Time Left: 'au mai rămas {time}'
   Log:
     Show: 'Afișează jurnalul yt-dlp'
     Title: 'Jurnal yt-dlp'

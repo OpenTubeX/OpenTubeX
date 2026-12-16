@@ -217,6 +217,8 @@ import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usePointerHold } from '../../composables/usePointerHold'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { getAnchoredPosition, getUntransformedRect, supportsAnchorPositioning } from '../../helpers/anchoredPosition'
+import { placePopup, trackPopupPlacement } from '../../helpers/popupPlacement'
+import { getViewportHeight } from '../../helpers/viewport'
 import { finishTransition } from '../../helpers/animationSpeed'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
@@ -354,33 +356,33 @@ const useModal = computed(() => props.dropdownModalOnMobile && modalLayout.value
 const longPress = usePointerHold(() => {
   if (settingsOverlayActive.value) handleIconClick(null, true)
 })
-let dropdownViewportUpdateFrame = null
 let fullscreenTargetObserver = null
 
+const ftIconButton = useTemplateRef('ftIconButton')
 const dropdown = useTemplateRef('dropdown')
 const dropdownContent = useTemplateRef('dropdownContent')
 const dropdownContentInner = useTemplateRef('dropdownContentInner')
 useAnchoredViewportBounds(useTemplateRef('iconButton'), dropdown, computed(() => dropdownShown.value && usesDropdownAnchor.value))
 
-watch(dropdownContentInner, (content, _, onCleanup) => {
-  if (!content) return
-  const observer = new ResizeObserver(scheduleDropdownViewportUpdate)
-  observer.observe(content)
-  onCleanup(() => observer.disconnect())
-})
-
 watch(dropdownShown, (shown) => {
   if (shown && !useModal.value && !ownsPhoneSheet.value) {
     dropdownRendered.value = true
-    window.addEventListener('resize', scheduleDropdownViewportUpdate)
-    if (!usesDropdownAnchor.value) {
-      window.addEventListener('scroll', handleViewportScroll, { capture: true, passive: true })
-    }
   } else {
-    removeDropdownViewportListeners()
+    dropdownPlacementRequest++
     fullscreenDropdownTarget.value = null
   }
 })
+
+watch([() => dropdownShown.value && !useModal.value && !ownsPhoneSheet.value, ftIconButton, dropdown, dropdownContentInner], ([shown, button, menu, content], _, onCleanup) => {
+  if (!shown || !button || !menu) return
+  onCleanup(trackPopupPlacement(button, menu, keepDropdownInViewport, {
+    // A constrained menu keeps its size while its content changes.
+    content: content ? [content] : [],
+    // Menus in the page move with it, but they are kept in the viewport with a
+    // transform, which has to follow scrolling even where CSS anchors exist.
+    ancestorScroll: !usesDropdownAnchor.value
+  }))
+}, { flush: 'post' })
 
 function syncFullscreenDropdownTarget() {
   const target = fullscreenDropdownTarget.value
@@ -408,7 +410,7 @@ function closeMobileSheet() {
 
 onBeforeUnmount(() => {
   if (props.mobileActions || props.dropdownOptions.length > 0) closeMobileSheet()
-  removeDropdownViewportListeners()
+  dropdownPlacementRequest++
   fullscreenTargetObserver?.disconnect()
   document.removeEventListener('fullscreenchange', syncFullscreenDropdownTarget)
 })
@@ -478,163 +480,81 @@ function handleIconPointerDown(event) {
   }
 }
 
-/**
- * The bottom edge of the sticky app chrome (the horizontal tab bar and the top
- * navigation). Dropdowns must not cover it, so it is their upper boundary
- * instead of the viewport edge. The vertical tab bar is a side column, so it
- * never sits above the content.
- * @returns {number}
- */
-function getTopChromeBottom() {
-  // In fullscreen the chrome is not on screen, even though it keeps its layout.
-  if (document.fullscreenElement != null || fullscreenDropdownTarget.value) {
-    return 0
-  }
+// Which edge of the button the menu lines up with, by the side it extends to
+const DROPDOWN_ALIGNMENTS = { left: '-end', right: '-start' }
+let dropdownPlacementRequest = 0
 
-  let bottom = 0
-
-  for (const selector of ['.topNav', '.tabBar.position-top']) {
-    const element = document.querySelector(selector)
-
-    if (element != null) {
-      bottom = Math.max(bottom, element.getBoundingClientRect().bottom)
-    }
-  }
-
-  return bottom
-}
-
-/**
- * Keeps the preferred side unless only the other one fits the whole menu.
- * @param {number} aboveTop the menu's top edge when it opens above the button
- * @param {number} belowTop the menu's top edge when it opens below the button
- * @param {number} minTop
- * @param {number} maxTop
- */
-function opensAbove(aboveTop, belowTop, minTop, maxTop) {
-  const fitsAbove = aboveTop >= minTop
-  const fitsBelow = belowTop <= maxTop
-  return props.dropdownPositionY === 'top' ? fitsAbove || !fitsBelow : fitsAbove && !fitsBelow
-}
-
-function keepDropdownInViewport() {
-  if (dropdown.value == null) {
+async function keepDropdownInViewport() {
+  const menu = dropdown.value
+  if (menu == null) {
     return
   }
 
-  const viewportMargin = 8
-  const fullscreenStyle = fullscreenDropdownTarget.value ? getComputedStyle(fullscreenDropdownTarget.value) : null
-  const safeTop = Math.max(parseFloat(fullscreenStyle?.getPropertyValue('--safe-area-inset-top')) || 0,
-    parseFloat(fullscreenStyle?.getPropertyValue('--app-safe-area-inset-top')) || 0)
-  const bottomMargin = viewportMargin + (parseFloat(fullscreenStyle?.getPropertyValue('--safe-area-inset-bottom')) || 0)
-  const minTop = Math.max(viewportMargin + safeTop, getTopChromeBottom() + 4)
   // Measuring the unconstrained menu removes its scroll range, which resets
   // the offset. Restore it once the menu is constrained again.
-  const scroller = dropdownContent.value ?? dropdown.value
+  const scroller = dropdownContent.value ?? menu
   const scrollTop = scroller.scrollTop
-  dropdown.value.style.removeProperty('transform')
-  dropdown.value.style.removeProperty('max-block-size')
-  dropdown.value.style.removeProperty('overflow-y')
+  menu.style.removeProperty('transform')
+  menu.style.removeProperty('max-block-size')
+  menu.style.removeProperty('overflow-y')
 
-  // A menu that is too tall for the space below the chrome has to scroll,
-  // otherwise clamping it would just push it past the viewport bottom instead.
-  const availableHeight = window.innerHeight - minTop - bottomMargin
-  if (getUntransformedRect(dropdown.value).height > availableHeight) {
-    dropdown.value.style.maxBlockSize = `${availableHeight}px`
-    dropdown.value.style.overflowY = dropdownContent.value ? 'hidden' : 'auto'
+  const fullscreen = fullscreenDropdownTarget.value !== null
+  const button = portaledDropdown.value ? ftIconButton.value?.querySelector('.iconButton') : ftIconButton.value
+  if (button == null) return
+  // Menus in the page keep the distance their side has in CSS from the button.
+  const rect = portaledDropdown.value ? null : getUntransformedRect(menu)
+  const container = portaledDropdown.value ? null : button.getBoundingClientRect()
+  const gap = rect === null
+    ? 4
+    : props.dropdownPositionY === 'top' ? container.top - rect.bottom : rect.top - container.bottom
+  const request = ++dropdownPlacementRequest
+  const placement = await placePopup(button, menu, {
+    placement: `${props.dropdownPositionY === 'top' ? 'top' : 'bottom'}${DROPDOWN_ALIGNMENTS[props.dropdownPositionX] ?? ''}`,
+    gap,
+    // Horizontal positions are physical, like the classes that place menus in the page.
+    rtl: false,
+    // Long menus, like device and playlist lists, use the whole window height
+    // and cover their small button instead of shrinking to one side of it.
+    size: rect === null ? undefined : { width: rect.width, height: rect.height }
+  })
+  if (request !== dropdownPlacementRequest || !dropdownShown.value || dropdown.value !== menu) return
+
+  if (placement.maxHeight !== null) {
+    menu.style.maxBlockSize = `${placement.maxHeight}px`
+    menu.style.overflowY = dropdownContent.value ? 'hidden' : 'auto'
   }
   if (scroller.scrollTop !== scrollTop) restoreOverlayScrollTop(scroller, scrollTop)
 
   if (dropdownContentInner.value) {
-    clampOverlayScrollTop(dropdownContent.value ?? dropdown.value, dropdownContentInner.value)
+    clampOverlayScrollTop(dropdownContent.value ?? menu, dropdownContentInner.value)
   }
 
-  if (portaledDropdown.value) {
-    const button = ftIconButton.value?.querySelector('.iconButton')
-    if (button == null) {
-      return
-    }
-
-    const buttonRect = button.getBoundingClientRect()
-    const dropdownRect = getUntransformedRect(dropdown.value)
-    let left
-    if (props.dropdownPositionX === 'left') {
-      left = buttonRect.right - dropdownRect.width
-    } else if (props.dropdownPositionX === 'right') {
-      left = buttonRect.left
-    } else {
-      left = buttonRect.left + (buttonRect.width - dropdownRect.width) / 2
-    }
-
-    const aboveButton = buttonRect.top - dropdownRect.height - 4
-    const belowButton = buttonRect.bottom + 4
-    const maxLeft = window.innerWidth - viewportMargin - dropdownRect.width
-    const maxTop = window.innerHeight - bottomMargin - dropdownRect.height
-    const top = fullscreenDropdownTarget.value
-      ? maxTop
-      : opensAbove(aboveButton, belowButton, minTop, maxTop) ? aboveButton : belowButton
-
-    dropdown.value.style.inset = 'auto'
-    const clampedLeft = Math.max(viewportMargin, Math.min(left, maxLeft))
-    const clampedTop = Math.max(minTop, Math.min(top, maxTop))
-    if (usesDropdownAnchor.value) {
-      const position = getAnchoredPosition(dropdownAnchor, buttonRect, left, top, {
-        minLeft: viewportMargin, maxLeft, minTop, maxTop
-      }, props.dropdownPositionY === 'top' ? { above: top === aboveButton, gap: 4, bottomMargin } : undefined)
-      for (const [property, value] of Object.entries(position)) {
-        if (property.startsWith('--')) dropdown.value.style.setProperty(property, value ?? '')
-        else dropdown.value.style[property] = value
-      }
-    } else {
-      dropdown.value.style.left = `${clampedLeft}px`
-      dropdown.value.style.top = `${clampedTop}px`
-    }
+  // A fullscreen player docks its menus to the bottom edge.
+  const top = fullscreen ? placement.limits.maxTop : placement.top
+  if (rect !== null) {
+    // Menus placed from their bottom edge move when they shrink.
+    const placed = placement.maxHeight === null ? rect : getUntransformedRect(menu)
+    // The classes place the menu horizontally, which only moves into the viewport.
+    const { minLeft, maxLeft } = placement.limits
+    const offsetX = Math.max(minLeft, Math.min(placed.left, maxLeft)) - placed.left
+    menu.style.transform = `translate(${offsetX}px, ${top - placed.top}px)`
     return
   }
 
-  const rect = getUntransformedRect(dropdown.value)
-  const offsetX = Math.max(viewportMargin - rect.left, Math.min(0, window.innerWidth - viewportMargin - rect.right))
-
-  // .top and .bottom keep the same distance from the button, so the other side mirrors the menu across it
-  const container = ftIconButton.value.getBoundingClientRect()
-  const gap = props.dropdownPositionY === 'top' ? container.top - rect.bottom : rect.top - container.bottom
-  const maxTop = window.innerHeight - viewportMargin - rect.height
-  const top = opensAbove(container.top - gap - rect.height, container.bottom + gap, minTop, maxTop)
-    ? container.top - gap - rect.height
-    : container.bottom + gap
-  const offsetY = Math.max(minTop, Math.min(top, maxTop)) - rect.top
-
-  dropdown.value.style.transform = `translate(${offsetX}px, ${offsetY}px)`
-}
-
-function scheduleDropdownViewportUpdate() {
-  if (dropdownViewportUpdateFrame != null) {
-    cancelAnimationFrame(dropdownViewportUpdateFrame)
-  }
-
-  dropdownViewportUpdateFrame = requestAnimationFrame(() => {
-    dropdownViewportUpdateFrame = null
-    keepDropdownInViewport()
-  })
-}
-
-/** Scrolling the dropdown's own content does not move it. @param {Event} event */
-function handleViewportScroll(event) {
-  if (event.target instanceof Node && dropdown.value?.contains(event.target)) return
-  scheduleDropdownViewportUpdate()
-}
-
-function removeDropdownViewportListeners() {
-  window.removeEventListener('resize', scheduleDropdownViewportUpdate)
-  window.removeEventListener('scroll', handleViewportScroll, true)
-
-  if (dropdownViewportUpdateFrame != null) {
-    cancelAnimationFrame(dropdownViewportUpdateFrame)
-    dropdownViewportUpdateFrame = null
+  menu.style.inset = 'auto'
+  if (usesDropdownAnchor.value) {
+    const position = getAnchoredPosition(dropdownAnchor, placement.referenceRect, placement.left, top, placement.limits, {
+      above: placement.side === 'top', gap, bottomMargin: getViewportHeight() - placement.bounds.bottom
+    })
+    for (const [property, value] of Object.entries(position)) {
+      if (property.startsWith('--')) menu.style.setProperty(property, value ?? '')
+      else menu.style[property] = value
+    }
+  } else {
+    menu.style.left = `${placement.left}px`
+    menu.style.top = `${top}px`
   }
 }
-
-const ftIconButton = useTemplateRef('ftIconButton')
 
 function handleDropdownFocusOut(event) {
   const nextTarget = event.relatedTarget

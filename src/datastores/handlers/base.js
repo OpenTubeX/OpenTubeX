@@ -30,7 +30,7 @@ import { DEFAULT_PROFILE_ICON } from '../../renderer/helpers/profileIcons'
 import { copySubscriptionChannelSettings, getChannelWithUpdatedSettings } from '../../renderer/helpers/subscription-channels'
 import { getProfileWithUpdatedSubscriptionDetails } from '../../renderer/helpers/subscription-profile-details'
 import { profileSyncSnapshot } from '../../renderer/helpers/profileSyncSnapshot'
-import { MAX_COMMENT_RATINGS } from '../../commentRatings.js'
+import { MAX_ACCOUNT_RATINGS } from '../../accountRatings.js'
 import { assignChannelIndexRanks, renumberChannelIndexRanks, channelDocumentId, channelIndexItemId, channelIndexItemPublished, channelIndexItemTitle, channelIndexLiveState, channelIndexPlaylistVideos, CHANNEL_INDEX_VIDEO_TABS, countChannelIndexPlaylist, findUnlistedVideos, hasCompleteChannelIndexVideos, itemDocumentId, latestChannelIndexUpload, playlistDocumentId } from '../../channelIndex'
 
 const recommendations = createRecommendationStore(db.recommendations)
@@ -2409,20 +2409,20 @@ class ChannelIndex {
 }
 
 /**
- * The comment ratings YouTube confirmed for the signed-in account, see
- * `src/commentRatings.js`. A save reads what it may drop first, so writes run
+ * The ratings YouTube confirmed for the signed-in account, see
+ * `src/accountRatings.js`. A save reads what it may drop first, so writes run
  * one at a time.
  */
-class CommentRatings {
+class AccountRatings {
   static runWrite = createSerialQueue()
 
   static find() {
-    return db.commentRatings.findAsync({})
+    return db.accountRatings.findAsync({})
   }
 
   /**
    * Saves a rating, dropping the oldest ones beyond the limit.
-   * @param {import('../../commentRatings.js').CommentRating} rating
+   * @param {import('../../accountRatings.js').AccountRating} rating
    * @returns {Promise<string[]>} the IDs of the dropped ratings
    */
   static save(rating) {
@@ -2430,20 +2430,20 @@ class CommentRatings {
       /** @type {string[]} */
       let removed = []
       // Most saves are below the limit, which counting finds without reading.
-      if (await db.commentRatings.countAsync({}) >= MAX_COMMENT_RATINGS) {
-        const others = (await db.commentRatings.findAsync({}, { _id: 1, ratedAt: 1 })).filter(doc => doc._id !== rating._id)
+      if (await db.accountRatings.countAsync({}) >= MAX_ACCOUNT_RATINGS) {
+        const others = (await db.accountRatings.findAsync({}, { _id: 1, ratedAt: 1 })).filter(doc => doc._id !== rating._id)
         removed = others.sort((a, b) => a.ratedAt - b.ratedAt)
-          .slice(0, Math.max(0, others.length + 1 - MAX_COMMENT_RATINGS))
+          .slice(0, Math.max(0, others.length + 1 - MAX_ACCOUNT_RATINGS))
           .map(doc => doc._id)
       }
-      await db.commentRatings.replaceManyAsync([rating], removed)
+      await db.accountRatings.replaceManyAsync([rating], removed)
       return removed
     })
   }
 
   /** @param {string[]} ids */
   static delete(ids) {
-    return this.runWrite(() => db.commentRatings.removeAsync(createIdQuery('_id', ids), { multi: true }))
+    return this.runWrite(() => db.accountRatings.removeAsync(createIdQuery('_id', ids), { multi: true }))
   }
 
   /**
@@ -2451,7 +2451,7 @@ class CommentRatings {
    * @param {string} signInId
    */
   static deleteSignIn(signInId) {
-    return this.runWrite(() => db.commentRatings.removeAsync({ signInId }, { multi: true }))
+    return this.runWrite(() => db.accountRatings.removeAsync({ signInId }, { multi: true }))
   }
 }
 
@@ -2674,7 +2674,7 @@ function compactAllDatastores() {
     db.feedCache.compactDatafileAsync(),
     db.channelIndex.compactDatafileAsync(),
     db.syncSnapshot.compactDatafileAsync(),
-    db.commentRatings.compactDatafileAsync(),
+    db.accountRatings.compactDatafileAsync(),
   ])
 }
 
@@ -2700,7 +2700,7 @@ export {
   SubscriptionCache as subscriptionCache,
   FeedCache as feedCache,
   ChannelIndex as channelIndex,
-  CommentRatings as commentRatings,
+  AccountRatings as accountRatings,
   TabSession as tabSession,
 
   scopedHandlers,

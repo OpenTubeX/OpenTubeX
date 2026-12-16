@@ -103,11 +103,11 @@
 
 <script setup>
 import FtRetryImage from '../FtRetryImage.vue'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { FtIcon } from '@opentubex/icons'
 
 import store from '../../store/index'
-import { answerQuiz, getPollResults, getPollVote, getShownVoteCount, togglePollVote } from '../../helpers/postInteractions'
+import { answerQuiz, getPollResults, getPollVote, getShownVoteCount, loadPollResults, togglePollVote } from '../../helpers/postInteractions'
 import { formatNumber } from '../../helpers/utils'
 import { isRoundedNumber } from '../../helpers/viewCounts'
 import { isSignedInToYouTube } from '../../helpers/youtube-account-state'
@@ -146,6 +146,11 @@ const formattedVotes = computed(() => {
 
 const revealAnswer = ref(false)
 const showAnswers = computed(() => revealAnswer.value || vote.value !== null)
+
+// A vote made before, for example before a restart, shows the shares too.
+watch(() => !isQuiz.value && vote.value !== null, voted => {
+  if (voted) loadPollResults(props.postId, props.authorId)
+}, { immediate: true })
 
 const results = computed(() => {
   if (isQuiz.value || vote.value === null) return null

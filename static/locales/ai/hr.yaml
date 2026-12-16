@@ -498,7 +498,8 @@ Settings:
     Keep Playlists: "Zadrži zbirke"
     Remove Playlists: "Ukloni s ovog uređaja"
     Keep Playlists Failed: "Zadržavanje zbirki nije uspjelo: {error}"
-    Rate Videos: "Označavanje videozapisa i objava sa sviđa mi se i ne sviđa mi se"
+    Show Ratings From YouTube: "Prikaz tvojih oznaka Sviđa mi se i Ne sviđa mi se s YouTubea"
+    Ratings Notice: "Kad je isključeno, prikazuju se samo oznake Sviđa mi se i Ne sviđa mi se koje daš u OpenTubeXu, a ne one iz drugih YouTube aplikacija."
     Sync Subscriptions: "Sinkroniziraj pretplate s YouTubeom"
     Sync Playlists: "Sinkroniziraj zbirke s YouTubeom"
     Sync Now: "Sinkroniziraj sada"
@@ -2937,7 +2938,7 @@ Tooltips:
     Watch Posted Comments: "Komentari koje ovdje objavite automatski se prate radi odgovora, sve dok su obavijesti o odgovorima uključene u postavkama obavijesti."
     Add to YouTube Watch History: "Dodaje videozapise koje pokrećeš u tvoju povijest gledanja na YouTubeu kako bi preporuke učile iz njih, osim ako je povijest pauzirana na YouTubeu."
     YouTube Watch History: "Sprema li YouTube videozapise koje gledaš s ovim kanalom, na svim uređajima. Isključivanjem ovoga pauzira se povijest gledanja na YouTubeu."
-    Rate Videos: "Prikazuje gumbe Sviđa mi se i Ne sviđa mi se na videozapisima i objavama. Kako bi se prikazala tvoja ocjena, svaki videozapis koji otvoriš provjerava se na YouTubeu s tvojim računom, pa YouTube saznaje koje videozapise otvaraš, čak i kad se ne dodaju u povijest gledanja. Ocjene objava ne provjeravaju se, pa se prikazuju samo one koje daš ovdje."
+    Show Ratings From YouTube: "Oznake Sviđa mi se i Ne sviđa mi se koje daš ovdje uvijek se prikazuju. Ovo prikazuje i one dane drugdje, na videozapisima, komentarima i najnovijim objavama kanala. Kako bi se pronašle, videozapisi, komentari i objave koje otvoriš provjeravaju se na YouTubeu s tvojim računom, pa YouTube saznaje što otvaraš, čak i kad se to ne doda u povijest gledanja. Glasovi u anketama i oznake Sviđa mi se na starijim objavama ne mogu se provjeriti."
     Sync Subscriptions: "Usklađuje „Svi kanali” i tvoje YouTube pretplate u oba smjera. Otkazivanje pretplate na YouTubeu uklanja kanal iz svih profila."
     Sync Playlists: "Tvoje YouTube zbirke, „Pogledaj kasnije” i „Videozapisi koji mi se sviđaju” prikazuju se u „Tvoje zbirke”, a promjene koje u njima ovdje napraviš primjenjuju se i na YouTubeu. Ne sinkroniziraju se s tvojim drugim uređajima i nisu uključene kada izvoziš sve zbirke ili izrađuješ sigurnosnu kopiju svojih podataka. Kada ovo isključiš ili se odjaviš, možeš ih zadržati na ovom uređaju kao obične zbirke. U svakom slučaju ostaju na YouTubeu."
     Play With Account: "Videozapise koje YouTube blokira bez prijave, poput dobno ograničenih, odmah ponovno učitava tvojim računom. YouTube tada vidi da ih reproduciraš."
@@ -3303,6 +3304,7 @@ Downloads:
     Moving Files: 'Premještanje datoteka…'
     Saving: 'Spremanje u mapu za preuzimanja…'
     Fixing File: 'Popravljanje medijske datoteke…'
+    Time Left: 'preostalo {time}'
   Log:
     Show: 'Prikaži yt-dlp zapisnik'
     Title: 'yt-dlp zapisnik'

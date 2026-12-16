@@ -526,7 +526,8 @@ Settings:
     Keep Playlists: "Conservar listas"
     Remove Playlists: "Quitar de este dispositivo"
     Keep Playlists Failed: "No se pudieron conservar las listas de reproducción: {error}"
-    Rate Videos: "Indicar si te gustan o no los videos y las publicaciones"
+    Show Ratings From YouTube: "Mostrar tus me gusta y no me gusta de YouTube"
+    Ratings Notice: "Si está desactivado, solo se muestran los me gusta y no me gusta que hacés en OpenTubeX, no los de otras aplicaciones de YouTube."
     Sync Now: "Sincronizar ahora"
     Synced: "Sincronizado con YouTube"
     Sync Failed: "No se pudo sincronizar con YouTube: {error}"
@@ -3353,7 +3354,7 @@ Tooltips:
     Sync Playlists: "Tus listas de reproducción de YouTube, “Ver más tarde” y “Videos que me gustan” aparecen en “Tus listas de reproducción”, y los cambios que les hacés acá también se hacen en YouTube. No se sincronizan con tus otros dispositivos ni se incluyen cuando exportás todas las listas de reproducción o hacés una copia de seguridad de tus datos. Cuando desactivás esta opción o cerrás sesión, podés conservarlas en este dispositivo como listas de reproducción comunes. En cualquier caso, siguen en YouTube."
     Add to YouTube Watch History: "Agrega los videos que reproducís a tu historial de reproducciones de YouTube, para que las recomendaciones aprendan de ellos, salvo que esté en pausa en YouTube."
     YouTube Watch History: "Si YouTube guarda los videos que mirás con este canal, en todos los dispositivos. Si desactivás esta opción, el historial de reproducciones de YouTube se pausa."
-    Rate Videos: "Muestra los botones de me gusta y no me gusta en los videos y las publicaciones. Para mostrar tu calificación, cada video que abrís se consulta en YouTube con tu cuenta, así que YouTube sabe qué videos abrís, aunque no se agreguen a tu historial de reproducciones. Las calificaciones de las publicaciones no se consultan, así que solo se muestran las que hacés acá."
+    Show Ratings From YouTube: "Los me gusta y no me gusta que hacés acá siempre se muestran. Esto también muestra los que hiciste en otros lugares, en videos, comentarios y las publicaciones más recientes de un canal. Para encontrarlos, los videos, comentarios y publicaciones que abrís se consultan en YouTube con tu cuenta, así que YouTube sabe qué abrís, aunque no se agregue a tu historial de reproducciones. Los votos en encuestas y los me gusta de publicaciones más antiguas no se pueden consultar."
     Play With Account: "Vuelve a cargar enseguida con tu cuenta los videos que YouTube bloquea sin iniciar sesión, como los que tienen restricción de edad. YouTube ve entonces que los reproducís."
   General Settings:
     Translate Automatically: "Cada traducción es una solicitud a YouTube. La traducción automática envía muchas más, lo que aumenta la probabilidad de que YouTube limite temporalmente las solicitudes de tu conexión."
@@ -3844,6 +3845,7 @@ Downloads:
     Moving Files: 'Moviendo archivos…'
     Saving: 'Guardando en la carpeta de descargas…'
     Fixing File: 'Reparando el archivo multimedia…'
+    Time Left: 'quedan {time}'
   Log:
     Show: 'Mostrar el registro de yt-dlp'
     Title: 'Registro de yt-dlp'

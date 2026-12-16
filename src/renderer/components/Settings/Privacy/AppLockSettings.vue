@@ -1,5 +1,8 @@
 <template>
-  <FtSettingsSection :title="t('App Lock.Title')">
+  <FtSettingsSection
+    :title="t('App Lock.Title')"
+    :icon="['fas', 'fingerprint']"
+  >
     <div class="settingsRows">
       <FtSettingsRow
         :description="t('App Lock.Enable Tooltip')"

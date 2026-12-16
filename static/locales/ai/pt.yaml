@@ -498,7 +498,8 @@ Settings:
     Keep Playlists: "Manter playlists"
     Remove Playlists: "Remover deste dispositivo"
     Keep Playlists Failed: "Não foi possível manter as playlists: {error}"
-    Rate Videos: "Gostar e não gostar de vídeos e publicações"
+    Show Ratings From YouTube: "Mostrar os seus gosto e não gosto do YouTube"
+    Ratings Notice: "Quando desativado, só aparecem os gosto e não gosto que dá no OpenTubeX, não os de outras aplicações do YouTube."
     Sync Now: "Sincronizar agora"
     Synced: "Sincronizado com o YouTube"
     Sync Failed: "Não foi possível sincronizar com o YouTube: {error}"
@@ -2906,7 +2907,7 @@ Tooltips:
     Sync Playlists: "As suas playlists do YouTube, Ver mais tarde e Vídeos de que gostei aparecem em Suas playlists, e as alterações que lhes fizer aqui também são feitas no YouTube. Não são sincronizadas com os seus outros dispositivos nem incluídas quando exporta todas as playlists ou faz uma cópia de segurança dos seus dados. Quando desativa esta opção ou termina sessão, pode mantê-las neste dispositivo como playlists normais. Em qualquer caso, continuam no YouTube."
     Add to YouTube Watch History: "Adiciona os vídeos que reproduz ao seu histórico de visualizações do YouTube, para que as recomendações aprendam com eles, exceto se estiver em pausa no YouTube."
     YouTube Watch History: "Se o YouTube guarda os vídeos que vê com este canal, em todos os dispositivos. Desativar esta opção coloca em pausa o histórico de visualizações no YouTube."
-    Rate Videos: "Mostra os botões gosto e não gosto nos vídeos e nas publicações. Para mostrar a sua classificação, cada vídeo que abre é consultado no YouTube com a sua conta, por isso o YouTube fica a saber que vídeos abre, mesmo quando não são adicionados ao seu histórico de visualizações. As classificações das publicações não são consultadas, por isso só aparecem as que fizer aqui."
+    Show Ratings From YouTube: "Os gosto e não gosto que dá aqui aparecem sempre. Isto também mostra os que deu noutros locais, em vídeos, comentários e nas publicações mais recentes de um canal. Para os encontrar, os vídeos, comentários e publicações que abre são consultados no YouTube com a sua conta, por isso o YouTube fica a saber o que abre, mesmo quando não é adicionado ao seu histórico de visualizações. Os votos em sondagens e os gosto de publicações mais antigas não podem ser consultados."
     Play With Account: "Volta a pedir de imediato com a sua conta os vídeos que o YouTube bloqueia sem sessão iniciada, como os que têm restrição de idade. O YouTube vê então que os reproduz."
   General Settings:
     Translate Automatically: "Cada tradução é um pedido ao YouTube. Traduzir automaticamente envia muitos mais pedidos, o que torna mais provável que o YouTube limite temporariamente os pedidos da sua ligação."
@@ -3268,6 +3269,7 @@ Downloads:
     Moving Files: 'A mover ficheiros…'
     Saving: 'A guardar na pasta de descargas…'
     Fixing File: 'A reparar o ficheiro multimédia…'
+    Time Left: 'faltam {time}'
   Log:
     Show: 'Mostrar registo do yt-dlp'
     Title: 'Registo do yt-dlp'

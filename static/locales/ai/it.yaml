@@ -496,7 +496,8 @@ Settings:
     Keep Playlists: "Mantieni playlist"
     Remove Playlists: "Rimuovi da questo dispositivo"
     Keep Playlists Failed: "Impossibile mantenere le playlist: {error}"
-    Rate Videos: "Mettere Mi piace e Non mi piace a video e post"
+    Show Ratings From YouTube: "Mostrare i tuoi Mi piace e Non mi piace da YouTube"
+    Ratings Notice: "Se disattivato, vengono mostrati solo i Mi piace e Non mi piace che metti in OpenTubeX, non quelli delle altre app di YouTube."
     Sync Subscriptions: "Sincronizza le iscrizioni con YouTube"
     Sync Playlists: "Sincronizza le playlist con YouTube"
     Sync Now: "Sincronizza ora"
@@ -2903,7 +2904,7 @@ Tooltips:
     Watch Posted Comments: "I commenti che pubblichi qui vengono seguiti automaticamente per le risposte, purché le notifiche delle risposte siano attive nelle impostazioni delle notifiche."
     Add to YouTube Watch History: "Aggiunge i video che riproduci alla tua cronologia visualizzazioni di YouTube, così i consigli imparano da essi, a meno che non sia in pausa su YouTube."
     YouTube Watch History: "Indica se YouTube salva i video che guardi con questo canale, su tutti i dispositivi. Disattivando questa opzione la cronologia delle visualizzazioni su YouTube viene messa in pausa."
-    Rate Videos: "Mostra i pulsanti Mi piace e Non mi piace su video e post. Per mostrare la tua valutazione, ogni video che apri viene cercato su YouTube con il tuo account, quindi YouTube sa quali video apri, anche quando non vengono aggiunti alla cronologia visualizzazioni. Le valutazioni dei post non vengono cercate, quindi si vedono solo quelle che dai qui."
+    Show Ratings From YouTube: "I Mi piace e Non mi piace che metti qui si vedono sempre. Questa opzione mostra anche quelli che hai messo altrove, su video, commenti e i post più recenti di un canale. Per trovarli, i video, i commenti e i post che apri vengono cercati su YouTube con il tuo account, quindi YouTube sa cosa apri, anche quando non viene aggiunto alla cronologia visualizzazioni. I voti nei sondaggi e i Mi piace dei post più vecchi non possono essere cercati."
     Sync Subscriptions: "Mantiene sincronizzati in entrambe le direzioni «Tutti i canali» e le tue iscrizioni YouTube. Annullare l'iscrizione su YouTube rimuove il canale da tutti i profili."
     Sync Playlists: "Le tue playlist di YouTube, «Guarda più tardi» e «Video piaciuti» compaiono in «Le tue playlist», e le modifiche che vi apporti qui vengono applicate anche su YouTube. Non vengono sincronizzate con gli altri tuoi dispositivi né incluse quando esporti tutte le playlist o esegui il backup dei tuoi dati. Quando disattivi questa opzione o esci, puoi mantenerle su questo dispositivo come playlist normali. In ogni caso, restano su YouTube."
     Play With Account: "Riprova subito con il tuo account i video che YouTube blocca senza accesso, come quelli con limiti d'età. YouTube vede così che li riproduci."
@@ -3267,6 +3268,7 @@ Downloads:
     Moving Files: 'Spostamento dei file…'
     Saving: 'Salvataggio nella cartella dei download…'
     Fixing File: 'Riparazione del file multimediale…'
+    Time Left: '{time} rimanenti'
   Log:
     Show: 'Mostra il log di yt-dlp'
     Title: 'Log di yt-dlp'

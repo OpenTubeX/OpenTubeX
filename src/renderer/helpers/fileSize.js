@@ -1,5 +1,7 @@
+import i18n from '../i18n/index'
+
 // Constructing Intl formatters is expensive and this runs once per download row.
-/** @type {Map<number, Intl.NumberFormat>} */
+/** @type {Map<string, Intl.NumberFormat>} */
 const byteFormatterCache = new Map()
 
 /**
@@ -7,11 +9,13 @@ const byteFormatterCache = new Map()
  * @returns {Intl.NumberFormat}
  */
 function getByteFormatter(maximumFractionDigits) {
-  let formatter = byteFormatterCache.get(maximumFractionDigits)
+  const locale = i18n.global.locale.value
+  const key = `${locale}|${maximumFractionDigits}`
+  let formatter = byteFormatterCache.get(key)
 
   if (!formatter) {
-    formatter = new Intl.NumberFormat(undefined, { maximumFractionDigits })
-    byteFormatterCache.set(maximumFractionDigits, formatter)
+    formatter = new Intl.NumberFormat([locale, 'en'], { maximumFractionDigits })
+    byteFormatterCache.set(key, formatter)
   }
 
   return formatter

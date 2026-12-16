@@ -356,14 +356,14 @@ const channelIndex = installDatastoreProxy({}, datastoreApi.channelIndex, create
 
 const commentPins = installDatastoreProxy({}, datastoreApi.commentPins, createSender((...args) => window.ftElectron.dbCommentPins(...args), { scoped: true }))
 
-const commentRatings = installDatastoreProxy({
+const accountRatings = installDatastoreProxy({
   /**
    * Changes of other windows. Call after the first `find`, which contains the
    * changes before it.
    * @param {(event: number, data: any) => void} listener
    */
-  onChange: listener => window.ftElectron.handleSyncCommentRatings(listener),
-}, datastoreApi.commentRatings, createSender((...args) => window.ftElectron.dbCommentRatings(...args)))
+  onChange: listener => window.ftElectron.handleSyncAccountRatings(listener),
+}, datastoreApi.accountRatings, createSender((...args) => window.ftElectron.dbAccountRatings(...args)))
 
 // Subscription cache requests reach the main process in the order they were
 // made, so a deletion cannot be undone by a write made before it.
@@ -467,7 +467,7 @@ export {
   feedCache,
   commentPins,
   channelIndex,
-  commentRatings,
+  accountRatings,
   compactAllDatastores,
   backupLibrary,
 }

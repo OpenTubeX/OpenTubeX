@@ -467,7 +467,7 @@ const emit = defineEmits(['clear', 'move', 'open', 'pause', 'play', 'queue', 'qu
 const IS_IOS = !!process.env.IS_IOS
 // desktop keeps the full rows; phones get compact rows with an actions menu
 const COMPACT = !!process.env.IS_CAPACITOR
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const showDetails = ref(false)
 const showLog = ref(false)
 const menuButton = useTemplateRef('menuButton')
@@ -640,7 +640,7 @@ const inProgress = computed(() => ['preparing', 'downloading', 'processing'].inc
 const showsProgress = computed(() => inProgress.value || (props.download.status === 'queued' && props.download.step === 'setup'))
 const activityStart = computed(() => downloadActivityStart(props.download))
 const outputLine = computed(() => downloadOutputLine(props.download))
-const transferText = computed(() => downloadTransferText(props.download))
+const transferText = computed(() => downloadTransferText(props.download, t, locale.value))
 const detailLineShown = computed(() => hasDownloadDetailLine(props.download))
 const progressText = computed(() => [statusText.value, transferText.value].filter(Boolean).join(' • '))
 const hasLog = computed(() => hasDownloadLog(props.download))

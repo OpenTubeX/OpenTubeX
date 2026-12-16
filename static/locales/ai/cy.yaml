@@ -499,7 +499,8 @@ Settings:
     Keep Playlists: "Cadw rhestrau chwarae"
     Remove Playlists: "Tynnu o'r ddyfais hon"
     Keep Playlists Failed: "Methu cadw'r rhestrau chwarae: {error}"
-    Rate Videos: "Hoffi a pheidio â hoffi fideos a phostiadau"
+    Show Ratings From YouTube: "Dangos yr hyn rydych chi wedi'i hoffi a pheidio â'i hoffi ar YouTube"
+    Ratings Notice: "Pan fydd i ffwrdd, dim ond yr hyn rydych chi'n ei hoffi a pheidio â'i hoffi yn OpenTubeX sy'n cael ei ddangos, nid y rhai o apiau YouTube eraill."
     Sync Now: "Cysoni nawr"
     Synced: "Wedi cysoni â YouTube"
     Sync Failed: "Methu cysoni â YouTube: {error}"
@@ -2943,7 +2944,7 @@ Tooltips:
     Sync Playlists: "Mae eich rhestrau chwarae YouTube, “Gwylio Nes Ymlaen” a “Fideos a hoffwyd” yn ymddangos yn “Eich Rhestrau Chwarae”, ac mae newidiadau rydych chi'n eu gwneud iddyn nhw yma yn cael eu gwneud ar YouTube hefyd. Dydyn nhw ddim yn cael eu cysoni â'ch dyfeisiau eraill na'u cynnwys pan fyddwch chi'n allforio pob rhestr chwarae neu'n gwneud copi wrth gefn o'ch data. Pan fyddwch chi'n diffodd hyn neu'n allgofnodi, gallwch chi eu cadw ar y ddyfais hon fel rhestrau chwarae arferol. Maen nhw'n aros ar YouTube y naill ffordd neu'r llall."
     Add to YouTube Watch History: "Mae'n ychwanegu'r fideos rydych chi'n eu chwarae at eich hanes gwylio YouTube, fel bod argymhellion yn dysgu ohonyn nhw, oni bai ei fod wedi'i oedi ar YouTube."
     YouTube Watch History: "A yw YouTube yn cadw'r fideos rydych chi'n eu gwylio gyda'r sianel hon, ar bob dyfais. Mae diffodd hyn yn oedi'r hanes gwylio ar YouTube."
-    Rate Videos: "Yn dangos botymau hoffi a pheidio â hoffi ar fideos a phostiadau. I ddangos eich sgôr, mae pob fideo rydych chi'n ei agor yn cael ei chwilio ar YouTube gyda'ch cyfrif, felly mae YouTube yn dysgu pa fideos rydych chi'n eu hagor, hyd yn oed pan nad ydyn nhw'n cael eu hychwanegu at eich hanes gwylio. Nid yw sgoriau postiadau'n cael eu chwilio, felly dim ond y rhai rydych chi'n eu rhoi yma sy'n cael eu dangos."
+    Show Ratings From YouTube: "Mae'r hyn rydych chi'n ei hoffi a pheidio â'i hoffi yma bob amser yn cael ei ddangos. Mae hyn hefyd yn dangos y rhai a wnaethoch mewn mannau eraill, ar fideos, sylwadau a phostiadau diweddaraf sianel. I ddod o hyd iddyn nhw, mae'r fideos, y sylwadau a'r postiadau rydych chi'n eu hagor yn cael eu chwilio ar YouTube gyda'ch cyfrif, felly mae YouTube yn dysgu beth rydych chi'n ei agor, hyd yn oed pan nad yw'n cael ei ychwanegu at eich hanes gwylio. Does dim modd chwilio pleidleisiau mewn polau na hoffi postiadau hŷn."
     Play With Account: "Mae'n rhoi cynnig arall ar unwaith gyda'ch cyfrif ar fideos y mae YouTube yn eu rhwystro heb fewngofnodi, fel rhai â chyfyngiad oedran. Yna mae YouTube yn gweld eich bod yn eu chwarae."
   General Settings:
     Translate Automatically: "Mae pob cyfieithiad yn gais i YouTube. Mae cyfieithu'n awtomatig yn anfon llawer mwy ohonynt, sy'n ei gwneud yn fwy tebygol y bydd YouTube yn cyfyngu ceisiadau o'ch cysylltiad dros dro."
@@ -3307,6 +3308,7 @@ Downloads:
     Moving Files: 'Wrthi''n symud ffeiliau…'
     Saving: 'Wrthi''n cadw yn y ffolder lawrlwytho…'
     Fixing File: 'Wrthi''n trwsio''r ffeil gyfryngau…'
+    Time Left: '{time} ar ôl'
   Log:
     Show: 'Dangos log yt-dlp'
     Title: 'Log yt-dlp'

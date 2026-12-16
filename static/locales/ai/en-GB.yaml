@@ -497,7 +497,8 @@ Settings:
     Keep Playlists: "Keep playlists"
     Remove Playlists: "Remove from this device"
     Keep Playlists Failed: "Could not keep the playlists: {error}"
-    Rate Videos: "Like and dislike videos and posts"
+    Show Ratings From YouTube: "Show your likes and dislikes from YouTube"
+    Ratings Notice: "When off, only the likes and dislikes you make in OpenTubeX show, not the ones from other YouTube apps."
     Sync Now: "Sync now"
     Synced: "Synced with YouTube"
     Sync Failed: "Could not sync with YouTube: {error}"
@@ -2784,7 +2785,7 @@ Tooltips:
     Sync Playlists: "Your YouTube playlists, Watch later and Liked videos appear in Your playlists, and changes you make to them here are made on YouTube too. They are not synced to your other devices or included when you export all playlists or back up your data. When you turn this off or sign out, you can keep them on this device as regular playlists. They stay on YouTube either way."
     Add to YouTube Watch History: "Adds the videos you play to your YouTube watch history, so recommendations learn from them, unless it's paused on YouTube."
     YouTube Watch History: "Whether YouTube saves the videos you watch with this channel, on every device. Turning this off pauses the watch history on YouTube."
-    Rate Videos: "Shows like and dislike buttons on videos and posts. To show your rating, each video you open is looked up on YouTube with your account, so YouTube learns which videos you open, even when they are not added to your watch history. Ratings of posts are not looked up, so only the ones you make here show."
+    Show Ratings From YouTube: "Likes and dislikes you make here always show. This also shows the ones you made elsewhere, on videos, comments, and a channel's newest posts. To find them, the videos, comments, and posts you open are looked up on YouTube with your account, so YouTube learns what you open, even when it is not added to your watch history. Votes in polls and likes of older posts can't be looked up."
     Play With Account: "Retries videos that YouTube blocks when signed out, such as age-restricted ones, with your account right away. YouTube then sees that you play them."
   General Settings:
     Translate Automatically: "Every translation is a request to YouTube. Translating automatically sends many more of them, which makes it more likely that YouTube temporarily limits requests from your connection."
@@ -3140,6 +3141,7 @@ Downloads:
     Moving Files: 'Moving files…'
     Saving: 'Saving to the download folder…'
     Fixing File: 'Fixing the media file…'
+    Time Left: '{time} left'
   Log:
     Show: 'Show yt-dlp log'
     Title: 'yt-dlp log'

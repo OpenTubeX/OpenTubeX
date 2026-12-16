@@ -507,7 +507,8 @@ Settings:
     Keep Playlists: "Behald spelelister"
     Remove Playlists: "Fjern frå denne eininga"
     Keep Playlists Failed: "Klarte ikkje å behalde spelelistene: {error}"
-    Rate Videos: "Lik og mislik videoar og innlegg"
+    Show Ratings From YouTube: "Vis det du har likt og mislikt på YouTube"
+    Ratings Notice: "Når dette er av, blir berre det du likar og mislikar i OpenTubeX vist, ikkje det du har likt og mislikt i andre YouTube-appar."
     Sync Subscriptions: "Synkroniser abonnement med YouTube"
     Sync Playlists: "Synkroniser spelelister med YouTube"
     Sync Now: "Synkroniser no"
@@ -3213,7 +3214,7 @@ Tooltips:
     Watch Posted Comments: "Kommentarar du legg ut her, vert automatisk overvaka for svar så lenge svarvarsel er slått på i varslingsinnstillingane."
     Add to YouTube Watch History: "Legg til videoane du spelar av, i visingshistorikken din på YouTube, slik at tilrådingane lærer av dei, med mindre han er sett på pause på YouTube."
     YouTube Watch History: "Om YouTube lagrar videoane du ser med denne kanalen, på alle einingar. Om du slår av dette, blir visingshistorikken på YouTube sett på pause."
-    Rate Videos: "Viser knappar for å like og mislike videoar og innlegg. For å vise vurderinga di blir kvar video du opnar, slått opp på YouTube med kontoen din, så YouTube får vite kva videoar du opnar, også når dei ikkje blir lagde til i sjåarloggen din. Vurderingar av innlegg blir ikkje slått opp, så berre dei du gjev her, blir viste."
+    Show Ratings From YouTube: "Det du likar og mislikar her, blir alltid vist. Dette viser også det du har likt og mislikt andre stader, på videoar, kommentarar og dei nyaste innlegga til ein kanal. For å finne dei blir videoane, kommentarane og innlegga du opnar, slått opp på YouTube med kontoen din, så YouTube får vite kva du opnar, også når det ikkje blir lagt til i sjåarloggen din. Røyster i avstemmingar og likarklikk på eldre innlegg kan ikkje slåast opp."
     Sync Subscriptions: "Held «Alle kanalar» og YouTube-abonnementa dine synkroniserte, i begge retningar. Avsluttar du eit abonnement på YouTube, blir kanalen fjerna frå alle profilar."
     Sync Playlists: "YouTube-spelelistene dine, «Sjå seinare» og «Lika videoar» blir viste i «Dine spelelistar», og endringar du gjer i dei her, blir òg gjorde på YouTube. Dei blir ikkje synkroniserte til dei andre einingane dine og blir ikkje tekne med når du eksporterer alle spelelistene eller tek sikkerheitskopi av dataa dine. Når du slår av dette eller loggar ut, kan du behalde dei på denne eininga som vanlege spelelister. Dei blir verande på YouTube uansett."
     Play With Account: "Prøver videoar som YouTube blokkerer utan innlogging, til dømes aldersavgrensa videoar, på nytt med kontoen din med ein gong. YouTube ser då at du spelar dei av."
@@ -3663,6 +3664,7 @@ Downloads:
     Moving Files: 'Flyttar filer…'
     Saving: 'Lagrar i nedlastingsmappa…'
     Fixing File: 'Reparerer mediefila…'
+    Time Left: '{time} att'
   Log:
     Show: 'Vis yt-dlp-logg'
     Title: 'yt-dlp-logg'

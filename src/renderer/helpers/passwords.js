@@ -88,6 +88,7 @@ export async function hashPassword (password) {
   const salt = new Uint8Array(SALT_BYTES)
   globalThis.crypto.getRandomValues(salt)
 
+  // Hashed as typed, like older versions, so they can still verify it
   const hash = await derivePasswordKey(password, salt, HASH_ITERATIONS)
 
   return [
@@ -103,6 +104,8 @@ export async function verifyPassword (password, storedPassword) {
     return password === ''
   }
 
+  // Unlocking replaces a plaintext password with a hash of the entered one,
+  // so only the exact text may match.
   if (!isHashedPassword(storedPassword)) {
     return password === storedPassword
   }
@@ -117,9 +120,11 @@ export async function verifyPassword (password, storedPassword) {
   try {
     const salt = base64ToBytes(saltBase64)
     const expectedHash = base64ToBytes(hashBase64)
-    const actualHash = await derivePasswordKey(password, salt, iterations)
-
-    return constantTimeEqual(actualHash, expectedHash)
+    // Keyboards and devices enter characters such as ä composed or decomposed
+    for (const candidate of new Set([password, password.normalize('NFC'), password.normalize('NFD')])) {
+      if (constantTimeEqual(await derivePasswordKey(candidate, salt, iterations), expectedHash)) return true
+    }
+    return false
   } catch {
     return false
   }

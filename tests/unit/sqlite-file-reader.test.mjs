@@ -67,6 +67,38 @@ test('reads UTF-16 databases', async () => {
   assert.deepEqual(openSqliteDatabase(bytes).rows('search_history'), [{ id: 1, search: '日本語 query' }])
 })
 
+test('rows written before a column was added read its default, and virtual columns read as null', async () => {
+  const bytes = await createDatabase([
+    `CREATE TABLE streams (
+      uid INTEGER PRIMARY KEY, -- the row ID, (with a comma) in a comment
+      title TEXT, /* old, block comment */
+      note TEXT DEFAULT 'saved as (copy)' /*/ as (x) */,
+      upper_title TEXT GENERATED ALWAYS AS (upper(title)) VIRTUAL,
+      length INTEGER GENERATED ALWAYS AS (length(title)) STORED
+    )`,
+    'INSERT INTO streams (title, note) VALUES (\'old\', \'kept\')',
+    'ALTER TABLE streams ADD COLUMN views INTEGER NOT NULL DEFAULT -7',
+    'ALTER TABLE streams ADD COLUMN kind TEXT NOT NULL DEFAULT (\'it\'\'s\')',
+    'ALTER TABLE streams ADD COLUMN live INTEGER NOT NULL DEFAULT FALSE',
+    'ALTER TABLE streams ADD COLUMN code TEXT DEFAULT 7',
+    'ALTER TABLE streams ADD COLUMN ratio TEXT DEFAULT 7.0',
+    'ALTER TABLE streams ADD COLUMN large TEXT DEFAULT 1e20',
+    'ALTER TABLE streams ADD COLUMN padded TEXT DEFAULT 007',
+    'ALTER TABLE streams ADD COLUMN plus TEXT DEFAULT +7.0',
+    'ALTER TABLE streams ADD COLUMN spaced INTEGER DEFAULT \'\u00a07\'',
+    'ALTER TABLE streams ADD COLUMN hex INTEGER DEFAULT \'0x10\'',
+    'ALTER TABLE streams ADD COLUMN untyped DEFAULT \'7\'',
+    'ALTER TABLE streams ADD COLUMN rank INTEGER CHECK (rank != \'default 9 x\') DEFAULT \'5\'',
+    'INSERT INTO streams (title, views, kind, live) VALUES (\'new\', 3, \'video\', 1)',
+  ])
+  const [old, added] = openSqliteDatabase(bytes).rows('streams')
+  assert.deepEqual(old, { uid: 1, title: 'old', note: 'kept', upper_title: null, length: 3, views: -7, kind: 'it\'s', live: 0, code: '7', rank: 5, ratio: '7.0', large: '1e20', padded: '7', plus: '7.0', spaced: '\u00a07', hex: '0x10', untyped: '7' })
+  assert.equal(added.views, 3)
+  assert.equal(added.kind, 'video')
+  assert.equal(added.live, 1)
+  assert.equal(added.length, 3)
+})
+
 test('column names skip table constraints and know row ID columns', () => {
   assert.deepEqual(
     parseColumnNames('CREATE TABLE `stream_history` (`stream_id` INTEGER NOT NULL, "access date" INTEGER NOT NULL DEFAULT (1, 2), [count] INTEGER, PRIMARY KEY(`stream_id`, `access date`), FOREIGN KEY(`stream_id`) REFERENCES `streams`(`uid`))'),

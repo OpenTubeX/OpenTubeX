@@ -207,7 +207,7 @@ export class CapacitorTabService {
     if (wasActive) this.navigation.saveScroll(tabId)
 
     if (wasActive && previous.tabs.length > 1) {
-      const nextTabId = findReplacementTabId(previous.tabs, tabId, this.store.getters.getTabCloseFocus, this.activationHistory)
+      const nextTabId = this.findLoadedReplacementTabId(tabId)
       if (!nextTabId || !await this.activateTab(nextTabId)) return false
       previous = this.currentSession()
     }
@@ -370,7 +370,7 @@ export class CapacitorTabService {
     if (session.activeTabId === tabId) {
       if (session.tabs.length <= 1) return false
 
-      const nextTabId = this.findUnloadReplacementTabId(tabId)
+      const nextTabId = this.findLoadedReplacementTabId(tabId)
       if (!nextTabId || !await this.activateTab(nextTabId)) return false
       session = this.currentSession()
     }
@@ -383,14 +383,14 @@ export class CapacitorTabService {
   }
 
   /**
-   * The tab to select instead of an active tab that unloads. Like desktop, it
-   * is one that is already loaded or loading when there is one, so unloading
-   * never loads another tab needlessly.
+   * The tab to select instead of an active tab that closes or unloads. Like
+   * desktop, it is one that is already loaded or loading when there is one, so
+   * closing or unloading never loads another tab needlessly.
    * @param {string} tabId
-   * @param {Set<string> | null} [excludedTabIds] tabs that unload with it
+   * @param {Set<string> | null} [excludedTabIds] tabs that close or unload with it
    * @returns {string | null}
    */
-  findUnloadReplacementTabId(tabId, excludedTabIds = null) {
+  findLoadedReplacementTabId(tabId, excludedTabIds = null) {
     const { tabs } = this.currentSession()
     const focus = this.store.getters.getTabCloseFocus
     return findReplacementTabId(tabs, tabId, focus, this.activationHistory, { skipUnloaded: true, excludedTabIds }) ??

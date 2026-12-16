@@ -303,6 +303,10 @@
     "ri": "filter-3-line",
     "material": "filter-alt-outline"
   },
+  "fingerprint": {
+    "ri": "fingerprint-line",
+    "material": "fingerprint"
+  },
   "fire": {
     "ri": "fire-line",
     "material": "local-fire-department-outline"

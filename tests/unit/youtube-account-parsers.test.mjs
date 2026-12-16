@@ -7,10 +7,13 @@ import {
   createCommentParams,
   createPostCommentsContinuation,
   createPostPageParams,
+  createVideoCommentsContinuation,
   getPostPageChannelId,
   createReplyParams,
   isCommentActionSuccessful,
   parseAccountProfiles,
+  parseChannelPostRatings,
+  parseCommentRatingsPage,
   parseCreatedComment,
   parseHomeFeed,
   parseOwnedPlaylistIds,
@@ -456,6 +459,82 @@ test('reads the account rating of a video from the TV watch page', () => {
     frameworkUpdates: { entityBatchUpdate: { mutations: [{ payload: {} }, { payload: { likeStatusEntity: { likeStatus: 'LIKE' } } }] } }
   }), 'LIKE')
   assert.equal(parseVideoRating({}), null)
+})
+
+test('reads the account ratings of comments, replies, and posts from TV pages', () => {
+  const replyPanel = continuation => ({
+    showEngagementPanelEndpoint: {
+      engagementPanel: {
+        engagementPanelSectionListRenderer: {
+          content: { sectionListRenderer: { contents: [{ itemSectionRenderer: { continuations: [{ reloadContinuationData: { continuation } }] } }] } }
+        }
+      }
+    }
+  })
+  const comment = (commentId, voteStatus, replies) => ({
+    commentId, voteStatus, isLiked: voteStatus === 'LIKE', ...(replies ? { detailViewEndpoint: replyPanel(replies) } : {})
+  })
+  const page = parseCommentRatingsPage({
+    continuationContents: {
+      itemSectionContinuation: {
+        contents: [
+          { handoffInstructionRenderer: {} },
+          { commentThreadRenderer: { comment: { commentRenderer: comment('Ugliked', 'LIKE', 'replies-of-liked') } } },
+          { commentThreadRenderer: { comment: { commentRenderer: comment('Ugdisliked', 'DISLIKE') } } },
+          { commentThreadRenderer: { comment: { commentRenderer: comment('Ugnone', 'INDIFFERENT') } } },
+          // Without a status, the page says nothing about its rating.
+          { commentThreadRenderer: { comment: { commentRenderer: comment('Ugunknown') } } }
+        ],
+        continuations: [{ nextContinuationData: { continuation: 'next-page' } }]
+      }
+    }
+  })
+  assert.deepEqual(page, {
+    ratings: [['Ugliked', 'LIKE'], ['Ugdisliked', 'DISLIKE'], ['Ugnone', null]],
+    continuation: 'next-page',
+    replyContinuations: [['Ugliked', 'replies-of-liked']]
+  })
+
+  // A page of replies starts with the comment they reply to, and its replies have none of their own.
+  const replies = parseCommentRatingsPage({
+    continuationContents: {
+      itemSectionContinuation: {
+        contents: [
+          { commentRenderer: comment('Ugliked', 'LIKE') },
+          { commentThreadRenderer: { comment: { commentRenderer: comment('Ugliked.reply', 'LIKE', 'nested') } } }
+        ]
+      }
+    }
+  })
+  assert.deepEqual(replies, { ratings: [['Ugliked', 'LIKE'], ['Ugliked.reply', 'LIKE']], continuation: null, replyContinuations: [] })
+
+  const post = (postId, voteStatus) => ({ postRenderer: { postId, voteStatus } })
+  assert.deepEqual(parseChannelPostRatings({
+    contents: {
+      tvBrowseRenderer: {
+        content: {
+          tvSurfaceContentRenderer: {
+            content: {
+              sectionListRenderer: {
+                contents: [{ shelfRenderer: { content: { horizontalListRenderer: { items: [post('Ugkxliked', 'LIKE'), post('Ugkxnone', 'INDIFFERENT')] } } } }]
+              }
+            }
+          }
+        }
+      }
+    }
+  }), [['Ugkxliked', 'LIKE'], ['Ugkxnone', null]])
+})
+
+test('builds the TV continuations of a video\'s comments', () => {
+  const videoId = 'abcdefghijk'
+  const options = newest => [0x22, 0x14, 0x22, 11, ...bytes(videoId), 0x30, newest, 0x78, 0x02, 0xf0, 0x03, 0x01]
+  const panel = bytes('engagement-panel-comments-section')
+  for (const newest of [0, 1]) {
+    assert.deepEqual(decodeParams(createVideoCommentsContinuation(videoId, newest === 1)), [
+      0x12, 13, 0x12, 11, ...bytes(videoId), 0x18, 0x06, 0x32, 0x3b, ...options(newest), 0x30, 0x01, 0x42, panel.length, ...panel
+    ])
+  }
 })
 
 test('encodes comment parameters in the layouts YouTube accepts', () => {

@@ -35,10 +35,7 @@
       </div>
     </div>
     <div
-      v-observe-visibility="{
-        callback: onVisibilityChanged,
-        once: true,
-      }"
+      v-first-visible="showVideoPresenceCount"
       class="info"
     >
       <div
@@ -67,7 +64,7 @@
 import { FtIcon } from '@opentubex/icons'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ObserveVisibility as vObserveVisibility } from 'vue-observe-visibility'
+import { vFirstVisible } from '../../helpers/firstVisible'
 
 import store from '../../store/index'
 import FtRetryImage from '../FtRetryImage.vue'
@@ -212,13 +209,9 @@ function toggleSelection() {
   }
 }
 
-/**
- * @param {boolean} visible
- */
-function onVisibilityChanged(visible) {
-  if (visible) {
-    videoPresenceCountInPlaylistTextShouldBeVisible.value = true
-  }
+// Shows the count once the row first scrolls into view.
+function showVideoPresenceCount() {
+  videoPresenceCountInPlaylistTextShouldBeVisible.value = true
 }
 </script>
 

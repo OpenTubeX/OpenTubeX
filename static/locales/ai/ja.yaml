@@ -496,7 +496,8 @@ Settings:
     Keep Playlists: "再生リストを残す"
     Remove Playlists: "このデバイスから削除"
     Keep Playlists Failed: "再生リストを残せませんでした: {error}"
-    Rate Videos: "動画と投稿を高く評価・低く評価する"
+    Show Ratings From YouTube: "YouTube での高評価と低評価を表示する"
+    Ratings Notice: "オフの場合は、OpenTubeX で付けた高評価と低評価のみが表示され、他の YouTube アプリで付けた評価は表示されません。"
     Sync Subscriptions: "登録チャンネルを YouTube と同期する"
     Sync Playlists: "再生リストを YouTube と同期する"
     Sync Now: "今すぐ同期"
@@ -2903,7 +2904,7 @@ Tooltips:
     Watch Posted Comments: "ここで投稿したコメントは、通知設定で返信通知がオンになっている間、自動的に返信が監視されます。"
     Add to YouTube Watch History: "再生した動画を YouTube の視聴履歴に追加し、おすすめに反映させます。YouTube で履歴が一時停止されている場合は追加しません。"
     YouTube Watch History: "このチャンネルで視聴した動画を、すべてのデバイスで YouTube に保存するかどうかを設定します。オフにすると、YouTube の視聴履歴が一時停止されます。"
-    Rate Videos: "動画と投稿に高評価と低評価のボタンを表示します。評価を表示するため、開いた動画はすべてアカウントを使って YouTube で照会されます。そのため、再生履歴に追加されない場合でも、どの動画を開いたかが YouTube に伝わります。投稿の評価は照会されないため、ここで付けた評価だけが表示されます。"
+    Show Ratings From YouTube: "ここで付けた高評価と低評価は常に表示されます。この設定では、他の場所で動画、コメント、チャンネルの最新の投稿に付けた評価も表示されます。それらを見つけるため、開いた動画、コメント、投稿はアカウントを使って YouTube で照会されます。そのため、再生履歴に追加されない場合でも、何を開いたかが YouTube に伝わります。アンケートの投票と古い投稿への高評価は照会できません。"
     Sync Subscriptions: "「すべてのチャンネル」と YouTube の登録チャンネルを双方向に同期します。YouTube で登録解除すると、すべてのプロファイルからそのチャンネルが削除されます。"
     Sync Playlists: "YouTube の再生リスト、「後で見る」、「高く評価した動画」が「あなたの再生リスト」に表示され、ここで加えた変更は YouTube にも反映されます。これらは他のデバイスに同期されず、すべての再生リストのエクスポートやデータのバックアップにも含まれません。この設定をオフにするかログアウトするときに、通常の再生リストとしてこのデバイスに残すことができます。どちらの場合も YouTube からは削除されません。"
     Play With Account: "年齢制限付きなど、ログインなしでは YouTube がブロックする動画を、すぐにお使いのアカウントで再試行します。再生したことは YouTube に伝わります。"
@@ -3267,6 +3268,7 @@ Downloads:
     Moving Files: 'ファイルを移動しています…'
     Saving: 'ダウンロードフォルダーに保存しています…'
     Fixing File: 'メディアファイルを修復しています…'
+    Time Left: '残り {time}'
   Log:
     Show: 'yt-dlp ログを表示'
     Title: 'yt-dlp ログ'

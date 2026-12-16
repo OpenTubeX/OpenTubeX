@@ -146,7 +146,7 @@ test.describe('OpenTubeX sync server', () => {
     })
 
     const syncSection = await goToSettingsSection(page, 'sync')
-    const serverUrlInput = syncSection.getByLabel('Sync server URL')
+    const serverUrlInput = syncSection.getByRole('combobox', { name: 'Sync server URL' })
     await serverUrlInput.fill(syncServerUrl)
     await syncSection.getByLabel('Username').fill(username)
     await syncSection.getByLabel('Password', { exact: true }).fill('local-test-password')
@@ -514,7 +514,7 @@ test.describe('OpenTubeX sync server', () => {
     const username = `opentubex-session-${randomUUID()}`
     const password = 'local-test-password'
     const syncSection = await goToSettingsSection(page, 'sync')
-    await syncSection.getByLabel('Sync server URL').fill(syncServerUrl)
+    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
     await syncSection.getByLabel('Username').fill(username)
     await syncSection.getByLabel('Password', { exact: true }).fill(password)
     await register(page, syncSection, 'local-test-privacy-passphrase')
@@ -574,7 +574,7 @@ test.describe('OpenTubeX sync server', () => {
     }, theme)
 
     const syncSection = await goToSettingsSection(page, 'sync')
-    await syncSection.getByLabel('Sync server URL').fill(syncServerUrl)
+    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
     await syncSection.getByLabel('Username').fill(username)
     await syncSection.getByLabel('Password', { exact: true }).fill('local-test-password')
     await register(page, syncSection, 'local-test-privacy-passphrase')
@@ -702,7 +702,7 @@ test.describe('OpenTubeX sync server', () => {
     })
 
     const syncSection = await goToSettingsSection(page, 'sync')
-    await syncSection.getByLabel('Sync server URL').fill(syncServerUrl)
+    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
     await syncSection.getByLabel('Username').fill(username)
     await syncSection.getByLabel('Password', { exact: true }).fill(password)
     await syncSection.getByLabel(/Privacy passphrase/).fill('migration-privacy-passphrase')
@@ -809,7 +809,7 @@ test.describe('OpenTubeX sync server', () => {
     })
 
     const syncSection = await goToSettingsSection(page, 'sync')
-    await syncSection.getByLabel('Sync server URL').fill(syncServerUrl)
+    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
     await syncSection.getByLabel('Username').fill(username)
     await syncSection.getByLabel('Password', { exact: true }).fill('local-test-password')
     await register(page, syncSection)
@@ -871,7 +871,7 @@ test.describe('OpenTubeX sync server', () => {
 
     async function connect(clientPage, mode) {
       const section = await goToSettingsSection(clientPage, 'sync')
-      await section.getByLabel('Sync server URL').fill(syncServerUrl)
+      await section.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
       await section.getByLabel('Username').fill(username)
       await section.getByLabel('Password', { exact: true }).fill(password)
       if (mode === 'register') {
@@ -1003,7 +1003,7 @@ test.describe('OpenTubeX sync server', () => {
 
     async function connect(clientPage, mode) {
       const section = await goToSettingsSection(clientPage, 'sync')
-      await section.getByLabel('Sync server URL').fill(syncServerUrl)
+      await section.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
       await section.getByLabel('Username').fill(username)
       await section.getByLabel('Password', { exact: true }).fill(password)
       if (mode === 'register') {
@@ -1143,7 +1143,7 @@ test.describe('OpenTubeX sync server', () => {
       })
     }, { videoId, channelId: repairChannelId })
     const syncSection = await goToSettingsSection(page, 'sync')
-    await syncSection.getByLabel('Sync server URL').fill(syncServerUrl)
+    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
     await syncSection.getByLabel('Username').fill(username)
     await syncSection.getByLabel('Password', { exact: true }).fill('local-test-password')
     await register(page, syncSection)
@@ -1224,7 +1224,7 @@ test.describe('OpenTubeX sync server', () => {
 
       async function connect(clientPage, mode) {
         const section = await goToSettingsSection(clientPage, 'sync')
-        await section.getByLabel('Sync server URL').fill(syncServerUrl)
+        await section.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
         await section.getByLabel('Username').fill(username)
         await section.getByLabel('Password', { exact: true }).fill(password)
         const passphrase = privacy === 'enhanced' ? 'local-test-privacy-passphrase' : undefined
@@ -1407,7 +1407,7 @@ test.describe('OpenTubeX sync server', () => {
       })
 
       const syncSection = await goToSettingsSection(page, 'sync')
-      await syncSection.getByLabel('Sync server URL').fill(syncServerUrl)
+      await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
       await syncSection.getByLabel('Username').fill(username)
       await syncSection.getByLabel('Password', { exact: true }).fill('local-test-password')
       await register(page, syncSection)
@@ -1470,7 +1470,7 @@ test.describe('OpenTubeX sync server', () => {
           headers: { ...route.request().headers(), 'X-Forwarded-For': rateLimitClient(testInfo) }
         }))
         const section = await goToSettingsSection(clientPage, 'sync')
-        await section.getByLabel('Sync server URL').fill(syncServerUrl)
+        await section.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
         await section.getByLabel('Username').fill(username)
         await section.getByLabel('Password', { exact: true }).fill(password)
         if (mode === 'register') {
@@ -1564,7 +1564,7 @@ test.describe('OpenTubeX sync server', () => {
     })
 
     const syncSection = await goToSettingsSection(page, 'sync')
-    const serverUrlInput = syncSection.getByLabel('Sync server URL')
+    const serverUrlInput = syncSection.getByRole('combobox', { name: 'Sync server URL' })
     // A connection abort waits for network recovery; an HTTP error rejects
     // this endpoint immediately because it is not a sync server.
     await page.route('https://not-a-sync-server.invalid/**', route => route.fulfill({
@@ -1635,7 +1635,7 @@ test.describe('OpenTubeX sync server', () => {
       test.skip(capabilities.collection_changes !== 1, 'Server with collection changes required')
       const password = 'local-test-password'
       const section = await goToSettingsSection(page, 'sync')
-      await section.getByLabel('Sync server URL').fill(syncServerUrl)
+      await section.getByRole('combobox', { name: 'Sync server URL' }).fill(syncServerUrl)
       await section.getByLabel('Username').fill(`opentubex-large-${randomUUID()}`)
       await section.getByLabel('Password', { exact: true }).fill(password)
       await register(page, section, 'local-test-privacy-passphrase')

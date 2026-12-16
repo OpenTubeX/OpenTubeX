@@ -27,6 +27,46 @@
     "pattern": "%v",
     "date": "2026-01-02T03:04:05",
     "videoId": "abcdefghijk",
+    "title": "con",
+    "channelName": "",
+    "expected": "con_"
+  },
+  {
+    "pattern": "%v.part %i",
+    "date": "2026-01-02T03:04:05",
+    "videoId": "abcdefghijk",
+    "title": "Lpt1 ",
+    "channelName": "",
+    "expected": "Lpt1_.part abcdefghijk"
+  },
+  {
+    "pattern": "%v",
+    "date": "2026-01-02T03:04:05",
+    "videoId": "abcdefghijk",
+    "title": "con.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "channelName": "",
+    "expected": "con_.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+    "pattern": "CON                                                                                                                                                                                                     X%v",
+    "date": "2026-01-02T03:04:05",
+    "videoId": "abcdefghijk",
+    "title": "",
+    "channelName": "",
+    "expected": "CON_"
+  },
+  {
+    "pattern": "%v",
+    "date": "2026-01-02T03:04:05",
+    "videoId": "abcdefghijk",
+    "title": "Concert at COM1",
+    "channelName": "",
+    "expected": "Concert at COM1"
+  },
+  {
+    "pattern": "%v",
+    "date": "2026-01-02T03:04:05",
+    "videoId": "abcdefghijk",
     "title": "動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画",
     "channelName": "",
     "expected": "動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画"

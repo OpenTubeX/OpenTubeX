@@ -614,7 +614,8 @@ Settings:
     Keep Playlists: "Palikti grojaraščius"
     Remove Playlists: "Pašalinti iš šio įrenginio"
     Keep Playlists Failed: "Nepavyko palikti grojaraščių: {error}"
-    Rate Videos: "Pažymėti vaizdo įrašus ir įrašus kaip patinkančius ir nepatinkančius"
+    Show Ratings From YouTube: "Rodyti jūsų „YouTube“ paspaudimus „Patinka“ ir „Nepatinka“"
+    Ratings Notice: "Kai išjungta, rodomi tik OpenTubeX pažymėti „Patinka“ ir „Nepatinka“, o ne kitose „YouTube“ programose pažymėti."
     Sync Subscriptions: "Sinchronizuoti prenumeratas su YouTube"
     Sync Playlists: "Sinchronizuoti grojaraščius su YouTube"
     Sync Now: "Sinchronizuoti dabar"
@@ -3326,7 +3327,7 @@ Tooltips:
     Watch Posted Comments: "Čia paskelbti jūsų komentarai automatiškai stebimi dėl atsakymų, jei pranešimų nustatymuose įjungti pranešimai apie atsakymus."
     Add to YouTube Watch History: "Jūsų paleistus vaizdo įrašus įtraukia į YouTube žiūrėjimo istoriją, kad rekomendacijos iš jų mokytųsi, nebent istorija YouTube pristabdyta."
     YouTube Watch History: "Ar YouTube išsaugo vaizdo įrašus, kuriuos žiūrite su šiuo kanalu, visuose įrenginiuose. Tai išjungus, žiūrėjimo istorija YouTube pristabdoma."
-    Rate Videos: "Rodo vaizdo įrašuose ir įrašuose mygtukus „Patinka“ ir „Nepatinka“. Kad būtų parodytas jūsų įvertinimas, kiekvienas atidarytas vaizdo įrašas patikrinamas „YouTube“ naudojant jūsų paskyrą, todėl „YouTube“ sužino, kokius vaizdo įrašus atidarote, net jei jie nepridedami prie žiūrėjimo istorijos. Įrašų įvertinimai netikrinami, todėl rodomi tik čia suteikti įvertinimai."
+    Show Ratings From YouTube: "Čia pažymėti „Patinka“ ir „Nepatinka“ rodomi visada. Taip pat rodomi kitur pažymėti – vaizdo įrašuose, komentaruose ir naujausiuose kanalo įrašuose. Kad jie būtų rasti, jūsų atidaryti vaizdo įrašai, komentarai ir įrašai patikrinami „YouTube“ naudojant jūsų paskyrą, todėl „YouTube“ sužino, ką atidarote, net jei tai nepridedama prie žiūrėjimo istorijos. Balsų apklausose ir senesnių įrašų „Patinka“ patikrinti negalima."
     Sync Subscriptions: "Abiem kryptimis sinchronizuoja „Visi kanalai“ ir jūsų YouTube prenumeratas. Atšaukus prenumeratą YouTube, kanalas pašalinamas iš visų profilių."
     Sync Playlists: "Jūsų YouTube grojaraščiai, „Žiūrėti vėliau“ ir „Patikę vaizdo įrašai“ rodomi skiltyje „Tavo grojaraščiai“, o čia juose atlikti pakeitimai atliekami ir YouTube. Jie nesinchronizuojami su kitais jūsų įrenginiais ir neįtraukiami, kai eksportuojate visus grojaraščius ar kuriate atsarginę duomenų kopiją. Tai išjungę arba atsijungę, galite juos palikti šiame įrenginyje kaip įprastus grojaraščius. Bet kuriuo atveju jie lieka YouTube."
     Play With Account: "Vaizdo įrašus, kuriuos YouTube blokuoja neprisijungus, pvz., su amžiaus apribojimu, iškart bando paleisti su jūsų paskyra. Tada YouTube mato, kad juos leidžiate."
@@ -3779,6 +3780,7 @@ Downloads:
     Moving Files: 'Perkeliami failai…'
     Saving: 'Išsaugoma atsisiuntimų aplanke…'
     Fixing File: 'Taisomas medijos failas…'
+    Time Left: 'liko {time}'
   Log:
     Show: 'Rodyti yt-dlp žurnalą'
     Title: 'yt-dlp žurnalas'

@@ -91,7 +91,7 @@ export const SETTING_TRAITS = Object.freeze({
   youTubeAccountSyncPlaylists: { transferable: false },
   youTubeAccountSyncState: { transferable: false },
   youTubeAccountWatchHistory: { transferable: false },
-  youTubeAccountVideoRatings: { transferable: false },
+  youTubeAccountLoadRatings: { transferable: false },
   youTubeAccountReplyNotifications: { transferable: false },
   youTubeAccountPlayback: { transferable: false },
   // So is the Twitch account.

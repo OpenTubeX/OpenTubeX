@@ -292,7 +292,8 @@ Settings:
     Keep Playlists: "Zachowaj playlisty"
     Remove Playlists: "Usuń z tego urządzenia"
     Keep Playlists Failed: "Nie udało się zachować playlist: {error}"
-    Rate Videos: "Oceniaj filmy i posty łapką w górę i w dół"
+    Show Ratings From YouTube: "Pokazuj swoje oceny Podoba mi się i Nie podoba mi się z YouTube"
+    Ratings Notice: "Gdy ta opcja jest wyłączona, widać tylko oceny Podoba mi się i Nie podoba mi się wystawione w OpenTubeX, a nie te z innych aplikacji YouTube."
     Sync Now: "Zsynchronizuj teraz"
     Synced: "Zsynchronizowano z YouTube"
     Sync Failed: "Nie udało się zsynchronizować z YouTube: {error}"
@@ -2125,7 +2126,7 @@ Tooltips:
     Sync Playlists: "Twoje playlisty z YouTube oraz „Do obejrzenia” i „Filmy, które mi się podobają” pojawiają się w sekcji „Twoje playlisty”, a zmiany, które w nich tutaj wprowadzasz, są wprowadzane także na YouTube. Nie są synchronizowane z innymi twoimi urządzeniami ani uwzględniane, gdy eksportujesz wszystkie playlisty lub tworzysz kopię zapasową danych. Gdy wyłączysz tę opcję lub się wylogujesz, możesz zachować je na tym urządzeniu jako zwykłe playlisty. W obu przypadkach pozostaną na YouTube."
     Add to YouTube Watch History: "Dodaje odtwarzane filmy do Twojej historii oglądania na YouTube, aby rekomendacje uczyły się na ich podstawie, chyba że historia jest wstrzymana na YouTube."
     YouTube Watch History: "Czy YouTube zapisuje filmy, które oglądasz, korzystając z tego kanału, na wszystkich urządzeniach. Wyłączenie tej opcji wstrzymuje historię oglądania na YouTube."
-    Rate Videos: "Pokazuje przy filmach i postach przyciski Podoba mi się i Nie podoba mi się. Aby pokazać Twoją ocenę, każdy otwarty film jest sprawdzany w YouTube przy użyciu Twojego konta, więc YouTube wie, które filmy otwierasz, nawet jeśli nie są dodawane do historii oglądania. Oceny postów nie są sprawdzane, więc widać tylko te, które wystawisz tutaj."
+    Show Ratings From YouTube: "Oceny Podoba mi się i Nie podoba mi się wystawione tutaj są zawsze widoczne. Ta opcja pokazuje też te wystawione gdzie indziej: przy filmach, komentarzach i najnowszych postach kanału. Aby je znaleźć, otwierane filmy, komentarze i posty są sprawdzane w YouTube przy użyciu Twojego konta, więc YouTube wie, co otwierasz, nawet jeśli nie jest to dodawane do historii oglądania. Głosów w ankietach i ocen Podoba mi się starszych postów nie można sprawdzić."
     Play With Account: "Od razu ponawia za pomocą Twojego konta filmy, które YouTube blokuje bez zalogowania, np. z ograniczeniem wiekowym. YouTube widzi wtedy, że je odtwarzasz."
   General Settings:
     Translate Automatically: "Każde tłumaczenie to żądanie wysyłane do YouTube. Automatyczne tłumaczenie wysyła ich znacznie więcej, przez co YouTube może z większym prawdopodobieństwem tymczasowo ograniczyć żądania z Twojego połączenia."
@@ -2418,6 +2419,7 @@ Downloads:
     Moving Files: 'Przenoszenie plików…'
     Saving: 'Zapisywanie w folderze pobierania…'
     Fixing File: 'Naprawianie pliku multimedialnego…'
+    Time Left: 'pozostało {time}'
   Log:
     Show: 'Pokaż dziennik yt-dlp'
     Title: 'Dziennik yt-dlp'
