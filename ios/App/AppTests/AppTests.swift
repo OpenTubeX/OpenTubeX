@@ -691,12 +691,16 @@ final class AppTests: XCTestCase {
         try await wait("!document.querySelector('.settingsWindow')")
         _ = try await evaluate("window.dispatchEvent(Object.assign(new Event('opentubex:hardware-keyboard'), {attached: false})); true")
         _ = try await webView.callPageScript("testStore.commit('setSettingsWindowSection', 'general'); await testStore.dispatch('showSettingsWindow')")
-        try await wait("!!document.querySelector('.settingsWindow .select-text')")
+        // A category whose tab labels don't fit on one line, as on phones, lists its tabs instead.
+        let behaviorTab = ".settingsSectionTabList [data-settings-subsection=behavior]"
+        try await wait("!!document.querySelector('\(behaviorTab)') || !!document.querySelector('.settingsWindow .select-text')")
         // Touch WebKit may keep non-text focus on the body. Check that opening
         // settings avoids text-input focus after its initial focus requests.
         _ = try await webView.callPageScript("await new Promise(requestAnimationFrame)")
         let searchFocused = try await evaluate("document.activeElement?.matches('input, textarea')") as? Bool
         XCTAssertEqual(searchFocused, false)
+        _ = try await evaluate("document.querySelector('\(behaviorTab)')?.click(); true")
+        try await wait("!!document.querySelector('.settingsWindow .select-text')")
         // The label paints the custom switch; its native input stays invisible.
         let hiddenNativeSwitches = try await evaluate("Array.from(document.querySelectorAll('.settingsWindow .switch-input')).every(input => { const style = getComputedStyle(input); return style.opacity === '0' && style.appearance === 'none' })") as? Bool
         XCTAssertEqual(hiddenNativeSwitches, true)
