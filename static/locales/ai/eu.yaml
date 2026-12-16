@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Show in full on the overview: 'Erakutsi osorik ikuspegi orokorrean'
+  Show in full on the overview description: 'Jario osoa hemen erakusten du errenkada baten ordez, fitxa propiorik gabe.'
+  Show in full on the overview only section description: 'Hasierak atal hau bakarrik erakusten du; beraz, beti erakusten du jario osoa.'
   Overview: Ikuspegi orokorra
   Keep disabled and hide this section: "Mantendu desgaituta eta ezkutatu atal hau"
   Familiar description: "Lehenetsi ikusi gabeko bideoak dagoeneko gustuko dituzun kanaletatik."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "{topic} gaiari buruzko zure interesarekin bat dator"
   Related discovery privacy: "Bideoen identifikatzaileak ere bidaltzen dira erlazionatutako bideoak aurkitzeko."
   Home: Hasiera
-  Description: Jarraitu utzitako lekutik eta ikusi azken jarduera.
   Customize: Pertsonalizatu hasiera
   Done: Eginda
   Customize description: Aukeratu zer atal agertuko diren eta antolatu nahi duzun hurrenkeran.

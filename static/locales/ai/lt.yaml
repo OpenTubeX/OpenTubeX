@@ -191,6 +191,9 @@ Stats:
   Hours: '{hours} val.'
   Hours and minutes: '{hours} val. {minutes} min.'
 Home Page:
+  Show in full on the overview: 'Rodyti visą apžvalgoje'
+  Show in full on the overview description: 'Čia rodo visą srautą vietoj vienos eilutės, be atskiro skirtuko.'
+  Show in full on the overview only section description: 'Pradžios puslapyje rodoma tik ši skiltis, todėl visada rodomas visas srautas.'
   Overview: Apžvalga
   Keep disabled and hide this section: "Palikti išjungtą ir slėpti šią skiltį"
   Familiar description: "Teikti pirmenybę nežiūrėtiems vaizdo įrašams iš jau mėgstamų kanalų."
@@ -225,7 +228,6 @@ Home Page:
   Matches interest: "Atitinka jūsų susidomėjimą tema {topic}"
   Related discovery privacy: "Susijusiems vaizdo įrašams rasti taip pat siunčiami vaizdo įrašų identifikatoriai."
   Home: Pradžia
-  Description: Tęskite nuo ten, kur baigėte, ir peržiūrėkite naujausią veiklą.
   Customize: Tinkinti pradžios puslapį
   Done: Baigta
   Customize description: Pasirinkite, kuriuos skyrius rodyti, ir išdėstykite juos norima tvarka.

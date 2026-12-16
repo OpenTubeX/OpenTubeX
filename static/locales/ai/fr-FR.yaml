@@ -134,6 +134,9 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Show in full on the overview: 'Afficher en entier dans la vue d’ensemble'
+  Show in full on the overview description: 'Affiche tout le flux ici au lieu d’une rangée, sans onglet dédié.'
+  Show in full on the overview only section description: 'L’accueil n’affiche que cette section, il affiche donc toujours tout le flux.'
   Overview: Vue d’ensemble
   Keep disabled and hide this section: "Garder les recommandations désactivées et masquer cette section"
   Familiar description: "Privilégier les vidéos non vues de chaînes que vous appréciez déjà."
@@ -168,7 +171,6 @@ Home Page:
   Matches interest: "Correspond à votre intérêt pour {topic}"
   Related discovery privacy: "Les identifiants des vidéos sont également envoyés pour trouver des vidéos similaires."
   Home: Accueil
-  Description: Reprenez là où vous vous étiez arrêté et consultez l’activité récente.
   Customize: Personnaliser l’accueil
   Done: Terminé
   Customize description: Choisissez les sections à afficher et organisez-les dans l’ordre souhaité.

@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} t'
   Hours and minutes: '{hours} t {minutes} min'
 Home Page:
+  Show in full on the overview: 'Vis heilt i oversikta'
+  Show in full on the overview description: 'Viser heile straumen her i staden for éi rad, utan ei eiga fane.'
+  Show in full on the overview only section description: 'Startsida viser berre denne delen, så ho viser alltid heile straumen.'
   Overview: Oversikt
   Keep disabled and hide this section: "Hald deaktivert og gøym denne delen"
   Familiar description: "Føretrekk videoar du ikkje har sett, frå kanalar du allereie likar."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Samsvarar med interessa di for {topic}"
   Related discovery privacy: "Video-ID-ar vert òg sende for å finne relaterte videoar."
   Home: Heim
-  Description: Hald fram der du slapp, og sjå nyleg aktivitet.
   Customize: Tilpass heimesida
   Done: Ferdig
   Customize description: Vel kva delar som skal visast, og ordne dei i den rekkjefølgja du ønskjer.

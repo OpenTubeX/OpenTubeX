@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours}時間'
   Hours and minutes: '{hours}時間{minutes}分'
 Home Page:
+  Show in full on the overview: '概要にすべて表示'
+  Show in full on the overview description: '1 行ではなくフィード全体をここに表示し、専用のタブは表示しません。'
+  Show in full on the overview only section description: 'ホームにはこのセクションしかないため、常にフィード全体を表示します。'
   Overview: 概要
   Keep disabled and hide this section: "無効のままこのセクションを非表示にする"
   Familiar description: "すでに気に入っているチャンネルの未視聴の動画を優先します。"
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "{topic} への興味に一致"
   Related discovery privacy: "関連動画を見つけるため、動画IDも送信されます。"
   Home: ホーム
-  Description: 前回の続きから再開し、最近のアクティビティを確認できます。
   Customize: ホームをカスタマイズ
   Done: 完了
   Customize description: 表示するセクションを選び、好きな順序に並べ替えます。

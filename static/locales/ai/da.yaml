@@ -163,6 +163,9 @@ Stats:
   Hours: '{hours} t.'
   Hours and minutes: '{hours} t. {minutes} min.'
 Home Page:
+  Show in full on the overview: 'Vis helt i oversigten'
+  Show in full on the overview description: 'Viser hele feedet her i stedet for en række, uden en egen fane.'
+  Show in full on the overview only section description: 'Startsiden viser kun denne sektion, så den viser altid hele feedet.'
   Overview: Oversigt
   Keep disabled and hide this section: "Behold deaktiveret, og skjul denne sektion"
   Familiar description: "Foretræk videoer, du ikke har set, fra kanaler, du allerede kan lide."
@@ -197,7 +200,6 @@ Home Page:
   Matches interest: "Matcher din interesse for {topic}"
   Related discovery privacy: "Video-id’er sendes også for at finde relaterede videoer."
   Home: Startside
-  Description: Fortsæt, hvor du slap, og se den seneste aktivitet.
   Customize: Tilpas startsiden
   Done: Færdig
   Customize description: Vælg, hvilke sektioner der vises, og arranger dem i den ønskede rækkefølge.

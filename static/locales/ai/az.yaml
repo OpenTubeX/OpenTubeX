@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} saat'
   Hours and minutes: '{hours} saat {minutes} dəq'
 Home Page:
+  Show in full on the overview: 'İcmalda tam göstər'
+  Show in full on the overview description: 'Bütün lenti bir sıra əvəzinə burada göstərir, ayrıca tab olmadan.'
+  Show in full on the overview only section description: 'Ana səhifə yalnız bu bölməni göstərir, ona görə də həmişə bütün lenti göstərir.'
   Overview: İcmal
   Keep disabled and hide this section: Qapalı saxla və bu bölməni gizlət
   Familiar description: Artıq bəyəndiyiniz kanalların baxılmamış videolarına üstünlük verin.
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "{topic} mövzusuna marağınıza uyğundur"
   Related discovery privacy: Əlaqəli videoları tapmaq üçün video identifikatorları da göndərilir.
   Home: Ana səhifə
-  Description: Qaldığınız yerdən davam edin və son fəaliyyətə baxın.
   Customize: Ana səhifəni fərdiləşdir
   Done: Hazırdır
   Customize description: Görünəcək bölmələri seçin və istədiyiniz ardıcıllıqla düzün.

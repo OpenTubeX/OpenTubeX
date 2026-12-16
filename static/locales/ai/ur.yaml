@@ -203,6 +203,9 @@ Stats:
   Hours: '{hours} گھنٹے'
   Hours and minutes: '{hours} گھنٹے {minutes} منٹ'
 Home Page:
+  Show in full on the overview: 'جائزے میں مکمل دکھائیں'
+  Show in full on the overview description: 'ایک قطار کے بجائے پوری فیڈ یہاں دکھاتا ہے، اپنے الگ ٹیب کے بغیر۔'
+  Show in full on the overview only section description: 'ہوم صرف یہ سیکشن دکھاتا ہے، اس لیے ہمیشہ پوری فیڈ دکھاتا ہے۔'
   Overview: جائزہ
   Keep disabled and hide this section: غیر فعال رکھیں اور یہ سیکشن چھپائیں
   Familiar description: ان چینلز کی نہ دیکھی گئی ویڈیوز کو ترجیح دیں جو آپ پہلے سے پسند کرتے ہیں۔
@@ -237,7 +240,6 @@ Home Page:
   Matches interest: '{topic} میں آپ کی دلچسپی سے مطابقت رکھتی ہے'
   Related discovery privacy: متعلقہ ویڈیوز تلاش کرنے کے لیے ویڈیو IDs بھی بھیجی جاتی ہیں۔
   Home: ہوم
-  Description: وہیں سے شروع کریں جہاں آپ نے چھوڑا تھا اور حالیہ سرگرمی دیکھیں۔
   Customize: ہوم کو حسب ضرورت بنائیں
   Done: ہو گیا
   Customize description: منتخب کریں کہ کون سے سیکشن ظاہر ہوں اور انہیں اپنی مرضی کی ترتیب میں رکھیں۔

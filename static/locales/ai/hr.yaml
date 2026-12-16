@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Show in full on the overview: 'Prikaži u cijelosti u pregledu'
+  Show in full on the overview description: 'Prikazuje cijeli feed ovdje umjesto jednog reda, bez vlastite kartice.'
+  Show in full on the overview only section description: 'Početna prikazuje samo ovaj odjeljak, pa uvijek prikazuje cijeli feed.'
   Overview: Pregled
   Keep disabled and hide this section: "Ostavi isključeno i sakrij ovaj odjeljak"
   Familiar description: "Daj prednost nepogledanim videozapisima s kanala koje već voliš."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Odgovara vašem interesu za {topic}"
   Related discovery privacy: "Šalju se i identifikatori videozapisa radi pronalaženja povezanih videozapisa."
   Home: Početna
-  Description: Nastavite gdje ste stali i pogledajte nedavnu aktivnost.
   Customize: Prilagodi početnu
   Done: Gotovo
   Customize description: Odaberite koji će se odjeljci prikazivati i rasporedite ih željenim redoslijedom.

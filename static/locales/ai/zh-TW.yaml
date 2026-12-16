@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} 小時'
   Hours and minutes: '{hours} 小時 {minutes} 分鐘'
 Home Page:
+  Show in full on the overview: '在總覽中完整顯示'
+  Show in full on the overview description: '在此顯示整個動態而非一列，且不另設分頁。'
+  Show in full on the overview only section description: '首頁只顯示此區段，因此一律顯示整個動態。'
   Overview: 總覽
   Keep disabled and hide this section: "保持停用並隱藏此區塊"
   Familiar description: "優先推薦你已喜歡的頻道中尚未觀看的影片。"
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "符合你對 {topic} 的興趣"
   Related discovery privacy: "也會傳送影片 ID 以尋找相關影片。"
   Home: 首頁
-  Description: 從上次中斷的位置繼續，並查看最近的活動。
   Customize: 自訂首頁
   Done: 完成
   Customize description: 選擇要顯示的區塊，並依所需順序排列。

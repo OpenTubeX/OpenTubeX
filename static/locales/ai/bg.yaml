@@ -149,6 +149,9 @@ Stats:
   Hours: '{hours} ч'
   Hours and minutes: '{hours} ч {minutes} мин'
 Home Page:
+  Show in full on the overview: 'Показване изцяло в общия преглед'
+  Show in full on the overview description: 'Показва целия поток тук вместо един ред, без отделен раздел.'
+  Show in full on the overview only section description: 'Началната страница показва само този раздел, затова винаги показва целия поток.'
   Overview: Общ преглед
   Keep disabled and hide this section: "Оставяне изключено и скриване на този раздел"
   Familiar description: "Предпочитане на негледани видеоклипове от канали, които вече харесвате."
@@ -183,7 +186,6 @@ Home Page:
   Matches interest: "Съответства на интереса ви към {topic}"
   Related discovery privacy: "Изпращат се и идентификатори на видеоклипове за намиране на свързани видеоклипове."
   Home: Начало
-  Description: Продължете оттам, докъдето сте стигнали, и вижте скорошната активност.
   Customize: Персонализиране на началната страница
   Done: Готово
   Customize description: Изберете кои раздели да се показват и ги подредете в желания ред.

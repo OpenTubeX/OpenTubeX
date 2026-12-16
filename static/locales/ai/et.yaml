@@ -81,6 +81,9 @@ Stats:
   Hours: '{hours} t'
   Hours and minutes: '{hours} t {minutes} min'
 Home Page:
+  Show in full on the overview: 'Näita ülevaates täielikult'
+  Show in full on the overview description: 'Näitab kogu voogu siin ühe rea asemel, ilma eraldi vahekaardita.'
+  Show in full on the overview only section description: 'Avaleht näitab ainult seda jaotist, seega näitab see alati kogu voogu.'
   Overview: Ülevaade
   Keep disabled and hide this section: "Jäta keelatuks ja peida see jaotis"
   Familiar description: "Eelista vaatamata videoid kanalitelt, mis sulle juba meeldivad."
@@ -115,7 +118,6 @@ Home Page:
   Matches interest: "Vastab sinu huvile teema {topic} vastu"
   Related discovery privacy: "Seotud videote leidmiseks saadetakse ka videote identifikaatoreid."
   Home: Avaleht
-  Description: Jätka sealt, kus pooleli jäid, ja vaata hiljutisi tegevusi.
   Customize: Kohanda avalehte
   Done: Valmis
   Customize description: Vali kuvatavad jaotised ja järjesta need soovitud viisil.

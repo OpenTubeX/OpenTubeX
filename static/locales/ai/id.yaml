@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} jam'
   Hours and minutes: '{hours} jam {minutes} mnt'
 Home Page:
+  Show in full on the overview: 'Tampilkan lengkap di ringkasan'
+  Show in full on the overview description: 'Menampilkan seluruh feed di sini, bukan satu baris, tanpa tab tersendiri.'
+  Show in full on the overview only section description: 'Beranda hanya menampilkan bagian ini, jadi selalu menampilkan seluruh feed.'
   Overview: Ringkasan
   Keep disabled and hide this section: "Tetap nonaktifkan dan sembunyikan bagian ini"
   Familiar description: "Utamakan video yang belum ditonton dari channel yang sudah Anda sukai."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Sesuai minat Anda pada {topic}"
   Related discovery privacy: "ID video juga dikirim untuk menemukan video terkait."
   Home: Beranda
-  Description: Lanjutkan dari bagian terakhir dan lihat aktivitas terbaru.
   Customize: Sesuaikan Beranda
   Done: Selesai
   Customize description: Pilih bagian yang ditampilkan dan atur sesuai urutan yang Anda inginkan.

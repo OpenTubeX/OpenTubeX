@@ -708,7 +708,6 @@ test.describe('signed-in YouTube recommendations', () => {
     seed: {
       settings: {
         listType: 'list',
-        homeSections: [{ id: 'youtubeRecommendations', visible: true }],
         youTubeAccount: {
           credentials: {
             access_token: 'test-access-token',
@@ -773,5 +772,18 @@ test.describe('signed-in YouTube recommendations', () => {
 
     await page.evaluate(() => window.scrollTo(0, 0))
     await expect(firstTitle).toHaveText('Account recommendation 1')
+
+    // Shown in full on the overview, the feed has no tab of its own.
+    const feedTab = page.getByRole('tab', { name: 'YouTube recommendations', exact: true })
+    await page.getByRole('tab', { name: 'Overview', exact: true }).click()
+    await expect(firstTitle).toHaveCount(0)
+    await page.locator('[data-home-section="youtubeRecommendations"] .recommendationOptions .iconButton').click()
+    // The trailing switch's label covers its input.
+    await page.locator('.switch-label', { hasText: 'Show in full on the overview' }).click()
+    await expect(page.getByRole('checkbox', { name: 'Show in full on the overview', exact: true })).toBeChecked()
+    await page.keyboard.press('Escape')
+    await expect(feedTab).toHaveCount(0)
+    await expect(firstTitle).toHaveText('Account recommendation 1')
+    await expect(page.locator('[data-home-section="youtubeRecommendations"] .homeShelf')).toHaveCount(0)
   })
 })

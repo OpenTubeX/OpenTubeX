@@ -163,6 +163,9 @@ Stats:
   Hours: '{hours} ч'
   Hours and minutes: '{hours} ч {minutes} мин'
 Home Page:
+  Show in full on the overview: 'Прикажи у целини у прегледу'
+  Show in full on the overview description: 'Приказује цео фид овде уместо једног реда, без засебне картице.'
+  Show in full on the overview only section description: 'Почетна приказује само овај одељак, па увек приказује цео фид.'
   Overview: Преглед
   Keep disabled and hide this section: "Остави искључено и сакриј овај одељак"
   Familiar description: "Дај предност непогледаним видео-снимцима са канала које већ волиш."
@@ -197,7 +200,6 @@ Home Page:
   Matches interest: "Одговара вашем интересовању за {topic}"
   Related discovery privacy: "Идентификатори видео-снимака се такође шаљу ради проналажења повезаних видео-снимака."
   Home: Почетна
-  Description: Наставите тамо где сте стали и погледајте недавне активности.
   Customize: Прилагоди почетну страницу
   Done: Готово
   Customize description: Изаберите одељке који ће се приказивати и распоредите их жељеним редоследом.

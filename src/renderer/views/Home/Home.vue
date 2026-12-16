@@ -13,7 +13,6 @@
           />
           {{ t('Home Page.Home') }}
         </h1>
-        <p>{{ t('Home Page.Description') }}</p>
         <FtButton
           :label="customizing ? t('Home Page.Done') : t('Home Page.Customize')"
           :icon="customizing ? ['fas', 'check'] : ['fas', 'sliders']"
@@ -249,6 +248,9 @@
                 :hide-saved="recommendationHideSaved"
                 :hide-music="recommendationHideMusic"
                 :hide-subscribed="recommendationHideSubscribed"
+                :full="sectionShownInFull('recommendations')"
+                :full-locked="onlySection"
+                @update:full="setSectionShownInFull('recommendations', $event)"
                 @update:exploration="setRecommendationExploration"
                 @update:hide-saved="setRecommendationHideSaved"
                 @update:hide-music="setRecommendationHideMusic"
@@ -400,7 +402,7 @@
               v-if="section.full && recommendations.length > 0"
               :key="recommendationAutoLoadRevision"
               :loading="recommendationsLoading"
-              :paused="!recommendationsHaveSeeds || recommendationsPaused"
+              :paused="!recommendationsHaveSeeds || recommendationsPaused || autoLoadSectionId !== section.id"
               @load-next-page="loadMoreRecommendations"
             >
               <FtButton
@@ -440,12 +442,17 @@
                 <FtIcon :icon="['fas', 'arrow-right']" />
                 {{ t('Home Page.View all') }}
               </RouterLink>
-              <HomeYouTubeRecommendationOptions />
+              <HomeYouTubeRecommendationOptions
+                :full="sectionShownInFull('youtubeRecommendations')"
+                :full-locked="onlySection"
+                @update:full="setSectionShownInFull('youtubeRecommendations', $event)"
+              />
             </div>
           </div>
           <HomeYouTubeRecommendations
             :feed="youtubeRecommendationFeed"
             :preview="!section.full"
+            :auto-load="autoLoadSectionId === section.id"
           >
             <template #preview="{ videos }">
               <HomeShelf
@@ -829,6 +836,7 @@ import store from '../../store/index'
 import { useListType } from '../../composables/useListType'
 import {
   getRecentDownloads,
+  HOME_FEED_SECTION_IDS,
   normalizeHomeSectionLayout,
 } from '../../helpers/homeSections'
 import { isBlurredByBlockLists } from '../../helpers/blockedItems'
@@ -882,7 +890,14 @@ const supportedSectionIds = computed(() => new Set(sectionLayout.value
 const configurableSections = computed(() => (
   sectionLayout.value.filter(section => supportedSectionIds.value.has(section.id))
 ))
-const visibleSections = computed(() => configurableSections.value.filter(section => section.visible))
+const visibleSections = computed(() => {
+  const sections = configurableSections.value.filter(section => section.visible)
+  // A feed that is the only section fills the overview, so it needs no tab.
+  return sections.length === 1 && HOME_FEED_SECTION_IDS.includes(sections[0].id)
+    ? [{ ...sections[0], full: true }]
+    : sections
+})
+const onlySection = computed(() => visibleSections.value.length === 1)
 const allSectionsHidden = computed(() => visibleSections.value.length === 0)
 const {
   enabled: recommendationsEnabled,
@@ -940,12 +955,12 @@ const youtubeRecommendationFeed = reactive(useHomeYouTubeRecommendations(
 ))
 
 // The feeds have tabs of their own, where they load more as they scroll.
-// The overview shows a row of each.
+// The overview shows a row of each, or the whole feed when chosen in its options.
 const homeRoute = useRoute()
 const router = useRouter()
 const homeTabsId = useId()
 const homeTabs = computed(() => {
-  const visibleIds = new Set(visibleSections.value.map(section => section.id))
+  const visibleIds = new Set(visibleSections.value.filter(section => !section.full).map(section => section.id))
   const tabs = [{ id: 'overview', label: t('Home Page.Overview'), icon: ['fas', 'house'] }]
   if (visibleIds.has('recommendations') && recommendationsEnabled.value && recommendationsHaveHistory.value) {
     tabs.push({ id: 'recommendations', label: t('Home Page.Recommended for you'), icon: ['fas', 'thumbs-up'] })
@@ -1175,6 +1190,12 @@ const hasVisibleActivity = computed(() => renderedSections.value.some(section =>
 const panelSections = computed(() => activeTab.value === 'overview'
   ? renderedSections.value
   : [{ id: activeTab.value, full: true }])
+// A feed in full on the overview loads more as it scrolls only when nothing
+// follows it, so the sections below stay reachable. Otherwise it keeps the
+// Load more button.
+const autoLoadSectionId = computed(() => activeTab.value === 'overview'
+  ? visibleSections.value.findLast(section => sectionDefinitions.value[section.id].hasContent)?.id
+  : activeTab.value)
 // A card mounts about 60 elements, so mounting a whole feed in the frame that
 // reveals it blocks phones for over 100 ms. Mount the first screenful, then
 // a batch per frame.
@@ -1182,7 +1203,7 @@ const RECOMMENDATION_MOUNT_BATCH = 6
 const recommendationMountLimit = ref(RECOMMENDATION_MOUNT_BATCH)
 let recommendationMountFrame = null
 const mountedRecommendations = computed(() => recommendations.value.slice(0, recommendationMountLimit.value))
-const recommendationsRendered = computed(() => activeTab.value === 'recommendations')
+const recommendationsRendered = computed(() => panelSections.value.some(section => section.id === 'recommendations' && section.full))
 
 function cancelRecommendationMount() {
   cancelAnimationFrame(recommendationMountFrame)
@@ -1347,6 +1368,24 @@ function setSectionVisibility(sectionId, visible) {
   const updated = sectionLayout.value.map(section => (
     section.id === sectionId ? { ...section, visible } : section
   ))
+  store.dispatch('updateHomeSectionLayout', updated)
+}
+
+/** @param {string} sectionId */
+function sectionShownInFull(sectionId) {
+  return visibleSections.value.some(section => section.id === sectionId && section.full)
+}
+
+/**
+ * @param {string} sectionId
+ * @param {boolean} full
+ */
+function setSectionShownInFull(sectionId, full) {
+  const updated = sectionLayout.value.map(section => {
+    if (section.id !== sectionId) return section
+    const { full: _full, ...rest } = section
+    return full ? { ...rest, full: true } : rest
+  })
   store.dispatch('updateHomeSectionLayout', updated)
 }
 

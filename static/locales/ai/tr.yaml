@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} sa'
   Hours and minutes: '{hours} sa {minutes} dk'
 Home Page:
+  Show in full on the overview: 'Genel bakışta tamamını göster'
+  Show in full on the overview description: 'Tek bir sıra yerine akışın tamamını burada gösterir, ayrı bir sekme olmadan.'
+  Show in full on the overview only section description: 'Ana sayfa yalnızca bu bölümü gösterdiğinden akışın tamamını her zaman gösterir.'
   Overview: Genel bakış
   Keep disabled and hide this section: "Devre dışı bırakılmış olarak tut ve bu bölümü gizle"
   Familiar description: "Zaten sevdiğiniz kanallardan izlemediğiniz videolara öncelik verin."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "{topic} konusundaki ilginizle eşleşiyor"
   Related discovery privacy: "İlgili videoları bulmak için video kimlikleri de gönderilir."
   Home: Ana Sayfa
-  Description: Kaldığınız yerden devam edin ve son etkinlikleri görün.
   Customize: Ana Sayfayı Özelleştir
   Done: Bitti
   Customize description: Hangi bölümlerin görüneceğini seçin ve istediğiniz sıraya dizin.

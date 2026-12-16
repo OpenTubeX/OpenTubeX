@@ -172,6 +172,9 @@ Stats:
   Hours: '{hours} மணி'
   Hours and minutes: '{hours} மணி {minutes} நிமி.'
 Home Page:
+  Show in full on the overview: 'மேலோட்டத்தில் முழுமையாகக் காட்டு'
+  Show in full on the overview description: 'ஒரு வரிசைக்குப் பதிலாக முழு ஊட்டத்தையும் இங்கே காட்டும், தனி தாவல் இல்லாமல்.'
+  Show in full on the overview only section description: 'முகப்பு இந்தப் பகுதியை மட்டுமே காட்டுவதால், எப்போதும் முழு ஊட்டத்தையும் காட்டும்.'
   Overview: மேலோட்டம்
   Keep disabled and hide this section: "முடக்கப்பட்ட நிலையிலேயே வைத்து இந்தப் பகுதியை மறை"
   Familiar description: "நீங்கள் ஏற்கனவே விரும்பும் சேனல்களில் பார்க்காத காணொளிகளுக்கு முன்னுரிமை அளிக்கவும்."
@@ -206,7 +209,6 @@ Home Page:
   Matches interest: "{topic} குறித்த உங்கள் ஆர்வத்துடன் பொருந்துகிறது"
   Related discovery privacy: "தொடர்புடைய காணொளிகளைக் கண்டறிய காணொளி அடையாளங்களும் அனுப்பப்படுகின்றன."
   Home: முகப்பு
-  Description: நீங்கள் நிறுத்திய இடத்திலிருந்து தொடர்ந்து, அண்மைய செயல்பாடுகளைப் பாருங்கள்.
   Customize: முகப்பைத் தனிப்பயனாக்கு
   Done: முடிந்தது
   Customize description: எந்தப் பிரிவுகள் தோன்ற வேண்டும் என்பதைத் தேர்ந்தெடுத்து, விரும்பிய வரிசையில் அமைக்கவும்.

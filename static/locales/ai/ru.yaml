@@ -118,6 +118,9 @@ Stats:
   Hours: '{hours} ч'
   Hours and minutes: '{hours} ч {minutes} мин'
 Home Page:
+  Show in full on the overview: 'Показывать полностью в обзоре'
+  Show in full on the overview description: 'Показывает всю ленту здесь вместо одного ряда, без отдельной вкладки.'
+  Show in full on the overview only section description: 'На главной показан только этот раздел, поэтому лента всегда показывается полностью.'
   Overview: Обзор
   Keep disabled and hide this section: "Оставить выключенным и скрыть этот раздел"
   Familiar description: "Отдавайте предпочтение непросмотренным видео с каналов, которые вам уже нравятся."
@@ -152,7 +155,6 @@ Home Page:
   Matches interest: "Соответствует вашему интересу к теме {topic}"
   Related discovery privacy: "Для поиска похожих видео также отправляются идентификаторы видео."
   Home: Главная
-  Description: Продолжайте с того места, где остановились, и просматривайте недавние действия.
   Customize: Настроить главную
   Done: Готово
   Customize description: Выберите разделы для отображения и расположите их в нужном порядке.

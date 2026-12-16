@@ -194,6 +194,9 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Show in full on the overview: 'Montri plene en la superrigardo'
+  Show in full on the overview description: 'Montras la tutan fluon ĉi tie anstataŭ unu vico, sen propra langeto.'
+  Show in full on the overview only section description: 'La hejmpaĝo montras nur ĉi tiun sekcion, do ĝi ĉiam montras la tutan fluon.'
   Overview: Superrigardo
   Keep disabled and hide this section: Lasi malŝaltita kaj kaŝi ĉi tiun sekcion
   Familiar description: Preferi nespektitajn videaĵojn de kanaloj, kiujn vi jam ŝatas.
@@ -228,7 +231,6 @@ Home Page:
   Matches interest: Kongruas kun via intereso pri {topic}
   Related discovery privacy: Identigiloj de videaĵoj ankaŭ estas senditaj por trovi rilatajn videaĵojn.
   Home: Hejmo
-  Description: Daŭrigu de kie vi ĉesis kaj vidu lastatempan agadon.
   Customize: Personecigi hejmon
   Done: Farite
   Customize description: Elektu, kiuj sekcioj aperas, kaj aranĝu ilin laŭ la ordo, kiun vi volas.

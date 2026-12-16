@@ -206,6 +206,9 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Show in full on the overview: 'Mostra sencer al resum'
+  Show in full on the overview description: 'Mostra tot el canal aquí en lloc d’una fila, sense pestanya pròpia.'
+  Show in full on the overview only section description: 'L’inici només mostra aquesta secció, així que sempre mostra tot el canal.'
   Overview: Resum
   Keep disabled and hide this section: "Mantén les recomanacions desactivades i amaga aquesta secció"
   Familiar description: "Prioritza vídeos no vistos de canals que ja t’agraden."
@@ -240,7 +243,6 @@ Home Page:
   Matches interest: "Coincideix amb el teu interès en {topic}"
   Related discovery privacy: "També s’envien identificadors de vídeos per trobar vídeos relacionats."
   Home: Inici
-  Description: Continueu des d'on ho vau quedar i consulteu l'activitat recent.
   Customize: Personalitza l'inici
   Done: Fet
   Customize description: Trieu quines seccions es mostren i ordeneu-les com vulgueu.

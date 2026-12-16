@@ -160,6 +160,9 @@ Stats:
   Hours: "{hours} hr"
   Hours and minutes: "{hours} hr {minutes} min"
 Home Page:
+  Show in full on the overview: 'Show in full on the overview'
+  Show in full on the overview description: 'Shows the whole feed here instead of a row, without a tab of its own.'
+  Show in full on the overview only section description: 'Home shows only this section, so it always shows the whole feed.'
   Overview: Overview
   Keep disabled and hide this section: "Keep disabled and hide this section"
   Familiar description: "Favour unwatched videos from channels you already enjoy."
@@ -194,7 +197,6 @@ Home Page:
   Matches interest: "Matches your interest in {topic}"
   Related discovery privacy: "Video IDs are also sent to find related videos."
   Home: Home
-  Description: Pick up where you left off and see recent activity.
   Customize: Customise Home
   Done: Done
   Customize description: Choose which sections appear and arrange them in the order you want.

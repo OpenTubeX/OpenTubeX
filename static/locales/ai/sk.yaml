@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Show in full on the overview: 'Zobraziť celé v prehľade'
+  Show in full on the overview description: 'Zobrazí celý kanál tu namiesto jedného riadka, bez vlastnej karty.'
+  Show in full on the overview only section description: 'Domovská stránka zobrazuje len túto sekciu, preto vždy zobrazuje celý kanál.'
   Overview: Prehľad
   Keep disabled and hide this section: "Ponechať vypnuté a skryť túto sekciu"
   Familiar description: "Uprednostniť nepozreté videá z kanálov, ktoré už máte radi."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Zodpovedá vášmu záujmu o {topic}"
   Related discovery privacy: "Na vyhľadanie súvisiacich videí sa odosielajú aj identifikátory videí."
   Home: Domov
-  Description: Pokračujte tam, kde ste prestali, a pozrite si nedávnu aktivitu.
   Customize: Prispôsobiť domovskú stránku
   Done: Hotovo
   Customize description: Vyberte sekcie, ktoré sa majú zobrazovať, a usporiadajte ich v požadovanom poradí.

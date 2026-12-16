@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} 小时'
   Hours and minutes: '{hours} 小时 {minutes} 分钟'
 Home Page:
+  Show in full on the overview: '在概览中完整显示'
+  Show in full on the overview description: '在此处显示整个推荐流而不是一行，且不再单独占用一个标签页。'
+  Show in full on the overview only section description: '主页只显示此部分，因此始终显示整个推荐流。'
   Overview: 概览
   Keep disabled and hide this section: "保持禁用并隐藏此部分"
   Familiar description: "优先推荐你已喜欢的频道中尚未观看的视频。"
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "符合你对 {topic} 的兴趣"
   Related discovery privacy: "还会发送视频 ID 以查找相关视频。"
   Home: 首页
-  Description: 从上次停止的位置继续，并查看最近的活动。
   Customize: 自定义首页
   Done: 完成
   Customize description: 选择要显示的版块，并按所需顺序排列。
