@@ -679,7 +679,10 @@ async function selectTakeoutZip() {
       startIn: START_IN_DIRECTORY,
     })
     if (file === null) { return }
-    const entries = await listYouTubeTakeoutZipEntries(file)
+    // Offer the readable data, and say that other files in the ZIP were skipped.
+    const entries = await listYouTubeTakeoutZipEntries(file, error => {
+      showToast({ message: zipReadErrorMessage(error), icon: ['fas', 'circle-exclamation'] })
+    })
     if (entries.length === 0) {
       if (await openNewPipeBackupImport(file)) return
       showToast({ message: t('Settings.Data Settings.No supported Takeout data'), icon: ['fas', 'circle-exclamation'] })

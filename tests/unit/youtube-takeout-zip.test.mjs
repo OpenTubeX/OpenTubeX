@@ -400,7 +400,7 @@ test('lists supported entries and reads only selected archive content', async ()
   assert.equal(isSupportedTakeoutEntry({ type: 'history', path: 'history/watch-history.json', content: '<html />' }), false)
 })
 
-test('reads Takeout data past videos with unsupported compression or ZIP signatures in their data', async () => {
+test('reads Takeout data past entries with unsupported compression or ZIP signatures in their data', async () => {
   const chunks = []
   const zip = new Zip((error, chunk) => {
     if (error) throw error
@@ -421,9 +421,15 @@ test('reads Takeout data past videos with unsupported compression or ZIP signatu
   const history = new ZipDeflate('Takeout/YouTube/history/watch-history.json')
   zip.add(history)
   history.push(strToU8(watchHistory), true)
+  const subscriptions = new ZipPassThrough('Takeout/YouTube/subscriptions/subscriptions.csv')
+  subscriptions.compression = 12
+  zip.add(subscriptions)
+  subscriptions.push(strToU8(`Channel Id,Channel Url,Channel Title\n${channelId},http://www.youtube.com/channel/${channelId},Example`), true)
   zip.end()
   const file = new Blob(chunks)
-  assert.deepEqual(await listYouTubeTakeoutZipEntries(file), [{ type: 'history', path: 'Takeout/YouTube/history/watch-history.json' }])
+  const unsupported = []
+  assert.deepEqual(await listYouTubeTakeoutZipEntries(file, error => unsupported.push(error.name)), [{ type: 'history', path: 'Takeout/YouTube/history/watch-history.json' }])
+  assert.deepEqual(unsupported, ['UnsupportedZipEntryError'], 'The readable data is offered with a warning about the rest')
   const entries = []
   await forEachSelectedTakeoutZipEntry(file, new Set(['history']), entry => entries.push(entry.content), error => { throw error })
   assert.deepEqual(entries, [watchHistory])

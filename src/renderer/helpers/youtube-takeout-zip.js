@@ -102,8 +102,13 @@ async function streamTakeoutZip(file, selectedTypes, onFound, onContent, onEntry
   }
 }
 
-/** Discover supported paths, inflating only the start of data files and never videos. */
-export async function listYouTubeTakeoutZipEntries(file) {
+/**
+ * Discover supported paths, inflating only the start of data files and never videos.
+ * @param {Blob} file
+ * @param {(error: UnsupportedZipEntryError) => void} [onUnsupported] Called once
+ * when readable data was found but other data files use unsupported compression.
+ */
+export async function listYouTubeTakeoutZipEntries(file, onUnsupported) {
   const entries = []
   let unsupported
   await streamTakeoutZip(file, new Set(), entry => {
@@ -113,8 +118,11 @@ export async function listYouTubeTakeoutZipEntries(file) {
   }, () => {}, error => {
     if (error instanceof UnsupportedZipEntryError) { unsupported ??= error }
   })
-  // Explain why a repacked archive shows nothing instead of reporting no data.
-  if (entries.length === 0 && unsupported) { throw unsupported }
+  if (unsupported) {
+    // Explain why a repacked archive shows nothing instead of reporting no data.
+    if (entries.length === 0) { throw unsupported }
+    onUnsupported?.(unsupported)
+  }
   return entries
 }
 
