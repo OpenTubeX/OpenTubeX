@@ -2332,7 +2332,7 @@ class CommentRatings {
 
   /** @param {string[]} ids */
   static delete(ids) {
-    return this.runWrite(() => db.commentRatings.removeAsync({ _id: { $in: ids } }, { multi: true }))
+    return this.runWrite(() => db.commentRatings.removeAsync(createIdQuery('_id', ids), { multi: true }))
   }
 
   static deleteAll() {

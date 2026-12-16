@@ -6,6 +6,7 @@ import { commentRatingId, isCommentRating } from '../../src/commentRatings.js'
 import { SqliteDatastore } from '../../src/datastores/sqlite.js'
 import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
 import { createSerialQueue } from '../../src/serialQueue.js'
+import { createIdQuery } from '../../src/datastores/idQuery.js'
 
 // The handlers module imports the platform datastore through a bundler alias.
 // Run the actual class on an in-memory SQLite datastore, with a small limit.
@@ -21,6 +22,7 @@ function createRatings(t, limit) {
     Promise,
     Math,
     createSerialQueue,
+    createIdQuery,
     MAX_COMMENT_RATINGS: limit,
   })
 }

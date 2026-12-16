@@ -30,15 +30,16 @@ function load(signInId) {
   loading = (async () => {
     const ratings = await DBCommentRatingHandlers.find()
     if (loadedSignInId !== signInId) return
-    if (!listening) {
-      listening = true
-      DBCommentRatingHandlers.onChange(applyChange)
-    }
     stored.clear()
     const earlier = []
     for (const rating of ratings) {
       if (rating.signInId === signInId) stored.set(rating._id, rating)
       else earlier.push(rating._id)
+    }
+    // After filling them, so the changes made since the read apply on top.
+    if (!listening) {
+      listening = true
+      DBCommentRatingHandlers.onChange(applyChange)
     }
     if (earlier.length > 0) await DBCommentRatingHandlers.delete(earlier)
   })().catch(error => console.error('Could not load the comment ratings', error))
@@ -167,6 +168,9 @@ export async function rateComment(commentId, target, type, likeCount) {
       ratedAt: Date.now()
     }
     stored.set(id, rating)
-    DBCommentRatingHandlers.save(rating).catch(error => console.error('Could not save the comment rating', error))
+    DBCommentRatingHandlers.save(rating)
+      // The oldest ones go beyond the limit.
+      .then(removed => removed.forEach(forget))
+      .catch(error => console.error('Could not save the comment rating', error))
   })
 }

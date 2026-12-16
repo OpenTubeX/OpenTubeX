@@ -350,7 +350,6 @@ export const commentRatings = defineDatastoreApi('comment ratings', {
   save: {
     validate: ([rating]) => check(isCommentRating(rating), 'invalid comment rating'),
     broadcast: ([rating], removed) => upsert({ rating, removed }),
-    reply: nothing,
   },
   delete: {
     validate: ([ids]) => check(isCommentRatingIdList(ids), 'invalid comment rating IDs'),

@@ -465,7 +465,7 @@ const recorded = {
       result: ['sign-in\n\nold'],
       calls: [['save', [commentRating]]],
       broadcasts: [upsert({ rating: commentRating, removed: ['sign-in\n\nold'] })],
-      reply: null,
+      reply: ['sign-in\n\nold'],
     }],
     delete: [{
       name: 'refuses IDs that are no list',

@@ -77,7 +77,7 @@ export const feedCache = {
 // The app has one window, so no other window changes the comment ratings
 export const commentRatings = {
   find: () => baseHandlers.commentRatings.find(),
-  save: rating => baseHandlers.commentRatings.save(rating).then(() => null),
+  save: rating => baseHandlers.commentRatings.save(rating),
   delete: ids => baseHandlers.commentRatings.delete(ids).then(() => null),
   deleteAll: () => baseHandlers.commentRatings.deleteAll().then(() => null),
   onChange: () => {},
