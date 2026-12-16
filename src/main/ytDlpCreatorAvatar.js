@@ -60,7 +60,7 @@ export async function completeYtDlpCreator(info, fetchPage) {
   try {
     const pageUrl = new URL(info.webpage_url)
     roomId = pageUrl.protocol === 'https:' && pageUrl.hostname === 'live.bilibili.com'
-      ? pageUrl.pathname.match(/^\/([1-9]\d{0,15})$/)?.[1]
+      ? pageUrl.pathname.match(/^\/(?:blanc\/)?([1-9]\d{0,15})$/)?.[1]
       : undefined
   } catch {
     return info

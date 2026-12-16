@@ -195,6 +195,9 @@ test('names the streamer of Bilibili live rooms, whose metadata names nobody', a
   })
   assert.deepEqual(completed, { ...info, uploader: 'Streamer', uploader_id: '123456', uploader_avatar: 'https://i0.hdslb.com/bfs/face/a.jpg' })
   assert.equal(getCreatorUrl(completed), 'https://space.bilibili.com/123456')
+  // The room's other address names the streamer too
+  const blanc = { webpage_url: 'https://live.bilibili.com/blanc/1000' }
+  assert.equal((await completeYtDlpCreator(blanc, async () => Response.json({ code: 0, data: { info: { uid: 123456 } } }))).uploader_id, '123456')
   // Unknown rooms and other pages stay as they are, without a request for the other pages
   assert.equal(await completeYtDlpCreator(info, async () => Response.json({ code: 0, data: { san: '12' } })), info)
   const video = { webpage_url: 'https://www.bilibili.com/video/BV1xx411c7mD', uploader_id: '1' }

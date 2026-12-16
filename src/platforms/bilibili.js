@@ -101,10 +101,13 @@ function plainText(value) {
 function image(value, size = '') {
   const url = httpsUrl(text(value).replace(/^(?:http:)?\/\//, 'https://'))
   if (!url || !size) return url
-  const { hostname, pathname } = new URL(url)
+  const parsed = new URL(url)
+  const { hostname, pathname } = parsed
   const scalable = (hostname.endsWith('.hdslb.com') || hostname.endsWith('.biliimg.com')) &&
     pathname.startsWith('/bfs/') && !pathname.includes('@')
-  return scalable ? `${url}${size}` : url
+  if (!scalable) return url
+  parsed.pathname += size
+  return parsed.href
 }
 
 /**
@@ -281,6 +284,10 @@ async function liveStatuses(fetch, ids, signal) {
       data = await request(fetch, `${LIVE_API_URL}/room/v1/Room/get_status_info_by_uids?${query}`, signal)
     } catch (error) {
       if (signal?.aborted) throw error
+      data = null
+    }
+    // An answer without data is no list of rooms either
+    if (data === null) {
       for (const id of batch) failed.add(id)
       return
     }

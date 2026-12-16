@@ -38,7 +38,7 @@ function room(overrides = {}) {
     title: 'Live now',
     uname: 'Example User',
     face: 'https://i0.hdslb.com/bfs/face/a.jpg',
-    cover_from_user: 'https://i0.hdslb.com/bfs/live/cover.jpg',
+    cover_from_user: 'https://i0.hdslb.com/bfs/live/cover.jpg?v=1',
     area_v2_name: 'Music',
     ...overrides
   }
@@ -129,7 +129,7 @@ test('lists the live stream before the uploads, and continues after the last upl
     author: 'Example User',
     channelId: '123456',
     authorAvatar: 'https://i0.hdslb.com/bfs/face/a.jpg@176w_176h_1c.webp',
-    thumbnail: 'https://i0.hdslb.com/bfs/live/cover.jpg@480w_270h_1c.webp',
+    thumbnail: 'https://i0.hdslb.com/bfs/live/cover.jpg@480w_270h_1c.webp?v=1',
     published: 1_700_000_500_000,
     category: 'Music',
     isLive: true
@@ -190,6 +190,11 @@ test('fails the feed\'s channels whose live rooms didn\'t load, so that they kee
     : ok({ item: [upload(0)], has_next: true }))
   const feed = await bilibili.getFeed(fetch, [CHANNEL])
   assert.deepEqual(feed, { channels: [], items: [], clips: [], failed: ['123456'] })
+  // Answers without a list of rooms fail them too
+  const notFound = fakeFetch(url => url.hostname === 'api.live.bilibili.com'
+    ? Response.json({ code: -404, message: 'Not found' })
+    : ok({ item: [upload(0)], has_next: true }))
+  assert.deepEqual((await bilibili.getFeed(notFound.fetch, [CHANNEL])).failed, ['123456'])
   // Their uploads aren't requested either
   assert.ok(requests.every(({ url }) => url.hostname === 'api.live.bilibili.com'))
 })
