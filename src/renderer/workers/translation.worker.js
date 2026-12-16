@@ -1,7 +1,8 @@
 import { decompress } from 'fzstd'
 
 import loadBergamot from '../helpers/translation/bergamot/bergamot-translator.js'
-import { getEngineDirectory, getModelDirectory, getModelsDirectory, INFO_FILE } from '../helpers/translation/modelStorage.js'
+import { readFile, readInfo, writeFiles as writeModelFiles } from '../helpers/translation/modelFiles.js'
+import { getEngineDirectory, getModelDirectory, getModelsDirectory } from '../helpers/translation/modelStorage.js'
 
 // The memory alignments that the engine needs for each model file, as Firefox uses them.
 const FILE_ALIGNMENTS = { model: 256, lex: 64, vocab: 64, srcvocab: 64, trgvocab: 64 }
@@ -107,75 +108,16 @@ async function downloadAll(files) {
 }
 
 /**
- * Writes downloaded files next to the stored version, and then their
- * description, which switches to them and marks them as complete. The stored
- * version keeps working until then, so a failed update doesn't remove it.
- * @param {FileSystemDirectoryHandle} directory
- * @param {Record<string, import('../helpers/translation/catalog.js').RemoteFile>} files
- * @param {Record<string, Uint8Array>} contents
- * @param {{ version: string }} info
- */
-async function writeFiles(directory, files, contents, info) {
-  const total = Object.values(files).reduce((sum, file) => sum + file.size, 0)
-  /** @type {Record<string, { name: string, size: number, file: string }>} */
-  const stored = {}
-  try {
-    for (const [type, file] of Object.entries(files)) {
-      const fileName = `${type}-${info.version}`
-      stored[type] = { name: file.name, size: file.decompressedSize, file: fileName }
-      await writeFile(directory, fileName, contents[type])
-    }
-  } catch (error) {
-    for (const { file } of Object.values(stored)) await directory.removeEntry(file).catch(() => {})
-    throw error
-  }
-  const previousInfo = await readFile(directory, INFO_FILE).catch(() => null)
-  try {
-    await writeFile(directory, INFO_FILE, JSON.stringify({ ...info, files: stored, downloadSize: total }))
-  } catch (error) {
-    // The stored version's files are still there, and its description takes them back.
-    if (previousInfo !== null) await writeFile(directory, INFO_FILE, new Uint8Array(previousInfo)).catch(() => {})
-    for (const { file } of Object.values(stored)) await directory.removeEntry(file).catch(() => {})
-    throw error
-  }
-
-  // The files of the replaced version
-  const current = new Set([INFO_FILE, ...Object.values(stored).map(({ file }) => file)])
-  // @ts-ignore TypeScript's DOM types lack the async iterator of directories
-  for await (const name of directory.keys()) {
-    if (!current.has(name)) await directory.removeEntry(name).catch(() => {})
-  }
-}
-
-/**
- * @param {FileSystemDirectoryHandle} directory
- * @returns {Promise<any>} the description of the stored version
- */
-async function readInfo(directory) {
-  return JSON.parse(new TextDecoder().decode(await readFile(directory, INFO_FILE)))
-}
-
-/**
  * @param {FileSystemDirectoryHandle} directory
  * @returns {Promise<string | null>} the version of the complete files in a directory
  */
 async function readStoredVersion(directory) {
   try {
     const info = await readInfo(directory)
-    return typeof info.version === 'string' ? info.version : null
+    return typeof info?.version === 'string' ? info.version : null
   } catch {
     return null
   }
-}
-
-/**
- * @param {FileSystemDirectoryHandle} directory
- * @param {string} name
- * @returns {Promise<ArrayBuffer>}
- */
-async function readFile(directory, name) {
-  const handle = await directory.getFileHandle(name)
-  return await (await handle.getFile()).arrayBuffer()
 }
 
 function getEngine() {
@@ -367,7 +309,7 @@ globalThis.addEventListener('message', async ({ data }) => {
         // Another window may have stored it meanwhile, which needs no second write,
         // but the engine this worker loaded may be the older one.
         if (await readStoredVersion(directory) !== data.version) {
-          await writeFiles(directory, { engine: data.file }, contents, { version: data.version })
+          await writeModelFiles(directory, { engine: data.file }, contents, { version: data.version }, writeFile)
         }
         resetEngine()
       })
@@ -382,11 +324,11 @@ globalThis.addEventListener('message', async ({ data }) => {
         const storedVersion = await readStoredVersion(directory)
         if (storedVersion === model.version) return
         try {
-          await writeFiles(directory, model.files, contents, {
+          await writeModelFiles(directory, model.files, contents, {
             sourceLanguage: model.sourceLanguage,
             targetLanguage: model.targetLanguage,
             version: model.version,
-          })
+          }, writeFile)
         } catch (error) {
           // A first download that failed leaves an empty directory, which isn't listed.
           if (storedVersion === null) {

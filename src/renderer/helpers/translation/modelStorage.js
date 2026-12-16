@@ -1,13 +1,13 @@
 // @ts-check
 
+import { readInfo } from './modelFiles.js'
+
 // Downloaded models live in the origin private file system, which the app,
 // the mobile WebViews and the web build all have, and which the translation
 // worker can write without going through the main process.
 const ROOT_DIRECTORY = 'translation'
 const MODELS_DIRECTORY = 'models'
 const ENGINE_DIRECTORY = 'engine'
-// Written after the other files of a download, so its presence marks a complete one.
-export const INFO_FILE = 'info.json'
 
 /**
  * @param {boolean} [create]
@@ -35,19 +35,6 @@ export async function getModelDirectory(key, create = false) {
 
 export async function getEngineDirectory() {
   return await (await getRootDirectory(true)).getDirectoryHandle(ENGINE_DIRECTORY, { create: true })
-}
-
-/**
- * @param {FileSystemDirectoryHandle} directory
- * @returns {Promise<any | null>} null for incomplete and missing downloads
- */
-async function readInfo(directory) {
-  try {
-    const file = await (await directory.getFileHandle(INFO_FILE)).getFile()
-    return JSON.parse(await file.text())
-  } catch {
-    return null
-  }
 }
 
 /**
