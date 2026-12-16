@@ -39,6 +39,19 @@
   !ifndef BUILD_UNINSTALLER
     !include "${BUILD_RESOURCES_DIR}\installer-translations.nsh"
 
+    # With a changeable installation directory, electron-builder keeps the
+    # existing shortcuts only for runs with --updated, which only
+    # electron-updater passes. winget and manually started installers then run
+    # the old uninstaller without --keep-shortcuts, which unpins the app from
+    # the taskbar and Start menu. The installer still keeps them only when it
+    # replaces an installation in the same directory. customHeader comes after
+    # the directory page, which still needs the define, and before the
+    # installer section, whose shortcut handling reads it.
+    !ifndef OPENTUBEX_DIRECTORY_PAGE
+      !error "customHeader must come after the directory page"
+    !endif
+    !undef allowToChangeInstallationDirectory
+
     # Record the selected install scope before the old uninstaller removes links.
     Function RememberDesktopShortcut
       StrCpy $preserveDesktopShortcut "false"
@@ -74,6 +87,7 @@
 !macroend
 
 !macro customPageAfterChangeDir
+  !define OPENTUBEX_DIRECTORY_PAGE
   # Keep electron-builder's directory sanitization, then capture the final scope.
   !define /redef MUI_PAGE_CUSTOMFUNCTION_PRE OpenTubeXInstFilesPre
   Function OpenTubeXInstFilesPre
