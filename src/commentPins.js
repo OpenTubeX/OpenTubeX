@@ -35,6 +35,21 @@ const COMMENT_BOOLEAN_FIELDS = [
 ]
 const COMMENT_NUMBER_FIELDS = ['likes', 'numReplies', 'published']
 
+// The latest time a Date holds. Later times are corrupt, as no clock reaches them.
+const MAX_PIN_UPDATED_AT = 8.64e15
+
+/**
+ * The time of a change saved over a record of time `savedAt`, which outranks
+ * it even when the clock went back.
+ * @param {number} at When the change was made
+ * @param {number} savedAt
+ * @returns {number}
+ */
+export function nextPinUpdatedAt(at, savedAt) {
+  // At the limit, the change ties with the saved record, which merges both.
+  return Math.min(Math.max(at, savedAt + 1), MAX_PIN_UPDATED_AT)
+}
+
 /**
  * @typedef {{ commentIds: string[], commentSnapshots: Record<string, any>[], updatedAt: number }} CommentPinState
  * @typedef {CommentPinState & { _id: string }} CommentPinRecord
@@ -148,7 +163,8 @@ export function normalizePinState(pinState) {
   // Pins saved before they synced have no time, which every change is newer than.
   // Devices whose clocks are ahead save times in the future, but no corrupt
   // value may outrank every later change.
-  const updatedAt = Number.isSafeInteger(pinState.updatedAt) && pinState.updatedAt > 0
+  const updatedAt = Number.isSafeInteger(pinState.updatedAt) && pinState.updatedAt > 0 &&
+    pinState.updatedAt <= MAX_PIN_UPDATED_AT
     ? pinState.updatedAt
     : 0
 

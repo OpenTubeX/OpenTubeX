@@ -330,6 +330,14 @@ test('syncing pins keeps the last change of each video, including unpinning, and
   await sync(laptop)
   assert.deepEqual(await pins(laptop, second), ['again'])
 
+  // A version no clock reaches cannot outrank a later unpin.
+  server.pins = { ...server.pins, [second]: { ...server.pins[second], updatedAt: Number.MAX_SAFE_INTEGER } }
+  await sync(laptop)
+  await laptop.saveCommentPins(second, { commentIds: new Set(), commentSnapshots: [] })
+  await sync(laptop)
+  await sync(phone)
+  assert.deepEqual(await pins(phone, second), [])
+
   // A sync that changes nothing uploads nothing.
   const uploads = server.uploads
   await sync(phone)

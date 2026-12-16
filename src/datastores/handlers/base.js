@@ -12,7 +12,7 @@ import { decodeSettings, encodeSetting, migrateSecretSettings } from '../secretS
 import { MAIN_PROFILE_ID, PlaylistVideoAddResult } from '../../constants'
 import { capHistoryDescription, hasReachedWatchedThreshold, mergeUndatedHistoryRecord, mergeTakeoutHistoryRecord, migrateLegacyHistoryRecord, newestUniqueHistoryRecords } from '../../history'
 import { getSearchHistoryEntryKeyFromEntry, mergeSearchHistoryEntries, normalizeSearchHistoryEntry, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt } from '../../search-history'
-import { changedCommentPinRecords, commentPinKeyOwner, normalizeCommentPinRecord } from '../../commentPins.js'
+import { changedCommentPinRecords, commentPinKeyOwner, nextPinUpdatedAt, normalizeCommentPinRecord } from '../../commentPins.js'
 import { createRecommendationStore } from '../recommendations'
 import { createSyncSnapshotStore } from '../syncSnapshotStore.js'
 import { WATCH_STATS_MIGRATION_ID, findHistoricalAdjustment, findSearchHistory, findWatchStatsDays } from '../backupReaders.js'
@@ -1815,7 +1815,7 @@ class CommentPins {
     return this.runWrite(async () => {
       const saved = await this.findOne(record._id)
       // Sync keeps the newest change, so times grow even when the clock went back.
-      const updatedAt = Math.max(record.updatedAt, (saved?.updatedAt ?? 0) + 1)
+      const updatedAt = nextPinUpdatedAt(record.updatedAt, saved?.updatedAt ?? 0)
       const normalized = normalizeCommentPinRecord({ ...record, updatedAt })
       await this.db.commentPins.updateAsync({ _id: normalized._id }, normalized, { upsert: true })
       return normalized
@@ -1848,7 +1848,7 @@ class CommentPins {
       const ids = [profileId, ...profileIds]
       const removed = (await this.find())
         .filter(record => commentPinKeyOwner(record._id, ids) === profileId && record.commentIds?.length > 0)
-        .map(({ _id, updatedAt }) => ({ _id, commentIds: [], commentSnapshots: [], updatedAt: Math.max(now, (updatedAt ?? 0) + 1) }))
+        .map(({ _id, updatedAt }) => ({ _id, commentIds: [], commentSnapshots: [], updatedAt: nextPinUpdatedAt(now, updatedAt ?? 0) }))
       if (removed.length > 0) await this.db.commentPins.replaceManyAsync(removed)
       return removed
     })
