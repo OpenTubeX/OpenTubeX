@@ -863,22 +863,30 @@ function runApp() {
         const openDeepLinksInNewWindow = await readSetting('openDeepLinksInNewWindow')
         // Launching the app again without a URL is not a deep link
         if (!openDeepLinksInNewWindow || !newStartupUrl) {
-          // Launching the app while no window is on screen brings back the ones
-          // hidden to the tray, like the Dock does, so none of them looks lost.
-          // Minimized windows count as visible, so they're excluded here.
-          if (!newStartupUrl && !TabManager.getWindows().some(window => window.isVisible() && !window.isMinimized())) {
-            tray.showHiddenWindows()
-          }
-          // Just focus the main window (instead of starting a new instance)
-          if (!mainWindow.isVisible() || mainWindow.isMinimized()) {
-            if (tray.isHidden(mainWindow)) {
-              tray.showWindow(mainWindow)
-            } else {
-              mainWindow.restore()
+          let targetWindow = mainWindow
+          if (!newStartupUrl) {
+            // Minimized windows count as visible, so they're excluded here.
+            const isOnScreen = window => window.isVisible() && !window.isMinimized()
+            const onScreenWindow = TabManager.getWindows().find(isOnScreen)
+            if (!onScreenWindow) {
+              // Launching the app while no window is on screen brings back the ones
+              // hidden to the tray, like the Dock does, so none of them looks lost.
+              tray.showHiddenWindows()
+            } else if (tray.isHidden(mainWindow)) {
+              // Windows hidden on purpose stay hidden while another one is on screen
+              targetWindow = onScreenWindow
             }
           }
-          mainWindow.focus()
-          openUrlInWindow(mainWindow, newStartupUrl)
+          // Just focus the main window (instead of starting a new instance)
+          if (!targetWindow.isVisible() || targetWindow.isMinimized()) {
+            if (tray.isHidden(targetWindow)) {
+              tray.showWindow(targetWindow)
+            } else {
+              targetWindow.restore()
+            }
+          }
+          targetWindow.focus()
+          openUrlInWindow(targetWindow, newStartupUrl)
           return
         }
 
