@@ -397,3 +397,46 @@ test('plays ongoing streams from their sq segments and falls back to HLS', async
   assert.equal(hlsSource.manifestSrc, 'https://manifest.test/live.m3u8')
   assert.deepEqual(hls.liveFromStartCalls, [true, false])
 })
+
+test('plays direct radio streams named after their URL as live, and podcast files as recordings', async () => {
+  const { mapPlaybackFormat } = await import('../../src/ytDlpMetadata.js')
+  const load = (headers) => {
+    const dependencies = {
+      process: { env: {} },
+      ytDlp: {
+        // yt-dlp's generic extractor, for a direct link to `stream.audio` served as audio/mpeg
+        ytDlpGetPlaybackInfo: async url => ({
+          isLive: false,
+          liveStatus: null,
+          duration: null,
+          storyboardVtt: null,
+          hlsManifestUrl: null,
+          formats: [{ format_id: 'mpeg', url, protocol: 'https', ext: 'audio', vcodec: 'none', acodec: null }].map(mapPlaybackFormat),
+        }),
+      },
+      fetchGoogleVideo: async () => ({ ok: true, status: 200, headers: new Headers(headers), body: { cancel: async () => {} } }),
+      parseTwitchChannelLogin: () => null,
+      parseTwitchVodId: () => null,
+      console: { error() {}, warn() {} },
+      MANIFEST_TYPE_DASH: 'application/dash+xml',
+      MANIFEST_TYPE_HLS: 'application/x-mpegurl',
+      getCompatibleAdaptiveFormats,
+      waitForYtDlpFormatAvailability,
+      probeYtDlpHlsManifest: async () => false,
+      YtDlpPlaybackSourceCache,
+    }
+    return compileFunction(`${code}\nreturn getExternalYtDlpPlaybackSource`, Object.keys(dependencies))(...Object.values(dependencies))
+  }
+
+  for (const headers of [{ 'content-length': '2147483647' }, { 'icy-name': 'Station' }]) {
+    const { source } = await load(headers)('https://radio.test/stream.audio')
+    assert.equal(source.isLive, true, JSON.stringify(headers))
+    assert.equal(source.audioOnly, true)
+    assert.equal(source.legacyFormats[0].mimeType, 'audio/mpeg')
+  }
+  // Recordings, including ones sent in chunks without a length
+  for (const headers of [{ 'content-length': '41000000' }, {}]) {
+    const { source } = await load(headers)('https://podcast.test/episode.audio')
+    assert.equal(source.isLive, false, JSON.stringify(headers))
+  }
+})

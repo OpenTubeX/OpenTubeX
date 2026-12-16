@@ -408,7 +408,7 @@ async function getExternalYtDlpPlaybackSourceFromInfo(info, liveManifestRequest,
   const httpFormats = info.formats.filter(format =>
     ['http', 'https'].includes(format.protocol) &&
     format.url !== null &&
-    ['mp4', 'm4a', 'webm', 'mp3', 'ogg', 'opus'].includes(format.ext)
+    ['mp4', 'm4a', 'webm', 'mp3', 'aac', 'ogg', 'opus'].includes(format.ext)
   )
   const hasVideoFormats = httpFormats.some(format =>
     isVideoFormat(format) || isExternalProgressiveVideoFormat(format)
@@ -416,11 +416,17 @@ async function getExternalYtDlpPlaybackSourceFromInfo(info, liveManifestRequest,
   // H.265 may be unavailable in Chromium, so try other codecs first.
   const preferredHttpFormats = httpFormats.filter(format => format.vcodec !== 'h265')
   const h265Formats = httpFormats.filter(format => format.vcodec === 'h265')
+  /** @type {Set<string>} */
+  const endlessUrls = new Set()
   let legacyFormats = await convertLegacyFormats(preferredHttpFormats.filter(format =>
     (isAudioFormat(format) && (!hasVideoFormats || isVideoFormat(format))) ||
     isExternalProgressiveVideoFormat(format) ||
     (!hasVideoFormats && isExternalProgressiveAudioFormat(format))
-  ))
+  ), undefined, endlessUrls)
+  // yt-dlp marks internet radio neither live nor gives it a length, so it
+  // plays as live once all of its streams turn out to be endless.
+  const isEndlessAudio = audioOnly && !isLive && info.duration === null &&
+    legacyFormats.length > 0 && legacyFormats.every(format => endlessUrls.has(format.url))
 
   const hlsFormats = info.formats.filter(format =>
     ['m3u8', 'm3u8_native'].includes(format.protocol)
@@ -501,7 +507,8 @@ async function getExternalYtDlpPlaybackSourceFromInfo(info, liveManifestRequest,
       manifestMimeType: MANIFEST_TYPE_DASH,
       legacyFormats,
       separateAudioUrl,
-      audioOnly
+      audioOnly,
+      ...(isEndlessAudio ? { isLive: true } : {})
     })
   }
 
@@ -704,12 +711,12 @@ function isAudioFormat(format) {
 
 /** Some extractors, such as Spreaker's, leave the video codec of audio files unset. */
 function hasNoVideo(format) {
-  return format.vcodec === 'none' || (format.vcodec === null && ['m4a', 'mp3', 'opus'].includes(format.ext))
+  return format.vcodec === 'none' || (format.vcodec === null && ['m4a', 'mp3', 'aac', 'opus'].includes(format.ext))
 }
 
-/** Direct audio files, such as podcast episodes in M4A or Ogg, have no codec names. */
+/** Direct audio files, such as podcast episodes in M4A or Ogg and radio streams in AAC, have no codec names. */
 function isExternalProgressiveAudioFormat(format) {
-  return hasNoVideo(format) && format.acodec === null && ['m4a', 'mp3', 'ogg', 'opus'].includes(format.ext)
+  return hasNoVideo(format) && format.acodec === null && ['m4a', 'mp3', 'aac', 'ogg', 'opus'].includes(format.ext)
 }
 
 /** Some extractors omit codec names for otherwise playable progressive video. */
@@ -724,6 +731,7 @@ function isExternalProgressiveVideoFormat(format) {
  */
 function buildMimeType(format) {
   if (format.ext === 'mp3') return 'audio/mpeg'
+  if (format.ext === 'aac') return 'audio/aac'
   if (['ogg', 'opus'].includes(format.ext)) return 'audio/ogg'
   const container = format.ext === 'webm' ? 'webm' : 'mp4'
 
@@ -916,14 +924,28 @@ function mapYtDlpLegacyFormat(format) {
 }
 
 /**
+ * Whether a response streams endlessly, like internet radio. Icecast and
+ * Shoutcast servers add `icy-` or `ice-` headers, and some state the largest
+ * 32-bit length. A missing length proves nothing, since recordings sent in
+ * chunks omit it too.
+ * @param {Headers} headers
+ */
+function isEndlessStream(headers) {
+  return Number(headers.get('content-length')) >= 2 ** 31 - 1 ||
+    [...headers.keys()].some(name => name.startsWith('icy-') || name.startsWith('ice-'))
+}
+
+/**
  * Checks that a stream or manifest URL is accepted before exposing it to the player.
  * @param {string} url
  * @param {() => void} [onTimeout]
+ * @param {Set<string>} [endlessUrls] collects the accepted URLs that serve an endless stream
  */
-async function probeYtDlpUrl(url, onTimeout) {
+async function probeYtDlpUrl(url, onTimeout, endlessUrls) {
   try {
     const response = await fetchGoogleVideo(url, { signal: AbortSignal.timeout(URL_PROBE_TIMEOUT) })
     await response.body?.cancel()
+    if (endlessUrls && response.status === 200 && response.headers && isEndlessStream(response.headers)) endlessUrls.add(url)
     return response.ok
   } catch (error) {
     if (error.name === 'TimeoutError') onTimeout?.()
@@ -970,12 +992,13 @@ export async function checkYtDlpPlaybackUrl(url) {
 /**
  * @param {YtDlpPlaybackFormat[]} formats
  * @param {() => void} [onTimeout]
+ * @param {Set<string>} [endlessUrls] see probeYtDlpUrl
  */
-async function convertLegacyFormats(formats, onTimeout) {
+async function convertLegacyFormats(formats, onTimeout, endlessUrls) {
   const results = await Promise.all(formats.map(async format => {
     if (
       !await waitForYtDlpFormatAvailability(format) ||
-      !await probeYtDlpUrl(format.url, onTimeout)
+      !await probeYtDlpUrl(format.url, onTimeout, endlessUrls)
     ) {
       return null
     }
