@@ -4471,12 +4471,9 @@ export default defineComponent({
           ? parsedDescription
           : shortDescription
         this.videoDescription = avoidTranslation ? originalDescription : localizedDescriptionText
-        // The metadata history must not record the possibly translated description as the original,
-        // nor details that YouTube left out of a reload's response as if it had confirmed them.
-        // The early visionOS response can lack the description, which the late metadata has.
-        if ((!hasOriginalDescription && (lateWatchNext || !watchNextPromise)) || metadataFromPlayback) {
-          this.videoMetadataIncomplete = true
-        }
+        // The metadata history must not record details that YouTube left out of a reload's response
+        // as if it had confirmed them
+        if (metadataFromPlayback) this.videoMetadataIncomplete = true
         // Without the player response, the original texts are unknown.
         this.videoMetadataTexts = result.basic_info.title?.trim() && hasOriginalDescription
           ? {
