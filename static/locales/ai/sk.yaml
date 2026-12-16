@@ -697,6 +697,7 @@ Settings:
       After current tab in opened order: Za aktuálnou kartou v poradí otvorenia
     Tab Close Focus:
       Last active tab: "Naposledy aktívna karta"
+      Last active tab Description: 'Keď prechádzate kartami otvorenými z jednej stránky, zatvorením jednej sa zobrazí ďalšia z nich a zatvorením poslednej sa vrátite na túto stránku.'
       Next tab in tab order: "Nasledujúca karta v poradí kariet"
       Previous tab in tab order: "Predchádzajúca karta v poradí kariet"
       Tab Close Focus: Po zavretí aktívnej karty

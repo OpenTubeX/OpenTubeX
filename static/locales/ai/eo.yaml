@@ -771,6 +771,7 @@ Settings:
       After current tab in opened order: Post la aktuala langeto, laŭ malferma ordo
     Tab Close Focus:
       Last active tab: Lasta aktiva langeto
+      Last active tab Description: 'Kiam vi trairas langetojn malfermitajn el unu paĝo, fermo de unu montras la sekvan el ili, kaj fermo de la lasta revenigas vin al tiu paĝo.'
       Next tab in tab order: Sekva langeto laŭ langeta ordo
       Previous tab in tab order: Antaŭa langeto laŭ langeta ordo
       Tab Close Focus: Post fermo de la aktiva langeto

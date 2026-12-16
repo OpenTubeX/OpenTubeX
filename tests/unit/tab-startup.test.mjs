@@ -485,6 +485,34 @@ test('closing tabs returns through activation history instead of tab order', asy
   assert.equal(manager.activeTabId, 'tab-4')
 })
 
+test('closing tabs opened from one page goes through them and then back to that page', async t => {
+  TabManager.setTabCloseFocus('lastActiveTab')
+  const manager = createManager(t)
+  await manager.restoreFromData(session(2), { restoreTabLoadState: true })
+  manager.activateTab('tab-0')
+  const [first, second, third, fourth] = ['/watch/a', '/watch/b', '/watch/c', '/watch/d']
+    .map(route => manager.createTab({ route, makeActive: false, openPosition: 'afterCurrentInOrder' }).id)
+  assert.deepEqual([...manager.tabs.keys()], ['tab-0', first, second, third, fourth, 'tab-1'])
+
+  manager.activateTab(second)
+  manager.closeTab(second)
+  assert.equal(manager.activeTabId, third)
+  manager.closeTab(third)
+  assert.equal(manager.activeTabId, fourth)
+  manager.closeTab(fourth)
+  assert.equal(manager.activeTabId, first)
+  manager.closeTab(first)
+  assert.equal(manager.activeTabId, 'tab-0')
+
+  // A tab reached from an unrelated one returns to that one
+  const fifth = manager.createTab({ route: '/watch/e', makeActive: false }).id
+  manager.createTab({ route: '/watch/f', makeActive: false })
+  manager.activateTab('tab-1')
+  manager.activateTab(fifth)
+  manager.closeTab(fifth)
+  assert.equal(manager.activeTabId, 'tab-1')
+})
+
 test('last active focus skips unavailable tabs and falls back right then left', async t => {
   TabManager.setTabCloseFocus('lastActiveTab')
   const manager = createManager(t)

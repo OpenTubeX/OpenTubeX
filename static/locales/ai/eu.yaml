@@ -697,6 +697,7 @@ Settings:
       After current tab in opened order: Uneko fitxaren ondoren, irekitze-ordenan
     Tab Close Focus:
       Last active tab: "Azken fitxa aktiboa"
+      Last active tab Description: 'Orri batetik ireki dituzun fitxak banan-banan ikustean, bat ixteak hurrengoa erakusten du, eta azkena ixteak orri horretara itzultzen zaitu.'
       Next tab in tab order: "Hurrengo fitxa fitxen ordenan"
       Previous tab in tab order: "Aurreko fitxa fitxen ordenan"
       Tab Close Focus: Fitxa aktiboa itxi ondoren

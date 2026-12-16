@@ -422,6 +422,7 @@ Settings:
     Data Saver Thumbnails: "Miniatury oszczędzające dane"
     Tab Close Focus:
       Last active tab: "Ostatnio aktywna karta"
+      Last active tab Description: 'Gdy przeglądasz karty otwarte z jednej strony, zamknięcie jednej pokazuje następną z nich, a zamknięcie ostatniej przenosi z powrotem na tę stronę.'
       Next tab in tab order: "Następna karta w kolejności kart"
       Previous tab in tab order: "Poprzednia karta w kolejności kart"
     System Tray:

@@ -818,6 +818,7 @@ Settings:
       After current tab in opened order: Za trenutnim zavihkom, po vrstnem redu odpiranja
     Tab Close Focus:
       Last active tab: "Nazadnje dejaven zavihek"
+      Last active tab Description: 'Ko pregledujete zavihke, odprte z ene strani, zaprtje enega prikaže naslednjega izmed njih, zaprtje zadnjega pa vas vrne na to stran.'
       Next tab in tab order: "Naslednji zavihek v vrstnem redu zavihkov"
       Previous tab in tab order: "Prejšnji zavihek v vrstnem redu zavihkov"
       Tab Close Focus: Po zaprtju aktivnega zavihka

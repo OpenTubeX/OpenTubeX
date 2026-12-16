@@ -697,6 +697,7 @@ Settings:
       After current tab in opened order: Açılma sırasına göre geçerli sekmeden sonra
     Tab Close Focus:
       Last active tab: "Son etkin sekme"
+      Last active tab Description: 'Bir sayfadan açtığınız sekmeler arasında ilerlerken birini kapatmak sıradakini gösterir, sonuncusunu kapatmak ise sizi o sayfaya geri götürür.'
       Next tab in tab order: "Sekme sırasındaki sonraki sekme"
       Previous tab in tab order: "Sekme sırasındaki önceki sekme"
       Tab Close Focus: Etkin Sekme Kapatıldıktan Sonra

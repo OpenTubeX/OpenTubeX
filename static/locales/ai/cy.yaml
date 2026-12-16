@@ -698,6 +698,7 @@ Settings:
       After current tab in opened order: Ar ôl y tab presennol, yn nhrefn agor
     Tab Close Focus:
       Last active tab: "Y tab gweithredol diwethaf"
+      Last active tab Description: 'Pan fyddwch yn mynd drwy dabiau a agoroch o un dudalen, mae cau un yn dangos yr un nesaf ohonynt, ac mae cau''r olaf yn eich dychwelyd i''r dudalen honno.'
       Next tab in tab order: "Y tab nesaf yn nhrefn y tabiau"
       Previous tab in tab order: "Y tab blaenorol yn nhrefn y tabiau"
       Tab Close Focus: Ar ôl cau’r tab gweithredol

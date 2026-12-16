@@ -697,6 +697,7 @@ Settings:
       After current tab in opened order: Після поточної вкладки в порядку відкриття
     Tab Close Focus:
       Last active tab: "Остання активна вкладка"
+      Last active tab Description: 'Коли ви переглядаєте вкладки, відкриті з однієї сторінки, закриття однієї показує наступну з них, а закриття останньої повертає на цю сторінку.'
       Next tab in tab order: "Наступна вкладка в порядку вкладок"
       Previous tab in tab order: "Попередня вкладка в порядку вкладок"
       Tab Close Focus: Після закриття активної вкладки

@@ -861,6 +861,7 @@ Settings:
       After current tab in opened order: Després de la pestanya actual, en l'ordre d'obertura
     Tab Close Focus:
       Last active tab: "Darrera pestanya activa"
+      Last active tab Description: 'Quan recorres les pestanyes que has obert des d''una pàgina, en tancar-ne una es mostra la següent, i en tancar l''última tornes a aquella pàgina.'
       Next tab in tab order: "Pestanya següent en l’ordre de pestanyes"
       Previous tab in tab order: "Pestanya anterior en l’ordre de pestanyes"
       Tab Close Focus: Després de tancar la pestanya activa

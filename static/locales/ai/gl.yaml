@@ -702,6 +702,7 @@ Settings:
       After current tab in opened order: Despois da lapela actual, por orde de apertura
     Tab Close Focus:
       Last active tab: "Última lapela activa"
+      Last active tab Description: 'Cando percorres as lapelas que abriches desde unha páxina, ao pechar unha amósase a seguinte, e ao pechar a última volves a esa páxina.'
       Next tab in tab order: "Lapela seguinte na orde das lapelas"
       Previous tab in tab order: "Lapela anterior na orde das lapelas"
       Tab Close Focus: Despois de pechar a lapela activa

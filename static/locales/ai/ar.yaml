@@ -702,6 +702,7 @@ Settings:
       After current tab in opened order: بعد علامة التبويب الحالية، بالترتيب المفتوح
     Tab Close Focus:
       Last active tab: "آخر علامة تبويب نشطة"
+      Last active tab Description: 'عندما تتنقل بين علامات التبويب التي فتحتها من صفحة واحدة، يؤدي إغلاق إحداها إلى عرض التالية منها، ويعيدك إغلاق الأخيرة إلى تلك الصفحة.'
       Next tab in tab order: "علامة التبويب التالية حسب الترتيب"
       Previous tab in tab order: "علامة التبويب السابقة حسب الترتيب"
       Tab Close Focus: بعد إغلاق علامة التبويب النشطة

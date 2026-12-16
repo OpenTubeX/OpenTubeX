@@ -697,6 +697,7 @@ Settings:
       After current tab in opened order: Nykyisen välilehden jälkeen avaamisjärjestyksessä
     Tab Close Focus:
       Last active tab: "Viimeksi aktiivinen välilehti"
+      Last active tab Description: 'Kun käyt läpi yhdeltä sivulta avaamiasi välilehtiä, yhden sulkeminen näyttää niistä seuraavan, ja viimeisen sulkeminen palauttaa sinut kyseiselle sivulle.'
       Next tab in tab order: "Seuraava välilehti välilehtijärjestyksessä"
       Previous tab in tab order: "Edellinen välilehti välilehtijärjestyksessä"
       Tab Close Focus: Aktiivisen välilehden sulkemisen jälkeen

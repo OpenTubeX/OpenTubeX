@@ -979,6 +979,7 @@ Settings:
       Refreshing All Feeds: Aktualisieren vieler Abos
     Tab Close Focus:
       Last active tab: "Zuletzt aktiver Tab"
+      Last active tab Description: Wenn du Tabs durchgehst, die du von einer Seite aus geöffnet hast, zeigt das Schließen eines Tabs den nächsten davon, und das Schließen des letzten führt zurück zu dieser Seite.
       Next tab in tab order: "Nächster Tab in der Tab-Reihenfolge"
       Previous tab in tab order: "Vorheriger Tab in der Tab-Reihenfolge"
       Tab Close Focus: Nach dem Schließen des aktiven Tabs

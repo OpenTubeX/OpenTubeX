@@ -697,6 +697,7 @@ Settings:
       After current tab in opened order: Á eftir núverandi flipa, í opnunarröð
     Tab Close Focus:
       Last active tab: "Síðasti virki flipinn"
+      Last active tab Description: 'Þegar þú ferð í gegnum flipa sem þú opnaðir frá einni síðu sýnir lokun eins þann næsta, og lokun þess síðasta fer aftur á þá síðu.'
       Next tab in tab order: "Næsti flipi í fliparöð"
       Previous tab in tab order: "Fyrri flipi í fliparöð"
       Tab Close Focus: Eftir að virka flipanum er lokað

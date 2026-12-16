@@ -697,6 +697,7 @@ Settings:
       After current tab in opened order: Sau thẻ hiện tại, theo thứ tự mở
     Tab Close Focus:
       Last active tab: "Thẻ hoạt động gần nhất"
+      Last active tab Description: 'Khi bạn xem lần lượt các thẻ đã mở từ một trang, đóng một thẻ sẽ hiển thị thẻ tiếp theo trong số đó, và đóng thẻ cuối cùng sẽ đưa bạn trở lại trang đó.'
       Next tab in tab order: "Thẻ tiếp theo trong thứ tự thẻ"
       Previous tab in tab order: "Thẻ trước trong thứ tự thẻ"
       Tab Close Focus: Sau khi đóng thẻ đang hoạt động

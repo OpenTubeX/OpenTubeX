@@ -785,6 +785,7 @@ Settings:
       After current tab in opened order: موجودہ ٹیب کے بعد، کھولنے کی ترتیب میں
     Tab Close Focus:
       Last active tab: آخری فعال ٹیب
+      Last active tab Description: 'جب آپ ایک صفحے سے کھولے گئے ٹیبز سے گزرتے ہیں تو ایک کو بند کرنے پر ان میں سے اگلا دکھایا جاتا ہے، اور آخری کو بند کرنے پر آپ اسی صفحے پر واپس آ جاتے ہیں۔'
       Next tab in tab order: ٹیب کی ترتیب میں اگلا ٹیب
       Previous tab in tab order: ٹیب کی ترتیب میں پچھلا ٹیب
       Tab Close Focus: فعال ٹیب بند کرنے کے بعد

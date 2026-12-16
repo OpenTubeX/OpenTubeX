@@ -28,6 +28,7 @@
         </FtSettingsRow>
         <FtSettingsRow
           :title="t('Settings.General Settings.Tab Close Focus.Tab Close Focus')"
+          :description="tabCloseFocus === 'lastActiveTab' ? t('Settings.General Settings.Tab Close Focus.Last active tab Description') : ''"
           :icon="['fas', 'xmark']"
         >
           <FtSelect

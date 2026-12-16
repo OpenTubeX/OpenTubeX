@@ -17,6 +17,7 @@ import { tabMediaCoordinator } from './TabMediaCoordinator.js'
 import { isAppHidden } from '../helpers/appVisibility.js'
 import { getWebViewHeapStatistics } from '../helpers/memoryPressure.js'
 import { getSyncTabRoute } from '../helpers/sync-sessions.js'
+import { findOpenerTabReplacementId } from '../../tabCloseFocus.js'
 
 const STORAGE_KEY = 'opentubex-capacitor-tabs'
 const SESSION_SAVE_DELAY_MS = 250
@@ -690,6 +691,12 @@ function findReplacementTabId(tabs, tabId, focus = 'lastActiveTab', activationHi
   const previousTabs = tabs.slice(0, tabIndex).reverse()
   const nextTabs = tabs.slice(tabIndex + 1)
   if (focus !== 'previousTab' && focus !== 'nextTab') {
+    const openerTabReplacementId = findOpenerTabReplacementId(tabs, tabId, activationHistory, {
+      isSelectable,
+      isClosing: id => excludedTabIds?.has(id) === true
+    })
+    if (openerTabReplacementId != null) return openerTabReplacementId
+
     const tabsById = new Map(tabs.map(tab => [tab.id, tab]))
     const recentTab = activationHistory.map(id => tabsById.get(id)).find(isSelectable)
     return (recentTab ?? nextTabs.find(isSelectable) ?? previousTabs.find(isSelectable))?.id ?? null

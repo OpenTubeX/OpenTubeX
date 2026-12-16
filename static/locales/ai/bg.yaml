@@ -688,6 +688,7 @@ Settings:
       After current tab in opened order: След текущия раздел, по реда на отваряне
     Tab Close Focus:
       Last active tab: "Последно активен раздел"
+      Last active tab Description: 'Когато преминавате през раздели, отворени от една страница, затварянето на един показва следващия от тях, а затварянето на последния ви връща на тази страница.'
       Next tab in tab order: "Следващ раздел в реда на разделите"
       Previous tab in tab order: "Предишен раздел в реда на разделите"
       Tab Close Focus: След затваряне на активния раздел
