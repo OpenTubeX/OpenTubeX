@@ -697,6 +697,7 @@ Settings:
       After current tab in opened order: Az aktuális lap után, megnyitási sorrendben
     Tab Close Focus:
       Last active tab: "Legutóbb aktív lap"
+      Last active tab Description: 'Ha végigmész az egy oldalról megnyitott lapokon, egy lap bezárása a következőt mutatja, az utolsó bezárása pedig visszavisz arra az oldalra.'
       Next tab in tab order: "Következő lap a lapok sorrendjében"
       Previous tab in tab order: "Előző lap a lapok sorrendjében"
       Tab Close Focus: Az aktív lap bezárása után

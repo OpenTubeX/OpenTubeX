@@ -714,6 +714,7 @@ Settings:
       After current tab in opened order: Etter gjeldande fane, i opningsrekkjefølgje
     Tab Close Focus:
       Last active tab: "Sist aktive fane"
+      Last active tab Description: 'Når du går gjennom faner du opna frå éi side, viser lukking av éi den neste av dei, og lukking av den siste tek deg tilbake til sida.'
       Next tab in tab order: "Neste fane i fanerekkjefølgja"
       Previous tab in tab order: "Førre fane i fanerekkjefølgja"
       Tab Close Focus: Etter at den aktive fana er lukka

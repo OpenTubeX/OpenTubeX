@@ -639,6 +639,7 @@ Settings:
       After current tab in opened order: Después de la pestaña actual, en orden de apertura
     Tab Close Focus:
       Last active tab: "Última pestaña activa"
+      Last active tab Description: 'Al recorrer las pestañas que abriste desde una página, cerrar una muestra la siguiente, y cerrar la última te devuelve a esa página.'
       Next tab in tab order: "Pestaña siguiente en el orden de pestañas"
       Previous tab in tab order: "Pestaña anterior en el orden de pestañas"
       Tab Close Focus: Al cerrar la pestaña activa

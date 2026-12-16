@@ -707,6 +707,7 @@ Settings:
       After current tab in opened order: После тренутне картице, редоследом отварања
     Tab Close Focus:
       Last active tab: "Последња активна картица"
+      Last active tab Description: 'Када пролазите кроз картице отворене са једне странице, затварање једне приказује следећу од њих, а затварање последње вас враћа на ту страницу.'
       Next tab in tab order: "Следећа картица по редоследу картица"
       Previous tab in tab order: "Претходна картица по редоследу картица"
       Tab Close Focus: После затварања активне картице

@@ -702,6 +702,7 @@ Settings:
       After current tab in opened order: Na het huidige tabblad, in volgorde van openen
     Tab Close Focus:
       Last active tab: "Laatst actieve tabblad"
+      Last active tab Description: 'Als je tabbladen doorloopt die je vanaf één pagina hebt geopend, toont het sluiten van een tabblad het volgende, en brengt het sluiten van het laatste je terug naar die pagina.'
       Next tab in tab order: "Volgend tabblad in de tabbladvolgorde"
       Previous tab in tab order: "Vorig tabblad in de tabbladvolgorde"
       Tab Close Focus: Na het sluiten van het actieve tabblad

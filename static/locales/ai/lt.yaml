@@ -817,6 +817,7 @@ Settings:
       After current tab in opened order: Po dabartinio skirtuko, atidarymo eilės tvarka
     Tab Close Focus:
       Last active tab: "Paskutinis aktyvus skirtukas"
+      Last active tab Description: 'Kai peržiūrite iš vieno puslapio atidarytas korteles, uždarius vieną parodoma kita iš jų, o uždarius paskutinę grįžtama į tą puslapį.'
       Next tab in tab order: "Kitas skirtukas skirtukų eilėje"
       Previous tab in tab order: "Ankstesnis skirtukas skirtukų eilėje"
       Tab Close Focus: Užvėrus aktyvų skirtuką

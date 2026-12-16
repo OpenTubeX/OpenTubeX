@@ -721,6 +721,7 @@ Settings:
       After current tab in opened order: Cari vərəqdən sonra, açılma ardıcıllığı ilə
     Tab Close Focus:
       Last active tab: "Son aktiv vərəq"
+      Last active tab Description: 'Bir səhifədən açdığınız tablar arasında keçəndə, birini bağlamaq onlardan növbətisini göstərir, sonuncunu bağlamaq isə sizi həmin səhifəyə qaytarır.'
       Next tab in tab order: "Vərəq sırasındakı növbəti vərəq"
       Previous tab in tab order: "Vərəq sırasındakı əvvəlki vərəq"
       Tab Close Focus: Aktiv vərəq bağlandıqdan sonra

@@ -697,6 +697,7 @@ Settings:
       After current tab in opened order: 現在のタブの後ろに開いた順で配置
     Tab Close Focus:
       Last active tab: "最後にアクティブだったタブ"
+      Last active tab Description: '1 つのページから開いたタブを順に見ていくと、タブを閉じるたびにその中の次のタブが表示され、最後のタブを閉じると元のページに戻ります。'
       Next tab in tab order: "タブの並び順で次のタブ"
       Previous tab in tab order: "タブの並び順で前のタブ"
       Tab Close Focus: アクティブなタブを閉じた後

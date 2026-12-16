@@ -355,6 +355,23 @@ for (const [action, focus] of ['unloadTab', 'closeTab'].flatMap(action => ['last
   })
 }
 
+test('mobile closes tabs opened from one page in turn, then returns to that page', async () => {
+  let session = createLoadedSession()
+  for (const id of ['tab-b', 'tab-c', 'tab-d']) {
+    session = addCapacitorTab(session, createCapacitorTab(WATCH_ROUTE, id, id), false)
+    session = completeCapacitorTabMount(session, id, 1)
+  }
+  const store = createStore(session)
+  store.getters.getTabCloseFocus = 'lastActiveTab'
+  const service = new CapacitorTabService(createRouter(), store, createNavigation(store, true))
+  await service.activateTab('tab-c')
+
+  for (const [closing, next] of [['tab-c', 'tab-d'], ['tab-d', 'tab-b'], ['tab-b', 'tab-a']]) {
+    assert.equal(await service.closeTab(closing), true)
+    assert.equal(store.getters.getActiveTabId, next)
+  }
+})
+
 for (const behavior of ['loadAllTabs', 'restoreTabLoadState', 'loadLastActiveTab', 'emptySession']) {
   test(`mobile startup applies ${behavior}`, async () => {
     const session = unloadCapacitorTab(createThreeTabSession(), 'tab-c')

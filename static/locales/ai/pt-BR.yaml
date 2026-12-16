@@ -650,6 +650,7 @@ Settings:
       After current tab in opened order: Depois da guia atual, pela ordem de abertura
     Tab Close Focus:
       Last active tab: "Última guia ativa"
+      Last active tab Description: 'Ao percorrer as abas que você abriu a partir de uma página, fechar uma mostra a próxima, e fechar a última volta para essa página.'
       Next tab in tab order: "Próxima guia na ordem das guias"
       Previous tab in tab order: "Guia anterior na ordem das guias"
       Tab Close Focus: Depois de fechar a guia ativa

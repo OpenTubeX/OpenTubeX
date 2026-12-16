@@ -697,6 +697,7 @@ Settings:
       After current tab in opened order: 按打开顺序排列在当前标签页之后
     Tab Close Focus:
       Last active tab: "最后使用的标签页"
+      Last active tab Description: '依次浏览从同一页面打开的标签页时，关闭一个会显示其中的下一个，关闭最后一个则返回该页面。'
       Next tab in tab order: "按标签页顺序选择下一个"
       Previous tab in tab order: "按标签页顺序选择上一个"
       Tab Close Focus: 关闭当前标签页后

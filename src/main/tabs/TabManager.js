@@ -56,6 +56,7 @@ import { normalizeLegacyTabTitle } from '../../legacyTabTitle.js'
 import { isExternalBrowserUrl, isOpenTubeXUrl } from '../utils.js'
 import { releaseForegroundLock } from '../backgroundExternalLink.js'
 import { withTimeoutFallback } from '../../sharedUtils.js'
+import { findOpenerTabReplacementId } from '../../tabCloseFocus.js'
 
 /** @type {Map<number, TabManager>} windowId -> TabManager */
 const tabManagers = new Map()
@@ -1159,15 +1160,24 @@ export class TabManager {
     // A tab already queued for deferred close/unload must never be selected as
     // the replacement, otherwise a rapid second close/unload would leave the
     // window with no selectable tab.
+    const isClosing = candidateId =>
+      excludedTabIds?.has(candidateId) === true || this._deferredCloseTabIds.has(candidateId)
     const isSelectable = candidateId =>
-      excludedTabIds?.has(candidateId) !== true &&
+      !isClosing(candidateId) &&
       this.tabs.get(candidateId)?.isTransferStaged !== true &&
       (!loadedOnly || !['unloaded', 'unloading'].includes(this.tabs.get(candidateId)?.loadState)) &&
-      !this._deferredCloseTabIds.has(candidateId) &&
       !this._deferredUnloadTabIds.has(candidateId)
 
     const tabCloseFocus = getTabCloseFocus()
     if (tabCloseFocus === 'lastActiveTab') {
+      const openerTabReplacementId = findOpenerTabReplacementId(
+        Array.from(this.tabs.values()),
+        tabId,
+        this.activationHistory,
+        { isSelectable: tab => isSelectable(tab.id), isClosing }
+      )
+      if (openerTabReplacementId != null) return openerTabReplacementId
+
       const recentTabId = this.activationHistory.find(id => id !== tabId && this.tabs.has(id) && isSelectable(id))
       return recentTabId ?? nextTabIds.find(isSelectable) ?? previousTabIds.find(isSelectable) ?? null
     }

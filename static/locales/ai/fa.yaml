@@ -722,6 +722,7 @@ Settings:
       After current tab in opened order: پس از زبانه فعلی، به ترتیب بازشدن
     Tab Close Focus:
       Last active tab: "آخرین زبانهٔ فعال"
+      Last active tab Description: 'وقتی بین برگه‌هایی که از یک صفحه باز کرده‌اید جابه‌جا می‌شوید، بستن یکی برگهٔ بعدی از آن‌ها را نشان می‌دهد و بستن آخرین برگه شما را به همان صفحه برمی‌گرداند.'
       Next tab in tab order: "زبانهٔ بعدی در ترتیب زبانه‌ها"
       Previous tab in tab order: "زبانهٔ قبلی در ترتیب زبانه‌ها"
       Tab Close Focus: پس از بستن زبانهٔ فعال

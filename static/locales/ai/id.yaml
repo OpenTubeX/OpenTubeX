@@ -697,6 +697,7 @@ Settings:
       After current tab in opened order: Setelah tab saat ini, sesuai urutan dibuka
     Tab Close Focus:
       Last active tab: "Tab aktif terakhir"
+      Last active tab Description: 'Saat Anda menelusuri tab yang dibuka dari satu halaman, menutup satu tab akan menampilkan tab berikutnya, dan menutup yang terakhir mengembalikan Anda ke halaman tersebut.'
       Next tab in tab order: "Tab berikutnya dalam urutan tab"
       Previous tab in tab order: "Tab sebelumnya dalam urutan tab"
       Tab Close Focus: Setelah Menutup Tab Aktif

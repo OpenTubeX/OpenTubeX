@@ -702,6 +702,7 @@ Settings:
       After current tab in opened order: אחרי הכרטיסייה הנוכחית, לפי סדר הפתיחה
     Tab Close Focus:
       Last active tab: "הכרטיסייה הפעילה האחרונה"
+      Last active tab Description: 'כשעוברים על כרטיסיות שנפתחו מדף אחד, סגירת אחת מציגה את הבאה מהן, וסגירת האחרונה מחזירה לאותו דף.'
       Next tab in tab order: "הכרטיסייה הבאה בסדר הכרטיסיות"
       Previous tab in tab order: "הכרטיסייה הקודמת בסדר הכרטיסיות"
       Tab Close Focus: אחרי סגירת הכרטיסייה הפעילה

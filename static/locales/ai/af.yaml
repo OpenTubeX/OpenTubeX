@@ -898,6 +898,7 @@ Settings:
       After current tab in opened order: Na huidige oortjie, in volgorde van oopmaak
     Tab Close Focus:
       Last active tab: Laaste aktiewe oortjie
+      Last active tab Description: 'As jy deur oortjies gaan wat jy vanaf een bladsy oopgemaak het, wys die sluiting van een die volgende daarvan, en die sluiting van die laaste neem jou terug na daardie bladsy.'
       Next tab in tab order: Volgende oortjie in oortjievolgorde
       Previous tab in tab order: Vorige oortjie in oortjievolgorde
       Tab Close Focus: Nadat die aktiewe oortjie gesluit is

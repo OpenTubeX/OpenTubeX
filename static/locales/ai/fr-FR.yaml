@@ -670,6 +670,7 @@ Settings:
       After current tab in opened order: Après l’onglet actuel, dans l’ordre d’ouverture
     Tab Close Focus:
       Last active tab: "Dernier onglet actif"
+      Last active tab Description: 'Lorsque vous parcourez les onglets ouverts depuis une page, fermer l’un d’eux affiche le suivant, et fermer le dernier vous ramène à cette page.'
       Next tab in tab order: "Onglet suivant dans l’ordre des onglets"
       Previous tab in tab order: "Onglet précédent dans l’ordre des onglets"
       Tab Close Focus: Après la fermeture de l’onglet actif

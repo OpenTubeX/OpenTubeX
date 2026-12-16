@@ -796,6 +796,7 @@ Settings:
       After current tab in opened order: 현재 탭 뒤, 연 순서대로
     Tab Close Focus:
       Last active tab: "마지막 활성 탭"
+      Last active tab Description: '한 페이지에서 연 탭들을 차례로 볼 때 하나를 닫으면 그중 다음 탭이 표시되고, 마지막 탭을 닫으면 그 페이지로 돌아갑니다.'
       Next tab in tab order: "탭 순서상 다음 탭"
       Previous tab in tab order: "탭 순서상 이전 탭"
       Tab Close Focus: 활성 탭을 닫은 후

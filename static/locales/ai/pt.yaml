@@ -697,6 +697,7 @@ Settings:
       After current tab in opened order: Depois do separador atual, pela ordem de abertura
     Tab Close Focus:
       Last active tab: "Último separador ativo"
+      Last active tab Description: 'Ao percorrer os separadores que abriu a partir de uma página, fechar um mostra o seguinte, e fechar o último volta a essa página.'
       Next tab in tab order: "Separador seguinte na ordem dos separadores"
       Previous tab in tab order: "Separador anterior na ordem dos separadores"
       Tab Close Focus: Depois de fechar o separador ativo

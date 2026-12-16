@@ -697,6 +697,7 @@ Settings:
       After current tab in opened order: Efter aktuell flik, i öppningsordning
     Tab Close Focus:
       Last active tab: "Senast aktiva fliken"
+      Last active tab Description: 'När du går igenom flikar som du öppnat från en sida visar stängning av en flik nästa av dem, och stängning av den sista tar dig tillbaka till sidan.'
       Next tab in tab order: "Nästa flik i flikordningen"
       Previous tab in tab order: "Föregående flik i flikordningen"
       Tab Close Focus: När den aktiva fliken har stängts
