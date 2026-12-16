@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { registerHooks } from 'node:module'
 import test from 'node:test'
 import vm from 'node:vm'
 import { commentRatingId, isCommentRating } from '../../src/commentRatings.js'
+import { SyncEvents } from '../../src/constants.js'
 import { SqliteDatastore } from '../../src/datastores/sqlite.js'
 import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
 import { createSerialQueue } from '../../src/serialQueue.js'
@@ -71,5 +73,92 @@ test('accepts only well-formed comment ratings from windows', () => {
     null,
   ]) {
     assert.equal(isCommentRating(invalid), false)
+  }
+})
+
+// The renderer side, with the datastore, YouTube and the app around it replaced.
+const mocks = {
+  account: { signInId: 'sign-in', pageId: null },
+  handlers: null,
+  perform: null,
+  toasts: [],
+}
+globalThis.__commentRatingMocks = mocks
+const mockedModules = {
+  '../store/index': 'export default { getters: { get getYouTubeAccount() { return globalThis.__commentRatingMocks.account } } }',
+  '../i18n/index': "export default { global: { t: (key, { error }) => key + ': ' + error } }",
+  '../../datastores/handlers/index': 'export const DBCommentRatingHandlers = new Proxy({}, { get: (_, name) => (...args) => globalThis.__commentRatingMocks.handlers[name](...args) })',
+  './api/youtube-account': 'export const performYouTubeCommentAction = (...args) => globalThis.__commentRatingMocks.perform(...args)',
+  './utils': "export const ERROR_TOAST_ICON = 'error'; export const showToast = toast => globalThis.__commentRatingMocks.toasts.push(toast.message)",
+}
+const hooks = registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (Object.hasOwn(mockedModules, specifier) && /\/helpers\/(commentRatings|accountActionState)\.js$/.test(context.parentURL ?? '')) {
+      return { shortCircuit: true, url: `data:text/javascript,${encodeURIComponent(mockedModules[specifier])}` }
+    }
+    if (specifier.startsWith('.') && !specifier.endsWith('.js')) return nextResolve(`${specifier}.js`, context)
+    return nextResolve(specifier, context)
+  }
+})
+const { getCommentRating, rateComment } = await import('../../src/renderer/helpers/commentRatings.js')
+hooks.deregister()
+
+const settle = () => new Promise(resolve => setTimeout(resolve, 0))
+const target = { videoId: 'video' }
+
+test('a comment rating waits for a failed read of the saved ratings to succeed', async () => {
+  const originalError = console.error
+  console.error = () => {}
+  try {
+    let failingReads = 2
+    let listener = null
+    mocks.handlers = {
+      find: async () => {
+        if (failingReads-- > 0) throw new Error('Database busy')
+        return [rating('liked', 1)]
+      },
+      delete: async () => null,
+      save: async () => [],
+      onChange: changeListener => { listener = changeListener },
+    }
+    const actions = []
+    mocks.perform = async action => { actions.push(action) }
+
+    assert.equal(getCommentRating('liked'), null)
+    await settle()
+    // Without the saved like, a click would like the comment again instead of taking the like back.
+    await rateComment('liked', target, 'LIKE', 10)
+    assert.deepEqual(actions, [])
+    assert.deepEqual(mocks.toasts, ['YouTube Account.Rating Failed: Database busy'])
+
+    await rateComment('liked', target, 'LIKE', 10)
+    await settle()
+    assert.deepEqual(actions, ['unlike'])
+    assert.equal(getCommentRating('liked'), null)
+    assert.equal(typeof listener, 'function')
+    mocks.listener = listener
+  } finally {
+    console.error = originalError
+  }
+})
+
+test('a failed comment rating returns to a rating another window saved meanwhile', async () => {
+  const originalError = console.error
+  console.error = () => {}
+  try {
+    mocks.toasts.length = 0
+    const { promise: held, reject } = Promise.withResolvers()
+    mocks.perform = () => held
+    await rateComment('other', target, 'LIKE', 3)
+    assert.equal(getCommentRating('other'), 'LIKE')
+
+    // Another window disliked it while this window's like goes out.
+    mocks.listener(SyncEvents.GENERAL.UPSERT, { rating: { ...rating('other', 2), rating: 'DISLIKE' }, removed: [] })
+    reject(new Error('Offline'))
+    await settle()
+    assert.equal(getCommentRating('other'), 'DISLIKE')
+    assert.deepEqual(mocks.toasts, ['YouTube Account.Rating Failed: Offline'])
+  } finally {
+    console.error = originalError
   }
 })

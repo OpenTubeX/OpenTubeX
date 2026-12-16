@@ -7,6 +7,7 @@ import { commentRatingId } from '../../commentRatings'
 import { DBCommentRatingHandlers } from '../../datastores/handlers/index'
 import { performYouTubeCommentAction } from './api/youtube-account'
 import { countWithOwn, createAccountActionState, getChangeCount } from './accountActionState'
+import { ERROR_TOAST_ICON, showToast } from './utils'
 
 /**
  * The ratings YouTube confirmed for the sign-in in use, by ID, as saved in
@@ -16,8 +17,8 @@ import { countWithOwn, createAccountActionState, getChangeCount } from './accoun
 const stored = shallowReactive(new Map())
 /** @type {string | null} */
 let loadedSignInId = null
-/** @type {Promise<void>} */
-let loading = Promise.resolve()
+/** @type {Promise<unknown>} the error of a failed read, or null */
+let loading = Promise.resolve(null)
 let listening = false
 
 /**
@@ -41,11 +42,15 @@ function load(signInId) {
       listening = true
       DBCommentRatingHandlers.onChange(applyChange)
     }
-    if (earlier.length > 0) await DBCommentRatingHandlers.delete(earlier)
+    if (earlier.length > 0) {
+      await DBCommentRatingHandlers.delete(earlier).catch(error => console.error('Could not delete earlier comment ratings', error))
+    }
+    return null
   })().catch(error => {
     console.error('Could not load the comment ratings', error)
     // The next use reads them again.
     if (loadedSignInId === signInId) loadedSignInId = null
+    return error
   })
   return loading
 }
@@ -156,7 +161,11 @@ export async function rateComment(commentId, target, type, likeCount) {
   const id = getId(account, commentId)
   if (id === null) return
   // From the saved rating, which decides how to take it back.
-  await load(account.signInId)
+  const error = await load(account.signInId)
+  if (error) {
+    showToast({ message: i18n.global.t('YouTube Account.Rating Failed', { error: error?.message ?? String(error) }), icon: ERROR_TOAST_ICON })
+    return
+  }
   const previous = ratings.get(id)
   // Saved with this change, as later clicks replace the shown one.
   const count = getChangeCount(getKnownCount(id), likeCount, ratings.confirmed(id) === 'LIKE')
