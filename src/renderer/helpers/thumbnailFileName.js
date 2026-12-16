@@ -15,6 +15,8 @@ const FORBIDDEN_FILENAME_CHARACTERS = {
   '*': '＊'
 }
 const FORBIDDEN_FILENAME_CHARACTER = /[<>:"/\\|?*]/
+// Windows reserves these device names, also before an extension, such as `CON.jpg`
+const WINDOWS_RESERVED_NAME = /^(con|prn|aux|nul|com[\d¹²³]|lpt[\d¹²³])(?= *(?:\.|$))/i
 // File systems allow 255 bytes per name; this leaves room for a duplicate suffix and the extension.
 const MAX_FILENAME_STEM_BYTES = 200
 
@@ -73,6 +75,7 @@ export function parseThumbnailFileName(pattern, { date, videoId, title, channelN
   const fileName = truncateFilenameStem(pieces.map((piece, index) => index % 2 === 1 ? keywords[piece] : piece).join(''))
     // Windows drops trailing dots and spaces
     .replace(/[. ]+$/, '')
+    .replace(WINDOWS_RESERVED_NAME, '$1_')
   if (fileName === '') {
     throw new Error(t('Settings.Player Settings.Screenshot.Error.Empty File Name'))
   }

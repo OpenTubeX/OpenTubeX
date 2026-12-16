@@ -23,6 +23,9 @@ final class ThumbnailFileName {
     // The characters JavaScript's String.prototype.trim removes
     private static final String WHITESPACE = "[\\s\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]";
     private static final int MAX_STEM_BYTES = 200;
+    // Windows reserves these device names, also before an extension, such as CON.jpg
+    private static final Pattern WINDOWS_RESERVED_NAME =
+        Pattern.compile("^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])(?= *(?:\\.|$))", Pattern.CASE_INSENSITIVE);
 
     private ThumbnailFileName() {}
 
@@ -64,7 +67,7 @@ final class ThumbnailFileName {
             literalStart = matcher.end();
         }
         // Windows drops trailing dots and spaces
-        String fileName = truncate(result.toString()).replaceAll("[. ]+$", "");
+        String fileName = WINDOWS_RESERVED_NAME.matcher(truncate(result.toString()).replaceAll("[. ]+$", "")).replaceFirst("$1_");
         if (fileName.isEmpty()) throw new InvalidPatternException("Empty File Name");
         return fileName;
     }
