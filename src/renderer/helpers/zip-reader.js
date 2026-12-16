@@ -152,7 +152,7 @@ export async function readZipDirectory(blob) {
  */
 export async function readZipEntry(blob, entry, onData) {
   // Repacking does not help with these, so they are not unsupported compression.
-  if (entry.encrypted) { throw new Error(`Password-protected ZIP entries are not supported: ${entry.name}`) }
+  if (entry.encrypted) { throw new Error(`Password-protected ZIP entries are not supported. Extract the ZIP and import its files, or repack it without a password: ${entry.name}`) }
   if (entry.compression !== 0 && entry.compression !== 8) {
     const method = COMPRESSION_NAMES[entry.compression] ?? `method ${entry.compression}`
     throw new UnsupportedZipEntryError(`Unsupported ZIP compression (${method}): ${entry.name}`)
