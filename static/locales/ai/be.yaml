@@ -346,7 +346,6 @@ Subscriptions:
     Platform Description: Адсочвайце каналы на {platform}, каб бачыць іх новыя публікацыі на ўкладцы «Платформы» ў вашых падпісках. Знаходзьце каналы праз пошук або дадавайце іх па адрасе іх старонкі. Іх медыя прайграюцца праз yt-dlp.
     Add Channel: Дадаць канал
     Search Or Paste Channel: Шукайце або ўстаўце адрас канала
-    Invalid Channel: Увядзіце адрас старонкі канала на Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion або media.ccc.de.
     Channel Not Found: Па гэтым адрасе няма канала.
     Channel Already Followed: Вы ўжо адсочваеце гэты канал.
     Channel Could Not Be Loaded: Не ўдалося загрузіць канал.
@@ -3448,6 +3447,7 @@ Channels:
   Last Upload Unknown: Апошняя загрузка невядомая
   Refresh Failed: Не ўдалося абнавіць
   List View: Выгляд спісам
+  Grid View: Выгляд сеткай
   Channel Column: Канал
   More Groups: +{count}
   Unsubscribe Selected Prompt: Адпісацца ад {count} канала? | Адпісацца ад {count} каналаў? | Адпісацца ад {count} каналаў?

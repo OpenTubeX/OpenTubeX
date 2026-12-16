@@ -332,7 +332,6 @@ Subscriptions:
     Platform Description: تابع قنوات على {platform} لترى ما تنشره في علامة تبويب المنصات ضمن اشتراكاتك. ابحث عن القنوات باستخدام البحث، أو أضفها بعنوان صفحتها. يتم تشغيل وسائطها باستخدام yt-dlp.
     Add Channel: إضافة قناة
     Search Or Paste Channel: ابحث أو الصق عنوان قناة
-    Invalid Channel: أدخل عنوان صفحة قناة على Twitch أو SoundCloud أو PeerTube أو Rumble أو Odysee أو Dailymotion أو media.ccc.de.
     Channel Not Found: لا توجد قناة على هذا العنوان.
     Channel Already Followed: أنت تتابع هذه القناة بالفعل.
     Channel Could Not Be Loaded: تعذّر تحميل القناة.
@@ -3399,6 +3398,7 @@ Channels:
   Last Upload Unknown: آخر رفع غير معروف
   Refresh Failed: فشل التحديث
   List View: عرض القائمة
+  Grid View: عرض الشبكة
   Channel Column: القناة
   More Groups: +{count}
   Unsubscribe Selected Prompt: إلغاء الاشتراك في {count} قناة؟ | إلغاء الاشتراك في قناة واحدة؟ | إلغاء الاشتراك في قناتين ({count})؟ | إلغاء الاشتراك في {count} قنوات؟ | إلغاء الاشتراك في {count} قناة؟ | إلغاء الاشتراك في {count} قناة؟

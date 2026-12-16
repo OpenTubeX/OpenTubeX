@@ -385,7 +385,6 @@ Subscriptions:
     Platform Description: Volg kanale op {platform} om hul oplaaie in die Platforms-oortjie van u intekeninge te sien. Vind kanale met die soekfunksie, of voeg hulle by met die adres van hul bladsy. Hul media speel met yt-dlp.
     Add Channel: Voeg kanaal by
     Search Or Paste Channel: Soek of plak ’n kanaaladres
-    Invalid Channel: Voer die adres van ’n kanaalbladsy op Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion of media.ccc.de in.
     Channel Not Found: Daar is geen kanaal by hierdie adres nie.
     Channel Already Followed: U volg reeds hierdie kanaal.
     Channel Could Not Be Loaded: Die kanaal kon nie gelaai word nie.
@@ -417,6 +416,7 @@ Channels:
   Last Upload Unknown: Laaste oplaai onbekend
   Refresh Failed: Verfrissing het misluk
   List View: Lysaansig
+  Grid View: Roosteraansig
   Channel Column: Kanaal
   More Groups: +{count}
   Unsubscribe Selected Prompt: Teken by 1 kanaal uit? | Teken by {count} kanale uit?

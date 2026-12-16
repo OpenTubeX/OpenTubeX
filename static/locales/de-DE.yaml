@@ -305,7 +305,6 @@ Subscriptions:
     Platform Description: Folge Kanälen auf {platform}, um ihre Uploads im Plattformen-Tab deiner Abos zu sehen. Finde Kanäle über die Suche oder füge sie über die Adresse ihrer Seite hinzu. Ihre Medien werden mit yt-dlp abgespielt.
     Add Channel: Kanal hinzufügen
     Search Or Paste Channel: Suchen oder Kanaladresse einfügen
-    Invalid Channel: Gib die Adresse einer Kanalseite auf Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion oder media.ccc.de ein.
     Invalid Channel On Platforms: Gib die Adresse einer Kanalseite auf {platforms} ein.
     Channel Not Found: Unter dieser Adresse gibt es keinen Kanal.
     Channel Already Followed: Du folgst diesem Kanal bereits.
@@ -3972,6 +3971,7 @@ Channels:
   Last Upload Unknown: Letzter Upload unbekannt
   Refresh Failed: Aktualisierung fehlgeschlagen
   List View: Listenansicht
+  Grid View: Rasteransicht
   Channel Column: Kanal
   More Groups: +{count}
   Unsubscribe Selected Prompt: '1 Kanal deabonnieren? | {count} Kanäle deabonnieren?'

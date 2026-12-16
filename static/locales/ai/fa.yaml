@@ -350,7 +350,6 @@ Subscriptions:
     Platform Description: کانال‌هایی را در {platform} دنبال کنید تا محتوای بارگذاری‌شدهٔ آن‌ها را در زبانهٔ پلتفرم‌ها در اشتراک‌هایتان ببینید. کانال‌ها را با جستجو پیدا کنید یا با نشانی صفحه‌شان اضافه کنید. رسانه‌های آن‌ها با yt-dlp پخش می‌شوند.
     Add Channel: افزودن کانال
     Search Or Paste Channel: جست‌وجو کنید یا نشانی یک کانال را جای‌گذاری کنید
-    Invalid Channel: نشانی صفحهٔ یک کانال در Twitch، SoundCloud، PeerTube، Rumble، Odysee، Dailymotion یا media.ccc.de را وارد کنید.
     Channel Not Found: در این نشانی کانالی وجود ندارد.
     Channel Already Followed: شما از قبل این کانال را دنبال می‌کنید.
     Channel Could Not Be Loaded: بارگیری کانال ممکن نشد.
@@ -3444,6 +3443,7 @@ Channels:
   Last Upload Unknown: آخرین بارگذاری نامشخص
   Refresh Failed: تازه‌سازی ناموفق بود
   List View: نمای فهرست
+  Grid View: نمای شبکه‌ای
   Channel Column: کانال
   More Groups: +{count}
   Unsubscribe Selected Prompt: اشتراک {count} کانال لغو شود؟ | اشتراک {count} کانال لغو شود؟

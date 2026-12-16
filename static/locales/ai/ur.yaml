@@ -374,7 +374,6 @@ Subscriptions:
     Platform Description: '{platform} پر چینلز کو فالو کریں تاکہ ان کے اپ لوڈز اپنی سبسکرپشنز کے پلیٹ فارمز ٹیب میں دیکھ سکیں۔ تلاش کے ذریعے چینلز ڈھونڈیں، یا ان کے صفحے کے پتے سے انہیں شامل کریں۔ ان کا میڈیا yt-dlp کے ساتھ چلتا ہے۔'
     Add Channel: چینل شامل کریں
     Search Or Paste Channel: تلاش کریں یا کسی چینل کا پتا چسپاں کریں
-    Invalid Channel: Twitch، SoundCloud، PeerTube، Rumble، Odysee، Dailymotion یا media.ccc.de پر کسی چینل صفحے کا پتا درج کریں۔
     Channel Not Found: اس پتے پر کوئی چینل نہیں ہے۔
     Channel Already Followed: آپ پہلے ہی اس چینل کو فالو کر رہے ہیں۔
     Channel Could Not Be Loaded: چینل لوڈ نہیں ہو سکا۔
@@ -400,6 +399,7 @@ Channels:
   Last Upload Unknown: آخری اپ لوڈ نامعلوم
   Refresh Failed: ریفریش ناکام ہو گیا
   List View: فہرست منظر
+  Grid View: گرڈ منظر
   Channel Column: چینل
   More Groups: +{count}
   Unsubscribe Selected Prompt: 1 چینل سے ان سبسکرائب کریں؟ | {count} چینلز سے ان سبسکرائب کریں؟

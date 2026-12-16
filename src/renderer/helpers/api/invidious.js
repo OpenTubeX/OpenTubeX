@@ -216,36 +216,54 @@ function invidiousAPICall({ resource, id = '', params = {}, doLogError = true, s
   })
 }
 
-async function resolveUrl(url) {
+async function resolveUrl(url, signal) {
   return await invidiousAPICall({
     resource: 'resolveurl',
     params: {
       url
     },
-    doLogError: false
+    doLogError: false,
+    signal
   })
+}
+
+/**
+ * Whether a channel lookup failed before the server could say if the channel
+ * exists, so another backend can still find it: a connection that failed or
+ * was cancelled, or an error page or response that isn't the API's. The API's
+ * own errors, and a Yattee server's missing handle, mean there is no channel.
+ * @param {any} error
+ */
+function isFailedChannelLookup(error) {
+  return error?.cause !== undefined || error?.name === 'AbortError' || isRecoverableNetworkError(error) ||
+    (Number.isInteger(error?.status) && error.status !== 400 && error.status !== 404)
 }
 
 /**
  * Gets the channel ID for a channel URL
  * used to get the ID for channel usernames and handles
  * @param {string} url
+ * @param {object} [options]
+ * @param {boolean} [options.throwOnRequestFailure] whether a failed request throws
+ *   instead of reading as an address without a channel
+ * @param {AbortSignal} [options.signal]
  * @returns {Promise<string?>} channel ID
  */
-export async function invidiousGetChannelId(url) {
+export async function invidiousGetChannelId(url, { throwOnRequestFailure = false, signal } = {}) {
   if (isYatteeBackend()) {
-    return await yatteeGetChannelId(url)
+    return await yatteeGetChannelId(url, throwOnRequestFailure, signal)
   }
 
   try {
-    const response = await resolveUrl(url)
+    const response = await resolveUrl(url, signal)
 
     if (response.pageType === 'WEB_PAGE_TYPE_CHANNEL') {
       return response.ucid
     } else {
       return null
     }
-  } catch {
+  } catch (error) {
+    if (signal?.aborted || (throwOnRequestFailure && isFailedChannelLookup(error))) throw error
     return null
   }
 }
@@ -253,9 +271,11 @@ export async function invidiousGetChannelId(url) {
 /**
  * Yattee servers can't resolve URLs, but they look channels up by their handles.
  * @param {string} url
+ * @param {boolean} throwOnRequestFailure
+ * @param {AbortSignal} [signal]
  * @returns {Promise<string?>} channel ID
  */
-async function yatteeGetChannelId(url) {
+async function yatteeGetChannelId(url, throwOnRequestFailure, signal) {
   try {
     const { pathname } = new URL(url)
     const channelId = /^\/channel\/(UC[\w-]{22})(?:\/|$)/.exec(pathname)?.[1]
@@ -264,9 +284,10 @@ async function yatteeGetChannelId(url) {
     const handle = /^\/(@[^/]+)(?:\/|$)/.exec(pathname)?.[1]
     if (!handle) return null
 
-    const channel = await invidiousAPICall({ resource: 'channels', id: decodeURIComponent(handle), doLogError: false })
+    const channel = await invidiousAPICall({ resource: 'channels', id: decodeURIComponent(handle), doLogError: false, signal })
     return channel.authorId ?? null
-  } catch {
+  } catch (error) {
+    if (signal?.aborted || (throwOnRequestFailure && isFailedChannelLookup(error))) throw error
     return null
   }
 }

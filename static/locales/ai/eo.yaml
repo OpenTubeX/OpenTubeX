@@ -363,7 +363,6 @@ Subscriptions:
     Platform Description: Sekvu kanalojn en {platform} por vidi iliajn alŝutaĵojn en la langeto Platformoj de viaj abonoj. Trovu kanalojn per la serĉo, aŭ aldonu ilin per la adreso de ilia paĝo. Iliaj aŭdvidaĵoj ludiĝas per yt-dlp.
     Add Channel: Aldoni kanalon
     Search Or Paste Channel: Serĉu aŭ algluu adreson de kanalo
-    Invalid Channel: Enigu la adreson de kanala paĝo en Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion aŭ media.ccc.de.
     Channel Not Found: Ne estas kanalo ĉe ĉi tiu adreso.
     Channel Already Followed: Vi jam sekvas ĉi tiun kanalon.
     Channel Could Not Be Loaded: Ne eblis ŝargi la kanalon.
@@ -389,6 +388,7 @@ Channels:
   Last Upload Unknown: Lasta alŝuto nekonata
   Refresh Failed: Refreŝigo malsukcesis
   List View: Lista vido
+  Grid View: Krada vido
   Channel Column: Kanalo
   More Groups: +{count}
   Unsubscribe Selected Prompt: Ĉu malaboni 1 kanalon? | Ĉu malaboni {count} kanalojn?

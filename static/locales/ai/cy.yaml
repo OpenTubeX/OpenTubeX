@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: Dilynwch sianeli ar {platform} i weld eu huwchlwythiadau yn y tab Llwyfannau yn eich tanysgrifiadau. Dewch o hyd i sianeli gyda'r chwiliad, neu ychwanegwch nhw drwy gyfeiriad eu tudalen. Mae eu cyfryngau'n chwarae gyda yt-dlp.
     Add Channel: Ychwanegu Sianel
     Search Or Paste Channel: Chwiliwch neu gludwch gyfeiriad sianel
-    Invalid Channel: Rhowch gyfeiriad tudalen sianel ar Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion neu media.ccc.de.
     Channel Not Found: Does dim sianel yn y cyfeiriad hwn.
     Channel Already Followed: Rydych eisoes yn dilyn y sianel hon.
     Channel Could Not Be Loaded: Doedd dim modd llwytho'r sianel.
@@ -3377,6 +3376,7 @@ Channels:
   Last Upload Unknown: Uwchlwythiad diwethaf yn anhysbys
   Refresh Failed: Methwyd adnewyddu
   List View: Golwg rhestr
+  Grid View: Golwg grid
   Channel Column: Sianel
   More Groups: +{count}
   Unsubscribe Selected Prompt: Dad-danysgrifio o {count} sianel? | Dad-danysgrifio o 1 sianel? | Dad-danysgrifio o {count} sianel? | Dad-danysgrifio o {count} sianel? | Dad-danysgrifio o {count} sianel? | Dad-danysgrifio o {count} sianel?

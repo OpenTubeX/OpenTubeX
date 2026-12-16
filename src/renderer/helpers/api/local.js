@@ -42,7 +42,7 @@ import { evaluatePlayerScript, generateContentPoToken, mintContentPoTokenFromAtt
 import { getDirectPlayerFallbackReason, isAgeRestrictedPlayability, isDirectPlayerEnabled, recordDirectPlayerRefusal } from './direct-player.js'
 import { STREAMS_TOKEN_EXPERIMENT_REASON, getVisionOsStreamsFallbackReason, isVisionOsStreamsEnabled } from './visionos-streams.js'
 import { classifyRequestFailure } from './requestDiagnostics.js'
-import { withoutNetworkRecovery } from '../networkRecovery.js'
+import { isRecoverableNetworkError, withoutNetworkRecovery } from '../networkRecovery.js'
 import { waitUnlessAborted } from '../abortable.js'
 import { avoidUnreachableGoogleVideoHost } from '../player/googleVideoFallback.js'
 import { clearMediaPrefixCache, prefetchVisionOsMedia, setMediaIntentVideo } from '../player/mediaPrefixCache.js'
@@ -2997,11 +2997,15 @@ async function getLocalPostIdOfVideoId(videoId) {
 
 /**
  * @param {string} url
- * @param {boolean} doLogError
+ * @param {object} [options]
+ * @param {boolean} [options.throwOnRequestFailure] whether a failed connection throws
+ *   instead of reading as an address without a channel. YouTube answers
+ *   addresses without channels with HTTP errors, so those don't throw.
+ * @param {AbortSignal} [options.signal]
  */
-export async function getLocalChannelId(url, doLogError = false) {
+export async function getLocalChannelId(url, { throwOnRequestFailure = false, signal } = {}) {
   try {
-    const innertube = await createInnertube()
+    const innertube = await createInnertube({ signal })
 
     // Resolve URL and allow 1 redirect, as YouTube should just do 1
     // We want to avoid an endless loop
@@ -3019,9 +3023,7 @@ export async function getLocalChannelId(url, doLogError = false) {
       }
     }
   } catch (e) {
-    if (doLogError) {
-      console.error(e)
-    }
+    if (signal?.aborted || (throwOnRequestFailure && isRecoverableNetworkError(e))) throw e
   }
 
   return null

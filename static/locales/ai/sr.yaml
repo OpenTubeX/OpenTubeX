@@ -334,7 +334,6 @@ Subscriptions:
     Platform Description: Пратите канале на платформи {platform} да бисте видели њихове објаве на картици Платформе у својим претплатама. Пронађите канале претрагом или их додајте помоћу адресе њихове странице. Њихови медији се репродукују помоћу yt-dlp.
     Add Channel: Додај канал
     Search Or Paste Channel: Претражите или налепите адресу канала
-    Invalid Channel: Унесите адресу странице канала на платформи Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion или media.ccc.de.
     Channel Not Found: На овој адреси нема канала.
     Channel Already Followed: Већ пратите овај канал.
     Channel Could Not Be Loaded: Канал није могао да се учита.
@@ -3425,6 +3424,7 @@ Channels:
   Last Upload Unknown: Последње отпремање непознато
   Refresh Failed: Освежавање није успело
   List View: Приказ листе
+  Grid View: Приказ мреже
   Channel Column: Канал
   More Groups: +{count}
   Unsubscribe Selected Prompt: Прекинути праћење {count} канала? | Прекинути праћење {count} канала? | Прекинути праћење {count} канала?

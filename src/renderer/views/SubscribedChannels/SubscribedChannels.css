@@ -327,19 +327,55 @@
   block-size: var(--library-touch-target, 40px);
 }
 
-/* The rows and the header share these columns, so the Activity header stays
-   above the activity of each row. Missing cells leave their column empty. */
+/* The header and the rows share the columns of the table, so the Activity
+   header stays above the activity of each row, and the actions column fits
+   the widest buttons with their labels. Missing cells leave their column
+   empty. The subgrids add the rows' padding to the items at their edges, so
+   the first column also holds it. */
+.channelTable.listView {
+  --row-padding: 8px;
+
+  display: grid;
+  grid-template-columns: calc(var(--grab-column-size, 0px) + var(--row-padding)) var(--check-column-size, 44px) 48px minmax(0, 1fr) minmax(9rem, 14rem) auto;
+  column-gap: 12px;
+}
+
+.channelTable.listView > * {
+  grid-column: 1 / -1;
+}
+
+/* Browsers without subgrid give each row its own columns, which leave the
+   subscribe buttons room for their icons only */
 .listHeader,
+.channels.listView,
 .channels.listView > .channel {
   display: grid;
+  grid-column: 1 / -1;
   grid-template-columns: var(--grab-column-size, 0) var(--check-column-size, 44px) 48px minmax(0, 1fr) minmax(9rem, 14rem) 8.5rem;
+  grid-template-columns: subgrid;
   grid-template-areas: 'grab check avatar text status actions';
   align-items: center;
   column-gap: 12px;
 }
 
-/* The header leaves room for the drag handles of the rows */
-:is(.listHeader, .channels.listView).reorderable {
+@supports not (grid-template-columns: subgrid) {
+  .listView .unsubscribeContainer :deep(.subscribeButton) {
+    position: relative;
+    min-inline-size: 48px;
+  }
+
+  .listView .unsubscribeContainer :deep(.subscribeLabel) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Leaves room for the drag handles of the rows */
+.channelTable.listView.reorderable {
   --grab-column-size: 36px;
 }
 
@@ -398,53 +434,37 @@
   grid-area: status;
 }
 
+/* The shared checkbox fills its column, with the box in the middle. Its
+   label names the channel or the action for screen readers only. */
 .selectionCheckbox {
-  position: relative;
+  grid-area: check;
+  align-self: stretch;
   display: flex;
-  flex: none;
   align-items: center;
-  justify-content: center;
-  min-inline-size: 44px;
+}
+
+.selectionCheckbox.pure-checkbox :deep(label) {
+  flex: 1;
   min-block-size: 44px;
   padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text-with-main-color);
-  cursor: pointer;
 }
 
-.selectionCheckbox::before {
+.selectionCheckbox.pure-checkbox :deep(label::before) {
+  inset-inline-start: calc(50% - 9px);
+}
+
+.selectionCheckbox.pure-checkbox :deep(label::after),
+.selectionCheckbox :deep(.checkboxStateLayer) {
+  inset-inline-start: 50%;
+}
+
+.selectionCheckbox :deep(.checkboxLabelText) {
   position: absolute;
-  inline-size: 18px;
-  block-size: 18px;
-  box-sizing: border-box;
-  border: 2px solid var(--primary-text-color);
-  border-radius: var(--shape-corner-extra-small);
-  content: '';
-}
-
-.selectionCheckbox:is(:hover, :focus-visible)::before {
-  border-color: var(--primary-color);
-}
-
-.selectionCheckbox:focus-visible {
-  outline: 2px solid var(--primary-color);
-  outline-offset: -2px;
-}
-
-.selectionCheckbox:is([aria-checked='true'], [aria-checked='mixed'])::before {
-  border-color: var(--primary-color);
-  background-color: var(--primary-color);
-}
-
-.selectionCheckbox .ft-icon {
-  position: relative;
-  z-index: 1;
-  font-size: 12px;
-}
-
-.listHeader > .selectionCheckbox {
-  grid-area: check;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Stays in sight while scrolling through the channels to select */
@@ -487,15 +507,8 @@
   margin: 0;
 }
 
-.selectionCheckbox:disabled {
-  cursor: default;
-  opacity: 0.4;
-}
-
 .channels.listView {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+  row-gap: 0;
   margin-block-start: 0;
 }
 
@@ -513,10 +526,6 @@
 .listView .grabBar {
   position: static;
   grid-area: grab;
-}
-
-.listView .selectionCheckbox {
-  grid-area: check;
 }
 
 .listView .thumbnailContainer {
@@ -642,9 +651,18 @@
 /* Phones keep the name and activity in one column beside the avatar,
    instead of scrolling sideways */
 @container route (inline-size <= 680px) {
+  .channelTable.listView {
+    --row-padding: 4px;
+
+    grid-template-columns: calc(var(--grab-column-size, 0px) + var(--row-padding)) var(--check-column-size, 44px) 40px minmax(0, 1fr) auto;
+    column-gap: 8px;
+  }
+
   .listHeader,
+  .channels.listView,
   .channels.listView > .channel {
     grid-template-columns: var(--grab-column-size, 0) var(--check-column-size, 44px) 40px minmax(0, 1fr) auto;
+    grid-template-columns: subgrid;
     grid-template-areas:
       'grab check avatar text actions'
       'grab check avatar status status';
@@ -697,6 +715,20 @@
   .listView .channelHandle {
     display: none;
   }
+
+  .listView .unsubscribeContainer :deep(.subscribeButton) {
+    position: relative;
+    min-inline-size: 48px;
+  }
+
+  .listView .unsubscribeContainer :deep(.subscribeLabel) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* Touch screens and phones get larger targets */
@@ -705,8 +737,7 @@
     --check-column-size: 48px;
   }
 
-  .selectionCheckbox {
-    min-inline-size: 48px;
+  .selectionCheckbox.pure-checkbox :deep(label) {
     min-block-size: 48px;
   }
 

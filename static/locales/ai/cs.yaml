@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: Sledujte kanály na platformě {platform} a jejich nově nahraný obsah uvidíte na kartě Platformy ve svých odběrech. Kanály najdete pomocí vyhledávání, nebo je přidejte podle adresy jejich stránky. Jejich média se přehrávají pomocí yt-dlp.
     Add Channel: Přidat kanál
     Search Or Paste Channel: Hledejte nebo vložte adresu kanálu
-    Invalid Channel: Zadejte adresu stránky kanálu na platformě Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion nebo media.ccc.de.
     Channel Not Found: Na této adrese není žádný kanál.
     Channel Already Followed: Tento kanál již sledujete.
     Channel Could Not Be Loaded: Kanál se nepodařilo načíst.
@@ -3337,6 +3336,7 @@ Channels:
   Last Upload Unknown: Poslední nahrání neznámé
   Refresh Failed: Obnovení se nezdařilo
   List View: Zobrazení seznamu
+  Grid View: Zobrazení mřížky
   Channel Column: Kanál
   More Groups: +{count}
   Unsubscribe Selected Prompt: Zrušit odběr 1 kanálu? | Zrušit odběr {count} kanálů? | Zrušit odběr {count} kanálů?

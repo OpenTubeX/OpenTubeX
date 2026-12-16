@@ -13,8 +13,18 @@ function respond(name, value = api[name].result) {
   if (api[name].failure) throw api[name].failure
   return value
 }
+/** Channel IDs that the resolvers find, which read a failed connection as no channel unless asked to throw */
+const resolvedIds = { local: null, invidious: null }
+function resolveId(name, { throwOnRequestFailure = false } = {}) {
+  try {
+    return respond(name, resolvedIds[name])
+  } catch (error) {
+    if (throwOnRequestFailure) throw error
+    return null
+  }
+}
 
-const [{ requestWithFallback }, { getPlaylistSnapshot }, { findChannelTagInfo }] = await importWithStubs([
+const [{ requestWithFallback }, { getPlaylistSnapshot }, { findChannelTagInfo, loadChannelSummary }] = await importWithStubs([
   sourceUrl('src/renderer/helpers/api/fallback.js'),
   sourceUrl('src/renderer/helpers/api/playlist-snapshot.js'),
   sourceUrl('src/renderer/helpers/channels.js'),
@@ -24,6 +34,7 @@ const [{ requestWithFallback }, { getPlaylistSnapshot }, { findChannelTagInfo }]
   },
   [sourceUrl('src/renderer/helpers/api/local.js')]: {
     getLocalChannel: async () => respond('local', { local: true }),
+    getLocalChannelId: async (url, options) => resolveId('local', options),
     getLocalPlaylist: async () => respond('local', {
       info: { title: 'Local', author: {}, total_items: 1 },
       items: [],
@@ -33,12 +44,13 @@ const [{ requestWithFallback }, { getPlaylistSnapshot }, { findChannelTagInfo }]
     parseLocalPlaylistVideos: items => items,
   },
   [sourceUrl('src/renderer/helpers/api/invidious.js')]: {
+    invidiousGetChannelId: async (url, options) => resolveId('invidious', options),
     invidiousGetChannelInfo: async () => respond('invidious', { author: 'Invidious channel', authorThumbnails: [{ url: 'invidious.jpg' }] }),
     invidiousGetPlaylistInfo: async () => respond('invidious', { title: 'Invidious', videos: [], videoCount: 0 }),
   },
 }, {
-  [sourceUrl('src/renderer/helpers/api/local.js')]: ['getLocalChannelId', 'parseLocalSubscriberCount'],
-  [sourceUrl('src/renderer/helpers/api/invidious.js')]: ['invidiousGetChannelId', 'youtubeImageUrlToInvidious'],
+  [sourceUrl('src/renderer/helpers/api/local.js')]: ['parseLocalSubscriberCount'],
+  [sourceUrl('src/renderer/helpers/api/invidious.js')]: ['youtubeImageUrlToInvidious'],
 })
 
 const requests = { local: async () => respond('local'), invidious: async () => respond('invidious') }
@@ -47,6 +59,8 @@ test.beforeEach(() => {
   events.length = 0
   api.local.failure = null
   api.invidious.failure = null
+  resolvedIds.local = null
+  resolvedIds.invidious = null
   process.env.SUPPORTS_LOCAL_API = 'true'
 })
 
@@ -135,4 +149,19 @@ test('a missing channel reported only by the fallback is an error, not an invali
   assert.equal(info.err, api.local.failure)
   assert.equal(info.invalidId, undefined)
   assert.deepEqual(events, ['invidious', 'invidious warning', 'local'])
+})
+
+test('channel handles fall back when resolving them fails to connect, but not when no channel has them', async () => {
+  const id = 'UC' + 'c'.repeat(22)
+  const backendOptions = { preference: 'invidious', fallback: true }
+  api.invidious.failure = new Error('Failed to fetch')
+  resolvedIds.local = id
+  assert.deepEqual(await loadChannelSummary('@handle', 'https://www.youtube.com/@handle', backendOptions, new AbortController().signal),
+    { id, name: 'Local channel', thumbnail: 'local.jpg', handle: undefined, subscriberCount: null })
+  assert.deepEqual(events, ['invidious', 'invidious warning', 'local', 'local'])
+
+  events.length = 0
+  api.invidious.failure = null
+  assert.equal(await loadChannelSummary('@missing', 'https://www.youtube.com/@missing', backendOptions, new AbortController().signal), null)
+  assert.deepEqual(events, ['invidious'])
 })

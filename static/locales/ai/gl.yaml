@@ -332,7 +332,6 @@ Subscriptions:
     Platform Description: Segue canles de {platform} para ver as súas publicacións na lapela Plataformas das túas subscricións. Atopa canles coa busca ou engádeas co enderezo da súa páxina. O seu contido reprodúcese con yt-dlp.
     Add Channel: Engadir canle
     Search Or Paste Channel: Busca ou pega o enderezo dunha canle
-    Invalid Channel: Introduce o enderezo da páxina dunha canle de Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion ou media.ccc.de.
     Channel Not Found: Non hai ningunha canle neste enderezo.
     Channel Already Followed: Xa segues esta canle.
     Channel Could Not Be Loaded: Non se puido cargar a canle.
@@ -3401,6 +3400,7 @@ Channels:
   Last Upload Unknown: Última subida descoñecida
   Refresh Failed: Erro ao actualizar
   List View: Vista de listaxe
+  Grid View: Vista de grade
   Channel Column: Canle
   More Groups: +{count}
   Unsubscribe Selected Prompt: Cancelar a subscrición a 1 canle? | Cancelar a subscrición a {count} canles?

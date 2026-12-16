@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: Abunəliklərinizin Platformalar tabında yükləmələrini görmək üçün {platform} platformasındakı kanalları izləyin. Kanalları axtarışla tapın və ya səhifələrinin ünvanı ilə əlavə edin. Onların mediası yt-dlp ilə oynadılır.
     Add Channel: Kanal əlavə et
     Search Or Paste Channel: Axtarın və ya kanal ünvanını yapışdırın
-    Invalid Channel: Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion və ya media.ccc.de platformasında kanal səhifəsinin ünvanını daxil edin.
     Channel Not Found: Bu ünvanda kanal yoxdur.
     Channel Already Followed: Bu kanalı artıq izləyirsiniz.
     Channel Could Not Be Loaded: Kanal yüklənə bilmədi.
@@ -356,6 +355,7 @@ Channels:
   Last Upload Unknown: Son yükləmə naməlum
   Refresh Failed: Yeniləmə alınmadı
   List View: Siyahı görünüşü
+  Grid View: Şəbəkə görünüşü
   Channel Column: Kanal
   More Groups: +{count}
   Unsubscribe Selected Prompt: 1 kanaldan abunəlik ləğv edilsin? | {count} kanaldan abunəlik ləğv edilsin?

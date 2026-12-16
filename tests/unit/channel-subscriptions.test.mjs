@@ -41,3 +41,45 @@ test('a separate profile subscribes and unsubscribes only itself, without the Yo
   assert.deepEqual(dispatched, [['removeChannelFromProfiles', ['allChannels', 'shared']]])
   assert.deepEqual(structuredClone(mirrored), [[[channel], false]])
 })
+
+test('a queued subscription is dropped when its profile is replaced by one that shares subscriptions', async () => {
+  const profiles = [
+    { _id: 'allChannels', subscriptions: [] },
+    { _id: 'separate', separate: true, subscriptions: [] },
+  ]
+  const dispatched = []
+  const toasts = []
+  let releaseFirst, firstStarted
+  const firstSaved = new Promise(resolve => { releaseFirst = resolve })
+  const firstSaving = new Promise(resolve => { firstStarted = resolve })
+  const helpers = vm.runInNewContext(`${source}\n({ subscribeToChannel })`, {
+    MAIN_PROFILE_ID: 'allChannels',
+    store: {
+      getters: { getProfileList: profiles, getSubscribedChannelsById: new Map(), getSubscriptionGroupList: [] },
+      dispatch: async (type, payload) => {
+        dispatched.push([type, [...payload.profileIds], payload.channel.id])
+        if (dispatched.length === 1) {
+          firstStarted()
+          await firstSaved
+        }
+        return true
+      },
+    },
+    normalizeChannelHandle: () => null,
+    normalizeSubscriptionChannelSettings: () => ({ feedTypes: [], notificationFeedTypes: [], showMembersOnly: false }),
+    showToast: toast => toasts.push(toast.message),
+    mirrorYouTubeSubscription: () => {},
+  })
+  const t = key => key
+
+  const first = helpers.subscribeToChannel(profiles[1], { id: 'UCaaaaaaaaaaaaaaaaaaaaaa', name: 'First' }, t)
+  const queued = helpers.subscribeToChannel(profiles[1], { id: 'UCbbbbbbbbbbbbbbbbbbbbbb', name: 'Queued' }, t)
+  // An import recreates the deleted profile's ID as a shared profile while the second waits.
+  await firstSaving
+  profiles[1] = { _id: 'separate', subscriptions: [] }
+  releaseFirst()
+  assert.equal(await first, true)
+  assert.equal(await queued, false)
+  assert.deepEqual(dispatched, [['addChannelToProfiles', ['separate'], 'UCaaaaaaaaaaaaaaaaaaaaaa']])
+  assert.deepEqual(toasts, ['Channel.Added channel to your subscriptions', 'Channel.Failed to save subscription settings'])
+})
