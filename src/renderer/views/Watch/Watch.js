@@ -474,6 +474,8 @@ export default defineComponent({
       shortsCompletionBlockedBySeek: false,
       shortsPlaybackAfterSeekSeconds: 0,
       shortsPlaybackCache: markRaw(new ShortsPlaybackCache()),
+      /** @type {import('../../helpers/api/reload-player-metadata.js').PlaybackMetadata} */
+      playbackMetadata: markRaw(new Map()),
       shortsPreloadGeneration: 0,
       // Bumped per Short when its player is torn down, so the player cache
       // never reactivates it while the other buffered Shorts stay cached.
@@ -2382,6 +2384,7 @@ export default defineComponent({
         }
         return getLocalVideoInfo(videoId, {
           reloadPlaybackContext,
+          playbackMetadata: this.playbackMetadata,
           lateWatchNext: true,
           useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
           shouldGeneratePoToken: () => !process.env.IS_CAPACITOR || !useYtDlp,
@@ -4140,6 +4143,7 @@ export default defineComponent({
         this.isCurrentVideoLoad(loadGeneration, videoId) && getConnectionState() !== 'offline'
           ? getLocalVideoInfo(videoId, {
               reloadPlaybackContext,
+              playbackMetadata: this.playbackMetadata,
               lateWatchNext: true,
               afterPlaybackStarts,
               useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
@@ -4200,6 +4204,7 @@ export default defineComponent({
           // A failed prefetch is retried here, like one that never started.
           : (await videoInfoPrefetch?.catch(() => null)) ?? await getLocalVideoInfo(videoId, {
               reloadPlaybackContext,
+              playbackMetadata: this.playbackMetadata,
               lateWatchNext: true,
               afterPlaybackStarts,
               useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
@@ -4235,6 +4240,7 @@ export default defineComponent({
           androidLiveDashManifestUrl,
           watchNextPromise,
           musicMediaTypePromise,
+          metadataFromPlayback,
         } = videoInfo
         if (!lateWatchNext) this.watchNextPending = !!watchNextPromise
 
@@ -4465,8 +4471,12 @@ export default defineComponent({
           ? parsedDescription
           : shortDescription
         this.videoDescription = avoidTranslation ? originalDescription : localizedDescriptionText
-        // The metadata history must not record the possibly translated description as the original
-        if (!hasOriginalDescription) this.videoMetadataIncomplete = true
+        // The metadata history must not record the possibly translated description as the original,
+        // nor details that YouTube left out of a reload's response as if it had confirmed them.
+        // The early visionOS response can lack the description, which the late metadata has.
+        if ((!hasOriginalDescription && (lateWatchNext || !watchNextPromise)) || metadataFromPlayback) {
+          this.videoMetadataIncomplete = true
+        }
         // Without the player response, the original texts are unknown.
         this.videoMetadataTexts = result.basic_info.title?.trim() && hasOriginalDescription
           ? {

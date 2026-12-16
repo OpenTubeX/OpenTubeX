@@ -151,19 +151,22 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
 
 test('SABR reloads bypass the embedded player response and return the server context', async () => {
   const reloadPlaybackContext = { reloadPlaybackParams: { token: 'reload-token' } }
+  const playbackMetadata = new Map()
   await loader({
     details: { shortDescription: 'Original description' },
     microformat: { playerMicroformatRenderer: { category: 'Gaming' } }
-  }).load('testVideo01')
+  }).load('testVideo01', { playbackMetadata })
   // YouTube's answer to the reload has the new streams, but not the video's description and category
   const { load, playerRequests } = loader()
-  const { info } = await load('testVideo01', { reloadPlaybackContext })
+  const { info, metadataFromPlayback } = await load('testVideo01', { reloadPlaybackContext, playbackMetadata })
   assert.equal(playerRequests.length, 1)
   assert.deepEqual(playerRequests[0].playbackContext.reloadPlaybackContext, reloadPlaybackContext)
   assert.equal(playerRequests[0].playbackContext.contentPlaybackContext.signatureTimestamp, 1)
   assert.equal(playerRequests[0].serviceIntegrityDimensions.poToken, 'token')
   assert.equal(info.basic_info.short_description, 'Original description')
   assert.equal(info.basic_info.category, 'Gaming')
+  // The metadata history only records what YouTube sent
+  assert.equal(metadataFromPlayback, true)
 })
 
 test('requests watch metadata while the player script is pending', async () => {
