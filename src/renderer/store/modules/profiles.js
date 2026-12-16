@@ -11,6 +11,7 @@ import { forgetWatchQueueScope } from './watch-queue'
 import { withProfileSettingsLock } from './settings'
 import { settleScopedActions } from '../../helpers/dataScopeActions'
 import { trackDataScopeLoad } from '../../helpers/sync-data-scope.js'
+import { removeProfileCommentPins } from '../../helpers/commentPins'
 
 /**
  * A profile's subscriptions without a reactive proxy per channel. Mutations
@@ -468,6 +469,7 @@ const actions = {
       commit('setProfileOwnSettings', { profileId, settings: null })
       // The datastores delete the rest of its data. The profile is gone even
       // if its queue or statistics reset can't be deleted.
+      if (!separate) await removeProfileCommentPins(profileId).catch(error => console.error(error))
       if (separate) {
         await forgetWatchQueueScope(profileId).catch(error => console.error(error))
         if (rootState.settings?.syncServerScopedWatchStatsResets?.[profileId]) {

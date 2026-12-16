@@ -46,7 +46,7 @@ async function createDevice (t) {
   // Requests capture the scope they are made in, like the app's handlers.
   const DBCommentPinsHandlers = new Proxy({}, { get: (_, method) => (...args) => handlersOf(scope)[method](...args) })
   const exports = vm.compileFunction(`${helperSource}
-    return { createCommentPinSnapshot, getCommentPinStorageKey, getCommentReplyPinMarker, loadCommentPins, saveCommentPins, mergePinnedCommentSnapshots, migrateLegacyCommentPins, onCommentPinsChanged, hasPinnedCommentReply }`, [
+    return { createCommentPinSnapshot, getCommentPinStorageKey, getCommentReplyPinMarker, loadCommentPins, saveCommentPins, mergePinnedCommentSnapshots, migrateLegacyCommentPins, onCommentPinsChanged, hasPinnedCommentReply, removeProfileCommentPins }`, [
     'DBCommentPinsHandlers', 'getDataScope', 'withDataScope', 'isValidSeparateProfileId', 'emitCommentPinsChanged', 'emitCommentPinsSaved', 'onChanged', 'localStorage', 'process',
     ...Object.keys(sharedPins),
   ])(
@@ -365,6 +365,21 @@ test('pins of older versions move into the data of their profiles once', async (
   await other.migrateLegacyCommentPins([], malformed)
   assert.equal(malformed.getItem(), null)
   assert.deepEqual(await other.handlersOf(null).find(), [])
+})
+
+test('removing a profile unpins its comments, also for the devices it syncs with', async (t) => {
+  const device = await createDevice(t)
+  await device.saveCommentPins('removed:video:a', { commentIds: new Set(['a']), commentSnapshots: [] })
+  await device.saveCommentPins('kept:video:a', { commentIds: new Set(['b']), commentSnapshots: [] })
+  await device.removeProfileCommentPins('removed')
+  assert.deepEqual([...(await device.loadCommentPins('removed:video:a')).commentIds], [])
+  assert.deepEqual([...(await device.loadCommentPins('kept:video:a')).commentIds], ['b'])
+  // A record without pins tells other devices to remove them, as an older pin there is older than it.
+  const merged = sharedPins.mergeCommentPins(
+    { 'removed:video:a': { commentIds: ['a'], commentSnapshots: [], updatedAt: 1 } },
+    sharedPins.commentPinsByKey(await device.handlers.find())
+  )
+  assert.deepEqual(merged['removed:video:a'].commentIds, [])
 })
 
 test('synced pins are sanitized like saved ones', () => {

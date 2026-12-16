@@ -88,6 +88,23 @@ export function mergePinnedCommentSnapshots(liveComments, commentSnapshots) {
   return persistedEntries.concat(liveEntries)
 }
 
+/**
+ * Unpins the comments of a removed profile that shares its data with others,
+ * also on the devices it syncs with. A separate profile's pins go with its
+ * datastores.
+ * @param {string} profileId
+ */
+export async function removeProfileCommentPins(profileId) {
+  const prefix = `${profileId}:`
+  const updatedAt = Date.now()
+  const removed = (await withDataScope(null, () => DBCommentPinsHandlers.find()))
+    .filter(record => record._id.startsWith(prefix) && record.commentIds.length > 0)
+    .map(({ _id }) => ({ _id, commentIds: [], commentSnapshots: [], updatedAt }))
+  if (removed.length === 0) return
+  await withDataScope(null, () => DBCommentPinsHandlers.mergeImported(removed))
+  emitCommentPinsSaved()
+}
+
 /** @type {Promise<void> | null} */
 let legacyMigration = null
 
