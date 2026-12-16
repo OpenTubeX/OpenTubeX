@@ -86,7 +86,7 @@ let labelsFit
 let resizeObserver
 let mutationObserver
 
-/** @param {boolean} [resized] whether the row changed width, rather than its tabs or labels */
+/** @param {boolean} [resized] whether the row or its labels changed width, rather than which tabs it has */
 function measureLabelsFit(resized = false) {
   const container = root.value
   if (!container || !isRendered(container) || container.clientWidth === 0) return
@@ -112,15 +112,26 @@ onMounted(() => {
   document.addEventListener('keydown', markUserSelection, true)
   if (!props.fitLabels) return
   measureLabelsFit()
-  // Height changes leave the fit as it is
-  resizeObserver = new ResizeObserver(([entry]) => {
-    if (entry.target.clientWidth !== fittedWidth) scheduleFit()
+  // A tab never gets narrower than its label, so it resizes when the label's
+  // width does, such as when the app font changes or loads. The row's own
+  // height changes leave the fit as it is.
+  resizeObserver = new ResizeObserver((entries) => {
+    if (entries.some(({ target }) => target !== root.value || target.clientWidth !== fittedWidth)) scheduleFit()
   })
-  resizeObserver.observe(root.value)
+  observeTabSizes()
   // Catches tabs that change or relabel, such as after a locale change, before they paint
-  mutationObserver = new MutationObserver(() => measureLabelsFit())
+  mutationObserver = new MutationObserver(() => {
+    observeTabSizes()
+    measureLabelsFit()
+  })
   mutationObserver.observe(root.value, { childList: true, subtree: true, characterData: true })
 })
+
+function observeTabSizes() {
+  resizeObserver.disconnect()
+  resizeObserver.observe(root.value)
+  for (const tab of root.value.children) resizeObserver.observe(tab)
+}
 onUpdated(updateSelection)
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', markUserSelection, true)
