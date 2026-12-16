@@ -168,7 +168,7 @@ import { forgetPreviousIpAddress } from '../../helpers/ipBlockRecovery'
 import { getYatteeStoryboard, getYatteeStreamExpiry, isYatteeServerPlayableOnAndroid } from '../../helpers/api/yattee'
 import { createYatteeDashManifest } from '../../helpers/player/yatteePlayback'
 import { usesInvidiousApi } from '../../../apiBackends'
-import { invidiousFallbackSignal } from '../../helpers/api/fallback'
+import { invidiousFallbackSignal, localFallbackSignal } from '../../helpers/api/fallback'
 import { getCompatibleAdaptiveFormats } from '../../helpers/player/compatibleAdaptiveFormats'
 import { getLiveDvrWindowSeconds } from '../../helpers/player/liveManifest'
 import { selectSponsorBlockFullVideoLabel } from '../../helpers/player/sponsorBlockFullVideo'
@@ -4205,6 +4205,9 @@ export default defineComponent({
           // A failed prefetch is retried here, like one that never started.
           : (await videoInfoPrefetch?.catch(() => null)) ?? await getLocalVideoInfo(videoId, {
               reloadPlaybackContext,
+              // A first load falls back to Invidious when it fails, so it fails at once when YouTube is
+              // unreachable. A playback reload keeps waiting for YouTube instead of switching backends.
+              signal: reloadPlaybackContext ? undefined : localFallbackSignal({ backend: this.backendPreference, fallback: this.backendFallback }),
               playbackMetadata: this.playbackMetadata,
               lateWatchNext: true,
               afterPlaybackStarts,

@@ -62,3 +62,38 @@ export function preferredApiSignal({ backend, fallback }, signal) {
 export function invidiousFallbackSignal({ backend, fallback }, signal = undefined) {
   return usesInvidiousApi(backend) ? preferredApiSignal({ backend, fallback }, signal) : signal
 }
+
+/**
+ * Sends the first request of a client session of the local API, for code that
+ * falls back to the Invidious-compatible API when it fails, see
+ * {@link preferredApiSignal}. The session's later requests, such as the next
+ * pages, have no fallback, so they wait for their server again, but they keep
+ * the caller's signal.
+ * @template T
+ * @param {{ backend: string, fallback: boolean }} options the backendPreference and backendFallback settings
+ * @param {AbortSignal | undefined} signal
+ * @param {(signal: AbortSignal | undefined) => Promise<T>} request
+ * @returns {Promise<T>}
+ */
+export async function requestLocalWithFallback({ backend, fallback }, signal, request) {
+  const [preferred, alternative] = getApiOrder(backend, fallback, !!process.env.SUPPORTS_LOCAL_API)
+  if (preferred !== 'local' || !alternative) return await request(signal)
+  const attempt = createFailOverSignal(signal)
+  try {
+    return await request(attempt.signal)
+  } finally {
+    attempt.stopFailingOver()
+  }
+}
+
+/**
+ * The signal for a request to the local API by code that falls back to the
+ * Invidious-compatible API when it fails, see {@link preferredApiSignal}. When
+ * the local API is the fallback, it is the given signal.
+ * @param {{ backend: string, fallback: boolean }} options the backendPreference and backendFallback settings
+ * @param {AbortSignal} [signal]
+ * @returns {AbortSignal | undefined}
+ */
+export function localFallbackSignal({ backend, fallback }, signal = undefined) {
+  return usesInvidiousApi(backend) ? signal : preferredApiSignal({ backend, fallback }, signal)
+}

@@ -402,7 +402,7 @@ import FtSelect from '../FtSelect/FtSelect.vue'
 
 import store from '../../store/index'
 import { usesInvidiousApi } from '../../../apiBackends'
-import { invidiousFallbackSignal } from '../../helpers/api/fallback'
+import { invidiousFallbackSignal, requestLocalWithFallback } from '../../helpers/api/fallback'
 import { getSelectedYouTubeProfile, getYouTubeChannelKey, isSignedInToYouTube } from '../../helpers/youtube-account-state'
 import { createPostedComment, getEditedCommentFields, getRootCommentId, youTubeCommentsKey } from './youTubeComments'
 import { useAccountCommentRatings } from './accountCommentRatings'
@@ -2478,12 +2478,9 @@ async function getCommentDataLocal(more = false) {
       )
     } else {
       const sortBy = sortNewest.value ? 'NEWEST_FIRST' : undefined
-      const { signal } = commentLoadController
-      if (props.isPostComments) {
-        comments = await getLocalCommunityPostComments(props.id, props.postAuthorId, sortBy, getHighlightedRootCommentId() ?? undefined, undefined, { signal })
-      } else {
-        comments = await getLocalComments(props.id, sortBy, getHighlightedRootCommentId() ?? undefined, { signal })
-      }
+      comments = await requestLocalWithFallback({ backend: backendPreference.value, fallback: backendFallback.value }, commentLoadController.signal, signal => props.isPostComments
+        ? getLocalCommunityPostComments(props.id, props.postAuthorId, sortBy, getHighlightedRootCommentId() ?? undefined, undefined, { signal })
+        : getLocalComments(props.id, sortBy, getHighlightedRootCommentId() ?? undefined, { signal }))
 
       const selectedSortIndex = comments.header?.sort_menu?.sub_menu_items?.findIndex(item => item.selected)
       if (selectedSortIndex === 0 || selectedSortIndex === 1) loadedSortNewest = selectedSortIndex === 1

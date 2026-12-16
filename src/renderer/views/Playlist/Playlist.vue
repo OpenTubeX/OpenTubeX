@@ -311,7 +311,7 @@ import store from '../../store/index'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
 import { refreshYouTubePlaylist } from '../../helpers/youtube-sync'
 import { usesInvidiousApi } from '../../../apiBackends'
-import { invidiousFallbackSignal } from '../../helpers/api/fallback'
+import { invidiousFallbackSignal, requestLocalWithFallback } from '../../helpers/api/fallback'
 import { getThumbnailListStyles } from '../../constants/thumbnailSize'
 import { thumbnailSizeSettingKey } from '../../composables/useThumbnailSizeSlider'
 
@@ -1205,7 +1205,7 @@ async function getPlaylistLocal() {
           return null
         })
       : null
-    const [result, show] = await Promise.all([getLocalPlaylist(requestedPlaylistId), showRequest])
+    const [result, show] = await Promise.all([requestLocalWithFallback({ backend: backendPreference.value, fallback: backendFallback.value }, undefined, signal => getLocalPlaylist(requestedPlaylistId, signal)), showRequest])
     if (!requestIsCurrent()) return
 
     showSeasons.value = show?.seasons ?? []

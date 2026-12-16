@@ -522,7 +522,7 @@ import {
 } from '../../helpers/channelIndex'
 import { channelIndexItemPublished, compareChannelIndexSearchResults, UNLISTED_VIDEOS } from '../../../channelIndex'
 import { useChannelTabIndexing } from './useChannelTabIndexing'
-import { connectionEvents, getConnectionState, getWaitingOrigins, retryWaitingRequests } from '../../helpers/networkRecovery'
+import { allowRequestFailOver, connectionEvents, getConnectionState, getWaitingOrigins, retryWaitingRequests } from '../../helpers/networkRecovery'
 
 const { locale, t } = useI18n()
 const route = useRoute()
@@ -776,6 +776,26 @@ const backendFallback = computed(() => store.getters.getBackendFallback)
 /** For Invidious requests that fall back to the local API when they fail */
 const invidiousFallbackSignal = () => getInvidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value })
 
+/**
+ * Runs a load of the local API that falls back to Invidious when it fails:
+ * the channel's first load, a tab's first page or a new search. Meanwhile, the
+ * requests of the channel's session fail at once when YouTube is unreachable.
+ * The tabs' next pages don't fall back, so they keep waiting for YouTube.
+ * @template T
+ * @param {() => Promise<T>} load
+ * @returns {Promise<T>}
+ */
+async function withLocalFallback(load) {
+  if (backendPreference.value !== 'local' || !backendFallback.value) return await load()
+  channelAbortController ??= new AbortController()
+  const stopFailingOver = allowRequestFailOver(channelAbortController.signal)
+  try {
+    return await load()
+  } finally {
+    stopFailingOver()
+  }
+}
+
 /** @type {import('vue').ComputedRef<boolean>} */
 const showFamilyFriendlyOnly = computed(() => store.getters.getShowFamilyFriendlyOnly)
 
@@ -1021,7 +1041,7 @@ function loadChannelRoute() {
       autoRefreshOnSortByChangeEnabled = true
     })
   } else {
-    return getChannelLocal().finally(() => {
+    return withLocalFallback(getChannelLocal).finally(() => {
       autoRefreshOnSortByChangeEnabled = true
     })
   }
@@ -1053,7 +1073,7 @@ onMounted(async () => {
       autoRefreshOnSortByChangeEnabled = true
     })
   } else {
-    await getChannelLocal().finally(() => {
+    await withLocalFallback(getChannelLocal).finally(() => {
       autoRefreshOnSortByChangeEnabled = true
     })
   }
@@ -3038,7 +3058,7 @@ function newSearch(query) {
       if (lastSearchQuery.value === query) isSearchTabLoading.value = false
     })
   } else if (process.env.SUPPORTS_LOCAL_API && apiUsed === 'local') {
-    searchChannelLocal()
+    withLocalFallback(searchChannelLocal)
   } else {
     searchChannelInvidious()
   }
@@ -3773,7 +3793,7 @@ function fetchTab(tab) {
   if (!Object.hasOwn(loaders, tab)) return
 
   loadedTabs.add(tab)
-  const load = Promise.resolve(loaders[tab]()).finally(() => {
+  const load = Promise.resolve(loaders === localTabLoaders ? withLocalFallback(loaders[tab]) : loaders[tab]()).finally(() => {
     if (pendingTabs.get(tab) === load) pendingTabs.delete(tab)
   })
   pendingTabs.set(tab, load)

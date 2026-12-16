@@ -1803,6 +1803,8 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  *   asks to sign in, even when the setting that does so for every video is off
  * @property {number} [startTime] where playback starts, for prefetching its media, when it
  *   doesn't start at the video's history position
+ * @property {AbortSignal} [signal] the signal of the watch page, player and `/next` requests,
+ *   such as one that fails them over to the other API (see `createFailOverSignal`)
  * @property {import('./reload-player-metadata.js').PlaybackMetadata} [playbackMetadata] the
  *   caller's record of its playbacks' metadata, which fills in what a reload's response lacks
  */
@@ -1921,13 +1923,17 @@ export async function getLocalVideoInfo(id, options = {}) {
  * @param {LocalVideoInfoOptions} options
  * @param {Promise<VisionOsStreams | null>} visionOsStreamsRequest
  */
-async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, reloadPlaybackContext, lateWatchNext = false, afterPlaybackStarts = async () => {}, useYouTubeAccount = false, playbackMetadata }, visionOsStreamsRequest) {
+async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, reloadPlaybackContext, lateWatchNext = false, afterPlaybackStarts = async () => {}, useYouTubeAccount = false, playbackMetadata, signal }, visionOsStreamsRequest) {
   let responseTime
   let paidPromotionDurationMs = null
   let isPremiere
   let watchPageIpBlocked = false
 
   const fetchFunc = async (input, init) => {
+    if (signal) {
+      const requestSignal = init?.signal ?? input?.signal
+      init = { ...init, signal: requestSignal ? anyRequestSignal([signal, requestSignal]) : signal }
+    }
     if (!(input.url?.startsWith('https://www.youtube.com/youtubei/v1/player'))) {
       return localApiFetch(input, init)
     }
@@ -3981,9 +3987,13 @@ export function parseLocalComment(comment, commentThread = undefined) {
   }
 }
 
-export async function getHashtagLocal(hashtag) {
+/**
+ * @param {string} hashtag
+ * @param {AbortSignal} [signal] also used by the hashtag's continuations
+ */
+export async function getHashtagLocal(hashtag, signal = undefined) {
   // YouTube returns empty pages when continuing the Shorts tab with a locally generated session.
-  const innertube = await createInnertube({ generateSessionLocally: false })
+  const innertube = await createInnertube({ generateSessionLocally: false, signal })
   return await innertube.getHashtag(hashtag)
 }
 
@@ -4018,8 +4028,13 @@ export async function getHashtagShortsLocal(hashtagFeed) {
  * @param {string} [channelId] resolved from the post when missing
  * @returns the post, or `null` when it was deleted or never existed
  */
-export async function getLocalCommunityPost(postId, channelId) {
-  const innertube = await createInnertube()
+/**
+ * @param {string} postId
+ * @param {string} [channelId] resolved from the post when missing
+ * @param {AbortSignal} [signal]
+ */
+export async function getLocalCommunityPost(postId, channelId, signal = undefined) {
+  const innertube = await createInnertube({ signal })
   if (!channelId) {
     let postEndpoint
     try {

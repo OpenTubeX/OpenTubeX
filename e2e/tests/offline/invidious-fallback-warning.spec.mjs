@@ -129,3 +129,42 @@ test('warns when video playback falls back to the direct extractor', async ({ ap
   expect(directRequests).toBeGreaterThan(0)
   await expect(warnings).toHaveCount(1)
 })
+
+test.describe('with the local API preferred', () => {
+  test.use({
+    seed: {
+      settings: {
+        currentLocale: 'en-US',
+        backendPreference: 'local',
+        backendFallback: true,
+        defaultInvidiousInstance: 'https://invidious.test',
+        fetchSubscriptionsAutomatically: false,
+      },
+    },
+  })
+
+  test('a search falls back at once when YouTube refuses connections', async ({ page }) => {
+    // Without a fallback, the network recovery would keep retrying YouTube.
+    await page.route('https://www.youtube.com/youtubei/**', route => route.abort('connectionrefused'))
+    await page.route(/^https:\/\/invidious\.test\/api\/v1\/search\/?\?/, route => route.fulfill({
+      // One page, so that loading more ends
+      json: new URL(route.request().url()).searchParams.get('page') !== '1'
+        ? []
+        : [{
+            type: 'video',
+            title: 'Result from Invidious',
+            videoId: 'abcdefghijk',
+            author: 'Channel',
+            authorId: 'UC' + 'a'.repeat(22),
+            lengthSeconds: 60,
+            viewCount: 1,
+            published: 1700000000,
+            videoThumbnails: [],
+          }],
+    }))
+    await page.locator(sel.searchInput).fill('fallback query')
+    await page.locator(sel.searchInput).press('Enter')
+    await expect(page.getByText('Result from Invidious')).toBeVisible()
+    await expect(page.getByText('Falling back to Invidious API')).toBeVisible()
+  })
+})

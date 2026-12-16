@@ -42,8 +42,9 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
   const shutdown = new AbortController()
   const origins = new Map()
   const delegatedSignals = new WeakMap()
-  // Requests whose caller can use another backend instead of waiting for this one
-  const failOverSignals = new WeakSet()
+  // Requests whose caller can use another backend instead of waiting for this
+  // one, with the number of callers that currently allow it
+  const failOverSignals = new WeakMap()
   let state
   let restoredTimer
   let online = isOnline()
@@ -252,8 +253,15 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
     ownsRequests(signal) { return delegatedSignals.has(signal) },
     /** Fails the requests with this signal when only their server is unreachable, see {@link createFailOverSignal} */
     allowFailOver(signal) {
-      failOverSignals.add(signal)
-      return () => failOverSignals.delete(signal)
+      failOverSignals.set(signal, (failOverSignals.get(signal) ?? 0) + 1)
+      let allowed = true
+      return () => {
+        if (!allowed) return
+        allowed = false
+        const callers = failOverSignals.get(signal) - 1
+        if (callers > 0) failOverSignals.set(signal, callers)
+        else failOverSignals.delete(signal)
+      }
     },
     failsOver(signal) { return failOverSignals.has(signal) },
     /**
@@ -263,7 +271,7 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
      * @param {AbortSignal[]} signals
      */
     inheritRequestHandling(combined, signals) {
-      if (signals.some(signal => failOverSignals.has(signal))) failOverSignals.add(combined)
+      if (signals.some(signal => failOverSignals.has(signal))) failOverSignals.set(combined, 1)
       const delegated = signals.find(signal => delegatedSignals.has(signal))
       if (delegated) delegatedSignals.set(combined, delegatedSignals.get(delegated))
     },
@@ -322,21 +330,35 @@ export async function retryWaitingRequestsVisibly() {
  * internet outage it still waits, as the other backend can't answer either.
  * Requests without it keep waiting for their server.
  * @param {AbortSignal} [signal] the caller's signal, which also aborts it
- * @returns {{ signal: AbortSignal, release: () => void }}
+ * @returns {{ signal: AbortSignal, release: () => void, stopFailingOver: () => void }}
+ *   `stopFailingOver` lets later requests with the signal wait for their server
+ *   again, while it keeps following the caller's; `release` also stops that
  */
 export function createFailOverSignal(signal) {
   const controller = new AbortController()
   const abort = () => controller.abort(signal.reason)
   if (signal?.aborted) abort()
   else signal?.addEventListener('abort', abort, { once: true })
-  const forget = appRecovery?.allowFailOver(controller.signal) ?? (() => {})
+  const stopFailingOver = appRecovery?.allowFailOver(controller.signal) ?? (() => {})
   return {
     signal: controller.signal,
+    stopFailingOver,
     release() {
       signal?.removeEventListener('abort', abort)
-      forget()
+      stopFailingOver()
     }
   }
+}
+
+/**
+ * Lets the requests with a signal fail over (see {@link createFailOverSignal})
+ * until the returned function is called, for a client session whose first
+ * requests have a fallback but whose later ones don't.
+ * @param {AbortSignal} signal
+ * @returns {() => void}
+ */
+export function allowRequestFailOver(signal) {
+  return appRecovery?.allowFailOver(signal) ?? (() => {})
 }
 
 /**
