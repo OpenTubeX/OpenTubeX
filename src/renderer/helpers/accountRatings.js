@@ -164,17 +164,27 @@ const MAX_FROM_ACCOUNT = 5000
 
 const readsFromAccount = () => store.getters.getYouTubeAccountLoadRatings === true
 
+/**
+ * The ratings whose counts were made with a rating read from YouTube, while a
+ * change of them still went out when reading turned off.
+ * @type {Set<string>}
+ */
+const countsFromAccount = new Set()
+
 // Turning it off shows only the ratings made here again.
 watch(readsFromAccount, reads => {
   if (reads) return
   for (const id of fromAccount.keys()) {
     // Including what a failed change would return to.
     ratings.hideConfirmed(id)
-    // Counts made with a rating read from YouTube count it. A change that
-    // goes through saves its own count, and one that fails shows the
-    // count as loaded.
-    shownCounts.delete(id)
-    secondaryCounts.delete(id)
+    // Counts made with a rating read from YouTube count it. A change still
+    // going out keeps them if it goes through, see `changeAccountRating`.
+    if (ratings.isPending(id)) {
+      countsFromAccount.add(id)
+    } else {
+      shownCounts.delete(id)
+      secondaryCounts.delete(id)
+    }
   }
   fromAccount.clear()
 })
@@ -300,8 +310,14 @@ export async function changeAccountRating(kind, itemId, getNext, count, send, fa
   }
   changedAt.set(id, ++changeCount)
   ratings.change(id, next, confirmed => send(confirmed, next, account), failedMessage, () => {
+    countsFromAccount.delete(id)
     onSent?.(next)
     saveConfirmed(account, kind, itemId, id, next, shownCount)
+  }, () => {
+    // It returns to a rating read from YouTube, which is no longer shown.
+    if (!countsFromAccount.delete(id)) return
+    shownCounts.delete(id)
+    secondaryCounts.delete(id)
   })
 }
 

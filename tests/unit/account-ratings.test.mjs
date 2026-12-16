@@ -379,6 +379,19 @@ test('a failed change of a rating read from YouTube shows the count as loaded af
     await settle()
     assert.equal(getCommentRating('read'), null)
     assert.equal(getShownCommentLikeCount('read', 5), 5)
+
+    // Taking back a like read from YouTube that goes through after opting out still subtracts it.
+    mocks.loadRatings = true
+    await startAccountRatingsRead().apply('comment', [['taken-back', 'LIKE']])
+    const { promise: heldUnlike, resolve: releaseUnlike } = Promise.withResolvers()
+    mocks.perform = () => heldUnlike
+    await rateComment('taken-back', target, 'LIKE', 5)
+    mocks.loadRatings = false
+    await settle()
+    releaseUnlike()
+    await settle()
+    assert.equal(getCommentRating('taken-back'), null)
+    assert.equal(getShownCommentLikeCount('taken-back', 5), 4)
   } finally {
     mocks.loadRatings = false
     console.error = originalError
