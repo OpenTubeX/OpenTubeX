@@ -2927,10 +2927,8 @@ Video:
   Stream Together:
     Title: "Stroom saam"
     Live With: "Regstreeks saam met"
-    Live With Names: "Regstreeks saam met {names}"
     More Channels: "+{count}"
     Total Viewers: "1 kyk in totaal | {count} kyk in totaal"
-    Show Viewers: "Wys elke kanaal se kykers"
   Translate Chat Automatically: "Vertaal boodskappe outomaties"
   Translate Chat Message: "Vertaal boodskap"
   Show Original Chat Message: "Wys oorspronklike boodskap"

@@ -2665,10 +2665,8 @@ Video:
   Stream Together:
     Title: "Birgə yayım"
     Live With: "Birgə canlı"
-    Live With Names: "{names} ilə canlı"
     More Channels: "+{count}"
     Total Viewers: "Cəmi 1 izləyici | Cəmi {count} izləyici"
-    Show Viewers: "Hər kanalın izləyicilərini göstər"
   Translate Chat Automatically: "Mesajları avtomatik tərcümə et"
   Translate Chat Message: "Mesajı tərcümə et"
   Show Original Chat Message: "Orijinal mesajı göstər"

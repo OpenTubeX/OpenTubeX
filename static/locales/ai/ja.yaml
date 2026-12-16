@@ -2634,10 +2634,8 @@ Video:
   Stream Together:
     Title: "一緒に配信"
     Live With: "一緒に配信中"
-    Live With Names: "{names} と一緒に配信中"
     More Channels: "+{count}"
     Total Viewers: "合計 {count} 人が視聴中"
-    Show Viewers: "各チャンネルの視聴者数を表示"
   Translate Chat Automatically: "メッセージを自動で翻訳"
   Translate Chat Message: "メッセージを翻訳"
   Show Original Chat Message: "元のメッセージを表示"

@@ -1,0 +1,127 @@
+/* A Material 3 rich tooltip, like the cards' hover popover, whose channels link to their pages. */
+.streamTogetherPopover {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  min-inline-size: 220px;
+  max-inline-size: min(320px, calc(100vi - 16px));
+  margin: 0;
+  padding-block: 12px 8px;
+  padding-inline: 8px;
+  border: 0;
+  border-radius: var(--shape-corner-medium);
+  background-color: var(--md-sys-color-surface-container, color-mix(in srgb, var(--card-bg-color) 94%, var(--primary-text-color)));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 2px 6px 2px rgb(0 0 0 / 15%);
+  color: var(--primary-text-color);
+  font-family: var(--app-font-family);
+  font-size: 14px;
+  line-height: 20px;
+  transform-origin: center top;
+
+  /* Only opacity and transform animate, see FtCardHoverPopover. */
+  opacity: 0;
+  transform: scale(0.95);
+  transition:
+    opacity var(--motion-fast-effects),
+    transform var(--motion-fast-effects),
+    display var(--motion-fast-effects) allow-discrete,
+    overlay var(--motion-fast-effects) allow-discrete;
+  will-change: transform;
+}
+
+/* WebViews before Chrome 114 drop a whole rule that names :popover-open, so
+   the popover polyfill's class gets a rule of its own. */
+.streamTogetherPopover:popover-open {
+  /* Only while open, which keeps the closed popover hidden */
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transform: none;
+}
+
+.streamTogetherPopover.\:popover-open {
+  /* Only while open, which keeps the closed popover hidden */
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transform: none;
+}
+
+.streamTogetherPopover[data-placement='above'] {
+  transform-origin: center bottom;
+}
+
+@starting-style {
+  .streamTogetherPopover:popover-open {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+.streamTogetherTitle {
+  margin-block: 0 2px;
+  margin-inline: 8px;
+  font-weight: 600;
+}
+
+.streamTogetherSummary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-block: 0;
+  margin-inline: 8px;
+  color: var(--secondary-text-color);
+  font-size: 13px;
+}
+
+.streamTogetherChannels {
+  position: relative;
+  min-block-size: 0;
+  margin-block: 8px 0;
+  margin-inline: 0;
+  padding: 0;
+  list-style: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.streamTogetherChannel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 6px;
+  padding-inline: 8px;
+  border-radius: var(--shape-corner-small);
+  color: inherit;
+  text-decoration: none;
+}
+
+.streamTogetherChannelLink:hover {
+  background-color: var(--md-sys-color-surface-container-highest, var(--side-nav-hover-color));
+}
+
+.streamTogetherChannelLink:focus-visible {
+  outline-offset: -2px;
+}
+
+.streamTogetherAvatar {
+  flex: none;
+  block-size: 28px;
+  inline-size: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.streamTogetherName {
+  flex: 1;
+  min-inline-size: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.streamTogetherChannelViewers {
+  flex: none;
+  color: var(--secondary-text-color);
+  font-size: 13px;
+  white-space: nowrap;
+}

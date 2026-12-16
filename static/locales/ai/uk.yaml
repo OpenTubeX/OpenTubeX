@@ -2637,10 +2637,8 @@ Video:
   Stream Together:
     Title: "Спільний стрим"
     Live With: "В ефірі з"
-    Live With Names: "В ефірі з {names}"
     More Channels: "+{count}"
     Total Viewers: "Загалом {count} глядач | Загалом {count} глядачі | Загалом {count} глядачів"
-    Show Viewers: "Показати глядачів кожного каналу"
   Translate Chat Automatically: "Автоматично перекладати повідомлення"
   Translate Chat Message: "Перекласти повідомлення"
   Show Original Chat Message: "Показати оригінальне повідомлення"

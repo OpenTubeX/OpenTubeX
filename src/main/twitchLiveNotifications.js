@@ -117,7 +117,8 @@ export function createTwitchLiveNotifier({
     const checked = configuration
     try {
       const channelIds = checked.channels.map(channel => channel.id)
-      const { feed } = await fetchTwitchChannels(fetch, channelIds, { liveOnly: true })
+      // The feed shows these streams, with the channels they stream together with
+      const { feed } = await fetchTwitchChannels(fetch, channelIds, { liveOnly: true, collaborations: true })
       // Channels or notifications may have changed meanwhile, and the next
       // check, which comes soon, covers the new channels
       if (stopped || checked !== configuration) return

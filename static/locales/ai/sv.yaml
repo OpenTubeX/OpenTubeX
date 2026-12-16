@@ -2635,10 +2635,8 @@ Video:
   Stream Together:
     Title: "Streama tillsammans"
     Live With: "Live med"
-    Live With Names: "Live med {names}"
     More Channels: "+{count}"
     Total Viewers: "1 tittar totalt | {count} tittar totalt"
-    Show Viewers: "Visa tittare per kanal"
   Translate Chat Automatically: "Översätt meddelanden automatiskt"
   Translate Chat Message: "Översätt meddelande"
   Show Original Chat Message: "Visa originalmeddelande"

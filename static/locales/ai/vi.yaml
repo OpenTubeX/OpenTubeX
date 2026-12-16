@@ -2649,10 +2649,8 @@ Video:
   Stream Together:
     Title: "Cùng phát trực tiếp"
     Live With: "Đang phát cùng"
-    Live With Names: "Đang phát cùng {names}"
     More Channels: "+{count}"
     Total Viewers: "Tổng cộng {count} người đang xem"
-    Show Viewers: "Hiện người xem của từng kênh"
   Translate Chat Automatically: "Tự động dịch tin nhắn"
   Translate Chat Message: "Dịch tin nhắn"
   Show Original Chat Message: "Hiện tin nhắn gốc"

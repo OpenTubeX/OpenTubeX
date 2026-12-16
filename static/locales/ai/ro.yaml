@@ -2639,10 +2639,8 @@ Video:
   Stream Together:
     Title: "Streaming împreună"
     Live With: "Live cu"
-    Live With Names: "Live cu {names}"
     More Channels: "+{count}"
     Total Viewers: "1 spectator în total | {count} spectatori în total | {count} de spectatori în total"
-    Show Viewers: "Afișează spectatorii fiecărui canal"
   Translate Chat Automatically: "Tradu automat mesajele"
   Translate Chat Message: "Tradu mesajul"
   Show Original Chat Message: "Afișează mesajul original"

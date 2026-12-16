@@ -2685,10 +2685,8 @@ Video:
   Stream Together:
     Title: "البث معًا"
     Live With: "بث مباشر مع"
-    Live With Names: "بث مباشر مع {names}"
     More Channels: "+{count}"
     Total Viewers: "{count} مشاهد إجمالاً | مشاهد واحد إجمالاً | {count} مشاهدان إجمالاً | {count} مشاهدين إجمالاً | {count} مشاهدًا إجمالاً | {count} مشاهد إجمالاً"
-    Show Viewers: "عرض مشاهدي كل قناة"
   Translate Chat Automatically: "ترجمة الرسائل تلقائيًا"
   Translate Chat Message: "ترجمة الرسالة"
   Show Original Chat Message: "عرض الرسالة الأصلية"

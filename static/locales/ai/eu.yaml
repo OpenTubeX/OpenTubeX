@@ -2644,10 +2644,8 @@ Video:
   Stream Together:
     Title: "Transmisio bateratua"
     Live With: "Zuzenean hauekin"
-    Live With Names: "Zuzenean hauekin: {names}"
     More Channels: "+{count}"
     Total Viewers: "1 ikusle guztira | {count} ikusle guztira"
-    Show Viewers: "Erakutsi kanal bakoitzeko ikusleak"
   Translate Chat Automatically: "Itzuli mezuak automatikoki"
   Translate Chat Message: "Itzuli mezua"
   Show Original Chat Message: "Erakutsi jatorrizko mezua"

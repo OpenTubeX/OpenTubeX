@@ -2645,10 +2645,8 @@ Video:
   Stream Together:
     Title: "Skignañ asambles"
     Live With: "War-eeun gant"
-    Live With Names: "War-eeun gant {names}"
     More Channels: "+{count}"
     Total Viewers: "{count} arvester en holl | {count} arvester en holl | {count} arvester en holl | {count} a arvesterien en holl | {count} arvester en holl"
-    Show Viewers: "Diskouez arvesterien pep chadenn"
   Translate Chat Automatically: "Treiñ ar c'hemennadennoù ent emgefre"
   Translate Chat Message: "Treiñ ar gemennadenn"
   Show Original Chat Message: "Diskouez ar gemennadenn orin"

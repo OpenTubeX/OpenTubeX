@@ -2637,10 +2637,8 @@ Video:
   Stream Together:
     Title: "一起直播"
     Live With: "同場直播"
-    Live With Names: "與 {names} 同場直播"
     More Channels: "+{count}"
     Total Viewers: "共 {count} 人觀看"
-    Show Viewers: "顯示各頻道的觀眾人數"
   Translate Chat Automatically: "自動翻譯訊息"
   Translate Chat Message: "翻譯訊息"
   Show Original Chat Message: "顯示原始訊息"

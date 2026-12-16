@@ -2650,10 +2650,8 @@ Video:
   Stream Together:
     Title: "Streymt saman"
     Live With: "Í beinni með"
-    Live With Names: "Í beinni með {names}"
     More Channels: "+{count}"
     Total Viewers: "{count} horfir samtals | {count} horfa samtals"
-    Show Viewers: "Sýna áhorfendur hverrar rásar"
   Translate Chat Automatically: "Þýða skilaboð sjálfkrafa"
   Translate Chat Message: "Þýða skilaboð"
   Show Original Chat Message: "Sýna upprunaleg skilaboð"

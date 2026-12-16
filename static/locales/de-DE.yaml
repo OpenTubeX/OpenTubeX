@@ -3314,10 +3314,8 @@ Video:
   Stream Together:
     Title: "Gemeinsamer Stream"
     Live With: "Live mit"
-    Live With Names: "Live mit {names}"
     More Channels: "+{count}"
     Total Viewers: "1 Zuschauer insgesamt | {count} Zuschauende insgesamt"
-    Show Viewers: "Zuschauende der einzelnen Kanäle anzeigen"
   Includes paid promotion: Enthält bezahlte Werbung
   Queue: Warteschlange
   Play Next: Als Nächstes wiedergeben

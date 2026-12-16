@@ -273,14 +273,13 @@
                     class="statIcon"
                     aria-hidden="true"
                   />{{ formattedViewCount }}</span>
-                  <!-- Like on Twitch, the viewers of a stream with other channels count them all, and list each one's -->
+                  <!-- Like on Twitch, the viewers of a stream with other channels count them all, and list each one's
+                       on hover or when pressed -->
                   <button
                     v-if="concurrentViewCount !== null && streamCollaborators.length > 0"
+                    ref="streamTogetherTrigger"
                     type="button"
                     class="streamTogetherViewers"
-                    :title="t('Video.Stream Together.Show Viewers')"
-                    aria-haspopup="dialog"
-                    @click="showStreamTogether = true"
                   >
                     <FtIcon
                       :icon="['fas', 'users']"
@@ -300,10 +299,9 @@
                   <!-- With hidden view counts, the label lists the channels instead -->
                   <button
                     v-if="streamCollaborators.length > 0 && concurrentViewCount === null"
+                    ref="streamTogetherTrigger"
                     type="button"
                     class="streamTogetherLabel streamTogetherViewers"
-                    aria-haspopup="dialog"
-                    @click="showStreamTogether = true"
                   >
                     <FtIcon
                       :icon="['fas', 'tower-broadcast']"
@@ -667,13 +665,12 @@
         </aside>
       </div>
     </template>
-    <FtCollaboratorsPrompt
-      v-if="showStreamTogether && streamCollaborators.length > 0"
-      :collaborators="streamTogetherRows"
+    <FtStreamTogetherPopover
+      v-if="streamCollaborators.length > 0"
+      :target="streamTogetherTrigger"
+      :channels="streamTogetherRows"
       platform="twitch"
-      :title="t('Video.Stream Together.Title')"
       :summary="streamTogetherSummary"
-      @close="showStreamTogether = false"
     />
     <WatchVideoDownloadPrompt
       v-if="enableDownloads && showDownloadPrompt"
@@ -703,7 +700,7 @@ import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtAddToPlaylistDropdown from '../../components/FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtRetryImage from '../../components/FtRetryImage.vue'
-import FtCollaboratorsPrompt from '../../components/FtCollaboratorsPrompt/FtCollaboratorsPrompt.vue'
+import FtStreamTogetherPopover from '../../components/FtStreamTogetherPopover/FtStreamTogetherPopover.vue'
 import FtShareButton from '../../components/FtShareButton/FtShareButton.vue'
 import FtShakaVideoPlayer from '../../components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue'
 import WatchVideoDescription from '../../components/WatchVideoDescription/WatchVideoDescription.vue'
@@ -1383,9 +1380,7 @@ watch(() => [historyEntry.value?.title, info.value?.title], ([savedTitle, title]
 })
 /** The other channels the Twitch stream streams together with */
 const streamCollaborators = computed(() => liveStreamInfo.value?.collaborators ?? [])
-const showStreamTogether = ref(false)
-// A session that ends closes the list, which a later one doesn't open again
-watch(() => streamCollaborators.value.length === 0, ended => { if (ended) showStreamTogether.value = false })
+const streamTogetherTrigger = useTemplateRef('streamTogetherTrigger')
 const concurrentViewCount = computed(() => {
   if (store.getters.getHideVideoViews) return null
   // Like on Twitch, the viewers of all the channels that stream together

@@ -2634,10 +2634,8 @@ Video:
   Stream Together:
     Title: "Közös stream"
     Live With: "Élőben együtt"
-    Live With Names: "Élőben együtt: {names}"
     More Channels: "+{count}"
     Total Viewers: "Összesen 1 néző | Összesen {count} néző"
-    Show Viewers: "Csatornánkénti nézőszám megjelenítése"
   Translate Chat Automatically: "Üzenetek automatikus fordítása"
   Translate Chat Message: "Üzenet fordítása"
   Show Original Chat Message: "Eredeti üzenet megjelenítése"

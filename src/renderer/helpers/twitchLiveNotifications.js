@@ -91,7 +91,8 @@ async function checkLiveStreams(configuration) {
   const channelIds = configuration.channels.map(channel => channel.id)
   const generation = knownStreamsGeneration
   try {
-    const { feed } = await fetchTwitchChannels(getPlatformFetch('twitch'), channelIds, { liveOnly: true })
+    // The feed shows these streams, with the channels they stream together with
+    const { feed } = await fetchTwitchChannels(getPlatformFetch('twitch'), channelIds, { liveOnly: true, collaborations: true })
     await applyTwitchLiveStreams(feed.live)
     if (generation !== knownStreamsGeneration) return
     let known = {}

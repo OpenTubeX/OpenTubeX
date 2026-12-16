@@ -3017,10 +3017,8 @@ Video:
   Stream Together:
     Title: "Transmisión conjunta"
     Live With: "En vivo con"
-    Live With Names: "En vivo con {names}"
     More Channels: "+{count}"
     Total Viewers: "1 espectador en total | {count} espectadores en total | {count} espectadores en total"
-    Show Viewers: "Mostrar los espectadores de cada canal"
   Translate Chat Automatically: "Traducir mensajes automáticamente"
   Translate Chat Message: "Traducir mensaje"
   Show Original Chat Message: "Mostrar mensaje original"

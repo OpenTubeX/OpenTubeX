@@ -3154,10 +3154,8 @@ Video:
   Stream Together:
     Title: "Emissió conjunta"
     Live With: "En directe amb"
-    Live With Names: "En directe amb {names}"
     More Channels: "+{count}"
     Total Viewers: "1 espectador en total | {count} d'espectadors en total | {count} espectadors en total"
-    Show Viewers: "Mostra els espectadors de cada canal"
   Translate Chat Automatically: "Tradueix els missatges automàticament"
   Translate Chat Message: "Tradueix el missatge"
   Show Original Chat Message: "Mostra el missatge original"

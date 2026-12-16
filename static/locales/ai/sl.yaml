@@ -3097,10 +3097,8 @@ Video:
   Stream Together:
     Title: "Skupni prenos"
     Live With: "V živo z"
-    Live With Names: "V živo z {names}"
     More Channels: "+{count}"
     Total Viewers: "Skupaj gleda {count} gledalec | Skupaj gledata {count} gledalca | Skupaj gledajo {count} gledalci | Skupaj gleda {count} gledalcev"
-    Show Viewers: "Prikaži gledalce posameznih kanalov"
   Translate Chat Automatically: "Samodejno prevajaj sporočila"
   Translate Chat Message: "Prevedi sporočilo"
   Show Original Chat Message: "Prikaži izvirno sporočilo"
