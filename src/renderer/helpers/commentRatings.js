@@ -31,11 +31,14 @@ function load(signInId) {
   loading = (async () => {
     const ratings = await DBCommentRatingHandlers.find()
     if (loadedSignInId !== signInId) return
-    stored.clear()
+    // Changes of other windows that arrived during the read are newer.
+    for (const [id, rating] of stored) {
+      if (rating.signInId !== signInId) stored.delete(id)
+    }
     const earlier = []
     for (const rating of ratings) {
-      if (rating.signInId === signInId) stored.set(rating._id, rating)
-      else earlier.push(rating._id)
+      if (rating.signInId !== signInId) earlier.push(rating._id)
+      else if (!stored.has(rating._id)) stored.set(rating._id, rating)
     }
     // After filling them, so the changes made since the read apply on top.
     if (!listening) {
@@ -63,7 +66,7 @@ function load(signInId) {
 function applyChange(event, data) {
   switch (event) {
     case SyncEvents.GENERAL.UPSERT:
-      for (const id of data.removed) forget(id)
+      for (const id of data.removed) evict(id)
       if (data.rating.signInId === loadedSignInId) {
         stored.set(data.rating._id, data.rating)
         refresh(data.rating._id)
@@ -72,7 +75,9 @@ function applyChange(event, data) {
     case SyncEvents.GENERAL.DELETE_MULTIPLE:
       for (const id of data) forget(id)
       break
+    // A sign-in ended, see `deleteSignIn`
     case SyncEvents.GENERAL.DELETE_ALL:
+      if (data !== loadedSignInId) break
       stored.clear()
       ratings.forgetAll()
       for (const id of [...shownCounts.keys()]) {
@@ -83,12 +88,22 @@ function applyChange(event, data) {
 }
 
 /**
- * Forgets a rating that another window deleted, or the limit dropped.
+ * Forgets a rating that another window took back.
  * @param {string} id
  */
 function forget(id) {
   stored.delete(id)
   refresh(id)
+}
+
+/**
+ * Forgets a rating the limit dropped. YouTube still has it, so a change of it
+ * still going out continues from what YouTube confirmed.
+ * @param {string} id
+ */
+function evict(id) {
+  stored.delete(id)
+  if (!ratings.isPending(id)) refresh(id)
 }
 
 /**
@@ -197,7 +212,7 @@ export async function rateComment(commentId, target, type, likeCount) {
     stored.set(id, rating)
     DBCommentRatingHandlers.save(rating)
       // The oldest ones go beyond the limit.
-      .then(removed => removed.forEach(forget))
+      .then(removed => removed.forEach(evict))
       .catch(error => console.error('Could not save the comment rating', error))
   })
 }

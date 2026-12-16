@@ -245,9 +245,10 @@ async function refreshCredentials(credentials) {
 
   // The user removed the app from their Google account or changed the password.
   if (data.error === 'invalid_grant' || response.status === 401) {
-    if (getAccount()?.credentials.refresh_token === credentials.refresh_token) {
+    const account = getAccount()
+    if (account?.credentials.refresh_token === credentials.refresh_token) {
       await store.dispatch('updateYouTubeAccount', null)
-      await deleteCommentRatings()
+      await deleteCommentRatings(account.signInId)
       const message = i18n.global.t('Settings.YouTube Account Settings.Signed out by YouTube')
       showToast({ message, icon: ERROR_TOAST_ICON })
       recordNotification({
@@ -536,10 +537,12 @@ async function revokeSignIn(refreshToken) {
  * The comment ratings belong to the sign-in, see src/commentRatings.js. A
  * failed deletion does not stop the sign-out, and the next sign-in's first
  * read deletes them.
+ * @param {string | undefined} signInId the sign-in that ended
  */
-async function deleteCommentRatings() {
+async function deleteCommentRatings(signInId) {
+  if (typeof signInId !== 'string') return
   try {
-    await DBCommentRatingHandlers.deleteAll()
+    await DBCommentRatingHandlers.deleteSignIn(signInId)
   } catch (error) {
     console.error('Could not delete the comment ratings', error)
   }
@@ -552,10 +555,10 @@ async function deleteCommentRatings() {
 export async function signOutOfYouTubeAccount() {
   // Also a sign-out whose removal was not saved, so trying again works.
   if (!isSignedInToYouTube(store.getters)) return true
-  const refreshToken = store.getters.getYouTubeAccount.credentials.refresh_token
+  const { credentials: { refresh_token: refreshToken }, signInId } = store.getters.getYouTubeAccount
   signedOutRefreshTokens.add(refreshToken)
   const removed = await store.dispatch('updateYouTubeAccount', null)
-  await deleteCommentRatings()
+  await deleteCommentRatings(signInId)
   const revoked = await revokeSignIn(refreshToken)
   if (!removed) throw new Error('Could not remove the YouTube account from this device')
   return revoked

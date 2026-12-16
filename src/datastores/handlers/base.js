@@ -2335,8 +2335,12 @@ class CommentRatings {
     return this.runWrite(() => db.commentRatings.removeAsync(createIdQuery('_id', ids), { multi: true }))
   }
 
-  static deleteAll() {
-    return this.runWrite(() => db.commentRatings.removeAsync({}, { multi: true }))
+  /**
+   * Deletes the ratings of a sign-in that ended, keeping those of a later one.
+   * @param {string} signInId
+   */
+  static deleteSignIn(signInId) {
+    return this.runWrite(() => db.commentRatings.removeAsync({ signInId }, { multi: true }))
   }
 }
 

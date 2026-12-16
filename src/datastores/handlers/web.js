@@ -79,7 +79,7 @@ export const commentRatings = {
   find: () => baseHandlers.commentRatings.find(),
   save: rating => baseHandlers.commentRatings.save(rating),
   delete: ids => baseHandlers.commentRatings.delete(ids).then(() => null),
-  deleteAll: () => baseHandlers.commentRatings.deleteAll().then(() => null),
+  deleteSignIn: signInId => baseHandlers.commentRatings.deleteSignIn(signInId).then(() => null),
   onChange: () => {},
 }
 

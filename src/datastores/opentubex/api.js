@@ -356,8 +356,9 @@ export const commentRatings = defineDatastoreApi('comment ratings', {
     broadcast: ([ids]) => ({ event: SyncEvents.GENERAL.DELETE_MULTIPLE, data: ids }),
     reply: nothing,
   },
-  deleteAll: {
-    broadcast: () => ({ event: SyncEvents.GENERAL.DELETE_ALL }),
+  deleteSignIn: {
+    validate: ([signInId]) => check(typeof signInId === 'string' && signInId.length > 0 && signInId.length <= 256, 'invalid sign-in ID'),
+    broadcast: ([signInId]) => ({ event: SyncEvents.GENERAL.DELETE_ALL, data: signInId }),
     reply: nothing,
   },
 })

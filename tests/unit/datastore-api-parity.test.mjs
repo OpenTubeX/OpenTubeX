@@ -478,10 +478,15 @@ const recorded = {
       broadcasts: [{ event: GENERAL.DELETE_MULTIPLE, data: [commentRating._id] }],
       reply: null,
     }],
-    deleteAll: [{
-      name: 'sends the deletion',
-      calls: [['deleteAll', []]],
-      broadcasts: [{ event: GENERAL.DELETE_ALL }],
+    deleteSignIn: [{
+      name: 'refuses a missing sign-in',
+      args: [],
+      rejects: /^invalid sign-in ID$/,
+    }, {
+      name: 'sends the sign-in whose ratings it deleted',
+      args: ['sign-in'],
+      calls: [['deleteSignIn', ['sign-in']]],
+      broadcasts: [{ event: GENERAL.DELETE_ALL, data: 'sign-in' }],
       reply: null,
     }],
   },

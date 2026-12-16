@@ -54,8 +54,10 @@ test('keeps the newest comment ratings of each channel up to the limit', async t
 
   await Ratings.delete([commentRatingId('sign-in', '', 'b')])
   assert.equal((await Ratings.find()).length, 2)
-  await Ratings.deleteAll()
-  assert.deepEqual(await Ratings.find(), [])
+  // Ending a sign-in keeps the ratings of a later one.
+  await Ratings.save({ ...rating('d', 6), _id: commentRatingId('later', '', 'd'), signInId: 'later' })
+  await Ratings.deleteSignIn('sign-in')
+  assert.deepEqual((await Ratings.find()).map(doc => doc.signInId), ['later'])
 })
 
 test('accepts only well-formed comment ratings from windows', () => {
@@ -80,16 +82,18 @@ test('accepts only well-formed comment ratings from windows', () => {
 const mocks = {
   account: { signInId: 'sign-in', pageId: null },
   handlers: null,
+  listener: null,
   perform: null,
-  toasts: [],
+  // The errors the failure toasts name
+  errors: [],
 }
 globalThis.__commentRatingMocks = mocks
 const mockedModules = {
   '../store/index': 'export default { getters: { get getYouTubeAccount() { return globalThis.__commentRatingMocks.account } } }',
-  '../i18n/index': "export default { global: { t: (key, { error }) => key + ': ' + error } }",
+  '../i18n/index': 'export default { global: { t: (key, { error }) => { globalThis.__commentRatingMocks.errors.push(error); return key } } }',
   '../../datastores/handlers/index': 'export const DBCommentRatingHandlers = new Proxy({}, { get: (_, name) => (...args) => globalThis.__commentRatingMocks.handlers[name](...args) })',
   './api/youtube-account': 'export const performYouTubeCommentAction = (...args) => globalThis.__commentRatingMocks.perform(...args)',
-  './utils': "export const ERROR_TOAST_ICON = 'error'; export const showToast = toast => globalThis.__commentRatingMocks.toasts.push(toast.message)",
+  './utils': "export const ERROR_TOAST_ICON = 'error'; export const showToast = () => {}",
 }
 const hooks = registerHooks({
   resolve(specifier, context, nextResolve) {
@@ -106,21 +110,35 @@ hooks.deregister()
 const settle = () => new Promise(resolve => setTimeout(resolve, 0))
 const target = { videoId: 'video' }
 
+/**
+ * Signs in anew, so the ratings are read again, from `find`.
+ * @param {string} signInId
+ * @param {() => Promise<object[]>} find
+ */
+function signIn(signInId, find) {
+  mocks.account = { signInId, pageId: null }
+  mocks.errors.length = 0
+  mocks.handlers = {
+    find,
+    delete: async () => null,
+    save: async () => [],
+    // Only the first successful read listens.
+    onChange: listener => { mocks.listener = listener },
+  }
+}
+
+/** @param {string} signInId */
+const savedRating = (signInId, commentId, value) => ({ ...rating(commentId, 1), _id: commentRatingId(signInId, '', commentId), signInId, rating: value })
+
 test('a comment rating waits for a failed read of the saved ratings to succeed', async () => {
   const originalError = console.error
   console.error = () => {}
   try {
     let failingReads = 2
-    let listener = null
-    mocks.handlers = {
-      find: async () => {
-        if (failingReads-- > 0) throw new Error('Database busy')
-        return [rating('liked', 1)]
-      },
-      delete: async () => null,
-      save: async () => [],
-      onChange: changeListener => { listener = changeListener },
-    }
+    signIn('failing-read', async () => {
+      if (failingReads-- > 0) throw new Error('Database busy')
+      return [savedRating('failing-read', 'liked', 'LIKE')]
+    })
     const actions = []
     mocks.perform = async action => { actions.push(action) }
 
@@ -129,14 +147,12 @@ test('a comment rating waits for a failed read of the saved ratings to succeed',
     // Without the saved like, a click would like the comment again instead of taking the like back.
     await rateComment('liked', target, 'LIKE', 10)
     assert.deepEqual(actions, [])
-    assert.deepEqual(mocks.toasts, ['YouTube Account.Rating Failed: Database busy'])
+    assert.deepEqual(mocks.errors, ['Database busy'])
 
     await rateComment('liked', target, 'LIKE', 10)
     await settle()
     assert.deepEqual(actions, ['unlike'])
     assert.equal(getCommentRating('liked'), null)
-    assert.equal(typeof listener, 'function')
-    mocks.listener = listener
   } finally {
     console.error = originalError
   }
@@ -146,18 +162,43 @@ test('a failed comment rating returns to a rating another window saved meanwhile
   const originalError = console.error
   console.error = () => {}
   try {
-    mocks.toasts.length = 0
+    signIn('other-window', async () => [])
     const { promise: held, reject } = Promise.withResolvers()
     mocks.perform = () => held
     await rateComment('other', target, 'LIKE', 3)
     assert.equal(getCommentRating('other'), 'LIKE')
 
     // Another window disliked it while this window's like goes out.
-    mocks.listener(SyncEvents.GENERAL.UPSERT, { rating: { ...rating('other', 2), rating: 'DISLIKE' }, removed: [] })
+    mocks.listener(SyncEvents.GENERAL.UPSERT, { rating: savedRating('other-window', 'other', 'DISLIKE'), removed: [] })
     reject(new Error('Offline'))
     await settle()
     assert.equal(getCommentRating('other'), 'DISLIKE')
-    assert.deepEqual(mocks.toasts, ['YouTube Account.Rating Failed: Offline'])
+    assert.deepEqual(mocks.errors, ['Offline'])
+  } finally {
+    console.error = originalError
+  }
+})
+
+test('a comment rating the limit drops still takes back the rating YouTube has', async () => {
+  const originalError = console.error
+  console.error = () => {}
+  try {
+    signIn('evicted', async () => [savedRating('evicted', 'old', 'LIKE')])
+    const actions = []
+    const { promise: held, reject } = Promise.withResolvers()
+    mocks.perform = action => {
+      actions.push(action)
+      return actions.length === 1 ? held : Promise.resolve()
+    }
+    // A dislike goes out, and taking it back waits behind it.
+    await rateComment('old', target, 'DISLIKE', 3)
+    await rateComment('old', target, 'DISLIKE', 3)
+    // Another window's save drops the old like from the device, not from YouTube.
+    mocks.listener(SyncEvents.GENERAL.UPSERT, { rating: savedRating('evicted', 'new', 'LIKE'), removed: [commentRatingId('evicted', '', 'old')] })
+    reject(new Error('Offline'))
+    await settle()
+    assert.deepEqual(actions, ['dislike', 'unlike'])
+    assert.equal(getCommentRating('old'), null)
   } finally {
     console.error = originalError
   }
