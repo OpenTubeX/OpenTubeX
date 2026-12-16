@@ -9,10 +9,7 @@
       downloadRowShell: !contentShown && !shellHeight,
       compactRowShell: COMPACT && !contentShown && !shellHeight,
     }"
-    :style="contentShown ? {
-      '--video-swipe-offset': `${thumbnailSwipe?.offset ?? 0}px`,
-      '--video-swipe-progress': thumbnailSwipe?.progress ?? 0,
-    } : shellHeight ? { blockSize: `${shellHeight}px` } : undefined"
+    :style="!contentShown && shellHeight ? { blockSize: `${shellHeight}px` } : undefined"
     @pointerdown="startThumbnailSwipe"
     @pointermove="moveThumbnailSwipe"
     @pointerup="finishThumbnailSwipe"
@@ -25,7 +22,7 @@
       :key="thumbnailSwipe.direction"
       class="thumbnailSwipeFeedback"
       :class="{
-        thumbnailSwipeReady: thumbnailSwipe.progress === 1,
+        thumbnailSwipeReady: thumbnailSwipe.ready,
         thumbnailSwipeLeft: thumbnailSwipe.direction === 'left',
         thumbnailSwipeUndo: thumbnailSwipe.action.undo === true,
       }"
