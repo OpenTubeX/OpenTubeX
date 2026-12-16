@@ -150,6 +150,20 @@ function isSameSearchHistorySync(left, right) {
 }
 
 const MARKS_STORAGE_KEY = 'opentubex.search-history-sync-marks'
+
+/**
+ * @param {string} scope A `searchHistoryMarksScope`
+ * @param {Set<string>} dataScopes
+ */
+function isOfDataScopes(scope, dataScopes) {
+  if (dataScopes.size === 0) return false
+  try {
+    const parsed = JSON.parse(scope)
+    return Array.isArray(parsed) && dataScopes.has(parsed[2])
+  } catch {
+    return false
+  }
+}
 // The marks scopes whose searches a sync shared with their account
 const SYNCED_SCOPES_STORAGE_KEY = 'opentubex.search-history-synced-scopes'
 
@@ -191,6 +205,17 @@ export function createSearchHistorySyncMarks(storage) {
   let unsaved = {}
   // Set while the storage refuses writes, so reads include the refused ones
   let writeFailed = false
+  // Removed separate profiles whose marks, or note that their searches were
+  // shared, the storage still holds because it refused to drop them
+  /** @type {Set<string>} */
+  let forgottenMarks = new Set()
+  /** @type {Set<string>} */
+  let forgottenSyncedScopes = new Set()
+
+  /** @param {Record<string, SearchHistorySyncMarks>} all */
+  const withoutForgotten = all => forgottenMarks.size === 0
+    ? all
+    : Object.fromEntries(Object.entries(all).filter(([scope]) => !isOfDataScopes(scope, forgottenMarks)))
 
   /** @returns {Record<string, SearchHistorySyncMarks>} */
   function readAll() {
@@ -198,9 +223,9 @@ export function createSearchHistorySyncMarks(storage) {
       const saved = storage ? JSON.parse(storage.getItem(MARKS_STORAGE_KEY) ?? '{}') : unsaved
       // Marks only grow until a sync uploads them, so the refused ones combine
       // with the ones other windows saved meanwhile.
-      return writeFailed ? combineAll(isRecord(saved) ? saved : {}, unsaved) : isRecord(saved) ? saved : {}
+      return withoutForgotten(writeFailed ? combineAll(isRecord(saved) ? saved : {}, unsaved) : isRecord(saved) ? saved : {})
     } catch {
-      return unsaved
+      return withoutForgotten(unsaved)
     }
   }
 
@@ -211,6 +236,8 @@ export function createSearchHistorySyncMarks(storage) {
       if (Object.keys(all).length === 0) storage?.removeItem(MARKS_STORAGE_KEY)
       else storage?.setItem(MARKS_STORAGE_KEY, JSON.stringify(all))
       writeFailed = false
+      // Reads leave them out, so the storage no longer holds them.
+      if (storage) forgottenMarks = new Set()
     } catch {
       writeFailed = true
     }
@@ -224,7 +251,7 @@ export function createSearchHistorySyncMarks(storage) {
   function readSavedSyncedScopes() {
     try {
       const saved = storage ? JSON.parse(storage.getItem(SYNCED_SCOPES_STORAGE_KEY) ?? '[]') : []
-      return Array.isArray(saved) ? saved.filter(scope => typeof scope === 'string') : []
+      return Array.isArray(saved) ? saved.filter(scope => typeof scope === 'string' && !isOfDataScopes(scope, forgottenSyncedScopes)) : []
     } catch {
       return []
     }
@@ -316,7 +343,10 @@ export function createSearchHistorySyncMarks(storage) {
         // A refused write throws, so the sync uploads nothing it would not
         // remember after a restart. A later sync saves it again.
         storage?.setItem(SYNCED_SCOPES_STORAGE_KEY, JSON.stringify([...new Set([...saved, ...unsavedSyncedScopes])]))
-        if (storage) unsavedSyncedScopes = new Set()
+        if (storage) {
+          unsavedSyncedScopes = new Set()
+          forgottenSyncedScopes = new Set()
+        }
       })
     },
 
@@ -335,20 +365,16 @@ export function createSearchHistorySyncMarks(storage) {
      * @param {string} dataScope
      */
     forgetDataScope(dataScope) {
-      const ofDataScope = (/** @type {string} */ scope) => {
+      const dataScopes = new Set([dataScope])
+      return withLock(MARKS_STORAGE_KEY, async () => {
+        // Until the storage drops them, reads leave them out.
+        forgottenMarks.add(dataScope)
+        forgottenSyncedScopes.add(dataScope)
+        writeAll(readAll())
+        unsavedSyncedScopes = new Set([...unsavedSyncedScopes].filter(scope => !isOfDataScopes(scope, dataScopes)))
         try {
-          const parsed = JSON.parse(scope)
-          return Array.isArray(parsed) && parsed[2] === dataScope
-        } catch {
-          return false
-        }
-      }
-      return withLock(MARKS_STORAGE_KEY, () => {
-        writeAll(Object.fromEntries(Object.entries(readAll()).filter(([scope]) => !ofDataScope(scope))))
-        unsavedSyncedScopes = new Set([...unsavedSyncedScopes].filter(scope => !ofDataScope(scope)))
-        try {
-          const saved = readSavedSyncedScopes()
-          if (saved.some(ofDataScope)) storage?.setItem(SYNCED_SCOPES_STORAGE_KEY, JSON.stringify(saved.filter(scope => !ofDataScope(scope))))
+          storage?.setItem(SYNCED_SCOPES_STORAGE_KEY, JSON.stringify(readSavedSyncedScopes()))
+          if (storage) forgottenSyncedScopes = new Set()
         } catch {}
       })
     },

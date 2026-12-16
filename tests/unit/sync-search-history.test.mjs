@@ -163,10 +163,18 @@ test('a scope counts as synced once a sync began to share it, until the device l
   await marks.markSynced(profileScope)
   await marks.clear(profileScope, 10)
   await marks.clear(JSON.stringify(['url', 'user', null]), 10)
+  // Also when the storage refuses to drop them, until a later write succeeds
+  storage.setItem = () => { throw new Error('quota') }
   await marks.forgetDataScope('profile')
+  storage.setItem = setItem
   assert.equal(marks.hasSynced(profileScope), false)
   assert.equal(marks.read(profileScope).clearedAt, 0)
-  assert.equal(marks.read(JSON.stringify(['url', 'user', null])).clearedAt, 10)
+  await marks.clear(JSON.stringify(['url', 'user', null]), 20)
+  await marks.markSynced(JSON.stringify(['url', 'user', null]))
+  const reopened = createSearchHistorySyncMarks(storage)
+  assert.equal(reopened.hasSynced(profileScope), false)
+  assert.equal(reopened.read(profileScope).clearedAt, 0)
+  assert.equal(reopened.read(JSON.stringify(['url', 'user', null])).clearedAt, 20)
 })
 
 test('searches, removals, and clears sync between devices without bringing removed searches back', async (t) => {
