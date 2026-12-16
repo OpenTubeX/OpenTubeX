@@ -381,6 +381,18 @@ test('connection banner follows navbar coverage', { tag: '@scale' }, async ({ pa
   await expect.poll(statusGap).toBeCloseTo(24, 0)
   await expect.poll(bottomGap).toBeCloseTo(0, 0)
   await expect.poll(() => bannerIsTopmost(12)).toBe(true)
+  // On phones the progress bar sits above the navigation bar, behind Settings,
+  // so the banner keeps no room for it below.
+  await page.evaluate(() => {
+    window.$store.commit('setShowProgressBarToast', false)
+    window.$store.commit('addProgressOperation', { id: 'e2e', icon: ['fas', 'arrows-rotate'], message: '', percentage: 50 })
+  })
+  await expect(page.locator('html')).toHaveClass(/\bappProgressBar\b/)
+  await expect.poll(bottomGap).toBeCloseTo(0, 0)
+  await expect.poll(() => banner.evaluate(element => element.getBoundingClientRect().top -
+    document.querySelector('.settingsWindow').getBoundingClientRect().bottom)).toBeCloseTo(0, 0)
+  await page.evaluate(() => window.$store.commit('removeProgressOperation', 'e2e'))
+  await expect(page.locator('html')).not.toHaveClass(/\bappProgressBar\b/)
   await page.locator('.settingsWindowHeader').getByRole('button', { name: 'Close', exact: true }).click()
   await expect(page.locator('.settingsWindow')).toBeHidden()
   await expect.poll(bottomGap).toBeCloseTo(84, 0)
