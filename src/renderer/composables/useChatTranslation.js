@@ -177,7 +177,12 @@ export function useChatTranslation(isActive = () => true) {
       if (disposed || batchGeneration !== generation || !automatic.value || store.getters.getTranslationService !== service) return
       const translatable = batch.filter((_message, index) => offered[index])
       const translated = translatable.length > 0
-        ? await translateChatMessages(translatable.map(({ text }) => text), targetLanguage.value, { skippedLanguages: ignored, service })
+        ? await translateChatMessages(translatable.map(({ text }) => text), targetLanguage.value, {
+            skippedLanguages: ignored,
+            service,
+            // Each request checks again, as detection and loading take a moment.
+            mayTranslate: () => !disposed && batchGeneration === generation && automatic.value && store.getters.getTranslationService === service,
+          })
         : []
       if (disposed || batchGeneration !== generation) return
       /** @type {Map<string, string | null | Error>} */

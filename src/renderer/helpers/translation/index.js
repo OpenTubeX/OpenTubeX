@@ -89,10 +89,11 @@ export async function translateOwnChatMessage(text, targetLanguage, { sourceLang
  * @param {string} [options.sourceLanguage] the language of every message, such as of one's own message; otherwise detected per message
  * @param {string[]} [options.skippedLanguages] languages to leave untranslated, such as ones the user reads
  * @param {'youtube' | 'device'} [options.service] the service that the user chose when asking, the selected one by default
+ * @param {() => boolean} [options.mayTranslate] checked right before each request, such as whether automatic translation is still on
  * @returns {Promise<(string | null | Error)[]>} each translation, null for messages in the target or a
  *   skipped language, or without words, such as only emotes, and the error of failed translations
  */
-export async function translateChatMessages(texts, targetLanguage, { sourceLanguage, skippedLanguages = [], service = getService() } = {}) {
+export async function translateChatMessages(texts, targetLanguage, { sourceLanguage, skippedLanguages = [], service = getService(), mayTranslate = () => true } = {}) {
   const flattened = texts.map(text => text.replaceAll(/\s+/g, ' ').trim())
   const languages = sourceLanguage
     ? flattened.map(() => sourceLanguage)
@@ -119,18 +120,23 @@ export async function translateChatMessages(texts, targetLanguage, { sourceLangu
     if (modelLanguage === '' || modelLanguage === target || skipped.has(language) || skipped.has(modelLanguage)) return
 
     try {
+      /** @param {() => Promise<any>} send */
+      const request = async (send) => {
+        if (!mayTranslate()) throw new Error('The translation was cancelled')
+        return await send()
+      }
       let translated
       if (device) {
-        translated = await translateLinesOnDevice(indexes.map(index => flattened[index]), targetLanguage, modelLanguage)
+        translated = await request(() => translateLinesOnDevice(indexes.map(index => flattened[index]), targetLanguage, modelLanguage))
       } else {
         // YouTube's service rejects emoji and other symbols.
         indexes = indexes.filter(index => sanitizeCommentTranslationSource(flattened[index]).trim() !== '')
         const sources = indexes.map(index => sanitizeCommentTranslationSource(flattened[index]))
         if (sources.length === 0) return
-        translated = (await translateLines(sources.join('\n'), targetLanguage, { service })).split('\n')
+        translated = (await request(() => translateLines(sources.join('\n'), targetLanguage, { service }))).split('\n')
         // The service can merge short lines, after which each message is translated on its own.
         if (translated.length !== sources.length) {
-          translated = await Promise.all(sources.map(source => translateLines(source, targetLanguage, { service })))
+          translated = await Promise.all(sources.map(source => request(() => translateLines(source, targetLanguage, { service }))))
         }
       }
       indexes.forEach((textIndex, index) => {

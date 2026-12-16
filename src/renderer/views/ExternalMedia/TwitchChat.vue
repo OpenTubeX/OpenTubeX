@@ -1868,11 +1868,13 @@ async function sendComposerMessage(text) {
   if (outgoingTimer !== null) clearTimeout(outgoingTimer)
   outgoingTimer = null
   const generation = ++outgoingGeneration
+  // The service that the translate bar showed when the user pressed Send
+  const service = translationService.value
   sendingTranslation = true
   outgoingLoading.value = true
   outgoingError.value = ''
   try {
-    const text = await translateOutgoingText(typed)
+    const text = await translateOutgoingText(typed, service)
     if (generation === outgoingGeneration) outgoingPreview.value = { source: typed, language, text }
   } catch (error) {
     if (generation === outgoingGeneration) {
