@@ -7,7 +7,12 @@ export const SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS = {
   // By the last upload that OpenTubeX knows of, channels without one last
   LastUploadNewest: 'last_upload_descending',
   LastUploadOldest: 'last_upload_ascending',
+  // Subscriptions keep no date, so this follows the order they were added in
+  RecentlyAdded: 'recently_added',
 }
+
+/** Selects the subscriptions that are in no group */
+export const UNGROUPED_SUBSCRIPTION_GROUP_ID = 'ungrouped'
 
 /**
  * @typedef {object} SubscriptionGroup
@@ -27,7 +32,7 @@ export function normalizeSubscriptionGroups(value) {
   return normalizeGroups(value, group => ({
     channelIds: normalizeIds(group.channelIds),
     ...(group.showInAll === false ? { showInAll: false } : {}),
-  }))
+  }), id => id === UNGROUPED_SUBSCRIPTION_GROUP_ID)
 }
 
 /**
@@ -41,6 +46,38 @@ export function filterSubscriptionsByGroup(subscriptions, group) {
 
   const channelIds = new Set(group.channelIds)
   return subscriptions.filter(channel => channelIds.has(channel.id))
+}
+
+/**
+ * @template {{ id: string }} T
+ * @param {T[]} subscriptions
+ * @param {SubscriptionGroup[]} groups
+ * @returns {T[]} the subscriptions that are in none of the groups
+ */
+export function filterUngroupedSubscriptions(subscriptions, groups) {
+  const groupedIds = new Set(groups.flatMap(group => group.channelIds))
+  return subscriptions.filter(channel => !groupedIds.has(channel.id))
+}
+
+/**
+ * The groups of each channel, in the order of `groups`.
+ * @param {SubscriptionGroup[]} groups
+ * @returns {Map<string, SubscriptionGroup[]>}
+ */
+export function getGroupsByChannelId(groups) {
+  /** @type {Map<string, SubscriptionGroup[]>} */
+  const groupsByChannelId = new Map()
+  for (const group of groups) {
+    for (const channelId of group.channelIds) {
+      const channelGroups = groupsByChannelId.get(channelId)
+      if (channelGroups === undefined) {
+        groupsByChannelId.set(channelId, [group])
+      } else {
+        channelGroups.push(group)
+      }
+    }
+  }
+  return groupsByChannelId
 }
 
 /**
@@ -75,7 +112,7 @@ export function filterSubscriptionsForFeed(subscriptions, group, groups = []) {
 
 /**
  * @template {{ id: string, name?: string }} T
- * @param {T[]} channels
+ * @param {T[]} channels in the order they were added
  * @param {string} sortBy a SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS value
  * @param {string[]} customOrder channel IDs in the custom order
  * @param {Intl.Collator} collator
@@ -93,6 +130,11 @@ export function sortSubscribedChannels(channels, sortBy, customOrder, collator, 
       if (first === null || second === null) return (first === null) - (second === null) || compareNames(a, b)
       return direction * (first - second) || compareNames(a, b)
     })
+  }
+
+  // Subscribing appends a channel to the profile's list
+  if (sortBy === SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS.RecentlyAdded) {
+    return channels.toReversed()
   }
 
   if (sortBy === SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS.Custom) {

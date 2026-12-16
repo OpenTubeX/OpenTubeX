@@ -2,7 +2,7 @@
   <FtGroupBar
     ref="bar"
     :tabs="tabs"
-    :active-id="activeGroup?.id ?? null"
+    :active-id="activeGroupId"
     :editable-group="activeGroup"
     :panel-id="panelId"
     @select="selectGroup"
@@ -23,6 +23,7 @@ import { useI18n } from 'vue-i18n'
 
 import FtGroupBar from '../FtGroupBar/FtGroupBar.vue'
 import store from '../../store/index'
+import { UNGROUPED_SUBSCRIPTION_GROUP_ID } from '../../helpers/subscription-groups'
 
 const FtSubscriptionGroupEditor = defineAsyncComponent(() => import('../FtSubscriptionGroupEditor/FtSubscriptionGroupEditor.vue'))
 
@@ -39,8 +40,13 @@ const { t } = useI18n()
 /** @type {import('vue').ComputedRef<import('../../helpers/subscription-groups').SubscriptionGroup[]>} */
 const groups = computed(() => store.getters.getSubscriptionGroupList)
 const activeGroup = computed(() => store.getters.getActiveSubscriptionGroup)
+const activeGroupId = computed(() => store.getters.getActiveSubscriptionGroupId)
 
-const tabs = computed(() => [{ id: null, name: t('Subscription Groups.All') }, ...groups.value])
+const tabs = computed(() => [
+  { id: null, name: t('Subscription Groups.All') },
+  ...groups.value,
+  { id: UNGROUPED_SUBSCRIPTION_GROUP_ID, name: t('Subscription Groups.Ungrouped') },
+])
 
 /** @param {string | null} groupId */
 function selectGroup(groupId) {

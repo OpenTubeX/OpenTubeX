@@ -3318,9 +3318,18 @@ Channels:
   Last Upload: Senaste uppladdning {time}
   Inactive Channels: Inaktiva kanaler
   Inactive Notification: 1 prenumererad kanal har inte laddat upp något på {period} | {count} prenumererade kanaler har inte laddat upp något på {period}
+  Last Upload Unknown: Senaste uppladdning okänd
+  Refresh Failed: Uppdateringen misslyckades
+  List View: Listvy
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Avsluta prenumerationen på 1 kanal? | Avsluta prenumerationerna på {count} kanaler?
+  Selected Channels Hidden: 1 av dem visas inte med den aktuella sökningen, filtret eller gruppen. | {count} av dem visas inte med den aktuella sökningen, filtret eller gruppen.
+  Unsubscribed From Channels: Prenumerationen på 1 kanal avslutades | Prenumerationerna på {count} kanaler avslutades
   Sort By:
     Last Upload Newest: Senaste uppladdning (nyast)
     Last Upload Oldest: Senaste uppladdning (äldst)
+    Recently Added: Nyligen tillagda
 Search Bar:
   Use Suggestion: Använd förslag
   Video Link: "Video: {title}"
@@ -3514,6 +3523,8 @@ Subscription Groups:
   Show Channels in All: Visa kanaler i Alla
   Show Channels in All Description: När detta är inaktiverat döljs kanaler som bara ingår i den här gruppen från prenumerationsflödet Alla.
   All Hidden From All: Alla kanaler i den aktuella profilen är dolda från flödet Alla.
+  Ungrouped: Utan grupp
+  No Ungrouped Channels: Alla kanaler i den aktuella profilen ingår i en grupp.
 Yattee Server:
   API Error (Click to copy): Fel i Yattee-servern (klicka för att kopiera)
   Unsupported page: Den här sidan är inte tillgänglig via Yattee-servern. Aktivera ”{fallbackSetting}” för att läsa in den med det lokala API:et.

@@ -5,9 +5,11 @@ import {
   addChannelsToNamedGroups,
   filterSubscriptionsByGroup,
   filterSubscriptionsForFeed,
+  filterUngroupedSubscriptions,
   normalizeSubscriptionGroups,
   sortSubscribedChannels,
-  SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS
+  SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS,
+  UNGROUPED_SUBSCRIPTION_GROUP_ID
 } from '../../src/renderer/helpers/subscription-groups.js'
 import { moveItemByVisibleOffset } from '../../src/orderedItems.js'
 import { parseTakeoutSubscriptions } from '../../src/renderer/helpers/import/takeout.js'
@@ -25,6 +27,8 @@ test('synced groups keep only well-formed entries and unique channel IDs', () =>
     { id: '', name: 'No ID', channelIds: [] },
     { id: 'no-channels', name: 'No Channels', showInAll: 'false' },
     { id: 'hidden', name: 'Hidden', channelIds: ['UCc'], showInAll: false },
+    // Names the Ungrouped tab
+    { id: UNGROUPED_SUBSCRIPTION_GROUP_ID, name: 'Synced', channelIds: ['UCd'] },
     null,
     'group',
   ]), [
@@ -55,6 +59,15 @@ test('a group limits subscriptions to its channels without changing their order'
     filterSubscriptionsByGroup(subscriptions, { id: 'g', name: 'G', channelIds: ['UCc', 'UCa', 'UCx'] }),
     [{ id: 'UCa' }, { id: 'UCc' }]
   )
+})
+
+test('the Ungrouped view keeps the channels in no group, including those of groups hidden from All', () => {
+  const subscriptions = [{ id: 'UCa' }, { id: 'UCb' }, { id: 'UCc' }, { id: 'UCd' }]
+  const groups = [
+    { id: 'music', name: 'Music', channelIds: ['UCa'] },
+    { id: 'hidden', name: 'Hidden', channelIds: ['UCc'], showInAll: false },
+  ]
+  assert.deepEqual(filterUngroupedSubscriptions(subscriptions, groups), [{ id: 'UCb' }, { id: 'UCd' }])
 })
 
 test('groups hidden from All exclude only channels not in any visible group', () => {
@@ -98,6 +111,8 @@ test('subscribed channels sort by name or the saved custom order', () => {
   // Channels missing from the saved order, such as new subscriptions, come last by name
   assert.deepEqual(ids(SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS.Custom), ['UCb', 'UCc', 'UCa', 'UCm', 'UCn'])
   assert.deepEqual(ids('unknown'), ['UCa', 'UCb', 'UCc', 'UCm', 'UCn'])
+  // Subscribing appends, so the last channels were added last
+  assert.deepEqual(ids(SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS.RecentlyAdded), ['UCm', 'UCb', 'UCn', 'UCa', 'UCc'])
 
   // Channels without a known upload come last, by name
   const uploads = new Map([['UCc', 3000], ['UCa', 1000], ['UCn', 2000]])
@@ -119,6 +134,8 @@ test('group edits apply to the saved groups, so edits from other windows and dev
     normalizeSubscriptionGroups,
     filterSubscriptionsByGroup,
     filterSubscriptionsForFeed,
+    filterUngroupedSubscriptions,
+    UNGROUPED_SUBSCRIPTION_GROUP_ID,
   })
   let saved = []
   // Every window's store reads and writes the same saved groups
@@ -141,6 +158,13 @@ test('group edits apply to the saved groups, so edits from other windows and dev
   saved = [news, { ...edited, channelIds: ['UCa', 'UCd'] }]
   await actions.saveSubscriptionGroup(store, { group: { ...edited, channelIds: ['UCe'] }, addedIds: ['UCe'], removedIds: ['UCa'] })
   assert.deepEqual(structuredClone(saved), [news, { ...edited, channelIds: ['UCd', 'UCe'] }])
+
+  // Selected channels change in one save, which keeps the others of the group
+  saved = [news]
+  await actions.setChannelsInSubscriptionGroup(store, { groupId: 'news', memberIds: ['UCa', 'UCc', 'UCa', 'UCb'], included: true })
+  assert.deepEqual(structuredClone(saved), [{ ...news, channelIds: ['UCc', 'UCa', 'UCb'] }])
+  await actions.setChannelsInSubscriptionGroup(store, { groupId: 'news', memberIds: ['UCa', 'UCc', 'UCx'], included: false })
+  assert.deepEqual(structuredClone(saved), [{ ...news, channelIds: ['UCb'] }])
 })
 
 test('imported CSV group columns add channels to existing groups and create missing ones', () => {

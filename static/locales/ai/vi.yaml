@@ -3336,9 +3336,18 @@ Channels:
   Last Upload: Lần tải lên gần nhất {time}
   Inactive Channels: Kênh không hoạt động
   Inactive Notification: '{count} kênh đã đăng ký không tải lên gì trong {period}'
+  Last Upload Unknown: Không rõ lần tải lên gần nhất
+  Refresh Failed: Không thể làm mới
+  List View: Chế độ danh sách
+  Channel Column: Kênh
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Hủy đăng ký {count} kênh?
+  Selected Channels Hidden: '{count} kênh trong số đó không hiển thị với tìm kiếm, bộ lọc hoặc nhóm hiện tại.'
+  Unsubscribed From Channels: Đã hủy đăng ký {count} kênh
   Sort By:
     Last Upload Newest: Lần tải lên gần nhất (Mới nhất)
     Last Upload Oldest: Lần tải lên gần nhất (Cũ nhất)
+    Recently Added: Mới thêm gần đây
 Search Bar:
   Use Suggestion: Dùng gợi ý
   Video Link: "Video: {title}"
@@ -3532,6 +3541,8 @@ Subscription Groups:
   Show Channels in All: Hiển thị kênh trong Tất cả
   Show Channels in All Description: Khi tắt, các kênh chỉ thuộc nhóm này sẽ bị ẩn khỏi nguồn cấp đăng ký Tất cả.
   All Hidden From All: Tất cả kênh trong hồ sơ hiện tại đều đang bị ẩn khỏi nguồn cấp Tất cả.
+  Ungrouped: Chưa phân nhóm
+  No Ungrouped Channels: Mọi kênh trong hồ sơ hiện tại đều đã thuộc một nhóm.
 Yattee Server:
   API Error (Click to copy): Lỗi máy chủ Yattee (Nhấn để copy)
   Unsupported page: Trang này không khả dụng với máy chủ Yattee. Hãy bật “{fallbackSetting}” để tải trang bằng API cục bộ.

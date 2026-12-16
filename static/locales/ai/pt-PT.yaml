@@ -3318,9 +3318,18 @@ Channels:
   Last Upload: Último carregamento {time}
   Inactive Channels: Canais inativos
   Inactive Notification: 1 canal subscrito não carrega nada há {period} | {count} de canais subscritos não carregam nada há {period} | {count} canais subscritos não carregam nada há {period}
+  Last Upload Unknown: Último carregamento desconhecido
+  Refresh Failed: Falha ao atualizar
+  List View: Vista de lista
+  Channel Column: Canal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Cancelar a subscrição de 1 canal? | Cancelar a subscrição de {count} de canais? | Cancelar a subscrição de {count} canais?
+  Selected Channels Hidden: 1 deles não é mostrado com a pesquisa, o filtro ou o grupo atuais. | {count} deles não são mostrados com a pesquisa, o filtro ou o grupo atuais. | {count} deles não são mostrados com a pesquisa, o filtro ou o grupo atuais.
+  Unsubscribed From Channels: Subscrição de 1 canal cancelada | Subscrições de {count} de canais canceladas | Subscrições de {count} canais canceladas
   Sort By:
     Last Upload Newest: Último carregamento (mais recente)
     Last Upload Oldest: Último carregamento (mais antigo)
+    Recently Added: Adicionados recentemente
 Search Bar:
   Use Suggestion: Usar sugestão
   Open Search Container: Abrir o campo de pesquisa
@@ -3506,6 +3515,8 @@ Subscription Groups:
   Show Channels in All: Mostrar canais em Todos
   Show Channels in All Description: Quando desativado, os canais que pertencem apenas a este grupo ficam ocultos no feed de subscrições Todos.
   All Hidden From All: Todos os canais do perfil atual estão ocultos no feed Todos.
+  Ungrouped: Sem grupo
+  No Ungrouped Channels: Todos os canais do perfil atual estão num grupo.
 Yattee Server:
   API Error (Click to copy): Erro no servidor Yattee (clique para copiar)
   Unsupported page: Esta página não está disponível com o servidor Yattee. Ative «{fallbackSetting}» para a carregar com a API local.

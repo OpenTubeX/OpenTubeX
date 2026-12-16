@@ -3326,9 +3326,18 @@ Channels:
   Last Upload: Viimeisin lataus {time}
   Inactive Channels: Passiiviset kanavat
   Inactive Notification: '{period} ilman latauksia: 1 tilattu kanava | {period} ilman latauksia: {count} tilattua kanavaa'
+  Last Upload Unknown: Viimeisin lataus tuntematon
+  Refresh Failed: Päivitys epäonnistui
+  List View: Listanäkymä
+  Channel Column: Kanava
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Perutaanko 1 kanavan tilaus? | Perutaanko {count} kanavan tilaus?
+  Selected Channels Hidden: 1 niistä ei näy nykyisellä haulla, suodattimella tai ryhmällä. | {count} niistä ei näy nykyisellä haulla, suodattimella tai ryhmällä.
+  Unsubscribed From Channels: 1 kanavan tilaus peruttu | {count} kanavan tilaus peruttu
   Sort By:
     Last Upload Newest: Viimeisin lataus (uusin)
     Last Upload Oldest: Viimeisin lataus (vanhin)
+    Recently Added: Viimeksi lisätyt
 Search Bar:
   Use Suggestion: Käytä ehdotusta
   Open Search Container: Avaa hakukenttä
@@ -3523,6 +3532,8 @@ Subscription Groups:
   Show Channels in All: Näytä kanavat Kaikki-syötteessä
   Show Channels in All Description: Kun tämä on pois käytöstä, vain tähän ryhmään kuuluvat kanavat piilotetaan Kaikki-tilaussyötteestä.
   All Hidden From All: Kaikki nykyisen profiilin kanavat on piilotettu Kaikki-syötteestä.
+  Ungrouped: Ryhmättömät
+  No Ungrouped Channels: Jokainen nykyisen profiilin kanava kuuluu ryhmään.
 Yattee Server:
   API Error (Click to copy): Yattee-palvelimen virhe (Kopioi napsauttamalla)
   Unsupported page: Tämä sivu ei ole käytettävissä Yattee-palvelimen kanssa. Ota käyttöön ”{fallbackSetting}”, niin sivu ladataan paikallisella API:lla.

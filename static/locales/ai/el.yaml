@@ -3333,9 +3333,18 @@ Channels:
   Last Upload: Τελευταία μεταφόρτωση {time}
   Inactive Channels: Ανενεργά κανάλια
   Inactive Notification: '{period} χωρίς μεταφορτώσεις: 1 κανάλι στο οποίο είστε συνδρομητής | {period} χωρίς μεταφορτώσεις: {count} κανάλια στα οποία είστε συνδρομητής'
+  Last Upload Unknown: Άγνωστη τελευταία μεταφόρτωση
+  Refresh Failed: Η ανανέωση απέτυχε
+  List View: Προβολή λίστας
+  Channel Column: Κανάλι
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Απεγγραφή από 1 κανάλι; | Απεγγραφή από {count} κανάλια;
+  Selected Channels Hidden: 1 από αυτά δεν εμφανίζεται με την τρέχουσα αναζήτηση, φίλτρο ή ομάδα. | {count} από αυτά δεν εμφανίζονται με την τρέχουσα αναζήτηση, φίλτρο ή ομάδα.
+  Unsubscribed From Channels: Έγινε απεγγραφή από 1 κανάλι | Έγινε απεγγραφή από {count} κανάλια
   Sort By:
     Last Upload Newest: Τελευταία μεταφόρτωση (Νεότερη)
     Last Upload Oldest: Τελευταία μεταφόρτωση (Παλαιότερη)
+    Recently Added: Προστέθηκαν πρόσφατα
 Search Bar:
   Use Suggestion: Χρήση πρότασης
   Video Link: "Βίντεο: {title}"
@@ -3529,6 +3538,8 @@ Subscription Groups:
   Show Channels in All: Εμφάνιση καναλιών στο Όλα
   Show Channels in All Description: Όταν είναι απενεργοποιημένο, τα κανάλια που ανήκουν μόνο σε αυτήν την ομάδα αποκρύπτονται από τη ροή συνδρομών Όλα.
   All Hidden From All: Όλα τα κανάλια του τρέχοντος προφίλ είναι κρυμμένα από τη ροή Όλα.
+  Ungrouped: Χωρίς ομάδα
+  No Ungrouped Channels: Κάθε κανάλι του τρέχοντος προφίλ ανήκει σε ομάδα.
 Yattee Server:
   API Error (Click to copy): Σφάλμα διακομιστή Yattee (Κάντε κλικ για αντιγραφή)
   Unsupported page: Αυτή η σελίδα δεν είναι διαθέσιμη με τον διακομιστή Yattee. Ενεργοποιήστε τη ρύθμιση «{fallbackSetting}» για να τη φορτώσετε με το τοπικό API.

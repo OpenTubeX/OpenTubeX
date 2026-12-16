@@ -3405,9 +3405,18 @@ Channels:
   Last Upload: Последње отпремање {time}
   Inactive Channels: Неактивни канали
   Inactive Notification: '{period} без отпремања: {count} праћени канал | {period} без отпремања: {count} праћена канала | {period} без отпремања: {count} праћених канала'
+  Last Upload Unknown: Последње отпремање непознато
+  Refresh Failed: Освежавање није успело
+  List View: Приказ листе
+  Channel Column: Канал
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Прекинути праћење {count} канала? | Прекинути праћење {count} канала? | Прекинути праћење {count} канала?
+  Selected Channels Hidden: '{count} од њих се не приказује уз тренутну претрагу, филтер или групу. | {count} од њих се не приказују уз тренутну претрагу, филтер или групу. | {count} од њих се не приказује уз тренутну претрагу, филтер или групу.'
+  Unsubscribed From Channels: Прекинуто праћење {count} канала | Прекинуто праћење {count} канала | Прекинуто праћење {count} канала
   Sort By:
     Last Upload Newest: Последње отпремање (најновије)
     Last Upload Oldest: Последње отпремање (најстарије)
+    Recently Added: Недавно додати
 Search Bar:
   Use Suggestion: Користи предлог
   Open Search Container: Отвори поље за претрагу
@@ -3603,6 +3612,8 @@ Subscription Groups:
   Show Channels in All: Прикажи канале у Све
   Show Channels in All Description: Када је онемогућено, канали који припадају само овој групи сакривени су из фида претплата Све.
   All Hidden From All: Сви канали у тренутном профилу су сакривени из фида Све.
+  Ungrouped: Без групе
+  No Ungrouped Channels: Сваки канал у тренутном профилу је у групи.
 Yattee Server:
   API Error (Click to copy): Грешка Yattee сервера (Кликнути за копирање)
   Unsupported page: Ова страница није доступна са Yattee сервером. Укључите „{fallbackSetting}“ да бисте је учитали помоћу локалног API-ја.

@@ -3381,9 +3381,18 @@ Channels:
   Last Upload: Última subida {time}
   Inactive Channels: Canles inactivas
   Inactive Notification: 1 canle subscrita non subiu nada dende hai {period} | {count} canles subscritas non subiron nada dende hai {period}
+  Last Upload Unknown: Última subida descoñecida
+  Refresh Failed: Erro ao actualizar
+  List View: Vista de listaxe
+  Channel Column: Canle
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Cancelar a subscrición a 1 canle? | Cancelar a subscrición a {count} canles?
+  Selected Channels Hidden: 1 delas non se mostra coa busca, o filtro ou o grupo actuais. | {count} delas non se mostran coa busca, o filtro ou o grupo actuais.
+  Unsubscribed From Channels: Cancelouse a subscrición a 1 canle | Cancelouse a subscrición a {count} canles
   Sort By:
     Last Upload Newest: Última subida (máis recente)
     Last Upload Oldest: Última subida (máis antiga)
+    Recently Added: Engadidas recentemente
 Search Bar:
   Use Suggestion: Usar a suxestión
   Open Search Container: Abrir o campo de busca
@@ -3579,6 +3588,8 @@ Subscription Groups:
   Show Channels in All: Amosar as canles en Todos
   Show Channels in All Description: Cando está desactivado, as canles que só pertencen a este grupo ocúltanse da fonte de subscricións Todos.
   All Hidden From All: Todas as canles do perfil actual están ocultas da fonte Todos.
+  Ungrouped: Sen grupo
+  No Ungrouped Channels: Todas as canles do perfil actual están nun grupo.
 Yattee Server:
   API Error (Click to copy): Erro do servidor Yattee (Preme para copiar)
   Unsupported page: Esta páxina non está dispoñible co servidor Yattee. Activa «{fallbackSetting}» para cargala coa API local.

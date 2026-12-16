@@ -55,9 +55,18 @@
         </template>
         <template #actions>
           <div
-            v-if="showNewGroupButton || enabledPlatforms.length > 0"
+            v-if="showNewGroupButton || enabledPlatforms.length > 0 || activeChannelEntries.length > 0"
             class="headingActions"
           >
+            <FtIconButton
+              v-if="activeChannelEntries.length > 0"
+              class="viewButton"
+              :title="t('Channels.List View')"
+              :icon="['fas', 'list']"
+              :theme="isListView ? 'primary' : 'secondary'"
+              :aria-pressed="isListView"
+              @click="toggleListView"
+            />
             <!-- The group bar offers this once a group exists -->
             <FtIconButton
               v-if="showNewGroupButton"
@@ -136,19 +145,106 @@
         :message="$t('Channels.No Inactive Channels', { period: formatInactivityPeriod(inactiveFor, locale) })"
       />
       <template v-else>
+        <!-- Shows the actions for the selected channels in place of the column headers, so the rows don't move -->
+        <div
+          v-if="isListView"
+          class="listHeader"
+          :class="{ selecting: selectedIds.size > 0, reorderable: canReorder }"
+          :role="selectedIds.size > 0 ? 'toolbar' : null"
+          :aria-label="selectedIds.size > 0 ? selectedCountText : null"
+        >
+          <button
+            v-if="selectableEntries.length > 0 || selectedIds.size > 0"
+            type="button"
+            class="selectionCheckbox"
+            role="checkbox"
+            :aria-checked="allShownSelectedState"
+            :aria-label="t('Profile.Select All')"
+            :title="t('Profile.Select All')"
+            :disabled="selectableEntries.length === 0"
+            @click="toggleAllShown"
+          >
+            <FtIcon
+              v-if="allShownSelectedState !== false"
+              :icon="['fas', allShownSelectedState === true ? 'check' : 'minus']"
+              aria-hidden="true"
+            />
+          </button>
+          <template v-if="selectedIds.size > 0">
+            <div class="bulkActions">
+              <span
+                class="selectedCount"
+                aria-hidden="true"
+              >{{ selectedCountText }}</span>
+              <FtButton
+                v-for="action in bulkActions"
+                :key="action.id"
+                class="bulkAction"
+                :aria-label="action.label"
+                :title="action.label"
+                :icon="action.icon"
+                :theme="action.destructive ? 'destructive' : null"
+                variant="text"
+                @click="action.run"
+              >
+                <template #label>
+                  <span class="bulkActionLabel">{{ action.label }}</span>
+                </template>
+              </FtButton>
+            </div>
+          </template>
+          <div
+            v-else
+            class="columnSorts"
+          >
+            <button
+              type="button"
+              class="columnSort channelColumn"
+              :aria-pressed="sortedByName"
+              @click="sortByNameColumn"
+            >
+              {{ t('Channels.Channel Column') }}
+              <FtIcon
+                v-if="sortedByName"
+                :icon="sortIcon"
+                aria-hidden="true"
+              />
+            </button>
+            <button
+              type="button"
+              class="columnSort statusColumn"
+              :aria-pressed="sortedByLastUpload"
+              @click="sortByActivityColumn"
+            >
+              {{ t('Channels.Activity') }}
+              <FtIcon
+                v-if="sortedByLastUpload"
+                :icon="sortIcon"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+        </div>
+        <p
+          class="visuallyHidden"
+          aria-live="polite"
+        >
+          {{ selectedIds.size > 0 ? selectedCountText : '' }}
+        </p>
         <!-- Moves only animate while reordering, as the transition measures every card -->
         <component
           :is="canReorder ? TransitionGroup : 'div'"
           id="subscribedChannelsList"
           v-bind="canReorder ? { tag: 'div', name: 'channelMove' } : {}"
           class="channels"
+          :class="{ listView: isListView, reorderable: canReorder }"
           :role="selectedPlatform === 'youtube' && hasSubscriptionGroups ? 'tabpanel' : null"
         >
           <div
             v-for="entry in displayedChannels"
             :key="entry.key"
             class="channel"
-            :class="{ reorderable: canReorder, draggedChannel: draggedChannel?.videoId === entry.key }"
+            :class="{ reorderable: canReorder, draggedChannel: draggedChannel?.videoId === entry.key, selected: selectedIds.has(entry.key) }"
             :draggable="canReorder && !pointerDragging"
             :data-playlist-drag-item="canReorder ? '' : null"
             :data-video-id="canReorder ? entry.key : null"
@@ -170,6 +266,21 @@
                 aria-hidden="true"
               />
             </div>
+            <button
+              v-if="isListView && entry.platform === 'youtube'"
+              type="button"
+              class="selectionCheckbox"
+              role="checkbox"
+              :aria-checked="selectedIds.has(entry.key)"
+              :aria-labelledby="`${uid}-${entry.key}`"
+              @click="toggleSelection(entry.key, $event.shiftKey)"
+            >
+              <FtIcon
+                v-if="selectedIds.has(entry.key)"
+                :icon="['fas', 'check']"
+                aria-hidden="true"
+              />
+            </button>
             <component
               :is="enableChannelLinks ? 'router-link' : 'span'"
               tabindex="-1"
@@ -196,6 +307,7 @@
             <div class="channelText">
               <component
                 :is="enableChannelLinks ? 'router-link' : 'span'"
+                :id="`${uid}-${entry.key}`"
                 class="channelName"
                 :tabindex="enableChannelLinks ? null : -1"
                 :role="enableChannelLinks ? null : 'group'"
@@ -217,7 +329,39 @@
                 {{ entry.handle }}
               </span>
               <span
-                v-if="showLastUploads && lastUploads.has(entry.key)"
+                v-if="isListView && showsGroupsOf(entry)"
+                class="channelGroups"
+              >
+                <template v-if="groupsByChannelId.has(entry.key)">
+                  <span
+                    v-for="group in groupsByChannelId.get(entry.key).slice(0, SHOWN_GROUP_COUNT)"
+                    :key="group.id"
+                    class="groupChip"
+                  >
+                    <FtIcon
+                      v-if="group.icon"
+                      :icon="getGroupIconProp(group.icon)"
+                      aria-hidden="true"
+                    />
+                    <bdi>{{ group.name }}</bdi>
+                  </span>
+                  <span
+                    v-if="groupsByChannelId.get(entry.key).length > SHOWN_GROUP_COUNT"
+                    class="groupChip"
+                    :title="groupsByChannelId.get(entry.key).slice(SHOWN_GROUP_COUNT).map(group => group.name).join(', ')"
+                  >
+                    {{ t('Channels.More Groups', { count: groupsByChannelId.get(entry.key).length - SHOWN_GROUP_COUNT }) }}
+                  </span>
+                </template>
+                <span
+                  v-else
+                  class="groupChip ungroupedChip"
+                >
+                  {{ t('Subscription Groups.Ungrouped') }}
+                </span>
+              </span>
+              <span
+                v-if="!isListView && showLastUploads && lastUploads.has(entry.key)"
                 class="channelLastUpload"
               >
                 {{ $t('Channels.Last Upload', { time: getRelativeTimeFromDate(lastUploads.get(entry.key), true) }) }}
@@ -234,6 +378,37 @@
               </span>
             </div>
             <div
+              v-if="isListView"
+              class="channelStatus"
+            >
+              <span
+                class="activityStatus"
+                :class="`activity-${getActivityLevel(lastUploads.get(entry.key), statusNow)}`"
+              >
+                <span
+                  class="activityDot"
+                  aria-hidden="true"
+                />
+                <time
+                  v-if="lastUploads.has(entry.key)"
+                  :datetime="new Date(lastUploads.get(entry.key)).toISOString()"
+                  :title="formatDate(new Date(lastUploads.get(entry.key)), locale, dateFormat, { dateStyle: 'long' })"
+                >{{ $t('Channels.Last Upload', { time: getRelativeTimeFromDate(lastUploads.get(entry.key), true) }) }}</time>
+                <span v-else>{{ t('Channels.Last Upload Unknown') }}</span>
+              </span>
+              <span
+                v-if="refreshErrors.has(entry.key)"
+                class="refreshError"
+                :title="refreshErrors.get(entry.key).reasons"
+              >
+                <FtIcon
+                  :icon="['fas', 'triangle-exclamation']"
+                  aria-hidden="true"
+                />
+                {{ refreshErrors.get(entry.key).unavailable ? t('Channel.This channel does not exist') : t('Channels.Refresh Failed') }}
+              </span>
+            </div>
+            <div
               v-if="!hideUnsubscribeButton"
               class="unsubscribeContainer"
             >
@@ -244,6 +419,7 @@
                 :channel-thumbnail="entry.channel.thumbnail"
                 :channel-handle="entry.channel.handle"
                 :open-dropdown-on-subscribe="false"
+                :compact="isListView"
               />
               <PlatformFollowButton
                 v-else
@@ -270,13 +446,37 @@
         </FtAutoLoadNextPageWrapper>
       </template>
     </ft-card>
+    <FtPrompt
+      v-if="showUnsubscribePrompt"
+      autosize
+      :label="t('Channel.Unsubscribe')"
+      :extra-labels="unsubscribePromptMessages"
+      :option-names="[t('Channel.Unsubscribe'), t('Cancel')]"
+      :option-values="['unsubscribe', 'cancel']"
+      :option-icons="[['fas', 'trash'], ['fas', 'xmark']]"
+      is-first-option-destructive
+      @click="answerUnsubscribePrompt"
+    />
+    <FtSubscriptionGroupPrompt
+      v-if="showGroupsPrompt"
+      :channel-ids="selectedIdList"
+      :description="selectedCountText"
+      @changed="markGroupsChanged"
+      @close="closeGroupsPrompt"
+    />
+    <FtSubscriptionSettingsPrompt
+      v-if="showSettingsPrompt"
+      :channel-ids="selectedIdList"
+      :description="selectedCountText"
+      @close="showSettingsPrompt = false"
+    />
   </div>
 </template>
 
 <script setup>
 import FtRetryImage from '../../components/FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch, useTemplateRef, TransitionGroup } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, shallowRef, watch, useId, useTemplateRef, TransitionGroup } from 'vue'
 import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
@@ -289,6 +489,7 @@ import FtSubscribeButton from '../../components/FtSubscribeButton/FtSubscribeBut
 import FtSubscriptionGroupBar from '../../components/FtSubscriptionGroupBar/FtSubscriptionGroupBar.vue'
 import FtSubscriptionGroupEditor from '../../components/FtSubscriptionGroupEditor/FtSubscriptionGroupEditor.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
+import FtPrompt from '../../components/FtPrompt/FtPrompt.vue'
 import PlatformFollowButton from '../../components/PlatformFollowButton/PlatformFollowButton.vue'
 import { invidiousGetChannelInfo, youtubeImageUrlToInvidious, invidiousImageUrlToInvidious } from '../../helpers/api/invidious'
 import { getLocalChannel, getOriginalChannelName, parseLocalChannelHeader } from '../../helpers/api/local'
@@ -297,8 +498,13 @@ import { useListPagination } from '../../composables/useListPagination'
 import { usePlaylistDrag } from '../../composables/usePlaylistDrag'
 import { useSortMenu } from '../../composables/useSortMenu'
 import { useSwappedSelectFocus } from '../../composables/useSwappedSelectFocus'
-import { getRelativeTimeFromDate, showToast, throttle } from '../../helpers/utils'
-import { formatInactivityPeriod, getPlatformLastUploads, INACTIVITY_PERIODS, isInactive, loadYouTubeLastUploads } from '../../helpers/lastUploads'
+import { getIconForSortPreference, getRelativeTimeFromDate, showToast, throttle } from '../../helpers/utils'
+import { formatDate } from '../../helpers/dateFormat'
+import { getGroupIconProp } from '../../helpers/groups'
+import { formatInactivityPeriod, getActivityLevel, getPlatformLastUploads, INACTIVITY_PERIODS, isInactive, loadYouTubeLastUploads } from '../../helpers/lastUploads'
+import { unsubscribeFromChannels } from '../../helpers/channel-subscriptions'
+import { subscriptionChannelErrors } from '../../helpers/subscriptionRefreshErrors'
+import { listsSubscriptionChannelError } from '../../helpers/subscription-channels'
 import { onLastUploadChange } from '../../helpers/channelIndex'
 import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../helpers/localSearch'
 import {
@@ -306,20 +512,27 @@ import {
   getFollowedChannels,
   PlatformChannelInputError,
   platformFeed,
-  platformFeedCacheLoaded
+  platformFeedCacheLoaded,
+  platformFeedFailedChannels
 } from '../../helpers/platformFeed'
 import { enabledPlatforms } from '../../helpers/enabledPlatforms'
 import { getPlatformChannelKey, getPlatformChannelRoute, PLATFORM_ICONS, PLATFORM_METADATA } from '../../../platforms/routes'
 import {
+  getGroupsByChannelId,
   SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS as SORT_BY_OPTIONS,
-  sortSubscribedChannels
+  sortSubscribedChannels,
+  UNGROUPED_SUBSCRIPTION_GROUP_ID
 } from '../../helpers/subscription-groups'
 import { moveItemByVisibleOffset } from '../../../orderedItems'
 import { useI18n } from 'vue-i18n'
 import store from '../../store/index'
 import { useTabContext } from '../../tabs/TabContext'
 
+const FtSubscriptionGroupPrompt = defineAsyncComponent(() => import('../../components/FtSubscriptionGroupPrompt/FtSubscriptionGroupPrompt.vue'))
+const FtSubscriptionSettingsPrompt = defineAsyncComponent(() => import('../../components/FtSubscriptionSettingsPrompt/FtSubscriptionSettingsPrompt.vue'))
+
 const route = useRoute()
+const uid = useId()
 const { isTabPresented } = useTabContext()
 const router = useRouter()
 const { locale, t } = useI18n()
@@ -404,7 +617,7 @@ const hasSubscriptions = computed(() => store.getters.getSubscriptionRootProfile
 
 /** @type {import('vue').ComputedRef<string | null>} */
 const activeGroupId = computed(() => {
-  return store.getters.getActiveSubscriptionGroup?.id ?? null
+  return store.getters.getActiveSubscriptionGroupId
 })
 
 /** @type {import('vue').ComputedRef<Array>} */
@@ -467,10 +680,18 @@ function changePlatform(platform) {
 }
 
 const SORT_BY_VALUES = Object.values(SORT_BY_OPTIONS)
-// Only YouTube subscriptions have a custom order
-const sortByValues = computed(() => selectedPlatform.value === 'youtube'
-  ? SORT_BY_VALUES
-  : SORT_BY_VALUES.filter(value => value !== SORT_BY_OPTIONS.Custom))
+// Only YouTube subscriptions have a custom order. The platforms keep their
+// channels in separate lists, so All Platforms can't tell which came last.
+const sortByValues = computed(() => {
+  switch (selectedPlatform.value) {
+    case 'youtube':
+      return SORT_BY_VALUES
+    case 'all':
+      return SORT_BY_VALUES.filter(value => value !== SORT_BY_OPTIONS.Custom && value !== SORT_BY_OPTIONS.RecentlyAdded)
+    default:
+      return SORT_BY_VALUES.filter(value => value !== SORT_BY_OPTIONS.Custom)
+  }
+})
 
 const sortByNames = computed(() => {
   const names = {
@@ -479,11 +700,12 @@ const sortByNames = computed(() => {
     [SORT_BY_OPTIONS.Custom]: t('Playlist.Sort By.Custom'),
     [SORT_BY_OPTIONS.LastUploadNewest]: t('Channels.Sort By.Last Upload Newest'),
     [SORT_BY_OPTIONS.LastUploadOldest]: t('Channels.Sort By.Last Upload Oldest'),
+    [SORT_BY_OPTIONS.RecentlyAdded]: t('Channels.Sort By.Recently Added'),
   }
   return sortByValues.value.map(value => names[value])
 })
 
-/** @type {import('vue').ComputedRef<'name_ascending' | 'name_descending' | 'custom'>} */
+/** @type {import('vue').ComputedRef<string>} a SORT_BY_OPTIONS value */
 const sortBy = computed(() => {
   const value = store.getters.getSubscribedChannelsSortBy
   return sortByValues.value.includes(value) ? value : SORT_BY_OPTIONS.NameAscending
@@ -493,11 +715,49 @@ function updateSortBy(value) {
   store.dispatch('updateSubscribedChannelsSortBy', value)
 }
 
+const sortIcon = computed(() => getIconForSortPreference(sortBy.value))
+const sortedByName = computed(() => sortBy.value === SORT_BY_OPTIONS.NameAscending || sortBy.value === SORT_BY_OPTIONS.NameDescending)
+const sortedByLastUpload = computed(() => sortBy.value === SORT_BY_OPTIONS.LastUploadNewest || sortBy.value === SORT_BY_OPTIONS.LastUploadOldest)
+
+// The column headers sort by their column, and reverse the order when sorted by it already
+function sortByNameColumn() {
+  updateSortBy(sortBy.value === SORT_BY_OPTIONS.NameAscending ? SORT_BY_OPTIONS.NameDescending : SORT_BY_OPTIONS.NameAscending)
+}
+
+function sortByActivityColumn() {
+  updateSortBy(sortBy.value === SORT_BY_OPTIONS.LastUploadNewest ? SORT_BY_OPTIONS.LastUploadOldest : SORT_BY_OPTIONS.LastUploadNewest)
+}
+
+const VIEW_STORAGE_KEY = 'channelsView'
+
+function readListView() {
+  // Blocked site storage throws, which must not break the page
+  try {
+    return localStorage.getItem(VIEW_STORAGE_KEY) === 'list'
+  } catch {
+    return false
+  }
+}
+
+/** The list shows the channels in rows with their groups and activity, and lets several be changed together */
+const isListView = ref(readListView())
+
+function toggleListView() {
+  isListView.value = !isListView.value
+  try {
+    localStorage.setItem(VIEW_STORAGE_KEY, isListView.value ? 'list' : 'grid')
+  } catch (error) {
+    console.error('Failed to save the channel view', error)
+  }
+}
+
 /**
  * When each channel last uploaded, by entry key, see helpers/lastUploads.js
  * @type {import('vue').ShallowRef<Map<string, number>>}
  */
 const lastUploads = shallowRef(new Map())
+/** When the last uploads loaded, which the activity levels count from */
+const statusNow = ref(Date.now())
 
 /** Shows channels without uploads for this many days, or every channel with 0 */
 const inactiveFor = computed(() => {
@@ -524,8 +784,7 @@ function changeInactiveFor(value) {
   })
 }
 
-const showLastUploads = computed(() => inactiveFor.value > 0 ||
-  sortBy.value === SORT_BY_OPTIONS.LastUploadNewest || sortBy.value === SORT_BY_OPTIONS.LastUploadOldest)
+const showLastUploads = computed(() => isListView.value || inactiveFor.value > 0 || sortedByLastUpload.value)
 
 const lastUploadChannelIds = computed(() => [...new Set([...activeProfileSubscriptions.value, ...store.getters.getSubscriptionRootProfile.subscriptions].map(channel => channel.id))])
 
@@ -570,7 +829,10 @@ async function reloadLastUploads() {
     // Startup reads the cached items of other platforms only when needed
     platformFeedCacheLoaded.then(() => {}, () => {}),
   ])
-  if (request === lastUploadsRequest) lastUploads.value = new Map([...youtube, ...getPlatformLastUploads()])
+  if (request === lastUploadsRequest) {
+    statusNow.value = Date.now()
+    lastUploads.value = new Map([...youtube, ...getPlatformLastUploads()])
+  }
 }
 
 watch(() => showLastUploads.value && lastUploadSources(), (needed) => {
@@ -729,7 +991,10 @@ const countLabel = computed(() => t('Channels.Count', { number: formattedCount.v
 
 const emptyMessage = computed(() => {
   if (selectedPlatform.value === 'youtube') {
-    return activeProfileSubscriptions.value.length === 0 ? t('Channels.Empty') : t('Subscription Groups.Empty Group')
+    if (activeProfileSubscriptions.value.length === 0) return t('Channels.Empty')
+    return activeGroupId.value === UNGROUPED_SUBSCRIPTION_GROUP_ID
+      ? t('Subscription Groups.No Ungrouped Channels')
+      : t('Subscription Groups.Empty Group')
   }
   return selectedPlatform.value === 'all'
     ? t('Channels.Empty')
@@ -920,6 +1185,166 @@ async function onDragChannelEnd() {
 const hideUnsubscribeButton = computed(() => {
   return store.getters.getHideUnsubscribeButton
 })
+
+// region list view
+
+/** How many groups a row names before the rest are counted */
+const SHOWN_GROUP_COUNT = 3
+
+/** Looked up for the shown rows only, so group edits don't sort the whole list again */
+const groupsByChannelId = computed(() => getGroupsByChannelId(store.getters.getSubscriptionGroupList))
+
+/**
+ * Only YouTube subscriptions are in groups. The Ungrouped tab doesn't repeat
+ * that each channel is ungrouped.
+ * @param {ChannelEntry} entry
+ */
+function showsGroupsOf(entry) {
+  return entry.platform === 'youtube' && hasSubscriptionGroups.value && activeGroupId.value !== UNGROUPED_SUBSCRIPTION_GROUP_ID
+}
+
+const dateFormat = computed(() => store.getters.getDateFormat)
+
+/**
+ * The channels whose last refresh failed, as the error boxes of the feeds list them
+ * @type {import('vue').ComputedRef<Map<string, { reasons: string, unavailable: boolean }>>}
+ */
+const refreshErrors = computed(() => {
+  const errors = new Map()
+  if (!isListView.value) return errors
+  const channels = new Map(activeProfileSubscriptions.value.map(channel => [channel.id, channel]))
+  for (const [channelId, feedErrors] of subscriptionChannelErrors) {
+    const channel = channels.get(channelId)
+    if (channel === undefined) continue
+    const shown = Object.entries(feedErrors).filter(([feed, error]) => error !== undefined && listsSubscriptionChannelError(channel, feed))
+    if (shown.length === 0) continue
+    errors.set(channelId, {
+      reasons: [...new Set(shown.flatMap(([, error]) => error.reasons))].join('\n'),
+      unavailable: shown.some(([, error]) => error.unavailable)
+    })
+  }
+  for (const key of platformFeedFailedChannels.value) errors.set(key, { reasons: '', unavailable: false })
+  return errors
+})
+
+/**
+ * The selected YouTube channels by ID. The selection stays while searching
+ * and filtering, so channels can be gathered from several searches.
+ * @type {import('vue').ShallowRef<Set<string>>}
+ */
+const selectedIds = shallowRef(new Set())
+const selectedIdList = computed(() => [...selectedIds.value])
+/** The channel that a Shift+click selects the channels from */
+let selectionAnchor = null
+
+const selectedCountText = computed(() => t('Profile.{number} selected', { number: selectedIds.value.size }))
+
+/** The shown rows that can be selected */
+const selectableEntries = computed(() => isListView.value ? channelList.value.filter(entry => entry.platform === 'youtube') : [])
+
+/** @type {import('vue').ComputedRef<boolean | 'mixed'>} */
+const allShownSelectedState = computed(() => {
+  const count = selectableEntries.value.filter(entry => selectedIds.value.has(entry.key)).length
+  if (count === 0) return false
+  return count === selectableEntries.value.length || 'mixed'
+})
+
+function clearSelection() {
+  selectedIds.value = new Set()
+  selectionAnchor = null
+}
+
+function toggleAllShown() {
+  if (allShownSelectedState.value === true) {
+    const shown = new Set(selectableEntries.value.map(entry => entry.key))
+    selectedIds.value = new Set([...selectedIds.value].filter(id => !shown.has(id)))
+  } else {
+    selectedIds.value = new Set([...selectedIds.value, ...selectableEntries.value.map(entry => entry.key)])
+  }
+}
+
+/**
+ * @param {string} channelId
+ * @param {boolean} range whether to also change the channels since the last one clicked, as Shift+click does
+ */
+function toggleSelection(channelId, range) {
+  const selected = !selectedIds.value.has(channelId)
+  const next = new Set(selectedIds.value)
+  const keys = selectableEntries.value.map(entry => entry.key)
+  const from = range && selectionAnchor !== null ? keys.indexOf(selectionAnchor) : -1
+  const to = keys.indexOf(channelId)
+  const changed = from === -1 || to === -1 ? [channelId] : keys.slice(Math.min(from, to), Math.max(from, to) + 1)
+  for (const key of changed) {
+    if (selected) {
+      next.add(key)
+    } else {
+      next.delete(key)
+    }
+  }
+  selectedIds.value = next
+  selectionAnchor = channelId
+}
+
+// Channels unsubscribed elsewhere leave the selection. Another profile has other channels.
+watch(activeProfileSubscriptions, (subscriptions) => {
+  if (selectedIds.value.size === 0) return
+  const subscribed = new Set(subscriptions.map(channel => channel.id))
+  const kept = [...selectedIds.value].filter(id => subscribed.has(id))
+  if (kept.length !== selectedIds.value.size) selectedIds.value = new Set(kept)
+})
+watch([activeProfileId, isListView], clearSelection)
+watch(selectedPlatform, (platform) => {
+  if (platform !== 'youtube' && platform !== 'all') clearSelection()
+})
+
+const showGroupsPrompt = ref(false)
+const showSettingsPrompt = ref(false)
+const showUnsubscribePrompt = ref(false)
+let groupsChanged = false
+
+function markGroupsChanged() {
+  groupsChanged = true
+}
+
+// Channels added to or removed from groups can leave the shown group, so
+// they'd stay selected out of sight
+function closeGroupsPrompt() {
+  showGroupsPrompt.value = false
+  if (groupsChanged) clearSelection()
+  groupsChanged = false
+}
+
+// The header's checkbox selects all shown channels
+const bulkActions = computed(() => [
+  { id: 'selectNone', label: t('Profile.Select None'), icon: ['fas', 'xmark'], run: clearSelection },
+  { id: 'groups', label: t('Subscription Groups.Groups'), icon: ['fas', 'layer-group'], run: () => { showGroupsPrompt.value = true } },
+  { id: 'settings', label: t('Channel.Subscription settings'), icon: ['fas', 'sliders'], run: () => { showSettingsPrompt.value = true } },
+  ...(hideUnsubscribeButton.value
+    ? []
+    : [{ id: 'unsubscribe', label: t('Channel.Unsubscribe'), icon: ['fas', 'trash'], destructive: true, run: () => { showUnsubscribePrompt.value = true } }]),
+])
+
+/** Selected channels that the search, filters or the group hide, which the confirmation warns about */
+const hiddenSelectedCount = computed(() => {
+  const shown = new Set(channelList.value.map(entry => entry.key))
+  return selectedIdList.value.filter(id => !shown.has(id)).length
+})
+
+const unsubscribePromptMessages = computed(() => [
+  t('Channels.Unsubscribe Selected Prompt', { count: selectedIds.value.size }, selectedIds.value.size),
+  ...(hiddenSelectedCount.value > 0
+    ? [t('Channels.Selected Channels Hidden', { count: hiddenSelectedCount.value }, hiddenSelectedCount.value)]
+    : []),
+])
+
+/** @param {'unsubscribe' | 'cancel' | null} value */
+async function answerUnsubscribePrompt(value) {
+  showUnsubscribePrompt.value = false
+  if (value !== 'unsubscribe') return
+  if (await unsubscribeFromChannels(activeProfile.value, selectedIdList.value, t)) clearSelection()
+}
+
+// endregion list view
 
 function thumbnailURL(originalURL) {
   // Imported subscriptions can carry anything here, including non-strings.

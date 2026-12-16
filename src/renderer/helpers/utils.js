@@ -36,6 +36,7 @@ export function getIconForSortPreference(sortPreference) {
       return ['fas', 'arrow-down-a-z']
     case 'latest_updated_first':
     case 'last_upload_descending':
+    case 'recently_added':
     case 'latest_created_first':
     case 'latest_played_first':
     case 'date_added_descending':

@@ -195,7 +195,7 @@
                     {{ $t('Subscription Groups.Groups') }}
                   </p>
                   <FtSubscriptionGroupChips
-                    :channel-id="channelId"
+                    :channel-ids="[channelId]"
                     @new-group="openGroupEditor"
                   />
                 </div>

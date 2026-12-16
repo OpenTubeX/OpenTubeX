@@ -3282,9 +3282,18 @@ Channels:
   Last Upload: Последняя загрузка {time}
   Inactive Channels: Неактивные каналы
   Inactive Notification: '{count} канал из подписок ничего не загружал уже {period} | {count} канала из подписок ничего не загружали уже {period} | {count} каналов из подписок ничего не загружали уже {period}'
+  Last Upload Unknown: Последняя загрузка неизвестна
+  Refresh Failed: Не удалось обновить
+  List View: Вид списком
+  Channel Column: Канал
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Отписаться от {count} канала? | Отписаться от {count} каналов? | Отписаться от {count} каналов?
+  Selected Channels Hidden: '{count} из них не отображается при текущем поиске, фильтре или группе. | {count} из них не отображаются при текущем поиске, фильтре или группе. | {count} из них не отображаются при текущем поиске, фильтре или группе.'
+  Unsubscribed From Channels: Вы отписались от {count} канала | Вы отписались от {count} каналов | Вы отписались от {count} каналов
   Sort By:
     Last Upload Newest: Последняя загрузка (сначала новые)
     Last Upload Oldest: Последняя загрузка (сначала старые)
+    Recently Added: Недавно добавленные
 Search Bar:
   Use Suggestion: Использовать подсказку
   Video Link: "Видео: {title}"
@@ -3483,6 +3492,8 @@ Subscription Groups:
   Show Channels in All: Показывать каналы во «Все»
   Show Channels in All Description: Если отключено, каналы, входящие только в эту группу, скрываются из ленты подписок «Все».
   All Hidden From All: Все каналы текущего профиля скрыты из ленты «Все».
+  Ungrouped: Без группы
+  No Ungrouped Channels: Все каналы текущего профиля распределены по группам.
 Yattee Server:
   API Error (Click to copy): Ошибка сервера Yattee (Нажмите, чтобы скопировать)
   Unsupported page: Эта страница недоступна при использовании сервера Yattee. Включите настройку «{fallbackSetting}», чтобы загрузить её через локальный API.

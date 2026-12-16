@@ -9,13 +9,14 @@
       class="channelName"
       dir="auto"
     >
-      {{ channelName }}
+      {{ description }}
     </p>
     <FtSubscriptionGroupChips
       role="group"
       :aria-label="t('Subscription Groups.Groups')"
       class="groupChips"
-      :channel-id="channelId"
+      :channel-ids="channelIds"
+      @changed="emit('changed')"
       @new-group="groupEditorOpen = true"
     />
     <FtFlexBox>
@@ -29,7 +30,8 @@
   <!-- Replaces the prompt right away, so the editor doesn't wait for its exit animation -->
   <FtSubscriptionGroupEditor
     v-else
-    :initial-channel-ids="[channelId]"
+    :initial-channel-ids="channelIds"
+    @created="emit('changed')"
     @close="emit('close')"
   />
 </template>
@@ -45,17 +47,19 @@ import FtSubscriptionGroupChips from '../FtSubscriptionGroupChips/FtSubscription
 import FtSubscriptionGroupEditor from '../FtSubscriptionGroupEditor/FtSubscriptionGroupEditor.vue'
 
 defineProps({
-  channelId: {
-    type: String,
+  /** @type {import('vue').PropType<string[]>} */
+  channelIds: {
+    type: Array,
     required: true
   },
-  channelName: {
+  /** The channel's name, or how many channels there are */
+  description: {
     type: String,
     required: true
   }
 })
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(['close', 'changed'])
 
 const { t } = useI18n()
 

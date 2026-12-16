@@ -13,7 +13,7 @@ import { applyMemberChanges, sortGroupsByName } from '../../helpers/groups'
  * @param {string} options.membersKey The field of a group that lists its members, such as `channelIds`
  * @param {string} options.memberKey The field of the member in `setMember`'s payload, such as `channelId`
  * @param {string} options.storageKey The local storage key of the selected group
- * @param {{ activeId: string, list: string, select: string, create: string, save: string, delete: string, setMember: string, setActiveId: string }} options.names
+ * @param {{ activeId: string, list: string, select: string, create: string, save: string, delete: string, setMember: string, setMembers?: string, setActiveId: string }} options.names
  *   The names of the selected group's state, the getter of the groups by name,
  *   and the actions and the mutation
  */
@@ -98,6 +98,23 @@ export function createGroupModule({ settingId, update, normalize, membersKey, me
         }
       }))
     },
+  }
+
+  if (names.setMembers) {
+    // Adds or removes many members in one save, such as a selection of them
+    actions[names.setMembers] = ({ dispatch }, { groupId, memberIds, included }) => {
+      return dispatch(update, groups => normalize(groups).map(group => {
+        if (group.id !== groupId) return group
+        const members = new Set(group[membersKey])
+        const changed = memberIds.filter(id => members.has(id) !== included)
+        if (changed.length === 0) return group
+        if (included) {
+          return { ...group, [membersKey]: [...group[membersKey], ...new Set(changed)] }
+        }
+        const removed = new Set(changed)
+        return { ...group, [membersKey]: group[membersKey].filter(id => !removed.has(id)) }
+      }))
+    }
   }
 
   const mutations = {

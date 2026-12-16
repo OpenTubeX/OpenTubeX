@@ -392,9 +392,18 @@ Channels:
   Last Upload: آخری اپ لوڈ {time}
   Inactive Channels: غیر فعال چینلز
   Inactive Notification: سبسکرائب کیے گئے 1 چینل نے {period} سے کچھ اپ لوڈ نہیں کیا | سبسکرائب کیے گئے {count} چینلز نے {period} سے کچھ اپ لوڈ نہیں کیا
+  Last Upload Unknown: آخری اپ لوڈ نامعلوم
+  Refresh Failed: ریفریش ناکام ہو گیا
+  List View: فہرست منظر
+  Channel Column: چینل
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 1 چینل سے ان سبسکرائب کریں؟ | {count} چینلز سے ان سبسکرائب کریں؟
+  Selected Channels Hidden: ان میں سے 1 موجودہ تلاش، فلٹر یا گروپ کے ساتھ نہیں دکھایا جا رہا۔ | ان میں سے {count} موجودہ تلاش، فلٹر یا گروپ کے ساتھ نہیں دکھائے جا رہے۔
+  Unsubscribed From Channels: 1 چینل سے ان سبسکرائب ہو گئے | {count} چینلز سے ان سبسکرائب ہو گئے
   Sort By:
     Last Upload Newest: آخری اپ لوڈ (جدید ترین)
     Last Upload Oldest: آخری اپ لوڈ (قدیم ترین)
+    Recently Added: حال ہی میں شامل کردہ
 Subscription Groups:
   Groups: گروپس
   All: تمام
@@ -414,6 +423,8 @@ Subscription Groups:
   Show Channels in All: '"تمام" میں چینلز دکھائیں'
   Show Channels in All Description: 'غیر فعال ہونے پر، صرف اس گروپ میں شامل چینلز "تمام" سبسکرپشن فیڈ سے پوشیدہ رہتے ہیں۔'
   All Hidden From All: 'موجودہ پروفائل کے تمام چینلز "تمام" فیڈ سے پوشیدہ ہیں۔'
+  Ungrouped: بغیر گروپ
+  No Ungrouped Channels: موجودہ پروفائل کا ہر چینل کسی گروپ میں ہے۔
 Trending:
   Music: موسیقی
   Load Error: ٹرینڈنگ لوڈ نہیں ہو سکی۔

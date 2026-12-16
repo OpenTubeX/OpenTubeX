@@ -3353,9 +3353,18 @@ Channels:
   Last Upload: Zadnja objava {time}
   Inactive Channels: Neaktivni kanali
   Inactive Notification: '{period} bez objava: {count} pretplaćeni kanal | {period} bez objava: {count} pretplaćena kanala | {period} bez objava: {count} pretplaćenih kanala'
+  Last Upload Unknown: Zadnja objava nepoznata
+  Refresh Failed: Osvježavanje nije uspjelo
+  List View: Prikaz popisa
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Otkazati pretplatu na {count} kanal? | Otkazati pretplatu na {count} kanala? | Otkazati pretplatu na {count} kanala?
+  Selected Channels Hidden: '{count} od njih nije prikazan uz trenutno pretraživanje, filtar ili grupu. | {count} od njih nisu prikazana uz trenutno pretraživanje, filtar ili grupu. | {count} od njih nije prikazano uz trenutno pretraživanje, filtar ili grupu.'
+  Unsubscribed From Channels: Otkazana pretplata na {count} kanal | Otkazana pretplata na {count} kanala | Otkazana pretplata na {count} kanala
   Sort By:
     Last Upload Newest: Zadnja objava (najnovija)
     Last Upload Oldest: Zadnja objava (najstarija)
+    Recently Added: Nedavno dodani
 Search Bar:
   Use Suggestion: Upotrijebi prijedlog
   Video Link: "Video: {title}"
@@ -3549,6 +3558,8 @@ Subscription Groups:
   Show Channels in All: Prikaži kanale u Sve
   Show Channels in All Description: Kada je isključeno, kanali koji pripadaju samo ovoj grupi sakriveni su iz sažetka pretplata Sve.
   All Hidden From All: Svi kanali u trenutnom profilu sakriveni su iz sažetka Sve.
+  Ungrouped: Bez grupe
+  No Ungrouped Channels: Svaki kanal u trenutnom profilu nalazi se u grupi.
 Yattee Server:
   API Error (Click to copy): Greška Yattee poslužitelja (pritisni za kopiranje)
   Unsupported page: Ova stranica nije dostupna s Yattee poslužiteljem. Uključite „{fallbackSetting}” kako biste je učitali lokalnim sučeljem.

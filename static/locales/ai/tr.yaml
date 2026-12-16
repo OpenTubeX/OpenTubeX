@@ -3317,9 +3317,18 @@ Channels:
   Last Upload: Son yükleme {time}
   Inactive Channels: Etkin olmayan kanallar
   Inactive Notification: Abone olunan 1 kanal {period} boyunca hiçbir şey yüklemedi | Abone olunan {count} kanal {period} boyunca hiçbir şey yüklemedi
+  Last Upload Unknown: Son yükleme bilinmiyor
+  Refresh Failed: Yenileme başarısız
+  List View: Liste görünümü
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 1 kanalın aboneliğinden çıkılsın mı? | {count} kanalın aboneliğinden çıkılsın mı?
+  Selected Channels Hidden: Bunlardan 1 tanesi geçerli arama, filtre veya grupla gösterilmiyor. | Bunlardan {count} tanesi geçerli arama, filtre veya grupla gösterilmiyor.
+  Unsubscribed From Channels: 1 kanalın aboneliğinden çıkıldı | {count} kanalın aboneliğinden çıkıldı
   Sort By:
     Last Upload Newest: Son Yükleme (En Yeni)
     Last Upload Oldest: Son Yükleme (En Eski)
+    Recently Added: Son Eklenenler
 Theme Discovery:
   Discover Themes: "Temaları keşfet"
   Refresh: "Yenile"
@@ -3514,6 +3523,8 @@ Subscription Groups:
   Show Channels in All: Kanalları Tümü bölümünde göster
   Show Channels in All Description: Devre dışı bırakıldığında, yalnızca bu grupta yer alan kanallar Tümü abonelik akışından gizlenir.
   All Hidden From All: Geçerli profildeki tüm kanallar Tümü akışından gizlendi.
+  Ungrouped: Grupsuz
+  No Ungrouped Channels: Geçerli profildeki her kanal bir grupta.
 Yattee Server:
   API Error (Click to copy): Yattee Sunucusu Hatası (Kopyalamak için tıklayın)
   Unsupported page: Bu sayfa Yattee sunucusu ile kullanılamıyor. Yerel API ile yüklemek için “{fallbackSetting}” ayarını açın.

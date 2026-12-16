@@ -409,9 +409,18 @@ Channels:
   Last Upload: Laaste oplaai {time}
   Inactive Channels: Onaktiewe kanale
   Inactive Notification: 1 ingetekende kanaal het al {period} lank niks opgelaai nie | {count} ingetekende kanale het al {period} lank niks opgelaai nie
+  Last Upload Unknown: Laaste oplaai onbekend
+  Refresh Failed: Verfrissing het misluk
+  List View: Lysaansig
+  Channel Column: Kanaal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Teken by 1 kanaal uit? | Teken by {count} kanale uit?
+  Selected Channels Hidden: 1 daarvan word nie met die huidige soektog, filter of groep gewys nie. | {count} daarvan word nie met die huidige soektog, filter of groep gewys nie.
+  Unsubscribed From Channels: By 1 kanaal uitgeteken | By {count} kanale uitgeteken
   Sort By:
     Last Upload Newest: Laaste oplaai (nuutste)
     Last Upload Oldest: Laaste oplaai (oudste)
+    Recently Added: Onlangs bygevoeg
 Subscription Groups:
   Groups: Groepe
   All: Alles
@@ -431,6 +440,8 @@ Subscription Groups:
   Show Channels in All: Wys kanale in Alles
   Show Channels in All Description: Wanneer gedeaktiveer, word kanale wat net in hierdie groep is, uit die Alles-intekeningstroom versteek.
   All Hidden From All: Alle kanale in die huidige profiel word uit die Alles-stroom versteek.
+  Ungrouped: Sonder groep
+  No Ungrouped Channels: Elke kanaal in die huidige profiel is in 'n groep.
 Trending:
   Trending: Stygend
   Music: Musiek

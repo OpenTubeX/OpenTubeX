@@ -381,9 +381,18 @@ Channels:
   Last Upload: Lasta alŝuto {time}
   Inactive Channels: Neaktivaj kanaloj
   Inactive Notification: 1 abonata kanalo alŝutis nenion dum {period} | {count} abonataj kanaloj alŝutis nenion dum {period}
+  Last Upload Unknown: Lasta alŝuto nekonata
+  Refresh Failed: Refreŝigo malsukcesis
+  List View: Lista vido
+  Channel Column: Kanalo
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Ĉu malaboni 1 kanalon? | Ĉu malaboni {count} kanalojn?
+  Selected Channels Hidden: 1 el ili ne montriĝas kun la nuna serĉo, filtrilo aŭ grupo. | {count} el ili ne montriĝas kun la nuna serĉo, filtrilo aŭ grupo.
+  Unsubscribed From Channels: Malabonis 1 kanalon | Malabonis {count} kanalojn
   Sort By:
     Last Upload Newest: Lasta alŝuto (plej nova)
     Last Upload Oldest: Lasta alŝuto (plej malnova)
+    Recently Added: Lastatempe aldonitaj
 Subscription Groups:
   Groups: Grupoj
   All: Ĉiuj
@@ -403,6 +412,8 @@ Subscription Groups:
   Show Channels in All: Montri kanalojn en Ĉiuj
   Show Channels in All Description: Kiam malŝaltita, kanaloj nur en ĉi tiu grupo estas kaŝitaj de la abona fluo Ĉiuj.
   All Hidden From All: Ĉiuj kanaloj en la nuna profilo estas kaŝitaj de la fluo Ĉiuj.
+  Ungrouped: Sen grupo
+  No Ungrouped Channels: Ĉiu kanalo en la nuna profilo estas en grupo.
 Trending:
   Music: Muziko
   Load Error: Ne eblis ŝargi tendencojn.
