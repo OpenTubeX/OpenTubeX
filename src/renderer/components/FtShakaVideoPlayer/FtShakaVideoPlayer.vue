@@ -4883,8 +4883,7 @@ function resetLiveEdgeSource() {
 }
 
 const seekingIsPossible = computed(() => {
-  // A live file, such as an internet radio stream, plays as it arrives
-  if (props.isLive && (props.isLiveDvrEnabled === false || props.format === 'legacy')) {
+  if (props.isLive && props.isLiveDvrEnabled === false) {
     return false
   }
 
@@ -12988,7 +12987,7 @@ onMounted(async () => {
   // Radio servers can state a made-up length, which the browser takes for a file's.
   // Shaka would then consider a live file ended, as it has no seek range.
   const isLiveStream = localPlayer.isLive.bind(localPlayer)
-  localPlayer.isLive = () => (props.isLive && props.format === 'legacy') || isLiveStream()
+  localPlayer.isLive = () => (props.isLive && props.isLiveDvrEnabled === false && props.format === 'legacy') || isLiveStream()
   if (props.twitchLiveRecording) {
     twitchLiveRewind.attach(localPlayer, videoElement)
     videoElement.addEventListener('timeupdate', twitchLiveRewind.handleTimeUpdate)

@@ -123,6 +123,7 @@
                 :channel-thumbnail="creatorAvatarUrl"
                 :thumbnail="thumbnail"
                 :is-live="source.isLive"
+                :is-live-dvr-enabled="source.isLive && !source.manifestSrc ? false : null"
                 :start-time="source.separateAudioUrl ? null : startTime"
                 :current-playback-rate="currentPlaybackRate"
                 :current-video-quality="currentVideoQuality"
