@@ -10,7 +10,7 @@
 
 <script setup>
 import { autoUpdate } from '@floating-ui/dom'
-import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 const props = defineProps({
   player: { type: Object, default: null }
@@ -123,16 +123,22 @@ function updateHole() {
   if (animations.size > 0) scheduleUpdate()
 }
 
-onMounted(() => {
-  mounted = true
+/**
+ * Observes what can move or clip the player. The player can mount after the
+ * overlay, so this runs again whenever it changes.
+ * @param {HTMLElement | null} player
+ */
+function observePlayer(player) {
+  resizeObserver?.disconnect()
+  mutationObserver?.disconnect()
+  stopLayoutShiftTracking?.()
+  stopLayoutShiftTracking = undefined
   resizeObserver = new ResizeObserver(scheduleUpdate)
-  for (let element = props.player; element; element = element.parentElement) {
-    resizeObserver.observe(element)
-  }
   // Classes and styles of the player, its ancestors and the navigation can
   // move or clip the player, or hide the navigation without a transition.
   mutationObserver = new MutationObserver(scheduleUpdate)
-  for (let element = props.player; element; element = element.parentElement) {
+  for (let element = player; element; element = element.parentElement) {
+    resizeObserver.observe(element)
     mutationObserver.observe(element, { attributes: true, attributeFilter: ['class', 'style'] })
   }
   for (const chrome of document.querySelectorAll('.topNav, .tabBar, .sideNav')) {
@@ -142,19 +148,27 @@ onMounted(() => {
   // Content added or removed elsewhere can move the player without changing
   // its size. An intersection observer on the player notices the move, so
   // unrelated updates such as live chat rows do not measure it again.
-  if (props.player) {
-    stopLayoutShiftTracking = autoUpdate(props.player, overlay.value, scheduleUpdate, {
+  if (player) {
+    stopLayoutShiftTracking = autoUpdate(player, overlay.value, scheduleUpdate, {
       ancestorScroll: false,
       ancestorResize: false,
       elementResize: false,
       layoutShift: true
     })
   }
+  scheduleUpdate()
+}
+
+onMounted(() => {
+  mounted = true
+  observePlayer(props.player)
   window.addEventListener('scroll', scheduleUpdate, true)
   window.addEventListener('resize', scheduleUpdate)
   document.addEventListener('transitionrun', trackAnimation, true)
   document.addEventListener('animationstart', trackAnimation, true)
-  scheduleUpdate()
+})
+watch(() => props.player, (player) => {
+  if (mounted) observePlayer(player)
 })
 onBeforeUnmount(() => {
   mounted = false
