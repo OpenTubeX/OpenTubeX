@@ -3498,6 +3498,7 @@ for (const supported of [true, false]) {
     assert.deepEqual(f.local.searchHistory.map(entry => entry.query), ['remote', 'local'])
     // Uploaded, so the next syncs share the removal through the server.
     assert.deepEqual(searchHistoryMarks.read(marksScope).removals, [])
+    assert.equal(searchHistoryMarks.read(searchHistoryMarksScope({ syncServerUrl: 'https://other.example', syncServerUsername: 'bob' }, null)).removals.length, 1)
     assert.deepEqual(Object.keys(uploads.commentPins), ['main:video:local', 'main:video:remote'])
     assert.deepEqual(f.local.commentPins.map(record => record._id).sort(), ['main:video:local', 'main:video:remote'])
   })
