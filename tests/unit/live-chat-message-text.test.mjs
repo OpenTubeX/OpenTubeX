@@ -25,13 +25,16 @@ function componentFunction(name, globals = {}) {
 
 const parseLiveChatMessage = componentFunction('parseLiveChatMessage')
 const isLiveChatAuthorVerified = componentFunction('isLiveChatAuthorVerified')
+const getLiveChatTranslationText = componentFunction('getLiveChatTranslationText')
 const parseLiveChatComment = componentFunction('parseLiveChatComment', {
+  getLiveChatTranslationText,
   isLiveChatAuthorVerified,
   parseLiveChatMessage,
   props: { channelId: 'channel-id' }
 })
 const parseLiveChatSuperChat = componentFunction('parseLiveChatSuperChat', {
   getRandomColorClass: () => 'color-class',
+  getLiveChatTranslationText,
   isLiveChatAuthorVerified,
   parseLiveChatMessage
 })

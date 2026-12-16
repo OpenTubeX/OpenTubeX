@@ -68,3 +68,25 @@
 .translationLanguageRemove:active:not(:disabled) {
   background-color: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
 }
+
+.translationModelsTotal {
+  color: var(--secondary-text-color);
+  font-size: 16px;
+}
+
+.translationModelArrow {
+  color: var(--secondary-text-color);
+  font-size: 16px;
+  margin-inline: 6px;
+  vertical-align: -2px;
+}
+
+/* The arrow points the way the text reads. */
+.translationModelArrow:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+.translationModelSize {
+  color: var(--secondary-text-color);
+  font-weight: 400;
+}

@@ -1,0 +1,188 @@
+import { computed, onScopeDispose, shallowReactive, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import store from '../store/index'
+import { normalizeYouTubeCaptionLanguageCode } from '../helpers/player/youtubeCaptionLanguages'
+import { showApiErrorToast, showToast } from '../helpers/utils'
+
+// Chats drop old messages, so translations past this many are forgotten too.
+const MAX_TRANSLATIONS = 500
+// A busy chat sends more than the device translates, so automatic translations
+// take the newest messages, a batch at a time, and skip what scrolled by.
+const MAX_QUEUED_MESSAGES = 40
+/** How many of the newest messages a chat offers for automatic translation */
+export const MAX_AUTOMATIC_CANDIDATES = MAX_QUEUED_MESSAGES
+const AUTOMATIC_BATCH_SIZE = 20
+const AUTOMATIC_BATCH_DELAY_MS = 500
+
+/**
+ * @typedef {{ status: 'loading' } | { status: 'shown' | 'hidden', text: string } | { status: 'none' }} ChatTranslation
+ *   `none` marks messages that automatic translation left as they are, such as
+ *   ones in the app language
+ */
+
+/**
+ * Translations of live chat messages, by message ID.
+ * @param {() => boolean} [isActive] whether the chat shows, which automatic translations wait for
+ */
+export function useChatTranslation(isActive = () => true) {
+  const { locale, t } = useI18n()
+
+  const enabled = computed(() => !!store.getters.getEnableLiveChatTranslations)
+  const automatic = computed(() => enabled.value && !!store.getters.getAutoTranslateLiveChat)
+  const targetLanguage = computed(() => normalizeYouTubeCaptionLanguageCode(locale.value))
+  const targetLanguageName = computed(() => {
+    const language = targetLanguage.value
+    return new Intl.DisplayNames([locale.value, 'en'], { type: 'language' }).of(language) ?? language
+  })
+
+  /** @type {Map<string, ChatTranslation>} */
+  const translations = shallowReactive(new Map())
+  /** @type {{ id: string, text: string }[]} */
+  let queue = []
+  /** Messages that are queued or being translated automatically */
+  const queuedIds = new Set()
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  let timer = null
+  let translating = false
+  let generation = 0
+  let disposed = false
+
+  /**
+   * @param {string} id
+   * @param {ChatTranslation} translation
+   */
+  function setTranslation(id, translation) {
+    translations.set(id, translation)
+    if (translations.size > MAX_TRANSLATIONS) translations.delete(translations.keys().next().value)
+  }
+
+  function clearQueue() {
+    queue = []
+    queuedIds.clear()
+  }
+
+  function reset() {
+    generation++
+    clearQueue()
+    translations.clear()
+  }
+
+  // Translations into another language are of no use anymore.
+  watch(targetLanguage, reset)
+  watch(automatic, (isAutomatic) => {
+    if (!isAutomatic) clearQueue()
+  })
+
+  /** Loaded on demand, as most chats are never translated. */
+  async function translate(texts, options) {
+    const { translateChatMessages } = await import('../helpers/translation/index')
+    return await translateChatMessages(texts, targetLanguage.value, options)
+  }
+
+  /**
+   * Shows or hides the translation of a message.
+   * @param {string} id
+   * @param {string} text the message without emotes
+   */
+  async function toggleTranslation(id, text) {
+    const current = translations.get(id)
+    if (current?.status === 'loading') return
+    if (current && 'text' in current) {
+      setTranslation(id, { status: current.status === 'shown' ? 'hidden' : 'shown', text: current.text })
+      return
+    }
+
+    const requestGeneration = generation
+    setTranslation(id, { status: 'loading' })
+    let result
+    try {
+      [result] = await translate([text])
+    } catch (error) {
+      result = error
+    }
+    if (disposed || requestGeneration !== generation) return
+
+    if (typeof result === 'string') {
+      setTranslation(id, { status: 'shown', text: result })
+      return
+    }
+    translations.delete(id)
+    if (result === null) {
+      showToast(t('Text Translation.Already In Language', { language: targetLanguageName.value }))
+    } else {
+      console.error(result)
+      showApiErrorToast(t('Text Translation.Translation failed'), result)
+    }
+  }
+
+  /**
+   * Translates a new message automatically, when the setting is on.
+   * @param {string} id
+   * @param {string} text the message without emotes
+   */
+  function translateAutomatically(id, text) {
+    if (!automatic.value || translations.has(id) || queuedIds.has(id) || text.trim() === '') return
+    queue.push({ id, text })
+    queuedIds.add(id)
+    if (queue.length > MAX_QUEUED_MESSAGES) {
+      for (const skipped of queue.splice(0, queue.length - MAX_QUEUED_MESSAGES)) queuedIds.delete(skipped.id)
+    }
+    scheduleBatch()
+  }
+
+  function scheduleBatch() {
+    if (timer !== null || translating || disposed) return
+    timer = setTimeout(runBatch, AUTOMATIC_BATCH_DELAY_MS)
+  }
+
+  async function runBatch() {
+    timer = null
+    if (disposed || queue.length === 0) return
+    // A hidden chat translates its newest messages once it shows again.
+    if (!isActive() || document.visibilityState === 'hidden') {
+      timer = setTimeout(runBatch, AUTOMATIC_BATCH_DELAY_MS * 4)
+      return
+    }
+
+    const batch = queue.splice(0, AUTOMATIC_BATCH_SIZE).filter(({ id }) => !translations.has(id))
+    if (batch.length === 0) {
+      scheduleBatch()
+      return
+    }
+
+    translating = true
+    const batchGeneration = generation
+    try {
+      const ignored = store.getters.getCommentTranslationIgnoredLanguages
+      const results = await translate(batch.map(({ text }) => text), { skippedLanguages: Array.isArray(ignored) ? ignored : [] })
+      if (disposed || batchGeneration !== generation) return
+      let failed = false
+      batch.forEach(({ id }, index) => {
+        const result = results[index]
+        // The user may have translated it by hand meanwhile.
+        if (translations.has(id)) return
+        if (typeof result === 'string') setTranslation(id, { status: 'shown', text: result })
+        else if (result === null) setTranslation(id, { status: 'none' })
+        else failed = true
+      })
+      // Messages that failed keep their Translate button.
+      if (failed) console.warn('Some chat messages could not be translated', results.find(result => result instanceof Error))
+    } catch (error) {
+      console.error('Automatic chat translation failed', error)
+    } finally {
+      translating = false
+      // Messages that failed stay marked, so a failing service isn't asked again for each of them.
+      if (batchGeneration === generation && queuedIds.size > MAX_TRANSLATIONS) queuedIds.clear()
+      if (queue.length > 0) scheduleBatch()
+    }
+  }
+
+  onScopeDispose(() => {
+    disposed = true
+    if (timer !== null) clearTimeout(timer)
+    clearQueue()
+  })
+
+  return { enabled, automatic, translations, targetLanguage, toggleTranslation, translateAutomatically }
+}

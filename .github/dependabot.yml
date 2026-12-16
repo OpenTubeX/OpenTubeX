@@ -75,6 +75,7 @@ updates:
       - dependency-name: "events"
       - dependency-name: "fflate"
       - dependency-name: "font-list"
+      - dependency-name: "fzstd"
       - dependency-name: "hast-util-from-html"
       - dependency-name: "hast-util-raw"
       - dependency-name: "jsdom"

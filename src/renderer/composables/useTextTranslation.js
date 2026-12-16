@@ -13,7 +13,8 @@ import { showApiErrorToast } from '../helpers/utils'
 export function useTextTranslationSettings(enabledGetter) {
   const { locale } = useI18n()
 
-  const enabled = computed(() => !!process.env.SUPPORTS_LOCAL_API && store.getters[enabledGetter])
+  // The device translates where YouTube's service is missing, such as in the web build.
+  const enabled = computed(() => !!store.getters[enabledGetter])
 
   const targetLanguage = computed(() => normalizeYouTubeCaptionLanguageCode(locale.value))
 
@@ -132,7 +133,7 @@ export function useTextTranslation(getText, enabledGetter, automaticGetter) {
     loading.value = true
     try {
       // Loaded on demand, as most pages never translate anything.
-      const { translateDescriptionText } = await import('../helpers/api/local')
+      const { translateDescriptionText } = await import('../helpers/translation/index')
       const text = await translateDescriptionText(source, language)
       translation.value = { source, language, text }
       // The text may have changed meanwhile, in which case the translation stays hidden.

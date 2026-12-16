@@ -898,6 +898,15 @@ Settings:
       Choose Language: Sprache auswählen
       Description: Texte in der App-Sprache sind bereits ausgeschlossen. Füge weitere Sprachen hinzu, die du verstehst. Auch nicht übersetzte Videotexte und automatische Synchronisationen verwenden diese Liste.
       Remove Language: Texte auf {language} wieder übersetzen
+      Enable Live Chat Translations: "Livechat-Übersetzungen aktivieren"
+      Auto-translate Live Chat: "Livechat automatisch übersetzen"
+      Translation Service: "Übersetzungsdienst"
+      YouTube: "YouTube"
+      On This Device: "Auf diesem Gerät"
+      Device Description: "Übersetzt, ohne Text irgendwohin zu senden, mit den Sprachmodellen von Mozilla. Das Modell einer Sprache wird von {host} heruntergeladen, wenn du diese Sprache zum ersten Mal übersetzt."
+      Language Models: "Heruntergeladene Sprachmodelle"
+      No Language Models: "Noch keine"
+      Delete Language Model: "Sprachmodell {source} nach {target} löschen"
     Current instance will be randomized on startup: Beim Start wird eine zufällige Instanz festgelegt
     No default instance has been set: Es wurde keine Standardinstanz festgelegt
     The currently set default instance is {instance}: Die aktuelle Standardinstanz ist {instance}
@@ -3384,6 +3393,10 @@ Video:
   Info panel source: 'Quelle: {source}'
   Expires: Läuft {time} ab
   Muted Duration: '{duration} stummgeschaltet'
+  Translate Chat Automatically: "Nachrichten automatisch übersetzen"
+  Translate Chat Message: "Nachricht übersetzen"
+  Show Original Chat Message: "Originalnachricht anzeigen"
+  Translating Chat Message: "Nachricht wird übersetzt"
 Playlist:
   #& About
   Close Playlist: Playlist schließen
@@ -5069,6 +5082,12 @@ Twitch Chat:
   Color Changed: "Dein Name hat jetzt die Farbe {color}."
   Color Failed: "Die Farbe deines Namens konnte nicht geändert werden: {error}"
   Characters Left: "Noch {count} Zeichen | Noch {count} Zeichen"
+  Translate Your Messages: "Deine Nachrichten übersetzen"
+  Stop Translating Your Messages: "Deine Nachrichten nicht mehr übersetzen"
+  Translate Into: "Übersetzen in"
+  Sends As: "Sendet:"
+  Translation Preview Hint: "Deine Nachrichten werden in dieser Sprache gesendet."
+  Translation Failed: "Deine Nachricht wurde nicht gesendet, weil sie nicht übersetzt werden konnte: {error}"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Twitch durchsuchen"
@@ -5080,3 +5099,7 @@ Twitch Page:
 Text Translation:
   Translating, please wait: Wird übersetzt, bitte warten
   Translation failed: Text konnte nicht übersetzt werden
+  Downloading Language Model: "Sprachmodell {source} nach {target} ({size}) wird von {host} heruntergeladen"
+  Language Not Available On Device: "{language} kann auf diesem Gerät nicht übersetzt werden"
+  Unknown Language: "Die Sprache dieses Textes ist unbekannt"
+  Already In Language: "Diese Nachricht ist bereits auf {language}"

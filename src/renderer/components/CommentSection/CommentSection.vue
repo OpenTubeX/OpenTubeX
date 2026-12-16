@@ -437,9 +437,9 @@ import {
   getLocalComments,
   getLocalTimedComments,
   parseLocalComment,
-  parseLocalSubscriberCount,
-  translateCommentText
+  parseLocalSubscriberCount
 } from '../../helpers/api/local'
+import { translateCommentText } from '../../helpers/translation/index'
 import { getRequestLanguage, parseInRequestLanguage, setRequestLanguage } from '../../helpers/youtube-text'
 import {
   getInvidiousCommunityPostCommentReplies,

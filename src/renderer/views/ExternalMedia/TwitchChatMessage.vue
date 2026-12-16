@@ -161,36 +161,87 @@
         decoding="async"
       >{{ part.image ? part.bits : part.text }}</span><template v-else>{{ part.text }}</template></template></bdi>
     </p>
-    <button
-      v-if="canReply"
-      type="button"
-      class="chatReplyButton"
-      :aria-label="t('Twitch Chat.Reply To', { name: item.message.name })"
-      :title="t('Twitch Chat.Reply To', { name: item.message.name })"
-      @click="emit('reply', item.message)"
+    <p
+      v-if="translation?.status === 'shown'"
+      class="chatTranslation"
+      dir="auto"
     >
       <FtIcon
-        :icon="['fas', 'reply']"
+        class="chatTranslationIcon"
+        :icon="['fas', 'language']"
         aria-hidden="true"
-      />
-    </button>
+      />{{ translation.text }}
+    </p>
+    <div
+      v-if="canReply || canTranslate"
+      class="chatActions"
+      :class="{ twoActions: canReply && canTranslate }"
+    >
+      <button
+        v-if="canTranslate"
+        type="button"
+        class="chatActionButton"
+        :class="{ active: translation?.status === 'shown' }"
+        :disabled="translation?.status === 'loading'"
+        :aria-busy="translation?.status === 'loading'"
+        :aria-label="translateLabel"
+        :title="translateLabel"
+        @click="emit('translate', item)"
+      >
+        <FtLoader
+          v-if="translation?.status === 'loading'"
+          inline
+          size="14px"
+          :label="translateLabel"
+          :tab-loading-indicator="false"
+        />
+        <FtIcon
+          v-else
+          :icon="['fas', 'language']"
+          aria-hidden="true"
+        />
+      </button>
+      <button
+        v-if="canReply"
+        type="button"
+        class="chatActionButton"
+        :aria-label="t('Twitch Chat.Reply To', { name: item.message.name })"
+        :title="t('Twitch Chat.Reply To', { name: item.message.name })"
+        @click="emit('reply', item.message)"
+      >
+        <FtIcon
+          :icon="['fas', 'reply']"
+          aria-hidden="true"
+        />
+      </button>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
-defineProps({
+import FtLoader from '../../components/FtLoader/FtLoader.vue'
+
+const props = defineProps({
   /** A message as TwitchChat renders it */
   item: { type: Object, required: true },
   canReply: { type: Boolean, default: false },
+  canTranslate: { type: Boolean, default: false },
+  /** @type {import('vue').PropType<import('../../composables/useChatTranslation').ChatTranslation | undefined>} */
+  translation: { type: Object, default: undefined },
   /** The thread that shows the message, null in the chat */
   threadId: { type: String, default: null }
 })
-const emit = defineEmits(['reply', 'open-thread', 'open-user'])
+const emit = defineEmits(['reply', 'translate', 'open-thread', 'open-user'])
 const { t } = useI18n()
+const translateLabel = computed(() => {
+  const status = props.translation?.status
+  if (status === 'loading') return t('Video.Translating Chat Message')
+  return status === 'shown' ? t('Video.Show Original Chat Message') : t('Video.Translate Chat Message')
+})
 /** A deleted message shows what it said once clicked. */
 const revealed = ref(false)
 

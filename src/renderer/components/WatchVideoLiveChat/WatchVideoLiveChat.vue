@@ -64,6 +64,13 @@
             :compact="true"
             @change="updateShowLiveChatTimestamps"
           />
+          <FtToggleSwitch
+            v-if="translationEnabled"
+            :label="t('Video.Translate Chat Automatically')"
+            :default-value="autoTranslateChat"
+            :compact="true"
+            @change="store.dispatch('updateAutoTranslateLiveChat', $event)"
+          />
           <FtRadioButton
             v-if="canFilter"
             :disabled="offline"
@@ -144,6 +151,13 @@
               :default-value="showLiveChatTimestamps"
               :compact="true"
               @change="updateShowLiveChatTimestamps"
+            />
+            <FtToggleSwitch
+              v-if="translationEnabled"
+              :label="t('Video.Translate Chat Automatically')"
+              :default-value="autoTranslateChat"
+              :compact="true"
+              @change="store.dispatch('updateAutoTranslateLiveChat', $event)"
             />
             <FtRadioButton
               v-if="canFilter"
@@ -302,7 +316,7 @@
             <div
               v-for="comment in comments"
               :key="comment.id"
-              v-memo="[comment.id, comment.deleted, revealedComments.has(comment.id), showLiveChatTimestamps]"
+              v-memo="[comment.id, comment.deleted, revealedComments.has(comment.id), showLiveChatTimestamps, translationEnabled, chatTranslations.get(comment.id)]"
               class="comment"
               :class="[comment.superChat ? `superChatMessage ${comment.superChat.colorClass}` : '', { deleted: comment.deleted }]"
             >
@@ -362,6 +376,17 @@
                   class="chatMessage"
                   dir="auto"
                 />
+                <p
+                  v-if="chatTranslations.get(comment.id)?.status === 'shown'"
+                  class="chatTranslation superChatTranslation"
+                  dir="auto"
+                >
+                  <FtIcon
+                    class="chatTranslationIcon"
+                    :icon="['fas', 'language']"
+                    aria-hidden="true"
+                  />{{ chatTranslations.get(comment.id).text }}
+                </p>
               </template>
               <template
                 v-else
@@ -429,7 +454,46 @@
                     class="chatMessage"
                   />
                 </p>
+                <p
+                  v-if="chatTranslations.get(comment.id)?.status === 'shown'"
+                  class="chatTranslation"
+                  dir="auto"
+                >
+                  <FtIcon
+                    class="chatTranslationIcon"
+                    :icon="['fas', 'language']"
+                    aria-hidden="true"
+                  />{{ chatTranslations.get(comment.id).text }}
+                </p>
               </template>
+              <div
+                v-if="translationEnabled && !comment.deleted && comment.translatable"
+                class="chatActions"
+              >
+                <button
+                  type="button"
+                  class="chatActionButton"
+                  :class="{ active: chatTranslations.get(comment.id)?.status === 'shown' }"
+                  :disabled="chatTranslations.get(comment.id)?.status === 'loading'"
+                  :aria-busy="chatTranslations.get(comment.id)?.status === 'loading'"
+                  :aria-label="getTranslateLabel(comment.id)"
+                  :title="getTranslateLabel(comment.id)"
+                  @click="toggleTranslation(comment.id, comment.translationText)"
+                >
+                  <FtLoader
+                    v-if="chatTranslations.get(comment.id)?.status === 'loading'"
+                    inline
+                    size="14px"
+                    :label="getTranslateLabel(comment.id)"
+                    :tab-loading-indicator="false"
+                  />
+                  <FtIcon
+                    v-else
+                    :icon="['fas', 'language']"
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -474,6 +538,7 @@ import FtRetryImage from '../FtRetryImage.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 import FtRadioButton from '../FtRadioButton/FtRadioButton.vue'
+import FtLoader from '../FtLoader/FtLoader.vue'
 import LiveChatSkeleton from '../LiveChatSkeleton/LiveChatSkeleton.vue'
 import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
 import { vSaferHtml } from '../../directives/vSaferHtml.js'
@@ -490,6 +555,8 @@ import { scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { usePanelSize } from '../../composables/usePanelSize'
 import { MAX_LIVE_CHAT_ROWS, useLiveChatList } from '../../composables/useLiveChatList'
+import { MAX_AUTOMATIC_CANDIDATES, useChatTranslation } from '../../composables/useChatTranslation'
+import { tabPresentedKey } from '../../tabs/TabContext'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import {
   createCoalescingPoller,
@@ -503,6 +570,7 @@ const autolinker = new Autolinker()
 const router = useRouter()
 
 const phonePanelHeader = inject('phonePanelHeader', null)
+const isTabPresented = inject(tabPresentedKey, null)
 const props = defineProps({
   offline: {
     type: Boolean,
@@ -612,6 +680,20 @@ function closeSettingsMenu(event) {
 const liveChatActionsRef = useTemplateRef('liveChatActionsRef')
 useScrollClamp(useTemplateRef('openedSuperChatRef'), useTemplateRef('openedSuperChatContentRef'))
 const comments = shallowReactive([])
+const {
+  enabled: translationEnabled,
+  automatic: autoTranslateChat,
+  translations: chatTranslations,
+  toggleTranslation,
+  translateAutomatically,
+} = useChatTranslation(() => isTabPresented?.value !== false)
+
+/** @param {string} id */
+function getTranslateLabel(id) {
+  const status = chatTranslations.get(id)?.status
+  if (status === 'loading') return t('Video.Translating Chat Message')
+  return status === 'shown' ? t('Video.Show Original Chat Message') : t('Video.Translate Chat Message')
+}
 const superChatComments = shallowReactive([])
 /** Expiry timers of the shown Super Chats, cleared with them. */
 const superChatTimers = new Set()
@@ -1158,10 +1240,13 @@ function parseLiveChatComment(comment) {
   /** @type {import('youtubei.js').YTNodes.LiveChatAuthorBadge | undefined} */
   const badge = comment.author.badges.find(badge => badge.is(YTNodes.LiveChatAuthorBadge) && badge.custom_thumbnail)
 
+  const translationText = getLiveChatTranslationText(comment.message)
   const parsedComment = {
     id: comment.id,
     timestampText: formatLiveChatTimestamp(comment),
     message: parseLiveChatMessage(comment.message),
+    translationText,
+    translatable: /\p{L}/u.test(translationText),
     author: {
       id: comment.author.id,
       name: comment.author.name,
@@ -1187,10 +1272,13 @@ function parseLiveChatComment(comment) {
  * @param {import('youtubei.js').YTNodes.LiveChatPaidMessage} superChat
  */
 function parseLiveChatSuperChat(superChat) {
+  const translationText = getLiveChatTranslationText(superChat.message)
   const parsedComment = {
     id: superChat.id,
     timestampText: formatLiveChatTimestamp(superChat),
     message: parseLiveChatMessage(superChat.message),
+    translationText,
+    translatable: /\p{L}/u.test(translationText),
     author: {
       id: superChat.author.id,
       name: superChat.author.name,
@@ -1204,6 +1292,15 @@ function parseLiveChatSuperChat(superChat) {
   }
 
   return parsedComment
+}
+
+/**
+ * The words of a message, without its emoji, to translate.
+ * @param {{ runs?: { text?: string, emoji?: unknown }[], text?: string }} message
+ */
+function getLiveChatTranslationText(message) {
+  if (!message.runs) return message.text ?? ''
+  return message.runs.map(run => run.emoji ? ' ' : run.text ?? '').join('').replaceAll(/\s+/g, ' ').trim()
 }
 
 function parseLiveChatMessage(message) {
@@ -1273,6 +1370,11 @@ function deliverComments(batch, { recordSuperChats = true } = {}) {
 function pushComments(batch) {
   const stayAtEnd = liveChatList.stayAtEnd
   comments.push(...batch)
+  if (autoTranslateChat.value) {
+    for (const comment of batch.slice(-MAX_AUTOMATIC_CANDIDATES)) {
+      if (comment.translatable) translateAutomatically(comment.id, comment.translationText)
+    }
+  }
 
   // Trim before re-anchoring so the anchored scrollTop cannot point past
   // messages that were just removed from the top.

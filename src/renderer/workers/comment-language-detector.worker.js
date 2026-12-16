@@ -1,11 +1,15 @@
 import { eld } from 'eld/extrasmall'
 
-import { detectCommentTranslationAvailability, detectUnreadableText } from '../helpers/comment-language-detection.js'
+import { detectCommentTranslationAvailability, detectTextLanguage, detectUnreadableText } from '../helpers/comment-language-detection.js'
 
 globalThis.addEventListener('message', ({ data }) => {
-  const { id, text, targetLanguage, ignoredLanguages, readableLanguages } = data
+  const { id, text, targetLanguage, ignoredLanguages, readableLanguages, detectLanguage } = data
 
   try {
+    if (detectLanguage) {
+      globalThis.postMessage({ id, language: detectTextLanguage(eld, text) })
+      return
+    }
     globalThis.postMessage({
       id,
       available: readableLanguages

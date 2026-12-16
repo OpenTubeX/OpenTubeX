@@ -14,8 +14,8 @@ export function shouldUseSubtitleCookies(url, getters) {
  * @param {string} targetLanguage
  * @returns {Promise<string>}
  */
-async function translateWithYouTube(text, targetLanguage) {
-  const { translateLines } = await import('../api/local.js')
+async function translateWithService(text, targetLanguage) {
+  const { translateLines } = await import('../translation/index.js')
   return await translateLines(text, targetLanguage)
 }
 
@@ -26,7 +26,7 @@ async function translateWithYouTube(text, targetLanguage) {
  * @param {(text: string, targetLanguage: string) => Promise<string>} [translate]
  * @returns {Promise<string>}
  */
-export async function getSubtitleRequestUrl(url, getters, bridge, translate = translateWithYouTube) {
+export async function getSubtitleRequestUrl(url, getters, bridge, translate = translateWithService) {
   const translationLanguage = getCaptionTranslationLanguage(url)
   try {
     const authenticatedUrl = await getAuthenticatedSubtitleUrl(url, getters, bridge)

@@ -322,6 +322,7 @@
 
 .comment {
   contain: layout style;
+  position: relative;
   inline-size: 100%;
   min-inline-size: 0;
   padding-block: 5px 7px;
@@ -663,4 +664,81 @@
 .sidebarLiveChat .liveChatComments {
   flex: 1 1 auto;
   min-block-size: 0;
+}
+
+/* The translation shows under the message, in the message's column. */
+.chatTranslation {
+  grid-column: 2;
+  margin-block: 0 2px;
+  color: var(--secondary-text-color);
+  font-size: 12px;
+  overflow-wrap: break-word;
+}
+
+.superChatTranslation {
+  margin: 0;
+  padding-block: 0 8px;
+  padding-inline: 16px;
+  color: inherit;
+  opacity: 0.8;
+}
+
+.chatTranslationIcon {
+  margin-inline-end: 4px;
+  vertical-align: -2px;
+}
+
+.chatActions {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 0;
+  display: flex;
+  border-radius: var(--shape-corner-small);
+  background-color: var(--card-bg-color);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+  opacity: 0;
+}
+
+.chatActionButton {
+  display: grid;
+  place-items: center;
+  block-size: 26px;
+  inline-size: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--shape-corner-small);
+  background: none;
+  color: var(--primary-text-color);
+  cursor: pointer;
+}
+
+.chatActionButton:hover {
+  background-color: var(--side-nav-hover-color);
+}
+
+.chatActionButton.active {
+  color: var(--accent-color);
+}
+
+.chatActionButton:disabled {
+  cursor: progress;
+}
+
+.chatActions:focus-within,
+.chatActions:has(.chatActionButton:disabled),
+.comment:hover > .chatActions {
+  opacity: 1;
+}
+
+/* Without hovering, the button always shows, beside the message. */
+@media (hover: none) {
+  .comment:has(> .chatActions) {
+    padding-inline-end: 30px;
+  }
+
+  .chatActions {
+    box-shadow: none;
+    background: none;
+    opacity: 0.7;
+  }
 }

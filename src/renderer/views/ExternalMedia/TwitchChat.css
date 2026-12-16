@@ -175,6 +175,56 @@
   font-weight: 600;
 }
 
+/* Like the reply bar, what the message box sends in the chosen language:
+   the language and the close button in a row, and the preview below the language. */
+.twitchChatTranslateBar {
+  display: grid;
+  grid-template-areas:
+    'icon language close'
+    '. preview preview';
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  align-items: center;
+  padding-inline-start: 6px;
+  border-inline-start: 3px solid var(--accent-color);
+  color: var(--secondary-text-color);
+  font-size: 0.8125rem;
+}
+
+.twitchChatTranslateIcon {
+  grid-area: icon;
+}
+
+.twitchChatTranslateLanguage {
+  grid-area: language;
+  justify-self: start;
+  max-inline-size: 100%;
+  margin-block: 0;
+}
+
+/* As compact as the chat's other controls */
+.twitchChatTranslateLanguage :deep(.select-text) {
+  block-size: 36px;
+  padding-block: 2px;
+  font-size: 0.875rem;
+}
+
+.twitchChatTranslateBar > .liveChatActionButton {
+  grid-area: close;
+}
+
+.twitchChatTranslatePreview {
+  grid-area: preview;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.twitchChatTranslatePreviewLabel {
+  margin-inline-end: 4px;
+  color: var(--primary-text-color);
+  font-weight: 600;
+}
+
 /* Opens above the message box, which is at the bottom of the chat. */
 .twitchChatSuggestions {
   position: absolute;

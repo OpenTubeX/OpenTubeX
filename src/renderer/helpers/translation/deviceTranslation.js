@@ -1,0 +1,208 @@
+import { ref } from 'vue'
+
+import i18n from '../../i18n/index'
+import { formatBytes } from '../fileSize'
+import { showToast } from '../utils'
+import { DOWNLOAD_HOST, ENGINE_MAJOR_VERSION, getCatalog, getDirectionKey, MODEL_MAJOR_VERSION } from './catalog'
+import { getTranslationSteps, toModelLanguage } from './languages'
+import {
+  deleteStoredEngine,
+  deleteStoredModel,
+  getStoredEngine,
+  getStoredModelVersion,
+  listStoredModels,
+} from './modelStorage'
+
+// Loaded models take more than 100 MB, which the worker frees when it stops.
+const IDLE_TIMEOUT_MS = 60_000
+
+/** Changes whenever a model is downloaded or deleted, for lists of the stored models to reload. */
+export const storedModelsVersion = ref(0)
+
+/** @type {Worker | null} */
+let worker = null
+let nextRequestId = 0
+/** @type {Map<number, { resolve: (value: any) => void, reject: (error: Error) => void, onProgress?: (progress: { loaded: number, total: number }) => void }>} */
+const pendingRequests = new Map()
+/** @type {ReturnType<typeof setTimeout> | null} */
+let idleTimer = null
+/** @type {Map<string, Promise<void>>} */
+const runningDownloads = new Map()
+
+function getWorker() {
+  if (idleTimer !== null) {
+    clearTimeout(idleTimer)
+    idleTimer = null
+  }
+  if (worker) return worker
+
+  worker = new Worker(new URL('../../workers/translation.worker.js', import.meta.url), { type: 'module' })
+  worker.addEventListener('message', ({ data }) => {
+    const pending = pendingRequests.get(data.id)
+    if (!pending) return
+    if (data.progress) {
+      pending.onProgress?.(data.progress)
+      return
+    }
+
+    pendingRequests.delete(data.id)
+    if (data.error) pending.reject(new Error(data.error))
+    else pending.resolve(data.result)
+    scheduleIdleStop()
+  })
+  worker.addEventListener('error', (event) => {
+    stopWorker(new Error(event.message || 'The translation engine failed'))
+  })
+  return worker
+}
+
+/**
+ * @param {Error} error
+ */
+function stopWorker(error) {
+  worker?.terminate()
+  worker = null
+  for (const { reject } of pendingRequests.values()) reject(error)
+  pendingRequests.clear()
+}
+
+function scheduleIdleStop() {
+  if (pendingRequests.size > 0 || idleTimer !== null) return
+  idleTimer = setTimeout(() => {
+    idleTimer = null
+    if (pendingRequests.size === 0) stopWorker(new Error('The translation engine stopped'))
+  }, IDLE_TIMEOUT_MS)
+}
+
+/**
+ * @param {object} message
+ * @param {(progress: { loaded: number, total: number }) => void} [onProgress]
+ * @returns {Promise<any>}
+ */
+function request(message, onProgress) {
+  const id = ++nextRequestId
+  const target = getWorker()
+  return new Promise((resolve, reject) => {
+    pendingRequests.set(id, { resolve, reject, onProgress })
+    target.postMessage({ id, ...message })
+  })
+}
+
+/**
+ * @param {string} language
+ */
+function getLanguageName(language) {
+  const locale = i18n.global.locale.value
+  try {
+    return new Intl.DisplayNames([locale, 'en'], { type: 'language' }).of(language) ?? language
+  } catch {
+    return language
+  }
+}
+
+/**
+ * @param {string | null} version
+ * @param {number} major
+ */
+function hasMajorVersion(version, major) {
+  return version !== null && Number.parseInt(version, 10) === major
+}
+
+/**
+ * Runs a download once, however many translations wait for it.
+ * @param {string} key
+ * @param {() => Promise<void>} start
+ */
+function runDownload(key, start) {
+  let download = runningDownloads.get(key)
+  if (!download) {
+    download = start().finally(() => {
+      runningDownloads.delete(key)
+      storedModelsVersion.value++
+    })
+    runningDownloads.set(key, download)
+  }
+  return download
+}
+
+async function ensureEngine() {
+  if (hasMajorVersion((await getStoredEngine())?.version ?? null, ENGINE_MAJOR_VERSION)) return
+
+  await runDownload('engine', async () => {
+    const { engine } = await getCatalog()
+    await request({ type: 'download-engine', file: engine.file, version: engine.version })
+  })
+}
+
+/**
+ * @param {string} sourceLanguage
+ * @param {string} targetLanguage
+ */
+async function ensureModel(sourceLanguage, targetLanguage) {
+  const key = getDirectionKey(sourceLanguage, targetLanguage)
+  if (hasMajorVersion(await getStoredModelVersion(key), MODEL_MAJOR_VERSION)) return
+
+  await runDownload(key, async () => {
+    const { models } = await getCatalog()
+    const model = models.get(key)
+    if (!model) {
+      const missing = sourceLanguage === 'en' ? targetLanguage : sourceLanguage
+      throw new Error(i18n.global.t('Text Translation.Language Not Available On Device', { language: getLanguageName(missing) }))
+    }
+
+    const size = Object.values(model.files).reduce((sum, file) => sum + file.size, 0)
+    showToast({
+      message: i18n.global.t('Text Translation.Downloading Language Model', {
+        source: getLanguageName(sourceLanguage),
+        target: getLanguageName(targetLanguage),
+        size: formatBytes(size),
+        host: DOWNLOAD_HOST,
+      }),
+      icon: ['fas', 'download'],
+    })
+    await request({ type: 'download-model', key, model })
+  })
+}
+
+/**
+ * Translates texts on this device, downloading the engine and the models it
+ * needs first.
+ * @param {string[]} texts each translated on its own
+ * @param {string} sourceLanguage any language code, such as a detected one
+ * @param {string} targetLanguage any language code, such as the app locale
+ * @returns {Promise<string[]>}
+ */
+export async function translateOnDevice(texts, sourceLanguage, targetLanguage) {
+  const source = toModelLanguage(sourceLanguage, texts.join('\n'))
+  const target = toModelLanguage(targetLanguage)
+  if (source === '' || target === '') throw new Error(i18n.global.t('Text Translation.Unknown Language'))
+
+  const steps = getTranslationSteps(source, target)
+  if (steps.length === 0) return texts
+
+  await ensureEngine()
+  for (const [from, to] of steps) await ensureModel(from, to)
+  return await request({ type: 'translate', keys: steps.map(([from, to]) => getDirectionKey(from, to)), texts })
+}
+
+/**
+ * @returns {Promise<{ models: import('./modelStorage').StoredModel[], engineSize: number }>}
+ */
+export async function getStoredTranslationFiles() {
+  const [models, engine] = await Promise.all([listStoredModels(), getStoredEngine()])
+  return { models, engineSize: engine?.size ?? 0 }
+}
+
+/**
+ * Deletes a model, and the engine with the last one.
+ * @param {string} key
+ */
+export async function deleteTranslationModel(key) {
+  if (worker) await request({ type: 'unload', key })
+  await deleteStoredModel(key)
+  if (pendingRequests.size === 0 && runningDownloads.size === 0 && (await listStoredModels()).length === 0) {
+    stopWorker(new Error('The translation engine stopped'))
+    await deleteStoredEngine()
+  }
+  storedModelsVersion.value++
+}
