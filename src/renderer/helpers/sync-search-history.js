@@ -1,5 +1,6 @@
 // @ts-check
 import { getSearchHistoryEntryKeyFromEntry, normalizeSearchHistoryEntry } from '../../search-history.js'
+import { withLock } from './locks.js'
 
 /**
  * A synced search. Devices give the same search their own `_id`, so the
@@ -195,15 +196,20 @@ export function createSearchHistorySyncMarks(storage) {
   }
 
   /**
+   * Other windows change the marks too, so changes read and write them while
+   * holding a lock all windows share.
    * @param {string | null} scope
    * @param {(marks: SearchHistorySyncMarks) => SearchHistorySyncMarks} update
+   * @returns {Promise<void>}
    */
-  function update(scope, update) {
-    const all = readAll()
-    const next = update(read(scope))
-    if (next.removals.length === 0 && next.clearedAt === 0) delete all[scopeKey(scope)]
-    else all[scopeKey(scope)] = next
-    writeAll(all)
+  async function update(scope, update) {
+    await withLock(MARKS_STORAGE_KEY, () => {
+      const all = readAll()
+      const next = update(read(scope))
+      if (next.removals.length === 0 && next.clearedAt === 0) delete all[scopeKey(scope)]
+      else all[scopeKey(scope)] = next
+      writeAll(all)
+    })
   }
 
   return {
@@ -215,7 +221,7 @@ export function createSearchHistorySyncMarks(storage) {
      * @param {number} [at]
      */
     remove(scope, key, at = Date.now()) {
-      update(scope, marks => ({ ...marks, removals: [...marks.removals.filter(removal => removal.key !== key), { key, at }] }))
+      return update(scope, marks => ({ ...marks, removals: [...marks.removals.filter(removal => removal.key !== key), { key, at }] }))
     },
 
     /**
@@ -224,7 +230,7 @@ export function createSearchHistorySyncMarks(storage) {
      * @param {number} [at]
      */
     clear(scope, at = Date.now()) {
-      update(scope, marks => ({ removals: marks.removals.filter(removal => removal.at > at), clearedAt: Math.max(marks.clearedAt, at) }))
+      return update(scope, marks => ({ removals: marks.removals.filter(removal => removal.at > at), clearedAt: Math.max(marks.clearedAt, at) }))
     },
 
     /**
@@ -234,7 +240,7 @@ export function createSearchHistorySyncMarks(storage) {
      */
     forget(scope, sent) {
       const sentAt = new Map(sent.removals.map(removal => [removal.key, removal.at]))
-      update(scope, marks => ({
+      return update(scope, marks => ({
         removals: marks.removals.filter(removal => removal.at > (sentAt.get(removal.key) ?? 0)),
         clearedAt: marks.clearedAt > sent.clearedAt ? marks.clearedAt : 0,
       }))

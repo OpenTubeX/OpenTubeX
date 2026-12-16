@@ -115,10 +115,11 @@ const actions = {
   async removeSearchHistoryEntry({ commit, rootGetters, state }, _id) {
     const entry = state.searchHistoryEntries.find(entry => entry._id === _id)
     // Sync removes it on the other devices too.
-    if (entry && rootGetters.getSyncServerSyncSearchHistory) {
-      searchHistorySyncMarks.remove(getDataScope(), getSearchHistoryEntryKeyFromEntry(entry))
-    }
+    const scope = getDataScope()
     try {
+      if (entry && rootGetters.getSyncServerSyncSearchHistory) {
+        await searchHistorySyncMarks.remove(scope, getSearchHistoryEntryKeyFromEntry(entry))
+      }
       await DBSearchHistoryHandlers.delete(_id)
       commit('removeSearchHistoryEntryFromList', _id)
     } catch (errMessage) {
@@ -127,8 +128,9 @@ const actions = {
   },
 
   async removeAllSearchHistoryEntries({ commit, rootGetters }) {
-    if (rootGetters.getSyncServerSyncSearchHistory) searchHistorySyncMarks.clear(getDataScope())
+    const scope = getDataScope()
     try {
+      if (rootGetters.getSyncServerSyncSearchHistory) await searchHistorySyncMarks.clear(scope)
       await DBSearchHistoryHandlers.deleteAll()
       commit('setSearchHistoryEntries', [])
       return true

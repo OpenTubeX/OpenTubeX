@@ -49,7 +49,7 @@ function createDevice(t, server) {
     async sync(cutoff = null) {
       const { sent } = await syncSearchHistory(client, store, { dataScope: null, cutoff, marks, handlers })
       // The upload succeeded, see `persistUploaded`
-      marks.forget(null, sent)
+      await marks.forget(null, sent)
     },
     async queries() {
       return (await handlers.find()).map(entry => entry.query)
@@ -104,20 +104,20 @@ test('devices that hold different copies of the same use merge them alike', () =
   assert.equal(mergeSearchHistorySync([{ entries: [link] }, phone]).entries[0].title, 'Phone title')
 })
 
-test('removal marks stay until a sync uploaded them, and ones made meanwhile stay too', () => {
+test('removal marks stay until a sync uploaded them, and ones made meanwhile stay too', async () => {
   const marks = createSearchHistorySyncMarks(memoryStorage())
-  marks.remove('profile', key('first'), 10)
-  marks.remove(null, key('shared'), 10)
+  await marks.remove('profile', key('first'), 10)
+  await marks.remove(null, key('shared'), 10)
   const sent = marks.read('profile')
-  marks.remove('profile', key('second'), 20)
-  marks.remove('profile', key('first'), 30)
-  marks.forget('profile', sent)
+  await marks.remove('profile', key('second'), 20)
+  await marks.remove('profile', key('first'), 30)
+  await marks.forget('profile', sent)
   assert.deepEqual(marks.read('profile'), { removals: [{ key: key('first'), at: 30 }, { key: key('second'), at: 20 }], clearedAt: 0 })
   assert.deepEqual(marks.read(null).removals, [{ key: key('shared'), at: 10 }])
 
-  marks.clear('profile', 25)
+  await marks.clear('profile', 25)
   assert.deepEqual(marks.read('profile'), { removals: [{ key: key('first'), at: 30 }], clearedAt: 25 })
-  marks.forget('profile', marks.read('profile'))
+  await marks.forget('profile', marks.read('profile'))
   assert.deepEqual(marks.read('profile'), { removals: [], clearedAt: 0 })
 })
 
@@ -140,7 +140,7 @@ test('searches, removals, and clears sync between devices without bringing remov
   const [shared] = (await laptop.handlers.find()).filter(entry => entry.query === 'shared search')
   const [phoneSearch] = (await laptop.handlers.find()).filter(entry => entry.query === 'phone search')
   for (const entry of [shared, phoneSearch]) {
-    laptop.marks.remove(null, getSearchHistoryEntryKeyFromEntry(entry), now)
+    await laptop.marks.remove(null, getSearchHistoryEntryKeyFromEntry(entry), now)
     await laptop.handlers.delete(entry._id)
   }
   await phone.handlers.upsert({ query: 'shared search', lastUpdatedAt: now + 1000 })
@@ -154,7 +154,7 @@ test('searches, removals, and clears sync between devices without bringing remov
   assert.equal(await phone.handlers.upsert({ query: 'phone search', lastUpdatedAt: now - 3000 }), null)
 
   // Clearing on the phone clears the laptop, which keeps a search made after the clear.
-  phone.marks.clear(null, now + 2000)
+  await phone.marks.clear(null, now + 2000)
   await phone.handlers.deleteAll()
   await laptop.handlers.upsert({ query: 'after the clear', lastUpdatedAt: now + 3000 })
   await phone.sync()

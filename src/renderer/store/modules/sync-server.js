@@ -1313,7 +1313,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
             if (collection === 'separateProfiles') uploadedSeparateProfiles = data
             if (collection === 'watchStats') await persistUploadedWatchStatsReset(data, store, dataScope)
             if (collection === 'history') await persistUploadedHistoryRepairs(data, store)
-            if (collection === 'searchHistory' && searchHistorySentMarks) searchHistorySyncMarks.forget(dataScope, searchHistorySentMarks)
+            if (collection === 'searchHistory' && searchHistorySentMarks) await searchHistorySyncMarks.forget(dataScope, searchHistorySentMarks)
           }
           // Untouched collections are still the downloaded value, and history
           // merges only write changed entries. Sending a collection to a worker

@@ -3452,7 +3452,7 @@ for (const supported of [true, false]) {
     const now = Date.now()
     const key = query => getSearchHistoryEntryKey(query)
     const searchHistoryMarks = createSearchHistorySyncMarks(null)
-    searchHistoryMarks.remove(null, key('removed'), now - 1)
+    await searchHistoryMarks.remove(null, key('removed'), now - 1)
     const remote = {
       searchHistory: { entries: [{ query: 'remote', lastUpdatedAt: now - 3 }, { query: 'removed', lastUpdatedAt: now - 10 }], removals: [], clearedAt: 0 },
       commentPins: { 'main:video:remote': { commentIds: ['remote'], commentSnapshots: [], updatedAt: now - 4 } },
