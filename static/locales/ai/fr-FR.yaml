@@ -3401,6 +3401,10 @@ Search Bar:
   Use Suggestion: Utiliser la suggestion
   Video Link: "Vidéo: {title}"
   Channel Link: "Chaîne: {title}"
+  Open in New Tabs: Ouvrir dans de nouveaux onglets
+  Videos Added to Queue: '{count} vidéo ajoutée à la file d’attente | {count} de vidéos ajoutées à la file d’attente | {count} vidéos ajoutées à la file d’attente'
+  Videos Failed to Load: '{count} vidéo n’a pas pu être chargée et a été ignorée | {count} de vidéos n’ont pas pu être chargées et ont été ignorées | {count} vidéos n’ont pas pu être chargées et ont été ignorées'
+  Opened Videos in Background Tabs: '{count} vidéo ouverte dans un onglet en arrière-plan | {count} de vidéos ouvertes dans des onglets en arrière-plan | {count} vidéos ouvertes dans des onglets en arrière-plan'
 
 Native Permissions:
   Local Network Denied: "L’autorisation d’accès aux appareils à proximité a été refusée."

@@ -3446,6 +3446,10 @@ Search Bar:
   Use Suggestion: Nota tillögu
   Video Link: "Myndskeið: {title}"
   Channel Link: "Rás: {title}"
+  Open in New Tabs: Opna í nýjum flipum
+  Videos Added to Queue: '{count} myndskeiði bætt í biðröð | {count} myndskeiðum bætt í biðröð'
+  Videos Failed to Load: 'Ekki tókst að hlaða {count} myndskeiði og því var sleppt | Ekki tókst að hlaða {count} myndskeiðum og þeim var sleppt'
+  Opened Videos in Background Tabs: '{count} myndskeið opnað í bakgrunnsflipa | {count} myndskeið opnuð í bakgrunnsflipum'
 
 Native Permissions:
   Local Network Denied: "Leyfi fyrir nálæg tæki var hafnað."

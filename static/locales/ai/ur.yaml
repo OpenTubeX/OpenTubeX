@@ -101,6 +101,10 @@ Search Bar:
   Search: تلاش کریں
   Video Link: "ویڈیو: {title}"
   Channel Link: "چینل: {title}"
+  Open in New Tabs: نئے ٹیبز میں کھولیں
+  Videos Added to Queue: '{count} ویڈیو قطار میں شامل کر دی گئی | {count} ویڈیوز قطار میں شامل کر دی گئیں'
+  Videos Failed to Load: '{count} ویڈیو لوڈ نہیں ہو سکی اور چھوڑ دی گئی | {count} ویڈیوز لوڈ نہیں ہو سکیں اور چھوڑ دی گئیں'
+  Opened Videos in Background Tabs: '{count} ویڈیو پس منظر کے ٹیب میں کھولی گئی | {count} ویڈیوز پس منظر کے ٹیبز میں کھولی گئیں'
 Search Listing:
   Label:
     Members Only: صرف ممبران کے لیے

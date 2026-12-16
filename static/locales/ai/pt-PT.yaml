@@ -3327,6 +3327,10 @@ Search Bar:
   Search: Pesquisar
   Video Link: "Vídeo: {title}"
   Channel Link: "Canal: {title}"
+  Open in New Tabs: Abrir em novos separadores
+  Videos Added to Queue: '{count} vídeo adicionado à fila | {count} de vídeos adicionados à fila | {count} vídeos adicionados à fila'
+  Videos Failed to Load: 'Não foi possível carregar {count} vídeo, que foi omitido | Não foi possível carregar {count} de vídeos, que foram omitidos | Não foi possível carregar {count} vídeos, que foram omitidos'
+  Opened Videos in Background Tabs: '{count} vídeo aberto num separador em segundo plano | {count} de vídeos abertos em separadores em segundo plano | {count} vídeos abertos em separadores em segundo plano'
 Theme Discovery:
   Discover Themes: "Descobrir temas"
   Refresh: "Recarregar"

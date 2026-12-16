@@ -173,6 +173,10 @@ Search Bar:
   Search: Search
   Video Link: "Video: {title}"
   Channel Link: "Channel: {title}"
+  Open in New Tabs: Open in New Tabs
+  Videos Added to Queue: '{count} video added to queue | {count} videos added to queue'
+  Videos Failed to Load: '{count} video could not be loaded and was left out | {count} videos could not be loaded and were left out'
+  Opened Videos in Background Tabs: 'Opened {count} video in a background tab | Opened {count} videos in background tabs'
 Search character limit: Search query is over the {searchCharacterLimit} character limit
 Search Listing:
   Label:

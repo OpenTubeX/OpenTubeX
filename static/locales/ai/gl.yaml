@@ -3390,6 +3390,10 @@ Search Bar:
   Search: Buscar
   Video Link: "Vídeo: {title}"
   Channel Link: "Canle: {title}"
+  Open in New Tabs: Abrir en novas lapelas
+  Videos Added to Queue: 'Engadiuse {count} vídeo á cola | Engadíronse {count} vídeos á cola'
+  Videos Failed to Load: 'Non se puido cargar {count} vídeo e omitiuse | Non se puideron cargar {count} vídeos e omitíronse'
+  Opened Videos in Background Tabs: 'Abriuse {count} vídeo nunha lapela en segundo plano | Abríronse {count} vídeos en lapelas en segundo plano'
 Theme Discovery:
   Discover Themes: "Descubrir temas"
   Refresh: "Actualizar"

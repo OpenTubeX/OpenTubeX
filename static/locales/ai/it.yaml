@@ -3430,6 +3430,10 @@ Search Bar:
   Use Suggestion: Usa suggerimento
   Video Link: "Video: {title}"
   Channel Link: "Canale: {title}"
+  Open in New Tabs: Apri in nuove schede
+  Videos Added to Queue: '{count} video aggiunto alla coda | {count} di video aggiunti alla coda | {count} video aggiunti alla coda'
+  Videos Failed to Load: 'Impossibile caricare {count} video, che è stato escluso | Impossibile caricare {count} di video, che sono stati esclusi | Impossibile caricare {count} video, che sono stati esclusi'
+  Opened Videos in Background Tabs: '{count} video aperto in una scheda in background | {count} di video aperti in schede in background | {count} video aperti in schede in background'
 
 Native Permissions:
   Local Network Denied: "L’autorizzazione per i dispositivi nelle vicinanze è stata negata."

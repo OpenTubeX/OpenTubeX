@@ -3431,6 +3431,10 @@ Search Bar:
   Use Suggestion: Javaslat használata
   Video Link: "Videó: {title}"
   Channel Link: "Csatorna: {title}"
+  Open in New Tabs: Megnyitás új lapokon
+  Videos Added to Queue: '{count} videó hozzáadva a lejátszási sorhoz | {count} videó hozzáadva a lejátszási sorhoz'
+  Videos Failed to Load: '{count} videót nem sikerült betölteni, ezért kimaradt | {count} videót nem sikerült betölteni, ezért kimaradtak'
+  Opened Videos in Background Tabs: '{count} videó megnyitva háttérlapon | {count} videó megnyitva háttérlapokon'
 
 Native Permissions:
   Local Network Denied: "A közeli eszközök engedélye megtagadva."

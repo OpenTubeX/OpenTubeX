@@ -3430,6 +3430,10 @@ Search Bar:
   Use Suggestion: Öneriyi kullan
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Yeni sekmelerde aç
+  Videos Added to Queue: '{count} video sıraya eklendi | {count} video sıraya eklendi'
+  Videos Failed to Load: '{count} video yüklenemedi ve dışarıda bırakıldı | {count} video yüklenemedi ve dışarıda bırakıldı'
+  Opened Videos in Background Tabs: '{count} video arka plan sekmesinde açıldı | {count} video arka plan sekmelerinde açıldı'
 
 Native Permissions:
   Local Network Denied: "Yakındaki cihazlar izni reddedildi."

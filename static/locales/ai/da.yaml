@@ -3422,6 +3422,10 @@ Search Bar:
   Search: Søg
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Åbn i nye faner
+  Videos Added to Queue: '{count} video føjet til køen | {count} videoer føjet til køen'
+  Videos Failed to Load: '{count} video kunne ikke indlæses og blev udeladt | {count} videoer kunne ikke indlæses og blev udeladt'
+  Opened Videos in Background Tabs: '{count} video åbnet i en baggrundsfane | {count} videoer åbnet i baggrundsfaner'
 Theme Discovery:
   Discover Themes: "Find temaer"
   Refresh: "Opdater"

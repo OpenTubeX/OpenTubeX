@@ -3343,6 +3343,10 @@ Search Bar:
   Use Suggestion: Dùng gợi ý
   Video Link: "Video: {title}"
   Channel Link: "Kênh: {title}"
+  Open in New Tabs: Mở trong các thẻ mới
+  Videos Added to Queue: 'Đã thêm {count} video vào hàng đợi'
+  Videos Failed to Load: 'Không thể tải {count} video nên đã bỏ qua'
+  Opened Videos in Background Tabs: 'Đã mở {count} video trong các thẻ nền'
 Theme Discovery:
   Discover Themes: "Khám phá giao diện"
   Refresh: "Làm mới"

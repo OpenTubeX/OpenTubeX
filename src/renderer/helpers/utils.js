@@ -477,7 +477,8 @@ export function isUnloadedBackgroundTabClick(event) {
  * @param {boolean} [params.doCreateNewWindow] set to true to open a new window (Shift+click)
  * @param {boolean} [params.doCreateNewTab] set to true to open in a new tab (Ctrl/Cmd+click or middle-click)
  * @param {boolean} [params.makeActive=true] set to false to open tab in background (only used when doCreateNewTab is true)
- * @param {boolean} [params.lazyLoad=false] set to true to leave a background tab unloaded
+ * @param {boolean} [params.lazyLoad=false] set to true to leave a background tab unloaded. Android shows
+ *   no confirmation for it, so the caller shows one
  * @param {boolean} [params.incognito=false] set to true to open the new tab as an incognito tab
  * @param {string} [params.title] initial title for the destination
  * @param {string | null} [params.thumbnail] image for the Android background-tab confirmation
@@ -556,9 +557,10 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
   } else if (process.env.IS_CAPACITOR) {
     if ((doCreateNewTab || doCreateNewWindow) && getCapacitorTabService().tabsEnabled) {
       const service = getCapacitorTabService()
-      return service.createTab({ path, query }, title, makeActive, { incognito, fromLink: true }).then(tabId => {
+      return service.createTab({ path, query }, title, makeActive, { incognito, fromLink: true, lazyLoad }).then(tabId => {
         if (tabId && !makeActive) {
-          if (!process.env.IS_IOS) {
+          // Callers that open several lazily loaded tabs at once confirm them together.
+          if (!process.env.IS_IOS && !lazyLoad) {
             showToast({ message: i18n.global.t('Context Menu.Opened in a Background Tab'), image: thumbnail })
           }
           // As in Electron. Incognito tabs, also those opened from one, leave no trace.

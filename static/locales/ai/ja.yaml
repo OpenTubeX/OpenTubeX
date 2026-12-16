@@ -3430,6 +3430,10 @@ Search Bar:
   Use Suggestion: 候補を入力
   Video Link: "動画：{title}"
   Channel Link: "チャンネル：{title}"
+  Open in New Tabs: 新しいタブで開く
+  Videos Added to Queue: '{count} 本の動画をキューに追加しました'
+  Videos Failed to Load: '{count} 本の動画を読み込めなかったため、除外しました'
+  Opened Videos in Background Tabs: '{count} 本の動画をバックグラウンドのタブで開きました'
 
 Native Permissions:
   Local Network Denied: "付近のデバイスへのアクセス権限が拒否されました。"

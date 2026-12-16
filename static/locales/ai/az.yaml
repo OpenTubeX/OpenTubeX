@@ -3439,6 +3439,10 @@ Search Bar:
   Use Suggestion: Təklifi istifadə et
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Yeni tablarda aç
+  Videos Added to Queue: '{count} video növbəyə əlavə edildi | {count} video növbəyə əlavə edildi'
+  Videos Failed to Load: '{count} video yüklənə bilmədi və buraxıldı | {count} video yüklənə bilmədi və buraxıldı'
+  Opened Videos in Background Tabs: '{count} video arxa fon tabında açıldı | {count} video arxa fon tablarında açıldı'
 
 Native Permissions:
   Local Network Denied: "Yaxınlıqdakı cihazlara giriş icazəsi rədd edildi."

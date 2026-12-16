@@ -3441,6 +3441,10 @@ Search Bar:
   Use Suggestion: Implij ar c’hinnig
   Video Link: "Video: {title}"
   Channel Link: "Chadenn: {title}"
+  Open in New Tabs: Digeriñ en ivinelloù nevez
+  Videos Added to Queue: '{count} video ouzhpennet d''al lost | {count} video ouzhpennet d''al lost | {count} video ouzhpennet d''al lost | {count} a videoioù ouzhpennet d''al lost | {count} video ouzhpennet d''al lost'
+  Videos Failed to Load: 'N''haller ket kargañ {count} video, lezet eo bet a-gostez | N''haller ket kargañ {count} video, lezet int bet a-gostez | N''haller ket kargañ {count} video, lezet int bet a-gostez | N''haller ket kargañ {count} a videoioù, lezet int bet a-gostez | N''haller ket kargañ {count} video, lezet int bet a-gostez'
+  Opened Videos in Background Tabs: '{count} video digoret en un ivinell drekleur | {count} video digoret en ivinelloù drekleur | {count} video digoret en ivinelloù drekleur | {count} a videoioù digoret en ivinelloù drekleur | {count} video digoret en ivinelloù drekleur'
 
 Native Permissions:
   Local Network Denied: "Nac’het eo bet an aotre evit an trevnadoù tost."

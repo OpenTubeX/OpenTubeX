@@ -3325,6 +3325,10 @@ Search Bar:
   Use Suggestion: Använd förslag
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Öppna i nya flikar
+  Videos Added to Queue: '{count} video har lagts till i kön | {count} videor har lagts till i kön'
+  Videos Failed to Load: '{count} video kunde inte läsas in och utelämnades | {count} videor kunde inte läsas in och utelämnades'
+  Opened Videos in Background Tabs: '{count} video öppnades i en bakgrundsflik | {count} videor öppnades i bakgrundsflikar'
 Theme Discovery:
   Discover Themes: "Upptäck teman"
   Refresh: "Läs in igen"

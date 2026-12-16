@@ -3398,6 +3398,10 @@ Search Bar:
   Search: Zoeken
   Video Link: "Video: {title}"
   Channel Link: "Kanaal: {title}"
+  Open in New Tabs: Openen in nieuwe tabbladen
+  Videos Added to Queue: '{count} video aan de wachtrij toegevoegd | {count} video''s aan de wachtrij toegevoegd'
+  Videos Failed to Load: '{count} video kon niet worden geladen en is weggelaten | {count} video''s konden niet worden geladen en zijn weggelaten'
+  Opened Videos in Background Tabs: '{count} video geopend in een achtergrondtabblad | {count} video''s geopend in achtergrondtabbladen'
 Theme Discovery:
   Discover Themes: "Thema's ontdekken"
   Refresh: "Vernieuwen"

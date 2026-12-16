@@ -3430,6 +3430,10 @@ Search Bar:
   Use Suggestion: 使用建议
   Video Link: "视频：{title}"
   Channel Link: "频道：{title}"
+  Open in New Tabs: 在新标签页中打开
+  Videos Added to Queue: '已将 {count} 个视频加入队列'
+  Videos Failed to Load: '{count} 个视频无法加载，已略过'
+  Opened Videos in Background Tabs: '已在后台标签页中打开 {count} 个视频'
 
 Native Permissions:
   Local Network Denied: "附近设备权限已被拒绝。"

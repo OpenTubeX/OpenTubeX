@@ -3389,6 +3389,10 @@ Search Bar:
   Use Suggestion: Usar sugerencia
   Video Link: "Vídeo: {title}"
   Channel Link: "Canal: {title}"
+  Open in New Tabs: Abrir en pestañas nuevas
+  Videos Added to Queue: 'Se añadió {count} vídeo a la cola | Se añadieron {count} de vídeos a la cola | Se añadieron {count} vídeos a la cola'
+  Videos Failed to Load: 'No se pudo cargar {count} vídeo y se omitió | No se pudieron cargar {count} de vídeos y se omitieron | No se pudieron cargar {count} vídeos y se omitieron'
+  Opened Videos in Background Tabs: 'Se abrió {count} vídeo en una pestaña en segundo plano | Se abrieron {count} de vídeos en pestañas en segundo plano | Se abrieron {count} vídeos en pestañas en segundo plano'
 
 Native Permissions:
   Local Network Denied: "Se ha denegado el permiso para dispositivos cercanos."

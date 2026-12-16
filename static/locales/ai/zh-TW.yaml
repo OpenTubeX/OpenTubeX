@@ -3433,6 +3433,10 @@ Search Bar:
   Use Suggestion: 使用建議
   Video Link: "影片：{title}"
   Channel Link: "頻道：{title}"
+  Open in New Tabs: 在新分頁中開啟
+  Videos Added to Queue: '已將 {count} 部影片加入佇列'
+  Videos Failed to Load: '{count} 部影片無法載入，已略過'
+  Opened Videos in Background Tabs: '已在背景分頁中開啟 {count} 部影片'
 
 Native Permissions:
   Local Network Denied: "附近裝置權限已遭拒絕。"

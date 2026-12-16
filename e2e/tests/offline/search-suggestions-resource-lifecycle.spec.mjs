@@ -48,6 +48,10 @@ for (const backendPreference of ['local', 'invidious']) {
       await input.fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
       await expect(page.locator('.linkPreview')).toBeVisible()
       expect((await requests()).length).toBe(4)
+      // Nor does text with links in it, such as several pasted from a chat, which get actions for all of them.
+      await input.fill('watch https://www.youtube.com/watch?v=jNQXAC9IVRw and https://youtu.be/aaaaaaaaaaa')
+      await expect(page.locator('.linkBatch')).toBeVisible()
+      expect((await requests()).length).toBe(4)
       await input.fill('fourth query')
       await expect.poll(async () => (await requests()).length).toBe(5)
       await input.press('Enter')

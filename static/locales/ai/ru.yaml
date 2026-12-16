@@ -3289,6 +3289,10 @@ Search Bar:
   Use Suggestion: Использовать подсказку
   Video Link: "Видео: {title}"
   Channel Link: "Канал: {title}"
+  Open in New Tabs: Открыть в новых вкладках
+  Videos Added to Queue: '{count} видео добавлено в очередь | {count} видео добавлены в очередь | {count} видео добавлено в очередь'
+  Videos Failed to Load: 'Не удалось загрузить {count} видео, оно пропущено | Не удалось загрузить {count} видео, они пропущены | Не удалось загрузить {count} видео, они пропущены'
+  Opened Videos in Background Tabs: '{count} видео открыто в фоновой вкладке | {count} видео открыты в фоновых вкладках | {count} видео открыто в фоновых вкладках'
 Theme Discovery:
   Discover Themes: "Найти темы"
   Refresh: "Обновить"

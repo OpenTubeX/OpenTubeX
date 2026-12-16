@@ -147,11 +147,16 @@ export class CapacitorTabService {
    * @param {string | object} [location]
    * @param {string} [title]
    * @param {boolean} [makeActive]
-   * @param {{ incognito?: boolean, fromLink?: boolean }} [options] links opened from an incognito tab stay incognito
+   * @param {{ incognito?: boolean, fromLink?: boolean, lazyLoad?: boolean }} [options] links opened from an
+   *   incognito tab stay incognito, and lazily loaded background tabs load their page once selected
    */
-  async createTab(location = `/${this.store.getters.getLandingPage}`, title = '', makeActive = true, { incognito = false, fromLink = false } = {}) {
+  async createTab(location = `/${this.store.getters.getLandingPage}`, title = '', makeActive = true, { incognito = false, fromLink = false, lazyLoad = false } = {}) {
     if (!this.tabsEnabled) return null
     const tab = createCapacitorTab(this.router.resolve(location), title)
+    if (lazyLoad && !makeActive) {
+      tab.loadState = 'unloaded'
+      tab.isLoading = false
+    }
     tab.isIncognito = incognito || (fromLink && this.store.getters.getTabIncognito(this.store.getters.getPresentedTabId))
     const previous = this.currentSession()
     const session = addCapacitorTab(previous, tab, makeActive, this.store.getters.getNewTabPosition ?? 'afterCurrentInOrder')

@@ -741,7 +741,11 @@
   cursor: pointer;
 }
 
-.previewOption:hover {
+.list .previewActions {
+  cursor: default;
+}
+
+.previewOption:not(.previewActions):hover {
   background-color: var(--dropdown-item-hover-color);
   color: var(--dropdown-item-hover-text-color);
 }

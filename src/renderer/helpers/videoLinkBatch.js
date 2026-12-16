@@ -1,0 +1,118 @@
+import store from '../store/index'
+import i18n from '../i18n/index'
+import { getDataScope } from '../../datastores/handlers/dataScope.js'
+import { mapConcurrently } from './concurrent-map'
+import { startProgressBarOperation } from './progressBar'
+import { loadVideoMetadata } from './videoMetadata'
+import { openInternalPath, showToast } from './utils'
+
+// A long list of links then sends no burst of requests.
+const CONCURRENT_REQUESTS = 2
+
+/**
+ * Loads the details that the queue and playlists keep of linked videos,
+ * watched ones from the history. Videos that fail to load are left out.
+ * @param {string[]} videoIds
+ * @returns {Promise<{ videos: { videoId: string, title: string }[], failed: number } | null>}
+ *   null when the profile changed meanwhile
+ */
+async function loadLinkedVideos(videoIds) {
+  const scope = getDataScope()
+  const progress = startProgressBarOperation(store, {
+    icon: ['fas', 'link'],
+    message: i18n.global.t('Share.Loading Video Information'),
+    percentage: 0
+  })
+  let videos
+  try {
+    try {
+      await store.dispatch('ensureHistoryEntries', videoIds)
+    } catch (error) {
+      console.error(error)
+    }
+    let settled = 0
+    videos = await mapConcurrently(videoIds, CONCURRENT_REQUESTS, async (videoId) => {
+      const entry = store.getters.getHistoryCacheById[videoId]
+      try {
+        return entry ? { ...entry, type: 'video' } : await loadVideoMetadata(videoId, new AbortController().signal)
+      } catch (error) {
+        console.error('Unable to load video information for a link', error)
+        return null
+      } finally {
+        progress.update({ percentage: ++settled / videoIds.length * 100 })
+      }
+    })
+  } finally {
+    progress.finish()
+  }
+  if (scope !== getDataScope()) return null
+  const loaded = videos.filter(video => video !== null)
+  return { videos: loaded, failed: videos.length - loaded.length }
+}
+
+/**
+ * Loads the videos for the queue or a playlist and reports those that failed.
+ * @param {string[]} videoIds
+ * @returns {Promise<{ videoId: string, title: string }[] | null>} null when none loaded
+ */
+async function loadVideosToSave(videoIds) {
+  const result = await loadLinkedVideos(videoIds)
+  if (!result) return null
+  const { t } = i18n.global
+  if (result.videos.length === 0) {
+    showToast({ message: t('Share.Video Information Failed'), icon: ['fas', 'circle-exclamation'] })
+    return null
+  }
+  if (result.failed > 0) {
+    showToast({ message: t('Search Bar.Videos Failed to Load', { count: result.failed }, result.failed), icon: ['fas', 'circle-exclamation'] })
+  }
+  return result.videos
+}
+
+/**
+ * @param {string[]} videoIds
+ */
+export async function addLinkedVideosToQueue(videoIds) {
+  const videos = await loadVideosToSave(videoIds)
+  if (!videos) return
+  store.commit('addVideosToWatchQueue', { videos })
+  showToast({ message: i18n.global.t('Search Bar.Videos Added to Queue', { count: videos.length }, videos.length), icon: ['fas', 'add-to-queue'] })
+}
+
+/**
+ * @param {string[]} videoIds
+ */
+export async function addLinkedVideosToPlaylist(videoIds) {
+  const videos = await loadVideosToSave(videoIds)
+  if (!videos) return
+  // Like video cards, playlists don't keep descriptions or watch progress
+  await store.dispatch('showAddToPlaylistPromptForManyVideos', {
+    videos: videos.map(({ videoId, title, author, authorId, lengthSeconds, published }) => ({
+      videoId, title, author, authorId, lengthSeconds, published
+    }))
+  })
+}
+
+/**
+ * Opens each video in an unloaded background tab, which loads its page once
+ * selected.
+ * @param {string[]} videoIds
+ */
+export async function openLinkedVideosInTabs(videoIds) {
+  // Tabs opened without a title would each look it up at once. Those whose
+  // title failed to load still do, and their page reports why once selected.
+  const titles = new Map((await loadLinkedVideos(videoIds))?.videos.map(video => [video.videoId, video.title]))
+  // One at a time, so the tabs keep the order of the links.
+  for (const videoId of videoIds) {
+    await openInternalPath({
+      path: `/watch/${videoId}`,
+      title: titles.get(videoId),
+      doCreateNewTab: true,
+      makeActive: false,
+      lazyLoad: true
+    })
+  }
+  if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+    showToast({ message: i18n.global.t('Search Bar.Opened Videos in Background Tabs', { count: videoIds.length }, videoIds.length) })
+  }
+}

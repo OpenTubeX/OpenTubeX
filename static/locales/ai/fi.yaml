@@ -3334,6 +3334,10 @@ Search Bar:
   Open Search Container: Avaa hakukenttä
   Video Link: "Video: {title}"
   Channel Link: "Kanava: {title}"
+  Open in New Tabs: Avaa uusissa välilehdissä
+  Videos Added to Queue: '{count} video lisättiin jonoon | {count} videota lisättiin jonoon'
+  Videos Failed to Load: '{count} videota ei voitu ladata, joten se jätettiin pois | {count} videota ei voitu ladata, joten ne jätettiin pois'
+  Opened Videos in Background Tabs: '{count} video avattiin taustavälilehdessä | {count} videota avattiin taustavälilehdissä'
 Theme Discovery:
   Discover Themes: "Löydä teemoja"
   Refresh: "Päivitä"

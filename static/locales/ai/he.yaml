@@ -3389,6 +3389,10 @@ Search Bar:
   Search: חיפוש
   Video Link: "סרטון: {title}"
   Channel Link: "ערוץ: {title}"
+  Open in New Tabs: פתיחה בכרטיסיות חדשות
+  Videos Added to Queue: 'סרטון {count} נוסף לתור | {count} סרטונים נוספו לתור | {count} סרטונים נוספו לתור'
+  Videos Failed to Load: 'לא ניתן היה לטעון סרטון {count} והוא הושמט | לא ניתן היה לטעון {count} סרטונים והם הושמטו | לא ניתן היה לטעון {count} סרטונים והם הושמטו'
+  Opened Videos in Background Tabs: 'סרטון {count} נפתח בכרטיסיית רקע | {count} סרטונים נפתחו בכרטיסיות רקע | {count} סרטונים נפתחו בכרטיסיות רקע'
 Theme Discovery:
   Discover Themes: "גילוי ערכות נושא"
   Refresh: "רענון"
