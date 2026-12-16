@@ -3573,6 +3573,7 @@ Downloads:
     Moving Files: 'Skuif lêers…'
     Saving: 'Stoor in die aflaaivouer…'
     Fixing File: 'Herstel die medialêer…'
+    Time Left: 'nog {time}'
   Log:
     Show: 'Wys yt-dlp-logboek'
     Title: 'yt-dlp-logboek'

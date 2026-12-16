@@ -3299,6 +3299,7 @@ Downloads:
     Moving Files: 'Premještanje datoteka…'
     Saving: 'Spremanje u mapu za preuzimanja…'
     Fixing File: 'Popravljanje medijske datoteke…'
+    Time Left: 'preostalo {time}'
   Log:
     Show: 'Prikaži yt-dlp zapisnik'
     Title: 'yt-dlp zapisnik'

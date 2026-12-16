@@ -3868,6 +3868,7 @@ Downloads:
     Moving Files: 'Premikanje datotek…'
     Saving: 'Shranjevanje v mapo za prenose…'
     Fixing File: 'Popravljanje predstavnostne datoteke…'
+    Time Left: 'še {time}'
   Log:
     Show: 'Pokaži dnevnik yt-dlp'
     Title: 'Dnevnik yt-dlp'

@@ -3234,6 +3234,7 @@ Downloads:
     Moving Files: 'Déplacement des fichiers…'
     Saving: 'Enregistrement dans le dossier de téléchargement…'
     Fixing File: 'Réparation du fichier multimédia…'
+    Time Left: 'temps restant : {time}'
   Log:
     Show: 'Afficher le journal de yt-dlp'
     Title: 'Journal de yt-dlp'

@@ -3263,6 +3263,7 @@ Downloads:
     Moving Files: 'ファイルを移動しています…'
     Saving: 'ダウンロードフォルダーに保存しています…'
     Fixing File: 'メディアファイルを修復しています…'
+    Time Left: '残り {time}'
   Log:
     Show: 'yt-dlp ログを表示'
     Title: 'yt-dlp ログ'

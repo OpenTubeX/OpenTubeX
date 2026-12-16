@@ -3287,6 +3287,7 @@ Downloads:
     Moving Files: 'Преместване на файлове…'
     Saving: 'Запазване в папката за изтегляния…'
     Fixing File: 'Поправяне на медийния файл…'
+    Time Left: 'остават {time}'
   Log:
     Show: 'Показване на журнала на yt-dlp'
     Title: 'Журнал на yt-dlp'

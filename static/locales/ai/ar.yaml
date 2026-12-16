@@ -3325,6 +3325,7 @@ Downloads:
     Moving Files: 'جارٍ نقل الملفات…'
     Saving: 'جارٍ الحفظ في مجلد التنزيل…'
     Fixing File: 'جارٍ إصلاح ملف الوسائط…'
+    Time Left: 'متبقٍ {time}'
   Log:
     Show: 'عرض سجل yt-dlp'
     Title: 'سجل yt-dlp'

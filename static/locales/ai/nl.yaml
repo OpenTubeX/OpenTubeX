@@ -3335,6 +3335,7 @@ Downloads:
     Moving Files: 'Bestanden verplaatsen…'
     Saving: 'Opslaan in de downloadmap…'
     Fixing File: 'Het mediabestand herstellen…'
+    Time Left: 'nog {time}'
   Log:
     Show: 'yt-dlp-log tonen'
     Title: 'yt-dlp-log'

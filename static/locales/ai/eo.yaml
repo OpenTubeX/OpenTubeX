@@ -3361,6 +3361,7 @@ Downloads:
     Moving Files: 'Movado de dosieroj…'
     Saving: 'Konservado en la elŝuta dosierujo…'
     Fixing File: 'Riparado de la aŭdvida dosiero…'
+    Time Left: 'restas {time}'
   Log:
     Show: 'Montri la protokolon de yt-dlp'
     Title: 'Protokolo de yt-dlp'

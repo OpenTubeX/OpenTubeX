@@ -3263,6 +3263,7 @@ Downloads:
     Moving Files: 'Presúvajú sa súbory…'
     Saving: 'Ukladá sa do priečinka sťahovania…'
     Fixing File: 'Opravuje sa mediálny súbor…'
+    Time Left: 'zostáva {time}'
   Log:
     Show: 'Zobraziť záznam yt-dlp'
     Title: 'Záznam yt-dlp'

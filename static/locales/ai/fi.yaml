@@ -3272,6 +3272,7 @@ Downloads:
     Moving Files: 'Siirretään tiedostoja…'
     Saving: 'Tallennetaan latauskansioon…'
     Fixing File: 'Korjataan mediatiedostoa…'
+    Time Left: '{time} jäljellä'
   Log:
     Show: 'Näytä yt-dlp-loki'
     Title: 'yt-dlp-loki'

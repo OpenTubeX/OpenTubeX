@@ -3294,6 +3294,7 @@ Downloads:
     Moving Files: 'Fayllar köçürülür…'
     Saving: 'Endirmə qovluğuna saxlanılır…'
     Fixing File: 'Media faylı düzəldilir…'
+    Time Left: '{time} qalıb'
   Log:
     Show: 'yt-dlp jurnalını göstər'
     Title: 'yt-dlp jurnalı'

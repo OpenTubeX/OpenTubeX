@@ -3370,6 +3370,7 @@ Downloads:
     Moving Files: 'در حال انتقال فایل‌ها…'
     Saving: 'در حال ذخیره در پوشهٔ بارگیری…'
     Fixing File: 'در حال تعمیر فایل رسانه…'
+    Time Left: '{time} مانده'
   Log:
     Show: 'نمایش گزارش yt-dlp'
     Title: 'گزارش yt-dlp'

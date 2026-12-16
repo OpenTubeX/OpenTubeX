@@ -3326,6 +3326,7 @@ Downloads:
     Moving Files: 'מעביר קבצים…'
     Saving: 'שומר בתיקיית ההורדות…'
     Fixing File: 'מתקן את קובץ המדיה…'
+    Time Left: 'נותרו {time}'
   Log:
     Show: 'הצגת יומן yt-dlp'
     Title: 'יומן yt-dlp'

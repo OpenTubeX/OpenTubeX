@@ -3279,6 +3279,7 @@ Downloads:
     Moving Files: 'Memindahkan berkas…'
     Saving: 'Menyimpan ke folder unduhan…'
     Fixing File: 'Memperbaiki berkas media…'
+    Time Left: '{time} lagi'
   Log:
     Show: 'Tampilkan log yt-dlp'
     Title: 'Log yt-dlp'

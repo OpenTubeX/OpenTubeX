@@ -3263,6 +3263,7 @@ Downloads:
     Moving Files: 'Spostamento dei file…'
     Saving: 'Salvataggio nella cartella dei download…'
     Fixing File: 'Riparazione del file multimediale…'
+    Time Left: '{time} rimanenti'
   Log:
     Show: 'Mostra il log di yt-dlp'
     Title: 'Log di yt-dlp'

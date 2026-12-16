@@ -3263,6 +3263,7 @@ Downloads:
     Moving Files: 'Dosyalar taşınıyor…'
     Saving: 'İndirme klasörüne kaydediliyor…'
     Fixing File: 'Medya dosyası onarılıyor…'
+    Time Left: '{time} kaldı'
   Log:
     Show: 'yt-dlp günlüğünü göster'
     Title: 'yt-dlp günlüğü'

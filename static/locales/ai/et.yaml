@@ -3181,6 +3181,7 @@ Downloads:
     Moving Files: 'Failide teisaldamine…'
     Saving: 'Allalaadimiskausta salvestamine…'
     Fixing File: 'Meediafaili parandamine…'
+    Time Left: 'jäänud {time}'
   Log:
     Show: 'Kuva yt-dlp logi'
     Title: 'yt-dlp logi'

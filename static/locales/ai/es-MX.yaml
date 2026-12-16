@@ -3717,6 +3717,7 @@ Downloads:
     Moving Files: 'Moviendo archivos…'
     Saving: 'Guardando en la carpeta de descargas…'
     Fixing File: 'Reparando el archivo multimedia…'
+    Time Left: 'quedan {time}'
   Log:
     Show: 'Mostrar el registro de yt-dlp'
     Title: 'Registro de yt-dlp'

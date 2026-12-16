@@ -3263,6 +3263,7 @@ Downloads:
     Moving Files: '正在移动文件…'
     Saving: '正在保存到下载文件夹…'
     Fixing File: '正在修复媒体文件…'
+    Time Left: '剩余 {time}'
   Log:
     Show: '显示 yt-dlp 日志'
     Title: 'yt-dlp 日志'

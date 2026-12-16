@@ -3433,6 +3433,7 @@ Downloads:
     Moving Files: 'فائلیں منتقل کی جا رہی ہیں…'
     Saving: 'ڈاؤن لوڈ فولڈر میں محفوظ کیا جا رہا ہے…'
     Fixing File: 'میڈیا فائل درست کی جا رہی ہے…'
+    Time Left: '{time} باقی'
   Log:
     Show: 'yt-dlp لاگ دکھائیں'
     Title: 'yt-dlp لاگ'
