@@ -41,6 +41,7 @@ import { parseLocalVideoSummary } from '../video-summary'
 import { evaluatePlayerScript, generateContentPoToken, mintContentPoTokenFromAttestation, prewarmPlayerScriptEvaluator } from './local-api-platform'
 import { getDirectPlayerFallbackReason, isAgeRestrictedPlayability, isDirectPlayerEnabled, recordDirectPlayerRefusal } from './direct-player.js'
 import { STREAMS_TOKEN_EXPERIMENT_REASON, getVisionOsStreamsFallbackReason, isVisionOsStreamsEnabled } from './visionos-streams.js'
+import { withPlaybackMetadata } from './reload-player-metadata.js'
 import { classifyRequestFailure } from './requestDiagnostics.js'
 import { isRecoverableNetworkError, withoutNetworkRecovery } from '../networkRecovery.js'
 import { waitUnlessAborted } from '../abortable.js'
@@ -1802,6 +1803,8 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  *   asks to sign in, even when the setting that does so for every video is off
  * @property {number} [startTime] where playback starts, for prefetching its media, when it
  *   doesn't start at the video's history position
+ * @property {import('./reload-player-metadata.js').PlaybackMetadata} [playbackMetadata] the
+ *   caller's record of its playbacks' metadata, which fills in what a reload's response lacks
  */
 
 /**
@@ -1842,8 +1845,11 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  *   infoPanels: LocalInfoPanel[] | null,
  *   musicMediaType: import('../player/musicMediaType').MusicMediaType,
  *   musicMediaTypePromise?: Promise<import('../player/musicMediaType').MusicMediaType>,
- *   watchNextPromise?: Promise<{ info: import('youtubei.js').YT.VideoInfo, contentDisclosures: { label: string, description: string, attribution: string }[] | null, infoPanels: LocalInfoPanel[] | null }>
+ *   watchNextPromise?: Promise<{ info: import('youtubei.js').YT.VideoInfo, contentDisclosures: { label: string, description: string, attribution: string }[] | null, infoPanels: LocalInfoPanel[] | null }>,
+ *   metadataFromPlayback?: boolean
  * }>}
+ *   `metadataFromPlayback` means that the reload's response lacked metadata that the
+ *   response of the playback it reloads filled in, so YouTube did not just confirm it.
  */
 export async function getLocalVideoInfo(id, options = {}) {
   const { shouldGeneratePoToken = () => true, reloadPlaybackContext, lateWatchNext = false, afterPlaybackStarts = async () => {} } = options
@@ -1915,7 +1921,7 @@ export async function getLocalVideoInfo(id, options = {}) {
  * @param {LocalVideoInfoOptions} options
  * @param {Promise<VisionOsStreams | null>} visionOsStreamsRequest
  */
-async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, reloadPlaybackContext, lateWatchNext = false, afterPlaybackStarts = async () => {}, useYouTubeAccount = false }, visionOsStreamsRequest) {
+async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, reloadPlaybackContext, lateWatchNext = false, afterPlaybackStarts = async () => {}, useYouTubeAccount = false, playbackMetadata }, visionOsStreamsRequest) {
   let responseTime
   let paidPromotionDurationMs = null
   let isPremiere
@@ -2193,6 +2199,9 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     throw error
   })
   if (playerResponse.data?.playabilityStatus?.status !== 'OK') await rejectPostId()
+  const { response: completedPlayerResponse, filledIn: metadataFromPlayback } =
+    withPlaybackMetadata(id, playerResponse.data, !!reloadPlaybackContext, playbackMetadata)
+  playerResponse.data = completedPlayerResponse
 
   const context = htmlExtracts.session.context
 
@@ -2449,6 +2458,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     // The account's streams play despite the blocked watch page
     watchPageIpBlocked: watchPageIpBlocked && accountClient === null,
     triedYouTubeAccount,
+    metadataFromPlayback,
     paidTrailer,
     availableCountries: paidTrailer ? playerResponse.data.microformat?.playerMicroformatRenderer?.availableCountries ?? [] : [],
     musicMediaType,
