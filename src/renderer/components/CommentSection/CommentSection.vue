@@ -402,6 +402,7 @@ import FtSelect from '../FtSelect/FtSelect.vue'
 
 import store from '../../store/index'
 import { usesInvidiousApi } from '../../../apiBackends'
+import { invidiousFallbackSignal } from '../../helpers/api/fallback'
 import { getSelectedYouTubeProfile, getYouTubeChannelKey, isSignedInToYouTube } from '../../helpers/youtube-account-state'
 import { createPostedComment, getEditedCommentFields, getRootCommentId, youTubeCommentsKey } from './youTubeComments'
 import { useAccountCommentRatings } from './accountCommentRatings'
@@ -2794,7 +2795,9 @@ async function getCommentDataInvidious() {
     let { response, commentData: comments } = await invidiousGetComments({
       id: props.id,
       nextPageToken: nextPageToken.value,
-      sortNewest: sortNewest.value
+      sortNewest: sortNewest.value,
+      // Only the first page falls back
+      signal: more ? undefined : invidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value }),
     })
 
     if (generation !== commentListGeneration) {

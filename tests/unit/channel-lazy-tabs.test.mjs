@@ -129,6 +129,7 @@ function channelView({ routeTab, tabs = ['videos', 'shorts', 'live', 'playlists'
       tabs: [...tabs, 'about'],
     }),
     document: { getElementById: () => null },
+    invidiousFallbackSignal: () => undefined,
     setErrorMessage: message => { throw new Error(`unexpected error: ${message}`) },
     showApiErrorToast: (message, error) => { throw error },
   }
@@ -321,6 +322,7 @@ test('a superseded search page cannot pause the next search, and a new list load
     hideChannelPlaylists: ref(false),
     getInvidiousChannelSearchResultType: () => 'video',
     searchInvidiousChannel: () => new Promise(resolve => { pending.push(resolve) }),
+    invidiousFallbackSignal: () => undefined,
     backendPreference: ref('invidious'),
   }
   for (const name of ['video', 'short', 'live', 'release', 'podcast', 'courses', 'playlist', 'community', 'search']) {

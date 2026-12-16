@@ -49,6 +49,7 @@ function mountPost(t, backend, fallback = true) {
     usesInvidiousApi: value => value !== 'local',
     getLocalCommunityPost: request('local'),
     getInvidiousCommunityPost: request('invidious'),
+    invidiousFallbackSignal: () => undefined,
     YatteeUnsupportedError: class extends Error {},
     getInvidiousApiErrorMessage: value => value,
     getPostTabTitle,

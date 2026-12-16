@@ -231,6 +231,7 @@ import PlatformSearchResults from '../../components/PlatformSearchResults/Platfo
 
 import store from '../../store'
 import { usesInvidiousApi } from '../../../apiBackends'
+import { invidiousFallbackSignal } from '../../helpers/api/fallback'
 
 import {
   getInvidiousApiErrorMessage,
@@ -821,7 +822,9 @@ async function performSearchInvidious(payload, options = { resetSearchPage: fals
   }
 
   try {
-    const { results, rawResultsCount } = await getInvidiousSearchResults(payload.query, searchPage.value, payload.searchSettings)
+    // Only the first page falls back
+    const signal = searchPage.value === 1 ? invidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value }) : undefined
+    const { results, rawResultsCount } = await getInvidiousSearchResults(payload.query, searchPage.value, payload.searchSettings, signal)
     if (requestId !== searchRequestId) return
     // An empty response is a failure; returning would leave the search loading.
     if (!results) throw new Error('Invidious returned no search results')

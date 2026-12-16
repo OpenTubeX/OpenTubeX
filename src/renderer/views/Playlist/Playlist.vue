@@ -311,6 +311,7 @@ import store from '../../store/index'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
 import { refreshYouTubePlaylist } from '../../helpers/youtube-sync'
 import { usesInvidiousApi } from '../../../apiBackends'
+import { invidiousFallbackSignal } from '../../helpers/api/fallback'
 import { getThumbnailListStyles } from '../../constants/thumbnailSize'
 import { thumbnailSizeSettingKey } from '../../composables/useThumbnailSizeSlider'
 
@@ -1412,7 +1413,7 @@ async function getPlaylistInvidious() {
   const requestIsCurrent = () => requestGeneration === playlistRequestGeneration && requestedPlaylistId === playlistId.value
 
   try {
-    const result = await invidiousGetPlaylistInfo(requestedPlaylistId)
+    const result = await invidiousGetPlaylistInfo(requestedPlaylistId, undefined, invidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value }))
     if (!requestIsCurrent()) return
 
     playlistTitle.value = result.title

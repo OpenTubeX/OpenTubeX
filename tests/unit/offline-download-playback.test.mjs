@@ -37,6 +37,7 @@ for (const [android, backend, mode] of [[false, 'Local', 'video'], [true, 'Invid
       initializeNetworkRecovery: () => ({ ready: Promise.resolve(false) }),
       getLocalVideoInfo: pendingMetadata,
       invidiousGetVideoInformation: pendingMetadata,
+      invidiousFallbackSignal: () => undefined,
     })
     const watch = {
       getAfterPlaybackStarts: () => async () => {},
@@ -96,6 +97,7 @@ for (const backend of ['Local', 'Invidious']) {
       initializeNetworkRecovery: () => ({ ready: Promise.resolve(true) }),
       getLocalVideoInfo: pendingMetadata,
       invidiousGetVideoInformation: pendingMetadata,
+      invidiousFallbackSignal: () => undefined,
     })
     let localLoads = 0
     const watch = {
@@ -147,6 +149,7 @@ for (const backend of ['Local', 'Invidious']) {
       initializeNetworkRecovery: () => ({ ready: Promise.resolve(true) }),
       getLocalVideoInfo: pendingMetadata,
       invidiousGetVideoInformation: pendingMetadata,
+      invidiousFallbackSignal: () => undefined,
     })
     let localLoads = 0
     const watch = {

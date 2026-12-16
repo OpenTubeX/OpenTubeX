@@ -445,6 +445,7 @@ import store from '../../store/index'
 import { loadAccountPostRatings } from '../../helpers/postInteractions'
 import { getYouTubeSyncKey } from '../../helpers/youtube-account-state'
 import { usesInvidiousApi } from '../../../apiBackends'
+import { invidiousFallbackSignal as getInvidiousFallbackSignal } from '../../helpers/api/fallback'
 
 import {
   getInvidiousApiErrorMessage,
@@ -771,6 +772,9 @@ const backendPreference = computed(() => store.getters.getBackendPreference)
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const backendFallback = computed(() => store.getters.getBackendFallback)
+
+/** For Invidious requests that fall back to the local API when they fail */
+const invidiousFallbackSignal = () => getInvidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value })
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const showFamilyFriendlyOnly = computed(() => store.getters.getShowFamilyFriendlyOnly)
@@ -1516,7 +1520,7 @@ async function getChannelInfoInvidious() {
   // Requests to an origin that is already unreachable wait without a new event
   setTimeout(showSavedChannelWhileWaiting)
   try {
-    const response = await invidiousGetChannelInfo(id.value)
+    const response = await invidiousGetChannelInfo(id.value, invidiousFallbackSignal())
 
     if (!isCurrentLoad()) {
       return
@@ -2216,7 +2220,7 @@ async function getPlaylistsInvidious() {
   setElementListLoading('playlists', true)
 
   try {
-    const response = await getInvidiousChannelPlaylists(id.value, playlistSortBy.value)
+    const response = await getInvidiousChannelPlaylists(id.value, playlistSortBy.value, undefined, invidiousFallbackSignal())
     if (!isCurrentRequest()) return
     playlistContinuationData.value = response.continuation || null
     tabApiUsed.set('playlists', 'invidious')
@@ -2344,7 +2348,7 @@ async function channelInvidiousReleases() {
   setElementListLoading('releases', true)
 
   try {
-    const response = await getInvidiousChannelReleases(id.value)
+    const response = await getInvidiousChannelReleases(id.value, undefined, invidiousFallbackSignal())
     if (!isCurrentRequest()) return
     releaseContinuationData.value = response.continuation || null
     tabApiUsed.set('releases', 'invidious')
@@ -2444,7 +2448,7 @@ async function channelInvidiousPodcasts() {
   setElementListLoading('podcasts', true)
 
   try {
-    const response = await getInvidiousChannelPodcasts(id.value)
+    const response = await getInvidiousChannelPodcasts(id.value, undefined, invidiousFallbackSignal())
     if (!isCurrentRequest()) return
     podcastContinuationData.value = response.continuation || null
     tabApiUsed.set('podcasts', 'invidious')
@@ -2548,7 +2552,7 @@ async function channelInvidiousCourses() {
   setElementListLoading('courses', true)
 
   try {
-    const response = await getInvidiousChannelCourses(id.value)
+    const response = await getInvidiousChannelCourses(id.value, undefined, invidiousFallbackSignal())
     if (!isCurrentRequest()) return
     coursesContinuationData.value = response.continuation || null
     tabApiUsed.set('courses', 'invidious')
@@ -2652,7 +2656,7 @@ async function channelInvidiousShows() {
   setElementListLoading('shows', true)
 
   try {
-    const response = await getInvidiousChannelShows(id.value)
+    const response = await getInvidiousChannelShows(id.value, undefined, invidiousFallbackSignal())
     if (!isCurrentRequest()) return
     showsContinuationData.value = response.continuation || null
     tabApiUsed.set('shows', 'invidious')
@@ -2788,7 +2792,8 @@ async function getCommunityPostsInvidious() {
   }
 
   try {
-    const { posts, continuation } = await invidiousGetCommunityPosts(id.value, communityContinuationData.value)
+    // Only the first page falls back
+    const { posts, continuation } = await invidiousGetCommunityPosts(id.value, communityContinuationData.value, more ? undefined : invidiousFallbackSignal())
     if (!isCurrentRequest()) return
     if (more) {
       latestCommunityPosts.value = latestCommunityPosts.value.concat(posts)
@@ -2970,7 +2975,8 @@ async function searchChannelInvidious() {
   const page = searchContinuationData.value?.page ?? 1
 
   try {
-    const response = await searchInvidiousChannel(id.value, lastSearchQuery.value, page)
+    // Only the first page falls back
+    const response = await searchInvidiousChannel(id.value, lastSearchQuery.value, page, page === 1 ? invidiousFallbackSignal() : undefined)
     if (!isCurrentRequest()) return
     const typedResponse = response.map(item => ({
       ...item,

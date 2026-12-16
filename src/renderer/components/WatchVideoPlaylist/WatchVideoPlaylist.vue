@@ -325,6 +325,7 @@ import WatchPanelSyncButton from '../WatchPanelSyncButton/WatchPanelSyncButton.v
 import store from '../../store/index'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
 import { usesInvidiousApi } from '../../../apiBackends'
+import { invidiousFallbackSignal } from '../../helpers/api/fallback'
 
 import { getInvidiousApiErrorMessage, showInvidiousFallbackToast, extractNumberFromString, showApiErrorToast, showToast } from '../../helpers/utils'
 import {
@@ -1508,7 +1509,7 @@ async function getPlaylistInformationInvidious() {
   isLoading.value = true
 
   try {
-    const result = await invidiousGetPlaylistInfo(playlistId)
+    const result = await invidiousGetPlaylistInfo(playlistId, undefined, invidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value }))
     if (generation !== playlistLoadGeneration) return
 
     playlistTitle.value = result.title

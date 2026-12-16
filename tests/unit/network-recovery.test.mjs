@@ -86,6 +86,30 @@ test('a request with a fallback that waited out an outage fails once the interne
   assert.equal(await withoutFallback, 'ok')
 })
 
+test('an answer to a request with a fallback ends the backoff of later requests without one', async t => {
+  const { recovery } = setup(t)
+  let fail = true
+  let calls = 0
+  const task = async () => { calls++; if (fail) throw new TypeError('Failed to fetch'); return 'ok' }
+  // A cancelled probe leaves its origin marked as failed while another request keeps it alive
+  const controller = new AbortController()
+  const probe = assert.rejects(recovery.run('https://invidious.example', task, { signal: controller.signal }), { name: 'AbortError' })
+  await flush()
+  let releaseHeld
+  const held = recovery.run('https://invidious.example', async () => { await new Promise(resolve => { releaseHeld = resolve }); return 'held' }, { failOver: true })
+  await flush()
+  controller.abort()
+  await probe
+  fail = false
+  assert.equal(await recovery.run('https://invidious.example', task, { failOver: true }), 'ok')
+  calls = 0
+  // Without waiting for a backoff
+  assert.equal(await recovery.run('https://invidious.example', task), 'ok')
+  assert.equal(calls, 1)
+  releaseHeld()
+  assert.equal(await held, 'held')
+})
+
 test('an unavailable optional host does not block other services or mistake their responses for its recovery', async t => {
   const { recovery, states } = setup(t)
   const controller = new AbortController()

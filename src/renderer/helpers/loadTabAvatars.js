@@ -14,6 +14,7 @@ import {
 } from './api/invidious'
 import { getLocalVideoAvatarUrl } from './video-collaborators'
 import { showInvidiousFallbackToast } from './utils'
+import { invidiousFallbackSignal } from './api/fallback'
 
 const TAB_AVATAR_LOAD_CONCURRENCY = 4
 let activeAvatarLoads = 0
@@ -57,17 +58,17 @@ async function resolveLocalAvatarUrl(path) {
   return null
 }
 
-async function resolveInvidiousAvatarUrl(path) {
+async function resolveInvidiousAvatarUrl(path, signal) {
   const channelId = path.match(/^\/channel\/([^/]+)/)?.[1]
   if (channelId) {
-    const channel = await invidiousGetChannelInfo(channelId)
+    const channel = await invidiousGetChannelInfo(channelId, signal)
     const thumbnail = channel.authorThumbnails?.at(-1)?.url
     return thumbnail ? youtubeImageUrlToInvidious(thumbnail) : null
   }
 
   const videoId = path.match(/^\/watch\/([^/]+)/)?.[1]
   if (videoId) {
-    const video = await invidiousGetVideoInformation(videoId)
+    const video = await invidiousGetVideoInformation(videoId, signal)
     const thumbnail = video.authorThumbnails?.at(-1)?.url
     return thumbnail ? youtubeImageUrlToInvidious(thumbnail) : null
   }
@@ -75,10 +76,10 @@ async function resolveInvidiousAvatarUrl(path) {
   return null
 }
 
-async function cacheAvatar(tab, routePath, useLocalApi) {
+async function cacheAvatar(tab, routePath, useLocalApi, invidiousSignal = undefined) {
   const avatarUrl = useLocalApi
     ? await resolveLocalAvatarUrl(routePath)
-    : await resolveInvidiousAvatarUrl(routePath)
+    : await resolveInvidiousAvatarUrl(routePath, invidiousSignal)
   return avatarUrl ? await cacheTabAvatar(tab.id, routePath, avatarUrl) : false
 }
 
@@ -89,7 +90,11 @@ async function loadTabAvatar(tab) {
   const useLocalApi = store.getters.getBackendPreference === 'local'
   let cached = false
   try {
-    cached = await cacheAvatar(tab, routePath, useLocalApi)
+    // An Invidious request that falls back to the local API fails at once when the server is unreachable
+    cached = await cacheAvatar(tab, routePath, useLocalApi, invidiousFallbackSignal({
+      backend: store.getters.getBackendPreference,
+      fallback: store.getters.getBackendFallback,
+    }))
   } catch (error) {
     if (!store.getters.getBackendFallback) throw error
   }
