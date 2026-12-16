@@ -1,6 +1,6 @@
 // @ts-check
 
-import { base64UrlToBytes, bytesToBase64Url } from './sync-server-protocol.js'
+import { bytesToBase64Url } from './sync-server-protocol.js'
 
 /**
  * The URL sync servers redirect to after an OIDC login or account deletion.
@@ -55,7 +55,8 @@ export function syncServerOidcUsername(token) {
   let accountId
   try {
     const payload = token.split('.')[1]
-    accountId = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(base64UrlToBytes(payload))).sub
+    const json = atob(payload.replaceAll('-', '+').replaceAll('_', '/'))
+    accountId = JSON.parse(json).sub
   } catch {
     accountId = null
   }
