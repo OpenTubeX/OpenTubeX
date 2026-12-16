@@ -80,7 +80,7 @@ test.describe('Invidious instance credentials', () => {
     expect(latestSettings(readDatastore(app.userDataDir, 'settings')).defaultInvidiousInstance).toBe('https://invidious.test')
 
     const section = await goToSettingsSection(page, 'advanced')
-    const url = section.getByRole('textbox', { name: 'Invidious instance' })
+    const url = section.getByRole('combobox', { name: 'Invidious instance' })
     const username = section.getByRole('textbox', { name: 'Instance username' })
     const password = section.getByLabel('Instance password', { exact: true })
     await expect(url).toHaveValue('https://invidious.test')

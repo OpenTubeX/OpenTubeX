@@ -22,7 +22,7 @@
     <span class="inputWrapper">
       <component
         :is="multiline ? 'textarea' : 'input'"
-        v-bind="inputAttributes"
+        v-bind="{ ...comboboxAttributes, ...inputAttributes }"
         :id="id"
         ref="inputRef"
         :data-setting-key="settingKey || undefined"
@@ -196,9 +196,12 @@
     </span>
     <div class="options">
       <ul
-        v-if="showOptions && (visibleDataList.length > 0 || $slots.preview)"
+        v-if="optionsListShown"
+        :id="optionsListId"
         ref="optionsList"
         v-overlay-scrollbars
+        :role="hasComboboxSemantics ? 'listbox' : undefined"
+        :aria-label="hasComboboxSemantics ? (label || placeholder) : undefined"
         data-scrollbar-always-visible
         class="list"
         data-settings-escape-scope
@@ -223,7 +226,8 @@
           v-else-if="$slots.preview"
           class="previewOption"
           :tabindex="television ? 0 : undefined"
-          :role="television ? 'button' : undefined"
+          :role="television ? 'button' : 'option'"
+          :aria-selected="television ? undefined : false"
           @keydown.enter.prevent="handlePreviewClick"
           @keydown.space.prevent="handlePreviewClick"
           @pointerdown.prevent
@@ -234,9 +238,12 @@
         </li>
         <li
           v-for="(entry, index) in renderedDataList"
+          :id="`${optionsListId}-${index}`"
           :key="index"
           v-first-visible="index === renderedDataList.length - 1 && index < visibleDataList.length - 1 ? renderMoreRows : false"
           :class="{ hover: searchState.selectedOption === index }"
+          :role="hasComboboxSemantics ? 'option' : undefined"
+          :aria-selected="hasComboboxSemantics ? searchState.selectedOption === index : undefined"
           @mouseenter="searchState.selectedOption = index"
           @mouseleave="resetSelectedOption"
         >
@@ -302,7 +309,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, useId, useSlots, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
@@ -450,6 +457,7 @@ const props = defineProps({
 const emit = defineEmits(['blur', 'change', 'clear', 'click', 'focus', 'input', 'input-click', 'keydown', 'remove'])
 
 const id = useId()
+const slots = useSlots()
 // A TV remote focuses the options themselves, see handleKeyDown().
 const television = computed(() => store.getters.getTelevision)
 // Rounded fields are compact search and filter fields, so they show their
@@ -604,6 +612,28 @@ const actionButtonIconName = shallowRef(props.forceActionButtonIconName ?? ['fas
 const showOptions = computed(() => {
   return (inputData.value !== '' || props.showDataWhenEmpty) && searchState.showOptions
 })
+
+const optionsListShown = computed(() => showOptions.value && (visibleDataList.value.length > 0 || slots.preview !== undefined))
+const optionsListId = `${id}-options`
+// Fields that get a list, also an empty one, offer suggestions
+const offersSuggestions = Object.keys(getCurrentInstance()?.vnode.props ?? {}).some(name => name === 'dataList' || name === 'data-list')
+// The field keeps the focus and the arrow keys pick an option, so assistive
+// technology reads the list as the field's suggestions. A TV remote moves the
+// focus into the list instead, see handleKeyDown(). A preview with actions of
+// its own holds buttons, which a listbox cannot.
+const hasComboboxSemantics = computed(() => !props.multiline && !television.value && offersSuggestions &&
+  !(slots.preview && props.previewHasActions))
+const comboboxAttributes = computed(() => hasComboboxSemantics.value
+  ? {
+      role: 'combobox',
+      'aria-autocomplete': 'list',
+      'aria-expanded': optionsListShown.value,
+      'aria-controls': optionsListShown.value ? optionsListId : undefined,
+      'aria-activedescendant': optionsListShown.value && searchState.selectedOption !== -1
+        ? `${optionsListId}-${searchState.selectedOption}`
+        : undefined
+    }
+  : null)
 
 const searchStateKeyboardSelectedOptionValue = computed(() => {
   return searchState.keyboardSelectedOptionIndex === -1
