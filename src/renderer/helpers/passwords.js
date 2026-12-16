@@ -104,8 +104,10 @@ export async function verifyPassword (password, storedPassword) {
     return password === ''
   }
 
+  // Unlocking replaces a plaintext password with a hash of the entered one,
+  // so only the exact text may match.
   if (!isHashedPassword(storedPassword)) {
-    return password.normalize('NFC') === storedPassword.normalize('NFC')
+    return password === storedPassword
   }
 
   const [, iterationsString, saltBase64, hashBase64] = storedPassword.split('$')
