@@ -239,7 +239,7 @@ async function loadKeptModels() {
     try {
       await getModel(bergamot, key)
     } catch (error) {
-      console.warn(`Could not load the ${key} language model`, error)
+      console.warn('Could not load the language model', key, error)
     }
   }
 }
