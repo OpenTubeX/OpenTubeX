@@ -332,3 +332,28 @@ test('a like the app made through the synced Liked videos playlist shows and is 
   await record('LIKE')
   assert.equal(getVideoRating('raced'), 'DISLIKE')
 })
+
+test('a read from YouTube waits for the saved ratings, also when reading them failed once', async () => {
+  const originalError = console.error
+  console.error = () => {}
+  try {
+    let reads = 0
+    signIn('retried-read', async () => {
+      if (reads++ === 0) throw new Error('Database busy')
+      return [savedRating('retried-read', 'stale', 'LIKE')]
+    })
+    const deleted = []
+    mocks.handlers.delete = async ids => { deleted.push(ids) }
+    mocks.loadRatings = true
+    // Before the first read of the saved ratings fails
+    await startAccountRatingsRead().apply('comment', [['stale', null]])
+    mocks.loadRatings = false
+    await settle()
+    // YouTube no longer has the like, so it doesn't come back once reading stops.
+    assert.deepEqual(deleted, [[commentRatingId('retried-read', '', 'stale')]])
+    assert.equal(getCommentRating('stale'), null)
+  } finally {
+    mocks.loadRatings = false
+    console.error = originalError
+  }
+})

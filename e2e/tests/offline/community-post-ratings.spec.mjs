@@ -127,11 +127,13 @@ test('post ratings and votes count once and follow what YouTube confirmed', asyn
   await expect(poll.locator('.vote-count')).toContainText('52')
 
   // Votes stay after the app starts again.
+  const savedVotes = () => readDatastore(app.userDataDir, 'account-ratings').split('\n').filter(Boolean).map(line => JSON.parse(line))
+    .filter(rating => rating.kind === 'poll')
+  // Taking the vote back removed the saved one, so the next one saved is this vote's.
+  await expect.poll(savedVotes).toEqual([])
   await choices.nth(0).click()
   await expect.poll(() => sent).toHaveLength(4)
   await expect(choices.nth(0)).toHaveAttribute('aria-pressed', 'true')
-  const savedVotes = () => readDatastore(app.userDataDir, 'account-ratings').split('\n').filter(Boolean).map(line => JSON.parse(line))
-    .filter(rating => rating.kind === 'poll')
   await expect.poll(savedVotes).toEqual([expect.objectContaining({ rating: 0 })])
   await page.reload()
   await waitForAppReady(page)

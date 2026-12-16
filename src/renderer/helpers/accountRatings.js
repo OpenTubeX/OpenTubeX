@@ -376,7 +376,10 @@ export function startAccountRatingsRead() {
     account,
     async apply(kind, entries) {
       // After the saved ratings, so it can remove those YouTube no longer has.
-      await load(account.signInId)
+      // A failed read is tried again, as a later one would bring them back.
+      let error = await load(account.signInId)
+      for (let attempt = 0; error && attempt < 2; attempt++) error = await load(account.signInId)
+      if (error) return
       // Turned off, signed out, or switched channels meanwhile.
       if (!readsFromAccount() || getYouTubeSyncKey(store.getters.getYouTubeAccount) !== syncKey) return
       for (const [itemId, value] of entries) {
