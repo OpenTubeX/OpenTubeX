@@ -2792,7 +2792,8 @@ async function getCommunityPostsInvidious() {
   }
 
   try {
-    const { posts, continuation } = await invidiousGetCommunityPosts(id.value, communityContinuationData.value, invidiousFallbackSignal())
+    // Only the first page falls back
+    const { posts, continuation } = await invidiousGetCommunityPosts(id.value, communityContinuationData.value, more ? undefined : invidiousFallbackSignal())
     if (!isCurrentRequest()) return
     if (more) {
       latestCommunityPosts.value = latestCommunityPosts.value.concat(posts)

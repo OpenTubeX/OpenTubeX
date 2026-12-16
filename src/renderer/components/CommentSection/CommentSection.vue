@@ -2796,7 +2796,8 @@ async function getCommentDataInvidious() {
       id: props.id,
       nextPageToken: nextPageToken.value,
       sortNewest: sortNewest.value,
-      signal: invidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value }),
+      // Only the first page falls back
+      signal: more ? undefined : invidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value }),
     })
 
     if (generation !== commentListGeneration) {
