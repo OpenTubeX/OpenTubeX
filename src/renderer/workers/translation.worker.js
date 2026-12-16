@@ -13,6 +13,8 @@ const STALL_TIMEOUT_MS = 30_000
 
 /** @type {Promise<any> | null} */
 let enginePromise = null
+/** @type {string | null} the version of the loaded engine */
+let engineVersion = null
 /** @type {Map<string, any>} */
 const loadedModels = new Map()
 /** @type {Map<string, string>} the versions of the loaded models */
@@ -128,7 +130,9 @@ async function readStoredVersion(directory) {
 function getEngine() {
   enginePromise ??= (async () => {
     const directory = await getEngineDirectory()
-    const wasmBinary = await readFile(directory, (await readInfo(directory)).files.engine.file)
+    const info = await readInfo(directory)
+    const wasmBinary = await readFile(directory, info.files.engine.file)
+    engineVersion = info.version
     return await new Promise((resolve, reject) => {
       const bergamot = loadBergamot({
         // Firefox's starting size, from which the memory grows with the loaded models.
@@ -269,6 +273,7 @@ function unloadModel(key) {
  * @returns {Promise<string[]>}
  */
 async function translate(keys, texts) {
+  await adoptStoredEngine()
   const bergamot = await getEngine()
   const models = []
   for (const key of keys) models.push(await getModel(bergamot, key))
@@ -333,6 +338,18 @@ function resetEngine() {
   for (const key of [...loadedModels.keys()]) unloadModel(key)
   service = null
   enginePromise = null
+  engineVersion = null
+}
+
+/**
+ * Starts the engine again when another window's worker stored a newer version.
+ */
+async function adoptStoredEngine() {
+  if (engineVersion === null) return
+  const storedVersion = await readStoredVersion(await getEngineDirectory())
+  if (storedVersion === null || storedVersion === engineVersion) return
+  resetEngine()
+  await loadKeptModels()
 }
 
 globalThis.addEventListener('message', async ({ data }) => {

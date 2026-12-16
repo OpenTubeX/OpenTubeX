@@ -31,6 +31,8 @@ const pendingRequests = new Map()
 let idleTimer = null
 /** @type {Map<string, Promise<void>>} */
 const runningDownloads = new Map()
+/** @type {Map<string, number>} how often each model was deleted, for downloads that started before */
+const modelDeletions = new Map()
 /** The models that the user keeps loaded, including ones that aren't stored */
 let pinnedModels = []
 /** The stored ones of them, which keep the worker running */
@@ -346,6 +348,7 @@ export async function downloadLanguage(language) {
 
   // Counted like a translation, so the engine isn't deleted under it.
   activeTranslations++
+  const deletions = new Map([getDirectionKey(language, 'en'), getDirectionKey('en', language)].map(key => [key, modelDeletions.get(key)]))
   try {
     await ensureEngine()
     const { models } = await getCatalog()
@@ -370,9 +373,13 @@ export async function downloadLanguage(language) {
       }),
       icon: ['fas', 'download'],
     })
-    for (const key of missing) await (runningDownloads.get(key) ?? downloadModel(key, models.get(key)))
-    // The download fetched the newest versions.
-    for (const key of missing) checkedForUpdates.add(key)
+    for (const key of missing) {
+      // A model that the user deleted meanwhile stays deleted.
+      if (modelDeletions.get(key) !== deletions.get(key)) continue
+      await (runningDownloads.get(key) ?? downloadModel(key, models.get(key)))
+      // The download fetched the newest version.
+      checkedForUpdates.add(key)
+    }
   } finally {
     activeTranslations--
   }
@@ -439,12 +446,17 @@ export async function getStoredTranslationFiles() {
 export async function deleteTranslationModel(key) {
   // A download that finished afterwards would bring the model back.
   await runningDownloads.get(key)?.catch(() => {})
+  modelDeletions.set(key, (modelDeletions.get(key) ?? 0) + 1)
   keptModels = keptModels.filter(kept => kept !== key)
-  if (worker) await request({ type: 'unload', key })
-  await deleteStoredModel(key)
-  storedModelsVersion.value++
-  // Replaces the selections that listed the stored models before, keeping the other pins.
-  keepModelsLoaded(pinnedModels)
+  try {
+    if (worker) await request({ type: 'unload', key })
+    await deleteStoredModel(key)
+  } finally {
+    storedModelsVersion.value++
+    // Replaces the selections that listed the stored models before, keeping the other pins,
+    // and this one's when its files are still there.
+    keepModelsLoaded(pinnedModels)
+  }
   // When work is still running, the engine goes once the worker is idle.
   await deleteUnusedEngine()
 }
