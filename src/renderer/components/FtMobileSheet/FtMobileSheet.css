@@ -32,6 +32,14 @@
   --fixed-background-display: none;
   --fixed-background-host-clip: border-box;
   --fixed-background-host-attachment: scroll;
+
+  /* Stays on its own layer, like FtPrompt's card. Otherwise it is painted into
+     the layer of its backdrop and the page, which re-rasters whenever the
+     Android keyboard resizes the page, and WebView can show that frame before
+     its tiles are ready: the sheet and the dim vanish and the page flashes
+     through, except for the option list on its own layer. Opacity, unlike
+     transform, keeps fixed descendants positioned against the viewport. */
+  will-change: opacity;
 }
 
 .mobileSheet[open].compactSheet {
@@ -53,6 +61,9 @@
   padding: 0;
   background: transparent;
   overflow: visible;
+
+  /* FtBottomSheet keeps its own sheet on a layer. */
+  will-change: auto;
 }
 
 .bottomSheetHost::backdrop {
