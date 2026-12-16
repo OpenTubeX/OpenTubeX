@@ -202,6 +202,21 @@ test('a search removed in another window while a sync merges stays removed', asy
   assert.deepEqual(await handlers.find(), [])
 })
 
+test('devices with different titles for the same use of a link agree on one', async (t) => {
+  const server = { searchHistory: null, uploads: 0 }
+  const phone = createDevice(t, server)
+  const laptop = createDevice(t, server)
+  const link = { query: 'https://youtu.be/abcdefghijk', linkType: 'video', lastUpdatedAt: Date.now() - 1000 }
+  await phone.handlers.upsert({ ...link, title: 'Phone title' })
+  await laptop.handlers.upsert({ ...link, title: 'Laptop title' })
+  await phone.sync()
+  await laptop.sync()
+  await phone.sync()
+  const titles = async device => (await device.handlers.find()).map(entry => entry.title)
+  assert.deepEqual(await titles(phone), await titles(laptop))
+  assert.deepEqual(await titles(phone), [server.searchHistory.entries[0].title])
+})
+
 test('a removal of a search with some filters leaves a pending save with others', async (t) => {
   const handlers = createSearchHistory(t)
   const now = Date.now()

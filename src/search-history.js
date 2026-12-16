@@ -173,9 +173,12 @@ export function searchHistoryEntryMatches(entry, text, lowerCaseText) {
  * Merge search history without collapsing the same query with different filters.
  * @param {{ _id: string, query?: string, lastUpdatedAt: number, searchSettings?: object }[]} currentEntries
  * @param {{ _id: string, query?: string, lastUpdatedAt: number, searchSettings?: object }[]} importedEntries
+ * @param {{ preferImported?: boolean }} [options] `preferImported` lets an
+ *   imported copy of the same use replace the current one, for merges that
+ *   already chose between the two
  * @returns {ReturnType<typeof normalizeSearchHistoryEntry>[]}
  */
-export function mergeSearchHistoryEntries(currentEntries, importedEntries) {
+export function mergeSearchHistoryEntries(currentEntries, importedEntries, { preferImported = false } = {}) {
   const entriesByKey = new Map()
 
   for (const entry of currentEntries) {
@@ -190,7 +193,8 @@ export function mergeSearchHistoryEntries(currentEntries, importedEntries) {
 
     // The same use without the title a link save waited for takes it.
     if (existingEntry == null || normalizedEntry.lastUpdatedAt > existingEntry.lastUpdatedAt ||
-        (normalizedEntry.lastUpdatedAt === existingEntry.lastUpdatedAt && existingEntry.title === undefined && normalizedEntry.title !== undefined)) {
+        (normalizedEntry.lastUpdatedAt === existingEntry.lastUpdatedAt &&
+          (preferImported || (existingEntry.title === undefined && normalizedEntry.title !== undefined)))) {
       entriesByKey.set(key, {
         ...normalizedEntry,
         _id: existingEntry?._id ?? getSearchHistoryEntryId(normalizedEntry.query, normalizedEntry.searchSettings),

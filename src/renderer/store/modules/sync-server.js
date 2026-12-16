@@ -987,7 +987,11 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       case 'commentPins':
         result.commentPins = await syncCommentPins(targetClient, {
           find: () => withDataScope(dataScope, () => DBCommentPinsHandlers.find()),
-          mergeImported: records => withDataScope(dataScope, () => DBCommentPinsHandlers.mergeImported(records)),
+          // A removed profile's datastore must not come back.
+          mergeImported: records => {
+            assertSyncStillActive()
+            return withDataScope(dataScope, () => DBCommentPinsHandlers.mergeImported(records))
+          },
         })
         break
       case 'profiles':

@@ -1746,7 +1746,8 @@ class SearchHistory {
       })
       // Removals and clears made in any window after the sync read the marks
       const added = entries.filter(entry => entry.lastUpdatedAt > Math.max(this.clearedAt, this.removedKeyAt.get(getSearchHistoryEntryKeyFromEntry(entry)) ?? -Infinity))
-      const merged = mergeSearchHistoryEntries(kept, added)
+      // The sync merge already chose between equal copies, the same way on every device.
+      const merged = mergeSearchHistoryEntries(kept, added, { preferImported: true })
       const byId = new Map(current.map(entry => [entry._id, entry]))
       const changed = merged.length !== current.length || merged.some(entry => {
         const saved = byId.get(entry._id)
