@@ -618,7 +618,8 @@ loadWhenVisible(loadPreviousSentinel, async () => {
   const menu = dropdown.value
   const scrollHeight = menu?.scrollHeight ?? 0
   windowStart.value = Math.max(0, windowStart.value - OPTION_PAGE_SIZE)
-  await nextTick()
+  // The menu only scrolls once it was placed with its new height.
+  await afterLazyPlacement()
   // Keep the visible rows in place while earlier rows are inserted above them.
   if (menu) menu.scrollTop += menu.scrollHeight - scrollHeight
 })
@@ -724,8 +725,22 @@ watch([dropdownShown, activeIndex, () => props.selectValues[activeIndex.value]],
 
 // Rows from a moved or extended window can be wider than the measured ones.
 // Resize before scrolling them into view, which waits for the next tick.
+// Placement resolves asynchronously and sets the menu's height, so scrolling
+// waits for it.
+let lazyPlacement = Promise.resolve()
+
+/** Resolves once a changed render window was rendered and the menu placed for it. */
+async function afterLazyPlacement() {
+  await nextTick()
+  let placement
+  do {
+    placement = lazyPlacement
+    await placement
+  } while (placement !== lazyPlacement)
+  await nextTick()
+}
 watch([windowStart, renderLimit], () => {
-  if (props.lazyOptions && dropdownShown.value) updateDropdownPosition()
+  if (props.lazyOptions && dropdownShown.value) lazyPlacement = updateDropdownPosition()
 }, { flush: 'post' })
 
 // A responsive layout can replace the trigger at the same time as the
@@ -895,7 +910,7 @@ function findOptionElement(index) {
 function scrollActiveOptionIntoView() {
   const visibleIndex = filteredOptions.value.findIndex(option => option.index === activeIndex.value)
   renderOptionAt(visibleIndex)
-  nextTick(() => {
+  afterLazyPlacement().then(() => {
     if (!settingsOverlayActive.value || !dropdownShown.value) return
     findOptionElement(activeIndex.value)?.scrollIntoView({ block: 'nearest' })
   })
