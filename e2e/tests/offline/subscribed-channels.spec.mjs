@@ -339,7 +339,10 @@ test.describe('subscribed channels', () => {
   test('subscribes to the channel of a pasted YouTube address', async ({ app, page }) => {
     await mockUnplayableWatchPage(app, page)
     const channelPage = gunzipSync(await readFile(new URL('../../fixtures/innertube/channel/loads-the-glitch-channel-home-and-playlists-tabs/browse-4f0ffb6cfdfa.0.json.gz', import.meta.url)))
-    await page.route('**/youtubei/v1/browse*', route => route.fulfill({ contentType: 'application/json', body: channelPage }))
+    // Only the pasted channel, as the page also looks up the names and avatars of the listed ones
+    await page.route('**/youtubei/v1/browse*', route => route.request().postDataJSON()?.browseId === 'UCn_FAXem2-e3HQvmK-mOH4g'
+      ? route.fulfill({ contentType: 'application/json', body: channelPage })
+      : route.fallback())
     await goTo(page, 'subscribedchannels')
 
     await page.getByRole('button', { name: 'Search Channels' }).click()
