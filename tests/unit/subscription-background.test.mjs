@@ -298,6 +298,7 @@ test('a failed channel is saved for each profile, so the app lists it above the 
     fetchChannel: async (_, feed, id) => {
       fetched.push(id)
       if (id === 'UC1') throw Object.assign(new Error('HTTP 404'), { channelUnavailable: true })
+      if (id === 'UC2') throw Object.assign(new Error('HTTP 429'), { status: 429 })
       return { videos: [] }
     },
     saveResult: async result => saved.push(result)
@@ -306,9 +307,9 @@ test('a failed channel is saved for each profile, so the app lists it above the 
   await scheduler.setBackground(true)
   now = 100
   await scheduler.tick()
-  // A channel that YouTube reports as gone isn't fetched again after the others
+  // Channels that YouTube reports as gone or rate limits aren't fetched again after the others
   assert.deepEqual(fetched, ['UC1', 'UC2'])
-  const failures = saved.filter(result => result.kind === 'channelFailure')
+  const failures = saved.filter(result => result.kind === 'channelFailure' && result.channelId === 'UC1')
   assert.deepEqual(failures.map(result => result.profileId).sort(), ['all', 'custom'])
   assert.deepEqual(failures[0], {
     kind: 'channelFailure',
@@ -606,7 +607,7 @@ test('utility completes missing Local Shorts dates without forwarding backend cr
     AbortSignal,
     enrichShortPublicationDates,
     mapConcurrently,
-    parseBackgroundFeed: () => [{ videoId: 'short', isShort: true }]
+    parseBackgroundFeed: payload => payload.entries ?? [{ videoId: 'short', isShort: true }]
   })
   vm.runInContext(source.slice(source.indexOf('export async function parseAndEnrichBackgroundFeed')).replace('export ', ''), context)
   const requests = []
@@ -625,6 +626,13 @@ test('utility completes missing Local Shorts dates without forwarding backend cr
   }, new AbortController().signal, [{ videoId: 'short', published: 123 }])
   assert.equal(cached.published, 123)
   assert.equal(requests.length, 1)
+  // The app replaces its saved Shorts with the worker's, so a whole playlist is dated
+  const playlist = Array.from({ length: 20 }, (_, index) => ({ videoId: `short${index}`, isShort: true }))
+  const dated = await context.parseAndEnrichBackgroundFeed({ backgroundFormat: 'localPlaylist', entries: playlist }, 'shorts', 'UCtest', '', async ({ url }) => {
+    const videoId = new URL(url).searchParams.get('v')
+    return `var ytInitialPlayerResponse = {"videoDetails":{"videoId":"${videoId}"},"microformat":{"playerMicroformatRenderer":{"publishDate":"2026-09-14"}}};`
+  }, new AbortController().signal)
+  assert.equal(dated.length, 20)
 })
 
 test('a disabled configuration stops due work before its persistence finishes', async () => {

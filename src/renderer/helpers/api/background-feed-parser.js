@@ -46,10 +46,12 @@ export function isUnresolvedRssEntry(entry) {
 export async function parseAndEnrichBackgroundFeed(payload, feedType, channelId, instanceUrl, fetchText, signal, cachedShorts = [], language = 'en') {
   let entries = parseBackgroundFeed(payload, feedType, channelId, instanceUrl, Date.now(), language)
   if (feedType === 'shorts' && payload.backgroundFormat?.startsWith('local')) {
+    // The app replaces its saved Shorts with these entries, and the worker's
+    // own dates are lost on restart, so every entry is dated, not only new ones.
     entries = await enrichShortPublicationDates(entries, (videoId, lookupSignal) => {
       signal.throwIfAborted()
       return fetchText({ url: `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}` }, AbortSignal.any([signal, lookupSignal]))
-    }, cachedShorts, { newOnly: payload.backgroundFormat === 'localPlaylist' })
+    }, cachedShorts)
   }
   return mapConcurrently(entries, 3, async entry => {
     signal.throwIfAborted()
