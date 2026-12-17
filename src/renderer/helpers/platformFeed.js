@@ -436,7 +436,7 @@ function sortLive(items) {
  * @param {Set<string>} channelKeys
  * @param {{ live: PlatformItem[], videos: PlatformItem[], clips: PlatformItem[] }} items the new items of these channels
  * @param {boolean} [loaded] whether the items loaded, or the channels were removed
- * @returns {Promise<void>} once the items are cached
+ * @returns {Promise<boolean>} once the items are cached, whether that worked
  */
 function replaceChannelItems(channelKeys, { live, videos, clips }, loaded = true) {
   const current = platformFeed.value
@@ -691,9 +691,9 @@ export async function refreshPlatformFeed() {
     const interval = getPlatformFeedAutoRefreshInterval()
     setPlatformFeedNextAutoRefresh(interval > 0 ? Date.now() + interval : null)
     await updateChannelDetails(details, forgottenBefore)
-    // A hidden Android app keeps running until the items are written
-    await saved
-    finished = true
+    // A hidden Android app keeps running until the items are written. The
+    // windows that wait for the refresh load what it couldn't cache.
+    finished = await saved
   } finally {
     releaseBackgroundHold()
     refresh.end(finished)
