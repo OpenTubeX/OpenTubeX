@@ -1,5 +1,6 @@
+Highlights
+• Comments, descriptions, posts, captions, and live chat can now be translated on your device with Mozilla's language models, so no text leaves it. Live chat messages get a Translate button and can translate automatically, and your own Twitch messages can be sent in the stream's language.
+
 New features
-• Choose the mini player's buttons and their order under Customize interface. The desktop mini player now shows its buttons at the bottom, and the mobile mini player plays the next or previous video when you swipe it sideways.
-• Android: PeerTube Redirect now lists OpenTubeX as a client, so links to PeerTube videos and channels can open in OpenTubeX.
-• Android, iOS, Desktop: You now also get a notification when a watched comment of yours reaches 1, 10, 100, or more likes.
+• Up Next can leave out videos saved in your playlists. A menu beside its title switches this and hiding subscribed channels.
 …and more
