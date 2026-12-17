@@ -13,6 +13,8 @@ const ACTION_TYPE_ID = 'live-reminder'
 const listeners = new Set()
 /** @type {import('../../notificationModes.js').NotificationMode} */
 let notificationMode = 'both'
+// Whether the settings applied the mode, before which it is only the default.
+let notificationModeApplied = false
 
 export const supportsLiveReminders = Boolean(process.env.IS_NATIVE)
 
@@ -132,7 +134,17 @@ let modeChange = Promise.resolve()
  */
 export function applyCapacitorNotificationMode(mode) {
   const previous = notificationMode
+  if (process.env.IS_CAPACITOR && notificationModeApplied && previous !== mode) {
+    // The reminders that expired in the previous mode move to the history as it says,
+    // before reads in the new mode, such as during the permission request, remove them.
+    try {
+      readCapacitorReminders(previous)
+    } catch (error) {
+      console.error('Failed to collect fired reminders', error)
+    }
+  }
   notificationMode = mode
+  notificationModeApplied = true
   if (!process.env.IS_CAPACITOR) return Promise.resolve()
   // One change at a time, so turning notifications off waits for a resume to
   // finish scheduling and then cancels everything it scheduled.
@@ -162,8 +174,8 @@ async function applyPausedState(mode, previous) {
       pending = readStoredReminders().filter(record => record.startTimestamp > Date.now())
       writeCapacitorReminders(pending)
     } else {
-      // In-app only fires them in the app, so the ones that expired in it move to the history.
-      pending = readCapacitorReminders(showsInAppNotifications(previous) ? previous : mode)
+      // In-app only fires them in the app, so the expired ones move to the history.
+      pending = readCapacitorReminders()
     }
     try {
       if (paused) {
