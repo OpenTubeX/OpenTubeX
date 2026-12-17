@@ -166,6 +166,7 @@ export async function fetchBackgroundSubscriptionChannel(configuration, feedType
           if (hasErrorAlert(page)) throw channelUnavailableError(page)
         } catch (verificationError) {
           if (verificationError.channelUnavailable) throw verificationError
+          if (verificationError.status === 429) lastError = verificationError
           // An unverified channel is still a failure; keep trying the configured sources.
         }
       }
