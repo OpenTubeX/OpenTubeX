@@ -2034,7 +2034,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Skryť kanály, ktoré zverejňujú odfláknuté AI videá"
-    Hide AI Slop Channels Tooltip: Skryje kanály z komunitou spravovaného blokovacieho zoznamu AiSList (aisloplist.com) vo výsledkoch vyhľadávania, trendoch a odporúčaniach a označí videá z kanálov na jeho zozname upozornení. Odbery nie sú ovplyvnené. Zoznamy sa sťahujú z GitHubu raz denne a platia iba pre výsledky načítané pomocou lokálneho API.
+    Hide AI Slop Channels Tooltip: Skryje kanály z komunitou spravovaného blokovacieho zoznamu AiSList (aisloplist.com) vo výsledkoch vyhľadávania, trendoch a odporúčaniach a označí videá z kanálov na jeho zozname upozornení. Odbery nie sú ovplyvnené. Zoznamy sa sťahujú z GitHubu raz denne.
     Downloading: Sťahovanie zoznamov…
     Failed to Download: Zoznamy sa nepodarilo stiahnuť
     Loaded Status: "Blokované kanály: {blocked} · Označené kanály: {warned} · Aktualizované: {date}"

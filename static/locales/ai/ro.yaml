@@ -2036,7 +2036,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Ascunde canalele care publică videoclipuri IA făcute fără efort"
-    Hide AI Slop Channels Tooltip: Ascunde canalele de pe lista de blocare AiSList întreținută de comunitate (aisloplist.com) din rezultatele căutării, tendințe și recomandări și etichetează videoclipurile canalelor de pe lista sa de avertizare. Abonamentele nu sunt afectate. Listele sunt descărcate de pe GitHub o dată pe zi și se aplică doar rezultatelor încărcate cu API-ul local.
+    Hide AI Slop Channels Tooltip: Ascunde canalele de pe lista de blocare AiSList întreținută de comunitate (aisloplist.com) din rezultatele căutării, tendințe și recomandări și etichetează videoclipurile canalelor de pe lista sa de avertizare. Abonamentele nu sunt afectate. Listele sunt descărcate de pe GitHub o dată pe zi.
     Downloading: Se descarcă listele…
     Failed to Download: Listele nu au putut fi descărcate
     Loaded Status: "Canale blocate: {blocked} · Canale semnalate: {warned} · Actualizat: {date}"

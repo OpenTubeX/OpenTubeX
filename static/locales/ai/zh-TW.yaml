@@ -2034,7 +2034,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "隱藏發布粗製濫造 AI 影片的頻道"
-    Hide AI Slop Channels Tooltip: 在搜尋結果、發燒影片和推薦內容中隱藏社群維護的 AiSList 封鎖清單（aisloplist.com）上的頻道，並為其警告清單上頻道的影片加上標籤。不會影響訂閱內容。清單每天從 GitHub 下載一次，且僅適用於透過本機 API 載入的結果。
+    Hide AI Slop Channels Tooltip: 在搜尋結果、發燒影片和推薦內容中隱藏社群維護的 AiSList 封鎖清單（aisloplist.com）上的頻道，並為其警告清單上頻道的影片加上標籤。不會影響訂閱內容。清單每天從 GitHub 下載一次。
     Downloading: 正在下載清單…
     Failed to Download: 無法下載清單
     Loaded Status: 已封鎖頻道：{blocked} · 已標記頻道：{warned} · 更新時間：{date}

@@ -4,7 +4,6 @@ import test from 'node:test'
 import vm from 'node:vm'
 import { Parser, YTNodes } from 'youtubei.js'
 import { createStore } from 'vuex'
-import { getChannelHandleFromEndpoint } from '../../src/renderer/helpers/api/local-feed-parsers.js'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../src/renderer/helpers/restricted-playback.js'
 import { parseLocalCollaboratorItems } from '../../src/renderer/helpers/video-collaborators.js'
 
@@ -72,7 +71,6 @@ test('marks members-only compact watch-next videos', async () => {
 parseLocalWatchNextVideo`, {
     YTNodes,
     parseLocalCollaboratorItems,
-    getChannelHandleFromEndpoint,
     getThumbnailPreviewUrl: () => undefined,
     getAuthorVerification: () => ({}),
     calculatePublishedDate: () => undefined,

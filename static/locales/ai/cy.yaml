@@ -2044,7 +2044,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Cuddio sianeli sy’n postio fideos AI di-ymdrech"
-    Hide AI Slop Channels Tooltip: Yn cuddio sianeli sydd ar restr rwystro AiSList a gynhelir gan y gymuned (aisloplist.com) o ganlyniadau chwilio, fideos sy'n trendio ac argymhellion, ac yn labelu fideos gan sianeli sydd ar ei rhestr rybuddio. Nid yw tanysgrifiadau'n cael eu heffeithio. Caiff y rhestrau eu llwytho i lawr o GitHub unwaith y dydd a dim ond i ganlyniadau a lwythwyd gyda'r API Lleol y maent yn berthnasol.
+    Hide AI Slop Channels Tooltip: Yn cuddio sianeli sydd ar restr rwystro AiSList a gynhelir gan y gymuned (aisloplist.com) o ganlyniadau chwilio, fideos sy'n trendio ac argymhellion, ac yn labelu fideos gan sianeli sydd ar ei rhestr rybuddio. Nid yw tanysgrifiadau'n cael eu heffeithio. Caiff y rhestrau eu llwytho i lawr o GitHub unwaith y dydd.
     Downloading: Yn llwytho'r rhestrau i lawr…
     Failed to Download: Methu llwytho'r rhestrau i lawr
     Loaded Status: "Sianeli wedi'u rhwystro: {blocked} · Sianeli wedi'u nodi: {warned} · Diweddarwyd: {date}"

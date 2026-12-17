@@ -1969,7 +1969,7 @@ Settings:
     Off: "Off"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels Tooltip: Hides channels on the community-maintained AiSList blocklist (aisloplist.com) from search results, trending and recommendations, and labels videos from channels on its warnlist. Subscriptions aren't affected. The lists are downloaded from GitHub once a day and only apply to results loaded with the Local API.
+    Hide AI Slop Channels Tooltip: Hides channels on the community-maintained AiSList blocklist (aisloplist.com) from search results, trending and recommendations, and labels videos from channels on its warnlist. Subscriptions aren't affected. The lists are downloaded from GitHub once a day.
     Downloading: Downloading the lists…
     Failed to Download: Couldn't download the lists
     Loaded Status: "Blocked channels: {blocked} · Flagged channels: {warned} · Updated: {date}"

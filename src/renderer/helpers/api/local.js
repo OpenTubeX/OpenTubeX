@@ -1,6 +1,6 @@
 import { FLAT_REPLY_RENDERING_PRIORITY, getTimedCommentPayloads, getTimedCommentsContinuation, normalizeCommentFetchResponse, parseLocalCommentImageAttachment } from './local-comment-response'
 import { createPostCommentsContinuation, createPostPageParams, getPostPageChannelId, parsePollResults } from './youtube-account-parsers.js'
-import { createLocalFeedParsers, getAuthorVerification, getChannelHandleFromEndpoint, getLocalMusicChartPlaylistId, isLocalPlaylistAlertError, parseLocalShowSeasons } from './local-feed-parsers'
+import { createLocalFeedParsers, getAuthorVerification, getLocalMusicChartPlaylistId, isLocalPlaylistAlertError, parseLocalShowSeasons } from './local-feed-parsers'
 import { createOriginalChannelNameResolver } from './original-channel-name'
 import { fetchMissingVideoMetadata } from './missing-video-metadata.js'
 import { runBackgroundJob } from '../background-jobs.js'
@@ -3722,7 +3722,6 @@ export function parseLocalWatchNextVideo(video) {
       title: video.title.text?.trim(),
       author: video.author.name,
       authorId: video.author.id,
-      authorHandle: getChannelHandleFromEndpoint(video.author.endpoint),
       ...getAuthorVerification(video.author),
       collaborators: parseLocalCollaboratorItems(video.author.collaborators),
       viewCount: video.view_count == null ? null : extractNumberFromString(video.view_count.text),

@@ -11,8 +11,12 @@ test.use({
   }
 })
 
+function testChannelId(index) {
+  return `UC${String(index).padStart(22, '0')}`
+}
+
 function videoRenderer(videoId, title, channelName, handle, index) {
-  const channelId = `UC${String(index).padStart(22, '0')}`
+  const channelId = testChannelId(index)
 
   return {
     videoRenderer: {
@@ -55,7 +59,7 @@ function collaborationVideoRenderer(videoId, title, channels) {
                                 onTap: {
                                   innertubeCommand: {
                                     commandMetadata: { webCommandMetadata: { url: `/${handle}`, webPageType: 'WEB_PAGE_TYPE_CHANNEL' } },
-                                    browseEndpoint: { browseId: `UC${String(index).padStart(22, '0')}` }
+                                    browseEndpoint: { browseId: testChannelId(index) }
                                   }
                                 }
                               }
@@ -79,7 +83,7 @@ function collaborationVideoRenderer(videoId, title, channels) {
 }
 
 function channelRenderer(channelName, handle, index) {
-  const channelId = `UC${String(index).padStart(22, '0')}`
+  const channelId = testChannelId(index)
 
   return {
     channelRenderer: {
@@ -129,9 +133,9 @@ test('hides blocklisted channels and labels warnlisted channels in search result
   await page.route(`${LIST_URL}*`, route => {
     const url = route.request().url()
     listRequests.push(url)
-    const body = url.endsWith('aislist_blocklist.txt')
-      ? '! Title: AISList - Blocklist\n@slopfactory\n'
-      : '! Title: AISList - Warnlist\n@MAYBEÑARRATED\n'
+    const body = url.endsWith('aislist_blocklist_channelids.txt')
+      ? `! Title: AISList - Blocklist (Channel IDs)\n${testChannelId(2)}\n`
+      : `! Title: AISList - Warnlist (Channel IDs)\n${testChannelId(3)}\n`
     return route.fulfill({ body, contentType: 'text/plain' })
   })
   await page.route('https://www.youtube.com/youtubei/v1/search**', route => route.fulfill({ json: searchResponse }))
@@ -165,5 +169,5 @@ test('hides blocklisted channels and labels warnlisted channels in search result
   await expect(results.filter({ hasText: 'Cat saves the world' })).toBeVisible()
   await expect(results.filter({ hasText: 'Pottery meets slop' })).toBeVisible()
   await expect(page.locator('.aiSlopTag')).toHaveCount(0)
-  expect(await page.evaluate(() => localStorage.getItem('aiSlopList'))).toBeNull()
+  expect(await page.evaluate(() => localStorage.getItem('aiSlopChannelIds'))).toBeNull()
 })

@@ -2034,7 +2034,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Özensiz yapay zekâ videoları yayınlayan kanalları gizle"
-    Hide AI Slop Channels Tooltip: Topluluk tarafından sürdürülen AiSList engelleme listesindeki (aisloplist.com) kanalları arama sonuçlarından, Öne Çıkanlar'dan ve önerilerden gizler; uyarı listesindeki kanalların videolarını ise etiketler. Abonelikler etkilenmez. Listeler günde bir kez GitHub'dan indirilir ve yalnızca Yerel API ile yüklenen sonuçlara uygulanır.
+    Hide AI Slop Channels Tooltip: Topluluk tarafından sürdürülen AiSList engelleme listesindeki (aisloplist.com) kanalları arama sonuçlarından, Öne Çıkanlar'dan ve önerilerden gizler; uyarı listesindeki kanalların videolarını ise etiketler. Abonelikler etkilenmez. Listeler günde bir kez GitHub'dan indirilir.
     Downloading: Listeler indiriliyor…
     Failed to Download: Listeler indirilemedi
     Loaded Status: "Engellenen kanallar: {blocked} · İşaretlenen kanallar: {warned} · Güncellendi: {date}"

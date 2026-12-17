@@ -2034,7 +2034,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Dölj kanaler som publicerar lågkvalitativa AI-videor"
-    Hide AI Slop Channels Tooltip: Döljer kanaler på den gemenskapsunderhållna AiSList-blockeringslistan (aisloplist.com) i sökresultat, Populärt just nu och rekommendationer, och märker videor från kanaler på dess varningslista. Prenumerationer påverkas inte. Listorna laddas ned från GitHub en gång om dagen och gäller bara resultat som läses in med det lokala API:et.
+    Hide AI Slop Channels Tooltip: Döljer kanaler på den gemenskapsunderhållna AiSList-blockeringslistan (aisloplist.com) i sökresultat, Populärt just nu och rekommendationer, och märker videor från kanaler på dess varningslista. Prenumerationer påverkas inte. Listorna laddas ned från GitHub en gång om dagen.
     Downloading: Laddar ned listorna…
     Failed to Download: Det gick inte att ladda ned listorna
     Loaded Status: "Blockerade kanaler: {blocked} · Flaggade kanaler: {warned} · Uppdaterad: {date}"

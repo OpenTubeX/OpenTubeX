@@ -2423,7 +2423,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Amaga els canals que publiquen vídeos d'IA de poca qualitat"
-    Hide AI Slop Channels Tooltip: Amaga els canals de la llista de bloqueig AiSList mantinguda per la comunitat (aisloplist.com) dels resultats de la cerca, les tendències i les recomanacions, i etiqueta els vídeos dels canals de la seva llista d'advertència. Les subscripcions no es veuen afectades. Les llistes es baixen de GitHub un cop al dia i només s'apliquen als resultats carregats amb l'API local.
+    Hide AI Slop Channels Tooltip: Amaga els canals de la llista de bloqueig AiSList mantinguda per la comunitat (aisloplist.com) dels resultats de la cerca, les tendències i les recomanacions, i etiqueta els vídeos dels canals de la seva llista d'advertència. Les subscripcions no es veuen afectades. Les llistes es baixen de GitHub un cop al dia.
     Downloading: S'estan baixant les llistes…
     Failed to Download: No s'han pogut baixar les llistes
     Loaded Status: "Canals bloquejats: {blocked} · Canals marcats: {warned} · Actualitzat: {date}"

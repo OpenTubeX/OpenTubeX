@@ -311,12 +311,6 @@ const sideEffectHandlers = {
   },
 
   useAiSlopList: ({ dispatch, getters }, value) => {
-    // The list only matches local API results and the web build hides the setting,
-    // so a value synced from another platform must not download anything there
-    if (!process.env.SUPPORTS_LOCAL_API) {
-      return
-    }
-
     if (!value) {
       dispatch('clearAiSlopList')
       return

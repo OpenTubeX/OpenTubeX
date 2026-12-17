@@ -2037,7 +2037,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Piilota kanavat, jotka julkaisevat hätäisesti tehtyjä tekoälyvideoita"
-    Hide AI Slop Channels Tooltip: Piilottaa yhteisön ylläpitämällä AiSList-estolistalla (aisloplist.com) olevat kanavat hakutuloksista, Nousussa-osiosta ja suosituksista sekä merkitsee sen varoituslistalla olevien kanavien videot. Tilauksiin tämä ei vaikuta. Listat ladataan GitHubista kerran päivässä, ja ne koskevat vain paikallisella API:lla ladattuja tuloksia.
+    Hide AI Slop Channels Tooltip: Piilottaa yhteisön ylläpitämällä AiSList-estolistalla (aisloplist.com) olevat kanavat hakutuloksista, Nousussa-osiosta ja suosituksista sekä merkitsee sen varoituslistalla olevien kanavien videot. Tilauksiin tämä ei vaikuta. Listat ladataan GitHubista kerran päivässä.
     Downloading: Ladataan listoja…
     Failed to Download: Listojen lataaminen epäonnistui
     Loaded Status: "Estetyt kanavat: {blocked} · Merkityt kanavat: {warned} · Päivitetty: {date}"

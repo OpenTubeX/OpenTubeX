@@ -2089,7 +2089,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Kaŝi kanalojn, kiuj afiŝas fuŝfaritajn AI-videaĵojn"
-    Hide AI Slop Channels Tooltip: Kaŝas kanalojn en la komunume prizorgata bloklisto AiSList (aisloplist.com) el serĉrezultoj, tendencoj kaj rekomendoj, kaj etikedas videaĵojn de kanaloj en ĝia avertlisto. Abonoj ne estas tuŝitaj. La listoj estas elŝutataj de GitHub unufoje tage kaj validas nur por rezultoj ŝargitaj per la loka API.
+    Hide AI Slop Channels Tooltip: Kaŝas kanalojn en la komunume prizorgata bloklisto AiSList (aisloplist.com) el serĉrezultoj, tendencoj kaj rekomendoj, kaj etikedas videaĵojn de kanaloj en ĝia avertlisto. Abonoj ne estas tuŝitaj. La listoj estas elŝutataj de GitHub unufoje tage.
     Downloading: Elŝutado de la listoj…
     Failed to Download: Ne eblis elŝuti la listojn
     Loaded Status: 'Blokitaj kanaloj: {blocked} · Markitaj kanaloj: {warned} · Ĝisdatigita: {date}'
