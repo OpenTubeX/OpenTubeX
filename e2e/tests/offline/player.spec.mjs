@@ -185,15 +185,13 @@ test('repeated seek shortcuts accumulate the OSD and held ones seek on release',
   await page.keyboard.down('ArrowRight')
   await page.keyboard.down('ArrowRight')
   await expect(text).toHaveText('15s')
-  await expect(player).toHaveAttribute('data-seek-only-controls')
+  // Unlike touch seeks, held keys keep all the controls.
+  await expect(player).not.toHaveAttribute('data-seek-only-controls')
   // Releasing another key meanwhile does not end the held seek.
   await page.keyboard.press('Control')
   expect(await video.evaluate(element => element.currentTime)).toBeCloseTo(10, 3)
   await page.keyboard.up('ArrowRight')
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(20, 3)
-  // Moving the mouse brings back the other controls.
-  const box = await player.boundingBox()
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await expect(player).not.toHaveAttribute('data-seek-only-controls')
 })
 
