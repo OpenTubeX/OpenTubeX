@@ -37,6 +37,7 @@ import {
 import { SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY } from '../../helpers/subscription-settings-sync'
 import { PLAYLIST_PREFERENCES_SYNC_KEYS } from '../../helpers/playlist-preferences-sync'
 import { CUSTOM_THEMES_SYNC_KEY } from '../../../customTheme.js'
+import { emitCommentPinsChanged } from '../../helpers/sync-comment-pins.js'
 import { normalizeQuickSettings } from '../../helpers/quickSettings.js'
 import { normalizeFullscreenActions } from '../../helpers/fullscreenActions.js'
 import { normalizeFloatingMiniPlayerControls, normalizePhoneMiniPlayerControls } from '../../helpers/miniPlayerControls.js'
@@ -2294,6 +2295,14 @@ const customActions = {
           default:
             console.error('search history: invalid sync event received')
         }
+      })
+
+      // Keys name their profile, so the records of other data scopes match no
+      // comments shown. Only clearing every pin sends no records, which nothing
+      // shown needs. Installed by the first comment section instead, the
+      // handler kept it and its watch page from being collected.
+      window.ftElectron.handleSyncCommentPins((_event, records) => {
+        if (Array.isArray(records)) emitCommentPinsChanged(records)
       })
 
       window.ftElectron.handleSyncPlaylists((event, data, scope) => {
