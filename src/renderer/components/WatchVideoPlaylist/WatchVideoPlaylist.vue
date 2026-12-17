@@ -342,7 +342,7 @@ import { navigationDownloadId } from '../../helpers/downloadPlayback'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { isExternalMediaHistoryId, savedVideoRoute } from '../../helpers/externalMediaHistory'
 import { requestQueuedPlayback } from '../../helpers/queuedPlayback'
-import { itemsInOrder, playlistSessionKey, shuffleItems } from '../../helpers/playlistSession'
+import { itemsInOrder, playlistSessionKey, shuffleItems, updateShuffledOrder } from '../../helpers/playlistSession'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { fillMissingPlaylistVideoDurations, getPlaylistSkipAvailability, getPlaylistSortOrder, getSortedPlaylistItems, getSortedRemotePlaylistItems, isDurationSortOrder, isPlaylistSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
 import { useTabContext } from '../../tabs/TabContext'
@@ -740,8 +740,23 @@ function showSavedUserPlaylist() {
   if (selectedUserPlaylist.value == null) return
   // Re-fetch from local store when current user playlist updated
   parseUserPlaylist(selectedUserPlaylist.value)
-  // A new order when videos were added or removed, also when as many were added as removed
-  if (shuffleEnabled.value && !haveSamePlaylistItems(randomizedPlaylistItems.value, playlistItems.value)) shufflePlaylistItems()
+  // Added or removed videos, also as many added as removed, update the order
+  if (shuffleEnabled.value && !haveSamePlaylistItems(randomizedPlaylistItems.value, playlistItems.value)) updateShuffledPlaylistItems()
+}
+
+/**
+ * Keeps the shuffled order of the videos that stay, so the ones still to come
+ * stay ahead of the ones played, and plays added videos after them.
+ */
+function updateShuffledPlaylistItems() {
+  const order = randomizedPlaylistItems.value
+  const updated = order.length > 0 &&
+    itemsInOrder(playlistItems.value, updateShuffledOrder(order.map(item => item.playlistItemId), playlistItems.value.map(item => item.playlistItemId)))
+  if (updated) {
+    randomizedPlaylistItems.value = updated
+  } else {
+    shufflePlaylistItems()
+  }
 }
 
 /**
@@ -769,9 +784,13 @@ watch([currentItemKey, () => props.videoId], ([newKey], [oldKey, oldVideoId]) =>
     const order = randomizedPlaylistItems.value
     const newVideoIndex = findIndexOfCurrentVideoInPlaylist(order, null)
 
-    // Like the current entry, a route position the playlist no longer has matches the video's first entry
+    // Like the current entry, a route position the playlist no longer has matches the video's first entry.
+    // A removed entry continues after the one before it, which the watcher below forgets only after this one.
     const oldEntryIndex = order.findIndex(item => playlistItemKey(item) === oldKey)
-    const oldVideoIndex = oldEntryIndex === -1 ? order.findIndex(item => item.videoId === oldVideoId) : oldEntryIndex
+    const oldVideoIndex = oldEntryIndex !== -1
+      ? oldEntryIndex
+      : order.findIndex(item => item.videoId === oldVideoId ||
+        (prevVideoBeforeDeletion.value != null && playlistItemKey(item) === playlistItemKey(prevVideoBeforeDeletion.value)))
 
     // Next and Previous step through the shuffled order, so keep it
     const steppedForward = newVideoIndex - 1 === oldVideoIndex
@@ -872,7 +891,7 @@ watch(needsMorePlaylistVideos, (needed) => {
 watch(storedReversePlaylist, (newVal) => {
   if (reversePlaylist.value !== newVal) {
     reversePlaylist.value = newVal
-    playlistItems.value = playlistItems.value.toReversed()
+    showReversedPlaylistItems()
   }
 })
 
@@ -1062,13 +1081,22 @@ function toggleReversePlaylist() {
 
   reversePlaylist.value = !reversePlaylist.value
   persistReversePlaylistState()
-  // Create a new array to avoid changing array in data store state
-  // it could be user playlist or cache playlist
-  playlistItems.value = playlistItems.value.toReversed()
+  showReversedPlaylistItems()
 
   nextTick(() => {
     isLoading.value = false
   })
+}
+
+/** Shows the playlist in the order that `reversePlaylist` now asks for */
+function showReversedPlaylistItems() {
+  if (isUserPlaylist.value && selectedUserPlaylist.value != null) {
+    // Sorted again, with the durations history has filled in since, like the media page orders it
+    playlistItems.value = sortPlaylistItemsForDisplay(withPendingOrder(selectedUserPlaylist.value._id, selectedUserPlaylist.value.videos), appliedSortOrder.value)
+  } else {
+    // Create a new array to avoid changing array in data store state
+    playlistItems.value = playlistItems.value.toReversed()
+  }
 }
 
 function persistReversePlaylistState() {
@@ -1135,8 +1163,8 @@ function playNextVideo({ autoplay = false } = {}) {
       showToast({ message: t('The playlist has ended. Enable loop to continue playing'), icon: ['fas', 'retweet'] })
       return null
     }
-    // loopEnabled = true
-    if (videoIsLastPlaylistItem.value || videoIsNotPlaylistItem.value) {
+    // loopEnabled = true. Elsewhere, as after the playing video was removed, the order continues.
+    if (videoIsLastPlaylistItem.value) {
       doShufflePlaylistItems = true
     }
 
@@ -1560,9 +1588,10 @@ function parseUserPlaylist(playlist) {
   const isCurrentVideoInParsedPlaylist = findIndexOfCurrentVideoInPlaylist(playlist.videos) !== -1
   if (!isCurrentVideoInParsedPlaylist) {
     // grab 2nd video if the 1st one is current & deleted
-    // or the prior video in the list before the current video's deletion
-    const targetVideoIndex = currentVideoIndexZeroBased.value - 1
-    prevVideoBeforeDeletion.value = targetVideoIndex >= 0 ? playlistItems.value[targetVideoIndex] : null
+    // or the prior video in the order the playlist plays before the current video's deletion
+    const order = shuffleEnabled.value ? randomizedPlaylistItems.value : playlistItems.value
+    const targetVideoIndex = findIndexOfCurrentVideoInPlaylist(order) - 1
+    prevVideoBeforeDeletion.value = targetVideoIndex >= 0 ? order[targetVideoIndex] : null
   }
 
   // Without undoing moves that are still being saved
@@ -2041,16 +2070,14 @@ const shouldStopDueToPlaylistEnd = computed(() => {
  * Index that `playPreviousVideo` steps back from.
  *
  * When the current video being watched in the playlist is deleted,
- * the previous video stands in for the "current" one.
+ * the previous video in the order the playlist plays stands in for the "current" one.
  * So if we want to play the previous video, in this case,
  * we actually want to play that stand-in video.
- * The only exception is when shuffle is enabled, as we don't actually
- * want to play the last sequential video with shuffle.
  */
 const previousVideoSourceIndex = computed(() => {
   const videoIndex = videoIndexInPlaylistItems.value
 
-  return prevVideoBeforeDeletion.value && !shuffleEnabled.value ? videoIndex + 1 : videoIndex
+  return prevVideoBeforeDeletion.value ? videoIndex + 1 : videoIndex
 })
 
 const skipAvailability = computed(() => {
