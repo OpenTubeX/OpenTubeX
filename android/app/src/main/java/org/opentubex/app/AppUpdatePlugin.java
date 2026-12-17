@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.IntentSender;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -202,15 +203,15 @@ public final class AppUpdatePlugin extends Plugin {
         if (current != null) current.disconnect();
         PluginCall call;
         int session;
-        boolean handedOver;
+        boolean settled;
+        // The lock orders this against the commit, so the session is either still the app's or Android's.
         synchronized (lock) {
             call = installCall;
             session = sessionId;
-            handedOver = committed;
+            // Android may keep installing a committed session. Its status settles the update either way.
+            settled = session != -1 && abandon(session) && !committed;
         }
-        if (session == -1) return;
-        // Android may keep installing a committed session. Its status settles the update either way.
-        if (abandon(session) && !handedOver) finish(call, session, "canceled", "The update was canceled");
+        if (settled) finish(call, session, "canceled", "The update was canceled");
     }
 
     /** Abandons a session, freeing the APK copy it holds, and returns whether Android stopped it. */
@@ -298,11 +299,20 @@ public final class AppUpdatePlugin extends Plugin {
             Intent status = new Intent(statusAction()).setPackage(context.getPackageName());
             int flags = PendingIntent.FLAG_UPDATE_CURRENT |
                 (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0);
-            writer.commit(PendingIntent.getBroadcast(context, session, status, flags).getIntentSender());
-            synchronized (lock) { if (sessionId == session) committed = true; }
+            IntentSender receiver = PendingIntent.getBroadcast(context, session, status, flags).getIntentSender();
+            synchronized (lock) {
+                if (canceled || sessionId != session) throw new AppUpdates.CanceledException();
+                committed = true;
+                writer.commit(receiver);
+            }
         } catch (IOException | RuntimeException error) {
             abandon(session);
-            synchronized (lock) { if (sessionId == session) sessionId = -1; }
+            synchronized (lock) {
+                if (sessionId == session) {
+                    sessionId = -1;
+                    committed = false;
+                }
+            }
             throw error;
         }
     }
