@@ -163,11 +163,14 @@
               </template>
             </FtSelect>
             <FtSelect
-              v-if="audioTracks.length > 1"
+              v-if="audioTracksShown"
               class="audioTracks"
               :multiple="options.mode === 'video'"
               :icon="['fas', 'headphones']"
               :placeholder="t('Video.Player.Audio Tracks')"
+              :empty-label="t('Downloads.Automatic')"
+              :disabled="subtitlesOnly || (!lookupPending && audioTracks.length < 2)"
+              :loading="lookupPending"
               :value="options.mode === 'video' ? selectedAudioLanguages : selectedAudioLanguages[0]"
               :select-names="audioTrackNames"
               :select-values="audioTrackValues"
@@ -303,8 +306,8 @@
                 :icon="['fas', 'language']"
                 :placeholder="t('Downloads.Subtitle Languages')"
                 :empty-label="subtitleLanguagesEmptyLabel"
-                :disabled="(!subtitlesOnly && !options.includeSubtitles) || (!subtitleLanguagesLoading && subtitleLanguageOptions.length === 0)"
-                :loading="subtitleLanguagesLoading"
+                :disabled="(!subtitlesOnly && !options.includeSubtitles) || (!lookupPending && subtitleLanguageOptions.length === 0)"
+                :loading="lookupPending"
                 :value="selectedSubtitleLanguages"
                 :select-names="subtitleLanguageOptions.map(option => option.label)"
                 :select-values="subtitleLanguageOptions.map(option => option.code)"
@@ -806,7 +809,8 @@ const canLookUp = computed(() => downloadId.value === null && !props.isPlaylist)
 const canEstimate = computed(() => canLookUp.value && !subtitlesOnly.value &&
   !options.customArgs && !store.getters.getYtDlpDownloadCustomArgs)
 const lookup = shallowRef(null)
-const loadingSizes = computed(() => canEstimate.value && lookup.value?.pending)
+const lookupPending = computed(() => props.mediaInfo === null && lookup.value?.pending === true)
+const loadingSizes = computed(() => canEstimate.value && lookupPending.value)
 // Only look up a single YouTube video. External pages can supply the formats
 // they already loaded without contacting a pasted URL on opening the dialog.
 watch([() => props.videoId, canLookUp], async ([id, enabled]) => {
@@ -861,9 +865,13 @@ const automaticCodec = computed(() => {
 
 // Picked for this download only, as a video's tracks rarely match another's
 const audioLanguages = ref([])
-const audioTracks = computed(() => canLookUp.value && !subtitlesOnly.value
+const audioTracks = computed(() => canLookUp.value
   ? listDownloadAudioTracks(props.mediaInfo ?? lookup.value?.info)
   : [])
+// Shown from the start while the lookup runs, which can take a while, instead of appearing
+// when it finishes, and kept when the video has one track or the lookup fails
+const audioTracksShown = computed(() => canLookUp.value &&
+  (props.mediaInfo !== null || (!props.externalUrl && isVideoId(props.videoId))))
 const audioTrackValues = computed(() => audioTracks.value.map(track => track.language))
 const audioTrackNames = computed(() => audioTracks.value.map(({ language, kind }) => {
   const name = languageName(language.replace(/-desc$/i, '')) ?? language
@@ -880,7 +888,7 @@ const selectedAudioLanguages = computed(() => {
 })
 // The tracks once picked. Until then yt-dlp picks the default track itself, unless a codec
 // preference could make it rank another language first, and iOS keeps its compatible formats.
-const requestedAudioLanguages = computed(() => audioTracks.value.length > 1 &&
+const requestedAudioLanguages = computed(() => !subtitlesOnly.value && audioTracks.value.length > 1 &&
   (audioLanguages.value.length > 0 || (options.mode === 'video' && !!options.videoCodec))
   ? selectedAudioLanguages.value
   : [])
@@ -902,7 +910,6 @@ const sizes = computed(() => {
   return Object.fromEntries(values.map(value => [value, estimateDownloadSize(info, streamOptions.value, value)]))
 })
 
-const subtitleLanguagesLoading = computed(() => props.mediaInfo === null && lookup.value?.pending === true)
 const languageNames = computed(() => new Intl.DisplayNames([locale.value, 'en'], { type: 'language' }))
 function languageName(language) {
   try {
@@ -917,7 +924,7 @@ function languageName(language) {
 // The video's own subtitle languages, which replace the selector text field once they load
 const subtitleLanguageOptions = computed(() => {
   if (props.isPlaylist) return null
-  if (subtitleLanguagesLoading.value) return []
+  if (lookupPending.value) return []
   const languages = (props.mediaInfo ?? lookup.value?.info)?.subtitleLanguages
   if (!Array.isArray(languages)) return null
   const entries = languages.map((track) => {
@@ -941,7 +948,7 @@ const selectedSubtitleLanguages = computed(() => subtitleLanguageOptions.value =
   : matchSubtitleTracks(options.subtitleLanguages, subtitleLanguageOptions.value))
 const subtitleLanguagesEmptyLabel = computed(() => {
   // What the download selects until the languages load
-  if (subtitleLanguagesLoading.value) return options.subtitleLanguages || t('Downloads.Automatic')
+  if (lookupPending.value) return options.subtitleLanguages || t('Downloads.Automatic')
   if (subtitleLanguageOptions.value?.length === 0) return t('Downloads.No Subtitles Available')
   // Without --sub-langs, yt-dlp picks a track itself, preferably an English one
   return options.subtitleLanguages.trim() === '' ? t('Downloads.Automatic') : t('Global.None')
