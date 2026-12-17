@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { ALLOWED_PREFIXES, DENIED_CUSTOM_ARGS, DENIED_SHORT_ARGS, SHORT_ARGS_WITH_VALUES, buildYtDlpDownloadArguments, isSafeDownloadFilenameTemplate, jsRuntimeArguments, playbackImpersonationArguments, splitDownloadArguments } from '../../src/ytDlpArguments.js'
+import { ALLOWED_PREFIXES, DENIED_CUSTOM_ARGS, DENIED_SHORT_ARGS, EMBEDDED_SUBTITLES_COMPAT_OPTION, SHORT_ARGS_WITH_VALUES, buildYtDlpDownloadArguments, isSafeDownloadFilenameTemplate, jsRuntimeArguments, playbackImpersonationArguments, splitDownloadArguments } from '../../src/ytDlpArguments.js'
 import { EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_OUTPUT_TEMPLATE, mapExternalPlaybackMetadata, mapPlaybackCaptions, mapPlaybackFormat } from '../../src/ytDlpMetadata.js'
 import { describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadVideo } from '../../src/renderer/helpers/downloadSize.js'
 
@@ -65,10 +65,21 @@ test('desktop and Android download options preserve format, subtitles, clipping,
     ['--download-sections', '*0:10-0:15']]) {
     assert.equal(args[args.indexOf(option) + 1], value)
   }
-  assert.ok(args.includes('--embed-subs'))
+  assert.equal(args[args.indexOf('--embed-subs') + 2], EMBEDDED_SUBTITLES_COMPAT_OPTION)
   assert.ok(args.includes('--embed-thumbnail'))
   assert.ok(args.includes('--embed-metadata'))
   assert.equal(args.at(-1), `https://www.youtube.com/watch?v=${videoId}`)
+})
+
+test('embedded subtitles keep an existing file of the same name that yt-dlp embeds instead of downloading', () => {
+  const payload = { videoId, mode: 'video', includeSubtitles: true, embedSubtitles: true }
+  // With `--no-overwrites`, which automatic downloads also pass, the embedded file can be an earlier download's
+  for (const options of [{ customArgs: '-iw' }, { customArgs: '--no-overwr' }, { automatic: true, channelId: 'UCxxxxxxxxxxxxxxxxxxxxxx' }]) {
+    const { args } = buildYtDlpDownloadArguments({ ...payload, ...options })
+    assert.ok(args.includes('--embed-subs'), JSON.stringify(options))
+    assert.ok(!args.includes(EMBEDDED_SUBTITLES_COMPAT_OPTION), JSON.stringify(options))
+  }
+  assert.ok(buildYtDlpDownloadArguments(payload, '-w').args.every(arg => arg !== EMBEDDED_SUBTITLES_COMPAT_OPTION))
 })
 
 test('YouTube downloads ask for the rate-limit fallback client without overriding custom extractor arguments', () => {
@@ -465,10 +476,11 @@ test('download phase hooks keep real downloads enabled and override custom progr
 
 test('Android and iOS check custom arguments against the same options as desktop', () => {
   const nativeLists = {
-    'android/app/src/main/java/org/opentubex/app/YtDlpArguments.java': /(DENIED_CUSTOM_ARGS|ALLOWED_PREFIXES) = asList\(([^)]*)\)|(DENIED_SHORT_ARGS|SHORT_ARGS_WITH_VALUES) = "([^"]*)"/g,
-    'ios/App/App/opentubex_ios_ytdlp.py': /_(DENIED_CUSTOM_ARGS|ALLOWED_PREFIXES) = \(([^)]*)\)|_(DENIED_SHORT_ARGS|SHORT_ARGS_WITH_VALUES) = '([^']*)'/g
+    'android/app/src/main/java/org/opentubex/app/YtDlpArguments.java': /(DENIED_CUSTOM_ARGS|ALLOWED_PREFIXES) = asList\(([^)]*)\)|(DENIED_SHORT_ARGS|SHORT_ARGS_WITH_VALUES|EMBEDDED_SUBTITLES_COMPAT_OPTION) = "([^"]*)"/g,
+    'ios/App/App/opentubex_ios_ytdlp.py': /_(DENIED_CUSTOM_ARGS|ALLOWED_PREFIXES) = \(([^)]*)\)|_(DENIED_SHORT_ARGS|SHORT_ARGS_WITH_VALUES|EMBEDDED_SUBTITLES_COMPAT_OPTION) = '([^']*)'/g
   }
-  const expected = { DENIED_CUSTOM_ARGS, ALLOWED_PREFIXES, DENIED_SHORT_ARGS, SHORT_ARGS_WITH_VALUES }
+  // The native checks also accept the compatibility option that embedded subtitles add
+  const expected = { DENIED_CUSTOM_ARGS, ALLOWED_PREFIXES, DENIED_SHORT_ARGS, SHORT_ARGS_WITH_VALUES, EMBEDDED_SUBTITLES_COMPAT_OPTION }
   for (const [file, pattern] of Object.entries(nativeLists)) {
     const lists = {}
     for (const match of readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8').matchAll(pattern)) {

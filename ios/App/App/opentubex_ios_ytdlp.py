@@ -132,6 +132,9 @@ _VALUES = {
 # Other metadata actions can set any field, including ones that name output files.
 # This one numbers local playlist files, like LOCAL_PLAYLIST_INDEX_METADATA in src/ytDlpArguments.js.
 _LOCAL_PLAYLIST_INDEX_METADATA = 'original_url:[?&]index=(?P<opentubex_playlist_index>[0-9]+)(?:&|$)'
+# Other compatibility options can turn off yt-dlp's file extension safety checks. This one
+# deletes embedded subtitle files, like EMBEDDED_SUBTITLES_COMPAT_OPTION in src/ytDlpArguments.js.
+_EMBEDDED_SUBTITLES_COMPAT_OPTION = 'no-keep-subs'
 # Like AUDIO_LANGUAGE_REGEX and MAX_AUDIO_LANGUAGES in src/ytDlpArguments.js
 _AUDIO_LANGUAGE = re.compile(r'^[a-z]{2,3}(?:-[a-z0-9]{1,8}){0,3}$', re.IGNORECASE)
 _MAX_AUDIO_LANGUAGES = 20
@@ -178,13 +181,15 @@ def _validate_arguments(args):
         else:
             option, separator, value = arg.partition('=')
             # The staging checks confine the output template.
-            generated = option in ('--output', '--parse-metadata')
+            generated = option in ('--output', '--parse-metadata', '--compat-options')
             if not generated and _is_denied(arg):
                 raise ValueError('unsupported-custom-argument')
             if (generated or option in _VALUES) and not separator:
                 pending = option
                 continue
         if option == '--parse-metadata' and value != _LOCAL_PLAYLIST_INDEX_METADATA:
+            raise ValueError('unsupported-custom-argument')
+        if option == '--compat-options' and value != _EMBEDDED_SUBTITLES_COMPAT_OPTION:
             raise ValueError('unsupported-custom-argument')
 
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { isAbsolute, relative, resolve, sep } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import vm from 'node:vm'
 import test from 'node:test'
 
@@ -15,7 +15,7 @@ const helper = source.slice(helperStart, source.indexOf('\n}\n', helperStart) + 
 const liveConstants = ['LIVE_PREFIX', 'FFMPEG_PROGRESS_REGEX', 'STOP_UNANSWERED_MS', 'FFMPEG_PROGRESS_LINE_REGEX', 'PROGRESS_REGEX']
   .map(name => new RegExp(`^const ${name} = .+$`, 'm').exec(source)[0]).join('\n')
 
-function createHandler(status, { isExternalMedia = false, payload = {} } = {}) {
+function createHandler(status, { isExternalMedia = false, payload = {}, files = new Map() } = {}) {
   return vm.runInNewContext(`${liveConstants}\n${helper}\n${source.slice(start, end)} }\n(line => handleStdoutLine({}, line))`, {
     status,
     metadataByVideoId: new Map(),
@@ -23,6 +23,7 @@ function createHandler(status, { isExternalMedia = false, payload = {} } = {}) {
     // Each download prints its lines with a token of its own
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA_token__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE_token__:',
+    FINAL_SUBTITLES_PREFIX: '__OPENTUBEX_SUBTITLES_token__:',
     LIVE_LINE_PREFIX: '__OPENTUBEX_LIVE_token__:',
     PROCESSING_PREFIX: '__OPENTUBEX_PROCESSING__:',
     isVideoId,
@@ -36,6 +37,15 @@ function createHandler(status, { isExternalMedia = false, payload = {} } = {}) {
     relative,
     resolve,
     sep,
+    basename,
+    dirname,
+    join,
+    // Files by path, with the time they last changed
+    statSync: (path) => {
+      if (!files.has(path)) throw new Error('ENOENT')
+      return { ctimeMs: files.get(path) }
+    },
+    downloadStartedAt: 1_000_000,
   })
 }
 
@@ -63,6 +73,28 @@ test('download files outside the download folders are not recorded', () => {
   assert.deepEqual(status.destinations, [])
   handle('__OPENTUBEX_FILE_token__:"abcdefghijk"\t120\t1920\t1080\t"/downloads/Channel/video.mp4"')
   assert.deepEqual(status.destinations, ['/downloads/Channel/video.mp4'])
+})
+
+test('subtitle lines record the subtitle files this download left next to its media file', () => {
+  const status = { videoId: '', files: [], destinations: [], subtitleFiles: [] }
+  const handle = createHandler(status, {
+    files: new Map([
+      ['/downloads/Channel/video.en.vtt', 1_000_500],
+      // An earlier download's file of the same name as one this download embedded,
+      // which changed just before this download started
+      ['/downloads/Channel/video.de.vtt', 999_000],
+    ]),
+  })
+  const temporary = '/tmp/opentubex-download-a/Channel'
+  handle(`__OPENTUBEX_SUBTITLES_token__:"/downloads/Channel/video.mp4"\t${JSON.stringify([
+    `${temporary}/video.en.vtt`, `${temporary}/video.de.vtt`, `${temporary}/video.fr.vtt`, '..', 7,
+  ])}`)
+  assert.deepEqual(status.subtitleFiles, ['/downloads/Channel/video.en.vtt'])
+  // custom `--print` arguments can imitate the line, but not for media outside the download folders
+  handle('__OPENTUBEX_SUBTITLES_token__:"/home/user/.ssh/video.mp4"\t["/tmp/id_ed25519"]')
+  handle('__OPENTUBEX_SUBTITLES_token__:"/downloads/Channel/video.mp4"\tNA')
+  assert.deepEqual(status.subtitleFiles, ['/downloads/Channel/video.en.vtt'])
+  assert.deepEqual(status.destinations, [])
 })
 
 test('file lines record only JSON fields, so an address cannot forge another file', () => {
