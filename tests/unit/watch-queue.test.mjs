@@ -282,7 +282,7 @@ test('the playlist a queue interrupted continues once, and starts when autoplay 
   commits.length = 0
   assert.equal(watch.returnToPlaylistAfterQueue(), true)
   assert.equal(watch.queuedPlaybackVideoId, 'next', 'autoplay starts the playlist video')
-  assert.deepEqual(commits, [{ name: 'setPlaylistSessionAutoplay', payload: { tabId: 'web', key: 'default:playlist', autoplay: true } }],
+  assert.deepEqual(commits, [{ name: 'setPlaylistAutoplay', payload: { tabId: 'web', key: 'default:playlist', autoplay: true } }],
     'the playlist keeps the Autoplay choice for its entries after the return')
   assert.equal(watch.returnToPlaylistAfterQueue(), false, 'the playlist continues only once')
   assert.equal(pushes.length, 2)

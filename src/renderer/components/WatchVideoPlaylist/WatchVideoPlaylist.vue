@@ -980,8 +980,7 @@ const sessionKey = computed(() => props.playlistId ? playlistSessionKey(props.pl
 function applyPlaylistSession() {
   const session = store.getters.getPlaylistSession(playlistCacheTabId)
   sessionOrder = null
-  // A session with only the Autoplay toggle's choice plays the playlist with its defaults.
-  if (session === null || session.key !== sessionKey.value || session.shuffle === undefined) {
+  if (session === null || session.key !== sessionKey.value) {
     applyShuffleByDefault()
     return
   }
@@ -1004,7 +1003,6 @@ function shuffleUserPlaylistItems() {
 
 watch([sessionKey, shuffleEnabled, loopEnabled, randomizedPlaylistItems], ([key, shuffle, loop, order]) => {
   if (key == null) return
-  const current = store.getters.getPlaylistSession(playlistCacheTabId)
   store.commit('setPlaylistSession', {
     tabId: playlistCacheTabId,
     value: {
@@ -1014,8 +1012,6 @@ watch([sessionKey, shuffleEnabled, loopEnabled, randomizedPlaylistItems], ([key,
       loop,
       // The media page plays entries of user playlists, which have IDs.
       order: shuffle && isUserPlaylist.value && order.length > 0 ? order.map(item => item.playlistItemId) : null,
-      // The watch page's Autoplay toggle choice, see `Watch.playlistAutoplayChoice`
-      ...(current?.key === key && current.autoplay !== undefined ? { autoplay: current.autoplay } : {}),
     },
   })
 })

@@ -58,7 +58,7 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
     if (key === null) return
     // Opened outside the watch page, the playlist starts with its defaults.
     const shuffleByDefault = playlist.value.shuffleByDefault === true
-    const current = { key, shuffle: shuffleByDefault, shuffleFromDefault: shuffleByDefault, loop: false, order: null, ...session.value }
+    const current = session.value ?? { key, shuffle: shuffleByDefault, shuffleFromDefault: shuffleByDefault, loop: false, order: null }
     store.commit('setPlaylistSession', { tabId: sessionTabId, value: { ...current, ...changes } })
   }
 
@@ -148,15 +148,14 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
   const autoplayChoice = computed(() => {
     if (afterQueue.value?.autoplay !== undefined) return afterQueue.value.autoplay
     const key = afterQueue.value ? routePlaylistSessionKey(afterQueue.value.route) : sessionKey.value
-    const current = store.getters.getPlaylistSession(sessionTabId)
-    return key !== null && current?.key === key ? current.autoplay : undefined
+    return store.getters.getPlaylistAutoplay(sessionTabId, key)
   })
 
   /** Leaves the queue for the playlist it interrupted */
   function takeReturnItem() {
     const value = afterQueue.value
     // The playlist keeps the choice for the entries after the return.
-    if (value) store.commit('setPlaylistSessionAutoplay', { tabId: sessionTabId, key: routePlaylistSessionKey(value.route), autoplay: value.autoplay })
+    if (value) store.commit('setPlaylistAutoplay', { tabId: sessionTabId, key: routePlaylistSessionKey(value.route), autoplay: value.autoplay })
     store.commit('setPlaylistAfterQueue', { tabId: sessionTabId, value: null })
   }
 

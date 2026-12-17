@@ -134,9 +134,7 @@ const state = {
   /**
    * How each tab plays the playlist it plays, which the watch page and the
    * media page share as entries of a user playlist play on either of them.
-   * `autoplay` is the watch page's Autoplay toggle choice for continuing it. A
-   * session with only that choice plays the playlist with its defaults.
-   * @type {Record<string, { key: string, shuffle?: boolean, shuffleFromDefault?: boolean, loop?: boolean, order?: string[] | null, autoplay?: boolean }>}
+   * @type {Record<string, { key: string, shuffle: boolean, shuffleFromDefault: boolean, loop: boolean, order: string[] | null }>}
    */
   playlistSessionsByTabId: {},
   /**
@@ -146,6 +144,13 @@ const state = {
    * @type {Record<string, { route: object, queuedPath: string, video: object | null, autoplay?: boolean }>}
    */
   playlistAfterQueueByTabId: {},
+  /**
+   * The watch page's Autoplay toggle choice for continuing the playlist each tab
+   * plays, by its session key, which the media page follows too. Kept apart from
+   * the playlist session, which a page that plays another playlist replaces.
+   * @type {Record<string, { key: string, autoplay: boolean }>}
+   */
+  playlistAutoplayByTabId: {},
   deArrowCache: {},
   // Seed the in-memory fallback once so upgraded sessions can migrate unloaded
   // tabs to image files without opening every tab first.
@@ -245,6 +250,12 @@ const getters = {
   getPlaylistSession: (state) => (tabId = 'web') => state.playlistSessionsByTabId[tabId] ?? null,
 
   getPlaylistAfterQueue: (state) => (tabId = 'web') => state.playlistAfterQueueByTabId[tabId] ?? null,
+
+  /** @returns {(tabId: string | undefined, key: string | null) => boolean | undefined} */
+  getPlaylistAutoplay: (state) => (tabId = 'web', key) => {
+    const choice = state.playlistAutoplayByTabId[tabId]
+    return key !== null && choice?.key === key ? choice.autoplay : undefined
+  },
 
   getSearchSettings: (state) => (tabId = 'web') => {
     return state.searchSettingsByTabId[tabId] ?? {
@@ -1205,7 +1216,7 @@ const mutations = {
 
   // Drops the caches of tabs that no longer exist.
   pruneTabCaches(state, tabIds) {
-    for (const cache of [state.cachedPlaylists, state.playlistSessionsByTabId, state.playlistAfterQueueByTabId, state.searchSettingsByTabId, state.searchFilterValueChangedByTabId, state.searchTextByTabId]) {
+    for (const cache of [state.cachedPlaylists, state.playlistSessionsByTabId, state.playlistAfterQueueByTabId, state.playlistAutoplayByTabId, state.searchSettingsByTabId, state.searchFilterValueChangedByTabId, state.searchTextByTabId]) {
       for (const tabId of Object.keys(cache)) {
         if (tabId !== 'web' && !tabIds.has(tabId)) {
           delete cache[tabId]
@@ -1231,14 +1242,12 @@ const mutations = {
   },
 
   /**
-   * Keeps the watch page's Autoplay toggle choice for a playlist with how the tab plays it
    * @param {object} state
    * @param {{ tabId?: string, key: string | null, autoplay: boolean | undefined }} payload
    */
-  setPlaylistSessionAutoplay(state, { tabId = 'web', key, autoplay }) {
+  setPlaylistAutoplay(state, { tabId = 'web', key, autoplay }) {
     if (key === null || autoplay === undefined) return
-    const session = state.playlistSessionsByTabId[tabId]
-    state.playlistSessionsByTabId[tabId] = session?.key === key ? { ...session, autoplay } : { key, autoplay }
+    state.playlistAutoplayByTabId[tabId] = { key, autoplay }
   },
 
   setPlaylistAfterQueue(state, { tabId = 'web', value }) {
