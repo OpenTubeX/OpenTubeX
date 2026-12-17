@@ -95,6 +95,11 @@ test.describe('phone settings scroll ranges', { tag: '@scale' }, () => {
     const content = page.locator('.settingsContent')
     await scrollSettingsToBottom(content)
     await page.locator('.settingsBackButton').click()
+    // Where the category's tab labels don't fit, as at larger UI scales, Back
+    // first returns to its list of tabs.
+    const tabList = page.locator('.settingsSectionTabList')
+    await expect(tabList.or(page.locator('.settingsMenu [data-section="privacy"]')).filter({ visible: true }).first()).toBeVisible()
+    if (await tabList.isVisible()) await page.locator('.settingsBackButton').click()
     await goToSettingsSection(page, 'privacy')
     await expect(content).toHaveJSProperty('scrollTop', 0)
     await expectCurrentScrollRange(content)
