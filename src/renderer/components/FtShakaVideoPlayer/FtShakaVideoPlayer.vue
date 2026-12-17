@@ -7598,9 +7598,8 @@ function registerMediaSessionHandlers() {
       setFormatSwitchPaused(true)
       if (wasPaused) videoElement.autoplay = false
       videoElement.pause()
-      if (seekingIsPossible.value && Number.isFinite(videoElement.duration)) {
-        setCurrentTime(0)
-      }
+      // Android stops the session when its paused notification is dismissed,
+      // so playing again resumes, and the saved progress stays, where it paused.
       if (wasPaused) {
         tabMediaCoordinator.setPlaybackState(mediaTabId, 'none')
       }

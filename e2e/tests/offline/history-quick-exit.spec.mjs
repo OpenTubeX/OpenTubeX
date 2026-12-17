@@ -110,6 +110,31 @@ test.describe('with a 0% watched threshold', () => {
   })
 })
 
+test('keeps the paused position when the media session stops', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await page.evaluate(() => {
+    const register = navigator.mediaSession.setActionHandler.bind(navigator.mediaSession)
+    navigator.mediaSession.setActionHandler = (name, handler) => {
+      if (name === 'stop') window.mediaSessionStop = handler
+      register(name, handler)
+    }
+  })
+  const video = await openMockedVideo(page)
+  await video.evaluate(seekAsViewer, 3)
+  // The history only saves pauses once the video played for a few seconds.
+  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThanOrEqual(9)
+  await video.evaluate(element => element.pause())
+  const position = await video.evaluate(element => element.currentTime)
+  await expect.poll(() => savedProgress(app)).toBe(position)
+  // Android stops the session when the paused notification is dismissed.
+  await page.evaluate(() => window.mediaSessionStop())
+  await expect.poll(() => page.evaluate(() => navigator.mediaSession.playbackState)).toBe('none')
+  expect(await video.evaluate(element => element.currentTime)).toBe(position)
+  await page.locator(sel.backButton).click()
+  await expect(page).not.toHaveURL(/#\/watch/)
+  expect(await savedProgress(app)).toBe(position)
+})
+
 test('saves the position of a playing video when the app goes to the background', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   const video = await openMockedVideo(page)
