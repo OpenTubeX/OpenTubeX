@@ -8,7 +8,7 @@ import recommendations from './modules/recommendations'
 import invidious from './modules/invidious'
 import playlists from './modules/playlists'
 import profiles from './modules/profiles'
-import settings, { isSettingSyncEnabled, isSettingSyncable, profileSettingsPlugin, sharedSettingValue } from './modules/settings'
+import settings, { isSettingSyncEnabled, isSettingSyncable, profileSettingsPlugin, settingSyncReason, sharedSettingValue } from './modules/settings'
 import searchHistory from './modules/search-history'
 import subscriptionCache from './modules/subscription-cache'
 import subscriptionGroups from './modules/subscription-groups'
@@ -77,7 +77,7 @@ function syncOnLocalChanges(store) {
       if (isSettingSyncable(setting)) {
         // Sync uploads the shared values, also while a profile shows its own.
         const value = JSON.stringify(sharedSettingValue(state.settings, setting))
-        if (settingValues.get(setting) !== value) incrementRevision('settings')
+        if (settingValues.get(setting) !== value) incrementRevision(settingSyncReason(setting))
         settingValues.set(setting, value)
       }
     }
@@ -90,7 +90,7 @@ function syncOnLocalChanges(store) {
         ? action.type.charAt(6).toLowerCase() + action.type.slice(7)
         : ''
       const reason = isSettingSyncable(setting)
-        ? 'settings'
+        ? settingSyncReason(setting)
         : SYNC_ACTION_REASONS.get(action.type)
       if (reason) {
         // Tracking the values starts with sync. Recording the revision without
@@ -105,7 +105,7 @@ function syncOnLocalChanges(store) {
         ? action.type.charAt(6).toLowerCase() + action.type.slice(7)
         : ''
       const syncableSetting = isSettingSyncable(setting)
-      const reason = syncableSetting ? 'settings' : SYNC_ACTION_REASONS.get(action.type)
+      const reason = syncableSetting ? settingSyncReason(setting) : SYNC_ACTION_REASONS.get(action.type)
       if (reason && (revisions.get(revisionReason(reason)) ?? 0) !== actionRevisions.get(action)) {
         const syncEnabled = isSettingSyncEnabled(store.state.settings, setting)
         if (!syncableSetting || syncEnabled) {

@@ -1805,6 +1805,50 @@ test.describe('in the feed manager', () => {
     await expect(rows).toHaveText([/Gamma videos/, /Alpha news/, /Zeta podcast/])
   })
 
+  test('syncs added and renamed feeds with the subscriptions, also without the settings', async ({ page }) => {
+    await page.route(/^https?:\/\//, abortUnmockedRequest)
+    const encrypt = (collection, document) => encryptSyncDocument(document, SYNC_KEY, SYNC_SALT, syncCollectionContext(collection))
+    const remote = {
+      subscriptions: await encrypt('subscriptions', []),
+      history: await encrypt('history', []),
+      seenRssItems: await encrypt('seenRssItems', []),
+      settings: await encrypt('settings', []),
+    }
+    await mockSyncServer(page, remote)
+    const sync = () => syncWithSyncServer(page, { SyncServerSyncSubscriptions: true })
+    const remoteFeeds = async () => (await decryptSyncDocument(remote.settings, SYNC_KEY, syncCollectionContext('settings')))
+      .find(entry => entry.key === 'followedRssFeeds')
+    expect(await sync()).toEqual(['success', ''])
+    expect((await remoteFeeds()).value).toEqual(FEEDS)
+
+    // Another device renames a feed and adds one
+    const synced = await remoteFeeds()
+    const added = { url: 'https://rss.example.test/delta.xml', title: 'Delta radio' }
+    remote.settings = await encrypt('settings', [{
+      ...synced,
+      value: [FEEDS[0], { ...FEEDS[1], title: 'Renamed news' }, FEEDS[2], added],
+      updatedAt: synced.updatedAt + 1000,
+    }])
+    expect(await sync()).toEqual(['success', ''])
+    const manager = await openFeedManager(page)
+    await expect(manager.locator('.feedRow')).toHaveText([/Beta podcast/, /Renamed news/, /Gamma videos/, /Delta radio/])
+
+    // A rename here schedules a sync, which shares it
+    await page.evaluate(() => {
+      window.scheduledSyncs = []
+      window.$store.subscribeAction(action => {
+        if (action.type === 'scheduleSyncServer') window.scheduledSyncs.push(action.payload)
+      })
+    })
+    await manager.getByRole('button', { name: 'Rename Beta podcast' }).click()
+    const name = manager.getByRole('textbox', { name: 'Feed name' })
+    await name.fill('Zeta podcast')
+    await name.press('Enter')
+    await expect.poll(() => page.evaluate(() => window.scheduledSyncs)).toEqual(['subscriptionSettings'])
+    expect(await sync()).toEqual(['success', ''])
+    expect((await remoteFeeds()).value.map(feed => feed.title)).toEqual(['Zeta podcast', 'Renamed news', 'Gamma videos', 'Delta radio'])
+  })
+
   test('removes the selected feeds and brings them back to their places', async ({ page }) => {
     await page.route(/^https?:\/\//, abortUnmockedRequest)
     const manager = await openFeedManager(page)

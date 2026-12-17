@@ -75,6 +75,7 @@ async function loadLocalChangePlugin() {
       ...profileSync,
       isSettingSyncable: key => key === 'autoplayVideos',
       isSettingSyncEnabled: () => true,
+      settingSyncReason: () => 'settings',
       sharedSettingValue: (settings, key) => settings[key],
     }
   )

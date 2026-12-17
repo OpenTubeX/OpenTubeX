@@ -2084,8 +2084,9 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
   const previousLists = migrateLegacySyncedSettings(listSnapshot)
   const remoteByKey = Object.fromEntries(remoteEntries.map(entry => [entry.key, entry]))
   const remote = migrateLegacySyncedSettings(remoteByKey)
-  // The settings of channels and playlists also sync without the app settings,
-  // whose legacy entries this device then leaves as they are.
+  // The settings of channels and playlists, and followed feeds and channels,
+  // also sync without the app settings, whose legacy entries this device then
+  // leaves as they are.
   const syncsAppSettings = store.state.settings.syncServerSyncSettings
   // Keep the server's entry order even when devices sync different keys.
   // Reordering unchanged settings would create revisions that wake each other.
@@ -2101,15 +2102,14 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
     const saved = await store.readSavedSettingEditTimes?.() ?? {}
     return Object.hasOwn(saved, key) && saved[key] !== localUpdatedAt[key]
   }
-  const local = Object.fromEntries(syncsAppSettings
-    ? [
-        [CUSTOM_THEMES_SYNC_KEY, normalizeCustomThemes(store.state.utils.customThemes)],
-        // A profile with its own settings may show other values, which sync with that profile.
-        ...getSyncableSettingKeys(store.state.settings).map(key => (
-          [key, deepCopy(sharedSettingValue(store.state.settings, key))]
-        )),
-      ]
-    : [])
+  const local = Object.fromEntries([
+    ...(syncsAppSettings ? [[CUSTOM_THEMES_SYNC_KEY, normalizeCustomThemes(store.state.utils.customThemes)]] : []),
+    // A profile with its own settings may show other values, which sync with
+    // that profile. Followed feeds and channels sync with the subscriptions.
+    ...getSyncableSettingKeys(store.state.settings).map(key => (
+      [key, deepCopy(sharedSettingValue(store.state.settings, key))]
+    )),
+  ])
   // Settings that name playlists sync the server's keys for them, see
   // `createSettingPlaylistIdMapping`. Older versions synced local IDs, which
   // the device that has the playlist replaces with those keys.

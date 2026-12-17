@@ -16,6 +16,8 @@
  *   Exports and backups keep it.
  * @property {'syncServerSyncProfiles' | 'syncServerSyncPlaylists'} [requires]
  *   Syncs only while this sync option is on too.
+ * @property {'syncServerSyncSubscriptions'} [syncsWith] Syncs with this sync
+ *   option instead of the Settings option.
  */
 
 /** @type {Readonly<Record<string, Readonly<SettingTraits>>>} */
@@ -239,8 +241,9 @@ export const SETTING_TRAITS = Object.freeze({
   videosHidden: { sharedOnly: true },
   forbiddenTitles: { sharedOnly: true },
   sponsorBlockChannelWhitelist: { sharedOnly: true },
-  followedRssFeeds: { sharedOnly: true },
-  followedChannels: { sharedOnly: true },
+  // Followed like subscriptions, so they sync with them.
+  followedRssFeeds: { sharedOnly: true, syncsWith: 'syncServerSyncSubscriptions' },
+  followedChannels: { sharedOnly: true, syncsWith: 'syncServerSyncSubscriptions' },
   subscriptionGroups: { sharedOnly: true },
   timestampNotes: { sharedOnly: true },
   subscribedChannelsCustomOrder: { sharedOnly: true },

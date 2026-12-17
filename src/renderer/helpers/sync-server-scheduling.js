@@ -18,6 +18,13 @@ export function isRemoteSyncDispatch() {
 
 export const AUTO_SYNC_INTERVAL_MS = 5 * 60 * 1000
 
+/** The reason to schedule a sync with for an edit of a setting, by the sync option it syncs with */
+export const SYNC_OPTION_REASONS = Object.freeze({
+  syncServerSyncSettings: 'settings',
+  syncServerSyncSubscriptions: 'subscriptionSettings',
+  syncServerSyncPlaylists: 'playlists',
+})
+
 export const SYNC_ACTION_REASONS = new Map([
   ['addChannelToProfiles', 'profilesOrSubscriptions'],
   ['addPlaylist', 'playlists'],
