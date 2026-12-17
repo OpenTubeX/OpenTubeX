@@ -259,12 +259,10 @@ Subscriptions:
   Channel Errors:
     Summary: "1 kanalo ne povis esti aktualigita. | {count} kanaloj ne povis esti aktualigitaj."
     Toast: "Kelkaj abonitaj kanaloj ne povis esti aktualigitaj. Alklaku por vidi ilin."
-    Retry Channel: "Reprovi {channel}"
     Retry All: "Reprovi ĉiujn"
     Show All: "Montri ĉiujn"
     Show Fewer: "Montri malpli"
     Hide Errors: "Kaŝi erarojn"
-    Hide Channel: "Kaŝi erarojn de {channel}"
     Channel Hidden: "Eraroj de {channel} estas kaŝitaj. Vi povas remontri ilin en la abonaj agordoj de la kanalo. Alklaku por malfari."
   Cache Load Error: Viaj konservitaj abonaj fluoj ne povis esti ŝargitaj.
   '{channel} is live': '{channel} nun tujelsendas'

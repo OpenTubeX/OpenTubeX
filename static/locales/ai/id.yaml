@@ -226,12 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "{count} saluran tidak dapat dimuat ulang."
     Toast: "Beberapa saluran langganan tidak dapat dimuat ulang. Klik untuk melihatnya."
-    Retry Channel: "Coba lagi {channel}"
     Retry All: "Coba lagi semua"
     Show All: "Tampilkan semua"
     Show Fewer: "Tampilkan lebih sedikit"
     Hide Errors: "Sembunyikan galat"
-    Hide Channel: "Sembunyikan galat dari {channel}"
     Channel Hidden: "Galat dari {channel} disembunyikan. Anda dapat menampilkannya lagi di pengaturan langganan saluran. Klik untuk membatalkan."
   Cache Load Error: Feed langganan tersimpan Anda tidak dapat dimuat.
   '{channel} is live': "{channel} sedang siaran langsung"

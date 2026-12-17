@@ -268,12 +268,10 @@ Subscriptions:
   Channel Errors:
     Summary: "1 چینل ریفریش نہیں ہو سکا۔ | {count} چینلز ریفریش نہیں ہو سکے۔"
     Toast: "کچھ سبسکرائب شدہ چینلز ریفریش نہیں ہو سکے۔ انہیں دیکھنے کے لیے کلک کریں۔"
-    Retry Channel: "{channel} دوبارہ آزمائیں"
     Retry All: "سب دوبارہ آزمائیں"
     Show All: "سب دکھائیں"
     Show Fewer: "کم دکھائیں"
     Hide Errors: "خرابیاں چھپائیں"
-    Hide Channel: "{channel} کی خرابیاں چھپائیں"
     Channel Hidden: "{channel} کی خرابیاں چھپا دی گئی ہیں۔ آپ انہیں چینل کی سبسکرپشن ترتیبات میں دوبارہ دکھا سکتے ہیں۔ کالعدم کرنے کے لیے کلک کریں۔"
   Cache Load Error: آپ کی محفوظ کردہ سبسکرپشن فیڈز لوڈ نہیں ہو سکیں۔
   '{channel} is live': '{channel} لائیو ہے'

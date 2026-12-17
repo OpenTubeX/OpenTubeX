@@ -226,12 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "Methwyd adnewyddu {count} o sianeli. | Methwyd adnewyddu 1 sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} o sianeli."
     Toast: "Methwyd adnewyddu rhai sianeli rydych wedi tanysgrifio iddynt. Cliciwch i'w gweld."
-    Retry Channel: "Ceisio {channel} eto"
     Retry All: "Ceisio pob un eto"
     Show All: "Dangos y cyfan"
     Show Fewer: "Dangos llai"
     Hide Errors: "Cuddio gwallau"
-    Hide Channel: "Cuddio gwallau gan {channel}"
     Channel Hidden: "Mae gwallau gan {channel} wedi'u cuddio. Gallwch eu dangos eto yng ngosodiadau tanysgrifio'r sianel. Cliciwch i ddadwneud."
   Cache Load Error: 'Nid oedd modd llwytho''ch ffrydiau tanysgrifio a gadwyd.'
   '{channel} is live': Mae {channel} yn fyw

@@ -226,12 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "تعذّر تحديث {count} قناة. | تعذّر تحديث قناة واحدة. | تعذّر تحديث قناتين ({count}). | تعذّر تحديث {count} قنوات. | تعذّر تحديث {count} قناةً. | تعذّر تحديث {count} قناة."
     Toast: "تعذّر تحديث بعض القنوات المشترك فيها. انقر لعرضها."
-    Retry Channel: "إعادة محاولة {channel}"
     Retry All: "إعادة محاولة الكل"
     Show All: "عرض الكل"
     Show Fewer: "عرض أقل"
     Hide Errors: "إخفاء الأخطاء"
-    Hide Channel: "إخفاء أخطاء {channel}"
     Channel Hidden: "أُخفيت أخطاء {channel}. يمكنك إظهارها مجددًا في إعدادات الاشتراك الخاصة بالقناة. انقر للتراجع."
   Cache Load Error: تعذّر تحميل خلاصات الاشتراكات المحفوظة.
   '{channel} is live': "{channel} يبث مباشرةً الآن"

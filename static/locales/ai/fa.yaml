@@ -244,12 +244,10 @@ Subscriptions:
   Channel Errors:
     Summary: "{count} کانال تازه‌سازی نشد. | {count} کانال تازه‌سازی نشد."
     Toast: "برخی از کانال‌های مشترک‌شده تازه‌سازی نشدند. برای دیدن آن‌ها کلیک کنید."
-    Retry Channel: "تلاش دوباره برای {channel}"
     Retry All: "تلاش دوباره برای همه"
     Show All: "نمایش همه"
     Show Fewer: "نمایش کمتر"
     Hide Errors: "پنهان کردن خطاها"
-    Hide Channel: "پنهان کردن خطاهای {channel}"
     Channel Hidden: "خطاهای {channel} پنهان شدند. می‌توانید آن‌ها را دوباره در تنظیمات اشتراک کانال نمایش دهید. برای واگرد کلیک کنید."
   Cache Load Error: فیدهای اشتراک ذخیره‌شده شما بارگیری نشدند.
   '{channel} is live': "{channel} در حال پخش زنده است"

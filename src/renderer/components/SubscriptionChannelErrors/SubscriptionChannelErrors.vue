@@ -56,7 +56,7 @@
       class="channelErrorList"
     >
       <li
-        v-for="row in shownRows"
+        v-for="(row, index) in shownRows"
         :key="row.id"
         class="channelError"
       >
@@ -67,6 +67,7 @@
         >
           <FtChannelAvatar :thumbnail="row.thumbnail" />
           <span
+            :id="`${idPrefix}-name-${index}`"
             class="channelName"
             dir="auto"
           >{{ row.name }}</span>
@@ -86,9 +87,10 @@
           />
           <FtButton
             v-else
+            :id="`${idPrefix}-retry-${index}`"
             class="channelErrorAction"
             :label="t('User Playlists.SinglePlaylistView.Retry')"
-            :aria-label="t('Subscriptions.Channel Errors.Retry Channel', { channel: row.name })"
+            :aria-labelledby="`${idPrefix}-retry-${index} ${idPrefix}-name-${index}`"
             :icon="['fas', 'arrows-rotate']"
             :disabled="refreshInProgress"
             theme="primary"
@@ -98,9 +100,10 @@
           <!-- For channels the user keeps on purpose, such as terminated ones that might come back.
                A text button, as the row's decision is the tonal button before it -->
           <FtButton
+            :id="`${idPrefix}-hide-${index}`"
             class="channelErrorAction"
             :label="t('Subscriptions.Channel Errors.Hide Errors')"
-            :aria-label="t('Subscriptions.Channel Errors.Hide Channel', { channel: row.name })"
+            :aria-labelledby="`${idPrefix}-hide-${index} ${idPrefix}-name-${index}`"
             :icon="['fas', 'eye-slash']"
             theme="primary"
             variant="text"
@@ -123,7 +126,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onActivated, onDeactivated, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onActivated, onDeactivated, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../FtButton/FtButton.vue'
@@ -156,6 +159,8 @@ const { t } = useI18n()
 const { isTabPresented } = useTabContext()
 const root = useTemplateRef('root')
 const expanded = ref(false)
+// The row actions are named by their visible label followed by the channel name, so speech input users can say the label in any language
+const idPrefix = `channel-errors-${useId().replaceAll(':', '')}`
 
 const refreshInProgress = computed(() => store.getters.getSubscriptionFeedRefreshInProgress)
 

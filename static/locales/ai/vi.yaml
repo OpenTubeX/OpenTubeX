@@ -226,12 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "Không thể làm mới {count} kênh."
     Toast: "Không thể làm mới một số kênh đã đăng ký. Nhấp để xem."
-    Retry Channel: "Thử lại {channel}"
     Retry All: "Thử lại tất cả"
     Show All: "Hiển thị tất cả"
     Show Fewer: "Hiển thị ít hơn"
     Hide Errors: "Ẩn lỗi"
-    Hide Channel: "Ẩn lỗi của {channel}"
     Channel Hidden: "Đã ẩn lỗi của {channel}. Bạn có thể hiển thị lại trong cài đặt đăng ký của kênh. Nhấp để hoàn tác."
   Cache Load Error: Không thể tải các nguồn cấp dữ liệu kênh đăng ký đã lưu của bạn.
   '{channel} is live': "{channel} đang phát trực tiếp"
