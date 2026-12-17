@@ -81,6 +81,9 @@ export class ShortsPlaybackCache {
   }
 
   retain(keys, videoIds) {
+    // A load that ran outside the cache, such as a playback reload, can be for a Short that
+    // is no longer kept, even when its entry was already gone
+    this.invalidations++
     const keptKeys = new Set(keys)
     const keptVideoIds = new Set(videoIds)
     for (const key of this.entries.keys()) {

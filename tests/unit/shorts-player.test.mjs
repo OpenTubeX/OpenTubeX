@@ -140,6 +140,14 @@ test('opening a Short while its playback reload waits for YouTube does not wait 
   finishReload()
   await nextReload
   assert.equal((await watch.getShortsVideoInformation('short')).call, 4)
+
+  // Nor one for a Short that left the playback window meanwhile
+  const lastReload = watch.getShortsVideoInformation('short', 'local', { reloadPlaybackParams: { token: 'last-token' } })
+  await new Promise(setImmediate)
+  watch.shortsPlaybackCache.retain([], [])
+  finishReload()
+  await lastReload
+  assert.equal((await watch.getShortsVideoInformation('short')).call, 6)
 })
 
 for (const failure of [
