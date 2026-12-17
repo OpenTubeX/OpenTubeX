@@ -356,17 +356,6 @@ export function createFailOverSignal(signal) {
 }
 
 /**
- * Lets the requests with a signal fail over (see {@link createFailOverSignal})
- * until the returned function is called, for a client session whose first
- * requests have a fallback but whose later ones don't.
- * @param {AbortSignal} signal
- * @returns {() => void}
- */
-export function allowRequestFailOver(signal) {
-  return appRecovery?.allowFailOver(signal) ?? (() => {})
-}
-
-/**
  * Like `AbortSignal.any`, but keeps the request handling of the signals, such
  * as failing over (see {@link createFailOverSignal}).
  * @param {AbortSignal[]} signals
