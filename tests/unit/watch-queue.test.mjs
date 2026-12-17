@@ -7,7 +7,7 @@ import { computed, ref } from 'vue'
 import downloads from '../../src/renderer/store/modules/downloads.js'
 import { watchRouteForVideo } from '../../src/renderer/helpers/downloadPlayback.js'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../src/renderer/helpers/queuedPlayback.js'
-import { queuedRoutePath as getQueuedRoutePath } from '../../src/renderer/helpers/playlistSession.js'
+import { queuedRoutePath as getQueuedRoutePath, routePlaylistSessionKey } from '../../src/renderer/helpers/playlistSession.js'
 import { isExternalMediaHistoryId } from '../../src/renderer/helpers/externalMediaHistory.js'
 
 import watchQueue, {
@@ -212,7 +212,7 @@ function watchMethods(source, names) {
     const start = source.indexOf(`    ${name}:`)
     const end = source.indexOf('\n    },', start)
     return source.slice(start, end) + '\n}'
-  }).join(',')} })`, { showToast() {}, process: { env: {} }, URL, watchRouteForVideo, requestQueuedPlayback, getQueuedRoutePath, isExternalMediaHistoryId })
+  }).join(',')} })`, { showToast() {}, process: { env: {} }, URL, watchRouteForVideo, requestQueuedPlayback, getQueuedRoutePath, routePlaylistSessionKey, isExternalMediaHistoryId })
 }
 
 test('bedtime and the daily limit stop autoplay only after the queued videos', async () => {
@@ -245,8 +245,10 @@ test('the playlist a queue interrupted continues once, and starts when autoplay 
   const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
   const route = { path: '/watch/next', query: { playlistId: 'playlist', playlistItemId: 'item' } }
   const pushes = []
+  const commits = []
   const watch = {
     ...watchMethods(source, ['returnToPlaylistAfterQueue', 'handleSkipToNext', 'skipKeepsPlaying']),
+    $store: { commit: (name, payload) => commits.push(JSON.parse(JSON.stringify({ name, payload }))) },
     playlistAfterQueue: { route, queuedPath: '/watch/queued' },
     queuedPlaybackVideoId: null,
     watchingPlaylist: false,
@@ -276,9 +278,12 @@ test('the playlist a queue interrupted continues once, and starts when autoplay 
   watch.$refs = {}
   pushes.length = 1
 
-  watch.playlistAfterQueue = { route, queuedPath: '/watch/queued' }
+  watch.playlistAfterQueue = { route, queuedPath: '/watch/queued', autoplay: true }
+  commits.length = 0
   assert.equal(watch.returnToPlaylistAfterQueue(), true)
   assert.equal(watch.queuedPlaybackVideoId, 'next', 'autoplay starts the playlist video')
+  assert.deepEqual(commits, [{ name: 'setPlaylistSessionAutoplay', payload: { tabId: 'web', key: 'default:playlist', autoplay: true } }],
+    'the playlist keeps the Autoplay choice for its entries after the return')
   assert.equal(watch.returnToPlaylistAfterQueue(), false, 'the playlist continues only once')
   assert.equal(pushes.length, 2)
 

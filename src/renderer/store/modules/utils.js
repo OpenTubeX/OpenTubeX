@@ -134,14 +134,16 @@ const state = {
   /**
    * How each tab plays the playlist it plays, which the watch page and the
    * media page share as entries of a user playlist play on either of them.
-   * `autoplay` is the watch page's Autoplay toggle choice for continuing it.
-   * @type {Record<string, { key: string, shuffle: boolean, shuffleFromDefault: boolean, loop: boolean, order: string[] | null, autoplay?: boolean }>}
+   * `autoplay` is the watch page's Autoplay toggle choice for continuing it. A
+   * session with only that choice plays the playlist with its defaults.
+   * @type {Record<string, { key: string, shuffle?: boolean, shuffleFromDefault?: boolean, loop?: boolean, order?: string[] | null, autoplay?: boolean }>}
    */
   playlistSessionsByTabId: {},
   /**
    * Where each tab continues the playlist that the watch queue interrupted,
-   * once the queue has played.
-   * @type {Record<string, { route: object, queuedPath: string, video: object | null }>}
+   * once the queue has played. `autoplay` is the Autoplay toggle's choice for
+   * continuing it, which queued videos from other playlists leave alone.
+   * @type {Record<string, { route: object, queuedPath: string, video: object | null, autoplay?: boolean }>}
    */
   playlistAfterQueueByTabId: {},
   deArrowCache: {},
@@ -1226,6 +1228,17 @@ const mutations = {
     } else {
       state.playlistSessionsByTabId[tabId] = value
     }
+  },
+
+  /**
+   * Keeps the watch page's Autoplay toggle choice for a playlist with how the tab plays it
+   * @param {object} state
+   * @param {{ tabId?: string, key: string | null, autoplay: boolean | undefined }} payload
+   */
+  setPlaylistSessionAutoplay(state, { tabId = 'web', key, autoplay }) {
+    if (key === null || autoplay === undefined) return
+    const session = state.playlistSessionsByTabId[tabId]
+    state.playlistSessionsByTabId[tabId] = session?.key === key ? { ...session, autoplay } : { key, autoplay }
   },
 
   setPlaylistAfterQueue(state, { tabId = 'web', value }) {

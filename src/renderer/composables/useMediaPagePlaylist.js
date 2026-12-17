@@ -58,7 +58,7 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
     if (key === null) return
     // Opened outside the watch page, the playlist starts with its defaults.
     const shuffleByDefault = playlist.value.shuffleByDefault === true
-    const current = session.value ?? { key, shuffle: shuffleByDefault, shuffleFromDefault: shuffleByDefault, loop: false, order: null }
+    const current = { key, shuffle: shuffleByDefault, shuffleFromDefault: shuffleByDefault, loop: false, order: null, ...session.value }
     store.commit('setPlaylistSession', { tabId: sessionTabId, value: { ...current, ...changes } })
   }
 
@@ -137,7 +137,7 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
    */
   function interruptForQueue(queuedFullPath) {
     const queuedPath = queuedRoutePath(queuedFullPath)
-    const value = afterQueue.value ?? (nextItem.value && { route: nextItem.value.route, queuedPath, video: nextItem.value })
+    const value = afterQueue.value ?? (nextItem.value && { route: nextItem.value.route, queuedPath, video: nextItem.value, autoplay: autoplayChoice.value })
     if (value) store.commit('setPlaylistAfterQueue', { tabId: sessionTabId, value: { ...value, queuedPath } })
   }
 
@@ -146,6 +146,7 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
    * next: the one the queue interrupted, or else this one
    */
   const autoplayChoice = computed(() => {
+    if (afterQueue.value?.autoplay !== undefined) return afterQueue.value.autoplay
     const key = afterQueue.value ? routePlaylistSessionKey(afterQueue.value.route) : sessionKey.value
     const current = store.getters.getPlaylistSession(sessionTabId)
     return key !== null && current?.key === key ? current.autoplay : undefined
@@ -153,6 +154,9 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
 
   /** Leaves the queue for the playlist it interrupted */
   function takeReturnItem() {
+    const value = afterQueue.value
+    // The playlist keeps the choice for the entries after the return.
+    if (value) store.commit('setPlaylistSessionAutoplay', { tabId: sessionTabId, key: routePlaylistSessionKey(value.route), autoplay: value.autoplay })
     store.commit('setPlaylistAfterQueue', { tabId: sessionTabId, value: null })
   }
 

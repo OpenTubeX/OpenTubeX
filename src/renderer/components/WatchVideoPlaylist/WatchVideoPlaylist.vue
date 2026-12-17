@@ -980,7 +980,8 @@ const sessionKey = computed(() => props.playlistId ? playlistSessionKey(props.pl
 function applyPlaylistSession() {
   const session = store.getters.getPlaylistSession(playlistCacheTabId)
   sessionOrder = null
-  if (session === null || session.key !== sessionKey.value) {
+  // A session with only the Autoplay toggle's choice plays the playlist with its defaults.
+  if (session === null || session.key !== sessionKey.value || session.shuffle === undefined) {
     applyShuffleByDefault()
     return
   }
