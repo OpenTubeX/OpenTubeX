@@ -12,8 +12,15 @@
   @include watch-layout-areas;
 
   &.ambientModeActive :is(.externalMediaDetails, .externalMediaExtra),
-  &.ambientModeActive .sidebarArea :deep(:is(.twitchChat, .transcriptCard)) {
+  &.ambientModeActive .sidebarArea :deep(:is(.twitchChat, .transcriptCard, .watchVideoQueue, .watchVideoPlaylist)) {
     background-color: color-mix(in srgb, var(--card-bg-color) 78%, transparent);
+  }
+
+  // Like on the watch page, the playlist spans the single column.
+  .watchVideoPlaylist {
+    @container route (inline-size <= 768px) {
+      margin-inline: 0;
+    }
   }
 
   @include watch-layout-responsive;

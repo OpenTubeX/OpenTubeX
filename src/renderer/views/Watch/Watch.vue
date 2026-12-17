@@ -1093,26 +1093,12 @@
           :next-title="$store.getters.getNextQueuedVideo.title"
           @open="openPhonePanel('queue')"
         />
-        <button
+        <PhonePlaylistButton
           v-if="phonePanelsEnabled && watchingPlaylist && !isLoading"
-          type="button"
-          class="phonePanelButton phonePanelCard phonePlaylistButton watchVideo"
-          aria-haspopup="dialog"
-          :aria-expanded="mobilePanel === 'playlist'"
-          @click="openPhonePanel('playlist')"
-          @keydown.space.stop
-          @keyup.space.stop
-        >
-          <ft-icon
-            :icon="['fas', 'list']"
-            aria-hidden="true"
-          />
-          <span class="phoneCommentsLabel">{{ $t('Playlist.Playlist') }}</span>
-          <ft-icon
-            :icon="['fas', 'angle-down']"
-            aria-hidden="true"
-          />
-        </button>
+          class="watchVideo"
+          :expanded="mobilePanel === 'playlist'"
+          @open="openPhonePanel('playlist')"
+        />
         <PhoneCommentsButton
           v-if="phonePanelsEnabled && commentsAvailable && !isLoading"
           :key="videoId"

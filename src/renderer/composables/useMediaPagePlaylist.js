@@ -179,5 +179,5 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
     })
   }
 
-  return { playlist, nextItem, returnItem, interruptForQueue, takeReturnItem, removeIfWatched }
+  return { playlist, playlistItemId, nextItem, returnItem, interruptForQueue, takeReturnItem, removeIfWatched }
 }

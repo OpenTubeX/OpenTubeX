@@ -45,6 +45,7 @@ import WatchVideoLiveChat from '../../components/WatchVideoLiveChat/WatchVideoLi
 import WatchVideoPlaylist from '../../components/WatchVideoPlaylist/WatchVideoPlaylist.vue'
 import WatchVideoQueue from '../../components/WatchVideoQueue/WatchVideoQueue.vue'
 import PhoneQueueButton from '../../components/PhoneQueueButton/PhoneQueueButton.vue'
+import PhonePlaylistButton from '../../components/PhonePlaylistButton/PhonePlaylistButton.vue'
 import WatchVideoRecommendations from '../../components/WatchVideoRecommendations/WatchVideoRecommendations.vue'
 import WatchTvUpNext from '../../components/WatchTvUpNext/WatchTvUpNext.vue'
 import { leaveTvPlayback } from '../../helpers/tvPlayback'
@@ -339,6 +340,7 @@ export default defineComponent({
     'watch-video-playlist': WatchVideoPlaylist,
     'watch-video-queue': WatchVideoQueue,
     PhoneQueueButton,
+    PhonePlaylistButton,
     'watch-video-recommendations': WatchVideoRecommendations,
     'ft-age-restricted': FtAgeRestricted,
     FtSubscribeButton,

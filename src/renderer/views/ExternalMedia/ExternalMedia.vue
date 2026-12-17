@@ -1,102 +1,80 @@
 <template>
   <main class="externalMedia">
+    <!-- One layout for the loading, failed and loaded media, so the sidebar's
+         panels stay as they are while the next entry of a playlist loads. -->
     <div
-      v-if="loading || errorMessage"
+      v-if="showsMediaState || info"
+      ref="videoLayout"
       class="videoLayout"
-      :class="{ useTheatreMode, noSidebar: !hasSidebar }"
+      :class="{ ambientModeActive: ambientModeActive && !showsMediaState, useTheatreMode, noSidebar }"
     >
-      <div class="videoArea">
-        <div class="videoAreaMargin">
-          <div
-            v-if="loading"
-            class="externalMediaState externalMediaLoading"
-            data-tab-loading-indicator
-            role="status"
-          >
-            <div class="externalMediaStateContent">
-              <FtLoader
-                class="externalMediaSpinner"
-                inline
-                :tab-loading-indicator="false"
-              />
-              <p>{{ t('Video.Fetching Streams') }}</p>
-              <span
-                v-if="hostname"
-                class="externalMediaOrigin"
-              >{{ hostname }}</span>
+      <template v-if="showsMediaState">
+        <div class="videoArea">
+          <div class="videoAreaMargin">
+            <div
+              v-if="loading"
+              class="externalMediaState externalMediaLoading"
+              data-tab-loading-indicator
+              role="status"
+            >
+              <div class="externalMediaStateContent">
+                <FtLoader
+                  class="externalMediaSpinner"
+                  inline
+                  :tab-loading-indicator="false"
+                />
+                <p>{{ t('Video.Fetching Streams') }}</p>
+                <span
+                  v-if="hostname"
+                  class="externalMediaOrigin"
+                >{{ hostname }}</span>
+              </div>
             </div>
-          </div>
-          <div
-            v-else
-            class="externalMediaState externalMediaError"
-            role="alert"
-          >
-            <div class="externalMediaStateContent">
-              <FtIcon
-                :icon="['fas', 'circle-exclamation']"
-                class="externalMediaErrorIcon"
-                aria-hidden="true"
-              />
-              <h1>{{ info?.title || hostname || mediaUrl || t('Change Format.Stream Source') }}</h1>
-              <span
-                v-if="info?.title && hostname"
-                class="externalMediaOrigin"
-              >{{ hostname }}</span>
-              <p class="externalMediaDiagnostic">
-                {{ errorMessage }}
-              </p>
-              <FtButton
-                v-if="isExternalMediaUrl(mediaUrl)"
-                class="externalMediaRetry"
-                :label="t('User Playlists.SinglePlaylistView.Retry')"
-                :icon="['fas', 'arrows-rotate']"
-                @click="retryMedia(route.query.url)"
-              />
-              <FtButton
-                v-if="canRetryWithCookies"
-                class="externalMediaRetry"
-                :label="t('Video.Try With Configured Cookies')"
-                :icon="['fas', 'cookie']"
-                @click="retryMedia(mediaUrl, true)"
-              />
+            <div
+              v-else
+              class="externalMediaState externalMediaError"
+              role="alert"
+            >
+              <div class="externalMediaStateContent">
+                <FtIcon
+                  :icon="['fas', 'circle-exclamation']"
+                  class="externalMediaErrorIcon"
+                  aria-hidden="true"
+                />
+                <h1>{{ info?.title || hostname || mediaUrl || t('Change Format.Stream Source') }}</h1>
+                <span
+                  v-if="info?.title && hostname"
+                  class="externalMediaOrigin"
+                >{{ hostname }}</span>
+                <p class="externalMediaDiagnostic">
+                  {{ errorMessage }}
+                </p>
+                <FtButton
+                  v-if="isExternalMediaUrl(mediaUrl)"
+                  class="externalMediaRetry"
+                  :label="t('User Playlists.SinglePlaylistView.Retry')"
+                  :icon="['fas', 'arrows-rotate']"
+                  @click="retryMedia(route.query.url)"
+                />
+                <FtButton
+                  v-if="canRetryWithCookies"
+                  class="externalMediaRetry"
+                  :label="t('Video.Try With Configured Cookies')"
+                  :icon="['fas', 'cookie']"
+                  @click="retryMedia(mediaUrl, true)"
+                />
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <div
-        v-if="loading"
-        class="infoArea"
-      >
-        <WatchVideoInfoSkeleton class="watchVideo" />
-      </div>
-      <!-- The layout keeps the sidebar of the panels that open with the media,
-           so its queue can also skip media that fails to load. -->
-      <aside
-        v-if="hasSidebar"
-        class="sidebarArea"
-      >
-        <FtCard
-          v-if="loading && chatAvailable && chatOpen"
-          class="watchVideoSideBar externalMediaChatSkeleton"
-          :style="twitchChatSize ? { blockSize: `${twitchChatSize}px` } : null"
-          aria-hidden="true"
+        <div
+          v-if="loading"
+          class="infoArea"
         >
-          <div class="externalMediaChatSkeletonTitle ft-shimmer" />
-          <LiveChatSkeleton />
-        </FtCard>
-        <WatchVideoQueue
-          v-if="queueAvailable"
-          class="watchVideoSideBar watchVideoQueue"
-        />
-      </aside>
-    </div>
-
-    <template v-else-if="info">
-      <div
-        ref="videoLayout"
-        class="videoLayout"
-        :class="{ ambientModeActive, useTheatreMode, noSidebar }"
-      >
+          <WatchVideoInfoSkeleton class="watchVideo" />
+        </div>
+      </template>
+      <template v-else>
         <div class="videoArea">
           <FtFixedBackground />
           <div class="videoAreaMargin">
@@ -151,6 +129,7 @@
                 :up-next-video="companionLoopsEndlessly ? null : nextQueuedItem"
                 :up-next-timeline="soundtrackTimeline"
                 :queue-available="queueAvailable"
+                :watching-playlist="playlistPanelAvailable"
                 playback-engine="yt-dlp"
                 @tv-back="leaveTvPlayback(tabId, router)"
                 @error="playerErrorHandler"
@@ -560,6 +539,12 @@
             :next-title="nextInQueue.title"
             @open="mobilePanel = 'queue'"
           />
+          <PhonePlaylistButton
+            v-if="phonePanelsEnabled && playlistPanelAvailable"
+            class="watchVideo"
+            :expanded="mobilePanel === 'playlist'"
+            @open="mobilePanel = 'playlist'"
+          />
           <FtPhonePanel
             :enabled="phonePanelsEnabled"
             :open="mobilePanel === 'description'"
@@ -580,7 +565,20 @@
             />
           </FtPhonePanel>
         </div>
-        <aside class="sidebarArea">
+      </template>
+      <aside class="sidebarArea">
+        <template v-if="showsMediaState">
+          <FtCard
+            v-if="hasSidebar && loading && chatAvailable && chatOpen"
+            class="watchVideoSideBar externalMediaChatSkeleton"
+            :style="twitchChatSize ? { blockSize: `${twitchChatSize}px` } : null"
+            aria-hidden="true"
+          >
+            <div class="externalMediaChatSkeletonTitle ft-shimmer" />
+            <LiveChatSkeleton />
+          </FtCard>
+        </template>
+        <template v-else>
           <WatchSidebarPanel
             :phone-enabled="phonePanelsEnabled"
             :phone-open="chaptersSheetOpen"
@@ -646,26 +644,53 @@
               @close="closeChat"
             />
           </WatchSidebarPanel>
-          <WatchSidebarPanel
-            :dock-target="fullscreenDocks.queue.target"
-            :phone-enabled="phonePanelsEnabled"
-            :phone-open="mobilePanel === 'queue'"
-            :title="t('Video.Queue')"
-            custom-header
-            @close="reason => closeSidebarPanel(reason, fullscreenDocks.queue.open, closeQueue)"
-          >
-            <WatchVideoQueue
-              v-if="queueAvailable"
-              ref="watchVideoQueue"
-              :fullscreen-overlay="fullscreenDocks.queue.open"
-              class="watchVideoSideBar watchVideoQueue"
-              @close="player?.setDockedPanel('queue', false)"
-              @pause-player="player?.pause()"
-            />
-          </WatchSidebarPanel>
-        </aside>
-      </div>
-    </template>
+        </template>
+        <!-- The queue and the playlist also stay while media loads, so they can
+             skip media that fails to load. -->
+        <WatchSidebarPanel
+          :dock-target="fullscreenDocks.queue.target"
+          :phone-enabled="phonePanelsEnabled"
+          :phone-open="mobilePanel === 'queue'"
+          :title="t('Video.Queue')"
+          custom-header
+          @close="reason => closeSidebarPanel(reason, fullscreenDocks.queue.open, closeQueue)"
+        >
+          <WatchVideoQueue
+            v-if="queueAvailable"
+            ref="watchVideoQueue"
+            :fullscreen-overlay="fullscreenDocks.queue.open"
+            class="watchVideoSideBar watchVideoQueue"
+            @close="player?.setDockedPanel('queue', false)"
+            @pause-player="player?.pause()"
+          />
+        </WatchSidebarPanel>
+        <WatchSidebarPanel
+          :dock-target="fullscreenDocks.playlist.target"
+          :phone-enabled="phonePanelsEnabled"
+          :phone-open="mobilePanel === 'playlist'"
+          :title="t('Playlist.Playlist')"
+          custom-header
+          :transition="null"
+          @close="reason => closeSidebarPanel(reason, fullscreenDocks.playlist.open, closePlaylist)"
+        >
+          <WatchVideoPlaylist
+            v-if="playlistPanelAvailable"
+            ref="watchVideoPlaylist"
+            :watch-view-loading="loading"
+            :playlist-id="mediaPlaylist.playlist.value._id"
+            playlist-type="user"
+            :video-id="historyId"
+            :playlist-item-id="mediaPlaylist.playlistItemId.value"
+            :fullscreen-overlay="fullscreenDocks.playlist.open"
+            :phone-panel="phonePanelsEnabled"
+            class="watchVideoSideBar watchVideoPlaylist resizablePlaylist"
+            :class="{ theatrePlaylist: useTheatreMode }"
+            @close="closePlaylist"
+            @pause-player="player?.pause()"
+          />
+        </WatchSidebarPanel>
+      </aside>
+    </div>
     <FtStreamTogetherPopover
       v-if="streamCollaborators.length > 0"
       :target="streamTogetherTrigger"
@@ -707,11 +732,13 @@ import FtShakaVideoPlayer from '../../components/FtShakaVideoPlayer/FtShakaVideo
 import WatchVideoDescription from '../../components/WatchVideoDescription/WatchVideoDescription.vue'
 import PhoneDescriptionButton from '../../components/PhoneDescriptionButton/PhoneDescriptionButton.vue'
 import PhoneQueueButton from '../../components/PhoneQueueButton/PhoneQueueButton.vue'
+import PhonePlaylistButton from '../../components/PhonePlaylistButton/PhonePlaylistButton.vue'
 import WatchVideoChaptersPanel from '../../components/WatchVideoChaptersPanel/WatchVideoChaptersPanel.vue'
 import WatchVideoDownloadPrompt from '../../components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import WatchVideoLikes from '../../components/WatchVideoLikes/WatchVideoLikes.vue'
 import WatchVideoTranscript from '../../components/WatchVideoTranscript/WatchVideoTranscript.vue'
 import WatchVideoQueue from '../../components/WatchVideoQueue/WatchVideoQueue.vue'
+import WatchVideoPlaylist from '../../components/WatchVideoPlaylist/WatchVideoPlaylist.vue'
 import WatchSidebarPanel from '../../components/WatchSidebarPanel/WatchSidebarPanel.vue'
 import WatchVideoToolbar from '../../components/WatchVideoToolbar/WatchVideoToolbar.vue'
 import WatchVideoInfoSkeleton from '../../components/WatchVideoInfoSkeleton/WatchVideoInfoSkeleton.vue'
@@ -796,6 +823,8 @@ const savesHistory = computed(() => store.getters.getRememberHistory && !isIncog
 
 const loading = ref(true)
 const errorMessage = ref('')
+// The page shows that media loads or failed to load in place of its player and details.
+const showsMediaState = computed(() => loading.value || errorMessage.value !== '')
 const info = shallowRef(null)
 const source = shallowRef(null)
 // yt-dlp's streams and captions on iOS, including the ones the viewer can switch to later
@@ -947,6 +976,7 @@ const fullscreenDocks = reactive({
   liveChat: { open: false, target: null },
   transcript: { open: false, target: null },
   queue: { open: false, target: null },
+  playlist: { open: false, target: null },
 })
 // Like on the watch page, phones show the panels as sheets over the page.
 const phonePanelsEnabled = computed(() => phoneLayout.value && !Object.values(fullscreenDocks).some(dock => dock.open))
@@ -1062,16 +1092,23 @@ const nextInQueue = computed(() => store.getters.getNextQueuedVideo)
 // media is from, or the playlist the queue interrupted.
 const nextQueuedItem = computed(() => nextInQueue.value ?? mediaPlaylist.returnItem.value ?? mediaPlaylist.nextItem.value)
 const autoplayInterruption = useAutoplayInterruption()
+// Like on the watch page, the playlist the media plays from lists its entries.
+const playlistPanelAvailable = computed(() => mediaPlaylist.playlist.value !== null && historyId.value !== null)
 const sidebarPanelsOpen = computed(() => Boolean(chatAvailable.value && chatOpen.value) || chaptersPanelOpen.value ||
-  transcriptPanelOpen.value || queueAvailable.value)
+  transcriptPanelOpen.value || queueAvailable.value || playlistPanelAvailable.value)
 // Phones show the panels as sheets instead.
 const hasSidebar = computed(() => !phonePanelsEnabled.value && sidebarPanelsOpen.value)
 const theatreTogglePossible = computed(() => theatreLayoutAvailable.value && hasSidebar.value)
 const noSidebar = computed(() => !hasSidebar.value)
+// Whether the layout shows loaded media, unlike the state that replaces it
+// while media loads or after it failed to load
+let layoutShowsMedia = false
+watch(showsMediaState, shows => { layoutShowsMedia = !shows }, { flush: 'post', immediate: true })
 // This runs before the render that changes the layout, so the animator
-// measures the areas where they were drawn.
+// measures the areas where they were drawn. Media that has just loaded
+// replaces the areas instead of moving them.
 watch(noSidebar, () => {
-  if (!loading.value) layoutAnimator.animate(videoLayout.value)
+  if (layoutShowsMedia && !showsMediaState.value) layoutAnimator.animate(videoLayout.value)
 })
 // Like on the watch page, with theatre as the default, the first panel opened
 // on media without a sidebar appears below the video instead of beside it,
@@ -1116,7 +1153,7 @@ function playTranscriptSegment(seconds) {
 
 // Like on the watch page, phone sheets only open on request, not when the
 // layout switches to phone with a panel open.
-/** @type {import('vue').Ref<'chat' | 'transcript' | 'description' | 'queue' | null>} */
+/** @type {import('vue').Ref<'chat' | 'transcript' | 'description' | 'queue' | 'playlist' | null>} */
 const mobilePanel = ref(null)
 const chatShown = computed(() => phonePanelsEnabled.value ? mobilePanel.value === 'chat' : chatOpen.value)
 const transcriptShown = computed(() => phonePanelsEnabled.value ? mobilePanel.value === 'transcript' : showTranscript.value)
@@ -1233,20 +1270,38 @@ function closeQueue() {
   player.value?.setDockedPanel('queue', false)
 }
 
+watch(playlistPanelAvailable, available => {
+  if (!available && mobilePanel.value === 'playlist') mobilePanel.value = null
+})
+
+function closePlaylist() {
+  if (mobilePanel.value === 'playlist') mobilePanel.value = null
+  player.value?.setDockedPanel('playlist', false)
+}
+
 const watchVideoQueue = useTemplateRef('watchVideoQueue')
-// Like on the watch page, the docked queue and the sidebar keep their own positions.
+const watchVideoPlaylist = useTemplateRef('watchVideoPlaylist')
+// Like on the watch page, the docked queue and playlist keep their own
+// positions apart from the sidebar's. The playlist centers the playing entry
+// where it has none yet.
 const queueScrollPositions = { sidebar: 0, fullscreen: 0 }
+const playlistScrollPositions = { sidebar: null, fullscreen: null }
 
 function handleDockPanelChange({ panel, open, target }) {
   const dock = fullscreenDocks[panel]
   if (!dock) return
   const queue = watchVideoQueue.value
+  const playlist = watchVideoPlaylist.value
   if (panel === 'queue') queueScrollPositions[dock.open ? 'fullscreen' : 'sidebar'] = queue?.getScrollTop() ?? 0
+  if (panel === 'playlist') playlistScrollPositions[dock.open ? 'fullscreen' : 'sidebar'] = playlist?.getScrollPosition() ?? null
   dock.open = open && target !== null
   dock.target = dock.open ? target : null
   if (panel === 'queue') {
     const position = queueScrollPositions[dock.open ? 'fullscreen' : 'sidebar']
     nextTick(() => queue?.restoreScrollTop(position))
+  } else if (panel === 'playlist') {
+    const position = playlistScrollPositions[dock.open ? 'fullscreen' : 'sidebar']
+    nextTick(() => position === null ? playlist?.centerCurrentVideo() : playlist?.restoreScrollPosition(position))
   } else if (panel === 'liveChat' && dock.open) {
     chatOpen.value = true
   }

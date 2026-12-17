@@ -4433,6 +4433,36 @@ test.describe('with a playlist that mixes episodes and videos', () => {
     await expect.poll(() => currentRoute(page)).toEqual({ path: '/external-media', url: EPISODES[1], playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-2' })
     await expectPlaying(page)
   })
+
+  test('the media page lists the playlist beside the episode and in a phone sheet', async ({ app, page, attachScreenshot }) => {
+    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+    await prepareTwitchYtDlp(app, page, 'https://media.example.test/', false)
+    const tab = await page.evaluate(url => window.ftElectron.tabs.create({ route: '/external-media', query: { url, playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-1' }, makeActive: false }), EPISODES[0])
+    await page.locator(`.tab[data-tab-id="${tab.id}"]`).click()
+    const panel = page.locator(`${activeTab} .externalMedia .sidebarArea .watchVideoPlaylist`)
+    const rows = panel.locator('.playlistItem')
+    const playing = rows.filter({ has: page.locator('.videoIndexIcon') })
+    await expect(rows.locator('.h3Title')).toHaveText(['Episode 1', 'Me at the zoo', 'Episode 2'])
+    await expect(playing.locator('.h3Title')).toHaveText('Episode 1')
+    await expect(page.locator(`${activeTab} .externalMedia video`)).toHaveCount(1)
+    await attachScreenshot('media page playlist panel')
+
+    // Another entry opens from the panel, which stays as it is while it loads.
+    await panel.evaluate(element => { element.dataset.e2eShownBefore = '' })
+    await rows.filter({ hasText: 'Episode 2' }).locator('.h3Title').click()
+    await expect.poll(() => currentRoute(page)).toEqual({ path: '/external-media', url: EPISODES[1], playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-2' })
+    await expect(playing.locator('.h3Title')).toHaveText('Episode 2')
+    await expect(panel).toHaveAttribute('data-e2e-shown-before')
+
+    // Phones list it in a sheet instead.
+    await setWindowSize(app, page, { width: 400, height: 800 })
+    await expect(panel).toBeHidden()
+    await page.locator(`${activeTab} .externalMedia .phonePlaylistButton`).click()
+    const sheet = page.locator('.dockedSheet[open]')
+    await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+    await expect(sheet.locator('.playlistItem .h3Title')).toHaveText(['Episode 1', 'Me at the zoo', 'Episode 2'])
+    await attachScreenshot('media page playlist sheet')
+  })
 })
 
 test.describe('with a playlist that lists an episode twice', () => {
