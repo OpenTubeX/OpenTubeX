@@ -2,13 +2,13 @@ import { computed, ref, shallowRef, watch } from 'vue'
 
 import store from '../store/index'
 import { getYouTubeAccountRecommendations } from '../helpers/api/youtube-account'
+import { getLocalVideoCategory } from '../helpers/api/local'
 import { isVideoHiddenByPreferences } from '../helpers/subscriptions'
 import { getSubscribedChannelMatcher, isFromSubscribedChannel } from '../helpers/subscriptionFilters'
 import { isBlurredByBlockLists } from '../helpers/blockedItems'
 import { withoutWatchedDiscoveryVideos } from '../helpers/history'
 import { getYouTubeChannelKey } from '../helpers/youtube-account-state'
 import { findLiveMusic } from '../helpers/liveMusic'
-import { loadVideoCategory } from '../helpers/videoCategory'
 
 // Pages that only add hidden videos load the next one, up to this many.
 const MAX_HIDDEN_PAGES = 3
@@ -39,7 +39,8 @@ export function useHomeYouTubeRecommendations(active) {
 
   /** @param {object[]} list */
   async function findHiddenLiveMusic(list) {
-    const found = await findLiveMusic(list.filter(video => !liveMusicIds.value.has(video.videoId)), loadVideoCategory)
+    // Asks YouTube, which recommended them, instead of sharing the account's recommendations with an Invidious instance.
+    const found = await findLiveMusic(list.filter(video => !liveMusicIds.value.has(video.videoId)), getLocalVideoCategory)
     if (found.size > 0) liveMusicIds.value = new Set([...liveMusicIds.value, ...found])
   }
 
