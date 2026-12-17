@@ -59,6 +59,7 @@ test('connection banner follows hidden navigation above progress', { tag: '@scal
   await page.locator('.sideNav').evaluate(element => element.classList.add('scrollHidden'))
   await expect.poll(gap).toBeCloseTo(10, 0)
   // Overlay layouts must cancel the hidden-nav transform, including reduced motion.
+  // The progress bar sits behind them, so the banner reaches the window edge.
   for (const kind of ['sheet', 'settings']) {
     if (kind === 'sheet') {
       // The mobile sheet component is developed separately; exercise its DOM contract.
@@ -73,7 +74,7 @@ test('connection banner follows hidden navigation above progress', { tag: '@scal
       await goTo(page, 'settings')
       await expect(page.locator('.settingsWindow')).toHaveClass(/maximized/)
     }
-    await expect.poll(gap).toBeCloseTo(10, 0)
+    await expect.poll(gap).toBeCloseTo(0, 0)
     await expect(banner).toHaveCSS('transition-duration', '0s')
     if (kind === 'sheet') {
       await page.evaluate(() => {
