@@ -592,6 +592,29 @@ extension AppTests {
         window.dlnaFailedBase = null;
         window.dlnaStartAttempts = [];
         window.dlnaNativeEvents = [];
+        // Media element events and player load states, reported when the test fails.
+        window.dlnaPageStarted = performance.now();
+        window.dlnaPageTime = () => `${((performance.now() - dlnaPageStarted) / 1000).toFixed(2)} s`;
+        window.dlnaMediaEvents = [];
+        window.dlnaPlayerStates = [];
+        window.dlnaMessages = [];
+        if (!window.dlnaMediaEventsCaptured) {
+            window.dlnaMediaEventsCaptured = true;
+            for (const level of ['warn', 'error']) {
+                const original = console[level];
+                console[level] = (...args) => {
+                    window.dlnaMessages?.push(`${dlnaPageTime()} ${level} ${args.map(value => typeof value === 'string' ? value : String(value?.message ?? value)).join(' ').slice(0, 300)}`);
+                    return original.apply(console, args);
+                };
+            }
+            for (const type of ['loadstart', 'loadedmetadata', 'loadeddata', 'canplay', 'play', 'playing', 'pause', 'seeking', 'seeked', 'waiting', 'stalled', 'ended', 'emptied', 'abort', 'error']) {
+                document.addEventListener(type, event => {
+                    if (!(event.target instanceof HTMLMediaElement)) return;
+                    const videos = [...document.querySelectorAll('video')];
+                    dlnaMediaEvents.push(`${dlnaPageTime()} ${type} video ${videos.indexOf(event.target)}/${videos.length} at ${event.target.currentTime.toFixed(2)} ready ${event.target.readyState}${event.target.error ? ` error ${event.target.error.code} ${event.target.error.message}` : ''}`);
+                }, { capture: true, passive: true });
+            }
+        }
         window.dlnaExtractionFormats = merged ? [
             {url:videoSource, format_id:'299', protocol:'http', ext:'mp4', vcodec:'avc1.640028', acodec:'none', height:1080},
             {url:audioSource, format_id:'140', protocol:'http', ext:'m4a', vcodec:'none', acodec:'mp4a.40.2'}
@@ -600,7 +623,7 @@ extension AppTests {
         """, arguments: ["merged": merged, "startupFailure": startupFailure, "keyframeRecovery": keyframeRecovery, "videoSource": "capacitor://localhost/_opentubex_media/\(videoId)", "audioSource": "capacitor://localhost/_opentubex_media/\(audioId)"])
         // Navigation preserves cached Watch state. Discard the fixture source
         // too, so neither the cached page nor its cast control retains it.
-        let cleanup = "document.querySelector('video')?.pause(); if (dlnaKeyframeRecovery && window.dlnaOriginalCurrentTime) watchFixture.$refs.player.getCurrentTime=dlnaOriginalCurrentTime; watchFixture.legacyFormats=[]; testStore.commit('setCurrentInvidiousInstance', originalInstance); await testRouter.push('/subscriptions'); await testStore.dispatch('updateCastProtocols', originalCastProtocols); window.Capacitor.nativePromise=dlnaOriginalNativePromise; window.dlnaMenuOpened=false"
+        let cleanup = "document.querySelector('video')?.pause(); if (dlnaKeyframeRecovery && window.dlnaOriginalCurrentTime) watchFixture.$refs.player.getCurrentTime=dlnaOriginalCurrentTime; window.dlnaStopPlayerWatch?.(); window.dlnaStopPlayerWatch=null; watchFixture.legacyFormats=[]; testStore.commit('setCurrentInvidiousInstance', originalInstance); await testRouter.push('/subscriptions'); await testStore.dispatch('updateCastProtocols', originalCastProtocols); window.Capacitor.nativePromise=dlnaOriginalNativePromise; window.dlnaMenuOpened=false"
         do {
             // Cancelling metadata during teardown can retain a destroyed player.
             let preparationReady = "(() => { const watch = findWatch(document.querySelector('#app').__vue_app__._container._vnode); return watch?.videoId === 'DlnaTest001' && watch.preparingVideoLoadGeneration === null && !watch.playerTeardownInProgress; })()"
@@ -613,6 +636,15 @@ extension AppTests {
                 isUpcoming:false, videoTitle:'Local DLNA MP4', videoLengthSeconds:2, activeFormat:'legacy',
                 legacyFormats:[{itag:18,url,mimeType:'video/mp4',height:dlnaMergedUi?360:1080,qualityLabel:'1080p'}]});
             await testStore.dispatch('updateCastProtocols', originalCastProtocols.filter(protocol => protocol !== 'dlna'));
+            // Which player instance the Watch page refers to, and when its load state changes.
+            window.dlnaPlayerIds ??= new WeakMap();
+            window.dlnaStopPlayerWatch?.();
+            window.dlnaStopPlayerWatch = watchFixture.$watch(() => {
+                const player = watchFixture.$refs.player;
+                if (!player) return 'no player';
+                if (!dlnaPlayerIds.has(player)) dlnaPlayerIds.set(player, window.dlnaPlayerCount = (window.dlnaPlayerCount ?? 0) + 1);
+                return `player ${dlnaPlayerIds.get(player)} hasLoaded ${player.hasLoaded} hasPlaybackPosition ${player.hasPlaybackPosition}`;
+            }, state => dlnaPlayerStates.push(`${dlnaPageTime()} ${state}`), { immediate: true, flush: 'sync' });
             """
             let sourceArguments = ["url": "capacitor://localhost/_opentubex_media/\(id)"]
             if delayedTeardown {
@@ -760,6 +792,33 @@ extension AppTests {
             // Show which sources and credentials each relay start received.
             let state = try? await evaluate("JSON.stringify({instance: testStore.getters.getCurrentInvidiousInstanceUrl, authorized: !!testStore.getters.getCurrentInvidiousInstanceAuthorization, starts: dlnaStartAttempts.map(({authorization, ...options}) => ({...options, authorization: authorization?.url ?? null}))})")
             print("DLNA cast state: \(state.map { String(describing: $0) } ?? "unavailable")")
+            // Whether the Watch page is stale, recovering or switching sources,
+            // and whether its player loaded, reset or never received Shaka's loaded event.
+            let page = try? await evaluate("""
+            (() => {
+                const watch = window.watchFixture;
+                const player = watch?.$refs.player;
+                const videos = [...document.querySelectorAll('video')];
+                const current = findWatch(document.querySelector('#app').__vue_app__._container._vnode);
+                return JSON.stringify({
+                    at: dlnaPageTime(), route: testRouter.currentRoute.value.fullPath,
+                    watch: watch ? {current: current === watch, currentVideoId: current?.videoId ?? null, unmounted: watch.$.isUnmounted, deactivated: watch.$.isDeactivated,
+                        videoId: watch.videoId, videoLoadGeneration: watch.videoLoadGeneration, preparingVideoLoadGeneration: watch.preparingVideoLoadGeneration,
+                        playerTeardownInProgress: watch.playerTeardownInProgress, isLoading: watch.isLoading, ytDlpStreamsPending: watch.ytDlpStreamsPending,
+                        errorMessage: watch.errorMessage, activeFormat: watch.activeFormat, activePlaybackEngine: watch.activePlaybackEngine,
+                        playbackEngineFallbackTarget: watch.playbackEngineFallbackTarget, legacyFormats: watch.legacyFormats?.map(format => format.url), manifestSrc: watch.manifestSrc ?? null} : null,
+                    player: player ? {id: window.dlnaPlayerIds?.get(player) ?? null, hasLoaded: player.hasLoaded, hasPlaybackPosition: player.hasPlaybackPosition,
+                        loadStartTime: player.getLoadStartTime?.() ?? null, ended: player.hasEnded?.() ?? null, ownsVideos: videos.map(video => !!player.$el?.contains?.(video))} : null,
+                    videos: videos.map(video => ({src: video.currentSrc, time: video.currentTime, duration: video.duration, ready: video.readyState, network: video.networkState, paused: video.paused, ended: video.ended, autoplay: video.autoplay, error: video.error?.code ?? null})),
+                    playerStates: window.dlnaPlayerStates ?? [], mediaEvents: window.dlnaMediaEvents ?? [], messages: window.dlnaMessages ?? []
+                });
+            })()
+            """) as? String
+            let pageAttachment = XCTAttachment(string: page ?? "unavailable")
+            pageAttachment.name = "DLNA page state"
+            pageAttachment.lifetime = .keepAlways
+            add(pageAttachment)
+            print("DLNA page state: \(page ?? "unavailable")")
             _ = try? await webView.callPageScript(cleanup, arguments: ["originalInstance": originalInstance])
             throw error
         }
