@@ -4100,12 +4100,23 @@ watch([networkMetered, () => store.getters.getMeteredNetworkQualityLimit], ([met
   )
 })
 
+/** Whether the tab of media that played silently showed while a source switch loaded */
+let restoresQualityAfterLoad = false
+
 // Media that played silently in a background tab plays the preferred quality once its tab shows
 watch(() => props.playsSilentlyInBackground, (silent) => {
-  if (silent || !player || props.format !== 'dash' || !hasLoaded.value) {
+  if (silent || !player || props.format !== 'dash') {
     return
   }
+  if (!hasLoaded.value) {
+    // The first load uses the preferred quality on its own, a source switch doesn't
+    restoresQualityAfterLoad = true
+    return
+  }
+  restoreQualityAfterBackground()
+})
 
+function restoreQualityAfterBackground() {
   if (preferAutoQuality.value) {
     player.configure({ abr: { enabled: true } })
     return
@@ -4118,7 +4129,7 @@ watch(() => props.playsSilentlyInBackground, (silent) => {
     activeVariant?.label || undefined,
     { keepActiveQuality: true, language: activeVariant?.language, clearBufferSafeMargin: NETWORK_CHANGE_SAFE_MARGIN_SECONDS }
   )
-})
+}
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const preferAutoQuality = computed(() => {
@@ -13501,6 +13512,7 @@ async function performFirstLoad(isCurrentLoad = () => true, startTime = props.st
           if (!player.getConfiguration().abr.enabled) player.configure({ abr: { enabled: true } })
           selectReadableDubAudioTrack()
         }
+        restoresQualityAfterLoad = false
       } else {
         let variants = player.getVariantTracks()
 
@@ -14125,6 +14137,10 @@ watch(
               player.selectVariantTrack(chosenVariant)
             }
           }
+        }
+        if (restoresQualityAfterLoad && newFormat === 'dash') {
+          restoresQualityAfterLoad = false
+          restoreQualityAfterBackground()
         }
       } catch (error) {
         // The reload of the replaced playlist reuses the state from before the switch

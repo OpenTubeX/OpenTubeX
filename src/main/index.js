@@ -694,7 +694,13 @@ function runApp() {
         const manager = TabManager.getManagerForTabId(tabId)
         if (!manager) return
         // The window stays, with its landing page in place of the stream
-        if (manager.tabs.size === 1) manager.createTab({ route: await manager.getLandingRoute(), makeActive: true })
+        if (manager.tabs.size === 1) {
+          const route = await manager.getLandingRoute()
+          // The user may have opened it meanwhile, which made it theirs
+          const tab = manager.tabs.get(tabId)
+          if (!tab || !isLiveAutoplayTab(tab)) return
+          manager.createTab({ route, makeActive: true })
+        }
         await manager.closeTabs([tabId])
       }
     }
@@ -711,12 +717,10 @@ function runApp() {
     }
   })
   handleTrusted(IpcChannels.TWITCH_LIVE_CONFIGURE, async (_event, configuration) => {
-    try {
-      await twitchLiveNotifier.configure(configuration)
-    } finally {
-      // Without these channels, the checks may stop, so their streams stop now
-      twitchLiveAutoplay.setChannels(getAutoplayChannels(normalizeTwitchLiveConfiguration(configuration))).catch(() => {})
-    }
+    // Without these channels, the checks may stop, so their streams stop now.
+    // Before the notifier's update, so overlapping ones apply in order.
+    twitchLiveAutoplay.setChannels(getAutoplayChannels(normalizeTwitchLiveConfiguration(configuration))).catch(() => {})
+    await twitchLiveNotifier.configure(configuration)
   })
   handleTrusted(IpcChannels.RUMBLE_FETCH, (_event, url) => fetchRumblePage(net, url))
   handleTrusted(IpcChannels.RUMBLE_PASS_CHALLENGE, (event, url) => passRumbleChallenge({

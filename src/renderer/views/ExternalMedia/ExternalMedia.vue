@@ -2071,7 +2071,9 @@ function updateCurrentTime(seconds) {
   const looped = media?.loop === true && !media.paused && position < lastPlaybackPosition && lastPlaybackPosition >= duration - 2
   // Only natural playback counts towards joining the history, not seeks. Faster playback moves further between time updates.
   const elapsed = position - lastPlaybackPosition
-  if (!historyEngaged && !seeking.value && media && !media.paused && elapsed > 0 && elapsed <= 2 * Math.max(1, media.playbackRate)) {
+  // Nor does what plays on its own in a background tab, which the user doesn't watch
+  if (!historyEngaged && !autoplaysInBackground.value && !seeking.value && media && !media.paused && elapsed > 0 &&
+    elapsed <= 2 * Math.max(1, media.playbackRate)) {
     historyPlaybackSeconds += elapsed
     if (historyPlaybackSeconds >= HISTORY_MIN_PLAYBACK_SECONDS) engageHistory()
   }
@@ -2158,6 +2160,8 @@ function showWellbeingPromptAtEnd() {
 /** @returns {boolean} whether the next queued item, or the playlist's next entry, starts */
 function continueWithQueue() {
   wellbeingFinishing = false
+  // What plays on its own in a background tab neither prompts nor moves on
+  if (autoplaysInBackground.value) return false
   // A digital wellbeing limit that blocks playback keeps the queue for later.
   if (showWellbeingPromptAtEnd()) return false
   // Like on the watch page, only media the user can see or hear moves on.
