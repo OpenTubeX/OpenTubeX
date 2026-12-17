@@ -2019,6 +2019,7 @@ Settings:
     Reloading video after IP block recovery: Поновно учитавање видео-снимка после опоравка од IP блокаде
     IP block recovery script finished, reloading video: Скрипта за опоравак од IP блокаде је завршена, видео-снимак се поново учитава
     Failed to select IP block recovery script: Избор скрипте за опоравак од IP блокаде није успео
+    Proxy May Be Blocked: "Сајт можда блокира ваш прокси. Покушајте са другим прокси сервером или искључите прокси."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "Изузети канали"

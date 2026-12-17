@@ -1890,6 +1890,7 @@ Settings:
     Reloading video after IP block recovery: Video uuesti laadimine pärast IP-blokeeringust taastamist
     IP block recovery script finished, reloading video: IP-blokeeringust taastamise skript lõpetas töö, video laaditakse uuesti
     Failed to select IP block recovery script: IP-blokeeringust taastamise skripti valimine nurjus
+    Proxy May Be Blocked: "Sait võib sinu puhverserverit blokeerida. Proovi teist puhverserverit või lülita puhverserver välja."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Luba SponsorBlocki andmete esitamine
     SponsorBlock Private User ID (optional): Privaatne kasutaja ID (valikuline)

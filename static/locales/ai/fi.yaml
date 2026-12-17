@@ -1977,6 +1977,7 @@ Settings:
     Reloading video after IP block recovery: Ladataan video uudelleen IP-eston palautuksen jälkeen
     IP block recovery script finished, reloading video: IP-eston palautuskomentosarja valmistui, ladataan video uudelleen
     Failed to select IP block recovery script: IP-eston palautuskomentosarjan valitseminen epäonnistui
+    Proxy May Be Blocked: "Sivusto saattaa estää välityspalvelimesi. Kokeile toista välityspalvelinta tai poista välityspalvelin käytöstä."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Ota SponsorBlock-ilmoitusten lähetys käyttöön
     SponsorBlock Private User ID (optional): Yksityinen käyttäjätunnus (valinnainen)

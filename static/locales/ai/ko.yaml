@@ -2220,6 +2220,7 @@ Settings:
     Reloading video after IP block recovery: IP 차단 복구 후 동영상 다시 불러오는 중
     IP block recovery script finished, reloading video: IP 차단 복구 스크립트 완료, 동영상 다시 불러오는 중
     Failed to select IP block recovery script: IP 차단 복구 스크립트를 선택하지 못했습니다
+    Proxy May Be Blocked: "사이트에서 프록시를 차단하고 있을 수 있습니다. 다른 프록시 서버를 사용하거나 프록시를 끄세요."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "제외된 채널"

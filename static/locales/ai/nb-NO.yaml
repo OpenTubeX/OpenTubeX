@@ -1975,6 +1975,7 @@ Settings:
     Reloading video after IP block recovery: Laster inn videoen på nytt etter gjenoppretting fra IP-blokkering
     IP block recovery script finished, reloading video: Skriptet for gjenoppretting etter IP-blokkering er ferdig, laster inn videoen på nytt
     Failed to select IP block recovery script: Klarte ikke å velge skript for gjenoppretting etter IP-blokkering
+    Proxy May Be Blocked: "Nettstedet blokkerer kanskje proxyen din. Prøv en annen proxyserver, eller slå av proxyen."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Slå på innsending til SponsorBlock
     SponsorBlock Private User ID (optional): Privat bruker-ID (valgfritt)

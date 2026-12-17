@@ -2328,6 +2328,7 @@ Settings:
     Reloading video after IP block recovery: S'està tornant a carregar el vídeo després de recuperar-se del bloqueig d'IP
     IP block recovery script finished, reloading video: Ha acabat l'script de recuperació del bloqueig d'IP, s'està tornant a carregar el vídeo
     Failed to select IP block recovery script: No s'ha pogut seleccionar l'script de recuperació del bloqueig d'IP
+    Proxy May Be Blocked: "És possible que el lloc estigui bloquejant el vostre servidor intermediari. Proveu un altre servidor intermediari o desactiveu-lo."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "Canals exclosos"

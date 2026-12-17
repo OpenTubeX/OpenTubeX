@@ -2010,6 +2010,7 @@ Settings:
     Reloading video after IP block recovery: IP தடுப்பு மீட்புக்குப் பிறகு காணொளி மீண்டும் ஏற்றப்படுகிறது
     IP block recovery script finished, reloading video: IP தடுப்பு மீட்பு நிரலாக்கம் முடிந்தது, காணொளி மீண்டும் ஏற்றப்படுகிறது
     Failed to select IP block recovery script: IP தடுப்பு மீட்பு நிரலாக்கத்தைத் தேர்ந்தெடுக்க முடியவில்லை
+    Proxy May Be Blocked: "தளம் உங்கள் பதிலாளியைத் தடுக்கக்கூடும். வேறு பதிலாள் சேவையகத்தை முயற்சிக்கவும் அல்லது பதிலாளியை அணைக்கவும்."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "விலக்கப்பட்ட சேனல்கள்"

@@ -49,6 +49,9 @@
                 <p class="externalMediaDiagnostic">
                   {{ errorMessage }}
                 </p>
+                <p v-if="mayBeBlockedProxy(errorMessage, store.getters.getUseProxy)">
+                  {{ t('Settings.Proxy Settings.Proxy May Be Blocked') }}
+                </p>
                 <FtButton
                   v-if="isExternalMediaUrl(mediaUrl)"
                   class="externalMediaRetry"
@@ -762,6 +765,7 @@ import { getPreferredCaption } from '../../../captionLanguages'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usePanelSize } from '../../composables/usePanelSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
+import { mayBeBlockedProxy } from '../../helpers/proxyBlockHint'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
 import { buildChaptersVttFile, formatDurationAsTimestamp, formatViewCount, getRelativeTimeFromDate, openInExternalPlayer as openInExternalPlayerHelper, showToast } from '../../helpers/utils'
 import {

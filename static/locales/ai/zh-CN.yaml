@@ -1975,6 +1975,7 @@ Settings:
     Reloading video after IP block recovery: IP 封锁恢复后正在重新加载视频
     IP block recovery script finished, reloading video: IP 封锁恢复脚本运行完毕，正在重新加载视频
     Failed to select IP block recovery script: 无法选择 IP 封锁恢复脚本
+    Proxy May Be Blocked: "该网站可能屏蔽了你的代理。请尝试其他代理服务器或关闭代理。"
   SponsorBlock Settings:
     Enable SponsorBlock Submission: 启用 SponsorBlock 提交功能
     SponsorBlock Private User ID (optional): 私有用户 ID（可选）

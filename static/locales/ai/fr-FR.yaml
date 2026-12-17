@@ -1948,6 +1948,7 @@ Settings:
     Reloading video after IP block recovery: Rechargement de la vidéo après la récupération du blocage d’IP
     IP block recovery script finished, reloading video: Script de récupération après blocage d’IP terminé, rechargement de la vidéo
     Failed to select IP block recovery script: Échec de la sélection du script de récupération après blocage d’IP
+    Proxy May Be Blocked: "Le site bloque peut-être votre proxy. Essayez un autre serveur proxy ou désactivez le proxy."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Activer l’envoi à SponsorBlock
     SponsorBlock Private User ID (optional): ID utilisateur privé (facultatif)

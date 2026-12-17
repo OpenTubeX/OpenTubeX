@@ -1980,6 +1980,7 @@ Settings:
     Reloading video after IP block recovery: Wrthi'n ail-lwytho'r fideo ar ôl adfer o rwystr IP
     IP block recovery script finished, reloading video: Mae'r sgript adfer ar ôl rhwystr IP wedi gorffen, wrthi'n ail-lwytho'r fideo
     Failed to select IP block recovery script: Methodd dewis y sgript adfer ar ôl rhwystr IP
+    Proxy May Be Blocked: "Efallai fod y wefan yn rhwystro eich dirprwy. Rhowch gynnig ar weinydd dirprwy arall neu diffoddwch y dirprwy."
   SponsorBlock Settings:
     Excluded Channels:
       Tooltip: "Rhowch ID sianel i atal hepgor segmentau SponsorBlock yn ei fideos. Rhaid i’r ID gyfateb yn union ac mae priflythrennau’n cyfrif."

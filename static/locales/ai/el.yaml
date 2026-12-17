@@ -1977,6 +1977,7 @@ Settings:
     Reloading video after IP block recovery: Επαναφόρτωση βίντεο μετά την αποκατάσταση αποκλεισμού IP
     IP block recovery script finished, reloading video: Η δέσμη ενεργειών αποκατάστασης αποκλεισμού IP ολοκληρώθηκε, επαναφόρτωση βίντεο
     Failed to select IP block recovery script: Απέτυχε η επιλογή δέσμης ενεργειών αποκατάστασης αποκλεισμού IP
+    Proxy May Be Blocked: "Ο ιστότοπος ενδέχεται να αποκλείει τον διακομιστή μεσολάβησής σας. Δοκιμάστε άλλον διακομιστή μεσολάβησης ή απενεργοποιήστε τον."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "Εξαιρούμενα κανάλια"

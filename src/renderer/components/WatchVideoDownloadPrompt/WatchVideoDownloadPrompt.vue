@@ -419,7 +419,10 @@
             />
             {{ t('Downloads.File Name Shortened') }}
           </p>
-          <DownloadFailureHint v-if="activeDownload.status === 'failed' && suggestsYtDlpUpdate(activeDownload.errorMessage)" />
+          <DownloadFailureHint
+            v-if="activeDownload.status === 'failed' && suggestsYtDlpUpdate(activeDownload.errorMessage)"
+            :error="activeDownload.errorMessage"
+          />
         </div>
       </div>
     </div>

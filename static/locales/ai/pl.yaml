@@ -1421,6 +1421,7 @@ Settings:
     Syncing pinned comments: Synchronizowanie przypiętych komentarzy…
   Proxy Settings:
     IP block recovery script finished, reloading video: Zakończono wykonywanie skryptu omijania blokady IP, przeładowywanie wideo
+    Proxy May Be Blocked: "Witryna może blokować Twój serwer proxy. Spróbuj innego serwera proxy lub wyłącz proxy."
   SponsorBlock Settings:
     Reveal Generated User ID: Pokaż wygenerowany identyfikator użytkownika
     Custom Color: Własny kolor

@@ -2003,6 +2003,7 @@ Settings:
     Reloading video after IP block recovery: Video opnieuw laden na herstel van IP-blokkade
     IP block recovery script finished, reloading video: Herstelscript voor IP-blokkade voltooid, video wordt opnieuw geladen
     Failed to select IP block recovery script: Selecteren van herstelscript voor IP-blokkade mislukt
+    Proxy May Be Blocked: "De site blokkeert mogelijk je proxy. Probeer een andere proxyserver of schakel de proxy uit."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "Uitgesloten kanalen"

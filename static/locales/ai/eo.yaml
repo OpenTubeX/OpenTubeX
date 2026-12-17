@@ -2058,6 +2058,7 @@ Settings:
     Reloading video after IP block recovery: Reŝargado de videaĵo post restariĝo de IP-bloko
     IP block recovery script finished, reloading video: Skripto por restariĝo post IP-bloko finiĝis, reŝargante la videaĵon
     Failed to select IP block recovery script: Malsukcesis elekti skripton por restariĝo post IP-bloko
+    Proxy May Be Blocked: "La retejo eble blokas vian prokurilon. Provu alian prokurilan servilon aŭ malŝaltu la prokurilon."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Ŝalti sendadon al SponsorBlock
     SponsorBlock Private User ID (optional): Privata uzantidentigilo (nedeviga)

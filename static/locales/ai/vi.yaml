@@ -1980,6 +1980,7 @@ Settings:
     Reloading video after IP block recovery: Đang tải lại video sau khi khôi phục từ lỗi chặn IP
     IP block recovery script finished, reloading video: Tập lệnh khôi phục khi bị chặn IP đã chạy xong, đang tải lại video
     Failed to select IP block recovery script: Không thể chọn tập lệnh khôi phục khi bị chặn IP
+    Proxy May Be Blocked: "Trang web có thể đang chặn proxy của bạn. Hãy thử máy chủ proxy khác hoặc tắt proxy."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Bật gửi dữ liệu lên SponsorBlock
     SponsorBlock Private User ID (optional): ID người dùng riêng tư (tùy chọn)

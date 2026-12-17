@@ -2228,6 +2228,7 @@ Settings:
     Reloading video after IP block recovery: Herlaai video na herstel van IP-blokkering
     IP block recovery script finished, reloading video: Herstelskrip vir IP-blokkering voltooi, video word herlaai
     Failed to select IP block recovery script: Kon nie herstelskrip vir IP-blokkering kies nie
+    Proxy May Be Blocked: "Die webwerf blokkeer moontlik jou instaanbediener. Probeer 'n ander instaanbediener of skakel die instaanbediener af."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Aktiveer SponsorBlock-indienings
     SponsorBlock Private User ID (optional): Private gebruikers-ID (opsioneel)
