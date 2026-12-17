@@ -295,6 +295,7 @@ Subscriptions:
     YouTube Channels Skipped: 已跳过 YouTube 频道。如需订阅这些频道，请在“数据和存储”中导入此文件。
     Feeds Exported: 你的 RSS 订阅源已导出。
     Search Feeds: 搜索订阅源
+    Search Or Paste Feed: 搜索或粘贴订阅源地址
     No Matching Feeds: 没有与搜索匹配的订阅源。
     Feed Count: '{count} 个订阅源'
     Selected Count: 已选择 {count} 个

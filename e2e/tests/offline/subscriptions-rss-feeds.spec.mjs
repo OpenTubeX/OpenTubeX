@@ -279,6 +279,52 @@ test.describe('with followed feeds', () => {
     await expect(page.getByText('1 feed could not be refreshed.')).toBeHidden()
   })
 
+  test('lists, searches, adds and removes feeds in the channel list', async ({ page }) => {
+    await mockFeeds(page)
+    await goTo(page, 'subscriptions')
+    await page.locator('[data-rss-feeds-tab]').click()
+    await expect(page.locator('#subscriptionsPanel .ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
+
+    await goTo(page, 'subscribedchannels')
+    await page.getByRole('combobox', { name: 'Platform' }).click()
+    await page.getByRole('option', { name: 'RSS feeds' }).click()
+    const rows = page.locator('#subscribedChannelsList .channel')
+    const names = rows.locator('.channelName')
+    await expect(names).toHaveText(['Broken feed', "Streamer's Twitch videos"])
+    // Sorted by their latest items, feeds whose items are unknown come last
+    await page.getByRole('combobox', { name: 'Sort By' }).click()
+    await page.getByRole('option', { name: 'Last upload (Newest)' }).click()
+    await expect(names).toHaveText(["Streamer's Twitch videos", 'Broken feed'])
+
+    // It opened on the empty YouTube list, where it's how channels are added
+    const input = page.getByRole('searchbox', { name: 'Search Channels' })
+    await input.fill('broken')
+    await expect(names).toHaveText(['Broken feed'])
+    // and by their address
+    await input.fill('broken.xml')
+    await expect(names).toHaveText(['Broken feed'])
+
+    // Like in the feed manager, removing a feed can be undone
+    await rows.getByRole('button', { name: 'Following' }).click()
+    await expect(rows).toHaveCount(0)
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getFollowedRssFeeds.map(feed => feed.url))).toEqual([RSS_URL])
+    await page.locator('.toast').getByRole('button', { name: 'Undo' }).click()
+    await expect(names).toHaveText(['Broken feed'])
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getFollowedRssFeeds.map(feed => feed.url))).toEqual([RSS_URL, BROKEN_URL])
+
+    // Addresses follow the feed there
+    await input.fill(ATOM_URL)
+    await input.press('Enter')
+    await expect(input).toHaveValue('')
+    await expect(names).toHaveText(["Streamer's Twitch videos", 'PeerTube channel', 'Broken feed'])
+    await expect(rows.nth(1).locator('img.channelThumbnail')).toHaveAttribute('src', PEERTUBE_AVATAR)
+
+    // A feed opens its items in the RSS tab
+    await names.filter({ hasText: "Streamer's Twitch videos" }).click()
+    await expect.poll(() => page.evaluate(() => window.$router.currentRoute.value.path)).toBe('/subscriptions')
+    await expect(page.locator('#subscriptionsPanel .ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
+  })
+
   test('adds a feed by picking an RSSHub instance, service and creator', async ({ page }) => {
     await mockFeeds(page)
     const otherUrl = 'https://rss.example.test/twitch/video/Other'
@@ -1521,6 +1567,41 @@ test.describe('with new items', () => {
       const openedItem = panel.locator('.ft-list-item', { hasText: 'Brand new VOD' })
       await expect(openedItem.first()).toBeAttached()
       await expect(openedItem.locator('.newContentDot')).toHaveCount(0)
+    })
+
+    test('the news of an item offers the commands of the item', async ({ page }) => {
+      await loadNewItems(page)
+      const url = 'https://www.twitch.tv/videos/4'
+      await page.getByRole('button', { name: 'Notifications (2 unread)', exact: true }).click()
+      const news = page.locator('.notificationCenterDropdown').getByRole('link', { name: /Brand new VOD/ })
+      const menu = page.locator('.contextMenu')
+
+      // Playlists save the item with the details of its feed
+      await news.click({ button: 'right' })
+      await menu.getByRole('menuitem', { name: 'Add to playlist', exact: true }).click()
+      const prompt = page.getByRole('dialog').filter({ has: page.locator('.playlistPromptHeading') })
+      await expect(prompt.locator('.videoSummaryTitle')).toHaveText('Brand new VOD')
+      await expect(prompt.locator('.videoSummaryAuthor')).toHaveText("Streamer's Twitch videos")
+      await page.keyboard.press('Escape')
+      await expect(prompt).toHaveCount(0)
+
+      // Marking it as watched saves it in the history and sees it, like on its card
+      await page.getByRole('button', { name: 'Notifications (2 unread)', exact: true }).click()
+      await news.click({ button: 'right' })
+      await menu.getByRole('menuitem', { name: 'Mark As Watched', exact: true }).click()
+      await expect.poll(() => page.evaluate(url => window.$store.getters.getHistoryCacheById[url], url)).toMatchObject({
+        videoId: url,
+        title: 'Brand new VOD',
+        isWatched: true
+      })
+      const card = page.locator('#subscriptionsPanel .ft-list-item', { hasText: 'Brand new VOD' })
+      await expect(card.locator('.newContentDot')).toHaveCount(0)
+      await expect(card.locator('.watchedProgressBar')).toBeVisible()
+
+      // The list stays open after the command
+      await news.click({ button: 'right' })
+      await expect(menu.getByRole('menuitem', { name: 'Unmark As Watched', exact: true })).toBeVisible()
+      await expect(menu.getByRole('menuitem', { name: 'Remove From History', exact: true })).toBeVisible()
     })
 
     test('items seen on another device read their news', async ({ page }) => {

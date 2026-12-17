@@ -7,8 +7,9 @@ import { shallowRef } from 'vue'
 export const channelUnsubscribeConfirmation = shallowRef(null)
 
 /**
- * The download prompt that App shows for video link menus.
- * @type {import('vue').ShallowRef<{ videoId: string, title: string, thumbnail: string | null } | null>}
+ * The download prompt that App shows for video link menus, and for links to
+ * media from other sites by its address.
+ * @type {import('vue').ShallowRef<{ videoId?: string, externalUrl?: string, title: string, thumbnail: string | null } | null>}
  */
 export const videoLinkDownloadPrompt = shallowRef(null)
 

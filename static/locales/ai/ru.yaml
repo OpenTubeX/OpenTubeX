@@ -252,6 +252,7 @@ Subscriptions:
     YouTube Channels Skipped: Каналы YouTube пропущены. Чтобы подписаться на них, импортируйте файл в разделе «Данные и хранилище».
     Feeds Exported: Ваши RSS-ленты экспортированы.
     Search Feeds: Поиск лент
+    Search Or Paste Feed: Найдите или вставьте адрес ленты
     No Matching Feeds: Нет лент, соответствующих вашему запросу.
     Feed Count: '{count} лента | {count} ленты | {count} лент'
     Selected Count: Выбрано {count} | Выбрано {count} | Выбрано {count}

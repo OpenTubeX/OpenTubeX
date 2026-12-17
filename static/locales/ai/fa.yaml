@@ -315,6 +315,7 @@ Subscriptions:
     YouTube Channels Skipped: کانال‌های YouTube نادیده گرفته شدند. برای اشتراک در آن‌ها، پرونده را در «داده و فضای ذخیره‌سازی» درون‌ریزی کنید.
     Feeds Exported: خوراک‌های RSS شما برون‌بری شدند.
     Search Feeds: جستجوی خوراک‌ها
+    Search Or Paste Feed: جست‌وجو کنید یا نشانی یک خوراک را جای‌گذاری کنید
     No Matching Feeds: هیچ خوراکی با جستجوی شما مطابقت ندارد.
     Feed Count: '{count} خوراک | {count} خوراک'
     Selected Count: '{count} مورد انتخاب شد | {count} مورد انتخاب شد'

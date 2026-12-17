@@ -330,6 +330,7 @@ Subscriptions:
     YouTube Channels Skipped: „YouTube“ kanalai praleisti. Norėdami juos prenumeruoti, importuokite failą skiltyje „Duomenys ir saugykla“.
     Feeds Exported: Jūsų RSS kanalai eksportuoti.
     Search Feeds: Ieškoti kanalų
+    Search Or Paste Feed: Ieškokite arba įklijuokite sklaidos kanalo adresą
     No Matching Feeds: Nė vienas kanalas neatitinka jūsų paieškos.
     Feed Count: '{count} kanalas | {count} kanalai | {count} kanalų'
     Selected Count: Pasirinktas {count} | Pasirinkti {count} | Pasirinkta {count}

@@ -295,6 +295,7 @@ Subscriptions:
     YouTube Channels Skipped: A YouTube-csatornák kimaradtak. Ha fel szeretne iratkozni rájuk, importálja a fájlt a(z) Adatok és tárhely részben.
     Feeds Exported: Az RSS-csatornái exportálva.
     Search Feeds: Hírcsatornák keresése
+    Search Or Paste Feed: Keressen, vagy illesszen be egy hírcsatornacímet
     No Matching Feeds: Nincs a keresésnek megfelelő hírcsatorna.
     Feed Count: 1 hírcsatorna | {count} hírcsatorna
     Selected Count: '{count} kiválasztva | {count} kiválasztva'

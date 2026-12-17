@@ -295,6 +295,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube チャンネルはスキップされました。登録するには、「データとストレージ」でファイルをインポートしてください。
     Feeds Exported: RSS フィードをエクスポートしました。
     Search Feeds: フィードを検索
+    Search Or Paste Feed: 検索するか、フィードのアドレスを貼り付け
     No Matching Feeds: 検索に一致するフィードはありません。
     Feed Count: '{count} 件のフィード'
     Selected Count: '{count} 件を選択中'

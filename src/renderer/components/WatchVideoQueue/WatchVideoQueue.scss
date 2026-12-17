@@ -201,10 +201,34 @@
 
 /* Like the thumbnails of YouTube videos, narrow rows scale it down instead of cropping it. */
 .queueThumbnail {
+  position: relative;
+  display: block;
   aspect-ratio: 16 / 9;
   inline-size: 133px;
   max-inline-size: 100%;
   border-radius: var(--shape-corner-small);
+}
+
+/* Like the length of YouTube videos in the queue */
+.queueDuration {
+  position: absolute;
+  inset-block-end: 4px;
+  inset-inline-end: 4px;
+  padding-block: 3px;
+  padding-inline: 4px;
+  border-radius: var(--shape-corner-small);
+  background-color: var(--thumbnail-badge-bg-color);
+  color: var(--primary-text-color);
+  font-size: 12px;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.queueThumbnailImage {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: inherit;
   object-fit: cover;
 }
 

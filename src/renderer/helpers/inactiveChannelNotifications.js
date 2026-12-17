@@ -105,8 +105,9 @@ async function check(isCurrent) {
   if (feedResult.newly.length > 0) {
     notify({
       kind: 'feeds-inactive',
-      path: '/settings',
-      query: { section: 'subscriptions', subpage: 'rss-feeds' },
+      // The channel list shows only the inactive feeds
+      path: '/subscribedchannels',
+      query: { platform: 'rss', inactiveFor: String(days) },
       title: t('Subscriptions.RSS Feeds.Followed Feeds'),
       body: t('Subscriptions.RSS Feeds.Inactive Notification', { count: feedResult.newly.length, period }, feedResult.newly.length),
     })

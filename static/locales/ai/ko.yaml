@@ -312,6 +312,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube 채널은 건너뛰었습니다. 구독하려면 '데이터 및 저장 공간'에서 파일을 가져오세요.
     Feeds Exported: RSS 피드를 내보냈습니다.
     Search Feeds: 피드 검색
+    Search Or Paste Feed: 검색하거나 피드 주소 붙여넣기
     No Matching Feeds: 검색과 일치하는 피드가 없습니다.
     Feed Count: 피드 {count}개
     Selected Count: '{count}개 선택됨'

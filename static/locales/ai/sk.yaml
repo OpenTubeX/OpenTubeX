@@ -295,6 +295,7 @@ Subscriptions:
     YouTube Channels Skipped: Kanály YouTube sa preskočili. Ak ich chcete odoberať, importujte súbor v sekcii Údaje a úložisko.
     Feeds Exported: Vaše kanály RSS sa exportovali.
     Search Feeds: Hľadať kanály
+    Search Or Paste Feed: Hľadajte alebo vložte adresu kanála RSS
     No Matching Feeds: Vášmu hľadaniu nezodpovedajú žiadne kanály.
     Feed Count: 1 kanál | {count} kanály | {count} kanálov
     Selected Count: '{count} vybraný | {count} vybrané | {count} vybraných'

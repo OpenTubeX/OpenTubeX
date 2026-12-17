@@ -211,6 +211,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube'i kanalid jäeti vahele. Nende tellimiseks impordi fail jaotises Andmed ja salvestusruum.
     Feeds Exported: Sinu RSS-vood on eksporditud.
     Search Feeds: Otsi voogusid
+    Search Or Paste Feed: Otsi või kleebi voo aadress
     No Matching Feeds: Ükski voog ei vasta sinu otsingule.
     Feed Count: 1 voog | {count} voogu
     Selected Count: '{count} valitud | {count} valitud'
