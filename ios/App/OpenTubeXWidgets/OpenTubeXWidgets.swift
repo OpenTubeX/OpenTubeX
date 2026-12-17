@@ -13,6 +13,19 @@ struct OpenTubeXWidgets: WidgetBundle {
     }
 }
 
+extension View {
+    /// Shows the strings in the language chosen in the app's settings, which
+    /// can differ from the system's.
+    @ViewBuilder func appLocale() -> some View {
+        if let locale = HomeWidgetStore.appLocale {
+            environment(\.locale, locale)
+                .environment(\.layoutDirection, locale.language.characterDirection == .rightToLeft ? .rightToLeft : .leftToRight)
+        } else {
+            self
+        }
+    }
+}
+
 private let urlScheme = Bundle.main.object(forInfoDictionaryKey: "OpenTubeXURLScheme") as? String ?? "opentubex"
 
 private func appURL(_ path: String) -> URL {
@@ -53,6 +66,7 @@ struct ContinueWatchingWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: HomeWidgetStore.continueWatchingKind, provider: ContinueWatchingProvider()) { entry in
             ContinueWatchingView(entry: entry)
+                .appLocale()
                 .containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Continue watching")
@@ -210,6 +224,7 @@ struct RecentDownloadsWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: HomeWidgetStore.recentDownloadsKind, provider: RecentDownloadsProvider()) { entry in
             RecentDownloadsView(entry: entry)
+                .appLocale()
                 .containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Recent downloads")
@@ -297,6 +312,7 @@ struct WatchTimeWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: HomeWidgetStore.watchTimeKind, provider: WatchTimeProvider()) { entry in
             WatchTimeView(entry: entry)
+                .appLocale()
                 .containerBackground(.fill.tertiary, for: .widget)
                 .widgetURL(appURL("open/stats"))
         }
@@ -308,6 +324,7 @@ struct WatchTimeWidget: Widget {
 
 struct WatchTimeView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.locale) private var locale
     let entry: WatchTimeEntry
 
     private var today: Int { entry.days.last?.seconds ?? 0 }
@@ -336,7 +353,7 @@ struct WatchTimeView: View {
 
     private func summary(_ label: LocalizedStringKey, seconds: Int, font: Font) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(Self.format(seconds)).font(font.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
+            Text(Self.format(seconds, locale: locale)).font(font.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
             Text(label).font(.caption).foregroundStyle(.secondary).lineLimit(1)
         }
         .accessibilityElement(children: .combine)
@@ -359,7 +376,7 @@ struct WatchTimeView: View {
                         .frame(maxWidth: .infinity)
                         .background(Capsule().fill(.fill.quaternary))
                     }
-                    Text(day.date.formatted(.dateTime.weekday(.short)))
+                    Text(day.date.formatted(.dateTime.weekday(.short).locale(locale)))
                         .font(.system(size: 9, weight: isToday ? .bold : .regular))
                         .foregroundStyle(isToday ? .primary : .secondary).lineLimit(1).minimumScaleFactor(0.6)
                 }
@@ -369,8 +386,11 @@ struct WatchTimeView: View {
     }
 
     /// Whole minutes in the locale's abbreviated units, such as "1h 5m".
-    static func format(_ seconds: Int) -> String {
+    static func format(_ seconds: Int, locale: Locale) -> String {
         let formatter = DateComponentsFormatter()
+        var calendar = Calendar.current
+        calendar.locale = locale
+        formatter.calendar = calendar
         formatter.unitsStyle = .abbreviated
         // "1h" instead of "1h 0m", but still "0m" for no watch time.
         formatter.allowedUnits = seconds >= 3600 ? [.hour, .minute] : [.minute]
@@ -460,7 +480,7 @@ struct QuickAccessWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: HomeWidgetStore.quickAccessKind, intent: QuickAccessIntent.self,
                                provider: QuickAccessProvider()) { entry in
-            QuickAccessView(pages: entry.pages).containerBackground(.fill.tertiary, for: .widget)
+            QuickAccessView(pages: entry.pages).appLocale().containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Quick access")
         .description("Open up to 4 pages you choose")

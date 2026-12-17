@@ -281,6 +281,24 @@ public class AndroidUiPlugin extends Plugin {
         });
     }
 
+    /** The device's language, which navigator.language stops reporting once the app has its own. */
+    @PluginMethod
+    public void getSystemLocale(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("locale", AppLocale.systemLocales(getContext()).get(0).toLanguageTag());
+        call.resolve(result);
+    }
+
+    /** Native strings follow the app's language; an empty locale follows the device's. */
+    @PluginMethod
+    public void setAppLocale(PluginCall call) {
+        String locale = call.getString("locale", "");
+        getActivity().runOnUiThread(() -> {
+            AppLocale.set(getContext(), locale);
+            call.resolve();
+        });
+    }
+
     // Only called on WebViews older than the build targets, see OutdatedWebView.
     @PluginMethod
     public void reportOutdatedWebViewStarted(PluginCall call) {

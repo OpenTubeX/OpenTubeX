@@ -1,6 +1,7 @@
 package org.opentubex.app;
 
 import android.appwidget.AppWidgetManager;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -48,6 +49,11 @@ public class QuickAccessConfigActivity extends AppCompatActivity {
                 for (int index = 0; index < pages.size(); index++) if (checked[index]) chosen.add(pages.get(index));
                 HomeWidgets.setQuickAccessPages(this, widgetId, chosen);
                 AppWidgetManager.getInstance(this).updateAppWidget(widgetId, HomeWidgets.quickAccess(this, chosen));
+                // A redraw that read the old pages, such as after a language change,
+                // holds the lock until it publishes; draw the new ones after it.
+                Context application = getApplicationContext();
+                int id = widgetId;
+                new Thread(() -> HomeWidgets.updateQuickAccess(application, id), "otx-quick-access").start();
                 setResult(RESULT_OK, result());
             })
             .setNegativeButton(android.R.string.cancel, null)

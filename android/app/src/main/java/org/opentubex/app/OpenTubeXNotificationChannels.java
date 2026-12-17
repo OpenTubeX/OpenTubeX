@@ -95,8 +95,10 @@ final class OpenTubeXNotificationChannels {
         };
     }
 
-    static void createAll(Context context) {
+    /** Synchronized so a caller that read an older language cannot publish its names last. */
+    static synchronized void createAll(Context base) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        Context context = AppLocale.localize(base);
 
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         manager.createNotificationChannelGroup(new NotificationChannelGroup(GROUP_ID, context.getString(R.string.app_name)));

@@ -1,7 +1,6 @@
 package org.opentubex.app;
 
-import android.app.Notification;
-import android.app.PendingIntent;
+import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -13,6 +12,7 @@ import android.os.PowerManager;
 public final class DlnaCastService extends Service {
     private static final String ACTION_STOP = "org.opentubex.app.dlna.STOP";
     private static final int NOTIFICATION_ID = 0x444c4e41;
+    private static volatile DlnaCastService running;
     private static DlnaMediaServer pendingRelay;
     private DlnaMediaServer relay;
     private PowerManager.WakeLock cpu;
@@ -31,8 +31,15 @@ public final class DlnaCastService extends Service {
         }
     }
 
+    /** Redraws the running notification after the app's language changed. */
+    static void onLocaleChanged() {
+        DlnaCastService service = running;
+        if (service != null) service.getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, CastService.notification(service, DlnaCastService.class, ACTION_STOP));
+    }
+
     @Override public void onCreate() {
         super.onCreate();
+        running = this;
         OpenTubeXNotificationChannels.createAll(this);
         cpu = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, getPackageName() + ":dlna-cast");
         cpu.setReferenceCounted(false);
@@ -43,14 +50,8 @@ public final class DlnaCastService extends Service {
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
-        PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        PendingIntent stop = PendingIntent.getService(this, 0, new Intent(this, DlnaCastService.class).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         // Acknowledge every foreground start, including one stopped during startup.
-        startForeground(NOTIFICATION_ID, new Notification.Builder(this, OpenTubeXNotificationChannels.MEDIA_PLAYBACK_ID)
-            .setSmallIcon(R.drawable.ic_stat_opentubex).setContentTitle(getString(R.string.app_name))
-            .setContentText(getString(R.string.notification_channel_media_playback_name)).setContentIntent(open)
-            .setCategory(Notification.CATEGORY_TRANSPORT).setOngoing(true)
-            .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_pause, getString(R.string.media_stop), stop).build()).build());
+        startForeground(NOTIFICATION_ID, CastService.notification(this, DlnaCastService.class, ACTION_STOP));
         synchronized (DlnaCastService.class) { relay = pendingRelay; }
         if (relay != null && intent != null && ACTION_STOP.equals(intent.getAction())) {
             relay.stoppedByUser = true;
@@ -61,6 +62,7 @@ public final class DlnaCastService extends Service {
     }
 
     @Override public void onDestroy() {
+        running = null;
         synchronized (DlnaCastService.class) {
             if (pendingRelay == relay) pendingRelay = null;
         }

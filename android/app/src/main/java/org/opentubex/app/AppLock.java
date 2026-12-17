@@ -238,6 +238,14 @@ final class AppLock {
         }
     }
 
+    /** Rebuilds the lock screen, such as after the app's language changed. */
+    void onLocaleChanged() {
+        if (overlay == null) return;
+        ((ViewGroup) overlay.getParent()).removeView(overlay);
+        overlay = null;
+        if (locked) updateOverlay();
+    }
+
     private View createOverlay() {
         int background = StartupBackground.getColor(activity);
         int foreground = ColorUtils.calculateLuminance(background) > 0.5 ? Color.rgb(31, 31, 31) : Color.rgb(242, 242, 242);

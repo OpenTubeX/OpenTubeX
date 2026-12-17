@@ -11,8 +11,25 @@ public class HomeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "setContinueWatching", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setDownloads", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setWatchTime", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setAppLocale", returnType: CAPPluginReturnPromise),
     ]
     private let queue = DispatchQueue(label: "org.opentubex.home-widgets")
+
+    /// The widgets and the share extension show their strings in the app's
+    /// language. An empty locale follows the system.
+    @objc func setAppLocale(_ call: CAPPluginCall) {
+        let locale = call.getString("locale", "")
+        queue.async {
+            do {
+                if try HomeWidgetStore.saveAppLocale(locale.isEmpty ? nil : locale) {
+                    WidgetCenter.shared.reloadAllTimelines()
+                }
+                call.resolve()
+            } catch {
+                call.reject("Unable to set the language of home screen widgets", nil, error)
+            }
+        }
+    }
 
     @objc func setContinueWatching(_ call: CAPPluginCall) {
         let videos = Array((call.getArray("videos") as? [[String: Any]] ?? [])

@@ -38,7 +38,6 @@ import {
   subscribeOnYouTube,
   unsubscribeOnYouTube
 } from './api/youtube-account'
-import { withLock } from './locks.js'
 import { startAccountRatingRecord } from './accountRatings'
 import {
   AccountChangedError,
@@ -86,18 +85,6 @@ const EDIT_BATCH_SIZE = 50
 
 const ACCOUNT_CHANGED_MESSAGE = 'Signed out, or switched YouTube channels, during the sync'
 
-/**
- * Runs sync work one at a time, also across windows, so a sync never reads
- * YouTube while an edit from here is on its way.
- * @template T
- * @param {() => Promise<T>} callback
- * @param {boolean} [ifAvailable] skips the work instead of waiting for other work
- * @returns {Promise<T | null>}
- */
-function withSyncLock(callback, ifAvailable = false) {
-  return withLock(LOCK_NAME, callback, { ifAvailable })
-}
-
 /** @returns {YouTubeAccount | null} */
 function getSyncAccount() {
   const account = getCurrentYouTubeAccount()
@@ -128,9 +115,13 @@ function throwIfPlaylistsChanged(account) {
   if (!showsSharedPlaylists()) throw new AccountChangedError(ACCOUNT_CHANGED_MESSAGE)
 }
 
-const { get: getSyncState, update: updateSyncState } = createAccountSyncState({
+// Sync work runs one at a time, also across windows, so a sync never reads
+// YouTube while an edit from here is on its way.
+const { get: getSyncState, update: updateSyncState, withSyncLock } = createAccountSyncState({
+  setting: 'youTubeAccountSyncState',
   getter: 'getYouTubeAccountSyncState',
   action: 'updateYouTubeAccountSyncState',
+  lockName: LOCK_NAME,
   /** @returns {YouTubeSyncState} */
   initial: key => ({ key, subscriptions: null, pendingSubscriptions: [], subscriptionsSyncedAt: 0, playlistsSyncedAt: 0 }),
   service: 'YouTube',

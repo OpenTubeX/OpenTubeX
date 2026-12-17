@@ -1,6 +1,7 @@
 package org.opentubex.app;
 
 import android.app.Notification;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
@@ -14,6 +15,8 @@ public final class CastService extends Service {
     private static final String ACTION_STOP = "org.opentubex.app.cast.STOP";
     private static Runnable pendingStop;
     private static String pendingId;
+    private static final int NOTIFICATION_ID = 0x43415354;
+    private static volatile CastService running;
     private String sessionId;
     private Runnable stopSession;
     private PowerManager.WakeLock cpu;
@@ -33,8 +36,30 @@ public final class CastService extends Service {
         context.stopService(new Intent(context, CastService.class));
     }
 
+    /**
+     * The casting notification, with its texts in the app's current language.
+     * Android 12 and earlier show service strings in the device's language.
+     */
+    static Notification notification(Service service, Class<? extends Service> type, String stopAction) {
+        Context strings = AppLocale.localize(service);
+        PendingIntent open = PendingIntent.getActivity(service, 0, new Intent(service, MainActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent stop = PendingIntent.getService(service, 0, new Intent(service, type).setAction(stopAction), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        return new Notification.Builder(service, OpenTubeXNotificationChannels.MEDIA_PLAYBACK_ID)
+            .setSmallIcon(R.drawable.ic_stat_opentubex).setContentTitle(strings.getString(R.string.app_name))
+            .setContentText(strings.getString(R.string.notification_channel_media_playback_name)).setContentIntent(open)
+            .setCategory(Notification.CATEGORY_TRANSPORT).setOngoing(true)
+            .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_pause, strings.getString(R.string.media_stop), stop).build()).build();
+    }
+
+    /** Redraws the running notification after the app's language changed. */
+    static void onLocaleChanged() {
+        CastService service = running;
+        if (service != null) service.getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, notification(service, CastService.class, ACTION_STOP));
+    }
+
     @Override public void onCreate() {
         super.onCreate();
+        running = this;
         OpenTubeXNotificationChannels.createAll(this);
         cpu = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, getPackageName() + ":google-cast");
         cpu.setReferenceCounted(false);
@@ -45,13 +70,7 @@ public final class CastService extends Service {
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
-        PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        PendingIntent stop = PendingIntent.getService(this, 0, new Intent(this, CastService.class).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        startForeground(0x43415354, new Notification.Builder(this, OpenTubeXNotificationChannels.MEDIA_PLAYBACK_ID)
-            .setSmallIcon(R.drawable.ic_stat_opentubex).setContentTitle(getString(R.string.app_name))
-            .setContentText(getString(R.string.notification_channel_media_playback_name)).setContentIntent(open)
-            .setCategory(Notification.CATEGORY_TRANSPORT).setOngoing(true)
-            .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_pause, getString(R.string.media_stop), stop).build()).build());
+        startForeground(NOTIFICATION_ID, notification(this, CastService.class, ACTION_STOP));
         synchronized (CastService.class) {
             sessionId = pendingId;
             stopSession = pendingStop;
@@ -61,6 +80,7 @@ public final class CastService extends Service {
     }
 
     @Override public void onDestroy() {
+        running = null;
         Runnable stop;
         synchronized (CastService.class) {
             stop = stopSession;
