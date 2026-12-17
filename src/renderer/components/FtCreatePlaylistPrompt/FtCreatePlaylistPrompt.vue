@@ -103,15 +103,18 @@ const playlistNameBlank = computed(() => {
   return playlistName.value !== '' && playlistName.value.trim() === ''
 })
 
-const playlistWithNameExists = computed(() => {
-  const playlistName_ = playlistName.value
+const creating = ref(false)
 
-  if (playlistName_ === '') {
-    return false
-  }
+/**
+ * @param {string} name
+ */
+function isPlaylistNameTaken(name) {
+  return name !== '' && allPlaylists.value.some((playlist) => playlist.playlistName === name)
+}
 
-  return allPlaylists.value.some((playlist) => playlist.playlistName === playlistName_)
-})
+// The new playlist joins the list before the prompt finishes closing, so the
+// check pauses while the prompt creates it.
+const playlistWithNameExists = computed(() => !creating.value && isPlaylistNameTaken(playlistName.value))
 
 const playlistPersistenceDisabled = computed(() => {
   return playlistName.value === '' || playlistNameBlank.value || playlistWithNameExists.value || playlistNameRejectedByYouTube.value
@@ -129,7 +132,6 @@ const youTubeRefusesVideos = youTubeAvailable && [
 ].some(video => isExternalMediaHistoryId(video.videoId))
 const createOnYouTube = ref(youTubeAvailable && !youTubeRefusesVideos)
 const playlistNameRejectedByYouTube = computed(() => youTubeAvailable && createOnYouTube.value && isRejectedByYouTube(playlistName.value))
-const creating = ref(false)
 
 onMounted(() => {
   // Faster to input required playlist name
@@ -171,7 +173,7 @@ async function createNewPlaylist() {
   // Closing the prompt meanwhile cancels the creation.
   if (promptClosed) return
   // The prompt stays open to choose another name.
-  if (playlistPersistenceDisabled.value) {
+  if (playlistPersistenceDisabled.value || isPlaylistNameTaken(playlistName.value)) {
     creating.value = false
     return
   }
@@ -209,7 +211,7 @@ async function createNewPlaylist() {
     })
     console.error(e)
   } finally {
-    creating.value = false
+    // Stays creating while the prompt closes.
     hideCreatePlaylistPrompt()
   }
 }
