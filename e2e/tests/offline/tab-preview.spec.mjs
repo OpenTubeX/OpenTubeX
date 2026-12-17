@@ -28,6 +28,10 @@ test.describe('tab previews', () => {
     // The main process refreshes the presented tab's preview shortly after
     // startup. Run that capture now so it cannot start once the clock is paused
     // and stand in for the tooltip's capture.
+    await expect.poll(() => page.evaluate(async () => {
+      const { activeTabId, presentedTabId } = await window.ftElectron.tabs.getState()
+      return activeTabId != null && presentedTabId === activeTabId
+    })).toBe(true)
     await page.evaluate(async () => {
       const { activeTabId } = await window.ftElectron.tabs.getState()
       window.ftElectron.tabs.requestPreviewRefresh({ tabId: activeTabId, delayMs: 0 })
@@ -82,6 +86,11 @@ test.describe('tab previews', () => {
     const nextTab = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/history', makeActive: false }))
     await expect(page.locator(sel.tabs)).toHaveCount(2)
     const activeTabId = await page.locator(sel.activeTab).getAttribute('data-tab-id')
+    // The renderer reports the startup tab as presented a frame after it shows,
+    // which can be after the app is ready. Reports are held below, and the main
+    // process only captures a tab it considers presented.
+    await expect.poll(() => page.evaluate(async () => (await window.ftElectron.tabs.getState()).presentedTabId))
+      .toBe(activeTabId)
     // Run the refresh that follows startup now, so the held capture below
     // cannot join one that started before the screenshot is replaced.
     await page.evaluate(async id => {
