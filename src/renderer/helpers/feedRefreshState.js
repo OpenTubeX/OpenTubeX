@@ -1,5 +1,5 @@
 // @ts-check
-import { computed, readonly, shallowRef, watch } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 
 /**
  * The refresh state that the RSS and platform feeds share between windows.
@@ -55,12 +55,17 @@ export function createCrossWindowRefresh(name) {
   const lockPrefix = `opentubex-${name}-refresh:`
   // Not a refresh lock, as it doesn't start with the prefix
   const checkLockName = `opentubex-${name}-refresh-check`
+  // Held by a window whose refresh was canceled, and named after when that happened
+  const cancelMarkPrefix = `opentubex-${name}-refresh-canceled:`
   const refreshingHere = shallowRef(false)
-  /** Counts the cancels of every window, which also stop the work that waits for their refreshes */
-  const cancels = shallowRef(0)
+  /** When this or another window last canceled the refreshes, as far as this one knows */
+  const lastCancel = shallowRef(0)
+  /** Releases the lock that marks the last canceled refresh of this window */
+  let releaseCancelMark = () => {}
   /** The locks that other windows hold while they refresh */
   const otherWindowRefreshes = shallowRef(/** @type {ReadonlySet<string>} */ (new Set()))
-  /** @type {{ controller: AbortController, lockName: string | null, locked: Promise<void> } | null} */
+  /** @typedef {{ controller: AbortController, lockName: string | null, locked: Promise<void>, canceledAt: number | null }} Run */
+  /** @type {Run | null} */
   let active = null
   /** @type {BroadcastChannel | null} */
   let channel = null
@@ -71,8 +76,11 @@ export function createCrossWindowRefresh(name) {
    */
   const attemptedByRefresh = new Map()
   let localRefreshes = 0
-  /** What the refreshes load that run while a check waits for them */
-  let attemptedWhileWaiting = /** @type {Set<string> | null} */ (null)
+  /**
+   * What the refreshes load that run while checks wait for them, one set for each check
+   * @type {Set<Set<string>>}
+   */
+  const attemptedWhileWaiting = new Set()
 
   /**
    * @param {string} refresh
@@ -80,7 +88,39 @@ export function createCrossWindowRefresh(name) {
    */
   function recordAttempt(refresh, keys) {
     attemptedByRefresh.set(refresh, keys)
-    for (const key of keys) attemptedWhileWaiting?.add(key)
+    for (const attempted of attemptedWhileWaiting) keys.forEach(key => attempted.add(key))
+  }
+
+  /** A time that the windows can compare */
+  function now() {
+    return performance.timeOrigin + performance.now()
+  }
+
+  /**
+   * @param {Run} run
+   * @param {number} at when a window canceled it
+   */
+  function cancelRun(run, at) {
+    run.canceledAt = at
+    run.controller.abort()
+  }
+
+  /**
+   * Holds a lock that tells the other windows when the refresh was canceled,
+   * then calls `release`, which ends the refresh for them. The message about
+   * the cancel can reach them after they see its lock released.
+   * @param {number} at
+   * @param {() => void} release
+   */
+  function markCanceled(at, release) {
+    // A check that an older cancel skips skips for the newest one too
+    const releasePrevious = releaseCancelMark
+    const held = new Promise((resolve) => { releaseCancelMark = () => resolve(undefined) })
+    navigator.locks.request(cancelMarkPrefix + at, () => {
+      releasePrevious()
+      release()
+      return held
+    })
   }
 
   /** @param {string} lockName */
@@ -110,10 +150,12 @@ export function createCrossWindowRefresh(name) {
       if (data?.type === 'query' && active?.lockName && attemptedByRefresh.has(active.lockName)) {
         channel?.postMessage({ type: 'attempted', lockName: active.lockName, keys: attemptedByRefresh.get(active.lockName) })
       }
-      if (data?.type === 'cancel') cancels.value++
-      // Only the refreshes the other window saw, not one that started since
-      if (data?.type === 'cancel' && active?.lockName && Array.isArray(data.lockNames) && data.lockNames.includes(active.lockName)) {
-        active.controller.abort()
+      if (data?.type === 'cancel' && typeof data.at === 'number') {
+        lastCancel.value = Math.max(lastCancel.value, data.at)
+        // Only the refreshes the other window saw, not one that started since
+        if (active?.lockName && Array.isArray(data.lockNames) && data.lockNames.includes(active.lockName)) {
+          cancelRun(active, data.at)
+        }
       }
     })
     navigator.locks.query().then(({ held }) => {
@@ -126,12 +168,15 @@ export function createCrossWindowRefresh(name) {
   /** Whether this or another window refreshes */
   const refreshing = computed(() => refreshingHere.value || otherWindowRefreshes.value.size > 0)
 
-  /** @returns {Promise<void>} once no window refreshes */
-  function whenIdle() {
-    if (!refreshing.value) return Promise.resolve()
+  /**
+   * @param {() => boolean} canceled
+   * @returns {Promise<void>} once no window refreshes, or `canceled` returns true
+   */
+  function whenIdle(canceled) {
+    if (!refreshing.value || canceled()) return Promise.resolve()
     return new Promise((resolve) => {
-      const stop = watch(refreshing, (value) => {
-        if (value) return
+      const stop = watch([refreshing, lastCancel], ([value]) => {
+        if (value && !canceled()) return
         stop()
         resolve()
       })
@@ -147,11 +192,13 @@ export function createCrossWindowRefresh(name) {
    * refresh holds its lock, so they wait for it instead of starting another.
    * @param {(attempted: ReadonlySet<string>) => void} check
    * @param {Set<string>} attempted
-   * @returns {Promise<void>} shared by the calls made while it waits
+   * @param {number | null} since skips the check once a window cancels the refreshes after this time
    */
-  async function runCheck(check, attempted) {
+  async function runCheck(check, attempted, since) {
+    const canceledSince = () => since !== null && lastCancel.value > since
     for (;;) {
-      await whenIdle()
+      await whenIdle(canceledSince)
+      if (canceledSince()) return
       if (!channel) {
         check(attempted)
         return
@@ -159,11 +206,17 @@ export function createCrossWindowRefresh(name) {
       const checked = await navigator.locks.request(checkLockName, async () => {
         // A refresh that a window started since, which this one may not know about yet
         const { held } = await navigator.locks.query()
-        const running = (held ?? []).map(lock => lock.name ?? '').filter(lockName => lockName.startsWith(lockPrefix))
+        const names = (held ?? []).map(lock => lock.name ?? '')
+        const running = names.filter(lockName => lockName.startsWith(lockPrefix))
         if (running.length > 0) {
           running.forEach(trackOtherWindowRefresh)
           return false
         }
+        // A cancel whose message didn't arrive yet
+        const canceledAt = names.filter(lockName => lockName.startsWith(cancelMarkPrefix))
+          .map(lockName => Number(lockName.slice(cancelMarkPrefix.length)))
+        if (since !== null && canceledAt.some(at => at > since)) return true
+        if (canceledSince()) return true
         check(attempted)
         await active?.locked
         return true
@@ -172,9 +225,20 @@ export function createCrossWindowRefresh(name) {
     }
   }
 
+  /**
+   * @param {(attempted: ReadonlySet<string>) => void} check
+   * @param {Set<string>} attempted
+   * @param {number | null} since
+   */
+  function startCheck(check, attempted, since) {
+    attemptedWhileWaiting.add(attempted)
+    return runCheck(check, attempted, since)
+      .catch(error => console.error(`Failed to check whether the ${name} needs a refresh`, error))
+      .finally(() => attemptedWhileWaiting.delete(attempted))
+  }
+
   return {
     refreshing,
-    cancels: readonly(cancels),
 
     /**
      * Checks whether the window needs a refresh once the running refreshes of
@@ -187,27 +251,30 @@ export function createCrossWindowRefresh(name) {
      */
     checkWhenIdle(check) {
       if (pendingCheck) return pendingCheck
-      const attempted = new Set([...attemptedByRefresh.values()].flat())
-      attemptedWhileWaiting = attempted
-      pendingCheck = runCheck(check, attempted)
-        .catch(error => console.error(`Failed to check whether the ${name} needs a refresh`, error))
-        .finally(() => {
-          pendingCheck = null
-          attemptedWhileWaiting = null
-        })
+      pendingCheck = startCheck(check, new Set([...attemptedByRefresh.values()].flat()), null)
+        .finally(() => { pendingCheck = null })
       return pendingCheck
     },
 
     /**
      * Starts a refresh in this window, which replaces the one it runs.
-     * @returns {{ signal: AbortSignal, attempt: (keys: string[]) => void, end: () => void }}
+     * @returns {{
+     *   signal: AbortSignal,
+     *   attempt: (keys: string[]) => void,
+     *   end: () => void,
+     *   checkWhenIdle: (check: (attempted: ReadonlySet<string>) => void) => Promise<void>
+     * }}
      * `attempt` tells the other windows what the refresh loads, and `end` must
-     * run once it ends
+     * run once it ends. After that, `checkWhenIdle` checks, like the one of the
+     * windows, whether the refresh left something to load, unless a window
+     * canceled the refreshes since it started. Only what the refreshes load
+     * while it waits counts as attempted.
      */
     start() {
       active?.controller.abort()
-      /** @type {{ controller: AbortController, lockName: string | null, locked: Promise<void> }} */
-      const run = { controller: new AbortController(), lockName: null, locked: Promise.resolve() }
+      const startedAt = now()
+      /** @type {Run} */
+      const run = { controller: new AbortController(), lockName: null, locked: Promise.resolve(), canceledAt: null }
       active = run
       refreshingHere.value = true
       let release = () => {}
@@ -236,21 +303,26 @@ export function createCrossWindowRefresh(name) {
           }
         },
         end() {
-          release()
+          if (run.canceledAt !== null && run.lockName) markCanceled(run.canceledAt, release)
+          else release()
           attemptedByRefresh.delete(id)
           if (active === run) {
             active = null
             refreshingHere.value = false
           }
+        },
+        checkWhenIdle(check) {
+          return startCheck(check, new Set(), startedAt)
         }
       }
     },
 
     /** Stops the running refreshes of every window */
     cancel() {
-      cancels.value++
-      active?.controller.abort()
-      channel?.postMessage({ type: 'cancel', lockNames: [...otherWindowRefreshes.value] })
+      const at = now()
+      lastCancel.value = Math.max(lastCancel.value, at)
+      if (active) cancelRun(active, at)
+      channel?.postMessage({ type: 'cancel', at, lockNames: [...otherWindowRefreshes.value] })
     }
   }
 }

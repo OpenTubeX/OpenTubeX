@@ -4,18 +4,66 @@ import test from 'node:test'
 // Each import stands for a window, which share the locks and the channel
 globalThis.window = { addEventListener() {} }
 const NativeBroadcastChannel = globalThis.BroadcastChannel
+/** The channel of each window, by its name */
+const channels = new Map()
+let openingWindow = null
 globalThis.BroadcastChannel = class extends NativeBroadcastChannel {
+  /** The deliveries of the messages held back, see `holdMessages` */
+  held = null
+
   constructor(name) {
     super(name)
     // Lets the test process exit
     this.unref()
+    if (openingWindow) channels.set(openingWindow, this)
+  }
+
+  addEventListener(type, listener, options) {
+    super.addEventListener(type, (event) => {
+      if (this.held) this.held.push(() => listener(event))
+      else listener(event)
+    }, options)
   }
 }
 
 /** @param {string} window */
 async function openWindow(window) {
   const { createCrossWindowRefresh } = await import(`../../src/renderer/helpers/feedRefreshState.js?window=${window}`)
-  return createCrossWindowRefresh('test-feed')
+  openingWindow = window
+  try {
+    return createCrossWindowRefresh('test-feed')
+  } finally {
+    openingWindow = null
+  }
+}
+
+/**
+ * Holds back the messages that reach a window, as their delivery isn't
+ * ordered with the locks
+ * @param {string} window
+ * @returns {() => void} delivers them
+ */
+function holdMessages(window) {
+  const channel = channels.get(window)
+  channel.held = []
+  return () => {
+    const held = channel.held
+    channel.held = null
+    held.forEach(deliver => deliver())
+  }
+}
+
+/** @param {(data: any) => boolean} matches */
+function nextMessage(matches) {
+  const observer = new BroadcastChannel('opentubex-test-feed-refresh')
+  return new Promise((resolve) => {
+    observer.addEventListener('message', ({ data }) => {
+      if (!matches(data)) return
+      observer.close()
+      // Once the windows received it as well
+      setImmediate(resolve)
+    })
+  })
 }
 
 /** @param {() => boolean} condition */
@@ -35,9 +83,6 @@ test('every window shows and can cancel the refresh of another', async () => {
 
   second.cancel()
   await until(() => refresh.signal.aborted)
-  // Work that waits for the refreshes learns about the cancel in every window
-  assert.equal(second.cancels.value, 1)
-  await until(() => first.cancels.value === 1)
   assert.equal(first.refreshing.value, true)
   refresh.end()
   assert.equal(first.refreshing.value, false)
@@ -127,4 +172,75 @@ test('a channel that failed in the refresh the windows waited for doesn\'t refre
   await until(() => windows.every(window => !window.refreshing.value))
   assert.equal(attempts.length, 1)
   observer.close()
+})
+
+test('a refresh that left something to load checks once, in one window, what the others didn\'t load', async () => {
+  const windows = [await openWindow('left-a'), await openWindow('left-b')]
+  // Both left the same channel to load, and their own attempts don't count
+  const refreshes = windows.map(window => window.start())
+  refreshes.forEach(refresh => refresh.attempt(['left']))
+  refreshes.forEach(refresh => refresh.end())
+  const announced = nextMessage(data => data.type === 'attempted' && data.keys.includes('left'))
+  const started = []
+  await Promise.all(windows.map((window, index) => refreshes[index].checkWhenIdle((attempted) => {
+    if (attempted.has('left')) return
+    const next = window.start()
+    started.push(next)
+    next.attempt(['left'])
+    // Fails to load it once the windows were told that it tried
+    announced.then(next.end)
+  })))
+  assert.equal(started.length, 1)
+  await until(() => windows.every(window => !window.refreshing.value))
+})
+
+test('a cancel that reaches a window after the canceled refresh ended stops what its refresh left', async () => {
+  const waiting = await openWindow('late-cancel-waiting')
+  const refreshing = await openWindow('late-cancel-refreshing')
+  const refresh = refreshing.start()
+  await until(() => waiting.refreshing.value)
+  const ended = waiting.start()
+  ended.end()
+
+  const deliver = holdMessages('late-cancel-waiting')
+  let checked = false
+  const check = ended.checkWhenIdle(() => { checked = true })
+  refreshing.cancel()
+  assert.equal(refresh.signal.aborted, true)
+  refresh.end()
+  // The lock tells the waiting window that the refresh ended before the message tells why
+  await until(() => !waiting.refreshing.value)
+  await check
+  assert.equal(checked, false)
+  deliver()
+})
+
+test('a cancel stops what refreshes that started before it left, also those the canceling window didn\'t know', async () => {
+  const refreshing = await openWindow('unknown-refreshing')
+  const waiting = await openWindow('unknown-waiting')
+  const canceling = await openWindow('unknown-canceling')
+  const deliver = holdMessages('unknown-canceling')
+  const other = refreshing.start()
+  await until(() => waiting.refreshing.value)
+  const ended = waiting.start()
+
+  const canceled = nextMessage(data => data.type === 'cancel')
+  canceling.cancel()
+  await canceled
+  assert.equal(ended.signal.aborted, false)
+  assert.equal(other.signal.aborted, false)
+  ended.end()
+  let checked = false
+  const check = ended.checkWhenIdle(() => { checked = true })
+  other.end()
+  await check
+  assert.equal(checked, false)
+
+  // Unlike a refresh that started after it
+  const later = waiting.start()
+  later.end()
+  let laterChecked = false
+  await later.checkWhenIdle(() => { laterChecked = true })
+  assert.equal(laterChecked, true)
+  deliver()
 })

@@ -1,4 +1,4 @@
-import { computed, shallowRef, watch } from 'vue'
+import { computed, shallowRef } from 'vue'
 import { LocalNotifications } from '@capacitor/local-notifications'
 
 import store from '../store/index'
@@ -696,36 +696,33 @@ export async function refreshPlatformFeed() {
     releaseBackgroundHold()
     refresh.end()
   }
-  if (!signal.aborted) await loadRemovedChannels(removed)
+  if (!signal.aborted) await loadRemovedChannels(refresh, removed)
 }
 
 /**
  * Loads the channels whose items a refresh removed while it loaded them, once
  * no refresh runs. They are followed again, or still, when their unfollow
- * couldn't be saved. The refresh counts as their attempt for the checks that
- * wait for it, and the refreshes of other windows may have started while they
- * weren't followed.
+ * couldn't be saved. The refresh doesn't count as their attempt, as it loaded
+ * an earlier follow, but the refreshes that run meanwhile do. Those of other
+ * windows may have started while they weren't followed. A cancel in any window
+ * after the refresh started skips the load.
+ * @param {ReturnType<typeof crossWindowRefresh.start>} refresh the refresh that ended
  * @param {string[]} keys
  */
-async function loadRemovedChannels(keys) {
-  const missing = () => {
+async function loadRemovedChannels(refresh, keys) {
+  const missing = (/** @type {ReadonlySet<string>} */ attempted) => {
     const cached = new Set(platformFeed.value.channelKeys)
     const followed = new Set(getFollowedChannels().map(getPlatformChannelKey))
-    return keys.some(key => followed.has(key) && !cached.has(key))
+    return keys.some(key => followed.has(key) && !cached.has(key) && !attempted.has(key))
   }
-  // Canceling the refreshes it waits for cancels it too
-  const cancels = crossWindowRefresh.cancels.value
-  const canceled = () => crossWindowRefresh.cancels.value !== cancels
-  while (platformFeedRefreshing.value && missing() && !canceled()) {
-    await new Promise((resolve) => {
-      const stop = watch([platformFeedRefreshing, crossWindowRefresh.cancels], ([refreshing]) => {
-        if (refreshing && !canceled()) return
-        stop()
-        resolve(undefined)
-      })
-    })
-  }
-  if (!canceled() && missing()) await refreshPlatformFeed()
+  if (!missing(new Set())) return
+  /** @type {Promise<void> | undefined} */
+  let replacement
+  // The windows check one at a time, so that only one of them loads the channels
+  await refresh.checkWhenIdle((attempted) => {
+    if (missing(attempted)) replacement = refreshPlatformFeed()
+  })
+  await replacement
 }
 
 /**
