@@ -160,10 +160,12 @@ export function createCrossWindowRefresh(name) {
         trackOtherWindowRefresh(data.lockName)
       }
       if (data?.type === 'attempted' && typeof data.lockName === 'string' && data.lockName.startsWith(lockPrefix) &&
-        Array.isArray(data.keys) && typeof data.startedAt === 'number') {
+        Array.isArray(data.keys)) {
         // Forgotten once the refresh ends
         trackOtherWindowRefresh(data.lockName)
-        recordAttempt(data.lockName, data.keys.filter(key => typeof key === 'string'), data.startedAt)
+        // Windows of earlier versions don't tell when the refresh started
+        const startedAt = typeof data.startedAt === 'number' ? data.startedAt : -Infinity
+        recordAttempt(data.lockName, data.keys.filter(key => typeof key === 'string'), startedAt)
       }
       // A window that opened during the refresh
       if (data?.type === 'query' && active?.lockName && attemptedByRefresh.has(active.lockName)) {
@@ -174,11 +176,13 @@ export function createCrossWindowRefresh(name) {
           startedAt: active.startedAt
         })
       }
-      if (data?.type === 'cancel' && typeof data.at === 'number') {
-        lastCancel.value = Math.max(lastCancel.value, data.at)
+      if (data?.type === 'cancel') {
+        // Windows of earlier versions don't tell when they canceled
+        const at = typeof data.at === 'number' ? data.at : now()
+        lastCancel.value = Math.max(lastCancel.value, at)
         // Only the refreshes the other window saw, not one that started since
         if (active?.lockName && Array.isArray(data.lockNames) && data.lockNames.includes(active.lockName)) {
-          cancelRun(active, data.at)
+          cancelRun(active, at)
         }
       }
     })
