@@ -1,6 +1,7 @@
 // Sites answer requests from IP addresses they block, such as those of VPN
-// servers and Tor exits, with one of these, which yt-dlp reports as `HTTP Error <status>`.
-const BLOCKED_REQUEST = /\bHTTP Error (?:403|412|429)\b/
+// servers and Tor exits, with one of these. yt-dlp reports them as `HTTP Error <status>`,
+// and ffmpeg, which downloads some formats such as live HLS, as `HTTP error <status>`.
+const BLOCKED_REQUEST = /\bHTTP error (?:403|412|429)\b/i
 
 /**
  * Whether a yt-dlp error may come from a site that blocks the proxy yt-dlp used.
