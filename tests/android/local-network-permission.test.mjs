@@ -114,7 +114,7 @@ test('Android 17 denies LAN sync until consent and retries successfully after a 
     assert.equal(requests.length, 0, 'A denied LAN request must never reach the server')
     await expect(content.getByRole('textbox', { name: 'Username', exact: true })).toBeDisabled()
 
-    await content.getByRole('textbox', { name: 'Sync server URL', exact: true }).fill(`${url}/retry`)
+    await content.getByRole('combobox', { name: 'Sync server URL', exact: true }).fill(`${url}/retry`)
     await answerPermission('allow')
     await expect(content.getByRole('textbox', { name: 'Username', exact: true })).toBeEnabled()
     assert.ok(requests.includes('/retry/health'), 'Granted LAN sync must use the real native HTTP transport')
