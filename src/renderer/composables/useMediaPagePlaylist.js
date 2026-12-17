@@ -137,7 +137,8 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
    */
   function interruptForQueue(queuedFullPath) {
     const queuedPath = queuedRoutePath(queuedFullPath)
-    const value = afterQueue.value ?? (nextItem.value && { route: nextItem.value.route, queuedPath, video: nextItem.value, autoplay: autoplayChoice.value })
+    const autoplay = autoplayChoice.value
+    const value = afterQueue.value ?? (nextItem.value && { route: nextItem.value.route, queuedPath, video: nextItem.value, autoplay, autoplayChosen: autoplay !== undefined })
     if (value) store.commit('setPlaylistAfterQueue', { tabId: sessionTabId, value: { ...value, queuedPath } })
   }
 
@@ -154,8 +155,8 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
   /** Leaves the queue for the playlist it interrupted */
   function takeReturnItem() {
     const value = afterQueue.value
-    // The playlist keeps the choice for the entries after the return.
-    if (value) store.commit('setPlaylistAutoplay', { tabId: sessionTabId, key: routePlaylistSessionKey(value.route), autoplay: value.autoplay })
+    // The playlist keeps a choice the viewer made for the entries after the return.
+    if (value?.autoplayChosen) store.commit('setPlaylistAutoplay', { tabId: sessionTabId, key: routePlaylistSessionKey(value.route), autoplay: value.autoplay })
     store.commit('setPlaylistAfterQueue', { tabId: sessionTabId, value: null })
   }
 

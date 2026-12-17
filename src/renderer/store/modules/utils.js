@@ -139,9 +139,11 @@ const state = {
   playlistSessionsByTabId: {},
   /**
    * Where each tab continues the playlist that the watch queue interrupted,
-   * once the queue has played. `autoplay` is the Autoplay toggle's choice for
-   * continuing it, which queued videos from other playlists leave alone.
-   * @type {Record<string, { route: object, queuedPath: string, video: object | null, autoplay?: boolean }>}
+   * once the queue has played. `autoplay` is whether the return autoplays, as the
+   * Autoplay toggle showed it, which queued videos from other playlists leave alone,
+   * and `autoplayChosen` whether the viewer chose it with the toggle, which the
+   * playlist then keeps after the return, see `playlistAutoplayByTabId`.
+   * @type {Record<string, { route: object, queuedPath: string, video: object | null, autoplay?: boolean, autoplayChosen?: boolean }>}
    */
   playlistAfterQueueByTabId: {},
   /**

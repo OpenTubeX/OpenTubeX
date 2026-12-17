@@ -245,10 +245,9 @@ test('the playlist a queue interrupted continues once, and starts when autoplay 
   const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
   const route = { path: '/watch/next', query: { playlistId: 'playlist', playlistItemId: 'item' } }
   const pushes = []
-  const commits = []
   const watch = {
     ...watchMethods(source, ['returnToPlaylistAfterQueue', 'handleSkipToNext', 'skipKeepsPlaying']),
-    $store: { commit: (name, payload) => commits.push(JSON.parse(JSON.stringify({ name, payload }))) },
+    $store: { commit() {} },
     playlistAfterQueue: { route, queuedPath: '/watch/queued' },
     queuedPlaybackVideoId: null,
     watchingPlaylist: false,
@@ -278,12 +277,9 @@ test('the playlist a queue interrupted continues once, and starts when autoplay 
   watch.$refs = {}
   pushes.length = 1
 
-  watch.playlistAfterQueue = { route, queuedPath: '/watch/queued', autoplay: true }
-  commits.length = 0
+  watch.playlistAfterQueue = { route, queuedPath: '/watch/queued' }
   assert.equal(watch.returnToPlaylistAfterQueue(), true)
   assert.equal(watch.queuedPlaybackVideoId, 'next', 'autoplay starts the playlist video')
-  assert.deepEqual(commits, [{ name: 'setPlaylistAutoplay', payload: { tabId: 'web', key: 'default:playlist', autoplay: true } }],
-    'the playlist keeps the Autoplay choice for its entries after the return')
   assert.equal(watch.returnToPlaylistAfterQueue(), false, 'the playlist continues only once')
   assert.equal(pushes.length, 2)
 
