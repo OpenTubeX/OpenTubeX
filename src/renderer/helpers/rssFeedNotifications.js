@@ -1,0 +1,101 @@
+import store from '../store/index'
+import { getFeedItemNotificationTarget } from '../../notificationHistory'
+import { getFeedItemLocalNotificationId } from './capacitorSystemNotifications'
+import { deliverMobileFeedNotification } from './mobileFeedNotifications'
+import { notificationThumbnailsAllowed, supportsNotificationHistory } from './notificationHistory'
+import { isNotificationQuietTime } from './notificationQuietHours'
+import { ANNOUNCED_RSS_FEED_ITEMS_KEY, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
+import { toRssFeedSeenMarks } from './rssFeedSeenItems'
+
+const ANNOUNCED_LIMIT = 500
+const ANNOUNCE_LOCK_NAME = 'opentubex-rss-feed-notifications'
+
+/**
+ * @typedef {import('./rssFeeds').RssFeed} RssFeed
+ * @typedef {import('./rssFeeds').RssFeedItem} RssFeedItem
+ */
+
+/** Whether the app shows notifications at all, so that announcing is worth it */
+export function rssFeedNotificationsShown() {
+  return supportsNotificationHistory && store.getters.getNotificationMode !== 'off'
+}
+
+/**
+ * Takes the items no window announced yet, and records them as announced.
+ * @param {{ feed: RssFeed, item: RssFeedItem, key: string }[]} announcements
+ */
+async function takeUnannounced(announcements) {
+  const take = () => {
+    const announced = readAnnouncedRssFeedItems()
+    const known = new Set(announced.map(({ key }) => key))
+    // A feed can list an item twice
+    const fresh = announcements.filter(({ key }) => !known.has(key) && known.add(key))
+    if (fresh.length > 0) {
+      // A larger batch stays whole, as another window may take the same one
+      localStorage.setItem(ANNOUNCED_RSS_FEED_ITEMS_KEY, JSON.stringify([
+        ...fresh.map(({ key, item }) => ({ key, url: item.url })),
+        ...announced
+      ].slice(0, Math.max(ANNOUNCED_LIMIT, fresh.length))))
+    }
+    return fresh
+  }
+  return navigator.locks ? navigator.locks.request(ANNOUNCE_LOCK_NAME, take) : take()
+}
+
+/**
+ * Whether the item is still to be announced, as the user can turn off the
+ * feed's bell, or see the item, while the refresh saves it.
+ * @param {RssFeed} feed
+ * @param {string} key
+ */
+function isStillAnnounced(feed, key) {
+  return store.getters.getFollowedRssFeeds.some((/** @type {RssFeed} */ followed) => followed.url === feed.url && followed.notifications === true) &&
+    toRssFeedSeenMarks(store.getters.getRssFeedSeenItems).get(key) !== true
+}
+
+/**
+ * Shows a notification about a new item, and adds it to the history, as the
+ * notification mode says.
+ * @param {RssFeed} feed
+ * @param {RssFeedItem} item
+ */
+async function announce(feed, item) {
+  const target = getFeedItemNotificationTarget(item.url)
+  if (!target || !rssFeedNotificationsShown()) return
+  // Just the name, so narrow notifications don't cut it off
+  const title = feed.title || item.author || new URL(feed.url).hostname
+  const body = item.title
+  const thumbnail = item.thumbnail && notificationThumbnailsAllowed() ? item.thumbnail : undefined
+
+  if (process.env.IS_ELECTRON) {
+    await window.ftElectron.notificationHistory.notifyFeedItem({ url: target.query.url, title, body, thumbnail, silent: isNotificationQuietTime() })
+    return
+  }
+  await deliverMobileFeedNotification({
+    content: { title, body, ...(thumbnail ? { thumbnail } : {}) },
+    target,
+    android: { feedType: 'rss', id: target.query.url },
+    ios: { id: getFeedItemLocalNotificationId(target.query.url), extra: { feedItemTarget: target } },
+    isWanted: rssFeedNotificationsShown
+  })
+}
+
+/**
+ * Announces new items of feeds with notifications turned on. Items that
+ * another window announced already are left out.
+ * @param {{ feed: RssFeed, item: RssFeedItem, key: string }[]} announcements
+ * `key` identifies the item across windows
+ * @returns {Promise<{ feed: RssFeed, item: RssFeedItem, key: string }[]>} the announcements it notified about
+ */
+export async function announceRssFeedItems(announcements) {
+  /** @type {typeof announcements} */
+  const announced = []
+  if (announcements.length === 0 || !rssFeedNotificationsShown()) return announced
+  for (const announcement of await takeUnannounced(announcements)) {
+    if (!isStillAnnounced(announcement.feed, announcement.key)) continue
+    // One failed notification must not skip the others
+    await announce(announcement.feed, announcement.item)
+      .then(() => announced.push(announcement), error => console.error('Failed to announce a new RSS feed item', error))
+  }
+  return announced
+}

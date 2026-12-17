@@ -1,0 +1,5 @@
+New features
+• Choose the mini player's buttons and their order under Customize interface. The desktop mini player now shows its buttons at the bottom, and the mobile mini player plays the next or previous video when you swipe it sideways.
+• Android: PeerTube Redirect now lists OpenTubeX as a client, so links to PeerTube videos and channels can open in OpenTubeX.
+• Android, iOS, Desktop: You now also get a notification when a watched comment of yours reaches 1, 10, 100, or more likes.
+…and more

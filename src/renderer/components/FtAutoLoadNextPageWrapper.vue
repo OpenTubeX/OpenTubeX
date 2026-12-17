@@ -3,26 +3,38 @@
     class="ft-auto-load-next-page-wrapper"
   >
     <div
-      v-observe-visibility="observeVisibilityOptions"
+      v-visibility="observeVisibilityOptions"
     >
       <!--
         Dummy element to be observed by Intersection Observer
       -->
     </div>
-    <slot />
+    <FtLoader
+      v-if="loading || (generalAutoLoadMorePaginatedItemsEnabled && !paused)"
+      :label="$t('Global.Loading More')"
+      compact
+      :tab-loading-indicator="false"
+    />
+    <slot v-else />
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import { ObserveVisibility as vObserveVisibility } from 'vue-observe-visibility'
+import { vVisibility } from '../directives/vVisibility.js'
 
+import FtLoader from './FtLoader/FtLoader.vue'
 import store from '../store/index'
 
 const props = defineProps({
-  enabled: {
+  loading: {
     type: Boolean,
-    default: true,
+    default: false
+  },
+  /** Shows the slot and waits for it to request the next page, even with automatic loading enabled */
+  paused: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -34,7 +46,7 @@ const generalAutoLoadMorePaginatedItemsEnabled = computed(() => {
 })
 
 const observeVisibilityOptions = computed(() => {
-  if (generalAutoLoadMorePaginatedItemsEnabled.value && props.enabled) {
+  if (generalAutoLoadMorePaginatedItemsEnabled.value && !props.paused) {
     return {
       callback: (isVisible, _entry) => {
         // This is also fired when **hidden**
@@ -47,8 +59,6 @@ const observeVisibilityOptions = computed(() => {
         // Only when it intersects with N% above bottom
         rootMargin: '0% 0% 0% 0%',
       },
-      // Callback responsible for loading multiple pages
-      once: false,
     }
   } else {
     return false

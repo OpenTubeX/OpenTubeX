@@ -1,11 +1,12 @@
 <template>
   <div>
-    <h2 class="message">
-      {{ restrictedMessage }}
-    </h2>
-    <div class="frown">
-      {{ emoji }}
-    </div>
+    <FtStatusMessage
+      card
+      class="ageRestrictedCard"
+      tone="neutral"
+      :icon="['fas', 'user-lock']"
+      :message="restrictedMessage"
+    />
   </div>
 </template>
 
@@ -13,7 +14,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { randomArrayItem } from '../../helpers/utils'
+import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 
 const { t } = useI18n()
 
@@ -23,8 +24,6 @@ const props = defineProps({
     default: false,
   }
 })
-
-const emoji = randomArrayItem(['😵', '😦', '🙁', '☹️', '😦', '🤫', '😕'])
 
 const restrictedMessage = computed(() => {
   if (props.isChannel) {

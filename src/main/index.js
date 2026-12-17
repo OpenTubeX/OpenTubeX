@@ -1,39 +1,135 @@
+import { ClosedWindowHistory } from './tabs/ClosedWindowHistory.js'
+import { createScopedFileWatchQueues } from './watchQueue.js'
+import { fetchRumblePage, passRumbleChallenge } from './rumblePages.js'
 import {
-  app, BrowserWindow, dialog, Menu, ipcMain,
-  powerSaveBlocker, screen, session, shell,
-  nativeTheme, net, protocol, clipboard,
-  Tray, ClipboardItem,
+  app, BrowserWindow, Menu, dialog,
+  powerSaveBlocker, screen, session,
+  nativeTheme, net, protocol, clipboard, ClipboardItem,
+  shell, ShareMenu,
+  webContents as electronWebContents
 } from 'electron'
+import './applicationDataBootstrap'
+import { isPortableBuild } from './applicationDataPaths'
 import path from 'path'
+import { createDesktopShareHandler, loadWindowsShare } from './desktopShare'
 import cp from 'child_process'
 
 import {
   IpcChannels,
-  DBActions,
-  SyncEvents,
-  ABOUT_BITCOIN_ADDRESS,
-  KeyboardShortcuts,
+  getConfiguredKeyboardShortcuts,
+  getElectronAccelerator,
   SEARCH_CHAR_LIMIT,
   LIGHT_BASE_THEMES,
   DARK_BASE_THEMES,
   UI_SCALE,
 } from '../constants'
+import { isCustomThemeValue } from '../customTheme'
+import { profileSettingsOf } from '../profileSettings.js'
+import { SHARED_ONLY_SETTINGS } from '../settingTraits.js'
+import { applySyncServerUserAgent } from '../syncServerUserAgent'
+import { applyYouTubeUserAgent } from '../youTubeUserAgent'
+import { TRANSLATION_ATTACHMENTS_HOST, TRANSLATION_DOWNLOAD_USER_AGENT } from '../translationDownloads'
 import * as baseHandlers from '../datastores/handlers/base'
-import { extractExpiryTimestamp, ImageCache } from './ImageCache'
-import { constants as fsConstants, existsSync } from 'fs'
+import { liveReminders, profileDatastorePrefix, waitForDatastores } from '../datastores'
+import { createImageCacheHandler, ImageCache } from './ImageCache'
+import { existsSync } from 'fs'
 import asyncFs from 'fs/promises'
 import { promisify } from 'util'
 import { brotliDecompress } from 'zlib'
 
-import contextMenu from 'electron-context-menu'
-
 import packageDetails from '../../package.json'
 import { handleOpenInExternalPlayer } from './externalPlayer'
-import { generatePoToken } from './poTokenGenerator'
-import { isFreeTubeUrl } from './utils'
+import { stopDlnaCast } from './dlnaCast'
+import { ChromecastManager } from './chromecast'
+import { FcastManager } from './fcast'
+import { handleTwitchAdFreeLivePlaylist, handleTwitchChatReplayPage, handleTwitchLiveVod, handleTwitchSubOnlyVod } from './twitchChat'
+import { applyTwitchPlaylistOrigin } from '../twitchPlaylistOrigin'
+import { removeBilibiliApiOrigin } from '../bilibiliApiOrigin'
+import { createTwitchLiveAutoplay } from './twitchLiveAutoplay'
+import { createTwitchLiveNotifier, normalizeTwitchLiveConfiguration } from './twitchLiveNotifications'
+import { getTwitchLiveAutoplayRoute } from '../twitchFollows'
+import { parseTwitchChannelLogin } from '../twitchUrls'
+import { isLiveAutoplayTab } from './tabs/tabRoutes'
+import { getRunningYtDlpDownloadCount, isYtDlpStoryboardUrl, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, shutdownYtDlpDownloads } from './ytDlp'
+import { applyYtDlpPlaybackCacheSettings } from './ytDlpPlaybackCache'
+import { generatePoToken, mintPoTokenFromAttestation } from './poTokenGenerator'
+import { disableSpellChecker } from './spellChecker'
+import { createRealtimeAudio } from './realtimeAudio'
+import { getObsidianAppendUri } from './obsidian'
+import { buildProxyUrl, DEFAULT_PROXY_SETTINGS, isConfiguredProxyChallenge, isExternalBrowserUrl, isOpenTubeXUrl } from './utils'
+import { createBackgroundExternalLinkOpener } from './backgroundExternalLink'
+import { isInvidiousInstanceUrl } from './invidiousAuthorization'
+import { usesInvidiousApi, usesInvidiousInstance } from '../apiBackends'
+import { RendererCors } from './rendererCors'
+import { RequestErrors } from './requestErrors'
+import { TabManager } from './tabs/TabManager'
+import { tabPreviewStorage } from './tabs/TabPreviewStorage'
+import { setupTabsIPC } from './tabs/tabIpc'
+import { getStoredSwitchToNewTabs } from './tabs/tabPreferences.js'
+import { clearAllTabSessions, copyTabSessionWithNewIds, loadAllTabSessions } from './tabs/TabSessionStore'
+import { isShareableOpenTubeXRoute, transformOpenTubeXRouteUrl } from '../renderer/helpers/share'
+import { DEFAULT_SEARCH_ENGINES_SETTING } from '../searchEngines'
+import { LiveReminderManager } from './LiveReminderManager'
+import { requestVoiceOverTranslation } from './voiceOverTranslation'
+import { setupVideoMetadataCacheIpc } from './videoMetadataCache'
+import { setupRemovedVideosIpc } from './removedVideos'
+import { setupDockMedia } from './dockMedia'
+import { setupStorageIpc } from './storage'
+import {
+  createKdeWaylandWindowStateBackend,
+  isWaylandPlatform as detectWaylandPlatform,
+  shouldMonitorKdeWaylandWindowState,
+} from './kdeWaylandWindowState'
+import { createSubscriptionBackgroundService } from './subscriptionBackground'
+import { setupPictureInPicture } from './pictureInPicture'
+import { createUploadNotifier } from './uploadNotifications'
+import { setupNotifications } from './notifications'
+import { getLiveReminderTarget } from '../notificationHistory'
+import { setupTray } from './tray'
+import { createScheduledBackups } from './scheduledBackups'
+import { createBackupArchiveFactory } from './backupArchive'
+import { createDatastoreRequestTracker } from './datastoreRequests'
+import { resolveScope, setupDatastoreIpc } from './datastoreIpc'
+import { settingSyncMessage, writeSynced } from './datastoreSync'
+import { customTitleBarWindowOptions, setupCustomTitleBar } from './customTitleBar'
+import { setupThemeSource } from './themeSource'
+import { createAppIconManager } from './appIcon'
+import { createLinuxDesktopEntry } from './linuxDesktopEntry'
+import { setupVideoFullscreen } from './videoFullscreen'
+import { createKdeWindowIdentity, reloadCrashedRenderer } from './windowState'
+import { readStartupColorScheme, systemPrefersDark } from './startupColorScheme'
+import { setDiagnosticLogging, setupDiagnosticLogIpc } from './diagnosticLog'
+import { getMainTranslator, resetMainTranslator } from './mainTranslator'
+import { pointsToLocalNetwork } from './localNetworkLink'
+import { createConfirmations } from './confirmations'
+import { setupCustomThemes } from './customThemes'
+import { contextMenuLabel, setupContextMenu } from './contextMenu'
+import { truncateSelectionForLabel } from '../renderer/helpers/selectionLabel'
+import { setupIpBlockRecoveryIpc } from './ipBlockRecovery'
+import { isSubscriptionAutoRefreshInProgress, setupSubscriptionAutoRefreshIpc } from './subscriptionAutoRefresh'
+import { setupCastIpc } from './castIpc'
+import { createAppRouteUrl, createUrlOpener, getDirectOpenUrl } from './openUrl'
+import { handleTrusted, isTrustedSender, onTrusted, sendToAppWindows } from './ipc'
+import { setupPlayerCacheIpc } from './playerCacheIpc'
+import { setupPowerSaveBlockerIpc } from './powerSaveBlockerIpc'
+import { setupScreenshotFolderIpc } from './screenshotFolderIpc'
+import { saveClosedAppThumbnails, setupThumbnailSavingIpc } from './thumbnailSavingIpc'
+import { setupBackupIpc } from './backupIpc'
+import { setupLibraryNotices } from './libraryNotices'
+import { setupLiveReminderIpc } from './liveReminderIpc'
+import { getSystemAccentColor, setupSystemInfoIpc } from './systemInfoIpc'
+import { setupToastIpc } from './toastIpc'
+import { setupWatchQueueIpc } from './watchQueueIpc'
+import { handleDownloadMediaRequest, setupYtDlpIpc } from './ytDlpIpc'
+import { getLinkUrl, getNormalizedLinkArg, registerProtocolClient } from './deepLinks'
+import { getConfiguredApiServerUrl, readSetting, readSettings, settingDefault, settingValue } from './settings'
+import { isSyncServerOidcCallbackUrl } from '../renderer/helpers/sync-server-oidc'
 
+const castSenderPath = path.resolve(__dirname, process.env.NODE_ENV === 'development' ? '../../dist/opentubex-cast' : 'opentubex-cast') + (process.platform === 'win32' ? '.exe' : '')
+const chromecast = new ChromecastManager(castSenderPath.replace(/\.asar([\\/])/, '.asar.unpacked$1'), powerSaveBlocker)
+// The packaged Cast helper also discovers FCast receivers.
+const fcast = new FcastManager(castSenderPath.replace(/\.asar([\\/])/, '.asar.unpacked$1'), powerSaveBlocker, { appVersion: packageDetails.version })
 const brotliDecompressAsync = promisify(brotliDecompress)
-
 if (process.argv.includes('--version')) {
   console.log(`v${packageDetails.version} Beta`) // eslint-disable-line no-console
   app.exit()
@@ -62,6 +158,15 @@ Options:
 }
 
 function runApp() {
+  readStartupColorScheme()
+  let deferredDatastoresStarted = false
+
+  // Electron otherwise builds its default menu before the app is ready, only
+  // for the app's own menu to replace it with the first window.
+  Menu.setApplicationMenu(null)
+
+  // Registered synchronously, before any datastore loading started above can finish.
+  setupLibraryNotices()
   /** @type {Set<string>} */
   const ALLOWED_RENDERER_FILES = process.env.NODE_ENV === 'production'
     // __FREETUBE_ALLOWED_PATHS__ is replaced by the injectAllowedPaths.mjs script
@@ -76,64 +181,236 @@ function runApp() {
         corsEnabled: true
       }
     },
+    {
+      scheme: 'downloadmedia',
+      privileges: {
+        standard: true,
+        secure: true,
+        supportFetchAPI: true,
+        corsEnabled: true,
+        stream: true
+      }
+    },
     ...(process.env.NODE_ENV === 'production'
       ? [{
           scheme: 'app',
           privileges: {
             standard: true,
             secure: true,
-            supportFetchAPI: true
+            supportFetchAPI: true,
+            codeCache: true
           }
         }]
       : []),
   ])
 
-  const ROOT_APP_URL = process.env.NODE_ENV === 'development' ? 'http://localhost:9080/index.html' : 'app://bundle/index.html'
+  const devServerPort = process.env.OPENTUBEX_DEV_SERVER_PORT ?? '9080'
+  const ROOT_APP_URL = process.env.NODE_ENV === 'development' ? `http://localhost:${devServerPort}` : 'app://bundle/index.html'
+  // URL leaves custom schemes such as app: without an origin.
+  const ROOT_APP_ORIGIN = process.env.NODE_ENV === 'development' ? `http://localhost:${devServerPort}` : 'app://bundle'
 
-  let backendPreference = 'local'
-  let backendFallback = true
+  let backendPreference = settingDefault('backendPreference')
+  let backendFallback = settingDefault('backendFallback')
+  const DEFAULT_STARTUP_BEHAVIOR = settingDefault('startupBehavior')
+  const VALID_STARTUP_BEHAVIORS = new Set([
+    'loadAllTabs',
+    'restoreTabLoadState',
+    'loadLastActiveTab',
+    'loadLandingPage',
+    'emptySession'
+  ])
+  const closeConfirmedWindowIds = new Set()
+  const closingWindowIds = new Set()
+  /** @type {Set<Promise<void>>} */
+  const windowSessionWrites = new Set()
+  const appShortcutBlockedWindows = new WeakSet()
+  let isQuitConfirmed = false
 
-  contextMenu({
+  /**
+   * Persist a setting changed by a native main-process prompt and update every
+   * open renderer so its Settings UI remains accurate.
+   * @param {string} settingKey
+   * @param {unknown} value
+   * @param {unknown} [expectedValue] Only repair a value that has not changed.
+   */
+  function updateSettingFromMain(settingKey, value, expectedValue) {
+    return writeSynced([IpcChannels.SYNC_SETTINGS], async () => {
+      if (expectedValue !== undefined) {
+        if (!await baseHandlers.settings._updateIfUnchanged(settingKey, expectedValue, value)) return
+      } else {
+        await baseHandlers.settings.upsert(settingKey, value)
+      }
+      sendToAppWindows(IpcChannels.SYNC_SETTINGS, settingSyncMessage(settingKey, value))
+    })
+  }
+
+  const {
+    confirmCloseApp,
+    confirmCloseWindowWithMultipleTabs,
+    confirmMultipleTabsAction,
+    confirmRestartWithRunningDownloads
+  } = createConfirmations({
+    isQuitting: () => isQuitting,
+    isQuitConfirmed: () => isQuitConfirmed,
+    confirmQuit: () => { isQuitConfirmed = true },
+    hideWindowToTray: window => tray.hideWindow(window),
+    updateSettingFromMain,
+    getRunningDownloadCount: getRunningYtDlpDownloadCount
+  })
+
+  /**
+   * @param {BrowserWindow} browserWindow
+   */
+  async function confirmCloseWindow(browserWindow) {
+    const isLastWindow = TabManager.getWindows().length === 1
+    if (isLastWindow) return confirmQuitByClosingTabs(browserWindow)
+
+    const manager = TabManager.getForWindow(browserWindow.id)
+    if (manager && manager.tabs.size > 1 && !await confirmCloseWindowWithMultipleTabs(browserWindow, manager.tabs.size)) {
+      return false
+    }
+    // Closing the other windows meanwhile turns this close into a quit. A
+    // window stays in TabManager.getWindows() until it is destroyed, after its close.
+    const openWindowCount = TabManager.getWindows()
+      .filter(window => !closingWindowIds.has(window.id)).length
+    return openWindowCount > 1 || confirmQuitByClosingTabs(browserWindow)
+  }
+
+  /**
+   * Closing the last window's last tabs offers the close button's choices.
+   * Without a prompt it still quits instead of hiding, also in background
+   * mode and on macOS, once the emptied window has closed.
+   * @param {BrowserWindow} browserWindow
+   */
+  async function confirmQuitByClosingTabs(browserWindow) {
+    const confirmed = await confirmCloseApp(browserWindow, keepRefreshingInBackground)
+    if (confirmed) isQuitConfirmed = true
+    return confirmed
+  }
+
+  // Becomes true once the user asks the app to quit (e.g. Ctrl+Q / "Quit" menu
+  // item / last-window-closed on non-darwin). Window close handlers use this to
+  // decide whether their persisted tab session record should be kept (so the
+  // window is restored on the next launch) or cleared (so a window that was
+  // manually closed while the app keeps running is forgotten).
+  let isQuitting = false
+  let relaunchRequested = false
+  // Kept across restarts, as closing one of several windows forgets its tab session
+  const closedWindows = new ClosedWindowHistory(path.join(app.getPath('userData'), 'closed-windows.json'))
+
+  async function reopenClosedWindow() {
+    try {
+      await closedWindows.restore(sessionData => createWindow({
+        replaceMainWindow: false,
+        sessionData,
+        restoreTabLoadStateOnRestore: true,
+        waitForInitialization: true
+      }))
+    } catch (error) {
+      console.error('Failed to reopen closed window:', error)
+    }
+  }
+
+  /** Whether a link or selection menu belongs to an incognito tab, so what it opens stays incognito */
+  function isContextMenuTabIncognito(webContents) {
+    const manager = TabManager.getFromWebContents(webContents)
+    return manager?.tabs.get(manager.contextMenuTabId ?? manager.presentedTabId ?? manager.activeTabId)?.isIncognito === true
+  }
+
+  // Registered per-webContents in 'web-contents-created' so the shared
+  // BrowserWindow renderer can resolve native menu targets through TabManager.
+  /** @type {Record<string, Function | boolean>} */
+  const contextMenuOptions = {
     showSearchWithGoogle: false,
     showSaveImageAs: true,
     showCopyImageAddress: true,
     showSelectAll: false,
     showCopyLink: false,
-    prepend: (defaultActions, parameters, browserWindow) => [
-      {
-        label: 'Open in a New Window',
-        // Only show the option for in-app URLs and not external ones
-        visible: parameters.linkURL.split('#')[0] === browserWindow.webContents.getURL().split('#')[0],
-        click: () => {
-          createWindow({ replaceMainWindow: false, windowStartupUrl: parameters.linkURL, showWindowNow: true })
+    prepend: (defaultActions, parameters, webContents) => {
+      const pageUrl = parameters.pageURL || ''
+      const isInAppUrl = isOpenTubeXUrl(pageUrl) && parameters.linkURL.split('#')[0] === pageUrl.split('#')[0]
+
+      return [
+        ...contextMenu.createTabItems(webContents),
+        {
+          label: contextMenuLabel('Open in a New Tab'),
+          // Only show the option for in-app URLs and not external ones
+          visible: isInAppUrl,
+          // Resolves with the tab, which the link morphs into
+          click: async () => {
+            const manager = TabManager.getFromWebContents(webContents)
+            const openerTabId = manager?.contextMenuTabId ?? manager?.presentedTabId ?? manager?.activeTabId
+            // Read before waiting, so the link stays incognito even if its tab closes in the meantime
+            const isIncognito = isContextMenuTabIncognito(webContents)
+            // Like in browsers, the current tab stays in front unless the user chose to switch to new tabs
+            const makeActive = await getStoredSwitchToNewTabs()
+            return manager?.createTabWithPreferenceFromOpener(
+              {
+                url: parameters.linkURL,
+                title: parameters.linkTitle || undefined,
+                makeActive,
+                isIncognito,
+                preloadInBackground: !makeActive && parameters.linkURL.split('#')[1]?.startsWith('/watch/') === true
+              },
+              openerTabId
+            ).then(tab => {
+              // As in the app: opening a page in a background tab sees its news, except in incognito tabs, which leave no trace.
+              if (tab && !makeActive && !tab.isIncognito) markBackgroundTabNotificationsRead(tab.route)
+              return tab
+            }).catch(error => {
+              console.error('Failed to open link in a new tab:', error)
+            })
+          }
+        },
+        {
+          label: contextMenuLabel('Open in an Incognito Tab'),
+          visible: isInAppUrl,
+          click: () => {
+            return TabManager.getFromWebContents(webContents)?.createTabWithPreference({
+              url: parameters.linkURL,
+              title: parameters.linkTitle || undefined,
+              makeActive: true,
+              isIncognito: true
+            }).catch(error => {
+              console.error('Failed to open link in an incognito tab:', error)
+            })
+          }
+        },
+        {
+          label: contextMenuLabel('Open in a New Window'),
+          // Only show the option for in-app URLs and not external ones
+          visible: isInAppUrl,
+          click: () => {
+            createWindow({
+              replaceMainWindow: false,
+              windowStartupUrl: parameters.linkURL,
+              windowStartupTitle: parameters.linkTitle || null,
+              incognito: isContextMenuTabIncognito(webContents)
+            })
+          }
+        },
+        // Only show select all in text fields
+        {
+          label: contextMenuLabel('Select All'),
+          enabled: parameters.editFlags.canSelectAll,
+          visible: parameters.isEditable,
+          click: () => {
+            webContents.selectAll()
+          }
         }
-      },
-      // Only show select all in text fields
-      {
-        label: 'Select All',
-        enabled: parameters.editFlags.canSelectAll,
-        visible: parameters.isEditable,
-        click: () => {
-          browserWindow.webContents.selectAll()
-        }
-      }
-    ],
+      ]
+    },
     // only show the copy link entry for external links and the /playlist, /channel and /watch in-app URLs
     // the /playlist, /channel and /watch in-app URLs get transformed to their equivalent YouTube or Invidious URLs
-    append: (defaultActions, parameters, browserWindow) => {
+    append: async (defaultActions, parameters, webContents) => {
+      const pageUrl = parameters.pageURL || ''
       let visible = false
       const urlParts = parameters.linkURL.split('#')
-      const isInAppUrl = urlParts[0] === browserWindow.webContents.getURL().split('#')[0]
+      const isInAppUrl = isOpenTubeXUrl(pageUrl) && urlParts[0] === pageUrl.split('#')[0]
 
       if (parameters.linkURL.length > 0) {
         if (isInAppUrl) {
-          const path = urlParts[1]
-
-          if (path) {
-            visible = ['/channel', '/watch', '/hashtag', '/post'].some(p => path.startsWith(p)) ||
-              // Only show copy link entry for non user playlists
-              (path.startsWith('/playlist') && !/playlistType=user/.test(path))
-          }
+          visible = isShareableOpenTubeXRoute(urlParts[1])
         } else {
           visible = true
         }
@@ -151,131 +428,115 @@ function runApp() {
             })
           ])
         } else {
-          clipboard.writeText(url)
+          await clipboard.writeText(url)
         }
       }
 
-      const transformURL = (toYouTube) => {
-        let origin
-
-        if (toYouTube) {
-          origin = 'https://www.youtube.com'
-        } else {
-          origin = 'https://redirect.invidious.io'
-        }
-
-        const [path, query] = urlParts[1].split('?')
-        const [route, id] = path.split('/').filter(p => p)
-
-        switch (route) {
-          case 'playlist':
-            return `${origin}/playlist?list=${id}`
-          case 'channel':
-            return `${origin}/channel/${id}`
-          case 'hashtag':
-            return `${origin}/hashtag/${id}`
-          case 'watch': {
-            let url
-
-            if (toYouTube) {
-              url = new URL(`https://youtu.be/${id}`)
-            } else {
-              url = new URL(`https://redirect.invidious.io/watch?v=${id}`)
-            }
-
-            if (query) {
-              const params = new URLSearchParams(query)
-              const newParams = new URLSearchParams(url.search)
-              let hasParams = false
-
-              if (params.has('playlistId') && params.get('playlistType') !== 'user') {
-                newParams.set('list', params.get('playlistId'))
-                hasParams = true
-              }
-
-              if (params.has('timestamp')) {
-                newParams.set('t', params.get('timestamp'))
-                hasParams = true
-              }
-
-              if (hasParams) {
-                url.search = newParams.toString()
-              }
-            }
-
-            return url.toString()
-          }
-          case 'post': {
-            if (query) {
-              const authorId = new URLSearchParams(query).get('authorId')
-
-              if (authorId) {
-                if (toYouTube) {
-                  return `${origin}/channel/${authorId}/community?lb=${id}`
-                } else {
-                  return `${origin}/post/${id}?ucid=${authorId}`
-                }
-              }
-            }
-
-            return `${origin}/post/${id}`
-          }
-        }
-      }
-
-      const textShortEnoughForSearch = parameters.selectionText.trim().length <= SEARCH_CHAR_LIMIT
+      const selectionText = parameters.selectionText.trim()
+      const selectionLabelText = truncateSelectionForLabel(selectionText)
+      const textShortEnoughForSearch = selectionText.length <= SEARCH_CHAR_LIMIT
+      const externalSearch = await contextMenu.createExternalSearchItem(selectionText)
 
       return [
         {
-          label: 'Copy Lin&k',
+          label: contextMenuLabel('Copy Link'),
           visible: visible && !isInAppUrl,
-          click: async () => {
-            await copy(parameters.linkURL)
-          }
+          click: () => copy(parameters.linkURL)
         },
         {
-          label: 'Copy YouTube Link',
+          label: contextMenuLabel('Copy YouTube Link'),
           visible: visible && isInAppUrl,
-          click: async () => {
-            await copy(transformURL(true))
-          }
+          click: () => copy(transformOpenTubeXRouteUrl(urlParts[1], true))
         },
         {
-          label: 'Copy Invidious Link',
-          visible: visible && isInAppUrl && (backendPreference === 'invidious' || backendFallback),
-          click: async () => {
-            await copy(transformURL(false))
-          }
+          label: contextMenuLabel('Copy Invidious Link'),
+          visible: visible && isInAppUrl && usesInvidiousInstance(backendPreference, backendFallback),
+          click: () => copy(transformOpenTubeXRouteUrl(urlParts[1], false))
         },
-        // Only show search in new window for
+        // Only show search in new tab/window for
         // Static text or link
         // NOT internal link
         // NOT link with no customized link text
         // NOT link for timestamp
         {
-          label: textShortEnoughForSearch ? 'Search “{selection}” in a New Window' : `“{selection}” is too long for search (> ${SEARCH_CHAR_LIMIT} chars)`,
+          label: textShortEnoughForSearch
+            ? contextMenuLabel(
+                'Search Selection in New Tab',
+                { selection: selectionLabelText },
+                `Search "${selectionLabelText}" in a New Tab`
+              )
+            : contextMenuLabel(
+                'Selection Too Long',
+                { count: SEARCH_CHAR_LIMIT },
+                `"${selectionLabelText}" is too long for search (> ${SEARCH_CHAR_LIMIT} chars)`
+              ),
           enabled: textShortEnoughForSearch,
           visible: (
             !isInAppUrl &&
             !parameters.isEditable &&
             (parameters.linkURL != null && !parameters.linkURL.includes(parameters.selectionText) && !(/(\d{1,2}:)*\d{1,2}:\d{2}/.test(parameters.linkText))) &&
-            parameters.selectionText.trim().length > 0
+            selectionText.length > 0
           ),
           click: () => {
-            const queryText = parameters.selectionText.trim()
+            const manager = TabManager.getFromWebContents(webContents)
+            if (manager) {
+              manager.createTabWithPreferenceFromOpener(
+                {
+                  route: `/search/${encodeURIComponent(selectionText)}`,
+                  makeActive: true
+                },
+                manager.contextMenuTabId ?? manager.presentedTabId ?? manager.activeTabId
+              ).catch(error => {
+                console.error('Failed to open search in a new tab:', error)
+              })
+            }
+          }
+        },
+        {
+          label: textShortEnoughForSearch
+            ? contextMenuLabel(
+                'Search Selection in New Window',
+                { selection: selectionLabelText },
+                `Search "${selectionLabelText}" in a New Window`
+              )
+            : contextMenuLabel(
+                'Selection Too Long',
+                { count: SEARCH_CHAR_LIMIT },
+                `"${selectionLabelText}" is too long for search (> ${SEARCH_CHAR_LIMIT} chars)`
+              ),
+          enabled: textShortEnoughForSearch,
+          visible: (
+            !isInAppUrl &&
+            !parameters.isEditable &&
+            (parameters.linkURL != null && !parameters.linkURL.includes(parameters.selectionText) && !(/(\d{1,2}:)*\d{1,2}:\d{2}/.test(parameters.linkText))) &&
+            selectionText.length > 0
+          ),
+          click: () => {
             createWindow({
               replaceMainWindow: false,
-              windowStartupUrl: `${ROOT_APP_URL}#/search/${encodeURIComponent(queryText)}`,
-              searchQueryText: queryText,
-              showWindowNow: true,
+              windowStartupUrl: `${ROOT_APP_URL}#/search/${encodeURIComponent(selectionText)}`,
+              searchQueryText: selectionText,
+              incognito: isContextMenuTabIncognito(webContents)
             })
           }
         },
+        externalSearch,
       ]
     },
+  }
+
+  const contextMenu = setupContextMenu(contextMenuOptions, {
+    createWindow,
+    confirmCloseWindow,
+    confirmMultipleTabsAction,
+    closeConfirmedWindowIds
   })
 
-  if (process.platform === 'win32') {
+  const watchQueues = createScopedFileWatchQueues(app.getPath('userData'), profileDatastorePrefix)
+  setupWatchQueueIpc(watchQueues.update, resolveScope)
+  baseHandlers.onScopeDataDeleted(scope => watchQueues.forget(scope))
+
+  if (process.platform === 'win32' && !isPortableBuild()) {
     app.setUserTasks([
       {
         program: process.execPath,
@@ -290,17 +551,323 @@ function runApp() {
 
   // disable electron warning
   process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = 'true'
+  // The AppImage sets this where the system blocks the Chromium sandbox
+  // (_scripts/linux/appimage-sandbox.hook). Keep other Electron apps that
+  // OpenTubeX starts, such as through links, from running without theirs.
+  delete process.env.ELECTRON_DISABLE_SANDBOX
   const isDebug = process.argv.includes('--debug')
 
   let mainWindow
   let startupUrl
-  let tray = null
-  let trayOnMinimize = false
-  let trayWindows = []
-  const trayMaximizedWindows = {}
-  const isTrayOnMinimizeSupported = process.platform !== 'darwin' && (process.platform !== 'linux' || app.commandLine.getSwitchValue('ozone-platform') !== 'wayland')
+  // The icon pack of the tray menu and the taskbar's media buttons
+  let menuIconPack = settingDefault('iconPack')
+  const ozonePlatform = app.commandLine.getSwitchValue('ozone-platform')
+  const isWaylandPlatform = detectWaylandPlatform({
+    platform: process.platform,
+    ozonePlatform,
+    environment: process.env,
+  })
+  const monitorsKdeWaylandWindowState = shouldMonitorKdeWaylandWindowState({
+    platform: process.platform,
+    ozonePlatform,
+    environment: process.env,
+  })
+  const kdeWaylandWindowStateBackend = monitorsKdeWaylandWindowState
+    ? createKdeWaylandWindowStateBackend()
+    : Promise.resolve(null)
+  app.once('will-quit', () => {
+    kdeWaylandWindowStateBackend.then(backend => backend?.close()).catch(() => {})
+  })
+  const supportsAutoPictureInPictureMinimize = isWaylandPlatform
+    ? kdeWaylandWindowStateBackend.then(backend => backend !== null)
+    : Promise.resolve(true)
+  let isTrayOnMinimizeSupported = !isWaylandPlatform
+  supportsAutoPictureInPictureMinimize.then(supported => { isTrayOnMinimizeSupported = supported })
 
   const userDataPath = app.getPath('userData')
+  const appLogoPath = process.env.NODE_ENV === 'development'
+    ? path.join(__dirname, '../../_icons/iconColor.png')
+    : path.join(__dirname, '../_icons/iconColor.png')
+  const dockMedia = setupDockMedia({
+    createWindow,
+    getIconPack: () => menuIconPack,
+    refreshTrayMenu: () => tray.refreshMenu()
+  })
+  const tray = setupTray({
+    userDataPath,
+    defaultIconPath: appLogoPath,
+    getMainWindow: () => mainWindow,
+    setMainWindow: window => { mainWindow = window },
+    createWindow,
+    requestQuit,
+    isQuitting: () => isQuitting,
+    isRefreshingInBackground: () => keepRefreshingInBackground,
+    isMinimizeSupported: () => isTrayOnMinimizeSupported,
+    getIconPack: () => menuIconPack,
+    createMediaMenuItems: dockMedia.createMediaMenuItems,
+    getNewWindowLabel: dockMedia.getNewWindowLabel,
+  })
+  const notifications = setupNotifications({ userDataPath, rootAppUrl: ROOT_APP_URL, openUrl: openNotificationUrl })
+  const { markBackgroundTabNotificationsRead, showUrlNotification } = notifications
+
+  /** @param {string} url */
+  function openNotificationUrl(url) {
+    // The stream of a live notification may already play in a background tab
+    const autoplayTabId = twitchLiveAutoplay.findTab(parseTwitchChannelLogin(url))
+    const autoplayManager = autoplayTabId ? TabManager.getManagerForTabId(autoplayTabId) : null
+    if (autoplayManager) {
+      showWindowForUrl(autoplayManager.browserWindow)
+      autoplayManager.activateTab(autoplayTabId)
+      return
+    }
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      createWindowForOpenUrl(url, {
+        reuseEmptyRootTab: true
+      }).catch(error => {
+        console.error('Failed to open notification URL', error)
+      })
+      return
+    }
+
+    showWindowForUrl(mainWindow)
+    openUrlInWindow(mainWindow, url)
+  }
+
+  /** @param {BrowserWindow} window */
+  function showWindowForUrl(window) {
+    if (tray.isHidden(window)) {
+      tray.showWindow(window)
+    } else if (window.isMinimized()) {
+      window.restore()
+    } else if (!window.isVisible()) {
+      window.show()
+    }
+    window.focus()
+  }
+
+  /**
+   * @param {import('./twitchLiveNotifications').TwitchLiveConfiguration} configuration
+   */
+  const getAutoplayChannels = configuration => configuration.channels.filter(channel => channel.autoplay)
+  /** @type {Map<string, BrowserWindow>} The window of each tab that plays a stream on its own */
+  const autoplayWindows = new Map()
+  /**
+   * The tab, not its copy in the window it moves to, which closing ignores
+   * @param {string} tabId
+   */
+  const findAutoplayTab = tabId => {
+    for (const manager of TabManager.getAll()) {
+      const tab = manager.tabs.get(tabId)
+      if (tab && tab.isTransferStaged !== true) return { manager, tab }
+    }
+    return null
+  }
+  const twitchLiveAutoplay = createTwitchLiveAutoplay({
+    file: path.join(userDataPath, 'twitch-live-autoplay.json'),
+    tabs: {
+      async open(login, streamId) {
+        const route = getTwitchLiveAutoplayRoute(login, streamId)
+        if (!route || isQuitting) return null
+        // A window hidden to the tray plays it too, and without one, the app
+        // opens one there, as it runs in the background
+        let window = mainWindow && !mainWindow.isDestroyed() ? mainWindow : TabManager.getWindows().find(item => !item.isDestroyed())
+        window ??= await createWindow({ startHidden: true })
+        const manager = TabManager.getForWindow(window.id)
+        if (!manager) return null
+        await manager.initialTabsCreated
+        if (window.isDestroyed()) return null
+        // At the end, apart from the user's tabs
+        const tab = await manager.createTabWithPreference({
+          route: route.path, query: route.query, makeActive: false, openPosition: 'end', openerTabId: null
+        })
+        if (tab) autoplayWindows.set(tab.id, window)
+        return tab?.id ?? null
+      },
+      getState(tabId, streamId) {
+        const { manager, tab } = findAutoplayTab(tabId) ?? {}
+        if (!manager || !tab) {
+          // Kept while the window stays, as notifications look the tab up too
+          const closedWindow = autoplayWindows.get(tabId)
+          if (closedWindow && !closedWindow.isDestroyed()) return 'closed'
+          autoplayWindows.delete(tabId)
+          return 'gone'
+        }
+        // The user may move it to another window
+        autoplayWindows.set(tabId, manager.browserWindow)
+        if (!isLiveAutoplayTab(tab) || tab.route.query.stream !== streamId) return 'shown'
+        if (tab.loadState === 'unloaded') return 'unloaded'
+        // Such as from the Twitch page or a notification in the app. A tab left
+        // from an earlier stream of the channel doesn't play the new one.
+        const opensStream = other => other !== tab && other.isPlaying === true && other.route.path === tab.route.path &&
+          other.route.query.url === tab.route.query.url && !isLiveAutoplayTab(other)
+        return [...TabManager.getAll()].some(manager => [...manager.tabs.values()].some(opensStream)) ? 'redundant' : 'playing'
+      },
+      async close(tabId) {
+        autoplayWindows.delete(tabId)
+        let found = findAutoplayTab(tabId)
+        if (!found) return true
+        // The window stays, with its landing page in place of the stream
+        if (found.manager.tabs.size === 1) {
+          const { manager } = found
+          const route = await manager.getLandingRoute()
+          // The user may have closed or opened it meanwhile, unlike when its window closed
+          found = findAutoplayTab(tabId)
+          if (!found) return manager.browserWindow.isDestroyed()
+          if (!isLiveAutoplayTab(found.tab)) return false
+          if (found.manager.tabs.size === 1) found.manager.createTab({ route, makeActive: true })
+        }
+        await found.manager.closeTabs([tabId])
+        return true
+      }
+    }
+  })
+  // Runs without windows too, for example while the app refreshes subscriptions from the tray.
+  const twitchLiveNotifier = createTwitchLiveNotifier({
+    file: path.join(userDataPath, 'twitch-live-notifications.json'),
+    // Uses the session's proxy settings, like the background refresh requests.
+    fetch: (url, options) => net.fetch(url, options),
+    show: showUrlNotification,
+    onLive: (live, configuration) => {
+      sendToAppWindows(IpcChannels.TWITCH_LIVE_UPDATED, live)
+      twitchLiveAutoplay.update(live, getAutoplayChannels(configuration)).catch(() => {})
+    }
+  })
+  handleTrusted(IpcChannels.TWITCH_LIVE_CONFIGURE, async (_event, configuration) => {
+    // Without these channels, the checks may stop, so their streams stop now.
+    // Before the notifier's update, so overlapping ones apply in order.
+    twitchLiveAutoplay.setChannels(getAutoplayChannels(normalizeTwitchLiveConfiguration(configuration))).catch(() => {})
+    await twitchLiveNotifier.configure(configuration)
+  })
+  handleTrusted(IpcChannels.RUMBLE_FETCH, (_event, url) => fetchRumblePage(net, url))
+  handleTrusted(IpcChannels.RUMBLE_PASS_CHALLENGE, (event, url) => passRumbleChallenge({
+    BrowserWindow,
+    parent: BrowserWindow.fromWebContents(event.sender)
+  }, url))
+  const uploadNotifier = createUploadNotifier({
+    file: path.join(userDataPath, 'upload-notifications.json'),
+    show: showUrlNotification,
+    // Uses the session's proxy settings, like the background refresh requests.
+    fetch: (input, init) => net.fetch(input, init),
+    isWatched: videoId => baseHandlers.history._includesInAnyScope(videoId)
+  })
+  const backgroundSubscriptions = createSubscriptionBackgroundService(userDataPath, {
+    onUploads: value => uploadNotifier.observe(value).catch(() => {}),
+    onThumbnails: (found, configuration) => saveClosedAppThumbnails(found, configuration).catch(error => console.error(error))
+  })
+  // Builds archives in a worker from read-only database snapshots, so neither
+  // this process nor the renderer stalls on large libraries.
+  // The worker reads from its own connection, so an archive includes a write
+  // only once its request has finished.
+  const datastoreRequests = createDatastoreRequestTracker()
+  const createBackupArchive = createBackupArchiveFactory(userDataPath,
+    path.join(__dirname, process.env.NODE_ENV === 'development' ? '../../dist/backupArchiveWorker.js' : 'backupArchiveWorker.js'), {
+      waitForDatastores: async () => {
+        await waitForDatastores()
+        await datastoreRequests.settled()
+      },
+      settings: baseHandlers.settings,
+      watchStats: baseHandlers.watchStats,
+    })
+  const scheduledBackups = createScheduledBackups({
+    async readConfiguration() {
+      const settings = await readSettings(['scheduledBackupEnabled', 'scheduledBackupFolderPath', 'scheduledBackupInterval', 'scheduledBackupKeepCount', 'scheduledBackupStatus'])
+      return {
+        enabled: settings.scheduledBackupEnabled,
+        directory: settings.scheduledBackupFolderPath,
+        interval: settings.scheduledBackupInterval,
+        keepCount: settings.scheduledBackupKeepCount,
+        status: settings.scheduledBackupStatus
+      }
+    },
+    createArchive: () => createBackupArchive(),
+    saveStatus: status => updateSettingFromMain('scheduledBackupStatus', status),
+  })
+  function checkScheduledBackup() {
+    scheduledBackups.tick().catch(error => console.error('Could not check scheduled backups', error))
+  }
+  let scheduledBackupTimer
+  let keepRefreshingInBackground = false
+
+  handleTrusted(IpcChannels.SUBSCRIPTION_BACKGROUND, async (event, method, value) => {
+    if (!TabManager.getFromWebContents(event.sender)) return
+    switch (method) {
+      case 'processFeed': return backgroundSubscriptions.processFeed(value)
+      case 'configure':
+        keepRefreshingInBackground = value.enabled === true
+        await backgroundSubscriptions.configure(value)
+        tray.updateEnabled()
+        return
+      case 'next':
+        await backgroundSubscriptions.setBackground(false)
+        return backgroundSubscriptions.next(typeof value === 'string' ? value : undefined)
+      case 'acknowledge': return backgroundSubscriptions.acknowledge(value)
+      case 'completed': return backgroundSubscriptions.completed(value)
+      case 'configureUploadNotifications':
+        try {
+          await uploadNotifier.configure(value)
+        } finally {
+          // The worker still needs the channels when the saved state could not
+          // be read, so its notifications resume once the file is readable.
+          await backgroundSubscriptions.configureUploads(value)
+        }
+        return
+      case 'observeUploads': return uploadNotifier.observe(value)
+    }
+  })
+
+  function updateBackgroundSubscriptionVisibility() {
+    const hidden = TabManager.getWindows().every(window => !window.isVisible() || window.isMinimized())
+    backgroundSubscriptions.setBackground(hidden && !isSubscriptionAutoRefreshInProgress()).catch(console.error)
+  }
+
+  // Electron sets CHROME_DESKTOP to package.json's desktopName.
+  const desktopEntry = process.platform === 'linux' && process.env.CHROME_DESKTOP
+    ? createLinuxDesktopEntry({ desktopName: process.env.CHROME_DESKTOP, executablePath: process.execPath, appPath: app.getAppPath() })
+    : null
+  const appIcon = createAppIconManager({
+    userDataPath,
+    defaultIconPath: appLogoPath,
+    executablePath: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath,
+    desktopEntry,
+  })
+  app.whenReady().then(() => appIcon.restore())
+  const pictureInPicture = setupPictureInPicture({ userDataPath, appIcon, isWaylandPlatform })
+  handleTrusted(IpcChannels.UPDATES_DESKTOP_ENTRY_ICON, async () => {
+    return desktopEntry !== null && await desktopEntry.isAvailable()
+  })
+  handleTrusted(IpcChannels.SET_APP_ICON, async (event, dataUrl) => {
+    if (!TabManager.getFromWebContents(event.sender)) return
+    await appIcon.set(dataUrl)
+  })
+
+  asyncFs.rm(path.join(userDataPath, 'voice_over_translation_cache'), {
+    force: true,
+    recursive: true
+  }).catch(error => {
+    console.error('Failed to remove the obsolete voice-over translation cache:', error)
+  })
+
+  function broadcastLiveReminderUpdate(videoId, scheduled) {
+    sendToAppWindows(IpcChannels.LIVE_REMINDER_UPDATED, videoId, scheduled)
+  }
+
+  function showLiveReminderNotification(reminder) {
+    showUrlNotification({
+      title: reminder.notificationTitle,
+      body: reminder.notificationBody,
+      thumbnail: reminder.thumbnail,
+      url: `https://www.youtube.com/watch?v=${reminder.videoId}`,
+      // Every device dates the reminder by its start, so dismissals match it even when it fires late.
+      createdAt: reminder.startTimestamp,
+      target: getLiveReminderTarget(reminder.videoId)
+    })
+  }
+
+  const liveReminderManager = new LiveReminderManager({
+    notify: showLiveReminderNotification,
+    onChange: broadcastLiveReminderUpdate,
+    datastore: liveReminders
+  })
 
   // command line switches need to be added before the app ready event first
   // that means we can't use the normal settings system as that is asynchronous,
@@ -314,6 +881,35 @@ function runApp() {
     app.commandLine.appendSwitch('disable-http-cache')
   }
 
+  if (process.platform === 'linux') {
+    const middleClickAutoscrollFeature = 'MiddleClickAutoscroll'
+    const enabledBlinkFeatures = app.commandLine.getSwitchValue('enable-blink-features')
+      .split(',')
+      .filter(Boolean)
+
+    if (!enabledBlinkFeatures.includes(middleClickAutoscrollFeature)) {
+      app.commandLine.appendSwitch('enable-blink-features', [
+        ...enabledBlinkFeatures,
+        middleClickAutoscrollFeature
+      ].join(','))
+    }
+  }
+
+  // Electron patches the live caption button out of Chromium's video
+  // Picture-in-Picture window, and with it the code that positions the mute
+  // button next to it, so the mute button sits on top of the site icon.
+  const pictureInPictureMuteControlFeature = 'PictureInPictureMuteControl'
+  const disabledFeatures = app.commandLine.getSwitchValue('disable-features')
+    .split(',')
+    .filter(Boolean)
+
+  if (!disabledFeatures.includes(pictureInPictureMuteControlFeature)) {
+    app.commandLine.appendSwitch('disable-features', [
+      ...disabledFeatures,
+      pictureInPictureMuteControlFeature
+    ].join(','))
+  }
+
   const DISABLE_HARDWARE_ACCELERATION_PATH = `${userDataPath}/experiment-disable-hardware-acceleration`
   const disableHardwareAcceleration = existsSync(DISABLE_HARDWARE_ACCELERATION_PATH)
   if (disableHardwareAcceleration) {
@@ -322,73 +918,89 @@ function runApp() {
 
   const PLAYER_CACHE_PATH = `${userDataPath}/player_cache`
 
-  // See: https://stackoverflow.com/questions/45570589/electron-protocol-handler-not-working-on-windows
-  // remove so we can register each time as we run the app.
-  app.removeAsDefaultProtocolClient('freetube')
-
-  // If we are running a non-packaged version of the app && on windows
-  if (process.env.NODE_ENV === 'development' && process.platform === 'win32') {
-    // Set the path of electron.exe and your app.
-    // These two additional parameters are only available on windows.
-    app.setAsDefaultProtocolClient('freetube', process.execPath, [path.resolve(process.argv[1])])
-  } else {
-    app.setAsDefaultProtocolClient('freetube')
-  }
-
   if (process.env.NODE_ENV !== 'development') {
     app.on('second-instance', async (_, commandLine, __) => {
+      // Keep the profile locked until cleanup finishes. Opening a window now
+      // would lose the launch when the pending quit closes it again.
+      // AppImage cannot use Electron's relaunch on its FUSE mount.
+      if (isQuitting && !process.env.APPIMAGE) {
+        // Retry scheduling once; later launch requests can retry if both fail.
+        for (let attempt = 0; attempt < 2 && !relaunchRequested; attempt++) {
+          try {
+            const scheduled = app.relaunch({
+              args: commandLine.slice(1),
+              execPath: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath
+            })
+            if (scheduled === false) throw new Error('Electron could not schedule the relaunch')
+            relaunchRequested = true
+          } catch (error) {
+            console.error('Failed to schedule app relaunch', error)
+          }
+        }
+        return
+      }
+
       // Someone tried to run a second instance
       if (typeof commandLine !== 'undefined') {
+        if (sendSyncServerOidcCallback(commandLine.slice(1))) return
+
         const newStartupUrl = getLinkUrl(commandLine)
 
         if (!(mainWindow && mainWindow.webContents)) {
           startupUrl = newStartupUrl
-          if (app.isReady()) await createWindow()
+          if (app.isReady()) {
+            await createWindowForOpenUrl(startupUrl, {
+              reuseEmptyRootTab: true
+            })
+            startupUrl = null
+          }
           return
         }
 
         if (commandLine.includes('--new-window')) {
           // The user wants to create a new window in the existing instance
-          if (newStartupUrl) startupUrl = newStartupUrl
-          await createWindow({
-            showWindowNow: true,
+          await createWindowForOpenUrl(newStartupUrl, {
             replaceMainWindow: true,
+            reuseEmptyRootTab: true
           })
           return
         }
 
-        const openDeepLinksInNewWindow = (await baseHandlers.settings._findOne('openDeepLinksInNewWindow'))?.value
-        if (!openDeepLinksInNewWindow) {
-          // Just focus the main window (instead of starting a new instance)
-          if (mainWindow.isMinimized()) {
-            if (isTrayOnMinimizeSupported && trayOnMinimize) {
-              trayClick(mainWindow)
-            } else {
-              mainWindow.restore()
+        const openDeepLinksInNewWindow = await readSetting('openDeepLinksInNewWindow')
+        // Launching the app again without a URL is not a deep link
+        if (!openDeepLinksInNewWindow || !newStartupUrl) {
+          let targetWindow = mainWindow
+          if (!newStartupUrl) {
+            // Minimized windows count as visible, so they're excluded here.
+            const isOnScreen = window => window.isVisible() && !window.isMinimized()
+            const onScreenWindow = TabManager.getWindows().find(isOnScreen)
+            if (!onScreenWindow) {
+              // Launching the app while no window is on screen brings back the ones
+              // hidden to the tray, like the Dock does, so none of them looks lost.
+              tray.showHiddenWindows()
+            } else if (!isOnScreen(mainWindow)) {
+              // Windows hidden or minimized on purpose stay that way while
+              // another one is on screen
+              targetWindow = onScreenWindow
             }
           }
-          mainWindow.focus()
-          if (newStartupUrl) mainWindow.webContents.send(IpcChannels.OPEN_URL, newStartupUrl)
+          // Just focus the main window (instead of starting a new instance)
+          if (!targetWindow.isVisible() || targetWindow.isMinimized()) {
+            if (tray.isHidden(targetWindow)) {
+              tray.showWindow(targetWindow)
+            } else {
+              targetWindow.restore()
+            }
+          }
+          targetWindow.focus()
+          openUrlInWindow(targetWindow, newStartupUrl)
           return
         }
 
-        const newWindow = await createWindow({
+        await createWindowForOpenUrl(newStartupUrl, {
           replaceMainWindow: false,
-          showWindowNow: true,
+          reuseEmptyRootTab: true
         })
-
-        /**
-         * @param {import('electron').IpcMainEvent} event
-         */
-        const readyHandler = (event) => {
-          if (isFreeTubeUrl(event.senderFrame.url)) {
-            newWindow.webContents.ipc.off(IpcChannels.APP_READY, readyHandler)
-
-            event.reply(IpcChannels.OPEN_URL, newStartupUrl)
-          }
-        }
-
-        newWindow.webContents.ipc.on(IpcChannels.APP_READY, readyHandler)
       }
     })
   }
@@ -396,20 +1008,21 @@ function runApp() {
   let proxyUrl
 
   app.on('ready', async (_, __) => {
-    if (process.platform === 'darwin') {
-      const dockMenu = Menu.buildFromTemplate([
-        {
-          label: 'New Window',
-          click: () => {
-            createWindow({
-              replaceMainWindow: false,
-              showWindowNow: true
-            })
-          }
-        }
-      ])
-      app.dock.setMenu(dockMenu)
-    }
+    disableSpellChecker(session.defaultSession)
+    scheduledBackupTimer = setInterval(checkScheduledBackup, 60_000)
+    checkScheduledBackup()
+    // None of these gate the first window: the playback cache and download
+    // list handlers wait for their own setup, and the tray and dock menus are
+    // rebuilt once the translations are loaded.
+    applyYtDlpPlaybackCacheSettings().catch(error => {
+      console.warn('Could not apply the yt-dlp playback cache settings', error)
+    })
+    restoreYtDlpDownloadQueue().catch(error => {
+      console.warn('Could not restore the download queue', error)
+    })
+    translateTrayAndDock().catch(error => {
+      console.warn('Could not translate the tray and dock menus', error)
+    })
 
     if (process.env.NODE_ENV === 'production') {
       protocol.handle('app', async (request) => {
@@ -435,47 +1048,58 @@ function runApp() {
         if (pathname.endsWith('.json.br')) {
           const decompressed = await brotliDecompressAsync(contents)
 
-          return new Response(decompressed.buffer, {
+          return new Response(decompressed, {
             status: 200,
             headers: {
-              'Content-Type': 'application/json',
-              'Content-Encoding': 'br'
+              'Content-Type': 'application/json'
             }
           })
         } else {
+          const headers = {
+            'Content-Type': contentTypeFromFileExtension(pathname.split('.').at(-1))
+          }
+
+          if (pathname.endsWith('.html')) {
+            // Keep in sync with index.ejs, which repeats the directives a meta
+            // tag supports for dev, web and Capacitor builds; frame-ancestors
+            // only works as a header. script-src keeps markup that slips past
+            // the sanitizer from running script next to the user's credentials.
+            headers['Content-Security-Policy'] = "object-src 'none'; base-uri 'self'; form-action 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; frame-ancestors 'none'"
+          }
+
           return new Response(contents.buffer, {
             status: 200,
-            headers: {
-              'Content-Type': contentTypeFromFileExtension(pathname.split('.').at(-1))
-            }
+            headers
           })
         }
       })
     }
 
     // Electron defaults to approving all permission checks and permission requests.
-    // FreeTube only needs a few permissions, so we reject requests for other permissions
-    // and reject all requests on non-FreeTube URLs.
+    // OpenTubeX only needs a few permissions, so we reject requests for other permissions
+    // and reject all requests on non-OpenTubeX URLs.
     //
-    // FreeTube needs the following permissions:
+    // OpenTubeX needs the following permissions:
     // - "fullscreen": So that the video player can enter full screen
     // - "clipboard-sanitized-write": To allow the user to copy video URLs and error messages
     // - "fileSystem" Needed for the Web File System API (e.g. importing and exporting data)
+    // - video-only "media": To scan secure sync pairing QR codes
 
     session.defaultSession.setPermissionCheckHandler((webContents, permission, requestingOrigin, details) => {
-      if (!isFreeTubeUrl(requestingOrigin)) {
+      if (!isOpenTubeXUrl(requestingOrigin)) {
         return false
       }
 
       return (
         permission === 'fullscreen' ||
         permission === 'clipboard-sanitized-write' ||
+        (permission === 'media' && details.mediaType === 'video') ||
         (permission === 'fileSystem' && !details.isDirectory)
       )
     })
 
     session.defaultSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
-      if (!isFreeTubeUrl(webContents.getURL())) {
+      if (!isOpenTubeXUrl(webContents.getURL())) {
         // eslint-disable-next-line n/no-callback-literal
         callback(false)
         return
@@ -484,12 +1108,14 @@ function runApp() {
       callback(
         permission === 'fullscreen' ||
         permission === 'clipboard-sanitized-write' ||
+        (permission === 'media' &&
+          details.mediaTypes?.length === 1 && details.mediaTypes[0] === 'video') ||
         (permission === 'fileSystem' && !details.isDirectory)
       )
     })
 
     session.defaultSession.on('file-system-access-restricted', (event, details, callback) => {
-      if (!isFreeTubeUrl(details.origin)) {
+      if (!isOpenTubeXUrl(details.origin)) {
         // eslint-disable-next-line n/no-callback-literal
         callback('deny')
         return
@@ -497,14 +1123,6 @@ function runApp() {
 
       // eslint-disable-next-line n/no-callback-literal
       callback(details.isDirectory ? 'deny' : 'allow')
-    })
-
-    session.defaultSession.registerPreloadScript({
-      type: 'frame',
-      matches: [ROOT_APP_URL],
-      filePath: process.env.NODE_ENV === 'development'
-        ? path.resolve(__dirname, '../../dist/preload.js')
-        : path.resolve(__dirname, 'preload.js')
     })
 
     let docArray
@@ -516,11 +1134,13 @@ function runApp() {
       return
     }
 
+    const startupSettings = new Map((docArray ?? []).map(doc => [doc._id, doc]))
+
     let disableSmoothScrolling = false
     let useProxy = false
-    let proxyProtocol = 'socks5'
-    let proxyHostname = '127.0.0.1'
-    let proxyPort = '9050'
+    let proxyProtocol = DEFAULT_PROXY_SETTINGS.protocol
+    let proxyHostname = DEFAULT_PROXY_SETTINGS.hostname
+    let proxyPort = DEFAULT_PROXY_SETTINGS.port
 
     if (docArray?.length > 0) {
       docArray.forEach((doc) => {
@@ -546,14 +1166,22 @@ function runApp() {
           case 'backendPreference':
             backendPreference = doc.value
             break
-          case 'hideToTrayOnMinimize':
-            if (isTrayOnMinimizeSupported) {
-              trayOnMinimize = doc.value
-            }
-            break
         }
       })
     }
+
+    const startupSetting = key => settingValue(key, startupSettings.get(key))
+    tray.configure({
+      useTrayIcon: startupSetting('useTrayIcon'),
+      hideToTrayOnClose: startupSetting('hideToTrayOnClose'),
+      hideToTrayOnMinimize: startupSetting('hideToTrayOnMinimize'),
+    })
+    menuIconPack = startupSetting('iconPack')
+    dockMedia.setShowTaskbarMediaButtons(startupSetting('showTaskbarMediaButtons'))
+    for (const key of ['notificationMode', 'thumbnailPreference', 'blurThumbnails']) {
+      notifications.applySetting(key, startupSetting(key))
+    }
+    tray.updateEnabled()
 
     if (disableSmoothScrolling) {
       app.commandLine.appendSwitch('disable-smooth-scrolling')
@@ -562,7 +1190,7 @@ function runApp() {
     }
 
     if (useProxy) {
-      proxyUrl = `${proxyProtocol}://${proxyHostname}:${proxyPort}`
+      proxyUrl = buildProxyUrl({ protocol: proxyProtocol, hostname: proxyHostname, port: proxyPort })
 
       session.defaultSession.setProxy({
         proxyRules: proxyUrl
@@ -600,8 +1228,31 @@ function runApp() {
       urls: ['https://*/*', 'http://*/*'],
       types: ['xhr', 'media', 'image']
     }
-    session.defaultSession.webRequest.onBeforeSendHeaders(onBeforeSendHeadersRequestFilter, ({ requestHeaders, url, webContents }, callback) => {
+    const rendererCors = new RendererCors()
+    const storyboardRequestIds = new Set()
+    session.defaultSession.webRequest.onBeforeSendHeaders(onBeforeSendHeadersRequestFilter, (details, callback) => {
+      // Capture the app's original Origin before the YouTube header adjustments.
+      let originalOrigin = null
+      for (const key in details.requestHeaders) {
+        if (key.length === 6 && key.toLowerCase() === 'origin') {
+          const val = details.requestHeaders[key]
+          originalOrigin = Array.isArray(val) ? val.join(', ') : val ?? null
+          break
+        }
+      }
+      let { requestHeaders } = details
+      const { url, webContents } = details
       const urlObj = new URL(url)
+      const isAppRequest = webContents != null && isOpenTubeXUrl(webContents.getURL())
+
+      if (isAppRequest) {
+        applySyncServerUserAgent(requestHeaders)
+        applyYouTubeUserAgent(url, requestHeaders)
+      }
+
+      if (urlObj.hostname === TRANSLATION_ATTACHMENTS_HOST) {
+        requestHeaders['User-Agent'] = TRANSLATION_DOWNLOAD_USER_AGENT
+      }
 
       if (url.startsWith('https://www.youtube.com/youtubei/')) {
         // make InnerTube requests work with the fetch function
@@ -614,7 +1265,7 @@ function runApp() {
         requestHeaders['X-Youtube-Bootstrap-Logged-In'] = 'false'
       } else if (
         url.startsWith('https://www.youtube.com/watch') ||
-        (urlObj.origin === 'www.youtube.com' && urlObj.pathname === '/')
+        (urlObj.hostname === 'www.youtube.com' && urlObj.pathname === '/')
       ) {
         delete requestHeaders.Referer
         delete requestHeaders.Origin
@@ -653,27 +1304,49 @@ function runApp() {
       } else if (webContents) {
         const invidiousAuthorization = invidiousAuthorizations.get(webContents.id)
 
-        if (invidiousAuthorization && url.startsWith(invidiousAuthorization.url)) {
+        if (invidiousAuthorization && isInvidiousInstanceUrl(url, invidiousAuthorization.url)) {
           requestHeaders.Authorization = invidiousAuthorization.authorization
         }
       }
 
+      if (isAppRequest) {
+        Object.assign(requestHeaders, getYtDlpExternalStreamHeaders(webContents, url))
+        applyTwitchPlaylistOrigin(urlObj, requestHeaders)
+        removeBilibiliApiOrigin(urlObj, requestHeaders)
+        if (isYtDlpStoryboardUrl(webContents, url)) storyboardRequestIds.add(details.id)
+        if (url.startsWith('http:') && storyboardRequestIds.has(details.id)) {
+          for (const name of Object.keys(requestHeaders)) {
+            if (name.toLowerCase() === 'cookie') delete requestHeaders[name]
+          }
+        } else {
+          const streamCookies = getYtDlpExternalStreamCookieHeader(webContents, url)
+          if (streamCookies !== null) {
+            const names = new Set(streamCookies.split('; ').map(cookie => cookie.split('=')[0]))
+            const existing = (requestHeaders.Cookie ?? '').split('; ')
+              .filter(cookie => cookie && !names.has(cookie.split('=')[0]))
+            requestHeaders.Cookie = [...existing, streamCookies].join('; ')
+          }
+        }
+      }
+
+      rendererCors.rememberRequest({ ...details, requestHeaders }, originalOrigin)
+      if (details.resourceType === 'xhr' && isAppRequest) {
+        requestErrors.rememberRequest(details)
+      }
       // eslint-disable-next-line n/no-callback-literal
       callback({ requestHeaders })
     })
 
     // when we create a real session on the watch page, youtube returns tracking cookies, which we definitely don't want
-    const trackingCookieRequestFilter = {
-      urls: [
-        'https://www.youtube.com/sw.js_data',
-        'https://www.youtube.com/iframe_api',
-        'https://www.youtube.com/watch?*',
-        'https://www.youtube.com/',
-      ]
-    }
-
-    session.defaultSession.webRequest.onHeadersReceived(trackingCookieRequestFilter, ({ responseHeaders }, callback) => {
-      if (responseHeaders) {
+    const httpRequestFilter = { urls: ['https://*/*', 'http://*/*'] }
+    session.defaultSession.webRequest.onHeadersReceived(httpRequestFilter, (details, callback) => {
+      const { url, responseHeaders } = details
+      if (responseHeaders && url.startsWith('https://www.youtube.com/') && (
+        url === 'https://www.youtube.com/sw.js_data' ||
+        url === 'https://www.youtube.com/iframe_api' ||
+        url.startsWith('https://www.youtube.com/watch?') ||
+        URL.parse(url)?.pathname === '/'
+      )) {
         delete responseHeaders['set-cookie']
         delete responseHeaders['content-security-policy']
         delete responseHeaders['cross-origin-opener-policy']
@@ -682,89 +1355,34 @@ function runApp() {
       }
 
       // eslint-disable-next-line n/no-callback-literal
-      callback({ responseHeaders })
+      callback({ responseHeaders, ...rendererCors.allowResponse(details) })
     })
+    session.defaultSession.webRequest.onBeforeRedirect(httpRequestFilter, details => {
+      rendererCors.rememberRedirect(details)
+    })
+    session.defaultSession.webRequest.onCompleted(httpRequestFilter, details => {
+      rendererCors.forgetRequest(details)
+      requestErrors.forgetRequest(details)
+      storyboardRequestIds.delete(details.id)
+    })
+    session.defaultSession.webRequest.onErrorOccurred(httpRequestFilter, details => {
+      rendererCors.forgetRequest(details)
+      requestErrors.recordError(details)
+      storyboardRequestIds.delete(details.id)
+    })
+
+    protocol.handle('downloadmedia', handleDownloadMediaRequest)
 
     if (replaceHttpCache) {
       // in-memory image cache
 
-      const imageCache = new ImageCache()
+      protocol.handle('imagecache', createImageCacheHandler(new ImageCache(), (url, webContentsId) => {
+        const invidiousAuthorization = invidiousAuthorizations.get(webContentsId)
 
-      protocol.handle('imagecache', (request) => {
-        const [requestUrl, rawWebContentsId] = request.url.split('#')
-
-        return new Promise((resolve, reject) => {
-          const url = decodeURIComponent(requestUrl.substring(13))
-          if (imageCache.has(url)) {
-            const cached = imageCache.get(url)
-
-            resolve(new Response(cached.data, {
-              headers: { 'content-type': cached.mimeType }
-            }))
-            return
-          }
-
-          let headers
-
-          if (rawWebContentsId) {
-            const invidiousAuthorization = invidiousAuthorizations.get(parseInt(rawWebContentsId))
-
-            if (invidiousAuthorization && url.startsWith(invidiousAuthorization.url)) {
-              headers = {
-                Authorization: invidiousAuthorization.authorization
-              }
-            }
-          }
-
-          const newRequest = net.request({
-            method: request.method,
-            url,
-            headers
-          })
-
-          // Electron doesn't allow certain headers to be set:
-          // https://www.electronjs.org/docs/latest/api/client-request#requestsetheadername-value
-          // also denylist Origin and Referrer as we don't want to let YouTube know about them
-          const denylistedHeaders = ['content-length', 'host', 'trailer', 'te', 'upgrade', 'cookie2', 'keep-alive', 'transfer-encoding', 'origin', 'referrer']
-
-          for (const header of Object.keys(request.headers)) {
-            if (!denylistedHeaders.includes(header.toLowerCase())) {
-              newRequest.setHeader(header, request.headers[header])
-            }
-          }
-
-          newRequest.on('response', (response) => {
-            const chunks = []
-            response.on('data', (chunk) => {
-              chunks.push(chunk)
-            })
-
-            response.on('end', () => {
-              const data = Buffer.concat(chunks)
-
-              const expiryTimestamp = extractExpiryTimestamp(response.headers)
-              const mimeType = response.headers['content-type']
-
-              imageCache.add(url, mimeType, data, expiryTimestamp)
-
-              resolve(new Response(data, {
-                headers: { 'content-type': mimeType }
-              }))
-            })
-
-            response.on('error', (error) => {
-              console.error('image cache error', error)
-              reject(error)
-            })
-          })
-
-          newRequest.on('error', (err) => {
-            console.error(err)
-          })
-
-          newRequest.end()
-        })
-      })
+        if (invidiousAuthorization && isInvidiousInstanceUrl(url, invidiousAuthorization.url)) {
+          return { Authorization: invidiousAuthorization.authorization }
+        }
+      }, net.request))
 
       const imageRequestFilter = { urls: ['https://*/*', 'http://*/*'], types: ['image'] }
       session.defaultSession.webRequest.onBeforeRequest(imageRequestFilter, (details, callback) => {
@@ -786,133 +1404,121 @@ function runApp() {
       // --- end of `if experimentsDisableDiskCache` ---
     }
 
-    try {
-      const baseTheme = await baseHandlers.settings._findOne('baseTheme')
+    const themeReady = (async () => {
+      try {
+        const baseTheme = startupSettings.get('baseTheme')
 
-      if (baseTheme?.value) {
-        updateThemeSource(baseTheme.value)
+        if (baseTheme?.value) {
+          if (isCustomThemeValue(baseTheme.value)) {
+            nativeTheme.themeSource = (await getSelectedCustomTheme(baseTheme.value))?.isDark ? 'dark' : 'light'
+          } else {
+            updateThemeSource(baseTheme.value)
+          }
+        }
+      } catch {}
+    })()
+
+    // Setup tab IPC handlers
+    const tabsIpcReady = setupTabsIPC({
+      confirmCloseWindow,
+      confirmMultipleTabsAction,
+      markWindowCloseConfirmed: (browserWindow) => {
+        if (TabManager.getWindows().length === 1) {
+          closeConfirmedWindowIds.add(browserWindow.id)
+        }
+      },
+      mediaSessionStateChanged: dockMedia.updateMediaSession
+    })
+
+    // Reminder initialization is ordered with later reminder operations by the
+    // manager itself, so loading and pruning its datastore need not hold the
+    // first window open.
+    liveReminderManager.initialize().catch(error => {
+      console.error('Failed to initialize live stream reminders', error)
+    })
+
+    const rawStartupBehavior = startupSettings.get('startupBehavior')?.value
+    const startupBehavior = VALID_STARTUP_BEHAVIORS.has(rawStartupBehavior) ? rawStartupBehavior : DEFAULT_STARTUP_BEHAVIOR
+    const shouldRestoreSession = startupBehavior !== 'emptySession'
+    const savedSessionsReady = shouldRestoreSession
+      ? loadAllTabSessions()
+      : clearAllTabSessions().then(() => [])
+
+    const [, , savedSessions] = await Promise.all([themeReady, tabsIpcReady, savedSessionsReady])
+
+    // Start dropping cache entries that no restored tab points at. Captures wait
+    // on this maintenance inside TabManager, but window creation does not.
+    tabPreviewStorage.startPrune(
+      savedSessions.flatMap(session => (
+        Array.isArray(session?.tabs)
+          ? session.tabs.flatMap(tab => [tab?.previewFileName, tab?.avatarFileName])
+          : []
+      ))
+    )
+
+    let firstWindow
+
+    const directStartupUrl = getDirectOpenUrl(startupUrl, ROOT_APP_URL)
+
+    if (savedSessions.length === 0) {
+      firstWindow = await createWindow({
+        windowStartupUrl: directStartupUrl,
+        startupSettings
+      })
+    } else {
+      firstWindow = await createWindow({
+        sessionData: savedSessions[0],
+        loadInactiveTabsOnRestore: startupBehavior === 'loadAllTabs',
+        restoreTabLoadStateOnRestore: startupBehavior === 'restoreTabLoadState',
+        loadLandingPageOnRestore: startupBehavior === 'loadLandingPage',
+        startupSettings
+      })
+      for (let i = 1; i < savedSessions.length; i++) {
+        await createWindow({
+          replaceMainWindow: false,
+          sessionData: savedSessions[i],
+          loadInactiveTabsOnRestore: startupBehavior === 'loadAllTabs',
+          restoreTabLoadStateOnRestore: startupBehavior === 'restoreTabLoadState',
+          loadLandingPageOnRestore: startupBehavior === 'loadLandingPage',
+          startupSettings
+        })
       }
-    } catch {}
+    }
+    startupWindowsCreated = true
 
-    await createWindow()
-
+    if (startupUrl) {
+      if (directStartupUrl === null || savedSessions.length > 0) {
+        openUrlInWindow(firstWindow, startupUrl, {
+          reuseEmptyRootTab: savedSessions.length === 0
+        })
+      }
+      startupUrl = null
+    }
     if (isDebug) {
-      mainWindow.webContents.openDevTools()
+      // Logical tabs share the BrowserWindow renderer.
+      const tabManager = TabManager.getForWindow(mainWindow.id)
+      if (tabManager) {
+        const webContents = tabManager.getActiveWebContents()
+        if (webContents) {
+          webContents.openDevTools()
+        }
+      }
     }
   })
 
   app.on('login', async (event, webContents, request, authInfo, callback) => {
-    if (authInfo.isProxy) {
-      event.preventDefault()
-      const proxyUsername = (await baseHandlers.settings._findOne('proxyUsername'))?.value
-      const proxyPassword = (await baseHandlers.settings._findOne('proxyPassword'))?.value
-      callback(proxyUsername, proxyPassword)
+    if (!authInfo.isProxy) return
+    // The settings are read asynchronously, so take over the challenge and cancel it with an empty callback when it is not ours.
+    event.preventDefault()
+    const { useProxy, proxyHostname: hostname, proxyPort: port } = await readSettings(['useProxy', 'proxyHostname', 'proxyPort'])
+    if (!isConfiguredProxyChallenge(authInfo, { useProxy, hostname, port })) {
+      callback()
+      return
     }
+    // Without saved credentials, the challenge is cancelled instead of answered with empty ones.
+    const credential = async id => (await baseHandlers.settings._findOne(id))?.value
+    callback(await credential('proxyUsername'), await credential('proxyPassword'))
   })
-
-  function trayClick(window, close = false) {
-    if (!close) {
-      if (window.id in trayMaximizedWindows) {
-        window.maximize()
-      } else {
-        window.show()
-
-        // Calling hide() inside minimize is broken for some Linux distros (window minimizes again when trying to drag,
-        // resize or maximize it, among other shenanigans). It seems to work as intended with this workaround.
-        if (process.platform === 'linux') {
-          window.hide()
-          window.show()
-        }
-      }
-
-      if (trayWindows.length === BrowserWindow.getAllWindows().length) { mainWindow = window }
-    } else if (trayWindows.length > 0) {
-      window.close()
-    }
-
-    trayWindows.splice(trayWindows.findIndex(item => item.id === window.id), 1)
-
-    if (trayWindows.length > 0) {
-      createTrayContextMenu()
-    } else {
-      destroyTray()
-    }
-  }
-
-  function createTrayContextMenu() {
-    const menuItems = []
-    trayWindows.forEach(window => {
-      menuItems.push({
-        label: window.title,
-        submenu: [
-          {
-            label: 'Show',
-            click: () => trayClick(window)
-          },
-          {
-            label: 'Close',
-            click: () => trayClick(window, true)
-          }
-        ]
-      })
-    })
-
-    menuItems.push(
-      {
-        type: 'separator'
-      },
-      ...defaultTrayMenu()
-    )
-
-    const menu = Menu.buildFromTemplate(menuItems)
-    tray.setContextMenu(menu)
-  }
-
-  function defaultTrayMenu() {
-    return [
-      {
-        label: 'New Window',
-        click: () => createWindow({
-          showWindowNow: true,
-          replaceMainWindow: trayWindows.some(item => item.id === mainWindow.id)
-        })
-      },
-      {
-        label: 'Show All Windows',
-        click: () => {
-          // Use while loop instead of for loop as trayClick modifies the trayWindows array
-          while (trayWindows.length > 0) {
-            trayClick(trayWindows[0])
-          }
-        }
-      },
-      {
-        label: 'Quit',
-        click: handleQuit
-      }
-    ]
-  }
-
-  function destroyTray() {
-    if (!tray) return
-
-    if (process.platform !== 'linux') {
-      tray.destroy()
-      tray = null
-    } else {
-      const menu = Menu.buildFromTemplate(defaultTrayMenu())
-      tray.setContextMenu(menu)
-    }
-  }
-
-  function showHiddenWindows() {
-    trayWindows.forEach(window => {
-      window.minimize()
-    })
-
-    destroyTray()
-    trayWindows = []
-  }
 
   /**
    * @param {string} extension
@@ -925,6 +1531,8 @@ function runApp() {
         return 'text/css'
       case 'js':
         return 'text/javascript'
+      case 'wasm':
+        return 'application/wasm'
       case 'ttf':
         return 'font/ttf'
       case 'woff2':
@@ -943,103 +1551,108 @@ function runApp() {
   }
 
   const htmlFullscreenWindowIds = new Set()
+  // Windows opened while the app runs show right away; see createWindow.
+  let startupWindowsCreated = false
 
   async function createWindow(
     {
       replaceMainWindow = true,
       windowStartupUrl = null,
-      showWindowNow = false,
-      searchQueryText = null
+      windowStartupTitle = null,
+      searchQueryText = null,
+      incognito = false,
+      sessionData = null,
+      loadInactiveTabsOnRestore = false,
+      restoreTabLoadStateOnRestore = false,
+      loadLandingPageOnRestore = false,
+      waitForInitialization = false,
+      startupSettings = null,
+      // For tabs that move here from another window
+      withoutTabs = false,
+      // Hides the window to the tray right away, for playback the app starts on its own
+      startHidden = false
     } = { }) {
+    // Don't wait for a running background refresh to stop. The renderer's own
+    // refresh waits for that before it starts.
+    backgroundSubscriptions.setBackground(false).catch(console.error)
+    const findWindowSetting = key => (
+      startupSettings ? Promise.resolve(startupSettings.get(key) ?? null) : baseHandlers.settings._findOne(key)
+    )
+    const needsBoundsSetting = !(sessionData?.bounds && typeof sessionData.bounds === 'object')
+    const [systemDark, baseThemeSetting, boundsDoc, hideStartupSplashDoc, customTitleBarDoc] = await Promise.all([
+      systemPrefersDark(),
+      // An unreadable theme falls back to the default background below
+      findWindowSetting('baseTheme').catch((error) => {
+        console.error(error)
+        return null
+      }),
+      needsBoundsSetting ? findWindowSetting('bounds') : Promise.resolve(null),
+      findWindowSetting('hideStartupSplash'),
+      findWindowSetting('customTitleBar'),
+    ])
     // Syncing new window background to theme choice.
-    const windowBackground = await baseHandlers.settings._findOne('baseTheme').then((setting) => {
-      if (!setting) {
-        return nativeTheme.shouldUseDarkColors ? '#212121' : '#f1f1f1'
-      }
+    const windowBackground = await themeSource.getWindowBackground(findWindowSetting, systemDark, baseThemeSetting)
 
-      // Determine window color to be shown (shown most prominently during initial app load)
-      // Uses the --bg-color for each corresponding theme
-      switch (setting.value) {
-        case 'dark':
-          return '#212121'
-        case 'light':
-          return '#f1f1f1'
-        case 'black':
-          return '#000000'
-        case 'dracula':
-          return '#282a36'
-        case 'catppuccin-mocha':
-          return '#1e1e2e'
-        case 'pastel-pink':
-          return '#ffd1dc'
-        case 'hot-pink':
-          return '#de1c85'
-        case 'nordic':
-          return '#2b2f3a'
-        case 'solarized-dark':
-          return '#002B36'
-        case 'solarized-light':
-          return '#fdf6e3'
-        case 'gruvbox-dark':
-          return '#282828'
-        case 'gruvbox-light':
-          return '#fbf1c7'
-        case 'catppuccin-frappe':
-          return '#303446'
-        case 'everforest-dark-hard':
-          return '#272e33'
-        case 'everforest-dark-medium':
-          return '#2d353b'
-        case 'everforest-dark-low':
-          return '#333c43'
-        case 'everforest-light-hard':
-          return '#fffbef'
-        case 'everforest-light-medium':
-          return '#fdf6e3'
-        case 'everforest-light-low':
-          return '#f3ead3'
-        case 'catppuccin-latte':
-          return '#eff1f5'
-        case 'system':
-        default:
-          return nativeTheme.shouldUseDarkColors ? '#212121' : '#f1f1f1'
-      }
-    }).catch((error) => {
-      console.error(error)
-      // Default to nativeTheme settings if nothing is found.
-      return nativeTheme.shouldUseDarkColors ? '#212121' : '#f1f1f1'
-    })
+    let savedBounds, savedMaximized
 
-    let savedBounds, savedMaximized, savedFullScreen
-
-    const boundsDoc = await baseHandlers.settings._findOne('bounds')
-    if (typeof boundsDoc?.value === 'object') {
-      const { maximized, fullScreen, ...bounds } = boundsDoc.value
-      const windowVisible = screen.getAllDisplays().some(display => {
+    /**
+     * Check that the saved bounds still lie on one of the currently connected
+     * displays. If a monitor was disconnected since the bounds were saved, we
+     * want to fall back to a default position instead of placing the window
+     * off-screen.
+     * @param {{x: number, y: number, width: number, height: number}} bounds
+     */
+    const boundsOnVisibleDisplay = (bounds) => {
+      return screen.getAllDisplays().some(display => {
         const { x, y, width, height } = display.bounds
         return !(bounds.x > x + width || bounds.x + bounds.width < x || bounds.y > y + height || bounds.y + bounds.height < y)
       })
-
-      if (windowVisible) {
-        savedBounds = bounds
-      }
-
-      savedMaximized = maximized
-      savedFullScreen = fullScreen
     }
 
+    // Prefer this window's own persisted bounds (from its last session) if
+    // available. Otherwise fall back to the legacy app-wide `bounds` setting
+    // so brand-new windows still open where the user last had one.
+    if (sessionData?.bounds && typeof sessionData.bounds === 'object') {
+      const { maximized, fullScreen: _fullScreen, ...bounds } = sessionData.bounds
+      if (boundsOnVisibleDisplay(bounds)) {
+        savedBounds = bounds
+      }
+      savedMaximized = maximized
+    } else if (typeof boundsDoc?.value === 'object') {
+      const { maximized, ...bounds } = boundsDoc.value
+      if (boundsOnVisibleDisplay(bounds)) {
+        savedBounds = bounds
+      }
+      savedMaximized = maximized
+    }
+
+    const hideStartupSplash = settingValue('hideStartupSplash', hideStartupSplashDoc) === true
+    const customTitleBar = settingValue('customTitleBar', customTitleBarDoc) === true
+
     const newWindow = new BrowserWindow({
-      // It will be shown later when ready via `ready-to-show` event
-      show: showWindowNow,
+      // The initial HTML paints a splash before the shared renderer boots.
+      show: false,
       backgroundColor: windowBackground,
-      icon: process.env.NODE_ENV === 'development'
-        ? path.join(__dirname, '../../_icons/iconColor.png')
-        : path.join(__dirname, '../_icons/iconColor.png'),
+      icon: appIcon.getWindowIcon(),
       autoHideMenuBar: true,
+      ...customTitleBar ? customTitleBarWindowOptions(windowBackground, systemDark) : {},
       // useContentSize: true,
       webPreferences: {
-        webSecurity: false,
         backgroundThrottling: false,
+        additionalArguments: [
+          `--startup-background=${windowBackground}`,
+          `--startup-dark=${systemDark}`,
+          `--system-accent-color=${getSystemAccentColor() ?? ''}`,
+          `--hide-startup-splash=${hideStartupSplash}`,
+          `--custom-title-bar=${customTitleBar}`,
+          // The x64 build runs through much slower emulation on Apple silicon and Windows on Arm
+          `--arm64-translation=${app.runningUnderARM64Translation === true}`,
+          `--portable=${isPortableBuild()}`,
+          `--hardware-acceleration-disabled=${disableHardwareAcceleration}`
+        ],
+        preload: process.env.NODE_ENV === 'development'
+          ? path.resolve(__dirname, '../../dist/preload.js')
+          : path.resolve(__dirname, 'preload.js')
       },
       minWidth: 340,
       minHeight: 380,
@@ -1055,106 +1668,55 @@ function runApp() {
             height: 800
           }
     })
-
-    // region Ensure child windows use same options since electron 14
-
-    // https://github.com/electron/electron/blob/14-x-y/docs/api/window-open.md#native-window-example
-    newWindow.webContents.setWindowOpenHandler((details) => {
-      const url = URL.parse(details.url)
-
-      // Only handle valid URLs that came from a FreeTube page
-      if (url !== null && isFreeTubeUrl(newWindow.webContents.getURL())) {
-        if (isFreeTubeUrl(url)) {
-          createWindow({
-            replaceMainWindow: false,
-            showWindowNow: true,
-            windowStartupUrl: details.url
-          })
-        } else if (
-          url.protocol === 'http:' || url.protocol === 'https:' ||
-
-          // Email address on the about page and Autolinker detects and links email addresses
-          url.protocol === 'mailto:' ||
-
-          // Autolinker detects and links phone numbers
-          url.protocol === 'tel:' ||
-
-          // Donation links on the about page
-          (url.protocol === 'bitcoin:' && url.pathname === ABOUT_BITCOIN_ADDRESS)
-        ) {
-          shell.openExternal(details.url)
-        }
-      }
-
-      return { action: 'deny' }
+    // Electron loads its fetch implementation when the first request reaches a
+    // protocol handler. Load it while the renderer process starts instead.
+    Reflect.get(globalThis, 'Request')
+    newWindow.once('show', () => {
+      if (deferredDatastoresStarted) return
+      deferredDatastoresStarted = true
+      // Give the native splash its first frame before parsing the larger stores.
+      setImmediate(() => { baseHandlers.loadDeferredDatastores() })
     })
+    const kdeWindowIdentity = createKdeWindowIdentity(newWindow, monitorsKdeWaylandWindowState)
 
-    // endregion Ensure child windows use same options since electron 14
+    // The single BrowserWindow renderer owns window.open handling through its
+    // TabManager; logical tabs do not create child webContents.
 
-    if (isTrayOnMinimizeSupported) {
-      function manageTray(window, removeWindow = false) {
-        if (tray) {
-          if (!removeWindow) {
-            trayWindows.push(window)
-            createTrayContextMenu()
-          } else if (trayWindows.some(item => item.id === window.id)) {
-            trayClick(window)
-          }
-        } else {
-          const icon = process.env.NODE_ENV === 'development'
-            ? path.join(__dirname, '..', '..', '_icons', 'iconColor.png')
-            : path.join(__dirname, '..', '_icons', 'iconColor.png')
+    // Initialize TabManager for this window
+    const preloadPath = process.env.NODE_ENV === 'development'
+      ? path.resolve(__dirname, '../../dist/preload.js')
+      : path.resolve(__dirname, 'preload.js')
 
-          tray = new Tray(icon)
-
-          tray.setIgnoreDoubleClickEvents(true)
-          tray.setToolTip('FreeTube')
-
-          trayWindows = [window]
-          createTrayContextMenu()
-
-          if (process.platform !== 'linux') {
-            tray.on('click', (event) => {
-              if (trayWindows.length === 1) { trayClick(trayWindows[0]) }
-            })
-          }
-        }
-      }
-
-      newWindow.on('minimize', () => {
-        if (trayOnMinimize) {
-          newWindow.hide()
-          manageTray(newWindow)
-
-          if (newWindow === mainWindow) {
-            // A timer is needed because getFocusedWindow doesn't update until the minimize event ends
-            setTimeout(() => {
-              const newMainWindow = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows().find(window => window.isVisible())
-              if (newMainWindow) { mainWindow = newMainWindow }
-            }, 100)
-          }
-        }
-      })
-
-      newWindow.on('maximize', () => {
-        if (trayOnMinimize) { trayMaximizedWindows[newWindow.id] = true }
-      })
-
-      newWindow.on('unmaximize', () => {
-        if (trayOnMinimize) { delete trayMaximizedWindows[newWindow.id] }
-      })
+    // Sync can give an open window a closed window's session, also while this
+    // window awaited its settings. Two windows saving to one session would
+    // overwrite each other's tabs, so check right before registering this one.
+    if (sessionData?.sessionId != null &&
+      Array.from(TabManager.getAll()).some(manager => manager.sessionId === sessionData.sessionId)) {
+      sessionData = copyTabSessionWithNewIds(sessionData)
     }
+
+    const tabManager = new TabManager(
+      newWindow,
+      ROOT_APP_URL,
+      preloadPath,
+      sessionData?.sessionId,
+      title => newWindow.setTitle(kdeWindowIdentity.formatTitle(title))
+    )
+
+    tray.followWindow(newWindow, {
+      kdeBackend: monitorsKdeWaylandWindowState ? kdeWaylandWindowStateBackend : null,
+      identity: kdeWindowIdentity
+    })
+    newWindow.on('focus', () => { mainWindow = newWindow })
 
     if (replaceMainWindow) {
       mainWindow = newWindow
     }
 
+    reloadCrashedRenderer(newWindow)
+
     if (savedMaximized) {
       newWindow.maximize()
-    }
-
-    if (savedFullScreen) {
-      newWindow.setFullScreen(true)
     }
 
     // If called multiple times
@@ -1163,29 +1725,19 @@ function runApp() {
       setMenu()
     }
 
-    // load root file/url
-    if (windowStartupUrl != null) {
-      newWindow.loadURL(windowStartupUrl)
-    } else {
-      newWindow.loadURL(ROOT_APP_URL)
-    }
-
-    if (typeof searchQueryText === 'string' && searchQueryText.length > 0) {
-      /**
-       * @param {import('electron').IpcMainEvent} event
-       */
-      const searchInputReadyHandler = (event) => {
-        if (isFreeTubeUrl(event.senderFrame.url)) {
-          newWindow.webContents.ipc.off(IpcChannels.SEARCH_INPUT_HANDLING_READY, searchInputReadyHandler)
-
-          event.reply(IpcChannels.UPDATE_SEARCH_INPUT_TEXT, searchQueryText)
-        }
-      }
-
-      newWindow.webContents.ipc.on(IpcChannels.SEARCH_INPUT_HANDLING_READY, searchInputReadyHandler)
-    }
-
+    let startupWindowShown = false
     const showWindow = () => {
+      // A later load/presentation callback must not resurface a window the user
+      // already minimized or hid while its splash was visible.
+      if (newWindow.isDestroyed() || startupWindowShown) return
+      startupWindowShown = true
+      if (startHidden) {
+        tray.hideWindow(newWindow)
+        // Without a tray, it shows without taking the focus
+        if (tray.isHidden(newWindow)) updateBackgroundSubscriptionVisibility()
+        else newWindow.showInactive()
+        return
+      }
       if (newWindow.isVisible()) {
         // only open the dev tools if they aren't already open
         if (process.env.NODE_ENV === 'development' && !newWindow.webContents.isDevToolsOpened()) {
@@ -1194,9 +1746,10 @@ function runApp() {
         return
       }
 
-      if (isTrayOnMinimizeSupported && trayOnMinimize && trayWindows.length > 0) {
-        trayClick(newWindow)
+      if (tray.showsNewWindowsFromTray()) {
+        tray.showWindow(newWindow)
       } else {
+        kdeWindowIdentity.apply()
         newWindow.show()
         newWindow.focus()
       }
@@ -1206,16 +1759,72 @@ function runApp() {
       }
     }
 
-    // The `ready-to-show` event doesn't always fire on wayland.
-    // Use the `did-finish-load` event on the web contents instead as that is similar enough
-    // https://github.com/electron/electron/issues/48859
-
-    if (process.platform === 'linux' && app.commandLine.getSwitchValue('ozone-platform') === 'wayland') {
-      newWindow.webContents.once('did-finish-load', showWindow)
-    } else {
-      // Show when loaded
-      newWindow.once('ready-to-show', showWindow)
+    if (customTitleBar) {
+      setupCustomTitleBar(newWindow)
     }
+
+    newWindow.once('ready-to-show', showWindow)
+    const stopWaitingForSplash = onTrusted(IpcChannels.STARTUP_SPLASH_READY, () => {
+      stopWaitingForSplash()
+      showWindow()
+    }, { ipc: newWindow.webContents.ipc })
+
+    // Initialize tabs - try to restore session or create initial tab
+    const createInitialTabs = async () => {
+      if (withoutTabs) return
+      // Restore tabs from the pre-loaded session data if one was passed in
+      // (the startup flow loads every window's session up-front so that each
+      // window gets its own data).
+      let sessionRestored = false
+      if (!windowStartupUrl) {
+        sessionRestored = await tabManager.restoreFromData(sessionData, {
+          loadInactiveTabs: loadInactiveTabsOnRestore,
+          restoreTabLoadState: restoreTabLoadStateOnRestore,
+          loadLandingPage: loadLandingPageOnRestore
+        })
+      }
+
+      if (!sessionRestored) {
+        // Create initial tab
+        if (windowStartupUrl != null) {
+          tabManager.createTab({ url: windowStartupUrl, title: windowStartupTitle ?? undefined, makeActive: true, isIncognito: incognito })
+        } else {
+          await tabManager.createTabWithPreference({ makeActive: true, ...(incognito && { isIncognito: true }) })
+        }
+      }
+    }
+    const initialTabsCreated = createInitialTabs()
+    // A link opened while these tabs are created waits for them, so the
+    // restored active tab does not take over from the link's tab.
+    tabManager.initialTabsCreated = initialTabsCreated.catch(() => {})
+
+    const initializeTabs = async () => {
+      await initialTabsCreated
+
+      // Load the shared Vue shell exactly once. Logical tab routes are projected
+      // by the renderer after it reconciles the main-owned metadata.
+      await newWindow.loadURL(ROOT_APP_URL)
+      // The shared shell has finished loading and can paint its themed frame.
+      // Do not keep the whole native window hidden while the initial logical
+      // route finishes mounting; that made startup feel substantially slower.
+      showWindow()
+      await tabManager.waitForInitialPresentation()
+      if (typeof searchQueryText === 'string' && searchQueryText.length > 0) {
+        newWindow.webContents.send(IpcChannels.UPDATE_SEARCH_INPUT_TEXT, searchQueryText)
+      }
+    }
+
+    const initialization = initializeTabs()
+    initialization.then(registerProtocolClient, registerProtocolClient)
+    if (!waitForInitialization) {
+      initialization.catch(error => {
+        console.error('Failed to initialize tabs', error)
+        showWindow()
+      })
+    }
+
+    // Renderer presentation readiness above has a bounded timeout, so the
+    // window cannot remain hidden if the initial logical tab fails to mount.
 
     newWindow.on('enter-html-full-screen', () => {
       htmlFullscreenWindowIds.add(newWindow.id)
@@ -1225,27 +1834,116 @@ function runApp() {
       htmlFullscreenWindowIds.delete(newWindow.id)
     })
 
-    newWindow.once('close', async () => {
-      // returns true if the element existed in the set
-      const htmlFullscreen = htmlFullscreenWindowIds.delete(newWindow.id)
+    const videoFullscreen = setupVideoFullscreen(newWindow, htmlFullscreenWindowIds)
 
-      if (BrowserWindow.getAllWindows().length !== 1) {
+    newWindow.on('close', async (event) => {
+      // While the window still shows which streams' tabs the user closed or opened
+      twitchLiveAutoplay.noteDismissals().catch(() => {})
+      if (tray.hideOnCloseIfEnabled(newWindow, tabManager.tabs.size > 0)) {
+        event.preventDefault()
         return
       }
+
+      const wasLastWindow = TabManager.getWindows().length === 1
+
+      if (!isQuitting && !closeConfirmedWindowIds.delete(newWindow.id) &&
+          (wasLastWindow || tabManager.tabs.size > 1)) {
+        event.preventDefault()
+
+        // An explicit tray Close or closing the last tab still quits instead of hiding the window.
+        const hideWithoutPrompt = keepRefreshingInBackground &&
+          !tray.isClosingFromTray(newWindow.id) && tabManager.tabs.size > 0
+        let quitsApp = wasLastWindow
+        let confirmed = quitsApp
+          ? await confirmCloseApp(newWindow, keepRefreshingInBackground, hideWithoutPrompt)
+          : await confirmCloseWindowWithMultipleTabs(newWindow, tabManager.tabs.size)
+        const openWindowCount = TabManager.getWindows()
+          .filter(window => !closingWindowIds.has(window.id)).length
+        if (confirmed && !wasLastWindow && openWindowCount === 1) {
+          confirmed = await confirmCloseApp(newWindow, keepRefreshingInBackground, hideWithoutPrompt)
+          quitsApp = confirmed
+        }
+        if (confirmed && quitsApp) {
+          isQuitConfirmed = true
+          app.quit()
+        } else if (confirmed) {
+          closeConfirmedWindowIds.add(newWindow.id)
+          newWindow.close()
+        } else {
+          tray.cancelClosing(newWindow.id)
+        }
+
+        return
+      }
+
+      if (!isQuitting) {
+        closedWindows.remember(tabManager.getSessionDataForWindowClose())
+      }
+
+      closingWindowIds.add(newWindow.id)
+
+      // A confirmation can remain open while another window closes. Recompute
+      // this after the async prompt so the session decision uses current state.
+      const isLastWindow = TabManager.getWindows()
+        .filter(window => window.id === newWindow.id || !closingWindowIds.has(window.id))
+        .length === 1
+
+      // returns true if the element existed in the set
+      const htmlFullscreen = htmlFullscreenWindowIds.delete(newWindow.id)
 
       const value = {
         ...newWindow.getNormalBounds(),
         maximized: newWindow.isMaximized(),
 
         // Don't save the full screen state if it was triggered by an HTML API e.g. the video player
-        fullScreen: newWindow.isFullScreen() && !htmlFullscreen
+        fullScreen: newWindow.isFullScreen() && !htmlFullscreen && !videoFullscreen.isFullscreenForVideo()
       }
 
-      await baseHandlers.settings._updateBounds(value)
+      // The current window is still part of TabManager.getWindows() at the point the
+      // `close` event fires, so length === 1 means we're closing the last one.
+      // Preserve this window's tab session when:
+      //   - the app is quitting (so every open window comes back on next launch)
+      //   - or this is the last window closing (single-window sessions have
+      //     always been restored historically, keep that behavior)
+      // Otherwise the user manually closed one of several windows and we don't
+      // want it resurrected the next time the app runs.
+      const sessionWrite = isQuitting || isLastWindow
+        ? tabManager._saveSession().catch(err => console.error('Failed to persist tab session on window close', err))
+        : tabManager.clearSession().catch(err => console.error('Failed to clear tab session on window close', err))
+      // Quitting waits for this, so a window closed just before does not come back.
+      windowSessionWrites.add(sessionWrite)
+      await sessionWrite
+      windowSessionWrites.delete(sessionWrite)
+
+      // Keep the legacy single-window `bounds` setting up to date so brand-new
+      // windows (with no saved session of their own) still open at the user's
+      // preferred size/position.
+      if (isLastWindow) {
+        await baseHandlers.settings._updateBounds(value)
+      }
     })
 
+    for (const event of ['show', 'hide', 'minimize', 'restore']) {
+      newWindow.on(event, () => {
+        updateBackgroundSubscriptionVisibility()
+        // backgroundThrottling is disabled, so Chromium may not emit visibilitychange.
+        if (event === 'show' || event === 'restore') {
+          newWindow.webContents.send(IpcChannels.SUBSCRIPTION_BACKGROUND)
+        }
+      })
+    }
+
+    if (startupWindowsCreated) {
+      // A new renderer takes 100 ms or more to paint its splash. Once the app
+      // runs, show the window in its theme's background right away instead.
+      // At launch, the window waits for its splash, so it never opens empty.
+      // Showing emits 'show' synchronously, so this follows its listeners.
+      showWindow()
+    }
+
     newWindow.once('closed', () => {
-      const allWindows = BrowserWindow.getAllWindows()
+      closingWindowIds.delete(newWindow.id)
+      const allWindows = TabManager.getWindows()
       if (allWindows.length !== 0 && newWindow === mainWindow) {
         // Replace mainWindow to avoid accessing `mainWindow.webContents`
         // Which raises "Object has been destroyed" error
@@ -1253,23 +1951,133 @@ function runApp() {
       }
 
       stopPowerSaveBlockerForWindow(newWindow)
+      updateBackgroundSubscriptionVisibility()
+      // The base theme it showed no longer counts for the native theme.
+      if (allWindows.length !== 0) {
+        themeSource.applyShownBaseThemes().catch(error => console.error('Failed to apply the base themes of the open windows', error))
+      }
+      // Closing the last tabs confirmed the quit before closing their window.
+      // Auxiliary windows, such as GPU Internals, would keep window-all-closed from firing.
+      if (allWindows.length === 0 && isQuitConfirmed && !isQuitting) app.quit()
     })
+
+    if (waitForInitialization) {
+      try {
+        await initialization
+      } catch (error) {
+        try {
+          await tabManager.clearSession({
+            preservePersistedSession: typeof sessionData?.sessionId === 'string' &&
+              sessionData.sessionId === tabManager.sessionId
+          })
+        } finally {
+          // Destroy skips the close handler, so a failed partial restore is not
+          // remembered as another recently closed window.
+          if (!newWindow.isDestroyed()) newWindow.destroy()
+        }
+        throw error
+      }
+    }
 
     return newWindow
   }
 
-  ipcMain.on(IpcChannels.APP_READY, (event) => {
-    if (isFreeTubeUrl(event.senderFrame.url)) {
-      if (startupUrl) {
-        mainWindow.webContents.send(IpcChannels.OPEN_URL, startupUrl)
-      }
-      startupUrl = null
+  const {
+    createWindowForOpenUrl,
+    openUrlInWindow,
+    openPendingUrlForReadyWebContents,
+    forgetOpenUrlRenderer,
+    forgetOpenUrlWebContents
+  } = createUrlOpener({ rootAppUrl: ROOT_APP_URL, createWindow, confirmUrl: confirmLocalNetworkLink })
+
+  /**
+   * Asks before opening a link to this computer or the local network, as
+   * other apps and websites can open links in the app.
+   * @param {string} url
+   * @param {BrowserWindow} browserWindow
+   */
+  async function confirmLocalNetworkLink(url, browserWindow) {
+    const isLocal = await pointsToLocalNetwork(url, async hostname => (
+      await session.defaultSession.resolveHost(hostname, { cacheUsage: 'disallowed' })
+    ).endpoints.map(({ address }) => address))
+    if (!isLocal) return true
+    const t = await getMainTranslator()
+    if (browserWindow.isDestroyed()) return false
+    const { response } = await dialog.showMessageBox(browserWindow, {
+      type: 'question',
+      message: t('Video.External Media.Open Local Network Link', { url }),
+      buttons: [t('Cancel'), t('Yes')],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true
+    })
+    return response === 1
+  }
+
+  handleTrusted(IpcChannels.SHARE_LINK, createDesktopShareHandler({
+    platform: process.platform,
+    isTrustedSender: event => event.senderFrame === event.sender.mainFrame && isTrustedSender(event),
+    getWindow: event => BrowserWindow.fromWebContents(event.sender),
+    ShareMenu,
+    loadWindowsShare: () => loadWindowsShare(__dirname, process.env.NODE_ENV === 'development')
+  }), new Error('Invalid share request'))
+
+  const openExternalInBackground = createBackgroundExternalLinkOpener({
+    platform: process.platform,
+    openExternal: (url, options) => shell.openExternal(url, options),
+    loadWindowsNative: () => loadWindowsShare(__dirname, process.env.NODE_ENV === 'development')
+  })
+
+  handleTrusted(IpcChannels.OPEN_EXTERNAL_LINK_IN_BACKGROUND, async (event, url) => {
+    const parsedUrl = typeof url === 'string' ? URL.parse(url) : null
+    if (event.senderFrame !== event.sender.mainFrame || parsedUrl === null || !isExternalBrowserUrl(parsedUrl)) {
+      return
+    }
+    try {
+      await openExternalInBackground(url)
+    } catch (error) {
+      console.error('Failed to open external link in the background:', error)
     }
   })
 
+  handleTrusted(IpcChannels.OPEN_OBSIDIAN_NOTE, async (event, note) => {
+    const uri = getObsidianAppendUri(note)
+    if (event.senderFrame !== event.sender.mainFrame || uri === null) return false
+    try {
+      await shell.openExternal(uri, { activate: false })
+      return true
+    } catch (error) {
+      console.error('Failed to open Obsidian:', error)
+      return false
+    }
+  })
+
+  onTrusted(IpcChannels.APP_READY, openPendingUrlForReadyWebContents)
+
+  setupToastIpc()
+  setupLiveReminderIpc(liveReminderManager)
+
+  setupVideoMetadataCacheIpc({ getConfiguredApiServerUrl })
+  setupRemovedVideosIpc({
+    show: showUrlNotification,
+    getTranslator: getMainTranslator,
+    // System notifications open the page instead of the video, which may be gone
+    getAppUrl: (path, query) => createAppRouteUrl(ROOT_APP_URL, path, query)
+  })
+
+  setupStorageIpc()
+
+  setupSubscriptionAutoRefreshIpc({ backgroundSubscriptions, updateBackgroundSubscriptionVisibility })
+
+  let isRelaunching = false
+
   function relaunch() {
+    // A second request would start a second instance
+    if (isRelaunching) return
+    isRelaunching = true
+
     if (process.env.NODE_ENV === 'development') {
-      app.exit(parseInt(process.env.FREETUBE_RELAUNCH_EXIT_CODE))
+      app.exit(parseInt(process.env.OPENTUBEX_RELAUNCH_EXIT_CODE))
       return
     }
 
@@ -1281,280 +2089,122 @@ function runApp() {
     // executables' paths by checking the environmental variables
     const { env: { APPIMAGE, PORTABLE_EXECUTABLE_FILE } } = process
 
-    if (!APPIMAGE) {
-      // If it's a Windows portable, PORTABLE_EXECUTABLE_FILE will
-      // hold a value.
-      // Otherwise, `process.execPath` should be used instead.
-      app.relaunch({
-        args: process.argv.slice(1),
-        execPath: PORTABLE_EXECUTABLE_FILE || process.execPath
-      })
-    } else {
-      // If it's an AppImage, things must be done the "hard way"
-      // `app.relaunch` doesn't work because of FUSE limitations
-      // Spawn a new process using the APPIMAGE env variable
-      const subprocess = cp.spawn(APPIMAGE, { detached: true, stdio: 'ignore' })
-      subprocess.unref()
+    try {
+      if (!APPIMAGE) {
+        // If it's a Windows portable, PORTABLE_EXECUTABLE_FILE will
+        // hold a value.
+        // Otherwise, `process.execPath` should be used instead.
+        const scheduled = app.relaunch({
+          args: process.argv.slice(1),
+          execPath: PORTABLE_EXECUTABLE_FILE || process.execPath
+        })
+        if (scheduled !== false) relaunchRequested = true
+      } else {
+        // If it's an AppImage, things must be done the "hard way"
+        // `app.relaunch` doesn't work because of FUSE limitations
+        // Spawn a new process using the APPIMAGE env variable
+        const subprocess = cp.spawn(APPIMAGE, { detached: true, stdio: 'ignore' })
+        subprocess.unref()
+      }
+    } catch (error) {
+      // Let a later request try again
+      isRelaunching = false
+      throw error
     }
 
+    isQuitConfirmed = true
     app.quit()
   }
 
-  ipcMain.once(IpcChannels.RELAUNCH_REQUEST, () => {
-    relaunch()
-  })
+  onTrusted(IpcChannels.RELAUNCH_REQUEST, () => relaunch())
+  handleTrusted(IpcChannels.CONFIRM_RESTART, (event) => (
+    confirmRestartWithRunningDownloads(BrowserWindow.fromWebContents(event.sender))
+  ))
 
   nativeTheme.on('updated', () => {
-    const allWindows = BrowserWindow.getAllWindows()
-
-    allWindows.forEach((window) => {
-      if (isFreeTubeUrl(window.webContents.getURL())) {
-        window.webContents.send(IpcChannels.NATIVE_THEME_UPDATE, nativeTheme.shouldUseDarkColors)
-      }
-    })
+    sendToAppWindows(IpcChannels.NATIVE_THEME_UPDATE, nativeTheme.shouldUseDarkColors)
   })
 
-  ipcMain.handle(IpcChannels.GENERATE_PO_TOKEN, (event, videoId, context, initialAttestationData, ytConfig) => {
-    if (isFreeTubeUrl(event.senderFrame.url)) {
+  handleTrusted(IpcChannels.GENERATE_PO_TOKEN, (_event, videoId, context, initialAttestationData, ytConfig) => {
+    if ([videoId, context, initialAttestationData, ytConfig].every(value => typeof value === 'string')) {
       return generatePoToken(videoId, context, initialAttestationData, ytConfig, proxyUrl)
     }
   })
 
-  ipcMain.on(IpcChannels.ENABLE_PROXY, (event, url) => {
-    if (!isFreeTubeUrl(event.senderFrame.url)) {
-      return
-    }
+  handleTrusted(IpcChannels.MINT_PO_TOKEN, (_event, videoId) => (
+    typeof videoId === 'string' ? mintPoTokenFromAttestation(videoId, proxyUrl) : null
+  ), null)
 
-    session.defaultSession.setProxy({
+  // Resolve once requests use the new proxy, so a proxy test cannot reach the
+  // IP check through the previous connection.
+  handleTrusted(IpcChannels.ENABLE_PROXY, async (_event, url) => {
+    proxyUrl = url
+    await session.defaultSession.setProxy({
       proxyRules: url
     })
-    proxyUrl = url
-    session.defaultSession.closeAllConnections()
+    await session.defaultSession.closeAllConnections()
   })
 
-  ipcMain.on(IpcChannels.DISABLE_PROXY, (event) => {
-    if (!isFreeTubeUrl(event.senderFrame.url)) {
-      return
-    }
-
-    session.defaultSession.setProxy({})
+  handleTrusted(IpcChannels.DISABLE_PROXY, async () => {
     proxyUrl = undefined
-    session.defaultSession.closeAllConnections()
+    await session.defaultSession.setProxy({ mode: 'system' })
+    await session.defaultSession.closeAllConnections()
   })
 
-  // #region navigation history
+  setupSystemInfoIpc()
+  setupDiagnosticLogIpc()
+  readSetting('diagnosticLogging').then((value) => {
+    setDiagnosticLogging(value === true)
+  }).catch(error => console.error('Failed to read the diagnostic logging setting', error))
 
-  const NAV_HISTORY_DISPLAY_LIMIT = 15
-  // Math.trunc but with a bitwise OR so that it can be calcuated at build time and the number inlined
-  const HALF_OF_NAV_HISTORY_DISPLAY_LIMIT = (NAV_HISTORY_DISPLAY_LIMIT / 2) | 0
+  // we should switch to getPreferredSystemLanguages at some point and iterate through until we find a supported locale
+  handleTrusted(IpcChannels.GET_SYSTEM_LOCALE, () => app.getSystemLocale())
 
-  ipcMain.handle(IpcChannels.GET_NAVIGATION_HISTORY, ({ senderFrame, sender }) => {
-    if (!isFreeTubeUrl(senderFrame.url)) {
-      return
-    }
+  handleTrusted(IpcChannels.IS_WAYLAND_PLATFORM, () => isWaylandPlatform)
 
-    const activeIndex = sender.navigationHistory.getActiveIndex()
-    const length = sender.navigationHistory.length()
+  handleTrusted(IpcChannels.SUPPORTS_AUTO_PICTURE_IN_PICTURE_MINIMIZE, () => supportsAutoPictureInPictureMinimize)
 
-    let end
-
-    if (activeIndex < HALF_OF_NAV_HISTORY_DISPLAY_LIMIT) {
-      end = Math.min(length - 1, NAV_HISTORY_DISPLAY_LIMIT - 1)
-    } else if (length - activeIndex < HALF_OF_NAV_HISTORY_DISPLAY_LIMIT + 1) {
-      end = length - 1
-    } else {
-      end = activeIndex + HALF_OF_NAV_HISTORY_DISPLAY_LIMIT
-    }
-
-    const dropdownOptions = []
-
-    for (let index = end; index >= Math.max(0, end + 1 - NAV_HISTORY_DISPLAY_LIMIT); --index) {
-      const routeLabel = sender.navigationHistory.getEntryAtIndex(index)?.title
-
-      dropdownOptions.push({
-        label: routeLabel,
-        value: index - activeIndex,
-        active: index === activeIndex
-      })
-    }
-
-    return dropdownOptions
-  })
-
-  // #endregion navigation history
-
-  ipcMain.handle(IpcChannels.GET_SYSTEM_LOCALE, (event) => {
-    if (isFreeTubeUrl(event.senderFrame.url)) {
-      // we should switch to getPreferredSystemLanguages at some point and iterate through until we find a supported locale
-      return app.getSystemLocale()
-    }
-  })
-
-  ipcMain.handle(IpcChannels.IS_WAYLAND_PLATFORM, (event) => {
-    if (isFreeTubeUrl(event.senderFrame.url)) {
-      return app.commandLine.getSwitchValue('ozone-platform') === 'wayland'
-    }
-  })
-
-  /**
-   * @param {import('electron').WebContents} webContents
-   * @param {string | undefined} [currentPath]
-   */
-  async function chooseDefaultFolder(webContents, currentPath) {
-    if (typeof currentPath !== 'string' || currentPath.length === 0) {
-      currentPath = app.getPath('pictures')
-    }
-
-    const dialogOptions = {
-      defaultPath: currentPath,
-      properties: ['openDirectory']
-    }
-
-    let result
-
-    const window = BrowserWindow.fromWebContents(webContents)
-    if (window) {
-      result = await dialog.showOpenDialog(window, dialogOptions)
-    } else {
-      result = await dialog.showOpenDialog(dialogOptions)
-    }
-
-    if (result.canceled) {
-      return
-    }
-
-    const settingId = 'screenshotFolderPath'
-
-    await baseHandlers.settings.upsert(settingId, result.filePaths[0])
-
-    const syncPayload = {
-      event: SyncEvents.GENERAL.UPSERT,
-      data: {
-        _id: settingId,
-        value: result.filePaths[0]
+  onTrusted(IpcChannels.OPEN_PROFILE_DIRECTORY, () => {
+    shell.openPath(app.getPath('userData')).then((error) => {
+      if (error) {
+        console.error(`Unable to open profile directory: ${error}`)
       }
-    }
-
-    BrowserWindow.getAllWindows().forEach((window) => {
-      if (isFreeTubeUrl(window.webContents.getURL())) {
-        window.webContents.send(IpcChannels.SYNC_SETTINGS, syncPayload)
-      }
+    }).catch((error) => {
+      console.error('Unable to open profile directory', error)
     })
-
-    return result.filePaths[0]
-  }
-
-  ipcMain.on(IpcChannels.CHOOSE_DEFAULT_FOLDER, async (event) => {
-    if (!isFreeTubeUrl(event.senderFrame.url)) {
-      return
-    }
-
-    const currentPath = (await baseHandlers.settings._findOne('screenshotFolderPath'))?.value
-
-    await chooseDefaultFolder(event.sender, currentPath)
   })
 
-  ipcMain.handle(IpcChannels.WRITE_TO_DEFAULT_FOLDER, async (event, filename, arrayBuffer) => {
-    if (
-      !isFreeTubeUrl(event.senderFrame.url) ||
-      typeof filename !== 'string' ||
-      !(arrayBuffer instanceof ArrayBuffer)) {
-      return
-    }
+  setupBackupIpc({ createBackupArchive, updateSettingFromMain, checkScheduledBackup })
 
-    const folderPath = (await baseHandlers.settings._findOne('screenshotFolderPath'))?.value
+  setupScreenshotFolderIpc()
+  setupThumbnailSavingIpc()
 
-    let directory
-    if (typeof folderPath === 'string' && folderPath.length > 0) {
-      try {
-        await asyncFs.access(path.normalize(folderPath), fsConstants.W_OK)
-        directory = folderPath
-      } catch {}
-    }
+  setupIpBlockRecoveryIpc({ updateSettingFromMain })
 
-    // if setting is not set or we do not have write access to the folder
-    // prompt the user for a folder
-    // not having write access can happen if the user copies their settings to different machines
-    // or if they revoke a previously permitted folder in flatseal
-    if (directory === undefined) {
-      directory = await chooseDefaultFolder(event.sender)
+  const { stopPowerSaveBlockerForWindow } = setupPowerSaveBlockerIpc()
 
-      if (typeof directory !== 'string' || directory.length === 0) {
-        return false
-      }
-    }
-
-    directory = path.normalize(directory)
-
-    const filePath = path.resolve(directory, filename)
-
-    // Ensure that we are only writing inside of the expected directory
-    // 'path.dirname' does not return trailing slash, remove it from 'directory' path to ensure consistent comparison
-    if (path.dirname(filePath) !== directory.replace(/\/$/, '')) {
-      throw new Error('Invalid save location')
-    }
-
-    try {
-      await asyncFs.mkdir(directory, { recursive: true })
-
-      await asyncFs.writeFile(filePath, new DataView(arrayBuffer))
-    } catch (error) {
-      console.error('WRITE_TO_DEFAULT_FOLDER failed', error)
-      // throw a new error so that we don't expose the real error to the renderer
-      // eslint-disable-next-line preserve-caught-error
-      throw new Error('Failed to save')
-    }
-
-    return true
-  })
-
-  /** @type {Map<number, number>} */
-  const activePowerSaveBlockers = new Map()
-
-  /**
-   * @param {BrowserWindow} window
-   */
-  function stopPowerSaveBlockerForWindow(window) {
-    const powerSaveBlockerId = activePowerSaveBlockers.get(window.id)
-
-    if (typeof powerSaveBlockerId === 'number') {
-      powerSaveBlocker.stop(powerSaveBlockerId)
-
-      activePowerSaveBlockers.delete(window.id)
-    }
-  }
-
-  ipcMain.on(IpcChannels.STOP_POWER_SAVE_BLOCKER, (event) => {
-    if (!isFreeTubeUrl(event.senderFrame.url)) {
+  handleTrusted(IpcChannels.TABS_SET_SHORTCUTS_BLOCKED, (event, blocked) => {
+    if (typeof blocked !== 'boolean') {
       return
     }
 
     const browserWindow = BrowserWindow.fromWebContents(event.sender)
+    if (!browserWindow) return
 
-    if (browserWindow) {
-      stopPowerSaveBlockerForWindow(browserWindow)
+    if (blocked) {
+      appShortcutBlockedWindows.add(browserWindow)
+    } else {
+      appShortcutBlockedWindows.delete(browserWindow)
     }
   })
 
-  ipcMain.on(IpcChannels.START_POWER_SAVE_BLOCKER, (event) => {
-    if (!isFreeTubeUrl(event.senderFrame.url)) {
-      return
-    }
-
+  onTrusted(IpcChannels.RESTORE_CLOSED_WINDOW, (event) => {
     const browserWindow = BrowserWindow.fromWebContents(event.sender)
-
-    if (browserWindow && !activePowerSaveBlockers.has(browserWindow.id)) {
-      const powerSaveBlockerId = powerSaveBlocker.start('prevent-display-sleep')
-
-      activePowerSaveBlockers.set(browserWindow.id, powerSaveBlockerId)
-    }
+    if (!browserWindow || appShortcutBlockedWindows.has(browserWindow)) return
+    reopenClosedWindow()
   })
 
-  ipcMain.on(IpcChannels.CREATE_NEW_WINDOW, (event, path, query, searchQueryText) => {
-    if (!isFreeTubeUrl(event.senderFrame.url)) {
-      return
-    }
-
+  onTrusted(IpcChannels.CREATE_NEW_WINDOW, (event, path, query, searchQueryText, incognito, title) => {
     if (
       typeof path !== 'string' ||
       (query != null && typeof query !== 'object') ||
@@ -1567,117 +2217,90 @@ function runApp() {
       path = `/${path}`
     }
 
-    let windowStartupUrl = `${ROOT_APP_URL}#${path}`
-
-    if (query) {
-      windowStartupUrl += '?' + new URLSearchParams(query).toString()
+    const searchParams = new URLSearchParams()
+    for (const [key, value] of Object.entries(query ?? {})) {
+      if (Array.isArray(value)) {
+        for (const item of value) {
+          if (item !== null && item !== undefined) {
+            searchParams.append(key, String(item))
+          }
+        }
+      } else if (value !== null && value !== undefined) {
+        searchParams.set(key, String(value))
+      }
     }
+    const search = searchParams.toString()
+    const windowStartupUrl = `${ROOT_APP_URL}#${path}${search.length > 0 ? `?${search}` : ''}`
 
+    // A window opened from an incognito tab starts with an incognito tab. The renderer names the tab a
+    // link came from, since another tab may be shown by the time it opens.
     createWindow({
       replaceMainWindow: false,
-      showWindowNow: true,
       windowStartupUrl,
-      searchQueryText
+      windowStartupTitle: typeof title === 'string' && title.trim() !== '' ? title.trim().slice(0, 1000) : null,
+      searchQueryText,
+      incognito: incognito === true || TabManager.getFromWebContents(event.sender)?.isPresentingIncognito() === true
     })
   })
 
-  ipcMain.on(IpcChannels.OPEN_IN_EXTERNAL_PLAYER, handleOpenInExternalPlayer)
-
-  ipcMain.handle(IpcChannels.GET_REPLACE_HTTP_CACHE, (event) => {
-    if (isFreeTubeUrl(event.senderFrame.url)) {
-      return replaceHttpCache
+  handleTrusted(IpcChannels.OPEN_IN_EXTERNAL_PLAYER, async (event, payload) => {
+    try {
+      return await handleOpenInExternalPlayer(event, payload)
+    } catch (error) {
+      console.error('Could not open the external player', error)
+      return null
     }
-  })
+  }, null, { requireFocus: true })
 
-  ipcMain.once(IpcChannels.TOGGLE_REPLACE_HTTP_CACHE, async (event) => {
-    if (!isFreeTubeUrl(event.senderFrame.url)) {
-      return
-    }
+  setupYtDlpIpc({ updateSettingFromMain })
+  handleTrusted(IpcChannels.TWITCH_CHAT_REPLAY_PAGE, handleTwitchChatReplayPage, null)
+  handleTrusted(IpcChannels.TWITCH_SUB_ONLY_VOD, handleTwitchSubOnlyVod, null)
+  handleTrusted(IpcChannels.TWITCH_LIVE_VOD, handleTwitchLiveVod, null)
+  handleTrusted(IpcChannels.TWITCH_AD_FREE_LIVE_PLAYLIST, handleTwitchAdFreeLivePlaylist, null)
 
-    if (replaceHttpCache) {
-      await asyncFs.rm(REPLACE_HTTP_CACHE_PATH)
-    } else {
-      // create an empty file
-      const handle = await asyncFs.open(REPLACE_HTTP_CACHE_PATH, 'w')
-      await handle.close()
-    }
+  handleTrusted(IpcChannels.GET_REPLACE_HTTP_CACHE, () => replaceHttpCache)
 
-    relaunch()
-  })
-
-  ipcMain.handle(IpcChannels.GET_DISABLE_HARDWARE_ACCELERATION, (event) => {
-    if (isFreeTubeUrl(event.senderFrame.url)) {
-      return disableHardwareAcceleration
-    }
-  })
-
-  ipcMain.once(IpcChannels.TOGGLE_DISABLE_HARDWARE_ACCELERATION, async (event) => {
-    if (!isFreeTubeUrl(event.senderFrame.url)) {
-      return
-    }
-
-    if (disableHardwareAcceleration) {
-      await asyncFs.rm(DISABLE_HARDWARE_ACCELERATION_PATH)
-    } else {
-      // create an empty file
-      const handle = await asyncFs.open(DISABLE_HARDWARE_ACCELERATION_PATH, 'w')
-      await handle.close()
-    }
-
-    relaunch()
-  })
-
-  function playerCachePathForKey(key) {
-    // Remove path separators and period characters,
-    // to prevent any files outside of the player_cache directory,
-    // from being read or written
-    const sanitizedKey = `${key}`.replaceAll(/[./\\]/g, '__')
-
-    return path.join(PLAYER_CACHE_PATH, sanitizedKey)
+  /**
+   * Toggles a setting stored as a marker file, which only applies after a restart.
+   * @param {string} channel
+   * @param {boolean} isEnabled
+   * @param {string} markerPath
+   */
+  function onRestartSettingToggle(channel, isEnabled, markerPath) {
+    onTrusted(channel, async () => {
+      try {
+        if (isEnabled) {
+          await asyncFs.rm(markerPath, { force: true })
+        } else {
+          await asyncFs.writeFile(markerPath, '')
+        }
+        relaunch()
+      } catch (error) {
+        console.error(`Failed to toggle ${channel}`, error)
+      }
+    })
   }
 
-  ipcMain.handle(IpcChannels.PLAYER_CACHE_GET, async (event, key) => {
-    if (!isFreeTubeUrl(event.senderFrame.url)) {
-      return
-    }
+  onRestartSettingToggle(IpcChannels.TOGGLE_REPLACE_HTTP_CACHE, replaceHttpCache, REPLACE_HTTP_CACHE_PATH)
 
-    const filePath = playerCachePathForKey(key)
+  handleTrusted(IpcChannels.GET_DISABLE_HARDWARE_ACCELERATION, () => disableHardwareAcceleration)
 
-    try {
-      const contents = await asyncFs.readFile(filePath)
+  onRestartSettingToggle(IpcChannels.TOGGLE_DISABLE_HARDWARE_ACCELERATION, disableHardwareAcceleration, DISABLE_HARDWARE_ACCELERATION_PATH)
 
-      return contents.buffer
-    } catch (e) {
-      // Don't log the error if the file doesn't exist as we'll just fetch it from YouTube
-      // this usually happens when YouTube updates their player JavaScript
-      if (e.code !== 'ENOENT') {
-        console.error(e)
-      }
+  setupPlayerCacheIpc(PLAYER_CACHE_PATH)
 
-      return undefined
-    }
-  })
-
-  ipcMain.handle(IpcChannels.PLAYER_CACHE_SET, async (event, key, value) => {
-    if (!isFreeTubeUrl(event.senderFrame.url)) {
-      return
-    }
-
-    const filePath = playerCachePathForKey(key)
-
-    await asyncFs.mkdir(PLAYER_CACHE_PATH, { recursive: true })
-
-    await asyncFs.writeFile(filePath, new Uint8Array(value))
-  })
+  handleTrusted(IpcChannels.VOICE_OVER_TRANSLATION_REQUEST, (_event, payload) => requestVoiceOverTranslation(payload))
 
   /** @type {Map<number, { url: string, authorization: string }>} */
   const invidiousAuthorizations = new Map()
 
-  ipcMain.on(IpcChannels.SET_INVIDIOUS_AUTHORIZATION, (event, authorization, url) => {
-    if (!isFreeTubeUrl(event.senderFrame.url)) {
-      return
-    }
+  const requestErrors = new RequestErrors()
 
+  handleTrusted(IpcChannels.GET_REQUEST_ERROR, (event, url) => (
+    typeof url === 'string' ? requestErrors.getError(event.sender.id, url) : null
+  ), null)
+
+  onTrusted(IpcChannels.SET_INVIDIOUS_AUTHORIZATION, (event, authorization, url) => {
     if (!authorization) {
       invidiousAuthorizations.delete(event.sender.id)
     } else if (typeof authorization === 'string' && typeof url === 'string') {
@@ -1693,539 +2316,181 @@ function runApp() {
           : 'system')
   }
 
-  // ************************************************* //
-  // DB related IPC calls
-  // *********** //
+  handleTrusted(IpcChannels.READ_CLIPBOARD, () => clipboard.readText())
 
-  // Settings
-  ipcMain.handle(IpcChannels.DB_SETTINGS, async (event, { action, data }) => {
-    if (!isFreeTubeUrl(event.senderFrame.url)) {
-      return
-    }
+  const { loadCustomThemes, getSelectedCustomTheme } = setupCustomThemes({ updateSettingFromMain, refreshThemeSource: () => themeSource.applyShownBaseThemes() })
+  const themeSource = setupThemeSource({ loadCustomThemes, getSelectedCustomTheme })
+  setupCastIpc({ chromecast, fcast, invidiousAuthorizations, getConfiguredApiServerUrl })
 
-    try {
-      switch (action) {
-        case DBActions.GENERAL.FIND:
-          return await baseHandlers.settings.find()
-
-        case DBActions.GENERAL.UPSERT:
-          // This one is only allowed to be changed by the CHOOSE_DEFAULT_FOLDER IPC action
-          // to avoid the "write to default folder" IPC calls being abused to write to arbitrary locations
-          if (data._id === 'screenshotFolderPath') {
-            return null
-          }
-
-          await baseHandlers.settings.upsert(data._id, data.value)
-          syncOtherWindows(
-            IpcChannels.SYNC_SETTINGS,
-            event,
-            { event: SyncEvents.GENERAL.UPSERT, data }
-          )
-          switch (data._id) {
-            // Update app menu on related setting update
-            case 'backendFallback':
-              backendFallback = data.value
-              await setMenu()
-              break
-            case 'backendPreference':
-              backendPreference = data.value
-              await setMenu()
-              break
-            case 'hideTrendingVideos':
-            case 'hidePopularVideos':
-            case 'hidePlaylists':
-              await setMenu()
-              break
-            case 'hideToTrayOnMinimize':
-              if (isTrayOnMinimizeSupported) {
-                trayOnMinimize = data.value
-                if (!trayOnMinimize) { showHiddenWindows() }
-              }
-              break
-            case 'baseTheme':
-              updateThemeSource(data.value)
-              break
-
-            default:
-              // Do nothing for unmatched settings
-          }
-          return null
-
-        default:
-          // eslint-disable-next-line no-throw-literal
-          throw 'invalid settings db action'
-      }
-    } catch (err) {
-      if (typeof err === 'string') throw err
-      else throw err.toString()
+  setupDatastoreIpc({
+    datastoreRequests,
+    onSettingUpserted: applyUpdatedSetting,
+    onSettingDeleted: id => {
+      if (id === 'contextMenuSearchEngines') contextMenu.setSearchEngines(DEFAULT_SEARCH_ENGINES_SETTING)
     }
   })
 
-  // *********** //
-  // History
-  ipcMain.handle(IpcChannels.DB_HISTORY, async (event, { action, data }) => {
-    if (!isFreeTubeUrl(event.senderFrame.url)) {
-      return
-    }
-
-    try {
-      switch (action) {
-        case DBActions.GENERAL.FIND:
-          return await baseHandlers.history.find()
-
-        case DBActions.GENERAL.UPSERT:
-          await baseHandlers.history.upsert(data)
-          syncOtherWindows(
-            IpcChannels.SYNC_HISTORY,
-            event,
-            { event: SyncEvents.GENERAL.UPSERT, data }
-          )
-          return null
-
-        case DBActions.GENERAL.OVERWRITE:
-          await baseHandlers.history.overwrite(data)
-          syncOtherWindows(
-            IpcChannels.SYNC_HISTORY,
-            event,
-            { event: SyncEvents.GENERAL.OVERWRITE, data }
-          )
-          return null
-
-        case DBActions.HISTORY.UPDATE_WATCH_PROGRESS:
-          await baseHandlers.history.updateWatchProgress(data.videoId, data.watchProgress)
-          syncOtherWindows(
-            IpcChannels.SYNC_HISTORY,
-            event,
-            { event: SyncEvents.HISTORY.UPDATE_WATCH_PROGRESS, data }
-          )
-          return null
-
-        case DBActions.HISTORY.UPDATE_PLAYLIST:
-          await baseHandlers.history.updateLastViewedPlaylist(data.videoId, data.lastViewedPlaylistId, data.lastViewedPlaylistType, data.lastViewedPlaylistItemId)
-          syncOtherWindows(
-            IpcChannels.SYNC_HISTORY,
-            event,
-            { event: SyncEvents.HISTORY.UPDATE_PLAYLIST, data }
-          )
-          return null
-
-        case DBActions.HISTORY.UNSET_PLAYLIST_FOR_VIDEOS:
-          await baseHandlers.history.unsetLastViewedPlaylistForVideos(data.videoIds, data.lastViewedPlaylistId)
-          syncOtherWindows(
-            IpcChannels.SYNC_HISTORY,
-            event,
-            { event: SyncEvents.HISTORY.UNSET_PLAYLIST_FOR_VIDEOS, data }
-          )
-          return null
-
-        case DBActions.HISTORY.UNSET_PLAYLISTS:
-          await baseHandlers.history.unsetLastViewedPlaylists(data)
-          syncOtherWindows(
-            IpcChannels.SYNC_HISTORY,
-            event,
-            { event: SyncEvents.HISTORY.UNSET_PLAYLISTS, data }
-          )
-          return null
-
-        case DBActions.GENERAL.DELETE:
-          await baseHandlers.history.delete(data)
-          syncOtherWindows(
-            IpcChannels.SYNC_HISTORY,
-            event,
-            { event: SyncEvents.GENERAL.DELETE, data }
-          )
-          return null
-
-        case DBActions.GENERAL.DELETE_ALL:
-          await baseHandlers.history.deleteAll()
-          syncOtherWindows(
-            IpcChannels.SYNC_HISTORY,
-            event,
-            { event: SyncEvents.GENERAL.DELETE_ALL }
-          )
-          return null
-
-        default:
-          // eslint-disable-next-line no-throw-literal
-          throw 'invalid history db action'
-      }
-    } catch (err) {
-      if (typeof err === 'string') throw err
-      else throw err.toString()
-    }
+  // A window's active profile can show its own settings instead of the saved
+  // ones: its tabs open its landing page, and the native theme follows its
+  // base theme.
+  onTrusted(IpcChannels.APPLY_PROFILE_SETTINGS, (event, profileSettings) => {
+    const tabManager = TabManager.getFromWebContents(event.sender)
+    if (!tabManager) return
+    tabManager.profileSettings = profileSettingsOf(profileSettings, settingId => !SHARED_ONLY_SETTINGS.has(settingId))
+    themeSource.applyShownBaseThemes().catch(error => console.error('Failed to apply the profile base theme', error))
   })
 
-  // *********** //
-  // Profiles
-  ipcMain.handle(IpcChannels.DB_PROFILES, async (event, { action, data }) => {
-    if (!isFreeTubeUrl(event.senderFrame.url)) {
-      return
-    }
-
-    try {
-      switch (action) {
-        case DBActions.GENERAL.CREATE: {
-          const newProfile = await baseHandlers.profiles.create(data)
-          syncOtherWindows(
-            IpcChannels.SYNC_PROFILES,
-            event,
-            { event: SyncEvents.GENERAL.CREATE, data: newProfile }
-          )
-          return newProfile
+  /** @param {{ _id: string, value: any }} data */
+  async function applyUpdatedSetting(data) {
+    switch (data._id) {
+      case 'scheduledBackupEnabled':
+      case 'scheduledBackupInterval':
+      case 'scheduledBackupKeepCount':
+        checkScheduledBackup()
+        break
+      case 'contextMenuSearchEngines':
+        contextMenu.setSearchEngines(data.value)
+        break
+        // Update app menu on related setting update
+      case 'backendFallback':
+        backendFallback = data.value
+        await setMenu()
+        break
+      case 'backendPreference':
+        backendPreference = data.value
+        await setMenu()
+        break
+      case 'keyboardShortcuts':
+        await setMenu()
+        break
+      case 'currentLocale':
+      case 'useAITranslationCompletions':
+        resetMainTranslator()
+        await Promise.all([setMenu(), translateTrayAndDock()])
+        break
+      case 'tabCloseFocus':
+        TabManager.setTabCloseFocus(data.value)
+        break
+      case 'diagnosticLogging':
+        setDiagnosticLogging(data.value === true)
+        break
+      case 'showSkipSilenceButton':
+        TabManager.setShowSkipSilenceButton(data.value)
+        break
+      case 'enableSkipSilenceByDefault':
+        TabManager.setEnableSkipSilenceByDefault(data.value)
+        break
+      case 'useTrayIcon':
+        tray.configure({ useTrayIcon: data.value })
+        tray.updateEnabled()
+        break
+      case 'hideToTrayOnClose':
+      case 'hideToTrayOnMinimize':
+        tray.configure({ [data._id]: data.value })
+        break
+      case 'iconPack':
+        menuIconPack = data.value
+        dockMedia.updateMenus()
+        break
+      case 'showTaskbarMediaButtons':
+        dockMedia.setShowTaskbarMediaButtons(data.value)
+        dockMedia.updateThumbarButtons()
+        break
+      case 'notificationMode':
+      case 'thumbnailPreference':
+      case 'blurThumbnails':
+        notifications.applySetting(data._id, data.value)
+        break
+      case 'baseTheme':
+        await themeSource.applyBaseTheme(data.value)
+        break
+      case 'ytDlpMaxConcurrentDownloads':
+      case 'ytDlpDownloadBandwidthLimit':
+      case 'ytDlpAutomaticDownloadConditions':
+        await refreshYtDlpDownloadQueue()
+        break
+      case 'ytDlpPlaybackCacheMaxEntrySize':
+        try {
+          await applyYtDlpPlaybackCacheSettings()
+        } catch (error) {
+          console.warn('Could not apply the yt-dlp playback cache settings', error)
         }
+        break
 
-        case DBActions.GENERAL.FIND:
-          return await baseHandlers.profiles.find()
-
-        case DBActions.GENERAL.UPSERT:
-          await baseHandlers.profiles.upsert(data)
-          syncOtherWindows(
-            IpcChannels.SYNC_PROFILES,
-            event,
-            { event: SyncEvents.GENERAL.UPSERT, data }
-          )
-          return null
-
-        case DBActions.PROFILES.ADD_CHANNEL:
-          await baseHandlers.profiles.addChannelToProfiles(data.channel, data.profileIds)
-          syncOtherWindows(
-            IpcChannels.SYNC_PROFILES,
-            event,
-            { event: SyncEvents.PROFILES.ADD_CHANNEL, data }
-          )
-          return null
-
-        case DBActions.PROFILES.REMOVE_CHANNEL:
-          await baseHandlers.profiles.removeChannelFromProfiles(data.channelId, data.profileIds)
-          syncOtherWindows(
-            IpcChannels.SYNC_PROFILES,
-            event,
-            { event: SyncEvents.PROFILES.REMOVE_CHANNEL, data }
-          )
-          return null
-
-        case DBActions.GENERAL.DELETE:
-          await baseHandlers.profiles.delete(data)
-          syncOtherWindows(
-            IpcChannels.SYNC_PROFILES,
-            event,
-            { event: SyncEvents.GENERAL.DELETE, data }
-          )
-          return null
-
-        default:
-          // eslint-disable-next-line no-throw-literal
-          throw 'invalid profile db action'
-      }
-    } catch (err) {
-      if (typeof err === 'string') throw err
-      else throw err.toString()
-    }
-  })
-
-  // *********** //
-  // Playlists
-  // ! NOTE: A lot of these actions are currently not used for anything
-  // As such, only the currently used actions have synchronization implemented
-  // The remaining should have it implemented only when playlists
-  // get fully implemented into the app
-  ipcMain.handle(IpcChannels.DB_PLAYLISTS, async (event, { action, data }) => {
-    if (!isFreeTubeUrl(event.senderFrame.url)) {
-      return
-    }
-
-    try {
-      switch (action) {
-        case DBActions.GENERAL.CREATE:
-          await baseHandlers.playlists.create(data)
-          syncOtherWindows(
-            IpcChannels.SYNC_PLAYLISTS,
-            event,
-            { event: SyncEvents.GENERAL.CREATE, data }
-          )
-          return null
-
-        case DBActions.GENERAL.FIND:
-          return await baseHandlers.playlists.find()
-
-        case DBActions.GENERAL.UPSERT:
-          await baseHandlers.playlists.upsert(data)
-          syncOtherWindows(
-            IpcChannels.SYNC_PLAYLISTS,
-            event,
-            { event: SyncEvents.GENERAL.UPSERT, data }
-          )
-          return null
-
-        case DBActions.PLAYLISTS.UPSERT_VIDEO:
-          await baseHandlers.playlists.upsertVideoByPlaylistId(data._id, data.lastUpdatedAt, data.videoData)
-          syncOtherWindows(
-            IpcChannels.SYNC_PLAYLISTS,
-            event,
-            { event: SyncEvents.PLAYLISTS.UPSERT_VIDEO, data }
-          )
-          return null
-
-        case DBActions.PLAYLISTS.UPSERT_VIDEOS:
-          await baseHandlers.playlists.upsertVideosByPlaylistId(data._id, data.lastUpdatedAt, data.videos)
-          syncOtherWindows(
-            IpcChannels.SYNC_PLAYLISTS,
-            event,
-            { event: SyncEvents.PLAYLISTS.UPSERT_VIDEOS, data }
-          )
-          return null
-
-        case DBActions.GENERAL.DELETE:
-          await baseHandlers.playlists.delete(data)
-          syncOtherWindows(
-            IpcChannels.SYNC_PLAYLISTS,
-            event,
-            { event: SyncEvents.GENERAL.DELETE, data }
-          )
-          return null
-
-        case DBActions.PLAYLISTS.DELETE_VIDEO_ID:
-          await baseHandlers.playlists.deleteVideoIdByPlaylistId(data._id, data.lastUpdatedAt, data.videoId, data.playlistItemId)
-          syncOtherWindows(
-            IpcChannels.SYNC_PLAYLISTS,
-            event,
-            { event: SyncEvents.PLAYLISTS.DELETE_VIDEO, data }
-          )
-          return null
-
-        case DBActions.PLAYLISTS.DELETE_VIDEO_IDS:
-          await baseHandlers.playlists.deleteVideoIdsByPlaylistId(data._id, data.lastUpdatedAt, data.playlistItemIds)
-          syncOtherWindows(
-            IpcChannels.SYNC_PLAYLISTS,
-            event,
-            { event: SyncEvents.PLAYLISTS.DELETE_VIDEOS, data }
-          )
-          return null
-
-        case DBActions.PLAYLISTS.DELETE_ALL_VIDEOS:
-          await baseHandlers.playlists.deleteAllVideosByPlaylistId(data)
-          // TODO: Syncing (implement only when it starts being used)
-          // syncOtherWindows(IpcChannels.SYNC_PLAYLISTS, event, { event: '_', data })
-          return null
-
-        case DBActions.GENERAL.DELETE_MULTIPLE:
-          await baseHandlers.playlists.deleteMultiple(data)
-          // TODO: Syncing (implement only when it starts being used)
-          // syncOtherWindows(IpcChannels.SYNC_PLAYLISTS, event, { event: '_', data })
-          return null
-
-        case DBActions.GENERAL.DELETE_ALL:
-          await baseHandlers.playlists.deleteAll()
-          // TODO: Syncing (implement only when it starts being used)
-          // syncOtherWindows(IpcChannels.SYNC_PLAYLISTS, event, { event: '_', data })
-          return null
-
-        default:
-          // eslint-disable-next-line no-throw-literal
-          throw 'invalid playlist db action'
-      }
-    } catch (err) {
-      if (typeof err === 'string') throw err
-      else throw err.toString()
-    }
-  })
-
-  // *********** //
-
-  // ************** //
-  // Search History
-  ipcMain.handle(IpcChannels.DB_SEARCH_HISTORY, async (event, { action, data }) => {
-    if (!isFreeTubeUrl(event.senderFrame.url)) {
-      return
-    }
-
-    try {
-      switch (action) {
-        case DBActions.GENERAL.FIND:
-          return await baseHandlers.searchHistory.find()
-
-        case DBActions.GENERAL.UPSERT:
-          await baseHandlers.searchHistory.upsert(data)
-          syncOtherWindows(
-            IpcChannels.SYNC_SEARCH_HISTORY,
-            event,
-            { event: SyncEvents.GENERAL.UPSERT, data }
-          )
-          return null
-
-        case DBActions.GENERAL.OVERWRITE:
-          await baseHandlers.searchHistory.overwrite(data)
-          syncOtherWindows(
-            IpcChannels.SYNC_SEARCH_HISTORY,
-            event,
-            { event: SyncEvents.GENERAL.OVERWRITE, data }
-          )
-          return null
-
-        case DBActions.GENERAL.DELETE:
-          await baseHandlers.searchHistory.delete(data)
-          syncOtherWindows(
-            IpcChannels.SYNC_SEARCH_HISTORY,
-            event,
-            { event: SyncEvents.GENERAL.DELETE, data }
-          )
-          return null
-
-        case DBActions.GENERAL.DELETE_ALL:
-          await baseHandlers.searchHistory.deleteAll()
-          syncOtherWindows(
-            IpcChannels.SYNC_SEARCH_HISTORY,
-            event,
-            { event: SyncEvents.GENERAL.DELETE_ALL }
-          )
-          return null
-
-        default:
-          // eslint-disable-next-line no-throw-literal
-          throw 'invalid search history db action'
-      }
-    } catch (err) {
-      if (typeof err === 'string') throw err
-      else throw err.toString()
-    }
-  })
-
-  // *********** //
-  // Profiles
-  ipcMain.handle(IpcChannels.DB_SUBSCRIPTION_CACHE, async (event, { action, data }) => {
-    if (!isFreeTubeUrl(event.senderFrame.url)) {
-      return
-    }
-
-    try {
-      switch (action) {
-        case DBActions.GENERAL.FIND:
-          return await baseHandlers.subscriptionCache.find()
-
-        case DBActions.SUBSCRIPTION_CACHE.UPDATE_VIDEOS_BY_CHANNEL:
-          await baseHandlers.subscriptionCache.updateVideosByChannelId(data.channelId, data.entries, data.timestamp)
-          syncOtherWindows(
-            IpcChannels.SYNC_SUBSCRIPTION_CACHE,
-            event,
-            { event: SyncEvents.SUBSCRIPTION_CACHE.UPDATE_VIDEOS_BY_CHANNEL, data }
-          )
-          return null
-
-        case DBActions.SUBSCRIPTION_CACHE.UPDATE_LIVE_STREAMS_BY_CHANNEL:
-          await baseHandlers.subscriptionCache.updateLiveStreamsByChannelId(data.channelId, data.entries, data.timestamp)
-          syncOtherWindows(
-            IpcChannels.SYNC_SUBSCRIPTION_CACHE,
-            event,
-            { event: SyncEvents.SUBSCRIPTION_CACHE.UPDATE_LIVE_STREAMS_BY_CHANNEL, data }
-          )
-          return null
-
-        case DBActions.SUBSCRIPTION_CACHE.UPDATE_SHORTS_BY_CHANNEL:
-          await baseHandlers.subscriptionCache.updateShortsByChannelId(data.channelId, data.entries, data.timestamp)
-          syncOtherWindows(
-            IpcChannels.SYNC_SUBSCRIPTION_CACHE,
-            event,
-            { event: SyncEvents.SUBSCRIPTION_CACHE.UPDATE_SHORTS_BY_CHANNEL, data }
-          )
-          return null
-
-        case DBActions.SUBSCRIPTION_CACHE.UPDATE_SHORTS_WITH_CHANNEL_PAGE_SHORTS_BY_CHANNEL:
-          await baseHandlers.subscriptionCache.updateShortsWithChannelPageShortsByChannelId(data.channelId, data.entries)
-          syncOtherWindows(
-            IpcChannels.SYNC_SUBSCRIPTION_CACHE,
-            event,
-            { event: SyncEvents.SUBSCRIPTION_CACHE.UPDATE_SHORTS_WITH_CHANNEL_PAGE_SHORTS_BY_CHANNEL, data }
-          )
-          return null
-
-        case DBActions.SUBSCRIPTION_CACHE.UPDATE_COMMUNITY_POSTS_BY_CHANNEL:
-          await baseHandlers.subscriptionCache.updateCommunityPostsByChannelId(data.channelId, data.entries, data.timestamp)
-          syncOtherWindows(
-            IpcChannels.SYNC_SUBSCRIPTION_CACHE,
-            event,
-            { event: SyncEvents.SUBSCRIPTION_CACHE.UPDATE_COMMUNITY_POSTS_BY_CHANNEL, data }
-          )
-          return null
-
-        case DBActions.GENERAL.DELETE_MULTIPLE:
-          await baseHandlers.subscriptionCache.deleteMultipleChannels(data)
-          syncOtherWindows(
-            IpcChannels.SYNC_SUBSCRIPTION_CACHE,
-            event,
-            { event: SyncEvents.GENERAL.DELETE_MULTIPLE, data }
-          )
-          return null
-
-        case DBActions.GENERAL.DELETE_ALL:
-          await baseHandlers.subscriptionCache.deleteAll()
-          syncOtherWindows(
-            IpcChannels.SYNC_SUBSCRIPTION_CACHE,
-            event,
-            { event: SyncEvents.GENERAL.DELETE_ALL, data }
-          )
-          return null
-
-        default:
-          // eslint-disable-next-line no-throw-literal
-          throw 'invalid subscriptionCache db action'
-      }
-    } catch (err) {
-      if (typeof err === 'string') throw err
-      else throw err.toString()
-    }
-  })
-
-  // *********** //
-
-  function syncOtherWindows(channel, event, payload) {
-    for (const window of BrowserWindow.getAllWindows()) {
-      if (window.webContents.id !== event.sender.id && isFreeTubeUrl(window.webContents.getURL())) {
-        window.webContents.send(channel, payload)
-      }
+      default:
+      // Do nothing for unmatched settings
     }
   }
 
   // ************************************************* //
 
   let resourcesCleanUpDone = false
+  let resourcesCleanUpPromise = null
+
+  // `before-quit` fires on every platform before any windows start closing.
+  // Confirm app-level quit requests here, then mark the app as quitting so
+  // BrowserWindow close handlers preserve their tab sessions.
+  app.on('before-quit', (event) => {
+    if (!isQuitConfirmed) {
+      event.preventDefault()
+      requestQuit(BrowserWindow.getFocusedWindow() ?? mainWindow)
+      return
+    }
+
+    isQuitting = true
+    stopDlnaCast().catch(error => console.error('Failed to stop DLNA casting', error))
+    chromecast.stop().catch(error => console.error('Failed to stop Google Cast', error))
+    fcast.stop().catch(error => console.error('Failed to stop FCast', error))
+    backgroundSubscriptions.stop()
+    twitchLiveNotifier.stop()
+    // Before the windows close, which closes the streams' tabs too
+    twitchLiveAutoplay.stop()
+    tray.remove()
+  })
 
   app.on('window-all-closed', () => {
+    mainWindow = null
+    tray.forgetHiddenWindows()
+    if (keepRefreshingInBackground && !isQuitting) {
+      tray.ensure()
+      backgroundSubscriptions.setBackground(true).catch(error => console.error(error))
+      return
+    }
+    // macOS keeps the app and its backup schedule running without open windows.
+    if (process.platform === 'darwin' && !isQuitting) return
     // Clean up resources (datastores' compaction + Electron cache and storage data clearing)
     handleQuit()
   })
 
-  if (process.platform === 'darwin') {
-    // `window-all-closed` doesn't fire for Cmd+Q
-    // https://www.electronjs.org/docs/latest/api/app#event-window-all-closed
-    // This is also fired when `app.quit` called
-    // Not using `before-quit` since that one is fired before windows are closed
-    app.on('will-quit', e => {
-      // Let app quit when the cleanup is finished
-
-      if (resourcesCleanUpDone) { return }
-
-      e.preventDefault()
-      cleanUpResources().finally(() => {
-        // Quit AFTER the resources cleanup is finished
-        // Which calls the listener again, which is why we have the variable
-
-        app.quit()
-      })
-    })
-  }
-
-  if (isTrayOnMinimizeSupported) {
-    app.on('before-quit', () => {
-      if (tray) { tray.destroy() }
-    })
-  }
+  // Actual Quit also needs cleanup after the last window closed into background mode.
+  app.on('will-quit', event => {
+    if (resourcesCleanUpDone) return
+    event.preventDefault()
+    cleanUpResources().finally(() => app.quit())
+  })
 
   function handleQuit() {
     cleanUpResources().finally(() => {
       mainWindow = null
-      if (process.platform !== 'darwin') {
+      if (process.platform !== 'darwin' && !isQuitting) {
         app.quit()
       }
+    })
+  }
+
+  /**
+   * @param {import('electron').BrowserWindow | null | undefined} browserWindow
+   */
+  function requestQuit(browserWindow) {
+    confirmCloseApp(browserWindow).then((shouldQuit) => {
+      if (!shouldQuit) {
+        return
+      }
+
+      isQuitConfirmed = true
+      app.quit()
+    }).catch((error) => {
+      console.error('Failed to confirm app quit:', error)
     })
   }
 
@@ -2234,108 +2499,167 @@ function runApp() {
       return
     }
 
-    await Promise.allSettled([
-      baseHandlers.compactAllDatastores(),
-      session.defaultSession.clearCache(),
-      session.defaultSession.clearStorageData({
-        storages: [
-          'appcache',
-          'cookies',
-          'filesystem',
-          'indexdb',
-          'shadercache',
-          'websql',
-          'serviceworkers',
-          'cachestorage'
-        ]
-      })
-    ])
+    resourcesCleanUpPromise ??= (async () => {
+      clearInterval(scheduledBackupTimer)
+      await scheduledBackups.stop().catch(error => console.error('Could not finish scheduled backup', error))
+      await Promise.all(windowSessionWrites)
 
-    resourcesCleanUpDone = true
+      await Promise.allSettled([
+        tray.settled(),
+        appIcon.flush(),
+        closedWindows.settled(),
+        pictureInPicture.close(),
+        watchQueues.settled(),
+        baseHandlers.compactAllDatastores(),
+        shutdownYtDlpDownloads(),
+        // Uploads are saved as notified before an original title lookup, so a
+        // quit during the lookup would otherwise lose their alerts.
+        uploadNotifier.settle(),
+        twitchLiveAutoplay.stop(),
+        session.defaultSession.clearCache(),
+        // The app's own file system keeps the translation models it downloaded.
+        session.defaultSession.clearData({ dataTypes: ['fileSystems'], excludeOrigins: [ROOT_APP_ORIGIN] }),
+        session.defaultSession.clearStorageData({
+          storages: [
+            'appcache',
+            'cookies',
+            'indexdb',
+            'shadercache',
+            'websql',
+            'serviceworkers',
+            'cachestorage'
+          ]
+        })
+      ])
+
+      resourcesCleanUpDone = true
+    })()
+    return resourcesCleanUpPromise
   }
 
   // MacOS event
   // https://www.electronjs.org/docs/latest/api/app#event-activate-macos
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
+  app.on('activate', (_event, hasVisibleWindows) => {
+    if (TabManager.getWindows().length === 0) {
       createWindow()
+    } else if (!hasVisibleWindows) {
+      // Windows hidden to the tray or kept for background refreshes come back from the Dock.
+      tray.showHiddenWindows()
     }
   })
 
   /*
-   * Callback when processing a freetube:// link (macOS)
+   * Callback when processing an opentubex:// link (macOS)
    */
   app.on('open-url', async (event, url) => {
     event.preventDefault()
+    if (sendSyncServerOidcCallback([url])) return
 
-    const newStartupUrl = baseUrl(url)
+    // Like links from the command line, only web links may open, not internal app routes
+    const newStartupUrl = getNormalizedLinkArg(url)
+    if (!newStartupUrl) return
     if (!(mainWindow && mainWindow.webContents)) {
       startupUrl = newStartupUrl
-      if (app.isReady()) await createWindow()
+      if (app.isReady()) {
+        await createWindowForOpenUrl(startupUrl, {
+          reuseEmptyRootTab: true
+        })
+        startupUrl = null
+      }
       return
     }
 
-    const openDeepLinksInNewWindow = (await baseHandlers.settings._findOne('openDeepLinksInNewWindow'))?.value
+    const openDeepLinksInNewWindow = await readSetting('openDeepLinksInNewWindow')
     if (!openDeepLinksInNewWindow) {
       if (mainWindow.isMinimized()) mainWindow.restore()
       mainWindow.focus()
-      mainWindow.webContents.send(IpcChannels.OPEN_URL, newStartupUrl)
+      openUrlInWindow(mainWindow, newStartupUrl)
       return
     }
 
-    const newWindow = await createWindow({
+    await createWindowForOpenUrl(newStartupUrl, {
       replaceMainWindow: false,
-      showWindowNow: true,
+      reuseEmptyRootTab: true
     })
-
-    /**
-     * @param {import('electron').IpcMainEvent} event
-     */
-    const readyHandler = (event) => {
-      if (isFreeTubeUrl(event.senderFrame.url)) {
-        newWindow.webContents.ipc.off(IpcChannels.APP_READY, readyHandler)
-
-        event.reply(IpcChannels.OPEN_URL, newStartupUrl)
-      }
-    }
-
-    newWindow.webContents.ipc.on(IpcChannels.APP_READY, readyHandler)
   })
 
+  const realtimeAudio = process.platform === 'linux'
+    ? createRealtimeAudio({
+        getAudioServicePids: () => app.getAppMetrics()
+          .filter(metric => metric.serviceName === 'audio.mojom.AudioService')
+          .map(metric => metric.pid)
+      })
+    : null
+
   app.on('web-contents-created', (_, webContents) => {
+    if (realtimeAudio) {
+      let audiblePid = 0
+      webContents.on('audio-state-changed', ({ audible }) => {
+        if (audiblePid) realtimeAudio.setAudible(audiblePid, false)
+        audiblePid = audible ? webContents.getOSProcessId() : 0
+        if (audiblePid) realtimeAudio.setAudible(audiblePid, true)
+      })
+      webContents.once('destroyed', () => {
+        if (audiblePid) realtimeAudio.setAudible(audiblePid, false)
+      })
+    }
+
+    // When a main-frame document starts loading, the previous renderer is gone.
+    // Drop its readiness entry so sendOpenUrlToWebContents queues messages until
+    // the new renderer signals APP_READY again, instead of delivering to a
+    // renderer that has not registered its OPEN_URL listener yet.
+    // Blocked navigations to other documents keep the previous renderer.
+    webContents.on('did-start-navigation', (_event, url, isInPlace, isMainFrame) => {
+      if (isMainFrame && !isInPlace && isOpenTubeXUrl(url)) {
+        forgetOpenUrlRenderer(webContents.id)
+        const browserWindow = BrowserWindow.fromWebContents(webContents)
+        if (browserWindow) {
+          appShortcutBlockedWindows.delete(browserWindow)
+        }
+      }
+    })
+
     webContents.once('destroyed', () => {
+      contextMenu.forgetWebContents(webContents.id)
+      forgetOpenUrlWebContents(webContents.id)
       invidiousAuthorizations.delete(webContents.id)
     })
   })
 
   /*
    * Check if an argument was passed and send it over to the GUI (Linux / Windows).
-   * Remove freetube:// protocol if present
+   * Remove app protocol if present
    */
   const url = getLinkUrl(process.argv)
   if (url) {
     startupUrl = url
   }
 
-  function baseUrl(arg) {
-    let newArg = arg.replace('freetube://', '')
-    // add support for authority free url
-      .replace('freetube:', '')
-
-    // fix for Qt URL, like `freetube://https//www.youtube.com/watch?v=...`
-    // For details see https://github.com/FreeTubeApp/FreeTube/pull/3119
-    if (newArg.startsWith('https') && newArg.charAt(5) !== ':') {
-      newArg = 'https:' + newArg.substring(5)
+  /**
+   * Hands a sync server OIDC callback to the app's renderers. Each ignores it
+   * unless it started the sign-in, so a cold start, which no window could have started,
+   * needs no handling: getLinkUrl skips the link.
+   * @param {string[]} args
+   * @returns {boolean} whether the arguments contained a callback
+   */
+  function sendSyncServerOidcCallback(args) {
+    const url = args.find(isSyncServerOidcCallbackUrl)
+    if (!url) return false
+    // Tabs run in their own renderers. Only app pages may receive the token.
+    for (const contents of electronWebContents.getAllWebContents()) {
+      if (!contents.isDestroyed() && isOpenTubeXUrl(contents.getURL())) {
+        contents.send(IpcChannels.SYNC_SERVER_OIDC_CALLBACK, url)
+      }
     }
-    return newArg
-  }
-
-  function getLinkUrl(argv) {
-    if (argv.length > 1) {
-      return baseUrl(argv[argv.length - 1])
-    } else {
-      return null
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (tray.isHidden(mainWindow)) {
+        tray.showWindow(mainWindow)
+      } else if (mainWindow.isMinimized()) {
+        mainWindow.restore()
+      }
+      mainWindow.focus()
     }
+    return true
   }
 
   /*
@@ -2358,59 +2682,94 @@ function runApp() {
    */
 
   function navigateTo(path, browserWindow) {
-    if (browserWindow == null || !isFreeTubeUrl(browserWindow.webContents.getURL())) {
+    if (browserWindow == null || !isOpenTubeXUrl(browserWindow.webContents.getURL())) {
       return
     }
 
-    browserWindow.webContents.send(IpcChannels.CHANGE_VIEW, path)
+    const tabManager = TabManager.getForWindow(browserWindow.id)
+    browserWindow.webContents.send(IpcChannels.CHANGE_VIEW, tabManager?.activeTabId
+      ? { tabId: tabManager.activeTabId, route: path }
+      : path)
   }
 
-  async function handleZoom(browserWindow, action) {
-    if (browserWindow == null || !isFreeTubeUrl(browserWindow.webContents.getURL())) {
+  /**
+   * @param {BrowserWindow | undefined} browserWindow
+   * @param {'downloads' | 'profile' | null} view
+   * @param {boolean} [toggle]
+   */
+  function showSettingsWindow(browserWindow, view, toggle = false) {
+    if (browserWindow != null && isOpenTubeXUrl(browserWindow.webContents.getURL())) {
+      browserWindow.webContents.send(IpcChannels.SHOW_SETTINGS_WINDOW, { view, toggle })
+    }
+  }
+
+  async function translateTrayAndDock() {
+    const t = await getMainTranslator()
+    tray.setTranslator(t)
+    dockMedia.translate(t)
+  }
+
+  // Zoom steps build on each other, so presses in quick succession all count.
+  let zoomUpdate = Promise.resolve()
+
+  /**
+   * Zooms through the UI Scale setting, so the settings show the zoom and it
+   * applies to every window.
+   * @param {BrowserWindow | undefined} browserWindow
+   * @param {'in' | 'out' | 'reset'} action
+   */
+  function handleZoom(browserWindow, action) {
+    if (
+      browserWindow == null ||
+      appShortcutBlockedWindows.has(browserWindow) ||
+      !isOpenTubeXUrl(browserWindow.webContents.getURL())
+    ) {
       return
     }
 
-    const currentPercent = Math.round(browserWindow.webContents.getZoomFactor() * 100)
+    zoomUpdate = zoomUpdate.then(async () => {
+      const saved = await readSetting('uiScale')
+      const currentPercent = typeof saved === 'number' ? saved : settingDefault('uiScale')
 
-    let percent
-    switch (action) {
-      case 'in':
-        percent = Math.min(UI_SCALE.MAX, currentPercent + UI_SCALE.STEP)
-        break
-      case 'out':
-        percent = Math.max(UI_SCALE.MIN, currentPercent - UI_SCALE.STEP)
-        break
-      case 'reset':
-        percent = 100
-        break
-      default:
-        return
-    }
-
-    const settingId = 'uiScale'
-
-    await baseHandlers.settings.upsert(settingId, percent)
-
-    const syncPayload = {
-      event: SyncEvents.GENERAL.UPSERT,
-      data: {
-        _id: settingId,
-        value: percent
+      let percent
+      switch (action) {
+        case 'in':
+          percent = Math.min(UI_SCALE.MAX, currentPercent + UI_SCALE.STEP)
+          break
+        case 'out':
+          percent = Math.max(UI_SCALE.MIN, currentPercent - UI_SCALE.STEP)
+          break
+        default:
+          percent = 100
       }
-    }
 
-    BrowserWindow.getAllWindows().forEach((window) => {
-      if (isFreeTubeUrl(window.webContents.getURL())) {
-        window.webContents.send(IpcChannels.SYNC_SETTINGS, syncPayload)
-      }
+      await updateSettingFromMain('uiScale', percent)
+    }).catch((error) => {
+      console.error('Failed to update the UI scale', error)
     })
   }
 
   async function setMenu() {
-    const sidenavSettings = baseHandlers.settings._findSidenavSettings()
-    const hideTrendingVideos = (await sidenavSettings.hideTrendingVideos)?.value
-    const hidePopularVideos = (await sidenavSettings.hidePopularVideos)?.value
-    const hidePlaylists = (await sidenavSettings.hidePlaylists)?.value
+    const t = await getMainTranslator()
+    // The app has no other menu to fall back on, so a failed read uses the default shortcuts.
+    const keyboardShortcutsSetting = await readSetting('keyboardShortcuts').catch((error) => {
+      console.error('Could not read the keyboard shortcuts for the menu', error)
+      return undefined
+    })
+    const keyboardShortcuts = getConfiguredKeyboardShortcuts(keyboardShortcutsSetting)
+    const reloadTabs = (_menuItem, browserWindow) => {
+      if (browserWindow && !appShortcutBlockedWindows.has(browserWindow)) {
+        const tabManager = TabManager.getForWindow(browserWindow.id)
+        if (tabManager) {
+          const tabIds = tabManager.selectedTabIds.length > 1
+            ? tabManager.selectedTabIds
+            : [tabManager.activeTabId]
+          for (const tabId of tabIds) {
+            tabManager.requestReload(tabId)
+          }
+        }
+      }
+    }
 
     const template = [
       ...process.platform === 'darwin'
@@ -2418,74 +2777,92 @@ function runApp() {
             {
               label: app.getName(),
               submenu: [
-                { role: 'about' },
+                { role: 'about', label: t('App Menu.About App', { appName: app.getName() }) },
                 { type: 'separator' },
-                { role: 'services' },
+                { role: 'services', label: t('App Menu.Services') },
                 { type: 'separator' },
-                { role: 'hide' },
-                { role: 'hideothers' },
-                { role: 'unhide' },
+                { role: 'hide', label: t('App Menu.Hide App', { appName: app.getName() }) },
+                { role: 'hideothers', label: t('App Menu.Hide Others') },
+                { role: 'unhide', label: t('App Menu.Show All') },
                 { type: 'separator' },
-                { role: 'quit' }
+                { role: 'quit', label: t('App Menu.Quit App', { appName: app.getName() }) }
               ]
             }
           ]
         : [],
       {
-        label: 'File',
+        label: t('File'),
         submenu: [
           {
-            label: 'New Window',
-            accelerator: 'CmdOrCtrl+N',
-            click: (_menuItem, _browserWindow, _event) => {
-              createWindow({
-                replaceMainWindow: false,
-                showWindowNow: true
-              })
+            label: t('New Window'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.NEW_WINDOW),
+            click: (_menuItem, browserWindow, _event) => {
+              if (browserWindow && appShortcutBlockedWindows.has(browserWindow)) { return }
+              const incognito = browserWindow ? TabManager.getForWindow(browserWindow.id)?.isPresentingIncognito() === true : false
+              createWindow({ replaceMainWindow: false, incognito })
             },
             type: 'normal'
+          },
+          {
+            label: t('App Menu.Reopen Closed Window'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.RESTORE_CLOSED_WINDOW),
+            click: (_menuItem, browserWindow) => {
+              if (browserWindow && appShortcutBlockedWindows.has(browserWindow)) return
+              reopenClosedWindow()
+            }
           },
           { type: 'separator' },
           {
-            label: 'Preferences',
-            accelerator: 'CmdOrCtrl+,',
+            label: t('Preferences'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.NAVIGATE_TO_SETTINGS),
             click: (_menuItem, browserWindow, _event) => {
-              navigateTo('/settings', browserWindow)
+              if (browserWindow && appShortcutBlockedWindows.has(browserWindow)) { return }
+              showSettingsWindow(browserWindow, null, true)
             },
             type: 'normal'
           },
           { type: 'separator' },
-          { role: 'quit' }
+          { role: 'quit', label: t('Quit') }
         ]
       },
       {
-        label: 'Edit',
+        label: t('Edit'),
         submenu: [
-          { role: 'cut' },
+          { role: 'cut', label: t('Cut') },
           {
             role: 'copy',
+            label: t('Copy'),
             accelerator: 'CmdOrCtrl+C',
             selector: 'copy:'
           },
           {
             role: 'paste',
+            label: t('Paste'),
             accelerator: 'CmdOrCtrl+V',
             selector: 'paste:'
           },
-          { role: 'pasteandmatchstyle' },
-          { role: 'delete' },
-          { role: 'selectall' }
+          { role: 'pasteandmatchstyle', label: t('App Menu.Paste and Match Style') },
+          { role: 'delete', label: t('Delete') },
+          { role: 'selectall', label: t('Select all') }
         ]
       },
       {
-        label: 'View',
+        label: t('App Menu.View'),
         submenu: [
-          { role: 'toggledevtools' },
-          { role: 'toggledevtools', accelerator: 'f12', visible: false },
           {
-            label: 'Enter Inspect Element Mode',
-            accelerator: 'CmdOrCtrl+Shift+C',
+            label: t('Toggle Developer Tools'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.TOGGLE_DEVTOOLS),
+            click: (_menuItem, browserWindow) => {
+              if (browserWindow && appShortcutBlockedWindows.has(browserWindow)) { return }
+              browserWindow?.webContents.toggleDevTools()
+            }
+          },
+          {
+            label: t('App Menu.Enter Inspect Element Mode'),
+            accelerator: 'CmdOrCtrl+Shift+Alt+C',
             click: (_, window) => {
+              // macOS keeps the menu without any window
+              if (!window || appShortcutBlockedWindows.has(window)) { return }
               if (window.webContents.isDevToolsOpened()) {
                 window.devToolsWebContents.executeJavaScript('DevToolsAPI.enterInspectElementMode()')
               } else {
@@ -2497,7 +2874,7 @@ function runApp() {
             }
           },
           {
-            label: 'GPU Internals (chrome://gpu)',
+            label: t('App Menu.GPU Internals'),
             click() {
               const gpuWindow = new BrowserWindow({
                 show: true,
@@ -2511,104 +2888,73 @@ function runApp() {
           },
           { type: 'separator' },
           {
-            label: 'Reset Zoom',
-            accelerator: 'CmdOrCtrl+0',
-            click: async (_menuItem, browserWindow, _event) => {
-              await handleZoom(browserWindow, 'reset')
-            }
+            label: t('Actual size'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.RESET_ZOOM),
+            click: (_menuItem, browserWindow) => handleZoom(browserWindow, 'reset')
           },
           {
-            label: 'Reset Zoom',
-            accelerator: 'CmdOrCtrl+num0',
-            visible: false,
-            click: async (_menuItem, browserWindow, _event) => {
-              await handleZoom(browserWindow, 'reset')
-            }
+            label: t('Zoom in'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.ZOOM_IN),
+            click: (_menuItem, browserWindow) => handleZoom(browserWindow, 'in')
           },
           {
-            label: 'Zoom In',
-            accelerator: 'CmdOrCtrl+Plus',
-            click: async (_menuItem, browserWindow, _event) => {
-              await handleZoom(browserWindow, 'in')
-            }
+            label: t('Zoom out'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.ZOOM_OUT),
+            click: (_menuItem, browserWindow) => handleZoom(browserWindow, 'out')
           },
+          { type: 'separator' },
           {
-            label: 'Zoom In',
-            accelerator: 'CmdOrCtrl+=',
-            visible: false,
-            click: async (_menuItem, browserWindow, _event) => {
-              await handleZoom(browserWindow, 'in')
-            }
-          },
-          {
-            label: 'Zoom In',
-            accelerator: 'CmdOrCtrl+numadd',
-            visible: false,
-            click: async (_menuItem, browserWindow, _event) => {
-              await handleZoom(browserWindow, 'in')
-            }
-          },
-          {
-            label: 'Zoom Out',
-            accelerator: 'CmdOrCtrl+-',
-            click: async (_menuItem, browserWindow, _event) => {
-              await handleZoom(browserWindow, 'out')
-            }
-          },
-          {
-            label: 'Zoom Out',
-            accelerator: 'CmdOrCtrl+numsub',
-            visible: false,
-            click: async (_menuItem, browserWindow, _event) => {
-              await handleZoom(browserWindow, 'out')
+            label: t('Toggle fullscreen'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.FULLSCREEN),
+            click: (_menuItem, browserWindow) => {
+              if (browserWindow && appShortcutBlockedWindows.has(browserWindow)) { return }
+              browserWindow?.setFullScreen(!browserWindow.isFullScreen())
             }
           },
           { type: 'separator' },
-          { role: 'togglefullscreen' },
-          { type: 'separator' },
           {
-            label: 'Back',
-            accelerator: 'Alt+Left',
+            label: t('Back'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.HISTORY_BACKWARD),
             click: (_menuItem, browserWindow, _event) => {
-              if (browserWindow == null) { return }
+              if (browserWindow == null || appShortcutBlockedWindows.has(browserWindow)) { return }
 
-              browserWindow.webContents.navigationHistory.goBack()
+              TabManager.getForWindow(browserWindow.id)?.navigateHistory(-1)
             },
             type: 'normal',
           },
           ...(process.platform === 'darwin'
             ? [
                 {
-                  label: 'Back',
-                  accelerator: KeyboardShortcuts.APP.GENERAL.HISTORY_BACKWARD_ALT_MAC,
+                  label: t('Back'),
+                  accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.HISTORY_BACKWARD_ALT_MAC),
                   click: (_menuItem, browserWindow, _event) => {
-                    if (browserWindow == null) { return }
+                    if (browserWindow == null || appShortcutBlockedWindows.has(browserWindow)) { return }
 
-                    browserWindow.webContents.navigationHistory.goBack()
+                    TabManager.getForWindow(browserWindow.id)?.navigateHistory(-1)
                   },
                   visible: false,
                 },
               ]
             : []),
           {
-            label: 'Forward',
-            accelerator: 'Alt+Right',
+            label: t('Forward'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.HISTORY_FORWARD),
             click: (_menuItem, browserWindow, _event) => {
-              if (browserWindow == null) { return }
+              if (browserWindow == null || appShortcutBlockedWindows.has(browserWindow)) { return }
 
-              browserWindow.webContents.navigationHistory.goForward()
+              TabManager.getForWindow(browserWindow.id)?.navigateHistory(1)
             },
             type: 'normal',
           },
           ...(process.platform === 'darwin'
             ? [
                 {
-                  label: 'Forward',
-                  accelerator: KeyboardShortcuts.APP.GENERAL.HISTORY_FORWARD_ALT_MAC,
+                  label: t('Forward'),
+                  accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.HISTORY_FORWARD_ALT_MAC),
                   click: (_menuItem, browserWindow, _event) => {
-                    if (browserWindow == null) { return }
+                    if (browserWindow == null || appShortcutBlockedWindows.has(browserWindow)) { return }
 
-                    browserWindow.webContents.navigationHistory.goForward()
+                    TabManager.getForWindow(browserWindow.id)?.navigateHistory(1)
                   },
                   visible: false,
                 },
@@ -2617,74 +2963,215 @@ function runApp() {
         ]
       },
       {
-        label: 'Navigate',
+        label: t('App Menu.Navigate'),
         submenu: [
           {
-            label: 'Subscriptions',
+            label: t('Home Page.Home'),
+            click: (_menuItem, browserWindow, _event) => {
+              navigateTo('/home', browserWindow)
+            },
+            type: 'normal'
+          },
+          {
+            label: t('Subscriptions.Subscriptions'),
             click: (_menuItem, browserWindow, _event) => {
               navigateTo('/subscriptions', browserWindow)
             },
             type: 'normal'
           },
           {
-            label: 'Channels',
+            label: t('Channels.Channels'),
             click: (_menuItem, browserWindow, _event) => {
               navigateTo('/subscribedchannels', browserWindow)
             },
             type: 'normal'
           },
-          (!hideTrendingVideos && (backendFallback || backendPreference === 'local')) && {
-            label: 'Trending',
+          (backendFallback || backendPreference === 'local') && {
+            label: t('Trending.Trending'),
             click: (_menuItem, browserWindow, _event) => {
               navigateTo('/trending', browserWindow)
             },
             type: 'normal'
           },
-          (!hidePopularVideos && (backendFallback || backendPreference === 'invidious')) && {
-            label: 'Most Popular',
+          (backendFallback || usesInvidiousApi(backendPreference)) && {
+            label: t('Most Popular'),
             click: (_menuItem, browserWindow, _event) => {
               navigateTo('/popular', browserWindow)
             },
             type: 'normal'
           },
-          !hidePlaylists && {
-            label: 'Playlists',
+          {
+            label: t('Playlists'),
             click: (_menuItem, browserWindow, _event) => {
               navigateTo('/userplaylists', browserWindow)
             },
             type: 'normal'
           },
           {
-            label: 'History',
-            // MacOS: Command + Y
-            // Other OS: Ctrl + H
-            accelerator: process.platform === 'darwin' ? 'Cmd+Y' : 'Ctrl+H',
+            label: t('Settings.Download Settings.Download Settings'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.NAVIGATE_TO_DOWNLOADS),
             click: (_menuItem, browserWindow, _event) => {
+              if (browserWindow && appShortcutBlockedWindows.has(browserWindow)) { return }
+              showSettingsWindow(browserWindow, 'downloads')
+            },
+            type: 'normal'
+          },
+          {
+            label: t('History.History'),
+            accelerator: getElectronAccelerator(process.platform === 'darwin'
+              ? keyboardShortcuts.APP.GENERAL.NAVIGATE_TO_HISTORY_MAC
+              : keyboardShortcuts.APP.GENERAL.NAVIGATE_TO_HISTORY),
+            click: (_menuItem, browserWindow, _event) => {
+              if (browserWindow && appShortcutBlockedWindows.has(browserWindow)) { return }
               navigateTo('/history', browserWindow)
             },
             type: 'normal'
           },
           {
-            label: 'Profile Manager',
+            label: t('Profile.Profile Manager'),
             click: (_menuItem, browserWindow, _event) => {
-              navigateTo('/settings/profile/', browserWindow)
+              showSettingsWindow(browserWindow, 'profile')
             },
             type: 'normal'
           },
         ].filter((v) => v !== false),
       },
       {
-        role: 'window',
+        label: t('Settings.Theme Settings.Sections.Tabs'),
         submenu: [
-          { role: 'minimize' },
-          { role: 'close' }
+          {
+            label: t('New Tab'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.NEW_TAB),
+            click: (_menuItem, browserWindow) => {
+              if (browserWindow && !appShortcutBlockedWindows.has(browserWindow)) {
+                const tabManager = TabManager.getForWindow(browserWindow.id)
+                if (tabManager) {
+                  tabManager.createTabWithPreference({ makeActive: true }).catch(error => {
+                    console.error('Failed to create a new tab from the app menu:', error)
+                  })
+                }
+              }
+            }
+          },
+          {
+            label: t('New Incognito Tab'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.NEW_INCOGNITO_TAB),
+            click: (_menuItem, browserWindow) => {
+              if (browserWindow && !appShortcutBlockedWindows.has(browserWindow)) {
+                TabManager.getForWindow(browserWindow.id)?.createTabWithPreference({ makeActive: true, isIncognito: true }).catch(error => {
+                  console.error('Failed to create an incognito tab from the app menu:', error)
+                })
+              }
+            }
+          },
+          {
+            label: t('Close Tab'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.CLOSE_TAB),
+            click: async (_menuItem, browserWindow) => {
+              if (browserWindow && !appShortcutBlockedWindows.has(browserWindow)) {
+                const tabManager = TabManager.getForWindow(browserWindow.id)
+                if (tabManager && tabManager.activeTabId) {
+                  const tabIds = tabManager.selectedTabIds.length > 1
+                    ? [...tabManager.selectedTabIds]
+                    : [tabManager.activeTabId]
+                  // Confirm before closing the tabs, so canceling or hiding the window keeps them
+                  if (await tabManager.closingTabsClosesWindow(tabIds.length)) {
+                    if (!await confirmCloseWindow(browserWindow)) return
+                  } else if (!await confirmMultipleTabsAction(tabManager, tabIds.length, 'close')) {
+                    return
+                  }
+                  const hasRemainingTabs = await tabManager.closeTabs(tabIds)
+                  if (!hasRemainingTabs) {
+                    // confirmCloseWindow confirmed the quit if this became the last window
+                    if (TabManager.getWindows().length === 1) closeConfirmedWindowIds.add(browserWindow.id)
+                    browserWindow.close()
+                  }
+                } else {
+                  browserWindow.close()
+                }
+              }
+            }
+          },
+          {
+            label: t('Context Menu.Reload Tab'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.RELOAD_TAB),
+            click: reloadTabs,
+          },
+          {
+            label: t('Context Menu.Reload Tab'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.RELOAD_TAB_ALT),
+            click: reloadTabs,
+            visible: false,
+          },
+          {
+            label: t('Context Menu.Reopen Closed Tab'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.RESTORE_CLOSED_TAB),
+            click: (_menuItem, browserWindow) => {
+              if (browserWindow && !appShortcutBlockedWindows.has(browserWindow)) {
+                const tabManager = TabManager.getForWindow(browserWindow.id)
+                if (tabManager) {
+                  tabManager.restoreClosedTab()
+                }
+              }
+            }
+          },
+          { type: 'separator' },
+          {
+            label: t('App Menu.Next Tab'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.NEXT_TAB),
+            click: (_menuItem, browserWindow) => {
+              if (browserWindow && !appShortcutBlockedWindows.has(browserWindow)) {
+                const tabManager = TabManager.getForWindow(browserWindow.id)
+                if (tabManager && tabManager.tabs.size > 1) {
+                  const tabIds = Array.from(tabManager.tabs.keys())
+                  const currentIndex = tabIds.indexOf(tabManager.activeTabId)
+                  const nextIndex = (currentIndex + 1) % tabIds.length
+                  tabManager.activateTab(tabIds[nextIndex])
+                }
+              }
+            }
+          },
+          {
+            label: t('App Menu.Previous Tab'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.PREV_TAB),
+            click: (_menuItem, browserWindow) => {
+              if (browserWindow && !appShortcutBlockedWindows.has(browserWindow)) {
+                const tabManager = TabManager.getForWindow(browserWindow.id)
+                if (tabManager && tabManager.tabs.size > 1) {
+                  const tabIds = Array.from(tabManager.tabs.keys())
+                  const currentIndex = tabIds.indexOf(tabManager.activeTabId)
+                  const prevIndex = (currentIndex - 1 + tabIds.length) % tabIds.length
+                  tabManager.activateTab(tabIds[prevIndex])
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        role: 'window',
+        label: t('Window'),
+        submenu: [
+          {
+            label: t('Minimize'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.MINIMIZE_WINDOW),
+            click: (_menuItem, browserWindow) => {
+              if (browserWindow && appShortcutBlockedWindows.has(browserWindow)) { return }
+              browserWindow?.minimize()
+            }
+          },
+          {
+            label: t('Close Window Confirmation.Close Window'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.CLOSE_WINDOW),
+            click: (_menuItem, browserWindow) => browserWindow?.close()
+          }
         ]
       },
       ...process.platform === 'darwin'
         ? [
-            { role: 'window' },
-            { role: 'help' },
-            { role: 'services' }
+            { role: 'window', label: t('Window') },
+            { role: 'help', label: t('App Menu.Help') },
+            { role: 'services', label: t('App Menu.Services') }
           ]
         : []
     ]

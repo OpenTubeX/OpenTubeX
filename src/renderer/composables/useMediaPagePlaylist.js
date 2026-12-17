@@ -1,0 +1,183 @@
+import { computed, ref, toRaw, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import store from '../store/index'
+import { savedVideoRoute } from '../helpers/externalMediaHistory'
+import { hasReachedWatchedThreshold } from '../helpers/history'
+import { normalizeRemoveWatchedVideosThreshold } from '../helpers/playlist-preferences-sync'
+import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getSortedPlaylistItems, isDurationSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../helpers/playlists'
+import { itemsInOrder, playlistSessionKey, queuedRoutePath, shuffleItems, updateShuffledOrder } from '../helpers/playlistSession'
+import { showToast } from '../helpers/utils'
+
+/**
+ * The user playlist that the media page plays an entry of, so it continues
+ * with the playlist's next entry like the watch page does: in the order the
+ * playlist shows, or the tab's shuffled one, looping when the tab loops it,
+ * and removing watched entries when the playlist does. The tab also keeps
+ * where the playlist continues after the watch queue interrupted it.
+ * @param {{ route: import('vue-router').RouteLocationNormalizedLoaded, tabId: string | null | undefined, getHistoryId: () => string | null, isIncognito: () => boolean, getThumbnail: () => string | null }} options
+ */
+export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, getThumbnail }) {
+  const { locale, t } = useI18n()
+  const sessionTabId = tabId ?? 'web'
+
+  const playlist = computed(() => route.query.playlistType === 'user' && typeof route.query.playlistId === 'string'
+    ? store.getters.getPlaylist(route.query.playlistId) ?? null
+    : null)
+  const playlistItemId = computed(() => typeof route.query.playlistItemId === 'string' ? route.query.playlistItemId : null)
+
+  const orderedItems = computed(() => {
+    const current = playlist.value
+    if (!current) return []
+    const sortOrder = getPlaylistSortOrder(current, store.getters.getUserPlaylistSortOrder)
+    // Synced playlists are saved in the order YouTube lists them
+    const order = isSortedByYouTube(current, sortOrder) ? SORT_BY_VALUES.Custom : sortOrder
+    const items = isDurationSortOrder(order)
+      ? fillMissingPlaylistVideoDurations(current.videos, toRaw(store.getters.getHistoryCacheById)).items
+      : current.videos
+    const reversed = store.getters.getPlaylistReverseStates?.[`user:${current._id}`] === true
+    return getSortedPlaylistItems(items, order, locale.value, reversed)
+  })
+
+  function findCurrentIndex(items) {
+    const id = playlistItemId.value
+    const videoId = getHistoryId()
+    return id ? items.findIndex(item => item.playlistItemId === id) : items.findIndex(item => item.videoId === videoId)
+  }
+
+  // How the tab plays the playlist, shared with the watch page's playlist.
+  const sessionKey = computed(() => playlist.value ? playlistSessionKey('user', playlist.value._id) : null)
+  const session = computed(() => {
+    const current = store.getters.getPlaylistSession(sessionTabId)
+    return current !== null && current.key === sessionKey.value ? current : null
+  })
+
+  /** @param {Partial<{ shuffle: boolean, shuffleFromDefault: boolean, loop: boolean, order: string[] | null }>} changes */
+  function updateSession(changes) {
+    const key = sessionKey.value
+    if (key === null) return
+    // Opened outside the watch page, the playlist starts with its defaults.
+    const shuffleByDefault = playlist.value.shuffleByDefault === true
+    const current = session.value ?? { key, shuffle: shuffleByDefault, shuffleFromDefault: shuffleByDefault, loop: false, order: null }
+    store.commit('setPlaylistSession', { tabId: sessionTabId, value: { ...current, ...changes } })
+  }
+
+  // A shuffled playlist keeps its order, with the entries added or removed
+  // since. A new order starts at the playing entry, like on the watch page.
+  watch([sessionKey, () => session.value?.shuffle, orderedItems], () => {
+    if (sessionKey.value === null) return
+    const shuffle = session.value?.shuffle ?? playlist.value.shuffleByDefault === true
+    if (!shuffle) {
+      if (session.value === null) updateSession({})
+      return
+    }
+    const ids = orderedItems.value.map(item => item.playlistItemId)
+    const order = session.value?.order
+    if (order) {
+      const updated = updateShuffledOrder(order, ids)
+      if (updated !== order) updateSession({ order: updated })
+      return
+    }
+    const index = findCurrentIndex(orderedItems.value)
+    const rest = shuffleItems(ids.filter((_id, itemIndex) => itemIndex !== index))
+    updateSession({ order: index === -1 ? rest : [ids[index], ...rest] })
+  }, { immediate: true })
+
+  /** The entries in the order they play */
+  const playingOrder = computed(() => {
+    const order = session.value?.shuffle ? session.value.order : null
+    return (order && itemsInOrder(orderedItems.value, order)) ?? orderedItems.value
+  })
+
+  // The playing entry can leave the playlist, as when it is removed once
+  // watched, and the next one stays the one that followed it.
+  const followingItem = ref(null)
+  watch([playingOrder, playlistItemId, () => route.query.url, () => session.value?.loop === true], ([items, , , loop]) => {
+    const index = findCurrentIndex(items)
+    if (index !== -1) {
+      followingItem.value = items[index + 1] ?? (loop ? items[0] : null)
+    } else if (followingItem.value && !items.some(item => item.playlistItemId === followingItem.value.playlistItemId)) {
+      followingItem.value = null
+    }
+  }, { immediate: true })
+
+  /** The next entry, in the shape of a queued item, whose route continues the playlist */
+  const nextItem = computed(() => {
+    const item = followingItem.value
+    const current = playlist.value
+    if (!item || !current) return null
+    return {
+      ...item,
+      route: savedVideoRoute(item.videoId, { playlistId: current._id, playlistType: 'user', playlistItemId: item.playlistItemId }),
+    }
+  })
+
+  /**
+   * Where the playlist that the watch queue interrupted continues once the
+   * queue has played, also when the queue left the page the playlist played on.
+   */
+  const afterQueue = computed(() => store.getters.getPlaylistAfterQueue(sessionTabId))
+  /** The playlist's entry after the queue, in the shape of a queued item */
+  const returnItem = computed(() => {
+    const value = afterQueue.value
+    return value ? { videoId: value.route.path, ...value.video, route: value.route } : null
+  })
+
+  // Opening anything but the route the queue opened leaves the interrupted playlist behind.
+  watch(() => route.fullPath, fullPath => {
+    if (afterQueue.value && afterQueue.value.queuedPath !== queuedRoutePath(fullPath)) {
+      store.commit('setPlaylistAfterQueue', { tabId: sessionTabId, value: null })
+    }
+  }, { immediate: true })
+
+  /**
+   * Before the watch queue plays the route of an item, the playlist that
+   * plays here, or the one the queue already interrupted, continues after it.
+   * @param {string} queuedFullPath
+   */
+  function interruptForQueue(queuedFullPath) {
+    const queuedPath = queuedRoutePath(queuedFullPath)
+    const value = afterQueue.value ?? (nextItem.value && { route: nextItem.value.route, queuedPath, video: nextItem.value })
+    if (value) store.commit('setPlaylistAfterQueue', { tabId: sessionTabId, value: { ...value, queuedPath } })
+  }
+
+  /** Leaves the queue for the playlist it interrupted */
+  function takeReturnItem() {
+    store.commit('setPlaylistAfterQueue', { tabId: sessionTabId, value: null })
+  }
+
+  let removedEntry = null
+
+  /**
+   * Like the watch page, removes the playing entry once it reaches the
+   * playlist's removal threshold, or the watched threshold.
+   * @param {number} seconds
+   * @param {number} duration
+   * @param {{ finished: boolean, playing: boolean }} state
+   */
+  function removeIfWatched(seconds, duration, { finished, playing }) {
+    const current = playlist.value
+    if (current?.removeWatchedVideos !== true || isIncognito()) return
+    if (!finished && (!playing || !hasReachedWatchedThreshold(seconds, duration,
+      normalizeRemoveWatchedVideosThreshold(current.removeWatchedVideosThreshold) ?? store.getters.getWatchedPercentageThreshold))) return
+    const index = findCurrentIndex(orderedItems.value)
+    const entry = orderedItems.value[index]
+    if (!entry) return
+    const key = `${current._id}\n${entry.playlistItemId}`
+    if (removedEntry === key) return
+    removedEntry = key
+    const playlistName = current.playlistName
+    const image = getThumbnail()
+    store.dispatch('removeVideo', { _id: current._id, videoId: entry.videoId, playlistItemId: entry.playlistItemId }).then(removed => {
+      showToast({
+        message: removed
+          ? t('Video.Video has been removed from {playlistName}', { playlistName })
+          : t('Video.There was a problem removing the video from {playlistName}', { playlistName }),
+        image,
+        icon: removed ? ['fas', 'trash'] : ['fas', 'circle-exclamation'],
+      })
+    })
+  }
+
+  return { playlist, playlistItemId, nextItem, returnItem, interruptForQueue, takeReturnItem, removeIfWatched }
+}

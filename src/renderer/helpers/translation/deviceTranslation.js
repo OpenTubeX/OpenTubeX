@@ -1,0 +1,462 @@
+import { ref } from 'vue'
+
+import i18n from '../../i18n/index'
+import { formatBytes } from '../fileSize'
+import { showToast } from '../utils'
+import { DOWNLOAD_HOST, ENGINE_MAJOR_VERSION, getCatalog, getDirectionKey, MODEL_MAJOR_VERSION } from './catalog'
+import { getTranslationSteps, MODEL_LANGUAGES, toModelLanguage } from './languages'
+import { TRANSLATION_DOWNLOAD_USER_AGENT } from '../../../translationDownloads'
+import {
+  deleteStoredEngine,
+  deleteStoredModel,
+  getStoredEngine,
+  getStoredModelVersion,
+  listStoredModels,
+} from './modelStorage'
+
+// Like the worker's own downloads, Android's native ones give up after this long without data.
+const NATIVE_TIMEOUT_MS = 30_000
+// Loaded models take more than 100 MB, which the worker frees when it stops.
+const IDLE_TIMEOUT_MS = 60_000
+
+/** Changes whenever a model is downloaded or deleted, for lists of the stored models to reload. */
+export const storedModelsVersion = ref(0)
+
+/** @type {Worker | null} */
+let worker = null
+let nextRequestId = 0
+/** @type {Map<number, { resolve: (value: any) => void, reject: (error: Error) => void }>} */
+const pendingRequests = new Map()
+/** @type {ReturnType<typeof setTimeout> | null} */
+let idleTimer = null
+/** @type {Map<string, Promise<void>>} */
+const runningDownloads = new Map()
+/** @type {Map<string, number>} how often each model was deleted, for downloads that started before */
+const modelDeletions = new Map()
+/** The models that the user keeps loaded, including ones that aren't stored */
+let pinnedModels = []
+/** The stored ones of them, which keep the worker running */
+let keptModels = []
+
+function getWorker() {
+  if (idleTimer !== null) {
+    clearTimeout(idleTimer)
+    idleTimer = null
+  }
+  if (worker) return worker
+
+  worker = new Worker(new URL('../../workers/translation.worker.js', import.meta.url), { type: 'module' })
+  // A new worker, such as after the engine failed, keeps the same models loaded.
+  if (keptModels.length > 0) worker.postMessage({ id: 0, type: 'keep-loaded', keys: keptModels })
+  worker.addEventListener('message', ({ data }) => {
+    const pending = pendingRequests.get(data.id)
+    if (!pending) return
+
+    pendingRequests.delete(data.id)
+    if (data.error) pending.reject(new Error(data.error))
+    else pending.resolve(data.result)
+    scheduleIdleStop()
+  })
+  worker.addEventListener('error', (event) => {
+    stopWorker(new Error(event.message || 'The translation engine failed'))
+  })
+  return worker
+}
+
+/**
+ * @param {Error} error
+ */
+function stopWorker(error) {
+  worker?.terminate()
+  worker = null
+  for (const { reject } of pendingRequests.values()) reject(error)
+  pendingRequests.clear()
+}
+
+function scheduleIdleStop() {
+  if (pendingRequests.size > 0 || idleTimer !== null || keptModels.length > 0) return
+  idleTimer = setTimeout(() => {
+    idleTimer = null
+    if (pendingRequests.size > 0 || keptModels.length > 0) return
+    stopWorker(new Error('The translation engine stopped'))
+    deleteUnusedEngine()
+  }, IDLE_TIMEOUT_MS)
+}
+
+/** @type {Promise<void> | null} */
+let engineDeletion = null
+/** Translations and downloads from their start, before they reach the worker */
+let activeTranslations = 0
+const isIdle = () => activeTranslations === 0 && pendingRequests.size === 0 && runningDownloads.size === 0
+
+/**
+ * Deletes the engine once no model is left, such as after the last one was
+ * deleted while a translation still ran. Translations wait for the deletion.
+ */
+function deleteUnusedEngine() {
+  engineDeletion ??= (async () => {
+    // A translation that starts meanwhile still needs the engine.
+    if (!isIdle() || (await listStoredModels()).length > 0 || !isIdle()) return
+    stopWorker(new Error('The translation engine stopped'))
+    await deleteStoredEngine()
+    storedModelsVersion.value++
+  })().catch(error => console.warn('Could not delete the translation engine', error))
+    .finally(() => { engineDeletion = null })
+  return engineDeletion
+}
+
+/**
+ * @param {object} message
+ * @param {Transferable[]} [transfer]
+ * @returns {Promise<any>}
+ */
+function request(message, transfer = []) {
+  const id = ++nextRequestId
+  const target = getWorker()
+  return new Promise((resolve, reject) => {
+    pendingRequests.set(id, { resolve, reject })
+    target.postMessage({ id, ...message }, transfer)
+  })
+}
+
+/**
+ * Android's WebView can't send another user agent, so its native HTTP client
+ * downloads the files, which the worker then checks like its own downloads.
+ * @param {Record<string, import('./catalog').RemoteFile>} files
+ * @returns {Promise<{ files: Record<string, import('./catalog').RemoteFile & { data?: ArrayBuffer }>, transfer: ArrayBuffer[] }>}
+ */
+async function prepareDownloads(files) {
+  if (!process.env.IS_ANDROID) return { files, transfer: [] }
+
+  // Every download has its own files, so concurrent ones can't replace each other's.
+  const downloadId = crypto.randomUUID()
+  const [{ Capacitor }, { Directory, Filesystem }] = await Promise.all([import('@capacitor/core'), import('@capacitor/filesystem')])
+  /** @type {Record<string, import('./catalog').RemoteFile & { data?: ArrayBuffer }>} */
+  const prepared = {}
+  const transfer = []
+  for (const [type, file] of Object.entries(files)) {
+    const path = `translation-download-${downloadId}-${type}.zst`
+    try {
+      // Replaced by @capacitor/file-transfer, which would add a native dependency for this alone.
+      const { path: uri } = await Filesystem.downloadFile({
+        url: file.url,
+        path,
+        directory: Directory.Cache,
+        headers: { 'User-Agent': TRANSLATION_DOWNLOAD_USER_AGENT },
+        // Without them, a connection that stops sending waits forever.
+        connectTimeout: NATIVE_TIMEOUT_MS,
+        readTimeout: NATIVE_TIMEOUT_MS,
+      })
+      const response = await fetch(Capacitor.convertFileSrc(uri))
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const data = await response.arrayBuffer()
+      prepared[type] = { ...file, data }
+      transfer.push(data)
+    } finally {
+      await Filesystem.deleteFile({ path, directory: Directory.Cache }).catch(() => {})
+    }
+  }
+  return { files: prepared, transfer }
+}
+
+/**
+ * @param {unknown} error
+ */
+function describeDownloadError(error) {
+  // Mozilla's server refuses Chromium-based browsers, whose user agent the web app can't change.
+  if (error instanceof Error && error.message === 'HTTP 406') {
+    return new Error(i18n.global.t('Text Translation.Browser Not Allowed To Download'))
+  }
+  return error
+}
+
+/**
+ * @param {string} language
+ */
+function getLanguageName(language) {
+  const locale = i18n.global.locale.value
+  try {
+    return new Intl.DisplayNames([locale, 'en'], { type: 'language' }).of(language) ?? language
+  } catch {
+    return language
+  }
+}
+
+/**
+ * @param {string | null} version
+ * @param {number} major
+ */
+function hasMajorVersion(version, major) {
+  return version !== null && Number.parseInt(version, 10) === major
+}
+
+/**
+ * Runs a download once, however many translations wait for it.
+ * @param {string} key
+ * @param {() => Promise<void>} start
+ */
+function runDownload(key, start) {
+  let download = runningDownloads.get(key)
+  if (!download) {
+    download = start().finally(() => {
+      runningDownloads.delete(key)
+      storedModelsVersion.value++
+    })
+    runningDownloads.set(key, download)
+  }
+  return download
+}
+
+/**
+ * @param {import('./catalog').Catalog['engine']} engine
+ */
+function downloadEngine(engine) {
+  return runDownload('engine', async () => {
+    try {
+      const { files, transfer } = await prepareDownloads({ engine: engine.file })
+      await request({ type: 'download-engine', file: files.engine, version: engine.version }, transfer)
+    } catch (error) {
+      throw describeDownloadError(error)
+    }
+  })
+}
+
+/**
+ * @param {string} key
+ * @param {import('./catalog').RemoteModel} model
+ */
+function downloadModel(key, model) {
+  return runDownload(key, async () => {
+    try {
+      const { files, transfer } = await prepareDownloads(model.files)
+      await request({ type: 'download-model', key, model: { ...model, files } }, transfer)
+    } catch (error) {
+      throw describeDownloadError(error)
+    }
+    // A pinned model that was missing, such as after an interrupted deletion, stays loaded now.
+    if (pinnedModels.includes(key) && !keptModels.includes(key)) keepModelsLoaded(pinnedModels)
+  })
+}
+
+async function ensureEngine() {
+  await engineDeletion
+  if (hasMajorVersion((await getStoredEngine())?.version ?? null, ENGINE_MAJOR_VERSION)) return
+  await downloadEngine((await getCatalog()).engine)
+}
+
+/**
+ * @param {string} sourceLanguage
+ * @param {string} targetLanguage
+ */
+async function ensureModel(sourceLanguage, targetLanguage) {
+  const key = getDirectionKey(sourceLanguage, targetLanguage)
+  if (hasMajorVersion(await getStoredModelVersion(key), MODEL_MAJOR_VERSION)) return
+
+  const pending = runningDownloads.get(key)
+  if (pending) {
+    await pending
+    return
+  }
+  const { models } = await getCatalog()
+  const model = models.get(key)
+  if (!model) {
+    const missing = sourceLanguage === 'en' ? targetLanguage : sourceLanguage
+    throw new Error(i18n.global.t('Text Translation.Language Not Available On Device', { language: getLanguageName(missing) }))
+  }
+
+  const size = Object.values(model.files).reduce((sum, file) => sum + file.size, 0)
+  showToast({
+    message: i18n.global.t('Text Translation.Downloading Language Model', {
+      source: getLanguageName(sourceLanguage),
+      target: getLanguageName(targetLanguage),
+      size: formatBytes(size),
+      host: DOWNLOAD_HOST,
+    }),
+    icon: ['fas', 'download'],
+  })
+  await downloadModel(key, model)
+}
+
+/** The engine and models that this session checked for newer versions */
+const checkedForUpdates = new Set()
+
+/**
+ * Downloads newer versions of the engine and the models that a translation
+ * used, once a session. The stored ones keep translating until they're replaced.
+ * @param {string[]} keys
+ */
+async function updateInBackground(keys) {
+  const unchecked = ['engine', ...keys].filter(key => !checkedForUpdates.has(key))
+  if (unchecked.length === 0) return
+  for (const key of unchecked) checkedForUpdates.add(key)
+
+  try {
+    const { engine, models } = await getCatalog()
+    if (unchecked.includes('engine') && (await getStoredEngine())?.version !== engine.version) {
+      await downloadEngine(engine)
+    }
+    for (const key of unchecked) {
+      const model = models.get(key)
+      if (key !== 'engine' && model && await getStoredModelVersion(key) !== model.version) {
+        await downloadModel(key, model)
+      }
+    }
+  } catch (error) {
+    console.warn('Could not update the translation models', error)
+  }
+}
+
+/**
+ * Translates texts on this device, downloading the engine and the models it
+ * needs first.
+ * @param {string[]} texts each translated on its own
+ * @param {string} sourceLanguage any language code, such as a detected one
+ * @param {string} targetLanguage any language code, such as the app locale
+ * @returns {Promise<string[]>}
+ */
+export async function translateOnDevice(texts, sourceLanguage, targetLanguage) {
+  const source = toModelLanguage(sourceLanguage, texts.join('\n'))
+  const target = toModelLanguage(targetLanguage)
+  if (source === '' || target === '') throw new Error(i18n.global.t('Text Translation.Unknown Language'))
+
+  const steps = getTranslationSteps(source, target)
+  if (steps.length === 0) return texts
+
+  // Counted before waiting for anything, so the engine isn't deleted under it.
+  activeTranslations++
+  try {
+    await ensureEngine()
+    for (const [from, to] of steps) await ensureModel(from, to)
+    const keys = steps.map(([from, to]) => getDirectionKey(from, to))
+    const translated = await request({ type: 'translate', keys, texts })
+    updateInBackground(keys)
+    return translated
+  } finally {
+    activeTranslations--
+  }
+}
+
+/**
+ * Downloads the models that translate from and into a language, through
+ * English, like Firefox does, so that translating it needs no download later.
+ * @param {string} language a code of `MODEL_LANGUAGES` other than English
+ */
+export async function downloadLanguage(language) {
+  if (language === 'en' || !MODEL_LANGUAGES.includes(language)) {
+    throw new Error(i18n.global.t('Text Translation.Language Not Available On Device', { language: getLanguageName(language) }))
+  }
+
+  // Counted like a translation, so the engine isn't deleted under it.
+  activeTranslations++
+  const deletions = new Map([getDirectionKey(language, 'en'), getDirectionKey('en', language)].map(key => [key, modelDeletions.get(key)]))
+  try {
+    await ensureEngine()
+    const { models } = await getCatalog()
+    const keys = [getDirectionKey(language, 'en'), getDirectionKey('en', language)]
+    // Without both directions, translating the language would still need a download later.
+    if (!keys.every(key => models.has(key))) {
+      throw new Error(i18n.global.t('Text Translation.Language Not Available On Device', { language: getLanguageName(language) }))
+    }
+
+    const missing = []
+    for (const key of keys) {
+      if (!hasMajorVersion(await getStoredModelVersion(key), MODEL_MAJOR_VERSION)) missing.push(key)
+    }
+    if (missing.length === 0) return
+
+    const size = missing.reduce((sum, key) => sum + Object.values(models.get(key).files).reduce((total, file) => total + file.size, 0), 0)
+    showToast({
+      message: i18n.global.t('Text Translation.Downloading Language Models', {
+        language: getLanguageName(language),
+        size: formatBytes(size),
+        host: DOWNLOAD_HOST,
+      }),
+      icon: ['fas', 'download'],
+    })
+    for (const key of missing) {
+      // A model that the user deleted meanwhile stays deleted.
+      if (modelDeletions.get(key) !== deletions.get(key)) continue
+      await (runningDownloads.get(key) ?? downloadModel(key, models.get(key)))
+      // The download fetched the newest version.
+      checkedForUpdates.add(key)
+    }
+  } finally {
+    activeTranslations--
+  }
+}
+
+let keepLoadedRequest = 0
+
+/**
+ * Loads stored models right away and keeps them loaded, so their translations
+ * start without waiting. Models that aren't stored are left out.
+ * @param {string[]} keys the directions to keep loaded, replacing earlier ones
+ */
+export async function keepModelsLoaded(keys) {
+  pinnedModels = [...new Set(keys)]
+  const generation = ++keepLoadedRequest
+  const stored = pinnedModels.length > 0 ? new Set((await listStoredModels()).map(({ key }) => key)) : new Set()
+  if (generation !== keepLoadedRequest) return
+
+  const kept = pinnedModels.filter(key => stored.has(key))
+  if (kept.length === 0 && keptModels.length === 0) return
+  keptModels = kept
+  if (kept.length === 0) {
+    // The worker frees them once it is idle.
+    if (worker) await keptModelsRequest([])
+    scheduleIdleStop()
+    return
+  }
+
+  activeTranslations++
+  try {
+    await ensureEngine()
+    // Without a model deleted meanwhile
+    if (generation === keepLoadedRequest) await keptModelsRequest(keptModels)
+  } catch (error) {
+    console.warn('Could not load the language models', error)
+  } finally {
+    activeTranslations--
+  }
+}
+
+/**
+ * @param {string[]} keys
+ */
+async function keptModelsRequest(keys) {
+  try {
+    await request({ type: 'keep-loaded', keys })
+  } catch (error) {
+    console.warn('Could not load the language models', error)
+  }
+}
+
+/**
+ * @returns {Promise<{ models: import('./modelStorage').StoredModel[], engineSize: number }>}
+ */
+export async function getStoredTranslationFiles() {
+  const [models, engine] = await Promise.all([listStoredModels(), getStoredEngine()])
+  return { models, engineSize: engine?.size ?? 0 }
+}
+
+/**
+ * Deletes a model, and the engine with the last one.
+ * @param {string} key
+ */
+export async function deleteTranslationModel(key) {
+  // A download that finished afterwards would bring the model back.
+  await runningDownloads.get(key)?.catch(() => {})
+  modelDeletions.set(key, (modelDeletions.get(key) ?? 0) + 1)
+  keptModels = keptModels.filter(kept => kept !== key)
+  try {
+    if (worker) await request({ type: 'unload', key })
+    await deleteStoredModel(key)
+  } finally {
+    storedModelsVersion.value++
+    // Replaces the selections that listed the stored models before, keeping the other pins,
+    // and this one's when its files are still there.
+    keepModelsLoaded(pinnedModels)
+  }
+  // When work is still running, the engine goes once the worker is idle.
+  await deleteUnusedEngine()
+}
