@@ -1173,6 +1173,14 @@ test('keeps the discovery heading fixed while its constrained menu scrolls and s
   await recommendations(page).locator('.recommendationOptions .iconButton').click()
   const panel = page.locator('.recommendationOptionsPopover')
   const header = panel.getByText('Discovery', { exact: true })
+  // Too tall for either side of its button, the menu opens above it under the
+  // top chrome, and a viewport correction moves it below the chrome a few
+  // frames later. Measure where it settles.
+  await expect.poll(() => panel.evaluate(menu => {
+    const chromeBottom = Math.max(...[...document.querySelectorAll('.topNav, .tabBar.position-top')]
+      .map(element => element.getBoundingClientRect().bottom))
+    return menu.getBoundingClientRect().top - chromeBottom
+  })).toBeGreaterThanOrEqual(0)
   const before = await header.boundingBox()
   // Use the actual scrollable element, including the old implementation.
   await panel.evaluate(element => {
