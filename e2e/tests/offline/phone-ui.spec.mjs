@@ -1,4 +1,4 @@
-import { expectScrollAtRenderedEnd, setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { expectScrollAtRenderedEnd, setWindowSize, test, expect, waitForBottomSheet } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { clickVideoAction, mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
@@ -474,6 +474,7 @@ test.describe('phone UI', () => {
     await openMockedVideo(page)
     await setWindowSize(app, page, { width: 360, height: 760 })
     await page.locator('.videoOptions').getByRole('button', { name: 'Download', exact: true }).click()
+    await waitForBottomSheet(page)
     await page.getByRole('menuitem', { name: 'Customize…', exact: true }).click()
     const prompt = page.locator('.downloadPromptCard')
     const advanced = prompt.locator('.advancedDownloadOptions')

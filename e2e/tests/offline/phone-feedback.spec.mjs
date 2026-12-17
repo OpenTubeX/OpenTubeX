@@ -1,4 +1,4 @@
-import { test, expect, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize, waitForBottomSheet } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
@@ -9,6 +9,7 @@ test('starts download setup with a fixed template selector and footer', async ({
   await openMockedVideo(page)
   await setWindowSize(app, page, { width: 480, height: 800 })
   await page.locator('.videoOptions').getByRole('button', { name: 'Download', exact: true }).click()
+  await waitForBottomSheet(page)
   await page.getByRole('menuitem', { name: 'Customize…', exact: true }).click()
   const prompt = page.locator('.downloadPromptCard')
   await expect(prompt.locator('.templateSection')).toBeVisible()
@@ -41,6 +42,7 @@ test('clamps the download dialog when setup becomes progress', async ({ app, pag
   await openMockedVideo(page)
   await setWindowSize(app, page, { width: 480, height: 800 })
   await page.locator('.videoOptions').getByRole('button', { name: 'Download', exact: true }).click()
+  await waitForBottomSheet(page)
   await page.getByRole('menuitem', { name: 'Customize…', exact: true }).click()
   const prompt = page.locator('.downloadPromptCard')
   await prompt.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))))

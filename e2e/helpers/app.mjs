@@ -742,6 +742,18 @@ export function getViewport(page) {
 }
 
 /**
+ * Waits until the open bottom sheet, which phones show menus in, has slid in.
+ * Its rows move with it, so a click aimed at one while it slides can land on
+ * another or between them.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+export async function waitForBottomSheet(page) {
+  await page.locator('[data-bottom-sheet]').evaluate(sheet => Promise.all(sheet.getAnimations()
+    .map(animation => animation.finished.catch(() => {}))))
+}
+
+/**
  * Resizes the window and waits until the renderer has laid out at the new
  * size, then returns the resulting viewport.
  *
