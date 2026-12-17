@@ -7,6 +7,8 @@ import { getSubscribedChannelMatcher, isFromSubscribedChannel } from '../helpers
 import { isBlurredByBlockLists } from '../helpers/blockedItems'
 import { withoutWatchedDiscoveryVideos } from '../helpers/history'
 import { getYouTubeChannelKey } from '../helpers/youtube-account-state'
+import { findLiveMusic } from '../helpers/liveMusic'
+import { loadVideoCategory } from '../helpers/videoCategory'
 
 // Pages that only add hidden videos load the next one, up to this many.
 const MAX_HIDDEN_PAGES = 3
@@ -31,6 +33,16 @@ export function useHomeYouTubeRecommendations(active) {
     .map(channel => channel.preferredName)
     .filter(Boolean)))
 
+  /** Live streams that are music, which their tiles do not mark. */
+  const liveMusicIds = shallowRef(new Set())
+  const hideMusic = computed(() => store.getters.getHideMusicInYouTubeRecommendations)
+
+  /** @param {object[]} list */
+  async function findHiddenLiveMusic(list) {
+    const found = await findLiveMusic(list.filter(video => !liveMusicIds.value.has(video.videoId)), loadVideoCategory)
+    if (found.size > 0) liveMusicIds.value = new Set([...liveMusicIds.value, ...found])
+  }
+
   const blurBlockedItems = computed(() => store.getters.getBlurBlockedItemsActive)
 
   /** Blocked items stay in the list, blurred, when that is turned on. */
@@ -44,7 +56,7 @@ export function useHomeYouTubeRecommendations(active) {
 
   // Shorts have their own feeds; this grid keeps to regular videos.
   const videos = computed(() => withoutWatchedDiscoveryVideos(allVideos.value, store.getters).filter(video => !video.isShort &&
-    !(video.isMusic && store.getters.getHideMusicInYouTubeRecommendations) &&
+    !(hideMusic.value && (video.isMusic || liveMusicIds.value.has(video.videoId))) &&
     !(hiddenSubscriptions.value && isFromSubscribedChannel(video, hiddenSubscriptions.value)) &&
     (blurBlockedItems.value || !blockedChannelNames.value.has(video.author)) &&
     !isVideoHiddenByPreferences(video, {
@@ -72,6 +84,9 @@ export function useHomeYouTubeRecommendations(active) {
         const result = await getYouTubeAccountRecommendations(nextToken)
         // A channel switch started a newer load.
         if (current !== generation) return
+        // Found before the page is shown, so live music does not appear and then vanish.
+        if (hideMusic.value) await findHiddenLiveMusic(result.videos)
+        if (current !== generation) return
         const seen = new Set(nextToken ? allVideos.value.map(video => video.videoId) : [])
         const added = result.videos.filter(video => !seen.has(video.videoId) && seen.add(video.videoId))
         allVideos.value = nextToken ? [...allVideos.value, ...added] : added
@@ -92,6 +107,11 @@ export function useHomeYouTubeRecommendations(active) {
   watch(active, value => {
     if (value && !loaded) load()
   }, { immediate: true })
+
+  // Turning on Hide music also hides the live music already shown.
+  watch(hideMusic, (hide) => {
+    if (hide) findHiddenLiveMusic(allVideos.value)
+  })
 
   // Another channel has its own recommendations.
   watch(() => getYouTubeChannelKey(store.getters.getYouTubeAccount), () => {

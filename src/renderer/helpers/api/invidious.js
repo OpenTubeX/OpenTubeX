@@ -1240,6 +1240,19 @@ export async function getInvidiousHistoryMetadata(videoId, signal) {
   return response.json()
 }
 
+/**
+ * The category of a video, such as "Music".
+ * @param {string} videoId
+ * @param {AbortSignal} [signal]
+ */
+export async function getInvidiousVideoCategory(videoId, signal) {
+  const response = await invidiousFetch(`${getCurrentInstanceUrl()}/api/v1/videos/${videoId}?fields=genre`, signal)
+  if (!response.ok) throw new Error(`Category request failed with HTTP ${response.status}`)
+  const { genre } = await response.json()
+  if (typeof genre !== 'string') throw new Error('Video category unavailable')
+  return genre
+}
+
 /** Whether a video exists, and whether it is listed, see `classifyInvidiousAvailability`. */
 export async function getInvidiousVideoAvailability(videoId, signal) {
   const response = await invidiousFetch(`${getCurrentInstanceUrl()}/api/v1/videos/${videoId}?fields=videoId,isListed`, signal)

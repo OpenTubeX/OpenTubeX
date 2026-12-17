@@ -4094,6 +4094,19 @@ export async function getLocalHistoryMetadata(videoId, signal) {
   return fetchPublicPlayerMetadata(innertube, videoId, signal)
 }
 
+/**
+ * The category of a video, such as "Music", in English in every language,
+ * without player setup or stream extraction.
+ * @param {string} videoId
+ * @param {AbortSignal} [signal]
+ */
+export async function getLocalVideoCategory(videoId, signal) {
+  const player = await fetchPublicPlayerMetadata(await createInnertube({ signal }), videoId, signal)
+  const category = player?.videoDetails?.videoId === videoId ? player.microformat?.playerMicroformatRenderer?.category : undefined
+  if (typeof category !== 'string') throw new Error('Video category unavailable')
+  return category
+}
+
 /** Reuse one lightweight session while checking a playlist's video availability. */
 export async function createLocalPlaylistAvailabilityChecker(signal) {
   const innertube = await createInnertube({

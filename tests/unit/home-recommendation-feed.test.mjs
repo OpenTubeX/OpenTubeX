@@ -10,6 +10,7 @@ import { getUpcomingPremiereTimestamp } from '../../src/renderer/helpers/subscri
 import { isOnAiSlopList } from '../../src/renderer/helpers/aiSlopList.js'
 import { keepComputedLinked } from '../../src/renderer/helpers/keepComputedLinked.js'
 import { isMusicVideo } from '../../src/renderer/helpers/player/musicMediaType.js'
+import { findLiveMusic } from '../../src/renderer/helpers/liveMusic.js'
 import { getSavedVideoIds } from '../../src/renderer/helpers/playlist-video-counts.js'
 
 const subscriptionsSource = await readFile(new URL('../../src/renderer/helpers/subscriptionFilters.js', import.meta.url), 'utf8')
@@ -26,7 +27,7 @@ const source = (await readFile(new URL('../../src/renderer/composables/useHomeRe
   .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
   .replace('export function ', 'function ')
 
-function createFeed({ incognito = false, records = [], candidates = [], failedSources = 0, playlists = [], settings = {}, buildProfile = async () => ({ channels: [], channelWeights: new Map(), evidence: new Map() }) } = {}) {
+function createFeed({ incognito = false, records = [], candidates = [], failedSources = 0, playlists = [], settings = {}, categories = {}, buildProfile = async () => ({ channels: [], channelWeights: new Map(), evidence: new Map() }) } = {}) {
   const state = reactive({ recommendations: { recommendationRecords: Object.fromEntries(records.map(record => [record.videoId, record])) } })
   const getters = reactive({
     getEnableHomeRecommendations: true,
@@ -55,6 +56,7 @@ function createFeed({ incognito = false, records = [], candidates = [], failedSo
   }
   let cleanups = []
   const work = { profiles: 0, rankings: 0, requests: 0 }
+  const categoryLookups = []
   // The channels each request fetches uploads from
   const requestedChannels = []
   const dependencies = {
@@ -74,6 +76,11 @@ function createFeed({ incognito = false, records = [], candidates = [], failedSo
     getUpcomingPremiereTimestamp,
     isVideoHiddenByPreferences,
     isMusicVideo,
+    findLiveMusic,
+    loadVideoCategory: async (videoId) => {
+      categoryLookups.push(videoId)
+      return categories[videoId] ?? 'Gaming'
+    },
     getSavedVideoIds,
     buildRecommendationProfileAsync: async (...args) => { work.profiles++; return buildProfile(...args) },
     rankRecommendationCandidatesAsync: async (videos, profile, { limit, kept = [] }) => {
@@ -106,6 +113,7 @@ function createFeed({ incognito = false, records = [], candidates = [], failedSo
       store,
       work,
       requestedChannels,
+      categoryLookups,
       mount,
       stop() { unmountCallbacks.forEach(callback => callback()); scope.stop() },
     }
@@ -259,7 +267,7 @@ test('hiding music keeps songs out of the feed and its learning, and reloads the
   const savedLearned = []
   const learnedRecords = []
   const song = { videoId: 'song', title: 'Song', isMusic: true, timeWatched: Date.now() - 1 }
-  const { feed, getters, work, stop } = createFeed({
+  const { feed, getters, work, categoryLookups, stop } = createFeed({
     // A blocked channel stays blocked while its music card is hidden
     records: [{ videoId: 'blocked-song', title: 'Song', authorId: 'channel-4', isMusic: true, feedback: 'blockChannel' }],
     // A saved copy lacks the music mark its history entry has
@@ -283,7 +291,11 @@ test('hiding music keeps songs out of the feed and its learning, and reloads the
       { videoId: 'audio-track', authorId: 'channel-3', author: 'Artist - Topic' },
       { videoId: 'blocked-channel-video', authorId: 'channel-4' },
       { videoId: 'saved-song', authorId: 'channel-5' },
+      // Lists mark no live stream as music, so its category tells
+      { videoId: 'live-music', authorId: 'channel-6', liveNow: true },
+      { videoId: 'live-talk', authorId: 'channel-7', liveNow: true },
     ],
+    categories: { 'live-music': 'Music', 'live-talk': 'News & Politics' },
     buildProfile: async (history, { favorites, records }) => {
       learned.push(history.map(video => video.videoId))
       savedLearned.push(favorites.map(video => video.videoId))
@@ -300,22 +312,23 @@ test('hiding music keeps songs out of the feed and its learning, and reloads the
   try {
     await waitForFeed(feed)
     assert.deepEqual(learned.at(-1), ['watched', 'song', 'track'])
-    assert.deepEqual(shownIds(), ['video', 'music-video', 'audio-track', 'saved-song'])
+    assert.deepEqual(shownIds(), ['video', 'music-video', 'audio-track', 'saved-song', 'live-music', 'live-talk'])
+    assert.deepEqual(categoryLookups, [])
 
     assert.deepEqual(savedLearned.at(-1), ['song', 'saved'])
     getters.getHideMusicInRecommendations = true
-    assert.deepEqual(shownIds(), ['video'])
     await waitForRequests(2)
+    assert.deepEqual(categoryLookups.toSorted(), ['live-music', 'live-talk'])
     assert.deepEqual(learned.at(-1), ['watched'])
     assert.deepEqual(savedLearned.at(-1), ['saved'])
     // Its block still applies, but its title no longer teaches the profile
     assert.deepEqual(learnedRecords.at(-1), [undefined])
-    assert.deepEqual(shownIds(), ['video'])
+    assert.deepEqual(shownIds(), ['video', 'live-talk'])
 
     getters.getHideMusicInRecommendations = false
     await waitForRequests(3)
     assert.deepEqual(learned.at(-1), ['watched', 'song', 'track'])
-    assert.deepEqual(shownIds(), ['video', 'music-video', 'audio-track', 'saved-song'])
+    assert.deepEqual(shownIds(), ['video', 'music-video', 'audio-track', 'saved-song', 'live-music', 'live-talk'])
   } finally {
     stop()
   }
