@@ -222,7 +222,11 @@ export function useAbRepeat({
         return
       }
       cleanup()
-      setAbRepeatBoundary(point, getAbRepeatBoundaryAtPointer(point, endEvent.clientX, bounds, seekRange))
+      // Measured again, as the player can move or change size right before the release.
+      const endBounds = seekBar.getBoundingClientRect()
+      const endSeekRange = getPlayer()?.seekRange()
+      if (!endSeekRange || endBounds.width <= 0) return
+      setAbRepeatBoundary(point, getAbRepeatBoundaryAtPointer(point, endEvent.clientX, endBounds, endSeekRange))
     }
 
     abRepeatDragCleanup = cleanup
@@ -230,8 +234,8 @@ export function useAbRepeat({
     window.addEventListener('pointermove', handlePointerMove, { passive: false })
     window.addEventListener('pointerup', handlePointerEnd)
     window.addEventListener('pointercancel', handlePointerEnd)
-    // Keeps the preview and the committed time on the pointer when the player
-    // changes size during the drag. Its first callback reports the start size.
+    // Keeps the preview on the pointer when the player changes size during the
+    // drag. Its first callback reports the start size.
     const resizeObserver = new ResizeObserver(() => {
       const nextBounds = seekBar.getBoundingClientRect()
       const nextSeekRange = getPlayer()?.seekRange()
