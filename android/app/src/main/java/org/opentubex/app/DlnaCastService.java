@@ -31,12 +31,6 @@ public final class DlnaCastService extends Service {
         }
     }
 
-    @Override
-    protected void attachBaseContext(Context base) {
-        // Notification texts in the app's language on Android 12 and earlier
-        super.attachBaseContext(AppLocale.localize(base));
-    }
-
     @Override public void onCreate() {
         super.onCreate();
         OpenTubeXNotificationChannels.createAll(this);
@@ -49,14 +43,16 @@ public final class DlnaCastService extends Service {
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        // Android 12 and earlier show service strings in the device's language.
+        Context strings = AppLocale.localize(this);
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         PendingIntent stop = PendingIntent.getService(this, 0, new Intent(this, DlnaCastService.class).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         // Acknowledge every foreground start, including one stopped during startup.
         startForeground(NOTIFICATION_ID, new Notification.Builder(this, OpenTubeXNotificationChannels.MEDIA_PLAYBACK_ID)
-            .setSmallIcon(R.drawable.ic_stat_opentubex).setContentTitle(getString(R.string.app_name))
-            .setContentText(getString(R.string.notification_channel_media_playback_name)).setContentIntent(open)
+            .setSmallIcon(R.drawable.ic_stat_opentubex).setContentTitle(strings.getString(R.string.app_name))
+            .setContentText(strings.getString(R.string.notification_channel_media_playback_name)).setContentIntent(open)
             .setCategory(Notification.CATEGORY_TRANSPORT).setOngoing(true)
-            .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_pause, getString(R.string.media_stop), stop).build()).build());
+            .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_pause, strings.getString(R.string.media_stop), stop).build()).build());
         synchronized (DlnaCastService.class) { relay = pendingRelay; }
         if (relay != null && intent != null && ACTION_STOP.equals(intent.getAction())) {
             relay.stoppedByUser = true;

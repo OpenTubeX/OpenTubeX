@@ -239,7 +239,10 @@ final class HomeWidgets {
 
     /** Redraws every widget, such as after the app's language changed. Call off the main thread. */
     static void updateAll(Context context) {
-        for (Class<?> provider : PROVIDERS) update(context, provider);
+        // Setters publish under the lock, so this cannot draw data older than theirs last.
+        synchronized (LOCK) {
+            for (Class<?> provider : PROVIDERS) update(context, provider);
+        }
     }
 
     private static final Class<?>[] PROVIDERS = {

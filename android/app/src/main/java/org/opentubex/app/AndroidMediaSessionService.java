@@ -58,12 +58,6 @@ public class AndroidMediaSessionService extends Service {
     private List<String> pictureInPictureActions = new ArrayList<>();
 
     @Override
-    protected void attachBaseContext(Context base) {
-        // Notification texts in the app's language on Android 12 and earlier
-        super.attachBaseContext(AppLocale.localize(base));
-    }
-
-    @Override
     public void onCreate() {
         super.onCreate();
         OpenTubeXNotificationChannels.createAll(this);
@@ -244,7 +238,7 @@ public class AndroidMediaSessionService extends Service {
         if (actions.contains(AndroidMediaActions.MARK)) {
             playback.addCustomAction(new PlaybackState.CustomAction.Builder(
                 AndroidMediaActions.MARK,
-                getString(R.string.media_mark),
+                text(R.string.media_mark),
                 R.drawable.ic_media_mark
             ).build());
         }
@@ -287,6 +281,15 @@ public class AndroidMediaSessionService extends Service {
         });
     }
 
+    /**
+     * A notification text in the app's current language. Android 12 and
+     * earlier show service strings in the device's language, and the service
+     * can outlive a language change.
+     */
+    private String text(int id) {
+        return AppLocale.localize(this).getString(id);
+    }
+
     private void runOnMainThread(Runnable runnable) {
         mainHandler.post(runnable);
     }
@@ -297,7 +300,7 @@ public class AndroidMediaSessionService extends Service {
             : new Notification.Builder(this);
         builder
             .setSmallIcon(R.drawable.ic_stat_opentubex)
-            .setContentTitle(state.optString("title", getString(R.string.app_name)))
+            .setContentTitle(state.optString("title", text(R.string.app_name)))
             .setContentText(state.optString("artist", ""))
             .setContentIntent(openAppIntent())
             .setDeleteIntent(controlIntent(AndroidMediaActions.STOP, 90))
@@ -355,7 +358,7 @@ public class AndroidMediaSessionService extends Service {
                 label = R.string.media_play;
                 break;
         }
-        return new Notification.Action.Builder(icon, getString(label), controlIntent(action, requestCode)).build();
+        return new Notification.Action.Builder(icon, text(label), controlIntent(action, requestCode)).build();
     }
 
     private PendingIntent openAppIntent() {
@@ -454,7 +457,7 @@ public class AndroidMediaSessionService extends Service {
                 label = R.string.media_play;
                 break;
         }
-        String title = getString(label);
+        String title = text(label);
         return new RemoteAction(Icon.createWithResource(this, icon), title, title, controlIntent(action, requestCode));
     }
 

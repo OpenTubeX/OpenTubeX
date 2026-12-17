@@ -6,6 +6,7 @@ import android.content.res.Configuration;
 import android.graphics.Color;
 import android.hardware.input.InputManager;
 import android.os.Bundle;
+import android.os.LocaleList;
 import android.os.Build;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -39,6 +40,7 @@ public class MainActivity extends BridgeActivity {
     private static Long hiddenAt;
     private InputManager inputManager;
     private int lastOrientation;
+    private LocaleList lastLocales;
     private WebViewRotationFrame rotationFrame;
     private ImageView fullscreenCover;
     private int fullscreenCoverRequest;
@@ -155,6 +157,7 @@ public class MainActivity extends BridgeActivity {
         // visitor it serves preroll ads, which SABR enforces as long backoffs.
         CookieHandler.setDefault(null);
         lastOrientation = getResources().getConfiguration().orientation;
+        lastLocales = getResources().getConfiguration().getLocales();
         enableEdgeToEdge();
         // Capacitor must select its no-title theme before the decor is created.
         StartupBackground.apply(getWindow(), StartupBackground.getColor(this));
@@ -451,6 +454,12 @@ public class MainActivity extends BridgeActivity {
             if (rotationFrame != null) rotationFrame.run();
             // PiP has its own viewport/surface synchronization.
             rotationFrame = isInPictureInPictureMode() ? null : new WebViewRotationFrame(getBridge().getWebView());
+        }
+
+        // The activity keeps running when the language changes, and so do native views built in the old one.
+        if (!newConfig.getLocales().equals(lastLocales)) {
+            lastLocales = newConfig.getLocales();
+            if (appLock != null) appLock.onLocaleChanged();
         }
 
         notifyHardwareKeyboardState();

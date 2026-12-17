@@ -11,6 +11,9 @@ import android.os.LocaleList;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 /**
  * Applies the language chosen in the app's settings to native strings, such as
  * widgets, the app lock screen, notification channels and dialogs.
@@ -26,8 +29,11 @@ final class AppLocale {
     private static final String SHOWN_KEY = "shown";
     /** The stored language on Android 12 and earlier, empty to follow the device. */
     private static volatile String storedTags;
-    /** The language native strings were last refreshed in, also by earlier processes. */
+    /** The language native strings were last refreshed or queued in, also by earlier processes. */
     private static String shownTags;
+    /** Runs one refresh at a time, so an older one cannot redraw last. */
+    private static final ExecutorService REFRESH =
+        Executors.newSingleThreadExecutor(runnable -> new Thread(runnable, "otx-app-locale"));
 
     private AppLocale() {}
 
@@ -100,11 +106,14 @@ final class AppLocale {
         String tags = shownTags(application);
         if (tags.equals(shownTags)) return;
         shownTags = tags;
-        preferences(application).edit().putString(SHOWN_KEY, tags).apply();
-        new Thread(() -> {
+        REFRESH.execute(() -> {
+            // The language may have changed again since this refresh was queued.
+            String current = shownTags(application);
             OpenTubeXNotificationChannels.createAll(application);
             HomeWidgets.updateAll(application);
-        }, "otx-app-locale").start();
+            // Saved only once done, so a process that stops before redraws on its next start.
+            preferences(application).edit().putString(SHOWN_KEY, current).apply();
+        });
     }
 
     private static String shownTags(Context application) {
