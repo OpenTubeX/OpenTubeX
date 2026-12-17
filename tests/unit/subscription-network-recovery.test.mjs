@@ -36,6 +36,10 @@ const errorStoreSource = (await readFile(new URL('../../src/renderer/helpers/sub
 const filtersSource = (await readFile(new URL('../../src/renderer/helpers/subscriptionFilters.js', import.meta.url), 'utf8'))
   .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '').replace(/^export /gm, '')
 
+// Loaded into each refresh's context, so a rate limit doesn't pause the next test's lookups
+const shortPublicationSource = (await readFile(new URL('../../src/renderer/helpers/api/short-publication.js', import.meta.url), 'utf8'))
+  .replace(/^import .* from .*\n/gm, '').replace(/^export /gm, '')
+
 const source = (await readFile(new URL('../../src/renderer/helpers/subscriptions.js', import.meta.url), 'utf8'))
   .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
   .replace(/^export \{[\s\S]*?\}\n/gm, '')
@@ -43,7 +47,7 @@ const source = (await readFile(new URL('../../src/renderer/helpers/subscriptions
 
 // Exercise the real refresh, fallback, cache, and notification paths with fake
 // platform APIs. Bundler-only imports are supplied in the isolated context.
-function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('Failed to fetch'), webCors = false, backend = 'local', fallbackWorks = false, rssStatus = 200, channelInfo = { has_shorts: true, getShorts: async () => ({ videos: [] }) }, playlistError = null, playlistItems = [], stallChannelProbe = false, channelStatus = rssStatus, scraperError = null, shortPublishDate = '2026-09-06T12:00:00Z', beforeShortMetadata = async () => {}, beforeWrite = async () => {}, finishNative = async () => {}, useRssFeeds = true, channelFeeds = {}, beforeCollaborations = async () => {}, beforeAutomaticDownloads = async () => {} } = {}) {
+function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('Failed to fetch'), webCors = false, backend = 'local', fallbackWorks = false, rssStatus = 200, channelInfo = { has_shorts: true, getShorts: async () => ({ videos: [] }) }, playlistError = null, playlistItems = [], stallChannelProbe = false, channelStatus = rssStatus, scraperError = null, shortPublishDate = '2026-09-06T12:00:00Z', watchPageStatus = 200, beforeShortMetadata = async () => {}, beforeWrite = async () => {}, finishNative = async () => {}, useRssFeeds = true, channelFeeds = {}, beforeCollaborations = async () => {}, beforeAutomaticDownloads = async () => {} } = {}) {
   const window = new EventTarget()
   const navigator = { onLine: online }
   const toasts = []
@@ -79,6 +83,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     if (channelFeed) return { ok: true, status: 200, text: async () => channelFeed }
     if (url.includes('/watch?v=')) {
       await beforeShortMetadata()
+      if (watchPageStatus !== 200) return { ok: false, status: watchPageStatus, text: async () => '' }
       const videoId = new URL(url).searchParams.get('v')
       return {
         ok: true,
@@ -215,7 +220,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
       init?.signal?.addEventListener('abort', () => reject(createAbortError()), { once: true })
     })
   }
-  vm.runInContext(`${errorStoreSource}\n${filtersSource}\n${source}\nglobalThis.api = { refreshSubscriptionVideosFromRemote, refreshSubscriptionShortsFromRemote, refreshSubscriptionLiveFromRemote, refreshSubscriptionPostsFromRemote, retrySubscriptionChannels, cancelSubscriptionRefresh, updateVideoListAfterProcessing, subscriptionChannelErrors, setSubscriptionChannelError, clearSubscriptionChannelErrors, registerShownSubscriptionErrorBox, notifyNewSubscriptionChannelErrors }`, context)
+  vm.runInContext(`${errorStoreSource}\n${filtersSource}\n${shortPublicationSource}\n${source}\nglobalThis.api = { refreshSubscriptionVideosFromRemote, refreshSubscriptionShortsFromRemote, refreshSubscriptionLiveFromRemote, refreshSubscriptionPostsFromRemote, retrySubscriptionChannels, cancelSubscriptionRefresh, updateVideoListAfterProcessing, subscriptionChannelErrors, setSubscriptionChannelError, clearSubscriptionChannelErrors, registerShownSubscriptionErrorBox, notifyNewSubscriptionChannelErrors }`, context)
   return {
     get details() {
       return [...context.api.subscriptionChannelErrors.values()].flatMap(errors => Object.values(errors).map(error => error.trace)).join('\n')
@@ -1162,6 +1167,20 @@ test('Shorts playlist fallback dates new Shorts so they can be marked as new', a
   // Entries after the first cached one cannot be new, so they need no watch
   // page, and are dropped like the RSS feed omits them instead of saved undated.
   assert.deepEqual(app.requests.filter(url => url.includes('/watch?v=')), ['https://www.youtube.com/watch?v=new-short'])
+})
+
+test('a watch page rate limit stops Shorts date lookups for the rest of the refresh and its retry', async () => {
+  const lockup = videoId => ({ type: 'ShortsLockupView', on_tap_endpoint: { payload: { videoId } }, overlay_metadata: { primary_text: { text: videoId } }, thumbnail: [] })
+  const app = createRefresh({ rssStatus: 404, watchPageStatus: 429, playlistItems: [lockup('new-short')] })
+  const channels = app.getters.getActiveProfile.subscriptions.length
+  app.getters.getBackendFallback = false
+  app.reconnect()
+  await app.refresh({ t: key => key })
+  // Only channels that started before the first answer asked, and none again
+  const watchPages = app.requests.filter(url => url.includes('/watch?v=')).length
+  assert.ok(watchPages > 0 && watchPages < channels, `${watchPages} watch pages for ${channels} channels`)
+  assert.match(app.details, /Watch page returned HTTP 429/)
+  assert.equal(app.writes.filter(write => write.key === 'updateSubscriptionShortsCacheByChannel').length, 0)
 })
 
 test('a failed Shorts date lookup keeps cached Shorts when the Invidious fallback has no playlist', async () => {

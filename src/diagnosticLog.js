@@ -152,7 +152,8 @@ function serialize(value, depth, seen) {
       const header = depth === 0 && value.stack?.includes(value.message) ? value.stack : `${value.name}: ${value.message}`
       if (depth >= MAX_DEPTH) return header
       const { entries, total } = ownEntries(value, ['stack', 'message'])
-      if (value.cause !== undefined && !Object.hasOwn(value, 'cause') && entries.length < MAX_ITEMS) entries.push(['cause', value.cause])
+      // The cause option of the Error constructor adds a non-enumerable property
+      if (value.cause !== undefined && !entries.some(([key]) => key === 'cause') && entries.length < MAX_ITEMS) entries.push(['cause', value.cause])
       if (entries.length === 0) return header
       return `${header} ${serializeEntries(entries, depth, seen, '{', '}', Math.max(total, entries.length))}`
     }

@@ -298,6 +298,7 @@ test('a failed channel is saved for each profile, so the app lists it above the 
     fetchChannel: async (_, feed, id) => {
       fetched.push(id)
       if (id === 'UC1') throw Object.assign(new Error('HTTP 404'), { channelUnavailable: true })
+      if (id === 'UC2') throw Object.assign(new Error('HTTP 429'), { status: 429 })
       return { videos: [] }
     },
     saveResult: async result => saved.push(result)
@@ -306,9 +307,9 @@ test('a failed channel is saved for each profile, so the app lists it above the 
   await scheduler.setBackground(true)
   now = 100
   await scheduler.tick()
-  // A channel that YouTube reports as gone isn't fetched again after the others
+  // Channels that YouTube reports as gone or rate limits aren't fetched again after the others
   assert.deepEqual(fetched, ['UC1', 'UC2'])
-  const failures = saved.filter(result => result.kind === 'channelFailure')
+  const failures = saved.filter(result => result.kind === 'channelFailure' && result.channelId === 'UC1')
   assert.deepEqual(failures.map(result => result.profileId).sort(), ['all', 'custom'])
   assert.deepEqual(failures[0], {
     kind: 'channelFailure',
@@ -550,6 +551,52 @@ test('Shorts date enrichment preserves known dates and validates fetched video i
   await assert.rejects(enrichShortPublicationDates([{ videoId: 'fresh' }], async () => 'var ytInitialPlayerResponse = {"videoDetails":{"videoId":"other"},"microformat":{"playerMicroformatRenderer":{"publishDate":"2026-09-14"}}}'), /publication date/)
 })
 
+test('Shorts playlist dating loads only Shorts that can be new and pauses on a rate limit', async () => {
+  // A fresh module, as the rate limit pause is shared by later lookups
+  const { enrichShortPublicationDates } = await import('../../src/renderer/helpers/api/short-publication.js?rate-limit')
+  const playerHtml = id => `var ytInitialPlayerResponse = ${JSON.stringify({ videoDetails: { videoId: id }, microformat: { playerMicroformatRenderer: { publishDate: '2026-09-14T08:00:00Z' } } })};`
+  const playlist = Array.from({ length: 100 }, (_, index) => ({ videoId: `short${index}` }))
+  let requested = []
+  const fetchHtml = async id => { requested.push(id); return playerHtml(id) }
+
+  // Without cached dates, only the RSS feed's window is loaded
+  let entries = await enrichShortPublicationDates(playlist, fetchHtml, [], { newOnly: true })
+  assert.equal(requested.length, 15)
+  assert.deepEqual(entries.map(entry => entry.videoId), playlist.slice(0, 15).map(entry => entry.videoId))
+
+  // With cached dates, only the Shorts ahead of the first cached one
+  requested = []
+  entries = await enrichShortPublicationDates(playlist, fetchHtml, [{ videoId: 'short2', published: 1 }, { videoId: 'short3', published: 1 }], { newOnly: true })
+  assert.deepEqual(requested.sort(), ['short0', 'short1'])
+  assert.deepEqual(entries.map(entry => entry.videoId), ['short0', 'short1', 'short2', 'short3'])
+
+  // A rate limit stops the lookups in flight and the ones that follow
+  requested = []
+  const aborted = []
+  await assert.rejects(enrichShortPublicationDates(playlist, async (id, signal) => {
+    requested.push(id)
+    if (id === 'short0') throw Object.assign(new Error('Watch page returned HTTP 429'), { status: 429 })
+    await new Promise((resolve, reject) => signal.addEventListener('abort', () => { aborted.push(id); reject(signal.reason) }))
+  }), { status: 429 })
+  assert.deepEqual(aborted.sort(), ['short1', 'short2'])
+  assert.equal(requested.length, 3)
+  requested = []
+  await assert.rejects(enrichShortPublicationDates(playlist, fetchHtml, [], { newOnly: true }), { status: 429 })
+  assert.deepEqual(requested, [])
+
+  // Lookups rejected by the pause do not extend it, so they resume once it ends
+  const realNow = Date.now
+  try {
+    Date.now = () => realNow() + 10 * 60 * 1000
+    await assert.rejects(enrichShortPublicationDates(playlist, fetchHtml, [], { newOnly: true }), { status: 429 })
+    Date.now = () => realNow() + 16 * 60 * 1000
+    await enrichShortPublicationDates(playlist, fetchHtml, [], { newOnly: true })
+    assert.equal(requested.length, 15)
+  } finally {
+    Date.now = realNow
+  }
+})
+
 test('utility completes missing Local Shorts dates without forwarding backend credentials', async () => {
   const { readFile } = await import('node:fs/promises')
   const vm = await import('node:vm')
@@ -557,9 +604,10 @@ test('utility completes missing Local Shorts dates without forwarding backend cr
   const { mapConcurrently } = await import('../../src/renderer/helpers/concurrent-map.js')
   const source = await readFile(new URL('../../src/renderer/helpers/api/background-feed-parser.js', import.meta.url), 'utf8')
   const context = vm.createContext({
+    AbortSignal,
     enrichShortPublicationDates,
     mapConcurrently,
-    parseBackgroundFeed: () => [{ videoId: 'short', isShort: true }]
+    parseBackgroundFeed: payload => payload.entries ?? [{ videoId: 'short', isShort: true }]
   })
   vm.runInContext(source.slice(source.indexOf('export async function parseAndEnrichBackgroundFeed')).replace('export ', ''), context)
   const requests = []
@@ -578,6 +626,14 @@ test('utility completes missing Local Shorts dates without forwarding backend cr
   }, new AbortController().signal, [{ videoId: 'short', published: 123 }])
   assert.equal(cached.published, 123)
   assert.equal(requests.length, 1)
+  // The app replaces its saved Shorts with the worker's, so a whole playlist is dated
+  const playlist = Array.from({ length: 20 }, (_, index) => ({ videoId: `short${index}`, isShort: true }))
+  const dated = await context.parseAndEnrichBackgroundFeed({ backgroundFormat: 'localPlaylist', entries: playlist }, 'shorts', 'UCtest', '', async ({ url }) => {
+    const videoId = new URL(url).searchParams.get('v')
+    return `var ytInitialPlayerResponse = {"videoDetails":{"videoId":"${videoId}"},"microformat":{"playerMicroformatRenderer":{"publishDate":"2026-09-14"}}};`
+  }, new AbortController().signal)
+  assert.equal(dated.length, 20)
+  assert.ok(dated.every(entry => entry.published === Date.parse('2026-09-14')))
 })
 
 test('a disabled configuration stops due work before its persistence finishes', async () => {

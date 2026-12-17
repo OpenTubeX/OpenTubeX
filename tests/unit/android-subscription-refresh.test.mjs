@@ -187,17 +187,12 @@ test('acknowledges malformed stored payloads and skips incomplete ones without d
 
   // A failed Shorts date lookup must not hold up the results queued after it,
   // and the skipped feed has to be queued again even if it is unchanged.
-  const warn = console.warn
-  console.warn = () => {}
-  try {
-    await processAndroidSubscriptionRefreshChannelResult(
-      { id: 'result-2', feedType: 'shorts', channelId: 'UC-channel' },
-      async () => { throw new AndroidSubscriptionRefreshIncompleteError(new Error('watch page unavailable')) },
-      acknowledge
-    )
-  } finally {
-    console.warn = warn
-  }
+  const skipped = await processAndroidSubscriptionRefreshChannelResult(
+    { id: 'result-2', feedType: 'shorts', channelId: 'UC-channel' },
+    async () => { throw new AndroidSubscriptionRefreshIncompleteError(new Error('watch page unavailable')) },
+    acknowledge
+  )
+  assert.ok(skipped instanceof AndroidSubscriptionRefreshIncompleteError)
   assert.deepEqual(acknowledged, [['result-1', false], ['result-2', true]])
 })
 

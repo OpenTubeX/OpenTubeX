@@ -53,7 +53,7 @@ export function createSubscriptionBackgroundService(userDataPath, { onUploads, o
             redirect: 'error',
             signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)])
           })
-          if (!response.ok) throw new Error(`HTTP ${response.status}`)
+          if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status })
           const chunks = []
           let size = 0
           for await (const chunk of response.body) {
@@ -63,7 +63,7 @@ export function createSubscriptionBackgroundService(userDataPath, { onUploads, o
           }
           if (worker === child) child.postMessage({ type: 'response', id: message.id, text: Buffer.concat(chunks).toString('utf8') })
         } catch (error) {
-          if (worker === child) child.postMessage({ type: 'response', id: message.id, error: error.message })
+          if (worker === child) child.postMessage({ type: 'response', id: message.id, error: error.message, status: error.status })
         } finally {
           requests.delete(message.id)
         }

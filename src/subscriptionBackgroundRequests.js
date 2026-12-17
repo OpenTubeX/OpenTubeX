@@ -151,7 +151,8 @@ export async function fetchBackgroundSubscriptionChannel(configuration, feedType
     } catch (error) {
       // Like foreground refreshes, other sources can't load a channel that YouTube reports as gone
       if (error.channelUnavailable) throw error
-      lastError = error
+      // A rate limit stays the reason, so the scheduler doesn't retry the channel
+      if (lastError?.status !== 429) lastError = error
       if (error.verifiedTopicChannel) topicChannelWithoutVideosTab = true
       if (plan.format === 'local' && OPTIONAL_TAB_PATHS[feedType] && error.message === 'HTTP 404') {
         try {
@@ -165,6 +166,7 @@ export async function fetchBackgroundSubscriptionChannel(configuration, feedType
           if (hasErrorAlert(page)) throw channelUnavailableError(page)
         } catch (verificationError) {
           if (verificationError.channelUnavailable) throw verificationError
+          if (verificationError.status === 429) lastError = verificationError
           // An unverified channel is still a failure; keep trying the configured sources.
         }
       }
