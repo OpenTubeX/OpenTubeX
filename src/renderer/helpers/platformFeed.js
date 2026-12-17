@@ -1,4 +1,4 @@
-import { computed, shallowRef } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 import { LocalNotifications } from '@capacitor/local-notifications'
 
 import store from '../store/index'
@@ -695,14 +695,33 @@ export async function refreshPlatformFeed() {
     releaseBackgroundHold()
     refresh.end()
   }
-  // The channels whose items were removed are followed again, or still, when
-  // their unfollow couldn't be saved. Those without new items load again, as
-  // the refresh counts as their attempt for the checks that wait for it,
-  // unless it was canceled or another refresh, which loads them, runs.
-  if (signal.aborted || platformFeedRefreshing.value) return
-  const cached = new Set(platformFeed.value.channelKeys)
-  const followedNow = new Set(getFollowedChannels().map(getPlatformChannelKey))
-  if (removed.some(key => followedNow.has(key) && !cached.has(key))) await refreshPlatformFeed()
+  if (!signal.aborted) await loadRemovedChannels(removed)
+}
+
+/**
+ * Loads the channels whose items a refresh removed while it loaded them, once
+ * no refresh runs. They are followed again, or still, when their unfollow
+ * couldn't be saved. The refresh counts as their attempt for the checks that
+ * wait for it, and the refreshes of other windows may have started while they
+ * weren't followed.
+ * @param {string[]} keys
+ */
+async function loadRemovedChannels(keys) {
+  const missing = () => {
+    const cached = new Set(platformFeed.value.channelKeys)
+    const followed = new Set(getFollowedChannels().map(getPlatformChannelKey))
+    return keys.some(key => followed.has(key) && !cached.has(key))
+  }
+  while (platformFeedRefreshing.value && missing()) {
+    await new Promise((resolve) => {
+      const stop = watch(platformFeedRefreshing, (refreshing) => {
+        if (refreshing) return
+        stop()
+        resolve(undefined)
+      })
+    })
+  }
+  if (missing()) await refreshPlatformFeed()
 }
 
 /**
