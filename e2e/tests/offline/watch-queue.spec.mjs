@@ -3,7 +3,7 @@ import path from 'node:path'
 
 import { answerNextMessageBox, choosePickerPaths, test, expect, goTo, openNewWindowFromTabBar, waitForAppReady } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
 test.describe.configure({ timeout: 120_000 })
 
@@ -450,4 +450,31 @@ test('drops the next queued video when it starts playing from elsewhere', async 
   await previousPlayer.dispose()
   await waitForPlayback(page)
   await expect(queuedTitles).toHaveText(['Repeated video'])
+})
+
+test('the autoplay toggle shows and changes what plays after the queue', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  const video = await openMockedVideo(page)
+  const view = await watchViewHandle(page)
+  await view.evaluate(component => {
+    component.recommendedVideos = [{ videoId: '9bZkp7q19f0', title: 'Recommended', type: 'video' }]
+  })
+  await page.evaluate(video => window.$store.commit('addVideoToWatchQueue', { video }),
+    { videoId: 'queuevideo1', title: 'Queue video one', author: 'Queue Test Channel', lengthSeconds: 60 })
+  await expect(page.locator('.watchQueue .queueItem h3')).toHaveText(['Queue video one'])
+
+  // Queued videos play either way, so the toggle shows whether a recommendation
+  // follows them, which is off by default.
+  const player = page.locator(`${activeTab} .ftVideoPlayer`)
+  const toggle = player.locator('.shaka-controls-button-panel > .autoplay-toggle')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await player.hover()
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+
+  await page.evaluate(() => window.$store.commit('clearWatchQueue'))
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await video.evaluate(element => { element.currentTime = element.duration - 0.1; return element.play() })
+  await expect(page.locator('.autoplayCountdownOverlay')).toBeVisible()
+  await view.dispose()
 })

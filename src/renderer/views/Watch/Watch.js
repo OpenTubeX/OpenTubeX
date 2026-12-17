@@ -1437,7 +1437,14 @@ export default defineComponent({
     },
     autoplayEnabled: function () {
       if (this.isStandaloneShort) { return this.autoplaysNextShort }
-      if (this.nextQueuedVideo) { return true }
+      return !!this.nextQueuedVideo || this.autoplayToggleEnabled
+    },
+    /**
+     * What the player's autoplay toggle shows and changes. Queued videos play
+     * either way, so while the queue has videos, it is what plays after them.
+     */
+    autoplayToggleEnabled: function () {
+      if (this.isStandaloneShort) { return this.autoplaysNextShort }
       return this.watchingPlaylist || this.returnsToPlaylist ? this.autoplayNextPlaylistVideo : this.autoplayNextRecommendedVideo
     },
     /**
@@ -1656,7 +1663,8 @@ export default defineComponent({
     },
     autoplayPossible: function () {
       return !this.isStandaloneShort && (
-        !!this.nextQueuedVideo || this.returnsToPlaylist ||
+        // Queued videos play without the toggle, so they alone do not show it
+        this.returnsToPlaylist ||
         // The recommendations arrive with the late /next data. Adding the
         // autoplay toggle then would rebuild the controls and close open menus.
         (!this.watchingPlaylist && !this.hideRecommendedVideos && (!!this.nextRecommendedVideo || this.watchNextPending)) ||
@@ -7919,14 +7927,14 @@ export default defineComponent({
       if (this.isShort) {
         return
       }
-      if (this.autoplayEnabled && this.playNextTimeout) {
+      if (this.autoplayToggleEnabled && this.playNextTimeout) {
         this.abortAutoplayCountdown()
       }
 
       if (this.watchingPlaylist || this.returnsToPlaylist) {
-        this.autoplayNextPlaylistVideo = !this.autoplayEnabled
+        this.autoplayNextPlaylistVideo = !this.autoplayToggleEnabled
       } else {
-        this.autoplayNextRecommendedVideo = !this.autoplayEnabled
+        this.autoplayNextRecommendedVideo = !this.autoplayToggleEnabled
       }
     },
 

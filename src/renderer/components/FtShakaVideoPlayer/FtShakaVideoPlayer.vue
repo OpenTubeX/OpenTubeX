@@ -2423,6 +2423,11 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  // What the autoplay toggle shows, which leaves out queued videos, see `Watch.autoplayToggleEnabled`
+  autoplayToggleEnabled: {
+    type: Boolean,
+    default: false
+  },
   autoplayRequested: {
     type: Boolean,
     default: false
@@ -7366,7 +7371,7 @@ watch(videoSkipMouseScroll, (newValue, oldValue) => {
   }
 })
 
-watch(() => props.autoplayEnabled, (newValue, oldValue) => {
+watch(() => props.autoplayToggleEnabled, (newValue, oldValue) => {
   if (newValue !== oldValue) {
     events.dispatchEvent(new CustomEvent('setAutoplay', {
       detail: newValue
@@ -10754,7 +10759,7 @@ function registerAutoplayToggle() {
    */
   class AutoplayToggleFactory {
     create(rootElement, controls) {
-      return new AutoplayToggle(props.autoplayEnabled, events, rootElement, controls)
+      return new AutoplayToggle(props.autoplayToggleEnabled, events, rootElement, controls)
     }
   }
 
