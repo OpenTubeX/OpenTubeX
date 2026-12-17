@@ -1975,6 +1975,7 @@ Settings:
     Reloading video after IP block recovery: Повторне завантаження відео після зняття блокування IP-адреси
     IP block recovery script finished, reloading video: Сценарій відновлення після блокування IP-адреси виконано, відео завантажується повторно
     Failed to select IP block recovery script: Не вдалося вибрати сценарій відновлення після блокування IP-адреси
+    Proxy May Be Blocked: "Можливо, сайт блокує ваш проксі. Спробуйте інший проксі-сервер або вимкніть проксі."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Увімкнути надсилання даних до SponsorBlock
     SponsorBlock Private User ID (optional): Приватний ID користувача (необов’язково)

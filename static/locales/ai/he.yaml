@@ -2003,6 +2003,7 @@ Settings:
     Reloading video after IP block recovery: הסרטון נטען מחדש לאחר התאוששות מחסימת IP
     IP block recovery script finished, reloading video: סקריפט ההתאוששות מחסימת IP הסתיים, הסרטון נטען מחדש
     Failed to select IP block recovery script: בחירת סקריפט ההתאוששות מחסימת IP נכשלה
+    Proxy May Be Blocked: "ייתכן שהאתר חוסם את שרת המתווך שלך. נסו שרת מתווך אחר או כבו את שרת המתווך."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "ערוצים מוחרגים"

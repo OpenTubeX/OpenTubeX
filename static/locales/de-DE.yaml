@@ -2107,6 +2107,7 @@ Settings:
     Reloading video after IP block recovery: Video wird nach IP-Block-Wiederherstellung neu geladen
     IP block recovery script finished, reloading video: IP-Block-Wiederherstellungsskript abgeschlossen, Video wird neu geladen
     Failed to select IP block recovery script: Auswahl der IP-Block-Wiederherstellungsskriptdatei fehlgeschlagen
+    Proxy May Be Blocked: Die Website blockiert möglicherweise deinen Proxy. Versuche einen anderen Proxy-Server oder schalte den Proxy aus.
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: Ausgenommene Kanäle

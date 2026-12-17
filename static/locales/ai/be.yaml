@@ -2031,6 +2031,7 @@ Settings:
     Reloading video after IP block recovery: Перазагрузка відэа пасля аднаўлення ад блакавання IP
     IP block recovery script finished, reloading video: Сцэнарый аднаўлення пасля блакавання IP завершаны, відэа перазагружаецца
     Failed to select IP block recovery script: Не ўдалося выбраць сцэнарый аднаўлення пасля блакавання IP
+    Proxy May Be Blocked: "Магчыма, сайт блакуе ваш проксі. Паспрабуйце іншы проксі-сервер або выключыце проксі."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "Выключаныя каналы"

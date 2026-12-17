@@ -2233,6 +2233,7 @@ Settings:
     Reloading video after IP block recovery: Po IP blokavimo atkūrimo vaizdo įrašas įkeliamas iš naujo
     IP block recovery script finished, reloading video: IP blokavimo atkūrimo scenarijus baigtas, vaizdo įrašas įkeliamas iš naujo
     Failed to select IP block recovery script: Nepavyko pasirinkti IP blokavimo atkūrimo scenarijaus
+    Proxy May Be Blocked: "Svetainė gali blokuoti jūsų tarpinį serverį. Išbandykite kitą tarpinį serverį arba išjunkite tarpinį serverį."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "Neįtraukti kanalai"

@@ -1975,6 +1975,7 @@ Settings:
     Reloading video after IP block recovery: Videó újratöltése az IP-tiltás helyreállítása után
     IP block recovery script finished, reloading video: Az IP-tiltás helyreállító parancsfájlja befejeződött, a videó újratöltése folyamatban
     Failed to select IP block recovery script: Nem sikerült kiválasztani az IP-tiltás helyreállító parancsfájlját
+    Proxy May Be Blocked: "Lehet, hogy a webhely letiltja a proxyt. Próbáljon ki egy másik proxykiszolgálót, vagy kapcsolja ki a proxyt."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: SponsorBlock-beküldések engedélyezése
     SponsorBlock Private User ID (optional): Privát felhasználói azonosító (opcionális)

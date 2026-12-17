@@ -1975,6 +1975,7 @@ Settings:
     Reloading video after IP block recovery: IPブロックの復旧後に動画を再読み込み中
     IP block recovery script finished, reloading video: IPブロック復旧スクリプトが完了しました。動画を再読み込み中
     Failed to select IP block recovery script: IPブロック復旧スクリプトを選択できませんでした
+    Proxy May Be Blocked: "サイトがプロキシをブロックしている可能性があります。別のプロキシサーバーを試すか、プロキシをオフにしてください。"
   SponsorBlock Settings:
     Enable SponsorBlock Submission: SponsorBlockへの送信を有効化
     SponsorBlock Private User ID (optional): 非公開ユーザーID（任意）

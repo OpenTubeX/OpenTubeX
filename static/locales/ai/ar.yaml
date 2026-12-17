@@ -1999,6 +1999,7 @@ Settings:
     Reloading video after IP block recovery: إعادة تحميل الفيديو بعد استرداد حظر IP
     IP block recovery script finished, reloading video: انتهى البرنامج النصي لاستعادة حظر IP، جارٍ إعادة تحميل الفيديو
     Failed to select IP block recovery script: فشل في تحديد البرنامج النصي لاسترداد حظر IP
+    Proxy May Be Blocked: "ربما يحظر الموقع الوكيل الذي تستخدمه. جرّب خادم وكيل آخر أو أوقف تشغيل الوكيل."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "القنوات المستثناة"

@@ -2084,6 +2084,7 @@ Settings:
     Reloading video after IP block recovery: IP بلاک سے بحالی کے بعد ویڈیو دوبارہ لوڈ ہو رہی ہے
     IP block recovery script finished, reloading video: IP بلاک سے بحالی کا اسکرپٹ مکمل ہو گیا، ویڈیو دوبارہ لوڈ ہو رہی ہے
     Failed to select IP block recovery script: IP بلاک سے بحالی کا اسکرپٹ منتخب نہیں ہو سکا
+    Proxy May Be Blocked: "ممکن ہے سائٹ آپ کی پراکسی کو بلاک کر رہی ہو۔ کوئی دوسرا پراکسی سرور آزمائیں یا پراکسی بند کر دیں۔"
   SponsorBlock Settings:
     Enable SponsorBlock Submission: SponsorBlock میں جمع کرانا فعال کریں
     SponsorBlock Private User ID (optional): نجی صارف ID (اختیاری)

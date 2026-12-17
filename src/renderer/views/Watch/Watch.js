@@ -11,6 +11,7 @@ import { isVerticalTabBarPosition } from '../../constants/tabBarPosition'
 import { normalizeScrollbarThumbWidth } from '../../constants/scrollbar'
 import { holdRootClass } from '../../helpers/rootClasses'
 import { connectionEvents, initializeNetworkRecovery, getConnectionState, getWaitingOrigins, retryWaitingRequestsVisibly } from '../../helpers/networkRecovery'
+import { appendProxyBlockHint } from '../../helpers/proxyBlockHint'
 import { ytDlp } from '../../helpers/ytDlp'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { probeHlsManifest, probeVrHlsManifest } from '../../helpers/player/hlsManifest'
@@ -4071,9 +4072,12 @@ export default defineComponent({
           console.error(`Authenticated yt-dlp playback failed for ${videoId}`, error)
           this.setRestrictedPlaybackError(restrictedPlaybackError)
           this.showTabToast({
-            message: this.t('Video.Restricted Playback Authentication Failed Template', {
-              error: error.message
-            }),
+            message: appendProxyBlockHint(
+              this.t('Video.Restricted Playback Authentication Failed Template', { error: error.message }),
+              error.message,
+              this.$store.getters.getUseProxy,
+              this.t
+            ),
             time: 7000,
             icon: ['fas', 'circle-exclamation']
           })
@@ -7448,11 +7452,16 @@ export default defineComponent({
         if (!load.isCurrent()) { return null }
 
         console.error(`yt-dlp could not provide streams for ${videoId}`, error)
-        const message = useAuthentication
-          ? this.t('Video.Restricted Playback Authentication Failed Template', { error: error.message })
-          : this.$store.getters.getPlaybackEngineFallback
-            ? this.t('Change Format.yt-dlp Fallback Template', { error: error.message })
-            : this.t('Change Format.yt-dlp Error Template', { error: error.message })
+        const message = appendProxyBlockHint(
+          useAuthentication
+            ? this.t('Video.Restricted Playback Authentication Failed Template', { error: error.message })
+            : this.$store.getters.getPlaybackEngineFallback
+              ? this.t('Change Format.yt-dlp Fallback Template', { error: error.message })
+              : this.t('Change Format.yt-dlp Error Template', { error: error.message }),
+          error.message,
+          this.$store.getters.getUseProxy,
+          this.t
+        )
         if (!this.$store.getters.getPlaybackEngineFallback && !cachedOnly) {
           this.errorMessage = message
         }

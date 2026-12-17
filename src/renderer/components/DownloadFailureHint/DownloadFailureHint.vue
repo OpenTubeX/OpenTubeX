@@ -1,4 +1,10 @@
 <template>
+  <p
+    v-if="mayBeBlockedProxy(error, store.getters.getUseProxy)"
+    class="downloadFailureHint"
+  >
+    {{ t('Settings.Proxy Settings.Proxy May Be Blocked') }}
+  </p>
   <Translation
     keypath="Downloads.Download Failure Hint"
     tag="p"
@@ -14,6 +20,16 @@
 
 <script setup>
 import { Translation, useI18n } from 'vue-i18n'
+import store from '../../store/index'
+import { mayBeBlockedProxy } from '../../helpers/proxyBlockHint'
+
+defineProps({
+  /** yt-dlp's error */
+  error: {
+    type: String,
+    default: ''
+  }
+})
 
 const YT_DLP_YOUTUBE_ISSUES_URL = 'https://github.com/yt-dlp/yt-dlp/issues?q=is%3Aissue%20sort%3Acreated-desc%20YouTube'
 const { t } = useI18n()

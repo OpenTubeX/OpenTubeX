@@ -1977,6 +1977,7 @@ Settings:
     Reloading video after IP block recovery: Se reîncarcă videoclipul după recuperarea în urma blocării IP-ului
     IP block recovery script finished, reloading video: Scriptul de recuperare după blocarea IP-ului s-a încheiat, se reîncarcă videoclipul
     Failed to select IP block recovery script: Scriptul de recuperare după blocarea IP-ului nu a putut fi selectat
+    Proxy May Be Blocked: "Este posibil ca site-ul să vă blocheze proxy-ul. Încercați alt server proxy sau dezactivați proxy-ul."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Activează trimiterea către SponsorBlock
     SponsorBlock Private User ID (optional): ID privat de utilizator (opțional)

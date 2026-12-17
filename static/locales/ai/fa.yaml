@@ -2032,6 +2032,7 @@ Settings:
     Reloading video after IP block recovery: در حال بارگیری دوبارهٔ ویدیو پس از بازیابی مسدودشدن IP
     IP block recovery script finished, reloading video: اجرای اسکریپت بازیابی مسدودشدن IP پایان یافت، در حال بارگیری دوبارهٔ ویدیو
     Failed to select IP block recovery script: انتخاب اسکریپت بازیابی مسدودشدن IP ناموفق بود
+    Proxy May Be Blocked: "ممکن است سایت پروکسی شما را مسدود کرده باشد. سرور پروکسی دیگری را امتحان کنید یا پروکسی را خاموش کنید."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "کانال‌های مستثنا"

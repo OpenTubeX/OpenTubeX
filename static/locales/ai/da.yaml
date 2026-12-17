@@ -2021,6 +2021,7 @@ Settings:
     Reloading video after IP block recovery: Genindlæser video efter genoprettelse fra IP-blokering
     IP block recovery script finished, reloading video: Scriptet til genoprettelse efter IP-blokering er færdigt, genindlæser video
     Failed to select IP block recovery script: Scriptet til genoprettelse efter IP-blokering kunne ikke vælges
+    Proxy May Be Blocked: "Siden blokerer muligvis din proxy. Prøv en anden proxyserver, eller slå proxyen fra."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "Undtagne kanaler"

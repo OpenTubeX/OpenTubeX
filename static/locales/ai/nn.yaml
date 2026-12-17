@@ -2138,6 +2138,7 @@ Settings:
     Reloading video after IP block recovery: Lastar videoen på nytt etter gjenoppretting frå IP-blokkering
     IP block recovery script finished, reloading video: Skriptet for gjenoppretting etter IP-blokkering er ferdig, lastar videoen på nytt
     Failed to select IP block recovery script: Klarte ikkje å velja skriptet for gjenoppretting etter IP-blokkering
+    Proxy May Be Blocked: "Nettstaden blokkerer kanskje proxyen din. Prøv ein annan proxytenar, eller slå av proxyen."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "Unntatte kanalar"

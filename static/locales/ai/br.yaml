@@ -1976,6 +1976,7 @@ Settings:
     Reloading video after IP block recovery: "Oc'h adkargañ ar video goude an adtapout diwar ur stankadur IP"
     IP block recovery script finished, reloading video: Echu eo ar skript adtapout goude ur stankadur IP, oc'h adkargañ ar video
     Failed to select IP block recovery script: "N'eus ket bet gallet dibab ar skript adtapout goude ur stankadur IP"
+    Proxy May Be Blocked: "Marteze e stank al lec'hienn ho proksi. Klaskit gant ur servijer proksi all pe lazhit ar proksi."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: "Gweredekaat ar c'hasadennoù da SponsorBlock"
     SponsorBlock Private User ID (optional): ID prevez an implijer (diret)

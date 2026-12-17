@@ -2156,6 +2156,7 @@ Settings:
     Reloading video after IP block recovery: Recargando el video tras recuperarse del bloqueo de IP
     IP block recovery script finished, reloading video: Ha terminado el script de recuperación tras un bloqueo de IP, recargando el video
     Failed to select IP block recovery script: No se pudo seleccionar el script de recuperación tras un bloqueo de IP
+    Proxy May Be Blocked: "Es posible que el sitio esté bloqueando tu proxy. Prueba con otro servidor proxy o desactiva el proxy."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "Canales excluidos"

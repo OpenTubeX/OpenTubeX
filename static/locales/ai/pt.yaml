@@ -1975,6 +1975,7 @@ Settings:
     Reloading video after IP block recovery: A recarregar o vídeo após a recuperação do bloqueio de IP
     IP block recovery script finished, reloading video: Script de recuperação de bloqueio de IP concluído, a recarregar o vídeo
     Failed to select IP block recovery script: Falha ao selecionar o script de recuperação de bloqueio de IP
+    Proxy May Be Blocked: "O site pode estar a bloquear o seu proxy. Experimente outro servidor proxy ou desative o proxy."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Ativar envio para o SponsorBlock
     SponsorBlock Private User ID (optional): ID privado de utilizador (opcional)

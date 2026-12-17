@@ -2856,6 +2856,7 @@ Settings:
     Reloading video after IP block recovery: Reloading video after IP block recovery
     IP block recovery script finished, reloading video: IP block recovery script finished, reloading video
     Failed to select IP block recovery script: Failed to select IP block recovery script
+    Proxy May Be Blocked: The site may be blocking your proxy. Try another proxy server or turn off the proxy.
   SponsorBlock Settings:
     SponsorBlock Settings: SponsorBlock
     Enable SponsorBlock: Enable SponsorBlock

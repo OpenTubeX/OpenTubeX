@@ -150,7 +150,10 @@
               />
               {{ t('Downloads.File Name Shortened') }}
             </p>
-            <DownloadFailureHint v-if="download.status === 'failed' && suggestsYtDlpUpdate(download.errorMessage)" />
+            <DownloadFailureHint
+              v-if="download.status === 'failed' && suggestsYtDlpUpdate(download.errorMessage)"
+              :error="download.errorMessage"
+            />
             <ul
               v-if="!COMPACT && destinations.length > 0"
               class="destinationList"

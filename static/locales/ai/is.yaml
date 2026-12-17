@@ -1979,6 +1979,7 @@ Settings:
     Reloading video after IP block recovery: Endurhleð myndbandi eftir endurheimt úr IP-lokun
     IP block recovery script finished, reloading video: Keyrslu endurheimtarskriftu fyrir IP-lokun lokið, endurhleð myndbandi
     Failed to select IP block recovery script: Ekki tókst að velja endurheimtarskriftu fyrir IP-lokun
+    Proxy May Be Blocked: "Vefsvæðið gæti verið að loka á milliþjóninn þinn. Prófaðu annan milliþjón eða slökktu á milliþjóninum."
   SponsorBlock Settings:
     Excluded Channels:
       Tooltip: "Sláðu inn auðkenni rásar til að koma í veg fyrir að SponsorBlock-hlutum sé sleppt í myndskeiðum hennar. Auðkennið verður að passa nákvæmlega og há- og lágstafir skipta máli."

@@ -1975,6 +1975,7 @@ Settings:
     Reloading video after IP block recovery: IP engeli kurtarıldıktan sonra video yeniden yükleniyor
     IP block recovery script finished, reloading video: IP engeli kurtarma betiği tamamlandı, video yeniden yükleniyor
     Failed to select IP block recovery script: IP engeli kurtarma betiği seçilemedi
+    Proxy May Be Blocked: "Site proxy sunucunuzu engelliyor olabilir. Başka bir proxy sunucusu deneyin veya proxy'yi kapatın."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: SponsorBlock Gönderimini Etkinleştir
     SponsorBlock Private User ID (optional): Özel kullanıcı kimliği (isteğe bağlı)
