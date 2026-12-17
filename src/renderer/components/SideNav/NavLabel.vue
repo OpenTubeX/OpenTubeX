@@ -23,11 +23,18 @@ defineProps({
 }
 
 @media only screen and (width <= 680px) {
+  /* Text that doesn't fit, such as with a large Android font size, overflows
+     its destination evenly instead of into the next one. */
+  .navLabel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .navLabel > span {
-    display: inline-block;
-    vertical-align: top;
+    display: block;
     white-space: nowrap;
-    font-size: var(--fitted-nav-label-size, inherit);
+    font-size: calc(var(--fitted-nav-label-scale, 1) * 1em);
   }
 
   /* SideNav measures the spelling it does not show, so it stays laid out. */
