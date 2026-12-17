@@ -1,6 +1,6 @@
 import { execFile, spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { cp, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { freemem, loadavg, tmpdir, totalmem } from 'node:os'
 import path from 'node:path'
@@ -535,6 +535,7 @@ export async function launchApp(userDataDir, extraArgs = [], options = {}, windo
   // Listen before waiting for the first window or renderer readiness so startup
   // exceptions cannot disappear before a test gets access to its page fixture.
   const electronProcess = electronApp.process()
+  mainProcessIds.set(electronApp, electronProcess.pid)
   const context = electronApp.context()
   const startupErrors = []
   // Keep the stack: a bare message such as a JSON syntax error cannot be traced.
@@ -907,6 +908,49 @@ async function isRendererResponsive(page) {
 }
 
 /**
+ * Main process IDs by app, read at launch: ElectronApplication.process() can
+ * throw once the main process stops answering.
+ * @type {WeakMap<import('@playwright/test').ElectronApplication, number | undefined>}
+ */
+const mainProcessIds = new WeakMap()
+
+/**
+ * Lists a process and its descendants with the process types
+ * app.getAppMetrics() reports, for when the main process cannot answer.
+ * @param {number | undefined} rootPid
+ * @returns {{ pid: number, type: string }[]}
+ */
+function listProcessTree(rootPid) {
+  if (process.platform !== 'linux' || rootPid == null) return []
+  const children = new Map()
+  for (const entry of readdirSync('/proc')) {
+    if (!/^\d+$/.test(entry)) continue
+    try {
+      const parent = Number(readFileSync(`/proc/${entry}/stat`, 'utf8').replace(/^.*\) /, '').split(' ')[1])
+      children.set(parent, [...children.get(parent) ?? [], Number(entry)])
+    } catch {
+      // The process exited while the list was read.
+    }
+  }
+  const types = { renderer: 'Tab', 'gpu-process': 'GPU', utility: 'Utility', zygote: 'Zygote' }
+  const processes = []
+  const visit = pid => {
+    let type = 'Browser'
+    try {
+      // Chromium rewrites its child processes' command lines with spaces instead of NULs.
+      const processType = readFileSync(`/proc/${pid}/cmdline`, 'utf8').match(/--type=([\w-]+)/)?.[1]
+      if (processType) type = types[processType] ?? processType
+    } catch {
+      return
+    }
+    processes.push({ pid, type })
+    for (const child of children.get(pid) ?? []) visit(child)
+  }
+  visit(rootPid)
+  return processes
+}
+
+/**
  * Attaches what a renderer that stopped answering is doing. A busy JavaScript
  * loop, a native wait (GPU, media, IPC), a paused debugger and a crash each
  * leave different traces here, which a timed-out action alone does not show.
@@ -971,7 +1015,9 @@ async function attachUnresponsiveRendererReport(testInfo, { electronApp, page })
       }
       return threads
     }
-    const processes = main.metrics ?? []
+    // A main process that does not answer cannot list its processes, so they
+    // come from /proc instead: the main process and every process below it.
+    const processes = main.metrics ?? listProcessTree(mainProcessIds.get(electronApp))
     const before = await Promise.all(processes.map(({ pid }) => sample(pid).catch(error => error)))
     await new Promise(resolve => setTimeout(resolve, sampleDelay))
     for (const [index, { pid, type }] of processes.entries()) {
@@ -1018,17 +1064,23 @@ async function attachUnresponsiveRendererReport(testInfo, { electronApp, page })
   // A minidump holds the native stack of every renderer thread, which names
   // what a main thread waiting in the kernel waits for. Crashpad writes one
   // when the renderer aborts, which attachCrashDumps then attaches.
+  // A main process that does not answer gets one too, after the renderers,
+  // which exit with it.
   const directory = crashDumpsDir()
   if (process.platform !== 'win32' && directory) {
-    for (const { pid, type } of main.metrics ?? []) {
-      if (type !== 'Tab') continue
+    const dumpTargets = [
+      ...(main.metrics ?? listProcessTree(mainProcessIds.get(electronApp))).filter(({ type }) => type === 'Tab'),
+      ...(main.metrics || mainProcessIds.get(electronApp) == null ? [] : [{ pid: mainProcessIds.get(electronApp), type: 'Browser' }]),
+    ]
+    for (const { pid, type } of dumpTargets) {
+      const label = type === 'Tab' ? 'Renderer' : 'Main process'
       const dumps = async () => new Set((await readdir(directory, { recursive: true }).catch(() => []))
         .filter(entry => entry.endsWith('.dmp')))
       const existing = await dumps()
       try {
         process.kill(pid, 'SIGABRT')
       } catch (error) {
-        sections.push(`Renderer ${pid} minidump: ${error.message}`)
+        sections.push(`${label} ${pid} minidump: ${error.message}`)
         continue
       }
       let written = []
@@ -1036,7 +1088,7 @@ async function attachUnresponsiveRendererReport(testInfo, { electronApp, page })
         await new Promise(resolve => setTimeout(resolve, 100))
         written = [...await dumps()].filter(entry => !existing.has(entry))
       }
-      sections.push(`Renderer ${pid} minidump: ${written.length > 0
+      sections.push(`${label} ${pid} minidump: ${written.length > 0
         ? `aborted it to write ${written.map(entry => path.basename(entry)).join(', ')}, attached as a crash dump`
         : 'aborted it, but crashpad wrote no minidump within 10 s'}`)
     }
