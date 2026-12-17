@@ -5,10 +5,12 @@ import { fileURLToPath } from 'node:url'
 import {
   choosePickerPaths,
   expect,
+  getViewport,
   goTo,
   goToSettingsSection,
   openNewWindowFromTabBar,
   sel,
+  setWindowSize,
   test,
   waitForAppReady
 } from '../../helpers/app.mjs'
@@ -727,7 +729,7 @@ test.describe('Channels on other platforms', () => {
     })
   })
 
-  test('searches Twitch for channels and videos, and follows a channel from the results', async ({ page }) => {
+  test('searches Twitch for channels and videos, and follows a channel from the results', async ({ app, page }) => {
     await mockTwitch(page, { [CHANNEL.id]: twitchUser(CHANNEL), [OTHER_CHANNEL.id]: twitchUser(OTHER_CHANNEL) })
     await page.locator(sel.searchInput).fill('stream')
     await page.locator(sel.searchInput).press('Enter')
@@ -751,6 +753,17 @@ test.describe('Channels on other platforms', () => {
     await expect(page.getByRole('combobox', { name: 'Platform' })).toContainText('Twitch')
     await expect(page.getByRole('combobox', { name: 'Type' })).toContainText('Channels')
     await expect(result.locator('.h3Title')).toHaveText('Other')
+
+    // Phones show both beside the title as icon buttons
+    const viewport = await getViewport(page)
+    await setWindowSize(app, page, { width: 375, height: 700 })
+    await expect(page.getByRole('combobox', { name: 'Type' })).toBeHidden()
+    await page.getByRole('button', { name: 'Type' }).click()
+    await page.getByRole('menuitemradio', { name: 'Videos' }).click()
+    await expect(page.locator('.platformSearch .ft-list-item .h3Title').first()).toBeVisible()
+    await expect(result).toHaveCount(0)
+    await setWindowSize(app, page, viewport)
+    await expect(page.getByRole('combobox', { name: 'Type' })).toContainText('Videos')
 
     // YouTube's search links search YouTube, and the next search Twitch again
     await page.locator(sel.searchInput).fill('https://www.youtube.com/results?search_query=example')

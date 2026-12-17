@@ -187,3 +187,44 @@
   inline-size: 100%;
   margin-block-start: 0;
 }
+
+.searchControlButton {
+  display: none;
+  flex: none;
+}
+
+.searchControlButton :deep(.iconButton) {
+  inline-size: var(--phone-touch-target, 48px);
+  block-size: var(--phone-touch-target, 48px);
+}
+
+/* Beside the title on phones, rather than on a row of their own */
+@container route (inline-size <= 520px) {
+  .titleRow {
+    flex-wrap: nowrap;
+    column-gap: 8px;
+  }
+
+  .pageTitle {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .searchControls {
+    flex: none;
+    gap: 8px;
+    padding-block-start: 0;
+  }
+
+  .searchControl {
+    inline-size: auto;
+  }
+
+  .searchControl > :deep(.select) {
+    display: none;
+  }
+
+  .searchControlButton {
+    display: block;
+  }
+}

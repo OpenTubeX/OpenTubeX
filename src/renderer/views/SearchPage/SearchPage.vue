@@ -20,7 +20,11 @@
           v-if="enabledPlatforms.length > 0"
           class="searchControls"
         >
-          <div class="searchControl">
+          <div
+            ref="platformControl"
+            class="searchControl"
+            @focusout="restorePlatformFocus"
+          >
             <FtSelect
               :placeholder="t('Subscriptions.Platforms.Platform')"
               :value="searchPlatform"
@@ -30,18 +34,46 @@
               :icon="['fas', 'globe']"
               @change="changeSearchPlatform"
             />
+            <!-- Narrow headers show the platform by its icon -->
+            <FtIconButton
+              ref="platformButton"
+              class="searchControlButton"
+              dropdown-class="searchPlatformMenu"
+              :title="t('Subscriptions.Platforms.Platform')"
+              :icon="searchPlatformIcons[searchPlatformValues.indexOf(searchPlatform)]"
+              theme="secondary"
+              dropdown-portal
+              :dropdown-options="platformOptions"
+              :mobile-actions="toMobileActions(platformOptions, changeSearchPlatform)"
+              @click="changeSearchPlatform"
+            />
           </div>
           <div
             v-if="platform && platform.searchTypes.length > 1"
+            ref="typeControl"
             class="searchControl"
+            @focusout="restoreTypeFocus"
           >
             <FtSelect
               :placeholder="t('Search Filters.Type.Type')"
               :value="platformSearchType"
               :select-names="platform.searchTypes.map(value => platformSearchTypeLabels[value])"
               :select-values="platform.searchTypes"
+              :option-icons="platform.searchTypes.map(value => PLATFORM_SEARCH_TYPE_ICONS[value])"
               :icon="['fas', 'filter']"
-              @change="value => selectedPlatformSearchType = value"
+              @change="changeSearchType"
+            />
+            <FtIconButton
+              ref="typeButton"
+              class="searchControlButton"
+              dropdown-class="searchTypeMenu"
+              :title="t('Search Filters.Type.Type')"
+              :icon="PLATFORM_SEARCH_TYPE_ICONS[platformSearchType]"
+              theme="secondary"
+              dropdown-portal
+              :dropdown-options="typeOptions"
+              :mobile-actions="toMobileActions(typeOptions, changeSearchType)"
+              @click="changeSearchType"
             />
           </div>
         </div>
@@ -215,7 +247,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { Translation as I18nT, useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useOwnRoute } from '../../composables/useOwnRoute'
@@ -227,6 +259,7 @@ import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vu
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
+import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import PlatformSearchResults from '../../components/PlatformSearchResults/PlatformSearchResults.vue'
 
 import store from '../../store'
@@ -261,6 +294,7 @@ import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { getPlatform, PLATFORM_ICONS } from '../../../platforms/index'
 import { enabledPlatforms, isPlatformEnabled } from '../../helpers/enabledPlatforms'
 import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
+import { useSwappedSelectFocus } from '../../composables/useSwappedSelectFocus'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -294,6 +328,53 @@ const selectedPlatformSearchType = ref('')
 const platformSearchType = computed(() => platform.value?.searchTypes.includes(selectedPlatformSearchType.value)
   ? selectedPlatformSearchType.value
   : platform.value?.searchTypes[0] ?? '')
+
+const PLATFORM_SEARCH_TYPE_ICONS = {
+  videos: ['fas', 'video'],
+  tracks: ['fas', 'music'],
+  channels: ['fas', 'circle-user'],
+  playlists: ['fas', 'list'],
+  categories: ['fas', 'shapes']
+}
+
+const platformOptions = computed(() => searchPlatformValues.value.map((value, index) => ({
+  label: searchPlatformNames.value[index],
+  value,
+  icon: searchPlatformIcons.value[index],
+  active: value === searchPlatform.value
+})))
+const typeOptions = computed(() => (platform.value?.searchTypes ?? []).map(value => ({
+  label: platformSearchTypeLabels.value[value],
+  value,
+  icon: PLATFORM_SEARCH_TYPE_ICONS[value],
+  active: value === platformSearchType.value
+})))
+
+/**
+ * The phone sheet's rows for the options of an icon button
+ * @param {{ label: string, value: string, icon: string[], active: boolean }[]} options
+ * @param {(value: string) => void} change
+ */
+function toMobileActions(options, change) {
+  return options.map(({ label, value, icon, active }) => ({
+    label,
+    icon: active ? ['fas', 'check'] : icon,
+    type: 'radio',
+    checked: active,
+    enabled: true,
+    run: () => change(value)
+  }))
+}
+
+const restorePlatformFocus = useSwappedSelectFocus(useTemplateRef('platformControl'), useTemplateRef('platformButton'), 'searchPlatformMenu')
+const restoreTypeFocus = useSwappedSelectFocus(useTemplateRef('typeControl'), useTemplateRef('typeButton'), 'searchTypeMenu')
+
+/**
+ * @param {string} type
+ */
+function changeSearchType(type) {
+  selectedPlatformSearchType.value = type
+}
 
 /**
  * @param {string} platform
