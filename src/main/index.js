@@ -676,9 +676,11 @@ function runApp() {
         const manager = TabManager.getManagerForTabId(tabId)
         const tab = manager?.tabs.get(tabId)
         if (!tab) {
+          // Kept while the window stays, as notifications look the tab up too
           const closedWindow = autoplayWindows.get(tabId)
+          if (closedWindow && !closedWindow.isDestroyed()) return 'closed'
           autoplayWindows.delete(tabId)
-          return !closedWindow || closedWindow.isDestroyed() ? 'gone' : 'closed'
+          return 'gone'
         }
         // The user may move it to another window
         autoplayWindows.set(tabId, manager.browserWindow)
@@ -692,16 +694,19 @@ function runApp() {
       },
       async close(tabId) {
         const manager = TabManager.getManagerForTabId(tabId)
-        if (!manager) return
+        autoplayWindows.delete(tabId)
+        if (!manager) return true
         // The window stays, with its landing page in place of the stream
         if (manager.tabs.size === 1) {
           const route = await manager.getLandingRoute()
           // The user may have opened it meanwhile, which made it theirs
           const tab = manager.tabs.get(tabId)
-          if (!tab || !isLiveAutoplayTab(tab)) return
+          if (!tab) return true
+          if (!isLiveAutoplayTab(tab)) return false
           manager.createTab({ route, makeActive: true })
         }
         await manager.closeTabs([tabId])
+        return true
       }
     }
   })

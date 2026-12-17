@@ -39,7 +39,16 @@ async function setup(t) {
         if (tab.state === 'gone') tabs.delete(tabId)
         return tab.streamId === streamId ? tab.state : 'shown'
       },
-      close: tabId => { tabs.delete(tabId) }
+      close: tabId => {
+        const tab = tabs.get(tabId)
+        // The user opened it while it closed
+        if (tab?.takenOver) {
+          tab.state = 'shown'
+          return false
+        }
+        tabs.delete(tabId)
+        return true
+      }
     }
   })
   const playingStreams = () => [...tabs.values()].filter(tab => tab.state === 'playing').map(tab => tab.streamId)
@@ -79,6 +88,15 @@ test('plays each stream of the chosen channels once, and closes its tab when it 
   assert.deepEqual(playingStreams(), [])
   await autoplay.update([stream(CHANNEL.id, 's2')], [])
   assert.deepEqual(opened, ['s1', 's1', 's2'])
+
+  // A tab the user opens while it closes stays theirs, and its stream doesn't play again
+  await autoplay.update([stream(CHANNEL.id, 's3')], [CHANNEL])
+  const takenOverTab = [...tabs.values()].find(tab => tab.streamId === 's3')
+  takenOverTab.takenOver = true
+  await autoplay.setChannels([])
+  assert.equal(takenOverTab.state, 'shown')
+  await autoplay.update([stream(CHANNEL.id, 's3')], [CHANNEL])
+  assert.deepEqual(opened, ['s1', 's1', 's2', 's3'])
 })
 
 test('never plays a stream again whose tab the user closed or opened, also after a restart', async t => {

@@ -14,8 +14,10 @@ import { writeFileAtomic } from './writeFileAtomic.js'
  * @typedef {{
  *   open: (login: string, streamId: string) => Promise<string | null>,
  *   getState: (tabId: string, streamId: string) => AutoplayTabState,
- *   close: (tabId: string) => Promise<void> | void
- * }} AutoplayTabs `open` resolves with the ID of the background tab that plays the stream
+ *   close: (tabId: string) => Promise<boolean> | boolean
+ * }} AutoplayTabs `open` resolves with the ID of the background tab that plays
+ *   the stream. `close` resolves with false when the user opened the tab meanwhile,
+ *   which left it to them.
  */
 
 /**
@@ -67,6 +69,15 @@ export function createTwitchLiveAutoplay({ file, tabs }) {
   }
 
   /**
+   * @param {string} channelId
+   * @param {string} streamId
+   * @param {string} tabId
+   */
+  async function close(channelId, streamId, tabId) {
+    if (!await tabs.close(tabId)) dismiss(channelId, streamId)
+  }
+
+  /**
    * @param {AutoplayTabState} state
    */
   function isDismissal(state) {
@@ -85,14 +96,14 @@ export function createTwitchLiveAutoplay({ file, tabs }) {
       if (state === 'unloaded' || state === 'gone') {
         // A new tab plays the stream again
         playing.delete(channelId)
-        if (state === 'unloaded') await tabs.close(stream.tabId)
+        if (state === 'unloaded') await close(channelId, stream.streamId, stream.tabId)
       } else if (isDismissal(state)) {
         playing.delete(channelId)
         dismiss(channelId, stream.streamId)
         if (state === 'redundant') await tabs.close(stream.tabId)
       } else if (!keepsPlaying(channelId, stream.streamId)) {
         playing.delete(channelId)
-        await tabs.close(stream.tabId)
+        await close(channelId, stream.streamId, stream.tabId)
       }
     }
   }
@@ -174,7 +185,7 @@ export function createTwitchLiveAutoplay({ file, tabs }) {
           if (stopping) break
           const tabId = await tabs.open(login, streamId)
           // The user may have stopped choosing the channel meanwhile
-          if (tabId && !channelIds.has(channelId)) await tabs.close(tabId)
+          if (tabId && !channelIds.has(channelId)) await close(channelId, streamId, tabId)
           else if (tabId) playing.set(channelId, { login, streamId, tabId })
         }
         await saveDismissed()
