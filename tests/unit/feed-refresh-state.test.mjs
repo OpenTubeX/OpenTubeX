@@ -168,13 +168,39 @@ test('a channel that failed in the refresh the windows waited for doesn\'t refre
     const next = window.start()
     next.attempt(followed)
     // Fails once the windows were told what it tried
-    announced.then(() => setImmediate(next.end))
+    announced.then(() => setImmediate(() => next.end(true)))
   }))
-  refresh.end()
+  refresh.end(true)
   await Promise.all(checks)
   await until(() => windows.every(window => !window.refreshing.value))
   assert.equal(attempts.length, 1)
   observer.close()
+})
+
+test('what a refresh attempted counts for the waiting windows once it settled, not when its window closed before', async () => {
+  const waiting = await openWindow('closing-waiting')
+  const refreshing = await openWindow('closing-refreshing')
+  /** @param {(refresh: ReturnType<typeof refreshing.start>) => void} settle */
+  async function attemptedOnceIdle(settle) {
+    const refresh = refreshing.start()
+    const announced = nextMessage(data => data.type === 'attempted')
+    refresh.attempt(['attempted'])
+    await announced
+    let attempted
+    const check = waiting.checkWhenIdle((value) => { attempted = value.has('attempted') })
+    await settle(refresh)
+    await check
+    return attempted
+  }
+
+  // Ended without a result, like a window that closes
+  assert.equal(await attemptedOnceIdle(refresh => refresh.end()), false)
+  assert.equal(await attemptedOnceIdle(refresh => refresh.end(true)), true)
+  assert.equal(await attemptedOnceIdle(async (refresh) => {
+    waiting.cancel()
+    await until(() => refresh.signal.aborted)
+    refresh.end()
+  }), true)
 })
 
 test('a refresh that left something to load checks once, in one window, what the others didn\'t load', async () => {
@@ -191,7 +217,7 @@ test('a refresh that left something to load checks once, in one window, what the
     started.push(next)
     next.attempt(['left'])
     // Fails to load it once the windows were told that it tried
-    announced.then(next.end)
+    announced.then(() => next.end(true))
   })))
   assert.equal(started.length, 1)
   await until(() => windows.every(window => !window.refreshing.value))
@@ -282,7 +308,7 @@ test('what refreshes that ran with a refresh attempted doesn\'t count for what i
     started.push(next)
     next.attempt(['left'])
     // Fails to load it once the windows were told that it tried
-    announced.then(next.end)
+    announced.then(() => next.end(true))
   }))
   // The windows hear of the other's attempt only while their checks wait
   await Promise.all(held.map(({ received }) => received(data => data.type === 'attempted')))

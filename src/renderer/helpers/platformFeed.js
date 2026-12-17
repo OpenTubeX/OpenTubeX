@@ -606,6 +606,7 @@ export async function refreshPlatformFeed() {
    * @type {string[]}
    */
   let removed
+  let finished = false
   try {
     // Channels followed or unfollowed on the platforms, such as with a Twitch account, come in first.
     // Their sync is optional, so the feed still refreshes the local follows without it.
@@ -692,9 +693,10 @@ export async function refreshPlatformFeed() {
     await updateChannelDetails(details, forgottenBefore)
     // A hidden Android app keeps running until the items are written
     await saved
+    finished = true
   } finally {
     releaseBackgroundHold()
-    refresh.end()
+    refresh.end(finished)
   }
   if (!signal.aborted) await loadRemovedChannels(refresh, removed)
 }
