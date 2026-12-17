@@ -3,7 +3,7 @@ import i18n from '../i18n/index'
 import { ERROR_TOAST_ICON, showToast } from './utils'
 import { recordNotification } from './notificationHistory'
 import { appFetch } from './appFetch'
-import { diffAccountChannels, pendingAccountChannelChanges, updatePendingAccountChannelChanges, withPendingRemovals } from './youtube-sync-merge'
+import { diffAccountChannels, pendingAccountChannelChanges, updatePendingAccountChannelChanges, withPendingChanges } from './youtube-sync-merge'
 import { getFollowedChannels, refreshPlatformFeed, requestCapacitorNotificationPermission } from './platformFeed'
 import { isPlatformEnabled } from './platformEnabled'
 import { getTwitchAccount, startTwitchAccountChecks, supportsTwitchAccount, withTwitchAccount } from './twitchAccount'
@@ -81,9 +81,9 @@ async function syncFollows(account) {
   const twitchIds = () => new Set(getFollowedChannels().filter(isTwitch).map(channel => channel.id))
   // Otherwise the comparison below takes a change that never reached Twitch
   // as one made there, and the two would stay apart.
-  const pendingError = await sendPendingFollows(account, twitchIds())
+  const pendingError = await sendPendingFollows(account, twitchIds)
   // Follows made here while Twitch answers only reach it afterwards.
-  const localIdsAtRead = withPendingRemovals(twitchIds(), getSyncState(account.signInId).pendingFollows)
+  const localIdsAtRead = withPendingChanges(twitchIds(), getSyncState(account.signInId).pendingFollows)
   const remote = await withTwitchAccount(current => fetchTwitchFollowedChannels(appFetch, current.accessToken, current.id), account)
   throwIfAccountChanged(account)
   if (!store.getters.getTwitchAccountSyncFollows || isTwitchUnused()) return { added: false, pendingError }
@@ -124,12 +124,12 @@ async function syncFollows(account) {
  * Sends the follows and unfollows again that did not reach Twitch. Runs
  * inside the sync lock.
  * @param {TwitchAccount} account
- * @param {Set<string>} localIds the Twitch channels followed here now
+ * @param {() => Set<string>} getLocalIds the Twitch channels followed here now
  * @returns {Promise<unknown>} the error that stopped them, or null once all reached Twitch
  */
-async function sendPendingFollows(account, localIds) {
+async function sendPendingFollows(account, getLocalIds) {
   const pending = getSyncState(account.signInId).pendingFollows ?? {}
-  const due = pendingAccountChannelChanges(pending, localIds)
+  const due = pendingAccountChannelChanges(pending, getLocalIds())
   // Changes undone here since need nothing sent.
   if (due.length !== Object.keys(pending).length) {
     await updateSyncState(account.signInId, { pendingFollows: Object.fromEntries(due) })
@@ -137,6 +137,13 @@ async function sendPendingFollows(account, localIds) {
   for (const [channelId, follow] of due) {
     // After turning sync off or signing out, the rest is no longer wanted on Twitch.
     if (!store.getters.getTwitchAccountSyncFollows || getTwitchAccount()?.signInId !== account.signInId) return null
+    // Undone here while an earlier one was on its way.
+    if (getLocalIds().has(channelId) !== follow) {
+      await updateSyncState(account.signInId, {
+        pendingFollows: updatePendingAccountChannelChanges(getSyncState(account.signInId).pendingFollows, { sent: [channelId] })
+      })
+      continue
+    }
     try {
       await sendFollow(channelId, follow, account)
     } catch (error) {

@@ -55,16 +55,26 @@ export function pendingAccountChannelChanges(pending, localIds) {
 
 /**
  * The channels to treat as saved here when the account's list was read, for
- * `diffAccountChannels`. An unsubscribe still pending counts as a change made
- * here that the account doesn't show yet, so the first sync doesn't add the
- * channel back, which would also look like the user undid the unsubscribe.
+ * `diffAccountChannels`. Pending changes count as changes made here that the
+ * account doesn't show yet, so the comparison neither adds back a channel
+ * still to be unsubscribed from, nor removes one still to be subscribed to.
+ * Either would also look like the user undid the pending change.
  * @param {Set<string>} localIdsAtRead
  * @param {Record<string, boolean> | undefined} pending
  * @returns {Set<string>}
  */
-export function withPendingRemovals(localIdsAtRead, pending) {
-  const removals = Object.entries(pending ?? {}).filter(([, subscribed]) => !subscribed).map(([id]) => id)
-  return removals.length === 0 ? localIdsAtRead : new Set([...localIdsAtRead, ...removals])
+export function withPendingChanges(localIdsAtRead, pending) {
+  const entries = Object.entries(pending ?? {})
+  if (entries.length === 0) return localIdsAtRead
+  const ids = new Set(localIdsAtRead)
+  for (const [id, subscribed] of entries) {
+    if (subscribed) {
+      ids.delete(id)
+    } else {
+      ids.add(id)
+    }
+  }
+  return ids
 }
 
 /**

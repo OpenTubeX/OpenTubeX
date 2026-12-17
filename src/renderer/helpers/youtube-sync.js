@@ -23,7 +23,7 @@ import {
   restoreAfterRefusedEdit,
   unlinkYouTubePlaylist,
   updatePendingAccountChannelChanges,
-  withPendingRemovals,
+  withPendingChanges,
   youTubeHistoryRecords
 } from './youtube-sync-merge'
 import {
@@ -276,9 +276,9 @@ async function syncSubscriptions(account) {
   const mainChannelIds = () => new Set(store.getters.getProfileList.find(profile => profile._id === MAIN_PROFILE_ID)?.subscriptions.map(channel => channel.id))
   // Otherwise the comparison below takes a change that never reached YouTube
   // as one made there, and the two would stay apart.
-  const pendingError = await sendPendingSubscriptions(account, mainChannelIds())
+  const pendingError = await sendPendingSubscriptions(account, mainChannelIds)
   // Subscriptions changed here while YouTube answers only reach it afterwards.
-  const mainIdsAtRead = withPendingRemovals(mainChannelIds(), getSyncState(key).pendingSubscriptions)
+  const mainIdsAtRead = withPendingChanges(mainChannelIds(), getSyncState(key).pendingSubscriptions)
   const remote = await getYouTubeAccountSubscriptions(account)
   throwIfAccountChanged(account)
   if (!store.getters.getYouTubeAccountSyncSubscriptions) return
@@ -321,13 +321,13 @@ async function syncSubscriptions(account) {
  * Sends the subscription changes again that did not reach YouTube. Runs
  * inside the sync lock.
  * @param {YouTubeAccount} account
- * @param {Set<string>} localIds the channels in All Channels now
+ * @param {() => Set<string>} getLocalIds the channels in All Channels now
  * @returns {Promise<unknown>} the error that stopped them, or null once all reached YouTube
  */
-async function sendPendingSubscriptions(account, localIds) {
+async function sendPendingSubscriptions(account, getLocalIds) {
   const key = getYouTubeSyncKey(account)
   const pending = getSyncState(key).pendingSubscriptions ?? {}
-  const due = pendingAccountChannelChanges(pending, localIds)
+  const due = pendingAccountChannelChanges(pending, getLocalIds())
   // Changes undone here since need nothing sent.
   if (due.length !== Object.keys(pending).length) {
     await updateSyncState(key, { pendingSubscriptions: Object.fromEntries(due) })
@@ -338,6 +338,13 @@ async function sendPendingSubscriptions(account, localIds) {
     // turning sync off, the rest would change subscriptions no longer wanted
     // changed. The sync stops at the account check that follows.
     if (!store.getters.getYouTubeAccountSyncSubscriptions || getYouTubeChannelKey(getCurrentYouTubeAccount()) !== channelKey) return null
+    // Undone here while an earlier one was on its way.
+    if (getLocalIds().has(channelId) !== subscribed) {
+      await updateSyncState(key, {
+        pendingSubscriptions: updatePendingAccountChannelChanges(getSyncState(key).pendingSubscriptions, { sent: [channelId] })
+      })
+      continue
+    }
     try {
       await sendSubscription(channelId, subscribed, key)
     } catch (error) {

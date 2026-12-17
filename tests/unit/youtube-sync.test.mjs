@@ -12,7 +12,7 @@ import {
   restoreAfterRefusedEdit,
   unlinkYouTubePlaylist,
   updatePendingAccountChannelChanges,
-  withPendingRemovals,
+  withPendingChanges,
   youTubeHistoryRecords
 } from '../../src/renderer/helpers/youtube-sync-merge.js'
 
@@ -100,11 +100,16 @@ test('subscription changes that did not reach the account are sent again until t
   // States saved before pending changes existed have none.
   assert.deepEqual(pendingAccountChannelChanges(undefined, new Set(['A'])), [])
 
-  // Before the first sync completes, an unsubscribe that is still pending keeps
-  // the account's list from adding the channel back.
+  // The account's list neither adds back a channel still to be unsubscribed
+  // from (B, before the first sync completed), nor removes one still to be
+  // subscribed to again (D, also unsubscribed from on YouTube meanwhile).
   assert.deepEqual(
-    diffAccountChannels(null, [channel('A'), channel('B')], new Set(), withPendingRemovals(new Set(), { B: false, D: true })),
+    diffAccountChannels(null, [channel('A'), channel('B')], new Set(), withPendingChanges(new Set(), { B: false })),
     { added: [channel('A')], removedIds: [], nextIds: ['A', 'B'] }
+  )
+  assert.deepEqual(
+    diffAccountChannels(['A', 'D'], [channel('A')], new Set(['A', 'D']), withPendingChanges(new Set(['A', 'D']), { D: true })),
+    { added: [], removedIds: [], nextIds: ['A'] }
   )
 })
 
