@@ -24,6 +24,18 @@ export function playlistSessionKey(playlistType, playlistId) {
 }
 
 /**
+ * The session key of the playlist a route plays, see `playlistSessionKey`
+ * @param {{ query?: Record<string, unknown> }} route
+ * @returns {string | null}
+ */
+export function routePlaylistSessionKey(route) {
+  const { playlistId, playlistType } = route.query ?? {}
+  return typeof playlistId === 'string' && playlistId.length > 0
+    ? playlistSessionKey(typeof playlistType === 'string' ? playlistType : null, playlistId)
+    : null
+}
+
+/**
  * @template T
  * @param {T[]} items
  * @returns {T[]} the items in place, in random order

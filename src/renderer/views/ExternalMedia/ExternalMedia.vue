@@ -2187,7 +2187,8 @@ function playlistAutoplays() {
     store.commit('showWellbeingPrompt', 'bedtime')
     return false
   }
-  if (getters.getWellbeingStopsAutoplay || !getters.getAutoplayPlaylists || nextQueuedItem.value === null) return false
+  const autoplaysPlaylist = mediaPlaylist.autoplayChoice.value ?? getters.getAutoplayPlaylists
+  if (getters.getWellbeingStopsAutoplay || !autoplaysPlaylist || nextQueuedItem.value === null) return false
   return !autoplayInterruption.stopsAutoplay()
 }
 

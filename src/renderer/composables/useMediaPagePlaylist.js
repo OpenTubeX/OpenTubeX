@@ -6,7 +6,7 @@ import { savedVideoRoute } from '../helpers/externalMediaHistory'
 import { hasReachedWatchedThreshold } from '../helpers/history'
 import { normalizeRemoveWatchedVideosThreshold } from '../helpers/playlist-preferences-sync'
 import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getSortedPlaylistItems, isDurationSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../helpers/playlists'
-import { itemsInOrder, playlistSessionKey, queuedRoutePath, shuffleItems, updateShuffledOrder } from '../helpers/playlistSession'
+import { itemsInOrder, playlistSessionKey, queuedRoutePath, routePlaylistSessionKey, shuffleItems, updateShuffledOrder } from '../helpers/playlistSession'
 import { showToast } from '../helpers/utils'
 
 /**
@@ -137,12 +137,26 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
    */
   function interruptForQueue(queuedFullPath) {
     const queuedPath = queuedRoutePath(queuedFullPath)
-    const value = afterQueue.value ?? (nextItem.value && { route: nextItem.value.route, queuedPath, video: nextItem.value })
+    const autoplay = autoplayChoice.value
+    const value = afterQueue.value ?? (nextItem.value && { route: nextItem.value.route, queuedPath, video: nextItem.value, autoplay, autoplayChosen: autoplay !== undefined })
     if (value) store.commit('setPlaylistAfterQueue', { tabId: sessionTabId, value: { ...value, queuedPath } })
   }
 
+  /**
+   * The watch page's Autoplay toggle choice for the playlist that continues
+   * next: the one the queue interrupted, or else this one
+   */
+  const autoplayChoice = computed(() => {
+    if (afterQueue.value?.autoplay !== undefined) return afterQueue.value.autoplay
+    const key = afterQueue.value ? routePlaylistSessionKey(afterQueue.value.route) : sessionKey.value
+    return store.getters.getPlaylistAutoplay(sessionTabId, key)
+  })
+
   /** Leaves the queue for the playlist it interrupted */
   function takeReturnItem() {
+    const value = afterQueue.value
+    // The playlist keeps a choice the viewer made for the entries after the return.
+    if (value?.autoplayChosen) store.commit('setPlaylistAutoplay', { tabId: sessionTabId, key: routePlaylistSessionKey(value.route), autoplay: value.autoplay })
     store.commit('setPlaylistAfterQueue', { tabId: sessionTabId, value: null })
   }
 
@@ -179,5 +193,5 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
     })
   }
 
-  return { playlist, playlistItemId, nextItem, returnItem, interruptForQueue, takeReturnItem, removeIfWatched }
+  return { playlist, playlistItemId, nextItem, returnItem, autoplayChoice, interruptForQueue, takeReturnItem, removeIfWatched }
 }

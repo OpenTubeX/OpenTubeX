@@ -523,6 +523,9 @@ const actions = {
         commit('setSubscriptionSeenVideos', '[]')
         commit('setSubscriptionSeenPosts', '[]')
         commit('clearWatchStats')
+        // Another profile's playlists can have the same IDs, such as its
+        // Favorites, and its queue replaces the one that interrupted them.
+        commit('clearPlaylistAutoplayState')
         // Sync shows the other devices' statistics of this profile once it loaded.
         commit('setSyncedWatchStats', [])
         return scope

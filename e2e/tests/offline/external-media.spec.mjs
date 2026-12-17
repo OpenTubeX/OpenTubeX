@@ -4434,6 +4434,34 @@ test.describe('with a playlist that mixes episodes and videos', () => {
     await expectPlaying(page)
   })
 
+  test('the media page follows the watch page\'s Autoplay choice for the playlist', async ({ app, page }) => {
+    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+    await mockPlayableWatchPage(app, page)
+    await prepareTwitchYtDlp(app, page, 'https://media.example.test/', false)
+    await page.evaluate(() => window.$store.dispatch('updateAutoplayPlaylists', false))
+    const tab = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/watch/jNQXAC9IVRw?playlistId=mixed&playlistType=user&playlistItemId=item-video', makeActive: false }))
+    await page.locator(`.tab[data-tab-id="${tab.id}"]`).click()
+    await expect(page.locator(`${activeTab} video`)).toHaveCount(1)
+    await page.locator(`${activeTab} video`).evaluate(element => element.play())
+    await expectPlaying(page)
+
+    // An episode queued while the playlist plays, and the button switched on for the playlist after it
+    await page.evaluate(url => window.$store.commit('addVideoToWatchQueue', { video: { videoId: url, title: 'Episode 3', author: 'Example podcast', route: { path: '/external-media', query: { url } } } }), EPISODES[2])
+    const player = page.locator(`${activeTab} .ftVideoPlayer`)
+    const toggle = player.locator('.shaka-controls-button-panel > .autoplay-toggle')
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await player.hover()
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+
+    // The media page plays the episode and then continues the playlist.
+    await playToTheEnd(page)
+    await expect.poll(() => currentRoute(page)).toEqual({ path: '/external-media', url: EPISODES[2] })
+    await playToTheEnd(page)
+    await expect.poll(() => currentRoute(page)).toEqual({ path: '/external-media', url: EPISODES[1], playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-2' })
+    await expectPlaying(page)
+  })
+
   test('the media page lists the playlist beside the episode and in a phone sheet', async ({ app, page, attachScreenshot }) => {
     test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     await prepareTwitchYtDlp(app, page, 'https://media.example.test/', false)

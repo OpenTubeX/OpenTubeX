@@ -196,6 +196,7 @@
               :use-theatre-mode="useTheatreMode"
               :autoplay-possible="autoplayPossible"
               :autoplay-enabled="autoplayEnabled"
+              :autoplay-toggle-enabled="autoplayToggleEnabled"
               :autoplay-requested="queuedPlaybackVideoId === videoId"
               :autoplay-countdown="autoplayCountdown"
               :up-next-video="upNextPromptVideo"

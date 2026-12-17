@@ -7,7 +7,7 @@ import { computed, ref } from 'vue'
 import downloads from '../../src/renderer/store/modules/downloads.js'
 import { watchRouteForVideo } from '../../src/renderer/helpers/downloadPlayback.js'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../src/renderer/helpers/queuedPlayback.js'
-import { queuedRoutePath as getQueuedRoutePath } from '../../src/renderer/helpers/playlistSession.js'
+import { queuedRoutePath as getQueuedRoutePath, routePlaylistSessionKey } from '../../src/renderer/helpers/playlistSession.js'
 import { isExternalMediaHistoryId } from '../../src/renderer/helpers/externalMediaHistory.js'
 
 import watchQueue, {
@@ -212,7 +212,7 @@ function watchMethods(source, names) {
     const start = source.indexOf(`    ${name}:`)
     const end = source.indexOf('\n    },', start)
     return source.slice(start, end) + '\n}'
-  }).join(',')} })`, { showToast() {}, process: { env: {} }, URL, watchRouteForVideo, requestQueuedPlayback, getQueuedRoutePath, isExternalMediaHistoryId })
+  }).join(',')} })`, { showToast() {}, process: { env: {} }, URL, watchRouteForVideo, requestQueuedPlayback, getQueuedRoutePath, routePlaylistSessionKey, isExternalMediaHistoryId })
 }
 
 test('bedtime and the daily limit stop autoplay only after the queued videos', async () => {
@@ -247,6 +247,7 @@ test('the playlist a queue interrupted continues once, and starts when autoplay 
   const pushes = []
   const watch = {
     ...watchMethods(source, ['returnToPlaylistAfterQueue', 'handleSkipToNext', 'skipKeepsPlaying']),
+    $store: { commit() {} },
     playlistAfterQueue: { route, queuedPath: '/watch/queued' },
     queuedPlaybackVideoId: null,
     watchingPlaylist: false,
