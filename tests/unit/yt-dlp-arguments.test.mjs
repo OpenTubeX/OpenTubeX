@@ -71,6 +71,18 @@ test('desktop and Android download options preserve format, subtitles, clipping,
   assert.equal(args.at(-1), `https://www.youtube.com/watch?v=${videoId}`)
 })
 
+test('embedded subtitles keep an existing file of the same name that yt-dlp embeds instead of downloading', () => {
+  const payload = { videoId, mode: 'video', includeSubtitles: true, embedSubtitles: true }
+  assert.ok(buildYtDlpDownloadArguments(payload).args.includes(EMBEDDED_SUBTITLES_COMPAT_OPTION))
+  // With `--no-overwrites`, which automatic downloads also pass, the embedded file can be an earlier download's
+  for (const options of [{ customArgs: '-iw' }, { customArgs: '--no-overwr' }, { automatic: true, channelId: 'UCxxxxxxxxxxxxxxxxxxxxxx' }]) {
+    const { args } = buildYtDlpDownloadArguments({ ...payload, ...options })
+    assert.ok(args.includes('--embed-subs'), JSON.stringify(options))
+    assert.ok(!args.includes(EMBEDDED_SUBTITLES_COMPAT_OPTION), JSON.stringify(options))
+  }
+  assert.ok(buildYtDlpDownloadArguments(payload, '-w').args.every(arg => arg !== EMBEDDED_SUBTITLES_COMPAT_OPTION))
+})
+
 test('YouTube downloads ask for the rate-limit fallback client without overriding custom extractor arguments', () => {
   const extractorArguments = args => args.flatMap((arg, index) => args[index - 1] === '--extractor-args' ? [arg] : [])
   assert.deepEqual(extractorArguments(buildYtDlpDownloadArguments({ videoId, mode: 'video' }).args),

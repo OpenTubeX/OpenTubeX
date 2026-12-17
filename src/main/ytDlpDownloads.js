@@ -152,8 +152,6 @@ const POSTPROCESSING_START_REGEX = /^\[(?:ExtractAudio\] Destination|Merger\] Me
 // yt-dlp doesn't include subtitle files in its `after_move:%(filepath)s` output
 const SUBTITLE_DESTINATION_REGEX = /^\[info\] Writing video subtitles to: (.+)$/
 const LIVE_PREFIX = '__OPENTUBEX_LIVE__:'
-// File systems such as FAT store times in steps of up to two seconds
-const SUBTITLE_FILE_TIME_TOLERANCE_MS = 2000
 // The keys of FFmpeg's `-progress` output used for live recordings and FFmpeg-backed downloads
 const FFMPEG_PROGRESS_REGEX = /^(out_time_us|total_size|speed|progress)=\s*(\S+)$/
 // Every key of FFmpeg's `-progress` output, which only the progress handling reads
@@ -970,7 +968,11 @@ async function startYtDlpDownload(
     eta: null,
     destination: null,
     destinations: [],
-    subtitleFiles: [],
+    // A restarted playlist can reuse the subtitles of the videos it finished,
+    // which keep the time they were first written.
+    subtitleFiles: Array.isArray(restartedRecord?.subtitleFiles)
+      ? restartedRecord.subtitleFiles.filter(path => typeof path === 'string')
+      : [],
     files: [],
     titleTruncated: false,
     estimatedSizeBytes: Number.isSafeInteger(payload.estimatedSizeBytes) && payload.estimatedSizeBytes > 0
@@ -1536,7 +1538,9 @@ async function startYtDlpDownload(
         const path = join(dirname(destination), name)
         if (status.subtitleFiles.includes(path) || status.destinations.includes(path)) continue
         try {
-          if (statSync(path).ctimeMs >= downloadStartedAt - SUBTITLE_FILE_TIME_TOLERANCE_MS) status.subtitleFiles.push(path)
+          // File systems such as FAT round times down by up to two seconds. A file
+          // written right at the start is left behind then, but no older file is taken.
+          if (statSync(path).ctimeMs >= downloadStartedAt) status.subtitleFiles.push(path)
         } catch {
           // Embedded subtitles leave no file
         }

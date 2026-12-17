@@ -12,7 +12,7 @@ const start = source.indexOf('  function handleStdoutLine(part, line)')
 const end = source.indexOf('    const subtitleMatch', start)
 const helperStart = source.indexOf('function isPathInsideFolders(')
 const helper = source.slice(helperStart, source.indexOf('\n}\n', helperStart) + 2)
-const liveConstants = ['LIVE_PREFIX', 'FFMPEG_PROGRESS_REGEX', 'STOP_UNANSWERED_MS', 'FFMPEG_PROGRESS_LINE_REGEX', 'PROGRESS_REGEX', 'SUBTITLE_FILE_TIME_TOLERANCE_MS']
+const liveConstants = ['LIVE_PREFIX', 'FFMPEG_PROGRESS_REGEX', 'STOP_UNANSWERED_MS', 'FFMPEG_PROGRESS_LINE_REGEX', 'PROGRESS_REGEX']
   .map(name => new RegExp(`^const ${name} = .+$`, 'm').exec(source)[0]).join('\n')
 
 function createHandler(status, { isExternalMedia = false, payload = {}, files = new Map() } = {}) {
@@ -80,8 +80,9 @@ test('subtitle lines record the subtitle files this download left next to its me
   const handle = createHandler(status, {
     files: new Map([
       ['/downloads/Channel/video.en.vtt', 1_000_500],
-      // An earlier download's file of the same name as one this download embedded
-      ['/downloads/Channel/video.de.vtt', 10],
+      // An earlier download's file of the same name as one this download embedded,
+      // which changed just before this download started
+      ['/downloads/Channel/video.de.vtt', 999_000],
     ]),
   })
   const temporary = '/tmp/opentubex-download-a/Channel'

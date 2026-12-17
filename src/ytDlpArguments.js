@@ -549,9 +549,13 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
   if (includesSubtitles) {
     args.push('--write-subs', '--write-auto-subs')
     if (!subtitlesOnly && payload.embedSubtitles === true) {
+      args.push('--embed-subs')
       // yt-dlp keeps the embedded subtitle files when `--write-subs` asked for
-      // them, unless this compatibility option is set.
-      args.push('--embed-subs', '--compat-options', EMBEDDED_SUBTITLES_COMPAT_OPTION)
+      // them, unless this compatibility option is set. With `--no-overwrites`, it
+      // embeds an existing file of the same name instead, which isn't this download's.
+      const keepsExistingFiles = payload.automatic === true ||
+        [...globalCustomArgs, ...customArgs].some(arg => matchesOption(arg, ['--no-overwrites'], 'w'))
+      if (!keepsExistingFiles) args.push('--compat-options', EMBEDDED_SUBTITLES_COMPAT_OPTION)
     }
     if (typeof payload.subtitleLanguages === 'string' && payload.subtitleLanguages.trim() !== '') {
       args.push('--sub-langs', payload.subtitleLanguages.trim())
