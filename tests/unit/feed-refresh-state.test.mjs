@@ -228,6 +228,54 @@ test('what a refresh attempted counts for the waiting windows once it settled, n
   }), false)
 })
 
+test('a window counts the attempt of a refresh it knows settled, also before it heard of the attempt or found its mark', async () => {
+  const waiting = await openWindow('settled-waiting')
+  const refreshing = await openWindow('settled-refreshing')
+
+  // Canceled before the window heard what it attempted, and ended before it heard of the cancel
+  const canceled = refreshing.start()
+  await until(() => waiting.refreshing.value)
+  const toWaiting = holdMessages('settled-waiting')
+  canceled.attempt(['attempted'])
+  await toWaiting.received(data => data.type === 'attempted')
+  let attempted
+  const check = waiting.checkWhenIdle((value) => { attempted = value.has('attempted') })
+  const toRefreshing = holdMessages('settled-refreshing')
+  waiting.cancel()
+  toWaiting.deliver()
+  canceled.end()
+  await check
+  toRefreshing.deliver()
+  assert.equal(attempted, true)
+
+  // Finished, though the window marked a later refresh before the waiting one looked for the mark
+  const toWaitingLater = holdMessages('settled-waiting')
+  const finished = refreshing.start()
+  const { lockName } = await new Promise(resolve => toWaitingLater.received(data => data.type === 'started').then(() => {
+    resolve(channels.get('settled-waiting').held.find(({ data }) => data.type === 'started').data)
+  }))
+  // Holds the refresh's lock, so the waiting window only gets it after that
+  let releaseHold
+  const released = new Promise((resolve) => { releaseHold = resolve })
+  const held = new Promise(resolve => navigator.locks.request(lockName, () => {
+    resolve()
+    return released
+  }))
+  finished.attempt(['attempted'])
+  attempted = undefined
+  const laterCheck = waiting.checkWhenIdle((value) => { attempted = value.has('attempted') })
+  finished.end(true)
+  await held
+  const later = refreshing.start()
+  later.attempt(['other'])
+  later.end(true)
+  await toWaitingLater.received(data => data.type === 'finished')
+  toWaitingLater.deliver()
+  releaseHold()
+  await laterCheck
+  assert.equal(attempted, true)
+})
+
 test('a refresh that left something to load checks once, in one window, what the others didn\'t load', async () => {
   const windows = [await openWindow('left-a'), await openWindow('left-b')]
   // Both left the same channel to load, and their own attempts don't count

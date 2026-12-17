@@ -75,7 +75,7 @@ export function createCrossWindowRefresh(name) {
   let active = null
   /** @type {BroadcastChannel | null} */
   let channel = null
-  /** @typedef {{ keys: string[], startedAt: number, canceled?: boolean }} Attempt */
+  /** @typedef {{ keys: string[], startedAt: number }} Attempt */
   /**
    * What the running refreshes of every window load, by their lock name, or
    * `here` for this window's refresh without locks
@@ -101,14 +101,21 @@ export function createCrossWindowRefresh(name) {
   }
 
   /**
-   * Counts the attempts of other windows' refreshes that a window canceled,
-   * also when their window closes before it marks them settled
-   * @param {unknown[]} lockNames
+   * The refreshes of other windows that this one knows were canceled or that
+   * told it they finished, until their lock tells it that they ended. Their
+   * attempts count also when their window closed before this one found their
+   * mark, see `markFinished`.
+   * @type {Set<string>}
    */
-  function recordCanceled(lockNames) {
+  const settledElsewhere = new Set()
+
+  /** @param {unknown[]} lockNames */
+  function recordSettled(lockNames) {
     for (const lockName of lockNames) {
-      const attempt = typeof lockName === 'string' && lockName !== active?.lockName ? attemptedByRefresh.get(lockName) : undefined
-      if (attempt) attempt.canceled = true
+      if (typeof lockName !== 'string' || !lockName.startsWith(lockPrefix) || lockName === active?.lockName) continue
+      settledElsewhere.add(lockName)
+      // Forgotten once the refresh ends
+      trackOtherWindowRefresh(lockName)
     }
   }
 
@@ -190,12 +197,13 @@ export function createCrossWindowRefresh(name) {
     otherWindowRefreshes.value = new Set([...otherWindowRefreshes.value, lockName])
     // Granted once the refresh ends, also when its window closes or crashes
     navigator.locks.request(lockName, () => {}).then(async () => {
-      const finished = attemptedByRefresh.has(lockName) && attemptedWhileWaiting.size > 0 &&
+      const finished = attemptedByRefresh.has(lockName) && attemptedWhileWaiting.size > 0 && !settledElsewhere.has(lockName) &&
         (await navigator.locks.query()).held?.some(lock => lock.name === finishedMarkPrefix + lockName.slice(lockPrefix.length))
       const attempt = attemptedByRefresh.get(lockName)
       // Windows of earlier versions don't tell whether their refresh settled
-      if (attempt && (finished || attempt.canceled || attempt.startedAt === -Infinity)) countAttempt(attempt)
+      if (attempt && (finished || settledElsewhere.has(lockName) || attempt.startedAt === -Infinity)) countAttempt(attempt)
       attemptedByRefresh.delete(lockName)
+      settledElsewhere.delete(lockName)
       otherWindowRefreshes.value = new Set([...otherWindowRefreshes.value].filter(other => other !== lockName))
     })
   }
@@ -206,6 +214,8 @@ export function createCrossWindowRefresh(name) {
       if (data?.type === 'started' && typeof data.lockName === 'string' && data.lockName.startsWith(lockPrefix)) {
         trackOtherWindowRefresh(data.lockName)
       }
+      // Not for a refresh that already ended here, which tracking would show again
+      if (data?.type === 'finished' && otherWindowRefreshes.value.has(data.lockName)) settledElsewhere.add(data.lockName)
       if (data?.type === 'attempted' && typeof data.lockName === 'string' && data.lockName.startsWith(lockPrefix) &&
         Array.isArray(data.keys)) {
         // Forgotten once the refresh ends
@@ -231,7 +241,7 @@ export function createCrossWindowRefresh(name) {
         if (active?.lockName && Array.isArray(data.lockNames) && data.lockNames.includes(active.lockName)) {
           cancelRun(active, at)
         }
-        if (Array.isArray(data.lockNames)) recordCanceled(data.lockNames)
+        if (Array.isArray(data.lockNames)) recordSettled(data.lockNames)
       }
     })
     navigator.locks.query().then(({ held }) => {
@@ -388,6 +398,8 @@ export function createCrossWindowRefresh(name) {
           const settled = attempt !== undefined && (finished || run.canceledAt !== null)
           if (settled) countAttempt(attempt)
           const lockName = run.lockName
+          // The message also reaches the other windows when this one closes before they find the mark
+          if (settled && lockName) channel?.postMessage({ type: 'finished', lockName })
           const releaseLock = settled && lockName ? () => markFinished(lockName, release) : release
           if (run.canceledAt !== null && lockName) markCanceled(run.canceledAt, releaseLock)
           else releaseLock()
@@ -411,7 +423,7 @@ export function createCrossWindowRefresh(name) {
       // Also for the refreshes of other windows that end before the message reaches them
       if (channel) markCanceled(at)
       const lockNames = [...otherWindowRefreshes.value]
-      recordCanceled(lockNames)
+      recordSettled(lockNames)
       channel?.postMessage({ type: 'cancel', at, lockNames })
     }
   }
