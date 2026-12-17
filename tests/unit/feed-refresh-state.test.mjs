@@ -201,6 +201,31 @@ test('what a refresh attempted counts for the waiting windows once it settled, n
     await until(() => refresh.signal.aborted)
     refresh.end()
   }), true)
+  // Also when its window closes before it hears of the cancel
+  assert.equal(await attemptedOnceIdle((refresh) => {
+    const { deliver } = holdMessages('closing-refreshing')
+    waiting.cancel()
+    refresh.end()
+    deliver()
+  }), true)
+  // Or when another window canceled it
+  const canceling = await openWindow('closing-canceling')
+  assert.equal(await attemptedOnceIdle(async (refresh) => {
+    await until(() => canceling.refreshing.value)
+    const { deliver } = holdMessages('closing-refreshing')
+    const canceled = nextMessage(data => data.type === 'cancel')
+    canceling.cancel()
+    await canceled
+    refresh.end()
+    deliver()
+  }), true)
+  // Only what it named last counts, not the channels that a sync unfollowed before it loaded them
+  assert.equal(await attemptedOnceIdle(async (refresh) => {
+    const announced = nextMessage(data => data.type === 'attempted' && data.keys.includes('other'))
+    refresh.attempt(['other'])
+    await announced
+    refresh.end(true)
+  }), false)
 })
 
 test('a refresh that left something to load checks once, in one window, what the others didn\'t load', async () => {
