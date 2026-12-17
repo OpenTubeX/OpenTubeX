@@ -23,7 +23,6 @@ import {
   restoreAfterRefusedEdit,
   unlinkYouTubePlaylist,
   updatePendingAccountChannelChanges,
-  withPendingChanges,
   youTubeHistoryRecords
 } from './youtube-sync-merge'
 import {
@@ -278,13 +277,14 @@ async function syncSubscriptions(account) {
   // as one made there, and the two would stay apart.
   const pendingError = await sendPendingSubscriptions(account, mainChannelIds)
   // Subscriptions changed here while YouTube answers only reach it afterwards.
-  const mainIdsAtRead = withPendingChanges(mainChannelIds(), getSyncState(key).pendingSubscriptions)
+  const mainIdsAtRead = mainChannelIds()
   const remote = await getYouTubeAccountSubscriptions(account)
   throwIfAccountChanged(account)
   if (!store.getters.getYouTubeAccountSyncSubscriptions) return
 
   const profiles = store.getters.getProfileList
-  const { added, removedIds, nextIds } = diffAccountChannels(getSyncState(key).subscriptions, remote, mainChannelIds(), mainIdsAtRead)
+  const { subscriptions: previousIds, pendingSubscriptions } = getSyncState(key)
+  const { added, removedIds, nextIds } = diffAccountChannels(previousIds, remote, mainChannelIds(), mainIdsAtRead, { pending: pendingSubscriptions })
 
   if (added.length > 0 && await store.dispatch('mergeImportedProfile', { _id: MAIN_PROFILE_ID, subscriptions: added }) !== true) {
     throw new Error('Could not save the subscriptions from YouTube')
@@ -348,7 +348,12 @@ async function sendPendingSubscriptions(account, getLocalIds) {
     try {
       await sendSubscription(channelId, subscribed, key)
     } catch (error) {
-      // Stop at the first failure instead of repeating it. The rest stays for the next sync.
+      // Stop at the first failure instead of repeating it. The rest stays for
+      // the next sync, which starts with the change after this one, so a
+      // change YouTube keeps refusing cannot hold up the others.
+      await updateSyncState(key, {
+        pendingSubscriptions: updatePendingAccountChannelChanges(getSyncState(key).pendingSubscriptions, { sent: [channelId], failed: [channelId], subscribed })
+      }).catch(console.error)
       return error
     }
   }

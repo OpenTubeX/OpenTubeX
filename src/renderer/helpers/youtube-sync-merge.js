@@ -24,18 +24,23 @@ import { historyRecord } from './import/records.js'
  *   removed or added here since is a change made here, which the account's list does not show yet.
  * @param {object} [options]
  * @param {boolean} [options.emptyMeansNone] an empty list means the account has no channels
+ * @param {Record<string, boolean>} [options.pending] changes made here that have not reached the
+ *   account yet, by channel ID: true to subscribe, false to unsubscribe. The comparison neither adds
+ *   back a channel still to be unsubscribed from, nor removes one still to be subscribed to, which
+ *   would also look like the user undid the pending change.
  * @returns {{ added: T[], removedIds: string[], nextIds: string[] }} the channels to add, the saved ones
  *   to remove, and the channels the next sync compares with
  */
-export function diffAccountChannels(previousIds, remoteChannels, localIds, localIdsAtRead = localIds, { emptyMeansNone = false } = {}) {
+export function diffAccountChannels(previousIds, remoteChannels, localIds, localIdsAtRead = localIds, { emptyMeansNone = false, pending = {} } = {}) {
   const previous = previousIds === null ? null : new Set(previousIds)
   const remoteIds = new Set(remoteChannels.map(channel => channel.id))
   const misread = !emptyMeansNone && previousIds !== null && previousIds.length > 0 && remoteChannels.length === 0
   return {
-    added: remoteChannels.filter(channel => !localIds.has(channel.id) && !localIdsAtRead.has(channel.id) && !previous?.has(channel.id)),
+    added: remoteChannels.filter(channel => !localIds.has(channel.id) && !localIdsAtRead.has(channel.id) &&
+      !previous?.has(channel.id) && pending[channel.id] !== false),
     removedIds: previous === null || misread
       ? []
-      : [...previous].filter(id => !remoteIds.has(id) && localIds.has(id) && localIdsAtRead.has(id)),
+      : [...previous].filter(id => !remoteIds.has(id) && localIds.has(id) && localIdsAtRead.has(id) && pending[id] !== true),
     nextIds: misread ? previousIds : [...remoteIds]
   }
 }
@@ -54,32 +59,9 @@ export function pendingAccountChannelChanges(pending, localIds) {
 }
 
 /**
- * The channels to treat as saved here when the account's list was read, for
- * `diffAccountChannels`. Pending changes count as changes made here that the
- * account doesn't show yet, so the comparison neither adds back a channel
- * still to be unsubscribed from, nor removes one still to be subscribed to.
- * Either would also look like the user undid the pending change.
- * @param {Set<string>} localIdsAtRead
- * @param {Record<string, boolean> | undefined} pending
- * @returns {Set<string>}
- */
-export function withPendingChanges(localIdsAtRead, pending) {
-  const entries = Object.entries(pending ?? {})
-  if (entries.length === 0) return localIdsAtRead
-  const ids = new Set(localIdsAtRead)
-  for (const [id, subscribed] of entries) {
-    if (subscribed) {
-      ids.delete(id)
-    } else {
-      ids.add(id)
-    }
-  }
-  return ids
-}
-
-/**
  * The pending changes after some channels were sent to the account or failed
- * to reach it. The latest change made here to a channel wins.
+ * to reach it. The latest change made here to a channel wins. A channel both
+ * sent and failed moves to the end, after the changes still to be tried.
  * @param {Record<string, boolean> | undefined} pending
  * @param {{ sent?: string[], failed?: string[], subscribed?: boolean }} changes
  * @returns {Record<string, boolean>}

@@ -3,7 +3,7 @@ import i18n from '../i18n/index'
 import { ERROR_TOAST_ICON, showToast } from './utils'
 import { recordNotification } from './notificationHistory'
 import { appFetch } from './appFetch'
-import { diffAccountChannels, pendingAccountChannelChanges, updatePendingAccountChannelChanges, withPendingChanges } from './youtube-sync-merge'
+import { diffAccountChannels, pendingAccountChannelChanges, updatePendingAccountChannelChanges } from './youtube-sync-merge'
 import { getFollowedChannels, refreshPlatformFeed, requestCapacitorNotificationPermission } from './platformFeed'
 import { isPlatformEnabled } from './platformEnabled'
 import { getTwitchAccount, startTwitchAccountChecks, supportsTwitchAccount, withTwitchAccount } from './twitchAccount'
@@ -83,13 +83,14 @@ async function syncFollows(account) {
   // as one made there, and the two would stay apart.
   const pendingError = await sendPendingFollows(account, twitchIds)
   // Follows made here while Twitch answers only reach it afterwards.
-  const localIdsAtRead = withPendingChanges(twitchIds(), getSyncState(account.signInId).pendingFollows)
+  const localIdsAtRead = twitchIds()
   const remote = await withTwitchAccount(current => fetchTwitchFollowedChannels(appFetch, current.accessToken, current.id), account)
   throwIfAccountChanged(account)
   if (!store.getters.getTwitchAccountSyncFollows || isTwitchUnused()) return { added: false, pendingError }
 
   // Twitch lists every follow, so an empty list means the account follows no one.
-  const { added, removedIds, nextIds } = diffAccountChannels(getSyncState(account.signInId).follows, remote, twitchIds(), localIdsAtRead, { emptyMeansNone: true })
+  const { follows: previousIds, pendingFollows } = getSyncState(account.signInId)
+  const { added, removedIds, nextIds } = diffAccountChannels(previousIds, remote, twitchIds(), localIdsAtRead, { emptyMeansNone: true, pending: pendingFollows })
 
   if (added.length > 0 || removedIds.length > 0) {
     const removed = new Set(removedIds)
@@ -147,7 +148,12 @@ async function sendPendingFollows(account, getLocalIds) {
     try {
       await sendFollow(channelId, follow, account)
     } catch (error) {
-      // Stop at the first failure instead of repeating it. The rest stays for the next sync.
+      // Stop at the first failure instead of repeating it. The rest stays for
+      // the next sync, which starts with the change after this one, so a
+      // change Twitch keeps refusing cannot hold up the others.
+      await updateSyncState(account.signInId, {
+        pendingFollows: updatePendingAccountChannelChanges(getSyncState(account.signInId).pendingFollows, { sent: [channelId], failed: [channelId], subscribed: follow })
+      }).catch(console.error)
       return error
     }
   }
