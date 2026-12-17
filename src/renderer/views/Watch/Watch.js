@@ -7962,7 +7962,7 @@ export default defineComponent({
           // Only for the playlist the queue interrupted, which a return can leave behind
           this.playlistAfterQueue = { ...this.playlistAfterQueue, autoplay, autoplayChosen: true }
         } else {
-          this.autoplayNextPlaylistVideo = autoplay
+          // The page's own value stays the default for other playlists it opens.
           this.$store.commit('setPlaylistAutoplay', { tabId: this.tabId ?? 'web', key: this.autoplayPlaylistSessionKey, autoplay })
         }
       } else {

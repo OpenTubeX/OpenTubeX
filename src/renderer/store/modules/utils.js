@@ -1252,6 +1252,11 @@ const mutations = {
     state.playlistAutoplayByTabId[tabId] = { key, autoplay }
   },
 
+  clearPlaylistAutoplayState(state) {
+    state.playlistAutoplayByTabId = {}
+    state.playlistAfterQueueByTabId = {}
+  },
+
   setPlaylistAfterQueue(state, { tabId = 'web', value }) {
     if (value == null) {
       delete state.playlistAfterQueueByTabId[tabId]

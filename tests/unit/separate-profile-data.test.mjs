@@ -304,7 +304,8 @@ test('a profile switch whose read fails shows none of the previous profile’s d
     trackDataScopeLoad,
     console: { error() {} },
   })
-  const shown = { history: ['previous'], watchStats: ['previous'], syncedWatchStats: ['previous'] }
+  // The playlist Autoplay choices stand for the previous profile's playlists, which can share IDs with this one's.
+  const shown = { history: ['previous'], watchStats: ['previous'], syncedWatchStats: ['previous'], playlistAutoplay: ['previous'] }
   let failHistory = true
   const reads = []
   const shownWhileLoading = []
@@ -317,6 +318,7 @@ test('a profile switch whose read fails shows none of the previous profile’s d
       if (name === 'setHistoryCacheSorted') shown.history = []
       if (name === 'clearWatchStats') shown.watchStats = []
       if (name === 'setSyncedWatchStats') shown.syncedWatchStats = []
+      if (name === 'clearPlaylistAutoplayState') shown.playlistAutoplay = []
     },
     dispatch: async name => {
       reads.push(name)
@@ -335,7 +337,7 @@ test('a profile switch whose read fails shows none of the previous profile’s d
     await actions.loadDataScope(context)
     // Until a read succeeds, writes and syncs read the history and playlists
     // again instead of taking the cleared lists for the profile's data.
-    assert.deepEqual(shown, { history: [], watchStats: ['separate'], syncedWatchStats: [], historyUnread: true, playlistsUnread: true })
+    assert.deepEqual(shown, { history: [], watchStats: ['separate'], syncedWatchStats: [], playlistAutoplay: [], historyUnread: true, playlistsUnread: true })
     failHistory = false
     reads.length = 0
     await actions.loadDataScope(context)
@@ -344,7 +346,7 @@ test('a profile switch whose read fails shows none of the previous profile’s d
     await actions.loadDataScope(context)
     assert.deepEqual(reads, [], 'a complete load is not repeated')
     // None of the previous profile's data shows while a switch loads.
-    const cleared = { history: [], watchStats: [], syncedWatchStats: [], historyUnread: true, playlistsUnread: true }
+    const cleared = { history: [], watchStats: [], syncedWatchStats: [], playlistAutoplay: [], historyUnread: true, playlistsUnread: true }
     assert.deepEqual(shownWhileLoading, [cleared, cleared])
   } finally {
     setDataScope(null)
