@@ -78,7 +78,12 @@ export function createAccountSyncState({ setting, getter, action, lockName, init
    */
   function withSyncLock(callback, ifAvailable = false) {
     return withLock(lockName, async () => {
-      locked = { state: (await DBSettingHandlers.findValue(setting)) ?? null }
+      try {
+        locked = { state: (await DBSettingHandlers.findValue(setting)) ?? null }
+      } catch (error) {
+        // The store's copy is still better than skipping the work, such as a sign-out.
+        console.error(`Could not read the saved ${service} sync state`, error)
+      }
       try {
         return await callback()
       } finally {

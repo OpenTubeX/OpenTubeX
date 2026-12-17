@@ -23,9 +23,10 @@ import androidx.core.os.LocaleListCompat;
 final class AppLocale {
     private static final String PREFERENCES = "app_locale";
     private static final String LOCALE_KEY = "locale";
+    private static final String SHOWN_KEY = "shown";
     /** The stored language on Android 12 and earlier, empty to follow the device. */
     private static volatile String storedTags;
-    /** The language native strings were last refreshed in. */
+    /** The language native strings were last refreshed in, also by earlier processes. */
     private static String shownTags;
 
     private AppLocale() {}
@@ -84,7 +85,10 @@ final class AppLocale {
             String tags = storedTags(application);
             if (!tags.isEmpty()) AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tags));
         }
-        shownTags = shownTags(application);
+        // The device's language can change while no process runs, and widgets
+        // keep the texts they were drawn with.
+        shownTags = preferences(application).getString(SHOWN_KEY, null);
+        refreshIfChanged(application);
     }
 
     /**
@@ -96,6 +100,7 @@ final class AppLocale {
         String tags = shownTags(application);
         if (tags.equals(shownTags)) return;
         shownTags = tags;
+        preferences(application).edit().putString(SHOWN_KEY, tags).apply();
         new Thread(() -> {
             OpenTubeXNotificationChannels.createAll(application);
             HomeWidgets.updateAll(application);

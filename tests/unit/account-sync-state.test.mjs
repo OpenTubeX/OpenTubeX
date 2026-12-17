@@ -9,7 +9,7 @@ const source = await readFile(new URL('../../src/renderer/helpers/accountSync.js
 const start = source.indexOf('export function createAccountSyncState(')
 const functionSource = source.slice(start, source.indexOf('\n}\n', start) + 2).replace(/^export /, '')
 
-function fixture({ saved, shown }) {
+function fixture({ saved, shown, readFails = false }) {
   const database = { state: saved }
   const store = {
     getters: { getSyncState: shown },
@@ -21,7 +21,13 @@ function fixture({ saved, shown }) {
   }
   const createAccountSyncState = vm.runInNewContext(`${functionSource}\ncreateAccountSyncState`, {
     store,
-    DBSettingHandlers: { findValue: async () => structuredClone(database.state) },
+    DBSettingHandlers: {
+      findValue: async () => {
+        if (readFails) throw new Error('Datastore unavailable')
+        return structuredClone(database.state)
+      },
+    },
+    console: { error: () => {} },
     withLock: (_name, callback) => callback(),
   })
   const syncState = createAccountSyncState({
@@ -50,4 +56,14 @@ test('work in the sync lock builds on the saved state, not an older copy in the 
   })
 
   assert.deepEqual({ ...database.state, pending: [...database.state.pending] }, { key: 'account', pending: [], syncedAt: 3 })
+})
+
+test('sync work still runs on the store\'s copy when the saved state cannot be read', async () => {
+  const { syncState } = fixture({
+    saved: { key: 'account', pending: [] },
+    shown: { key: 'account', pending: ['channel'] },
+    readFails: true,
+  })
+  const pending = await syncState.withSyncLock(async () => [...syncState.get('account').pending])
+  assert.deepEqual(pending, ['channel'])
 })
