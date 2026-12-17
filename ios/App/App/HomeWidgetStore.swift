@@ -125,6 +125,24 @@ enum HomeWidgetStore {
         return days
     }
 
+    /// The language chosen in the app's settings, which the widgets and the
+    /// share extension show their strings in. Nil follows the system.
+    static var appLocale: Locale? {
+        read(String.self, from: "app-locale.json").map(Locale.init(identifier:))
+    }
+
+    /// Saves the language for the extensions, nil to follow the system.
+    /// - Returns: whether it changed
+    static func saveAppLocale(_ identifier: String?) throws -> Bool {
+        guard identifier != read(String.self, from: "app-locale.json") else { return false }
+        if let identifier {
+            try write(identifier, to: "app-locale.json")
+        } else if let file = directory?.appendingPathComponent("app-locale.json"), FileManager.default.fileExists(atPath: file.path) {
+            try FileManager.default.removeItem(at: file)
+        }
+        return true
+    }
+
     private static func read<Value: Decodable>(_ type: Value.Type, from name: String) -> Value? {
         guard let file = directory?.appendingPathComponent(name), let data = try? Data(contentsOf: file) else { return nil }
         return try? JSONDecoder().decode(type, from: data)

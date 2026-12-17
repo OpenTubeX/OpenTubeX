@@ -2,6 +2,19 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
+extension View {
+    /// Shows the strings in the language chosen in the app's settings, which
+    /// can differ from the system's.
+    @ViewBuilder func appLocale() -> some View {
+        if let locale = HomeWidgetStore.appLocale {
+            environment(\.locale, locale)
+                .environment(\.layoutDirection, locale.language.characterDirection == .rightToLeft ? .rightToLeft : .leftToRight)
+        } else {
+            self
+        }
+    }
+}
+
 private let urlScheme = Bundle.main.object(forInfoDictionaryKey: "OpenTubeXURLScheme") as? String ?? "opentubex"
 
 /// The "OpenTubeX" entry of the share sheet. It queues what the user picked
@@ -20,7 +33,7 @@ final class ShareViewController: UIViewController {
             guard let self, let url = URL(string: "\(urlScheme)://share") else { return done(false) }
             self.open(url, done: done)
         }
-        let host = UIHostingController(rootView: ShareView(model: model))
+        let host = UIHostingController(rootView: ShareView(model: model).appLocale())
         addChild(host)
         host.view.frame = view.bounds
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
