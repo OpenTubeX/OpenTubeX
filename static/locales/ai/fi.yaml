@@ -384,6 +384,7 @@ User Playlists:
   Repair Description: Palauta puuttuvat videotiedot soittolistojen tuonnin jälkeen. Soittolistojen järjestys ei muutu.
   Remove Unavailable Videos: "Poista videot, jotka eivät ole käytettävissä"
   Remove Unavailable Videos Confirmation: "Poistetaanko videot, jotka eivät ole käytettävissä? Löytyi: {count}. Ei voitu tarkistaa: {uncertain}. Tarkistamattomat videot säilytetään."
+  No Unavailable Videos Found With Unchecked Videos: "Videoita, jotka eivät ole käytettävissä, ei löytynyt. Ei voitu tarkistaa: {uncertain}."
   Add Missing Videos: "Lisää puuttuvat videot alkuperäisestä soittolistasta"
   Source Playlist: "Alkuperäinen soittolista"
   Save Playlist: "Tallenna soittolista"

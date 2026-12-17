@@ -424,6 +424,7 @@ User Playlists:
   Repair Description: Obnovite manjkajoče podatke o videoposnetkih po uvozu seznamov predvajanja. Vrstni red videoposnetkov na seznamih predvajanja ostane nespremenjen.
   Remove Unavailable Videos: "Odstranite videoposnetke, ki niso na voljo"
   Remove Unavailable Videos Confirmation: "Želite odstraniti videoposnetke, ki niso na voljo? Najdeno: {count}. Ni bilo mogoče preveriti: {uncertain}. Nepreverjeni videoposnetki bodo ohranjeni."
+  No Unavailable Videos Found With Unchecked Videos: "Ni najdenih videoposnetkov, ki niso na voljo. Ni bilo mogoče preveriti: {uncertain}."
   Add Missing Videos: "Dodaj manjkajoče videoposnetke iz izvornega seznama predvajanja"
   Source Playlist: "Izvorni seznam predvajanja"
   Save Playlist: "Shrani seznam predvajanja"

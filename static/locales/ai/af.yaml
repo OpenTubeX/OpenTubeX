@@ -521,6 +521,7 @@ User Playlists:
   Remove Watched Videos: Verwyder gekykte video’s
   Remove Unavailable Videos: Verwyder onbeskikbare video’s
   Remove Unavailable Videos Confirmation: 'Verwyder onbeskikbare video’s? Gevind: {count}. Kon nie nagaan nie: {uncertain}. Video’s wat nie nagegaan is nie, sal behou word.'
+  No Unavailable Videos Found With Unchecked Videos: "Geen onbeskikbare video’s gevind nie. Kon nie nagaan nie: {uncertain}."
   Enable Quick Bookmark With This Playlist: Aktiveer vinnige boekmerk met hierdie afspeellys
   Quick Bookmark Enabled: Vinnige boekmerk geaktiveer
   Pin to Navigation: Speld aan navigasie vas

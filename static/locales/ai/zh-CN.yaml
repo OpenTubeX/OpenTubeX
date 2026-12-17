@@ -388,6 +388,7 @@ User Playlists:
   Repair Description: 导入播放列表后恢复缺失的视频信息。播放列表顺序保持不变。
   Remove Unavailable Videos: "删除不可用的视频"
   Remove Unavailable Videos Confirmation: "删除不可用的视频？找到：{count}。无法检查：{uncertain}。未检查的视频将被保留。"
+  No Unavailable Videos Found With Unchecked Videos: "未找到不可用的视频。无法检查：{uncertain}。"
   Add Missing Videos: "从来源播放列表添加缺少的视频"
   Source Playlist: "来源播放列表"
   Save Playlist: "保存播放列表"

@@ -1583,10 +1583,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
   function endScrollMiniPointerSession() {
     if (scrollMiniPointerSession?.type === 'volume') scheduleScrollMiniVolumeHide()
     if (scrollMiniPointerSession?.type === 'drag') clearScrollMiniPlayerDragOffset()
-    if (scrollMiniResizeFrame !== null) {
-      cancelAnimationFrame(scrollMiniResizeFrame)
-      scrollMiniResizeFrame = null
-    }
+    if (scrollMiniPointerSession?.type === 'resize') clearScrollMiniPlayerResizePreview()
     scrollMiniPointerSession = null
     releaseScrollMiniPageGesture?.()
     releaseScrollMiniPageGesture = null
@@ -1666,11 +1663,34 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
   /** @type {number | null} */
   let scrollMiniResizeFrame = null
 
+  /**
+   * Previews the resized player with a transform once per frame, from where
+   * the resize started. Its rect only changes when the resize ends: updating
+   * it re-rendered the whole player and laid it out on every frame.
+   */
   function renderScrollMiniPlayerResize() {
     scrollMiniResizeFrame = null
     const session = scrollMiniPointerSession
-    if (session?.type !== 'resize' || !session.rect) return
-    applyScrollMiniPlayerRect(session.rect, false, false, session.insets)
+    if (session?.type !== 'resize' || !session.rect || !container.value) return
+    const { rect, startRect } = session
+    const scaleX = rect.width / startRect.width
+    const scaleY = rect.height / startRect.height
+    const style = container.value.style
+    style.transformOrigin = 'left top'
+    style.transform = `translate(${rect.left - startRect.left}px, ${rect.top - startRect.top}px) scale(${scaleX}, ${scaleY})`
+    // The scale also scales the corners. Divide it out, so they keep their size.
+    style.borderRadius = `calc(var(--scroll-mini-player-radius) / ${scaleX}) / calc(var(--scroll-mini-player-radius) / ${scaleY})`
+  }
+
+  function clearScrollMiniPlayerResizePreview() {
+    if (scrollMiniResizeFrame !== null) cancelAnimationFrame(scrollMiniResizeFrame)
+    scrollMiniResizeFrame = null
+    container.value?.removeAttribute('data-scroll-mini-resizing')
+    const style = container.value?.style
+    if (!style) return
+    style.removeProperty('transform')
+    style.removeProperty('transform-origin')
+    style.removeProperty('border-radius')
   }
 
   /** @param {PointerEvent} event */
@@ -1785,12 +1805,17 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
         applyScrollMiniPlayerRect(snapScrollMiniPlayerToEdge(currentRect, insets), true)
       }
     } else {
-      if (scrollMiniResizeFrame !== null) {
-        cancelAnimationFrame(scrollMiniResizeFrame)
-        scrollMiniResizeFrame = null
-      }
+      clearScrollMiniPlayerResizePreview()
       const resizedRect = scrollMiniPointerSession.rect ?? scrollMiniPlayerRect.value
       applyScrollMiniPlayerRect(clampScrollMiniPlayerRect(resizedRect, scrollMiniVideoAspectRatio.value), true)
+      // Vue applies the new size on its next update. Write it now as well, so
+      // the frame without the preview transform already shows it, and the
+      // contrast check below samples the player where it is drawn.
+      const element = container.value
+      if (element) {
+        const { left, top, width, height } = scrollMiniPlayerRect.value
+        Object.assign(element.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` })
+      }
       updateScrollMiniDragHandleContrast()
     }
 
@@ -1877,6 +1902,8 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     }
 
     captureScrollMiniPointer(event)
+    // The preview scales the player, which would scale its controls too.
+    container.value?.setAttribute('data-scroll-mini-resizing', '')
     releaseScrollMiniPageGesture ??= holdPageGesture()
     document.body.classList.add('scroll-mini-player-grabbing')
     window.addEventListener('pointermove', handleScrollMiniPointerMoveWindow)

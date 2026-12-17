@@ -478,6 +478,7 @@ User Playlists:
   Edit: ایڈٹ کریں
   Remove Unavailable Videos: غیر دستیاب ویڈیوز ہٹائیں
   Remove Unavailable Videos Confirmation: 'غیر دستیاب ویڈیوز ہٹائیں؟ ملیں: {count}۔ چیک نہیں ہو سکیں: {uncertain}۔ چیک نہ ہونے والی ویڈیوز برقرار رکھی جائیں گی۔'
+  No Unavailable Videos Found With Unchecked Videos: "کوئی غیر دستیاب ویڈیو نہیں ملی۔ چیک نہیں ہو سکیں: {uncertain}۔"
   Pin to Navigation: نیویگیشن میں پن کریں
   Unpin from Navigation: نیویگیشن سے ان پن کریں
   Pin to Top: "اوپر پن کریں"

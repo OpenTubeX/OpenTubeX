@@ -384,6 +384,7 @@ User Playlists:
   Repair Description: Ripristina i dettagli mancanti dei video dopo l’importazione di playlist. L’ordine delle playlist resta invariato.
   Remove Unavailable Videos: "Rimuovi i video non disponibili"
   Remove Unavailable Videos Confirmation: "Rimuovere i video non disponibili? Trovati: {count}. Impossibile controllare: {uncertain}. I video non verificati verranno conservati."
+  No Unavailable Videos Found With Unchecked Videos: "Nessun video non disponibile trovato. Impossibile controllare: {uncertain}."
   Add Missing Videos: "Aggiungi i video mancanti dalla playlist originale"
   Source Playlist: "Playlist originale"
   Save Playlist: "Salva playlist"

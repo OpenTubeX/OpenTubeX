@@ -136,10 +136,21 @@
   border-radius: var(--scroll-mini-player-radius);
 }
 
-/* Follow the morph's scale-compensated corners. A larger, scaled radius would
-   uncover the player's black background. */
+/* Follow the morph's scale-compensated corners, and those of a resize preview.
+   A larger, scaled radius would uncover the player's black background. */
 .ftVideoPlayer[data-inline-mini-drag] > :is(.player, .vrCanvas) {
   border-radius: inherit;
+}
+
+:global(body.scroll-mini-player-grabbing .ftVideoPlayer.scrollMiniPlayer > :is(.player, .vrCanvas)) {
+  border-radius: inherit;
+}
+
+/* A resize previews the new size by scaling the player, which would scale its
+   controls too, so only the video shows until it ends. */
+.ftVideoPlayer[data-scroll-mini-resizing] :is(.scrollMiniPlayerControls, .valueChangePopup) {
+  opacity: 0;
+  transition: none;
 }
 
 .ftVideoPlayer.scrollMiniPlayer.shortsPlayer > .shortsTopControls,
@@ -1128,5 +1139,5 @@
    compositor redraws it. The handle captures the pointer, which keeps its cursor
    without a rule that restyles every element at the start and end of a gesture. */
 :global(body.scroll-mini-player-grabbing .ftVideoPlayer.scrollMiniPlayer) {
-  will-change: translate;
+  will-change: translate, transform;
 }

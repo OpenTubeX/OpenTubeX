@@ -653,6 +653,7 @@ User Playlists:
   Remove Watched Videos: Remove Watched Videos
   Remove Unavailable Videos: Remove Unavailable Videos
   Remove Unavailable Videos Confirmation: 'Remove unavailable videos? Found: {count}. Could not check: {uncertain}. Unchecked videos will be kept.'
+  No Unavailable Videos Found With Unchecked Videos: 'No unavailable videos found. Could not check: {uncertain}.'
   Background Tasks:
     Loading videos from {playlistName}: Loading videos from {playlistName}
     Adding missing videos to {playlistName}: Adding missing videos to {playlistName}

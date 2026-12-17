@@ -402,6 +402,7 @@ User Playlists:
   Repair Description: பிளேலிஸ்ட்களை இறக்குமதி செய்த பிறகு விடுபட்ட வீடியோ விவரங்களை மீட்டெடுக்கவும். பிளேலிஸ்ட் வரிசை மாறாது.
   Remove Unavailable Videos: "கிடைக்காத காணொளிக்களை அகற்று"
   Remove Unavailable Videos Confirmation: "கிடைக்காத காணொளிக்களை அகற்றவா? கண்டறியப்பட்டது: {count}. சரிபார்க்க முடியவில்லை: {uncertain}. சரிபார்க்கப்படாத காணொளிக்கள் வைக்கப்படும்."
+  No Unavailable Videos Found With Unchecked Videos: "கிடைக்காத காணொளிக்கள் எதுவும் கண்டறியப்படவில்லை. சரிபார்க்க முடியவில்லை: {uncertain}."
   Add Missing Videos: "மூல இயக்கப்பட்டியலிலிருந்து விடுபட்ட காணொளிகளைச் சேர்"
   Source Playlist: "மூல இயக்கப்பட்டியல்"
   Save Playlist: "பிளேலிஸ்ட்டைச் சேமி"

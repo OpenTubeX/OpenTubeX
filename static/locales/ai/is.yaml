@@ -384,6 +384,7 @@ User Playlists:
   Repair Description: Endurheimtu upplýsingar sem vantar um myndskeið eftir innflutning spilunarlista. Röð spilunarlista helst óbreytt.
   Remove Unavailable Videos: "Fjarlægðu ótiltæk myndbönd"
   Remove Unavailable Videos Confirmation: "Fjarlægja ótiltæk myndbönd? Fundin: {count}. Ekki tókst að athuga: {uncertain}. Myndbönd sem ekki voru athuguð verða varðveitt."
+  No Unavailable Videos Found With Unchecked Videos: "Engin ótiltæk myndbönd fundust. Ekki tókst að athuga: {uncertain}."
   Add Missing Videos: "Bæta við myndböndum sem vantar úr upprunalega spilunarlistanum"
   Source Playlist: "Upprunalegur spilunarlisti"
   Save Playlist: "Vista spilunarlista"

@@ -6,10 +6,12 @@ import {
   diffAccountChannels,
   mergeYouTubePlaylistDescription,
   mergeYouTubePlaylistVideos,
+  pendingAccountChannelChanges,
   planYouTubePlaylistMoves,
   resolveYouTubeSetVideoIds,
   restoreAfterRefusedEdit,
   unlinkYouTubePlaylist,
+  updatePendingAccountChannelChanges,
   youTubeHistoryRecords
 } from '../../src/renderer/helpers/youtube-sync-merge.js'
 
@@ -74,6 +76,28 @@ test('subscription sync applies only the changes made on YouTube since the last 
     diffAccountChannels(['B'], [channel('A')], new Set(['B']), new Set(['A'])),
     { added: [], removedIds: [], nextIds: ['A'] }
   )
+})
+
+test('subscription changes that did not reach the account are sent again until they do', () => {
+  // A bulk unsubscribe of A, B, and C failed at B, so C was never sent.
+  let pending = updatePendingAccountChannelChanges({}, { failed: ['B', 'C'], subscribed: false })
+  assert.deepEqual(pending, { B: false, C: false })
+  // Without the pending changes, the account still has B and C, and the
+  // comparison with the last sync would neither remove nor add them.
+  assert.deepEqual(
+    diffAccountChannels(['A', 'B', 'C'], [channel('B'), channel('C')], new Set()),
+    { added: [], removedIds: [], nextIds: ['B', 'C'] }
+  )
+
+  // Subscribing to C here again since then undoes its pending unsubscribe,
+  // and a failed subscribe to D comes next.
+  pending = updatePendingAccountChannelChanges(pending, { failed: ['D'], subscribed: true })
+  assert.deepEqual(pendingAccountChannelChanges(pending, new Set(['C', 'D'])), [['B', false], ['D', true]])
+
+  // A change that reached the account, or a later one sent for the channel, is no longer pending.
+  assert.deepEqual(updatePendingAccountChannelChanges(pending, { sent: ['B', 'C'] }), { D: true })
+  // States saved before pending changes existed have none.
+  assert.deepEqual(pendingAccountChannelChanges(undefined, new Set(['A'])), [])
 })
 
 test('playlist sync keeps saved entries and confirms the ones added here', () => {

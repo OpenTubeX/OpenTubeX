@@ -393,6 +393,7 @@ User Playlists:
   Repair Description: Вратите недостајуће податке о видео-снимцима након увоза листа за репродукцију. Редослед у листама остаје исти.
   Remove Unavailable Videos: "Уклоните недоступне видео снимке"
   Remove Unavailable Videos Confirmation: "Уклоните недоступне видео снимке? Пронађено: {count}. Није могуће проверити: {uncertain}. Непроверени видео снимци ће бити сачувани."
+  No Unavailable Videos Found With Unchecked Videos: "Нису пронађени недоступни видео снимци. Није могуће проверити: {uncertain}."
   Add Missing Videos: "Додај видео-снимке који недостају из изворне плејлисте"
   Source Playlist: "Изворна плејлиста"
   Save Playlist: "Сачувај плејлисту"

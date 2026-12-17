@@ -41,6 +41,33 @@ export function diffAccountChannels(previousIds, remoteChannels, localIds, local
 }
 
 /**
+ * The subscription changes made here that never reached the account, such as
+ * the rest of a bulk unsubscribe after a failed request, and that are still
+ * wanted. A channel subscribed to again here since an unsubscribe that failed,
+ * or the other way round, needs nothing sent.
+ * @param {Record<string, boolean> | undefined} pending by channel ID, true to subscribe and false to unsubscribe
+ * @param {Set<string>} localIds the channels saved in OpenTubeX now
+ * @returns {[string, boolean][]}
+ */
+export function pendingAccountChannelChanges(pending, localIds) {
+  return Object.entries(pending ?? {}).filter(([id, subscribed]) => localIds.has(id) === subscribed)
+}
+
+/**
+ * The pending changes after some channels were sent to the account or failed
+ * to reach it. The latest change made here to a channel wins.
+ * @param {Record<string, boolean> | undefined} pending
+ * @param {{ sent?: string[], failed?: string[], subscribed?: boolean }} changes
+ * @returns {Record<string, boolean>}
+ */
+export function updatePendingAccountChannelChanges(pending, { sent = [], failed = [], subscribed = true }) {
+  const next = { ...pending }
+  for (const id of sent) delete next[id]
+  for (const id of failed) next[id] = subscribed
+  return next
+}
+
+/**
  * The playlist's videos in YouTube's order. Saved entries keep their IDs and
  * added times, matched by their YouTube entry, or by video for entries added
  * here since the last sync.

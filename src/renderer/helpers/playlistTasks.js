@@ -149,8 +149,10 @@ export async function scanPlaylistForUnavailableVideos(playlistId) {
 
     if (result.itemIds.size === 0) {
       showToast({
-        message: `${playlistName}: ${i18n.global.t('User Playlists.SinglePlaylistView.Toast["There were no videos to remove."]')}`,
-        icon: ['fas', 'check'],
+        message: `${playlistName}: ${result.uncertain > 0
+          ? i18n.global.t('User Playlists.No Unavailable Videos Found With Unchecked Videos', { uncertain: result.uncertain })
+          : i18n.global.t('User Playlists.SinglePlaylistView.Toast["There were no videos to remove."]')}`,
+        icon: result.uncertain > 0 ? ['fas', 'circle-exclamation'] : ['fas', 'check'],
       })
       return
     }

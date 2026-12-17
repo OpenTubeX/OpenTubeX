@@ -387,6 +387,7 @@ User Playlists:
   Repair Description: שחזור פרטי סרטונים חסרים לאחר ייבוא רשימות השמעה. סדר רשימות ההשמעה נשאר ללא שינוי.
   Remove Unavailable Videos: "הסר סרטונים לא זמינים"
   Remove Unavailable Videos Confirmation: "להסיר סרטונים לא זמינים? נמצאו: {count}. לא ניתן לבדוק: {uncertain}. סרטונים שלא נבדקו יישמרו."
+  No Unavailable Videos Found With Unchecked Videos: "לא נמצאו סרטונים לא זמינים. לא ניתן לבדוק: {uncertain}."
   Add Missing Videos: "הוספת סרטונים חסרים מרשימת ההשמעה המקורית"
   Source Playlist: "רשימת ההשמעה המקורית"
   Save Playlist: "שמירת הפלייליסט"

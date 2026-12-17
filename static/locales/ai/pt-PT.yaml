@@ -341,6 +341,7 @@ User Playlists:
   Repair Description: Restaure os detalhes dos vídeos em falta após importar listas de reprodução. A ordem dos vídeos nas listas mantém-se.
   Remove Unavailable Videos: "Remover vídeos indisponíveis"
   Remove Unavailable Videos Confirmation: "Remover vídeos indisponíveis? Encontrados: {count}. Não foi possível verificar: {uncertain}. Os vídeos não verificados serão mantidos."
+  No Unavailable Videos Found With Unchecked Videos: "Nenhum vídeo indisponível encontrado. Não foi possível verificar: {uncertain}."
   Add Missing Videos: "Adicionar vídeos em falta a partir da lista de reprodução original"
   Source Playlist: "Lista de reprodução original"
   Save Playlist: "Guardar lista de reprodução"
