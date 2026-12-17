@@ -328,6 +328,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube-kanaloj estis preterlasitaj. Por aboni ilin, importu la dosieron en Datumoj kaj konservejo.
     Feeds Exported: Viaj RSS-fluoj estis eksportitaj.
     Search Feeds: Serĉi fluojn
+    Search Or Paste Feed: Serĉu aŭ algluu adreson de fluo
     No Matching Feeds: Neniu fluo kongruas kun via serĉo.
     Feed Count: 1 fluo | {count} fluoj
     Selected Count: '{count} elektita | {count} elektitaj'

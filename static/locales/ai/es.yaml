@@ -236,6 +236,7 @@ Subscriptions:
     YouTube Channels Skipped: Se omitieron los canales de YouTube. Para suscribirte a ellos, importa el archivo en Datos y almacenamiento.
     Feeds Exported: Se exportaron tus canales RSS.
     Search Feeds: Buscar canales
+    Search Or Paste Feed: Busca o pega la dirección de un feed
     No Matching Feeds: Ningún canal coincide con tu búsqueda.
     Feed Count: 1 canal | {count} de canales | {count} canales
     Selected Count: '{count} seleccionado | {count} de seleccionados | {count} seleccionados'

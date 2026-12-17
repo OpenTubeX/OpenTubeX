@@ -403,7 +403,7 @@ test('removes a queued video that a click opens in the default external player',
 
   // Media from other sites opens there too, instead of its media page.
   const currentUrl = page.url()
-  await queue.locator('.queueItem a.externalQueueVideo').filter({ hasText: /^Queued media/ }).click()
+  await queue.locator('.queueItem a.externalQueueVideo').filter({ has: page.locator('h3', { hasText: /^Queued media$/ }) }).click()
   await expect.poll(async () => JSON.parse(await readFile(capturedArguments, 'utf8')).at(-1)).toBe(mediaUrl)
   await expect(queue.locator('.queueItem h3')).toHaveText(['Next queued video', 'Queued page media'])
   expect(page.url()).toBe(currentUrl)

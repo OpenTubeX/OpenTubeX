@@ -54,7 +54,7 @@
         </template>
         <template #actions>
           <div
-            v-if="showNewGroupButton || enabledPlatforms.length > 0 || activeChannelEntries.length > 0"
+            v-if="showNewGroupButton || hasOtherSources || activeChannelEntries.length > 0"
             class="headingActions"
           >
             <FtIconButton
@@ -76,7 +76,7 @@
               @click="showGroupEditor = true"
             />
             <div
-              v-if="enabledPlatforms.length > 0"
+              v-if="hasOtherSources"
               ref="platformControl"
               class="platformControl"
               @focusout="restorePlatformFocus"
@@ -272,7 +272,7 @@
                 @update:model-value="toggleSelection(entry.key, selectsRange)"
               />
               <component
-                :is="enableChannelLinks ? 'router-link' : 'span'"
+                :is="enableChannelLinks && entry.route ? 'router-link' : 'span'"
                 tabindex="-1"
                 class="thumbnailContainer"
                 :draggable="canReorder ? 'false' : null"
@@ -281,8 +281,9 @@
               >
                 <FtRetryImage
                   v-if="entry.thumbnail !== null && !failedThumbnailUrls.has(entry.thumbnail)"
-                  :fallback-icon="['fas', 'circle-user']"
+                  :fallback-icon="entry.platform === 'rss' ? ['fas', 'rss'] : ['fas', 'circle-user']"
                   class="channelThumbnail"
+                  :class="{ feedThumbnail: entry.platform === 'rss' }"
                   :src="entry.thumbnail"
                   alt=""
                   :draggable="canReorder ? 'false' : null"
@@ -291,15 +292,16 @@
                 <ft-icon
                   v-else
                   class="channelThumbnail"
-                  :icon="['fas', 'circle-user']"
+                  :class="{ feedThumbnail: entry.platform === 'rss' }"
+                  :icon="entry.platform === 'rss' ? ['fas', 'rss'] : ['fas', 'circle-user']"
                 />
               </component>
               <div class="channelText">
                 <component
-                  :is="enableChannelLinks ? 'router-link' : 'span'"
+                  :is="enableChannelLinks && entry.route ? 'router-link' : 'span'"
                   class="channelName"
-                  :tabindex="enableChannelLinks ? null : -1"
-                  :role="enableChannelLinks ? null : 'group'"
+                  :tabindex="enableChannelLinks && entry.route ? null : -1"
+                  :role="enableChannelLinks && entry.route ? null : 'group'"
                   :aria-label="entry.name"
                   dir="auto"
                   :title="entry.name"
@@ -409,6 +411,15 @@
                   :channel-handle="entry.channel.handle"
                   :open-dropdown-on-subscribe="false"
                 />
+                <!-- Like channels on other platforms, a feed stops being followed from its button -->
+                <FtButton
+                  v-else-if="entry.platform === 'rss'"
+                  :label="t('Subscriptions.Platforms.Following')"
+                  :icon="['fas', 'check']"
+                  theme="primary"
+                  variant="tonal"
+                  @click="removeRssFeeds(new Set([entry.channel.id]), t)"
+                />
                 <PlatformFollowButton
                   v-else
                   :platform="entry.platform"
@@ -491,12 +502,12 @@ import { useSwappedSelectFocus } from '../../composables/useSwappedSelectFocus'
 import { getIconForSortPreference, getRelativeTimeFromDate, showToast, throttle } from '../../helpers/utils'
 import { formatDate } from '../../helpers/dateFormat'
 import { getGroupIconProp } from '../../helpers/groups'
-import { formatInactivityPeriod, getActivityLevel, getPlatformLastUploads, INACTIVITY_PERIODS, isInactive, loadYouTubeLastUploads } from '../../helpers/lastUploads'
+import { formatInactivityPeriod, getActivityLevel, getPlatformLastUploads, getRssFeedLastItems, INACTIVITY_PERIODS, isInactive, loadYouTubeLastUploads } from '../../helpers/lastUploads'
 import { isProfileSubscribed, subscribeToChannel, unsubscribeFromChannels } from '../../helpers/channel-subscriptions'
 import { subscriptionChannelErrors } from '../../helpers/subscriptionRefreshErrors'
 import { listsSubscriptionChannelError } from '../../helpers/subscription-channels'
 import { onLastUploadChange } from '../../helpers/channelIndex'
-import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../helpers/localSearch'
+import { defineSearchFields, filterBySearch } from '../../helpers/localSearch'
 import {
   followPlatformChannel,
   getFollowedChannels,
@@ -506,6 +517,10 @@ import {
   platformFeedFailedChannels
 } from '../../helpers/platformFeed'
 import { enabledPlatforms, findEnabledPlatformChannel } from '../../helpers/enabledPlatforms'
+import { rssFeedCacheLoaded, rssFeedErrors, rssFeedItems } from '../../helpers/rssFeeds'
+import { followRssFeed, removeRssFeeds } from '../../helpers/rssFeedActions'
+import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
+import { useVisibleSubscriptionTabs } from '../../composables/useVisibleSubscriptionTabs'
 import { checkYoutubeChannelId, loadChannelSummary } from '../../helpers/channels'
 import { isYouTubeHostname } from '../../../youTubeHostname.js'
 import { getPlatformChannelKey, getPlatformChannelRoute, PLATFORM_ICONS, PLATFORM_METADATA } from '../../../platforms/routes'
@@ -617,16 +632,29 @@ const activeSubscriptionList = computed(() => {
 })
 
 const CHANNELS_PLATFORM_STORAGE_KEY = 'channelsPlatform'
-const platformValues = computed(() => ['all', 'youtube', ...enabledPlatforms.value.map(platform => platform.id)])
+// Feeds are listed like the channels of a platform, as their items play through yt-dlp too
+const rssFeedsEnabled = computed(() => supportsYtDlp && store.getters.getEnableRssFeeds)
+/** @type {import('vue').ComputedRef<import('../../helpers/rssFeeds').RssFeed[]>} */
+const rssFeeds = computed(() => rssFeedsEnabled.value ? store.getters.getFollowedRssFeeds : [])
+/** Whether the list has more than YouTube channels to choose from */
+const hasOtherSources = computed(() => enabledPlatforms.value.length > 0 || rssFeedsEnabled.value)
+const platformValues = computed(() => [
+  'all',
+  'youtube',
+  ...enabledPlatforms.value.map(platform => platform.id),
+  ...(rssFeedsEnabled.value ? ['rss'] : [])
+])
 const platformOptionIcons = computed(() => [
   ['fas', 'globe'],
   ['fab', 'youtube'],
-  ...enabledPlatforms.value.map(platform => PLATFORM_ICONS[platform.id])
+  ...enabledPlatforms.value.map(platform => PLATFORM_ICONS[platform.id]),
+  ...(rssFeedsEnabled.value ? [['fas', 'rss']] : [])
 ])
 const platformNames = computed(() => [
   t('Subscriptions.Platforms.All Platforms'),
   'YouTube',
-  ...enabledPlatforms.value.map(platform => platform.name)
+  ...enabledPlatforms.value.map(platform => platform.name),
+  ...(rssFeedsEnabled.value ? [t('Settings.Subscription Settings.RSS Feeds')] : [])
 ])
 
 // The last platform shown stays selected for later visits, like on the search page
@@ -634,7 +662,7 @@ const platformNames = computed(() => [
 // Read once, so a choice made in another tab doesn't switch this page
 const storedPlatform = localStorage.getItem(CHANNELS_PLATFORM_STORAGE_KEY)
 const selectedPlatform = computed(() => {
-  if (enabledPlatforms.value.length === 0) return 'youtube'
+  if (!hasOtherSources.value) return 'youtube'
   const requested = route.query.platform ?? storedPlatform
   return platformValues.value.includes(requested) ? requested : 'youtube'
 })
@@ -672,12 +700,14 @@ function changePlatform(platform) {
 
 const SORT_BY_VALUES = Object.values(SORT_BY_OPTIONS)
 // Only YouTube subscriptions have a custom order. The platforms keep their
-// channels in separate lists, so All Platforms can't tell which came last.
+// channels in separate lists, so All Platforms can't tell which came last, and
+// feeds keep the order they were arranged in instead.
 const sortByValues = computed(() => {
   switch (selectedPlatform.value) {
     case 'youtube':
       return SORT_BY_VALUES
     case 'all':
+    case 'rss':
       return SORT_BY_VALUES.filter(value => value !== SORT_BY_OPTIONS.Custom && value !== SORT_BY_OPTIONS.RecentlyAdded)
     default:
       return SORT_BY_VALUES.filter(value => value !== SORT_BY_OPTIONS.Custom)
@@ -800,6 +830,8 @@ function lastUploadSources() {
   return [
     store.getters.getSubscriptionCacheReady,
     platformFeed.value,
+    rssFeedsEnabled.value,
+    rssFeedItems.value,
     savedLastUploadChanges.value,
     ...lastUploadChannelIds.value.flatMap(id => [videoCache[id]?.timestamp, shortsCache[id]?.timestamp, liveCache[id]?.timestamp]),
   ]
@@ -824,12 +856,14 @@ async function reloadLastUploads() {
   const request = ++lastUploadsRequest
   const [youtube] = await Promise.all([
     loadYouTubeLastUploads(lastUploadChannelIds.value),
-    // Startup reads the cached items of other platforms only when needed
+    // Startup reads the cached items of other platforms and of the feeds only when needed
     platformFeedCacheLoaded.then(() => {}, () => {}),
+    rssFeedsEnabled.value ? rssFeedCacheLoaded.then(() => {}, () => {}) : null,
   ])
   if (request === lastUploadsRequest) {
     statusNow.value = Date.now()
-    lastUploads.value = new Map([...youtube, ...getPlatformLastUploads()])
+    const feeds = rssFeedsEnabled.value ? [...getRssFeedLastItems()].map(([url, time]) => [rssFeedKey(url), time]) : []
+    lastUploads.value = new Map([...youtube, ...getPlatformLastUploads(), ...feeds])
   }
 }
 
@@ -882,7 +916,7 @@ const thumbnailURLCache = computed(() => ({
  * @property {string} name
  * @property {string | null} handle
  * @property {string | null} thumbnail
- * @property {string | import('vue-router').RouteLocationRaw} route
+ * @property {string | import('vue-router').RouteLocationRaw | null} route null for feeds while the RSS tab is hidden
  */
 
 /**
@@ -920,6 +954,36 @@ function platformEntry(channel) {
 }
 
 /**
+ * Like inactivity notifications, feeds are keyed by their address.
+ * @param {string} url
+ */
+function rssFeedKey(url) {
+  return `rss:${url}`
+}
+
+const visibleSubscriptionTabs = useVisibleSubscriptionTabs()
+
+/**
+ * @param {import('../../helpers/rssFeeds').RssFeed} feed
+ * @returns {ChannelEntry}
+ */
+function rssEntry(feed) {
+  const name = feed.title || feed.url
+  return {
+    key: rssFeedKey(feed.url),
+    platform: 'rss',
+    channel: { id: feed.url, name },
+    name,
+    handle: null,
+    thumbnail: feed.avatar || null,
+    // Feeds have no page, so they open their items in the RSS tab
+    route: visibleSubscriptionTabs.value.includes('feeds')
+      ? { path: '/subscriptions', query: { tab: 'feeds', rssFeed: feed.url } }
+      : null
+  }
+}
+
+/**
  * The channels of the selected platform, before searching. Groups only hold
  * YouTube subscriptions, so the other views list the whole profile.
  * @type {import('vue').ComputedRef<ChannelEntry[]>}
@@ -938,9 +1002,10 @@ const activeChannelEntries = computed(() => {
   const followed = getFollowedChannels()
     .filter(channel => selectedPlatform.value === 'all' || channel.platform === selectedPlatform.value)
     .map(platformEntry)
+  const feeds = selectedPlatform.value === 'all' || selectedPlatform.value === 'rss' ? rssFeeds.value.map(rssEntry) : []
   const entries = selectedPlatform.value === 'all'
-    ? [...activeProfileSubscriptions.value.map(youtubeEntry), ...followed]
-    : followed
+    ? [...activeProfileSubscriptions.value.map(youtubeEntry), ...followed, ...feeds]
+    : [...followed, ...feeds]
   return sortSubscribedChannels(entries, sortBy.value, [], collator.value, entry => lastUploads.value.get(entry.key) ?? null)
 })
 
@@ -950,9 +1015,9 @@ const queryIsAddress = computed(() => /^https?:\/\//i.test(query.value.trim()))
 
 const isAdding = ref(false)
 const searchInputProps = computed(() => ({
-  placeholder: t('Subscriptions.Platforms.Search Or Paste Channel'),
+  placeholder: selectedPlatform.value === 'rss' ? t('Subscriptions.RSS Feeds.Search Or Paste Feed') : t('Subscriptions.Platforms.Search Or Paste Channel'),
   showActionButton: queryIsAddress.value,
-  actionButtonLabel: t('Subscriptions.Platforms.Add Channel'),
+  actionButtonLabel: selectedPlatform.value === 'rss' ? t('Subscriptions.RSS Feeds.Add Feed') : t('Subscriptions.Platforms.Add Channel'),
   forceActionButtonIconName: ['fas', 'plus'],
   disabled: isAdding.value
 }))
@@ -978,6 +1043,9 @@ const activityFilteredChannels = computed(() => {
 const showsChannelList = computed(() => activeChannelEntries.value.length > 0 &&
   !(inactiveFor.value > 0 && activityFilteredChannels.value.length === 0))
 
+/** The name and handle of channels, and their ID or a feed's address as typed */
+const ENTRY_SEARCH_FIELDS = defineSearchFields(['name', 'handle'], { identifiers: [(/** @type {ChannelEntry} */ entry) => entry.channel.id] })
+
 /** @type {import('vue').ComputedRef<ChannelEntry[]>} */
 const channelList = computed(() => {
   const entries = activityFilteredChannels.value
@@ -985,7 +1053,7 @@ const channelList = computed(() => {
     return entries
   }
 
-  return filterBySearch(entries, query.value, CHANNEL_SEARCH_FIELDS, { locale: locale.value })
+  return filterBySearch(entries, query.value, ENTRY_SEARCH_FIELDS, { locale: locale.value })
 })
 
 const formattedCount = computed(() => new Intl.NumberFormat([locale.value, 'en']).format(channelList.value.length))
@@ -998,6 +1066,7 @@ const emptyMessage = computed(() => {
       ? t('Subscription Groups.No Ungrouped Channels')
       : t('Subscription Groups.Empty Group')
   }
+  if (selectedPlatform.value === 'rss') return t('Subscriptions.RSS Feeds.No Feeds')
   return selectedPlatform.value === 'all'
     ? t('Channels.Empty')
     : t('Subscriptions.Platforms.No Platform Channels', { platform: selectedPlatformName.value })
@@ -1016,6 +1085,7 @@ function formatPlatformNames(names, type) {
 }
 
 const emptyDescription = computed(() => {
+  if (selectedPlatform.value === 'rss') return t('Subscriptions.RSS Feeds.Description', { rssHub: 'RSSHub' })
   if (selectedPlatform.value !== 'all') {
     return t('Subscriptions.Platforms.Platform Description', { platform: selectedPlatformName.value })
   }
@@ -1234,6 +1304,7 @@ const refreshErrors = computed(() => {
     })
   }
   for (const key of platformFeedFailedChannels.value) errors.set(key, { reasons: '', unavailable: false })
+  for (const url of rssFeedErrors.value) errors.set(rssFeedKey(url), { reasons: '', unavailable: false })
   return errors
 })
 
@@ -1568,6 +1639,11 @@ async function addChannel(text) {
   isAdding.value = true
   try {
     const address = text.trim()
+    // The feed view follows feeds by their address
+    if (selectedPlatform.value === 'rss') {
+      if (await followRssFeed(address, t) && !isUnmounted) handleQueryChange('')
+      return
+    }
     const { _id, separate } = activeProfile.value
     let result
     const platformChannel = findEnabledPlatformChannel(address)

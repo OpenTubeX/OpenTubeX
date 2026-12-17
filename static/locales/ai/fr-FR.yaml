@@ -268,6 +268,7 @@ Subscriptions:
     YouTube Channels Skipped: Les chaînes YouTube ont été ignorées. Pour vous y abonner, importez le fichier dans Données et stockage.
     Feeds Exported: Vos flux RSS ont été exportés.
     Search Feeds: Rechercher des flux
+    Search Or Paste Feed: 'Recherchez ou collez l''adresse d''un flux'
     No Matching Feeds: Aucun flux ne correspond à votre recherche.
     Feed Count: '{count} flux | {count} de flux | {count} flux'
     Selected Count: '{count} sélectionné | {count} de sélectionnés | {count} sélectionnés'

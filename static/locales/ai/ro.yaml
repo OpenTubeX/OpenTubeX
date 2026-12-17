@@ -295,6 +295,7 @@ Subscriptions:
     YouTube Channels Skipped: Canalele YouTube au fost omise. Pentru a te abona la ele, importă fișierul în Date și spațiu de stocare.
     Feeds Exported: Fluxurile tale RSS au fost exportate.
     Search Feeds: Caută fluxuri
+    Search Or Paste Feed: Căutați sau lipiți adresa unui flux
     No Matching Feeds: Niciun flux nu corespunde căutării tale.
     Feed Count: 1 flux | {count} fluxuri | {count} de fluxuri
     Selected Count: '{count} selectat | {count} selectate | {count} de selectate'

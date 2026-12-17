@@ -150,12 +150,28 @@
             @pointercancel="cancelMenuHold"
             @dragstart="handleMenuHoldDragStart"
           >
-            <FtRetryImage
-              class="queueThumbnail"
-              :src="store.getters.getThumbnailPreference === 'hidden' ? '' : item.thumbnail"
-              sizes="134px"
-              alt=""
-            />
+            <span class="queueThumbnail">
+              <FtRetryImage
+                class="queueThumbnailImage"
+                :src="store.getters.getThumbnailPreference === 'hidden' ? '' : item.thumbnail"
+                sizes="134px"
+                alt=""
+              />
+              <span
+                v-if="!item.isLive && item.lengthSeconds > 0"
+                class="queueDuration"
+              >{{ formatDurationAsTimestamp(item.lengthSeconds) }}</span>
+              <!-- Like YouTube videos in the queue, media from other sites shows its length and how far it was watched -->
+              <FtEmbeddedProgress
+                v-if="externalProgress(item) > 0"
+                class="queueProgress"
+                :progress="externalProgress(item) * 100"
+                :corner-radius="8 * store.getters.getUiRoundness / 100"
+                :end-arc-fraction="0.5"
+                :line-width="3"
+                :start-arc-fraction="0.5"
+              />
+            </span>
             <span class="queueDetails">
               <h3
                 class="queueVideoTitle"
@@ -207,6 +223,7 @@ import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { usePanelSize } from '../../composables/usePanelSize'
 import FtCard from '../ft-card/ft-card.vue'
+import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtListVideo from '../FtListVideo/FtListVideo.vue'
 import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
@@ -224,6 +241,8 @@ import {
   queuedMediaOpensInExternalPlayer,
 } from '../../helpers/externalMediaPlayer'
 import { useIncognitoTab } from '../../tabs/TabContext'
+import { getHistoryEntryProgress } from '../../helpers/history'
+import { formatDurationAsTimestamp } from '../../helpers/utils'
 import { isVideoId } from '../../../sharedUtils.js'
 
 const phonePanelHeader = inject('phonePanelHeader', null)
@@ -308,6 +327,11 @@ const {
 
 function isYoutubeVideo(item) {
   return isVideoId(item.videoId)
+}
+
+/** @param {{ videoId: string, lengthSeconds?: number }} item */
+function externalProgress(item) {
+  return getHistoryEntryProgress(store.getters.getHistoryCacheById[item.videoId], item.lengthSeconds)
 }
 
 // Downloads have no duration, which list items would otherwise show as live.

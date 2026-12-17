@@ -311,6 +311,7 @@ Subscriptions:
     YouTube Channels Skipped: Каналы YouTube прапушчаны. Каб падпісацца на іх, імпартуйце файл у раздзеле «Даныя і сховішча».
     Feeds Exported: Вашы RSS-стужкі экспартаваны.
     Search Feeds: Пошук стужак
+    Search Or Paste Feed: Шукайце або ўстаўце адрас стужкі
     No Matching Feeds: Няма стужак, якія адпавядаюць вашаму пошуку.
     Feed Count: '{count} стужка | {count} стужкі | {count} стужак'
     Selected Count: Выбрана {count} | Выбрана {count} | Выбрана {count}
