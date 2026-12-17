@@ -697,7 +697,9 @@ export async function refreshPlatformFeed() {
   }
   // The channels whose items were removed are followed again, or still, when
   // their unfollow couldn't be saved. Those without new items load again, as
-  // the refresh counts as their attempt for the checks that wait for it.
+  // the refresh counts as their attempt for the checks that wait for it,
+  // unless it was canceled or another refresh, which loads them, runs.
+  if (signal.aborted || platformFeedRefreshing.value) return
   const cached = new Set(platformFeed.value.channelKeys)
   const followedNow = new Set(getFollowedChannels().map(getPlatformChannelKey))
   if (removed.some(key => followedNow.has(key) && !cached.has(key))) await refreshPlatformFeed()
