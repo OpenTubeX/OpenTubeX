@@ -9,7 +9,6 @@ import { isPlatformEnabled } from './platformEnabled'
 import { getTwitchAccount, startTwitchAccountChecks, supportsTwitchAccount, withTwitchAccount } from './twitchAccount'
 import { fetchTwitchFollowedChannels, setTwitchFollow } from '../../twitchAccount.js'
 import { getTwitchChannelUrl } from '../../twitchUrls.js'
-import { withLock } from './locks.js'
 import {
   AccountChangedError,
   MIN_SYNC_INTERVAL_MS,
@@ -38,18 +37,6 @@ const LOCK_NAME = 'opentubex-twitch-sync'
  */
 
 /**
- * Runs sync work one at a time, also across windows, so a sync never reads
- * Twitch while a follow from here is on its way.
- * @template T
- * @param {() => Promise<T>} callback
- * @param {boolean} [ifAvailable] skips the work instead of waiting for other work
- * @returns {Promise<T | null>}
- */
-function withSyncLock(callback, ifAvailable = false) {
-  return withLock(LOCK_NAME, callback, { ifAvailable })
-}
-
-/**
  * The followed Twitch channels are hidden while the user doesn't use Twitch,
  * so the sync waits until they do again and then catches up since its last run.
  */
@@ -62,9 +49,13 @@ function throwIfAccountChanged(account) {
   if (getTwitchAccount()?.signInId !== account.signInId) throw new AccountChangedError('Signed out of Twitch during the sync')
 }
 
-const { get: getSyncState, update: updateSyncState } = createAccountSyncState({
+// Sync work runs one at a time, also across windows, so a sync never reads
+// Twitch while a follow from here is on its way.
+const { get: getSyncState, update: updateSyncState, withSyncLock } = createAccountSyncState({
+  setting: 'twitchAccountSyncState',
   getter: 'getTwitchAccountSyncState',
   action: 'updateTwitchAccountSyncState',
+  lockName: LOCK_NAME,
   /** @returns {TwitchSyncState} */
   initial: key => ({ key, follows: null, pendingFollows: [], syncedAt: 0 }),
   service: 'Twitch',
