@@ -4,7 +4,7 @@ import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { expectTabStripSettled } from '../../helpers/tabs.mjs'
 
-import { defaultThemeClass, abortUnmockedRequest, test, expect, sel, goTo, goToSettingsSection, clickSearchCancel, expectScrollAtRenderedEnd, openNewWindowFromTabBar, setWindowSize, waitForAppReady } from '../../helpers/app.mjs'
+import { defaultThemeClass, abortUnmockedRequest, attachOnFailure, test, expect, sel, goTo, goToSettingsSection, clickSearchCancel, expectScrollAtRenderedEnd, openNewWindowFromTabBar, setWindowSize, waitForAppReady } from '../../helpers/app.mjs'
 import {
   encryptSyncServerDeviceInfo,
   randomSyncServerDeviceId,
@@ -60,6 +60,69 @@ async function delayTabReorders(app, delayMs = 1000) {
       }, delay)
     })
   }, delayMs)
+}
+
+/**
+ * Records, for a failed test, how a close click on a tab travelled: the
+ * pointer events and their targets, what the main process did with the close
+ * request, and the tab state each side holds. A click that closed nothing has
+ * left no trace of which of them dropped it.
+ * @param {import('@playwright/test').ElectronApplication} electronApp
+ * @param {import('@playwright/test').Page} page
+ */
+async function recordTabCloseDiagnostics(electronApp, page) {
+  await page.evaluate(() => {
+    const events = window.__e2eEvents ??= []
+    const describe = element => element instanceof Element
+      ? `${element.tagName.toLowerCase()}${element.getAttribute('class') ? `.${element.getAttribute('class').trim().replaceAll(/\s+/g, '.')}` : ''}${element.closest('.tab')?.dataset.tabId ? ` in ${element.closest('.tab').dataset.tabId}` : ''}${element.isConnected ? '' : ' (detached)'}`
+      : String(element)
+    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
+      window.addEventListener(type, event => events.push({ t: Math.round(performance.now()), type, target: describe(event.target), x: event.clientX, y: event.clientY }), { capture: true, passive: true })
+      // Bubbling listeners see whether a handler stopped or cancelled the event.
+      window.addEventListener(type, event => events.push({ t: Math.round(performance.now()), type: `${type} reached window`, defaultPrevented: event.defaultPrevented }), { passive: true })
+    }
+    window.$store.subscribe(mutation => {
+      if (/tab/i.test(mutation.type)) events.push({ t: Math.round(performance.now()), mutation: mutation.type, activeTabId: window.$store.state.tabs.activeTabId })
+    })
+  })
+  await electronApp.evaluate(({ ipcMain }) => {
+    const calls = globalThis.__tabCloseCalls = []
+    const handler = ipcMain._invokeHandlers.get('tabs-close')
+    const getState = ipcMain._invokeHandlers.get('tabs-get-state')
+    const summarize = async event => {
+      const state = await getState(event)
+      return state && { activeTabId: state.activeTabId, presentedTabId: state.presentedTabId, tabs: state.tabs.map(tab => [tab.id, tab.loadState, tab.isLoading]) }
+    }
+    ipcMain._invokeHandlers.set('tabs-close', async (event, ...args) => {
+      const call = { at: Date.now(), args, before: await summarize(event) }
+      calls.push(call)
+      try {
+        call.result = await handler(event, ...args)
+      } catch (error) {
+        call.error = String(error?.stack ?? error)
+        throw error
+      } finally {
+        call.after = await summarize(event)
+      }
+      return call.result
+    })
+  })
+  attachOnFailure(async testInfo => {
+    const main = {
+      closeRequests: await electronApp.evaluate(() => globalThis.__tabCloseCalls),
+      state: await page.evaluate(async () => {
+        const state = await window.ftElectron.tabs.getState()
+        return { activeTabId: state.activeTabId, presentedTabId: state.presentedTabId, tabs: state.tabs.map(tab => [tab.id, tab.loadState, tab.isLoading]) }
+      })
+    }
+    const renderer = await page.evaluate(() => ({
+      activeTabId: window.$store.state.tabs.activeTabId,
+      mainPresentedTabId: window.$store.state.tabs.mainPresentedTabId,
+      tabs: window.$store.state.tabs.tabs.map(tab => tab.id),
+      tabBar: Array.from(document.querySelectorAll('.tabBar .tab'), tab => [tab.dataset.tabId, tab.className])
+    }))
+    await testInfo.attach('tab close diagnostics', { body: JSON.stringify({ main, renderer }, null, 2), contentType: 'application/json' })
+  })
 }
 
 /**
@@ -2725,7 +2788,7 @@ test.describe('tab close focus set to the next tab', () => {
     await expect(page.locator(sel.activeTab)).toHaveAttribute('data-tab-id', tabIds[1])
   })
 
-  test('selects the loaded previous tab when the next tab is unloaded', async ({ page }) => {
+  test('selects the loaded previous tab when the next tab is unloaded', async ({ app, page }) => {
     await page.locator(sel.newTabButton).click()
     await expect(page.locator(sel.tabs)).toHaveCount(2)
     await expect(page.locator(sel.tabs).nth(1)).toHaveClass(/active/)
@@ -2737,6 +2800,7 @@ test.describe('tab close focus set to the next tab', () => {
     }))
     await expect(page.locator(`.tab[data-tab-id="${unloadedTab.id}"]`)).toHaveClass(/unloaded/)
 
+    await recordTabCloseDiagnostics(app.electronApp, page)
     await page.locator(sel.activeTab).locator('.closeButton').click()
     await expect(page.locator(sel.activeTab)).toHaveAttribute('data-tab-id', previousTabId)
     await expect(page.locator(`.tab[data-tab-id="${unloadedTab.id}"]`)).toHaveClass(/unloaded/)
