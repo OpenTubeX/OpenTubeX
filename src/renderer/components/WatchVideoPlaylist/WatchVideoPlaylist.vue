@@ -891,7 +891,7 @@ watch(needsMorePlaylistVideos, (needed) => {
 watch(storedReversePlaylist, (newVal) => {
   if (reversePlaylist.value !== newVal) {
     reversePlaylist.value = newVal
-    playlistItems.value = playlistItems.value.toReversed()
+    showReversedPlaylistItems()
   }
 })
 
@@ -1081,6 +1081,15 @@ function toggleReversePlaylist() {
 
   reversePlaylist.value = !reversePlaylist.value
   persistReversePlaylistState()
+  showReversedPlaylistItems()
+
+  nextTick(() => {
+    isLoading.value = false
+  })
+}
+
+/** Shows the playlist in the order that `reversePlaylist` now asks for */
+function showReversedPlaylistItems() {
   if (isUserPlaylist.value && selectedUserPlaylist.value != null) {
     // Sorted again, with the durations history has filled in since, like the media page orders it
     playlistItems.value = sortPlaylistItemsForDisplay(withPendingOrder(selectedUserPlaylist.value._id, selectedUserPlaylist.value.videos), appliedSortOrder.value)
@@ -1088,10 +1097,6 @@ function toggleReversePlaylist() {
     // Create a new array to avoid changing array in data store state
     playlistItems.value = playlistItems.value.toReversed()
   }
-
-  nextTick(() => {
-    isLoading.value = false
-  })
 }
 
 function persistReversePlaylistState() {
