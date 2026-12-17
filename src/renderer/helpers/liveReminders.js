@@ -183,7 +183,8 @@ async function applyPausedState(mode, previous) {
         // Reminders are the only scheduled notifications. Cancelling every pending one also
         // covers alarms that are overdue but undelivered, whose records may be gone.
         const { notifications } = await LocalNotifications.getPending()
-        if (showsInAppNotifications(mode)) {
+        // Reminders that expired while notifications were off stay without an entry.
+        if (showsInAppNotifications(mode) && previous !== 'off') {
           await recordOverdueAlarms(notifications).catch(error => console.error('Failed to record overdue reminders', error))
         }
         if (notifications.length > 0) await LocalNotifications.cancel({ notifications: notifications.map(({ id }) => ({ id })) })
@@ -212,10 +213,9 @@ async function recordOverdueAlarms(notifications) {
     new Date(schedule?.at ?? Number.NaN).getTime() <= Date.now()
   ))
   if (overdue.length === 0) return
-  // Their records may have moved to the history already.
-  const recorded = new Set((await capacitorNotificationHistory.list())
-    .filter(entry => entry.kind === 'live-reminder')
-    .map(entry => entry.path))
+  // Their records may have moved to the history already, at their time or, shown
+  // by the app, shortly before. Earlier entries are about an earlier premiere.
+  const recorded = (await capacitorNotificationHistory.list()).filter(entry => entry.kind === 'live-reminder')
   capacitorNotificationHistory.add(overdue
     .map(({ title, body, schedule, extra }) => ({
       title,
@@ -223,7 +223,7 @@ async function recordOverdueAlarms(notifications) {
       createdAt: new Date(schedule.at).getTime(),
       ...getLiveReminderTarget(extra.videoId)
     }))
-    .filter(entry => !recorded.has(entry.path)))
+    .filter(entry => !recorded.some(item => item.path === entry.path && item.createdAt >= entry.createdAt - FOREGROUND_LEAD_MS)))
 }
 
 // While the app is visible with notifications in the app, it shows reminders
