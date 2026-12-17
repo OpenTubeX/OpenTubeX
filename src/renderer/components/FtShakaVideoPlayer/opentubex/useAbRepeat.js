@@ -174,9 +174,10 @@ export function useAbRepeat({
     const pointerId = event.pointerId
     let latestClientX = event.clientX
     let updateFrame = null
-    // Measured once. The drag only moves the markers with transforms.
-    const bounds = seekBar.getBoundingClientRect()
-    const seekRange = getPlayer()?.seekRange()
+    // Measured once, and again only when the seek bar changes size. The drag
+    // only moves the markers with transforms.
+    let bounds = seekBar.getBoundingClientRect()
+    let seekRange = getPlayer()?.seekRange()
     if (!seekRange || bounds.width <= 0) {
       return
     }
@@ -202,6 +203,7 @@ export function useAbRepeat({
       window.removeEventListener('pointermove', handlePointerMove)
       window.removeEventListener('pointerup', handlePointerEnd)
       window.removeEventListener('pointercancel', handlePointerEnd)
+      resizeObserver.disconnect()
       if (updateFrame !== null) {
         cancelAnimationFrame(updateFrame)
         updateFrame = null
@@ -220,11 +222,7 @@ export function useAbRepeat({
         return
       }
       cleanup()
-      // Measured again in case the player changed size during the drag.
-      const endBounds = seekBar.getBoundingClientRect()
-      const endSeekRange = getPlayer()?.seekRange()
-      if (!endSeekRange || endBounds.width <= 0) return
-      setAbRepeatBoundary(point, getAbRepeatBoundaryAtPointer(point, endEvent.clientX, endBounds, endSeekRange))
+      setAbRepeatBoundary(point, getAbRepeatBoundaryAtPointer(point, endEvent.clientX, bounds, seekRange))
     }
 
     abRepeatDragCleanup = cleanup
@@ -232,6 +230,17 @@ export function useAbRepeat({
     window.addEventListener('pointermove', handlePointerMove, { passive: false })
     window.addEventListener('pointerup', handlePointerEnd)
     window.addEventListener('pointercancel', handlePointerEnd)
+    // Keeps the preview and the committed time on the pointer when the player
+    // changes size during the drag. Its first callback reports the start size.
+    const resizeObserver = new ResizeObserver(() => {
+      const nextBounds = seekBar.getBoundingClientRect()
+      const nextSeekRange = getPlayer()?.seekRange()
+      if (!nextSeekRange || nextBounds.width <= 0) return
+      bounds = nextBounds
+      seekRange = nextSeekRange
+      queuePosition(latestClientX)
+    })
+    resizeObserver.observe(seekBar)
   }
 
   /**
