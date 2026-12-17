@@ -11,7 +11,6 @@ import {
   parseAiSlopList,
   saveCachedAiSlopList
 } from '../../src/renderer/helpers/aiSlopList.js'
-import { createLocalFeedParsers, getChannelHandleFromEndpoint } from '../../src/renderer/helpers/api/local-feed-parsers.js'
 import { parseLocalCollaboratorItems } from '../../src/renderer/helpers/video-collaborators.js'
 
 const CHANNEL_ID = 'UCabcdefghijklmnopqrstuv'
@@ -27,7 +26,6 @@ const watchNextStart = localSource.indexOf('export function parseLocalWatchNextV
 const watchNextContext = createContext({
   YTNodes,
   parseLocalCollaboratorItems,
-  getChannelHandleFromEndpoint,
   getThumbnailPreviewUrl: () => undefined,
   getAuthorVerification: () => ({}),
   calculatePublishedDate: () => undefined,
@@ -47,59 +45,52 @@ function useLocalStorage(entries = {}) {
   return values
 }
 
-test('parses handles and channel IDs and skips comments and invalid lines', () => {
+test('parses channel IDs and skips comments, handles and invalid lines', () => {
   const text = [
-    '! Title: AISList - Blocklist',
-    '! Total Channels: 4',
+    '! Title: AISList - Blocklist (Channel IDs)',
+    '! Total Channels: 2',
     '',
-    '@SlopChannel',
-    '  @Caf%C3%A9-x1y  ',
-    '@CAFÉ',
     CHANNEL_ID,
+    '  UC---VSS6clgbT9mXRPqzzZA  ',
+    '@SlopChannel',
     'UCtooShort',
     'not a channel',
   ].join('\r\n')
 
-  assert.deepEqual(parseAiSlopList(text), ['@slopchannel', '@café-x1y', '@café', CHANNEL_ID])
+  assert.deepEqual(parseAiSlopList(text), [CHANNEL_ID, 'UC---VSS6clgbT9mXRPqzzZA'])
 })
 
-test('matches videos by case-insensitive handle or exact channel ID', () => {
-  const entries = new Set(parseAiSlopList(`@SlopChannel\n@Caf%C3%A9-x1y\n${CHANNEL_ID}`))
+test('matches videos by exact channel ID', () => {
+  const entries = new Set([CHANNEL_ID])
 
-  assert.equal(isOnAiSlopList(entries, { authorHandle: '@slopCHANNEL' }), true)
-  assert.equal(isOnAiSlopList(entries, { authorHandle: '@Café-x1y' }), true)
-  assert.equal(isOnAiSlopList(entries, { authorHandle: '@Caf%C3%A9-X1Y' }), true)
   assert.equal(isOnAiSlopList(entries, { authorId: CHANNEL_ID }), true)
   assert.equal(isOnAiSlopList(entries, { authorId: CHANNEL_ID.toLowerCase() }), false)
-  assert.equal(isOnAiSlopList(entries, { authorId: 'UCother', authorHandle: '@other' }), false)
+  assert.equal(isOnAiSlopList(entries, { authorId: 'UCother' }), false)
   assert.equal(isOnAiSlopList(entries, {}), false)
-  assert.equal(isOnAiSlopList(new Set(), { authorHandle: '@SlopChannel' }), false)
+  assert.equal(isOnAiSlopList(new Set(), { authorId: CHANNEL_ID }), false)
 })
 
 test('hides videos from blocklisted channels only when the blocklist is passed', () => {
-  const aiSlopChannels = new Set(parseAiSlopList('@SlopChannel'))
-  const video = { videoId: 'abcdefghijk', title: 'Title', author: 'Slop Channel', authorId: CHANNEL_ID, authorHandle: '@SlopChannel' }
+  const aiSlopChannels = new Set([CHANNEL_ID])
+  const video = { videoId: 'abcdefghijk', title: 'Title', author: 'Slop Channel', authorId: CHANNEL_ID }
 
   assert.equal(isVideoHiddenByPreferences(video, { aiSlopChannels }), true)
-  assert.equal(isVideoHiddenByPreferences({ ...video, authorHandle: '@Other' }, { aiSlopChannels }), false)
+  assert.equal(isVideoHiddenByPreferences({ ...video, authorId: 'UCother' }, { aiSlopChannels }), false)
   assert.equal(isVideoHiddenByPreferences(video), false)
 })
 
 test('hides collaboration videos when any collaborator is on the blocklist', () => {
-  const aiSlopChannels = new Set(parseAiSlopList(`@GuestSlop\n${CHANNEL_ID}`))
+  const aiSlopChannels = new Set([CHANNEL_ID])
   const collaboration = {
     title: 'Title',
     author: 'Main and Guest',
     authorId: null,
-    collaborators: [{ id: 'UCmain', name: 'Main', handle: '@Main' }, { id: 'UCguest', name: 'Guest', handle: '@guestSLOP' }]
+    collaborators: [{ id: 'UCmain', name: 'Main' }, { id: CHANNEL_ID, name: 'Guest' }]
   }
 
   assert.equal(isVideoHiddenByPreferences(collaboration, { aiSlopChannels }), true)
   assert.equal(isOnAiSlopList(aiSlopChannels, {
-    collaborators: [{ id: 'UCmain', name: 'Main' }, { id: CHANNEL_ID, name: 'Guest' }]
-  }), true)
-  assert.equal(isOnAiSlopList(aiSlopChannels, {
-    collaborators: [{ id: 'UCmain', name: 'Main', handle: '@Main' }, { id: 'UCguest', name: 'Guest' }]
+    collaborators: [{ id: 'UCmain', name: 'Main' }, { id: 'UCguest', name: 'Guest' }]
   }), false)
 })
 
@@ -164,43 +155,27 @@ test('keeps collaborators on compact watch-next videos', () => {
   const parsed = parseLocalWatchNextVideo(video)
 
   assert.deepEqual(parsed.collaborators.map(({ id, handle }) => ({ id, handle })), [{ id: CHANNEL_ID, handle: '@GuestSlop' }])
-  assert.equal(isOnAiSlopList(new Set(parseAiSlopList('@guestslop')), parsed), true)
+  assert.equal(isOnAiSlopList(new Set([CHANNEL_ID]), parsed), true)
 })
 
 test('restores cached lists and ignores malformed caches', () => {
   useLocalStorage()
-  saveCachedAiSlopList({ fetchedAt: 123, blocked: ['@a', CHANNEL_ID], warned: [] })
-  assert.deepEqual(loadCachedAiSlopList(), { fetchedAt: 123, blocked: ['@a', CHANNEL_ID], warned: [] })
+  saveCachedAiSlopList({ fetchedAt: 123, blocked: [CHANNEL_ID], warned: [] })
+  assert.deepEqual(loadCachedAiSlopList(), { fetchedAt: 123, blocked: [CHANNEL_ID], warned: [] })
 
-  useLocalStorage({ aiSlopList: '{broken' })
+  useLocalStorage({ aiSlopChannelIds: '{broken' })
   assert.equal(loadCachedAiSlopList(), null)
 
-  useLocalStorage({ aiSlopList: JSON.stringify({ fetchedAt: 'yesterday', blocked: '', warned: '' }) })
+  useLocalStorage({ aiSlopChannelIds: JSON.stringify({ fetchedAt: 'yesterday', blocked: '', warned: '' }) })
   assert.equal(loadCachedAiSlopList(), null)
+
+  // Lists of handles from earlier versions are dropped so the channel IDs download right away
+  const storage = useLocalStorage({ aiSlopList: JSON.stringify({ fetchedAt: Date.now(), blocked: '@slopchannel', warned: '' }) })
+  assert.equal(loadCachedAiSlopList(), null)
+  assert.equal(storage.has('aiSlopList'), false)
 
   useLocalStorage()
   assert.equal(loadCachedAiSlopList(), null)
-})
-
-test('keeps the channel handle on parsed search result videos', () => {
-  const { parseLocalListVideo } = createLocalFeedParsers(() => false)
-  const video = Parser.parseItem({
-    videoRenderer: {
-      videoId: 'abcdefghijk',
-      title: { runs: [{ text: 'Title' }] },
-      ownerText: {
-        runs: [{
-          text: 'Slop Channel',
-          navigationEndpoint: { browseEndpoint: { browseId: CHANNEL_ID, canonicalBaseUrl: '/@SlopChannel' } }
-        }]
-      },
-    }
-  }, YTNodes.Video)
-
-  const parsed = parseLocalListVideo(video)
-
-  assert.equal(parsed.authorId, CHANNEL_ID)
-  assert.equal(parsed.authorHandle, '@SlopChannel')
 })
 
 test('coming back online during a failing download retries once it settles', async () => {

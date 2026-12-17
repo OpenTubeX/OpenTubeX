@@ -327,10 +327,7 @@ function isHidden({ hiddenChannelNames, hiddenVideoIds, forbiddenTitles, otherFi
 
     // hide channels by author
     return attrsToCheck.some(a => a != null && hiddenChannelNames.has(a)) ||
-      (otherFilters && isOnAiSlopList(aiSlopChannels.value, {
-        authorId: props.data.id ?? props.data.authorId,
-        authorHandle: props.data.handle ?? props.data.channelHandle
-      })) ||
+      (otherFilters && isOnAiSlopList(aiSlopChannels.value, { authorId: props.data.id ?? props.data.authorId })) ||
       (lowerCaseName != null && forbiddenTitles.some((text) => lowerCaseName.includes(text)))
   } else if (dataType === 'playlist') {
     const lowerCaseTitle = props.data.title?.toLowerCase()

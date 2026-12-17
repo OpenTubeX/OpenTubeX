@@ -2070,7 +2070,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Kanalen verbergen die AI-video's van lage kwaliteit plaatsen"
-    Hide AI Slop Channels Tooltip: Verbergt kanalen op de door de community bijgehouden AiSList-blokkeerlijst (aisloplist.com) in zoekresultaten, trending en aanbevelingen, en labelt video's van kanalen op de waarschuwingslijst ervan. Abonnementen worden niet beïnvloed. De lijsten worden eenmaal per dag van GitHub gedownload en gelden alleen voor resultaten die met de lokale API zijn geladen.
+    Hide AI Slop Channels Tooltip: Verbergt kanalen op de door de community bijgehouden AiSList-blokkeerlijst (aisloplist.com) in zoekresultaten, trending en aanbevelingen, en labelt video's van kanalen op de waarschuwingslijst ervan. Abonnementen worden niet beïnvloed. De lijsten worden eenmaal per dag van GitHub gedownload.
     Downloading: Lijsten downloaden…
     Failed to Download: Kan de lijsten niet downloaden
     Loaded Status: "Geblokkeerde kanalen: {blocked} · Gemarkeerde kanalen: {warned} · Bijgewerkt: {date}"

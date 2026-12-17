@@ -152,8 +152,7 @@ const hideUnsubscribeButton = computed(() => {
 
 /** Channels on the AiSList warnlist are labelled instead of being hidden */
 const isAiSlopWarned = computed(() => isOnAiSlopList(store.getters.getAiSlopWarnedChannels, {
-  authorId: props.data.id ?? props.data.authorId,
-  authorHandle: props.data.handle ?? props.data.channelHandle
+  authorId: props.data.id ?? props.data.authorId
 }))
 
 const enableChannelLinks = computed(() => !store.getters.getDisableChannelLinks)

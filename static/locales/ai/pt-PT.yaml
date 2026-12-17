@@ -2014,7 +2014,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Ocultar canais que publicam vídeos de IA feitos sem esforço"
-    Hide AI Slop Channels Tooltip: Oculta os canais da lista de bloqueio AiSList mantida pela comunidade (aisloplist.com) dos resultados de pesquisa, das tendências e das recomendações, e assinala os vídeos de canais da respetiva lista de aviso. As subscrições não são afetadas. As listas são transferidas do GitHub uma vez por dia e só se aplicam aos resultados carregados com a API local.
+    Hide AI Slop Channels Tooltip: Oculta os canais da lista de bloqueio AiSList mantida pela comunidade (aisloplist.com) dos resultados de pesquisa, das tendências e das recomendações, e assinala os vídeos de canais da respetiva lista de aviso. As subscrições não são afetadas. As listas são transferidas do GitHub uma vez por dia.
     Downloading: A transferir as listas…
     Failed to Download: Não foi possível transferir as listas
     Loaded Status: "Canais bloqueados: {blocked} · Canais assinalados: {warned} · Atualizado: {date}"

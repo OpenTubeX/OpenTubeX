@@ -2034,7 +2034,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "手抜きの AI 動画を投稿するチャンネルを非表示"
-    Hide AI Slop Channels Tooltip: コミュニティが管理する AiSList のブロックリスト (aisloplist.com) に掲載されているチャンネルを検索結果、急上昇、おすすめから非表示にし、警告リストに掲載されているチャンネルの動画にラベルを付けます。登録チャンネルには影響しません。リストは 1 日 1 回 GitHub からダウンロードされ、内部 API で読み込まれた結果にのみ適用されます。
+    Hide AI Slop Channels Tooltip: コミュニティが管理する AiSList のブロックリスト (aisloplist.com) に掲載されているチャンネルを検索結果、急上昇、おすすめから非表示にし、警告リストに掲載されているチャンネルの動画にラベルを付けます。登録チャンネルには影響しません。リストは 1 日 1 回 GitHub からダウンロードされます。
     Downloading: リストをダウンロードしています…
     Failed to Download: リストをダウンロードできませんでした
     Loaded Status: "ブロック済みチャンネル: {blocked} · 警告対象チャンネル: {warned} · 更新日時: {date}"

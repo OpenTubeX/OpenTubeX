@@ -97,16 +97,6 @@ export function isOriginalLocalText(runs, original) {
 }
 
 /**
- * @param {import('youtubei.js').YTNodes.NavigationEndpoint | undefined} endpoint
- * @returns {string | undefined} the channel handle including the leading `@`
- */
-export function getChannelHandleFromEndpoint(endpoint) {
-  const url = endpoint?.payload?.canonicalBaseUrl ?? endpoint?.metadata?.url
-
-  return typeof url === 'string' && url.startsWith('/@') ? url.slice(1) : undefined
-}
-
-/**
  * Picks the trending chart from YouTube Music's charts page. Its title is localized, but it is the only
  * auto-generated (`OLAK5uy_`) playlist there. The global charts have no trending chart, so they fall back
  * to the first video chart, the daily top music videos.
@@ -882,7 +872,6 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         title: video.title.text?.trim(),
         author: video.author.name !== 'N/A' ? video.author.name : channelName,
         authorId: video.author.id !== 'N/A' ? video.author.id : channelId,
-        authorHandle: getChannelHandleFromEndpoint(video.author.endpoint),
         ...getAuthorVerification(video.author),
         authorThumbnailUrl: getResultAuthorThumbnailUrl(video),
         hasCollaborators: video.author.id === 'N/A' && isCollaborativeVideoAuthor(video.author.name),
@@ -1190,8 +1179,6 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
 
         const authorEndpoint = authorPart?.endpoint?.payload?.browseId ? authorPart.endpoint : imageAuthorId ? imageEndpoint : undefined
         const authorId = authorEndpoint?.payload.browseId ?? channelId
-        // Read the handle from the same endpoint as the ID so they always describe the same channel
-        const authorHandle = getChannelHandleFromEndpoint(authorEndpoint)
         // The fallback channel name is the uploader's own, even when it contains "and"
         // An avatar that links to one channel isn't a collaboration, even when the name joins words with "and"
         const hasCollaborators = collaborators.length > 1 ||
@@ -1204,7 +1191,6 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
           title: lockupView.metadata?.title?.text?.trim() ?? '',
           author,
           authorId,
-          authorHandle,
           ...getTextVerification(authorPart, authorMetadataPart?.icon_name),
           hasCollaborators,
           collaborators,

@@ -2066,7 +2066,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Agochar as canles que publican vídeos de IA de baixa calidade"
-    Hide AI Slop Channels Tooltip: Agocha as canles da lista de bloqueo AiSList mantida pola comunidade (aisloplist.com) nos resultados da busca, nas tendencias e nas recomendacións, e etiqueta os vídeos das canles da súa lista de advertencia. As subscricións non se ven afectadas. As listas descárganse de GitHub unha vez ao día e só se aplican aos resultados cargados coa API local.
+    Hide AI Slop Channels Tooltip: Agocha as canles da lista de bloqueo AiSList mantida pola comunidade (aisloplist.com) nos resultados da busca, nas tendencias e nas recomendacións, e etiqueta os vídeos das canles da súa lista de advertencia. As subscricións non se ven afectadas. As listas descárganse de GitHub unha vez ao día.
     Downloading: Descargando as listas…
     Failed to Download: Non se puideron descargar as listas
     Loaded Status: "Canles bloqueadas: {blocked} · Canles marcadas: {warned} · Actualizado: {date}"

@@ -2040,7 +2040,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Fela rásir sem birta léleg gervigreindarmyndskeið"
-    Hide AI Slop Channels Tooltip: Felur rásir á bannlista AiSList sem samfélagið heldur úti (aisloplist.com) í leitarniðurstöðum, vinsælu efni og tillögum og merkir myndskeið frá rásum á viðvörunarlista þess. Áskriftir verða ekki fyrir áhrifum. Listarnir eru sóttir frá GitHub einu sinni á dag og eiga aðeins við um niðurstöður sem hlaðið er inn með staðværa API-kerfisviðmótinu.
+    Hide AI Slop Channels Tooltip: Felur rásir á bannlista AiSList sem samfélagið heldur úti (aisloplist.com) í leitarniðurstöðum, vinsælu efni og tillögum og merkir myndskeið frá rásum á viðvörunarlista þess. Áskriftir verða ekki fyrir áhrifum. Listarnir eru sóttir frá GitHub einu sinni á dag.
     Downloading: Sæki listana…
     Failed to Download: Ekki tókst að sækja listana
     Loaded Status: "Útilokaðar rásir: {blocked} · Merktar rásir: {warned} · Uppfært: {date}"

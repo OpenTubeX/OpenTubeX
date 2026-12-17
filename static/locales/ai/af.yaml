@@ -2262,7 +2262,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Versteek kanale wat lae-moeite KI-video’s plaas"
-    Hide AI Slop Channels Tooltip: Versteek kanale op die AiSList-bloklys (aisloplist.com), wat deur die gemeenskap onderhou word, uit soekresultate, stygend en aanbevelings, en merk video’s van kanale op die waarskuwingslys. Intekeninge word nie geraak nie. Die lyste word een keer per dag van GitHub afgelaai en geld slegs vir resultate wat met die lokale API gelaai is.
+    Hide AI Slop Channels Tooltip: Versteek kanale op die AiSList-bloklys (aisloplist.com), wat deur die gemeenskap onderhou word, uit soekresultate, stygend en aanbevelings, en merk video’s van kanale op die waarskuwingslys. Intekeninge word nie geraak nie. Die lyste word een keer per dag van GitHub afgelaai.
     Downloading: Laai die lyste af…
     Failed to Download: Kon nie die lyste aflaai nie
     Loaded Status: 'Geblokkeerde kanale: {blocked} · Gemerkte kanale: {warned} · Bygewerk: {date}'
