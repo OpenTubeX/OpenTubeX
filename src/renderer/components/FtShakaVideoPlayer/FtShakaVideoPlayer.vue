@@ -12984,10 +12984,11 @@ onMounted(async () => {
   }
 
   const localPlayer = new shaka.Player()
-  // Radio servers can state a made-up length, which the browser takes for a file's.
-  // Shaka would then consider a live file ended, as it has no seek range.
+  // A live file stays live unless it has a confirmed rewind window. Radio servers can state
+  // a made-up length, which the browser takes for a file's, and Shaka would then consider it
+  // a recording that ended, as it has no seek range.
   const isLiveStream = localPlayer.isLive.bind(localPlayer)
-  localPlayer.isLive = () => (props.isLive && props.isLiveDvrEnabled === false && props.format === 'legacy') || isLiveStream()
+  localPlayer.isLive = () => (props.isLive && props.isLiveDvrEnabled !== true && props.format === 'legacy') || isLiveStream()
   if (props.twitchLiveRecording) {
     twitchLiveRewind.attach(localPlayer, videoElement)
     videoElement.addEventListener('timeupdate', twitchLiveRewind.handleTimeUpdate)
