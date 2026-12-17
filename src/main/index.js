@@ -1817,6 +1817,8 @@ function runApp() {
     const videoFullscreen = setupVideoFullscreen(newWindow, htmlFullscreenWindowIds)
 
     newWindow.on('close', async (event) => {
+      // While the window still shows which streams' tabs the user closed or opened
+      twitchLiveAutoplay.noteDismissals().catch(() => {})
       if (tray.hideOnCloseIfEnabled(newWindow, tabManager.tabs.size > 0)) {
         event.preventDefault()
         return

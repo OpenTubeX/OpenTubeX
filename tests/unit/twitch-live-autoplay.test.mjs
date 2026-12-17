@@ -116,20 +116,28 @@ test('never plays a stream again whose tab the user closed or opened, also after
   assert.deepEqual(playingStreams(), ['o2'])
   assert.deepEqual(opened, ['s1', 'o1', 's2', 'o2'])
 
+  // A tab the user opens, before closing its window, stays the user's
+  const shownTabId = [...tabs].find(([, tab]) => tab.streamId === 'o2')[0]
+  tabs.get(shownTabId).state = 'shown'
+  await autoplay.noteDismissals()
+  tabs.get(shownTabId).state = 'gone'
+  await autoplay.update([stream(CHANNEL.id, 's2'), stream(OTHER.id, 'o2')], [CHANNEL, OTHER])
+  assert.deepEqual(opened, ['s1', 'o1', 's2', 'o2'])
+
   // A tab the user closes just before the app quits stays closed. One whose
   // window closed, such as at the quit, plays again.
-  await autoplay.update([stream(CHANNEL.id, 's3'), stream(OTHER.id, 'o2')], [CHANNEL, OTHER])
+  await autoplay.update([stream(CHANNEL.id, 's3'), stream(OTHER.id, 'o3')], [CHANNEL, OTHER])
   const closedTabId = [...tabs].find(([, tab]) => tab.streamId === 's3')[0]
   tabs.delete(closedTabId)
   await autoplay.stop()
-  await autoplay.update([stream(CHANNEL.id, 's3'), stream(OTHER.id, 'o2')], [CHANNEL, OTHER])
-  assert.deepEqual(opened, ['s1', 'o1', 's2', 'o2', 's3'])
+  await autoplay.update([stream(CHANNEL.id, 's3'), stream(OTHER.id, 'o3')], [CHANNEL, OTHER])
+  assert.deepEqual(opened, ['s1', 'o1', 's2', 'o2', 's3', 'o3'])
   tabs.clear()
   autoplay = create()
-  await autoplay.update([stream(CHANNEL.id, 's3'), stream(OTHER.id, 'o2')], [CHANNEL, OTHER])
-  assert.deepEqual(opened, ['s1', 'o1', 's2', 'o2', 's3', 'o2'])
+  await autoplay.update([stream(CHANNEL.id, 's3'), stream(OTHER.id, 'o3')], [CHANNEL, OTHER])
+  assert.deepEqual(opened, ['s1', 'o1', 's2', 'o2', 's3', 'o3', 'o3'])
   const goneTabId = [...tabs.keys()][0]
   tabs.get(goneTabId).state = 'gone'
-  await autoplay.update([stream(CHANNEL.id, 's3'), stream(OTHER.id, 'o2')], [CHANNEL, OTHER])
-  assert.deepEqual(opened, ['s1', 'o1', 's2', 'o2', 's3', 'o2', 'o2'])
+  await autoplay.update([stream(CHANNEL.id, 's3'), stream(OTHER.id, 'o3')], [CHANNEL, OTHER])
+  assert.deepEqual(opened, ['s1', 'o1', 's2', 'o2', 's3', 'o3', 'o3', 'o3'])
 })

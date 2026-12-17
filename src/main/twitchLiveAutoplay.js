@@ -109,6 +109,19 @@ export function createTwitchLiveAutoplay({ file, tabs }) {
   }
 
   /**
+   * Notes the streams whose tab the user closed or opened right away, while
+   * their windows still show which, unlike after the windows closed.
+   */
+  function noteDismissals() {
+    for (const [channelId, stream] of playing) {
+      const state = tabs.getState(stream.tabId, stream.streamId)
+      if (state !== 'shown' && state !== 'closed') continue
+      playing.delete(channelId)
+      dismiss(channelId, stream.streamId)
+    }
+  }
+
+  /**
    * @param {() => Promise<void>} task
    */
   function enqueue(task) {
@@ -183,14 +196,22 @@ export function createTwitchLiveAutoplay({ file, tabs }) {
     },
 
     /**
+     * Saves the streams whose tab the user closed or opened, before a window
+     * closes, which closes the tabs in it too.
+     */
+    noteDismissals() {
+      if (stopping) return Promise.resolve()
+      noteDismissals()
+      return enqueue(saveDismissed)
+    },
+
+    /**
      * Saves the streams whose tab the user closed or opened before the app
      * quits, and stops, so the windows that close next don't count as that.
      */
     stop() {
       if (stopping) return stopping
-      for (const [channelId, stream] of playing) {
-        if (isDismissal(tabs.getState(stream.tabId, stream.streamId))) dismiss(channelId, stream.streamId)
-      }
+      noteDismissals()
       playing.clear()
       stopping = queue.then(saveDismissed).catch(error => console.error('Failed to save the closed live Twitch streams', error))
       return stopping
