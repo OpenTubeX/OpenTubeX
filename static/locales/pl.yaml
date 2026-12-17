@@ -1194,6 +1194,7 @@ Video:
   Remove From History: 'Usuń z historii'
   Video has been marked as watched: 'Film został oznaczony jako obejrzany'
   Video has been removed from your history: 'Film został usunięty z Twojej historii'
+  Live videos cannot be marked as watched: Transmisje na żywo i nadchodzące filmy można oznaczyć jako obejrzane dopiero po ich zakończeniu
   Open in YouTube: 'Otwórz na stronie YouTube'
   Copy YouTube Link: 'Skopiuj odnośnik do YouTube'
   Open YouTube Embedded Player: 'Otwórz odtwarzacz YouTube'
@@ -1203,9 +1204,11 @@ Video:
   Views: 'wyświetleń'
   Watched: 'Obejrzany'
   # As in a Live Video
-  Live: 'Transmisja'
+  Live: Na żywo
   Live Now: 'Teraz na żywo'
   Live Chat: 'Czat na żywo'
+  Live Chat Replay: Powtórka czatu na żywo
+  Live Chat Settings: Ustawienia czatu na żywo
   Enable Live Chat: 'Włącz czat na żywo'
   Live Chat is currently not supported in this build.: 'Czat na żywo nie jest obecnie wspierany w tej kompilacji.'
   Live chat is enabled. Chat messages will appear here once sent.: 'Czat na żywo jest włączony. Wiadomości z czatu pojawią się tutaj po wysłaniu.'
@@ -1221,6 +1224,7 @@ Video:
   Shuffle Playlist: Losuj z playlisty
   Loop Playlist: Zapętl playlistę
   Starting soon, please refresh the page to check again: Wkrótce się zacznie. Proszę odświeżyć stronę, aby ponownie sprawdzić
+  Live notification body: "{videoTitle} właśnie się zaczyna"
   Copy Invidious Channel Link: Skopiuj odnośnik do kanału na stronie Invidious
   Open Channel in Invidious: Otwórz kanał na stronie Invidious
   Copy YouTube Channel Link: Skopiuj odnośnik do kanału na stronie YouTube

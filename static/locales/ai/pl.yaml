@@ -1696,7 +1696,6 @@ Video:
   PaidContentRegionRestricted: 'Obejrzenie tego filmu wymaga płatności, a YouTube nie oferuje go w Twoim kraju.'
   PaidContentAvailableIn: 'Obejrzenie tego filmu wymaga płatności, a YouTube oferuje go tylko w następujących krajach: {countries}.'
   PaidContentTrailer: "Oglądasz zwiastun"
-  Live videos cannot be marked as watched: 'Transmisje na żywo i nadchodzące filmy można oznaczyć jako obejrzane dopiero po ich zakończeniu'
   Play in Background: "Odtwarzaj w tle"
   Info panel source: 'Źródło: {source}'
   Remove Video from Queue: Usuń z kolejki
@@ -1744,13 +1743,10 @@ Video:
   Notification cancelled: Powiadomienie o rozpoczęciu wyłączone
   Notification unavailable: Powiadomienia systemowe są niedostępne
   Scheduled video starting: Rozpoczyna się zaplanowany film
-  Live notification body: '{videoTitle} rozpoczyna się teraz'
-  Live Chat Replay: Powtórka czatu na żywo
   Show Live Chat: Pokaż czat na żywo
   Show Live Chat Replay: Pokaż powtórkę czatu na żywo
   Close Live Chat: Zamknij czat na żywo
   Close Live Chat Replay: Zamknij powtórkę czatu na żywo
-  Live Chat Settings: Ustawienia czatu na żywo
   Show Live Chat Timestamps: Pokazuj znaczniki czasu
   Click to Reveal: "Kliknij, aby pokazać"
   Show Chat Badges: Pokaż odznaki
