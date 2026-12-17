@@ -38,6 +38,8 @@ export class ShortsPlaybackCache {
     this.now = now
     this.ttlMs = ttlMs
     this.entries = new Map()
+    /** Counts the removed entries, so a load that ran outside the cache doesn't restore one */
+    this.invalidations = 0
     this.positions = new Map()
     /** @type {Map<string, string>} object URLs of the frames left Shorts stopped at */
     this.frames = new Map()
@@ -56,6 +58,11 @@ export class ShortsPlaybackCache {
     return entry.promise
   }
 
+  has(key) {
+    const cached = this.entries.get(key)
+    return !!cached && cached.expiresAt > this.now()
+  }
+
   set(key, value) {
     this.entries.set(key, {
       expiresAt: this.now() + this.ttlMs,
@@ -64,19 +71,20 @@ export class ShortsPlaybackCache {
   }
 
   delete(key) {
-    this.entries.delete(key)
+    if (this.entries.delete(key)) this.invalidations++
   }
 
   /** Drops the metadata and streams, but keeps the playback positions */
   clearEntries() {
     this.entries.clear()
+    this.invalidations++
   }
 
   retain(keys, videoIds) {
     const keptKeys = new Set(keys)
     const keptVideoIds = new Set(videoIds)
     for (const key of this.entries.keys()) {
-      if (!keptKeys.has(key)) this.entries.delete(key)
+      if (!keptKeys.has(key)) this.delete(key)
     }
     for (const videoId of this.positions.keys()) {
       if (!keptVideoIds.has(videoId)) this.positions.delete(videoId)

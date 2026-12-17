@@ -128,10 +128,18 @@ test('opening a Short while its playback reload waits for YouTube does not wait 
   assert.equal(requests[0].signal, undefined)
   assert.equal(requests[1].signal, failOver)
   finishReload()
-  const reloaded = await reload
-  // The reload's answer replaces the cached one, as it carries the server's playback context
-  assert.equal(await watch.getShortsVideoInformation('short'), reloaded)
+  await reload
+  // Nor does the reload replace that newer load
+  assert.equal(await watch.getShortsVideoInformation('short'), opened)
   assert.equal(requests.length, 2)
+
+  // A reload that finishes after the cache dropped its entries doesn't restore one
+  const nextReload = watch.getShortsVideoInformation('short', 'local', { reloadPlaybackParams: { token: 'next-token' } })
+  await new Promise(setImmediate)
+  watch.shortsPlaybackCache.clearEntries()
+  finishReload()
+  await nextReload
+  assert.equal((await watch.getShortsVideoInformation('short')).call, 4)
 })
 
 for (const failure of [

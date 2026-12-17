@@ -2407,8 +2407,12 @@ export default defineComponent({
       // A reload waits for YouTube. Until it answers, opening the Short starts its own
       // request, which can fall back, instead of waiting for the reload's.
       this.shortsPlaybackCache.delete(key)
+      const { invalidations } = this.shortsPlaybackCache
       return Promise.resolve().then(load).then(result => {
-        if (!result.watchPageIpBlocked && result.info?.playability_status?.status === 'OK') {
+        // Not after the cache dropped entries, such as for an IP block recovery or leaving the
+        // Shorts, nor over a newer load of the same Short
+        if (!result.watchPageIpBlocked && result.info?.playability_status?.status === 'OK' &&
+          this.shortsPlaybackCache.invalidations === invalidations && !this.shortsPlaybackCache.has(key)) {
           this.shortsPlaybackCache.set(key, result)
         }
         return result
