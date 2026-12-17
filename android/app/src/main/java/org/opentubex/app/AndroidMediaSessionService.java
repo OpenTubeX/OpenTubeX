@@ -58,6 +58,12 @@ public class AndroidMediaSessionService extends Service {
     private List<String> pictureInPictureActions = new ArrayList<>();
 
     @Override
+    protected void attachBaseContext(Context base) {
+        // Notification texts in the app's language on Android 12 and earlier
+        super.attachBaseContext(AppLocale.localize(base));
+    }
+
+    @Override
     public void onCreate() {
         super.onCreate();
         OpenTubeXNotificationChannels.createAll(this);

@@ -13,6 +13,7 @@ import { isExternalMediaHistoryId } from './externalMediaHistory'
 import { clipboard } from '../platform/clipboard'
 import { externalLinks } from '../platform/externalLinks'
 import { files } from '../platform/files'
+import { getAndroidSystemLocale } from './androidUi'
 export { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX }
 
 // allowed characters in channel handle: A-Z, a-z, 0-9, -, _, .
@@ -772,6 +773,11 @@ export async function getSystemLocale() {
   let locale
   if (process.env.IS_ELECTRON) {
     locale = await window.ftElectron.getSystemLocale()
+  } else if (process.env.IS_ANDROID) {
+    locale = await getAndroidSystemLocale().catch(error => {
+      console.error(error)
+      return navigator.language
+    })
   } else {
     if (navigator && navigator.language) {
       locale = navigator.language

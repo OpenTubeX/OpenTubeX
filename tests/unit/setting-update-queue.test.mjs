@@ -290,11 +290,13 @@ test('the last locale change wins when an earlier locale finishes loading later'
   const loads = new Map()
   const i18n = { global: { locale: { value: 'en-US' } } }
   const remembered = []
+  const nativeLocales = []
   const handlers = vm.runInNewContext(`({${settingsSection('  currentLocale:', '  defaultInvidiousInstance:')}})`, {
     ...profileSettingsContext,
     runLocaleChange: createSettingUpdateQueue(),
     i18n,
     rememberStartupLocale: locale => remembered.push(locale),
+    setAndroidAppLocale: async locale => { nativeLocales.push(locale) },
     loadLocale: locale => {
       if (locale === 'en-US') return Promise.resolve()
       const load = deferred()
@@ -318,8 +320,9 @@ test('the last locale change wins when an earlier locale finishes loading later'
   await Promise.all([first, second])
 
   assert.equal(i18n.global.locale.value, 'fr-FR')
-  // The next launch preloads the locale that won.
+  // The next launch preloads the locale that won, and Android's native strings use it.
   assert.deepEqual(remembered, ['fr-FR'])
+  assert.deepEqual(nativeLocales, ['fr-FR'])
 })
 
 test('an ordered setting saved by another window before this window\'s write shows this window\'s value', async () => {

@@ -69,6 +69,25 @@ export function uncoverAndroidFullscreenEntry() {
   return AndroidUi?.uncoverFullscreenEntry() ?? Promise.resolve()
 }
 
+/**
+ * The device's language. navigator.language reports the app's own language
+ * once setAndroidAppLocale has set one.
+ * @returns {Promise<string>}
+ */
+export async function getAndroidSystemLocale() {
+  const { locale } = await AndroidUi.getSystemLocale()
+  return locale
+}
+
+/**
+ * Localizes native strings, such as widgets and notification channels, in the
+ * app's language.
+ * @param {string} locale the language tag, or an empty string to follow the device
+ */
+export function setAndroidAppLocale(locale) {
+  return AndroidUi?.setAppLocale({ locale }) ?? Promise.resolve()
+}
+
 /** Stops MainActivity's outdated WebView warning on later launches, see OutdatedWebView.java. */
 export function reportOutdatedWebViewStarted() {
   return AndroidUi?.reportOutdatedWebViewStarted() ?? Promise.resolve()

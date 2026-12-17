@@ -237,6 +237,16 @@ final class HomeWidgets {
         for (int id : ids) manager.updateAppWidget(id, views(context, provider, id, manager.getAppWidgetOptions(id)));
     }
 
+    /** Redraws every widget, such as after the app's language changed. Call off the main thread. */
+    static void updateAll(Context context) {
+        for (Class<?> provider : PROVIDERS) update(context, provider);
+    }
+
+    private static final Class<?>[] PROVIDERS = {
+        ContinueWatchingWidgetProvider.class, QuickAccessWidgetProvider.class,
+        WatchTimeWidgetProvider.class, RecentDownloadsWidgetProvider.class,
+    };
+
     static RemoteViews views(Context context, Class<?> provider, int id, Bundle options) {
         if (provider == QuickAccessWidgetProvider.class) return quickAccess(context, quickAccessPages(context, id));
         if (provider == WatchTimeWidgetProvider.class) return watchTime(context, LocalDate.now());
@@ -246,6 +256,10 @@ final class HomeWidgets {
 
     static RemoteViews continueWatching(Context context, Bundle options) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_continue_watching);
+        // Launchers resolve layout strings in the device's language, not the app's.
+        Context strings = AppLocale.localize(context);
+        views.setTextViewText(R.id.widget_title, strings.getString(R.string.widget_continue_watching_name));
+        views.setTextViewText(R.id.widget_empty, strings.getString(R.string.widget_continue_watching_empty));
         views.setOnClickPendingIntent(R.id.widget_header, activity(context, new Intent(context, MainActivity.class)));
         views.removeAllViews(R.id.widget_videos);
         List<Video> videos = continueWatching(context);
@@ -273,6 +287,9 @@ final class HomeWidgets {
 
     static RemoteViews recentDownloads(Context context, Bundle options) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_recent_downloads);
+        Context strings = AppLocale.localize(context);
+        views.setTextViewText(R.id.widget_title, strings.getString(R.string.widget_recent_downloads_name));
+        views.setTextViewText(R.id.widget_empty, strings.getString(R.string.widget_recent_downloads_empty));
         views.setOnClickPendingIntent(R.id.widget_header, activity(context, pageIntent(context, "downloads")));
         views.removeAllViews(R.id.widget_videos);
         List<Download> downloads = downloads(context);
@@ -306,9 +323,13 @@ final class HomeWidgets {
     /** The last seven days ending with today, which is drawn last in the accent color. */
     static RemoteViews watchTime(Context context, LocalDate today) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_watch_time);
+        Context strings = AppLocale.localize(context);
+        views.setTextViewText(R.id.widget_title, strings.getString(R.string.widget_watch_time_name));
+        views.setTextViewText(R.id.widget_today_label, strings.getString(R.string.widget_today));
+        views.setTextViewText(R.id.widget_week_label, strings.getString(R.string.widget_last_7_days));
         views.setOnClickPendingIntent(R.id.widget_header, activity(context, pageIntent(context, "stats")));
         views.setOnClickPendingIntent(R.id.widget_summary, activity(context, pageIntent(context, "stats")));
-        Locale locale = context.getResources().getConfiguration().getLocales().get(0);
+        Locale locale = strings.getResources().getConfiguration().getLocales().get(0);
         Map<String, Long> watched = watchTime(context);
         long[] seconds = new long[WATCH_TIME_DAYS];
         long total = 0;
@@ -424,12 +445,13 @@ final class HomeWidgets {
 
     static RemoteViews quickAccess(Context context, List<Page> pages) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_quick_access);
+        Context strings = AppLocale.localize(context);
         for (int index = 0; index < ACTIONS.length; index++) {
             Page page = index < pages.size() ? pages.get(index) : null;
             views.setViewVisibility(ACTIONS[index], page == null ? View.GONE : View.VISIBLE);
             if (page == null) continue;
             views.setImageViewResource(ACTION_ICONS[index], page.icon);
-            views.setTextViewText(ACTION_LABELS[index], context.getString(page.label));
+            views.setTextViewText(ACTION_LABELS[index], strings.getString(page.label));
             views.setOnClickPendingIntent(ACTIONS[index], activity(context, pageIntent(context, page.id)));
         }
         return views;

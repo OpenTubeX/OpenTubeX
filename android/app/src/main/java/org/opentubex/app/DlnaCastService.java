@@ -31,6 +31,12 @@ public final class DlnaCastService extends Service {
         }
     }
 
+    @Override
+    protected void attachBaseContext(Context base) {
+        // Notification texts in the app's language on Android 12 and earlier
+        super.attachBaseContext(AppLocale.localize(base));
+    }
+
     @Override public void onCreate() {
         super.onCreate();
         OpenTubeXNotificationChannels.createAll(this);

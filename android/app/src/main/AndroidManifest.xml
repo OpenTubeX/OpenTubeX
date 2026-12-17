@@ -129,7 +129,7 @@
         </receiver>
 
         <activity
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density|assetsPaths"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|layoutDirection|smallestScreenSize|screenLayout|uiMode|navigation|density|assetsPaths"
             android:name=".MainActivity"
             android:enableOnBackInvokedCallback="true"
             android:label="@string/title_activity_main"
@@ -526,11 +526,11 @@
             android:exported="false" />
 
         <activity android:name=".YouTubeSessionActivity"
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density|assetsPaths"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|layoutDirection|smallestScreenSize|screenLayout|uiMode|navigation|density|assetsPaths"
             android:exported="false" android:theme="@style/AppTheme.NoActionBar" />
 
         <activity android:name=".RumbleChallengeActivity"
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density|assetsPaths"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|layoutDirection|smallestScreenSize|screenLayout|uiMode|navigation|density|assetsPaths"
             android:exported="false" android:theme="@style/AppTheme.NoActionBar" />
 
         <!-- App icon presets:start -->

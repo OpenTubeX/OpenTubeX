@@ -17,6 +17,7 @@ import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { isTwitchPageEnabled, normalizeDisabledPlatforms } from '../../../disabledPlatforms.js'
 import { ANDROID_PROXY_SETTING_KEYS, configureAndroidProxy, readAndroidProxySettings } from '../../helpers/androidProxy'
 import { ensureAndroidLocalNetworkAccess } from '../../helpers/androidLocalNetwork'
+import { setAndroidAppLocale } from '../../helpers/androidUi'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
 import { getSystemLocale, showToast } from '../../helpers/utils'
 import { normalizeTabBarPosition } from '../../constants/tabBarPosition'
@@ -433,6 +434,8 @@ const sideEffectHandlers = {
     if (!isLatest()) return
     i18n.global.locale.value = targetLocale
     rememberStartupLocale(targetLocale)
+    // Native strings on Android, such as widgets, follow the same language.
+    setAndroidAppLocale(value === 'system' ? '' : targetLocale).catch(console.error)
     // Region names are only needed in Settings and Trending pickers, so load
     // them without blocking startup readiness.
     dispatch('getRegionData', targetLocale).catch(console.error)

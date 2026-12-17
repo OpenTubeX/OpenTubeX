@@ -5,6 +5,9 @@ import androidx.annotation.NonNull;
 import androidx.work.Configuration;
 
 public final class OpenTubeXApplication extends Application implements Configuration.Provider {
+    /** False in the restart process, which shows no strings. */
+    private boolean localized;
+
     @NonNull
     @Override
     public Configuration getWorkManagerConfiguration() {
@@ -36,6 +39,14 @@ public final class OpenTubeXApplication extends Application implements Configura
             prepareWebViewResources();
         }
         AndroidProxy.initialize(this);
+        AppLocale.restore(this);
+        localized = true;
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull android.content.res.Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+        if (localized) AppLocale.refreshIfChanged(this);
     }
 
     private void prepareWebViewResources() {
