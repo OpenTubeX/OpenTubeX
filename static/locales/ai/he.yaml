@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} שע׳'
   Hours and minutes: '{hours} שע׳ {minutes} דק׳'
 Home Page:
+  Show in full on the overview: 'הצגה מלאה בסקירה הכללית'
+  Show in full on the overview description: 'מציג כאן את כל הפיד במקום שורה אחת, בלי כרטיסייה משלו.'
+  Show in full on the overview only section description: 'דף הבית מציג רק את המקטע הזה, ולכן תמיד מוצג כל הפיד.'
   Overview: סקירה כללית
   Keep disabled and hide this section: "להשאיר מושבת ולהסתיר את המקטע הזה"
   Familiar description: "העדפת סרטונים שטרם נצפו מערוצים שכבר אהבת."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "תואם לעניין שלך בנושא {topic}"
   Related discovery privacy: "גם מזהי סרטונים נשלחים כדי למצוא סרטונים קשורים."
   Home: דף הבית
-  Description: המשיכו מהמקום שבו הפסקתם וצפו בפעילות האחרונה.
   Customize: התאמה אישית של דף הבית
   Done: סיום
   Customize description: בחרו אילו מקטעים יוצגו וסדרו אותם בסדר הרצוי.

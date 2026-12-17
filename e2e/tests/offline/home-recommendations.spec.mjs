@@ -5,6 +5,7 @@ import { DEMO_MEDIA_URL, fulfillDashDemoRange } from '../../helpers/media.mjs'
 import { mockWatchPage } from '../../helpers/watch.mjs'
 import { expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
 import { DBActions } from '../../../src/constants.js'
+import { DEFAULT_HOME_SECTION_LAYOUT } from '../../../src/renderer/helpers/homeSections.js'
 
 const INSTANCE_URL = 'https://invidious.test'
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
@@ -1103,6 +1104,64 @@ test.describe('feed tab with automatic loading', () => {
     // View all switches the tab in place like the tabs do, so Back leaves Home.
     await page.locator('.topNav .navBackButton button').click()
     await expect(page).not.toHaveURL(/#\/home/)
+  })
+
+  test('shows the whole feed on the overview when chosen or when it is the only section, loading more only when last', async ({ page }) => {
+    const backend = await mockCandidates(page)
+    backend.channelVideos = gridVideos
+    backend.searchVideos = []
+    const layout = (...visible) => [...visible, ...DEFAULT_HOME_SECTION_LAYOUT
+      .filter(section => !visible.some(entry => entry.id === section.id))
+      .map(section => ({ ...section, visible: false }))]
+    // Continue watching follows the feed.
+    await goTo(page, 'home')
+    await changeLayoutSetting(page, 'updateHomeSectionLayout', layout({ id: 'recommendations', visible: true }, { id: 'continueWatching', visible: true }))
+    await setEnabled(page, true, { openTab: false })
+    await backend.settled()
+    const section = recommendations(page)
+    const entries = section.locator('.recommendationEntry')
+    const loadMore = section.getByRole('button', { name: 'Load more videos', exact: true })
+    const feedTab = page.getByRole('tab', { name: 'Recommended for you', exact: true })
+    const fullOption = page.getByRole('checkbox', { name: 'Show in full on the overview', exact: true })
+    await expect(section.locator('.homeShelf')).toBeVisible()
+    await expect(feedTab).toBeVisible()
+
+    await section.locator('.recommendationOptions .iconButton').click()
+    // The trailing switch's label covers its input.
+    await page.locator('.switch-label', { hasText: 'Show in full on the overview' }).click()
+    await expect(fullOption).toBeChecked()
+    await page.keyboard.press('Escape')
+    await expect(feedTab).toHaveCount(0)
+    await expect(section.locator('.homeShelf')).toHaveCount(0)
+    await expect(entries).toHaveCount(gridVideos.length)
+    await expect(section.getByRole('link', { name: 'View all', exact: true })).toHaveCount(0)
+    await expect.poll(() => page.evaluate(async findAction => {
+      const settings = await window.ftElectron.dbSettings(findAction)
+      return settings.find(setting => setting._id === 'homeSectionLayout')?.value
+        ?.find(section => section.id === 'recommendations')?.full
+    }, DBActions.GENERAL.FIND)).toBe(true)
+
+    // A section follows, so the feed waits for its button instead of pushing it away.
+    const requestCount = backend.requests.length
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await expect(loadMore).toBeVisible()
+    await renderTurn(page)
+    expect(backend.requests).toHaveLength(requestCount)
+
+    // Last, it loads more as it scrolls.
+    backend.searchPages = [['wallpapers', 'icon themes'].map((title, i) => video(`recmore${String(i).padStart(4, '0')}`, `Linux desktop ${title}`, `UCmore${String(i).padStart(18, '0')}`))]
+    await changeLayoutSetting(page, 'updateHomeSectionLayout', layout({ id: 'continueWatching', visible: true }, { id: 'recommendations', visible: true, full: true }))
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await expect(entries).toHaveCount(gridVideos.length + 2)
+
+    // As the only section, it always shows in full, and the option can't turn that off.
+    await changeLayoutSetting(page, 'updateHomeSectionLayout', layout({ id: 'recommendations', visible: true }))
+    await expect(page.getByRole('tablist')).toHaveCount(0)
+    await expect(section.locator('.homeShelf')).toHaveCount(0)
+    await expect(entries).toHaveCount(gridVideos.length + 2)
+    await section.locator('.recommendationOptions .iconButton').click()
+    await expect(fullOption).toBeChecked()
+    await expect(fullOption).toBeDisabled()
   })
 })
 

@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} ساعة'
   Hours and minutes: '{hours} ساعة {minutes} دقيقة'
 Home Page:
+  Show in full on the overview: 'العرض كاملًا في النظرة العامة'
+  Show in full on the overview description: 'يعرض الخلاصة كاملة هنا بدلًا من صف واحد، دون علامة تبويب خاصة بها.'
+  Show in full on the overview only section description: 'تعرض الصفحة الرئيسية هذا القسم فقط، لذا تعرض الخلاصة كاملة دائمًا.'
   Overview: نظرة عامة
   Keep disabled and hide this section: "إبقاء الاقتراحات معطلة وإخفاء هذا القسم"
   Familiar description: "فضّل الفيديوهات التي لم تشاهدها من قنوات تستمتع بها بالفعل."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "يطابق اهتمامك بـ {topic}"
   Related discovery privacy: "تُرسل أيضًا معرّفات الفيديوهات للعثور على فيديوهات ذات صلة."
   Home: الرئيسية
-  Description: تابع من حيث توقفت واطّلع على النشاط الأخير.
   Customize: تخصيص الصفحة الرئيسية
   Done: تم
   Customize description: اختر الأقسام التي تظهر ورتّبها بالترتيب الذي تريده.

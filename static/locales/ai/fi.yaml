@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} t'
   Hours and minutes: '{hours} t {minutes} min'
 Home Page:
+  Show in full on the overview: 'Näytä kokonaan yleiskatsauksessa'
+  Show in full on the overview description: 'Näyttää koko syötteen tässä yhden rivin sijaan, ilman omaa välilehteä.'
+  Show in full on the overview only section description: 'Etusivu näyttää vain tämän osion, joten se näyttää aina koko syötteen.'
   Overview: Yleiskatsaus
   Keep disabled and hide this section: "Pidä poissa käytöstä ja piilota tämä osio"
   Familiar description: "Suosi katsomattomia videoita kanavilta, joista jo pidät."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Vastaa kiinnostustasi aiheeseen {topic}"
   Related discovery privacy: "Myös videotunnuksia lähetetään liittyvien videoiden löytämiseksi."
   Home: Etusivu
-  Description: Jatka siitä, mihin jäit, ja katso viimeaikaiset tapahtumat.
   Customize: Mukauta etusivua
   Done: Valmis
   Customize description: Valitse näytettävät osiot ja järjestä ne haluamaasi järjestykseen.

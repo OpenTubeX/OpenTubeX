@@ -354,12 +354,14 @@ Home Page:
   Hide music in recommendations description: "Hides songs and music videos. Music you watched or saved no longer shapes your recommendations."
   Hide subscribed channels: "Hide subscribed channels"
   Hide subscribed channels description: "Hides videos from channels you subscribe to, so new channels get more room."
+  Show in full on the overview: 'Show in full on the overview'
+  Show in full on the overview description: 'Shows the whole feed here instead of a row, without a tab of its own.'
+  Show in full on the overview only section description: 'Home shows only this section, so it always shows the whole feed.'
   Related to: "Related to {title}"
   More from: "More from {channel}"
   Matches interest: "Matches your interest in {topic}"
   Related discovery privacy: "Video IDs are also sent to find related videos."
   Home: Home
-  Description: Pick up where you left off and see recent activity.
   Customize: Customize Home
   Done: Done
   Customize description: Choose which sections appear and arrange them in the order you want.

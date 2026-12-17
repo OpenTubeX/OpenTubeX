@@ -16,6 +16,16 @@ test('normalizes a complete current Home layout', () => {
   assert.deepEqual(normalizeHomeSectionLayout(input), input)
 })
 
+test('keeps feeds shown in full on the overview, and only feeds', () => {
+  const input = DEFAULT_HOME_SECTION_LAYOUT.map(section => (
+    ['recommendations', 'continueWatching'].includes(section.id) ? { ...section, full: true } : section
+  ))
+
+  assert.deepEqual(normalizeHomeSectionLayout(input), DEFAULT_HOME_SECTION_LAYOUT.map(section => (
+    section.id === 'recommendations' ? { ...section, full: true } : section
+  )))
+})
+
 test('adds recommendations without resetting existing Home order or visibility', () => {
   const previousLayout = DEFAULT_HOME_SECTION_LAYOUT
     .filter(section => section.id !== 'recommendations')

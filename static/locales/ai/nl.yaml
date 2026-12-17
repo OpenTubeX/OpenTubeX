@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} uur'
   Hours and minutes: '{hours} uur {minutes} min'
 Home Page:
+  Show in full on the overview: 'Volledig tonen in het overzicht'
+  Show in full on the overview description: 'Toont hier de hele feed in plaats van één rij, zonder een eigen tabblad.'
+  Show in full on the overview only section description: 'De startpagina toont alleen deze sectie, dus altijd de hele feed.'
   Overview: Overzicht
   Keep disabled and hide this section: "Uitgeschakeld houden en deze sectie verbergen"
   Familiar description: "Geef voorrang aan onbekeken video’s van kanalen die je al leuk vindt."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Past bij je interesse in {topic}"
   Related discovery privacy: "Ook video-ID’s worden verstuurd om gerelateerde video’s te vinden."
   Home: Start
-  Description: Ga verder waar je gebleven was en bekijk recente activiteit.
   Customize: Startpagina aanpassen
   Done: Gereed
   Customize description: Kies welke secties worden weergegeven en zet ze in de gewenste volgorde.

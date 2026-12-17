@@ -205,6 +205,9 @@ Stats:
   Hours: '{hours} uur'
   Hours and minutes: '{hours} uur {minutes} min'
 Home Page:
+  Show in full on the overview: 'Wys volledig in die oorsig'
+  Show in full on the overview description: 'Wys die hele voer hier in plaas van ’n ry, sonder ’n eie oortjie.'
+  Show in full on the overview only section description: 'Tuis wys net hierdie afdeling, so dit wys altyd die hele voer.'
   Overview: Oorsig
   Keep disabled and hide this section: Hou gedeaktiveer en versteek hierdie afdeling
   Familiar description: Verkies ongekykte video’s van kanale waarvan u reeds hou.
@@ -239,7 +242,6 @@ Home Page:
   Matches interest: Pas by u belangstelling in {topic}
   Related discovery privacy: Video-ID’s word ook gestuur om verwante video’s te vind.
   Home: Tuis
-  Description: Gaan voort waar u opgehou het en sien onlangse aktiwiteit.
   Customize: Pas Tuis aan
   Done: Klaar
   Customize description: Kies watter afdelings verskyn en rangskik hulle in die volgorde wat u wil hê.

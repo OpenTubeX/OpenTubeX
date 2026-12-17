@@ -176,6 +176,9 @@ Stats:
   Hours: '{hours}시간'
   Hours and minutes: '{hours}시간 {minutes}분'
 Home Page:
+  Show in full on the overview: '개요에 전체 표시'
+  Show in full on the overview description: '한 줄 대신 전체 피드를 여기에 표시하며, 별도의 탭은 없습니다.'
+  Show in full on the overview only section description: '홈에 이 섹션만 표시되므로 항상 전체 피드를 표시합니다.'
   Overview: 개요
   Keep disabled and hide this section: "비활성화 상태를 유지하고 이 섹션 숨기기"
   Familiar description: "이미 좋아하는 채널의 아직 보지 않은 동영상을 우선합니다."
@@ -210,7 +213,6 @@ Home Page:
   Matches interest: "{topic}에 대한 관심과 일치"
   Related discovery privacy: "관련 동영상을 찾기 위해 동영상 ID도 전송됩니다."
   Home: 홈
-  Description: 중단한 부분부터 이어서 보고 최근 활동을 확인하세요.
   Customize: 홈 맞춤 설정
   Done: 완료
   Customize description: 표시할 섹션을 선택하고 원하는 순서로 정렬하세요.

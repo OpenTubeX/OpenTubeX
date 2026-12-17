@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Show in full on the overview: 'Afișează integral în prezentarea generală'
+  Show in full on the overview description: 'Afișează aici tot fluxul în loc de un rând, fără o filă proprie.'
+  Show in full on the overview only section description: 'Pagina principală afișează doar această secțiune, așa că afișează mereu tot fluxul.'
   Overview: Prezentare generală
   Keep disabled and hide this section: "Păstrează dezactivat și ascunde această secțiune"
   Familiar description: "Preferă videoclipuri nevizionate de la canale care îți plac deja."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Corespunde interesului tău pentru {topic}"
   Related discovery privacy: "Identificatorii videoclipurilor sunt trimiși și pentru a găsi videoclipuri similare."
   Home: Acasă
-  Description: Continuă de unde ai rămas și vezi activitatea recentă.
   Customize: Personalizează pagina principală
   Done: Gata
   Customize description: Alege secțiunile afișate și aranjează-le în ordinea dorită.

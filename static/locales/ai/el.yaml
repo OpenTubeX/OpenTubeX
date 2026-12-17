@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} ώρες'
   Hours and minutes: '{hours} ώρες {minutes} λεπτά'
 Home Page:
+  Show in full on the overview: 'Πλήρης εμφάνιση στην επισκόπηση'
+  Show in full on the overview description: 'Εμφανίζει ολόκληρη τη ροή εδώ αντί για μία σειρά, χωρίς δική της καρτέλα.'
+  Show in full on the overview only section description: 'Η αρχική σελίδα εμφανίζει μόνο αυτή την ενότητα, οπότε εμφανίζει πάντα ολόκληρη τη ροή.'
   Overview: Επισκόπηση
   Keep disabled and hide this section: "Διατήρηση απενεργοποίησης και απόκρυψη αυτής της ενότητας"
   Familiar description: "Προτίμηση σε βίντεο που δεν έχετε δει από κανάλια που ήδη σας αρέσουν."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Ταιριάζει με το ενδιαφέρον σας για {topic}"
   Related discovery privacy: "Αποστέλλονται επίσης αναγνωριστικά βίντεο για την εύρεση σχετικών βίντεο."
   Home: Αρχική
-  Description: Συνεχίστε από εκεί που σταματήσατε και δείτε την πρόσφατη δραστηριότητα.
   Customize: Προσαρμογή αρχικής
   Done: Τέλος
   Customize description: Επιλέξτε ποιες ενότητες θα εμφανίζονται και τακτοποιήστε τις με τη σειρά που θέλετε.

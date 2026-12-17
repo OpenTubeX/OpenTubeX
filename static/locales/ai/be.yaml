@@ -175,6 +175,9 @@ Stats:
   Hours: '{hours} гад'
   Hours and minutes: '{hours} гад {minutes} хв'
 Home Page:
+  Show in full on the overview: 'Паказваць цалкам у аглядзе'
+  Show in full on the overview description: 'Паказвае ўсю стужку тут замест аднаго радка, без асобнай укладкі.'
+  Show in full on the overview only section description: 'Галоўная паказвае толькі гэты раздзел, таму заўсёды паказвае ўсю стужку.'
   Overview: Агляд
   Keep disabled and hide this section: "Пакінуць выключаным і схаваць гэты раздзел"
   Familiar description: "Аддавайце перавагу непрагледжаным відэа з каналаў, якія вам ужо падабаюцца."
@@ -209,7 +212,6 @@ Home Page:
   Matches interest: "Адпавядае вашай цікавасці да {topic}"
   Related discovery privacy: "Ідэнтыфікатары відэа таксама адпраўляюцца для пошуку звязаных відэа."
   Home: Галоўная
-  Description: Працягвайце з месца, дзе спыніліся, і праглядайце апошнія дзеянні.
   Customize: Наладзіць галоўную
   Done: Гатова
   Customize description: Выберыце раздзелы, якія будуць паказвацца, і размясціце іх у патрэбным парадку.

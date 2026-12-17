@@ -14,11 +14,15 @@ export const DEFAULT_HOME_SECTION_LAYOUT = Object.freeze(
   HOME_SECTION_IDS.map(id => Object.freeze({ id, visible: true }))
 )
 
+/** Feeds that have a tab of their own, unless shown in full on the overview. */
+export const HOME_FEED_SECTION_IDS = Object.freeze(['recommendations', 'youtubeRecommendations'])
+
 /**
  * Preserves existing Home customization and appends newly available sections.
+ * `full` marks a feed shown in full on the overview instead of in its own tab.
  *
  * @param {unknown} layout
- * @returns {{ id: string, visible: boolean }[]}
+ * @returns {{ id: string, visible: boolean, full?: true }[]}
  */
 export function normalizeHomeSectionLayout(layout) {
   if (!Array.isArray(layout)) {
@@ -32,7 +36,11 @@ export function normalizeHomeSectionLayout(layout) {
   }
 
   return [
-    ...layout.map(entry => ({ id: entry.id, visible: entry.visible !== false })),
+    ...layout.map(entry => ({
+      id: entry.id,
+      visible: entry.visible !== false,
+      ...(entry.full === true && HOME_FEED_SECTION_IDS.includes(entry.id) ? { full: true } : {}),
+    })),
     ...DEFAULT_HOME_SECTION_LAYOUT.filter(section => !ids.includes(section.id))
       .map(section => ({ ...section })),
   ]

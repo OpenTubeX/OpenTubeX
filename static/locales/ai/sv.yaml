@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} tim'
   Hours and minutes: '{hours} tim {minutes} min'
 Home Page:
+  Show in full on the overview: 'Visa helt i översikten'
+  Show in full on the overview description: 'Visar hela flödet här i stället för en rad, utan en egen flik.'
+  Show in full on the overview only section description: 'Startsidan visar bara det här avsnittet, så den visar alltid hela flödet.'
   Overview: Översikt
   Keep disabled and hide this section: "Behåll inaktiverat och dölj det här avsnittet"
   Familiar description: "Prioritera osedda videor från kanaler du redan gillar."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Matchar ditt intresse för {topic}"
   Related discovery privacy: "Video-ID:n skickas också för att hitta relaterade videor."
   Home: Startsida
-  Description: Fortsätt där du slutade och se den senaste aktiviteten.
   Customize: Anpassa startsidan
   Done: Klar
   Customize description: Välj vilka avsnitt som ska visas och ordna dem i önskad ordning.

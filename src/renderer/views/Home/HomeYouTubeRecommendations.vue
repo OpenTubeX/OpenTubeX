@@ -58,7 +58,7 @@
         v-if="feed.continuation"
         :key="autoLoadRevision"
         :loading="feed.loading"
-        :paused="feed.failed"
+        :paused="feed.failed || !autoLoad"
         @load-next-page="feed.loadMore()"
       >
         <FtButton
@@ -91,6 +91,8 @@ const props = defineProps({
   feed: { type: Object, required: true },
   /** Shows the preview slot's row on the overview instead of the whole feed. */
   preview: { type: Boolean, default: false },
+  /** Loads more as the end comes into view. Otherwise waits for the Load more button. */
+  autoLoad: { type: Boolean, default: true },
 })
 
 const { t } = useI18n()

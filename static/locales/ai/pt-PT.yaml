@@ -111,6 +111,9 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Show in full on the overview: 'Mostrar completo na visão geral'
+  Show in full on the overview description: 'Mostra o feed inteiro aqui em vez de uma linha, sem um separador próprio.'
+  Show in full on the overview only section description: 'O início mostra apenas esta secção, por isso mostra sempre o feed inteiro.'
   Overview: Visão geral
   Keep disabled and hide this section: "Manter desativadas e ocultar esta secção"
   Familiar description: "Dá prioridade a vídeos por ver de canais de que já gostas."
@@ -145,7 +148,6 @@ Home Page:
   Matches interest: "Corresponde ao teu interesse em {topic}"
   Related discovery privacy: "Também são enviados identificadores de vídeos para encontrar vídeos relacionados."
   Home: Página inicial
-  Description: Continue de onde parou e veja a atividade recente.
   Customize: Personalizar página inicial
   Done: Concluído
   Customize description: Escolha as secções a apresentar e organize-as pela ordem pretendida.

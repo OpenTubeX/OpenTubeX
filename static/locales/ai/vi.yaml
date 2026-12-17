@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} giờ'
   Hours and minutes: '{hours} giờ {minutes} phút'
 Home Page:
+  Show in full on the overview: 'Hiển thị đầy đủ trong tổng quan'
+  Show in full on the overview description: 'Hiển thị toàn bộ nguồn cấp ở đây thay vì một hàng, không có thẻ riêng.'
+  Show in full on the overview only section description: 'Trang chủ chỉ hiển thị mục này, nên luôn hiển thị toàn bộ nguồn cấp.'
   Overview: Tổng quan
   Keep disabled and hide this section: "Giữ trạng thái tắt và ẩn mục này"
   Familiar description: "Ưu tiên video chưa xem từ các kênh bạn đã yêu thích."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Phù hợp với sự quan tâm của bạn về {topic}"
   Related discovery privacy: "Mã video cũng được gửi để tìm các video liên quan."
   Home: Trang chủ
-  Description: Tiếp tục từ nơi bạn dừng lại và xem hoạt động gần đây.
   Customize: Tùy chỉnh Trang chủ
   Done: Xong
   Customize description: Chọn các mục sẽ xuất hiện và sắp xếp chúng theo thứ tự bạn muốn.

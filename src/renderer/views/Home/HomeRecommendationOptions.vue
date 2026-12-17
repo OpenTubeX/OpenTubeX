@@ -102,6 +102,17 @@
         </div>
         <div class="recommendationToggles">
           <FtToggleSwitch
+            :label="t('Home Page.Show in full on the overview')"
+            :description="fullLocked ? t('Home Page.Show in full on the overview only section description') : t('Home Page.Show in full on the overview description')"
+            :icon="['fas', 'border-all']"
+            :default-value="full"
+            :disabled="fullLocked"
+            compact
+            trailing
+            controlled
+            @change="value => emit('update:full', value)"
+          />
+          <FtToggleSwitch
             :label="t('Home Page.Hide music')"
             :description="t('Home Page.Hide music in recommendations description')"
             :icon="['fas', 'music']"
@@ -161,8 +172,12 @@ defineProps({
   hideSaved: { type: String, required: true },
   hideMusic: { type: Boolean, required: true },
   hideSubscribed: { type: Boolean, required: true },
+  /** Whether the overview shows the whole feed instead of a row */
+  full: { type: Boolean, required: true },
+  /** Home shows only this section, which then always shows in full */
+  fullLocked: { type: Boolean, default: false },
 })
-const emit = defineEmits(['update:exploration', 'update:hideSaved', 'update:hideMusic', 'update:hideSubscribed', 'reset', 'disable'])
+const emit = defineEmits(['update:full', 'update:exploration', 'update:hideSaved', 'update:hideMusic', 'update:hideSubscribed', 'reset', 'disable'])
 const { t } = useI18n()
 const id = useId()
 const trigger = useTemplateRef('trigger')

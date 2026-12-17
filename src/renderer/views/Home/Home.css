@@ -139,21 +139,12 @@
   padding-block-start: var(--page-title-offset);
 }
 
-.homeHeading p {
-  margin: 0;
-  color: var(--secondary-text-color);
-}
-
 .homeHeading :deep(.btn) {
   margin: 0;
   margin-inline-start: auto;
 }
 
 @container route (inline-size <= 760px) {
-  .homeHeading p {
-    display: none;
-  }
-
   .homeHeading {
     flex-wrap: wrap;
     gap: 8px;

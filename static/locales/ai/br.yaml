@@ -161,6 +161,9 @@ Stats:
   Hours: "{hours} e"
   Hours and minutes: "{hours} e {minutes} min"
 Home Page:
+  Show in full on the overview: 'Diskouez a-bezh en alberz'
+  Show in full on the overview description: 'Diskouez a ra ar gwazh a-bezh amañ e-lec’h ur renk, hep ivinell dezhañ.'
+  Show in full on the overview only section description: 'Ar bajenn-degemer a ziskouez ar rann-mañ hepken, setu e tiskouez ar gwazh a-bezh bepred.'
   Overview: Alberz
   Keep disabled and hide this section: "Lezel diweredekaet ha kuzhat ar rann-mañ"
   Familiar description: "Roit ar c'hentañ plas d'ar videoioù n'ho peus ket gwelet eus chadennoù a blij deoc'h dija."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Klotañ a ra gant hoc’h dedenn evit {topic}"
   Related discovery privacy: "Kaset e vez ivez anaouderioù videoioù evit kavout videoioù kar."
   Home: Degemer
-  Description: "Kenderc'hel adalek al lec'h ma oa bet paouezet ha gwelet an obererezh nevez."
   Customize: Personelaat ar bajenn degemer
   Done: Graet
   Customize description: "Dibabit ar rannoù da ziskouez hag urzhiit anezho evel ma fell deoc'h."

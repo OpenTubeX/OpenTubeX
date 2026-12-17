@@ -15,6 +15,9 @@ Search Listing:
     Members Only: Tylko dla wspierających
     Possibly AI-generated: Możliwie wygenerowane przez AI
 Home Page:
+  Show in full on the overview: 'Pokaż w całości w przeglądzie'
+  Show in full on the overview description: 'Pokazuje tutaj wszystkie rekomendacje zamiast jednego rzędu, bez osobnej karty.'
+  Show in full on the overview only section description: 'Strona główna pokazuje tylko tę sekcję, więc zawsze pokazuje wszystkie rekomendacje.'
   Overview: Przegląd
   Keep disabled and hide this section: "Pozostaw wyłączone i ukryj tę sekcję"
   Familiar description: "Preferuj nieobejrzane filmy z kanałów, które już lubisz."
@@ -49,7 +52,6 @@ Home Page:
   Matches interest: "Pasuje do Twojego zainteresowania tematem {topic}"
   Related discovery privacy: "Identyfikatory filmów są również wysyłane w celu znalezienia powiązanych filmów."
   Home: Strona główna
-  Description: Kontynuuj od miejsca, w którym przerwano, i zobacz ostatnią aktywność.
   Customize: Dostosuj stronę główną
   Done: Gotowe
   Customize description: Wybierz wyświetlane sekcje i ustaw je w wybranej kolejności.

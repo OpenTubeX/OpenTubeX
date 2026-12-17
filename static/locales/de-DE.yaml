@@ -152,12 +152,14 @@ Home Page:
   Hide music in recommendations description: "Blendet Songs und Musikvideos aus. Musik, die du angesehen oder gespeichert hast, beeinflusst deine Empfehlungen nicht mehr."
   Hide subscribed channels: "Abonnierte Kanäle ausblenden"
   Hide subscribed channels description: "Blendet Videos von Kanälen aus, die du abonniert hast, damit neue Kanäle mehr Platz bekommen."
+  Show in full on the overview: 'Vollständig in der Übersicht anzeigen'
+  Show in full on the overview description: 'Zeigt den ganzen Feed hier statt einer Reihe, ohne eigenen Tab.'
+  Show in full on the overview only section description: 'Die Startseite zeigt nur diesen Abschnitt, daher immer den ganzen Feed.'
   Related to: "Ähnlich wie {title}"
   More from: "Mehr von {channel}"
   Matches interest: "Passend zu deinem Interesse an {topic}"
   Related discovery privacy: "Auch Video-IDs werden gesendet, um ähnliche Videos zu finden."
   Home: Startseite
-  Description: Setze dort fort, wo du aufgehört hast, und sieh dir deine letzten Aktivitäten an.
   Customize: Startseite anpassen
   Done: Fertig
   Customize description: Wähle aus, welche Bereiche angezeigt werden, und lege ihre Reihenfolge fest.

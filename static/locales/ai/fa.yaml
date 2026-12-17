@@ -179,6 +179,9 @@ Stats:
   Hours: '{hours} ساعت'
   Hours and minutes: '{hours} ساعت و {minutes} دقیقه'
 Home Page:
+  Show in full on the overview: 'نمایش کامل در نمای کلی'
+  Show in full on the overview description: 'کل فید را به‌جای یک ردیف اینجا نشان می‌دهد، بدون زبانهٔ جداگانه.'
+  Show in full on the overview only section description: 'صفحهٔ اصلی فقط این بخش را نشان می‌دهد، پس همیشه کل فید را نشان می‌دهد.'
   Overview: نمای کلی
   Keep disabled and hide this section: "غیرفعال بماند و این بخش پنهان شود"
   Familiar description: "ویدیوهای ندیده از کانال‌هایی را ترجیح دهید که از قبل دوست دارید."
@@ -213,7 +216,6 @@ Home Page:
   Matches interest: "متناسب با علاقهٔ شما به {topic}"
   Related discovery privacy: "شناسه‌های ویدیو نیز برای یافتن ویدیوهای مرتبط ارسال می‌شوند."
   Home: صفحهٔ اصلی
-  Description: از جایی که متوقف شدید ادامه دهید و فعالیت‌های اخیر را ببینید.
   Customize: سفارشی‌سازی صفحهٔ اصلی
   Done: انجام شد
   Customize description: انتخاب کنید کدام بخش‌ها نمایش داده شوند و آن‌ها را به ترتیب دلخواه بچینید.

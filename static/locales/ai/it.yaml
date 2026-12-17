@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Show in full on the overview: 'Mostra per intero nella panoramica'
+  Show in full on the overview description: 'Mostra qui l’intero feed invece di una riga, senza una scheda dedicata.'
+  Show in full on the overview only section description: 'La Home mostra solo questa sezione, quindi mostra sempre l’intero feed.'
   Overview: Panoramica
   Keep disabled and hide this section: "Mantieni disattivati i consigli e nascondi questa sezione"
   Familiar description: "Preferisci video non ancora visti da canali che già ti piacciono."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Corrisponde al tuo interesse per {topic}"
   Related discovery privacy: "Vengono inviati anche gli identificativi dei video per trovare video correlati."
   Home: Home
-  Description: Riprendi da dove avevi interrotto e visualizza le attività recenti.
   Customize: Personalizza Home
   Done: Fatto
   Customize description: Scegli quali sezioni mostrare e disponile nell'ordine desiderato.

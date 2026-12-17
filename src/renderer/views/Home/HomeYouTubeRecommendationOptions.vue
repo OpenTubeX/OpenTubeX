@@ -10,6 +10,17 @@
   >
     <div class="youtubeRecommendationSettings">
       <FtToggleSwitch
+        :label="t('Home Page.Show in full on the overview')"
+        :description="fullLocked ? t('Home Page.Show in full on the overview only section description') : t('Home Page.Show in full on the overview description')"
+        :icon="['fas', 'border-all']"
+        :default-value="full"
+        :disabled="fullLocked"
+        compact
+        trailing
+        controlled
+        @change="value => emit('update:full', value)"
+      />
+      <FtToggleSwitch
         :label="t('Home Page.Hide music')"
         :description="t('Home Page.Hide music description')"
         :icon="['fas', 'music']"
@@ -40,6 +51,13 @@ import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import store from '../../store/index'
 
+defineProps({
+  /** Whether the overview shows the whole feed instead of a row */
+  full: { type: Boolean, required: true },
+  /** Home shows only this section, which then always shows in full */
+  fullLocked: { type: Boolean, default: false },
+})
+const emit = defineEmits(['update:full'])
 const { t } = useI18n()
 const hideMusic = computed(() => store.getters.getHideMusicInYouTubeRecommendations)
 const hideSubscribed = computed(() => store.getters.getHideSubscribedInYouTubeRecommendations)

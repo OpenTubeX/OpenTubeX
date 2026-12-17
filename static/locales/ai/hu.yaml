@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} óra'
   Hours and minutes: '{hours} óra {minutes} perc'
 Home Page:
+  Show in full on the overview: 'Teljes megjelenítés az áttekintésben'
+  Show in full on the overview description: 'Egy sor helyett itt jeleníti meg a teljes hírfolyamot, saját lap nélkül.'
+  Show in full on the overview only section description: 'A kezdőlap csak ezt a szakaszt mutatja, ezért mindig a teljes hírfolyamot jeleníti meg.'
   Overview: Áttekintés
   Keep disabled and hide this section: "Maradjon kikapcsolva, és rejtse el ezt a szakaszt"
   Familiar description: "Még nem látott videók előnyben részesítése már kedvelt csatornákról."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Megfelel a(z) {topic} iránti érdeklődésednek"
   Related discovery privacy: "A kapcsolódó videók kereséséhez videóazonosítók is elküldésre kerülnek."
   Home: Kezdőlap
-  Description: Folytassa onnan, ahol abbahagyta, és tekintse meg a legutóbbi tevékenységeket.
   Customize: Kezdőlap testreszabása
   Done: Kész
   Customize description: Válassza ki a megjelenő szakaszokat, és rendezze őket a kívánt sorrendbe.

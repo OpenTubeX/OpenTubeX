@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} klst.'
   Hours and minutes: '{hours} klst. {minutes} mín.'
 Home Page:
+  Show in full on the overview: 'Sýna í heild í yfirlitinu'
+  Show in full on the overview description: 'Sýnir allt streymið hér í stað einnar raðar, án sérstaks flipa.'
+  Show in full on the overview only section description: 'Heimasíðan sýnir aðeins þennan hluta, svo hún sýnir alltaf allt streymið.'
   Overview: Yfirlit
   Keep disabled and hide this section: "Halda óvirku og fela þennan hluta"
   Familiar description: "Veldu frekar óséð myndskeið frá rásum sem þér líkar þegar við."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Passar við áhuga þinn á {topic}"
   Related discovery privacy: "Auðkenni myndskeiða eru einnig send til að finna tengd myndskeið."
   Home: Heim
-  Description: Haltu áfram þar sem frá var horfið og skoðaðu nýlegar aðgerðir.
   Customize: Sérsníða heimasíðu
   Done: Lokið
   Customize description: Veldu hvaða hlutar birtast og raðaðu þeim í þá röð sem þú vilt.

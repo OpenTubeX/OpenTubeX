@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} awr'
   Hours and minutes: '{hours} awr {minutes} mun'
 Home Page:
+  Show in full on the overview: 'Dangos yn llawn yn y trosolwg'
+  Show in full on the overview description: 'Yn dangos y ffrwd gyfan yma yn lle rhes, heb dab ei hun.'
+  Show in full on the overview only section description: 'Mae’r Hafan yn dangos yr adran hon yn unig, felly mae bob amser yn dangos y ffrwd gyfan.'
   Overview: Trosolwg
   Keep disabled and hide this section: "Cadw wedi ei analluogi a chuddio’r adran hon"
   Familiar description: "Ffafrio fideos heb eu gwylio o sianeli rydych eisoes yn eu mwynhau."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Yn cyfateb i’ch diddordeb yn {topic}"
   Related discovery privacy: "Anfonir dynodwyr fideos hefyd i ddod o hyd i fideos cysylltiedig."
   Home: Hafan
-  Description: Parhewch o'r man lle gwnaethoch chi stopio a gweld gweithgarwch diweddar.
   Customize: Addasu'r hafan
   Done: Wedi gorffen
   Customize description: Dewiswch pa adrannau sy'n ymddangos a'u trefnu yn y drefn rydych chi ei heisiau.

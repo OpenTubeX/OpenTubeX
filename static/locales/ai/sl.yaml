@@ -190,6 +190,9 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Show in full on the overview: 'Prikaži v celoti v pregledu'
+  Show in full on the overview description: 'Tukaj prikaže celoten vir namesto ene vrstice, brez lastnega zavihka.'
+  Show in full on the overview only section description: 'Domača stran prikazuje samo ta razdelek, zato vedno prikaže celoten vir.'
   Overview: Pregled
   Keep disabled and hide this section: "Pusti onemogočeno in skrij ta razdelek"
   Familiar description: "Daj prednost neogledanim videoposnetkom s kanalov, ki so ti že všeč."
@@ -224,7 +227,6 @@ Home Page:
   Matches interest: "Ustreza vašemu zanimanju za {topic}"
   Related discovery privacy: "Za iskanje povezanih videoposnetkov se pošiljajo tudi identifikatorji videoposnetkov."
   Home: Domov
-  Description: Nadaljujte, kjer ste končali, in si oglejte nedavno dejavnost.
   Customize: Prilagodi domačo stran
   Done: Končano
   Customize description: Izberite prikazane razdelke in jih razporedite v želenem vrstnem redu.
