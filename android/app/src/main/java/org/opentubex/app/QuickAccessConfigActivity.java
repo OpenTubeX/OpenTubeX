@@ -52,7 +52,8 @@ public class QuickAccessConfigActivity extends AppCompatActivity {
                 // A redraw that read the old pages, such as after a language change,
                 // holds the lock until it publishes; draw the new ones after it.
                 Context application = getApplicationContext();
-                new Thread(() -> HomeWidgets.updateLocked(application, QuickAccessWidgetProvider.class), "otx-quick-access").start();
+                int id = widgetId;
+                new Thread(() -> HomeWidgets.updateQuickAccess(application, id), "otx-quick-access").start();
                 setResult(RESULT_OK, result());
             })
             .setNegativeButton(android.R.string.cancel, null)

@@ -237,10 +237,13 @@ final class HomeWidgets {
         for (int id : ids) manager.updateAppWidget(id, views(context, provider, id, manager.getAppWidgetOptions(id)));
     }
 
-    /** Redraws a provider's widgets after any redraw in progress. Call off the main thread. */
-    static void updateLocked(Context context, Class<?> provider) {
+    /**
+     * Redraws one Quick Access widget with its saved pages after any redraw in
+     * progress. Call off the main thread.
+     */
+    static void updateQuickAccess(Context context, int widgetId) {
         synchronized (LOCK) {
-            update(context, provider);
+            AppWidgetManager.getInstance(context).updateAppWidget(widgetId, quickAccess(context, quickAccessPages(context, widgetId)));
         }
     }
 
