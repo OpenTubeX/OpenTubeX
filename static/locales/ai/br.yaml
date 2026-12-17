@@ -804,6 +804,7 @@ Settings:
     Notifications:
       Notifications: Kemennoù
       System and In-App: Reizhiad hag en arload
+      In-App Only: En arload hepken
       System Only: Reizhiad hepken
       Off: Diweredekaet
     Auto Load Next Page:
@@ -2978,7 +2979,7 @@ Tooltips:
     Remember Tab Navigation History: "Enrollet ha graet e vez assav eus istor merdeiñ war-raok ha war-gil pep ivinell pa vez adloc'het OpenTubeX."
     Yattee Server: An istañs yattee-server a vez implijet gant OpenTubeX evit kargañ videoioù, chadennoù, rolloù videoioù ha disoc'hoù klask. Ne vez enrollet an anv implijer hag ar ger-tremen nemet war an trevnad-mañ.
     Proxy Videos Through Yattee Server: Treuzkas a ra ar gwazhioù video ha son dre ar servijer. Lezit an dra-se gweredekaet nemet ma implij ar servijer an hevelep kennask internet ha c'hwi, rak YouTube ne gas ar gwazhioù nemet d'ar chomlec'h en deus o goulennet. Ar skeudennoùigoù a vez karget war-eeun diouzh YouTube bepred.
-    Notifications: Dibabit penaos e kas OpenTubeX kemennoù deoc’h diwar-benn ar c’hwitelladennoù war-eeun, ar pellgasadennoù nevez hag ar pellgargadennoù emgefreek. Gant Reizhiad hag en arload e teu ar c’hemennoù war wel en OpenTubeX e-pad ma implijit anezhañ, ha evel kemennoù reizhiad en un doare all, hag ar c’hloc’h a vir anezho. Diweredekaet a guzh ivez dibarzhioù ar c’hemennoù.
+    Notifications: Dibabit penaos e kas OpenTubeX kemennoù deoc’h diwar-benn ar c’hwitelladennoù war-eeun, ar pellgasadennoù nevez hag ar pellgargadennoù emgefreek. Gant Reizhiad hag en arload e teu ar c’hemennoù war wel en OpenTubeX e-pad ma implijit anezhañ, ha evel kemennoù reizhiad en un doare all, hag ar c’hloc’h a vir anezho. Gant En arload hepken e teu ar c’hemennoù war wel en OpenTubeX hepken, hag ar c’hloc’h a vir ar re ho peus c’hwitet. Diweredekaet a guzh ivez dibarzhioù ar c’hemennoù.
     Ignore System Haptics Setting: Bransellat pa vez pouezet pell hag e-pad ar jestroù, ha pa vez lazhet an adstumm stok en arventennoù Android zoken.
     Share Menu Playlist: Enankad ar roll-videoioù e lañser rannañ ar reizhiad a enroll ar videoioù er roll-videoioù-mañ.
     Content Language: "Ar yezh a implij YouTube evit an titloù hag an deskrivadurioù troet, an deiziadoù hag an niveroù. API lec'hel hepken."
@@ -3069,7 +3070,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: "Derc'hel ar skignadoù war-eeun hag ar c'hentañ skignadennoù da zont e penn gwazh ar c'houmanantoù. Pa vez diweredekaet e chomont el lec'h ma oant bet embannet betek ma krogont. Adkargit gwazh ar c'houmanantoù ur wech goude diweredekaat evit adtapout deiziadoù embann an elfennoù rakluniet a zo anezho dija."
     Auto Refresh Interval: "Alies ma adkarg OpenTubeX gwazh ho koumanantoù ent emgefreek pa vez digor an arload. War Android, un etremez anvannel a freska ar gwazh ivez pa vez serret an arload."
     Refresh Subscriptions While App Is Closed: "Hizivaat a ra al lanvioù en drekleur. War an urzhiataer e chom OpenTubeX e takad ar c'hemennoù betek kuitaat; war Android e tiviz ar reizhiad pegoulz."
-    Notify About New Uploads: Diskouez a ra rebuadoù reizhiad war an trevnad-mañ evit ar chadennoù ho peus gweredekaet o rebuadoù en o arventennoù koumanant. OpenTubeX a wir ha bez ez eus endalc'had nevez pa vez freskaet ar c'houmanantoù, setu dibabit un etrevez adkargañ emgefreek. Evit bezañ kelaouet pa vez serret an arload, gweredekait ivez ar freskañ pa vez serret an arload.
+    Notify About New Uploads: Diskouez a ra rebuadoù war an trevnad-mañ evit ar chadennoù ho peus gweredekaet o rebuadoù en o arventennoù koumanant. OpenTubeX a wir ha bez ez eus endalc'had nevez pa vez freskaet ar c'houmanantoù, setu dibabit un etrevez adkargañ emgefreek. Evit bezañ kelaouet pa vez serret an arload, gweredekait ivez ar freskañ pa vez serret an arload.
     RSS Feeds Auto Refresh Interval: Pegen alies e vez adkarget ho kwazhioù RSS ent emgefreek gant OpenTubeX e-pad ma vez digor an arload.
     Faster Subscription Refresh: "Gwiriañ a ra lanv RSS pep chadenn da gentañ ha ne garg nemet videoioù, Shorts ha skignadennoù war-eeun ar chadennoù o deus pellgasadennoù nevez. Ar freskadurioù emgefre a lez a-gostez ivez ar chadennoù karget e-pad an 10 munutenn diwezhañ. Evit ar chadennoù hep pellgasadennoù nevez, ne vez hizivaet an niver a selloù, ar videoioù dilamet hag an titloù kemmet nemet bep un nebeud eurioù, ha gallout a ra ar pellgasadennoù nevez dont war wel diwezhatoc'h pa vez dale gant al lanv RSS. N'eo ket hegerz gant API Invidious."
     Show Collaborations From Other Channels: "Diskouez a ra ivez ar videoioù graet gant ar chadennoù m'emaoc'h koumanantet dezho asambles gant ur chadenn all he deus o fellgaset. YouTube ne ziskouez anezho nemet war ivinell Degemer ur chadenn, setu ne wiri ur freskadenn videoioù nemet un nebeud chadennoù d'ar muiañ, ha gallout a ra ar re nevez kemer un devezh pe muioc'h evit dont war wel. N'eus kavet nemet ar c'henlabouradennoù nevesañ diskouezet eno, chadennoù zo ne ziskouezont hini ebet, ha brasjedet eo o deiziadoù embann. N'eo ket hegerz gant API Invidious."

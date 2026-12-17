@@ -464,7 +464,6 @@ test('the notification setting turns the bell and the notification options off a
   const general = await goToSettingsSection(page, 'general-notifications')
   const mode = general.locator('.select').filter({ hasText: 'Notifications' }).locator('select')
   await expect(mode).toHaveValue('both')
-  await expect(mode.locator('option')).toHaveText(['System and in-app', 'System only', 'Off'])
 
   await chooseSelectOption(mode, 'off')
   await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).notificationMode).toBe('off')
@@ -473,6 +472,10 @@ test('the notification setting turns the bell and the notification options off a
 
   await chooseSelectOption(mode, 'system')
   await expect(page.locator('.notificationCenter')).toHaveCount(0)
+  await expect(general.getByRole('checkbox', { name: 'Notify about new uploads', exact: true })).toHaveCount(1)
+
+  await chooseSelectOption(mode, 'inApp')
+  await expect(page.locator('.notificationCenter')).toBeVisible()
   await expect(general.getByRole('checkbox', { name: 'Notify about new uploads', exact: true })).toHaveCount(1)
 })
 
@@ -724,6 +727,34 @@ test.describe('with system notifications only', () => {
     expect(await page.evaluate(() => window.ftElectron.notificationHistory.list())).toStrictEqual([])
     await expect(page.locator('.notificationCenter')).toHaveCount(0)
     await expect(page.locator('.toast', { hasText: `Upload ${upload}` })).toHaveCount(0)
+  })
+})
+
+test.describe('with in-app notifications only', () => {
+  test.use({
+    seed: {
+      settings: { currentLocale: 'en-US', fetchSubscriptionsAutomatically: false, notificationMode: 'inApp' },
+      profiles: [{
+        _id: 'allChannels',
+        name: 'All Channels',
+        bgColor: '#000000',
+        textColor: '#FFFFFF',
+        subscriptions: [{ id: CHANNEL_ID, name: 'Alpha Channel', thumbnail: '', notificationFeedTypes: ['videos'] }]
+      }]
+    }
+  })
+
+  test('a visible window shows notifications without focus, and the bell keeps the others, without system notifications', async ({ app, page }) => {
+    await mockSystemNotifications(app)
+    const [shown] = await announceUploads(page, ['a'])
+    await expect(page.locator('.toast', { hasText: `Upload ${shown}` })).toBeVisible()
+
+    // A window in the tray or minimized is out of sight.
+    await app.electronApp.evaluate(({ BrowserWindow }) => { BrowserWindow.prototype.isVisible = () => false })
+    const [missed] = await announceUploads(page, ['b'], async () => (await page.evaluate(() => window.ftElectron.notificationHistory.list())).length - 1)
+    await expect(page.locator('.notificationCenter')).toHaveAttribute('data-unread-count', '2')
+    await expect(page.locator('.toast', { hasText: `Upload ${missed}` })).toHaveCount(0)
+    expect(await shownNotifications(app)).toStrictEqual([])
   })
 })
 

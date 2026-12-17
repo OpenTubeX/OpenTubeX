@@ -876,6 +876,7 @@ Settings:
     Notifications:
       Notifications: Sciigoj
       System and In-App: Sistemo kaj en la aplikaĵo
+      In-App Only: Nur en la aplikaĵo
       System Only: Nur sistemo
       Off: Malŝaltitaj
     Auto Load Next Page:
@@ -3053,7 +3054,7 @@ Tooltips:
     Switch to New Tabs: "“Malfermi en nova langeto” kaj {modifier}+klako sur ligilo ŝaltas al la nova langeto anstataŭ malfermi ĝin fone. Meza klako sur ligilo ankoraŭ malfermas ĝin fone."
     Close Window With Last Tab: Kiam malŝaltita, fermi la lastan langeton anstataŭe malfermas novan langeton, do la fenestro restas malfermita ĝis vi fermas ĝin.
     Remember Tab Navigation History: La reena kaj antaŭena navigada historio de ĉiu langeto estas konservata kaj restarigata kiam OpenTubeX restartas.
-    Notifications: Elektu kiel OpenTubeX sciigas vin pri rektaj elsendoj, novaj alŝutoj kaj aŭtomataj elŝutoj. Kun Sistemo kaj en la aplikaĵo, sciigoj aperas en OpenTubeX dum vi uzas ĝin kaj alie kiel sistemaj sciigoj, kaj la sonorilo konservas ilin. Malŝaltitaj ankaŭ kaŝas la sciigajn agordojn.
+    Notifications: Elektu kiel OpenTubeX sciigas vin pri rektaj elsendoj, novaj alŝutoj kaj aŭtomataj elŝutoj. Kun Sistemo kaj en la aplikaĵo, sciigoj aperas en OpenTubeX dum vi uzas ĝin kaj alie kiel sistemaj sciigoj, kaj la sonorilo konservas ilin. Kun Nur en la aplikaĵo, ili aperas nur en OpenTubeX, kaj la sonorilo konservas tiujn, kiujn vi maltrafis. Malŝaltitaj ankaŭ kaŝas la sciigajn agordojn.
     Ignore System Haptics Setting: Vibri ĉe longaj premoj kaj gestoj, eĉ kiam tuŝa reago estas malŝaltita en la agordoj de Android.
     Share Menu Playlist: La ludlista ero de la sistema kunhaviga menuo konservas videaĵojn al ĉi tiu ludlisto.
     Content Language: "La lingvo, kiun YouTube uzas por tradukitaj titoloj kaj priskriboj, datoj kaj nombroj. Nur loka API."
@@ -3144,7 +3145,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Tenas venontajn tujelsendojn kaj premierojn supre de la abonfluo. Kiam malŝaltita, ili restas ĉe sia anonca pozicio ĝis ili komenciĝas. Aktualigu la abonfluon unufoje post malŝalto por akiri anoncajn datojn de ekzistantaj planitaj eroj.
     Auto Refresh Interval: Kiom ofte OpenTubeX aŭtomate aktualigas vian abonfluon dum la aplikaĵo estas malfermita. Ĉe Android, nenula intervalo ankaŭ aktualigas ĝin dum la aplikaĵo estas fermita.
     Refresh Subscriptions While App Is Closed: "Aktualigas fluojn fone. Ĉe labortablo, OpenTubeX restas en la taskopleto ĝis vi eliras; ĉe Android, la sistemo decidas kiam."
-    Notify About New Uploads: Montras sistemajn sciigojn en ĉi tiu aparato por kanaloj, kies sciigojn vi ŝaltis en iliaj abonaj agordoj. OpenTubeX kontrolas novan enhavon kiam abonoj aktualiĝas, do elektu intervalon de aŭtomata aktualigo. Por esti sciigita dum la aplikaĵo estas fermita, ankaŭ ŝaltu aktualigadon dum la aplikaĵo estas fermita.
+    Notify About New Uploads: Montras sciigojn en ĉi tiu aparato por kanaloj, kies sciigojn vi ŝaltis en iliaj abonaj agordoj. OpenTubeX kontrolas novan enhavon kiam abonoj aktualiĝas, do elektu intervalon de aŭtomata aktualigo. Por esti sciigita dum la aplikaĵo estas fermita, ankaŭ ŝaltu aktualigadon dum la aplikaĵo estas fermita.
     RSS Feeds Auto Refresh Interval: Kiom ofte OpenTubeX aŭtomate aktualigas viajn RSS-fluojn dum la aplikaĵo estas malfermita.
     Faster Subscription Refresh: "Unue kontrolas la RSS-fluon de ĉiu kanalo kaj ŝargas videojn, Shorts kaj rektajn elsendojn nur de kanaloj kun novaj alŝutoj. Aŭtomataj aktualigoj ankaŭ preterlasas kanalojn ŝargitajn en la lastaj 10 minutoj. Por kanaloj sen novaj alŝutoj, spektokvantoj, forigitaj videoj kaj ŝanĝitaj titoloj ĝisdatiĝas nur ĉiujn kelkajn horojn, kaj novaj alŝutoj eble aperos poste, kiam la RSS-fluo malfruas. Ne disponebla kun la Invidious-API."
     Show Collaborations From Other Channels: "Ankaŭ montras videojn, kiujn kanaloj abonitaj de vi faris kune kun alia kanalo, kiu alŝutis ilin. YouTube listigas ilin nur en la langeto Hejmo de kanalo, do aktualigo de videoj kontrolas maksimume kelkajn kanalojn, kaj novaj povas aperi nur post tago aŭ pli. Troviĝas nur la plej novaj kunlaboraĵoj montritaj tie, kelkaj kanaloj montras neniun, kaj iliaj publikigaj datoj estas proksimumaj. Ne disponebla kun la API de Invidious."

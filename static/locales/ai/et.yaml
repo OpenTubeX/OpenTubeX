@@ -720,6 +720,7 @@ Settings:
     Notifications:
       Notifications: Teavitused
       System and In-App: Süsteem ja rakenduses
+      In-App Only: Ainult rakenduses
       System Only: Ainult süsteem
       Off: Väljas
     Auto Load Next Page:
@@ -2885,7 +2886,7 @@ Tooltips:
     Remember Tab Navigation History: Iga vahelehe edasi- ja tagasiliikumise ajalugu salvestatakse ning taastatakse OpenTubeX-i taaskäivitamisel.
     Yattee Server: Server, millel töötab yattee-server ja kust OpenTubeX laadib videoid, kanaleid, esitusloendeid ja otsingutulemusi. Kasutajanimi ja salasõna salvestatakse ainult selles seadmes.
     Proxy Videos Through Yattee Server: Edastab video- ja helivood serveri kaudu. Jäta see sisse lülitatuks, kui server just ei kasuta sinuga sama internetiühendust, sest YouTube edastab vooge ainult aadressile, mis neid küsis. Pisipildid laaditakse alati otse YouTube'ist.
-    Notifications: Vali, kuidas OpenTubeX sind otseülekannetest, uutest üleslaadimistest ja automaatsetest allalaadimistest teavitab. Valikuga Süsteem ja rakenduses ilmuvad teavitused OpenTubeXis selle kasutamise ajal, muidu süsteemiteavitustena, ja kell hoiab neid alles. Väljas peidab ka teavituste valikud.
+    Notifications: Vali, kuidas OpenTubeX sind otseülekannetest, uutest üleslaadimistest ja automaatsetest allalaadimistest teavitab. Valikuga Süsteem ja rakenduses ilmuvad teavitused OpenTubeXis selle kasutamise ajal, muidu süsteemiteavitustena, ja kell hoiab neid alles. Valikuga Ainult rakenduses ilmuvad need ainult OpenTubeXis ja kell hoiab alles need, mis sul kahe silma vahele jäid. Väljas peidab ka teavituste valikud.
     Ignore System Haptics Setting: Vibreeri pikkadel vajutustel ja žestidel isegi siis, kui puutetagasiside on Androidi seadetes välja lülitatud.
     Share Menu Playlist: Süsteemi jagamismenüü esitusloendi kirje salvestab videod sellesse esitusloendisse.
     Content Language: "Keel, mida YouTube kasutab tõlgitud pealkirjade ja kirjelduste, kuupäevade ja arvude jaoks. Ainult kohalik API."
@@ -2976,7 +2977,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Hoiab eelseisvad otseülekanded ja esilinastused tellimuste voo alguses. Kui see on välja lülitatud, jäävad need ülekande alguseni oma väljakuulutamise kohale. Olemasolevate ajastatud kirjete väljakuulutamise kuupäevade hankimiseks värskenda pärast väljalülitamist üks kord tellimuste voogu.
     Auto Refresh Interval: "Kui tihti OpenTubeX rakenduse töötamise ajal tellimuste voogu automaatselt värskendab. Androidis värskendab nullist erinev intervall voogu ka siis, kui rakendus on suletud."
     Refresh Subscriptions While App Is Closed: "Värskendab vooge taustal. Arvutis jääb OpenTubeX süsteemisalve kuni väljumiseni; Androidis otsustab aja süsteem."
-    Notify About New Uploads: Kuvab selles seadmes süsteemiteavitusi kanalite kohta, mille teavitused oled nende tellimuse seadetes sisse lülitanud. OpenTubeX kontrollib uut sisu tellimuste värskendamisel, seega vali automaatse värskendamise intervall. Et saada teavitusi ka siis, kui rakendus on suletud, luba ka värskendamine suletud rakenduse korral.
+    Notify About New Uploads: Kuvab selles seadmes teavitusi kanalite kohta, mille teavitused oled nende tellimuse seadetes sisse lülitanud. OpenTubeX kontrollib uut sisu tellimuste värskendamisel, seega vali automaatse värskendamise intervall. Et saada teavitusi ka siis, kui rakendus on suletud, luba ka värskendamine suletud rakenduse korral.
     RSS Feeds Auto Refresh Interval: Kui sageli OpenTubeX sinu RSS-voogusid automaatselt värskendab, kui rakendus on avatud.
     Faster Subscription Refresh: "Kontrollib esmalt iga kanali RSS-voogu ja laadib videod, Shorts'id ja otseülekanded ainult uute üleslaadimistega kanalitest. Automaatsed värskendused jätavad vahele ka kanalid, mis laaditi viimase 10 minuti jooksul. Uute üleslaadimisteta kanalite puhul uuenevad vaatamiste arvud, eemaldatud videod ja muudetud pealkirjad vaid iga mõne tunni tagant ning uued üleslaadimised võivad ilmuda hiljem, kui RSS-voog jääb maha. Invidiouse API-ga pole saadaval."
     Show Collaborations From Other Channels: "Näitab ka videoid, mille tellitud kanalid tegid koos teise kanaliga, kes need üles laadis. YouTube näitab neid ainult kanali avalehe vahekaardil, seega kontrollib videote värskendus kõige rohkem mõnda kanalit ja uute ilmumine võib võtta päeva või kauem. Leitakse ainult seal näidatud uusimad koostööd, mõned kanalid ei näita ühtegi ja nende avaldamiskuupäevad on ligikaudsed. Pole Invidiouse API-ga saadaval."

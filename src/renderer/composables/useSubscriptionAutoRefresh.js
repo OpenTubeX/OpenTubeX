@@ -24,6 +24,7 @@ import {
 import { configureUploadNotifications } from '../helpers/uploadNotifications'
 import { getNotificationThumbnailUrl } from '../helpers/notificationHistory'
 import { createUploadNotificationConfiguration } from '../../newUploadNotifications'
+import { showsSystemNotifications } from '../../notificationModes'
 import { parseTimeOfDay } from '../helpers/digitalWellbeing'
 import {
   AndroidSubscriptionRefreshIncompleteError,
@@ -286,7 +287,9 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     configuredUploadNotifications = fingerprint
     try {
       await configureUploadNotifications(configuration)
-      if (configuration.enabled && isCapacitor && await requestAndroidSubscriptionRefreshNotificationPermission()) {
+      // In-app only shows them without the permission.
+      if (configuration.enabled && isCapacitor && showsSystemNotifications(configuration.mode) &&
+        await requestAndroidSubscriptionRefreshNotificationPermission()) {
         showAndroidSubscriptionRefreshNotificationWarning()
       }
     } catch (error) {

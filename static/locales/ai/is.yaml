@@ -804,6 +804,7 @@ Settings:
     Notifications:
       Notifications: Tilkynningar
       System and In-App: Kerfi og í forritinu
+      In-App Only: Aðeins í forritinu
       System Only: Aðeins kerfi
       Off: Slökkt
     Auto Load Next Page:
@@ -2983,7 +2984,7 @@ Tooltips:
     Remember Tab Navigation History: Ferill fyrir aftur- og áframflakk hvers flipa er vistaður og endurheimtur þegar OpenTubeX er endurræst.
     Yattee Server: Tilvik yattee-server sem OpenTubeX sækir myndskeið, rásir, spilunarlista og leitarniðurstöður frá. Notandanafnið og lykilorðið eru aðeins geymd á þessu tæki.
     Proxy Videos Through Yattee Server: Beinir mynd- og hljóðstreymum í gegnum netþjóninn. Hafðu kveikt á þessu nema netþjónninn deili nettengingunni þinni, því YouTube afhendir streymi aðeins því vistfangi sem bað um þau. Smámyndir hlaðast alltaf beint frá YouTube.
-    Notifications: Veldu hvernig OpenTubeX lætur þig vita af beinum útsendingum, nýjum myndskeiðum og sjálfvirkum niðurhölum. Með Kerfi og í forritinu birtast tilkynningar í OpenTubeX á meðan þú notar það og annars sem kerfistilkynningar, og bjallan geymir þær. Slökkt felur einnig tilkynningavalkostina.
+    Notifications: Veldu hvernig OpenTubeX lætur þig vita af beinum útsendingum, nýjum myndskeiðum og sjálfvirkum niðurhölum. Með Kerfi og í forritinu birtast tilkynningar í OpenTubeX á meðan þú notar það og annars sem kerfistilkynningar, og bjallan geymir þær. Með Aðeins í forritinu birtast þær aðeins í OpenTubeX, og bjallan geymir þær sem þú misstir af. Slökkt felur einnig tilkynningavalkostina.
     Ignore System Haptics Setting: Titra við langt ýtt og bendingar jafnvel þegar slökkt er á snertisvörun í stillingum Android.
     Share Menu Playlist: Spilunarlistafærslan í deilivalmynd kerfisins vistar myndskeið á þennan spilunarlista.
     Content Language: "Tungumálið sem YouTube notar fyrir þýdda titla og lýsingar, dagsetningar og fjölda. Aðeins staðbundna API-ið."
@@ -3074,7 +3075,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Heldur væntanlegum beinum útsendingum og frumsýningum efst í áskriftarstreymi. Ef slökkt er á þessu haldast þær á upprunalegum stað í röðinni þar til þær hefjast. Endurnýjaðu áskriftarstreymið einu sinni eftir að slökkt er á þessu til að sækja tilkynningardagsetningar fyrir fyrirliggjandi tímasettar færslur.
     Auto Refresh Interval: "Hversu oft OpenTubeX endurnýjar áskriftarstreymið sjálfkrafa meðan forritið er opið. Í Android endurnýjar bil sem er ekki núll einnig veituna þegar appið er lokað."
     Refresh Subscriptions While App Is Closed: "Endurnýjar efnisveitur í bakgrunni. Á tölvu helst OpenTubeX í kerfisbakkanum þar til þú hættir; á Android ákveður kerfið hvenær."
-    Notify About New Uploads: Birtir kerfistilkynningar á þessu tæki fyrir rásir sem þú hefur kveikt á tilkynningum fyrir í áskriftarstillingum þeirra. OpenTubeX athugar hvort nýtt efni sé komið þegar áskriftir eru uppfærðar, svo veldu bil milli sjálfvirkra uppfærslna. Til að fá tilkynningar þegar forritið er lokað skaltu einnig virkja uppfærslu þegar forritið er lokað.
+    Notify About New Uploads: Birtir tilkynningar á þessu tæki fyrir rásir sem þú hefur kveikt á tilkynningum fyrir í áskriftarstillingum þeirra. OpenTubeX athugar hvort nýtt efni sé komið þegar áskriftir eru uppfærðar, svo veldu bil milli sjálfvirkra uppfærslna. Til að fá tilkynningar þegar forritið er lokað skaltu einnig virkja uppfærslu þegar forritið er lokað.
     RSS Feeds Auto Refresh Interval: Hversu oft OpenTubeX uppfærir RSS-straumana þína sjálfvirkt á meðan forritið er opið.
     Faster Subscription Refresh: "Athugar fyrst RSS-straum hverrar rásar og hleður aðeins myndskeiðum, Shorts og beinum útsendingum frá rásum með nýjum upphleðslum. Sjálfvirkar uppfærslur sleppa einnig rásum sem hlaðið var á síðustu 10 mínútum. Fyrir rásir án nýrra upphleðslna uppfærast áhorfstölur, fjarlægð myndskeið og breyttir titlar aðeins á nokkurra klukkustunda fresti, og nýjar upphleðslur geta birst síðar þegar RSS-straumurinn er á eftir. Ekki í boði með Invidious API."
     Show Collaborations From Other Channels: "Sýnir einnig myndskeið sem rásir sem þú ert áskrifandi að gerðu ásamt annarri rás sem hlóð þeim upp. YouTube sýnir þau aðeins á Heim-flipa rásar, svo uppfærsla myndskeiða athugar í mesta lagi nokkrar rásir og nýtt samstarf getur tekið dag eða lengur að birtast. Aðeins nýjasta samstarfið sem sýnt er þar finnst, sumar rásir sýna ekkert og útgáfudagsetningar eru áætlaðar. Ekki í boði með Invidious API."

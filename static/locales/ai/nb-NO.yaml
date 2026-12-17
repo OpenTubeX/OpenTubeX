@@ -804,6 +804,7 @@ Settings:
     Notifications:
       Notifications: Varsler
       System and In-App: System og i appen
+      In-App Only: Bare i appen
       System Only: Kun system
       Off: Av
     Auto Load Next Page:
@@ -2972,7 +2973,7 @@ Tooltips:
     Remember Tab Navigation History: Navigeringshistorikken fremover og bakover lagres for hver fane og gjenopprettes når OpenTubeX starter på nytt.
     Yattee Server: Instansen av yattee-server som OpenTubeX laster inn videoer, kanaler, spillelister og søkeresultater fra. Brukernavnet og passordet lagres bare på denne enheten.
     Proxy Videos Through Yattee Server: Videresender video- og lydstrømmer gjennom tjeneren. La dette være på med mindre tjeneren deler internettforbindelsen din, fordi YouTube bare leverer strømmer til adressen som ba om dem. Miniatyrbilder lastes alltid direkte fra YouTube.
-    Notifications: Velg hvordan OpenTubeX varsler deg om direktesendinger, nye opplastinger og automatiske nedlastinger. Med System og i appen vises varsler i OpenTubeX mens du bruker det, og ellers som systemvarsler, og bjellen tar vare på dem. Av skjuler også varselvalgene.
+    Notifications: Velg hvordan OpenTubeX varsler deg om direktesendinger, nye opplastinger og automatiske nedlastinger. Med System og i appen vises varsler i OpenTubeX mens du bruker det, og ellers som systemvarsler, og bjellen tar vare på dem. Med Bare i appen vises de bare i OpenTubeX, og bjellen tar vare på dem du gikk glipp av. Av skjuler også varselvalgene.
     Ignore System Haptics Setting: Vibrer ved lange trykk og bevegelser selv når berøringstilbakemelding er slått av i Android-innstillingene.
     Share Menu Playlist: Spillelisteoppføringen i systemets delingsmeny lagrer videoer i denne spillelisten.
     Content Language: "Språket YouTube bruker for oversatte titler og beskrivelser, datoer og antall. Bare lokalt API."
@@ -3063,7 +3064,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Beholder kommende direktesendinger og premierer øverst i abonnementsstrømmen. Når dette er slått av, blir de stående der de ble kunngjort, til de starter. Oppdater abonnementsstrømmen én gang etter at dette er slått av, for å hente kunngjøringsdatoer for eksisterende planlagte elementer.
     Auto Refresh Interval: "Hvor ofte OpenTubeX automatisk oppdaterer abonnementsstrømmen mens appen er åpen. På Android oppdaterer et intervall over null også strømmen mens appen er lukket."
     Refresh Subscriptions While App Is Closed: "Oppdaterer strømmer i bakgrunnen. På datamaskinen blir OpenTubeX i systemstatusfeltet til du avslutter; på Android bestemmer systemet når."
-    Notify About New Uploads: Viser systemvarsler på denne enheten for kanaler du har slått på varsler for i abonnementsinnstillingene deres. OpenTubeX ser etter nytt innhold når abonnementer oppdateres, så velg et intervall for automatisk oppdatering. For å bli varslet mens appen er lukket, må du også slå på oppdatering mens appen er lukket.
+    Notify About New Uploads: Viser varsler på denne enheten for kanaler du har slått på varsler for i abonnementsinnstillingene deres. OpenTubeX ser etter nytt innhold når abonnementer oppdateres, så velg et intervall for automatisk oppdatering. For å bli varslet mens appen er lukket, må du også slå på oppdatering mens appen er lukket.
     RSS Feeds Auto Refresh Interval: Hvor ofte OpenTubeX automatisk oppdaterer RSS-strømmene dine mens appen er åpen.
     Faster Subscription Refresh: "Sjekker først RSS-strømmen til hver kanal og laster bare inn videoer, Shorts og direktesendinger fra kanaler med nye opplastinger. Automatiske oppdateringer hopper også over kanaler som er lastet inn de siste 10 minuttene. For kanaler uten nye opplastinger oppdateres visningstall, fjernede videoer og endrede titler bare med noen timers mellomrom, og nye opplastinger kan dukke opp senere når RSS-strømmen henger etter. Ikke tilgjengelig med Invidious-API-et."
     Show Collaborations From Other Channels: "Viser også videoer som kanaler du abonnerer på har laget sammen med en annen kanal som lastet dem opp. YouTube viser dem bare på en kanals Hjem-fane, så en oppdatering av videoer sjekker høyst noen få kanaler, og nye kan bruke en dag eller mer på å dukke opp. Bare de nyeste samarbeidene som vises der blir funnet, noen kanaler viser ingen, og publiseringsdatoene er omtrentlige. Ikke tilgjengelig med Invidious-API-et."

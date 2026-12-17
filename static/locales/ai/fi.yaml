@@ -804,6 +804,7 @@ Settings:
     Notifications:
       Notifications: Ilmoitukset
       System and In-App: Järjestelmä ja sovelluksessa
+      In-App Only: Vain sovelluksessa
       System Only: Vain järjestelmä
       Off: Pois
     Auto Load Next Page:
@@ -2976,7 +2977,7 @@ Tooltips:
     Remember Tab Navigation History: Kunkin välilehden taakse- ja eteenpäin siirtymisen historia tallennetaan ja palautetaan, kun OpenTubeX käynnistyy uudelleen.
     Yattee Server: yattee-server-instanssi, josta OpenTubeX lataa videot, kanavat, soittolistat ja hakutulokset. Käyttäjänimi ja salasana tallennetaan vain tälle laitteelle.
     Proxy Videos Through Yattee Server: Välittää video- ja äänivirrat palvelimen kautta. Pidä tämä päällä, ellei palvelin käytä samaa internetyhteyttä kuin sinä, sillä YouTube toimittaa mediavirrat vain osoitteeseen, joka pyysi niitä. Pikkukuvat ladataan aina suoraan YouTubesta.
-    Notifications: Valitse, miten OpenTubeX ilmoittaa suoratoistoista, uusista latauksista ja automaattisista latauksista. Asetuksella Järjestelmä ja sovelluksessa ilmoitukset näkyvät OpenTubeXissa, kun käytät sitä, ja muuten järjestelmäilmoituksina, ja kello säilyttää ne. Pois piilottaa myös ilmoitusasetukset.
+    Notifications: Valitse, miten OpenTubeX ilmoittaa suoratoistoista, uusista latauksista ja automaattisista latauksista. Asetuksella Järjestelmä ja sovelluksessa ilmoitukset näkyvät OpenTubeXissa, kun käytät sitä, ja muuten järjestelmäilmoituksina, ja kello säilyttää ne. Asetuksella Vain sovelluksessa ilmoitukset näkyvät vain OpenTubeXissa, ja kello säilyttää ne, jotka jäivät sinulta huomaamatta. Pois piilottaa myös ilmoitusasetukset.
     Ignore System Haptics Setting: Värise pitkillä painalluksilla ja eleillä, vaikka kosketuspalaute olisi poistettu käytöstä Androidin asetuksista.
     Share Menu Playlist: Järjestelmän jakovalikon soittolistakohta tallentaa videot tähän soittolistaan.
     Content Language: "Kieli, jota YouTube käyttää käännetyissä nimissä ja kuvauksissa, päivämäärissä ja määrissä. Vain paikallinen API."
@@ -3067,7 +3068,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Pitää tulevat suorat lähetykset ja ensi-illat tilausnäkymän alussa. Kun asetus on poistettu käytöstä, ne pysyvät ilmoitusajankohdan mukaisella paikallaan alkamiseensa asti. Päivitä tilausnäkymä kerran asetuksen poistamisen jälkeen, jotta olemassa olevien ajastettujen kohteiden ilmoituspäivät haetaan.
     Auto Refresh Interval: "Kuinka usein OpenTubeX päivittää tilausnäkymän automaattisesti sovelluksen ollessa avoinna. Androidissa nollasta poikkeava aikaväli päivittää syötteen myös sovelluksen ollessa suljettuna."
     Refresh Subscriptions While App Is Closed: "Päivittää syötteet taustalla. Tietokoneella OpenTubeX pysyy ilmoitusalueella lopettamiseen asti; Androidissa järjestelmä päättää ajankohdan."
-    Notify About New Uploads: Näyttää tällä laitteella järjestelmäilmoituksia kanavista, joiden ilmoitukset olet ottanut käyttöön niiden tilausasetuksissa. OpenTubeX tarkistaa uuden sisällön tilauksia päivitettäessä, joten valitse automaattisen päivityksen aikaväli. Jos haluat ilmoituksia myös sovelluksen ollessa suljettuna, ota käyttöön myös päivitys sovelluksen ollessa suljettuna.
+    Notify About New Uploads: Näyttää tällä laitteella ilmoituksia kanavista, joiden ilmoitukset olet ottanut käyttöön niiden tilausasetuksissa. OpenTubeX tarkistaa uuden sisällön tilauksia päivitettäessä, joten valitse automaattisen päivityksen aikaväli. Jos haluat ilmoituksia myös sovelluksen ollessa suljettuna, ota käyttöön myös päivitys sovelluksen ollessa suljettuna.
     RSS Feeds Auto Refresh Interval: Kuinka usein OpenTubeX päivittää RSS-syötteesi automaattisesti, kun sovellus on auki.
     Faster Subscription Refresh: "Tarkistaa ensin jokaisen kanavan RSS-syötteen ja lataa videot, Shorts-videot ja suoratoistot vain kanavilta, joilla on uusia latauksia. Automaattiset päivitykset ohittavat myös kanavat, jotka on ladattu viimeisen 10 minuutin aikana. Kanavilla, joilla ei ole uusia latauksia, katselukerrat, poistetut videot ja muuttuneet otsikot päivittyvät vain muutaman tunnin välein, ja uudet lataukset voivat näkyä myöhemmin, kun RSS-syöte on jäljessä. Ei käytettävissä Invidious-rajapinnan kanssa."
     Show Collaborations From Other Channels: "Näyttää myös videot, jotka tilaamasi kanavat ovat tehneet yhdessä toisen, ne ladanneen kanavan kanssa. YouTube näyttää ne vain kanavan Etusivu-välilehdellä, joten videoiden päivitys tarkistaa enintään muutaman kanavan, ja uusien näkyminen voi kestää päivän tai kauemmin. Vain siellä näkyvät uusimmat yhteistyöt löytyvät, jotkin kanavat eivät näytä niitä lainkaan, ja niiden julkaisupäivät ovat likimääräisiä. Ei käytettävissä Invidious-rajapinnan kanssa."

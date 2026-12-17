@@ -260,7 +260,7 @@
             :icon="minimizedSettingsWindowIcon"
           />
         </button>
-        <FtNotificationCenter v-if="supportsNotificationHistory && store.getters.getNotificationMode === 'both' && !tvLayout" />
+        <FtNotificationCenter v-if="supportsNotificationHistory && showsInAppNotifications(store.getters.getNotificationMode) && !tvLayout" />
         <button
           v-if="showDownloadsButton && !headerShortcutsOverflow"
           type="button"
@@ -371,6 +371,7 @@ import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
 import { getNotificationThumbnailUrl, supportsNotificationHistory } from '../../helpers/notificationHistory'
+import { showsInAppNotifications } from '../../../notificationModes'
 import { waitForLoadedPageTitle } from '../../helpers/loadedPageTitles'
 import { getViewportWidth } from '../../helpers/viewport'
 

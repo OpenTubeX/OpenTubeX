@@ -1003,6 +1003,7 @@ Settings:
     Notifications:
       Notifications: Kennisgewings
       System and In-App: Stelsel en in die app
+      In-App Only: Slegs in die app
       System Only: Slegs stelsel
       Off: Af
     Auto Load Next Page:
@@ -3261,7 +3262,7 @@ Tooltips:
     Switch to New Tabs: "“Maak oop in ’n nuwe oortjie” en {modifier}+klik op ’n skakel skakel na die nuwe oortjie in plaas daarvan om dit in die agtergrond oop te maak. ’n Middelklik op ’n skakel maak dit steeds in die agtergrond oop."
     Close Window With Last Tab: Wanneer af, maak die sluiting van die laaste oortjie eerder ’n nuwe oortjie oop, sodat die venster oop bly totdat u dit sluit.
     Remember Tab Navigation History: Elke oortjie se terug- en vorentoe-navigasiegeskiedenis word gestoor en herstel wanneer OpenTubeX herbegin.
-    Notifications: Kies hoe OpenTubeX jou van regstreekse uitsendings, nuwe oplaaie en outomatiese aflaaie in kennis stel. Met Stelsel en in die app verskyn kennisgewings in OpenTubeX terwyl jy dit gebruik, andersins as stelselkennisgewings, en die klok hou hulle. Af versteek ook die kennisgewingopsies.
+    Notifications: Kies hoe OpenTubeX jou van regstreekse uitsendings, nuwe oplaaie en outomatiese aflaaie in kennis stel. Met Stelsel en in die app verskyn kennisgewings in OpenTubeX terwyl jy dit gebruik, andersins as stelselkennisgewings, en die klok hou hulle. Met Slegs in die app verskyn hulle net in OpenTubeX, en die klok hou dié wat jy gemis het. Af versteek ook die kennisgewingopsies.
     Ignore System Haptics Setting: Vibreer by lang drukke en gebare, selfs wanneer aanraakterugvoer in Android se instellings af is.
     Share Menu Playlist: Die afspeellysinskrywing in die stelsel se deelkieslys stoor video’s in hierdie afspeellys.
     Content Language: "Die taal wat YouTube vir vertaalde titels en beskrywings, datums en tellings gebruik. Slegs plaaslike API."
@@ -3352,7 +3353,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Hou komende regstreekse uitsendings en premières bo-aan die intekeningvoer. Wanneer gedeaktiveer, bly hulle op hul aankondigingsposisie totdat hulle begin. Verfris die intekeningvoer een keer nadat u dit gedeaktiveer het om aankondigingsdatums vir bestaande geskeduleerde inskrywings op te haal.
     Auto Refresh Interval: Hoe gereeld OpenTubeX u intekeningvoer outomaties verfris terwyl die toep oop is. Op Android verfris ’n interval wat nie nul is nie dit ook terwyl die toep gesluit is.
     Refresh Subscriptions While App Is Closed: "Verfris voere in die agtergrond. Op rekenaars bly OpenTubeX in die stelselbak totdat u dit verlaat; op Android besluit die stelsel wanneer."
-    Notify About New Uploads: Wys stelselkennisgewings op hierdie toestel vir kanale waarvoor u kennisgewings in hul intekeninginstellings aangeskakel het. OpenTubeX kyk vir nuwe inhoud wanneer intekeninge verfris, dus kies ’n outomatiese verfrissingsinterval. Om in kennis gestel te word terwyl die toep gesluit is, aktiveer ook verfrissing terwyl die toep gesluit is.
+    Notify About New Uploads: Wys kennisgewings op hierdie toestel vir kanale waarvoor u kennisgewings in hul intekeninginstellings aangeskakel het. OpenTubeX kyk vir nuwe inhoud wanneer intekeninge verfris, dus kies ’n outomatiese verfrissingsinterval. Om in kennis gestel te word terwyl die toep gesluit is, aktiveer ook verfrissing terwyl die toep gesluit is.
     RSS Feeds Auto Refresh Interval: Hoe gereeld OpenTubeX jou RSS-voere outomaties verfris terwyl die toep oop is.
     Faster Subscription Refresh: "Gaan eers elke kanaal se RSS-voer na en laai slegs die video's, Shorts en regstreekse uitsendings van kanale met nuwe oplaaisels. Outomatiese verfrissings slaan ook kanale oor wat in die afgelope 10 minute gelaai is. Vir kanale sonder nuwe oplaaisels word kyktellings, verwyderde video's en veranderde titels slegs elke paar uur bygewerk, en nuwe oplaaisels kan later verskyn wanneer die RSS-voer agterloop. Nie beskikbaar met die Invidious-API nie."
     Show Collaborations From Other Channels: "Wys ook video's wat kanale waarop jy ingeteken is saam met 'n ander kanaal gemaak het wat dit opgelaai het. YouTube lys dit net op 'n kanaal se Tuis-oortjie, so 'n video-verfrissing gaan hoogstens 'n paar kanale na, en nuwes kan 'n dag of langer neem om te verskyn. Net die nuutste samewerkings wat daar gewys word, word gevind, sommige kanale wys geen nie, en hul publikasiedatums is benaderd. Nie beskikbaar met die Invidious-API nie."

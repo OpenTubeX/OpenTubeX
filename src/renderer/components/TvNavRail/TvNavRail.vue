@@ -129,7 +129,7 @@
         <span class="tvNavLabel">{{ t('Settings.Settings') }}</span>
       </button>
       <div
-        v-if="supportsNotificationHistory && store.getters.getNotificationMode === 'both'"
+        v-if="supportsNotificationHistory && showsInAppNotifications(store.getters.getNotificationMode)"
         class="tvNavItem tvProfileItem tvNotificationItem"
       >
         <FtNotificationCenter />
@@ -164,6 +164,7 @@ import store from '../../store/index'
 import { useNavigationItems } from '../../composables/useNavigationItems'
 import { usePinnedNavigation } from '../../composables/usePinnedNavigation'
 import { supportsNotificationHistory } from '../../helpers/notificationHistory'
+import { showsInAppNotifications } from '../../../notificationModes'
 import { translateProfileName } from '../../helpers/profileSwitching'
 
 const { t } = useI18n()

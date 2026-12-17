@@ -906,6 +906,7 @@ Settings:
     Notifications:
       Notifications: 알림
       System and In-App: 시스템 및 앱 내
+      In-App Only: 앱 내만
       System Only: 시스템만
       Off: 끔
     Auto Load Comments:
@@ -3355,7 +3356,7 @@ Tooltips:
     Remember Tab Navigation History: 각 탭의 뒤로 및 앞으로 탐색 기록을 저장하고 OpenTubeX를 다시 시작할 때 복원합니다.
     Yattee Server: OpenTubeX가 동영상, 채널, 재생 목록, 검색 결과를 불러오는 yattee-server 인스턴스입니다. 사용자 이름과 비밀번호는 이 기기에만 저장됩니다.
     Proxy Videos Through Yattee Server: 동영상 및 오디오 스트림을 서버를 통해 중계합니다. YouTube는 스트림을 요청한 주소에만 제공하므로, 서버가 사용자의 인터넷 연결을 공유하는 경우가 아니면 켜 두세요. 썸네일은 항상 YouTube에서 직접 불러옵니다.
-    Notifications: OpenTubeX가 실시간 스트리밍, 새 업로드, 자동 다운로드를 알리는 방식을 선택합니다. 시스템 및 앱 내를 선택하면 OpenTubeX를 사용하는 동안에는 앱 안에, 그 외에는 시스템 알림으로 표시되고 벨에 보관됩니다. 끔을 선택하면 알림 옵션도 숨겨집니다.
+    Notifications: OpenTubeX가 실시간 스트리밍, 새 업로드, 자동 다운로드를 알리는 방식을 선택합니다. 시스템 및 앱 내를 선택하면 OpenTubeX를 사용하는 동안에는 앱 안에, 그 외에는 시스템 알림으로 표시되고 벨에 보관됩니다. 앱 내만을 선택하면 알림이 OpenTubeX 안에만 표시되고, 놓친 알림은 벨에 보관됩니다. 끔을 선택하면 알림 옵션도 숨겨집니다.
     Ignore System Haptics Setting: Android 설정에서 터치 피드백이 꺼져 있어도 길게 누르기와 제스처에 진동합니다.
     Share Menu Playlist: 시스템 공유 메뉴의 재생목록 항목은 동영상을 이 재생목록에 저장합니다.
     Content Language: "YouTube가 번역된 제목과 설명, 날짜 및 수치에 사용하는 언어입니다. 로컬 API 전용입니다."
@@ -3451,7 +3452,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: 예정된 실시간 스트림과 최초 공개를 구독 피드 맨 위에 유지합니다. 비활성화하면 시작될 때까지 공지된 위치에 유지됩니다. 비활성화한 후 구독 피드를 한 번 새로 고쳐 기존 예정 항목의 공지 날짜를 가져오세요.
     Auto Refresh Interval: "앱이 열려 있는 동안 OpenTubeX에서 구독 피드를 자동으로 새로 고칠 간격입니다. Android에서는 0이 아닌 간격을 선택하면 앱이 닫혀 있을 때도 피드를 새로 고칩니다."
     Refresh Subscriptions While App Is Closed: "백그라운드에서 피드를 새로고침합니다. 데스크톱에서는 종료할 때까지 OpenTubeX가 시스템 트레이에 남고, Android에서는 시스템이 시점을 결정합니다."
-    Notify About New Uploads: 구독 설정에서 알림을 켠 채널에 대해 이 기기에 시스템 알림을 표시합니다. OpenTubeX는 구독을 새로 고칠 때 새 콘텐츠를 확인하므로 자동 새로 고침 간격을 선택하세요. 앱이 닫혀 있을 때도 알림을 받으려면 앱이 닫혀 있을 때 새로 고침도 사용하도록 설정하세요.
+    Notify About New Uploads: 구독 설정에서 알림을 켠 채널에 대해 이 기기에 알림을 표시합니다. OpenTubeX는 구독을 새로 고칠 때 새 콘텐츠를 확인하므로 자동 새로 고침 간격을 선택하세요. 앱이 닫혀 있을 때도 알림을 받으려면 앱이 닫혀 있을 때 새로 고침도 사용하도록 설정하세요.
     RSS Feeds Auto Refresh Interval: 앱이 열려 있는 동안 OpenTubeX가 RSS 피드를 자동으로 새로 고치는 빈도입니다.
     Faster Subscription Refresh: "먼저 각 채널의 RSS 피드를 확인하고 새 업로드가 있는 채널의 동영상, Shorts, 라이브 스트림만 불러옵니다. 자동 새로 고침은 지난 10분 이내에 불러온 채널도 건너뜁니다. 새 업로드가 없는 채널은 조회수, 삭제된 동영상, 변경된 제목이 몇 시간마다만 업데이트되며, RSS 피드가 늦어지면 새 업로드가 늦게 표시될 수 있습니다. Invidious API에서는 사용할 수 없습니다."
     Show Collaborations From Other Channels: "구독한 채널이 해당 동영상을 업로드한 다른 채널과 함께 만든 동영상도 표시합니다. YouTube는 이러한 동영상을 채널의 홈 탭에만 표시하므로 동영상을 새로고침할 때 최대 몇 개 채널만 확인하며, 새 콜라보가 표시되기까지 하루 이상 걸릴 수 있습니다. 그곳에 표시되는 최신 콜라보만 찾을 수 있고, 일부 채널은 아무것도 표시하지 않으며, 게시 날짜는 대략적입니다. Invidious API에서는 사용할 수 없습니다."

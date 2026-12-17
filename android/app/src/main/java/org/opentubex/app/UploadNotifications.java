@@ -166,10 +166,13 @@ final class UploadNotifications {
         String title = (titles == null ? "{channel}" : titles.optString(type, "{channel}"))
             .replace("{channel}", name.isEmpty() ? channelId : name);
         boolean silent = isWithinQuietHours(configuration.optJSONObject("quietHours"), LocalTime.now());
-        // With both, the app keeps a history and shows notifications itself while visible.
-        boolean history = "both".equals(configuration.optString("mode", "both"));
+        // With both and in-app only, the app keeps a history and shows notifications itself while visible.
+        String mode = configuration.optString("mode", "both");
+        boolean history = "both".equals(mode) || "inApp".equals(mode);
+        boolean system = !"inApp".equals(mode);
         String thumbnail = thumbnailUrl(configuration, feedType, upload.getString("id"));
-        deliver(context, feedType, upload.getString("id"), upload.optBoolean("live"), title, body, thumbnail, history, silent);
+        deliver(context, feedType, upload.getString("id"), upload.optBoolean("live"), title, body, thumbnail, history,
+            system, silent);
     }
 
     /**
@@ -183,7 +186,7 @@ final class UploadNotifications {
      * and new items of RSS feeds, whose `feedType` is `rss` and whose ID is their link.
      */
     static synchronized void deliver(Context context, String feedType, String id, boolean live, String title,
-        String body, String thumbnail, boolean history, boolean silent) {
+        String body, String thumbnail, boolean history, boolean system, boolean silent) {
         if (isSuppressed(context, feedType, id)) return;
         boolean inApp = history && AppVisibility.isVisible();
         if (history) {
@@ -208,6 +211,8 @@ final class UploadNotifications {
             context.sendBroadcast(new Intent(ACTION_QUEUED).setPackage(context.getPackageName()));
             return;
         }
+        // In-app only leaves it to the history, which the app collects once visible.
+        if (!system) return;
         try {
             show(context, title, body, feedType, id, live, history, silent, thumbnail);
         } catch (RuntimeException error) {

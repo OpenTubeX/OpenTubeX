@@ -757,6 +757,7 @@ Settings:
     Notifications:
       Notifications: Notificações
       System and In-App: Sistema e no app
+      In-App Only: Somente no app
       System Only: Somente sistema
       Off: Desativadas
     Auto Load Next Page:
@@ -2921,7 +2922,7 @@ Tooltips:
     Remember Tab Navigation History: O histórico de navegação para trás e para a frente de cada guia é salvo e restaurado quando o OpenTubeX reinicia.
     Yattee Server: A instância do yattee-server da qual o OpenTubeX carrega vídeos, canais, playlists e resultados de pesquisa. O nome de usuário e a senha ficam armazenados apenas neste dispositivo.
     Proxy Videos Through Yattee Server: Retransmite os streams de vídeo e áudio pelo servidor. Mantenha esta opção ativada, a menos que o servidor use a mesma conexão de internet que você, pois o YouTube só envia streams para o endereço que os solicitou. As miniaturas são sempre carregadas diretamente do YouTube.
-    Notifications: Escolha como o OpenTubeX avisa você sobre transmissões ao vivo, novos envios e downloads automáticos. Com Sistema e no app, as notificações aparecem dentro do OpenTubeX enquanto você o usa e como notificações do sistema caso contrário, e o sino as guarda. Desativadas também oculta as opções de notificação.
+    Notifications: Escolha como o OpenTubeX avisa você sobre transmissões ao vivo, novos envios e downloads automáticos. Com Sistema e no app, as notificações aparecem dentro do OpenTubeX enquanto você o usa e como notificações do sistema caso contrário, e o sino as guarda. Com Somente no app, elas aparecem só dentro do OpenTubeX, e o sino guarda as que você perdeu. Desativadas também oculta as opções de notificação.
     Ignore System Haptics Setting: Vibrar ao tocar e manter pressionado e nos gestos, mesmo quando o feedback por toque estiver desativado nas configurações do Android.
     Share Menu Playlist: O item de playlist do menu de compartilhamento do sistema salva os vídeos nesta playlist.
     Content Language: "O idioma que o YouTube usa para títulos e descrições traduzidos, datas e contagens. Apenas API local."
@@ -3012,7 +3013,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Mantém as próximas emissões ao vivo e estreias no início do feed de inscrições. Quando esta opção está desativada, permanecem na posição em que foram anunciadas até começarem. Depois de desativar, atualize uma vez o feed de inscrições parcarregando as datas de anúncio das entradas agendadas existentes.
     Auto Refresh Interval: "A frequência com que o OpenTubeX atualiza automaticamente o feed de inscrições enquanto o aplicativo está aberto. No Android, um intervalo diferente de zero também atualiza o feed enquanto o aplicativo está fechado."
     Refresh Subscriptions While App Is Closed: "Atualiza os feeds em segundo plano. No computador, o OpenTubeX permanece na bandeja do sistema até você sair; no Android, o sistema decide quando."
-    Notify About New Uploads: Mostra notificações do sistema neste dispositivo para os canais cujas notificações você ativou nas configurações de inscrição deles. O OpenTubeX verifica se há conteúdo novo quando as inscrições são atualizadas, então escolha um intervalo de atualização automática. Para receber notificações com o aplicativo fechado, ative também a atualização com o aplicativo fechado.
+    Notify About New Uploads: Mostra notificações neste dispositivo para os canais cujas notificações você ativou nas configurações de inscrição deles. O OpenTubeX verifica se há conteúdo novo quando as inscrições são atualizadas, então escolha um intervalo de atualização automática. Para receber notificações com o aplicativo fechado, ative também a atualização com o aplicativo fechado.
     RSS Feeds Auto Refresh Interval: Com que frequência o OpenTubeX atualiza automaticamente seus feeds RSS enquanto o aplicativo está aberto.
     Faster Subscription Refresh: "Primeiro verifica o feed RSS de cada canal e só carrega os vídeos, Shorts e transmissões ao vivo dos canais com novos envios. As atualizações automáticas também ignoram canais carregados nos últimos 10 minutos. Em canais sem novos envios, visualizações, vídeos removidos e títulos alterados só são atualizados a cada poucas horas, e novos envios podem aparecer mais tarde quando o feed RSS está atrasado. Indisponível com a API do Invidious."
     Show Collaborations From Other Channels: "Também mostra vídeos que os canais em que você está inscrito fizeram junto com outro canal que os enviou. O YouTube só os lista na guia Início de um canal, então uma atualização de vídeos verifica no máximo alguns canais, e as novas podem levar um dia ou mais para aparecer. Só são encontradas as colaborações mais recentes mostradas ali, alguns canais não mostram nenhuma e as datas de publicação são aproximadas. Não disponível com a API do Invidious."

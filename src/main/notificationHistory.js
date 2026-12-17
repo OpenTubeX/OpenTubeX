@@ -12,6 +12,7 @@ import {
   recordNotificationDismissals,
   removeNotificationHistoryEntry
 } from '../notificationHistory.js'
+import { showsInAppNotifications, showsSystemNotifications } from '../notificationModes.js'
 import { readJsonState } from './readJsonState.js'
 import { createSerialQueue } from '../serialQueue.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
@@ -208,12 +209,14 @@ export function createSystemNotificationLinks(markRead, platform = process.platf
 }
 
 /**
- * @typedef {'both' | 'system' | 'off'} NotificationMode
+ * @typedef {import('../notificationModes.js').NotificationMode} NotificationMode
  */
 
 /**
  * Decides how each notification reaches the user. With both, a focused app
  * window shows it in the app instead of the system, and the bell keeps it.
+ * In-app only also keeps it in the bell, and shows it in a focused window, or
+ * else in a visible one, as the system shows nothing.
  * Notifications other devices dismissed stay silent.
  * @template Window
  * @template {LinkedNotification} SystemNotification
@@ -221,11 +224,12 @@ export function createSystemNotificationLinks(markRead, platform = process.platf
  *   history: Pick<ReturnType<typeof createNotificationHistory>, 'add' | 'list'>,
  *   getMode: () => NotificationMode,
  *   getForegroundWindow: () => Window | null,
+ *   getVisibleWindow?: () => Window | null,
  *   showInApp: (window: Window, entry: NotificationHistoryEntry) => void,
  *   link?: (entry: NotificationHistoryEntry, notification: SystemNotification) => void
  * }} options
  */
-export function createNotifier({ history, getMode, getForegroundWindow, showInApp, link }) {
+export function createNotifier({ history, getMode, getForegroundWindow, getVisibleWindow, showInApp, link }) {
   /**
    * @param {{ title: string, body: string, thumbnail?: string, createdAt?: number, target: import('../notificationHistory.js').NotificationHistoryTarget | null, showSystemNotification: (isWanted: () => boolean) => void | SystemNotification | Promise<void | SystemNotification> }} notification
    */
@@ -234,20 +238,22 @@ export function createNotifier({ history, getMode, getForegroundWindow, showInAp
     if (mode === 'off') return
     /** @type {NotificationHistoryEntry | null | undefined} */
     let entry
-    if (mode === 'both' && target) {
+    if (showsInAppNotifications(mode) && target) {
       entry = await history.add({ title, body, thumbnail, createdAt, ...target })
       if (entry === null || entry?.read) return
       // The mode may have changed while the entry was saved.
       const currentMode = getMode()
-      if (currentMode === 'off') return
-      const window = currentMode === 'both' && entry && getForegroundWindow()
+      const window = showsInAppNotifications(currentMode) && entry &&
+        (getForegroundWindow() ?? (showsSystemNotifications(currentMode) ? null : getVisibleWindow?.() ?? null))
       if (window && entry) {
         showInApp(window, entry)
         return
       }
     }
+    // Without a window in use, in-app only leaves the notification to the bell.
+    if (!showsSystemNotifications(getMode())) return
     // Called again once a thumbnail loaded, as the mode may have changed meanwhile
-    const notification = await showSystemNotification(() => getMode() !== 'off')
+    const notification = await showSystemNotification(() => showsSystemNotifications(getMode()))
     if (!entry || !notification || !link) return
     // The entry may have been read or removed while its thumbnail loaded.
     const current = (await history.list()).find(item => item.id === entry.id)

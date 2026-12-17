@@ -1,6 +1,7 @@
 import { registerPluginOnce } from './capacitorPlugins.js'
 import { isAppHidden } from './appVisibility.js'
 import { withTimeoutFallback } from '../../sharedUtils.js'
+import { showsInAppNotifications, showsSystemNotifications } from '../../notificationModes.js'
 
 // Android freezes a hidden app. While a hold is active, the native side keeps
 // the app and its WebView running so a sync or RSS refresh can finish out of view.
@@ -139,8 +140,8 @@ export function syncBeforeAndroidNotifications() {
 }
 
 /**
- * Shows a notification that a check found, or leaves it to the visible app.
- * With `history`, the app adds it to its notification history.
+ * Shows a notification that a check found, or leaves it to the visible app,
+ * as the notification mode says. With a history, the app adds it there.
  * @param {{
  *   feedType: 'twitch' | 'comment-reply' | 'comment-heart' | 'comment-like' | 'rss',
  *   id: string,
@@ -149,14 +150,20 @@ export function syncBeforeAndroidNotifications() {
  *   thumbnail?: string | null,
  *   live?: boolean,
  *   silent?: () => boolean,
- *   history: boolean
- * }} notification `silent` tells whether it is quiet time, which can begin
- * during the sync, when it is shown
+ *   mode: () => import('../../notificationModes.js').NotificationMode
+ * }} notification `silent` tells whether it is quiet time and `mode` the
+ * notification mode, which can both change during the sync, when it is shown
  */
-export async function deliverAndroidNotification({ silent, ...notification }) {
+export async function deliverAndroidNotification({ silent, mode, ...notification }) {
   // The visible app is kept current by the live sync.
   if (isAndroidBackgroundRenderer || isAppHidden()) await syncBeforeAndroidNotifications()
-  await BackgroundSync.deliverNotification({ ...notification, silent: silent?.() === true })
+  const current = mode()
+  await BackgroundSync.deliverNotification({
+    ...notification,
+    silent: silent?.() === true,
+    history: showsInAppNotifications(current),
+    system: showsSystemNotifications(current)
+  })
 }
 
 /**

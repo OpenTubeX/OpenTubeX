@@ -826,6 +826,7 @@ Settings:
     Notifications:
       Notifications: Bildirişlər
       System and In-App: Sistem və tətbiqdaxili
+      In-App Only: Yalnız tətbiqdaxili
       System Only: Yalnız sistem
       Off: Söndürülüb
     Auto Load Next Page:
@@ -2999,7 +3000,7 @@ Tooltips:
     Remember Tab Navigation History: Hər vərəqnin geri və irəli keçid tarixçəsi saxlanır və OpenTubeX yenidən başladıqda bərpa olunur.
     Yattee Server: OpenTubeX-un videoları, kanalları, pleylistləri və axtarış nəticələrini yüklədiyi yattee-server instansiyası. İstifadəçi adı və parol yalnız bu cihazda saxlanılır.
     Proxy Videos Through Yattee Server: Video və audio axınlarını server vasitəsilə ötürür. Server sizinlə eyni internet bağlantısından istifadə etmirsə, bunu aktiv saxlayın, çünki YouTube axınları yalnız onları sorğulayan ünvana təqdim edir. Miniatürlər həmişə birbaşa YouTube-dan yüklənir.
-    Notifications: OpenTubeX-in sizi canlı yayımlar, yeni yükləmələr və avtomatik endirmələr barədə necə xəbərdar edəcəyini seçin. Sistem və tətbiqdaxili seçimində bildirişlər OpenTubeX-dən istifadə edərkən tətbiqin içində, əks halda sistem bildirişi kimi görünür və zəng onları saxlayır. Söndürülüb seçimi bildiriş seçimlərini də gizlədir.
+    Notifications: OpenTubeX-in sizi canlı yayımlar, yeni yükləmələr və avtomatik endirmələr barədə necə xəbərdar edəcəyini seçin. Sistem və tətbiqdaxili seçimində bildirişlər OpenTubeX-dən istifadə edərkən tətbiqin içində, əks halda sistem bildirişi kimi görünür və zəng onları saxlayır. Yalnız tətbiqdaxili seçimində bildirişlər yalnız OpenTubeX-in içində görünür və zəng buraxdıqlarınızı saxlayır. Söndürülüb seçimi bildiriş seçimlərini də gizlədir.
     Ignore System Haptics Setting: Android ayarlarında toxunma rəyi söndürülsə belə, uzun basma və jestlərdə titrə.
     Share Menu Playlist: Sistemin paylaşma menyusundakı pleylist elementi videoları bu pleylistə saxlayır.
     Content Language: "YouTube-un tərcümə olunmuş başlıqlar və təsvirlər, tarixlər və saylar üçün istifadə etdiyi dil. Yalnız yerli API."
@@ -3090,7 +3091,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Gələcək canlı yayımları və premyeraları abunəlik axınının yuxarısında saxlayır. Bağlandıqda, onlar başlayana qədər elan edildikləri mövqedə qalırlar. Mövcud planlaşdırılmış elementlərin elan tarixlərini almaq üçün bağladıqdan sonra abunəlik axınını bir dəfə yeniləyin.
     Auto Refresh Interval: Tətbiq açıq olduqda OpenTubeX-in abunəlik axınınızı hansı tezliklə avtomatik yeniləyəcəyi. Android-də sıfırdan fərqli aralıq tətbiq bağlı olduqda da axını yeniləyir.
     Refresh Subscriptions While App Is Closed: "Lentləri arxa planda yeniləyir. Masaüstündə OpenTubeX çıxana qədər sistem treyində qalır; Android-də isə vaxtı sistem müəyyən edir."
-    Notify About New Uploads: Abunəlik ayarlarında bildirişlərini aktiv etdiyiniz kanallar üçün bu cihazda sistem bildirişləri göstərir. OpenTubeX yeni məzmunu abunəliklər yeniləndikdə yoxlayır, buna görə avtomatik yeniləmə aralığı seçin. Tətbiq bağlı olarkən bildiriş almaq üçün tətbiq bağlı olarkən yeniləməni də aktiv edin.
+    Notify About New Uploads: Abunəlik ayarlarında bildirişlərini aktiv etdiyiniz kanallar üçün bu cihazda bildirişlər göstərir. OpenTubeX yeni məzmunu abunəliklər yeniləndikdə yoxlayır, buna görə avtomatik yeniləmə aralığı seçin. Tətbiq bağlı olarkən bildiriş almaq üçün tətbiq bağlı olarkən yeniləməni də aktiv edin.
     RSS Feeds Auto Refresh Interval: Tətbiq açıq olarkən OpenTubeX-in RSS axınlarınızı nə qədər tez-tez avtomatik yenilədiyi.
     Faster Subscription Refresh: "Əvvəlcə hər kanalın RSS lentini yoxlayır və yalnız yeni yükləmələri olan kanalların videolarını, Shorts-larını və canlı yayımlarını yükləyir. Avtomatik yeniləmələr son 10 dəqiqədə yüklənmiş kanalları da ötürür. Yeni yükləməsi olmayan kanallarda baxış sayları, silinmiş videolar və dəyişdirilmiş başlıqlar yalnız bir neçə saatdan bir yenilənir və RSS lenti geri qaldıqda yeni yükləmələr daha gec görünə bilər. Invidious API ilə əlçatan deyil."
     Show Collaborations From Other Channels: "Abunə olduğunuz kanalların onları yükləyən başqa kanalla birlikdə hazırladığı videoları da göstərir. YouTube bunları yalnız kanalın Əsas səhifə tabında göstərir, buna görə video yeniləməsi ən çoxu bir neçə kanalı yoxlayır və yeniləri görünmək üçün bir gün və ya daha çox çəkə bilər. Yalnız orada göstərilən ən son əməkdaşlıqlar tapılır, bəzi kanallar heç birini göstərmir və onların dərc tarixləri təxminidir. Invidious API ilə mövcud deyil."

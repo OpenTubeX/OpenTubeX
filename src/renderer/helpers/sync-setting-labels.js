@@ -646,7 +646,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
   playlistViewType: { grid: `${general}Video View Type.Grid`, fullWidth: `${general}Video View Type.Full Width`, list: `${general}Video View Type.List` },
   navigationBarLabels: { all: `${general}Navigation.All Labels`, active: `${general}Navigation.Current Page Label`, none: `${general}Navigation.No Labels` },
   phoneHistoryButtons: { none: `${general}Navigation.Phone History Buttons.Hidden`, forward: `${general}Navigation.Phone History Buttons.Forward Only`, both: `${general}Navigation.Phone History Buttons.Back and Forward` },
-  notificationMode: { both: `${general}Notifications.System and In-App`, system: `${general}Notifications.System Only`, off: `${general}Notifications.Off` },
+  notificationMode: { both: `${general}Notifications.System and In-App`, inApp: `${general}Notifications.In-App Only`, system: `${general}Notifications.System Only`, off: `${general}Notifications.Off` },
   reducedMotion: { system: `${general}Reduced Motion.System`, on: `${general}Reduced Motion.Force On`, off: `${general}Reduced Motion.Force Off` },
   screenshotMode: { prompt_folder: `${player}Screenshot.Modes.Ask Path`, default_folder: `${player}Screenshot.Modes.Save To Folder`, clipboard: `${player}Screenshot.Modes.Clipboard` },
   searchMinimumViews: { 0: 'Global.Off' },

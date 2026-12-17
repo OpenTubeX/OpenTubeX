@@ -243,10 +243,13 @@ test('the mode decides between the system, the app, and the bell', async () => {
   let systemShown = 0
   let mode = 'both'
   let foreground = null
+  // A window on screen without focus, which only in-app only uses.
+  let visible = 'visible'
   const notify = createNotifier({
     history: { add: async entry => { added.push(entry); return { ...entry, id: String(added.length), createdAt: 0, read: false } } },
     getMode: () => mode,
     getForegroundWindow: () => foreground,
+    getVisibleWindow: () => visible,
     showInApp: (window, entry) => inApp.push([window, entry.title])
   })
   const notification = title => ({
@@ -275,11 +278,22 @@ test('the mode decides between the system, the app, and the bell', async () => {
   assert.equal(added.length, 2)
   assert.equal(inApp.length, 1)
 
+  // In-app only shows it in a focused window, else in a visible one, and otherwise leaves it to the bell.
+  mode = 'inApp'
+  await notify(notification('In app'))
+  foreground = null
+  await notify(notification('Unfocused'))
+  visible = null
+  await notify(notification('Missed'))
+  assert.equal(systemShown, 2)
+  assert.deepEqual(inApp, [['window', 'Foreground'], ['window', 'In app'], ['visible', 'Unfocused']])
+  assert.deepEqual(added.map(entry => entry.title), ['Background', 'Foreground', 'In app', 'Unfocused', 'Missed'])
+
   mode = 'off'
   await notify(notification('Off'))
   assert.equal(systemShown, 2)
-  assert.equal(added.length, 2)
-  assert.equal(inApp.length, 1)
+  assert.equal(added.length, 5)
+  assert.equal(inApp.length, 3)
 })
 
 test('a window that loses focus while the bell saves gets a system notification instead', async () => {

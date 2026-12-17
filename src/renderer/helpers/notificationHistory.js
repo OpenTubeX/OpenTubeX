@@ -1,4 +1,5 @@
 import { getUploadTarget, isNotificationAboutRoute } from '../../notificationHistory'
+import { showsInAppNotifications } from '../../notificationModes'
 import { parseTwitchChannelLogin } from '../../twitchUrls'
 import { isAndroidBackgroundRenderer } from './androidBackgroundSync'
 import { takeAndroidUploadNotifications } from './androidSubscriptionRefresh'
@@ -90,7 +91,7 @@ export function getNotificationTabTitle(entry) {
  */
 export function recordNotification(notification) {
   // Android's hidden renderer cannot update the app's bell.
-  if (!supportsNotificationHistory || isAndroidBackgroundRenderer || store.getters.getNotificationMode !== 'both') return
+  if (!supportsNotificationHistory || isAndroidBackgroundRenderer || !showsInAppNotifications(store.getters.getNotificationMode)) return
   Promise.resolve(notificationHistory.record(notification))
     .catch(error => console.error('Failed to record a notification', error))
 }
@@ -264,7 +265,7 @@ async function collectOnce() {
   const handled = dismissed.flatMap(({ feedType, id, live }) => getUploadTarget(feedType, id, live === true) ?? [])
   if (handled.length > 0) capacitorNotificationHistory.markTargetsRead(handled)
   // Notifications may have changed mode while Android handed the uploads over.
-  if (store.getters.getNotificationMode !== 'both') return
+  if (!showsInAppNotifications(store.getters.getNotificationMode)) return
   for (const entry of entries) {
     // Read entries were dismissed on another device.
     if (!entry.read && inApp.has(`${entry.path} ${entry.createdAt}`)) showInAppNotification(entry)

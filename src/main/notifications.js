@@ -12,10 +12,9 @@ import { loadNotificationImage, setNotificationImagesAllowed } from './notificat
 import { createAppRouteUrl } from './openUrl'
 import { TabManager } from './tabs/TabManager'
 import { isOpenTubeXUrl } from './utils'
+import { NOTIFICATION_MODES, showsInAppNotifications } from '../notificationModes'
 import { setAutomaticDownloadNotifier } from './ytDlpAutomaticDownloads'
 import { setEndedDownloadListener, setFinishedDownloadListener } from './ytDlp'
-
-const NOTIFICATION_MODES = ['both', 'system', 'off']
 
 /**
  * The notification history behind the bell, and the system notifications
@@ -59,6 +58,10 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl }) {
       const window = BrowserWindow.getFocusedWindow()
       return window && !window.isDestroyed() && isOpenTubeXUrl(window.webContents.getURL()) ? window : null
     },
+    // In-app only shows notifications in a window on screen, such as one on another display.
+    getVisibleWindow: () => BrowserWindow.getAllWindows().find(window => (
+      !window.isDestroyed() && window.isVisible() && !window.isMinimized() && isOpenTubeXUrl(window.webContents.getURL())
+    )) ?? null,
     showInApp: (window, entry) => window.webContents.send(IpcChannels.NOTIFICATION_SHOW_IN_APP, entry),
     link: systemNotificationLinks.link
   })
@@ -74,7 +77,7 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl }) {
   setFinishedDownloadListener(async download => {
     const t = await getMainTranslator()
     // The mode can change while the translations load.
-    if (notificationMode !== 'both') return
+    if (!showsInAppNotifications(notificationMode)) return
     const completed = download.status === 'completed'
     const notification = parseRecordedNotification({
       ...getDownloadTarget(completed ? 'completed' : 'failed', download.videoId, download.id, download.mode),
@@ -99,7 +102,7 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl }) {
   handleTrusted(IpcChannels.NOTIFICATION_RECORD, (_event, value) => {
     const notification = parseRecordedNotification(value)
     // Like system notifications, the bell only keeps them while it shows.
-    if (notification && notificationMode === 'both') return notificationHistory.record(notification)
+    if (notification && showsInAppNotifications(notificationMode)) return notificationHistory.record(notification)
   })
   handleTrusted(IpcChannels.NOTIFICATION_COMMENT, (_event, notification) => {
     const target = getCommentNotificationTarget(notification?.kind, notification?.videoId, notification?.commentId, notification?.likes)
