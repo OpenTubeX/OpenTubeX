@@ -42,6 +42,7 @@ public class AndroidMediaSessionService extends Service {
     private static final long PAUSED_WAKE_LOCK_GRACE_MS = 15_000;
 
     private PowerManager.WakeLock playbackWakeLock;
+    private static volatile AndroidMediaSessionService running;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final AndroidMediaArtwork artworkLoader = new AndroidMediaArtwork(mainHandler::post);
     private final Runnable releasePlaybackWakeLock = () -> {
@@ -60,6 +61,7 @@ public class AndroidMediaSessionService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        running = this;
         OpenTubeXNotificationChannels.createAll(this);
         mediaSession = new MediaSession(this, "OpenTubeX");
         mediaSession.setFlags(
@@ -279,6 +281,16 @@ public class AndroidMediaSessionService extends Service {
             artwork = loaded;
             if (currentState != null) applyState(currentState);
         });
+    }
+
+    /** Rebuilds the notification and media controls after the app's language changed. */
+    static void onLocaleChanged() {
+        AndroidMediaSessionService service = running;
+        if (service == null || service.currentState == null) return;
+        // The renderer skips unchanged states, and these caches skip unchanged controls.
+        service.notificationSignature = "";
+        service.pictureInPictureActions = new ArrayList<>();
+        service.applyState(service.currentState);
     }
 
     /**
@@ -541,6 +553,7 @@ public class AndroidMediaSessionService extends Service {
 
     @Override
     public void onDestroy() {
+        running = null;
         currentState = null;
         SubscriptionRefreshWebView.setPlaybackActive(false);
         artworkUrl = "";

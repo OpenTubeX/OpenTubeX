@@ -6,7 +6,9 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Build;
+import android.os.Handler;
 import android.os.LocaleList;
+import android.os.Looper;
 
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
@@ -33,6 +35,7 @@ final class AppLocale {
     private static String shownTags;
     /** Counts queued refreshes; only the latest saves the shown language. */
     private static volatile int queuedRefreshes;
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
     /** Runs one refresh at a time, so an older one cannot redraw last. */
     private static final ExecutorService REFRESH =
         Executors.newSingleThreadExecutor(runnable -> new Thread(runnable, "otx-app-locale"));
@@ -108,6 +111,13 @@ final class AppLocale {
         String tags = shownTags(application);
         if (tags.equals(shownTags)) return;
         shownTags = tags;
+        // Running services keep their notifications until they rebuild them.
+        // Posted so they read resources that the configuration change updated.
+        MAIN.post(() -> {
+            AndroidMediaSessionService.onLocaleChanged();
+            CastService.onLocaleChanged();
+            DlnaCastService.onLocaleChanged();
+        });
         int refresh = ++queuedRefreshes;
         REFRESH.execute(() -> {
             // The language may have changed again since this refresh was queued.

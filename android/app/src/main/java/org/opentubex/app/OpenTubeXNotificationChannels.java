@@ -95,7 +95,8 @@ final class OpenTubeXNotificationChannels {
         };
     }
 
-    static void createAll(Context base) {
+    /** Synchronized so a caller that read an older language cannot publish its names last. */
+    static synchronized void createAll(Context base) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         Context context = AppLocale.localize(base);
 
