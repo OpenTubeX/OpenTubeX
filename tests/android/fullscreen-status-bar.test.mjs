@@ -164,9 +164,10 @@ test('fullscreen hides the status bar again after closing the notification shade
     // a swipe revealed, which a busy emulator delays by seconds. SystemUI
     // collapses the shade when the status bar hides, so an expansion sent
     // before that lands is dropped. Wait until SystemUI has the bar state the
-    // controls ask for, unless the shade holds the focus.
+    // controls ask for, unless the shade is open. A closed shade can keep the
+    // focus for a moment after the swipes and then hand it back to the app.
     const statusBarMatchesControls = async () => {
-      if (!focusedWindow()?.includes('org.opentubex.app.dev')) return true
+      if (!focusedWindow()?.includes('org.opentubex.app.dev')) return shadeSettled(true)
       const expected = await controls.getAttribute('shown') === 'true' ? 'WINDOW_STATE_SHOWING' : 'WINDOW_STATE_HIDDEN'
       shadeSettled()
       return statusBarState() === expected && [undefined, expected].includes(lastShade.mStatusBarWindowState)
