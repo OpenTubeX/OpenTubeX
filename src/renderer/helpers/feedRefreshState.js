@@ -55,7 +55,7 @@ export function createCrossWindowRefresh(name) {
   const lockPrefix = `opentubex-${name}-refresh:`
   // Not a refresh lock, as it doesn't start with the prefix
   const checkLockName = `opentubex-${name}-refresh-check`
-  // Held by a window whose refresh was canceled, and named after when that happened
+  // Held by the windows that canceled the refreshes or whose refresh was canceled, and named after when that happened
   const cancelMarkPrefix = `opentubex-${name}-refresh-canceled:`
   const refreshingHere = shallowRef(false)
   /** When this or another window last canceled the refreshes, as far as this one knows */
@@ -106,19 +106,21 @@ export function createCrossWindowRefresh(name) {
   }
 
   /**
-   * Holds a lock that tells the other windows when the refresh was canceled,
-   * then calls `release`, which ends the refresh for them. The message about
-   * the cancel can reach them after they see its lock released.
+   * Holds a lock that tells the other windows when the refreshes were
+   * canceled, as the message about it can reach them after a refresh ended,
+   * then calls `then`. A canceled refresh releases its own lock there, which
+   * ends it for the other windows.
    * @param {number} at
-   * @param {() => void} release
+   * @param {() => void} [then]
    */
-  function markCanceled(at, release) {
+  function markCanceled(at, then = () => {}) {
     // A check that an older cancel skips skips for the newest one too
     const releasePrevious = releaseCancelMark
     const held = new Promise((resolve) => { releaseCancelMark = () => resolve(undefined) })
-    navigator.locks.request(cancelMarkPrefix + at, () => {
+    // Shared, as the canceling and the canceled window mark the same cancel
+    navigator.locks.request(cancelMarkPrefix + at, { mode: 'shared' }, () => {
       releasePrevious()
-      release()
+      then()
       return held
     })
   }
@@ -322,6 +324,8 @@ export function createCrossWindowRefresh(name) {
       const at = now()
       lastCancel.value = Math.max(lastCancel.value, at)
       if (active) cancelRun(active, at)
+      // Also for the refreshes of other windows that end before the message reaches them
+      if (channel) markCanceled(at)
       channel?.postMessage({ type: 'cancel', at, lockNames: [...otherWindowRefreshes.value] })
     }
   }

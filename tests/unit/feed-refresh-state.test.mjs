@@ -244,3 +244,19 @@ test('a cancel stops what refreshes that started before it left, also those the 
   assert.equal(laterChecked, true)
   deliver()
 })
+
+test('a cancel stops what a refresh it targeted left, also when that refresh ended before it heard of the cancel', async () => {
+  const refreshing = await openWindow('ended-refreshing')
+  const canceling = await openWindow('ended-canceling')
+  const refresh = refreshing.start()
+  await until(() => canceling.refreshing.value)
+
+  const deliver = holdMessages('ended-refreshing')
+  canceling.cancel()
+  assert.equal(refresh.signal.aborted, false)
+  refresh.end()
+  let checked = false
+  await refresh.checkWhenIdle(() => { checked = true })
+  assert.equal(checked, false)
+  deliver()
+})
