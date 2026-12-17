@@ -286,6 +286,9 @@ importers:
       '@material/material-color-utilities':
         specifier: ^0.4.0
         version: 0.4.0(patch_hash=b1ce5dea9a31733ac3ddd4b236a80185e050df5f98e48bb7fd93f8ccf3f58378)
+      '@noble/hashes':
+        specifier: ^2.5.0
+        version: 2.5.0
       '@oddbird/popover-polyfill':
         specifier: ^0.7.3
         version: 0.7.3

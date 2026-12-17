@@ -86,7 +86,7 @@ function loadCreatorAvatarLookup() {
 }
 
 /** The lookup for YouTube media, whose creators other platforms don't know */
-const NO_CREATOR_LOOKUP = { getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }
+const NO_CREATOR_LOOKUP = { completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }
 
 const capacitor = {
   isBundledIosRuntime: !!process.env.IS_IOS,
@@ -246,7 +246,7 @@ const capacitor = {
         : isRateLimitedExtraction(String(result?.message ?? ''), null))
       const extractPlaybackInfo = () => extractWithRateLimitFallback(extractWithClients, isYouTubeVideo ? playbackClientArguments(useAuthentication, preferHls) : [], isRateLimited)
       const [extraction, binaries] = await Promise.all([extractPlaybackInfo(), native.info()])
-      const info = extraction.result
+      let info = extraction.result
       rateLimitFallback = extraction.rateLimitFallback
       const playbackCaptions = mapPlaybackCaptions(info.requested_subtitles, info.subtitles, !isYouTubeVideo, isYouTubeVideo ? getOriginalAudioLanguage(info.formats) : null)
       let formats = Array.isArray(info.formats) ? info.formats : []
@@ -292,7 +292,8 @@ const capacitor = {
       // Like on desktop, creators of other sites get their profile link and
       // avatar, which load the modules of the platforms that look them up.
       // YouTube's metadata links its channels already.
-      const { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } = isYouTubeVideo ? NO_CREATOR_LOOKUP : await loadCreatorAvatarLookup()
+      const { completeYtDlpCreator, getCreatorUrl, resolveYtDlpCreatorAvatarUrl } = isYouTubeVideo ? NO_CREATOR_LOOKUP : await loadCreatorAvatarLookup()
+      info = await completeYtDlpCreator(info, appFetch)
       const creatorAvatarUrl = await resolveYtDlpCreatorAvatarUrl(info, appFetch)
       return {
         version: binaries.ytDlp.version,

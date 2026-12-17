@@ -1,7 +1,7 @@
 import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../historyRepair'
 import { YT_DLP_UTF8_OUTPUT_ARGUMENTS, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackFormat, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapExternalPlaybackMetadata, getExternalStreamRequests, toReusableStreamRequests } from '../ytDlpMetadata'
-import { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from './ytDlpCreatorAvatar'
+import { completeYtDlpCreator, getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from './ytDlpCreatorAvatar'
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
@@ -433,6 +433,7 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
     }
   }
   const { captions, captionTranslations } = mapPlaybackCaptions(info.requested_subtitles, info.subtitles, !isYouTubeVideo, isYouTubeVideo ? getOriginalAudioLanguage(info.formats) : null)
+  if (!isYouTubeVideo) info = await completeYtDlpCreator(info, (url, options) => net.fetch(url, options))
   const creatorAvatarUrl = isYouTubeVideo
     ? null
     : await resolveYtDlpCreatorAvatarUrl(info, (url, options) => net.fetch(url, options))

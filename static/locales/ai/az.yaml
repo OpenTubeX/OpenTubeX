@@ -329,7 +329,7 @@ Subscriptions:
     Platform: Platforma
     All Platforms: Bütün platformalar
     Followed Channels: Digər platformalarda izlənilən kanallar
-    Description: Abunəliklərinizin Platformalar tabında yükləmələrini görmək üçün Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion və media.ccc.de platformalarındakı kanalları izləyin. Kanalları axtarışla tapın və ya səhifələrinin ünvanı ilə əlavə edin. Onların mediası yt-dlp ilə oynadılır.
+    Description: Abunəliklərinizin Platformalar tabında yükləmələrini görmək üçün Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili və media.ccc.de platformalarındakı kanalları izləyin. Kanalları axtarışla tapın və ya səhifələrinin ünvanı ilə əlavə edin. Onların mediası yt-dlp ilə oynadılır.
     Platform Description: Abunəliklərinizin Platformalar tabında yükləmələrini görmək üçün {platform} platformasındakı kanalları izləyin. Kanalları axtarışla tapın və ya səhifələrinin ünvanı ilə əlavə edin. Onların mediası yt-dlp ilə oynadılır.
     Add Channel: Kanal əlavə et
     Search Or Paste Channel: Axtarın və ya kanal ünvanını yapışdırın

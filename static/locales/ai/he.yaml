@@ -331,7 +331,7 @@ Subscriptions:
     Platform: פלטפורמה
     All Platforms: כל הפלטפורמות
     Followed Channels: ערוצים במעקב בפלטפורמות אחרות
-    Description: אפשר לעקוב אחר ערוצים ב־Twitch, ב־SoundCloud, ב־PeerTube, ב־Rumble, ב־Odysee, ב־Dailymotion וב־media.ccc.de כדי לראות את ההעלאות שלהם בלשונית פלטפורמות שבמינויים. אפשר למצוא ערוצים בחיפוש, או להוסיף אותם לפי כתובת הדף שלהם. המדיה שלהם מתנגנת באמצעות yt-dlp.
+    Description: אפשר לעקוב אחר ערוצים ב־Twitch, ב־SoundCloud, ב־PeerTube, ב־Rumble, ב־Odysee, ב־Dailymotion, ב־Bilibili וב־media.ccc.de כדי לראות את ההעלאות שלהם בלשונית פלטפורמות שבמינויים. אפשר למצוא ערוצים בחיפוש, או להוסיף אותם לפי כתובת הדף שלהם. המדיה שלהם מתנגנת באמצעות yt-dlp.
     Platform Description: אפשר לעקוב אחר ערוצים ב־{platform} כדי לראות את ההעלאות שלהם בלשונית פלטפורמות שבמינויים. אפשר למצוא ערוצים בחיפוש, או להוסיף אותם לפי כתובת הדף שלהם. המדיה שלהם מתנגנת באמצעות yt-dlp.
     Add Channel: הוספת ערוץ
     Search Or Paste Channel: חפשו או הדביקו כתובת של ערוץ

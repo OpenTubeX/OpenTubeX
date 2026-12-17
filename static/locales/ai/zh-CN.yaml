@@ -329,7 +329,7 @@ Subscriptions:
     Platform: 平台
     All Platforms: 所有平台
     Followed Channels: 在其他平台上关注的频道
-    Description: 关注 Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion 和 media.ccc.de 上的频道，即可在订阅的“平台”标签页中查看其上传内容。可通过搜索查找频道，也可通过频道页面的地址添加。其媒体使用 yt-dlp 播放。
+    Description: 关注 Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion、Bilibili 和 media.ccc.de 上的频道，即可在订阅的“平台”标签页中查看其上传内容。可通过搜索查找频道，也可通过频道页面的地址添加。其媒体使用 yt-dlp 播放。
     Platform Description: 关注 {platform} 上的频道，即可在订阅的“平台”标签页中查看其上传内容。可通过搜索查找频道，也可通过频道页面的地址添加。其媒体使用 yt-dlp 播放。
     Add Channel: 添加频道
     Search Or Paste Channel: 搜索或粘贴频道地址

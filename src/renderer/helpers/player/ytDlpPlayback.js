@@ -1596,7 +1596,29 @@ async function registerCachedSourceMedia(source) {
   }
 }
 
-/** youtubei.js writes NaN for yt-dlp audio formats without a sample rate, which ExoPlayer rejects. */
-async function createDashManifest(...args) {
-  return (await FormatUtils.toDash(...args)).replaceAll(' audioSamplingRate="NaN"', '')
+/**
+ * youtubei.js writes NaN for yt-dlp audio formats without a sample rate, which ExoPlayer rejects.
+ * It also adds YouTube's cpn parameter to every stream URL and encodes their queries again.
+ * The streams of other platforms keep the URLs that yt-dlp returned, which their headers are registered for.
+ * @param {{ adaptive_formats: { url?: string }[] }} streamingData
+ * @param {boolean} [isPostLiveDvr]
+ * @param {((url: URL) => URL) | undefined} [urlTransformer]
+ * @param {...any} rest
+ */
+async function createDashManifest(streamingData, isPostLiveDvr, urlTransformer, ...rest) {
+  /** @type {Map<string, string>} */
+  const externalUrls = new Map()
+  for (const { url } of streamingData.adaptive_formats) {
+    // The iOS media proxy's URLs are opaque, and its registrations don't depend on their queries
+    if (typeof url !== 'string' || !/^https?:\/\//.test(url)) continue
+    const withCpn = new URL(url)
+    if (withCpn.hostname.endsWith('.googlevideo.com')) continue
+    withCpn.searchParams.set('cpn', '')
+    externalUrls.set(withCpn.href, url)
+  }
+  const transformUrl = (/** @type {URL} */ url) => {
+    const transformed = urlTransformer ? urlTransformer(url) : url
+    return externalUrls.get(String(transformed)) ?? transformed
+  }
+  return (await FormatUtils.toDash(streamingData, isPostLiveDvr, transformUrl, ...rest)).replaceAll(' audioSamplingRate="NaN"', '')
 }

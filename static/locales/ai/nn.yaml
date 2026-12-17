@@ -329,7 +329,7 @@ Subscriptions:
     Platform: Plattform
     All Platforms: Alle plattformer
     Followed Channels: Følgde kanalar på andre plattformer
-    Description: Følg kanalar på Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion og media.ccc.de for å sjå opplastingane deira i Plattformer-fana i abonnementa dine. Finn kanalar med søket, eller legg dei til med adressa til sida deira. Media deira vert spela av med yt-dlp.
+    Description: Følg kanalar på Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili og media.ccc.de for å sjå opplastingane deira i Plattformer-fana i abonnementa dine. Finn kanalar med søket, eller legg dei til med adressa til sida deira. Media deira vert spela av med yt-dlp.
     Platform Description: Følg kanalar på {platform} for å sjå opplastingane deira i Plattformer-fana i abonnementa dine. Finn kanalar med søket, eller legg dei til med adressa til sida deira. Media deira vert spela av med yt-dlp.
     Add Channel: Legg til kanal
     Search Or Paste Channel: Søk, eller lim inn ei kanaladresse

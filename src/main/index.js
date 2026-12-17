@@ -44,6 +44,7 @@ import { ChromecastManager } from './chromecast'
 import { FcastManager } from './fcast'
 import { handleTwitchAdFreeLivePlaylist, handleTwitchChatReplayPage, handleTwitchLiveVod, handleTwitchSubOnlyVod } from './twitchChat'
 import { applyTwitchPlaylistOrigin } from '../twitchPlaylistOrigin'
+import { removeBilibiliApiOrigin } from '../bilibiliApiOrigin'
 import { createTwitchLiveNotifier } from './twitchLiveNotifications'
 import { getRunningYtDlpDownloadCount, isYtDlpStoryboardUrl, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, shutdownYtDlpDownloads } from './ytDlp'
 import { applyYtDlpPlaybackCacheSettings } from './ytDlpPlaybackCache'
@@ -1209,6 +1210,7 @@ function runApp() {
       if (isAppRequest) {
         Object.assign(requestHeaders, getYtDlpExternalStreamHeaders(webContents, url))
         applyTwitchPlaylistOrigin(urlObj, requestHeaders)
+        removeBilibiliApiOrigin(urlObj, requestHeaders)
         if (isYtDlpStoryboardUrl(webContents, url)) storyboardRequestIds.add(details.id)
         if (url.startsWith('http:') && storyboardRequestIds.has(details.id)) {
           for (const name of Object.keys(requestHeaders)) {

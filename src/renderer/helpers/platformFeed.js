@@ -1,4 +1,4 @@
-import { computed, shallowRef } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 import { LocalNotifications } from '@capacitor/local-notifications'
 
 import store from '../store/index'
@@ -538,12 +538,15 @@ export async function refreshPlatformFeedIfNeeded() {
  * Channels can be renamed and change their avatar. The followed channels are
  * identified by their ID, so they keep their place.
  * @param {PlatformChannel[]} channels
+ * @param {Map<string, number | undefined>} forgottenBefore how often the channels were forgotten when the refresh took them
  */
-async function updateChannelDetails(channels) {
+async function updateChannelDetails(channels, forgottenBefore) {
   const current = new Map(channels.map(channel => [getPlatformChannelKey(channel), channel]))
   const update = (/** @type {FollowedChannel} */ channel) => {
-    const next = current.get(getPlatformChannelKey(channel))
-    if (!next) return channel
+    const key = getPlatformChannelKey(channel)
+    const next = current.get(key)
+    // Channels followed again since keep the details of that follow
+    if (!next || timesForgotten.get(key) !== forgottenBefore.get(key)) return channel
     // A response without the avatar keeps the known one
     return toFollowedChannel({ ...next, avatar: next.avatar || channel.avatar })
   }
@@ -598,6 +601,11 @@ export async function refreshPlatformFeed() {
   // Named before the platforms sync, so that windows waiting for a refresh
   // canceled meanwhile don't start another one for channels that failed before
   refresh.attempt(getFollowedChannels().map(getPlatformChannelKey))
+  /**
+   * Channels whose items were removed while the refresh loaded them
+   * @type {string[]}
+   */
+  let removed
   try {
     // Channels followed or unfollowed on the platforms, such as with a Twitch account, come in first.
     // Their sync is optional, so the feed still refreshes the local follows without it.
@@ -611,6 +619,7 @@ export async function refreshPlatformFeed() {
     if (signal.aborted) return
     const followed = getFollowedChannels()
     refresh.attempt(followed.map(getPlatformChannelKey))
+    const forgottenBefore = new Map(followed.map(channel => [getPlatformChannelKey(channel), timesForgotten.get(getPlatformChannelKey(channel))]))
     const { getPlatform } = await import('../../platforms/index')
     if (signal.aborted) return
     /** @type {Map<string, FollowedChannel[]>} */
@@ -659,8 +668,11 @@ export async function refreshPlatformFeed() {
     if (signal.aborted) return
 
     refreshedHere = true
-    // Channels unfollowed during the refresh stay removed, with their items and history
-    const stillFollowed = new Set(getFollowedChannels().map(getPlatformChannelKey))
+    // Channels unfollowed during the refresh stay removed, with their items and history,
+    // and the ones followed again meanwhile keep the items loaded for that follow
+    const stillFollowed = new Set(getFollowedChannels().map(getPlatformChannelKey)
+      .filter(key => timesForgotten.get(key) === forgottenBefore.get(key)))
+    removed = followed.map(getPlatformChannelKey).filter(key => timesForgotten.get(key) !== forgottenBefore.get(key))
     const loadedKeys = followed.map(getPlatformChannelKey).filter(key => !failed.has(key) && stillFollowed.has(key))
     const loaded = new Set(loadedKeys)
     // The feed shows the avatars of the followed channels, so the cache doesn't keep them for each item
@@ -677,13 +689,43 @@ export async function refreshPlatformFeed() {
     lastRefresh.set(Date.now())
     const interval = getPlatformFeedAutoRefreshInterval()
     setPlatformFeedNextAutoRefresh(interval > 0 ? Date.now() + interval : null)
-    await updateChannelDetails(details)
+    await updateChannelDetails(details, forgottenBefore)
     // A hidden Android app keeps running until the items are written
     await saved
   } finally {
     releaseBackgroundHold()
     refresh.end()
   }
+  if (!signal.aborted) await loadRemovedChannels(removed)
+}
+
+/**
+ * Loads the channels whose items a refresh removed while it loaded them, once
+ * no refresh runs. They are followed again, or still, when their unfollow
+ * couldn't be saved. The refresh counts as their attempt for the checks that
+ * wait for it, and the refreshes of other windows may have started while they
+ * weren't followed.
+ * @param {string[]} keys
+ */
+async function loadRemovedChannels(keys) {
+  const missing = () => {
+    const cached = new Set(platformFeed.value.channelKeys)
+    const followed = new Set(getFollowedChannels().map(getPlatformChannelKey))
+    return keys.some(key => followed.has(key) && !cached.has(key))
+  }
+  // Canceling the refreshes it waits for cancels it too
+  const cancels = crossWindowRefresh.cancels.value
+  const canceled = () => crossWindowRefresh.cancels.value !== cancels
+  while (platformFeedRefreshing.value && missing() && !canceled()) {
+    await new Promise((resolve) => {
+      const stop = watch([platformFeedRefreshing, crossWindowRefresh.cancels], ([refreshing]) => {
+        if (refreshing && !canceled()) return
+        stop()
+        resolve(undefined)
+      })
+    })
+  }
+  if (!canceled() && missing()) await refreshPlatformFeed()
 }
 
 /**
@@ -766,12 +808,16 @@ export async function unfollowPlatformChannel(channel) {
   hooks.onUnfollow?.(followedChannel)
 }
 
+/** How often the cached items of each channel were removed, so that refreshes don't bring back older ones */
+const timesForgotten = new Map()
+
 /**
  * Removes the cached items of a channel and their history, so that following
  * it again starts over.
  * @param {string} key
  */
 async function forgetChannel(key) {
+  timesForgotten.set(key, (timesForgotten.get(key) ?? 0) + 1)
   await platformFeedCacheLoaded
   const { [key]: _, ...history } = channelHistory
   channelHistory = history

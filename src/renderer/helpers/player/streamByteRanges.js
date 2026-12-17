@@ -209,12 +209,14 @@ export function parseStreamByteRanges(buffer, isWebm) {
  */
 export async function probeStreamByteRanges(url, isWebm, useRangeHeader = false) {
   let requestedBytes = INITIAL_PROBE_BYTES
-  const sendRangeHeader = useRangeHeader || url.startsWith('capacitor://localhost/_opentubex_media/')
+  // Only googlevideo takes YouTube's range parameter. Other servers, such as
+  // the CDNs of other platforms and the iOS media proxy, get a Range header
+  // and the unchanged URL, which the headers of their streams are registered for.
+  const sendRangeHeader = useRangeHeader || !/^https:\/\/[^/?#]+\.googlevideo\.com\/videoplayback\?/.test(url)
 
   for (let attempt = 0; attempt < MAX_PROBE_ATTEMPTS; attempt++) {
     // YouTube's own range parameter is used instead of a Range header,
-    // the same way the player's request filter does it. The iOS media proxy
-    // forwards Range headers, while its opaque URL has no CDN query string.
+    // the same way the player's request filter does it.
     // Every format is probed at once, so a request that never completes would
     // stall the whole extraction rather than just dropping this one format.
     const end = requestedBytes - 1

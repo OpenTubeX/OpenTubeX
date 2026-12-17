@@ -329,7 +329,7 @@ Subscriptions:
     Platform: Platform
     All Platforms: Semua platform
     Followed Channels: Kanal yang diikuti di platform lain
-    Description: Ikuti kanal di Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, dan media.ccc.de untuk melihat unggahan mereka di tab Platform pada langganan Anda. Temukan kanal melalui pencarian, atau tambahkan menggunakan alamat halamannya. Media mereka diputar dengan yt-dlp.
+    Description: Ikuti kanal di Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili, dan media.ccc.de untuk melihat unggahan mereka di tab Platform pada langganan Anda. Temukan kanal melalui pencarian, atau tambahkan menggunakan alamat halamannya. Media mereka diputar dengan yt-dlp.
     Platform Description: Ikuti kanal di {platform} untuk melihat unggahan mereka di tab Platform pada langganan Anda. Temukan kanal melalui pencarian, atau tambahkan menggunakan alamat halamannya. Media mereka diputar dengan yt-dlp.
     Add Channel: Tambah Kanal
     Search Or Paste Channel: Cari atau tempel alamat kanal

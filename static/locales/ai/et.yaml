@@ -245,7 +245,7 @@ Subscriptions:
     Platform: Platvorm
     All Platforms: Kõik platvormid
     Followed Channels: Jälgitavad kanalid teistel platvormidel
-    Description: Jälgi kanaleid platvormidel Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion ja media.ccc.de, et näha nende üleslaadimisi oma tellimuste vahekaardil Platvormid. Leia kanaleid otsingu abil või lisa need nende lehe aadressi järgi. Nende meediat esitatakse yt-dlp abil.
+    Description: Jälgi kanaleid platvormidel Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili ja media.ccc.de, et näha nende üleslaadimisi oma tellimuste vahekaardil Platvormid. Leia kanaleid otsingu abil või lisa need nende lehe aadressi järgi. Nende meediat esitatakse yt-dlp abil.
     Platform Description: Jälgi kanaleid platvormil {platform}, et näha nende üleslaadimisi oma tellimuste vahekaardil Platvormid. Leia kanaleid otsingu abil või lisa need nende lehe aadressi järgi. Nende meediat esitatakse yt-dlp abil.
     Add Channel: Lisa kanal
     Search Or Paste Channel: Otsi või kleebi kanali aadress

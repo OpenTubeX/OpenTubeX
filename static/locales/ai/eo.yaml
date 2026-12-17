@@ -362,7 +362,7 @@ Subscriptions:
     Platform: Platformo
     All Platforms: Ĉiuj platformoj
     Followed Channels: Sekvataj kanaloj en aliaj platformoj
-    Description: Sekvu kanalojn en Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion kaj media.ccc.de por vidi iliajn alŝutaĵojn en la langeto Platformoj de viaj abonoj. Trovu kanalojn per la serĉo, aŭ aldonu ilin per la adreso de ilia paĝo. Iliaj aŭdvidaĵoj ludiĝas per yt-dlp.
+    Description: Sekvu kanalojn en Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili kaj media.ccc.de por vidi iliajn alŝutaĵojn en la langeto Platformoj de viaj abonoj. Trovu kanalojn per la serĉo, aŭ aldonu ilin per la adreso de ilia paĝo. Iliaj aŭdvidaĵoj ludiĝas per yt-dlp.
     Platform Description: Sekvu kanalojn en {platform} por vidi iliajn alŝutaĵojn en la langeto Platformoj de viaj abonoj. Trovu kanalojn per la serĉo, aŭ aldonu ilin per la adreso de ilia paĝo. Iliaj aŭdvidaĵoj ludiĝas per yt-dlp.
     Add Channel: Aldoni kanalon
     Search Or Paste Channel: Serĉu aŭ algluu adreson de kanalo

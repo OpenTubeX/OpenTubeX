@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { boundedPlatformFetch, getCreatorUrl, getTwitchCreatorUrl, resolveYtDlpCreatorAvatarUrl } from '../../src/main/ytDlpCreatorAvatar.js'
+import { boundedPlatformFetch, completeYtDlpCreator, getCreatorUrl, getTwitchCreatorUrl, resolveYtDlpCreatorAvatarUrl } from '../../src/main/ytDlpCreatorAvatar.js'
 import { TWITCH_WEB_CLIENT_ID } from '../../src/twitchGql.js'
 
 /** @param {string} login */
@@ -145,6 +145,14 @@ test('links Dailymotion media to their owner by xid', () => {
   assert.equal(getCreatorUrl({ ...info, webpage_url: 'https://example.test/video/x123abc' }), null)
 })
 
+test('links Bilibili videos to their uploader by mid', () => {
+  const info = { webpage_url: 'https://www.bilibili.com/video/BV1xx411c7mD', uploader_id: '123456' }
+  assert.equal(getCreatorUrl(info), 'https://space.bilibili.com/123456')
+  // Live rooms name no uploader
+  assert.equal(getCreatorUrl({ webpage_url: 'https://live.bilibili.com/1000' }), null)
+  assert.equal(getCreatorUrl({ ...info, uploader_id: '../123456' }), null)
+})
+
 test('looks up avatars only on the platforms\' APIs, without redirects or large responses', async () => {
   const info = { webpage_url: 'https://www.twitch.tv/example_streamer', uploader_id: 'example_streamer' }
   const avatarResponse = () => Response.json({ data: { user: { id: '1', login: 'example_streamer', profileImageURL: 'https://static-cdn.jtvnw.net/a.png' } } })
@@ -168,4 +176,35 @@ test('looks up Dailymotion avatars on its API', async () => {
     return Response.json({ id: 'x1owner', username: 'owner', avatar_360_url: 'https://s1.dmcdn.net/avatar.jpg' })
   })
   assert.equal(avatar, 'https://s1.dmcdn.net/avatar.jpg')
+})
+
+test('looks up Bilibili avatars on its app API', async () => {
+  const avatar = await resolveYtDlpCreatorAvatarUrl({ webpage_url: 'https://www.bilibili.com/video/BV1xx411c7mD', uploader_id: '123456' }, async url => {
+    assert.equal(new URL(url).host, 'app.bilibili.com')
+    assert.equal(new URL(url).searchParams.get('vmid'), '123456')
+    return Response.json({ code: 0, data: { card: { mid: '123456', name: 'Uploader', face: 'http://i0.hdslb.com/bfs/face/a.jpg' } } })
+  })
+  assert.match(avatar, /^https:\/\/i0\.hdslb\.com\/bfs\/face\/a\.jpg(?:@|$)/)
+})
+
+test('names the streamer of Bilibili live rooms, whose metadata names nobody', async () => {
+  const info = { webpage_url: 'https://live.bilibili.com/1000', uploader: null }
+  const completed = await completeYtDlpCreator(info, async (url) => {
+    assert.equal(url, 'https://api.live.bilibili.com/live_user/v1/UserInfo/get_anchor_in_room?roomid=1000')
+    return Response.json({ code: 0, data: { info: { uid: 123456, uname: 'Streamer', face: 'http://i0.hdslb.com/bfs/face/a.jpg' } } })
+  })
+  assert.deepEqual(completed, { ...info, uploader: 'Streamer', uploader_id: '123456', uploader_avatar: 'https://i0.hdslb.com/bfs/face/a.jpg' })
+  assert.equal(getCreatorUrl(completed), 'https://space.bilibili.com/123456')
+  // The room's other address names the streamer too
+  const blanc = { webpage_url: 'https://live.bilibili.com/blanc/1000' }
+  assert.equal((await completeYtDlpCreator(blanc, async () => Response.json({ code: 0, data: { info: { uid: 123456 } } }))).uploader_id, '123456')
+  // Unknown rooms and other pages stay as they are, without a request for the other pages
+  assert.equal(await completeYtDlpCreator(info, async () => Response.json({ code: 0, data: { san: '12' } })), info)
+  const video = { webpage_url: 'https://www.bilibili.com/video/BV1xx411c7mD' }
+  let requests = 0
+  assert.equal(await completeYtDlpCreator(video, async () => {
+    requests++
+    return Response.json({ code: 0, data: { info: { uid: 1 } } })
+  }), video)
+  assert.equal(requests, 0)
 })

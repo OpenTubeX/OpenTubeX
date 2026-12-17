@@ -7,6 +7,7 @@ export const PLATFORM_ICONS = Object.freeze({
   odysee: ['fab', 'odysee'],
   rumble: ['fab', 'rumble'],
   dailymotion: ['fab', 'dailymotion'],
+  bilibili: ['fab', 'bilibili'],
   mediaccc: ['fab', 'ccc'],
   peertube: ['fab', 'peertube']
 })
@@ -32,6 +33,7 @@ export const PLATFORM_METADATA = Object.freeze(/** @type {import('./types.js').P
     ytDlpImpersonate: 'chrome'
   },
   { id: 'dailymotion', name: 'Dailymotion', liveStreams: true, channelTabs: ['videos', 'playlists'], domains: ['dailymotion.com'] },
+  { id: 'bilibili', name: 'Bilibili', liveStreams: true, channelTabs: ['videos', 'playlists'], domains: ['bilibili.com', 'b23.tv'] },
   { id: 'mediaccc', name: 'media.ccc.de', liveStreams: false, channelTabs: ['videos'], domains: ['media.ccc.de'] },
   { id: 'peertube', name: 'PeerTube', liveStreams: true, channelTabs: ['videos', 'playlists'], caseInsensitiveIds: true },
 ]).map(platform => Object.freeze(platform)))
