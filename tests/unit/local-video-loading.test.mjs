@@ -108,7 +108,8 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
       requests.push('account')
       return { data: account, client: { clientName: 'TVHTML5', clientVersion: '5.test', osName: 'Tizen', osVersion: '2.4.0' } }
     },
-    generateContentPoToken: () => { requests.push('token'); return token },
+    generateContentPoToken: (videoId) => { requests.push('token'); return typeof token === 'function' ? token(videoId) : token },
+    mintContentPoTokenFromAttestation: async () => null,
     prewarmPlayerScriptEvaluator: () => {},
     process: { env: { IS_ELECTRON: true, IS_NATIVE: true } },
     getPaidPromotionDurationMs,
@@ -618,8 +619,12 @@ test('a paid video says whether YouTube offers it in the viewer\'s country', asy
   const withTrailer = await loader({
     playability: { status: 'UNPLAYABLE', reason: 'This video requires payment to watch', errorScreen: { ypcTrailerRenderer: { unserializedPlayerResponse: trailer } } },
     microformat,
+    token: async videoId => `token-${videoId}`,
   }).load('testVideo01')
   assert.equal(withTrailer.info.playability_status.status, 'OK')
+  // Tokens are bound to the video ID, so the trailer's streams need one of their own
+  assert.equal(withTrailer.poToken, 'token-trailer0001')
+  assert.equal(await withTrailer.mintPoToken(), 'token-trailer0001')
   assert.equal(withTrailer.info.basic_info.duration, 90)
   assert.equal(withTrailer.paidTrailer, 'offered')
   assert.deepEqual(withTrailer.availableCountries, ['FR'])

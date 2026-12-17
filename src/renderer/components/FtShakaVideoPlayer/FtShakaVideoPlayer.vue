@@ -12147,6 +12147,7 @@ async function keyboardShortcutHandler(event) {
       } else {
         video_.paused ? playMedia(video_) : video_.pause()
         blurTooltipButtons()
+        showOverlayControls()
       }
       break
     case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.PLAY):
@@ -12154,6 +12155,7 @@ async function keyboardShortcutHandler(event) {
       event.preventDefault()
       video_.paused ? playMedia(video_) : video_.pause()
       blurTooltipButtons()
+      showOverlayControls()
       break
     case !disableAbRepeat.value && matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.SET_AB_REPEAT_START):
       event.preventDefault()

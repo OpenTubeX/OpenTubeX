@@ -2397,7 +2397,8 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     // A WEB token would be added to the stream URLs
     if (player) player.po_token = undefined
   }
-  const streamPoToken = usesVisionOsStreams || usesAccountStreams ? undefined : contentPoToken
+  let streamPoToken = usesVisionOsStreams || usesAccountStreams ? undefined : contentPoToken
+  let mintStreamPoToken = mintPoToken
 
   // VR180 videos' mesh streams hold a half sphere, for one eye or both eyes side by side
   let isVr180 = playerResponse.data.playerConfig?.vrConfig?.partialSpherical === true
@@ -2405,6 +2406,29 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   if (hasTrailer && info.playability_status.status !== 'OK') {
     isVr180 = false
     const trailerInfo = info.getTrailerInfo()
+
+    // The token is bound to the video ID, so the trailer's streams need their own
+    if (streamPoToken) {
+      const trailerId = trailerInfo.basic_info.id
+      try {
+        if (mintPoToken) {
+          mintStreamPoToken = () => generateContentPoToken(
+            trailerId,
+            htmlExtracts.session.context,
+            htmlExtracts.initialAttestationData,
+            htmlExtracts.ytConfig
+          )
+          streamPoToken = await mintStreamPoToken()
+        } else {
+          // The direct /player request minted its token from the last attestation
+          streamPoToken = await mintContentPoTokenFromAttestation(trailerId) ?? undefined
+        }
+        player.po_token = streamPoToken
+      } catch (error) {
+        console.error('Local API, poToken generation for the trailer failed', error)
+        throw error
+      }
+    }
 
     // don't override the timestamp of when the video will premiere for upcoming videos
     if (info.playability_status.status !== 'LIVE_STREAM_OFFLINE') {
@@ -2416,6 +2440,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     info.basic_info.duration = trailerInfo.basic_info.duration
     info.captions = trailerInfo.captions
     info.storyboards = trailerInfo.storyboards
+    info.player_config = trailerInfo.player_config
   }
 
   // VisionOS streams are already direct URLs and need no deciphering.
@@ -2452,7 +2477,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     info,
     poToken: streamPoToken,
     // SABR asks for a new token while YouTube has not attested the session yet
-    mintPoToken: streamPoToken ? mintPoToken : null,
+    mintPoToken: streamPoToken ? mintStreamPoToken : null,
     clientInfo,
     adEndTimeUnixMs,
     paidPromotionDurationMs,
@@ -2669,7 +2694,7 @@ export async function getLocalRelatedVideos(id, safetyMode = false, signal) {
   })
   const response = await innertube.actions.execute('/next', { videoId: id, parse: true })
   return parseInRequestLanguage(innertube, () => response.contents_memo?.getType(YTNodes.CompactVideo, YTNodes.CompactMovie, YTNodes.LockupView)
-    .filter(video => video.type !== 'LockupView' || ['VIDEO', 'STATION'].includes(video.content_type))
+    .filter(video => video.type !== 'LockupView' || ['VIDEO', 'STATION', 'MOVIE'].includes(video.content_type))
     .map(parseLocalWatchNextVideo).filter(Boolean) ?? [])
 }
 

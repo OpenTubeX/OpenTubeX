@@ -71,3 +71,15 @@ for (const [text, expected] of [['12K', 12000], ['123 watching', 123]]) {
     assert.equal(video.viewCount, expected)
   })
 }
+
+test('parses a movie recommendation with its channel from the avatar', () => {
+  const raw = structuredClone(fixture)
+  raw.contentType = 'LOCKUP_CONTENT_TYPE_MOVIE'
+  raw.metadata.lockupMetadataViewModel.image.decoratedAvatarViewModel.a11yLabel = 'Go to channel Sample Studio'
+  const video = parseLockupView(new YTNodes.LockupView(raw))
+  assert.equal(video.type, 'video')
+  assert.equal(video.videoId, raw.contentId)
+  assert.equal(video.author, 'Sample Studio')
+  assert.equal(video.authorId, 'UC-sample-channel')
+  assert.equal(video.lengthSeconds, 245)
+})

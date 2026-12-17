@@ -132,6 +132,50 @@ const ShakaError = shaka.util.Error
  * @property {() => void | undefined} cleanup
  */
 
+/** @typedef {'SABR_ERROR' | 'SABR_REDIRECT' | 'RELOAD_PLAYER_RESPONSE' | 'STREAM_PROTECTION_STATUS' | 'RELOAD_DUE_TO_BACKOFF' | 'BACKOFF_DETECTED'} SabrDebugMsgType */
+
+/**
+ * Use `sessionStorage.setItem('sabrDebugMessageTypes', 'ALL')` to get all debug messages
+ * or only some of them via values like 'BACKOFF_DETECTED,RELOAD_DUE_TO_BACKOFF' (comma separated)
+ * @param {SabrDebugMsgType} messageType
+ */
+function debugMessageEnabled(messageType) {
+  // Debug logging must never fail a request, such as where there is no session storage
+  const sabrDebugMessageTypesStr = globalThis.sessionStorage?.getItem('sabrDebugMessageTypes')
+  if (typeof sabrDebugMessageTypesStr !== 'string') { return false }
+  if (sabrDebugMessageTypesStr === 'ALL') { return true }
+
+  const sabrDebugMessageTypes = sabrDebugMessageTypesStr.split(',')
+  return sabrDebugMessageTypes.includes(messageType)
+}
+
+/**
+ * @param {SabrDebugMsgType} messageType
+ * @param {...any} args
+ */
+function logDebugMessage(messageType, ...args) {
+  if (!debugMessageEnabled(messageType)) { return }
+
+  switch (messageType) {
+    case 'SABR_ERROR':
+    case 'SABR_REDIRECT':
+    case 'RELOAD_PLAYER_RESPONSE':
+    case 'STREAM_PROTECTION_STATUS':
+    case 'RELOAD_DUE_TO_BACKOFF': {
+      console.warn(...args)
+      break
+    }
+    case 'BACKOFF_DETECTED': {
+      // eslint-disable-next-line no-console
+      console.info(...args)
+      break
+    }
+    default: {
+      console.error(`logDebugMessage received with messageType: <${messageType}>`, ...args)
+    }
+  }
+}
+
 /**
  * BotGuard trusted only one in five to ten of its runs in December 2026, and
  * each mint tries up to three. YouTube serves about a minute of an
@@ -568,6 +612,7 @@ async function doRequest(
     while (currentState.sabrStreamState.backoffUntilMs > Date.now()) {
       waitedForBackoff = true
       const currentBackoffTimeMs = currentState.sabrStreamState.backoffUntilMs - Date.now()
+      logDebugMessage('BACKOFF_DETECTED', 'currentBackoffTimeMs: ', currentBackoffTimeMs)
       let waitMs = currentBackoffTimeMs
       // The countdown covers the video, so show it only while playback waits
       // on the backoff: before the first media, or once the buffer runs out.
@@ -608,6 +653,7 @@ async function doRequest(
             currentState.cumulativeBackOffTimeMs >= BACKOFF_WITHOUT_MEDIA_BUDGET_MS))
       ) {
         if (!hasDeliveredMedia()) {
+          logDebugMessage('RELOAD_DUE_TO_BACKOFF', 'shouldReloadDueToBackoffLoop, cumulativeBackOffRequested: ', currentState.cumulativeBackOffRequested, 'cumulativeBackOffTimeMs: ', currentState.cumulativeBackOffTimeMs)
           shouldReloadDueToBackoffLoop = true
         } else if (currentState.sabrStreamState.attestationPending) {
           currentState.sabrStreamState.mediaWithheld = true
@@ -708,6 +754,7 @@ async function doRequest(
 
             currentState.sabrStreamState.attestationPending = streamProtectionStatus.status === 2
             if (streamProtectionStatus.status === 2) {
+              logDebugMessage('STREAM_PROTECTION_STATUS', `STREAM_PROTECTION_STATUS, status: ATTESTATION_PENDING, maxRetries: ${streamProtectionStatus.maxRetries}`)
               // The watch page's session may be trusted more, so load the next videos through it
               disableDirectPlayer('SABR reported a session pending attestation')
               // Like YouTube's player, send a new token, which BotGuard may trust.
@@ -717,6 +764,7 @@ async function doRequest(
               }
             }
             if (streamProtectionStatus.status === 3) {
+              logDebugMessage('STREAM_PROTECTION_STATUS', `STREAM_PROTECTION_STATUS, status: ATTESTATION_REQUIRED, maxRetries: ${streamProtectionStatus.maxRetries}`)
               invalidPoToken = true
             }
             break
@@ -726,6 +774,7 @@ async function doRequest(
             if (!sabrError) break
 
             error = `SABR Error: type: ${sabrError.type}, code: ${sabrError.code}`
+            logDebugMessage('SABR_ERROR', 'SABR_ERROR, sabrError: ', sabrError)
             break
           }
           case UMPPartId.SABR_REDIRECT: {
@@ -733,6 +782,7 @@ async function doRequest(
             if (!sabrRedirect?.url) break
 
             currentState.sabrStreamState.sabrUrl = sabrRedirect.url
+            logDebugMessage('SABR_REDIRECT', 'SABR_REDIRECT, url: ', sabrRedirect.url)
             shouldRetry = true
             break
           }
@@ -876,6 +926,7 @@ async function doRequest(
             const reloadPlaybackContext = decodePart(data, ReloadPlaybackContext)
             if (!reloadPlaybackContext) break
 
+            logDebugMessage('RELOAD_PLAYER_RESPONSE', 'RELOAD_PLAYER_RESPONSE')
             // Whole video cannot be played
             currentState.sabrStreamState.playerReloadRequested = true
             if (!currentState.abortController.signal.aborted) {
@@ -1195,7 +1246,12 @@ export function setupSabrScheme(sabrData, getPlayer, getManifest, playerWidth, p
       if (activeVariant) {
         audioFormatId = parseSabrFormatId(activeVariant.originalAudioId)
       } else {
-        const candidates = variantTracks.filter((track) => track.audioRoles.includes('main'))
+        let candidates = variantTracks.filter((track) => track.audioRoles.includes('main'))
+
+        // YouTube Movie trailers can occasionally only have one single audio stream that can be marked as dubbed
+        if (candidates.length === 0) {
+          candidates = variantTracks
+        }
 
         const probableAudioFormat = candidates.reduce((previous, current) => {
           return current.audioBandwidth >= previous.audioBandwidth ? current : previous

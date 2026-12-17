@@ -566,7 +566,7 @@ Settings:
       General: Général
       Subscriptions Page: Page Abonnements
     Hide Channel Podcasts: Masquer l’onglet « Podcasts » de la chaîne
-    Hide Channel Releases: Masquer l’onglet « Publications » de la chaîne
+    Hide Channel Releases: Masquer l’onglet « Sorties » de la chaîne
     Hide Subscriptions Videos: Masquer les vidéos des abonnements
     Hide Subscriptions Shorts: Masquer les shorts des abonnements
     Hide Subscriptions Live: Masquer les diffusions en direct des abonnements
@@ -742,8 +742,8 @@ Channel:
   Shorts:
     This channel does not currently have any shorts: Cette chaîne n’a pas encore de shorts
   Releases:
-    Releases: Publications
-    This channel does not currently have any releases: Cette chaîne n’a actuellement aucune publication
+    Releases: Sorties
+    This channel does not currently have any releases: Cette chaîne n’a actuellement aucune sortie
   Podcasts:
     Podcasts: Podcasts
     This channel does not currently have any podcasts: Cette chaîne n’a pas encore de podcast

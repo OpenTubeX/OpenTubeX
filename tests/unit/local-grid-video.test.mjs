@@ -55,3 +55,18 @@ test('flags collaborative playlist videos without a channel endpoint', () => {
   })
   assert.equal(result.hasCollaborators, true)
 })
+
+test('parses a grid movie, which has no author, with the channel fallbacks', () => {
+  const movie = new YTNodes.GridMovie({
+    videoId: 'movie-id',
+    title: { simpleText: 'Sample movie' },
+    lengthText: { simpleText: '1:32:05' },
+    thumbnailOverlays: [],
+  })
+  const result = parseLocalListVideo(movie, 'channel-id', 'Channel')
+
+  assert.equal(result.videoId, 'movie-id')
+  assert.equal(result.author, 'Channel')
+  assert.equal(result.authorId, 'channel-id')
+  assert.equal(result.lengthSeconds, 5525)
+})

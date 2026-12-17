@@ -70,7 +70,7 @@ Search Filters:
     '> 20 minutes': '> 20 minuti'
     '3 - 20 minutes': 3 - 20 minuti
   Search Results: 'Risultati della ricerca'
-  Fetching results. Please wait: 'Caricamento risultati. Per favore attendi'
+  Fetching results. Please wait: 'Caricamento risultati. Attendi'
   Fetch more results: 'Carica più risultati'
 # Sidebar
   There are no more results for this search: Non ci sono altri risultati per questa ricerca
@@ -137,7 +137,7 @@ User Playlists:
       Playlist {playlistName} has been deleted.: La playlist {playlistName} è stata eliminata.
       Some videos in the playlist are not loaded yet. Click here to copy anyway.: Alcuni video nella playlist non sono ancora stati caricati. Fai clic qui per copiare comunque.
       This playlist does not exist: Questa playlist non esiste
-      Playlist name cannot be empty. Please input a name.: Il nome della playlist non può essere vuoto. Per favore inserisci un nome.
+      Playlist name cannot be empty. Please input a name.: Il nome della playlist non può essere vuoto. Inserisci un nome.
       There was a problem with removing this video: Si è verificato un problema durante la rimozione di questo video
       "{videoCount} video(s) have been removed": 1 video è stato rimosso | {videoCount} video sono stati rimossi
       This video cannot be moved down.: Questo video non può essere spostato verso il basso.
@@ -182,7 +182,7 @@ User Playlists:
   Playlist Description: Descrizione della playlist
   Add to Favorites: Aggiungi a {playlistName}
   Remove from Favorites: Rimuovi da {playlistName}
-  Enable Quick Bookmark With This Playlist: Abilita segnalibro rapido con questa playlist
+  Enable Quick Bookmark With This Playlist: Abilita il segnalibro rapido con questa playlist
   Playlists with Matching Videos: Playlist con video correlati
   Cannot delete the quick bookmark target playlist.: Impossibile eliminare la playlist di destinazione dei segnalibri rapidi.
   Quick Bookmark Enabled: Segnalibro rapido abilitato
@@ -212,7 +212,7 @@ Settings:
   General Settings:
     General Settings: 'Generale'
     Fallback to Non-Preferred Backend on Failure: 'Ritorna al backend non preferito in caso di errore'
-    Enable Search Suggestions: 'Abilita suggerimenti di ricerca'
+    Enable Search Suggestions: 'Abilita i suggerimenti di ricerca'
     Default Landing Page: 'Pagina iniziale predefinita'
     Locale Preference: 'Lingua predefinita'
     Preferred API Backend:
@@ -250,7 +250,7 @@ Settings:
     Auto Load Next Page:
       Label: Carica automaticamente la pagina successiva
       Tooltip: Carica automaticamente pagine e commenti aggiuntivi.
-    Open Deep Links In New Window: Apri URL passati a OpenTubeX in una nuova finestra
+    Open Deep Links In New Window: Apri gli URL passati a OpenTubeX in una nuova finestra
     Minimize to system tray: Riduci a icona nella barra delle applicazioni
   Theme Settings:
     Theme Settings: 'Tema'
@@ -414,7 +414,7 @@ Settings:
         Forbidden Characters: Caratteri non accettati
         Empty File Name: Nome file vuoto
       Quality Label: Qualità screenshot
-      Enable: Abilita screenshot
+      Enable: Abilita gli screenshot
       Format Label: Formato screenshot
       Modes:
         Ask Path: Chiedi cartella di salvataggio
@@ -510,8 +510,8 @@ Settings:
     Settings File: File delle impostazioni
     Import Settings: Importa le impostazioni
     Export Settings: Esporta le impostazioni
-    All settings have been successfully imported: Tutte le impostazioni sono state importate con sucesso
-    All settings have been successfully exported: Tutte le impostazioni sono state esportate con sucesso
+    All settings have been successfully imported: Tutte le impostazioni sono state importate con successo
+    All settings have been successfully exported: Tutte le impostazioni sono state esportate con successo
     Settings Tooltip: Le impostazioni specifiche del sistema operativo/utente o quelle sperimentali non possono essere esportate o importate (ad esempio, proxy, lettore esterno, cartella degli screenshot...)
     Setting object has insufficient data, skipping item: L'oggetto delle impostazioni ha dati insufficienti, elemento saltato
     Unknown setting key: 'Chiave delle impostazioni sconosciuta: {key}'
@@ -541,7 +541,7 @@ Settings:
     Display Titles Without Excessive Capitalisation: Visualizza i titoli senza maiuscole e punteggiatura eccessive
     Hide Featured Channels: Nascondi i canali in evidenza
     Hide Channel Playlists: Nascondi la scheda Playlist del canale
-    Hide Channel Shorts: Nascondi i Video brevi del canale
+    Hide Channel Shorts: Nascondi la scheda Video brevi del canale
     Sections:
       General: Generale
       Watch Page: Pagina di visualizzazione
@@ -558,7 +558,7 @@ Settings:
     Hide Channels Disabled Message: Alcuni canali sono stati bloccati usando l'ID e non sono stati elaborati. La funzionalità è bloccata durante l'aggiornamento di tali ID
     Hide Channels Already Exists: L'ID canale esiste già
     Hide Channels API Error: Errore durante il recupero dell'utente con l'ID fornito. Controlla di nuovo se l'ID è corretto.
-    Hide Videos, Playlists and Channels Containing Text: Nascondi i video e le playlist contenenti il testo
+    Hide Videos, Playlists and Channels Containing Text: Nascondi i video, le playlist e i canali contenenti il testo
     Hide Videos, Playlists and Channels Containing Text Placeholder: Parola, frammento di parola o frase
     Hide Channel Home: Nascondi la scheda Pagina iniziale del canale
     Show Added Items: Mostra elementi aggiunti
@@ -668,7 +668,7 @@ About:
   AGPLv3: AGPLv3
   OpenTubeX is made possible by {creditsPageLink}: OpenTubeX è reso possibile da {creditsPageLink}
   Licensed under the {licenseLink}: Concesso in licenza con {licenseLink}
-  Please read the {roomRulesLink}: Per favore leggi il {roomRulesLink}
+  Please read the {roomRulesLink}: Leggi il {roomRulesLink}
 Channel:
   Subscribe: 'Iscriviti'
   Unsubscribe: 'Disiscriviti'
@@ -845,7 +845,7 @@ Video:
     Skipped segment: '{segmentCategory} Saltato'
     Autoplay is off: La riproduzione automatica è disattivata
     Autoplay is on: La riproduzione automatica è attivata
-  IP block: YouTube ha bloccato il tuo indirizzo IP, impedendoti di guardare i video; in alternativa, il video potrebbe contenere materiale che vede protagonisti dei minori, per il quale YouTube limita l'accesso agli utenti non collegati al proprio account. Se si tratta di un blocco dell'indirizzo IP, prova a udare una VPN o un proxy diverso.
+  IP block: YouTube ha bloccato il tuo indirizzo IP, impedendoti di guardare i video; in alternativa, il video potrebbe contenere materiale che vede protagonisti dei minori, per il quale YouTube limita l'accesso agli utenti non collegati al proprio account. Se si tratta di un blocco dell'indirizzo IP, prova a usare una VPN o un proxy diverso.
   Unlisted: Non elencato
   MembersOnly: I video riservati agli abbonati non possono essere guardati con OpenTubeX, poiché richiedono l'accesso a Google e l'iscrizione a pagamento al canale dell'utente che li ha caricati.
   AgeRestricted: I video con limiti di età non possono essere guardati con OpenTubeX poiché richiedono l'accesso a Google e l'utilizzo di un account YouTube con età verificata.
@@ -1035,7 +1035,7 @@ Tooltips:
   Distraction Free Settings:
     Hide Channels: Inserisci l'ID di un canale per impedire che tutti i video, le playlist e il canale stesso vengano visualizzati nelle ricerche, tendenze, più popolari e consigliati. Il nome del canale inserito deve avere una corrispondenza completa e fa distinzione tra maiuscole e minuscole.
     Hide Subscriptions Live: Questa impostazione è sovrascritta dall'impostazione "{appWideSetting}" a livello di app, nella sezione "{subsection}" di "{settingsSection}"
-    Hide Videos, Playlists and Channels Containing Text: Inserisci una parola, un frammento di parola o una frase (senza distinzione tra maiuscole e minuscole) per nascondere tutti i video e le playlist i cui titoli originali la contengono in tutto OpenTubeX, escludendo solo Cronologia, Le tue playlist e i video all'interno delle playlist.
+    Hide Videos, Playlists and Channels Containing Text: Inserisci una parola, un frammento di parola o una frase (senza distinzione tra maiuscole e minuscole) per nascondere tutti i video, le playlist e i canali i cui titoli originali la contengono in tutto OpenTubeX, escludendo solo Cronologia, Le tue playlist e i video all'interno delle playlist.
     Hide Videos on Watch: Nasconde i video guardati dalle schede Video, Video brevi e Dal vivo nelle pagine Iscrizioni e Canali. Questo non influisce sulla scheda Pagina iniziale nelle pagine Canali
   SponsorBlock Settings:
     UseDeArrowTitles: Sostituisci i titoli dei video coi titoli inviati dagli utenti di DeArrow.

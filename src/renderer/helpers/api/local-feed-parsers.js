@@ -758,8 +758,8 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         videoId: movie.id,
         thumbnailPreviewUrl: getThumbnailPreviewUrl(movie),
         title: movie.title.text?.trim(),
-        author: movie.author.name !== 'N/A' ? movie.author.name : channelName,
-        authorId: movie.author.id !== 'N/A' ? movie.author.id : channelId,
+        author: movie.author && movie.author.name !== 'N/A' ? movie.author.name : channelName,
+        authorId: movie.author && movie.author.id !== 'N/A' ? movie.author.id : channelId,
         ...getAuthorVerification(movie.author),
         description: movie.description_snippet?.text,
         lengthSeconds: isNaN(movie.duration.seconds) ? '' : movie.duration.seconds,
@@ -818,10 +818,11 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         videoId: movie.id,
         thumbnailPreviewUrl: getThumbnailPreviewUrl(movie),
         title: movie.title.text,
-        author: movie.author.name !== 'N/A' ? movie.author.name : channelName,
-        authorId: movie.author.id !== 'N/A' ? movie.author.id : channelId,
+        author: movie.author && movie.author.name !== 'N/A' ? movie.author.name : channelName,
+        authorId: movie.author && movie.author.id !== 'N/A' ? movie.author.id : channelId,
         ...getAuthorVerification(movie.author),
-        lengthSeconds: isNaN(movie.duration.seconds) ? '' : movie.duration.seconds,
+        // Unlike Movie's, GridMovie's duration is a text, or null without one
+        lengthSeconds: DURATION_BADGE_REGEX.test(movie.duration?.text ?? '') ? Utils.timeToSeconds(movie.duration.text) : '',
         isUpcoming: movie.is_upcoming,
         premiereDate: movie.upcoming
       }
@@ -1207,6 +1208,49 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
           // The TV search marks music with the lockup's type instead of a badge
           isMusic: lockupView.content_type === 'MUSIC' ||
             (thumbnailBottomOverlayView?.badges.some(badge => badge.icon_name === 'MUSIC') ?? false)
+        }
+      }
+      case 'MOVIE': {
+        if (!lockupView.content_id) return null
+
+        let lengthSeconds = ''
+        let authorId
+        let author
+
+        /** @type {YTNodes.ThumbnailBottomOverlayView | undefined } */
+        const thumbnailBottomOverlayView = lockupView.content_image?.overlays?.firstOfType(YTNodes.ThumbnailBottomOverlayView) ??
+          lockupView.content_image?.primary_thumbnail?.overlays?.firstOfType(YTNodes.ThumbnailBottomOverlayView)
+
+        const durationBadge = thumbnailBottomOverlayView?.badges.find(badge => DURATION_BADGE_REGEX.test(badge.text ?? ''))
+        if (durationBadge) {
+          lengthSeconds = Utils.timeToSeconds(durationBadge.text)
+        }
+
+        const avatar = lockupView.metadata?.image
+        if (avatar?.is(YTNodes.DecoratedAvatarView)) {
+          const potentialAuthor = avatar.a11y_label?.replace(/go to channel/i, '').trim()
+
+          // If the replace call above didn't work, YouTube probably changed the format so we shouldn't use the text
+          if (potentialAuthor && potentialAuthor !== avatar.a11y_label) {
+            author = potentialAuthor
+          }
+
+          const onTap = avatar.renderer_context?.command_context?.on_tap
+          if (author && onTap?.metadata.page_type === 'WEB_PAGE_TYPE_CHANNEL') {
+            authorId = onTap.payload.browseId
+          }
+        }
+
+        return {
+          type: 'video',
+          videoId: lockupView.content_id,
+          thumbnailPreviewUrl: getThumbnailPreviewUrl(lockupView),
+          title: lockupView.metadata?.title?.text?.trim() ?? '',
+          author: author ?? channelName,
+          authorId: authorId ?? channelId,
+          lengthSeconds,
+          liveNow: false,
+          isUpcoming: false
         }
       }
       default:
