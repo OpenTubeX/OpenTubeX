@@ -199,11 +199,10 @@ Subscriptions:
   Channel Errors:
     Summary: "{count} chaîne n’a pas pu être actualisée. | {count} chaînes n’ont pas pu être actualisées. | {count} chaînes n’ont pas pu être actualisées."
     Toast: "Certains abonnements n’ont pas pu être actualisés. Cliquez pour les afficher."
-    Retry Channel: "Réessayer {channel}"
     Retry All: "Tout réessayer"
     Show All: "Tout afficher"
     Show Fewer: "Afficher moins"
-    Hide Channel: "Masquer les erreurs de {channel}"
+    Hide Errors: "Masquer les erreurs"
     Channel Hidden: "Les erreurs de {channel} sont masquées. Vous pouvez les afficher à nouveau dans les paramètres d’abonnement de la chaîne. Cliquez pour annuler."
   Cache Load Error: 'Impossible de charger vos flux d''abonnements enregistrés.'
   '{channel} is live': "{channel} est en direct"

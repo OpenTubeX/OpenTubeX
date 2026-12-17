@@ -226,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "לא ניתן היה לרענן ערוץ אחד. | לא ניתן היה לרענן {count} ערוצים. | לא ניתן היה לרענן {count} ערוצים."
     Toast: "לא ניתן היה לרענן חלק מהערוצים שנרשמת אליהם. יש ללחוץ כדי להציג אותם."
-    Retry Channel: "לנסות שוב את {channel}"
     Retry All: "לנסות שוב את כולם"
     Show All: "להציג הכול"
     Show Fewer: "להציג פחות"
-    Hide Channel: "הסתרת שגיאות של {channel}"
+    Hide Errors: "הסתרת שגיאות"
     Channel Hidden: "השגיאות של {channel} מוסתרות. אפשר להציג אותן שוב בהגדרות המינוי של הערוץ. יש ללחוץ כדי לבטל."
   Cache Load Error: לא ניתן היה לטעון את פידי המינויים השמורים שלך.
   '{channel} is live': "{channel} בשידור חי"

@@ -16,7 +16,7 @@
   padding-inline: 14px 8px;
   border: 1px solid color-mix(in srgb, var(--destructive-color) 35%, transparent);
   border-radius: var(--shape-corner-medium);
-  background-color: color-mix(in srgb, var(--destructive-color) 10%, var(--card-bg-color));
+  background-color: color-mix(in srgb, var(--destructive-color) 5%, var(--card-bg-color));
   color: var(--primary-text-color);
 }
 
@@ -97,7 +97,18 @@
   grid-area: action;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
+}
+
+/* The gap spaces the actions instead of the buttons' own margins */
+.channelErrorActions > .channelErrorAction,
+.channelErrorActions :deep(.buttonList) {
+  margin: 0;
+}
+
+/* Its minimum width keeps the button steady when subscribing toggles the label, but the row goes away on unsubscribing */
+.channelErrorActions :deep(.subscribeButton) {
+  min-inline-size: 0;
 }
 
 /* Sized like the icon buttons beside it, with the same 6px around its content, so the actions are evenly spaced.
@@ -128,12 +139,19 @@
     grid-template-areas:
       'link link'
       '. reasons'
-      '. action';
+      'action action';
   }
 
+  /* Starts below the avatar to leave both labeled actions room, and wraps only for long translations */
   .channelErrorActions {
     justify-self: start;
+    flex-wrap: wrap;
     margin-block-start: 4px;
+  }
+
+  /* Fits both actions in one row on 360px wide phones */
+  .channelErrorActions :deep(.btn) {
+    --button-padding-inline: 12px;
   }
 
   /* Leaves the room to the summary, the label stays the button's accessible name */

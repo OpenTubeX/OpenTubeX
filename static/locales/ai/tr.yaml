@@ -226,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "1 kanal yenilenemedi. | {count} kanal yenilenemedi."
     Toast: "Abone olunan bazı kanallar yenilenemedi. Görmek için tıklayın."
-    Retry Channel: "{channel} için yeniden dene"
     Retry All: "Tümü için yeniden dene"
     Show All: "Tümünü göster"
     Show Fewer: "Daha az göster"
-    Hide Channel: "{channel} kanalının hatalarını gizle"
+    Hide Errors: "Hataları gizle"
     Channel Hidden: "{channel} kanalının hataları gizlendi. Bunları kanalın abonelik ayarlarında yeniden gösterebilirsiniz. Geri almak için tıklayın."
   Cache Load Error: Kaydedilmiş abonelik akışlarınız yüklenemedi.
   '{channel} is live': "{channel} canlı yayında"

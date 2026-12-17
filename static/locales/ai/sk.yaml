@@ -226,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "1 kanál sa nepodarilo obnoviť. | {count} kanály sa nepodarilo obnoviť. | {count} kanálov sa nepodarilo obnoviť."
     Toast: "Niektoré odoberané kanály sa nepodarilo obnoviť. Kliknutím ich zobrazíte."
-    Retry Channel: "Skúsiť znova {channel}"
     Retry All: "Skúsiť znova všetky"
     Show All: "Zobraziť všetko"
     Show Fewer: "Zobraziť menej"
-    Hide Channel: "Skryť chyby kanála {channel}"
+    Hide Errors: "Skryť chyby"
     Channel Hidden: "Chyby kanála {channel} sú skryté. Znova ich môžete zobraziť v nastaveniach odberu kanála. Kliknutím akciu vrátite späť."
   Cache Load Error: Uložené kanály odberov sa nepodarilo načítať.
   '{channel} is live': "{channel} vysiela naživo"

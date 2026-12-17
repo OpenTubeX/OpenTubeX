@@ -226,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "Ekki tókst að endurnýja {count} rás. | Ekki tókst að endurnýja {count} rásir."
     Toast: "Ekki tókst að endurnýja sumar áskriftarrásir. Smelltu til að skoða þær."
-    Retry Channel: "Reyna aftur: {channel}"
     Retry All: "Reyna aftur við allar"
     Show All: "Sýna allt"
     Show Fewer: "Sýna færri"
-    Hide Channel: "Fela villur frá {channel}"
+    Hide Errors: "Fela villur"
     Channel Hidden: "Villur frá {channel} eru faldar. Þú getur sýnt þær aftur í áskriftarstillingum rásarinnar. Smelltu til að afturkalla."
   Cache Load Error: Ekki tókst að hlaða vistuðum áskriftarstraumum þínum.
   '{channel} is live': "{channel} er í beinni"

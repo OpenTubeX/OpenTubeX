@@ -226,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "1 kanal kunne ikke oppdateres. | {count} kanaler kunne ikke oppdateres."
     Toast: "Noen abonnerte kanaler kunne ikke oppdateres. Klikk for å se dem."
-    Retry Channel: "Prøv {channel} igjen"
     Retry All: "Prøv alle igjen"
     Show All: "Vis alle"
     Show Fewer: "Vis færre"
-    Hide Channel: "Skjul feil fra {channel}"
+    Hide Errors: "Skjul feil"
     Channel Hidden: "Feil fra {channel} er skjult. Du kan vise dem igjen i abonnementsinnstillingene for kanalen. Klikk for å angre."
   Cache Load Error: Kunne ikke laste inn de lagrede abonnementsstrømmene dine.
   '{channel} is live': "{channel} sender direkte"

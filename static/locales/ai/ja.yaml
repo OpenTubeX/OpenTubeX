@@ -226,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "{count} 件のチャンネルを更新できませんでした。"
     Toast: "一部の登録チャンネルを更新できませんでした。クリックして表示します。"
-    Retry Channel: "{channel} を再試行"
     Retry All: "すべて再試行"
     Show All: "すべて表示"
     Show Fewer: "表示を減らす"
-    Hide Channel: "{channel} のエラーを非表示"
+    Hide Errors: "エラーを非表示"
     Channel Hidden: "{channel} のエラーを非表示にしました。チャンネルの登録設定で再表示できます。クリックすると元に戻します。"
   Cache Load Error: 保存済みの登録チャンネルのフィードを読み込めませんでした。
   '{channel} is live': "{channel}がライブ配信中"

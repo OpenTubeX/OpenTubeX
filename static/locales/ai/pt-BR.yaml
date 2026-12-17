@@ -179,11 +179,10 @@ Subscriptions:
   Channel Errors:
     Summary: "Não foi possível atualizar {count} canal. | Não foi possível atualizar {count} canais. | Não foi possível atualizar {count} canais."
     Toast: "Não foi possível atualizar alguns canais inscritos. Clique para vê-los."
-    Retry Channel: "Tentar novamente {channel}"
     Retry All: "Tentar novamente todos"
     Show All: "Mostrar tudo"
     Show Fewer: "Mostrar menos"
-    Hide Channel: "Ocultar erros de {channel}"
+    Hide Errors: "Ocultar erros"
     Channel Hidden: "Os erros de {channel} foram ocultados. Você pode mostrá-los novamente nas configurações de inscrição do canal. Clique para desfazer."
   Cache Load Error: Não foi possível carregar seus feeds de inscrições salvos.
   '{channel} is live': "{channel} está ao vivo"

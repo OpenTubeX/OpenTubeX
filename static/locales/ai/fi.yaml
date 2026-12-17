@@ -226,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "1 kanavaa ei voitu päivittää. | {count} kanavaa ei voitu päivittää."
     Toast: "Joitakin tilattuja kanavia ei voitu päivittää. Näytä ne napsauttamalla."
-    Retry Channel: "Yritä uudelleen: {channel}"
     Retry All: "Yritä kaikkia uudelleen"
     Show All: "Näytä kaikki"
     Show Fewer: "Näytä vähemmän"
-    Hide Channel: "Piilota kanavan {channel} virheet"
+    Hide Errors: "Piilota virheet"
     Channel Hidden: "Kanavan {channel} virheet on piilotettu. Voit näyttää ne uudelleen kanavan tilausasetuksissa. Kumoa napsauttamalla."
   Cache Load Error: Tallennettuja tilaussyötteitä ei voitu ladata.
   '{channel} is live': "{channel} on livenä"

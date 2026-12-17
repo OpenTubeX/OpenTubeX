@@ -226,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "Ezin izan da kanal 1 freskatu. | Ezin izan dira {count} kanal freskatu."
     Toast: "Harpidetutako kanal batzuk ezin izan dira freskatu. Egin klik ikusteko."
-    Retry Channel: "Saiatu berriro: {channel}"
     Retry All: "Saiatu berriro guztiekin"
     Show All: "Erakutsi guztiak"
     Show Fewer: "Erakutsi gutxiago"
-    Hide Channel: "Ezkutatu {channel} kanalaren erroreak"
+    Hide Errors: "Ezkutatu erroreak"
     Channel Hidden: "{channel} kanalaren erroreak ezkutatu dira. Kanalaren harpidetza-ezarpenetan berriro erakuts ditzakezu. Egin klik desegiteko."
   Cache Load Error: Ezin izan dira gordetako harpidetza-jarioak kargatu.
   '{channel} is live': "{channel} zuzenean dago"

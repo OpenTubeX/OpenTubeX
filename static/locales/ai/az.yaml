@@ -226,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "1 kanal yenilənə bilmədi. | {count} kanal yenilənə bilmədi."
     Toast: "Abunə olduğunuz bəzi kanallar yenilənə bilmədi. Baxmaq üçün klikləyin."
-    Retry Channel: "{channel} üçün yenidən cəhd edin"
     Retry All: "Hamısı üçün yenidən cəhd edin"
     Show All: "Hamısını göstər"
     Show Fewer: "Daha az göstər"
-    Hide Channel: "{channel} kanalının xətalarını gizlət"
+    Hide Errors: "Xətaları gizlət"
     Channel Hidden: "{channel} kanalının xətaları gizlədildi. Onları kanalın abunəlik ayarlarında yenidən göstərə bilərsiniz. Geri qaytarmaq üçün klikləyin."
   Cache Load Error: Saxlanmış abunəlik lentləriniz yüklənə bilmədi.
   '{channel} is live': "{channel} canlı yayımdadır"

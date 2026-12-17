@@ -80,11 +80,10 @@ Subscriptions:
   Channel Errors:
     Summary: "Nie udało się odświeżyć 1 kanału. | Nie udało się odświeżyć {count} kanałów. | Nie udało się odświeżyć {count} kanałów."
     Toast: "Nie udało się odświeżyć niektórych subskrybowanych kanałów. Kliknij, aby je zobaczyć."
-    Retry Channel: "Ponów dla {channel}"
     Retry All: "Ponów dla wszystkich"
     Show All: "Pokaż wszystkie"
     Show Fewer: "Pokaż mniej"
-    Hide Channel: "Ukryj błędy kanału {channel}"
+    Hide Errors: "Ukryj błędy"
     Channel Hidden: "Błędy kanału {channel} są ukryte. Możesz je ponownie wyświetlić w ustawieniach subskrypcji kanału. Kliknij, aby cofnąć."
   Cache Load Error: Nie udało się wczytać zapisanych kanałów subskrypcji.
   '{channel} is live': "{channel} nadaje na żywo"

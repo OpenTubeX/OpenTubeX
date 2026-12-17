@@ -226,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "1 canal nu a putut fi reîmprospătat. | {count} canale nu au putut fi reîmprospătate. | {count} de canale nu au putut fi reîmprospătate."
     Toast: "Unele canale la care v-ați abonat nu au putut fi reîmprospătate. Faceți clic pentru a le vedea."
-    Retry Channel: "Reîncearcă {channel}"
     Retry All: "Reîncearcă toate"
     Show All: "Afișează tot"
     Show Fewer: "Afișează mai puțin"
-    Hide Channel: "Ascunde erorile de la {channel}"
+    Hide Errors: "Ascunde erorile"
     Channel Hidden: "Erorile de la {channel} sunt ascunse. Le poți afișa din nou în setările de abonare ale canalului. Fă clic pentru a anula."
   Cache Load Error: Fluxurile de abonamente salvate nu au putut fi încărcate.
   '{channel} is live': "{channel} transmite live"
