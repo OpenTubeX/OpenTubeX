@@ -44,7 +44,12 @@
               class="collaboratorSubtitle"
               dir="auto"
             >
-              {{ collaborator.subtitle }}
+              <template
+                v-for="(part, index) in splitSubtitle(collaborator.subtitle)"
+                :key="index"
+              >
+                <span class="collaboratorSubtitlePart">{{ part }}</span>{{ ' ' }}
+              </template>
             </span>
           </span>
         </component>
@@ -86,6 +91,17 @@ const { isTabPresented } = useTabContext()
 const enableChannelLinks = computed(() => !store.getters.getDisableChannelLinks)
 
 const hideUnsubscribeButton = computed(() => store.getters.getHideUnsubscribeButton)
+
+/**
+ * Splits a subtitle such as `@handle • 10 subscribers` into parts that keep
+ * their separator, so lines break only after it, not inside a part.
+ * @param {string} subtitle
+ * @returns {string[]}
+ */
+function splitSubtitle(subtitle) {
+  const parts = subtitle.split(/\s+•\s+/)
+  return parts.map((part, index) => index < parts.length - 1 ? `${part}\u00A0•` : part)
+}
 </script>
 
 <style scoped src="./FtCollaboratorsPrompt.css" />
