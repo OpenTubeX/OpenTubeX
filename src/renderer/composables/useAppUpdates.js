@@ -254,7 +254,11 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
   }
 
   function openUpdater() {
-    openAndroidUpdater().catch(error => console.error('could not open the app store', error))
+    openAndroidUpdater().catch((error) => {
+      // The app store can be gone since the update check found it.
+      console.error('could not open the app store', error)
+      openDownloadsPage()
+    })
   }
 
   function copyPackageManagerUpdateCommand() {

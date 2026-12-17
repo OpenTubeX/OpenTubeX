@@ -200,12 +200,18 @@ public final class AppUpdatePlugin extends Plugin {
         synchronized (lock) {
             call = installCall;
             session = sessionId;
-            pendingConfirmation = null;
         }
-        if (session != -1) {
-            try { getContext().getPackageManager().getPackageInstaller().abandonSession(session); }
-            catch (SecurityException ignored) {}
-            finish(call, session, "canceled", "The update was canceled");
+        // Android can refuse to stop a session it is installing. Its status still settles the update then.
+        if (session != -1 && abandon(session)) finish(call, session, "canceled", "The update was canceled");
+    }
+
+    /** Abandons a session, freeing the APK copy it holds, and returns whether Android stopped it. */
+    private boolean abandon(int session) {
+        try {
+            getContext().getPackageManager().getPackageInstaller().abandonSession(session);
+            return true;
+        } catch (RuntimeException error) {
+            return false;
         }
     }
 
@@ -286,7 +292,7 @@ public final class AppUpdatePlugin extends Plugin {
                 (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0);
             writer.commit(PendingIntent.getBroadcast(context, session, status, flags).getIntentSender());
         } catch (IOException | RuntimeException error) {
-            try { installer.abandonSession(session); } catch (SecurityException ignored) {}
+            abandon(session);
             synchronized (lock) { if (sessionId == session) sessionId = -1; }
             throw error;
         }
@@ -303,6 +309,7 @@ public final class AppUpdatePlugin extends Plugin {
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             Intent confirmation = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent.class);
             if (confirmation == null) {
+                abandon(session);
                 finish(call, session, "install", "Android did not ask to confirm the update");
             } else if (AppVisibility.isVisible()) {
                 confirm(confirmation);
@@ -331,6 +338,7 @@ public final class AppUpdatePlugin extends Plugin {
                     call = installCall;
                     session = sessionId;
                 }
+                if (session != -1) abandon(session);
                 finish(call, session, "install", "Android cannot confirm the update");
             }
         });

@@ -123,25 +123,42 @@ export async function findAndroidUpdate(release) {
  * @param {(progress: { state: 'downloading' | 'installing', downloaded?: number, total?: number }) => void} onProgress
  */
 export async function installAndroidUpdate(update, onProgress) {
-  let apk = update
-  if ('promotedVersion' in update) {
-    // The repository sends no CORS headers.
-    const response = await appFetch(`${PROMOTED_REPOSITORY}/index-v2.json`, { cache: 'no-store' })
-      .catch(error => Promise.reject(Object.assign(error, { code: 'download' })))
-    apk = response.ok ? findPromotedApk(await response.json(), await getInstallation(), update.promotedVersion) : null
-    if (apk === null) {
-      throw Object.assign(new Error(`The F-Droid repository has no ${update.promotedVersion} APK for this app`), { code: 'download' })
-    }
+  const attempt = new AbortController()
+  updateAttempt = attempt
+  const throwIfCanceled = () => {
+    if (attempt.signal.aborted) throw Object.assign(new Error('The update was canceled'), { code: 'canceled' })
   }
-  const listener = await AppUpdate.addListener('progress', onProgress)
+  let listener = null
   try {
+    let apk = update
+    if ('promotedVersion' in update) {
+      // The repository sends no CORS headers.
+      const response = await appFetch(`${PROMOTED_REPOSITORY}/index-v2.json`, { cache: 'no-store', signal: attempt.signal })
+        .catch((error) => {
+          throwIfCanceled()
+          throw Object.assign(error, { code: 'download' })
+        })
+      apk = response.ok ? findPromotedApk(await response.json(), await getInstallation(), update.promotedVersion) : null
+      throwIfCanceled()
+      if (apk === null) {
+        throw Object.assign(new Error(`The F-Droid repository has no ${update.promotedVersion} APK for this app`), { code: 'download' })
+      }
+    }
+    listener = await AppUpdate.addListener('progress', onProgress)
+    throwIfCanceled()
     await AppUpdate.install(apk)
   } finally {
-    listener.remove()
+    listener?.remove()
+    if (updateAttempt === attempt) updateAttempt = null
   }
 }
 
+/** @type {AbortController | null} */
+let updateAttempt = null
+
+/** Cancels the running update, also while it is still looking up its APK. */
 export function cancelAndroidUpdate() {
+  updateAttempt?.abort()
   return AppUpdate.cancel()
 }
 

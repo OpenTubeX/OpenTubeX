@@ -211,17 +211,12 @@
           :icon="['fas', 'arrow-up-right-from-square']"
           @click="openUpdater"
         />
-        <FtButton
-          v-else-if="androidUpdate?.apk && androidUpdateProgress"
-          :label="t('Cancel')"
-          :icon="['fas', 'ban']"
-          @click="cancelUpdate"
-        />
+        <!-- One button that turns into Cancel keeps its focus. -->
         <FtButton
           v-else-if="androidUpdate?.apk"
-          :label="t('App Update.Update')"
-          :icon="['fas', 'download']"
-          @click="installUpdate"
+          :label="androidUpdateProgress ? t('Cancel') : t('App Update.Update')"
+          :icon="androidUpdateProgress ? ['fas', 'ban'] : ['fas', 'download']"
+          @click="androidUpdateProgress ? cancelUpdate() : installUpdate()"
         />
         <FtButton
           v-else
