@@ -183,6 +183,9 @@ async function applyPausedState(mode, previous) {
         // Reminders are the only scheduled notifications. Cancelling every pending one also
         // covers alarms that are overdue but undelivered, whose records may be gone.
         const { notifications } = await LocalNotifications.getPending()
+        if (showsInAppNotifications(mode)) {
+          await recordOverdueAlarms(notifications).catch(error => console.error('Failed to record overdue reminders', error))
+        }
         if (notifications.length > 0) await LocalNotifications.cancel({ notifications: notifications.map(({ id }) => ({ id })) })
       } else if (pending.length > 0) {
         granted ??= (await LocalNotifications.checkPermissions()).display === 'granted'
@@ -196,6 +199,31 @@ async function applyPausedState(mode, previous) {
     }
   }
   armForegroundReminders()
+}
+
+/**
+ * Moves the alarms that are due but the system has yet to deliver, as inexact
+ * alarms can be late, to the history, since cancelling them leaves the app to show them.
+ * @param {import('@capacitor/local-notifications').PendingLocalNotificationSchema[]} notifications
+ */
+async function recordOverdueAlarms(notifications) {
+  const overdue = notifications.filter(({ title, body, schedule, extra }) => (
+    typeof extra?.videoId === 'string' && typeof title === 'string' && typeof body === 'string' &&
+    new Date(schedule?.at ?? Number.NaN).getTime() <= Date.now()
+  ))
+  if (overdue.length === 0) return
+  // Their records may have moved to the history already.
+  const recorded = new Set((await capacitorNotificationHistory.list())
+    .filter(entry => entry.kind === 'live-reminder')
+    .map(entry => entry.path))
+  capacitorNotificationHistory.add(overdue
+    .map(({ title, body, schedule, extra }) => ({
+      title,
+      body,
+      createdAt: new Date(schedule.at).getTime(),
+      ...getLiveReminderTarget(extra.videoId)
+    }))
+    .filter(entry => !recorded.has(entry.path)))
 }
 
 // While the app is visible with notifications in the app, it shows reminders
