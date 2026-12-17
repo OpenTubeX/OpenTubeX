@@ -2187,7 +2187,9 @@ function playlistAutoplays() {
     store.commit('showWellbeingPrompt', 'bedtime')
     return false
   }
-  if (getters.getWellbeingStopsAutoplay || !getters.getAutoplayPlaylists || nextQueuedItem.value === null) return false
+  // The watch page passes on its Autoplay toggle's choice for the playlist the queue interrupted.
+  const autoplaysPlaylist = mediaPlaylist.afterQueue.value?.autoplay ?? getters.getAutoplayPlaylists
+  if (getters.getWellbeingStopsAutoplay || !autoplaysPlaylist || nextQueuedItem.value === null) return false
   return !autoplayInterruption.stopsAutoplay()
 }
 

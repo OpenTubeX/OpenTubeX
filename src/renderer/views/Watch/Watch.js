@@ -1445,13 +1445,16 @@ export default defineComponent({
      */
     autoplayToggleEnabled: function () {
       if (this.isStandaloneShort) { return this.autoplaysNextShort }
-      return this.watchingPlaylist || this.returnsToPlaylist ? this.autoplayNextPlaylistVideo : this.autoplayNextRecommendedVideo
+      // The media page that plays the last queued item can decide the return.
+      if (this.returnsToPlaylist) { return this.playlistAfterQueue.autoplay ?? this.autoplayNextPlaylistVideo }
+      return this.watchingPlaylist ? this.autoplayNextPlaylistVideo : this.autoplayNextRecommendedVideo
     },
     /**
      * The playlist video to continue with once the watch queue, which interrupted
      * the playlist, has played its videos. The tab keeps it, as the queue can play
      * media from other sites on its own page.
-     * @type {{ route: object, queuedPath: string, video: object | null } | null}
+     * `autoplay` is the choice of the Autoplay toggle for continuing it, see `autoplayToggleEnabled`.
+     * @type {{ route: object, queuedPath: string, video: object | null, autoplay?: boolean } | null}
      */
     playlistAfterQueue: {
       get: function () {
@@ -7159,7 +7162,8 @@ export default defineComponent({
           this.playlistAfterQueue = playlistRoute && {
             route: playlistRoute,
             queuedPath,
-            video: video && isExternalMediaHistoryId(video.videoId) ? { ...video, route: playlistRoute } : video
+            video: video && isExternalMediaHistoryId(video.videoId) ? { ...video, route: playlistRoute } : video,
+            autoplay: this.autoplayNextPlaylistVideo
           }
         }
         this.queuedPlaybackVideoId = nextVideo.videoId
@@ -7179,8 +7183,10 @@ export default defineComponent({
      */
     returnToPlaylistAfterQueue: function (autoplay = true) {
       if (!this.returnsToPlaylist) return false
-      const { route } = this.playlistAfterQueue
+      const { route, autoplay: playlistAutoplays } = this.playlistAfterQueue
       this.playlistAfterQueue = null
+      // The playlist keeps the toggle's choice.
+      if (playlistAutoplays !== undefined) this.autoplayNextPlaylistVideo = playlistAutoplays
       if (autoplay) {
         // Media from other sites plays on its own page, which starts it.
         if (route.path.startsWith('/watch/')) this.queuedPlaybackVideoId = route.path.slice('/watch/'.length)
@@ -7931,7 +7937,9 @@ export default defineComponent({
         this.abortAutoplayCountdown()
       }
 
-      if (this.watchingPlaylist || this.returnsToPlaylist) {
+      if (this.returnsToPlaylist) {
+        this.playlistAfterQueue = { ...this.playlistAfterQueue, autoplay: !this.autoplayToggleEnabled }
+      } else if (this.watchingPlaylist) {
         this.autoplayNextPlaylistVideo = !this.autoplayToggleEnabled
       } else {
         this.autoplayNextRecommendedVideo = !this.autoplayToggleEnabled
