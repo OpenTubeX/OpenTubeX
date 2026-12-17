@@ -1,4 +1,4 @@
-import { computed, shallowRef, watch } from 'vue'
+import { computed, shallowRef } from 'vue'
 import { LocalNotifications } from '@capacitor/local-notifications'
 
 import store from '../store/index'
@@ -436,7 +436,7 @@ function sortLive(items) {
  * @param {Set<string>} channelKeys
  * @param {{ live: PlatformItem[], videos: PlatformItem[], clips: PlatformItem[] }} items the new items of these channels
  * @param {boolean} [loaded] whether the items loaded, or the channels were removed
- * @returns {Promise<void>} once the items are cached
+ * @returns {Promise<boolean>} once the items are cached, whether that worked
  */
 function replaceChannelItems(channelKeys, { live, videos, clips }, loaded = true) {
   const current = platformFeed.value
@@ -606,6 +606,7 @@ export async function refreshPlatformFeed() {
    * @type {string[]}
    */
   let removed
+  let finished = false
   try {
     // Channels followed or unfollowed on the platforms, such as with a Twitch account, come in first.
     // Their sync is optional, so the feed still refreshes the local follows without it.
@@ -690,42 +691,40 @@ export async function refreshPlatformFeed() {
     const interval = getPlatformFeedAutoRefreshInterval()
     setPlatformFeedNextAutoRefresh(interval > 0 ? Date.now() + interval : null)
     await updateChannelDetails(details, forgottenBefore)
-    // A hidden Android app keeps running until the items are written
-    await saved
+    // A hidden Android app keeps running until the items are written. The
+    // windows that wait for the refresh load what it couldn't cache.
+    finished = await saved
   } finally {
     releaseBackgroundHold()
-    refresh.end()
+    refresh.end(finished)
   }
-  if (!signal.aborted) await loadRemovedChannels(removed)
+  if (!signal.aborted) await loadRemovedChannels(refresh, removed)
 }
 
 /**
  * Loads the channels whose items a refresh removed while it loaded them, once
  * no refresh runs. They are followed again, or still, when their unfollow
- * couldn't be saved. The refresh counts as their attempt for the checks that
- * wait for it, and the refreshes of other windows may have started while they
- * weren't followed.
+ * couldn't be saved. Only the refreshes that start once it ended count as
+ * their attempt. The refresh and the ones that ran with it loaded an earlier
+ * follow, or started while they weren't followed. A cancel in any window after
+ * the refresh started skips the load.
+ * @param {ReturnType<typeof crossWindowRefresh.start>} refresh the refresh that ended
  * @param {string[]} keys
  */
-async function loadRemovedChannels(keys) {
-  const missing = () => {
+async function loadRemovedChannels(refresh, keys) {
+  const missing = (/** @type {ReadonlySet<string>} */ attempted) => {
     const cached = new Set(platformFeed.value.channelKeys)
     const followed = new Set(getFollowedChannels().map(getPlatformChannelKey))
-    return keys.some(key => followed.has(key) && !cached.has(key))
+    return keys.some(key => followed.has(key) && !cached.has(key) && !attempted.has(key))
   }
-  // Canceling the refreshes it waits for cancels it too
-  const cancels = crossWindowRefresh.cancels.value
-  const canceled = () => crossWindowRefresh.cancels.value !== cancels
-  while (platformFeedRefreshing.value && missing() && !canceled()) {
-    await new Promise((resolve) => {
-      const stop = watch([platformFeedRefreshing, crossWindowRefresh.cancels], ([refreshing]) => {
-        if (refreshing && !canceled()) return
-        stop()
-        resolve(undefined)
-      })
-    })
-  }
-  if (!canceled() && missing()) await refreshPlatformFeed()
+  if (!missing(new Set())) return
+  /** @type {Promise<void> | undefined} */
+  let replacement
+  // The windows check one at a time, so that only one of them loads the channels
+  await refresh.checkWhenIdle((attempted) => {
+    if (missing(attempted)) replacement = refreshPlatformFeed()
+  })
+  await replacement
 }
 
 /**
