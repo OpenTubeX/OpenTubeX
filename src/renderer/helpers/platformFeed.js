@@ -600,6 +600,11 @@ export async function refreshPlatformFeed() {
   // Named before the platforms sync, so that windows waiting for a refresh
   // canceled meanwhile don't start another one for channels that failed before
   refresh.attempt(getFollowedChannels().map(getPlatformChannelKey))
+  /**
+   * Channels whose items were removed while the refresh loaded them
+   * @type {string[]}
+   */
+  let removed
   try {
     // Channels followed or unfollowed on the platforms, such as with a Twitch account, come in first.
     // Their sync is optional, so the feed still refreshes the local follows without it.
@@ -666,6 +671,7 @@ export async function refreshPlatformFeed() {
     // and the ones followed again meanwhile keep the items loaded for that follow
     const stillFollowed = new Set(getFollowedChannels().map(getPlatformChannelKey)
       .filter(key => timesForgotten.get(key) === forgottenBefore.get(key)))
+    removed = followed.map(getPlatformChannelKey).filter(key => timesForgotten.get(key) !== forgottenBefore.get(key))
     const loadedKeys = followed.map(getPlatformChannelKey).filter(key => !failed.has(key) && stillFollowed.has(key))
     const loaded = new Set(loadedKeys)
     // The feed shows the avatars of the followed channels, so the cache doesn't keep them for each item
@@ -689,6 +695,12 @@ export async function refreshPlatformFeed() {
     releaseBackgroundHold()
     refresh.end()
   }
+  // The channels whose items were removed are followed again, or still, when
+  // their unfollow couldn't be saved. Those without new items load again, as
+  // the refresh counts as their attempt for the checks that wait for it.
+  const cached = new Set(platformFeed.value.channelKeys)
+  const followedNow = new Set(getFollowedChannels().map(getPlatformChannelKey))
+  if (removed.some(key => followedNow.has(key) && !cached.has(key))) await refreshPlatformFeed()
 }
 
 /**
