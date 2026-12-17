@@ -31,6 +31,8 @@ final class AppLocale {
     private static volatile String storedTags;
     /** The language native strings were last refreshed or queued in, also by earlier processes. */
     private static String shownTags;
+    /** Counts queued refreshes; only the latest saves the shown language. */
+    private static volatile int queuedRefreshes;
     /** Runs one refresh at a time, so an older one cannot redraw last. */
     private static final ExecutorService REFRESH =
         Executors.newSingleThreadExecutor(runnable -> new Thread(runnable, "otx-app-locale"));
@@ -106,13 +108,18 @@ final class AppLocale {
         String tags = shownTags(application);
         if (tags.equals(shownTags)) return;
         shownTags = tags;
+        int refresh = ++queuedRefreshes;
         REFRESH.execute(() -> {
             // The language may have changed again since this refresh was queued.
             String current = shownTags(application);
             OpenTubeXNotificationChannels.createAll(application);
             HomeWidgets.updateAll(application);
-            // Saved only once done, so a process that stops before redraws on its next start.
-            preferences(application).edit().putString(SHOWN_KEY, current).apply();
+            // Saved only once everything was drawn in one language, so a process
+            // that stops earlier redraws on its next start. A change during the
+            // redraw queued a later refresh, which saves it instead.
+            if (refresh == queuedRefreshes && current.equals(shownTags(application))) {
+                preferences(application).edit().putString(SHOWN_KEY, current).apply();
+            }
         });
     }
 
