@@ -300,6 +300,9 @@ test.describe('with followed feeds', () => {
     const input = page.getByRole('searchbox', { name: 'Search Channels' })
     await input.fill('broken')
     await expect(names).toHaveText(['Broken feed'])
+    // and by their address
+    await input.fill('broken.xml')
+    await expect(names).toHaveText(['Broken feed'])
 
     // Like in the feed manager, removing a feed can be undone
     await rows.getByRole('button', { name: 'Following' }).click()

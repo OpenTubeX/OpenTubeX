@@ -507,7 +507,7 @@ import { isProfileSubscribed, subscribeToChannel, unsubscribeFromChannels } from
 import { subscriptionChannelErrors } from '../../helpers/subscriptionRefreshErrors'
 import { listsSubscriptionChannelError } from '../../helpers/subscription-channels'
 import { onLastUploadChange } from '../../helpers/channelIndex'
-import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../helpers/localSearch'
+import { defineSearchFields, filterBySearch } from '../../helpers/localSearch'
 import {
   followPlatformChannel,
   getFollowedChannels,
@@ -830,6 +830,7 @@ function lastUploadSources() {
   return [
     store.getters.getSubscriptionCacheReady,
     platformFeed.value,
+    rssFeedsEnabled.value,
     rssFeedItems.value,
     savedLastUploadChanges.value,
     ...lastUploadChannelIds.value.flatMap(id => [videoCache[id]?.timestamp, shortsCache[id]?.timestamp, liveCache[id]?.timestamp]),
@@ -1042,6 +1043,9 @@ const activityFilteredChannels = computed(() => {
 const showsChannelList = computed(() => activeChannelEntries.value.length > 0 &&
   !(inactiveFor.value > 0 && activityFilteredChannels.value.length === 0))
 
+/** The name and handle of channels, and their ID or a feed's address as typed */
+const ENTRY_SEARCH_FIELDS = defineSearchFields(['name', 'handle'], { identifiers: [(/** @type {ChannelEntry} */ entry) => entry.channel.id] })
+
 /** @type {import('vue').ComputedRef<ChannelEntry[]>} */
 const channelList = computed(() => {
   const entries = activityFilteredChannels.value
@@ -1049,7 +1053,7 @@ const channelList = computed(() => {
     return entries
   }
 
-  return filterBySearch(entries, query.value, CHANNEL_SEARCH_FIELDS, { locale: locale.value })
+  return filterBySearch(entries, query.value, ENTRY_SEARCH_FIELDS, { locale: locale.value })
 })
 
 const formattedCount = computed(() => new Intl.NumberFormat([locale.value, 'en']).format(channelList.value.length))

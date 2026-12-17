@@ -26,17 +26,22 @@ function ytDlpDate(value) {
  * yt-dlp finds. The app may not be visible, so nothing asks the user.
  * @param {string} url
  * @param {AbortSignal} signal
+ * @param {{ feedPages?: boolean }} [options] whether a feed item's page counts
+ * like its media file, as for the item's links in the app, which play it like
+ * its card. Shares only take media files, as yt-dlp tells whether a page has
+ * playable media that isn't live.
  * @returns {Promise<object | null>} null for live streams, which play from their channel's address
  * @throws {Error} when yt-dlp can't read the media
  */
-export async function loadSharedMediaEntry(url, signal) {
+export async function loadSharedMediaEntry(url, signal, { feedPages = false } = {}) {
   const videoId = getExternalMediaHistoryId(url)
   if (videoId === null) return null
 
   // Loaded only for such media, as the feeds are large
   const { findRssFeedItem, rssFeedCacheLoaded } = await import('./rssFeeds')
   await Promise.resolve(rssFeedCacheLoaded).catch(error => console.error('Failed to read the cached feeds', error))
-  const feedItem = findRssFeedItem(url)
+  // Live streams play from their channel's address, which no entry takes.
+  const feedItem = findRssFeedItem(url, !feedPages || findPlatformChannel(url) !== null)
   if (feedItem) {
     const { item, feed } = feedItem
     return externalMediaPlaylistEntry({

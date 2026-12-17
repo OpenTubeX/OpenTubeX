@@ -51,7 +51,7 @@ async function withMedia(url, t, action) {
   try {
     // Loaded on demand, as the feeds and yt-dlp would otherwise load with the app's startup bundle.
     const { loadSharedMediaEntry } = await import('./sharedMediaEntry')
-    entry = await loadSharedMediaEntry(url, new AbortController().signal)
+    entry = await loadSharedMediaEntry(url, new AbortController().signal, { feedPages: true })
   } catch (error) {
     console.error('Unable to load media information for a link', error)
   }
@@ -65,15 +65,17 @@ async function withMedia(url, t, action) {
 }
 
 /**
- * Like watching it on the media page, marking a feed item as watched also
- * marks it as seen.
+ * Like opening it on the media page, marking a feed item as watched also marks
+ * it as seen, in every feed that has it.
  * @param {string} url
  */
 async function markFeedItemSeen(url) {
   if (!store.getters.getEnableRssFeeds) return
-  const { findRssFeedItem, markRssFeedItemsAsSeen } = await import('./rssFeeds')
-  const item = findRssFeedItem(url)?.item
-  if (item?.isNew === true) markRssFeedItemsAsSeen([item])
+  const { markRssFeedItemsAsSeen, normalizeHttpUrl, rssFeedItems } = await import('./rssFeeds')
+  // Feeds save their addresses normalized, while links keep their spelling
+  const href = normalizeHttpUrl(url)
+  const newItems = rssFeedItems.value.filter(item => item.isNew === true && item.url === href)
+  if (newItems.length > 0) markRssFeedItemsAsSeen(newItems)
 }
 
 /**
