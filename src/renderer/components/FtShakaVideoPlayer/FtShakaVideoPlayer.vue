@@ -6198,15 +6198,15 @@ const mobileAdjustments = createMobilePlayerAdjustments({
 
 // A held seek key or a run of double taps seeks once it ends, instead of
 // skipping through the video meanwhile, and previews its target on the seek bar.
-/** @type {import('vue').ShallowRef<{ time: number, live: boolean } | null>} */
+/** @type {import('vue').ShallowRef<{ time: number, live: boolean, touch: boolean } | null>} */
 const pendingSeek = shallowRef(null)
 /**
  * The key whose release ends a held seek.
  * @type {string | null}
  */
 let heldSeekKey = null
-// While a gesture or a held key seeks, the controls show only the seek bar,
-// and keep doing so afterwards until they show again or the video pauses. Hiding
+// While a touch gesture seeks, the controls show only the seek bar, and keep
+// doing so afterwards until they show again or the video pauses. Hiding
 // keeps the state, so that the other controls do not fade in while they fade out.
 const seekOnlyControls = ref(false)
 
@@ -6265,7 +6265,7 @@ const {
     if (!canSeek()) return 0
     const multiplier = seekIntervalMultiplyByPlaybackRate.value ? getCurrentPlaybackRate() : 1
     const distance = seconds * multiplier
-    seekBySeconds(distance, true, false, false, true)
+    seekBySeconds(distance, true, false, false, 'touch')
     return distance
   },
   isTwoFingerTapEnabled: mobileChapterTapsEnabled,
@@ -6308,13 +6308,17 @@ const {
 })
 
 const seekPreviewTime = computed(() => mobileSeekPreview.value?.time ?? pendingSeek.value?.time ?? null)
+// Held keys and D-pad directions preview their target too, but keep all the
+// controls, which the pointer or the focus may be on.
+const touchSeekActive = computed(() => mobileSeekPreview.value !== null || pendingSeek.value?.touch === true)
 
 watch([
   seekPreviewTime,
   // Only the swipe shows a thumbnail. The other seeks show their offset instead.
   () => mobileSeekPreview.value !== null && store.getters.getShowMobileSeekPreview,
-], ([time, showPreview]) => {
-  if (time !== null) {
+  touchSeekActive,
+], ([time, showPreview, touchSeek]) => {
+  if (touchSeek) {
     seekOnlyControls.value = true
   } else if (video.value?.paused) {
     // Paused controls stay shown, so bring back the play button right away.
@@ -6325,14 +6329,14 @@ watch([
 
 watch([shakaControlsShown, playerPaused], ([shown, paused], [wasShown]) => {
   // Controls that show again, or stay shown while paused, show all of them.
-  if (((shown && !wasShown) || paused) && seekPreviewTime.value === null) seekOnlyControls.value = false
+  if (((shown && !wasShown) || paused) && !touchSeekActive.value) seekOnlyControls.value = false
 })
 
 /**
  * Shows the other controls again after a seek, when the viewer asks for them.
  */
 function showAllControls() {
-  if (seekPreviewTime.value === null) seekOnlyControls.value = false
+  if (!touchSeekActive.value) seekOnlyControls.value = false
 }
 
 function resetMobileAdjustments(preserveGesture = false) {
@@ -11381,7 +11385,7 @@ function canSeek() {
  * @param {boolean} canSeekResult Allow functions that have already checked whether seeking is possible, to skip the extra check (e.g. frameByFrame)
  * @param {boolean} showPopUp Whether to show a pop-up with the seconds seeked
  * @param {boolean} revealControls Whether seeking should reveal the player controls
- * @param {boolean} defer Whether to only preview the target until commitPendingSeek()
+ * @param {boolean | 'touch'} defer Whether to only preview the target until commitPendingSeek(), and 'touch' to show only the seek bar meanwhile
  */
 function seekBySeconds(seconds, canSeekResult = false, showPopUp = false, revealControls = true, defer = false) {
   if (!(canSeekResult || canSeek())) {
@@ -11401,7 +11405,7 @@ function seekBySeconds(seconds, canSeekResult = false, showPopUp = false, reveal
   const time = Math.min(Math.max(newTime, seekRange.start), seekRange.end)
   const live = newTime > seekRange.end && isLive.value
   if (defer) {
-    pendingSeek.value = { time, live }
+    pendingSeek.value = { time, live, touch: defer === 'touch' }
   } else {
     pendingSeek.value = null
     applySeek(time, live)
