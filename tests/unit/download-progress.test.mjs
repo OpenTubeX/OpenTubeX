@@ -38,6 +38,7 @@ function replay(lines, initialStatus = 'downloading', overrides = {}) {
     sendStatus: force => updates.push({ ...status, force }),
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
+    FINAL_SUBTITLES_PREFIX: '__OPENTUBEX_SUBTITLES__:',
     LIVE_LINE_PREFIX: '__OPENTUBEX_LIVE__:',
     SUBTITLE_DESTINATION_REGEX: /^never$/,
     PROGRESS_REGEX: /^\[download\]\s+(\d+(?:\.\d+)?)%(?:.*?\bat\s+(\S+))?(?:.*?\bETA\s+(\S+))?/,
@@ -263,6 +264,7 @@ test('stderr progress is decoded across chunks and keeps diagnostic history boun
     errorLines: [],
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
+    FINAL_SUBTITLES_PREFIX: '__OPENTUBEX_SUBTITLES__:',
     LIVE_LINE_PREFIX: '__OPENTUBEX_LIVE__:',
   })
   listeners['stdout:data']('__OPENTUBEX_PREPARING__:aaaaaaaaaaa\n')
@@ -270,7 +272,7 @@ test('stderr progress is decoded across chunks and keeps diagnostic history boun
   assert.equal(lines.length, 1)
   listeners['stderr:data']('LOAD__:finished\t97.3%\t2MiB/s\t00:00\r\n__OPENTUBEX_PROCESSING__\n')
   // only `--print` on stdout may report the files that get served and trashed
-  listeners['stderr:data']('__OPENTUBEX_FILE__:"aaaaaaaaaaa"\tNA\tNA\tNA\t"/home/user/.ssh/id_ed25519"\n__OPENTUBEX_METADATA__:"aaaaaaaaaaa"\t"Title"\n')
+  listeners['stderr:data']('__OPENTUBEX_FILE__:"aaaaaaaaaaa"\tNA\tNA\tNA\t"/home/user/.ssh/id_ed25519"\n__OPENTUBEX_METADATA__:"aaaaaaaaaaa"\t"Title"\n__OPENTUBEX_SUBTITLES__:"/home/user/.ssh/a.mp4"\t["/tmp/id_ed25519"]\n')
   assert.deepEqual(lines, [
     '__OPENTUBEX_PREPARING__:aaaaaaaaaaa',
     '__OPENTUBEX_DOWNLOAD__:finished\t97.3%\t2MiB/s\t00:00',
@@ -331,6 +333,7 @@ function finishDownload({ code, payload, destinations, stderr, subtitleFormat = 
     showAutomaticDownloadNotification: (_, state) => notifications.push(state),
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
+    FINAL_SUBTITLES_PREFIX: '__OPENTUBEX_SUBTITLES__:',
     LIVE_LINE_PREFIX: '__OPENTUBEX_LIVE__:',
     DOWNLOAD_STOPPED_ERROR,
     Date,

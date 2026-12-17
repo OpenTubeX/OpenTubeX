@@ -30,7 +30,7 @@ const multiFileRecord = {
   id: 403, title: 'Two files', status: 'completed', destinations: [trashableFile, lockedFile],
 }
 const permanentRecord = {
-  id: 404, title: 'Delete permanently', status: 'completed', destinations: [permanentFile, permanentSubtitles],
+  id: 404, title: 'Delete permanently', status: 'completed', destinations: [permanentFile], subtitleFiles: [permanentSubtitles],
 }
 await writeFile(join(userData, 'downloads.json'), JSON.stringify([...oldCompletedRecords, ...failedRecords, multiFileRecord, permanentRecord]))
 

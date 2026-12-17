@@ -7,9 +7,9 @@ import {
 } from '../ytDlpArguments'
 import { execFile, spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { existsSync } from 'node:fs'
+import { existsSync, statSync } from 'node:fs'
 import { lstat, mkdtemp, readdir, readFile, rm, stat, statfs, unlink, writeFile } from 'node:fs/promises'
-import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 import { app, powerMonitor, shell } from 'electron'
 import { readSetting } from './settings'
@@ -130,6 +130,7 @@ const execFileAsync = promisify(execFile)
  * @property {boolean} [hasLog] whether this app session keeps yt-dlp's log of the download, only in what the renderers get
  * @property {string | null} destination
  * @property {string[]} destinations
+ * @property {string[]} [subtitleFiles] subtitle files saved next to the media files, which removing the download also deletes
  * @property {{ videoId: string, path: string, title?: string, author?: string, authorId?: string, duration?: number, width?: number, height?: number, available?: boolean }[]} [files]
  * @property {'available' | 'partial' | 'missing'} [availability]
  * @property {number} [availableDestinationCount]
@@ -151,6 +152,8 @@ const POSTPROCESSING_START_REGEX = /^\[(?:ExtractAudio\] Destination|Merger\] Me
 // yt-dlp doesn't include subtitle files in its `after_move:%(filepath)s` output
 const SUBTITLE_DESTINATION_REGEX = /^\[info\] Writing video subtitles to: (.+)$/
 const LIVE_PREFIX = '__OPENTUBEX_LIVE__:'
+// File systems such as FAT store times in steps of up to two seconds
+const SUBTITLE_FILE_TIME_TOLERANCE_MS = 2000
 // The keys of FFmpeg's `-progress` output used for live recordings and FFmpeg-backed downloads
 const FFMPEG_PROGRESS_REGEX = /^(out_time_us|total_size|speed|progress)=\s*(\S+)$/
 // Every key of FFmpeg's `-progress` output, which only the progress handling reads
@@ -847,6 +850,7 @@ async function startYtDlpDownload(
   const lineToken = randomBytes(16).toString('hex')
   const FINAL_PATH_PREFIX = `__OPENTUBEX_FILE_${lineToken}__:`
   const FINAL_METADATA_PREFIX = `__OPENTUBEX_METADATA_${lineToken}__:`
+  const FINAL_SUBTITLES_PREFIX = `__OPENTUBEX_SUBTITLES_${lineToken}__:`
   const LIVE_LINE_PREFIX = `__OPENTUBEX_LIVE_${lineToken}__:`
   // yt-dlp would otherwise load a yt-dlp.conf from the download folder, which
   // anything that saves there can write, and run its `--exec` commands.
@@ -860,6 +864,9 @@ async function startYtDlpDownload(
     `after_move:${FINAL_PATH_PREFIX}%(id)j\t%(duration)j\t%(width)j\t%(height)j\t%(filepath)j`,
     '--print',
     `${subtitlesOnly ? 'video' : 'after_move'}:${FINAL_METADATA_PREFIX}%(id)j\t%(title)j\t%(thumbnail|null)j\t%(channel,uploader|null)j\t%(channel_id|null)j`,
+    // The paths of the subtitle files yt-dlp wrote, in the temporary folder. Only the
+    // paths, as the subtitles themselves can also be in `requested_subtitles`.
+    ...subtitlesOnly ? [] : ['--print', `after_move:${FINAL_SUBTITLES_PREFIX}%(filepath)j\t%(requested_subtitles.:.filepath)j`],
     // yt-dlp records live streams with FFmpeg, which reports no progress to yt-dlp.
     // Outside quiet mode, FFmpeg would also print its statistics, which end in carriage
     // returns instead of line breaks, and stream details among yt-dlp's errors.
@@ -963,6 +970,7 @@ async function startYtDlpDownload(
     eta: null,
     destination: null,
     destinations: [],
+    subtitleFiles: [],
     files: [],
     titleTruncated: false,
     estimatedSizeBytes: Number.isSafeInteger(payload.estimatedSizeBytes) && payload.estimatedSizeBytes > 0
@@ -1193,6 +1201,7 @@ async function startYtDlpDownload(
   const errorLines = []
   /** @type {Set<string>} */
   const subtitleDestinations = new Set()
+  const downloadStartedAt = Date.now()
   const downloadFolders = [downloadFolder, temporaryDownloadFolder]
 
   /**
@@ -1511,6 +1520,30 @@ async function startYtDlpDownload(
       return
     }
 
+    if (line.startsWith(FINAL_SUBTITLES_PREFIX)) {
+      const fields = line.slice(FINAL_SUBTITLES_PREFIX.length).split('\t')
+      if (fields.length !== 2) return
+      const [destination, subtitlePaths] = fields.map(parseYtDlpPrintedField)
+      if (typeof destination !== 'string' || !isPathInsideFolders(destination, downloadFolders) ||
+        !Array.isArray(subtitlePaths)) return
+      // yt-dlp moves them next to the media file under the same names. Those it
+      // embedded are gone, while an older download's file of the same name may
+      // remain, so only the ones it changed during this download are recorded.
+      for (const subtitlePath of subtitlePaths) {
+        if (typeof subtitlePath !== 'string') continue
+        const name = basename(subtitlePath)
+        if (name === '' || name === '.' || name === '..') continue
+        const path = join(dirname(destination), name)
+        if (status.subtitleFiles.includes(path) || status.destinations.includes(path)) continue
+        try {
+          if (statSync(path).ctimeMs >= downloadStartedAt - SUBTITLE_FILE_TIME_TOLERANCE_MS) status.subtitleFiles.push(path)
+        } catch {
+          // Embedded subtitles leave no file
+        }
+      }
+      return
+    }
+
     // Other downloads can embed and delete their subtitle files, so they only record
     // what their `after_move` lines name.
     const subtitleMatch = subtitlesOnly ? SUBTITLE_DESTINATION_REGEX.exec(line) : null
@@ -1552,7 +1585,8 @@ async function startYtDlpDownload(
   function handleStderrLine(part, line) {
     // `--print` writes the file and metadata sentinels to stdout. Extractor and
     // server text can reach stderr, so sentinels found there are ignored.
-    if (!line.startsWith(FINAL_PATH_PREFIX) && !line.startsWith(FINAL_METADATA_PREFIX)) {
+    if (!line.startsWith(FINAL_PATH_PREFIX) && !line.startsWith(FINAL_METADATA_PREFIX) &&
+      !line.startsWith(FINAL_SUBTITLES_PREFIX)) {
       handleStdoutLine(part, line)
     }
     // Progress sentinels would hide the actual error, and yt-dlp prints none
@@ -2176,7 +2210,10 @@ export async function handleYtDlpRemoveDownload(event, id, permanent = false) {
     return false
   }
 
-  for (const destination of destinations) {
+  const subtitleFiles = Array.isArray(record.subtitleFiles)
+    ? record.subtitleFiles.filter(path => typeof path === 'string')
+    : []
+  for (const destination of [...destinations, ...subtitleFiles]) {
     if (!existsSync(destination)) continue
     try {
       // Destinations are files, so a corrupted record cannot delete a folder
@@ -2185,7 +2222,7 @@ export async function handleYtDlpRemoveDownload(event, id, permanent = false) {
       console.warn(permanent ? 'Could not delete download' : 'Could not move download to trash', destination, error)
     }
   }
-  // Keep the record while any of its files remain
+  // Keep the record while any of its media files remain, so removing it can be tried again
   if (destinations.some(existsSync)) return false
 
   downloadRecords.delete(id)
