@@ -57,15 +57,10 @@ import {
   DEFAULT_SETTINGS,
   isSettingSyncEnabled,
   isSettingSyncable,
-  settingSyncOption
+  settingSyncOption,
+  settingSyncReason
 } from '../../store/modules/settings'
 import store from '../../store/index'
-
-const SYNC_OPTION_REASONS = {
-  syncServerSyncSettings: 'settings',
-  syncServerSyncSubscriptions: 'subscriptionSettings',
-  syncServerSyncPlaylists: 'playlists',
-}
 
 const props = defineProps({
   settingKey: {
@@ -189,8 +184,8 @@ async function toggleSync() {
     : excluded.filter(settingKey => !settingKeys.has(settingKey))
   await store.dispatch('updateSyncServerSettingsExcluded', next)
   if (enableSync) {
-    for (const option of new Set(Array.from(settingKeys, settingSyncOption))) {
-      store.dispatch('scheduleSyncServer', SYNC_OPTION_REASONS[option])
+    for (const reason of new Set(Array.from(settingKeys, settingSyncReason))) {
+      store.dispatch('scheduleSyncServer', reason)
     }
   }
 }

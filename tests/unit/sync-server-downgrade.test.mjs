@@ -246,7 +246,8 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     profileSettingTimesOf,
     migrateLegacySyncedSettings,
     resolveMergedThemeEntry,
-    getSyncableSettingKeys: () => syncableSettingKeys,
+    // App settings sync only with the Settings option
+    getSyncableSettingKeys: settings => settings.syncServerSyncSettings ? syncableSettingKeys : [],
     isSettingSyncEnabled: (settings, key) => !settings.syncServerSettingsExcluded?.includes(key),
     readSavedSettingEditTimes: async () => ({}),
     whenSyncServerSnapshotLoaded: async () => {},

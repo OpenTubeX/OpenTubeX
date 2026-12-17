@@ -114,7 +114,8 @@ test('syncs subscription settings through the existing settings collection to an
 
 test('channel settings sync with the subscriptions, without the app settings or their baseline', async (t) => {
   const getSyncableSettingKeys = context.getSyncableSettingKeys
-  context.getSyncableSettingKeys = () => ['first']
+  // An app setting syncs only with the Settings option.
+  context.getSyncableSettingKeys = settings => settings.syncServerSyncSettings ? ['first'] : []
   t.after(() => { context.getSyncableSettingKeys = getSyncableSettingKeys })
   const store = createStore([{ id: 'channel', feedTypes: ['shorts'] }])
   Object.assign(store.state.settings, { first: 'local', syncServerSyncSettings: false })
@@ -142,6 +143,47 @@ test('channel settings sync with the subscriptions, without the app settings or 
   await context.syncSettings(client, store, snapshot)
   assert.equal(store.state.settings.first, 'remote')
   assert.deepEqual(client.entries.find(entry => entry.key === 'first'), remoteSetting)
+})
+
+test('followed feeds added and renamed on one device reach the other with the subscriptions, without the app settings', async (t) => {
+  const getSyncableSettingKeys = context.getSyncableSettingKeys
+  // The settings that sync while only the subscriptions do
+  context.getSyncableSettingKeys = () => ['followedRssFeeds']
+  t.after(() => { context.getSyncableSettingKeys = getSyncableSettingKeys })
+  const createDevice = (feeds, editedAt) => {
+    const store = createStore([])
+    Object.assign(store.state.settings, {
+      syncServerSyncSettings: false,
+      followedRssFeeds: feeds,
+      syncServerSettingUpdatedAt: { followedRssFeeds: editedAt },
+    })
+    store.dispatch = async (action, update) => {
+      assert.equal(action, 'updateFollowedRssFeeds')
+      store.state.settings.followedRssFeeds = update(store.state.settings.followedRssFeeds)
+      return true
+    }
+    return store
+  }
+  const first = createDevice([{ url: 'https://first.example/feed', title: 'First feed' }], 10)
+  const second = createDevice([{ url: 'https://second.example/feed', title: 'Second feed' }], 20)
+  const client = createClient()
+
+  let firstSnapshot = await context.syncSettings(client, first)
+  const secondSnapshot = await context.syncSettings(client, second)
+  assert.deepEqual(second.state.settings.followedRssFeeds.map(feed => feed.url), ['https://first.example/feed', 'https://second.example/feed'])
+
+  second.state.settings.followedRssFeeds = second.state.settings.followedRssFeeds.map(feed => (
+    feed.url === 'https://first.example/feed' ? { ...feed, title: 'Renamed feed' } : feed
+  ))
+  second.state.settings.syncServerSettingUpdatedAt = { followedRssFeeds: 30 }
+  await context.syncSettings(client, second, secondSnapshot)
+  firstSnapshot = await context.syncSettings(client, first, firstSnapshot)
+
+  assert.deepEqual(first.state.settings.followedRssFeeds, [
+    { url: 'https://first.example/feed', title: 'Renamed feed' },
+    { url: 'https://second.example/feed', title: 'Second feed' },
+  ])
+  assert.deepEqual(firstSnapshot.followedRssFeeds.value, first.state.settings.followedRssFeeds)
 })
 
 test('applies a newer remote reset to defaults including the global daily limit', async () => {

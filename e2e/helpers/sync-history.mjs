@@ -39,10 +39,11 @@ export async function mockSyncServer(page, remote, capabilities = {}) {
 /**
  * Syncs history with the server of `mockSyncServer`.
  * @param {import('@playwright/test').Page} page
+ * @param {Record<string, boolean>} [options] other sync options, by the name of their mutation without `set`
  * @returns {Promise<[string, string]>} the sync status and error
  */
-export function syncWithSyncServer(page) {
-  return page.evaluate(async ({ key, salt }) => {
+export function syncWithSyncServer(page, options = {}) {
+  return page.evaluate(async ({ key, salt, options }) => {
     const store = window.$store
     const settings = {
       SyncServerEnabled: true,
@@ -57,10 +58,11 @@ export function syncWithSyncServer(page) {
       SyncServerSyncPlaylists: false,
       SyncServerSyncProfiles: false,
       SyncServerSyncSettings: false,
-      SyncServerSyncSessions: false
+      SyncServerSyncSessions: false,
+      ...options
     }
     for (const [setting, value] of Object.entries(settings)) store.commit(`set${setting}`, value)
     await store.dispatch('syncWithSyncServer')
     return [store.state.syncServer.syncServerStatus, store.state.syncServer.syncServerError]
-  }, { key: SYNC_KEY, salt: SYNC_SALT })
+  }, { key: SYNC_KEY, salt: SYNC_SALT, options })
 }

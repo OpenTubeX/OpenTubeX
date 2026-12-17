@@ -38,6 +38,7 @@ import { SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY } from '../../helpers/subscripti
 import { PLAYLIST_PREFERENCES_SYNC_KEYS } from '../../helpers/playlist-preferences-sync'
 import { CUSTOM_THEMES_SYNC_KEY } from '../../../customTheme.js'
 import { emitCommentPinsChanged } from '../../helpers/sync-comment-pins.js'
+import { SYNC_OPTION_REASONS } from '../../helpers/sync-server-scheduling.js'
 import { normalizeQuickSettings } from '../../helpers/quickSettings.js'
 import { normalizeFullscreenActions } from '../../helpers/fullscreenActions.js'
 import { normalizeFloatingMiniPlayerControls, normalizePhoneMiniPlayerControls } from '../../helpers/miniPlayerControls.js'
@@ -519,11 +520,20 @@ export function isSettingSyncable(settingKey) {
 
 /**
  * The sync option a setting syncs with. The settings of channels and playlists
- * sync with them, not with the app settings.
+ * sync with them, and followed feeds and channels with the subscriptions, not
+ * with the app settings.
  * @param {string} settingKey
  */
 export function settingSyncOption(settingKey) {
-  return ITEM_SETTINGS_SYNC_OPTIONS.get(settingKey) ?? 'syncServerSyncSettings'
+  return ITEM_SETTINGS_SYNC_OPTIONS.get(settingKey) ?? settingTraits(settingKey).syncsWith ?? 'syncServerSyncSettings'
+}
+
+/**
+ * The reason to schedule a sync with after an edit of a setting
+ * @param {string} settingKey
+ */
+export function settingSyncReason(settingKey) {
+  return SYNC_OPTION_REASONS[settingSyncOption(settingKey)]
 }
 
 export function isSettingSyncEnabled(settings, settingKey) {
@@ -533,10 +543,12 @@ export function isSettingSyncEnabled(settings, settingKey) {
   return isSettingSyncable(settingKey) && !excluded.includes(settingKey)
 }
 
+/** The settings that sync with the sync options turned on in `settings` */
 export function getSyncableSettingKeys(settings) {
   return Object.keys(state).filter(settingKey => {
     const { requires } = settingTraits(settingKey)
-    return isSettingSyncEnabled(settings, settingKey) && (requires === undefined || Boolean(settings[requires]))
+    return isSettingSyncEnabled(settings, settingKey) && Boolean(settings[settingSyncOption(settingKey)]) &&
+      (requires === undefined || Boolean(settings[requires]))
   })
 }
 
