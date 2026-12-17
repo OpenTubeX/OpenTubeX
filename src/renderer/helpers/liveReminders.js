@@ -60,7 +60,8 @@ function hasNotificationText(record) {
 }
 
 function recordFiredReminders(records, mode = notificationMode) {
-  if (!showsInAppNotifications(mode)) return []
+  // Without system alarms, as while System only waits for the permission, the history is all that keeps them.
+  if (!showsInAppNotifications(mode) && (mode === 'off' || !isPaused())) return []
   const recordable = records.filter(hasNotificationText)
   const entries = capacitorNotificationHistory.add(recordable.map(record => ({
     title: record.notificationTitle,
