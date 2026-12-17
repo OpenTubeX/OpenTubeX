@@ -6,7 +6,7 @@ import { savedVideoRoute } from '../helpers/externalMediaHistory'
 import { hasReachedWatchedThreshold } from '../helpers/history'
 import { normalizeRemoveWatchedVideosThreshold } from '../helpers/playlist-preferences-sync'
 import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getSortedPlaylistItems, isDurationSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../helpers/playlists'
-import { itemsInOrder, playlistSessionKey, queuedRoutePath, shuffleItems, updateShuffledOrder } from '../helpers/playlistSession'
+import { itemsInOrder, playlistSessionKey, queuedRoutePath, routePlaylistSessionKey, shuffleItems, updateShuffledOrder } from '../helpers/playlistSession'
 import { showToast } from '../helpers/utils'
 
 /**
@@ -141,6 +141,16 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
     if (value) store.commit('setPlaylistAfterQueue', { tabId: sessionTabId, value: { ...value, queuedPath } })
   }
 
+  /**
+   * The watch page's Autoplay toggle choice for the playlist that continues
+   * next: the one the queue interrupted, or else this one
+   */
+  const autoplayChoice = computed(() => {
+    const key = afterQueue.value ? routePlaylistSessionKey(afterQueue.value.route) : sessionKey.value
+    const current = store.getters.getPlaylistSession(sessionTabId)
+    return key !== null && current?.key === key ? current.autoplay : undefined
+  })
+
   /** Leaves the queue for the playlist it interrupted */
   function takeReturnItem() {
     store.commit('setPlaylistAfterQueue', { tabId: sessionTabId, value: null })
@@ -179,5 +189,5 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
     })
   }
 
-  return { playlist, playlistItemId, nextItem, afterQueue, returnItem, interruptForQueue, takeReturnItem, removeIfWatched }
+  return { playlist, playlistItemId, nextItem, returnItem, autoplayChoice, interruptForQueue, takeReturnItem, removeIfWatched }
 }

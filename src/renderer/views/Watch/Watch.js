@@ -91,7 +91,7 @@ import { getSubscribedChannelMatcher, isFromSubscribedChannel } from '../../help
 import { getSavedVideoIds } from '../../helpers/playlist-video-counts'
 import { downloadedFileMimeType, downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile, isSectionDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
-import { queuedRoutePath as getQueuedRoutePath } from '../../helpers/playlistSession'
+import { playlistSessionKey, queuedRoutePath as getQueuedRoutePath, routePlaylistSessionKey } from '../../helpers/playlistSession'
 import { parseLocalVideoGames } from '../../helpers/video-games'
 import { parseLocalVideoDescriptionSections } from '../../helpers/video-description-sections'
 import { getDescriptionText } from '../../helpers/descriptionLinks'
@@ -1445,16 +1445,34 @@ export default defineComponent({
      */
     autoplayToggleEnabled: function () {
       if (this.isStandaloneShort) { return this.autoplaysNextShort }
-      // The media page that plays the last queued item can decide the return.
-      if (this.returnsToPlaylist) { return this.playlistAfterQueue.autoplay ?? this.autoplayNextPlaylistVideo }
-      return this.watchingPlaylist ? this.autoplayNextPlaylistVideo : this.autoplayNextRecommendedVideo
+      if (this.watchingPlaylist || this.returnsToPlaylist) { return this.playlistAutoplayChoice ?? this.autoplayNextPlaylistVideo }
+      return this.autoplayNextRecommendedVideo
+    },
+    /**
+     * The session key of the playlist that autoplay continues: the one the queue
+     * interrupted, or else the one playing
+     * @returns {string | null}
+     */
+    autoplayPlaylistSessionKey: function () {
+      if (this.returnsToPlaylist) return routePlaylistSessionKey(this.playlistAfterQueue.route)
+      return this.watchingPlaylist ? playlistSessionKey(this.playlistType, this.playlistId) : null
+    },
+    /**
+     * The Autoplay toggle's choice for that playlist, which the tab keeps with how
+     * it plays the playlist, so that the media page, which plays its entries from
+     * other sites, and later watch pages follow it too
+     * @returns {boolean | undefined}
+     */
+    playlistAutoplayChoice: function () {
+      const key = this.autoplayPlaylistSessionKey
+      const session = this.$store.getters.getPlaylistSession(this.tabId ?? 'web')
+      return key !== null && session?.key === key ? session.autoplay : undefined
     },
     /**
      * The playlist video to continue with once the watch queue, which interrupted
      * the playlist, has played its videos. The tab keeps it, as the queue can play
      * media from other sites on its own page.
-     * `autoplay` is the choice of the Autoplay toggle for continuing it, see `autoplayToggleEnabled`.
-     * @type {{ route: object, queuedPath: string, video: object | null, autoplay?: boolean } | null}
+     * @type {{ route: object, queuedPath: string, video: object | null } | null}
      */
     playlistAfterQueue: {
       get: function () {
@@ -7162,8 +7180,7 @@ export default defineComponent({
           this.playlistAfterQueue = playlistRoute && {
             route: playlistRoute,
             queuedPath,
-            video: video && isExternalMediaHistoryId(video.videoId) ? { ...video, route: playlistRoute } : video,
-            autoplay: this.autoplayNextPlaylistVideo
+            video: video && isExternalMediaHistoryId(video.videoId) ? { ...video, route: playlistRoute } : video
           }
         }
         this.queuedPlaybackVideoId = nextVideo.videoId
@@ -7183,10 +7200,8 @@ export default defineComponent({
      */
     returnToPlaylistAfterQueue: function (autoplay = true) {
       if (!this.returnsToPlaylist) return false
-      const { route, autoplay: playlistAutoplays } = this.playlistAfterQueue
+      const { route } = this.playlistAfterQueue
       this.playlistAfterQueue = null
-      // The playlist keeps the toggle's choice.
-      if (playlistAutoplays !== undefined) this.autoplayNextPlaylistVideo = playlistAutoplays
       if (autoplay) {
         // Media from other sites plays on its own page, which starts it.
         if (route.path.startsWith('/watch/')) this.queuedPlaybackVideoId = route.path.slice('/watch/'.length)
@@ -7937,10 +7952,15 @@ export default defineComponent({
         this.abortAutoplayCountdown()
       }
 
-      if (this.returnsToPlaylist) {
-        this.playlistAfterQueue = { ...this.playlistAfterQueue, autoplay: !this.autoplayToggleEnabled }
-      } else if (this.watchingPlaylist) {
-        this.autoplayNextPlaylistVideo = !this.autoplayToggleEnabled
+      if (this.watchingPlaylist || this.returnsToPlaylist) {
+        const autoplay = !this.autoplayToggleEnabled
+        this.autoplayNextPlaylistVideo = autoplay
+        const tabId = this.tabId ?? 'web'
+        const key = this.autoplayPlaylistSessionKey
+        const session = this.$store.getters.getPlaylistSession(tabId)
+        // The playlist only keeps a session once it plays differently from its defaults.
+        const current = session?.key === key ? session : { key, shuffle: false, shuffleFromDefault: false, loop: false, order: null }
+        if (key !== null) this.$store.commit('setPlaylistSession', { tabId, value: { ...current, autoplay } })
       } else {
         this.autoplayNextRecommendedVideo = !this.autoplayToggleEnabled
       }

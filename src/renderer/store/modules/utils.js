@@ -134,7 +134,8 @@ const state = {
   /**
    * How each tab plays the playlist it plays, which the watch page and the
    * media page share as entries of a user playlist play on either of them.
-   * @type {Record<string, { key: string, shuffle: boolean, shuffleFromDefault: boolean, loop: boolean, order: string[] | null }>}
+   * `autoplay` is the watch page's Autoplay toggle choice for continuing it.
+   * @type {Record<string, { key: string, shuffle: boolean, shuffleFromDefault: boolean, loop: boolean, order: string[] | null, autoplay?: boolean }>}
    */
   playlistSessionsByTabId: {},
   /**

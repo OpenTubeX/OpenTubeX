@@ -2187,8 +2187,7 @@ function playlistAutoplays() {
     store.commit('showWellbeingPrompt', 'bedtime')
     return false
   }
-  // The watch page passes on its Autoplay toggle's choice for the playlist the queue interrupted.
-  const autoplaysPlaylist = mediaPlaylist.afterQueue.value?.autoplay ?? getters.getAutoplayPlaylists
+  const autoplaysPlaylist = mediaPlaylist.autoplayChoice.value ?? getters.getAutoplayPlaylists
   if (getters.getWellbeingStopsAutoplay || !autoplaysPlaylist || nextQueuedItem.value === null) return false
   return !autoplayInterruption.stopsAutoplay()
 }
