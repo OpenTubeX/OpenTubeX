@@ -237,6 +237,13 @@ final class HomeWidgets {
         for (int id : ids) manager.updateAppWidget(id, views(context, provider, id, manager.getAppWidgetOptions(id)));
     }
 
+    /** Redraws a provider's widgets after any redraw in progress. Call off the main thread. */
+    static void updateLocked(Context context, Class<?> provider) {
+        synchronized (LOCK) {
+            update(context, provider);
+        }
+    }
+
     /** Redraws every widget, such as after the app's language changed. Call off the main thread. */
     static void updateAll(Context context) {
         // Setters publish under the lock, so this cannot draw data older than theirs last.
