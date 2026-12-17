@@ -3580,6 +3580,16 @@ Yattee Server:
 Yattee Fallback Warning: Ez a kérés megkerüli a beállított Yattee-kiszolgálót, és közvetlenül a YouTube-hoz csatlakozik, felfedve az IP-címét.
 Update With Package Manager: 'Frissítés a(z) {packageManager} segítségével:'
 Update Command Copied: 'Frissítési parancs másolva'
+App Update:
+  Update: Frissítés
+  Downloading: A frissítés letöltése… {percent}%
+  Installing: A frissítés telepítése. Az OpenTubeX bezárul, amíg az Android telepíti.
+  Updated By App: A(z) {app} naprakészen tartja az OpenTubeX-et.
+  Open App: '{app} megnyitása'
+  Permission Denied: Engedélyezd az OpenTubeX-nek az ismeretlen alkalmazások telepítését a frissítés telepítéséhez.
+  Download Failed: Nem sikerült letölteni a frissítést.
+  Verification Failed: A letöltött frissítés nem ment át az ellenőrzésen, ezért nem lett telepítve.
+  Install Failed: 'Az Android nem tudta telepíteni a frissítést: {error}'
 Intel Build on Apple Silicon: 'Az Intel-verziót használod egy Apple siliconos Macen, ezért az alkalmazás lassabban fut. Telepítsd helyette az Apple silicon-verziót.'
 Download for Apple Silicon: 'Letöltés Apple siliconra'
 x64 Build on Windows on Arm: 'Az x64-es verziót használod egy Arm processzoros Windows-gépen, ezért az alkalmazás lassabban fut. Telepítsd helyette az Arm64-es verziót.'

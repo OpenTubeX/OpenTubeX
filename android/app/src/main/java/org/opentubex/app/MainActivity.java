@@ -140,6 +140,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AndroidSharePlugin.class);
         registerPlugin(HomeWidgetsPlugin.class);
         registerPlugin(AppLockPlugin.class);
+        registerPlugin(AppUpdatePlugin.class);
         // Android recreates an activity with the intent that first opened it, and
         // Capacitor passes that intent to onNewIntent on every create. Handle a
         // share or notification when it arrives, not again when the app comes

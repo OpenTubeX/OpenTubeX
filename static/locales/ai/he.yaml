@@ -3643,6 +3643,16 @@ Yattee Server:
 Yattee Fallback Warning: בקשה זו עוקפת את שרת Yattee שהגדרת ומתחברת ישירות ל־YouTube, תוך חשיפת כתובת ה־IP שלך.
 Update With Package Manager: 'עדכון באמצעות {packageManager}:'
 Update Command Copied: 'פקודת העדכון הועתקה'
+App Update:
+  Update: עדכון
+  Downloading: העדכון בהורדה… {percent}%
+  Installing: העדכון מותקן. OpenTubeX נסגרת בזמן ש־Android מתקינה אותו.
+  Updated By App: '{app} שומרת על OpenTubeX מעודכנת.'
+  Open App: פתיחת {app}
+  Permission Denied: יש לאפשר ל־OpenTubeX להתקין אפליקציות לא מוכרות כדי להתקין את העדכון.
+  Download Failed: לא ניתן היה להוריד את העדכון.
+  Verification Failed: העדכון שהורד לא עבר אימות ולכן לא הותקן.
+  Install Failed: 'ל־Android לא הייתה אפשרות להתקין את העדכון: {error}'
 Intel Build on Apple Silicon: 'אתם משתמשים בגרסת Intel ב־Mac עם Apple silicon, ולכן היישום פועל לאט יותר. התקינו במקומה את גרסת Apple silicon.'
 Download for Apple Silicon: 'הורדה עבור Apple silicon'
 x64 Build on Windows on Arm: 'אתם משתמשים בגרסת x64 במחשב Windows עם מעבד Arm, ולכן היישום פועל לאט יותר. התקינו במקומה את גרסת Arm64.'

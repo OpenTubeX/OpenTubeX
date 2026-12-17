@@ -3579,6 +3579,16 @@ Yattee Server:
 Yattee Fallback Warning: Tento požadavek obchází nastavený server Yattee a připojuje se přímo k YouTube, čímž odhaluje vaši IP adresu.
 Update With Package Manager: 'Aktualizovat pomocí {packageManager}:'
 Update Command Copied: 'Příkaz pro aktualizaci zkopírován'
+App Update:
+  Update: Aktualizovat
+  Downloading: Stahování aktualizace… {percent} %
+  Installing: Instalace aktualizace. OpenTubeX se během instalace systémem Android zavře.
+  Updated By App: '{app} udržuje OpenTubeX aktuální.'
+  Open App: Otevřít {app}
+  Permission Denied: Povolte OpenTubeX instalovat neznámé aplikace, aby mohl aktualizaci nainstalovat.
+  Download Failed: Aktualizaci se nepodařilo stáhnout.
+  Verification Failed: Stažená aktualizace neprošla ověřením, proto nebyla nainstalována.
+  Install Failed: 'Android nemohl aktualizaci nainstalovat: {error}'
 Intel Build on Apple Silicon: 'Používáte verzi pro Intel na Macu s Apple silicon, takže aplikace běží pomaleji. Místo ní nainstalujte verzi pro Apple silicon.'
 Download for Apple Silicon: 'Stáhnout pro Apple silicon'
 x64 Build on Windows on Arm: 'Používáte verzi x64 na počítači s Windows a procesorem Arm, takže aplikace běží pomaleji. Místo ní nainstalujte verzi Arm64.'

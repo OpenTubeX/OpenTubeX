@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue'
 import packageDetails from '../../../package.json'
 import { getLoadedIconData } from '../icons/registerMappedIcons.js'
 import { resolveIconifyId } from '../icons/resolveIconifyId.js'
+import { cancelAndroidUpdate, findAndroidUpdate, installAndroidUpdate, installedReleaseVersion, openAndroidUpdater } from '../helpers/androidAppUpdate'
 import { resolveExternalLinkAction } from '../helpers/mobileLinkActions'
 import { recordNotification, removeOverNotifications, setUpdateNotificationHandler } from '../helpers/notificationHistory'
 import { dismissNotice, showNoticeOnce } from '../helpers/oneTimeNotice'
@@ -49,6 +50,13 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
   ))
   /** @type {import('vue').Ref<{ packageManager: string, command: string } | null>} */
   const packageManagerUpdate = ref(null)
+  /**
+   * How Android can install the update, see findAndroidUpdate
+   * @type {import('vue').Ref<Awaited<ReturnType<typeof findAndroidUpdate>>>}
+   */
+  const androidUpdate = ref(null)
+  /** @type {import('vue').Ref<{ state: 'downloading' | 'installing', percent: number } | null>} */
+  const androidUpdateProgress = ref(null)
   useScrollClamp(useTemplateRef('changeLogScroller'), useTemplateRef('changeLogContent'))
   const DISMISSED_UPDATE_VERSION_STORAGE_KEY = 'opentubex-dismissed-update-version'
   /** @type {{ tagName: string, versionNumber: string } | null} */
@@ -145,8 +153,9 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
     const releasesUrl = 'https://api.github.com/repos/OpenTubeX/OpenTubeX/releases?per_page=5'
 
     try {
-      const availableReleases = await fetchReleasePages(releasesUrl, fetch, packageDetails.version)
-      const releases = findUpdateReleases(availableReleases, packageDetails.version)
+      const installedVersion = await installedReleaseVersion(packageDetails.version)
+      const availableReleases = await fetchReleasePages(releasesUrl, fetch, installedVersion)
+      const releases = findUpdateReleases(availableReleases, installedVersion)
       if (releases.length === 0) {
         return
       }
@@ -171,15 +180,21 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
         // Shorten pull request links to #1234
         .replaceAll(/https:\/\/github\.com\/OpenTubeX\/OpenTubeX\/pull\/(\d+)/g, '[#$1]($&)')
 
-      const [{ createReleaseNotesMarkdown, resolvePictureColorScheme }, packageManager] = await Promise.all([
+      const [{ createReleaseNotesMarkdown, resolvePictureColorScheme }, packageManager, androidInstall] = await Promise.all([
         import('../helpers/releaseNotesMarkdown'),
-        window.ftElectron?.getPackageManagerUpdate() ?? null
+        window.ftElectron?.getPackageManagerUpdate() ?? null,
+        findAndroidUpdate(release).catch((error) => {
+          console.error('could not find how to install the update', error)
+          return null
+        })
       ])
-      // The setting can change during the request, and an open prompt keeps its changelog
-      if (!checkForUpdates.value || showReleaseNotes.value) {
+      // The setting can change during the request, and an open prompt or
+      // running installation keeps its update
+      if (!checkForUpdates.value || showReleaseNotes.value || androidUpdateProgress.value !== null) {
         return
       }
       packageManagerUpdate.value = packageManager
+      androidUpdate.value = androidInstall
       const changelogHtml = createReleaseNotesMarkdown().parse(changelog)
       // Pick screenshots for the app theme when the prompt opens, because the
       // theme can change after this check. The OS color scheme can differ from it.
@@ -205,6 +220,41 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
   function closeReleaseNotes() {
     showReleaseNotes.value = false
     showAvailableUpdateToast()
+  }
+
+  async function installUpdate() {
+    const apk = androidUpdate.value?.apk
+    if (!apk || androidUpdateProgress.value !== null) return
+    androidUpdateProgress.value = { state: 'downloading', percent: 0 }
+    try {
+      await installAndroidUpdate(apk, ({ state, downloaded = 0, total = 0 }) => {
+        androidUpdateProgress.value = { state, percent: total > 0 ? Math.floor(downloaded / total * 100) : 0 }
+      })
+    } catch (error) {
+      if (error?.code === 'canceled') return
+      console.error('could not install the update', error)
+      const message = {
+        permission: t('App Update.Permission Denied'),
+        download: t('App Update.Download Failed'),
+        verification: t('App Update.Verification Failed'),
+      }[error?.code] ?? t('App Update.Install Failed', { error: error?.message ?? String(error) })
+      showToast({
+        message,
+        time: 10000,
+        icon: ['fas', 'triangle-exclamation'],
+        buttons: [{ label: t('Download From Site'), icon: ['fas', 'download'], action: openDownloadsPage }]
+      })
+    } finally {
+      androidUpdateProgress.value = null
+    }
+  }
+
+  function cancelUpdate() {
+    cancelAndroidUpdate().catch(error => console.error('could not cancel the update', error))
+  }
+
+  function openUpdater() {
+    openAndroidUpdater().catch(error => console.error('could not open the app store', error))
   }
 
   function copyPackageManagerUpdateCommand() {
@@ -295,6 +345,11 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
     updateChangelog,
     changeLogAlertIconStyle,
     packageManagerUpdate,
+    androidUpdate,
+    androidUpdateProgress,
+    installUpdate,
+    cancelUpdate,
+    openUpdater,
     runningUnderArm64Translation,
     getArm64DownloadLabel,
     checkForNewUpdates,

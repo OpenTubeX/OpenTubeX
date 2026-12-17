@@ -3579,6 +3579,16 @@ Yattee Server:
 Yattee Fallback Warning: このリクエストは設定した Yattee サーバーを経由せず、YouTube に直接接続するため、IP アドレスが公開されます。
 Update With Package Manager: '{packageManager} で更新:'
 Update Command Copied: '更新コマンドをコピーしました'
+App Update:
+  Update: アップデート
+  Downloading: アップデートをダウンロード中… {percent}%
+  Installing: アップデートをインストール中です。Android がインストールする間、OpenTubeX は終了します。
+  Updated By App: '{app} が OpenTubeX を最新の状態に保ちます。'
+  Open App: '{app} を開く'
+  Permission Denied: アップデートをインストールするには、OpenTubeX に提供元不明のアプリのインストールを許可してください。
+  Download Failed: アップデートをダウンロードできませんでした。
+  Verification Failed: ダウンロードしたアップデートは検証に失敗したため、インストールされませんでした。
+  Install Failed: 'Android はアップデートをインストールできませんでした: {error}'
 Intel Build on Apple Silicon: 'Apple シリコン搭載の Mac で Intel 版を使用しているため、アプリの動作が遅くなっています。代わりに Apple シリコン版をインストールしてください。'
 Download for Apple Silicon: 'Apple シリコン版をダウンロード'
 x64 Build on Windows on Arm: 'Arm プロセッサ搭載の Windows PC で x64 版を使用しているため、アプリの動作が遅くなっています。代わりに Arm64 版をインストールしてください。'

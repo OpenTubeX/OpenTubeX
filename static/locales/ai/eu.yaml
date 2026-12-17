@@ -3589,6 +3589,16 @@ Yattee Server:
 Yattee Fallback Warning: Eskaera honek konfiguratutako Yattee zerbitzaria saihesten du eta zuzenean YouTubera konektatzen da, zure IP helbidea agerian utziz.
 Update With Package Manager: 'Eguneratu {packageManager} erabiliz:'
 Update Command Copied: 'Eguneratze-komandoa kopiatu da'
+App Update:
+  Update: Eguneratu
+  Downloading: Eguneraketa deskargatzen… % {percent}
+  Installing: Eguneraketa instalatzen. OpenTubeX itxi egiten da Android-ek instalatzen duen bitartean.
+  Updated By App: '{app}(e)k OpenTubeX eguneratuta mantentzen du.'
+  Open App: Ireki {app}
+  Permission Denied: Baimendu OpenTubeX-i aplikazio ezezagunak instalatzea eguneraketa instalatzeko.
+  Download Failed: Ezin izan da eguneraketa deskargatu.
+  Verification Failed: Deskargatutako eguneraketak ez du egiaztapena gainditu, eta ez da instalatu.
+  Install Failed: 'Android-ek ezin izan du eguneraketa instalatu: {error}'
 Intel Build on Apple Silicon: 'Intelen bertsioa erabiltzen ari zara Apple silicon duen Mac batean, eta horregatik aplikazioa motelago dabil. Instalatu Apple siliconen bertsioa.'
 Download for Apple Silicon: 'Deskargatu Apple siliconentzat'
 x64 Build on Windows on Arm: 'x64 bertsioa erabiltzen ari zara Arm prozesadorea duen Windows ordenagailu batean, eta horregatik aplikazioa motelago dabil. Instalatu Arm64 bertsioa.'

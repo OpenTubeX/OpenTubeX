@@ -3597,6 +3597,16 @@ Yattee Server:
 Yattee Fallback Warning: Yêu cầu này bỏ qua máy chủ Yattee bạn đã cấu hình và kết nối trực tiếp đến YouTube, làm lộ địa chỉ IP của bạn.
 Update With Package Manager: 'Cập nhật bằng {packageManager}:'
 Update Command Copied: 'Đã sao chép lệnh cập nhật'
+App Update:
+  Update: Cập nhật
+  Downloading: Đang tải bản cập nhật… {percent}%
+  Installing: Đang cài đặt bản cập nhật. OpenTubeX sẽ đóng trong khi Android cài đặt.
+  Updated By App: '{app} giúp OpenTubeX luôn được cập nhật.'
+  Open App: Mở {app}
+  Permission Denied: Cho phép OpenTubeX cài đặt ứng dụng không xác định để cài đặt bản cập nhật.
+  Download Failed: Không thể tải bản cập nhật.
+  Verification Failed: Bản cập nhật đã tải không vượt qua kiểm tra nên chưa được cài đặt.
+  Install Failed: 'Android không thể cài đặt bản cập nhật: {error}'
 Intel Build on Apple Silicon: 'Bạn đang dùng phiên bản Intel trên máy Mac dùng Apple silicon nên ứng dụng chạy chậm hơn. Hãy cài đặt phiên bản Apple silicon thay thế.'
 Download for Apple Silicon: 'Tải xuống cho Apple silicon'
 x64 Build on Windows on Arm: 'Bạn đang dùng phiên bản x64 trên máy tính Windows dùng bộ xử lý Arm nên ứng dụng chạy chậm hơn. Hãy cài đặt phiên bản Arm64 thay thế.'

@@ -176,12 +176,52 @@
         {{ t('Update With Package Manager', { packageManager: packageManagerUpdate.packageManager }) }}
         <code dir="ltr">{{ packageManagerUpdate.command }}</code>
       </p>
+      <p
+        v-else-if="androidUpdate?.updater"
+        class="changeLogUpdateCommand"
+      >
+        {{ t('App Update.Updated By App', { app: androidUpdate.updater.label }) }}
+      </p>
+      <div
+        v-if="androidUpdateProgress"
+        class="changeLogUpdateProgress"
+      >
+        <FtLinearProgress
+          :value="androidUpdateProgress.percent"
+          :indeterminate="androidUpdateProgress.state === 'installing'"
+          aria-labelledby="changeLogUpdateProgressText"
+        />
+        <p
+          id="changeLogUpdateProgressText"
+          aria-live="polite"
+        >
+          {{ androidUpdateProgress.state === 'installing' ? t('App Update.Installing') : t('App Update.Downloading', { percent: androidUpdateProgress.percent }) }}
+        </p>
+      </div>
       <FtFlexBox>
         <FtButton
           v-if="packageManagerUpdate"
           :label="t('Copy')"
           :icon="['fas', 'copy']"
           @click="copyPackageManagerUpdateCommand"
+        />
+        <FtButton
+          v-else-if="androidUpdate?.updater"
+          :label="t('App Update.Open App', { app: androidUpdate.updater.label })"
+          :icon="['fas', 'arrow-up-right-from-square']"
+          @click="openUpdater"
+        />
+        <FtButton
+          v-else-if="androidUpdate?.apk && androidUpdateProgress"
+          :label="t('Cancel')"
+          :icon="['fas', 'ban']"
+          @click="cancelUpdate"
+        />
+        <FtButton
+          v-else-if="androidUpdate?.apk"
+          :label="t('App Update.Update')"
+          :icon="['fas', 'download']"
+          @click="installUpdate"
         />
         <FtButton
           v-else
@@ -371,6 +411,7 @@ import FtFindBar from './components/FtFindBar/FtFindBar.vue'
 import TabSwitcherOverlay from './components/TabBar/TabSwitcherOverlay.vue'
 import { getConnectionState, initializeNetworkRecovery } from './helpers/networkRecovery'
 import FtProgressBar from './components/FtProgressBar/FtProgressBar.vue'
+import FtLinearProgress from './components/FtLinearProgress/FtLinearProgress.vue'
 
 import store from './store/index'
 import {
@@ -1537,6 +1578,11 @@ const {
   updateChangelog,
   changeLogAlertIconStyle,
   packageManagerUpdate,
+  androidUpdate,
+  androidUpdateProgress,
+  installUpdate,
+  cancelUpdate,
+  openUpdater,
   runningUnderArm64Translation,
   getArm64DownloadLabel,
   checkForNewUpdates,

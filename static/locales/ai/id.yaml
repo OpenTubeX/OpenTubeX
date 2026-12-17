@@ -3595,6 +3595,16 @@ Yattee Server:
 Yattee Fallback Warning: Permintaan ini melewati server Yattee yang Anda konfigurasi dan terhubung langsung ke YouTube, sehingga mengungkap alamat IP Anda.
 Update With Package Manager: 'Perbarui dengan {packageManager}:'
 Update Command Copied: 'Perintah pembaruan disalin'
+App Update:
+  Update: Perbarui
+  Downloading: Mengunduh pembaruan… {percent}%
+  Installing: Memasang pembaruan. OpenTubeX ditutup selama Android memasangnya.
+  Updated By App: '{app} menjaga OpenTubeX tetap terbaru.'
+  Open App: Buka {app}
+  Permission Denied: Izinkan OpenTubeX menginstal aplikasi tidak dikenal untuk memasang pembaruan.
+  Download Failed: Tidak dapat mengunduh pembaruan.
+  Verification Failed: Pembaruan yang diunduh tidak lolos verifikasi, jadi tidak dipasang.
+  Install Failed: 'Android tidak dapat memasang pembaruan: {error}'
 Intel Build on Apple Silicon: 'Anda menggunakan versi Intel di Mac dengan Apple silicon, sehingga aplikasi berjalan lebih lambat. Pasang versi Apple silicon sebagai gantinya.'
 Download for Apple Silicon: 'Unduh untuk Apple silicon'
 x64 Build on Windows on Arm: 'Anda menggunakan versi x64 di PC Windows dengan prosesor Arm, sehingga aplikasi berjalan lebih lambat. Pasang versi Arm64 sebagai gantinya.'

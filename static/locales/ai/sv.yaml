@@ -3579,6 +3579,16 @@ Yattee Server:
 Yattee Fallback Warning: Den här begäran kringgår din konfigurerade Yattee-server och ansluter direkt till YouTube, vilket avslöjar din IP-adress.
 Update With Package Manager: 'Uppdatera med {packageManager}:'
 Update Command Copied: 'Uppdateringskommandot har kopierats'
+App Update:
+  Update: Uppdatera
+  Downloading: Laddar ner uppdateringen … {percent} %
+  Installing: Installerar uppdateringen. OpenTubeX stängs medan Android installerar den.
+  Updated By App: '{app} håller OpenTubeX uppdaterat.'
+  Open App: Öppna {app}
+  Permission Denied: Tillåt OpenTubeX att installera okända appar för att installera uppdateringen.
+  Download Failed: Det gick inte att ladda ner uppdateringen.
+  Verification Failed: Den nedladdade uppdateringen klarade inte kontrollen och installerades därför inte.
+  Install Failed: 'Android kunde inte installera uppdateringen: {error}'
 Intel Build on Apple Silicon: 'Du använder Intel-versionen på en Mac med Apple silicon, så appen körs långsammare. Installera Apple silicon-versionen i stället.'
 Download for Apple Silicon: 'Hämta för Apple silicon'
 x64 Build on Windows on Arm: 'Du använder x64-versionen på en Windows-dator med Arm-processor, så appen körs långsammare. Installera Arm64-versionen i stället.'

@@ -3588,6 +3588,16 @@ Yattee Server:
 Yattee Fallback Warning: Bu sorğu konfiqurasiya etdiyiniz Yattee serverindən yan keçərək birbaşa YouTube-a qoşulur və IP ünvanınızı açıqlayır.
 Update With Package Manager: '{packageManager} ilə yeniləyin:'
 Update Command Copied: 'Yeniləmə əmri kopyalandı'
+App Update:
+  Update: Yenilə
+  Downloading: Yeniləmə endirilir… {percent}%
+  Installing: Yeniləmə quraşdırılır. Android onu quraşdırarkən OpenTubeX bağlanır.
+  Updated By App: '{app} OpenTubeX-i güncel saxlayır.'
+  Open App: '{app} aç'
+  Permission Denied: Yeniləməni quraşdırmaq üçün OpenTubeX-ə naməlum tətbiqləri quraşdırmağa icazə verin.
+  Download Failed: Yeniləməni endirmək mümkün olmadı.
+  Verification Failed: Endirilən yeniləmə yoxlamadan keçmədi, ona görə quraşdırılmadı.
+  Install Failed: 'Android yeniləməni quraşdıra bilmədi: {error}'
 Intel Build on Apple Silicon: 'Apple silicon olan Mac-da Intel versiyasından istifadə edirsiniz, buna görə tətbiq daha yavaş işləyir. Əvəzində Apple silicon versiyasını quraşdırın.'
 Download for Apple Silicon: 'Apple silicon üçün endir'
 x64 Build on Windows on Arm: 'Arm prosessorlu Windows kompüterində x64 versiyasından istifadə edirsiniz, buna görə tətbiq daha yavaş işləyir. Əvəzində Arm64 versiyasını quraşdırın.'

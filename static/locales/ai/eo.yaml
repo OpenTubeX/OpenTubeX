@@ -82,6 +82,16 @@ Dismiss: Ignori
 Update to {version}: Ĝisdatigi al {version}
 Update With Package Manager: 'Ĝisdatigi per {packageManager}:'
 Update Command Copied: Ĝisdatiga komando kopiita
+App Update:
+  Update: Ĝisdatigi
+  Downloading: Elŝutante la ĝisdatigon… {percent}%
+  Installing: Instalante la ĝisdatigon. OpenTubeX fermiĝas dum Android instalas ĝin.
+  Updated By App: '{app} tenas OpenTubeX ĝisdata.'
+  Open App: Malfermi {app}
+  Permission Denied: Permesu al OpenTubeX instali nekonatajn aplikaĵojn por instali la ĝisdatigon.
+  Download Failed: Ne eblis elŝuti la ĝisdatigon.
+  Verification Failed: La elŝutita ĝisdatigo ne trapasis la kontrolon, do ĝi ne estis instalita.
+  Install Failed: 'Android ne povis instali la ĝisdatigon: {error}'
 Intel Build on Apple Silicon: 'Vi uzas la Intel-version en Mac kun Apple silicon, do la aplikaĵo funkcias pli malrapide. Instalu anstataŭe la Apple silicon-version.'
 Download for Apple Silicon: 'Elŝuti por Apple silicon'
 x64 Build on Windows on Arm: 'Vi uzas la x64-version en Windows-komputilo kun Arm-procesoro, do la aplikaĵo funkcias pli malrapide. Instalu anstataŭe la Arm64-version.'

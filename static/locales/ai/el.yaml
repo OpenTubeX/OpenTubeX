@@ -3594,6 +3594,16 @@ Yattee Server:
 Yattee Fallback Warning: Αυτό το αίτημα παρακάμπτει τον ρυθμισμένο διακομιστή Yattee και συνδέεται απευθείας στο YouTube, αποκαλύπτοντας τη διεύθυνση IP σας.
 Update With Package Manager: 'Ενημέρωση με {packageManager}:'
 Update Command Copied: 'Η εντολή ενημέρωσης αντιγράφηκε'
+App Update:
+  Update: Ενημέρωση
+  Downloading: Λήψη της ενημέρωσης… {percent}%
+  Installing: Εγκατάσταση της ενημέρωσης. Το OpenTubeX κλείνει όσο το Android την εγκαθιστά.
+  Updated By App: Το {app} διατηρεί το OpenTubeX ενημερωμένο.
+  Open App: Άνοιγμα {app}
+  Permission Denied: Επιτρέψτε στο OpenTubeX να εγκαθιστά άγνωστες εφαρμογές για να εγκαταστήσει την ενημέρωση.
+  Download Failed: Δεν ήταν δυνατή η λήψη της ενημέρωσης.
+  Verification Failed: Η ενημέρωση που λήφθηκε δεν πέρασε τον έλεγχο, οπότε δεν εγκαταστάθηκε.
+  Install Failed: 'Το Android δεν μπόρεσε να εγκαταστήσει την ενημέρωση: {error}'
 Intel Build on Apple Silicon: 'Χρησιμοποιείτε την έκδοση για Intel σε Mac με Apple silicon, γι’ αυτό η εφαρμογή λειτουργεί πιο αργά. Εγκαταστήστε την έκδοση για Apple silicon.'
 Download for Apple Silicon: 'Λήψη για Apple silicon'
 x64 Build on Windows on Arm: 'Χρησιμοποιείτε την έκδοση x64 σε υπολογιστή Windows με επεξεργαστή Arm, γι’ αυτό η εφαρμογή λειτουργεί πιο αργά. Εγκαταστήστε την έκδοση Arm64.'
