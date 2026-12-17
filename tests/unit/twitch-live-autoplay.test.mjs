@@ -20,7 +20,7 @@ function stream(channelId, id) {
 async function setup(t) {
   const directory = await mkdtemp(path.join(tmpdir(), 'twitch-autoplay-'))
   t.after(() => rm(directory, { recursive: true, force: true }))
-  /** @type {Map<string, { login: string, streamId: string, state: 'playing' | 'shown' | 'redundant' | 'unloaded' }>} */
+  /** @type {Map<string, { login: string, streamId: string, state: 'playing' | 'shown' | 'redundant' | 'unloaded' | 'gone' }>} */
   const tabs = new Map()
   const opened = []
   let nextId = 0
@@ -36,6 +36,7 @@ async function setup(t) {
       getState: (tabId, streamId) => {
         const tab = tabs.get(tabId)
         if (!tab) return 'closed'
+        if (tab.state === 'gone') tabs.delete(tabId)
         return tab.streamId === streamId ? tab.state : 'shown'
       },
       close: tabId => { tabs.delete(tabId) }
@@ -91,6 +92,9 @@ test('never plays a stream again whose tab the user closed or opened, also after
   tabs.get(tabIds.get('o1')).state = 'shown'
 
   await autoplay.update([stream(CHANNEL.id, 's1'), stream(OTHER.id, 'o1')], [CHANNEL, OTHER])
+  // Neither a check that misses a stream nor turning a channel off for a while forgets it
+  await autoplay.update([stream(OTHER.id, 'o1')], [CHANNEL, OTHER])
+  await autoplay.update([stream(CHANNEL.id, 's1')], [OTHER])
   autoplay = create()
   await autoplay.update([stream(CHANNEL.id, 's1'), stream(OTHER.id, 'o1')], [CHANNEL, OTHER])
   assert.deepEqual(opened, ['s1', 'o1'])
@@ -111,4 +115,21 @@ test('never plays a stream again whose tab the user closed or opened, also after
   assert.equal(tabs.has(redundantTabId), false)
   assert.deepEqual(playingStreams(), ['o2'])
   assert.deepEqual(opened, ['s1', 'o1', 's2', 'o2'])
+
+  // A tab the user closes just before the app quits stays closed. One whose
+  // window closed, such as at the quit, plays again.
+  await autoplay.update([stream(CHANNEL.id, 's3'), stream(OTHER.id, 'o2')], [CHANNEL, OTHER])
+  const closedTabId = [...tabs].find(([, tab]) => tab.streamId === 's3')[0]
+  tabs.delete(closedTabId)
+  await autoplay.stop()
+  await autoplay.update([stream(CHANNEL.id, 's3'), stream(OTHER.id, 'o2')], [CHANNEL, OTHER])
+  assert.deepEqual(opened, ['s1', 'o1', 's2', 'o2', 's3'])
+  tabs.clear()
+  autoplay = create()
+  await autoplay.update([stream(CHANNEL.id, 's3'), stream(OTHER.id, 'o2')], [CHANNEL, OTHER])
+  assert.deepEqual(opened, ['s1', 'o1', 's2', 'o2', 's3', 'o2'])
+  const goneTabId = [...tabs.keys()][0]
+  tabs.get(goneTabId).state = 'gone'
+  await autoplay.update([stream(CHANNEL.id, 's3'), stream(OTHER.id, 'o2')], [CHANNEL, OTHER])
+  assert.deepEqual(opened, ['s1', 'o1', 's2', 'o2', 's3', 'o2', 'o2'])
 })

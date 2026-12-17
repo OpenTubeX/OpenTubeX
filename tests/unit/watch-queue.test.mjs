@@ -499,7 +499,7 @@ for (const format of ['dash', 'legacy']) {
           hasLoaded: ref(false),
           preferAutoQuality: ref(true),
           hasMultipleAudioTracks: ref(false),
-          player: { configure() {}, getVariantTracks: () => [] },
+          player: { configure() {}, getConfiguration: () => ({ abr: { enabled: true } }), getVariantTracks: () => [] },
           ui: {},
           ignoreErrors: false,
           foregroundLoadAbortController: null,

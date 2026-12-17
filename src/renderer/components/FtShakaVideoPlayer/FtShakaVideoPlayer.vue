@@ -13497,6 +13497,8 @@ async function performFirstLoad(isCurrentLoad = () => true, startTime = props.st
         if (!preferAutoQuality.value) {
           setDashQuality(preferredVideoQuality.value, undefined, undefined, { keepActiveQuality: true })
         } else {
+          // Media that played silently in a background tab while it loaded started without it
+          if (!player.getConfiguration().abr.enabled) player.configure({ abr: { enabled: true } })
           selectReadableDubAudioTrack()
         }
       } else {

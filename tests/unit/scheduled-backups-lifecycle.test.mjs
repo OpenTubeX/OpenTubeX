@@ -30,6 +30,7 @@ function lifecycle(platform) {
     baseHandlers: { compactAllDatastores: async () => {} },
     shutdownYtDlpDownloads: async () => {},
     uploadNotifier: { settle: async () => {} },
+    twitchLiveAutoplay: { stop: async () => {} },
     pictureInPicture: { close: async () => {} },
     session: { defaultSession: { clearCache: async () => {}, clearData: async () => {}, clearStorageData: async () => {} } },
     ROOT_APP_ORIGIN: 'app://bundle',

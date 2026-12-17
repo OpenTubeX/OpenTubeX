@@ -6,10 +6,11 @@ import { writeFileAtomic } from './writeFileAtomic.js'
  * @typedef {import('../twitchFollows.js').TwitchFeedItem} TwitchFeedItem
  * @typedef {{ id: string, login: string }} AutoplayChannel
  * @typedef {{ login: string, streamId: string, tabId: string }} AutoplayedStream
- * @typedef {'playing' | 'shown' | 'redundant' | 'unloaded' | 'closed'} AutoplayTabState
+ * @typedef {'playing' | 'shown' | 'redundant' | 'unloaded' | 'gone' | 'closed'} AutoplayTabState
  *   `shown`: the user opened the tab, which made it theirs. `redundant`: the
  *   stream plays in another tab the user opened. `unloaded`: the app unloaded
- *   the tab, such as after the renderer crashed, so it plays no more.
+ *   the tab, such as after the renderer crashed, so it plays no more. `gone`:
+ *   its window closed, unlike `closed`, where the user closed the tab.
  * @typedef {{
  *   open: (login: string, streamId: string) => Promise<string | null>,
  *   getState: (tabId: string, streamId: string) => AutoplayTabState,
@@ -44,6 +45,8 @@ export function createTwitchLiveAutoplay({ file, tabs }) {
   let dismissedChanged = false
   /** Updates run one after another, so a stream never opens twice. */
   let queue = Promise.resolve()
+  /** @type {Promise<void> | null} */
+  let stopping = null
 
   async function loadDismissed() {
     if (dismissed) return dismissed
@@ -64,18 +67,26 @@ export function createTwitchLiveAutoplay({ file, tabs }) {
   }
 
   /**
+   * @param {AutoplayTabState} state
+   */
+  function isDismissal(state) {
+    return state === 'shown' || state === 'redundant' || state === 'closed'
+  }
+
+  /**
    * Forgets the streams whose tab the user closed or opened, and closes the
    * tabs of streams that shouldn't play anymore.
    * @param {(channelId: string, streamId: string) => boolean} keepsPlaying
    */
   async function reconcile(keepsPlaying) {
     for (const [channelId, stream] of [...playing]) {
+      if (stopping) return
       const state = tabs.getState(stream.tabId, stream.streamId)
-      if (state === 'unloaded') {
+      if (state === 'unloaded' || state === 'gone') {
         // A new tab plays the stream again
         playing.delete(channelId)
-        await tabs.close(stream.tabId)
-      } else if (state !== 'playing') {
+        if (state === 'unloaded') await tabs.close(stream.tabId)
+      } else if (isDismissal(state)) {
         playing.delete(channelId)
         dismiss(channelId, stream.streamId)
         if (state === 'redundant') await tabs.close(stream.tabId)
@@ -101,7 +112,7 @@ export function createTwitchLiveAutoplay({ file, tabs }) {
    * @param {() => Promise<void>} task
    */
   function enqueue(task) {
-    const run = queue.then(task)
+    const run = queue.then(() => stopping ? undefined : task())
     queue = run.catch(error => console.error('Failed to play the live Twitch streams', error))
     return run
   }
@@ -139,15 +150,15 @@ export function createTwitchLiveAutoplay({ file, tabs }) {
           if (channel && channelIds.has(channel.id)) streams.set(channel.id, { login: channel.login, streamId: stream.id })
         }
         await reconcile((channelId, streamId) => streams.get(channelId)?.streamId === streamId)
-        // A closed stream may play again once the channel streams anew
-        for (const channelId of Object.keys(state)) {
-          if (streams.get(channelId)?.streamId !== state[channelId]) {
+        for (const [channelId, { login, streamId }] of streams) {
+          if (playing.has(channelId) || state[channelId] === streamId) continue
+          // A closed stream plays again only once the channel streams anew, not
+          // when a check misses it or the user stops choosing the channel for a while
+          if (channelId in state) {
             delete state[channelId]
             dismissedChanged = true
           }
-        }
-        for (const [channelId, { login, streamId }] of streams) {
-          if (playing.has(channelId) || state[channelId] === streamId) continue
+          if (stopping) break
           const tabId = await tabs.open(login, streamId)
           // The user may have stopped choosing the channel meanwhile
           if (tabId && !channelIds.has(channelId)) await tabs.close(tabId)
@@ -164,10 +175,25 @@ export function createTwitchLiveAutoplay({ file, tabs }) {
      * @returns {string | null}
      */
     findTab(login) {
+      if (stopping) return null
       for (const stream of playing.values()) {
         if (stream.login === login && tabs.getState(stream.tabId, stream.streamId) === 'playing') return stream.tabId
       }
       return null
+    },
+
+    /**
+     * Saves the streams whose tab the user closed or opened before the app
+     * quits, and stops, so the windows that close next don't count as that.
+     */
+    stop() {
+      if (stopping) return stopping
+      for (const [channelId, stream] of playing) {
+        if (isDismissal(tabs.getState(stream.tabId, stream.streamId))) dismiss(channelId, stream.streamId)
+      }
+      playing.clear()
+      stopping = queue.then(saveDismissed).catch(error => console.error('Failed to save the closed live Twitch streams', error))
+      return stopping
     }
   }
 }

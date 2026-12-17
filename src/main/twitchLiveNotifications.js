@@ -133,7 +133,8 @@ export function createTwitchLiveNotifier({
   async function check() {
     const checked = configuration
     try {
-      const channelIds = checked.channels.map(channel => channel.id)
+      // Only the channels it checks for, so Twitch learns of no others while notifications are off
+      const channelIds = checked.channels.filter(channel => checked.enabled || channel.autoplay).map(channel => channel.id)
       // The feed shows these streams, with the channels they stream together with
       const { feed } = await fetchTwitchChannels(fetch, channelIds, { liveOnly: true, collaborations: true })
       // Channels or notifications may have changed meanwhile, and the next
@@ -185,12 +186,20 @@ export function createTwitchLiveNotifier({
       if (key === configurationKey) return
       configurationKey = key
       configuration = next
-      if (!next.enabled) {
-        // Turning notifications on again starts from the streams that are live then
-        known = {}
-        await rm(file, { force: true })
+      try {
+        if (!next.enabled) {
+          // Turning notifications on again starts from the streams that are live then
+          known = {}
+          await rm(file, { force: true })
+        }
+      } catch (error) {
+        // The same configuration tries again
+        configurationKey = ''
+        throw error
+      } finally {
+        // The checks for the streams that play on their own don't depend on it
+        if (!checking) schedule(configureDelayMs)
       }
-      if (!checking) schedule(configureDelayMs)
     },
     stop() {
       stopped = true

@@ -1048,7 +1048,8 @@ watch(() => store.getters.getWellbeing.status, status => {
   if (wellbeingFinishing && status[wellbeingFinishing] !== 'reached') wellbeingFinishing = false
 }, { deep: true })
 watch(() => store.getters.getWellbeingPauseRequest, request => {
-  if (!request || request.shortsOnly || player.value?.isPaused() !== false) return
+  // The limits count only what the user watches
+  if (!request || request.shortsOnly || autoplaysInBackground.value || player.value?.isPaused() !== false) return
   // Media that ends on its own finishes first, then shows the prompt.
   if (request.untilEnd && getWellbeingPlaybackSeconds() !== null && !playbackRepeats()) {
     wellbeingFinishing = request.untilEnd

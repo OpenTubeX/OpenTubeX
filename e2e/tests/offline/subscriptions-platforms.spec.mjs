@@ -768,6 +768,10 @@ test.describe('Channels on other platforms', () => {
       await page.evaluate(id => window.$store.dispatch('updateTwitchAutoplayLiveChannels', [id]), CHANNEL.id)
       await expect.poll(plays, { timeout: 60_000 }).toBe(true)
       expect(await volumes()).toEqual([0, 1])
+      // A reached wellbeing limit pauses only what the user watches
+      await page.evaluate(() => window.$store.commit('requestWellbeingPause'))
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve))))
+      expect(await backgroundVideo.evaluate(video => video.paused)).toBe(false)
       // The user's tab stays in front, and nothing announces the stream
       expect(await page.locator(activeTab).getAttribute('data-tab-id')).toBe(startTabId)
       await expect(tabs).toHaveCount(2)

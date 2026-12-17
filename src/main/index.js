@@ -649,6 +649,8 @@ function runApp() {
    * @param {import('./twitchLiveNotifications').TwitchLiveConfiguration} configuration
    */
   const getAutoplayChannels = configuration => configuration.channels.filter(channel => channel.autoplay)
+  /** @type {Map<string, BrowserWindow>} The window of each tab that plays a stream on its own */
+  const autoplayWindows = new Map()
   const twitchLiveAutoplay = createTwitchLiveAutoplay({
     file: path.join(userDataPath, 'twitch-live-autoplay.json'),
     tabs: {
@@ -667,11 +669,19 @@ function runApp() {
         const tab = await manager.createTabWithPreference({
           route: route.path, query: route.query, makeActive: false, openPosition: 'end', openerTabId: null
         })
+        if (tab) autoplayWindows.set(tab.id, window)
         return tab?.id ?? null
       },
       getState(tabId, streamId) {
-        const tab = TabManager.getManagerForTabId(tabId)?.tabs.get(tabId)
-        if (!tab) return 'closed'
+        const manager = TabManager.getManagerForTabId(tabId)
+        const tab = manager?.tabs.get(tabId)
+        if (!tab) {
+          const closedWindow = autoplayWindows.get(tabId)
+          autoplayWindows.delete(tabId)
+          return !closedWindow || closedWindow.isDestroyed() ? 'gone' : 'closed'
+        }
+        // The user may move it to another window
+        autoplayWindows.set(tabId, manager.browserWindow)
         if (!isLiveAutoplayTab(tab) || tab.route.query.stream !== streamId) return 'shown'
         if (tab.loadState === 'unloaded') return 'unloaded'
         // Such as from the Twitch page or a notification in the app. A tab left
@@ -701,9 +711,12 @@ function runApp() {
     }
   })
   handleTrusted(IpcChannels.TWITCH_LIVE_CONFIGURE, async (_event, configuration) => {
-    await twitchLiveNotifier.configure(configuration)
-    // Without these channels, the checks may stop, so their streams stop now
-    twitchLiveAutoplay.setChannels(getAutoplayChannels(normalizeTwitchLiveConfiguration(configuration))).catch(() => {})
+    try {
+      await twitchLiveNotifier.configure(configuration)
+    } finally {
+      // Without these channels, the checks may stop, so their streams stop now
+      twitchLiveAutoplay.setChannels(getAutoplayChannels(normalizeTwitchLiveConfiguration(configuration))).catch(() => {})
+    }
   })
   handleTrusted(IpcChannels.RUMBLE_FETCH, (_event, url) => fetchRumblePage(net, url))
   handleTrusted(IpcChannels.RUMBLE_PASS_CHALLENGE, (event, url) => passRumbleChallenge({
@@ -2408,6 +2421,8 @@ function runApp() {
     fcast.stop().catch(error => console.error('Failed to stop FCast', error))
     backgroundSubscriptions.stop()
     twitchLiveNotifier.stop()
+    // Before the windows close, which closes the streams' tabs too
+    twitchLiveAutoplay.stop()
     tray.remove()
   })
 
@@ -2478,6 +2493,7 @@ function runApp() {
         // Uploads are saved as notified before an original title lookup, so a
         // quit during the lookup would otherwise lose their alerts.
         uploadNotifier.settle(),
+        twitchLiveAutoplay.stop(),
         session.defaultSession.clearCache(),
         // The app's own file system keeps the translation models it downloaded.
         session.defaultSession.clearData({ dataTypes: ['fileSystems'], excludeOrigins: [ROOT_APP_ORIGIN] }),

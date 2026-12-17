@@ -39,6 +39,7 @@ async function setup(t) {
     },
     fetch: async (_url, options) => {
       const { query, variables } = JSON.parse(options.body)
+      state.requested = variables.ids
       const users = variables.ids.map(id => user(id === CHANNEL.id ? CHANNEL : OTHER, state.streams[id]))
       if (!query.includes('guestStarChannelCollaboration')) return Response.json({ data: { users } })
       // The channel streams together with the other one, which takes part without its own stream
@@ -148,18 +149,19 @@ test('checks for the channels whose streams play on their own while notification
   state.streams = { [OTHER.id]: 'o1' }
   await notifier.configure({ enabled: false, title: '{channel} is live', channels: [CHANNEL, { ...OTHER, autoplay: true }] })
   await checked()
-  // Every followed channel, as the feed shows their streams
+  // Twitch learns only of that channel
+  assert.deepEqual(state.requested, [OTHER.id])
   assert.deepEqual(state.live.map(stream => stream.id), ['o1'])
   assert.deepEqual(state.configuration.channels.map(channel => channel.autoplay ?? false), [false, true])
 
   // Without notifications, nothing is announced or saved. A change of the
   // channels checks again right away.
-  state.streams = { [CHANNEL.id]: 's1', [OTHER.id]: 'o1' }
+  state.streams = { [CHANNEL.id]: 's1', [OTHER.id]: 'o2' }
   await until(() => state.timers.size > 0)
   notifier.configure({ enabled: false, title: '{channel} is live', channels: [{ ...CHANNEL, name: 'Renamed' }, { ...OTHER, autoplay: true }] })
   await checked()
   await until(() => state.timers.size > 0)
-  assert.deepEqual(state.live.map(stream => stream.id).sort(), ['o1', 's1'])
+  assert.deepEqual(state.live.map(stream => stream.id), ['o2'])
   assert.deepEqual(state.shown, [])
   await assert.rejects(readFile(file, 'utf8'), { code: 'ENOENT' })
 
