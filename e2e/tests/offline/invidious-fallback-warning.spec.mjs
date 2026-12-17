@@ -143,6 +143,21 @@ test.describe('with the local API preferred', () => {
     },
   })
 
+  test('a video falls back at once when YouTube refuses connections', async ({ page }) => {
+    await page.route('https://www.youtube.com/**', route => route.abort('connectionrefused'))
+    let invidiousRequests = 0
+    await page.route('https://invidious.test/api/v1/videos/**', route => {
+      invidiousRequests++
+      return route.fulfill({ json: { error: 'This video is unavailable' } })
+    })
+    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
+    await page.locator(sel.searchInput).press('Enter')
+    // Without a fallback, the network recovery would keep retrying YouTube.
+    await expect.poll(() => invidiousRequests).toBeGreaterThan(0)
+    // The video's comments fall back too
+    await expect(page.getByText('Falling back to Invidious API').first()).toBeVisible()
+  })
+
   test('a search falls back at once when YouTube refuses connections', async ({ page }) => {
     // Without a fallback, the network recovery would keep retrying YouTube.
     await page.route('https://www.youtube.com/youtubei/**', route => route.abort('connectionrefused'))

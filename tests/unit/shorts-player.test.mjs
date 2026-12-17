@@ -72,6 +72,7 @@ test('a SABR reload refreshes cached Shorts metadata with the server context', a
   const methods = vm.runInNewContext(`({${extractionSource}})`, {
     process: { env: {} },
     usesInvidiousApi,
+    localFallbackSignal: () => undefined,
     getLocalVideoInfo: async (_id, options) => {
       requests.push(options)
       return { info: { playability_status: { status: 'OK' } }, call: requests.length }
@@ -106,6 +107,7 @@ for (const failure of [
     const methods = vm.runInNewContext(`({${extractionSource}})`, {
       process: { env: { IS_CAPACITOR: false } },
       usesInvidiousApi,
+      localFallbackSignal: () => undefined,
       getLocalVideoInfo: async () => {
         calls++
         return calls === 1
@@ -185,6 +187,7 @@ for (const backend of ['local', 'invidious']) {
     const methods = vm.runInNewContext(`({${extractionSource}})`, {
       process: { env: { IS_CAPACITOR: false } },
       usesInvidiousApi,
+      localFallbackSignal: () => undefined,
       getLocalVideoInfo: async (id, options) => {
         calls.push(['local', id, options.shouldGeneratePoToken()])
         return { id }

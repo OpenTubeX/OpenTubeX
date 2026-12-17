@@ -2385,6 +2385,8 @@ export default defineComponent({
         }
         return getLocalVideoInfo(videoId, {
           reloadPlaybackContext,
+          // Opening a Short, preloaded or not, falls back to Invidious when its load fails
+          signal: reloadPlaybackContext ? undefined : localFallbackSignal({ backend: this.backendPreference, fallback: this.backendFallback }),
           playbackMetadata: this.playbackMetadata,
           lateWatchNext: true,
           useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
@@ -4144,6 +4146,9 @@ export default defineComponent({
         this.isCurrentVideoLoad(loadGeneration, videoId) && getConnectionState() !== 'offline'
           ? getLocalVideoInfo(videoId, {
               reloadPlaybackContext,
+              // A first load falls back to Invidious when it fails, so it fails at once when YouTube is
+              // unreachable. A playback reload keeps waiting for YouTube instead of switching backends.
+              signal: reloadPlaybackContext ? undefined : localFallbackSignal({ backend: this.backendPreference, fallback: this.backendFallback }),
               playbackMetadata: this.playbackMetadata,
               lateWatchNext: true,
               afterPlaybackStarts,

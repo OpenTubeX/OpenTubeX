@@ -445,7 +445,7 @@ import store from '../../store/index'
 import { loadAccountPostRatings } from '../../helpers/postInteractions'
 import { getYouTubeSyncKey } from '../../helpers/youtube-account-state'
 import { usesInvidiousApi } from '../../../apiBackends'
-import { invidiousFallbackSignal as getInvidiousFallbackSignal } from '../../helpers/api/fallback'
+import { invidiousFallbackSignal as getInvidiousFallbackSignal, requestLocalWithFallback } from '../../helpers/api/fallback'
 
 import {
   getInvidiousApiErrorMessage,
@@ -522,7 +522,7 @@ import {
 } from '../../helpers/channelIndex'
 import { channelIndexItemPublished, compareChannelIndexSearchResults, UNLISTED_VIDEOS } from '../../../channelIndex'
 import { useChannelTabIndexing } from './useChannelTabIndexing'
-import { allowRequestFailOver, connectionEvents, getConnectionState, getWaitingOrigins, retryWaitingRequests } from '../../helpers/networkRecovery'
+import { connectionEvents, getConnectionState, getWaitingOrigins, retryWaitingRequests } from '../../helpers/networkRecovery'
 
 const { locale, t } = useI18n()
 const route = useRoute()
@@ -776,26 +776,6 @@ const backendFallback = computed(() => store.getters.getBackendFallback)
 /** For Invidious requests that fall back to the local API when they fail */
 const invidiousFallbackSignal = () => getInvidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value })
 
-/**
- * Runs a load of the local API that falls back to Invidious when it fails:
- * the channel's first load, a tab's first page or a new search. Meanwhile, the
- * requests of the channel's session fail at once when YouTube is unreachable.
- * The tabs' next pages don't fall back, so they keep waiting for YouTube.
- * @template T
- * @param {() => Promise<T>} load
- * @returns {Promise<T>}
- */
-async function withLocalFallback(load) {
-  if (backendPreference.value !== 'local' || !backendFallback.value) return await load()
-  channelAbortController ??= new AbortController()
-  const stopFailingOver = allowRequestFailOver(channelAbortController.signal)
-  try {
-    return await load()
-  } finally {
-    stopFailingOver()
-  }
-}
-
 /** @type {import('vue').ComputedRef<boolean>} */
 const showFamilyFriendlyOnly = computed(() => store.getters.getShowFamilyFriendlyOnly)
 
@@ -1041,7 +1021,7 @@ function loadChannelRoute() {
       autoRefreshOnSortByChangeEnabled = true
     })
   } else {
-    return withLocalFallback(getChannelLocal).finally(() => {
+    return getChannelLocal().finally(() => {
       autoRefreshOnSortByChangeEnabled = true
     })
   }
@@ -1073,7 +1053,7 @@ onMounted(async () => {
       autoRefreshOnSortByChangeEnabled = true
     })
   } else {
-    await withLocalFallback(getChannelLocal).finally(() => {
+    await getChannelLocal().finally(() => {
       autoRefreshOnSortByChangeEnabled = true
     })
   }
@@ -1131,7 +1111,13 @@ function currentOrFirstTab(currentTab) {
   return tabInfoValues.value.includes(currentTab) ? currentTab : tabInfoValues.value[0]
 }
 
-async function ensureChannelInstance() {
+/**
+ * @param {object} [options]
+ * @param {boolean} [options.failOver] for the channel's first load, which falls back to Invidious when it
+ *   fails, so it fails at once when YouTube is unreachable. The session's later requests, such as the tabs'
+ *   pages, wait for YouTube, as a tab's failure would switch the whole channel and reset the other tabs.
+ */
+async function ensureChannelInstance({ failOver = false } = {}) {
   if (channelInstance) {
     return
   }
@@ -1139,7 +1125,9 @@ async function ensureChannelInstance() {
   const expectedId = id.value
   const expectedRouteGeneration = channelRouteGeneration
   channelAbortController ??= new AbortController()
-  const instance = await getLocalChannel(expectedId, channelAbortController.signal)
+  const instance = failOver
+    ? await requestLocalWithFallback({ backend: backendPreference.value, fallback: backendFallback.value }, channelAbortController.signal, signal => getLocalChannel(expectedId, signal))
+    : await getLocalChannel(expectedId, channelAbortController.signal)
 
   // The route watcher clears the instance when the channel changes. A slow
   // response for the previous channel must not become the current one.
@@ -1195,7 +1183,7 @@ async function getChannelLocal() {
   setTimeout(showSavedChannelWhileWaiting)
 
   try {
-    await ensureChannelInstance()
+    await ensureChannelInstance({ failOver: true })
 
     // Bail out if the channel changed while we were resolving this instance, so a
     // delayed response can't update the tab title (including the age-gate branch).
@@ -3058,7 +3046,7 @@ function newSearch(query) {
       if (lastSearchQuery.value === query) isSearchTabLoading.value = false
     })
   } else if (process.env.SUPPORTS_LOCAL_API && apiUsed === 'local') {
-    withLocalFallback(searchChannelLocal)
+    searchChannelLocal()
   } else {
     searchChannelInvidious()
   }
@@ -3793,7 +3781,7 @@ function fetchTab(tab) {
   if (!Object.hasOwn(loaders, tab)) return
 
   loadedTabs.add(tab)
-  const load = Promise.resolve(loaders === localTabLoaders ? withLocalFallback(loaders[tab]) : loaders[tab]()).finally(() => {
+  const load = Promise.resolve(loaders[tab]()).finally(() => {
     if (pendingTabs.get(tab) === load) pendingTabs.delete(tab)
   })
   pendingTabs.set(tab, load)

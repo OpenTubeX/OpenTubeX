@@ -130,7 +130,6 @@ function channelView({ routeTab, tabs = ['videos', 'shorts', 'live', 'playlists'
     }),
     document: { getElementById: () => null },
     invidiousFallbackSignal: () => undefined,
-    withLocalFallback: load => load(),
     setErrorMessage: message => { throw new Error(`unexpected error: ${message}`) },
     showApiErrorToast: (message, error) => { throw error },
   }
