@@ -2427,6 +2427,14 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  /**
+   * Plays in a background tab, without sound and at the lowest quality, such
+   * as a live stream that the app plays on its own until the user opens its tab
+   */
+  playsSilentlyInBackground: {
+    type: Boolean,
+    default: false
+  },
   autoplayCountdown: {
     type: Object,
     default: null
@@ -3445,6 +3453,11 @@ const voiceOverTranslationAutoPrepare = computed(() => {
     store.getters.getVoiceOverTranslationPrepareInBackground
 })
 const playerAudioOutput = usePlayerAudioOutput(video)
+watch(() => props.playsSilentlyInBackground, (silent) => {
+  playerAudioOutput.setGain('background', silent ? 0 : 1)
+  tabMediaCoordinator.setUnattended(mediaTabId, silent)
+}, { immediate: true })
+onBeforeUnmount(() => tabMediaCoordinator.setUnattended(mediaTabId, false))
 const voiceOverTranslation = useVoiceOverTranslation({
   video,
   videoId: computed(() => props.videoId),
@@ -3721,7 +3734,7 @@ watch(() => props.autoplayRequested, requested => {
 /** @type {import('vue').ComputedRef<boolean>} */
 const autoplayVideos = computed(() => {
   return (autoplayRequested.value || (!suppressInitialAutoplay && store.getters.getAutoplayVideos)) &&
-    (isActiveTab.value || presentedOutsideTab.value)
+    (isActiveTab.value || presentedOutsideTab.value || props.playsSilentlyInBackground)
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -4039,6 +4052,11 @@ const meteredQualityLimitOverridden = ref(props.playerHandoffState?.meteredQuali
 
 /** @type {import('vue').ComputedRef<number>} */
 const preferredVideoQuality = computed(() => {
+  // Below every quality, which picks the lowest one
+  if (props.playsSilentlyInBackground) {
+    return 0
+  }
+
   if (meteredQualityLimitOverridden.value) {
     return unlimitedVideoQuality.value
   }
@@ -4082,9 +4100,40 @@ watch([networkMetered, () => store.getters.getMeteredNetworkQualityLimit], ([met
   )
 })
 
+/** Whether the tab of media that played silently showed while a source switch loaded */
+let restoresQualityAfterLoad = false
+
+// Media that played silently in a background tab plays the preferred quality once its tab shows
+watch(() => props.playsSilentlyInBackground, (silent) => {
+  if (silent || !player || props.format !== 'dash') {
+    return
+  }
+  if (!hasLoaded.value) {
+    // The first load uses the preferred quality on its own, a source switch doesn't
+    restoresQualityAfterLoad = true
+    return
+  }
+  restoreQualityAfterBackground()
+})
+
+function restoreQualityAfterBackground() {
+  if (preferAutoQuality.value) {
+    player.configure({ abr: { enabled: true } })
+    return
+  }
+
+  const activeVariant = player.getVariantTracks().find(track => track.active)
+  setDashQuality(
+    preferredVideoQuality.value,
+    typeof activeVariant?.audioBandwidth === 'number' ? activeVariant.audioBandwidth : undefined,
+    activeVariant?.label || undefined,
+    { keepActiveQuality: true, language: activeVariant?.language, clearBufferSafeMargin: NETWORK_CHANGE_SAFE_MARGIN_SECONDS }
+  )
+}
+
 /** @type {import('vue').ComputedRef<boolean>} */
 const preferAutoQuality = computed(() => {
-  if (!autoQualitySupported.value) {
+  if (!autoQualitySupported.value || props.playsSilentlyInBackground) {
     return false
   }
 
@@ -7754,6 +7803,7 @@ function handlePlay() {
   if (
     !isActiveTab.value &&
     !allowBackgroundPlay &&
+    !props.playsSilentlyInBackground &&
     !isCurrentPictureInPictureVideo &&
     !scrollMiniPlayerDetached.value &&
     !miniPlayerStartPending.value &&
@@ -13458,8 +13508,11 @@ async function performFirstLoad(isCurrentLoad = () => true, startTime = props.st
         if (!preferAutoQuality.value) {
           setDashQuality(preferredVideoQuality.value, undefined, undefined, { keepActiveQuality: true })
         } else {
+          // Media that played silently in a background tab while it loaded started without it
+          if (!player.getConfiguration().abr.enabled) player.configure({ abr: { enabled: true } })
           selectReadableDubAudioTrack()
         }
+        restoresQualityAfterLoad = false
       } else {
         let variants = player.getVariantTracks()
 
@@ -14084,6 +14137,10 @@ watch(
               player.selectVariantTrack(chosenVariant)
             }
           }
+        }
+        if (restoresQualityAfterLoad && newFormat === 'dash') {
+          restoresQualityAfterLoad = false
+          restoreQualityAfterBackground()
         }
       } catch (error) {
         // The reload of the replaced playlist reuses the state from before the switch

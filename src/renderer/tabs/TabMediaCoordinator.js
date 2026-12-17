@@ -20,6 +20,12 @@ let pictureInPictureTabId = null
 let miniPlayerTabId = null
 let playSequence = 0
 let powerSaveBlocked = false
+/**
+ * Tabs whose media plays without the user, such as a live stream the app plays
+ * on its own. They neither take the media keys nor keep the display awake.
+ * @type {Set<string>}
+ */
+const unattendedTabIds = new Set()
 
 // Android 12+ refuses to start a foreground service from the background, and
 // Android 16 also ignores audio focus requests from a background app without
@@ -87,7 +93,7 @@ function chooseOwner() {
   let candidateId = null
   let candidateSequence = -1
   for (const [tabId, entry] of mediaByTabId) {
-    if (entry.playbackState === 'playing' && entry.lastPlayedAt > candidateSequence) {
+    if (entry.playbackState === 'playing' && entry.lastPlayedAt > candidateSequence && !unattendedTabIds.has(tabId)) {
       candidateId = tabId
       candidateSequence = entry.lastPlayedAt
     }
@@ -101,7 +107,7 @@ function chooseOwner() {
     return presentedTabId
   }
 
-  return ownerTabId && mediaByTabId.has(ownerTabId) ? ownerTabId : null
+  return ownerTabId && mediaByTabId.has(ownerTabId) && !unattendedTabIds.has(ownerTabId) ? ownerTabId : null
 }
 
 function updatePlaybackState(tabId, entry, playbackState) {
@@ -183,8 +189,8 @@ function applyPowerSaveState() {
     return
   }
 
-  const shouldBlock = Array.from(mediaByTabId.values())
-    .some(entry => entry.playbackState === 'playing')
+  const shouldBlock = Array.from(mediaByTabId)
+    .some(([tabId, entry]) => entry.playbackState === 'playing' && !unattendedTabIds.has(tabId))
   if (shouldBlock === powerSaveBlocked) {
     return
   }
@@ -254,6 +260,18 @@ export const tabMediaCoordinator = {
       const pause = getActionHandlers(entry).pause
       if (typeof pause === 'function') pause()
     }
+  },
+
+  /**
+   * @param {string} tabId
+   * @param {boolean} unattended whether the tab's media plays without the user, see `unattendedTabIds`
+   */
+  setUnattended(tabId, unattended) {
+    if (unattended === unattendedTabIds.has(tabId)) return
+    if (unattended) unattendedTabIds.add(tabId)
+    else unattendedTabIds.delete(tabId)
+    applyOwner()
+    applyPowerSaveState()
   },
 
   setPresented(tabId) {
@@ -405,6 +423,7 @@ export const tabMediaCoordinator = {
 
   unregister(tabId) {
     mediaByTabId.delete(tabId)
+    unattendedTabIds.delete(tabId)
     playbackStateByTabId.delete(tabId)
     if (endedHandoff?.tabId === tabId) releaseEndedHandoff()
     if (pictureInPictureTabId === tabId) {

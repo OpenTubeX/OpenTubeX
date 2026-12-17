@@ -411,6 +411,9 @@ Subscriptions:
     Content Tabs: Oortjies vir platforminhoud
     Unfollow: Ontvolg
     Invalid Channel On Platforms: Voer die adres van ’n kanaalbladsy op {platforms} in.
+    Follow Settings: "Volginstellings"
+    Play Live Streams Automatically: Speel regstrome outomaties
+    Play Live Streams Automatically Description: "Speel hulle stil in 'n agtergrondoortjie terwyl OpenTubeX loop, ook vanuit die stelselbalk, sodat jou Twitch-rekening sy kykreekse behou."
 Channels:
   Load More Channels: Laai meer kanale
   Channels: Kanale

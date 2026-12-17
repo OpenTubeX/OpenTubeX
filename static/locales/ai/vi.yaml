@@ -345,6 +345,9 @@ Subscriptions:
     Content Tabs: Thẻ nội dung nền tảng
     Unfollow: Bỏ theo dõi
     Invalid Channel On Platforms: Nhập địa chỉ trang kênh trên {platforms}.
+    Follow Settings: "Cài đặt theo dõi"
+    Play Live Streams Automatically: Tự động phát luồng trực tiếp
+    Play Live Streams Automatically Description: "Phát chúng không tiếng trong một thẻ nền khi OpenTubeX đang chạy, kể cả từ khay hệ thống, để tài khoản Twitch của bạn giữ được chuỗi xem."
 Trending:
   Music: Âm nhạc
   Load Error: Không thể tải nội dung thịnh hành.

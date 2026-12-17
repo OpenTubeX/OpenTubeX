@@ -124,10 +124,11 @@
                 :live-chat-available="chatAvailable"
                 :theatre-possible="theatreTogglePossible"
                 :use-theatre-mode="useTheatreMode"
-                :start-in-fullscreen="defaultViewingMode.startsWith('fullscreen')"
-                :start-in-fullwindow="defaultViewingMode.startsWith('fullwindow')"
-                :start-in-pip="defaultViewingMode === 'pip'"
-                :autoplay-requested="queuedAutoplay"
+                :start-in-fullscreen="!autoplaysInBackground && defaultViewingMode.startsWith('fullscreen')"
+                :start-in-fullwindow="!autoplaysInBackground && defaultViewingMode.startsWith('fullwindow')"
+                :start-in-pip="!autoplaysInBackground && defaultViewingMode === 'pip'"
+                :autoplay-requested="queuedAutoplay || autoplaysInBackground"
+                :plays-silently-in-background="autoplaysInBackground"
                 :can-skip-next="nextQueuedItem !== null"
                 :up-next-video="companionLoopsEndlessly ? null : nextQueuedItem"
                 :up-next-timeline="soundtrackTimeline"
@@ -750,7 +751,7 @@ import FtPhonePanel from '../../components/FtPhonePanel/FtPhonePanel.vue'
 import TwitchChat from './TwitchChat.vue'
 import PlatformFollowButton from '../../components/PlatformFollowButton/PlatformFollowButton.vue'
 import WatchChannelSettingsButton from '../../components/WatchChannelSettingsButton/WatchChannelSettingsButton.vue'
-import { getTwitchChatTarget, parseTwitchChannelLogin } from '../../../twitchUrls'
+import { getTwitchChatTarget, parseTwitchChannelLogin, TWITCH_LIVE_AUTOPLAY_QUERY } from '../../../twitchUrls'
 import { getStreamTogetherRows } from '../../helpers/streamTogether'
 import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
@@ -909,6 +910,24 @@ watch(() => isTabPresented?.value, presented => {
     if (phonePanelsEnabled.value) showChapters.value = false
   }
 })
+/**
+ * Whether the live stream plays on its own in a background tab that the user
+ * hasn't opened yet, see main/twitchLiveAutoplay.js. It plays silently, at its
+ * lowest quality, and counts as watching only for the Twitch account.
+ */
+const autoplaysInBackground = ref(route.query[TWITCH_LIVE_AUTOPLAY_QUERY] !== undefined && !(isTabPresented?.value ?? true))
+watch(() => isTabPresented?.value ?? true, presented => {
+  if (!presented) return
+  const tookOver = autoplaysInBackground.value
+  autoplaysInBackground.value = false
+  // Watching it starts now, within the digital wellbeing limits
+  if (tookOver && player.value?.isPaused() === false && !blockPlaybackForWellbeing()) store.commit('markWellbeingPlay', Date.now())
+  if (!(TWITCH_LIVE_AUTOPLAY_QUERY in route.query)) return
+  // The tab is the user's now, so the app neither closes it nor plays the stream again
+  const query = { ...route.query }
+  delete query[TWITCH_LIVE_AUTOPLAY_QUERY]
+  router.replace({ path: route.path, query, hash: route.hash, state: { preserveScroll: true } })
+}, { immediate: true })
 // Like on the watch page, media joins the history once the viewer has played
 // it for a few seconds or chosen a position, see engageHistory.
 let historyAdded = false
@@ -998,7 +1017,7 @@ const canRetryWithCookies = computed(() => errorMessage.value && !drmError.value
 let seekTimer = null
 // Digital wellbeing limits count playback even when watch statistics are off.
 const watchTimeTracker = createWatchTimeTracker(
-  () => !loading.value && player.value?.isPaused() === false,
+  () => !loading.value && !autoplaysInBackground.value && player.value?.isPaused() === false,
   (date, seconds, retry, source) => store.dispatch('recordPlaybackTime', { date, seconds, isShort: false, incognito: isIncognitoTab.value, retry, source }),
   {
     // Like the history, only the channels of supported platforms are known,
@@ -1033,7 +1052,8 @@ watch(() => store.getters.getWellbeing.status, status => {
   if (wellbeingFinishing && status[wellbeingFinishing] !== 'reached') wellbeingFinishing = false
 }, { deep: true })
 watch(() => store.getters.getWellbeingPauseRequest, request => {
-  if (!request || request.shortsOnly || player.value?.isPaused() !== false) return
+  // The limits count only what the user watches
+  if (!request || request.shortsOnly || autoplaysInBackground.value || player.value?.isPaused() !== false) return
   // Media that ends on its own finishes first, then shows the prompt.
   if (request.untilEnd && getWellbeingPlaybackSeconds() !== null && !playbackRepeats()) {
     wellbeingFinishing = request.untilEnd
@@ -1689,7 +1709,7 @@ function handleMediaLoaded() {
   addToHistoryOnce()
   applyQueryTimestamp()
   // Playback can start before the soundtrack's length decides whether it fits.
-  if (player.value?.isPaused() === false) blockPlaybackForWellbeing()
+  if (!autoplaysInBackground.value && player.value?.isPaused() === false) blockPlaybackForWellbeing()
 }
 
 function getMediaDuration() {
@@ -1953,10 +1973,10 @@ function blockPlaybackForWellbeing(seconds = getWellbeingPlaybackSeconds()) {
 }
 
 function handlePlay() {
-  if (blockPlaybackForWellbeing()) return
+  if (!autoplaysInBackground.value && blockPlaybackForWellbeing()) return
   mediaPlaying = true
   mediaStarted = true
-  store.commit('markWellbeingPlay', Date.now())
+  if (!autoplaysInBackground.value) store.commit('markWellbeingPlay', Date.now())
   // Also when it plays on in the mini player. Each play catches news that arrived since opening.
   markMediaNotificationsRead()
   playCompanionAudio()
@@ -2055,7 +2075,9 @@ function updateCurrentTime(seconds) {
   const looped = media?.loop === true && !media.paused && position < lastPlaybackPosition && lastPlaybackPosition >= duration - 2
   // Only natural playback counts towards joining the history, not seeks. Faster playback moves further between time updates.
   const elapsed = position - lastPlaybackPosition
-  if (!historyEngaged && !seeking.value && media && !media.paused && elapsed > 0 && elapsed <= 2 * Math.max(1, media.playbackRate)) {
+  // Nor does what plays on its own in a background tab, which the user doesn't watch
+  if (!historyEngaged && !autoplaysInBackground.value && !seeking.value && media && !media.paused && elapsed > 0 &&
+    elapsed <= 2 * Math.max(1, media.playbackRate)) {
     historyPlaybackSeconds += elapsed
     if (historyPlaybackSeconds >= HISTORY_MIN_PLAYBACK_SECONDS) engageHistory()
   }
@@ -2142,6 +2164,8 @@ function showWellbeingPromptAtEnd() {
 /** @returns {boolean} whether the next queued item, or the playlist's next entry, starts */
 function continueWithQueue() {
   wellbeingFinishing = false
+  // What plays on its own in a background tab neither prompts nor moves on
+  if (autoplaysInBackground.value) return false
   // A digital wellbeing limit that blocks playback keeps the queue for later.
   if (showWellbeingPromptAtEnd()) return false
   // Like on the watch page, only media the user can see or hear moves on.

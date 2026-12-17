@@ -318,6 +318,9 @@ Subscriptions:
     Content Tabs: Onglets des contenus des plateformes
     Unfollow: Ne plus suivre
     Invalid Channel On Platforms: Saisissez l'adresse d'une page de chaîne sur {platforms}.
+    Follow Settings: "Paramètres de suivi"
+    Play Live Streams Automatically: Lire automatiquement les diffusions en direct
+    Play Live Streams Automatically Description: "Les lit sans le son dans un onglet en arrière-plan tant qu’OpenTubeX est ouvert, même depuis la zone de notification, pour que votre compte Twitch conserve ses séries de visionnage."
 Trending:
   Music: Musique
   Load Error: Les tendances n’ont pas pu être chargées.

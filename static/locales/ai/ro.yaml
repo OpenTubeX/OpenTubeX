@@ -345,6 +345,9 @@ Subscriptions:
     Content Tabs: File pentru conținutul platformelor
     Unfollow: Nu mai urmări
     Invalid Channel On Platforms: Introdu adresa unei pagini de canal de pe {platforms}.
+    Follow Settings: "Setări de urmărire"
+    Play Live Streams Automatically: Redă automat transmisiunile live
+    Play Live Streams Automatically Description: "Le redă fără sunet într-o filă de fundal cât timp OpenTubeX rulează, chiar și din bara de sistem, pentru ca contul tău Twitch să își păstreze seriile de vizionare."
 Trending:
   Music: Muzică
   Load Error: Tendințele nu au putut fi încărcate.

@@ -345,6 +345,9 @@ Subscriptions:
     Content Tabs: Alustojen sisällön välilehdet
     Unfollow: Lopeta seuraaminen
     Invalid Channel On Platforms: Anna kanavasivun osoite palvelussa {platforms}.
+    Follow Settings: "Seuraamisen asetukset"
+    Play Live Streams Automatically: Toista suoratoistot automaattisesti
+    Play Live Streams Automatically Description: "Toistaa ne äänettömästi taustavälilehdellä, kun OpenTubeX on käynnissä, myös ilmaisinalueelta, jotta Twitch-tilisi säilyttää katseluputkensa."
 Trending:
   Music: Musiikki
   Load Error: Nousussa olevia videoita ei voitu ladata.

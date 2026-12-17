@@ -6,6 +6,13 @@ import { claimTwitchChannelPoints, fetchTwitchWatchedBroadcast, sendTwitchMinute
 const MINUTE_MS = 60_000
 // Time updates further apart than this mean stalled playback or a suspended timer, not watching.
 const MAX_TICK_GAP_MS = 5000
+/**
+ * When each account last reported a minute of each channel. Tabs that play the
+ * same stream, such as one the app plays on its own and one the user opened,
+ * report each minute once.
+ * @type {Map<string, number>}
+ */
+const lastReports = new Map()
 
 /**
  * @param {string} login
@@ -59,6 +66,8 @@ export function createTwitchWatchTimeReporter(getLogin) {
       lastTick = time
       if (watchedMs < MINUTE_MS) return
       watchedMs -= MINUTE_MS
+      if (time - (lastReports.get(watched) ?? -Infinity) < MINUTE_MS - MAX_TICK_GAP_MS) return
+      lastReports.set(watched, time)
       reportMinute(login, account)
     },
     /** Call when playback stalls, so the time until it resumes doesn't count. */

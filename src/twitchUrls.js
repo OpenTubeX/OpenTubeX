@@ -19,6 +19,14 @@ export const TWITCH_LOGIN_PATTERN = /^[a-zA-Z0-9_]{1,25}$/
 /** The IDs of users and videos */
 export const TWITCH_ID_PATTERN = /^\d{1,20}$/
 export const TWITCH_STREAM_ID_PATTERN = /^[\w-]{1,40}$/
+
+/**
+ * Marks the page of a live stream that the desktop app opened in a background
+ * tab on its own, see main/twitchLiveAutoplay.js. The page drops it once the
+ * user opens the tab, which makes the tab the user's.
+ */
+export const TWITCH_LIVE_AUTOPLAY_QUERY = 'liveAutoplay'
+
 /** Twitch's category slugs, which name their pages */
 export const TWITCH_CATEGORY_PATTERN = /^[a-z0-9][a-z0-9-]{0,99}$/
 

@@ -261,6 +261,9 @@ Subscriptions:
     Content Tabs: Platvormide sisu vahekaardid
     Unfollow: Lõpeta jälgimine
     Invalid Channel On Platforms: Sisesta kanalilehe aadress platvormil {platforms}.
+    Follow Settings: "Jälgimise seaded"
+    Play Live Streams Automatically: Esita otseülekandeid automaatselt
+    Play Live Streams Automatically Description: "Esitab neid hääletult taustakaardil, kui OpenTubeX töötab, ka süsteemisalvest, et sinu Twitchi konto säilitaks oma vaatamisseeriad."
 Trending:
   Music: Muusika
   Load Error: Trende ei saanud laadida.

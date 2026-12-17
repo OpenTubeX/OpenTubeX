@@ -46,6 +46,7 @@ import {
   formatWindowTitle,
   getRouteFromUrl,
   getVideoIdFromUrl,
+  isLiveAutoplayTab,
   normalizeRoute,
   normalizeRoutePath,
   resolveTabTitle,
@@ -1305,8 +1306,8 @@ export class TabManager {
     }
 
     this.previews.clearRefresh(tab)
-    // Closed incognito tabs cannot be reopened
-    if (!tab.isIncognito) {
+    // Closed incognito tabs cannot be reopened, nor streams the app played on its own
+    if (!tab.isIncognito && !isLiveAutoplayTab(tab)) {
       this.closedTabs.push({
         id: randomUUID(),
         url: tab.url,
@@ -2643,6 +2644,7 @@ export class TabManager {
       .filter(tab => (
         tab.isTransferStaged !== true &&
         !tab.isIncognito &&
+        !isLiveAutoplayTab(tab) &&
         !this._deferredCloseTabIds.has(tab.id)
       ))
       .map(tab => {
@@ -2708,7 +2710,7 @@ export class TabManager {
   /** The synced session without its timestamp. */
   _buildSyncSession() {
     const tabs = Array.from(this.tabs.values())
-      .filter(tab => !tab.isIncognito && !this._deferredCloseTabIds.has(tab.id))
+      .filter(tab => !tab.isIncognito && !isLiveAutoplayTab(tab) && !this._deferredCloseTabIds.has(tab.id))
       .map(tab => ({
         id: tab.id,
         url: stripOneTimeTimestampFromUrl(tab.url),
@@ -2868,16 +2870,18 @@ export class TabManager {
       this.tabs = syncedTabs
       restoreTabPlacementOpeners(this.tabs, sessionData.tabs)
 
-      // Incognito tabs are never synced, so the remote session cannot close them. Ones already closing still close.
-      const incognitoTabs = [...removedTabs].filter(tab => tab.isIncognito && !this._deferredCloseTabIds.has(tab.id))
-      if (incognitoTabs.length > 0) {
-        const keptTabIds = new Set([...syncedTabs.keys(), ...incognitoTabs.map(tab => tab.id)])
-        for (const tab of incognitoTabs) {
+      // Incognito tabs and those that play live streams on their own are never
+      // synced, so the remote session cannot close them. Ones already closing still close.
+      const localTabs = [...removedTabs]
+        .filter(tab => (tab.isIncognito || isLiveAutoplayTab(tab)) && !this._deferredCloseTabIds.has(tab.id))
+      if (localTabs.length > 0) {
+        const keptTabIds = new Set([...syncedTabs.keys(), ...localTabs.map(tab => tab.id)])
+        for (const tab of localTabs) {
           removedTabs.delete(tab)
           if (!keptTabIds.has(tab.placementOpenerTabId)) tab.placementOpenerTabId = null
         }
         // Stable sort, so pinned tabs stay first without reordering the rest
-        const orderedTabs = [...syncedTabs.values(), ...incognitoTabs]
+        const orderedTabs = [...syncedTabs.values(), ...localTabs]
           .sort((a, b) => Number(b.isPinned === true) - Number(a.isPinned === true))
         this.tabs = new Map(orderedTabs.map(tab => [tab.id, tab]))
       }

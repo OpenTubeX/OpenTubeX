@@ -1,10 +1,10 @@
 import { onBeforeUnmount } from 'vue'
 
-/** @typedef {'voiceOver' | 'boost' | 'loudness'} PlayerAudioGainStage */
+/** @typedef {'voiceOver' | 'boost' | 'loudness' | 'background'} PlayerAudioGainStage */
 
 // These stages only turn the audio down, so they scale the element volume.
 /** @type {readonly PlayerAudioGainStage[]} */
-const ATTENUATION_STAGES = ['voiceOver', 'loudness']
+const ATTENUATION_STAGES = ['voiceOver', 'loudness', 'background']
 
 /** @type {PropertyDescriptor | undefined} */
 let nativeVolume
@@ -27,7 +27,7 @@ let nativeVolume
  */
 export function usePlayerAudioOutput(video) {
   /** @type {Record<PlayerAudioGainStage, number>} */
-  const gains = { voiceOver: 1, boost: 1, loudness: 1 }
+  const gains = { voiceOver: 1, boost: 1, loudness: 1, background: 1 }
   let mono = false
 
   /** @type {HTMLVideoElement | null} */

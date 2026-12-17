@@ -345,6 +345,9 @@ Subscriptions:
     Content Tabs: Ivinelloù endalc'had ar savennoù
     Unfollow: Paouez da heuliañ
     Invalid Channel On Platforms: Enankit chomlec'h ur bajenn chadenn war {platforms}.
+    Follow Settings: "Arventennoù heuliañ"
+    Play Live Streams Automatically: Lenn ar strollañ war-eeun ent emgefreek
+    Play Live Streams Automatically Description: "O lenn a ra hep son en un ivinell en drekleur e-pad ma ya OpenTubeX en-dro, eus ar varrenn reizhiad ivez, evit ma viro ho kont Twitch e heuliadoù sellout."
 Trending:
   Music: Sonerezh
   Load Error: "N'eus ket bet gallet kargañ ar re diouzh ar c'hiz."

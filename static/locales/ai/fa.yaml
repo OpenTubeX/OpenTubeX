@@ -365,6 +365,9 @@ Subscriptions:
     Content Tabs: زبانه‌های محتوای پلتفرم‌ها
     Unfollow: لغو دنبال کردن
     Invalid Channel On Platforms: نشانی صفحهٔ یک کانال در {platforms} را وارد کنید.
+    Follow Settings: "تنظیمات دنبال کردن"
+    Play Live Streams Automatically: پخش خودکار پخش‌های زنده
+    Play Live Streams Automatically Description: "تا زمانی که OpenTubeX در حال اجراست، حتی از سینی سیستم، آن‌ها را بی‌صدا در یک زبانهٔ پس‌زمینه پخش می‌کند تا حساب Twitch شما زنجیرهٔ تماشایش را حفظ کند."
 Trending:
   Music: موسیقی
   Load Error: موارد پرطرف‌دار بارگذاری نشدند.

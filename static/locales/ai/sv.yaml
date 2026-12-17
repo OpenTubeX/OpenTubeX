@@ -345,6 +345,9 @@ Subscriptions:
     Content Tabs: Flikar för plattformsinnehåll
     Unfollow: Sluta följa
     Invalid Channel On Platforms: Ange adressen till en kanalsida på {platforms}.
+    Follow Settings: "Inställningar för följning"
+    Play Live Streams Automatically: Spela upp livesändningar automatiskt
+    Play Live Streams Automatically Description: "Spelar upp dem ljudlöst i en bakgrundsflik medan OpenTubeX körs, även från systemfältet, så att ditt Twitch-konto behåller sina tittarsviter."
 Trending:
   Music: Musik
   Load Error: Trendande innehåll kunde inte läsas in.

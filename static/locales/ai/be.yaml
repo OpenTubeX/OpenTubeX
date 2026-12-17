@@ -361,6 +361,9 @@ Subscriptions:
     Content Tabs: Укладкі змесціва платформ
     Unfollow: Перастаць адсочваць
     Invalid Channel On Platforms: Увядзіце адрас старонкі канала на {platforms}.
+    Follow Settings: "Налады падпіскі"
+    Play Live Streams Automatically: Аўтаматычна прайграваць прамыя трансляцыі
+    Play Live Streams Automatically Description: "Прайграе іх без гуку ў фонавай укладцы, пакуль працуе OpenTubeX, нават з сістэмнага трэя, каб ваш уліковы запіс Twitch захоўваў серыі праглядаў."
 Trending:
   Music: Музыка
   Load Error: Не ўдалося загрузіць папулярнае.

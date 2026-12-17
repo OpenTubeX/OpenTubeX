@@ -186,6 +186,9 @@ Subscriptions:
     Content Tabs: Karty treści z platform
     Unfollow: Przestań obserwować
     Invalid Channel On Platforms: Wpisz adres strony kanału w serwisie {platforms}.
+    Follow Settings: "Ustawienia obserwowania"
+    Play Live Streams Automatically: Automatycznie odtwarzaj transmisje na żywo
+    Play Live Streams Automatically Description: "Odtwarza je bez dźwięku w karcie w tle, gdy OpenTubeX jest uruchomiony, także z zasobnika systemowego, aby Twoje konto Twitch zachowało serie oglądania."
 Trending:
   Music: Muzyka
   Load Error: Nie udało się wczytać popularnych treści.

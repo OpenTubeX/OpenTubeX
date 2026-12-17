@@ -1529,6 +1529,7 @@ const customActions = {
   ),
   updateFollowedRssFeeds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'followedRssFeeds', update),
   updateFollowedChannels: ({ commit, state }, update) => updateSharedSetting(commit, state, 'followedChannels', update),
+  updateTwitchAutoplayLiveChannels: ({ commit, state }, update) => updateSharedSetting(commit, state, 'twitchAutoplayLiveChannels', update),
   updateChannelsHidden: ({ commit, state }, update) => updateSharedSetting(commit, state, 'channelsHidden', update),
   updateVideosHidden: ({ commit, state }, update) => updateSharedSetting(commit, state, 'videosHidden', update),
   updateForbiddenTitles: ({ commit, state }, update) => updateSharedSetting(commit, state, 'forbiddenTitles', update),

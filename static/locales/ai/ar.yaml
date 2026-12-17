@@ -347,6 +347,9 @@ Subscriptions:
     Content Tabs: علامات تبويب محتوى المنصات
     Unfollow: إلغاء المتابعة
     Invalid Channel On Platforms: أدخل عنوان صفحة قناة على {platforms}.
+    Follow Settings: "إعدادات المتابعة"
+    Play Live Streams Automatically: تشغيل البث المباشر تلقائيًا
+    Play Live Streams Automatically Description: "يشغّلها دون صوت في علامة تبويب في الخلفية أثناء تشغيل OpenTubeX، حتى من علبة النظام، ليحافظ حسابك على Twitch على سلاسل المشاهدة."
 Trending:
   Music: موسيقى
   Load Error: تعذر تحميل العناصر الشائعة.

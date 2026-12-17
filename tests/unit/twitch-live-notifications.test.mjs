@@ -39,6 +39,7 @@ async function setup(t) {
     },
     fetch: async (_url, options) => {
       const { query, variables } = JSON.parse(options.body)
+      state.requested = variables.ids
       const users = variables.ids.map(id => user(id === CHANNEL.id ? CHANNEL : OTHER, state.streams[id]))
       if (!query.includes('guestStarChannelCollaboration')) return Response.json({ data: { users } })
       // The channel streams together with the other one, which takes part without its own stream
@@ -46,8 +47,9 @@ async function setup(t) {
       return Response.json({ data: { users, guestStarChannelCollaboration: [{ id: CHANNEL.id, session: { guests } }] } })
     },
     show: async notification => { state.shown.push(notification) },
-    onLive: live => {
+    onLive: (live, configuration) => {
       state.live = live
+      state.configuration = configuration
       state.checks++
       state.waiters.splice(0).forEach(resolve => resolve())
     }
@@ -138,4 +140,32 @@ test('accepts only valid channels and a title for the channel name', async t => 
   await until(() => state.shown.length > 0)
   // Titles without the channel fall back to its name
   assert.deepEqual(state.shown.map(notification => notification.title), ['Streamer'])
+})
+
+test('checks for the channels whose streams play on their own while notifications are off', async t => {
+  const { state, file, create, checked } = await setup(t)
+  const notifier = create()
+  t.after(() => notifier.stop())
+  state.streams = { [OTHER.id]: 'o1' }
+  await notifier.configure({ enabled: false, title: '{channel} is live', channels: [CHANNEL, { ...OTHER, autoplay: true }] })
+  await checked()
+  // Twitch learns only of that channel
+  assert.deepEqual(state.requested, [OTHER.id])
+  assert.deepEqual(state.live.map(stream => stream.id), ['o1'])
+  assert.deepEqual(state.configuration.channels.map(channel => channel.autoplay ?? false), [false, true])
+
+  // Without notifications, nothing is announced or saved. A change of the
+  // channels checks again right away.
+  state.streams = { [CHANNEL.id]: 's1', [OTHER.id]: 'o2' }
+  await until(() => state.timers.size > 0)
+  notifier.configure({ enabled: false, title: '{channel} is live', channels: [{ ...CHANNEL, name: 'Renamed' }, { ...OTHER, autoplay: true }] })
+  await checked()
+  await until(() => state.timers.size > 0)
+  assert.deepEqual(state.live.map(stream => stream.id), ['o2'])
+  assert.deepEqual(state.shown, [])
+  await assert.rejects(readFile(file, 'utf8'), { code: 'ENOENT' })
+
+  // Nor do the checks run without such channels
+  await notifier.configure({ enabled: false, title: '{channel} is live', channels: [CHANNEL, OTHER] })
+  assert.equal(state.timers.size, 0)
 })

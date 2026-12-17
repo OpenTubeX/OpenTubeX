@@ -99,9 +99,9 @@ async function mockTwitch(page, users) {
  * @param {import('../../helpers/app.mjs').App} app
  * @param {import('@playwright/test').Page} page
  * @param {string} mediaUrl
- * @param {{ description?: string }} [options]
+ * @param {{ description?: string, live?: boolean }} [options] `live` plays the channel's live stream
  */
-async function prepareTwitchYtDlp(app, page, mediaUrl, { description } = {}) {
+async function prepareTwitchYtDlp(app, page, mediaUrl, { description, live = false } = {}) {
   const executable = path.join(app.userDataDir, 'twitch-yt-dlp.sh')
   const response = JSON.stringify({
     title: 'A Twitch broadcast',
@@ -109,8 +109,8 @@ async function prepareTwitchYtDlp(app, page, mediaUrl, { description } = {}) {
     webpage_url: mediaUrl,
     uploader: 'Streamer',
     uploader_id: 'streamer',
-    live_status: 'was_live',
-    duration: 30,
+    live_status: live ? 'is_live' : 'was_live',
+    ...(live ? {} : { duration: 30 }),
     formats: [{ format_id: 'webm-360', url: DEMO_MEDIA_URL, protocol: 'https', ext: 'webm', vcodec: 'vp9', acodec: 'opus', width: 640, height: 360, tbr: 200 }]
   })
   await writeFile(executable, [
@@ -122,6 +122,14 @@ async function prepareTwitchYtDlp(app, page, mediaUrl, { description } = {}) {
   await routeDemoMedia(page)
   await choosePickerPaths(app, page, { ytDlpPath: executable })
   await page.evaluate(() => window.$store.dispatch('updateYtDlpSource', 'system'))
+  if (!live) return
+  // The live stream plays yt-dlp's formats, without a recording or ad-free playlists
+  await app.electronApp.evaluate(({ ipcMain }) => {
+    ipcMain.removeHandler('twitch-live-vod')
+    ipcMain.handle('twitch-live-vod', () => null)
+    ipcMain.removeHandler('twitch-ad-free-live-playlist')
+    ipcMain.handle('twitch-ad-free-live-playlist', () => null)
+  })
 }
 
 // The main process checks for live streams while notifications are on. Tests turn
@@ -726,6 +734,81 @@ test.describe('Channels on other platforms', () => {
       await page.getByRole('button', { name: 'Mark all as seen' }).click()
       await expect(panel.getByText('There is no new content.')).toBeVisible()
       await expect.poll(unreadLive).toBe(0)
+    })
+
+    test('plays the live streams of a chosen channel silently in a background tab until they end or the user opens it', async ({ app, page }) => {
+      test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+      const mediaUrl = `https://www.twitch.tv/${CHANNEL.login}`
+      await prepareTwitchYtDlp(app, page, mediaUrl, { live: true })
+      const live = id => ({ [CHANNEL.id]: twitchUser(CHANNEL, { stream: id ? { id, title: 'Going live', previewImageURL: 'https://twitch.example.test/live.jpg' } : null }) })
+      await mockTwitch(page, live('stream-1'))
+      // The main process checks, so it answers its own requests
+      const setMainUsers = value => app.electronApp.evaluate((_, value) => { globalThis.twitchUsers = value }, value)
+      await setMainUsers(live('stream-1'))
+      await app.electronApp.evaluate(({ net }) => {
+        const fetch = net.fetch
+        net.fetch = async (url, options) => {
+          if (String(url) === 'https://gql.twitch.tv/gql') {
+            const ids = JSON.parse(options.body).variables.ids
+            return Response.json({ data: { users: ids.map(id => globalThis.twitchUsers[id] ?? null) } })
+          }
+          return fetch(url, options)
+        }
+      })
+      // A change of the channels checks again right away
+      const checkAgain = name => page.evaluate(channel => window.$store.dispatch('updateFollowedChannels', [channel]), { ...followed(CHANNEL), name })
+      const backgroundVideo = page.locator('.tabContent[aria-hidden="true"] video')
+      const plays = () => backgroundVideo.evaluate(video => video.currentTime > 0 && video.played.length > 0).catch(() => false)
+      // The volume that plays, under the one the controls show
+      const volumes = () => backgroundVideo.evaluate(video => [Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'volume').get.call(video), video.volume])
+      const tabs = page.locator('.tab[data-tab-id]')
+      const startTabId = await page.locator(activeTab).getAttribute('data-tab-id')
+
+      // With notifications off, choosing the channel checks for its streams
+      await page.evaluate(id => window.$store.dispatch('updateTwitchAutoplayLiveChannels', [id]), CHANNEL.id)
+      await expect.poll(plays, { timeout: 60_000 }).toBe(true)
+      expect(await volumes()).toEqual([0, 1])
+      // A reached wellbeing limit pauses only what the user watches
+      await page.evaluate(() => window.$store.commit('requestWellbeingPause'))
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve))))
+      expect(await backgroundVideo.evaluate(video => video.paused)).toBe(false)
+      // The user's tab stays in front, and nothing announces the stream
+      expect(await page.locator(activeTab).getAttribute('data-tab-id')).toBe(startTabId)
+      await expect(tabs).toHaveCount(2)
+      expect(await page.evaluate(async () => (await window.ftElectron.notificationHistory.list()).length)).toBe(0)
+
+      // The tab closes once the stream ended
+      await setMainUsers(live(null))
+      await checkAgain('Streamer ended')
+      await expect(tabs).toHaveCount(1)
+      await expect(backgroundVideo).toHaveCount(0)
+
+      // Opening the tab of the next stream makes it the user's, with sound
+      await setMainUsers(live('stream-2'))
+      await checkAgain('Streamer again')
+      await expect.poll(plays, { timeout: 60_000 }).toBe(true)
+      const streamTabId = await page.locator('.tabContent[aria-hidden="true"]:has(video)').getAttribute('data-tab-id')
+      await page.locator(`.tab[data-tab-id="${streamTabId}"]`).click()
+      const video = await waitForPlayback(page)
+      await expect.poll(() => video.evaluate(element => Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'volume').get.call(element))).toBe(1)
+      await expect(page).not.toHaveURL(/liveAutoplay/)
+      // The options of the Following button turn it off
+      await page.locator(activeTab).getByRole('button', { name: 'Follow settings' }).click()
+      const toggle = page.locator('.profileDropdown').getByRole('checkbox', { name: 'Play live streams automatically' })
+      await expect(toggle).toBeChecked()
+      await page.locator('.profileDropdown label.switch-label').click()
+      await expect(toggle).not.toBeChecked()
+      expect(await page.evaluate(() => window.$store.getters.getTwitchAutoplayLiveChannels)).toEqual([])
+      await page.keyboard.press('Escape')
+      await expect(page.locator('.profileDropdown')).toHaveCount(0)
+      // Nor does the app close it once its stream ends. The check that plays
+      // another channel's stream has handled the ended one before.
+      await setMainUsers({ ...live(null), [OTHER_CHANNEL.id]: twitchUser(OTHER_CHANNEL, { stream: { id: 'other-1', title: 'Other live' } }) })
+      await page.evaluate(channels => window.$store.dispatch('updateFollowedChannels', channels), [followed(CHANNEL), followed(OTHER_CHANNEL)])
+      await page.evaluate(ids => window.$store.dispatch('updateTwitchAutoplayLiveChannels', ids), [CHANNEL.id, OTHER_CHANNEL.id])
+      await expect(tabs).toHaveCount(3)
+      await expect(page.locator(activeTab).locator('video')).toHaveCount(1)
+      expect(await page.locator(activeTab).getAttribute('data-tab-id')).toBe(streamTabId)
     })
   })
 

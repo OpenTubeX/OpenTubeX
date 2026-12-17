@@ -533,6 +533,9 @@ Subscriptions:
     Refresh Errors: 1 channel could not be refreshed. | {count} channels could not be refreshed.
     Content Tabs: Platform content tabs
     Unfollow: Unfollow
+    Follow Settings: Follow settings
+    Play Live Streams Automatically: Play live streams automatically
+    Play Live Streams Automatically Description: Plays them silently in a background tab while OpenTubeX runs, also from the tray, so your Twitch account keeps its watch streaks.
 More: More
 Channels:
   Load More Channels: "Load more channels"

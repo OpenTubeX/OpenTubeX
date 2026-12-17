@@ -380,6 +380,9 @@ Subscriptions:
     Content Tabs: Platformų turinio kortelės
     Unfollow: Nebesekti
     Invalid Channel On Platforms: Įveskite kanalo puslapio adresą platformoje {platforms}.
+    Follow Settings: "Sekimo nustatymai"
+    Play Live Streams Automatically: Automatiškai leisti tiesiogines transliacijas
+    Play Live Streams Automatically Description: "Leidžia jas be garso fono skirtuke, kol veikia OpenTubeX, net iš sistemos dėklo, kad jūsų Twitch paskyra išlaikytų žiūrėjimo serijas."
 Trending:
   Music: Muzika
   Load Error: Nepavyko įkelti tendencijų.

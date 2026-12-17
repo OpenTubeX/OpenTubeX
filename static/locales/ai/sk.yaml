@@ -345,6 +345,9 @@ Subscriptions:
     Content Tabs: Karty obsahu platforiem
     Unfollow: Prestať sledovať
     Invalid Channel On Platforms: Zadajte adresu stránky kanála na {platforms}.
+    Follow Settings: "Nastavenia sledovania"
+    Play Live Streams Automatically: Automaticky prehrávať živé vysielania
+    Play Live Streams Automatically Description: "Prehráva ich bez zvuku na karte na pozadí, kým beží OpenTubeX, aj zo systémovej lišty, aby si váš účet Twitch udržal série sledovania."
 Trending:
   Music: Hudba
   Load Error: Trendy sa nepodarilo načítať.

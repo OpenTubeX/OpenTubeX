@@ -353,6 +353,7 @@ test('queued downloads explicitly start after loading even when general autoplay
     store: watch.$store,
     isActiveTab: { value: active },
     presentedOutsideTab: { value: presentedOutsideTab },
+    props: { playsSilentlyInBackground: false },
   })
   assert.equal(autoplay(true), true, 'the next queued file starts without enabling general autoplay')
   assert.equal(autoplay(false), false, 'a hidden tab must not start playing')
@@ -452,6 +453,7 @@ test('an explicit queue request starts a SABR replacement without re-enabling pr
     autoplayRequested,
     isActiveTab,
     presentedOutsideTab: { value: false },
+    props: { playsSilentlyInBackground: false },
     computed,
     suppressInitialAutoplay: true,
     store: { getters: { getAutoplayVideos: true } },
@@ -497,7 +499,7 @@ for (const format of ['dash', 'legacy']) {
           hasLoaded: ref(false),
           preferAutoQuality: ref(true),
           hasMultipleAudioTracks: ref(false),
-          player: { configure() {}, getVariantTracks: () => [] },
+          player: { configure() {}, getConfiguration: () => ({ abr: { enabled: true } }), getVariantTracks: () => [] },
           ui: {},
           ignoreErrors: false,
           foregroundLoadAbortController: null,

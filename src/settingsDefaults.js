@@ -609,6 +609,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     // Excluded rather than included platforms, so platforms added later are on
     disabledPlatforms: [],
     twitchLiveNotifications: true,
+    // The IDs of the followed Twitch channels whose live streams the desktop app plays on its own
+    twitchAutoplayLiveChannels: [],
     enableTwitchPage: true,
     // Empty searches SepiaSearch
     peerTubeSearchServer: '',

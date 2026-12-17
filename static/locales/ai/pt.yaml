@@ -345,6 +345,9 @@ Subscriptions:
     Content Tabs: Separadores de conteúdo das plataformas
     Unfollow: Deixar de seguir
     Invalid Channel On Platforms: Introduza o endereço de uma página de canal em {platforms}.
+    Follow Settings: "Definições de seguir"
+    Play Live Streams Automatically: Reproduzir emissões em direto automaticamente
+    Play Live Streams Automatically Description: "Reproduz as emissões sem som num separador em segundo plano enquanto o OpenTubeX estiver aberto, também a partir da área de notificação, para que a sua conta da Twitch mantenha as sequências de visualização."
 Trending:
   Music: Música
   Load Error: Não foi possível carregar as tendências.

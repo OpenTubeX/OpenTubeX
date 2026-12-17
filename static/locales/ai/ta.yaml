@@ -358,6 +358,9 @@ Subscriptions:
     Content Tabs: தள உள்ளடக்கத் தாவல்கள்
     Unfollow: பின்தொடர்வதை நிறுத்து
     Invalid Channel On Platforms: "{platforms} இல் உள்ள ஒரு அலைவரிசைப் பக்கத்தின் முகவரியை உள்ளிடவும்."
+    Follow Settings: "பின்தொடர்தல் அமைப்புகள்"
+    Play Live Streams Automatically: நேரலைகளைத் தானாக இயக்கு
+    Play Live Streams Automatically Description: "OpenTubeX இயங்கும்போது, தட்டிலிருந்தும், அவற்றைப் பின்னணித் தாவலில் ஒலியின்றி இயக்கி, உங்கள் Twitch கணக்கின் பார்வைத் தொடர்களைத் தக்கவைக்கும்."
 Trending:
   Music: இசை
   Load Error: பிரபலமானவற்றை ஏற்ற முடியவில்லை.
