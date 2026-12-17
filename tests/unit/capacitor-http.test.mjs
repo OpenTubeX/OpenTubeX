@@ -383,6 +383,11 @@ test('a redirect to HTTP on the same host is upgraded, as YouTube sends for some
   const response = await fetchNative('https://www.youtube.com/watch?v=short-id')
   assert.equal(await response.text(), 'ok')
   assert.deepEqual(requested, ['https://www.youtube.com/watch?v=short-id', 'https://www.youtube.com/shorts/short-id'])
+
+  // Servers that may use HTTP, such as sync servers, keep the redirect target
+  requested.length = 0
+  await fetchNative('https://www.youtube.com/watch?v=short-id', { allowHttp: true })
+  assert.deepEqual(requested, ['https://www.youtube.com/watch?v=short-id', 'http://www.youtube.com/shorts/short-id'])
 })
 
 test('iOS follows redirects itself, so an HTTPS request cannot be redirected to HTTP', async () => {

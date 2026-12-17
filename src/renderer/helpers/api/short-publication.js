@@ -38,10 +38,11 @@ export async function enrichShortPublicationDates(entries, fetchHtml, cachedEntr
     let published = cached.get(entry.videoId)
     if (published === undefined) {
       if (index >= fetchLimit) return null
+      if (Date.now() < watchPagesPausedUntil) {
+        lookups.abort()
+        throw Object.assign(new Error('Watch pages are rate limited (HTTP 429)'), { status: 429 })
+      }
       try {
-        if (Date.now() < watchPagesPausedUntil) {
-          throw Object.assign(new Error('Watch pages are rate limited (HTTP 429)'), { status: 429 })
-        }
         const html = await fetchHtml(entry.videoId, lookups.signal)
         const player = JSON.parse(extractAssignedJsonObject(html, 'ytInitialPlayerResponse') ?? 'null')
         published = Date.parse(player?.microformat?.playerMicroformatRenderer?.publishDate)
@@ -49,7 +50,7 @@ export async function enrichShortPublicationDates(entries, fetchHtml, cachedEntr
           throw new Error(`Could not load the publication date for Short ${entry.videoId}`)
         }
       } catch (error) {
-        if (error?.status === 429) watchPagesPausedUntil = Math.max(watchPagesPausedUntil, Date.now() + WATCH_PAGE_PAUSE_MS)
+        if (error?.status === 429) watchPagesPausedUntil = Date.now() + WATCH_PAGE_PAUSE_MS
         lookups.abort()
         throw error
       }

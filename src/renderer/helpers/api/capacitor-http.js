@@ -164,7 +164,7 @@ async function nativeHttpFetch(input, init) {
     const target = new URL(location, url)
     // YouTube redirects the watch pages of some Shorts to HTTP on the same
     // host, which browsers upgrade back to HTTPS through HSTS.
-    if (target.protocol === 'http:' && url.protocol === 'https:' && target.hostname === url.hostname) target.protocol = 'https:'
+    if (!init?.allowHttp && target.protocol === 'http:' && url.protocol === 'https:' && target.hostname === url.hostname) target.protocol = 'https:'
     if (target.protocol !== 'https:' && !(init?.allowHttp && target.protocol === 'http:')) {
       throw new TypeError('Capacitor local API requests require HTTPS')
     }

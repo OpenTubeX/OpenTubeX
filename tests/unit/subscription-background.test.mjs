@@ -582,6 +582,18 @@ test('Shorts playlist dating loads only Shorts that can be new and pauses on a r
   requested = []
   await assert.rejects(enrichShortPublicationDates(playlist, fetchHtml, [], { newOnly: true }), { status: 429 })
   assert.deepEqual(requested, [])
+
+  // Lookups rejected by the pause do not extend it, so they resume once it ends
+  const realNow = Date.now
+  try {
+    Date.now = () => realNow() + 10 * 60 * 1000
+    await assert.rejects(enrichShortPublicationDates(playlist, fetchHtml, [], { newOnly: true }), { status: 429 })
+    Date.now = () => realNow() + 16 * 60 * 1000
+    await enrichShortPublicationDates(playlist, fetchHtml, [], { newOnly: true })
+    assert.equal(requested.length, 15)
+  } finally {
+    Date.now = realNow
+  }
 })
 
 test('utility completes missing Local Shorts dates without forwarding backend credentials', async () => {
