@@ -112,13 +112,15 @@ final class AppLocale {
         REFRESH.execute(() -> {
             // The language may have changed again since this refresh was queued.
             String current = shownTags(application);
+            // Cleared before anything is redrawn and saved only once everything
+            // was drawn in one language, so a process that stops in between
+            // redraws on its next start. A change during the redraw queued a
+            // later refresh, which saves it instead.
+            preferences(application).edit().remove(SHOWN_KEY).commit();
             OpenTubeXNotificationChannels.createAll(application);
             HomeWidgets.updateAll(application);
-            // Saved only once everything was drawn in one language, so a process
-            // that stops earlier redraws on its next start. A change during the
-            // redraw queued a later refresh, which saves it instead.
             if (refresh == queuedRefreshes && current.equals(shownTags(application))) {
-                preferences(application).edit().putString(SHOWN_KEY, current).apply();
+                preferences(application).edit().putString(SHOWN_KEY, current).commit();
             }
         });
     }
