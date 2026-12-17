@@ -279,6 +279,12 @@ export function splitDownloadArguments(payload, args, count) {
  * The native bridges accept `--parse-metadata` only with this value.
  */
 export const LOCAL_PLAYLIST_INDEX_METADATA = 'original_url:[?&]index=(?P<opentubex_playlist_index>[0-9]+)(?:&|$)'
+/**
+ * Deletes subtitle files after embedding them. The native bridges accept
+ * `--compat-options` only with this value, as others can turn off yt-dlp's
+ * file extension safety checks.
+ */
+export const EMBEDDED_SUBTITLES_COMPAT_OPTION = 'no-keep-subs'
 const TIME_REGEX = /^(?:\d+:)?[0-5]?\d:[0-5]\d(?:\.\d+)?$/
 /**
  * Parses a download section timestamp (`MM:SS` or `HH:MM:SS`, with optional
@@ -543,7 +549,9 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
   if (includesSubtitles) {
     args.push('--write-subs', '--write-auto-subs')
     if (!subtitlesOnly && payload.embedSubtitles === true) {
-      args.push('--embed-subs')
+      // yt-dlp keeps the embedded subtitle files when `--write-subs` asked for
+      // them, unless this compatibility option is set.
+      args.push('--embed-subs', '--compat-options', EMBEDDED_SUBTITLES_COMPAT_OPTION)
     }
     if (typeof payload.subtitleLanguages === 'string' && payload.subtitleLanguages.trim() !== '') {
       args.push('--sub-langs', payload.subtitleLanguages.trim())

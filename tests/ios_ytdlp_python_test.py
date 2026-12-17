@@ -320,7 +320,10 @@ print(context.cert_store_stats()['x509_ca'])
                      # yt-dlp's option parser exits for these instead of raising.
                      ['--help'], ['--version'],
                      # Metadata actions can set the fields that name output files.
-                     ['--parse-metadata', 'title:(?P<filepath>.+)'], ['--parse-metadata=title:(?P<ext>.+)']]:
+                     ['--parse-metadata', 'title:(?P<filepath>.+)'], ['--parse-metadata=title:(?P<ext>.+)'],
+                     # Other compatibility options can turn off the file extension safety checks.
+                     ['--compat-options', 'allow-unsafe-ext'], ['--compat-options=no-keep-subs,allow-unsafe-ext'],
+                     ['--compat-opt', 'no-keep-subs']]:
             with self.subTest(args=args), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
                 request = {
@@ -366,6 +369,7 @@ print(context.cert_store_stats()['x509_ca'])
     def test_accepts_options_the_desktop_also_accepts(self):
         bridge._validate_arguments(['--remux-video', 'mkv', '--sleep-requests', '5', '--sleep-subtitles', '10',
                                     '--ignore-errors', '--sub-langs', '-live_chat',
+                                    '--compat-options', bridge._EMBEDDED_SUBTITLES_COMPAT_OPTION,
                                     'https://www.youtube.com/watch?v=abcdefghijk'])
 
 

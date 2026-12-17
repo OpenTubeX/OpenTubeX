@@ -31,6 +31,15 @@ public class YtDlpArgumentsTest {
         assertThrows(IllegalArgumentException.class, () -> YtDlpArguments.validate(new JSONArray().put("--parse-metadata=title:(?P<ext>.+)")));
     }
 
+    @Test public void acceptsOnlyTheEmbeddedSubtitlesCompatibilityOption() {
+        List<String> args = List.of("--compat-options", YtDlpArguments.EMBEDDED_SUBTITLES_COMPAT_OPTION);
+        assertEquals(args, YtDlpArguments.validate(new JSONArray(args)));
+        // Other compatibility options can turn off yt-dlp's file extension safety checks.
+        assertThrows(IllegalArgumentException.class, () -> YtDlpArguments.validate(new JSONArray().put("--compat-options").put("allow-unsafe-ext")));
+        assertThrows(IllegalArgumentException.class, () -> YtDlpArguments.validate(new JSONArray().put("--compat-options=no-keep-subs,allow-unsafe-ext")));
+        assertThrows(IllegalArgumentException.class, () -> YtDlpArguments.validate(new JSONArray().put("--compat-opt").put("no-keep-subs")));
+    }
+
     @Test public void treatsValuesAsValuesAndRejectsMalformedOptions() {
         assertEquals(List.of("--match-title", "--example"), YtDlpArguments.validate(new JSONArray().put("--match-title=--example")));
         assertThrows(IllegalArgumentException.class, () -> YtDlpArguments.validate(new JSONArray().put("--format").put(23)));

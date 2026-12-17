@@ -38,6 +38,9 @@ final class YtDlpArguments {
     // Other metadata actions can set any field, including ones that name output files.
     // This one numbers local playlist files, like LOCAL_PLAYLIST_INDEX_METADATA in src/ytDlpArguments.js.
     static final String LOCAL_PLAYLIST_INDEX_METADATA = "original_url:[?&]index=(?P<opentubex_playlist_index>[0-9]+)(?:&|$)";
+    // Other compatibility options can turn off yt-dlp's file extension safety checks. This one
+    // deletes embedded subtitle files, like EMBEDDED_SUBTITLES_COMPAT_OPTION in src/ytDlpArguments.js.
+    static final String EMBEDDED_SUBTITLES_COMPAT_OPTION = "no-keep-subs";
 
     static List<String> validate(JSONArray input) {
         if (input == null || input.length() > 2000) throw new IllegalArgumentException("invalid-arguments");
@@ -45,7 +48,7 @@ final class YtDlpArguments {
         for (int i = 0; i < input.length(); i++) {
             String arg = argument(input, i);
             String option = arg.split("=", 2)[0];
-            boolean generated = option.equals("--output") || option.equals("--parse-metadata");
+            boolean generated = option.equals("--output") || option.equals("--parse-metadata") || option.equals("--compat-options");
             if (!generated && isDenied(arg)) throw new IllegalArgumentException("unsupported-custom-argument");
             if (!generated && !VALUES.contains(option)) {
                 result.add(arg);
@@ -58,6 +61,9 @@ final class YtDlpArguments {
                 throw new IllegalArgumentException("invalid-output-template");
             }
             if (option.equals("--parse-metadata") && !value.equals(LOCAL_PLAYLIST_INDEX_METADATA)) {
+                throw new IllegalArgumentException("unsupported-custom-argument");
+            }
+            if (option.equals("--compat-options") && !value.equals(EMBEDDED_SUBTITLES_COMPAT_OPTION)) {
                 throw new IllegalArgumentException("unsupported-custom-argument");
             }
             result.add(option);
