@@ -320,6 +320,9 @@ Subscriptions:
     Refresh Errors: 1 Kanal konnte nicht aktualisiert werden. | {count} Kanäle konnten nicht aktualisiert werden.
     Content Tabs: Registerkarten für Plattforminhalte
     Unfollow: Entfolgen
+    Follow Settings: Einstellungen zum Folgen
+    Play Live Streams Automatically: Livestreams automatisch abspielen
+    Play Live Streams Automatically Description: Spielt sie stumm in einem Hintergrund-Tab ab, solange OpenTubeX läuft, auch aus dem Infobereich, damit dein Twitch-Konto seine Zuschauerserien behält.
 Trending:
   Trending: Trends
   Trending Tabs: Trends-Tabs

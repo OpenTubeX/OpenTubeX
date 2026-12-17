@@ -345,6 +345,9 @@ Subscriptions:
     Content Tabs: 平台内容标签页
     Unfollow: 取消关注
     Invalid Channel On Platforms: 请输入 {platforms} 上的频道页面地址。
+    Follow Settings: "关注设置"
+    Play Live Streams Automatically: 自动播放直播
+    Play Live Streams Automatically Description: "OpenTubeX 运行期间（包括在托盘中时），在后台标签页中静音播放，让你的 Twitch 账号保持观看连续记录。"
 Trending:
   Music: 音乐
   Load Error: 无法加载热门内容。

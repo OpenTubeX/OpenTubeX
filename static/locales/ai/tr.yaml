@@ -345,6 +345,9 @@ Subscriptions:
     Content Tabs: Platform içeriği sekmeleri
     Unfollow: Takibi bırak
     Invalid Channel On Platforms: "{platforms} üzerindeki bir kanal sayfasının adresini girin."
+    Follow Settings: "Takip ayarları"
+    Play Live Streams Automatically: Canlı yayınları otomatik oynat
+    Play Live Streams Automatically Description: "OpenTubeX çalışırken, sistem tepsisindeyken bile, onları arka plandaki bir sekmede sessizce oynatır; böylece Twitch hesabınız izleme serilerini korur."
 Trending:
   Music: Müzik
   Load Error: Öne çıkanlar yüklenemedi.

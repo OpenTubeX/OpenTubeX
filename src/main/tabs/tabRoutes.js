@@ -1,6 +1,7 @@
 import { app } from 'electron'
 import { getFixedInternalRouteTitle, getRouteDerivedTitle } from '../../internalRoutes.js'
 import { isVideoId } from '../../sharedUtils.js'
+import { TWITCH_LIVE_AUTOPLAY_QUERY } from '../../twitchUrls.js'
 
 const MAX_PERSISTED_NAV_HISTORY_ENTRIES = 25
 
@@ -114,6 +115,17 @@ export function stripOneTimeTimestampFromUrl(url) {
 
   delete route.query.oneTimeTimestamp
   return url.slice(0, hashIndex + 1) + normalizeRoute(route).fullPath
+}
+
+/**
+ * Whether a tab plays a live stream that the app opened on its own, which the
+ * user hasn't opened yet, see main/twitchLiveAutoplay.js. Saved sessions, the
+ * closed tabs and other devices leave it out, as the app opens the stream
+ * again while it's live.
+ * @param {{ route?: { query?: Record<string, unknown> } }} tab
+ */
+export function isLiveAutoplayTab(tab) {
+  return tab.route?.query?.[TWITCH_LIVE_AUTOPLAY_QUERY] !== undefined
 }
 
 /**

@@ -347,6 +347,9 @@ Subscriptions:
     Content Tabs: Tabbladen voor platformcontent
     Unfollow: Ontvolgen
     Invalid Channel On Platforms: Voer het adres van een kanaalpagina op {platforms} in.
+    Follow Settings: "Volginstellingen"
+    Play Live Streams Automatically: Livestreams automatisch afspelen
+    Play Live Streams Automatically Description: "Speelt ze zonder geluid af in een achtergrondtabblad zolang OpenTubeX draait, ook vanuit het systeemvak, zodat je Twitch-account zijn kijkreeksen behoudt."
 Trending:
   Music: Muziek
   Load Error: Trending kan niet worden geladen.

@@ -345,6 +345,9 @@ Subscriptions:
     Content Tabs: Flipar fyrir efni frá vettvöngum
     Unfollow: Hætta að fylgja
     Invalid Channel On Platforms: Sláðu inn slóð rásarsíðu á {platforms}.
+    Follow Settings: "Stillingar fyrir fylgni"
+    Play Live Streams Automatically: Spila beinar útsendingar sjálfkrafa
+    Play Live Streams Automatically Description: "Spilar þær hljóðlaust í bakgrunnsflipa á meðan OpenTubeX er í gangi, líka úr kerfisbakkanum, svo Twitch-aðgangurinn þinn haldi áhorfsröðum sínum."
 Trending:
   Music: Tónlist
   Load Error: Ekki tókst að hlaða vinsælu efni.

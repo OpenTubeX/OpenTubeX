@@ -45,7 +45,11 @@ import { FcastManager } from './fcast'
 import { handleTwitchAdFreeLivePlaylist, handleTwitchChatReplayPage, handleTwitchLiveVod, handleTwitchSubOnlyVod } from './twitchChat'
 import { applyTwitchPlaylistOrigin } from '../twitchPlaylistOrigin'
 import { removeBilibiliApiOrigin } from '../bilibiliApiOrigin'
-import { createTwitchLiveNotifier } from './twitchLiveNotifications'
+import { createTwitchLiveAutoplay } from './twitchLiveAutoplay'
+import { createTwitchLiveNotifier, normalizeTwitchLiveConfiguration } from './twitchLiveNotifications'
+import { getTwitchLiveAutoplayRoute } from '../twitchFollows'
+import { parseTwitchChannelLogin } from '../twitchUrls'
+import { isLiveAutoplayTab } from './tabs/tabRoutes'
 import { getRunningYtDlpDownloadCount, isYtDlpStoryboardUrl, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, shutdownYtDlpDownloads } from './ytDlp'
 import { applyYtDlpPlaybackCacheSettings } from './ytDlpPlaybackCache'
 import { generatePoToken, mintPoTokenFromAttestation } from './poTokenGenerator'
@@ -608,6 +612,14 @@ function runApp() {
 
   /** @param {string} url */
   function openNotificationUrl(url) {
+    // The stream of a live notification may already play in a background tab
+    const autoplayTabId = twitchLiveAutoplay.findTab(parseTwitchChannelLogin(url))
+    const autoplayManager = autoplayTabId ? TabManager.getManagerForTabId(autoplayTabId) : null
+    if (autoplayManager) {
+      showWindowForUrl(autoplayManager.browserWindow)
+      autoplayManager.activateTab(autoplayTabId)
+      return
+    }
     if (!mainWindow || mainWindow.isDestroyed()) {
       createWindowForOpenUrl(url, {
         reuseEmptyRootTab: true
@@ -617,25 +629,82 @@ function runApp() {
       return
     }
 
-    if (tray.isHidden(mainWindow)) {
-      tray.showWindow(mainWindow)
-    } else if (mainWindow.isMinimized()) {
-      mainWindow.restore()
-    } else if (!mainWindow.isVisible()) {
-      mainWindow.show()
-    }
-    mainWindow.focus()
+    showWindowForUrl(mainWindow)
     openUrlInWindow(mainWindow, url)
   }
+
+  /** @param {BrowserWindow} window */
+  function showWindowForUrl(window) {
+    if (tray.isHidden(window)) {
+      tray.showWindow(window)
+    } else if (window.isMinimized()) {
+      window.restore()
+    } else if (!window.isVisible()) {
+      window.show()
+    }
+    window.focus()
+  }
+
+  /**
+   * @param {import('./twitchLiveNotifications').TwitchLiveConfiguration} configuration
+   */
+  const getAutoplayChannels = configuration => configuration.channels.filter(channel => channel.autoplay)
+  const twitchLiveAutoplay = createTwitchLiveAutoplay({
+    file: path.join(userDataPath, 'twitch-live-autoplay.json'),
+    tabs: {
+      async open(login, streamId) {
+        const route = getTwitchLiveAutoplayRoute(login, streamId)
+        if (!route || isQuitting) return null
+        // A window hidden to the tray plays it too, and without one, the app
+        // opens one there, as it runs in the background
+        let window = mainWindow && !mainWindow.isDestroyed() ? mainWindow : TabManager.getWindows().find(item => !item.isDestroyed())
+        window ??= await createWindow({ startHidden: true })
+        const manager = TabManager.getForWindow(window.id)
+        if (!manager) return null
+        await manager.initialTabsCreated
+        if (window.isDestroyed()) return null
+        // At the end, apart from the user's tabs
+        const tab = await manager.createTabWithPreference({
+          route: route.path, query: route.query, makeActive: false, openPosition: 'end', openerTabId: null
+        })
+        return tab?.id ?? null
+      },
+      getState(tabId, streamId) {
+        const tab = TabManager.getManagerForTabId(tabId)?.tabs.get(tabId)
+        if (!tab) return 'closed'
+        if (!isLiveAutoplayTab(tab) || tab.route.query.stream !== streamId) return 'shown'
+        if (tab.loadState === 'unloaded') return 'unloaded'
+        // Such as from the Twitch page or a notification in the app. A tab left
+        // from an earlier stream of the channel doesn't play the new one.
+        const opensStream = other => other !== tab && other.isPlaying === true && other.route.path === tab.route.path &&
+          other.route.query.url === tab.route.query.url && !isLiveAutoplayTab(other)
+        return [...TabManager.getAll()].some(manager => [...manager.tabs.values()].some(opensStream)) ? 'redundant' : 'playing'
+      },
+      async close(tabId) {
+        const manager = TabManager.getManagerForTabId(tabId)
+        if (!manager) return
+        // The window stays, with its landing page in place of the stream
+        if (manager.tabs.size === 1) manager.createTab({ route: await manager.getLandingRoute(), makeActive: true })
+        await manager.closeTabs([tabId])
+      }
+    }
+  })
   // Runs without windows too, for example while the app refreshes subscriptions from the tray.
   const twitchLiveNotifier = createTwitchLiveNotifier({
     file: path.join(userDataPath, 'twitch-live-notifications.json'),
     // Uses the session's proxy settings, like the background refresh requests.
     fetch: (url, options) => net.fetch(url, options),
     show: showUrlNotification,
-    onLive: live => sendToAppWindows(IpcChannels.TWITCH_LIVE_UPDATED, live)
+    onLive: (live, configuration) => {
+      sendToAppWindows(IpcChannels.TWITCH_LIVE_UPDATED, live)
+      twitchLiveAutoplay.update(live, getAutoplayChannels(configuration)).catch(() => {})
+    }
   })
-  handleTrusted(IpcChannels.TWITCH_LIVE_CONFIGURE, (_event, configuration) => twitchLiveNotifier.configure(configuration))
+  handleTrusted(IpcChannels.TWITCH_LIVE_CONFIGURE, async (_event, configuration) => {
+    await twitchLiveNotifier.configure(configuration)
+    // Without these channels, the checks may stop, so their streams stop now
+    twitchLiveAutoplay.setChannels(getAutoplayChannels(normalizeTwitchLiveConfiguration(configuration))).catch(() => {})
+  })
   handleTrusted(IpcChannels.RUMBLE_FETCH, (_event, url) => fetchRumblePage(net, url))
   handleTrusted(IpcChannels.RUMBLE_PASS_CHALLENGE, (event, url) => passRumbleChallenge({
     BrowserWindow,
@@ -1466,7 +1535,9 @@ function runApp() {
       waitForInitialization = false,
       startupSettings = null,
       // For tabs that move here from another window
-      withoutTabs = false
+      withoutTabs = false,
+      // Hides the window to the tray right away, for playback the app starts on its own
+      startHidden = false
     } = { }) {
     // Don't wait for a running background refresh to stop. The renderer's own
     // refresh waits for that before it starts.
@@ -1627,6 +1698,13 @@ function runApp() {
       // already minimized or hid while its splash was visible.
       if (newWindow.isDestroyed() || startupWindowShown) return
       startupWindowShown = true
+      if (startHidden) {
+        tray.hideWindow(newWindow)
+        // Without a tray, it shows without taking the focus
+        if (tray.isHidden(newWindow)) updateBackgroundSubscriptionVisibility()
+        else newWindow.showInactive()
+        return
+      }
       if (newWindow.isVisible()) {
         // only open the dev tools if they aren't already open
         if (process.env.NODE_ENV === 'development' && !newWindow.webContents.isDevToolsOpened()) {

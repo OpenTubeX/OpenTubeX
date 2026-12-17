@@ -345,6 +345,9 @@ Subscriptions:
     Content Tabs: Platformtartalmak lapjai
     Unfollow: Követés megszüntetése
     Invalid Channel On Platforms: "Add meg egy csatornaoldal címét ezen: {platforms}."
+    Follow Settings: "Követési beállítások"
+    Play Live Streams Automatically: Élő közvetítések automatikus lejátszása
+    Play Live Streams Automatically Description: "Hang nélkül lejátssza őket egy háttérlapon, amíg az OpenTubeX fut, a tálcáról is, hogy a Twitch-fiókod megtartsa a nézési sorozatait."
 Trending:
   Music: Zene
   Load Error: A felkapott tartalmak nem tölthetők be.

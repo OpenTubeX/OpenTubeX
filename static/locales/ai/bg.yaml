@@ -335,6 +335,9 @@ Subscriptions:
     Content Tabs: Раздели със съдържание от платформи
     Unfollow: Спиране на следването
     Invalid Channel On Platforms: Въведете адреса на страница на канал в {platforms}.
+    Follow Settings: "Настройки за следване"
+    Play Live Streams Automatically: Автоматично пускане на излъчвания на живо
+    Play Live Streams Automatically Description: "Пуска ги без звук в раздел във фонов режим, докато OpenTubeX работи, дори от системната област, за да запази профилът ви в Twitch сериите си на гледане."
 Trending:
   Music: Музика
   Load Error: Съдържанието „Набиращи популярност“ не можа да бъде заредено.

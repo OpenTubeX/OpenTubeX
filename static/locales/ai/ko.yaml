@@ -362,6 +362,9 @@ Subscriptions:
     Content Tabs: 플랫폼 콘텐츠 탭
     Unfollow: 팔로우 취소
     Invalid Channel On Platforms: "{platforms}의 채널 페이지 주소를 입력하세요."
+    Follow Settings: "팔로우 설정"
+    Play Live Streams Automatically: 라이브 스트림 자동 재생
+    Play Live Streams Automatically Description: "OpenTubeX가 실행되는 동안 트레이에 있을 때도 백그라운드 탭에서 소리 없이 재생하여 Twitch 계정의 시청 연속 기록을 유지합니다."
 Trending:
   Music: 음악
   Load Error: 인기 급상승 콘텐츠를 불러올 수 없습니다.

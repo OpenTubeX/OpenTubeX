@@ -345,6 +345,9 @@ Subscriptions:
     Content Tabs: Tabiau cynnwys llwyfannau
     Unfollow: Dad-ddilyn
     Invalid Channel On Platforms: Rhowch gyfeiriad tudalen sianel ar {platforms}.
+    Follow Settings: "Gosodiadau dilyn"
+    Play Live Streams Automatically: Chwarae ffrydiau byw yn awtomatig
+    Play Live Streams Automatically Description: "Yn eu chwarae'n dawel mewn tab cefndir tra bod OpenTubeX yn rhedeg, hyd yn oed o'r hambwrdd, fel bod eich cyfrif Twitch yn cadw ei rediadau gwylio."
 Trending:
   Music: Cerddoriaeth
   Load Error: Nid oedd modd llwytho Trendio.

@@ -380,6 +380,9 @@ Subscriptions:
     Content Tabs: Zavihki vsebine platform
     Unfollow: Prenehaj spremljati
     Invalid Channel On Platforms: Vnesite naslov strani kanala na {platforms}.
+    Follow Settings: "Nastavitve sledenja"
+    Play Live Streams Automatically: Samodejno predvajaj prenose v živo
+    Play Live Streams Automatically Description: "Predvaja jih brez zvoka v zavihku v ozadju, dokler OpenTubeX deluje, tudi iz sistemske vrstice, da vaš račun Twitch ohrani niz ogledov."
 Trending:
   Music: Glasba
   Trending Tabs: Zavihki priljubljene vsebine

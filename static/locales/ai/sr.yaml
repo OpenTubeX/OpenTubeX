@@ -349,6 +349,9 @@ Subscriptions:
     Content Tabs: Картице са садржајем платформи
     Unfollow: Престани да пратиш
     Invalid Channel On Platforms: Унесите адресу странице канала на {platforms}.
+    Follow Settings: "Подешавања праћења"
+    Play Live Streams Automatically: Аутоматски репродукуј преносе уживо
+    Play Live Streams Automatically Description: "Репродукује их без звука у картици у позадини док је OpenTubeX покренут, и из системске траке, како би ваш Twitch налог задржао низове гледања."
 Trending:
   Music: Музика
   Load Error: Садржај у тренду није могао да се учита.

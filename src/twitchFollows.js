@@ -6,6 +6,7 @@ import {
   isTwitchLogin,
   TWITCH_CATEGORY_PATTERN,
   TWITCH_ID_PATTERN,
+  TWITCH_LIVE_AUTOPLAY_QUERY,
   TWITCH_STREAM_ID_PATTERN
 } from './twitchUrls.js'
 
@@ -58,6 +59,17 @@ const COLLABORATION_FIELD = 'guestStarChannelCollaboration(options: { channelIDs
 export function getTwitchLiveNotificationTarget(login, streamId) {
   if (!isTwitchLogin(login) || typeof streamId !== 'string' || !TWITCH_STREAM_ID_PATTERN.test(streamId)) return null
   return { kind: 'live', path: '/external-media', query: { url: getTwitchChannelUrl(login.toLowerCase()), stream: streamId } }
+}
+
+/**
+ * The page of a live stream that plays on its own in a background tab.
+ * @param {unknown} login
+ * @param {unknown} streamId
+ * @returns {{ path: string, query: Record<string, string> } | null}
+ */
+export function getTwitchLiveAutoplayRoute(login, streamId) {
+  const target = getTwitchLiveNotificationTarget(login, streamId)
+  return target && { path: target.path, query: { ...target.query, [TWITCH_LIVE_AUTOPLAY_QUERY]: '1' } }
 }
 
 /**

@@ -498,6 +498,7 @@ export const SYNC_SETTING_LABELS = {
   titleLineLimit: 'Settings.General Settings.Title Lines.Title Lines',
   toastPosition: 'Settings.Theme Settings.Toast Position.Toast Position',
   twitchLiveNotifications: 'Settings.Subscription Settings.Platforms.Notify When Live',
+  twitchAutoplayLiveChannels: 'Subscriptions.Platforms.Play Live Streams Automatically',
   enableTwitchPage: 'Settings.Subscription Settings.Platforms.Enable Twitch Page',
   peerTubeSearchServer: 'Settings.Subscription Settings.Platforms.PeerTube Search Server',
   disabledPlatforms: 'Settings.General Settings.Platforms You Use',

@@ -345,6 +345,9 @@ Subscriptions:
     Content Tabs: Tab konten platform
     Unfollow: Berhenti mengikuti
     Invalid Channel On Platforms: Masukkan alamat halaman kanal di {platforms}.
+    Follow Settings: "Pengaturan mengikuti"
+    Play Live Streams Automatically: Putar siaran langsung secara otomatis
+    Play Live Streams Automatically Description: "Memutarnya tanpa suara di tab latar belakang selama OpenTubeX berjalan, juga dari baki sistem, agar akun Twitch Anda mempertahankan rentetan tontonannya."
 Trending:
   Music: Musik
   Load Error: Trending tidak dapat dimuat.

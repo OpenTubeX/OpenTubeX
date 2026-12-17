@@ -345,6 +345,9 @@ Subscriptions:
     Content Tabs: プラットフォームのコンテンツのタブ
     Unfollow: フォローを解除
     Invalid Channel On Platforms: "{platforms} のチャンネルページのアドレスを入力してください。"
+    Follow Settings: "フォローの設定"
+    Play Live Streams Automatically: ライブ配信を自動再生
+    Play Live Streams Automatically Description: "OpenTubeX の実行中はトレイにあるときも、バックグラウンドのタブで音を出さずに再生し、Twitch アカウントの視聴ストリークを維持します。"
 Trending:
   Music: 音楽
   Load Error: トレンドを読み込めませんでした。

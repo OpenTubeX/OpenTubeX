@@ -345,6 +345,9 @@ Subscriptions:
     Content Tabs: Καρτέλες περιεχομένου πλατφορμών
     Unfollow: Διακοπή παρακολούθησης
     Invalid Channel On Platforms: Εισαγάγετε τη διεύθυνση μιας σελίδας καναλιού στο {platforms}.
+    Follow Settings: "Ρυθμίσεις παρακολούθησης"
+    Play Live Streams Automatically: Αυτόματη αναπαραγωγή ζωντανών μεταδόσεων
+    Play Live Streams Automatically Description: "Τις αναπαράγει χωρίς ήχο σε μια καρτέλα στο παρασκήνιο όσο εκτελείται το OpenTubeX, ακόμη και από το πλαίσιο συστήματος, ώστε ο λογαριασμός σας στο Twitch να διατηρεί τα σερί παρακολούθησης."
 Trending:
   Music: Μουσική
   Load Error: Δεν ήταν δυνατή η φόρτωση των τάσεων.

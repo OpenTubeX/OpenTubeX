@@ -347,6 +347,9 @@ Subscriptions:
     Content Tabs: כרטיסיות תוכן פלטפורמות
     Unfollow: הפסקת המעקב
     Invalid Channel On Platforms: יש להזין כתובת של דף ערוץ ב־{platforms}.
+    Follow Settings: "הגדרות מעקב"
+    Play Live Streams Automatically: הפעלה אוטומטית של שידורים חיים
+    Play Live Streams Automatically Description: "מנגן אותם ללא קול בכרטיסייה ברקע כל עוד OpenTubeX פועל, גם ממגש המערכת, כדי שחשבון ה־Twitch שלך ישמור על רצפי הצפייה שלו."
 Trending:
   Music: מוזיקה
   Load Error: לא ניתן לטעון את התוכן החם.

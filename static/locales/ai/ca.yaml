@@ -398,6 +398,9 @@ Subscriptions:
     Content Tabs: Pestanyes de contingut de plataformes
     Unfollow: Deixa de seguir
     Invalid Channel On Platforms: Introduïu l'adreça d'una pàgina de canal de {platforms}.
+    Follow Settings: "Configuració del seguiment"
+    Play Live Streams Automatically: Reprodueix automàticament les emissions en directe
+    Play Live Streams Automatically Description: "Les reprodueix en silenci en una pestanya en segon pla mentre OpenTubeX s'executa, també des de la safata, perquè el vostre compte de Twitch mantingui les ratxes de visualització."
 Channels:
   Load More Channels: "Carrega més canals"
   Count: S'ha trobat 1 canal. | S'han trobat {number} canals. | S'han trobat {number} canals.

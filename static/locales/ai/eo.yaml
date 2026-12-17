@@ -389,6 +389,9 @@ Subscriptions:
     Content Tabs: Langetoj de platforma enhavo
     Unfollow: Ĉesi sekvi
     Invalid Channel On Platforms: Enigu la adreson de kanalpaĝo ĉe {platforms}.
+    Follow Settings: "Agordoj pri sekvado"
+    Play Live Streams Automatically: Aŭtomate ludi rektajn elsendojn
+    Play Live Streams Automatically Description: "Ludas ilin silente en fona langeto dum OpenTubeX funkcias, ankaŭ el la sistempleto, por ke via Twitch-konto konservu siajn spektoseriojn."
 Channels:
   Load More Channels: Ŝargi pli da kanaloj
   Activity: Aktiveco

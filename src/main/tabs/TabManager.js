@@ -46,6 +46,7 @@ import {
   formatWindowTitle,
   getRouteFromUrl,
   getVideoIdFromUrl,
+  isLiveAutoplayTab,
   normalizeRoute,
   normalizeRoutePath,
   resolveTabTitle,
@@ -1305,8 +1306,8 @@ export class TabManager {
     }
 
     this.previews.clearRefresh(tab)
-    // Closed incognito tabs cannot be reopened
-    if (!tab.isIncognito) {
+    // Closed incognito tabs cannot be reopened, nor streams the app played on its own
+    if (!tab.isIncognito && !isLiveAutoplayTab(tab)) {
       this.closedTabs.push({
         id: randomUUID(),
         url: tab.url,
@@ -2643,6 +2644,7 @@ export class TabManager {
       .filter(tab => (
         tab.isTransferStaged !== true &&
         !tab.isIncognito &&
+        !isLiveAutoplayTab(tab) &&
         !this._deferredCloseTabIds.has(tab.id)
       ))
       .map(tab => {
@@ -2708,7 +2710,7 @@ export class TabManager {
   /** The synced session without its timestamp. */
   _buildSyncSession() {
     const tabs = Array.from(this.tabs.values())
-      .filter(tab => !tab.isIncognito && !this._deferredCloseTabIds.has(tab.id))
+      .filter(tab => !tab.isIncognito && !isLiveAutoplayTab(tab) && !this._deferredCloseTabIds.has(tab.id))
       .map(tab => ({
         id: tab.id,
         url: stripOneTimeTimestampFromUrl(tab.url),

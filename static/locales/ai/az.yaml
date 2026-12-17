@@ -345,6 +345,9 @@ Subscriptions:
     Content Tabs: Platforma məzmunu vərəqləri
     Unfollow: İzləməni dayandır
     Invalid Channel On Platforms: "{platforms} üzərində kanal səhifəsinin ünvanını daxil edin."
+    Follow Settings: "İzləmə ayarları"
+    Play Live Streams Automatically: Canlı yayımları avtomatik oynat
+    Play Live Streams Automatically Description: "OpenTubeX işlədikcə, hətta sistem sinisindən də, onları arxa fon tabında səssiz oynadır ki, Twitch hesabınız izləmə seriyalarını saxlasın."
 Channels:
   Load More Channels: Daha çox kanal yüklə
   Activity: Fəallıq

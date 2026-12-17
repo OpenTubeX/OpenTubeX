@@ -205,6 +205,8 @@ export const SETTING_TRAITS = Object.freeze({
   inactiveChannelNotificationDays: { sharedOnly: true, deviceLocal: true },
   commentReplyNotifications: { sharedOnly: true },
   twitchLiveNotifications: { sharedOnly: true, deviceLocal: true },
+  // This device plays the streams, so another one keeps its own choice.
+  twitchAutoplayLiveChannels: { sharedOnly: true, deviceLocal: true },
   // Hides the followed channels of other platforms from the refreshes and
   // notifications above, so it's shared like the channels themselves.
   disabledPlatforms: { sharedOnly: true },

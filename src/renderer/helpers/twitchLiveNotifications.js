@@ -17,12 +17,12 @@ import {
 import { parseTwitchChannelLogin } from '../../twitchUrls'
 
 // Notifies about the streams of the followed Twitch channels. The desktop app
-// checks in its main process, see main/twitchLiveNotifications.js, and the
-// mobile apps check here.
+// checks in its main process, see main/twitchLiveNotifications.js, which also
+// plays the streams of the channels the user chose, and the mobile apps check here.
 
 /**
  * @typedef {import('../../platforms/types').PlatformItem} PlatformItem
- * @typedef {{ enabled: boolean, channels: { id: string, login: string, name: string }[], title: string, quietHours?: { start: number, end: number } }} TwitchLiveConfiguration
+ * @typedef {{ enabled: boolean, channels: { id: string, login: string, name: string, autoplay?: true }[], title: string, quietHours?: { start: number, end: number } }} TwitchLiveConfiguration
  */
 
 /** The streams of each channel at the last check, on mobile, where the app checks on its own */
@@ -44,9 +44,11 @@ function applyTwitchLiveStreams(live) {
  * @returns {TwitchLiveConfiguration}
  */
 function getLiveConfiguration() {
+  // The desktop app plays their streams in background tabs, see main/twitchLiveAutoplay.js
+  const autoplayed = new Set(process.env.IS_ELECTRON ? store.getters.getTwitchAutoplayLiveChannels : [])
   const channels = getFollowedChannels().flatMap(({ platform, id, name, url }) => {
     const login = platform === 'twitch' ? parseTwitchChannelLogin(url) : null
-    return login ? [{ id, login, name }] : []
+    return login ? [{ id, login, name, ...(autoplayed.has(id) ? { autoplay: /** @type {const} */ (true) } : {}) }] : []
   })
   const quietHours = getNotificationQuietHours()
   return {
