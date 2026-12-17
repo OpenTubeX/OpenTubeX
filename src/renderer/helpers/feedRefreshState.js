@@ -1,5 +1,5 @@
 // @ts-check
-import { computed, shallowRef, watch } from 'vue'
+import { computed, readonly, shallowRef, watch } from 'vue'
 
 /**
  * The refresh state that the RSS and platform feeds share between windows.
@@ -56,6 +56,8 @@ export function createCrossWindowRefresh(name) {
   // Not a refresh lock, as it doesn't start with the prefix
   const checkLockName = `opentubex-${name}-refresh-check`
   const refreshingHere = shallowRef(false)
+  /** Counts the cancels of every window, which also stop the work that waits for their refreshes */
+  const cancels = shallowRef(0)
   /** The locks that other windows hold while they refresh */
   const otherWindowRefreshes = shallowRef(/** @type {ReadonlySet<string>} */ (new Set()))
   /** @type {{ controller: AbortController, lockName: string | null, locked: Promise<void> } | null} */
@@ -108,6 +110,7 @@ export function createCrossWindowRefresh(name) {
       if (data?.type === 'query' && active?.lockName && attemptedByRefresh.has(active.lockName)) {
         channel?.postMessage({ type: 'attempted', lockName: active.lockName, keys: attemptedByRefresh.get(active.lockName) })
       }
+      if (data?.type === 'cancel') cancels.value++
       // Only the refreshes the other window saw, not one that started since
       if (data?.type === 'cancel' && active?.lockName && Array.isArray(data.lockNames) && data.lockNames.includes(active.lockName)) {
         active.controller.abort()
@@ -171,6 +174,7 @@ export function createCrossWindowRefresh(name) {
 
   return {
     refreshing,
+    cancels: readonly(cancels),
 
     /**
      * Checks whether the window needs a refresh once the running refreshes of
@@ -244,6 +248,7 @@ export function createCrossWindowRefresh(name) {
 
     /** Stops the running refreshes of every window */
     cancel() {
+      cancels.value++
       active?.controller.abort()
       channel?.postMessage({ type: 'cancel', lockNames: [...otherWindowRefreshes.value] })
     }

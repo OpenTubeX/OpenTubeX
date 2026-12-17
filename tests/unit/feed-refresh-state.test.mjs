@@ -35,6 +35,9 @@ test('every window shows and can cancel the refresh of another', async () => {
 
   second.cancel()
   await until(() => refresh.signal.aborted)
+  // Work that waits for the refreshes learns about the cancel in every window
+  assert.equal(second.cancels.value, 1)
+  await until(() => first.cancels.value === 1)
   assert.equal(first.refreshing.value, true)
   refresh.end()
   assert.equal(first.refreshing.value, false)

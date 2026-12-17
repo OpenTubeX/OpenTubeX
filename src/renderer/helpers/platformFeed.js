@@ -712,16 +712,19 @@ async function loadRemovedChannels(keys) {
     const followed = new Set(getFollowedChannels().map(getPlatformChannelKey))
     return keys.some(key => followed.has(key) && !cached.has(key))
   }
-  while (platformFeedRefreshing.value && missing()) {
+  // Canceling the refreshes it waits for cancels it too
+  const cancels = crossWindowRefresh.cancels.value
+  const canceled = () => crossWindowRefresh.cancels.value !== cancels
+  while (platformFeedRefreshing.value && missing() && !canceled()) {
     await new Promise((resolve) => {
-      const stop = watch(platformFeedRefreshing, (refreshing) => {
-        if (refreshing) return
+      const stop = watch([platformFeedRefreshing, crossWindowRefresh.cancels], ([refreshing]) => {
+        if (refreshing && !canceled()) return
         stop()
         resolve(undefined)
       })
     })
   }
-  if (missing()) await refreshPlatformFeed()
+  if (!canceled() && missing()) await refreshPlatformFeed()
 }
 
 /**
