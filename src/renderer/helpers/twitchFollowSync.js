@@ -32,8 +32,8 @@ const LOCK_NAME = 'opentubex-twitch-sync'
  * @typedef {object} TwitchSyncState
  * @property {string} key the sign-in it belongs to
  * @property {string[] | null} follows the channels the account followed at the last sync
- * @property {Record<string, boolean>} [pendingFollows] follows (true) and unfollows (false) made
- *   here that did not reach Twitch, by channel ID. Each sync sends them again first.
+ * @property {import('./youtube-sync-merge').PendingChannelChange[]} [pendingFollows] follows and
+ *   unfollows made here that did not reach Twitch. Each sync sends them again first.
  * @property {number} syncedAt
  */
 
@@ -66,7 +66,7 @@ const { get: getSyncState, update: updateSyncState } = createAccountSyncState({
   getter: 'getTwitchAccountSyncState',
   action: 'updateTwitchAccountSyncState',
   /** @returns {TwitchSyncState} */
-  initial: key => ({ key, follows: null, pendingFollows: {}, syncedAt: 0 }),
+  initial: key => ({ key, follows: null, pendingFollows: [], syncedAt: 0 }),
   service: 'Twitch',
 })
 
@@ -129,11 +129,11 @@ async function syncFollows(account) {
  * @returns {Promise<unknown>} the error that stopped them, or null once all reached Twitch
  */
 async function sendPendingFollows(account, getLocalIds) {
-  const pending = getSyncState(account.signInId).pendingFollows ?? {}
+  const pending = getSyncState(account.signInId).pendingFollows ?? []
   const due = pendingAccountChannelChanges(pending, getLocalIds())
   // Changes undone here since need nothing sent.
-  if (due.length !== Object.keys(pending).length) {
-    await updateSyncState(account.signInId, { pendingFollows: Object.fromEntries(due) })
+  if (due.length !== pending.length) {
+    await updateSyncState(account.signInId, { pendingFollows: due })
   }
   for (const [channelId, follow] of due) {
     // After turning sync off or signing out, the rest is no longer wanted on Twitch.
@@ -149,10 +149,9 @@ async function sendPendingFollows(account, getLocalIds) {
       await sendFollow(channelId, follow, account)
     } catch (error) {
       // Stop at the first failure instead of repeating it. The rest stays for
-      // the next sync, which starts with the change after this one, so a
-      // change Twitch keeps refusing cannot hold up the others.
+      // the next sync, which starts with the change after this one.
       await updateSyncState(account.signInId, {
-        pendingFollows: updatePendingAccountChannelChanges(getSyncState(account.signInId).pendingFollows, { sent: [channelId], failed: [channelId], subscribed: follow })
+        pendingFollows: updatePendingAccountChannelChanges(getSyncState(account.signInId).pendingFollows, { failed: [channelId], subscribed: follow })
       }).catch(console.error)
       return error
     }
@@ -200,8 +199,8 @@ export async function syncWithTwitch({ ifOlderThan = 0, manual = false, waitForO
       const state = getSyncState(account.signInId)
       if (!store.getters.getTwitchAccountSyncFollows) {
         // Turning the sync on again starts over, without the changes from meanwhile.
-        if (state.syncedAt !== 0 || Object.keys(state.pendingFollows ?? {}).length > 0) {
-          await updateSyncState(account.signInId, { follows: null, pendingFollows: {}, syncedAt: 0 })
+        if (state.syncedAt !== 0 || (state.pendingFollows?.length ?? 0) > 0) {
+          await updateSyncState(account.signInId, { follows: null, pendingFollows: [], syncedAt: 0 })
         }
         return
       }

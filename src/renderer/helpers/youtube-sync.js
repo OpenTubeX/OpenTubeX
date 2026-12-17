@@ -69,8 +69,8 @@ const EDIT_BATCH_SIZE = 50
  * @typedef {object} YouTubeSyncState
  * @property {string} key the sign-in and channel it belongs to
  * @property {string[] | null} subscriptions the channels YouTube had at the last sync
- * @property {Record<string, boolean>} [pendingSubscriptions] subscribes (true) and unsubscribes (false)
- *   made here that did not reach YouTube, by channel ID. Each sync sends them again first.
+ * @property {import('./youtube-sync-merge').PendingChannelChange[]} [pendingSubscriptions] subscribes and
+ *   unsubscribes made here that did not reach YouTube. Each sync sends them again first.
  * @property {number} subscriptionsSyncedAt
  * @property {number} playlistsSyncedAt
  *
@@ -132,7 +132,7 @@ const { get: getSyncState, update: updateSyncState } = createAccountSyncState({
   getter: 'getYouTubeAccountSyncState',
   action: 'updateYouTubeAccountSyncState',
   /** @returns {YouTubeSyncState} */
-  initial: key => ({ key, subscriptions: null, pendingSubscriptions: {}, subscriptionsSyncedAt: 0, playlistsSyncedAt: 0 }),
+  initial: key => ({ key, subscriptions: null, pendingSubscriptions: [], subscriptionsSyncedAt: 0, playlistsSyncedAt: 0 }),
   service: 'YouTube',
 })
 
@@ -326,11 +326,11 @@ async function syncSubscriptions(account) {
  */
 async function sendPendingSubscriptions(account, getLocalIds) {
   const key = getYouTubeSyncKey(account)
-  const pending = getSyncState(key).pendingSubscriptions ?? {}
+  const pending = getSyncState(key).pendingSubscriptions ?? []
   const due = pendingAccountChannelChanges(pending, getLocalIds())
   // Changes undone here since need nothing sent.
-  if (due.length !== Object.keys(pending).length) {
-    await updateSyncState(key, { pendingSubscriptions: Object.fromEntries(due) })
+  if (due.length !== pending.length) {
+    await updateSyncState(key, { pendingSubscriptions: due })
   }
   const channelKey = getYouTubeChannelKey(account)
   for (const [channelId, subscribed] of due) {
@@ -349,10 +349,9 @@ async function sendPendingSubscriptions(account, getLocalIds) {
       await sendSubscription(channelId, subscribed, key)
     } catch (error) {
       // Stop at the first failure instead of repeating it. The rest stays for
-      // the next sync, which starts with the change after this one, so a
-      // change YouTube keeps refusing cannot hold up the others.
+      // the next sync, which starts with the change after this one.
       await updateSyncState(key, {
-        pendingSubscriptions: updatePendingAccountChannelChanges(getSyncState(key).pendingSubscriptions, { sent: [channelId], failed: [channelId], subscribed })
+        pendingSubscriptions: updatePendingAccountChannelChanges(getSyncState(key).pendingSubscriptions, { failed: [channelId], subscribed })
       }).catch(console.error)
       return error
     }
@@ -594,8 +593,8 @@ export async function syncWithYouTube({
     // from meanwhile, and both right away.
     const state = getSyncState(key)
     const reset = {
-      ...(!store.getters.getYouTubeAccountSyncSubscriptions && (state.subscriptionsSyncedAt !== 0 || Object.keys(state.pendingSubscriptions ?? {}).length > 0)
-        ? { subscriptions: null, pendingSubscriptions: {}, subscriptionsSyncedAt: 0 }
+      ...(!store.getters.getYouTubeAccountSyncSubscriptions && (state.subscriptionsSyncedAt !== 0 || (state.pendingSubscriptions?.length ?? 0) > 0)
+        ? { subscriptions: null, pendingSubscriptions: [], subscriptionsSyncedAt: 0 }
         : {}),
       ...(!store.getters.getYouTubeAccountSyncPlaylists && state.playlistsSyncedAt !== 0 ? { playlistsSyncedAt: 0 } : {})
     }
