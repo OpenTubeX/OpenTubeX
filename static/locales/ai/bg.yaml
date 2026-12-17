@@ -375,6 +375,7 @@ User Playlists:
   Repair Description: Възстановете липсващите данни за видеоклиповете след импортиране на плейлисти. Редът в плейлистите остава непроменен.
   Remove Unavailable Videos: "Премахване на недостъпни видеоклипове"
   Remove Unavailable Videos Confirmation: "Премахване на недостъпни видеоклипове? Намерени: {count}. Неуспешна проверка: {uncertain}. Непроверените видеоклипове ще бъдат запазени."
+  No Unavailable Videos Found With Unchecked Videos: "Не са намерени недостъпни видеоклипове. Неуспешна проверка: {uncertain}."
   Add Missing Videos: "Добавяне на липсващи видеоклипове от изходния плейлист"
   Source Playlist: "Изходен плейлист"
   Save Playlist: "Запазване на плейлиста"

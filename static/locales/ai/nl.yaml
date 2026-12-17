@@ -387,6 +387,7 @@ User Playlists:
   Repair Description: Herstel ontbrekende videogegevens na het importeren van afspeellijsten. De volgorde van video's in afspeellijsten blijft gelijk.
   Remove Unavailable Videos: "Verwijder niet-beschikbare video's"
   Remove Unavailable Videos Confirmation: "Niet-beschikbare video's verwijderen? Gevonden: {count}. Kon niet controleren: {uncertain}. Niet-gecontroleerde video's worden bewaard."
+  No Unavailable Videos Found With Unchecked Videos: "Geen niet-beschikbare video's gevonden. Kon niet controleren: {uncertain}."
   Add Missing Videos: "Ontbrekende video’s uit de bronafspeellijst toevoegen"
   Source Playlist: "Bronafspeellijst"
   Save Playlist: "Afspeellijst opslaan"

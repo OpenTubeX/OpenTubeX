@@ -388,6 +388,7 @@ User Playlists:
   Repair Description: Restabilește detaliile video lipsă după importarea listelor de redare. Ordinea listelor de redare rămâne neschimbată.
   Remove Unavailable Videos: "Eliminați videoclipurile indisponibile"
   Remove Unavailable Videos Confirmation: "Eliminați videoclipurile indisponibile? Găsite: {count}. Nu s-a putut verifica: {uncertain}. Videoclipurile neverificate vor fi păstrate."
+  No Unavailable Videos Found With Unchecked Videos: "Nu s-au găsit videoclipuri indisponibile. Nu s-a putut verifica: {uncertain}."
   Add Missing Videos: "Adaugă videoclipurile lipsă din lista de redare sursă"
   Source Playlist: "Lista de redare sursă"
   Save Playlist: "Salvează lista de redare"

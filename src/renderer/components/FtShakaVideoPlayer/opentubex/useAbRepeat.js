@@ -116,18 +116,45 @@ export function useAbRepeat({
   /**
    * @param {'start' | 'end'} point
    * @param {number} clientX
-   * @param {HTMLElement} seekBar
+   * @param {{ left: number, width: number }} bounds the seek bar's
+   * @param {{ start: number, end: number }} seekRange
+   * @returns {number}
    */
-  function setAbRepeatBoundaryFromPointer(point, clientX, seekBar) {
-    const bounds = seekBar.getBoundingClientRect()
-    const seekRange = getPlayer()?.seekRange()
-    if (!seekRange || bounds.width <= 0) {
-      return
-    }
-
+  function getAbRepeatBoundaryAtPointer(point, clientX, bounds, seekRange) {
     const position = Math.min(Math.max((clientX - bounds.left) / bounds.width, 0), 1)
-    const value = seekRange.start + position * (seekRange.end - seekRange.start)
-    setAbRepeatBoundary(point, clampAbRepeatBoundary(point, value))
+    return clampAbRepeatBoundary(point, seekRange.start + position * (seekRange.end - seekRange.start))
+  }
+
+  /**
+   * Shows a dragged boundary at its new time by moving its marker and the
+   * range with transforms, from where they are drawn for the boundary's saved
+   * time. Changing the boundary would update the player's state and rebuild
+   * the markers on every frame.
+   * @param {'start' | 'end'} point
+   * @param {number} value
+   * @param {{ width: number }} bounds the seek bar's
+   * @param {{ start: number, end: number }} seekRange
+   */
+  function previewAbRepeatBoundary(point, value, bounds, seekRange) {
+    const duration = seekRange.end - seekRange.start
+    const savedStart = abRepeatStart.value
+    const savedEnd = abRepeatEnd.value
+    const saved = point === 'start' ? savedStart : savedEnd
+    if (saved === null || !(duration > 0)) return
+    // As the markers place their times, in pixels along the bar.
+    const x = time => Math.min(1, Math.max(0, (time - seekRange.start) / duration)) * bounds.width
+    const marker = container.value?.querySelector(`.abRepeatMarker${point === 'start' ? 'A' : 'B'}`)
+    if (marker instanceof HTMLElement) marker.style.translate = `${x(value) - x(saved)}px`
+
+    const range = container.value?.querySelector('.abRepeatRange')
+    if (!(range instanceof HTMLElement) || savedStart === null || savedEnd === null) return
+    const savedLeft = x(savedStart)
+    const savedWidth = x(savedEnd) - savedLeft
+    if (savedWidth <= 0) return
+    const left = point === 'start' ? x(value) : savedLeft
+    const right = point === 'end' ? x(value) : x(savedEnd)
+    range.style.transformOrigin = 'left'
+    range.style.transform = `translateX(${left - savedLeft}px) scaleX(${Math.max(0, right - left) / savedWidth})`
   }
 
   /**
@@ -147,10 +174,17 @@ export function useAbRepeat({
     const pointerId = event.pointerId
     let latestClientX = event.clientX
     let updateFrame = null
+    // Measured once, and again only when the seek bar changes size. The drag
+    // only moves the markers with transforms.
+    let bounds = seekBar.getBoundingClientRect()
+    let seekRange = getPlayer()?.seekRange()
+    if (!seekRange || bounds.width <= 0) {
+      return
+    }
 
     const applyPendingPosition = () => {
       updateFrame = null
-      setAbRepeatBoundaryFromPointer(point, latestClientX, seekBar)
+      previewAbRepeatBoundary(point, getAbRepeatBoundaryAtPointer(point, latestClientX, bounds, seekRange), bounds, seekRange)
     }
     const queuePosition = (clientX) => {
       latestClientX = clientX
@@ -169,19 +203,30 @@ export function useAbRepeat({
       window.removeEventListener('pointermove', handlePointerMove)
       window.removeEventListener('pointerup', handlePointerEnd)
       window.removeEventListener('pointercancel', handlePointerEnd)
+      resizeObserver.disconnect()
       if (updateFrame !== null) {
         cancelAnimationFrame(updateFrame)
         updateFrame = null
       }
       container.value?.classList.remove('abRepeatDragging')
+      container.value?.querySelectorAll('.abRepeatMarker, .abRepeatRange').forEach(element => {
+        if (!(element instanceof HTMLElement)) return
+        element.style.removeProperty('translate')
+        element.style.removeProperty('transform')
+        element.style.removeProperty('transform-origin')
+      })
       abRepeatDragCleanup = null
     }
     const handlePointerEnd = (endEvent) => {
       if (endEvent.pointerId !== pointerId) {
         return
       }
-      setAbRepeatBoundaryFromPointer(point, endEvent.clientX, seekBar)
       cleanup()
+      // Measured again, as the player can move or change size right before the release.
+      const endBounds = seekBar.getBoundingClientRect()
+      const endSeekRange = getPlayer()?.seekRange()
+      if (!endSeekRange || endBounds.width <= 0) return
+      setAbRepeatBoundary(point, getAbRepeatBoundaryAtPointer(point, endEvent.clientX, endBounds, endSeekRange))
     }
 
     abRepeatDragCleanup = cleanup
@@ -189,6 +234,17 @@ export function useAbRepeat({
     window.addEventListener('pointermove', handlePointerMove, { passive: false })
     window.addEventListener('pointerup', handlePointerEnd)
     window.addEventListener('pointercancel', handlePointerEnd)
+    // Keeps the preview on the pointer when the player changes size during the
+    // drag. Its first callback reports the start size.
+    const resizeObserver = new ResizeObserver(() => {
+      const nextBounds = seekBar.getBoundingClientRect()
+      const nextSeekRange = getPlayer()?.seekRange()
+      if (!nextSeekRange || nextBounds.width <= 0) return
+      bounds = nextBounds
+      seekRange = nextSeekRange
+      queuePosition(latestClientX)
+    })
+    resizeObserver.observe(seekBar)
   }
 
   /**

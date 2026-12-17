@@ -403,6 +403,7 @@ User Playlists:
   Repair Description: Restaura los datos de vídeo que faltan tras importar listas de reproducción. El orden de las listas se mantiene.
   Remove Unavailable Videos: "Eliminar videos no disponibles"
   Remove Unavailable Videos Confirmation: "¿Eliminar videos no disponibles? Encontrados: {count}. No se pudo verificar: {uncertain}. Los videos no verificados se conservarán."
+  No Unavailable Videos Found With Unchecked Videos: "No se encontraron videos no disponibles. No se pudo verificar: {uncertain}."
   Add Missing Videos: "Agregar videos que faltan desde la lista de reproducción original"
   Source Playlist: "Lista de reproducción original"
   Save Playlist: "Guardar lista de reproducción"

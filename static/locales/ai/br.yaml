@@ -384,6 +384,7 @@ User Playlists:
   Repair Description: Adkavit titouroù ar videoioù a vank goude enporzhiañ rolloù lenn. Urzh ar rolloù lenn a chom digemm.
   Remove Unavailable Videos: "Dilemel ar videoioù n'int ket hegerz"
   Remove Unavailable Videos Confirmation: "Dilemel ar videoioù n'int ket hegerz ? Kavet : {count}. N'haller ket gwiriañ : {uncertain}. Miret e vo ar videoioù na oant ket gwiriet."
+  No Unavailable Videos Found With Unchecked Videos: "N'eus bet kavet video dihegerz ebet. N'haller ket gwiriañ : {uncertain}."
   Add Missing Videos: "Ouzhpennañ ar videoioù a vank eus ar roll-lenn orin"
   Source Playlist: "Roll-lenn orin"
   Save Playlist: "Enrollañ ar roll-lenn"

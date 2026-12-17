@@ -405,6 +405,7 @@ User Playlists:
   Repair Description: جزئیات گم‌شدهٔ ویدیوها را پس از وارد کردن فهرست‌های پخش بازیابی کنید. ترتیب ویدیوها در فهرست‌های پخش تغییر نمی‌کند.
   Remove Unavailable Videos: "ویدیوهای غیرقابل دسترس را حذف کنید"
   Remove Unavailable Videos Confirmation: "ویدیوهای غیرقابل دسترس حذف شوند؟ یافت شد: {count}. بررسی ممکن نبود: {uncertain}. ویدیوهای بررسی‌نشده نگه داشته می‌شوند."
+  No Unavailable Videos Found With Unchecked Videos: "ویدیوی غیرقابل دسترسی یافت نشد. بررسی ممکن نبود: {uncertain}."
   Add Missing Videos: "افزودن ویدیوهای موجود در فهرست پخش منبع که در این فهرست نیستند"
   Source Playlist: "فهرست پخش منبع"
   Save Playlist: "ذخیره فهرست پخش"

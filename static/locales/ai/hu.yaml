@@ -384,6 +384,7 @@ User Playlists:
   Repair Description: Állítsa vissza a hiányzó videóadatokat lejátszási listák importálása után. A listák sorrendje nem változik.
   Remove Unavailable Videos: "Távolítsa el a nem elérhető videókat"
   Remove Unavailable Videos Confirmation: "Eltávolítja a nem elérhető videókat? Talált: {count}. Nem sikerült ellenőrizni: {uncertain}. A nem ellenőrzött videók megmaradnak."
+  No Unavailable Videos Found With Unchecked Videos: "Nem található nem elérhető videó. Nem sikerült ellenőrizni: {uncertain}."
   Add Missing Videos: "Hiányzó videók hozzáadása a forráslejátszási listából"
   Source Playlist: "Forráslejátszási lista"
   Save Playlist: "Lejátszási lista mentése"

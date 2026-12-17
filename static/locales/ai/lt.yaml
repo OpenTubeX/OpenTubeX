@@ -422,6 +422,7 @@ User Playlists:
   Repair Description: Atkurkite trūkstamus vaizdo įrašų duomenis importavę grojaraščius. Grojaraščių tvarka nesikeičia.
   Remove Unavailable Videos: "Pašalinti nepasiekiamus vaizdo įrašus"
   Remove Unavailable Videos Confirmation: "Pašalinti nepasiekiamus vaizdo įrašus? Rasta: {count}. Nepavyko patikrinti: {uncertain}. Nepatikrinti vaizdo įrašai bus išsaugoti."
+  No Unavailable Videos Found With Unchecked Videos: "Nepasiekiamų vaizdo įrašų nerasta. Nepavyko patikrinti: {uncertain}."
   Add Missing Videos: "Pridėti trūkstamus vaizdo įrašus iš šaltinio grojaraščio"
   Source Playlist: "Šaltinio grojaraštis"
   Save Playlist: "Išsaugoti grojaraštį"

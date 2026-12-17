@@ -384,6 +384,7 @@ User Playlists:
   Repair Description: Gjenopprett manglende videodetaljer etter import av spillelister. Rekkefølgen i spillelistene forblir uendret.
   Remove Unavailable Videos: "Fjern utilgjengelige videoer"
   Remove Unavailable Videos Confirmation: "Vil du fjerne utilgjengelige videoer? Funnet: {count}. Kunne ikke sjekke: {uncertain}. Ukontrollerte videoer blir beholdt."
+  No Unavailable Videos Found With Unchecked Videos: "Fant ingen utilgjengelige videoer. Kunne ikke sjekke: {uncertain}."
   Add Missing Videos: "Legg til manglende videoer fra den opprinnelige spillelisten"
   Source Playlist: "Opprinnelig spilleliste"
   Save Playlist: "Lagre spilleliste"

@@ -3,7 +3,7 @@ import i18n from '../i18n/index'
 import { ERROR_TOAST_ICON, showToast } from './utils'
 import { recordNotification } from './notificationHistory'
 import { appFetch } from './appFetch'
-import { diffAccountChannels } from './youtube-sync-merge'
+import { diffAccountChannels, pendingAccountChannelChanges, updatePendingAccountChannelChanges } from './youtube-sync-merge'
 import { getFollowedChannels, refreshPlatformFeed, requestCapacitorNotificationPermission } from './platformFeed'
 import { isPlatformEnabled } from './platformEnabled'
 import { getTwitchAccount, startTwitchAccountChecks, supportsTwitchAccount, withTwitchAccount } from './twitchAccount'
@@ -32,6 +32,8 @@ const LOCK_NAME = 'opentubex-twitch-sync'
  * @typedef {object} TwitchSyncState
  * @property {string} key the sign-in it belongs to
  * @property {string[] | null} follows the channels the account followed at the last sync
+ * @property {import('./youtube-sync-merge').PendingChannelChange[]} [pendingFollows] follows and
+ *   unfollows made here that did not reach Twitch. Each sync sends them again first.
  * @property {number} syncedAt
  */
 
@@ -64,26 +66,31 @@ const { get: getSyncState, update: updateSyncState } = createAccountSyncState({
   getter: 'getTwitchAccountSyncState',
   action: 'updateTwitchAccountSyncState',
   /** @returns {TwitchSyncState} */
-  initial: key => ({ key, follows: null, syncedAt: 0 }),
+  initial: key => ({ key, follows: null, pendingFollows: [], syncedAt: 0 }),
   service: 'Twitch',
 })
 
 /**
  * Applies the follows and unfollows on Twitch since the last sync.
  * @param {TwitchAccount} account
- * @returns {Promise<boolean>} whether channels were added
+ * @returns {Promise<{ added: boolean, pendingError: unknown }>} whether channels were added, and
+ *   the error that stopped sending the pending changes, if any
  */
 async function syncFollows(account) {
   const isTwitch = channel => channel.platform === 'twitch'
   const twitchIds = () => new Set(getFollowedChannels().filter(isTwitch).map(channel => channel.id))
+  // Otherwise the comparison below takes a change that never reached Twitch
+  // as one made there, and the two would stay apart.
+  const pendingError = await sendPendingFollows(account, twitchIds)
   // Follows made here while Twitch answers only reach it afterwards.
   const localIdsAtRead = twitchIds()
   const remote = await withTwitchAccount(current => fetchTwitchFollowedChannels(appFetch, current.accessToken, current.id), account)
   throwIfAccountChanged(account)
-  if (!store.getters.getTwitchAccountSyncFollows || isTwitchUnused()) return false
+  if (!store.getters.getTwitchAccountSyncFollows || isTwitchUnused()) return { added: false, pendingError }
 
   // Twitch lists every follow, so an empty list means the account follows no one.
-  const { added, removedIds, nextIds } = diffAccountChannels(getSyncState(account.signInId).follows, remote, twitchIds(), localIdsAtRead, { emptyMeansNone: true })
+  const { follows: previousIds, pendingFollows } = getSyncState(account.signInId)
+  const { added, removedIds, nextIds } = diffAccountChannels(previousIds, remote, twitchIds(), localIdsAtRead, { emptyMeansNone: true, pending: pendingFollows })
 
   if (added.length > 0 || removedIds.length > 0) {
     const removed = new Set(removedIds)
@@ -111,7 +118,63 @@ async function syncFollows(account) {
       body: message
     })
   }
-  return added.length > 0
+  return { added: added.length > 0, pendingError }
+}
+
+/**
+ * Sends the follows and unfollows again that did not reach Twitch. Runs
+ * inside the sync lock.
+ * @param {TwitchAccount} account
+ * @param {() => Set<string>} getLocalIds the Twitch channels followed here now
+ * @returns {Promise<unknown>} the error that stopped them, or null once all reached Twitch
+ */
+async function sendPendingFollows(account, getLocalIds) {
+  const pending = getSyncState(account.signInId).pendingFollows ?? []
+  const due = pendingAccountChannelChanges(pending, getLocalIds())
+  // Changes undone here since need nothing sent.
+  if (due.length !== pending.length) {
+    await updateSyncState(account.signInId, { pendingFollows: due })
+  }
+  for (const [channelId, follow] of due) {
+    // After turning sync off or signing out, the rest is no longer wanted on Twitch.
+    if (!store.getters.getTwitchAccountSyncFollows || getTwitchAccount()?.signInId !== account.signInId) return null
+    // Undone here while an earlier one was on its way.
+    if (getLocalIds().has(channelId) !== follow) {
+      await updateSyncState(account.signInId, {
+        pendingFollows: updatePendingAccountChannelChanges(getSyncState(account.signInId).pendingFollows, { sent: [channelId] })
+      })
+      continue
+    }
+    try {
+      await sendFollow(channelId, follow, account)
+    } catch (error) {
+      // Stop at the first failure instead of repeating it. The rest stays for
+      // the next sync, which starts with the change after this one.
+      await updateSyncState(account.signInId, {
+        pendingFollows: updatePendingAccountChannelChanges(getSyncState(account.signInId).pendingFollows, { failed: [channelId], subscribed: follow })
+      }).catch(console.error)
+      return error
+    }
+  }
+  return null
+}
+
+/**
+ * Sends one follow or unfollow to Twitch, and makes it the comparison base of
+ * the next sync. Runs inside the sync lock.
+ * @param {string} channelId
+ * @param {boolean} follow
+ * @param {TwitchAccount} account
+ */
+async function sendFollow(channelId, follow, account) {
+  await withTwitchAccount(current => setTwitchFollow(appFetch, current.accessToken, channelId, follow), account)
+  const { follows: previous, pendingFollows } = getSyncState(account.signInId)
+  await updateSyncState(account.signInId, {
+    ...(previous !== null
+      ? { follows: follow ? [...new Set([...previous, channelId])] : previous.filter(id => id !== channelId) }
+      : {}),
+    pendingFollows: updatePendingAccountChannelChanges(pendingFollows, { sent: [channelId] })
+  })
 }
 
 /**
@@ -136,10 +199,16 @@ export async function syncWithTwitch({ ifOlderThan = 0, manual = false, waitForO
       const state = getSyncState(account.signInId)
       if (!store.getters.getTwitchAccountSyncFollows) {
         // Turning the sync on again starts over, without the changes from meanwhile.
-        if (state.syncedAt !== 0) await updateSyncState(account.signInId, { follows: null, syncedAt: 0 })
+        if (state.syncedAt !== 0 || (state.pendingFollows?.length ?? 0) > 0) {
+          await updateSyncState(account.signInId, { follows: null, pendingFollows: [], syncedAt: 0 })
+        }
         return
       }
-      if (!isTwitchUnused() && Date.now() - state.syncedAt >= ifOlderThan) addedChannels = await syncFollows(account)
+      if (isTwitchUnused() || Date.now() - state.syncedAt < ifOlderThan) return
+      const { added, pendingError } = await syncFollows(account)
+      // The added channels are saved even when a pending change failed.
+      addedChannels = added
+      if (pendingError) throw pendingError
     }, manual, error => i18n.global.t('Settings.Twitch Account Settings.Sync Failed', { error }))
   }, !waitForOtherWork)
   if (addedChannels && refreshFeed) refreshPlatformFeed()
@@ -188,12 +257,14 @@ async function pushFollow(channelId, follow, name, account) {
     await withSyncLock(async () => {
       // After turning sync off or signing out, the change is no longer wanted on Twitch.
       if (!store.getters.getTwitchAccountSyncFollows || getTwitchAccount()?.signInId !== account.signInId) return
-      await withTwitchAccount(current => setTwitchFollow(appFetch, current.accessToken, channelId, follow), account)
-      const previous = getSyncState(account.signInId).follows
-      if (previous !== null) {
+      try {
+        await sendFollow(channelId, follow, account)
+      } catch (error) {
+        // The next sync sends it again.
         await updateSyncState(account.signInId, {
-          follows: follow ? [...new Set([...previous, channelId])] : previous.filter(id => id !== channelId)
-        })
+          pendingFollows: updatePendingAccountChannelChanges(getSyncState(account.signInId).pendingFollows, { failed: [channelId], subscribed: follow })
+        }).catch(console.error)
+        throw error
       }
     })
   } catch (error) {

@@ -17,10 +17,12 @@ import {
   diffAccountChannels,
   mergeYouTubePlaylistDescription,
   mergeYouTubePlaylistVideos,
+  pendingAccountChannelChanges,
   planYouTubePlaylistMoves,
   resolveYouTubeSetVideoIds,
   restoreAfterRefusedEdit,
   unlinkYouTubePlaylist,
+  updatePendingAccountChannelChanges,
   youTubeHistoryRecords
 } from './youtube-sync-merge'
 import {
@@ -67,6 +69,8 @@ const EDIT_BATCH_SIZE = 50
  * @typedef {object} YouTubeSyncState
  * @property {string} key the sign-in and channel it belongs to
  * @property {string[] | null} subscriptions the channels YouTube had at the last sync
+ * @property {import('./youtube-sync-merge').PendingChannelChange[]} [pendingSubscriptions] subscribes and
+ *   unsubscribes made here that did not reach YouTube. Each sync sends them again first.
  * @property {number} subscriptionsSyncedAt
  * @property {number} playlistsSyncedAt
  *
@@ -128,7 +132,7 @@ const { get: getSyncState, update: updateSyncState } = createAccountSyncState({
   getter: 'getYouTubeAccountSyncState',
   action: 'updateYouTubeAccountSyncState',
   /** @returns {YouTubeSyncState} */
-  initial: key => ({ key, subscriptions: null, subscriptionsSyncedAt: 0, playlistsSyncedAt: 0 }),
+  initial: key => ({ key, subscriptions: null, pendingSubscriptions: [], subscriptionsSyncedAt: 0, playlistsSyncedAt: 0 }),
   service: 'YouTube',
 })
 
@@ -269,6 +273,9 @@ async function removeUnsyncedPlaylists(account) {
 async function syncSubscriptions(account) {
   const key = getYouTubeSyncKey(account)
   const mainChannelIds = () => new Set(store.getters.getProfileList.find(profile => profile._id === MAIN_PROFILE_ID)?.subscriptions.map(channel => channel.id))
+  // Otherwise the comparison below takes a change that never reached YouTube
+  // as one made there, and the two would stay apart.
+  const pendingError = await sendPendingSubscriptions(account, mainChannelIds)
   // Subscriptions changed here while YouTube answers only reach it afterwards.
   const mainIdsAtRead = mainChannelIds()
   const remote = await getYouTubeAccountSubscriptions(account)
@@ -276,7 +283,8 @@ async function syncSubscriptions(account) {
   if (!store.getters.getYouTubeAccountSyncSubscriptions) return
 
   const profiles = store.getters.getProfileList
-  const { added, removedIds, nextIds } = diffAccountChannels(getSyncState(key).subscriptions, remote, mainChannelIds(), mainIdsAtRead)
+  const { subscriptions: previousIds, pendingSubscriptions } = getSyncState(key)
+  const { added, removedIds, nextIds } = diffAccountChannels(previousIds, remote, mainChannelIds(), mainIdsAtRead, { pending: pendingSubscriptions })
 
   if (added.length > 0 && await store.dispatch('mergeImportedProfile', { _id: MAIN_PROFILE_ID, subscriptions: added }) !== true) {
     throw new Error('Could not save the subscriptions from YouTube')
@@ -306,6 +314,71 @@ async function syncSubscriptions(account) {
       body: message
     })
   }
+  if (pendingError) throw pendingError
+}
+
+/**
+ * Sends the subscription changes again that did not reach YouTube. Runs
+ * inside the sync lock.
+ * @param {YouTubeAccount} account
+ * @param {() => Set<string>} getLocalIds the channels in All Channels now
+ * @returns {Promise<unknown>} the error that stopped them, or null once all reached YouTube
+ */
+async function sendPendingSubscriptions(account, getLocalIds) {
+  const key = getYouTubeSyncKey(account)
+  const pending = getSyncState(key).pendingSubscriptions ?? []
+  const due = pendingAccountChannelChanges(pending, getLocalIds())
+  // Changes undone here since need nothing sent.
+  if (due.length !== pending.length) {
+    await updateSyncState(key, { pendingSubscriptions: due })
+  }
+  const channelKey = getYouTubeChannelKey(account)
+  for (const [channelId, subscribed] of due) {
+    // Each request goes to the channel in use, so after a channel switch or
+    // turning sync off, the rest would change subscriptions no longer wanted
+    // changed. The sync stops at the account check that follows.
+    if (!store.getters.getYouTubeAccountSyncSubscriptions || getYouTubeChannelKey(getCurrentYouTubeAccount()) !== channelKey) return null
+    // Undone here while an earlier one was on its way.
+    if (getLocalIds().has(channelId) !== subscribed) {
+      await updateSyncState(key, {
+        pendingSubscriptions: updatePendingAccountChannelChanges(getSyncState(key).pendingSubscriptions, { sent: [channelId] })
+      })
+      continue
+    }
+    try {
+      await sendSubscription(channelId, subscribed, key)
+    } catch (error) {
+      // Stop at the first failure instead of repeating it. The rest stays for
+      // the next sync, which starts with the change after this one.
+      await updateSyncState(key, {
+        pendingSubscriptions: updatePendingAccountChannelChanges(getSyncState(key).pendingSubscriptions, { failed: [channelId], subscribed })
+      }).catch(console.error)
+      return error
+    }
+  }
+  return null
+}
+
+/**
+ * Sends one subscription change to YouTube, and makes it the comparison base
+ * of the next sync. Runs inside the sync lock.
+ * @param {string} channelId
+ * @param {boolean} subscribed
+ * @param {string} key
+ */
+async function sendSubscription(channelId, subscribed, key) {
+  if (subscribed) {
+    await subscribeOnYouTube(channelId)
+  } else {
+    await unsubscribeOnYouTube(channelId)
+  }
+  const { subscriptions: previous, pendingSubscriptions } = getSyncState(key)
+  await updateSyncState(key, {
+    ...(previous !== null
+      ? { subscriptions: subscribed ? [...new Set([...previous, channelId])] : previous.filter(id => id !== channelId) }
+      : {}),
+    pendingSubscriptions: updatePendingAccountChannelChanges(pendingSubscriptions, { sent: [channelId] })
+  })
 }
 
 let subscriptionPushes = Promise.resolve()
@@ -340,7 +413,8 @@ async function pushSubscriptions(channelIds, subscribed, account) {
   const key = getYouTubeSyncKey(account)
   try {
     // One at a time, and stop at the first failure instead of repeating it.
-    for (const channelId of channelIds) {
+    // The next sync sends the failed change and the rest again.
+    for (const [index, channelId] of channelIds.entries()) {
       // The next sync compares with YouTube as it is after this change, so a
       // change made there in between is not missed. No sync may read YouTube
       // between the change and the comparison base.
@@ -348,16 +422,16 @@ async function pushSubscriptions(channelIds, subscribed, account) {
         // After turning sync off, a channel switch, or signing out, the rest
         // would change subscriptions the user no longer wants changed.
         if (!store.getters.getYouTubeAccountSyncSubscriptions || getYouTubeChannelKey(getCurrentYouTubeAccount()) !== channelKey) return false
-        if (subscribed) {
-          await subscribeOnYouTube(channelId)
-        } else {
-          await unsubscribeOnYouTube(channelId)
-        }
-        const previous = getSyncState(key).subscriptions
-        if (previous !== null) {
+        try {
+          await sendSubscription(channelId, subscribed, key)
+        } catch (error) {
           await updateSyncState(key, {
-            subscriptions: subscribed ? [...new Set([...previous, channelId])] : previous.filter(id => id !== channelId)
-          })
+            pendingSubscriptions: updatePendingAccountChannelChanges(getSyncState(key).pendingSubscriptions, {
+              failed: channelIds.slice(index),
+              subscribed
+            })
+          }).catch(console.error)
+          throw error
         }
         return true
       })
@@ -519,7 +593,9 @@ export async function syncWithYouTube({
     // from meanwhile, and both right away.
     const state = getSyncState(key)
     const reset = {
-      ...(!store.getters.getYouTubeAccountSyncSubscriptions && state.subscriptionsSyncedAt !== 0 ? { subscriptions: null, subscriptionsSyncedAt: 0 } : {}),
+      ...(!store.getters.getYouTubeAccountSyncSubscriptions && (state.subscriptionsSyncedAt !== 0 || (state.pendingSubscriptions?.length ?? 0) > 0)
+        ? { subscriptions: null, pendingSubscriptions: [], subscriptionsSyncedAt: 0 }
+        : {}),
       ...(!store.getters.getYouTubeAccountSyncPlaylists && state.playlistsSyncedAt !== 0 ? { playlistsSyncedAt: 0 } : {})
     }
     if (Object.keys(reset).length > 0) await run(() => updateSyncState(key, reset), account)

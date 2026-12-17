@@ -226,6 +226,7 @@ User Playlists:
   Repair Description: Przywróć brakujące dane filmów po zaimportowaniu playlist. Kolejność na playlistach pozostaje bez zmian.
   Remove Unavailable Videos: "Usuń niedostępne filmy"
   Remove Unavailable Videos Confirmation: "Usunąć niedostępne filmy? Znaleziono: {count}. Nie można sprawdzić: {uncertain}. Niesprawdzone filmy zostaną zachowane."
+  No Unavailable Videos Found With Unchecked Videos: "Nie znaleziono niedostępnych filmów. Nie można sprawdzić: {uncertain}."
   Add Missing Videos: "Dodaj brakujące filmy ze źródłowej playlisty"
   Source Playlist: "Źródłowa playlista"
   Save Playlist: "Zapisz playlistę"

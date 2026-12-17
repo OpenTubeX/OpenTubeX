@@ -371,6 +371,7 @@ User Playlists:
   Remove Watched Videos: Angesehene Videos entfernen
   Remove Unavailable Videos: Nicht verfügbare Videos entfernen
   Remove Unavailable Videos Confirmation: 'Nicht verfügbare Videos entfernen? Gefunden: {count}. Nicht überprüfbar: {uncertain}. Nicht überprüfte Videos bleiben erhalten.'
+  No Unavailable Videos Found With Unchecked Videos: 'Keine nicht verfügbaren Videos gefunden. Nicht überprüfbar: {uncertain}.'
   Background Tasks:
     Loading videos from {playlistName}: Videos aus {playlistName} werden geladen
     Adding missing videos to {playlistName}: Fehlende Videos werden zu {playlistName} hinzugefügt

@@ -384,6 +384,7 @@ User Playlists:
   Repair Description: Obnovte chybějící údaje o videích po importu playlistů. Pořadí v playlistech se nezmění.
   Remove Unavailable Videos: "Odstraňte nedostupná videa"
   Remove Unavailable Videos Confirmation: "Odstranit nedostupná videa? Nalezeno: {count}. Nelze zkontrolovat: {uncertain}. Nezkontrolovaná videa budou zachována."
+  No Unavailable Videos Found With Unchecked Videos: "Nebyla nalezena žádná nedostupná videa. Nelze zkontrolovat: {uncertain}."
   Add Missing Videos: "Přidat chybějící videa ze zdrojového playlistu"
   Source Playlist: "Zdrojový playlist"
   Save Playlist: "Uložit playlist"

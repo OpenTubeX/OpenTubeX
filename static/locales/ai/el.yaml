@@ -384,6 +384,7 @@ User Playlists:
   Repair Description: Επαναφέρετε τα στοιχεία βίντεο που λείπουν μετά την εισαγωγή λιστών αναπαραγωγής. Η σειρά στις λίστες παραμένει ίδια.
   Remove Unavailable Videos: "Αφαίρεση μη διαθέσιμων βίντεο"
   Remove Unavailable Videos Confirmation: "Να αφαιρεθούν τα μη διαθέσιμα βίντεο; Βρέθηκαν: {count}. Δεν ήταν δυνατός ο έλεγχος: {uncertain}. Τα βίντεο που δεν ελέγχθηκαν θα διατηρηθούν."
+  No Unavailable Videos Found With Unchecked Videos: "Δεν βρέθηκαν μη διαθέσιμα βίντεο. Δεν ήταν δυνατός ο έλεγχος: {uncertain}."
   Add Missing Videos: "Προσθήκη βίντεο που λείπουν από την αρχική λίστα αναπαραγωγής"
   Source Playlist: "Αρχική λίστα αναπαραγωγής"
   Save Playlist: "Αποθήκευση λίστας αναπαραγωγής"

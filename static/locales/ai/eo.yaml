@@ -464,6 +464,7 @@ User Playlists:
   Edit: Redakti
   Remove Unavailable Videos: Forigi nedisponeblajn videaĵojn
   Remove Unavailable Videos Confirmation: 'Ĉu forigi nedisponeblajn videaĵojn? Trovitaj: {count}. Ne kontroleblaj: {uncertain}. Nekontrolitaj videaĵoj estos konservitaj.'
+  No Unavailable Videos Found With Unchecked Videos: "Neniuj nedisponeblaj videaĵoj troviĝis. Ne kontroleblaj: {uncertain}."
   Pin to Navigation: Alpingli al navigado
   Unpin from Navigation: Malalpingli el navigado
   Pin to Top: "Fiksi supre"

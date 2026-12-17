@@ -24,20 +24,63 @@ import { historyRecord } from './import/records.js'
  *   removed or added here since is a change made here, which the account's list does not show yet.
  * @param {object} [options]
  * @param {boolean} [options.emptyMeansNone] an empty list means the account has no channels
+ * @param {PendingChannelChange[]} [options.pending] changes made here that have not reached the
+ *   account yet. The comparison neither adds
+ *   back a channel still to be unsubscribed from, nor removes one still to be subscribed to, which
+ *   would also look like the user undid the pending change.
  * @returns {{ added: T[], removedIds: string[], nextIds: string[] }} the channels to add, the saved ones
  *   to remove, and the channels the next sync compares with
  */
-export function diffAccountChannels(previousIds, remoteChannels, localIds, localIdsAtRead = localIds, { emptyMeansNone = false } = {}) {
+export function diffAccountChannels(previousIds, remoteChannels, localIds, localIdsAtRead = localIds, { emptyMeansNone = false, pending = [] } = {}) {
   const previous = previousIds === null ? null : new Set(previousIds)
+  const pendingById = new Map(pending)
   const remoteIds = new Set(remoteChannels.map(channel => channel.id))
   const misread = !emptyMeansNone && previousIds !== null && previousIds.length > 0 && remoteChannels.length === 0
   return {
-    added: remoteChannels.filter(channel => !localIds.has(channel.id) && !localIdsAtRead.has(channel.id) && !previous?.has(channel.id)),
+    added: remoteChannels.filter(channel => !localIds.has(channel.id) && !localIdsAtRead.has(channel.id) &&
+      !previous?.has(channel.id) && pendingById.get(channel.id) !== false),
     removedIds: previous === null || misread
       ? []
-      : [...previous].filter(id => !remoteIds.has(id) && localIds.has(id) && localIdsAtRead.has(id)),
+      : [...previous].filter(id => !remoteIds.has(id) && localIds.has(id) && localIdsAtRead.has(id) && pendingById.get(id) !== true),
     nextIds: misread ? previousIds : [...remoteIds]
   }
+}
+
+/**
+ * A subscription change made here that has not reached the account yet: the
+ * channel ID, and true to subscribe or false to unsubscribe. A list of them
+ * keeps the order to send them in, which an object keyed by channel ID can't
+ * for numeric IDs such as Twitch's.
+ * @typedef {[string, boolean]} PendingChannelChange
+ */
+
+/**
+ * The subscription changes made here that never reached the account, such as
+ * the rest of a bulk unsubscribe after a failed request, and that are still
+ * wanted. A channel subscribed to again here since an unsubscribe that failed,
+ * or the other way round, needs nothing sent.
+ * @param {PendingChannelChange[] | undefined} pending
+ * @param {Set<string>} localIds the channels saved in OpenTubeX now
+ * @returns {PendingChannelChange[]}
+ */
+export function pendingAccountChannelChanges(pending, localIds) {
+  return (pending ?? []).filter(([id, subscribed]) => localIds.has(id) === subscribed)
+}
+
+/**
+ * The pending changes after some channels were sent to the account or failed
+ * to reach it. The latest change made here to a channel wins, and failed ones
+ * go last, so a change the account keeps refusing can't hold up the others.
+ * @param {PendingChannelChange[] | undefined} pending
+ * @param {{ sent?: string[], failed?: string[], subscribed?: boolean }} changes
+ * @returns {PendingChannelChange[]}
+ */
+export function updatePendingAccountChannelChanges(pending, { sent = [], failed = [], subscribed = true }) {
+  const settled = new Set([...sent, ...failed])
+  return [
+    ...(pending ?? []).filter(([id]) => !settled.has(id)),
+    ...failed.map(id => /** @type {PendingChannelChange} */ ([id, subscribed])),
+  ]
 }
 
 /**

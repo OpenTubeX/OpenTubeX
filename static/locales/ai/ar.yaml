@@ -387,6 +387,7 @@ User Playlists:
   Repair Description: استعد تفاصيل الفيديو المفقودة بعد استيراد قوائم التشغيل. يبقى ترتيب قوائم التشغيل دون تغيير.
   Remove Unavailable Videos: "إزالة مقاطع الفيديو غير المتاحة"
   Remove Unavailable Videos Confirmation: "هل تريد إزالة مقاطع الفيديو غير المتوفرة؟ تم العثور على: {count}. تعذر التحقق من: {uncertain}. سيتم الاحتفاظ بمقاطع الفيديو التي لم يتم التحقق منها."
+  No Unavailable Videos Found With Unchecked Videos: "لم يتم العثور على مقاطع فيديو غير متوفرة. تعذر التحقق من: {uncertain}."
   Add Missing Videos: "إضافة الفيديوهات المفقودة من قائمة التشغيل المصدر"
   Source Playlist: "قائمة التشغيل المصدر"
   Save Playlist: "حفظ قائمة التشغيل"

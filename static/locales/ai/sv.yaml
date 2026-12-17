@@ -388,6 +388,7 @@ User Playlists:
   Repair Description: Återställ saknade videouppgifter efter import av spellistor. Spellistornas ordning ändras inte.
   Remove Unavailable Videos: "Ta bort otillgängliga videor"
   Remove Unavailable Videos Confirmation: "Ta bort otillgängliga videor? Hittade: {count}. Kunde inte kontrollera: {uncertain}. Okontrollerade videor kommer att behållas."
+  No Unavailable Videos Found With Unchecked Videos: "Inga otillgängliga videor hittades. Kunde inte kontrollera: {uncertain}."
   Add Missing Videos: "Lägg till saknade videor från den ursprungliga spellistan"
   Source Playlist: "Ursprunglig spellista"
   Save Playlist: "Spara spellista"
