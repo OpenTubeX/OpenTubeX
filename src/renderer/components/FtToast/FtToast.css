@@ -913,6 +913,28 @@
   }
 }
 
+/* The progress bar only stays below the banner where it sits on the window
+   edge. On phones and above a bottom tab bar it sits higher, behind Settings,
+   the full-window player and mobile sheets, so the banner keeps no room for it
+   there and leaves no strip of the navigation bar showing below it. */
+:root.appProgressBar.appBottomTabs:is(.appMobileSheetOpen, .appSettingsMaximized, .appPlayerFullWindow) body {
+  /* stylelint-disable-next-line length-zero-no-unit -- added to lengths inside calc() */
+  --connection-progress-inset: 0px;
+}
+
+@media (width <= 680px) {
+  :root.appProgressBar:is(.appMobileSheetOpen, .appSettingsMaximized, .appPlayerFullWindow) body {
+    /* stylelint-disable-next-line length-zero-no-unit -- added to lengths inside calc() */
+    --connection-progress-inset: 0px;
+  }
+}
+
+/* Fullscreen hides the progress bar. */
+:root :fullscreen {
+  /* stylelint-disable-next-line length-zero-no-unit -- added to lengths inside calc() */
+  --connection-progress-inset: 0px;
+}
+
 /* Fullscreen hides app headers and navigation. Keep only the toast's normal
    edge inset and the device safe area, regardless of phone/tablet layout. */
 :root :fullscreen .toast-holder[data-sonner-toaster] {
