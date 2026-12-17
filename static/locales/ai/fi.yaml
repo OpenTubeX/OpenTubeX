@@ -3595,6 +3595,7 @@ App Update:
   Updated By App: '{app} pitää OpenTubeX:n ajan tasalla.'
   Open App: Avaa {app}
   Permission Denied: Salli OpenTubeX:n asentaa tuntemattomia sovelluksia, jotta päivitys voidaan asentaa.
+  Not Enough Storage: Päivityksen lataamiseen ei ole tarpeeksi vapaata tallennustilaa.
   Download Failed: Päivitystä ei voitu ladata.
   Verification Failed: Ladattu päivitys ei läpäissyt tarkistusta, joten sitä ei asennettu.
   Install Failed: 'Android ei voinut asentaa päivitystä: {error}'

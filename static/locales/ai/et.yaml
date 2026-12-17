@@ -3493,6 +3493,7 @@ App Update:
   Updated By App: '{app} hoiab OpenTubeX-i ajakohasena.'
   Open App: Ava {app}
   Permission Denied: Uuenduse paigaldamiseks luba OpenTubeX-il tundmatuid rakendusi installida.
+  Not Enough Storage: Uuenduse allalaadimiseks pole piisavalt vaba salvestusruumi.
   Download Failed: Uuendust ei õnnestunud alla laadida.
   Verification Failed: Allalaaditud uuendus ei läbinud kontrolli, seega seda ei paigaldatud.
   Install Failed: 'Android ei saanud uuendust paigaldada: {error}'

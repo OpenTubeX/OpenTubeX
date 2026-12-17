@@ -3597,6 +3597,7 @@ App Update:
   Updated By App: '{app} a ra war-dro hizivaat OpenTubeX.'
   Open App: Digeriñ {app}
   Permission Denied: Aotreit OpenTubeX da staliañ arloadoù dianav evit staliañ an hizivadur.
+  Not Enough Storage: N'eus ket a-walc'h a lec'h dieub evit pellgargañ an hizivadur.
   Download Failed: N'haller ket pellgargañ an hizivadur.
   Verification Failed: N'eo ket bet gwiriet an hizivadur pellgarget, n'eo ket bet staliet neuze.
   Install Failed: 'N''en deus ket gallet Android staliañ an hizivadur: {error}'

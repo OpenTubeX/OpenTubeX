@@ -3604,6 +3604,7 @@ App Update:
   Updated By App: '{app} giúp OpenTubeX luôn được cập nhật.'
   Open App: Mở {app}
   Permission Denied: Cho phép OpenTubeX cài đặt ứng dụng không xác định để cài đặt bản cập nhật.
+  Not Enough Storage: Không đủ dung lượng trống để tải bản cập nhật.
   Download Failed: Không thể tải bản cập nhật.
   Verification Failed: Bản cập nhật đã tải không vượt qua kiểm tra nên chưa được cài đặt.
   Install Failed: 'Android không thể cài đặt bản cập nhật: {error}'

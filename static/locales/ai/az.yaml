@@ -3595,6 +3595,7 @@ App Update:
   Updated By App: '{app} OpenTubeX-i güncel saxlayır.'
   Open App: '{app} aç'
   Permission Denied: Yeniləməni quraşdırmaq üçün OpenTubeX-ə naməlum tətbiqləri quraşdırmağa icazə verin.
+  Not Enough Storage: Yeniləməni endirmək üçün kifayət qədər boş yaddaş yoxdur.
   Download Failed: Yeniləməni endirmək mümkün olmadı.
   Verification Failed: Endirilən yeniləmə yoxlamadan keçmədi, ona görə quraşdırılmadı.
   Install Failed: 'Android yeniləməni quraşdıra bilmədi: {error}'

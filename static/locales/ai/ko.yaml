@@ -4043,6 +4043,7 @@ App Update:
   Updated By App: '{app}에서 OpenTubeX를 최신 상태로 유지합니다.'
   Open App: '{app} 열기'
   Permission Denied: 업데이트를 설치하려면 OpenTubeX가 출처를 알 수 없는 앱을 설치하도록 허용하세요.
+  Not Enough Storage: 업데이트를 다운로드할 저장 공간이 부족합니다.
   Download Failed: 업데이트를 다운로드하지 못했습니다.
   Verification Failed: 다운로드한 업데이트가 검증을 통과하지 못해 설치되지 않았습니다.
   Install Failed: 'Android에서 업데이트를 설치하지 못했습니다: {error}'

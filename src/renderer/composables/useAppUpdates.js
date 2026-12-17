@@ -235,6 +235,7 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
       console.error('could not install the update', error)
       const message = {
         permission: t('App Update.Permission Denied'),
+        storage: t('App Update.Not Enough Storage'),
         download: t('App Update.Download Failed'),
         verification: t('App Update.Verification Failed'),
       }[error?.code] ?? t('App Update.Install Failed', { error: error?.message ?? String(error) })

@@ -3587,6 +3587,7 @@ App Update:
   Updated By App: A(z) {app} naprakészen tartja az OpenTubeX-et.
   Open App: '{app} megnyitása'
   Permission Denied: Engedélyezd az OpenTubeX-nek az ismeretlen alkalmazások telepítését a frissítés telepítéséhez.
+  Not Enough Storage: Nincs elég szabad tárhely a frissítés letöltéséhez.
   Download Failed: Nem sikerült letölteni a frissítést.
   Verification Failed: A letöltött frissítés nem ment át az ellenőrzésen, ezért nem lett telepítve.
   Install Failed: 'Az Android nem tudta telepíteni a frissítést: {error}'

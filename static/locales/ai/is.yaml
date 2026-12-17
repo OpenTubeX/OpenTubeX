@@ -3602,6 +3602,7 @@ App Update:
   Updated By App: '{app} heldur OpenTubeX uppfærðu.'
   Open App: Opna {app}
   Permission Denied: Leyfðu OpenTubeX að setja upp óþekkt forrit til að setja upp uppfærsluna.
+  Not Enough Storage: Ekki er nóg laust geymslupláss til að sækja uppfærsluna.
   Download Failed: Ekki tókst að sækja uppfærsluna.
   Verification Failed: Sótta uppfærslan stóðst ekki sannprófun og var því ekki sett upp.
   Install Failed: 'Android gat ekki sett upp uppfærsluna: {error}'

@@ -3700,6 +3700,7 @@ App Update:
   Updated By App: '{app} hält OpenTubeX auf dem neuesten Stand.'
   Open App: '{app} öffnen'
   Permission Denied: Erlaube OpenTubeX, unbekannte Apps zu installieren, um das Update zu installieren.
+  Not Enough Storage: Es ist nicht genug freier Speicher vorhanden, um das Update herunterzuladen.
   Download Failed: Das Update konnte nicht heruntergeladen werden.
   Verification Failed: Das heruntergeladene Update hat die Prüfung nicht bestanden und wurde nicht installiert.
   Install Failed: 'Android konnte das Update nicht installieren: {error}'

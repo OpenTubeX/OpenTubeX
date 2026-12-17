@@ -32,6 +32,8 @@ final class AppUpdates {
     static final String RELEASE_DOWNLOADS = "https://github.com/OpenTubeX/OpenTubeX/releases/download/";
     // The F-Droid repository's stable releases rebuilt for Nightly installations
     static final String PROMOTED_DOWNLOADS = "https://fdroid.opentubex.org/repo/";
+    // Above the 225 MiB budget of the largest APK in _scripts/android/apks.py
+    static final long MAX_APK_SIZE = 256L * 1024 * 1024;
     // App stores and updaters that install the app keep it updated themselves.
     private static final Set<String> UPDATERS = new HashSet<>(Arrays.asList(
         "org.fdroid.fdroid", "org.fdroid.basic", "com.looker.droidify", "com.machiav3lli.fdroid",
@@ -111,6 +113,10 @@ final class AppUpdates {
 
     interface ProgressListener {
         void onProgress(long downloaded, long total);
+    }
+
+    static final class StorageException extends IOException {
+        StorageException() { super("Not enough free storage for the update"); }
     }
 
     static final class CanceledException extends IOException {

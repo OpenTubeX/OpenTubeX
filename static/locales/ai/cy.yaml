@@ -3625,6 +3625,7 @@ App Update:
   Updated By App: Mae {app} yn cadw OpenTubeX yn gyfredol.
   Open App: Agor {app}
   Permission Denied: Caniatewch i OpenTubeX osod apiau anhysbys i osod y diweddariad.
+  Not Enough Storage: Does dim digon o storfa rydd i lwytho'r diweddariad i lawr.
   Download Failed: Methu llwytho'r diweddariad i lawr.
   Verification Failed: Methodd y diweddariad a lwythwyd i lawr y gwiriad, felly ni chafodd ei osod.
   Install Failed: 'Methodd Android osod y diweddariad: {error}'

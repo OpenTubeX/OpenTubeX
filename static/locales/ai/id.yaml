@@ -3602,6 +3602,7 @@ App Update:
   Updated By App: '{app} menjaga OpenTubeX tetap terbaru.'
   Open App: Buka {app}
   Permission Denied: Izinkan OpenTubeX menginstal aplikasi tidak dikenal untuk memasang pembaruan.
+  Not Enough Storage: Penyimpanan kosong tidak cukup untuk mengunduh pembaruan.
   Download Failed: Tidak dapat mengunduh pembaruan.
   Verification Failed: Pembaruan yang diunduh tidak lolos verifikasi, jadi tidak dipasang.
   Install Failed: 'Android tidak dapat memasang pembaruan: {error}'

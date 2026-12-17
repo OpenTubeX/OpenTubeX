@@ -3596,6 +3596,7 @@ App Update:
   Updated By App: '{app}(e)k OpenTubeX eguneratuta mantentzen du.'
   Open App: Ireki {app}
   Permission Denied: Baimendu OpenTubeX-i aplikazio ezezagunak instalatzea eguneraketa instalatzeko.
+  Not Enough Storage: Ez dago behar adina biltegiratze libre eguneraketa deskargatzeko.
   Download Failed: Ezin izan da eguneraketa deskargatu.
   Verification Failed: Deskargatutako eguneraketak ez du egiaztapena gainditu, eta ez da instalatu.
   Install Failed: 'Android-ek ezin izan du eguneraketa instalatu: {error}'

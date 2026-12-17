@@ -4172,6 +4172,7 @@ App Update:
   Updated By App: '{app} skrbi, da je OpenTubeX posodobljen.'
   Open App: Odpri {app}
   Permission Denied: Dovolite OpenTubeX nameščanje neznanih aplikacij, da namesti posodobitev.
+  Not Enough Storage: Za prenos posodobitve ni dovolj prostega prostora.
   Download Failed: Posodobitve ni bilo mogoče prenesti.
   Verification Failed: Prenesena posodobitev ni prestala preverjanja, zato ni bila nameščena.
   Install Failed: 'Android ni mogel namestiti posodobitve: {error}'

@@ -91,6 +91,7 @@ App Update:
   Updated By App: '{app} hou OpenTubeX op datum.'
   Open App: Maak {app} oop
   Permission Denied: Laat OpenTubeX toe om onbekende programme te installeer om die bywerking te installeer.
+  Not Enough Storage: Daar is nie genoeg vrye berging om die bywerking af te laai nie.
   Download Failed: Kon nie die bywerking aflaai nie.
   Verification Failed: Die afgelaaide bywerking het nie die verifikasie geslaag nie en is nie geïnstalleer nie.
   Install Failed: 'Android kon nie die bywerking installeer nie: {error}'

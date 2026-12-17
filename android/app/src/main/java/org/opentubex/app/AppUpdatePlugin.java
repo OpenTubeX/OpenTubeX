@@ -148,14 +148,14 @@ public final class AppUpdatePlugin extends Plugin {
     /**
      * Downloads, verifies and installs an update. Resolves once Android installed
      * it, which usually stops the app first. Rejects with the codes
-     * {@code canceled}, {@code permission}, {@code download}, {@code verification} and {@code install}.
+     * {@code canceled}, {@code permission}, {@code storage}, {@code download}, {@code verification} and {@code install}.
      */
     @PluginMethod
     public void install(PluginCall call) {
         String url = call.getString("url");
         String sha256 = AppUpdates.sha256(call.getString("digest"));
         long size = call.getData().optLong("size", 0);
-        if (!AppUpdates.isUpdateAsset(url) || sha256 == null || size <= 0) {
+        if (!AppUpdates.isUpdateAsset(url) || sha256 == null || size <= 0 || size > AppUpdates.MAX_APK_SIZE) {
             call.reject("Invalid update");
             return;
         }
@@ -234,6 +234,8 @@ public final class AppUpdatePlugin extends Plugin {
                 commit(call, apk);
             } catch (AppUpdates.CanceledException error) {
                 finish(call, null, "canceled", error.getMessage());
+            } catch (AppUpdates.StorageException error) {
+                finish(call, null, "storage", error.getMessage());
             } catch (AppUpdates.VerificationException error) {
                 finish(call, null, "verification", error.getMessage());
             } catch (IOException error) {
@@ -252,6 +254,8 @@ public final class AppUpdatePlugin extends Plugin {
         if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Cannot create " + directory);
         File apk = new File(directory, sha256 + ".apk");
         if (apk.length() == size && sha256.equals(AppUpdates.sha256(apk))) return apk;
+        // The installer session copies the download, which Android keeps on the same storage.
+        if (directory.getUsableSpace() < size * 2) throw new AppUpdates.StorageException();
         File partial = new File(directory, sha256 + ".part");
         long[] lastProgress = { 0 };
         AppUpdates.download(new URL(call.getString("url")), sha256, size, partial,
@@ -338,7 +342,8 @@ public final class AppUpdatePlugin extends Plugin {
             }
         } else if (status == PackageInstaller.STATUS_SUCCESS) {
             finish(call, session, null, null);
-        } else if (status == PackageInstaller.STATUS_FAILURE_ABORTED) {
+        } else if (status == PackageInstaller.STATUS_FAILURE_ABORTED || canceled) {
+            // Some Android versions report an abandoned session as a failure.
             finish(call, session, "canceled", "The update was canceled");
         } else {
             String message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);

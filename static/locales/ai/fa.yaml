@@ -3684,6 +3684,7 @@ App Update:
   Updated By App: '{app} برنامهٔ OpenTubeX را به‌روز نگه می‌دارد.'
   Open App: باز کردن {app}
   Permission Denied: برای نصب به‌روزرسانی، به OpenTubeX اجازهٔ نصب برنامه‌های ناشناس را بدهید.
+  Not Enough Storage: فضای ذخیره‌سازی خالی کافی برای بارگیری به‌روزرسانی وجود ندارد.
   Download Failed: بارگیری به‌روزرسانی ممکن نبود.
   Verification Failed: به‌روزرسانی بارگیری‌شده از بررسی عبور نکرد، بنابراین نصب نشد.
   Install Failed: 'Android نتوانست به‌روزرسانی را نصب کند: {error}'

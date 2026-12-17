@@ -118,7 +118,7 @@ export async function findAndroidUpdate(release) {
 
 /**
  * Downloads, verifies and installs an update. Rejects with a `code` of
- * `canceled`, `permission`, `download`, `verification` or `install`.
+ * `canceled`, `permission`, `storage`, `download`, `verification` or `install`.
  * @param {UpdateApk | PromotedUpdate} update
  * @param {(progress: { state: 'downloading' | 'installing', downloaded?: number, total?: number }) => void} onProgress
  */

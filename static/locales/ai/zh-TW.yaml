@@ -3589,6 +3589,7 @@ App Update:
   Updated By App: '{app} 會讓 OpenTubeX 保持在最新版本。'
   Open App: 開啟 {app}
   Permission Denied: 請允許 OpenTubeX 安裝不明應用程式，才能安裝更新。
+  Not Enough Storage: 可用儲存空間不足，無法下載更新。
   Download Failed: 無法下載更新。
   Verification Failed: 下載的更新未通過驗證，因此未安裝。
   Install Failed: Android 無法安裝更新：{error}
