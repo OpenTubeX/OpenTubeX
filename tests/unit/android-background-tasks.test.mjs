@@ -331,7 +331,7 @@ test('a hidden app shows notifications once it synced what other devices dismiss
   const helpers = await importHelpers()
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() })
   const settle = () => new Promise(setImmediate)
-  const notification = id => ({ feedType: 'comment-reply', id, title: 'Reply', body: '', history: true })
+  const notification = id => ({ feedType: 'comment-reply', id, title: 'Reply', body: '', mode: () => 'both' })
   /** @type {(synced?: boolean) => void} */
   let finishSync = () => {}
   let syncs = 0

@@ -36,13 +36,14 @@ function readStoredReminders() {
 /**
  * Returns the reminders that have yet to fire. The system shows the others
  * without the app, so they move to the notification history here.
+ * @param {import('../../notificationModes.js').NotificationMode} [mode] the mode they fired in
  */
-function readCapacitorReminders() {
+function readCapacitorReminders(mode = notificationMode) {
   const valid = readStoredReminders()
   const now = Date.now()
   const pending = valid.filter(record => record.startTimestamp > now)
   if (pending.length < valid.length) {
-    recordFiredReminders(valid.filter(record => record.startTimestamp <= now))
+    recordFiredReminders(valid.filter(record => record.startTimestamp <= now), mode)
     writeCapacitorReminders(pending)
   }
   return pending
@@ -56,8 +57,8 @@ function hasNotificationText(record) {
   return typeof record.notificationTitle === 'string' && typeof record.notificationBody === 'string'
 }
 
-function recordFiredReminders(records) {
-  if (!showsInAppNotifications(notificationMode)) return []
+function recordFiredReminders(records, mode = notificationMode) {
+  if (!showsInAppNotifications(mode)) return []
   const recordable = records.filter(hasNotificationText)
   const entries = capacitorNotificationHistory.add(recordable.map(record => ({
     title: record.notificationTitle,
@@ -146,6 +147,13 @@ export function applyCapacitorNotificationMode(mode) {
  */
 async function applyPausedState(mode, previous) {
   const paused = !showsSystemNotifications(mode)
+  // Turning system notifications on asks for the permission that off and in-app only never needed.
+  /** @type {boolean | undefined} */
+  let granted
+  if (!paused && !showsSystemNotifications(previous)) {
+    granted = await requestNotificationPermission()
+      .catch(error => console.error('Failed to request the notification permission', error)) === true
+  }
   // Pausing always cancels, since a resume that failed partway can leave alarms scheduled.
   if (paused || isPaused()) {
     let pending
@@ -154,8 +162,8 @@ async function applyPausedState(mode, previous) {
       pending = readStoredReminders().filter(record => record.startTimestamp > Date.now())
       writeCapacitorReminders(pending)
     } else {
-      // In-app only fires them in the app, so the expired ones move to the history.
-      pending = readCapacitorReminders()
+      // In-app only fires them in the app, so the ones that expired in it move to the history.
+      pending = readCapacitorReminders(showsInAppNotifications(previous) ? previous : mode)
     }
     try {
       if (paused) {
@@ -163,11 +171,13 @@ async function applyPausedState(mode, previous) {
         // covers alarms that are overdue but undelivered, whose records may be gone.
         const { notifications } = await LocalNotifications.getPending()
         if (notifications.length > 0) await LocalNotifications.cancel({ notifications: notifications.map(({ id }) => ({ id })) })
-      } else if (pending.length > 0 && (await LocalNotifications.checkPermissions()).display === 'granted') {
-        for (const record of pending) await scheduleSystemReminder(record)
+      } else if (pending.length > 0) {
+        granted ??= (await LocalNotifications.checkPermissions()).display === 'granted'
+        if (granted) for (const record of pending) await scheduleSystemReminder(record)
       }
-      // Saved only once the system accepted the change, so a failed one is tried again.
-      localStorage.setItem(PAUSED_STORAGE_KEY, String(paused))
+      // Saved only once the system accepted the change, so a failed one is tried again, as is
+      // one without the permission, so the next start schedules the reminders once it is granted.
+      if (paused || pending.length === 0 || granted) localStorage.setItem(PAUSED_STORAGE_KEY, String(paused))
     } catch (error) {
       console.error('Failed to update the live reminder schedule', error)
     }
@@ -176,11 +186,12 @@ async function applyPausedState(mode, previous) {
 }
 
 // While the app is visible with notifications in the app, it shows reminders
-// itself shortly before the system would, and cancels the system's. In-app
-// only schedules no system alarms, so the app follows its records instead.
+// itself shortly before the system would, and cancels the system's. For
+// reminders without a system alarm, as with in-app only, it follows its records.
 // Generous, since a busy page runs its timers late.
 const FOREGROUND_LEAD_MS = 3000
 const MAX_TIMER_DELAY_MS = 2_147_483_647
+/** @type {Map<number, { timer: ReturnType<typeof setTimeout>, at: number, notification: import('@capacitor/local-notifications').LocalNotificationSchema }>} */
 const foregroundTimers = new Map()
 /** @type {((entry: import('../../notificationHistory').NotificationHistoryEntry) => void) | null} */
 let showForegroundReminder = null
@@ -200,39 +211,55 @@ const handledAlarms = new Set()
 // alarms the system delivers late.
 async function armForegroundReminders() {
   const generation = ++armGeneration
-  for (const timer of foregroundTimers.values()) clearTimeout(timer)
+  const now = Date.now()
+  for (const { timer, at, notification } of foregroundTimers.values()) {
+    clearTimeout(timer)
+    // A due timer that has yet to run shows its reminder now, before a reminder
+    // without an alarm leaves the records below. Hidden, it stays for the bell.
+    if (at <= now) showReminderInApp(notification)
+  }
   foregroundTimers.clear()
   if (!showForegroundReminder || !showsInAppNotifications(notificationMode) || !isAppVisible()) return
-  const scheduled = showsSystemNotifications(notificationMode)
-  /** @type {import('@capacitor/local-notifications').LocalNotificationSchema[]} */
+  /** @type {{ notification: import('@capacitor/local-notifications').LocalNotificationSchema, lead: number }[]} */
   let pending
   try {
-    pending = scheduled
+    const alarms = showsSystemNotifications(notificationMode)
       ? (await LocalNotifications.getAll({ state: 'SCHEDULED' })).notifications
-      : readCapacitorReminders().map(record => ({
-          id: record.notificationId,
-          title: record.notificationTitle,
-          body: record.notificationBody,
-          schedule: { at: new Date(record.startTimestamp) },
-          extra: { videoId: record.videoId },
-        }))
+      : []
+    const alarmIds = new Set(alarms.map(({ id }) => id))
+    pending = [
+      ...alarms.map(notification => ({ notification, lead: FOREGROUND_LEAD_MS })),
+      // In-app only, or a missing permission, leaves reminders without an alarm.
+      ...readStoredReminders()
+        .filter(record => record.startTimestamp > Date.now() && !alarmIds.has(record.notificationId))
+        .map(record => ({
+          notification: {
+            id: record.notificationId,
+            title: record.notificationTitle,
+            body: record.notificationBody,
+            schedule: { at: new Date(record.startTimestamp) },
+            extra: { videoId: record.videoId },
+          },
+          lead: 0,
+        })),
+    ]
   } catch (error) {
     console.error('Failed to read scheduled reminders', error)
     return
   }
   if (generation !== armGeneration) return
-  for (const notification of pending) {
-    const at = new Date(notification.schedule?.at ?? Number.NaN).getTime()
+  for (const { notification, lead } of pending) {
+    const at = new Date(notification.schedule?.at ?? Number.NaN).getTime() - lead
     if (typeof notification.extra?.videoId !== 'string' || !Number.isFinite(at) || handledAlarms.has(notification.id)) continue
-    const delay = at - Date.now() - (scheduled ? FOREGROUND_LEAD_MS : 0)
+    const delay = at - Date.now()
     if (delay > MAX_TIMER_DELAY_MS) continue
-    foregroundTimers.set(notification.id, setTimeout(() => showReminderInApp(notification), Math.max(0, delay)))
+    foregroundTimers.set(notification.id, { timer: setTimeout(() => showReminderInApp(notification), Math.max(0, delay)), at, notification })
   }
 }
 
 /** @param {number} id */
 function clearForegroundTimer(id) {
-  clearTimeout(foregroundTimers.get(id))
+  clearTimeout(foregroundTimers.get(id)?.timer)
   foregroundTimers.delete(id)
 }
 
@@ -335,7 +362,7 @@ async function scheduleReminder(reminder) {
   }
   // Synced reminders are kept while the system schedules none, and scheduled once it does again.
   // Off and in-app only pause them even when cancelling the earlier alarms failed and left the pause unsaved.
-  const paused = isPaused() || !showsSystemNotifications(notificationMode)
+  const paused = !showsSystemNotifications(notificationMode)
   if (await started() || (!paused && !await requestNotificationPermission()) || await started()) return false
 
   const records = readCapacitorReminders()

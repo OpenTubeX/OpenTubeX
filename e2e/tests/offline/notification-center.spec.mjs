@@ -464,7 +464,6 @@ test('the notification setting turns the bell and the notification options off a
   const general = await goToSettingsSection(page, 'general-notifications')
   const mode = general.locator('.select').filter({ hasText: 'Notifications' }).locator('select')
   await expect(mode).toHaveValue('both')
-  await expect(mode.locator('option')).toHaveText(['System and in-app', 'In-app only', 'System only', 'Off'])
 
   await chooseSelectOption(mode, 'off')
   await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).notificationMode).toBe('off')

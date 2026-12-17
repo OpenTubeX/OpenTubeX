@@ -418,8 +418,7 @@ async function announce(kind, thread, commentId, title, body, likes = undefined)
   const thumbnail = thread.postAuthorId ? undefined : withThumbnail(videoId).thumbnail
 
   if (isAndroid) {
-    const mode = store.getters.getNotificationMode
-    if (!isCommentWatchingEnabled() || mode === 'off') return
+    if (!isCommentWatchingEnabled()) return
     // Android shows it like an upload, or leaves it to the visible app, which
     // adds it to the history.
     await deliverAndroidNotification({
@@ -428,8 +427,7 @@ async function announce(kind, thread, commentId, title, body, likes = undefined)
       title,
       body,
       thumbnail,
-      history: showsInAppNotifications(mode),
-      system: showsSystemNotifications(mode)
+      mode: () => store.getters.getNotificationMode
     })
     return
   }

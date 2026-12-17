@@ -3034,7 +3034,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: 将即将开始的直播和首映置于订阅动态顶部。禁用后，它们会保留在公告发布时的位置，直到开始。禁用后请刷新一次订阅动态，以获取现有预定项目的公告日期。
     Auto Refresh Interval: "OpenTubeX 在应用打开期间自动刷新订阅动态的频率。 在 Android 上，非零间隔还会在应用关闭时刷新订阅源。"
     Refresh Subscriptions While App Is Closed: "在后台刷新订阅源。在桌面端，OpenTubeX 会留在系统托盘中，直到你退出；在 Android 上，由系统决定何时刷新。"
-    Notify About New Uploads: 在此设备上为你在订阅设置中开启了通知的频道显示系统通知。OpenTubeX 会在刷新订阅时检查新内容，因此请选择自动刷新间隔。若要在应用关闭时也收到通知，请同时启用应用关闭时刷新订阅。
+    Notify About New Uploads: 在此设备上为你在订阅设置中开启了通知的频道显示通知。OpenTubeX 会在刷新订阅时检查新内容，因此请选择自动刷新间隔。若要在应用关闭时也收到通知，请同时启用应用关闭时刷新订阅。
     RSS Feeds Auto Refresh Interval: 应用打开时 OpenTubeX 自动刷新 RSS 订阅源的频率。
     Faster Subscription Refresh: "先检查每个频道的 RSS 订阅源，只加载有新上传内容的频道的视频、Shorts 和直播。自动刷新还会跳过过去 10 分钟内加载过的频道。对于没有新上传内容的频道，观看次数、已移除的视频和更改的标题每隔几小时才会更新一次，而且当 RSS 订阅源滞后时，新上传的内容可能会稍后才出现。使用 Invidious API 时不可用。"
     Show Collaborations From Other Channels: "同时显示你订阅的频道与上传这些视频的其他频道合作制作的视频。YouTube 只在频道的首页标签中列出这些视频，因此每次刷新视频最多只检查少数几个频道，新的合作视频可能需要一天或更久才会出现。只能找到那里显示的最新合作视频，有些频道不显示任何合作视频，且其发布日期为大致时间。使用 Invidious API 时不可用。"

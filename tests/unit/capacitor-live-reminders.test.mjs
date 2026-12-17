@@ -504,8 +504,12 @@ test('a reminder synced while turning notifications off failed waits for them to
 test('in-app only schedules no system alarm and shows a due reminder in the visible app', async () => {
   const calls = []
   const timers = []
+  const added = []
+  let permission = 'granted'
+  const document = { visibilityState: 'visible', addEventListener() {}, removeEventListener() {} }
   const loaded = await loadCapacitorReminder({
-    checkPermissions: async () => { calls.push(['checkPermissions']); return { display: 'granted' } },
+    checkPermissions: async () => { calls.push(['checkPermissions']); return { display: permission } },
+    requestPermissions: async () => { calls.push(['requestPermissions']); permission = 'denied'; return { display: permission } },
     registerActionTypes: async () => {},
     addListener: async () => ({ remove() {} }),
     getAll: async () => ({ notifications: [] }),
@@ -513,10 +517,13 @@ test('in-app only schedules no system alarm and shows a due reminder in the visi
     cancel: async () => {},
     schedule: async ({ notifications }) => { calls.push(['schedule', notifications[0].id]) },
   }, {
-    document: { visibilityState: 'visible', addEventListener() {}, removeEventListener() {} },
+    document,
     setTimeout: (callback, delay) => { timers.push({ callback, delay }); return timers.length },
     clearTimeout: () => {},
-    capacitorNotificationHistory: { add: entries => entries.map((entry, index) => ({ ...entry, id: String(index), read: false })), list: async () => [] },
+    capacitorNotificationHistory: {
+      add: entries => { added.push(...entries); return entries.map((entry, index) => ({ ...entry, id: String(index), read: false })) },
+      list: async () => [],
+    },
   })
   await loaded.applyCapacitorNotificationMode('inApp')
   const shown = []
@@ -533,4 +540,25 @@ test('in-app only schedules no system alarm and shows a due reminder in the visi
   assert.deepEqual(shown.map(entry => entry.path), ['/watch/premiere'])
   assert.equal(await loaded.liveReminder.get('premiere'), null)
   assert.deepEqual(calls, [])
+
+  // Turning system notifications on asks for the permission. Without it, the
+  // app still shows the reminder, and a later start schedules it once granted.
+  permission = 'prompt'
+  assert.equal(await loaded.liveReminder.schedule(reminder(START + 120_000)), true)
+  const { notificationId } = await loaded.liveReminder.get('premiere')
+  await loaded.applyCapacitorNotificationMode('both')
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(calls, [['checkPermissions'], ['requestPermissions']])
+  assert.equal(timers.at(-1).delay, 60_000)
+  permission = 'granted'
+  await loaded.applyCapacitorNotificationMode('both')
+  assert.deepEqual(calls.at(-1), ['schedule', notificationId])
+
+  // A reminder that came due while the app was hidden in in-app only reaches the bell after a switch to system only.
+  await loaded.applyCapacitorNotificationMode('inApp')
+  document.visibilityState = 'hidden'
+  added.length = 0
+  loaded.clock.now = START + 120_000
+  await loaded.applyCapacitorNotificationMode('system')
+  assert.deepEqual(added.map(entry => entry.path), ['/watch/premiere'])
 })
