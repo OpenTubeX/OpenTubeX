@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import * as fsPromises from 'node:fs/promises'
-import { mkdir, mkdtemp, readFile, rm, unlink, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, symlink, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -38,8 +38,13 @@ const replacedSubtitles = join(userData, 'replaced.en.vtt')
 await writeFile(replacedVideo, '')
 await mkdir(replacedSubtitles)
 await writeFile(join(replacedSubtitles, 'unrelated.txt'), '')
+// and a link to a file outside the download took the media file's path
+const linkedVideo = join(userData, 'linked.mp4')
+const linkTarget = join(userData, 'link-target.mp4')
+await writeFile(linkTarget, '')
+await symlink(linkTarget, linkedVideo)
 const replacedRecord = {
-  id: 405, title: 'Replaced subtitles', status: 'completed', destinations: [replacedVideo], subtitleFiles: [replacedSubtitles],
+  id: 405, title: 'Replaced files', status: 'completed', destinations: [replacedVideo, linkedVideo], subtitleFiles: [replacedSubtitles],
 }
 await writeFile(join(userData, 'downloads.json'), JSON.stringify([...oldCompletedRecords, ...failedRecords, multiFileRecord, permanentRecord, replacedRecord]))
 
@@ -109,11 +114,12 @@ test('deletes a download permanently without moving it to the trash', async () =
   assert.deepEqual(broadcasts.map(([, ids]) => ids), [[404]])
 })
 
-test('moves only files to the trash, not a folder at a recorded path', async () => {
+test('moves files and links to the trash, but not a folder at a recorded path', async () => {
   trashedPaths.length = 0
   assert.equal(await downloads.handleYtDlpRemoveDownload(event, 405), true)
 
-  assert.deepEqual(trashedPaths, [replacedVideo])
+  assert.deepEqual(trashedPaths, [replacedVideo, linkedVideo])
+  assert.equal(existsSync(linkTarget), true)
   assert.equal(existsSync(join(replacedSubtitles, 'unrelated.txt')), true)
 })
 

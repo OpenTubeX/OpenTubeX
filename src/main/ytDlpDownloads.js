@@ -2221,8 +2221,9 @@ export async function handleYtDlpRemoveDownload(event, id, permanent = false) {
     if (!existsSync(destination)) continue
     try {
       // A download saves files, so a folder that took a recorded path since, or a
-      // corrupted record, cannot make removing it trash a folder
-      if (!(await lstat(destination)).isFile()) continue
+      // corrupted record, cannot make removing it trash a folder. A link is
+      // removed itself, without what it points to.
+      if ((await lstat(destination)).isDirectory()) continue
       await (permanent ? unlink(destination) : moveToTrash(destination))
     } catch (error) {
       console.warn(permanent ? 'Could not delete download' : 'Could not move download to trash', destination, error)
