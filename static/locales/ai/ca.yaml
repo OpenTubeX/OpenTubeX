@@ -207,8 +207,8 @@ Stats:
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
   Show in full on the overview: 'Mostra sencer al resum'
-  Show in full on the overview description: 'Mostra tot el canal aquí en lloc d’una fila, sense pestanya pròpia.'
-  Show in full on the overview only section description: 'L’inici només mostra aquesta secció, així que sempre mostra tot el canal.'
+  Show in full on the overview description: 'Mostra totes les recomanacions aquí en lloc d’una fila, sense pestanya pròpia.'
+  Show in full on the overview only section description: 'L’inici només mostra aquesta secció, així que sempre mostra totes les recomanacions.'
   Overview: Resum
   Keep disabled and hide this section: "Mantén les recomanacions desactivades i amaga aquesta secció"
   Familiar description: "Prioritza vídeos no vistos de canals que ja t’agraden."

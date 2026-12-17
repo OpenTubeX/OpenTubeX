@@ -162,8 +162,8 @@ Stats:
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
   Show in full on the overview: 'Zobrazit celé v přehledu'
-  Show in full on the overview description: 'Zobrazí celý kanál zde místo jednoho řádku, bez vlastní karty.'
-  Show in full on the overview only section description: 'Domovská stránka zobrazuje jen tuto sekci, proto vždy zobrazuje celý kanál.'
+  Show in full on the overview description: 'Zobrazí zde všechna doporučení místo jednoho řádku, bez vlastní karty.'
+  Show in full on the overview only section description: 'Domovská stránka zobrazuje jen tuto sekci, proto vždy zobrazuje všechna doporučení.'
   Overview: Přehled
   Keep disabled and hide this section: "Ponechat vypnuté a skrýt tuto sekci"
   Familiar description: "Upřednostnit nezhlédnutá videa z kanálů, které už máte rádi."
