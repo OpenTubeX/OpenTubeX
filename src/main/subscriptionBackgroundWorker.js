@@ -107,7 +107,8 @@ process.parentPort.on('message', ({ data }) => {
   if (data.type === 'response') {
     const request = requests.get(data.id)
     requests.delete(data.id)
-    if (data.error) request?.reject(new Error(data.error))
+    // The status lets Shorts date lookups pause on a rate limit
+    if (data.error) request?.reject(Object.assign(new Error(data.error), data.status ? { status: data.status } : {}))
     else request?.resolve(data.text)
     return
   }

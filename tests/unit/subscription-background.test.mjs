@@ -550,6 +550,40 @@ test('Shorts date enrichment preserves known dates and validates fetched video i
   await assert.rejects(enrichShortPublicationDates([{ videoId: 'fresh' }], async () => 'var ytInitialPlayerResponse = {"videoDetails":{"videoId":"other"},"microformat":{"playerMicroformatRenderer":{"publishDate":"2026-09-14"}}}'), /publication date/)
 })
 
+test('Shorts playlist dating loads only Shorts that can be new and pauses on a rate limit', async () => {
+  // A fresh module, as the rate limit pause is shared by later lookups
+  const { enrichShortPublicationDates } = await import('../../src/renderer/helpers/api/short-publication.js?rate-limit')
+  const playerHtml = id => `var ytInitialPlayerResponse = ${JSON.stringify({ videoDetails: { videoId: id }, microformat: { playerMicroformatRenderer: { publishDate: '2026-09-14T08:00:00Z' } } })};`
+  const playlist = Array.from({ length: 100 }, (_, index) => ({ videoId: `short${index}` }))
+  let requested = []
+  const fetchHtml = async id => { requested.push(id); return playerHtml(id) }
+
+  // Without cached dates, only the RSS feed's window is loaded
+  let entries = await enrichShortPublicationDates(playlist, fetchHtml, [], { newOnly: true })
+  assert.equal(requested.length, 15)
+  assert.deepEqual(entries.map(entry => entry.videoId), playlist.slice(0, 15).map(entry => entry.videoId))
+
+  // With cached dates, only the Shorts ahead of the first cached one
+  requested = []
+  entries = await enrichShortPublicationDates(playlist, fetchHtml, [{ videoId: 'short2', published: 1 }, { videoId: 'short3', published: 1 }], { newOnly: true })
+  assert.deepEqual(requested.sort(), ['short0', 'short1'])
+  assert.deepEqual(entries.map(entry => entry.videoId), ['short0', 'short1', 'short2', 'short3'])
+
+  // A rate limit stops the lookups in flight and the ones that follow
+  requested = []
+  const aborted = []
+  await assert.rejects(enrichShortPublicationDates(playlist, async (id, signal) => {
+    requested.push(id)
+    if (id === 'short0') throw Object.assign(new Error('Watch page returned HTTP 429'), { status: 429 })
+    await new Promise((resolve, reject) => signal.addEventListener('abort', () => { aborted.push(id); reject(signal.reason) }))
+  }), { status: 429 })
+  assert.deepEqual(aborted.sort(), ['short1', 'short2'])
+  assert.equal(requested.length, 3)
+  requested = []
+  await assert.rejects(enrichShortPublicationDates(playlist, fetchHtml, [], { newOnly: true }), { status: 429 })
+  assert.deepEqual(requested, [])
+})
+
 test('utility completes missing Local Shorts dates without forwarding backend credentials', async () => {
   const { readFile } = await import('node:fs/promises')
   const vm = await import('node:vm')
@@ -557,6 +591,7 @@ test('utility completes missing Local Shorts dates without forwarding backend cr
   const { mapConcurrently } = await import('../../src/renderer/helpers/concurrent-map.js')
   const source = await readFile(new URL('../../src/renderer/helpers/api/background-feed-parser.js', import.meta.url), 'utf8')
   const context = vm.createContext({
+    AbortSignal,
     enrichShortPublicationDates,
     mapConcurrently,
     parseBackgroundFeed: () => [{ videoId: 'short', isShort: true }]

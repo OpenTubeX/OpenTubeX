@@ -372,6 +372,19 @@ test('Android waits for redirect consent, preserves 307 bodies and strips creden
   assert.ok(requests.every(options => options.disableRedirects))
 })
 
+test('a redirect to HTTP on the same host is upgraded, as YouTube sends for some Shorts watch pages', async () => {
+  const requested = []
+  const fetchNative = await loadNativeHttp(async options => {
+    requested.push(options.url)
+    return requested.length === 1
+      ? { status: 303, data: '', headers: { Location: 'http://www.youtube.com/shorts/short-id' }, url: options.url }
+      : { status: 200, data: 'ok', headers: {}, url: options.url }
+  }, null, 'capacitorHttpFetch', async () => {})
+  const response = await fetchNative('https://www.youtube.com/watch?v=short-id')
+  assert.equal(await response.text(), 'ok')
+  assert.deepEqual(requested, ['https://www.youtube.com/watch?v=short-id', 'https://www.youtube.com/shorts/short-id'])
+})
+
 test('iOS follows redirects itself, so an HTTPS request cannot be redirected to HTTP', async () => {
   const requests = []
   const ios = {

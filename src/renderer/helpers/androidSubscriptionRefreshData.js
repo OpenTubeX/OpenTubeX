@@ -29,6 +29,10 @@ export class AndroidSubscriptionRefreshIncompleteError extends Error {
   }
 }
 
+/**
+ * @returns {Promise<AndroidSubscriptionRefreshIncompleteError | null>} the
+ *  error of a skipped result, which the caller logs once for all of them
+ */
 export async function processAndroidSubscriptionRefreshChannelResult(result, reconcile, acknowledge) {
   try {
     await reconcile(result)
@@ -36,13 +40,13 @@ export async function processAndroidSubscriptionRefreshChannelResult(result, rec
     if (error instanceof AndroidSubscriptionRefreshIncompleteError) {
       // Waiting for the data would hold up every result queued after this one.
       // Skip it, and let the next closed-app refresh queue the feed again.
-      console.warn(`Skipped closed-app ${result.feedType} result for ${result.channelId}`, error)
       await acknowledge(result.id, true)
-      return
+      return error
     }
     if (!(error instanceof AndroidSubscriptionRefreshPayloadError)) throw error
   }
   await acknowledge(result.id)
+  return null
 }
 
 /**

@@ -64,7 +64,6 @@ import { waitForPlaybackStartup } from './playbackStartup'
 import { runBackgroundJob } from './background-jobs'
 import { includeAutomaticDownloadChannels, startAutomaticDownloadsForChannel } from './automaticDownloads'
 import { includeNotificationChannels, reportSubscriptionUploads } from './uploadNotifications'
-import { extractAssignedJsonObject } from './assigned-json'
 import { getInvidiousSubscriptionPremiereUpdate, getLocalSubscriptionPremiereUpdate, shouldRefreshSubscriptionPremiere } from './subscription-premieres'
 import { shouldShowProgressStartToast } from './progressPresentation'
 import { cancelAndroidSubscriptionRefresh, finishAndroidSubscriptionRefresh, isAndroidSubscriptionRefreshActive } from './androidSubscriptionRefresh'
@@ -113,7 +112,7 @@ export function holdsSubscriptionRefreshLock() {
 /**
  * Cancellation state of the refresh this renderer is running, if any.
  * `partial` refreshes only fetch some channels again, so they don't count as a refresh of the feed.
- * @type {{ cancelled: boolean, tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, refreshId: number, controller: AbortController, errors: Map<string, Map<string, string>>, unavailableChannelIds: Set<string>, removedChannelIds: Set<string>, newErrorChannelIds: Set<string>, partial: boolean, networkRecovery: ReturnType<typeof createSubscriptionNetworkRecovery> | null } | null}
+ * @type {{ cancelled: boolean, tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, refreshId: number, controller: AbortController, errors: Map<string, Map<string, string>>, unavailableChannelIds: Set<string>, removedChannelIds: Set<string>, rateLimitedChannelIds: Set<string>, newErrorChannelIds: Set<string>, partial: boolean, networkRecovery: ReturnType<typeof createSubscriptionNetworkRecovery> | null } | null}
  */
 let activeRefresh = null
 let nextRefreshId = 0
@@ -146,8 +145,6 @@ const RSS_ENRICHMENT_CONCURRENCY = 3
 const RSS_ENRICHMENT_TIMEOUT_MS = 15_000
 const COLLABORATION_CHECK_CONCURRENCY = 2
 const COLLABORATION_CHECK_TIMEOUT_MS = 30_000
-// YouTube's RSS feeds list a channel's 15 newest uploads
-const RSS_FEED_ENTRY_COUNT = 15
 
 // YouTube's feeds can be down for hours, answering every request with 404,
 // and rate limit large refreshes. After such failures, feed requests are
@@ -354,6 +351,7 @@ async function runWithSubscriptionRefreshLock(tab, profileId, refresh, { t, chan
       errors: new Map(),
       unavailableChannelIds: new Set(),
       removedChannelIds: new Set(),
+      rateLimitedChannelIds: new Set(),
       newErrorChannelIds: new Set(),
       partial: channelIds !== null,
       controller,
@@ -674,10 +672,12 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, 
       // A retry that loaded replaces the first errors, also after a cancellation
       if (retrying && fetched && (!refresh.cancelled || !messages?.size)) deferred.delete(channel.id)
       if (!refresh.cancelled) {
-        if (!retrying && messages?.size && !refresh.removedChannelIds.has(channel.id)) {
+        if (!retrying && messages?.size && !refresh.removedChannelIds.has(channel.id) &&
+          !refresh.rateLimitedChannelIds.has(channel.id)) {
           // Errors such as HTTP 404 or 500 often go away on their own, so the
           // channel only gets listed when it fails again after the others.
-          // A channel that YouTube reports as removed is listed right away.
+          // A channel that YouTube reports as removed is listed right away,
+          // and so is one that hit a rate limit, which a retry would extend.
           deferred.set(channel.id, { channel, messages, unavailable: refresh.unavailableChannelIds.has(channel.id) })
           refresh.errors.delete(channel.id)
           refresh.unavailableChannelIds.delete(channel.id)
@@ -1007,6 +1007,7 @@ function handleSubscriptionFetchError(channel, error, title, context, unavailabl
     activeRefresh.errors.get(channel.id).set(message, details.message)
     if (unavailable) activeRefresh.unavailableChannelIds.add(channel.id)
     if (unavailable === 'removed') activeRefresh.removedChannelIds.add(channel.id)
+    if (error?.status === 429) activeRefresh.rateLimitedChannelIds.add(channel.id)
   } else {
     showApiErrorToast(title, message)
   }
@@ -1156,16 +1157,16 @@ async function enrichRssVideoIfNeeded(video) {
   return applyRssPremiereVerdict(video, await fetchRssVideoUpcomingInfo(video.videoId))
 }
 
-/** Restore missing Local Shorts dates before importing native background results. */
-export function enrichSubscriptionShortDates(entries, channelId) {
-  return enrichShortPublicationDates(entries, async videoId => {
-    const response = await localApiFetch(`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`, {
-      signal: AbortSignal.timeout(RSS_ENRICHMENT_TIMEOUT_MS),
-      nativeTimeoutMs: RSS_ENRICHMENT_TIMEOUT_MS
-    })
-    checkSubscriptionFeedResponse(response)
-    return response.text()
-  }, store.getters.getShortsCache[channelId]?.videos ?? [])
+/**
+ * Restore missing Local Shorts dates before importing native background
+ * results. `newOnly` applies to the playlist, like in foreground refreshes.
+ * @param {any[]} entries
+ * @param {string} channelId
+ * @param {boolean} [newOnly]
+ */
+export function enrichSubscriptionShortDates(entries, channelId, newOnly = false) {
+  // Not part of a refresh, so cancelling one doesn't stop the import
+  return fillLocalShortDates(entries, channelId, newOnly, null)
 }
 
 /** Enrich imported RSS entries using the same cache and limits as foreground refreshes. */
@@ -1795,10 +1796,14 @@ async function getChannelVideosLocalScraper(channel, t, failedAttempts = 0) {
   }
 }
 
-/** Reject HTTP failures before trying to parse an error page as RSS. */
-function checkSubscriptionFeedResponse(response) {
+/**
+ * Reject HTTP failures before trying to parse an error page as RSS.
+ * @param {Response} response
+ * @param {string} [source] what was requested, for the error message
+ */
+function checkSubscriptionFeedResponse(response, source = 'Subscription feed') {
   if (response.status >= 400) {
-    const error = new Error(`Subscription feed returned HTTP ${response.status}`)
+    const error = new Error(`${source} returned HTTP ${response.status}`)
     error.status = response.status
     throw error
   }
@@ -2012,56 +2017,23 @@ async function getChannelShortsLocal(channel, t, failedAttempts = 0) {
 }
 
 /**
- * Shorts playlists and tabs omit publication dates, which subscriptions need
- * for sorting and New badges: undated entries can never be marked as new.
- * Cached dates are reused and the rest are loaded from watch pages. With
- * `newOnly`, only entries ahead of the first cached one are loaded, as only
- * those can become new (see reconcileFetchedSubscriptionEntries), or the RSS
- * feed's window when none is cached. Entries left undated are dropped.
+ * Dates Shorts from playlists and tabs, which omit them, like
+ * enrichShortPublicationDates describes.
  * @param {any[]} videos
  * @param {string} channelId
  * @param {boolean} [newOnly]
+ * @param {AbortSignal} [refreshSignal]
  * @returns {Promise<any[]>} The dated entries
  */
-async function fillLocalShortDates(videos, channelId, newOnly = false) {
-  const cachedDates = new Map((store.getters.getShortsCache[channelId]?.videos ?? [])
-    .filter(entry => Number.isFinite(entry.published))
-    .map(entry => [entry.videoId, entry.published]))
-  const firstCachedIndex = videos.findIndex(video => cachedDates.has(video.videoId))
-  let fetchLimit = videos.length
-  if (newOnly) {
-    fetchLimit = firstCachedIndex >= 0 ? firstCachedIndex : RSS_FEED_ENTRY_COUNT
-  }
-  // One missing date fails the channel, so stop the other lookups too.
-  const lookups = new AbortController()
-  await mapConcurrently(videos, RSS_ENRICHMENT_CONCURRENCY, async (video, index) => {
-    if (Number.isFinite(video.published)) return
-    const cached = cachedDates.get(video.videoId)
-    if (cached !== undefined) {
-      video.published = cached
-      return
-    }
-    if (index >= fetchLimit) return
-    const response = await localApiFetch(`https://www.youtube.com/watch?v=${video.videoId}`, {
-      signal: AbortSignal.any([
-        activeRefresh?.controller.signal,
-        lookups.signal,
-        AbortSignal.timeout(RSS_ENRICHMENT_TIMEOUT_MS)
-      ].filter(Boolean)),
+function fillLocalShortDates(videos, channelId, newOnly = false, refreshSignal = activeRefresh?.controller.signal) {
+  return enrichShortPublicationDates(videos, async (videoId, signal) => {
+    const response = await localApiFetch(`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`, {
+      signal: AbortSignal.any([refreshSignal, signal, AbortSignal.timeout(RSS_ENRICHMENT_TIMEOUT_MS)].filter(Boolean)),
       nativeTimeoutMs: RSS_ENRICHMENT_TIMEOUT_MS
     })
-    checkSubscriptionFeedResponse(response)
-    const player = JSON.parse(extractAssignedJsonObject(await response.text(), 'ytInitialPlayerResponse') ?? 'null')
-    const published = Date.parse(player?.microformat?.playerMicroformatRenderer?.publishDate)
-    if (player?.videoDetails?.videoId !== video.videoId || !Number.isFinite(published)) {
-      throw new Error(`Could not load the publication date for Short ${video.videoId}`)
-    }
-    video.published = published
-  }).catch(error => {
-    lookups.abort()
-    throw error
-  })
-  return videos.filter(video => Number.isFinite(video.published))
+    checkSubscriptionFeedResponse(response, 'Watch page')
+    return response.text()
+  }, store.getters.getShortsCache[channelId]?.videos ?? [], { newOnly })
 }
 
 async function getLocalShortThumbnailEntries(playlistId) {

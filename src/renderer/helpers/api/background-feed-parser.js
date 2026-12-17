@@ -46,10 +46,10 @@ export function isUnresolvedRssEntry(entry) {
 export async function parseAndEnrichBackgroundFeed(payload, feedType, channelId, instanceUrl, fetchText, signal, cachedShorts = [], language = 'en') {
   let entries = parseBackgroundFeed(payload, feedType, channelId, instanceUrl, Date.now(), language)
   if (feedType === 'shorts' && payload.backgroundFormat?.startsWith('local')) {
-    entries = await enrichShortPublicationDates(entries, videoId => {
+    entries = await enrichShortPublicationDates(entries, (videoId, lookupSignal) => {
       signal.throwIfAborted()
-      return fetchText({ url: `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}` }, signal)
-    }, cachedShorts)
+      return fetchText({ url: `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}` }, AbortSignal.any([signal, lookupSignal]))
+    }, cachedShorts, { newOnly: payload.backgroundFormat === 'localPlaylist' })
   }
   return mapConcurrently(entries, 3, async entry => {
     signal.throwIfAborted()
