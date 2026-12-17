@@ -418,9 +418,13 @@ public class SubscriptionRefreshLifecycleTest {
                     window.refreshError = null;
                     window.refreshDone = false;
                     (async () => {
+                        // Timestamps for a failure's report of a start that never resolves.
+                        window.refreshStartCalledAt = performance.now();
                         const refresh = await Capacitor.nativePromise('SubscriptionRefresh', 'start', {
                             title: 'Refreshing subscriptions', cancelLabel: 'Cancel'
                         });
+                        window.refreshStartResolvedAt = performance.now();
+                        window.refreshAcquired = refresh.acquired;
                         if (!refresh.acquired) throw new Error('Refresh not acquired');
                         window.refreshToken = refresh.token;
                         const result = await fetch('/refresh-lifecycle-response').then(r => r.json());
@@ -456,7 +460,8 @@ public class SubscriptionRefreshLifecycleTest {
                     })().catch(error => { window.refreshError = String(error); });
                     true;
                     """);
-                awaitJavascript(view.get(), "typeof window.refreshToken", "\"string\"");
+                awaitJavascript(view.get(), "typeof window.refreshToken", "\"string\"",
+                    () -> refreshStartDiagnostics(view.get(), retained.get()));
                 token = new org.json.JSONArray("[" + javascript(view.get(), "window.refreshToken") + "]").getString(0);
                 assertTrue("refresh request started", requested.await(10, TimeUnit.SECONDS));
                 assertFalse("visible refresh has no notification", hasRefreshNotification());
@@ -536,6 +541,9 @@ public class SubscriptionRefreshLifecycleTest {
                 }
             } finally {
                 response.countDown();
+                // A start that never reached the page still holds the refresh and
+                // its offscreen display, which would also fail the next check.
+                if (token == null) token = SubscriptionRefreshCoordinator.snapshot().token();
                 try {
                     if (token != null) SubscriptionRefreshWorker.finish(context, token);
                     if (retained.get() != null) {
@@ -597,6 +605,13 @@ public class SubscriptionRefreshLifecycleTest {
     }
 
     private static void awaitJavascript(WebView view, String script, String expected) throws Exception {
+        awaitJavascript(view, script, expected, null);
+    }
+
+    /** @param diagnostics adds what it reports to the failure message */
+    private static void awaitJavascript(
+        WebView view, String script, String expected, Supplier<String> diagnostics
+    ) throws Exception {
         long deadline = SystemClock.elapsedRealtime() + 10000;
         String actual;
         do {
@@ -604,7 +619,47 @@ public class SubscriptionRefreshLifecycleTest {
             if (expected.equals(actual)) return;
             Thread.sleep(25);
         } while (SystemClock.elapsedRealtime() < deadline);
-        assertEquals(expected, actual);
+        assertEquals(diagnostics == null ? null : diagnostics.get(), expected, actual);
+    }
+
+    /**
+     * Tells apart why the page never got a refresh token: it lacks the bridge,
+     * start rejected or was not acquired, the native refresh began but its
+     * result did not reach the page, or another call holds the plugin thread.
+     */
+    private static String refreshStartDiagnostics(WebView view, SubscriptionRefreshPlugin plugin) {
+        StringBuilder report = new StringBuilder("refresh start never resolved");
+        try {
+            report.append("\npage: ").append(javascript(view, """
+                JSON.stringify({
+                    url: location.href, capacitor: typeof Capacitor, error: window.refreshError,
+                    acquired: window.refreshAcquired, calledAt: window.refreshStartCalledAt,
+                    resolvedAt: window.refreshStartResolvedAt, now: performance.now(),
+                    visibility: document.visibilityState
+                })
+                """));
+        } catch (Throwable error) {
+            report.append("\npage unreadable: ").append(error);
+        }
+        report.append("\nnative: active=").append(SubscriptionRefreshCoordinator.isActive())
+            .append(" snapshot=").append(SubscriptionRefreshCoordinator.snapshot());
+        if (plugin != null) {
+            CountDownLatch ran = new CountDownLatch(1);
+            plugin.getBridge().execute(ran::countDown);
+            try {
+                report.append("\nplugin thread runs a task within 2 s: ").append(ran.await(2, TimeUnit.SECONDS));
+            } catch (InterruptedException error) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        Thread.getAllStackTraces().forEach((thread, stack) -> {
+            if (!thread.getName().equals("CapacitorPlugins")) return;
+            report.append("\nCapacitorPlugins thread ").append(thread.getState()).append(':');
+            for (StackTraceElement frame : Arrays.copyOf(stack, Math.min(stack.length, 25))) {
+                report.append("\n  at ").append(frame);
+            }
+        });
+        return report.toString();
     }
 
     @Test
