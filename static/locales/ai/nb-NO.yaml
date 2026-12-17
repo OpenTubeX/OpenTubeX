@@ -230,6 +230,7 @@ Subscriptions:
     Retry All: "Prøv alle igjen"
     Show All: "Vis alle"
     Show Fewer: "Vis færre"
+    Hide Errors: "Skjul feil"
     Hide Channel: "Skjul feil fra {channel}"
     Channel Hidden: "Feil fra {channel} er skjult. Du kan vise dem igjen i abonnementsinnstillingene for kanalen. Klikk for å angre."
   Cache Load Error: Kunne ikke laste inn de lagrede abonnementsstrømmene dine.

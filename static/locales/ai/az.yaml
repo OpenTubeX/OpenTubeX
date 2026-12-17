@@ -230,6 +230,7 @@ Subscriptions:
     Retry All: "Hamısı üçün yenidən cəhd edin"
     Show All: "Hamısını göstər"
     Show Fewer: "Daha az göstər"
+    Hide Errors: "Xətaları gizlət"
     Hide Channel: "{channel} kanalının xətalarını gizlət"
     Channel Hidden: "{channel} kanalının xətaları gizlədildi. Onları kanalın abunəlik ayarlarında yenidən göstərə bilərsiniz. Geri qaytarmaq üçün klikləyin."
   Cache Load Error: Saxlanmış abunəlik lentləriniz yüklənə bilmədi.

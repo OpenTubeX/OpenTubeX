@@ -230,6 +230,7 @@ Subscriptions:
     Retry All: "Thử lại tất cả"
     Show All: "Hiển thị tất cả"
     Show Fewer: "Hiển thị ít hơn"
+    Hide Errors: "Ẩn lỗi"
     Hide Channel: "Ẩn lỗi của {channel}"
     Channel Hidden: "Đã ẩn lỗi của {channel}. Bạn có thể hiển thị lại trong cài đặt đăng ký của kênh. Nhấp để hoàn tác."
   Cache Load Error: Không thể tải các nguồn cấp dữ liệu kênh đăng ký đã lưu của bạn.

@@ -183,6 +183,7 @@ Subscriptions:
     Retry All: "Tentar novamente todos"
     Show All: "Mostrar tudo"
     Show Fewer: "Mostrar menos"
+    Hide Errors: "Ocultar erros"
     Hide Channel: "Ocultar erros de {channel}"
     Channel Hidden: "Os erros de {channel} foram ocultados. Você pode mostrá-los novamente nas configurações de inscrição do canal. Clique para desfazer."
   Cache Load Error: Não foi possível carregar seus feeds de inscrições salvos.

@@ -260,6 +260,7 @@ Subscriptions:
     Retry All: "Bandyti dar kartą visus"
     Show All: "Rodyti visus"
     Show Fewer: "Rodyti mažiau"
+    Hide Errors: "Slėpti klaidas"
     Hide Channel: "Slėpti kanalo {channel} klaidas"
     Channel Hidden: "Kanalo {channel} klaidos paslėptos. Jas vėl galite rodyti kanalo prenumeratos nustatymuose. Spustelėkite, kad atšauktumėte."
   Cache Load Error: Nepavyko įkelti išsaugotų prenumeratų sklaidos kanalų.

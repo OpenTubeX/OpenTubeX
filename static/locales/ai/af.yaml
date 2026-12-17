@@ -274,6 +274,7 @@ Subscriptions:
     Retry All: "Probeer almal weer"
     Show All: "Wys alles"
     Show Fewer: "Wys minder"
+    Hide Errors: "Versteek foute"
     Hide Channel: "Versteek foute van {channel}"
     Channel Hidden: "Foute van {channel} is versteek. Jy kan hulle weer in die kanaal se intekeninginstellings wys. Klik om te ontdoen."
   Cache Load Error: Jou gestoorde intekeningvoere kon nie gelaai word nie.

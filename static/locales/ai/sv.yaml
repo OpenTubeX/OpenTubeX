@@ -230,6 +230,7 @@ Subscriptions:
     Retry All: "Försök igen med alla"
     Show All: "Visa alla"
     Show Fewer: "Visa färre"
+    Hide Errors: "Dölj fel"
     Hide Channel: "Dölj fel från {channel}"
     Channel Hidden: "Fel från {channel} är dolda. Du kan visa dem igen i kanalens prenumerationsinställningar. Klicka för att ångra."
   Cache Load Error: Dina sparade prenumerationsflöden kunde inte läsas in.

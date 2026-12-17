@@ -232,6 +232,7 @@ Subscriptions:
     Retry All: "Prøv alle igen"
     Show All: "Vis alle"
     Show Fewer: "Vis færre"
+    Hide Errors: "Skjul fejl"
     Hide Channel: "Skjul fejl fra {channel}"
     Channel Hidden: "Fejl fra {channel} er skjult. Du kan vise dem igen i kanalens abonnementsindstillinger. Klik for at fortryde."
   Cache Load Error: Dine gemte abonnementsfeeds kunne ikke indlæses.

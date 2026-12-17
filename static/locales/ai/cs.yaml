@@ -230,6 +230,7 @@ Subscriptions:
     Retry All: "Zkusit znovu vše"
     Show All: "Zobrazit vše"
     Show Fewer: "Zobrazit méně"
+    Hide Errors: "Skrýt chyby"
     Hide Channel: "Skrýt chyby kanálu {channel}"
     Channel Hidden: "Chyby kanálu {channel} jsou skryté. Znovu je můžete zobrazit v nastavení odběru kanálu. Kliknutím akci vrátíte zpět."
   Cache Load Error: Uložené kanály odběrů se nepodařilo načíst.

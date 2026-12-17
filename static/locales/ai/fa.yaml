@@ -248,6 +248,7 @@ Subscriptions:
     Retry All: "تلاش دوباره برای همه"
     Show All: "نمایش همه"
     Show Fewer: "نمایش کمتر"
+    Hide Errors: "پنهان کردن خطاها"
     Hide Channel: "پنهان کردن خطاهای {channel}"
     Channel Hidden: "خطاهای {channel} پنهان شدند. می‌توانید آن‌ها را دوباره در تنظیمات اشتراک کانال نمایش دهید. برای واگرد کلیک کنید."
   Cache Load Error: فیدهای اشتراک ذخیره‌شده شما بارگیری نشدند.

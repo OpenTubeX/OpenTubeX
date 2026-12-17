@@ -230,6 +230,7 @@ Subscriptions:
     Retry All: "Yritä kaikkia uudelleen"
     Show All: "Näytä kaikki"
     Show Fewer: "Näytä vähemmän"
+    Hide Errors: "Piilota virheet"
     Hide Channel: "Piilota kanavan {channel} virheet"
     Channel Hidden: "Kanavan {channel} virheet on piilotettu. Voit näyttää ne uudelleen kanavan tilausasetuksissa. Kumoa napsauttamalla."
   Cache Load Error: Tallennettuja tilaussyötteitä ei voitu ladata.

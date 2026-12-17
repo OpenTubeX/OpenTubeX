@@ -203,6 +203,7 @@ Subscriptions:
     Retry All: "Tout réessayer"
     Show All: "Tout afficher"
     Show Fewer: "Afficher moins"
+    Hide Errors: "Masquer les erreurs"
     Hide Channel: "Masquer les erreurs de {channel}"
     Channel Hidden: "Les erreurs de {channel} sont masquées. Vous pouvez les afficher à nouveau dans les paramètres d’abonnement de la chaîne. Cliquez pour annuler."
   Cache Load Error: 'Impossible de charger vos flux d''abonnements enregistrés.'

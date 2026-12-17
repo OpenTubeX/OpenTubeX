@@ -259,6 +259,7 @@ Subscriptions:
     Retry All: "Poskusi znova vse"
     Show All: "Pokaži vse"
     Show Fewer: "Pokaži manj"
+    Hide Errors: "Skrij napake"
     Hide Channel: "Skrij napake kanala {channel}"
     Channel Hidden: "Napake kanala {channel} so skrite. Znova jih lahko prikažete v nastavitvah naročnine kanala. Kliknite za razveljavitev."
   Cache Load Error: Shranjenih virov naročnin ni bilo mogoče naložiti.

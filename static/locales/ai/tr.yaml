@@ -230,6 +230,7 @@ Subscriptions:
     Retry All: "Tümü için yeniden dene"
     Show All: "Tümünü göster"
     Show Fewer: "Daha az göster"
+    Hide Errors: "Hataları gizle"
     Hide Channel: "{channel} kanalının hatalarını gizle"
     Channel Hidden: "{channel} kanalının hataları gizlendi. Bunları kanalın abonelik ayarlarında yeniden gösterebilirsiniz. Geri almak için tıklayın."
   Cache Load Error: Kaydedilmiş abonelik akışlarınız yüklenemedi.

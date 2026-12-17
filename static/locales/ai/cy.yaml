@@ -230,6 +230,7 @@ Subscriptions:
     Retry All: "Ceisio pob un eto"
     Show All: "Dangos y cyfan"
     Show Fewer: "Dangos llai"
+    Hide Errors: "Cuddio gwallau"
     Hide Channel: "Cuddio gwallau gan {channel}"
     Channel Hidden: "Mae gwallau gan {channel} wedi'u cuddio. Gallwch eu dangos eto yng ngosodiadau tanysgrifio'r sianel. Cliciwch i ddadwneud."
   Cache Load Error: 'Nid oedd modd llwytho''ch ffrydiau tanysgrifio a gadwyd.'

@@ -230,6 +230,7 @@ Subscriptions:
     Retry All: "すべて再試行"
     Show All: "すべて表示"
     Show Fewer: "表示を減らす"
+    Hide Errors: "エラーを非表示"
     Hide Channel: "{channel} のエラーを非表示"
     Channel Hidden: "{channel} のエラーを非表示にしました。チャンネルの登録設定で再表示できます。クリックすると元に戻します。"
   Cache Load Error: 保存済みの登録チャンネルのフィードを読み込めませんでした。

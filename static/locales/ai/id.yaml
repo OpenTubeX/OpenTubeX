@@ -230,6 +230,7 @@ Subscriptions:
     Retry All: "Coba lagi semua"
     Show All: "Tampilkan semua"
     Show Fewer: "Tampilkan lebih sedikit"
+    Hide Errors: "Sembunyikan galat"
     Hide Channel: "Sembunyikan galat dari {channel}"
     Channel Hidden: "Galat dari {channel} disembunyikan. Anda dapat menampilkannya lagi di pengaturan langganan saluran. Klik untuk membatalkan."
   Cache Load Error: Feed langganan tersimpan Anda tidak dapat dimuat.

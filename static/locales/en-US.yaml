@@ -396,6 +396,7 @@ Subscriptions:
     Retry All: Retry all
     Show All: Show all
     Show Fewer: Show fewer
+    Hide Errors: Hide errors
     Hide Channel: Hide errors from {channel}
     Channel Hidden: Errors from {channel} are hidden. You can show them again in the channel's subscription settings. Click to undo.
   Never show {type} from this channel in feeds again: Never show {type} from this channel in feeds again

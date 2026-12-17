@@ -195,6 +195,7 @@ Subscriptions:
     Retry All: Alle erneut versuchen
     Show All: Alle anzeigen
     Show Fewer: Weniger anzeigen
+    Hide Errors: Fehler ausblenden
     Hide Channel: Fehler von {channel} ausblenden
     Channel Hidden: Fehler von {channel} werden ausgeblendet. Du kannst sie in den Abo-Einstellungen des Kanals wieder einblenden. Klicken, um dies rückgängig zu machen.
   Never show {type} from this channel in feeds again: Nie wieder {type} von diesem Kanal in Feeds anzeigen

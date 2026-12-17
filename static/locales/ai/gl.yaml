@@ -230,6 +230,7 @@ Subscriptions:
     Retry All: "Tentar de novo todos"
     Show All: "Amosar todas"
     Show Fewer: "Amosar menos"
+    Hide Errors: "Ocultar os erros"
     Hide Channel: "Ocultar os erros de {channel}"
     Channel Hidden: "Ocultáronse os erros de {channel}. Podes volver mostralos na configuración de subscrición da canle. Fai clic para desfacer."
   Cache Load Error: Non se puideron cargar as túas fontes de subscricións gardadas.

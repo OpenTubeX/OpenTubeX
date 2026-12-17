@@ -86,21 +86,24 @@
           />
           <FtButton
             v-else
+            class="channelErrorAction"
             :label="t('User Playlists.SinglePlaylistView.Retry')"
             :aria-label="t('Subscriptions.Channel Errors.Retry Channel', { channel: row.name })"
             :icon="['fas', 'arrows-rotate']"
             :disabled="refreshInProgress"
-            :background-color="null"
-            :text-color="null"
+            theme="primary"
+            variant="tonal"
             @click="retrySubscriptionChannels([row], t)"
           />
-          <!-- For channels the user keeps on purpose, such as terminated ones that might come back -->
-          <FtIconButton
-            :title="t('Subscriptions.Channel Errors.Hide Channel', { channel: row.name })"
+          <!-- For channels the user keeps on purpose, such as terminated ones that might come back.
+               A text button, as the row's decision is the tonal button before it -->
+          <FtButton
+            class="channelErrorAction"
+            :label="t('Subscriptions.Channel Errors.Hide Errors')"
+            :aria-label="t('Subscriptions.Channel Errors.Hide Channel', { channel: row.name })"
             :icon="['fas', 'eye-slash']"
-            theme="base-no-default"
-            :size="16"
-            :padding="8"
+            theme="primary"
+            variant="text"
             @click="setChannelErrorsShown(row, false)"
           />
         </div>

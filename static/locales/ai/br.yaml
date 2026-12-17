@@ -230,6 +230,7 @@ Subscriptions:
     Retry All: "Klask en-dro an holl"
     Show All: "Diskouez pep tra"
     Show Fewer: "Diskouez nebeutoc'h"
+    Hide Errors: "Kuzhat ar fazioù"
     Hide Channel: "Kuzhat fazioù {channel}"
     Channel Hidden: "Kuzhet eo fazioù {channel}. Gallout a rit o diskouez en-dro e arventennoù koumanant ar chadenn. Klikit evit dizober."
   Cache Load Error: 'N''eus ket bet gallet kargañ ho lanvioù koumanantoù enrollet.'

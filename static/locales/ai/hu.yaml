@@ -230,6 +230,7 @@ Subscriptions:
     Retry All: "Összes újrapróbálása"
     Show All: "Összes megjelenítése"
     Show Fewer: "Kevesebb megjelenítése"
+    Hide Errors: "Hibák elrejtése"
     Hide Channel: "{channel} hibáinak elrejtése"
     Channel Hidden: "{channel} hibái el vannak rejtve. A csatorna feliratkozási beállításaiban újra megjelenítheted őket. Kattints a visszavonáshoz."
   Cache Load Error: A mentett feliratkozási hírfolyamokat nem sikerült betölteni.

@@ -230,6 +230,7 @@ Subscriptions:
     Retry All: "全部重试"
     Show All: "显示全部"
     Show Fewer: "收起"
+    Hide Errors: "隐藏错误"
     Hide Channel: "隐藏 {channel} 的错误"
     Channel Hidden: "已隐藏 {channel} 的错误。你可以在该频道的订阅设置中重新显示。点击撤销。"
   Cache Load Error: 无法加载已保存的订阅源。

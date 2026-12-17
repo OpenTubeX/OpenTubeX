@@ -230,6 +230,7 @@ Subscriptions:
     Retry All: "إعادة محاولة الكل"
     Show All: "عرض الكل"
     Show Fewer: "عرض أقل"
+    Hide Errors: "إخفاء الأخطاء"
     Hide Channel: "إخفاء أخطاء {channel}"
     Channel Hidden: "أُخفيت أخطاء {channel}. يمكنك إظهارها مجددًا في إعدادات الاشتراك الخاصة بالقناة. انقر للتراجع."
   Cache Load Error: تعذّر تحميل خلاصات الاشتراكات المحفوظة.
