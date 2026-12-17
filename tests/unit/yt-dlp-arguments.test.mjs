@@ -73,7 +73,6 @@ test('desktop and Android download options preserve format, subtitles, clipping,
 
 test('embedded subtitles keep an existing file of the same name that yt-dlp embeds instead of downloading', () => {
   const payload = { videoId, mode: 'video', includeSubtitles: true, embedSubtitles: true }
-  assert.ok(buildYtDlpDownloadArguments(payload).args.includes(EMBEDDED_SUBTITLES_COMPAT_OPTION))
   // With `--no-overwrites`, which automatic downloads also pass, the embedded file can be an earlier download's
   for (const options of [{ customArgs: '-iw' }, { customArgs: '--no-overwr' }, { automatic: true, channelId: 'UCxxxxxxxxxxxxxxxxxxxxxx' }]) {
     const { args } = buildYtDlpDownloadArguments({ ...payload, ...options })

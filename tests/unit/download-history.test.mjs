@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import * as fsPromises from 'node:fs/promises'
-import { mkdtemp, readFile, rm, unlink, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -32,7 +32,16 @@ const multiFileRecord = {
 const permanentRecord = {
   id: 404, title: 'Delete permanently', status: 'completed', destinations: [permanentFile], subtitleFiles: [permanentSubtitles],
 }
-await writeFile(join(userData, 'downloads.json'), JSON.stringify([...oldCompletedRecords, ...failedRecords, multiFileRecord, permanentRecord]))
+// A folder took the path of a subtitle file the download saved
+const replacedVideo = join(userData, 'replaced.mp4')
+const replacedSubtitles = join(userData, 'replaced.en.vtt')
+await writeFile(replacedVideo, '')
+await mkdir(replacedSubtitles)
+await writeFile(join(replacedSubtitles, 'unrelated.txt'), '')
+const replacedRecord = {
+  id: 405, title: 'Replaced subtitles', status: 'completed', destinations: [replacedVideo], subtitleFiles: [replacedSubtitles],
+}
+await writeFile(join(userData, 'downloads.json'), JSON.stringify([...oldCompletedRecords, ...failedRecords, multiFileRecord, permanentRecord, replacedRecord]))
 
 const broadcasts = []
 const trashedPaths = []
@@ -98,6 +107,14 @@ test('deletes a download permanently without moving it to the trash', async () =
   assert.equal(existsSync(permanentFile), false)
   assert.equal(existsSync(permanentSubtitles), false)
   assert.deepEqual(broadcasts.map(([, ids]) => ids), [[404]])
+})
+
+test('moves only files to the trash, not a folder at a recorded path', async () => {
+  trashedPaths.length = 0
+  assert.equal(await downloads.handleYtDlpRemoveDownload(event, 405), true)
+
+  assert.deepEqual(trashedPaths, [replacedVideo])
+  assert.equal(existsSync(join(replacedSubtitles, 'unrelated.txt')), true)
 })
 
 test('trims only the oldest failed, canceled, and skipped records from the saved history', async () => {
