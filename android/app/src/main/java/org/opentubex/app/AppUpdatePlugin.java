@@ -48,6 +48,8 @@ public final class AppUpdatePlugin extends Plugin {
     private final Object lock = new Object();
     private PluginCall installCall;
     private int sessionId = -1;
+    /** Whether the session was handed to Android, which then always reports how it ended. */
+    private boolean committed;
     private Intent pendingConfirmation;
     private volatile boolean canceled;
     private volatile HttpURLConnection connection;
@@ -70,7 +72,10 @@ public final class AppUpdatePlugin extends Plugin {
         // PackageInstaller sends the status through the app's own PendingIntent.
         ContextCompat.registerReceiver(getContext(), statusReceiver, new IntentFilter(statusAction()),
             ContextCompat.RECEIVER_NOT_EXPORTED);
-        executor.execute(this::deleteStaleDownloads);
+        executor.execute(() -> {
+            abandonStaleSessions();
+            deleteStaleDownloads();
+        });
     }
 
     @Override
@@ -197,12 +202,15 @@ public final class AppUpdatePlugin extends Plugin {
         if (current != null) current.disconnect();
         PluginCall call;
         int session;
+        boolean handedOver;
         synchronized (lock) {
             call = installCall;
             session = sessionId;
+            handedOver = committed;
         }
-        // Android can refuse to stop a session it is installing. Its status still settles the update then.
-        if (session != -1 && abandon(session)) finish(call, session, "canceled", "The update was canceled");
+        if (session == -1) return;
+        // Android may keep installing a committed session. Its status settles the update either way.
+        if (abandon(session) && !handedOver) finish(call, session, "canceled", "The update was canceled");
     }
 
     /** Abandons a session, freeing the APK copy it holds, and returns whether Android stopped it. */
@@ -291,6 +299,7 @@ public final class AppUpdatePlugin extends Plugin {
             int flags = PendingIntent.FLAG_UPDATE_CURRENT |
                 (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0);
             writer.commit(PendingIntent.getBroadcast(context, session, status, flags).getIntentSender());
+            synchronized (lock) { if (sessionId == session) committed = true; }
         } catch (IOException | RuntimeException error) {
             abandon(session);
             synchronized (lock) { if (sessionId == session) sessionId = -1; }
@@ -353,6 +362,7 @@ public final class AppUpdatePlugin extends Plugin {
             if (call == null || installCall != call || (session != null && session != sessionId)) return;
             installCall = null;
             sessionId = -1;
+            committed = false;
             pendingConfirmation = null;
         }
         connection = null;
@@ -361,6 +371,17 @@ public final class AppUpdatePlugin extends Plugin {
     }
 
     /** Deletes downloads that are installed, outdated or incomplete. */
+    /**
+     * Abandons the sessions of an earlier instance that ended before Android
+     * reported them, so a new attempt does not compete with them. Android keeps
+     * installing a session it already started.
+     */
+    private void abandonStaleSessions() {
+        for (PackageInstaller.SessionInfo session : getContext().getPackageManager().getPackageInstaller().getMySessions()) {
+            abandon(session.getSessionId());
+        }
+    }
+
     private void deleteStaleDownloads() {
         File[] files = downloads().listFiles();
         if (files == null) return;
