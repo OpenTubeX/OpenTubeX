@@ -3,7 +3,7 @@ import i18n from '../i18n/index'
 import { ERROR_TOAST_ICON, showToast } from './utils'
 import { recordNotification } from './notificationHistory'
 import { appFetch } from './appFetch'
-import { diffAccountChannels, pendingAccountChannelChanges, updatePendingAccountChannelChanges } from './youtube-sync-merge'
+import { diffAccountChannels, pendingAccountChannelChanges, updatePendingAccountChannelChanges, withPendingRemovals } from './youtube-sync-merge'
 import { getFollowedChannels, refreshPlatformFeed, requestCapacitorNotificationPermission } from './platformFeed'
 import { isPlatformEnabled } from './platformEnabled'
 import { getTwitchAccount, startTwitchAccountChecks, supportsTwitchAccount, withTwitchAccount } from './twitchAccount'
@@ -73,7 +73,8 @@ const { get: getSyncState, update: updateSyncState } = createAccountSyncState({
 /**
  * Applies the follows and unfollows on Twitch since the last sync.
  * @param {TwitchAccount} account
- * @returns {Promise<boolean>} whether channels were added
+ * @returns {Promise<{ added: boolean, pendingError: unknown }>} whether channels were added, and
+ *   the error that stopped sending the pending changes, if any
  */
 async function syncFollows(account) {
   const isTwitch = channel => channel.platform === 'twitch'
@@ -82,10 +83,10 @@ async function syncFollows(account) {
   // as one made there, and the two would stay apart.
   const pendingError = await sendPendingFollows(account, twitchIds())
   // Follows made here while Twitch answers only reach it afterwards.
-  const localIdsAtRead = twitchIds()
+  const localIdsAtRead = withPendingRemovals(twitchIds(), getSyncState(account.signInId).pendingFollows)
   const remote = await withTwitchAccount(current => fetchTwitchFollowedChannels(appFetch, current.accessToken, current.id), account)
   throwIfAccountChanged(account)
-  if (!store.getters.getTwitchAccountSyncFollows || isTwitchUnused()) return false
+  if (!store.getters.getTwitchAccountSyncFollows || isTwitchUnused()) return { added: false, pendingError }
 
   // Twitch lists every follow, so an empty list means the account follows no one.
   const { added, removedIds, nextIds } = diffAccountChannels(getSyncState(account.signInId).follows, remote, twitchIds(), localIdsAtRead, { emptyMeansNone: true })
@@ -116,8 +117,7 @@ async function syncFollows(account) {
       body: message
     })
   }
-  if (pendingError) throw pendingError
-  return added.length > 0
+  return { added: added.length > 0, pendingError }
 }
 
 /**
@@ -135,6 +135,8 @@ async function sendPendingFollows(account, localIds) {
     await updateSyncState(account.signInId, { pendingFollows: Object.fromEntries(due) })
   }
   for (const [channelId, follow] of due) {
+    // After turning sync off or signing out, the rest is no longer wanted on Twitch.
+    if (!store.getters.getTwitchAccountSyncFollows || getTwitchAccount()?.signInId !== account.signInId) return null
     try {
       await sendFollow(channelId, follow, account)
     } catch (error) {
@@ -190,7 +192,11 @@ export async function syncWithTwitch({ ifOlderThan = 0, manual = false, waitForO
         }
         return
       }
-      if (!isTwitchUnused() && Date.now() - state.syncedAt >= ifOlderThan) addedChannels = await syncFollows(account)
+      if (isTwitchUnused() || Date.now() - state.syncedAt < ifOlderThan) return
+      const { added, pendingError } = await syncFollows(account)
+      // The added channels are saved even when a pending change failed.
+      addedChannels = added
+      if (pendingError) throw pendingError
     }, manual, error => i18n.global.t('Settings.Twitch Account Settings.Sync Failed', { error }))
   }, !waitForOtherWork)
   if (addedChannels && refreshFeed) refreshPlatformFeed()

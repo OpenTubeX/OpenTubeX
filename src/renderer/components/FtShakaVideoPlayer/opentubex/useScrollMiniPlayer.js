@@ -1865,6 +1865,8 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     event.preventDefault()
     event.stopPropagation()
     stopScrollMiniPlayerBounceInPlace()
+    // A second pointer replaces a resize or drag, which must not leave its preview behind.
+    endScrollMiniPointerSession()
 
     scrollMiniPointerSession = {
       type: 'drag',
@@ -1890,6 +1892,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     event.preventDefault()
     event.stopPropagation()
     stopScrollMiniPlayerBounceInPlace()
+    endScrollMiniPointerSession()
 
     const insets = getViewportInsets()
     scrollMiniPointerSession = {

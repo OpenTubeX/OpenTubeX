@@ -220,7 +220,11 @@ export function useAbRepeat({
         return
       }
       cleanup()
-      setAbRepeatBoundary(point, getAbRepeatBoundaryAtPointer(point, endEvent.clientX, bounds, seekRange))
+      // Measured again in case the player changed size during the drag.
+      const endBounds = seekBar.getBoundingClientRect()
+      const endSeekRange = getPlayer()?.seekRange()
+      if (!endSeekRange || endBounds.width <= 0) return
+      setAbRepeatBoundary(point, getAbRepeatBoundaryAtPointer(point, endEvent.clientX, endBounds, endSeekRange))
     }
 
     abRepeatDragCleanup = cleanup

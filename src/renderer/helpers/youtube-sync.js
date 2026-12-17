@@ -23,6 +23,7 @@ import {
   restoreAfterRefusedEdit,
   unlinkYouTubePlaylist,
   updatePendingAccountChannelChanges,
+  withPendingRemovals,
   youTubeHistoryRecords
 } from './youtube-sync-merge'
 import {
@@ -277,7 +278,7 @@ async function syncSubscriptions(account) {
   // as one made there, and the two would stay apart.
   const pendingError = await sendPendingSubscriptions(account, mainChannelIds())
   // Subscriptions changed here while YouTube answers only reach it afterwards.
-  const mainIdsAtRead = mainChannelIds()
+  const mainIdsAtRead = withPendingRemovals(mainChannelIds(), getSyncState(key).pendingSubscriptions)
   const remote = await getYouTubeAccountSubscriptions(account)
   throwIfAccountChanged(account)
   if (!store.getters.getYouTubeAccountSyncSubscriptions) return
@@ -331,7 +332,12 @@ async function sendPendingSubscriptions(account, localIds) {
   if (due.length !== Object.keys(pending).length) {
     await updateSyncState(key, { pendingSubscriptions: Object.fromEntries(due) })
   }
+  const channelKey = getYouTubeChannelKey(account)
   for (const [channelId, subscribed] of due) {
+    // Each request goes to the channel in use, so after a channel switch or
+    // turning sync off, the rest would change subscriptions no longer wanted
+    // changed. The sync stops at the account check that follows.
+    if (!store.getters.getYouTubeAccountSyncSubscriptions || getYouTubeChannelKey(getCurrentYouTubeAccount()) !== channelKey) return null
     try {
       await sendSubscription(channelId, subscribed, key)
     } catch (error) {
