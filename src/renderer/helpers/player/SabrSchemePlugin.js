@@ -140,7 +140,8 @@ const ShakaError = shaka.util.Error
  * @param {SabrDebugMsgType} messageType
  */
 function debugMessageEnabled(messageType) {
-  const sabrDebugMessageTypesStr = sessionStorage.getItem('sabrDebugMessageTypes')
+  // Debug logging must never fail a request, such as where there is no session storage
+  const sabrDebugMessageTypesStr = globalThis.sessionStorage?.getItem('sabrDebugMessageTypes')
   if (typeof sabrDebugMessageTypesStr !== 'string') { return false }
   if (sabrDebugMessageTypesStr === 'ALL') { return true }
 

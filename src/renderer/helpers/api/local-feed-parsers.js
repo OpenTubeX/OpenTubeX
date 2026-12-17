@@ -821,7 +821,8 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         author: movie.author && movie.author.name !== 'N/A' ? movie.author.name : channelName,
         authorId: movie.author && movie.author.id !== 'N/A' ? movie.author.id : channelId,
         ...getAuthorVerification(movie.author),
-        lengthSeconds: isNaN(movie.duration.seconds) ? '' : movie.duration.seconds,
+        // Unlike Movie's, GridMovie's duration is a text, or null without one
+        lengthSeconds: DURATION_BADGE_REGEX.test(movie.duration?.text ?? '') ? Utils.timeToSeconds(movie.duration.text) : '',
         isUpcoming: movie.is_upcoming,
         premiereDate: movie.upcoming
       }
