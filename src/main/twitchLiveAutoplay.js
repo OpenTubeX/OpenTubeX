@@ -16,8 +16,8 @@ import { writeFileAtomic } from './writeFileAtomic.js'
  *   getState: (tabId: string, streamId: string) => AutoplayTabState,
  *   close: (tabId: string) => Promise<boolean> | boolean
  * }} AutoplayTabs `open` resolves with the ID of the background tab that plays
- *   the stream. `close` resolves with false when the user opened the tab meanwhile,
- *   which left it to them.
+ *   the stream. `close` resolves with false when the user closed or opened the
+ *   tab meanwhile, which counts like closing or opening it before.
  */
 
 /**

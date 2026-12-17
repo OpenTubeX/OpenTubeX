@@ -651,6 +651,17 @@ function runApp() {
   const getAutoplayChannels = configuration => configuration.channels.filter(channel => channel.autoplay)
   /** @type {Map<string, BrowserWindow>} The window of each tab that plays a stream on its own */
   const autoplayWindows = new Map()
+  /**
+   * The tab, not its copy in the window it moves to, which closing ignores
+   * @param {string} tabId
+   */
+  const findAutoplayTab = tabId => {
+    for (const manager of TabManager.getAll()) {
+      const tab = manager.tabs.get(tabId)
+      if (tab && tab.isTransferStaged !== true) return { manager, tab }
+    }
+    return null
+  }
   const twitchLiveAutoplay = createTwitchLiveAutoplay({
     file: path.join(userDataPath, 'twitch-live-autoplay.json'),
     tabs: {
@@ -673,9 +684,8 @@ function runApp() {
         return tab?.id ?? null
       },
       getState(tabId, streamId) {
-        const manager = TabManager.getManagerForTabId(tabId)
-        const tab = manager?.tabs.get(tabId)
-        if (!tab) {
+        const { manager, tab } = findAutoplayTab(tabId) ?? {}
+        if (!manager || !tab) {
           // Kept while the window stays, as notifications look the tab up too
           const closedWindow = autoplayWindows.get(tabId)
           if (closedWindow && !closedWindow.isDestroyed()) return 'closed'
@@ -693,19 +703,20 @@ function runApp() {
         return [...TabManager.getAll()].some(manager => [...manager.tabs.values()].some(opensStream)) ? 'redundant' : 'playing'
       },
       async close(tabId) {
-        const manager = TabManager.getManagerForTabId(tabId)
         autoplayWindows.delete(tabId)
-        if (!manager) return true
+        let found = findAutoplayTab(tabId)
+        if (!found) return true
         // The window stays, with its landing page in place of the stream
-        if (manager.tabs.size === 1) {
+        if (found.manager.tabs.size === 1) {
+          const { manager } = found
           const route = await manager.getLandingRoute()
-          // The user may have opened it meanwhile, which made it theirs
-          const tab = manager.tabs.get(tabId)
-          if (!tab) return true
-          if (!isLiveAutoplayTab(tab)) return false
-          manager.createTab({ route, makeActive: true })
+          // The user may have closed or opened it meanwhile, unlike when its window closed
+          found = findAutoplayTab(tabId)
+          if (!found) return manager.browserWindow.isDestroyed()
+          if (!isLiveAutoplayTab(found.tab)) return false
+          if (found.manager.tabs.size === 1) found.manager.createTab({ route, makeActive: true })
         }
-        await manager.closeTabs([tabId])
+        await found.manager.closeTabs([tabId])
         return true
       }
     }
