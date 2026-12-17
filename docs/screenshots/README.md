@@ -50,8 +50,9 @@ converts them to WebP and pushes them to the website, which then redeploys.
 
 YouTube blocks GitHub-hosted runners, so the theme discussion previews replay a
 recording of the same scenes from `e2e/fixtures/theme-previews/` and
-`e2e/fixtures/innertube/capture/`. Re-record it after changing the channel,
-video, or timestamp, or to refresh the content. Put any exported custom theme in
+`e2e/fixtures/innertube/capture/`. It only holds the images the scenes showed,
+so re-record it after changing the channel, video, or timestamp, or the scenes'
+layout, such as how many videos fit in the feed, or to refresh the content. Put any exported custom theme in
 a directory as `theme.json`, pack the app, and run:
 
 ```sh

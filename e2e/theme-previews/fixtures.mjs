@@ -18,8 +18,13 @@ const IMAGE_URL = /^https:\/\/(?:(?:i\d*\.ytimg\.com|yt\d\.ggpht\.com|yt\d\.goog
 // Thumbnails are displayed up to about 300 CSS pixels wide.
 const MAX_IMAGE_WIDTH = 480
 
+// Thumbnails can load any resolution of a video's image, such as a srcset's
+// smaller candidate, so every resolution replays the recorded image.
+const THUMBNAIL_RESOLUTION = /(\/vi(?:_webp)?\/[^/?]+\/)(?:maxres|sd|hq|mq)default(\.(?:jpg|webp))(?:\?.*)?$/
+
 function imageKey(url) {
-  return crypto.createHash('sha1').update(url).digest('hex').slice(0, 12)
+  const key = url.replace(THUMBNAIL_RESOLUTION, '$1maxresdefault$2')
+  return crypto.createHash('sha1').update(key).digest('hex').slice(0, 12)
 }
 
 /**
