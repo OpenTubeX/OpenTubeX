@@ -2375,8 +2375,7 @@ export default defineComponent({
     getShortsVideoInformation(videoId, backend = this.backendPreference, reloadPlaybackContext = undefined) {
       const useYtDlp = this.isYtDlpPlaybackRequested()
       const key = this.getShortsExtractionKey(videoId, backend)
-      if (reloadPlaybackContext) this.shortsPlaybackCache.delete(key)
-      return this.shortsPlaybackCache.get(key, () => {
+      const load = () => {
         if (usesInvidiousApi(backend)) {
           return invidiousGetVideoInformation(videoId).then(result => {
             if (result.error) throw new Error(result.error)
@@ -2396,12 +2395,23 @@ export default defineComponent({
           // Only the Short that starts prefetches its media
           startTime: videoId === this.videoId ? this.getFeedShortStartTime(videoId) : undefined,
         }).then(result => {
-          if (result.watchPageIpBlocked || result.info?.playability_status?.status !== 'OK') {
+          if (!reloadPlaybackContext && (result.watchPageIpBlocked || result.info?.playability_status?.status !== 'OK')) {
             // Recovery and opening a preloaded failure require fresh metadata.
             this.shortsPlaybackCache.delete(key)
           }
           return result
         })
+      }
+      if (!reloadPlaybackContext) return this.shortsPlaybackCache.get(key, load)
+
+      // A reload waits for YouTube. Until it answers, opening the Short starts its own
+      // request, which can fall back, instead of waiting for the reload's.
+      this.shortsPlaybackCache.delete(key)
+      return Promise.resolve().then(load).then(result => {
+        if (!result.watchPageIpBlocked && result.info?.playability_status?.status === 'OK') {
+          this.shortsPlaybackCache.set(key, result)
+        }
+        return result
       })
     },
     /**

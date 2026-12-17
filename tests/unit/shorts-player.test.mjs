@@ -99,6 +99,41 @@ test('a SABR reload refreshes cached Shorts metadata with the server context', a
   assert.equal(requests.length, 3)
 })
 
+test('opening a Short while its playback reload waits for YouTube does not wait for that reload', async () => {
+  const requests = []
+  let finishReload
+  const failOver = new AbortController().signal
+  const methods = vm.runInNewContext(`({${extractionSource}})`, {
+    process: { env: {} },
+    usesInvidiousApi,
+    localFallbackSignal: () => failOver,
+    getLocalVideoInfo: (_id, options) => {
+      requests.push(options)
+      const result = { info: { playability_status: { status: 'OK' } }, call: requests.length }
+      return options.reloadPlaybackContext ? new Promise(resolve => { finishReload = () => resolve(result) }) : Promise.resolve(result)
+    },
+  })
+  const watch = {
+    ...methods,
+    backendPreference: 'local',
+    backendFallback: true,
+    isYtDlpPlaybackRequested: () => false,
+    shortsPlaybackCache: new ShortsPlaybackCache(),
+    $store: { getters: { getBuiltInStreams: 'auto' } },
+  }
+  const reload = watch.getShortsVideoInformation('short', 'local', { reloadPlaybackParams: { token: 'reload-token' } })
+  await new Promise(setImmediate)
+  const opened = await watch.getShortsVideoInformation('short')
+  assert.equal(opened.call, 2)
+  assert.equal(requests[0].signal, undefined)
+  assert.equal(requests[1].signal, failOver)
+  finishReload()
+  const reloaded = await reload
+  // The reload's answer replaces the cached one, as it carries the server's playback context
+  assert.equal(await watch.getShortsVideoInformation('short'), reloaded)
+  assert.equal(requests.length, 2)
+})
+
 for (const failure of [
   { status: 'OK', watchPageIpBlocked: true },
 ]) {
