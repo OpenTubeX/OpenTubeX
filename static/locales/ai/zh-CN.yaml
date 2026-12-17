@@ -3580,6 +3580,17 @@ Yattee Server:
 Yattee Fallback Warning: 此请求绕过了你配置的 Yattee 服务器，直接连接到 YouTube，从而暴露你的 IP 地址。
 Update With Package Manager: '使用 {packageManager} 更新：'
 Update Command Copied: '已复制更新命令'
+App Update:
+  Update: 更新
+  Downloading: 正在下载更新… {percent}%
+  Installing: 正在安装更新。Android 安装期间 OpenTubeX 会关闭。
+  Updated By App: '{app} 会让 OpenTubeX 保持最新。'
+  Open App: 打开 {app}
+  Permission Denied: 请允许 OpenTubeX 安装未知应用，以便安装更新。
+  Not Enough Storage: 可用存储空间不足，无法下载更新。
+  Download Failed: 无法下载更新。
+  Verification Failed: 下载的更新未通过验证，因此未安装。
+  Install Failed: Android 无法安装更新：{error}
 Intel Build on Apple Silicon: '你正在搭载 Apple 芯片的 Mac 上使用 Intel 版本，因此应用运行较慢。请改为安装 Apple 芯片版本。'
 Download for Apple Silicon: '下载 Apple 芯片版本'
 x64 Build on Windows on Arm: '你正在搭载 Arm 处理器的 Windows 电脑上使用 x64 版本，因此应用运行较慢。请改为安装 Arm64 版本。'

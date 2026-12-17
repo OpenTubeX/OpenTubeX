@@ -3645,6 +3645,17 @@ Yattee Server:
 Yattee Fallback Warning: இந்தக் கோரிக்கை நீங்கள் கட்டமைத்த Yattee சேவையகத்தைத் தவிர்த்து நேரடியாக YouTube உடன் இணைகிறது. இதனால் உங்கள் IP முகவரி வெளிப்படும்.
 Update With Package Manager: '{packageManager} மூலம் புதுப்பிக்கவும்:'
 Update Command Copied: 'புதுப்பிப்புக் கட்டளை நகலெடுக்கப்பட்டது'
+App Update:
+  Update: புதுப்பி
+  Downloading: புதுப்பிப்பு பதிவிறக்கப்படுகிறது… {percent}%
+  Installing: புதுப்பிப்பு நிறுவப்படுகிறது. Android அதை நிறுவும்போது OpenTubeX மூடப்படும்.
+  Updated By App: '{app} OpenTubeX-ஐப் புதுப்பித்த நிலையில் வைத்திருக்கிறது.'
+  Open App: '{app}-ஐத் திற'
+  Permission Denied: புதுப்பிப்பை நிறுவ, தெரியாத ஆப்ஸை நிறுவ OpenTubeX-க்கு அனுமதி அளிக்கவும்.
+  Not Enough Storage: புதுப்பிப்பைப் பதிவிறக்க போதுமான காலி சேமிப்பிடம் இல்லை.
+  Download Failed: புதுப்பிப்பைப் பதிவிறக்க முடியவில்லை.
+  Verification Failed: பதிவிறக்கிய புதுப்பிப்பு சரிபார்ப்பில் தோல்வியடைந்ததால் நிறுவப்படவில்லை.
+  Install Failed: 'Android-ஆல் புதுப்பிப்பை நிறுவ முடியவில்லை: {error}'
 Intel Build on Apple Silicon: 'Apple silicon உள்ள Mac-இல் Intel பதிப்பைப் பயன்படுத்துகிறீர்கள், அதனால் செயலி மெதுவாக இயங்குகிறது. அதற்குப் பதிலாக Apple silicon பதிப்பை நிறுவவும்.'
 Download for Apple Silicon: 'Apple silicon-க்குப் பதிவிறக்கு'
 x64 Build on Windows on Arm: 'Arm செயலி உள்ள Windows கணினியில் x64 பதிப்பைப் பயன்படுத்துகிறீர்கள், அதனால் செயலி மெதுவாக இயங்குகிறது. அதற்குப் பதிலாக Arm64 பதிப்பை நிறுவவும்.'

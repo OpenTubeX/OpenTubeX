@@ -556,6 +556,16 @@
   text-align: center;
 }
 
+.changeLogUpdateProgress {
+  align-self: stretch;
+  margin-block-end: 16px;
+  text-align: center;
+}
+
+.changeLogUpdateProgress p {
+  margin-block: 8px 0;
+}
+
 .changeLogUpdateCommand code {
   display: block;
   margin-block-start: 8px;

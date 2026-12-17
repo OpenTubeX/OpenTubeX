@@ -3580,6 +3580,17 @@ Yattee Server:
 Yattee Fallback Warning: Questa richiesta aggira il server Yattee configurato e si connette direttamente a YouTube, esponendo il tuo indirizzo IP.
 Update With Package Manager: 'Aggiorna con {packageManager}:'
 Update Command Copied: 'Comando di aggiornamento copiato'
+App Update:
+  Update: Aggiorna
+  Downloading: Download dell'aggiornamento… {percent}%
+  Installing: Installazione dell'aggiornamento. OpenTubeX si chiude mentre Android lo installa.
+  Updated By App: '{app} mantiene OpenTubeX aggiornato.'
+  Open App: Apri {app}
+  Permission Denied: Consenti a OpenTubeX di installare app sconosciute per installare l'aggiornamento.
+  Not Enough Storage: Non c'è abbastanza spazio libero per scaricare l'aggiornamento.
+  Download Failed: Impossibile scaricare l'aggiornamento.
+  Verification Failed: L'aggiornamento scaricato non ha superato la verifica, quindi non è stato installato.
+  Install Failed: 'Android non è riuscito a installare l''aggiornamento: {error}'
 Intel Build on Apple Silicon: 'Stai usando la versione Intel su un Mac con Apple silicon, quindi l’app è più lenta. Installa invece la versione per Apple silicon.'
 Download for Apple Silicon: 'Scarica per Apple silicon'
 x64 Build on Windows on Arm: 'Stai usando la versione x64 su un PC Windows con processore Arm, quindi l’app è più lenta. Installa invece la versione Arm64.'

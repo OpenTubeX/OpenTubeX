@@ -84,6 +84,17 @@ Dismiss: Maak toe
 Update to {version}: Werk by na {version}
 Update With Package Manager: 'Werk by met {packageManager}:'
 Update Command Copied: Bywerkopdrag gekopieer
+App Update:
+  Update: Werk by
+  Downloading: Laai die bywerking af… {percent}%
+  Installing: Installeer die bywerking. OpenTubeX maak toe terwyl Android dit installeer.
+  Updated By App: '{app} hou OpenTubeX op datum.'
+  Open App: Maak {app} oop
+  Permission Denied: Laat OpenTubeX toe om onbekende programme te installeer om die bywerking te installeer.
+  Not Enough Storage: Daar is nie genoeg vrye berging om die bywerking af te laai nie.
+  Download Failed: Kon nie die bywerking aflaai nie.
+  Verification Failed: Die afgelaaide bywerking het nie die verifikasie geslaag nie en is nie geïnstalleer nie.
+  Install Failed: 'Android kon nie die bywerking installeer nie: {error}'
 Intel Build on Apple Silicon: 'Jy gebruik die Intel-weergawe op ’n Mac met Apple silicon, dus loop die toep stadiger. Installeer eerder die Apple silicon-weergawe.'
 Download for Apple Silicon: 'Laai af vir Apple silicon'
 x64 Build on Windows on Arm: 'Jy gebruik die x64-weergawe op ’n Windows-rekenaar met ’n Arm-verwerker, dus loop die toep stadiger. Installeer eerder die Arm64-weergawe.'

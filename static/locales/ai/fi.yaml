@@ -3589,6 +3589,17 @@ Yattee Server:
 Yattee Fallback Warning: Tämä pyyntö ohittaa määrittämäsi Yattee-palvelimen ja muodostaa yhteyden suoraan YouTubeen paljastaen IP-osoitteesi.
 Update With Package Manager: 'Päivitä käyttäen {packageManager}:'
 Update Command Copied: 'Päivityskomento kopioitu'
+App Update:
+  Update: Päivitä
+  Downloading: Ladataan päivitystä… {percent} %
+  Installing: Asennetaan päivitystä. OpenTubeX sulkeutuu, kun Android asentaa sen.
+  Updated By App: '{app} pitää OpenTubeX:n ajan tasalla.'
+  Open App: Avaa {app}
+  Permission Denied: Salli OpenTubeX:n asentaa tuntemattomia sovelluksia, jotta päivitys voidaan asentaa.
+  Not Enough Storage: Päivityksen lataamiseen ei ole tarpeeksi vapaata tallennustilaa.
+  Download Failed: Päivitystä ei voitu ladata.
+  Verification Failed: Ladattu päivitys ei läpäissyt tarkistusta, joten sitä ei asennettu.
+  Install Failed: 'Android ei voinut asentaa päivitystä: {error}'
 Intel Build on Apple Silicon: 'Käytät Intel-versiota Macissa, jossa on Apple silicon, joten sovellus toimii hitaammin. Asenna sen sijaan Apple silicon -versio.'
 Download for Apple Silicon: 'Lataa Apple siliconille'
 x64 Build on Windows on Arm: 'Käytät x64-versiota Windows-tietokoneessa, jossa on Arm-suoritin, joten sovellus toimii hitaammin. Asenna sen sijaan Arm64-versio.'
