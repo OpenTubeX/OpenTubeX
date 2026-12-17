@@ -151,7 +151,8 @@ export async function fetchBackgroundSubscriptionChannel(configuration, feedType
     } catch (error) {
       // Like foreground refreshes, other sources can't load a channel that YouTube reports as gone
       if (error.channelUnavailable) throw error
-      lastError = error
+      // A rate limit stays the reason, so the scheduler doesn't retry the channel
+      if (lastError?.status !== 429) lastError = error
       if (error.verifiedTopicChannel) topicChannelWithoutVideosTab = true
       if (plan.format === 'local' && OPTIONAL_TAB_PATHS[feedType] && error.message === 'HTTP 404') {
         try {

@@ -633,6 +633,7 @@ test('utility completes missing Local Shorts dates without forwarding backend cr
     return `var ytInitialPlayerResponse = {"videoDetails":{"videoId":"${videoId}"},"microformat":{"playerMicroformatRenderer":{"publishDate":"2026-09-14"}}};`
   }, new AbortController().signal)
   assert.equal(dated.length, 20)
+  assert.ok(dated.every(entry => entry.published === Date.parse('2026-09-14')))
 })
 
 test('a disabled configuration stops due work before its persistence finishes', async () => {
