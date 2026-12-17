@@ -9,6 +9,8 @@ import { getInvidiousChannelVideos, getInvidiousSearchResults, getInvidiousRelat
 import { isVideoHiddenByPreferences } from '../helpers/subscriptions'
 import { getUpcomingPremiereTimestamp } from '../helpers/subscription-entries'
 import { isMusicVideo } from '../helpers/player/musicMediaType'
+import { findLiveMusic } from '../helpers/liveMusic'
+import { loadVideoCategory } from '../helpers/videoCategory'
 import { keepComputedLinked } from '../helpers/keepComputedLinked'
 import { getSavedVideoIds } from '../helpers/playlist-video-counts'
 import { useIncognitoTab, useTabContext } from '../tabs/TabContext'
@@ -24,8 +26,10 @@ function recommendationExploration() {
 // learning record, or another saved copy of the same video keeps.
 const savedMusicIds = computed(() => new Set(store.getters.getAllPlaylists
   .flatMap(playlist => playlist.videos.filter(isMusicVideo).map(video => video.videoId))))
+// Live streams that are music, which lists do not mark.
+const liveMusicIds = shallowRef(new Set())
 function isHiddenMusic(video) {
-  return store.getters.getHideMusicInRecommendations && (isMusicVideo(video) ||
+  return store.getters.getHideMusicInRecommendations && (isMusicVideo(video) || liveMusicIds.value.has(video.videoId) ||
     isMusicVideo(store.getters.getHistoryCacheById[video.videoId]) ||
     isMusicVideo(store.state.recommendations.recommendationRecords[video.videoId]) ||
     savedMusicIds.value.has(video.videoId))
@@ -221,9 +225,24 @@ export function useHomeRecommendations(visible) {
     // Saved cards and videos hidden from their menu stay in place without a
     // slot or diversity share, so unsaving or showing them again restores them.
     kept = kept.filter(video => isShownUnlessSaved(video) && !store.getters.getHistoryCacheById[video.videoId])
-    const result = await rankRecommendationCandidatesAsync(candidates.filter(video => isShown(video) &&
-      !store.getters.getHistoryCacheById[video.videoId]), learned, { limit, exploration: exploration.value, kept: kept.filter(isShown) }, isCancelled)
-    if (!result || isCancelled()) return
+    let result
+    // Only the cards a ranking would show have their live streams looked up,
+    // instead of every candidate. Ranking again fills the slots of live music.
+    for (let pass = 0; ; pass++) {
+      result = await rankRecommendationCandidatesAsync(candidates.filter(video => isShown(video) &&
+        !store.getters.getHistoryCacheById[video.videoId]), learned, { limit, exploration: exploration.value, kept: kept.filter(isShown) }, isCancelled)
+      if (!result || isCancelled()) return
+      if (!store.getters.getHideMusicInRecommendations) break
+      const found = await findLiveMusic(result.map(item => item.video), loadVideoCategory)
+      if (isCancelled()) return
+      if (found.size === 0) break
+      liveMusicIds.value = new Set([...liveMusicIds.value, ...found])
+      // The last pass leaves the slots of its live music empty instead of ranking unchecked cards.
+      if (pass === 2) {
+        result = result.filter(item => !found.has(item.video.videoId))
+        break
+      }
+    }
     // History can change while ranking yields to the event loop.
     ranked.value = [...kept, ...result.map(item => ({ ...item.video, recommendationReason: item.reason }))]
       .filter(video => !store.getters.getHistoryCacheById[video.videoId])
