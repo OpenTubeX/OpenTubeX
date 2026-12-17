@@ -702,10 +702,10 @@ export async function refreshPlatformFeed() {
 /**
  * Loads the channels whose items a refresh removed while it loaded them, once
  * no refresh runs. They are followed again, or still, when their unfollow
- * couldn't be saved. The refresh doesn't count as their attempt, as it loaded
- * an earlier follow, but the refreshes that run meanwhile do. Those of other
- * windows may have started while they weren't followed. A cancel in any window
- * after the refresh started skips the load.
+ * couldn't be saved. Only the refreshes that start once it ended count as
+ * their attempt. The refresh and the ones that ran with it loaded an earlier
+ * follow, or started while they weren't followed. A cancel in any window after
+ * the refresh started skips the load.
  * @param {ReturnType<typeof crossWindowRefresh.start>} refresh the refresh that ended
  * @param {string[]} keys
  */

@@ -60,11 +60,13 @@ export function createCrossWindowRefresh(name) {
   const refreshingHere = shallowRef(false)
   /** When this or another window last canceled the refreshes, as far as this one knows */
   const lastCancel = shallowRef(0)
-  /** Releases the lock that marks the last canceled refresh of this window */
+  /** Releases the lock that marks the newest cancel this window marked */
   let releaseCancelMark = () => {}
+  /** When the cancel was that this window marked last, and once its lock is held */
+  let marked = { at: 0, held: Promise.resolve() }
   /** The locks that other windows hold while they refresh */
   const otherWindowRefreshes = shallowRef(/** @type {ReadonlySet<string>} */ (new Set()))
-  /** @typedef {{ controller: AbortController, lockName: string | null, locked: Promise<void>, canceledAt: number | null }} Run */
+  /** @typedef {{ controller: AbortController, lockName: string | null, locked: Promise<void>, startedAt: number, canceledAt: number | null }} Run */
   /** @type {Run | null} */
   let active = null
   /** @type {BroadcastChannel | null} */
@@ -77,18 +79,22 @@ export function createCrossWindowRefresh(name) {
   const attemptedByRefresh = new Map()
   let localRefreshes = 0
   /**
-   * What the refreshes load that run while checks wait for them, one set for each check
-   * @type {Set<Set<string>>}
+   * What the refreshes load that run while checks wait for them, one set for
+   * each check, with the time after which they have to start to count, if any
+   * @type {Map<Set<string>, number | null>}
    */
-  const attemptedWhileWaiting = new Set()
+  const attemptedWhileWaiting = new Map()
 
   /**
    * @param {string} refresh
    * @param {string[]} keys
+   * @param {number} startedAt
    */
-  function recordAttempt(refresh, keys) {
+  function recordAttempt(refresh, keys, startedAt) {
     attemptedByRefresh.set(refresh, keys)
-    for (const attempted of attemptedWhileWaiting) keys.forEach(key => attempted.add(key))
+    for (const [attempted, after] of attemptedWhileWaiting) {
+      if (after === null || startedAt > after) keys.forEach(key => attempted.add(key))
+    }
   }
 
   /** A time that the windows can compare */
@@ -101,7 +107,7 @@ export function createCrossWindowRefresh(name) {
    * @param {number} at when a window canceled it
    */
   function cancelRun(run, at) {
-    run.canceledAt = at
+    run.canceledAt = Math.max(run.canceledAt ?? 0, at)
     run.controller.abort()
   }
 
@@ -114,15 +120,26 @@ export function createCrossWindowRefresh(name) {
    * @param {() => void} [then]
    */
   function markCanceled(at, then = () => {}) {
-    // A check that an older cancel skips skips for the newest one too
+    // A check that an older cancel skips skips for the newest one too, so
+    // only that one stays marked
+    if (at <= marked.at) {
+      marked.held.then(then)
+      return
+    }
     const releasePrevious = releaseCancelMark
-    const held = new Promise((resolve) => { releaseCancelMark = () => resolve(undefined) })
-    // Shared, as the canceling and the canceled window mark the same cancel
-    navigator.locks.request(cancelMarkPrefix + at, { mode: 'shared' }, () => {
-      releasePrevious()
-      then()
-      return held
-    })
+    const released = new Promise((resolve) => { releaseCancelMark = () => resolve(undefined) })
+    marked = {
+      at,
+      held: new Promise((resolve) => {
+        // Shared, as the canceling and the canceled window mark the same cancel
+        navigator.locks.request(cancelMarkPrefix + at, { mode: 'shared' }, () => {
+          releasePrevious()
+          resolve(undefined)
+          return released
+        })
+      })
+    }
+    marked.held.then(then)
   }
 
   /** @param {string} lockName */
@@ -143,14 +160,19 @@ export function createCrossWindowRefresh(name) {
         trackOtherWindowRefresh(data.lockName)
       }
       if (data?.type === 'attempted' && typeof data.lockName === 'string' && data.lockName.startsWith(lockPrefix) &&
-        Array.isArray(data.keys)) {
+        Array.isArray(data.keys) && typeof data.startedAt === 'number') {
         // Forgotten once the refresh ends
         trackOtherWindowRefresh(data.lockName)
-        recordAttempt(data.lockName, data.keys.filter(key => typeof key === 'string'))
+        recordAttempt(data.lockName, data.keys.filter(key => typeof key === 'string'), data.startedAt)
       }
       // A window that opened during the refresh
       if (data?.type === 'query' && active?.lockName && attemptedByRefresh.has(active.lockName)) {
-        channel?.postMessage({ type: 'attempted', lockName: active.lockName, keys: attemptedByRefresh.get(active.lockName) })
+        channel?.postMessage({
+          type: 'attempted',
+          lockName: active.lockName,
+          keys: attemptedByRefresh.get(active.lockName),
+          startedAt: active.startedAt
+        })
       }
       if (data?.type === 'cancel' && typeof data.at === 'number') {
         lastCancel.value = Math.max(lastCancel.value, data.at)
@@ -230,10 +252,11 @@ export function createCrossWindowRefresh(name) {
   /**
    * @param {(attempted: ReadonlySet<string>) => void} check
    * @param {Set<string>} attempted
-   * @param {number | null} since
+   * @param {number | null} since see `runCheck`
+   * @param {number | null} after only the refreshes that start after this time count as attempts
    */
-  function startCheck(check, attempted, since) {
-    attemptedWhileWaiting.add(attempted)
+  function startCheck(check, attempted, since, after) {
+    attemptedWhileWaiting.set(attempted, after)
     return runCheck(check, attempted, since)
       .catch(error => console.error(`Failed to check whether the ${name} needs a refresh`, error))
       .finally(() => attemptedWhileWaiting.delete(attempted))
@@ -253,7 +276,7 @@ export function createCrossWindowRefresh(name) {
      */
     checkWhenIdle(check) {
       if (pendingCheck) return pendingCheck
-      pendingCheck = startCheck(check, new Set([...attemptedByRefresh.values()].flat()), null)
+      pendingCheck = startCheck(check, new Set([...attemptedByRefresh.values()].flat()), null, null)
         .finally(() => { pendingCheck = null })
       return pendingCheck
     },
@@ -269,14 +292,14 @@ export function createCrossWindowRefresh(name) {
      * `attempt` tells the other windows what the refresh loads, and `end` must
      * run once it ends. After that, `checkWhenIdle` checks, like the one of the
      * windows, whether the refresh left something to load, unless a window
-     * canceled the refreshes since it started. Only what the refreshes load
-     * while it waits counts as attempted.
+     * canceled the refreshes since it started. Only what the refreshes that
+     * start while it waits load counts as attempted.
      */
     start() {
       active?.controller.abort()
       const startedAt = now()
       /** @type {Run} */
-      const run = { controller: new AbortController(), lockName: null, locked: Promise.resolve(), canceledAt: null }
+      const run = { controller: new AbortController(), lockName: null, locked: Promise.resolve(), startedAt, canceledAt: null }
       active = run
       refreshingHere.value = true
       let release = () => {}
@@ -297,11 +320,11 @@ export function createCrossWindowRefresh(name) {
       return {
         signal: run.controller.signal,
         attempt(keys) {
-          recordAttempt(id, keys)
+          recordAttempt(id, keys, startedAt)
           // After the message that names the refresh
           if (run.lockName) {
             const lockName = run.lockName
-            run.locked.then(() => channel?.postMessage({ type: 'attempted', lockName, keys }))
+            run.locked.then(() => channel?.postMessage({ type: 'attempted', lockName, keys, startedAt }))
           }
         },
         end() {
@@ -314,7 +337,8 @@ export function createCrossWindowRefresh(name) {
           }
         },
         checkWhenIdle(check) {
-          return startCheck(check, new Set(), startedAt)
+          // A refresh that started before this one ended may have loaded an earlier follow
+          return startCheck(check, new Set(), startedAt, now())
         }
       }
     },

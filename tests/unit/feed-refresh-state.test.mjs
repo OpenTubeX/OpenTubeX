@@ -20,7 +20,7 @@ globalThis.BroadcastChannel = class extends NativeBroadcastChannel {
 
   addEventListener(type, listener, options) {
     super.addEventListener(type, (event) => {
-      if (this.held) this.held.push(() => listener(event))
+      if (this.held) this.held.push({ data: event.data, deliver: () => listener(event) })
       else listener(event)
     }, options)
   }
@@ -41,15 +41,18 @@ async function openWindow(window) {
  * Holds back the messages that reach a window, as their delivery isn't
  * ordered with the locks
  * @param {string} window
- * @returns {() => void} delivers them
  */
 function holdMessages(window) {
   const channel = channels.get(window)
   channel.held = []
-  return () => {
-    const held = channel.held
-    channel.held = null
-    held.forEach(deliver => deliver())
+  return {
+    /** @param {(data: any) => boolean} matches */
+    received: matches => until(() => channel.held.some(({ data }) => matches(data))),
+    deliver() {
+      const held = channel.held
+      channel.held = null
+      held.forEach(({ deliver }) => deliver())
+    }
   }
 }
 
@@ -202,7 +205,7 @@ test('a cancel that reaches a window after the canceled refresh ended stops what
   const ended = waiting.start()
   ended.end()
 
-  const deliver = holdMessages('late-cancel-waiting')
+  const { deliver } = holdMessages('late-cancel-waiting')
   let checked = false
   const check = ended.checkWhenIdle(() => { checked = true })
   refreshing.cancel()
@@ -219,7 +222,7 @@ test('a cancel stops what refreshes that started before it left, also those the 
   const refreshing = await openWindow('unknown-refreshing')
   const waiting = await openWindow('unknown-waiting')
   const canceling = await openWindow('unknown-canceling')
-  const deliver = holdMessages('unknown-canceling')
+  const { deliver } = holdMessages('unknown-canceling')
   const other = refreshing.start()
   await until(() => waiting.refreshing.value)
   const ended = waiting.start()
@@ -251,7 +254,7 @@ test('a cancel stops what a refresh it targeted left, also when that refresh end
   const refresh = refreshing.start()
   await until(() => canceling.refreshing.value)
 
-  const deliver = holdMessages('ended-refreshing')
+  const { deliver } = holdMessages('ended-refreshing')
   canceling.cancel()
   assert.equal(refresh.signal.aborted, false)
   refresh.end()
@@ -259,4 +262,57 @@ test('a cancel stops what a refresh it targeted left, also when that refresh end
   await refresh.checkWhenIdle(() => { checked = true })
   assert.equal(checked, false)
   deliver()
+})
+
+test('what refreshes that ran with a refresh attempted doesn\'t count for what it left, also when the windows hear of it later', async () => {
+  const names = ['late-attempt-a', 'late-attempt-b']
+  const windows = [await openWindow(names[0]), await openWindow(names[1])]
+  const blocking = (await openWindow('late-attempt-blocking')).start()
+  await until(() => windows.every(window => window.refreshing.value))
+  const held = names.map(holdMessages)
+  // Both loaded an earlier follow of the channel
+  const refreshes = windows.map(window => window.start())
+  refreshes.forEach(refresh => refresh.attempt(['left']))
+  refreshes.forEach(refresh => refresh.end())
+  const started = []
+  const checks = windows.map((window, index) => refreshes[index].checkWhenIdle((attempted) => {
+    if (attempted.has('left')) return
+    const announced = nextMessage(data => data.type === 'attempted' && data.keys.includes('left'))
+    const next = window.start()
+    started.push(next)
+    next.attempt(['left'])
+    // Fails to load it once the windows were told that it tried
+    announced.then(next.end)
+  }))
+  // The windows hear of the other's attempt only while their checks wait
+  await Promise.all(held.map(({ received }) => received(data => data.type === 'attempted')))
+  held.forEach(({ deliver }) => deliver())
+  blocking.end()
+  await Promise.all(checks)
+  assert.equal(started.length, 1)
+  await until(() => windows.every(window => !window.refreshing.value))
+})
+
+test('a cancel delivered late doesn\'t replace the mark of a newer one', async () => {
+  const waiting = await openWindow('newest-mark-waiting')
+  const refreshing = await openWindow('newest-mark-refreshing')
+  const canceling = await openWindow('newest-mark-canceling')
+  const refresh = refreshing.start()
+  await until(() => waiting.refreshing.value && canceling.refreshing.value)
+
+  const toRefreshing = holdMessages('newest-mark-refreshing')
+  // Reaches the refreshing window only after its own cancel
+  canceling.cancel()
+  await toRefreshing.received(data => data.type === 'cancel')
+  const ended = waiting.start()
+  ended.end()
+  const toWaiting = holdMessages('newest-mark-waiting')
+  let checked = false
+  const check = ended.checkWhenIdle(() => { checked = true })
+  refreshing.cancel()
+  toRefreshing.deliver()
+  refresh.end()
+  await check
+  assert.equal(checked, false)
+  toWaiting.deliver()
 })
