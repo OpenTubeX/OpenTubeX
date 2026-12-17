@@ -698,6 +698,13 @@ test.describe('channel breakdown', () => {
   })
 
   test('playback records its channel and completion for the breakdown, which opens channels and groups', async ({ app, page }) => {
+    // Playback records under the app's own date, which can pass midnight
+    // after this file computed `today`, or while the video plays.
+    const appDateKey = () => page.evaluate(() => {
+      const date = new Date()
+      return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-')
+    })
+    const playbackStart = await appDateKey()
     await mockPlayableWatchPage(app, page)
     const video = await openMockedVideo(page)
     await expect.poll(() => video.evaluate(element => element.currentTime), { timeout: 10_000 }).toBeGreaterThan(2)
@@ -705,10 +712,17 @@ test.describe('channel breakdown', () => {
     await video.evaluate(element => { element.currentTime = element.duration - 0.2 })
     await expect.poll(() => video.evaluate(element => element.ended), { timeout: 10_000 }).toBe(true)
     // The datastore keeps the channel of the recorded video page, not just this window.
-    await expect.poll(() => page.evaluate(async date => {
+    await expect.poll(async () => page.evaluate(async dates => {
       const records = await window.ftElectron.dbWatchStats('find')
-      return records.find(record => record.date === date)?.channels?.map(({ id, name, videos, completed }) => ({ id, name, videos, completed }))
-    }, today)).toEqual([{ id: 'UC4QobU6STFB0P71PMvOGN5A', name: 'jawed', videos: ['jNQXAC9IVRw'], completed: ['jNQXAC9IVRw'] }])
+      const channels = new Map()
+      for (const { id, name, videos, completed } of records.filter(record => dates.includes(record.date)).flatMap(record => record.channels ?? [])) {
+        const channel = channels.get(id) ?? { id, name, videos: [], completed: [] }
+        channel.videos = [...new Set([...channel.videos, ...videos])]
+        channel.completed = [...new Set([...channel.completed, ...completed])]
+        channels.set(id, channel)
+      }
+      return [...channels.values()]
+    }, [...new Set([playbackStart, await appDateKey()])])).toEqual([{ id: 'UC4QobU6STFB0P71PMvOGN5A', name: 'jawed', videos: ['jNQXAC9IVRw'], completed: ['jNQXAC9IVRw'] }])
 
     await page.getByRole('button', { name: 'Expand side navigation', exact: true }).click()
     await goTo(page, 'stats')
