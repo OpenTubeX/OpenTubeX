@@ -55,8 +55,6 @@ export async function saveCommentPins(contentKey, { commentIds, commentSnapshots
   emitCommentPinsSaved()
 }
 
-let electronChangesInstalled = false
-
 /**
  * Runs `listener` with the pins of `contentKey` whenever sync or another
  * window changes them.
@@ -65,15 +63,6 @@ let electronChangesInstalled = false
  * @returns {() => void} removes the listener
  */
 export function onCommentPinsChanged(contentKey, listener) {
-  if (process.env.IS_ELECTRON && !electronChangesInstalled) {
-    electronChangesInstalled = true
-    // Keys name their profile, so the records of other data scopes match no
-    // comments shown. Only clearing every pin sends no records, which nothing
-    // shown needs.
-    window.ftElectron.handleSyncCommentPins((_event, records) => {
-      if (Array.isArray(records)) emitCommentPinsChanged(records)
-    })
-  }
   return onChanged(records => {
     const record = records.find(record => record._id === contentKey())
     if (record) listener(toPins(record))
