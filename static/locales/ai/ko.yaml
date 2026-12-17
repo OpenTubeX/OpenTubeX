@@ -4037,6 +4037,17 @@ Yattee Server:
 Yattee Fallback Warning: 이 요청은 설정한 Yattee 서버를 우회하여 YouTube에 직접 연결하므로 IP 주소가 노출됩니다.
 Update With Package Manager: '{packageManager}(으)로 업데이트:'
 Update Command Copied: '업데이트 명령을 복사했습니다'
+App Update:
+  Update: 업데이트
+  Downloading: 업데이트 다운로드 중… {percent}%
+  Installing: 업데이트를 설치하는 중입니다. Android가 설치하는 동안 OpenTubeX가 종료됩니다.
+  Updated By App: '{app}에서 OpenTubeX를 최신 상태로 유지합니다.'
+  Open App: '{app} 열기'
+  Permission Denied: 업데이트를 설치하려면 OpenTubeX가 출처를 알 수 없는 앱을 설치하도록 허용하세요.
+  Not Enough Storage: 업데이트를 다운로드할 저장 공간이 부족합니다.
+  Download Failed: 업데이트를 다운로드하지 못했습니다.
+  Verification Failed: 다운로드한 업데이트가 검증을 통과하지 못해 설치되지 않았습니다.
+  Install Failed: 'Android에서 업데이트를 설치하지 못했습니다: {error}'
 Intel Build on Apple Silicon: 'Apple 실리콘 Mac에서 Intel 버전을 사용 중이므로 앱이 더 느리게 실행됩니다. 대신 Apple 실리콘 버전을 설치하세요.'
 Download for Apple Silicon: 'Apple 실리콘용 다운로드'
 x64 Build on Windows on Arm: 'Arm 프로세서가 탑재된 Windows PC에서 x64 버전을 사용 중이므로 앱이 더 느리게 실행됩니다. 대신 Arm64 버전을 설치하세요.'

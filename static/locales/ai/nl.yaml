@@ -3653,6 +3653,17 @@ Yattee Server:
 Yattee Fallback Warning: Dit verzoek omzeilt je ingestelde Yattee-server en maakt rechtstreeks verbinding met YouTube, waardoor je IP-adres wordt blootgesteld.
 Update With Package Manager: 'Bijwerken met {packageManager}:'
 Update Command Copied: 'Bijwerkopdracht gekopieerd'
+App Update:
+  Update: Bijwerken
+  Downloading: Update downloaden… {percent}%
+  Installing: Update installeren. OpenTubeX sluit terwijl Android de update installeert.
+  Updated By App: '{app} houdt OpenTubeX up-to-date.'
+  Open App: '{app} openen'
+  Permission Denied: Sta OpenTubeX toe onbekende apps te installeren om de update te installeren.
+  Not Enough Storage: Er is niet genoeg vrije opslagruimte om de update te downloaden.
+  Download Failed: Kan de update niet downloaden.
+  Verification Failed: De gedownloade update heeft de verificatie niet doorstaan en is daarom niet geïnstalleerd.
+  Install Failed: 'Android kon de update niet installeren: {error}'
 Intel Build on Apple Silicon: 'Je gebruikt de Intel-versie op een Mac met Apple silicon, waardoor de app trager werkt. Installeer in plaats daarvan de Apple silicon-versie.'
 Download for Apple Silicon: 'Downloaden voor Apple silicon'
 x64 Build on Windows on Arm: 'Je gebruikt de x64-versie op een Windows-pc met een Arm-processor, waardoor de app trager werkt. Installeer in plaats daarvan de Arm64-versie.'

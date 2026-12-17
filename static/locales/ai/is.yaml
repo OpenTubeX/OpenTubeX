@@ -3596,6 +3596,17 @@ Yattee Server:
 Yattee Fallback Warning: Þessi beiðni fer fram hjá Yattee-netþjóninum sem þú stilltir og tengist beint við YouTube, sem afhjúpar IP-töluna þína.
 Update With Package Manager: 'Uppfæra með {packageManager}:'
 Update Command Copied: 'Uppfærsluskipun afrituð'
+App Update:
+  Update: Uppfæra
+  Downloading: Sæki uppfærsluna… {percent}%
+  Installing: Set upp uppfærsluna. OpenTubeX lokast á meðan Android setur hana upp.
+  Updated By App: '{app} heldur OpenTubeX uppfærðu.'
+  Open App: Opna {app}
+  Permission Denied: Leyfðu OpenTubeX að setja upp óþekkt forrit til að setja upp uppfærsluna.
+  Not Enough Storage: Ekki er nóg laust geymslupláss til að sækja uppfærsluna.
+  Download Failed: Ekki tókst að sækja uppfærsluna.
+  Verification Failed: Sótta uppfærslan stóðst ekki sannprófun og var því ekki sett upp.
+  Install Failed: 'Android gat ekki sett upp uppfærsluna: {error}'
 Intel Build on Apple Silicon: 'Þú notar Intel-útgáfuna á Mac með Apple silicon, svo forritið keyrir hægar. Settu frekar upp Apple silicon-útgáfuna.'
 Download for Apple Silicon: 'Sækja fyrir Apple silicon'
 x64 Build on Windows on Arm: 'Þú notar x64-útgáfuna á Windows-tölvu með Arm-örgjörva, svo forritið keyrir hægar. Settu frekar upp Arm64-útgáfuna.'
