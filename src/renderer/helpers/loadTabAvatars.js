@@ -14,7 +14,7 @@ import {
 } from './api/invidious'
 import { getLocalVideoAvatarUrl } from './video-collaborators'
 import { showInvidiousFallbackToast } from './utils'
-import { invidiousFallbackSignal } from './api/fallback'
+import { preferredApiSignal } from './api/fallback'
 
 const TAB_AVATAR_LOAD_CONCURRENCY = 4
 let activeAvatarLoads = 0
@@ -42,16 +42,16 @@ function normalizeAvatarUrl(url) {
   return typeof url === 'string' && url.startsWith('//') ? `https:${url}` : url
 }
 
-async function resolveLocalAvatarUrl(path) {
+async function resolveLocalAvatarUrl(path, signal) {
   const channelId = path.match(/^\/channel\/([^/]+)/)?.[1]
   if (channelId) {
-    const channel = await getLocalChannel(channelId)
+    const channel = await getLocalChannel(channelId, signal)
     return normalizeAvatarUrl(parseLocalChannelHeader(channel, true).thumbnailUrl)
   }
 
   const videoId = path.match(/^\/watch\/([^/]+)/)?.[1]
   if (videoId) {
-    const video = await getLocalVideoInfo(videoId)
+    const video = await getLocalVideoInfo(videoId, { signal })
     return normalizeAvatarUrl(getLocalVideoAvatarUrl(video.info))
   }
 
@@ -76,10 +76,10 @@ async function resolveInvidiousAvatarUrl(path, signal) {
   return null
 }
 
-async function cacheAvatar(tab, routePath, useLocalApi, invidiousSignal = undefined) {
+async function cacheAvatar(tab, routePath, useLocalApi, signal = undefined) {
   const avatarUrl = useLocalApi
-    ? await resolveLocalAvatarUrl(routePath)
-    : await resolveInvidiousAvatarUrl(routePath, invidiousSignal)
+    ? await resolveLocalAvatarUrl(routePath, signal)
+    : await resolveInvidiousAvatarUrl(routePath, signal)
   return avatarUrl ? await cacheTabAvatar(tab.id, routePath, avatarUrl) : false
 }
 
@@ -90,8 +90,8 @@ async function loadTabAvatar(tab) {
   const useLocalApi = store.getters.getBackendPreference === 'local'
   let cached = false
   try {
-    // An Invidious request that falls back to the local API fails at once when the server is unreachable
-    cached = await cacheAvatar(tab, routePath, useLocalApi, invidiousFallbackSignal({
+    // A request that falls back to the other API fails at once when its server is unreachable
+    cached = await cacheAvatar(tab, routePath, useLocalApi, preferredApiSignal({
       backend: store.getters.getBackendPreference,
       fallback: store.getters.getBackendFallback,
     }))

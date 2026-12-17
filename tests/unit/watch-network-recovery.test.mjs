@@ -28,6 +28,9 @@ for (const backend of ['local', 'invidious']) {
       const methods = vm.runInNewContext(`({${methodsSource}${currentLoadSource}})`, {
         initializeNetworkRecovery: () => recovery,
         getConnectionState: () => recovery.state,
+        localFallbackSignal: (_options, signal) => signal,
+        preferredApiSignal: (_options, signal) => signal,
+        requestLocalWithFallback: (_options, signal, request) => request(signal),
         getLocalVideoInfo: request,
         invidiousGetVideoInformation: request,
         invidiousFallbackSignal: () => undefined,

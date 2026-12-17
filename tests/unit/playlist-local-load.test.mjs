@@ -95,6 +95,9 @@ function harness({ random } = {}) {
     parseVisibleLocalPlaylistVideos: (videos, offset = 0) => videos.map((video, index) => ({ ...video, index: offset + index })),
     parseInRequestLanguage,
     extractNumberFromString: value => Number(value),
+    localFallbackSignal: (_options, signal) => signal,
+    preferredApiSignal: (_options, signal) => signal,
+    requestLocalWithFallback: (_options, signal, request) => request(signal),
     getLocalPlaylist: () => firstPage.promise,
     getLocalPlaylistChannelName: info => info.author?.name ?? '',
     getLocalPlaylistContinuation: () => {

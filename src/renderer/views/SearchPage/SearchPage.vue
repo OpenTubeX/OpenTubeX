@@ -231,7 +231,7 @@ import PlatformSearchResults from '../../components/PlatformSearchResults/Platfo
 
 import store from '../../store'
 import { usesInvidiousApi } from '../../../apiBackends'
-import { invidiousFallbackSignal } from '../../helpers/api/fallback'
+import { invidiousFallbackSignal, requestLocalWithFallback } from '../../helpers/api/fallback'
 
 import {
   getInvidiousApiErrorMessage,
@@ -596,13 +596,13 @@ async function performSearchLocal(payload) {
   searchAbortController = new AbortController()
 
   try {
-    const response = await getLocalSearchResults(
+    const response = await requestLocalWithFallback({ backend: backendPreference.value, fallback: backendFallback.value }, searchAbortController.signal, signal => getLocalSearchResults(
       payload.query,
       payload.searchSettings,
       showFamilyFriendlyOnly.value,
-      searchAbortController.signal,
+      signal,
       spellCorrection.value
-    )
+    ))
     if (requestId !== searchRequestId) return
     const { results, continuationData } = response
     searchNotice.value = response.searchNotice

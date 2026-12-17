@@ -1065,7 +1065,7 @@ export async function getInvidiousCommunityPost(postId, authorId = null, signal 
   return post
 }
 
-export async function getInvidiousCommunityPostComments({ postId, authorId }) {
+export async function getInvidiousCommunityPostComments({ postId, authorId, signal = undefined }) {
   assertSupportedByYattee('posts')
   const payload = {
     resource: 'post',
@@ -1073,7 +1073,8 @@ export async function getInvidiousCommunityPostComments({ postId, authorId }) {
     subResource: 'comments',
     params: {
       ucid: authorId
-    }
+    },
+    signal
   }
 
   const response = await invidiousAPICall(payload)

@@ -70,7 +70,7 @@ import CommentSection from '../components/CommentSection/CommentSection.vue'
 
 import store from '../store/index'
 import { usesInvidiousApi } from '../../apiBackends'
-import { invidiousFallbackSignal } from '../helpers/api/fallback'
+import { invidiousFallbackSignal, requestLocalWithFallback } from '../helpers/api/fallback'
 
 import { getInvidiousCommunityPost } from '../helpers/api/invidious'
 import { YatteeUnsupportedError } from '../helpers/api/yattee'
@@ -185,7 +185,7 @@ function showLoadError(isUnsupported) {
 
 async function loadDataLocalAsync(generation) {
   try {
-    const loadedPost = await getLocalCommunityPost(id.value, authorId.value)
+    const loadedPost = await requestLocalWithFallback({ backend: backendPreference.value, fallback: backendFallback.value }, undefined, signal => getLocalCommunityPost(id.value, authorId.value, signal))
     if (generation !== postLoadGeneration) return
     showLoadedPost(loadedPost)
   } catch (error) {

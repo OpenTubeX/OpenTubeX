@@ -108,6 +108,9 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
     getYouTubeChannelKey: account => account?.key ?? null,
     isRetryingAuthenticated: { get value () { return state.retryingWith.value !== null } },
     authenticatedRetries: { value: [{ method: 'account' }, { method: 'cookies' }] },
+    localFallbackSignal: (_options, signal) => signal,
+    preferredApiSignal: (_options, signal) => signal,
+    requestLocalWithFallback: (_options, signal, request) => request(signal),
     getLocalSearchResults: async (query, _settings, _safetyMode, _signal, spellCorrection) => {
       localSearches.push({ query, spellCorrection })
       if (searchError) throw searchError

@@ -445,7 +445,7 @@ import store from '../../store/index'
 import { loadAccountPostRatings } from '../../helpers/postInteractions'
 import { getYouTubeSyncKey } from '../../helpers/youtube-account-state'
 import { usesInvidiousApi } from '../../../apiBackends'
-import { invidiousFallbackSignal as getInvidiousFallbackSignal } from '../../helpers/api/fallback'
+import { invidiousFallbackSignal as getInvidiousFallbackSignal, requestLocalWithFallback } from '../../helpers/api/fallback'
 
 import {
   getInvidiousApiErrorMessage,
@@ -1111,7 +1111,13 @@ function currentOrFirstTab(currentTab) {
   return tabInfoValues.value.includes(currentTab) ? currentTab : tabInfoValues.value[0]
 }
 
-async function ensureChannelInstance() {
+/**
+ * @param {object} [options]
+ * @param {boolean} [options.failOver] for the channel's first load, which falls back to Invidious when it
+ *   fails, so it fails at once when YouTube is unreachable. The session's later requests, such as the tabs'
+ *   pages, wait for YouTube, as a tab's failure would switch the whole channel and reset the other tabs.
+ */
+async function ensureChannelInstance({ failOver = false } = {}) {
   if (channelInstance) {
     return
   }
@@ -1119,7 +1125,9 @@ async function ensureChannelInstance() {
   const expectedId = id.value
   const expectedRouteGeneration = channelRouteGeneration
   channelAbortController ??= new AbortController()
-  const instance = await getLocalChannel(expectedId, channelAbortController.signal)
+  const instance = failOver
+    ? await requestLocalWithFallback({ backend: backendPreference.value, fallback: backendFallback.value }, channelAbortController.signal, signal => getLocalChannel(expectedId, signal))
+    : await getLocalChannel(expectedId, channelAbortController.signal)
 
   // The route watcher clears the instance when the channel changes. A slow
   // response for the previous channel must not become the current one.
@@ -1175,7 +1183,7 @@ async function getChannelLocal() {
   setTimeout(showSavedChannelWhileWaiting)
 
   try {
-    await ensureChannelInstance()
+    await ensureChannelInstance({ failOver: true })
 
     // Bail out if the channel changed while we were resolving this instance, so a
     // delayed response can't update the tab title (including the age-gate branch).

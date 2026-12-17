@@ -168,7 +168,7 @@ import { forgetPreviousIpAddress } from '../../helpers/ipBlockRecovery'
 import { getYatteeStoryboard, getYatteeStreamExpiry, isYatteeServerPlayableOnAndroid } from '../../helpers/api/yattee'
 import { createYatteeDashManifest } from '../../helpers/player/yatteePlayback'
 import { usesInvidiousApi } from '../../../apiBackends'
-import { invidiousFallbackSignal } from '../../helpers/api/fallback'
+import { invidiousFallbackSignal, localFallbackSignal } from '../../helpers/api/fallback'
 import { getCompatibleAdaptiveFormats } from '../../helpers/player/compatibleAdaptiveFormats'
 import { getLiveDvrWindowSeconds } from '../../helpers/player/liveManifest'
 import { selectSponsorBlockFullVideoLabel } from '../../helpers/player/sponsorBlockFullVideo'
@@ -2375,8 +2375,7 @@ export default defineComponent({
     getShortsVideoInformation(videoId, backend = this.backendPreference, reloadPlaybackContext = undefined) {
       const useYtDlp = this.isYtDlpPlaybackRequested()
       const key = this.getShortsExtractionKey(videoId, backend)
-      if (reloadPlaybackContext) this.shortsPlaybackCache.delete(key)
-      return this.shortsPlaybackCache.get(key, () => {
+      const load = () => {
         if (usesInvidiousApi(backend)) {
           return invidiousGetVideoInformation(videoId).then(result => {
             if (result.error) throw new Error(result.error)
@@ -2385,6 +2384,8 @@ export default defineComponent({
         }
         return getLocalVideoInfo(videoId, {
           reloadPlaybackContext,
+          // Opening a Short, preloaded or not, falls back to Invidious when its load fails
+          signal: reloadPlaybackContext ? undefined : localFallbackSignal({ backend: this.backendPreference, fallback: this.backendFallback }),
           playbackMetadata: this.playbackMetadata,
           lateWatchNext: true,
           useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
@@ -2394,12 +2395,27 @@ export default defineComponent({
           // Only the Short that starts prefetches its media
           startTime: videoId === this.videoId ? this.getFeedShortStartTime(videoId) : undefined,
         }).then(result => {
-          if (result.watchPageIpBlocked || result.info?.playability_status?.status !== 'OK') {
+          if (!reloadPlaybackContext && (result.watchPageIpBlocked || result.info?.playability_status?.status !== 'OK')) {
             // Recovery and opening a preloaded failure require fresh metadata.
             this.shortsPlaybackCache.delete(key)
           }
           return result
         })
+      }
+      if (!reloadPlaybackContext) return this.shortsPlaybackCache.get(key, load)
+
+      // A reload waits for YouTube. Until it answers, opening the Short starts its own
+      // request, which can fall back, instead of waiting for the reload's.
+      this.shortsPlaybackCache.delete(key)
+      const { invalidations } = this.shortsPlaybackCache
+      return Promise.resolve().then(load).then(result => {
+        // Not after the cache dropped entries, such as for an IP block recovery or leaving the
+        // Shorts, nor over a newer load of the same Short
+        if (!result.watchPageIpBlocked && result.info?.playability_status?.status === 'OK' &&
+          this.shortsPlaybackCache.invalidations === invalidations && !this.shortsPlaybackCache.has(key)) {
+          this.shortsPlaybackCache.set(key, result)
+        }
+        return result
       })
     },
     /**
@@ -4144,6 +4160,9 @@ export default defineComponent({
         this.isCurrentVideoLoad(loadGeneration, videoId) && getConnectionState() !== 'offline'
           ? getLocalVideoInfo(videoId, {
               reloadPlaybackContext,
+              // A first load falls back to Invidious when it fails, so it fails at once when YouTube is
+              // unreachable. A playback reload keeps waiting for YouTube instead of switching backends.
+              signal: reloadPlaybackContext ? undefined : localFallbackSignal({ backend: this.backendPreference, fallback: this.backendFallback }),
               playbackMetadata: this.playbackMetadata,
               lateWatchNext: true,
               afterPlaybackStarts,
@@ -4205,6 +4224,9 @@ export default defineComponent({
           // A failed prefetch is retried here, like one that never started.
           : (await videoInfoPrefetch?.catch(() => null)) ?? await getLocalVideoInfo(videoId, {
               reloadPlaybackContext,
+              // A first load falls back to Invidious when it fails, so it fails at once when YouTube is
+              // unreachable. A playback reload keeps waiting for YouTube instead of switching backends.
+              signal: reloadPlaybackContext ? undefined : localFallbackSignal({ backend: this.backendPreference, fallback: this.backendFallback }),
               playbackMetadata: this.playbackMetadata,
               lateWatchNext: true,
               afterPlaybackStarts,

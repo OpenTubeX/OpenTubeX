@@ -17,6 +17,7 @@ function load(requests, { env = {}, options = [] } = {}) {
     {
       initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
       getConnectionState: () => 'online',
+      localFallbackSignal: () => undefined,
       getLocalVideoInfo: async (videoId, requestOptions) => {
         requests.push(videoId)
         options.push(requestOptions)

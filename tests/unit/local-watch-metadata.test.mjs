@@ -41,6 +41,9 @@ async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
   const dependencies = {
     initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
     getConnectionState: () => 'online',
+    localFallbackSignal: (_options, signal) => signal,
+    preferredApiSignal: (_options, signal) => signal,
+    requestLocalWithFallback: (_options, signal, request) => request(signal),
     getLocalVideoInfo: async () => ({
       info,
       paidPromotionDurationMs: options.paidPromotionDurationMs ?? null,

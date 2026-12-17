@@ -72,6 +72,7 @@ test('a SABR reload refreshes cached Shorts metadata with the server context', a
   const methods = vm.runInNewContext(`({${extractionSource}})`, {
     process: { env: {} },
     usesInvidiousApi,
+    localFallbackSignal: () => undefined,
     getLocalVideoInfo: async (_id, options) => {
       requests.push(options)
       return { info: { playability_status: { status: 'OK' } }, call: requests.length }
@@ -98,6 +99,57 @@ test('a SABR reload refreshes cached Shorts metadata with the server context', a
   assert.equal(requests.length, 3)
 })
 
+test('opening a Short while its playback reload waits for YouTube does not wait for that reload', async () => {
+  const requests = []
+  let finishReload
+  const failOver = new AbortController().signal
+  const methods = vm.runInNewContext(`({${extractionSource}})`, {
+    process: { env: {} },
+    usesInvidiousApi,
+    localFallbackSignal: () => failOver,
+    getLocalVideoInfo: (_id, options) => {
+      requests.push(options)
+      const result = { info: { playability_status: { status: 'OK' } }, call: requests.length }
+      return options.reloadPlaybackContext ? new Promise(resolve => { finishReload = () => resolve(result) }) : Promise.resolve(result)
+    },
+  })
+  const watch = {
+    ...methods,
+    backendPreference: 'local',
+    backendFallback: true,
+    isYtDlpPlaybackRequested: () => false,
+    shortsPlaybackCache: new ShortsPlaybackCache(),
+    $store: { getters: { getBuiltInStreams: 'auto' } },
+  }
+  const reload = watch.getShortsVideoInformation('short', 'local', { reloadPlaybackParams: { token: 'reload-token' } })
+  await new Promise(setImmediate)
+  const opened = await watch.getShortsVideoInformation('short')
+  assert.equal(opened.call, 2)
+  assert.equal(requests[0].signal, undefined)
+  assert.equal(requests[1].signal, failOver)
+  finishReload()
+  await reload
+  // Nor does the reload replace that newer load
+  assert.equal(await watch.getShortsVideoInformation('short'), opened)
+  assert.equal(requests.length, 2)
+
+  // A reload that finishes after the cache dropped its entries doesn't restore one
+  const nextReload = watch.getShortsVideoInformation('short', 'local', { reloadPlaybackParams: { token: 'next-token' } })
+  await new Promise(setImmediate)
+  watch.shortsPlaybackCache.clearEntries()
+  finishReload()
+  await nextReload
+  assert.equal((await watch.getShortsVideoInformation('short')).call, 4)
+
+  // Nor one for a Short that left the playback window meanwhile
+  const lastReload = watch.getShortsVideoInformation('short', 'local', { reloadPlaybackParams: { token: 'last-token' } })
+  await new Promise(setImmediate)
+  watch.shortsPlaybackCache.retain([], [])
+  finishReload()
+  await lastReload
+  assert.equal((await watch.getShortsVideoInformation('short')).call, 6)
+})
+
 for (const failure of [
   { status: 'OK', watchPageIpBlocked: true },
 ]) {
@@ -106,6 +158,7 @@ for (const failure of [
     const methods = vm.runInNewContext(`({${extractionSource}})`, {
       process: { env: { IS_CAPACITOR: false } },
       usesInvidiousApi,
+      localFallbackSignal: () => undefined,
       getLocalVideoInfo: async () => {
         calls++
         return calls === 1
@@ -185,6 +238,7 @@ for (const backend of ['local', 'invidious']) {
     const methods = vm.runInNewContext(`({${extractionSource}})`, {
       process: { env: { IS_CAPACITOR: false } },
       usesInvidiousApi,
+      localFallbackSignal: () => undefined,
       getLocalVideoInfo: async (id, options) => {
         calls.push(['local', id, options.shouldGeneratePoToken()])
         return { id }
