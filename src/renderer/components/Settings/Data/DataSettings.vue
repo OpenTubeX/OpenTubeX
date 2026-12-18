@@ -233,7 +233,7 @@
 </template>
 
 <script setup>
-import { computed, ref, shallowRef, useTemplateRef } from 'vue'
+import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
@@ -305,6 +305,9 @@ defineProps({
     default: false
   }
 })
+
+/** `busy` reports whether a picked backup or Takeout ZIP is being read or imported */
+const emit = defineEmits(['busy'])
 
 const IMPORT_DIRECTORY_ID = 'data-settings-import'
 const START_IN_DIRECTORY = 'downloads'
@@ -669,6 +672,8 @@ const selectedTakeoutTypes = ref([])
 const takeoutPreviewReady = computed(() => selectedTakeoutTypes.value.length > 0 && selectedTakeoutTypes.value.every(type => takeoutPreview.value.some(row => row.category === type)))
 const takeoutTypes = computed(() => [...new Set(takeoutEntries.value.map(entry => entry.type))])
 const takeoutLabels = computed(() => takeoutTypes.value.map(type => importSectionLabels.value[type]))
+
+watch(() => backupBusy.value || takeoutBusy.value, busy => emit('busy', busy))
 
 function closeTakeoutImport() {
   showTakeoutImport.value = false
