@@ -2,6 +2,7 @@ import { screen } from 'electron'
 
 import { IpcChannels } from '../constants'
 import { handleTrusted, onTrusted } from './ipc'
+import { isOpenTubeXUrl } from './utils'
 import { getWindowButtonLayout, onWindowButtonLayoutChanged } from './windowButtonLayout'
 
 /**
@@ -95,6 +96,15 @@ export function setupCustomTitleBar(window) {
       if (window.isDestroyed()) return
       window.setWindowButtonVisibility(hidden !== true)
     }, { ipc })
+    // A crashed or reloaded renderer can't show them again.
+    const showWindowButtons = () => {
+      if (!window.isDestroyed()) window.setWindowButtonVisibility(true)
+    }
+    window.webContents.on('render-process-gone', showWindowButtons)
+    window.webContents.on('did-start-navigation', (_event, url, isInPlace, isMainFrame) => {
+      // Other documents are blocked and keep the current renderer.
+      if (isMainFrame && !isInPlace && isOpenTubeXUrl(url)) showWindowButtons()
+    })
   }
 
   if (process.platform === 'win32') {
