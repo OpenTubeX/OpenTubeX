@@ -1752,8 +1752,6 @@ Settings:
     Subscriptions And Profiles Effect: Visos prenumeratos ir papildomi profiliai bus pašalinti visam laikui. Sklaidos kanalų podėlio duomenys taip pat bus išvalyti.
     Playlists Description: Čia saugomi grojaraščių pavadinimai, aprašai ir išsaugoti vaizdo įrašai.
     Playlists Effect: Visi grojaraščiai ir juose išsaugotų vaizdo įrašų sąrašai bus pašalinti visam laikui. Atsisiųsti medijos failai liks.
-    Settings And Sessions: Nustatymai, skirtukų seansai ir priminimai
-    Settings And Sessions Description: "Programos nustatymai, atkuriami skirtukai ir tiesioginių transliacijų priminimai. Atverkite profilio aplanką, kad juos peržiūrėtumėte arba sukurtumėte atsarginę kopiją."
     Cleanup Complete: Saugyklos valymas baigtas
     Cleanup Failed: Saugyklos išvalyti nepavyko
     Channel Index: Išsaugoti kanalai
@@ -1763,6 +1761,23 @@ Settings:
     Channel Index Effect: Kanalų puslapių nebebus galima atidaryti neprisijungus, o komandų paletė neras jūsų prenumeratų vaizdo įrašų, kol jie nebus išsaugoti iš naujo. Jūsų prenumeratos nebus pakeistos.
     Comment Pins: Prisegti komentarai
     Comment Pins Description: Komentarai, kuriuos prisegėte prie vaizdo įrašų ir įrašų.
+    Managed Download Tools Hint: yt-dlp, FFmpeg ir FFprobe, kuriuos OpenTubeX atsisiuntė atsisiuntimams ir atkūrimui per yt-dlp.
+    Language Models: Kalbos modeliai
+    Language Models Description: Modeliai, kurie šiame įrenginyje verčia komentarus ir kitą tekstą, ir juos paleidžiantis variklis.
+    Manage Language Models: Tvarkyti kalbos modelius
+    Delete Language Models: Ištrinti kalbos modelius
+    Delete Language Models Confirmation: Ištrinti visus atsisiųstus kalbos modelius?
+    Delete Language Models Effect: Vertimas įrenginyje iš naujo atsisiųs kalbos modelius, kai kitą kartą versite tą kalbą.
+    Recommendation Data: Rekomendacijų duomenys
+    Recommendation Data Description: Vaizdo įrašai, kurie jums buvo parodyti, kuriuos atidarėte, žiūrėjote, pažymėjote „Patinka“ arba „Nedomina“ ir pagal kuriuos pagrindinis puslapis rikiuoja savo rekomendacijas.
+    Reset Recommendations Confirmation: Iš naujo nustatyti jūsų rekomendacijas?
+    Reset Recommendations Effect: Rekomendacijos pamirš, ko išmoko iš šių vaizdo įrašų ir jūsų atsiliepimų. Žiūrėjimo istorija liks.
+    Settings Data: Nustatymai ir paskyros duomenys
+    Settings Data Description: Programos nustatymai, pasirinktinės temos, sinchronizavimo serverio būsena ir čia pateikti „Patinka“, „Nepatinka“ bei balsai apklausose. Atverkite profilio aplanką, kad juos peržiūrėtumėte arba sukurtumėte atsarginę kopiją.
+    Tab Sessions: Kortelių seansai
+    Tab Sessions Description: Atidarytos kortelės, kurias OpenTubeX atkuria kito paleidimo metu, ir neseniai uždarytos kortelės, kurias galite vėl atidaryti.
+    Live Reminders: Tiesioginių transliacijų priminimai
+    Live Reminders Description: Suplanuotos tiesioginės transliacijos ir premjeros, apie kurias paprašėte pranešti.
   Subscription Settings:
     Advanced: Išplėstiniai
     Pin Header While Scrolling: "Prisegti puslapio antraštę slenkant"

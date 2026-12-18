@@ -1537,8 +1537,6 @@ Settings:
     Subscriptions And Profiles Effect: Todas as subscrições e perfis adicionais serão eliminados permanentemente. Os dados da cache dos feeds também serão limpos.
     Playlists Description: Guarda os nomes, as descrições e os vídeos das listas de reprodução.
     Playlists Effect: Todas as listas de reprodução e os respetivos vídeos guardados serão eliminados permanentemente. Os ficheiros multimédia transferidos serão mantidos.
-    Settings And Sessions: Definições, sessões de separadores e lembretes
-    Settings And Sessions Description: "Preferências da aplicação, separadores restauráveis e lembretes de transmissões em direto. Abra a pasta do perfil para os inspecionar ou criar cópias de segurança."
     Cleanup Complete: Limpeza do armazenamento concluída
     Cleanup Failed: Falha na limpeza do armazenamento
     Channel Index: Canais guardados
@@ -1548,6 +1546,23 @@ Settings:
     Channel Index Effect: As páginas dos canais deixam de abrir sem ligação e a paleta de comandos não encontrará os vídeos das suas subscrições até serem guardados novamente. As suas subscrições não serão alteradas.
     Comment Pins: Comentários afixados
     Comment Pins Description: Comentários que afixou em vídeos e publicações.
+    Managed Download Tools Hint: O yt-dlp, o FFmpeg e o FFprobe que o OpenTubeX transferiu para as transferências e a reprodução com o yt-dlp.
+    Language Models: Modelos de idioma
+    Language Models Description: Modelos que traduzem comentários e outros textos neste dispositivo, e o motor que os executa.
+    Manage Language Models: Gerir modelos de idioma
+    Delete Language Models: Eliminar modelos de idioma
+    Delete Language Models Confirmation: Eliminar todos os modelos de idioma transferidos?
+    Delete Language Models Effect: A tradução no dispositivo volta a transferir os modelos de um idioma da próxima vez que o traduzir.
+    Recommendation Data: Dados de recomendações
+    Recommendation Data Description: Vídeos que lhe foram mostrados, que abriu, viu, marcou com «Gosto» ou marcou como «Não me interessa», e que a página inicial utiliza para ordenar as suas recomendações.
+    Reset Recommendations Confirmation: Repor as suas recomendações?
+    Reset Recommendations Effect: As recomendações esquecem o que aprenderam com estes vídeos e com o seu feedback. O histórico de visualização será mantido.
+    Settings Data: Definições e dados da conta
+    Settings Data Description: Preferências da aplicação, temas personalizados, o estado do servidor de sincronização e os «Gosto», «Não gosto» e votos em sondagens que fez aqui. Abra a pasta do perfil para os inspecionar ou criar cópias de segurança.
+    Tab Sessions: Sessões de separadores
+    Tab Sessions Description: Os separadores abertos que o OpenTubeX restaura no próximo arranque e os fechados recentemente que pode voltar a abrir.
+    Live Reminders: Lembretes de transmissões em direto
+    Live Reminders Description: Transmissões em direto e estreias agendadas sobre as quais pediu para ser notificado.
   Subscription Settings:
     Advanced: Avançadas
     Pin Header While Scrolling: "Fixar o cabeçalho da página ao rolar"

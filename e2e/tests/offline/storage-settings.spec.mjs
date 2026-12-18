@@ -92,6 +92,7 @@ test('keeps unavailable storage categories visible and marks the total as partia
     'Application cachesAt least 1 KiB100%',
     'Browser cachesExact size unavailable',
     'Stored app dataExact size unavailable',
+    'Download toolsExact size unavailable',
     'Browser runtime dataExact size unavailable',
     'Other profile filesExact size unavailable'
   ])
@@ -110,6 +111,7 @@ test('moves storage controls into one searchable category', async ({ app, attach
       commentPins: 0,
       history: 6 * mebibyte,
       watchStats: 2 * mebibyte,
+      recommendations: mebibyte,
       playlists: 10 * mebibyte,
       profiles: 2 * mebibyte,
       settings: mebibyte,
@@ -119,10 +121,11 @@ test('moves storage controls into one searchable category', async ({ app, attach
       httpCache: 10 * mebibyte,
       tabPreviews: 2 * mebibyte,
       playerCache: 3 * mebibyte,
+      downloadTools: 4 * mebibyte,
       browserCacheData: 5 * mebibyte,
       browserRuntimeData: 5 * mebibyte,
       otherProfileData: 10 * mebibyte,
-      profileTotal: 75 * mebibyte
+      profileTotal: 80 * mebibyte
     }))
     ipcMain.removeHandler(channels.YT_DLP_LIST_DOWNLOADS)
     ipcMain.handle(channels.YT_DLP_LIST_DOWNLOADS, () => [{
@@ -180,16 +183,17 @@ test('moves storage controls into one searchable category', async ({ app, attach
   const breakdown = storage.locator('.storageBreakdown')
   await expect(storage.getByRole('heading', { name: 'Storage breakdown' })).toHaveCount(0)
   await expect(breakdown).toHaveAttribute('aria-label', /Storage breakdown/)
-  await expect(breakdown.locator('.storageTotal')).toContainText('95 MiB')
+  await expect(breakdown.locator('.storageTotal')).toContainText('100 MiB')
   await expect(breakdown.locator('li')).toHaveText([
-    'Tracked downloaded media20 MiB21.1%',
-    'Application caches10 MiB10.5%',
-    'Browser caches15 MiB15.8%',
-    'Stored app data35 MiB36.8%',
-    'Browser runtime data5 MiB5.3%',
-    'Other profile files10 MiB10.5%'
+    'Tracked downloaded media20 MiB20%',
+    'Application caches10 MiB10%',
+    'Browser caches15 MiB15%',
+    'Stored app data36 MiB36%',
+    'Download tools4 MiB4%',
+    'Browser runtime data5 MiB5%',
+    'Other profile files10 MiB10%'
   ])
-  await expect(breakdown.locator('.storageBarSegment')).toHaveCount(6)
+  await expect(breakdown.locator('.storageBarSegment')).toHaveCount(7)
   await attachScreenshot('storage settings overview')
 
   const otherFiles = breakdown.locator('li').filter({ hasText: 'Other profile files' })
@@ -306,6 +310,7 @@ test('shows the page before asynchronous size calculation finishes', async ({ ap
         commentPins: 0,
         history: 0,
         watchStats: 0,
+        recommendations: 0,
         playlists: 0,
         profiles: 0,
         settings: 0,
@@ -315,6 +320,7 @@ test('shows the page before asynchronous size calculation finishes', async ({ ap
         httpCache: 0,
         tabPreviews: 0,
         playerCache: 0,
+        downloadTools: 0,
         browserCacheData: 0,
         browserRuntimeData: 0,
         otherProfileData: 0,
@@ -337,6 +343,7 @@ test('shows the page before asynchronous size calculation finishes', async ({ ap
     'Clear network cache',
     'Clear tab image cache',
     'Clear playback caches',
+    'Delete language models',
     'Clear video metadata cache'
   ]) {
     await expect(storage.getByRole('button', { name: buttonName, exact: true })).toBeDisabled()
@@ -554,6 +561,66 @@ test('clears bounded disk caches without touching user data', async ({ app, page
     window.$store
       .getters.getSearchHistoryEntries.length
   ))).toBe(1)
+})
+
+test('lists the downloaded language models on their own and deletes them', async ({ app, page }) => {
+  const mebibyte = 1024 * 1024
+  await app.electronApp.evaluate(({ ipcMain }, { channels, mebibyte }) => {
+    ipcMain.removeHandler(channels.STORAGE_GET_USAGE)
+    ipcMain.handle(channels.STORAGE_GET_USAGE, () => ({
+      // The browser storage holds the models.
+      browserRuntimeData: 5 * mebibyte,
+      otherProfileData: 0,
+      profileTotal: 5 * mebibyte
+    }))
+    ipcMain.removeHandler(channels.YT_DLP_LIST_DOWNLOADS)
+    ipcMain.handle(channels.YT_DLP_LIST_DOWNLOADS, () => [])
+  }, { channels: IpcChannels, mebibyte })
+  await page.evaluate(async (size) => {
+    const root = await navigator.storage.getDirectory()
+    const translation = await root.getDirectoryHandle('translation', { create: true })
+    const model = await (await translation.getDirectoryHandle('models', { create: true }))
+      .getDirectoryHandle('de-en', { create: true })
+    const write = async (name, contents) => {
+      const writable = await (await model.getFileHandle(name, { create: true })).createWritable()
+      await writable.write(contents)
+      await writable.close()
+    }
+    await write('model.bin', new Uint8Array(size))
+    await write('info.json', JSON.stringify({
+      sourceLanguage: 'de',
+      targetLanguage: 'en',
+      version: '1.0',
+      files: { model: { name: 'model.bin', size } }
+    }))
+  }, 2 * mebibyte)
+
+  const storage = await goToSettingsSection(page, 'storage')
+  const breakdown = storage.locator('.storageBreakdown')
+  await expect(breakdown.locator('li').filter({ hasText: /^(?:Language models|Browser runtime data)/ })).toHaveText([
+    'Language models2 MiB40%',
+    'Browser runtime data3 MiB60%'
+  ])
+  const languageModels = storage.locator('.storageItem').filter({
+    has: page.getByRole('heading', { name: 'Language models', exact: true })
+  })
+  await expect(languageModels.locator('.storageSize')).toHaveText('2 MiB')
+
+  await languageModels.getByRole('button', { name: 'Delete language models' }).click()
+  await page.getByRole('dialog', { name: 'Delete all downloaded language models?' })
+    .getByRole('button', { name: 'Yes, Delete' })
+    .click()
+  await expect(languageModels.locator('.storageSize')).toHaveText('0 B')
+  await expect(languageModels.getByRole('button', { name: 'Delete language models' })).toBeDisabled()
+  expect(await page.evaluate(async () => {
+    const root = await navigator.storage.getDirectory()
+    const models = await (await root.getDirectoryHandle('translation')).getDirectoryHandle('models')
+    return (await Array.fromAsync(models.keys())).length
+  })).toBe(0)
+
+  await languageModels.getByRole('button', { name: 'Manage language models' }).click()
+  await expect(page.locator('.settingsWindow [data-settings-tab="language"]')).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('heading', { name: 'Translation', exact: true })).toBeVisible()
 })
 
 test.describe('clearing playlists', () => {

@@ -1539,8 +1539,6 @@ Settings:
     Subscriptions And Profiles Effect: Sve pretplate i dodatni profili trajno će se izbrisati. Izbrisat će se i podaci predmemorije sažetka sadržaja.
     Playlists Description: Pohranjuje nazive i opise popisa za reprodukciju te spremljene videozapise.
     Playlists Effect: Svaki popis za reprodukciju i njegov popis spremljenih videozapisa trajno će se izbrisati. Preuzete medijske datoteke ostat će spremljene.
-    Settings And Sessions: Postavke, sesije kartica i podsjetnici
-    Settings And Sessions Description: "Postavke aplikacije, kartice koje se mogu obnoviti i podsjetnici na prijenose uživo. Otvorite mapu profila da biste ih pregledali ili sigurnosno kopirali."
     Cleanup Complete: Čišćenje prostora za pohranu dovršeno
     Cleanup Failed: Čišćenje prostora za pohranu nije uspjelo
     Channel Index: Spremljeni kanali
@@ -1550,6 +1548,23 @@ Settings:
     Channel Index Effect: Stranice kanala više se neće moći otvoriti izvan mreže, a paleta naredbi neće pronalaziti videozapise tvojih pretplata dok se ponovno ne spreme. Tvoje se pretplate neće promijeniti.
     Comment Pins: Prikvačeni komentari
     Comment Pins Description: Komentari koje ste prikvačili na videozapise i objave.
+    Managed Download Tools Hint: yt-dlp, FFmpeg i FFprobe koje je OpenTubeX preuzeo za preuzimanja i reprodukciju putem yt-dlp-a.
+    Language Models: Jezični modeli
+    Language Models Description: Modeli koji na ovom uređaju prevode komentare i drugi tekst te pogon koji ih pokreće.
+    Manage Language Models: Upravljaj jezičnim modelima
+    Delete Language Models: Izbriši jezične modele
+    Delete Language Models Confirmation: Izbrisati sve preuzete jezične modele?
+    Delete Language Models Effect: Prevođenje na uređaju ponovno preuzima modele jezika kada sljedeći put prevodiš s tog jezika.
+    Recommendation Data: Podaci za preporuke
+    Recommendation Data Description: Videozapisi koji su ti prikazani, otvoreni, pogledani ili označeni sa „Sviđa mi se” ili „Ne zanima me”, prema kojima početna stranica rangira svoje preporuke.
+    Reset Recommendations Confirmation: Poništiti tvoje preporuke?
+    Reset Recommendations Effect: Preporuke zaboravljaju što su naučile iz ovih videozapisa i tvojih povratnih informacija. Povijest gledanja ostaje.
+    Settings Data: Postavke i podaci računa
+    Settings Data Description: Postavke aplikacije, prilagođene teme, stanje poslužitelja za sinkronizaciju te sviđanja, nesviđanja i glasovi u anketama dani ovdje. Otvori mapu profila da ih pregledaš ili sigurnosno kopiraš.
+    Tab Sessions: Sesije kartica
+    Tab Sessions Description: Otvorene kartice koje OpenTubeX vraća pri sljedećem pokretanju i nedavno zatvorene kartice koje možeš ponovno otvoriti.
+    Live Reminders: Podsjetnici na prijenose uživo
+    Live Reminders Description: Zakazani prijenosi uživo i premijere o kojima želiš primiti obavijest.
   Subscription Settings:
     Advanced: Napredno
     Pin Header While Scrolling: "Prikvači zaglavlje stranice pri pomicanju"

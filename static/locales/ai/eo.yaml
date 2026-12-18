@@ -1620,8 +1620,6 @@ Settings:
     Subscriptions And Profiles Effect: Ĉiuj abonoj kaj kromaj profiloj estos definitive forigitaj. Datumoj de la flua kaŝmemoro ankaŭ estos viŝitaj.
     Playlists Description: Konservas nomojn, priskribojn kaj konservitajn videaĵojn de ludlistoj.
     Playlists Effect: Ĉiu ludlisto kaj ĝia listo de konservitaj videaĵoj estos definitive forigitaj. Elŝutitaj aŭdvidaj dosieroj restos.
-    Settings And Sessions: Agordoj, langetaj seancoj kaj memorigoj
-    Settings And Sessions Description: "Preferoj de la aplikaĵo, restarigeblaj langetoj kaj memorigoj pri tujelsendoj. Malfermu la profilan dosierujon por ekzameni aŭ savkopii ilin."
     Cleanup Complete: Purigado de konservejo finiĝis
     Cleanup Failed: Purigado de konservejo malsukcesis
     Channel Index: Konservitaj kanaloj
@@ -1631,6 +1629,23 @@ Settings:
     Channel Index Effect: Kanalpaĝoj ne plu malfermiĝos senkonekte, kaj la komanda paletro ne trovos la videaĵojn de viaj abonoj ĝis ili estos denove konservitaj. Viaj abonoj ne estos ŝanĝitaj.
     Comment Pins: Alpinglitaj komentoj
     Comment Pins Description: Komentoj, kiujn vi alpinglis ĉe videoj kaj afiŝoj.
+    Managed Download Tools Hint: La yt-dlp, FFmpeg kaj FFprobe, kiujn OpenTubeX elŝutis por elŝutoj kaj ludado per yt-dlp.
+    Language Models: Lingvomodeloj
+    Language Models Description: Modeloj, kiuj tradukas komentojn kaj alian tekston sur ĉi tiu aparato, kaj la motoro, kiu rulas ilin.
+    Manage Language Models: Administri lingvomodelojn
+    Delete Language Models: Forigi lingvomodelojn
+    Delete Language Models Confirmation: Ĉu forigi ĉiujn elŝutitajn lingvomodelojn?
+    Delete Language Models Effect: Surapara tradukado denove elŝutos la modelojn de lingvo, kiam vi venontfoje tradukos ĝin.
+    Recommendation Data: Rekomendaj datumoj
+    Recommendation Data Description: Videaĵoj, kiuj estis montritaj al vi aŭ kiujn vi malfermis, spektis, ŝatis aŭ markis kiel neinteresajn, kaj laŭ kiuj la hejmpaĝo ordigas siajn rekomendojn.
+    Reset Recommendations Confirmation: Ĉu restarigi viajn rekomendojn?
+    Reset Recommendations Effect: La rekomendoj forgesos tion, kion ili lernis el ĉi tiuj videaĵoj kaj via reago. La spekta historio restos.
+    Settings Data: Agordoj kaj kontaj datumoj
+    Settings Data Description: Preferoj de la aplikaĵo, laŭmendaj etosoj, la stato de la sinkroniga servilo, kaj la ŝatoj, malŝatoj kaj enketaj voĉdonoj, kiujn vi faris ĉi tie. Malfermu la profilan dosierujon por ekzameni aŭ savkopii ilin.
+    Tab Sessions: Langetaj seancoj
+    Tab Sessions Description: La malfermitaj langetoj, kiujn OpenTubeX restarigas ĉe la sekva lanĉo, kaj la lastatempe fermitaj, kiujn vi povas remalfermi.
+    Live Reminders: Memorigoj pri tujelsendoj
+    Live Reminders Description: Planitaj tujelsendoj kaj premieroj, pri kiuj vi petis sciigon.
   Subscription Settings:
     Advanced: Altnivela
     Pin Header While Scrolling: "Fiksi la paĝokapon dum rulumado"

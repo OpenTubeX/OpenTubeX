@@ -1540,8 +1540,6 @@ Settings:
     Subscriptions And Profiles Effect: Caiff pob tanysgrifiad a phroffil ychwanegol eu dileu'n barhaol. Caiff data storfa'r ffrydiau eu clirio hefyd.
     Playlists Description: Mae'n storio enwau a disgrifiadau rhestrau chwarae, a fideos sydd wedi'u cadw.
     Playlists Effect: Caiff pob rhestr chwarae a'i rhestr o fideos sydd wedi'u cadw eu dileu'n barhaol. Bydd ffeiliau cyfryngau a lawrlwythwyd yn aros.
-    Settings And Sessions: Gosodiadau, sesiynau tabiau ac atgoffwyr
-    Settings And Sessions Description: "Dewisiadau'r ap, tabiau y gellir eu hadfer ac atgoffwyr ffrydiau byw. Agorwch ffolder y proffil i'w harchwilio neu wneud copi wrth gefn ohonynt."
     Cleanup Complete: Wedi gorffen glanhau'r storfa
     Cleanup Failed: Methodd glanhau'r storfa
     Channel Index: Sianeli wedi'u cadw
@@ -1551,6 +1549,23 @@ Settings:
     Channel Index Effect: Ni fydd tudalennau sianeli'n agor all-lein mwyach, ac ni fydd y palet gorchmynion yn dod o hyd i fideos eich tanysgrifiadau nes iddynt gael eu cadw eto. Ni fydd eich tanysgrifiadau'n newid.
     Comment Pins: Sylwadau wedi'u pinio
     Comment Pins Description: Sylwadau rydych wedi'u pinio ar fideos a phostiadau.
+    Managed Download Tools Hint: Yr yt-dlp, FFmpeg a FFprobe a lawrlwythodd OpenTubeX ar gyfer lawrlwythiadau a chwarae yt-dlp.
+    Language Models: Modelau iaith
+    Language Models Description: Modelau sy'n cyfieithu sylwadau a thestun arall ar y ddyfais hon, a'r peiriant sy'n eu rhedeg.
+    Manage Language Models: Rheoli modelau iaith
+    Delete Language Models: Dileu modelau iaith
+    Delete Language Models Confirmation: Dileu pob model iaith sydd wedi'i lawrlwytho?
+    Delete Language Models Effect: Bydd cyfieithu ar y ddyfais yn lawrlwytho modelau iaith eto y tro nesaf y byddwch yn cyfieithu'r iaith honno.
+    Recommendation Data: Data argymhellion
+    Recommendation Data Description: Fideos a ddangoswyd i chi, neu a agoroch, a wyliwyd, a hoffwyd neu a farciwyd gennych fel dim diddordeb, y mae'r dudalen gartref yn eu defnyddio i drefnu ei hargymhellion.
+    Reset Recommendations Confirmation: Ailosod eich argymhellion?
+    Reset Recommendations Effect: Bydd yr argymhellion yn anghofio'r hyn a ddysgon nhw o'r fideos hyn a'ch adborth. Bydd yr hanes gwylio'n aros.
+    Settings Data: Gosodiadau a data cyfrif
+    Settings Data Description: Dewisiadau'r ap, themâu personol, cyflwr y gweinydd cysoni, a'r hoffi, peidio â hoffi a'r pleidleisiau arolwg a wnaethoch yma. Agorwch ffolder y proffil i'w harchwilio neu wneud copi wrth gefn ohonynt.
+    Tab Sessions: Sesiynau tabiau
+    Tab Sessions Description: Y tabiau agored y mae OpenTubeX yn eu hadfer y tro nesaf y bydd yn cychwyn, a'r rhai a gaewyd yn ddiweddar y gallwch eu hailagor.
+    Live Reminders: Nodiadau atgoffa ffrydiau byw
+    Live Reminders Description: Ffrydiau byw a premières wedi'u hamserlennu y gofynnoch am gael eich hysbysu amdanynt.
   Subscription Settings:
     Advanced: Uwch
     Pin Header While Scrolling: "Pinio pennyn y dudalen wrth sgrolio"

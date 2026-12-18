@@ -1537,8 +1537,6 @@ Settings:
     Subscriptions And Profiles Effect: Tutte le iscrizioni e i profili aggiuntivi verranno eliminati definitivamente. Verranno cancellati anche i dati della cache dei feed.
     Playlists Description: Memorizza nomi, descrizioni e video salvati delle playlist.
     Playlists Effect: Tutte le playlist e i relativi elenchi di video salvati verranno eliminati definitivamente. I file multimediali scaricati resteranno.
-    Settings And Sessions: Impostazioni, sessioni delle schede e promemoria
-    Settings And Sessions Description: "Preferenze dell'app, schede ripristinabili e promemoria delle dirette. Apri la cartella del profilo per esaminarli o farne il backup."
     Cleanup Complete: Pulizia dello spazio di archiviazione completata
     Cleanup Failed: Pulizia dello spazio di archiviazione non riuscita
     Channel Index: Canali salvati
@@ -1548,6 +1546,23 @@ Settings:
     Channel Index Effect: Le pagine dei canali non si apriranno più offline e la tavolozza dei comandi non troverà i video delle tue iscrizioni finché non verranno salvati di nuovo. Le tue iscrizioni non verranno modificate.
     Comment Pins: Commenti fissati
     Comment Pins Description: Commenti che hai fissato su video e post.
+    Managed Download Tools Hint: yt-dlp, FFmpeg e FFprobe scaricati da OpenTubeX per i download e per la riproduzione con yt-dlp.
+    Language Models: Modelli linguistici
+    Language Models Description: Modelli che traducono i commenti e altri testi su questo dispositivo, insieme al motore che li esegue.
+    Manage Language Models: Gestisci i modelli linguistici
+    Delete Language Models: Elimina i modelli linguistici
+    Delete Language Models Confirmation: Eliminare tutti i modelli linguistici scaricati?
+    Delete Language Models Effect: La traduzione sul dispositivo scaricherà di nuovo i modelli di una lingua la prossima volta che la traduci.
+    Recommendation Data: Dati dei consigli
+    Recommendation Data Description: Video che ti sono stati mostrati, che hai aperto, guardato, a cui hai messo Mi piace o che hai contrassegnato come Non mi interessa, usati dalla pagina iniziale per ordinare i suoi consigli.
+    Reset Recommendations Confirmation: Reimpostare i tuoi consigli?
+    Reset Recommendations Effect: I consigli dimenticheranno ciò che hanno imparato da questi video e dal tuo feedback. La cronologia delle visualizzazioni resterà.
+    Settings Data: Impostazioni e dati dell'account
+    Settings Data Description: Preferenze dell'app, temi personalizzati, lo stato del server di sincronizzazione e i Mi piace, i Non mi piace e i voti nei sondaggi espressi qui. Apri la cartella del profilo per esaminarli o farne il backup.
+    Tab Sessions: Sessioni delle schede
+    Tab Sessions Description: Le schede aperte che OpenTubeX ripristina al prossimo avvio e quelle chiuse di recente che puoi riaprire.
+    Live Reminders: Promemoria delle dirette
+    Live Reminders Description: Dirette e première programmate per cui hai chiesto di ricevere una notifica.
   Subscription Settings:
     Advanced: Avanzate
     Pin Header While Scrolling: "Fissa l'intestazione della pagina durante lo scorrimento"

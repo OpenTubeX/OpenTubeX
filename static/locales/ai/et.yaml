@@ -1452,8 +1452,6 @@ Settings:
     Subscriptions And Profiles Effect: Kõik tellimused ja lisaprofiilid kustutatakse jäädavalt. Tühjendatakse ka voo vahemälu andmed.
     Playlists Description: Salvestab esitusloendite nimed, kirjeldused ja salvestatud videod.
     Playlists Effect: Kõik esitusloendid ja nende salvestatud videote loendid kustutatakse jäädavalt. Allalaaditud meediafailid jäävad alles.
-    Settings And Sessions: Seaded, vahekaartide seansid ja meeldetuletused
-    Settings And Sessions Description: "Rakenduse eelistused, taastatavad vahekaardid ja otseülekannete meeldetuletused. Nende vaatamiseks või varundamiseks ava profiilikaust."
     Cleanup Complete: Salvestusruumi puhastamine on lõpetatud
     Cleanup Failed: Salvestusruumi puhastamine nurjus
     Channel Index: Salvestatud kanalid
@@ -1463,6 +1461,23 @@ Settings:
     Channel Index Effect: Kanalilehti ei saa enam võrguühenduseta avada ja käsupalett ei leia sinu tellimuste videoid enne, kui need on uuesti salvestatud. Sinu tellimusi ei muudeta.
     Comment Pins: Kinnitatud kommentaarid
     Comment Pins Description: Videote ja postituste juurde kinnitatud kommentaarid.
+    Managed Download Tools Hint: yt-dlp, FFmpeg ja FFprobe, mille OpenTubeX allalaadimiste ja yt-dlp-ga esitamise jaoks alla laadis.
+    Language Models: Keelemudelid
+    Language Models Description: Mudelid, mis tõlgivad selles seadmes kommentaare ja muud teksti, ning neid käitav mootor.
+    Manage Language Models: Halda keelemudeleid
+    Delete Language Models: Kustuta keelemudelid
+    Delete Language Models Confirmation: Kas kustutada kõik allalaaditud keelemudelid?
+    Delete Language Models Effect: Seadmesisene tõlge laadib keele mudelid uuesti alla, kui sa seda keelt järgmine kord tõlgid.
+    Recommendation Data: Soovitusandmed
+    Recommendation Data Description: Videod, mida sulle näidati või mida sa avasid, vaatasid, meeldivaks märkisid või märkisid kui „Ei huvita“ ja mille põhjal avaleht oma soovitusi järjestab.
+    Reset Recommendations Confirmation: Kas lähtestada sinu soovitused?
+    Reset Recommendations Effect: Soovitused unustavad, mida nad nendest videotest ja sinu tagasisidest õppisid. Vaatamisajalugu jääb alles.
+    Settings Data: Seaded ja kontoandmed
+    Settings Data Description: Rakenduse eelistused, kohandatud teemad, sünkroonimisserveri olek ning siin tehtud meeldimised, mittemeeldimised ja küsitluste hääled. Nende vaatamiseks või varundamiseks ava profiilikaust.
+    Tab Sessions: Vahekaartide seansid
+    Tab Sessions Description: Avatud vahekaardid, mille OpenTubeX järgmisel käivitamisel taastab, ja hiljuti suletud vahekaardid, mida saad uuesti avada.
+    Live Reminders: Otseülekannete meeldetuletused
+    Live Reminders Description: Ajastatud otseülekanded ja esilinastused, mille kohta palusid teavitust.
   Subscription Settings:
     Advanced: Täpsemad seaded
     Pin Header While Scrolling: "Kinnita lehe päis kerimisel"

@@ -1537,8 +1537,6 @@ Settings:
     Subscriptions And Profiles Effect: Tất cả kênh đăng ký và hồ sơ bổ sung sẽ bị xóa vĩnh viễn. Dữ liệu bộ nhớ đệm bảng tin cũng sẽ bị xóa.
     Playlists Description: Lưu tên, mô tả và video trong danh sách phát.
     Playlists Effect: Mọi danh sách phát và danh sách video đã lưu trong đó sẽ bị xóa vĩnh viễn. Các tệp đa phương tiện đã tải vẫn được giữ lại.
-    Settings And Sessions: Cài đặt, phiên thẻ và lời nhắc
-    Settings And Sessions Description: "Tùy chọn ứng dụng, các thẻ có thể khôi phục và lời nhắc luồng trực tiếp. Mở thư mục hồ sơ để kiểm tra hoặc sao lưu chúng."
     Cleanup Complete: Đã dọn dẹp bộ nhớ
     Cleanup Failed: Không thể dọn dẹp bộ nhớ
     Channel Index: Kênh đã lưu
@@ -1548,6 +1546,23 @@ Settings:
     Channel Index Effect: Trang kênh sẽ không mở được khi ngoại tuyến nữa và bảng lệnh sẽ không tìm thấy video của các kênh đăng ký cho đến khi chúng được lưu lại. Các kênh đăng ký của bạn sẽ không bị thay đổi.
     Comment Pins: Bình luận đã ghim
     Comment Pins Description: Các bình luận bạn đã ghim trên video và bài đăng.
+    Managed Download Tools Hint: yt-dlp, FFmpeg và FFprobe mà OpenTubeX đã tải xuống cho việc tải xuống và phát bằng yt-dlp.
+    Language Models: Mô hình ngôn ngữ
+    Language Models Description: Các mô hình dịch bình luận và văn bản khác ngay trên thiết bị này, cùng công cụ chạy chúng.
+    Manage Language Models: Quản lý mô hình ngôn ngữ
+    Delete Language Models: Xóa mô hình ngôn ngữ
+    Delete Language Models Confirmation: Xóa tất cả mô hình ngôn ngữ đã tải xuống?
+    Delete Language Models Effect: Tính năng dịch trên thiết bị sẽ tải lại mô hình của một ngôn ngữ vào lần tới bạn dịch ngôn ngữ đó.
+    Recommendation Data: Dữ liệu đề xuất
+    Recommendation Data Description: Các video đã hiển thị cho bạn hoặc bạn đã mở, xem, thích hay đánh dấu là không quan tâm, được trang chủ dùng để xếp hạng các đề xuất.
+    Reset Recommendations Confirmation: Đặt lại đề xuất của bạn?
+    Reset Recommendations Effect: Đề xuất sẽ quên những gì đã học được từ các video này và phản hồi của bạn. Lịch sử xem vẫn được giữ lại.
+    Settings Data: Cài đặt và dữ liệu tài khoản
+    Settings Data Description: Tùy chọn ứng dụng, chủ đề tùy chỉnh, trạng thái máy chủ đồng bộ, cùng các lượt thích, không thích và bình chọn thăm dò mà bạn đã thực hiện tại đây. Mở thư mục hồ sơ để kiểm tra hoặc sao lưu chúng.
+    Tab Sessions: Phiên thẻ
+    Tab Sessions Description: Các thẻ đang mở mà OpenTubeX khôi phục ở lần khởi động tiếp theo và các thẻ đã đóng gần đây mà bạn có thể mở lại.
+    Live Reminders: Lời nhắc luồng trực tiếp
+    Live Reminders Description: Các luồng trực tiếp và buổi công chiếu đã lên lịch mà bạn yêu cầu được thông báo.
   Subscription Settings:
     Advanced: Nâng cao
     Pin Header While Scrolling: "Ghim phần đầu trang khi cuộn"

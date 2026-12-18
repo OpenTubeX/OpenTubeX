@@ -92,17 +92,20 @@ const isIdle = () => activeTranslations === 0 && pendingRequests.size === 0 && r
 /**
  * Deletes the engine once no model is left, such as after the last one was
  * deleted while a translation still ran. Translations wait for the deletion.
+ * @param {{ throwOnError?: boolean }} [options]
  */
-function deleteUnusedEngine() {
+function deleteUnusedEngine({ throwOnError = false } = {}) {
   engineDeletion ??= (async () => {
     // A translation that starts meanwhile still needs the engine.
     if (!isIdle() || (await listStoredModels()).length > 0 || !isIdle()) return
     stopWorker(new Error('The translation engine stopped'))
     await deleteStoredEngine()
     storedModelsVersion.value++
-  })().catch(error => console.warn('Could not delete the translation engine', error))
-    .finally(() => { engineDeletion = null })
-  return engineDeletion
+  })().finally(() => { engineDeletion = null })
+
+  return throwOnError
+    ? engineDeletion
+    : engineDeletion.catch(error => console.warn('Could not delete the translation engine', error))
 }
 
 /**
@@ -239,7 +242,7 @@ function downloadModel(key, model) {
 }
 
 async function ensureEngine() {
-  await engineDeletion
+  await engineDeletion?.catch(() => {})
   if (hasMajorVersion((await getStoredEngine())?.version ?? null, ENGINE_MAJOR_VERSION)) return
   await downloadEngine((await getCatalog()).engine)
 }
@@ -459,4 +462,21 @@ export async function deleteTranslationModel(key) {
   }
   // When work is still running, the engine goes once the worker is idle.
   await deleteUnusedEngine()
+}
+
+/**
+ * Deletes every model, and the engine with them.
+ */
+export async function deleteAllTranslationModels() {
+  let remaining = await listStoredModels()
+  while (remaining.length > 0 || runningDownloads.size > 0) {
+    if (remaining.length > 0) {
+      for (const { key } of remaining) await deleteTranslationModel(key)
+    } else {
+      await Promise.allSettled([...runningDownloads.values()])
+    }
+    remaining = await listStoredModels()
+  }
+  // An engine without models, such as one whose model download failed
+  await deleteUnusedEngine({ throwOnError: true })
 }

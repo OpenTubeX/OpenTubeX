@@ -603,10 +603,11 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     ].includes(group)) {
       return usingElectron
     }
-    if (['Unfinished Downloads', 'Download Tools', 'Other App Files'].includes(group)) return isCapacitor
+    if (['Unfinished Downloads', 'Other App Files'].includes(group)) return isCapacitor
     if (group === 'Delete Partial Files') return isCapacitor && !isLiteBuild
     if ([
       'Application Caches',
+      'Download Tools',
       'Browser Caches',
       'Stored App Data',
       'Browser Runtime Data',

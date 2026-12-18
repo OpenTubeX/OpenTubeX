@@ -1537,8 +1537,6 @@ Settings:
     Subscriptions And Profiles Effect: すべての登録チャンネルと追加プロフィールが完全に削除されます。フィードのキャッシュデータも消去されます。
     Playlists Description: プレイリスト名、説明、保存済み動画を保存します。
     Playlists Effect: すべてのプレイリストと保存済み動画の一覧が完全に削除されます。ダウンロード済みのメディアファイルは残ります。
-    Settings And Sessions: 設定、タブセッション、リマインダー
-    Settings And Sessions Description: "アプリの設定、復元可能なタブ、ライブ配信のリマインダー。確認やバックアップはプロフィールディレクトリを開いて行ってください。"
     Cleanup Complete: ストレージのクリーンアップが完了しました
     Cleanup Failed: ストレージのクリーンアップに失敗しました
     Channel Index: 保存済みチャンネル
@@ -1548,6 +1546,23 @@ Settings:
     Channel Index Effect: チャンネルページはオフラインで開けなくなり、再び保存されるまでコマンドパレットで登録チャンネルの動画が見つからなくなります。登録チャンネルは変更されません。
     Comment Pins: 固定したコメント
     Comment Pins Description: 動画や投稿で固定したコメント。
+    Managed Download Tools Hint: OpenTubeX がダウンロードと yt-dlp での再生のためにダウンロードした yt-dlp、FFmpeg、FFprobe です。
+    Language Models: 言語モデル
+    Language Models Description: このデバイス上でコメントなどのテキストを翻訳するモデルと、それを実行するエンジンです。
+    Manage Language Models: 言語モデルを管理
+    Delete Language Models: 言語モデルを削除
+    Delete Language Models Confirmation: ダウンロード済みの言語モデルをすべて削除しますか？
+    Delete Language Models Effect: デバイス上の翻訳では、次にその言語を翻訳するときに、その言語のモデルが再びダウンロードされます。
+    Recommendation Data: おすすめ用のデータ
+    Recommendation Data Description: 表示された動画や、開いた、視聴した、高評価した、「興味がない」とマークした動画です。ホームではこれをもとにおすすめの順位を決めます。
+    Reset Recommendations Confirmation: おすすめをリセットしますか？
+    Reset Recommendations Effect: おすすめは、これらの動画とあなたのフィードバックから学習した内容を忘れます。視聴履歴は残ります。
+    Settings Data: 設定とアカウントのデータ
+    Settings Data Description: アプリの設定、カスタムテーマ、同期サーバーの状態、ここで行った高評価・低評価・アンケートへの投票です。確認やバックアップはプロフィールディレクトリを開いて行ってください。
+    Tab Sessions: タブセッション
+    Tab Sessions Description: 次回の起動時に OpenTubeX が復元する開いているタブと、再び開ける最近閉じたタブです。
+    Live Reminders: ライブ配信のリマインダー
+    Live Reminders Description: 通知を受け取るよう設定した、予定されているライブ配信とプレミア公開です。
   Subscription Settings:
     Advanced: 詳細設定
     Pin Header While Scrolling: "スクロール中にページのヘッダーを固定"
