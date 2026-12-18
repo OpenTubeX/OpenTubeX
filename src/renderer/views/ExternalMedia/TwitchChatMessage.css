@@ -55,11 +55,11 @@
   white-space: nowrap;
 }
 
-/* Zero-width emotes cover the emote they follow. Like on Twitch, emotes
-   reach into the spacing between lines instead of spreading them apart. */
+/* Zero-width emotes cover the emote they follow. Emotes are taller than the
+   text, so their line grows to fit them instead of letting them cover the
+   lines, badges, and translation above and below. */
 .chatEmote {
   display: inline-grid;
-  margin-block: -6px;
   vertical-align: middle;
 }
 
@@ -234,11 +234,10 @@
   white-space: nowrap;
 }
 
-/* Like the emotes, cheermotes reach into the spacing between lines. */
+/* Like the emotes, cheermotes make room for themselves in their line. */
 .chatCheerImage {
   block-size: 28px;
   inline-size: auto;
-  margin-block: -6px;
   vertical-align: middle;
 }
 
