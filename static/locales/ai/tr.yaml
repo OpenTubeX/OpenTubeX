@@ -1657,12 +1657,12 @@ Settings:
     Paused Interface Hide Delay: "Duraklatıldığında denetimleri şu süreden sonra gizle"
     Rows:
       Video Lists: Video listeleri
-      Video Lists Description: Akışlar, arama sonuçları, kanal sayfaları ve Sonraki
       App Interface: Uygulama arayüzü
       Engagement: Etkileşim
       Comments and Chat: Yorumlar ve sohbet
       Recommendations: Öneriler
       Player Extras: Ek oynatıcı özellikleri
+      Video Lists Scope: Uygulamanın tamamında; akışlar, arama sonuçları, kanal sayfaları, izleme sayfası ve Sonraki dahil
     Chips:
       Channel Avatars: Kanal avatarları
       Subscriber Counts: Abone sayıları
@@ -3056,6 +3056,9 @@ Tooltips:
     Hide Subscribed in Up Next: Abone olduğunuz kanalların videolarını, bitiş ekranı ve tam ekran önerileri dahil, izleme sayfasındaki Sonraki bölümünden gizler. Otomatik oynatma da bunları atlar.
     Hide Videos: Menüsünden gizlediğiniz videolar arama sonuçlarında, Öne Çıkanlar’da, Popüler Olanlar’da ve önerilerde görünmez. Geçmiş, oynatma listeleriniz ve kanal sayfaları bunları göstermeye devam eder.
     Hide Playlist Actions: Uygulamanın tamamında Oynatma Listesine Ekle, Hızlı Yer İmi ve kısayollarını, ayrıca oynatma listelerini kaydetmeyi ve kopyalamayı gizler. Gezinmeyi özelleştir, Oynatma Listeleri sayfasını gösterir veya gizler.
+    Hide Sharing Actions: İzleme sayfasında, oynatıcıda ve kanallarda, oynatma listelerinde ve gönderilerde Paylaş düğmelerini gizler.
+    Hide Recommendation Details: YouTube'un Ana Sayfa'da videoları neden önerdiğini ve bunlar hakkında geri bildirim düğmelerini gizler.
+    Hide Recommended Videos: İzleme sayfasında Sonraki bölümünü gizler. Ayrıca Oynatıcı ayarlarındaki Önerilen Videoları Otomatik Oynat seçeneğini kapatır; Sonraki'yi yeniden gösterdiğinizde bu seçenek kapalı kalır.
   Subscription Settings:
     Pin Header While Scrolling: "Kaydırırken Abonelikler sayfasının sekmelerini ve gruplarını üstte tutar. Telefonlarda aşağı kaydırırken gizlenirler."
     Refresh These Feeds Together: "İşaretli akışlardan birini yenilediğinizde, diğer işaretli akışlar da yenilenir: YouTube akışları birbiri ardına, RSS akışları ve diğer platformlar aynı anda. Otomatik yenilemeler her akışın kendi aralığını izlemeye devam eder."

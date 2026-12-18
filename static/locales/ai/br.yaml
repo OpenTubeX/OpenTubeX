@@ -1657,12 +1657,12 @@ Settings:
     Paused Interface Hide Delay: "Kuzhat ar c'hontrolloù en ehan goude"
     Rows:
       Video Lists: Rolloù videoioù
-      Video Lists Description: Gwazhioù, disoc'hoù klask, pajennoù chadennoù ha Da-heul
       App Interface: Etrefas an arload
       Engagement: Kevredigezh
       Comments and Chat: Evezhiadennoù ha flap
       Recommendations: Erbedadennoù
       Player Extras: Elfennoù ouzhpenn al lenner
+      Video Lists Scope: En arload a-bezh, en o zouez ar gwazhioù, disoc'hoù klask, pajennoù chadennoù, ar bajenn sellet ha Da-heul
     Chips:
       Channel Avatars: Skeudennoù ar chadennoù
       Subscriber Counts: Niver a goumananterien
@@ -3067,6 +3067,9 @@ Tooltips:
     Hide Subscribed in Up Next: Kuzhat a ra videoioù ar chadennoù m’emaoc’h koumanantet dezho e Da-heul war ar bajenn sellet, en o zouez an erbedadennoù war ar skramm echuiñ hag e skramm leun. Ar lenn emgefre a lamm dreist dezho ivez.
     Hide Videos: Ar videoioù a guzhit diouzh o lañser ne vezont ket diskouezet e disoc’hoù ar c’hlask, Diouzh ar c’hiz, Ar muiañ a verzh ganto hag an erbedadennoù. O diskouez a ra c’hoazh ar roll istor, ho rolloù videoioù ha pajennoù ar chadennoù.
     Hide Playlist Actions: Kuzhat a ra «Ouzhpennañ d'ar roll-videoioù», ar sined prim hag o berradennoù, hag enrollañ hag eilañ ar rolloù-videoioù e-barzh an arload a-bezh. «Personelaat ar merdeiñ» a ziskouez pe a guzh pajenn ar rolloù-videoioù.
+    Hide Sharing Actions: Kuzhat a ra ar boutonoù Rannañ war ar bajenn sellet, el lenner, ha war ar chadennoù, rolloù-videoioù hag embannadennoù.
+    Hide Recommendation Details: Kuzhat a ra perak e ali YouTube videoioù war an Degemer, hag ar boutonoù evit reiñ e soñj diwar o fenn.
+    Hide Recommended Videos: Kuzhat a ra Da-heul war ar bajenn sellet. Lazhañ a ra ivez «Lenn emgefreek ar videoioù aliet» e arventennoù al lenner, a chom lazhet pa ziskouezit Da-heul en-dro.
   Subscription Settings:
     Pin Header While Scrolling: "Mirout a ra ivinelloù ha strolladoù pajenn ar Koumanantoù e krec'h en ur ruilhal. War ar pellgomzerioù e vezont kuzhet pa ruilhit war-draoñ."
     Refresh These Feeds Together: "Pa freskaez unan eus ar gwazhioù merket, e vez freskaet ar gwazhioù merket all ivez: gwazhioù YouTube an eil war-lerc'h egile, ar gwazhioù RSS hag ar savelennoù all war un dro. Ar freskadurioù emgefre a heuilh atav etrezamzer pep gwazh."

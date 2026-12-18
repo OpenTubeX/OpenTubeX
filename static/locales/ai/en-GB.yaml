@@ -1603,7 +1603,7 @@ Settings:
     Hide Channel Shows: "Hide channel \"Shows\" tab"
     Rows:
       Video Lists: Video lists
-      Video Lists Description: Feeds, search results, channel pages and Up Next
+      Video Lists Scope: "Throughout the app, including feeds, search results, channel pages, the watch page and Up Next"
       App Interface: App interface
       Engagement: Engagement
       Comments and Chat: Comments and chat
@@ -2917,6 +2917,9 @@ Tooltips:
     Hide Watched in Search and Recommendations: "Hides watched videos from search results, Up Next on the watch page, and YouTube recommendations on Home. Autoplay skips them as well."
     Hide Playlist Stats: Hides the video count, view count, last updated date and total duration on playlist pages.
     Hide Playlist Actions: Hides Add to playlist, Quick bookmark and their shortcuts, and saving and copying playlists throughout the app. Customise navigation shows or hides the Playlists page.
+    Hide Sharing Actions: "Hides the Share buttons on the watch page, in the player, and on channels, playlists and posts."
+    Hide Recommendation Details: "Hides why YouTube recommends videos on Home, and the buttons to give feedback on them."
+    Hide Recommended Videos: "Hides Up Next on the watch page. It also turns off Autoplay recommended videos in Player settings, which stays off when you show Up Next again."
     Count Watch Time From: "All devices counts every device that syncs watch statistics. This device counts only what you watch here."
     When a Limit Is Reached: "Pause playback lets you add 15 minutes or ignore the limit for today. Only play videos that fit doesn't start videos that would run past the limit and lets a playing video finish, while live streams and looping videos still pause. With a settings password, you can only raise a limit in Settings."
     Grayscale: "Shows the app in shades of grey, so it draws less attention. During bedtime follows the bedtime reminder's schedule."

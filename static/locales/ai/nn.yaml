@@ -1801,12 +1801,12 @@ Settings:
     Remove: Fjern
     Rows:
       Video Lists: Videolister
-      Video Lists Description: Straumar, søkjeresultat, kanalsider og Neste
       App Interface: Appgrensesnitt
       Engagement: Engasjement
       Comments and Chat: Kommentarar og chat
       Recommendations: Tilrådingar
       Player Extras: Ekstra avspelarfunksjonar
+      Video Lists Scope: I heile appen, også i straumar, søkjeresultat, på kanalsider, avspelingssida og i Neste
     Chips:
       Channel Avatars: Kanalavatarar
       Subscriber Counts: Tal på abonnentar
@@ -3372,6 +3372,9 @@ Tooltips:
     Hide Subscribed in Up Next: Gøymer videoar frå kanalar du abonnerer på i Neste på avspelingssida, også tilrådingar på sluttskjermen og i fullskjerm. Automatisk avspeling hoppar òg over dei.
     Hide Videos: Videoar du gøymer frå menyen deira, blir ikkje viste i søkjeresultat, På veg opp, Mest populært og tilrådingar. Historikk, spelelistene dine og kanalsider viser dei framleis.
     Hide Playlist Actions: Skjuler Legg til i speleliste, hurtigbokmerket og snarvegane deira, og lagring og kopiering av spelelister i heile appen. Tilpass navigasjon viser eller skjuler Spelelister-sida.
+    Hide Sharing Actions: Skjuler Del-knappane på avspelingssida, i avspelaren og på kanalar, spelelister og innlegg.
+    Hide Recommendation Details: Skjuler kvifor YouTube tilrår videoar på Heim, og knappane for å gje tilbakemelding på dei.
+    Hide Recommended Videos: Skjuler Neste på avspelingssida. Det slår òg av Spel av neste video i avspelingsinnstillingane, som held seg av når du viser Neste igjen.
   Subscription Settings:
     Pin Header While Scrolling: "Held fanene og gruppene på Abonnement-sida øvst medan du rullar. På telefonar blir dei skjulte når du rullar ned."
     Refresh These Feeds Together: "Når du oppdaterer ein av dei avkryssa straumane, blir dei andre avkryssa straumane òg oppdaterte: YouTube-straumar éin etter éin, RSS-straumar og andre plattformer samtidig. Automatiske oppdateringar følgjer framleis intervallet til kvar straum."

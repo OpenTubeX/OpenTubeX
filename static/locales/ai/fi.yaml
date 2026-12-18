@@ -1658,12 +1658,12 @@ Settings:
     Hide Channel Shows: Piilota kanavan Ohjelmat-välilehti
     Rows:
       Video Lists: Videoluettelot
-      Video Lists Description: Syötteet, hakutulokset, kanavasivut ja Seuraavaksi
       App Interface: Sovelluksen käyttöliittymä
       Engagement: Vuorovaikutus
       Comments and Chat: Kommentit ja keskustelu
       Recommendations: Suositukset
       Player Extras: Soittimen lisäominaisuudet
+      Video Lists Scope: Koko sovelluksessa, myös syötteissä, hakutuloksissa, kanavasivuilla, katselusivulla ja Seuraavaksi-osiossa
     Chips:
       Channel Avatars: Kanavien profiilikuvat
       Subscriber Counts: Tilaajamäärät
@@ -3065,6 +3065,9 @@ Tooltips:
     Hide Subscribed in Up Next: Piilottaa tilaamiesi kanavien videot toistosivun Seuraavaksi-osiosta, myös loppunäytön ja koko näytön suosituksista. Automaattinen toisto ohittaa ne myös.
     Hide Videos: Videot, jotka piilotat niiden valikosta, eivät näy hakutuloksissa, Nousussa- ja Suosituimmat-osioissa eivätkä suosituksissa. Historia, soittolistasi ja kanavasivut näyttävät ne edelleen.
     Hide Playlist Actions: Piilottaa koko sovelluksesta Lisää soittolistalle -toiminnon, nopean kirjanmerkin ja niiden pikanäppäimet sekä soittolistojen tallentamisen ja kopioimisen. Mukauta navigointia näyttää tai piilottaa Soittolistat-sivun.
+    Hide Sharing Actions: Piilottaa Jaa-painikkeet katselusivulta, soittimesta sekä kanavilta, soittolistoilta ja julkaisuista.
+    Hide Recommendation Details: Piilottaa, miksi YouTube suosittelee videoita etusivulla, ja painikkeet palautteen antamiseen niistä.
+    Hide Recommended Videos: Piilottaa Seuraavaksi-osion katselusivulta. Se myös poistaa käytöstä soittimen asetuksista valinnan Toista automaattisesti suositellut videot, joka pysyy pois päältä, kun näytät Seuraavaksi-osion uudelleen.
   Subscription Settings:
     Pin Header While Scrolling: "Pitää Tilaukset-sivun välilehdet ja ryhmät yläreunassa vierittäessäsi. Puhelimissa ne piiloutuvat, kun vierität alas."
     Refresh These Feeds Together: "Kun päivität yhden valituista syötteistä, myös muut valitut syötteet päivittyvät: YouTube-syötteet yksi kerrallaan, RSS-syötteet ja muut alustat samaan aikaan. Automaattiset päivitykset noudattavat edelleen kunkin syötteen omaa väliä."

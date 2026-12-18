@@ -1913,12 +1913,12 @@ Settings:
     Remove: Odstrani
     Rows:
       Video Lists: Seznami videoposnetkov
-      Video Lists Description: Viri, rezultati iskanja, strani kanalov in Naslednje na sporedu
       App Interface: Vmesnik aplikacije
       Engagement: Sodelovanje
       Comments and Chat: Komentarji in klepet
       Recommendations: Priporočila
       Player Extras: Dodatki predvajalnika
+      Video Lists Scope: V celotni aplikaciji, vključno z viri, rezultati iskanja, stranmi kanalov, stranjo za ogled in Naslednje na sporedu
     Chips:
       Channel Avatars: Slike kanalov
       Subscriber Counts: Število naročnikov
@@ -3570,6 +3570,9 @@ Tooltips:
     Hide Subscribed in Up Next: Skrije videoposnetke s kanalov, na katere ste naročeni, iz razdelka Naslednje na sporedu na strani za ogled, vključno s priporočili na končnem zaslonu in v celozaslonskem načinu. Samodejno predvajanje jih prav tako preskoči.
     Hide Videos: Videoposnetki, ki jih skrijete prek njihovega menija, se ne prikazujejo v rezultatih iskanja, priljubljenih, najbolj popularnih in priporočilih. Zgodovina, vaši seznami predvajanja in strani kanalov jih še vedno prikazujejo.
     Hide Playlist Actions: V celotni aplikaciji skrije Dodaj na seznam predvajanja, hitri zaznamek in njune bližnjice ter shranjevanje in kopiranje seznamov predvajanja. Prilagodi krmarjenje prikaže ali skrije stran s seznami predvajanja.
+    Hide Sharing Actions: Skrije gumbe Deli na strani za ogled, v predvajalniku ter na kanalih, seznamih predvajanja in objavah.
+    Hide Recommendation Details: Skrije, zakaj YouTube priporoča videoposnetke na domači strani, in gumbe za povratne informacije o njih.
+    Hide Recommended Videos: Skrije Naslednje na sporedu na strani za ogled. Izklopi tudi Predvajaj naslednji videoposnetek v nastavitvah predvajalnika, ki ostane izklopljeno, ko znova prikažete Naslednje na sporedu.
   Subscription Settings:
     Pin Header While Scrolling: "Med drsenjem ohranja zavihke in skupine strani Naročnine na vrhu. Na telefonih se med drsenjem navzdol skrijejo."
     Refresh These Feeds Together: "Ko osvežite enega od označenih virov, se osvežijo tudi drugi označeni viri: viri YouTube eden za drugim, viri RSS in druge platforme hkrati. Samodejne osvežitve še vedno sledijo intervalu posameznega vira."

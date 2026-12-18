@@ -2015,7 +2015,7 @@ Settings:
       Blocked Content: Blockierte Inhalte
     Rows:
       Video Lists: Videolisten
-      Video Lists Description: Feeds, Suchergebnisse, Kanalseiten und „Nächster Titel“
+      Video Lists Scope: In der ganzen App, auch in Feeds, Suchergebnissen, auf Kanalseiten, der Videoseite und unter „Nächster Titel“
       App Interface: App-Oberfläche
       Engagement: Interaktionen
       Comments and Chat: Kommentare und Chat
@@ -3919,6 +3919,9 @@ Tooltips:
     Hide Videos: Videos, die du über ihr Menü ausblendest, erscheinen nicht in Suchergebnissen, Trends, den beliebtesten Videos und Empfehlungen. Der Verlauf, deine Playlists und Kanalseiten zeigen sie weiterhin.
     Hide Playlist Stats: Blendet die Anzahl der Videos, die Aufrufe, das Datum der letzten Aktualisierung und die Gesamtdauer auf Playlist-Seiten aus.
     Hide Playlist Actions: Blendet „Zur Playlist hinzufügen“, Schnell-Lesezeichen und ihre Tastenkürzel sowie das Speichern und Kopieren von Playlists in der ganzen App aus. Unter „Navigation anpassen“ blendest du die Playlist-Seite ein oder aus.
+    Hide Sharing Actions: Blendet die Teilen-Schaltflächen auf der Videoseite, im Player sowie auf Kanälen, Playlists und Beiträgen aus.
+    Hide Recommendation Details: Blendet auf der Startseite aus, warum YouTube Videos empfiehlt, und die Schaltflächen für Feedback dazu.
+    Hide Recommended Videos: Blendet „Nächster Titel“ auf der Videoseite aus. Dabei wird auch „Empfohlene Videos automatisch abspielen“ in den Video-Player-Einstellungen ausgeschaltet und bleibt aus, wenn du „Nächster Titel“ wieder einblendest.
     Shorten View Counts: "Zeigt Zahlen, die YouTube bereits gerundet hat, gekürzt an, z. B. 1,4 Mio. statt 1.400.000. Genaue Zahlen bleiben vollständig."
     Show Watch Dates: Zeigt unter angesehenen Videos in Videolisten an, wann du sie zuletzt angesehen hast.
     Minimum Views in Search Results: "Blendet Videos mit weniger Aufrufen in Suchergebnissen aus. Livestreams, anstehende Premieren und Videos ohne Aufrufzahl bleiben sichtbar."

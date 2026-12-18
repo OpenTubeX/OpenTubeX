@@ -1657,12 +1657,12 @@ Settings:
     Paused Interface Hide Delay: "暫停時在以下時間後隱藏控制項"
     Rows:
       Video Lists: 影片清單
-      Video Lists Description: 動態消息、搜尋結果、頻道頁面與接下來播放
       App Interface: 應用程式介面
       Engagement: 互動
       Comments and Chat: 留言與聊天
       Recommendations: 推薦
       Player Extras: 播放器額外功能
+      Video Lists Scope: 整個應用程式，包括動態消息、搜尋結果、頻道頁面、觀看頁面與接下來播放
     Chips:
       Channel Avatars: 頻道頭像
       Subscriber Counts: 訂閱者人數
@@ -3059,6 +3059,9 @@ Tooltips:
     Hide Subscribed in Up Next: 在播放頁面的「觀看其他類似影片」中隱藏你已訂閱頻道的影片，包括片尾畫面和全螢幕推薦。自動播放也會略過這些影片。
     Hide Videos: 透過選單隱藏的影片不會出現在搜尋結果、發燒影片、最受歡迎和推薦中。觀看記錄、你的播放清單和頻道頁面仍會顯示它們。
     Hide Playlist Actions: 在整個應用程式中隱藏「新增至播放清單」、快速書籤及其快速鍵，以及儲存和複製播放清單。「自訂導覽」可顯示或隱藏播放清單頁面。
+    Hide Sharing Actions: 隱藏觀看頁面、播放器以及頻道、播放清單和貼文上的分享按鈕。
+    Hide Recommendation Details: 隱藏 YouTube 在首頁推薦影片的原因，以及對其提供意見的按鈕。
+    Hide Recommended Videos: 隱藏觀看頁面上的「接下來播放」。同時會關閉播放器設定中的「自動播放建議影片」，再次顯示「接下來播放」時它仍保持關閉。
   Subscription Settings:
     Pin Header While Scrolling: "捲動時將訂閱頁面的分頁和群組保持在頂端。在手機上，向下捲動時會隱藏。"
     Refresh These Feeds Together: "重新整理任一已勾選的動態消息時，其他已勾選的動態消息也會重新整理：YouTube 動態消息依序重新整理，RSS 動態消息和其他平台同時重新整理。自動重新整理仍依各動態消息自己的間隔進行。"

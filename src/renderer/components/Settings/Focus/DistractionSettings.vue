@@ -19,7 +19,7 @@
       <FtSettingsRow
         v-slot="{ titleId }"
         :title="t('Settings.Distraction Free Settings.Rows.Video Lists')"
-        :description="t('Settings.Distraction Free Settings.Rows.Video Lists Description')"
+        :description="t('Settings.Distraction Free Settings.Rows.Video Lists Scope')"
         :icon="['fas', 'layer-group']"
         stacked
       >
@@ -291,13 +291,8 @@ const videoListChips = computed(() => [
   chip('hideChannelSubscriptions', t('Settings.Distraction Free Settings.Hide Channel Subscribers'), t('Settings.Distraction Free Settings.Chips.Subscriber Counts')),
   chip('hideLiveStreams', t('Settings.Distraction Free Settings.Hide Live Streams'), t('Settings.Distraction Free Settings.Chips.Live Streams')),
   chip('hideUpcomingPremieres', t('Settings.Distraction Free Settings.Hide Upcoming Premieres'), t('Settings.Distraction Free Settings.Chips.Upcoming Premieres')),
-  chip('hidePlaylistStats', t('Settings.Distraction Free Settings.Hide Playlist Stats'), t('Settings.Distraction Free Settings.Chips.Playlist Stats'), {
-    tooltip: t('Tooltips.Distraction Free Settings.Hide Playlist Stats')
-  }),
-  chip('hideRecommendationDetails', t('Settings.Distraction Free Settings.Hide Recommendation Details'), t('Settings.Distraction Free Settings.Chips.Recommendation Details')),
-  chip('hideSharingActions', t('Settings.Distraction Free Settings.Hide Sharing Actions'), t('Settings.Distraction Free Settings.Chips.Sharing Actions')),
-  chip('hideWatchedSubs', t('Settings.Distraction Free Settings.Hide Videos on Watch'), t('Settings.Distraction Free Settings.Chips.Watched in Subscriptions'), {
-    tooltip: t('Tooltips.Distraction Free Settings.Hide Videos on Watch')
+  chip('hideRecommendationDetails', t('Settings.Distraction Free Settings.Hide Recommendation Details'), t('Settings.Distraction Free Settings.Chips.Recommendation Details'), {
+    tooltip: t('Tooltips.Distraction Free Settings.Hide Recommendation Details')
   }),
   chip('hideWatchedInSearchAndRecommendations', t('Settings.Distraction Free Settings.Hide Watched in Search and Recommendations'), t('Settings.Distraction Free Settings.Chips.Watched in Search and Recommendations'), {
     tooltip: t('Tooltips.Distraction Free Settings.Hide Watched in Search and Recommendations')
@@ -307,9 +302,15 @@ const videoListChips = computed(() => [
 const appChips = computed(() => [
   ...(SHOWS_STARTUP_SPLASH ? [chip('hideStartupSplash', t('Settings.Distraction Free Settings.Hide Startup Splash'), t('Settings.Distraction Free Settings.Chips.Startup Splash'))] : []),
   chip('hideHeaderSyncIndicator', t('Settings.Distraction Free Settings.Hide Header Sync Indicator'), t('Settings.Distraction Free Settings.Chips.Header Sync Indicator')),
-  // It hides the actions everywhere, not playlists in video lists.
+  // These hide actions and details outside video lists.
   chip('hidePlaylists', t('Settings.Distraction Free Settings.Hide Playlist Actions'), t('Settings.Distraction Free Settings.Chips.Playlist Actions'), {
     tooltip: t('Tooltips.Distraction Free Settings.Hide Playlist Actions')
+  }),
+  chip('hideSharingActions', t('Settings.Distraction Free Settings.Hide Sharing Actions'), t('Settings.Distraction Free Settings.Chips.Sharing Actions'), {
+    tooltip: t('Tooltips.Distraction Free Settings.Hide Sharing Actions')
+  }),
+  chip('hidePlaylistStats', t('Settings.Distraction Free Settings.Hide Playlist Stats'), t('Settings.Distraction Free Settings.Chips.Playlist Stats'), {
+    tooltip: t('Tooltips.Distraction Free Settings.Hide Playlist Stats')
   })
 ])
 
@@ -327,7 +328,10 @@ const subscriptionsPageChips = computed(() => [
   chip('hideSubscriptionsLive', t('Settings.Distraction Free Settings.Hide Subscriptions Live'), t('Global.Live'), hideLiveStreams.value
     ? { value: true, disabled: true, tooltip: hideSubscriptionsLiveTooltip.value }
     : {}),
-  chip('hideSubscriptionsCommunity', t('Settings.Distraction Free Settings.Hide Subscriptions Posts'), t('Global.Posts'))
+  chip('hideSubscriptionsCommunity', t('Settings.Distraction Free Settings.Hide Subscriptions Posts'), t('Global.Posts')),
+  chip('hideWatchedSubs', t('Settings.Distraction Free Settings.Hide Videos on Watch'), t('Settings.Distraction Free Settings.Chips.Watched in Subscriptions'), {
+    tooltip: t('Tooltips.Distraction Free Settings.Hide Videos on Watch')
+  })
 ])
 
 const channelPageChips = computed(() => [
@@ -365,7 +369,9 @@ const watchPageRows = computed(() => [{
   title: t('Settings.Distraction Free Settings.Rows.Recommendations'),
   icon: ['fas', 'play-next'],
   chips: [
-    chip('hideRecommendedVideos', t('Settings.Distraction Free Settings.Hide Recommended Videos'), t('Up Next')),
+    chip('hideRecommendedVideos', t('Settings.Distraction Free Settings.Hide Recommended Videos'), t('Up Next'), {
+      tooltip: t('Tooltips.Distraction Free Settings.Hide Recommended Videos')
+    }),
     // Hiding Up Next hides the end-screen recommendations too.
     ...(hideRecommendedVideos.value
       ? []

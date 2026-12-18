@@ -1685,12 +1685,12 @@ Settings:
     Hide Channel Shows: Skjul "Serier"-fanen på kanaler
     Rows:
       Video Lists: Videolister
-      Video Lists Description: Feeds, søgeresultater, kanalsider og Næste
       App Interface: Appens brugerflade
       Engagement: Engagement
       Comments and Chat: Kommentarer og chat
       Recommendations: Anbefalinger
       Player Extras: Ekstra afspillerfunktioner
+      Video Lists Scope: I hele appen, også i feeds, søgeresultater, på kanalsider, afspilningssiden og i Næste
     Chips:
       Channel Avatars: Kanalavatarer
       Subscriber Counts: Antal abonnenter
@@ -3146,6 +3146,9 @@ Tooltips:
     Hide Subscribed in Up Next: Skjuler videoer fra kanaler, du abonnerer på, i Næste på afspilningssiden, også anbefalinger på slutskærmen og i fuld skærm. Automatisk afspilning springer dem også over.
     Hide Videos: Videoer, du skjuler via deres menu, vises ikke i søgeresultater, Hot lige nu, Mest populære og anbefalinger. Historik, dine playlister og kanalsider viser dem stadig.
     Hide Playlist Actions: Skjuler Føj til playliste, hurtigt bogmærke og deres genveje samt gemning og kopiering af playlister i hele appen. Tilpas navigation viser eller skjuler siden Playlister.
+    Hide Sharing Actions: Skjuler knapperne Del på afspilningssiden, i afspilleren og på kanaler, playlister og opslag.
+    Hide Recommendation Details: Skjuler, hvorfor YouTube anbefaler videoer på Hjem, og knapperne til at give feedback på dem.
+    Hide Recommended Videos: Skjuler Næste på afspilningssiden. Det slår også Auto-afspil anbefalede videoer fra i afspillerindstillingerne, og den forbliver slået fra, når du viser Næste igen.
   Subscription Settings:
     Pin Header While Scrolling: "Holder fanerne og grupperne på siden Abonnementer øverst, mens du ruller. På telefoner skjules de, når du ruller ned."
     Refresh These Feeds Together: "Når du opdaterer et af de markerede feeds, opdateres de andre markerede feeds også: YouTube-feeds et ad gangen, RSS-feeds og andre platforme samtidig. Automatiske opdateringer følger stadig hvert feeds eget interval."

@@ -1657,12 +1657,12 @@ Settings:
     Paused Interface Hide Delay: "一時停止中にコントロールを隠すまでの時間"
     Rows:
       Video Lists: 動画リスト
-      Video Lists Description: フィード、検索結果、チャンネル ページ、次の動画
       App Interface: アプリのインターフェース
       Engagement: エンゲージメント
       Comments and Chat: コメントとチャット
       Recommendations: おすすめ
       Player Extras: プレーヤーの追加機能
+      Video Lists Scope: アプリ全体（フィード、検索結果、チャンネル ページ、再生ページ、次の動画など）
     Chips:
       Channel Avatars: チャンネルのアバター
       Subscriber Counts: チャンネル登録者数
@@ -3056,6 +3056,9 @@ Tooltips:
     Hide Subscribed in Up Next: 再生ページの「次の動画」から、終了画面や全画面表示のおすすめも含めて、登録しているチャンネルの動画を非表示にします。自動再生でもスキップされます。
     Hide Videos: メニューから非表示にした動画は、検索結果、急上昇、一番人気、おすすめに表示されません。履歴、自分の再生リスト、チャンネル ページには引き続き表示されます。
     Hide Playlist Actions: アプリ全体で「再生リストに追加」、クイックブックマークとそれらのショートカット、再生リストの保存とコピーを非表示にします。再生リストのページは「ナビゲーションをカスタマイズ」で表示・非表示を切り替えます。
+    Hide Sharing Actions: 再生ページ、プレーヤー、チャンネル、再生リスト、投稿の共有ボタンを非表示にします。
+    Hide Recommendation Details: ホームで YouTube が動画をおすすめする理由と、それに対するフィードバックのボタンを非表示にします。
+    Hide Recommended Videos: 再生ページの「次の動画」を非表示にします。プレーヤー設定の「おすすめの動画を自動再生」もオフになり、「次の動画」を再表示してもオフのままです。
   Subscription Settings:
     Pin Header While Scrolling: "スクロール中も、登録チャンネルページのタブとグループを上部に表示したままにします。スマートフォンでは、下にスクロールすると隠れます。"
     Refresh These Feeds Together: "チェックしたフィードのいずれかを更新すると、チェックした他のフィードも更新されます。YouTube のフィードは順番に、RSS フィードと他のプラットフォームは同時に更新されます。自動更新は引き続き各フィードの間隔に従います。"

@@ -1988,12 +1988,12 @@ Settings:
     Remove: Elimina
     Rows:
       Video Lists: Llistes de vídeos
-      Video Lists Description: Canals, resultats de cerca, pàgines de canals i A continuació
       App Interface: Interfície de l'aplicació
       Engagement: Interacció
       Comments and Chat: Comentaris i xat
       Recommendations: Recomanacions
       Player Extras: Extres del reproductor
+      Video Lists Scope: A tota l'aplicació, inclosos els canals, els resultats de cerca, les pàgines de canals, la pàgina de reproducció i A continuació
     Chips:
       Channel Avatars: Avatars dels canals
       Subscriber Counts: Nombre de subscriptors
@@ -3645,6 +3645,9 @@ Tooltips:
     Hide Subscribed in Up Next: Oculta els vídeos dels canals als quals esteu subscrit a A continuació de la pàgina de reproducció, incloses les recomanacions de la pantalla final i de pantalla completa. La reproducció automàtica també se’ls salta.
     Hide Videos: Els vídeos que oculteu des del seu menú no apareixen als resultats de la cerca, a Tendències, a Més populars ni a les recomanacions. L’historial, les vostres llistes de reproducció i les pàgines dels canals els continuen mostrant.
     Hide Playlist Actions: Amaga «Afegeix a una llista de reproducció», l'adreça d'interès ràpida i les seves dreceres, i desar i copiar llistes de reproducció a tota l'aplicació. «Personalitza la navegació» mostra o amaga la pàgina de llistes de reproducció.
+    Hide Sharing Actions: Amaga els botons de compartir a la pàgina de reproducció, al reproductor i als canals, les llistes de reproducció i les publicacions.
+    Hide Recommendation Details: Amaga per què YouTube recomana els vídeos de l'inici i els botons per donar-hi la teva opinió.
+    Hide Recommended Videos: Amaga A continuació a la pàgina de reproducció. També desactiva Reprodueix el vídeo següent a la configuració del reproductor, que continua desactivat quan tornes a mostrar A continuació.
   Subscription Settings:
     Pin Header While Scrolling: "Manté les pestanyes i els grups de la pàgina de Subscripcions a la part superior mentre et desplaces. Als telèfons, s'amaguen quan et desplaces cap avall."
     Refresh These Feeds Together: "Quan actualitzes un dels canals marcats, els altres canals marcats també s'actualitzen: els de YouTube un rere l'altre, i els canals RSS i les altres plataformes alhora. Les actualitzacions automàtiques continuen seguint l'interval de cada canal."

@@ -1657,12 +1657,12 @@ Settings:
     Paused Interface Hide Delay: "Vezérlők elrejtése szüneteltetéskor ennyi idő után"
     Rows:
       Video Lists: Videólisták
-      Video Lists Description: Hírfolyamok, keresési találatok, csatornaoldalak és Következő
       App Interface: Alkalmazásfelület
       Engagement: Interakciók
       Comments and Chat: Hozzászólások és csevegés
       Recommendations: Ajánlások
       Player Extras: További lejátszófunkciók
+      Video Lists Scope: Az egész alkalmazásban, többek között a hírfolyamokban, a keresési találatokban, a csatornaoldalakon, a lejátszási oldalon és a Következő részben
     Chips:
       Channel Avatars: Csatornaavatarok
       Subscriber Counts: Feliratkozók száma
@@ -3057,6 +3057,9 @@ Tooltips:
     Hide Subscribed in Up Next: Elrejti a feliratkozott csatornák videóit a lejátszási oldal Következő részéből, a záróképernyős és a teljes képernyős ajánlásokat is beleértve. Az automatikus lejátszás is kihagyja őket.
     Hide Videos: A menüjükből elrejtett videók nem jelennek meg a keresési találatok, a Felkapott, a Legnépszerűbb és az ajánlások között. Az előzmények, a lejátszási listái és a csatornaoldalak továbbra is megjelenítik őket.
     Hide Playlist Actions: Elrejti az egész alkalmazásban a Hozzáadás a lejátszási listához és a gyors könyvjelző gombot és billentyűparancsaikat, valamint a lejátszási listák mentését és másolását. A Navigáció testreszabása megjeleníti vagy elrejti a Lejátszási listák oldalt.
+    Hide Sharing Actions: Elrejti a Megosztás gombokat a lejátszási oldalon, a lejátszóban, valamint a csatornákon, lejátszási listákon és bejegyzéseken.
+    Hide Recommendation Details: Elrejti, hogy a YouTube miért ajánl videókat a kezdőlapon, és a róluk szóló visszajelzés gombjait.
+    Hide Recommended Videos: Elrejti a Következő részt a lejátszási oldalon. A lejátszó beállításaiban az Ajánlott videók automatikus lejátszása lehetőséget is kikapcsolja, amely kikapcsolva marad, amikor újra megjeleníti a Következő részt.
   Subscription Settings:
     Pin Header While Scrolling: "Görgetés közben felül tartja a Feliratkozások oldal lapjait és csoportjait. Telefonokon lefelé görgetéskor elrejtőznek."
     Refresh These Feeds Together: "Ha frissíted az egyik bejelölt hírfolyamot, a többi bejelölt hírfolyam is frissül: a YouTube-hírfolyamok egymás után, az RSS-hírfolyamok és a többi platform egyszerre. Az automatikus frissítések továbbra is az egyes hírfolyamok saját időközét követik."

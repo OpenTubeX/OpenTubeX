@@ -1657,12 +1657,12 @@ Settings:
     Paused Interface Hide Delay: "Dölj kontroller vid paus efter"
     Rows:
       Video Lists: Videolistor
-      Video Lists Description: Flöden, sökresultat, kanalsidor och Kommer härnäst
       App Interface: Appens gränssnitt
       Engagement: Engagemang
       Comments and Chat: Kommentarer och chatt
       Recommendations: Rekommendationer
       Player Extras: Extra spelarfunktioner
+      Video Lists Scope: I hela appen, bland annat i flöden, sökresultat, på kanalsidor, uppspelningssidan och i Kommer härnäst
     Chips:
       Channel Avatars: Kanalavatarer
       Subscriber Counts: Antal prenumeranter
@@ -3057,6 +3057,9 @@ Tooltips:
     Hide Subscribed in Up Next: Döljer videor från kanaler du prenumererar på i Kommer härnäst på uppspelningssidan, även rekommendationer på slutskärmen och i helskärm. Automatisk uppspelning hoppar också över dem.
     Hide Videos: Videor som du döljer via deras meny visas inte i sökresultat, Populärt just nu, Mest populärt och rekommendationer. Historik, dina spellistor och kanalsidor visar dem fortfarande.
     Hide Playlist Actions: Döljer Lägg till i spellista, snabbokmärket och deras kortkommandon samt sparande och kopiering av spellistor i hela appen. Anpassa navigeringen visar eller döljer sidan Spellistor.
+    Hide Sharing Actions: Döljer Dela-knapparna på uppspelningssidan, i spelaren och på kanaler, spellistor och inlägg.
+    Hide Recommendation Details: Döljer varför YouTube rekommenderar videor på Start, och knapparna för att ge feedback på dem.
+    Hide Recommended Videos: Döljer Kommer härnäst på uppspelningssidan. Det stänger också av Spela upp rekommenderade videor automatiskt i spelarinställningarna, som förblir avstängt när du visar Kommer härnäst igen.
   Subscription Settings:
     Pin Header While Scrolling: "Håller flikarna och grupperna på sidan Prenumerationer högst upp medan du rullar. På telefoner döljs de när du rullar nedåt."
     Refresh These Feeds Together: "När du uppdaterar ett av de markerade flödena uppdateras även de andra markerade flödena: YouTube-flöden ett i taget, RSS-flöden och andra plattformar samtidigt. Automatiska uppdateringar följer fortfarande varje flödes eget intervall."

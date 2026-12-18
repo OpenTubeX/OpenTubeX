@@ -1155,12 +1155,12 @@ Settings:
     Paused Interface Hide Delay: "Ukryj sterowanie po wstrzymaniu po"
     Rows:
       Video Lists: Listy filmów
-      Video Lists Description: Kanały, wyniki wyszukiwania, strony kanałów i Następne
       App Interface: Interfejs aplikacji
       Engagement: Zaangażowanie
       Comments and Chat: Komentarze i czat
       Recommendations: Rekomendacje
       Player Extras: Dodatki odtwarzacza
+      Video Lists Scope: W całej aplikacji, w tym w kanałach, wynikach wyszukiwania, na stronach kanałów, stronie odtwarzania i w Następne
     Chips:
       Channel Avatars: Awatary kanałów
       Subscriber Counts: Liczba subskrybentów
@@ -2247,6 +2247,9 @@ Tooltips:
     Hide Subscribed in Up Next: Ukrywa filmy z subskrybowanych kanałów w sekcji Następne na stronie odtwarzania, w tym w rekomendacjach na ekranie końcowym i na pełnym ekranie. Autoodtwarzanie również je pomija.
     Hide Videos: Filmy ukryte z ich menu nie pojawiają się w wynikach wyszukiwania, sekcjach Na czasie i Popularne ani w rekomendacjach. Historia, Twoje playlisty i strony kanałów nadal je pokazują.
     Hide Playlist Actions: Ukrywa w całej aplikacji Dodaj do playlisty, Szybką Zakładkę i ich skróty oraz zapisywanie i kopiowanie playlist. Dostosuj nawigację pokazuje lub ukrywa stronę Playlisty.
+    Hide Sharing Actions: Ukrywa przyciski Udostępnij na stronie odtwarzania, w odtwarzaczu oraz na kanałach, playlistach i postach.
+    Hide Recommendation Details: Ukrywa, dlaczego YouTube poleca filmy na stronie głównej, oraz przyciski do przesyłania opinii o nich.
+    Hide Recommended Videos: Ukrywa Następne na stronie odtwarzania. Wyłącza też Automatycznie otwórz polecane wideo w ustawieniach odtwarzacza, które pozostaje wyłączone, gdy ponownie pokażesz Następne.
   Subscription Settings:
     Pin Header While Scrolling: "Utrzymuje karty i grupy strony Subskrypcje u góry podczas przewijania. Na telefonach ukrywają się podczas przewijania w dół."
     Refresh These Feeds Together: "Gdy odświeżysz jeden z zaznaczonych kanałów, odświeżą się też pozostałe zaznaczone kanały: kanały YouTube po kolei, a kanały RSS i inne platformy jednocześnie. Automatyczne odświeżanie nadal działa według interwału każdego kanału."

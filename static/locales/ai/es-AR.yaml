@@ -1749,12 +1749,12 @@ Settings:
     Hide Channel Shows: Ocultar la pestaña de 'Programas' del canal
     Rows:
       Video Lists: Listas de videos
-      Video Lists Description: Fuentes, resultados de búsqueda, páginas de canales y A continuación
       App Interface: Interfaz de la aplicación
       Engagement: Interacción
       Comments and Chat: Comentarios y chat
       Recommendations: Recomendaciones
       Player Extras: Extras del reproductor
+      Video Lists Scope: En toda la aplicación, incluidas las fuentes, los resultados de búsqueda, las páginas de canales, la página de reproducción y A continuación
     Chips:
       Channel Avatars: Avatares de canales
       Subscriber Counts: Cantidad de suscriptores
@@ -3527,6 +3527,9 @@ Tooltips:
     Hide Subscribed in Up Next: Oculta los videos de los canales a los que estás suscrito en A continuación de la página de reproducción, incluidas las recomendaciones de la pantalla final y de pantalla completa. La reproducción automática también los omite.
     Hide Videos: Los videos que ocultás desde su menú no aparecen en los resultados de búsqueda, Tendencias, Más popular ni en las recomendaciones. El historial, tus listas de reproducción y las páginas de canales siguen mostrándolos.
     Hide Playlist Actions: Oculta Añadir a la lista de reproducción, el marcador rápido y sus atajos, y guardar y copiar listas de reproducción en toda la aplicación. Personalizar navegación muestra u oculta la página de listas de reproducción.
+    Hide Sharing Actions: Oculta los botones Compartir en la página de reproducción, en el reproductor y en canales, listas de reproducción y publicaciones.
+    Hide Recommendation Details: Oculta por qué YouTube recomienda los videos de Inicio y los botones para dar tu opinión sobre ellos.
+    Hide Recommended Videos: Oculta A continuación en la página de reproducción. También desactiva Reproducción automática de videos recomendados en la configuración del reproductor, que sigue desactivada cuando volvés a mostrar A continuación.
   Subscription Settings:
     Pin Header While Scrolling: "Mantiene arriba las pestañas y los grupos de la página de Suscripciones mientras te desplazás. En los teléfonos, se ocultan al desplazarte hacia abajo."
     Refresh These Feeds Together: "Al actualizar una de las fuentes marcadas, las demás fuentes marcadas también se actualizan: las de YouTube una tras otra, y las fuentes RSS y las otras plataformas a la vez. Las actualizaciones automáticas siguen el intervalo propio de cada fuente."

@@ -1671,12 +1671,12 @@ Settings:
     Hide Channel Shows: Agochar a lapela "Programas" da canle
     Rows:
       Video Lists: Listas de vídeos
-      Video Lists Description: Fontes, resultados de busca, páxinas de canles e Seguintes
       App Interface: Interface da aplicación
       Engagement: Interacción
       Comments and Chat: Comentarios e conversa
       Recommendations: Recomendacións
       Player Extras: Extras do reprodutor
+      Video Lists Scope: En toda a aplicación, incluídas as fontes, os resultados de busca, as páxinas de canles, a páxina de reprodución e Seguintes
     Chips:
       Channel Avatars: Avatares das canles
       Subscriber Counts: Número de subscritores
@@ -3118,6 +3118,9 @@ Tooltips:
     Hide Subscribed in Up Next: Agocha os vídeos das canles ás que estás subscrito en Seguintes na páxina de reprodución, incluídas as recomendacións da pantalla final e de pantalla completa. A reprodución automática tamén os omite.
     Hide Videos: Os vídeos que agoches desde o seu menú non aparecen nos resultados da busca, en Tendencias, en Máis populares nin nas recomendacións. O historial, as túas listas de reprodución e as páxinas das canles seguen amosándoos.
     Hide Playlist Actions: Agocha Engadir á lista de reprodución, o marcador rápido e os seus atallos, e gardar e copiar listas de reprodución en toda a aplicación. Personalizar a navegación amosa ou agocha a páxina de listas de reprodución.
+    Hide Sharing Actions: Agocha os botóns Compartir na páxina de reprodución, no reprodutor e nas canles, listas de reprodución e publicacións.
+    Hide Recommendation Details: Agocha por que YouTube recomenda os vídeos do Inicio e os botóns para dar a túa opinión sobre eles.
+    Hide Recommended Videos: Agocha Seguintes na páxina de reprodución. Tamén desactiva Reprodución automática de vídeos recomendados na configuración do reprodutor, que segue desactivada cando volves amosar Seguintes.
   Subscription Settings:
     Pin Header While Scrolling: "Mantén arriba as lapelas e os grupos da páxina de Subscricións mentres te desprazas. Nos teléfonos, ocúltanse ao desprazarte cara abaixo."
     Refresh These Feeds Together: "Cando actualizas unha das fontes marcadas, as outras fontes marcadas tamén se actualizan: as de YouTube unha tras outra, e as fontes RSS e as outras plataformas á vez. As actualizacións automáticas seguen o intervalo propio de cada fonte."

@@ -1572,12 +1572,12 @@ Settings:
     Paused Interface Hide Delay: "Peida juhtnupud pausi ajal pärast"
     Rows:
       Video Lists: Videoloendid
-      Video Lists Description: Vood, otsingutulemused, kanalite vaated ja Järgmisena
       App Interface: Rakenduse liides
       Engagement: Kaasatus
       Comments and Chat: Kommentaarid ja vestlus
       Recommendations: Soovitused
       Player Extras: Pleieri lisad
+      Video Lists Scope: Kogu rakenduses, sealhulgas voogudes, otsingutulemustes, kanalite lehtedel, vaatamislehel ja jaotises Järgmisena
     Chips:
       Channel Avatars: Kanalite avatarid
       Subscriber Counts: Tellijate arv
@@ -2974,6 +2974,9 @@ Tooltips:
     Hide Subscribed in Up Next: Peidab tellitud kanalite videod vaatamislehe jaotisest Järgmisena, sealhulgas lõpuekraani ja täisekraani soovitustest. Automaatesitus jätab need samuti vahele.
     Hide Videos: Videod, mille peidad nende menüüst, ei ilmu otsingutulemustes, populaarsust koguvates videotes, populaarseimates ega soovitustes. Ajalugu, sinu esitusloendid ja kanalilehed näitavad neid endiselt.
     Hide Playlist Actions: Peidab kogu rakenduses toimingud Lisa esitusloendisse, kiirjärjehoidja ja nende kiirklahvid ning esitusloendite salvestamise ja kopeerimise. Kohanda navigeerimist näitab või peidab esitusloendite lehe.
+    Hide Sharing Actions: Peidab jagamisnupud vaatamislehel, meediamängijas ning kanalitel, esitusloendites ja postitustes.
+    Hide Recommendation Details: Peidab, miks YouTube avalehel videoid soovitab, ja nupud nende kohta tagasiside andmiseks.
+    Hide Recommended Videos: Peidab vaatamislehel jaotise Järgmisena. See lülitab meediamängija seadetes välja ka valiku Esita soovitatud videoid automaatselt, mis jääb välja ka siis, kui näitad jaotist Järgmisena uuesti.
   Subscription Settings:
     Pin Header While Scrolling: "Hoiab lehe Tellimused vahekaardid ja rühmad kerimise ajal üleval. Telefonides peituvad need allapoole kerimisel."
     Refresh These Feeds Together: "Kui värskendad üht märgitud voogu, värskendatakse ka teisi märgitud vooge: YouTube'i vooge üksteise järel, RSS-vooge ja teisi platvorme samal ajal. Automaatsed värskendused järgivad endiselt iga voo enda intervalli."

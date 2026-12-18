@@ -1657,12 +1657,12 @@ Settings:
     Paused Interface Hide Delay: "Nascondi i controlli in pausa dopo"
     Rows:
       Video Lists: Elenchi di video
-      Video Lists Description: Feed, risultati di ricerca, pagine dei canali e Prossimi video
       App Interface: Interfaccia dell'app
       Engagement: Interazioni
       Comments and Chat: Commenti e chat
       Recommendations: Consigli
       Player Extras: Extra del lettore
+      Video Lists Scope: In tutta l'app, inclusi feed, risultati di ricerca, pagine dei canali, pagina di riproduzione e Prossimi video
     Chips:
       Channel Avatars: Avatar dei canali
       Subscriber Counts: Numero di iscritti
@@ -3056,6 +3056,9 @@ Tooltips:
     Hide Subscribed in Up Next: Nasconde i video dei canali a cui sei iscritto da Prossimi video nella pagina di riproduzione, compresi i consigli nella schermata finale e a schermo intero. Anche la riproduzione automatica li salta.
     Hide Videos: I video che nascondi dal loro menu non compaiono nei risultati di ricerca, nelle tendenze, nei più popolari e nei consigli. La cronologia, le tue playlist e le pagine dei canali continuano a mostrarli.
     Hide Playlist Actions: Nasconde Aggiungi alla playlist, il segnalibro rapido e le relative scorciatoie, oltre al salvataggio e alla copia delle playlist in tutta l'app. Personalizza la navigazione mostra o nasconde la pagina Playlist.
+    Hide Sharing Actions: Nasconde i pulsanti Condividi nella pagina di riproduzione, nel lettore e su canali, playlist e post.
+    Hide Recommendation Details: Nasconde il motivo per cui YouTube consiglia i video nella Home e i pulsanti per dare un feedback su di essi.
+    Hide Recommended Videos: Nasconde Prossimi video nella pagina di riproduzione. Disattiva anche Riproduzione automatica dei video consigliati nelle impostazioni del lettore, che resta disattivata quando mostri di nuovo Prossimi video.
   Subscription Settings:
     Pin Header While Scrolling: "Mantiene in alto le schede e i gruppi della pagina Iscrizioni mentre scorri. Sui telefoni si nascondono quando scorri verso il basso."
     Refresh These Feeds Together: "Quando aggiorni uno dei feed selezionati, vengono aggiornati anche gli altri feed selezionati: i feed di YouTube uno dopo l'altro, i feed RSS e le altre piattaforme contemporaneamente. Gli aggiornamenti automatici seguono comunque l'intervallo di ciascun feed."

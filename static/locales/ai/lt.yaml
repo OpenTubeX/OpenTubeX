@@ -1896,12 +1896,12 @@ Settings:
     Remove: Pašalinti
     Rows:
       Video Lists: Vaizdo įrašų sąrašai
-      Video Lists Description: Sklaidos kanalai, paieškos rezultatai, kanalų puslapiai ir Sekantis
       App Interface: Programos sąsaja
       Engagement: Įsitraukimas
       Comments and Chat: Komentarai ir pokalbiai
       Recommendations: Rekomendacijos
       Player Extras: Grotuvo priedai
+      Video Lists Scope: Visoje programoje, įskaitant sklaidos kanalus, paieškos rezultatus, kanalų puslapius, žiūrėjimo puslapį ir „Sekantis“
     Chips:
       Channel Avatars: Kanalų pseudoportretai
       Subscriber Counts: Prenumeratorių skaičius
@@ -3487,6 +3487,9 @@ Tooltips:
     Hide Subscribed in Up Next: Slepia prenumeruojamų kanalų vaizdo įrašus peržiūros puslapio skiltyje „Sekantis“, įskaitant pabaigos ekrano ir viso ekrano rekomendacijas. Automatinis paleidimas juos taip pat praleidžia.
     Hide Videos: Vaizdo įrašai, kuriuos paslepiate per jų meniu, nerodomi paieškos rezultatuose, skiltyse „Dabar populiaru“, „Populiariausia“ ir rekomendacijose. Istorija, jūsų grojaraščiai ir kanalų puslapiai juos vis tiek rodo.
     Hide Playlist Actions: Visoje programoje paslepia „Pridėti prie grojaraščio“, sparčiąją žymę ir jų sparčiuosius klavišus, taip pat grojaraščių įrašymą ir kopijavimą. „Tinkinti naršymą“ rodo arba paslepia grojaraščių puslapį.
+    Hide Sharing Actions: Paslepia bendrinimo mygtukus žiūrėjimo puslapyje, grotuve ir kanaluose, grojaraščiuose bei įrašuose.
+    Hide Recommendation Details: Paslepia, kodėl „YouTube“ rekomenduoja vaizdo įrašus pagrindiniame puslapyje, ir atsiliepimų apie juos mygtukus.
+    Hide Recommended Videos: Paslepia „Sekantis“ žiūrėjimo puslapyje. Taip pat išjungia „Leisti sekanti vaizdo įrašą“ grotuvo nustatymuose, ir ši parinktis lieka išjungta, kai vėl parodote „Sekantis“.
   Subscription Settings:
     Pin Header While Scrolling: "Slenkant laiko Prenumeratų puslapio skirtukus ir grupes viršuje. Telefonuose jie pasislepia slenkant žemyn."
     Refresh These Feeds Together: "Kai atnaujinate vieną iš pažymėtų kanalų, atnaujinami ir kiti pažymėti kanalai: „YouTube“ kanalai vienas po kito, RSS kanalai ir kitos platformos tuo pačiu metu. Automatiniai atnaujinimai ir toliau vyksta pagal kiekvieno kanalo intervalą."

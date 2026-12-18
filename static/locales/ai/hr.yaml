@@ -1662,12 +1662,12 @@ Settings:
     Hide Channel Shows: Sakrij karticu "Emisije" kanala
     Rows:
       Video Lists: Popisi videozapisa
-      Video Lists Description: Izvori, rezultati pretraživanja, stranice kanala i Sljedeći
       App Interface: Sučelje aplikacije
       Engagement: Interakcija
       Comments and Chat: Komentari i razgovor
       Recommendations: Preporuke
       Player Extras: Dodatne mogućnosti reprodukcije
+      Video Lists Scope: U cijeloj aplikaciji, uključujući izvore, rezultate pretraživanja, stranice kanala, stranicu gledanja i Sljedeći
     Chips:
       Channel Avatars: Avatari kanala
       Subscriber Counts: Broj pretplatnika
@@ -3090,6 +3090,9 @@ Tooltips:
     Hide Subscribed in Up Next: Skriva videozapise s kanala na koje ste pretplaćeni iz odjeljka Sljedeći na stranici gledanja, uključujući preporuke na završnom zaslonu i u cijelom zaslonu. Automatska reprodukcija ih također preskače.
     Hide Videos: Videozapisi koje sakrijete putem njihova izbornika ne pojavljuju se u rezultatima pretraživanja, trendovima, najpopularnijima ni preporukama. Povijest, vaše zbirke i stranice kanala i dalje ih prikazuju.
     Hide Playlist Actions: Skriva Dodaj u zbirku, brze zabilješke i njihove prečace te spremanje i kopiranje zbirki u cijeloj aplikaciji. Prilagodi navigaciju prikazuje ili skriva stranicu sa zbirkama.
+    Hide Sharing Actions: Skriva gumbe Dijeli na stranici gledanja, u playeru te na kanalima, zbirkama i objavama.
+    Hide Recommendation Details: Skriva zašto YouTube preporučuje videa na početnoj stranici i gumbe za povratne informacije o njima.
+    Hide Recommended Videos: Skriva Sljedeći na stranici gledanja. Također isključuje Automatski reproduciraj preporučena videa u postavkama playera, a ono ostaje isključeno kad ponovno prikažeš Sljedeći.
   Subscription Settings:
     Pin Header While Scrolling: "Drži kartice i grupe stranice Pretplate na vrhu dok se pomičete. Na telefonima se skrivaju kada se pomičete prema dolje."
     Refresh These Feeds Together: "Kada osvježite jedan od označenih sažetaka, osvježavaju se i ostali označeni sažeci: sažeci YouTubea jedan za drugim, a RSS sažeci i ostale platforme istodobno. Automatska osvježavanja i dalje prate vlastiti interval svakog sažetka."

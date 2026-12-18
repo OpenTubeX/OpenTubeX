@@ -1630,12 +1630,12 @@ Settings:
     Paused Interface Hide Delay: "Masquer les commandes en pause après"
     Rows:
       Video Lists: Listes de vidéos
-      Video Lists Description: Flux, résultats de recherche, pages de chaînes et À suivre
       App Interface: Interface de l’application
       Engagement: Interactions
       Comments and Chat: Commentaires et chat
       Recommendations: Recommandations
       Player Extras: Extras du lecteur
+      Video Lists Scope: Dans toute l'application, y compris les flux, les résultats de recherche, les pages de chaînes, la page de lecture et À suivre
     Chips:
       Channel Avatars: Avatars des chaînes
       Subscriber Counts: Nombre d’abonnés
@@ -3027,6 +3027,9 @@ Tooltips:
     Hide Subscribed in Up Next: Masque les vidéos des chaînes auxquelles vous êtes abonné dans À suivre sur la page de lecture, y compris les recommandations de fin de vidéo et en plein écran. La lecture automatique les ignore également.
     Hide Videos: Les vidéos que vous masquez depuis leur menu n’apparaissent pas dans les résultats de recherche, les tendances, les plus populaires et les recommandations. L’historique, vos playlists et les pages des chaînes les affichent toujours.
     Hide Playlist Actions: Masque Ajouter à la playlist, le marque-page rapide et leurs raccourcis, ainsi que l'enregistrement et la copie de playlists dans toute l'application. Personnaliser la navigation affiche ou masque la page Playlists.
+    Hide Sharing Actions: Masque les boutons Partager sur la page de lecture, dans le lecteur et sur les chaînes, les playlists et les posts.
+    Hide Recommendation Details: Masque pourquoi YouTube recommande les vidéos de l'accueil, ainsi que les boutons pour donner votre avis sur elles.
+    Hide Recommended Videos: Masque À suivre sur la page de lecture. Désactive aussi Lecture automatique des vidéos recommandées dans les paramètres du lecteur, qui reste désactivée quand vous réaffichez À suivre.
   Subscription Settings:
     Pin Header While Scrolling: "Garde les onglets et les groupes de la page Abonnements en haut pendant le défilement. Sur les téléphones, ils se masquent quand vous faites défiler vers le bas."
     Refresh These Feeds Together: "Lorsque vous actualisez l'un des flux cochés, les autres flux cochés sont aussi actualisés : les flux YouTube l'un après l'autre, les flux RSS et les autres plateformes en même temps. Les actualisations automatiques suivent toujours l'intervalle propre à chaque flux."

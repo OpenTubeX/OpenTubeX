@@ -1658,12 +1658,12 @@ Settings:
     Hide Channel Shows: Ẩn Tab "Chương trình" của Kênh
     Rows:
       Video Lists: Danh sách video
-      Video Lists Description: Bảng tin, kết quả tìm kiếm, trang kênh và Tiếp theo
       App Interface: Giao diện ứng dụng
       Engagement: Tương tác
       Comments and Chat: Bình luận và trò chuyện
       Recommendations: Đề xuất
       Player Extras: Tính năng bổ sung của trình phát
+      Video Lists Scope: Trong toàn bộ ứng dụng, bao gồm bảng tin, kết quả tìm kiếm, trang kênh, trang xem và Tiếp theo
     Chips:
       Channel Avatars: Ảnh đại diện kênh
       Subscriber Counts: Số người đăng ký
@@ -3073,6 +3073,9 @@ Tooltips:
     Hide Subscribed in Up Next: Ẩn video từ các kênh bạn đã đăng ký trong mục Tiếp theo trên trang xem, kể cả đề xuất trên màn hình kết thúc và ở chế độ toàn màn hình. Tự động phát cũng bỏ qua chúng.
     Hide Videos: Những video bạn ẩn từ menu của chúng sẽ không xuất hiện trong kết quả tìm kiếm, Xu hướng, Phổ biến nhất và đề xuất. Lịch sử, danh sách phát của bạn và trang kênh vẫn hiển thị chúng.
     Hide Playlist Actions: Ẩn Thêm vào danh sách phát, dấu trang nhanh và phím tắt của chúng, cũng như lưu và sao chép danh sách phát trong toàn bộ ứng dụng. Tùy chỉnh điều hướng hiện hoặc ẩn trang Danh sách phát.
+    Hide Sharing Actions: Ẩn các nút Chia sẻ trên trang xem, trong trình phát và trên kênh, danh sách phát và bài đăng.
+    Hide Recommendation Details: Ẩn lý do YouTube đề xuất video trên Trang chủ và các nút gửi phản hồi về chúng.
+    Hide Recommended Videos: Ẩn Tiếp theo trên trang xem. Thao tác này cũng tắt Tự động phát video được đề xuất trong cài đặt Trình phát, và tùy chọn đó vẫn tắt khi bạn hiện lại Tiếp theo.
   Subscription Settings:
     Pin Header While Scrolling: "Giữ các thẻ và nhóm của trang Đăng ký ở trên cùng khi bạn cuộn. Trên điện thoại, chúng ẩn đi khi bạn cuộn xuống."
     Refresh These Feeds Together: "Khi bạn làm mới một trong các bảng tin đã chọn, các bảng tin đã chọn khác cũng được làm mới: các bảng tin YouTube lần lượt từng cái, còn bảng tin RSS và các nền tảng khác cùng lúc. Việc làm mới tự động vẫn theo khoảng thời gian riêng của từng bảng tin."

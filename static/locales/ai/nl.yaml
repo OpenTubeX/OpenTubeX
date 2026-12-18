@@ -1675,12 +1675,12 @@ Settings:
     Hide Channel Shows: Kanaal­tabblad ‘Programma's’ verbergen
     Rows:
       Video Lists: Videolijsten
-      Video Lists Description: Feeds, zoekresultaten, kanaalpagina's en Volgende
       App Interface: App-interface
       Engagement: Interactie
       Comments and Chat: Opmerkingen en chat
       Recommendations: Aanbevelingen
       Player Extras: Spelerextra's
+      Video Lists Scope: In de hele app, waaronder feeds, zoekresultaten, kanaalpagina's, de kijkpagina en Volgende
     Chips:
       Channel Avatars: Kanaalavatars
       Subscriber Counts: Aantal abonnees
@@ -3124,6 +3124,9 @@ Tooltips:
     Hide Subscribed in Up Next: Verbergt video’s van kanalen waarop je bent geabonneerd bij Volgende op de afspeelpagina, inclusief aanbevelingen op het eindscherm en in volledig scherm. Automatisch afspelen slaat ze ook over.
     Hide Videos: Video’s die je via hun menu verbergt, verschijnen niet in zoekresultaten, trending, populairste en aanbevelingen. De geschiedenis, je afspeellijsten en kanaalpagina’s tonen ze nog wel.
     Hide Playlist Actions: Verbergt Toevoegen aan afspeellijst, de snelle bladwijzer en hun sneltoetsen, en het opslaan en kopiëren van afspeellijsten in de hele app. Navigatie aanpassen toont of verbergt de pagina Afspeellijsten.
+    Hide Sharing Actions: Verbergt de knoppen Delen op de kijkpagina, in de speler en bij kanalen, afspeellijsten en berichten.
+    Hide Recommendation Details: Verbergt waarom YouTube video's op Start aanbeveelt, en de knoppen om er feedback op te geven.
+    Hide Recommended Videos: Verbergt Volgende op de kijkpagina. Zet ook Aanbevolen video's automatisch afspelen in de spelerinstellingen uit, wat uit blijft als je Volgende weer toont.
   Subscription Settings:
     Pin Header While Scrolling: "Houdt de tabbladen en groepen van de pagina Abonnementen bovenaan terwijl je scrolt. Op telefoons verdwijnen ze als je omlaag scrolt."
     Refresh These Feeds Together: "Wanneer je een van de aangevinkte feeds vernieuwt, worden de andere aangevinkte feeds ook vernieuwd: YouTube-feeds na elkaar, RSS-feeds en andere platforms tegelijk. Automatische vernieuwingen volgen nog steeds het eigen interval van elke feed."

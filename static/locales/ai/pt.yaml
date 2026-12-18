@@ -1657,12 +1657,12 @@ Settings:
     Paused Interface Hide Delay: "Ocultar controlos durante a pausa após"
     Rows:
       Video Lists: Listas de vídeos
-      Video Lists Description: Feeds, resultados da pesquisa, páginas de canais e Próximo
       App Interface: Interface da aplicação
       Engagement: Interação
       Comments and Chat: Comentários e chat
       Recommendations: Recomendações
       Player Extras: Extras do leitor
+      Video Lists Scope: Em todo o aplicativo, incluindo feeds, resultados da pesquisa, páginas de canais, a página de exibição e Próximo
     Chips:
       Channel Avatars: Avatares dos canais
       Subscriber Counts: Número de inscritos
@@ -3057,6 +3057,9 @@ Tooltips:
     Hide Subscribed in Up Next: Oculta os vídeos dos canais em que está inscrito em Próximo na página de reprodução, incluindo as recomendações do ecrã final e em ecrã inteiro. A reprodução automática também os ignora.
     Hide Videos: Os vídeos que oculta a partir do respetivo menu não aparecem nos resultados da pesquisa, em Em alta, em Mais populares nem nas recomendações. O histórico, as suas playlists e as páginas dos canais continuam a mostrá-los.
     Hide Playlist Actions: Oculta Adicionar à playlist, o marcador rápido e seus atalhos, e salvar e copiar playlists em todo o aplicativo. Personalizar navegação mostra ou oculta a página de playlists.
+    Hide Sharing Actions: Oculta os botões Compartilhar na página de exibição, no reprodutor e em canais, playlists e postagens.
+    Hide Recommendation Details: Oculta por que o YouTube recomenda vídeos no Início e os botões para dar feedback sobre eles.
+    Hide Recommended Videos: Oculta Próximo na página de exibição. Também desativa Reprodução automática de vídeos recomendados nas configurações do reprodutor, que continua desativada quando você mostra Próximo de novo.
   Subscription Settings:
     Pin Header While Scrolling: "Mantém os separadores e os grupos da página Inscrições no topo enquanto desloca. Nos telemóveis, ocultam-se quando desloca para baixo."
     Refresh These Feeds Together: "Ao atualizar um dos feeds assinalados, os outros feeds assinalados também são atualizados: os do YouTube um após o outro, e os feeds RSS e as outras plataformas ao mesmo tempo. As atualizações automáticas continuam a seguir o intervalo de cada feed."

@@ -1657,12 +1657,12 @@ Settings:
     Paused Interface Hide Delay: "Skrýt ovládání při pozastavení po"
     Rows:
       Video Lists: Seznamy videí
-      Video Lists Description: Kanály, výsledky hledání, stránky kanálů a Další
       App Interface: Rozhraní aplikace
       Engagement: Interakce
       Comments and Chat: Komentáře a chat
       Recommendations: Doporučení
       Player Extras: Doplňky přehrávače
+      Video Lists Scope: V celé aplikaci, včetně kanálů, výsledků hledání, stránek kanálů, stránky přehrávání a sekce Další
     Chips:
       Channel Avatars: Avatary kanálů
       Subscriber Counts: Počty odběratelů
@@ -3056,6 +3056,9 @@ Tooltips:
     Hide Subscribed in Up Next: Skryje videa z kanálů, které odebíráte, z části Další na stránce přehrávání, včetně doporučení na závěrečné obrazovce a na celé obrazovce. Automatické přehrávání je také přeskočí.
     Hide Videos: Videa, která skryjete z jejich nabídky, se nezobrazují ve výsledcích vyhledávání, trendech, populárních ani doporučeních. Historie, vaše playlisty a stránky kanálů je zobrazují i nadále.
     Hide Playlist Actions: Skryje v celé aplikaci Přidat do playlistu, rychlé uložení a jejich klávesové zkratky a také ukládání a kopírování playlistů. Stránku Playlisty zobrazíte nebo skryjete v Přizpůsobit navigaci.
+    Hide Sharing Actions: Skryje tlačítka Sdílet na stránce přehrávání, v přehrávači a u kanálů, playlistů a příspěvků.
+    Hide Recommendation Details: Skryje, proč YouTube doporučuje videa na domovské stránce, a tlačítka pro zpětnou vazbu k nim.
+    Hide Recommended Videos: Skryje sekci Další na stránce přehrávání. Zároveň vypne Automaticky přehrávat doporučená videa v nastavení přehrávače, které zůstane vypnuté, i když sekci Další znovu zobrazíte.
   Subscription Settings:
     Pin Header While Scrolling: "Při posouvání drží karty a skupiny stránky Odběry nahoře. Na telefonech se při posouvání dolů skryjí."
     Refresh These Feeds Together: "Když obnovíte jeden ze zaškrtnutých kanálů, obnoví se i ostatní zaškrtnuté kanály: kanály YouTube jeden po druhém, kanály RSS a ostatní platformy současně. Automatické obnovování se dál řídí vlastním intervalem každého kanálu."
