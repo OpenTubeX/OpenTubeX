@@ -606,7 +606,8 @@
    the edge than their resettable neighbours. Search fields filter lists
    rather than hold a setting, so they span their list instead. The
    low-specificity :where keeps the colored marker rule below in control when
-   a setting has changed. */
+   a setting has changed. Previews of other surfaces, such as the quick
+   settings menu, keep that surface's own layout. */
 .highlightChangedSettings {
   --settings-marker-gutter: 12px;
 }
@@ -618,7 +619,7 @@
   .pure-material-slider,
   .pure-checkbox,
   .inputTags
-)) {
+):where(:not(.customizerPreview *))) {
   --select-outline-inline-start: 9px;
 
   border-inline-start: 3px solid transparent;
@@ -626,16 +627,16 @@
 }
 
 /* Reserve the marker gutter for labels that still use absolute positioning. */
-.highlightChangedSettings :deep(.select-label) {
+.highlightChangedSettings :deep(.select-label:where(:not(.customizerPreview *))) {
   inset-inline-start: 25px;
 }
 
-:deep(.switch-ctn:has(.changedSettingIndicator)),
-:deep(.select:has(.changedSettingIndicator)),
-:deep(.ft-input-component:has(.changedSettingIndicator)),
-:deep(.pure-material-slider:has(.changedSettingIndicator)),
-:deep(.pure-checkbox:has(.changedSettingIndicator)),
-:deep(.inputTags:has(.changedSettingIndicator)) {
+:deep(.switch-ctn:has(.changedSettingIndicator):where(:not(.customizerPreview *))),
+:deep(.select:has(.changedSettingIndicator):where(:not(.customizerPreview *))),
+:deep(.ft-input-component:has(.changedSettingIndicator):where(:not(.customizerPreview *))),
+:deep(.pure-material-slider:has(.changedSettingIndicator):where(:not(.customizerPreview *))),
+:deep(.pure-checkbox:has(.changedSettingIndicator):where(:not(.customizerPreview *))),
+:deep(.inputTags:has(.changedSettingIndicator):where(:not(.customizerPreview *))) {
   --select-outline-inline-start: 9px;
 
   border-inline-start: 3px solid var(--settings-changed-color, var(--primary-color));
