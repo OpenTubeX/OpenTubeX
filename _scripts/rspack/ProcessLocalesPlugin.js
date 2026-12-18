@@ -36,6 +36,8 @@ class ProcessLocalesPlugin {
     this.localeTranslationPercentages = []
     this.localeTranslationKeys = new Map()
     this.activeLocales = []
+    /** The en-US messages, which decide the strings that the other locales keep */
+    this.sourceMessages = null
 
     /** @type {Map<string, any>} */
     this.cache = new Map()
@@ -142,6 +144,7 @@ class ProcessLocalesPlugin {
 
         const contents = await readFile(filePath, 'utf-8')
         data = loadYaml(contents)
+        if (locale === 'en-US') this.sourceMessages = data
       } else if (this.cache.has(locale)) {
         const { filename, source } = this.cache.get(locale)
         compilation.emitAsset(filename, source, { minimized: true })
@@ -176,6 +179,7 @@ class ProcessLocalesPlugin {
    * @param {any} data
    */
   async prepareOutput(locale, data) {
+    if (locale !== 'en-US' && this.sourceMessages) this.removeOrphanedValues(data, this.sourceMessages)
     this.removeEmptyValues(data)
     this.localeTranslationKeys.set(locale, this.getTranslationKeys(data))
 
@@ -203,6 +207,7 @@ class ProcessLocalesPlugin {
       const data = loadYaml(contents)
       this.locales.set(locale, data)
       this.localeTranslationKeys.set(locale, this.getTranslationKeys(data))
+      if (locale === 'en-US') this.sourceMessages = data
 
       if (this.collectMetadata) this.localeNames.push(data['Locale Name'] ?? locale)
     }
@@ -277,6 +282,29 @@ class ProcessLocalesPlugin {
         [constants.BROTLI_PARAM_SIZE_HINT]: buffer.byteLength
       }
     })
+  }
+
+  /**
+   * Drops the strings that en-US no longer has, such as those of removed or
+   * renamed settings, which Crowdin and upstream merges keep in the locale
+   * files. Settings search lists every message of a settings section, so they
+   * would show up as results that lead nowhere.
+   * @param {object} data
+   * @param {object} source the en-US messages at the same path
+   * @param {boolean} [root]
+   */
+  removeOrphanedValues(data, source, root = true) {
+    for (const key of Object.keys(data)) {
+      if (root && key === 'Locale Name') continue
+      const value = data[key]
+      const sourceValue = source[key]
+      const isGroup = typeof value === 'object' && value !== null
+      if (sourceValue === undefined || isGroup !== (typeof sourceValue === 'object' && sourceValue !== null)) {
+        delete data[key]
+      } else if (isGroup) {
+        this.removeOrphanedValues(value, sourceValue, false)
+      }
+    }
   }
 
   /**
