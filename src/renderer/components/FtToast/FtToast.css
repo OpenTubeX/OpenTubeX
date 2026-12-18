@@ -923,6 +923,9 @@
 }
 
 @media (width <= 680px) {
+  /* Below a floating navigation bar, the progress bar sits under the pill
+     instead (see App.css). */
+  :root.appProgressBar.appFloatingNavigation body,
   :root.appProgressBar:is(.appMobileSheetOpen, .appSettingsMaximized, .appPlayerFullWindow) body {
     /* stylelint-disable-next-line length-zero-no-unit -- added to lengths inside calc() */
     --connection-progress-inset: 0px;

@@ -714,6 +714,13 @@
     --mobile-progress-bar-space: var(--progress-bar-height);
   }
 
+  /* Below a floating bar it sits in the gap under the pill (see below), which
+     the bar's height already keeps the page clear of. */
+  :global(:root.appProgressBar.appFloatingNavigation) {
+    /* stylelint-disable-next-line length-zero-no-unit -- added to lengths inside calc() */
+    --mobile-progress-bar-space: 0px;
+  }
+
   /* The bottom navigation and the progress bar above it cover the page too. */
   :global(:root) {
     scroll-padding-block-end: calc(var(--page-footer-block-size, 0px) + var(--mobile-nav-height) + var(--mobile-progress-bar-space));
@@ -724,9 +731,17 @@
     transition: var(--mobile-nav-reveal-transition);
   }
 
-  .app > :deep(.sideNav.scrollHidden:not(:has(:focus-visible)) ~ .progressBar) {
+  .app > :deep(.sideNav:not(.floating).scrollHidden:not(:has(:focus-visible)) ~ .progressBar) {
     transform: translateY(var(--mobile-nav-height));
     transition: var(--mobile-nav-hide-transition);
+  }
+
+  /* Below a floating navigation bar, the progress bar spans the window's
+     bottom edge, in the gap under the pill and above the safe area, so a
+     narrow pill doesn't shorten it, and it stays there when the bar hides. */
+  .app.floatingNavigation > :deep(.progressBar) {
+    inset-block-end: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0));
+    background-color: transparent;
   }
 
   .routerView {
@@ -793,6 +808,10 @@
 
   .app.bottomTabs :deep(.progressBar) {
     inset-block-end: calc(var(--bottom-tab-bar-height) + var(--mobile-nav-height));
+  }
+
+  .app.floatingNavigation.bottomTabs > :deep(.progressBar) {
+    inset-block-end: var(--bottom-tab-bar-height);
   }
 
   .app.bottomTabs :deep(.moreOptionContainer) {

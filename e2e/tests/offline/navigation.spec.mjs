@@ -314,25 +314,25 @@ test.describe('compact navigation labels', () => {
       await page.keyboard.press('Escape')
     }
 
-    // The floating bar keeps the page's last content and the progress bar
-    // clear of it, and lets taps beside it reach the page.
+    // The floating bar keeps the page's last content clear of it, puts the
+    // progress bar in the gap below it, and lets taps beside it reach the page.
     await page.evaluate(() => window.$store.commit('setFloatingNavigationBar', true))
     await expectHeight(page.locator('.sideNav'), 48 + 12 + 24)
     await expectHeight(page.locator('.sideNav > .inner'), 48)
-    await expect(page.locator('.tabContent[aria-hidden="false"] > .routerView')).toHaveCSS('padding-bottom', `${48 + 12 + 24 + 10}px`)
+    await expect(page.locator('.tabContent[aria-hidden="false"] > .routerView')).toHaveCSS('padding-bottom', `${48 + 12 + 24}px`)
     await expect.poll(() => page.evaluate(() => {
       const nav = document.querySelector('.sideNav').getBoundingClientRect()
       const pill = document.querySelector('.sideNav > .inner').getBoundingClientRect()
       const progress = document.querySelector('.progressBar').getBoundingClientRect()
       const besidePill = document.elementFromPoint(nav.left + 4, pill.top + pill.height / 2)
       return {
-        progressOnBar: Math.abs(nav.top - progress.bottom) <= 1,
+        progressBelowPill: progress.top >= pill.bottom - 1 && Math.abs(innerHeight - progress.bottom - 24) <= 1,
         pillAboveSafeArea: Math.abs(innerHeight - pill.bottom - 12 - 24) <= 1,
         centered: Math.abs(pill.left - nav.left - (nav.right - pill.right)) <= 1,
         narrower: pill.width < nav.width - 24,
         tapsReachPage: besidePill !== null && !besidePill.closest('.sideNav'),
       }
-    })).toEqual({ progressOnBar: true, pillAboveSafeArea: true, centered: true, narrower: true, tapsReachPage: true })
+    })).toEqual({ progressBelowPill: true, pillAboveSafeArea: true, centered: true, narrower: true, tapsReachPage: true })
     await page.locator('.moreOptionNav').click()
     await expect.poll(() => page.evaluate(() => {
       const menu = document.querySelector('.moreOptionContainer').getBoundingClientRect()
