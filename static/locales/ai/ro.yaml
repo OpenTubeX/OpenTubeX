@@ -3010,7 +3010,7 @@ Tooltips:
     Enable Video Zoom: Afișează comanda Zoom în meniul de setări al playerului și permite mărirea prin ciupire sau cu comenzile rapide de la tastatură, apoi deplasarea videoclipului mărit.
     Enable Seek History: Reține de unde ai sărit în fiecare videoclip până la închiderea aplicației. Afișează lista istoricului salturilor în meniul de setări al playerului și activează comenzile rapide de la tastatură ale acestuia.
     Voice-over Translation: "Trimite ID-ul videoclipului, durata și limba aleasă serviciului neoficial Yandex de traducere vocală atunci când solicitați o traducere."
-    Hold to Speed Up: Atingeți lung playerul sau țineți apăsată bara de spațiu pentru a înmulți temporar viteza de redare curentă cu valoarea selectată.
+    Hold to Speed Up: Țineți apăsat playerul sau țineți apăsată bara de spațiu pentru a înmulți temporar viteza de redare curentă cu valoarea selectată.
     Ambient Mode: Îmbină culorile videoclipului cu zona din jurul playerului.
     Parallel Segment Loading: |
       Numărul de segmente video și audio care se încarcă simultan înaintea redării.

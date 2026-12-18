@@ -2958,7 +2958,7 @@ Tooltips:
     Enable Video Zoom: Mostra o controle de ampliação no menu de configurações do player e permite ampliar com o gesto de pinça ou com atalhos de teclado e, depois, mover o vídeo ampliado.
     Enable Seek History: Lembra de onde você saltou em cada vídeo até o app ser fechado. Mostra a lista do histórico de saltos no menu de configurações do reprodutor e ativa os atalhos de teclado dele.
     Voice-over Translation: "Envia o ID e a duração do vídeo e o idioma escolhido para o serviço não oficial de tradução por voz da Yandex quando você solicita uma tradução."
-    Hold to Speed Up: Toque e segure o player, ou mantenha pressionada a barra de espaço, para multiplicar temporariamente a velocidade de reprodução atual pelo valor selecionado.
+    Hold to Speed Up: Pressione e segure o player, ou mantenha pressionada a barra de espaço, para multiplicar temporariamente a velocidade de reprodução atual pelo valor selecionado.
     Ambient Mode: Mistura as cores do vídeo com a área em redor do reprodutor.
     Parallel Segment Loading: |
       O número de segmentos de vídeo e áudio que são carregados simultaneamente antes da reprodução.
