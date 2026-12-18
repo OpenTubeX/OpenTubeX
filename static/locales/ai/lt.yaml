@@ -1896,12 +1896,12 @@ Settings:
     Remove: Pašalinti
     Rows:
       Video Lists: Vaizdo įrašų sąrašai
-      Video Lists Description: Sklaidos kanalai, paieškos rezultatai, kanalų puslapiai ir Sekantis
       App Interface: Programos sąsaja
       Engagement: Įsitraukimas
       Comments and Chat: Komentarai ir pokalbiai
       Recommendations: Rekomendacijos
       Player Extras: Grotuvo priedai
+      Video Lists Scope: Visoje programoje, įskaitant sklaidos kanalus, paieškos rezultatus, kanalų puslapius, žiūrėjimo puslapį ir „Sekantis“
     Chips:
       Channel Avatars: Kanalų pseudoportretai
       Subscriber Counts: Prenumeratorių skaičius
@@ -1928,6 +1928,7 @@ Settings:
       A-B Repeat: A–B kartojimas
       Full Screen Video Title: Vaizdo įrašo pavadinimas viso lango ir viso ekrano režimu
       Subscribed Channels: Prenumeruojamų kanalų vaizdo įrašai
+      Playlist Actions: Grojaraščių veiksmai
     Show Watch Dates: Rodyti žiūrėjimo datas
     Minimum Views in Search Results: Mažiausias peržiūrų skaičius paieškos rezultatuose
     Level:
@@ -1939,6 +1940,7 @@ Settings:
       Custom: "Pasirinktinai"
     Hide Subscribed in Up Next: Slėpti prenumeruojamų kanalų vaizdo įrašus skiltyje „Sekantis“
     Hide Videos: Paslėpti vaizdo įrašai
+    Hide Playlist Actions: Slėpti grojaraščių veiksmus
   Data Settings:
     Backup separate profile data: "Šioje atsarginėje kopijoje taip pat yra {count} atskiro profilio duomenys, kurie atkuriami į tą profilį. | Šioje atsarginėje kopijoje taip pat yra {count} atskirų profilių duomenys, kurie atkuriami į tuos profilius. | Šioje atsarginėje kopijoje taip pat yra {count} atskirų profilių duomenys, kurie atkuriami į tuos profilius."
     Subscription cache file: "Šiame faile talpinami tik jūsų prenumeratų vaizdo įrašai, o ne kanalai. Vietoj jo pasirinkite profiles.db arba prenumeratų eksportą."
@@ -2402,6 +2404,7 @@ Settings:
       Blocked Items:
         Blocked Items: "blokuoti, blokavimo sąrašas"
       Hide Channels: "blokuoti kanalus, blokavimo sąrašas"
+      Hide Playlist Actions: pridėti prie grojaraščio, sparčioji žymė, sparčioji žymelė, žymė, įrašyti, mėgstami
     Sync Settings:
       Enable Sync: "kiti įrenginiai, telefonas, kompiuteris"
     Data Settings:
@@ -3483,6 +3486,10 @@ Tooltips:
     Minimum Views in Search Results: "Paslepia paieškos rezultatuose vaizdo įrašus, turinčius mažiau peržiūrų. Tiesioginės transliacijos, būsimos premjeros ir vaizdo įrašai be peržiūrų skaičiaus lieka matomi."
     Hide Subscribed in Up Next: Slepia prenumeruojamų kanalų vaizdo įrašus peržiūros puslapio skiltyje „Sekantis“, įskaitant pabaigos ekrano ir viso ekrano rekomendacijas. Automatinis paleidimas juos taip pat praleidžia.
     Hide Videos: Vaizdo įrašai, kuriuos paslepiate per jų meniu, nerodomi paieškos rezultatuose, skiltyse „Dabar populiaru“, „Populiariausia“ ir rekomendacijose. Istorija, jūsų grojaraščiai ir kanalų puslapiai juos vis tiek rodo.
+    Hide Playlist Actions: Visoje programoje paslepia „Pridėti prie grojaraščio“, sparčiąją žymę ir jų sparčiuosius klavišus, taip pat grojaraščių įrašymą ir kopijavimą. „Tinkinti naršymą“ rodo arba paslepia grojaraščių puslapį.
+    Hide Sharing Actions: Paslepia bendrinimo mygtukus žiūrėjimo puslapyje, grotuve ir kanaluose, grojaraščiuose bei įrašuose.
+    Hide Recommendation Details: Paslepia, kodėl „YouTube“ rekomenduoja vaizdo įrašus pagrindiniame puslapyje, ir atsiliepimų apie juos mygtukus.
+    Hide Recommended Videos: Paslepia „Sekantis“ žiūrėjimo puslapyje. Taip pat išjungia „Leisti sekanti vaizdo įrašą“ grotuvo nustatymuose, ir ši parinktis lieka išjungta, kai vėl parodote „Sekantis“.
   Subscription Settings:
     Pin Header While Scrolling: "Slenkant laiko Prenumeratų puslapio skirtukus ir grupes viršuje. Telefonuose jie pasislepia slenkant žemyn."
     Refresh These Feeds Together: "Kai atnaujinate vieną iš pažymėtų kanalų, atnaujinami ir kiti pažymėti kanalai: „YouTube“ kanalai vienas po kito, RSS kanalai ir kitos platformos tuo pačiu metu. Automatiniai atnaujinimai ir toliau vyksta pagal kiekvieno kanalo intervalą."

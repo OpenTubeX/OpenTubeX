@@ -1657,12 +1657,12 @@ Settings:
     Paused Interface Hide Delay: "Dölj kontroller vid paus efter"
     Rows:
       Video Lists: Videolistor
-      Video Lists Description: Flöden, sökresultat, kanalsidor och Kommer härnäst
       App Interface: Appens gränssnitt
       Engagement: Engagemang
       Comments and Chat: Kommentarer och chatt
       Recommendations: Rekommendationer
       Player Extras: Extra spelarfunktioner
+      Video Lists Scope: I hela appen, bland annat i flöden, sökresultat, på kanalsidor, uppspelningssidan och i Kommer härnäst
     Chips:
       Channel Avatars: Kanalavatarer
       Subscriber Counts: Antal prenumeranter
@@ -1689,6 +1689,7 @@ Settings:
       A-B Repeat: A-B-upprepning
       Full Screen Video Title: Videotitel i helfönster och helskärm
       Subscribed Channels: Videor från kanaler du prenumererar på
+      Playlist Actions: Spellisteåtgärder
     Show Watch Dates: Visa visningsdatum
     Minimum Views in Search Results: Minsta antal visningar i sökresultat
     Level:
@@ -1700,6 +1701,7 @@ Settings:
       Custom: "Anpassat"
     Hide Subscribed in Up Next: Dölj videor från kanaler du prenumererar på i Kommer härnäst
     Hide Videos: Dolda videor
+    Hide Playlist Actions: Dölj spellisteåtgärder
   Data Settings:
     Backup separate profile data: "Den här säkerhetskopian innehåller också data från {count} separat profil, som återställs till den profilen. | Den här säkerhetskopian innehåller också data från {count} separata profiler, som återställs till de profilerna."
     Subscription cache file: "Den här filen cachar bara videorna från dina prenumerationer, inte kanalerna. Välj profiles.db eller en export av prenumerationer i stället."
@@ -2124,6 +2126,7 @@ Settings:
       Blocked Items:
         Blocked Items: "blockera, blocklista"
       Hide Channels: "blockera kanaler, blocklista"
+      Hide Playlist Actions: lägg till i spellista, snabbbokmärke, bokmärke, spara, favoriter
     Sync Settings:
       Enable Sync: "andra enheter, telefon, dator, mobil"
     Data Settings:
@@ -3053,6 +3056,10 @@ Tooltips:
     Minimum Views in Search Results: "Döljer videor med färre visningar från sökresultaten. Livesändningar, kommande premiärer och videor utan visningsantal förblir synliga."
     Hide Subscribed in Up Next: Döljer videor från kanaler du prenumererar på i Kommer härnäst på uppspelningssidan, även rekommendationer på slutskärmen och i helskärm. Automatisk uppspelning hoppar också över dem.
     Hide Videos: Videor som du döljer via deras meny visas inte i sökresultat, Populärt just nu, Mest populärt och rekommendationer. Historik, dina spellistor och kanalsidor visar dem fortfarande.
+    Hide Playlist Actions: Döljer Lägg till i spellista, snabbbokmärket och deras kortkommandon samt sparande och kopiering av spellistor i hela appen. Anpassa navigeringen visar eller döljer sidan Spellistor.
+    Hide Sharing Actions: Döljer Dela-knapparna på uppspelningssidan, i spelaren och på kanaler, spellistor och inlägg.
+    Hide Recommendation Details: Döljer varför YouTube rekommenderar videor på Start, och knapparna för att ge feedback på dem.
+    Hide Recommended Videos: Döljer Kommer härnäst på uppspelningssidan. Det stänger också av Spela upp rekommenderade videor automatiskt i spelarinställningarna, som förblir avstängt när du visar Kommer härnäst igen.
   Subscription Settings:
     Pin Header While Scrolling: "Håller flikarna och grupperna på sidan Prenumerationer högst upp medan du rullar. På telefoner döljs de när du rullar nedåt."
     Refresh These Feeds Together: "När du uppdaterar ett av de markerade flödena uppdateras även de andra markerade flödena: YouTube-flöden ett i taget, RSS-flöden och andra plattformar samtidigt. Automatiska uppdateringar följer fortfarande varje flödes eget intervall."

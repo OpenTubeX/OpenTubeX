@@ -1657,12 +1657,12 @@ Settings:
     Paused Interface Hide Delay: "Duraklatıldığında denetimleri şu süreden sonra gizle"
     Rows:
       Video Lists: Video listeleri
-      Video Lists Description: Akışlar, arama sonuçları, kanal sayfaları ve Sonraki
       App Interface: Uygulama arayüzü
       Engagement: Etkileşim
       Comments and Chat: Yorumlar ve sohbet
       Recommendations: Öneriler
       Player Extras: Ek oynatıcı özellikleri
+      Video Lists Scope: Uygulamanın tamamında; akışlar, arama sonuçları, kanal sayfaları, izleme sayfası ve Sonraki dahil
     Chips:
       Channel Avatars: Kanal avatarları
       Subscriber Counts: Abone sayıları
@@ -1689,6 +1689,7 @@ Settings:
       A-B Repeat: A-B tekrarı
       Full Screen Video Title: Tam pencerede ve tam ekranda video başlığı
       Subscribed Channels: Abone olunan kanalların videoları
+      Playlist Actions: Oynatma listesi eylemleri
     Show Watch Dates: İzlenme Tarihlerini Göster
     Minimum Views in Search Results: Arama sonuçlarında minimum görüntüleme
     Level:
@@ -1700,6 +1701,7 @@ Settings:
       Custom: "Özel"
     Hide Subscribed in Up Next: Sonraki bölümünde abone olunan kanalların videolarını gizle
     Hide Videos: Gizlenen videolar
+    Hide Playlist Actions: Oynatma listesi eylemlerini gizle
   Data Settings:
     Backup separate profile data: "Bu yedek ayrıca {count} ayrı profilin verilerini de içerir ve bu veriler o profile geri yüklenir. | Bu yedek ayrıca {count} ayrı profilin verilerini de içerir ve bu veriler o profillere geri yüklenir."
     Subscription cache file: "Bu dosya yalnızca aboneliklerinizdeki videoları önbelleğe alır, kanalları değil. Bunun yerine profiles.db dosyasını veya bir abonelik dışa aktarımını seçin."
@@ -2124,6 +2126,7 @@ Settings:
       Blocked Items:
         Blocked Items: "engelle, engel listesi"
       Hide Channels: "kanalları engelle, engel listesi"
+      Hide Playlist Actions: oynatma listesine ekle, hızlı yer imi, yer imi, kaydet, favoriler
     Sync Settings:
       Enable Sync: "diğer cihazlar, telefon, bilgisayar"
     Data Settings:
@@ -3052,6 +3055,10 @@ Tooltips:
     Minimum Views in Search Results: "Daha az görüntülemesi olan videoları arama sonuçlarından gizler. Canlı yayınlar, yaklaşan ilk gösterimler ve görüntüleme sayısı olmayan videolar görünür kalır."
     Hide Subscribed in Up Next: Abone olduğunuz kanalların videolarını, bitiş ekranı ve tam ekran önerileri dahil, izleme sayfasındaki Sonraki bölümünden gizler. Otomatik oynatma da bunları atlar.
     Hide Videos: Menüsünden gizlediğiniz videolar arama sonuçlarında, Öne Çıkanlar’da, Popüler Olanlar’da ve önerilerde görünmez. Geçmiş, oynatma listeleriniz ve kanal sayfaları bunları göstermeye devam eder.
+    Hide Playlist Actions: Uygulamanın tamamında Oynatma Listesine Ekle, Hızlı Yer İmi ve kısayollarını, ayrıca oynatma listelerini kaydetmeyi ve kopyalamayı gizler. Gezinmeyi özelleştir, Oynatma Listeleri sayfasını gösterir veya gizler.
+    Hide Sharing Actions: İzleme sayfasında, oynatıcıda ve kanallarda, oynatma listelerinde ve gönderilerde Paylaş düğmelerini gizler.
+    Hide Recommendation Details: YouTube'un Ana Sayfa'da videoları neden önerdiğini ve bunlar hakkında geri bildirim düğmelerini gizler.
+    Hide Recommended Videos: İzleme sayfasında Sonraki bölümünü gizler. Ayrıca Oynatıcı ayarlarındaki Önerilen Videoları Otomatik Oynat seçeneğini kapatır; Sonraki'yi yeniden gösterdiğinizde bu seçenek kapalı kalır.
   Subscription Settings:
     Pin Header While Scrolling: "Kaydırırken Abonelikler sayfasının sekmelerini ve gruplarını üstte tutar. Telefonlarda aşağı kaydırırken gizlenirler."
     Refresh These Feeds Together: "İşaretli akışlardan birini yenilediğinizde, diğer işaretli akışlar da yenilenir: YouTube akışları birbiri ardına, RSS akışları ve diğer platformlar aynı anda. Otomatik yenilemeler her akışın kendi aralığını izlemeye devam eder."

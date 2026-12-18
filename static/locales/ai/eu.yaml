@@ -1657,12 +1657,12 @@ Settings:
     Paused Interface Hide Delay: "Ezkutatu kontrolak pausatuta dagoenean honen ondoren:"
     Rows:
       Video Lists: Bideo-zerrendak
-      Video Lists Description: Jarioak, bilaketa-emaitzak, kanalen orriak eta Hurrengoa
       App Interface: Aplikazioaren interfazea
       Engagement: Parte-hartzea
       Comments and Chat: Iruzkinak eta txata
       Recommendations: Gomendioak
       Player Extras: Erreproduzitzailearen gehigarriak
+      Video Lists Scope: Aplikazio osoan, jarioak, bilaketa-emaitzak, kanalen orriak, ikusteko orria eta Hurrengoa barne
     Chips:
       Channel Avatars: Kanalen abatarrak
       Subscriber Counts: Harpidedun kopuruak
@@ -1689,6 +1689,7 @@ Settings:
       A-B Repeat: A-B errepikapena
       Full Screen Video Title: Bideoaren izenburua leiho osoan eta pantaila osoan
       Subscribed Channels: Harpidetutako kanaletako bideoak
+      Playlist Actions: Zerrenden ekintzak
     Show Watch Dates: Erakutsi ikusteko datak
     Minimum Views in Search Results: Gutxieneko ikustaldiak bilaketa-emaitzetan
     Level:
@@ -1700,6 +1701,7 @@ Settings:
       Custom: "Pertsonalizatua"
     Hide Subscribed in Up Next: Ezkutatu harpidetutako kanaletako bideoak Hurrengoa atalean
     Hide Videos: Ezkutatutako bideoak
+    Hide Playlist Actions: Ezkutatu erreprodukzio-zerrenden ekintzak
   Data Settings:
     Backup separate profile data: "Babeskopia honek {count} profil bereizien datuak ere badauzka, eta profil horretan leheneratzen dira. | Babeskopia honek {count} profil bereizien datuak ere badauzka, eta profil horietan leheneratzen dira."
     Subscription cache file: "Fitxategi honek zure harpidetzetako bideoak soilik gordetzen ditu cachean, ez kanalak. Aukeratu profiles.db edo harpidetzen esportazio bat."
@@ -2124,6 +2126,7 @@ Settings:
       Blocked Items:
         Blocked Items: "blokeatu, blokeo-zerrenda"
       Hide Channels: "blokeatu kanalak, blokeo-zerrenda"
+      Hide Playlist Actions: gehitu zerrendara, laster-marka azkarra, laster-marka, gorde, gogokoak
     Sync Settings:
       Enable Sync: "beste gailuak, telefonoa, mugikorra, ordenagailua"
     Data Settings:
@@ -3062,6 +3065,10 @@ Tooltips:
     Minimum Views in Search Results: "Ikustaldi gutxiago dituzten bideoak ezkutatzen ditu bilaketa-emaitzetatik. Zuzeneko emanaldiak, datozen estreinaldiak eta ikustaldi-kopururik gabeko bideoak ikusgai geratzen dira."
     Hide Subscribed in Up Next: Harpidetuta zauden kanaletako bideoak ezkutatzen ditu ikusteko orriko Hurrengoa ataletik, amaierako pantailako eta pantaila osoko gomendioak barne. Erreprodukzio automatikoak ere saltatu egiten ditu.
     Hide Videos: Menutik ezkutatzen dituzun bideoak ez dira agertzen bilaketa-emaitzetan, Joeretan, Ikusienetan eta gomendioetan. Historiak, zure erreprodukzio-zerrendek eta kanalen orriek erakusten jarraitzen dute.
+    Hide Playlist Actions: Aplikazio osoan ezkutatzen ditu Gehitu erreprodukzio-zerrendara, laster-marka azkarra eta haien lasterbideak, baita erreprodukzio-zerrendak gordetzea eta kopiatzea ere. Pertsonalizatu nabigazioa aukerak erreprodukzio-zerrenden orria erakutsi edo ezkutatzen du.
+    Hide Sharing Actions: Partekatzeko botoiak ezkutatzen ditu ikusteko orrian, erreproduzitzailean eta kanaletan, erreprodukzio-zerrendetan eta argitalpenetan.
+    Hide Recommendation Details: YouTubek hasierako bideoak zergatik gomendatzen dituen ezkutatzen du, baita haiei buruzko iritzia emateko botoiak ere.
+    Hide Recommended Videos: Hurrengoa ezkutatzen du ikusteko orrian. Erreproduzitzailearen ezarpenetako «Automatikoki erreproduzitu gomendatutako bideoak» ere desaktibatzen du, eta desaktibatuta jarraitzen du Hurrengoa berriro erakusten duzunean.
   Subscription Settings:
     Pin Header While Scrolling: "Harpidetzak orriaren fitxak eta taldeak goialdean mantentzen ditu korritzen duzun bitartean. Telefonoetan, behera korritzean ezkutatzen dira."
     Refresh These Feeds Together: "Markatutako jarioetako bat freskatzean, markatutako beste jarioak ere freskatzen dira: YouTube-ko jarioak bata bestearen atzetik, eta RSS jarioak eta beste plataformak aldi berean. Freskatze automatikoek jario bakoitzaren tartea jarraitzen dute."

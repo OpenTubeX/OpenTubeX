@@ -1988,12 +1988,12 @@ Settings:
     Remove: Elimina
     Rows:
       Video Lists: Llistes de vídeos
-      Video Lists Description: Canals, resultats de cerca, pàgines de canals i A continuació
       App Interface: Interfície de l'aplicació
       Engagement: Interacció
       Comments and Chat: Comentaris i xat
       Recommendations: Recomanacions
       Player Extras: Extres del reproductor
+      Video Lists Scope: A tota l'aplicació, inclosos els canals, els resultats de cerca, les pàgines de canals, la pàgina de reproducció i A continuació
     Chips:
       Channel Avatars: Avatars dels canals
       Subscriber Counts: Nombre de subscriptors
@@ -2020,6 +2020,7 @@ Settings:
       A-B Repeat: Repetició A-B
       Full Screen Video Title: Títol del vídeo a finestra completa i pantalla completa
       Subscribed Channels: Vídeos de canals subscrits
+      Playlist Actions: Accions de les llistes
     Show Watch Dates: Mostra les dates de visualització
     Minimum Views in Search Results: Visualitzacions mínimes als resultats de cerca
     Level:
@@ -2031,6 +2032,7 @@ Settings:
       Custom: "Personalitzat"
     Hide Subscribed in Up Next: Oculta els vídeos de canals subscrits a A continuació
     Hide Videos: Vídeos ocults
+    Hide Playlist Actions: Amaga les accions de les llistes de reproducció
   Data Settings:
     Backup separate profile data: "Aquesta còpia de seguretat també conté les dades de {count} perfil separat, que es restaura en aquest perfil. | Aquesta còpia de seguretat també conté les dades de {count} de perfils separats, que es restauren en aquests perfils. | Aquesta còpia de seguretat també conté les dades de {count} perfils separats, que es restauren en aquests perfils."
     Subscription cache file: "Aquest fitxer només desa a la memòria cau els vídeos de les teves subscripcions, no els canals. Tria profiles.db o una exportació de subscripcions."
@@ -2513,6 +2515,7 @@ Settings:
       Blocked Items:
         Blocked Items: "bloquejar, llista de bloqueig"
       Hide Channels: "bloquejar canals, llista de bloqueig"
+      Hide Playlist Actions: afegeix a una llista, adreça d'interès ràpida, marcador ràpid, adreça d'interès, desa, preferits
     Sync Settings:
       Enable Sync: "altres dispositius, mòbil, telèfon, ordinador"
     Data Settings:
@@ -3641,6 +3644,10 @@ Tooltips:
     Minimum Views in Search Results: "Amaga dels resultats de cerca els vídeos amb menys visualitzacions. Les emissions en directe, les properes estrenes i els vídeos sense recompte de visualitzacions continuen visibles."
     Hide Subscribed in Up Next: Oculta els vídeos dels canals als quals esteu subscrit a A continuació de la pàgina de reproducció, incloses les recomanacions de la pantalla final i de pantalla completa. La reproducció automàtica també se’ls salta.
     Hide Videos: Els vídeos que oculteu des del seu menú no apareixen als resultats de la cerca, a Tendències, a Més populars ni a les recomanacions. L’historial, les vostres llistes de reproducció i les pàgines dels canals els continuen mostrant.
+    Hide Playlist Actions: Amaga «Afegeix a una llista de reproducció», l'adreça d'interès ràpida i les seves dreceres, i desar i copiar llistes de reproducció a tota l'aplicació. «Personalitza la navegació» mostra o amaga la pàgina de llistes de reproducció.
+    Hide Sharing Actions: Amaga els botons de compartir a la pàgina de reproducció, al reproductor i als canals, les llistes de reproducció i les publicacions.
+    Hide Recommendation Details: Amaga per què YouTube recomana els vídeos de l'inici i els botons per donar-hi la teva opinió.
+    Hide Recommended Videos: Amaga A continuació a la pàgina de reproducció. També desactiva Reprodueix el vídeo següent a la configuració del reproductor, que continua desactivat quan tornes a mostrar A continuació.
   Subscription Settings:
     Pin Header While Scrolling: "Manté les pestanyes i els grups de la pàgina de Subscripcions a la part superior mentre et desplaces. Als telèfons, s'amaguen quan et desplaces cap avall."
     Refresh These Feeds Together: "Quan actualitzes un dels canals marcats, els altres canals marcats també s'actualitzen: els de YouTube un rere l'altre, i els canals RSS i les altres plataformes alhora. Les actualitzacions automàtiques continuen seguint l'interval de cada canal."

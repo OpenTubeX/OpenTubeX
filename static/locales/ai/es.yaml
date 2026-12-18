@@ -1602,12 +1602,12 @@ Settings:
     Hide Channel Shows: Ocultar la pestaña "Programas" del canal
     Rows:
       Video Lists: Listas de vídeos
-      Video Lists Description: Fuentes, resultados de búsqueda, páginas de canales y A continuación
       App Interface: Interfaz de la aplicación
       Engagement: Interacción
       Comments and Chat: Comentarios y chat
       Recommendations: Recomendaciones
       Player Extras: Extras del reproductor
+      Video Lists Scope: En toda la aplicación, incluidas las fuentes, los resultados de búsqueda, las páginas de canales, la página de reproducción y A continuación
     Chips:
       Channel Avatars: Avatares de canales
       Subscriber Counts: Número de suscriptores
@@ -1634,6 +1634,7 @@ Settings:
       A-B Repeat: Repetición A-B
       Full Screen Video Title: Título del vídeo en ventana completa y pantalla completa
       Subscribed Channels: Vídeos de canales suscritos
+      Playlist Actions: Acciones de listas
     Show Watch Dates: Mostrar fechas de visualización
     Minimum Views in Search Results: Visualizaciones mínimas en los resultados de búsqueda
     Level:
@@ -1645,6 +1646,7 @@ Settings:
       Custom: "Personalizado"
     Hide Subscribed in Up Next: Ocultar vídeos de canales suscritos en A continuación
     Hide Videos: Vídeos ocultos
+    Hide Playlist Actions: Ocultar acciones de listas de reproducción
   Data Settings:
     Backup separate profile data: "Esta copia de seguridad también contiene los datos de {count} perfil separado, que se restaura en ese perfil. | Esta copia de seguridad también contiene los datos de {count} de perfiles separados, que se restauran en esos perfiles. | Esta copia de seguridad también contiene los datos de {count} perfiles separados, que se restauran en esos perfiles."
     Subscription cache file: "Este archivo solo guarda en caché los vídeos de tus suscripciones, no los canales. Elige profiles.db o una exportación de suscripciones."
@@ -2073,6 +2075,7 @@ Settings:
       Blocked Items:
         Blocked Items: "bloquear, lista de bloqueo"
       Hide Channels: "bloquear canales, lista de bloqueo"
+      Hide Playlist Actions: añadir a lista, marcador rápido, marcador, guardar, favoritos
     Sync Settings:
       Enable Sync: "otros dispositivos, móvil, teléfono, ordenador"
     Data Settings:
@@ -3011,6 +3014,10 @@ Tooltips:
     Minimum Views in Search Results: "Oculta de los resultados de búsqueda los vídeos con menos visualizaciones. Las emisiones en directo, los próximos estrenos y los vídeos sin recuento de visualizaciones siguen visibles."
     Hide Subscribed in Up Next: Oculta los vídeos de los canales a los que estás suscrito en A continuación de la página de reproducción, incluidas las recomendaciones de la pantalla final y de pantalla completa. La reproducción automática también los omite.
     Hide Videos: Los vídeos que ocultas desde su menú no aparecen en los resultados de búsqueda, Tendencias, Más populares ni en las recomendaciones. El historial, tus listas de reproducción y las páginas de canales siguen mostrándolos.
+    Hide Playlist Actions: Oculta Añadir a la lista de reproducción, el marcador rápido y sus atajos, y guardar y copiar listas de reproducción en toda la aplicación. Personalizar navegación muestra u oculta la página de listas de reproducción.
+    Hide Sharing Actions: Oculta los botones Compartir en la página de reproducción, en el reproductor y en canales, listas de reproducción y publicaciones.
+    Hide Recommendation Details: Oculta por qué YouTube recomienda los vídeos de Inicio y los botones para dar tu opinión sobre ellos.
+    Hide Recommended Videos: Oculta A continuación en la página de reproducción. También desactiva Reproducción automática de videos recomendados en los ajustes del reproductor, que sigue desactivada cuando vuelves a mostrar A continuación.
   Subscription Settings:
     Pin Header While Scrolling: "Mantiene arriba las pestañas y los grupos de la página de Suscripciones mientras te desplazas. En los teléfonos, se ocultan al desplazarte hacia abajo."
     Refresh These Feeds Together: "Al actualizar una de las fuentes marcadas, las demás fuentes marcadas también se actualizan: las de YouTube una tras otra, y las fuentes RSS y las otras plataformas a la vez. Las actualizaciones automáticas siguen el intervalo propio de cada fuente."

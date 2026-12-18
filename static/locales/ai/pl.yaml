@@ -1155,12 +1155,12 @@ Settings:
     Paused Interface Hide Delay: "Ukryj sterowanie po wstrzymaniu po"
     Rows:
       Video Lists: Listy filmów
-      Video Lists Description: Kanały, wyniki wyszukiwania, strony kanałów i Następne
       App Interface: Interfejs aplikacji
       Engagement: Zaangażowanie
       Comments and Chat: Komentarze i czat
       Recommendations: Rekomendacje
       Player Extras: Dodatki odtwarzacza
+      Video Lists Scope: W całej aplikacji, w tym w kanałach, wynikach wyszukiwania, na stronach kanałów, stronie odtwarzania i w Następne
     Chips:
       Channel Avatars: Awatary kanałów
       Subscriber Counts: Liczba subskrybentów
@@ -1187,6 +1187,7 @@ Settings:
       A-B Repeat: Powtarzanie A-B
       Full Screen Video Title: Tytuł filmu w trybie pełnego okna i pełnego ekranu
       Subscribed Channels: Filmy z subskrybowanych kanałów
+      Playlist Actions: Opcje playlist
     Show Watch Dates: Pokazuj daty obejrzenia
     Minimum Views in Search Results: Minimalna liczba wyświetleń w wynikach wyszukiwania
     Level:
@@ -1198,6 +1199,7 @@ Settings:
       Custom: "Własny"
     Hide Subscribed in Up Next: Ukrywaj filmy z subskrybowanych kanałów w sekcji Następne
     Hide Videos: Ukryte filmy
+    Hide Playlist Actions: Schowaj opcje playlist
   Data Settings:
     Backup separate profile data: "Ta kopia zapasowa zawiera też dane {count} oddzielnego profilu, które zostaną przywrócone do tego profilu. | Ta kopia zapasowa zawiera też dane {count} oddzielnych profili, które zostaną przywrócone do tych profili. | Ta kopia zapasowa zawiera też dane {count} oddzielnych profili, które zostaną przywrócone do tych profili."
     Subscription cache file: "Ten plik przechowuje w pamięci podręcznej tylko filmy z Twoich subskrypcji, a nie kanały. Zamiast niego wybierz profiles.db lub eksport subskrypcji."
@@ -1560,6 +1562,7 @@ Settings:
       Blocked Items:
         Blocked Items: "blokowanie, lista blokowanych, czarna lista"
       Hide Channels: "blokowanie kanałów, lista blokowanych, czarna lista"
+      Hide Playlist Actions: dodaj do playlisty, szybka zakładka, zakładka, zapisz, ulubione
     Sync Settings:
       Enable Sync: "inne urządzenia, telefon, komputer, synchronizacja"
     Data Settings:
@@ -2243,6 +2246,10 @@ Tooltips:
     Minimum Views in Search Results: "Ukrywa w wynikach wyszukiwania filmy z mniejszą liczbą wyświetleń. Transmisje na żywo, nadchodzące premiery i filmy bez liczby wyświetleń pozostają widoczne."
     Hide Subscribed in Up Next: Ukrywa filmy z subskrybowanych kanałów w sekcji Następne na stronie odtwarzania, w tym w rekomendacjach na ekranie końcowym i na pełnym ekranie. Autoodtwarzanie również je pomija.
     Hide Videos: Filmy ukryte z ich menu nie pojawiają się w wynikach wyszukiwania, sekcjach Na czasie i Popularne ani w rekomendacjach. Historia, Twoje playlisty i strony kanałów nadal je pokazują.
+    Hide Playlist Actions: Ukrywa w całej aplikacji Dodaj do playlisty, Szybką Zakładkę i ich skróty oraz zapisywanie i kopiowanie playlist. Dostosuj nawigację pokazuje lub ukrywa stronę Playlisty.
+    Hide Sharing Actions: Ukrywa przyciski Udostępnij na stronie odtwarzania, w odtwarzaczu oraz na kanałach, playlistach i postach.
+    Hide Recommendation Details: Ukrywa, dlaczego YouTube poleca filmy na stronie głównej, oraz przyciski do przesyłania opinii o nich.
+    Hide Recommended Videos: Ukrywa Następne na stronie odtwarzania. Wyłącza też Automatycznie otwórz polecane wideo w ustawieniach odtwarzacza, które pozostaje wyłączone, gdy ponownie pokażesz Następne.
   Subscription Settings:
     Pin Header While Scrolling: "Utrzymuje karty i grupy strony Subskrypcje u góry podczas przewijania. Na telefonach ukrywają się podczas przewijania w dół."
     Refresh These Feeds Together: "Gdy odświeżysz jeden z zaznaczonych kanałów, odświeżą się też pozostałe zaznaczone kanały: kanały YouTube po kolei, a kanały RSS i inne platformy jednocześnie. Automatyczne odświeżanie nadal działa według interwału każdego kanału."

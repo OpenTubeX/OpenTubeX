@@ -1657,12 +1657,12 @@ Settings:
     Paused Interface Hide Delay: "Ascunde comenzile în pauză după"
     Rows:
       Video Lists: Liste de videoclipuri
-      Video Lists Description: Fluxuri, rezultate de căutare, pagini de canale și În continuare
       App Interface: Interfața aplicației
       Engagement: Interacțiune
       Comments and Chat: Comentarii și chat
       Recommendations: Recomandări
       Player Extras: Funcții suplimentare ale playerului
+      Video Lists Scope: În toată aplicația, inclusiv în fluxuri, rezultatele căutării, paginile canalelor, pagina de vizionare și În continuare
     Chips:
       Channel Avatars: Avatarurile canalelor
       Subscriber Counts: Număr de abonați
@@ -1689,6 +1689,7 @@ Settings:
       A-B Repeat: Repetare A-B
       Full Screen Video Title: Titlul videoclipului în fereastră completă și pe ecran complet
       Subscribed Channels: Videoclipuri de pe canalele abonate
+      Playlist Actions: Acțiunile listelor de redare
     Show Watch Dates: Afișează datele vizionării
     Minimum Views in Search Results: Număr minim de vizionări în rezultatele căutării
     Level:
@@ -1700,6 +1701,7 @@ Settings:
       Custom: "Personalizat"
     Hide Subscribed in Up Next: Ascunde videoclipurile de pe canalele abonate din În continuare
     Hide Videos: Videoclipuri ascunse
+    Hide Playlist Actions: Ascunde acțiunile listelor de redare
   Data Settings:
     Backup separate profile data: "Această copie de rezervă conține și datele unui profil separat ({count}), care sunt restaurate în acel profil. | Această copie de rezervă conține și datele a {count} profiluri separate, care sunt restaurate în acele profiluri. | Această copie de rezervă conține și datele a {count} de profiluri separate, care sunt restaurate în acele profiluri."
     Subscription cache file: "Acest fișier stochează în cache doar videoclipurile din abonamentele tale, nu și canalele. Alege în schimb profiles.db sau un export al abonamentelor."
@@ -2126,6 +2128,7 @@ Settings:
       Blocked Items:
         Blocked Items: "blocare, listă de blocare, listă neagră"
       Hide Channels: "blocare canale, listă de blocare, listă neagră"
+      Hide Playlist Actions: adaugă la lista de redare, marcare rapidă, marcaj rapid, marcaj, salvează, favorite
     Sync Settings:
       Enable Sync: "alte dispozitive, telefon, calculator, sincronizare"
     Data Settings:
@@ -3058,6 +3061,10 @@ Tooltips:
     Minimum Views in Search Results: "Ascunde din rezultatele căutării videoclipurile cu mai puține vizionări. Transmisiunile live, premierele viitoare și videoclipurile fără număr de vizionări rămân vizibile."
     Hide Subscribed in Up Next: Ascunde videoclipurile de pe canalele la care ești abonat din În continuare pe pagina de redare, inclusiv recomandările de pe ecranul de final și pe tot ecranul. Redarea automată le omite și ea.
     Hide Videos: Videoclipurile pe care le ascunzi din meniul lor nu apar în rezultatele căutării, În tendințe, Cele mai populare și recomandări. Istoricul, playlisturile tale și paginile canalelor le afișează în continuare.
+    Hide Playlist Actions: Ascunde în toată aplicația Adaugă la lista de redare, marcarea rapidă și scurtăturile lor, precum și salvarea și copierea listelor de redare. Personalizează navigarea afișează sau ascunde pagina Liste de redare.
+    Hide Sharing Actions: Ascunde butoanele Distribuie pe pagina de vizionare, în player și pe canale, liste de redare și postări.
+    Hide Recommendation Details: Ascunde de ce YouTube recomandă videoclipurile de pe pagina principală și butoanele pentru feedback despre ele.
+    Hide Recommended Videos: Ascunde În continuare pe pagina de vizionare. Dezactivează și Redă automat videoclipurile recomandate din setările playerului, care rămâne dezactivată când afișezi din nou În continuare.
   Subscription Settings:
     Pin Header While Scrolling: "Păstrează filele și grupurile paginii Abonamente în partea de sus în timp ce derulați. Pe telefoane, se ascund când derulați în jos."
     Refresh These Feeds Together: "Când reîmprospătezi unul dintre fluxurile bifate, se reîmprospătează și celelalte fluxuri bifate: fluxurile YouTube unul după altul, iar fluxurile RSS și celelalte platforme în același timp. Reîmprospătările automate respectă în continuare intervalul fiecărui flux."

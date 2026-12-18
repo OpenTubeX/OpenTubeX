@@ -1661,12 +1661,12 @@ Settings:
     Hide Channel Shows: Cuddio Tab "Sioeau" Sianel
     Rows:
       Video Lists: Rhestrau fideos
-      Video Lists Description: Ffrydiau, canlyniadau chwilio, tudalennau sianeli a Nesaf
       App Interface: Rhyngwyneb yr ap
       Engagement: Ymgysylltu
       Comments and Chat: Sylwadau a sgwrsio
       Recommendations: Argymhellion
       Player Extras: Ychwanegion y chwaraewr
+      Video Lists Scope: Drwy'r ap i gyd, gan gynnwys ffrydiau, canlyniadau chwilio, tudalennau sianeli, y dudalen wylio a Nesaf
     Chips:
       Channel Avatars: Afatarau sianeli
       Subscriber Counts: Niferoedd tanysgrifwyr
@@ -1693,6 +1693,7 @@ Settings:
       A-B Repeat: Ailadrodd A-B
       Full Screen Video Title: Teitl y fideo mewn ffenestr lawn a sgrin lawn
       Subscribed Channels: Fideos o sianeli rydych wedi tanysgrifio iddynt
+      Playlist Actions: Gweithredoedd rhestrau chwarae
     Show Watch Dates: Dangos dyddiadau gwylio
     Minimum Views in Search Results: Isafswm golygon yng nghanlyniadau chwilio
     Level:
@@ -1704,6 +1705,7 @@ Settings:
       Custom: "Personol"
     Hide Subscribed in Up Next: Cuddio fideos o sianeli rydych wedi tanysgrifio iddynt yn Nesaf
     Hide Videos: Fideos cudd
+    Hide Playlist Actions: Cuddio gweithredoedd rhestrau chwarae
   Data Settings:
     Backup separate profile data: "Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffil hwnnw. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} broffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} phroffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny."
     Subscription cache file: "Mae'r ffeil hon ond yn storio fideos o'ch tanysgrifiadau, nid y sianeli. Dewiswch profiles.db neu allforiad tanysgrifiadau yn lle."
@@ -2134,6 +2136,7 @@ Settings:
       Blocked Items:
         Blocked Items: "rhwystro, rhestr rwystro"
       Hide Channels: "rhwystro sianeli, rhestr rwystro"
+      Hide Playlist Actions: ychwanegu at restr chwarae, nod tudalen cyflym, nod tudalen, cadw, ffefrynnau
     Sync Settings:
       Enable Sync: "dyfeisiau eraill, ffôn, cyfrifiadur"
     Data Settings:
@@ -3090,6 +3093,10 @@ Tooltips:
     Minimum Views in Search Results: "Yn cuddio fideos â llai o olygon o ganlyniadau chwilio. Mae ffrydiau byw, premières i ddod a fideos heb gyfrif golygon yn aros yn weladwy."
     Hide Subscribed in Up Next: Yn cuddio fideos o sianeli rydych wedi tanysgrifio iddynt yn Nesaf ar y dudalen wylio, gan gynnwys argymhellion y sgrin ddiwedd a’r sgrin lawn. Mae chwarae awtomatig yn eu hepgor hefyd.
     Hide Videos: Nid yw fideos rydych yn eu cuddio o’u dewislen yn ymddangos mewn canlyniadau chwilio, Trendio, Poblogaidd nac argymhellion. Mae Hanes, eich rhestrau chwarae a thudalennau sianeli yn dal i’w dangos.
+    Hide Playlist Actions: Yn cuddio Ychwanegu at y rhestr chwarae, Nod tudalen cyflym a'u llwybrau byr, a chadw a chopïo rhestrau chwarae drwy'r ap i gyd. Mae Addasu'r llywio yn dangos neu'n cuddio'r dudalen Rhestrau chwarae.
+    Hide Sharing Actions: Yn cuddio'r botymau Rhannu ar y dudalen wylio, yn y chwaraewr, ac ar sianeli, rhestrau chwarae a phostiadau.
+    Hide Recommendation Details: Yn cuddio pam mae YouTube yn argymell fideos ar y Cartref, a'r botymau i roi adborth arnynt.
+    Hide Recommended Videos: Yn cuddio Nesaf ar y dudalen wylio. Mae hefyd yn diffodd Awtochwarae Fideos wedi'u Hargymell yng ngosodiadau'r Chwaraewr, sy'n aros i ffwrdd pan fyddwch yn dangos Nesaf eto.
   Subscription Settings:
     Pin Header While Scrolling: "Yn cadw tabiau a grwpiau'r dudalen Tanysgrifiadau ar y brig wrth i chi sgrolio. Ar ffonau, maen nhw'n cuddio pan fyddwch yn sgrolio i lawr."
     Refresh These Feeds Together: "Pan fyddwch yn adnewyddu un o'r ffrydiau a dicwyd, mae'r ffrydiau eraill a dicwyd yn adnewyddu hefyd: ffrydiau YouTube un ar ôl y llall, a ffrydiau RSS a llwyfannau eraill ar yr un pryd. Mae adnewyddiadau awtomatig yn dal i ddilyn cyfwng pob ffrwd ei hun."

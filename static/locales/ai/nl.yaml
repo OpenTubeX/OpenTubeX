@@ -1675,12 +1675,12 @@ Settings:
     Hide Channel Shows: Kanaal­tabblad ‘Programma's’ verbergen
     Rows:
       Video Lists: Videolijsten
-      Video Lists Description: Feeds, zoekresultaten, kanaalpagina's en Volgende
       App Interface: App-interface
       Engagement: Interactie
       Comments and Chat: Opmerkingen en chat
       Recommendations: Aanbevelingen
       Player Extras: Spelerextra's
+      Video Lists Scope: In de hele app, waaronder feeds, zoekresultaten, kanaalpagina's, de kijkpagina en Volgende
     Chips:
       Channel Avatars: Kanaalavatars
       Subscriber Counts: Aantal abonnees
@@ -1707,6 +1707,7 @@ Settings:
       A-B Repeat: A-B-herhaling
       Full Screen Video Title: Videotitel in volledig venster en volledig scherm
       Subscribed Channels: Video’s van geabonneerde kanalen
+      Playlist Actions: Afspeellijstacties
     Show Watch Dates: Kijkdatums weergeven
     Minimum Views in Search Results: Minimaal aantal weergaven in zoekresultaten
     Level:
@@ -1718,6 +1719,7 @@ Settings:
       Custom: "Aangepast"
     Hide Subscribed in Up Next: Video’s van geabonneerde kanalen verbergen bij Volgende
     Hide Videos: Verborgen video’s
+    Hide Playlist Actions: Afspeellijstacties verbergen
   Data Settings:
     Backup separate profile data: "Deze back-up bevat ook de gegevens van {count} apart profiel, die in dat profiel worden hersteld. | Deze back-up bevat ook de gegevens van {count} aparte profielen, die in die profielen worden hersteld."
     Subscription cache file: "Dit bestand bevat alleen een cache van de video's van je abonnementen, niet de kanalen. Kies in plaats daarvan profiles.db of een export van abonnementen."
@@ -2160,6 +2162,7 @@ Settings:
       Blocked Items:
         Blocked Items: "blokkeren, blokkeerlijst, zwarte lijst"
       Hide Channels: "kanalen blokkeren, blokkeerlijst, zwarte lijst"
+      Hide Playlist Actions: toevoegen aan afspeellijst, snelle bladwijzer, bladwijzer, opslaan, favorieten
     Sync Settings:
       Enable Sync: "andere apparaten, telefoon, computer, synchroniseren"
     Data Settings:
@@ -3120,6 +3123,10 @@ Tooltips:
     Minimum Views in Search Results: "Verbergt video's met minder weergaven in de zoekresultaten. Livestreams, aankomende premières en video's zonder aantal weergaven blijven zichtbaar."
     Hide Subscribed in Up Next: Verbergt video’s van kanalen waarop je bent geabonneerd bij Volgende op de afspeelpagina, inclusief aanbevelingen op het eindscherm en in volledig scherm. Automatisch afspelen slaat ze ook over.
     Hide Videos: Video’s die je via hun menu verbergt, verschijnen niet in zoekresultaten, trending, populairste en aanbevelingen. De geschiedenis, je afspeellijsten en kanaalpagina’s tonen ze nog wel.
+    Hide Playlist Actions: Verbergt Toevoegen aan afspeellijst, de snelle bladwijzer en hun sneltoetsen, en het opslaan en kopiëren van afspeellijsten in de hele app. Navigatie aanpassen toont of verbergt de pagina Afspeellijsten.
+    Hide Sharing Actions: Verbergt de knoppen Delen op de kijkpagina, in de speler en bij kanalen, afspeellijsten en berichten.
+    Hide Recommendation Details: Verbergt waarom YouTube video's op Start aanbeveelt, en de knoppen om er feedback op te geven.
+    Hide Recommended Videos: Verbergt Volgende op de kijkpagina. Zet ook Aanbevolen video's automatisch afspelen in de spelerinstellingen uit, wat uit blijft als je Volgende weer toont.
   Subscription Settings:
     Pin Header While Scrolling: "Houdt de tabbladen en groepen van de pagina Abonnementen bovenaan terwijl je scrolt. Op telefoons verdwijnen ze als je omlaag scrolt."
     Refresh These Feeds Together: "Wanneer je een van de aangevinkte feeds vernieuwt, worden de andere aangevinkte feeds ook vernieuwd: YouTube-feeds na elkaar, RSS-feeds en andere platforms tegelijk. Automatische vernieuwingen volgen nog steeds het eigen interval van elke feed."

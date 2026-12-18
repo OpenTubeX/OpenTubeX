@@ -1892,12 +1892,12 @@ Settings:
     Remove: Verwyder
     Rows:
       Video Lists: Videolyste
-      Video Lists Description: Voere, soekresultate, kanaalblaaie en Volgende
       App Interface: Toepassingskoppelvlak
       Engagement: Interaksie
       Comments and Chat: Kommentaar en klets
       Recommendations: Aanbevelings
       Player Extras: Spelerekstras
+      Video Lists Scope: Regdeur die toep, insluitend voere, soekresultate, kanaalblaaie, die kykblad en Volgende
     Chips:
       Channel Avatars: Kanaalavatars
       Subscriber Counts: Intekenaartellings
@@ -1924,6 +1924,7 @@ Settings:
       A-B Repeat: A-B-herhaling
       Full Screen Video Title: Videotitel in volle venster en volskerm
       Subscribed Channels: Video’s van ingetekende kanale
+      Playlist Actions: Afspeellysaksies
     Show Watch Dates: Wys kykdatums
     Minimum Views in Search Results: Minimum kyke in soekresultate
     Level:
@@ -1935,6 +1936,7 @@ Settings:
       Custom: "Pasgemaak"
     Hide Subscribed in Up Next: Versteek video’s van ingetekende kanale in Volgende
     Hide Videos: Versteekte video’s
+    Hide Playlist Actions: Versteek afspeellysaksies
   Data Settings:
     Backup separate profile data: "Hierdie rugsteun bevat ook die data van {count} afsonderlike profiel, wat in daardie profiel herstel word. | Hierdie rugsteun bevat ook die data van {count} afsonderlike profiele, wat in daardie profiele herstel word."
     Subscription cache file: "Hierdie lêer kas net die video's van jou intekeninge, nie die kanale nie. Kies eerder profiles.db of 'n uitvoer van intekeninge."
@@ -2390,6 +2392,7 @@ Settings:
       Blocked Items:
         Blocked Items: "blokkeer, bloklys, swartlys"
       Hide Channels: "blokkeer kanale, bloklys, versteek kanale"
+      Hide Playlist Actions: voeg by afspeellys, vinnige boekmerk, boekmerk, stoor, gunstelinge
     Sync Settings:
       Enable Sync: "ander toestelle, foon, selfoon, rekenaar"
     Data Settings:
@@ -3357,6 +3360,10 @@ Tooltips:
     Minimum Views in Search Results: "Versteek video's met minder kyke uit soekresultate. Regstreekse uitsendings, komende premières en video's sonder 'n kykgetal bly sigbaar."
     Hide Subscribed in Up Next: Versteek video’s van kanale waarop u ingeteken is in Volgende op die kykblad, insluitend aanbevelings op die eindskerm en in volskerm. Outospeel slaan hulle ook oor.
     Hide Videos: Video’s wat u via hul kieslys versteek, verskyn nie in soekresultate, stygend, gewildste en aanbevelings nie. Geskiedenis, u afspeellyste en kanaalblaaie wys hulle steeds.
+    Hide Playlist Actions: Versteek Voeg by afspeellys, Vinnige boekmerk en hul kortpaaie, en die stoor en kopieer van afspeellyste regdeur die toep. Pas navigasie aan wys of versteek die Afspeellyste-bladsy.
+    Hide Sharing Actions: Versteek die Deel-knoppies op die kykblad, in die speler, en op kanale, afspeellyste en plasings.
+    Hide Recommendation Details: Versteek waarom YouTube video’s op Tuis aanbeveel, en die knoppies om terugvoer daaroor te gee.
+    Hide Recommended Videos: Versteek Volgende op die kykblad. Dit skakel ook Speel aanbevole video’s outomaties af in die Speler-instellings af, wat af bly wanneer jy Volgende weer wys.
   Subscription Settings:
     Pin Header While Scrolling: "Hou die oortjies en groepe van die Intekeninge-bladsy bo-aan terwyl jy blaai. Op fone verdwyn hulle wanneer jy afblaai."
     Refresh These Feeds Together: "Wanneer jy een van die gemerkte voere verfris, word die ander gemerkte voere ook verfris: YouTube-voere een na die ander, RSS-voere en ander platforms terselfdertyd. Outomatiese verfrissings volg steeds elke voer se eie interval."

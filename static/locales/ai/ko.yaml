@@ -1883,12 +1883,12 @@ Settings:
     Remove: 제거
     Rows:
       Video Lists: 동영상 목록
-      Video Lists Description: 피드, 검색 결과, 채널 페이지 및 다음 동영상
       App Interface: 앱 인터페이스
       Engagement: 참여
       Comments and Chat: 댓글 및 채팅
       Recommendations: 추천
       Player Extras: 플레이어 부가 기능
+      Video Lists Scope: 앱 전체(피드, 검색 결과, 채널 페이지, 시청 페이지, 다음 동영상 포함)
     Chips:
       Channel Avatars: 채널 아바타
       Subscriber Counts: 구독자 수
@@ -1915,6 +1915,7 @@ Settings:
       A-B Repeat: A-B 반복
       Full Screen Video Title: 전체 창 및 전체 화면의 동영상 제목
       Subscribed Channels: 구독 채널의 동영상
+      Playlist Actions: 재생목록 작업
     Show Watch Dates: 시청 날짜 표시
     Minimum Views in Search Results: 검색 결과의 최소 조회수
     Level:
@@ -1926,6 +1927,7 @@ Settings:
       Custom: "사용자 지정"
     Hide Subscribed in Up Next: 다음 동영상에서 구독 채널의 동영상 숨기기
     Hide Videos: 숨긴 동영상
+    Hide Playlist Actions: 재생목록 작업 숨기기
   Data Settings:
     Backup separate profile data: "이 백업에는 독립 프로필 {count}개의 데이터도 포함되어 있으며, 해당 프로필로 복원됩니다."
     Subscription cache file: "이 파일에는 구독한 채널의 동영상 캐시만 있고 채널 자체는 없습니다. 대신 profiles.db 또는 구독 내보내기 파일을 선택하세요."
@@ -2381,6 +2383,7 @@ Settings:
       Blocked Items:
         Blocked Items: "차단, 차단 목록"
       Hide Channels: "채널 차단, 차단 목록"
+      Hide Playlist Actions: 재생목록에 추가, 빠른 북마크, 북마크, 저장, 즐겨찾기
     Sync Settings:
       Enable Sync: "다른 기기, 휴대폰, 컴퓨터"
     Data Settings:
@@ -3445,6 +3448,10 @@ Tooltips:
     Minimum Views in Search Results: "조회수가 이보다 적은 동영상을 검색 결과에서 숨깁니다. 실시간 스트림, 예정된 최초 공개 및 조회수가 없는 동영상은 계속 표시됩니다."
     Hide Subscribed in Up Next: 시청 페이지의 다음 동영상에서 종료 화면과 전체 화면 추천을 포함해 구독한 채널의 동영상을 숨깁니다. 자동 재생도 이 동영상을 건너뜁니다.
     Hide Videos: 메뉴에서 숨긴 동영상은 검색 결과, 트렌딩, 인기 동영상, 추천에 표시되지 않습니다. 기록, 내 재생목록, 채널 페이지에는 계속 표시됩니다.
+    Hide Playlist Actions: 앱 전체에서 재생목록에 추가, 빠른 북마크와 그 단축키, 재생목록 저장 및 복사를 숨깁니다. 재생목록 페이지는 탐색 맞춤 설정에서 표시하거나 숨깁니다.
+    Hide Sharing Actions: 시청 페이지, 플레이어, 채널, 재생목록, 게시물의 공유 버튼을 숨깁니다.
+    Hide Recommendation Details: 홈에서 YouTube가 동영상을 추천하는 이유와 이에 대한 의견 보내기 버튼을 숨깁니다.
+    Hide Recommended Videos: 시청 페이지의 다음 동영상을 숨깁니다. 플레이어 설정의 다음 동영상 재생도 꺼지며, 다음 동영상을 다시 표시해도 꺼진 상태로 유지됩니다.
   Subscription Settings:
     Pin Header While Scrolling: "스크롤하는 동안 구독 페이지의 탭과 그룹을 상단에 고정합니다. 휴대폰에서는 아래로 스크롤하면 숨겨집니다."
     Refresh These Feeds Together: "선택한 피드 중 하나를 새로고침하면 선택한 다른 피드도 새로고침됩니다. YouTube 피드는 차례로, RSS 피드와 다른 플랫폼은 동시에 새로고침됩니다. 자동 새로고침은 계속 각 피드의 간격을 따릅니다."

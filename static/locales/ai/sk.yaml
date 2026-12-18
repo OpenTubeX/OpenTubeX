@@ -1657,12 +1657,12 @@ Settings:
     Paused Interface Hide Delay: "Skryť ovládanie pri pozastavení po"
     Rows:
       Video Lists: Zoznamy videí
-      Video Lists Description: Kanály, výsledky vyhľadávania, stránky kanálov a Ďalšie
       App Interface: Rozhranie aplikácie
       Engagement: Interakcia
       Comments and Chat: Komentáre a chat
       Recommendations: Odporúčania
       Player Extras: Doplnky prehrávača
+      Video Lists Scope: V celej aplikácii vrátane kanálov, výsledkov vyhľadávania, stránok kanálov, stránky prehrávania a sekcie Ďalšie
     Chips:
       Channel Avatars: Avatary kanálov
       Subscriber Counts: Počty odberateľov
@@ -1689,6 +1689,7 @@ Settings:
       A-B Repeat: Opakovanie A-B
       Full Screen Video Title: Názov videa v režime celého okna a celej obrazovky
       Subscribed Channels: Videá z odoberaných kanálov
+      Playlist Actions: Akcie s playlistmi
     Show Watch Dates: Zobrazovať dátumy pozretia
     Minimum Views in Search Results: Minimálny počet zhliadnutí vo výsledkoch vyhľadávania
     Level:
@@ -1700,6 +1701,7 @@ Settings:
       Custom: "Vlastné"
     Hide Subscribed in Up Next: Skryť videá z odoberaných kanálov v časti Ďalšie
     Hide Videos: Skryté videá
+    Hide Playlist Actions: Skryť akcie s playlistmi
   Data Settings:
     Backup separate profile data: "Táto záloha obsahuje aj údaje {count} samostatného profilu, ktoré sa obnovia do tohto profilu. | Táto záloha obsahuje aj údaje {count} samostatných profilov, ktoré sa obnovia do týchto profilov. | Táto záloha obsahuje aj údaje {count} samostatných profilov, ktoré sa obnovia do týchto profilov."
     Subscription cache file: "Tento súbor obsahuje iba vyrovnávaciu pamäť videí z vašich odberov, nie samotné kanály. Namiesto neho vyberte profiles.db alebo export odberov."
@@ -2124,6 +2126,7 @@ Settings:
       Blocked Items:
         Blocked Items: "blokovanie, zoznam blokovaných, čierna listina"
       Hide Channels: "blokovať kanály, zoznam blokovaných, čierna listina"
+      Hide Playlist Actions: pridať do playlistu, rýchla záložka, záložka, uložiť, obľúbené
     Sync Settings:
       Enable Sync: "iné zariadenia, telefón, počítač, synchronizácia"
     Data Settings:
@@ -3052,6 +3055,10 @@ Tooltips:
     Minimum Views in Search Results: "Skryje z výsledkov vyhľadávania videá s menším počtom zhliadnutí. Živé prenosy, nadchádzajúce premiéry a videá bez počtu zhliadnutí zostanú viditeľné."
     Hide Subscribed in Up Next: Skryje videá z kanálov, ktoré odoberáte, z časti Ďalšie na stránke prehrávania vrátane odporúčaní na záverečnej obrazovke a na celej obrazovke. Automatické prehrávanie ich tiež preskočí.
     Hide Videos: Videá, ktoré skryjete z ich ponuky, sa nezobrazujú vo výsledkoch vyhľadávania, trendoch, najpopulárnejších ani odporúčaniach. História, vaše playlisty a stránky kanálov ich zobrazujú aj naďalej.
+    Hide Playlist Actions: V celej aplikácii skryje Pridať do playlistu, rýchle záložky a ich klávesové skratky a tiež ukladanie a kopírovanie playlistov. Prispôsobiť navigáciu zobrazí alebo skryje stránku Playlisty.
+    Hide Sharing Actions: Skryje tlačidlá Zdieľať na stránke prehrávania, v prehrávači a pri kanáloch, playlistoch a príspevkoch.
+    Hide Recommendation Details: Skryje, prečo YouTube odporúča videá na domovskej stránke, a tlačidlá na spätnú väzbu k nim.
+    Hide Recommended Videos: Skryje sekciu Ďalšie na stránke prehrávania. Zároveň vypne Automaticky prehrávať odporúčané videá v nastaveniach prehrávača, ktoré zostane vypnuté, aj keď sekciu Ďalšie znova zobrazíte.
   Subscription Settings:
     Pin Header While Scrolling: "Pri posúvaní drží karty a skupiny stránky Odbery hore. Na telefónoch sa pri posúvaní nadol skryjú."
     Refresh These Feeds Together: "Keď obnovíte jeden zo zaškrtnutých kanálov, obnovia sa aj ostatné zaškrtnuté kanály: kanály YouTube jeden po druhom, kanály RSS a ostatné platformy súčasne. Automatické obnovovanie sa naďalej riadi vlastným intervalom každého kanála."

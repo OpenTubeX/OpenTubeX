@@ -1658,12 +1658,12 @@ Settings:
     Hide Channel Shows: Sembunyikan Tab "Acara" Saluran
     Rows:
       Video Lists: Daftar video
-      Video Lists Description: Umpan, hasil pencarian, halaman kanal, dan Akan Datang
       App Interface: Antarmuka aplikasi
       Engagement: Interaksi
       Comments and Chat: Komentar dan obrolan
       Recommendations: Rekomendasi
       Player Extras: Fitur tambahan pemutar
+      Video Lists Scope: Di seluruh aplikasi, termasuk umpan, hasil pencarian, halaman kanal, halaman tonton, dan Akan Datang
     Chips:
       Channel Avatars: Avatar kanal
       Subscriber Counts: Jumlah pelanggan
@@ -1690,6 +1690,7 @@ Settings:
       A-B Repeat: Pengulangan A-B
       Full Screen Video Title: Judul video dalam jendela penuh dan layar penuh
       Subscribed Channels: Video dari saluran yang dilanggan
+      Playlist Actions: Tindakan daftar putar
     Show Watch Dates: Tampilkan Tanggal Ditonton
     Minimum Views in Search Results: Penayangan minimum di hasil pencarian
     Level:
@@ -1701,6 +1702,7 @@ Settings:
       Custom: "Kustom"
     Hide Subscribed in Up Next: Sembunyikan video dari saluran yang dilanggan di Akan Datang
     Hide Videos: Video yang disembunyikan
+    Hide Playlist Actions: Sembunyikan tindakan daftar putar
   Data Settings:
     Backup separate profile data: "Cadangan ini juga berisi data {count} profil terpisah, yang dipulihkan ke profil tersebut."
     Subscription cache file: "File ini hanya menyimpan cache video dari langganan Anda, bukan salurannya. Pilih profiles.db atau ekspor langganan sebagai gantinya."
@@ -2125,6 +2127,7 @@ Settings:
       Blocked Items:
         Blocked Items: "blokir, daftar blokir"
       Hide Channels: "blokir kanal, blokir saluran, daftar blokir"
+      Hide Playlist Actions: tambahkan ke daftar putar, bookmark cepat, markah cepat, penanda cepat, bookmark, simpan, favorit
     Sync Settings:
       Enable Sync: "perangkat lain, ponsel, HP, komputer"
     Data Settings:
@@ -3068,6 +3071,10 @@ Tooltips:
     Minimum Views in Search Results: "Menyembunyikan video dengan penayangan lebih sedikit dari hasil pencarian. Siaran langsung, tayangan perdana mendatang, dan video tanpa jumlah penayangan tetap terlihat."
     Hide Subscribed in Up Next: Menyembunyikan video dari saluran yang Anda langgani di Akan Datang pada halaman tonton, termasuk rekomendasi layar akhir dan layar penuh. Putar otomatis juga melewatinya.
     Hide Videos: Video yang Anda sembunyikan dari menunya tidak muncul di hasil pencarian, Sedang Tren, Paling Populer, dan rekomendasi. Riwayat, playlist Anda, dan halaman saluran tetap menampilkannya.
+    Hide Playlist Actions: Menyembunyikan Tambahkan ke Daftar Putar, Bookmark Cepat dan pintasannya, serta menyimpan dan menyalin daftar putar di seluruh aplikasi. Sesuaikan navigasi menampilkan atau menyembunyikan halaman Daftar Putar.
+    Hide Sharing Actions: Menyembunyikan tombol Bagikan di halaman tonton, di pemutar, serta di kanal, daftar putar, dan postingan.
+    Hide Recommendation Details: Menyembunyikan alasan YouTube merekomendasikan video di Beranda, serta tombol untuk memberi masukan tentangnya.
+    Hide Recommended Videos: Menyembunyikan Akan Datang di halaman tonton. Ini juga mematikan Putar Otomatis Video Rekomendasi di pengaturan Pemutar, yang tetap mati saat Anda menampilkan Akan Datang lagi.
   Subscription Settings:
     Pin Header While Scrolling: "Menjaga tab dan grup halaman Langganan tetap di atas saat Anda menggulir. Di ponsel, keduanya disembunyikan saat Anda menggulir ke bawah."
     Refresh These Feeds Together: "Saat Anda menyegarkan salah satu umpan yang dicentang, umpan lain yang dicentang juga disegarkan: umpan YouTube satu per satu, umpan RSS dan platform lain secara bersamaan. Penyegaran otomatis tetap mengikuti interval masing-masing umpan."

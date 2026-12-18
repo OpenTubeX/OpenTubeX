@@ -1104,6 +1104,7 @@ Settings:
       Blocked Items:
         Blocked Items: block, blocklist
       Hide Channels: block channels, blocklist
+      Hide Playlist Actions: add to playlist, quick bookmark, bookmark, save, favorites
     Sync Settings:
       Enable Sync: other devices, phone, computer
     Data Settings:
@@ -2421,7 +2422,7 @@ Settings:
       Blocked Content: "Blocked content"
     Rows:
       Video Lists: "Video lists"
-      Video Lists Description: Feeds, search results, channel pages, and Up Next
+      Video Lists Scope: Throughout the app, including feeds, search results, channel pages, the watch page, and Up Next
       App Interface: "App interface"
       Engagement: Engagement
       Comments and Chat: "Comments and chat"
@@ -2441,6 +2442,7 @@ Settings:
       Subscribed Channels: "Videos from subscribed channels"
       Startup Splash: "Startup splash"
       Header Sync Indicator: "Sync status"
+      Playlist Actions: "Playlist actions"
       Featured Channels: "Featured channels"
       Likes and Dislikes: "Likes and dislikes"
       Comment Likes: "Comment likes"
@@ -2463,7 +2465,7 @@ Settings:
     Hide Channel Subscribers: "Hide channel subscribers"
     Hide Comment Likes: "Hide comment likes"
     Hide Recommended Videos: "Hide recommended videos"
-    Hide Playlists: "Hide playlists"
+    Hide Playlist Actions: "Hide playlist actions"
     Hide Playlist Stats: "Hide playlist stats"
     Hide Recommendation Details: "Hide recommendation reasons and feedback"
     Hide Live Chat: "Hide live chat"
@@ -4312,6 +4314,10 @@ Tooltips:
     Hide Subscribed in Up Next: Hides videos from channels you subscribe to in Up Next on the watch page, including the end screen and full screen recommendations. Autoplay skips them as well.
     Hide Videos: Videos you hide from their menu don't appear in search results, trending, most popular, and recommendations. History, your playlists, and channel pages still show them.
     Hide Playlist Stats: Hides the video count, view count, last updated date and total duration on playlist pages.
+    Hide Playlist Actions: Hides Add to Playlist, Quick Bookmark and their shortcuts, and saving and copying playlists throughout the app. Customize navigation shows or hides the Playlists page.
+    Hide Sharing Actions: Hides the Share buttons on the watch page, in the player, and on channels, playlists and posts.
+    Hide Recommendation Details: Hides why YouTube recommends videos on Home, and the buttons to give feedback on them.
+    Hide Recommended Videos: Hides Up Next on the watch page. It also turns off Autoplay recommended videos in Player settings, which stays off when you show Up Next again.
   Subscription Settings:
     Fetch Feeds from RSS: When enabled, OpenTubeX will use RSS instead of its default
       method for grabbing your subscription feed. RSS is faster and prevents IP blocking,
