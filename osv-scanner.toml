@@ -14,3 +14,17 @@ version = "7.5.24"
 ecosystem = "npm"
 vulnerability.ignore = true
 reason = "tar: only fixed in 8, which replaces the whole API that node-gyp, electron-builder and the Capacitor CLI use. They only extract the checksum-verified Electron and Node.js header downloads and Capacitor's bundled templates, never untrusted archives."
+
+[[PackageOverrides]]
+name = "glob"
+version = "7.2.3"
+ecosystem = "npm"
+vulnerability.ignore = true
+reason = "glob: only fixed in 14, which replaces the callback API that @electron/asar 3 (pinned by electron-builder) and rimraf 2 use. They only crawl OpenTubeX's own build output and temp directories, without absolute ignore patterns."
+
+[[PackageOverrides]]
+name = "css-what"
+version = "6.2.2"
+ecosystem = "npm"
+vulnerability.ignore = true
+reason = "css-what: only fixed in 8, which css-select 4 does not support. Only renderkid uses it, through html-webpack-plugin's error formatter, to parse its own built-in style selectors, never untrusted input."
