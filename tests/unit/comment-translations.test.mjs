@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test, { mock } from 'node:test'
 
 import {
+  detectTextLanguage,
   formatCommentTranslation,
   isTextInUnreadableLanguage,
   queueAutomaticTranslation,
@@ -16,6 +17,15 @@ test('does not offer translation for the target language or ambiguous text', asy
   assert.equal(await shouldOfferCommentTranslation('Das ist bereits ein deutscher Kommentar.', 'de'), false)
   assert.equal(await shouldOfferCommentTranslation('Cool', 'en'), false)
   assert.equal(await shouldOfferCommentTranslation('Shoutout to my Korean friends 안녕하세요 여러분', 'en'), false)
+  // eld scores this German word almost as high in Norwegian, which the ignored German must outweigh
+  assert.equal(await shouldOfferCommentTranslation('Ehrenmann', 'en', ['de']), false)
+  assert.equal(await shouldOfferCommentTranslation('Tolle Musik', 'en', ['de']), false)
+})
+
+test('detects short text in the likely language, such as the video\'s, when it scores almost as high', async () => {
+  // eld scores this German comment slightly higher in Slovenian
+  assert.equal(await detectTextLanguage('Na ja, geht so', 'de-DE'), 'de')
+  assert.equal(await detectTextLanguage('Este comentario está escrito en español.', 'de-DE'), 'es')
 })
 
 test('offers translation for a confidently detected different language', async () => {

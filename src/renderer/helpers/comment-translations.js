@@ -14,13 +14,21 @@ export {
   normalizeCommentTranslationLanguageCode,
 } from './comment-language-detection.js'
 
+/**
+ * Injection key of a getter for the language that text on a page is probably
+ * in, such as the spoken language of the video that comments are about. It
+ * settles short text that detection can't tell apart from related languages.
+ * @type {import('vue').InjectionKey<() => string | null | undefined | Promise<string | null | undefined>>}
+ */
+export const likelyTextLanguageKey = Symbol('likely-text-language')
+
 let languageDetectorPromise
 let languageDetectorWorker
 let nextLanguageDetectionId = 0
 const pendingLanguageDetections = new Map()
 
 async function getLanguageDetector() {
-  languageDetectorPromise ??= import('eld/extrasmall').then(({ eld }) => eld)
+  languageDetectorPromise ??= import('eld/medium').then(({ eld }) => eld)
   return await languageDetectorPromise
 }
 
@@ -117,12 +125,13 @@ export async function isTextInUnreadableLanguage(text, readableLanguages) {
 /**
  * The most likely language of text, to choose the models that translate it on the device.
  * @param {string} text
+ * @param {string | null} [likelyLanguage] the language the text is probably in, such as the spoken language of the video it is about
  * @returns {Promise<string>} an eld language code, or an empty string when it has no words
  */
-export async function detectTextLanguage(text) {
-  if (typeof Worker === 'undefined') return detectTextLanguageWith(await getLanguageDetector(), text)
+export async function detectTextLanguage(text, likelyLanguage) {
+  if (typeof Worker === 'undefined') return detectTextLanguageWith(await getLanguageDetector(), text, likelyLanguage ?? undefined)
 
-  const language = await detectInWorker({ text, detectLanguage: true })
+  const language = await detectInWorker({ text, detectLanguage: true, likelyLanguage: likelyLanguage ?? undefined })
   if (language === null) throw new Error('Language detection was cancelled')
   return /** @type {string} */ (language)
 }

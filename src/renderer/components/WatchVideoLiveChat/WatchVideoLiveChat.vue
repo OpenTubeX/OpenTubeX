@@ -566,6 +566,7 @@ import { useScrollClamp } from '../../composables/useScrollClamp'
 import { usePanelSize } from '../../composables/usePanelSize'
 import { MAX_LIVE_CHAT_ROWS, useLiveChatList } from '../../composables/useLiveChatList'
 import { MAX_AUTOMATIC_CANDIDATES, useChatTranslation } from '../../composables/useChatTranslation'
+import { likelyTextLanguageKey } from '../../helpers/comment-translations'
 import { useActiveChatRow } from '../../composables/useActiveChatRow'
 import { tabPresentedKey } from '../../tabs/TabContext'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
@@ -697,7 +698,7 @@ const {
   translations: chatTranslations,
   toggleTranslation,
   translateAutomatically,
-} = useChatTranslation(() => isTabPresented?.value !== false)
+} = useChatTranslation(() => isTabPresented?.value !== false, inject(likelyTextLanguageKey, null))
 
 /** @param {any[]} batch */
 function translateNewComments(batch) {

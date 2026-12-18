@@ -1343,13 +1343,34 @@ function getMessageRenderer() {
 
 const renderedMessages = computed(() => visibleMessages.value.map(getMessageRenderer()))
 
+/** @type {{ login: string, language: Promise<string> } | null} */
+let broadcasterLanguage = null
+/**
+ * The language of the channel's streams, which most of its chat writes in.
+ * Asked only once someone translates, which most never do.
+ * @returns {Promise<string>} a language tag, or an empty string when unknown
+ */
+function getBroadcasterLanguage() {
+  const login = props.target.id
+  if (broadcasterLanguage?.login !== login) {
+    broadcasterLanguage = {
+      login,
+      language: fetchTwitchBroadcasterLanguage(appFetch, login).catch((error) => {
+        console.warn('Could not load the language of the Twitch channel', error)
+        return ''
+      }),
+    }
+  }
+  return broadcasterLanguage.language
+}
+
 const {
   enabled: translationEnabled,
   automatic: autoTranslateChat,
   translations: chatTranslations,
   toggleTranslation,
   translateAutomatically,
-} = useChatTranslation(() => isTabPresented?.value !== false)
+} = useChatTranslation(() => isTabPresented?.value !== false, getBroadcasterLanguage)
 
 const { activeRow, activateRow, leaveRows, blurRows } = useActiveChatRow()
 const activeTranslation = computed(() => activeRow.value ? chatTranslations.get(activeRow.value.dataset.messageId) : undefined)
@@ -1766,14 +1787,8 @@ async function toggleOutgoingTranslation() {
   composer.value?.focus()
   if (!translateOutgoing.value || broadcasterLanguageRequested) return
 
-  // Asked only once someone translates their messages, which most never do.
   broadcasterLanguageRequested = true
-  let language = ''
-  try {
-    language = toModelLanguage(await fetchTwitchBroadcasterLanguage(appFetch, props.target.id))
-  } catch (error) {
-    console.warn('Could not load the language of the Twitch channel', error)
-  }
+  const language = toModelLanguage(await getBroadcasterLanguage())
   if (outgoingLanguage.value === '') {
     outgoingLanguage.value = MODEL_LANGUAGES.includes(language) ? language : 'en'
   }
