@@ -238,7 +238,7 @@
 
   /* stylelint-disable-next-line selector-max-compound-selectors */
   :global(.app.capacitorPhoneLayout > .sideNav.scrollHidden:not(:has(:focus-visible)) ~ * .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar) {
-    translate: 0 var(--mobile-nav-height);
+    translate: 0 calc(var(--mobile-nav-height) - var(--floating-progress-bar-space, 0px));
     transition: translate var(--mobile-nav-hide-motion), transform var(--mobile-mini-dismiss-duration, 0ms) ease-out;
   }
 
