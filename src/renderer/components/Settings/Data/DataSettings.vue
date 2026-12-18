@@ -673,8 +673,6 @@ const takeoutPreviewReady = computed(() => selectedTakeoutTypes.value.length > 0
 const takeoutTypes = computed(() => [...new Set(takeoutEntries.value.map(entry => entry.type))])
 const takeoutLabels = computed(() => takeoutTypes.value.map(type => importSectionLabels.value[type]))
 
-watch(() => backupBusy.value || takeoutBusy.value, busy => emit('busy', busy))
-
 function closeTakeoutImport() {
   showTakeoutImport.value = false
   takeoutFile.value = null
@@ -2437,6 +2435,7 @@ async function exportSettings() {
 
 // #endregion settings
 
+watch(() => backupBusy.value || takeoutBusy.value, busy => emit('busy', busy))
 </script>
 
 <style scoped src="./DataSettings.css" />
