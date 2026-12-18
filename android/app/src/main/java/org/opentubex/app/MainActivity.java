@@ -146,11 +146,13 @@ public class MainActivity extends BridgeActivity {
         // Android recreates an activity with the intent that first opened it, and
         // Capacitor passes that intent to onNewIntent on every create. Handle a
         // share or notification when it arrives, not again when the app comes
-        // back from Recents or is restored after the system stopped it.
-        if (savedInstanceState != null ||
-            (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) {
-            setIntent(new Intent(Intent.ACTION_MAIN));
-        }
+        // back from Recents, is restored after the system stopped it, or is
+        // relaunched after an update replaced it in the foreground, which
+        // leaves neither a saved state nor a flag.
+        Intent launch = getIntent();
+        boolean replayed = LaunchIntents.record(this, launch) || savedInstanceState != null ||
+            (launch.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        if (replayed) setIntent(new Intent(Intent.ACTION_MAIN));
         super.onCreate(savedInstanceState);
         // Capacitor's cookie plugin makes HttpURLConnection share the WebView
         // cookie store, including the YouTube sign-in created for yt-dlp. Keep
