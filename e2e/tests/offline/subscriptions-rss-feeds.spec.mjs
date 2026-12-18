@@ -793,21 +793,28 @@ test.describe('with followed feeds', () => {
 
   test('shows the progress of watched items', async ({ page }) => {
     await mockFeeds(page)
-    await saveExternalHistoryEntry(page, 'https://www.twitch.tv/videos/3', { isWatched: true })
+    // A lower watched threshold counts it as watched halfway through
+    await saveExternalHistoryEntry(page, 'https://www.twitch.tv/videos/3', { isWatched: true, watchProgress: 60, lengthSeconds: 120 })
     await goTo(page, 'subscriptions')
     await page.locator('[data-rss-feeds-tab]').click()
     const items = page.locator('#subscriptionsPanel .ft-list-item')
     await expect(items).toHaveCount(2)
     await expect(items.first()).toHaveClass(/watched/)
     await expect(items.first().locator('.videoWatched')).toHaveText('Watched')
-    await expect(items.first().locator('.watchedProgressBar')).toBeVisible()
+    // Like on YouTube video cards, the line shows the saved position, not the whole length
+    await expect(items.first().locator('.watchedProgressBar')).toHaveAttribute('data-progress', '50')
     await expect(items.nth(1)).not.toHaveClass(/watched/)
     await expect(items.nth(1).locator('.watchedProgressBar')).toHaveCount(0)
 
     // Playback saves a position
     await saveExternalHistoryEntry(page, 'https://www.twitch.tv/videos/1', { watchProgress: 30, lengthSeconds: 120 })
-    await expect(items.nth(1).locator('.watchedProgressBar')).toBeVisible()
+    await expect(items.nth(1).locator('.watchedProgressBar')).toHaveAttribute('data-progress', '25')
     await expect(items.nth(1)).not.toHaveClass(/watched/)
+
+    // Marking it as watched without playing it leaves it without a position
+    await saveExternalHistoryEntry(page, 'https://www.twitch.tv/videos/1', { isWatched: true, lengthSeconds: 120 })
+    await expect(items.nth(1)).toHaveClass(/watched/)
+    await expect(items.nth(1).locator('.watchedProgressBar')).toHaveCount(0)
   })
 
   test('marks items as watched, copies their link, and downloads them from the context menu', async ({ app, page }) => {
@@ -1596,7 +1603,7 @@ test.describe('with new items', () => {
       })
       const card = page.locator('#subscriptionsPanel .ft-list-item', { hasText: 'Brand new VOD' })
       await expect(card.locator('.newContentDot')).toHaveCount(0)
-      await expect(card.locator('.watchedProgressBar')).toBeVisible()
+      await expect(card).toHaveClass(/watched/)
 
       // The list stays open after the command
       await news.click({ button: 'right' })
