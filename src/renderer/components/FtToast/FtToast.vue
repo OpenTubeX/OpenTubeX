@@ -175,6 +175,11 @@ const indefiniteToastIds = new Set()
  * @type {Map<number | string, () => void>}
  */
 const abortListeners = new Map()
+/**
+ * The callbacks of toasts that tell their caller when they close, by toast id.
+ * @type {Map<number | string, () => void>}
+ */
+const closeListeners = new Map()
 /** @type {import('vue').Ref<Element|null>} */
 const fullscreenTarget = ref(null)
 let removeFullscreenListener = null
@@ -513,17 +518,21 @@ function stopProgressToastPointerTracking() {
 }
 
 /**
- * @param {CustomEvent<{ message: string | (({elapsedMs: number, remainingMs: number}) => string), time: number | null, action: Function | null, abortSignal: AbortSignal | null, image: string | null, avatar?: boolean, icon: [string, string] | null, buttons: { label: string, action?: Function, primary?: boolean, icon?: [string, string] }[], buttonAction: 'open-sync-settings' | null, verticalButtons: boolean, dismissible: boolean, dismissOnAction?: boolean, important?: boolean }>} event
+ * @param {CustomEvent<{ message: string | (({elapsedMs: number, remainingMs: number}) => string), time: number | null, action: Function | null, abortSignal: AbortSignal | null, image: string | null, avatar?: boolean, icon: [string, string] | null, buttons: { label: string, action?: Function, primary?: boolean, icon?: [string, string] }[], buttonAction: 'open-sync-settings' | null, verticalButtons: boolean, dismissible: boolean, dismissOnAction?: boolean, important?: boolean, onClose?: (() => void) | null }>} event
  */
 function open(event) {
   if (store.getters.getOnlyShowImportantToasts && !isImportantToast(event.detail)) {
+    event.detail.onClose?.()
     return
   }
 
   let { message, time, action, abortSignal, image, avatar, icon, buttons, buttonAction, verticalButtons, dismissible, dismissOnAction } = event.detail
   // A toast queued until this component loaded can have ended meanwhile, and
   // its signal fires no abort event anymore.
-  if (abortSignal?.aborted) return
+  if (abortSignal?.aborted) {
+    event.detail.onClose?.()
+    return
+  }
   if (buttonAction === 'open-sync-settings') {
     buttons = [{
       label: t('Settings.Sync Settings.Sync Settings'),
@@ -571,6 +580,7 @@ function open(event) {
     onAutoClose: forgetToast
   })
   toastId = id
+  if (event.detail.onClose) closeListeners.set(id, event.detail.onClose)
 
   if (typeof message === 'function') {
     let elapsed = 0
@@ -617,6 +627,9 @@ function forgetToast(toast) {
   indefiniteToastIds.delete(toast.id)
   abortListeners.get(toast.id)?.()
   abortListeners.delete(toast.id)
+  const onClose = closeListeners.get(toast.id)
+  closeListeners.delete(toast.id)
+  onClose?.()
 
   const index = liveToasts.indexOf(toast.id)
   if (index !== -1) {

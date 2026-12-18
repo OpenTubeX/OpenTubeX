@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import store from '../store/index'
 import { queueAutomaticTranslation, shouldOfferCommentTranslation } from '../helpers/comment-translations'
 import { normalizeYouTubeCaptionLanguageCode } from '../helpers/player/youtubeCaptionLanguages'
+import { TranslationDownloadNotConfirmedError } from '../helpers/translation/downloadConfirmation'
 import { showApiErrorToast } from '../helpers/utils'
 
 /**
@@ -134,13 +135,14 @@ export function useTextTranslation(getText, enabledGetter, automaticGetter) {
     try {
       // Loaded on demand, as most pages never translate anything.
       const { translateDescriptionText } = await import('../helpers/translation/index')
-      const text = await translateDescriptionText(source, language)
+      const text = await translateDescriptionText(source, language, { automatic: automatically })
       translation.value = { source, language, text }
       // The text may have changed meanwhile, in which case the translation stays hidden.
       showTranslation.value = getText() === source
     } catch (error) {
       console.error(error)
-      if (!automatically) showApiErrorToast(t('Text Translation.Translation failed'), error)
+      // A download the user declined needs no message.
+      if (!automatically && !(error instanceof TranslationDownloadNotConfirmedError)) showApiErrorToast(t('Text Translation.Translation failed'), error)
     } finally {
       loading.value = false
       // The text or language may have changed while this one was loading

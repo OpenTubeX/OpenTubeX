@@ -752,6 +752,8 @@ Settings:
       Keep Language Model Loaded: "Giữ mô hình ngôn ngữ {source} sang {target} luôn được tải"
       Keep Loaded Description: "Các mô hình đã ghim được tải khi ứng dụng khởi động và ở lại trong bộ nhớ, để bản dịch của chúng bắt đầu ngay."
       Language Download Failed: "Không thể tải xuống các mô hình ngôn ngữ {language}"
+      Download Models Automatically: "Tự động tải xuống mô hình ngôn ngữ"
+      Download Models Automatically Description: "Khi tắt, các bản dịch sẽ hỏi trước khi tải xuống, và các mô hình đã tải xuống không được cập nhật."
     Avoid translation:
       Avoid translation: Ưu tiên nội dung video chưa dịch
       Disabled: Tắt
@@ -3749,6 +3751,7 @@ Text Translation:
   Language Not Available On Device: "Không thể dịch {language} trên thiết bị này"
   Unknown Language: "Không xác định được ngôn ngữ của văn bản này"
   Already In Language: "Tin nhắn này đã bằng {language}"
+  Confirm Download: "Dịch {source} sang {target} trên thiết bị này cần các mô hình ngôn ngữ ({size}) từ {host}."
   Browser Not Allowed To Download: "Mozilla chỉ cho phép Firefox và Safari tải xuống các mô hình ngôn ngữ của mình. Hãy mở ứng dụng web bằng một trong hai trình duyệt này để dịch trên thiết bị."
 Invidious:
   Errors:

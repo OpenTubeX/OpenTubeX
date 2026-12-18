@@ -779,6 +779,8 @@ Settings:
       Keep Language Model Loaded: "{source} → {target} dil modelini yüklü saxla"
       Keep Loaded Description: "Bərkidilmiş modellər tətbiq açılanda yüklənir və yaddaşda qalır, beləliklə tərcümələri dərhal başlayır."
       Language Download Failed: "{language} dil modellərini endirmək mümkün olmadı"
+      Download Models Automatically: "Dil modellərini avtomatik endir"
+      Download Models Automatically Description: "Söndürüləndə, tərcümələr endirməzdən əvvəl soruşur və endirilmiş modellər yenilənmir."
     Avoid translation:
       Avoid translation: Tərcümə edilməmiş video mətninə üstünlük ver
       Disabled: Qapalı
@@ -3740,6 +3742,7 @@ Text Translation:
   Language Not Available On Device: "{language} dilindəki mətnlər bu cihazda tərcümə edilə bilməz"
   Unknown Language: "Bu mətnin dili məlum deyil"
   Already In Language: "Bu mesaj artıq {language} dilindədir"
+  Confirm Download: "Bu cihazda {source} → {target} tərcüməsi üçün {host} ünvanından dil modelləri ({size}) lazımdır."
   Browser Not Allowed To Download: "Mozilla dil modellərini yalnız Firefox və Safari-də yükləməyə icazə verir. Cihazda tərcümə etmək üçün veb tətbiqi onlardan birində açın."
 Invidious:
   Errors:

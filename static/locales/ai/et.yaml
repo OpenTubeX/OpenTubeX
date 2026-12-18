@@ -668,6 +668,8 @@ Settings:
       Keep Language Model Loaded: "Hoia keelemudel {source} → {target} laaditud"
       Keep Loaded Description: "Kinnitatud mudelid laaditakse rakenduse käivitumisel ja jäävad mällu, nii et nende tõlked algavad kohe."
       Language Download Failed: "Keele {language} mudeleid ei õnnestunud alla laadida"
+      Download Models Automatically: "Laadi keelemudelid automaatselt alla"
+      Download Models Automatically Description: "Kui see on välja lülitatud, küsivad tõlked enne allalaadimist ja allalaaditud mudeleid ei uuendata."
     Avoid translation:
       Avoid translation: Eelista tõlkimata videoteksti
       Disabled: Väljas
@@ -3635,6 +3637,7 @@ Text Translation:
   Language Not Available On Device: "Selles seadmes ei saa {language} keeles teksti tõlkida"
   Unknown Language: "Selle teksti keel on teadmata"
   Already In Language: "See sõnum on juba {language} keeles"
+  Confirm Download: "Tõlkimiseks {source} → {target} selles seadmes on vaja keelemudeleid ({size}) aadressilt {host}."
   Browser Not Allowed To Download: "Mozilla lubab oma keelemudeleid alla laadida ainult Firefoxis ja Safaris. Seadmes tõlkimiseks ava veebirakendus ühes neist."
 Invidious:
   Errors:

@@ -757,6 +757,8 @@ Settings:
       Keep Language Model Loaded: "השארת מודל השפה מ־{source} ל־{target} טעון"
       Keep Loaded Description: "מודלים מוצמדים נטענים כשהאפליקציה מופעלת ונשארים בזיכרון, כך שהתרגומים שלהם מתחילים מיד."
       Language Download Failed: "לא ניתן היה להוריד את מודלי השפה של {language}"
+      Download Models Automatically: "הורדה אוטומטית של מודלי שפה"
+      Download Models Automatically Description: "כשהאפשרות כבויה, תרגומים שואלים לפני הורדה, ומודלים שהורדו לא מתעדכנים."
     Avoid translation:
       Avoid translation: העדפת טקסט סרטון ללא תרגום
       Disabled: מושבת
@@ -3795,6 +3797,7 @@ Text Translation:
   Language Not Available On Device: "אי אפשר לתרגם טקסט ב־{language} במכשיר הזה"
   Unknown Language: "שפת הטקסט הזה אינה ידועה"
   Already In Language: "ההודעה הזו כבר ב־{language}"
+  Confirm Download: "תרגום מ־{source} ל־{target} במכשיר הזה דורש מודלי שפה ({size}) מ־{host}."
   Browser Not Allowed To Download: "Mozilla מאפשרת להוריד את מודלי השפה שלה רק ב־Firefox וב־Safari. יש לפתוח את אפליקציית הרשת באחד מהם כדי לתרגם במכשיר."
 Invidious:
   Errors:

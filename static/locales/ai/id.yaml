@@ -752,6 +752,8 @@ Settings:
       Keep Language Model Loaded: "Biarkan model bahasa {source} ke {target} tetap dimuat"
       Keep Loaded Description: "Model yang disematkan dimuat saat aplikasi dimulai dan tetap berada di memori, sehingga terjemahannya langsung dimulai."
       Language Download Failed: "Tidak dapat mengunduh model bahasa {language}"
+      Download Models Automatically: "Unduh model bahasa secara otomatis"
+      Download Models Automatically Description: "Jika nonaktif, terjemahan akan bertanya sebelum mengunduh, dan model yang diunduh tidak diperbarui."
     Avoid translation:
       Avoid translation: Utamakan teks video tanpa terjemahan
       Disabled: Nonaktif
@@ -3747,6 +3749,7 @@ Text Translation:
   Language Not Available On Device: "Bahasa {language} tidak dapat diterjemahkan di perangkat ini"
   Unknown Language: "Bahasa teks ini tidak diketahui"
   Already In Language: "Pesan ini sudah dalam bahasa {language}"
+  Confirm Download: "Menerjemahkan {source} ke {target} di perangkat ini memerlukan model bahasa ({size}) dari {host}."
   Browser Not Allowed To Download: "Mozilla hanya mengizinkan Firefox dan Safari mengunduh model bahasanya. Buka aplikasi web di salah satunya untuk menerjemahkan di perangkat."
 Invidious:
   Errors:

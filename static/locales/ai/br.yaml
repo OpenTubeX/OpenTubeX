@@ -752,6 +752,8 @@ Settings:
       Keep Language Model Loaded: "Mirout karget ar patrom yezh eus {source} da {target}"
       Keep Loaded Description: "Ar patromoù spilhennet a vez karget pa loc'h an arload hag a chom er memor, evit ma krogfe o zroidigezhioù diouzhtu."
       Language Download Failed: "N'eus ket bet gallet pellgargañ ar patromoù yezh {language}"
+      Download Models Automatically: "Pellgargañ ar patromoù yezh ent emgefreek"
+      Download Models Automatically Description: "Pa vez lazhet, an troidigezhioù a c'houlenn a-raok pellgargañ, ha ne vez ket hizivaet ar patromoù pellgarget."
     Avoid translation:
       Avoid translation: "Gwell eo kaout testenn ar videoioù hep treiñ"
       Disabled: "Diweredekaet"
@@ -3742,6 +3744,7 @@ Text Translation:
   Language Not Available On Device: "N'haller ket treiñ an testennoù e {language} war ar benveg-mañ"
   Unknown Language: "Dianav eo yezh an destenn-mañ"
   Already In Language: "E {language} emañ ar gemennadenn-mañ dija"
+  Confirm Download: "Evit treiñ eus {source} da {target} war an trevnad-mañ ez eus ezhomm patromoù yezh ({size}) eus {host}."
   Browser Not Allowed To Download: "Mozilla a aotre Firefox ha Safari hepken da bellgargañ e vodeloù yezh. Digorit an arload web en unan anezho evit treiñ war ar benveg."
 Invidious:
   Errors:

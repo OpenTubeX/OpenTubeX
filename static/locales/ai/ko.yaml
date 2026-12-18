@@ -851,6 +851,8 @@ Settings:
       Keep Language Model Loaded: "{source}→{target} 언어 모델을 로드된 상태로 유지"
       Keep Loaded Description: "고정한 모델은 앱이 시작될 때 로드되어 메모리에 남아 있으므로 번역이 바로 시작됩니다."
       Language Download Failed: "{language} 언어 모델을 다운로드할 수 없습니다"
+      Download Models Automatically: "언어 모델 자동 다운로드"
+      Download Models Automatically Description: "끄면 번역이 다운로드하기 전에 확인하며, 다운로드한 모델은 업데이트되지 않습니다."
     Avoid translation:
       Avoid translation: 번역되지 않은 동영상 텍스트 우선 사용
       Disabled: 사용 안 함
@@ -4188,6 +4190,7 @@ Text Translation:
   Language Not Available On Device: "이 기기에서는 {language}을(를) 번역할 수 없습니다"
   Unknown Language: "이 텍스트의 언어를 알 수 없습니다"
   Already In Language: "이 메시지는 이미 {language}(으)로 되어 있습니다"
+  Confirm Download: "이 기기에서 {source}→{target} 번역에는 {host}의 언어 모델({size})이 필요합니다."
   Browser Not Allowed To Download: "Mozilla는 Firefox와 Safari에서만 언어 모델을 다운로드할 수 있게 합니다. 기기에서 번역하려면 둘 중 하나에서 웹 앱을 여세요."
 Invidious:
   Errors:

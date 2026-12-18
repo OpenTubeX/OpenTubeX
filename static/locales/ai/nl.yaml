@@ -757,6 +757,8 @@ Settings:
       Keep Language Model Loaded: "Taalmodel {source} naar {target} geladen houden"
       Keep Loaded Description: "Vastgezette modellen worden geladen als de app start en blijven in het geheugen, zodat hun vertalingen meteen beginnen."
       Language Download Failed: "Kan de taalmodellen voor {language} niet downloaden"
+      Download Models Automatically: "Taalmodellen automatisch downloaden"
+      Download Models Automatically Description: "Als dit uit staat, vragen vertalingen eerst om toestemming voor het downloaden en worden gedownloade modellen niet bijgewerkt."
     Avoid translation:
       Avoid translation: Onvertaalde videotekst verkiezen
       Disabled: Uitgeschakeld
@@ -3804,6 +3806,7 @@ Text Translation:
   Language Not Available On Device: "Tekst in het {language} kan op dit apparaat niet worden vertaald"
   Unknown Language: "De taal van deze tekst is onbekend"
   Already In Language: "Dit bericht is al in het {language}"
+  Confirm Download: "Vertalen van {source} naar {target} op dit apparaat vereist taalmodellen ({size}) van {host}."
   Browser Not Allowed To Download: "Mozilla laat alleen Firefox en Safari zijn taalmodellen downloaden. Open de webapp in een van beide om op het apparaat te vertalen."
 Invidious:
   Errors:

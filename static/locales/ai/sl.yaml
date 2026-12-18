@@ -873,6 +873,8 @@ Settings:
       Keep Language Model Loaded: "Ohrani jezikovni model {source} → {target} naložen"
       Keep Loaded Description: "Pripeti modeli se naložijo ob zagonu aplikacije in ostanejo v pomnilniku, zato se njihovi prevodi začnejo takoj."
       Language Download Failed: "Jezikovnih modelov za jezik {language} ni bilo mogoče prenesti"
+      Download Models Automatically: "Samodejno prenašaj jezikovne modele"
+      Download Models Automatically Description: "Ko je izklopljeno, prevodi vprašajo pred prenosom, preneseni modeli pa se ne posodabljajo."
     Avoid translation:
       Avoid translation: Daj prednost neprevedenemu besedilu videoposnetka
       Disabled: Onemogočeno
@@ -4315,6 +4317,7 @@ Text Translation:
   Language Not Available On Device: "Besedila v jeziku {language} v tej napravi ni mogoče prevesti"
   Unknown Language: "Jezik tega besedila ni znan"
   Already In Language: "To sporočilo je že v jeziku {language}"
+  Confirm Download: "Za prevod {source} → {target} v tej napravi so potrebni jezikovni modeli ({size}) s strežnika {host}."
   Browser Not Allowed To Download: "Mozilla dovoli prenos svojih jezikovnih modelov samo v Firefoxu in Safariju. Za prevajanje v napravi odprite spletno aplikacijo v enem od njiju."
 Invidious:
   Errors:

@@ -752,6 +752,8 @@ Settings:
       Keep Language Model Loaded: "Ponechať jazykový model {source} → {target} načítaný"
       Keep Loaded Description: "Pripnuté modely sa načítajú pri spustení aplikácie a zostanú v pamäti, takže ich preklady začnú okamžite."
       Language Download Failed: "Jazykové modely pre jazyk {language} sa nepodarilo stiahnuť"
+      Download Models Automatically: "Sťahovať jazykové modely automaticky"
+      Download Models Automatically Description: "Keď je vypnuté, preklady sa pred stiahnutím opýtajú a stiahnuté modely sa neaktualizujú."
     Avoid translation:
       Avoid translation: Uprednostniť nepreložený text videí
       Disabled: Vypnuté
@@ -3731,6 +3733,7 @@ Text Translation:
   Language Not Available On Device: "Text v jazyku {language} nie je možné v tomto zariadení preložiť"
   Unknown Language: "Jazyk tohto textu nie je známy"
   Already In Language: "Táto správa už je v jazyku {language}"
+  Confirm Download: "Preklad {source} → {target} v tomto zariadení potrebuje jazykové modely ({size}) z {host}."
   Browser Not Allowed To Download: "Mozilla umožňuje sťahovať svoje jazykové modely len vo Firefoxe a Safari. Na preklad v zariadení otvorte webovú aplikáciu v jednom z nich."
 Invidious:
   Errors:

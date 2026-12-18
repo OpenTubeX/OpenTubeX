@@ -752,6 +752,8 @@ Settings:
       Keep Language Model Loaded: "{source} → {target} dil modelini yüklü tut"
       Keep Loaded Description: "Sabitlenen modeller uygulama başlarken yüklenir ve bellekte kalır, böylece çevirileri hemen başlar."
       Language Download Failed: "{language} dil modelleri indirilemedi"
+      Download Models Automatically: "Dil modellerini otomatik olarak indir"
+      Download Models Automatically Description: "Kapalıyken, çeviriler indirmeden önce sorar ve indirilmiş modeller güncellenmez."
     Avoid translation:
       Avoid translation: Çevrilmemiş video metnini tercih et
       Disabled: Devre dışı
@@ -3731,6 +3733,7 @@ Text Translation:
   Language Not Available On Device: "{language} bu cihazda çevrilemiyor"
   Unknown Language: "Bu metnin dili bilinmiyor"
   Already In Language: "Bu mesaj zaten {language} dilinde"
+  Confirm Download: "Bu cihazda {source} → {target} çevirisi için {host} adresinden dil modelleri ({size}) gerekiyor."
   Browser Not Allowed To Download: "Mozilla, dil modellerinin yalnızca Firefox ve Safari ile indirilmesine izin veriyor. Cihazda çeviri yapmak için web uygulamasını bunlardan birinde açın."
 Invidious:
   Errors:

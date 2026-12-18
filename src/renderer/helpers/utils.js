@@ -290,6 +290,7 @@ export const ERROR_TOAST_ICON = ['fas', 'circle-exclamation']
  *   alongside the message, ignored when an image is given unless it is an avatar
  * @property {boolean} [important] keeps the toast when only important notifications are allowed,
  *   for reminders the user set up. Errors, warnings, and toasts with buttons other than Undo are kept regardless
+ * @property {() => void} [onClose] called once the toast is gone, however it closed, or when it isn't shown at all
  */
 
 /**
@@ -309,16 +310,18 @@ export function showToast(message, time = null, action = null, abortSignal = nul
   let dismissible = true
   let dismissOnAction = true
   let important = false
+  let onClose = null
 
   // Allow calling with a single options object while staying backwards compatible
   // with the positional (message, time, action, abortSignal) signature
   if (message !== null && typeof message === 'object') {
-    ({ message, time = null, action = null, abortSignal = null, image = null, avatar = false, icon = null, buttons = [], buttonAction = null, verticalButtons = false, dismissible = true, dismissOnAction = true, important = false } = message)
+    ({ message, time = null, action = null, abortSignal = null, image = null, avatar = false, icon = null, buttons = [], buttonAction = null, verticalButtons = false, dismissible = true, dismissOnAction = true, important = false, onClose = null } = message)
   }
 
   // Sometimes caller just pass user setting based value in and it can be zero
   if (time === 0) {
     console.warn('showToast called with time: 0', { message, time, action, abortSignal })
+    onClose?.()
     return
   }
 
@@ -336,10 +339,11 @@ export function showToast(message, time = null, action = null, abortSignal = nul
     dismissible,
     dismissOnAction,
     important,
+    onClose,
   }
   if (!toastListenerReady) {
     pendingToastEvents.push(detail)
-    if (pendingToastEvents.length > MAX_PENDING_TOAST_EVENTS) pendingToastEvents.shift()
+    if (pendingToastEvents.length > MAX_PENDING_TOAST_EVENTS) pendingToastEvents.shift().onClose?.()
   }
   ToastEventBus.dispatchEvent(new CustomEvent('toast-open', { detail }))
 }

@@ -687,6 +687,7 @@ import TwitchChatComposer from './TwitchChatComposer.vue'
 import { MAX_AUTOMATIC_CANDIDATES, useChatTranslation } from '../../composables/useChatTranslation'
 import { useActiveChatRow } from '../../composables/useActiveChatRow'
 import { MODEL_LANGUAGES, toModelLanguage } from '../../helpers/translation/languages'
+import { TranslationDownloadNotConfirmedError } from '../../helpers/translation/downloadConfirmation'
 import { normalizeYouTubeCaptionLanguageCode } from '../../helpers/player/youtubeCaptionLanguages'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import { supportsAnchorPositioning } from '../../helpers/anchoredPosition'
@@ -1779,13 +1780,15 @@ async function toggleOutgoingTranslation() {
 /**
  * @param {string} text
  * @param {'youtube' | 'device'} [service] the selected one by default
+ * @param {boolean} [automatic] whether the user didn't ask for it, such as a preview while typing
  */
-async function translateOutgoingText(text, service) {
+async function translateOutgoingText(text, service, automatic = false) {
   const { translateOwnChatMessage } = await import('../../helpers/translation/index')
   return toChatMessage(await translateOwnChatMessage(text, outgoingLanguage.value, {
     sourceLanguage: normalizeYouTubeCaptionLanguageCode(locale.value),
     protectedWords: composerEmotes.value,
     service,
+    automatic,
   }))
 }
 
@@ -1821,12 +1824,15 @@ function scheduleOutgoingPreview() {
     const language = outgoingLanguage.value
     try {
       // The preview stays on the device, even if the setting changes before it runs.
-      const text = await translateOutgoingText(typed, 'device')
+      // Previews ask for each download once a session, while Send asks again.
+      const text = await translateOutgoingText(typed, 'device', true)
       if (generation === outgoingGeneration) outgoingPreview.value = { source: typed, language, text }
     } catch (error) {
       if (generation === outgoingGeneration) {
         outgoingPreview.value = null
-        outgoingError.value = t('Twitch Chat.Translation Failed', { error: error instanceof Error ? error.message : String(error) })
+        if (!(error instanceof TranslationDownloadNotConfirmedError)) {
+          outgoingError.value = t('Twitch Chat.Translation Failed', { error: error instanceof Error ? error.message : String(error) })
+        }
       }
     } finally {
       if (generation === outgoingGeneration) outgoingLoading.value = false
@@ -1874,7 +1880,8 @@ async function sendComposerMessage(text) {
     const text = await translateOutgoingText(typed, service)
     if (generation === outgoingGeneration) outgoingPreview.value = { source: typed, language, text }
   } catch (error) {
-    if (generation === outgoingGeneration) {
+    // A download the user declined needs no message.
+    if (generation === outgoingGeneration && !(error instanceof TranslationDownloadNotConfirmedError)) {
       outgoingError.value = t('Twitch Chat.Translation Failed', { error: error instanceof Error ? error.message : String(error) })
     }
   } finally {

@@ -443,6 +443,7 @@ import {
   parseLocalSubscriberCount
 } from '../../helpers/api/local'
 import { translateCommentText } from '../../helpers/translation/index'
+import { TranslationDownloadNotConfirmedError } from '../../helpers/translation/downloadConfirmation'
 import { getRequestLanguage, parseInRequestLanguage, setRequestLanguage } from '../../helpers/youtube-text'
 import {
   getInvidiousCommunityPostCommentReplies,
@@ -1637,7 +1638,7 @@ async function toggleCommentTranslation(comment, automatically = false) {
   const request = Symbol('translation request')
   comment.translationRequest = request
   try {
-    const translatedText = await translateCommentText(source, targetLanguage)
+    const translatedText = await translateCommentText(source, targetLanguage, { automatic: automatically })
     // An edit saved meanwhile replaced the text this translates, or its translation is no longer offered.
     if (comment.translationText !== source || comment.translationRequest !== request) return
     comment.translatedText = translatedText
@@ -1645,7 +1646,8 @@ async function toggleCommentTranslation(comment, automatically = false) {
     comment.showTranslated = true
   } catch (error) {
     console.error(error)
-    if (!automatically) showApiErrorToast(t('Comments.Comment translation failed'), error)
+    // A download the user declined needs no message.
+    if (!automatically && !(error instanceof TranslationDownloadNotConfirmedError)) showApiErrorToast(t('Comments.Comment translation failed'), error)
   } finally {
     loadingTranslationIds.delete(comment.id)
 

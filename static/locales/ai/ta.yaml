@@ -766,6 +766,8 @@ Settings:
       Keep Language Model Loaded: "{source} → {target} மொழி மாதிரியை ஏற்றியபடியே வை"
       Keep Loaded Description: "பின் செய்த மாதிரிகள் ஆப் தொடங்கும்போது ஏற்றப்பட்டு நினைவகத்தில் இருக்கும், இதனால் அவற்றின் மொழிபெயர்ப்புகள் உடனே தொடங்கும்."
       Language Download Failed: "{language} மொழி மாதிரிகளைப் பதிவிறக்க முடியவில்லை"
+      Download Models Automatically: "மொழி மாதிரிகளைத் தானாகப் பதிவிறக்கு"
+      Download Models Automatically Description: "முடக்கியிருக்கும்போது, மொழிபெயர்ப்புகள் பதிவிறக்கும் முன் கேட்கும், பதிவிறக்கிய மாதிரிகள் புதுப்பிக்கப்படாது."
     Avoid translation:
       Avoid translation: மொழிபெயர்க்காத காணொளி உரைக்கு முன்னுரிமை அளி
       Disabled: முடக்கப்பட்டது
@@ -3796,6 +3798,7 @@ Text Translation:
   Language Not Available On Device: "{language} மொழியை இந்தச் சாதனத்தில் மொழிபெயர்க்க முடியாது"
   Unknown Language: "இந்த உரையின் மொழி தெரியவில்லை"
   Already In Language: "இந்தச் செய்தி ஏற்கெனவே {language} மொழியில் உள்ளது"
+  Confirm Download: "இந்தச் சாதனத்தில் {source} → {target} மொழிபெயர்க்க {host} இலிருந்து மொழி மாதிரிகள் ({size}) தேவை."
   Browser Not Allowed To Download: "Mozilla தனது மொழி மாதிரிகளைப் பதிவிறக்க Firefox, Safari ஆகியவற்றை மட்டுமே அனுமதிக்கிறது. சாதனத்தில் மொழிபெயர்க்க இவற்றில் ஒன்றில் வலைப் பயன்பாட்டைத் திறக்கவும்."
 Invidious:
   Errors:

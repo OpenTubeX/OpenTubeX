@@ -104,6 +104,7 @@ export const SYNC_SETTING_LABELS = {
   autoTranslatePosts: 'Settings.General Settings.Comment Translation.Auto-translate Posts',
   autoTranslateLiveChat: 'Settings.General Settings.Comment Translation.Auto-translate Live Chat',
   translationService: 'Settings.General Settings.Comment Translation.Translation Service',
+  autoDownloadTranslationModels: 'Settings.General Settings.Comment Translation.Download Models Automatically',
   enableDownloads: 'Settings.Download Settings.Enable Downloads',
   deleteListenedEpisodeDownloads: 'Settings.Download Settings.Remove Listened Episodes',
   enableHomeRecommendations: 'Home Page.Enable recommendations',

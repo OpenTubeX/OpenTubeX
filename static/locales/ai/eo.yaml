@@ -840,6 +840,8 @@ Settings:
       Keep Language Model Loaded: "Teni la lingvomodelon {source} → {target} ŝargita"
       Keep Loaded Description: "Alpinglitaj modeloj ŝargiĝas kiam la aplikaĵo startas kaj restas en la memoro, por ke iliaj tradukoj tuj komenciĝu."
       Language Download Failed: "Ne eblis elŝuti la lingvomodelojn por: {language}"
+      Download Models Automatically: "Aŭtomate elŝuti lingvomodelojn"
+      Download Models Automatically Description: "Kiam malŝaltita, tradukoj demandas antaŭ elŝuto, kaj elŝutitaj modeloj ne ĝisdatiĝas."
     Avoid translation:
       Avoid translation: Preferi netradukitan tekston de videaĵoj
       Disabled: Malŝaltita
@@ -3730,6 +3732,7 @@ Text Translation:
   Language Not Available On Device: "Teksto en {language} ne tradukeblas en ĉi tiu aparato"
   Unknown Language: "La lingvo de ĉi tiu teksto estas nekonata"
   Already In Language: "Ĉi tiu mesaĝo jam estas en {language}"
+  Confirm Download: "Traduki {source} → {target} en ĉi tiu aparato bezonas lingvomodelojn ({size}) de {host}."
   Browser Not Allowed To Download: "Mozilla permesas elŝuti siajn lingvomodelojn nur per Firefox kaj Safari. Malfermu la retaplikaĵon en unu el ili por traduki en la aparato."
 Invidious:
   Errors:
