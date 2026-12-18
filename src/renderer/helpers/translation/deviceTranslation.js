@@ -460,3 +460,13 @@ export async function deleteTranslationModel(key) {
   // When work is still running, the engine goes once the worker is idle.
   await deleteUnusedEngine()
 }
+
+/**
+ * Deletes every model, and the engine with them.
+ */
+export async function deleteAllTranslationModels() {
+  const models = await listStoredModels()
+  for (const { key } of models) await deleteTranslationModel(key)
+  // An engine without models, such as one whose model download failed
+  if (models.length === 0) await deleteUnusedEngine()
+}

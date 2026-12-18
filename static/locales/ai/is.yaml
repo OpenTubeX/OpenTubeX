@@ -1539,8 +1539,6 @@ Settings:
     Subscriptions And Profiles Effect: Öllum áskriftum og viðbótarnotandasniðum verður eytt varanlega. Gögn efnisstraumsskyndiminnis verða einnig hreinsuð.
     Playlists Description: Geymir heiti spilunarlista, lýsingar og vistuð myndbönd.
     Playlists Effect: Öllum spilunarlistum og listum þeirra yfir vistuð myndbönd verður eytt varanlega. Niðurhalaðar miðlaskrár verða áfram til staðar.
-    Settings And Sessions: Stillingar, flipasetur og áminningar
-    Settings And Sessions Description: "Kjörstillingar forritsins, flipar sem hægt er að endurheimta og áminningar um beinar útsendingar. Opnaðu möppu notandasniðsins til að skoða þau eða taka öryggisafrit af þeim."
     Cleanup Complete: Hreinsun geymslu lokið
     Cleanup Failed: Hreinsun geymslu mistókst
     Channel Index: Vistaðar rásir
@@ -1550,6 +1548,23 @@ Settings:
     Channel Index Effect: Ekki verður lengur hægt að opna rásasíður án nettengingar og skipanaspjaldið finnur ekki myndskeið áskriftanna þinna fyrr en þau hafa verið vistuð aftur. Áskriftunum þínum verður ekki breytt.
     Comment Pins: Festar athugasemdir
     Comment Pins Description: Athugasemdir sem þú festir við myndskeið og færslur.
+    Managed Download Tools Hint: yt-dlp, FFmpeg og FFprobe sem OpenTubeX sótti fyrir niðurhal og afspilun með yt-dlp.
+    Language Models: Tungumálalíkön
+    Language Models Description: Líkön sem þýða athugasemdir og annan texta á þessu tæki, og vélin sem keyrir þau.
+    Manage Language Models: Sýsla með tungumálalíkön
+    Delete Language Models: Eyða tungumálalíkönum
+    Delete Language Models Confirmation: Eyða öllum sóttum tungumálalíkönum?
+    Delete Language Models Effect: Þýðing á tækinu sækir líkön tungumáls aftur næst þegar þú þýðir það.
+    Recommendation Data: Gögn fyrir tillögur
+    Recommendation Data Description: Myndbönd sem þér voru sýnd, sem þú opnaðir, horfðir á, líkaði við eða merktir sem „Hef ekki áhuga“, og upphafssíðan notar til að raða tillögum sínum.
+    Reset Recommendations Confirmation: Endurstilla tillögurnar þínar?
+    Reset Recommendations Effect: Tillögurnar gleyma því sem þær lærðu af þessum myndböndum og endurgjöf þinni. Áhorfsferill verður áfram til staðar.
+    Settings Data: Stillingar og reikningsgögn
+    Settings Data Description: Kjörstillingar forritsins, sérsniðin þemu, staða samstillingarþjónsins og „líkar við“, „líkar ekki við“ og atkvæði í könnunum sem þú gafst hér. Opnaðu möppu notandasniðsins til að skoða þau eða taka öryggisafrit af þeim.
+    Tab Sessions: Flipasetur
+    Tab Sessions Description: Opnu fliparnir sem OpenTubeX endurheimtir við næstu ræsingu og nýlega lokaðir flipar sem þú getur opnað aftur.
+    Live Reminders: Áminningar um beinar útsendingar
+    Live Reminders Description: Áætlaðar beinar útsendingar og frumsýningar sem þú baðst um að fá tilkynningu um.
   Subscription Settings:
     Advanced: Ítarlegt
     Pin Header While Scrolling: "Festa síðuhaus við skrun"

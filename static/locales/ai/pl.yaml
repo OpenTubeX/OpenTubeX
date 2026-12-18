@@ -1044,8 +1044,6 @@ Settings:
     Subscriptions And Profiles Effect: Wszystkie subskrypcje i dodatkowe profile zostaną trwale usunięte. Pamięć podręczna kanału również zostanie wyczyszczona.
     Playlists Description: Przechowuje nazwy i opisy playlist oraz zapisane filmy.
     Playlists Effect: Każda playlista wraz z listą zapisanych filmów zostanie trwale usunięta. Pobrane pliki multimedialne pozostaną na dysku.
-    Settings And Sessions: Ustawienia, sesje kart i przypomnienia
-    Settings And Sessions Description: "Ustawienia aplikacji, karty możliwe do przywrócenia i przypomnienia o transmisjach na żywo. Otwórz katalog profilu, aby je przejrzeć lub utworzyć ich kopię zapasową."
     Cleanup Complete: Czyszczenie pamięci zakończone
     Cleanup Failed: Czyszczenie pamięci nie powiodło się
     Channel Index: Zapisane kanały
@@ -1055,6 +1053,23 @@ Settings:
     Channel Index Effect: Stron kanałów nie będzie już można otworzyć offline, a paleta poleceń nie znajdzie filmów z Twoich subskrypcji, dopóki nie zostaną ponownie zapisane. Twoje subskrypcje nie zostaną zmienione.
     Comment Pins: Przypięte komentarze
     Comment Pins Description: Komentarze przypięte pod filmami i postami.
+    Managed Download Tools Hint: yt-dlp, FFmpeg i FFprobe pobrane przez OpenTubeX na potrzeby pobierania i odtwarzania przez yt-dlp.
+    Language Models: Modele językowe
+    Language Models Description: Modele, które tłumaczą komentarze i inny tekst na tym urządzeniu, oraz silnik, który je uruchamia.
+    Manage Language Models: Zarządzaj modelami językowymi
+    Delete Language Models: Usuń modele językowe
+    Delete Language Models Confirmation: Usunąć wszystkie pobrane modele językowe?
+    Delete Language Models Effect: Tłumaczenie na urządzeniu ponownie pobierze modele danego języka, gdy następnym razem będziesz z niego tłumaczyć.
+    Recommendation Data: Dane rekomendacji
+    Recommendation Data Description: Filmy wyświetlone, otwarte, obejrzane, polubione lub oznaczone jako „Nie interesuje mnie to”, na podstawie których strona główna ustala kolejność swoich rekomendacji.
+    Reset Recommendations Confirmation: Zresetować rekomendacje?
+    Reset Recommendations Effect: Rekomendacje zapomną, czego nauczyły się z tych filmów i Twoich opinii. Historia oglądania pozostanie bez zmian.
+    Settings Data: Ustawienia i dane konta
+    Settings Data Description: Ustawienia aplikacji, niestandardowe motywy, stan serwera synchronizacji oraz oddane tutaj oceny „Podoba mi się” i „Nie podoba mi się” i głosy w ankietach. Otwórz katalog profilu, aby je przejrzeć lub utworzyć ich kopię zapasową.
+    Tab Sessions: Sesje kart
+    Tab Sessions Description: Otwarte karty, które OpenTubeX przywraca przy następnym uruchomieniu, oraz ostatnio zamknięte karty, które można ponownie otworzyć.
+    Live Reminders: Przypomnienia o transmisjach na żywo
+    Live Reminders Description: Zaplanowane transmisje na żywo i premiery, o których chcesz otrzymać powiadomienie.
   Subscription Settings:
     Advanced: Zaawansowane
     Pin Header While Scrolling: "Przypnij nagłówek strony podczas przewijania"

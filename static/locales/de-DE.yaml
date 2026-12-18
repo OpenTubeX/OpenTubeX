@@ -1742,6 +1742,7 @@ Settings:
     Browser Runtime Data Hint: Sitzungs- und lokaler Speicher, Cookies, Datenschutz- und Netzwerkstatus sowie Absturzdateien von Chromium.
     Download Tools: Download-Werkzeuge
     Download Tools Hint: yt-dlp, Python und FFmpeg, die Downloads und die Wiedergabe über yt-dlp benötigen. OpenTubeX entpackt sie aus der App.
+    Managed Download Tools Hint: yt-dlp, FFmpeg und FFprobe, die OpenTubeX für Downloads und die Wiedergabe über yt-dlp heruntergeladen hat.
     WebView Data Hint: Datenbanken, lokaler Speicher und Cookies der WebView, einschließlich des Abo-Caches.
     Subscription Feed Cache: Abo- und Feed-Cache
     Subscription Feed Cache Description: Speichert abgerufene Abo-Videos, Shorts, Livestreams und Beiträge. OpenTubeX erstellt den Cache bei der nächsten Feed-Aktualisierung neu.
@@ -1778,6 +1779,12 @@ Settings:
     Clear Playback Caches Confirmation: yt-dlp- und Player-Caches leeren?
     Playback Caches Effect: Die nächste lokale Wiedergabe kann länger dauern, während Stream- und Playerdaten erneut abgerufen werden.
     Clear Cache: Cache leeren
+    Language Models: Sprachmodelle
+    Language Models Description: Modelle, die Kommentare und andere Texte auf diesem Gerät übersetzen, und die Engine, die sie ausführt.
+    Manage Language Models: Sprachmodelle verwalten
+    Delete Language Models: Sprachmodelle löschen
+    Delete Language Models Confirmation: Alle heruntergeladenen Sprachmodelle löschen?
+    Delete Language Models Effect: Die Übersetzung auf dem Gerät lädt die Modelle einer Sprache erneut herunter, wenn du sie das nächste Mal übersetzt.
     History Data: Gespeicherte Verläufe
     Video Metadata Description: Speichert frühere Titel, Vorschaubilder und Beschreibungen unterstützter Videos. Alte Versionen können nach dem Löschen nicht wiederhergestellt werden.
     Video Metadata Effect: Gespeicherte Metadatenversionen werden dauerhaft gelöscht. Aktuelle Videodetails können weiterhin erneut abgerufen werden.
@@ -1788,6 +1795,10 @@ Settings:
     Watch History Effect: Einträge angesehener Videos und gespeicherter Fortschritt werden gelöscht. Wiedergabestatistiken bleiben erhalten.
     Clear Watch Statistics Confirmation: Alle Wiedergabestatistiken löschen?
     Watch Statistics Effect: Tägliche Wiedergabezeiten werden gelöscht. Der Wiedergabeverlauf bleibt erhalten.
+    Recommendation Data: Empfehlungsdaten
+    Recommendation Data Description: Videos, die dir gezeigt wurden und die du geöffnet, angesehen, mit „Mag ich“ bewertet oder als „Kein Interesse“ markiert hast. Die Startseite ordnet ihre Empfehlungen danach.
+    Reset Recommendations Confirmation: Deine Empfehlungen zurücksetzen?
+    Reset Recommendations Effect: Die Empfehlungen vergessen, was sie aus diesen Videos und deinem Feedback gelernt haben. Der Wiedergabeverlauf bleibt erhalten.
     Search History: Suchverlauf
     Search History Description: Speichert Suchanfragen, die du behalten möchtest.
     Comment Pins: Angeheftete Kommentare
@@ -1805,8 +1816,12 @@ Settings:
     Subscriptions And Profiles Effect: Alle Abos und zusätzlichen Profile werden dauerhaft gelöscht. Feed-Cache-Daten werden ebenfalls gelöscht.
     Playlists Description: Speichert Namen und Beschreibungen von Playlists sowie darin gespeicherte Videos.
     Playlists Effect: Jede Playlist und ihre gespeicherten Videos werden dauerhaft gelöscht. Heruntergeladene Mediendateien bleiben erhalten.
-    Settings And Sessions: Einstellungen, Tab-Sitzungen und Erinnerungen
-    Settings And Sessions Description: "App-Einstellungen, wiederherstellbare Tabs und Livestream-Erinnerungen. Öffne den Profilordner, um sie anzusehen oder zu sichern."
+    Settings Data: Einstellungen und Kontodaten
+    Settings Data Description: App-Einstellungen, eigene Designs, der Stand des Sync-Servers sowie die Likes, Dislikes und Umfragestimmen, die du hier abgegeben hast. Öffne den Profilordner, um sie anzusehen oder zu sichern.
+    Tab Sessions: Tab-Sitzungen
+    Tab Sessions Description: Die offenen Tabs, die OpenTubeX beim nächsten Start wiederherstellt, und die zuletzt geschlossenen, die du wieder öffnen kannst.
+    Live Reminders: Livestream-Erinnerungen
+    Live Reminders Description: Geplante Livestreams und Premieren, über die du benachrichtigt werden möchtest.
     Cleanup Complete: Speicherbereinigung abgeschlossen
     Cleanup Failed: Speicherbereinigung fehlgeschlagen
   Data Settings:

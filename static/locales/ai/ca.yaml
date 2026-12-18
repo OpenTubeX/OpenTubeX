@@ -1829,8 +1829,6 @@ Settings:
     Subscriptions And Profiles Effect: Se suprimiran permanentment totes les subscripcions i els perfils addicionals. També es netejaran les dades de la memòria cau dels canals.
     Playlists Description: Desa els noms, les descripcions i els vídeos desats de les llistes de reproducció.
     Playlists Effect: Se suprimiran permanentment totes les llistes de reproducció i les seves llistes de vídeos desats. Els fitxers multimèdia baixats es conservaran.
-    Settings And Sessions: Configuració, sessions de pestanyes i recordatoris
-    Settings And Sessions Description: "Preferències de l'aplicació, pestanyes restaurables i recordatoris d'emissions en directe. Obriu la carpeta del perfil per inspeccionar-los o fer-ne una còpia de seguretat."
     Cleanup Complete: Ha acabat la neteja de l'emmagatzematge
     Cleanup Failed: Ha fallat la neteja de l'emmagatzematge
     Channel Index: Canals desats
@@ -1840,6 +1838,23 @@ Settings:
     Channel Index Effect: Les pàgines dels canals ja no es podran obrir sense connexió, i la paleta d'ordres no trobarà els vídeos de les vostres subscripcions fins que es tornin a desar. Les subscripcions no canviaran.
     Comment Pins: Comentaris fixats
     Comment Pins Description: Comentaris que has fixat en vídeos i publicacions.
+    Managed Download Tools Hint: El yt-dlp, l'FFmpeg i l'FFprobe que l'OpenTubeX ha baixat per a les baixades i la reproducció amb yt-dlp.
+    Language Models: Models de llengua
+    Language Models Description: Models que tradueixen els comentaris i altres textos en aquest dispositiu, i el motor que els executa.
+    Manage Language Models: Gestiona els models de llengua
+    Delete Language Models: Suprimeix els models de llengua
+    Delete Language Models Confirmation: Voleu suprimir tots els models de llengua baixats?
+    Delete Language Models Effect: La traducció al dispositiu tornarà a baixar els models d'una llengua la pròxima vegada que la traduïu.
+    Recommendation Data: Dades de recomanació
+    Recommendation Data Description: Vídeos que se us han mostrat o que heu obert, vist, marcat amb m'agrada o marcat amb «No m’interessa», i que la pàgina d'inici utilitza per ordenar les recomanacions.
+    Reset Recommendations Confirmation: Voleu restablir les recomanacions?
+    Reset Recommendations Effect: Les recomanacions oblidaran el que han après d'aquests vídeos i de les vostres valoracions. L'historial de reproducció es conservarà.
+    Settings Data: Configuració i dades del compte
+    Settings Data Description: Preferències de l'aplicació, temes personalitzats, l'estat del servidor de sincronització i els m'agrada, els no m'agrada i els vots en enquestes que heu fet aquí. Obriu la carpeta del perfil per inspeccionar-los o fer-ne una còpia de seguretat.
+    Tab Sessions: Sessions de pestanyes
+    Tab Sessions Description: Les pestanyes obertes que l'OpenTubeX restaura en el pròxim inici i les tancades recentment que podeu tornar a obrir.
+    Live Reminders: Recordatoris d'emissions en directe
+    Live Reminders Description: Emissions en directe i estrenes programades de les quals heu demanat rebre avisos.
   Subscription Settings:
     Advanced: Avançat
     Pin Header While Scrolling: "Fixa la capçalera de la pàgina en desplaçar-te"

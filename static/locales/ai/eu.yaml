@@ -1537,8 +1537,6 @@ Settings:
     Subscriptions And Profiles Effect: Harpidetza guztiak eta profil gehigarriak behin betiko ezabatuko dira. Jarioen cacheko datuak ere garbituko dira.
     Playlists Description: Erreprodukzio-zerrenden izenak, deskribapenak eta gordetako bideoak gordetzen ditu.
     Playlists Effect: Erreprodukzio-zerrenda guztiak eta haietan gordetako bideo-zerrendak behin betiko ezabatuko dira. Deskargatutako multimedia-fitxategiak mantenduko dira.
-    Settings And Sessions: Ezarpenak, fitxen saioak eta gogorarazleak
-    Settings And Sessions Description: "Aplikazioaren hobespenak, leheneratu daitezkeen fitxak eta zuzeneko emankizunen gogorarazleak. Ireki profilaren direktorioa haiek aztertzeko edo babeskopia egiteko."
     Cleanup Complete: Biltegiratzea garbitu da
     Cleanup Failed: Ezin izan da biltegiratzea garbitu
     Channel Index: Gordetako kanalak
@@ -1548,6 +1546,23 @@ Settings:
     Channel Index Effect: Kanal-orriak ezingo dira lineaz kanpo ireki, eta komando-paletak ez ditu zure harpidetzen bideoak aurkituko berriro gorde arte. Zure harpidetzak ez dira aldatuko.
     Comment Pins: Finkatutako iruzkinak
     Comment Pins Description: Bideo eta argitalpenetan finkatu dituzun iruzkinak.
+    Managed Download Tools Hint: OpenTubeX-ek deskargetarako eta yt-dlp bidezko erreprodukziorako deskargatu dituen yt-dlp, FFmpeg eta FFprobe.
+    Language Models: Hizkuntza-ereduak
+    Language Models Description: Iruzkinak eta beste testu batzuk gailu honetan itzultzen dituzten ereduak, eta haiek exekutatzen dituen motorra.
+    Manage Language Models: Kudeatu hizkuntza-ereduak
+    Delete Language Models: Ezabatu hizkuntza-ereduak
+    Delete Language Models Confirmation: Deskargatutako hizkuntza-eredu guztiak ezabatu?
+    Delete Language Models Effect: Gailuko itzulpenak hizkuntza baten ereduak berriro deskargatuko ditu hurrengoan hizkuntza hori itzultzen duzunean.
+    Recommendation Data: Gomendioen datuak
+    Recommendation Data Description: Erakutsi zaizkizun bideoak eta ireki, ikusi, gustuko egin edo interesatzen ez zaizkizula markatu dituzunak, hasierako orriak bere gomendioak ordenatzeko erabiltzen dituenak.
+    Reset Recommendations Confirmation: Zure gomendioak berrezarri?
+    Reset Recommendations Effect: Gomendioek bideo hauetatik eta zure iritzietatik ikasitakoa ahaztuko dute. Ikustaldi-historia mantenduko da.
+    Settings Data: Ezarpenak eta kontuaren datuak
+    Settings Data Description: Aplikazioaren hobespenak, gai pertsonalizatuak, sinkronizazio-zerbitzariaren egoera, eta hemen emandako gustukoak, ez gustukoak eta inkestetako botoak. Ireki profilaren direktorioa haiek aztertzeko edo babeskopia egiteko.
+    Tab Sessions: Fitxen saioak
+    Tab Sessions Description: OpenTubeX-ek hurrengo abiaraztean leheneratzen dituen fitxa irekiak, eta berriro ireki ditzakezun duela gutxi itxitakoak.
+    Live Reminders: Zuzeneko emanaldien gogorarazpenak
+    Live Reminders Description: Jakinarazpena jasotzea eskatu duzun zuzeneko emanaldi eta estreinaldi programatuak.
   Subscription Settings:
     Advanced: Aurreratua
     Pin Header While Scrolling: "Ainguratu orriaren goiburua korritzean"

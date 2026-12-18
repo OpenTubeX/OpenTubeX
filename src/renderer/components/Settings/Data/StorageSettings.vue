@@ -275,6 +275,26 @@
           />
         </StorageItem>
       </template>
+      <StorageItem
+        :icon="['fas', 'language']"
+        :title="t('Settings.Storage Settings.Language Models')"
+        :size="sizeText('languageModels')"
+        :description="t('Settings.Storage Settings.Language Models Description')"
+      >
+        <FtButton
+          :label="t('Settings.Storage Settings.Manage Language Models')"
+          :icon="['fas', 'language']"
+          @click="openLanguageSettings"
+        />
+        <FtButton
+          :label="t('Settings.Storage Settings.Delete Language Models')"
+          theme="destructive"
+          variant="outlined"
+          :icon="['fas', 'trash']"
+          :disabled="isUsageEmpty('languageModels')"
+          @click="requestCleanup('language-models')"
+        />
+      </StorageItem>
     </FtSettingsSection>
 
     <FtSettingsSection
@@ -329,6 +349,21 @@
           variant="outlined"
           :icon="['fas', 'trash']"
           @click="requestCleanup('watch-statistics')"
+        />
+      </StorageItem>
+      <StorageItem
+        :icon="['fas', 'thumbs-up']"
+        :title="t('Settings.Storage Settings.Recommendation Data')"
+        :size="storedDataSizeText('recommendations')"
+        :description="t('Settings.Storage Settings.Recommendation Data Description')"
+        :location="storedDataLocation('recommendations.sqlite')"
+      >
+        <FtButton
+          :label="t('Home Page.Reset recommendations')"
+          theme="destructive"
+          variant="outlined"
+          :icon="['fas', 'arrow-rotate-left']"
+          @click="requestCleanup('recommendations')"
         />
       </StorageItem>
       <StorageItem
@@ -391,10 +426,10 @@
       />
       <StorageItem
         :icon="['fas', 'gear']"
-        :title="t('Settings.Storage Settings.Settings And Sessions')"
-        :size="storedDataSizeText('settings', 'tabSessions', 'liveReminders')"
-        :description="t('Settings.Storage Settings.Settings And Sessions Description')"
-        :location="storedDataLocation('settings.sqlite, sync-snapshot.sqlite, account-ratings.sqlite, tab-session.sqlite, closed-windows.json, live-reminders.sqlite')"
+        :title="t('Settings.Storage Settings.Settings Data')"
+        :size="storedDataSizeText('settings')"
+        :description="t('Settings.Storage Settings.Settings Data Description')"
+        :location="storedDataLocation('settings.sqlite, sync-snapshot.sqlite, account-ratings.sqlite, themes/')"
       >
         <FtButton
           v-if="USING_ELECTRON"
@@ -403,6 +438,20 @@
           @click="openProfileDirectory"
         />
       </StorageItem>
+      <StorageItem
+        :icon="['fas', 'horizontal-tabs']"
+        :title="t('Settings.Storage Settings.Tab Sessions')"
+        :size="storedDataSizeText('tabSessions')"
+        :description="t('Settings.Storage Settings.Tab Sessions Description')"
+        :location="storedDataLocation('tab-session.sqlite, closed-windows.json')"
+      />
+      <StorageItem
+        :icon="['fas', 'calendar-days']"
+        :title="t('Settings.Storage Settings.Live Reminders')"
+        :size="storedDataSizeText('liveReminders')"
+        :description="t('Settings.Storage Settings.Live Reminders Description')"
+        :location="storedDataLocation('live-reminders.sqlite')"
+      />
     </FtSettingsSection>
 
     <FtPrompt
@@ -412,7 +461,7 @@
       :extra-labels="cleanupPrompt.extraLabels"
       :option-names="[cleanupPrompt.confirm, t('Cancel')]"
       :option-values="['confirm', 'cancel']"
-      :option-icons="[['fas', 'trash'], ['fas', 'xmark']]"
+      :option-icons="[cleanupPrompt.icon ?? ['fas', 'trash'], ['fas', 'xmark']]"
       is-first-option-destructive
       @click="handleCleanupPrompt"
     />
@@ -449,6 +498,7 @@ import { getStoredTabImagesSize } from '../../../tabs/capacitorTabImageStorage'
 import { formatBytes } from '../../../helpers/fileSize'
 import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 import { invalidateAllYtDlpPlaybackSources } from '../../../helpers/player/ytDlpPlayback'
+import { deleteAllTranslationModels, getStoredTranslationFiles } from '../../../helpers/translation/deviceTranslation'
 import { showToast } from '../../../helpers/utils'
 import store from '../../../store/index'
 import { useSetting } from '../../../composables/useSetting'
@@ -558,6 +608,7 @@ const chartCategories = computed(() => IS_CAPACITOR
         ...chartUsage(MOBILE_APP_DATA_KEYS),
         color: 'var(--storage-chart-app-data)'
       },
+      languageModelsCategory(),
       {
         key: 'download-tools',
         label: t('Settings.Storage Settings.Download Tools'),
@@ -569,7 +620,7 @@ const chartCategories = computed(() => IS_CAPACITOR
         key: 'browser-runtime',
         label: t('Settings.Storage Settings.Browser Runtime Data'),
         hint: t('Settings.Storage Settings.WebView Data Hint'),
-        ...chartUsage(['webViewData']),
+        ...withoutLanguageModels('webViewData'),
         color: 'var(--storage-chart-browser-runtime)'
       },
       {
@@ -611,6 +662,7 @@ const chartCategories = computed(() => IS_CAPACITOR
           'commentPins',
           'history',
           'watchStats',
+          'recommendations',
           'playlists',
           'profiles',
           'settings',
@@ -619,11 +671,19 @@ const chartCategories = computed(() => IS_CAPACITOR
         ]),
         color: 'var(--storage-chart-app-data)'
       },
+      languageModelsCategory(),
+      {
+        key: 'download-tools',
+        label: t('Settings.Storage Settings.Download Tools'),
+        hint: t('Settings.Storage Settings.Managed Download Tools Hint'),
+        ...chartUsage(['downloadTools']),
+        color: 'var(--storage-chart-download-tools)'
+      },
       {
         key: 'browser-runtime',
         label: t('Settings.Storage Settings.Browser Runtime Data'),
         hint: t('Settings.Storage Settings.Browser Runtime Data Hint'),
-        ...chartUsage(['browserRuntimeData']),
+        ...withoutLanguageModels('browserRuntimeData'),
         color: 'var(--storage-chart-browser-runtime)'
       },
       {
@@ -680,6 +740,27 @@ function chartUsage(keys) {
     ), 0),
     exact: keys.every(key => Number.isFinite(usage.value[key]))
   }
+}
+
+function languageModelsCategory() {
+  return {
+    key: 'language-models',
+    label: t('Settings.Storage Settings.Language Models'),
+    ...chartUsage(['languageModels']),
+    color: 'var(--storage-chart-language-models)'
+  }
+}
+
+/**
+ * The browser storage without the language models, which it holds in the
+ * origin private file system.
+ * @param {string} key
+ */
+function withoutLanguageModels(key) {
+  const { bytes, exact } = chartUsage([key])
+  const models = chartUsage(['languageModels'])
+  // Unlisted models stay in the browser storage, whose size is still exact then.
+  return { bytes: Math.max(0, bytes - models.bytes), exact }
 }
 
 /** The app data no other category shows */
@@ -747,6 +828,11 @@ const cleanupPrompt = computed(() => {
       extraLabels: [t('Settings.Storage Settings.Tab Image Cache Effect')],
       confirm: t('Settings.Storage Settings.Clear Cache')
     },
+    'language-models': {
+      label: t('Settings.Storage Settings.Delete Language Models Confirmation'),
+      extraLabels: [t('Settings.Storage Settings.Delete Language Models Effect')],
+      confirm: t('Yes, Delete')
+    },
     'playback-caches': {
       label: t('Settings.Storage Settings.Clear Playback Caches Confirmation'),
       extraLabels: [t('Settings.Storage Settings.Playback Caches Effect')],
@@ -770,6 +856,12 @@ const cleanupPrompt = computed(() => {
       label: t('Settings.Storage Settings.Clear Watch Statistics Confirmation'),
       extraLabels: [t('Settings.Storage Settings.Watch Statistics Effect')],
       confirm: t('Yes, Delete')
+    },
+    recommendations: {
+      label: t('Settings.Storage Settings.Reset Recommendations Confirmation'),
+      extraLabels: [t('Settings.Storage Settings.Reset Recommendations Effect')],
+      confirm: t('Home Page.Reset recommendations'),
+      icon: ['fas', 'arrow-rotate-left']
     },
     'search-history': {
       label: t('Settings.Storage Settings.Delete Search History Confirmation'),
@@ -827,20 +919,29 @@ async function measureUsage() {
       channelIndexEmpty.value = stats.documents === 0
     })
     .catch(error => console.error(error))
+  // Every build keeps them in the origin private file system, which the apps don't list.
+  const languageModels = getStoredTranslationFiles()
+    .then(({ models, engineSize }) => models.reduce((total, model) => total + model.size, engineSize))
+    .catch((error) => {
+      console.error('Could not measure the language models', error)
+      return null
+    })
   try {
     if (USING_ELECTRON) {
       const [nextUsage, nextDownloads] = await Promise.all([
         window.ftElectron.storage.getUsage(),
         ytDlp.ytDlpListDownloads()
       ])
-      usage.value = nextUsage
+      usage.value = { ...nextUsage, languageModels: await languageModels }
       downloads.value = nextDownloads
     } else if (IS_CAPACITOR) {
       const [androidUsage, tabPreviews] = await Promise.all([
         getAndroidStorageUsage(),
         getStoredTabImagesSize().catch(() => null)
       ])
-      usage.value = { ...androidUsage, tabPreviews }
+      usage.value = { ...androidUsage, tabPreviews, languageModels: await languageModels }
+    } else {
+      usage.value = { languageModels: await languageModels }
     }
   } catch (error) {
     console.error('Failed to calculate storage usage', error)
@@ -912,6 +1013,9 @@ async function performCleanup(action) {
         await requireCleanupSuccess(window.ftElectron.storage.clear('tab-previews'))
       }
       break
+    case 'language-models':
+      await deleteAllTranslationModels()
+      break
     case 'playback-caches':
       await Promise.all([
         requireCleanupSuccess(invalidateAllYtDlpPlaybackSources()),
@@ -926,6 +1030,9 @@ async function performCleanup(action) {
       break
     case 'watch-statistics':
       await requireCleanupSuccess(store.dispatch('clearWatchStats'))
+      break
+    case 'recommendations':
+      await store.dispatch('resetRecommendations')
       break
     case 'search-history':
       await requireCleanupSuccess(store.dispatch('removeAllSearchHistoryEntries'))
@@ -1018,6 +1125,10 @@ async function removeSubscriptionsAndProfiles() {
 
 function openDownloads() {
   store.dispatch('showSettingsViewFromSettings', 'downloads')
+}
+
+function openLanguageSettings() {
+  store.commit('setSettingsWindowSection', 'general-language')
 }
 
 function openProfileDirectory() {

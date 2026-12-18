@@ -1537,8 +1537,6 @@ Settings:
     Subscriptions And Profiles Effect: Semua langganan dan profil tambahan akan dihapus permanen. Data cache umpan juga akan dibersihkan.
     Playlists Description: Menyimpan nama daftar putar, deskripsi, dan video tersimpan.
     Playlists Effect: Setiap daftar putar dan daftar video tersimpannya akan dihapus permanen. Berkas media yang diunduh akan tetap ada.
-    Settings And Sessions: Pengaturan, sesi tab, dan pengingat
-    Settings And Sessions Description: "Preferensi aplikasi, tab yang dapat dipulihkan, dan pengingat siaran langsung. Buka direktori profil untuk memeriksa atau mencadangkannya."
     Cleanup Complete: Pembersihan penyimpanan selesai
     Cleanup Failed: Pembersihan penyimpanan gagal
     Channel Index: Kanal tersimpan
@@ -1548,6 +1546,23 @@ Settings:
     Channel Index Effect: Halaman kanal tidak dapat dibuka secara luring lagi, dan palet perintah tidak akan menemukan video dari langganan Anda sampai disimpan kembali. Langganan Anda tidak akan diubah.
     Comment Pins: Komentar yang disematkan
     Comment Pins Description: Komentar yang Anda sematkan di video dan postingan.
+    Managed Download Tools Hint: yt-dlp, FFmpeg, dan FFprobe yang diunduh OpenTubeX untuk unduhan dan pemutaran yt-dlp.
+    Language Models: Model bahasa
+    Language Models Description: Model yang menerjemahkan komentar dan teks lain di perangkat ini, beserta mesin yang menjalankannya.
+    Manage Language Models: Kelola model bahasa
+    Delete Language Models: Hapus model bahasa
+    Delete Language Models Confirmation: Hapus semua model bahasa yang diunduh?
+    Delete Language Models Effect: Terjemahan di perangkat akan mengunduh ulang model suatu bahasa saat Anda menerjemahkannya lagi.
+    Recommendation Data: Data rekomendasi
+    Recommendation Data Description: Video yang ditampilkan kepada Anda, yang Anda buka, tonton, sukai, atau tandai tidak tertarik, yang digunakan beranda untuk mengurutkan rekomendasinya.
+    Reset Recommendations Confirmation: Atur ulang rekomendasi Anda?
+    Reset Recommendations Effect: Rekomendasi akan melupakan apa yang dipelajari dari video ini dan masukan Anda. Riwayat tontonan akan tetap ada.
+    Settings Data: Pengaturan dan data akun
+    Settings Data Description: Preferensi aplikasi, tema khusus, status server sinkronisasi, serta suka, tidak suka, dan suara jajak pendapat yang Anda berikan di sini. Buka direktori profil untuk memeriksa atau mencadangkannya.
+    Tab Sessions: Sesi tab
+    Tab Sessions Description: Tab terbuka yang dipulihkan OpenTubeX saat dimulai berikutnya, dan tab yang baru saja ditutup yang dapat Anda buka kembali.
+    Live Reminders: Pengingat siaran langsung
+    Live Reminders Description: Siaran langsung dan penayangan perdana terjadwal yang Anda minta untuk diberi tahu.
   Subscription Settings:
     Advanced: Lanjutan
     Pin Header While Scrolling: "Sematkan Header Halaman saat Menggulir"

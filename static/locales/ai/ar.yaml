@@ -1548,8 +1548,6 @@ Settings:
     Subscriptions And Profiles Effect: سيتم حذف جميع الاشتراكات والملفات الشخصية الإضافية نهائيًا. سيتم أيضًا مسح بيانات ذاكرة التخزين المؤقت للخلاصة.
     Playlists Description: يخزن أسماء قوائم التشغيل والأوصاف ومقاطع الفيديو المحفوظة.
     Playlists Effect: سيتم حذف كل قائمة تشغيل وقائمة مقاطع الفيديو المحفوظة الخاصة بها نهائيًا. ستبقى ملفات الوسائط التي تم تنزيلها.
-    Settings And Sessions: الإعدادات وجلسات علامات التبويب والتذكيرات
-    Settings And Sessions Description: "تفضيلات التطبيق وعلامات التبويب القابلة للاستعادة وتذكيرات البث المباشر. افتح مجلد ملف التعريف لفحصها أو نسخها احتياطيًا."
     Cleanup Complete: تم الانتهاء من تنظيف وحدة التخزين
     Cleanup Failed: فشل تنظيف التخزين
     Channel Index: القنوات المحفوظة
@@ -1559,6 +1557,23 @@ Settings:
     Channel Index Effect: لن تُفتح صفحات القنوات دون اتصال بعد الآن، ولن تجد لوحة الأوامر مقاطع فيديو اشتراكاتك حتى يتم حفظها مرة أخرى. لن يتم تغيير اشتراكاتك.
     Comment Pins: التعليقات المثبتة
     Comment Pins Description: التعليقات التي ثبّتّها على مقاطع الفيديو والمنشورات.
+    Managed Download Tools Hint: yt-dlp وFFmpeg وFFprobe التي نزّلها OpenTubeX للتنزيلات وتشغيل yt-dlp.
+    Language Models: نماذج اللغة
+    Language Models Description: النماذج التي تترجم التعليقات والنصوص الأخرى على هذا الجهاز، والمحرك الذي يشغّلها.
+    Manage Language Models: إدارة نماذج اللغة
+    Delete Language Models: حذف نماذج اللغة
+    Delete Language Models Confirmation: هل تريد حذف جميع نماذج اللغة المنزّلة؟
+    Delete Language Models Effect: ستعيد الترجمة على الجهاز تنزيل نماذج اللغة في المرة التالية التي تترجم فيها تلك اللغة.
+    Recommendation Data: بيانات التوصيات
+    Recommendation Data Description: مقاطع الفيديو التي عُرضت عليك أو فتحتها أو شاهدتها أو أعجبتك أو وضعت عليها علامة «لست مهتمًا»، والتي تستخدمها الصفحة الرئيسية لترتيب توصياتها.
+    Reset Recommendations Confirmation: هل تريد إعادة ضبط توصياتك؟
+    Reset Recommendations Effect: ستنسى التوصيات ما تعلّمته من مقاطع الفيديو هذه ومن ملاحظاتك. سيبقى سجل المشاهدة.
+    Settings Data: الإعدادات وبيانات الحساب
+    Settings Data Description: تفضيلات التطبيق والمواضيع المخصصة وحالة خادم المزامنة، وتسجيلات الإعجاب وعدم الإعجاب والتصويتات في الاستطلاعات التي قمت بها هنا. افتح مجلد ملف التعريف لفحصها أو نسخها احتياطيًا.
+    Tab Sessions: جلسات علامات التبويب
+    Tab Sessions Description: علامات التبويب المفتوحة التي يستعيدها OpenTubeX عند التشغيل التالي، وعلامات التبويب المغلقة مؤخرًا التي يمكنك إعادة فتحها.
+    Live Reminders: تذكيرات البث المباشر
+    Live Reminders Description: البث المباشر المجدول والعروض الأولى التي طلبت أن يتم إعلامك بها.
   Subscription Settings:
     Advanced: متقدم
     Pin Header While Scrolling: "تثبيت رأس الصفحة أثناء التمرير"

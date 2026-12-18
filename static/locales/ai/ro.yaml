@@ -1537,8 +1537,6 @@ Settings:
     Subscriptions And Profiles Effect: Toate abonamentele și profilurile suplimentare vor fi șterse definitiv. Vor fi șterse și datele din memoria cache a fluxurilor.
     Playlists Description: Stochează numele și descrierile playlisturilor, precum și videoclipurile salvate.
     Playlists Effect: Fiecare playlist și lista sa de videoclipuri salvate vor fi șterse definitiv. Fișierele media descărcate vor rămâne.
-    Settings And Sessions: Setări, sesiuni de file și mementouri
-    Settings And Sessions Description: "Preferințele aplicației, filele care pot fi restaurate și mementourile pentru transmisiuni în direct. Deschideți directorul profilului pentru a le inspecta sau a le face o copie de rezervă."
     Cleanup Complete: Curățarea spațiului de stocare s-a încheiat
     Cleanup Failed: Curățarea spațiului de stocare a eșuat
     Channel Index: Canale salvate
@@ -1548,6 +1546,23 @@ Settings:
     Channel Index Effect: Paginile canalelor nu se vor mai putea deschide offline, iar paleta de comenzi nu va găsi videoclipurile abonamentelor până când nu vor fi salvate din nou. Abonamentele dvs. nu vor fi modificate.
     Comment Pins: Comentarii fixate
     Comment Pins Description: Comentariile pe care le-ai fixat la videoclipuri și postări.
+    Managed Download Tools Hint: yt-dlp, FFmpeg și FFprobe descărcate de OpenTubeX pentru descărcări și redarea cu yt-dlp.
+    Language Models: Modele lingvistice
+    Language Models Description: Modele care traduc comentariile și alte texte pe acest dispozitiv, precum și motorul care le rulează.
+    Manage Language Models: Gestionează modelele lingvistice
+    Delete Language Models: Șterge modelele lingvistice
+    Delete Language Models Confirmation: Ștergeți toate modelele lingvistice descărcate?
+    Delete Language Models Effect: Traducerea pe dispozitiv va descărca din nou modelele unei limbi data viitoare când traduceți din limba respectivă.
+    Recommendation Data: Date pentru recomandări
+    Recommendation Data Description: Videoclipurile care v-au fost afișate, pe care le-ați deschis, vizionat, apreciat sau marcat cu „Nu mă interesează” și pe care pagina principală le folosește pentru a-și ordona recomandările.
+    Reset Recommendations Confirmation: Resetați recomandările?
+    Reset Recommendations Effect: Recomandările uită ce au învățat din aceste videoclipuri și din feedbackul dumneavoastră. Istoricul vizionărilor va rămâne.
+    Settings Data: Setări și date de cont
+    Settings Data Description: Preferințele aplicației, temele personalizate, starea serverului de sincronizare și aprecierile, neaprecierile și voturile din sondaje date aici. Deschideți directorul profilului pentru a le inspecta sau a le face o copie de rezervă.
+    Tab Sessions: Sesiuni de file
+    Tab Sessions Description: Filele deschise pe care OpenTubeX le restaurează la următoarea pornire și filele închise recent pe care le puteți redeschide.
+    Live Reminders: Mementouri pentru transmisiuni în direct
+    Live Reminders Description: Transmisiunile în direct și premierele programate pentru care ați cerut notificări.
   Subscription Settings:
     Advanced: Avansat
     Pin Header While Scrolling: "Fixează antetul paginii la derulare"
