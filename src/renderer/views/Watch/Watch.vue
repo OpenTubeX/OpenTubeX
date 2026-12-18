@@ -872,6 +872,7 @@
               :local-playback-downloads="localPlaybackDownloads"
               :can-save-watched-progress="canSaveWatchProgress"
               :current-playback-rate="currentPlaybackRate"
+              :playback-rate-adjustable="playbackRateAdjustable"
               :current-video-quality="currentVideoQuality"
               :current-subtitles-state="currentSubtitlesState"
               :current-volume="currentVolume"

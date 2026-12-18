@@ -465,10 +465,10 @@ const props = defineProps({
     type: Number,
     default: null
   },
-  /** False for live streams without a rewind window, which play at normal speed */
+  /** False for live streams without a rewind window, which play at normal speed, null until the player reports it */
   playbackRateAdjustable: {
     type: Boolean,
-    default: true
+    default: null
   },
   currentVideoQuality: {
     type: String,
@@ -720,7 +720,7 @@ const showMetadataHistory = ref(false)
 
 const channelPreferenceTypes = computed(() => CHANNEL_PREFERENCE_TYPES
   .map(({ type }) => type)
-  .filter(type => type !== 'playbackSpeed' || props.playbackRateAdjustable))
+  .filter(type => type !== 'playbackSpeed' || props.playbackRateAdjustable === true))
 
 /**
  * Actions without menus of their own, in toolbar order. They move to the More

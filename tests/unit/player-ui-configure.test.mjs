@@ -44,6 +44,7 @@ function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = {}) {
   const context = vm.createContext({
     props,
     emit() {},
+    onActivated() {},
     computed,
     watch,
     nextTick,

@@ -706,7 +706,8 @@ export default defineComponent({
       loadWebLegacyFormats: null,
       formatSelectionGeneration: 0,
       currentPlaybackRate: null,
-      playbackRateAdjustable: true,
+      /** @type {boolean | null} null until the player reports it */
+      playbackRateAdjustable: null,
       currentVideoQuality: null,
       /** @type {boolean|null} */
       currentSubtitlesState: null,
@@ -3414,6 +3415,7 @@ export default defineComponent({
       // manual save actions could persist the previous video's values.
       this.currentSubtitlesState = null
       this.currentVolume = null
+      this.playbackRateAdjustable = null
       if (!preserveTitle) {
         this.forgetPlayerHandoffState()
         this.updateTitle()

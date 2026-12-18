@@ -5603,6 +5603,8 @@ const showPlaybackRateControls = computed(() => {
 
 // The watch pages only offer to save a channel's playback speed when it can be changed.
 watch(showPlaybackRateControls, shown => emit('playback-rate-controls-change', shown), { immediate: true })
+// Retained Shorts players share the page's value with the other players
+onActivated(() => emit('playback-rate-controls-change', showPlaybackRateControls.value))
 
 const uiConfig = computed(() => {
   const mobile = isCapacitorMobilePlayer()
