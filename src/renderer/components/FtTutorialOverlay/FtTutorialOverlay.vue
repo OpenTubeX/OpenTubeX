@@ -235,9 +235,11 @@
             </div>
           </div>
         </div>
-        <!-- Flush pages, like the theme editor, bring their own actions. -->
+        <!-- Flush pages, like the theme editor, bring their own actions, and so
+             do the pages that import a picked file: moving on from them would
+             drop the selection without importing it. -->
         <div
-          v-show="currentSubpage !== null && !currentSubpage.flush"
+          v-show="currentSubpage !== null && !currentSubpage.flush && !(showImport && subpageStack.length > 1)"
           class="tutorialActions tutorialSubpageActions"
         >
           <!-- Importing is the welcome step's choice, so finishing it continues the tutorial -->

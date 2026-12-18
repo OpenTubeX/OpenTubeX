@@ -71,3 +71,31 @@ test('NewPipe backups import through the complete backup import and the individu
     .toEqual(['newpipeBBBB', 'newpipeAAAA'])
   expect(pageErrors).toEqual([])
 })
+
+test.describe('in the new-user tutorial', () => {
+  test.use({ showTutorial: true })
+
+  test('NewPipe backups import before the tutorial moves on', async ({ page }) => {
+    await page.evaluate(() => localStorage.setItem('opentubex.tutorial.audience', 'new'))
+    await page.reload()
+    await page.evaluate((bytes) => {
+      Object.defineProperty(window, 'showOpenFilePicker', {
+        configurable: true,
+        value: async () => [{ getFile: async () => new File([new Uint8Array(bytes)], 'NewPipeData-20260101_120000.zip', { type: 'application/zip' }) }],
+      })
+    }, await createNewPipeBackup())
+
+    const tutorial = page.locator('.tutorialCard')
+    await tutorial.getByRole('button', { name: 'Import data' }).click()
+    await tutorial.getByRole('button', { name: 'Import backup', exact: true }).click()
+    await expect(tutorial).toHaveAccessibleName('Import backup')
+    // Next would leave the picked backup unimported, so only its import moves on
+    await expect(tutorial.getByRole('button', { name: 'Next', exact: true })).toBeHidden()
+    await tutorial.getByRole('button', { name: 'Import selected data' }).click()
+    await expect(tutorial).toHaveAccessibleName('Import data')
+    await expect.poll(() => page.evaluate(() => Object.hasOwn(window.$store.getters.getHistoryCacheById, 'newpipeAAAA'))).toBe(true)
+
+    await tutorial.getByRole('button', { name: 'Next', exact: true }).click()
+    await expect(tutorial).toHaveAccessibleName('Make it yours')
+  })
+})
