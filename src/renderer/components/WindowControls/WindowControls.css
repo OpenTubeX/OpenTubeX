@@ -24,15 +24,16 @@
 /* stylelint-enable liberty/use-logical-spec */
 
 /* Modal backdrops dim and blur the controls like the rest of the window, and
-   take clicks on them. They stack from z-index 80 up, or above the full window
-   player's 1000 (where a tie goes to the later backdrop). mirrorAppState()
-   marks open backdrops on <html>. */
+   take clicks on them. They stack from z-index 80 up. mirrorAppState() marks
+   open backdrops on <html>. */
 :global(:root.appModalBackdrop .windowControls) {
   z-index: 79;
 }
 
-:global(:root.appModalBackdrop .playerFullWindow .windowControls) {
-  z-index: 1001;
+/* The full window player covers the window like fullscreen, which hides the
+   controls too. */
+:global(:root.appPlayerFullWindow .windowControls) {
+  display: none;
 }
 
 /* Controls over a tab bar take its height; over the top navigation, its own.
