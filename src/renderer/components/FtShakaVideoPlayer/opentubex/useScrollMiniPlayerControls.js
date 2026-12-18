@@ -89,7 +89,7 @@ export function useScrollMiniPlayerControls({ scrollMiniPlayerActive, video, get
       } else if (video.value && !video.value.paused) {
         hideScrollMiniPlayPause()
       }
-    }, (Number(getPlayingInterfaceHideDelay()) || 3) * 1000)
+    }, (Number(getPlayingInterfaceHideDelay()) || 2.5) * 1000)
   }
 
   /** @param {boolean} [autoHide] */
