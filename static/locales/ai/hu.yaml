@@ -1689,6 +1689,7 @@ Settings:
       A-B Repeat: A-B ismétlés
       Full Screen Video Title: Videó címe teljes ablakos és teljes képernyős módban
       Subscribed Channels: Feliratkozott csatornák videói
+      Playlist Actions: Lejátszási lista műveletek
     Show Watch Dates: Megtekintési dátumok megjelenítése
     Minimum Views in Search Results: Minimális megtekintésszám a keresési találatokban
     Level:
@@ -1700,6 +1701,7 @@ Settings:
       Custom: "Egyéni"
     Hide Subscribed in Up Next: Feliratkozott csatornák videóinak elrejtése a Következő részben
     Hide Videos: Elrejtett videók
+    Hide Playlist Actions: Lejátszási lista műveletek elrejtése
   Data Settings:
     Backup separate profile data: "Ez a biztonsági mentés {count} különálló profil adatait is tartalmazza, amelyek abba a profilba állíthatók vissza. | Ez a biztonsági mentés {count} különálló profil adatait is tartalmazza, amelyek azokba a profilokba állíthatók vissza."
     Subscription cache file: "Ez a fájl csak a feliratkozásaid videóit tárolja gyorsítótárban, a csatornákat nem. Válaszd helyette a profiles.db fájlt vagy egy feliratkozás-exportot."
@@ -2124,6 +2126,7 @@ Settings:
       Blocked Items:
         Blocked Items: "tiltás, letiltás, tiltólista"
       Hide Channels: "csatornák letiltása, tiltólista"
+      Hide Playlist Actions: hozzáadás lejátszási listához, gyors könyvjelző, könyvjelző, mentés, kedvencek
     Sync Settings:
       Enable Sync: "más eszközök, telefon, számítógép"
     Data Settings:
@@ -3053,6 +3056,7 @@ Tooltips:
     Minimum Views in Search Results: "Elrejti a keresési találatok közül a kevesebb megtekintéssel rendelkező videókat. Az élő közvetítések, a közelgő premierek és a megtekintésszám nélküli videók láthatók maradnak."
     Hide Subscribed in Up Next: Elrejti a feliratkozott csatornák videóit a lejátszási oldal Következő részéből, a záróképernyős és a teljes képernyős ajánlásokat is beleértve. Az automatikus lejátszás is kihagyja őket.
     Hide Videos: A menüjükből elrejtett videók nem jelennek meg a keresési találatok, a Felkapott, a Legnépszerűbb és az ajánlások között. Az előzmények, a lejátszási listái és a csatornaoldalak továbbra is megjelenítik őket.
+    Hide Playlist Actions: Elrejti az egész alkalmazásban a Hozzáadás a lejátszási listához és a gyors könyvjelző gombot és billentyűparancsaikat, valamint a lejátszási listák mentését és másolását. A Navigáció testreszabása megjeleníti vagy elrejti a Lejátszási listák oldalt.
   Subscription Settings:
     Pin Header While Scrolling: "Görgetés közben felül tartja a Feliratkozások oldal lapjait és csoportjait. Telefonokon lefelé görgetéskor elrejtőznek."
     Refresh These Feeds Together: "Ha frissíted az egyik bejelölt hírfolyamot, a többi bejelölt hírfolyam is frissül: a YouTube-hírfolyamok egymás után, az RSS-hírfolyamok és a többi platform egyszerre. Az automatikus frissítések továbbra is az egyes hírfolyamok saját időközét követik."

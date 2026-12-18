@@ -1690,6 +1690,7 @@ Settings:
       A-B Repeat: A-B-toisto
       Full Screen Video Title: Videon nimi koko ikkunan ja koko näytön tilassa
       Subscribed Channels: Videot tilatuilta kanavilta
+      Playlist Actions: Soittolistatoiminnot
     Show Watch Dates: Näytä katselupäivät
     Minimum Views in Search Results: Hakutulosten vähimmäiskatselukerrat
     Level:
@@ -1701,6 +1702,7 @@ Settings:
       Custom: "Mukautettu"
     Hide Subscribed in Up Next: Piilota tilattujen kanavien videot Seuraavaksi-osiosta
     Hide Videos: Piilotetut videot
+    Hide Playlist Actions: Piilota soittolistatoiminnot
   Data Settings:
     Backup separate profile data: "Tämä varmuuskopio sisältää myös {count} erillisen profiilin tiedot, jotka palautetaan kyseiseen profiiliin. | Tämä varmuuskopio sisältää myös {count} erillisen profiilin tiedot, jotka palautetaan kyseisiin profiileihin."
     Subscription cache file: "Tämä tiedosto tallentaa välimuistiin vain tilaustesi videot, ei kanavia. Valitse sen sijaan profiles.db tai tilausten vienti."
@@ -2127,6 +2129,7 @@ Settings:
       Blocked Items:
         Blocked Items: "estä, estolista"
       Hide Channels: "estä kanavat, estolista"
+      Hide Playlist Actions: lisää soittolistalle, nopea kirjanmerkki, kirjanmerkki, tallenna, suosikit
     Sync Settings:
       Enable Sync: "muut laitteet, puhelin, tietokone"
     Data Settings:
@@ -3061,6 +3064,7 @@ Tooltips:
     Minimum Views in Search Results: "Piilottaa hakutuloksista videot, joilla on vähemmän katselukertoja. Suorat lähetykset, tulevat ensiesitykset ja videot ilman katselukertojen määrää pysyvät näkyvissä."
     Hide Subscribed in Up Next: Piilottaa tilaamiesi kanavien videot toistosivun Seuraavaksi-osiosta, myös loppunäytön ja koko näytön suosituksista. Automaattinen toisto ohittaa ne myös.
     Hide Videos: Videot, jotka piilotat niiden valikosta, eivät näy hakutuloksissa, Nousussa- ja Suosituimmat-osioissa eivätkä suosituksissa. Historia, soittolistasi ja kanavasivut näyttävät ne edelleen.
+    Hide Playlist Actions: Piilottaa koko sovelluksesta Lisää soittolistalle -toiminnon, nopean kirjanmerkin ja niiden pikanäppäimet sekä soittolistojen tallentamisen ja kopioimisen. Mukauta navigointia näyttää tai piilottaa Soittolistat-sivun.
   Subscription Settings:
     Pin Header While Scrolling: "Pitää Tilaukset-sivun välilehdet ja ryhmät yläreunassa vierittäessäsi. Puhelimissa ne piiloutuvat, kun vierität alas."
     Refresh These Feeds Together: "Kun päivität yhden valituista syötteistä, myös muut valitut syötteet päivittyvät: YouTube-syötteet yksi kerrallaan, RSS-syötteet ja muut alustat samaan aikaan. Automaattiset päivitykset noudattavat edelleen kunkin syötteen omaa väliä."

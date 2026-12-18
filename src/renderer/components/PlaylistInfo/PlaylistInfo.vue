@@ -904,12 +904,17 @@ const ownMenuItems = computed(() => {
       label: isPinnedToNavigation.value ? t('User Playlists.Unpin from Navigation') : t('User Playlists.Pin to Navigation'),
       icon: ['fas', isPinnedToNavigation.value ? 'thumbtack-slash' : 'thumbtack'],
       run: togglePinnedToNavigation,
-    }, {
-      label: markedAsQuickBookmarkTarget.value ? t('User Playlists.Quick Bookmark Enabled') : t('User Playlists.Enable Quick Bookmark With This Playlist'),
-      icon: markedAsQuickBookmarkTarget.value ? quickBookmarkIcon.value : ['far', 'bookmark'],
-      enabled: !markedAsQuickBookmarkTarget.value,
-      run: enableQuickBookmarkForThisPlaylist,
-    }, SEPARATOR)
+    })
+    // Hide Playlist Actions hides the Quick Bookmark button this would set up.
+    if (showPlaylists.value) {
+      items.push({
+        label: markedAsQuickBookmarkTarget.value ? t('User Playlists.Quick Bookmark Enabled') : t('User Playlists.Enable Quick Bookmark With This Playlist'),
+        icon: markedAsQuickBookmarkTarget.value ? quickBookmarkIcon.value : ['far', 'bookmark'],
+        enabled: !markedAsQuickBookmarkTarget.value,
+        run: enableQuickBookmarkForThisPlaylist,
+      })
+    }
+    items.push(SEPARATOR)
   }
 
   if (hasVideos && showPlaylists.value) {

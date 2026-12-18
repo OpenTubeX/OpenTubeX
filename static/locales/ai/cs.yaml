@@ -1689,6 +1689,7 @@ Settings:
       A-B Repeat: Opakování A-B
       Full Screen Video Title: Název videa v režimu celého okna a celé obrazovky
       Subscribed Channels: Videa z odebíraných kanálů
+      Playlist Actions: Akce s playlisty
     Show Watch Dates: Zobrazovat data zhlédnutí
     Minimum Views in Search Results: Minimální počet zhlédnutí ve výsledcích hledání
     Level:
@@ -1700,6 +1701,7 @@ Settings:
       Custom: "Vlastní"
     Hide Subscribed in Up Next: Skrýt videa z odebíraných kanálů v části Další
     Hide Videos: Skrytá videa
+    Hide Playlist Actions: Skrýt akce s playlisty
   Data Settings:
     Backup separate profile data: "Tato záloha obsahuje také data {count} samostatného profilu, která se obnoví do tohoto profilu. | Tato záloha obsahuje také data {count} samostatných profilů, která se obnoví do těchto profilů. | Tato záloha obsahuje také data {count} samostatných profilů, která se obnoví do těchto profilů."
     Subscription cache file: "Tento soubor obsahuje jen mezipaměť videí z vašich odběrů, ne samotné kanály. Vyberte místo něj profiles.db nebo export odběrů."
@@ -2124,6 +2126,7 @@ Settings:
       Blocked Items:
         Blocked Items: "blokovat, seznam blokovaných, černá listina"
       Hide Channels: "blokovat kanály, seznam blokovaných"
+      Hide Playlist Actions: přidat do playlistu, rychlé uložení, záložka, uložit, oblíbené
     Sync Settings:
       Enable Sync: "jiná zařízení, telefon, mobil, počítač"
     Data Settings:
@@ -3052,6 +3055,7 @@ Tooltips:
     Minimum Views in Search Results: "Skryje z výsledků hledání videa s menším počtem zhlédnutí. Živé přenosy, nadcházející premiéry a videa bez počtu zhlédnutí zůstanou viditelné."
     Hide Subscribed in Up Next: Skryje videa z kanálů, které odebíráte, z části Další na stránce přehrávání, včetně doporučení na závěrečné obrazovce a na celé obrazovce. Automatické přehrávání je také přeskočí.
     Hide Videos: Videa, která skryjete z jejich nabídky, se nezobrazují ve výsledcích vyhledávání, trendech, populárních ani doporučeních. Historie, vaše playlisty a stránky kanálů je zobrazují i nadále.
+    Hide Playlist Actions: Skryje v celé aplikaci Přidat do playlistu, rychlé uložení a jejich klávesové zkratky a také ukládání a kopírování playlistů. Stránku Playlisty zobrazíte nebo skryjete v Přizpůsobit navigaci.
   Subscription Settings:
     Pin Header While Scrolling: "Při posouvání drží karty a skupiny stránky Odběry nahoře. Na telefonech se při posouvání dolů skryjí."
     Refresh These Feeds Together: "Když obnovíte jeden ze zaškrtnutých kanálů, obnoví se i ostatní zaškrtnuté kanály: kanály YouTube jeden po druhém, kanály RSS a ostatní platformy současně. Automatické obnovování se dál řídí vlastním intervalem každého kanálu."

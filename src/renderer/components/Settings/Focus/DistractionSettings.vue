@@ -291,7 +291,6 @@ const videoListChips = computed(() => [
   chip('hideChannelSubscriptions', t('Settings.Distraction Free Settings.Hide Channel Subscribers'), t('Settings.Distraction Free Settings.Chips.Subscriber Counts')),
   chip('hideLiveStreams', t('Settings.Distraction Free Settings.Hide Live Streams'), t('Settings.Distraction Free Settings.Chips.Live Streams')),
   chip('hideUpcomingPremieres', t('Settings.Distraction Free Settings.Hide Upcoming Premieres'), t('Settings.Distraction Free Settings.Chips.Upcoming Premieres')),
-  chip('hidePlaylists', t('Settings.Distraction Free Settings.Hide Playlists'), t('Playlists')),
   chip('hidePlaylistStats', t('Settings.Distraction Free Settings.Hide Playlist Stats'), t('Settings.Distraction Free Settings.Chips.Playlist Stats'), {
     tooltip: t('Tooltips.Distraction Free Settings.Hide Playlist Stats')
   }),
@@ -307,7 +306,11 @@ const videoListChips = computed(() => [
 
 const appChips = computed(() => [
   ...(SHOWS_STARTUP_SPLASH ? [chip('hideStartupSplash', t('Settings.Distraction Free Settings.Hide Startup Splash'), t('Settings.Distraction Free Settings.Chips.Startup Splash'))] : []),
-  chip('hideHeaderSyncIndicator', t('Settings.Distraction Free Settings.Hide Header Sync Indicator'), t('Settings.Distraction Free Settings.Chips.Header Sync Indicator'))
+  chip('hideHeaderSyncIndicator', t('Settings.Distraction Free Settings.Hide Header Sync Indicator'), t('Settings.Distraction Free Settings.Chips.Header Sync Indicator')),
+  // It hides the actions everywhere, not playlists in video lists.
+  chip('hidePlaylists', t('Settings.Distraction Free Settings.Hide Playlist Actions'), t('Settings.Distraction Free Settings.Chips.Playlist Actions'), {
+    tooltip: t('Tooltips.Distraction Free Settings.Hide Playlist Actions')
+  })
 ])
 
 const hideSubscriptionsLiveTooltip = computed(() => {

@@ -1689,6 +1689,7 @@ Settings:
       A-B Repeat: A-Bリピート
       Full Screen Video Title: 全ウィンドウ表示・全画面表示での動画タイトル
       Subscribed Channels: 登録チャンネルの動画
+      Playlist Actions: 再生リストの操作
     Show Watch Dates: 視聴日を表示
     Minimum Views in Search Results: 検索結果の最低視聴回数
     Level:
@@ -1700,6 +1701,7 @@ Settings:
       Custom: "カスタム"
     Hide Subscribed in Up Next: 「次の動画」で登録チャンネルの動画を非表示
     Hide Videos: 非表示にした動画
+    Hide Playlist Actions: 再生リストの操作の非表示
   Data Settings:
     Backup separate profile data: "このバックアップには、独立した {count} 件のプロフィールのデータも含まれており、それぞれのプロフィールに復元されます。"
     Subscription cache file: "このファイルには登録チャンネルの動画のキャッシュだけが含まれ、チャンネル自体は含まれません。代わりに profiles.db または登録チャンネルのエクスポートを選択してください。"
@@ -2124,6 +2126,7 @@ Settings:
       Blocked Items:
         Blocked Items: "ブロック, ブロックリスト"
       Hide Channels: "チャンネルをブロック, ブロックリスト"
+      Hide Playlist Actions: 再生リストに追加, クイックブックマーク, ブックマーク, 保存, お気に入り
     Sync Settings:
       Enable Sync: "他のデバイス, スマホ, パソコン"
     Data Settings:
@@ -3052,6 +3055,7 @@ Tooltips:
     Minimum Views in Search Results: "視聴回数がこれより少ない動画を検索結果から非表示にします。ライブ配信、今後のプレミア公開、視聴回数のない動画は表示されたままです。"
     Hide Subscribed in Up Next: 再生ページの「次の動画」から、終了画面や全画面表示のおすすめも含めて、登録しているチャンネルの動画を非表示にします。自動再生でもスキップされます。
     Hide Videos: メニューから非表示にした動画は、検索結果、急上昇、一番人気、おすすめに表示されません。履歴、自分の再生リスト、チャンネル ページには引き続き表示されます。
+    Hide Playlist Actions: アプリ全体で「再生リストに追加」、クイックブックマークとそれらのショートカット、再生リストの保存とコピーを非表示にします。再生リストのページは「ナビゲーションをカスタマイズ」で表示・非表示を切り替えます。
   Subscription Settings:
     Pin Header While Scrolling: "スクロール中も、登録チャンネルページのタブとグループを上部に表示したままにします。スマートフォンでは、下にスクロールすると隠れます。"
     Refresh These Feeds Together: "チェックしたフィードのいずれかを更新すると、チェックした他のフィードも更新されます。YouTube のフィードは順番に、RSS フィードと他のプラットフォームは同時に更新されます。自動更新は引き続き各フィードの間隔に従います。"

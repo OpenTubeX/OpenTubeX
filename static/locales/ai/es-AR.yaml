@@ -1781,6 +1781,7 @@ Settings:
       A-B Repeat: Repetición A-B
       Full Screen Video Title: Título del video en ventana completa y pantalla completa
       Subscribed Channels: Videos de canales suscritos
+      Playlist Actions: Acciones de listas
     Show Watch Dates: Mostrar fechas de visualización
     Minimum Views in Search Results: Visualizaciones mínimas en los resultados de búsqueda
     Level:
@@ -1792,6 +1793,7 @@ Settings:
       Custom: "Personalizado"
     Hide Subscribed in Up Next: Ocultar videos de canales suscritos en A continuación
     Hide Videos: Videos ocultos
+    Hide Playlist Actions: Ocultar acciones de listas de reproducción
   Data Settings:
     Backup separate profile data: "Esta copia de seguridad también contiene los datos de {count} perfil separado, que se restaura en ese perfil. | Esta copia de seguridad también contiene los datos de {count} de perfiles separados, que se restauran en esos perfiles. | Esta copia de seguridad también contiene los datos de {count} perfiles separados, que se restauran en esos perfiles."
     Subscription cache file: "Este archivo solo guarda en caché los videos de tus suscripciones, no los canales. Elegí profiles.db o una exportación de suscripciones."
@@ -2259,6 +2261,7 @@ Settings:
       Blocked Items:
         Blocked Items: "bloquear, lista de bloqueo"
       Hide Channels: "bloquear canales, lista de bloqueo"
+      Hide Playlist Actions: añadir a lista, marcador rápido, marcador, guardar, favoritos
     Sync Settings:
       Enable Sync: "otros dispositivos, celular, teléfono, computadora"
     Data Settings:
@@ -3523,6 +3526,7 @@ Tooltips:
     Minimum Views in Search Results: "Oculta de los resultados de búsqueda los videos con menos visualizaciones. Las transmisiones en vivo, los próximos estrenos y los videos sin recuento de visualizaciones siguen visibles."
     Hide Subscribed in Up Next: Oculta los videos de los canales a los que estás suscrito en A continuación de la página de reproducción, incluidas las recomendaciones de la pantalla final y de pantalla completa. La reproducción automática también los omite.
     Hide Videos: Los videos que ocultás desde su menú no aparecen en los resultados de búsqueda, Tendencias, Más popular ni en las recomendaciones. El historial, tus listas de reproducción y las páginas de canales siguen mostrándolos.
+    Hide Playlist Actions: Oculta Añadir a la lista de reproducción, el marcador rápido y sus atajos, y guardar y copiar listas de reproducción en toda la aplicación. Personalizar navegación muestra u oculta la página de listas de reproducción.
   Subscription Settings:
     Pin Header While Scrolling: "Mantiene arriba las pestañas y los grupos de la página de Suscripciones mientras te desplazás. En los teléfonos, se ocultan al desplazarte hacia abajo."
     Refresh These Feeds Together: "Al actualizar una de las fuentes marcadas, las demás fuentes marcadas también se actualizan: las de YouTube una tras otra, y las fuentes RSS y las otras plataformas a la vez. Las actualizaciones automáticas siguen el intervalo propio de cada fuente."

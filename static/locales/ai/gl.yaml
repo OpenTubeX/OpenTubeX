@@ -1703,6 +1703,7 @@ Settings:
       A-B Repeat: Repetición A-B
       Full Screen Video Title: Título do vídeo en xanela completa e pantalla completa
       Subscribed Channels: Vídeos de canles subscritas
+      Playlist Actions: Accións das listas
     Show Watch Dates: Amosar as datas de visualización
     Minimum Views in Search Results: Visualizacións mínimas nos resultados de busca
     Level:
@@ -1714,6 +1715,7 @@ Settings:
       Custom: "Personalizado"
     Hide Subscribed in Up Next: Agochar os vídeos de canles subscritas en Seguintes
     Hide Videos: Vídeos agochados
+    Hide Playlist Actions: Agochar accións das listas de reprodución
   Data Settings:
     Backup separate profile data: "Esta copia de seguranza tamén contén os datos de {count} perfil separado, que se restaura nese perfil. | Esta copia de seguranza tamén contén os datos de {count} perfís separados, que se restauran eses perfís."
     Subscription cache file: "Este ficheiro só garda na caché os vídeos das túas subscricións, non as canles. Escolle profiles.db ou unha exportación de subscricións."
@@ -2156,6 +2158,7 @@ Settings:
       Blocked Items:
         Blocked Items: "bloquear, lista de bloqueo"
       Hide Channels: "bloquear canles, lista de bloqueo"
+      Hide Playlist Actions: engadir á lista, marcador rápido, marcador, gardar, favoritos
     Sync Settings:
       Enable Sync: "outros dispositivos, móbil, ordenador"
     Data Settings:
@@ -3114,6 +3117,7 @@ Tooltips:
     Minimum Views in Search Results: "Agocha dos resultados de busca os vídeos con menos visualizacións. As emisións en directo, as próximas estreas e os vídeos sen reconto de visualizacións seguen visibles."
     Hide Subscribed in Up Next: Agocha os vídeos das canles ás que estás subscrito en Seguintes na páxina de reprodución, incluídas as recomendacións da pantalla final e de pantalla completa. A reprodución automática tamén os omite.
     Hide Videos: Os vídeos que agoches desde o seu menú non aparecen nos resultados da busca, en Tendencias, en Máis populares nin nas recomendacións. O historial, as túas listas de reprodución e as páxinas das canles seguen amosándoos.
+    Hide Playlist Actions: Agocha Engadir á lista de reprodución, o marcador rápido e os seus atallos, e gardar e copiar listas de reprodución en toda a aplicación. Personalizar a navegación amosa ou agocha a páxina de listas de reprodución.
   Subscription Settings:
     Pin Header While Scrolling: "Mantén arriba as lapelas e os grupos da páxina de Subscricións mentres te desprazas. Nos teléfonos, ocúltanse ao desprazarte cara abaixo."
     Refresh These Feeds Together: "Cando actualizas unha das fontes marcadas, as outras fontes marcadas tamén se actualizan: as de YouTube unha tras outra, e as fontes RSS e as outras plataformas á vez. As actualizacións automáticas seguen o intervalo propio de cada fonte."

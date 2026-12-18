@@ -1662,6 +1662,7 @@ Settings:
       A-B Repeat: Répétition A-B
       Full Screen Video Title: Titre de la vidéo en pleine fenêtre et en plein écran
       Subscribed Channels: Vidéos des chaînes abonnées
+      Playlist Actions: Actions de playlist
     Show Watch Dates: Afficher les dates de visionnage
     Minimum Views in Search Results: Vues minimales dans les résultats de recherche
     Level:
@@ -1673,6 +1674,7 @@ Settings:
       Custom: "Personnalisé"
     Hide Subscribed in Up Next: Masquer les vidéos des chaînes abonnées dans À suivre
     Hide Videos: Vidéos masquées
+    Hide Playlist Actions: Masquer les actions de playlist
   Data Settings:
     Backup separate profile data: "Cette sauvegarde contient aussi les données de {count} profil séparé, qui sont restaurées dans ce profil. | Cette sauvegarde contient aussi les données de {count} de profils séparés, qui sont restaurées dans ces profils. | Cette sauvegarde contient aussi les données de {count} profils séparés, qui sont restaurées dans ces profils."
     Subscription cache file: "Ce fichier ne met en cache que les vidéos de vos abonnements, pas les chaînes. Choisissez plutôt profiles.db ou une exportation des abonnements."
@@ -2097,6 +2099,7 @@ Settings:
       Blocked Items:
         Blocked Items: "bloquer, liste de blocage"
       Hide Channels: "bloquer des chaînes, liste de blocage"
+      Hide Playlist Actions: ajouter à la playlist, marque-page rapide, marque-page, enregistrer, favoris
     Sync Settings:
       Enable Sync: "autres appareils, téléphone, portable, ordinateur"
     Data Settings:
@@ -3023,6 +3026,7 @@ Tooltips:
     Minimum Views in Search Results: "Masque les vidéos ayant moins de vues dans les résultats de recherche. Les diffusions en direct, les premières à venir et les vidéos sans nombre de vues restent visibles."
     Hide Subscribed in Up Next: Masque les vidéos des chaînes auxquelles vous êtes abonné dans À suivre sur la page de lecture, y compris les recommandations de fin de vidéo et en plein écran. La lecture automatique les ignore également.
     Hide Videos: Les vidéos que vous masquez depuis leur menu n’apparaissent pas dans les résultats de recherche, les tendances, les plus populaires et les recommandations. L’historique, vos playlists et les pages des chaînes les affichent toujours.
+    Hide Playlist Actions: Masque Ajouter à la playlist, le marque-page rapide et leurs raccourcis, ainsi que l'enregistrement et la copie de playlists dans toute l'application. Personnaliser la navigation affiche ou masque la page Playlists.
   Subscription Settings:
     Pin Header While Scrolling: "Garde les onglets et les groupes de la page Abonnements en haut pendant le défilement. Sur les téléphones, ils se masquent quand vous faites défiler vers le bas."
     Refresh These Feeds Together: "Lorsque vous actualisez l'un des flux cochés, les autres flux cochés sont aussi actualisés : les flux YouTube l'un après l'autre, les flux RSS et les autres plateformes en même temps. Les actualisations automatiques suivent toujours l'intervalle propre à chaque flux."

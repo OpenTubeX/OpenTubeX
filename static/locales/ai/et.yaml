@@ -1604,6 +1604,7 @@ Settings:
       A-B Repeat: A-B-kordus
       Full Screen Video Title: Video pealkiri täisaknas ja täisekraanil
       Subscribed Channels: Tellitud kanalite videod
+      Playlist Actions: Esitusloendi toimingud
     Show Watch Dates: Näita vaatamise kuupäevi
     Minimum Views in Search Results: Minimaalne vaatamiste arv otsingutulemustes
     Level:
@@ -1615,6 +1616,7 @@ Settings:
       Custom: "Kohandatud"
     Hide Subscribed in Up Next: Peida tellitud kanalite videod jaotises Järgmisena
     Hide Videos: Peidetud videod
+    Hide Playlist Actions: Peida esitusloendi toimingud
   Data Settings:
     Backup separate profile data: "See varukoopia sisaldab ka {count} eraldi profiili andmeid, mis taastatakse sellesse profiili. | See varukoopia sisaldab ka {count} eraldi profiili andmeid, mis taastatakse neisse profiilidesse."
     Subscription cache file: "See fail puhverdab ainult sinu tellimuste videoid, mitte kanaleid. Vali selle asemel profiles.db või tellimuste eksport."
@@ -2039,6 +2041,7 @@ Settings:
       Blocked Items:
         Blocked Items: "blokeerimine, blokeerimisloend"
       Hide Channels: "kanalite blokeerimine, blokeerimisloend"
+      Hide Playlist Actions: lisa esitusloendisse, kiirjärjehoidja, järjehoidja, salvesta, lemmikud
     Sync Settings:
       Enable Sync: "teised seadmed, telefon, arvuti"
     Data Settings:
@@ -2970,6 +2973,7 @@ Tooltips:
     Minimum Views in Search Results: "Peidab otsingutulemustest vähemate vaatamistega videod. Otseülekanded, tulevased esilinastused ja vaatamiste arvuta videod jäävad nähtavaks."
     Hide Subscribed in Up Next: Peidab tellitud kanalite videod vaatamislehe jaotisest Järgmisena, sealhulgas lõpuekraani ja täisekraani soovitustest. Automaatesitus jätab need samuti vahele.
     Hide Videos: Videod, mille peidad nende menüüst, ei ilmu otsingutulemustes, populaarsust koguvates videotes, populaarseimates ega soovitustes. Ajalugu, sinu esitusloendid ja kanalilehed näitavad neid endiselt.
+    Hide Playlist Actions: Peidab kogu rakenduses toimingud Lisa esitusloendisse, kiirjärjehoidja ja nende kiirklahvid ning esitusloendite salvestamise ja kopeerimise. Kohanda navigeerimist näitab või peidab esitusloendite lehe.
   Subscription Settings:
     Pin Header While Scrolling: "Hoiab lehe Tellimused vahekaardid ja rühmad kerimise ajal üleval. Telefonides peituvad need allapoole kerimisel."
     Refresh These Feeds Together: "Kui värskendad üht märgitud voogu, värskendatakse ka teisi märgitud vooge: YouTube'i vooge üksteise järel, RSS-vooge ja teisi platvorme samal ajal. Automaatsed värskendused järgivad endiselt iga voo enda intervalli."

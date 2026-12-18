@@ -189,7 +189,7 @@ export const SYNC_SETTING_LABELS = {
   hidePaidPromotion: 'Settings.Distraction Free Settings.Hide Paid Promotion Badge',
   hidePlaylistStats: 'Settings.Distraction Free Settings.Hide Playlist Stats',
   hideRecommendationDetails: 'Settings.Distraction Free Settings.Hide Recommendation Details',
-  hidePlaylists: 'Settings.Distraction Free Settings.Hide Playlists',
+  hidePlaylists: 'Settings.Distraction Free Settings.Hide Playlist Actions',
   hidePopularityGraph: 'Settings.Distraction Free Settings.Hide Popularity Graph',
   hideRecommendedVideos: 'Settings.Distraction Free Settings.Hide Recommended Videos',
   hideRepeatStats: 'Settings.Distraction Free Settings.Hide Repeat Stats',

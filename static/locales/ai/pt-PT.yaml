@@ -1653,6 +1653,7 @@ Settings:
       A-B Repeat: Repetição A-B
       Full Screen Video Title: Título do vídeo em janela inteira e ecrã inteiro
       Subscribed Channels: Vídeos de canais subscritos
+      Playlist Actions: Ações das listas
     Show Watch Dates: Mostrar datas de visualização
     Minimum Views in Search Results: Visualizações mínimas nos resultados de pesquisa
     Level:
@@ -1664,6 +1665,7 @@ Settings:
       Custom: "Personalizado"
     Hide Subscribed in Up Next: Ocultar vídeos de canais subscritos em Próximo
     Hide Videos: Vídeos ocultos
+    Hide Playlist Actions: Ocultar ações das listas de reprodução
   Data Settings:
     Backup separate profile data: "Esta cópia de segurança também contém os dados de {count} perfil separado, que são restaurados nesse perfil. | Esta cópia de segurança também contém os dados de {count} de perfis separados, que são restaurados nesses perfis. | Esta cópia de segurança também contém os dados de {count} perfis separados, que são restaurados nesses perfis."
     Subscription cache file: "Este ficheiro só guarda em cache os vídeos das suas subscrições, não os canais. Escolha antes profiles.db ou uma exportação de subscrições."
@@ -2104,6 +2106,7 @@ Settings:
       Blocked Items:
         Blocked Items: "bloquear, lista de bloqueio, bloqueados"
       Hide Channels: "bloquear canais, lista de bloqueio"
+      Hide Playlist Actions: adicionar à lista, marcador rápido, marcador, guardar, favoritos
     Sync Settings:
       Enable Sync: "outros dispositivos, telemóvel, computador, sincronizar"
     Data Settings:
@@ -3051,6 +3054,7 @@ Tooltips:
     Minimum Views in Search Results: "Oculta dos resultados de pesquisa os vídeos com menos visualizações. As transmissões em direto, as próximas estreias e os vídeos sem contagem de visualizações continuam visíveis."
     Hide Subscribed in Up Next: Oculta os vídeos dos canais que subscreve em Próximo na página de reprodução, incluindo as recomendações do ecrã final e em ecrã inteiro. A reprodução automática também os ignora.
     Hide Videos: Os vídeos que oculta a partir do respetivo menu não aparecem nos resultados da pesquisa, em Tendências, em Mais populares nem nas recomendações. O histórico, as suas playlists e as páginas dos canais continuam a mostrá-los.
+    Hide Playlist Actions: Oculta Adicionar à lista de reprodução, o marcador rápido e os respetivos atalhos, e guardar e copiar listas de reprodução em toda a aplicação. Personalizar navegação mostra ou oculta a página de listas de reprodução.
   Subscription Settings:
     Pin Header While Scrolling: "Mantém os separadores e os grupos da página Subscrições no topo enquanto desloca. Nos telemóveis, ocultam-se quando desloca para baixo."
     Refresh These Feeds Together: "Ao atualizar um dos feeds assinalados, os outros feeds assinalados também são atualizados: os do YouTube um após o outro, e os feeds RSS e as outras plataformas ao mesmo tempo. As atualizações automáticas continuam a seguir o intervalo de cada feed."

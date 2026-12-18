@@ -1978,6 +1978,7 @@ Settings:
     Distraction Free Settings: Ablenkungsfreier Modus
     Hide Active Subscriptions: Aktive Abos ausblenden
     Hide Playlists: Playlists ausblenden
+    Hide Playlist Actions: Playlist-Aktionen ausblenden
     Hide Playlist Stats: Playlist-Statistiken ausblenden
     Hide Recommendation Details: Empfehlungsgründe und Feedback ausblenden
     Hide Comments: Kommentare ausblenden
@@ -2033,6 +2034,7 @@ Settings:
       Subscribed Channels: Videos abonnierter Kanäle
       Startup Splash: Startbildschirm
       Header Sync Indicator: "Synchronisierungsstatus"
+      Playlist Actions: "Playlist-Aktionen"
       Featured Channels: Hervorgehobene Kanäle
       Likes and Dislikes: Likes und Dislikes
       Comment Likes: Likes bei Kommentaren
@@ -2734,6 +2736,7 @@ Settings:
       Blocked Items:
         Blocked Items: "blockieren, sperrliste"
       Hide Channels: "kanäle blockieren, sperrliste"
+      Hide Playlist Actions: "zur playlist hinzufügen, schnell-lesezeichen, lesezeichen, speichern, favoriten"
     Sync Settings:
       Enable Sync: "andere geräte, handy, smartphone, computer"
     Data Settings:
@@ -3915,6 +3918,7 @@ Tooltips:
     Hide Subscribed in Up Next: Blendet Videos von Kanälen, die du abonniert hast, unter „Nächster Titel“ auf der Videoseite aus, auch auf dem Endbildschirm und in den Vollbild-Empfehlungen. Die automatische Wiedergabe überspringt sie ebenfalls.
     Hide Videos: Videos, die du über ihr Menü ausblendest, erscheinen nicht in Suchergebnissen, Trends, den beliebtesten Videos und Empfehlungen. Der Verlauf, deine Playlists und Kanalseiten zeigen sie weiterhin.
     Hide Playlist Stats: Blendet die Anzahl der Videos, die Aufrufe, das Datum der letzten Aktualisierung und die Gesamtdauer auf Playlist-Seiten aus.
+    Hide Playlist Actions: Blendet „Zur Playlist hinzufügen“, Schnell-Lesezeichen und ihre Tastenkürzel sowie das Speichern und Kopieren von Playlists in der ganzen App aus. Unter „Navigation anpassen“ blendest du die Playlist-Seite ein oder aus.
     Shorten View Counts: "Zeigt Zahlen, die YouTube bereits gerundet hat, gekürzt an, z. B. 1,4 Mio. statt 1.400.000. Genaue Zahlen bleiben vollständig."
     Show Watch Dates: Zeigt unter angesehenen Videos in Videolisten an, wann du sie zuletzt angesehen hast.
     Minimum Views in Search Results: "Blendet Videos mit weniger Aufrufen in Suchergebnissen aus. Livestreams, anstehende Premieren und Videos ohne Aufrufzahl bleiben sichtbar."

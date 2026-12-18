@@ -1689,6 +1689,7 @@ Settings:
       A-B Repeat: Adlenn A-B
       Full Screen Video Title: Titl ar video er prenestr leun hag er skramm leun
       Subscribed Channels: Videoioù ar chadennoù koumanantet
+      Playlist Actions: Oberoù gant ar rolloù-videoioù
     Show Watch Dates: Diskouez deiziadoù ar sellout
     Minimum Views in Search Results: Niver gweladennoù izelañ en disoc'hoù klask
     Level:
@@ -1700,6 +1701,7 @@ Settings:
       Custom: "Personelaet"
     Hide Subscribed in Up Next: Kuzhat videoioù ar chadennoù koumanantet e Da-heul
     Hide Videos: Videoioù kuzhet
+    Hide Playlist Actions: Kuzhat an oberoù gant ar rolloù-videoioù
   Data Settings:
     Backup separate profile data: "Er gopi wareziñ-mañ emañ ivez roadennoù {count} profil distag, a vo assavet er profil-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} brofil distag, a vo assavet er profiloù-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} profil distag, a vo assavet er profiloù-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} a brofiloù distag, a vo assavet er profiloù-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} profil distag, a vo assavet er profiloù-se."
     Subscription cache file: "Ar restr-mañ a vir ar videoioù eus ho koumanantoù hepken, ket ar chadennoù. Dibabit profiles.db pe un ezporzhiadur koumanantoù en e lec'h."
@@ -2126,6 +2128,7 @@ Settings:
       Blocked Items:
         Blocked Items: "stankañ, roll stankañ"
       Hide Channels: "stankañ chadennoù, roll stankañ"
+      Hide Playlist Actions: ouzhpennañ d'ar roll-videoioù, sined prim, sined, enrollañ, muiañ-karet
     Sync Settings:
       Enable Sync: "trobarzhelloù all, pellgomzer, urzhiataer"
     Data Settings:
@@ -3063,6 +3066,7 @@ Tooltips:
     Minimum Views in Search Results: "Kuzhat a ra ar videoioù gant nebeutoc'h a weladennoù diouzh an disoc'hoù klask. Ar skignadennoù war-eeun, ar c'hentañ skignadennoù da zont hag ar videoioù hep niver gweladennoù a chom gwelus."
     Hide Subscribed in Up Next: Kuzhat a ra videoioù ar chadennoù m’emaoc’h koumanantet dezho e Da-heul war ar bajenn sellet, en o zouez an erbedadennoù war ar skramm echuiñ hag e skramm leun. Ar lenn emgefre a lamm dreist dezho ivez.
     Hide Videos: Ar videoioù a guzhit diouzh o lañser ne vezont ket diskouezet e disoc’hoù ar c’hlask, Diouzh ar c’hiz, Ar muiañ a verzh ganto hag an erbedadennoù. O diskouez a ra c’hoazh ar roll istor, ho rolloù videoioù ha pajennoù ar chadennoù.
+    Hide Playlist Actions: Kuzhat a ra «Ouzhpennañ d'ar roll-videoioù», ar sined prim hag o berradennoù, hag enrollañ hag eilañ ar rolloù-videoioù e-barzh an arload a-bezh. «Personelaat ar merdeiñ» a ziskouez pe a guzh pajenn ar rolloù-videoioù.
   Subscription Settings:
     Pin Header While Scrolling: "Mirout a ra ivinelloù ha strolladoù pajenn ar Koumanantoù e krec'h en ur ruilhal. War ar pellgomzerioù e vezont kuzhet pa ruilhit war-draoñ."
     Refresh These Feeds Together: "Pa freskaez unan eus ar gwazhioù merket, e vez freskaet ar gwazhioù merket all ivez: gwazhioù YouTube an eil war-lerc'h egile, ar gwazhioù RSS hag ar savelennoù all war un dro. Ar freskadurioù emgefre a heuilh atav etrezamzer pep gwazh."

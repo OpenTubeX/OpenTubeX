@@ -1717,6 +1717,7 @@ Settings:
       A-B Repeat: A-B-gentagelse
       Full Screen Video Title: Videotitel i helt vindue og fuld skærm
       Subscribed Channels: Videoer fra abonnerede kanaler
+      Playlist Actions: Playlistehandlinger
     Show Watch Dates: Vis visningsdatoer
     Minimum Views in Search Results: Mindste antal visninger i søgeresultater
     Level:
@@ -1728,6 +1729,7 @@ Settings:
       Custom: "Brugerdefineret"
     Hide Subscribed in Up Next: Skjul videoer fra abonnerede kanaler i Næste
     Hide Videos: Skjulte videoer
+    Hide Playlist Actions: Skjul playlistehandlinger
   Data Settings:
     Backup separate profile data: "Denne sikkerhedskopi indeholder også data fra {count} adskilt profil, som gendannes i den profil. | Denne sikkerhedskopi indeholder også data fra {count} adskilte profiler, som gendannes i de profiler."
     Subscription cache file: "Denne fil gemmer kun videoerne fra dine abonnementer i cachen, ikke kanalerne. Vælg profiles.db eller en eksport af abonnementer i stedet."
@@ -2179,6 +2181,7 @@ Settings:
       Blocked Items:
         Blocked Items: "bloker, blokeringsliste"
       Hide Channels: "bloker kanaler, blokeringsliste"
+      Hide Playlist Actions: føj til playliste, hurtigt bogmærke, bogmærke, gem, favoritter
     Sync Settings:
       Enable Sync: "andre enheder, telefon, mobil, computer"
     Data Settings:
@@ -3142,6 +3145,7 @@ Tooltips:
     Minimum Views in Search Results: "Skjuler videoer med færre visninger fra søgeresultaterne. Livestreams, kommende premierer og videoer uden antal visninger forbliver synlige."
     Hide Subscribed in Up Next: Skjuler videoer fra kanaler, du abonnerer på, i Næste på afspilningssiden, også anbefalinger på slutskærmen og i fuld skærm. Automatisk afspilning springer dem også over.
     Hide Videos: Videoer, du skjuler via deres menu, vises ikke i søgeresultater, Hot lige nu, Mest populære og anbefalinger. Historik, dine playlister og kanalsider viser dem stadig.
+    Hide Playlist Actions: Skjuler Føj til playliste, hurtigt bogmærke og deres genveje samt gemning og kopiering af playlister i hele appen. Tilpas navigation viser eller skjuler siden Playlister.
   Subscription Settings:
     Pin Header While Scrolling: "Holder fanerne og grupperne på siden Abonnementer øverst, mens du ruller. På telefoner skjules de, når du ruller ned."
     Refresh These Feeds Together: "Når du opdaterer et af de markerede feeds, opdateres de andre markerede feeds også: YouTube-feeds et ad gangen, RSS-feeds og andre platforme samtidig. Automatiske opdateringer følger stadig hvert feeds eget interval."

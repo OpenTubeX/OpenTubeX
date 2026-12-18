@@ -1689,6 +1689,7 @@ Settings:
       A-B Repeat: A-B-gjentakelse
       Full Screen Video Title: Videotittel i fullt vindu og fullskjerm
       Subscribed Channels: Videoer fra abonnerte kanaler
+      Playlist Actions: Spillelistehandlinger
     Show Watch Dates: Vis seerdatoer
     Minimum Views in Search Results: Minste antall visninger i søkeresultater
     Level:
@@ -1700,6 +1701,7 @@ Settings:
       Custom: "Tilpasset"
     Hide Subscribed in Up Next: Skjul videoer fra abonnerte kanaler i Neste
     Hide Videos: Skjulte videoer
+    Hide Playlist Actions: Skjul spillelistehandlinger
   Data Settings:
     Backup separate profile data: "Denne sikkerhetskopien inneholder også dataene til {count} separat profil, som gjenopprettes i den profilen. | Denne sikkerhetskopien inneholder også dataene til {count} separate profiler, som gjenopprettes i disse profilene."
     Subscription cache file: "Denne filen mellomlagrer bare videoene fra abonnementene dine, ikke kanalene. Velg profiles.db eller en eksport av abonnementer i stedet."
@@ -2124,6 +2126,7 @@ Settings:
       Blocked Items:
         Blocked Items: "blokker, blokkeringsliste, svarteliste"
       Hide Channels: "blokker kanaler, blokkeringsliste, svarteliste"
+      Hide Playlist Actions: legg til i spilleliste, hurtigbokmerke, bokmerke, lagre, favoritter
     Sync Settings:
       Enable Sync: "andre enheter, telefon, datamaskin, synkronisere"
     Data Settings:
@@ -3057,6 +3060,7 @@ Tooltips:
     Minimum Views in Search Results: "Skjuler videoer med færre visninger fra søkeresultatene. Direktesendinger, kommende premièrer og videoer uten visningstall forblir synlige."
     Hide Subscribed in Up Next: Skjuler videoer fra kanaler du abonnerer på i Neste på avspillingssiden, også anbefalinger på sluttskjermen og i fullskjerm. Automatisk avspilling hopper også over dem.
     Hide Videos: Videoer du skjuler fra menyen deres, vises ikke i søkeresultater, På vei opp, Mest populære og anbefalinger. Historikk, spillelistene dine og kanalsider viser dem fortsatt.
+    Hide Playlist Actions: Skjuler Legg til i spilleliste, hurtigbokmerket og snarveiene deres, samt lagring og kopiering av spillelister i hele appen. Tilpass navigasjon viser eller skjuler Spillelister-siden.
   Subscription Settings:
     Pin Header While Scrolling: "Holder fanene og gruppene på Abonnementer-siden øverst mens du ruller. På telefoner skjules de når du ruller ned."
     Refresh These Feeds Together: "Når du oppdaterer én av de avkryssede innholdsstrømmene, oppdateres også de andre avkryssede: YouTube-strømmer én etter én, RSS-strømmer og andre plattformer samtidig. Automatiske oppdateringer følger fortsatt hver innholdsstrøms eget intervall."
