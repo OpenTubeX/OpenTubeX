@@ -41,7 +41,7 @@ function controls(props, overflow = false, quickBar = true, playerIsLive = props
     'showLightsOffToggle', 'showHideVideoToggle', 'showMonoAudioToggle', 'showMusicModeToggle', 'showSkipSilenceButton', 'mirrorVideoPossible', 'rotateVideoPossible',
     'voiceOverTranslationAvailable', 'disableAbRepeat', 'seekHistoryAvailable',
   ]) state[name] = { value: false }
-  return vm.runInNewContext(`${computedSource('seekingIsPossible')}\n${computedSource('uiConfig')}\nuiConfig.value`, state)
+  return vm.runInNewContext(`${computedSource('seekingIsPossible')}\n${computedSource('showPlaybackRateControls')}\n${computedSource('uiConfig')}\nuiConfig.value`, state)
 }
 
 for (const [label, props, expected, overflow] of [
