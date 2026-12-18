@@ -485,8 +485,8 @@ test.describe('manual comment loading', () => {
 
     const translations = page.locator('.commentThread > .commentTranslation .commentTranslationButton')
     const translatedTexts = page.locator('.commentThread > .commentText').filter({ hasText: /^Translated comment text$/ })
-    // The first page has 16 comments whose language is detected as English
-    const offeredCount = 16
+    // The first page has 17 comments whose language is detected as English
+    const offeredCount = 17
     await expect(translations).toHaveCount(offeredCount)
     await expect(translatedTexts).toHaveCount(offeredCount)
     expect(translationRequestCount).toBe(offeredCount)
@@ -500,7 +500,7 @@ test.describe('manual comment loading', () => {
 
     // Detecting the language again offers the translation again, which must not undo Show original
     await page.evaluate(async () => {
-      await window.$store.dispatch('updateCommentTranslationIgnoredLanguages', ['fr'])
+      await window.$store.dispatch('updateCommentTranslationIgnoredLanguages', ['ja'])
     })
     await expect(translatedTexts).toHaveCount(offeredCount - 1)
     await expect(comment.locator(':scope > .commentTranslation .commentTranslationButton')).toBeVisible()

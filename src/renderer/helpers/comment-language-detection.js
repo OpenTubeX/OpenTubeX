@@ -1,12 +1,17 @@
-const MIN_LANGUAGE_SCORE_MARGIN = 0.3
+const MIN_LANGUAGE_SCORE_MARGIN = 0.25
 // eld calls a result unreliable below 75% of the language's average score by
 // default, which rejects most real Korean text: names and a few English words
 // keep it well below that average. The margin against the target language
 // still keeps ambiguous text button-free.
 const MIN_RELIABILITY_RATIO = 0.5
-// Titles whose readable and unreadable scores are this close, such as German
-// detected as Danish, keep their original text.
-const MIN_UNREADABLE_SCORE_MARGIN = 0.1
+// Text that scores this close in a language the user reads, such as German
+// detected as Danish, counts as readable: titles keep their original text, and
+// text in an ignored language is not offered a translation.
+const MIN_READABLE_SCORE_MARGIN = 0.1
+// A likely language this close to the detected one wins. Short text in the
+// likely language is then detected right far more often, while text in
+// another language is rarely mistaken for it.
+const MIN_LIKELY_LANGUAGE_SCORE_MARGIN = 0.05
 
 const CJK_CHARACTERS = String.raw`\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Hangul}\u3000-\u303F\uFF00-\uFFEF`
 /**
@@ -45,7 +50,7 @@ function getDetectedText(text) {
 // English comment doesn't offer a translation.
 const MIN_NON_LATIN_LETTERS = 12
 
-// Languages included in eld's extrasmall (XS60) detector. Keeping the list
+// Languages included in eld's medium (M60) detector. Keeping the list
 // here lets Settings offer only languages that comment detection can identify.
 export const COMMENT_TRANSLATION_LANGUAGE_CODES = Object.freeze([
   'am', 'ar', 'az', 'be', 'bg', 'bn', 'ca', 'cs', 'da', 'de',
@@ -98,7 +103,7 @@ export function detectUnreadableText(detector, text, readableLanguages) {
 
   const scores = result.getScores()
   const bestReadableScore = Math.max(0, ...[...readable].map(language => scores[language] ?? 0))
-  return scores[result.language] - bestReadableScore >= MIN_UNREADABLE_SCORE_MARGIN
+  return scores[result.language] - bestReadableScore >= MIN_READABLE_SCORE_MARGIN
 }
 
 /**
@@ -138,7 +143,10 @@ export function detectCommentTranslationAvailability(
     }
 
     const scores = result.getScores()
-    return scores[result.language] - (scores[normalizedTarget] ?? 0) >= MIN_LANGUAGE_SCORE_MARGIN
+    const score = scores[result.language]
+    return score - (scores[normalizedTarget] ?? 0) >= MIN_LANGUAGE_SCORE_MARGIN &&
+      // Short text in an ignored language often scores almost as high in a related one
+      [...normalizedIgnoredLanguages].every(language => score - (scores[language] ?? 0) >= MIN_READABLE_SCORE_MARGIN)
   }
 
   const detectedText = getDetectedText(text)
@@ -166,18 +174,34 @@ export function detectCommentTranslationAvailability(
  * text whose Latin words are only labels, names and links.
  * @param {import('eld')} detector
  * @param {string} text
+ * @param {string} [likelyLanguage] the language the text is probably in, such as the spoken language of the video it is about
  * @returns {string} an eld language code, or an empty string when there are no words
  */
-export function detectTextLanguage(detector, text) {
+export function detectTextLanguage(detector, text, likelyLanguage) {
   const detectedText = getDetectedText(text)
   if (!detectedText.trim()) return ''
 
   const nonLatinText = detectedText.replaceAll(LATIN_WORD_PATTERN, ' ')
   if (nonLatinText !== detectedText && (nonLatinText.match(NON_LATIN_LETTER_PATTERN)?.length ?? 0) >= MIN_NON_LATIN_LETTERS) {
     const result = detector.detect(nonLatinText)
-    if (result.language && result.isReliable(MIN_RELIABILITY_RATIO)) return result.language
+    if (result.language && result.isReliable(MIN_RELIABILITY_RATIO)) return preferLikelyLanguage(result, likelyLanguage)
   }
-  return detector.detect(detectedText).language || ''
+  return preferLikelyLanguage(detector.detect(detectedText), likelyLanguage)
+}
+
+/**
+ * Short text often scores almost as high in a related language, such as
+ * German in Finnish or Danish, which the likely language settles.
+ * @param {ReturnType<import('eld')['detect']>} result
+ * @param {string} [likelyLanguage]
+ * @returns {string}
+ */
+function preferLikelyLanguage(result, likelyLanguage) {
+  const likely = normalizeCommentTranslationLanguageCode(likelyLanguage)
+  if (!result.language || !COMMENT_TRANSLATION_LANGUAGE_CODE_SET.has(likely) || likely === result.language) return result.language || ''
+
+  const scores = result.getScores()
+  return scores[result.language] - (scores[likely] ?? 0) < MIN_LIKELY_LANGUAGE_SCORE_MARGIN ? likely : result.language
 }
 
 // The scripts each language is written in, apart from Latin, which every

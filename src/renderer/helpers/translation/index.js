@@ -16,10 +16,11 @@ function getService() {
  * @param {string[]} lines
  * @param {string} targetLanguage
  * @param {string} [sourceLanguage] detected from the lines when missing
+ * @param {string | null} [likelyLanguage] the language the lines are probably in, which settles ambiguous detections
  * @returns {Promise<string[]>}
  */
-async function translateLinesOnDevice(lines, targetLanguage, sourceLanguage) {
-  const language = sourceLanguage || await detectTextLanguage(lines.join('\n'))
+async function translateLinesOnDevice(lines, targetLanguage, sourceLanguage, likelyLanguage) {
+  const language = sourceLanguage || await detectTextLanguage(lines.join('\n'), likelyLanguage)
   // Loaded on demand, as most sessions never translate on the device.
   const { translateOnDevice } = await import('./deviceTranslation')
   return await translateOnDevice(lines, language, targetLanguage)
@@ -31,12 +32,13 @@ async function translateLinesOnDevice(lines, targetLanguage, sourceLanguage) {
  * @param {string} targetLanguage
  * @param {object} [options]
  * @param {string} [options.sourceLanguage] detected when missing, and by YouTube's service always
+ * @param {string | null} [options.likelyLanguage] the language the text is probably in, such as the spoken language of its video, which settles ambiguous detections
  * @param {'youtube' | 'device'} [options.service] the service to use, such as for all the lines of a caption track; the selected one by default
  * @returns {Promise<string>} the translated lines
  */
-export async function translateLines(text, targetLanguage, { sourceLanguage, service = getService() } = {}) {
+export async function translateLines(text, targetLanguage, { sourceLanguage, likelyLanguage, service = getService() } = {}) {
   if (service === 'device') {
-    return (await translateLinesOnDevice(text.split('\n'), targetLanguage, sourceLanguage)).join('\n')
+    return (await translateLinesOnDevice(text.split('\n'), targetLanguage, sourceLanguage, likelyLanguage)).join('\n')
   }
   const { translateLines: translateWithYouTube } = await import('../api/local')
   return await translateWithYouTube(text, targetLanguage)
@@ -46,21 +48,25 @@ export async function translateLines(text, targetLanguage, { sourceLanguage, ser
  * Translates a description or post, keeping its blank lines and links.
  * @param {string} text
  * @param {string} targetLanguage
+ * @param {object} [options]
+ * @param {string | null} [options.likelyLanguage] the language the text is probably in, such as the spoken language of its video
  * @returns {Promise<string>} plain text
  */
-export async function translateDescriptionText(text, targetLanguage) {
-  return await translateTextKeepingLayout(text, lines => translateLines(lines, targetLanguage))
+export async function translateDescriptionText(text, targetLanguage, { likelyLanguage } = {}) {
+  return await translateTextKeepingLayout(text, lines => translateLines(lines, targetLanguage, { likelyLanguage }))
 }
 
 /**
  * Translates a comment into escaped, autolinked HTML for the comment renderer.
  * @param {string} text
  * @param {string} targetLanguage
+ * @param {object} [options]
+ * @param {string | null} [options.likelyLanguage] the language the comment is probably in, such as the spoken language of its video
  * @returns {Promise<string>}
  */
-export async function translateCommentText(text, targetLanguage) {
+export async function translateCommentText(text, targetLanguage, { likelyLanguage } = {}) {
   if (getService() === 'device') {
-    return formatCommentTranslation(await translateDescriptionText(text, targetLanguage))
+    return formatCommentTranslation(await translateDescriptionText(text, targetLanguage, { likelyLanguage }))
   }
   const { translateCommentText: translateWithYouTube } = await import('../api/local')
   return await translateWithYouTube(text, targetLanguage)
@@ -87,17 +93,18 @@ export async function translateOwnChatMessage(text, targetLanguage, { sourceLang
  * @param {string} targetLanguage
  * @param {object} [options]
  * @param {string} [options.sourceLanguage] the language of every message, such as of one's own message; otherwise detected per message
+ * @param {string | null} [options.likelyLanguage] the language the messages are probably in, such as the stream's, which settles ambiguous detections
  * @param {string[]} [options.skippedLanguages] languages to leave untranslated, such as ones the user reads
  * @param {'youtube' | 'device'} [options.service] the service that the user chose when asking, the selected one by default
  * @param {() => boolean} [options.mayTranslate] checked right before each request, such as whether automatic translation is still on
  * @returns {Promise<(string | null | Error)[]>} each translation, null for messages in the target or a
  *   skipped language, or without words, such as only emotes, and the error of failed translations
  */
-export async function translateChatMessages(texts, targetLanguage, { sourceLanguage, skippedLanguages = [], service = getService(), mayTranslate = () => true } = {}) {
+export async function translateChatMessages(texts, targetLanguage, { sourceLanguage, likelyLanguage, skippedLanguages = [], service = getService(), mayTranslate = () => true } = {}) {
   const flattened = texts.map(text => text.replaceAll(/\s+/g, ' ').trim())
   const languages = sourceLanguage
     ? flattened.map(() => sourceLanguage)
-    : await Promise.all(flattened.map(text => detectTextLanguage(text)))
+    : await Promise.all(flattened.map(text => detectTextLanguage(text, likelyLanguage)))
 
   // Messages are grouped by the model language, as each script of Chinese has
   // its own models, while ignored languages are detection codes, which cover both.
