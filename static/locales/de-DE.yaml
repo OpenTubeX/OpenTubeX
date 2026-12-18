@@ -1796,7 +1796,7 @@ Settings:
     Clear Watch Statistics Confirmation: Alle Wiedergabestatistiken löschen?
     Watch Statistics Effect: Tägliche Wiedergabezeiten werden gelöscht. Der Wiedergabeverlauf bleibt erhalten.
     Recommendation Data: Empfehlungsdaten
-    Recommendation Data Description: Videos, die dir gezeigt wurden und die du geöffnet, angesehen, mit „Mag ich“ bewertet oder als „Kein Interesse“ markiert hast. Die Startseite ordnet ihre Empfehlungen danach.
+    Recommendation Data Description: Videos, die dir gezeigt wurden oder die du geöffnet, angesehen, mit „Mag ich“ bewertet oder als „Kein Interesse“ markiert hast. Die Startseite ordnet ihre Empfehlungen danach.
     Reset Recommendations Confirmation: Deine Empfehlungen zurücksetzen?
     Reset Recommendations Effect: Die Empfehlungen vergessen, was sie aus diesen Videos und deinem Feedback gelernt haben. Der Wiedergabeverlauf bleibt erhalten.
     Search History: Suchverlauf
