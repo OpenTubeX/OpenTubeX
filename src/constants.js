@@ -27,6 +27,7 @@ const IpcChannels = {
   RELAUNCH_REQUEST: 'relaunch-request',
   CONFIRM_RESTART: 'confirm-restart',
   SET_TITLE_BAR_OVERLAY: 'set-title-bar-overlay',
+  SET_WINDOW_BUTTONS_HIDDEN: 'set-window-buttons-hidden',
   APPLY_PROFILE_SETTINGS: 'apply-profile-settings',
   TITLE_BAR_MIDDLE_CLICK: 'title-bar-middle-click',
   WINDOW_CONTROLS_GET: 'window-controls-get',

@@ -1539,8 +1539,6 @@ Settings:
     Subscriptions And Profiles Effect: Všetky odbery a ďalšie profily sa natrvalo odstránia. Vymažú sa aj údaje vo vyrovnávacej pamäti kanálov.
     Playlists Description: Uchováva názvy a opisy zoznamov videí a uložené videá.
     Playlists Effect: Každý zoznam videí aj jeho uložené videá sa natrvalo odstránia. Stiahnuté mediálne súbory zostanú zachované.
-    Settings And Sessions: Nastavenia, relácie kariet a pripomienky
-    Settings And Sessions Description: "Nastavenia aplikácie, obnoviteľné karty a pripomienky živých prenosov. Ak ich chcete skontrolovať alebo zálohovať, otvorte priečinok profilu."
     Cleanup Complete: Čistenie úložiska bolo dokončené
     Cleanup Failed: Čistenie úložiska zlyhalo
     Channel Index: Uložené kanály
@@ -1550,6 +1548,23 @@ Settings:
     Channel Index Effect: Stránky kanálov sa už nebudú otvárať offline a paleta príkazov nenájde videá z vašich odberov, kým nebudú znova uložené. Vaše odbery sa nezmenia.
     Comment Pins: Pripnuté komentáre
     Comment Pins Description: Komentáre, ktoré ste pripli k videám a príspevkom.
+    Managed Download Tools Hint: yt-dlp, FFmpeg a FFprobe, ktoré OpenTubeX stiahol na sťahovanie a prehrávanie cez yt-dlp.
+    Language Models: Jazykové modely
+    Language Models Description: Modely, ktoré v tomto zariadení prekladajú komentáre a ďalší text, a jadro, ktoré ich spúšťa.
+    Manage Language Models: Spravovať jazykové modely
+    Delete Language Models: Odstrániť jazykové modely
+    Delete Language Models Confirmation: Odstrániť všetky stiahnuté jazykové modely?
+    Delete Language Models Effect: Preklad v zariadení znova stiahne modely jazyka, keď z neho budete nabudúce prekladať.
+    Recommendation Data: Údaje odporúčaní
+    Recommendation Data Description: Videá, ktoré sa vám zobrazili alebo ktoré ste otvorili, pozreli, označili ako Páči sa mi alebo Nemám záujem a podľa ktorých domovská stránka zoraďuje svoje odporúčania.
+    Reset Recommendations Confirmation: Obnoviť vaše odporúčania?
+    Reset Recommendations Effect: Odporúčania zabudnú, čo sa naučili z týchto videí a vašej spätnej väzby. História pozerania zostane zachovaná.
+    Settings Data: Nastavenia a údaje účtu
+    Settings Data Description: Nastavenia aplikácie, vlastné motívy, stav synchronizačného servera a hodnotenia Páči sa mi a Nepáči sa mi aj hlasy v anketách, ktoré ste tu udelili. Ak ich chcete skontrolovať alebo zálohovať, otvorte priečinok profilu.
+    Tab Sessions: Relácie kariet
+    Tab Sessions Description: Otvorené karty, ktoré OpenTubeX obnoví pri ďalšom spustení, a nedávno zavreté karty, ktoré môžete znova otvoriť.
+    Live Reminders: Pripomienky živých prenosov
+    Live Reminders Description: Naplánované živé prenosy a premiéry, na ktoré ste chceli byť upozornení.
   Subscription Settings:
     Advanced: Rozšírené
     Pin Header While Scrolling: "Pripnúť hlavičku stránky pri posúvaní"

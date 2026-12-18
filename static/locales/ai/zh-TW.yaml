@@ -1539,8 +1539,6 @@ Settings:
     Subscriptions And Profiles Effect: 所有訂閱和其他設定檔都將永久刪除，動態快取資料也會一併清除。
     Playlists Description: 儲存播放清單名稱、說明和已儲存的影片。
     Playlists Effect: 每個播放清單及其中儲存的影片清單都將永久刪除。已下載的媒體檔案會保留。
-    Settings And Sessions: 設定、分頁工作階段和提醒
-    Settings And Sessions Description: "應用程式偏好設定、可還原的分頁和直播提醒。請開啟設定檔資料夾以檢查或備份它們。"
     Cleanup Complete: 儲存空間清理完成
     Cleanup Failed: 儲存空間清理失敗
     Channel Index: 已儲存的頻道
@@ -1550,6 +1548,23 @@ Settings:
     Channel Index Effect: 頻道頁面將無法再離線開啟，命令選擇區在這些影片重新儲存之前也找不到你訂閱的影片。你的訂閱不會變更。
     Comment Pins: 已置頂的留言
     Comment Pins Description: 你在影片和貼文中置頂的留言。
+    Managed Download Tools Hint: OpenTubeX 為下載和 yt-dlp 播放而下載的 yt-dlp、FFmpeg 和 FFprobe。
+    Language Models: 語言模型
+    Language Models Description: 在這部裝置上翻譯留言和其他文字的模型，以及執行這些模型的引擎。
+    Manage Language Models: 管理語言模型
+    Delete Language Models: 刪除語言模型
+    Delete Language Models Confirmation: 要刪除所有已下載的語言模型嗎？
+    Delete Language Models Effect: 下次翻譯某種語言時，裝置端翻譯會重新下載該語言的模型。
+    Recommendation Data: 推薦資料
+    Recommendation Data Description: 曾向你顯示，或你開啟、觀看、喜歡、標示為「不感興趣」的影片，首頁會用它們為推薦內容排序。
+    Reset Recommendations Confirmation: 要重設你的推薦嗎？
+    Reset Recommendations Effect: 推薦會忘記從這些影片和你的意見回饋中學到的內容。觀看記錄會保留。
+    Settings Data: 設定和帳戶資料
+    Settings Data Description: 應用程式偏好設定、自訂主題、同步伺服器狀態，以及你在這裡做出的喜歡、不喜歡和投票。請開啟設定檔資料夾以檢查或備份它們。
+    Tab Sessions: 分頁工作階段
+    Tab Sessions Description: OpenTubeX 會在下次啟動時還原的已開啟分頁，以及你可以重新開啟的最近關閉分頁。
+    Live Reminders: 直播提醒
+    Live Reminders Description: 你要求接收通知的已排定直播和首映。
   Subscription Settings:
     Advanced: 進階
     Pin Header While Scrolling: "捲動時固定頁面標題列"

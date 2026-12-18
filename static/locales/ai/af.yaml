@@ -1768,8 +1768,6 @@ Settings:
     Subscriptions And Profiles Effect: Alle intekeninge en ekstra profiele sal permanent geskrap word. Voerkasdata sal ook gewis word.
     Playlists Description: Stoor afspeellysname, beskrywings en gestoorde video’s.
     Playlists Effect: Elke afspeellys en sy lys gestoorde video’s sal permanent geskrap word. Afgelaaide medialêers sal bly.
-    Settings And Sessions: Instellings, oortjiesessies en herinneringe
-    Settings And Sessions Description: "Toepvoorkeure, herstelbare oortjies en herinneringe vir regstreekse uitsendings. Maak die profielgids oop om hulle te ondersoek of te rugsteun."
     Cleanup Complete: Bergingsopruiming voltooi
     Cleanup Failed: Bergingsopruiming het misluk
     Channel Index: Gestoorde kanale
@@ -1779,6 +1777,23 @@ Settings:
     Channel Index Effect: Kanaalblaaie kan nie meer vanlyn oopgemaak word nie, en die opdragpalet sal die video’s van u intekeninge nie vind voordat hulle weer gestoor is nie. U intekeninge sal nie verander word nie.
     Comment Pins: Vasgespelde kommentaar
     Comment Pins Description: Kommentaar wat jy op video's en plasings vasgespeld het.
+    Managed Download Tools Hint: Die yt-dlp, FFmpeg en FFprobe wat OpenTubeX vir aflaaie en afspeel met yt-dlp afgelaai het.
+    Language Models: Taalmodelle
+    Language Models Description: Modelle wat kommentaar en ander teks op hierdie toestel vertaal, en die enjin wat hulle laat loop.
+    Manage Language Models: Bestuur taalmodelle
+    Delete Language Models: Skrap taalmodelle
+    Delete Language Models Confirmation: Skrap alle afgelaaide taalmodelle?
+    Delete Language Models Effect: Vertaling op die toestel laai 'n taal se modelle weer af die volgende keer dat u dit vertaal.
+    Recommendation Data: Aanbevelingsdata
+    Recommendation Data Description: Video's wat aan u gewys is, of wat u oopgemaak, gekyk, van gehou of as nie geïnteresseerd nie gemerk het, wat die tuisblad gebruik om sy aanbevelings te rangskik.
+    Reset Recommendations Confirmation: Stel u aanbevelings terug?
+    Reset Recommendations Effect: Aanbevelings vergeet wat hulle uit hierdie video's en u terugvoer geleer het. Kykgeskiedenis sal bly.
+    Settings Data: Instellings en rekeningdata
+    Settings Data Description: Toepvoorkeure, pasgemaakte temas, die sinkroniseringsbediener se status, en die hou-van's, hou-nie-van's en peilingstemme wat u hier gegee het. Maak die profielgids oop om hulle te ondersoek of te rugsteun.
+    Tab Sessions: Oortjiesessies
+    Tab Sessions Description: Die oop oortjies wat OpenTubeX by die volgende begin herstel, en die onlangs geslote oortjies wat u weer kan oopmaak.
+    Live Reminders: Herinneringe vir regstreekse uitsendings
+    Live Reminders Description: Geskeduleerde regstreekse uitsendings en premières waaroor u in kennis gestel wou word.
   Subscription Settings:
     Advanced: Gevorderd
     Pin Header While Scrolling: "Speld bladsykop vas tydens blaai"

@@ -1539,8 +1539,6 @@ Settings:
     Subscriptions And Profiles Effect: Alla prenumerationer och extra profiler tas bort permanent. Cachedata för flöden rensas också.
     Playlists Description: Lagrar spellistenamn, beskrivningar och sparade videor.
     Playlists Effect: Alla spellistor och deras listor över sparade videor tas bort permanent. Nedladdade mediefiler behålls.
-    Settings And Sessions: Inställningar, fliksessioner och påminnelser
-    Settings And Sessions Description: "Appinställningar, flikar som kan återställas och påminnelser om liveströmmar. Öppna profilmappen för att granska eller säkerhetskopiera dem."
     Cleanup Complete: Lagringsrensningen är klar
     Cleanup Failed: Lagringsrensningen misslyckades
     Channel Index: Sparade kanaler
@@ -1550,6 +1548,23 @@ Settings:
     Channel Index Effect: Kanalsidor kan inte längre öppnas offline, och kommandopaletten hittar inte videorna från dina prenumerationer förrän de har sparats igen. Dina prenumerationer ändras inte.
     Comment Pins: Fästa kommentarer
     Comment Pins Description: Kommentarer som du har fäst på videor och inlägg.
+    Managed Download Tools Hint: yt-dlp, FFmpeg och FFprobe som OpenTubeX har laddat ned för nedladdningar och uppspelning med yt-dlp.
+    Language Models: Språkmodeller
+    Language Models Description: Modeller som översätter kommentarer och annan text på den här enheten, och motorn som kör dem.
+    Manage Language Models: Hantera språkmodeller
+    Delete Language Models: Ta bort språkmodeller
+    Delete Language Models Confirmation: Vill du ta bort alla nedladdade språkmodeller?
+    Delete Language Models Effect: Översättning på enheten laddar ned modellerna för ett språk igen nästa gång du översätter det.
+    Recommendation Data: Rekommendationsdata
+    Recommendation Data Description: Videor som har visats för dig eller som du har öppnat, tittat på, gillat eller markerat som inte intressanta, och som startsidan använder för att rangordna sina rekommendationer.
+    Reset Recommendations Confirmation: Vill du återställa dina rekommendationer?
+    Reset Recommendations Effect: Rekommendationerna glömmer det de har lärt sig av dessa videor och din feedback. Visningshistoriken finns kvar.
+    Settings Data: Inställningar och kontodata
+    Settings Data Description: Appinställningar, egna teman, synkroniseringsserverns tillstånd och de gilla- och ogilla-markeringar och röster i omröstningar som du har gjort här. Öppna profilmappen för att granska eller säkerhetskopiera dem.
+    Tab Sessions: Fliksessioner
+    Tab Sessions Description: De öppna flikar som OpenTubeX återställer vid nästa start, och de nyligen stängda som du kan öppna igen.
+    Live Reminders: Påminnelser om direktsändningar
+    Live Reminders Description: Schemalagda direktsändningar och premiärer som du har bett om att få aviseringar om.
   Subscription Settings:
     Advanced: Avancerat
     Pin Header While Scrolling: "Fäst sidhuvudet vid rullning"

@@ -1539,8 +1539,6 @@ Settings:
     Subscriptions And Profiles Effect: Kaikki tilaukset ja lisäprofiilit poistetaan pysyvästi. Myös syötteen välimuisti tyhjennetään.
     Playlists Description: Tallentaa soittolistojen nimet, kuvaukset ja tallennetut videot.
     Playlists Effect: Kaikki soittolistat ja niiden tallennettujen videoiden luettelot poistetaan pysyvästi. Ladatut mediatiedostot säilyvät.
-    Settings And Sessions: Asetukset, välilehti-istunnot ja muistutukset
-    Settings And Sessions Description: "Sovellusasetukset, palautettavat välilehdet ja suorien lähetysten muistutukset. Avaa profiilikansio tarkastellaksesi tai varmuuskopioidaksesi niitä."
     Cleanup Complete: Tallennustilan siivous valmistui
     Cleanup Failed: Tallennustilan siivous epäonnistui
     Channel Index: Tallennetut kanavat
@@ -1550,6 +1548,23 @@ Settings:
     Channel Index Effect: Kanavasivuja ei voi enää avata ilman verkkoyhteyttä, eikä komentopaletti löydä tilaustesi videoita ennen kuin ne on tallennettu uudelleen. Tilauksiasi ei muuteta.
     Comment Pins: Kiinnitetyt kommentit
     Comment Pins Description: Videoihin ja julkaisuihin kiinnittämäsi kommentit.
+    Managed Download Tools Hint: yt-dlp, FFmpeg ja FFprobe, jotka OpenTubeX latasi latauksia ja yt-dlp-toistoa varten.
+    Language Models: Kielimallit
+    Language Models Description: Mallit, jotka kääntävät kommentteja ja muuta tekstiä tällä laitteella, sekä moottori, joka suorittaa ne.
+    Manage Language Models: Hallitse kielimalleja
+    Delete Language Models: Poista kielimallit
+    Delete Language Models Confirmation: Poistetaanko kaikki ladatut kielimallit?
+    Delete Language Models Effect: Laitteella tapahtuva käännös lataa kielen mallit uudelleen, kun seuraavan kerran käännät sitä kieltä.
+    Recommendation Data: Suositustiedot
+    Recommendation Data Description: Videot, jotka sinulle näytettiin tai jotka avasit, katsoit, joista tykkäsit tai jotka merkitsit kohdalla Ei kiinnosta. Etusivu käyttää niitä suositustensa järjestämiseen.
+    Reset Recommendations Confirmation: Nollataanko suosituksesi?
+    Reset Recommendations Effect: Suositukset unohtavat, mitä ne oppivat näistä videoista ja palautteestasi. Katseluhistoria säilyy.
+    Settings Data: Asetukset ja tilitiedot
+    Settings Data Description: Sovellusasetukset, mukautetut teemat, synkronointipalvelimen tila sekä täällä antamasi tykkäykset, ei-tykkäykset ja äänet kyselyissä. Avaa profiilikansio tarkastellaksesi tai varmuuskopioidaksesi niitä.
+    Tab Sessions: Välilehti-istunnot
+    Tab Sessions Description: Avoimet välilehdet, jotka OpenTubeX palauttaa seuraavalla käynnistyskerralla, sekä viimeksi suljetut, jotka voit avata uudelleen.
+    Live Reminders: Suorien lähetysten muistutukset
+    Live Reminders Description: Ajastetut suorat lähetykset ja ensilähetykset, joista pyysit ilmoituksen.
   Subscription Settings:
     Advanced: Lisäasetukset
     Pin Header While Scrolling: "Kiinnitä sivun otsikkoalue vierittäessä"

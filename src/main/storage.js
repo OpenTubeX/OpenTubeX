@@ -4,6 +4,7 @@ import { lstat, readdir, rm, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 
 import { IpcChannels } from '../constants'
+import { CUSTOM_THEMES_DIRECTORY } from '../customTheme'
 import * as baseHandlers from '../datastores/handlers/base'
 import { handleTrusted } from './ipc'
 import { TabManager } from './tabs/TabManager'
@@ -38,7 +39,7 @@ const USER_DATA_FILES = {
   recommendations: sqliteFiles('recommendations'),
   playlists: sqliteFiles('playlists'),
   profiles: sqliteFiles('profiles'),
-  settings: [...sqliteFiles('settings'), ...sqliteFiles('sync-snapshot'), ...sqliteFiles('account-ratings')],
+  settings: [...sqliteFiles('settings'), ...sqliteFiles('sync-snapshot'), ...sqliteFiles('account-ratings'), CUSTOM_THEMES_DIRECTORY],
   tabSessions: [...sqliteFiles('tab-session'), 'closed-windows.json'],
   liveReminders: sqliteFiles('live-reminders'),
   // The earlier single file is removed once the cache loads.
@@ -51,6 +52,7 @@ const BROWSER_CACHE_ENTRIES = [
   'DawnWebGPUCache',
   'Dictionaries',
   'GPUCache',
+  'GPUPersistentCache',
   'GrShaderCache',
   'Safe Browsing',
   'Service Worker',
@@ -202,6 +204,8 @@ export async function getStorageUsage() {
     httpCache: sumEntries(entrySizes, ['Cache']),
     tabPreviews: sumEntries(entrySizes, [basename(tabPreviewStorage.directory())]),
     playerCache: sumEntries(entrySizes, ['player_cache']),
+    // The managed yt-dlp, FFmpeg and FFprobe, see src/main/ytDlpBinaries.js
+    downloadTools: sumEntries(entrySizes, ['yt-dlp']),
     browserCacheData: sumEntries(entrySizes, BROWSER_CACHE_ENTRIES),
     browserRuntimeData: sumEntries(entrySizes, BROWSER_RUNTIME_ENTRIES)
   }

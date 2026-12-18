@@ -1563,8 +1563,6 @@ Settings:
     Subscriptions And Profiles Effect: Alle abonnementer og ekstra profiler slettes permanent. Data i feedcachen ryddes også.
     Playlists Description: Gemmer navne og beskrivelser på playlister samt gemte videoer.
     Playlists Effect: Alle playlister og deres lister over gemte videoer slettes permanent. Downloadede mediefiler bevares.
-    Settings And Sessions: Indstillinger, fanesessioner og påmindelser
-    Settings And Sessions Description: "Appindstillinger, faner, der kan gendannes, og påmindelser om livestreams. Åbn profilmappen for at gennemse eller sikkerhedskopiere dem."
     Cleanup Complete: Lageroprydning er færdig
     Cleanup Failed: Lageroprydning mislykkedes
     Channel Index: Gemte kanaler
@@ -1574,6 +1572,23 @@ Settings:
     Channel Index Effect: Kanalsider kan ikke længere åbnes offline, og kommandopaletten finder ikke videoerne fra dine abonnementer, før de er gemt igen. Dine abonnementer ændres ikke.
     Comment Pins: Fastgjorte kommentarer
     Comment Pins Description: Kommentarer, du har fastgjort på videoer og opslag.
+    Managed Download Tools Hint: Den yt-dlp, FFmpeg og FFprobe, som OpenTubeX har downloadet til downloads og afspilning med yt-dlp.
+    Language Models: Sprogmodeller
+    Language Models Description: Modeller, der oversætter kommentarer og anden tekst på denne enhed, og den motor, der kører dem.
+    Manage Language Models: Administrer sprogmodeller
+    Delete Language Models: Slet sprogmodeller
+    Delete Language Models Confirmation: Slet alle downloadede sprogmodeller?
+    Delete Language Models Effect: Oversættelse på enheden downloader et sprogs modeller igen, næste gang du oversætter det.
+    Recommendation Data: Anbefalingsdata
+    Recommendation Data Description: Videoer, du er blevet vist, har åbnet, set, synes godt om eller markeret som ikke interesseret, og som startsiden bruger til at rangere sine anbefalinger.
+    Reset Recommendations Confirmation: Nulstil dine anbefalinger?
+    Reset Recommendations Effect: Anbefalingerne glemmer, hvad de har lært af disse videoer og din feedback. Visningshistorikken bevares.
+    Settings Data: Indstillinger og kontodata
+    Settings Data Description: Appindstillinger, brugerdefinerede temaer, synkroniseringsserverens tilstand samt de synes godt om- og synes ikke om-markeringer og afstemningsstemmer, du har afgivet her. Åbn profilmappen for at gennemse eller sikkerhedskopiere dem.
+    Tab Sessions: Fanesessioner
+    Tab Sessions Description: De åbne faner, som OpenTubeX gendanner ved næste start, og de senest lukkede, som du kan genåbne.
+    Live Reminders: Påmindelser om livestreams
+    Live Reminders Description: Planlagte livestreams og premierer, som du har bedt om at få besked om.
   Subscription Settings:
     Advanced: Avanceret
     Pin Header While Scrolling: "Fastgør sidehovedet under rulning"

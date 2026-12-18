@@ -55,12 +55,19 @@ export function useTitleBarOverlay(layout) {
   /** @type {Element | null} */
   let observedBar = null
   let barHeight = 32
-  let pointerOnControls = false
+  /** @type {boolean | null} */
+  let buttonsHidden = null
   /** @type {WeakSet<Animation>} */
   const awaitedAnimations = new WeakSet()
 
   function sync() {
     frame = 0
+    // macOS hides the traffic lights over a full window player.
+    const fullWindow = document.body.classList.contains('playerFullWindow')
+    if (process.platform === 'darwin' && fullWindow !== buttonsHidden) {
+      buttonsHidden = fullWindow
+      window.ftElectron.setWindowButtonsHidden(fullWindow)
+    }
     // A player entering full window covers the controls once it finishes
     // animating there.
     for (const animation of document.querySelector('.ftVideoPlayer.fullWindow')?.getAnimations() ?? []) {
@@ -77,9 +84,9 @@ export function useTitleBarOverlay(layout) {
 
     let overlay
     if (bar.matches('.ftVideoPlayer')) {
-      // The controls float over the video and show with the player's own.
-      const shown = pointerOnControls || bar.getAttribute('data-player-controls-shown') === 'true'
-      overlay = { color: TRANSPARENT, symbolColor: shown ? '#ffffff' : TRANSPARENT, height: barHeight }
+      // The full window player hides the controls like fullscreen. Windows
+      // can't remove them, so they turn transparent.
+      overlay = { color: TRANSPARENT, symbolColor: TRANSPARENT, height: barHeight }
     } else {
       const color = flattenColors(context, [
         getComputedStyle(document.body).backgroundColor,
@@ -112,26 +119,8 @@ export function useTitleBarOverlay(layout) {
     const app = document.querySelector('.app')
     if (app) observer.observe(app, { attributes: true, attributeFilter: ['class', 'style'] })
     if (observedBar) {
-      observer.observe(observedBar, { attributes: true, attributeFilter: ['class', 'style', 'data-player-controls-shown'] })
+      observer.observe(observedBar, { attributes: true, attributeFilter: ['class', 'style'] })
     }
-  }
-
-  /**
-   * Moving onto the window controls leaves the page, which hides the player's
-   * controls, so the window's stay shown while the pointer is on them.
-   * @param {MouseEvent} event
-   */
-  function handlePointerLeave(event) {
-    const titleBarArea = navigator.windowControlsOverlay.getTitlebarAreaRect()
-    pointerOnControls = event.clientY < titleBarArea.height &&
-      (event.clientX < titleBarArea.left || event.clientX >= titleBarArea.right)
-    scheduleSync()
-  }
-
-  function handlePointerEnter() {
-    if (!pointerOnControls) return
-    pointerOnControls = false
-    scheduleSync()
   }
 
   /** @param {TransitionEvent} event */
@@ -147,8 +136,6 @@ export function useTitleBarOverlay(layout) {
     window.addEventListener('resize', scheduleSync)
     navigator.windowControlsOverlay.addEventListener('geometrychange', scheduleSync)
     document.addEventListener('transitionend', handleTransitionEnd)
-    document.documentElement.addEventListener('mouseleave', handlePointerLeave)
-    document.documentElement.addEventListener('mouseenter', handlePointerEnter)
     scheduleSync()
   })
 
@@ -157,8 +144,6 @@ export function useTitleBarOverlay(layout) {
     window.removeEventListener('resize', scheduleSync)
     navigator.windowControlsOverlay.removeEventListener('geometrychange', scheduleSync)
     document.removeEventListener('transitionend', handleTransitionEnd)
-    document.documentElement.removeEventListener('mouseleave', handlePointerLeave)
-    document.documentElement.removeEventListener('mouseenter', handlePointerEnter)
     if (frame !== 0) cancelAnimationFrame(frame)
   })
 }

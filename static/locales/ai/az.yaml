@@ -1561,8 +1561,6 @@ Settings:
     Subscriptions And Profiles Effect: Bütün abunəliklər və əlavə profillər həmişəlik silinəcək. Lent keşi məlumatları da təmizlənəcək.
     Playlists Description: Pleylist adlarını, təsvirlərini və saxlanmış videoları saxlayır.
     Playlists Effect: Bütün pleylistlər və onlarda saxlanmış video siyahıları həmişəlik silinəcək. Endirilmiş media faylları qalacaq.
-    Settings And Sessions: Tənzimləmələr, vərəq sessiyaları və xatırlatmalar
-    Settings And Sessions Description: "Tətbiq seçimləri, bərpa edilə bilən vərəqlər və canlı yayım xatırlatmaları. Onları yoxlamaq və ya ehtiyat nüsxəsini çıxarmaq üçün profil qovluğunu açın."
     Cleanup Complete: Yaddaşın təmizlənməsi tamamlandı
     Cleanup Failed: Yaddaşın təmizlənməsi alınmadı
     Channel Index: Saxlanılmış kanallar
@@ -1572,6 +1570,23 @@ Settings:
     Channel Index Effect: Kanal səhifələri artıq oflayn açılmayacaq və əmr palitrası abunəliklərinizin videolarını yenidən saxlanılana qədər tapmayacaq. Abunəlikləriniz dəyişməyəcək.
     Comment Pins: Bərkidilmiş şərhlər
     Comment Pins Description: Videolarda və paylaşımlarda bərkitdiyiniz şərhlər.
+    Managed Download Tools Hint: OpenTubeX-in endirmələr və yt-dlp ilə oxutma üçün endirdiyi yt-dlp, FFmpeg və FFprobe.
+    Language Models: Dil modelləri
+    Language Models Description: Şərhləri və digər mətnləri bu cihazda tərcümə edən modellər və onları işlədən mühərrik.
+    Manage Language Models: Dil modellərini idarə et
+    Delete Language Models: Dil modellərini sil
+    Delete Language Models Confirmation: Bütün endirilmiş dil modelləri silinsin?
+    Delete Language Models Effect: Cihazda tərcümə bir dili növbəti dəfə tərcümə etdiyinizdə onun modellərini yenidən endirəcək.
+    Recommendation Data: Tövsiyə məlumatları
+    Recommendation Data Description: Sizə göstərilən, açdığınız, baxdığınız, bəyəndiyiniz və ya maraqlı deyil kimi işarələdiyiniz videolar. Ana səhifə tövsiyələrini sıralamaq üçün onlardan istifadə edir.
+    Reset Recommendations Confirmation: Tövsiyələriniz sıfırlansın?
+    Reset Recommendations Effect: Tövsiyələr bu videolardan və rəyinizdən öyrəndiklərini unudacaq. Baxış tarixçəsi qalacaq.
+    Settings Data: Tənzimləmələr və hesab məlumatları
+    Settings Data Description: Tətbiq seçimləri, fərdi mövzular, sinxronizasiya serverinin vəziyyəti və burada etdiyiniz bəyənmələr, bəyənməmələr və sorğu səsləri. Onları yoxlamaq və ya ehtiyat nüsxəsini çıxarmaq üçün profil qovluğunu açın.
+    Tab Sessions: Vərəq sessiyaları
+    Tab Sessions Description: OpenTubeX-in növbəti başlanğıcda bərpa etdiyi açıq vərəqlər və yenidən aça biləcəyiniz son bağlanmış vərəqlər.
+    Live Reminders: Canlı yayım xatırlatmaları
+    Live Reminders Description: Bildiriş almaq istədiyiniz planlaşdırılmış canlı yayımlar və premyeralar.
   Subscription Settings:
     Advanced: Qabaqcıl
     Pin Header While Scrolling: "Sürüşdürərkən səhifə başlığını sabitlə"

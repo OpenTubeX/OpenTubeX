@@ -1554,8 +1554,6 @@ Settings:
     Subscriptions And Profiles Effect: כל המינויים והפרופילים הנוספים יימחקו לצמיתות. גם מטמון העדכונים ינוקה.
     Playlists Description: שומר שמות ותיאורים של רשימות השמעה וסרטונים שנשמרו.
     Playlists Effect: כל רשימת השמעה ורשימת הסרטונים השמורים שלה יימחקו לצמיתות. קובצי המדיה שהורדו יישארו.
-    Settings And Sessions: הגדרות, הפעלות כרטיסיות ותזכורות
-    Settings And Sessions Description: "העדפות האפליקציה, כרטיסיות שניתנות לשחזור ותזכורות לשידורים חיים. אפשר לפתוח את תיקיית הפרופיל כדי לבדוק או לגבות אותם."
     Cleanup Complete: ניקוי האחסון הושלם
     Cleanup Failed: ניקוי האחסון נכשל
     Channel Index: ערוצים שמורים
@@ -1565,6 +1563,23 @@ Settings:
     Channel Index Effect: דפי ערוצים לא ייפתחו עוד במצב לא מקוון, ולוח הפקודות לא ימצא את הסרטונים של המינויים שלך עד שיישמרו שוב. המינויים שלך לא ישתנו.
     Comment Pins: תגובות מוצמדות
     Comment Pins Description: תגובות שהצמדת בסרטונים ובפוסטים.
+    Managed Download Tools Hint: yt-dlp, FFmpeg ו-FFprobe ש-OpenTubeX הוריד עבור הורדות והפעלה באמצעות yt-dlp.
+    Language Models: מודלי שפה
+    Language Models Description: מודלים שמתרגמים תגובות וטקסט אחר במכשיר הזה, והמנוע שמריץ אותם.
+    Manage Language Models: ניהול מודלי שפה
+    Delete Language Models: מחיקת מודלי שפה
+    Delete Language Models Confirmation: למחוק את כל מודלי השפה שהורדו?
+    Delete Language Models Effect: התרגום במכשיר יוריד שוב את המודלים של שפה בפעם הבאה שמתרגמים אותה.
+    Recommendation Data: נתוני המלצות
+    Recommendation Data Description: סרטונים שהוצגו לכם, שפתחתם, שצפיתם בהם, שעשיתם להם לייק או שסימנתם כ„לא מעניין אותי”, ושדף הבית משתמש בהם כדי לדרג את ההמלצות שלו.
+    Reset Recommendations Confirmation: לאפס את ההמלצות שלכם?
+    Reset Recommendations Effect: ההמלצות ישכחו את מה שלמדו מהסרטונים האלה ומהמשוב שלכם. היסטוריית הצפייה תישאר.
+    Settings Data: הגדרות ונתוני חשבון
+    Settings Data Description: העדפות האפליקציה, ערכות נושא מותאמות אישית, מצב שרת הסנכרון, והלייקים, הדיסלייקים וההצבעות בסקרים שביצעתם כאן. אפשר לפתוח את תיקיית הפרופיל כדי לבדוק או לגבות אותם.
+    Tab Sessions: הפעלות כרטיסיות
+    Tab Sessions Description: הכרטיסיות הפתוחות ש-OpenTubeX משחזר בהפעלה הבאה, והכרטיסיות שנסגרו לאחרונה שאפשר לפתוח מחדש.
+    Live Reminders: תזכורות לשידורים חיים
+    Live Reminders Description: שידורים חיים ובכורות מתוזמנים שביקשתם לקבל עליהם התראה.
   Subscription Settings:
     Advanced: מתקדם
     Pin Header While Scrolling: "הצמדת כותרת העמוד בזמן גלילה"

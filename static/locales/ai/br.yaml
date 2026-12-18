@@ -1539,8 +1539,6 @@ Settings:
     Subscriptions And Profiles Effect: "Dilamet e vo da viken an holl goumanantoù hag ar profiloù ouzhpenn. Skarzhet e vo ivez roadennoù krubuilh ar gwazhioù."
     Playlists Description: "Kadaviñ a ra anvioù ha deskrivadurioù ar rolloù-videoioù hag ar videoioù enrollet."
     Playlists Effect: "Dilamet e vo da viken pep roll-videoioù hag e roll videoioù enrollet. Chom a raio ar restroù media pellgarget."
-    Settings And Sessions: "Arventennoù, estezioù ivinelloù ha kounadurioù"
-    Settings And Sessions Description: "Gwellvezioù an arload, ivinelloù adlakaadus ha kounadurioù ar skignadoù war-eeun. Digerit teuliad ar profil evit o ensellet pe o gwarediñ."
     Cleanup Complete: "Echu eo naetaat ar c'hadaviñ"
     Cleanup Failed: "C'hwitet eo naetaat ar c'hadaviñ"
     Channel Index: Chadennoù enrollet
@@ -1550,6 +1548,23 @@ Settings:
     Channel Index Effect: Ne vo ket mui digoret pajennoù ar chadennoù ezlinenn, ha ne gavo ket ar paled arc'hadoù videoioù ho koumanantoù betek ma vint enrollet en-dro. Ne vo ket kemmet ho koumanantoù.
     Comment Pins: Evezhiadennoù spilhennet
     Comment Pins Description: An evezhiadennoù ho peus spilhennet war ar videoioù hag an embannadennoù.
+    Managed Download Tools Hint: Ar yt-dlp, FFmpeg ha FFprobe pellgarget gant OpenTubeX evit ar pellgargadennoù hag al lenn gant yt-dlp.
+    Language Models: Patromoù yezh
+    Language Models Description: Patromoù a dro an evezhiadennoù hag an testennoù all war ar benveg-mañ, hag al lusker a lak anezho da vont en-dro.
+    Manage Language Models: Merañ ar patromoù yezh
+    Delete Language Models: Dilemel ar patromoù yezh
+    Delete Language Models Confirmation: Dilemel an holl batromoù yezh pellgarget?
+    Delete Language Models Effect: An treiñ war ar benveg a bellgargo adarre patromoù ur yezh ar wech all ma troot anezhi.
+    Recommendation Data: Roadennoù an erbedadennoù
+    Recommendation Data Description: Videoioù bet diskouezet deoc'h, digoret, sellet, plijet deoc'h pe merket evel « N’on ket dedennet », a vez implijet gant ar bajenn degemer evit renkañ he erbedadennoù.
+    Reset Recommendations Confirmation: Adderaouekaat hoc'h erbedadennoù?
+    Reset Recommendations Effect: An erbedadennoù a ankouaio ar pezh o deus desket diwar ar videoioù-mañ hag hoc'h alioù. Chom a raio an istor sellout.
+    Settings Data: Arventennoù ha roadennoù ar gont
+    Settings Data Description: Gwellvezioù an arload, an neuzioù personelaet, stad ar servijer goubredañ, hag ar « Plijout a ra din », « Ne blij ket din » hag ar votoù er sontadegoù ho peus graet amañ. Digerit teuliad ar profil evit o ensellet pe o gwarediñ.
+    Tab Sessions: Estezioù ivinelloù
+    Tab Sessions Description: An ivinelloù digor a vez assavet gant OpenTubeX el loc'hadenn da-heul, hag ar re serret nevez zo a c'hallit addigeriñ.
+    Live Reminders: Kounadurioù ar skignadoù war-eeun
+    Live Reminders Description: Ar skignadoù war-eeun hag ar rakskignadennoù steuniet ho peus goulennet bezañ kemennet diwar o fenn.
   Subscription Settings:
     Advanced: Araokaet
     Pin Header While Scrolling: "Spilhennañ talbenn ar bajenn en ur ruilhal"

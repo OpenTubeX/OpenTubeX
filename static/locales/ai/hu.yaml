@@ -1539,8 +1539,6 @@ Settings:
     Subscriptions And Profiles Effect: Minden feliratkozás és további profil véglegesen törlődik. A hírfolyam gyorsítótárának adatai is törlődnek.
     Playlists Description: A lejátszási listák nevét, leírását és mentett videóit tárolja.
     Playlists Effect: Minden lejátszási lista és a bennük mentett videók listája véglegesen törlődik. A letöltött médiafájlok megmaradnak.
-    Settings And Sessions: Beállítások, lapmunkamenetek és emlékeztetők
-    Settings And Sessions Description: "Alkalmazásbeállítások, visszaállítható lapok és élő közvetítések emlékeztetői. Ellenőrzésükhöz vagy biztonsági mentésükhöz nyissa meg a profilmappát."
     Cleanup Complete: Tárhelytisztítás befejezve
     Cleanup Failed: A tárhelytisztítás sikertelen
     Channel Index: Mentett csatornák
@@ -1550,6 +1548,23 @@ Settings:
     Channel Index Effect: A csatornaoldalak többé nem nyílnak meg offline, és a parancspaletta nem találja meg a feliratkozásaid videóit, amíg újra nem lesznek mentve. A feliratkozásaid nem változnak.
     Comment Pins: Kitűzött hozzászólások
     Comment Pins Description: A videókhoz és bejegyzésekhez kitűzött hozzászólásaid.
+    Managed Download Tools Hint: Az a yt-dlp, FFmpeg és FFprobe, amelyet az OpenTubeX a letöltésekhez és a yt-dlp-s lejátszáshoz töltött le.
+    Language Models: Nyelvi modellek
+    Language Models Description: Modellek, amelyek ezen az eszközön fordítják le a hozzászólásokat és más szövegeket, valamint az őket futtató motor.
+    Manage Language Models: Nyelvi modellek kezelése
+    Delete Language Models: Nyelvi modellek törlése
+    Delete Language Models Confirmation: Törlöd az összes letöltött nyelvi modellt?
+    Delete Language Models Effect: Az eszközön futó fordítás a következő alkalommal, amikor egy nyelvet fordítasz, újra letölti annak a modelljeit.
+    Recommendation Data: Ajánlási adatok
+    Recommendation Data Description: Azok a videók, amelyeket megjelenítettek neked, megnyitottál, megnéztél, kedveltél vagy Nem érdekel jelöléssel láttál el, és amelyek alapján a kezdőlap rangsorolja az ajánlásait.
+    Reset Recommendations Confirmation: Alaphelyzetbe állítod az ajánlásaidat?
+    Reset Recommendations Effect: Az ajánlások elfelejtik, amit ezekből a videókból és a visszajelzéseidből tanultak. A megtekintési előzmények megmaradnak.
+    Settings Data: Beállítások és fiókadatok
+    Settings Data Description: Alkalmazásbeállítások, egyéni témák, a szinkronizálási szerver állapota, valamint az itt leadott kedvelések, nemtetszések és szavazatok. Ellenőrzésükhöz vagy biztonsági mentésükhöz nyisd meg a profilmappát.
+    Tab Sessions: Lapmunkamenetek
+    Tab Sessions Description: A megnyitott lapok, amelyeket az OpenTubeX a következő indításkor visszaállít, és a nemrég bezártak, amelyeket újra megnyithatsz.
+    Live Reminders: Élő közvetítések emlékeztetői
+    Live Reminders Description: Ütemezett élő közvetítések és premierek, amelyekről értesítést kértél.
   Subscription Settings:
     Advanced: Speciális
     Pin Header While Scrolling: "Oldalfejléc rögzítése görgetéskor"

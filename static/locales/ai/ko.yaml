@@ -1734,8 +1734,6 @@ Settings:
     Subscriptions And Profiles Effect: 모든 구독과 추가 프로필이 영구적으로 삭제됩니다. 피드 캐시 데이터도 지워집니다.
     Playlists Description: 재생목록 이름, 설명 및 저장된 동영상을 보관합니다.
     Playlists Effect: 모든 재생목록과 저장된 동영상 목록이 영구적으로 삭제됩니다. 다운로드한 미디어 파일은 유지됩니다.
-    Settings And Sessions: 설정, 탭 세션 및 알림
-    Settings And Sessions Description: "앱 설정, 복원 가능한 탭 및 실시간 스트림 알림입니다. 확인하거나 백업하려면 프로필 디렉터리를 여세요."
     Cleanup Complete: 저장 공간 정리를 마쳤습니다
     Cleanup Failed: 저장 공간 정리에 실패했습니다
     Channel Index: 저장된 채널
@@ -1745,6 +1743,23 @@ Settings:
     Channel Index Effect: 채널 페이지를 더 이상 오프라인으로 열 수 없으며, 다시 저장될 때까지 명령 팔레트에서 구독 채널의 동영상을 찾을 수 없습니다. 구독은 변경되지 않습니다.
     Comment Pins: 고정한 댓글
     Comment Pins Description: 동영상과 게시물에서 고정한 댓글입니다.
+    Managed Download Tools Hint: OpenTubeX가 다운로드와 yt-dlp 재생을 위해 다운로드한 yt-dlp, FFmpeg, FFprobe입니다.
+    Language Models: 언어 모델
+    Language Models Description: 이 기기에서 댓글과 기타 텍스트를 번역하는 모델과 이를 실행하는 엔진입니다.
+    Manage Language Models: 언어 모델 관리
+    Delete Language Models: 언어 모델 삭제
+    Delete Language Models Confirmation: 다운로드한 언어 모델을 모두 삭제하시겠습니까?
+    Delete Language Models Effect: 기기 내 번역은 다음에 해당 언어를 번역할 때 그 언어의 모델을 다시 다운로드합니다.
+    Recommendation Data: 추천 데이터
+    Recommendation Data Description: 표시되었거나 열었거나 시청했거나 좋아요를 누르거나 관심 없음으로 표시한 동영상으로, 홈 페이지가 추천 순위를 정하는 데 사용합니다.
+    Reset Recommendations Confirmation: 추천을 초기화하시겠습니까?
+    Reset Recommendations Effect: 추천이 이 동영상과 피드백에서 학습한 내용을 잊습니다. 시청 기록은 유지됩니다.
+    Settings Data: 설정 및 계정 데이터
+    Settings Data Description: 앱 설정, 사용자 지정 테마, 동기화 서버 상태, 여기서 한 좋아요, 싫어요, 설문조사 투표입니다. 확인하거나 백업하려면 프로필 디렉터리를 여세요.
+    Tab Sessions: 탭 세션
+    Tab Sessions Description: OpenTubeX가 다음 시작 시 복원하는 열린 탭과 다시 열 수 있는 최근에 닫은 탭입니다.
+    Live Reminders: 실시간 스트림 알림
+    Live Reminders Description: 알림을 요청한 예정된 실시간 스트림과 프리미어입니다.
   Subscription Settings:
     Advanced: 고급
     Pin Header While Scrolling: "스크롤할 때 페이지 헤더 고정"

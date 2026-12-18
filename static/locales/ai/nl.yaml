@@ -1554,8 +1554,6 @@ Settings:
     Subscriptions And Profiles Effect: Alle abonnementen en extra profielen worden definitief verwijderd. Ook de feedcache wordt gewist.
     Playlists Description: Bewaart namen en beschrijvingen van afspeellijsten en opgeslagen video's.
     Playlists Effect: Elke afspeellijst en de bijbehorende lijst met opgeslagen video's worden definitief verwijderd. Gedownloade mediabestanden blijven behouden.
-    Settings And Sessions: Instellingen, tabbladsessies en herinneringen
-    Settings And Sessions Description: "Appvoorkeuren, herstelbare tabbladen en herinneringen voor livestreams. Open de profielmap om ze te bekijken of er een back-up van te maken."
     Cleanup Complete: Opslag opgeschoond
     Cleanup Failed: Opschonen van opslag mislukt
     Channel Index: Opgeslagen kanalen
@@ -1565,6 +1563,23 @@ Settings:
     Channel Index Effect: Kanaalpagina's kunnen niet meer offline worden geopend en het opdrachtpalet vindt de video's van je abonnementen pas weer als ze opnieuw zijn opgeslagen. Je abonnementen worden niet gewijzigd.
     Comment Pins: Vastgezette reacties
     Comment Pins Description: Reacties die je hebt vastgezet bij video's en posts.
+    Managed Download Tools Hint: De yt-dlp, FFmpeg en FFprobe die OpenTubeX heeft gedownload voor downloads en afspelen met yt-dlp.
+    Language Models: Taalmodellen
+    Language Models Description: Modellen die opmerkingen en andere tekst op dit apparaat vertalen, en de engine die ze uitvoert.
+    Manage Language Models: Taalmodellen beheren
+    Delete Language Models: Taalmodellen verwijderen
+    Delete Language Models Confirmation: Alle gedownloade taalmodellen verwijderen?
+    Delete Language Models Effect: Vertalen op het apparaat downloadt de modellen van een taal opnieuw wanneer je die taal de volgende keer vertaalt.
+    Recommendation Data: Aanbevelingsgegevens
+    Recommendation Data Description: Video's die je te zien kreeg, opende, bekeek, leuk vond of als niet geïnteresseerd markeerde, waarmee de startpagina zijn aanbevelingen rangschikt.
+    Reset Recommendations Confirmation: Je aanbevelingen resetten?
+    Reset Recommendations Effect: Aanbevelingen vergeten wat ze van deze video's en je feedback hebben geleerd. De kijkgeschiedenis blijft behouden.
+    Settings Data: Instellingen en accountgegevens
+    Settings Data Description: Appvoorkeuren, aangepaste thema's, de status van de synchronisatieserver en de likes, dislikes en stemmen in peilingen die je hier hebt gegeven. Open de profielmap om ze te bekijken of er een back-up van te maken.
+    Tab Sessions: Tabbladsessies
+    Tab Sessions Description: De geopende tabbladen die OpenTubeX bij de volgende start herstelt, en de onlangs gesloten tabbladen die je opnieuw kunt openen.
+    Live Reminders: Herinneringen voor livestreams
+    Live Reminders Description: Geplande livestreams en premières waarvoor je een melding hebt gevraagd.
   Subscription Settings:
     Advanced: Geavanceerd
     Pin Header While Scrolling: "Paginakop vastzetten tijdens scrollen"
