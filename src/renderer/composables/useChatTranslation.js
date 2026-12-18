@@ -25,8 +25,10 @@ const AUTOMATIC_BATCH_DELAY_MS = 500
 /**
  * Translations of live chat messages, by message ID.
  * @param {() => boolean} [isActive] whether the chat shows, which automatic translations wait for
+ * @param {(() => string | null | undefined) | null} [getLikelyLanguage] the language of the stream, which most
+ *   messages are in, once it is known
  */
-export function useChatTranslation(isActive = () => true) {
+export function useChatTranslation(isActive = () => true, getLikelyLanguage = null) {
   const { locale, t } = useI18n()
 
   const enabled = computed(() => !!store.getters.getEnableLiveChatTranslations)
@@ -82,7 +84,7 @@ export function useChatTranslation(isActive = () => true) {
   /** Loaded on demand, as most chats are never translated. */
   async function translate(texts, options) {
     const { translateChatMessages } = await import('../helpers/translation/index')
-    return await translateChatMessages(texts, targetLanguage.value, options)
+    return await translateChatMessages(texts, targetLanguage.value, { ...options, likelyLanguage: getLikelyLanguage?.() })
   }
 
   /**
@@ -169,17 +171,14 @@ export function useChatTranslation(isActive = () => true) {
       const ignored = Array.isArray(savedIgnored) ? savedIgnored : []
       // Like comments, only messages that detection is confident are in another
       // language are translated automatically, as short ones are easy to mistake.
-      const [{ shouldOfferCommentTranslation }, { translateChatMessages }] = await Promise.all([
-        import('../helpers/comment-translations'),
-        import('../helpers/translation/index'),
-      ])
+      const { shouldOfferCommentTranslation } = await import('../helpers/comment-translations')
       const offered = await Promise.all(batch.map(({ text }) => shouldOfferCommentTranslation(text, targetLanguage.value, ignored)))
       // A chat that closed or a setting that changed meanwhile needs no translation, nor a download for it.
       // Nor does a batch that started under another translation service.
       if (disposed || batchGeneration !== generation || !automatic.value || store.getters.getTranslationService !== service) return
       const translatable = batch.filter((_message, index) => offered[index])
       const translated = translatable.length > 0
-        ? await translateChatMessages(translatable.map(({ text }) => text), targetLanguage.value, {
+        ? await translate(translatable.map(({ text }) => text), {
             skippedLanguages: ignored,
             service,
             automatic: true,

@@ -15,12 +15,14 @@ function getService() {
 /**
  * @param {string[]} lines
  * @param {string} targetLanguage
- * @param {string} [sourceLanguage] detected from the lines when missing
- * @param {boolean} [automatic] whether the user didn't start the translation, which then doesn't ask again for a declined download
+ * @param {object} [options]
+ * @param {string} [options.sourceLanguage] detected from the lines when missing
+ * @param {string | null} [options.likelyLanguage] the language the lines are probably in, which settles ambiguous detections
+ * @param {boolean} [options.automatic] whether the user didn't start the translation, which then doesn't ask again for a declined download
  * @returns {Promise<string[]>}
  */
-async function translateLinesOnDevice(lines, targetLanguage, sourceLanguage, automatic = false) {
-  const language = sourceLanguage || await detectTextLanguage(lines.join('\n'))
+async function translateLinesOnDevice(lines, targetLanguage, { sourceLanguage, likelyLanguage, automatic = false } = {}) {
+  const language = sourceLanguage || await detectTextLanguage(lines.join('\n'), likelyLanguage)
   // Loaded on demand, as most sessions never translate on the device.
   const { translateOnDevice } = await import('./deviceTranslation')
   return await translateOnDevice(lines, language, targetLanguage, { automatic })
@@ -32,13 +34,14 @@ async function translateLinesOnDevice(lines, targetLanguage, sourceLanguage, aut
  * @param {string} targetLanguage
  * @param {object} [options]
  * @param {string} [options.sourceLanguage] detected when missing, and by YouTube's service always
+ * @param {string | null} [options.likelyLanguage] the language the text is probably in, such as the spoken language of its video, which settles ambiguous detections
  * @param {'youtube' | 'device'} [options.service] the service to use, such as for all the lines of a caption track; the selected one by default
  * @param {boolean} [options.automatic] whether the user didn't start the translation, which then doesn't ask again for a declined download
  * @returns {Promise<string>} the translated lines
  */
-export async function translateLines(text, targetLanguage, { sourceLanguage, service = getService(), automatic = false } = {}) {
+export async function translateLines(text, targetLanguage, { sourceLanguage, likelyLanguage, service = getService(), automatic = false } = {}) {
   if (service === 'device') {
-    return (await translateLinesOnDevice(text.split('\n'), targetLanguage, sourceLanguage, automatic)).join('\n')
+    return (await translateLinesOnDevice(text.split('\n'), targetLanguage, { sourceLanguage, likelyLanguage, automatic })).join('\n')
   }
   const { translateLines: translateWithYouTube } = await import('../api/local')
   return await translateWithYouTube(text, targetLanguage)
@@ -49,11 +52,12 @@ export async function translateLines(text, targetLanguage, { sourceLanguage, ser
  * @param {string} text
  * @param {string} targetLanguage
  * @param {object} [options]
+ * @param {string | null} [options.likelyLanguage] the language the text is probably in, such as the spoken language of its video
  * @param {boolean} [options.automatic] whether the user didn't start the translation, which then doesn't ask again for a declined download
  * @returns {Promise<string>} plain text
  */
-export async function translateDescriptionText(text, targetLanguage, { automatic = false } = {}) {
-  return await translateTextKeepingLayout(text, lines => translateLines(lines, targetLanguage, { automatic }))
+export async function translateDescriptionText(text, targetLanguage, { likelyLanguage, automatic = false } = {}) {
+  return await translateTextKeepingLayout(text, lines => translateLines(lines, targetLanguage, { likelyLanguage, automatic }))
 }
 
 /**
@@ -61,12 +65,13 @@ export async function translateDescriptionText(text, targetLanguage, { automatic
  * @param {string} text
  * @param {string} targetLanguage
  * @param {object} [options]
+ * @param {string | null} [options.likelyLanguage] the language the comment is probably in, such as the spoken language of its video
  * @param {boolean} [options.automatic] whether the user didn't start the translation, which then doesn't ask again for a declined download
  * @returns {Promise<string>}
  */
-export async function translateCommentText(text, targetLanguage, { automatic = false } = {}) {
+export async function translateCommentText(text, targetLanguage, { likelyLanguage, automatic = false } = {}) {
   if (getService() === 'device') {
-    return formatCommentTranslation(await translateDescriptionText(text, targetLanguage, { automatic }))
+    return formatCommentTranslation(await translateDescriptionText(text, targetLanguage, { likelyLanguage, automatic }))
   }
   const { translateCommentText: translateWithYouTube } = await import('../api/local')
   return await translateWithYouTube(text, targetLanguage)
@@ -95,6 +100,7 @@ export async function translateOwnChatMessage(text, targetLanguage, { sourceLang
  * @param {string} targetLanguage
  * @param {object} [options]
  * @param {string} [options.sourceLanguage] the language of every message, such as of one's own message; otherwise detected per message
+ * @param {string | null} [options.likelyLanguage] the language the messages are probably in, such as the stream's, which settles ambiguous detections
  * @param {string[]} [options.skippedLanguages] languages to leave untranslated, such as ones the user reads
  * @param {'youtube' | 'device'} [options.service] the service that the user chose when asking, the selected one by default
  * @param {() => boolean} [options.mayTranslate] checked right before each request, such as whether automatic translation is still on
@@ -102,11 +108,11 @@ export async function translateOwnChatMessage(text, targetLanguage, { sourceLang
  * @returns {Promise<(string | null | Error)[]>} each translation, null for messages in the target or a
  *   skipped language, or without words, such as only emotes, and the error of failed translations
  */
-export async function translateChatMessages(texts, targetLanguage, { sourceLanguage, skippedLanguages = [], service = getService(), mayTranslate = () => true, automatic = false } = {}) {
+export async function translateChatMessages(texts, targetLanguage, { sourceLanguage, likelyLanguage, skippedLanguages = [], service = getService(), mayTranslate = () => true, automatic = false } = {}) {
   const flattened = texts.map(text => text.replaceAll(/\s+/g, ' ').trim())
   const languages = sourceLanguage
     ? flattened.map(() => sourceLanguage)
-    : await Promise.all(flattened.map(text => detectTextLanguage(text)))
+    : await Promise.all(flattened.map(text => detectTextLanguage(text, likelyLanguage)))
 
   // Messages are grouped by the model language, as each script of Chinese has
   // its own models, while ignored languages are detection codes, which cover both.
@@ -136,7 +142,7 @@ export async function translateChatMessages(texts, targetLanguage, { sourceLangu
       }
       let translated
       if (device) {
-        translated = await request(() => translateLinesOnDevice(indexes.map(index => flattened[index]), targetLanguage, modelLanguage, automatic))
+        translated = await request(() => translateLinesOnDevice(indexes.map(index => flattened[index]), targetLanguage, { sourceLanguage: modelLanguage, automatic }))
       } else {
         // YouTube's service rejects emoji and other symbols.
         indexes = indexes.filter(index => sanitizeCommentTranslationSource(flattened[index]).trim() !== '')

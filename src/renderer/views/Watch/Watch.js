@@ -137,6 +137,7 @@ import {
   getPreferredVideoTitle,
   showsOriginalText
 } from '../../helpers/original-text'
+import { likelyTextLanguageKey } from '../../helpers/comment-translations'
 import {
   convertInvidiousToLocalFormat,
   generateInvidiousDashManifestLocally,
@@ -355,6 +356,8 @@ export default defineComponent({
   },
   provide() {
     return {
+      // Comments, the description and live chat are usually in the video's spoken language
+      [likelyTextLanguageKey]: () => this.originalVideoLanguage,
       phonePanelPlayer: () => this.$refs.player?.$refs.container,
       phonePanelInlinePlayer: () => this.$refs.player?.scrollMiniPlayerActive
         ? this.$refs.player.$refs.scrollMiniPlaceholder
@@ -529,6 +532,8 @@ export default defineComponent({
        * @type {{ title: string, description: string, descriptionHtml: string, localizedTitle: string, localizedDescriptionHtml: string } | null}
        */
       videoMetadataTexts: null,
+      /** The spoken language of the video, when YouTube tells it */
+      originalVideoLanguage: null,
       videoCategory: '',
       videoTags: [],
       /** @type {import('../../helpers/video-games').LocalVideoGame[]} */
@@ -3339,6 +3344,7 @@ export default defineComponent({
       this.videoDescriptionHtml = ''
       this.videoMetadataHistory = null
       this.videoMetadataTexts = null
+      this.originalVideoLanguage = null
       this.videoCategory = ''
       this.videoTags = []
       this.videoGames = []
@@ -4346,6 +4352,8 @@ export default defineComponent({
           ? result.secondary_info.description
           : descriptionBody?.attributed_description_body_text
 
+        const originalLanguage = getOriginalVideoLanguage(result)
+        this.originalVideoLanguage = originalLanguage ?? null
         // Whether to show the original title, description and chapters instead of YouTube's translation
         let avoidTranslation = this.$store.getters.getAvoidTranslation !== 'disabled'
         if (avoidTranslation) {
@@ -4353,7 +4361,7 @@ export default defineComponent({
           const showsOriginal = showsOriginalText(
             `${originalTitle}\n${originalDescription}`,
             `${localizedTitle}\n${localizedDescription?.text ?? originalDescription}`,
-            getOriginalVideoLanguage(result)
+            originalLanguage
           )
           // Detection only runs for videos without speech captions or audio tracks that name their language
           if (showsOriginal instanceof Promise) {
@@ -4547,7 +4555,6 @@ export default defineComponent({
 
         // YouTube translates descriptions for English requests, but not into their own language,
         // so the original runs with their link titles and icons come from a request in that language
-        const originalLanguage = getOriginalVideoLanguage(result)
         const requestLanguage = getRequestLanguage(result)
         if (avoidTranslation && parsedDescription !== null && originalDescription !== parsedDescription && shortDescription &&
             originalLanguage && originalLanguage.split('-')[0] !== requestLanguage?.split('-')[0]) {

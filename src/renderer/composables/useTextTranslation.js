@@ -1,8 +1,8 @@
-import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
+import { computed, inject, onScopeDispose, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import store from '../store/index'
-import { queueAutomaticTranslation, shouldOfferCommentTranslation } from '../helpers/comment-translations'
+import { likelyTextLanguageKey, queueAutomaticTranslation, shouldOfferCommentTranslation } from '../helpers/comment-translations'
 import { normalizeYouTubeCaptionLanguageCode } from '../helpers/player/youtubeCaptionLanguages'
 import { TranslationDownloadNotConfirmedError } from '../helpers/translation/downloadConfirmation'
 import { showApiErrorToast } from '../helpers/utils'
@@ -46,6 +46,8 @@ export function useTextTranslation(getText, enabledGetter, automaticGetter) {
   const { t } = useI18n()
   const { enabled, targetLanguage, targetLanguageName, ignoredLanguages } = useTextTranslationSettings(enabledGetter)
   const automatic = computed(() => !!store.getters[automaticGetter])
+  // A video's description is usually in its spoken language
+  const getLikelyLanguage = inject(likelyTextLanguageKey, null)
 
   const available = ref(false)
   const loading = ref(false)
@@ -135,7 +137,7 @@ export function useTextTranslation(getText, enabledGetter, automaticGetter) {
     try {
       // Loaded on demand, as most pages never translate anything.
       const { translateDescriptionText } = await import('../helpers/translation/index')
-      const text = await translateDescriptionText(source, language, { automatic: automatically })
+      const text = await translateDescriptionText(source, language, { automatic: automatically, likelyLanguage: getLikelyLanguage?.() })
       translation.value = { source, language, text }
       // The text may have changed meanwhile, in which case the translation stays hidden.
       showTranslation.value = getText() === source
