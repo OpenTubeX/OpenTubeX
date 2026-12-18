@@ -89,6 +89,14 @@ export function setupCustomTitleBar(window) {
     }
   }, { ipc })
 
+  if (process.platform === 'darwin') {
+    // The full window player hides the traffic lights like fullscreen.
+    onTrusted(IpcChannels.SET_WINDOW_BUTTONS_HIDDEN, (_event, hidden) => {
+      if (window.isDestroyed()) return
+      window.setWindowButtonVisibility(hidden !== true)
+    }, { ipc })
+  }
+
   if (process.platform === 'win32') {
     // Windows treats drag regions as the title bar, so their mouse buttons
     // never reach the page. Forward middle clicks so the empty tab strip

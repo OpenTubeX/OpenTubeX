@@ -304,6 +304,14 @@ export default {
     })
   },
   /**
+   * Hides the native window buttons while a full window player covers the
+   * window, on macOS.
+   * @param {boolean} hidden
+   */
+  setWindowButtonsHidden: (hidden) => {
+    ipcRenderer.send(IpcChannels.SET_WINDOW_BUTTONS_HIDDEN, hidden === true)
+  },
+  /**
    * Middle clicks on the custom title bar that the window received instead of
    * the page, on Windows.
    * @param {(point: { x: number, y: number }) => void} handler point in CSS pixels
