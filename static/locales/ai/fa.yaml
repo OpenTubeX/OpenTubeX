@@ -343,6 +343,7 @@ Subscriptions:
       Follow Podcast: دنبال کردن {podcast}
     Latest Item: جدیدترین مورد {time}
     Inactive Notification: '{count} خوراک دنبال‌شده به مدت {period} مورد جدیدی نداشته است | {count} خوراک دنبال‌شده به مدت {period} مورد جدیدی نداشته‌اند'
+    Unsubscribe Selected Prompt: 'اشتراک {count} خوراک لغو شود؟ | اشتراک {count} خوراک لغو شود؟'
   Platforms:
     Tab: پلتفرم‌ها
     Platform: پلتفرم

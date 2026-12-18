@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: Urmărește {podcast}
     Latest Item: Cel mai nou element {time}
     Inactive Notification: 1 flux urmărit nu a mai avut elemente noi de {period} | {count} fluxuri urmărite nu au mai avut elemente noi de {period} | {count} de fluxuri urmărite nu au mai avut elemente noi de {period}
+    Unsubscribe Selected Prompt: 'Vă dezabonați de la 1 flux? | Vă dezabonați de la {count} fluxuri? | Vă dezabonați de la {count} de fluxuri?'
   Platforms:
     Tab: Platforme
     Platform: Platformă

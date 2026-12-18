@@ -336,6 +336,7 @@ Subscriptions:
       Follow Podcast: "{podcast} ஐப் பின்தொடர்"
     Latest Item: சமீபத்திய உருப்படி {time}
     Inactive Notification: '{period} புதிய உருப்படிகள் இல்லை: பின்தொடரும் 1 ஊட்டம் | {period} புதிய உருப்படிகள் இல்லை: பின்தொடரும் {count} ஊட்டங்கள்'
+    Unsubscribe Selected Prompt: '1 ஊட்டத்திலிருந்து குழுவிலகவா? | {count} ஊட்டங்களிலிருந்து குழுவிலகவா?'
   Platforms:
     Tab: தளங்கள்
     Platform: தளம்

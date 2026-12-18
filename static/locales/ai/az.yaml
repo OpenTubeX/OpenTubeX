@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: "{podcast} izlə"
     Latest Item: Ən son element {time}
     Inactive Notification: 1 izlənilən axında {period} ərzində yeni element yoxdur | {count} izlənilən axında {period} ərzində yeni element yoxdur
+    Unsubscribe Selected Prompt: '1 lentdən abunəlik ləğv edilsin? | {count} lentdən abunəlik ləğv edilsin?'
   Platforms:
     Tab: Platformalar
     Platform: Platforma

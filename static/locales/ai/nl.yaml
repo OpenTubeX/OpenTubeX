@@ -325,6 +325,7 @@ Subscriptions:
       Follow Podcast: "{podcast} volgen"
     Latest Item: Nieuwste item {time}
     Inactive Notification: 1 gevolgde feed heeft al {period} geen nieuwe items | {count} gevolgde feeds hebben al {period} geen nieuwe items
+    Unsubscribe Selected Prompt: 'Deabonneren van 1 feed? | Deabonneren van {count} feeds?'
   Platforms:
     Tab: Platforms
     Platform: Platform

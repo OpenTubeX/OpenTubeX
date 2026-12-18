@@ -108,6 +108,7 @@ import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../store/index'
+import { confirmUnsubscription } from '../../helpers/contextMenuPrompts'
 import { findFollowedChannel, followPlatformChannel, unfollowPlatformChannel } from '../../helpers/platformFeed'
 import { placePopup, snapToDevicePixels, trackPopupPlacement } from '../../helpers/popupPlacement'
 import { isRendered } from '../../helpers/rendered'
@@ -136,10 +137,15 @@ const busy = ref(false)
 
 async function toggle() {
   if (busy.value) return
+  // Like the subscribe button of YouTube channels
+  const channel = followed.value
+  if (channel && !await confirmUnsubscription(t('Channels.Unsubscribe Prompt', { channelName: channel.name }))) return
+  if (busy.value) return
   busy.value = true
   try {
-    if (followed.value) {
-      await unfollowPlatformChannel(followed.value)
+    if (channel) {
+      // Unfollowed elsewhere while the confirmation was open
+      if (followed.value) await unfollowPlatformChannel(followed.value)
     } else if (await followPlatformChannel(props.platform, props.channelId) === null) {
       showToast({ message: t('Subscriptions.Platforms.Channel Not Found'), icon: ['fas', 'circle-exclamation'] })
     }

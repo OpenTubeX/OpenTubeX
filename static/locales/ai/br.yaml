@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: Heuliañ {podcast}
     Latest Item: Elfenn nevesañ {time}
     Inactive Notification: N'eus bet elfenn nevez ebet e {count} gwazh heuliet abaoe {period} | N'eus bet elfenn nevez ebet e {count} wazh heuliet abaoe {period} | N'eus bet elfenn nevez ebet e {count} gwazh heuliet abaoe {period} | N'eus bet elfenn nevez ebet e {count} gwazh heuliet abaoe {period} | N'eus bet elfenn nevez ebet e {count} gwazh heuliet abaoe {period}
+    Unsubscribe Selected Prompt: 'Digoumanantiñ diouzh {count} lanv? | Digoumanantiñ diouzh {count} lanv? | Digoumanantiñ diouzh {count} lanv? | Digoumanantiñ diouzh {count} a lanvoù? | Digoumanantiñ diouzh {count} lanv?'
   Platforms:
     Tab: Savennoù
     Platform: Savenn

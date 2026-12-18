@@ -1,5 +1,6 @@
 import store from '../store/index'
 import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
+import { confirmUnsubscription } from './contextMenuPrompts'
 import { addLoadedRssFeed, fetchRssFeed, normalizeHttpUrl, updateMissingRssFeedAvatars } from './rssFeeds'
 import { showToast } from './utils'
 import { mergeRememberedOrder } from '../../orderedItems'
@@ -75,12 +76,26 @@ export async function followRssFeed(text, t) {
 let rememberedOrder = []
 
 /**
- * Stops following feeds, and offers to undo it.
+ * Asks before unfollowing feeds, like before unsubscribing from YouTube channels.
  * @param {Set<string>} urls
  * @param {Translate} t
- * @returns {Promise<void>} once the feeds are saved
+ */
+function confirmRssFeedRemoval(urls, t) {
+  if (urls.size !== 1) return confirmUnsubscription(t('Subscriptions.RSS Feeds.Unsubscribe Selected Prompt', { count: urls.size }, urls.size))
+  const [url] = urls
+  /** @type {import('./rssFeeds').RssFeed | undefined} */
+  const feed = store.getters.getFollowedRssFeeds.find(followed => followed.url === url)
+  return confirmUnsubscription(t('Channels.Unsubscribe Prompt', { channelName: feed?.title || url }))
+}
+
+/**
+ * Stops following feeds once confirmed, and offers to undo it.
+ * @param {Set<string>} urls
+ * @param {Translate} t
+ * @returns {Promise<void>} once the feeds are saved, or right away when the removal is canceled
  */
 export async function removeRssFeeds(urls, t) {
+  if (urls.size === 0 || !await confirmRssFeedRemoval(urls, t)) return
   // Undo restores the feeds as they were saved
   /** @type {import('./rssFeeds').RssFeed[]} */
   let removed = []

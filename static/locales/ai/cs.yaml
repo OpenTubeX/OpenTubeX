@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: Sledovat {podcast}
     Latest Item: Nejnovější položka {time}
     Inactive Notification: 1 sledovaný kanál RSS nemá už {period} žádné nové položky | {count} sledované kanály RSS nemají už {period} žádné nové položky | {count} sledovaných kanálů RSS nemá už {period} žádné nové položky
+    Unsubscribe Selected Prompt: 'Zrušit odběr 1 kanálu? | Zrušit odběr {count} kanálů? | Zrušit odběr {count} kanálů?'
   Platforms:
     Tab: Platformy
     Platform: Platforma

@@ -322,6 +322,7 @@ Subscriptions:
       Follow Podcast: Follow {podcast}
     Latest Item: Latest item {time}
     Inactive Notification: 1 followed feed has had no new items for {period} | {count} followed feeds have had no new items for {period}
+    Unsubscribe Selected Prompt: 'Unsubscribe from 1 feed? | Unsubscribe from {count} feeds?'
   Platforms:
     Tab: Platforms
     Platform: Platform

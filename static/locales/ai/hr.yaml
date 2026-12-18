@@ -325,6 +325,7 @@ Subscriptions:
       Follow Podcast: Prati {podcast}
     Latest Item: Najnovija stavka {time}
     Inactive Notification: '{period} bez novih stavki: {count} praćeni izvor | {period} bez novih stavki: {count} praćena izvora | {period} bez novih stavki: {count} praćenih izvora'
+    Unsubscribe Selected Prompt: 'Otkazati pretplatu na {count} feed? | Otkazati pretplatu na {count} feeda? | Otkazati pretplatu na {count} feedova?'
   Platforms:
     Tab: Platforme
     Platform: Platforma

@@ -367,6 +367,7 @@ Subscriptions:
       Follow Podcast: Sekvi {podcast}
     Latest Item: Plej nova ero {time}
     Inactive Notification: 1 sekvata fluo ne havis novajn erojn dum {period} | {count} sekvataj fluoj ne havis novajn erojn dum {period}
+    Unsubscribe Selected Prompt: 'Ĉu malaboni 1 fluon? | Ĉu malaboni {count} fluojn?'
   Platforms:
     Tab: Platformoj
     Platform: Platformo

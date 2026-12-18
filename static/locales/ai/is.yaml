@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: Fylgja {podcast}
     Latest Item: Nýjasta atriði {time}
     Inactive Notification: '{period} án nýrra atriða: {count} straumur sem þú fylgist með | {period} án nýrra atriða: {count} straumar sem þú fylgist með'
+    Unsubscribe Selected Prompt: 'Hætta áskrift að {count} straumi? | Hætta áskrift að {count} straumum?'
   Platforms:
     Tab: Vettvangar
     Platform: Vettvangur

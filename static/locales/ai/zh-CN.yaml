@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: 关注 {podcast}
     Latest Item: 最新内容 {time}
     Inactive Notification: '{count} 个已关注的订阅源已有 {period}没有新内容'
+    Unsubscribe Selected Prompt: '要取消订阅 {count} 个订阅源吗？'
   Platforms:
     Tab: 平台
     Platform: 平台

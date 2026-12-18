@@ -325,6 +325,7 @@ Subscriptions:
       Follow Podcast: Seguir {podcast}
     Latest Item: Último elemento {time}
     Inactive Notification: 1 fonte seguida non ten elementos novos dende hai {period} | {count} fontes seguidas non teñen elementos novos dende hai {period}
+    Unsubscribe Selected Prompt: 'Cancelar a subscrición a 1 fonte? | Cancelar a subscrición a {count} fontes?'
   Platforms:
     Tab: Plataformas
     Platform: Plataforma

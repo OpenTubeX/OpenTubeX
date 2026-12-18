@@ -286,7 +286,7 @@
       v-if="channelUnsubscribeConfirmation"
       autosize
       :label="t('Channel.Unsubscribe')"
-      :extra-labels="[t('Channels.Unsubscribe Prompt', { channelName: channelUnsubscribeConfirmation.channelName })]"
+      :extra-labels="[channelUnsubscribeConfirmation.message]"
       :option-names="[t('Yes'), t('No')]"
       :option-values="['yes', 'no']"
       :option-icons="[['fas', 'check'], ['fas', 'xmark']]"

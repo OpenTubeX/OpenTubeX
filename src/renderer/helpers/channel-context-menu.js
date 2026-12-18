@@ -1,5 +1,5 @@
 import store from '../store/index'
-import { channelGroupPrompt, channelUnsubscribeConfirmation } from './contextMenuPrompts'
+import { channelGroupPrompt, channelUnsubscribeConfirmation, confirmUnsubscription } from './contextMenuPrompts'
 import { getPlatformFetch } from './platformFetch'
 import { findFollowedChannel, followPlatformChannel, unfollowPlatformChannel } from './platformFeed'
 import { isPlatformEnabled } from './enabledPlatforms'
@@ -7,15 +7,6 @@ import { copyToClipboard, showToast } from './utils'
 import { getPlatform, getPlatformChannelKey } from '../../platforms/index'
 
 export { channelUnsubscribeConfirmation }
-
-/** @param {string} channelName */
-function confirmUnsubscription(channelName) {
-  if (!store.getters.getUnsubscriptionPopupStatus) return Promise.resolve(true)
-  channelUnsubscribeConfirmation.value?.resolve(false)
-  return new Promise((resolve) => {
-    channelUnsubscribeConfirmation.value = { channelName, resolve }
-  })
-}
 
 /**
  * @param {HTMLAnchorElement} link
@@ -130,7 +121,7 @@ export function getChannelLinkMenuItems(channel, t, { copyLink = true } = {}) {
           const { subscribeToChannel } = await import('./channel-subscriptions')
           await subscribeToChannel(profile, { id, name, thumbnail }, t, { offerGroups: true })
         }
-      } else if (await confirmUnsubscription(name)) {
+      } else if (await confirmUnsubscription(t('Channels.Unsubscribe Prompt', { channelName: name }))) {
         const profile = getProfile()
         if (profile) {
           const { unsubscribeFromChannel } = await import('./channel-subscriptions')
@@ -209,7 +200,9 @@ function getPlatformChannelLinkMenuItems({ platform, id, url: linkUrl }, t, copy
     run: async () => {
       try {
         if (followed) {
-          await unfollowPlatformChannel(followed)
+          if (await confirmUnsubscription(t('Channels.Unsubscribe Prompt', { channelName: followed.name }))) {
+            await unfollowPlatformChannel(followed)
+          }
         } else if (await followPlatformChannel(platform, id) === null) {
           showError(t('Subscriptions.Platforms.Channel Not Found'))
         }

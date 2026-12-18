@@ -389,6 +389,7 @@ Subscriptions:
       Follow Podcast: Volg {podcast}
     Latest Item: Nuutste item {time}
     Inactive Notification: 1 gevolgde voer het al {period} lank geen nuwe items nie | {count} gevolgde voere het al {period} lank geen nuwe items nie
+    Unsubscribe Selected Prompt: 'Teken by 1 voer uit? | Teken by {count} voere uit?'
   Platforms:
     Tab: Platforms
     Platform: Platform

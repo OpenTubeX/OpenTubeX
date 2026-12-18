@@ -239,6 +239,7 @@ Subscriptions:
       Follow Podcast: Jälgi saadet {podcast}
     Latest Item: Uusim kirje {time}
     Inactive Notification: 1 jälgitavas voos pole {period} uusi kirjeid olnud | {count} jälgitavas voos pole {period} uusi kirjeid olnud
+    Unsubscribe Selected Prompt: 'Kas lõpetada 1 voo tellimus? | Kas lõpetada {count} voo tellimus?'
   Platforms:
     Tab: Platvormid
     Platform: Platvorm

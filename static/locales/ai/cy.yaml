@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: Dilyn {podcast}
     Latest Item: Eitem ddiweddaraf {time}
     Inactive Notification: Nid yw {count} ffrwd rydych chi'n eu dilyn wedi cyhoeddi eitemau newydd ers {period} | Nid yw 1 ffrwd rydych chi'n ei dilyn wedi cyhoeddi eitemau newydd ers {period} | Nid yw {count} ffrwd rydych chi'n eu dilyn wedi cyhoeddi eitemau newydd ers {period} | Nid yw {count} ffrwd rydych chi'n eu dilyn wedi cyhoeddi eitemau newydd ers {period} | Nid yw {count} ffrwd rydych chi'n eu dilyn wedi cyhoeddi eitemau newydd ers {period} | Nid yw {count} ffrwd rydych chi'n eu dilyn wedi cyhoeddi eitemau newydd ers {period}
+    Unsubscribe Selected Prompt: 'Dad-danysgrifio o {count} o ffrydiau? | Dad-danysgrifio o 1 ffrwd? | Dad-danysgrifio o {count} ffrwd? | Dad-danysgrifio o {count} ffrwd? | Dad-danysgrifio o {count} ffrwd? | Dad-danysgrifio o {count} o ffrydiau?'
   Platforms:
     Tab: Llwyfannau
     Platform: Llwyfan

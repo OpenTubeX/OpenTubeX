@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: 追蹤 {podcast}
     Latest Item: 最新項目 {time}
     Inactive Notification: '{count} 個已追蹤的摘要已有 {period}沒有新項目'
+    Unsubscribe Selected Prompt: '要取消訂閱 {count} 個訂閱源嗎？'
   Platforms:
     Tab: 平台
     Platform: 平台

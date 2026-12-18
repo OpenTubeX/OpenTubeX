@@ -325,6 +325,7 @@ Subscriptions:
       Follow Podcast: מעקב אחר {podcast}
     Latest Item: הפריט האחרון {time}
     Inactive Notification: בפיד אחד שבמעקב אין פריטים חדשים כבר {period} | ב־{count} פידים שבמעקב אין פריטים חדשים כבר {period} | ב־{count} פידים שבמעקב אין פריטים חדשים כבר {period}
+    Unsubscribe Selected Prompt: 'לבטל את המינוי על פיד אחד? | לבטל את המינוי על {count} פידים? | לבטל את המינוי על {count} פידים?'
   Platforms:
     Tab: פלטפורמות
     Platform: פלטפורמה

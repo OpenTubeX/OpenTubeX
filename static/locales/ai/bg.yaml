@@ -313,6 +313,7 @@ Subscriptions:
       Follow Podcast: Следване на {podcast}
     Latest Item: Най-нов елемент {time}
     Inactive Notification: 1 следвана емисия няма нови елементи от {period} | {count} следвани емисии нямат нови елементи от {period}
+    Unsubscribe Selected Prompt: 'Отписване от 1 емисия? | Отписване от {count} емисии?'
   Platforms:
     Tab: Платформи
     Platform: Платформа

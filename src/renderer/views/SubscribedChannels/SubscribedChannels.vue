@@ -519,8 +519,8 @@ import {
 import { enabledPlatforms, findEnabledPlatformChannel } from '../../helpers/enabledPlatforms'
 import { rssFeedCacheLoaded, rssFeedErrors, rssFeedItems } from '../../helpers/rssFeeds'
 import { followRssFeed, removeRssFeeds } from '../../helpers/rssFeedActions'
+import { getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
-import { useVisibleSubscriptionTabs } from '../../composables/useVisibleSubscriptionTabs'
 import { checkYoutubeChannelId, loadChannelSummary } from '../../helpers/channels'
 import { isYouTubeHostname } from '../../../youTubeHostname.js'
 import { getPlatformChannelKey, getPlatformChannelRoute, PLATFORM_ICONS, PLATFORM_METADATA } from '../../../platforms/routes'
@@ -961,8 +961,6 @@ function rssFeedKey(url) {
   return `rss:${url}`
 }
 
-const visibleSubscriptionTabs = useVisibleSubscriptionTabs()
-
 /**
  * @param {import('../../helpers/rssFeeds').RssFeed} feed
  * @returns {ChannelEntry}
@@ -977,9 +975,7 @@ function rssEntry(feed) {
     handle: null,
     thumbnail: feed.avatar || null,
     // Feeds have no page, so they open their items in the RSS tab
-    route: visibleSubscriptionTabs.value.includes('feeds')
-      ? { path: '/subscriptions', query: { tab: 'feeds', rssFeed: feed.url } }
-      : null
+    route: getRssFeedLinkAttributes(feed.url)?.to ?? null
   }
 }
 

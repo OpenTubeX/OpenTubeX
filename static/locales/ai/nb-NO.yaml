@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: Følg {podcast}
     Latest Item: Nyeste element {time}
     Inactive Notification: 1 fulgt strøm har ikke hatt nye elementer på {period} | {count} fulgte strømmer har ikke hatt nye elementer på {period}
+    Unsubscribe Selected Prompt: 'Oppheve abonnementet på 1 feed? | Oppheve abonnementene på {count} feeder?'
   Platforms:
     Tab: Plattformer
     Platform: Plattform

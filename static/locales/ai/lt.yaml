@@ -358,6 +358,7 @@ Subscriptions:
       Follow Podcast: Sekti {podcast}
     Latest Item: Naujausias elementas {time}
     Inactive Notification: '{period} be naujų elementų: {count} stebimas sklaidos kanalas | {period} be naujų elementų: {count} stebimi sklaidos kanalai | {period} be naujų elementų: {count} stebimų sklaidos kanalų'
+    Unsubscribe Selected Prompt: 'Atšaukti {count} kanalo prenumeratą? | Atšaukti {count} kanalų prenumeratą? | Atšaukti {count} kanalų prenumeratą?'
   Platforms:
     Tab: Platformos
     Platform: Platforma
