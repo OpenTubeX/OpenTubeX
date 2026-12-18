@@ -150,9 +150,8 @@ public class MainActivity extends BridgeActivity {
         // relaunched after an update replaced it in the foreground, which
         // leaves neither a saved state nor a flag.
         Intent launch = getIntent();
-        boolean replayed = LaunchIntents.wasHandled(this, launch) || savedInstanceState != null ||
+        boolean replayed = LaunchIntents.record(this, launch) || savedInstanceState != null ||
             (launch.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
-        LaunchIntents.markHandled(this, launch);
         if (replayed) setIntent(new Intent(Intent.ACTION_MAIN));
         super.onCreate(savedInstanceState);
         // Capacitor's cookie plugin makes HttpURLConnection share the WebView
