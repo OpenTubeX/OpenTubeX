@@ -166,9 +166,12 @@ export async function fetchTwitchVerifiedAccountsOnly(fetcher, accessToken, logi
  * @param {{ login: string } | { id: string }} channel the channel's login, or its ID, which is all a replay knows of it
  * @param {AbortSignal} [signal]
  * @returns {Promise<string>} a language tag, or an empty string for other languages and sign languages
+ * @throws {Error} when Twitch returns an error instead
  */
 export async function fetchTwitchBroadcasterLanguage(fetcher, channel, signal) {
   const body = await postGql(fetcher, null, 'query($id: ID, $login: String) { user(id: $id, login: $login) { broadcastSettings { language } } }', channel, signal)
+  // A failed request must not pass for a channel without a language, so that it can be asked again
+  if (body?.errors?.length || !body?.data) throw new Error('Twitch returned no broadcast settings')
   return parseTwitchLanguage(body?.data?.user?.broadcastSettings?.language)
 }
 
