@@ -20,13 +20,23 @@ export function cacheStartupAppearance(appearance) {
   }
 }
 
+// Hide Startup Splash removes the splash before the renderer runs. Deferred
+// work still waits until the app's data is ready, when it would have revealed.
+let hiddenSplashRevealed = false
+const waitsForHiddenSplash = () => !hiddenSplashRevealed &&
+  document.documentElement.hasAttribute('data-hide-startup-splash')
+
+export function isStartupRevealPending() {
+  return !!document.getElementById('startup-splash') || waitsForHiddenSplash()
+}
+
 /**
  * Runs a callback once the startup splash has revealed the app, or right away
  * when it has already.
  * @param {() => void} callback
  */
 export function whenStartupSplashHidden(callback) {
-  if (document.getElementById('startup-splash')) {
+  if (isStartupRevealPending()) {
     document.addEventListener('startup-splash-hidden', () => {
       // Desktop reads its library before the splash leaves and runs the rest
       // right away.
@@ -61,7 +71,14 @@ export function whenStartupSplashHidden(callback) {
 
 export function revealStartupSplash() {
   const splash = document.getElementById('startup-splash')
-  if (!splash || splash.dataset.revealing) return
+  if (!splash) {
+    if (waitsForHiddenSplash()) {
+      hiddenSplashRevealed = true
+      document.dispatchEvent(new Event('startup-splash-hidden'))
+    }
+    return
+  }
+  if (splash.dataset.revealing) return
   splash.dataset.revealing = 'true'
   splash.setAttribute('aria-busy', 'false')
 

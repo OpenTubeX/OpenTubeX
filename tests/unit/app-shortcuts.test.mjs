@@ -117,15 +117,14 @@ test('retained startup clicks and running-app clicks navigate and update localiz
         settingsOpen = false
       },
     },
-    watch: (watchedLocale, callback, options) => {
-      if (typeof watchedLocale === 'function') return () => {}
-      assert.equal(watchedLocale, locale)
+    watch: (labels, callback, options) => {
+      if (typeof labels === 'function') return () => {}
       assert.equal(options.immediate, true)
-      updateLocale = callback
-      callback()
+      // The labels are watched rather than the locale, as messages can change without it.
+      updateLocale = () => callback(labels.map(label => label()))
+      updateLocale()
       return () => { stopped = true }
     },
-    locale,
     t: key => `${locale.value}:${key}`,
     createAppShortcuts,
     getAppShortcutPath,

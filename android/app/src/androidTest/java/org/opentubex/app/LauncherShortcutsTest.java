@@ -11,6 +11,10 @@ import android.content.Intent;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.net.Uri;
+import android.os.SystemClock;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebView;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -110,6 +114,63 @@ public class LauncherShortcutsTest {
         }
     }
 
+    @Test
+    @SdkSuppress(minSdkVersion = 26)
+    public void registersTranslatedShortcutsWhenStartingWithoutSplash() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        ShortcutManager manager = context.getSystemService(ShortcutManager.class);
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(shortcutIntent(context, "history"))) {
+            assertPage(scenario, "history");
+            String store = "document.querySelector('#app').__vue_app__.config.globalProperties.$store";
+            String originalHideSplash = evaluate(scenario, store + ".getters.getHideStartupSplash");
+            try {
+                // Without a splash, startup work must still wait for the locale.
+                // English never changes it, so early shortcuts kept their message keys.
+                evaluate(scenario, "void " + store + ".dispatch('updateCurrentLocale', 'en-US')");
+                evaluate(scenario, "void " + store + ".dispatch('updateHideStartupSplash', true)");
+                awaitCondition(scenario, "JSON.parse(localStorage.getItem('opentubex-startup-appearance'))?.hideSplash === true");
+                manager.removeAllDynamicShortcuts();
+                // Slow phones read the settings, and then load English, after
+                // the shortcuts were set. Hold English back until they are.
+                scenario.onActivity(activity -> activity.getBridge().setWebViewClient(new OpenTubeXWebViewClient(activity.getBridge()) {
+                    @Override
+                    public WebResourceResponse shouldInterceptRequest(WebView webView, WebResourceRequest request) {
+                        if (request.getUrl().getPath().endsWith("/locales/en-US.json")) {
+                            long deadline = SystemClock.uptimeMillis() + 5000;
+                            while (manager.getDynamicShortcuts().isEmpty() && SystemClock.uptimeMillis() < deadline) {
+                                SystemClock.sleep(50);
+                            }
+                        }
+                        return super.shouldInterceptRequest(webView, request);
+                    }
+                }));
+                reload(scenario);
+                awaitShortcutLabels(context, manager, new String[]{"Refresh Subscriptions", "Playlists", "History", "Downloads"});
+            } finally {
+                scenario.onActivity(activity -> activity.getBridge().setWebViewClient(new OpenTubeXWebViewClient(activity.getBridge())));
+                evaluate(scenario, "void " + store + ".dispatch('updateHideStartupSplash', " + originalHideSplash + ")");
+                awaitCondition(scenario, "JSON.parse(localStorage.getItem('opentubex-startup-appearance'))?.hideSplash === " + originalHideSplash);
+            }
+        }
+    }
+
+    private static void reload(ActivityScenario<MainActivity> scenario) throws Exception {
+        evaluate(scenario, "window.__shortcutsPreviousDocument = true");
+        scenario.onActivity(activity -> activity.getBridge().getWebView().reload());
+        awaitCondition(scenario, "window.__shortcutsPreviousDocument !== true && !!document.querySelector('#app')?.__vue_app__");
+    }
+
+    private static void awaitCondition(ActivityScenario<MainActivity> scenario, String condition) throws Exception {
+        long deadline = System.currentTimeMillis() + 45000;
+        String actual = null;
+        while (System.currentTimeMillis() < deadline) {
+            actual = evaluate(scenario, "!!(" + condition + ")");
+            if ("true".equals(actual)) return;
+            Thread.sleep(100);
+        }
+        assertEquals(condition, "true", actual);
+    }
+
     private static void awaitShortcutLabels(Context context, ShortcutManager manager, String[] labels) throws Exception {
         String[] pages = {"refreshSubscriptions", "userplaylists", "history", "downloads"};
         long deadline = System.currentTimeMillis() + 15000;
@@ -133,7 +194,9 @@ public class LauncherShortcutsTest {
             if (matching) return;
             Thread.sleep(100);
         }
-        throw new AssertionError("Localized shortcuts were not updated: " + manager.getDynamicShortcuts());
+        // ShortcutInfo.toString() hides the labels.
+        throw new AssertionError("Localized shortcuts were not updated: " + manager.getDynamicShortcuts().stream()
+            .map(shortcut -> shortcut.getId() + "=" + shortcut.getShortLabel()).collect(java.util.stream.Collectors.joining(", ")));
     }
 
     private static String evaluate(ActivityScenario<MainActivity> scenario, String expression) throws Exception {

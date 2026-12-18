@@ -428,7 +428,7 @@ import { getUtilityWindowMorphHooks } from './helpers/utilityWindowMorph'
 import { keyboardEventInitFromShortcut, OPEN_COMMAND_PALETTE_EVENT } from './helpers/commandPalette'
 import { resolveExternalLinkAction } from './helpers/mobileLinkActions'
 import { initializePlatformInfo } from './helpers/platform'
-import { revealStartupSplash, whenStartupSplashHidden } from './helpers/startupSplash'
+import { isStartupRevealPending, revealStartupSplash, whenStartupSplashHidden } from './helpers/startupSplash'
 import { mirrorAppState, useRootClass } from './helpers/rootClasses'
 import {
   shouldShowProgressStartToast,
@@ -1442,7 +1442,7 @@ watch([
   () => store.getters.getActiveTab?.loadState,
   () => store.getters.getTabById(presentedTabId.value)?.route.fullPath,
 ], async ([ready, presented, loadState, fullPath], _, onCleanup) => {
-  if (!usesLogicalTabs || !ready || (!presented && loadState !== 'unloaded') || !document.getElementById('startup-splash')) return
+  if (!usesLogicalTabs || !ready || (!presented && loadState !== 'unloaded') || !isStartupRevealPending()) return
   let cancelled = false
   let preloadTimeout
   onCleanup(() => {
@@ -2955,7 +2955,6 @@ const { enableCapacitorIntegrations, startDeferredCapacitorIntegrations } = isCa
   ? useCapacitorIntegrations({
       store,
       t,
-      locale,
       dataReady,
       isAnyPromptOpen,
       navigation,
