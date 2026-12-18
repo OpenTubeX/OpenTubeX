@@ -4311,7 +4311,6 @@ Twitch Chat:
   Cancel Reply: '답장 취소'
   Show Thread: '스레드 보기'
   Thread: '스레드'
-  Close Thread: '스레드 닫기'
   Thread Start Missing: '이 스레드는 채팅을 열기 전에 시작되었습니다.'
   Mention Suggestions: '멘션 제안'
   Followers Only: "팔로워 전용 채팅"
@@ -4348,7 +4347,6 @@ Twitch Chat:
   Highlighted Message: "강조된 메시지"
   Redeemed Reward: "{reward} 교환함"
   Redeemed A Reward: "보상 교환함"
-  Close User Card: "프로필 닫기"
   Account Created: "계정 생성일: {date}"
   Following Since: "팔로우 시작일: {date}"
   Subscribed Months: "{count}개월 구독"

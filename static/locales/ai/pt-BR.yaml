@@ -3816,7 +3816,6 @@ Twitch Chat:
   Cancel Reply: 'Cancelar resposta'
   Show Thread: 'Mostrar conversa'
   Thread: 'Conversa'
-  Close Thread: 'Fechar conversa'
   Thread Start Missing: 'Esta conversa começou antes de você abrir o chat.'
   Mention Suggestions: 'Sugestões de menções'
   Followers Only: "Chat só para seguidores"
@@ -3853,7 +3852,6 @@ Twitch Chat:
   Highlighted Message: "Mensagem destacada"
   Redeemed Reward: "Resgatou {reward}"
   Redeemed A Reward: "Resgatou uma recompensa"
-  Close User Card: "Fechar perfil"
   Account Created: "Conta criada em {date}"
   Following Since: "Segue desde {date}"
   Subscribed Months: "Inscrito há {count} mês | Inscrito há {count} de meses | Inscrito há {count} meses"

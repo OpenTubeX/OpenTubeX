@@ -3865,7 +3865,6 @@ Twitch Chat:
   Cancel Reply: 'Nullañ ar respont'
   Show Thread: 'Diskouez an neudenn'
   Thread: 'Neudenn'
-  Close Thread: 'Serriñ an neudenn'
   Thread Start Missing: 'An neudenn-mañ a zo bet kroget a-raok ma vefe digoret ar flap ganeoc''h.'
   Mention Suggestions: 'Kinnigoù meneg'
   Followers Only: "Flap evit an heulierien hepken"
@@ -3902,7 +3901,6 @@ Twitch Chat:
   Highlighted Message: 'Kemennadenn lakaet war wel'
   Redeemed Reward: 'Eskemmet: {reward}'
   Redeemed A Reward: 'Ur gopr eskemmet'
-  Close User Card: 'Serriñ ar profil'
   Account Created: 'Kont krouet: {date}'
   Following Since: 'O heuliañ abaoe {date}'
   Subscribed Months: 'Koumanantet abaoe {count} miz | Koumanantet abaoe {count} miz | Koumanantet abaoe {count} miz | Koumanantet abaoe {count} miz | Koumanantet abaoe {count} miz'

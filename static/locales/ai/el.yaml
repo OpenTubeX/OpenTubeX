@@ -3869,7 +3869,6 @@ Twitch Chat:
   Cancel Reply: 'Ακύρωση απάντησης'
   Show Thread: 'Εμφάνιση νήματος'
   Thread: 'Νήμα'
-  Close Thread: 'Κλείσιμο νήματος'
   Thread Start Missing: 'Αυτό το νήμα ξεκίνησε πριν ανοίξετε τη συνομιλία.'
   Mention Suggestions: 'Προτάσεις αναφορών'
   Followers Only: "Συνομιλία μόνο για ακολούθους"
@@ -3906,7 +3905,6 @@ Twitch Chat:
   Highlighted Message: 'Επισημασμένο μήνυμα'
   Redeemed Reward: 'Εξαργύρωσε: {reward}'
   Redeemed A Reward: 'Εξαργύρωσε μια ανταμοιβή'
-  Close User Card: 'Κλείσιμο προφίλ'
   Account Created: 'Ο λογαριασμός δημιουργήθηκε στις {date}'
   Following Since: 'Ακολουθεί από {date}'
   Subscribed Months: 'Συνδρομή για {count} μήνα | Συνδρομή για {count} μήνες'

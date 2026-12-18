@@ -305,27 +305,24 @@
         :aria-labelledby="threadTitleId"
         @keydown.esc="closeThread"
       >
+        <!-- It goes back to the messages; a close button here would sit right below the chat's own. -->
         <header class="twitchChatThreadHeader">
+          <button
+            ref="threadBackButton"
+            type="button"
+            class="liveChatActionButton"
+            :aria-label="t('Back')"
+            :title="t('Back')"
+            @click="closeThread"
+          >
+            <FtIcon :icon="['fas', 'arrow-left']" />
+          </button>
           <h4
             :id="threadTitleId"
             class="twitchChatThreadTitle"
           >
-            <FtIcon
-              :icon="['fas', 'reply']"
-              aria-hidden="true"
-            />
             {{ t('Twitch Chat.Thread') }}
           </h4>
-          <button
-            ref="threadCloseButton"
-            type="button"
-            class="liveChatActionButton"
-            :aria-label="t('Twitch Chat.Close Thread')"
-            :title="t('Twitch Chat.Close Thread')"
-            @click="closeThread"
-          >
-            <FtIcon :icon="['fas', 'xmark']" />
-          </button>
         </header>
         <div
           ref="threadScrollport"
@@ -1560,7 +1557,7 @@ const openThreadId = ref(null)
 const threadTitleId = useId()
 const threadScrollport = useTemplateRef('threadScrollport')
 const threadContent = useTemplateRef('threadContent')
-const threadCloseButton = useTemplateRef('threadCloseButton')
+const threadBackButton = useTemplateRef('threadBackButton')
 
 /**
  * @param {any} message
@@ -1636,7 +1633,7 @@ async function openThread(message) {
   }
   await nextTick()
   if (threadScrollport.value) scrollOverlayToEnd(threadScrollport.value, threadContent.value)
-  if (!canReply.value) threadCloseButton.value?.focus()
+  if (!canReply.value) threadBackButton.value?.focus()
 }
 
 /**

@@ -3864,7 +3864,6 @@ Twitch Chat:
   Cancel Reply: 'Utzi erantzuna'
   Show Thread: 'Erakutsi haria'
   Thread: 'Haria'
-  Close Thread: 'Itxi haria'
   Thread Start Missing: 'Hari hau txata ireki aurretik hasi zen.'
   Mention Suggestions: 'Aipamen-iradokizunak'
   Followers Only: "Jarraitzaileentzako txata soilik"
@@ -3901,7 +3900,6 @@ Twitch Chat:
   Highlighted Message: 'Nabarmendutako mezua'
   Redeemed Reward: '{reward} trukatu du'
   Redeemed A Reward: 'Sari bat trukatu du'
-  Close User Card: 'Itxi profila'
   Account Created: 'Kontua sortua: {date}'
   Following Since: 'Jarraitzen {date} geroztik'
   Subscribed Months: '{count} hilabetez harpidetuta | {count} hilabetez harpidetuta'

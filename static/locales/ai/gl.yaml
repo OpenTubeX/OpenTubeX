@@ -3919,7 +3919,6 @@ Twitch Chat:
   Cancel Reply: 'Cancelar a resposta'
   Show Thread: 'Amosar o fío'
   Thread: 'Fío'
-  Close Thread: 'Pechar o fío'
   Thread Start Missing: 'Este fío comezou antes de que abrises o chat.'
   Mention Suggestions: 'Suxestións de mencións'
   Followers Only: "Chat só para seguidores"
@@ -3956,7 +3955,6 @@ Twitch Chat:
   Highlighted Message: 'Mensaxe destacada'
   Redeemed Reward: 'Trocou {reward}'
   Redeemed A Reward: 'Trocou unha recompensa'
-  Close User Card: 'Pechar perfil'
   Account Created: 'Conta creada o {date}'
   Following Since: 'Segue dende o {date}'
   Subscribed Months: '{count} mes de subscrición | {count} meses de subscrición'

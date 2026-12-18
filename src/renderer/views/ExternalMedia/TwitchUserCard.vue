@@ -6,6 +6,17 @@
   >
     <!-- The header stays above what scrolls, like the thread's. -->
     <header class="twitchUserCardHeader">
+      <!-- Like the thread's, it goes back to what the card covers. -->
+      <button
+        ref="backButton"
+        type="button"
+        class="twitchUserCardBack"
+        :aria-label="t('Back')"
+        :title="t('Back')"
+        @click="close"
+      >
+        <FtIcon :icon="['fas', 'arrow-left']" />
+      </button>
       <FtRetryImage
         v-if="profile?.avatar"
         class="twitchUserCardAvatar"
@@ -33,16 +44,6 @@
           class="twitchUserCardLogin"
         >{{ login }}</span>
       </div>
-      <button
-        ref="closeButton"
-        type="button"
-        class="twitchUserCardClose"
-        :aria-label="t('Twitch Chat.Close User Card')"
-        :title="t('Twitch Chat.Close User Card')"
-        @click="close"
-      >
-        <FtIcon :icon="['fas', 'xmark']" />
-      </button>
     </header>
     <div
       ref="scrollport"
@@ -165,7 +166,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'mention', 'open-user'])
 const { t, locale } = useI18n()
 const titleId = useId()
-const closeButton = useTemplateRef('closeButton')
+const backButton = useTemplateRef('backButton')
 const scrollport = useTemplateRef('scrollport')
 const scrollportContent = useTemplateRef('scrollportContent')
 // A narrower chat, or fewer messages, shortens the scroll range.
@@ -235,7 +236,7 @@ function close(event) {
 }
 
 function focus() {
-  closeButton.value?.focus()
+  backButton.value?.focus()
 }
 
 defineExpose({ focus })

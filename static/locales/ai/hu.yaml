@@ -3855,7 +3855,6 @@ Twitch Chat:
   Cancel Reply: 'Válasz megszakítása'
   Show Thread: 'Szál megjelenítése'
   Thread: 'Szál'
-  Close Thread: 'Szál bezárása'
   Thread Start Missing: 'Ez a szál azelőtt kezdődött, hogy megnyitottad a csevegést.'
   Mention Suggestions: 'Említési javaslatok'
   Followers Only: "Csak követőknek szóló chat"
@@ -3892,7 +3891,6 @@ Twitch Chat:
   Highlighted Message: 'Kiemelt üzenet'
   Redeemed Reward: 'Beváltotta: {reward}'
   Redeemed A Reward: 'Beváltott egy jutalmat'
-  Close User Card: 'Profil bezárása'
   Account Created: 'Fiók létrehozva: {date}'
   Following Since: 'Követés kezdete: {date}'
   Subscribed Months: '{count} hónapja feliratkozó | {count} hónapja feliratkozó'

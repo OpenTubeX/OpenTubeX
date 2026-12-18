@@ -3870,7 +3870,6 @@ Twitch Chat:
   Cancel Reply: 'Batalkan balasan'
   Show Thread: 'Tampilkan utas'
   Thread: 'Utas'
-  Close Thread: 'Tutup utas'
   Thread Start Missing: 'Utas ini dimulai sebelum Anda membuka obrolan.'
   Mention Suggestions: 'Saran sebutan'
   Followers Only: "Obrolan khusus pengikut"
@@ -3907,7 +3906,6 @@ Twitch Chat:
   Highlighted Message: 'Pesan yang disorot'
   Redeemed Reward: 'Menukarkan {reward}'
   Redeemed A Reward: 'Menukarkan hadiah'
-  Close User Card: 'Tutup profil'
   Account Created: 'Akun dibuat pada {date}'
   Following Since: 'Mengikuti sejak {date}'
   Subscribed Months: 'Berlangganan selama {count} bulan'

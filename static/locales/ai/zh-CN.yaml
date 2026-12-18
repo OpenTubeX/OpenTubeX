@@ -3854,7 +3854,6 @@ Twitch Chat:
   Cancel Reply: '取消回复'
   Show Thread: '显示对话串'
   Thread: '对话串'
-  Close Thread: '关闭对话串'
   Thread Start Missing: '此对话串在你打开聊天之前就已开始。'
   Mention Suggestions: '提及建议'
   Followers Only: "仅限关注者聊天"
@@ -3891,7 +3890,6 @@ Twitch Chat:
   Highlighted Message: '突出显示的消息'
   Redeemed Reward: '已兑换 {reward}'
   Redeemed A Reward: '已兑换奖励'
-  Close User Card: '关闭个人资料'
   Account Created: '账号创建于 {date}'
   Following Since: '自 {date} 起关注'
   Subscribed Months: '已订阅 {count} 个月'

@@ -4065,7 +4065,6 @@ Twitch Chat:
   Cancel Reply: 'Kanselleer antwoord'
   Show Thread: 'Wys draad'
   Thread: 'Draad'
-  Close Thread: 'Sluit draad'
   Thread Start Missing: 'Hierdie draad het begin voordat jy die klets oopgemaak het.'
   Mention Suggestions: 'Noemvoorstelle'
   Followers Only: "Klets slegs vir volgers"
@@ -4102,7 +4101,6 @@ Twitch Chat:
   Highlighted Message: 'Uitgeligte boodskap'
   Redeemed Reward: '{reward} ingewissel'
   Redeemed A Reward: '’n Beloning ingewissel'
-  Close User Card: 'Sluit profiel'
   Account Created: 'Rekening geskep op {date}'
   Following Since: 'Volg sedert {date}'
   Subscribed Months: '{count} maand ingeteken | {count} maande ingeteken'

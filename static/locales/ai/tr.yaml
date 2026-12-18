@@ -3854,7 +3854,6 @@ Twitch Chat:
   Cancel Reply: 'Yanıtı iptal et'
   Show Thread: 'Konuyu göster'
   Thread: 'Konu'
-  Close Thread: 'Konuyu kapat'
   Thread Start Missing: 'Bu konu, sohbeti açmanızdan önce başladı.'
   Mention Suggestions: 'Bahsetme önerileri'
   Followers Only: "Yalnızca takipçilere açık sohbet"
@@ -3891,7 +3890,6 @@ Twitch Chat:
   Highlighted Message: 'Vurgulanan mesaj'
   Redeemed Reward: '{reward} kullanıldı'
   Redeemed A Reward: 'Bir ödül kullanıldı'
-  Close User Card: 'Profili kapat'
   Account Created: 'Hesap oluşturma tarihi: {date}'
   Following Since: 'Takip başlangıcı: {date}'
   Subscribed Months: '{count} aydır abone | {count} aydır abone'

@@ -124,16 +124,12 @@
   display: flex;
   flex: none;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 4px;
   padding-block-end: 4px;
   border-block-end: 1px solid var(--side-nav-hover-color);
 }
 
 .twitchChatThreadTitle {
-  display: flex;
-  gap: 8px;
-  align-items: center;
   margin: 0;
   font-size: 0.875rem;
 }

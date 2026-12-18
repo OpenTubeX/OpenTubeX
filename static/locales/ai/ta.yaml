@@ -3919,7 +3919,6 @@ Twitch Chat:
   Cancel Reply: 'பதிலை ரத்துசெய்'
   Show Thread: 'இழையைக் காட்டு'
   Thread: 'இழை'
-  Close Thread: 'இழையை மூடு'
   Thread Start Missing: 'நீங்கள் அரட்டையைத் திறப்பதற்கு முன்பே இந்த இழை தொடங்கியது.'
   Mention Suggestions: 'குறிப்பிடல் பரிந்துரைகள்'
   Followers Only: "பின்தொடர்பவர்களுக்கு மட்டும் அரட்டை"
@@ -3956,7 +3955,6 @@ Twitch Chat:
   Highlighted Message: 'சிறப்பிக்கப்பட்ட செய்தி'
   Redeemed Reward: '{reward} பெறப்பட்டது'
   Redeemed A Reward: 'ஒரு வெகுமதி பெறப்பட்டது'
-  Close User Card: 'சுயவிவரத்தை மூடு'
   Account Created: 'கணக்கு உருவாக்கப்பட்டது: {date}'
   Following Since: '{date} முதல் பின்தொடர்கிறார்'
   Subscribed Months: '{count} மாதம் சந்தா | {count} மாதங்கள் சந்தா'

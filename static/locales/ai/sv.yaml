@@ -3854,7 +3854,6 @@ Twitch Chat:
   Cancel Reply: 'Avbryt svar'
   Show Thread: 'Visa tråd'
   Thread: 'Tråd'
-  Close Thread: 'Stäng tråd'
   Thread Start Missing: 'Den här tråden började innan du öppnade chatten.'
   Mention Suggestions: 'Förslag på omnämnanden'
   Followers Only: "Chatt endast för följare"
@@ -3891,7 +3890,6 @@ Twitch Chat:
   Highlighted Message: 'Markerat meddelande'
   Redeemed Reward: 'Löste in {reward}'
   Redeemed A Reward: 'Löste in en belöning'
-  Close User Card: 'Stäng profil'
   Account Created: 'Kontot skapades {date}'
   Following Since: 'Följer sedan {date}'
   Subscribed Months: 'Har prenumererat i {count} månad | Har prenumererat i {count} månader'

@@ -3758,7 +3758,6 @@ Twitch Chat:
   Cancel Reply: 'Tühista vastus'
   Show Thread: 'Näita lõime'
   Thread: 'Lõim'
-  Close Thread: 'Sulge lõim'
   Thread Start Missing: 'See lõim algas enne, kui vestluse avasid.'
   Mention Suggestions: 'Mainimisettepanekud'
   Followers Only: "Vestlus ainult jälgijatele"
@@ -3795,7 +3794,6 @@ Twitch Chat:
   Highlighted Message: 'Esiletõstetud sõnum'
   Redeemed Reward: 'Lunastas preemia {reward}'
   Redeemed A Reward: 'Lunastas preemia'
-  Close User Card: 'Sulge profiil'
   Account Created: 'Konto loodud {date}'
   Following Since: 'Jälgib alates {date}'
   Subscribed Months: 'Tellinud {count} kuu | Tellinud {count} kuud'

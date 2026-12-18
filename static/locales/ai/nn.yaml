@@ -4250,7 +4250,6 @@ Twitch Chat:
   Cancel Reply: 'Avbryt svar'
   Show Thread: 'Vis tråd'
   Thread: 'Tråd'
-  Close Thread: 'Lukk tråd'
   Thread Start Missing: 'Denne tråden starta før du opna chatten.'
   Mention Suggestions: 'Forslag til omtaler'
   Followers Only: "Chat berre for følgjarar"
@@ -4287,7 +4286,6 @@ Twitch Chat:
   Highlighted Message: "Utheva melding"
   Redeemed Reward: "Løyste inn {reward}"
   Redeemed A Reward: "Løyste inn ei påskjøning"
-  Close User Card: "Lukk profil"
   Account Created: "Konto oppretta {date}"
   Following Since: "Følgjer sidan {date}"
   Subscribed Months: "Abonnert i {count} månad | Abonnert i {count} månader"
