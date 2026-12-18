@@ -904,17 +904,12 @@ const ownMenuItems = computed(() => {
       label: isPinnedToNavigation.value ? t('User Playlists.Unpin from Navigation') : t('User Playlists.Pin to Navigation'),
       icon: ['fas', isPinnedToNavigation.value ? 'thumbtack-slash' : 'thumbtack'],
       run: togglePinnedToNavigation,
-    })
-    // Hide Playlist Actions hides the Quick Bookmark button this would set up.
-    if (showPlaylists.value) {
-      items.push({
-        label: markedAsQuickBookmarkTarget.value ? t('User Playlists.Quick Bookmark Enabled') : t('User Playlists.Enable Quick Bookmark With This Playlist'),
-        icon: markedAsQuickBookmarkTarget.value ? quickBookmarkIcon.value : ['far', 'bookmark'],
-        enabled: !markedAsQuickBookmarkTarget.value,
-        run: enableQuickBookmarkForThisPlaylist,
-      })
-    }
-    items.push(SEPARATOR)
+    }, {
+      label: markedAsQuickBookmarkTarget.value ? t('User Playlists.Quick Bookmark Enabled') : t('User Playlists.Enable Quick Bookmark With This Playlist'),
+      icon: markedAsQuickBookmarkTarget.value ? quickBookmarkIcon.value : ['far', 'bookmark'],
+      enabled: !markedAsQuickBookmarkTarget.value,
+      run: enableQuickBookmarkForThisPlaylist,
+    }, SEPARATOR)
   }
 
   if (hasVideos && showPlaylists.value) {
@@ -971,13 +966,11 @@ const ownMenuItems = computed(() => {
   // YouTube keeps Watch later and Liked videos.
   const youTubePlaylistId = selectedUserPlaylist.value?.youTube?.playlistId
   if (isUserPlaylist.value && !selectedUserPlaylist.value.protected && youTubePlaylistId !== 'WL' && youTubePlaylistId !== 'LL') {
-    // The quick bookmark target cannot be deleted, so explain why in place of the label.
-    // While playlist actions are hidden, nothing can move the target elsewhere first.
-    const keptForQuickBookmark = markedAsQuickBookmarkTarget.value && showPlaylists.value
     items.push({
-      label: keptForQuickBookmark ? t('User Playlists["Cannot delete the quick bookmark target playlist."]') : t('User Playlists.Delete Playlist'),
+      // The quick bookmark target cannot be deleted, so explain why in place of the label.
+      label: markedAsQuickBookmarkTarget.value ? t('User Playlists["Cannot delete the quick bookmark target playlist."]') : t('User Playlists.Delete Playlist'),
       icon: ['fas', 'trash'],
-      enabled: !keptForQuickBookmark,
+      enabled: !markedAsQuickBookmarkTarget.value,
       run: () => { showDeletePlaylistPrompt.value = true },
     })
   }

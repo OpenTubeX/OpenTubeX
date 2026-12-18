@@ -118,18 +118,6 @@ function findEmptyOrLatestPlayedPlaylist(playlists) {
 }
 
 /**
- * Moves the quick bookmark target to another playlist when its own was
- * deleted. Without playlists, adding one sets the target again.
- * @param {{ dispatch: Function, getters: any, state: any }} context
- * @param {string[]} deletedIds
- */
-async function replaceDeletedQuickBookmarkTarget({ dispatch, getters, state }, deletedIds) {
-  const target = getters.getActiveQuickBookmarkTargetPlaylistId
-  if (!target || !deletedIds.includes(target) || state.playlists.length === 0) return
-  await dispatch('updateActiveQuickBookmarkTarget', findEmptyOrLatestPlayedPlaylist(state.playlists)._id)
-}
-
-/**
  * @param {any} playlist
  */
 function processNewPlayist(playlist) {
@@ -811,7 +799,7 @@ const actions = {
     }
   },
 
-  async removePlaylist({ commit, dispatch, getters, state }, playlistId) {
+  async removePlaylist({ commit, dispatch, state }, playlistId) {
     try {
       await whenPlaylistsWritable({ dispatch, state })
       const snapshot = youTubeSnapshot(state.playlists.find(playlist => playlist._id === playlistId))
@@ -821,7 +809,6 @@ const actions = {
       commit('removePlaylist', playlistId)
       if (snapshot) reportYouTubePlaylistChange({ type: 'delete', playlist: snapshot })
       await dispatch('unpinPlaylists', [playlistId])
-      await replaceDeletedQuickBookmarkTarget({ dispatch, getters, state }, [playlistId])
       return true
     } catch (errMessage) {
       console.error(errMessage)
@@ -829,7 +816,7 @@ const actions = {
     }
   },
 
-  async removePlaylists({ commit, dispatch, getters, state }, playlistIds) {
+  async removePlaylists({ commit, dispatch, state }, playlistIds) {
     try {
       await whenPlaylistsWritable({ dispatch, state })
       await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylists', playlistIds)
@@ -837,7 +824,6 @@ const actions = {
       await DBPlaylistHandlers.deleteMultiple(playlistIds)
       commit('removePlaylists', playlistIds)
       await dispatch('unpinPlaylists', playlistIds)
-      await replaceDeletedQuickBookmarkTarget({ dispatch, getters, state }, playlistIds)
     } catch (errMessage) {
       console.error(errMessage)
     }

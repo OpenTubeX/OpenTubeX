@@ -303,8 +303,7 @@ const playlistMenuItems = computed(() => {
     })
   }
   if (openPlaylistGroupEditor !== null) items.push(playlistGroupMenuItem())
-  // Hide Playlist Actions hides the Quick Bookmark button this would set up.
-  if (isUserPlaylist.value && !store.getters.getHidePlaylists) {
+  if (isUserPlaylist.value) {
     items.push({
       label: markedAsQuickBookmarkTarget.value ? t('User Playlists.Quick Bookmark Enabled') : t('User Playlists.Enable Quick Bookmark With This Playlist'),
       icon: markedAsQuickBookmarkTarget.value ? quickBookmarkIcon.value : ['far', 'bookmark'],
