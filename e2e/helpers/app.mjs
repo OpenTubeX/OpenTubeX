@@ -1,4 +1,4 @@
-import { execFile, spawn } from 'node:child_process'
+import { execFile, spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { cp, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
@@ -1128,7 +1128,11 @@ function usesPrivateDisplay() {
  */
 export async function usePrivateDisplay() {
   if (!usesPrivateDisplay()) return async () => {}
-  const xvfb = spawn('Xvfb', ['-displayfd', '3', '-screen', '0', '1920x1080x24', '-nolisten', 'tcp'], {
+  // Newer Xvfb versions give their RandR output 1280x1024 instead of the screen's size, and
+  // Chromium sizes its screen, and with it the largest window, from that output.
+  // Older versions reject the option that sets the output's size.
+  const crtcArgs = spawnSync('Xvfb', ['-help'], { encoding: 'utf8' }).stderr.includes('-crtcs') ? ['-crtcs', '1@1920x1080'] : []
+  const xvfb = spawn('Xvfb', ['-displayfd', '3', '-screen', '0', '1920x1080x24', ...crtcArgs, '-nolisten', 'tcp'], {
     stdio: ['ignore', 'ignore', 'ignore', 'pipe']
   })
   const [display] = await Promise.race([
