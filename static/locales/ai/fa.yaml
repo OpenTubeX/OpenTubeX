@@ -3952,7 +3952,6 @@ Twitch Chat:
   Cancel Reply: 'لغو پاسخ'
   Show Thread: 'نمایش رشته'
   Thread: 'رشته'
-  Close Thread: 'بستن رشته'
   Thread Start Missing: 'این رشته پیش از باز کردن گفتگو توسط شما شروع شده است.'
   Mention Suggestions: 'پیشنهادهای اشاره'
   Followers Only: "گفتگو فقط برای دنبال‌کنندگان"
@@ -3989,7 +3988,6 @@ Twitch Chat:
   Highlighted Message: 'پیام برجسته'
   Redeemed Reward: '{reward} را بازخرید کرد'
   Redeemed A Reward: 'یک جایزه را بازخرید کرد'
-  Close User Card: 'بستن نمایه'
   Account Created: 'تاریخ ساخت حساب: {date}'
   Following Since: 'دنبال‌کننده از {date}'
   Subscribed Months: '{count} ماه اشتراک | {count} ماه اشتراک'

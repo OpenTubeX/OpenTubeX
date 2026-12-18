@@ -3839,7 +3839,6 @@ Twitch Chat:
   Cancel Reply: 'Отменить ответ'
   Show Thread: 'Показать ветку'
   Thread: 'Ветка'
-  Close Thread: 'Закрыть ветку'
   Thread Start Missing: 'Эта ветка началась до того, как вы открыли чат.'
   Mention Suggestions: 'Варианты упоминаний'
   Followers Only: "Чат только для фолловеров"
@@ -3876,7 +3875,6 @@ Twitch Chat:
   Highlighted Message: 'Выделенное сообщение'
   Redeemed Reward: 'Активирована награда «{reward}»'
   Redeemed A Reward: 'Активирована награда'
-  Close User Card: 'Закрыть профиль'
   Account Created: 'Аккаунт создан {date}'
   Following Since: 'Отслеживает с {date}'
   Subscribed Months: 'Подписка: {count} месяц | Подписка: {count} месяца | Подписка: {count} месяцев'

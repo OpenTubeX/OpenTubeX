@@ -3872,7 +3872,6 @@ Twitch Chat:
   Cancel Reply: 'Hủy trả lời'
   Show Thread: 'Hiện chuỗi trả lời'
   Thread: 'Chuỗi trả lời'
-  Close Thread: 'Đóng chuỗi trả lời'
   Thread Start Missing: 'Chuỗi trả lời này bắt đầu trước khi bạn mở trò chuyện.'
   Mention Suggestions: 'Gợi ý nhắc đến'
   Followers Only: "Trò chuyện chỉ dành cho người theo dõi"
@@ -3909,7 +3908,6 @@ Twitch Chat:
   Highlighted Message: 'Tin nhắn được làm nổi bật'
   Redeemed Reward: 'Đã đổi {reward}'
   Redeemed A Reward: 'Đã đổi một phần thưởng'
-  Close User Card: 'Đóng hồ sơ'
   Account Created: 'Tạo tài khoản vào {date}'
   Following Since: 'Theo dõi từ {date}'
   Subscribed Months: 'Đã đăng ký {count} tháng'

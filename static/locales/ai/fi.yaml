@@ -3863,7 +3863,6 @@ Twitch Chat:
   Cancel Reply: 'Peruuta vastaus'
   Show Thread: 'Näytä ketju'
   Thread: 'Ketju'
-  Close Thread: 'Sulje ketju'
   Thread Start Missing: 'Tämä ketju alkoi ennen kuin avasit chatin.'
   Mention Suggestions: 'Mainintaehdotukset'
   Followers Only: "Chat vain seuraajille"
@@ -3900,7 +3899,6 @@ Twitch Chat:
   Highlighted Message: 'Korostettu viesti'
   Redeemed Reward: 'Lunasti palkinnon {reward}'
   Redeemed A Reward: 'Lunasti palkinnon'
-  Close User Card: 'Sulje profiili'
   Account Created: 'Tili luotu {date}'
   Following Since: 'Seurannut {date} alkaen'
   Subscribed Months: 'Tilannut {count} kuukauden | Tilannut {count} kuukautta'

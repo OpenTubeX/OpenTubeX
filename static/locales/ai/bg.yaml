@@ -3877,7 +3877,6 @@ Twitch Chat:
   Cancel Reply: 'Отказ на отговора'
   Show Thread: 'Показване на нишката'
   Thread: 'Нишка'
-  Close Thread: 'Затваряне на нишката'
   Thread Start Missing: 'Тази нишка е започнала, преди да отворите чата.'
   Mention Suggestions: 'Предложения за споменаване'
   Followers Only: "Чат само за последователи"
@@ -3914,7 +3913,6 @@ Twitch Chat:
   Highlighted Message: 'Акцентирано съобщение'
   Redeemed Reward: 'Осребрено: {reward}'
   Redeemed A Reward: 'Осребрена награда'
-  Close User Card: 'Затваряне на профила'
   Account Created: 'Профилът е създаден на {date}'
   Following Since: 'Следва от {date}'
   Subscribed Months: 'Абонамент от {count} месец | Абонамент от {count} месеца'

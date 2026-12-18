@@ -3859,7 +3859,6 @@ Twitch Chat:
   Cancel Reply: 'Anulează răspunsul'
   Show Thread: 'Afișează firul'
   Thread: 'Fir'
-  Close Thread: 'Închide firul'
   Thread Start Missing: 'Acest fir a început înainte să deschizi chatul.'
   Mention Suggestions: 'Sugestii de mențiuni'
   Followers Only: "Chat doar pentru urmăritori"
@@ -3896,7 +3895,6 @@ Twitch Chat:
   Highlighted Message: "Mesaj evidențiat"
   Redeemed Reward: "A revendicat {reward}"
   Redeemed A Reward: "A revendicat o recompensă"
-  Close User Card: "Închide profilul"
   Account Created: "Cont creat pe {date}"
   Following Since: "Urmărește din {date}"
   Subscribed Months: "Abonat de {count} lună | Abonat de {count} luni | Abonat de {count} de luni"

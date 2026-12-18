@@ -3114,7 +3114,6 @@ Twitch Chat:
   Cancel Reply: 'Anuluj odpowiedź'
   Show Thread: 'Pokaż wątek'
   Thread: 'Wątek'
-  Close Thread: 'Zamknij wątek'
   Thread Start Missing: 'Ten wątek zaczął się, zanim otworzono czat.'
   Mention Suggestions: 'Sugestie wzmianek'
   Followers Only: "Czat tylko dla obserwujących"
@@ -3151,7 +3150,6 @@ Twitch Chat:
   Highlighted Message: "Wyróżniona wiadomość"
   Redeemed Reward: "Odebrano: {reward}"
   Redeemed A Reward: "Odebrano nagrodę"
-  Close User Card: "Zamknij profil"
   Account Created: "Konto utworzone {date}"
   Following Since: "Obserwuje od {date}"
   Subscribed Months: "Subskrybuje od {count} miesiąca | Subskrybuje od {count} miesięcy | Subskrybuje od {count} miesięcy"

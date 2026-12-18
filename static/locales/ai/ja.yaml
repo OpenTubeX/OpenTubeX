@@ -3854,7 +3854,6 @@ Twitch Chat:
   Cancel Reply: '返信をキャンセル'
   Show Thread: 'スレッドを表示'
   Thread: 'スレッド'
-  Close Thread: 'スレッドを閉じる'
   Thread Start Missing: 'このスレッドはチャットを開く前に始まりました。'
   Mention Suggestions: 'メンションの候補'
   Followers Only: "フォロワー限定チャット"
@@ -3891,7 +3890,6 @@ Twitch Chat:
   Highlighted Message: "ハイライトされたメッセージ"
   Redeemed Reward: "{reward}を引き換えました"
   Redeemed A Reward: "特典を引き換えました"
-  Close User Card: "プロフィールを閉じる"
   Account Created: "アカウント作成日: {date}"
   Following Since: "フォロー開始日: {date}"
   Subscribed Months: "{count}か月間サブスク中"

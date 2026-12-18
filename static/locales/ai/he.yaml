@@ -3918,7 +3918,6 @@ Twitch Chat:
   Cancel Reply: 'ביטול התגובה'
   Show Thread: 'הצגת השרשור'
   Thread: 'שרשור'
-  Close Thread: 'סגירת השרשור'
   Thread Start Missing: 'השרשור הזה התחיל לפני שפתחת את הצ׳אט.'
   Mention Suggestions: 'הצעות לאזכורים'
   Followers Only: "צ׳אט לעוקבים בלבד"
@@ -3955,7 +3954,6 @@ Twitch Chat:
   Highlighted Message: 'הודעה מודגשת'
   Redeemed Reward: 'מימש את {reward}'
   Redeemed A Reward: 'מימש פרס'
-  Close User Card: 'סגירת הפרופיל'
   Account Created: 'החשבון נוצר ב־{date}'
   Following Since: 'עוקב מאז {date}'
   Subscribed Months: 'מנוי {count} חודש | מנוי {count} חודשים | מנוי {count} חודשים'

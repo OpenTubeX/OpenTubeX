@@ -3889,7 +3889,6 @@ Twitch Chat:
   Cancel Reply: 'Odustani od odgovora'
   Show Thread: 'Prikaži nit'
   Thread: 'Nit'
-  Close Thread: 'Zatvori nit'
   Thread Start Missing: 'Ova je nit započela prije nego što ste otvorili chat.'
   Mention Suggestions: 'Prijedlozi spominjanja'
   Followers Only: "Chat samo za pratitelje"
@@ -3926,7 +3925,6 @@ Twitch Chat:
   Highlighted Message: 'Istaknuta poruka'
   Redeemed Reward: 'Iskorištena nagrada: {reward}'
   Redeemed A Reward: 'Iskorištena nagrada'
-  Close User Card: 'Zatvori profil'
   Account Created: 'Račun stvoren {date}'
   Following Since: 'Prati od {date}'
   Subscribed Months: 'Pretplata {count} mjesec | Pretplata {count} mjeseca | Pretplata {count} mjeseci'

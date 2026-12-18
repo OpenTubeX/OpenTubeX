@@ -3854,7 +3854,6 @@ Twitch Chat:
   Cancel Reply: 'Zrušit odpověď'
   Show Thread: 'Zobrazit vlákno'
   Thread: 'Vlákno'
-  Close Thread: 'Zavřít vlákno'
   Thread Start Missing: 'Toto vlákno začalo dříve, než jste otevřeli chat.'
   Mention Suggestions: 'Návrhy zmínek'
   Followers Only: "Chat jen pro sledující"
@@ -3891,7 +3890,6 @@ Twitch Chat:
   Highlighted Message: 'Zvýrazněná zpráva'
   Redeemed Reward: 'Uplatněno: {reward}'
   Redeemed A Reward: 'Uplatněna odměna'
-  Close User Card: 'Zavřít profil'
   Account Created: 'Účet vytvořen {date}'
   Following Since: 'Sleduje od {date}'
   Subscribed Months: 'Odebírá {count} měsíc | Odebírá {count} měsíce | Odebírá {count} měsíců'

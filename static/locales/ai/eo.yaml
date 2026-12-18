@@ -3853,7 +3853,6 @@ Twitch Chat:
   Cancel Reply: 'Nuligi respondon'
   Show Thread: 'Montri fadenon'
   Thread: 'Fadeno'
-  Close Thread: 'Fermi fadenon'
   Thread Start Missing: 'Ĉi tiu fadeno komenciĝis antaŭ ol vi malfermis la babilejon.'
   Mention Suggestions: 'Proponoj de mencioj'
   Followers Only: "Babilejo nur por sekvantoj"
@@ -3890,7 +3889,6 @@ Twitch Chat:
   Highlighted Message: 'Elstarigita mesaĝo'
   Redeemed Reward: 'Elaĉetis {reward}'
   Redeemed A Reward: 'Elaĉetis rekompencon'
-  Close User Card: 'Fermi profilon'
   Account Created: 'Konto kreita je {date}'
   Following Since: 'Sekvas ekde {date}'
   Subscribed Months: 'Abonas de {count} monato | Abonas de {count} monatoj'

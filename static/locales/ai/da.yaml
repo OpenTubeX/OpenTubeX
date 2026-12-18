@@ -3951,7 +3951,6 @@ Twitch Chat:
   Cancel Reply: 'Annuller svar'
   Show Thread: 'Vis tråd'
   Thread: 'Tråd'
-  Close Thread: 'Luk tråd'
   Thread Start Missing: 'Denne tråd startede, før du åbnede chatten.'
   Mention Suggestions: 'Forslag til omtaler'
   Followers Only: "Chat kun for følgere"
@@ -3988,7 +3987,6 @@ Twitch Chat:
   Highlighted Message: 'Fremhævet besked'
   Redeemed Reward: 'Indløste {reward}'
   Redeemed A Reward: 'Indløste en belønning'
-  Close User Card: 'Luk profil'
   Account Created: 'Konto oprettet den {date}'
   Following Since: 'Følger siden {date}'
   Subscribed Months: 'Abonneret i {count} måned | Abonneret i {count} måneder'

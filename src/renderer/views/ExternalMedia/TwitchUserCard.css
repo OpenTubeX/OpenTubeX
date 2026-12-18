@@ -51,8 +51,10 @@
   white-space: nowrap;
 }
 
-/* Like the chat's other close buttons */
-.twitchUserCardClose {
+/* Like the thread's back button */
+.twitchUserCardBack {
+  --icon-width: 1em;
+
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -68,12 +70,12 @@
   transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
 }
 
-.twitchUserCardClose:is(:hover, :focus-visible) {
+.twitchUserCardBack:is(:hover, :focus-visible) {
   background-color: var(--side-nav-hover-color);
   color: var(--side-nav-hover-text-color);
 }
 
-.twitchUserCardClose:active {
+.twitchUserCardBack:active {
   border-radius: var(--shape-corner-medium);
   background-color: var(--side-nav-active-color);
   color: var(--side-nav-active-text-color);

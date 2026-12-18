@@ -3857,7 +3857,6 @@ Twitch Chat:
   Cancel Reply: '取消回覆'
   Show Thread: '顯示討論串'
   Thread: '討論串'
-  Close Thread: '關閉討論串'
   Thread Start Missing: '此討論串在你開啟聊天室之前就已開始。'
   Mention Suggestions: '提及建議'
   Followers Only: "僅限追隨者聊天"
@@ -3894,7 +3893,6 @@ Twitch Chat:
   Highlighted Message: '醒目訊息'
   Redeemed Reward: '已兌換 {reward}'
   Redeemed A Reward: '已兌換獎勵'
-  Close User Card: '關閉個人檔案'
   Account Created: '帳號建立於 {date}'
   Following Since: '自 {date} 起追隨'
   Subscribed Months: '已訂閱 {count} 個月'

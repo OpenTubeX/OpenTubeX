@@ -3956,7 +3956,6 @@ Twitch Chat:
   Cancel Reply: 'Скасаваць адказ'
   Show Thread: 'Паказаць гутарку'
   Thread: 'Гутарка'
-  Close Thread: 'Закрыць гутарку'
   Thread Start Missing: 'Гэтая гутарка пачалася да таго, як вы адкрылі чат.'
   Mention Suggestions: 'Прапановы згадак'
   Followers Only: "Чат толькі для падпісчыкаў канала"
@@ -3993,7 +3992,6 @@ Twitch Chat:
   Highlighted Message: 'Вылучанае паведамленне'
   Redeemed Reward: 'Атрымана: {reward}'
   Redeemed A Reward: 'Атрымана ўзнагарода'
-  Close User Card: 'Закрыць профіль'
   Account Created: 'Уліковы запіс створаны {date}'
   Following Since: 'Сочыць з {date}'
   Subscribed Months: 'Падпісаны {count} месяц | Падпісаны {count} месяцы | Падпісаны {count} месяцаў'

@@ -5098,7 +5098,7 @@ test.describe('with a Twitch account', () => {
       await messages.filter({ hasText: 'Raider waves back' }).getByRole('button', { name: /Replying to @Fan/ }).click()
       const thread = chat.getByRole('region', { name: 'Thread' })
       await expect(thread.locator('.chatMessage')).toHaveText(['waves at everyone', 'Raider waves back'])
-      await thread.getByRole('button', { name: 'Close thread' }).click()
+      await thread.getByRole('button', { name: 'Back' }).click()
       await expect(thread).toHaveCount(0)
 
       // In a shared chat, a cheer shows the cheermotes of the channel it was sent in.
@@ -5114,7 +5114,7 @@ test.describe('with a Twitch account', () => {
       await expect(card).toContainText(/Following since .*2024/)
       await expect(card).toContainText('Subscribed for 7 months')
       await expect(card.locator('.chatMessage')).toHaveText(['Seven months', 'waves at everyone', '100 see twitch.tv/example @Raider'])
-      await expect(card.getByRole('button', { name: 'Close profile' })).toBeFocused()
+      await expect(card.getByRole('button', { name: 'Back' })).toBeFocused()
       // The card asks for the follow of the channel by its ID, which replays know too.
       expect(gqlQueries.find(({ query }) => query.includes('follow(targetID')).variables).toEqual({ login: 'fan', channel: '999' })
       // The messages behind the card don't show, and the card takes new ones.

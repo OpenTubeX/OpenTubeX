@@ -3863,7 +3863,6 @@ Twitch Chat:
   Cancel Reply: 'Cavabı ləğv et'
   Show Thread: 'Mövzunu göstər'
   Thread: 'Mövzu'
-  Close Thread: 'Mövzunu bağla'
   Thread Start Missing: 'Bu mövzu siz söhbəti açmazdan əvvəl başlayıb.'
   Mention Suggestions: 'Qeyd təklifləri'
   Followers Only: "Yalnız izləyicilər üçün çat"
@@ -3900,7 +3899,6 @@ Twitch Chat:
   Highlighted Message: 'Seçilmiş mesaj'
   Redeemed Reward: 'Alındı: {reward}'
   Redeemed A Reward: 'Mükafat alındı'
-  Close User Card: 'Profili bağla'
   Account Created: 'Hesab yaradılıb: {date}'
   Following Since: 'İzləyir: {date}'
   Subscribed Months: '{count} aydır abunədir | {count} aydır abunədir'

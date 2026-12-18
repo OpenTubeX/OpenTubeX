@@ -3856,7 +3856,6 @@ Twitch Chat:
   Cancel Reply: 'Скасувати відповідь'
   Show Thread: 'Показати гілку'
   Thread: 'Гілка'
-  Close Thread: 'Закрити гілку'
   Thread Start Missing: 'Ця гілка почалася до того, як ви відкрили чат.'
   Mention Suggestions: 'Пропозиції згадок'
   Followers Only: "Чат лише для фоловерів"
@@ -3893,7 +3892,6 @@ Twitch Chat:
   Highlighted Message: 'Виділене повідомлення'
   Redeemed Reward: 'Активовано нагороду «{reward}»'
   Redeemed A Reward: 'Активовано нагороду'
-  Close User Card: 'Закрити профіль'
   Account Created: 'Обліковий запис створено {date}'
   Following Since: 'Відстежує з {date}'
   Subscribed Months: 'Підписка: {count} місяць | Підписка: {count} місяці | Підписка: {count} місяців'

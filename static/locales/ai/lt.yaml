@@ -4357,7 +4357,6 @@ Twitch Chat:
   Cancel Reply: 'Atšaukti atsakymą'
   Show Thread: 'Rodyti giją'
   Thread: 'Gija'
-  Close Thread: 'Uždaryti giją'
   Thread Start Missing: 'Ši gija prasidėjo prieš jums atidarant pokalbį.'
   Mention Suggestions: 'Paminėjimų pasiūlymai'
   Followers Only: "Pokalbis tik sekėjams"
@@ -4394,7 +4393,6 @@ Twitch Chat:
   Highlighted Message: "Paryškinta žinutė"
   Redeemed Reward: "Iškeista: {reward}"
   Redeemed A Reward: "Iškeistas apdovanojimas"
-  Close User Card: "Uždaryti profilį"
   Account Created: "Paskyra sukurta {date}"
   Following Since: "Seka nuo {date}"
   Subscribed Months: "Prenumeruoja {count} mėnesį | Prenumeruoja {count} mėnesius | Prenumeruoja {count} mėnesių"

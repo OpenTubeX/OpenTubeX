@@ -4501,7 +4501,6 @@ Twitch Chat:
   Cancel Reply: 'Cancel·la la resposta'
   Show Thread: 'Mostra el fil'
   Thread: 'Fil'
-  Close Thread: 'Tanca el fil'
   Thread Start Missing: 'Aquest fil va començar abans que obrissis el xat.'
   Mention Suggestions: 'Suggeriments de mencions'
   Followers Only: "Xat només per a seguidors"
@@ -4538,7 +4537,6 @@ Twitch Chat:
   Highlighted Message: 'Missatge destacat'
   Redeemed Reward: 'Ha bescanviat {reward}'
   Redeemed A Reward: 'Ha bescanviat una recompensa'
-  Close User Card: 'Tanca el perfil'
   Account Created: 'Compte creat el {date}'
   Following Since: 'Segueix des del {date}'
   Subscribed Months: 'Subscripció de {count} mes | Subscripció de {count} de mesos | Subscripció de {count} mesos'

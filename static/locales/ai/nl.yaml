@@ -3927,7 +3927,6 @@ Twitch Chat:
   Cancel Reply: 'Antwoord annuleren'
   Show Thread: 'Thread weergeven'
   Thread: 'Thread'
-  Close Thread: 'Thread sluiten'
   Thread Start Missing: 'Deze thread begon voordat je de chat opende.'
   Mention Suggestions: 'Vermeldingssuggesties'
   Followers Only: "Chat alleen voor volgers"
@@ -3964,7 +3963,6 @@ Twitch Chat:
   Highlighted Message: "Gemarkeerd bericht"
   Redeemed Reward: "{reward} ingewisseld"
   Redeemed A Reward: "Beloning ingewisseld"
-  Close User Card: "Profiel sluiten"
   Account Created: "Account aangemaakt op {date}"
   Following Since: "Volgt sinds {date}"
   Subscribed Months: "{count} maand geabonneerd | {count} maanden geabonneerd"

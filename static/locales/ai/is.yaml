@@ -3870,7 +3870,6 @@ Twitch Chat:
   Cancel Reply: 'Hætta við svar'
   Show Thread: 'Sýna þráð'
   Thread: 'Þráður'
-  Close Thread: 'Loka þræði'
   Thread Start Missing: 'Þessi þráður hófst áður en þú opnaðir spjallið.'
   Mention Suggestions: 'Tillögur að tilvísunum'
   Followers Only: "Spjall aðeins fyrir fylgjendur"
@@ -3907,7 +3906,6 @@ Twitch Chat:
   Highlighted Message: "Auðkennd skilaboð"
   Redeemed Reward: "Innleysti {reward}"
   Redeemed A Reward: "Innleysti verðlaun"
-  Close User Card: "Loka prófíl"
   Account Created: "Aðgangur stofnaður {date}"
   Following Since: "Fylgir síðan {date}"
   Subscribed Months: "Áskrifandi í {count} mánuð | Áskrifandi í {count} mánuði"

@@ -3918,7 +3918,6 @@ Twitch Chat:
   Cancel Reply: 'إلغاء الرد'
   Show Thread: 'عرض سلسلة الردود'
   Thread: 'سلسلة الردود'
-  Close Thread: 'إغلاق سلسلة الردود'
   Thread Start Missing: 'بدأت سلسلة الردود هذه قبل أن تفتح الدردشة.'
   Mention Suggestions: 'اقتراحات الإشارة'
   Followers Only: "دردشة للمتابعين فقط"
@@ -3955,7 +3954,6 @@ Twitch Chat:
   Highlighted Message: 'رسالة مميزة'
   Redeemed Reward: 'استبدل {reward}'
   Redeemed A Reward: 'استبدل مكافأة'
-  Close User Card: 'إغلاق الملف الشخصي'
   Account Created: 'تم إنشاء الحساب في {date}'
   Following Since: 'متابع منذ {date}'
   Subscribed Months: 'مشترك منذ {count} شهر | مشترك منذ {count} شهر | مشترك منذ {count} شهرين | مشترك منذ {count} أشهر | مشترك منذ {count} شهرًا | مشترك منذ {count} شهر'

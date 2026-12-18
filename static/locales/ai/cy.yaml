@@ -3893,7 +3893,6 @@ Twitch Chat:
   Cancel Reply: 'Canslo''r ateb'
   Show Thread: 'Dangos yr edefyn'
   Thread: 'Edefyn'
-  Close Thread: 'Cau''r edefyn'
   Thread Start Missing: 'Dechreuodd yr edefyn hwn cyn i chi agor y sgwrs.'
   Mention Suggestions: 'Awgrymiadau crybwyll'
   Followers Only: "Sgwrs i ddilynwyr yn unig"
@@ -3930,7 +3929,6 @@ Twitch Chat:
   Highlighted Message: 'Neges wedi''i hamlygu'
   Redeemed Reward: 'Wedi hawlio {reward}'
   Redeemed A Reward: 'Wedi hawlio gwobr'
-  Close User Card: 'Cau''r proffil'
   Account Created: 'Crëwyd y cyfrif ar {date}'
   Following Since: 'Yn dilyn ers {date}'
   Subscribed Months: 'Wedi tanysgrifio ers {count} mis | Wedi tanysgrifio ers {count} mis | Wedi tanysgrifio ers {count} mis | Wedi tanysgrifio ers {count} mis | Wedi tanysgrifio ers {count} mis | Wedi tanysgrifio ers {count} mis'
