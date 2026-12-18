@@ -212,7 +212,10 @@
                 grow-with-content
                 @close="showImport = false"
               >
-                <DataSettings import-only />
+                <DataSettings
+                  import-only
+                  @busy="importBusy = $event"
+                />
               </FtSettingsSubpage>
             </div>
             <div
@@ -235,15 +238,19 @@
             </div>
           </div>
         </div>
-        <!-- Flush pages, like the theme editor, bring their own actions. -->
+        <!-- Flush pages, like the theme editor, bring their own actions, and so
+             do the pages that import a picked file: moving on from them would
+             drop the selection without importing it, as would moving on while
+             the picked file is still being read. -->
         <div
-          v-show="currentSubpage !== null && !currentSubpage.flush"
+          v-show="currentSubpage !== null && !currentSubpage.flush && !(showImport && subpageStack.length > 1)"
           class="tutorialActions tutorialSubpageActions"
         >
           <!-- Importing is the welcome step's choice, so finishing it continues the tutorial -->
           <FtButton
             :label="showImport ? t('Tutorial.Next') : t('Tutorial.Done')"
             :icon="showImport ? ['fas', 'arrow-right'] : ['fas', 'check']"
+            :disabled="showImport && importBusy"
             @click="finishSubpages"
           />
         </div>
@@ -318,6 +325,9 @@ let targetResizeObserver = null
 let observedTarget = null
 
 const showImport = ref(false)
+const importBusy = ref(false)
+// Closing the import drops the read it waits on
+watch(showImport, open => { if (!open) importBusy.value = false })
 
 /**
  * Settings pages that a step opens, like the theme gallery, show in the card

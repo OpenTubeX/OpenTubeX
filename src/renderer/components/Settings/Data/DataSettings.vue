@@ -233,7 +233,7 @@
 </template>
 
 <script setup>
-import { computed, ref, shallowRef, useTemplateRef } from 'vue'
+import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
@@ -305,6 +305,9 @@ defineProps({
     default: false
   }
 })
+
+/** `busy` reports whether a picked backup or Takeout ZIP is being read or imported */
+const emit = defineEmits(['busy'])
 
 const IMPORT_DIRECTORY_ID = 'data-settings-import'
 const START_IN_DIRECTORY = 'downloads'
@@ -2432,6 +2435,7 @@ async function exportSettings() {
 
 // #endregion settings
 
+watch(() => backupBusy.value || takeoutBusy.value, busy => emit('busy', busy))
 </script>
 
 <style scoped src="./DataSettings.css" />
