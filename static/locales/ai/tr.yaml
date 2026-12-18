@@ -616,6 +616,7 @@ Settings:
     Open Profile List First:
       Label: Önce profil listesini aç
       Description: Hızlı ayarları açmak için profil simgesine sağ tıklayın veya basılı tutun.
+      Touch Description: Hızlı ayarları açmak için profil simgesine dokunup basılı tutun.
     Invidious Instance Username: 'Örnek kullanıcı adı'
     Invidious Instance Password: 'Örnek parolası'
     Data Saver Thumbnail Modes:
@@ -2164,6 +2165,7 @@ Tutorial:
     Description: Profil menünüzde hızlı ayarlar, indirmeler ve diğer tüm ayarlar bulunur. Profil değiştirmek için menüye sağ tıklayın.
     Touch Description: Profil menünüzde hızlı ayarlar, indirmeler ve diğer tüm ayarlar bulunur. Profil değiştirmek için menüye dokunup basılı tutun.
     Remote Description: Profil menünüzde hızlı ayarlar, indirmeler ve diğer tüm ayarlar bulunur. Profil değiştirmek için menüye basılı tutun.
+    Profile First Touch Description: Profil değiştirmek için profil simgesine dokunun. Hızlı ayarlara, indirmelere ve tüm ayarlara erişmek için simgeye dokunup basılı tutun.
   Platforms:
     Title: Hangi platformları kullanıyorsunuz?
     Description: OpenTubeX, YouTube'un yanı sıra bu platformlarda da arama yapabilir ve kanalları takip edebilir. Kullanmadıklarınızın işaretini kaldırarak onları aradan çıkarın. Bunu Ayarlar'dan istediğiniz zaman değiştirebilirsiniz.
@@ -2943,7 +2945,7 @@ Tooltips:
     Built-in Streams: |
       Otomatik, çoğu videoyu YouTube'un visionOS istemcisiyle oynatır; bu istemci daha hızlı başlar ve otomatik kaliteyi destekler. Canlı yayınlar ve oynatamadığı videolar SABR kullanır.
       Yalnızca SABR her zaman YouTube'un web istemcisini kullanır; bu istemci daha yavaş başlar ve otomatik kalite sunmaz.
-    Title Lines: "Listelerde ve ızgaralarda video ve oynatma listesi başlıklarını üç nokta ile seçilen satır sayısına kısaltır, böylece kartlar daha düzenli görünür. Başlığın tamamını görmek için imleci üzerine getirin."
+    Title Lines: "Listelerde ve ızgaralarda video ve oynatma listesi başlıklarını üç nokta ile seçilen satır sayısına kısaltır, böylece kartlar daha düzenli görünür. Başlığın tamamını görmek için fare imlecini üzerine getirin veya dokunmatik ekranda videoya ya da oynatma listesine dokunup basılı tutun."
     Switch to New Tabs: "\"Yeni Sekmede Aç\" ve bir bağlantıya {modifier}+tıklama, yeni sekmeyi arka planda açmak yerine ona geçer. Bir bağlantıya orta tıklamak onu yine arka planda açar."
     Close Window With Last Tab: 'Kapalıyken son sekmeyi kapatmak bunun yerine yeni bir sekme açar; böylece pencere siz kapatana kadar açık kalır.'
     Preferred Video Codec: |
@@ -2965,13 +2967,14 @@ Tooltips:
       "Tüm Uygulama", kanal adlarını ve açıklamalarını da orijinal dillerinde gösterir.
       Listelerdeki video başlıklarını getirmek gibi çok fazla istek, uygulamanın
       güvenilirliğini geçici olarak etkileyebilir.
-    Thumbnail Previews: Videonun önizlemesini görmek için imleci küçük resmin üzerine getirin. Önizlemeler sessizdir ve izleme geçmişinize eklenmez.
+    Thumbnail Previews: Videonun önizlemesini görmek için fare imlecini küçük resmin üzerine getirin. Önizlemeler sessizdir ve izleme geçmişinize eklenmez.
     Startup Behavior: |
       OpenTubeX'in başlatıldığında ne yapacağını seçin.
       Tüm sekmeleri yükle, kayıtlı tüm sekmeleri hemen geri yükler ancak arka plan sekmeleri videoları otomatik oynatmaz.
       Daha önce yüklenen sekmeleri yükle, OpenTubeX kapatıldığında yüklü olan sekmeleri yeniden yükler ve diğerlerini bellekten kaldırılmış durumda tutar.
-      Son etkin sekmeyi yükle, önceki oturumu diğer sekmeler açık ama bellekten kaldırılmış hâlde geri yükler. Tıkladığınızda yüklenirler.
-      Boş bir oturumla başla, kayıtlı sekmeleri atlayıp yeni bir pencere açar.
+      Son etkin sekmeyi yükle, önceki oturumu diğer sekmeler açık ama bellekten kaldırılmış hâlde geri yükler. Onları açtığınızda yüklenirler.
+      Başlangıç sayfasını yükle, diğer sekmeleri yüklenmemiş tut seçeneği başlangıç sayfanızı açar ve diğer sekmeleri yüklenmemiş hâlde geri yükler.
+      Boş bir oturumla başla, kayıtlı sekmeleri atlayıp yalnızca başlangıç sayfanızı açar.
     Remember Tab Navigation History: Her sekmenin geri ve ileri gezinme geçmişi kaydedilir ve OpenTubeX yeniden başlatıldığında geri yüklenir.
     Yattee Server: OpenTubeX'un videoları, kanalları, oynatma listelerini ve arama sonuçlarını yüklediği yattee-server örneği. Kullanıcı adı ve parola yalnızca bu cihazda saklanır.
     Proxy Videos Through Yattee Server: Video ve ses akışlarını sunucu üzerinden aktarır. Sunucu sizinle aynı internet bağlantısını kullanmıyorsa bunu açık bırakın, çünkü YouTube akışları yalnızca onları isteyen adrese sunar. Önizleme görselleri her zaman doğrudan YouTube'dan yüklenir.
@@ -2994,17 +2997,17 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Sesi arka planda çalmaya devam eder ve Android medya kontrolleri sağlar. Uygulama artık görünür olmadığında duraklatmak için bunu kapatın.'
     Switch to Audio in Background: 'Uygulama arka plandayken veya ekran kapalıyken ses biçimlerini oynatır; bu da veri ve pilden tasarruf sağlar. Resim içinde Resim videoyu korur. Uygulamayı yeniden açtığınızda video geri gelir. Ekran kilitliyken oynatmanın devam etmesini gerektirir.'
     Ignore Headphone Controls: 'Bluetooth cihazlarından, kablolu kulaklıklardan ve klavyelerdeki medya tuşlarından gelen oynatma, duraklatma ve atlama komutlarını yok sayar; böylece kulaklığa yanlışlıkla dokunmak oynatmayı kesmez. Uygulamadaki ve medya bildirimindeki kontroller çalışmaya devam eder.'
-    Auto-select Translated Captions: Etkinleştirildiğinde ve videoda eşleşen özgün bir parça olmadığında alt yazı düğmesi ile C kısayolu, tercih edilen alt yazı diline otomatik çevrilmiş parçayı seçer. Çevrilmiş parçalar her durumda alt yazı menüsünde kullanılabilir kalır.
+    Auto-select Translated Captions: Etkinleştirildiğinde ve videoda eşleşen özgün bir parça olmadığında, alt yazıları açtığınızda tercih edilen alt yazı diline otomatik çevrilmiş parçaya öncelik verilir. Çevrilmiş parçalar her durumda alt yazı menüsünde kullanılabilir kalır.
     Use Quick Playback Speed Bar: Sağdaki oynatıcı denetimlerinde hızlı oynatma hızı çubuğunu gösterir. Kanal başına oynatma hızını elle kaydetme etkinse çubukta geçerli kanalın hızını kaydetme düğmesi de bulunur.
-    Multiply Seek Interval by Playback Rate: Etkinleştirildiğinde sarma aralıkları (ok tuşları ve J/L) geçerli oynatma hızıyla çarpılır. Devre dışı bırakıldığında sarma aralıkları oynatma hızından bağımsız olarak sabit kalır.
+    Multiply Seek Interval by Playback Rate: Etkinleştirildiğinde atlama aralıkları geçerli oynatma hızıyla çarpılır; böylece yüksek hızlarda ileri veya geri atlamak videonun daha büyük bir kısmını kapsar. Devre dışı bırakıldığında aralıklar her hızda aynı kalır.
     Show Playback Rate Adjusted Timestamp: Etkinleştirildiğinde ve oynatma hızı 1x'ten farklı olduğunda oynatıcı, normal zaman damgasından sonra parantez içinde oynatma hızına göre ayarlanmış zaman damgalarını gösterir.
     Use YouTube-style Shorts: Kısa Videoları abonelik ve kanal sayfalarında dikey bir ızgarada gösterir ve YouTube tarzı Kısa Video oynatıcısını kullanır.
     Loop Shorts: Etkinleştirildiğinde Kısa Videolar otomatik olarak yeniden başlar. Devre dışı bırakıldığında sonunda durur ve yeniden oynatma düğmesi gösterir.
     Autoplay Next Short: Etkinleştirildiğinde, bir kısa video bittiğinde akıştaki sonraki kısa video oynatılır. Son kısa video ve yorumları ya da başka bir paneli açık olan kısa video bunun yerine Kısa Videoları Döngüye Al ayarını izler.
-    Enable Video Zoom: Oynatıcının ayarlar menüsünde Yakınlaştırma denetimini gösterir; klavye kısayollarını ve kaydırma denetimlerini etkinleştirir.
+    Enable Video Zoom: Oynatıcının ayarlar menüsünde Yakınlaştırma denetimini gösterir ve iki parmakla sıkıştırarak veya klavye kısayollarıyla yakınlaştırmanıza, ardından yakınlaştırılmış videoyu kaydırmanıza olanak tanır.
     Enable Seek History: Uygulama kapanana kadar her videoda nereden atladığınızı hatırlar. Oynatıcının ayarlar menüsünde atlama geçmişi listesini gösterir ve klavye kısayollarını etkinleştirir.
     Voice-over Translation: "Çeviri istediğinizde video kimliğini, süresini ve seçili dili resmî olmayan Yandex seslendirme çevirisi hizmetine gönderir."
-    Hold to Speed Up: Geçerli oynatma hızını geçici olarak seçilen değerle çarpmak için oynatıcının üzerindeyken Boşluk tuşunu veya sol fare düğmesini basılı tutun.
+    Hold to Speed Up: Geçerli oynatma hızını geçici olarak seçilen değerle çarpmak için oynatıcıyı basılı tutun veya Boşluk tuşunu basılı tutun.
     Ambient Mode: Videonun renklerini oynatıcının çevresindeki alana yayar.
     Parallel Segment Loading: |
       Oynatmadan önce aynı anda kaç video ve ses bölümünün yükleneceğini belirler.
@@ -3016,7 +3019,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Android otomatik döndürmesi kapalı olsa bile tam ekrana girmek ve çıkmak için cihazı fiziksel olarak döndürün.
     Keep Status Bar Hidden in Fullscreen: "Durum çubuğunu yalnızca ekranın kenarından kaydırdığınızda göster ve kısa bir süre sonra yeniden gizle. Oynatıcıya dokunmak artık onu göstermez."
     Ask Before Preloading Large Playlists: "{count} videodan fazla içeren bir oynatma listesinin tüm videolarını önceden yüklemeden önce onay ister."
-    Enable Timestamp Notes: 'Videoyu duraklatan ve geçerli ana bağlantı veren bir not açan bir oynatıcı düğmesi ve N kısayolu ile videoyu duraklatmadan anı kaydeden bir İşaret Ekle düğmesi ve Shift+M kısayolu ekler; böylece notu sonra ekleyebilirsiniz. Notlar sayfası notlarınızı videoya göre toplar; buradan notları düzenleyebilir, Markdown olarak kopyalayabilir, dosyaya kaydedebilir veya masaüstünde Obsidian''a ekleyebilirsiniz.'
+    Enable Timestamp Notes: 'Videoyu duraklatan ve geçerli ana bağlantı veren bir not açan bir oynatıcı düğmesi ile videoyu duraklatmadan anı kaydeden bir İşaret Ekle düğmesi ekler; böylece notu sonra ekleyebilirsiniz. Her ikisinin de klavye kısayolları vardır. Notlar sayfası notlarınızı videoya göre toplar; buradan notları düzenleyebilir, Markdown olarak kopyalayabilir, dosyaya kaydedebilir veya masaüstünde Obsidian''a ekleyebilirsiniz.'
     Double-Tap With Two Fingers to Skip Chapters: "Sonraki bölüme geçmek için videonun sağ tarafına, geçerli bölümün başına dönmek için sol tarafına iki parmakla çift dokunun. Bir bölümün ilk 3 saniyesinde sol taraf bunun yerine önceki bölüme gider, böylece tekrarladıkça bölümler arasında geriye doğru ilerlersiniz."
     Auto Select Dubs: Bir videonun orijinal sesi okuyamadığınız bir dildeyse, varsa okuyabildiğiniz bir dildeki dublajını oynatır. Uygulama dilini, içerik dilini ve "Çeviri" altında eklenen dilleri okuyabildiğiniz kabul edilir. Oynatıcıda yine de başka bir ses parçası seçebilirsiniz.
   Download Settings:
@@ -3094,14 +3097,14 @@ Tooltips:
     Playlist Thumbnail Size: "Oynatma listesi sayfalarında video küçük resimlerini ölçeklendirir. Sabit sütun sayısına sahip ızgaralar veya Tam genişlik düzeni bunun yerine her satırı doldurur, bu yüzden orada yalnızca liste küçük resimlerini ve Shorts'u değiştirir. Telefon boyutundaki pencerelerde ızgara küçük resimleri %100 ile sınırlıdır."
     UI Density: "Listelerdeki, menülerdeki, kenar çubuğundaki ve Ayarlar’daki boşlukları değiştirir."
     Show Progress as Notification: Abonelik yenilemeleri ve yönetilen araç indirmeleri gibi arka plan işlemlerinin anlık ilerlemesini genel ilerleme çubuğu yerine kalıcı bir bildirimde gösterir.
-    Always Show Scrollbars: Kaydırma çubuklarını her zaman görünür tutar. Devre dışı bırakıldığında fareyi hareket ettirmeyi bıraktıktan kısa süre sonra kaybolur ve yeniden hareket ettirdiğinizde görünür.
-    Scroll Speed: Fare tekerleği ve dokunmatik yüzey kaydırma hareketlerinin ne kadar uzağa kaydıracağını değiştirir.
+    Always Show Scrollbars: Kaydırma çubuklarını her zaman görünür tutar. Devre dışı bırakıldığında kaydırmayı veya fareyi hareket ettirmeyi bıraktıktan kısa süre sonra kaybolur ve bunlardan birini yeniden yaptığınızda görünür.
+    Scroll Speed: Fare tekerleği ve dokunmatik yüzey kaydırma hareketlerinin ne kadar uzağa kaydıracağını değiştirir. Dokunarak kaydırma bundan etkilenmez.
     Use Custom Title Bar: Dikey alandan tasarruf etmek için sistem başlık çubuğunu sekme çubuğuyla, sekmeler üstte değilse üst gezinme çubuğuyla değiştirir. Pencere denetimleri bu çubuğun köşesinde görünür.
     Use Grid Player Menu: Video oynatıcısının ayarlar menüsünü satır listesi yerine döşeme ızgarası olarak düzenler.
     Modal Backdrop: "İletişim kutularının ve menülerin arkasında uygulamanın nasıl görüneceğini belirler. Bulanıklaştırma daha az güçlü cihazlarda yavaş olabilir."
     Click Scrollbar Track to Scroll: "Bir kaydırma çubuğuna tutamacının dışında tıklamak, tıklama yönünde yaklaşık bir sayfa kaydırır. Bu açıkken, görünür bir kaydırma çubuğu altındaki öğelere yönelik tıklamaları yakalar. Sekme çubuğunun kaydırma çubuğu her zaman bu şekilde çalışır."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Başlığı veya önizleme görseli DeArrow tarafından değiştirilen videolarda DeArrow düğmesini yalnızca üzerine gelindiğinde değil, her zaman görünür tut.
+    Always Show DeArrow Badge: Başlığı veya önizleme görseli DeArrow tarafından değiştirilen videolarda DeArrow düğmesini yalnızca üzerine gelindiğinde değil, her zaman görünür tut. Dokunmatik ekranlarda düğme her zaman görünür.
   Twitch Account Settings:
     Sync Follows: "Burada ve Twitch'te takip ettiğiniz kanalları iki yönlü olarak eşitler. İlk eşitleme yalnızca Twitch'te takip ettiğiniz kanalları buraya ekler."
     Earn Channel Points: "İzlediğiniz canlı yayını, gizli sekmeler hariç, her dakika Twitch'e bildirir; böylece kanal puanları kazanır, serilerinizi korur ve bonusları alırsınız."

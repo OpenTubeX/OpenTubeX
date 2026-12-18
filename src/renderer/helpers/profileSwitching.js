@@ -15,6 +15,9 @@ export function profileMenuDescription(store, t, { compact = false } = {}) {
     })
   }
   if (profilesFirst) {
+    if (process.env.IS_CAPACITOR && !store.getters.getTelevision) {
+      return compact ? t('Settings.General Settings.Open Profile List First.Touch Description') : t('Tutorial.Profile Menu.Profile First Touch Description')
+    }
     return compact ? t('Settings.General Settings.Open Profile List First.Description') : t('Tutorial.Profile Menu.Profile First Description')
   }
   if (store.getters.getTelevision) return t('Tutorial.Profile Menu.Remote Description')

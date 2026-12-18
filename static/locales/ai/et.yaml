@@ -532,6 +532,7 @@ Settings:
     Open Profile List First:
       Label: Ava esmalt profiilide loend
       Description: Kiirseadete avamiseks paremklõpsa profiiliikoonil või hoia seda all.
+      Touch Description: Kiirseadete avamiseks puuduta profiiliikooni pikalt.
     Invidious Instance Username: 'Instantsi kasutajanimi'
     Invidious Instance Password: 'Instantsi parool'
     Data Saver Thumbnail Modes:
@@ -2079,6 +2080,7 @@ Tutorial:
     Description: Teie profiilimenüüs on kiirseaded, allalaadimised ja kõik muud seaded. Profiili vahetamiseks paremklõpsake sellel.
     Touch Description: Teie profiilimenüüs on kiirseaded, allalaadimised ja kõik muud seaded. Profiili vahetamiseks puudutage seda pikalt.
     Remote Description: Teie profiilimenüüs on kiirseaded, allalaadimised ja kõik muud seaded. Profiili vahetamiseks vajutage seda ja hoidke all.
+    Profile First Touch Description: Profiili vahetamiseks puuduta profiiliikooni. Kiirseadete, allalaadimiste ja kõigi seadete avamiseks puuduta seda pikalt.
   Platforms:
     Title: Milliseid platvorme sa kasutad?
     Description: Lisaks YouTube'ile saab OpenTubeX otsida ja kanaleid jälgida nendel platvormidel. Eemalda märge nendelt, mida sa ei kasuta, et need ei segaks. Saad seda igal ajal seadetes muuta.
@@ -2861,7 +2863,7 @@ Tooltips:
     Built-in Streams: |
       Automaatne esitab enamikku videoid YouTube'i visionOS-i kliendi kaudu, mis käivitub kiiremini ja toetab automaatset kvaliteeti. Otseülekanded ja videod, mida see esitada ei saa, kasutavad SABR-i.
       Ainult SABR kasutab alati YouTube'i veebiklienti, mis käivitub aeglasemalt ja millel pole automaatset kvaliteeti.
-    Title Lines: "Lühendab loendites ja ruudustikes videote ja esitusloendite pealkirjad kolmikpunktiga valitud arvule ridadele, et kaardid oleksid ühtlasemad. Täispealkirja nägemiseks hoia kursorit pealkirja kohal."
+    Title Lines: "Lühendab loendites ja ruudustikes videote ja esitusloendite pealkirjad kolmikpunktiga valitud arvule ridadele, et kaardid oleksid ühtlasemad. Täispealkirja nägemiseks hoia hiirekursorit pealkirja kohal või puuduta puuteekraanil videot või esitusloendit pikalt."
     Switch to New Tabs: "„Ava uuel vahekaardil“ ja {modifier}+klõps lingil lülituvad uuele vahekaardile, selle asemel et avada see taustal. Lingil keskmise nupuga klõpsamine avab selle endiselt taustal."
     Close Window With Last Tab: 'Kui see on välja lülitatud, avab viimase vahekaardi sulgemine hoopis uue vahekaardi ja aken jääb avatuks, kuni selle sulgete.'
     Preferred Video Codec: |
@@ -2888,8 +2890,9 @@ Tooltips:
       Vali, mida OpenTubeX käivitumisel teeb.
       Kõigi vahelehtede laadimine taastab kohe kõik salvestatud vahelehed, kuid taustal olevatel vahelehtedel ei käivitata videoid automaatselt.
       Varem laaditud vahelehtede laadimine laadib uuesti vahelehed, mis olid OpenTubeX-i sulgemisel laaditud, ja jätab teised laadimata.
-      Viimati aktiivse vahelehe laadimine taastab eelmise seansi nii, et teised vahelehed on avatud, kuid laadimata; need laaditakse klõpsamisel.
-      Tühja seansiga alustamine jätab salvestatud vahelehed vahele ja avab uue akna.
+      Viimati aktiivse vahelehe laadimine taastab eelmise seansi nii, et teised vahelehed on avatud, kuid laadimata; need laaditakse avamisel.
+      Avalehe laadimine teisi vahelehti laadimata avab sinu avalehe ja taastab teised vahelehed laadimata.
+      Tühja seansiga alustamine jätab salvestatud vahelehed vahele ja avab ainult sinu avalehe.
     Remember Tab Navigation History: Iga vahelehe edasi- ja tagasiliikumise ajalugu salvestatakse ning taastatakse OpenTubeX-i taaskäivitamisel.
     Yattee Server: Server, millel töötab yattee-server ja kust OpenTubeX laadib videoid, kanaleid, esitusloendeid ja otsingutulemusi. Kasutajanimi ja salasõna salvestatakse ainult selles seadmes.
     Proxy Videos Through Yattee Server: Edastab video- ja helivood serveri kaudu. Jäta see sisse lülitatuks, kui server just ei kasuta sinuga sama internetiühendust, sest YouTube edastab vooge ainult aadressile, mis neid küsis. Pisipildid laaditakse alati otse YouTube'ist.
@@ -2912,17 +2915,17 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Jätab heli taustal mängima ja pakub Androidi meediajuhtelemente. Lülita see välja, et esitus peatataks, kui rakendus pole enam nähtav.'
     Switch to Audio in Background: 'Esitab helivorminguid, kui rakendus töötab taustal või ekraan on välja lülitatud, mis säästab andmesidet ja akut. Pilt pildis režiim säilitab video. Video naaseb, kui rakenduse uuesti avad. Eeldab, et esitus jätkub lukustatud ekraaniga.'
     Ignore Headphone Controls: 'Eirab Bluetooth-seadmetest, juhtmega kõrvaklappidest ja klaviatuuride meediaklahvidest tulevaid esitamise, pausi ja vahelejätmise käske, et kogemata kõrvaklappide puudutamine taasesitust ei katkestaks. Rakenduse ja meediateavituse juhtnupud töötavad edasi.'
-    Auto-select Translated Captions: Kui see on lubatud ja videol pole eelistatud subtiitrikeeles sobivat originaalrada, eelistavad subtiitrinupp ja kiirklahv C automaatselt tõlgitud rada. Tõlgitud rajad jäävad mõlemal juhul subtiitrimenüüs saadavale.
+    Auto-select Translated Captions: Kui see on lubatud ja videol pole eelistatud subtiitrikeeles sobivat originaalrada, eelistatakse subtiitrite sisselülitamisel automaatselt tõlgitud rada. Tõlgitud rajad jäävad mõlemal juhul subtiitrimenüüs saadavale.
     Use Quick Playback Speed Bar: Kuvab paremal asuvates pleieri juhtelementides esituskiiruse kiirvalikuriba. Kui esituskiiruse kanalipõhine käsitsi salvestamine on lubatud, sisaldab riba ka praeguse kanali kiiruse salvestamise nuppu.
-    Multiply Seek Interval by Playback Rate: Kui see on lubatud, korrutatakse kerimissammud (nooleklahvid ja J/L) praeguse esituskiirusega. Kui see on välja lülitatud, jäävad kerimissammud esituskiirusest olenemata samaks.
+    Multiply Seek Interval by Playback Rate: Kui see on lubatud, korrutatakse hüppesammud praeguse esituskiirusega, nii et edasi või tagasi hüppamine katab suurematel kiirustel suurema osa videost. Kui see on välja lülitatud, jäävad need igal kiirusel samaks.
     Show Playback Rate Adjusted Timestamp: Kui see on lubatud ja esituskiirus erineb 1x kiirusest, kuvab pleier tavapärase ajamärgi järel sulgudes esituskiirusele kohandatud ajamärgi.
     Use YouTube-style Shorts: Kuvab Shortsid tellimuste ja kanalite lehtedel püstpaigutusega ruudustikus ning kasutab YouTube'i laadis Shortsi pleierit.
     Loop Shorts: Kui see on lubatud, käivituvad Shortsid automaatselt uuesti. Kui see on välja lülitatud, peatuvad Shortsid lõpus ja kuvatakse uuesti esitamise nupp.
     Autoplay Next Short: Kui see on lubatud, esitatakse ühe Shorts-video lõppedes voo järgmine. Viimane Shorts-video ning Shorts-video, mille kommentaarid või muu paneel on avatud, järgivad selle asemel sätet Korda Shorts-videoid.
-    Enable Video Zoom: Kuvab pleieri seadete menüüs suumi juhtelemendi ning lubab selle kiirklahvid ja panoraamimise juhtelemendid.
+    Enable Video Zoom: Kuvab pleieri seadete menüüs suumi juhtelemendi ning võimaldab suumida kahe sõrme liigutusega või kiirklahvidega ja seejärel suumitud videot panoraamida.
     Enable Seek History: Jätab meelde, kust sa igas videos edasi hüppasid, kuni rakendus suletakse. Näitab kerimisajaloo loendit pleieri seadete menüüs ja lubab selle kiirklahvid.
     Voice-over Translation: "Saadab tõlke küsimisel video ID, kestuse ja valitud keele mitteametlikule Yandexi pealelugemise tõlketeenusele."
-    Hold to Speed Up: Praeguse esituskiiruse ajutiseks korrutamiseks valitud väärtusega hoia pleieri kohal all tühikuklahvi või hiire vasakut nuppu.
+    Hold to Speed Up: Praeguse esituskiiruse ajutiseks korrutamiseks valitud väärtusega vajuta pleierit pikalt või hoia all tühikuklahvi.
     Ambient Mode: Sulandab video värvid pleieri ümbrusega.
     Parallel Segment Loading: |
       Mitu video- ja helisegmenti enne esitamist korraga laadida.
@@ -2934,7 +2937,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Pööra seadet füüsiliselt täisekraani avamiseks ja sulgemiseks ka siis, kui Androidi automaatne pööramine on välja lülitatud.
     Keep Status Bar Hidden in Fullscreen: "Näita olekuriba ainult siis, kui pühid ekraani servast, ja peida see hetke pärast uuesti. Mängijale toksamine seda enam ei näita."
     Ask Before Preloading Large Playlists: "Küsib kinnitust enne, kui eellaaditakse kõik videod esitusloendist, milles on üle {count} video."
-    Enable Timestamp Notes: "Lisab mängijasse nupu ja otsetee N, mis peatavad video ja avavad märkme, mis viitab praegusele hetkele, ning nupu Lisa järjehoidja ja otsetee Shift+M, mis salvestavad hetke peatamata, et saaksid märkme hiljem lisada. Leht Märkmed koondab sinu märkmed videote kaupa, kus saad neid muuta, kopeerida Markdownina, salvestada faili või arvutis Obsidiani lisada."
+    Enable Timestamp Notes: "Lisab mängijasse nupu, mis peatab video ja avab märkme, mis viitab praegusele hetkele, ning nupu Lisa järjehoidja, mis salvestab hetke peatamata, et saaksid märkme hiljem lisada. Mõlemal on ka kiirklahvid. Leht Märkmed koondab sinu märkmed videote kaupa, kus saad neid muuta, kopeerida Markdownina, salvestada faili või arvutis Obsidiani lisada."
     Double-Tap With Two Fingers to Skip Chapters: "Järgmisele peatükile liikumiseks topeltpuuduta kahe sõrmega video paremat poolt või praeguse peatüki algusesse naasmiseks vasakut poolt. Peatüki esimese 3 sekundi jooksul viib vasak pool hoopis eelmisele peatükile, nii et kordamisel liigud peatükkide kaupa tagasi."
     Auto Select Dubs: Kui video originaalheli on keeles, mida te ei loe, esitatakse selle dublaaž keeles, mida loete, kui see on olemas. Te loete rakenduse keelt, sisu keelt ja jaotises „Tõlkimine“ lisatud keeli. Mängijas saate endiselt valida muu heliriba.
   Download Settings:
@@ -3012,14 +3015,14 @@ Tooltips:
     Playlist Thumbnail Size: "Muudab videote pisipiltide suurust esitusloendite lehtedel. Fikseeritud veergude arvuga või täislaiuse paigutusega ruudustikud täidavad selle asemel iga rea, seega muudab see seal ainult loendite pisipilte ja Shortse. Telefonisuurustes akendes on ruudustiku pisipildid piiratud 100%-ga."
     UI Density: "Muudab vahesid loendites, menüüdes, külgribal ja seadetes."
     Show Progress as Notification: Kuvab üldise edenemisriba asemel taustatoimingute, näiteks tellimuste värskendamise ja hallatavate tööriistade allalaadimise, reaalajas edenemisega püsiva teavituse.
-    Always Show Scrollbars: Hoiab kerimisribad alati nähtaval. Kui see on välja lülitatud, kaovad need veidi pärast hiire liigutamise lõpetamist ja ilmuvad uuesti kohe, kui hiirt taas liigutad.
-    Scroll Speed: Muudab hiireratta ja puuteplaadi kerimisliigutuste vahemaad.
+    Always Show Scrollbars: Hoiab kerimisribad alati nähtaval. Kui see on välja lülitatud, kaovad need veidi pärast kerimise või hiire liigutamise lõpetamist ja ilmuvad uuesti kohe, kui jälle kerid või hiirt liigutad.
+    Scroll Speed: Muudab hiireratta ja puuteplaadi kerimisliigutuste vahemaad. Puuteekraanil kerimist see ei mõjuta.
     Use Custom Title Bar: Asendab süsteemi tiitliriba vahekaardiribaga või ülemise navigeerimisega, kui vahekaardid pole üleval, et säästa vertikaalset ruumi. Akna juhtnupud kuvatakse selle riba nurgas.
     Use Grid Player Menu: Paigutab videopleieri seadete menüü ridade loendi asemel paanide ruudustikuna.
     Modal Backdrop: "Määrab, kuidas rakendus dialoogide ja menüüde taga välja näeb. Hägustamine võib vähem võimsatel seadmetel aeglane olla."
     Click Scrollbar Track to Scroll: "Kerimisribal väljaspool selle pidet klõpsamine kerib umbes ühe lehekülje klõpsu suunas. Kui see on sees, püüab nähtav kerimisriba kinni klõpsud, mis on mõeldud selle all olevatele elementidele. Vahekaardiriba kerimisriba töötab alati nii."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Hoia DeArrow nupp nähtaval videotel, mille pealkirja või pisipildi on DeArrow asendanud, mitte ainult kursorit peale viies.
+    Always Show DeArrow Badge: Hoia DeArrow nupp nähtaval videotel, mille pealkirja või pisipildi on DeArrow asendanud, mitte ainult kursorit peale viies. Puuteekraanidel on see alati nähtaval.
   Twitch Account Settings:
     Sync Follows: "Hoiab siin ja Twitchis jälgitavad kanalid mõlemas suunas sünkroonis. Esimene sünkroonimine lisab siia ainult su Twitchis jälgitavad kanalid."
     Earn Channel Points: "Teatab Twitchile iga minut, millist otseülekannet vaatad, välja arvatud inkognito vahekaartidel, et teenida kanalipunkte, hoida seeriaid ja lunastada boonuseid."

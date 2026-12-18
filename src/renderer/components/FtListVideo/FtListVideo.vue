@@ -1912,7 +1912,7 @@ function openVideoOptionsMenu() {
   cancelMenuHold()
   if (process.env.IS_CAPACITOR || window.matchMedia(PHONE_LAYOUT_QUERY).matches) {
     openMobileContextActions({
-      title: title.value,
+      title: displayTitle.value,
       actions: sheetVideoContextMenuItems,
       thumbnailActions: mobileThumbnailActions,
       trigger: videoMenuButton.value.$el.querySelector('button')
@@ -1947,7 +1947,7 @@ function openVideoContextMenu(event) {
     cancelMenuHold()
     suppressMenuHoldClick()
     openMobileContextActions({
-      title: title.value,
+      title: displayTitle.value,
       actions: sheetVideoContextMenuItems,
       thumbnailActions: mobileThumbnailActions,
       source: target

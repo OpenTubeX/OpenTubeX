@@ -558,6 +558,7 @@ Settings:
     Open Profile List First:
       Label: Abrir primero la lista de perfiles
       Description: Haz clic derecho o mantén pulsado el icono del perfil para abrir los ajustes rápidos.
+      Touch Description: Mantén pulsado el icono del perfil para abrir los ajustes rápidos.
     Invidious Instance Username: 'Nombre de usuario de la instancia'
     Invidious Instance Password: 'Contraseña de la instancia'
     Data Saver Thumbnail Modes:
@@ -2113,6 +2114,7 @@ Tutorial:
     Description: El menú de tu perfil incluye los ajustes rápidos, las descargas y el resto de la configuración. Haz clic derecho sobre él para cambiar de perfil.
     Touch Description: El menú de tu perfil incluye los ajustes rápidos, las descargas y el resto de la configuración. Mantenlo pulsado para cambiar de perfil.
     Remote Description: El menú de tu perfil incluye los ajustes rápidos, las descargas y el resto de la configuración. Mantenlo pulsado para cambiar de perfil.
+    Profile First Touch Description: Toca el icono del perfil para cambiar de perfil. Mantenlo pulsado para acceder a los ajustes rápidos, las descargas y todos los ajustes.
   Platforms:
     Title: ¿Qué plataformas usas?
     Description: Además de YouTube, OpenTubeX puede buscar y seguir canales en estas plataformas. Desmarca las que no uses para que no te estorben. Puedes cambiarlo en Ajustes en cualquier momento.
@@ -2902,7 +2904,7 @@ Tooltips:
     Built-in Streams: |
       Automático reproduce la mayoría de los vídeos con el cliente visionOS de YouTube, que empieza más rápido y admite la calidad automática. Las emisiones en directo y los vídeos que no puede reproducir usan SABR.
       Solo SABR usa siempre el cliente web de YouTube, que empieza más lento y no tiene calidad automática.
-    Title Lines: "Acorta los títulos de vídeos y listas de reproducción en listas y cuadrículas al número de líneas elegido con puntos suspensivos, para que las tarjetas sean más uniformes. Pasa el cursor sobre un título para verlo completo."
+    Title Lines: "Acorta los títulos de vídeos y listas de reproducción en listas y cuadrículas al número de líneas elegido con puntos suspensivos, para que las tarjetas sean más uniformes. Pasa el cursor del ratón sobre un título, o mantén pulsado el vídeo o la lista de reproducción en una pantalla táctil, para verlo completo."
     Switch to New Tabs: "«Abrir en una pestaña nueva» y {modifier}+clic en un enlace cambian a la pestaña nueva en lugar de abrirla en segundo plano. Hacer clic con el botón central en un enlace lo sigue abriendo en segundo plano."
     Close Window With Last Tab: 'Si está desactivado, al cerrar la última pestaña se abre una nueva y la ventana permanece abierta hasta que la cierres.'
     Preferred Video Codec: |
@@ -2924,13 +2926,14 @@ Tooltips:
       «En toda la aplicación» también muestra los nombres y las descripciones de los canales en su idioma original.
       Demasiadas solicitudes, como obtener títulos de vídeos en varias listas, pueden afectar
       temporalmente a la fiabilidad de la aplicación.
-    Thumbnail Previews: Pasa el cursor sobre una miniatura para ver una vista previa del vídeo. Las vistas previas no tienen sonido ni se añaden al historial de reproducciones.
+    Thumbnail Previews: Pasa el cursor del ratón sobre una miniatura para ver una vista previa del vídeo. Las vistas previas no tienen sonido ni se añaden al historial de reproducciones.
     Startup Behavior: |
       Elige qué hace OpenTubeX al iniciarse.
       Cargar todas las pestañas restaura de inmediato todas las pestañas guardadas, pero las que estén en segundo plano no reproducirán vídeos automáticamente.
       Cargar las pestañas que estaban cargadas vuelve a cargar las que lo estaban al cerrar OpenTubeX y mantiene las demás descargadas de la memoria.
-      Cargar la última pestaña activa restaura la sesión anterior con las demás pestañas abiertas pero descargadas de la memoria; se cargan al hacer clic en ellas.
-      Iniciar con una sesión vacía omite las pestañas guardadas y abre una ventana nueva.
+      Cargar la última pestaña activa restaura la sesión anterior con las demás pestañas abiertas pero descargadas de la memoria; se cargan al abrirlas.
+      Cargar la página de inicio y mantener las demás pestañas sin cargar abre tu página de inicio y restaura las demás pestañas sin cargarlas.
+      Iniciar con una sesión vacía omite las pestañas guardadas y abre solo tu página de inicio.
     Remember Tab Navigation History: El historial de navegación hacia atrás y hacia delante de cada pestaña se guarda y restaura al reiniciar OpenTubeX.
     Yattee Server: La instancia de yattee-server desde la que OpenTubeX carga vídeos, canales, listas de reproducción y resultados de búsqueda. El nombre de usuario y la contraseña solo se guardan en este dispositivo.
     Proxy Videos Through Yattee Server: Retransmite los flujos de vídeo y audio a través del servidor. Déjalo activado salvo que el servidor comparta tu conexión a internet, ya que YouTube solo entrega los flujos a la dirección que los solicitó. Las miniaturas siempre se cargan directamente desde YouTube.
@@ -2953,17 +2956,17 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Mantiene el audio reproduciéndose en segundo plano y proporciona controles multimedia de Android. Desactívalo para pausar cuando la aplicación deje de estar visible.'
     Switch to Audio in Background: 'Reproduce formatos de audio mientras la aplicación está en segundo plano o la pantalla está apagada, lo que ahorra datos y batería. La imagen en imagen mantiene el vídeo. El vídeo vuelve cuando abres la aplicación de nuevo. Requiere continuar la reproducción con la pantalla bloqueada.'
     Ignore Headphone Controls: 'Ignora los comandos de reproducción, pausa y salto de los dispositivos Bluetooth, los auriculares con cable y las teclas multimedia de los teclados, para que los toques accidentales en los auriculares no interrumpan la reproducción. Los controles de la aplicación y de la notificación multimedia siguen funcionando.'
-    Auto-select Translated Captions: Al activarlo, el botón de subtítulos y el atajo C prefieren una pista traducida automáticamente al idioma de subtítulos elegido cuando el vídeo no ofrece una pista original coincidente. Las pistas traducidas siguen disponibles en el menú de subtítulos en cualquier caso.
+    Auto-select Translated Captions: Con esta opción activada, al activar los subtítulos se prefiere una pista traducida automáticamente al idioma de subtítulos elegido cuando el vídeo no ofrece una pista original coincidente. Las pistas traducidas siguen disponibles en el menú de subtítulos en cualquier caso.
     Use Quick Playback Speed Bar: Muestra una barra rápida de velocidad de reproducción en los controles situados a la derecha del reproductor. Si está activado el guardado manual de la velocidad por canal, la barra también incluye un botón para guardar la velocidad del canal actual.
-    Multiply Seek Interval by Playback Rate: Al activarlo, los intervalos de avance (teclas de flecha y J/L) se multiplican por la velocidad de reproducción actual. Si se desactiva, los intervalos permanecen constantes independientemente de la velocidad.
+    Multiply Seek Interval by Playback Rate: Al activarlo, los intervalos de salto se multiplican por la velocidad de reproducción actual, de modo que saltar hacia delante o hacia atrás abarca más parte del vídeo a velocidades más altas. Si se desactiva, se mantienen iguales a cualquier velocidad.
     Show Playback Rate Adjusted Timestamp: Al activarlo, si la velocidad de reproducción es distinta de 1x, el reproductor muestra entre paréntesis las marcas de tiempo ajustadas a la velocidad después de las normales.
     Use YouTube-style Shorts: Muestra los Shorts en una cuadrícula vertical en las páginas de suscripciones y canales y usa el reproductor de Shorts al estilo de YouTube.
     Loop Shorts: Al activarlo, los Shorts se reinician automáticamente. Si se desactiva, se detienen al final y muestran un botón para volver a reproducirlos.
     Autoplay Next Short: Si se activa, el siguiente Short del feed se reproduce cuando termina uno. El último Short, y un Short con los comentarios u otro panel abierto, siguen en su lugar la opción Repetir Shorts.
-    Enable Video Zoom: Muestra el control Zoom en el menú de ajustes del reproductor y activa sus atajos de teclado y controles de desplazamiento.
+    Enable Video Zoom: Muestra el control Zoom en el menú de ajustes del reproductor y te permite hacer zoom pellizcando o con atajos de teclado, y luego desplazar el vídeo ampliado.
     Enable Seek History: Recuerda desde dónde has saltado en cada vídeo hasta que se cierre la aplicación. Muestra la lista del historial de saltos en el menú de ajustes del reproductor y activa sus atajos de teclado.
     Voice-over Translation: "Envía el ID, la duración y el idioma elegido del vídeo al servicio no oficial de traducción por voz superpuesta de Yandex cuando solicitas una traducción."
-    Hold to Speed Up: Mantén pulsada la barra espaciadora o el botón izquierdo del ratón sobre el reproductor para multiplicar temporalmente la velocidad de reproducción actual por el valor seleccionado.
+    Hold to Speed Up: Mantén pulsado el reproductor, o mantén pulsada la barra espaciadora, para multiplicar temporalmente la velocidad de reproducción actual por el valor seleccionado.
     Ambient Mode: Mezcla los colores del vídeo con el área que rodea al reproductor.
     Parallel Segment Loading: |
       Cuántos segmentos de vídeo y audio se cargarán simultáneamente antes de reproducirlos.
@@ -2975,7 +2978,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Gira físicamente el dispositivo para entrar y salir de pantalla completa aunque la rotación automática de Android esté desactivada.
     Keep Status Bar Hidden in Fullscreen: "Muestra la barra de estado solo cuando deslizas desde el borde de la pantalla y vuelve a ocultarla tras un momento. Tocar el reproductor ya no la muestra."
     Ask Before Preloading Large Playlists: "Pide confirmación antes de precargar todos los vídeos de una lista de reproducción con más de {count} vídeos."
-    Enable Timestamp Notes: "Añade un botón al reproductor y el atajo N, que pausan el vídeo y abren una nota que enlaza al momento actual, y un botón Añadir marcador y el atajo Shift+M, que guardan el momento sin pausar, para que puedas añadir una nota más tarde. La página Notas reúne tus notas por vídeo, donde puedes editarlas, copiarlas como Markdown, guardarlas en un archivo o, en el ordenador, añadirlas a Obsidian."
+    Enable Timestamp Notes: "Añade un botón al reproductor, que pausa el vídeo y abre una nota que enlaza al momento actual, y un botón Añadir marcador, que guarda el momento sin pausar, para que puedas añadir una nota más tarde. Ambos tienen también atajos de teclado. La página Notas reúne tus notas por vídeo, donde puedes editarlas, copiarlas como Markdown, guardarlas en un archivo o, en el ordenador, añadirlas a Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Toca dos veces con dos dedos el lado derecho del vídeo para saltar al siguiente capítulo, o el lado izquierdo para volver al inicio del capítulo actual. En los primeros 3 segundos de un capítulo, el lado izquierdo va en cambio al capítulo anterior, así que si lo repites vas retrocediendo por los capítulos."
     Auto Select Dubs: Cuando el audio original de un vídeo está en un idioma que no lees, se reproduce su doblaje en uno que sí lees, si lo tiene. Lees el idioma de la aplicación, el idioma del contenido y los idiomas añadidos en «Traducción». Puedes seguir eligiendo otra pista de audio en el reproductor.
   Download Settings:
@@ -3053,14 +3056,14 @@ Tooltips:
     Playlist Thumbnail Size: "Escala las miniaturas de los vídeos en las páginas de listas de reproducción. Las cuadrículas con un número fijo de columnas o el diseño Ancho completo llenan cada fila, así que ahí solo cambia las miniaturas de las listas y los Shorts. En ventanas del tamaño de un teléfono, las miniaturas de la cuadrícula se limitan al 100 %."
     UI Density: "Cambia el espaciado en las listas, los menús, la barra lateral y los ajustes."
     Show Progress as Notification: Muestra una notificación persistente con el progreso en tiempo real de las operaciones en segundo plano, como la actualización de suscripciones y la descarga de herramientas gestionadas, en lugar de usar la barra de progreso global.
-    Always Show Scrollbars: Mantiene las barras de desplazamiento visibles en todo momento. Si se desactiva, desaparecen poco después de dejar de mover el ratón y reaparecen en cuanto vuelves a moverlo.
-    Scroll Speed: Cambia la distancia de desplazamiento de los gestos de rueda del ratón y del panel táctil.
+    Always Show Scrollbars: Mantiene las barras de desplazamiento visibles en todo momento. Si se desactiva, desaparecen poco después de dejar de desplazarte o de mover el ratón, y reaparecen en cuanto vuelves a hacer cualquiera de las dos cosas.
+    Scroll Speed: Cambia la distancia de desplazamiento de los gestos de rueda del ratón y del panel táctil. No afecta al desplazamiento en pantallas táctiles.
     Use Custom Title Bar: Reemplaza la barra de título del sistema por la barra de pestañas, o por la navegación superior cuando las pestañas no están arriba, para ahorrar espacio vertical. Los controles de la ventana aparecen en la esquina de esa barra.
     Use Grid Player Menu: Organiza el menú de ajustes del reproductor de vídeo como una cuadrícula de mosaicos en lugar de una lista de filas.
     Modal Backdrop: "Define cómo se ve la aplicación detrás de los diálogos y menús. El desenfoque puede ser lento en dispositivos menos potentes."
     Click Scrollbar Track to Scroll: "Al hacer clic en una barra de desplazamiento fuera de su control, se desplaza aproximadamente una página hacia el clic. Mientras esté activado, una barra de desplazamiento visible captura los clics dirigidos a los elementos que tiene debajo. La barra de desplazamiento de la barra de pestañas siempre funciona así."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Mantiene visible el botón de DeArrow en los vídeos cuyo título o miniatura ha sustituido DeArrow, en lugar de solo al pasar el cursor.
+    Always Show DeArrow Badge: Mantiene visible el botón de DeArrow en los vídeos cuyo título o miniatura ha sustituido DeArrow, en lugar de solo al pasar el cursor. En pantallas táctiles, siempre está visible.
   Twitch Account Settings:
     Sync Follows: "Mantiene sincronizados en ambos sentidos los canales que sigues aquí y en Twitch. La primera sincronización solo añade aquí los canales que sigues en Twitch."
     Earn Channel Points: "Indica a Twitch cada minuto la emisión en directo que ves, salvo en pestañas de incógnito, para ganar puntos del canal, mantener rachas y reclamar bonificaciones."

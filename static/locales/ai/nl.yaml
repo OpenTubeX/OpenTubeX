@@ -621,6 +621,7 @@ Settings:
     Open Profile List First:
       Label: Eerst de profiellijst openen
       Description: Klik met de rechtermuisknop op het profielpictogram of houd het ingedrukt om de snelle instellingen te openen.
+      Touch Description: Tik op het profielpictogram en houd vast om de snelle instellingen te openen.
     Invidious Instance Username: 'Gebruikersnaam van instantie'
     Invidious Instance Password: 'Wachtwoord van instantie'
     Data Saver Thumbnail Modes:
@@ -2200,6 +2201,7 @@ Tutorial:
     Description: Je profielmenu bevat snelle instellingen, downloads en alle andere instellingen. Klik er met de rechtermuisknop op om van profiel te wisselen.
     Touch Description: Je profielmenu bevat snelle instellingen, downloads en alle andere instellingen. Tik erop en houd vast om van profiel te wisselen.
     Remote Description: Je profielmenu bevat snelle instellingen, downloads en alle andere instellingen. Houd het ingedrukt om van profiel te wisselen.
+    Profile First Touch Description: Tik op het profielpictogram om van profiel te wisselen. Tik erop en houd vast voor snelle instellingen, downloads en alle instellingen.
   Platforms:
     Title: Welke platforms gebruik je?
     Description: Naast YouTube kan OpenTubeX op deze platforms zoeken en kanalen volgen. Vink de platforms die je niet gebruikt uit, zodat ze niet in de weg zitten. Je kunt dit altijd wijzigen in Instellingen.
@@ -3011,7 +3013,7 @@ Tooltips:
     Built-in Streams: |
       Automatisch speelt de meeste video's af via de visionOS-client van YouTube, die sneller start en automatische kwaliteit ondersteunt. Livestreams en video's die hij niet kan afspelen, gebruiken SABR.
       Alleen SABR gebruikt altijd de webclient van YouTube, die langzamer start en geen automatische kwaliteit heeft.
-    Title Lines: "Kort titels van video's en afspeellijsten in lijsten en rasters in tot het gekozen aantal regels met een beletselteken, voor gelijkmatigere kaarten. Beweeg de muis over een titel om deze volledig te zien."
+    Title Lines: "Kort titels van video's en afspeellijsten in lijsten en rasters in tot het gekozen aantal regels met een beletselteken, voor gelijkmatigere kaarten. Beweeg de muis over een titel, of houd op een touchscreen de video of afspeellijst ingedrukt, om deze volledig te zien."
     Switch to New Tabs: "‘Openen in nieuw tabblad’ en {modifier}+klikken op een link schakelen over naar het nieuwe tabblad in plaats van het op de achtergrond te openen. Met de middelste muisknop op een link klikken opent deze nog steeds op de achtergrond."
     Close Window With Last Tab: 'Indien uitgeschakeld, opent het sluiten van het laatste tabblad in plaats daarvan een nieuw tabblad, zodat het venster open blijft totdat je het sluit.'
     Preferred Video Codec: |
@@ -3038,8 +3040,9 @@ Tooltips:
       Kies wat OpenTubeX bij het opstarten doet.
       Alle tabbladen laden herstelt elk opgeslagen tabblad direct, maar video's op achtergrondtabbladen worden niet automatisch afgespeeld.
       Eerder geladen tabbladen laden herlaadt de tabbladen die geladen waren toen OpenTubeX werd afgesloten en laat de overige tabbladen uit het geheugen verwijderd.
-      Laatst actieve tabblad laden herstelt de vorige sessie met de andere tabbladen geopend, maar uit het geheugen verwijderd. Ze worden geladen wanneer je erop klikt.
-      Met een lege sessie beginnen slaat de opgeslagen tabbladen over en opent een nieuw venster.
+      Laatst actieve tabblad laden herstelt de vorige sessie met de andere tabbladen geopend, maar uit het geheugen verwijderd. Ze worden geladen wanneer je ze opent.
+      Startpagina laden, andere tabbladen ongeladen houden opent je startpagina en herstelt de andere tabbladen zonder ze te laden.
+      Met een lege sessie beginnen slaat de opgeslagen tabbladen over en opent alleen je startpagina.
     Remember Tab Navigation History: De navigatiegeschiedenis voor vooruit en achteruit van elk tabblad wordt opgeslagen en hersteld wanneer OpenTubeX opnieuw wordt gestart.
     Yattee Server: De yattee-server-instantie waarvan OpenTubeX video's, kanalen, afspeellijsten en zoekresultaten laadt. De gebruikersnaam en het wachtwoord worden alleen op dit apparaat opgeslagen.
     Proxy Videos Through Yattee Server: Stuurt video- en audiostreams door via de server. Laat dit aan, tenzij de server je internetverbinding deelt, want YouTube levert streams alleen aan het adres dat ze heeft opgevraagd. Miniaturen worden altijd rechtstreeks van YouTube geladen.
@@ -3062,17 +3065,17 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Blijft audio op de achtergrond afspelen en biedt Android-mediabediening. Schakel dit uit om te pauzeren wanneer de app niet meer zichtbaar is.'
     Switch to Audio in Background: 'Speelt audioformaten af terwijl de app op de achtergrond draait of het scherm uit is, wat data en batterij bespaart. Beeld-in-beeld behoudt de video. De video komt terug als je de app weer opent. Vereist dat het afspelen doorgaat als het scherm vergrendeld is.'
     Ignore Headphone Controls: 'Negeert afspeel-, pauzeer- en overslaanopdrachten van Bluetooth-apparaten, bedrade koptelefoons en mediatoetsen op toetsenborden, zodat per ongeluk tikken op oordopjes het afspelen niet onderbreekt. Bediening in de app en in de mediamelding blijft werken.'
-    Auto-select Translated Captions: Als dit is ingeschakeld en de video geen overeenkomend oorspronkelijk ondertitelingsspoor heeft, geven de ondertitelingsknop en sneltoets C de voorkeur aan een automatisch vertaald spoor in de voorkeurstaal voor ondertiteling. Vertaalde sporen blijven in beide gevallen beschikbaar in het ondertitelingsmenu.
+    Auto-select Translated Captions: Als dit is ingeschakeld en de video geen overeenkomend oorspronkelijk ondertitelingsspoor heeft, krijgt bij het inschakelen van ondertiteling een automatisch vertaald spoor in de voorkeurstaal voor ondertiteling de voorkeur. Vertaalde sporen blijven in beide gevallen beschikbaar in het ondertitelingsmenu.
     Use Quick Playback Speed Bar: Toont rechts in de spelerbediening een balk om snel de afspeelsnelheid te kiezen. Als het handmatig opslaan van afspeelsnelheid per kanaal is ingeschakeld, bevat de balk ook een knop om de snelheid voor het huidige kanaal op te slaan.
-    Multiply Seek Interval by Playback Rate: Als dit is ingeschakeld, worden zoekintervallen van de pijltoetsen en J/L vermenigvuldigd met de huidige afspeelsnelheid. Als dit is uitgeschakeld, blijven zoekintervallen gelijk, ongeacht de afspeelsnelheid.
+    Multiply Seek Interval by Playback Rate: Als dit is ingeschakeld, worden spoelintervallen vermenigvuldigd met de huidige afspeelsnelheid, zodat vooruit- of terugspoelen bij hogere snelheden een groter deel van de video overslaat. Als dit is uitgeschakeld, blijven ze bij elke snelheid gelijk.
     Show Playback Rate Adjusted Timestamp: Als dit is ingeschakeld en de afspeelsnelheid afwijkt van 1x, toont de speler na de normale tijdsaanduiding tussen haakjes een tijd die aan de afspeelsnelheid is aangepast.
     Use YouTube-style Shorts: Toont Shorts in een staand raster op abonnements- en kanaalpagina's en gebruikt de Shorts-speler in YouTube-stijl.
     Loop Shorts: Als dit is ingeschakeld, beginnen Shorts automatisch opnieuw. Als dit is uitgeschakeld, stoppen Shorts aan het einde en verschijnt een knop om ze opnieuw af te spelen.
     Autoplay Next Short: Indien ingeschakeld, wordt de volgende Short in de feed afgespeeld wanneer er een eindigt. De laatste Short, en een Short met de reacties of een ander paneel open, volgen in plaats daarvan Shorts herhalen.
-    Enable Video Zoom: Toont de zoombediening in het instellingenmenu van de speler en schakelt de bijbehorende sneltoetsen en bediening voor verschuiven in.
+    Enable Video Zoom: Toont de zoombediening in het instellingenmenu van de speler en laat je zoomen door te knijpen of met sneltoetsen, en daarna de ingezoomde video verschuiven.
     Enable Seek History: Onthoudt vanaf waar je in elke video bent gesprongen totdat de app wordt gesloten. Toont de lijst met de spoelgeschiedenis in het instellingenmenu van de speler en schakelt de bijbehorende sneltoetsen in.
     Voice-over Translation: "Stuurt de video-ID, duur en gekozen taal naar de onofficiële voice-overdienst van Yandex wanneer je om een vertaling vraagt."
-    Hold to Speed Up: Houd de spatiebalk of linkermuisknop boven de speler ingedrukt om de huidige afspeelsnelheid tijdelijk met de gekozen waarde te vermenigvuldigen.
+    Hold to Speed Up: Tik op de speler en houd vast, of houd de spatiebalk ingedrukt, om de huidige afspeelsnelheid tijdelijk met de gekozen waarde te vermenigvuldigen.
     Ambient Mode: Laat de kleuren van de video overvloeien in het gebied rond de speler.
     Parallel Segment Loading: |
       Hoeveel video- en audiosegmenten vóór het afspelen tegelijk moeten worden geladen.
@@ -3084,7 +3087,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Draai het apparaat om volledig scherm te openen en te sluiten, ook als automatisch draaien in Android uitstaat.
     Keep Status Bar Hidden in Fullscreen: "Toon de statusbalk alleen wanneer je vanaf de schermrand veegt en verberg deze na een moment weer. Tikken op de speler toont hem niet meer."
     Ask Before Preloading Large Playlists: "Vraagt om bevestiging voordat alle video’s van een afspeellijst met meer dan {count} video’s vooraf worden geladen."
-    Enable Timestamp Notes: 'Voegt een spelerknop en de sneltoets N toe die de video pauzeren en een notitie openen die naar het huidige moment linkt, en een knop Markering toevoegen en de sneltoets Shift+M die het moment opslaan zonder te pauzeren, zodat je later een notitie kunt toevoegen. Op de pagina Notities staan je notities per video, waar je ze kunt bewerken, als Markdown kunt kopiëren, in een bestand kunt opslaan of, op de computer, aan Obsidian kunt toevoegen.'
+    Enable Timestamp Notes: 'Voegt een spelerknop toe die de video pauzeert en een notitie opent die naar het huidige moment linkt, en een knop Markering toevoegen die het moment opslaat zonder te pauzeren, zodat je later een notitie kunt toevoegen. Voor beide zijn er ook sneltoetsen. Op de pagina Notities staan je notities per video, waar je ze kunt bewerken, als Markdown kunt kopiëren, in een bestand kunt opslaan of, op de computer, aan Obsidian kunt toevoegen.'
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers op de rechterkant van de video om naar het volgende hoofdstuk te gaan, of op de linkerkant om terug te gaan naar het begin van het huidige hoofdstuk. In de eerste 3 seconden van een hoofdstuk gaat de linkerkant in plaats daarvan naar het vorige hoofdstuk, dus door het te herhalen ga je stap voor stap terug door de hoofdstukken."
     Auto Select Dubs: Als de oorspronkelijke audio van een video in een taal is die je niet kunt lezen, wordt de nagesynchroniseerde versie in een taal die je wel kunt lezen afgespeeld, als die er is. Je kunt de taal van de app, de taal van de inhoud en de talen lezen die onder 'Vertaling' zijn toegevoegd. Je kunt in de speler nog steeds een ander audiospoor kiezen.
   Download Settings:
@@ -3162,8 +3165,8 @@ Tooltips:
     Playlist Thumbnail Size: "Schaalt videominiaturen op afspeellijstpagina's. Rasters met een vast aantal kolommen of de indeling Volledige breedte vullen in plaats daarvan elke rij, dus daar verandert dit alleen lijstminiaturen en Shorts. In vensters ter grootte van een telefoon zijn rasterminiaturen beperkt tot 100%."
     UI Density: "Wijzigt de witruimte in lijsten, menu’s, de zijbalk en Instellingen."
     Show Progress as Notification: Toont een blijvende melding met actuele voortgang voor achtergrondbewerkingen, zoals het vernieuwen van abonnementen en downloaden van beheerde hulpprogramma's, in plaats van de algemene voortgangsbalk.
-    Always Show Scrollbars: Houdt de schuifbalken altijd zichtbaar. Als dit is uitgeschakeld, verdwijnen ze kort nadat je stopt met het bewegen van de muis en verschijnen ze weer zodra je de muis beweegt.
-    Scroll Speed: Wijzigt hoe ver muiswiel- en touchpadbewegingen scrollen.
+    Always Show Scrollbars: Houdt de schuifbalken altijd zichtbaar. Als dit is uitgeschakeld, verdwijnen ze kort nadat je stopt met scrollen of met het bewegen van de muis en verschijnen ze weer zodra je een van beide opnieuw doet.
+    Scroll Speed: Wijzigt hoe ver muiswiel- en touchpadbewegingen scrollen. Scrollen via aanraking wordt niet beïnvloed.
     Use Custom Title Bar: Vervangt de titelbalk van het systeem door de tabbladbalk, of door de bovenste navigatie als de tabbladen niet bovenaan staan, om verticale ruimte te besparen. De vensterknoppen verschijnen in de hoek van die balk.
     Use Grid Player Menu: Rangschikt het instellingenmenu van de videospeler als een raster met tegels in plaats van een lijst met rijen.
     Modal Backdrop: "Bepaalt hoe de app er achter dialoogvensters en menu’s uitziet. Vervagen kan traag zijn op minder krachtige apparaten."
@@ -3171,7 +3174,7 @@ Tooltips:
   Experimental Settings:
     Disable Hardware Acceleration: Schakelt GPU-hardwareversnelling uit. Kan grafische problemen oplossen, maar zal waarschijnlijk de prestaties verminderen.
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Houd de DeArrow-knop zichtbaar op video's waarvan de titel of miniatuur door DeArrow is vervangen, in plaats van alleen bij aanwijzen.
+    Always Show DeArrow Badge: Houd de DeArrow-knop zichtbaar op video's waarvan de titel of miniatuur door DeArrow is vervangen, in plaats van alleen bij aanwijzen. Op aanraakschermen is deze altijd zichtbaar.
   Twitch Account Settings:
     Sync Follows: "Houdt de kanalen die je hier en op Twitch volgt in beide richtingen gesynchroniseerd. De eerste synchronisatie voegt alleen de kanalen die je op Twitch volgt hier toe."
     Earn Channel Points: "Meldt de livestream die je bekijkt elke minuut aan Twitch, behalve in incognitotabbladen, om kanaalpunten te verdienen, reeksen te behouden en bonussen te claimen."

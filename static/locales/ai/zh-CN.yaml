@@ -616,6 +616,7 @@ Settings:
     Open Profile List First:
       Label: 优先打开个人资料列表
       Description: 右键点击或长按个人资料图标即可打开快捷设置。
+      Touch Description: 长按个人资料图标即可打开快速设置。
     Invidious Instance Username: '实例用户名'
     Invidious Instance Password: '实例密码'
     Data Saver Thumbnail Modes:
@@ -2164,6 +2165,7 @@ Tutorial:
     Description: 个人资料菜单包含快速设置、下载以及所有其他设置。右键单击即可切换个人资料。
     Touch Description: 个人资料菜单包含快速设置、下载以及所有其他设置。长按即可切换个人资料。
     Remote Description: 个人资料菜单包含快速设置、下载以及所有其他设置。长按即可切换个人资料。
+    Profile First Touch Description: 点按个人资料图标即可切换个人资料。长按该图标即可访问快速设置、下载内容和所有设置。
   Platforms:
     Title: 你使用哪些平台？
     Description: 除了 YouTube，OpenTubeX 还可以在这些平台上搜索和关注频道。取消勾选你不使用的平台，让它们不再碍事。你可以随时在设置中更改。
@@ -2943,7 +2945,7 @@ Tooltips:
     Built-in Streams: |
       自动模式通过 YouTube 的 visionOS 客户端播放大多数视频，启动更快并支持自动画质。直播和它无法播放的视频使用 SABR。
       仅 SABR 始终使用 YouTube 的网页客户端，启动较慢且没有自动画质。
-    Title Lines: "将列表和网格中的视频与播放列表标题缩短为所选行数并以省略号结尾，使卡片更整齐。将指针悬停在标题上可查看完整标题。"
+    Title Lines: "将列表和网格中的视频与播放列表标题缩短为所选行数并以省略号结尾，使卡片更整齐。用鼠标将指针悬停在标题上，或在触摸屏上长按视频或播放列表，即可查看完整标题。"
     Switch to New Tabs: "“在新标签页中打开”和按住 {modifier} 点击链接会切换到新标签页，而不是在后台打开它。用鼠标中键点击链接仍会在后台打开。"
     Close Window With Last Tab: '关闭后，关闭最后一个标签页会改为打开一个新标签页，窗口会一直保持打开，直到你关闭它。'
     Preferred Video Codec: |
@@ -2965,13 +2967,14 @@ Tooltips:
       选择“整个应用”时，频道名称和简介也会以原始语言显示。
       请求过多（例如获取多个列表中的视频标题）可能会暂时
       影响应用可靠性。
-    Thumbnail Previews: 将鼠标悬停在缩略图上即可预览视频。预览时没有声音，也不会留下观看记录。
+    Thumbnail Previews: 用鼠标悬停在缩略图上即可预览视频。预览时没有声音，也不会留下观看记录。
     Startup Behavior: |
       选择 OpenTubeX 启动时执行的操作。
-      加载所有标签页会立即恢复所有已保存的标签页，但后台标签页不会自动播放视频。
-      加载上次已加载的标签页会重新加载 OpenTubeX 关闭时已加载的标签页，其他标签页则保持未加载状态。
-      加载最后使用的标签页会恢复上一个会话，同时打开其他标签页但不加载；点击这些标签页时才会加载。
-      以空会话启动会跳过已保存的标签页并打开一个新窗口。
+      “加载所有标签页”会立即恢复所有已保存的标签页，但后台标签页不会自动播放视频。
+      “加载之前已加载的标签页”会重新加载 OpenTubeX 关闭时已加载的标签页，其他标签页则保持未加载状态。
+      “加载最后使用的标签页”会恢复上一个会话，同时打开其他标签页但不加载；打开这些标签页时才会加载。
+      “加载起始页，保持其他标签页未加载”会打开你的起始页，并以未加载状态恢复其他标签页。
+      “启动空会话”会跳过已保存的标签页，只打开你的起始页。
     Remember Tab Navigation History: 保存每个标签页的前进和后退导航历史，并在 OpenTubeX 重新启动时恢复。
     Yattee Server: OpenTubeX 用于加载视频、频道、播放列表和搜索结果的 yattee-server 实例。用户名和密码仅保存在此设备上。
     Proxy Videos Through Yattee Server: 通过服务器中转视频和音频流。除非服务器与你使用同一个互联网连接，否则请保持开启，因为 YouTube 只向请求流的地址提供流。缩略图始终直接从 YouTube 加载。
@@ -2994,17 +2997,17 @@ Tooltips:
     Continue Playback When Screen Is Locked: '在后台继续播放音频并提供 Android 媒体控件。关闭此选项后，应用不再可见时将暂停播放。'
     Switch to Audio in Background: '在应用于后台运行或屏幕关闭时播放音频格式，以节省流量和电量。画中画会保留视频。重新打开应用后会恢复视频。需要开启“屏幕锁定时继续播放”。'
     Ignore Headphone Controls: '忽略来自蓝牙设备、有线耳机和键盘媒体键的播放、暂停和跳过命令，避免误触耳机打断播放。应用内和媒体通知中的控件仍可正常使用。'
-    Auto-select Translated Captions: 启用后，如果视频没有与首选字幕语言匹配的原始字幕轨道，字幕按钮和 C 快捷键将优先使用自动翻译的字幕轨道。无论是否启用，翻译字幕轨道都会保留在字幕菜单中。
+    Auto-select Translated Captions: 启用后，如果视频没有与首选字幕语言匹配的原始字幕轨道，开启字幕时将优先使用自动翻译的字幕轨道。无论是否启用，翻译字幕轨道都会保留在字幕菜单中。
     Use Quick Playback Speed Bar: 在播放器控件右侧显示快速播放速度栏。如果启用了手动保存每个频道的播放速度，该栏还会显示用于保存当前频道播放速度的按钮。
-    Multiply Seek Interval by Playback Rate: 启用后，跳转间隔（方向键和 J/L）会乘以当前播放速度。禁用后，无论播放速度如何，跳转间隔都保持不变。
+    Multiply Seek Interval by Playback Rate: 启用后，跳转间隔会乘以当前播放速度，因此在较高速度下向前或向后跳转会跨越更多视频内容。禁用后，跳转间隔在任何速度下都保持不变。
     Show Playback Rate Adjusted Timestamp: 启用后，如果播放速度不是 1x，播放器会在正常时间戳后用括号显示按播放速度调整后的时间戳。
     Use YouTube-style Shorts: 在订阅和频道页面上以纵向网格显示 Shorts，并使用 YouTube 风格的 Shorts 播放器。
     Loop Shorts: 启用后，Shorts 会自动重新播放。禁用后，Shorts 会在播放结束时停止，并显示重播按钮。
     Autoplay Next Short: 启用后，一个短视频结束时会播放信息流中的下一个短视频。最后一个短视频，以及打开了评论或其他面板的短视频，则改为遵循“循环播放短视频”设置。
-    Enable Video Zoom: 在播放器的设置菜单中显示缩放控件，并启用其键盘快捷键和平移控件。
+    Enable Video Zoom: 在播放器的设置菜单中显示缩放控件，并允许你通过双指捏合或键盘快捷键进行缩放，然后平移已缩放的视频。
     Enable Seek History: 在应用关闭前记住你在每个视频中从哪里跳转。在播放器设置菜单中显示跳转历史列表，并启用其键盘快捷键。
     Voice-over Translation: "请求翻译时，将视频 ID、时长和所选语言发送到非官方 Yandex 配音翻译服务。"
-    Hold to Speed Up: 将鼠标指针置于播放器上并按住空格键或鼠标左键，可暂时将当前播放速度乘以所选倍数。
+    Hold to Speed Up: 长按播放器或按住空格键，可暂时将当前播放速度乘以所选倍数。
     Ambient Mode: 将视频色彩融合到播放器周围区域。
     Parallel Segment Loading: |
       播放前同时预加载的视频和音频分段数量。
@@ -3016,7 +3019,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: 通过转动设备进入和退出全屏，即使 Android 的自动旋转已关闭。
     Keep Status Bar Hidden in Fullscreen: "仅在从屏幕边缘滑动时显示状态栏，并在片刻后再次隐藏。点按播放器不再显示状态栏。"
     Ask Before Preloading Large Playlists: "预加载超过 {count} 个视频的播放列表中的所有视频前请求确认。"
-    Enable Timestamp Notes: '添加一个播放器按钮和 N 快捷键，用于暂停视频并打开一条链接到当前时刻的笔记，以及“添加标记”按钮和 Shift+M 快捷键，用于在不暂停的情况下保存当前时刻，方便你稍后补充笔记。“笔记”页面按视频汇总你的笔记，你可以在其中编辑笔记、复制为 Markdown、保存到文件，或在桌面版中添加到 Obsidian。'
+    Enable Timestamp Notes: '添加一个播放器按钮，用于暂停视频并打开一条链接到当前时刻的笔记，以及“添加标记”按钮，用于在不暂停的情况下保存当前时刻，方便你稍后补充笔记。两者也都有键盘快捷键。“笔记”页面按视频汇总你的笔记，你可以在其中编辑笔记、复制为 Markdown、保存到文件，或在桌面版中添加到 Obsidian。'
     Double-Tap With Two Fingers to Skip Chapters: "用双指双击视频右侧可跳到下一章，双击左侧可返回当前章节开头。在章节开始后的3秒内，左侧会改为跳到上一章，因此重复操作即可逐章后退。"
     Auto Select Dubs: 当视频的原始音频使用您读不懂的语言时，如有可用配音，则播放您能读懂的语言的配音。您能读懂的语言包括应用语言、内容语言以及在“翻译”中添加的语言。您仍可在播放器中选择其他音轨。
   Download Settings:
@@ -3094,14 +3097,14 @@ Tooltips:
     Playlist Thumbnail Size: "缩放播放列表页面中的视频缩略图。列数固定的网格或“全宽”布局会改为填满每一行，因此在这些情况下只会改变列表缩略图和短视频。在手机大小的窗口中，网格缩略图最大为 100%。"
     UI Density: "更改列表、菜单、侧边栏和设置中的间距。"
     Show Progress as Notification: 以持续通知实时显示后台操作的进度（例如刷新订阅动态和下载托管工具），而不使用全局进度条。
-    Always Show Scrollbars: 始终显示滚动条。禁用后，停止移动鼠标不久，滚动条便会淡出；再次移动鼠标时会立即重新出现。
-    Scroll Speed: 更改鼠标滚轮和触控板滚轮手势的滚动距离。
+    Always Show Scrollbars: 始终显示滚动条。禁用后，停止滚动或移动鼠标不久，滚动条便会淡出；再次滚动或移动鼠标时会立即重新出现。
+    Scroll Speed: 更改鼠标滚轮和触控板滚轮手势的滚动距离。不影响触摸滚动。
     Use Custom Title Bar: 用标签栏（标签页不在顶部时则用顶部导航栏）替换系统标题栏，以节省垂直空间。窗口控制按钮会显示在该栏的角落。
     Use Grid Player Menu: 将视频播放器的设置菜单排列为磁贴网格，而不是行列表。
     Modal Backdrop: "设置对话框和菜单后方应用的显示效果。模糊效果在性能较弱的设备上可能会较慢。"
     Click Scrollbar Track to Scroll: "点击滚动条滑块以外的位置，会朝点击方向滚动约一页。启用此选项时，可见的滚动条会拦截原本针对其下方项目的点击。标签栏的滚动条始终以这种方式工作。"
   SponsorBlock Settings:
-    Always Show DeArrow Badge: 在标题或缩略图已被 DeArrow 替换的视频上始终显示 DeArrow 按钮，而不是仅在鼠标悬停时显示。
+    Always Show DeArrow Badge: 在标题或缩略图已被 DeArrow 替换的视频上始终显示 DeArrow 按钮，而不是仅在鼠标悬停时显示。在触摸屏上，该按钮始终显示。
   Twitch Account Settings:
     Sync Follows: "双向同步你在这里和在 Twitch 上关注的频道。首次同步只会将你在 Twitch 上关注的频道添加到这里。"
     Earn Channel Points: "每分钟向 Twitch 报告你正在观看的直播（无痕标签页除外），以赚取频道积分、保持连胜并领取奖励。"

@@ -616,6 +616,7 @@ Settings:
     Open Profile List First:
       Label: Åpne profillisten først
       Description: Høyreklikk på profilikonet eller hold det inne for å åpne hurtiginnstillingene.
+      Touch Description: Trykk og hold på profilikonet for å åpne hurtiginnstillingene.
     Invidious Instance Username: 'Brukernavn for instansen'
     Invidious Instance Password: 'Passord for instansen'
     Data Saver Thumbnail Modes:
@@ -2164,6 +2165,7 @@ Tutorial:
     Description: Profilmenyen inneholder hurtiginnstillinger, nedlastinger og alle andre innstillinger. Høyreklikk på den for å bytte profil.
     Touch Description: Profilmenyen inneholder hurtiginnstillinger, nedlastinger og alle andre innstillinger. Trykk og hold på den for å bytte profil.
     Remote Description: Profilmenyen inneholder hurtiginnstillinger, nedlastinger og alle andre innstillinger. Trykk og hold på den for å bytte profil.
+    Profile First Touch Description: Trykk på profilikonet for å bytte profil. Trykk og hold på det for å få tilgang til hurtiginnstillinger, nedlastinger og alle innstillinger.
   Platforms:
     Title: Hvilke plattformer bruker du?
     Description: I tillegg til YouTube kan OpenTubeX søke og følge kanaler på disse plattformene. Fjern avkryssingen for dem du ikke bruker, så de ikke er i veien. Du kan endre dette i Innstillinger når som helst.
@@ -2948,7 +2950,7 @@ Tooltips:
     Built-in Streams: |
       Automatisk spiller de fleste videoer via YouTubes visionOS-klient, som starter raskere og støtter automatisk kvalitet. Direktesendinger og videoer den ikke kan spille av, bruker SABR.
       Bare SABR bruker alltid YouTubes nettklient, som starter tregere og ikke har automatisk kvalitet.
-    Title Lines: "Forkorter video- og spillelistetitler i lister og rutenett til valgt antall linjer med en ellipse, for mer ensartede kort. Hold pekeren over en tittel for å se hele."
+    Title Lines: "Forkorter video- og spillelistetitler i lister og rutenett til valgt antall linjer med en ellipse, for mer ensartede kort. Hold musepekeren over en tittel, eller trykk og hold på videoen eller spillelisten på en berøringsskjerm, for å se hele."
     Switch to New Tabs: "«Åpne i en ny fane» og {modifier}+klikk på en lenke bytter til den nye fanen i stedet for å åpne den i bakgrunnen. Midtklikk på en lenke åpner den fortsatt i bakgrunnen."
     Close Window With Last Tab: 'Når dette er av, åpner lukking av den siste fanen en ny fane i stedet, slik at vinduet holder seg åpent til du lukker det.'
     Preferred Video Codec: |
@@ -2970,13 +2972,14 @@ Tooltips:
       «Hele appen» viser også kanalnavn og -beskrivelser på originalspråket.
       For mange forespørsler, for eksempel henting av videotitler fra flere lister, kan midlertidig
       påvirke hvor pålitelig appen er.
-    Thumbnail Previews: Hold pekeren over et miniatyrbilde for å forhåndsvise videoen. Forhåndsvisninger er uten lyd og legges ikke til i seerloggen.
+    Thumbnail Previews: Hold musepekeren over et miniatyrbilde for å forhåndsvise videoen. Forhåndsvisninger er uten lyd og legges ikke til i seerloggen.
     Startup Behavior: |
       Velg hva OpenTubeX skal gjøre ved oppstart.
       Last inn alle faner gjenoppretter alle lagrede faner med én gang, men videoer spilles ikke av automatisk i bakgrunnsfaner.
-      Last inn tidligere innlastede faner laster inn fanene som var lastet inn da OpenTubeX ble lukket, og lar de andre være uten å laste dem inn.
-      Last inn sist aktive fane gjenoppretter forrige økt med de andre fanene åpne, men ikke innlastet. De lastes inn når du klikker på dem.
-      Start med en tom økt hopper over de lagrede fanene og åpner et nytt vindu.
+      Last inn faner som var lastet inn tidligere laster inn fanene som var lastet inn da OpenTubeX ble lukket, og lar de andre være uten å laste dem inn.
+      Last inn fanen som sist var aktiv gjenoppretter forrige økt med de andre fanene åpne, men ikke innlastet. De lastes inn når du åpner dem.
+      Last inn startsiden, la andre faner forbli ulastet åpner startsiden din og gjenoppretter de andre fanene uten å laste dem inn.
+      Start med en tom økt hopper over de lagrede fanene og åpner bare startsiden din.
     Remember Tab Navigation History: Navigeringshistorikken fremover og bakover lagres for hver fane og gjenopprettes når OpenTubeX starter på nytt.
     Yattee Server: Instansen av yattee-server som OpenTubeX laster inn videoer, kanaler, spillelister og søkeresultater fra. Brukernavnet og passordet lagres bare på denne enheten.
     Proxy Videos Through Yattee Server: Videresender video- og lydstrømmer gjennom tjeneren. La dette være på med mindre tjeneren deler internettforbindelsen din, fordi YouTube bare leverer strømmer til adressen som ba om dem. Miniatyrbilder lastes alltid direkte fra YouTube.
@@ -2999,17 +3002,17 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Fortsetter lydavspillingen i bakgrunnen og viser Android-mediekontroller. Slå av dette for å sette på pause når appen ikke lenger er synlig.'
     Switch to Audio in Background: 'Spiller av lydformater mens appen kjører i bakgrunnen eller skjermen er av, noe som sparer data og batteri. Bilde-i-bilde beholder videoen. Videoen kommer tilbake når du åpner appen igjen. Krever at avspillingen fortsetter når skjermen er låst.'
     Ignore Headphone Controls: 'Ignorerer avspillings-, pause- og hoppekommandoer fra Bluetooth-enheter, kablede hodetelefoner og medietaster på tastaturer, slik at utilsiktede trykk på øreplugger ikke avbryter avspillingen. Kontrollene i appen og i medievarselet fungerer fortsatt.'
-    Auto-select Translated Captions: Når dette er slått på, foretrekker undertekstknappen og hurtigtasten C et automatisk oversatt spor på det foretrukne undertekstspråket hvis videoen ikke har et samsvarende originalspor. Oversatte spor er uansett tilgjengelige i undertekstmenyen.
+    Auto-select Translated Captions: Når dette er slått på, foretrekkes et automatisk oversatt spor på det foretrukne undertekstspråket når du slår på undertekster, hvis videoen ikke har et samsvarende originalspor. Oversatte spor er uansett tilgjengelige i undertekstmenyen.
     Use Quick Playback Speed Bar: Viser et hurtigfelt for avspillingshastighet til høyre blant spillerkontrollene. Hvis manuell lagring av avspillingshastighet per kanal er slått på, inneholder feltet også en knapp for å lagre hastigheten for den gjeldende kanalen.
-    Multiply Seek Interval by Playback Rate: Når dette er slått på, multipliseres spoleintervallene (piltastene og J/L) med gjeldende avspillingshastighet. Når det er slått av, forblir spoleintervallene konstante uansett avspillingshastighet.
+    Multiply Seek Interval by Playback Rate: Når dette er slått på, multipliseres hoppintervallene med gjeldende avspillingshastighet, slik at hopp fremover eller bakover dekker mer av videoen ved høyere hastigheter. Når det er slått av, er de like ved alle hastigheter.
     Show Playback Rate Adjusted Timestamp: Når dette er slått på og avspillingshastigheten avviker fra 1x, viser spilleren hastighetsjusterte tidsstempler i parentes etter den vanlige tidsvisningen.
     Use YouTube-style Shorts: Viser Shorts i et stående rutenett på abonnements- og kanalsider og bruker Shorts-spilleren i YouTube-stil.
     Loop Shorts: Når dette er slått på, starter Shorts automatisk på nytt. Når det er slått av, stopper Shorts på slutten og viser en knapp for å spille av på nytt.
     Autoplay Next Short: Når dette er på, spilles neste Short i feeden av når en slutter. Den siste Shorten, og en Short med kommentarer eller et annet panel åpent, følger i stedet Gjenta Shorts.
-    Enable Video Zoom: Viser zoomkontrollen i innstillingsmenyen til spilleren og slår på hurtigtastene og panoreringskontrollene.
+    Enable Video Zoom: Viser zoomkontrollen i innstillingsmenyen til spilleren og lar deg zoome ved å knipe eller med hurtigtaster, og deretter panorere den zoomede videoen.
     Enable Seek History: Husker hvor du hoppet fra i hver video til appen lukkes. Viser hopphistorikklisten i avspillerens innstillingsmeny og slår på hurtigtastene for den.
     Voice-over Translation: "Sender video-ID-en, varigheten og valgt språk til Yandex' uoffisielle tjeneste for taleoversettelse når du ber om en oversettelse."
-    Hold to Speed Up: Hold inne mellomromstasten eller venstre museknapp over spilleren for å gange avspillingshastigheten midlertidig med den valgte verdien.
+    Hold to Speed Up: Trykk og hold på spilleren, eller hold inne mellomromstasten, for å gange avspillingshastigheten midlertidig med den valgte verdien.
     Ambient Mode: Blander fargene i videoen inn i området rundt spilleren.
     Parallel Segment Loading: |
       Antall video- og lydsegmenter som skal lastes inn samtidig før avspilling.
@@ -3021,7 +3024,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Roter enheten fysisk for å åpne og avslutte fullskjerm, selv når automatisk rotasjon er slått av i Android.
     Keep Status Bar Hidden in Fullscreen: "Vis statuslinjen bare når du sveiper fra skjermkanten, og skjul den igjen etter et øyeblikk. Å trykke på avspilleren viser den ikke lenger."
     Ask Before Preloading Large Playlists: "Ber om bekreftelse før alle videoene i en spilleliste med mer enn {count} videoer forhåndslastes."
-    Enable Timestamp Notes: 'Legger til en avspillerknapp og snarveien N som setter videoen på pause og åpner et notat som lenker til det nåværende øyeblikket, og en Legg til markør-knapp og snarveien Shift+M som lagrer øyeblikket uten å sette på pause, slik at du kan legge til et notat senere. Notatsiden samler notatene dine per video, og der kan du redigere dem, kopiere dem som Markdown, lagre dem i en fil eller, på datamaskinen, legge dem til i Obsidian.'
+    Enable Timestamp Notes: 'Legger til en avspillerknapp som setter videoen på pause og åpner et notat som lenker til det nåværende øyeblikket, og en Legg til markør-knapp som lagrer øyeblikket uten å sette på pause, slik at du kan legge til et notat senere. Begge har også hurtigtaster. Notatsiden samler notatene dine per video, og der kan du redigere dem, kopiere dem som Markdown, lagre dem i en fil eller, på datamaskinen, legge dem til i Obsidian.'
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingre på høyre side av videoen for å hoppe til neste kapittel, eller på venstre side for å gå tilbake til starten av gjeldende kapittel. I de første 3 sekundene av et kapittel går venstre side i stedet til forrige kapittel, så når du gjentar det, går du bakover gjennom kapitlene."
     Auto Select Dubs: Når originallyden i en video er på et språk du ikke kan lese, spilles dubbingen på et språk du kan lese, hvis den finnes. Du kan lese appspråket, innholdsspråket og språkene som er lagt til under «Oversettelse». Du kan fortsatt velge et annet lydspor i spilleren.
   Download Settings:
@@ -3099,14 +3102,14 @@ Tooltips:
     Playlist Thumbnail Size: "Skalerer videominiatyrbilder på spillelistesider. Rutenett med et fast antall kolonner eller oppsettet Full bredde fyller i stedet hver rad, så der endrer den bare listeminiatyrbilder og Shorts-videoer. I vinduer på størrelse med en telefon er rutenettminiatyrbilder begrenset til 100 %."
     UI Density: "Endrer avstanden i lister, menyer, sidefeltet og Innstillinger."
     Show Progress as Notification: Viser et varig varsel med løpende fremdrift for bakgrunnsoperasjoner, for eksempel oppdatering av abonnementer og nedlasting av administrerte verktøy, i stedet for den globale fremdriftslinjen.
-    Always Show Scrollbars: Holder rullefeltene synlige hele tiden. Når dette er slått av, tones de ut kort tid etter at du slutter å bevege musen, og vises igjen så snart du beveger den.
-    Scroll Speed: Endrer hvor langt musehjul- og styreflatebevegelser ruller.
+    Always Show Scrollbars: Holder rullefeltene synlige hele tiden. Når dette er slått av, tones de ut kort tid etter at du slutter å rulle eller bevege musen, og vises igjen så snart du gjør noe av dette igjen.
+    Scroll Speed: Endrer hvor langt musehjul- og styreflatebevegelser ruller. Rulling med berøring påvirkes ikke.
     Use Custom Title Bar: Erstatter systemets tittellinje med fanelinjen, eller med den øverste navigasjonen når fanene ikke er øverst, for å spare loddrett plass. Vindusknappene vises i hjørnet av den linjen.
     Use Grid Player Menu: Ordner innstillingsmenyen til videospilleren som et rutenett med fliser i stedet for en liste med rader.
     Modal Backdrop: "Angir hvordan appen ser ut bak dialoger og menyer. Uskarphet kan være tregt på mindre kraftige enheter."
     Click Scrollbar Track to Scroll: "Et klikk på et rullefelt utenfor håndtaket ruller omtrent én side i retning av klikket. Når dette er på, fanger et synlig rullefelt opp klikk som er ment for elementer under det. Rullefeltet i fanelinjen fungerer alltid slik."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Hold DeArrow-knappen synlig på videoer der tittelen eller miniatyrbildet er erstattet av DeArrow, i stedet for bare når du holder musepekeren over.
+    Always Show DeArrow Badge: Hold DeArrow-knappen synlig på videoer der tittelen eller miniatyrbildet er erstattet av DeArrow, i stedet for bare når du holder musepekeren over. På berøringsskjermer er den alltid synlig.
   Twitch Account Settings:
     Sync Follows: "Holder kanalene du følger her og på Twitch synkronisert, i begge retninger. Den første synkroniseringen henter bare inn kanalene du følger på Twitch."
     Earn Channel Points: "Rapporterer direktesendingen du ser på til Twitch hvert minutt, unntatt i inkognitofaner, for å tjene kanalpoeng, beholde rekker og hente bonuser."

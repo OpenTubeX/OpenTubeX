@@ -616,6 +616,7 @@ Settings:
     Open Profile List First:
       Label: Mở danh sách hồ sơ trước
       Description: Nhấp chuột phải hoặc nhấn giữ biểu tượng hồ sơ để mở phần cài đặt nhanh.
+      Touch Description: Nhấn giữ biểu tượng hồ sơ để mở phần cài đặt nhanh.
     Invidious Instance Username: 'Tên người dùng của máy chủ'
     Invidious Instance Password: 'Mật khẩu của máy chủ'
     Data Saver Thumbnail Modes:
@@ -2170,6 +2171,7 @@ Tutorial:
     Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn chuột phải vào menu để chuyển hồ sơ.
     Touch Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn giữ menu để chuyển hồ sơ.
     Remote Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn giữ menu để chuyển hồ sơ.
+    Profile First Touch Description: Nhấn vào biểu tượng hồ sơ để chuyển hồ sơ. Nhấn giữ biểu tượng đó để truy cập phần cài đặt nhanh, nội dung tải xuống và tất cả chế độ cài đặt.
   Platforms:
     Title: Bạn sử dụng những nền tảng nào?
     Description: Ngoài YouTube, OpenTubeX có thể tìm kiếm và theo dõi kênh trên các nền tảng này. Bỏ chọn những nền tảng bạn không dùng để chúng không gây vướng víu. Bạn có thể thay đổi điều này trong Cài đặt bất cứ lúc nào.
@@ -2960,7 +2962,7 @@ Tooltips:
     Built-in Streams: |
       Tự động phát hầu hết video qua ứng dụng khách visionOS của YouTube, khởi động nhanh hơn và hỗ trợ chất lượng tự động. Các buổi phát trực tiếp và video mà nó không phát được sẽ dùng SABR.
       Chỉ SABR luôn dùng ứng dụng khách web của YouTube, khởi động chậm hơn và không có chất lượng tự động.
-    Title Lines: "Rút gọn tiêu đề video và danh sách phát trong danh sách và lưới theo số dòng đã chọn kèm dấu chấm lửng, để các thẻ đồng đều hơn. Di chuột lên tiêu đề để xem đầy đủ."
+    Title Lines: "Rút gọn tiêu đề video và danh sách phát trong danh sách và lưới theo số dòng đã chọn kèm dấu chấm lửng, để các thẻ đồng đều hơn. Di chuột lên tiêu đề, hoặc nhấn giữ video hay danh sách phát trên màn hình cảm ứng, để xem đầy đủ."
     Switch to New Tabs: "\"Mở trong thẻ mới\" và {modifier}+nhấp vào liên kết chuyển sang thẻ mới thay vì mở thẻ đó trong nền. Nhấp chuột giữa vào liên kết vẫn mở liên kết đó trong nền."
     Close Window With Last Tab: 'Khi tắt, việc đóng thẻ cuối cùng sẽ mở một thẻ mới thay vào đó, nên cửa sổ vẫn mở cho đến khi bạn đóng nó.'
     Preferred Video Codec: |
@@ -2987,8 +2989,9 @@ Tooltips:
       Chọn hành động của OpenTubeX khi khởi động.
       Tải tất cả thẻ sẽ khôi phục ngay mọi thẻ đã lưu, nhưng các thẻ nền sẽ không tự động phát video.
       Tải các thẻ đã tải trước đó sẽ tải lại những thẻ đang được tải khi đóng OpenTubeX và giữ các thẻ khác ở trạng thái đã dỡ.
-      Tải thẻ hoạt động gần nhất sẽ khôi phục phiên trước với các thẻ khác được mở nhưng chưa tải; chúng sẽ tải khi bạn nhấp vào.
-      Bắt đầu với phiên trống sẽ bỏ qua các thẻ đã lưu và mở một cửa sổ mới.
+      Tải thẻ hoạt động gần nhất sẽ khôi phục phiên trước với các thẻ khác được mở nhưng chưa tải; chúng sẽ tải khi bạn mở chúng.
+      Tải trang khởi đầu, giữ các thẻ khác chưa tải sẽ mở trang khởi đầu của bạn và khôi phục các thẻ khác ở trạng thái chưa tải.
+      Bắt đầu với phiên trống sẽ bỏ qua các thẻ đã lưu và chỉ mở trang khởi đầu của bạn.
     Remember Tab Navigation History: Lịch sử điều hướng tới và lui của từng thẻ sẽ được lưu và khôi phục khi OpenTubeX khởi động lại.
     Yattee Server: Máy chủ yattee-server mà OpenTubeX dùng để tải video, kênh, danh sách phát và kết quả tìm kiếm. Tên người dùng và mật khẩu chỉ được lưu trên thiết bị này.
     Proxy Videos Through Yattee Server: Chuyển tiếp luồng video và âm thanh qua máy chủ. Hãy giữ tùy chọn này bật, trừ khi máy chủ dùng chung kết nối Internet với bạn, vì YouTube chỉ cung cấp luồng cho địa chỉ đã yêu cầu chúng. Ảnh xem trước luôn được tải trực tiếp từ YouTube.
@@ -3011,17 +3014,17 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Tiếp tục phát âm thanh trong nền và cung cấp các nút điều khiển phương tiện của Android. Tắt tùy chọn này để tạm dừng khi ứng dụng không còn hiển thị.'
     Switch to Audio in Background: 'Phát định dạng âm thanh khi ứng dụng chạy nền hoặc màn hình tắt, giúp tiết kiệm dữ liệu và pin. Hình trong hình vẫn giữ video. Video sẽ trở lại khi bạn mở lại ứng dụng. Yêu cầu tiếp tục phát khi màn hình bị khóa.'
     Ignore Headphone Controls: 'Bỏ qua các lệnh phát, tạm dừng và bỏ qua từ thiết bị Bluetooth, tai nghe có dây và phím đa phương tiện trên bàn phím, để việc vô tình chạm vào tai nghe không làm gián đoạn phát lại. Các điều khiển trong ứng dụng và trong thông báo đa phương tiện vẫn hoạt động.'
-    Auto-select Translated Captions: Khi bật, nút phụ đề và phím tắt C sẽ ưu tiên bản phụ đề tự động dịch sang ngôn ngữ phụ đề ưu tiên nếu video không có bản gốc phù hợp. Dù bật hay tắt, các bản phụ đề đã dịch vẫn có trong menu phụ đề.
+    Auto-select Translated Captions: Khi bật, việc bật phụ đề sẽ ưu tiên bản phụ đề tự động dịch sang ngôn ngữ phụ đề ưu tiên nếu video không có bản gốc phù hợp. Dù bật hay tắt, các bản phụ đề đã dịch vẫn có trong menu phụ đề.
     Use Quick Playback Speed Bar: Hiện thanh tốc độ phát nhanh trong phần điều khiển bên phải của trình phát. Nếu bật lưu tốc độ phát thủ công theo kênh, thanh này cũng có nút lưu tốc độ cho kênh hiện tại.
-    Multiply Seek Interval by Playback Rate: Khi bật, khoảng tua bằng phím mũi tên và J/L được nhân với tốc độ phát hiện tại. Khi tắt, khoảng tua không đổi bất kể tốc độ phát.
+    Multiply Seek Interval by Playback Rate: Khi bật, khoảng tua được nhân với tốc độ phát hiện tại, nên mỗi lần tua tới hoặc tua lùi ở tốc độ cao hơn sẽ đi qua nhiều nội dung video hơn. Khi tắt, khoảng tua giữ nguyên ở mọi tốc độ.
     Show Playback Rate Adjusted Timestamp: Khi bật và tốc độ phát khác 1x, trình phát hiện mốc thời gian đã điều chỉnh theo tốc độ phát trong ngoặc đơn sau mốc thời gian thông thường.
     Use YouTube-style Shorts: Hiện video ngắn trong lưới dọc trên trang đăng ký và trang kênh, đồng thời dùng trình phát video ngắn kiểu YouTube.
     Loop Shorts: Khi bật, video ngắn sẽ tự động phát lại. Khi tắt, video ngắn sẽ dừng ở cuối và hiện nút phát lại.
     Autoplay Next Short: Khi bật, video ngắn tiếp theo trong nguồn cấp sẽ phát khi một video kết thúc. Video ngắn cuối cùng, và video ngắn đang mở bình luận hoặc bảng khác, sẽ tuân theo tùy chọn Lặp lại video ngắn thay vào đó.
-    Enable Video Zoom: Hiện điều khiển Thu phóng trong menu cài đặt của trình phát và bật các phím tắt cùng điều khiển di chuyển khung hình.
+    Enable Video Zoom: Hiện điều khiển Thu phóng trong menu cài đặt của trình phát và cho phép thu phóng bằng thao tác chụm ngón tay hoặc phím tắt, rồi di chuyển khung hình video đã phóng to.
     Enable Seek History: Ghi nhớ vị trí bạn đã tua đi trong mỗi video cho đến khi đóng ứng dụng. Hiển thị danh sách lịch sử tua trong menu cài đặt của trình phát và bật các phím tắt của tính năng này.
     Voice-over Translation: "Gửi ID video, thời lượng và ngôn ngữ đã chọn đến dịch vụ dịch lồng tiếng Yandex không chính thức khi bạn yêu cầu dịch."
-    Hold to Speed Up: Giữ phím cách hoặc nút chuột trái trên trình phát để tạm thời nhân tốc độ phát hiện tại với giá trị đã chọn.
+    Hold to Speed Up: Nhấn giữ trình phát hoặc giữ phím cách để tạm thời nhân tốc độ phát hiện tại với giá trị đã chọn.
     Ambient Mode: Hòa màu của video vào khu vực quanh trình phát.
     Parallel Segment Loading: |
       Số phân đoạn video và âm thanh tải đồng thời trước vị trí phát.
@@ -3033,7 +3036,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Xoay thiết bị để vào và thoát toàn màn hình ngay cả khi tính năng tự động xoay của Android đang tắt.
     Keep Status Bar Hidden in Fullscreen: "Chỉ hiển thị thanh trạng thái khi bạn vuốt từ cạnh màn hình, rồi ẩn lại sau một lát. Chạm vào trình phát sẽ không còn hiển thị nó nữa."
     Ask Before Preloading Large Playlists: "Yêu cầu xác nhận trước khi tải trước tất cả video của danh sách phát có hơn {count} video."
-    Enable Timestamp Notes: 'Thêm một nút trình phát và phím tắt N để tạm dừng video và mở một ghi chú liên kết đến thời điểm hiện tại, cùng nút Thêm điểm đánh dấu và phím tắt Shift+M để lưu thời điểm mà không tạm dừng, để bạn thêm ghi chú sau. Trang Ghi chú gom ghi chú của bạn theo video, nơi bạn có thể sửa, sao chép dạng Markdown, lưu vào tệp hoặc, trên máy tính, thêm vào Obsidian.'
+    Enable Timestamp Notes: 'Thêm một nút trình phát để tạm dừng video và mở một ghi chú liên kết đến thời điểm hiện tại, cùng nút Thêm điểm đánh dấu để lưu thời điểm mà không tạm dừng, để bạn thêm ghi chú sau. Cả hai đều có phím tắt. Trang Ghi chú gom ghi chú của bạn theo video, nơi bạn có thể sửa, sao chép dạng Markdown, lưu vào tệp hoặc, trên máy tính, thêm vào Obsidian.'
     Double-Tap With Two Fingers to Skip Chapters: "Nhấn đúp bằng hai ngón tay vào bên phải video để chuyển sang chương tiếp theo, hoặc bên trái để quay lại đầu chương hiện tại. Trong 3 giây đầu của một chương, bên trái sẽ chuyển về chương trước thay vì đầu chương, vì vậy khi lặp lại bạn sẽ lùi dần qua từng chương."
     Auto Select Dubs: Khi âm thanh gốc của video là ngôn ngữ bạn không đọc được, phát bản lồng tiếng bằng ngôn ngữ bạn đọc được, nếu có. Bạn đọc được ngôn ngữ ứng dụng, ngôn ngữ nội dung và các ngôn ngữ đã thêm trong "Dịch thuật". Bạn vẫn có thể chọn rãnh âm thanh khác trong trình phát.
   Download Settings:
@@ -3111,8 +3114,8 @@ Tooltips:
     Playlist Thumbnail Size: "Thay đổi kích thước hình thu nhỏ video trên trang danh sách phát. Lưới có số cột cố định hoặc bố cục Toàn chiều rộng sẽ lấp đầy từng hàng, nên ở đó thanh trượt chỉ thay đổi hình thu nhỏ trong danh sách và Shorts. Trong cửa sổ cỡ điện thoại, hình thu nhỏ dạng lưới bị giới hạn ở 100%."
     UI Density: "Thay đổi khoảng cách trong danh sách, menu, thanh bên và Cài đặt."
     Show Progress as Notification: Hiện thông báo cố định với tiến trình trực tiếp cho các thao tác nền, chẳng hạn làm mới đăng ký và tải công cụ được quản lý, thay cho thanh tiến trình chung.
-    Always Show Scrollbars: Luôn giữ thanh cuộn hiển thị. Khi tắt, thanh cuộn mờ dần ngay sau khi bạn ngừng di chuyển chuột và xuất hiện lại khi bạn di chuyển chuột.
-    Scroll Speed: Thay đổi khoảng cách cuộn của cử chỉ con lăn chuột và con lăn bàn di chuột.
+    Always Show Scrollbars: Luôn giữ thanh cuộn hiển thị. Khi tắt, thanh cuộn mờ dần ngay sau khi bạn ngừng cuộn hoặc di chuyển chuột và xuất hiện lại ngay khi bạn làm một trong hai việc đó.
+    Scroll Speed: Thay đổi khoảng cách cuộn của cử chỉ con lăn chuột và con lăn bàn di chuột. Thao tác cuộn bằng cảm ứng không bị ảnh hưởng.
     Use Custom Title Bar: Thay thanh tiêu đề của hệ thống bằng thanh thẻ, hoặc bằng thanh điều hướng trên cùng khi các thẻ không ở trên cùng, để tiết kiệm không gian theo chiều dọc. Các nút điều khiển cửa sổ xuất hiện ở góc của thanh đó.
     Use Grid Player Menu: Sắp xếp menu cài đặt của trình phát video thành lưới ô thay vì danh sách hàng.
     Modal Backdrop: "Đặt giao diện của ứng dụng phía sau hộp thoại và menu. Hiệu ứng làm mờ có thể chậm trên thiết bị yếu hơn."
@@ -3120,7 +3123,7 @@ Tooltips:
   Experimental Settings:
     Disable Hardware Acceleration: Tắt tăng tốc phần cứng GPU. Có thể khắc phục sự cố đồ họa, nhưng có thể làm giảm hiệu suất.
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Giữ nút DeArrow luôn hiển thị trên video có tiêu đề hoặc ảnh thu nhỏ đã được DeArrow thay thế, thay vì chỉ khi di chuột qua.
+    Always Show DeArrow Badge: Giữ nút DeArrow luôn hiển thị trên video có tiêu đề hoặc ảnh thu nhỏ đã được DeArrow thay thế, thay vì chỉ khi di chuột qua. Trên màn hình cảm ứng, nút này luôn hiển thị.
   Twitch Account Settings:
     Sync Follows: "Đồng bộ hai chiều các kênh bạn theo dõi ở đây và trên Twitch. Lần đồng bộ đầu tiên chỉ thêm vào đây các kênh bạn theo dõi trên Twitch."
     Earn Channel Points: "Báo cho Twitch mỗi phút buổi phát trực tiếp bạn đang xem, trừ trong thẻ ẩn danh, để nhận điểm kênh, giữ chuỗi xem và nhận thưởng."

@@ -616,6 +616,7 @@ Settings:
     Open Profile List First:
       Label: Deschide mai întâi lista de profiluri
       Description: Dă clic dreapta pe pictograma profilului sau ține-o apăsată pentru a deschide setările rapide.
+      Touch Description: Ține apăsată pictograma profilului pentru a deschide setările rapide.
     Invidious Instance Username: 'Numele de utilizator al instanței'
     Invidious Instance Password: 'Parola instanței'
     Data Saver Thumbnail Modes:
@@ -2166,6 +2167,7 @@ Tutorial:
     Description: Meniul profilului conține setările rapide, descărcările și toate celelalte setări. Faceți clic dreapta pe el pentru a schimba profilul.
     Touch Description: Meniul profilului conține setările rapide, descărcările și toate celelalte setări. Atingeți lung meniul pentru a schimba profilul.
     Remote Description: Meniul profilului conține setările rapide, descărcările și toate celelalte setări. Apăsați lung pe meniu pentru a schimba profilul.
+    Profile First Touch Description: Atinge pictograma profilului pentru a schimba profilul. Ține-o apăsată pentru a accesa setările rapide, descărcările și toate setările.
   Platforms:
     Title: Ce platforme folosești?
     Description: Pe lângă YouTube, OpenTubeX poate căuta și urmări canale pe aceste platforme. Debifează-le pe cele pe care nu le folosești, ca să nu te încurce. Poți schimba asta oricând din Setări.
@@ -2949,7 +2951,7 @@ Tooltips:
     Built-in Streams: |
       Modul automat redă majoritatea videoclipurilor prin clientul visionOS al YouTube, care pornește mai repede și acceptă calitatea automată. Transmisiunile live și videoclipurile pe care nu le poate reda folosesc SABR.
       Doar SABR folosește întotdeauna clientul web al YouTube, care pornește mai încet și nu are calitate automată.
-    Title Lines: "Scurtează titlurile videoclipurilor și playlisturilor din liste și grile la numărul de rânduri ales, cu puncte de suspensie, pentru carduri mai uniforme. Treci cursorul peste un titlu pentru a-l vedea complet."
+    Title Lines: "Scurtează titlurile videoclipurilor și playlisturilor din liste și grile la numărul de rânduri ales, cu puncte de suspensie, pentru carduri mai uniforme. Treci cu cursorul mouse-ului peste un titlu sau ține apăsat videoclipul ori playlistul pe un ecran tactil pentru a vedea titlul complet."
     Switch to New Tabs: "„Deschide într-o filă nouă” și {modifier}+clic pe un link comută la fila nouă în loc să o deschidă în fundal. Un clic cu butonul din mijloc pe un link îl deschide în continuare în fundal."
     Close Window With Last Tab: 'Când este dezactivat, închiderea ultimei file deschide în schimb o filă nouă, astfel încât fereastra rămâne deschisă până când o închideți.'
     Preferred Video Codec: |
@@ -2971,13 +2973,14 @@ Tooltips:
       „Întreaga aplicație” afișează și numele și descrierile canalelor în limba originală.
       Prea multe solicitări, cum ar fi preluarea titlurilor videoclipurilor din liste, pot afecta
       temporar fiabilitatea aplicației.
-    Thumbnail Previews: Ține cursorul deasupra unei miniaturi pentru a previzualiza videoclipul. Previzualizările nu au sunet și nu apar în istoricul vizionărilor.
+    Thumbnail Previews: Ține cursorul mouse-ului deasupra unei miniaturi pentru a previzualiza videoclipul. Previzualizările nu au sunet și nu apar în istoricul vizionărilor.
     Startup Behavior: |
       Alegeți ce face OpenTubeX la pornire.
       „Încarcă toate filele” restaurează imediat fiecare filă salvată, dar filele din fundal nu vor reda automat videoclipuri.
       „Încarcă filele încărcate anterior” reîncarcă filele care erau încărcate la închiderea OpenTubeX și le păstrează pe celelalte descărcate din memorie.
-      „Încarcă ultima filă activă” restaurează sesiunea anterioară cu celelalte file deschise, dar descărcate din memorie; acestea se încarcă atunci când faceți clic pe ele.
-      „Pornește cu o sesiune goală” omite filele salvate și deschide o fereastră nouă.
+      „Încarcă ultima filă activă” restaurează sesiunea anterioară cu celelalte file deschise, dar descărcate din memorie; acestea se încarcă atunci când le deschideți.
+      „Încarcă pagina de pornire, păstrează celelalte file neîncărcate” deschide pagina de pornire și restaurează celelalte file fără a le încărca.
+      „Pornește cu o sesiune goală” omite filele salvate și deschide doar pagina de pornire.
     Remember Tab Navigation History: Istoricul navigării înapoi și înainte al fiecărei file este salvat și restaurat la repornirea OpenTubeX.
     Yattee Server: Instanța yattee-server din care OpenTubeX încarcă videoclipuri, canale, liste de redare și rezultate ale căutării. Numele de utilizator și parola sunt stocate doar pe acest dispozitiv.
     Proxy Videos Through Yattee Server: Transmite fluxurile video și audio prin server. Lăsați opțiunea activată, cu excepția cazului în care serverul folosește aceeași conexiune la internet ca dvs., deoarece YouTube livrează fluxurile doar adresei care le-a solicitat. Miniaturile se încarcă întotdeauna direct de pe YouTube.
@@ -3000,17 +3003,17 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Menține redarea audio în fundal și oferă comenzi media Android. Dezactivează pentru a întrerupe redarea când aplicația nu mai este vizibilă.'
     Switch to Audio in Background: 'Redă formate audio cât timp aplicația rulează în fundal sau ecranul este oprit, economisind date și baterie. Picture-in-Picture păstrează videoclipul. Videoclipul revine când redeschizi aplicația. Necesită continuarea redării când ecranul este blocat.'
     Ignore Headphone Controls: 'Ignoră comenzile de redare, pauză și salt de la dispozitivele Bluetooth, căștile cu fir și tastele media ale tastaturilor, astfel încât atingerile accidentale ale căștilor să nu întrerupă redarea. Comenzile din aplicație și din notificarea media funcționează în continuare.'
-    Auto-select Translated Captions: Când opțiunea este activată, butonul de subtitrări și comanda rapidă C preferă o pistă tradusă automat în limba preferată dacă videoclipul nu oferă o pistă originală corespunzătoare. Pistele traduse rămân disponibile în meniul de subtitrări în ambele cazuri.
+    Auto-select Translated Captions: Când opțiunea este activată, la activarea subtitrărilor se preferă o pistă tradusă automat în limba preferată dacă videoclipul nu oferă o pistă originală corespunzătoare. Pistele traduse rămân disponibile în meniul de subtitrări în ambele cazuri.
     Use Quick Playback Speed Bar: Afișează o bară rapidă pentru viteza de redare în partea dreaptă a comenzilor playerului. Dacă este activată salvarea manuală a vitezei de redare pentru fiecare canal, bara include și butonul pentru salvarea vitezei canalului curent.
-    Multiply Seek Interval by Playback Rate: Când opțiunea este activată, intervalele de salt (tastele săgeată și J/L) sunt înmulțite cu viteza de redare curentă. Când este dezactivată, intervalele rămân constante indiferent de viteza de redare.
+    Multiply Seek Interval by Playback Rate: Când opțiunea este activată, intervalele de salt sunt înmulțite cu viteza de redare curentă, astfel încât salturile înainte sau înapoi acoperă o parte mai mare din videoclip la viteze mai mari. Când este dezactivată, intervalele rămân aceleași la orice viteză.
     Show Playback Rate Adjusted Timestamp: Când opțiunea este activată și viteza de redare diferă de 1x, playerul afișează între paranteze marcajele temporale ajustate la viteza de redare, după afișajul temporal normal.
     Use YouTube-style Shorts: Afișează videoclipurile Shorts într-o grilă portret pe paginile de abonamente și canale și folosește playerul Shorts în stil YouTube.
     Loop Shorts: Când opțiunea este activată, videoclipurile Shorts repornesc automat. Când este dezactivată, acestea se opresc la sfârșit și afișează un buton de reluare.
     Autoplay Next Short: Când este activat, următorul videoclip Shorts din flux este redat când se termină unul. Ultimul videoclip Shorts, precum și un videoclip Shorts cu comentariile sau alt panou deschis, urmează în schimb opțiunea Redă videoclipurile Shorts în buclă.
-    Enable Video Zoom: Afișează comanda Zoom în meniul de setări al playerului și activează comenzile rapide de la tastatură și comenzile de panoramare.
+    Enable Video Zoom: Afișează comanda Zoom în meniul de setări al playerului și permite mărirea prin ciupire sau cu comenzile rapide de la tastatură, apoi deplasarea videoclipului mărit.
     Enable Seek History: Reține de unde ai sărit în fiecare videoclip până la închiderea aplicației. Afișează lista istoricului salturilor în meniul de setări al playerului și activează comenzile rapide de la tastatură ale acestuia.
     Voice-over Translation: "Trimite ID-ul videoclipului, durata și limba aleasă serviciului neoficial Yandex de traducere vocală atunci când solicitați o traducere."
-    Hold to Speed Up: Țineți apăsată bara de spațiu sau butonul stâng al mouse-ului deasupra playerului pentru a înmulți temporar viteza de redare curentă cu valoarea selectată.
+    Hold to Speed Up: Țineți apăsat playerul sau țineți apăsată bara de spațiu pentru a înmulți temporar viteza de redare curentă cu valoarea selectată.
     Ambient Mode: Îmbină culorile videoclipului cu zona din jurul playerului.
     Parallel Segment Loading: |
       Numărul de segmente video și audio care se încarcă simultan înaintea redării.
@@ -3022,7 +3025,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Rotește fizic dispozitivul pentru a intra și ieși din ecranul complet, chiar dacă rotirea automată din Android este dezactivată.
     Keep Status Bar Hidden in Fullscreen: "Afișează bara de stare doar când glisezi de la marginea ecranului și ascunde-o din nou după un moment. Atingerea playerului nu o mai afișează."
     Ask Before Preloading Large Playlists: "Cere confirmarea înainte de preîncărcarea tuturor videoclipurilor dintr-o listă de redare cu peste {count} videoclipuri."
-    Enable Timestamp Notes: 'Adaugă un buton în player și scurtătura N, care pun videoclipul pe pauză și deschid o notă cu link către momentul curent, și un buton Adaugă marcaj și scurtătura Shift+M, care salvează momentul fără pauză, ca să puteți adăuga o notă mai târziu. Pagina Note adună notele după videoclip, unde le puteți edita, copia ca Markdown, salva într-un fișier sau, pe desktop, adăuga în Obsidian.'
+    Enable Timestamp Notes: 'Adaugă în player un buton care pune videoclipul pe pauză și deschide o notă cu link către momentul curent, și un buton Adaugă marcaj care salvează momentul fără pauză, ca să puteți adăuga o notă mai târziu. Ambele au și comenzi rapide de la tastatură. Pagina Note adună notele după videoclip, unde le puteți edita, copia ca Markdown, salva într-un fișier sau, pe desktop, adăuga în Obsidian.'
     Double-Tap With Two Fingers to Skip Chapters: "Atingeți de două ori cu două degete partea dreaptă a videoclipului pentru a trece la capitolul următor sau partea stângă pentru a reveni la începutul capitolului curent. În primele 3 secunde ale unui capitol, partea stângă duce în schimb la capitolul anterior, astfel încât, repetând gestul, vă deplasați înapoi prin capitole."
     Auto Select Dubs: Când sunetul original al unui videoclip este într-o limbă pe care nu o citiți, redă dublajul acestuia într-o limbă pe care o citiți, dacă există. Citiți limba aplicației, limba conținutului și limbile adăugate la „Traducere”. Puteți alege în continuare altă piesă audio în player.
   Download Settings:
@@ -3100,14 +3103,14 @@ Tooltips:
     Playlist Thumbnail Size: "Scalează miniaturile videoclipurilor pe paginile playlisturilor. Grilele cu un număr fix de coloane sau aspectul Lățime completă umplu în schimb fiecare rând, așa că acolo modifică doar miniaturile din liste și Shorturile. În ferestrele de mărimea unui telefon, miniaturile din grilă sunt limitate la 100%."
     UI Density: "Schimbă spațierea din liste, meniuri, bara laterală și Setări."
     Show Progress as Notification: Afișează o notificare persistentă cu progresul în timp real pentru operațiunile din fundal, cum ar fi reîmprospătarea abonamentelor și descărcarea instrumentelor gestionate, în locul barei globale de progres.
-    Always Show Scrollbars: Păstrează barele de derulare vizibile permanent. Când opțiunea este dezactivată, acestea dispar treptat la scurt timp după ce opriți mișcarea mouse-ului și reapar imediat ce îl mișcați din nou.
-    Scroll Speed: Modifică distanța de derulare a gesturilor rotiței mouse-ului și ale touchpadului.
+    Always Show Scrollbars: Păstrează barele de derulare vizibile permanent. Când opțiunea este dezactivată, acestea dispar treptat la scurt timp după ce nu mai derulați sau nu mai mișcați mouse-ul și reapar imediat ce faceți din nou oricare dintre acestea.
+    Scroll Speed: Modifică distanța de derulare a gesturilor rotiței mouse-ului și ale touchpadului. Derularea prin atingere nu este afectată.
     Use Custom Title Bar: Înlocuiește bara de titlu a sistemului cu bara de file sau, când filele nu sunt sus, cu navigarea de sus, pentru a economisi spațiu vertical. Butoanele de control ale ferestrei apar în colțul acelei bare.
     Use Grid Player Menu: Aranjează meniul de setări al playerului video ca o grilă de dale, în locul unei liste de rânduri.
     Modal Backdrop: "Stabilește cum arată aplicația în spatele dialogurilor și meniurilor. Estomparea poate fi lentă pe dispozitivele mai puțin performante."
     Click Scrollbar Track to Scroll: "Un clic pe o bară de derulare în afara cursorului ei derulează aproximativ o pagină în direcția clicului. Cât timp opțiunea este activată, o bară de derulare vizibilă preia clicurile destinate elementelor de sub ea. Bara de derulare a barei de file funcționează întotdeauna așa."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Păstrează butonul DeArrow vizibil pe videoclipurile al căror titlu sau miniatură a fost înlocuit de DeArrow, în loc să apară doar la trecerea cursorului.
+    Always Show DeArrow Badge: Păstrează butonul DeArrow vizibil pe videoclipurile al căror titlu sau miniatură a fost înlocuit de DeArrow, în loc să apară doar la trecerea cursorului. Pe ecranele tactile, este întotdeauna vizibil.
   Twitch Account Settings:
     Sync Follows: "Sincronizează în ambele sensuri canalele pe care le urmăriți aici și pe Twitch. Prima sincronizare doar adaugă aici canalele pe care le urmăriți pe Twitch."
     Earn Channel Points: "Raportează lui Twitch în fiecare minut transmisiunea live pe care o urmăriți, cu excepția filelor incognito, pentru a câștiga puncte de canal, a păstra seriile și a revendica bonusuri."

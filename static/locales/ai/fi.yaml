@@ -616,6 +616,7 @@ Settings:
     Open Profile List First:
       Label: Avaa ensin profiililuettelo
       Description: Avaa pika-asetukset napsauttamalla profiilikuvaketta hiiren kakkospainikkeella tai painamalla sitä pitkään.
+      Touch Description: Avaa pika-asetukset painamalla profiilikuvaketta pitkään.
     Invidious Instance Username: 'Instanssin käyttäjänimi'
     Invidious Instance Password: 'Instanssin salasana'
     Data Saver Thumbnail Modes:
@@ -2167,6 +2168,7 @@ Tutorial:
     Description: Profiilivalikosta löydät pika-asetukset, lataukset ja kaikki muut asetukset. Vaihda profiilia napsauttamalla sitä hiiren kakkospainikkeella.
     Touch Description: Profiilivalikosta löydät pika-asetukset, lataukset ja kaikki muut asetukset. Vaihda profiilia painamalla sitä pitkään.
     Remote Description: Profiilivalikosta löydät pika-asetukset, lataukset ja kaikki muut asetukset. Vaihda profiilia pitämällä sitä painettuna.
+    Profile First Touch Description: Vaihda profiilia napauttamalla profiilikuvaketta. Avaa pika-asetukset, lataukset ja kaikki asetukset painamalla sitä pitkään.
   Platforms:
     Title: Mitä alustoja käytät?
     Description: YouTuben lisäksi OpenTubeX voi hakea ja seurata kanavia näillä alustoilla. Poista valinta niiltä, joita et käytä, jotta ne eivät ole tiellä. Voit muuttaa tätä asetuksissa milloin tahansa.
@@ -2952,7 +2954,7 @@ Tooltips:
     Built-in Streams: |
       Automaattinen toistaa useimmat videot YouTuben visionOS-asiakasohjelman kautta, joka käynnistyy nopeammin ja tukee automaattista laatua. Suorat lähetykset ja videot, joita se ei voi toistaa, käyttävät SABRia.
       Vain SABR käyttää aina YouTuben verkkoasiakasohjelmaa, joka käynnistyy hitaammin eikä tue automaattista laatua.
-    Title Lines: "Lyhentää videoiden ja soittolistojen otsikot luetteloissa ja ruudukoissa valittuun rivimäärään kolmella pisteellä, jotta kortit ovat yhtenäisempiä. Näet koko otsikon viemällä osoittimen sen päälle."
+    Title Lines: "Lyhentää videoiden ja soittolistojen otsikot luetteloissa ja ruudukoissa valittuun rivimäärään kolmella pisteellä, jotta kortit ovat yhtenäisempiä. Näet koko otsikon viemällä hiiren osoittimen sen päälle tai painamalla videota tai soittolistaa pitkään kosketusnäytöllä."
     Switch to New Tabs: "”Avaa uudessa välilehdessä” ja linkin {modifier}+napsautus siirtyvät uuteen välilehteen sen sijaan, että avaisivat sen taustalle. Linkin keskipainikkeella napsauttaminen avaa sen edelleen taustalle."
     Close Window With Last Tab: 'Kun tämä on pois päältä, viimeisen välilehden sulkeminen avaa sen sijaan uuden välilehden, joten ikkuna pysyy auki, kunnes suljet sen.'
     Preferred Video Codec: |
@@ -2974,13 +2976,14 @@ Tooltips:
       ”Koko sovelluksessa” näyttää myös kanavien nimet ja kuvaukset niiden alkuperäisellä kielellä.
       Liian monet pyynnöt, kuten videoiden nimien hakeminen luetteloihin, voivat tilapäisesti
       heikentää sovelluksen toimintavarmuutta.
-    Thumbnail Previews: Vie osoitin pikkukuvan päälle nähdäksesi videon esikatselun. Esikatselut ovat äänettömiä eivätkä tallennu katseluhistoriaan.
+    Thumbnail Previews: Vie hiiren osoitin pikkukuvan päälle nähdäksesi videon esikatselun. Esikatselut ovat äänettömiä eivätkä tallennu katseluhistoriaan.
     Startup Behavior: |
       Valitse, mitä OpenTubeX tekee käynnistyessään.
       Kaikkien välilehtien lataaminen palauttaa kaikki tallennetut välilehdet heti, mutta taustavälilehtien videoita ei toisteta automaattisesti.
       Aiemmin ladattujen välilehtien lataaminen lataa uudelleen välilehdet, jotka olivat ladattuina OpenTubeX:n sulkeutuessa, ja jättää muut lataamatta.
-      Viimeksi aktiivisen välilehden lataaminen palauttaa edellisen istunnon niin, että muut välilehdet avataan mutta jätetään lataamatta. Ne latautuvat, kun niitä napsautetaan.
-      Tyhjän istunnon aloittaminen ohittaa tallennetut välilehdet ja avaa uuden ikkunan.
+      Viimeksi aktiivisen välilehden lataaminen palauttaa edellisen istunnon niin, että muut välilehdet avataan mutta jätetään lataamatta. Ne latautuvat, kun ne avataan.
+      Aloitussivun lataaminen ja muiden välilehtien jättäminen lataamatta avaa aloitussivusi ja palauttaa muut välilehdet lataamatta.
+      Tyhjän istunnon aloittaminen ohittaa tallennetut välilehdet ja avaa vain aloitussivusi.
     Remember Tab Navigation History: Kunkin välilehden taakse- ja eteenpäin siirtymisen historia tallennetaan ja palautetaan, kun OpenTubeX käynnistyy uudelleen.
     Yattee Server: yattee-server-instanssi, josta OpenTubeX lataa videot, kanavat, soittolistat ja hakutulokset. Käyttäjänimi ja salasana tallennetaan vain tälle laitteelle.
     Proxy Videos Through Yattee Server: Välittää video- ja äänivirrat palvelimen kautta. Pidä tämä päällä, ellei palvelin käytä samaa internetyhteyttä kuin sinä, sillä YouTube toimittaa mediavirrat vain osoitteeseen, joka pyysi niitä. Pikkukuvat ladataan aina suoraan YouTubesta.
@@ -3003,17 +3006,17 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Jatkaa äänen toistamista taustalla ja tarjoaa Androidin mediasäätimet. Poista tämä käytöstä, jos haluat keskeyttää toiston, kun sovellus ei enää ole näkyvissä.'
     Switch to Audio in Background: 'Toistaa äänimuotoja, kun sovellus on taustalla tai näyttö on sammuksissa, mikä säästää dataa ja akkua. Kuva kuvassa -tila säilyttää videon. Video palaa, kun avaat sovelluksen uudelleen. Edellyttää toiston jatkamista näytön ollessa lukittuna.'
     Ignore Headphone Controls: 'Ohittaa Bluetooth-laitteiden, langallisten kuulokkeiden ja näppäimistöjen medianäppäinten toisto-, tauko- ja ohituskomennot, jotta vahingossa tehdyt kuulokkeiden napautukset eivät keskeytä toistoa. Sovelluksen ja mediailmoituksen säätimet toimivat edelleen.'
-    Auto-select Translated Captions: Kun asetus on käytössä, tekstityspainike ja C-pikanäppäin suosivat automaattisesti käännettyä tekstitysraitaa ensisijaisella tekstityskielellä, jos videossa ei ole vastaavaa alkuperäistä raitaa. Käännetyt raidat ovat joka tapauksessa valittavissa tekstitysvalikossa.
+    Auto-select Translated Captions: Kun asetus on käytössä ja tekstitys otetaan käyttöön, suositaan automaattisesti käännettyä tekstitysraitaa ensisijaisella tekstityskielellä, jos videossa ei ole vastaavaa alkuperäistä raitaa. Käännetyt raidat ovat joka tapauksessa valittavissa tekstitysvalikossa.
     Use Quick Playback Speed Bar: Näyttää toistonopeuden pikapalkin soittimen säätimien oikeassa reunassa. Jos kanavakohtaisen toistonopeuden manuaalinen tallennus on käytössä, palkissa on myös painike nykyisen kanavan nopeuden tallentamiseen.
-    Multiply Seek Interval by Playback Rate: Kun asetus on käytössä, siirtymäväli kerrotaan nykyisellä toistonopeudella käytettäessä nuolinäppäimiä tai J/L-näppäimiä. Kun asetus on poistettu käytöstä, siirtymäväli pysyy samana toistonopeudesta riippumatta.
+    Multiply Seek Interval by Playback Rate: Kun asetus on käytössä, hyppyväli kerrotaan nykyisellä toistonopeudella, joten eteen- tai taaksepäin hyppääminen kattaa suuremmilla nopeuksilla enemmän videosta. Kun asetus on poistettu käytöstä, hyppyväli pysyy samana kaikilla nopeuksilla.
     Show Playback Rate Adjusted Timestamp: Kun asetus on käytössä ja toistonopeus poikkeaa nopeudesta 1x, soitin näyttää tavallisen aikaleiman jälkeen sulkeissa toistonopeuteen suhteutetun aikaleiman.
     Use YouTube-style Shorts: Näyttää Shorts-videot pystysuuntaisessa ruudukossa tilausten ja kanavien sivuilla sekä käyttää YouTube-tyylistä Shorts-soitinta.
     Loop Shorts: Kun asetus on käytössä, Shorts-videot alkavat automaattisesti alusta. Muussa tapauksessa ne pysähtyvät lopussa ja näyttävät uudelleentoistopainikkeen.
     Autoplay Next Short: Kun tämä on käytössä, syötteen seuraava Shorts-video toistetaan, kun edellinen päättyy. Viimeinen Shorts-video sekä Shorts-video, jonka kommentit tai muu paneeli on auki, noudattavat sen sijaan asetusta Toista Shorts-videot jatkuvasti.
-    Enable Video Zoom: Näyttää zoomaussäätimen soittimen asetusvalikossa ja ottaa sen pikanäppäimet sekä panorointisäätimet käyttöön.
+    Enable Video Zoom: Näyttää zoomaussäätimen soittimen asetusvalikossa ja antaa zoomata nipistämällä tai pikanäppäimillä sekä panoroida zoomattua videota.
     Enable Seek History: Muistaa, mistä kohdasta siirryit kussakin videossa, kunnes sovellus suljetaan. Näyttää siirtymähistorian luettelon soittimen asetusvalikossa ja ottaa sen pikanäppäimet käyttöön.
     Voice-over Translation: "Lähettää videon tunnuksen, keston ja valitun kielen epäviralliseen Yandexin selostuskäännöspalveluun, kun pyydät käännöstä."
-    Hold to Speed Up: Voit kertoa nykyisen toistonopeuden tilapäisesti valitulla arvolla pitämällä välilyöntiä tai hiiren ykköspainiketta painettuna soittimen päällä.
+    Hold to Speed Up: Voit kertoa nykyisen toistonopeuden tilapäisesti valitulla arvolla painamalla soitinta pitkään tai pitämällä välilyöntiä painettuna.
     Ambient Mode: Sulauttaa videon värit soitinta ympäröivään alueeseen.
     Parallel Segment Loading: |
       Samanaikaisesti ennen toistoa ladattavien video- ja äänisegmenttien määrä.
@@ -3025,7 +3028,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Käännä laitetta siirtyäksesi koko näyttöön ja poistuaksesi siitä, vaikka Androidin automaattinen kierto olisi pois käytöstä.
     Keep Status Bar Hidden in Fullscreen: "Näytä tilarivi vain, kun pyyhkäiset näytön reunasta, ja piilota se taas hetken kuluttua. Soittimen napauttaminen ei enää näytä sitä."
     Ask Before Preloading Large Playlists: "Pyytää vahvistusta ennen kuin kaikki videot esiladataan soittolistalta, jossa on yli {count} videota."
-    Enable Timestamp Notes: "Lisää soittimeen painikkeen ja pikanäppäimen N, jotka keskeyttävät videon ja avaavat muistiinpanon, joka linkittää nykyiseen kohtaan, sekä Lisää merkki -painikkeen ja pikanäppäimen Shift+M, jotka tallentavat kohdan keskeyttämättä, jotta voit lisätä muistiinpanon myöhemmin. Muistiinpanot-sivu kokoaa muistiinpanosi videoittain, ja voit muokata niitä, kopioida ne Markdownina, tallentaa ne tiedostoon tai lisätä ne työpöydällä Obsidianiin."
+    Enable Timestamp Notes: "Lisää soittimeen painikkeen, joka keskeyttää videon ja avaa muistiinpanon, joka linkittää nykyiseen kohtaan, sekä Lisää merkki -painikkeen, joka tallentaa kohdan keskeyttämättä, jotta voit lisätä muistiinpanon myöhemmin. Molemmille on myös pikanäppäimet. Muistiinpanot-sivu kokoaa muistiinpanosi videoittain, ja voit muokata niitä, kopioida ne Markdownina, tallentaa ne tiedostoon tai lisätä ne työpöydällä Obsidianiin."
     Double-Tap With Two Fingers to Skip Chapters: "Kaksoisnapauta videon oikeaa reunaa kahdella sormella siirtyäksesi seuraavaan lukuun tai vasenta reunaa palataksesi nykyisen luvun alkuun. Luvun ensimmäisten 3 sekunnin aikana vasen reuna siirtää sen sijaan edelliseen lukuun, joten toistamalla siirryt lukuja taaksepäin yksi kerrallaan."
     Auto Select Dubs: Kun videon alkuperäinen ääni on kielellä, jota et osaa lukea, toistaa sen jälkiäänityksen kielellä, jota osaat, jos sellainen on. Osaat lukea sovelluksen kieltä, sisällön kieltä ja kieliä, jotka on lisätty kohdassa ”Kääntäminen”. Voit edelleen valita soittimessa toisen ääniraidan.
   Download Settings:
@@ -3103,14 +3106,14 @@ Tooltips:
     Playlist Thumbnail Size: "Muuttaa videoiden pikkukuvien kokoa soittolistasivuilla. Ruudukot, joissa on kiinteä sarakemäärä tai Koko leveys -asettelu, täyttävät sen sijaan jokaisen rivin, joten siellä se muuttaa vain luetteloiden pikkukuvia ja Shortseja. Puhelimen kokoisissa ikkunoissa ruudukon pikkukuvat rajoitetaan 100 %:iin."
     UI Density: "Muuttaa välistystä luetteloissa, valikoissa, sivupalkissa ja asetuksissa."
     Show Progress as Notification: Näyttää taustatoimintojen, kuten tilausten päivityksen ja ylläpidettyjen työkalujen latausten, etenemisen jatkuvassa ilmoituksessa yleisen edistymispalkin sijaan.
-    Always Show Scrollbars: Pitää vierityspalkit aina näkyvissä. Kun asetus on poistettu käytöstä, ne häipyvät pian hiiren liikkeen pysähdyttyä ja tulevat uudelleen näkyviin heti, kun hiirtä liikutetaan.
-    Scroll Speed: Muuttaa hiiren rullan ja kosketuslevyn vierityseleiden vieritysmatkaa.
+    Always Show Scrollbars: Pitää vierityspalkit aina näkyvissä. Kun asetus on poistettu käytöstä, ne häipyvät pian vierityksen tai hiiren liikkeen pysähdyttyä ja tulevat uudelleen näkyviin heti, kun vierität tai liikutat hiirtä taas.
+    Scroll Speed: Muuttaa hiiren rullan ja kosketuslevyn vierityseleiden vieritysmatkaa. Ei vaikuta kosketusnäytöllä vierittämiseen.
     Use Custom Title Bar: Korvaa järjestelmän otsikkopalkin välilehtipalkilla tai yläreunan navigoinnilla, kun välilehdet eivät ole ylhäällä, jotta pystysuuntaista tilaa säästyy. Ikkunan hallintapainikkeet näkyvät kyseisen palkin kulmassa.
     Use Grid Player Menu: Järjestää videosoittimen asetusvalikon ruudukoksi riviluettelon sijaan.
     Modal Backdrop: "Määrittää, miltä sovellus näyttää valintaikkunoiden ja valikoiden takana. Sumennus voi olla hidas tehottomammilla laitteilla."
     Click Scrollbar Track to Scroll: "Vierityspalkin napsauttaminen sen kahvan ulkopuolelta vierittää noin yhden sivun napsautuksen suuntaan. Kun tämä on käytössä, näkyvä vierityspalkki sieppaa sen alla oleville kohteille tarkoitetut napsautukset. Välilehtipalkin vierityspalkki toimii aina näin."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Pidä DeArrow-painike näkyvissä videoissa, joiden otsikon tai pikkukuvan DeArrow on korvannut, sen sijaan että se näkyisi vain osoitettaessa.
+    Always Show DeArrow Badge: Pidä DeArrow-painike näkyvissä videoissa, joiden otsikon tai pikkukuvan DeArrow on korvannut, sen sijaan että se näkyisi vain osoitettaessa. Kosketusnäytöillä se näkyy aina.
   Twitch Account Settings:
     Sync Follows: "Pitää täällä ja Twitchissä seuraamasi kanavat synkronoituina molempiin suuntiin. Ensimmäinen synkronointi vain lisää tänne Twitchissä seuraamasi kanavat."
     Earn Channel Points: "Kertoo Twitchille joka minuutti, mitä suoratoistoa katsot, paitsi incognito-välilehdillä, jotta ansaitset kanavapisteitä, pidät katseluputket ja lunastat bonukset."

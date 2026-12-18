@@ -611,6 +611,7 @@ Settings:
     Open Profile List First:
       Label: Open the profile list first
       Description: Right-click or press and hold the profile icon to open quick settings.
+      Touch Description: Tap and hold the profile icon to open quick settings.
     Invidious Instance Username: 'Instance username'
     Invidious Instance Password: 'Instance password'
     Data Saver Thumbnail Modes:
@@ -2040,6 +2041,7 @@ Tutorial:
     Description: Your profile menu holds quick settings, downloads, and all other settings. Right-click it to switch profiles.
     Touch Description: Your profile menu holds quick settings, downloads, and all other settings. Tap and hold it to switch profiles.
     Remote Description: Your profile menu holds quick settings, downloads, and all other settings. Press and hold it to switch profiles.
+    Profile First Touch Description: Tap the profile icon to switch profiles. Tap and hold it for quick settings, downloads and all settings.
   Platforms:
     Title: Which platforms do you use?
     Description: Besides YouTube, OpenTubeX can search and follow channels on these platforms. Uncheck the ones you don't use to keep them out of your way. You can change this in Settings at any time.
@@ -2823,7 +2825,7 @@ Tooltips:
     Built-in Streams: |
       Automatic plays most videos through YouTube's visionOS client, which starts faster and supports automatic quality. Live streams and videos it can't play use SABR.
       SABR only always uses YouTube's web client, which starts slower and has no automatic quality.
-    Title Lines: "Shortens video and playlist titles in lists and grids to the chosen number of lines with an ellipsis, for more uniform cards. Hover over a title to see it in full."
+    Title Lines: "Shortens video and playlist titles in lists and grids to the chosen number of lines with an ellipsis, for more uniform cards. Hover over a title with a mouse, or press and hold the video or playlist on a touch screen, to see it in full."
     Switch to New Tabs: "\"Open in a New Tab\" and {modifier}+clicking a link switch to the new tab instead of opening it in the background. Middle-clicking a link still opens it in the background."
     Close Window With Last Tab: 'When off, closing the last tab opens a new tab instead, so the window stays open until you close it.'
     Preferred Video Codec: |
@@ -2841,13 +2843,14 @@ Tooltips:
       Choose how OpenTubeX obtains video streams. yt-dlp must be available when selected.
       Videos may take longer to start when using yt-dlp.
     Avoid translation: "Disable YouTube's autotranslation of video titles, descriptions and chapters.\nEntire app also shows channel names and descriptions in their original language.\nToo many requests, such as fetching video titles across lists, may temporarily\nimpact app reliability.\n"
-    Thumbnail Previews: Hover over a thumbnail to preview the video. Previews play muted and stay out of your watch history.
+    Thumbnail Previews: Hover over a thumbnail with a mouse to preview the video. Previews play muted and stay out of your watch history.
     Startup Behavior: |
       Choose what OpenTubeX does when it starts.
       Load all tabs restores every saved tab immediately, but background tabs will not autoplay videos.
       Load previously loaded tabs reloads the tabs that were loaded when OpenTubeX closed and keeps the others unloaded.
-      Load last active tab restores the previous session with the other tabs opened but unloaded; they load when you click them.
-      Start with an empty session skips the saved tabs and opens a fresh window.
+      Load last active tab restores the previous session with the other tabs opened but unloaded; they load when you open them.
+      Load landing page, keep other tabs unloaded opens your landing page and restores the other tabs unloaded.
+      Start with an empty session skips the saved tabs and opens only your landing page.
     Remember Tab Navigation History: Each tab's back and forward navigation history is saved and restored when OpenTubeX restarts.
     Yattee Server: The yattee-server instance that OpenTubeX loads videos, channels, playlists and search results from. The username and password are only stored on this device.
     Proxy Videos Through Yattee Server: Relays video and audio streams through the server. Leave this on unless the server shares your internet connection, because YouTube only serves streams to the address that requested them. Thumbnails always load directly from YouTube.
@@ -2869,17 +2872,17 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Keeps audio playing in the background and provides Android media controls. Turn this off to pause when the app is no longer visible.'
     Switch to Audio in Background: 'Plays audio formats while the app is in the background or the screen is off, which saves data and battery. Picture-in-Picture keeps the video. The video returns when you open the app again. Requires continuing playback when the screen is locked.'
     Ignore Headphone Controls: 'Ignores play, pause, and skip commands from Bluetooth devices, wired headphones, and keyboard media keys, so accidental earbud taps don''t interrupt playback. Controls in the app and in the media notification keep working.'
-    Auto-select Translated Captions: When enabled, the captions button and C shortcut prefer an automatically translated track in the preferred caption language when the video does not provide a matching original track. Translated tracks stay available in the captions menu either way.
+    Auto-select Translated Captions: When enabled, turning on captions prefers an automatically translated track in the preferred caption language when the video does not provide a matching original track. Translated tracks stay available in the captions menu either way.
     Use Quick Playback Speed Bar: Shows a quick playback speed bar in the player controls on the right side. If manual per-channel playback speed saving is enabled, the bar also includes the button to save the speed for the current channel.
-    Multiply Seek Interval by Playback Rate: When enabled, seek intervals (arrow keys and J/L) are multiplied by the current playback rate. When disabled, seek intervals remain constant regardless of playback rate.
+    Multiply Seek Interval by Playback Rate: When enabled, skip intervals are multiplied by the current playback rate, so skipping forward or back covers more of the video at higher speeds. When disabled, they stay the same at every speed.
     Show Playback Rate Adjusted Timestamp: When enabled and playback speed differs from 1x, the player shows playback-rate-adjusted timestamps in parentheses after the normal timestamp display.
     Use YouTube-style Shorts: Displays Shorts in a portrait grid on subscription and channel pages and uses the YouTube-style Shorts player.
     Loop Shorts: When enabled, Shorts restart automatically. When disabled, Shorts stop at the end and show a replay button.
     Autoplay Next Short: When enabled, the next Short in the feed plays when one ends. The last Short, and a Short with comments or another panel open, follow Loop Shorts instead.
-    Enable Video Zoom: Shows the Zoom control in the player's settings menu and enables its keyboard shortcuts and panning controls.
+    Enable Video Zoom: Shows the Zoom control in the player's settings menu and lets you zoom by pinching or with keyboard shortcuts, then pan the zoomed video.
     Enable Seek History: Remembers where you jumped from in each video until the app closes. Shows the Seek history list in the player's settings menu and enables its keyboard shortcuts.
     Voice-over Translation: "Sends the video ID, duration, and chosen language to the unofficial Yandex voice-over service when you request a translation."
-    Hold to Speed Up: Hold the Spacebar or left mouse button over the player to temporarily multiply the current playback speed by the selected amount.
+    Hold to Speed Up: Press and hold the player, or hold the Spacebar, to temporarily multiply the current playback speed by the selected amount.
     Ambient Mode: Blends the video's colours into the area around the player.
     Parallel Segment Loading: |
       How many video and audio segments to load at once ahead of playback.
@@ -2891,7 +2894,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Use physical device rotation to enter and exit fullscreen even when Android's auto-rotate is off.
     Keep Status Bar Hidden in Fullscreen: "Show the status bar only when you swipe from the screen edge, and hide it again after a moment. Tapping the player no longer shows it."
     Ask Before Preloading Large Playlists: "Asks for confirmation before preloading all videos of a playlist with more than {count} videos."
-    Enable Timestamp Notes: "Adds a player button and the N shortcut that pause the video and open a note linking to the current moment, and an Add Marker button and Shift+M shortcut that save the moment without pausing, so you can add a note later. The Notes page collects your notes by video, where you can edit them, copy them as Markdown, save them to a file or, on desktop, add them to Obsidian."
+    Enable Timestamp Notes: "Adds a player button that pauses the video and opens a note linking to the current moment, and an Add Marker button that saves the moment without pausing, so you can add a note later. Both also have keyboard shortcuts. The Notes page collects your notes by video, where you can edit them, copy them as Markdown, save them to a file or, on desktop, add them to Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Double-tap the right side of the video with two fingers to skip to the next chapter, or the left side to return to the start of the current chapter. In the first 3 seconds of a chapter, the left side goes to the previous chapter instead, so repeating it steps back through the chapters."
     Auto Select Dubs: When a video's original audio is in a language you don't read, play its dub in one you do, if it has one. You read the app and content languages and the languages added under Translation. You can still pick another audio track in the player.
   Download Settings:
@@ -2966,8 +2969,8 @@ Tooltips:
     Tab Width: Gives every tab in the horizontal tab bar the same width. Auto sizes each tab to its title.
     UI Density: "Changes the spacing in lists, menus, the side bar, and Settings."
     Show Progress as Notification: Shows a persistent notification with live progress for background operations, such as subscription refreshes and managed tool downloads, instead of using the global progress bar.
-    Always Show Scrollbars: Keeps the scrollbars visible at all times. When disabled, they fade out shortly after you stop moving the mouse and reappear as soon as you move it again.
-    Scroll Speed: Changes how far mouse-wheel and touchpad wheel gestures scroll.
+    Always Show Scrollbars: Keeps the scrollbars visible at all times. When disabled, they fade out shortly after you stop scrolling or moving the mouse, and reappear as soon as you do either again.
+    Scroll Speed: Changes how far mouse-wheel and touchpad wheel gestures scroll. Touch scrolling is not affected.
     Use Custom Title Bar: Replaces the system title bar with the tab bar, or with the top navigation when tabs are not at the top, to save vertical space. The window controls appear in the corner of that bar.
     Use Grid Player Menu: Arranges the video player's settings menu as a grid of tiles instead of a list of rows.
     Modal Backdrop: "Sets how the app looks behind dialogues and menus. Blurring it can be slow on less powerful devices."
@@ -2975,7 +2978,7 @@ Tooltips:
   Experimental Settings:
     Disable Hardware Acceleration: Disables GPU hardware acceleration. May fix graphical issues, but will probably perform worse.
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Keep the DeArrow button visible on videos whose title or thumbnail DeArrow replaced, instead of only on hover.
+    Always Show DeArrow Badge: Keep the DeArrow button visible on videos whose title or thumbnail DeArrow replaced, instead of only on hover. On touch screens, it is always visible.
   Twitch Account Settings:
     Sync Follows: "Keeps the channels you follow here and on Twitch in sync, in both directions. The first sync only adds your Twitch follows here."
     Earn Channel Points: "Reports the livestream you watch to Twitch every minute, except in incognito tabs, to earn channel points, keep streaks, and claim bonuses."

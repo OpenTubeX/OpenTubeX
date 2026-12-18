@@ -617,6 +617,7 @@ Settings:
     Open Profile List First:
       Label: Agor y rhestr proffiliau yn gyntaf
       Description: De-gliciwch eicon y proffil neu pwyswch arno a'i ddal i agor y gosodiadau cyflym.
+      Touch Description: Tapiwch a daliwch eicon y proffil i agor y gosodiadau cyflym.
     Invidious Instance Username: 'Enw defnyddiwr yr enghraifft'
     Invidious Instance Password: 'Cyfrinair yr enghraifft'
     Data Saver Thumbnail Modes:
@@ -2174,6 +2175,7 @@ Tutorial:
     Description: Mae dewislen eich proffil yn cynnwys gosodiadau cyflym, llwythi i lawr a phob gosodiad arall. De-gliciwch arni i newid proffil.
     Touch Description: Mae dewislen eich proffil yn cynnwys gosodiadau cyflym, llwythi i lawr a phob gosodiad arall. Tapiwch a daliwch hi i newid proffil.
     Remote Description: Mae dewislen eich proffil yn cynnwys gosodiadau cyflym, llwythi i lawr a phob gosodiad arall. Pwyswch a daliwch hi i newid proffil.
+    Profile First Touch Description: Tapiwch eicon y proffil i newid proffil. Tapiwch a daliwch ef i weld y gosodiadau cyflym, y lawrlwythiadau a'r holl osodiadau.
   Platforms:
     Title: Pa lwyfannau ydych chi'n eu defnyddio?
     Description: Yn ogystal â YouTube, gall OpenTubeX chwilio a dilyn sianeli ar y llwyfannau hyn. Dad-diciwch y rhai nad ydych chi'n eu defnyddio i'w cadw allan o'r ffordd. Gallwch newid hyn yn y Gosodiadau unrhyw bryd.
@@ -2981,7 +2983,7 @@ Tooltips:
     Built-in Streams: |
       Mae Awtomatig yn chwarae'r rhan fwyaf o fideos drwy gleient visionOS YouTube, sy'n cychwyn yn gynt ac yn cefnogi ansawdd awtomatig. Mae ffrydiau byw a fideos na all eu chwarae yn defnyddio SABR.
       Mae SABR yn unig bob amser yn defnyddio cleient gwe YouTube, sy'n cychwyn yn arafach ac nad oes ganddo ansawdd awtomatig.
-    Title Lines: "Yn byrhau teitlau fideos a rhestrau chwarae mewn rhestrau a gridiau i'r nifer o linellau a ddewiswyd gydag elipsis, ar gyfer cardiau mwy unffurf. Hofran dros deitl i'w weld yn llawn."
+    Title Lines: "Yn byrhau teitlau fideos a rhestrau chwarae mewn rhestrau a gridiau i'r nifer o linellau a ddewiswyd gydag elipsis, ar gyfer cardiau mwy unffurf. Hofranwch dros deitl gyda llygoden, neu tapiwch a daliwch y fideo neu'r rhestr chwarae ar sgrin gyffwrdd, i'w weld yn llawn."
     Switch to New Tabs: "Mae “Agor mewn tab newydd” a {modifier}+clicio ar ddolen yn newid i’r tab newydd yn lle ei agor yn y cefndir. Mae clicio canol ar ddolen yn dal i’w hagor yn y cefndir."
     Close Window With Last Tab: 'Pan fydd i ffwrdd, mae cau’r tab olaf yn agor tab newydd yn lle hynny, felly mae’r ffenestr yn aros ar agor nes i chi ei chau.'
     Preferred Video Codec: |
@@ -3003,13 +3005,14 @@ Tooltips:
       Mae "Yr ap cyfan" hefyd yn dangos enwau a disgrifiadau sianeli yn eu hiaith wreiddiol.
       Gall gormod o geisiadau, megis cyrchu teitlau fideos ar draws rhestrau, effeithio dros dro
       ar ddibynadwyedd yr ap.
-    Thumbnail Previews: Hofrwch dros fân-lun i weld rhagolwg o’r fideo. Mae rhagolygon yn dawel ac ni chânt eu hychwanegu at eich hanes gwylio.
+    Thumbnail Previews: Hofrwch dros fân-lun gyda llygoden i weld rhagolwg o’r fideo. Mae rhagolygon yn dawel ac ni chânt eu hychwanegu at eich hanes gwylio.
     Startup Behavior: |
       Dewiswch beth mae OpenTubeX yn ei wneud wrth gychwyn.
       Mae Llwytho pob tab yn adfer pob tab a gadwyd ar unwaith, ond ni fydd tabiau cefndir yn chwarae fideos yn awtomatig.
       Mae Llwytho tabiau a lwythwyd o'r blaen yn ail-lwytho'r tabiau a oedd wedi'u llwytho pan gaeodd OpenTubeX ac yn cadw'r lleill wedi'u dadlwytho.
-      Mae Llwytho'r tab a oedd yn weithredol ddiwethaf yn adfer y sesiwn flaenorol gyda'r tabiau eraill ar agor ond wedi'u dadlwytho; byddant yn llwytho pan fyddwch yn clicio arnynt.
-      Mae Cychwyn â sesiwn wag yn hepgor y tabiau a gadwyd ac yn agor ffenestr newydd.
+      Mae Llwytho'r tab a oedd yn weithredol ddiwethaf yn adfer y sesiwn flaenorol gyda'r tabiau eraill ar agor ond wedi'u dadlwytho; byddant yn llwytho pan fyddwch yn eu hagor.
+      Mae Llwytho’r dudalen gychwyn, cadw’r tabiau eraill heb eu llwytho yn agor eich tudalen gychwyn ac yn adfer y tabiau eraill wedi'u dadlwytho.
+      Mae Cychwyn â sesiwn wag yn hepgor y tabiau a gadwyd ac yn agor eich tudalen gychwyn yn unig.
     Remember Tab Navigation History: Caiff hanes llywio yn ôl ac ymlaen pob tab ei gadw a'i adfer pan fydd OpenTubeX yn ailgychwyn.
     Yattee Server: Yr enghraifft yattee-server y mae OpenTubeX yn llwytho fideos, sianeli, rhestrau chwarae a chanlyniadau chwilio ohoni. Dim ond ar y ddyfais hon y caiff yr enw defnyddiwr a'r cyfrinair eu storio.
     Proxy Videos Through Yattee Server: Yn trosglwyddo ffrydiau fideo a sain drwy'r gweinydd. Gadewch hwn ymlaen oni bai bod y gweinydd yn rhannu eich cysylltiad rhyngrwyd, oherwydd dim ond i'r cyfeiriad a ofynnodd amdanynt y mae YouTube yn gweini ffrydiau. Mae lluniau bach bob amser yn llwytho'n uniongyrchol o YouTube.
@@ -3032,17 +3035,17 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Yn cadw sain yn chwarae yn y cefndir ac yn darparu rheolyddion cyfryngau Android. Diffoddwch hyn i oedi pan nad yw’r ap yn weladwy mwyach.'
     Switch to Audio in Background: 'Yn chwarae fformatau sain tra bo’r ap yn y cefndir neu’r sgrin i ffwrdd, sy’n arbed data a batri. Mae Llun-mewn-Llun yn cadw’r fideo. Mae’r fideo’n dychwelyd pan fyddwch yn agor yr ap eto. Mae angen parhau i chwarae pan fydd y sgrin wedi’i chloi.'
     Ignore Headphone Controls: 'Yn anwybyddu gorchmynion chwarae, oedi a hepgor o ddyfeisiau Bluetooth, clustffonau â gwifren ac allweddi cyfryngau ar fysellfyrddau, fel nad yw tapiau damweiniol ar glustffonau yn torri ar draws y chwarae. Mae''r rheolyddion yn yr ap ac yn yr hysbysiad cyfryngau yn dal i weithio.'
-    Auto-select Translated Captions: Pan fydd wedi'i alluogi ac nad yw'r fideo'n darparu trac gwreiddiol cyfatebol, bydd y botwm capsiynau a'r llwybr byr C yn rhoi blaenoriaeth i drac sydd wedi'i gyfieithu'n awtomatig yn yr iaith capsiynau ddewisol. Mae traciau wedi'u cyfieithu ar gael yn newislen y capsiynau y naill ffordd neu'r llall.
+    Auto-select Translated Captions: Pan fydd wedi'i alluogi ac nad yw'r fideo'n darparu trac gwreiddiol cyfatebol, bydd troi capsiynau ymlaen yn rhoi blaenoriaeth i drac sydd wedi'i gyfieithu'n awtomatig yn yr iaith capsiynau ddewisol. Mae traciau wedi'u cyfieithu ar gael yn newislen y capsiynau y naill ffordd neu'r llall.
     Use Quick Playback Speed Bar: Mae'n dangos bar cyflymder chwarae cyflym yn rheolyddion y chwaraewr ar y dde. Os yw cadw cyflymder chwarae â llaw fesul sianel wedi'i alluogi, mae'r bar hefyd yn cynnwys y botwm i gadw'r cyflymder ar gyfer y sianel bresennol.
-    Multiply Seek Interval by Playback Rate: Pan fydd wedi'i alluogi, caiff cyfyngau neidio, gan gynnwys y bysellau saeth a J/L, eu lluosi â'r gyfradd chwarae bresennol. Pan fydd wedi'i analluogi, mae'r cyfyngau'n aros yn gyson beth bynnag fo'r gyfradd chwarae.
+    Multiply Seek Interval by Playback Rate: Pan fydd wedi'i alluogi, caiff cyfyngau neidio eu lluosi â'r gyfradd chwarae bresennol, felly mae neidio ymlaen neu yn ôl yn cwmpasu mwy o'r fideo ar gyflymderau uwch. Pan fydd wedi'i analluogi, maent yn aros yr un fath ar bob cyflymder.
     Show Playback Rate Adjusted Timestamp: Pan fydd wedi'i alluogi a bod y cyflymder chwarae'n wahanol i 1x, mae'r chwaraewr yn dangos stampiau amser wedi'u haddasu yn ôl y gyfradd chwarae mewn cromfachau ar ôl y stamp amser arferol.
     Use YouTube-style Shorts: Mae'n dangos Byrion mewn grid portread ar dudalennau tanysgrifiadau a sianeli ac yn defnyddio'r chwaraewr Byrion yn arddull YouTube.
     Loop Shorts: Pan fydd wedi'i alluogi, mae Byrion yn ailgychwyn yn awtomatig. Pan fydd wedi'i analluogi, mae Byrion yn stopio ar y diwedd ac yn dangos botwm ailchwarae.
     Autoplay Next Short: Pan fydd wedi’i alluogi, mae’r Byr nesaf yn y ffrwd yn chwarae pan fydd un yn gorffen. Mae’r Byr olaf, a Byr gyda sylwadau neu banel arall ar agor, yn dilyn Ailadrodd Byrion yn lle hynny.
-    Enable Video Zoom: Mae'n dangos y rheolydd Chwyddo yn newislen gosodiadau'r chwaraewr ac yn galluogi ei lwybrau byr bysellfwrdd a'i reolyddion padellu.
+    Enable Video Zoom: Mae'n dangos y rheolydd Chwyddo yn newislen gosodiadau'r chwaraewr ac yn gadael i chi chwyddo drwy binsio neu gyda llwybrau byr bysellfwrdd, ac yna padellu'r fideo wedi'i chwyddo.
     Enable Seek History: Yn cofio o ble y neidioch chi ym mhob fideo nes i'r ap gau. Yn dangos y rhestr hanes neidio yn newislen gosodiadau'r chwaraewr ac yn galluogi ei llwybrau byr bysellfwrdd.
     Voice-over Translation: "Mae'n anfon ID, hyd ac iaith ddewisol y fideo i wasanaeth troslais answyddogol Yandex pan fyddwch yn gofyn am gyfieithiad."
-    Hold to Speed Up: Daliwch y bylchwr neu fotwm chwith y llygoden dros y chwaraewr i luosi'r cyflymder chwarae presennol â'r gwerth a ddewiswyd dros dro.
+    Hold to Speed Up: Pwyswch a daliwch y chwaraewr, neu daliwch y bylchwr, i luosi'r cyflymder chwarae presennol â'r gwerth a ddewiswyd dros dro.
     Ambient Mode: Mae'n cyfuno lliwiau'r fideo â'r ardal o amgylch y chwaraewr.
     Parallel Segment Loading: |
       Sawl segment fideo a sain i'w llwytho ar unwaith cyn chwarae.
@@ -3054,7 +3057,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Cylchdrowch y ddyfais yn gorfforol i agor a chau sgrin lawn hyd yn oed pan fydd cylchdroi awtomatig Android wedi’i ddiffodd.
     Keep Status Bar Hidden in Fullscreen: "Dangos y bar statws dim ond pan fyddwch yn llusgo o ymyl y sgrin, a'i guddio eto ar ôl ennyd. Nid yw tapio'r chwaraewr yn ei ddangos mwyach."
     Ask Before Preloading Large Playlists: "Yn gofyn am gadarnhad cyn rhaglwytho pob fideo mewn rhestr chwarae gyda mwy na {count} fideo."
-    Enable Timestamp Notes: "Yn ychwanegu botwm chwaraewr a'r llwybr byr N sy'n oedi'r fideo ac yn agor nodyn sy'n cysylltu â'r eiliad bresennol, a botwm Ychwanegu Marciwr a'r llwybr byr Shift+M sy'n cadw'r eiliad heb oedi, fel y gallwch ychwanegu nodyn yn nes ymlaen. Mae tudalen Nodiadau yn casglu eich nodiadau yn ôl fideo, lle gallwch eu golygu, eu copïo fel Markdown, eu cadw i ffeil neu, ar y bwrdd gwaith, eu hychwanegu at Obsidian."
+    Enable Timestamp Notes: "Yn ychwanegu botwm chwaraewr sy'n oedi'r fideo ac yn agor nodyn sy'n cysylltu â'r eiliad bresennol, a botwm Ychwanegu Marciwr sy'n cadw'r eiliad heb oedi, fel y gallwch ychwanegu nodyn yn nes ymlaen. Mae gan y ddau lwybrau byr bysellfwrdd hefyd. Mae tudalen Nodiadau yn casglu eich nodiadau yn ôl fideo, lle gallwch eu golygu, eu copïo fel Markdown, eu cadw i ffeil neu, ar y bwrdd gwaith, eu hychwanegu at Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Tapiwch ochr dde'r fideo ddwywaith â dau fys i neidio i'r bennod nesaf, neu'r ochr chwith i ddychwelyd i ddechrau'r bennod gyfredol. Yn ystod 3 eiliad cyntaf pennod, mae'r ochr chwith yn mynd i'r bennod flaenorol yn lle hynny, felly mae ailadrodd yn camu'n ôl drwy'r penodau."
     Auto Select Dubs: Pan fydd sain wreiddiol fideo mewn iaith nad ydych yn ei darllen, bydd ei drosleisiad mewn iaith rydych yn ei darllen yn chwarae, os oes un ganddo. Rydych yn darllen iaith yr ap, iaith y cynnwys a'r ieithoedd sydd wedi'u hychwanegu o dan "Cyfieithu". Gallwch ddewis trac sain arall yn y chwaraewr o hyd.
   Download Settings:
@@ -3132,8 +3135,8 @@ Tooltips:
     Playlist Thumbnail Size: "Yn newid maint mân-luniau fideo ar dudalennau rhestrau chwarae. Mae gridiau â nifer sefydlog o golofnau neu’r cynllun Lled llawn yn llenwi pob rhes yn lle hynny, felly yno dim ond mân-luniau rhestrau a Byrion y mae’n eu newid. Mae ffenestri maint ffôn yn cyfyngu mân-luniau grid i 100%."
     UI Density: "Yn newid y bylchau mewn rhestrau, dewislenni, y bar ochr a’r Gosodiadau."
     Show Progress as Notification: Mae'n dangos hysbysiad parhaol â chynnydd byw ar gyfer gweithredoedd cefndir, megis adnewyddu tanysgrifiadau a lawrlwytho offer a reolir, yn lle defnyddio'r bar cynnydd byd-eang.
-    Always Show Scrollbars: Mae'n cadw'r bariau sgrolio'n weladwy bob amser. Pan fydd wedi'i analluogi, maent yn pylu ychydig ar ôl i chi roi'r gorau i symud y llygoden ac yn ailymddangos cyn gynted ag y byddwch yn ei symud eto.
-    Scroll Speed: Newid pa mor bell mae ystumiau olwyn llygoden ac olwyn pad cyffwrdd yn sgrolio.
+    Always Show Scrollbars: Mae'n cadw'r bariau sgrolio'n weladwy bob amser. Pan fydd wedi'i analluogi, maent yn pylu ychydig ar ôl i chi roi'r gorau i sgrolio neu symud y llygoden, ac yn ailymddangos cyn gynted ag y byddwch yn gwneud y naill neu'r llall eto.
+    Scroll Speed: Newid pa mor bell mae ystumiau olwyn llygoden ac olwyn pad cyffwrdd yn sgrolio. Nid yw sgrolio drwy gyffwrdd yn cael ei effeithio.
     Use Custom Title Bar: Mae'n disodli bar teitl y system â'r bar tabiau, neu â'r llywio uchaf pan nad yw'r tabiau ar y brig, i arbed lle fertigol. Mae rheolyddion y ffenestr yn ymddangos yng nghornel y bar hwnnw.
     Use Grid Player Menu: Mae'n trefnu dewislen gosodiadau'r chwaraewr fideo fel grid o deils yn lle rhestr o resi.
     Modal Backdrop: "Yn gosod sut mae’r ap yn edrych y tu ôl i ddeialogau a dewislenni. Gall niwlio fod yn araf ar ddyfeisiau llai pwerus."
@@ -3141,7 +3144,7 @@ Tooltips:
   Experimental Settings:
     Disable Hardware Acceleration: Yn analluogi cyflymiad caledwedd y GPU. Gall ddatrys problemau graffeg, ond mae'n debygol o leihau perfformiad.
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Cadw'r botwm DeArrow yn weladwy ar fideos y mae DeArrow wedi amnewid eu teitl neu eu llun bach, yn lle dim ond wrth hofran.
+    Always Show DeArrow Badge: Cadw'r botwm DeArrow yn weladwy ar fideos y mae DeArrow wedi amnewid eu teitl neu eu llun bach, yn lle dim ond wrth hofran. Ar sgriniau cyffwrdd, mae bob amser yn weladwy.
   Twitch Account Settings:
     Sync Follows: "Mae'n cadw'r sianeli rydych chi'n eu dilyn yma ac ar Twitch mewn cysondeb, i'r ddau gyfeiriad. Dim ond ychwanegu yma'r sianeli rydych chi'n eu dilyn ar Twitch y mae'r cysoni cyntaf."
     Earn Channel Points: "Mae'n adrodd i Twitch bob munud pa ffrwd fyw rydych yn ei gwylio, ac eithrio mewn tabiau incognito, i ennill pwyntiau sianel, cadw rhediadau a hawlio bonysau."

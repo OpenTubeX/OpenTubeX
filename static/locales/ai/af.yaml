@@ -824,6 +824,7 @@ Settings:
     Open Profile List First:
       Label: Maak eers die profiellys oop
       Description: Regsklik op die profielikoon of hou dit ingedruk om die vinnige instellings oop te maak.
+      Touch Description: Tik en hou die profielikoon om die vinnige instellings oop te maak.
     Invidious Instance Username: 'Gebruikersnaam van instansie'
     Invidious Instance Password: 'Wagwoord van instansie'
     Data Saver Thumbnail Modes:
@@ -2430,6 +2431,7 @@ Tutorial:
     Description: U profielkieslys bevat vinnige instellings, aflaaie en alle ander instellings. Regskliek daarop om van profiel te wissel.
     Touch Description: U profielkieslys bevat vinnige instellings, aflaaie en alle ander instellings. Tik en hou daarop om van profiel te wissel.
     Remote Description: U profielkieslys bevat vinnige instellings, aflaaie en alle ander instellings. Hou dit ingedruk om van profiel te wissel.
+    Profile First Touch Description: Tik op die profielikoon om van profiel te wissel. Tik en hou dit vir vinnige instellings, aflaaie en alle instellings.
   Platforms:
     Title: Watter platforms gebruik jy?
     Description: Behalwe YouTube kan OpenTubeX op hierdie platforms soek en kanale volg. Ontmerk dié wat jy nie gebruik nie sodat hulle nie in die pad is nie. Jy kan dit enige tyd in Instellings verander.
@@ -3248,7 +3250,7 @@ Tooltips:
     Built-in Streams: |
       Outomaties speel die meeste video's deur YouTube se visionOS-kliënt, wat vinniger begin en outomatiese kwaliteit ondersteun. Regstreekse strome en video's wat dit nie kan speel nie, gebruik SABR.
       Slegs SABR gebruik altyd YouTube se webkliënt, wat stadiger begin en geen outomatiese kwaliteit het nie.
-    Title Lines: "Kort video- en snitlystitels in lyste en roosters tot die gekose aantal reëls met 'n ellips in, vir meer eenvormige kaarte. Hou die muis oor 'n titel om dit volledig te sien."
+    Title Lines: "Kort video- en snitlystitels in lyste en roosters tot die gekose aantal reëls met 'n ellips in, vir meer eenvormige kaarte. Hou die muis oor 'n titel, of tik en hou die video of snitlys op 'n raakskerm, om dit volledig te sien."
     Preferred Video Codec: |
       Outomaties verkies kodeks wat u toestel in hardeware kan dekodeer.
       AV1: die beste kwaliteit vir die minste data, maar nie elke video het dit nie. Sonder hardeware-dekodering kan dit die battery uitput of rame laat val.
@@ -3275,8 +3277,9 @@ Tooltips:
       Kies wat OpenTubeX doen wanneer dit begin.
       Laai alle oortjies herstel elke gestoorde oortjie onmiddellik, maar agtergrondoortjies sal nie video’s outomaties afspeel nie.
       Laai voorheen gelaaide oortjies herlaai die oortjies wat gelaai was toe OpenTubeX gesluit het en hou die ander ontlaai.
-      Laai laaste aktiewe oortjie herstel die vorige sessie met die ander oortjies oop maar ontlaai; hulle laai wanneer u daarop klik.
-      Begin met ’n leë sessie slaan die gestoorde oortjies oor en maak ’n nuwe venster oop.
+      Laai laaste aktiewe oortjie herstel die vorige sessie met die ander oortjies oop maar ontlaai; hulle laai wanneer u hulle oopmaak.
+      Laai landingsblad, hou ander oortjies ontlaai maak u landingsblad oop en herstel die ander oortjies ontlaai.
+      Begin met ’n leë sessie slaan die gestoorde oortjies oor en maak slegs u landingsblad oop.
     Switch to New Tabs: "“Maak oop in ’n nuwe oortjie” en {modifier}+klik op ’n skakel skakel na die nuwe oortjie in plaas daarvan om dit in die agtergrond oop te maak. ’n Middelklik op ’n skakel maak dit steeds in die agtergrond oop."
     Close Window With Last Tab: Wanneer af, maak die sluiting van die laaste oortjie eerder ’n nuwe oortjie oop, sodat die venster oop bly totdat u dit sluit.
     Remember Tab Navigation History: Elke oortjie se terug- en vorentoe-navigasiegeskiedenis word gestoor en herstel wanneer OpenTubeX herbegin.
@@ -3293,14 +3296,14 @@ Tooltips:
     Video Volume Interval: "Hoeveel die volume op of af gaan elke keer as jy die pyltjie-op- of pyltjie-af-sleutel druk of blaai om dit te verander."
     Rewind on Resume: "Spring soveel sekondes terug wanneer jy ’n gepouseerde video hervat, sodat jy die laaste oomblikke weer kan sien. Stel op 0 om dit af te skakel."
     Minimum Pause Before Rewinding: "Spoel net terug wanneer die video ten minste so lank gepouseer was. Stel op 0 om na elke pouse terug te spoel."
-    Auto-select Translated Captions: Wanneer geaktiveer, verkies die onderskrifknoppie en C-kortpad ’n outomaties vertaalde snit in die voorkeuronderskriftaal wanneer die video nie ’n ooreenstemmende oorspronklike snit verskaf nie. Vertaalde snitte bly in elk geval in die onderskrifkieslys beskikbaar.
+    Auto-select Translated Captions: Wanneer geaktiveer, word ’n outomaties vertaalde snit in die voorkeuronderskriftaal verkies wanneer jy onderskrifte aanskakel en die video nie ’n ooreenstemmende oorspronklike snit verskaf nie. Vertaalde snitte bly in elk geval in die onderskrifkieslys beskikbaar.
     Use Quick Playback Speed Bar: Wys ’n vinnige afspeelspoedbalk aan die regterkant van die spelerkontroles. As handmatige stoor van afspeelspoed per kanaal geaktiveer is, bevat die balk ook die knoppie om die spoed vir die huidige kanaal te stoor.
-    Multiply Seek Interval by Playback Rate: Wanneer geaktiveer, word spoelintervalle (pyltjiesleutels en J/L) met die huidige afspeelspoed vermenigvuldig. Wanneer gedeaktiveer, bly spoelintervalle konstant ongeag die afspeelspoed.
+    Multiply Seek Interval by Playback Rate: Wanneer geaktiveer, word spoelintervalle met die huidige afspeelspoed vermenigvuldig, sodat vorentoe of terug spoel by hoër spoed meer van die video dek. Wanneer gedeaktiveer, bly hulle dieselfde by elke spoed.
     Show Playback Rate Adjusted Timestamp: Wanneer geaktiveer en die afspeelspoed van 1x verskil, wys die speler tydstempels aangepas vir afspeelspoed tussen hakies ná die normale tydstempel.
     Use YouTube-style Shorts: Vertoon kortvideo’s in ’n portretrooster op intekening- en kanaalblaaie en gebruik die kortvideospeler in YouTube-styl.
     Loop Shorts: Wanneer geaktiveer, begin kortvideo’s outomaties weer. Wanneer gedeaktiveer, stop kortvideo’s aan die einde en wys ’n herspeelknoppie.
     Autoplay Next Short: Wanneer geaktiveer, speel die volgende kortvideo in die voer wanneer een eindig. Die laaste kortvideo, en ’n kortvideo met kommentaar of ’n ander paneel oop, volg eerder Herhaal kortvideo’s.
-    Enable Video Zoom: Wys die zoemkontrole in die speler se instellingskieslys en aktiveer die sleutelbordkortpaaie en panneerkontroles daarvan.
+    Enable Video Zoom: Wys die zoemkontrole in die speler se instellingskieslys en laat jou toe om met 'n knypgebaar of sleutelbordkortpaaie te zoem en dan die gezoemde video te panneer.
     Enable Seek History: Onthou waarvandaan u in elke video gespring het totdat die toep sluit. Wys die spoelgeskiedenislys in die speler se instellingskieslys en aktiveer die sleutelbordkortpaaie daarvan.
     Pause on Stream Recovery: Wanneer die videostroom misluk en die speler dit herlaai of na ’n ander formaat of enjin oorskakel, pouseer afspeel en hou die fout bo-aan die speler totdat u dit toemaak. Wanneer gedeaktiveer, gaan afspeel voort en verskyn die fout kortliks as ’n kennisgewing.
     Pause When Muted: "Pouseer die video wanneer jy dit demp of die volume na 0 draai, en hervat dit wanneer jy die volume weer harder draai. Op Android en iOS geld dit ook vir die toestel se mediavolume."
@@ -3308,7 +3311,7 @@ Tooltips:
     Switch to Audio in Background: 'Speel klankformate terwyl die app in die agtergrond loop of die skerm af is, wat data en battery spaar. Prent-in-prent behou die video. Die video keer terug wanneer jy die app weer oopmaak. Vereis dat afspeel voortgaan wanneer die skerm gesluit is.'
     Ignore Headphone Controls: 'Ignoreer speel-, pouse- en oorslaanopdragte van Bluetooth-toestelle, bedrade oorfone en mediasleutels op sleutelborde, sodat onbedoelde tikke op oordopjies nie die afspeel onderbreek nie. Kontroles in die toepassing en in die mediakennisgewing werk steeds.'
     Voice-over Translation: "Stuur die video-ID, duur en gekose taal na die nie-amptelike Yandex-stemoordiens wanneer u ’n vertaling versoek."
-    Hold to Speed Up: Hou die spasiebalk of linkermuisknoppie oor die speler in om die huidige afspeelspoed tydelik met die gekose waarde te vermenigvuldig.
+    Hold to Speed Up: Hou die speler ingedruk, of hou die spasiebalk in, om die huidige afspeelspoed tydelik met die gekose waarde te vermenigvuldig.
     Ambient Mode: Meng die video se kleure in die area rondom die speler in.
     Normalize Loudness: 'Maak video''s sagter wat harder as die meeste is, sodat die volume nie tussen video''s spring nie. Sagte video''s behou hul volume. Werk slegs vir video''s wat met die plaaslike API gelaai is.'
     Parallel Segment Loading: |
@@ -3321,7 +3324,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Gebruik fisiese toesteldraaiing om volskerm te betree en te verlaat, selfs wanneer Android se outodraai af is.
     Keep Status Bar Hidden in Fullscreen: "Wys die statusbalk slegs wanneer jy van die skermrand af swiep, en versteek dit weer na 'n oomblik. Om op die speler te tik, wys dit nie meer nie."
     Ask Before Preloading Large Playlists: "Vra vir bevestiging voordat alle video’s van ’n snitlys met meer as {count} video’s vooraf gelaai word."
-    Enable Timestamp Notes: "Voeg 'n spelerknoppie en die N-kortpad by wat die video laat wag en 'n nota oopmaak wat na die huidige oomblik skakel, en 'n Voeg merker by-knoppie en Shift+M-kortpad wat die oomblik stoor sonder om te laat wag, sodat jy later 'n nota kan byvoeg. Die Notas-bladsy versamel jou notas volgens video, waar jy hulle kan wysig, as Markdown kan kopieer, in 'n lêer kan stoor of, op die rekenaar, by Obsidian kan voeg."
+    Enable Timestamp Notes: "Voeg 'n spelerknoppie by wat die video laat wag en 'n nota oopmaak wat na die huidige oomblik skakel, en 'n Voeg merker by-knoppie wat die oomblik stoor sonder om te laat wag, sodat jy later 'n nota kan byvoeg. Albei het ook sleutelbordkortpaaie. Die Notas-bladsy versamel jou notas volgens video, waar jy hulle kan wysig, as Markdown kan kopieer, in 'n lêer kan stoor of, op die rekenaar, by Obsidian kan voeg."
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers aan die regterkant van die video om na die volgende hoofstuk te spring, of aan die linkerkant om na die begin van die huidige hoofstuk terug te keer. In die eerste 3 sekondes van 'n hoofstuk gaan die linkerkant eerder na die vorige hoofstuk, sodat elke herhaling nog een hoofstuk verder terug gaan."
     Auto Select Dubs: Wanneer ’n video se oorspronklike oudio in ’n taal is wat u nie lees nie, word sy oorklanking in ’n taal wat u wel lees gespeel, indien dit een het. U lees die toeptaal, die inhoudtaal en die tale wat onder „Vertaling” bygevoeg is. U kan steeds ’n ander oudiosnit in die speler kies.
   Download Settings:
@@ -3396,8 +3399,8 @@ Tooltips:
     Thumbnail Size: "Skaal videoduimnaels in roosters en lyste. Roosters met ’n vaste aantal kolomme of die uitleg Volle breedte vul eerder elke ry, dus verander dit daar slegs lysduimnaels en kortvideo’s. Vensters van foongrootte beperk roosterduimnaels tot 100%."
     Playlist Thumbnail Size: "Skaal videoduimnaels op afspeellysblaaie. Roosters met ’n vaste aantal kolomme of die uitleg Volle breedte vul eerder elke ry, dus verander dit daar slegs lysduimnaels en kortvideo’s. Vensters van foongrootte beperk roosterduimnaels tot 100%."
     Show Progress as Notification: Wys ’n blywende kennisgewing met regstreekse voortgang vir agtergrondbewerkings, soos intekeningverfrissings en aflaaie van bestuurde gereedskap, in plaas van die globale vorderingsbalk.
-    Always Show Scrollbars: Hou die rolstawe altyd sigbaar. Wanneer gedeaktiveer, verdof hulle kort nadat u ophou om die muis te beweeg en verskyn weer sodra u dit beweeg.
-    Scroll Speed: Verander hoe ver muiswiel- en raakpaneelwielgebare rol.
+    Always Show Scrollbars: Hou die rolstawe altyd sigbaar. Wanneer gedeaktiveer, verdof hulle kort nadat u ophou rol of die muis beweeg, en verskyn weer sodra u een van die twee weer doen.
+    Scroll Speed: Verander hoe ver muiswiel- en raakpaneelwielgebare rol. Rol met aanraking word nie beïnvloed nie.
     Visible Search Suggestions: Stel hoeveel soekgeskiedenisinskrywings en voorstelle die soekbalk wys voordat die lys rol. Die lys strek nooit verby die onderkant van die venster nie.
     Tab Width: Gee elke oortjie in die horisontale oortjiebalk dieselfde breedte. Outomaties pas elke oortjie se grootte by sy titel aan.
     Use Custom Title Bar: Vervang die stelsel se titelbalk met die oortjiebalk, of met die boonste navigasie wanneer oortjies nie bo is nie, om vertikale spasie te bespaar. Die vensterkontroles verskyn in die hoek van daardie balk.
@@ -3408,7 +3411,7 @@ Tooltips:
   Experimental Settings:
     Disable Hardware Acceleration: Deaktiveer GPU-hardewareversnelling. Kan grafiese probleme oplos, maar sal waarskynlik swakker presteer.
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Hou die DeArrow-knoppie sigbaar op video's waarvan die titel of duimnael deur DeArrow vervang is, in plaas van net wanneer die muis daaroor beweeg.
+    Always Show DeArrow Badge: Hou die DeArrow-knoppie sigbaar op video's waarvan die titel of duimnael deur DeArrow vervang is, in plaas van net wanneer die muis daaroor beweeg. Op raakskerms is dit altyd sigbaar.
   Twitch Account Settings:
     Sync Follows: "Hou die kanale wat u hier en op Twitch volg in beide rigtings gesinchroniseer. Die eerste sinkronisering voeg slegs die kanale wat u op Twitch volg hier by."
     Earn Channel Points: "Meld elke minuut die regstreekse stroom wat jy kyk aan Twitch, behalwe in incognito-oortjies, om kanaalpunte te verdien, kykreekse te behou en bonusse te eis."
