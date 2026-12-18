@@ -25,7 +25,7 @@
 // `crowdin upload translations` sends Crowdin nothing else.
 
 import { execFileSync } from 'node:child_process'
-import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { load as loadYaml } from 'js-yaml'
@@ -378,10 +378,10 @@ function formatPercent({ translated, total }) {
 
 /**
  * Describes the strings that each locale file's new version adds or updates.
- * @param {{ code: string, language: string, before: object, after: object }[]} files
+ * @param {{ code: string, before: object, after: object }[]} files
  * @param {object} source the parsed source file
  * @param {boolean} isExtension whether the files are browser-extension locales
- * @returns {{ language: string, row: string, strings: number }[]} Markdown table rows, by language name
+ * @returns {{ row: string, strings: number }[]} Markdown table rows, by language name
  */
 function summarizeLocales(files, source, isExtension) {
   // Only the messages of extension locales are translations; their
@@ -395,7 +395,7 @@ function summarizeLocales(files, source, isExtension) {
   const counted = normalize(source)
 
   return files
-    .map(({ code, language, before, after }) => {
+    .map(({ code, before, after }) => {
       before = normalize(before)
       after = normalize(after)
       let added = 0
@@ -408,7 +408,7 @@ function summarizeLocales(files, source, isExtension) {
       const newPercent = formatPercent(coverage(after, counted, isLeaf, isTranslated))
       const progress = oldPercent === newPercent ? newPercent : `${oldPercent} → ${newPercent}`
       const name = languageName(code)
-      return { language, name, strings: added + updated, row: `| ${name} (\`${code}\`) | ${added} | ${updated} | ${progress} |` }
+      return { name, strings: added + updated, row: `| ${name} (\`${code}\`) | ${added} | ${updated} | ${progress} |` }
     })
     .filter(({ strings }) => strings > 0)
     .sort((a, b) => a.name.localeCompare(b.name, 'en'))
@@ -416,50 +416,32 @@ function summarizeLocales(files, source, isExtension) {
 
 /** Prints the Markdown body of the translation PR for the working tree's changes. */
 function summary() {
-  const read = (revision, path, isExtension) => {
-    try {
-      const text = revision ? git('show', `${revision}:${path}`) : readFileSync(join(ROOT, path), 'utf8')
-      return (isExtension ? JSON.parse(text) : readYaml(text)) ?? {}
-    } catch {
-      return {}
-    }
+  // A file missing on one side is empty there, such as a new or removed
+  // locale. Malformed files fail instead of hiding their row.
+  const parse = (text, isExtension) => (isExtension ? JSON.parse(text) : readYaml(text)) ?? {}
+  const readHead = (path, isExtension) => {
+    const tracked = lines(git('ls-tree', '--name-only', 'HEAD', '--', path)).length > 0
+    return tracked ? parse(git('show', `HEAD:${path}`), isExtension) : {}
   }
-  // The app and the extension name some languages differently (`de-DE` and
-  // `de`, `nb-NO` and `no`), so the headline counts them by their Crowdin
-  // language, in its likeliest full form (`de` and `de-DE` both become
-  // `de-Latn-DE`).
-  const [appFile, extensionFile] = loadYaml(readFileSync(join(ROOT, 'crowdin.yml'), 'utf8')).files
-  const crowdinLanguages = file => {
-    const languages = new Map(Object.entries(file.languages_mapping.locale).map(([crowdin, code]) => [code, crowdin]))
-    return code => {
-      try {
-        return new Intl.Locale(languages.get(code) ?? code).maximize().toString()
-      } catch {
-        return code
-      }
-    }
+  const readWorkingTree = (path, isExtension) => {
+    const fullPath = join(ROOT, path)
+    return existsSync(fullPath) ? parse(readFileSync(fullPath, 'utf8'), isExtension) : {}
   }
-  const appLanguage = crowdinLanguages(appFile)
-  const extensionLanguage = crowdinLanguages(extensionFile)
-
-  const changedFiles = (pathspec, isExtension, toCode, toLanguage) => {
+  const changedFiles = (pathspec, isExtension, toCode) => {
     const paths = new Set([
       ...lines(git('diff', '--name-only', 'HEAD', '--', pathspec)),
       ...lines(git('ls-files', '--others', '--exclude-standard', '--', pathspec))
     ])
     return [...paths]
       .filter(path => !SOURCE_FILES.has(path))
-      .map(path => {
-        const code = toCode(path)
-        return { code, language: toLanguage(code), before: read('HEAD', path, isExtension), after: read(null, path, isExtension) }
-      })
+      .map(path => ({ code: toCode(path), before: readHead(path, isExtension), after: readWorkingTree(path, isExtension) }))
   }
 
   const sections = [
     {
       title: 'App',
       rows: summarizeLocales(
-        changedFiles(LOCALE_FILES, false, path => path.split('/').at(-1).replace(/\.yaml$/, ''), appLanguage),
+        changedFiles(LOCALE_FILES, false, path => path.split('/').at(-1).replace(/\.yaml$/, '')),
         loadYaml(readFileSync(join(LOCALES_DIR, 'en-US.yaml'), 'utf8')),
         false
       )
@@ -467,7 +449,7 @@ function summary() {
     {
       title: 'Browser extension',
       rows: summarizeLocales(
-        changedFiles(EXTENSION_FILES, true, path => path.split('/').at(-2), extensionLanguage),
+        changedFiles(EXTENSION_FILES, true, path => path.split('/').at(-2)),
         JSON.parse(readFileSync(join(EXTENSION_LOCALES_DIR, 'en/messages.json'), 'utf8')),
         true
       )
@@ -475,13 +457,12 @@ function summary() {
   ].filter(({ rows }) => rows.length > 0)
 
   const strings = sections.reduce((sum, { rows }) => sum + rows.reduce((count, row) => count + row.strings, 0), 0)
-  const languages = new Set(sections.flatMap(({ rows }) => rows.map(row => row.language))).size
   const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
-  const output = [`Adds or updates ${plural(strings, 'string')} in ${plural(languages, 'language')}.`]
+  const output = [`Adds or updates ${plural(strings, 'string')}.`]
   for (const { title, rows } of sections) {
     output.push(
       '',
-      `### ${title}`,
+      `### ${title}: ${plural(rows.length, 'language')}`,
       '',
       '| Language | New | Updated | Translated |',
       '| --- | ---: | ---: | ---: |',
