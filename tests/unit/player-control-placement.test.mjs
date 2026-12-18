@@ -43,7 +43,7 @@ function controls({ props = {}, overflow = false, controlBarButtons = DEFAULT_CO
     'voiceOverTranslationAvailable', 'disableAbRepeat', 'seekHistoryAvailable',
   ]) state[name] = { value: false }
   state.enableScreenshot = { value: screenshot }
-  return vm.runInNewContext(`${computedSource('seekingIsPossible')}\n${computedSource('uiConfig')}\nuiConfig.value`, state)
+  return vm.runInNewContext(`${computedSource('seekingIsPossible')}\n${computedSource('showPlaybackRateControls')}\n${computedSource('uiConfig')}\nuiConfig.value`, state)
 }
 
 const BAR_WITH_MENU_CONTROLS = ['quality', 'playbackRate', 'audioTracks', 'loop', ...DEFAULT_CONTROL_BAR_BUTTONS]

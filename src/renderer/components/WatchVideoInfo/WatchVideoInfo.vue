@@ -288,6 +288,7 @@
             :current-video-quality="currentVideoQuality"
             :current-subtitles-state="currentSubtitlesState"
             :current-volume="currentVolume"
+            :types="channelPreferenceTypes"
             :dropdown-portal="channelSettingDropdownPortal"
             @save="setting => emit('save-channel-preference', setting)"
           />
@@ -439,6 +440,7 @@ import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetada
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { formatDate } from '../../helpers/dateFormat'
 import { isSignedInToYouTube } from '../../helpers/youtube-account-state'
+import { CHANNEL_PREFERENCE_TYPES } from '../../helpers/channel-preferences'
 
 const dateFormat = computed(() => store.getters.getDateFormat)
 
@@ -461,6 +463,11 @@ const props = defineProps({
   },
   currentPlaybackRate: {
     type: Number,
+    default: null
+  },
+  /** False for live streams without a rewind window, which play at normal speed, null until the player reports it */
+  playbackRateAdjustable: {
+    type: Boolean,
     default: null
   },
   currentVideoQuality: {
@@ -710,6 +717,10 @@ const relativeTimeNow = useRelativeTimeClock()
 const showCollaboratorsPrompt = ref(false)
 const showFormatPrompt = ref(false)
 const showMetadataHistory = ref(false)
+
+const channelPreferenceTypes = computed(() => CHANNEL_PREFERENCE_TYPES
+  .map(({ type }) => type)
+  .filter(type => type !== 'playbackSpeed' || props.playbackRateAdjustable === true))
 
 /**
  * Actions without menus of their own, in toolbar order. They move to the More

@@ -147,6 +147,7 @@
                 @volume-updated="updateVolume"
                 @volume-user-set="value => handleChannelPreferenceUserSet('volume', value)"
                 @playback-rate-updated="updatePlaybackRate"
+                @playback-rate-controls-change="shown => playbackRateControlsShown = shown"
                 @playback-rate-user-set="value => handleChannelPreferenceUserSet('playbackSpeed', value)"
                 @save-channel-playback-speed="saveChannelPreferenceManually('playbackSpeed')"
                 @video-quality-updated="value => currentVideoQuality = String(value)"
@@ -966,6 +967,8 @@ function openDownloadMenu() {
 }
 const defaultPlaybackRate = computed(() => store.getters.getDefaultPlayback)
 const currentPlaybackRate = ref(defaultPlaybackRate.value)
+/** @type {import('vue').Ref<boolean | null>} null until the player reports it */
+const playbackRateControlsShown = ref(null)
 /** @type {import('vue').Ref<string | null>} */
 const currentVideoQuality = ref(null)
 /** @type {import('vue').Ref<boolean | null>} the player reports these once it has loaded */
@@ -1424,8 +1427,8 @@ const channelPreferenceKey = computed(() => creatorChannel.value ? getPlatformCh
 /** @type {import('vue').ComputedRef<('playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume')[]>} */
 const channelPreferenceTypes = computed(() => CHANNEL_PREFERENCE_TYPES
   .map(({ type }) => type)
-  // Live streams play at normal speed, and some media has no video or captions
-  .filter(type => !(type === 'playbackSpeed' && source.value?.isLive) &&
+  // Live streams without a rewind window play at normal speed, and some media has no video or captions
+  .filter(type => !(type === 'playbackSpeed' && playbackRateControlsShown.value !== true) &&
     !(type === 'videoQuality' && source.value?.audioOnly) &&
     !(type === 'subtitlesState' && !source.value?.captions.length)))
 // Only channels on the platforms the user uses open and follow in the app
@@ -2528,6 +2531,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   }
   currentSubtitlesState.value = null
   currentVolume.value = null
+  playbackRateControlsShown.value = null
   const generation = ++loadGeneration
   companionAudioNeeded.value = false
   playerErrorHandler.value = error => {

@@ -2659,6 +2659,7 @@ const emit = defineEmits([
   'playback-rate-updated',
   'playback-rate-user-set',
   'save-channel-playback-speed',
+  'playback-rate-controls-change',
   'video-quality-updated',
   'video-quality-user-set',
   'legacy-format-selected',
@@ -5592,12 +5593,20 @@ function getBigButtons(showPlayButton, mobile) {
   return ['ft_skip_previous', 'play_pause', 'ft_skip_next']
 }
 
-const uiConfig = computed(() => {
+const showPlaybackRateControls = computed(() => {
   // DVR playback supports speed changes after seeking behind the live edge.
   // The seeking check confirms a DVR window for HLS, but assumes DASH is seekable.
   const liveDvrIsConfirmed = props.isLive && seekingIsPossible.value &&
     (props.isLiveDvrEnabled === true || props.manifestMimeType === 'application/x-mpegurl')
-  const showPlaybackRateControls = (!isLive.value && !props.isLive) || liveDvrIsConfirmed
+  return (!isLive.value && !props.isLive) || liveDvrIsConfirmed
+})
+
+// The watch pages only offer to save a channel's playback speed when it can be changed.
+watch(showPlaybackRateControls, shown => emit('playback-rate-controls-change', shown), { immediate: true })
+// Retained Shorts players share the page's value with the other players
+onActivated(() => emit('playback-rate-controls-change', showPlaybackRateControls.value))
+
+const uiConfig = computed(() => {
   const mobile = isCapacitorMobilePlayer()
   // Shorts keep their own top controls, which rely on the default buttons.
   const controlBarButtons = props.shortsPlayer ? DEFAULT_CONTROL_BAR_BUTTONS : store.getters.getControlBarButtons
@@ -5720,14 +5729,14 @@ const uiConfig = computed(() => {
     ]
 
     uiConfig.controlPanelElements.push(
-      ...((props.shortsPlayer || mobile) && useQuickPlaybackSpeedBar.value && showPlaybackRateControls
+      ...((props.shortsPlayer || mobile) && useQuickPlaybackSpeedBar.value && showPlaybackRateControls.value
         ? ['ft_quick_playback_rate_bar']
         : []),
       ...controlBarButtons.filter(id => compactButtons.includes(id)).map(id => controlBarElements[id])
     )
   } else {
     uiConfig.controlPanelElements.push(
-      ...(useQuickPlaybackSpeedBar.value && showPlaybackRateControls ? ['ft_quick_playback_rate_bar'] : []),
+      ...(useQuickPlaybackSpeedBar.value && showPlaybackRateControls.value ? ['ft_quick_playback_rate_bar'] : []),
       'ft_sponsorblock_open_menu',
       'ft_sponsorblock_clear',
       'ft_sponsorblock_start',
@@ -5748,7 +5757,7 @@ const uiConfig = computed(() => {
     )
   }
 
-  if (!showPlaybackRateControls) {
+  if (!showPlaybackRateControls.value) {
     removeFromArrayIfExists(uiConfig.controlPanelElements, 'playback_rate')
     removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'playback_rate')
   }
