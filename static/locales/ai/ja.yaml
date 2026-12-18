@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: "{podcast} をフォロー"
     Latest Item: '最新の項目: {time}'
     Inactive Notification: フォロー中の {count} 件のフィードに {period}間新しい項目がありません
+    Unsubscribe Selected Prompt: '{count} 件のフィードの登録を解除しますか？'
   Platforms:
     Tab: プラットフォーム
     Platform: プラットフォーム

@@ -296,6 +296,7 @@ Subscriptions:
       Follow Podcast: Suivre {podcast}
     Latest Item: Dernier élément {time}
     Inactive Notification: '{count} flux suivi n’a publié aucun nouvel élément depuis {period} | {count} de flux suivis n’ont publié aucun nouvel élément depuis {period} | {count} flux suivis n’ont publié aucun nouvel élément depuis {period}'
+    Unsubscribe Selected Prompt: 'Se désabonner de {count} flux ? | Se désabonner de {count} de flux ? | Se désabonner de {count} flux ?'
   Platforms:
     Tab: Plateformes
     Platform: Plateforme

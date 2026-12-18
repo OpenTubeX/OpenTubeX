@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: "{podcast} követése"
     Latest Item: Legújabb elem {time}
     Inactive Notification: 1 követett hírcsatornában {period} óta nincs új elem | {count} követett hírcsatornában {period} óta nincs új elem
+    Unsubscribe Selected Prompt: 'Leiratkozik 1 hírcsatornáról? | Leiratkozik {count} hírcsatornáról?'
   Platforms:
     Tab: Platformok
     Platform: Platform

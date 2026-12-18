@@ -309,7 +309,15 @@ test.describe('Channels on other platforms', () => {
       await expect(input).toBeFocused()
       await expect(page.locator('.findbar')).toBeHidden()
 
+      // Like YouTube channels, channels are unfollowed once confirmed when the setting asks for it
+      await page.evaluate(() => window.$store.dispatch('updateUnsubscriptionPopupStatus', true))
+      const prompt = page.getByRole('dialog', { name: 'Unsubscribe' })
       await rows.filter({ hasText: 'Streamer' }).getByRole('button', { name: 'Following' }).click()
+      await expect(prompt).toContainText('Streamer')
+      await prompt.getByRole('button', { name: 'No' }).click()
+      await expect(rows).toHaveCount(2)
+      await rows.filter({ hasText: 'Streamer' }).getByRole('button', { name: 'Following' }).click()
+      await prompt.getByRole('button', { name: 'Yes' }).click()
       await expect(rows).toHaveCount(1)
       expect(await page.evaluate(() => window.$store.getters.getFollowedChannels)).toEqual([followed(OTHER_CHANNEL)])
       // Its items and history are forgotten as soon as the setting changes, as for

@@ -788,6 +788,7 @@ import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving
 import { useAutoplayInterruption } from '../../composables/useAutoplayInterruption'
 import { fetchPodcastChapters, isMediaFileTitle, toMediaChapters, withMediaFileMetadata } from '../../helpers/podcasts'
 import { findRssFeedMediaItem, markRssFeedItemsAsSeen, normalizeHttpUrl, rssFeedCacheLoaded, rssFeedItems } from '../../helpers/rssFeeds'
+import { findMediaFileFeedUrl, getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 import {
   HISTORY_MIN_PLAYBACK_SECONDS,
   WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS,
@@ -1429,11 +1430,18 @@ const channelPreferenceTypes = computed(() => CHANNEL_PREFERENCE_TYPES
     !(type === 'subtitlesState' && !source.value?.captions.length)))
 // Only channels on the platforms the user uses open and follow in the app
 const followableCreatorChannel = computed(() => isPlatformEnabled(creatorChannel.value?.platform) ? creatorChannel.value : null)
-const creatorLinkTag = computed(() => followableCreatorChannel.value ? 'router-link' : creatorUrl.value ? 'a' : 'span')
+// Media files of followed feeds, such as podcast episodes, open the items of their feed
+const creatorFeedLinkAttributes = computed(() => {
+  if (followableCreatorChannel.value) return null
+  const feedUrl = findMediaFileFeedUrl(mediaUrl.value)
+  return feedUrl ? getRssFeedLinkAttributes(feedUrl) : null
+})
+const creatorLinkTag = computed(() => followableCreatorChannel.value || creatorFeedLinkAttributes.value ? 'router-link' : creatorUrl.value ? 'a' : 'span')
 // A fallthrough href, even an undefined one, would replace the router link's own
 const creatorLinkAttributes = computed(() => {
   const channel = followableCreatorChannel.value
   if (channel) return { to: getPlatformChannelRoute(channel.platform, channel.id), 'data-tab-title': creatorName.value || null }
+  if (creatorFeedLinkAttributes.value) return creatorFeedLinkAttributes.value
   return creatorUrl.value ? { href: creatorUrl.value, target: '_blank', rel: 'noopener noreferrer' } : {}
 })
 const hideSharingActions = computed(() => store.getters.getHideSharingActions)

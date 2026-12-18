@@ -339,6 +339,7 @@ Subscriptions:
       Follow Podcast: Падпісацца на {podcast}
     Latest Item: Апошні элемент {time}
     Inactive Notification: '{count} падпісаная стужка не абнаўлялася ўжо {period} | {count} падпісаныя стужкі не абнаўляліся ўжо {period} | {count} падпісаных стужак не абнаўляліся ўжо {period}'
+    Unsubscribe Selected Prompt: 'Адпісацца ад {count} стужкі? | Адпісацца ад {count} стужак? | Адпісацца ад {count} стужак?'
   Platforms:
     Tab: Платформы
     Platform: Платформа

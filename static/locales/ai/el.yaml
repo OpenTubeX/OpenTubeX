@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: Ακολουθήστε το {podcast}
     Latest Item: Πιο πρόσφατο στοιχείο {time}
     Inactive Notification: '{period} χωρίς νέα στοιχεία: 1 ροή που ακολουθείτε | {period} χωρίς νέα στοιχεία: {count} ροές που ακολουθείτε'
+    Unsubscribe Selected Prompt: 'Απεγγραφή από 1 ροή; | Απεγγραφή από {count} ροές;'
   Platforms:
     Tab: Πλατφόρμες
     Platform: Πλατφόρμα

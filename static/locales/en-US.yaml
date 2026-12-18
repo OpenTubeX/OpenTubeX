@@ -497,6 +497,7 @@ Subscriptions:
     Item Notifications On: "You'll be notified about new items from {feed} when your RSS feeds refresh"
     Item Notifications Off: "You won't be notified about new items from {feed}"
     Feeds Removed: 1 feed removed. | {count} feeds removed.
+    Unsubscribe Selected Prompt: 'Unsubscribe from 1 feed? | Unsubscribe from {count} feeds?'
     Sort By:
       Latest Item Newest: Latest item (Newest)
       Latest Item Oldest: Latest item (Oldest)

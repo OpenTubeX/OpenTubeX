@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: Följ {podcast}
     Latest Item: Senaste objekt {time}
     Inactive Notification: 1 följt flöde har inte haft några nya objekt på {period} | {count} följda flöden har inte haft några nya objekt på {period}
+    Unsubscribe Selected Prompt: 'Avsluta prenumerationen på 1 flöde? | Avsluta prenumerationerna på {count} flöden?'
   Platforms:
     Tab: Plattformar
     Platform: Plattform

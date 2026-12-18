@@ -327,6 +327,7 @@ Subscriptions:
       Follow Podcast: Følg {podcast}
     Latest Item: Seneste element {time}
     Inactive Notification: 1 fulgt feed har ikke haft nye elementer i {period} | {count} fulgte feeds har ikke haft nye elementer i {period}
+    Unsubscribe Selected Prompt: 'Afmeld 1 feed? | Afmeld {count} feeds?'
   Platforms:
     Tab: Platforme
     Platform: Platform

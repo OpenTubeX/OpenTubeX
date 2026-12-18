@@ -327,6 +327,7 @@ Subscriptions:
       Follow Podcast: Прати {podcast}
     Latest Item: Најновија ставка {time}
     Inactive Notification: '{period} без нових ставки: {count} праћени фид | {period} без нових ставки: {count} праћена фида | {period} без нових ставки: {count} праћених фидова'
+    Unsubscribe Selected Prompt: 'Прекинути праћење {count} фида? | Прекинути праћење {count} фида? | Прекинути праћење {count} фидова?'
   Platforms:
     Tab: Платформе
     Platform: Платформа

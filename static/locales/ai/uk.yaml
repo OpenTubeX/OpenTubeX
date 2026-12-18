@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: Стежити за {podcast}
     Latest Item: Останній елемент {time}
     Inactive Notification: У {count} відстежуваній стрічці немає нових елементів уже {period} | У {count} відстежуваних стрічках немає нових елементів уже {period} | У {count} відстежуваних стрічках немає нових елементів уже {period}
+    Unsubscribe Selected Prompt: 'Відписатися від {count} стрічки? | Відписатися від {count} стрічок? | Відписатися від {count} стрічок?'
   Platforms:
     Tab: Платформи
     Platform: Платформа

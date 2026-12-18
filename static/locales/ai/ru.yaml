@@ -280,6 +280,7 @@ Subscriptions:
       Follow Podcast: Подписаться на {podcast}
     Latest Item: Последний элемент {time}
     Inactive Notification: В {count} отслеживаемой ленте нет новых элементов уже {period} | В {count} отслеживаемых лентах нет новых элементов уже {period} | В {count} отслеживаемых лентах нет новых элементов уже {period}
+    Unsubscribe Selected Prompt: 'Отписаться от {count} ленты? | Отписаться от {count} лент? | Отписаться от {count} лент?'
   Platforms:
     Tab: Платформы
     Platform: Платформа

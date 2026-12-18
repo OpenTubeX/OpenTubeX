@@ -341,6 +341,7 @@ Subscriptions:
       Follow Podcast: Seguir {podcast}
     Latest Item: Último elemento {time}
     Inactive Notification: 1 feed seguido no tiene elementos nuevos desde hace {period} | {count} de feeds seguidos no tienen elementos nuevos desde hace {period} | {count} feeds seguidos no tienen elementos nuevos desde hace {period}
+    Unsubscribe Selected Prompt: '¿Anular la suscripción a 1 feed? | ¿Anular la suscripción a {count} de feeds? | ¿Anular la suscripción a {count} feeds?'
   Platforms:
     Tab: Plataformas
     Platform: Plataforma

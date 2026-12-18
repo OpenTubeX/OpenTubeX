@@ -358,6 +358,7 @@ Subscriptions:
       Follow Podcast: Spremljaj {podcast}
     Latest Item: Najnovejši element {time}
     Inactive Notification: '{count} spremljani vir že {period} nima novih elementov | {count} spremljana vira že {period} nimata novih elementov | {count} spremljani viri že {period} nimajo novih elementov | {count} spremljanih virov že {period} nima novih elementov'
+    Unsubscribe Selected Prompt: 'Želite prekiniti naročnino na {count} vir? | Želite prekiniti naročnino na {count} vira? | Želite prekiniti naročnino na {count} vire? | Želite prekiniti naročnino na {count} virov?'
   Platforms:
     Tab: Platforme
     Platform: Platforma

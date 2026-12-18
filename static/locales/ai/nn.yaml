@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: Følg {podcast}
     Latest Item: Nyaste element {time}
     Inactive Notification: 1 fylgd straum har ikkje hatt nye element på {period} | {count} fylgde straumar har ikkje hatt nye element på {period}
+    Unsubscribe Selected Prompt: 'Avslutte abonnementet på 1 feed? | Avslutte abonnementa på {count} feedar?'
   Platforms:
     Tab: Plattformer
     Platform: Plattform

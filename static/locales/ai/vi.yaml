@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: Theo dõi {podcast}
     Latest Item: Mục mới nhất {time}
     Inactive Notification: '{count} nguồn cấp đang theo dõi không có mục mới trong {period}'
+    Unsubscribe Selected Prompt: 'Hủy đăng ký {count} nguồn cấp?'
   Platforms:
     Tab: Nền tảng
     Platform: Nền tảng

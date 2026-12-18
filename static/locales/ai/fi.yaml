@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: "Seuraa: {podcast}"
     Latest Item: Uusin kohde {time}
     Inactive Notification: '{period} ilman uusia kohteita: 1 seurattu syöte | {period} ilman uusia kohteita: {count} seurattua syötettä'
+    Unsubscribe Selected Prompt: 'Perutaanko 1 syötteen tilaus? | Perutaanko {count} syötteen tilaus?'
   Platforms:
     Tab: Alustat
     Platform: Alusta

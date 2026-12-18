@@ -239,7 +239,7 @@
         <div class="infoLine">
           <!-- Like on Twitch, a stream with other channels lists them all on hover or when pressed -->
           <component
-            :is="collaborators.length > 0 ? 'button' : channelRoute ? 'router-link' : 'bdi'"
+            :is="collaborators.length > 0 ? 'button' : channelRoute || feedLinkAttributes ? 'router-link' : 'bdi'"
             v-if="data.author || platform"
             ref="channelNameRef"
             class="channelName"
@@ -473,6 +473,7 @@ import { findPlatformMetadata, getPlatformCategoryRoute, getPlatformChannelRoute
 import { isPlatformEnabled } from '../../helpers/platformEnabled'
 import { withTabTitle } from '../../helpers/tabTitles'
 import { getStreamTogetherRows } from '../../helpers/streamTogether'
+import { findMediaFileFeedUrl, getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 
 const props = defineProps({
   /**
@@ -646,6 +647,13 @@ const channelFollowed = computed(() => showSubscribedBadge && followsItemChannel
 const channelRoute = computed(() => platform.value && props.data.channelId
   ? getPlatformChannelRoute(platform.value.id, props.data.channelId)
   : null)
+// Items of followed feeds, also podcast episodes in the history and playlists,
+// link to the items of their feed
+const feedLinkAttributes = computed(() => {
+  if (platform.value) return null
+  const feedUrl = props.data.feedUrl ?? findMediaFileFeedUrl(props.data.url)
+  return feedUrl ? getRssFeedLinkAttributes(feedUrl) : null
+})
 const channelAvatar = usePlatformChannelAvatar(
   () => ({ platform: props.data.platform, channelId: props.data.channelId, avatar: props.avatar || props.data.authorAvatar }),
   { enabled: () => !hideChannelAvatars.value }
@@ -687,7 +695,8 @@ const channelNameAttributes = computed(() => {
       }
     }
   }
-  return channelRoute.value ? { to: channelRoute.value, 'data-tab-title': props.data.author } : {}
+  if (channelRoute.value) return { to: channelRoute.value, 'data-tab-title': props.data.author }
+  return feedLinkAttributes.value ?? {}
 })
 /** @param {number} count */
 function watchingText(count) {

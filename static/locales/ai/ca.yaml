@@ -376,6 +376,7 @@ Subscriptions:
       Follow Podcast: Segueix {podcast}
     Latest Item: Últim element {time}
     Inactive Notification: 1 canal seguit no té elements nous des de fa {period} | {count} de canals seguits no tenen elements nous des de fa {period} | {count} canals seguits no tenen elements nous des de fa {period}
+    Unsubscribe Selected Prompt: 'Voleu cancel·lar la subscripció a 1 canal? | Voleu cancel·lar la subscripció a {count} de canals? | Voleu cancel·lar la subscripció a {count} canals?'
   Platforms:
     Tab: Plataformes
     Platform: Plataforma

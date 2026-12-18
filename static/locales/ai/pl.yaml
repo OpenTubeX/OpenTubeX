@@ -164,6 +164,7 @@ Subscriptions:
       Follow Podcast: Obserwuj {podcast}
     Latest Item: Najnowszy element {time}
     Inactive Notification: 1 obserwowany kanał RSS nie ma nowych elementów przez {period} | {count} obserwowane kanały RSS nie mają nowych elementów przez {period} | {count} obserwowanych kanałów RSS nie ma nowych elementów przez {period}
+    Unsubscribe Selected Prompt: 'Odsubskrybować 1 kanał? | Odsubskrybować {count} kanały? | Odsubskrybować {count} kanałów?'
   Platforms:
     Tab: Platformy
     Platform: Platforma

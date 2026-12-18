@@ -284,6 +284,7 @@ Subscriptions:
     Item Notifications On: Du wirst über neue Einträge von {feed} benachrichtigt, wenn deine RSS-Feeds aktualisiert werden
     Item Notifications Off: Du wirst nicht mehr über neue Einträge von {feed} benachrichtigt
     Feeds Removed: 1 Feed entfernt. | {count} Feeds entfernt.
+    Unsubscribe Selected Prompt: '1 Feed deabonnieren? | {count} Feeds deabonnieren?'
     Sort By:
       Latest Item Newest: Letzter Eintrag (Neueste)
       Latest Item Oldest: Letzter Eintrag (Älteste)

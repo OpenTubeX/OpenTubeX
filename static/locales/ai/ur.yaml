@@ -378,6 +378,7 @@ Subscriptions:
       Follow Podcast: "{podcast} کو فالو کریں"
     Latest Item: تازہ ترین آئٹم {time}
     Inactive Notification: فالو کی گئی 1 فیڈ میں {period} سے کوئی نیا آئٹم نہیں آیا | فالو کی گئی {count} فیڈز میں {period} سے کوئی نیا آئٹم نہیں آیا
+    Unsubscribe Selected Prompt: '1 فیڈ سے ان سبسکرائب کریں؟ | {count} فیڈز سے ان سبسکرائب کریں؟'
   Platforms:
     Tab: پلیٹ فارمز
     Platform: پلیٹ فارم

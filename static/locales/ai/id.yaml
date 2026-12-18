@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: Ikuti {podcast}
     Latest Item: Item terbaru {time}
     Inactive Notification: '{count} umpan yang diikuti tidak memiliki item baru selama {period}'
+    Unsubscribe Selected Prompt: 'Berhenti berlangganan {count} feed?'
   Platforms:
     Tab: Platform
     Platform: Platform

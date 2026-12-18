@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: Jarraitu {podcast}
     Latest Item: Elementu berriena {time}
     Inactive Notification: '{period} elementu berririk gabe: jarraitutako jario 1 | {period} elementu berririk gabe: jarraitutako {count} jario'
+    Unsubscribe Selected Prompt: 'Jario baten harpidetza kendu? | {count} jarioren harpidetza kendu?'
   Platforms:
     Tab: Plataformak
     Platform: Plataforma

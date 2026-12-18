@@ -325,6 +325,7 @@ Subscriptions:
       Follow Podcast: متابعة {podcast}
     Latest Item: أحدث عنصر {time}
     Inactive Notification: لم تنشر {count} خلاصة متابَعة أي عناصر جديدة منذ {period} | لم تنشر خلاصة متابَعة واحدة أي عناصر جديدة منذ {period} | لم تنشر خلاصتان متابَعتان ({count}) أي عناصر جديدة منذ {period} | لم تنشر {count} خلاصات متابَعة أي عناصر جديدة منذ {period} | لم تنشر {count} خلاصة متابَعة أي عناصر جديدة منذ {period} | لم تنشر {count} خلاصة متابَعة أي عناصر جديدة منذ {period}
+    Unsubscribe Selected Prompt: 'إلغاء الاشتراك في {count} خلاصة؟ | إلغاء الاشتراك في خلاصة واحدة؟ | إلغاء الاشتراك في خلاصتين ({count})؟ | إلغاء الاشتراك في {count} خلاصات؟ | إلغاء الاشتراك في {count} خلاصةً؟ | إلغاء الاشتراك في {count} خلاصة؟'
   Platforms:
     Tab: المنصات
     Platform: المنصة

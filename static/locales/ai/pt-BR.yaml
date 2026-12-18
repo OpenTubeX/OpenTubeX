@@ -276,6 +276,7 @@ Subscriptions:
       Follow Podcast: Seguir {podcast}
     Latest Item: Último item {time}
     Inactive Notification: '{count} feed seguido está sem itens novos há {period} | {count} de feeds seguidos estão sem itens novos há {period} | {count} feeds seguidos estão sem itens novos há {period}'
+    Unsubscribe Selected Prompt: 'Remover inscrição de {count} feed? | Remover inscrição de {count} de feeds? | Remover inscrição de {count} feeds?'
   Platforms:
     Tab: Plataformas
     Platform: Plataforma

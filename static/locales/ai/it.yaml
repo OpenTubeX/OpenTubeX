@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: Segui {podcast}
     Latest Item: Ultimo elemento {time}
     Inactive Notification: 1 feed seguito non ha nuovi elementi da {period} | {count} di feed seguiti non hanno nuovi elementi da {period} | {count} feed seguiti non hanno nuovi elementi da {period}
+    Unsubscribe Selected Prompt: 'Disiscriversi da 1 feed? | Disiscriversi da {count} di feed? | Disiscriversi da {count} feed?'
   Platforms:
     Tab: Piattaforme
     Platform: Piattaforma

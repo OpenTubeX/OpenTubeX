@@ -323,6 +323,7 @@ Subscriptions:
       Follow Podcast: "{podcast} takip et"
     Latest Item: En son öğe {time}
     Inactive Notification: Takip edilen 1 akışta {period} boyunca yeni öğe yok | Takip edilen {count} akışta {period} boyunca yeni öğe yok
+    Unsubscribe Selected Prompt: '1 akışın aboneliğinden çıkılsın mı? | {count} akışın aboneliğinden çıkılsın mı?'
   Platforms:
     Tab: Platformlar
     Platform: Platform
