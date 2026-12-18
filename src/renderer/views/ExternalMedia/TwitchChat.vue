@@ -1343,25 +1343,46 @@ function getMessageRenderer() {
 
 const renderedMessages = computed(() => visibleMessages.value.map(getMessageRenderer()))
 
-/** @type {{ login: string, language: Promise<string> } | null} */
+/** @type {{ key: string, promise: Promise<string>, language: string | null, failed: boolean } | null} */
 let broadcasterLanguage = null
 /**
  * The language of the channel's streams, which most of its chat writes in.
  * Asked only once someone translates, which most never do.
+ * @param {boolean} [retryFailed] asks again after a failed request
  * @returns {Promise<string>} a language tag, or an empty string when unknown
  */
-function getBroadcasterLanguage() {
-  const login = props.target.id
-  if (broadcasterLanguage?.login !== login) {
-    broadcasterLanguage = {
-      login,
-      language: fetchTwitchBroadcasterLanguage(appFetch, login).catch((error) => {
+function loadBroadcasterLanguage(retryFailed = false) {
+  // A replay's target is the video, whose channel only its ID identifies
+  const channel = props.target.type === 'replay'
+    ? (channelId.value === null ? null : { id: channelId.value })
+    : { login: props.target.id }
+  if (channel === null) return Promise.resolve('')
+
+  const key = 'id' in channel ? `id:${channel.id}` : `login:${channel.login}`
+  if (broadcasterLanguage?.key !== key || (retryFailed && broadcasterLanguage.failed)) {
+    const entry = { key, promise: Promise.resolve(''), language: null, failed: false }
+    entry.promise = fetchTwitchBroadcasterLanguage(appFetch, channel)
+      .then((language) => {
+        entry.language = language
+        return language
+      }, (error) => {
         console.warn('Could not load the language of the Twitch channel', error)
+        entry.failed = true
         return ''
-      }),
-    }
+      })
+    broadcasterLanguage = entry
   }
-  return broadcasterLanguage.language
+  return broadcasterLanguage.promise
+}
+
+/**
+ * The channel's language once it has loaded. Translations don't wait for it,
+ * as it only settles short messages that detection finds ambiguous.
+ * @returns {string | null}
+ */
+function getLoadedBroadcasterLanguage() {
+  loadBroadcasterLanguage()
+  return broadcasterLanguage?.language ?? null
 }
 
 const {
@@ -1370,7 +1391,7 @@ const {
   translations: chatTranslations,
   toggleTranslation,
   translateAutomatically,
-} = useChatTranslation(() => isTabPresented?.value !== false, getBroadcasterLanguage)
+} = useChatTranslation(() => isTabPresented?.value !== false, getLoadedBroadcasterLanguage)
 
 const { activeRow, activateRow, leaveRows, blurRows } = useActiveChatRow()
 const activeTranslation = computed(() => activeRow.value ? chatTranslations.get(activeRow.value.dataset.messageId) : undefined)
@@ -1788,7 +1809,7 @@ async function toggleOutgoingTranslation() {
   if (!translateOutgoing.value || broadcasterLanguageRequested) return
 
   broadcasterLanguageRequested = true
-  const language = toModelLanguage(await getBroadcasterLanguage())
+  const language = toModelLanguage(await loadBroadcasterLanguage(true))
   if (outgoingLanguage.value === '') {
     outgoingLanguage.value = MODEL_LANGUAGES.includes(language) ? language : 'en'
   }

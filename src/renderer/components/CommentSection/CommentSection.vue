@@ -1638,7 +1638,7 @@ async function toggleCommentTranslation(comment, automatically = false) {
   const request = Symbol('translation request')
   comment.translationRequest = request
   try {
-    const translatedText = await translateCommentText(source, targetLanguage, { likelyLanguage: await getLikelyCommentLanguage?.() })
+    const translatedText = await translateCommentText(source, targetLanguage, { likelyLanguage: getLikelyCommentLanguage?.() })
     // An edit saved meanwhile replaced the text this translates, or its translation is no longer offered.
     if (comment.translationText !== source || comment.translationRequest !== request) return
     comment.translatedText = translatedText

@@ -136,7 +136,7 @@ export function useTextTranslation(getText, enabledGetter, automaticGetter) {
     try {
       // Loaded on demand, as most pages never translate anything.
       const { translateDescriptionText } = await import('../helpers/translation/index')
-      const text = await translateDescriptionText(source, language, { likelyLanguage: await getLikelyLanguage?.() })
+      const text = await translateDescriptionText(source, language, { likelyLanguage: getLikelyLanguage?.() })
       translation.value = { source, language, text }
       // The text may have changed meanwhile, in which case the translation stays hidden.
       showTranslation.value = getText() === source

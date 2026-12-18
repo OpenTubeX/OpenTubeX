@@ -24,8 +24,8 @@ const AUTOMATIC_BATCH_DELAY_MS = 500
 /**
  * Translations of live chat messages, by message ID.
  * @param {() => boolean} [isActive] whether the chat shows, which automatic translations wait for
- * @param {(() => string | null | undefined | Promise<string | null | undefined>) | null} [getLikelyLanguage]
- *   the language of the stream, which most messages are in
+ * @param {(() => string | null | undefined) | null} [getLikelyLanguage] the language of the stream, which most
+ *   messages are in, once it is known
  */
 export function useChatTranslation(isActive = () => true, getLikelyLanguage = null) {
   const { locale, t } = useI18n()
@@ -82,11 +82,8 @@ export function useChatTranslation(isActive = () => true, getLikelyLanguage = nu
 
   /** Loaded on demand, as most chats are never translated. */
   async function translate(texts, options) {
-    const [{ translateChatMessages }, likelyLanguage] = await Promise.all([
-      import('../helpers/translation/index'),
-      getLikelyLanguage?.(),
-    ])
-    return await translateChatMessages(texts, targetLanguage.value, { ...options, likelyLanguage })
+    const { translateChatMessages } = await import('../helpers/translation/index')
+    return await translateChatMessages(texts, targetLanguage.value, { ...options, likelyLanguage: getLikelyLanguage?.() })
   }
 
   /**

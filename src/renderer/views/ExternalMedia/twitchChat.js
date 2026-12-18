@@ -163,12 +163,12 @@ export async function fetchTwitchVerifiedAccountsOnly(fetcher, accessToken, logi
  * The language a channel streams in, as its broadcast settings name it, such
  * as `EN` or `PT_BR`.
  * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
- * @param {string} login
+ * @param {{ login: string } | { id: string }} channel the channel's login, or its ID, which is all a replay knows of it
  * @param {AbortSignal} [signal]
  * @returns {Promise<string>} a language tag, or an empty string for other languages and sign languages
  */
-export async function fetchTwitchBroadcasterLanguage(fetcher, login, signal) {
-  const body = await postGql(fetcher, null, 'query($login: String!) { user(login: $login) { broadcastSettings { language } } }', { login }, signal)
+export async function fetchTwitchBroadcasterLanguage(fetcher, channel, signal) {
+  const body = await postGql(fetcher, null, 'query($id: ID, $login: String) { user(id: $id, login: $login) { broadcastSettings { language } } }', channel, signal)
   return parseTwitchLanguage(body?.data?.user?.broadcastSettings?.language)
 }
 

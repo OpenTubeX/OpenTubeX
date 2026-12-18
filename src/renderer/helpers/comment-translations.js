@@ -18,7 +18,7 @@ export {
  * Injection key of a getter for the language that text on a page is probably
  * in, such as the spoken language of the video that comments are about. It
  * settles short text that detection can't tell apart from related languages.
- * @type {import('vue').InjectionKey<() => string | null | undefined | Promise<string | null | undefined>>}
+ * @type {import('vue').InjectionKey<() => string | null | undefined>}
  */
 export const likelyTextLanguageKey = Symbol('likely-text-language')
 
