@@ -13,6 +13,9 @@
   background-color: var(--md-sys-color-surface-container, color-mix(in srgb, var(--card-bg-color) 94%, var(--primary-text-color)));
   box-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 2px 6px 2px rgb(0 0 0 / 15%);
   color: var(--primary-text-color);
+
+  /* Not only while open, as it keeps its flex display while it fades out. */
+  flex-direction: column;
   font-family: var(--app-font-family);
   font-size: 14px;
   line-height: 20px;
@@ -34,7 +37,6 @@
 .streamTogetherPopover:popover-open {
   /* Only while open, which keeps the closed popover hidden */
   display: flex;
-  flex-direction: column;
   opacity: 1;
   transform: none;
 }
@@ -42,7 +44,6 @@
 .streamTogetherPopover.\:popover-open {
   /* Only while open, which keeps the closed popover hidden */
   display: flex;
-  flex-direction: column;
   opacity: 1;
   transform: none;
 }
