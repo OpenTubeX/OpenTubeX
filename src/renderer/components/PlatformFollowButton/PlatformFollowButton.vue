@@ -144,8 +144,8 @@ async function toggle() {
   busy.value = true
   try {
     if (channel) {
-      // Unfollowed elsewhere while the confirmation was open
-      if (followed.value) await unfollowPlatformChannel(followed.value)
+      // Only the channel the confirmation named, unless it was unfollowed elsewhere meanwhile
+      if (findFollowedChannel(channel.platform, channel.id)) await unfollowPlatformChannel(channel)
     } else if (await followPlatformChannel(props.platform, props.channelId) === null) {
       showToast({ message: t('Subscriptions.Platforms.Channel Not Found'), icon: ['fas', 'circle-exclamation'] })
     }

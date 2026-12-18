@@ -12,12 +12,17 @@ import { normalizeHttpUrl, rssFeedCacheLoaded, rssFeedItems, setRssFeedFilter } 
 const visibleSubscriptionTabs = useVisibleSubscriptionTabs()
 /** @type {import('vue').ComputedRef<Map<string, import('./rssFeeds').RssFeed>>} */
 const followedFeeds = computed(() => new Map(store.getters.getFollowedRssFeeds.map(feed => [feed.url, feed])))
-/** The feeds of the cached media files, such as podcast episodes, by the files' addresses */
+/**
+ * The followed feeds of the cached media files, such as podcast episodes, by
+ * the files' addresses. Removed feeds keep their cached items for a while, so
+ * a file that another followed feed also lists links to that one.
+ */
 const mediaFileFeedUrls = computed(() => {
+  const followed = followedFeeds.value
   /** @type {Map<string, string>} */
   const feedUrls = new Map()
   for (const item of rssFeedItems.value) {
-    if (item.enclosure === true && !feedUrls.has(item.url)) feedUrls.set(item.url, item.feedUrl)
+    if (item.enclosure === true && !feedUrls.has(item.url) && followed.has(item.feedUrl)) feedUrls.set(item.url, item.feedUrl)
   }
   return feedUrls
 })
