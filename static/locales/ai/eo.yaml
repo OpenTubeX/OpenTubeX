@@ -699,6 +699,7 @@ Settings:
     Open Profile List First:
       Label: Malfermi unue la liston de profiloj
       Description: Dekstre alklaku aŭ longe premu la profilan piktogramon por malfermi la rapidajn agordojn.
+      Touch Description: Tuŝu kaj tenu la profilan piktogramon por malfermi la rapidajn agordojn.
     Invidious Instance Username: 'Uzantnomo de la nodo'
     Invidious Instance Password: 'Pasvorto de la nodo'
     Data Saver Thumbnail Modes:
@@ -2248,6 +2249,7 @@ Tutorial:
     Description: Via profila menuo enhavas rapidajn agordojn, elŝutojn kaj ĉiujn aliajn agordojn. Dekstre alklaku ĝin por ŝanĝi profilon.
     Touch Description: Via profila menuo enhavas rapidajn agordojn, elŝutojn kaj ĉiujn aliajn agordojn. Tuŝu kaj tenu ĝin por ŝanĝi profilon.
     Remote Description: Via profila menuo enhavas rapidajn agordojn, elŝutojn kaj ĉiujn aliajn agordojn. Premu kaj tenu ĝin por ŝanĝi profilon.
+    Profile First Touch Description: Tuŝu la profilan piktogramon por ŝanĝi profilon. Tuŝu kaj tenu ĝin por aliri la rapidajn agordojn, elŝutojn kaj ĉiujn agordojn.
   Platforms:
     Title: Kiujn platformojn vi uzas?
     Description: Krom YouTube, OpenTubeX povas serĉi kaj sekvi kanalojn ĉe ĉi tiuj platformoj. Malmarku tiujn, kiujn vi ne uzas, por ke ili ne ĝenu vin. Vi povas ŝanĝi tion en Agordoj iam ajn.
@@ -3037,7 +3039,7 @@ Tooltips:
     Built-in Streams: |
       Aŭtomata ludas la plimulton de videoj per la visionOS-kliento de YouTube, kiu komenciĝas pli rapide kaj subtenas aŭtomatan kvaliton. Rektaj elsendoj kaj videoj, kiujn ĝi ne povas ludi, uzas SABR.
       Nur SABR ĉiam uzas la retan klienton de YouTube, kiu komenciĝas pli malrapide kaj ne havas aŭtomatan kvaliton.
-    Title Lines: "Mallongigas titolojn de videoj kaj ludlistoj en listoj kaj kradoj al la elektita nombro de linioj kun tripunkto, por pli unuformaj kartoj. Ŝvebigu la musmontrilon super titolo por vidi ĝin tute."
+    Title Lines: "Mallongigas titolojn de videoj kaj ludlistoj en listoj kaj kradoj al la elektita nombro de linioj kun tripunkto, por pli unuformaj kartoj. Ŝvebigu la musmontrilon super titolo, aŭ premu kaj tenu la videaĵon aŭ ludliston sur tuŝekrano, por vidi ĝin tute."
     Preferred Video Codec: |
       Aŭtomata preferas kodekojn, kiujn via aparato povas malkodi per aparataro.
       AV1: la plej bona kvalito por la malplej da datumoj, sed ne ĉiu videaĵo havas ĝin. Sen aparatara malkodado, ĝi povas malplenigi la baterion aŭ perdi bildojn.
@@ -3059,13 +3061,14 @@ Tooltips:
       Tro multaj petoj, ekzemple venigado de videaĵaj titoloj tra listoj, povas provizore
       malbonigi la fidindecon de la aplikaĵo.
     Always Use Backup Media Server: Fluigas videaĵojn el la rezerva servilo, kiun YouTube nomas, anstataŭ el la asignita, ekzemple kiam la kaŝmemoro de via interreta provizanto ofte estas malrapida. Alie OpenTubeX ŝanĝas nur kiam la asignita servilo ne respondas.
-    Thumbnail Previews: Ŝvebigu la montrilon super bildeto por antaŭrigardi la filmeton. Antaŭrigardoj estas silentaj kaj ne aperas en via spektadhistorio.
+    Thumbnail Previews: Ŝvebigu la musmontrilon super bildeto por antaŭrigardi la filmeton. Antaŭrigardoj estas silentaj kaj ne aperas en via spektadhistorio.
     Startup Behavior: |
       Elektu kion OpenTubeX faras kiam ĝi startas.
       Ŝargi ĉiujn langetojn tuj restarigas ĉiun konservitan langeton, sed fonaj langetoj ne aŭtomate ludos videaĵojn.
       Ŝargi antaŭe ŝargitajn langetojn reŝargas la langetojn, kiuj estis ŝargitaj kiam OpenTubeX fermiĝis, kaj lasas la aliajn malŝargitaj.
-      Ŝargi la lastan aktivan langeton restarigas la antaŭan seancon kun la aliaj langetoj malfermitaj sed malŝargitaj; ili ŝargiĝas kiam vi alklakas ilin.
-      Komenci kun malplena seanco preterlasas la konservitajn langetojn kaj malfermas novan fenestron.
+      Ŝargi la lastan aktivan langeton restarigas la antaŭan seancon kun la aliaj langetoj malfermitaj sed malŝargitaj; ili ŝargiĝas kiam vi malfermas ilin.
+      Ŝargi la ekan paĝon, lasi aliajn langetojn malŝargitaj malfermas vian ekan paĝon kaj restarigas la aliajn langetojn malŝargitaj.
+      Komenci kun malplena seanco preterlasas la konservitajn langetojn kaj malfermas nur vian ekan paĝon.
     Switch to New Tabs: "“Malfermi en nova langeto” kaj {modifier}+klako sur ligilo ŝaltas al la nova langeto anstataŭ malfermi ĝin fone. Meza klako sur ligilo ankoraŭ malfermas ĝin fone."
     Close Window With Last Tab: Kiam malŝaltita, fermi la lastan langeton anstataŭe malfermas novan langeton, do la fenestro restas malfermita ĝis vi fermas ĝin.
     Remember Tab Navigation History: La reena kaj antaŭena navigada historio de ĉiu langeto estas konservata kaj restarigata kiam OpenTubeX restartas.
@@ -3082,14 +3085,14 @@ Tooltips:
     Video Volume Interval: "Kiom la laŭteco altiĝas aŭ malaltiĝas ĉiufoje kiam vi premas la sagoklavon supren aŭ malsupren aŭ rulumas por ŝanĝi ĝin."
     Rewind on Resume: "Saltas tiom da sekundoj malantaŭen kiam vi daŭrigas paŭzitan videon, por ke vi revidu la lastajn momentojn. Agordu al 0 por malŝalti."
     Minimum Pause Before Rewinding: "Malantaŭeniras nur kiam la video estis paŭzita almenaŭ tiom longe. Agordu al 0 por malantaŭeniri post ĉiu paŭzo."
-    Auto-select Translated Captions: Kiam ŝaltita, la apudskriba butono kaj la fulmoklavo C preferas aŭtomate tradukitan trakon en la preferata apudskriba lingvo, kiam la videaĵo ne provizas kongruan originalan trakon. Tradukitaj trakoj ĉiukaze restas haveblaj en la apudskriba menuo.
+    Auto-select Translated Captions: Kiam ŝaltita, ŝalto de apudskriboj preferas aŭtomate tradukitan trakon en la preferata apudskriba lingvo, kiam la videaĵo ne provizas kongruan originalan trakon. Tradukitaj trakoj ĉiukaze restas haveblaj en la apudskriba menuo.
     Use Quick Playback Speed Bar: Montras breton de rapidaj ludrapidoj en la ludilaj regiloj dekstre. Se permana konservado de ludrapido po kanalo estas ŝaltita, la breto ankaŭ enhavas la butonon por konservi la rapidon por la aktuala kanalo.
-    Multiply Seek Interval by Playback Rate: Kiam ŝaltita, saltintervaloj (sagoklavoj kaj J/L) estas multobligitaj per la aktuala ludrapido. Kiam malŝaltita, saltintervaloj restas konstantaj sendepende de la ludrapido.
+    Multiply Seek Interval by Playback Rate: Kiam ŝaltita, saltintervaloj estas multobligitaj per la aktuala ludrapido, do salti antaŭen aŭ malantaŭen kovras pli grandan parton de la videaĵo je pli altaj rapidoj. Kiam malŝaltita, ili restas samaj je ĉiu rapido.
     Show Playback Rate Adjusted Timestamp: Kiam ŝaltita kaj la ludrapido malsamas ol 1x, la ludilo montras tempindikojn alĝustigitajn laŭ ludrapido inter krampoj post la normala tempindiko.
     Use YouTube-style Shorts: Montras videaĵetojn en vertikala krado sur abonaj kaj kanalaj paĝoj kaj uzas ludilon de videaĵetoj laŭ stilo de YouTube.
     Loop Shorts: Kiam ŝaltita, videaĵetoj rekomenciĝas aŭtomate. Kiam malŝaltita, videaĵetoj haltas ĉe la fino kaj montras butonon por reludi.
     Autoplay Next Short: Kiam ŝaltita, la sekva videaĵeto en la fluo ludiĝas kiam unu finiĝas. La lasta videaĵeto, kaj videaĵeto kun malfermitaj komentoj aŭ alia panelo, anstataŭe sekvas Ripeti videaĵetojn.
-    Enable Video Zoom: Montras la zoman regilon en la agorda menuo de la ludilo kaj ŝaltas ĝiajn fulmoklavojn kaj panoramajn regilojn.
+    Enable Video Zoom: Montras la zoman regilon en la agorda menuo de la ludilo kaj ebligas zomi per pinĉado aŭ per fulmoklavoj, kaj poste panorami la zomitan videaĵon.
     Enable Seek History: Memoras de kie vi saltis en ĉiu videaĵo ĝis la aplikaĵo fermiĝas. Montras la liston de historio de saltoj en la agorda menuo de la ludilo kaj ŝaltas ĝiajn fulmoklavojn.
     Pause on Stream Recovery: Kiam la videofluo malsukcesas kaj la ludilo reŝargas ĝin aŭ ŝanĝas al alia formo aŭ motoro, paŭzigi la ludadon kaj teni la eraron supre de la ludilo ĝis vi fermas ĝin. Kiam malŝaltita, la ludado daŭras kaj la eraro aperas mallonge kiel sciigo.
     Pause When Muted: "Paŭzigas la videon kiam vi silentigas ĝin aŭ malaltigas ĝian laŭtecon ĝis 0, kaj daŭrigas ĝin kiam vi denove plialtigas la laŭtecon. Ĉe Android kaj iOS, tio validas ankaŭ por la aŭdvidaĵa laŭteco de la aparato."
@@ -3097,7 +3100,7 @@ Tooltips:
     Switch to Audio in Background: 'Ludas sonformatojn dum la aplikaĵo estas en la fono aŭ la ekrano estas malŝaltita, kio ŝparas datumojn kaj baterion. Bildo-en-bildo konservas la videon. La video revenas kiam vi denove malfermas la aplikaĵon. Postulas daŭrigi la ludadon kiam la ekrano estas ŝlosita.'
     Ignore Headphone Controls: 'Ignoras komandojn por ludi, paŭzi kaj salti el Bluetooth-aparatoj, dratitaj aŭdiloj kaj aŭdvidaj klavoj de klavaroj, por ke hazardaj frapetoj sur aŭdiloj ne interrompu la ludadon. La regiloj en la aplikaĵo kaj en la aŭdvida sciigo plu funkcias.'
     Voice-over Translation: "Sendas la identigilon, daŭron kaj elektitan lingvon de la videaĵo al la neoficiala voĉtraduka servo de Yandex kiam vi petas tradukon."
-    Hold to Speed Up: Tenu premita la spacoklavon aŭ la maldekstran musbutonon super la ludilo por provizore multobligi la aktualan ludrapidon per la elektita valoro.
+    Hold to Speed Up: Longe premu la ludilon, aŭ tenu premita la spacoklavon, por provizore multobligi la aktualan ludrapidon per la elektita valoro.
     Ambient Mode: Miksas la kolorojn de la videaĵo en la areon ĉirkaŭ la ludilo.
     Normalize Loudness: 'Mallaŭtigas videojn, kiuj estas pli laŭtaj ol la plimulto, por ke la laŭteco ne saltu inter videoj. Mallaŭtaj videoj konservas sian laŭtecon. Funkcias nur por videoj ŝargitaj per la Loka API.'
     Parallel Segment Loading: |
@@ -3110,7 +3113,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Uzi fizikan rotacion de la aparato por eniri kaj eliri el plenekrana reĝimo eĉ kiam la aŭtomata rotacio de Android estas malŝaltita.
     Keep Status Bar Hidden in Fullscreen: "Montri la statobreton nur kiam vi ŝovas de la ekranrando, kaj kaŝi ĝin denove post momento. Tuŝeti la ludilon ne plu montras ĝin."
     Ask Before Preloading Large Playlists: "Petas konfirmon antaŭ antaŭŝargi ĉiujn videaĵojn de ludlisto kun pli ol {count} videaĵoj."
-    Enable Timestamp Notes: "Aldonas ludilan butonon kaj la klavkombinon N, kiuj paŭzigas la videon kaj malfermas noton, kiu ligas al la nuna momento, kaj butonon Aldoni markon kaj la klavkombinon Shift+M, kiuj konservas la momenton sen paŭzigi, por ke vi povu aldoni noton poste. La paĝo Notoj kolektas viajn notojn laŭ video, kie vi povas redakti ilin, kopii ilin kiel Markdown, konservi ilin en dosiero aŭ, ĉe labortablo, aldoni ilin al Obsidian."
+    Enable Timestamp Notes: "Aldonas ludilan butonon, kiu paŭzigas la videon kaj malfermas noton, kiu ligas al la nuna momento, kaj butonon Aldoni markon, kiu konservas la momenton sen paŭzigi, por ke vi povu aldoni noton poste. Ambaŭ ankaŭ havas klavkombinojn. La paĝo Notoj kolektas viajn notojn laŭ video, kie vi povas redakti ilin, kopii ilin kiel Markdown, konservi ilin en dosiero aŭ, ĉe labortablo, aldoni ilin al Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Duoble tuŝetu per du fingroj la dekstran flankon de la video por salti al la sekva ĉapitro, aŭ la maldekstran flankon por reveni al la komenco de la nuna ĉapitro. Dum la unuaj 3 sekundoj de ĉapitro, la maldekstra flanko anstataŭe iras al la antaŭa ĉapitro, do ripetado paŝas malantaŭen tra la ĉapitroj."
     Auto Select Dubs: Kiam la originala sono de videaĵo estas en lingvo, kiun vi ne legas, ludiĝas ĝia dublaĵo en lingvo, kiun vi legas, se ĝi havas tian. Vi legas la lingvon de la aplikaĵo, la lingvon de enhavo kaj la lingvojn aldonitajn sub „Tradukado“. Vi ankoraŭ povas elekti alian aŭdiofluon en la ludilo.
   Download Settings:
@@ -3181,8 +3184,8 @@ Tooltips:
     Thumbnail Size: "Skalas bildetojn de videaĵoj en kradoj kaj listoj. Kradoj kun fiksa nombro de kolumnoj aŭ la aranĝo \"Plena larĝo\" anstataŭe plenigas ĉiun vicon, do tie ĝi ŝanĝas nur listajn bildetojn kaj videaĵetojn. Telefongrandaj fenestroj limigas kradajn bildetojn al 100%."
     Playlist Thumbnail Size: "Skalas bildetojn de videaĵoj sur ludlistaj paĝoj. Kradoj kun fiksa nombro de kolumnoj aŭ la aranĝo \"Plena larĝo\" anstataŭe plenigas ĉiun vicon, do tie ĝi ŝanĝas nur listajn bildetojn kaj videaĵetojn. Telefongrandaj fenestroj limigas kradajn bildetojn al 100%."
     Show Progress as Notification: Montras daŭran sciigon kun tuja progreso por fonaj operacioj, ekzemple aktualigoj de abonoj kaj elŝutoj de administrataj iloj, anstataŭ uzi la ĝeneralan progresbreton.
-    Always Show Scrollbars: Tenas la rulumbretojn ĉiam videblaj. Kiam malŝaltita, ili forvelkas baldaŭ post kiam vi ĉesas movi la muson kaj reaperas tuj kiam vi movas ĝin denove.
-    Scroll Speed: Ŝanĝas kiom malproksimen rulumas gestoj de musrado kaj tuŝplato.
+    Always Show Scrollbars: Tenas la rulumbretojn ĉiam videblaj. Kiam malŝaltita, ili forvelkas baldaŭ post kiam vi ĉesas rulumi aŭ movi la muson, kaj reaperas tuj kiam vi denove faras unu el ambaŭ.
+    Scroll Speed: Ŝanĝas kiom malproksimen rulumas gestoj de musrado kaj tuŝplato. Rulumado per tuŝekrano ne estas influata.
     Visible Search Suggestions: Difinas kiom da eroj de serĉa historio kaj proponoj la serĉobreto montras antaŭ ol ĝia listo rulumiĝas. La listo neniam etendiĝas preter la malsupro de la fenestro.
     Tab Width: Donas al ĉiu langeto en la horizontala langetobreto la saman larĝon. Aŭtomata grandigas ĉiun langeton laŭ ĝia titolo.
     Use Custom Title Bar: Anstataŭigas la sisteman titolbreton per la langetobreto, aŭ per la supra navigado kiam langetoj ne estas supre, por ŝpari vertikalan spacon. La fenestraj regiloj aperas en la angulo de tiu breto.
@@ -3191,7 +3194,7 @@ Tooltips:
     Modal Backdrop: "Agordas, kiel la aplikaĵo aspektas malantaŭ dialogoj kaj menuoj. Malklarigo povas esti malrapida en malpli potencaj aparatoj."
     Click Scrollbar Track to Scroll: "Klako sur rulumskalo ekster ĝia tenilo rulumas proksimume unu paĝon al la direkto de la klako. Dum ĉi tio estas ŝaltita, videbla rulumskalo kaptas klakojn celitajn al eroj sub ĝi. La rulumskalo de la langeta breto ĉiam funkcias tiel."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Konservi la butonon de DeArrow videbla ĉe videaĵoj, kies titolon aŭ bildeton anstataŭigis DeArrow, anstataŭ nur kiam la kursoro estas super ili.
+    Always Show DeArrow Badge: Konservi la butonon de DeArrow videbla ĉe videaĵoj, kies titolon aŭ bildeton anstataŭigis DeArrow, anstataŭ nur kiam la kursoro estas super ili. Ĉe tuŝekranoj ĝi ĉiam estas videbla.
   Twitch Account Settings:
     Sync Follows: "Tenas sinkronigitaj ambaŭdirekte la kanalojn, kiujn vi sekvas ĉi tie kaj ĉe Twitch. La unua sinkronigo nur aldonas ĉi tien la kanalojn, kiujn vi sekvas ĉe Twitch."
     Earn Channel Points: "Ĉiuminute raportas al Twitch la rektan elsendon, kiun vi spektas, krom en inkognitaj langetoj, por gajni kanalpoentojn, konservi spektoseriojn kaj preni bonusojn."

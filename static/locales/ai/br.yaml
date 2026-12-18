@@ -616,6 +616,7 @@ Settings:
     Open Profile List First:
       Label: Digeriñ roll ar profiloù da gentañ
       Description: Klikit gant ar bouton dehou war arlun ar profil pe pouezit warnañ ha dalc'hit da bouezañ evit digeriñ an arventennoù prim.
+      Touch Description: Pouezit ha dalc'hit war arlun ar profil evit digeriñ an arventennoù prim.
     Invidious Instance Username: 'Anv implijer an istañs'
     Invidious Instance Password: 'Ger-tremen an istañs'
     Data Saver Thumbnail Modes:
@@ -2163,6 +2164,7 @@ Tutorial:
     Description: E lañser ho profil e kavit an arventennoù prim, ar pellgargadennoù hag an holl arventennoù all. Klikit a-zehou warnañ evit cheñch profil.
     Touch Description: E lañser ho profil e kavit an arventennoù prim, ar pellgargadennoù hag an holl arventennoù all. Pouezit ha dalc’hit warnañ evit cheñch profil.
     Remote Description: E lañser ho profil e kavit an arventennoù prim, ar pellgargadennoù hag an holl arventennoù all. Pouezit ha dalc’hit warnañ evit cheñch profil.
+    Profile First Touch Description: Stokit arlun ar profil evit cheñch profil. Pouezit ha dalc'hit warnañ evit tizhout an arventennoù prim, ar pellgargadennoù hag an holl arventennoù.
   Platforms:
     Title: Peseurt savelennoù a implijit?
     Description: Ouzhpenn YouTube, e c'hall OpenTubeX klask ha heuliañ chadennoù war ar savelennoù-mañ. Diverkit ar re na implijit ket evit ma ne vint ket war hoc'h hent. Gallout a rit cheñch an dra-se en Arventennoù forzh pegoulz.
@@ -2951,7 +2953,7 @@ Tooltips:
     Built-in Streams: |
       Emgefreek a lenn al lodenn vrasañ eus ar videoioù dre arval visionOS YouTube, a grog buanoc'h hag a skor ar perzhded emgefreek. Ar froudoù war-eeun hag ar videoioù n'hall ket lenn a implij SABR.
       SABR hepken a implij atav arval web YouTube, a grog gorrekoc'h ha n'en deus perzhded emgefreek ebet.
-    Title Lines: "Berraat a ra titloù ar videoioù hag al listennoù lenn er rolloù hag er c'hrilhoù d'an niver a linennoù dibabet gant poentoù kendalc'h, evit kartennoù unvanoc'h. Lakait al logodenn war un titl evit e welet en e bezh."
+    Title Lines: "Berraat a ra titloù ar videoioù hag al listennoù lenn er rolloù hag er c'hrilhoù d'an niver a linennoù dibabet gant poentoù kendalc'h, evit kartennoù unvanoc'h. Lakait al logodenn war un titl, pe pouezit ha dalc'hit war ar video pe al listenn lenn war ur skramm stok, evit e welet en e bezh."
     Switch to New Tabs: "“Digeriñ en un ivinell nevez” ha {modifier}+klik war ul liamm a ya d’an ivinell nevez e-lec’h he digeriñ en drekleur. Ur c’hlik kreiz war ul liamm a zigor anezhañ en drekleur c’hoazh."
     Close Window With Last Tab: 'Pa vez lazhet, serriñ an ivinell ziwezhañ a zigor un ivinell nevez e-lec’h, ha chom a ra digor ar prenestr betek ma vo serret ganeoc’h.'
     Preferred Video Codec: |
@@ -2978,8 +2980,9 @@ Tooltips:
       Dibabit pezh a ra OpenTubeX pa loc'h.
       Kargañ an holl ivinelloù a assav diouzhtu pep ivinell enrollet, met ar videoioù ne vezont ket lennet ent emgefreek en ivinelloù en drekleur.
       Kargañ an ivinelloù a oa karget a-raok a adkarg an ivinelloù a oa karget pa oa bet serret OpenTubeX hag a zalc'h ar re all diskarget.
-      Kargañ an ivinell oberiant diwezhañ a assav an estez kent gant an ivinelloù all digor met diskarget; karget e vezont pa glikit warno.
-      Loc'hañ gant un estez goullo a laosk an ivinelloù enrollet a-gostez hag a zigor ur prenestr nevez.
+      Kargañ an ivinell oberiant diwezhañ a assav an estez kent gant an ivinelloù all digor met diskarget; karget e vezont pa zigorit anezho.
+      Kargañ ar bajenn degemer, lezel an ivinelloù all hep bezañ karget a zigor ho pajenn degemer hag a assav an ivinelloù all diskarget.
+      Loc'hañ gant un estez goullo a laosk an ivinelloù enrollet a-gostez ha ne zigor nemet ho pajenn degemer.
     Remember Tab Navigation History: "Enrollet ha graet e vez assav eus istor merdeiñ war-raok ha war-gil pep ivinell pa vez adloc'het OpenTubeX."
     Yattee Server: An istañs yattee-server a vez implijet gant OpenTubeX evit kargañ videoioù, chadennoù, rolloù videoioù ha disoc'hoù klask. Ne vez enrollet an anv implijer hag ar ger-tremen nemet war an trevnad-mañ.
     Proxy Videos Through Yattee Server: Treuzkas a ra ar gwazhioù video ha son dre ar servijer. Lezit an dra-se gweredekaet nemet ma implij ar servijer an hevelep kennask internet ha c'hwi, rak YouTube ne gas ar gwazhioù nemet d'ar chomlec'h en deus o goulennet. Ar skeudennoùigoù a vez karget war-eeun diouzh YouTube bepred.
@@ -3002,17 +3005,17 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Dalc’h a ra ar son o vont en-dro en drekleur ha reiñ a ra reolerezhioù media Android. Diweredekait evit lakaat war ehan pa ne vez ket mui gwelet an arload.'
     Switch to Audio in Background: 'Lenn a ra ar mentrezhoù son e-pad ma vez an arload en drekleur pe ma vez lazhet ar skramm, ar pezh a espern roadennoù hag ar batiri. Skeudenn-e-skeudenn a vir ar video. Distreiñ a ra ar video pa zigorit an arload en-dro. Ret eo kenderc’hel al lenn pa vez prennet ar skramm.'
     Ignore Headphone Controls: 'Ober a ra fae ouzh an urzhioù lenn, ehan ha lammat a zeu eus an trobarzhioù Bluetooth, ar selaouelloù orjalennek hag alc''hwezioù media ar c''hlavieroù, evit ma ne vo ket troc''het al lenn gant ur stokadenn dre fazi war ar selaouelloù. Kendalc''h a ra an arloadoù en arload hag er c''hemenn media da labourat.'
-    Auto-select Translated Captions: "Pa vez gweredekaet e tibab bouton an istitloù hag ar verradenn C ur roudenn troet ent emgefreek er yezh istitloù gwellañ-garet, ma ne bourchas ket ar video ur roudenn orin o klotañ. Chom a ra ar roudennoù troet hegerz e lañser an istitloù e pep degouezh."
+    Auto-select Translated Captions: "Pa vez gweredekaet, pa enaouit an istitloù e vez dibabet da gentañ ur roudenn troet ent emgefreek er yezh istitloù gwellañ-garet, ma ne bourchas ket ar video ur roudenn orin o klotañ. Chom a ra ar roudennoù troet hegerz e lañser an istitloù e pep degouezh."
     Use Quick Playback Speed Bar: "Diskouez ur varrenn prim evit an tizh lenn e reolerezhioù al lenner war an tu dehou. Ma vez gweredekaet enrollañ tizh lenn pep chadenn gant an dorn, enderc'hel a ra ar varrenn ivez ar bouton da enrollañ an tizh evit ar chadenn vremanel."
-    Multiply Seek Interval by Playback Rate: "Pa vez gweredekaet e vez lieskementet etrevezioù ar mont en-dro, gant ar birioù ha J/L, dre an tizh lenn bremanel. Pa vez diweredekaet e chom digemm an etrevezioù forzh an tizh lenn."
+    Multiply Seek Interval by Playback Rate: "Pa vez gweredekaet e vez lieskementet etrevezioù al lammat dre an tizh lenn bremanel, evit ma vefe lammet dreist ul lodenn vrasoc'h eus ar video war-raok pe war-gil gant tizhoù uheloc'h. Pa vez diweredekaet e chomont heñvel e pep tizh."
     Show Playback Rate Adjusted Timestamp: "Pa vez gweredekaet ha disheñvel an tizh lenn diouzh 1x, diskouez a ra al lenner mareoù reizhet diouzh an tizh lenn goude ar mare reizh."
     Use YouTube-style Shorts: "Diskouez ar videoioù berr (Shorts) en ur gael a-serzh war pajennoù ar c'houmanantoù hag ar chadennoù hag implijout al lenner videoioù berr doare YouTube."
     Loop Shorts: "Pa vez gweredekaet e adkrog ar videoioù berr (Shorts) ent emgefreek. Pa vez diweredekaet e paouezont en dibenn hag e tiskouezont ur bouton adlenn."
     Autoplay Next Short: Pa vez gweredekaet, e vez lennet ar video berr da-heul er gwazh pa echu unan. Ar video berr diwezhañ, hag ur video berr gant an evezhiadennoù pe ur banell all digor, a heuilh « Lenn ar videoioù berr (Shorts) en ur voul » kentoc’h.
-    Enable Video Zoom: "Diskouez ar reoler Zoum e lañser arventennoù al lenner ha gweredekaat e verradennoù klavier hag e reolerezhioù zilec'hiañ."
+    Enable Video Zoom: "Diskouez ar reoler Zoum e lañser arventennoù al lenner ha reiñ an tu deoc'h da zoumañ gant ur jestr daou viz pe gant berradennoù klavier, ha da zilec'hiañ ar video zoumet goude."
     Enable Seek History: Derc'hel a ra soñj eus al lec'hioù ma oac'h lammet diouto e pep video betek ma vez serret an arload. Diskouez a ra roll istor al lammoù e lañser arventennoù al lenner hag e weredeka e berradennoù klavier.
     Voice-over Translation: "Kas naoudi ar video, e badelezh hag ar yezh diuzet da wazerezh troidigezh ar vouezh anofisiel Yandex pa c'houlennit un droidigezh."
-    Hold to Speed Up: Dalc'hit ar varrenn esaouiñ pe bouton kleiz al logodenn war al lenner evit liesaat an tizh lenn bremanel gant an talvoud dibabet evit ur pennad.
+    Hold to Speed Up: Pouezit ha dalc'hit war al lenner, pe dalc'hit ar varrenn esaouiñ, evit liesaat an tizh lenn bremanel gant an talvoud dibabet evit ur pennad.
     Ambient Mode: "Meskañ livioù ar video gant an takad tro-dro d'al lenner."
     Parallel Segment Loading: |
       Niver a rannoù video ha son da gargañ war un dro a-raok al lenn.
@@ -3024,7 +3027,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Troit an trevnad evit mont e skramm leun hag er-maez anezhañ, zoken pa vez diweredekaet an troadur emgefreek en Android.
     Keep Status Bar Hidden in Fullscreen: "Diskouez ar varrenn-stad pa riklit eus bord ar skramm hepken, ha kuzhat anezhi en-dro goude ur pennadig. Stokañ al lenner ne ziskouez ket anezhi ken."
     Ask Before Preloading Large Playlists: "Goulenn a ra ur gadarnaat a-raok rakgargañ holl videoioù ur roll-lenn gant muioc’h eget {count} video."
-    Enable Timestamp Notes: "Ouzhpennañ a ra ur bouton el lenner hag ar verradenn N a ehan ar video hag a zigor un notenn gant ul liamm d'ar mare-mañ, ha ur bouton Ouzhpennañ ur merker hag ar verradenn Shift+M a enrol ar mare hep ehanañ, evit ma c'hallot ouzhpennañ un notenn diwezhatoc'h. Er bajenn Notennoù e vez strollet ho notennoù dre video; gallout a rit kemmañ anezho, eilañ anezho e Markdown, enrollañ anezho en ur restr pe, war an urzhiataer, ouzhpennañ anezho da Obsidian."
+    Enable Timestamp Notes: "Ouzhpennañ a ra ur bouton el lenner a ehan ar video hag a zigor un notenn gant ul liamm d'ar mare-mañ, hag ur bouton Ouzhpennañ ur merker a enrol ar mare hep ehanañ, evit ma c'hallot ouzhpennañ un notenn diwezhatoc'h. Berradennoù klavier a zo ivez evit an daou. Er bajenn Notennoù e vez strollet ho notennoù dre video; gallout a rit kemmañ anezho, eilañ anezho e Markdown, enrollañ anezho en ur restr pe, war an urzhiataer, ouzhpennañ anezho da Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Daou-stokit gant daou viz war tu dehou ar video evit mont d'ar chabistr da-heul, pe war an tu kleiz evit distreiñ da zeroù ar chabistr red. E-pad an 3 eilenn gentañ eus ur chabistr e ya an tu kleiz d'ar chabistr kent kentoc'h, neuze en ur adober e kilit a chabistr da chabistr."
     Auto Select Dubs: Pa vez son orin ur video en ur yezh na lennit ket, e vez lennet e advouezhiadur en ur yezh a lennit, ma'z eus unan. Lenn a rit yezh an arload, yezh an endalc'had hag ar yezhoù ouzhpennet dindan "Troidigezh". Gallout a rit dibab un ton aodio all el lenner c'hoazh.
   Download Settings:
@@ -3098,14 +3101,14 @@ Tooltips:
     Playlist Thumbnail Size: "Cheñch a ra ment skeudennigoù ar videoioù war pajennoù ar rolloù-videoioù. Ar c'haelioù gant un niver a bannoù start pe an aozadur Led klok a leugn pep linenn e-lec'h se, setu ne cheñch nemet skeudennigoù ar rolloù hag ar videoioù berr eno. Er prenestroù ment ur pellgomzer e vez bevennet skeudennigoù ar c'haelioù da 100%."
     UI Density: "Kemmañ a ra an esaouennoù er rolloù, el lañserioù, er varrenn gostez hag en Arventennoù."
     Show Progress as Notification: "Diskouez ur rebuad padus gant araokadur diouzhtu evit an oberoù en drekleur, evel adkargañ ar c'houmanantoù ha pellgargañ ostilhoù meret, e-lec'h implijout ar varrenn araokadur hollek."
-    Always Show Scrollbars: "Derc'hel ar barrennoù dibunañ gwelus bepred. Pa vez diweredekaet e steuziont nebeut goude ma paouezit da zilec'hiañ al logodenn hag e tistroont kerkent ha ma tilec'hiit anezhi en-dro."
-    Scroll Speed: "Kemmañ ar pellder dibunañ gant rod al logodenn ha jestroù rod ar c'horreenn-stok."
+    Always Show Scrollbars: "Derc'hel ar barrennoù dibunañ gwelus bepred. Pa vez diweredekaet e steuziont nebeut goude ma paouezit da zibunañ pe da zilec'hiañ al logodenn, hag e tistroont kerkent ha ma rit unan pe egile en-dro."
+    Scroll Speed: "Kemmañ ar pellder dibunañ gant rod al logodenn ha jestroù rod ar c'horreenn-stok. Ne vez ket cheñchet an dibunañ dre stok."
     Use Custom Title Bar: Erlec'hiañ a ra barrenn-ditl ar reizhiad gant barrenn an ivinelloù, pe gant ar merdeiñ uhel pa n'emañ ket an ivinelloù e krec'h, evit espern lec'h a-serzh. Boutonoù ar prenestr a zeu war wel e korn ar varrenn-se.
     Use Grid Player Menu: "Aozadur lañser arventennoù al lenner video evel ur gael karrelloù e-lec'h ur roll linennoù."
     Modal Backdrop: "Termeniñ a ra penaos e weler an arload a-dreñv ar boestoù-emziviz hag al lañserioù. Gorrek e c’hall bezañ an dispisaat war ar binvioù nebeutoc’h galloudek."
     Click Scrollbar Track to Scroll: "Klikañ war ur varrenn dibunañ er-maez eus he dorn a zibun war-dro ur bajenn war-du ar c'hlik. E-pad m'eo gweredekaet, ur varrenn dibunañ gwelus a dap ar c'hlikoù evit an elfennoù dindani. Barrenn dibunañ barrenn an ivinelloù a ya en doare-se bepred."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Lakaat afell DeArrow da chom gwelus war ar videoioù ma'z eo bet erlec'hiet o zitl pe o skeudennig gant DeArrow, e plas nemet pa dremen al logodenn warnañ.
+    Always Show DeArrow Badge: Lakaat afell DeArrow da chom gwelus war ar videoioù ma'z eo bet erlec'hiet o zitl pe o skeudennig gant DeArrow, e plas nemet pa dremen al logodenn warnañ. War ar skrammoù stok e chom gwelus bepred.
   Twitch Account Settings:
     Sync Follows: "Goubredañ a ra ar chadennoù a heuliit amañ ha war Twitch, en daou du. Ar goubredañ kentañ ne ra nemet ouzhpennañ amañ ar chadennoù a heuliit war Twitch."
     Earn Channel Points: "Lavarout a ra da Twitch bep munutenn ouzh peseurt lusk war-eeun e sellit, nemet en ivinelloù kuzh, evit gounit poentoù chadenn, mirout an heuliadoù ha kaout ar bonusoù."

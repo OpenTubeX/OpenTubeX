@@ -744,6 +744,7 @@ Settings:
     Open Profile List First:
       Label: Zuerst die Profilliste öffnen
       Description: Klicke mit der rechten Maustaste auf das Profilsymbol oder halte es gedrückt, um die Schnelleinstellungen zu öffnen.
+      Touch Description: Tippe lange auf das Profilsymbol, um die Schnelleinstellungen zu öffnen.
     Sections:
       Startup: Start
       Language and Region: Sprache und Region
@@ -3743,13 +3744,13 @@ Tooltips:
     Proxy Videos Through Yattee Server: "Leitet Video- und Audiostreams über den Server. Lass dies aktiviert, außer der Server nutzt deine Internetverbindung, denn YouTube liefert Streams nur an die Adresse aus, die sie angefordert hat. Vorschaubilder werden immer direkt von YouTube geladen."
     Enable Tabs: "Die aktuelle Seite bleibt geöffnet. Andere Tabs bleiben bis zum Neustart der App erhalten; aktiviere Tabs erneut, um sie wiederherzustellen."
     Data Saver Thumbnails: "Verwendet Vorschaubilder mit geringerer Auflösung, um den Datenverbrauch zu reduzieren."
-    Title Lines: Kürzt Video- und Playlist-Titel in Listen und Rastern mit Auslassungspunkten auf die gewählte Anzahl an Zeilen, damit Karten einheitlicher aussehen. Fahre mit dem Mauszeiger über einen Titel, um ihn vollständig zu sehen.
+    Title Lines: Kürzt Video- und Playlist-Titel in Listen und Rastern mit Auslassungspunkten auf die gewählte Anzahl an Zeilen, damit Karten einheitlicher aussehen. Fahre mit der Maus über einen Titel oder halte auf einem Touchscreen das Video oder die Playlist gedrückt, um ihn vollständig zu sehen.
     Ignore System Haptics Setting: Bei langem Drücken und Gesten vibrieren, auch wenn das haptische Feedback in den Android-Einstellungen ausgeschaltet ist.
     Share Menu Playlist: Der Playlist-Eintrag im Teilen-Menü des Systems speichert Videos in dieser Playlist.
     Use AI Translation Completions: Füllt Lücken in den von Menschen erstellten Übersetzungen mit KI-generiertem Text. Menschliche Übersetzungen haben immer Vorrang.
     Playback Engine: Legt fest, welche Engine die Videostreams ermittelt. yt-dlp muss verfügbar sein, wenn es ausgewählt ist.
     Thumbnail Preference: Alle Vorschaubilder in OpenTubeX werden verpixelt, versteckt oder durch ein Einzelbild aus dem Video ersetzt, anstatt das Standard-Vorschaubild anzuzeigen.
-    Thumbnail Previews: Bewege den Mauszeiger über ein Vorschaubild. Die Vorschau läuft ohne Ton und erscheint nicht im Wiedergabeverlauf.
+    Thumbnail Previews: Fahre mit der Maus über ein Vorschaubild, um eine Vorschau des Videos zu sehen. Die Vorschau läuft ohne Ton und erscheint nicht im Wiedergabeverlauf.
     Invidious Instance: Die Invidious-Instanz, mit der sich OpenTubeX für API-Aufrufe verbinden wird. Änderungen an dieser Einstellung gelten nur für das aktuelle Fenster, es sei denn, du legst diese Instanz als Standard fest.
     Invidious Instance Credentials: "Nur nötig, wenn die Instanz einen Benutzernamen und ein Passwort verlangt. Sie werden nur auf diesem Gerät gespeichert und nur an diese Instanz gesendet."
     Fallback to Non-Preferred Backend on Failure: Wenn deine bevorzugte API ein Problem hat, wird OpenTubeX automatisch versuchen, deine nicht-bevorzugte API als Ausweichmethode zu verwenden, wenn sie aktiviert ist.
@@ -3758,8 +3759,10 @@ Tooltips:
     Startup Behavior: |
       Wähle aus, was OpenTubeX beim Start tun soll.
       Alle Tabs laden stellt jeden gespeicherten Tab sofort wieder her, aber Videos in Hintergrund-Tabs werden nicht automatisch abgespielt.
-      Zuletzt aktiven Tab laden stellt die vorherige Sitzung wieder her; die anderen Tabs werden geöffnet, aber nicht geladen. Sie werden geladen, wenn du sie anklickst.
-      Mit leerer Sitzung starten überspringt die gespeicherten Tabs und öffnet ein frisches Fenster.
+      Zuvor geladene Tabs laden lädt die Tabs neu, die beim Beenden von OpenTubeX geladen waren, und lässt die anderen ungeladen.
+      Zuletzt aktiven Tab laden stellt die vorherige Sitzung wieder her; die anderen Tabs werden geöffnet, aber nicht geladen. Sie werden geladen, wenn du sie öffnest.
+      Startseite laden, andere Tabs ungeladen lassen öffnet deine Startseite und stellt die anderen Tabs ungeladen wieder her.
+      Mit leerer Sitzung starten überspringt die gespeicherten Tabs und öffnet nur deine Startseite.
     Region for Trending: Die Trendregion erlaubt es dir auszuwählen, aus welchem Land die Trends angezeigt werden sollen.
     External Link Handling: "Wähle das Standardverhalten, wenn ein Link angeklickt wird, der nicht in OpenTubeX geöffnet werden kann.\nStandardmäßig wird OpenTubeX den angeklickten Link in deinem Standardbrowser öffnen.\n"
     Platforms You Use: OpenTubeX bietet die Suche, Kanalseiten und das Folgen nur für die ausgewählten Plattformen an. Kanäle, denen du auf den anderen folgst, bleiben gespeichert und erscheinen wieder, sobald du ihre Plattform erneut auswählst. YouTube bleibt immer aktiviert.
@@ -3810,17 +3813,17 @@ Tooltips:
     Notify About Inactive Channels: "Benachrichtigt dich, wenn abonnierte Kanäle und Feeds so lange nichts veröffentlichen. Die Kanal-Liste lässt sich nach dem letzten Upload sortieren."
     Show Collaborations From Other Channels: Zeigt auch Videos, die abonnierte Kanäle zusammen mit einem anderen Kanal gemacht haben, der sie hochgeladen hat. YouTube listet diese nur auf der Startseite eines Kanals, daher prüft eine Video-Aktualisierung höchstens einige Kanäle, und neue Collabs können einen Tag oder länger brauchen, bis sie erscheinen. Nur die neuesten dort gezeigten Collabs werden gefunden, manche Kanäle zeigen keine, und ihre Veröffentlichungsdaten sind ungefähr. Mit der Invidious-API nicht verfügbar.
   Player Settings:
-    Enable Timestamp Notes: Fügt dem Player eine Schaltfläche und das Tastenkürzel N hinzu, die das Video pausieren und eine Notiz öffnen, die auf die aktuelle Stelle verlinkt, sowie eine Schaltfläche „Markierung hinzufügen“ und das Tastenkürzel Umschalt+M, die die Stelle ohne Pause speichern, damit du später eine Notiz ergänzen kannst. Die Seite „Notizen“ sammelt deine Notizen nach Video. Dort kannst du sie bearbeiten, als Markdown kopieren, in einer Datei speichern oder auf dem Desktop zu Obsidian hinzufügen.
-    Auto-select Translated Captions: Wenn aktiviert, bevorzugen die Untertitel-Schaltfläche und das Tastenkürzel C eine automatisch übersetzte Spur in der bevorzugten Untertitelsprache, wenn das Video keine passende Originalspur bereitstellt. Übersetzte Spuren bleiben in beiden Fällen im Untertitelmenü verfügbar.
+    Enable Timestamp Notes: Fügt dem Player eine Schaltfläche hinzu, die das Video pausiert und eine Notiz öffnet, die auf die aktuelle Stelle verlinkt, sowie eine Schaltfläche „Markierung hinzufügen“, die die Stelle ohne Pause speichert, damit du später eine Notiz ergänzen kannst. Für beide gibt es auch Tastenkürzel. Die Seite „Notizen“ sammelt deine Notizen nach Video. Dort kannst du sie bearbeiten, als Markdown kopieren, in einer Datei speichern oder auf dem Desktop zu Obsidian hinzufügen.
+    Auto-select Translated Captions: Wenn aktiviert, wird beim Einschalten der Untertitel eine automatisch übersetzte Spur in der bevorzugten Untertitelsprache bevorzugt, wenn das Video keine passende Originalspur bereitstellt. Übersetzte Spuren bleiben in beiden Fällen im Untertitelmenü verfügbar.
     Default Media Format: Lege die Formate fest, die bei der Wiedergabe eines Videos verwendet werden. DASH-Formate können höhere Auflösungen wiedergeben. Altformate sind auf maximal 360p beschränkt, verbrauchen aber weniger Bandbreite. Audioformate sind reine Audiostreams.
     Proxy Videos Through Invidious: Stellt eine Verbindung mit Invidious her, um Videos bereitzustellen, anstatt eine direkte Verbindung mit YouTube herzustellen.
     Use Quick Playback Speed Bar: Zeigt in den Player-Steuerelementen auf der rechten Seite eine schnelle Wiedergabegeschwindigkeitsleiste an. Wenn das manuelle Speichern der kanalbezogenen Wiedergabegeschwindigkeit aktiviert ist, enthält die Leiste außerdem die Schaltfläche, um die Geschwindigkeit für den aktuellen Kanal zu speichern.
     Scroll Playback Rate Over Video Player: Während sich der Cursor über dem Video befindet, halte {modifier} gedrückt und bewege das Mausrad vorwärts oder rückwärts, um die Abspielgeschwindigkeit zu steuern. Halte {modifier} gedrückt und klicke mit der linken Maustaste, um schnell zur Standard-Wiedergabegeschwindigkeit zurückzukehren (1x, sofern sie nicht in den Einstellungen geändert wurde).
     Skip by Scrolling Over Video Player: Verwende das Scrollrad, um durch das Video zu springen, MPV-Stil.
     Navigation Keys Follow Focus: Navigationstasten wie die Pfeiltasten steuern den Player, bis du außerhalb davon klickst, zum Beispiel in die Kommentare. Danach scrollen sie die Seite, bis du wieder auf den Player klickst.
-    Multiply Seek Interval by Playback Rate: Wenn aktiviert, werden Sprungintervalle (Pfeiltasten und J/L) mit der aktuellen Wiedergabegeschwindigkeit multipliziert. Wenn deaktiviert, bleiben die Sprungintervalle unabhängig von der Wiedergabegeschwindigkeit konstant.
+    Multiply Seek Interval by Playback Rate: Wenn aktiviert, werden Sprungintervalle mit der aktuellen Wiedergabegeschwindigkeit multipliziert, sodass du bei höherer Geschwindigkeit weiter vor- oder zurückspringst. Wenn deaktiviert, bleiben sie bei jeder Geschwindigkeit gleich.
     Show Playback Rate Adjusted Timestamp: Wenn aktiviert und die Wiedergabegeschwindigkeit nicht 1x ist, zeigt der Player nach der normalen Zeitanzeige zusätzliche angepasste Zeitstempel in Klammern an.
-    Hold to Speed Up: Halte die Leertaste oder die linke Maustaste über dem Player gedrückt, um die aktuelle Wiedergabegeschwindigkeit vorübergehend mit dem gewählten Wert zu multiplizieren.
+    Hold to Speed Up: Halte den Player oder die Leertaste gedrückt, um die aktuelle Wiedergabegeschwindigkeit vorübergehend mit dem gewählten Wert zu multiplizieren.
     Ambient Mode: Lässt die Farben des Videos in den Bereich um den Player ausstrahlen.
     Mono Audio: Spielt den linken und rechten Audiokanal auf beiden Ohren ab. Nutze dies, wenn der Ton eines Videos nur auf einer Seite deiner Kopfhörer zu hören ist.
     Normalize Loudness: Macht Videos leiser, die lauter als die meisten sind, damit die Lautstärke zwischen Videos nicht springt. Leise Videos behalten ihre Lautstärke. Funktioniert nur bei Videos, die mit der lokalen API geladen wurden.
@@ -3833,9 +3836,7 @@ Tooltips:
     Autoplay Next Short: >-
       Wenn aktiviert, wird nach dem Ende eines Shorts der nächste Short im Feed abgespielt. Für den letzten Short und Shorts
       mit geöffneten Kommentaren oder einem anderen Bereich gilt stattdessen „Shorts wiederholen“.
-    Enable Video Zoom: >-
-      Zeigt die Zoomsteuerung im Einstellungsmenü des Players an und aktiviert die zugehörigen Tastenkürzel und
-      Schwenksteuerungen.
+    Enable Video Zoom: Zeigt die Zoomsteuerung im Einstellungsmenü des Players an und lässt dich mit zwei Fingern oder mit Tastenkürzeln zoomen und das gezoomte Video anschließend verschieben.
     Double-Tap With Two Fingers to Skip Chapters: Tippe mit zwei Fingern doppelt auf die rechte Seite des Videos, um zum nächsten Kapitel zu springen, oder auf die linke Seite, um zum Anfang des aktuellen Kapitels zurückzukehren. In den ersten 3 Sekunden eines Kapitels springt die linke Seite stattdessen zum vorherigen Kapitel, sodass du durch Wiederholen kapitelweise zurückgehst.
     Enable Seek History: >-
       Merkt sich bis zum Schließen der App, von wo du in jedem Video weggesprungen bist. Zeigt den Sprungverlauf im
@@ -3921,7 +3922,7 @@ Tooltips:
   SponsorBlock Settings:
     UseDeArrowTitles: Videotitel durch von der Community eingereichte Titel von DeArrow ersetzen.
     UseDeArrowThumbnails: Video-Miniaturansichten durch Miniaturansichten von DeArrow ersetzen.
-    Always Show DeArrow Badge: Zeigt die DeArrow-Schaltfläche bei Videos, deren Titel oder Miniaturansicht DeArrow ersetzt hat, dauerhaft an statt nur, wenn du den Mauszeiger darüber bewegst.
+    Always Show DeArrow Badge: Zeigt die DeArrow-Schaltfläche bei Videos, deren Titel oder Miniaturansicht DeArrow ersetzt hat, dauerhaft an statt nur, wenn du den Mauszeiger darüber bewegst. Auf Touchscreens ist sie immer sichtbar.
   Theme Settings:
     Thumbnail Size: "Skaliert Vorschaubilder in Rastern und Listen. Raster mit fester Spaltenanzahl oder dem Layout „Volle Breite“ füllen stattdessen jede Zeile, dort ändert der Regler nur Listen-Vorschaubilder und Shorts. In Fenstern mit Smartphone-Größe sind Raster-Vorschaubilder auf 100 % begrenzt."
     Playlist Thumbnail Size: "Skaliert Vorschaubilder auf Playlist-Seiten. Raster mit fester Spaltenanzahl oder dem Layout „Volle Breite“ füllen stattdessen jede Zeile, dort ändert der Regler nur Listen-Vorschaubilder und Shorts. In Fenstern mit Smartphone-Größe sind Raster-Vorschaubilder auf 100 % begrenzt."
@@ -3933,14 +3934,12 @@ Tooltips:
       „Rückgängig“ anbieten. Fehler, Warnungen, eingerichtete Erinnerungen und Benachrichtigungen, die eine
       Entscheidung erfordern, etwa Update-Hinweise, werden weiterhin angezeigt. Der Fortschritt von Hintergrundvorgängen wie dem Aktualisieren von Abos erscheint im globalen
       Fortschrittsbalken statt als Benachrichtigung. Systembenachrichtigungen sind nicht betroffen.
-    Always Show Scrollbars: >-
-      Hält die Scrollbars immer sichtbar. Wenn deaktiviert, werden sie kurz nach dem Ende der Mausbewegung
-      ausgeblendet und bei der nächsten Bewegung wieder eingeblendet.
+    Always Show Scrollbars: Hält die Scrollbars immer sichtbar. Wenn deaktiviert, werden sie kurz nach dem Scrollen oder Bewegen der Maus ausgeblendet und beim nächsten Scrollen oder Bewegen wieder eingeblendet.
     Click Scrollbar Track to Scroll: >-
       Ein Klick auf eine Scrollbar neben ihrem Griff scrollt etwa eine Seite in diese Richtung. Solange diese Option aktiv
       ist, fängt eine sichtbare Scrollbar Klicks auf Elemente darunter ab. Die Scrollbar der Tableiste funktioniert
       immer so.
-    Scroll Speed: Ändert die Scrollweite von Mausrad- und Touchpad-Gesten.
+    Scroll Speed: Ändert die Scrollweite von Mausrad- und Touchpad-Gesten. Scrollen per Touch ist davon nicht betroffen.
     Visible Search Suggestions: Legt fest, wie viele Einträge aus dem Suchverlauf und Suchvorschläge die Suchleiste anzeigt, bevor ihre Liste scrollt. Die Liste reicht nie über den unteren Fensterrand hinaus.
     Tab Width: Gibt jedem Tab in der horizontalen Tableiste dieselbe Breite. Automatisch passt jeden Tab an seinen Titel an.
     Toggle Playback With Tab Icon: Ein Klick auf das Symbol eines Tabs mit laufendem oder pausiertem Video pausiert es oder setzt es fort, ohne zu diesem Tab zu wechseln.
@@ -4752,6 +4751,7 @@ Tutorial:
   Profile Menu:
     Gamepad Description: Wenn das Profilsymbol ausgewählt ist, drücke {profiles}, um das Profil zu wechseln, oder {settings} für die Schnelleinstellungen, Downloads und alle weiteren Einstellungen.
     Profile First Description: Wähle das Profilsymbol aus, um das Profil zu wechseln. Klicke mit der rechten Maustaste darauf oder halte es gedrückt, um zu den Schnelleinstellungen, Downloads und allen weiteren Einstellungen zu gelangen.
+    Profile First Touch Description: Tippe auf das Profilsymbol, um das Profil zu wechseln. Tippe lange darauf, um zu den Schnelleinstellungen, Downloads und allen weiteren Einstellungen zu gelangen.
     Title: Einstellungen und Profile
     Description: In deinem Profilmenü findest du Schnelleinstellungen, Downloads und alle weiteren Einstellungen. Mit einem Rechtsklick darauf wechselst du das Profil.
     Touch Description: In deinem Profilmenü findest du Schnelleinstellungen, Downloads und alle weiteren Einstellungen. Tippe lange darauf, um das Profil zu wechseln.

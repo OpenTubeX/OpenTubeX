@@ -1131,6 +1131,7 @@ Settings:
     Open Profile List First:
       Label: Open the profile list first
       Description: Right-click or press and hold the profile icon to open quick settings.
+      Touch Description: Tap and hold the profile icon to open quick settings.
     Sections:
       Startup: Startup
       Language and Region: "Language and region"
@@ -3005,6 +3006,7 @@ Tutorial:
   Profile Menu:
     Gamepad Description: On the profile icon, press {profiles} to switch profiles or {settings} for quick settings, downloads, and all settings.
     Profile First Description: Select the profile icon to switch profiles. Right-click or press and hold it for quick settings, downloads and all settings.
+    Profile First Touch Description: Tap the profile icon to switch profiles. Tap and hold it for quick settings, downloads and all settings.
     Title: Settings and profiles
     Description: Your profile menu holds quick settings, downloads, and all other settings. Right-click it to switch profiles.
     Touch Description: Your profile menu holds quick settings, downloads, and all other settings. Tap and hold it to switch profiles.
@@ -4151,7 +4153,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: "Relays video and audio streams through the server. Leave this on unless the server shares your internet connection, because YouTube only serves streams to the address that requested them. Thumbnails always load directly from YouTube."
     Enable Tabs: "Keeps the current page open. Other tabs are kept until the app restarts; enable tabs again to restore them."
     Data Saver Thumbnails: "Use lower-resolution thumbnails to reduce data usage."
-    Title Lines: Shortens video and playlist titles in lists and grids to the chosen number of lines with an ellipsis, for more uniform cards. Hover over a title to see it in full.
+    Title Lines: Shortens video and playlist titles in lists and grids to the chosen number of lines with an ellipsis, for more uniform cards. Hover over a title with a mouse, or press and hold the video or playlist on a touch screen, to see it in full.
     Ignore System Haptics Setting: Vibrate on long presses and gestures even when touch feedback is turned off in Android's settings.
     Share Menu Playlist: The playlist entry of the system share menu saves videos to this playlist.
     Use AI Translation Completions: Fill gaps in human translations with AI-generated text. Human translations always take priority.
@@ -4177,13 +4179,14 @@ Tooltips:
       respond.
     Thumbnail Preference: All thumbnails throughout OpenTubeX will be replaced with
       a frame of the video, blurred or hidden instead of the default thumbnail.
-    Thumbnail Previews: Hover over a thumbnail to preview the video. Previews play muted and stay out of your watch history.
+    Thumbnail Previews: Hover over a thumbnail with a mouse to preview the video. Previews play muted and stay out of your watch history.
     Startup Behavior: |
       Choose what OpenTubeX does when it starts.
       Load all tabs restores every saved tab immediately, but background tabs will not autoplay videos.
       Load previously loaded tabs reloads the tabs that were loaded when OpenTubeX closed and keeps the others unloaded.
-      Load last active tab restores the previous session with the other tabs opened but unloaded; they load when you click them.
-      Start with an empty session skips the saved tabs and opens a fresh window.
+      Load last active tab restores the previous session with the other tabs opened but unloaded; they load when you open them.
+      Load landing page, keep other tabs unloaded opens your landing page and restores the other tabs unloaded.
+      Start with an empty session skips the saved tabs and opens only your landing page.
     Invidious Instance: The Invidious instance that OpenTubeX will connect to for API
       calls. Changes to this setting apply only to the current window unless you set
       this instance as the default.
@@ -4207,8 +4210,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Script file path to run when an IP block is detected. OpenTubeX waits for it to finish, then reloads the video. If fallback is enabled, it runs only when fallback also fails.
   Player Settings:
-    Enable Timestamp Notes: Adds a player button and the N shortcut that pause the video and open a note linking to the current moment, and an Add Marker button and Shift+M shortcut that save the moment without pausing, so you can add a note later. The Notes page collects your notes by video, where you can edit them, copy them as Markdown, save them to a file or, on desktop, add them to Obsidian.
-    Auto-select Translated Captions: When enabled, the captions button and C shortcut prefer an automatically translated track in the preferred caption language when the video does not provide a matching original track. Translated tracks stay available in the captions menu either way.
+    Enable Timestamp Notes: Adds a player button that pauses the video and opens a note linking to the current moment, and an Add Marker button that saves the moment without pausing, so you can add a note later. Both also have keyboard shortcuts. The Notes page collects your notes by video, where you can edit them, copy them as Markdown, save them to a file or, on desktop, add them to Obsidian.
+    Auto-select Translated Captions: When enabled, turning on captions prefers an automatically translated track in the preferred caption language when the video does not provide a matching original track. Translated tracks stay available in the captions menu either way.
     Proxy Videos Through Invidious: Will connect to Invidious to serve videos instead
       of making a direct connection to YouTube.
     Default Media Format: Set the formats used when a video plays. DASH formats can
@@ -4221,12 +4224,12 @@ Tooltips:
       playback rate (1x unless it has been changed in the settings).
     Skip by Scrolling Over Video Player: Use the scroll wheel to skip through the video, MPV style.
     Navigation Keys Follow Focus: Navigation keys, such as the arrow keys, control the player until you click outside it, for example in the comments. Then they scroll the page until you click the player again.
-    Multiply Seek Interval by Playback Rate: When enabled, seek intervals (arrow keys and J/L) are multiplied by the current playback rate. When disabled, seek intervals remain constant regardless of playback rate.
+    Multiply Seek Interval by Playback Rate: When enabled, skip intervals are multiplied by the current playback rate, so skipping forward or back covers more of the video at higher speeds. When disabled, they stay the same at every speed.
     Show Playback Rate Adjusted Timestamp: When enabled and playback speed differs from 1x, the player shows playback-rate-adjusted timestamps in parentheses after the normal timestamp display.
     Use YouTube-style Shorts: Displays Shorts in a portrait grid on subscription and channel pages and uses the YouTube-style Shorts player.
     Loop Shorts: When enabled, Shorts restart automatically. When disabled, Shorts stop at the end and show a replay button.
     Autoplay Next Short: When enabled, the next Short in the feed plays when one ends. The last Short, and a Short with comments or another panel open, follow Loop Shorts instead.
-    Enable Video Zoom: Shows the Zoom control in the player's settings menu and enables its keyboard shortcuts and panning controls.
+    Enable Video Zoom: Shows the Zoom control in the player's settings menu and lets you zoom by pinching or with keyboard shortcuts, then pan the zoomed video.
     Double-Tap With Two Fingers to Skip Chapters: Double-tap the right side of the video with two fingers to skip to the next chapter, or the left side to return to the start of the current chapter. In the first 3 seconds of a chapter, the left side goes to the previous chapter instead, so repeating it steps back through the chapters.
     Enable Seek History: Remembers where you jumped from in each video until the app closes. Shows the Seek history list in the player's settings menu and enables its keyboard shortcuts.
     Pause on Stream Recovery: "When the video stream fails and the player reloads it or switches to another format or engine, pause playback and keep the error at the top of the player until you dismiss it. When disabled, playback continues and the error appears briefly as a notification."
@@ -4238,7 +4241,7 @@ Tooltips:
     Switch to Audio in Background: Plays audio formats while the app is in the background or the screen is off, which saves data and battery. Picture-in-Picture keeps the video. The video returns when you open the app again. Requires continuing playback when the screen is locked.
     Ignore Headphone Controls: Ignores play, pause, and skip commands from Bluetooth devices, wired headphones, and keyboard media keys, so accidental earbud taps don't interrupt playback. Controls in the app and in the media notification keep working.
     Voice-over Translation: "Sends the video ID, duration, and chosen language to the unofficial Yandex voice-over service when you request a translation."
-    Hold to Speed Up: Hold the Spacebar or left mouse button over the player to temporarily multiply the current playback speed by the selected amount.
+    Hold to Speed Up: Press and hold the player, or hold the Spacebar, to temporarily multiply the current playback speed by the selected amount.
     Ambient Mode: Blends the video's colors into the area around the player.
     Normalize Loudness: Turns down videos that are louder than most, so the volume doesn't jump between videos. Quiet videos keep their volume. Only works for videos loaded with the Local API.
     Auto Select Dubs: When a video's original audio is in a language you don't read, play its dub in one you do, if it has one. You read the app and content languages and the languages added under Translation. You can still pick another audio track in the player.
@@ -4345,9 +4348,9 @@ Tooltips:
     Playlist Thumbnail Size: "Scales video thumbnails on playlist pages. Grids with a fixed column count or the Full width layout fill each row instead, so there it only changes list thumbnails and Shorts. Phone-sized windows limit grid thumbnails to 100%."
     Show Progress as Notification: Shows a persistent notification with live progress for background operations, such as subscription refreshes and managed tool downloads, instead of using the global progress bar.
     Only Show Important Notifications: Hides in-app notifications that only confirm an action or report a status, including ones that offer Undo. Errors, warnings, reminders you set up, and notifications that ask for a decision, such as update prompts, still appear. Background progress, such as subscription refreshes, shows in the global progress bar instead of a notification. System notifications are not affected.
-    Always Show Scrollbars: Keeps the scrollbars visible at all times. When disabled, they fade out shortly after you stop moving the mouse and reappear as soon as you move it again.
+    Always Show Scrollbars: Keeps the scrollbars visible at all times. When disabled, they fade out shortly after you stop scrolling or moving the mouse, and reappear as soon as you do either again.
     Click Scrollbar Track to Scroll: Clicking a scrollbar outside its handle scrolls about one page toward the click. While this is on, a visible scrollbar catches clicks meant for items under it. The tab bar's scrollbar always works this way.
-    Scroll Speed: Changes how far mouse-wheel and touchpad wheel gestures scroll.
+    Scroll Speed: Changes how far mouse-wheel and touchpad wheel gestures scroll. Touch scrolling is not affected.
     Visible Search Suggestions: Sets how many search history entries and suggestions the search bar shows before its list scrolls. The list never extends past the bottom of the window.
     Tab Width: Gives every tab in the horizontal tab bar the same width. Auto sizes each tab to its title.
     Toggle Playback With Tab Icon: Clicking the icon of a tab with a playing or paused video pauses or resumes it without switching to that tab.
@@ -4363,7 +4366,7 @@ Tooltips:
   SponsorBlock Settings:
     UseDeArrowTitles: Replace video titles with user-submitted titles from DeArrow.
     UseDeArrowThumbnails: Replace video thumbnails with thumbnails from DeArrow.
-    Always Show DeArrow Badge: Keep the DeArrow button visible on videos whose title or thumbnail DeArrow replaced, instead of only on hover.
+    Always Show DeArrow Badge: Keep the DeArrow button visible on videos whose title or thumbnail DeArrow replaced, instead of only on hover. On touch screens, it is always visible.
 
 # Toast Messages
 Local API Error (Click to copy): Local API Error (Click to copy)

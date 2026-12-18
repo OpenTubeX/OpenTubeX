@@ -733,6 +733,7 @@ Settings:
     Open Profile List First:
       Label: Najprej odpri seznam profilov
       Description: Za odpiranje hitrih nastavitev z desno tipko miške kliknite ikono profila ali jo pridržite.
+      Touch Description: Za odpiranje hitrih nastavitev pridržite ikono profila.
     Invidious Instance Username: 'Uporabniško ime primerka'
     Invidious Instance Password: 'Geslo primerka'
     Data Saver Thumbnail Modes:
@@ -2483,6 +2484,7 @@ Tutorial:
     Description: Meni profila vsebuje hitre nastavitve, prenose in vse druge nastavitve. Z desno tipko kliknite nanj, da zamenjate profil.
     Touch Description: Meni profila vsebuje hitre nastavitve, prenose in vse druge nastavitve. Pridržite ga, da zamenjate profil.
     Remote Description: Meni profila vsebuje hitre nastavitve, prenose in vse druge nastavitve. Pridržite ga, da zamenjate profil.
+    Profile First Touch Description: Za preklop profila tapnite ikono profila. Pridržite jo za dostop do hitrih nastavitev, prenosov in vseh nastavitev.
   Platforms:
     Title: Katere platforme uporabljate?
     Description: Poleg YouTuba lahko OpenTubeX išče in sledi kanalom na teh platformah. Odznačite tiste, ki jih ne uporabljate, da vas ne bodo motile. To lahko kadar koli spremenite v Nastavitvah.
@@ -3432,7 +3434,7 @@ Tooltips:
     Built-in Streams: |
       Samodejni način predvaja večino videoposnetkov prek YouTubovega odjemalca visionOS, ki se zažene hitreje in podpira samodejno kakovost. Prenosi v živo in videoposnetki, ki jih ne more predvajati, uporabljajo SABR.
       Samo SABR vedno uporablja YouTubov spletni odjemalec, ki se zažene počasneje in nima samodejne kakovosti.
-    Title Lines: "Skrajša naslove videoposnetkov in seznamov predvajanja na seznamih in v mrežah na izbrano število vrstic s tropičjem, za enotnejše kartice. Premaknite kazalec nad naslov, da ga vidite v celoti."
+    Title Lines: "Skrajša naslove videoposnetkov in seznamov predvajanja na seznamih in v mrežah na izbrano število vrstic s tropičjem, za enotnejše kartice. Če želite naslov videti v celoti, premaknite kazalec miške nadenj ali na zaslonu na dotik pridržite videoposnetek oziroma seznam predvajanja."
     Switch to New Tabs: "»Odpri v novem zavihku« in {modifier}+klik na povezavo preklopita na novi zavihek, namesto da bi ga odprla v ozadju. Klik s srednjim gumbom na povezavo jo še vedno odpre v ozadju."
     Close Window With Last Tab: 'Ko je izklopljeno, zaprtje zadnjega zavihka namesto tega odpre nov zavihek, zato okno ostane odprto, dokler ga ne zaprete.'
     Preferred Video Codec: |
@@ -3456,13 +3458,14 @@ Tooltips:
       vpliva na zanesljivost aplikacije.
     Fallback to Non-Preferred Backend on Failure: Če ima prednostni API težavo, bo OpenTubeX ob vklopljeni možnosti samodejno poskusil uporabiti neprednostni API kot nadomestni način.
     Thumbnail Preference: Vse sličice v aplikaciji OpenTubeX bodo namesto privzete sličice zamenjane s sličico iz videoposnetka, zamegljene ali skrite.
-    Thumbnail Previews: Premaknite kazalec na sličico za predogled videoposnetka. Predogledi so brez zvoka in se ne dodajo v zgodovino ogledov.
+    Thumbnail Previews: Premaknite kazalec miške na sličico za predogled videoposnetka. Predogledi so brez zvoka in se ne dodajo v zgodovino ogledov.
     Startup Behavior: |
       Izberite, kaj OpenTubeX naredi ob zagonu.
       Možnost »Naloži vse zavihke« takoj obnovi vse shranjene zavihke, vendar se videoposnetki v zavihkih v ozadju ne začnejo samodejno predvajati.
       Možnost »Naloži prej naložene zavihke« znova naloži zavihke, ki so bili naloženi ob zaprtju aplikacije OpenTubeX, druge pa pusti razbremenjene.
-      Možnost »Naloži zadnji dejavni zavihek« obnovi prejšnjo sejo z drugimi odprtimi, vendar razbremenjenimi zavihki; naložijo se, ko jih kliknete.
-      Možnost »Začni s prazno sejo« preskoči shranjene zavihke in odpre novo okno.
+      Možnost »Naloži zadnji dejavni zavihek« obnovi prejšnjo sejo z drugimi odprtimi, vendar razbremenjenimi zavihki; naložijo se, ko jih odprete.
+      Možnost »Naloži začetno stran, druge zavihke pusti nenaložene« odpre vašo začetno stran in druge zavihke obnovi nenaložene.
+      Možnost »Začni s prazno sejo« preskoči shranjene zavihke in odpre samo vašo začetno stran.
     Invidious Instance: Primerek Invidious, s katerim se bo OpenTubeX povezal za klice API. Spremembe te nastavitve veljajo samo za trenutno okno, razen če ta primerek nastavite kot privzetega.
     Region for Trending: Območje priljubljenih vsebin omogoča izbiro države, katere priljubljene videoposnetke želite prikazati.
     External Link Handling: |
@@ -3491,20 +3494,20 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Nadaljuje predvajanje zvoka v ozadju in omogoča predstavnostne kontrolnike Android. Izklopite, da se predvajanje začasno ustavi, ko aplikacija ni več vidna.'
     Switch to Audio in Background: 'Predvaja zvočne formate, ko aplikacija teče v ozadju ali je zaslon izklopljen, kar varčuje s podatki in baterijo. Slika v sliki ohrani videoposnetek. Videoposnetek se vrne, ko znova odprete aplikacijo. Zahteva nadaljevanje predvajanja pri zaklenjenem zaslonu.'
     Ignore Headphone Controls: 'Prezre ukaze za predvajanje, premor in preskok iz naprav Bluetooth, žičnih slušalk in predstavnostnih tipk na tipkovnicah, da nenamerni dotiki slušalk ne prekinejo predvajanja. Kontrolniki v aplikaciji in v obvestilu o predstavnosti še naprej delujejo.'
-    Auto-select Translated Captions: Ko je možnost omogočena in videoposnetek nima ustrezne izvirne sledi, imata gumb za podnapise in bližnjica C prednostno samodejno prevedeno sled v prednostnem jeziku podnapisov. Prevedene sledi so v vsakem primeru na voljo v meniju podnapisov.
+    Auto-select Translated Captions: Ko je možnost omogočena in videoposnetek nima ustrezne izvirne sledi, ima ob vklopu podnapisov prednost samodejno prevedena sled v prednostnem jeziku podnapisov. Prevedene sledi so v vsakem primeru na voljo v meniju podnapisov.
     Proxy Videos Through Invidious: Za posredovanje videoposnetkov se poveže z Invidiousom namesto neposredno z YouTubom.
     Default Media Format: Nastavite oblike zapisa za predvajanje videoposnetkov. Oblike DASH omogočajo višjo kakovost. Starejše oblike so omejene na največ 360p, vendar porabijo manj pasovne širine. Zvočne oblike vsebujejo le zvočni pretok.
     Use Quick Playback Speed Bar: Na desni strani kontrolnikov predvajalnika prikaže vrstico za hitro spreminjanje hitrosti predvajanja. Če je omogočeno ročno shranjevanje hitrosti predvajanja za posamezne kanale, vrstica vsebuje tudi gumb za shranjevanje hitrosti trenutnega kanala.
     Scroll Playback Rate Over Video Player: Ko je kazalec nad videoposnetkom, pridržite tipko {modifier} in zavrtite miškin kolešček naprej ali nazaj, da spremenite hitrost predvajanja. Za hitro vrnitev na privzeto hitrost predvajanja pridržite tipko {modifier} in kliknite levi miškin gumb (1x, razen če je bila hitrost spremenjena v nastavitvah).
-    Multiply Seek Interval by Playback Rate: Ko je možnost omogočena, se presledki preskakovanja (smerne tipke in J/L) pomnožijo s trenutno hitrostjo predvajanja. Ko je onemogočena, ostanejo enaki ne glede na hitrost predvajanja.
+    Multiply Seek Interval by Playback Rate: Ko je možnost omogočena, se presledki preskakovanja pomnožijo s trenutno hitrostjo predvajanja, zato pri višjih hitrostih preskok naprej ali nazaj zajame večji del videoposnetka. Ko je onemogočena, ostanejo enaki pri vseh hitrostih.
     Show Playback Rate Adjusted Timestamp: Ko je možnost omogočena in hitrost predvajanja ni 1x, predvajalnik za običajnim prikazom časovnega žiga v oklepaju prikaže časovni žig, prilagojen hitrosti predvajanja.
     Use YouTube-style Shorts: Videoposnetke Shorts prikaže v pokončni mreži na straneh naročnin in kanalov ter uporabi predvajalnik Shorts v slogu YouTuba.
     Loop Shorts: Ko je možnost omogočena, se videoposnetki Shorts samodejno začnejo znova. Ko je onemogočena, se na koncu ustavijo in prikažejo gumb za ponovno predvajanje.
     Autoplay Next Short: Ko je omogočeno, se ob koncu videoposnetka Shorts predvaja naslednji v viru. Zadnji videoposnetek Shorts ter videoposnetek Shorts z odprtimi komentarji ali drugo ploščo namesto tega upoštevata nastavitev Ponavljaj videoposnetke Shorts.
-    Enable Video Zoom: V meniju nastavitev predvajalnika prikaže kontrolnik za povečavo ter omogoči njegove bližnjice na tipkovnici in kontrolnike za pomikanje.
+    Enable Video Zoom: V meniju nastavitev predvajalnika prikaže kontrolnik za povečavo in omogoči povečavo z razmikanjem prstov ali z bližnjicami na tipkovnici ter nato pomikanje po povečanem videoposnetku.
     Enable Seek History: Do zaprtja aplikacije si zapomni, od kod ste skočili v vsakem videoposnetku. Prikaže seznam zgodovine skokov v meniju nastavitev predvajalnika in omogoči njene bližnjice na tipkovnici.
     Voice-over Translation: "Ob zahtevi za prevod pošlje ID videoposnetka, trajanje in izbrani jezik neuradni Yandexovi storitvi za glasovni prevod."
-    Hold to Speed Up: Pridržite preslednico ali levi miškin gumb nad predvajalnikom, da začasno pomnožite trenutno hitrost predvajanja z izbrano vrednostjo.
+    Hold to Speed Up: Pritisnite in pridržite predvajalnik ali pridržite preslednico, da začasno pomnožite trenutno hitrost predvajanja z izbrano vrednostjo.
     Ambient Mode: Barve videoposnetka prelije v območje okoli predvajalnika.
     Parallel Segment Loading: |
       Koliko video- in zvočnih segmentov naj se hkrati naloži vnaprej pred predvajanjem.
@@ -3516,7 +3519,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Fizično obrnite napravo za vstop in izstop iz celotnega zaslona, tudi ko je samodejno vrtenje v Androidu izklopljeno.
     Keep Status Bar Hidden in Fullscreen: "Pokaži vrstico stanja samo, ko podrsate z roba zaslona, in jo čez trenutek znova skrij. Dotik predvajalnika je ne prikaže več."
     Ask Before Preloading Large Playlists: "Pred prednalaganjem vseh videoposnetkov s seznama predvajanja z več kot {count} videoposnetki zahteva potrditev."
-    Enable Timestamp Notes: 'V predvajalnik doda gumb in bližnjico N, ki zaustavita videoposnetek in odpreta opombo s povezavo do trenutnega trenutka, ter gumb Dodaj zaznamek in bližnjico Shift+M, ki shranita trenutek brez zaustavitve, da lahko opombo dodate pozneje. Stran Opombe zbira vaše opombe po videoposnetkih, kjer jih lahko urejate, kopirate kot Markdown, shranite v datoteko ali na računalniku dodate v Obsidian.'
+    Enable Timestamp Notes: 'V predvajalnik doda gumb, ki zaustavi videoposnetek in odpre opombo s povezavo do trenutnega trenutka, ter gumb Dodaj zaznamek, ki shrani trenutek brez zaustavitve, da lahko opombo dodate pozneje. Oba imata tudi bližnjice na tipkovnici. Stran Opombe zbira vaše opombe po videoposnetkih, kjer jih lahko urejate, kopirate kot Markdown, shranite v datoteko ali na računalniku dodate v Obsidian.'
     Double-Tap With Two Fingers to Skip Chapters: "Z dvema prstoma se dvakrat dotaknite desne strani videoposnetka, da skočite na naslednje poglavje, ali leve strani, da se vrnete na začetek trenutnega poglavja. V prvih 3 sekundah poglavja vas leva stran namesto tega premakne na prejšnje poglavje, zato se s ponavljanjem pomikate nazaj po poglavjih."
     Auto Select Dubs: Ko je izvirni zvok videoposnetka v jeziku, ki ga ne razumete, predvaja njegovo sinhronizacijo v jeziku, ki ga razumete, če obstaja. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. V predvajalniku lahko še vedno izberete drug zvočni posnetek.
   External Player Settings:
@@ -3601,8 +3604,8 @@ Tooltips:
     Playlist Thumbnail Size: "Spremeni velikost sličic videoposnetkov na straneh seznamov predvajanja. Mreže s fiksnim številom stolpcev ali postavitev Polna širina namesto tega zapolnijo vsako vrstico, zato tam spremeni le sličice seznamov in Shorts. V oknih velikosti telefona so sličice mreže omejene na 100 %."
     UI Density: "Spremeni razmike na seznamih, v menijih, stranski vrstici in nastavitvah."
     Show Progress as Notification: Namesto splošne vrstice napredka prikaže trajno obvestilo s sprotnim napredkom opravil v ozadju, kot sta osveževanje naročnin in prenos upravljanih orodij.
-    Always Show Scrollbars: Drsniki so vedno vidni. Če je ta možnost onemogočena, izginejo kmalu po tem, ko nehate premikati miško, in se znova prikažejo, ko jo premaknete.
-    Scroll Speed: Spremeni razdaljo pomikanja z gibi kolesca miške in sledilne ploščice.
+    Always Show Scrollbars: Drsniki so vedno vidni. Če je ta možnost onemogočena, izginejo kmalu po tem, ko se nehate pomikati ali premikati miško, in se znova prikažejo, ko storite eno ali drugo.
+    Scroll Speed: Spremeni razdaljo pomikanja z gibi kolesca miške in sledilne ploščice. Na pomikanje z dotikom ne vpliva.
     Use Custom Title Bar: Sistemsko naslovno vrstico nadomesti z vrstico z zavihki ali z zgornjo navigacijo, kadar zavihki niso na vrhu, da prihrani navpični prostor. Gumbi za upravljanje okna se prikažejo v kotu te vrstice.
     Use Grid Player Menu: Meni z nastavitvami predvajalnika videoposnetkov je razporejen v mrežo ploščic namesto v seznam vrstic.
     Modal Backdrop: "Določa, kako je videti aplikacija za pogovornimi okni in meniji. Zabrisanje je lahko na manj zmogljivih napravah počasno."
@@ -3613,7 +3616,7 @@ Tooltips:
   SponsorBlock Settings:
     UseDeArrowTitles: Naslove videoposnetkov zamenja z naslovi, ki so jih uporabniki poslali v DeArrow.
     UseDeArrowThumbnails: Sličice videoposnetkov zamenja s sličicami iz DeArrow.
-    Always Show DeArrow Badge: Ohrani gumb DeArrow viden pri videoposnetkih, katerih naslov ali sličico je zamenjal DeArrow, namesto samo ob premiku miške nanje.
+    Always Show DeArrow Badge: Ohrani gumb DeArrow viden pri videoposnetkih, katerih naslov ali sličico je zamenjal DeArrow, namesto samo ob premiku miške nanje. Na zaslonih na dotik je vedno viden.
   Twitch Account Settings:
     Sync Follows: "Sinhronizira kanale, ki jih spremljate tukaj in v storitvi Twitch, v obe smeri. Prva sinhronizacija sem samo doda kanale, ki jih spremljate v storitvi Twitch."
     Earn Channel Points: "Vsako minuto sporoči Twitchu, kateri prenos v živo gledate (razen v zavihkih brez beleženja), da zbirate točke kanala, ohranite nize in prevzamete bonuse."

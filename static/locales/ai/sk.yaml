@@ -616,6 +616,7 @@ Settings:
     Open Profile List First:
       Label: Najprv otvoriť zoznam profilov
       Description: Rýchle nastavenia otvoríte kliknutím pravým tlačidlom na ikonu profilu alebo jej podržaním.
+      Touch Description: Rýchle nastavenia otvoríte ťuknutím a podržaním ikony profilu.
     Invidious Instance Username: 'Používateľské meno inštancie'
     Invidious Instance Password: 'Heslo inštancie'
     Data Saver Thumbnail Modes:
@@ -2161,6 +2162,7 @@ Tutorial:
     Description: Ponuka profilu obsahuje rýchle nastavenia, sťahovanie a všetky ostatné nastavenia. Kliknutím pravým tlačidlom na ňu prepnete profil.
     Touch Description: Ponuka profilu obsahuje rýchle nastavenia, sťahovanie a všetky ostatné nastavenia. Ťuknutím a podržaním prepnete profil.
     Remote Description: Ponuka profilu obsahuje rýchle nastavenia, sťahovanie a všetky ostatné nastavenia. Stlačením a podržaním prepnete profil.
+    Profile First Touch Description: Ťuknutím na ikonu profilu prepnete profil. Ťuknutím a podržaním ikony získate prístup k rýchlym nastaveniam, stiahnutým súborom a všetkým nastaveniam.
   Platforms:
     Title: Ktoré platformy používate?
     Description: Okrem YouTube dokáže OpenTubeX vyhľadávať a sledovať kanály na týchto platformách. Zrušte začiarknutie tých, ktoré nepoužívate, aby vám neprekážali. Kedykoľvek to môžete zmeniť v Nastaveniach.
@@ -2940,7 +2942,7 @@ Tooltips:
     Built-in Streams: |
       Automatický režim prehráva väčšinu videí cez klienta visionOS od YouTube, ktorý sa spúšťa rýchlejšie a podporuje automatickú kvalitu. Živé prenosy a videá, ktoré nedokáže prehrať, používajú SABR.
       Iba SABR vždy používa webového klienta YouTube, ktorý sa spúšťa pomalšie a nemá automatickú kvalitu.
-    Title Lines: "Skracuje názvy videí a playlistov v zoznamoch a mriežkach na zvolený počet riadkov s trojbodkou, aby karty pôsobili jednotnejšie. Celý názov zobrazíte prejdením kurzorom."
+    Title Lines: "Skracuje názvy videí a playlistov v zoznamoch a mriežkach na zvolený počet riadkov s trojbodkou, aby karty pôsobili jednotnejšie. Celý názov zobrazíte prejdením kurzorom myši alebo na dotykovej obrazovke ťuknutím na video či playlist a jeho podržaním."
     Switch to New Tabs: "„Otvoriť na novej karte“ a {modifier}+kliknutie na odkaz prepnú na novú kartu namiesto toho, aby ju otvorili na pozadí. Kliknutie stredným tlačidlom na odkaz ho stále otvorí na pozadí."
     Close Window With Last Tab: 'Keď je vypnuté, zatvorenie poslednej karty namiesto toho otvorí novú kartu, takže okno zostane otvorené, kým ho nezatvoríte.'
     Preferred Video Codec: |
@@ -2967,8 +2969,9 @@ Tooltips:
       Vyberte, čo OpenTubeX urobí pri spustení.
       Možnosť Načítať všetky karty okamžite obnoví každú uloženú kartu, ale videá na kartách na pozadí sa automaticky neprehrajú.
       Možnosť Načítať predtým načítané karty znova načíta karty, ktoré boli načítané pri ukončení OpenTubeX, a ostatné ponechá uvoľnené.
-      Možnosť Načítať naposledy aktívnu kartu obnoví predchádzajúcu reláciu. Ostatné karty otvorí, ale ponechá ich uvoľnené, kým na ne nekliknete.
-      Možnosť Začať s prázdnou reláciou preskočí uložené karty a otvorí nové prázdne okno.
+      Možnosť Načítať naposledy aktívnu kartu obnoví predchádzajúcu reláciu. Ostatné karty otvorí, ale ponechá ich uvoľnené, kým na ne neprejdete.
+      Možnosť Načítať úvodnú stránku, ostatné karty ponechať nenačítané otvorí vašu úvodnú stránku a ostatné karty obnoví nenačítané.
+      Možnosť Začať s prázdnou reláciou preskočí uložené karty a otvorí iba vašu úvodnú stránku.
     Remember Tab Navigation History: História prechádzania späť a dopredu sa pre každú kartu uloží a obnoví po opätovnom spustení OpenTubeX.
     Yattee Server: Inštancia yattee-server, z ktorej OpenTubeX načítava videá, kanály, playlisty a výsledky vyhľadávania. Používateľské meno a heslo sa ukladajú iba v tomto zariadení.
     Proxy Videos Through Yattee Server: Smeruje video a zvukové streamy cez server. Nechajte túto možnosť zapnutú, pokiaľ server nepoužíva rovnaké internetové pripojenie ako vy, pretože YouTube poskytuje streamy iba adrese, ktorá si ich vyžiadala. Náhľady sa vždy načítavajú priamo z YouTube.
@@ -2991,17 +2994,17 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Ponechá zvuk prehrávať na pozadí a poskytne ovládanie médií systému Android. Vypnutím sa prehrávanie pozastaví, keď aplikácia prestane byť viditeľná.'
     Switch to Audio in Background: 'Prehráva zvukové formáty, keď aplikácia beží na pozadí alebo je obrazovka vypnutá, čo šetrí dáta aj batériu. Obraz v obraze video zachová. Video sa vráti, keď aplikáciu znova otvoríte. Vyžaduje pokračovanie prehrávania pri zamknutej obrazovke.'
     Ignore Headphone Controls: 'Ignoruje príkazy na prehrávanie, pozastavenie a preskočenie z Bluetooth zariadení, káblových slúchadiel a multimediálnych klávesov na klávesniciach, aby náhodné ťuknutia na slúchadlá neprerušili prehrávanie. Ovládanie v aplikácii a v mediálnom upozornení naďalej funguje.'
-    Auto-select Translated Captions: Ak video neposkytuje pôvodnú stopu v uprednostnenom jazyku titulkov, tlačidlo titulkov a klávesová skratka C po zapnutí uprednostnia automaticky preloženú stopu v tomto jazyku. Preložené stopy zostávajú v ponuke titulkov dostupné v oboch prípadoch.
+    Auto-select Translated Captions: Ak je zapnuté a video neposkytuje pôvodnú stopu v uprednostnenom jazyku titulkov, pri zapnutí titulkov sa uprednostní automaticky preložená stopa v tomto jazyku. Preložené stopy zostávajú v ponuke titulkov dostupné v oboch prípadoch.
     Use Quick Playback Speed Bar: V pravej časti ovládacích prvkov prehrávača zobrazí panel rýchlej zmeny rýchlosti prehrávania. Ak je zapnuté ručné ukladanie rýchlosti prehrávania pre jednotlivé kanály, panel obsahuje aj tlačidlo na uloženie rýchlosti aktuálneho kanála.
-    Multiply Seek Interval by Playback Rate: Po zapnutí sa intervaly posunu pomocou klávesov so šípkami a J/L násobia aktuálnou rýchlosťou prehrávania. Po vypnutí zostávajú rovnaké bez ohľadu na rýchlosť prehrávania.
+    Multiply Seek Interval by Playback Rate: Po zapnutí sa intervaly preskakovania násobia aktuálnou rýchlosťou prehrávania, takže pri vyšších rýchlostiach preskočíte dopredu alebo dozadu väčšiu časť videa. Po vypnutí zostávajú pri každej rýchlosti rovnaké.
     Show Playback Rate Adjusted Timestamp: Ak je táto možnosť zapnutá a rýchlosť prehrávania sa líši od 1×, prehrávač za bežným časovým údajom zobrazí v zátvorkách čas upravený podľa rýchlosti prehrávania.
     Use YouTube-style Shorts: Na stránkach odberov a kanálov zobrazí krátke videá v mriežke na výšku a použije prehrávač v štýle YouTube Shorts.
     Loop Shorts: Po zapnutí sa krátke videá automaticky spustia odznova. Po vypnutí sa na konci zastavia a zobrazia tlačidlo opätovného prehrania.
     Autoplay Next Short: Keď je zapnuté, po skončení krátkeho videa sa prehrá ďalšie krátke video v kanáli. Posledné krátke video a krátke video s otvorenými komentármi alebo iným panelom sa namiesto toho riadia nastavením Opakovať krátke videá.
-    Enable Video Zoom: V ponuke nastavení prehrávača zobrazí ovládací prvok Priblíženie a zapne jeho klávesové skratky a ovládanie posúvania obrazu.
+    Enable Video Zoom: V ponuke nastavení prehrávača zobrazí ovládací prvok Priblíženie a umožní približovať roztiahnutím prstov alebo klávesovými skratkami a potom posúvať priblížené video.
     Enable Seek History: Pamätá si, odkiaľ ste v každom videu preskočili, kým sa aplikácia nezavrie. Zobrazí zoznam histórie posunov v ponuke nastavení prehrávača a zapne jej klávesové skratky.
     Voice-over Translation: "Po vyžiadaní prekladu odošle ID videa, jeho trvanie a vybraný jazyk neoficiálnej službe Yandex na preklad hlasového komentára."
-    Hold to Speed Up: Podržaním medzerníka alebo ľavého tlačidla myši nad prehrávačom dočasne vynásobíte aktuálnu rýchlosť prehrávania zvolenou hodnotou.
+    Hold to Speed Up: Stlačením a podržaním prehrávača alebo podržaním medzerníka dočasne vynásobíte aktuálnu rýchlosť prehrávania zvolenou hodnotou.
     Ambient Mode: Rozšíri farby videa do oblasti okolo prehrávača.
     Parallel Segment Loading: |
       Počet obrazových a zvukových segmentov, ktoré sa majú naraz načítať vopred.
@@ -3013,7 +3016,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Fyzickým otočením zariadenia zapnete a vypnete celú obrazovku, aj keď je automatické otáčanie v Androide vypnuté.
     Keep Status Bar Hidden in Fullscreen: "Zobraziť stavový riadok len pri potiahnutí od okraja obrazovky a po chvíli ho znova skryť. Ťuknutie na prehrávač ho už nezobrazí."
     Ask Before Preloading Large Playlists: "Pred prednačítaním všetkých videí playlistu s viac ako {count} videami požiada o potvrdenie."
-    Enable Timestamp Notes: 'Pridá do prehrávača tlačidlo a skratku N, ktoré pozastavia video a otvoria poznámku s odkazom na aktuálny okamih, a tlačidlo Pridať značku so skratkou Shift+M, ktoré uložia okamih bez pozastavenia, aby ste poznámku mohli pridať neskôr. Stránka Poznámky zhromažďuje vaše poznámky podľa videa, kde ich môžete upraviť, skopírovať ako Markdown, uložiť do súboru alebo na počítači pridať do Obsidianu.'
+    Enable Timestamp Notes: 'Pridá do prehrávača tlačidlo, ktoré pozastaví video a otvorí poznámku s odkazom na aktuálny okamih, a tlačidlo Pridať značku, ktoré uloží okamih bez pozastavenia, aby ste poznámku mohli pridať neskôr. Obe majú aj klávesové skratky. Stránka Poznámky zhromažďuje vaše poznámky podľa videa, kde ich môžete upraviť, skopírovať ako Markdown, uložiť do súboru alebo na počítači pridať do Obsidianu.'
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým ťuknutím dvoma prstami na pravú stranu videa prejdete na ďalšiu kapitolu, na ľavú stranu sa vrátite na začiatok aktuálnej kapitoly. Počas prvých 3 sekúnd kapitoly vás ľavá strana namiesto toho presunie na predchádzajúcu kapitolu, takže opakovaním postupne prechádzate kapitolami späť."
     Auto Select Dubs: Ak je pôvodný zvuk videa v jazyku, ktorému nerozumiete, prehrá sa jeho dabing v jazyku, ktorému rozumiete, ak je k dispozícii. Rozumiete jazyku aplikácie, jazyku obsahu a jazykom pridaným v časti „Preklad“. V prehrávači si stále môžete vybrať inú zvukovú stopu.
   Download Settings:
@@ -3087,14 +3090,14 @@ Tooltips:
     Playlist Thumbnail Size: "Mení veľkosť miniatúr videí na stránkach playlistov. Mriežky s pevným počtom stĺpcov alebo rozloženie Celá šírka namiesto toho vyplnia každý riadok, takže tam mení len miniatúry v zoznamoch a Shorts. V oknách veľkosti telefónu sú miniatúry v mriežke obmedzené na 100 %."
     UI Density: "Mení rozostupy v zoznamoch, ponukách, bočnom paneli a Nastaveniach."
     Show Progress as Notification: Namiesto globálneho ukazovateľa priebehu zobrazí trvalé oznámenie s aktuálnym priebehom operácií na pozadí, napríklad obnovovania odberov a sťahovania spravovaných nástrojov.
-    Always Show Scrollbars: Posúvače zostanú stále viditeľné. Po vypnutí krátko po zastavení pohybu myši zmiznú a pri ďalšom pohybe sa znova zobrazia.
-    Scroll Speed: Mení vzdialenosť posúvania gestami kolieska myši a touchpadu.
+    Always Show Scrollbars: Posúvače zostanú stále viditeľné. Po vypnutí zmiznú krátko po tom, ako prestanete posúvať alebo hýbať myšou, a znova sa zobrazia, len čo urobíte jedno alebo druhé.
+    Scroll Speed: Mení vzdialenosť posúvania gestami kolieska myši a touchpadu. Posúvanie dotykom to neovplyvní.
     Use Custom Title Bar: Nahradí systémové záhlavie okna panelom kariet alebo hornou navigáciou, ak karty nie sú hore, a ušetrí tak zvislý priestor. Ovládacie prvky okna sa zobrazia v rohu tohto panela.
     Use Grid Player Menu: Usporiada ponuku nastavení prehrávača videa do mriežky dlaždíc namiesto zoznamu riadkov.
     Modal Backdrop: "Určuje, ako aplikácia vyzerá za dialógmi a ponukami. Rozmazanie môže byť na menej výkonných zariadeniach pomalé."
     Click Scrollbar Track to Scroll: "Kliknutie na posúvač mimo jeho úchytu posunie obsah približne o jednu stránku smerom ku kliknutiu. Keď je táto možnosť zapnutá, viditeľný posúvač zachytáva kliknutia určené pre položky pod ním. Posúvač panela kariet takto funguje vždy."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Ponechá tlačidlo DeArrow viditeľné na videách, ktorých názov alebo náhľad nahradil DeArrow, namiesto zobrazenia len pri prechode myšou.
+    Always Show DeArrow Badge: Ponechá tlačidlo DeArrow viditeľné na videách, ktorých názov alebo náhľad nahradil DeArrow, namiesto zobrazenia len pri prechode myšou. Na dotykových obrazovkách je viditeľné vždy.
   Twitch Account Settings:
     Sync Follows: "Synchronizuje kanály, ktoré sledujete tu a na Twitchi, oboma smermi. Prvá synchronizácia sem iba pridá kanály sledované na Twitchi."
     Earn Channel Points: "Každú minútu oznamuje Twitchu, ktorý živý prenos sledujete (okrem anonymných kariet), aby ste získavali body kanála, udržali si série a vyzdvihli bonusy."

@@ -732,6 +732,7 @@ Settings:
     Open Profile List First:
       Label: Pirmiausia atverti profilių sąrašą
       Description: Norėdami atverti sparčiąsias nuostatas, dešiniuoju pelės mygtuku spustelėkite profilio piktogramą arba ją palaikykite nuspaudę.
+      Touch Description: Norėdami atverti sparčiąsias nuostatas, palieskite ir palaikykite profilio piktogramą.
     Invidious Instance Username: 'Egzemplioriaus naudotojo vardas'
     Invidious Instance Password: 'Egzemplioriaus slaptažodis'
     Data Saver Thumbnail Modes:
@@ -2439,6 +2440,7 @@ Tutorial:
     Description: Profilio meniu rasite sparčiuosius nustatymus, atsisiuntimus ir visus kitus nustatymus. Norėdami perjungti profilį, spustelėkite jį dešiniuoju pelės mygtuku.
     Touch Description: Profilio meniu rasite sparčiuosius nustatymus, atsisiuntimus ir visus kitus nustatymus. Norėdami perjungti profilį, palieskite ir palaikykite jį.
     Remote Description: Profilio meniu rasite sparčiuosius nustatymus, atsisiuntimus ir visus kitus nustatymus. Norėdami perjungti profilį, paspauskite ir palaikykite jį.
+    Profile First Touch Description: Norėdami perjungti profilį, palieskite profilio piktogramą. Palieskite ir palaikykite ją, kad pasiektumėte sparčiąsias nuostatas, atsisiuntimus ir visas nuostatas.
   Platforms:
     Title: Kokias platformas naudojate?
     Description: Be YouTube, OpenTubeX gali ieškoti ir sekti kanalus šiose platformose. Atžymėkite tas, kurių nenaudojate, kad jos netrukdytų. Tai galite bet kada pakeisti nustatymuose.
@@ -3363,7 +3365,7 @@ Tooltips:
     Built-in Streams: |
       Automatinis režimas daugumą vaizdo įrašų leidžia per YouTube visionOS klientą, kuris paleidžia greičiau ir palaiko automatinę kokybę. Tiesioginės transliacijos ir vaizdo įrašai, kurių jis negali paleisti, naudoja SABR.
       Tik SABR visada naudoja YouTube žiniatinklio klientą, kuris paleidžia lėčiau ir neturi automatinės kokybės.
-    Title Lines: "Sąrašuose ir tinkleliuose sutrumpina vaizdo įrašų ir grojaraščių pavadinimus iki pasirinkto eilučių skaičiaus su daugtaškiu, kad kortelės būtų vienodesnės. Užveskite žymeklį ant pavadinimo, kad pamatytumėte visą."
+    Title Lines: "Sąrašuose ir tinkleliuose sutrumpina vaizdo įrašų ir grojaraščių pavadinimus iki pasirinkto eilučių skaičiaus su daugtaškiu, kad kortelės būtų vienodesnės. Užveskite pelės žymeklį ant pavadinimo arba jutikliniame ekrane palieskite ir palaikykite vaizdo įrašą ar grojaraštį, kad pamatytumėte visą."
     Switch to New Tabs: "„Atverti naujoje kortelėje“ ir {modifier}+spustelėjimas ant nuorodos pereina į naują kortelę, užuot atvėrę ją fone. Spustelėjus nuorodą viduriniu mygtuku, ji vis tiek atveriama fone."
     Close Window With Last Tab: 'Išjungus, uždarius paskutinį skirtuką vietoj to atidaromas naujas skirtukas, todėl langas lieka atidarytas, kol jį uždarysite.'
     Preferred Video Codec: |
@@ -3385,13 +3387,14 @@ Tooltips:
       Parinktis „Visoje programoje“ taip pat rodo kanalų pavadinimus ir aprašus originalo kalba.
       Per daug užklausų, pavyzdžiui, gaunant vaizdo įrašų pavadinimus iš sąrašų, gali laikinai
       sutrikdyti programos veikimą.
-    Thumbnail Previews: Užveskite žymeklį ant miniatiūros, kad pamatytumėte vaizdo įrašo peržiūrą. Peržiūros rodomos be garso ir neįtraukiamos į žiūrėjimo istoriją.
+    Thumbnail Previews: Užveskite pelės žymeklį ant miniatiūros, kad pamatytumėte vaizdo įrašo peržiūrą. Peržiūros rodomos be garso ir neįtraukiamos į žiūrėjimo istoriją.
     Startup Behavior: |
       Pasirinkite OpenTubeX paleidimo veiksmą.
-      Įkelti visas korteles iš karto atkuria visas išsaugotas korteles, bet foninėse kortelėse vaizdo įrašai automatiškai nepaleidžiami.
-      Įkelti anksčiau įkeltas korteles vėl įkelia korteles, kurios buvo įkeltos uždarant OpenTubeX, o kitas palieka iškeltas.
-      Įkelti paskutinę aktyvią kortelę atkuria ankstesnį seansą, o kitas korteles atveria, bet palieka iškeltas; jos įkeliamos jas spustelėjus.
-      Pradėti tuščią seansą neatkuria išsaugotų kortelių ir atveria naują langą.
+      Įkelti visus skirtukus iš karto atkuria visus išsaugotus skirtukus, bet foniniuose skirtukuose vaizdo įrašai automatiškai nepaleidžiami.
+      Įkelti anksčiau įkeltus skirtukus vėl įkelia skirtukus, kurie buvo įkelti uždarant OpenTubeX, o kitus palieka neįkeltus.
+      Įkelti paskutinį aktyvų skirtuką atkuria ankstesnį seansą, o kitus skirtukus atveria, bet palieka neįkeltus; jie įkeliami, kai juos atveriate.
+      Įkelti pradinį puslapį, kitus skirtukus palikti neįkeltus atveria jūsų pradinį puslapį, o kitus skirtukus atkuria neįkeltus.
+      Pradėti tuščią seansą neatkuria išsaugotų skirtukų ir atveria tik jūsų pradinį puslapį.
     Open Deep Links In New Window: OpenTubeX perduoti URL, pavyzdžiui, iš naršyklės peradresavimo plėtinių ar komandų eilutės argumentų, atveriami naujame lange.
     Remember Tab Navigation History: Kiekvienos kortelės naršymo pirmyn ir atgal istorija išsaugoma ir atkuriama iš naujo paleidus OpenTubeX.
     Yattee Server: Tai yattee-server egzempliorius, iš kurio OpenTubeX įkelia vaizdo įrašus, kanalus, grojaraščius ir paieškos rezultatus. Naudotojo vardas ir slaptažodis saugomi tik šiame įrenginyje.
@@ -3415,18 +3418,18 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Toliau leidžia garsą fone ir pateikia „Android“ medijos valdiklius. Išjunkite, kad atkūrimas būtų pristabdytas, kai programa nebematoma.'
     Switch to Audio in Background: 'Leidžia garso formatus, kol programa veikia fone arba ekranas išjungtas, taip taupydama duomenis ir bateriją. Vaizdo vaizde režimas išlaiko vaizdo įrašą. Vaizdo įrašas grįžta, kai vėl atidarote programą. Reikia, kad atkūrimas tęstųsi užrakinus ekraną.'
     Ignore Headphone Controls: 'Ignoruoja leidimo, pristabdymo ir praleidimo komandas iš Bluetooth įrenginių, laidinių ausinių ir klaviatūrų medijos klavišų, kad atsitiktiniai ausinių palietimai nenutrauktų atkūrimo. Valdikliai programoje ir medijos pranešime toliau veikia.'
-    Auto-select Translated Captions: Įjungus subtitrų mygtukas ir spartusis klavišas C teikia pirmenybę automatiškai išverstam takeliui pageidaujama subtitrų kalba, jei vaizdo įraše nėra atitinkamo originalaus takelio. Bet kuriuo atveju išversti takeliai lieka pasiekiami subtitrų meniu.
+    Auto-select Translated Captions: Jei ši parinktis įjungta, įjungus subtitrus pirmenybė teikiama automatiškai išverstam takeliui pageidaujama subtitrų kalba, kai vaizdo įraše nėra atitinkamo originalaus takelio. Bet kuriuo atveju išversti takeliai lieka pasiekiami subtitrų meniu.
     Use Quick Playback Speed Bar: Dešinėje leistuvo valdiklių pusėje rodo sparčiojo atkūrimo greičio juostą. Jei įjungtas rankinis atkūrimo greičio išsaugojimas kiekvienam kanalui, juostoje taip pat yra mygtukas dabartinio kanalo greičiui išsaugoti.
     Skip by Scrolling Over Video Player: Slinkimo ratuku persukti vaizdo įrašą kaip MPV.
-    Multiply Seek Interval by Playback Rate: Įjungus persukimo intervalai (rodyklių klavišai ir J/L) dauginami iš dabartinio atkūrimo greičio. Išjungus persukimo intervalai nekinta, nepaisant atkūrimo greičio.
+    Multiply Seek Interval by Playback Rate: Įjungus persukimo intervalai dauginami iš dabartinio atkūrimo greičio, todėl didesniu greičiu persukant pirmyn ar atgal praleidžiama didesnė vaizdo įrašo dalis. Išjungus jie nekinta esant bet kokiam greičiui.
     Show Playback Rate Adjusted Timestamp: Įjungus ir atkūrimo greičiui nesant 1x, leistuvas skliaustuose po įprasta laiko žyma rodo pagal atkūrimo greitį pakoreguotą laiko žymą.
     Use YouTube-style Shorts: Prenumeratų ir kanalų puslapiuose rodo Shorts vertikaliame tinklelyje ir naudoja YouTube stiliaus Shorts leistuvą.
     Loop Shorts: Įjungus Shorts automatiškai paleidžiami iš naujo. Išjungus Shorts pabaigoje sustoja ir rodomas pakartojimo mygtukas.
     Autoplay Next Short: Įjungus, pasibaigus vienam „Shorts“ vaizdo įrašui, paleidžiamas kitas sklaidos kanale. Paskutinis „Shorts“ ir „Shorts“ su atidarytais komentarais ar kitu skydeliu vietoj to laikosi nustatymo Kartoti „Shorts“.
-    Enable Video Zoom: Leistuvo nustatymų meniu rodo mastelio valdiklį ir įjungia jo sparčiuosius klavišus bei slinkimo valdiklius.
+    Enable Video Zoom: Leistuvo nustatymų meniu rodo mastelio valdiklį ir leidžia keisti mastelį suimant pirštais arba sparčiaisiais klavišais, o tada slinkti padidintą vaizdo įrašą.
     Enable Seek History: Iki programos uždarymo įsimena, iš kur peršokote kiekviename vaizdo įraše. Rodo peršokimų istorijos sąrašą grotuvo nustatymų meniu ir įjungia jos sparčiuosius klavišus.
     Voice-over Translation: "Kai paprašote vertimo, siunčia vaizdo įrašo ID, trukmę ir pasirinktą kalbą neoficialiai Yandex vertimo užkadriniu balsu paslaugai."
-    Hold to Speed Up: Laikykite tarpo klavišą arba kairįjį pelės mygtuką virš leistuvo, kad laikinai padaugintumėte dabartinį atkūrimo greitį iš pasirinktos vertės.
+    Hold to Speed Up: Palieskite ir palaikykite leistuvą arba laikykite nuspaudę tarpo klavišą, kad laikinai padaugintumėte dabartinį atkūrimo greitį iš pasirinktos vertės.
     Ambient Mode: Sulieja vaizdo įrašo spalvas su sritimi aplink leistuvą.
     Parallel Segment Loading: |
       Kiek vaizdo ir garso segmentų vienu metu iš anksto įkelti prieš atkūrimą.
@@ -3438,7 +3441,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Fiziškai pasukite įrenginį, kad įjungtumėte arba išjungtumėte visą ekraną, net kai automatinis sukimas sistemoje „Android“ išjungtas.
     Keep Status Bar Hidden in Fullscreen: "Rodyti būsenos juostą tik perbraukus nuo ekrano krašto ir po akimirkos vėl ją paslėpti. Bakstelėjimas grotuvą jos nebeparodo."
     Ask Before Preloading Large Playlists: "Prašo patvirtinimo prieš iš anksto įkeliant visus grojaraščio, kuriame yra daugiau nei {count} vaizdo įrašų, vaizdo įrašus."
-    Enable Timestamp Notes: 'Prideda grotuvo mygtuką ir spartųjį klavišą N, kurie pristabdo vaizdo įrašą ir atveria pastabą su nuoroda į dabartinę akimirką, bei mygtuką Pridėti žymę ir spartųjį klavišą Shift+M, kurie įrašo akimirką nepristabdydami, kad pastabą galėtumėte pridėti vėliau. Pastabų puslapyje jūsų pastabos surenkamos pagal vaizdo įrašą – jas galite redaguoti, nukopijuoti kaip Markdown, įrašyti į failą arba kompiuteryje pridėti prie Obsidian.'
+    Enable Timestamp Notes: 'Prideda grotuvo mygtuką, kuris pristabdo vaizdo įrašą ir atveria pastabą su nuoroda į dabartinę akimirką, bei mygtuką Pridėti žymę, kuris įrašo akimirką nepristabdydamas, kad pastabą galėtumėte pridėti vėliau. Abiem mygtukams yra ir sparčiųjų klavišų. Pastabų puslapyje jūsų pastabos surenkamos pagal vaizdo įrašą – jas galite redaguoti, nukopijuoti kaip Markdown, įrašyti į failą arba kompiuteryje pridėti prie Obsidian.'
     Double-Tap With Two Fingers to Skip Chapters: "Dukart bakstelėkite dviem pirštais dešinę vaizdo įrašo pusę, kad pereitumėte į kitą skyrių, arba kairę pusę, kad grįžtumėte į dabartinio skyriaus pradžią. Per pirmąsias 3 skyriaus sekundes kairė pusė vietoj to perkelia į ankstesnį skyrių, todėl kartodami grįžtate atgal per skyrius."
     Auto Select Dubs: Kai vaizdo įrašo originalus garsas yra kalba, kurios nesuprantate, leidžiamas jo įgarsinimas jums suprantama kalba, jei toks yra. Suprantate programos kalbą, turinio kalbą ir kalbas, pridėtas skiltyje „Vertimas“. Leistuve vis tiek galite pasirinkti kitą garso takelį.
   External Player Settings:
@@ -3518,8 +3521,8 @@ Tooltips:
     Playlist Thumbnail Size: "Keičia vaizdo įrašų miniatiūrų dydį grojaraščių puslapiuose. Tinkleliai su fiksuotu stulpelių skaičiumi arba išdėstymas „Visas plotis“ vietoj to užpildo kiekvieną eilutę, todėl ten keičiamos tik sąrašų miniatiūros ir šortai. Telefono dydžio languose tinklelio miniatiūros apribojamos iki 100 %."
     UI Density: "Keičia tarpus sąrašuose, meniu, šoninėje juostoje ir nustatymuose."
     Show Progress as Notification: Vietoje bendros eigos juostos rodo nuolatinį pranešimą su tikralaike foninių operacijų, pvz., prenumeratų atnaujinimo ir tvarkomų įrankių atsisiuntimo, eiga.
-    Always Show Scrollbars: Slinkties juostos visada lieka matomos. Išjungus jos netrukus išblėsta nustojus judinti pelę ir vėl pasirodo vos ją pajudinus.
-    Scroll Speed: Keičia, kiek paslenka pelės ratuko ir jutiklinio kilimėlio slinkimo gestai.
+    Always Show Scrollbars: Slinkties juostos visada lieka matomos. Išjungus jos netrukus išblėsta nustojus slinkti ar judinti pelę ir vėl pasirodo vos atlikus bet kurį iš šių veiksmų.
+    Scroll Speed: Keičia, kiek paslenka pelės ratuko ir jutiklinio kilimėlio slinkimo gestai. Slinkimui liečiant tai neturi įtakos.
     Use Custom Title Bar: Pakeičia sistemos pavadinimo juostą kortelių juosta arba, kai kortelės nėra viršuje, viršutine naršymo juosta, kad būtų sutaupyta vertikalios vietos. Lango valdikliai rodomi tos juostos kampe.
     Use Grid Player Menu: Vaizdo leistuvo nustatymų meniu elementus išdėsto plytelių tinkleliu, o ne eilučių sąrašu.
     Modal Backdrop: "Nustato, kaip programa atrodo už dialogų ir meniu. Suliejimas gali veikti lėtai mažiau galinguose įrenginiuose."
@@ -3527,7 +3530,7 @@ Tooltips:
   SponsorBlock Settings:
     UseDeArrowTitles: Vaizdo įrašų pavadinimus pakeisti naudotojų pateiktais DeArrow pavadinimais.
     UseDeArrowThumbnails: Vaizdo įrašų miniatiūras pakeisti DeArrow miniatiūromis.
-    Always Show DeArrow Badge: Palikti DeArrow mygtuką matomą prie vaizdo įrašų, kurių pavadinimą ar miniatiūrą pakeitė DeArrow, užuot rodžius tik užvedus žymiklį.
+    Always Show DeArrow Badge: Palikti DeArrow mygtuką matomą prie vaizdo įrašų, kurių pavadinimą ar miniatiūrą pakeitė DeArrow, užuot rodžius tik užvedus žymiklį. Jutikliniuose ekranuose jis rodomas visada.
   Experimental Settings:
     Disable Hardware Acceleration: Išjungia GPU aparatinį spartinimą. Gali išspręsti grafikos problemas, bet tikriausiai sumažins našumą.
   Twitch Account Settings:

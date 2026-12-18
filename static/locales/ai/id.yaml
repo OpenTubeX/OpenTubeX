@@ -616,6 +616,7 @@ Settings:
     Open Profile List First:
       Label: Buka daftar profil terlebih dahulu
       Description: Klik kanan atau tekan dan tahan ikon profil untuk membuka setelan cepat.
+      Touch Description: Ketuk dan tahan ikon profil untuk membuka setelan cepat.
     Invidious Instance Username: 'Nama pengguna instans'
     Invidious Instance Password: 'Kata sandi instans'
     Data Saver Thumbnail Modes:
@@ -2162,6 +2163,7 @@ Tutorial:
     Description: Menu profil Anda berisi pengaturan cepat, unduhan, dan semua pengaturan lainnya. Klik kanan menu tersebut untuk beralih profil.
     Touch Description: Menu profil Anda berisi pengaturan cepat, unduhan, dan semua pengaturan lainnya. Ketuk dan tahan menu tersebut untuk beralih profil.
     Remote Description: Menu profil Anda berisi pengaturan cepat, unduhan, dan semua pengaturan lainnya. Tekan dan tahan menu tersebut untuk beralih profil.
+    Profile First Touch Description: Ketuk ikon profil untuk berganti profil. Ketuk dan tahan ikon tersebut untuk mengakses setelan cepat, unduhan, dan semua setelan.
   Platforms:
     Title: Platform apa yang Anda gunakan?
     Description: Selain YouTube, OpenTubeX dapat mencari dan mengikuti kanal di platform ini. Hapus centang yang tidak Anda gunakan agar tidak mengganggu. Anda dapat mengubahnya di Pengaturan kapan saja.
@@ -2956,7 +2958,7 @@ Tooltips:
     Built-in Streams: |
       Otomatis memutar sebagian besar video melalui klien visionOS YouTube, yang dimulai lebih cepat dan mendukung kualitas otomatis. Siaran langsung dan video yang tidak dapat diputarnya menggunakan SABR.
       Hanya SABR selalu menggunakan klien web YouTube, yang dimulai lebih lambat dan tidak memiliki kualitas otomatis.
-    Title Lines: "Memendekkan judul video dan playlist di daftar dan kisi menjadi jumlah baris yang dipilih dengan elipsis, agar kartu lebih seragam. Arahkan kursor ke judul untuk melihatnya secara lengkap."
+    Title Lines: "Memendekkan judul video dan playlist di daftar dan kisi menjadi jumlah baris yang dipilih dengan elipsis, agar kartu lebih seragam. Arahkan kursor tetikus ke judul, atau sentuh lama video atau playlist di layar sentuh, untuk melihatnya secara lengkap."
     Switch to New Tabs: "\"Buka di Tab Baru\" dan {modifier}+klik pada tautan beralih ke tab baru alih-alih membukanya di latar belakang. Klik tengah pada tautan tetap membukanya di latar belakang."
     Close Window With Last Tab: 'Jika dinonaktifkan, menutup tab terakhir akan membuka tab baru, sehingga jendela tetap terbuka sampai Anda menutupnya.'
     Preferred Video Codec: |
@@ -2978,13 +2980,14 @@ Tooltips:
       "Seluruh Aplikasi" juga menampilkan nama dan deskripsi kanal dalam bahasa aslinya.
       Terlalu banyak permintaan, seperti mengambil judul video dari berbagai daftar, dapat
       mengurangi keandalan aplikasi untuk sementara.
-    Thumbnail Previews: Arahkan kursor ke gambar mini untuk melihat pratinjau video. Pratinjau tidak bersuara dan tidak ditambahkan ke histori tontonan.
+    Thumbnail Previews: Arahkan kursor tetikus ke gambar mini untuk melihat pratinjau video. Pratinjau tidak bersuara dan tidak ditambahkan ke histori tontonan.
     Startup Behavior: |
       Pilih tindakan OpenTubeX saat dimulai.
       Muat semua tab langsung memulihkan setiap tab tersimpan, tetapi tab latar belakang tidak memutar video secara otomatis.
       Muat tab yang sebelumnya dimuat akan memuat ulang tab yang aktif saat OpenTubeX ditutup dan membiarkan tab lain dibongkar dari memori.
-      Muat tab yang terakhir aktif memulihkan sesi sebelumnya dengan tab lain terbuka tetapi dibongkar dari memori. Tab tersebut dimuat saat Anda mengekliknya.
-      Mulai dengan sesi kosong mengabaikan tab tersimpan dan membuka jendela baru.
+      Muat tab yang terakhir aktif memulihkan sesi sebelumnya dengan tab lain terbuka tetapi dibongkar dari memori. Tab tersebut dimuat saat Anda membukanya.
+      Muat halaman awal, biarkan tab lain dibongkar dari memori membuka halaman awal Anda dan memulihkan tab lain tanpa memuatnya.
+      Mulai dengan sesi kosong mengabaikan tab tersimpan dan hanya membuka halaman awal Anda.
     Remember Tab Navigation History: Riwayat navigasi mundur dan maju setiap tab disimpan lalu dipulihkan saat OpenTubeX dimulai ulang.
     Yattee Server: Instans yattee-server tempat OpenTubeX memuat video, kanal, daftar putar, dan hasil pencarian. Nama pengguna dan kata sandi hanya disimpan di perangkat ini.
     Proxy Videos Through Yattee Server: Meneruskan stream video dan audio melalui server. Biarkan tetap aktif kecuali server menggunakan koneksi internet yang sama dengan Anda, karena YouTube hanya mengirim stream ke alamat yang memintanya. Thumbnail selalu dimuat langsung dari YouTube.
@@ -3007,17 +3010,17 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Menjaga audio tetap diputar di latar belakang dan menyediakan kontrol media Android. Nonaktifkan untuk menjeda saat aplikasi tidak lagi terlihat.'
     Switch to Audio in Background: 'Memutar format audio selama aplikasi berjalan di latar belakang atau layar mati, sehingga menghemat data dan baterai. Picture-in-Picture tetap menampilkan video. Video kembali saat Anda membuka aplikasi lagi. Memerlukan pemutaran yang berlanjut saat layar terkunci.'
     Ignore Headphone Controls: 'Mengabaikan perintah putar, jeda, dan lewati dari perangkat Bluetooth, headphone berkabel, dan tombol media pada keyboard, sehingga ketukan tidak sengaja pada earbud tidak mengganggu pemutaran. Kontrol di aplikasi dan di notifikasi media tetap berfungsi.'
-    Auto-select Translated Captions: Jika diaktifkan, tombol takarir dan pintasan C akan memilih trek yang diterjemahkan otomatis ke bahasa takarir pilihan jika video tidak menyediakan trek asli yang cocok. Trek terjemahan tetap tersedia di menu takarir dalam kedua kondisi.
+    Auto-select Translated Captions: Jika diaktifkan, saat takarir dinyalakan, trek yang diterjemahkan otomatis ke bahasa takarir pilihan akan diutamakan jika video tidak menyediakan trek asli yang cocok. Trek terjemahan tetap tersedia di menu takarir dalam kedua kondisi.
     Use Quick Playback Speed Bar: Menampilkan bilah kecepatan pemutaran cepat di sisi kanan kontrol pemutar. Jika penyimpanan kecepatan pemutaran manual per saluran diaktifkan, bilah juga memuat tombol untuk menyimpan kecepatan bagi saluran saat ini.
-    Multiply Seek Interval by Playback Rate: Jika diaktifkan, interval pencarian posisi (tombol panah dan J/L) dikalikan dengan kecepatan pemutaran saat ini. Jika dinonaktifkan, interval tetap sama pada kecepatan pemutaran apa pun.
+    Multiply Seek Interval by Playback Rate: Jika diaktifkan, interval lompatan dikalikan dengan kecepatan pemutaran saat ini, sehingga melompat maju atau mundur mencakup lebih banyak bagian video pada kecepatan yang lebih tinggi. Jika dinonaktifkan, interval tetap sama pada kecepatan apa pun.
     Show Playback Rate Adjusted Timestamp: Jika diaktifkan dan kecepatan pemutaran bukan 1x, pemutar menampilkan stempel waktu yang disesuaikan dengan kecepatan pemutaran dalam tanda kurung setelah stempel waktu biasa.
     Use YouTube-style Shorts: Menampilkan Shorts dalam kisi potret pada halaman langganan dan saluran, serta menggunakan pemutar Shorts bergaya YouTube.
     Loop Shorts: Jika diaktifkan, Shorts dimulai ulang secara otomatis. Jika dinonaktifkan, Shorts berhenti di akhir dan menampilkan tombol putar ulang.
     Autoplay Next Short: Jika diaktifkan, Shorts berikutnya di feed diputar saat satu Shorts berakhir. Shorts terakhir, serta Shorts dengan komentar atau panel lain yang terbuka, mengikuti Putar Ulang Shorts sebagai gantinya.
-    Enable Video Zoom: Menampilkan kontrol Zoom dalam menu pengaturan pemutar dan mengaktifkan pintasan papan ketik serta kontrol gesernya.
+    Enable Video Zoom: Menampilkan kontrol Zoom dalam menu pengaturan pemutar dan memungkinkan Anda memperbesar dengan mencubit atau dengan pintasan papan ketik, lalu menggeser video yang diperbesar.
     Enable Seek History: Mengingat posisi tempat Anda melompat di setiap video hingga aplikasi ditutup. Menampilkan daftar riwayat lompatan di menu pengaturan pemutar dan mengaktifkan pintasan keyboard-nya.
     Voice-over Translation: "Mengirim ID video, durasi, dan bahasa yang dipilih ke layanan tidak resmi terjemahan sulih suara Yandex saat Anda meminta terjemahan."
-    Hold to Speed Up: Tahan tombol Spasi atau tombol kiri tetikus di atas pemutar untuk mengalikan sementara kecepatan pemutaran saat ini dengan nilai yang dipilih.
+    Hold to Speed Up: Tekan dan tahan pemutar, atau tahan tombol Spasi, untuk mengalikan sementara kecepatan pemutaran saat ini dengan nilai yang dipilih.
     Ambient Mode: Memadukan warna video dengan area di sekitar pemutar.
     Parallel Segment Loading: |
       Jumlah segmen video dan audio yang dimuat sekaligus sebelum pemutaran.
@@ -3029,7 +3032,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Putar perangkat secara fisik untuk masuk dan keluar layar penuh meskipun rotasi otomatis Android dimatikan.
     Keep Status Bar Hidden in Fullscreen: "Tampilkan bilah status hanya saat Anda menggeser dari tepi layar, lalu sembunyikan lagi setelah beberapa saat. Mengetuk pemutar tidak lagi menampilkannya."
     Ask Before Preloading Large Playlists: "Meminta konfirmasi sebelum pramuat semua video dari daftar putar yang berisi lebih dari {count} video."
-    Enable Timestamp Notes: "Menambahkan tombol pemutar dan pintasan N yang menjeda video serta membuka catatan yang menautkan ke momen saat ini, serta tombol Tambah Penanda dan pintasan Shift+M yang menyimpan momen tanpa menjeda, sehingga Anda dapat menambahkan catatan nanti. Halaman Catatan mengumpulkan catatan Anda per video, tempat Anda dapat mengeditnya, menyalinnya sebagai Markdown, menyimpannya ke file, atau, di desktop, menambahkannya ke Obsidian."
+    Enable Timestamp Notes: "Menambahkan tombol pemutar yang menjeda video serta membuka catatan yang menautkan ke momen saat ini, serta tombol Tambah Penanda yang menyimpan momen tanpa menjeda, sehingga Anda dapat menambahkan catatan nanti. Keduanya juga memiliki pintasan papan ketik. Halaman Catatan mengumpulkan catatan Anda per video, tempat Anda dapat mengeditnya, menyalinnya sebagai Markdown, menyimpannya ke file, atau, di desktop, menambahkannya ke Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Ketuk dua kali dengan dua jari di sisi kanan video untuk melompat ke bab berikutnya, atau di sisi kiri untuk kembali ke awal bab saat ini. Dalam 3 detik pertama sebuah bab, sisi kiri justru menuju bab sebelumnya, sehingga mengulanginya akan mundur melalui bab-bab satu per satu."
     Auto Select Dubs: Jika audio asli video menggunakan bahasa yang tidak Anda baca, sulih suaranya dalam bahasa yang Anda baca akan diputar, jika tersedia. Bahasa yang Anda baca adalah bahasa aplikasi, bahasa konten, dan bahasa yang ditambahkan di "Terjemahan". Anda tetap dapat memilih trek audio lain di pemutar.
   Download Settings:
@@ -3103,14 +3106,14 @@ Tooltips:
     Playlist Thumbnail Size: "Mengubah ukuran gambar mini video di halaman daftar putar. Kisi dengan jumlah kolom tetap atau tata letak Lebar penuh justru mengisi setiap baris, jadi di sana pengaturan ini hanya mengubah gambar mini daftar dan Video Singkat. Jendela seukuran ponsel membatasi gambar mini kisi hingga 100%."
     UI Density: "Mengubah jarak di daftar, menu, bilah samping, dan Pengaturan."
     Show Progress as Notification: Menampilkan notifikasi tetap dengan progres langsung untuk operasi latar belakang, seperti pembaruan langganan dan unduhan alat terkelola, sebagai pengganti bilah progres global.
-    Always Show Scrollbars: Mempertahankan bilah gulir agar selalu terlihat. Jika dinonaktifkan, bilah memudar sesaat setelah Anda berhenti menggerakkan tetikus dan muncul kembali begitu tetikus digerakkan.
-    Scroll Speed: Mengubah jarak gulir gestur roda tetikus dan panel sentuh.
+    Always Show Scrollbars: Mempertahankan bilah gulir agar selalu terlihat. Jika dinonaktifkan, bilah memudar sesaat setelah Anda berhenti menggulir atau menggerakkan tetikus, dan muncul kembali begitu Anda melakukan salah satunya lagi.
+    Scroll Speed: Mengubah jarak gulir gestur roda tetikus dan panel sentuh. Pengguliran dengan sentuhan tidak terpengaruh.
     Use Custom Title Bar: Mengganti bilah judul sistem dengan bilah tab, atau dengan navigasi atas saat tab tidak berada di atas, untuk menghemat ruang vertikal. Kontrol jendela muncul di sudut bilah tersebut.
     Use Grid Player Menu: Menyusun menu pengaturan pemutar video sebagai kisi ubin, bukan daftar baris.
     Modal Backdrop: "Mengatur tampilan aplikasi di belakang dialog dan menu. Efek buram dapat lambat pada perangkat yang kurang bertenaga."
     Click Scrollbar Track to Scroll: "Mengeklik bilah gulir di luar pegangannya akan menggulir sekitar satu halaman ke arah klik. Selama ini aktif, bilah gulir yang terlihat menangkap klik yang ditujukan untuk item di bawahnya. Bilah gulir pada bilah tab selalu bekerja seperti ini."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Biarkan tombol DeArrow tetap terlihat pada video yang judul atau kelukunya diganti oleh DeArrow, bukan hanya saat kursor diarahkan ke atasnya.
+    Always Show DeArrow Badge: Biarkan tombol DeArrow tetap terlihat pada video yang judul atau kelukunya diganti oleh DeArrow, bukan hanya saat kursor diarahkan ke atasnya. Di layar sentuh, tombol ini selalu terlihat.
   Twitch Account Settings:
     Sync Follows: "Menyelaraskan kanal yang Anda ikuti di sini dan di Twitch, ke dua arah. Penyelarasan pertama hanya menambahkan kanal yang Anda ikuti di Twitch ke sini."
     Earn Channel Points: "Melaporkan siaran langsung yang Anda tonton ke Twitch setiap menit, kecuali di tab penyamaran, untuk mendapatkan poin kanal, mempertahankan rentetan, dan mengklaim bonus."

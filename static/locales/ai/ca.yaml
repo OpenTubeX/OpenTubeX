@@ -776,6 +776,7 @@ Settings:
     Open Profile List First:
       Label: Obre primer la llista de perfils
       Description: Feu clic amb el botó dret a la icona del perfil o manteniu-la premuda per obrir la configuració ràpida.
+      Touch Description: Manteniu premuda la icona del perfil per obrir la configuració ràpida.
     Invidious Instance Username: 'Nom d''usuari de la instància'
     Invidious Instance Password: 'Contrasenya de la instància'
     Data Saver Thumbnail Modes:
@@ -2550,6 +2551,7 @@ Tutorial:
     Description: El menú del perfil conté la configuració ràpida, les descàrregues i la resta de la configuració. Feu-hi clic dret per canviar de perfil.
     Touch Description: El menú del perfil conté la configuració ràpida, les descàrregues i la resta de la configuració. Manteniu-lo premut per canviar de perfil.
     Remote Description: El menú del perfil conté la configuració ràpida, les descàrregues i la resta de la configuració. Manteniu-lo premut per canviar de perfil.
+    Profile First Touch Description: Toqueu la icona del perfil per canviar de perfil. Manteniu-la premuda per accedir a la configuració ràpida, les baixades i tota la configuració.
   Platforms:
     Title: Quines plataformes utilitzeu?
     Description: A més de YouTube, l'OpenTubeX pot cercar i seguir canals en aquestes plataformes. Desmarqueu les que no utilitzeu perquè no us facin nosa. Podeu canviar-ho a la Configuració en qualsevol moment.
@@ -3505,7 +3507,7 @@ Tooltips:
     Built-in Streams: |
       Automàtic reprodueix la majoria de vídeos amb el client visionOS de YouTube, que comença més ràpid i admet la qualitat automàtica. Les emissions en directe i els vídeos que no pot reproduir fan servir SABR.
       Només SABR sempre fa servir el client web de YouTube, que comença més lentament i no té qualitat automàtica.
-    Title Lines: "Escurça els títols de vídeos i llistes de reproducció de les llistes i quadrícules al nombre de línies triat amb punts suspensius, perquè les targetes siguin més uniformes. Passeu el cursor per sobre d'un títol per veure'l sencer."
+    Title Lines: "Escurça els títols de vídeos i llistes de reproducció de les llistes i quadrícules al nombre de línies triat amb punts suspensius, perquè les targetes siguin més uniformes. Passeu el cursor del ratolí per sobre d'un títol, o manteniu premut el vídeo o la llista de reproducció en una pantalla tàctil, per veure'l sencer."
     Switch to New Tabs: "«Obre en una pestanya nova» i {modifier}+clic en un enllaç canvien a la pestanya nova en lloc d’obrir-la en segon pla. Fer clic amb el botó del mig en un enllaç encara l’obre en segon pla."
     Close Window With Last Tab: 'Si està desactivat, en tancar l’última pestanya se n’obre una de nova i la finestra continua oberta fins que la tanquis.'
     Preferred Video Codec: |
@@ -3530,13 +3532,14 @@ Tooltips:
     Preferred API Backend: Trieu el motor que l'OpenTubeX utilitza per obtenir dades. L'API local és un extractor integrat. L'API d'Invidious requereix un servidor d'Invidious al qual connectar-se.
     Fallback to Non-Preferred Backend on Failure: Si l'API preferida té un problema i aquesta opció està activada, l'OpenTubeX intentarà utilitzar automàticament l'API no preferida com a alternativa.
     Thumbnail Preference: Totes les miniatures de l'OpenTubeX se substituiran per un fotograma del vídeo, es difuminaran o s'ocultaran en lloc de mostrar la miniatura predeterminada.
-    Thumbnail Previews: Passa el cursor per sobre d’una miniatura per previsualitzar el vídeo. Les previsualitzacions no tenen so ni s’afegeixen a l’historial de visualitzacions.
+    Thumbnail Previews: Passeu el cursor del ratolí per sobre d’una miniatura per previsualitzar el vídeo. Les previsualitzacions no tenen so ni s’afegeixen a l’historial de visualitzacions.
     Startup Behavior: |
       Trieu què fa l'OpenTubeX quan s'inicia.
       Carrega totes les pestanyes restaura immediatament totes les pestanyes desades, però les del segon pla no reproduiran vídeos automàticament.
       Carrega les pestanyes carregades anteriorment torna a carregar les pestanyes que estaven carregades en tancar l'OpenTubeX i manté les altres descarregades.
-      Carrega la darrera pestanya activa restaura la sessió anterior amb les altres pestanyes obertes però descarregades; es carreguen quan hi feu clic.
-      Inicia una sessió buida omet les pestanyes desades i obre una finestra nova.
+      Carrega la darrera pestanya activa restaura la sessió anterior amb les altres pestanyes obertes però descarregades; es carreguen quan les obriu.
+      Carrega la pàgina inicial i mantén les altres pestanyes sense carregar obre la vostra pàgina inicial i restaura les altres pestanyes sense carregar.
+      Inicia una sessió buida omet les pestanyes desades i només obre la vostra pàgina inicial.
     Invidious Instance: La instància d'Invidious a la qual es connectarà l'OpenTubeX per fer crides a l'API. Els canvis d'aquesta opció només s'apliquen a la finestra actual, tret que definiu la instància com a predeterminada.
     Region for Trending: La regió de tendències us permet triar de quin país voleu veure els vídeos en tendència.
     External Link Handling: |
@@ -3565,21 +3568,21 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Manté l’àudio reproduint-se en segon pla i proporciona controls multimèdia d’Android. Desactiveu-ho per posar en pausa quan l’aplicació deixi de ser visible.'
     Switch to Audio in Background: 'Reprodueix formats d’àudio mentre l’aplicació és en segon pla o la pantalla està apagada, cosa que estalvia dades i bateria. La imatge en imatge conserva el vídeo. El vídeo torna quan tornes a obrir l’aplicació. Cal continuar la reproducció amb la pantalla bloquejada.'
     Ignore Headphone Controls: 'Ignora les ordres de reproducció, pausa i salt dels dispositius Bluetooth, els auriculars amb cable i les tecles multimèdia dels teclats, perquè els tocs accidentals als auriculars no interrompin la reproducció. Els controls de l''aplicació i de la notificació multimèdia continuen funcionant.'
-    Auto-select Translated Captions: Si s'activa i el vídeo no proporciona cap pista original coincident, el botó de subtítols i la drecera C prefereixen una pista traduïda automàticament a la llengua de subtítols preferida. Les pistes traduïdes continuen disponibles al menú de subtítols en tots dos casos.
+    Auto-select Translated Captions: Si s'activa i el vídeo no proporciona cap pista original coincident, en activar els subtítols es prefereix una pista traduïda automàticament a la llengua de subtítols preferida. Les pistes traduïdes continuen disponibles al menú de subtítols en tots dos casos.
     Proxy Videos Through Invidious: Es connecta a Invidious per servir els vídeos en lloc de connectar-se directament a YouTube.
     Default Media Format: Defineix els formats utilitzats en reproduir un vídeo. Els formats DASH poden reproduir qualitats més altes. Els formats antics estan limitats a 360p com a màxim, però utilitzen menys amplada de banda. Els formats d'àudio només contenen fluxos d'àudio.
     Use Quick Playback Speed Bar: Mostra una barra ràpida de velocitat de reproducció als controls de la dreta del reproductor. Si està activat el desament manual de la velocitat per canal, la barra també inclou el botó per desar la velocitat del canal actual.
     Scroll Playback Rate Over Video Player: Amb el cursor sobre el vídeo, manteniu premuda la tecla {modifier} i gireu la roda del ratolí endavant o enrere per controlar la velocitat de reproducció. Manteniu premuda la tecla {modifier} i feu clic amb el botó esquerre per tornar ràpidament a la velocitat predeterminada (1x, tret que s'hagi canviat a la configuració).
     Skip by Scrolling Over Video Player: Utilitzeu la roda de desplaçament per saltar pel vídeo, a l'estil de MPV.
-    Multiply Seek Interval by Playback Rate: Si s'activa, els intervals de salt (tecles de fletxa i J/L) es multipliquen per la velocitat de reproducció actual. Si es desactiva, els intervals es mantenen constants independentment de la velocitat.
+    Multiply Seek Interval by Playback Rate: Si s'activa, els intervals de salt es multipliquen per la velocitat de reproducció actual, de manera que saltar endavant o enrere cobreix una part més gran del vídeo a velocitats més altes. Si es desactiva, es mantenen iguals a qualsevol velocitat.
     Show Playback Rate Adjusted Timestamp: Si s'activa i la velocitat de reproducció és diferent d'1x, el reproductor mostra entre parèntesis les marques de temps ajustades a la velocitat després de les normals.
     Use YouTube-style Shorts: Mostra els vídeos curts en una quadrícula vertical a les pàgines de subscripcions i canals i utilitza el reproductor de vídeos curts a l'estil de YouTube.
     Loop Shorts: Si s'activa, els vídeos curts es reinicien automàticament. Si es desactiva, s'aturen al final i mostren un botó per tornar-los a reproduir.
     Autoplay Next Short: Quan està activat, el següent vídeo curt del feed es reprodueix quan n'acaba un. L'últim vídeo curt, i un vídeo curt amb els comentaris o un altre panell obert, segueixen l'opció Reprodueix els vídeos curts en bucle.
-    Enable Video Zoom: Mostra el control de zoom al menú de configuració del reproductor i n'activa les dreceres de teclat i els controls de panoràmica.
+    Enable Video Zoom: Mostra el control de zoom al menú de configuració del reproductor i us permet fer zoom pessigant o amb dreceres de teclat i després desplaçar el vídeo ampliat.
     Enable Seek History: Recorda des d'on has saltat en cada vídeo fins que es tanca l'aplicació. Mostra la llista de l'historial de salts al menú de configuració del reproductor i activa les seves dreceres de teclat.
     Voice-over Translation: "Envia l'ID, la durada i la llengua seleccionada del vídeo al servei no oficial de veu en off de Yandex quan sol·liciteu una traducció."
-    Hold to Speed Up: Manteniu premuda la barra espaiadora o el botó esquerre del ratolí sobre el reproductor per multiplicar temporalment la velocitat de reproducció actual pel valor seleccionat.
+    Hold to Speed Up: Manteniu premut el reproductor, o manteniu premuda la barra espaiadora, per multiplicar temporalment la velocitat de reproducció actual pel valor seleccionat.
     Ambient Mode: Barreja els colors del vídeo amb l'àrea que envolta el reproductor.
     Parallel Segment Loading: |
       Nombre de segments de vídeo i àudio que es carreguen alhora per avançat.
@@ -3591,7 +3594,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Gira físicament el dispositiu per entrar i sortir de la pantalla completa encara que la rotació automàtica d'Android estigui desactivada.
     Keep Status Bar Hidden in Fullscreen: "Mostra la barra d'estat només quan llisques des de la vora de la pantalla i torna-la a amagar al cap d'un moment. Tocar el reproductor ja no la mostra."
     Ask Before Preloading Large Playlists: "Demana confirmació abans de precarregar tots els vídeos d’una llista de reproducció amb més de {count} vídeos."
-    Enable Timestamp Notes: "Afegeix un botó al reproductor i la drecera N, que posen en pausa el vídeo i obren una nota que enllaça amb el moment actual, i un botó Afegeix un marcador i la drecera Shift+M, que desen el moment sense pausar, per poder afegir-hi una nota més tard. La pàgina Notes reuneix les notes per vídeo, on podeu editar-les, copiar-les com a Markdown, desar-les en un fitxer o, a l'escriptori, afegir-les a Obsidian."
+    Enable Timestamp Notes: "Afegeix un botó al reproductor, que posa en pausa el vídeo i obre una nota que enllaça amb el moment actual, i un botó Afegeix un marcador, que desa el moment sense pausar, per poder afegir-hi una nota més tard. Tots dos també tenen dreceres de teclat. La pàgina Notes reuneix les notes per vídeo, on podeu editar-les, copiar-les com a Markdown, desar-les en un fitxer o, a l'escriptori, afegir-les a Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Feu doble toc amb dos dits al costat dret del vídeo per saltar al capítol següent, o al costat esquerre per tornar a l'inici del capítol actual. Durant els primers 3 segons d'un capítol, el costat esquerre us porta en canvi al capítol anterior, de manera que, si ho repetiu, aneu retrocedint pels capítols."
     Auto Select Dubs: Quan l'àudio original d'un vídeo és en una llengua que no llegiu, se'n reprodueix el doblatge en una llengua que llegiu, si n'hi ha. Llegiu la llengua de l'aplicació, l'idioma del contingut i les llengües afegides a «Traducció». Igualment podeu triar una altra pista d'àudio al reproductor.
   External Player Settings:
@@ -3677,8 +3680,8 @@ Tooltips:
     Playlist Thumbnail Size: "Escala les miniatures dels vídeos a les pàgines de llistes de reproducció. Les quadrícules amb un nombre fix de columnes o la disposició Amplada completa omplen cada fila, de manera que allà només canvia les miniatures de les llistes i els curts. Les finestres de mida de telèfon limiten les miniatures de quadrícula al 100%."
     UI Density: "Canvia l’espaiat a les llistes, els menús, la barra lateral i la configuració."
     Show Progress as Notification: Mostra una notificació persistent amb el progrés en directe de les operacions en segon pla, com ara actualitzar les subscripcions i baixar eines gestionades, en lloc d'utilitzar la barra de progrés general.
-    Always Show Scrollbars: Manté les barres de desplaçament sempre visibles. Si es desactiva, s'esvaeixen poc després que deixeu de moure el ratolí i reapareixen quan el torneu a moure.
-    Scroll Speed: Canvia la distància de desplaçament dels gestos de roda del ratolí i del ratolí tàctil.
+    Always Show Scrollbars: Manté les barres de desplaçament sempre visibles. Si es desactiva, s'esvaeixen poc després que deixeu de desplaçar-vos o de moure el ratolí, i reapareixen tan bon punt torneu a fer qualsevol de les dues coses.
+    Scroll Speed: Canvia la distància de desplaçament dels gestos de roda del ratolí i del ratolí tàctil. No afecta el desplaçament a les pantalles tàctils.
     Use Custom Title Bar: Substitueix la barra de títol del sistema per la barra de pestanyes, o per la navegació superior quan les pestanyes no són a dalt, per estalviar espai vertical. Els controls de la finestra apareixen a la cantonada d'aquesta barra.
     Use Grid Player Menu: Organitza el menú de configuració del reproductor de vídeo com una quadrícula de rajoles en lloc d'una llista de files.
     Modal Backdrop: "Defineix com es veu l’aplicació darrere dels diàlegs i els menús. El difuminat pot anar lent en dispositius menys potents."
@@ -3689,7 +3692,7 @@ Tooltips:
   SponsorBlock Settings:
     UseDeArrowTitles: Substitueix els títols dels vídeos pels títols enviats pels usuaris de DeArrow.
     UseDeArrowThumbnails: Substitueix les miniatures dels vídeos per miniatures de DeArrow.
-    Always Show DeArrow Badge: Mantén visible el botó de DeArrow als vídeos el títol o la miniatura dels quals DeArrow ha substituït, en lloc de només en passar-hi el cursor per sobre.
+    Always Show DeArrow Badge: Mantén visible el botó de DeArrow als vídeos el títol o la miniatura dels quals DeArrow ha substituït, en lloc de només en passar-hi el cursor per sobre. A les pantalles tàctils, sempre és visible.
   Twitch Account Settings:
     Sync Follows: "Manté sincronitzats en totes dues direccions els canals que segueixes aquí i a Twitch. La primera sincronització només hi afegeix els canals que segueixes a Twitch."
     Earn Channel Points: "Informa Twitch cada minut de l'emissió en directe que mires, excepte a les pestanyes d'incògnit, per guanyar punts del canal, mantenir les ratxes i reclamar bonificacions."

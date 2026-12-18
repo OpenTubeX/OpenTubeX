@@ -638,6 +638,7 @@ Settings:
     Open Profile List First:
       Label: Əvvəlcə profil siyahısını aç
       Description: Sürətli ayarları açmaq üçün profil nişanına sağ klikləyin və ya onu basıb saxlayın.
+      Touch Description: Sürətli ayarları açmaq üçün profil nişanına toxunub saxlayın.
     Invidious Instance Username: 'Nümunənin istifadəçi adı'
     Invidious Instance Password: 'Nümunənin parolu'
     Data Saver Thumbnail Modes:
@@ -2183,6 +2184,7 @@ Tutorial:
     Description: Profil menyunuzda cəld tənzimləmələr, yükləmələr və bütün digər tənzimləmələr var. Profillər arasında keçid etmək üçün onun üzərinə sağ klikləyin.
     Touch Description: Profil menyunuzda cəld tənzimləmələr, yükləmələr və bütün digər tənzimləmələr var. Profillər arasında keçid etmək üçün ona toxunub saxlayın.
     Remote Description: Profil menyunuzda cəld tənzimləmələr, yükləmələr və bütün digər tənzimləmələr var. Profillər arasında keçid etmək üçün onu basıb saxlayın.
+    Profile First Touch Description: Profili dəyişmək üçün profil nişanına toxunun. Sürətli ayarlar, endirmələr və bütün ayarlar üçün ona toxunub saxlayın.
   Platforms:
     Title: Hansı platformalardan istifadə edirsiniz?
     Description: YouTube ilə yanaşı, OpenTubeX bu platformalarda axtarış edə və kanalları izləyə bilər. İstifadə etmədiklərinizin işarəsini götürün ki, mane olmasınlar. Bunu istənilən vaxt Parametrlərdə dəyişə bilərsiniz.
@@ -2972,7 +2974,7 @@ Tooltips:
     Built-in Streams: |
       Avtomatik rejim əksər videoları YouTube-un visionOS müştərisi ilə oynadır; o, daha tez başlayır və avtomatik keyfiyyəti dəstəkləyir. Canlı yayımlar və onun oynada bilmədiyi videolar SABR istifadə edir.
       Yalnız SABR həmişə YouTube-un veb müştərisindən istifadə edir; o, daha gec başlayır və avtomatik keyfiyyət yoxdur.
-    Title Lines: "Siyahı və şəbəkələrdəki video və pleylist başlıqlarını üç nöqtə ilə seçilmiş sətir sayına qədər qısaldır ki, kartlar daha vahid görünsün. Başlığın tam mətnini görmək üçün kursoru onun üzərinə gətirin."
+    Title Lines: "Siyahı və şəbəkələrdəki video və pleylist başlıqlarını üç nöqtə ilə seçilmiş sətir sayına qədər qısaldır ki, kartlar daha vahid görünsün. Başlığın tam mətnini görmək üçün siçanın kursorunu onun üzərinə gətirin və ya toxunma ekranında videoya, yaxud pleylistə toxunub saxlayın."
     Switch to New Tabs: "“Yeni vərəqdə aç” və keçidə {modifier}+klik yeni vərəqi arxa planda açmaq əvəzinə ona keçir. Keçidə orta düymə ilə klikləmək onu yenə də arxa planda açır."
     Close Window With Last Tab: 'Söndürüldükdə son tabı bağlamaq əvəzinə yeni tab açır, beləliklə pəncərə siz onu bağlayana qədər açıq qalır.'
     Preferred Video Codec: |
@@ -2994,13 +2996,14 @@ Tooltips:
       "Bütün tətbiq" kanal adlarını və açıqlamalarını da orijinal dildə göstərir.
       Siyahılardakı video başlıqlarının alınması kimi çoxsaylı sorğular tətbiqin
       etibarlılığına müvəqqəti təsir edə bilər.
-    Thumbnail Previews: Videoya önbaxış üçün kursoru miniatürün üzərinə gətirin. Önbaxış səssizdir və baxış tarixçəsinə əlavə edilmir.
+    Thumbnail Previews: Videoya önbaxış üçün siçanın kursorunu miniatürün üzərinə gətirin. Önbaxış səssizdir və baxış tarixçəsinə əlavə edilmir.
     Startup Behavior: |
       OpenTubeX başladıqda nə edəcəyini seçin.
       Bütün vərəqləri yüklə seçimi saxlanmış bütün vərəqləri dərhal bərpa edir, lakin arxa plandakı vərəqlərdə videolar avtomatik oynadılmır.
       Əvvəllər yüklənmiş vərəqləri yüklə seçimi OpenTubeX bağlanarkən yüklənmiş vərəqləri yenidən yükləyir və digərlərini yaddaşdan boşaldılmış saxlayır.
-      Son aktiv vərəqni yüklə seçimi əvvəlki sessiyanı bərpa edir, digər vərəqlər açıq, lakin yaddaşdan boşaldılmış qalır; onların üzərinə kliklədikdə yüklənirlər.
-      Boş sessiya ilə başla seçimi saxlanmış vərəqləri keçərək yeni pəncərə açır.
+      Son aktiv vərəqi yüklə seçimi əvvəlki sessiyanı bərpa edir, digər vərəqlər açıq, lakin yaddaşdan boşaldılmış qalır; onları açdıqda yüklənirlər.
+      Başlanğıc səhifəsini yüklə, digər vərəqləri yüklənməmiş saxla seçimi başlanğıc səhifənizi açır və digər vərəqləri yüklənməmiş halda bərpa edir.
+      Boş sessiya ilə başla seçimi saxlanmış vərəqləri keçir və yalnız başlanğıc səhifənizi açır.
     Remember Tab Navigation History: Hər vərəqnin geri və irəli keçid tarixçəsi saxlanır və OpenTubeX yenidən başladıqda bərpa olunur.
     Yattee Server: OpenTubeX-un videoları, kanalları, pleylistləri və axtarış nəticələrini yüklədiyi yattee-server instansiyası. İstifadəçi adı və parol yalnız bu cihazda saxlanılır.
     Proxy Videos Through Yattee Server: Video və audio axınlarını server vasitəsilə ötürür. Server sizinlə eyni internet bağlantısından istifadə etmirsə, bunu aktiv saxlayın, çünki YouTube axınları yalnız onları sorğulayan ünvana təqdim edir. Miniatürlər həmişə birbaşa YouTube-dan yüklənir.
@@ -3020,20 +3023,20 @@ Tooltips:
     Normalize Loudness: 'Əksəriyyətindən yüksək səsli videoların səsini azaldır ki, videolar arasında səs səviyyəsi kəskin dəyişməsin. Sakit videolar öz səs səviyyəsini saxlayır. Yalnız Yerli API ilə yüklənən videolarda işləyir.'
     Pause on Stream Recovery: "Video yayımı uğursuz olduqda və pleyer onu yenidən yüklədikdə və ya başqa formata ya mühərrikə keçdikdə, oxutma dayandırılır və xəta siz bağlayana qədər pleyerin yuxarısında qalır. Söndürüldükdə oxutma davam edir və xəta qısa bildiriş kimi görünür."
     Pause When Muted: "Videonun səsini söndürdükdə və ya səs səviyyəsini 0-a endirdikdə videoya fasilə verir, səsi yenidən artırdıqda isə davam etdirir. Android və iOS-da bu, cihazın media səs səviyyəsinə də aiddir."
-    Auto-select Translated Captions: Aktivləşdirildikdə, videoda uyğun orijinal titr treki yoxdursa, titr düyməsi və C qısayolu üstünlük verilən titr dilinə avtomatik tərcümə olunmuş trekə üstünlük verir. Tərcümə olunmuş treklər hər iki halda titr menyusunda əlçatan qalır.
+    Auto-select Translated Captions: Aktivləşdirildikdə, videoda uyğun orijinal titr treki yoxdursa, titrləri yandırdıqda üstünlük verilən titr dilinə avtomatik tərcümə olunmuş trekə üstünlük verilir. Tərcümə olunmuş treklər hər iki halda titr menyusunda əlçatan qalır.
     Use Quick Playback Speed Bar: Oynadıcının sağ tərəfdəki idarəetmə hissəsində sürətli oynatma sürəti panelini göstərir. Kanal üzrə oynatma sürətinin əl ilə saxlanması aktivdirsə, paneldə cari kanalın sürətini saxlamaq üçün düymə də olur.
-    Multiply Seek Interval by Playback Rate: Aktivləşdirildikdə, vaxt üzrə keçid aralıqları (ox düymələri və J/L) cari oynatma sürətinə vurulur. Bağlandıqda keçid aralıqları oynatma sürətindən asılı olmayaraq sabit qalır.
+    Multiply Seek Interval by Playback Rate: Aktivləşdirildikdə, keçid aralıqları cari oynatma sürətinə vurulur, beləliklə yüksək sürətlərdə irəli və ya geri keçid videonun daha böyük hissəsini əhatə edir. Bağlandıqda, onlar hər sürətdə eyni qalır.
     Show Playback Rate Adjusted Timestamp: Aktivləşdirildikdə və oynatma sürəti 1x-dən fərqli olduqda, oynadıcı adi vaxt göstəricisindən sonra mötərizədə oynatma sürətinə uyğunlaşdırılmış vaxt göstəricilərini göstərir.
     Use YouTube-style Shorts: Abunəlik və kanal səhifələrində Shorts videolarını şaquli torda göstərir və YouTube üslublu Shorts oynadıcısından istifadə edir.
     Loop Shorts: Aktivləşdirildikdə, Shorts videoları avtomatik yenidən başlayır. Bağlandıqda, Shorts videoları sonda dayanır və yenidən oynatma düyməsini göstərir.
     Autoplay Next Short: Aktiv olduqda, biri bitəndə lentdəki növbəti qısa video oynadılır. Sonuncu qısa video və şərhləri və ya başqa paneli açıq olan qısa video isə Qısa videoları təkrarla ayarına uyğun davranır.
-    Enable Video Zoom: Oynadıcının tənzimləmələr menyusunda miqyas idarəsini göstərir və onun klaviatura qısayollarını və görüntünü sürüşdürmə idarələrini aktivləşdirir.
+    Enable Video Zoom: Oynadıcının tənzimləmələr menyusunda miqyas idarəsini göstərir və barmaqlarla sıxaraq və ya klaviatura qısayolları ilə miqyası dəyişməyə, sonra böyüdülmüş videonu sürüşdürməyə imkan verir.
     Enable Seek History: Tətbiq bağlanana qədər hər videoda haradan keçid etdiyinizi yadda saxlayır. Pleyerin parametrlər menyusunda keçid tarixçəsi siyahısını göstərir və onun klaviatura qısayollarını aktivləşdirir.
     Continue Playback When Screen Is Locked: Səsi arxa planda oynatmağa davam edir və Android media idarələrini təmin edir. Tətbiq artıq görünmədikdə oynatmanı dayandırmaq üçün bunu bağlayın.
     Switch to Audio in Background: 'Tətbiq arxa fonda işlədikdə və ya ekran sönülü olduqda audio formatlarını oxudur, bu da məlumat və batareyaya qənaət edir. Şəkil içində şəkil rejimi videonu saxlayır. Tətbiqi yenidən açdıqda video qayıdır. Ekran kilidli olduqda oxutmanın davam etməsini tələb edir.'
     Ignore Headphone Controls: 'Bluetooth cihazlarından, simli qulaqlıqlardan və klaviaturaların media düymələrindən gələn oynatma, fasilə və keçmə əmrlərini nəzərə almır ki, qulaqcıqlara təsadüfi toxunuşlar oxutmanı dayandırmasın. Tətbiqdəki və media bildirişindəki idarəetmə vasitələri işləməyə davam edir.'
     Voice-over Translation: "Tərcümə istədiyinizdə videonun ID-sini, müddətini və seçilmiş dili qeyri-rəsmi Yandex səsli tərcümə xidmətinə göndərir."
-    Hold to Speed Up: Cari oynatma sürətini müvəqqəti olaraq seçilmiş dəyərə vurmaq üçün oynadıcı üzərində Boşluq düyməsini və ya siçanın sol düyməsini basıb saxlayın.
+    Hold to Speed Up: Cari oynatma sürətini müvəqqəti olaraq seçilmiş dəyərə vurmaq üçün oynadıcını basıb saxlayın və ya Boşluq düyməsini basıb saxlayın.
     Ambient Mode: Videonun rənglərini oynadıcının ətrafındakı sahəyə yayır.
     Parallel Segment Loading: |
       Oynatmadan əvvəl eyni anda yüklənəcək video və səs seqmentlərinin sayı.
@@ -3045,7 +3048,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Android-də avtomatik fırlanma söndürülsə belə, cihazı fiziki olaraq döndərərək tam ekrana keçin və çıxın.
     Keep Status Bar Hidden in Fullscreen: "Status panelini yalnız ekranın kənarından sürüşdürdükdə göstər və bir azdan yenidən gizlət. Pleyerə toxunmaq onu artıq göstərmir."
     Ask Before Preloading Large Playlists: "{count} videodan çox olan pleylistin bütün videolarını əvvəlcədən yükləməzdən əvvəl təsdiq istəyir."
-    Enable Timestamp Notes: "Videonu dayandıran və cari ana keçid verən qeyd açan pleyer düyməsi və N qısayolu, həmçinin anı dayandırmadan saxlayan Nişan əlavə et düyməsi və Shift+M qısayolu əlavə edir ki, qeydi sonra əlavə edə biləsiniz. Qeydlər səhifəsi qeydlərinizi videolara görə toplayır; orada onları redaktə edə, Markdown kimi kopyalaya, fayla saxlaya və ya masaüstündə Obsidian-a əlavə edə bilərsiniz."
+    Enable Timestamp Notes: "Videonu dayandıran və cari ana keçid verən qeyd açan pleyer düyməsi, həmçinin anı dayandırmadan saxlayan Nişan əlavə et düyməsi əlavə edir ki, qeydi sonra əlavə edə biləsiniz. Hər ikisinin klaviatura qısayolları da var. Qeydlər səhifəsi qeydlərinizi videolara görə toplayır; orada onları redaktə edə, Markdown kimi kopyalaya, fayla saxlaya və ya masaüstündə Obsidian-a əlavə edə bilərsiniz."
     Double-Tap With Two Fingers to Skip Chapters: "Növbəti fəslə keçmək üçün videonun sağ tərəfinə, cari fəslin əvvəlinə qayıtmaq üçün isə sol tərəfinə iki barmaqla iki dəfə toxunun. Fəslin ilk 3 saniyəsində sol tərəf bunun əvəzinə əvvəlki fəslə keçir, belə ki, təkrarladıqca fəsillər üzrə bir-bir geri qayıdırsınız."
     Auto Select Dubs: Videonun orijinal səsi oxumadığınız dildədirsə və oxuduğunuz dildə dublyajı varsa, həmin dublyaj oynadılır. Tətbiq dili, məzmun dili və "Tərcümə" bölməsində əlavə edilən dillər oxuduğunuz dillər sayılır. Pleyerdə yenə də başqa səs parçası seçə bilərsiniz.
   Download Settings:
@@ -3119,14 +3122,14 @@ Tooltips:
     Playlist Thumbnail Size: "Pleylist səhifələrində video miniatürlərini miqyaslayır. Sabit sütun sayı olan torlar və ya Tam en düzümü bunun əvəzinə hər sıranı doldurur, ona görə orada yalnız siyahı miniatürlərini və Shorts-u dəyişir. Telefon ölçülü pəncərələr tor miniatürlərini 100% ilə məhdudlaşdırır."
     UI Density: "Siyahılarda, menyularda, yan paneldə və Parametrlərdə boşluqları dəyişir."
     Show Progress as Notification: Ümumi gedişat zolağı əvəzinə abunəlik yeniləmələri və idarə olunan vasitələrin endirilməsi kimi arxa plan əməliyyatlarının cari gedişatını daimi bildirişdə göstərir.
-    Always Show Scrollbars: Sürüşdürmə zolaqlarını həmişə görünən saxlayır. Bağlandıqda, siçanı hərəkət etdirməyi dayandırdıqdan az sonra solub yox olur və onu yenidən hərəkət etdirən kimi görünürlər.
-    Scroll Speed: Siçan çarxı və toxunma paneli jestlərinin səhifəni nə qədər sürüşdürdüyünü dəyişir.
+    Always Show Scrollbars: Sürüşdürmə zolaqlarını həmişə görünən saxlayır. Bağlandıqda, sürüşdürməyi və ya siçanı hərəkət etdirməyi dayandırdıqdan az sonra solub yox olur və bunlardan birini yenidən etdiyiniz kimi görünürlər.
+    Scroll Speed: Siçan çarxı və toxunma paneli jestlərinin səhifəni nə qədər sürüşdürdüyünü dəyişir. Toxunuşla sürüşdürməyə təsir etmir.
     Use Custom Title Bar: Şaquli yerə qənaət etmək üçün sistemin başlıq zolağını vərəq paneli ilə, vərəqlər yuxarıda olmadıqda isə yuxarı naviqasiya ilə əvəz edir. Pəncərə idarəetmə düymələri həmin panelin küncündə görünür.
     Use Grid Player Menu: Video oynadıcısının tənzimləmələr menyusunu sətir siyahısı əvəzinə plitələr toru kimi düzür.
     Modal Backdrop: "Dialoqların və menyuların arxasında tətbiqin necə görünəcəyini təyin edir. Bulanıqlaşdırma zəif cihazlarda yavaş işləyə bilər."
     Click Scrollbar Track to Scroll: "Sürüşdürmə zolağına tutacağından kənarda klikləmək klik istiqamətində təxminən bir səhifə sürüşdürür. Bu aktiv olduqda, görünən sürüşdürmə zolağı altındakı elementlər üçün nəzərdə tutulan klikləri tutur. Tab panelinin sürüşdürmə zolağı həmişə belə işləyir."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Başlığı və ya miniatürü DeArrow tərəfindən əvəz edilmiş videolarda DeArrow düyməsini yalnız üzərinə gəldikdə yox, həmişə görünən saxla.
+    Always Show DeArrow Badge: Başlığı və ya miniatürü DeArrow tərəfindən əvəz edilmiş videolarda DeArrow düyməsini yalnız üzərinə gəldikdə yox, həmişə görünən saxla. Toxunma ekranlarında o, həmişə görünür.
   Twitch Account Settings:
     Sync Follows: "Burada və Twitch-də izlədiyiniz kanalları hər iki istiqamətdə sinxron saxlayır. İlk sinxronlaşdırma yalnız Twitch-də izlədiyiniz kanalları buraya əlavə edir."
     Earn Channel Points: "Kanal xalları qazanmaq, seriyaları qorumaq və bonusları götürmək üçün izlədiyiniz canlı yayımı hər dəqiqə Twitch-ə bildirir, gizli vərəqlər istisna olmaqla."

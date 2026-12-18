@@ -389,6 +389,7 @@ Settings:
     Open Profile List First:
       Label: Najpierw otwieraj listę profili
       Description: Kliknij ikonę profilu prawym przyciskiem myszy lub przytrzymaj ją, aby otworzyć szybkie ustawienia.
+      Touch Description: Naciśnij i przytrzymaj ikonę profilu, aby otworzyć szybkie ustawienia.
     Invidious Instance Username: 'Nazwa użytkownika instancji'
     Invidious Instance Password: 'Hasło instancji'
     Data Saver Thumbnail Modes:
@@ -1599,6 +1600,7 @@ Tutorial:
     Description: Menu profilu zawiera szybkie ustawienia, pobieranie i wszystkie pozostałe ustawienia. Kliknij je prawym przyciskiem myszy, aby przełączyć profil.
     Touch Description: Menu profilu zawiera szybkie ustawienia, pobieranie i wszystkie pozostałe ustawienia. Naciśnij i przytrzymaj je, aby przełączyć profil.
     Remote Description: Menu profilu zawiera szybkie ustawienia, pobieranie i wszystkie pozostałe ustawienia. Naciśnij i przytrzymaj je, aby przełączyć profil.
+    Profile First Touch Description: Dotknij ikony profilu, aby przełączyć profil. Naciśnij i przytrzymaj ją, aby uzyskać dostęp do szybkich ustawień, pobranych plików i wszystkich ustawień.
   Platforms:
     Title: Z jakich platform korzystasz?
     Description: Oprócz YouTube OpenTubeX może wyszukiwać i obserwować kanały na tych platformach. Odznacz te, z których nie korzystasz, aby nie przeszkadzały. Możesz to zmienić w Ustawieniach w dowolnym momencie.
@@ -2156,7 +2158,7 @@ Tooltips:
     Built-in Streams: |
       Tryb automatyczny odtwarza większość filmów przez klienta visionOS YouTube, który uruchamia się szybciej i obsługuje automatyczną jakość. Transmisje na żywo i filmy, których nie może odtworzyć, używają SABR.
       Tylko SABR zawsze używa klienta internetowego YouTube, który uruchamia się wolniej i nie ma automatycznej jakości.
-    Title Lines: "Skraca tytuły filmów i playlist na listach i w siatkach do wybranej liczby wierszy z wielokropkiem, aby karty były bardziej jednolite. Najedź kursorem na tytuł, aby zobaczyć go w całości."
+    Title Lines: "Skraca tytuły filmów i playlist na listach i w siatkach do wybranej liczby wierszy z wielokropkiem, aby karty były bardziej jednolite. Najedź kursorem myszy na tytuł lub na ekranie dotykowym naciśnij i przytrzymaj film albo playlistę, aby zobaczyć pełny tytuł."
     Switch to New Tabs: "„Otwórz w nowej karcie” i {modifier}+kliknięcie łącza przełączają na nową kartę zamiast otwierać ją w tle. Kliknięcie łącza środkowym przyciskiem nadal otwiera je w tle."
     Close Window With Last Tab: 'Gdy wyłączone, zamknięcie ostatniej karty otwiera zamiast tego nową kartę, więc okno pozostaje otwarte, dopóki go nie zamkniesz.'
     Preferred Video Codec: |
@@ -2173,7 +2175,7 @@ Tooltips:
     Stream Extraction Method: |
       Wybierz sposób pobierania strumieni filmów przez OpenTubeX. Po wybraniu yt-dlp musi być dostępny.
       Uruchamianie filmów za pomocą yt-dlp może trwać dłużej.
-    Thumbnail Previews: Najedź kursorem na miniaturę, aby zobaczyć podgląd filmu. Podglądy są wyciszone i nie trafiają do historii oglądania.
+    Thumbnail Previews: Najedź kursorem myszy na miniaturę, aby zobaczyć podgląd filmu. Podglądy są wyciszone i nie trafiają do historii oglądania.
     Yattee Server: Instancja yattee-server, z której OpenTubeX wczytuje filmy, kanały, playlisty i wyniki wyszukiwania. Nazwa użytkownika i hasło są przechowywane wyłącznie na tym urządzeniu.
     Proxy Videos Through Yattee Server: Przesyła strumienie wideo i audio przez serwer. Pozostaw tę opcję włączoną, chyba że serwer korzysta z tego samego połączenia internetowego co Ty, ponieważ YouTube udostępnia strumienie tylko adresowi, który o nie poprosił. Miniatury są zawsze wczytywane bezpośrednio z YouTube.
     Notifications: Wybierz, jak OpenTubeX powiadamia o transmisjach na żywo, nowych filmach i automatycznych pobraniach. Przy opcji Systemowe i w aplikacji powiadomienia pojawiają się w OpenTubeX podczas korzystania z niego, a w przeciwnym razie jako powiadomienia systemowe, a dzwonek je przechowuje. Przy opcji Tylko w aplikacji powiadomienia pojawiają się tylko w OpenTubeX, a dzwonek przechowuje te, które przegapiono. Wyłączone ukrywa też opcje powiadomień.
@@ -2185,7 +2187,7 @@ Tooltips:
   Player Settings:
     Navigation Keys Follow Focus: "Klawisze nawigacji, takie jak strzałki, sterują odtwarzaczem, dopóki nie klikniesz poza nim, na przykład w komentarzach. Potem przewijają stronę, dopóki ponownie nie klikniesz odtwarzacza."
     Video Volume Interval: "O ile zwiększa się lub zmniejsza głośność za każdym naciśnięciem klawisza strzałki w górę lub w dół albo przewinięciem w celu jej zmiany."
-    Hold to Speed Up: Przytrzymaj klawisz spacji lub lewy przycisk myszy nad odtwarzaczem, aby tymczasowo pomnożyć aktualną prędkość odtwarzania przez wybraną wartość.
+    Hold to Speed Up: Naciśnij i przytrzymaj odtwarzacz lub przytrzymaj klawisz spacji, aby tymczasowo pomnożyć aktualną prędkość odtwarzania przez wybraną wartość.
     Rewind on Resume: "Cofa o tyle sekund po wznowieniu wstrzymanego filmu, aby można było ponownie zobaczyć ostatnie chwile. Ustaw 0, aby wyłączyć."
     Minimum Pause Before Rewinding: "Przewija wstecz tylko wtedy, gdy film był wstrzymany co najmniej tak długo. Ustaw 0, aby przewijać po każdej pauzie."
     Normalize Loudness: 'Ścisza filmy, które są głośniejsze niż większość, aby głośność nie skakała między filmami. Ciche filmy zachowują swoją głośność. Działa tylko w przypadku filmów wczytanych przez lokalne API.'
@@ -2197,7 +2199,7 @@ Tooltips:
     Use YouTube-style Shorts: Wyświetla Shorts w pionowej siatce na stronach subskrypcji i kanałów oraz używa odtwarzacza Shorts w stylu YouTube.
     Loop Shorts: Po włączeniu Shorts są automatycznie odtwarzane od początku. Po wyłączeniu zatrzymują się na końcu i wyświetlają przycisk ponownego odtwarzania.
     Autoplay Next Short: Po włączeniu, gdy film short się skończy, odtwarzany jest następny film short z listy. Ostatni film short oraz film short z otwartymi komentarzami lub innym panelem zamiast tego stosują ustawienie Zapętlaj filmy short.
-    Enable Video Zoom: Wyświetla opcję powiększenia w menu ustawień odtwarzacza oraz włącza jej skróty klawiszowe i sterowanie przesuwaniem obrazu.
+    Enable Video Zoom: Wyświetla opcję powiększenia w menu ustawień odtwarzacza i pozwala powiększać obraz gestem uszczypnięcia lub skrótami klawiszowymi, a następnie przesuwać powiększony film.
     Enable Seek History: Zapamiętuje, skąd przeskoczono w każdym filmie, do czasu zamknięcia aplikacji. Wyświetla listę historii przewijania w menu ustawień odtwarzacza i włącza jej skróty klawiszowe.
     Voice-over Translation: "Wysyła identyfikator i czas trwania filmu oraz wybrany język do nieoficjalnej usługi tłumaczenia lektorskiego Yandex, gdy poprosisz o tłumaczenie."
     Parallel Segment Loading: |
@@ -2210,7 +2212,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Obróć fizycznie urządzenie, aby włączyć lub wyłączyć pełny ekran, nawet gdy automatyczne obracanie w Androidzie jest wyłączone.
     Keep Status Bar Hidden in Fullscreen: "Pokazuj pasek stanu tylko po przesunięciu palcem od krawędzi ekranu i po chwili ukrywaj go ponownie. Dotknięcie odtwarzacza już go nie pokazuje."
     Ask Before Preloading Large Playlists: "Prosi o potwierdzenie przed wstępnym wczytaniem wszystkich filmów z playlisty zawierającej więcej niż {count} filmów."
-    Enable Timestamp Notes: 'Dodaje do odtwarzacza przycisk i skrót N, które wstrzymują film i otwierają notatkę z linkiem do bieżącego momentu, oraz przycisk Dodaj zakładkę i skrót Shift+M, które zapisują moment bez wstrzymywania, aby można było dodać notatkę później. Strona Notatki zbiera notatki według filmów, a tam możesz je edytować, skopiować jako Markdown, zapisać do pliku lub na komputerze dodać do Obsidiana.'
+    Enable Timestamp Notes: 'Dodaje do odtwarzacza przycisk, który wstrzymuje film i otwiera notatkę z linkiem do bieżącego momentu, oraz przycisk Dodaj zakładkę, który zapisuje moment bez wstrzymywania, aby można było dodać notatkę później. Oba mają też skróty klawiszowe. Strona Notatki zbiera notatki według filmów, a tam możesz je edytować, skopiować jako Markdown, zapisać do pliku lub na komputerze dodać do Obsidiana.'
     Double-Tap With Two Fingers to Skip Chapters: "Stuknij dwukrotnie dwoma palcami w prawą stronę filmu, aby przejść do następnego rozdziału, lub w lewą stronę, aby wrócić do początku bieżącego rozdziału. W ciągu pierwszych 3 sekund rozdziału lewa strona przenosi zamiast tego do poprzedniego rozdziału, więc powtarzając gest, cofasz się kolejno przez rozdziały."
     Auto Select Dubs: Gdy oryginalny dźwięk filmu jest w języku, którego nie rozumiesz, odtwarza jego dubbing w języku, który rozumiesz, jeśli jest dostępny. Rozumiesz język aplikacji, język treści oraz języki dodane w sekcji „Tłumaczenie”. W odtwarzaczu nadal możesz wybrać inną ścieżkę audio.
   Download Settings:
@@ -2274,13 +2276,13 @@ Tooltips:
     Playlist Thumbnail Size: "Skaluje miniatury filmów na stronach playlist. Siatki ze stałą liczbą kolumn lub układ Pełna szerokość zamiast tego wypełniają każdy wiersz, więc tam zmienia się tylko rozmiar miniatur na listach i filmów Short. W oknach wielkości telefonu miniatury w siatce są ograniczone do 100%."
     UI Density: "Zmienia odstępy na listach, w menu, na pasku bocznym i w Ustawieniach."
     Show Progress as Notification: Zamiast ogólnego paska postępu wyświetla stałe powiadomienie z bieżącym postępem operacji w tle, takich jak odświeżanie subskrypcji i pobieranie zarządzanych narzędzi.
-    Scroll Speed: Zmienia odległość przewijania gestami kółka myszy i panelu dotykowego.
+    Scroll Speed: Zmienia odległość przewijania gestami kółka myszy i panelu dotykowego. Nie wpływa na przewijanie dotykiem.
     Use Custom Title Bar: Zastępuje systemowy pasek tytułu paskiem kart lub, gdy karty nie są u góry, górną nawigacją, aby zaoszczędzić miejsce w pionie. Przyciski sterowania oknem pojawiają się w rogu tego paska.
     Use Grid Player Menu: Układa menu ustawień odtwarzacza filmu w siatkę kafelków zamiast listy wierszy.
     Modal Backdrop: "Określa, jak wygląda aplikacja za oknami dialogowymi i menu. Rozmycie może działać wolno na słabszych urządzeniach."
     Click Scrollbar Track to Scroll: "Kliknięcie paska przewijania poza jego suwakiem przewija o mniej więcej jedną stronę w kierunku kliknięcia. Gdy ta opcja jest włączona, widoczny pasek przewijania przechwytuje kliknięcia przeznaczone dla elementów pod nim. Pasek przewijania paska kart zawsze działa w ten sposób."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Przycisk DeArrow pozostaje widoczny na filmach, których tytuł lub miniaturkę zastąpił DeArrow, zamiast pojawiać się tylko po najechaniu kursorem.
+    Always Show DeArrow Badge: Przycisk DeArrow pozostaje widoczny na filmach, których tytuł lub miniaturkę zastąpił DeArrow, zamiast pojawiać się tylko po najechaniu kursorem. Na ekranach dotykowych jest zawsze widoczny.
   Twitch Account Settings:
     Sync Follows: "Synchronizuje w obu kierunkach kanały obserwowane tutaj i na Twitchu. Pierwsza synchronizacja tylko dodaje tutaj kanały obserwowane na Twitchu."
     Earn Channel Points: "Co minutę zgłasza Twitchowi oglądaną transmisję na żywo, z wyjątkiem kart incognito, aby zdobywać punkty kanału, podtrzymywać serie i odbierać bonusy."

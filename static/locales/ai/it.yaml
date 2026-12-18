@@ -616,6 +616,7 @@ Settings:
     Open Profile List First:
       Label: Apri prima l’elenco dei profili
       Description: Fai clic con il pulsante destro sull’icona del profilo o tienila premuta per aprire le impostazioni rapide.
+      Touch Description: Tieni premuta l’icona del profilo per aprire le impostazioni rapide.
     Invidious Instance Username: 'Nome utente dell''istanza'
     Invidious Instance Password: 'Password dell''istanza'
     Data Saver Thumbnail Modes:
@@ -2161,6 +2162,7 @@ Tutorial:
     Description: Il menu del profilo contiene le impostazioni rapide, i download e tutte le altre impostazioni. Fai clic con il tasto destro su di esso per cambiare profilo.
     Touch Description: Il menu del profilo contiene le impostazioni rapide, i download e tutte le altre impostazioni. Tienilo premuto per cambiare profilo.
     Remote Description: Il menu del profilo contiene le impostazioni rapide, i download e tutte le altre impostazioni. Tienilo premuto per cambiare profilo.
+    Profile First Touch Description: Tocca l’icona del profilo per cambiare profilo. Tienila premuta per accedere alle impostazioni rapide, ai download e a tutte le impostazioni.
   Platforms:
     Title: Quali piattaforme usi?
     Description: Oltre a YouTube, OpenTubeX può cercare e seguire canali su queste piattaforme. Deseleziona quelle che non usi per non averle tra i piedi. Puoi cambiarlo nelle Impostazioni in qualsiasi momento.
@@ -2940,7 +2942,7 @@ Tooltips:
     Built-in Streams: |
       Automatico riproduce la maggior parte dei video tramite il client visionOS di YouTube, che si avvia più rapidamente e supporta la qualità automatica. Le dirette e i video che non può riprodurre usano SABR.
       Solo SABR usa sempre il client web di YouTube, che si avvia più lentamente e non ha la qualità automatica.
-    Title Lines: "Accorcia i titoli di video e playlist in elenchi e griglie al numero di righe scelto con i puntini di sospensione, per schede più uniformi. Passa il puntatore su un titolo per vederlo per intero."
+    Title Lines: "Accorcia i titoli di video e playlist in elenchi e griglie al numero di righe scelto con i puntini di sospensione, per schede più uniformi. Passa il puntatore del mouse su un titolo, oppure tieni premuto il video o la playlist su un touchscreen, per vederlo per intero."
     Switch to New Tabs: "«Apri in una nuova scheda» e {modifier}+clic su un link passano alla nuova scheda invece di aprirla in background. Il clic centrale su un link lo apre ancora in background."
     Close Window With Last Tab: 'Se disattivato, chiudere l’ultima scheda ne apre una nuova e la finestra resta aperta finché non la chiudi.'
     Preferred Video Codec: |
@@ -2962,13 +2964,14 @@ Tooltips:
       "Tutta l'app" mostra anche i nomi e le descrizioni dei canali nella lingua originale.
       Troppe richieste, ad esempio per recuperare i titoli dei video negli elenchi, possono ridurre
       temporaneamente l'affidabilità dell'app.
-    Thumbnail Previews: Passa il mouse su una miniatura per vedere un’anteprima del video. Le anteprime sono senza audio e non vengono aggiunte alla cronologia delle visualizzazioni.
+    Thumbnail Previews: Passa il puntatore del mouse su una miniatura per vedere un’anteprima del video. Le anteprime sono senza audio e non vengono aggiunte alla cronologia delle visualizzazioni.
     Startup Behavior: |
       Scegli cosa deve fare OpenTubeX all'avvio.
       Carica tutte le schede ripristina subito ogni scheda salvata, ma quelle in background non riproducono automaticamente i video.
       Carica le schede già caricate in precedenza ricarica quelle che erano caricate alla chiusura di OpenTubeX e lascia le altre scaricate dalla memoria.
-      Carica l'ultima scheda attiva ripristina la sessione precedente con le altre schede aperte ma scaricate dalla memoria; vengono caricate quando fai clic su di esse.
-      Avvia con una sessione vuota ignora le schede salvate e apre una nuova finestra.
+      Carica l'ultima scheda attiva ripristina la sessione precedente con le altre schede aperte ma scaricate dalla memoria; vengono caricate quando le apri.
+      Carica la pagina iniziale e lascia le altre schede scaricate dalla memoria apre la tua pagina iniziale e ripristina le altre schede senza caricarle.
+      Avvia con una sessione vuota ignora le schede salvate e apre solo la tua pagina iniziale.
     Remember Tab Navigation History: La cronologia di navigazione avanti e indietro di ogni scheda viene salvata e ripristinata al riavvio di OpenTubeX.
     Yattee Server: L’istanza di yattee-server da cui OpenTubeX carica video, canali, playlist e risultati di ricerca. Il nome utente e la password vengono salvati solo su questo dispositivo.
     Proxy Videos Through Yattee Server: Inoltra i flussi video e audio tramite il server. Lascia questa opzione attiva, a meno che il server non condivida la tua connessione a Internet, perché YouTube fornisce i flussi solo all’indirizzo che li ha richiesti. Le miniature vengono sempre caricate direttamente da YouTube.
@@ -2991,17 +2994,17 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Mantiene l’audio in riproduzione in background e fornisce i controlli multimediali di Android. Disattiva questa opzione per mettere in pausa quando l’app non è più visibile.'
     Switch to Audio in Background: 'Riproduce i formati audio mentre l’app è in background o lo schermo è spento, risparmiando dati e batteria. Il Picture-in-Picture mantiene il video. Il video torna quando riapri l’app. Richiede di continuare la riproduzione con lo schermo bloccato.'
     Ignore Headphone Controls: 'Ignora i comandi di riproduzione, pausa e salto provenienti da dispositivi Bluetooth, cuffie con filo e tasti multimediali delle tastiere, così i tocchi accidentali sugli auricolari non interrompono la riproduzione. I controlli nell''app e nella notifica multimediale continuano a funzionare.'
-    Auto-select Translated Captions: Se abilitato, il pulsante dei sottotitoli e la scorciatoia C preferiscono una traccia tradotta automaticamente nella lingua scelta quando il video non offre una traccia originale corrispondente. Le tracce tradotte restano comunque disponibili nel menu dei sottotitoli.
+    Auto-select Translated Captions: Se abilitato, quando attivi i sottotitoli viene preferita una traccia tradotta automaticamente nella lingua scelta se il video non offre una traccia originale corrispondente. Le tracce tradotte restano comunque disponibili nel menu dei sottotitoli.
     Use Quick Playback Speed Bar: Mostra una barra rapida della velocità di riproduzione tra i controlli a destra del lettore. Se è abilitato il salvataggio manuale della velocità per canale, la barra include anche il pulsante per salvare la velocità del canale corrente.
-    Multiply Seek Interval by Playback Rate: Se abilitato, gli intervalli di spostamento nella riproduzione, con i tasti freccia e J/L, vengono moltiplicati per la velocità corrente. Se disabilitato, restano costanti indipendentemente dalla velocità.
+    Multiply Seek Interval by Playback Rate: Se abilitato, gli intervalli di salto vengono moltiplicati per la velocità di riproduzione corrente, così saltando avanti o indietro ti sposti di più nel video alle velocità più alte. Se disabilitato, restano invariati a qualsiasi velocità.
     Show Playback Rate Adjusted Timestamp: Se abilitato e la velocità di riproduzione è diversa da 1x, il lettore mostra tra parentesi i tempi adattati alla velocità dopo quelli normali.
     Use YouTube-style Shorts: Mostra gli Shorts in una griglia verticale nelle pagine delle iscrizioni e dei canali e usa il lettore di Shorts in stile YouTube.
     Loop Shorts: Se abilitato, gli Shorts ricominciano automaticamente. Se disabilitato, si fermano alla fine e mostrano un pulsante per riprodurli di nuovo.
     Autoplay Next Short: Se attivo, lo Short successivo del feed viene riprodotto al termine di uno Short. L’ultimo Short, e uno Short con i commenti o un altro pannello aperti, seguono invece l’opzione Ripeti gli Shorts.
-    Enable Video Zoom: Mostra il controllo Zoom nel menu delle impostazioni del lettore e abilita le relative scorciatoie da tastiera e i controlli di panoramica.
+    Enable Video Zoom: Mostra il controllo Zoom nel menu delle impostazioni del lettore e ti permette di ingrandire con un gesto di pizzico o con le scorciatoie da tastiera, quindi di spostare il video ingrandito.
     Enable Seek History: Ricorda da dove sei saltato in ogni video fino alla chiusura dell'app. Mostra l'elenco della cronologia dei salti nel menu delle impostazioni del lettore e abilita le relative scorciatoie da tastiera.
     Voice-over Translation: "Invia l'ID del video, la durata e la lingua scelta al servizio non ufficiale di traduzione vocale Yandex quando richiedi una traduzione."
-    Hold to Speed Up: Tieni premuta la barra spaziatrice o il pulsante sinistro del mouse sul lettore per moltiplicare temporaneamente la velocità di riproduzione corrente per il valore selezionato.
+    Hold to Speed Up: Tieni premuto sul lettore, o tieni premuta la barra spaziatrice, per moltiplicare temporaneamente la velocità di riproduzione corrente per il valore selezionato.
     Ambient Mode: Sfuma i colori del video nell'area circostante il lettore.
     Parallel Segment Loading: |
       Numero di segmenti video e audio da caricare contemporaneamente prima della riproduzione.
@@ -3013,7 +3016,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Ruota fisicamente il dispositivo per entrare e uscire dallo schermo intero anche quando la rotazione automatica di Android è disattivata.
     Keep Status Bar Hidden in Fullscreen: "Mostra la barra di stato solo quando scorri dal bordo dello schermo e nascondila di nuovo dopo un istante. Toccare il lettore non la mostra più."
     Ask Before Preloading Large Playlists: "Chiede una conferma prima di precaricare tutti i video di una playlist con più di {count} video."
-    Enable Timestamp Notes: "Aggiunge un pulsante al lettore e la scorciatoia N, che mettono in pausa il video e aprono una nota con un collegamento al momento attuale, oltre a un pulsante Aggiungi indicatore e alla scorciatoia Shift+M, che salvano il momento senza mettere in pausa, così puoi aggiungere una nota più tardi. La pagina Note raccoglie le tue note per video: qui puoi modificarle, copiarle come Markdown, salvarle in un file o, su desktop, aggiungerle a Obsidian."
+    Enable Timestamp Notes: "Aggiunge al lettore un pulsante che mette in pausa il video e apre una nota con un collegamento al momento attuale, e un pulsante Aggiungi indicatore che salva il momento senza mettere in pausa, così puoi aggiungere una nota più tardi. Entrambi hanno anche una scorciatoia da tastiera. La pagina Note raccoglie le tue note per video: qui puoi modificarle, copiarle come Markdown, salvarle in un file o, su desktop, aggiungerle a Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Tocca due volte con due dita il lato destro del video per passare al capitolo successivo, o il lato sinistro per tornare all'inizio del capitolo corrente. Nei primi 3 secondi di un capitolo, il lato sinistro porta invece al capitolo precedente, quindi ripetendo il gesto torni indietro un capitolo alla volta."
     Auto Select Dubs: Quando l'audio originale di un video è in una lingua che non sai leggere, riproduce il suo doppiaggio in una lingua che sai leggere, se disponibile. Sai leggere la lingua dell'app, la lingua dei contenuti e le lingue aggiunte in "Traduzione". Puoi comunque scegliere un'altra traccia audio nel lettore.
   Download Settings:
@@ -3087,14 +3090,14 @@ Tooltips:
     Playlist Thumbnail Size: "Ridimensiona le miniature dei video nelle pagine delle playlist. Le griglie con un numero fisso di colonne o il layout Larghezza piena riempiono invece ogni riga, quindi lì cambia solo le miniature degli elenchi e i video brevi. Nelle finestre delle dimensioni di un telefono, le miniature in griglia sono limitate al 100%."
     UI Density: "Modifica la spaziatura di elenchi, menu, barra laterale e Impostazioni."
     Show Progress as Notification: Mostra una notifica persistente con l'avanzamento in tempo reale delle operazioni in background, come l'aggiornamento delle iscrizioni e il download degli strumenti gestiti, al posto della barra di avanzamento globale.
-    Always Show Scrollbars: Mantiene le barre di scorrimento sempre visibili. Se disabilitato, scompaiono poco dopo che smetti di muovere il mouse e riappaiono non appena lo muovi di nuovo.
-    Scroll Speed: Modifica la distanza di scorrimento dei gesti della rotellina del mouse e del touchpad.
+    Always Show Scrollbars: Mantiene le barre di scorrimento sempre visibili. Se disabilitato, scompaiono poco dopo che smetti di scorrere o di muovere il mouse e riappaiono non appena fai di nuovo una delle due cose.
+    Scroll Speed: Modifica la distanza di scorrimento dei gesti della rotellina del mouse e del touchpad. Non influisce sullo scorrimento tramite tocco.
     Use Custom Title Bar: Sostituisce la barra del titolo di sistema con la barra delle schede, o con la navigazione superiore quando le schede non sono in alto, per risparmiare spazio verticale. I controlli della finestra compaiono nell'angolo di quella barra.
     Use Grid Player Menu: Dispone il menu delle impostazioni del lettore video come una griglia di riquadri invece di un elenco di righe.
     Modal Backdrop: "Imposta l’aspetto dell’app dietro finestre di dialogo e menu. La sfocatura può essere lenta sui dispositivi meno potenti."
     Click Scrollbar Track to Scroll: "Un clic su una barra di scorrimento al di fuori del cursore scorre di circa una pagina verso il punto del clic. Quando questa opzione è attiva, una barra di scorrimento visibile intercetta i clic destinati agli elementi sottostanti. La barra di scorrimento della barra delle schede funziona sempre così."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Mantiene visibile il pulsante DeArrow sui video il cui titolo o la cui miniatura è stato sostituito da DeArrow, invece che solo al passaggio del mouse.
+    Always Show DeArrow Badge: Mantiene visibile il pulsante DeArrow sui video il cui titolo o la cui miniatura è stato sostituito da DeArrow, invece che solo al passaggio del mouse. Sugli schermi touch è sempre visibile.
   Twitch Account Settings:
     Sync Follows: "Mantiene sincronizzati in entrambe le direzioni i canali che segui qui e su Twitch. La prima sincronizzazione aggiunge qui solo i canali che segui su Twitch."
     Earn Channel Points: "Comunica a Twitch ogni minuto la diretta che guardi, tranne nelle schede in incognito, per guadagnare punti canale, mantenere le serie e riscattare i bonus."

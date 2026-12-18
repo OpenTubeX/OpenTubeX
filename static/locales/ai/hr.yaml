@@ -618,6 +618,7 @@ Settings:
     Open Profile List First:
       Label: Prvo otvori popis profila
       Description: Za otvaranje brzih postavki desnom tipkom miša kliknite ikonu profila ili je pritisnite i zadržite.
+      Touch Description: Za otvaranje brzih postavki dodirnite i zadržite ikonu profila.
     Invidious Instance Username: 'Korisničko ime instance'
     Invidious Instance Password: 'Lozinka instance'
     Data Saver Thumbnail Modes:
@@ -2172,6 +2173,7 @@ Tutorial:
     Description: Izbornik profila sadrži brze postavke, preuzimanja i sve ostale postavke. Desnom tipkom miša kliknite na njega za promjenu profila.
     Touch Description: Izbornik profila sadrži brze postavke, preuzimanja i sve ostale postavke. Dodirnite ga i zadržite za promjenu profila.
     Remote Description: Izbornik profila sadrži brze postavke, preuzimanja i sve ostale postavke. Pritisnite ga i zadržite za promjenu profila.
+    Profile First Touch Description: Dodirnite ikonu profila za promjenu profila. Dodirnite je i zadržite za pristup brzim postavkama, preuzimanjima i svim postavkama.
   Platforms:
     Title: Koje platforme koristite?
     Description: Osim YouTubea, OpenTubeX može pretraživati i pratiti kanale na ovim platformama. Uklonite oznaku s onih koje ne koristite kako vam ne bi smetale. To možete promijeniti u Postavkama u bilo kojem trenutku.
@@ -2974,7 +2976,7 @@ Tooltips:
     Built-in Streams: |
       Automatski način reproducira većinu videozapisa putem YouTubeova visionOS klijenta, koji se pokreće brže i podržava automatsku kvalitetu. Prijenosi uživo i videozapisi koje ne može reproducirati koriste SABR.
       Samo SABR uvijek koristi YouTubeov web-klijent, koji se pokreće sporije i nema automatsku kvalitetu.
-    Title Lines: "Skraćuje naslove videozapisa i popisa za reprodukciju u popisima i rešetkama na odabrani broj redaka s trotočjem, za ujednačenije kartice. Zadržite pokazivač iznad naslova da biste ga vidjeli u cijelosti."
+    Title Lines: "Skraćuje naslove videozapisa i popisa za reprodukciju u popisima i rešetkama na odabrani broj redaka s trotočjem, za ujednačenije kartice. Zadržite pokazivač miša iznad naslova ili na zaslonu osjetljivom na dodir dodirnite i zadržite videozapis ili popis za reprodukciju da biste ga vidjeli u cijelosti."
     Switch to New Tabs: "„Otvori u novoj kartici” i {modifier}+klik na poveznicu prebacuju se na novu karticu umjesto da je otvore u pozadini. Klik srednjom tipkom na poveznicu i dalje je otvara u pozadini."
     Close Window With Last Tab: 'Kada je isključeno, zatvaranje posljednje kartice umjesto toga otvara novu karticu, pa prozor ostaje otvoren dok ga ne zatvorite.'
     Preferred Video Codec: |
@@ -2996,13 +2998,14 @@ Tooltips:
       „Cijela aplikacija” prikazuje i nazive i opise kanala na izvornom jeziku.
       Previše zahtjeva, primjerice pri dohvaćanju naslova videozapisa na popisima, može privremeno
       utjecati na pouzdanost aplikacije.
-    Thumbnail Previews: Postavi pokazivač na minijaturu za pretpregled videozapisa. Pretpregledi su bez zvuka i ne dodaju se u povijest gledanja.
+    Thumbnail Previews: Postavite pokazivač miša na minijaturu za pretpregled videozapisa. Pretpregledi su bez zvuka i ne dodaju se u povijest gledanja.
     Startup Behavior: |
       Odaberite što OpenTubeX čini pri pokretanju.
       Mogućnost "Učitaj sve kartice" odmah vraća svaku spremljenu karticu, ali videozapisi se neće automatski reproducirati na karticama u pozadini.
       Mogućnost "Učitaj prethodno učitane kartice" ponovno učitava kartice koje su bile učitane pri zatvaranju aplikacije OpenTubeX, a ostale ostavlja neučitanima.
-      Mogućnost "Učitaj posljednju aktivnu karticu" vraća prethodnu sesiju s ostalim otvorenim, ali neučitanim karticama; učitat će se kada ih kliknete.
-      Mogućnost "Pokreni s praznom sesijom" preskače spremljene kartice i otvara novi prozor.
+      Mogućnost "Učitaj posljednju aktivnu karticu" vraća prethodnu sesiju s ostalim otvorenim, ali neučitanim karticama; učitat će se kada ih otvorite.
+      Mogućnost "Učitaj početnu stranicu, ostale kartice ostavi neučitanima" otvara vašu početnu stranicu i vraća ostale kartice neučitane.
+      Mogućnost "Pokreni s praznom sesijom" preskače spremljene kartice i otvara samo vašu početnu stranicu.
     Remember Tab Navigation History: Povijest kretanja unatrag i naprijed sprema se za svaku karticu i vraća pri ponovnom pokretanju aplikacije OpenTubeX.
     Yattee Server: yattee-server instanca iz koje OpenTubeX učitava videa, kanale, zbirke i rezultate pretraživanja. Korisničko ime i lozinka spremaju se samo na ovom uređaju.
     Proxy Videos Through Yattee Server: Prosljeđuje video i audio tokove putem poslužitelja. Ostavite ovo uključeno, osim ako poslužitelj dijeli vašu internetsku vezu, jer YouTube šalje tokove samo na adresu koja ih je zatražila. Minijature se uvijek učitavaju izravno s YouTubea.
@@ -3025,17 +3028,17 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Nastavlja reprodukciju zvuka u pozadini i pruža Android kontrole medija. Isključite ovo za pauziranje kada aplikacija više nije vidljiva.'
     Switch to Audio in Background: 'Reproducira audioformate dok je aplikacija u pozadini ili je zaslon isključen, čime štedi podatke i bateriju. Slika u slici zadržava video. Video se vraća kad ponovno otvorite aplikaciju. Zahtijeva nastavak reprodukcije kad je zaslon zaključan.'
     Ignore Headphone Controls: 'Zanemaruje naredbe za reprodukciju, pauzu i preskakanje s Bluetooth uređaja, žičanih slušalica i medijskih tipki na tipkovnicama, kako slučajni dodiri slušalica ne bi prekinuli reprodukciju. Kontrole u aplikaciji i u medijskoj obavijesti i dalje rade.'
-    Auto-select Translated Captions: Kada je omogućeno, gumb za titlove i prečac C daju prednost automatski prevedenom zapisu na željenom jeziku titlova ako videozapis nema odgovarajući izvorni zapis. Prevedeni zapisi u svakom slučaju ostaju dostupni u izborniku titlova.
+    Auto-select Translated Captions: Kada je omogućeno, uključivanje titlova daje prednost automatski prevedenom zapisu na željenom jeziku titlova ako videozapis nema odgovarajući izvorni zapis. Prevedeni zapisi u svakom slučaju ostaju dostupni u izborniku titlova.
     Use Quick Playback Speed Bar: Prikazuje traku za brzu promjenu brzine reprodukcije među kontrolama reproduktora s desne strane. Ako je omogućeno ručno spremanje brzine reprodukcije po kanalu, traka sadrži i gumb za spremanje brzine za trenutačni kanal.
-    Multiply Seek Interval by Playback Rate: Kada je omogućeno, razmaci premotavanja (tipke sa strelicama i J/L) množe se trenutačnom brzinom reprodukcije. Kada je isključeno, ostaju jednaki bez obzira na brzinu reprodukcije.
+    Multiply Seek Interval by Playback Rate: Kada je omogućeno, razmaci preskakanja množe se trenutačnom brzinom reprodukcije, pa preskakanje naprijed ili natrag pri većim brzinama obuhvaća veći dio videozapisa. Kada je isključeno, ostaju jednaki pri svakoj brzini.
     Show Playback Rate Adjusted Timestamp: Kada je omogućeno i brzina reprodukcije nije 1x, reproduktor iza uobičajenog prikaza vremena u zagradama prikazuje vremenske oznake prilagođene brzini reprodukcije.
     Use YouTube-style Shorts: Prikazuje Shorts videozapise u okomitoj mreži na stranicama pretplata i kanala te upotrebljava reproduktor za Shorts videozapise u stilu YouTubea.
     Loop Shorts: Kada je omogućeno, Shorts videozapisi automatski se ponovno pokreću. Kada je isključeno, zaustavljaju se na kraju i prikazuju gumb za ponovnu reprodukciju.
     Autoplay Next Short: Kad je uključeno, nakon završetka jednog Shorta reproducira se sljedeći Short u feedu. Posljednji Short i Short s otvorenim komentarima ili drugom pločom umjesto toga prate postavku Ponavljaj Shorts.
-    Enable Video Zoom: Prikazuje kontrolu Zumiranje u izborniku postavki reproduktora te omogućuje njezine tipkovne prečace i kontrole pomicanja.
+    Enable Video Zoom: Prikazuje kontrolu Zumiranje u izborniku postavki reproduktora i omogućuje zumiranje štipanjem ili tipkovnim prečacima te pomicanje zumiranog videozapisa.
     Enable Seek History: Pamti odakle ste premotali u svakom videozapisu dok se aplikacija ne zatvori. Prikazuje popis povijesti premotavanja u izborniku postavki reproduktora i omogućuje njegove tipkovničke prečace.
     Voice-over Translation: "Pri zahtjevu za prijevod šalje ID videozapisa, trajanje i odabrani jezik neslužbenoj Yandexovoj usluzi glasovnog prijevoda."
-    Hold to Speed Up: Držite razmaknicu ili lijevu tipku miša iznad reproduktora kako biste privremeno pomnožili trenutačnu brzinu reprodukcije odabranom vrijednošću.
+    Hold to Speed Up: Pritisnite i zadržite reproduktor ili držite razmaknicu kako biste privremeno pomnožili trenutačnu brzinu reprodukcije odabranom vrijednošću.
     Ambient Mode: Stapa boje videozapisa s područjem oko reproduktora.
     Parallel Segment Loading: |
       Broj segmenata videozapisa i zvuka koji se istodobno unaprijed učitavaju.
@@ -3047,7 +3050,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Fizički okrenite uređaj za ulazak i izlazak iz cijelog zaslona, čak i kada je automatska rotacija u Androidu isključena.
     Keep Status Bar Hidden in Fullscreen: "Prikaži traku stanja samo kada povučeš od ruba zaslona i ponovno je sakrij nakon trenutka. Dodir playera je više ne prikazuje."
     Ask Before Preloading Large Playlists: "Traži potvrdu prije predučitavanja svih videozapisa s popisa za reprodukciju s više od {count} videozapisa."
-    Enable Timestamp Notes: "Dodaje gumb u player i prečac N koji pauziraju videozapis i otvaraju bilješku s poveznicom na trenutačni trenutak te gumb Dodaj oznaku i prečac Shift+M koji spremaju trenutak bez pauziranja, pa bilješku možete dodati poslije. Stranica Bilješke skuplja vaše bilješke po videozapisu, a ondje ih možete uređivati, kopirati kao Markdown, spremiti u datoteku ili ih na računalu dodati u Obsidian."
+    Enable Timestamp Notes: "Dodaje gumb u reproduktor koji pauzira videozapis i otvara bilješku s poveznicom na trenutačni trenutak te gumb Dodaj oznaku koji sprema trenutak bez pauziranja, pa bilješku možete dodati poslije. Oba imaju i tipkovne prečace. Stranica Bilješke skuplja vaše bilješke po videozapisu, a ondje ih možete uređivati, kopirati kao Markdown, spremiti u datoteku ili ih na računalu dodati u Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Dvaput dodirnite s dva prsta desnu stranu videozapisa za prelazak na sljedeće poglavlje ili lijevu stranu za povratak na početak trenutnog poglavlja. Tijekom prve 3 sekunde poglavlja lijeva strana umjesto toga prelazi na prethodno poglavlje, pa ponavljanjem idete unatrag kroz poglavlja."
     Auto Select Dubs: Kada je izvorni zvuk videozapisa na jeziku koji ne razumijete, reproducira se njegova sinkronizacija na jeziku koji razumijete, ako postoji. Razumijete jezik aplikacije, jezik sadržaja i jezike dodane pod „Prijevod”. U reproduktoru i dalje možete odabrati drugu audio snimku.
   Download Settings:
@@ -3121,8 +3124,8 @@ Tooltips:
     Playlist Thumbnail Size: "Mijenja veličinu minijatura videa na stranicama popisa za reprodukciju. Rešetke s fiksnim brojem stupaca ili raspored Puna širina umjesto toga popunjavaju svaki redak, pa tamo mijenja samo minijature u popisima i kratka videa. U prozorima veličine telefona minijature u rešetki ograničene su na 100 %."
     UI Density: "Mijenja razmake u popisima, izbornicima, bočnoj traci i postavkama."
     Show Progress as Notification: Umjesto opće trake napretka prikazuje trajnu obavijest s trenutačnim napretkom pozadinskih postupaka, poput osvježavanja pretplata i preuzimanja alata kojima se upravlja.
-    Always Show Scrollbars: Drži klizne trake uvijek vidljivima. Kada je isključeno, nestaju ubrzo nakon što prestanete pomicati miš i ponovno se pojavljuju čim ga pomaknete.
-    Scroll Speed: Mijenja udaljenost pomicanja gestama kotačića miša i dodirne pločice.
+    Always Show Scrollbars: Drži klizne trake uvijek vidljivima. Kada je isključeno, nestaju ubrzo nakon što prestanete s pomicanjem sadržaja ili miša i ponovno se pojavljuju čim učinite bilo što od toga.
+    Scroll Speed: Mijenja udaljenost pomicanja gestama kotačića miša i dodirne pločice. Ne utječe na pomicanje dodirom.
     Use Custom Title Bar: Zamjenjuje naslovnu traku sustava trakom kartica ili gornjom navigacijom kada kartice nisu na vrhu kako bi se uštedio okomiti prostor. Kontrole prozora prikazuju se u kutu te trake.
     Use Grid Player Menu: Raspoređuje izbornik postavki reproduktora videozapisa kao mrežu pločica umjesto popisa redaka.
     Modal Backdrop: "Određuje kako aplikacija izgleda iza dijaloga i izbornika. Zamućivanje može biti sporo na slabijim uređajima."
@@ -3130,7 +3133,7 @@ Tooltips:
   Experimental Settings:
     Disable Hardware Acceleration: Onemogućuje hardversko ubrzanje GPU-a. Može riješiti grafičke probleme, ali će vjerojatno smanjiti performanse.
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Zadrži DeArrow gumb vidljivim na videozapisima čiji je naslov ili minijaturu zamijenio DeArrow, umjesto samo pri prelasku mišem.
+    Always Show DeArrow Badge: Zadrži DeArrow gumb vidljivim na videozapisima čiji je naslov ili minijaturu zamijenio DeArrow, umjesto samo pri prelasku mišem. Na zaslonima osjetljivima na dodir uvijek je vidljiv.
   Twitch Account Settings:
     Sync Follows: "Usklađuje kanale koje pratiš ovdje i na Twitchu u oba smjera. Prva sinkronizacija samo dodaje ovdje kanale koje pratiš na Twitchu."
     Earn Channel Points: "Svake minute javlja Twitchu koji prijenos uživo gledaš, osim u anonimnim karticama, kako bi skupljao bodove kanala, zadržao nizove i preuzimao bonuse."

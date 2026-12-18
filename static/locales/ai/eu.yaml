@@ -616,6 +616,7 @@ Settings:
     Open Profile List First:
       Label: Ireki profilen zerrenda lehenik
       Description: Egin eskuineko klik profilaren ikonoan edo eduki sakatuta ezarpen azkarrak irekitzeko.
+      Touch Description: Sakatu eta eutsi profilaren ikonoan ezarpen azkarrak irekitzeko.
     Invidious Instance Username: 'Instantziaren erabiltzaile-izena'
     Invidious Instance Password: 'Instantziaren pasahitza'
     Data Saver Thumbnail Modes:
@@ -2161,6 +2162,7 @@ Tutorial:
     Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Egin klik eskuineko botoiarekin gainean profilez aldatzeko.
     Touch Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Sakatu eta eutsi gainean profilez aldatzeko.
     Remote Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Eduki sakatuta profilez aldatzeko.
+    Profile First Touch Description: Sakatu profilaren ikonoa profilez aldatzeko. Sakatu eta eutsi gainean ezarpen azkarrak, deskargak eta ezarpen guztiak ikusteko.
   Platforms:
     Title: Zer plataforma erabiltzen dituzu?
     Description: YouTubez gain, OpenTubeX-ek plataforma hauetan bilatu eta kanalak jarrai ditzake. Kendu marka erabiltzen ez dituzunei, traba egin ez dezaten. Ezarpenetan alda dezakezu edonoiz.
@@ -2950,7 +2952,7 @@ Tooltips:
     Built-in Streams: |
       Automatikoak bideo gehienak YouTuberen visionOS bezeroaren bidez erreproduzitzen ditu; azkarrago hasten da eta kalitate automatikoa onartzen du. Zuzeneko emanaldiek eta erreproduzitu ezin dituen bideoek SABR erabiltzen dute.
       SABR soilik aukerak beti YouTuberen web bezeroa erabiltzen du; motelago hasten da eta ez du kalitate automatikorik.
-    Title Lines: "Zerrenda eta saretetako bideo eta erreprodukzio-zerrenden izenburuak aukeratutako lerro kopurura laburtzen ditu eten-puntuekin, txartelak uniformeagoak izan daitezen. Pasatu kurtsorea izenburu baten gainetik osorik ikusteko."
+    Title Lines: "Zerrenda eta saretetako bideo eta erreprodukzio-zerrenden izenburuak aukeratutako lerro kopurura laburtzen ditu eten-puntuekin, txartelak uniformeagoak izan daitezen. Pasatu saguaren kurtsorea izenburu baten gainetik, edo ukipen-pantailan sakatu eta eutsi bideoari edo erreprodukzio-zerrendari, osorik ikusteko."
     Switch to New Tabs: "«Ireki fitxa berri batean» aukerak eta esteka batean {modifier}+klik egiteak fitxa berrira aldatzen dute, atzeko planoan ireki beharrean. Esteka batean erdiko botoiarekin klik eginez gero, atzeko planoan irekitzen da oraindik."
     Close Window With Last Tab: 'Desaktibatuta dagoenean, azken fitxa itxiz gero fitxa berri bat irekitzen da, eta leihoak irekita jarraitzen du zuk itxi arte.'
     Preferred Video Codec: |
@@ -2972,13 +2974,14 @@ Tooltips:
       "Aplikazio osoan" aukerak kanalen izenak eta deskribapenak ere jatorrizko hizkuntzan erakusten ditu.
       Eskaera gehiegik, hala nola zerrendetako bideoen izenburuak eskuratzeak,
       aplikazioaren fidagarritasuna aldi baterako murriztu dezakete.
-    Thumbnail Previews: Jarri kurtsorea miniatura baten gainean bideoaren aurrebista ikusteko. Aurrebistek ez dute soinurik eta ez dira ikustaldien historian gordetzen.
+    Thumbnail Previews: Jarri saguaren kurtsorea miniatura baten gainean bideoaren aurrebista ikusteko. Aurrebistek ez dute soinurik eta ez dira ikustaldien historian gordetzen.
     Startup Behavior: |
       Aukeratu OpenTubeX aplikazioak zer egingo duen abiaraztean.
       Kargatu fitxa guztiak aukerak berehala leheneratzen ditu gordetako fitxa guztiak, baina atzeko planoko fitxek ez dituzte bideoak automatikoki erreproduzituko.
       Kargatu aurretik kargatutako fitxak aukerak OpenTubeX itxi zenean kargatuta zeuden fitxak berriro kargatzen ditu eta gainerakoak memoriatik kenduta mantentzen ditu.
-      Kargatu aktibo egon den azken fitxa aukerak aurreko saioa leheneratzen du beste fitxak irekita baina memoriatik kenduta dituela; haietan klik egitean kargatuko dira.
-      Hasi saio huts batekin aukerak gordetako fitxak saltatu eta leiho berri bat irekitzen du.
+      Kargatu aktibo egon den azken fitxa aukerak aurreko saioa leheneratzen du beste fitxak irekita baina memoriatik kenduta dituela; haiek irekitzean kargatuko dira.
+      Kargatu hasierako orria eta mantendu beste fitxak kargatu gabe aukerak zure hasierako orria irekitzen du eta gainerako fitxak kargatu gabe leheneratzen ditu.
+      Hasi saio huts batekin aukerak gordetako fitxak saltatu eta zure hasierako orria soilik irekitzen du.
     Remember Tab Navigation History: Fitxa bakoitzaren atzerako eta aurrerako nabigazio-historia gorde eta leheneratzen da OpenTubeX berrabiaraztean.
     Yattee Server: OpenTubeXk bideoak, kanalak, erreprodukzio-zerrendak eta bilaketa-emaitzak kargatzeko erabiltzen duen yattee-server instantzia. Erabiltzaile-izena eta pasahitza gailu honetan soilik gordetzen dira.
     Proxy Videos Through Yattee Server: Bideo- eta audio-jarioak zerbitzariaren bidez igortzen ditu. Utzi gaituta, zerbitzariak zure Interneteko konexioa partekatzen ez badu behintzat, YouTubek jarioak eskatu dituen helbideari soilik bidaltzen baitizkio. Miniaturak beti YouTubetik zuzenean kargatzen dira.
@@ -3001,17 +3004,17 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Audioa atzeko planoan erreproduzitzen mantentzen du eta Android multimedia-kontrolak eskaintzen ditu. Desaktibatu aplikazioa ikusgai ez dagoenean erreprodukzioa pausatzeko.'
     Switch to Audio in Background: 'Audio-formatuak erreproduzitzen ditu aplikazioa atzeko planoan dagoen bitartean edo pantaila itzalita dagoenean, eta horrela datuak eta bateria aurrezten ditu. Irudia irudian moduak bideoa mantentzen du. Bideoa itzultzen da aplikazioa berriro irekitzean. Pantaila blokeatuta dagoenean erreprodukzioarekin jarraitzea eskatzen du.'
     Ignore Headphone Controls: 'Bluetooth gailuetatik, kabledun entzungailuetatik eta teklatuetako multimedia-tekletatik datozen erreprodukzio-, pausa- eta saltatze-aginduei ez die jaramonik egiten, entzungailuetan nahi gabe sakatzeak erreprodukzioa eten ez dezan. Aplikazioko eta multimedia-jakinarazpeneko kontrolek funtzionatzen jarraitzen dute.'
-    Auto-select Translated Captions: Gaituta dagoenean, azpitituluen botoiak eta C lasterbideak hobetsitako azpititulu-hizkuntzara automatikoki itzulitako pista aukeratzen dute, bideoak hizkuntza horretako jatorrizko pistarik ez badu. Itzulitako pistak azpitituluen menuan erabilgarri daude beti.
+    Auto-select Translated Captions: Gaituta dagoenean, azpitituluak aktibatzean hobetsitako azpititulu-hizkuntzara automatikoki itzulitako pista aukeratzen da, bideoak hizkuntza horretako jatorrizko pistarik ez badu. Itzulitako pistak azpitituluen menuan erabilgarri daude beti.
     Use Quick Playback Speed Bar: Erreprodukzio-abiaduraren barra azkar bat erakusten du eskuineko erreproduzigailu-kontroletan. Kanal bakoitzaren erreprodukzio-abiadura eskuz gordetzea gaituta badago, barrak uneko kanalerako abiadura gordetzeko botoia ere izango du.
-    Multiply Seek Interval by Playback Rate: Gaituta dagoenean, bilaketa-tarteak (gezi-teklak eta J/L) uneko erreprodukzio-abiadurarekin biderkatzen dira. Desgaituta dagoenean, tarteak ez dira aldatzen erreprodukzio-abiadura edozein dela ere.
+    Multiply Seek Interval by Playback Rate: Gaituta dagoenean, jauzi-tarteak uneko erreprodukzio-abiadurarekin biderkatzen dira; beraz, aurrera edo atzera jauzi egitean bideoaren zati handiagoa saltatzen da abiadura handiagoetan. Desgaituta dagoenean, berdin mantentzen dira abiadura guztietan.
     Show Playback Rate Adjusted Timestamp: Gaituta dagoenean eta erreprodukzio-abiadura 1x ez denean, erreproduzigailuak abiadurara doitutako denbora-markak erakusten ditu parentesi artean denbora-marka arruntaren ondoren.
     Use YouTube-style Shorts: Shorts bideoak sareta bertikalean erakusten ditu harpidetzen eta kanalen orrietan, eta YouTube estiloko Shorts erreproduzigailua erabiltzen du.
     Loop Shorts: Gaituta dagoenean, Shorts bideoak automatikoki hasten dira berriro. Desgaituta dagoenean, amaieran gelditzen dira eta berriro erreproduzitzeko botoia erakusten dute.
     Autoplay Next Short: Gaituta dagoenean, jarioko hurrengo Shorts bideoa erreproduzitzen da bat amaitzean. Azken Shorts bideoak, eta iruzkinak edo beste panel bat irekita dituen Shorts bideoak, Erreproduzitu Shorts bideoak begiztan aukera jarraitzen dute horren ordez.
-    Enable Video Zoom: Zoom kontrola erakusten du erreproduzigailuaren ezarpen-menuan eta teklatuko lasterbideak eta desplazamendu-kontrolak gaitzen ditu.
+    Enable Video Zoom: Zoom kontrola erakusten du erreproduzigailuaren ezarpen-menuan eta zooma egiteko aukera ematen du bi hatzez atximurtuz edo teklatuko lasterbideekin, eta ondoren handitutako bideoa mugitzeko.
     Enable Seek History: Bideo bakoitzean nondik egin duzun jauzi gogoratzen du aplikazioa itxi arte. Jauzien historiaren zerrenda erakusten du erreproduzigailuaren ezarpenen menuan eta haren laster-teklak gaitzen ditu.
     Voice-over Translation: "Bideoaren IDa, iraupena eta hautatutako hizkuntza bidaltzen dizkio Yandexen ahots bidezko itzulpen-zerbitzu ez-ofizialari, itzulpena eskatzen duzunean."
-    Hold to Speed Up: Eduki sakatuta zuriune-barra edo saguaren ezkerreko botoia erreproduzigailuaren gainean uneko erreprodukzio-abiadura aldi baterako hautatutako balioarekin biderkatzeko.
+    Hold to Speed Up: Sakatu eta eutsi erreproduzigailuaren gainean, edo eduki sakatuta zuriune-barra, uneko erreprodukzio-abiadura aldi baterako hautatutako balioarekin biderkatzeko.
     Ambient Mode: Bideoaren koloreak erreproduzigailuaren inguruan hedatzen ditu.
     Parallel Segment Loading: |
       Erreproduzitu aurretik zenbat bideo- eta audio-segmentu kargatuko diren aldi berean.
@@ -3023,7 +3026,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Biratu gailua fisikoki pantaila osoan sartzeko eta irteteko, Androiden biraketa automatikoa desaktibatuta badago ere.
     Keep Status Bar Hidden in Fullscreen: "Erakutsi egoera-barra pantailaren ertzetik irristatzean soilik, eta ezkutatu berriro une baten ondoren. Erreproduzitzailea ukitzeak ez du gehiago erakusten."
     Ask Before Preloading Large Playlists: "Berrespena eskatzen du {count} bideo baino gehiagoko erreprodukzio-zerrenda baten bideo guztiak aurrekargatu aurretik."
-    Enable Timestamp Notes: "Erreproduzigailuari botoi bat eta N lasterbidea gehitzen dizkio, bideoa pausatu eta uneko momentura estekatzen duen ohar bat irekitzen dutenak, eta Gehitu marka botoi bat eta Shift+M lasterbidea, unea pausatu gabe gordetzen dutenak, geroago ohar bat gehitu ahal izateko. Oharrak orriak zure oharrak bideoka biltzen ditu, eta bertan editatu, Markdown gisa kopiatu, fitxategi batean gorde edo, mahaigainean, Obsidian-era gehi ditzakezu."
+    Enable Timestamp Notes: "Erreproduzigailuari botoi bat gehitzen dio, bideoa pausatu eta uneko momentura estekatzen duen ohar bat irekitzen duena, eta Gehitu marka botoi bat, unea pausatu gabe gordetzen duena, geroago ohar bat gehitu ahal izateko. Biek teklatuko lasterbideak ere badituzte. Oharrak orriak zure oharrak bideoka biltzen ditu, eta bertan editatu, Markdown gisa kopiatu, fitxategi batean gorde edo, mahaigainean, Obsidian-era gehi ditzakezu."
     Double-Tap With Two Fingers to Skip Chapters: "Sakatu birritan bi hatzekin bideoaren eskuineko aldea hurrengo kapitulura joateko, edo ezkerreko aldea uneko kapituluaren hasierara itzultzeko. Kapitulu baten lehen 3 segundoetan, ezkerreko aldeak aurreko kapitulura eramaten zaitu horren ordez; beraz, errepikatuz gero, kapituluetan atzera egingo duzu."
     Auto Select Dubs: Bideo baten jatorrizko audioa irakur ez dezakezun hizkuntza batean badago, irakur dezakezun hizkuntza bateko bikoizketa erreproduzitzen du, baldin badago. Aplikazioaren hizkuntza eta edukiaren hizkuntza irakur ditzakezu, baita "Itzulpena" atalean gehitutako hizkuntzak ere. Erreproduzigailuan beste audio-pista bat aukera dezakezu oraindik ere.
   Download Settings:
@@ -3097,14 +3100,14 @@ Tooltips:
     Playlist Thumbnail Size: "Bideoen miniaturen tamaina aldatzen du erreprodukzio-zerrenden orrietan. Zutabe kopuru finkoa edo Zabalera osoa diseinua duten saretek errenkada bakoitza betetzen dute horren ordez, beraz han zerrendetako miniaturak eta Shorts-ak soilik aldatzen ditu. Telefono-tamainako leihoetan saretako miniaturak % 100era mugatzen dira."
     UI Density: "Zerrendetako, menuetako, alboko barrako eta Ezarpenetako tartea aldatzen du."
     Show Progress as Notification: Jakinarazpen iraunkor batean erakusten du atzeko planoko eragiketen uneko aurrerapena, hala nola harpidetzen freskatzea eta kudeatutako tresnen deskargak, aurrerapen-barra globala erabili beharrean.
-    Always Show Scrollbars: Korritze-barrak ikusgai mantentzen ditu beti. Desgaituta dagoenean, sagua mugitzeari utzi eta handik gutxira desagertzen dira, eta berriro mugitu bezain laster agertzen.
-    Scroll Speed: Saguaren gurpileko eta ukipen-paneleko keinuek zenbat korritzen duten aldatzen du.
+    Always Show Scrollbars: Korritze-barrak ikusgai mantentzen ditu beti. Desgaituta dagoenean, korritzeari edo sagua mugitzeari utzi eta handik gutxira desagertzen dira, eta bietako bat berriro egin bezain laster agertzen.
+    Scroll Speed: Saguaren gurpileko eta ukipen-paneleko keinuek zenbat korritzen duten aldatzen du. Ukipen bidezko korritzeari ez dio eragiten.
     Use Custom Title Bar: Sistemaren izenburu-barra fitxa-barrarekin ordezkatzen du, edo goiko nabigazioarekin fitxak goian ez daudenean, espazio bertikala aurrezteko. Leihoaren kontrolak barra horren izkinan agertzen dira.
     Use Grid Player Menu: Erreproduzigailuaren ezarpen-menua lauzaz osatutako sareta batean antolatzen du, errenkada-zerrenda baten ordez.
     Modal Backdrop: "Aplikazioa elkarrizketa-koadroen eta menuen atzean nola ikusten den ezartzen du. Lausotzea motela izan daiteke gailu ez hain ahaltsuetan."
     Click Scrollbar Track to Scroll: "Korritze-barra batean heldulekutik kanpo klik eginez gero, orrialde bat inguru korritzen da klikaren norabidean. Hau aktibatuta dagoen bitartean, korritze-barra ikusgai batek azpiko elementuentzako klikak harrapatzen ditu. Fitxa-barraren korritze-barrak beti horrela funtzionatzen du."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Mantendu DeArrow botoia ikusgai DeArrow-ek izenburua edo miniatura ordeztu dien bideoetan, kurtsorea gainetik pasatzen denean soilik erakutsi beharrean.
+    Always Show DeArrow Badge: Mantendu DeArrow botoia ikusgai DeArrow-ek izenburua edo miniatura ordeztu dien bideoetan, kurtsorea gainetik pasatzen denean soilik erakutsi beharrean. Ukipen-pantailetan, beti dago ikusgai.
   Twitch Account Settings:
     Sync Follows: "Hemen eta Twitch-en jarraitzen dituzun kanalak sinkronizatuta mantentzen ditu, bi norabideetan. Lehen sinkronizazioak Twitch-en jarraitzen dituzun kanalak hona gehitu besterik ez du egiten."
     Earn Channel Points: "Minuturo jakinarazten dio Twitch-i zein zuzeneko emanaldi ikusten duzun, ezkutuko fitxetan izan ezik, kanaleko puntuak irabazteko, boladak mantentzeko eta bonusak eskuratzeko."
