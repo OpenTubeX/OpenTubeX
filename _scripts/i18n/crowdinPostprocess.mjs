@@ -365,7 +365,7 @@ const languageNames = new Intl.DisplayNames(['en'], { type: 'language', fallback
 
 function languageName(code) {
   try {
-    return languageNames.of(code)
+    return languageNames.of(code.replaceAll('_', '-'))
   } catch {
     return code
   }
@@ -378,26 +378,29 @@ function formatPercent({ translated, total }) {
 
 /**
  * Describes the strings that each locale file's new version adds or updates.
- * @param {{ code: string, before: object, after: object }[]} files
+ * @param {{ code: string, language: string, before: object, after: object }[]} files
  * @param {object} source the parsed source file
  * @param {boolean} isExtension whether the files are browser-extension locales
- * @returns {{ code: string, row: string, strings: number }[]} Markdown table rows, by language name
+ * @returns {{ language: string, row: string, strings: number }[]} Markdown table rows, by language name
  */
 function summarizeLocales(files, source, isExtension) {
-  const isLeaf = isExtension ? value => isObject(value) && 'message' in value : value => !isObject(value)
-  const isTranslated = isExtension
-    ? value => typeof value?.message === 'string' && value.message.trim() !== ''
-    : value => typeof value === 'string' && value !== ''
-  const counted = isExtension
-    ? Object.fromEntries(Object.entries(source).filter(([key]) => !EXTENSION_META_KEYS.includes(key)))
-    : source
+  // Only the messages of extension locales are translations; their
+  // descriptions come from the source.
+  const messages = values => Object.fromEntries(Object.entries(values)
+    .filter(([key]) => !EXTENSION_META_KEYS.includes(key))
+    .map(([key, value]) => [key, value?.message?.trim() ? value.message : undefined]))
+  const normalize = isExtension ? messages : values => values
+  const isLeaf = value => !isObject(value)
+  const isTranslated = value => typeof value === 'string' && value !== ''
+  const counted = normalize(source)
 
   return files
-    .map(({ code, before, after }) => {
+    .map(({ code, language, before, after }) => {
+      before = normalize(before)
+      after = normalize(after)
       let added = 0
       let updated = 0
       forEachChange(before, after, isLeaf, keyPath => {
-        if (isExtension && EXTENSION_META_KEYS.includes(keyPath[0])) return
         if (isTranslated(keyPath.reduce((object, key) => object?.[key], before))) updated++
         else added++
       })
@@ -405,7 +408,7 @@ function summarizeLocales(files, source, isExtension) {
       const newPercent = formatPercent(coverage(after, counted, isLeaf, isTranslated))
       const progress = oldPercent === newPercent ? newPercent : `${oldPercent} → ${newPercent}`
       const name = languageName(code)
-      return { code, name, strings: added + updated, row: `| ${name} (\`${code}\`) | ${added} | ${updated} | ${progress} |` }
+      return { language, name, strings: added + updated, row: `| ${name} (\`${code}\`) | ${added} | ${updated} | ${progress} |` }
     })
     .filter(({ strings }) => strings > 0)
     .sort((a, b) => a.name.localeCompare(b.name, 'en'))
@@ -421,21 +424,42 @@ function summary() {
       return {}
     }
   }
-  const changedFiles = (pathspec, isExtension, toCode) => {
+  // The app and the extension name some languages differently (`de-DE` and
+  // `de`, `nb-NO` and `no`), so the headline counts them by their Crowdin
+  // language, in its likeliest full form (`de` and `de-DE` both become
+  // `de-Latn-DE`).
+  const [appFile, extensionFile] = loadYaml(readFileSync(join(ROOT, 'crowdin.yml'), 'utf8')).files
+  const crowdinLanguages = file => {
+    const languages = new Map(Object.entries(file.languages_mapping.locale).map(([crowdin, code]) => [code, crowdin]))
+    return code => {
+      try {
+        return new Intl.Locale(languages.get(code) ?? code).maximize().toString()
+      } catch {
+        return code
+      }
+    }
+  }
+  const appLanguage = crowdinLanguages(appFile)
+  const extensionLanguage = crowdinLanguages(extensionFile)
+
+  const changedFiles = (pathspec, isExtension, toCode, toLanguage) => {
     const paths = new Set([
       ...lines(git('diff', '--name-only', 'HEAD', '--', pathspec)),
       ...lines(git('ls-files', '--others', '--exclude-standard', '--', pathspec))
     ])
     return [...paths]
       .filter(path => !SOURCE_FILES.has(path))
-      .map(path => ({ code: toCode(path), before: read('HEAD', path, isExtension), after: read(null, path, isExtension) }))
+      .map(path => {
+        const code = toCode(path)
+        return { code, language: toLanguage(code), before: read('HEAD', path, isExtension), after: read(null, path, isExtension) }
+      })
   }
 
   const sections = [
     {
       title: 'App',
       rows: summarizeLocales(
-        changedFiles(LOCALE_FILES, false, path => path.split('/').at(-1).replace(/\.yaml$/, '')),
+        changedFiles(LOCALE_FILES, false, path => path.split('/').at(-1).replace(/\.yaml$/, ''), appLanguage),
         loadYaml(readFileSync(join(LOCALES_DIR, 'en-US.yaml'), 'utf8')),
         false
       )
@@ -443,7 +467,7 @@ function summary() {
     {
       title: 'Browser extension',
       rows: summarizeLocales(
-        changedFiles(EXTENSION_FILES, true, path => path.split('/').at(-2).replaceAll('_', '-')),
+        changedFiles(EXTENSION_FILES, true, path => path.split('/').at(-2), extensionLanguage),
         JSON.parse(readFileSync(join(EXTENSION_LOCALES_DIR, 'en/messages.json'), 'utf8')),
         true
       )
@@ -451,7 +475,7 @@ function summary() {
   ].filter(({ rows }) => rows.length > 0)
 
   const strings = sections.reduce((sum, { rows }) => sum + rows.reduce((count, row) => count + row.strings, 0), 0)
-  const languages = new Set(sections.flatMap(({ rows }) => rows.map(row => row.code))).size
+  const languages = new Set(sections.flatMap(({ rows }) => rows.map(row => row.language))).size
   const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
   const output = [`Adds or updates ${plural(strings, 'string')} in ${plural(languages, 'language')}.`]
   for (const { title, rows } of sections) {
