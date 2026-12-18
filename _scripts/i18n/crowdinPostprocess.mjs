@@ -16,6 +16,10 @@
 //   don't have to. Drops the locales nobody has translated a string of yet,
 //   such as the `{}` files Crowdin exports for them.
 //
+// `summary` prints the Markdown body of the translation PR: the strings that
+// the download added or updated per language, and how much of each language
+// is translated.
+//
 // `prepare-upload <base commit>` keeps only the translations that commits
 // since that commit changed, such as ones from an upstream merge, so that
 // `crowdin upload translations` sends Crowdin nothing else.
@@ -340,14 +344,139 @@ function prepareUpload(base) {
   console.log(count)
 }
 
+/** Counts the strings of `source` that `values` translates, and all strings of `source`. */
+function coverage(values, source, isLeaf, isTranslated) {
+  let translated = 0
+  let total = 0
+  for (const [key, value] of Object.entries(source)) {
+    if (isLeaf(value)) {
+      total++
+      if (isTranslated(values?.[key])) translated++
+    } else if (isObject(value)) {
+      const child = coverage(isObject(values?.[key]) ? values[key] : {}, value, isLeaf, isTranslated)
+      translated += child.translated
+      total += child.total
+    }
+  }
+  return { translated, total }
+}
+
+const languageNames = new Intl.DisplayNames(['en'], { type: 'language', fallback: 'code' })
+
+function languageName(code) {
+  try {
+    return languageNames.of(code)
+  } catch {
+    return code
+  }
+}
+
+/** Rounds down, so that an incomplete language never shows 100%. */
+function formatPercent({ translated, total }) {
+  return `${(Math.floor((translated / total) * 1000) / 10).toFixed(1)}%`
+}
+
+/**
+ * Describes the strings that each locale file's new version adds or updates.
+ * @param {{ code: string, before: object, after: object }[]} files
+ * @param {object} source the parsed source file
+ * @param {boolean} isExtension whether the files are browser-extension locales
+ * @returns {{ code: string, row: string, strings: number }[]} Markdown table rows, by language name
+ */
+function summarizeLocales(files, source, isExtension) {
+  const isLeaf = isExtension ? value => isObject(value) && 'message' in value : value => !isObject(value)
+  const isTranslated = isExtension
+    ? value => typeof value?.message === 'string' && value.message.trim() !== ''
+    : value => typeof value === 'string' && value !== ''
+  const counted = isExtension
+    ? Object.fromEntries(Object.entries(source).filter(([key]) => !EXTENSION_META_KEYS.includes(key)))
+    : source
+
+  return files
+    .map(({ code, before, after }) => {
+      let added = 0
+      let updated = 0
+      forEachChange(before, after, isLeaf, keyPath => {
+        if (isExtension && EXTENSION_META_KEYS.includes(keyPath[0])) return
+        if (isTranslated(keyPath.reduce((object, key) => object?.[key], before))) updated++
+        else added++
+      })
+      const oldPercent = formatPercent(coverage(before, counted, isLeaf, isTranslated))
+      const newPercent = formatPercent(coverage(after, counted, isLeaf, isTranslated))
+      const progress = oldPercent === newPercent ? newPercent : `${oldPercent} → ${newPercent}`
+      const name = languageName(code)
+      return { code, name, strings: added + updated, row: `| ${name} (\`${code}\`) | ${added} | ${updated} | ${progress} |` }
+    })
+    .filter(({ strings }) => strings > 0)
+    .sort((a, b) => a.name.localeCompare(b.name, 'en'))
+}
+
+/** Prints the Markdown body of the translation PR for the working tree's changes. */
+function summary() {
+  const read = (revision, path, isExtension) => {
+    try {
+      const text = revision ? git('show', `${revision}:${path}`) : readFileSync(join(ROOT, path), 'utf8')
+      return (isExtension ? JSON.parse(text) : readYaml(text)) ?? {}
+    } catch {
+      return {}
+    }
+  }
+  const changedFiles = (pathspec, isExtension, toCode) => {
+    const paths = new Set([
+      ...lines(git('diff', '--name-only', 'HEAD', '--', pathspec)),
+      ...lines(git('ls-files', '--others', '--exclude-standard', '--', pathspec))
+    ])
+    return [...paths]
+      .filter(path => !SOURCE_FILES.has(path))
+      .map(path => ({ code: toCode(path), before: read('HEAD', path, isExtension), after: read(null, path, isExtension) }))
+  }
+
+  const sections = [
+    {
+      title: 'App',
+      rows: summarizeLocales(
+        changedFiles(LOCALE_FILES, false, path => path.split('/').at(-1).replace(/\.yaml$/, '')),
+        loadYaml(readFileSync(join(LOCALES_DIR, 'en-US.yaml'), 'utf8')),
+        false
+      )
+    },
+    {
+      title: 'Browser extension',
+      rows: summarizeLocales(
+        changedFiles(EXTENSION_FILES, true, path => path.split('/').at(-2).replaceAll('_', '-')),
+        JSON.parse(readFileSync(join(EXTENSION_LOCALES_DIR, 'en/messages.json'), 'utf8')),
+        true
+      )
+    }
+  ].filter(({ rows }) => rows.length > 0)
+
+  const strings = sections.reduce((sum, { rows }) => sum + rows.reduce((count, row) => count + row.strings, 0), 0)
+  const languages = new Set(sections.flatMap(({ rows }) => rows.map(row => row.code))).size
+  const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
+  const output = [`Adds or updates ${plural(strings, 'string')} in ${plural(languages, 'language')}.`]
+  for (const { title, rows } of sections) {
+    output.push(
+      '',
+      `### ${title}`,
+      '',
+      '| Language | New | Updated | Translated |',
+      '| --- | ---: | ---: | ---: |',
+      ...rows.map(({ row }) => row)
+    )
+  }
+  console.log(output.join('\n'))
+}
+
 function main() {
   const [command, base] = process.argv.slice(2)
   if (command === 'download') {
     download()
+  } else if (command === 'summary') {
+    summary()
   } else if (command === 'prepare-upload' && base) {
     prepareUpload(base)
   } else {
-    console.error('Usage:\n  node _scripts/i18n/crowdinPostprocess.mjs download\n  node _scripts/i18n/crowdinPostprocess.mjs prepare-upload <base commit>')
+    console.error('Usage:\n  node _scripts/i18n/crowdinPostprocess.mjs download\n  node _scripts/i18n/crowdinPostprocess.mjs summary\n  node _scripts/i18n/crowdinPostprocess.mjs prepare-upload <base commit>')
     process.exitCode = 1
   }
 }

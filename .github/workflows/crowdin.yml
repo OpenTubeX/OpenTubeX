@@ -141,6 +141,17 @@ jobs:
 
     - run: node _scripts/i18n/aiTranslations.mjs cleanup --all --write
 
+    - env:
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        {
+          echo "Translations from [Crowdin](https://translate.opentubex.org), downloaded by [this Crowdin workflow run]($RUN_URL)."
+          echo
+          node _scripts/i18n/crowdinPostprocess.mjs summary
+          echo
+          echo "Translated is the share of the source strings that a language translates on Crowdin or upstream, without AI translations."
+        } > "$RUNNER_TEMP/pr-body.md"
+
     # A personal token, so that the pull request's checks run. GitHub signs
     # API-created commits only for bot tokens, so the commit stays unsigned
     # until the squash merge. The branch is rebuilt from development on every
@@ -157,6 +168,5 @@ jobs:
         # _scripts/i18n/crowdinPostprocess.mjs recognizes the commits that land the
         # pull request by this title, the commit message, or the branch name.
         title: New Crowdin translations
-        body: |
-          Translations from [Crowdin](https://translate.opentubex.org), downloaded by the [Crowdin workflow](https://github.com/OpenTubeX/OpenTubeX/actions/workflows/crowdin.yml).
+        body-path: ${{ runner.temp }}/pr-body.md
         delete-branch: true
