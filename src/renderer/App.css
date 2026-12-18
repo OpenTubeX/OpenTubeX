@@ -722,7 +722,7 @@
 
     /* It stays at the bottom when the bar hides, so the video bar and the
        connection banner, which follow the bar down, stop this far above it. */
-    --floating-progress-bar-space: calc(var(--progress-bar-height) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+    --floating-progress-bar-space: var(--progress-bar-height);
   }
 
   /* The bottom navigation and the progress bar above it cover the page too. */
@@ -741,10 +741,10 @@
   }
 
   /* Below a floating navigation bar, the progress bar spans the window's
-     bottom edge, in the gap under the pill and above the safe area, so a
-     narrow pill doesn't shorten it, and it stays there when the bar hides. */
+     bottom edge, so a narrow pill doesn't shorten it, and it stays there when
+     the bar hides. */
   .app.floatingNavigation > :deep(.progressBar) {
-    inset-block-end: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0));
+    inset-block-end: 0;
     background-color: transparent;
   }
 
