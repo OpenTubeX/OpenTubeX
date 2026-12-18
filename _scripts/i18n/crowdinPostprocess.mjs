@@ -16,12 +16,16 @@
 //   don't have to. Drops the locales nobody has translated a string of yet,
 //   such as the `{}` files Crowdin exports for them.
 //
+// `summary` prints the Markdown body of the translation PR: the strings that
+// the download added or updated per language, and how much of each language
+// is translated.
+//
 // `prepare-upload <base commit>` keeps only the translations that commits
 // since that commit changed, such as ones from an upstream merge, so that
 // `crowdin upload translations` sends Crowdin nothing else.
 
 import { execFileSync } from 'node:child_process'
-import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { load as loadYaml } from 'js-yaml'
@@ -340,14 +344,144 @@ function prepareUpload(base) {
   console.log(count)
 }
 
+/** Counts the strings of `source` that `values` translates, and all strings of `source`. */
+function coverage(values, source, isLeaf, isTranslated) {
+  let translated = 0
+  let total = 0
+  for (const [key, value] of Object.entries(source)) {
+    if (isLeaf(value)) {
+      total++
+      if (isTranslated(values?.[key])) translated++
+    } else if (isObject(value)) {
+      const child = coverage(isObject(values?.[key]) ? values[key] : {}, value, isLeaf, isTranslated)
+      translated += child.translated
+      total += child.total
+    }
+  }
+  return { translated, total }
+}
+
+const languageNames = new Intl.DisplayNames(['en'], { type: 'language', fallback: 'code' })
+
+function languageName(code) {
+  try {
+    return languageNames.of(code.replaceAll('_', '-'))
+  } catch {
+    return code
+  }
+}
+
+/** Rounds down, so that an incomplete language never shows 100%. */
+function formatPercent({ translated, total }) {
+  return `${(Math.floor((translated / total) * 1000) / 10).toFixed(1)}%`
+}
+
+/**
+ * Describes the strings that each locale file's new version adds or updates.
+ * @param {{ code: string, before: object, after: object }[]} files
+ * @param {object} source the parsed source file
+ * @param {boolean} isExtension whether the files are browser-extension locales
+ * @returns {{ row: string, strings: number }[]} Markdown table rows, by language name
+ */
+function summarizeLocales(files, source, isExtension) {
+  // Only the messages of extension locales are translations; their
+  // descriptions come from the source.
+  const messages = values => Object.fromEntries(Object.entries(values)
+    .filter(([key]) => !EXTENSION_META_KEYS.includes(key))
+    .map(([key, value]) => [key, value?.message?.trim() ? value.message : undefined]))
+  const normalize = isExtension ? messages : values => values
+  const isLeaf = value => !isObject(value)
+  const isTranslated = value => typeof value === 'string' && value !== ''
+  const counted = normalize(source)
+
+  return files
+    .map(({ code, before, after }) => {
+      before = normalize(before)
+      after = normalize(after)
+      let added = 0
+      let updated = 0
+      forEachChange(before, after, isLeaf, keyPath => {
+        if (isTranslated(keyPath.reduce((object, key) => object?.[key], before))) updated++
+        else added++
+      })
+      const oldPercent = formatPercent(coverage(before, counted, isLeaf, isTranslated))
+      const newPercent = formatPercent(coverage(after, counted, isLeaf, isTranslated))
+      const progress = oldPercent === newPercent ? newPercent : `${oldPercent} → ${newPercent}`
+      const name = languageName(code)
+      return { name, strings: added + updated, row: `| ${name} (\`${code}\`) | ${added} | ${updated} | ${progress} |` }
+    })
+    .filter(({ strings }) => strings > 0)
+    .sort((a, b) => a.name.localeCompare(b.name, 'en'))
+}
+
+/** Prints the Markdown body of the translation PR for the working tree's changes. */
+function summary() {
+  // A file missing on one side is empty there, such as a new or removed
+  // locale. Malformed files fail instead of hiding their row.
+  const parse = (text, isExtension) => (isExtension ? JSON.parse(text) : readYaml(text)) ?? {}
+  const readHead = (path, isExtension) => {
+    const tracked = lines(git('ls-tree', '--name-only', 'HEAD', '--', path)).length > 0
+    return tracked ? parse(git('show', `HEAD:${path}`), isExtension) : {}
+  }
+  const readWorkingTree = (path, isExtension) => {
+    const fullPath = join(ROOT, path)
+    return existsSync(fullPath) ? parse(readFileSync(fullPath, 'utf8'), isExtension) : {}
+  }
+  const changedFiles = (pathspec, isExtension, toCode) => {
+    const paths = new Set([
+      ...lines(git('diff', '--name-only', 'HEAD', '--', pathspec)),
+      ...lines(git('ls-files', '--others', '--exclude-standard', '--', pathspec))
+    ])
+    return [...paths]
+      .filter(path => !SOURCE_FILES.has(path))
+      .map(path => ({ code: toCode(path), before: readHead(path, isExtension), after: readWorkingTree(path, isExtension) }))
+  }
+
+  const sections = [
+    {
+      title: 'App',
+      rows: summarizeLocales(
+        changedFiles(LOCALE_FILES, false, path => path.split('/').at(-1).replace(/\.yaml$/, '')),
+        loadYaml(readFileSync(join(LOCALES_DIR, 'en-US.yaml'), 'utf8')),
+        false
+      )
+    },
+    {
+      title: 'Browser extension',
+      rows: summarizeLocales(
+        changedFiles(EXTENSION_FILES, true, path => path.split('/').at(-2)),
+        JSON.parse(readFileSync(join(EXTENSION_LOCALES_DIR, 'en/messages.json'), 'utf8')),
+        true
+      )
+    }
+  ].filter(({ rows }) => rows.length > 0)
+
+  const strings = sections.reduce((sum, { rows }) => sum + rows.reduce((count, row) => count + row.strings, 0), 0)
+  const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
+  const output = [`Adds or updates ${plural(strings, 'string')}.`]
+  for (const { title, rows } of sections) {
+    output.push(
+      '',
+      `### ${title}: ${plural(rows.length, 'language')}`,
+      '',
+      '| Language | New | Updated | Translated |',
+      '| --- | ---: | ---: | ---: |',
+      ...rows.map(({ row }) => row)
+    )
+  }
+  console.log(output.join('\n'))
+}
+
 function main() {
   const [command, base] = process.argv.slice(2)
   if (command === 'download') {
     download()
+  } else if (command === 'summary') {
+    summary()
   } else if (command === 'prepare-upload' && base) {
     prepareUpload(base)
   } else {
-    console.error('Usage:\n  node _scripts/i18n/crowdinPostprocess.mjs download\n  node _scripts/i18n/crowdinPostprocess.mjs prepare-upload <base commit>')
+    console.error('Usage:\n  node _scripts/i18n/crowdinPostprocess.mjs download\n  node _scripts/i18n/crowdinPostprocess.mjs summary\n  node _scripts/i18n/crowdinPostprocess.mjs prepare-upload <base commit>')
     process.exitCode = 1
   }
 }
