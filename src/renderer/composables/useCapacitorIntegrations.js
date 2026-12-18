@@ -40,7 +40,6 @@ import { getLocalNotificationTarget, getNotificationOpenFeedItem, getNotificatio
  * @param {object} options
  * @param {import('vuex').Store} options.store
  * @param {(key: string, values?: object) => string} options.t
- * @param {import('vue').Ref<string>} options.locale
  * @param {import('vue').Ref<boolean>} options.dataReady
  * @param {import('vue').Ref<boolean>} options.isAnyPromptOpen
  * @param {{ isTabLoading: (tabId: string) => boolean }} options.navigation
@@ -58,7 +57,6 @@ import { getLocalNotificationTarget, getNotificationOpenFeedItem, getNotificatio
 export function useCapacitorIntegrations({
   store,
   t,
-  locale,
   dataReady,
   isAnyPromptOpen,
   navigation,
@@ -307,13 +305,15 @@ export function useCapacitorIntegrations({
     let stopMediaButtonSetting = () => {}
     whenStartupSplashHidden(() => {
       if (disposed) return
-      stopShortcutUpdates = watch(locale, () => {
-        const shortcuts = createAppShortcuts({
-          refreshSubscriptions: t('Feed.Refresh Feed', { subscriptionName: t('Subscriptions.Subscriptions') }),
-          userplaylists: t('Playlists'),
-          history: t('History.History'),
-          downloads: t('Settings.Download Settings.Download Settings'),
-        })
+      // Watch the labels rather than the locale: its messages can change
+      // without it, such as when AI translation completions are toggled.
+      stopShortcutUpdates = watch([
+        () => t('Feed.Refresh Feed', { subscriptionName: t('Subscriptions.Subscriptions') }),
+        () => t('Playlists'),
+        () => t('History.History'),
+        () => t('Settings.Download Settings.Download Settings'),
+      ], ([refreshSubscriptions, userplaylists, history, downloads]) => {
+        const shortcuts = createAppShortcuts({ refreshSubscriptions, userplaylists, history, downloads })
         AppShortcuts.set({ shortcuts: supportsYtDlp ? shortcuts : shortcuts.filter(shortcut => shortcut.id !== 'downloads') }).catch(error => console.error('Failed to update app shortcuts', error))
       }, { immediate: true })
       stopHomeWidgetUpdates = syncHomeWidgets(store, watch)

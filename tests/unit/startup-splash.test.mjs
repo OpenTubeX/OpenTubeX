@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import { cacheStartupAppearance } from '../../src/renderer/helpers/startupSplash.js'
+import { cacheStartupAppearance, revealStartupSplash, whenStartupSplashHidden } from '../../src/renderer/helpers/startupSplash.js'
 
 test('the initial splash uses native appearance without the renderer', async () => {
   const properties = new Map()
@@ -158,7 +158,7 @@ test('Capacitor waits for data, tab presentation, and route content before revea
     presentedTabId: {},
     store: {},
     router: { resolve: fullPath => fullPath },
-    document: { getElementById: () => ({}) },
+    isStartupRevealPending: () => true,
     watch: (_, handler) => { callback = handler },
     preloadResolvedRoute: () => routeReady,
     revealStartupSplash: () => { reveals++ },
@@ -175,4 +175,31 @@ test('Capacitor waits for data, tab presentation, and route content before revea
   releaseRoute()
   await pending
   assert.equal(reveals, 1)
+})
+
+test('deferred startup work waits for the data when the splash is hidden', () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'document')
+  const events = new EventTarget()
+  Object.defineProperty(globalThis, 'document', {
+    configurable: true,
+    value: {
+      documentElement: { hasAttribute: name => name === 'data-hide-startup-splash' },
+      getElementById: () => null,
+      addEventListener: events.addEventListener.bind(events),
+      dispatchEvent: events.dispatchEvent.bind(events)
+    }
+  })
+  try {
+    // Launcher shortcuts set before the locale loaded showed its message keys.
+    let runs = 0
+    whenStartupSplashHidden(() => { runs++ })
+    assert.equal(runs, 0)
+    revealStartupSplash()
+    assert.equal(runs, 1)
+    whenStartupSplashHidden(() => { runs++ })
+    assert.equal(runs, 2)
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'document', original)
+    else delete globalThis.document
+  }
 })
