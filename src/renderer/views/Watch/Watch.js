@@ -706,6 +706,7 @@ export default defineComponent({
       loadWebLegacyFormats: null,
       formatSelectionGeneration: 0,
       currentPlaybackRate: null,
+      playbackRateAdjustable: true,
       currentVideoQuality: null,
       /** @type {boolean|null} */
       currentSubtitlesState: null,
