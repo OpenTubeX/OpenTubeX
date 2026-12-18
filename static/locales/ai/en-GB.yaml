@@ -2006,7 +2006,7 @@ Settings:
       Segment Categories: "auto skip, skip segments, segment colours, intros, outros"
       Color Palette: "segment colours, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
     Distraction Free Settings:
-      Hide Playlist Actions: "add to playlist, quick bookmark, bookmark, save, favourites"
+      Hide Playlist Actions: "add to playlist, quick bookmark, bookmark, save, favourites, favorites"
   Turn On Above: Turn on "{setting}" above to change this.
 Tutorial:
   Skip: Skip

@@ -2126,7 +2126,7 @@ Settings:
       Blocked Items:
         Blocked Items: "blockera, blocklista"
       Hide Channels: "blockera kanaler, blocklista"
-      Hide Playlist Actions: lägg till i spellista, snabbokmärke, bokmärke, spara, favoriter
+      Hide Playlist Actions: lägg till i spellista, snabbbokmärke, bokmärke, spara, favoriter
     Sync Settings:
       Enable Sync: "andra enheter, telefon, dator, mobil"
     Data Settings:
@@ -3056,7 +3056,7 @@ Tooltips:
     Minimum Views in Search Results: "Döljer videor med färre visningar från sökresultaten. Livesändningar, kommande premiärer och videor utan visningsantal förblir synliga."
     Hide Subscribed in Up Next: Döljer videor från kanaler du prenumererar på i Kommer härnäst på uppspelningssidan, även rekommendationer på slutskärmen och i helskärm. Automatisk uppspelning hoppar också över dem.
     Hide Videos: Videor som du döljer via deras meny visas inte i sökresultat, Populärt just nu, Mest populärt och rekommendationer. Historik, dina spellistor och kanalsidor visar dem fortfarande.
-    Hide Playlist Actions: Döljer Lägg till i spellista, snabbokmärket och deras kortkommandon samt sparande och kopiering av spellistor i hela appen. Anpassa navigeringen visar eller döljer sidan Spellistor.
+    Hide Playlist Actions: Döljer Lägg till i spellista, snabbbokmärket och deras kortkommandon samt sparande och kopiering av spellistor i hela appen. Anpassa navigeringen visar eller döljer sidan Spellistor.
     Hide Sharing Actions: Döljer Dela-knapparna på uppspelningssidan, i spelaren och på kanaler, spellistor och inlägg.
     Hide Recommendation Details: Döljer varför YouTube rekommenderar videor på Start, och knapparna för att ge feedback på dem.
     Hide Recommended Videos: Döljer Kommer härnäst på uppspelningssidan. Det stänger också av Spela upp rekommenderade videor automatiskt i spelarinställningarna, som förblir avstängt när du visar Kommer härnäst igen.

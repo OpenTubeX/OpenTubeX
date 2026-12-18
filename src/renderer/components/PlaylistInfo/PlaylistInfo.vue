@@ -971,11 +971,13 @@ const ownMenuItems = computed(() => {
   // YouTube keeps Watch later and Liked videos.
   const youTubePlaylistId = selectedUserPlaylist.value?.youTube?.playlistId
   if (isUserPlaylist.value && !selectedUserPlaylist.value.protected && youTubePlaylistId !== 'WL' && youTubePlaylistId !== 'LL') {
+    // The quick bookmark target cannot be deleted, so explain why in place of the label.
+    // While playlist actions are hidden, nothing can move the target elsewhere first.
+    const keptForQuickBookmark = markedAsQuickBookmarkTarget.value && showPlaylists.value
     items.push({
-      // The quick bookmark target cannot be deleted, so explain why in place of the label.
-      label: markedAsQuickBookmarkTarget.value ? t('User Playlists["Cannot delete the quick bookmark target playlist."]') : t('User Playlists.Delete Playlist'),
+      label: keptForQuickBookmark ? t('User Playlists["Cannot delete the quick bookmark target playlist."]') : t('User Playlists.Delete Playlist'),
       icon: ['fas', 'trash'],
-      enabled: !markedAsQuickBookmarkTarget.value,
+      enabled: !keptForQuickBookmark,
       run: () => { showDeletePlaylistPrompt.value = true },
     })
   }
