@@ -190,9 +190,12 @@
             v-overlay-scrollbars
             class="quickSettingsScroll"
           >
+            <!-- The preview's controls stay inert; its scroller outside them
+                 keeps scrolling. -->
             <div
               ref="mainContentRef"
               class="quickSettingsContent"
+              :inert="preview"
             >
               <section
                 v-for="section in orderedQuickSettingSections"
@@ -434,10 +437,7 @@
                 </div>
               </section>
 
-              <div
-                class="menuLinks"
-                :inert="preview"
-              >
+              <div class="menuLinks">
                 <slot
                   name="overflow-actions"
                   :close="closeMenu"
