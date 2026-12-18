@@ -51,6 +51,34 @@ test('mobile video bar follows hidden navigation and stays above the connection 
   await expect.poll(() => barGap('.connection-status-holder')).toBeLessThan(1)
   await page.locator('.sideNav').evaluate(element => element.classList.add('scrollHidden'))
   await expect.poll(() => barGap('.connection-status-holder')).toBeLessThan(1)
+  // Below a floating navigation bar, the progress bar stays at the bottom
+  // edge while the bar hides, so the banner and the video bar stop above it.
+  await page.evaluate(() => {
+    const store = window.$store
+    store.commit('setShowProgressBarToast', false)
+    store.commit('setFloatingNavigationBar', true)
+    store.commit('addProgressOperation', { id: 'e2e', icon: ['fas', 'arrows-rotate'], message: '', percentage: 50 })
+  })
+  await expect(page.locator('.app > .progressBar')).toBeVisible()
+  // How far each element reaches into the one below it.
+  const overlaps = () => page.evaluate(() => {
+    const rect = selector => document.querySelector(selector).getBoundingClientRect()
+    return {
+      bar: Math.max(0, Math.round(rect('.mobileMiniBar').bottom - rect('.connection-status-holder').top)),
+      banner: Math.max(0, Math.round(rect('.connection-status-holder').bottom - rect('.app > .progressBar').top)),
+    }
+  })
+  for (const hidden of [true, false]) {
+    await page.locator('.sideNav').evaluate((element, hidden) => element.classList.toggle('scrollHidden', hidden), hidden)
+    await expect.poll(overlaps).toEqual({ bar: 0, banner: 0 })
+  }
+  await page.evaluate(() => {
+    const store = window.$store
+    store.commit('removeProgressOperation', 'e2e')
+    store.commit('setFloatingNavigationBar', false)
+  })
+  await expect(page.locator('.app > .progressBar')).toHaveCount(0)
+  await page.locator('.sideNav').evaluate(element => element.classList.add('scrollHidden'))
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'onLine', { configurable: true, value: true })
     window.dispatchEvent(new Event('online'))

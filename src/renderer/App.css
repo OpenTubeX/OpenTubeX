@@ -719,6 +719,10 @@
   :global(:root.appProgressBar.appFloatingNavigation) {
     /* stylelint-disable-next-line length-zero-no-unit -- added to lengths inside calc() */
     --mobile-progress-bar-space: 0px;
+
+    /* It stays at the bottom when the bar hides, so the video bar and the
+       connection banner, which follow the bar down, stop this far above it. */
+    --floating-progress-bar-space: calc(var(--progress-bar-height) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
   }
 
   /* The bottom navigation and the progress bar above it cover the page too. */

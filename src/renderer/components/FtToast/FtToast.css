@@ -908,7 +908,7 @@
   }
 
   :where(.app > .sideNav.scrollHidden:not(:has(:focus-visible))) ~ .connection-status-holder {
-    transform: translateY(calc(var(--connection-navigation-inset) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))));
+    transform: translateY(calc(var(--connection-navigation-inset) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) - var(--floating-progress-bar-space, 0px)));
     transition: var(--mobile-nav-hide-transition);
   }
 }
