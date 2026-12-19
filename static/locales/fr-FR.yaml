@@ -17,6 +17,7 @@ Toggle fullscreen: 'Plein écran'
 Window: 'Fenêtre'
 Minimize: 'Réduire'
 Close: 'Fermer'
+Maximize: Agrandir
 Close Tab: Fermer l'onglet
 App Menu:
   About App: À propos {appName}
