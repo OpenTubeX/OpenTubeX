@@ -363,6 +363,7 @@ async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) 
         for (const key of keys) declinedDownloads.set(key, declineCount)
         throw new TranslationDownloadNotConfirmedError()
       }
+      for (const key of keys) declinedDownloads.delete(key)
     }
 
     // Started before the next translation checks, which then waits for them instead of asking again.
