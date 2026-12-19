@@ -248,13 +248,15 @@ function downloadModel(key, model, after) {
 const downloadsAutomatically = () => !!store.getters.getAutoDownloadTranslationModels
 
 /**
- * @param {boolean} [allowDownload] false to fail instead, such as for work the user didn't start
+ * @param {() => boolean} [mayDownload] false to fail instead, such as for work the user didn't start
  */
-async function ensureEngine(allowDownload = true) {
+async function ensureEngine(mayDownload = () => true) {
   await engineDeletion?.catch(() => {})
   if (hasMajorVersion((await getStoredEngine())?.version ?? null, ENGINE_MAJOR_VERSION)) return
-  if (!allowDownload) throw new TranslationDownloadNotConfirmedError()
-  await downloadEngine((await getCatalog()).engine)
+  if (!mayDownload()) throw new TranslationDownloadNotConfirmedError()
+  const { engine } = await getCatalog()
+  if (!mayDownload()) throw new TranslationDownloadNotConfirmedError()
+  await downloadEngine(engine)
 }
 
 /**
@@ -332,6 +334,7 @@ async function hasStoredFiles(steps) {
  * @returns {Promise<Promise<void>[]>} the downloads that the translation waits for
  */
 async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) {
+  const declinesBefore = declineCount
   // Translations whose files are already stored don't wait behind another one's catalog fetch or prompt.
   if (await hasStoredFiles(steps)) return []
 
@@ -339,7 +342,6 @@ async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) 
   /** @type {() => void} */
   let release = () => {}
   downloadCheck = new Promise((resolve) => { release = resolve })
-  const declinesBefore = declineCount
   try {
     await previous
     const { engine, engineDownload, models, running } = await getMissingDownloads(steps)
@@ -405,20 +407,28 @@ async function updateInBackground(keys) {
   if (unchecked.length === 0) return
   for (const key of unchecked) checkedForUpdates.add(key)
 
+  const remaining = new Set(unchecked)
+  const stop = () => {
+    for (const key of remaining) checkedForUpdates.delete(key)
+  }
+
   try {
     const { engine, models } = await getCatalog()
-    if (!downloadsAutomatically()) return
-    if (unchecked.includes('engine') && (await getStoredEngine())?.version !== engine.version) {
-      if (!downloadsAutomatically()) return
-      await downloadEngine(engine)
+    if (!downloadsAutomatically()) return stop()
+    if (remaining.has('engine')) {
+      const needsEngine = (await getStoredEngine())?.version !== engine.version
+      if (!downloadsAutomatically()) return stop()
+      remaining.delete('engine')
+      if (needsEngine) await downloadEngine(engine)
     }
     for (const key of unchecked) {
-      if (!downloadsAutomatically()) return
+      if (key === 'engine') continue
+      if (!downloadsAutomatically()) return stop()
       const model = models.get(key)
-      if (key !== 'engine' && model && await getStoredModelVersion(key) !== model.version) {
-        if (!downloadsAutomatically()) return
-        await downloadModel(key, model)
-      }
+      const needsModel = Boolean(model && await getStoredModelVersion(key) !== model.version)
+      if (!downloadsAutomatically()) return stop()
+      remaining.delete(key)
+      if (needsModel) await downloadModel(key, model)
     }
   } catch (error) {
     console.warn('Could not update the translation models', error)
@@ -533,7 +543,7 @@ export async function keepModelsLoaded(keys) {
   activeTranslations++
   try {
     // Without automatic downloads, a translation asks for the engine once one is needed.
-    await ensureEngine(downloadsAutomatically())
+    await ensureEngine(downloadsAutomatically)
     // Without a model deleted meanwhile
     if (generation === keepLoadedRequest) await keptModelsRequest(keptModels)
   } catch (error) {
