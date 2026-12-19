@@ -1916,9 +1916,12 @@ async function sendComposerMessage(text) {
     const text = await translateOutgoingText(typed, service)
     if (generation === outgoingGeneration) outgoingPreview.value = { source: typed, language, text }
   } catch (error) {
-    // A download the user declined needs no message.
-    if (generation === outgoingGeneration && !(error instanceof TranslationDownloadNotConfirmedError)) {
-      outgoingError.value = t('Twitch Chat.Translation Failed', { error: error instanceof Error ? error.message : String(error) })
+    if (generation === outgoingGeneration) {
+      outgoingPreview.value = null
+      // A download the user declined needs no message.
+      if (!(error instanceof TranslationDownloadNotConfirmedError)) {
+        outgoingError.value = t('Twitch Chat.Translation Failed', { error: error instanceof Error ? error.message : String(error) })
+      }
     }
   } finally {
     sendingTranslation = false

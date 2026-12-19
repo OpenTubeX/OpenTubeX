@@ -309,6 +309,19 @@ let declineCount = 0
 const declinedDownloads = new Map()
 
 /**
+ * Checks whether the engine and every model a translation needs are already stored.
+ * @param {[string, string][]} steps
+ */
+async function hasStoredFiles(steps) {
+  await engineDeletion?.catch(() => {})
+  if (!hasMajorVersion((await getStoredEngine())?.version ?? null, ENGINE_MAJOR_VERSION)) return false
+  for (const [source, target] of steps) {
+    if (!hasMajorVersion(await getStoredModelVersion(getDirectionKey(source, target)), MODEL_MAJOR_VERSION)) return false
+  }
+  return true
+}
+
+/**
  * Starts the downloads that a translation needs, after asking the user when
  * they don't download automatically.
  * @param {[string, string][]} steps
@@ -319,6 +332,9 @@ const declinedDownloads = new Map()
  * @returns {Promise<Promise<void>[]>} the downloads that the translation waits for
  */
 async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) {
+  // Translations whose files are already stored don't wait behind another one's catalog fetch or prompt.
+  if (await hasStoredFiles(steps)) return []
+
   const previous = downloadCheck
   /** @type {() => void} */
   let release = () => {}
@@ -390,12 +406,16 @@ async function updateInBackground(keys) {
 
   try {
     const { engine, models } = await getCatalog()
+    if (!downloadsAutomatically()) return
     if (unchecked.includes('engine') && (await getStoredEngine())?.version !== engine.version) {
+      if (!downloadsAutomatically()) return
       await downloadEngine(engine)
     }
     for (const key of unchecked) {
+      if (!downloadsAutomatically()) return
       const model = models.get(key)
       if (key !== 'engine' && model && await getStoredModelVersion(key) !== model.version) {
+        if (!downloadsAutomatically()) return
         await downloadModel(key, model)
       }
     }
