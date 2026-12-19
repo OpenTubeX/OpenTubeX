@@ -752,6 +752,8 @@ Settings:
       Keep Language Model Loaded: "Pidä kielimalli {source} → {target} ladattuna"
       Keep Loaded Description: "Kiinnitetyt mallit ladataan sovelluksen käynnistyessä ja ne pysyvät muistissa, joten niiden käännökset alkavat heti."
       Language Download Failed: "Kielen {language} kielimalleja ei voitu ladata"
+      Download Models Automatically: "Lataa kielimallit automaattisesti"
+      Download Models Automatically Description: "Kun asetus on pois päältä, käännökset kysyvät ennen lataamista, eikä ladattuja malleja päivitetä."
     Avoid translation:
       Avoid translation: Suosi kääntämättömiä videotekstejä
       Disabled: Ei käytössä
@@ -3755,6 +3757,7 @@ Text Translation:
   Language Not Available On Device: "Kieltä {language} ei voi kääntää tällä laitteella"
   Unknown Language: "Tämän tekstin kieli on tuntematon"
   Already In Language: "Tämä viesti on jo kielellä {language}"
+  Confirm Download: "Kääntäminen {source} → {target} tällä laitteella vaatii kielimalleja ({size}) osoitteesta {host}."
   Browser Not Allowed To Download: "Mozilla sallii kielimalliensa lataamisen vain Firefoxissa ja Safarissa. Avaa verkkosovellus jommassakummassa kääntääksesi laitteella."
 Invidious:
   Errors:

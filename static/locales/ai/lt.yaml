@@ -872,6 +872,8 @@ Settings:
       Keep Language Model Loaded: "Laikyti kalbos modelį {source} → {target} įkeltą"
       Keep Loaded Description: "Prisegti modeliai įkeliami paleidžiant programėlę ir lieka atmintyje, todėl jų vertimai prasideda iškart."
       Language Download Failed: "Nepavyko atsisiųsti kalbos modelių: {language}"
+      Download Models Automatically: "Automatiškai atsisiųsti kalbos modelius"
+      Download Models Automatically Description: "Išjungus, vertimai klausia prieš atsisiųsdami, o atsisiųsti modeliai neatnaujinami."
     Avoid translation:
       Avoid translation: Teikti pirmenybę neverstam vaizdo įrašo tekstui
       Disabled: Išjungta
@@ -4249,6 +4251,7 @@ Text Translation:
   Language Not Available On Device: "Teksto {language} kalba šiame įrenginyje išversti negalima"
   Unknown Language: "Šio teksto kalba nežinoma"
   Already In Language: "Ši žinutė jau parašyta {language} kalba"
+  Confirm Download: "Vertimui {source} → {target} šiame įrenginyje reikia kalbos modelių ({size}) iš {host}."
   Browser Not Allowed To Download: "Mozilla leidžia atsisiųsti savo kalbos modelius tik naudojant Firefox ir Safari. Norėdami versti įrenginyje, atidarykite žiniatinklio programą vienoje iš jų."
 Invidious:
   Errors:

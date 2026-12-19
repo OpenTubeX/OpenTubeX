@@ -709,6 +709,8 @@ Settings:
       Keep Language Model Loaded: "Держать языковую модель {source} → {target} загруженной"
       Keep Loaded Description: "Закреплённые модели загружаются при запуске приложения и остаются в памяти, поэтому их переводы начинаются сразу."
       Language Download Failed: "Не удалось загрузить языковые модели: {language}"
+      Download Models Automatically: "Загружать языковые модели автоматически"
+      Download Models Automatically Description: "Если выключено, переводы спрашивают перед загрузкой, а загруженные модели не обновляются."
     Avoid translation:
       Avoid translation: Предпочитать исходный текст видео
       Disabled: Отключено
@@ -3731,6 +3733,7 @@ Text Translation:
   Language Not Available On Device: "Текст на языке {language} нельзя перевести на этом устройстве"
   Unknown Language: "Язык этого текста неизвестен"
   Already In Language: "Это сообщение уже на языке {language}"
+  Confirm Download: "Для перевода {source} → {target} на этом устройстве нужны языковые модели ({size}) с {host}."
   Browser Not Allowed To Download: "Mozilla разрешает скачивать свои языковые модели только в Firefox и Safari. Откройте веб-приложение в одном из них, чтобы переводить на устройстве."
 Invidious:
   Errors:

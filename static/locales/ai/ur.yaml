@@ -854,6 +854,8 @@ Settings:
       Keep Language Model Loaded: "{source} سے {target} لینگویج ماڈل لوڈ رکھیں"
       Keep Loaded Description: "پن کیے گئے ماڈلز ایپ شروع ہونے پر لوڈ ہوتے ہیں اور میموری میں رہتے ہیں، تاکہ ان کے ترجمے فوراً شروع ہوں۔"
       Language Download Failed: "{language} کے لینگویج ماڈلز ڈاؤن لوڈ نہیں ہو سکے"
+      Download Models Automatically: "لینگویج ماڈلز خود بخود ڈاؤن لوڈ کریں"
+      Download Models Automatically Description: "بند ہونے پر، ترجمے ڈاؤن لوڈ سے پہلے پوچھتے ہیں، اور ڈاؤن لوڈ شدہ ماڈلز اپ ڈیٹ نہیں ہوتے۔"
     Avoid translation:
       Avoid translation: ویڈیو کے غیر ترجمہ شدہ متن کو ترجیح دیں
       Disabled: غیر فعال
@@ -3817,6 +3819,7 @@ Text Translation:
   Language Not Available On Device: "اس ڈیوائس پر {language} کا ترجمہ نہیں ہو سکتا"
   Unknown Language: "اس متن کی زبان معلوم نہیں"
   Already In Language: "یہ پیغام پہلے ہی {language} میں ہے"
+  Confirm Download: "اس ڈیوائس پر {source} سے {target} ترجمے کے لیے {host} سے لینگویج ماڈلز ({size}) درکار ہیں۔"
   Browser Not Allowed To Download: "Mozilla اپنے زبان کے ماڈلز صرف Firefox اور Safari میں ڈاؤن لوڈ کرنے دیتا ہے۔ آلے پر ترجمہ کرنے کے لیے ویب ایپ ان میں سے کسی ایک میں کھولیں۔"
 Invidious:
   Errors:

@@ -776,6 +776,8 @@ Settings:
       Keep Language Model Loaded: "Трымаць моўную мадэль {source} → {target} загружанай"
       Keep Loaded Description: "Замацаваныя мадэлі загружаюцца пры запуску праграмы і застаюцца ў памяці, таму іх пераклады пачынаюцца адразу."
       Language Download Failed: "Не ўдалося спампаваць моўныя мадэлі: {language}"
+      Download Models Automatically: "Спампоўваць моўныя мадэлі аўтаматычна"
+      Download Models Automatically Description: "Калі выключана, пераклады пытаюцца перад спампоўваннем, а спампаваныя мадэлі не абнаўляюцца."
     Avoid translation:
       Avoid translation: Аддаваць перавагу неперакладзенаму тэксту відэа
       Disabled: Выключана
@@ -3848,6 +3850,7 @@ Text Translation:
   Language Not Available On Device: "Тэкст на мове {language} нельга перакласці на гэтай прыладзе"
   Unknown Language: "Мова гэтага тэксту невядомая"
   Already In Language: "Гэта паведамленне ўжо на мове {language}"
+  Confirm Download: "Для перакладу {source} → {target} на гэтай прыладзе патрэбныя моўныя мадэлі ({size}) з {host}."
   Browser Not Allowed To Download: "Mozilla дазваляе спампоўваць свае моўныя мадэлі толькі ў Firefox і Safari. Адкрыйце вэб-праграму ў адным з іх, каб перакладаць на прыладзе."
 Invidious:
   Errors:

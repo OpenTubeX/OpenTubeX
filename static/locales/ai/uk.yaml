@@ -752,6 +752,8 @@ Settings:
       Keep Language Model Loaded: "Тримати мовну модель {source} → {target} завантаженою"
       Keep Loaded Description: "Закріплені моделі завантажуються під час запуску застосунку й лишаються в пам’яті, тож їхні переклади починаються одразу."
       Language Download Failed: "Не вдалося завантажити мовні моделі: {language}"
+      Download Models Automatically: "Завантажувати мовні моделі автоматично"
+      Download Models Automatically Description: "Якщо вимкнено, переклади питають перед завантаженням, а завантажені моделі не оновлюються."
     Avoid translation:
       Avoid translation: Надавати перевагу неперекладеному тексту відео
       Disabled: Вимкнено
@@ -3748,6 +3750,7 @@ Text Translation:
   Language Not Available On Device: "Текст мовою {language} не можна перекласти на цьому пристрої"
   Unknown Language: "Мова цього тексту невідома"
   Already In Language: "Це повідомлення вже написане мовою {language}"
+  Confirm Download: "Для перекладу {source} → {target} на цьому пристрої потрібні мовні моделі ({size}) з {host}."
   Browser Not Allowed To Download: "Mozilla дозволяє завантажувати свої мовні моделі лише у Firefox і Safari. Відкрийте вебзастосунок в одному з них, щоб перекладати на пристрої."
 Invidious:
   Errors:

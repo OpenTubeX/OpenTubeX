@@ -752,6 +752,8 @@ Settings:
       Keep Language Model Loaded: "Păstrează încărcat modelul lingvistic din {source} în {target}"
       Keep Loaded Description: "Modelele fixate se încarcă la pornirea aplicației și rămân în memorie, astfel încât traducerile lor încep imediat."
       Language Download Failed: "Nu s-au putut descărca modelele lingvistice pentru: {language}"
+      Download Models Automatically: "Descarcă automat modelele lingvistice"
+      Download Models Automatically Description: "Când este dezactivat, traducerile întreabă înainte de descărcare, iar modelele descărcate nu se actualizează."
     Avoid translation:
       Avoid translation: Preferă textul netradus al videoclipurilor
       Disabled: Dezactivată
@@ -3751,6 +3753,7 @@ Text Translation:
   Language Not Available On Device: "Limba {language} nu poate fi tradusă pe acest dispozitiv"
   Unknown Language: "Limba acestui text este necunoscută"
   Already In Language: "Acest mesaj este deja în limba {language}"
+  Confirm Download: "Traducerea din {source} în {target} pe acest dispozitiv necesită modele lingvistice ({size}) de pe {host}."
   Browser Not Allowed To Download: "Mozilla permite descărcarea modelelor sale lingvistice doar în Firefox și Safari. Deschideți aplicația web într-unul dintre ele pentru a traduce pe dispozitiv."
 Invidious:
   Errors:

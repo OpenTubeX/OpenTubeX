@@ -752,6 +752,8 @@ Settings:
       Keep Language Model Loaded: "Håll språkmodellen för {source} till {target} inläst"
       Keep Loaded Description: "Fästa modeller läses in när appen startar och stannar i minnet, så att deras översättningar börjar direkt."
       Language Download Failed: "Det gick inte att ladda ned språkmodellerna för {language}"
+      Download Models Automatically: "Ladda ned språkmodeller automatiskt"
+      Download Models Automatically Description: "När det är av frågar översättningar innan de laddar ned, och nedladdade modeller uppdateras inte."
     Avoid translation:
       Avoid translation: Föredra oöversatt videotext
       Disabled: Inaktiverat
@@ -3746,6 +3748,7 @@ Text Translation:
   Language Not Available On Device: "{language} kan inte översättas på den här enheten"
   Unknown Language: "Språket i den här texten är okänt"
   Already In Language: "Det här meddelandet är redan på {language}"
+  Confirm Download: "Översättning från {source} till {target} på den här enheten behöver språkmodeller ({size}) från {host}."
   Browser Not Allowed To Download: "Mozilla låter bara Firefox och Safari ladda ner sina språkmodeller. Öppna webbappen i någon av dem för att översätta på enheten."
 Invidious:
   Errors:

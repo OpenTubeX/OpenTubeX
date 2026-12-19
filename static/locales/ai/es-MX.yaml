@@ -784,6 +784,8 @@ Settings:
       Keep Language Model Loaded: "Mantener cargado el modelo de idioma de {source} a {target}"
       Keep Loaded Description: "Los modelos fijados se cargan al iniciar la aplicación y permanecen en la memoria, para que sus traducciones empiecen al instante."
       Language Download Failed: "No se pudieron descargar los modelos de idioma de {language}"
+      Download Models Automatically: "Descargar modelos de idioma automáticamente"
+      Download Models Automatically Description: "Si está desactivado, las traducciones preguntan antes de descargar y los modelos descargados no se actualizan."
     Avoid translation:
       Avoid translation: Preferir el texto del video sin traducir
       Disabled: Desactivado
@@ -4191,6 +4193,7 @@ Text Translation:
   Language Not Available On Device: "El texto en {language} no se puede traducir en este dispositivo"
   Unknown Language: "Se desconoce el idioma de este texto"
   Already In Language: "Este mensaje ya está en {language}"
+  Confirm Download: "Traducir de {source} a {target} en este dispositivo necesita modelos de idioma ({size}) de {host}."
   Browser Not Allowed To Download: "Mozilla solo permite que Firefox y Safari descarguen sus modelos de idioma. Abre la aplicación web en uno de ellos para traducir en el dispositivo."
 Invidious:
   Errors:

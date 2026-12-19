@@ -496,6 +496,8 @@ Settings:
       Keep Language Model Loaded: "Utrzymuj model językowy {source} → {target} wczytany"
       Keep Loaded Description: "Przypięte modele wczytują się przy uruchomieniu aplikacji i pozostają w pamięci, więc ich tłumaczenia zaczynają się od razu."
       Language Download Failed: "Nie udało się pobrać modeli językowych dla języka: {language}"
+      Download Models Automatically: "Pobieraj modele językowe automatycznie"
+      Download Models Automatically Description: "Gdy wyłączone, tłumaczenia pytają przed pobraniem, a pobrane modele nie są aktualizowane."
     Playlist View Type:
       Playlist View Type: "Układ playlist"
     Thumbnail Previews: Podglądy w miniaturach
@@ -3006,6 +3008,7 @@ Text Translation:
   Language Not Available On Device: "Tekstu w języku {language} nie można przetłumaczyć na tym urządzeniu"
   Unknown Language: "Język tego tekstu jest nieznany"
   Already In Language: "Ta wiadomość jest już w języku {language}"
+  Confirm Download: "Tłumaczenie {source} → {target} na tym urządzeniu wymaga modeli językowych ({size}) z {host}."
   Browser Not Allowed To Download: "Mozilla pozwala pobierać swoje modele językowe tylko w Firefoksie i Safari. Otwórz aplikację internetową w jednej z nich, aby tłumaczyć na urządzeniu."
 Invidious:
   Errors:

@@ -60,6 +60,13 @@
           </ul>
         </template>
       </FtSettingsRow>
+      <FtSettingSwitchRow
+        v-if="translationService === 'device'"
+        setting="autoDownloadTranslationModels"
+        :title="t('Settings.General Settings.Comment Translation.Download Models Automatically')"
+        :description="t('Settings.General Settings.Comment Translation.Download Models Automatically Description')"
+        :icon="['fas', 'download']"
+      />
       <FtSettingsRow
         v-if="!SUPPORTS_LOCAL_API || translationService === 'device' || storedModels.length > 0"
         :description="storedModels.length > 0 && translationService === 'device' ? t('Settings.General Settings.Comment Translation.Keep Loaded Description') : ''"
@@ -213,6 +220,7 @@ import { useI18n } from 'vue-i18n'
 import FtLoader from '../../FtLoader/FtLoader.vue'
 import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 

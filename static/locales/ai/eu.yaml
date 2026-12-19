@@ -752,6 +752,8 @@ Settings:
       Keep Language Model Loaded: "Mantendu kargatuta {source} → {target} hizkuntza-eredua"
       Keep Loaded Description: "Ainguratutako ereduak aplikazioa abiaraztean kargatzen dira eta memorian geratzen dira, haien itzulpenak berehala has daitezen."
       Language Download Failed: "Ezin izan dira deskargatu hizkuntza honen ereduak: {language}"
+      Download Models Automatically: "Deskargatu hizkuntza-ereduak automatikoki"
+      Download Models Automatically Description: "Desaktibatuta dagoenean, itzulpenek galdetu egiten dute deskargatu aurretik, eta deskargatutako ereduak ez dira eguneratzen."
     Avoid translation:
       Avoid translation: Hobetsi itzuli gabeko bideo-testua
       Disabled: Desgaituta
@@ -3756,6 +3758,7 @@ Text Translation:
   Language Not Available On Device: "Ezin da {language} hizkuntza gailu honetan itzuli"
   Unknown Language: "Testu honen hizkuntza ezezaguna da"
   Already In Language: "Mezu hau {language} hizkuntzan dago dagoeneko"
+  Confirm Download: "Gailu honetan {source} → {target} itzultzeko hizkuntza-ereduak ({size}) behar dira {host} gunetik."
   Browser Not Allowed To Download: "Mozillak Firefoxi eta Safariri soilik uzten die bere hizkuntza-ereduak deskargatzen. Ireki web-aplikazioa haietako batean gailuan itzultzeko."
 Invidious:
   Errors:

@@ -752,6 +752,8 @@ Settings:
       Keep Language Model Loaded: "Διατήρηση φορτωμένου του γλωσσικού μοντέλου από τα {source} στα {target}"
       Keep Loaded Description: "Τα καρφιτσωμένα μοντέλα φορτώνονται κατά την εκκίνηση της εφαρμογής και μένουν στη μνήμη, ώστε οι μεταφράσεις τους να ξεκινούν αμέσως."
       Language Download Failed: "Δεν ήταν δυνατή η λήψη των γλωσσικών μοντέλων για: {language}"
+      Download Models Automatically: "Αυτόματη λήψη γλωσσικών μοντέλων"
+      Download Models Automatically Description: "Όταν είναι απενεργοποιημένο, οι μεταφράσεις ρωτούν πριν από τη λήψη και τα ληφθέντα μοντέλα δεν ενημερώνονται."
     Avoid translation:
       Avoid translation: Προτίμηση μη μεταφρασμένου κειμένου βίντεο
       Disabled: Απενεργοποιημένο
@@ -3761,6 +3763,7 @@ Text Translation:
   Language Not Available On Device: "Δεν είναι δυνατή η μετάφραση από τα {language} σε αυτήν τη συσκευή"
   Unknown Language: "Η γλώσσα αυτού του κειμένου είναι άγνωστη"
   Already In Language: "Αυτό το μήνυμα είναι ήδη στα {language}"
+  Confirm Download: "Η μετάφραση από τα {source} στα {target} σε αυτήν τη συσκευή χρειάζεται γλωσσικά μοντέλα ({size}) από το {host}."
   Browser Not Allowed To Download: "Η Mozilla επιτρέπει τη λήψη των γλωσσικών μοντέλων της μόνο στον Firefox και στο Safari. Ανοίξτε την εφαρμογή ιστού σε έναν από αυτούς για να μεταφράζετε στη συσκευή."
 Invidious:
   Errors:

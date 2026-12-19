@@ -752,6 +752,8 @@ Settings:
       Keep Language Model Loaded: "A(z) {source}–{target} nyelvi modell betöltve tartása"
       Keep Loaded Description: "A kitűzött modellek az alkalmazás indulásakor betöltődnek és a memóriában maradnak, így a fordításaik azonnal elindulnak."
       Language Download Failed: "Nem sikerült letölteni a következő nyelv modelljeit: {language}"
+      Download Models Automatically: "Nyelvi modellek automatikus letöltése"
+      Download Models Automatically Description: "Kikapcsolva a fordítások letöltés előtt rákérdeznek, a letöltött modellek pedig nem frissülnek."
     Avoid translation:
       Avoid translation: Fordítatlan videószöveg előnyben részesítése
       Disabled: Kikapcsolva
@@ -3747,6 +3749,7 @@ Text Translation:
   Language Not Available On Device: "A(z) {language} nyelv nem fordítható ezen az eszközön"
   Unknown Language: "A szöveg nyelve ismeretlen"
   Already In Language: "Ez az üzenet már {language} nyelvű"
+  Confirm Download: "A(z) {source}–{target} fordításhoz ezen az eszközön nyelvi modellek ({size}) kellenek innen: {host}."
   Browser Not Allowed To Download: "A Mozilla csak a Firefoxban és a Safariban engedi letölteni a nyelvi modelljeit. Nyissa meg a webalkalmazást az egyikben az eszközön történő fordításhoz."
 Invidious:
   Errors:

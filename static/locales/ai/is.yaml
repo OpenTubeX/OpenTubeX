@@ -752,6 +752,8 @@ Settings:
       Keep Language Model Loaded: "Halda tungumálalíkaninu {source} → {target} hlöðnu"
       Keep Loaded Description: "Fest líkön hlaðast þegar forritið ræsist og haldast í minni, svo að þýðingar þeirra hefjast strax."
       Language Download Failed: "Ekki tókst að sækja tungumálalíkönin fyrir {language}"
+      Download Models Automatically: "Sækja tungumálalíkön sjálfkrafa"
+      Download Models Automatically Description: "Þegar slökkt er á þessu spyrja þýðingar áður en sótt er og sótt líkön eru ekki uppfærð."
     Avoid translation:
       Avoid translation: Kjósa óþýddan myndbandstexta
       Disabled: Óvirkt
@@ -3762,6 +3764,7 @@ Text Translation:
   Language Not Available On Device: "Ekki er hægt að þýða texta á {language} á þessu tæki"
   Unknown Language: "Tungumál þessa texta er óþekkt"
   Already In Language: "Þessi skilaboð eru þegar á {language}"
+  Confirm Download: "Þýðing {source} → {target} á þessu tæki þarfnast tungumálalíkana ({size}) frá {host}."
   Browser Not Allowed To Download: "Mozilla leyfir aðeins Firefox og Safari að sækja tungumálalíkön sín. Opnaðu vefforritið í öðrum hvorum til að þýða í tækinu."
 Invidious:
   Errors:

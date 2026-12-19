@@ -741,6 +741,8 @@ Settings:
       Keep Language Model Loaded: "Keep the {source} to {target} language model loaded"
       Keep Loaded Description: "Pinned models load when the app starts and stay in memory, so their translations start right away."
       Language Download Failed: "Could not download the {language} language models"
+      Download Models Automatically: "Download language models automatically"
+      Download Models Automatically Description: "When off, translations ask before downloading, and downloaded models aren't updated."
     Avoid translation:
       Avoid translation: Prefer untranslated video text
       Disabled: Disabled
@@ -3597,6 +3599,7 @@ Text Translation:
   Language Not Available On Device: "{language} can't be translated on this device"
   Unknown Language: "The language of this text is unknown"
   Already In Language: "This message is already in {language}"
+  Confirm Download: "Translating {source} into {target} on this device needs language models ({size}) from {host}."
   Browser Not Allowed To Download: "Mozilla only lets Firefox and Safari download its language models. Open the web app in one of them to translate on the device."
 Invidious:
   Errors:

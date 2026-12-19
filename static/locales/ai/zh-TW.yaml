@@ -752,6 +752,8 @@ Settings:
       Keep Language Model Loaded: "讓{source}到{target}的語言模型保持載入"
       Keep Loaded Description: "釘選的模型會在應用程式啟動時載入並保留在記憶體中，因此翻譯會立即開始。"
       Language Download Failed: "無法下載{language}的語言模型"
+      Download Models Automatically: "自動下載語言模型"
+      Download Models Automatically Description: "關閉後，翻譯會在下載前詢問，已下載的模型也不會更新。"
     Avoid translation:
       Avoid translation: 優先顯示未翻譯的影片文字
       Disabled: 停用
@@ -3749,6 +3751,7 @@ Text Translation:
   Language Not Available On Device: "無法在這部裝置上翻譯{language}"
   Unknown Language: "無法辨識這段文字的語言"
   Already In Language: "這則訊息已經是{language}"
+  Confirm Download: "在此裝置上將{source}翻譯為{target}需要從 {host} 下載語言模型（{size}）。"
   Browser Not Allowed To Download: "Mozilla 只允許 Firefox 與 Safari 下載其語言模型。請在其中一個瀏覽器中開啟網頁應用程式，以便在裝置上翻譯。"
 Invidious:
   Errors:

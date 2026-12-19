@@ -238,6 +238,7 @@ import { inject, computed, nextTick, onBeforeUnmount, ref, shallowRef, useTempla
 import { useI18n } from 'vue-i18n'
 import store from '../../store/index'
 import { getSubtitleRequestUrl } from '../../helpers/player/subtitleCookies'
+import { TranslationDownloadNotConfirmedError } from '../../helpers/translation/downloadConfirmation'
 
 import FtButton from '../FtButton/FtButton.vue'
 import FtCard from '../ft-card/ft-card.vue'
@@ -449,7 +450,8 @@ async function loadTranscript() {
   } catch (error) {
     // Resolving the URL can still fail after a newer selection aborted this
     // request, which must not mark the newer transcript as failed.
-    if (error.name !== 'AbortError' && !controller.signal.aborted) {
+    // A download the user declined needs no error state or log either.
+    if (error.name !== 'AbortError' && !controller.signal.aborted && !(error instanceof TranslationDownloadNotConfirmedError)) {
       console.error('Unable to load transcript', error)
       loadFailed.value = true
     }

@@ -769,6 +769,8 @@ Settings:
       Keep Language Model Loaded: "Hald språkmodellen {source} til {target} lasta inn"
       Keep Loaded Description: "Festa modellar vert lasta inn når appen startar og vert verande i minnet, slik at omsetjingane deira startar med ein gong."
       Language Download Failed: "Kunne ikkje laste ned språkmodellane for {language}"
+      Download Models Automatically: "Last ned språkmodellar automatisk"
+      Download Models Automatically Description: "Når dette er av, spør omsetjingar før dei lastar ned, og nedlasta modellar vert ikkje oppdaterte."
     Avoid translation:
       Avoid translation: Føretrekk uomsett videotekst
       Disabled: Av
@@ -4142,6 +4144,7 @@ Text Translation:
   Language Not Available On Device: "Tekst på {language} kan ikkje omsetjast på denne eininga"
   Unknown Language: "Språket i denne teksten er ukjent"
   Already In Language: "Denne meldinga er allereie på {language}"
+  Confirm Download: "Omsetjing frå {source} til {target} på denne eininga treng språkmodellar ({size}) frå {host}."
   Browser Not Allowed To Download: "Mozilla lèt berre Firefox og Safari lasta ned språkmodellane sine. Opna nettappen i ein av dei for å omsetja på eininga."
 Invidious:
   Errors:

@@ -753,6 +753,8 @@ Settings:
       Keep Language Model Loaded: "Cadw'r model iaith {source} i {target} wedi'i lwytho"
       Keep Loaded Description: "Mae modelau wedi'u pinio yn llwytho pan fydd yr ap yn dechrau ac yn aros yn y cof, fel bod eu cyfieithiadau'n dechrau ar unwaith."
       Language Download Failed: "Methu lawrlwytho'r modelau iaith {language}"
+      Download Models Automatically: "Lawrlwytho modelau iaith yn awtomatig"
+      Download Models Automatically Description: "Pan fydd i ffwrdd, mae cyfieithiadau'n gofyn cyn lawrlwytho, ac nid yw modelau wedi'u lawrlwytho yn cael eu diweddaru."
     Avoid translation:
       Avoid translation: Rhoi blaenoriaeth i destun fideo heb ei gyfieithu
       Disabled: Analluog
@@ -3785,6 +3787,7 @@ Text Translation:
   Language Not Available On Device: "Does dim modd cyfieithu {language} ar y ddyfais hon"
   Unknown Language: "Mae iaith y testun hwn yn anhysbys"
   Already In Language: "Mae'r neges hon eisoes yn {language}"
+  Confirm Download: "Mae cyfieithu o {source} i {target} ar y ddyfais hon angen modelau iaith ({size}) o {host}."
   Browser Not Allowed To Download: "Dim ond Firefox a Safari y mae Mozilla yn eu caniatáu i lwytho ei modelau iaith i lawr. Agorwch yr ap gwe yn un ohonyn nhw i gyfieithu ar y ddyfais."
 Invidious:
   Errors:

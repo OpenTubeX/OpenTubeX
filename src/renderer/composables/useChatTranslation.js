@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 
 import store from '../store/index'
 import { normalizeYouTubeCaptionLanguageCode } from '../helpers/player/youtubeCaptionLanguages'
+import { TranslationDownloadNotConfirmedError } from '../helpers/translation/downloadConfirmation'
 import { showApiErrorToast, showToast } from '../helpers/utils'
 
 // Chats drop old messages, so translations past this many are forgotten too.
@@ -119,7 +120,8 @@ export function useChatTranslation(isActive = () => true, getLikelyLanguage = nu
     translations.delete(id)
     if (result === null) {
       showToast(t('Text Translation.Already In Language', { language: targetLanguageName.value }))
-    } else {
+    } else if (!(result instanceof TranslationDownloadNotConfirmedError)) {
+      // A download the user declined needs no message.
       console.error(result)
       showApiErrorToast(t('Text Translation.Translation failed'), result)
     }
@@ -179,6 +181,7 @@ export function useChatTranslation(isActive = () => true, getLikelyLanguage = nu
         ? await translate(translatable.map(({ text }) => text), {
             skippedLanguages: ignored,
             service,
+            automatic: true,
             // Each request checks again, as detection and loading take a moment.
             mayTranslate: () => !disposed && batchGeneration === generation && automatic.value && store.getters.getTranslationService === service,
           })

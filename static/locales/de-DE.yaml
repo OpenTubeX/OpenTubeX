@@ -921,6 +921,8 @@ Settings:
       Keep Language Model Loaded: "Sprachmodell {source} nach {target} geladen lassen"
       Keep Loaded Description: "Angeheftete Modelle werden beim Start der App geladen und bleiben im Speicher, damit ihre Übersetzungen sofort beginnen."
       Language Download Failed: "Die Sprachmodelle für {language} konnten nicht heruntergeladen werden"
+      Download Models Automatically: "Sprachmodelle automatisch herunterladen"
+      Download Models Automatically Description: "Wenn deaktiviert, fragen Übersetzungen vor dem Herunterladen nach, und heruntergeladene Modelle werden nicht aktualisiert."
     Current instance will be randomized on startup: Beim Start wird eine zufällige Instanz festgelegt
     No default instance has been set: Es wurde keine Standardinstanz festgelegt
     The currently set default instance is {instance}: Die aktuelle Standardinstanz ist {instance}
@@ -5171,4 +5173,5 @@ Text Translation:
   Language Not Available On Device: "{language} kann auf diesem Gerät nicht übersetzt werden"
   Unknown Language: "Die Sprache dieses Textes ist unbekannt"
   Already In Language: "Diese Nachricht ist bereits auf {language}"
+  Confirm Download: "Um auf diesem Gerät von {source} nach {target} zu übersetzen, werden Sprachmodelle ({size}) von {host} benötigt."
   Browser Not Allowed To Download: "Mozilla lässt nur Firefox und Safari seine Sprachmodelle herunterladen. Öffne die Web-App in einem davon, um auf dem Gerät zu übersetzen."

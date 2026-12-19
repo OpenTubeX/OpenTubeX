@@ -757,6 +757,8 @@ Settings:
       Keep Language Model Loaded: "إبقاء نموذج اللغة من {source} إلى {target} محمّلًا"
       Keep Loaded Description: "تُحمَّل النماذج المثبّتة عند بدء التطبيق وتبقى في الذاكرة، فتبدأ ترجماتها فورًا."
       Language Download Failed: "تعذّر تنزيل نماذج اللغة {language}"
+      Download Models Automatically: "تنزيل نماذج اللغة تلقائيًا"
+      Download Models Automatically Description: "عند إيقافه، تسأل الترجمات قبل التنزيل، ولا تُحدَّث النماذج المنزّلة."
     Avoid translation:
       Avoid translation: تفضل نص الفيديو غير المترجم
       Disabled: معطّل
@@ -3810,6 +3812,7 @@ Text Translation:
   Language Not Available On Device: "لا يمكن ترجمة النصوص باللغة {language} على هذا الجهاز"
   Unknown Language: "لغة هذا النص غير معروفة"
   Already In Language: "هذه الرسالة مكتوبة بالفعل باللغة {language}"
+  Confirm Download: "تحتاج الترجمة من {source} إلى {target} على هذا الجهاز إلى نماذج لغة ({size}) من {host}."
   Browser Not Allowed To Download: "لا تسمح Mozilla بتنزيل نماذجها اللغوية إلا في Firefox وSafari. افتح تطبيق الويب في أحدهما للترجمة على الجهاز."
 Invidious:
   Errors:
