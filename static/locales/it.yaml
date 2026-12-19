@@ -1,5 +1,7 @@
 # Put the name of your locale in the same language
 Locale Name: 'Italiano'
+Date Picker:
+  Choose Month: Scegli mese e anno
 
 # Webkit Menu Bar
 File: 'File'
