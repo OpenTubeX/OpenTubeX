@@ -292,8 +292,9 @@ final class SubscriptionRefreshResultStore {
                     if (!(error.getCause() instanceof JSONException)) throw error;
                     // A damaged result would stop every import. Without its fingerprint,
                     // the next refresh writes the feed again.
+                    File fingerprint = new File(directory, file.getName().replaceFirst("\\.json$", ".fingerprint"));
+                    if (!fingerprint.delete() && fingerprint.exists()) throw error;
                     if (!file.delete() && file.exists()) throw error;
-                    new File(directory, file.getName().replaceFirst("\\.json$", ".fingerprint")).delete();
                     return null;
                 }
             });
