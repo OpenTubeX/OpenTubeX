@@ -643,8 +643,12 @@ export class SyncServerClient {
     )
   }
 
-  getPlaylist(playlistId) {
-    return this.apiRequest(`/playlists/${encodeURIComponent(playlistId)}`)
+  async getPlaylist(playlistId) {
+    const entry = await this.apiRequest(`/playlists/${encodeURIComponent(playlistId)}`)
+    // Only encrypted sync records when videos were added, so a server cannot set it.
+    return Array.isArray(entry?.videos)
+      ? { ...entry, videos: entry.videos.map(({ time_added: _timeAdded, ...video }) => video) }
+      : entry
   }
 
   createPlaylist(playlist) {
