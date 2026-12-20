@@ -705,8 +705,12 @@ Settings:
       Keep Language Model Loaded: "Manter carregado o modelo de idioma de {source} para {target}"
       Keep Loaded Description: "Os modelos fixados são carregados quando o app inicia e ficam na memória, para que suas traduções comecem na hora."
       Language Download Failed: "Não foi possível baixar os modelos de idioma de {language}"
-      Download Models Automatically: "Baixar modelos de idioma automaticamente"
-      Download Models Automatically Description: "Quando desativado, as traduções perguntam antes de baixar e os modelos baixados não são atualizados."
+      Download Models: "Baixar modelos de idioma"
+      Download Models Description: "“Quando eu traduzir” só baixa para as traduções que você iniciar, enquanto as automáticas usam os modelos baixados. “Perguntar antes” também impede que os modelos baixados sejam atualizados."
+      Download Model Modes:
+        Always: "Automaticamente"
+        Manual: "Quando eu traduzir"
+        Ask: "Perguntar antes"
     Avoid translation:
       Avoid translation: Preferir texto de vídeos sem tradução
       Disabled: Desativado

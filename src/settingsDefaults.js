@@ -111,8 +111,9 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     autoTranslatePosts: false,
     // YouTube's service needs no downloads, and the web build without the local API only has the device.
     translationService: 'youtube',
-    // Off asks before translating on the device downloads its engine or a model, and skips their updates
-    autoDownloadTranslationModels: true,
+    // When translating on the device downloads its engine and models: `always`, `manual` only for
+    // translations the user starts, or `ask` before each download, which also skips their updates
+    translationModelDownloads: 'always',
     // The directions of the downloaded on-device models, such as `de-en`, that load at startup and stay in memory
     translationModelsKeptLoaded: [],
     enableCaptionTranslations: false,

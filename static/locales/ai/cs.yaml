@@ -752,8 +752,12 @@ Settings:
       Keep Language Model Loaded: "Ponechat jazykový model {source} → {target} načtený"
       Keep Loaded Description: "Připnuté modely se načtou při spuštění aplikace a zůstanou v paměti, takže jejich překlady začnou okamžitě."
       Language Download Failed: "Jazykové modely pro jazyk {language} se nepodařilo stáhnout"
-      Download Models Automatically: "Stahovat jazykové modely automaticky"
-      Download Models Automatically Description: "Je-li vypnuto, překlady se před stažením zeptají a stažené modely se neaktualizují."
+      Download Models: "Stahovat jazykové modely"
+      Download Models Description: "„Když překládám“ stahuje jen pro překlady, které spustíte, zatímco automatické překlady používají stažené modely. „Nejdřív se zeptat“ navíc brání aktualizaci stažených modelů."
+      Download Model Modes:
+        Always: "Automaticky"
+        Manual: "Když překládám"
+        Ask: "Nejdřív se zeptat"
     Avoid translation:
       Avoid translation: Upřednostňovat nepřeložený text videa
       Disabled: Vypnuto

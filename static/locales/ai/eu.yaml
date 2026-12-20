@@ -752,8 +752,12 @@ Settings:
       Keep Language Model Loaded: "Mantendu kargatuta {source} → {target} hizkuntza-eredua"
       Keep Loaded Description: "Ainguratutako ereduak aplikazioa abiaraztean kargatzen dira eta memorian geratzen dira, haien itzulpenak berehala has daitezen."
       Language Download Failed: "Ezin izan dira deskargatu hizkuntza honen ereduak: {language}"
-      Download Models Automatically: "Deskargatu hizkuntza-ereduak automatikoki"
-      Download Models Automatically Description: "Desaktibatuta dagoenean, itzulpenek galdetu egiten dute deskargatu aurretik, eta deskargatutako ereduak ez dira eguneratzen."
+      Download Models: "Deskargatu hizkuntza-ereduak"
+      Download Models Description: "«Itzultzen dudanean» aukerak zuk hasitako itzulpenetarako bakarrik deskargatzen ditu ereduak, eta itzulpen automatikoek deskargatutako ereduak erabiltzen dituzte. «Galdetu lehenik» aukerak deskargatutako ereduak eguneratzea ere eragozten du."
+      Download Model Modes:
+        Always: "Automatikoki"
+        Manual: "Itzultzen dudanean"
+        Ask: "Galdetu lehenik"
     Avoid translation:
       Avoid translation: Hobetsi itzuli gabeko bideo-testua
       Disabled: Desgaituta

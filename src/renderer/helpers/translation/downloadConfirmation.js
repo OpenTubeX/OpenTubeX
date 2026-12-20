@@ -6,8 +6,9 @@ import { showToast } from '../utils'
 const CONFIRMATION_TIME_MS = 15_000
 
 /**
- * Thrown by translations whose download the user declined, and by automatic
- * ones after the user declined it, which need no error message.
+ * Thrown by translations whose download the user declined, by automatic ones
+ * after the user declined it, and by automatic ones that only use stored
+ * models, which need no error message.
  */
 export class TranslationDownloadNotConfirmedError extends Error {
   constructor() {

@@ -916,8 +916,12 @@ Settings:
       Keep Language Model Loaded: "Mantén carregat el model de llengua {source} → {target}"
       Keep Loaded Description: "Els models fixats es carreguen quan s'inicia l'aplicació i es queden a la memòria, de manera que les seves traduccions comencen de seguida."
       Language Download Failed: "No s'han pogut baixar els models de llengua de: {language}"
-      Download Models Automatically: "Baixa els models de llengua automàticament"
-      Download Models Automatically Description: "Quan està desactivat, les traduccions pregunten abans de baixar i els models baixats no s'actualitzen."
+      Download Models: "Baixa els models de llengua"
+      Download Models Description: "«Quan tradueixo» només baixa models per a les traduccions que inicieu, mentre que les automàtiques fan servir els models baixats. «Pregunta abans» també evita que s'actualitzin els models baixats."
+      Download Model Modes:
+        Always: "Automàticament"
+        Manual: "Quan tradueixo"
+        Ask: "Pregunta abans"
     Avoid translation:
       Avoid translation: Prefereix el text dels vídeos sense traduir
       Disabled: Desactivat

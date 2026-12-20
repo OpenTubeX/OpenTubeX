@@ -840,8 +840,12 @@ Settings:
       Keep Language Model Loaded: "Teni la lingvomodelon {source} → {target} ŝargita"
       Keep Loaded Description: "Alpinglitaj modeloj ŝargiĝas kiam la aplikaĵo startas kaj restas en la memoro, por ke iliaj tradukoj tuj komenciĝu."
       Language Download Failed: "Ne eblis elŝuti la lingvomodelojn por: {language}"
-      Download Models Automatically: "Aŭtomate elŝuti lingvomodelojn"
-      Download Models Automatically Description: "Kiam malŝaltita, tradukoj demandas antaŭ elŝuto, kaj elŝutitaj modeloj ne ĝisdatiĝas."
+      Download Models: "Elŝuti lingvomodelojn"
+      Download Models Description: "“Kiam mi tradukas” elŝutas nur por tradukoj, kiujn vi komencas, dum aŭtomataj tradukoj uzas la elŝutitajn modelojn. “Unue demandi” ankaŭ malhelpas ĝisdatigon de elŝutitaj modeloj."
+      Download Model Modes:
+        Always: "Aŭtomate"
+        Manual: "Kiam mi tradukas"
+        Ask: "Unue demandi"
     Avoid translation:
       Avoid translation: Preferi netradukitan tekston de videaĵoj
       Disabled: Malŝaltita

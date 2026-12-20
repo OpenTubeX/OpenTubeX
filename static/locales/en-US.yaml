@@ -1297,8 +1297,12 @@ Settings:
       Keep Language Model Loaded: "Keep the {source} to {target} language model loaded"
       Keep Loaded Description: "Pinned models load when the app starts and stay in memory, so their translations start right away."
       Language Download Failed: "Could not download the {language} language models"
-      Download Models Automatically: Download language models automatically
-      Download Models Automatically Description: "When off, translations ask before downloading, and downloaded models aren't updated."
+      Download Models: Download language models
+      Download Models Description: "“When I translate” downloads only for translations you start, while automatic ones use the downloaded models. “Ask first” also keeps downloaded models from updating."
+      Download Model Modes:
+        Always: Automatically
+        Manual: When I translate
+        Ask: Ask first
     Content Language:
       Content Language: "Content language"
       App Language: "App language"

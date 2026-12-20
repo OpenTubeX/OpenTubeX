@@ -2056,7 +2056,8 @@ import store from '../../store/index'
 import { usesInvidiousInstance } from '../../../apiBackends'
 import { getAvailableFullscreenActions } from '../../helpers/fullscreenActions'
 import { DEFAULT_CONTROL_BAR_BUTTONS, getControlBarButtonDefinitions, getRemovedControlBarButtons } from '../../helpers/controlBarButtons'
-import { getSubtitleRequestUrl } from '../../helpers/player/subtitleCookies'
+import { getSubtitleRequestUrl, isTranslatedCaptionUrl } from '../../helpers/player/subtitleCookies'
+import { TranslationDownloadNotConfirmedError } from '../../helpers/translation/downloadConfirmation'
 import { enableTwitchTsVideoGap } from '../../helpers/player/twitchTsVideoGap'
 import LightsOffOverlay from './LightsOffOverlay.vue'
 import LiveRegion from './opentubex/LiveRegion'
@@ -9002,12 +9003,16 @@ function wrapTextTrackSelection() {
       clearDisplayedCaptions()
     } else {
       lastSelectedCaptionTrack = track
+      captionsChosenByUser = isUserAction
 
       if (isTrackChoice) {
         rememberAutoTranslatedCaption(track)
       }
 
-      if (activeTextTrack && activeTextTrack.id !== track.id) {
+      // Picking the shown captions again loads them again when they weren't translated
+      const reload = isUserAction && activeTextTrack?.id === track.id &&
+        untranslatedCaptionUrls.has(captionSources.get(player)?.get(track.id)?.url)
+      if (activeTextTrack && (activeTextTrack.id !== track.id || reload)) {
         selectTextTrack(null)
         clearDisplayedCaptions()
       }
@@ -10137,27 +10142,147 @@ async function loadLocalCaption(captionPlayer) {
 }
 
 let captionTranslationSelectionGeneration = 0
+// Whether the user picked the shown captions, rather than a default or a restored choice, which
+// decides whether translating them counts as automatic, see `translationModelDownloads`.
+let captionsChosenByUser = false
+let nextTranslatedCaptionPlaceholder = 0
+
+/** A translated caption track that could not be translated, which playback goes on without. */
+class CaptionTranslationError extends Error {
+  /** @param {unknown} cause */
+  constructor(cause) {
+    super('Could not translate the captions', { cause })
+    this.name = 'CaptionTranslationError'
+  }
+}
+
+/**
+ * The URLs of translated captions that were shown without translating them, as they would have needed
+ * a model download that automatic translations don't start. Picking them in the menu loads them again.
+ * @type {Set<string>}
+ */
+const untranslatedCaptionUrls = new Set()
+
+/**
+ * Translates captions when they load, which means once they're shown, not
+ * when the track is added: most added translations are never shown.
+ * @param {string} url
+ * @param {string} [captionUrl] the URL of the caption track, when it requests another format
+ * @param {boolean} [automatic] whether the user didn't pick the captions
+ * @returns {Promise<string>}
+ */
+async function getTranslatedCaptionRequestUrl(url, captionUrl = url, automatic = !captionsChosenByUser) {
+  try {
+    const translatedUrl = await getSubtitleRequestUrl(url, store.getters, undefined, undefined, { automatic })
+    untranslatedCaptionUrls.delete(captionUrl)
+    return translatedUrl
+  } catch (error) {
+    if (automatic && error instanceof TranslationDownloadNotConfirmedError) {
+      untranslatedCaptionUrls.add(captionUrl)
+      // After Shaka handled the failed request
+      queueMicrotask(() => showOriginalOfUntranslatedCaptions(captionUrl))
+    }
+    throw error
+  }
+}
+
+/**
+ * Shows the captions that a translation would have translated, while the
+ * translation is still shown without its text.
+ * @param {string} translationUrl
+ */
+function showOriginalOfUntranslatedCaptions(translationUrl) {
+  const sources = player && captionSources.get(player)
+  const activeTrack = player?.getTextTracks().find(track => track.active)
+  if (!sources || !activeTrack || sources.get(activeTrack.id)?.url !== translationUrl) return
+
+  /** @param {string} url */
+  const withoutTranslation = (url) => {
+    const parsed = new URL(url)
+    parsed.searchParams.delete('tlang')
+    parsed.searchParams.delete('fmt')
+    return parsed.toString()
+  }
+  const original = withoutTranslation(translationUrl)
+  const originalId = [...sources].find(([, caption]) => !isTranslatedCaptionUrl(caption.url) &&
+    URL.canParse(caption.url) && withoutTranslation(caption.url) === original)?.[0]
+  const originalTrack = player.getTextTracks().find(track => track.id === originalId)
+  if (originalTrack) player.selectTextTrack(originalTrack, false)
+}
 
 /**
  * Native WebVTT tracks bypass Shaka's networking engine, so authenticate
- * external captions before handing them to the player as well.
+ * external captions before handing them to the player as well. Translated
+ * ones load through the request filter, or for native tracks, once shown.
  * @param {{ url: string, label: string, language: string, mimeType: string }} caption
  * @param {shaka.Player} [captionPlayer]
  * @returns {Promise<shaka.extern.Track>}
  */
 async function addCaptionTrack(caption, captionPlayer = player) {
-  const url = await getSubtitleRequestUrl(caption.url, store.getters)
+  const translated = isTranslatedCaptionUrl(caption.url)
+  const nativeTrack = translated && captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS
+  // Shaka would load other formats of native tracks right away, so a translation starts as an empty WebVTT track.
+  const url = !translated
+    ? await getSubtitleRequestUrl(caption.url, store.getters)
+    : nativeTrack
+      ? `data:text/vtt;charset=utf-8,WEBVTT%0A%0ANOTE%20${++nextTranslatedCaptionPlaceholder}%0A`
+      : caption.url
   const track = await captionPlayer.addTextTrackAsync(
     url,
     caption.language,
     'captions',
-    caption.mimeType,
+    nativeTrack ? 'text/vtt' : caption.mimeType,
     undefined,
     caption.label
   )
+  if (nativeTrack) {
+    const element = [...captionPlayer.getMediaElement()?.querySelectorAll('track') ?? []].find(element => element.src === url)
+    if (element) loadNativeTranslationWhenShown(element, caption.url)
+  }
   if (!captionSources.has(captionPlayer)) captionSources.set(captionPlayer, new Map())
   captionSources.get(captionPlayer).set(track.id, caption)
   return track
+}
+
+/**
+ * A track element only reads WebVTT.
+ * @param {string} captionUrl
+ */
+function toNativeCaptionUrl(captionUrl) {
+  const url = new URL(captionUrl)
+  url.searchParams.set('fmt', 'vtt')
+  return url.toString()
+}
+
+/**
+ * Loads the translation of a native track once it is shown, again after an
+ * attempt failed, until the track is removed.
+ * @param {HTMLTrackElement} element
+ * @param {string} captionUrl
+ */
+function loadNativeTranslationWhenShown(element, captionUrl) {
+  const textTracks = element.parentElement?.textTracks
+  if (!textTracks) return
+  const url = toNativeCaptionUrl(captionUrl)
+  let loading = false
+  const load = async () => {
+    if (!element.isConnected) {
+      textTracks.removeEventListener('change', load)
+      return
+    }
+    if (loading || element.track.mode === 'disabled') return
+    loading = true
+    try {
+      element.src = await getTranslatedCaptionRequestUrl(url, captionUrl)
+      textTracks.removeEventListener('change', load)
+    } catch (error) {
+      if (!(error instanceof TranslationDownloadNotConfirmedError)) console.error('Failed to translate the captions', error)
+    } finally {
+      loading = false
+    }
+  }
+  textTracks.addEventListener('change', load)
+  load()
 }
 
 /**
@@ -10173,13 +10298,17 @@ async function selectCaptionTranslation(caption, captionPlayer) {
   const selectionGeneration = ++captionTranslationSelectionGeneration
   let track = findMatchingTextTrack(captionPlayer.getTextTracks(), caption)
 
-  if (!track) {
-    try {
-      track = await addCaptionTrack(caption, captionPlayer)
-    } catch (error) {
-      handleError(error, 'addTextTrackAsync', caption)
-      return false
+  try {
+    // The menu waits for the translation, which a later choice overtakes. Loading the track reuses it.
+    if (isTranslatedCaptionUrl(caption.url)) {
+      const nativeTrack = captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS
+      await getTranslatedCaptionRequestUrl(nativeTrack ? toNativeCaptionUrl(caption.url) : caption.url, caption.url, false)
     }
+    track ??= await addCaptionTrack(caption, captionPlayer)
+  } catch (error) {
+    // A download the user declined needs no message
+    if (!(error instanceof TranslationDownloadNotConfirmedError)) handleError(error, 'addTextTrackAsync', caption)
+    return false
   }
 
   if (
@@ -12397,6 +12526,14 @@ function handleError(error, context, details) {
     error = error.data[0]
   }
 
+  // Captions that weren't translated leave the video playing, and a translation that
+  // waited for a model download the user didn't want needs no message at all.
+  // Matched by name, as tests run this function on its own
+  if (error?.name === 'CaptionTranslationError') {
+    if (error.cause?.name !== 'TranslationDownloadNotConfirmedError') console.error(error)
+    return
+  }
+
   // Allow shaka-player to retry on potentially recoverable network errors
   if (error.severity === ErrorSeverity.RECOVERABLE && error.category === ErrorCategory.NETWORK) {
     /** @type {keyof ErrorCategory} */
@@ -13190,11 +13327,17 @@ onMounted(async () => {
   if (props.twitchLiveLogin) {
     player.getNetworkingEngine().registerResponseFilter(twitchLiveAdResponseFilter)
   }
-  if (process.env.IS_ELECTRON) {
-    player.getNetworkingEngine().registerRequestFilter(async (_type, request) => {
-      request.uris = await Promise.all(request.uris.map(url => getSubtitleRequestUrl(url, store.getters)))
-    })
-  }
+  // Electron authenticates every subtitle request here, the other platforms only translate captions here
+  player.getNetworkingEngine().registerRequestFilter((_type, request) => {
+    // Other requests, such as for segments, don't wait for a promise
+    if (!process.env.IS_ELECTRON && !request.uris.some(isTranslatedCaptionUrl)) return
+    return Promise.all(request.uris.map((url) => {
+      if (isTranslatedCaptionUrl(url)) {
+        return getTranslatedCaptionRequestUrl(url).catch((error) => { throw new CaptionTranslationError(error) })
+      }
+      return process.env.IS_ELECTRON ? getSubtitleRequestUrl(url, store.getters) : url
+    })).then((uris) => { request.uris = uris })
+  })
   player.getNetworkingEngine().registerResponseFilter(youtubeHlsSegmentResponseFilter)
   player.getNetworkingEngine().registerRequestFilter(silenceSkippingRequestFilter)
   player.getNetworkingEngine().registerResponseFilter(silenceSkippingResponseFilter)

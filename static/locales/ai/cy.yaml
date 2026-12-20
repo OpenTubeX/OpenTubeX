@@ -753,8 +753,12 @@ Settings:
       Keep Language Model Loaded: "Cadw'r model iaith {source} i {target} wedi'i lwytho"
       Keep Loaded Description: "Mae modelau wedi'u pinio yn llwytho pan fydd yr ap yn dechrau ac yn aros yn y cof, fel bod eu cyfieithiadau'n dechrau ar unwaith."
       Language Download Failed: "Methu lawrlwytho'r modelau iaith {language}"
-      Download Models Automatically: "Lawrlwytho modelau iaith yn awtomatig"
-      Download Models Automatically Description: "Pan fydd i ffwrdd, mae cyfieithiadau'n gofyn cyn lawrlwytho, ac nid yw modelau wedi'u lawrlwytho yn cael eu diweddaru."
+      Download Models: "Lawrlwytho modelau iaith"
+      Download Models Description: "Mae “Pan fydda i'n cyfieithu” yn lawrlwytho dim ond ar gyfer cyfieithiadau rydych chi'n eu dechrau, tra bod rhai awtomatig yn defnyddio'r modelau sydd wedi'u lawrlwytho. Mae “Gofyn yn gyntaf” hefyd yn atal modelau sydd wedi'u lawrlwytho rhag cael eu diweddaru."
+      Download Model Modes:
+        Always: "Yn awtomatig"
+        Manual: "Pan fydda i'n cyfieithu"
+        Ask: "Gofyn yn gyntaf"
     Avoid translation:
       Avoid translation: Rhoi blaenoriaeth i destun fideo heb ei gyfieithu
       Disabled: Analluog

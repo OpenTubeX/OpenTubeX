@@ -160,7 +160,7 @@
         :icon="['fas', 'arrows-rotate']"
         variant="filled"
         theme="primary"
-        @click="loadTranscript"
+        @click="retryTranscript"
       />
     </FtStatusMessage>
     <div
@@ -416,8 +416,19 @@ const statusMessage = computed(() => {
   return ''
 })
 
+// Opening the transcript, picking its language and retrying load what the user asked for.
+// Later videos' captions, while it stays open, translate like automatic translations.
+let loadRequestedByUser = true
+
+function retryTranscript() {
+  loadRequestedByUser = true
+  loadTranscript()
+}
+
 /** Loads the selected caption track */
 async function loadTranscript() {
+  const automatic = !loadRequestedByUser
+  loadRequestedByUser = false
   const captions = props.captions
   if (props.offline) return
   loadController?.abort()
@@ -439,7 +450,7 @@ async function loadTranscript() {
   isLoading.value = true
 
   try {
-    const url = await getSubtitleRequestUrl(caption.url, store.getters)
+    const url = await getSubtitleRequestUrl(caption.url, store.getters, undefined, undefined, { automatic })
     const response = await fetch(url, { signal: controller.signal })
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`)
@@ -698,6 +709,7 @@ function updateTranscriptFadeState() {
 
 function selectCaptionLanguage(index) {
   if (props.offline) return
+  loadRequestedByUser ||= selectedCaptionIndex.value !== String(index)
   selectedCaptionIndex.value = String(index)
   languageMenuOpen.value = false
 }

@@ -762,8 +762,12 @@ Settings:
       Keep Language Model Loaded: "Задржи језички модел {source} → {target} учитаним"
       Keep Loaded Description: "Закачени модели се учитавају при покретању апликације и остају у меморији, па њихови преводи почињу одмах."
       Language Download Failed: "Није могуће преузети језичке моделе за: {language}"
-      Download Models Automatically: "Аутоматски преузимај језичке моделе"
-      Download Models Automatically Description: "Када је искључено, преводи питају пре преузимања, а преузети модели се не ажурирају."
+      Download Models: "Преузимање језичких модела"
+      Download Models Description: "„Када преводим“ преузима само за преводе које сами покренете, док аутоматски преводи користе преузете моделе. „Прво питај“ такође спречава ажурирање преузетих модела."
+      Download Model Modes:
+        Always: "Аутоматски"
+        Manual: "Када преводим"
+        Ask: "Прво питај"
     Avoid translation:
       Avoid translation: Дај предност непреведеном тексту видео-снимака
       Disabled: Искључено

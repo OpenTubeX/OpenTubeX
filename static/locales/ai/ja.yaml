@@ -752,8 +752,12 @@ Settings:
       Keep Language Model Loaded: "{source}→{target}の言語モデルを読み込んだままにする"
       Keep Loaded Description: "ピン留めしたモデルはアプリの起動時に読み込まれ、メモリに残るため、翻訳がすぐに始まります。"
       Language Download Failed: "{language}の言語モデルをダウンロードできませんでした"
-      Download Models Automatically: "言語モデルを自動的にダウンロード"
-      Download Models Automatically Description: "オフにすると、翻訳はダウンロードの前に確認し、ダウンロード済みのモデルは更新されません。"
+      Download Models: "言語モデルのダウンロード"
+      Download Models Description: "「自分で翻訳するとき」は自分で開始した翻訳の場合のみダウンロードし、自動翻訳はダウンロード済みのモデルを使用します。「事前に確認」では、ダウンロード済みのモデルも更新されません。"
+      Download Model Modes:
+        Always: "自動"
+        Manual: "自分で翻訳するとき"
+        Ask: "事前に確認"
     Avoid translation:
       Avoid translation: 動画の原文を優先
       Disabled: 無効

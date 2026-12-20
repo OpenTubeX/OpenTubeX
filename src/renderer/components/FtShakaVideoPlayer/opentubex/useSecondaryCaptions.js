@@ -106,7 +106,9 @@ export function useSecondaryCaptions({
     const { signal } = abortController
 
     try {
-      const response = await fetch(await getSubtitleRequestUrl(caption.url, store.getters), { signal })
+      // Restored captions translate like automatic translations
+      const url = await getSubtitleRequestUrl(caption.url, store.getters, undefined, undefined, { automatic: !remember })
+      const response = await fetch(url, { signal })
       if (!response.ok) {
         throw new Error(`Secondary captions request failed with HTTP ${response.status}`)
       }

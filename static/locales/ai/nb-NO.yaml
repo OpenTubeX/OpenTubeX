@@ -752,8 +752,12 @@ Settings:
       Keep Language Model Loaded: "Hold språkmodellen {source} til {target} lastet inn"
       Keep Loaded Description: "Festede modeller lastes inn når appen starter og blir værende i minnet, slik at oversettelsene deres starter med en gang."
       Language Download Failed: "Kunne ikke laste ned språkmodellene for {language}"
-      Download Models Automatically: "Last ned språkmodeller automatisk"
-      Download Models Automatically Description: "Når dette er av, spør oversettelser før de laster ned, og nedlastede modeller oppdateres ikke."
+      Download Models: "Last ned språkmodeller"
+      Download Models Description: "«Når jeg oversetter» laster bare ned for oversettelser du starter selv, mens automatiske oversettelser bruker de nedlastede modellene. «Spør først» hindrer også at nedlastede modeller oppdateres."
+      Download Model Modes:
+        Always: "Automatisk"
+        Manual: "Når jeg oversetter"
+        Ask: "Spør først"
     Avoid translation:
       Avoid translation: Foretrekk uoversatt videotekst
       Disabled: Av

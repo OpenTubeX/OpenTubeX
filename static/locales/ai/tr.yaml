@@ -752,8 +752,12 @@ Settings:
       Keep Language Model Loaded: "{source} → {target} dil modelini yüklü tut"
       Keep Loaded Description: "Sabitlenen modeller uygulama başlarken yüklenir ve bellekte kalır, böylece çevirileri hemen başlar."
       Language Download Failed: "{language} dil modelleri indirilemedi"
-      Download Models Automatically: "Dil modellerini otomatik olarak indir"
-      Download Models Automatically Description: "Kapalıyken, çeviriler indirmeden önce sorar ve indirilmiş modeller güncellenmez."
+      Download Models: "Dil modellerini indir"
+      Download Models Description: "“Çeviri yaptığımda” yalnızca sizin başlattığınız çeviriler için indirir; otomatik çeviriler ise indirilmiş modelleri kullanır. “Önce sor” indirilmiş modellerin güncellenmesini de engeller."
+      Download Model Modes:
+        Always: "Otomatik olarak"
+        Manual: "Çeviri yaptığımda"
+        Ask: "Önce sor"
     Avoid translation:
       Avoid translation: Çevrilmemiş video metnini tercih et
       Disabled: Devre dışı

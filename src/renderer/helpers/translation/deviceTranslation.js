@@ -245,7 +245,14 @@ function downloadModel(key, model, after) {
   })
 }
 
-const downloadsAutomatically = () => !!store.getters.getAutoDownloadTranslationModels
+/**
+ * When models download: `always`, `manual` only for translations the user
+ * starts, which automatic ones then skip, or `ask` before each download.
+ * @returns {'always' | 'manual' | 'ask'}
+ */
+const getDownloadMode = () => store.getters.getTranslationModelDownloads
+// Models that are already stored update unless every download asks.
+const updatesModels = () => getDownloadMode() !== 'ask'
 
 /**
  * @param {() => boolean} [mayDownload] false to fail instead, such as for work the user didn't start
@@ -325,7 +332,7 @@ async function hasStoredFiles(steps) {
 
 /**
  * Starts the downloads that a translation needs, after asking the user when
- * they don't download automatically.
+ * every download asks.
  * @param {[string, string][]} steps
  * @param {string} sourceLanguage
  * @param {string} targetLanguage
@@ -337,6 +344,10 @@ async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) 
   const declinesBefore = declineCount
   // Translations whose files are already stored don't wait behind another one's catalog fetch or prompt.
   if (await hasStoredFiles(steps)) return []
+  const mode = getDownloadMode()
+  // Automatic translations, such as of descriptions or captions, only use stored models,
+  // without even fetching the catalog.
+  if (mode === 'manual' && automatic) throw new TranslationDownloadNotConfirmedError()
 
   const previous = downloadCheck
   /** @type {() => void} */
@@ -345,8 +356,7 @@ async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) 
   try {
     await previous
     const { engine, engineDownload, models, running } = await getMissingDownloads(steps)
-    const automaticDownloads = downloadsAutomatically()
-    if (!automaticDownloads && (engine || models.length > 0)) {
+    if (mode === 'ask' && (engine || models.length > 0)) {
       // Automatic translations, such as of a busy chat, ask for each download once a session,
       // and others don't ask again for one declined while they waited, such as for another
       // part of the same captions. The engine comes with every first model.
@@ -374,7 +384,8 @@ async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) 
     let previousDownload = engine ? downloadEngine(engine) : engineDownload
     const downloads = previousDownload ? [...running, previousDownload] : running
     for (const { key, model, source, target } of models) {
-      if (automaticDownloads) {
+      // The confirmation already named the size and host.
+      if (mode !== 'ask') {
         showToast({
           message: i18n.global.t('Text Translation.Downloading Language Model', {
             source: getLanguageName(source),
@@ -414,19 +425,19 @@ async function updateInBackground(keys) {
 
   try {
     const { engine, models } = await getCatalog()
-    if (!downloadsAutomatically()) return stop()
+    if (!updatesModels()) return stop()
     if (remaining.has('engine')) {
       const needsEngine = (await getStoredEngine())?.version !== engine.version
-      if (!downloadsAutomatically()) return stop()
+      if (!updatesModels()) return stop()
       remaining.delete('engine')
       if (needsEngine) await downloadEngine(engine)
     }
     for (const key of unchecked) {
       if (key === 'engine') continue
-      if (!downloadsAutomatically()) return stop()
+      if (!updatesModels()) return stop()
       const model = models.get(key)
       const needsModel = Boolean(model && await getStoredModelVersion(key) !== model.version)
-      if (!downloadsAutomatically()) return stop()
+      if (!updatesModels()) return stop()
       remaining.delete(key)
       if (needsModel) await downloadModel(key, model)
     }
@@ -460,8 +471,8 @@ export async function translateOnDevice(texts, sourceLanguage, targetLanguage, {
     await Promise.all(await startDownloads(steps, source, target, automatic))
     const keys = steps.map(([from, to]) => getDirectionKey(from, to))
     const translated = await request({ type: 'translate', keys, texts })
-    // Without automatic downloads, nothing downloads unasked, not even newer versions.
-    if (downloadsAutomatically()) updateInBackground(keys)
+    // When every download asks, nothing downloads unasked, not even newer versions.
+    if (updatesModels()) updateInBackground(keys)
     return translated
   } finally {
     activeTranslations--
@@ -542,8 +553,8 @@ export async function keepModelsLoaded(keys) {
 
   activeTranslations++
   try {
-    // Without automatic downloads, a translation asks for the engine once one is needed.
-    await ensureEngine(downloadsAutomatically)
+    // The stored models need the engine, which only downloads unasked when models update unasked.
+    await ensureEngine(updatesModels)
     // Without a model deleted meanwhile
     if (generation === keepLoadedRequest) await keptModelsRequest(keptModels)
   } catch (error) {

@@ -752,8 +752,12 @@ Settings:
       Keep Language Model Loaded: "Halda tungumálalíkaninu {source} → {target} hlöðnu"
       Keep Loaded Description: "Fest líkön hlaðast þegar forritið ræsist og haldast í minni, svo að þýðingar þeirra hefjast strax."
       Language Download Failed: "Ekki tókst að sækja tungumálalíkönin fyrir {language}"
-      Download Models Automatically: "Sækja tungumálalíkön sjálfkrafa"
-      Download Models Automatically Description: "Þegar slökkt er á þessu spyrja þýðingar áður en sótt er og sótt líkön eru ekki uppfærð."
+      Download Models: "Sækja tungumálalíkön"
+      Download Models Description: "„Þegar ég þýði“ sækir aðeins fyrir þýðingar sem þú byrjar, en sjálfvirkar þýðingar nota sótt líkön. „Spyrja fyrst“ kemur líka í veg fyrir að sótt líkön séu uppfærð."
+      Download Model Modes:
+        Always: "Sjálfkrafa"
+        Manual: "Þegar ég þýði"
+        Ask: "Spyrja fyrst"
     Avoid translation:
       Avoid translation: Kjósa óþýddan myndbandstexta
       Disabled: Óvirkt

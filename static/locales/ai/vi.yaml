@@ -752,8 +752,12 @@ Settings:
       Keep Language Model Loaded: "Giữ mô hình ngôn ngữ {source} sang {target} luôn được tải"
       Keep Loaded Description: "Các mô hình đã ghim được tải khi ứng dụng khởi động và ở lại trong bộ nhớ, để bản dịch của chúng bắt đầu ngay."
       Language Download Failed: "Không thể tải xuống các mô hình ngôn ngữ {language}"
-      Download Models Automatically: "Tự động tải xuống mô hình ngôn ngữ"
-      Download Models Automatically Description: "Khi tắt, các bản dịch sẽ hỏi trước khi tải xuống, và các mô hình đã tải xuống không được cập nhật."
+      Download Models: "Tải xuống mô hình ngôn ngữ"
+      Download Models Description: "“Khi tôi dịch” chỉ tải xuống cho các bản dịch do bạn bắt đầu, còn các bản dịch tự động sẽ dùng các mô hình đã tải xuống. “Hỏi trước” cũng ngăn các mô hình đã tải xuống được cập nhật."
+      Download Model Modes:
+        Always: "Tự động"
+        Manual: "Khi tôi dịch"
+        Ask: "Hỏi trước"
     Avoid translation:
       Avoid translation: Ưu tiên nội dung video chưa dịch
       Disabled: Tắt

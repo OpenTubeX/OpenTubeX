@@ -851,8 +851,12 @@ Settings:
       Keep Language Model Loaded: "{source}→{target} 언어 모델을 로드된 상태로 유지"
       Keep Loaded Description: "고정한 모델은 앱이 시작될 때 로드되어 메모리에 남아 있으므로 번역이 바로 시작됩니다."
       Language Download Failed: "{language} 언어 모델을 다운로드할 수 없습니다"
-      Download Models Automatically: "언어 모델 자동 다운로드"
-      Download Models Automatically Description: "끄면 번역이 다운로드하기 전에 확인하며, 다운로드한 모델은 업데이트되지 않습니다."
+      Download Models: "언어 모델 다운로드"
+      Download Models Description: "“직접 번역할 때”는 직접 시작한 번역에서만 다운로드하며, 자동 번역은 다운로드한 모델을 사용합니다. “먼저 확인”은 다운로드한 모델의 업데이트도 막습니다."
+      Download Model Modes:
+        Always: "자동"
+        Manual: "직접 번역할 때"
+        Ask: "먼저 확인"
     Avoid translation:
       Avoid translation: 번역되지 않은 동영상 텍스트 우선 사용
       Disabled: 사용 안 함

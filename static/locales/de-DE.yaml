@@ -921,8 +921,12 @@ Settings:
       Keep Language Model Loaded: "Sprachmodell {source} nach {target} geladen lassen"
       Keep Loaded Description: "Angeheftete Modelle werden beim Start der App geladen und bleiben im Speicher, damit ihre Übersetzungen sofort beginnen."
       Language Download Failed: "Die Sprachmodelle für {language} konnten nicht heruntergeladen werden"
-      Download Models Automatically: "Sprachmodelle automatisch herunterladen"
-      Download Models Automatically Description: "Wenn deaktiviert, fragen Übersetzungen vor dem Herunterladen nach, und heruntergeladene Modelle werden nicht aktualisiert."
+      Download Models: "Sprachmodelle herunterladen"
+      Download Models Description: "„Wenn ich übersetze“ lädt nur für Übersetzungen herunter, die du startest, während automatische die heruntergeladenen Modelle nutzen. „Vorher fragen“ aktualisiert auch heruntergeladene Modelle nicht."
+      Download Model Modes:
+        Always: "Automatisch"
+        Manual: "Wenn ich übersetze"
+        Ask: "Vorher fragen"
     Current instance will be randomized on startup: Beim Start wird eine zufällige Instanz festgelegt
     No default instance has been set: Es wurde keine Standardinstanz festgelegt
     The currently set default instance is {instance}: Die aktuelle Standardinstanz ist {instance}

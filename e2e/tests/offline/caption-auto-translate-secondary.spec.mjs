@@ -1,6 +1,7 @@
 import { test, expect } from '../../helpers/app.mjs'
 import { openMockedVideo, openCaptionLanguages, openPlayerOptions, settleMenuZoom } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { mockTranslationModelCatalog } from '../../helpers/translation.mjs'
 
 const SEED = {
   videoPlaybackEngine: 'built-in',
@@ -78,6 +79,79 @@ test.describe('remembered auto-translation', () => {
 
     video = await openMockedVideo(page)
     await expect.poll(() => activeTextTrack(video)).toBe('German')
+  })
+})
+
+test.describe('auto-translated captions that are not shown', () => {
+  test.use({ seed: { settings: { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true, preferredCaptionLocale: 'de' } } })
+
+  test('translate only once they are picked', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page, { captionTranslations: true })
+    const translationRequests = []
+    page.on('request', (request) => {
+      if (request.url().includes('/youtubei/v1/comment/perform_comment_action')) translationRequests.push(request.url())
+    })
+    const video = await openMockedVideo(page)
+    await expect.poll(() => video.evaluate(element =>
+      element.ui?.getControls()?.getPlayer()?.getTextTracks().map(track => track.label) ?? [])).toContainEqual(expect.stringMatching(TRANSLATED_LABEL))
+    // Signed out, YouTube's service would have translated the whole track by the time it was added
+    expect(translationRequests).toEqual([])
+
+    // The translated cue only shows during the first seconds
+    await video.evaluate((element) => {
+      element.pause()
+      element.currentTime = 1
+    })
+    const captionsMenu = await openCaptionsMenu(page)
+    await captionsMenu.getByRole('menuitemradio', { name: TRANSLATED_LABEL }).click()
+    await expect.poll(() => activeTextTrack(video)).toMatch(TRANSLATED_LABEL)
+    await expect(page.locator('.ftVideoPlayer .shaka-text-container')).toContainText('[de] Translated caption')
+    expect(translationRequests.length).toBeGreaterThan(0)
+  })
+})
+
+test.describe('auto-translated captions shown by default while models download only when the user translates', () => {
+  test.use({
+    seed: {
+      settings: {
+        ...SEED,
+        autoTranslatedCaptionLocale: 'de',
+        translationService: 'device',
+        translationModelDownloads: 'manual',
+      },
+    },
+  })
+
+  test('show the original captions instead of downloading a model, which picking them downloads', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page, { captionTranslations: true })
+    const { catalogRequests, downloads } = await mockTranslationModelCatalog(page)
+    // Records the active caption track of the player from its creation on
+    await page.evaluate(() => {
+      window.activeCaptionLabels = []
+      const timer = setInterval(() => {
+        const player = document.querySelector('.ftVideoPlayer video')?.ui?.getControls()?.getPlayer()
+        if (!player) return
+        clearInterval(timer)
+        player.addEventListener('textchanged', () => {
+          window.activeCaptionLabels.push(player.getTextTracks().find(track => track.active)?.label ?? null)
+        })
+      })
+    })
+    await openMockedVideo(page)
+    // The remembered translation would need a download, so the captions it translates show instead.
+    await expect.poll(() => page.evaluate(() => {
+      const labels = window.activeCaptionLabels
+      const translated = labels.findIndex(label => label?.startsWith('German (translated from '))
+      return translated !== -1 && labels.at(-1) === 'English (auto-generated)'
+    })).toBe(true)
+    expect(catalogRequests).toEqual([])
+    expect(downloads).toEqual([])
+
+    // Picking it downloads the model without asking, which the mocked server fails.
+    const captionsMenu = await openCaptionsMenu(page)
+    await captionsMenu.getByRole('menuitemradio', { name: TRANSLATED_LABEL }).click()
+    await expect.poll(() => downloads.length).toBeGreaterThan(0)
+    await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'firefox-settings-attachments.cdn.mozilla.net' }).getByRole('button')).toHaveCount(0)
   })
 })
 

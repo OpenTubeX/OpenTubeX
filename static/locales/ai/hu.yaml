@@ -752,8 +752,12 @@ Settings:
       Keep Language Model Loaded: "A(z) {source}–{target} nyelvi modell betöltve tartása"
       Keep Loaded Description: "A kitűzött modellek az alkalmazás indulásakor betöltődnek és a memóriában maradnak, így a fordításaik azonnal elindulnak."
       Language Download Failed: "Nem sikerült letölteni a következő nyelv modelljeit: {language}"
-      Download Models Automatically: "Nyelvi modellek automatikus letöltése"
-      Download Models Automatically Description: "Kikapcsolva a fordítások letöltés előtt rákérdeznek, a letöltött modellek pedig nem frissülnek."
+      Download Models: "Nyelvi modellek letöltése"
+      Download Models Description: "Az „Amikor fordítok” csak az Ön által indított fordításokhoz tölt le, az automatikus fordítások pedig a letöltött modelleket használják. Az „Előbb rákérdez” a letöltött modellek frissítését is megakadályozza."
+      Download Model Modes:
+        Always: "Automatikusan"
+        Manual: "Amikor fordítok"
+        Ask: "Előbb rákérdez"
     Avoid translation:
       Avoid translation: Fordítatlan videószöveg előnyben részesítése
       Disabled: Kikapcsolva

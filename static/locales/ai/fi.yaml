@@ -752,8 +752,12 @@ Settings:
       Keep Language Model Loaded: "Pidä kielimalli {source} → {target} ladattuna"
       Keep Loaded Description: "Kiinnitetyt mallit ladataan sovelluksen käynnistyessä ja ne pysyvät muistissa, joten niiden käännökset alkavat heti."
       Language Download Failed: "Kielen {language} kielimalleja ei voitu ladata"
-      Download Models Automatically: "Lataa kielimallit automaattisesti"
-      Download Models Automatically Description: "Kun asetus on pois päältä, käännökset kysyvät ennen lataamista, eikä ladattuja malleja päivitetä."
+      Download Models: "Lataa kielimallit"
+      Download Models Description: "”Kun käännän” lataa vain itse aloittamiasi käännöksiä varten, ja automaattiset käännökset käyttävät ladattuja malleja. ”Kysy ensin” estää myös ladattujen mallien päivittämisen."
+      Download Model Modes:
+        Always: "Automaattisesti"
+        Manual: "Kun käännän"
+        Ask: "Kysy ensin"
     Avoid translation:
       Avoid translation: Suosi kääntämättömiä videotekstejä
       Disabled: Ei käytössä

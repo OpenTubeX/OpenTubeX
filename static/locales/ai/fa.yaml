@@ -777,8 +777,12 @@ Settings:
       Keep Language Model Loaded: "مدل زبانی {source} به {target} بارگذاری‌شده بماند"
       Keep Loaded Description: "مدل‌های سنجاق‌شده هنگام شروع برنامه بارگذاری می‌شوند و در حافظه می‌مانند تا ترجمه‌هایشان فوراً شروع شود."
       Language Download Failed: "بارگیری مدل‌های زبانی {language} ممکن نشد"
-      Download Models Automatically: "بارگیری خودکار مدل‌های زبانی"
-      Download Models Automatically Description: "وقتی خاموش است، ترجمه‌ها پیش از بارگیری می‌پرسند و مدل‌های بارگیری‌شده به‌روز نمی‌شوند."
+      Download Models: "بارگیری مدل‌های زبانی"
+      Download Models Description: "«هنگامی که ترجمه می‌کنم» فقط برای ترجمه‌هایی که خودتان شروع می‌کنید بارگیری می‌کند، در حالی که ترجمه‌های خودکار از مدل‌های بارگیری‌شده استفاده می‌کنند. «اول بپرس» همچنین از به‌روزرسانی مدل‌های بارگیری‌شده جلوگیری می‌کند."
+      Download Model Modes:
+        Always: "خودکار"
+        Manual: "هنگامی که ترجمه می‌کنم"
+        Ask: "اول بپرس"
     Avoid translation:
       Avoid translation: اولویت دادن به متن ترجمه‌نشده ویدیو
       Disabled: غیرفعال

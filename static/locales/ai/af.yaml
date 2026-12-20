@@ -967,8 +967,12 @@ Settings:
       Keep Language Model Loaded: "Hou die taalmodel vir {source} na {target} gelaai"
       Keep Loaded Description: "Vasgespelde modelle laai wanneer die app begin en bly in die geheue, sodat hul vertalings dadelik begin."
       Language Download Failed: "Kon nie die taalmodelle vir {language} aflaai nie"
-      Download Models Automatically: "Laai taalmodelle outomaties af"
-      Download Models Automatically Description: "Wanneer dit af is, vra vertalings voordat hulle aflaai, en afgelaaide modelle word nie bygewerk nie."
+      Download Models: "Laai taalmodelle af"
+      Download Models Description: "“Wanneer ek vertaal” laai slegs af vir vertalings wat u begin, terwyl outomatiese vertalings die afgelaaide modelle gebruik. “Vra eers” verhoed ook dat afgelaaide modelle bygewerk word."
+      Download Model Modes:
+        Always: "Outomaties"
+        Manual: "Wanneer ek vertaal"
+        Ask: "Vra eers"
     Avoid translation:
       Avoid translation: Verkies onvertaalde videoteks
       Disabled: Gedeaktiveer

@@ -668,8 +668,12 @@ Settings:
       Keep Language Model Loaded: "Hoia keelemudel {source} → {target} laaditud"
       Keep Loaded Description: "Kinnitatud mudelid laaditakse rakenduse käivitumisel ja jäävad mällu, nii et nende tõlked algavad kohe."
       Language Download Failed: "Keele {language} mudeleid ei õnnestunud alla laadida"
-      Download Models Automatically: "Laadi keelemudelid automaatselt alla"
-      Download Models Automatically Description: "Kui see on välja lülitatud, küsivad tõlked enne allalaadimist ja allalaaditud mudeleid ei uuendata."
+      Download Models: "Laadi keelemudelid alla"
+      Download Models Description: "„Kui ma tõlgin“ laadib alla ainult teie alustatud tõlgete jaoks, automaatsed tõlked aga kasutavad allalaaditud mudeleid. „Küsi enne“ takistab ka allalaaditud mudelite uuendamist."
+      Download Model Modes:
+        Always: "Automaatselt"
+        Manual: "Kui ma tõlgin"
+        Ask: "Küsi enne"
     Avoid translation:
       Avoid translation: Eelista tõlkimata videoteksti
       Disabled: Väljas

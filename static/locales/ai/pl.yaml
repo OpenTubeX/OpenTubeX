@@ -496,8 +496,12 @@ Settings:
       Keep Language Model Loaded: "Utrzymuj model językowy {source} → {target} wczytany"
       Keep Loaded Description: "Przypięte modele wczytują się przy uruchomieniu aplikacji i pozostają w pamięci, więc ich tłumaczenia zaczynają się od razu."
       Language Download Failed: "Nie udało się pobrać modeli językowych dla języka: {language}"
-      Download Models Automatically: "Pobieraj modele językowe automatycznie"
-      Download Models Automatically Description: "Gdy wyłączone, tłumaczenia pytają przed pobraniem, a pobrane modele nie są aktualizowane."
+      Download Models: "Pobieraj modele językowe"
+      Download Models Description: "„Gdy tłumaczę” pobiera tylko dla tłumaczeń, które uruchamiasz, a automatyczne tłumaczenia korzystają z pobranych modeli. „Najpierw pytaj” blokuje też aktualizację pobranych modeli."
+      Download Model Modes:
+        Always: "Automatycznie"
+        Manual: "Gdy tłumaczę"
+        Ask: "Najpierw pytaj"
     Playlist View Type:
       Playlist View Type: "Układ playlist"
     Thumbnail Previews: Podglądy w miniaturach
