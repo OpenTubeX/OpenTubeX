@@ -1051,7 +1051,8 @@ function isSameLocalPlaylist(playlist, metadata, videos) {
 // `options.onRetryBaseline` receives a getter for the baseline to merge against
 // if the upload conflicts. It also holds the downloaded subscriptions, so their
 // removal on the server is not undone. Playlists and profiles accept it too.
-// `options.profileId` names the separate profile whose channels to sync, or is
+// `options.onMainProfileSaved` receives the merged IDs once the main profile
+// holds them. `options.profileId` names the separate profile whose channels to sync, or is
 // null for the main profile's.
 export async function syncSubscriptions(client, store, previousIds = [], options = {}) {
   // Subscriptions edited here or in another window while the server responds
@@ -1131,7 +1132,12 @@ async function mergeSubscriptions(client, store, previousIds, options) {
         return { baseline: Array.from(mainProfileSaved ? mergedIds : localById.keys()), remoteIds: Array.from(remoteById.keys()) }
       }
     }
-    if (profile._id === mainProfile._id) mainProfileSaved = true
+    if (profile._id === mainProfile._id) {
+      mainProfileSaved = true
+      // The server and the main profile hold the merge, even if a retry for
+      // another profile fails
+      options.onMainProfileSaved?.(Array.from(mergedIds))
+    }
   }
 
   return { mergedIds: Array.from(mergedIds), remoteIds: Array.from(remoteById.keys()) }

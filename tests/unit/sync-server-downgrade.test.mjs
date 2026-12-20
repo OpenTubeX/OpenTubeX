@@ -2514,6 +2514,72 @@ test('a sync cancelled by an IP block recovery run keeps what it applied as the 
   assert.deepEqual(Array.from(subscriptions(a), channel => channel.id).sort(), ['UC-here', 'private-channel'])
 })
 
+test('a legacy sync cancelled while retrying another profile keeps the merge the main profile saved as the baseline', async () => {
+  const remote = new Map([['private-channel', { id: 'private-channel', name: 'Private subscription' }]])
+  let cancelRetry = null
+  let reads = 0
+  const f = fixture({ syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '' }, {
+    browser: true,
+    respond: (url, options) => {
+      const path = new URL(url).pathname
+      if (!/\/subscriptions\/(bulk|[^/]*)$/.test(path) || path.includes('/groups')) return
+      if (options.method === 'PUT') {
+        for (const channel of [JSON.parse(options.body)].flat()) remote.set(channel.id, channel)
+        return {}
+      }
+      if (options.method === 'DELETE') {
+        remote.delete(decodeURIComponent(path.split('/').at(-1)))
+        return {}
+      }
+      if (cancelRetry && ++reads === 2) {
+        cancelRetry()
+        cancelRetry = null
+        throw new DOMException('Aborted', 'AbortError')
+      }
+      return [...remote.values()]
+    },
+  })
+  const profiles = f.context.rootState.profiles.profileList
+  const ids = list => Array.from(list, channel => channel.id).sort()
+  profiles.push({ _id: 'second', subscriptions: [{ id: 'UC-gone', name: 'Gone' }] })
+  profiles[0].subscriptions.push({ id: 'UC-gone', name: 'Gone' })
+  // Installs the listeners without contacting the server
+  f.network.state = 'offline'
+  await f.actions.initializeSyncServer(f.context)
+  f.network.state = 'online'
+  await f.actions.syncWithSyncServer(f.context)
+  assert.deepEqual([...remote.keys()].sort(), ['UC-gone', 'private-channel'])
+
+  // Another device swaps a subscription. While the main profile saves the
+  // merge, the second profile changes, so its save is rejected and retried.
+  remote.delete('UC-gone')
+  remote.set('UC-new', { id: 'UC-new', name: 'New' })
+  const dispatch = f.context.dispatch
+  f.context.dispatch = async (action, value, options) => {
+    const saved = await dispatch(action, value, options)
+    if (action === 'updateProfileSubscriptionsFromSync' && value.profileId === 'main') {
+      profiles[1].subscriptions = []
+    }
+    return saved
+  }
+  // A recovery run cancels the retry.
+  cancelRetry = () => {
+    f.network.ipBlockRecoveryRunning = true
+    f.ipBlockRecoveryRunEvents.dispatchEvent(new Event('change'))
+  }
+  assert.equal(await f.actions.syncWithSyncServer(f.context), null)
+  assert.equal(cancelRetry, null, 'the run cancels the retry')
+  f.context.dispatch = dispatch
+  f.network.ipBlockRecoveryRunning = false
+  assert.deepEqual(ids(profiles[0].subscriptions), ['UC-new', 'private-channel'])
+
+  // Meanwhile, the other device removes what it added.
+  remote.delete('UC-new')
+  await f.actions.syncWithSyncServer(f.context)
+  assert.deepEqual([...remote.keys()], ['private-channel'])
+  assert.deepEqual(ids(profiles[0].subscriptions), ['private-channel'])
+})
+
 for (const [scenario, desktopKeys, phoneKeys] of [
   ['different setting orders', ['autoplayVideos', 'baseTheme'], ['baseTheme', 'autoplayVideos']],
   ['different enabled settings', ['baseTheme', 'autoplayVideos'], ['autoplayVideos']],

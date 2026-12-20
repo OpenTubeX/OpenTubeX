@@ -917,7 +917,16 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
           targetClient,
           store,
           baseline(collection),
-          { allowDataLoss, deletions: mergeDeletions, onRetryBaseline, profileId: dataScope }
+          {
+            allowDataLoss,
+            deletions: mergeDeletions,
+            onRetryBaseline,
+            onMainProfileSaved: ids => {
+              next.subscriptions = ids
+              appliedCollections.add(collection)
+            },
+            profileId: dataScope,
+          }
         )
         result.subscriptions = next.subscriptions.length
         break
