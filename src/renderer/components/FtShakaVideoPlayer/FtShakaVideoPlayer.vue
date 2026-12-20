@@ -10174,6 +10174,8 @@ function cancelledWithPlayer(promise) {
   return new Promise((resolve, reject) => {
     const cancel = () => reject(new CaptionTranslationError(new DOMException('The player unloaded', 'AbortError')))
     if (playerUnloading) {
+      // The translation goes on, and its failure needs no handling either
+      promise.catch(() => {})
       cancel()
       return
     }
@@ -14046,6 +14048,8 @@ async function unloadForFormatSwitch() {
   }
 
   cancelPlayerRequestFilters()
+  // The next load's captions are restored or shown by default, not picked by the user yet
+  captionsChosenByUser = false
   try {
     await player.unload()
   } catch { } finally {
