@@ -1,11 +1,44 @@
+// The first release of each Electron major whose Chromium crashes the renderer
+// on a style update that reaches size containers in a `content-visibility`
+// subtree. A backport made a debug check fatal there, see
+// https://github.com/electron/electron/issues/56405. Give the range an upper
+// bound once a release fixes it.
+const FIRST_CRASHING_ELECTRON = { 43: [10, 0, Infinity], 44: [13, 2, Infinity], 45: [8, 1, Infinity], 46: [0, 0, 5] }
+
+/**
+ * @param {string | undefined} version Electron version, such as 45.8.2 or 46.0.0-beta.5
+ * @returns {boolean}
+ */
+export function crashesOnContentVisibility(version) {
+  const match = version?.match(/^(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta)\.(\d+))?/)
+  if (!match) return false
+  const [major, minor, patch] = match.slice(1, 4).map(Number)
+  const first = FIRST_CRASHING_ELECTRON[major]
+  if (!first) return major > 46
+  // A release follows its prereleases, alphas precede betas.
+  const prerelease = match[4] === undefined ? Infinity : match[4] === 'alpha' ? -1 : Number(match[5])
+  const current = [minor, patch, prerelease]
+  const index = current.findIndex((part, i) => part !== first[i])
+  return index === -1 || current[index] > first[index]
+}
+
+/**
+ * Turns off `content-visibility` with the `noContentVisibility` root class, so
+ * hidden pages fall back to display: none as on engines without it.
+ */
+export const AVOIDS_CONTENT_VISIBILITY = crashesOnContentVisibility(globalThis.ftElectron?.runtimeVersions?.electron)
+
 /**
  * Engines that hide pages that aren't shown with `content-visibility: hidden`,
- * which keeps their style and layout. Matches the @supports conditions of the
- * styles that hide them.
+ * which keeps their style and layout and keeps them from being focused or read
+ * by assistive technology. The others hide them with display: none and inert,
+ * since toggling an inherited property such as pointer-events would restyle
+ * every element of the page. Matches the @supports conditions of the styles
+ * that hide them.
  */
-export const HIDES_WITH_CONTENT_VISIBILITY = globalThis.CSS?.supports?.(
+export const HIDES_WITH_CONTENT_VISIBILITY = !AVOIDS_CONTENT_VISIBILITY && (globalThis.CSS?.supports?.(
   '(content-visibility: hidden) and selector(:has(*)) and (not (font: -apple-system-body))'
-) ?? false
+) ?? false)
 
 // The containers that hide whole pages, such as background tabs. Engines
 // without HIDES_WITH_CONTENT_VISIBILITY hide them with display: none, except a
