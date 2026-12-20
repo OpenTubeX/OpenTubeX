@@ -16,6 +16,7 @@ export const MEDIA_LOCK_PREFIX = 'opentubex-media:'
 
 /**
  * @typedef {object} MediaHold
+ * @property {string} historyId the media it holds
  * @property {boolean} held false while the cleanup holds or waits for the
  *   media, which is about to remove its download
  * @property {boolean} blocked whether the cleanup was removing the download
@@ -34,7 +35,7 @@ export const MEDIA_LOCK_PREFIX = 'opentubex-media:'
  */
 export function holdMedia(historyId) {
   /** @type {MediaHold} */
-  const hold = { held: true, blocked: false, ready: Promise.resolve(), release: () => {} }
+  const hold = { historyId, held: true, blocked: false, ready: Promise.resolve(), release: () => {} }
   if (typeof navigator === 'undefined' || !navigator.locks) return hold
   const name = `${MEDIA_LOCK_PREFIX}${historyId}`
   const released = new Promise(resolve => { hold.release = () => resolve(undefined) })
@@ -75,7 +76,8 @@ export function getCleanupKinds(getters) {
   const downloads = getters.getEnableDownloads === true
   return {
     episodes: downloads && getters.getDeleteListenedEpisodeDownloads === true && getters.getEnableRssFeeds === true,
-    // While the arguments of every download save sections, none saves a whole video
+    // While the arguments of every download save sections, new downloads are
+    // sections too, and so are those that started before they were saved with them
     videos: downloads && getters.getDeleteWatchedVideoDownloads === true &&
       !hasDownloadSectionsArgument(getters.getYtDlpDownloadCustomArgs)
   }

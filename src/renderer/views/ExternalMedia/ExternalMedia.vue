@@ -2598,7 +2598,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   // Reloads of the media, such as when its file fails and it streams, keep it held
   if (mediaHold?.historyId !== historyId.value) {
     mediaHold?.release()
-    mediaHold = historyId.value === null ? null : Object.assign(holdMedia(historyId.value), { historyId: historyId.value })
+    mediaHold = historyId.value === null ? null : holdMedia(historyId.value)
   }
   if (!isExternalMediaUrl(url)) {
     errorMessage.value = t('Video.Invalid Media URL')

@@ -26,11 +26,11 @@ export function isRssEpisodeDownload(download) {
  * minutes, which can't stand in for the whole media.
  */
 export function isSectionDownload(download) {
-  const { startTime, endTime, customArgs } = download?.retryPayload ?? {}
+  const { startTime, endTime, customArgs, globalSections } = download?.retryPayload ?? {}
   // Like the download, which ignores times it can't read. A range from the
   // start to the end, such as a start time of 00:00 alone, saves the whole media.
   return (parseDownloadTimestamp(startTime) ?? 0) > 0 || parseDownloadTimestamp(endTime) !== null ||
-    hasDownloadSectionsArgument(customArgs)
+    hasDownloadSectionsArgument(customArgs) || globalSections === true
 }
 
 /** Platform and status gates shared by download actions; files are checked separately. */

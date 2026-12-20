@@ -2,7 +2,7 @@ import {
   buildYtDlpDownloadArguments, PLAYLIST_ID_REGEX, DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT,
   SUBTITLE_FORMATS, MAX_LOCAL_PLAYLIST_VIDEOS, isDeniedCustomArgument, splitArguments, isYtDlpMediaUrl,
   isSafeDownloadFilenameTemplate, DOT_FIELD_PATTERN, playlistDownloadPartLimit, splitDownloadArguments,
-  expectedDownloadDuration, YT_DLP_UTF8_OUTPUT_ARGUMENTS, PROCESSING_PREFIX,
+  expectedDownloadDuration, YT_DLP_UTF8_OUTPUT_ARGUMENTS, PROCESSING_PREFIX, withGlobalSectionsFlag,
   parseYtDlpPrintedField, ytDlpImpersonationArguments
 } from '../ytDlpArguments'
 import { execFile, spawn } from 'node:child_process'
@@ -80,6 +80,8 @@ const execFileAsync = promisify(execFile)
  * @property {boolean} [embedThumbnail]
  * @property {boolean} [embedMetadata]
  * @property {string} [customArgs] additional yt-dlp command line arguments
+ * @property {boolean} [globalSections] whether the global custom arguments saved
+ *   sections when the download started
  * @property {number} [estimatedSizeBytes] estimated output size when the caller has format metadata
  * @property {string} [template] the template the options came from, only used for display purposes
  * @property {boolean} [automatic] whether a subscription refresh started the download
@@ -961,7 +963,7 @@ async function startYtDlpDownload(
     mode: payload.mode,
     template: typeof payload.template === 'string' ? payload.template.slice(0, 255) : '',
     automatic: payload.automatic === true,
-    retryPayload: structuredClone(payload),
+    retryPayload: withGlobalSectionsFlag(structuredClone(payload), globalCustomArgsSetting),
     status: restartedRecord?.status ?? (downloadQueuePaused ? 'paused' : 'queued'),
     started: false,
     queuePosition: restartedRecord?.queuePosition ?? ++downloadQueuePositionCounter,

@@ -1954,8 +1954,7 @@ export default defineComponent({
       if (this.hasResolvedVideoTitle) this.updateTitle()
     },
     videoId(videoId) {
-      this.mediaHold?.release()
-      this.mediaHold = videoId ? holdMedia(videoId) : null
+      this.holdCurrentMedia()
       this.loadHistoryEntry(videoId)
       this.showOriginalTitle = false
       // Letting a video finish covers only the playback the limit interrupted
@@ -3472,6 +3471,19 @@ export default defineComponent({
     },
 
     /**
+     * The hold on the video the page shows, which keeps the cleanup of
+     * watched downloads from deleting its download until the page leaves it
+     * @returns {import('../../helpers/watchedDownloads').MediaHold | null}
+     */
+    holdCurrentMedia: function () {
+      if (this.mediaHold?.historyId !== this.videoId) {
+        this.mediaHold?.release()
+        this.mediaHold = this.videoId ? holdMedia(this.videoId) : null
+      }
+      return this.mediaHold
+    },
+
+    /**
      * Keeps the normal online metadata while replacing its streaming formats
      * with a completed file selected from the Downloads page.
      */
@@ -4289,7 +4301,8 @@ export default defineComponent({
 
       const videoId = this.tabRoute.params.id
       const afterPlaybackStarts = this.getAfterPlaybackStarts()
-      await initializeNetworkRecovery().ready
+      // Whether the cleanup of watched downloads is removing the file, before choosing it
+      await Promise.all([initializeNetworkRecovery().ready, this.holdCurrentMedia()?.ready])
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
       // The late /next data has already arrived
       if (getConnectionState() === 'offline' && !lateWatchNext) {
@@ -5174,7 +5187,8 @@ export default defineComponent({
       }
 
       const videoId = this.tabRoute.params.id
-      await initializeNetworkRecovery().ready
+      // Whether the cleanup of watched downloads is removing the file, before choosing it
+      await Promise.all([initializeNetworkRecovery().ready, this.holdCurrentMedia()?.ready])
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
       if (getConnectionState() === 'offline') {
         if (metadataOnly || this.finishDownloadedPlaybackWithoutMetadata()) return

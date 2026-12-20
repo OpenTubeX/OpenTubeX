@@ -4,7 +4,7 @@ import { normalizeYtDlpPlaybackCacheMaxEntrySize } from '../../ytDlpPlaybackCach
 import store from '../store/index'
 import { getDownloadTemplateOptions } from './downloadTemplates'
 import { normalizeAutomaticDownloadRule, parseAutomaticDownloadRules } from './automaticDownloadRules'
-import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackSubtitleArguments, playlistDownloadPartLimit, ytDlpMediaInput } from '../../ytDlpArguments'
+import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackSubtitleArguments, playlistDownloadPartLimit, withGlobalSectionsFlag, ytDlpMediaInput } from '../../ytDlpArguments'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackFormat, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapExternalPlaybackMetadata, toFiniteNumber, toNonEmptyString, getExternalStreamRequests, toReusableStreamRequests } from '../../ytDlpMetadata'
 import { buildYtDlpStoryboardVtt } from '../../main/ytDlpStoryboard'
 import { appFetch } from './appFetch'
@@ -110,7 +110,13 @@ const capacitor = {
       const { args } = buildYtDlpDownloadArguments(payload, store.getters.getYtDlpDownloadCustomArgs)
       // The queue allows at most 10 concurrent downloads
       const partLimit = Math.min(10, playlistDownloadPartLimit(payload, args))
-      return await native.download({ payload, args, partLimit, retryDownloadId, configuration: configuration() })
+      return await native.download({
+        payload: withGlobalSectionsFlag(payload, store.getters.getYtDlpDownloadCustomArgs),
+        args,
+        partLimit,
+        retryDownloadId,
+        configuration: configuration()
+      })
     } catch (error) {
       return { error: error.message }
     }

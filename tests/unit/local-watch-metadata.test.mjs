@@ -122,6 +122,7 @@ async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
     runIpBlockRecoveryScriptAndReload: async () => false,
     finishDownloadedPlaybackWithoutMetadata: options.finishDownloadedPlaybackWithoutMetadata ?? (() => false),
     scheduleDownloadedPlaybackFallback() {},
+    holdCurrentMedia: () => null,
     settleDownloadedPlaybackFallback: () => false,
     finishMetadataLoad() { this.isLoading = false; this.downloadedPlaybackWithoutMetadata = false },
     getUnavailableVideoThumbnail: () => '',

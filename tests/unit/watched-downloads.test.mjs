@@ -7,6 +7,7 @@ import {
   newlyWatchedHistoryIds,
   watchedDownloadAction
 } from '../../src/renderer/helpers/watchedDownloads.js'
+import { withGlobalSectionsFlag } from '../../src/ytDlpArguments.js'
 
 const EPISODE_URL = 'https://cdn.example.test/episode.mp3'
 const FEED_URL = 'https://podcast.example.test/feed.xml'
@@ -84,10 +85,13 @@ test('removes the downloads of the kinds whose setting is on', () => {
     11: videoDownload(11, { mode: 'subtitles', files: [{ videoId: VIDEO_ID, path: '/downloads/11.vtt' }] }),
     12: { id: 12, status: 'completed', mode: 'audio', videoId: '', retryPayload: { externalUrl: TRACK_URL }, files: [{ videoId: 'track', path: '/downloads/12.mp3' }] },
     13: videoDownload(13, { retryPayload: { customArgs: '--download-sections=*1:00-2:00' } }),
+    // Global arguments that saved sections, which were changed since
+    14: videoDownload(14, { retryPayload: withGlobalSectionsFlag({}, '--download-sections "*1:00-2:00"') }),
+    15: videoDownload(15, { retryPayload: withGlobalSectionsFlag({ globalSections: true }, '') }),
   }
   const watched = new Set([EPISODE_URL, VIDEO_ID, `https://www.youtube.com/watch?v=${VIDEO_ID}`, TRACK_URL])
   assert.deepEqual(findWatchedDownloadIds(downloads, watched, EPISODES), [1, 3, 7])
-  assert.deepEqual(findWatchedDownloadIds(downloads, watched, VIDEOS), [2, 5, 12])
+  assert.deepEqual(findWatchedDownloadIds(downloads, watched, VIDEOS), [2, 5, 12, 15])
   assert.deepEqual(findWatchedDownloadIds(downloads, watched, NONE), [])
   assert.deepEqual(findWatchedDownloadIds(downloads, new Set(), EPISODES), [])
 })

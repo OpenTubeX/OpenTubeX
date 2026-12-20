@@ -341,6 +341,18 @@ export function hasDownloadSectionsArgument(argsString) {
   })
 }
 /**
+ * The payload a download saves, which notes whether the global custom
+ * arguments saved sections, as changing them later doesn't change the files
+ * @template {{ globalSections?: boolean }} T
+ * @param {T} payload
+ * @param {unknown} globalArgs
+ * @returns {T}
+ */
+export function withGlobalSectionsFlag(payload, globalArgs) {
+  const { globalSections, ...rest } = payload
+  return /** @type {T} */ (hasDownloadSectionsArgument(globalArgs) ? { ...rest, globalSections: true } : rest)
+}
+/**
  * Splits a custom argument string like a shell does for quotes, so
  * `--format="bv*+ba"` and `"foo"bar` each stay one argument without quotes.
  * @param {string} argsString
