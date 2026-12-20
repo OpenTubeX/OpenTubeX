@@ -861,6 +861,7 @@ Settings:
     Engine Limit: Môžete pridať najviac {count} vlastných vyhľadávačov.
   Theme Settings:
     TV Layout: Rozloženie pre TV
+    TV Screen Margin: "Okraj obrazovky"
     Toggle Playback With Tab Icon: Prehrávať a pozastavovať ikonou karty
     Switch Tabs on Mouse Release: "Prepínať karty pri uvoľnení tlačidla myši"
     Show New Tab Button Next to Tabs: Zobraziť tlačidlo novej karty vedľa kariet
@@ -2117,6 +2118,7 @@ Settings:
       Font Size: "veľkosť textu, väčší text, menší text, písmo"
       UI Scale: "priblíženie, zoom, veľkosť, väčšie, menšie"
       TV Layout: "televízor, TV, diaľkový ovládač, gauč"
+      TV Screen Margin: "overscan, okraje, rámik, orezané, medzera"
     Parental Control Settings:
       Show Family Friendly Only: "deti, rodina, rodičovská kontrola, ochrana detí"
     General Settings:
@@ -3127,6 +3129,7 @@ Tooltips:
     Notify About Inactive Channels: "Upozorní vás, keď odoberané kanály a informačné kanály tak dlho nič nezverejnia. Stránku Kanály môžete zoradiť podľa posledného nahrania."
   Theme Settings:
     TV Layout: Zobrazuje veľké rady videí, medzi ktorými sa pohybujete diaľkovým ovládačom, otvára stránky z bočnej lišty a prehráva videá na celej obrazovke. Na Android TV a Google TV je zapnuté od začiatku.
+    TV Screen Margin: "Drží rozhranie ďalej od okrajov obrazovky, ktoré mnohé televízory orezávajú. Vypnite, ak váš televízor zobrazuje celý obraz."
     Toggle Playback With Tab Icon: Kliknutím na ikonu karty s prehrávaným alebo pozastaveným videom ho pozastavíte alebo obnovíte bez prepnutia na túto kartu.
     Switch Tabs on Mouse Release: "Kliknutím na kartu sa na ňu prepnete až po uvoľnení tlačidla myši, nie pri jeho stlačení, takže presunutie karty potiahnutím na ňu neprepne."
     Only Show Important Notifications: Skryje upozornenia v aplikácii, ktoré iba potvrdzujú akciu alebo hlásia stav, vrátane tých s možnosťou Vrátiť späť. Chyby, varovania, nastavené pripomienky a upozornenia vyžadujúce rozhodnutie, napríklad výzvy na aktualizáciu, sa zobrazujú aj naďalej. Priebeh operácií na pozadí, napríklad obnovovania odberov, sa namiesto upozornenia zobrazuje v globálnom ukazovateli priebehu. Systémové upozornenia nie sú ovplyvnené.

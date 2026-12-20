@@ -814,6 +814,7 @@ Settings:
     Engine Limit: Pode adicionar até {count} motores de pesquisa personalizados.
   Theme Settings:
     TV Layout: Layout para TV
+    TV Screen Margin: "Margem da tela"
     Toggle Playback With Tab Icon: Reproduzir e pausar com o ícone da aba
     Switch Tabs on Mouse Release: "Trocar de aba ao soltar o botão do mouse"
     Show New Tab Button Next to Tabs: Mostrar o botão de nova aba ao lado das abas
@@ -2070,6 +2071,7 @@ Settings:
       Font Size: "tamanho do texto, texto maior, texto menor, letra"
       UI Scale: "zoom, tamanho, maior, menor, ampliar"
       TV Layout: "televisão, TV, controle remoto, sofá"
+      TV Screen Margin: "overscan, bordas, margem, cortado, espaço vazio"
     Parental Control Settings:
       Show Family Friendly Only: "crianças, infantil, família, controle dos pais, segurança infantil"
     General Settings:
@@ -3081,6 +3083,7 @@ Tooltips:
     Notify About Inactive Channels: "Avisa você quando canais inscritos e feeds não publicam nada por esse tempo. A página Canais pode ordená-los por último envio."
   Theme Settings:
     TV Layout: Mostra fileiras grandes de vídeos que você percorre com o controle remoto, abre páginas a partir de uma barra lateral e reproduz os vídeos na tela inteira. Android TV e Google TV começam com esta opção ativada.
+    TV Screen Margin: "Mantém a interface longe das bordas da tela, que muitas TVs cortam. Desative se a sua TV mostra a imagem inteira."
     Toggle Playback With Tab Icon: Clicar no ícone de uma aba com um vídeo em reprodução ou pausado pausa ou retoma o vídeo sem mudar para essa aba.
     Switch Tabs on Mouse Release: "Clicar em uma aba muda para ela quando você solta o botão do mouse, e não quando o pressiona, então arrastar uma aba para movê-la não muda para ela."
     Only Show Important Notifications: Oculta as notificações do app que apenas confirmam uma ação ou informam um status, incluindo as que oferecem Desfazer. Erros, avisos, lembretes que você configurou e notificações que pedem uma decisão, como as solicitações de atualização, continuam aparecendo. O progresso das operações em segundo plano, como a atualização das inscrições, é mostrado na barra de progresso global em vez de em uma notificação. As notificações do sistema não são afetadas.

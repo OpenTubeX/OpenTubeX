@@ -982,6 +982,7 @@ Settings:
     Engine Limit: Galite pridėti iki {count} pasirinktinių paieškos sistemų.
   Theme Settings:
     TV Layout: TV išdėstymas
+    TV Screen Margin: "Ekrano paraštė"
     Toggle Playback With Tab Icon: Leisti ir pristabdyti kortelės piktograma
     Switch Tabs on Mouse Release: "Perjungti korteles atleidus pelės mygtuką"
     Show New Tab Button Next to Tabs: Rodyti naujos kortelės mygtuką šalia kortelių
@@ -2395,6 +2396,7 @@ Settings:
       Font Size: "teksto dydis, didesnis tekstas, mažesnis tekstas, šriftas"
       UI Scale: "mastelis, priartinti, dydis, didesnis, mažesnis"
       TV Layout: "televizorius, televizija, pultas, sofa"
+      TV Screen Margin: "overscan, kraštai, rėmelis, nukirpta, tarpas"
     Parental Control Settings:
       Show Family Friendly Only: "vaikai, šeima, tėvų kontrolė, vaikų saugumas"
     General Settings:
@@ -3558,6 +3560,7 @@ Tooltips:
     Notify About Inactive Channels: "Praneša, kai prenumeruojami kanalai ir sklaidos kanalai tiek laiko nieko neskelbia. Kanalų puslapyje juos galima surikiuoti pagal paskutinį įkėlimą."
   Theme Settings:
     TV Layout: Rodo dideles vaizdo įrašų eilutes, per kurias judate nuotolinio valdymo pultu, atveria puslapius iš šoninės juostos ir leidžia vaizdo įrašus visame ekrane. Android TV ir Google TV pradeda su šia parinktimi įjungta.
+    TV Screen Margin: "Laiko sąsają atokiau nuo ekrano kraštų, kuriuos daugelis televizorių nukerpa. Išjunkite, jei jūsų televizorius rodo visą vaizdą."
     Toggle Playback With Tab Icon: Spustelėjus kortelės su leidžiamu ar pristabdytu vaizdo įrašu piktogramą, jis pristabdomas arba tęsiamas neperjungiant į tą kortelę.
     Switch Tabs on Mouse Release: "Spustelėjus kortelę, ji įjungiama atleidus pelės mygtuką, o ne jį paspaudus, todėl tempiant kortelę, kad ją perkeltumėte, ji neįjungiama."
     Only Show Important Notifications: Paslepia programos pranešimus, kurie tik patvirtina veiksmą arba praneša būseną, įskaitant tuos, kuriuose siūloma Anuliuoti. Klaidos, įspėjimai, jūsų nustatyti priminimai ir pranešimai, prašantys priimti sprendimą, pavyzdžiui, raginimai atnaujinti, vis tiek rodomi. Foninių operacijų, pavyzdžiui, prenumeratų atnaujinimo, eiga rodoma bendrojoje eigos juostoje, o ne pranešime. Sistemos pranešimams tai neturi įtakos.

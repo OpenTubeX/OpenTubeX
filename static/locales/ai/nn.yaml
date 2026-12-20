@@ -879,6 +879,7 @@ Settings:
     Engine Limit: Du kan leggje til opptil {count} eigne søkjemotorar.
   Theme Settings:
     TV Layout: TV-oppsett
+    TV Screen Margin: "Skjermmarg"
     Toggle Playback With Tab Icon: Spel av og set på pause med faneikonet
     Switch Tabs on Mouse Release: "Byt fane når museknappen vert sleppt"
     Show New Tab Button Next to Tabs: Vis knappen for ny fane ved sida av fanene
@@ -2292,6 +2293,7 @@ Settings:
       Font Size: "tekststorleik, større tekst, mindre tekst, skrift"
       UI Scale: "zoom, storleik, større, mindre"
       TV Layout: "fjernsyn, TV, fjernkontroll, sofa"
+      TV Screen Margin: "overscan, kantar, ramme, kutta, mellomrom"
     Parental Control Settings:
       Show Family Friendly Only: "born, ungar, familie, barnesikring, foreldrekontroll"
     General Settings:
@@ -3443,6 +3445,7 @@ Tooltips:
     Notify About Inactive Channels: "Varslar deg når abonnerte kanalar og straumar ikkje publiserer noko på så lang tid. Kanalar-sida kan sortere dei etter siste opplasting."
   Theme Settings:
     TV Layout: Viser store rader med videoar som du flyttar deg gjennom med ein fjernkontroll, opnar sider frå ein stolpe på sida og spelar av videoar på heile skjermen. Android TV og Google TV startar med dette slått på.
+    TV Screen Margin: "Held grensesnittet unna kantane av skjermen, som mange TV-ar skjer bort. Slå det av viss TV-en din viser heile biletet."
     Toggle Playback With Tab Icon: Eit klikk på ikonet til ei fane med ein video som vert spelt av eller er sett på pause, set han på pause eller held fram utan å byte til fana.
     Switch Tabs on Mouse Release: "Eit klikk på ei fane byter til ho når du slepper museknappen i staden for når du trykkjer han ned, så å dra ei fane for å flytte ho byter ikkje til ho."
     Only Show Important Notifications: Gøymer varsel i appen som berre stadfestar ei handling eller melder ein status, inkludert dei som tilbyr Angre. Feil, åtvaringar, påminningar du har sett opp, og varsel som ber deg ta eit val, som oppdateringsførespurnader, blir framleis viste. Framdrift for bakgrunnsoperasjonar, som oppdatering av abonnement, blir vist i den globale framdriftslinja i staden for som eit varsel. Systemvarsel blir ikkje påverka.

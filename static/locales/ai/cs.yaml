@@ -861,6 +861,7 @@ Settings:
     Engine Limit: Můžete přidat až {count} vlastních vyhledávačů.
   Theme Settings:
     TV Layout: Rozvržení pro TV
+    TV Screen Margin: "Okraj obrazovky"
     Toggle Playback With Tab Icon: Přehrávat a pozastavovat ikonou karty
     Switch Tabs on Mouse Release: "Přepínat karty při uvolnění tlačítka myši"
     Show New Tab Button Next to Tabs: Zobrazovat tlačítko nové karty vedle karet
@@ -2117,6 +2118,7 @@ Settings:
       Font Size: "velikost textu, větší text, menší text, písmo"
       UI Scale: "zoom, přiblížení, velikost, větší, menší"
       TV Layout: "televize, dálkové ovládání, gauč"
+      TV Screen Margin: "overscan, okraje, rámeček, oříznuté, mezera"
     Parental Control Settings:
       Show Family Friendly Only: "děti, rodina, bezpečnost dětí, rodičovská kontrola"
     General Settings:
@@ -3127,6 +3129,7 @@ Tooltips:
     Notify About Inactive Channels: "Upozorní vás, když odebírané kanály a kanály RSS tak dlouho nic nezveřejní. Stránku Kanály lze seřadit podle posledního nahrání."
   Theme Settings:
     TV Layout: Zobrazuje velké řady videí, mezi kterými se pohybujete dálkovým ovladačem, otevírá stránky z boční lišty a přehrává videa na celé obrazovce. Na Android TV a Google TV je zapnuté od začátku.
+    TV Screen Margin: "Drží rozhraní dál od okrajů obrazovky, které mnoho televizorů ořezává. Vypněte, pokud váš televizor zobrazuje celý obraz."
     Toggle Playback With Tab Icon: Kliknutím na ikonu karty s přehrávaným nebo pozastaveným videem jej pozastavíte nebo obnovíte, aniž byste na tuto kartu přepnuli.
     Switch Tabs on Mouse Release: "Kliknutím na kartu se na ni přepnete až po uvolnění tlačítka myši, nikoli při jeho stisknutí, takže přetažení karty kvůli přesunutí na ni nepřepne."
     Only Show Important Notifications: Skryje oznámení v aplikaci, která pouze potvrzují akci nebo hlásí stav, včetně těch s možností Zpět. Chyby, varování, nastavená připomenutí a oznámení vyžadující rozhodnutí, například výzvy k aktualizaci, se zobrazují i nadále. Průběh operací na pozadí, například obnovování odběrů, se místo oznámení zobrazuje v globálním ukazateli průběhu. Systémová oznámení nejsou ovlivněna.

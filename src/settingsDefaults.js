@@ -79,6 +79,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     capacitorLayoutMode: 'auto',
     // Large focusable rows, a navigation rail and fullscreen playback for a TV and its remote
     tvLayout: isTelevision,
+    // TVs may crop the edges of the picture, so the interface keeps clear of them.
+    tvScreenMargin: true,
     alwaysShowMobileSearchBar: false,
     commentTranslationIgnoredLanguages: [],
     confirmCloseApp: true,

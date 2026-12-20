@@ -861,6 +861,7 @@ Settings:
     Engine Limit: En fazla {count} özel arama motoru ekleyebilirsiniz.
   Theme Settings:
     TV Layout: TV düzeni
+    TV Screen Margin: "Ekran kenar boşluğu"
     Toggle Playback With Tab Icon: Sekme simgesiyle oynat ve duraklat
     Switch Tabs on Mouse Release: "Sekmeler arasında fare düğmesi bırakıldığında geçiş yap"
     Show New Tab Button Next to Tabs: Yeni Sekme Düğmesini Sekmelerin Yanında Göster
@@ -2117,6 +2118,7 @@ Settings:
       Font Size: "yazı boyutu, metin boyutu, büyük yazı, küçük yazı"
       UI Scale: "yakınlaştırma, zoom, boyut, büyüt, küçült"
       TV Layout: "televizyon, TV, kumanda, koltuk"
+      TV Screen Margin: "overscan, kenarlar, çerçeve, kesilmiş, boşluk"
     Parental Control Settings:
       Show Family Friendly Only: "çocuklar, aile, çocuk güvenliği, ebeveyn denetimi"
     General Settings:
@@ -3127,6 +3129,7 @@ Tooltips:
     Notify About Inactive Channels: "Abone olunan kanallar ve akışlar bu kadar süre hiçbir şey yayımlamadığında sizi bilgilendirir. Kanallar sayfası bunları son yüklemeye göre sıralayabilir."
   Theme Settings:
     TV Layout: Kumandayla aralarında gezindiğiniz büyük video satırları gösterir, sayfaları yandaki bir çubuktan açar ve videoları tüm ekranda oynatır. Android TV ve Google TV bu seçenek açık olarak başlar.
+    TV Screen Margin: "Arayüzü, birçok televizyonun kestiği ekran kenarlarından uzak tutar. Televizyonunuz görüntünün tamamını gösteriyorsa kapatın."
     Toggle Playback With Tab Icon: Oynatılan veya duraklatılmış bir video içeren sekmenin simgesine tıklamak, o sekmeye geçmeden videoyu duraklatır veya devam ettirir.
     Switch Tabs on Mouse Release: "Bir sekmeye tıklamak, fare düğmesine bastığınızda değil bıraktığınızda o sekmeye geçer; böylece bir sekmeyi taşımak için sürüklemek ona geçmez."
     Only Show Important Notifications: Yalnızca bir işlemi onaylayan veya bir durumu bildiren uygulama içi bildirimleri, Geri al sunanlar dahil, gizler. Hatalar, uyarılar, ayarladığınız hatırlatıcılar ve güncelleme istemleri gibi karar gerektiren bildirimler görünmeye devam eder. Abonelikleri yenileme gibi arka plan işlemlerinin ilerlemesi bildirim yerine genel ilerleme çubuğunda gösterilir. Sistem bildirimleri etkilenmez.

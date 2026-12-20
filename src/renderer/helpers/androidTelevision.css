@@ -1,7 +1,8 @@
 /* Many TVs crop the edges of the picture (overscan), so Android TV and Google TV
    apps keep a 5% margin around their interface. Capacitor sets the system's
-   insets, which TVs don't have, on the root's style. */
-:root.appTelevision {
+   insets, which TVs don't have, on the root's style. People whose TV shows the
+   whole picture can turn the margin off. */
+:root.appTelevision.appTvScreenMargin {
   --safe-area-inset-top: 5vb !important;
   --safe-area-inset-bottom: 5vb !important;
   --safe-area-inset-left: 5vi !important;

@@ -861,6 +861,7 @@ Settings:
     Engine Limit: Bạn có thể thêm tối đa {count} công cụ tìm kiếm tùy chỉnh.
   Theme Settings:
     TV Layout: Bố cục TV
+    TV Screen Margin: "Lề màn hình"
     Toggle Playback With Tab Icon: Phát và tạm dừng bằng biểu tượng thẻ
     Switch Tabs on Mouse Release: "Chuyển thẻ khi nhả nút chuột"
     Show New Tab Button Next to Tabs: Hiện nút thẻ mới bên cạnh các thẻ
@@ -2123,6 +2124,7 @@ Settings:
       Font Size: "cỡ chữ, chữ to hơn, chữ nhỏ hơn"
       UI Scale: "thu phóng, zoom, kích thước, to hơn, nhỏ hơn"
       TV Layout: "tivi, TV, điều khiển từ xa, ghế sofa"
+      TV Screen Margin: "overscan, cạnh, viền, bị cắt, khoảng trống"
     Parental Control Settings:
       Show Family Friendly Only: "trẻ em, gia đình, an toàn cho trẻ, kiểm soát của phụ huynh"
     General Settings:
@@ -3144,6 +3146,7 @@ Tooltips:
     Notify About Inactive Channels: "Thông báo khi các kênh đã đăng ký và nguồn cấp không đăng gì trong khoảng thời gian này. Trang Kênh có thể sắp xếp chúng theo lần tải lên gần nhất."
   Theme Settings:
     TV Layout: Hiển thị các hàng video lớn để di chuyển bằng điều khiển từ xa, mở trang từ thanh bên cạnh và phát video trên toàn màn hình. Android TV và Google TV bắt đầu với tùy chọn này được bật.
+    TV Screen Margin: "Giữ giao diện cách xa các cạnh màn hình mà nhiều TV cắt mất. Hãy tắt nếu TV của bạn hiển thị toàn bộ hình ảnh."
     Toggle Playback With Tab Icon: Nhấp vào biểu tượng của thẻ có video đang phát hoặc đã tạm dừng sẽ tạm dừng hoặc tiếp tục video mà không chuyển sang thẻ đó.
     Switch Tabs on Mouse Release: "Nhấp vào một thẻ sẽ chuyển sang thẻ đó khi bạn nhả nút chuột thay vì khi bạn nhấn, nên việc kéo một thẻ để di chuyển sẽ không chuyển sang thẻ đó."
     Only Show Important Notifications: Ẩn các thông báo trong ứng dụng chỉ xác nhận một thao tác hoặc báo cáo trạng thái, kể cả những thông báo có Hoàn tác. Lỗi, cảnh báo, lời nhắc bạn đã thiết lập và các thông báo yêu cầu bạn đưa ra quyết định, chẳng hạn như đề nghị cập nhật, vẫn hiển thị. Tiến trình của các thao tác chạy nền, chẳng hạn như làm mới kênh đăng ký, được hiển thị trên thanh tiến trình chung thay vì trong thông báo. Thông báo hệ thống không bị ảnh hưởng.

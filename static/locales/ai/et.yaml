@@ -777,6 +777,7 @@ Settings:
     Engine Limit: Saate lisada kuni {count} kohandatud otsingumootorit.
   Theme Settings:
     TV Layout: Teleri paigutus
+    TV Screen Margin: "Ekraani veeris"
     Toggle Playback With Tab Icon: Esita ja peata vahekaardi ikooniga
     Switch Tabs on Mouse Release: "Vaheta vahekaarte hiirenupu vabastamisel"
     Show New Tab Button Next to Tabs: Kuva uue vahekaardi nupp vahekaartide kõrval
@@ -2032,6 +2033,7 @@ Settings:
       Font Size: "teksti suurus, suurem tekst, väiksem tekst, font"
       UI Scale: "suum, suurus, suurem, väiksem, suurendus"
       TV Layout: "televiisor, teler, pult, kaugjuhtimispult, diivan"
+      TV Screen Margin: "overscan, servad, ääris, ära lõigatud, tühimik"
     Parental Control Settings:
       Show Family Friendly Only: "lapsed, pere, laste turvalisus, vanemlik järelevalve"
     General Settings:
@@ -3045,6 +3047,7 @@ Tooltips:
     Notify About Inactive Channels: "Teavitab sind, kui tellitud kanalid ja vood pole nii kaua midagi avaldanud. Kanalite lehte saab sorteerida viimase üleslaadimise järgi."
   Theme Settings:
     TV Layout: Näitab suuri videoridu, milles liigud puldiga, avab lehti küljeribalt ja esitab videoid kogu ekraanil. Android TV ja Google TV alustavad selle sisselülitatuna.
+    TV Screen Margin: "Hoiab liidese eemal ekraani servadest, mida paljud telerid ära lõikavad. Lülita see välja, kui sinu teler näitab kogu pilti."
     Toggle Playback With Tab Icon: Klõps esitatava või peatatud videoga vahekaardi ikoonil peatab või jätkab video, ilma et vahekaardile lülitutaks.
     Switch Tabs on Mouse Release: "Vahekaardil klõpsamine lülitub sellele hiirenupu vabastamisel, mitte vajutamisel, nii et vahekaardi lohistamine selle teisaldamiseks ei lülitu sellele."
     Only Show Important Notifications: Peidab rakendusesisesed teavitused, mis ainult kinnitavad toimingut või teatavad olekust, sealhulgas need, mis pakuvad valikut Võta tagasi. Vead, hoiatused, teie seadistatud meeldetuletused ja otsust nõudvad teavitused, nagu värskendusviibad, kuvatakse endiselt. Taustatoimingute edenemine, näiteks tellimuste värskendamine, kuvatakse teavituse asemel üldisel edenemisribal. Süsteemiteavitusi see ei mõjuta.

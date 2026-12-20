@@ -861,6 +861,7 @@ Settings:
     Engine Limit: カスタム検索エンジンは{count}件まで追加できます。
   Theme Settings:
     TV Layout: テレビ向けレイアウト
+    TV Screen Margin: "画面の余白"
     Toggle Playback With Tab Icon: タブのアイコンで再生・一時停止
     Switch Tabs on Mouse Release: "マウスボタンを離したときにタブを切り替える"
     Show New Tab Button Next to Tabs: 新しいタブボタンをタブの隣に表示
@@ -2117,6 +2118,7 @@ Settings:
       Font Size: "文字サイズ, 文字を大きく, 文字を小さく, フォント"
       UI Scale: "ズーム, 拡大, 縮小, サイズ, 倍率"
       TV Layout: "テレビ, TV, リモコン, ソファ"
+      TV Screen Margin: "オーバースキャン, 端, 余白, 切れる, すき間"
     Parental Control Settings:
       Show Family Friendly Only: "子供, キッズ, 家族, ペアレンタルコントロール, 子供の安全"
     General Settings:
@@ -3127,6 +3129,7 @@ Tooltips:
     Notify About Inactive Channels: "登録チャンネルやフィードがこの期間何も公開していない場合に通知します。チャンネルページでは最終アップロードで並べ替えられます。"
   Theme Settings:
     TV Layout: リモコンで移動できる大きな動画の列を表示し、横のレールからページを開き、動画を全画面で再生します。Android TV と Google TV では最初からオンです。
+    TV Screen Margin: "多くのテレビで切れてしまう画面の端からインターフェースを離して表示します。テレビに画像全体が表示される場合はオフにしてください。"
     Toggle Playback With Tab Icon: 再生中または一時停止中の動画があるタブのアイコンをクリックすると、そのタブに切り替えずに一時停止または再開します。
     Switch Tabs on Mouse Release: "タブをクリックすると、マウスボタンを押したときではなく離したときにそのタブに切り替わるため、タブをドラッグして移動しても切り替わりません。"
     Only Show Important Notifications: 操作の確認や状態を伝えるだけのアプリ内通知を非表示にします（「元に戻す」が表示されるものも含みます）。エラー、警告、設定したリマインダー、およびアップデートの確認など判断を求める通知は引き続き表示されます。登録チャンネルの更新などのバックグラウンド処理の進捗は、通知ではなく全体の進捗バーに表示されます。システム通知には影響しません。

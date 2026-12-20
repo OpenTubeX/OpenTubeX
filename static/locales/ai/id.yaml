@@ -861,6 +861,7 @@ Settings:
     Engine Limit: Anda dapat menambahkan hingga {count} mesin pencari khusus.
   Theme Settings:
     TV Layout: Tata letak TV
+    TV Screen Margin: "Margin layar"
     Toggle Playback With Tab Icon: Putar dan jeda dengan ikon tab
     Switch Tabs on Mouse Release: "Beralih tab saat tombol mouse dilepas"
     Show New Tab Button Next to Tabs: Tampilkan Tombol Tab Baru di Samping Tab
@@ -2118,6 +2119,7 @@ Settings:
       Font Size: "ukuran teks, teks lebih besar, teks lebih kecil, ukuran huruf"
       UI Scale: "zoom, perbesar, perkecil, ukuran, skala"
       TV Layout: "televisi, TV, remote, sofa"
+      TV Screen Margin: "overscan, tepi, bingkai, terpotong, celah"
     Parental Control Settings:
       Show Family Friendly Only: "anak, anak-anak, keluarga, kontrol orang tua, keamanan anak"
     General Settings:
@@ -3143,6 +3145,7 @@ Tooltips:
     Notify About Inactive Channels: "Memberi tahu Anda saat kanal langganan dan umpan tidak menerbitkan apa pun selama itu. Halaman Kanal dapat mengurutkannya berdasarkan unggahan terakhir."
   Theme Settings:
     TV Layout: Menampilkan baris video besar yang dijelajahi dengan remote, membuka halaman dari bilah di samping, dan memutar video di seluruh layar. Android TV dan Google TV memulai dengan opsi ini aktif.
+    TV Screen Margin: "Menjauhkan antarmuka dari tepi layar, yang dipotong oleh banyak TV. Matikan jika TV Anda menampilkan seluruh gambar."
     Toggle Playback With Tab Icon: Mengklik ikon tab yang berisi video yang sedang diputar atau dijeda akan menjeda atau melanjutkannya tanpa beralih ke tab tersebut.
     Switch Tabs on Mouse Release: "Mengeklik tab akan beralih ke tab itu saat Anda melepas tombol mouse, bukan saat menekannya, sehingga menyeret tab untuk memindahkannya tidak beralih ke tab itu."
     Only Show Important Notifications: Menyembunyikan notifikasi dalam aplikasi yang hanya mengonfirmasi tindakan atau melaporkan status, termasuk yang menawarkan Urungkan. Kesalahan, peringatan, pengingat yang Anda atur, dan notifikasi yang meminta keputusan, seperti permintaan pembaruan, tetap muncul. Progres operasi latar belakang, seperti penyegaran langganan, ditampilkan di bilah progres global, bukan sebagai notifikasi. Notifikasi sistem tidak terpengaruh.

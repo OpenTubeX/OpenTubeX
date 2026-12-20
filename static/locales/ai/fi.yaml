@@ -861,6 +861,7 @@ Settings:
     Engine Limit: Voit lisätä enintään {count} mukautettua hakukonetta.
   Theme Settings:
     TV Layout: TV-asettelu
+    TV Screen Margin: "Näytön reunus"
     Toggle Playback With Tab Icon: Toista ja keskeytä välilehden kuvakkeella
     Switch Tabs on Mouse Release: "Vaihda välilehteä, kun hiiren painike vapautetaan"
     Show New Tab Button Next to Tabs: Näytä uuden välilehden painike välilehtien vieressä
@@ -2120,6 +2121,7 @@ Settings:
       Font Size: "tekstin koko, isompi teksti, pienempi teksti, fontti"
       UI Scale: "zoomaus, koko, suurenna, pienennä"
       TV Layout: "televisio, telkkari, kaukosäädin, sohva"
+      TV Screen Margin: "overscan, reunat, reunus, rajattu, tyhjä tila"
     Parental Control Settings:
       Show Family Friendly Only: "lapset, perhe, lasten turvallisuus, lapsilukko"
     General Settings:
@@ -3136,6 +3138,7 @@ Tooltips:
     Notify About Inactive Channels: "Ilmoittaa, kun tilatut kanavat ja syötteet eivät julkaise mitään näin pitkään aikaan. Kanavat-sivun voi lajitella viimeisimmän latauksen mukaan."
   Theme Settings:
     TV Layout: Näyttää suuria videorivejä, joissa liikutaan kaukosäätimellä, avaa sivuja reunan palkista ja toistaa videot koko näytöllä. Android TV ja Google TV aloittavat se päällä.
+    TV Screen Margin: "Pitää käyttöliittymän erossa näytön reunoista, jotka monet televisiot rajaavat pois. Poista tämä käytöstä, jos televisiosi näyttää koko kuvan."
     Toggle Playback With Tab Icon: Toistuvan tai keskeytetyn videon sisältävän välilehden kuvakkeen napsauttaminen keskeyttää tai jatkaa videota vaihtamatta kyseiseen välilehteen.
     Switch Tabs on Mouse Release: "Välilehden napsauttaminen vaihtaa siihen, kun vapautat hiiren painikkeen eikä silloin, kun painat sitä, joten välilehden vetäminen sen siirtämiseksi ei vaihda siihen."
     Only Show Important Notifications: Piilottaa sovelluksen sisäiset ilmoitukset, jotka vain vahvistavat toiminnon tai kertovat tilasta, mukaan lukien ilmoitukset, joissa on Kumoa-vaihtoehto. Virheet, varoitukset, asettamasi muistutukset ja päätöstä vaativat ilmoitukset, kuten päivityskehotteet, näytetään edelleen. Taustatoimintojen edistyminen, kuten tilausten päivitys, näytetään ilmoituksen sijaan yleisessä edistymispalkissa. Järjestelmäilmoituksiin tämä ei vaikuta.

@@ -885,6 +885,7 @@ Settings:
     Engine Limit: Podés agregar hasta {count} motores de búsqueda personalizados.
   Theme Settings:
     TV Layout: Diseño para TV
+    TV Screen Margin: "Margen de la pantalla"
     Toggle Playback With Tab Icon: Reproducir y pausar con el ícono de la pestaña
     Switch Tabs on Mouse Release: "Cambiar de pestaña al soltar el botón del mouse"
     Show New Tab Button Next to Tabs: Mostrar el botón de nueva pestaña junto a las pestañas
@@ -2252,6 +2253,7 @@ Settings:
       Font Size: "tamaño del texto, letra más grande, letra más pequeña, fuente"
       UI Scale: "zoom, tamaño, más grande, más pequeño, escala"
       TV Layout: "televisión, tele, control remoto, sillón"
+      TV Screen Margin: "overscan, bordes, margen, recortado, espacio vacío"
     Parental Control Settings:
       Show Family Friendly Only: "niños, infantil, familia, protección infantil, control parental"
     General Settings:
@@ -3599,6 +3601,7 @@ Tooltips:
     Notify About Inactive Channels: "Te avisa cuando los canales suscritos y los feeds no publican nada durante este tiempo. La página Canales puede ordenarlos por última subida."
   Theme Settings:
     TV Layout: Muestra filas grandes de videos que recorrés con el control remoto, abre páginas desde una barra lateral y reproduce los videos en toda la pantalla. Android TV y Google TV empiezan con esta opción activada.
+    TV Screen Margin: "Mantiene la interfaz lejos de los bordes de la pantalla, que muchos televisores recortan. Desactivalo si tu televisor muestra la imagen completa."
     Toggle Playback With Tab Icon: Al hacer clic en el ícono de una pestaña con un video en reproducción o en pausa, se pausa o se reanuda sin cambiar a esa pestaña.
     Switch Tabs on Mouse Release: "Al hacer clic en una pestaña, se cambia a ella cuando soltás el botón del mouse en lugar de cuando lo presionás, así que arrastrar una pestaña para moverla no cambia a ella."
     Only Show Important Notifications: Oculta las notificaciones de la app que solo confirman una acción o informan un estado, incluidas las que ofrecen Deshacer. Los errores, las advertencias, los recordatorios que configuraste y las notificaciones que piden una decisión, como los avisos de actualización, se siguen mostrando. El progreso de las operaciones en segundo plano, como la actualización de las suscripciones, se muestra en la barra de progreso global en lugar de en una notificación. Las notificaciones del sistema no se ven afectadas.

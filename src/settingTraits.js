@@ -275,6 +275,7 @@ export const SETTING_TRAITS = Object.freeze({
   mobileAutoPictureInPicture: { deviceLocal: true },
   capacitorLayoutMode: { deviceLocal: true },
   tvLayout: { deviceLocal: true },
+  tvScreenMargin: { deviceLocal: true },
   alwaysShowMobileSearchBar: { deviceLocal: true },
   autoUpdateChannelVolumes: { deviceLocal: true },
   continuePlaybackWhenScreenIsLocked: { deviceLocal: true },

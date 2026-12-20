@@ -1606,6 +1606,7 @@ getAndroidTelevision().then(television => { if (television) handleRemoteUsed() }
   .catch(error => console.error('Failed to read the Android TV state', error))
 onBeforeUnmount(() => window.removeEventListener('opentubex:remote-used', handleRemoteUsed))
 useRootClass('appTelevision', television)
+useRootClass('appTvScreenMargin', computed(() => television.value && store.getters.getTvScreenMargin))
 // Amazon's WebView draws video on its own hardware layer (androidTelevision.css).
 const amazonWebView = ref(false)
 getAndroidAmazonWebView().then(amazon => { amazonWebView.value = amazon })

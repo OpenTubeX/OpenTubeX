@@ -863,6 +863,7 @@ Settings:
     Engine Limit: Možete dodati najviše {count} prilagođenih tražilica.
   Theme Settings:
     TV Layout: Raspored za TV
+    TV Screen Margin: "Margina zaslona"
     Toggle Playback With Tab Icon: Reproduciraj i pauziraj ikonom kartice
     Switch Tabs on Mouse Release: "Mijenjaj kartice pri otpuštanju tipke miša"
     Show New Tab Button Next to Tabs: Prikaži gumb nove kartice pokraj kartica
@@ -2128,6 +2129,7 @@ Settings:
       Font Size: "veličina teksta, veći tekst, manji tekst, font"
       UI Scale: "zumiranje, veličina, veće, manje, skaliranje"
       TV Layout: "televizija, televizor, daljinski upravljač, kauč"
+      TV Screen Margin: "overscan, rubovi, okvir, odrezano, praznina"
     Parental Control Settings:
       Show Family Friendly Only: "djeca, obitelj, roditeljski nadzor, zaštita djece"
     General Settings:
@@ -3161,6 +3163,7 @@ Tooltips:
     Notify About Inactive Channels: "Obavještava vas kada pretplaćeni kanali i izvori toliko dugo ništa ne objave. Stranica Kanali može ih poredati po zadnjoj objavi."
   Theme Settings:
     TV Layout: Prikazuje velike redove videozapisa kroz koje se krećete daljinskim upravljačem, otvara stranice iz bočne trake i reproducira videozapise na cijelom zaslonu. Android TV i Google TV počinju s uključenom opcijom.
+    TV Screen Margin: "Drži sučelje podalje od rubova zaslona koje mnogi televizori odrezuju. Isključite ako vaš televizor prikazuje cijelu sliku."
     Toggle Playback With Tab Icon: Klik na ikonu kartice s videozapisom koji se reproducira ili je pauziran pauzira ga ili nastavlja bez prebacivanja na tu karticu.
     Switch Tabs on Mouse Release: "Klik na karticu prebacuje na nju kada otpustite tipku miša umjesto kada je pritisnete, pa povlačenje kartice radi premještanja ne prebacuje na nju."
     Only Show Important Notifications: Skriva obavijesti u aplikaciji koje samo potvrđuju radnju ili javljaju stanje, uključujući one koje nude Poništi. Pogreške, upozorenja, podsjetnici koje ste postavili i obavijesti koje traže odluku, poput upita za ažuriranje, i dalje se prikazuju. Napredak pozadinskih radnji, poput osvježavanja pretplata, prikazuje se na globalnoj traci napretka umjesto u obavijesti. Obavijesti sustava nisu obuhvaćene.
