@@ -277,6 +277,9 @@ Home Page:
   Hide subscribed channels: Versteek ingetekende kanale
   Hide subscribed channels description: Versteek video’s van kanale waarop u ingeteken is, sodat nuwe kanale meer ruimte kry.
 Subscriptions:
+  No Subscriptions: "Nog geen intekeninge nie"
+  No Subscriptions Description: "Voer jou intekeninge vanaf ’n ander app of ’n rugsteun in, of soek na ’n kanaal en teken daarop in."
+  Find Channels: "Vind kanale"
   Refresh Cancel Failed: "Die herlaai kon nie gekanselleer word nie. Probeer weer."
   Channel Errors:
     Summary: "1 kanaal kon nie herlaai word nie. | {count} kanale kon nie herlaai word nie."
@@ -292,7 +295,6 @@ Subscriptions:
   Copy Error Details: Kopieer tegniese besonderhede
   Never show {type} from this channel in feeds again: Moet nooit weer {type} van hierdie kanaal in voere wys nie
   This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting: Hierdie profiel het ’n groot aantal intekeninge.  RSS word afgedwing om tempobeperking te vermy
-  Your Subscription list is currently empty. Start adding subscriptions to see them here.: U intekeninglys is tans leeg. Om intekeninge in te voer, maak Instellings → Data oop en kies Voer in langs Intekeninge. U kan ook na ’n kanaal soek en daarop inteken.
   Disabled Automatic Fetching: U het outomatiese ophaal van intekeninge gedeaktiveer. Verfris intekeninge om hulle hier te sien.
   Empty Channels: U ingetekende kanale het tans geen video’s nie.
   Empty Posts: U ingetekende kanale het tans geen plasings nie.
@@ -624,6 +626,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube-snitlyste neem slegs YouTube-video's
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} is 'n YouTube-snitlys wat slegs YouTube-video's neem"
 History:
+  Empty Description: "Video’s wat jy kyk, sal hier verskyn."
+  History Off: "Kykgeskiedenis is af"
+  History Off Description: "Video’s wat jy kyk, word nie gestoor terwyl dit af is nie."
+  Turn On History: "Skakel kykgeskiedenis aan"
   From Date: Van
   To Date: Tot
   Channel Filter: Kanaal
@@ -967,8 +973,12 @@ Settings:
       Keep Language Model Loaded: "Hou die taalmodel vir {source} na {target} gelaai"
       Keep Loaded Description: "Vasgespelde modelle laai wanneer die app begin en bly in die geheue, sodat hul vertalings dadelik begin."
       Language Download Failed: "Kon nie die taalmodelle vir {language} aflaai nie"
-      Download Models Automatically: "Laai taalmodelle outomaties af"
-      Download Models Automatically Description: "Wanneer dit af is, vra vertalings voordat hulle aflaai, en afgelaaide modelle word nie bygewerk nie."
+      Download Models: "Laai taalmodelle af"
+      Download Models Description: "“Wanneer ek vertaal” laai slegs af vir vertalings wat u begin, terwyl outomatiese vertalings die afgelaaide modelle gebruik. “Vra eers” verhoed ook dat afgelaaide modelle bygewerk word."
+      Download Model Modes:
+        Always: "Outomaties"
+        Manual: "Wanneer ek vertaal"
+        Ask: "Vra eers"
     Avoid translation:
       Avoid translation: Verkies onvertaalde videoteks
       Disabled: Gedeaktiveer
@@ -1029,6 +1039,9 @@ Settings:
     Auto Load Comments:
       Label: Laai kommentaar outomaties
       Tooltip: Laai kommentaar wanneer die blad oopmaak en laai meer kommentaar soos jy blaai.
+    Autoplay Comment Animations:
+      Label: Speel GIF's in kommentaar outomaties
+      Tooltip: Speel geanimeerde prente in kommentaar en antwoorde sonder om daaroor te beweeg. Verminderde beweging hou hulle stil.
     Haptic Feedback: Haptiese terugvoer
     Ignore System Haptics Setting: Ignoreer stelsel se haptiese instelling
     Share Menu Playlist: Afspeellys vir gedeelde video’s
@@ -1060,6 +1073,7 @@ Settings:
     Engine Limit: U kan tot {count} pasgemaakte soekenjins byvoeg.
   Theme Settings:
     TV Layout: TV-uitleg
+    TV Screen Margin: "Skermkantlyn"
     Toggle Playback With Tab Icon: Speel en pouseer met die oortjie-ikoon
     Switch Tabs on Mouse Release: "Wissel oortjies wanneer die muisknoppie gelos word"
     Show New Tab Button Next to Tabs: Wys die Nuwe-oortjie-knoppie langs die oortjies
@@ -1273,6 +1287,8 @@ Settings:
       Dim Only: "Slegs verdonker"
     Click Scrollbar Track to Scroll: "Klik op skuifbalk om te blaai"
   Player Settings:
+    Expanded Ambient Mode: "Uitgebreide omgewingsmodus"
+    Ambient Mode Strength: "Sterkte van omgewingsmodus"
     Navigation Keys Follow Focus: "Navigasiesleutels volg die fokus"
     Video Volume Interval: "Volumestappe"
     Rewind on Resume: "Spoel terug wanneer hervat word"
@@ -1460,6 +1476,7 @@ Settings:
     Timestamp Notes:
       Enable: "Aktiveer tydstempelnotas"
       Show Notes: "Wys notas"
+    Double-Tap the Sides to Skip: "Dubbeltik die kante van die video om oor te slaan"
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers om hoofstukke oor te slaan"
     Player Controls:
       Audio: Oudio
@@ -1568,6 +1585,7 @@ Settings:
     Title Excludes: Titel bevat nie
     Title Filter Hint: Skei veelvuldige titelterme met kommas. ’n Video moet by ten minste een ingeslote term en geen uitgeslote terme pas nie.
     Remove Listened Episodes: Verwyder episode-aflaaie ná luister
+    Remove Watched Videos: Verwyder video-aflaaie ná kyk
   Thumbnail Saving:
     Thumbnail Saving: Duimnaels
     Enable: Aktiveer bewaring van duimnaels
@@ -2371,6 +2389,7 @@ Settings:
       Font Size: "teksgrootte, groter teks, kleiner teks, lettertipe"
       UI Scale: "zoem, grootte, groter, kleiner, vergroot"
       TV Layout: "televisie, TV, afstandbeheer, rusbank"
+      TV Screen Margin: "overscan, rande, kantlyn, afgesny, gaping"
     Parental Control Settings:
       Show Family Friendly Only: "kinders, kleuters, gesin, kinderveiligheid"
     General Settings:
@@ -2627,6 +2646,8 @@ Video:
     Load Error: Die transkripsie kon nie gelaai word nie.
     Empty: Hierdie transkripsie bevat geen teks nie.
     No Results: Geen transkripsiesegmente pas by u soektog nie.
+    Not Translated: "Om hierdie transkripsie te vertaal, moet 'n taalmodel afgelaai word."
+    Translate: "Vertaal"
   Retry With Built-in Extraction: Probeer weer met ingeboude onttrekking
   Retry With yt-dlp Extraction: Probeer weer met yt-dlp-onttrekking
   Reloading video after streaming URL error: Herlaai video na stroom-URL-fout
@@ -3313,6 +3334,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Pad na skriplêer wat uitgevoer word wanneer ’n IP-blokkering bespeur word. OpenTubeX wag totdat dit klaar is en herlaai dan die video. As terugval geaktiveer is, loop dit slegs wanneer terugval ook misluk.
   Player Settings:
+    Expanded Ambient Mode: "Versprei die gloed oor die hele venster en laat dit deur die navigasie en die kaarte rondom die speler skyn."
     Navigation Keys Follow Focus: "Navigasiesleutels, soos die pyltjiesleutels, beheer die speler totdat jy buite dit klik, byvoorbeeld in die kommentaar. Dan blaai hulle die bladsy totdat jy weer op die speler klik."
     Video Volume Interval: "Hoeveel die volume op of af gaan elke keer as jy die pyltjie-op- of pyltjie-af-sleutel druk of blaai om dit te verander."
     Rewind on Resume: "Spring soveel sekondes terug wanneer jy ’n gepouseerde video hervat, sodat jy die laaste oomblikke weer kan sien. Stel op 0 om dit af te skakel."
@@ -3346,6 +3368,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Wys die statusbalk slegs wanneer jy van die skermrand af swiep, en versteek dit weer na 'n oomblik. Om op die speler te tik, wys dit nie meer nie."
     Ask Before Preloading Large Playlists: "Vra vir bevestiging voordat alle video’s van ’n snitlys met meer as {count} video’s vooraf gelaai word."
     Enable Timestamp Notes: "Voeg 'n spelerknoppie by wat die video laat wag en 'n nota oopmaak wat na die huidige oomblik skakel, en 'n Voeg merker by-knoppie wat die oomblik stoor sonder om te laat wag, sodat jy later 'n nota kan byvoeg. Albei het ook sleutelbordkortpaaie. Die Notas-bladsy versamel jou notas volgens video, waar jy hulle kan wysig, as Markdown kan kopieer, in 'n lêer kan stoor of, op die rekenaar, by Obsidian kan voeg."
+    Double-Tap the Sides to Skip: "Dubbeltik die regterkant van die video om vorentoe te spoel of die linkerkant om terug te spoel, met die vorentoe-/terugspoelinterval. Elke verdere tik aan dieselfde kant slaan weer oor."
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers aan die regterkant van die video om na die volgende hoofstuk te spring, of aan die linkerkant om na die begin van die huidige hoofstuk terug te keer. In die eerste 3 sekondes van 'n hoofstuk gaan die linkerkant eerder na die vorige hoofstuk, sodat elke herhaling nog een hoofstuk verder terug gaan."
     Auto Select Dubs: Wanneer ’n video se oorspronklike oudio in ’n taal is wat u nie lees nie, word sy oorklanking in ’n taal wat u wel lees gespeel, indien dit een het. U lees die toeptaal, die inhoudtaal en die tale wat onder „Vertaling” bygevoeg is. U kan steeds ’n ander oudiosnit in die speler kies.
   Download Settings:
@@ -3355,6 +3378,8 @@ Tooltips:
     Bandwidth Limit: Beperk die tou se gekombineerde oordragtempo deur hierdie limiet tussen gelyktydige take te verdeel. Voer 0 in vir geen limiet.
     Remove Listened Episodes: Vee die aflaai van 'n RSS- of podsending-episode uit sodra dit as gekyk tel, wanneer jy die gekyk-drempel bereik of dit as gekyk merk. 'n Episode wat speel, word uitgevee sodra jy dit verlaat. Ander aflaaie bly.
     Remove Listened Episodes To Trash: Skuif die aflaai van 'n RSS- of podsending-episode na die asblik sodra dit as gekyk tel, wanneer jy die gekyk-drempel bereik of dit as gekyk merk. 'n Episode wat speel, word geskuif sodra jy dit verlaat. Ander aflaaie bly.
+    Remove Watched Videos: Vee die aflaai van 'n video, of van 'n snit of stroom van 'n ander webwerf, uit sodra dit as gekyk tel, wanneer jy die gekyk-drempel bereik of dit as gekyk merk. 'n Video wat speel, word uitgevee sodra jy dit verlaat. Speellys-aflaaie, dele van video's en RSS-episodes bly.
+    Remove Watched Videos To Trash: Skuif die aflaai van 'n video, of van 'n snit of stroom van 'n ander webwerf, na die asblik sodra dit as gekyk tel, wanneer jy die gekyk-drempel bereik of dit as gekyk merk. 'n Video wat speel, word geskuif sodra jy dit verlaat. Speellys-aflaaie, dele van video's en RSS-episodes bly.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan óf die yt-dlp gebruik wat op u stelsel geïnstalleer is, óf sy eie kopie van yt-dlp aflaai en bestuur, wat in die gebruikersdatagids gestoor word.
     yt-dlp Channel: Kies watter yt-dlp-vrystellingskanaal OpenTubeX aflaai en bestuur. Stable word vir die meeste gebruikers aanbeveel.
@@ -3414,6 +3439,7 @@ Tooltips:
     Notify About Inactive Channels: "Stel u in kennis wanneer ingetekende kanale en voere so lank niks publiseer nie. Die Kanale-blad kan hulle volgens laaste oplaai sorteer."
   Theme Settings:
     TV Layout: Wys groot rye video's waardeur 'n afstandbeheer beweeg, maak bladsye oop vanaf 'n balk aan die kant en speel video's op die hele skerm. Android TV en Google TV begin met dit aan.
+    TV Screen Margin: "Hou die koppelvlak weg van die rande van die skerm, wat baie TV's afsny. Skakel dit af as jou TV die hele beeld wys."
     Toggle Playback With Tab Icon: Om op die ikoon van ’n oortjie met ’n video wat speel of gepouseer is te klik, pouseer of hervat dit sonder om na daardie oortjie oor te skakel.
     Switch Tabs on Mouse Release: "As jy op 'n oortjie klik, wissel dit daarheen wanneer jy die muisknoppie los in plaas van wanneer jy dit druk, sodat die sleep van 'n oortjie om dit te skuif nie daarheen wissel nie."
     Only Show Important Notifications: Versteek kennisgewings in die app wat slegs 'n aksie bevestig of 'n status meld, insluitend dié wat Ontdoen bied. Foute, waarskuwings, herinneringe wat jy opgestel het en kennisgewings wat vir 'n besluit vra, soos bywerkingsversoeke, verskyn steeds. Agtergrondvordering, soos die verfris van intekeninge, word in die globale vorderingsbalk gewys in plaas van as 'n kennisgewing. Stelselkennisgewings word nie geraak nie.
@@ -3699,6 +3725,7 @@ Downloads:
     Subtitles Format: Onderskrifte - {format}
   Remove File Failed: Kon nie die afgelaaide lêer verwyder nie.
   Removed Listened Episode: Aflaai van "{title}" verwyder nadat jy daarna geluister het
+  Removed Watched Video: Aflaai van "{title}" verwyder nadat jy dit gekyk het
 Theme Discovery:
   Discover Themes: Ontdek temas
   Refresh: Verfris
@@ -4163,6 +4190,8 @@ Twitch Chat:
   Sends As: "Stuur:"
   Translation Preview Hint: "Jou boodskappe word in hierdie taal gestuur."
   Translation Failed: "Jou boodskap is nie gestuur nie omdat dit nie vertaal kon word nie: {error}"
+  Edit Translation: "Wysig die vertaling"
+  Edited Translation Hint: "Jou gewysigde vertaling word gestuur soos dit is."
   Translation Preview Hint YouTube: "Stuur vertaal jou boodskap met YouTube en wys dit hier. Druk weer Stuur om dit te stuur."
 Emote Picker:
   Emotes: Emotes

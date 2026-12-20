@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Ezkutatu harpidetutako kanalak
   Hide subscribed channels description: Harpidetuta zauden kanaletako bideoak ezkutatzen ditu, kanal berriek leku gehiago izan dezaten.
 Subscriptions:
+  No Subscriptions: "Oraindik ez dago harpidetzarik"
+  No Subscriptions Description: "Inportatu zure harpidetzak beste aplikazio batetik edo babeskopia batetik, edo bilatu kanal bat eta harpidetu."
+  Find Channels: "Bilatu kanalak"
   Refresh Cancel Failed: "Ezin izan da freskatzea bertan behera utzi. Saiatu berriro."
   Channel Errors:
     Summary: "Ezin izan da kanal 1 freskatu. | Ezin izan dira {count} kanal freskatu."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTubeko erreprodukzio-zerrendek YouTubeko bideoak soilik onartzen dituzte
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} YouTubeko erreprodukzio-zerrenda bat da, eta YouTubeko bideoak soilik onartzen ditu"
 History:
+  Empty Description: "Ikusten dituzun bideoak hemen agertuko dira."
+  History Off: "Ikusitakoen historia desaktibatuta dago"
+  History Off Description: "Desaktibatuta dagoen bitartean, ikusten dituzun bideoak ez dira gordetzen."
+  Turn On History: "Aktibatu ikusitakoen historia"
   From Date: 'Hasiera'
   To Date: 'Amaiera'
   Channel Filter: 'Kanala'
@@ -752,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "Mantendu kargatuta {source} → {target} hizkuntza-eredua"
       Keep Loaded Description: "Ainguratutako ereduak aplikazioa abiaraztean kargatzen dira eta memorian geratzen dira, haien itzulpenak berehala has daitezen."
       Language Download Failed: "Ezin izan dira deskargatu hizkuntza honen ereduak: {language}"
-      Download Models Automatically: "Deskargatu hizkuntza-ereduak automatikoki"
-      Download Models Automatically Description: "Desaktibatuta dagoenean, itzulpenek galdetu egiten dute deskargatu aurretik, eta deskargatutako ereduak ez dira eguneratzen."
+      Download Models: "Deskargatu hizkuntza-ereduak"
+      Download Models Description: "«Itzultzen dudanean» aukerak zuk hasitako itzulpenetarako bakarrik deskargatzen ditu ereduak, eta itzulpen automatikoek deskargatutako ereduak erabiltzen dituzte. «Galdetu lehenik» aukerak deskargatutako ereduak eguneratzea ere eragozten du."
+      Download Model Modes:
+        Always: "Automatikoki"
+        Manual: "Itzultzen dudanean"
+        Ask: "Galdetu lehenik"
     Avoid translation:
       Avoid translation: Hobetsi itzuli gabeko bideo-testua
       Disabled: Desgaituta
@@ -819,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: Kargatu iruzkinak automatikoki
       Tooltip: Kargatu iruzkinak orria irekitzean eta kargatu gehiago korritu ahala.
+    Autoplay Comment Animations:
+      Label: Erreproduzitu iruzkinetako GIFak automatikoki
+      Tooltip: Erreproduzitu iruzkinetako eta erantzunetako irudi animatuak gainetik pasatu beharrik gabe. Mugimendu murriztuarekin geldi geratzen dira.
     Haptic Feedback: Erantzun haptikoa
     Ignore System Haptics Setting: Ez ikusi egin sistemaren ezarpen haptikoari
     Share Menu Playlist: Partekatutako bideoetarako erreprodukzio-zerrenda
@@ -850,6 +864,7 @@ Settings:
     Engine Limit: Gehienez {count} bilaketa-motor pertsonalizatu gehi ditzakezu.
   Theme Settings:
     TV Layout: Telebistarako diseinua
+    TV Screen Margin: "Pantailaren marjina"
     Toggle Playback With Tab Icon: Erreproduzitu eta pausatu fitxaren ikonoarekin
     Switch Tabs on Mouse Release: "Aldatu fitxaz saguaren botoia askatzean"
     Show New Tab Button Next to Tabs: Erakutsi fitxa berriaren botoia fitxen ondoan
@@ -1060,6 +1075,8 @@ Settings:
       Dim Only: "Ilundu soilik"
     Click Scrollbar Track to Scroll: "Korritu korritze-barran klik eginez"
   Player Settings:
+    Expanded Ambient Mode: "Giro-modu hedatua"
+    Ambient Mode Strength: "Giro-moduaren indarra"
     Navigation Keys Follow Focus: "Nabigazio-teklek fokuari jarraitzen diote"
     Video Volume Interval: "Bolumen-urratsak"
     Rewind on Resume: "Atzera egin berrekitean"
@@ -1237,6 +1254,7 @@ Settings:
     Timestamp Notes:
       Enable: "Gaitu denbora-zigiludun oharrak"
       Show Notes: "Erakutsi oharrak"
+    Double-Tap the Sides to Skip: "Sakatu birritan bideoaren alboak saltatzeko"
     Double-Tap With Two Fingers to Skip Chapters: "Sakatu birritan bi hatzekin kapituluak saltatzeko"
     Player Controls:
       Audio: Audioa
@@ -1345,6 +1363,7 @@ Settings:
       On Unmetered Networks: Neurtu gabeko sareetan
       While Charging: Kargatzen ari denean
     Remove Listened Episodes: Kendu atalen deskargak entzun ondoren
+    Remove Watched Videos: Kendu bideoen deskargak ikusi ondoren
   Thumbnail Saving:
     Thumbnail Saving: Miniaturak
     Enable: Gaitu miniaturak gordetzea
@@ -2105,6 +2124,7 @@ Settings:
       Font Size: "testuaren tamaina, letra handiagoa, letra txikiagoa, letra-tipoa"
       UI Scale: "zooma, tamaina, handiagoa, txikiagoa"
       TV Layout: "telebista, urruneko agintea, sofa"
+      TV Screen Margin: "overscan, ertzak, marjina, moztuta, hutsunea"
     Parental Control Settings:
       Show Family Friendly Only: "haurrak, umeak, familia, haurren segurtasuna, gurasoen kontrola"
     General Settings:
@@ -2349,6 +2369,8 @@ Video:
     Load Error: Ezin izan da transkripzioa kargatu.
     Empty: Transkripzio honek ez du testurik.
     No Results: Transkripzioko zatirik ez dator bat bilaketarekin.
+    Not Translated: "Transkripzio hau itzultzeko hizkuntza-eredu bat deskargatu behar da."
+    Translate: "Itzuli"
   Retry With Built-in Extraction: Saiatu berriro erauzketa integratuarekin
   Retry With yt-dlp Extraction: Saiatu berriro yt-dlp erauzketarekin
   Reloading video after streaming URL error: Bideoa berriro kargatzen korrontearen URLak huts egin ondoren
@@ -3018,6 +3040,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: IP blokeoa hautematean exekutatuko den script-fitxategiaren bide-izena. OpenTubeX aplikazioak amaitu arte itxaroten du eta gero bideoa berriro kargatzen du. Ordezko motorra gaituta badago, hark ere huts egiten duenean soilik exekutatzen da.
   Player Settings:
+    Expanded Ambient Mode: "Distira leiho osoan zehar hedatzen du eta nabigazioaren eta erreproduzigailuaren inguruko txartelen artetik ikusten uzten du."
     Navigation Keys Follow Focus: "Nabigazio-teklek, geziek adibidez, erreproduzigailua kontrolatzen dute haren kanpoaldean klik egin arte, adibidez iruzkinetan. Ondoren, orria korritzen dute erreproduzigailuan berriro klik egin arte."
     Video Volume Interval: "Zenbat igotzen edo jaisten den bolumena gora edo behera gezi-tekla sakatzen duzun edo hura aldatzeko korritzen duzun bakoitzean."
     Rewind on Resume: "Pausatutako bideo bat berrekitean, segundo kopuru hori atzera egiten du azken uneak berriro ikus ditzazun. Ezarri 0 desaktibatzeko."
@@ -3051,6 +3074,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Erakutsi egoera-barra pantailaren ertzetik irristatzean soilik, eta ezkutatu berriro une baten ondoren. Erreproduzitzailea ukitzeak ez du gehiago erakusten."
     Ask Before Preloading Large Playlists: "Berrespena eskatzen du {count} bideo baino gehiagoko erreprodukzio-zerrenda baten bideo guztiak aurrekargatu aurretik."
     Enable Timestamp Notes: "Erreproduzigailuari botoi bat gehitzen dio, bideoa pausatu eta uneko momentura estekatzen duen ohar bat irekitzen duena, eta Gehitu marka botoi bat, unea pausatu gabe gordetzen duena, geroago ohar bat gehitu ahal izateko. Biek teklatuko lasterbideak ere badituzte. Oharrak orriak zure oharrak bideoka biltzen ditu, eta bertan editatu, Markdown gisa kopiatu, fitxategi batean gorde edo, mahaigainean, Obsidian-era gehi ditzakezu."
+    Double-Tap the Sides to Skip: "Sakatu birritan bideoaren eskuineko aldea aurrera egiteko edo ezkerrekoa atzera egiteko, aurrera / atzera egiteko tartearen arabera. Alde berean egindako sakatze bakoitzak berriro saltatzen du."
     Double-Tap With Two Fingers to Skip Chapters: "Sakatu birritan bi hatzekin bideoaren eskuineko aldea hurrengo kapitulura joateko, edo ezkerreko aldea uneko kapituluaren hasierara itzultzeko. Kapitulu baten lehen 3 segundoetan, ezkerreko aldeak aurreko kapitulura eramaten zaitu horren ordez; beraz, errepikatuz gero, kapituluetan atzera egingo duzu."
     Auto Select Dubs: Bideo baten jatorrizko audioa irakur ez dezakezun hizkuntza batean badago, irakur dezakezun hizkuntza bateko bikoizketa erreproduzitzen du, baldin badago. Aplikazioaren hizkuntza eta edukiaren hizkuntza irakur ditzakezu, baita "Itzulpena" atalean gehitutako hizkuntzak ere. Erreproduzigailuan beste audio-pista bat aukera dezakezu oraindik ere.
   Download Settings:
@@ -3060,6 +3084,8 @@ Tooltips:
     Bandwidth Limit: Ilararen transferentzia-tasa bateratua mugatzen du balio hau aldibereko lanen artean zatituta. Idatzi 0 mugarik ez ezartzeko.
     Remove Listened Episodes: RSS edo podcast atal baten deskarga ezabatzen du ikusitzat jotzen denean, ikusteko atalasera iristen zarenean edo ikusitzat markatzen duzunean. Erreproduzitzen ari den atala ezabatu egiten da hura uzten duzunean. Beste deskargak mantentzen dira.
     Remove Listened Episodes To Trash: RSS edo podcast atal baten deskarga zakarrontzira eramaten du ikusitzat jotzen denean, ikusteko atalasera iristen zarenean edo ikusitzat markatzen duzunean. Erreproduzitzen ari den atala hura uzten duzunean eramaten da. Beste deskargak mantentzen dira.
+    Remove Watched Videos: Bideo baten, edo beste gune bateko pista edo transmisio baten, deskarga ezabatzen du ikusitzat jotzen denean, ikusteko atalasera iristen zarenean edo ikusitzat markatzen duzunean. Erreproduzitzen ari den bideoa ezabatu egiten da hura uzten duzunean. Erreprodukzio-zerrenden deskargak, bideoen zatiak eta RSS atalak mantentzen dira.
+    Remove Watched Videos To Trash: Bideo baten, edo beste gune bateko pista edo transmisio baten, deskarga zakarrontzira eramaten du ikusitzat jotzen denean, ikusteko atalasera iristen zarenean edo ikusitzat markatzen duzunean. Erreproduzitzen ari den bideoa hura uzten duzunean eramaten da. Erreprodukzio-zerrenden deskargak, bideoen zatiak eta RSS atalak mantentzen dira.
   External Software Settings:
     yt-dlp Source: OpenTubeX aplikazioak sisteman instalatutako yt-dlp erabil dezake, edo yt-dlp-ren berezko kopia deskargatu eta kudeatu. Kopia hori erabiltzaile-datuen direktorioan gordetzen da.
     yt-dlp Channel: Hautatu OpenTubeX aplikazioak deskargatu eta kudeatuko duen yt-dlp argitalpen-kanala. Stable kanala gomendatzen da erabiltzaile gehienentzat.
@@ -3119,6 +3145,7 @@ Tooltips:
     Notify About Inactive Channels: "Jakinarazpena bidaltzen dizu harpidetutako kanalek eta jarioek denbora horretan ezer argitaratzen ez dutenean. Kanalak orriak azken igoeraren arabera ordena ditzake."
   Theme Settings:
     TV Layout: Urrutiko agintearekin zeharkatzen dituzun bideo-errenkada handiak erakusten ditu, orriak alboko barra batetik irekitzen ditu eta bideoak pantaila osoan erreproduzitzen ditu. Android TV-n eta Google TV-n lehenespenez aktibatuta dago.
+    TV Screen Margin: "Interfazea telebista askok mozten dituzten pantailaren ertzetatik urrun mantentzen du. Desaktibatu zure telebistak irudi osoa erakusten badu."
     Toggle Playback With Tab Icon: Erreproduzitzen ari den edo pausatuta dagoen bideo bat duen fitxa baten ikonoan klik eginez gero, pausatu edo berrekin egiten da fitxa horretara aldatu gabe.
     Switch Tabs on Mouse Release: "Fitxa batean klik eginez gero, saguaren botoia askatzean aldatzen da hartara, ez sakatzean; beraz, fitxa bat lekuz aldatzeko arrastatzeak ez du hartara aldatzen."
     Only Show Important Notifications: Ekintza bat berretsi edo egoera bat jakinarazi besterik egiten ez duten aplikazioko jakinarazpenak ezkutatzen ditu, Desegin eskaintzen dutenak barne. Erroreak, abisuak, konfiguratu dituzun gogorarazpenak eta erabaki bat eskatzen duten jakinarazpenak, eguneratze-eskaerak adibidez, agertzen jarraitzen dute. Atzeko planoko eragiketen aurrerapena, harpidetzak freskatzea adibidez, aurrerapen-barra orokorrean erakusten da jakinarazpen baten ordez. Sistemaren jakinarazpenei ez die eragiten.
@@ -3387,6 +3414,7 @@ Downloads:
   Waiting for Charging: "Kargagailu baten zain"
   Remove File Failed: Ezin izan da deskargatutako fitxategia kendu.
   Removed Listened Episode: '"{title}" atalaren deskarga kendu da entzun ondoren'
+  Removed Watched Video: '"{title}" ikusi ondoren, haren deskarga kendu da'
 Channels:
   Load More Channels: "Kargatu kanal gehiago"
   Activity: Jarduera
@@ -3962,6 +3990,8 @@ Twitch Chat:
   Sends As: "Bidaliko da:"
   Translation Preview Hint: "Zure mezuak hizkuntza honetan bidaltzen dira."
   Translation Failed: "Zure mezua ez da bidali, ezin izan delako itzuli: {error}"
+  Edit Translation: "Editatu itzulpena"
+  Edited Translation Hint: "Editatutako itzulpena dagoen bezala bidaltzen da."
   Translation Preview Hint YouTube: "Bidali botoiak zure mezua YouTube-rekin itzultzen du eta hemen erakusten du. Sakatu berriro Bidali hura bidaltzeko."
 Emote Picker:
   Emotes: Emoteak

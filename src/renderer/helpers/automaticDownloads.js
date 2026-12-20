@@ -2,6 +2,8 @@ import { ytDlp } from './ytDlp'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import store from '../store/index'
 import { getDownloadTemplateOptions, parseCustomDownloadTemplates } from './downloadTemplates'
+import { getCleanupKinds } from './watchedDownloads'
+import { isHistoryEntryWatched } from '../../history'
 import {
   matchesAutomaticDownloadRule,
   NO_MEDIA_TEMPLATE,
@@ -107,10 +109,17 @@ export async function startAutomaticDownloadsForChannel(channel, videos, source,
   const knownVideoIds = new Set(existingDownloads
     .filter(download => !['failed', 'cancelled'].includes(download.status))
     .map(download => download.videoId))
+  const candidates = videos.filter(video => matchesAutomaticDownloadRule(video, source, rule) &&
+    !scheduledVideoIds.has(video.videoId) && !knownVideoIds.has(video.videoId))
+  // The cleanup removed the downloads of watched videos, which would otherwise download again
+  const skipWatched = getCleanupKinds(store.getters).videos
+  if (skipWatched && candidates.length > 0) {
+    await store.dispatch('ensureHistoryEntries', candidates.map(video => video.videoId))
+  }
 
-  for (const video of videos) {
-    if (!matchesAutomaticDownloadRule(video, source, rule) ||
-      scheduledVideoIds.has(video.videoId) || knownVideoIds.has(video.videoId)) {
+  for (const video of candidates) {
+    if (scheduledVideoIds.has(video.videoId) ||
+      (skipWatched && isHistoryEntryWatched(store.getters.getHistoryCacheById[video.videoId]))) {
       continue
     }
 

@@ -9,6 +9,16 @@ test('chapter timestamp is placed before an external URL fragment', () => {
   assert.equal(appendTimestamp('https://media.example/watch#details?tab=1', 42), 'https://media.example/watch?t=42#details?tab=1')
 })
 
+test('timestamp links name the moment the way each site does', () => {
+  assert.equal(appendTimestamp('https://www.twitch.tv/videos/123?t=5s', 3723), 'https://www.twitch.tv/videos/123?t=1h2m3s')
+  assert.equal(appendTimestamp('https://soundcloud.com/artist/track', 83), 'https://soundcloud.com/artist/track#t=1:23')
+  assert.equal(appendTimestamp('https://rumble.com/v1-title.html?e9s=src', 42), 'https://rumble.com/v1-title.html?e9s=src&start=42')
+  assert.equal(appendTimestamp('https://media.ccc.de/v/talk#l=eng&t=10', 42), 'https://media.ccc.de/v/talk#l=eng&t=42')
+  assert.equal(appendTimestamp('https://tube.example/w/9c9de5e8-0a1e-484a-b099-e80766180a6d', 42), 'https://tube.example/w/9c9de5e8-0a1e-484a-b099-e80766180a6d?start=42')
+  // Media files, such as podcast episodes
+  assert.equal(appendTimestamp('https://cdn.example/episode.mp3?token=1', 42), 'https://cdn.example/episode.mp3?token=1#t=42')
+})
+
 const shareComponent = readFileSync(new URL('../../src/renderer/components/FtShareButton/FtShareButton.vue', import.meta.url), 'utf8')
 const setup = shareComponent.match(/<script setup>([\s\S]*?)<\/script>/)[1]
   .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')

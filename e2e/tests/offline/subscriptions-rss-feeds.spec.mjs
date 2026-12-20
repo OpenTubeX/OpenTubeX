@@ -1716,7 +1716,7 @@ test.describe('when RSS feeds are the only enabled feeds', () => {
     await tabs.click()
     const panel = page.locator('#subscriptionsPanel')
     await expect(panel.getByText('There is no new content.')).toBeVisible()
-    await expect(panel.getByText(/Your Subscription list is currently empty/)).toHaveCount(0)
+    await expect(panel.getByText('No subscriptions yet')).toHaveCount(0)
     const header = page.locator('.subscriptionsHeader')
     await expect(header.getByRole('button', { name: 'Manage RSS feeds' })).toBeVisible()
     await expect(page.locator('[data-rss-feeds-tab] .tabLoadingIndicator')).toHaveCount(0)

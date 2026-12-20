@@ -289,6 +289,7 @@ import ThemeGallery from '../Settings/Appearance/ThemeGallery.vue'
 import ThemeModePicker from '../Settings/Appearance/ThemeModePicker.vue'
 import { lockBodyScroll, unlockBodyScroll } from '../FtPrompt/scrollLock'
 import { useRootClass } from '../../helpers/rootClasses'
+import { isRendered } from '../../helpers/rendered'
 
 useRootClass('appTutorialOverlayOpen', ref(true))
 
@@ -604,7 +605,7 @@ function observeTarget(target) {
  */
 function isTargetVisible(element) {
   const rect = element.getBoundingClientRect()
-  return rect.width > 0 && rect.height > 0 && element.checkVisibility?.({ visibilityProperty: true }) !== false
+  return rect.width > 0 && rect.height > 0 && isRendered(element, { visibilityProperty: true, checkVisibilityCSS: true })
 }
 
 /** Returns the first visible match, trying the step's selectors in priority order */
@@ -728,7 +729,7 @@ function moveTabFocus(event) {
       'input:not([type="radio"], [type="hidden"]):not(:disabled), textarea:not(:disabled)'
     ) ?? []),
     ...document.querySelectorAll('.toast-holder :is(button:not(:disabled), .toast[tabindex="0"])')
-  ].filter(element => element.checkVisibility({ visibilityProperty: true }))
+  ].filter(element => isRendered(element, { visibilityProperty: true, checkVisibilityCSS: true }))
   if (buttons.length === 0) return
 
   const currentIndex = buttons.indexOf(document.activeElement)

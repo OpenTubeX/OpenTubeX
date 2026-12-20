@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Skryť odoberané kanály
   Hide subscribed channels description: Skryje videá z kanálov, ktoré odoberáte, aby nové kanály dostali viac priestoru.
 Subscriptions:
+  No Subscriptions: "Zatiaľ žiadne odbery"
+  No Subscriptions Description: "Importujte odbery z inej aplikácie alebo zálohy, alebo vyhľadajte kanál a prihláste sa na jeho odber."
+  Find Channels: "Nájsť kanály"
   Refresh Cancel Failed: "Obnovenie sa nepodarilo zrušiť. Skúste to znova."
   Channel Errors:
     Summary: "1 kanál sa nepodarilo obnoviť. | {count} kanály sa nepodarilo obnoviť. | {count} kanálov sa nepodarilo obnoviť."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Playlisty YouTube prijímajú iba videá z YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je playlist YouTube, ktorý prijíma iba videá z YouTube"
 History:
+  Empty Description: "Tu sa zobrazia videá, ktoré pozeráte."
+  History Off: "História pozerania je vypnutá"
+  History Off Description: "Kým je vypnutá, pozerané videá sa neukladajú."
+  Turn On History: "Zapnúť históriu pozerania"
   From Date: 'Od'
   To Date: 'Do'
   Channel Filter: 'Kanál'
@@ -752,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "Ponechať jazykový model {source} → {target} načítaný"
       Keep Loaded Description: "Pripnuté modely sa načítajú pri spustení aplikácie a zostanú v pamäti, takže ich preklady začnú okamžite."
       Language Download Failed: "Jazykové modely pre jazyk {language} sa nepodarilo stiahnuť"
-      Download Models Automatically: "Sťahovať jazykové modely automaticky"
-      Download Models Automatically Description: "Keď je vypnuté, preklady sa pred stiahnutím opýtajú a stiahnuté modely sa neaktualizujú."
+      Download Models: "Sťahovať jazykové modely"
+      Download Models Description: "„Keď prekladám“ sťahuje len pre preklady, ktoré spustíte, zatiaľ čo automatické preklady používajú stiahnuté modely. „Najprv sa opýtať“ navyše bráni aktualizácii stiahnutých modelov."
+      Download Model Modes:
+        Always: "Automaticky"
+        Manual: "Keď prekladám"
+        Ask: "Najprv sa opýtať"
     Avoid translation:
       Avoid translation: Uprednostniť nepreložený text videí
       Disabled: Vypnuté
@@ -819,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: Automaticky načítať komentáre
       Tooltip: Načíta komentáre pri otvorení stránky a pri posúvaní načíta ďalšie.
+    Autoplay Comment Animations:
+      Label: Automaticky prehrávať GIFy v komentároch
+      Tooltip: Prehrávať animované obrázky v komentároch a odpovediach bez toho, aby ste na ne museli prejsť myšou. Pri obmedzení pohybu zostanú nehybné.
     Haptic Feedback: Haptická odozva
     Ignore System Haptics Setting: Ignorovať systémové nastavenie haptiky
     Share Menu Playlist: Playlist pre zdieľané videá
@@ -850,6 +864,7 @@ Settings:
     Engine Limit: Môžete pridať najviac {count} vlastných vyhľadávačov.
   Theme Settings:
     TV Layout: Rozloženie pre TV
+    TV Screen Margin: "Okraj obrazovky"
     Toggle Playback With Tab Icon: Prehrávať a pozastavovať ikonou karty
     Switch Tabs on Mouse Release: "Prepínať karty pri uvoľnení tlačidla myši"
     Show New Tab Button Next to Tabs: Zobraziť tlačidlo novej karty vedľa kariet
@@ -1060,6 +1075,8 @@ Settings:
       Dim Only: "Iba stmaviť"
     Click Scrollbar Track to Scroll: "Posúvať kliknutím na posúvač"
   Player Settings:
+    Expanded Ambient Mode: "Rozšírený ambientný režim"
+    Ambient Mode Strength: "Sila ambientného režimu"
     Navigation Keys Follow Focus: "Navigačné klávesy sledujú fokus"
     Video Volume Interval: "Kroky hlasitosti"
     Rewind on Resume: "Pretočiť späť pri obnovení"
@@ -1237,6 +1254,7 @@ Settings:
     Timestamp Notes:
       Enable: "Povoliť poznámky s časovými pečiatkami"
       Show Notes: 'Zobraziť poznámky'
+    Double-Tap the Sides to Skip: "Dvojitým ťuknutím na strany videa posúvať"
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým ťuknutím dvoma prstami preskakovať kapitoly"
     Player Controls:
       Audio: Zvuk
@@ -1345,6 +1363,7 @@ Settings:
       On Unmetered Networks: V nemeraných sieťach
       While Charging: Počas nabíjania
     Remove Listened Episodes: Odstrániť stiahnuté epizódy po vypočutí
+    Remove Watched Videos: Odstrániť stiahnuté videá po pozretí
   Thumbnail Saving:
     Thumbnail Saving: Miniatúry
     Enable: Povoliť ukladanie miniatúr
@@ -2105,6 +2124,7 @@ Settings:
       Font Size: "veľkosť textu, väčší text, menší text, písmo"
       UI Scale: "priblíženie, zoom, veľkosť, väčšie, menšie"
       TV Layout: "televízor, TV, diaľkový ovládač, gauč"
+      TV Screen Margin: "overscan, okraje, rámik, orezané, medzera"
     Parental Control Settings:
       Show Family Friendly Only: "deti, rodina, rodičovská kontrola, ochrana detí"
     General Settings:
@@ -2349,6 +2369,8 @@ Video:
     Load Error: Prepis sa nepodarilo načítať.
     Empty: Tento prepis neobsahuje žiadny text.
     No Results: Hľadaniu nezodpovedajú žiadne časti prepisu.
+    Not Translated: "Preklad tohto prepisu vyžaduje stiahnutie jazykového modelu."
+    Translate: "Preložiť"
   Retry With Built-in Extraction: Skúsiť znova so vstavaným získavaním
   Retry With yt-dlp Extraction: Skúsiť znova so získavaním cez yt-dlp
   Reloading video after streaming URL error: Video sa po chybe adresy URL streamu znova načítava
@@ -3008,6 +3030,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Cesta k súboru skriptu, ktorý sa spustí po zistení zablokovania IP adresy. OpenTubeX počká na jeho dokončenie a potom znova načíta video. Ak je zapnutý záložný backend, skript sa spustí až po jeho zlyhaní.
   Player Settings:
+    Expanded Ambient Mode: "Rozšíri žiaru na celé okno a nechá ju presvitať cez navigáciu a karty okolo prehrávača."
     Navigation Keys Follow Focus: "Navigačné klávesy, napríklad šípky, ovládajú prehrávač, kým nekliknete mimo neho, napríklad do komentárov. Potom posúvajú stránku, kým znova nekliknete na prehrávač."
     Video Volume Interval: "O koľko sa hlasitosť zvýši alebo zníži pri každom stlačení šípky nahor alebo nadol alebo pri posúvaní na jej zmenu."
     Rewind on Resume: "Pri obnovení pozastaveného videa sa vráti o toľko sekúnd späť, aby ste znova videli posledné okamihy. Nastavením na 0 funkciu vypnete."
@@ -3041,6 +3064,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Zobraziť stavový riadok len pri potiahnutí od okraja obrazovky a po chvíli ho znova skryť. Ťuknutie na prehrávač ho už nezobrazí."
     Ask Before Preloading Large Playlists: "Pred prednačítaním všetkých videí playlistu s viac ako {count} videami požiada o potvrdenie."
     Enable Timestamp Notes: 'Pridá do prehrávača tlačidlo, ktoré pozastaví video a otvorí poznámku s odkazom na aktuálny okamih, a tlačidlo Pridať značku, ktoré uloží okamih bez pozastavenia, aby ste poznámku mohli pridať neskôr. Obe majú aj klávesové skratky. Stránka Poznámky zhromažďuje vaše poznámky podľa videa, kde ich môžete upraviť, skopírovať ako Markdown, uložiť do súboru alebo na počítači pridať do Obsidianu.'
+    Double-Tap the Sides to Skip: "Dvojitým ťuknutím na pravú stranu videa posuniete dopredu, na ľavú stranu dozadu, a to o interval rýchleho posunu dopredu / dozadu. Každé ďalšie ťuknutie na tú istú stranu posunie znova."
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým ťuknutím dvoma prstami na pravú stranu videa prejdete na ďalšiu kapitolu, na ľavú stranu sa vrátite na začiatok aktuálnej kapitoly. Počas prvých 3 sekúnd kapitoly vás ľavá strana namiesto toho presunie na predchádzajúcu kapitolu, takže opakovaním postupne prechádzate kapitolami späť."
     Auto Select Dubs: Ak je pôvodný zvuk videa v jazyku, ktorému nerozumiete, prehrá sa jeho dabing v jazyku, ktorému rozumiete, ak je k dispozícii. Rozumiete jazyku aplikácie, jazyku obsahu a jazykom pridaným v časti „Preklad“. V prehrávači si stále môžete vybrať inú zvukovú stopu.
   Download Settings:
@@ -3050,6 +3074,8 @@ Tooltips:
     Bandwidth Limit: Obmedzí spoločnú prenosovú rýchlosť poradia rozdelením limitu medzi súbežné úlohy. Hodnota 0 znamená bez obmedzenia.
     Remove Listened Episodes: Vymaže stiahnutie epizódy RSS alebo podcastu, keď sa počíta ako pozretá, teda keď dosiahnete prah pozretia alebo ju označíte ako pozretú. Prehrávaná epizóda sa vymaže, keď ju opustíte. Ostatné stiahnutia zostanú.
     Remove Listened Episodes To Trash: Presunie stiahnutie epizódy RSS alebo podcastu do koša, keď sa počíta ako pozretá, teda keď dosiahnete prah pozretia alebo ju označíte ako pozretú. Prehrávaná epizóda sa presunie, keď ju opustíte. Ostatné stiahnutia zostanú.
+    Remove Watched Videos: Vymaže stiahnutie videa alebo skladby či streamu z inej stránky, keď sa počíta ako pozreté, teda keď dosiahnete prah pozretia alebo ho označíte ako pozreté. Prehrávané video sa vymaže, keď ho opustíte. Stiahnuté playlisty, časti videí a epizódy RSS zostanú.
+    Remove Watched Videos To Trash: Presunie stiahnutie videa alebo skladby či streamu z inej stránky do koša, keď sa počíta ako pozreté, teda keď dosiahnete prah pozretia alebo ho označíte ako pozreté. Prehrávané video sa presunie, keď ho opustíte. Stiahnuté playlisty, časti videí a epizódy RSS zostanú.
   External Software Settings:
     yt-dlp Source: OpenTubeX môže použiť yt-dlp nainštalovaný v systéme alebo stiahnuť a spravovať vlastnú kópiu uloženú v priečinku používateľských údajov.
     yt-dlp Channel: Vyberte kanál vydaní yt-dlp, ktorý bude OpenTubeX sťahovať a spravovať. Pre väčšinu používateľov sa odporúča kanál Stable.
@@ -3109,6 +3135,7 @@ Tooltips:
     Notify About Inactive Channels: "Upozorní vás, keď odoberané kanály a informačné kanály tak dlho nič nezverejnia. Stránku Kanály môžete zoradiť podľa posledného nahrania."
   Theme Settings:
     TV Layout: Zobrazuje veľké rady videí, medzi ktorými sa pohybujete diaľkovým ovládačom, otvára stránky z bočnej lišty a prehráva videá na celej obrazovke. Na Android TV a Google TV je zapnuté od začiatku.
+    TV Screen Margin: "Drží rozhranie ďalej od okrajov obrazovky, ktoré mnohé televízory orezávajú. Vypnite, ak váš televízor zobrazuje celý obraz."
     Toggle Playback With Tab Icon: Kliknutím na ikonu karty s prehrávaným alebo pozastaveným videom ho pozastavíte alebo obnovíte bez prepnutia na túto kartu.
     Switch Tabs on Mouse Release: "Kliknutím na kartu sa na ňu prepnete až po uvoľnení tlačidla myši, nie pri jeho stlačení, takže presunutie karty potiahnutím na ňu neprepne."
     Only Show Important Notifications: Skryje upozornenia v aplikácii, ktoré iba potvrdzujú akciu alebo hlásia stav, vrátane tých s možnosťou Vrátiť späť. Chyby, varovania, nastavené pripomienky a upozornenia vyžadujúce rozhodnutie, napríklad výzvy na aktualizáciu, sa zobrazujú aj naďalej. Priebeh operácií na pozadí, napríklad obnovovania odberov, sa namiesto upozornenia zobrazuje v globálnom ukazovateli priebehu. Systémové upozornenia nie sú ovplyvnené.
@@ -3377,6 +3404,7 @@ Downloads:
   Waiting for Charging: "Čaká sa na nabíjačku"
   Remove File Failed: Stiahnutý súbor sa nepodarilo odstrániť.
   Removed Listened Episode: Stiahnutie „{title}“ bolo po vypočutí odstránené
+  Removed Watched Video: Stiahnutie „{title}“ bolo po pozretí odstránené
 Channels:
   Load More Channels: "Načítať ďalšie kanály"
   Activity: Aktivita
@@ -3952,6 +3980,8 @@ Twitch Chat:
   Sends As: "Odošle sa:"
   Translation Preview Hint: "Vaše správy sa odosielajú v tomto jazyku."
   Translation Failed: "Vaša správa nebola odoslaná, pretože ju nebolo možné preložiť: {error}"
+  Edit Translation: "Upraviť preklad"
+  Edited Translation Hint: "Upravený preklad sa odošle tak, ako je."
   Translation Preview Hint YouTube: "Odoslať preloží vašu správu pomocou YouTube a zobrazí ju tu. Ďalším stlačením Odoslať ju odošlete."
 Emote Picker:
   Emotes: Emoty

@@ -267,6 +267,9 @@ Home Page:
   Hide subscribed channels: Oculta els canals subscrits
   Hide subscribed channels description: Oculta els vídeos dels canals als quals esteu subscrit, perquè els canals nous tinguin més espai.
 Subscriptions:
+  No Subscriptions: "Encara no hi ha subscripcions"
+  No Subscriptions Description: "Importeu les subscripcions des d'una altra aplicació o d'una còpia de seguretat, o cerqueu un canal i subscriviu-vos-hi."
+  Find Channels: "Cerca canals"
   Refresh Cancel Failed: "No s'ha pogut cancel·lar l'actualització. Torneu-ho a provar."
   Channel Errors:
     Summary: "No s'ha pogut actualitzar 1 canal. | No s'han pogut actualitzar {count} canals. | No s'han pogut actualitzar {count} canals."
@@ -582,6 +585,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Les llistes de reproducció de YouTube només accepten vídeos de YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} és una llista de reproducció de YouTube, que només accepta vídeos de YouTube"
 History:
+  Empty Description: "Els vídeos que mireu apareixeran aquí."
+  History Off: "L'historial de visualitzacions està desactivat"
+  History Off Description: "Mentre estigui desactivat, els vídeos que mireu no es desen."
+  Turn On History: "Activa l'historial de visualitzacions"
   From Date: 'Des de'
   To Date: 'Fins a'
   Channel Filter: 'Canal'
@@ -916,8 +923,12 @@ Settings:
       Keep Language Model Loaded: "Mantén carregat el model de llengua {source} → {target}"
       Keep Loaded Description: "Els models fixats es carreguen quan s'inicia l'aplicació i es queden a la memòria, de manera que les seves traduccions comencen de seguida."
       Language Download Failed: "No s'han pogut baixar els models de llengua de: {language}"
-      Download Models Automatically: "Baixa els models de llengua automàticament"
-      Download Models Automatically Description: "Quan està desactivat, les traduccions pregunten abans de baixar i els models baixats no s'actualitzen."
+      Download Models: "Baixa els models de llengua"
+      Download Models Description: "«Quan tradueixo» només baixa models per a les traduccions que inicieu, mentre que les automàtiques fan servir els models baixats. «Pregunta abans» també evita que s'actualitzin els models baixats."
+      Download Model Modes:
+        Always: "Automàticament"
+        Manual: "Quan tradueixo"
+        Ask: "Pregunta abans"
     Avoid translation:
       Avoid translation: Prefereix el text dels vídeos sense traduir
       Disabled: Desactivat
@@ -984,6 +995,9 @@ Settings:
     Auto Load Comments:
       Label: Carrega automàticament els comentaris
       Tooltip: Carrega els comentaris en obrir la pàgina i carrega’n més mentre et desplaces.
+    Autoplay Comment Animations:
+      Label: Reprodueix automàticament els GIF als comentaris
+      Tooltip: Reprodueix les imatges animades dels comentaris i les respostes sense haver de passar-hi el ratolí per sobre. Amb «Moviment reduït» es mantenen quietes.
     Haptic Feedback: Resposta hàptica
     Ignore System Haptics Setting: Ignora la configuració hàptica del sistema
     Share Menu Playlist: Llista de reproducció per als vídeos compartits
@@ -1015,6 +1029,7 @@ Settings:
     Engine Limit: Podeu afegir fins a {count} motors de cerca personalitzats.
   Theme Settings:
     TV Layout: Disseny per a TV
+    TV Screen Margin: "Marge de la pantalla"
     Toggle Playback With Tab Icon: Reprodueix i posa en pausa amb la icona de la pestanya
     Switch Tabs on Mouse Release: "Canvia de pestanya en deixar anar el botó del ratolí"
     Show New Tab Button Next to Tabs: Mostra el botó de pestanya nova al costat de les pestanyes
@@ -1304,6 +1319,8 @@ Settings:
       Dim Only: "Només enfosqueix"
     Click Scrollbar Track to Scroll: "Desplaça fent clic a la barra de desplaçament"
   Player Settings:
+    Expanded Ambient Mode: "Mode ambiental ampliat"
+    Ambient Mode Strength: "Intensitat del mode ambiental"
     Navigation Keys Follow Focus: "Les tecles de navegació segueixen el focus"
     Video Volume Interval: "Passos de volum"
     Rewind on Resume: "Rebobina en reprendre"
@@ -1510,6 +1527,7 @@ Settings:
     Timestamp Notes:
       Enable: "Activa les notes amb marca de temps"
       Show Notes: "Mostra les notes"
+    Double-Tap the Sides to Skip: "Toc doble als costats del vídeo per saltar"
     Double-Tap With Two Fingers to Skip Chapters: "Toc doble amb dos dits per saltar capítols"
     Player Controls:
       Audio: Àudio
@@ -1623,6 +1641,7 @@ Settings:
       On Unmetered Networks: En xarxes sense límit de dades
       While Charging: Mentre es carrega
     Remove Listened Episodes: Elimina les baixades d'episodis després d'escoltar-los
+    Remove Watched Videos: Elimina les baixades de vídeos després de mirar-los
   Thumbnail Saving:
     Thumbnail Saving: Miniatures
     Enable: Activa el desament de miniatures
@@ -2494,6 +2513,7 @@ Settings:
       Font Size: "mida del text, text més gran, text més petit, lletra"
       UI Scale: "zoom, mida, més gran, més petit, ampliar"
       TV Layout: "televisió, tele, comandament a distància, sofà"
+      TV Screen Margin: "overscan, vores, marge, retallat, espai buit"
     Parental Control Settings:
       Show Family Friendly Only: "nens, infants, família, seguretat infantil, control parental"
     General Settings:
@@ -2792,6 +2812,8 @@ Video:
     Load Error: No s'ha pogut carregar la transcripció.
     Empty: Aquesta transcripció no conté text.
     No Results: Cap segment de la transcripció coincideix amb la cerca.
+    Not Translated: "Per traduir aquesta transcripció cal baixar un model de llengua."
+    Translate: "Tradueix"
   IP block: "YouTube ha blocat la vostra adreça IP per mirar vídeos, o aquest vídeo pot contenir contingut amb menors al qual YouTube restringeix l'accés als usuaris sense sessió iniciada. Si és un bloqueig d'IP, proveu de canviar a una altra VPN o servidor intermediari."
   Retry With Built-in Extraction: Torna-ho a provar amb l'extracció integrada
   Retry With yt-dlp Extraction: Torna-ho a provar amb l'extracció de yt-dlp
@@ -3582,6 +3604,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Camí de l'script que s'executa quan es detecta un bloqueig d'IP. L'OpenTubeX espera que acabi i després torna a carregar el vídeo. Si l'alternativa està activada, només s'executa quan també falla.
   Player Settings:
+    Expanded Ambient Mode: "Estén la brillantor per tota la finestra i la deixa veure a través de la navegació i les targetes al voltant del reproductor."
     Navigation Keys Follow Focus: "Les tecles de navegació, com les fletxes, controlen el reproductor fins que feu clic fora, per exemple als comentaris. Llavors desplacen la pàgina fins que torneu a fer clic al reproductor."
     Video Volume Interval: "Quant puja o baixa el volum cada vegada que premeu la tecla de fletxa amunt o avall o desplaceu per canviar-lo."
     Rewind on Resume: "Torna enrere aquest nombre de segons quan reprens un vídeo en pausa, perquè puguis tornar a veure els darrers moments. Posa-ho a 0 per desactivar-ho."
@@ -3619,6 +3642,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Mostra la barra d'estat només quan llisques des de la vora de la pantalla i torna-la a amagar al cap d'un moment. Tocar el reproductor ja no la mostra."
     Ask Before Preloading Large Playlists: "Demana confirmació abans de precarregar tots els vídeos d’una llista de reproducció amb més de {count} vídeos."
     Enable Timestamp Notes: "Afegeix un botó al reproductor, que posa en pausa el vídeo i obre una nota que enllaça amb el moment actual, i un botó Afegeix un marcador, que desa el moment sense pausar, per poder afegir-hi una nota més tard. Tots dos també tenen dreceres de teclat. La pàgina Notes reuneix les notes per vídeo, on podeu editar-les, copiar-les com a Markdown, desar-les en un fitxer o, a l'escriptori, afegir-les a Obsidian."
+    Double-Tap the Sides to Skip: "Feu un toc doble al costat dret del vídeo per avançar o al costat esquerre per retrocedir, segons l'interval d'avançament / retrocés ràpid. Cada toc addicional al mateix costat torna a saltar."
     Double-Tap With Two Fingers to Skip Chapters: "Feu doble toc amb dos dits al costat dret del vídeo per saltar al capítol següent, o al costat esquerre per tornar a l'inici del capítol actual. Durant els primers 3 segons d'un capítol, el costat esquerre us porta en canvi al capítol anterior, de manera que, si ho repetiu, aneu retrocedint pels capítols."
     Auto Select Dubs: Quan l'àudio original d'un vídeo és en una llengua que no llegiu, se'n reprodueix el doblatge en una llengua que llegiu, si n'hi ha. Llegiu la llengua de l'aplicació, l'idioma del contingut i les llengües afegides a «Traducció». Igualment podeu triar una altra pista d'àudio al reproductor.
   External Player Settings:
@@ -3635,6 +3659,8 @@ Tooltips:
     Bandwidth Limit: Limita la velocitat de transferència combinada de la cua dividint aquest límit entre les tasques simultànies. Introduïu 0 per no limitar-la.
     Remove Listened Episodes: Suprimeix la baixada d'un episodi RSS o de pòdcast quan compta com a vist, en arribar al llindar de visualització o en marcar-lo com a vist. Un episodi que s'està reproduint se suprimeix quan en surts. Les altres baixades es mantenen.
     Remove Listened Episodes To Trash: Mou a la paperera la baixada d'un episodi RSS o de pòdcast quan compta com a vist, en arribar al llindar de visualització o en marcar-lo com a vist. Un episodi que s'està reproduint es mou quan en surts. Les altres baixades es mantenen.
+    Remove Watched Videos: Suprimeix la baixada d'un vídeo, o d'una pista o una emissió d'un altre lloc, quan compta com a vist, en arribar al llindar de visualització o en marcar-lo com a vist. Un vídeo que s'està reproduint se suprimeix quan en surts. Les baixades de llistes de reproducció, les parts de vídeos i els episodis RSS es mantenen.
+    Remove Watched Videos To Trash: Mou a la paperera la baixada d'un vídeo, o d'una pista o una emissió d'un altre lloc, quan compta com a vist, en arribar al llindar de visualització o en marcar-lo com a vist. Un vídeo que s'està reproduint es mou quan en surts. Les baixades de llistes de reproducció, les parts de vídeos i els episodis RSS es mantenen.
   External Software Settings:
     yt-dlp Source: L'OpenTubeX pot utilitzar el yt-dlp instal·lat al sistema o baixar i gestionar-ne una còpia pròpia, que es desa al directori de dades de l'usuari.
     yt-dlp Channel: Seleccioneu quin canal de versions de yt-dlp baixa i gestiona l'OpenTubeX. Es recomana Estable per a la majoria d'usuaris.
@@ -3699,6 +3725,7 @@ Tooltips:
     Notify About Inactive Channels: "T'avisa quan els canals subscrits i els canals RSS no publiquen res durant tant de temps. La pàgina Canals els pot ordenar per última pujada."
   Theme Settings:
     TV Layout: Mostra fileres grans de vídeos per les quals us moveu amb el comandament, obre pàgines des d'una barra lateral i reprodueix els vídeos a tota la pantalla. Android TV i Google TV comencen amb aquesta opció activada.
+    TV Screen Margin: "Manté la interfície lluny de les vores de la pantalla, que molts televisors retallen. Desactiva-ho si el teu televisor mostra la imatge sencera."
     Toggle Playback With Tab Icon: En fer clic a la icona d’una pestanya amb un vídeo en reproducció o en pausa, es posa en pausa o es reprèn sense canviar a aquesta pestanya.
     Switch Tabs on Mouse Release: "En fer clic en una pestanya, s'hi canvia quan deixeu anar el botó del ratolí en lloc de quan el premeu, de manera que arrossegar una pestanya per moure-la no hi canvia."
     Only Show Important Notifications: Amaga les notificacions de l'aplicació que només confirmen una acció o informen d'un estat, incloses les que ofereixen Desfés. Els errors, els avisos, els recordatoris que heu configurat i les notificacions que demanen una decisió, com ara les sol·licituds d'actualització, continuen apareixent. El progrés de les operacions en segon pla, com ara l'actualització de les subscripcions, es mostra a la barra de progrés global en lloc d'una notificació. Les notificacions del sistema no es veuen afectades.
@@ -4069,6 +4096,7 @@ Downloads:
   Waiting for Charging: "S'està esperant un carregador"
   Remove File Failed: No s’ha pogut eliminar el fitxer baixat.
   Removed Listened Episode: S'ha eliminat la baixada de «{title}» després d'escoltar-lo
+  Removed Watched Video: S'ha eliminat la baixada de «{title}» després de mirar-lo
 Theme Discovery:
   Discover Themes: "Descobreix temes"
   Refresh: "Actualitza"
@@ -4599,6 +4627,8 @@ Twitch Chat:
   Sends As: "S'enviarà:"
   Translation Preview Hint: "Els teus missatges s'envien en aquesta llengua."
   Translation Failed: "El teu missatge no s'ha enviat perquè no s'ha pogut traduir: {error}"
+  Edit Translation: "Edita la traducció"
+  Edited Translation Hint: "La traducció editada s'envia tal com és."
   Translation Preview Hint YouTube: "Envia tradueix el missatge amb YouTube i el mostra aquí. Torneu a prémer Envia per enviar-lo."
 Emote Picker:
   Emotes: Emotes

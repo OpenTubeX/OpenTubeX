@@ -958,6 +958,7 @@
               :offline="isOffline"
               :current-time="showTranscript ? getCurrentTime : getLiveChatCurrentTime"
               :preferred-caption-index="preferredTranscriptCaptionIndex"
+              :requested="transcriptRequestedVideoId === videoId"
               :video-title="videoTitle"
               class="watchVideoSideBar watchVideoTranscript"
               @loaded="transcriptLoaded = $event"
@@ -1299,6 +1300,7 @@
           :offline="isOffline"
           :current-time="showTranscript ? getCurrentTime : getLiveChatCurrentTime"
           :preferred-caption-index="preferredTranscriptCaptionIndex"
+          :requested="transcriptRequestedVideoId === videoId"
           :video-title="videoTitle"
           :fullscreen-overlay="fullscreenDocks.transcript.open"
           class="watchVideoSideBar watchVideoTranscript"
@@ -1313,6 +1315,7 @@
         :phone-open="mobilePanel === 'chat'"
         :title="liveChatIsReplay ? $t('Video.Live Chat Replay') : $t('Video.Live Chat')"
         custom-header
+        anchor-bottom
         @close="closeLiveChat"
       >
         <watch-video-live-chat

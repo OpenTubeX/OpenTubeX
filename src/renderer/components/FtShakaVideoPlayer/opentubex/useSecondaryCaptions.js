@@ -4,6 +4,7 @@ import store from '../../../store/index'
 import { findCaptionByLocale } from '../../../../captionLanguages'
 import { getActiveCueText } from '../../../helpers/player/secondary-captions'
 import { getSubtitleRequestUrl } from '../../../helpers/player/subtitleCookies'
+import { TranslationDownloadNotConfirmedError } from '../../../helpers/translation/downloadConfirmation'
 
 /**
  * The secondary caption language the user picked while its settings write is still pending.
@@ -106,7 +107,9 @@ export function useSecondaryCaptions({
     const { signal } = abortController
 
     try {
-      const response = await fetch(await getSubtitleRequestUrl(caption.url, store.getters), { signal })
+      // Restored captions translate like automatic translations
+      const url = await getSubtitleRequestUrl(caption.url, store.getters, undefined, undefined, { automatic: !remember })
+      const response = await fetch(url, { signal })
       if (!response.ok) {
         throw new Error(`Secondary captions request failed with HTTP ${response.status}`)
       }
@@ -130,7 +133,10 @@ export function useSecondaryCaptions({
       if (signal.aborted) {
         return false
       }
-      console.error('Failed to load secondary captions', error)
+      // Translations whose download the user declined, or that only use downloaded models, show nothing.
+      if (!(error instanceof TranslationDownloadNotConfirmedError)) {
+        console.error('Failed to load secondary captions', error)
+      }
       secondaryCaption = null
       return false
     } finally {

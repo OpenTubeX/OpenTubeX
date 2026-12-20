@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: 登録チャンネルを非表示
   Hide subscribed channels description: 登録しているチャンネルの動画を非表示にして、新しいチャンネルが表示される余地を広げます。
 Subscriptions:
+  No Subscriptions: "まだ登録チャンネルがありません"
+  No Subscriptions Description: "別のアプリやバックアップから登録チャンネルをインポートするか、チャンネルを検索して登録してください。"
+  Find Channels: "チャンネルを探す"
   Refresh Cancel Failed: "更新をキャンセルできませんでした。もう一度お試しください。"
   Channel Errors:
     Summary: "{count} 件のチャンネルを更新できませんでした。"
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube の再生リストには YouTube の動画のみ保存できます
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} は YouTube の再生リストのため、YouTube の動画のみ保存できます"
 History:
+  Empty Description: "視聴した動画がここに表示されます。"
+  History Off: "再生履歴はオフです"
+  History Off Description: "オフの間、視聴した動画は保存されません。"
+  Turn On History: "再生履歴をオンにする"
   From Date: '開始日'
   To Date: '終了日'
   Channel Filter: 'チャンネル'
@@ -752,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "{source}→{target}の言語モデルを読み込んだままにする"
       Keep Loaded Description: "ピン留めしたモデルはアプリの起動時に読み込まれ、メモリに残るため、翻訳がすぐに始まります。"
       Language Download Failed: "{language}の言語モデルをダウンロードできませんでした"
-      Download Models Automatically: "言語モデルを自動的にダウンロード"
-      Download Models Automatically Description: "オフにすると、翻訳はダウンロードの前に確認し、ダウンロード済みのモデルは更新されません。"
+      Download Models: "言語モデルのダウンロード"
+      Download Models Description: "「自分で翻訳するとき」は自分で開始した翻訳の場合のみダウンロードし、自動翻訳はダウンロード済みのモデルを使用します。「事前に確認」では、ダウンロード済みのモデルも更新されません。"
+      Download Model Modes:
+        Always: "自動"
+        Manual: "自分で翻訳するとき"
+        Ask: "事前に確認"
     Avoid translation:
       Avoid translation: 動画の原文を優先
       Disabled: 無効
@@ -819,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: コメントを自動で読み込む
       Tooltip: ページを開いたときにコメントを読み込み、スクロールに合わせてさらに読み込みます。
+    Autoplay Comment Animations:
+      Label: コメントのGIFを自動再生
+      Tooltip: コメントや返信のアニメーション画像を、カーソルを合わせなくても再生します。「視覚効果を減らす」がオンの場合は静止したままです。
     Haptic Feedback: 触覚フィードバック
     Ignore System Haptics Setting: システムの触覚フィードバック設定を無視
     Share Menu Playlist: 共有された動画の保存先再生リスト
@@ -850,6 +864,7 @@ Settings:
     Engine Limit: カスタム検索エンジンは{count}件まで追加できます。
   Theme Settings:
     TV Layout: テレビ向けレイアウト
+    TV Screen Margin: "画面の余白"
     Toggle Playback With Tab Icon: タブのアイコンで再生・一時停止
     Switch Tabs on Mouse Release: "マウスボタンを離したときにタブを切り替える"
     Show New Tab Button Next to Tabs: 新しいタブボタンをタブの隣に表示
@@ -1060,6 +1075,8 @@ Settings:
       Dim Only: "暗くするだけ"
     Click Scrollbar Track to Scroll: "スクロールバーのクリックでスクロール"
   Player Settings:
+    Expanded Ambient Mode: "拡張アンビエントモード"
+    Ambient Mode Strength: "アンビエントモードの強さ"
     Navigation Keys Follow Focus: "ナビゲーションキーをフォーカスに追従させる"
     Video Volume Interval: "音量の変化幅"
     Rewind on Resume: "再開時に巻き戻す"
@@ -1237,6 +1254,7 @@ Settings:
     Timestamp Notes:
       Enable: "タイムスタンプメモを有効にする"
       Show Notes: 'メモを表示'
+    Double-Tap the Sides to Skip: "動画の左右をダブルタップしてスキップ"
     Double-Tap With Two Fingers to Skip Chapters: "2本指でダブルタップしてチャプターを移動"
     Player Controls:
       Audio: 音声
@@ -1345,6 +1363,7 @@ Settings:
       On Unmetered Networks: 従量制ではないネットワーク
       While Charging: 充電中
     Remove Listened Episodes: 聴き終えたエピソードのダウンロードを削除
+    Remove Watched Videos: 視聴済みの動画のダウンロードを削除
   Thumbnail Saving:
     Thumbnail Saving: サムネイル
     Enable: サムネイルの保存を有効化
@@ -2105,6 +2124,7 @@ Settings:
       Font Size: "文字サイズ, 文字を大きく, 文字を小さく, フォント"
       UI Scale: "ズーム, 拡大, 縮小, サイズ, 倍率"
       TV Layout: "テレビ, TV, リモコン, ソファ"
+      TV Screen Margin: "オーバースキャン, 端, 余白, 切れる, すき間"
     Parental Control Settings:
       Show Family Friendly Only: "子供, キッズ, 家族, ペアレンタルコントロール, 子供の安全"
     General Settings:
@@ -2349,6 +2369,8 @@ Video:
     Load Error: 文字起こしを読み込めませんでした。
     Empty: この文字起こしにはテキストがありません。
     No Results: 検索に一致する文字起こしの区間はありません。
+    Not Translated: "この文字起こしを翻訳するには、言語モデルのダウンロードが必要です。"
+    Translate: "翻訳"
   Retry With Built-in Extraction: 内蔵の抽出方式で再試行
   Retry With yt-dlp Extraction: yt-dlpの抽出方式で再試行
   Reloading video after streaming URL error: ストリーミングURLのエラー後に動画を再読み込み中
@@ -3008,6 +3030,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: IPブロックを検出したときに実行するスクリプトファイルのパスです。OpenTubeXは処理の完了を待ってから動画を再読み込みします。フォールバックが有効な場合は、フォールバックにも失敗したときだけ実行します。
   Player Settings:
+    Expanded Ambient Mode: "光をウィンドウ全体に広げ、ナビゲーションやプレーヤー周りのカードから透けて見えるようにします。"
     Navigation Keys Follow Focus: "矢印キーなどのナビゲーションキーは、プレーヤーの外（コメントなど）をクリックするまではプレーヤーを操作します。その後は、再びプレーヤーをクリックするまでページをスクロールします。"
     Video Volume Interval: "上下の矢印キーを押すか、スクロールして音量を変えるたびに音量が上下する量です。"
     Rewind on Resume: "一時停止した動画を再開するときに、この秒数だけ巻き戻して直前の場面をもう一度見られるようにします。0 にするとオフになります。"
@@ -3041,6 +3064,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "画面の端からスワイプしたときだけステータスバーを表示し、少し経つと再び非表示にします。プレーヤーをタップしても表示されなくなります。"
     Ask Before Preloading Large Playlists: "{count} 本を超える動画を含む再生リストのすべての動画を先読みする前に確認します。"
     Enable Timestamp Notes: "動画を一時停止し、現在の位置へのリンクを含むメモを開くプレーヤーボタンと、一時停止せずに現在の位置を保存して後からメモを追加できる「マーカーを追加」ボタンを追加します。どちらもキーボードショートカットで操作できます。メモページでは動画ごとにメモがまとめられ、編集、Markdown としてのコピー、ファイルへの保存、デスクトップでの Obsidian への追加ができます。"
+    Double-Tap the Sides to Skip: "動画の右側をダブルタップすると早送り、左側をダブルタップすると巻き戻しします。移動量は早送り/巻き戻し間隔です。同じ側をさらにタップするたびに再度スキップします。"
     Double-Tap With Two Fingers to Skip Chapters: "動画の右側を2本指でダブルタップすると次のチャプターへ、左側をダブルタップすると現在のチャプターの先頭へ移動します。チャプター開始から3秒以内は、左側で代わりに前のチャプターへ移動するため、繰り返すとチャプターを順にさかのぼれます。"
     Auto Select Dubs: 動画の元の音声が読めない言語の場合、読める言語の吹き替えがあればそれを再生します。読める言語とは、アプリの表示言語、コンテンツの言語、「翻訳」で追加した言語です。プレーヤーでは引き続きほかのオーディオ トラックを選択できます。
   Download Settings:
@@ -3050,6 +3074,8 @@ Tooltips:
     Bandwidth Limit: この上限を同時実行中のジョブで分け、キュー全体の転送速度を制限します。無制限にするには0を入力してください。
     Remove Listened Episodes: RSS またはポッドキャストのエピソードが視聴済みとみなされたとき（視聴済みのしきい値に達したか、視聴済みにしたとき）、そのダウンロードを削除します。再生中のエピソードは、そのページを離れたときに削除されます。ほかのダウンロードは残ります。
     Remove Listened Episodes To Trash: RSS またはポッドキャストのエピソードが視聴済みとみなされたとき（視聴済みのしきい値に達したか、視聴済みにしたとき）、そのダウンロードをゴミ箱に移動します。再生中のエピソードは、そのページを離れたときに移動されます。ほかのダウンロードは残ります。
+    Remove Watched Videos: 動画、またはほかのサイトのトラックや配信が視聴済みとみなされたとき（視聴済みのしきい値に達したか、視聴済みにしたとき）、そのダウンロードを削除します。再生中の動画は、そのページを離れたときに削除されます。再生リストのダウンロード、動画の一部、RSS のエピソードは残ります。
+    Remove Watched Videos To Trash: 動画、またはほかのサイトのトラックや配信が視聴済みとみなされたとき（視聴済みのしきい値に達したか、視聴済みにしたとき）、そのダウンロードをゴミ箱に移動します。再生中の動画は、そのページを離れたときに移動されます。再生リストのダウンロード、動画の一部、RSS のエピソードは残ります。
   External Software Settings:
     yt-dlp Source: システムにインストールされているyt-dlpを使用するか、OpenTubeXが独自にダウンロードして管理するyt-dlpを使用します。管理対象のコピーはユーザーデータディレクトリに保存されます。
     yt-dlp Channel: OpenTubeXがダウンロードして管理するyt-dlpのリリースチャンネルを選択します。ほとんどの場合はStableを推奨します。
@@ -3109,6 +3135,7 @@ Tooltips:
     Notify About Inactive Channels: "登録チャンネルやフィードがこの期間何も公開していない場合に通知します。チャンネルページでは最終アップロードで並べ替えられます。"
   Theme Settings:
     TV Layout: リモコンで移動できる大きな動画の列を表示し、横のレールからページを開き、動画を全画面で再生します。Android TV と Google TV では最初からオンです。
+    TV Screen Margin: "多くのテレビで切れてしまう画面の端からインターフェースを離して表示します。テレビに画像全体が表示される場合はオフにしてください。"
     Toggle Playback With Tab Icon: 再生中または一時停止中の動画があるタブのアイコンをクリックすると、そのタブに切り替えずに一時停止または再開します。
     Switch Tabs on Mouse Release: "タブをクリックすると、マウスボタンを押したときではなく離したときにそのタブに切り替わるため、タブをドラッグして移動しても切り替わりません。"
     Only Show Important Notifications: 操作の確認や状態を伝えるだけのアプリ内通知を非表示にします（「元に戻す」が表示されるものも含みます）。エラー、警告、設定したリマインダー、およびアップデートの確認など判断を求める通知は引き続き表示されます。登録チャンネルの更新などのバックグラウンド処理の進捗は、通知ではなく全体の進捗バーに表示されます。システム通知には影響しません。
@@ -3377,6 +3404,7 @@ Downloads:
   Waiting for Charging: "充電器の接続を待機中"
   Remove File Failed: ダウンロードしたファイルを削除できませんでした。
   Removed Listened Episode: 聴き終えた「{title}」のダウンロードを削除しました
+  Removed Watched Video: 視聴した「{title}」のダウンロードを削除しました
 Channels:
   Load More Channels: "チャンネルをさらに読み込む"
   Activity: アクティビティ
@@ -3952,6 +3980,8 @@ Twitch Chat:
   Sends As: "送信内容："
   Translation Preview Hint: "メッセージはこの言語で送信されます。"
   Translation Failed: "翻訳できなかったため、メッセージは送信されませんでした：{error}"
+  Edit Translation: "翻訳を編集"
+  Edited Translation Hint: "編集した翻訳はそのまま送信されます。"
   Translation Preview Hint YouTube: "送信すると、メッセージが YouTube で翻訳されてここに表示されます。もう一度送信すると送られます。"
 Emote Picker:
   Emotes: エモート

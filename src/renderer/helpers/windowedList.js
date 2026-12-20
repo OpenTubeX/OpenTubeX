@@ -1,31 +1,43 @@
+import { isInHiddenPage, isRendered } from './rendered.js'
+
 // Share observers across cards. Only the cheap shells stay mounted outside the
 // overscan region; measured fractional heights keep the scroll range stable.
 export const WINDOWED_LIST_OVERSCAN_PX = 800
-
-// Rows of a background tab keep their layout without rendering it. Measuring
-// them would lay out the hidden tab, and against the presented tab's scroll
-// position, so they keep their state until the tab shows again.
-function isRendered(element) {
-  return element.checkVisibility?.() ?? true
-}
 
 // Siblings in a background tab share a hidden parent container, so caching
 // parent visibility within one observer or frame pass avoids repeating
 // checkVisibility() across every row in the list.
 function createRenderedChecker() {
   const parents = new Map()
-  return element => {
+  const hiddenParents = new Map()
+  /**
+   * @param {Element} element
+   * @param {boolean} [hasBox] whether the element's IntersectionObserver
+   * entry reported a layout box
+   */
+  return (element, hasBox = false) => {
     const parent = element.parentElement
-    if (parent) {
-      let parentVisible = parents.get(parent)
-      if (parentVisible === undefined) {
-        // A `display: contents` parent has no box of its own, but its rows do.
-        parentVisible = isRendered(parent) || globalThis.getComputedStyle?.(parent).display === 'contents'
-        parents.set(parent, parentVisible)
-      }
-      if (!parentVisible) return false
+    if (!parent) return hasBox || isRendered(element)
+    let hidden = hiddenParents.get(parent)
+    if (hidden === undefined) {
+      hidden = isInHiddenPage(parent)
+      hiddenParents.set(parent, hidden)
     }
-    return isRendered(element)
+    // Rows of a hidden page keep their state until it shows again. Asking for
+    // their styles would update the hidden page's styles, which Chromium 156
+    // (Electron 45.8.1 and later) can crash on.
+    if (hidden) return false
+    // A row with a box shows unless one of the containers above hides it.
+    // checkVisibility() would lay out a page that changed since the last
+    // layout, such as one mounting rows while it scrolls.
+    if (hasBox) return true
+    let parentVisible = parents.get(parent)
+    if (parentVisible === undefined) {
+      // A `display: contents` parent has no box of its own, but its rows do.
+      parentVisible = isRendered(parent) || globalThis.getComputedStyle?.(parent).display === 'contents'
+      parents.set(parent, parentVisible)
+    }
+    return parentVisible && isRendered(element)
   }
 }
 
@@ -114,10 +126,16 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
       // Measure the whole batch before Vue can patch any card's DOM. Separate
       // animation callbacks would otherwise alternate layout reads and writes.
       const rendered = createRenderedChecker()
-      const measured = candidates.filter(candidate => candidate.canEvict(rendered)).map(candidate => ({
-        candidate,
-        height: candidate.element.getBoundingClientRect().height || candidate.height,
-      }))
+      const measured = []
+      for (const candidate of candidates) {
+        let measuredBounds = null
+        if (candidate.canEvict(rendered, bounds => { measuredBounds = bounds })) {
+          measured.push({
+            candidate,
+            height: (measuredBounds ?? candidate.element.getBoundingClientRect()).height || candidate.height,
+          })
+        }
+      }
       for (const { candidate, height } of measured) candidate.evict(height)
     })
   }
@@ -148,12 +166,20 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
   const margin = `${WINDOWED_LIST_OVERSCAN_PX}px 0px`
   const intersection = new Intersection(entries => {
     const rendered = createRenderedChecker()
+    // Check every row before mounting or releasing any, so that no check lays
+    // out a page that an earlier row in this batch changed.
+    const toMount = []
+    const toRelease = []
     for (const entry of entries) {
       const item = items.get(entry.target)
       if (!item) continue
       // Hiding its tab leaves a row where it was. Showing the tab again
       // restores the scroll position that brings the same rows near.
-      if (!entry.isIntersecting && !rendered(entry.target)) continue
+      if (!entry.isIntersecting) {
+        const rect = entry.boundingClientRect
+        const hasBox = rect != null && (rect.width > 0 || rect.height > 0)
+        if (!rendered(entry.target, hasBox)) continue
+      }
       if (holds > 0 && !item.suspended) {
         heldItems.add(item)
         continue
@@ -161,9 +187,13 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
       item.near = entry.isIntersecting
       if (item.suspended) continue
       if (item.near) {
-        item.mount()
-        continue
+        toMount.push(item)
+      } else {
+        toRelease.push(item)
       }
+    }
+    for (const item of toMount) item.mount()
+    for (const item of toRelease) {
       // A row that resumed or a list that was refreshed while suspended can
       // still wait for its remeasure.
       if (widthRemeasures.has(item)) scheduleRemeasure(item)
@@ -216,13 +246,13 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
         release() {
           if (!item.suspended && !item.near && isMounted()) scheduleRelease(item)
         },
-        canEvict(rendered = isRendered) {
+        canEvict(rendered = isRendered, reportBounds = null) {
           if (item.suspended || item.near || !items.has(element)) return false
           if (holds > 0) {
             heldItems.add(item)
             return false
           }
-          if (rendered(element) && !isProtected()) return true
+          if (rendered(element, item.height > 0 && !item.hidden) && !isProtected(reportBounds)) return true
           clearTimeout(retry)
           retry = setTimeout(() => item.release(), retryDelay)
           retryDelay = Math.min(retryDelay * 2, 30_000)
@@ -304,6 +334,11 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
     resumeRemeasures() {
       if (widthRemeasures.size > 0 && remeasureFrame === null) remeasureFrame = frame(remeasureWidths)
     },
+    remeasureAll() {
+      for (const item of items.values()) {
+        if (!item.near && !item.isMounted() && item.height > 0) scheduleRemeasure(item)
+      }
+    },
     disconnect() {
       cancel(releaseFrame)
       cancel(remeasureFrame)
@@ -335,6 +370,11 @@ export function observeWindowedListItem(element, options) {
 export function resumeWindowedListRemeasures() {
   sharedWindow?.resumeRemeasures()
   nestedWindow?.resumeRemeasures()
+}
+
+/** Queues distant unmounted shells across all windowed lists after typography changes. */
+export function remeasureAllWindowedLists() {
+  for (const list of windows) list.remeasureAll()
 }
 
 // Rows inside their own scroller, such as the watch-page playlist, need the

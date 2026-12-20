@@ -1,3 +1,4 @@
+import { toRaw } from 'vue'
 import { MAIN_PROFILE_ID, THEME_BG_COLOR, THEME_TEXT_COLOR } from '../../constants.js'
 
 const DEFAULT_PROFILE_BACKGROUND = '#000000'
@@ -7,8 +8,9 @@ const DEFAULT_PROFILE_TEXT = '#FFFFFF'
 // subscriptions are merged by membership, not updated by metadata refreshes.
 // Separate profiles sync their colors and icons as they are.
 export function getProfileSyncSignature(profiles) {
-  return JSON.stringify(profiles.map(profile => {
-    const channels = profile.subscriptions.map(channel => channel.id).sort()
+  return JSON.stringify(toRaw(profiles).map(rawProfile => {
+    const profile = toRaw(rawProfile)
+    const channels = toRaw(profile.subscriptions).map(channel => toRaw(channel).id).sort()
     if (profile.separate === true) {
       return [profile._id, profile.name, profile.bgColor, profile.textColor, profile.icon ?? null, channels, true]
     }

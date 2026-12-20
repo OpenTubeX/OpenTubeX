@@ -1,7 +1,8 @@
 /* Many TVs crop the edges of the picture (overscan), so Android TV and Google TV
    apps keep a 5% margin around their interface. Capacitor sets the system's
-   insets, which TVs don't have, on the root's style. */
-:root.appTelevision {
+   insets, which TVs don't have, on the root's style. People whose TV shows the
+   whole picture can turn the margin off. */
+:root.appTelevision.appTvScreenMargin {
   --safe-area-inset-top: 5vb !important;
   --safe-area-inset-bottom: 5vb !important;
   --safe-area-inset-left: 5vi !important;
@@ -51,13 +52,4 @@
   --fullscreen-actions-inline-end: calc(24px + var(--safe-area-inset-inline-end));
 
   inset-block-end: calc(82px + var(--safe-area-inset-bottom));
-}
-
-/* Amazon's WebView (Fire TV, Fire tablets) moves video that nothing covers onto
-   a hardware layer behind the page, which can stay black while the audio plays,
-   and which ignores CSS transforms. Chromium only puts fully opaque video there,
-   so this keeps the picture in the page, as it is while the controls cover it.
-   Without specificity, so rules that hide the video still apply. */
-:where(:root.appAmazonWebView) video {
-  opacity: 0.999;
 }

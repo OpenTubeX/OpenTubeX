@@ -82,7 +82,6 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
-import { isRendered } from '../../helpers/rendered'
 import { useI18n } from 'vue-i18n'
 
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
@@ -117,7 +116,7 @@ const props = defineProps({
 
 const { t } = useI18n()
 const shelfElement = useTemplateRef('shelfElement')
-const shelfWidth = ref(0)
+const shelfWidth = ref(getRememberedShelfWidth(props.itemMinWidth))
 const pageIndex = ref(0)
 // The page rendered beside the current one while a swipe or slide moves both.
 const companionPage = ref(null)
@@ -414,8 +413,10 @@ function suppressSwipeClick(event) {
 onMounted(() => {
   resizeObserver = new ResizeObserver(([entry]) => {
     const width = entry.contentRect.width
-    if (width <= 0 || !isRendered(shelfElement.value)) return
-    shelfWidth.value = width
+    const element = shelfElement.value
+    if (width <= 0 || !element || element.closest('.backgroundTab')) return
+    rememberShelfWidth(props.itemMinWidth, width)
+    if (shelfWidth.value !== width) shelfWidth.value = width
   })
   resizeObserver.observe(shelfElement.value)
 })
@@ -449,6 +450,19 @@ onBeforeUnmount(() => {
   resizeObserver?.disconnect()
   tvRowScroll.value?.dispose()
 })
+</script>
+
+<script>
+/** @type {Map<number, number>} */
+const rememberedShelfWidths = new Map()
+
+function getRememberedShelfWidth(itemMinWidth) {
+  return rememberedShelfWidths.get(itemMinWidth) ?? 0
+}
+
+function rememberShelfWidth(itemMinWidth, width) {
+  rememberedShelfWidths.set(itemMinWidth, width)
+}
 </script>
 
 <style scoped>

@@ -1,3 +1,5 @@
+import { isRendered } from './rendered.js'
+
 export const DEFAULT_SIZE = 360
 export const DEFAULT_HEIGHT = 202
 export const MIN_SIZE = 240
@@ -28,7 +30,7 @@ export function getScrollMiniInlineLayoutHeight(container, lastKnownHeight = 0) 
 
   // A background tab keeps its layout without rendering it, so its player
   // counts as hidden, and measuring it would lay out the hidden tab.
-  const width = container.checkVisibility?.() === false ? 0 : container.offsetWidth
+  const width = isRendered(container) ? container.offsetWidth : 0
   if (width <= 0) {
     return 0
   }
@@ -273,17 +275,24 @@ export function getViewportInsets({ includeSideNav = false, revealSideNav = fals
       if (revealSideNav && sideNav.hasAttribute('data-watch-return-expanded')) {
         // Watch forces an expanded, translated sidebar. Measure its browsing
         // width outside that overlay before the swipe chooses its destination.
-        const probe = sideNav.cloneNode(false)
-        probe.removeAttribute('id')
-        probe.classList.toggle('expanded', sideNav.dataset.watchReturnExpanded === 'true')
-        probe.style.cssText = 'position:fixed;left:0;right:auto;visibility:hidden;transition:none;transform:none'
-        document.body.append(probe)
-        const width = probe.getBoundingClientRect().width
+        // The probe sits beside the sidebar to inherit the widths the app sets
+        // for the Font Size setting, and names its width itself because the
+        // overlay's rules would otherwise widen a copy of the sidebar.
+        const probe = document.createElement('div')
+        let width = 'var(--desktop-nav-rail-width)'
+        if (sideNav.dataset.watchReturnExpanded === 'true') {
+          width = 'var(--desktop-nav-expanded-width)'
+        } else if (sideNav.hasAttribute('data-watch-return-labels-hidden')) {
+          width = '50px'
+        }
+        probe.style.cssText = `position:fixed;inline-size:${width};visibility:hidden`
+        sideNav.after(probe)
+        const probeWidth = probe.getBoundingClientRect().width
         probe.remove()
         const right = rect.left > viewportWidth - rect.right
         const inset = Number.parseFloat(getComputedStyle(sideNav)[right ? 'right' : 'left']) || 0
-        const left = right ? viewportWidth - inset - width : inset
-        rect = { ...rect, left, right: left + width }
+        const left = right ? viewportWidth - inset - probeWidth : inset
+        rect = { ...rect, left, right: left + probeWidth }
       }
       if (rect.left <= viewportWidth - rect.right) {
         leftInset = Math.max(leftInset, rect.right + MARGIN)

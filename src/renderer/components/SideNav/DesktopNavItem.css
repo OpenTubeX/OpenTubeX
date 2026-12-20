@@ -155,7 +155,7 @@
 
   .expanded,
   .expanded .inner {
-    inline-size: 200px;
+    inline-size: var(--desktop-nav-expanded-width);
   }
 
   .expanded .navOption,

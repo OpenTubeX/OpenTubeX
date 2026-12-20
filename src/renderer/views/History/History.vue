@@ -225,11 +225,33 @@
         />
         <template v-else>
           <FtStatusMessage
-            v-if="historyCacheSorted.length === 0"
+            v-if="historyCacheSorted.length === 0 && !rememberHistory"
+            tone="neutral"
+            :icon="['fas', 'clock-rotate-left']"
+            :message="t('History.History Off')"
+            :description="t('History.History Off Description')"
+          >
+            <FtButton
+              :label="t('History.Turn On History')"
+              :icon="['fas', 'power-off']"
+              @click="turnOnHistory"
+            />
+          </FtStatusMessage>
+          <FtStatusMessage
+            v-else-if="historyCacheSorted.length === 0"
             tone="neutral"
             :icon="['fas', 'clock-rotate-left']"
             :message="t(&quot;History['Your history list is currently empty.']&quot;)"
-          />
+            :description="t('History.Empty Description')"
+          >
+            <FtButton
+              :label="t('Settings.Data Settings.Import History')"
+              :icon="['fas', 'import']"
+              :text-color="null"
+              :background-color="null"
+              @click="openHistoryImport"
+            />
+          </FtStatusMessage>
           <FtStatusMessage
             v-else-if="activeData.length === 0"
             tone="neutral"
@@ -572,6 +594,19 @@ const sortByNames = computed(() => [
 ])
 
 /** @type {import('vue').ComputedRef<'latest_played_first' | 'earliest_played_first'>} */
+const rememberHistory = computed(() => store.getters.getRememberHistory)
+
+async function turnOnHistory() {
+  await store.dispatch('updateRememberHistory', true)
+  // The button disappears with the state that showed it
+  historyHeading.value?.focus({ preventScroll: true })
+}
+
+function openHistoryImport() {
+  store.commit('setSettingsWindowSection', { section: 'data', tab: 'data' })
+  store.dispatch('showSettingsWindow')
+}
+
 const sortBy = computed(() => store.getters.getUserHistorySortBy)
 
 /**

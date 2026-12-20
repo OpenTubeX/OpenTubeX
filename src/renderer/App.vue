@@ -25,6 +25,7 @@
     }, `tabBar-${tabBarPosition}`]"
     :style="appStyle"
   >
+    <AmbientBackdrop />
     <TabBar
       v-if="isElectron && !tvLayout"
       :inert="isAnyPromptOpen"
@@ -57,6 +58,7 @@
       :inert="isAnyPromptOpen"
       :force-expanded="useWatchSideNavOverlay"
       :data-watch-return-expanded="sideNavOpenBeforeWatchOverlay"
+      :data-watch-return-labels-hidden="(sideNavOpenBeforeWatchOverlay === false && hideLabelsSideBar) || undefined"
     />
     <Transition name="fade">
       <button
@@ -367,13 +369,6 @@ import { OPEN_MOBILE_CONTEXT_MENU_EVENT } from './helpers/buttonMenu'
 import { installIosContextMenu } from './helpers/iosContextMenu'
 import { getFullscreenLayer, onFullscreenLayerChange } from './helpers/fullscreenLayer'
 import '@fontsource-variable/geist'
-import '@fontsource-variable/google-sans'
-import '@fontsource-variable/figtree'
-import '@fontsource-variable/source-sans-3'
-import '@fontsource-variable/ibm-plex-sans'
-import '@fontsource-variable/inter'
-import '@fontsource-variable/manrope'
-import '@fontsource-variable/plus-jakarta-sans'
 import { supportsYtDlp } from './helpers/ytDlpCapabilities'
 import { isAppHidden } from './helpers/appVisibility.js'
 import { migrateLegacyCommentPins } from './helpers/commentPins'
@@ -396,6 +391,7 @@ import { routerKey, useRoute, useRouter } from 'vue-router'
 import FtFlexBox from './components/ft-flex-box/ft-flex-box.vue'
 import TopNav from './components/TopNav/TopNav.vue'
 import SideNav from './components/SideNav/SideNav.vue'
+import AmbientBackdrop from './components/AmbientBackdrop/AmbientBackdrop.vue'
 import { multipleTabsActionConfirmationKey } from './tabs/multipleTabsActionConfirmation'
 import TabContent from './components/TabContent/TabContent.vue'
 import { handleRestoredAndroidAppData } from './helpers/androidStorage'
@@ -410,7 +406,6 @@ import FtLinearProgress from './components/FtLinearProgress/FtLinearProgress.vue
 
 import store from './store/index'
 import {
-  getAndroidAmazonWebView,
   getAndroidTelevision,
   getAndroidHardwareKeyboardState,
   setAndroidIncognitoKeyboard,
@@ -443,6 +438,7 @@ import { getLinkTabAvatar, getLinkTabTitle, trackClickedLinks } from './helpers/
 import { translateWindowTitle } from './helpers/strings'
 import { normalizeScrollbarThumbWidth } from './constants/scrollbar'
 import { getAppFontFamily } from './helpers/appFont'
+import { ensureAppFontLoaded } from './helpers/appFontLoader'
 import { setupPhoneViewport } from './helpers/phoneViewport'
 import { createCapacitorUiScale } from './helpers/capacitorUiScale'
 import { usesCapacitorTabletLayout } from './helpers/capacitorLayout'
@@ -916,7 +912,7 @@ function scheduleIdleStartupWork() {
           if (stopped || appUnmounted) return
           cleanup = initializeGamepadNavigation({
             onBack: handleGamepadBack,
-            onNavigate: () => store.dispatch('showOutlines'),
+            onNavigate: () => { if (outlinesHidden.value) store.dispatch('showOutlines') },
             onPlayPause: handleGamepadPlayPause,
           })
         })
@@ -1532,6 +1528,7 @@ const thumbnailSize = computed(() => store.getters.getThumbnailSize)
 watch(thumbnailSize, updateThumbnailListSize)
 
 function updateAppFont() {
+  ensureAppFontLoaded(appFont.value)
   document.body.style.setProperty(
     '--app-font-family',
     getAppFontFamily(appFont.value)
@@ -1608,11 +1605,7 @@ getAndroidTelevision().then(television => { if (television) handleRemoteUsed() }
   .catch(error => console.error('Failed to read the Android TV state', error))
 onBeforeUnmount(() => window.removeEventListener('opentubex:remote-used', handleRemoteUsed))
 useRootClass('appTelevision', television)
-// Amazon's WebView draws video on its own hardware layer (androidTelevision.css).
-const amazonWebView = ref(false)
-getAndroidAmazonWebView().then(amazon => { amazonWebView.value = amazon })
-  .catch(error => console.error('Failed to read the WebView provider', error))
-useRootClass('appAmazonWebView', amazonWebView)
+useRootClass('appTvScreenMargin', computed(() => television.value && store.getters.getTvScreenMargin))
 let removeRemoteNavigation = null
 let remoteNavigationSession = 0
 watch(television, enabled => {
@@ -1626,7 +1619,7 @@ watch(television, enabled => {
       .then(({ initializeRemoteNavigation }) => {
         if (appUnmounted || session !== remoteNavigationSession) return
         removeRemoteNavigation = initializeRemoteNavigation({
-          onNavigate: () => store.dispatch('showOutlines'),
+          onNavigate: () => { if (outlinesHidden.value) store.dispatch('showOutlines') },
         })
       })
       .catch(error => console.error('Failed to initialize remote navigation', error))

@@ -51,6 +51,8 @@ services:
         invidious_companion_key: "${INVIDIOUS_COMPANION_KEY:?Set INVIDIOUS_COMPANION_KEY in .env}"
         hmac_key: "${INVIDIOUS_HMAC_KEY:?Set INVIDIOUS_HMAC_KEY in .env}"
         login_enabled: false
+        # Info logs the path of every request, which names the watched videos
+        log_level: Warn
     healthcheck:
       test: wget -nv --tries=1 --spider http://127.0.0.1:3000/api/v1/stats || exit 1
       interval: 30s

@@ -1,4 +1,5 @@
 import { gamepadInputLast } from './gamepadInput'
+import { focusWithRemote, isTextField } from './focusWithRemote'
 import { isRendered } from './rendered'
 import { finishTvRowGlides } from './tvRowScroll'
 
@@ -62,7 +63,6 @@ const TOAST_SELECTOR = '.toast-holder [data-sonner-toast]:not([data-removed="tru
 const PAGE_SELECTOR = '.tabContent[aria-hidden="false"]'
 // Gamepads and TV remotes seek and play from the video itself, so it is a focus stop.
 const VIDEO_SELECTOR = '.shaka-video-container'
-const NON_TEXT_INPUT_TYPES = new Set(['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit'])
 const ARROW_KEY_DIRECTIONS = {
   ArrowUp: 'up',
   ArrowDown: 'down',
@@ -104,8 +104,6 @@ let railReturnTarget = null
 // Instead of a next element: the page scrolls on, see findSpatialCandidate()
 const SCROLL_PAGE = Symbol('scroll page')
 const SCROLLING_OVERFLOW = new Set(['auto', 'scroll', 'overlay'])
-/** @type {WeakMap<HTMLElement, { inputMode: string | null, count: number }>} */
-const keyboardlessFocusVisits = new WeakMap()
 
 /**
  * Enables navigation with controllers that follow the standard Gamepad mapping.
@@ -710,6 +708,16 @@ export function moveGamepadFocus(direction, { remote = false } = {}) {
   }
 
   if (remote && restorePageFocus()) return true
+  const fastTarget = findFastTvListNeighbor(activeElement, direction)
+  if (fastTarget !== null) {
+    if (remote) {
+      focusWithRemote(fastTarget)
+    } else {
+      fastTarget.focus({ preventScroll: true, focusVisible: true })
+    }
+    getNavigationElement(fastTarget).scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    return true
+  }
   const focusableElements = getFocusableElements()
   const focused = activeElement instanceof HTMLElement && activeElement !== document.body && isVisible(activeElement)
     ? activeElement
@@ -777,6 +785,97 @@ export function moveGamepadFocus(direction, { remote = false } = {}) {
 }
 
 /**
+ * O(1) neighbor lookup when moving within a TV grid or row of video/media items.
+ * Avoids scanning the entire document with `querySelectorAll` and layout/style
+ * queries on every D-pad press, falling back to full spatial search at edges or
+ * whenever a layer, toast, or non-standard layout is present.
+ * @param {Element | null} activeElement
+ * @param {'up' | 'down' | 'left' | 'right'} direction
+ * @returns {HTMLElement | null}
+ */
+function findFastTvListNeighbor(activeElement, direction) {
+  if (!isTvLayout() || !(activeElement instanceof HTMLElement) || document.fullscreenElement !== null) {
+    return null
+  }
+  if (!activeElement.matches('.ft-list-item .title[href], .mediaGrid a[href]')) {
+    return null
+  }
+  if (document.querySelector(TOAST_SELECTOR) !== null) return null
+  for (const layer of document.querySelectorAll(GAMEPAD_LAYER_SELECTOR)) {
+    if (layer instanceof HTMLElement && isVisible(layer)) return null
+  }
+  if (document.querySelector('.ftVideoPlayer.fullWindow') !== null) return null
+
+  const item = activeElement.closest('[data-feed-item-key], .mediaGrid > li')
+  if (!(item instanceof HTMLElement) || !item.parentElement) return null
+
+  const sourceRect = getNavigationRect(activeElement)
+  if (!isOnScreen(sourceRect)) return null
+
+  // A covered card, such as a blocked one, has other stops than its title, so
+  // the full search handles the row.
+  const COVERED = Symbol('covered')
+  /** @returns {HTMLElement | typeof COVERED | null} */
+  const getItemStop = sibling => {
+    const candidate = sibling.matches('a[href]')
+      ? sibling
+      : sibling.querySelector('.title[href]') ?? sibling.querySelector('a[href]')
+    if (!(candidate instanceof HTMLElement)) return null
+    if (candidate.closest('[inert], [aria-hidden="true"]')) return COVERED
+    return isVisible(candidate) ? candidate : null
+  }
+
+  const horizontal = direction === 'left' || direction === 'right'
+  if (horizontal) {
+    const lineEnd = getLineEndDirection(activeElement)
+    const forward = direction === lineEnd
+    let sibling = forward ? item.nextElementSibling : item.previousElementSibling
+    for (let steps = 0; sibling instanceof HTMLElement && steps < 4; steps++) {
+      const target = getItemStop(sibling)
+      if (target === COVERED) return null
+      if (target !== null) {
+        const targetRect = getNavigationRect(target)
+        if (inBeam(sourceRect, targetRect, direction) && isCandidate(sourceRect, targetRect, direction, false)) {
+          return target
+        }
+        // First visible sibling wrapped to another row, so we are at the row edge.
+        return null
+      }
+      sibling = forward ? sibling.nextElementSibling : sibling.previousElementSibling
+    }
+    return null
+  }
+
+  const forward = direction === 'down'
+  let sibling = forward ? item.nextElementSibling : item.previousElementSibling
+  let nextRowEdge = null
+  for (let steps = 0; sibling instanceof HTMLElement && steps < 16; steps++) {
+    const target = getItemStop(sibling)
+    if (target === COVERED) return null
+    if (target !== null) {
+      const targetRect = getNavigationRect(target)
+      const inDirection = forward
+        ? targetRect.top >= sourceRect.bottom - 4
+        : targetRect.bottom <= sourceRect.top + 4
+      if (inDirection) {
+        const edge = forward ? targetRect.top : targetRect.bottom
+        if (nextRowEdge === null) {
+          nextRowEdge = edge
+        } else if (Math.abs(edge - nextRowEdge) > Math.max(sourceRect.height, targetRect.height) * 0.5) {
+          // Passed into a second row without finding a column match; fall back.
+          return null
+        }
+        if (rangesOverlap(sourceRect.left, sourceRect.right, targetRect.left, targetRect.right)) {
+          return target
+        }
+      }
+    }
+    sibling = forward ? sibling.nextElementSibling : sibling.previousElementSibling
+  }
+  return null
+}
+
+/**
  * Pages and dialogs move the focus to elements that are no stops themselves,
  * such as a heading, the dialog, or the player that the video's shortcuts
  * act in, from where navigation moves on.
@@ -794,53 +893,6 @@ function findCandidateFromUnlistedFocus(focused, candidates, direction) {
   if (focused.closest(GAMEPAD_LAYER_SELECTOR) !== candidates[0].closest(GAMEPAD_LAYER_SELECTOR)) return candidates[0]
   // Text moves on from where it is.
   return findSpatialCandidate(focused, candidates, direction)
-}
-
-/**
- * TVs show their keyboard as soon as a text field gets focus, which would cover
- * the page while a remote only moves past it. Once the focus has been reported
- * without it, the center of the D-pad opens the keyboard as usual.
- * @param {HTMLElement} element
- */
-function focusWithoutKeyboard(element) {
-  // The focus can come back before the previous visit restored the original mode.
-  const visit = keyboardlessFocusVisits.get(element) ?? { inputMode: element.getAttribute('inputmode'), count: 0 }
-  visit.count++
-  keyboardlessFocusVisits.set(element, visit)
-  element.setAttribute('inputmode', 'none')
-  element.focus({ preventScroll: true, focusVisible: true })
-  // The focus is reported with the frame after it.
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    if (--visit.count > 0) return
-    keyboardlessFocusVisits.delete(element)
-    if (visit.inputMode === null) {
-      element.removeAttribute('inputmode')
-    } else {
-      element.setAttribute('inputmode', visit.inputMode)
-    }
-  }))
-}
-
-/**
- * Moves a TV remote's focus, which opens no keyboard on a text field.
- * @param {HTMLElement} element
- */
-export function focusWithRemote(element) {
-  if (isTextField(element)) {
-    focusWithoutKeyboard(element)
-  } else {
-    element.focus({ preventScroll: true, focusVisible: true })
-  }
-}
-
-/**
- * Whether the element takes text from the on-screen keyboard.
- * @param {Element} element
- */
-function isTextField(element) {
-  return element instanceof HTMLTextAreaElement ||
-    (element instanceof HTMLInputElement && !NON_TEXT_INPUT_TYPES.has(element.type)) ||
-    (element instanceof HTMLElement && element.isContentEditable)
 }
 
 /**
@@ -969,9 +1021,10 @@ export function deactivateActiveRangeInput() {
  */
 function getFocusableElements(navigationRootOverride = null) {
   const navigationRoot = navigationRootOverride ?? getNavigationRoot()
+  const tv = isTvLayout()
 
   // Every press checks the whole page, so the checks that read no layout come first.
-  const elements = [
+  const candidates = [
     ...navigationRoot.querySelectorAll(FOCUSABLE_SELECTOR),
     ...getToastControls(navigationRoot),
   ].filter(element => {
@@ -987,37 +1040,57 @@ function getFocusableElements(navigationRootOverride = null) {
     if (element.matches(':disabled, [aria-disabled="true"]')) {
       return false
     }
-    // Also what a closing dropdown still shows
-    if (element.closest('[inert], [aria-hidden="true"], .icon-dropdown-leave-active')) {
+    // Skip hidden background tabs and closing dropdowns without reading layout.
+    if (element.closest('[inert], [aria-hidden="true"], .backgroundTab, .icon-dropdown-leave-active')) {
       return false
     }
-
-    return isVisible(element)
+    return true
   })
-  return isTvLayout() ? keepOneStopPerListItem(elements) : elements
-}
 
-/**
- * The TV layout stops once on each video or playlist in a list: on its title,
- * which opens it, or else on its first control.
- * @param {HTMLElement[]} elements
- * @returns {HTMLElement[]}
- */
-function keepOneStopPerListItem(elements) {
-  /** @type {Map<Element, HTMLElement>} */
-  const stops = new Map()
-  for (const element of elements) {
-    const listItem = element.closest(LIST_ITEM_SELECTOR)
-    if (listItem === null) continue
-    const stop = stops.get(listItem)
-    if (stop === undefined || (!stop.matches('.title[href]') && element.matches('.title[href]'))) {
-      stops.set(listItem, element)
-    }
+  if (!tv) {
+    return candidates.filter(isVisible)
   }
-  return elements.filter(element => {
+
+  // In TV layout each list item has one focus stop (preferring `.title[href]`).
+  // Check that preferred stop first so we skip layout/visibility reads on the
+  // 5-10 other hidden/secondary controls inside every card.
+  /** @type {Map<Element, HTMLElement[]>} */
+  const listItems = new Map()
+  /** @type {HTMLElement[]} */
+  const result = []
+  /** @type {Map<Element, number>} */
+  const listItemSlot = new Map()
+  for (const element of candidates) {
     const listItem = element.closest(LIST_ITEM_SELECTOR)
-    return listItem === null || stops.get(listItem) === element
-  })
+    if (listItem === null) {
+      if (isVisible(element)) result.push(element)
+      continue
+    }
+    let group = listItems.get(listItem)
+    if (group === undefined) {
+      group = []
+      listItems.set(listItem, group)
+      listItemSlot.set(listItem, result.length)
+      result.push(null)
+    }
+    group.push(element)
+  }
+  for (const [listItem, group] of listItems) {
+    let chosen = null
+    const title = group.find(element => element.matches('.title[href]'))
+    if (title !== undefined && isVisible(title)) {
+      chosen = title
+    } else {
+      for (const element of group) {
+        if (element !== title && isVisible(element)) {
+          chosen = element
+          break
+        }
+      }
+    }
+    result[listItemSlot.get(listItem)] = chosen
+  }
+  return result.filter(Boolean)
 }
 
 /**
@@ -1085,8 +1158,18 @@ function findSpatialCandidate(currentElement, candidates, direction) {
   const pinned = getPinnedAncestor(currentElement)
   /** @type {Map<Element, Element | null>} */
   const sections = new Map()
+  /** @type {Map<Element | null, DOMRect>} */
+  const sectionRects = new Map()
+  const cachedSectionRect = target => {
+    let cached = sectionRects.get(target)
+    if (cached === undefined) {
+      cached = getSectionRect(target)
+      sectionRects.set(target, cached)
+    }
+    return cached
+  }
   const section = getNavigationSection(currentElement, sections)
-  const sectionRect = getSectionRect(section)
+  const sectionRect = cachedSectionRect(section)
   const inRail = currentElement.closest(NAVIGATION_RAIL_SELECTOR) !== null
   const inToast = currentElement.closest(TOAST_SELECTOR) !== null
   const lineEndDirection = getLineEndDirection(currentElement)
@@ -1140,7 +1223,7 @@ function findSpatialCandidate(currentElement, candidates, direction) {
     // another section beside this one, such as from the side navigation to
     // the page, but not to the header above it, from either.
     if (horizontal && !inBeam(source, rect, direction) && (sameSection || !inBeam(sectionRect, rect, direction) ||
-      !inBeam(getSectionRect(candidateSection), source, direction))) {
+      !inBeam(cachedSectionRect(candidateSection), source, direction))) {
       continue
     }
 
@@ -1664,6 +1747,12 @@ function adjustRangeInput(input, direction) {
 function isVisible(element) {
   // Content of a background tab keeps its layout without rendering it, so
   // checking that first also keeps from laying out the hidden tab.
+  if (typeof element.checkVisibility === 'function') {
+    // Chromium before 121 only knows the older name of the visibility option.
+    if (!isRendered(element, { visibilityProperty: true, checkVisibilityCSS: true })) return false
+    const rect = element.getBoundingClientRect()
+    return rect.width > 0 && rect.height > 0
+  }
   if (!isRendered(element)) return false
   const rect = element.getBoundingClientRect()
   const style = getComputedStyle(element)

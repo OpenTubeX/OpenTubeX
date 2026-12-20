@@ -252,6 +252,9 @@ Home Page:
   Hide subscribed channels: Slėpti prenumeruojamus kanalus
   Hide subscribed channels description: Slepia vaizdo įrašus iš kanalų, kuriuos prenumeruojate, kad naujiems kanalams liktų daugiau vietos.
 Subscriptions:
+  No Subscriptions: "Prenumeratų dar nėra"
+  No Subscriptions Description: "Importuokite prenumeratas iš kitos programos ar atsarginės kopijos arba suraskite kanalą ir jį prenumeruokite."
+  Find Channels: "Rasti kanalų"
   Refresh Cancel Failed: "Nepavyko atšaukti atnaujinimo. Bandykite dar kartą."
   Channel Errors:
     Summary: "Nepavyko atnaujinti {count} kanalo. | Nepavyko atnaujinti {count} kanalų. | Nepavyko atnaujinti {count} kanalų."
@@ -538,6 +541,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube grojaraščiai priima tik YouTube vaizdo įrašus
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} yra YouTube grojaraštis, priimantis tik YouTube vaizdo įrašus"
 History:
+  Empty Description: "Čia bus rodomi jūsų žiūrimi vaizdo įrašai."
+  History Off: "Žiūrėjimo istorija išjungta"
+  History Off Description: "Kol ji išjungta, žiūrimi vaizdo įrašai neišsaugomi."
+  Turn On History: "Įjungti žiūrėjimo istoriją"
   From Date: 'Nuo'
   To Date: 'Iki'
   Channel Filter: 'Kanalas'
@@ -872,8 +879,12 @@ Settings:
       Keep Language Model Loaded: "Laikyti kalbos modelį {source} → {target} įkeltą"
       Keep Loaded Description: "Prisegti modeliai įkeliami paleidžiant programėlę ir lieka atmintyje, todėl jų vertimai prasideda iškart."
       Language Download Failed: "Nepavyko atsisiųsti kalbos modelių: {language}"
-      Download Models Automatically: "Automatiškai atsisiųsti kalbos modelius"
-      Download Models Automatically Description: "Išjungus, vertimai klausia prieš atsisiųsdami, o atsisiųsti modeliai neatnaujinami."
+      Download Models: "Atsisiųsti kalbos modelius"
+      Download Models Description: "„Kai verčiu“ atsisiunčia tik jūsų pradėtiems vertimams, o automatiniai vertimai naudoja atsisiųstus modelius. „Pirma paklausti“ taip pat neleidžia atnaujinti atsisiųstų modelių."
+      Download Model Modes:
+        Always: "Automatiškai"
+        Manual: "Kai verčiu"
+        Ask: "Pirma paklausti"
     Avoid translation:
       Avoid translation: Teikti pirmenybę neverstam vaizdo įrašo tekstui
       Disabled: Išjungta
@@ -940,6 +951,9 @@ Settings:
     Auto Load Comments:
       Label: Automatiškai įkelti komentarus
       Tooltip: Įkelti komentarus atidarius puslapį ir slenkant įkelti daugiau.
+    Autoplay Comment Animations:
+      Label: Automatiškai leisti GIF komentaruose
+      Tooltip: Leisti animuotus vaizdus komentaruose ir atsakymuose neužvedus ant jų žymeklio. Įjungus „Mažiau animacijos“ jie lieka nejudantys.
     Haptic Feedback: Haptinis atsakas
     Ignore System Haptics Setting: Nepaisyti sistemos haptikos nustatymo
     Share Menu Playlist: Grojaraštis bendrinamiems vaizdo įrašams
@@ -971,6 +985,7 @@ Settings:
     Engine Limit: Galite pridėti iki {count} pasirinktinių paieškos sistemų.
   Theme Settings:
     TV Layout: TV išdėstymas
+    TV Screen Margin: "Ekrano paraštė"
     Toggle Playback With Tab Icon: Leisti ir pristabdyti kortelės piktograma
     Switch Tabs on Mouse Release: "Perjungti korteles atleidus pelės mygtuką"
     Show New Tab Button Next to Tabs: Rodyti naujos kortelės mygtuką šalia kortelių
@@ -1244,6 +1259,8 @@ Settings:
       Dim Only: "Tik pritemdyti"
     Click Scrollbar Track to Scroll: "Slinkti spustelėjus slinkties juostą"
   Player Settings:
+    Expanded Ambient Mode: "Išplėstas fono apšvietimo režimas"
+    Ambient Mode Strength: "Fono apšvietimo stiprumas"
     Navigation Keys Follow Focus: "Naršymo klavišai seka fokusą"
     Video Volume Interval: "Garsumo žingsniai"
     Rewind on Resume: "Atsukti atgal tęsiant"
@@ -1437,6 +1454,7 @@ Settings:
     Timestamp Notes:
       Enable: "Įjungti laiko žymų pastabas"
       Show Notes: 'Rodyti pastabas'
+    Double-Tap the Sides to Skip: "Dukart bakstelėkite vaizdo įrašo šonus, kad persuktumėte"
     Double-Tap With Two Fingers to Skip Chapters: "Dukart bakstelėkite dviem pirštais, kad praleistumėte skyrius"
     Player Controls:
       Audio: Garsas
@@ -1547,6 +1565,7 @@ Settings:
       On Unmetered Networks: Nematuojamuose tinkluose
       While Charging: Kraunant
     Remove Listened Episodes: Pašalinti epizodų atsisiuntimus po klausymo
+    Remove Watched Videos: Pašalinti vaizdo įrašų atsisiuntimus po peržiūros
   Thumbnail Saving:
     Thumbnail Saving: Miniatiūros
     Enable: Įgalinti miniatiūrų išsaugojimą
@@ -2383,6 +2402,7 @@ Settings:
       Font Size: "teksto dydis, didesnis tekstas, mažesnis tekstas, šriftas"
       UI Scale: "mastelis, priartinti, dydis, didesnis, mažesnis"
       TV Layout: "televizorius, televizija, pultas, sofa"
+      TV Screen Margin: "overscan, kraštai, rėmelis, nukirpta, tarpas"
     Parental Control Settings:
       Show Family Friendly Only: "vaikai, šeima, tėvų kontrolė, vaikų saugumas"
     General Settings:
@@ -2679,6 +2699,8 @@ Video:
     Load Error: Nepavyko įkelti nuorašo.
     Empty: Šiame nuoraše nėra teksto.
     No Results: Nė vienas nuorašo fragmentas neatitinka paieškos.
+    Not Translated: "Norint išversti šį nuorašą, reikia atsisiųsti kalbos modelį."
+    Translate: "Versti"
   IP block: YouTube užblokavo jūsų IP adresą ir neleidžia žiūrėti vaizdo įrašų, arba šiame vaizdo įraše gali būti turinio su nepilnamečiais, prie kurio YouTube riboja prieigą neprisijungusiems naudotojams. Jei tai IP blokavimas, pabandykite naudoti kitą VPN arba tarpinį serverį.
   Retry With Built-in Extraction: Bandyti dar kartą naudojant integruotą išgavimą
   Retry With yt-dlp Extraction: Bandyti dar kartą naudojant yt-dlp išgavimą
@@ -3432,6 +3454,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Scenarijaus failo, paleidžiamo aptikus IP blokavimą, kelias. OpenTubeX laukia, kol jis bus baigtas, tada iš naujo įkelia vaizdo įrašą. Jei įjungtas atsarginis būdas, scenarijus paleidžiamas tik tada, kai nepavyksta ir atsarginis būdas.
   Player Settings:
+    Expanded Ambient Mode: "Paskleidžia švytėjimą po visą langą ir leidžia jam prasišviesti pro naršymo juostas ir korteles aplink leistuvą."
     Navigation Keys Follow Focus: "Naršymo klavišai, pavyzdžiui, rodyklės, valdo grotuvą, kol spustelėsite už jo ribų, pavyzdžiui, komentaruose. Tada jie slenka puslapį, kol vėl spustelėsite grotuvą."
     Video Volume Interval: "Kiek garsumas padidėja arba sumažėja kaskart paspaudus rodyklės aukštyn ar žemyn klavišą arba slenkant jam pakeisti."
     Rewind on Resume: "Tęsiant pristabdytą vaizdo įrašą grįžtama tiek sekundžių atgal, kad vėl pamatytumėte paskutines akimirkas. Nustatykite 0, kad išjungtumėte."
@@ -3466,6 +3489,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Rodyti būsenos juostą tik perbraukus nuo ekrano krašto ir po akimirkos vėl ją paslėpti. Bakstelėjimas grotuvą jos nebeparodo."
     Ask Before Preloading Large Playlists: "Prašo patvirtinimo prieš iš anksto įkeliant visus grojaraščio, kuriame yra daugiau nei {count} vaizdo įrašų, vaizdo įrašus."
     Enable Timestamp Notes: 'Prideda grotuvo mygtuką, kuris pristabdo vaizdo įrašą ir atveria pastabą su nuoroda į dabartinę akimirką, bei mygtuką Pridėti žymę, kuris įrašo akimirką nepristabdydamas, kad pastabą galėtumėte pridėti vėliau. Abiem mygtukams yra ir sparčiųjų klavišų. Pastabų puslapyje jūsų pastabos surenkamos pagal vaizdo įrašą – jas galite redaguoti, nukopijuoti kaip Markdown, įrašyti į failą arba kompiuteryje pridėti prie Obsidian.'
+    Double-Tap the Sides to Skip: "Dukart bakstelėkite dešinę vaizdo įrašo pusę, kad persuktumėte pirmyn, arba kairę, kad persuktumėte atgal, greito persukimo pirmyn / atgal intervalu. Kiekvienas kitas bakstelėjimas toje pačioje pusėje persuka dar kartą."
     Double-Tap With Two Fingers to Skip Chapters: "Dukart bakstelėkite dviem pirštais dešinę vaizdo įrašo pusę, kad pereitumėte į kitą skyrių, arba kairę pusę, kad grįžtumėte į dabartinio skyriaus pradžią. Per pirmąsias 3 skyriaus sekundes kairė pusė vietoj to perkelia į ankstesnį skyrių, todėl kartodami grįžtate atgal per skyrius."
     Auto Select Dubs: Kai vaizdo įrašo originalus garsas yra kalba, kurios nesuprantate, leidžiamas jo įgarsinimas jums suprantama kalba, jei toks yra. Suprantate programos kalbą, turinio kalbą ir kalbas, pridėtas skiltyje „Vertimas“. Leistuve vis tiek galite pasirinkti kitą garso takelį.
   External Player Settings:
@@ -3477,6 +3501,8 @@ Tooltips:
     Bandwidth Limit: Apriboja bendrą eilės perdavimo spartą, paskirstant šį limitą vienu metu vykdomoms užduotims. Jei apribojimo nereikia, įveskite 0.
     Remove Listened Episodes: Ištrina RSS ar tinklalaidės epizodo atsisiuntimą, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas epizodas ištrinamas, kai jį paliekate. Kiti atsisiuntimai lieka.
     Remove Listened Episodes To Trash: Perkelia RSS ar tinklalaidės epizodo atsisiuntimą į šiukšlinę, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas epizodas perkeliamas, kai jį paliekate. Kiti atsisiuntimai lieka.
+    Remove Watched Videos: Ištrina vaizdo įrašo arba kitos svetainės takelio ar srauto atsisiuntimą, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas vaizdo įrašas ištrinamas, kai jį paliekate. Grojaraščių atsisiuntimai, vaizdo įrašų dalys ir RSS epizodai lieka.
+    Remove Watched Videos To Trash: Perkelia vaizdo įrašo arba kitos svetainės takelio ar srauto atsisiuntimą į šiukšlinę, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas vaizdo įrašas perkeliamas, kai jį paliekate. Grojaraščių atsisiuntimai, vaizdo įrašų dalys ir RSS epizodai lieka.
   External Software Settings:
     yt-dlp Source: OpenTubeX gali naudoti sistemoje įdiegtą yt-dlp arba atsisiųsti ir tvarkyti savo yt-dlp kopiją, saugomą naudotojo duomenų kataloge.
     yt-dlp Channel: Pasirinkite, kurį yt-dlp leidimų kanalą OpenTubeX atsisiųs ir tvarkys. Daugumai naudotojų rekomenduojamas stabilus kanalas.
@@ -3540,6 +3566,7 @@ Tooltips:
     Notify About Inactive Channels: "Praneša, kai prenumeruojami kanalai ir sklaidos kanalai tiek laiko nieko neskelbia. Kanalų puslapyje juos galima surikiuoti pagal paskutinį įkėlimą."
   Theme Settings:
     TV Layout: Rodo dideles vaizdo įrašų eilutes, per kurias judate nuotolinio valdymo pultu, atveria puslapius iš šoninės juostos ir leidžia vaizdo įrašus visame ekrane. Android TV ir Google TV pradeda su šia parinktimi įjungta.
+    TV Screen Margin: "Laiko sąsają atokiau nuo ekrano kraštų, kuriuos daugelis televizorių nukerpa. Išjunkite, jei jūsų televizorius rodo visą vaizdą."
     Toggle Playback With Tab Icon: Spustelėjus kortelės su leidžiamu ar pristabdytu vaizdo įrašu piktogramą, jis pristabdomas arba tęsiamas neperjungiant į tą kortelę.
     Switch Tabs on Mouse Release: "Spustelėjus kortelę, ji įjungiama atleidus pelės mygtuką, o ne jį paspaudus, todėl tempiant kortelę, kad ją perkeltumėte, ji neįjungiama."
     Only Show Important Notifications: Paslepia programos pranešimus, kurie tik patvirtina veiksmą arba praneša būseną, įskaitant tuos, kuriuose siūloma Anuliuoti. Klaidos, įspėjimai, jūsų nustatyti priminimai ir pranešimai, prašantys priimti sprendimą, pavyzdžiui, raginimai atnaujinti, vis tiek rodomi. Foninių operacijų, pavyzdžiui, prenumeratų atnaujinimo, eiga rodoma bendrojoje eigos juostoje, o ne pranešime. Sistemos pranešimams tai neturi įtakos.
@@ -3889,6 +3916,7 @@ Downloads:
   Waiting for Charging: "Laukiama įkroviklio"
   Remove File Failed: Nepavyko pašalinti atsisiųsto failo.
   Removed Listened Episode: „{title}“ atsisiuntimas pašalintas jums jį išklausius
+  Removed Watched Video: „{title}“ atsisiuntimas pašalintas jums jį peržiūrėjus
 Channels:
   Load More Channels: "Įkelti daugiau kanalų"
   Activity: Aktyvumas
@@ -4455,6 +4483,8 @@ Twitch Chat:
   Sends As: "Bus išsiųsta:"
   Translation Preview Hint: "Jūsų žinutės siunčiamos šia kalba."
   Translation Failed: "Jūsų žinutė neišsiųsta, nes jos nepavyko išversti: {error}"
+  Edit Translation: "Redaguoti vertimą"
+  Edited Translation Hint: "Jūsų redaguotas vertimas siunčiamas toks, koks yra."
   Translation Preview Hint YouTube: "Siųsti išverčia jūsų žinutę naudojant YouTube ir parodo ją čia. Norėdami ją išsiųsti, dar kartą paspauskite Siųsti."
 Emote Picker:
   Emotes: Jaustukai

@@ -199,7 +199,9 @@ Subscriptions:
   Never show {type} from this channel in feeds again: Nie wieder {type} von diesem Kanal in Feeds anzeigen
     # On Subscriptions Page
   Subscriptions: Abos
-  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': Deine Aboliste ist derzeit leer. Wenn du deine Abos importieren möchtest, wähle in den Einstellungen unter „Daten“ neben „Abos“ „Importieren“. Alternativ kannst du nach einem Kanal suchen und diesen abonnieren.
+  No Subscriptions: Noch keine Abos
+  No Subscriptions Description: Importiere deine Abos aus einer anderen App oder einer Sicherung, oder suche nach einem Kanal und abonniere ihn.
+  Find Channels: Kanäle finden
   This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting: Dieses Profil hat eine große Anzahl von Abos.  RSS zur Vermeidung von Geschwindigkeitsbeschränkungen erzwingen
   Load More Videos: Weitere Videos laden
   Disabled Automatic Fetching: Du hast den automatischen Abruf von Abos deaktiviert. Aktualisiere die Abos, um sie hier zu sehen.
@@ -576,6 +578,10 @@ History:
   History: Verlauf
   Watch History: Wiedergabeverlauf
   Your history list is currently empty.: Dein Verlauf ist aktuell leer.
+  Empty Description: Videos, die du ansiehst, erscheinen hier.
+  History Off: Der Wiedergabeverlauf ist aus
+  History Off Description: Solange er aus ist, werden angesehene Videos nicht gespeichert.
+  Turn On History: Wiedergabeverlauf einschalten
   Search bar placeholder: Im Verlauf suchen
   Empty Search Message: Es gibt keine Videos in deinem Verlauf, die deiner Suche entsprechen
   Case Sensitive Search: Groß- und Kleinschreibung bei der Suche beachten
@@ -921,8 +927,12 @@ Settings:
       Keep Language Model Loaded: "Sprachmodell {source} nach {target} geladen lassen"
       Keep Loaded Description: "Angeheftete Modelle werden beim Start der App geladen und bleiben im Speicher, damit ihre Übersetzungen sofort beginnen."
       Language Download Failed: "Die Sprachmodelle für {language} konnten nicht heruntergeladen werden"
-      Download Models Automatically: "Sprachmodelle automatisch herunterladen"
-      Download Models Automatically Description: "Wenn deaktiviert, fragen Übersetzungen vor dem Herunterladen nach, und heruntergeladene Modelle werden nicht aktualisiert."
+      Download Models: "Sprachmodelle herunterladen"
+      Download Models Description: "„Wenn ich übersetze“ lädt nur für Übersetzungen herunter, die du startest, während automatische die heruntergeladenen Modelle nutzen. „Vorher fragen“ aktualisiert auch heruntergeladene Modelle nicht."
+      Download Model Modes:
+        Always: "Automatisch"
+        Manual: "Wenn ich übersetze"
+        Ask: "Vorher fragen"
     Current instance will be randomized on startup: Beim Start wird eine zufällige Instanz festgelegt
     No default instance has been set: Es wurde keine Standardinstanz festgelegt
     The currently set default instance is {instance}: Die aktuelle Standardinstanz ist {instance}
@@ -942,6 +952,9 @@ Settings:
     Auto Load Comments:
       Label: Kommentare automatisch laden
       Tooltip: Kommentare beim Öffnen der Seite laden und beim Scrollen weitere Kommentare nachladen.
+    Autoplay Comment Animations:
+      Label: GIFs in Kommentaren automatisch abspielen
+      Tooltip: Animierte Bilder in Kommentaren und Antworten abspielen, ohne mit dem Mauszeiger darüberzufahren. Mit „Bewegungen reduzieren“ bleiben sie unbewegt.
     Platforms You Use: Genutzte Plattformen
     Open Deep Links In New Window: An OpenTubeX übergebene URLs in einem neuen Fenster öffnen
     Close Window With Last Tab: Fenster beim Schließen des letzten Tabs schließen
@@ -1211,6 +1224,7 @@ Settings:
     Show New Tab Button Next to Tabs: Schaltfläche „Neuer Tab“ neben den Tabs anzeigen
     Use Custom Title Bar: Eigene Titelleiste verwenden
     TV Layout: TV-Layout
+    TV Screen Margin: "Bildschirmrand"
     Tab Width: Tab-Breite
     Vertical Tab Height: Vertikale Tab-Höhe
     Tab Layout:
@@ -1386,6 +1400,8 @@ Settings:
     Player Settings: Video-Player
     yt-dlp Streaming: yt-dlp-Streaming
     Music Visualizer: Musikvisualisierung
+    Expanded Ambient Mode: Erweiterte Kinobeleuchtung
+    Ambient Mode Strength: Stärke der Kinobeleuchtung
     Play Next Video: Empfohlene Videos automatisch abspielen
     Turn on Subtitles by Default: Untertitel standardmäßig einschalten
     Autoplay Videos: Videos automatisch starten
@@ -1609,6 +1625,7 @@ Settings:
     Keep Status Bar Hidden in Fullscreen: Statusleiste im Vollbild ausgeblendet lassen
     Swipe Left or Right to Seek in Fullscreen: Zum Spulen im Vollbild nach links oder rechts wischen
     Show Swipe to Seek Preview: Vorschau beim Wischen zum Spulen anzeigen
+    Double-Tap the Sides to Skip: Zum Spulen doppelt auf die Seiten des Videos tippen
     Double-Tap With Two Fingers to Skip Chapters: Mit zwei Fingern doppelt tippen, um Kapitel zu überspringen
     Enable Google Cast: "Google Cast aktivieren"
     Enable FCast: "FCast aktivieren"
@@ -2211,6 +2228,7 @@ Settings:
     Concurrent Downloads: Parallele Downloads
     Bandwidth Limit: Bandbreitenlimit (KiB/s)
     Remove Listened Episodes: Folgen-Downloads nach dem Anhören entfernen
+    Remove Watched Videos: Video-Downloads nach dem Ansehen entfernen
     Templates Hint: Benutzerdefinierte Download-Vorlagen können im Download-Dialog erstellt und verwaltet werden, der sich unterhalb des Video-Players befindet.
     External Software Hint: yt-dlp und FFmpeg werden in den Einstellungen für externe Software konfiguriert.
     Enable Downloads: Downloads aktivieren
@@ -2714,6 +2732,7 @@ Settings:
       Font Size: "textgröße, schrift größer, schrift kleiner"
       UI Scale: "zoom, größe, größer, kleiner"
       TV Layout: "fernseher, fernbedienung, sofa"
+      TV Screen Margin: "overscan, ränder, rahmen, abgeschnitten, lücke, sicherer bereich"
     Parental Control Settings:
       Show Family Friendly Only: "kinder, kindersicherung, familie, jugendschutz"
     General Settings:
@@ -2954,6 +2973,8 @@ Video:
     Unavailable: Für dieses Video ist kein Transkript verfügbar.
     Load Error: Das Transkript konnte nicht geladen werden.
     Empty: Dieses Transkript enthält keinen Text.
+    Not Translated: Für die Übersetzung dieses Transkripts muss ein Sprachmodell heruntergeladen werden.
+    Translate: Übersetzen
     No Results: Kein Transkriptabschnitt entspricht deiner Suche.
   Open in YouTube: In YouTube öffnen
   Copy YouTube Link: YouTube-Link kopieren
@@ -3848,6 +3869,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Wenn aktiviert und die Wiedergabegeschwindigkeit nicht 1x ist, zeigt der Player nach der normalen Zeitanzeige zusätzliche angepasste Zeitstempel in Klammern an.
     Hold to Speed Up: Halte den Player oder die Leertaste gedrückt, um die aktuelle Wiedergabegeschwindigkeit vorübergehend mit dem gewählten Wert zu multiplizieren.
     Ambient Mode: Lässt die Farben des Videos in den Bereich um den Player ausstrahlen.
+    Expanded Ambient Mode: Verteilt das Leuchten über das ganze Fenster und lässt es durch die Navigation und die Karten um den Player scheinen.
     Mono Audio: Spielt den linken und rechten Audiokanal auf beiden Ohren ab. Nutze dies, wenn der Ton eines Videos nur auf einer Seite deiner Kopfhörer zu hören ist.
     Normalize Loudness: Macht Videos leiser, die lauter als die meisten sind, damit die Lautstärke zwischen Videos nicht springt. Leise Videos behalten ihre Lautstärke. Funktioniert nur bei Videos, die mit der lokalen API geladen wurden.
     Auto Select Dubs: Wenn der Originalton eines Videos in einer Sprache ist, die du nicht verstehst, wird seine Synchronisation in einer Sprache abgespielt, die du verstehst, sofern es eine gibt. Du verstehst die App- und die Inhaltssprache sowie die Sprachen, die du unter „Übersetzung“ hinzugefügt hast. Du kannst im Player weiterhin eine andere Tonspur auswählen.
@@ -3860,6 +3882,7 @@ Tooltips:
       Wenn aktiviert, wird nach dem Ende eines Shorts der nächste Short im Feed abgespielt. Für den letzten Short und Shorts
       mit geöffneten Kommentaren oder einem anderen Bereich gilt stattdessen „Shorts wiederholen“.
     Enable Video Zoom: Zeigt die Zoomsteuerung im Einstellungsmenü des Players an und lässt dich mit zwei Fingern oder mit Tastenkürzeln zoomen und das gezoomte Video anschließend verschieben.
+    Double-Tap the Sides to Skip: Tippe doppelt auf die rechte Seite des Videos, um vorzuspulen, oder auf die linke Seite, um zurückzuspulen, jeweils um das Intervall für Vor-/Zurückspulen. Jedes weitere Tippen auf dieselbe Seite spult erneut.
     Double-Tap With Two Fingers to Skip Chapters: Tippe mit zwei Fingern doppelt auf die rechte Seite des Videos, um zum nächsten Kapitel zu springen, oder auf die linke Seite, um zum Anfang des aktuellen Kapitels zurückzukehren. In den ersten 3 Sekunden eines Kapitels springt die linke Seite stattdessen zum vorherigen Kapitel, sodass du durch Wiederholen kapitelweise zurückgehst.
     Enable Seek History: >-
       Merkt sich bis zum Schließen der App, von wo du in jedem Video weggesprungen bist. Zeigt den Sprungverlauf im
@@ -3906,6 +3929,8 @@ Tooltips:
     Bandwidth Limit: Begrenzt die gesamte Übertragungsrate der Warteschlange, indem das Limit auf parallele Downloads verteilt wird. Gib 0 für kein Limit ein.
     Remove Listened Episodes: Löscht den Download einer Folge eines RSS-Feeds oder Podcasts, sobald sie als angesehen gilt, weil du die Schwelle dafür erreichst oder sie als angesehen markierst. Eine Folge, die gerade läuft, wird gelöscht, sobald du sie verlässt. Andere Downloads bleiben erhalten.
     Remove Listened Episodes To Trash: Verschiebt den Download einer Folge eines RSS-Feeds oder Podcasts in den Papierkorb, sobald sie als angesehen gilt, weil du die Schwelle dafür erreichst oder sie als angesehen markierst. Eine Folge, die gerade läuft, wird verschoben, sobald du sie verlässt. Andere Downloads bleiben erhalten.
+    Remove Watched Videos: Löscht den Download eines Videos, auch eines Titels oder Streams einer anderen Website, sobald es als angesehen gilt, weil du die Schwelle dafür erreichst oder es als angesehen markierst. Ein Video, das gerade läuft, wird gelöscht, sobald du es verlässt. Playlist-Downloads, Teile von Videos und RSS-Folgen bleiben erhalten.
+    Remove Watched Videos To Trash: Verschiebt den Download eines Videos, auch eines Titels oder Streams einer anderen Website, in den Papierkorb, sobald es als angesehen gilt, weil du die Schwelle dafür erreichst oder es als angesehen markierst. Ein Video, das gerade läuft, wird verschoben, sobald du es verlässt. Playlist-Downloads, Teile von Videos und RSS-Folgen bleiben erhalten.
   External Software Settings:
     yt-dlp Source: OpenTubeX kann entweder das auf deinem System installierte yt-dlp verwenden oder eine eigene Kopie von yt-dlp herunterladen und verwalten, die im Benutzerdatenverzeichnis gespeichert wird.
     yt-dlp Channel: Wähle aus, welchen yt-dlp-Veröffentlichungskanal OpenTubeX herunterlädt und verwaltet. Für die meisten Benutzer wird „Stable“ empfohlen.
@@ -3973,6 +3998,7 @@ Tooltips:
     Switch Tabs on Mouse Release: "Ein Klick auf einen Tab wechselt erst beim Loslassen der Maustaste statt schon beim Drücken zu ihm, sodass das Verschieben eines Tabs nicht zu ihm wechselt."
     Use Custom Title Bar: Ersetzt die Titelleiste des Systems durch die Tableiste oder, wenn die Tabs nicht oben sind, durch die obere Navigation, um vertikalen Platz zu sparen. Die Fenstersteuerung erscheint in der Ecke dieser Leiste.
     TV Layout: Zeigt große Videoreihen, durch die man sich mit der Fernbedienung bewegt, öffnet Seiten über eine Leiste am Rand und spielt Videos auf dem ganzen Bildschirm ab. Android TV und Google TV starten damit.
+    TV Screen Margin: "Hält die Oberfläche von den Rändern des Bildschirms fern, die viele Fernseher abschneiden. Schalte das aus, wenn dein Fernseher das ganze Bild zeigt."
     Use Grid Player Menu: Ordnet das Einstellungsmenü des Videoplayers als Kachelraster statt als Liste an.
     UI Density: Ändert die Abstände in Listen, Menüs, der Seitenleiste und den Einstellungen.
     Modal Backdrop: Legt fest, wie die App hinter Dialogen und Menüs aussieht. Das Weichzeichnen kann auf leistungsschwächeren Geräten langsam sein.
@@ -4656,6 +4682,7 @@ Downloads:
   File Not Found: Die heruntergeladene Datei wurde nicht gefunden.
   Remove File Failed: Die heruntergeladene Datei konnte nicht entfernt werden.
   Removed Listened Episode: 'Download von „{title}“ entfernt, da du die Folge angehört hast'
+  Removed Watched Video: 'Download von „{title}“ nach dem Ansehen entfernt'
   Files Missing: >-
     Die heruntergeladene Datei ist im Dateisystem nicht mehr verfügbar. | Die heruntergeladenen Dateien sind im
     Dateisystem nicht mehr verfügbar.
@@ -5159,6 +5186,8 @@ Twitch Chat:
   Sends As: "Sendet:"
   Translation Preview Hint: "Deine Nachrichten werden in dieser Sprache gesendet."
   Translation Failed: "Deine Nachricht wurde nicht gesendet, weil sie nicht übersetzt werden konnte: {error}"
+  Edit Translation: "Übersetzung bearbeiten"
+  Edited Translation Hint: "Deine bearbeitete Übersetzung wird so gesendet, wie sie ist."
   Translation Preview Hint YouTube: "Senden übersetzt deine Nachricht mit YouTube und zeigt sie hier an. Drücke erneut auf Senden, um sie zu senden."
 Twitch Page:
   Twitch: "Twitch"

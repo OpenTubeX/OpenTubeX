@@ -43,6 +43,14 @@
   inherits: false;
 }
 
+/* How much of a card's color covers the ambient glow behind it. Expanded
+   Ambient Mode sets it on the cards themselves (App.css), which read it in
+   their ambient rules; inherited, it would restyle all of their content. */
+@property --ambient-card-opacity {
+  syntax: '*';
+  inherits: false;
+}
+
 /* getAnchoredPosition writes these to anchored popups whenever it places them.
    Only the popup reads them; inherited, each change would restyle all of its
    content, such as every notification when one is dismissed. */
@@ -2896,6 +2904,13 @@ a:any-link {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 200ms;
+}
+
+/* Electron builds whose Chromium crashes on style updates in content-visibility
+   subtrees (AVOIDS_CONTENT_VISIBILITY in rendered.js) render everything, and
+   hide pages like the engines without content-visibility. */
+:root.noContentVisibility * {
+  content-visibility: visible !important;
 }
 
 /* shared shimmer for skeleton loading placeholders */

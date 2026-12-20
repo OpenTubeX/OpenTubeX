@@ -95,6 +95,15 @@ test('inverts the legacy Downloads placement preference', () => {
   })
 })
 
+test('keeps asking before language model downloads when the former switch was off', () => {
+  assert.deepEqual(migrateLegacySettings({ autoDownloadTranslationModels: false }), {
+    translationModelDownloads: 'ask',
+  })
+  assert.deepEqual(migrateLegacySettings({ autoDownloadTranslationModels: true }), {
+    translationModelDownloads: 'always',
+  })
+})
+
 test('prefers the current Downloads placement preference', () => {
   assert.deepEqual(migrateLegacySettings({
     moveDownloadsToQuickSettings: false,

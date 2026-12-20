@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
 const source = await readFile(new URL('../../src/renderer/composables/useScrollClamp.js', import.meta.url), 'utf8')
-const watcherSource = source.slice(source.indexOf('watch([() => toValue(scroller), () => toValue(content)]'), source.indexOf('onBeforeUnmount(()'))
+const watcherSource = source.slice(source.indexOf('watch([() => toValue(scroller), () => toValue(content)]'), source.indexOf('onScopeDispose(()'))
 
 test('a superseded scroll-clamp watcher cannot install a stale observer', async () => {
   let watcher

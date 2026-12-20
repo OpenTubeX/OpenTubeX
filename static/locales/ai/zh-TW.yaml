@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: 隱藏已訂閱的頻道
   Hide subscribed channels description: 隱藏你已訂閱頻道的影片，讓新頻道有更多空間。
 Subscriptions:
+  No Subscriptions: "還沒有訂閱"
+  No Subscriptions Description: "從其他應用程式或備份匯入訂閱，或搜尋頻道並訂閱。"
+  Find Channels: "尋找頻道"
   Refresh Cancel Failed: "無法取消重新整理。請再試一次。"
   Channel Errors:
     Summary: "{count} 個頻道無法重新整理。"
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube 播放清單只能儲存 YouTube 影片
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} 是 YouTube 播放清單，只能儲存 YouTube 影片"
 History:
+  Empty Description: "你觀看的影片會顯示在這裡。"
+  History Off: "觀看紀錄已關閉"
+  History Off Description: "關閉期間不會儲存你觀看的影片。"
+  Turn On History: "開啟觀看紀錄"
   From Date: '開始日期'
   To Date: '結束日期'
   Channel Filter: '頻道'
@@ -752,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "讓{source}到{target}的語言模型保持載入"
       Keep Loaded Description: "釘選的模型會在應用程式啟動時載入並保留在記憶體中，因此翻譯會立即開始。"
       Language Download Failed: "無法下載{language}的語言模型"
-      Download Models Automatically: "自動下載語言模型"
-      Download Models Automatically Description: "關閉後，翻譯會在下載前詢問，已下載的模型也不會更新。"
+      Download Models: "下載語言模型"
+      Download Models Description: "「在我翻譯時」僅為您發起的翻譯下載模型，自動翻譯則使用已下載的模型。「先詢問」也會阻止已下載的模型更新。"
+      Download Model Modes:
+        Always: "自動"
+        Manual: "在我翻譯時"
+        Ask: "先詢問"
     Avoid translation:
       Avoid translation: 優先顯示未翻譯的影片文字
       Disabled: 停用
@@ -819,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: 自動載入留言
       Tooltip: 開啟頁面時載入留言，並在捲動時載入更多留言。
+    Autoplay Comment Animations:
+      Label: 自動播放留言中的 GIF
+      Tooltip: 不需將滑鼠停在上面，即可播放留言和回覆中的動畫圖片。開啟「減少動態效果」時，它們會保持靜止。
     Haptic Feedback: 觸覺回饋
     Ignore System Haptics Setting: 忽略系統觸覺設定
     Share Menu Playlist: 用於分享影片的播放清單
@@ -850,6 +864,7 @@ Settings:
     Engine Limit: 最多可新增 {count} 個自訂搜尋引擎。
   Theme Settings:
     TV Layout: 電視版面配置
+    TV Screen Margin: "螢幕邊界"
     Toggle Playback With Tab Icon: 使用分頁圖示播放與暫停
     Switch Tabs on Mouse Release: "放開滑鼠按鍵時切換分頁"
     Show New Tab Button Next to Tabs: 在分頁旁顯示新分頁按鈕
@@ -1060,6 +1075,8 @@ Settings:
       Dim Only: "僅變暗"
     Click Scrollbar Track to Scroll: "點擊捲軸軌道來捲動"
   Player Settings:
+    Expanded Ambient Mode: "延伸微光模式"
+    Ambient Mode Strength: "微光模式強度"
     Navigation Keys Follow Focus: "導覽鍵跟隨焦點"
     Video Volume Interval: "音量級距"
     Rewind on Resume: "恢復播放時倒轉"
@@ -1237,6 +1254,7 @@ Settings:
     Timestamp Notes:
       Enable: "啟用時間戳記筆記"
       Show Notes: '顯示筆記'
+    Double-Tap the Sides to Skip: "輕觸影片兩側兩下以快轉或倒帶"
     Double-Tap With Two Fingers to Skip Chapters: "雙指輕觸兩下以跳轉章節"
     Player Controls:
       Audio: 音訊
@@ -1345,6 +1363,7 @@ Settings:
       On Unmetered Networks: 非計量付費網路
       While Charging: 充電時
     Remove Listened Episodes: 收聽後移除單集下載
+    Remove Watched Videos: 觀看後移除影片下載
   Thumbnail Saving:
     Thumbnail Saving: 縮圖
     Enable: 啟用縮圖儲存
@@ -2105,6 +2124,7 @@ Settings:
       Font Size: "文字大小, 字級, 放大文字, 縮小文字"
       UI Scale: "縮放, 大小, 放大, 縮小"
       TV Layout: "電視, 遙控器, 沙發"
+      TV Screen Margin: "過掃描, 邊緣, 邊框, 被裁切, 空白"
     Parental Control Settings:
       Show Family Friendly Only: "兒童, 小孩, 家庭, 兒童安全, 家長監護"
     General Settings:
@@ -2349,6 +2369,8 @@ Video:
     Load Error: 無法載入逐字稿。
     Empty: 此逐字稿沒有任何文字。
     No Results: 沒有符合搜尋內容的逐字稿片段。
+    Not Translated: "翻譯此逐字稿需要下載語言模型。"
+    Translate: "翻譯"
   Retry With Built-in Extraction: 使用內建擷取功能重試
   Retry With yt-dlp Extraction: 使用 yt-dlp 擷取功能重試
   Reloading video after streaming URL error: 串流網址發生錯誤，正在重新載入影片
@@ -3011,6 +3033,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: 偵測到 IP 封鎖時要執行的指令碼檔案路徑。OpenTubeX 會等候指令碼執行完畢，再重新載入影片。若已啟用備援功能，則僅在備援也失敗時執行。
   Player Settings:
+    Expanded Ambient Mode: "將光暈延伸至整個視窗，並讓它透過導覽列和播放器周圍的卡片顯現。"
     Navigation Keys Follow Focus: "方向鍵等導覽鍵會控制播放器，直到你在播放器外點擊（例如在留言中）。之後它們會捲動頁面，直到你再次點擊播放器。"
     Video Volume Interval: "每次按向上或向下方向鍵或捲動以調整音量時，音量升高或降低的幅度。"
     Rewind on Resume: "恢復播放已暫停的影片時倒轉這麼多秒，讓你能再次看到最後的片段。設為 0 即可關閉。"
@@ -3044,6 +3067,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "僅在從螢幕邊緣滑動時顯示狀態列，並在片刻後再次隱藏。輕觸播放器不再顯示狀態列。"
     Ask Before Preloading Large Playlists: "預先載入超過 {count} 部影片的播放清單中的所有影片前要求確認。"
     Enable Timestamp Notes: '新增播放器按鈕，可暫停影片並開啟一則連結至目前時間點的筆記，以及「新增標記」按鈕，可在不暫停的情況下儲存目前時間點，方便你稍後補充筆記。兩者也都有鍵盤快速鍵。「筆記」頁面會依影片彙整你的筆記，你可以在其中編輯、複製為 Markdown、儲存為檔案，或在桌面版中新增至 Obsidian。'
+    Double-Tap the Sides to Skip: "在影片右側輕觸兩下可快轉，在左側輕觸兩下可倒帶，跳轉距離為快轉／倒帶間隔。在同一側繼續輕觸會再次跳轉。"
     Double-Tap With Two Fingers to Skip Chapters: "用雙指輕觸影片右側兩下可跳到下一個章節，輕觸左側兩下可回到目前章節的開頭。在章節開始後的3秒內，左側會改為跳到上一個章節，因此重複操作即可逐章倒退。"
     Auto Select Dubs: 當影片的原始音訊使用您看不懂的語言時，若有配音，會播放您看得懂的語言的配音。您看得懂的語言包括應用程式語言、內容語言，以及在「翻譯」中加入的語言。您仍可在播放器中選擇其他音訊軌。
   Download Settings:
@@ -3053,6 +3077,8 @@ Tooltips:
     Bandwidth Limit: 將此上限分配給同時執行的工作，以限制佇列的總傳輸速率。輸入 0 表示不設限。
     Remove Listened Episodes: 當 RSS 或 Podcast 單集算作已觀看時（達到已觀看門檻或將其標示為已觀看），刪除其下載。正在播放的單集會在你離開後刪除。其他下載會保留。
     Remove Listened Episodes To Trash: 當 RSS 或 Podcast 單集算作已觀看時（達到已觀看門檻或將其標示為已觀看），將其下載移到垃圾桶。正在播放的單集會在你離開後移動。其他下載會保留。
+    Remove Watched Videos: 當影片或來自其他網站的曲目或串流算作已觀看時（達到已觀看門檻或將其標示為已觀看），刪除其下載。正在播放的影片會在你離開後刪除。播放清單下載、影片片段和 RSS 單集會保留。
+    Remove Watched Videos To Trash: 當影片或來自其他網站的曲目或串流算作已觀看時（達到已觀看門檻或將其標示為已觀看），將其下載移到垃圾桶。正在播放的影片會在你離開後移動。播放清單下載、影片片段和 RSS 單集會保留。
   External Software Settings:
     yt-dlp Source: OpenTubeX 可使用系統中安裝的 yt-dlp，也可下載並管理自己的 yt-dlp 副本。該副本會儲存在使用者資料目錄中。
     yt-dlp Channel: 選擇 OpenTubeX 要下載及管理的 yt-dlp 發行頻道。建議大多數使用者選用 Stable。
@@ -3112,6 +3138,7 @@ Tooltips:
     Notify About Inactive Channels: "當已訂閱的頻道和摘要這麼長時間沒有發布任何內容時發出通知。頻道頁面可依最後上傳排序。"
   Theme Settings:
     TV Layout: 顯示可用遙控器瀏覽的大型影片列，從側邊欄開啟頁面，並以全螢幕播放影片。Android TV 和 Google TV 預設開啟。
+    TV Screen Margin: "讓介面遠離許多電視會裁掉的螢幕邊緣。如果你的電視能顯示完整畫面，請將其關閉。"
     Toggle Playback With Tab Icon: 點選正在播放或已暫停影片的分頁圖示，即可暫停或繼續播放，無需切換至該分頁。
     Switch Tabs on Mouse Release: "點擊分頁時，會在放開滑鼠按鍵而非按下時切換到該分頁，因此拖曳分頁來移動它不會切換到該分頁。"
     Only Show Important Notifications: 隱藏僅用於確認操作或回報狀態的應用程式內通知，包括提供復原的通知。錯誤、警告、你設定的提醒，以及需要你做出決定的通知（例如更新提示）仍會顯示。背景作業（例如重新整理訂閱）的進度會顯示在全域進度列中，而不是通知中。系統通知不受影響。
@@ -3380,6 +3407,7 @@ Downloads:
   Waiting for Charging: "正在等待充電器"
   Remove File Failed: 無法移除已下載的檔案。
   Removed Listened Episode: 已在收聽後移除「{title}」的下載
+  Removed Watched Video: 已在觀看後移除「{title}」的下載
 Channels:
   Load More Channels: "載入更多頻道"
   Activity: 活動
@@ -3955,6 +3983,8 @@ Twitch Chat:
   Sends As: "將傳送："
   Translation Preview Hint: "你的訊息會以這個語言傳送。"
   Translation Failed: "由於無法翻譯，你的訊息未傳送：{error}"
+  Edit Translation: "編輯譯文"
+  Edited Translation Hint: "你編輯過的譯文會照原樣傳送。"
   Translation Preview Hint YouTube: "「傳送」會用 YouTube 翻譯你的訊息並顯示在這裡。再按一次「傳送」即可送出。"
 Emote Picker:
   Emotes: 表情符號

@@ -17,6 +17,7 @@ import { isVerticalTabBarPosition, normalizeTabBarPosition } from '../constants/
 import { normalizeRemoveWatchedVideosThreshold } from './playlist-preferences-sync.js'
 import { PLATFORM_METADATA } from '../../platforms/routes.js'
 import { normalizeDisabledPlatforms } from '../../disabledPlatforms.js'
+import { hasTouchScreen } from './touchScreen.js'
 
 // The Android app lock settings in the Privacy category; the rest of the group is the lock screen.
 const APP_LOCK_SEARCH_KEYS = new Set(['Title', 'Enable', 'Lock After'])
@@ -36,6 +37,7 @@ const shortsPlayerShown = getters => getters.getUseCustomShortsPlayer
 const bedtimeHoursShown = getters => getters.getBedtimeReminder || getters.getGrayscaleMode === 'bedtime'
 const unloadingShown = getters => getters.getAutoUnloadTabs
 const externalPlayerShown = getters => getters.getExternalPlayer !== ''
+const ambientModeShown = getters => getters.getAmbientMode
 
 /**
  * Settings that only show while the setting they depend on in the same
@@ -54,6 +56,8 @@ const DEPENDENT_SETTINGS = {
   'Settings.Tab Unloading.Memory threshold': unloadingShown,
   'Settings.Tab Unloading.Tabs to unload': unloadingShown,
   'Settings.Theme Settings.Vertical Tab Height': getters => isVerticalTabBarPosition(normalizeTabBarPosition(getters.getTabBarPosition)),
+  // Only the Android app keeps a margin for TVs (androidTelevision.css).
+  'Settings.Theme Settings.TV Screen Margin': getters => !!process.env.IS_ANDROID && getters.getTelevision,
   'Settings.Theme Settings.Show Progress as Notification': getters => !getters.getOnlyShowImportantToasts,
   'Settings.Distraction Free Settings.Digital Wellbeing.Apply Grayscale To': getters => getters.getGrayscaleMode !== 'off',
   'Settings.Distraction Free Settings.Digital Wellbeing.Count Watch Time From': getters => getters.getDailyWatchTimeLimit !== 0,
@@ -78,8 +82,10 @@ const DEPENDENT_SETTINGS = {
   'Settings.General Settings.Comment Translation.Translation Service': () => !!process.env.SUPPORTS_LOCAL_API,
   'Settings.General Settings.Comment Translation.Language Models': getters => getters.getTranslationService === 'device',
   'Settings.General Settings.Comment Translation.Download Language': getters => getters.getTranslationService === 'device',
-  'Settings.General Settings.Comment Translation.Download Models Automatically': getters => getters.getTranslationService === 'device',
+  'Settings.General Settings.Comment Translation.Download Models': getters => getters.getTranslationService === 'device',
   'Settings.Player Settings.Switch to Audio in Background': getters => getters.getContinuePlaybackWhenScreenIsLocked,
+  'Settings.Player Settings.Ambient Mode Strength': ambientModeShown,
+  'Settings.Player Settings.Expanded Ambient Mode': ambientModeShown,
   'Settings.Player Settings.Default Volume': getters => !getters.getRememberVolume,
   'Settings.Player Settings.Minimum Pause Before Rewinding': getters => getters.getRewindOnResume !== 0,
   'Settings.Player Settings.Customize Quick Playback Speed Bar': getters => getters.getUseQuickPlaybackSpeedBar,
@@ -315,6 +321,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     supportsLocalApi,
     isLinuxWayland,
     supportsAutoPictureInPictureMinimize = !isLinuxWayland,
+    touchScreen = hasTouchScreen(),
   } = options
   const [group, item] = path
 
@@ -741,6 +748,10 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     return false
   }
 
+  if (sectionType === 'player-controls' && !usingElectron && !isCapacitor && group === 'Cast To') {
+    return false
+  }
+
   if (sectionType === 'player' && isCapacitor && [
     'Default Volume',
     'Remember Volume',
@@ -758,6 +769,11 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     'Ignore Headphone Controls',
   ].includes(group)) {
     return isCapacitor && !isIos
+  }
+
+  // Shaka offers side double taps wherever there is a touch screen.
+  if (sectionType === 'player' && group === 'Double-Tap the Sides to Skip') {
+    return isCapacitor || touchScreen
   }
 
   if (sectionType === 'player' && !isCapacitor && [

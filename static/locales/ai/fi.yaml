@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Piilota tilatut kanavat
   Hide subscribed channels description: Piilottaa videot tilaamiltasi kanavilta, jotta uudet kanavat saavat enemmän tilaa.
 Subscriptions:
+  No Subscriptions: "Ei vielä tilauksia"
+  No Subscriptions Description: "Tuo tilauksesi toisesta sovelluksesta tai varmuuskopiosta, tai hae kanava ja tilaa se."
+  Find Channels: "Etsi kanavia"
   Refresh Cancel Failed: "Päivitystä ei voitu peruuttaa. Yritä uudelleen."
   Channel Errors:
     Summary: "1 kanavaa ei voitu päivittää. | {count} kanavaa ei voitu päivittää."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube-soittolistoihin voi tallentaa vain YouTube-videoita
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} on YouTube-soittolista, johon voi tallentaa vain YouTube-videoita"
 History:
+  Empty Description: "Katsomasi videot näkyvät tässä."
+  History Off: "Katseluhistoria on pois päältä"
+  History Off Description: "Kun se on pois päältä, katsomiasi videoita ei tallenneta."
+  Turn On History: "Ota katseluhistoria käyttöön"
   From Date: 'Alkaen'
   To Date: 'Asti'
   Channel Filter: 'Kanava'
@@ -752,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "Pidä kielimalli {source} → {target} ladattuna"
       Keep Loaded Description: "Kiinnitetyt mallit ladataan sovelluksen käynnistyessä ja ne pysyvät muistissa, joten niiden käännökset alkavat heti."
       Language Download Failed: "Kielen {language} kielimalleja ei voitu ladata"
-      Download Models Automatically: "Lataa kielimallit automaattisesti"
-      Download Models Automatically Description: "Kun asetus on pois päältä, käännökset kysyvät ennen lataamista, eikä ladattuja malleja päivitetä."
+      Download Models: "Lataa kielimallit"
+      Download Models Description: "”Kun käännän” lataa vain itse aloittamiasi käännöksiä varten, ja automaattiset käännökset käyttävät ladattuja malleja. ”Kysy ensin” estää myös ladattujen mallien päivittämisen."
+      Download Model Modes:
+        Always: "Automaattisesti"
+        Manual: "Kun käännän"
+        Ask: "Kysy ensin"
     Avoid translation:
       Avoid translation: Suosi kääntämättömiä videotekstejä
       Disabled: Ei käytössä
@@ -819,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: Lataa kommentit automaattisesti
       Tooltip: Lataa kommentit sivun avautuessa ja lataa lisää vierittäessäsi.
+    Autoplay Comment Animations:
+      Label: Toista kommenttien GIFit automaattisesti
+      Tooltip: Toista kommenttien ja vastausten animoidut kuvat ilman, että osoitinta tarvitsee viedä niiden päälle. Vähennetty liike pitää ne paikallaan.
     Haptic Feedback: Haptinen palaute
     Ignore System Haptics Setting: Ohita järjestelmän haptiikka-asetus
     Share Menu Playlist: Soittolista jaetuille videoille
@@ -850,6 +864,7 @@ Settings:
     Engine Limit: Voit lisätä enintään {count} mukautettua hakukonetta.
   Theme Settings:
     TV Layout: TV-asettelu
+    TV Screen Margin: "Näytön reunus"
     Toggle Playback With Tab Icon: Toista ja keskeytä välilehden kuvakkeella
     Switch Tabs on Mouse Release: "Vaihda välilehteä, kun hiiren painike vapautetaan"
     Show New Tab Button Next to Tabs: Näytä uuden välilehden painike välilehtien vieressä
@@ -1060,6 +1075,8 @@ Settings:
       Dim Only: "Vain himmennä"
     Click Scrollbar Track to Scroll: "Vieritä napsauttamalla vierityspalkkia"
   Player Settings:
+    Expanded Ambient Mode: "Laajennettu tunnelmavalaistus"
+    Ambient Mode Strength: "Tunnelmavalaistuksen voimakkuus"
     Navigation Keys Follow Focus: "Siirtymisnäppäimet seuraavat kohdistusta"
     Video Volume Interval: "Äänenvoimakkuuden askeleet"
     Rewind on Resume: "Kelaa taaksepäin jatkettaessa"
@@ -1237,6 +1254,7 @@ Settings:
     Timestamp Notes:
       Enable: "Ota aikaleimamuistiinpanot käyttöön"
       Show Notes: "Näytä muistiinpanot"
+    Double-Tap the Sides to Skip: "Kelaa kaksoisnapauttamalla videon reunoja"
     Double-Tap With Two Fingers to Skip Chapters: "Siirry lukuihin kaksoisnapauttamalla kahdella sormella"
     Player Controls:
       Audio: Ääni
@@ -1345,6 +1363,7 @@ Settings:
       On Unmetered Networks: Rajoittamattomissa verkoissa
       While Charging: Latauksen aikana
     Remove Listened Episodes: Poista jaksojen lataukset kuuntelun jälkeen
+    Remove Watched Videos: Poista videoiden lataukset katselun jälkeen
   Thumbnail Saving:
     Thumbnail Saving: Pikkukuvat
     Enable: Ota pikkukuvien tallennus käyttöön
@@ -2108,6 +2127,7 @@ Settings:
       Font Size: "tekstin koko, isompi teksti, pienempi teksti, fontti"
       UI Scale: "zoomaus, koko, suurenna, pienennä"
       TV Layout: "televisio, telkkari, kaukosäädin, sohva"
+      TV Screen Margin: "overscan, reunat, reunus, rajattu, tyhjä tila"
     Parental Control Settings:
       Show Family Friendly Only: "lapset, perhe, lasten turvallisuus, lapsilukko"
     General Settings:
@@ -2355,6 +2375,8 @@ Video:
     Load Error: Litterointia ei voitu ladata.
     Empty: Tässä litteroinnissa ei ole tekstiä.
     No Results: Mikään litteroinnin kohta ei vastaa hakuasi.
+    Not Translated: "Tämän litteroinnin kääntäminen vaatii kielimallin lataamisen."
+    Translate: "Käännä"
   Retry With Built-in Extraction: Yritä uudelleen sisäisellä poiminnalla
   Retry With yt-dlp Extraction: Yritä uudelleen yt-dlp-poiminnalla
   Reloading video after streaming URL error: Video ladataan uudelleen suoratoisto-osoitteen virheen jälkeen
@@ -3017,6 +3039,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Komentosarjatiedosto, joka suoritetaan IP-eston havaitsemisen jälkeen. OpenTubeX odottaa suorituksen päättymistä ja lataa sitten videon uudelleen. Jos varamenetelmä on käytössä, komentosarja suoritetaan vain, jos myös varamenetelmä epäonnistuu.
   Player Settings:
+    Expanded Ambient Mode: "Levittää hehkun koko ikkunaan ja antaa sen näkyä navigoinnin ja soitinta ympäröivien korttien läpi."
     Navigation Keys Follow Focus: "Siirtymisnäppäimet, kuten nuolinäppäimet, ohjaavat soitinta, kunnes napsautat sen ulkopuolelle, esimerkiksi kommentteihin. Sen jälkeen ne vierittävät sivua, kunnes napsautat soitinta uudelleen."
     Video Volume Interval: "Kuinka paljon äänenvoimakkuus nousee tai laskee aina, kun painat ylä- tai alanuolinäppäintä tai vierität sen muuttamiseksi."
     Rewind on Resume: "Hyppää näin monta sekuntia taaksepäin, kun jatkat keskeytettyä videota, jotta näet viimeiset hetket uudelleen. Poista käytöstä asettamalla arvoksi 0."
@@ -3050,6 +3073,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Näytä tilarivi vain, kun pyyhkäiset näytön reunasta, ja piilota se taas hetken kuluttua. Soittimen napauttaminen ei enää näytä sitä."
     Ask Before Preloading Large Playlists: "Pyytää vahvistusta ennen kuin kaikki videot esiladataan soittolistalta, jossa on yli {count} videota."
     Enable Timestamp Notes: "Lisää soittimeen painikkeen, joka keskeyttää videon ja avaa muistiinpanon, joka linkittää nykyiseen kohtaan, sekä Lisää merkki -painikkeen, joka tallentaa kohdan keskeyttämättä, jotta voit lisätä muistiinpanon myöhemmin. Molemmille on myös pikanäppäimet. Muistiinpanot-sivu kokoaa muistiinpanosi videoittain, ja voit muokata niitä, kopioida ne Markdownina, tallentaa ne tiedostoon tai lisätä ne työpöydällä Obsidianiin."
+    Double-Tap the Sides to Skip: "Kaksoisnapauta videon oikeaa reunaa kelataksesi eteenpäin tai vasenta reunaa kelataksesi taaksepäin pikakelauksen intervallin verran. Jokainen seuraava napautus samalla puolella kelaa uudelleen."
     Double-Tap With Two Fingers to Skip Chapters: "Kaksoisnapauta videon oikeaa reunaa kahdella sormella siirtyäksesi seuraavaan lukuun tai vasenta reunaa palataksesi nykyisen luvun alkuun. Luvun ensimmäisten 3 sekunnin aikana vasen reuna siirtää sen sijaan edelliseen lukuun, joten toistamalla siirryt lukuja taaksepäin yksi kerrallaan."
     Auto Select Dubs: Kun videon alkuperäinen ääni on kielellä, jota et osaa lukea, toistaa sen jälkiäänityksen kielellä, jota osaat, jos sellainen on. Osaat lukea sovelluksen kieltä, sisällön kieltä ja kieliä, jotka on lisätty kohdassa ”Kääntäminen”. Voit edelleen valita soittimessa toisen ääniraidan.
   Download Settings:
@@ -3059,6 +3083,8 @@ Tooltips:
     Bandwidth Limit: Rajoittaa jonon yhteenlaskettua siirtonopeutta jakamalla tämän rajan samanaikaisten töiden kesken. Arvo 0 poistaa rajoituksen.
     Remove Listened Episodes: Poistaa RSS- tai podcast-jakson latauksen, kun se lasketaan katsotuksi eli kun saavutat katsotuksi merkitsemisen rajan tai merkitset sen katsotuksi. Toistossa oleva jakso poistetaan, kun poistut siitä. Muut lataukset säilyvät.
     Remove Listened Episodes To Trash: Siirtää RSS- tai podcast-jakson latauksen roskakoriin, kun se lasketaan katsotuksi eli kun saavutat katsotuksi merkitsemisen rajan tai merkitset sen katsotuksi. Toistossa oleva jakso siirretään, kun poistut siitä. Muut lataukset säilyvät.
+    Remove Watched Videos: Poistaa videon tai toiselta sivustolta peräisin olevan kappaleen tai striimin latauksen, kun se lasketaan katsotuksi eli kun saavutat katsotuksi merkitsemisen rajan tai merkitset sen katsotuksi. Toistossa oleva video poistetaan, kun poistut siitä. Soittolistojen lataukset, videoiden osat ja RSS-jaksot säilyvät.
+    Remove Watched Videos To Trash: Siirtää videon tai toiselta sivustolta peräisin olevan kappaleen tai striimin latauksen roskakoriin, kun se lasketaan katsotuksi eli kun saavutat katsotuksi merkitsemisen rajan tai merkitset sen katsotuksi. Toistossa oleva video siirretään, kun poistut siitä. Soittolistojen lataukset, videoiden osat ja RSS-jaksot säilyvät.
   External Software Settings:
     yt-dlp Source: OpenTubeX voi käyttää järjestelmään asennettua yt-dlp:tä tai ladata ja ylläpitää omaa yt-dlp-kopiotaan, joka tallennetaan käyttäjätietokansioon.
     yt-dlp Channel: Valitse OpenTubeX:n lataaman ja ylläpitämän yt-dlp-julkaisun kanava. Stable sopii useimmille käyttäjille.
@@ -3118,6 +3144,7 @@ Tooltips:
     Notify About Inactive Channels: "Ilmoittaa, kun tilatut kanavat ja syötteet eivät julkaise mitään näin pitkään aikaan. Kanavat-sivun voi lajitella viimeisimmän latauksen mukaan."
   Theme Settings:
     TV Layout: Näyttää suuria videorivejä, joissa liikutaan kaukosäätimellä, avaa sivuja reunan palkista ja toistaa videot koko näytöllä. Android TV ja Google TV aloittavat se päällä.
+    TV Screen Margin: "Pitää käyttöliittymän erossa näytön reunoista, jotka monet televisiot rajaavat pois. Poista tämä käytöstä, jos televisiosi näyttää koko kuvan."
     Toggle Playback With Tab Icon: Toistuvan tai keskeytetyn videon sisältävän välilehden kuvakkeen napsauttaminen keskeyttää tai jatkaa videota vaihtamatta kyseiseen välilehteen.
     Switch Tabs on Mouse Release: "Välilehden napsauttaminen vaihtaa siihen, kun vapautat hiiren painikkeen eikä silloin, kun painat sitä, joten välilehden vetäminen sen siirtämiseksi ei vaihda siihen."
     Only Show Important Notifications: Piilottaa sovelluksen sisäiset ilmoitukset, jotka vain vahvistavat toiminnon tai kertovat tilasta, mukaan lukien ilmoitukset, joissa on Kumoa-vaihtoehto. Virheet, varoitukset, asettamasi muistutukset ja päätöstä vaativat ilmoitukset, kuten päivityskehotteet, näytetään edelleen. Taustatoimintojen edistyminen, kuten tilausten päivitys, näytetään ilmoituksen sijaan yleisessä edistymispalkissa. Järjestelmäilmoituksiin tämä ei vaikuta.
@@ -3386,6 +3413,7 @@ Downloads:
   Waiting for Charging: "Odotetaan laturia"
   Remove File Failed: Ladattua tiedostoa ei voitu poistaa.
   Removed Listened Episode: Jakson ”{title}” lataus poistettiin kuuntelun jälkeen
+  Removed Watched Video: Kohteen ”{title}” lataus poistettiin katselun jälkeen
 Channels:
   Load More Channels: "Lataa lisää kanavia"
   Activity: Aktiivisuus
@@ -3961,6 +3989,8 @@ Twitch Chat:
   Sends As: "Lähetetään:"
   Translation Preview Hint: "Viestisi lähetetään tällä kielellä."
   Translation Failed: "Viestiäsi ei lähetetty, koska sitä ei voitu kääntää: {error}"
+  Edit Translation: "Muokkaa käännöstä"
+  Edited Translation Hint: "Muokattu käännöksesi lähetetään sellaisenaan."
   Translation Preview Hint YouTube: "Lähetä kääntää viestisi YouTubella ja näyttää sen tässä. Lähetä se painamalla Lähetä uudelleen."
 Emote Picker:
   Emotes: Hymiöt

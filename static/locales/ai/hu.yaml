@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Feliratkozott csatornák elrejtése
   Hide subscribed channels description: Elrejti azoknak a csatornáknak a videóit, amelyekre feliratkozott, így az új csatornák több helyet kapnak.
 Subscriptions:
+  No Subscriptions: "Még nincsenek feliratkozások"
+  No Subscriptions Description: "Importáld a feliratkozásaidat egy másik alkalmazásból vagy biztonsági mentésből, vagy keress egy csatornát, és iratkozz fel rá."
+  Find Channels: "Csatornák keresése"
   Refresh Cancel Failed: "A frissítést nem sikerült megszakítani. Próbáld újra."
   Channel Errors:
     Summary: "1 csatornát nem sikerült frissíteni. | {count} csatornát nem sikerült frissíteni."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: A YouTube-lejátszási listák csak YouTube-videókat fogadnak
   Only YouTube Videos Can Be Saved In {playlistName}: A(z) {playlistName} YouTube-lejátszási lista, amely csak YouTube-videókat fogad
 History:
+  Empty Description: "Az általad megnézett videók itt jelennek meg."
+  History Off: "A megtekintési előzmények ki vannak kapcsolva"
+  History Off Description: "Amíg ki vannak kapcsolva, a megnézett videók nem kerülnek mentésre."
+  Turn On History: "Megtekintési előzmények bekapcsolása"
   From Date: 'Kezdő dátum'
   To Date: 'Záró dátum'
   Channel Filter: 'Csatorna'
@@ -752,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "A(z) {source}–{target} nyelvi modell betöltve tartása"
       Keep Loaded Description: "A kitűzött modellek az alkalmazás indulásakor betöltődnek és a memóriában maradnak, így a fordításaik azonnal elindulnak."
       Language Download Failed: "Nem sikerült letölteni a következő nyelv modelljeit: {language}"
-      Download Models Automatically: "Nyelvi modellek automatikus letöltése"
-      Download Models Automatically Description: "Kikapcsolva a fordítások letöltés előtt rákérdeznek, a letöltött modellek pedig nem frissülnek."
+      Download Models: "Nyelvi modellek letöltése"
+      Download Models Description: "Az „Amikor fordítok” csak az Ön által indított fordításokhoz tölt le, az automatikus fordítások pedig a letöltött modelleket használják. Az „Előbb rákérdez” a letöltött modellek frissítését is megakadályozza."
+      Download Model Modes:
+        Always: "Automatikusan"
+        Manual: "Amikor fordítok"
+        Ask: "Előbb rákérdez"
     Avoid translation:
       Avoid translation: Fordítatlan videószöveg előnyben részesítése
       Disabled: Kikapcsolva
@@ -819,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: Hozzászólások automatikus betöltése
       Tooltip: A hozzászólások betöltése az oldal megnyitásakor, görgetéskor pedig további hozzászólások betöltése.
+    Autoplay Comment Animations:
+      Label: GIF-ek automatikus lejátszása a hozzászólásokban
+      Tooltip: Az animált képek lejátszása a hozzászólásokban és válaszokban anélkül, hogy föléjük kellene vinni az egeret. Csökkentett mozgásnál mozdulatlanok maradnak.
     Haptic Feedback: Haptikus visszajelzés
     Ignore System Haptics Setting: Rendszer haptikus beállításának figyelmen kívül hagyása
     Share Menu Playlist: Lejátszási lista a megosztott videókhoz
@@ -850,6 +864,7 @@ Settings:
     Engine Limit: Legfeljebb {count} egyéni keresőmotort adhat hozzá.
   Theme Settings:
     TV Layout: TV-elrendezés
+    TV Screen Margin: "Képernyőmargó"
     Toggle Playback With Tab Icon: Lejátszás és szüneteltetés a lap ikonjával
     Switch Tabs on Mouse Release: "Lapváltás az egérgomb felengedésekor"
     Show New Tab Button Next to Tabs: Új lap gomb megjelenítése a lapok mellett
@@ -1060,6 +1075,8 @@ Settings:
       Dim Only: "Csak sötétítés"
     Click Scrollbar Track to Scroll: "Görgetés a görgetősávra kattintva"
   Player Settings:
+    Expanded Ambient Mode: "Kiterjesztett hangulatvilágítás"
+    Ambient Mode Strength: "Hangulatvilágítás erőssége"
     Navigation Keys Follow Focus: "A navigációs billentyűk követik a fókuszt"
     Video Volume Interval: "Hangerőlépések"
     Rewind on Resume: "Visszatekerés folytatáskor"
@@ -1237,6 +1254,7 @@ Settings:
     Timestamp Notes:
       Enable: "Időbélyeges jegyzetek engedélyezése"
       Show Notes: 'Jegyzetek megjelenítése'
+    Double-Tap the Sides to Skip: "Tekerés dupla koppintással a videó szélein"
     Double-Tap With Two Fingers to Skip Chapters: "Fejezetek léptetése két ujjal való dupla koppintással"
     Player Controls:
       Audio: Hang
@@ -1345,6 +1363,7 @@ Settings:
       On Unmetered Networks: Nem forgalomkorlátos hálózaton
       While Charging: Töltés közben
     Remove Listened Episodes: Epizódletöltések eltávolítása meghallgatás után
+    Remove Watched Videos: Videóletöltések eltávolítása megtekintés után
   Thumbnail Saving:
     Thumbnail Saving: Bélyegképek
     Enable: Bélyegképmentés engedélyezése
@@ -2105,6 +2124,7 @@ Settings:
       Font Size: "betűméret, nagyobb szöveg, kisebb szöveg, szövegméret"
       UI Scale: "nagyítás, zoom, méret, nagyobb, kisebb"
       TV Layout: "televízió, tévé, távirányító, kanapé"
+      TV Screen Margin: "overscan, szélek, keret, levágva, rés"
     Parental Control Settings:
       Show Family Friendly Only: "gyerekek, gyermekek, család, szülői felügyelet, gyermekvédelem"
     General Settings:
@@ -2349,6 +2369,8 @@ Video:
     Load Error: Nem sikerült betölteni az átiratot.
     Empty: Ez az átirat nem tartalmaz szöveget.
     No Results: Az átirat egyetlen részlete sem felel meg a keresésnek.
+    Not Translated: "Az átirat fordításához le kell tölteni egy nyelvi modellt."
+    Translate: "Fordítás"
   Retry With Built-in Extraction: Újrapróbálkozás a beépített kinyeréssel
   Retry With yt-dlp Extraction: Újrapróbálkozás yt-dlp-kinyeréssel
   Reloading video after streaming URL error: Videó újratöltése az adatfolyam URL-jének hibája után
@@ -3009,6 +3031,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Az IP-cím letiltásának észlelésekor futtatandó parancsfájl elérési útja. Az OpenTubeX megvárja a befejezését, majd újratölti a videót. Ha a tartalék módszer engedélyezett, csak akkor fut le, ha az is sikertelen.
   Player Settings:
+    Expanded Ambient Mode: "A fényt az egész ablakra kiterjeszti, és átengedi a navigáción és a lejátszó körüli kártyákon."
     Navigation Keys Follow Focus: "A navigációs billentyűk, például a nyilak, a lejátszót vezérlik, amíg a lejátszón kívülre nem kattint, például a hozzászólásokra. Ezután az oldalt görgetik, amíg újra a lejátszóra nem kattint."
     Video Volume Interval: "Mennyivel nő vagy csökken a hangerő minden alkalommal, amikor megnyomod a fel vagy le nyílbillentyűt, vagy görgetsz a módosításához."
     Rewind on Resume: "Szüneteltetett videó folytatásakor ennyi másodpercet ugrik vissza, hogy újra láthasd az utolsó pillanatokat. A kikapcsoláshoz állítsd 0-ra."
@@ -3042,6 +3065,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Az állapotsor csak a képernyő széléről való húzáskor jelenjen meg, és egy pillanat múlva ismét rejtőzzön el. A lejátszó megérintése már nem jeleníti meg."
     Ask Before Preloading Large Playlists: "Megerősítést kér, mielőtt egy {count} videónál többet tartalmazó lejátszási lista összes videóját előtöltené."
     Enable Timestamp Notes: "Hozzáad a lejátszóhoz egy gombot, amely szünetelteti a videót, és megnyit egy jegyzetet, amely az aktuális pillanatra hivatkozik, valamint egy Jelölő hozzáadása gombot, amely szüneteltetés nélkül menti a pillanatot, így később fűzhetsz hozzá jegyzetet. Mindkettőhöz billentyűparancs is tartozik. A Jegyzetek oldal videók szerint gyűjti a jegyzeteket, ahol szerkesztheted őket, Markdownként másolhatod, fájlba mentheted, vagy asztali gépen hozzáadhatod az Obsidianhoz."
+    Double-Tap the Sides to Skip: "Koppints duplán a videó jobb oldalára az előretekeréshez, vagy a bal oldalára a visszatekeréshez, a gyors előre- és visszatekerés időközével. Minden további koppintás ugyanazon az oldalon ismét teker."
     Double-Tap With Two Fingers to Skip Chapters: "Koppints duplán két ujjal a videó jobb oldalára a következő fejezetre ugráshoz, vagy a bal oldalára az aktuális fejezet elejére való visszatéréshez. Egy fejezet első 3 másodpercében a bal oldal ehelyett az előző fejezetre ugrik, így ismétléssel fejezetről fejezetre visszafelé haladhatsz."
     Auto Select Dubs: Ha egy videó eredeti hangja olyan nyelvű, amelyen Ön nem olvas, lejátssza a szinkronját egy olyan nyelven, amelyen olvas, ha van ilyen. Ön olvas az alkalmazás nyelvén, a tartalom nyelvén, valamint a „Fordítás” alatt hozzáadott nyelveken. A lejátszóban továbbra is választhat másik hangsávot.
   Download Settings:
@@ -3051,6 +3075,8 @@ Tooltips:
     Bandwidth Limit: A várólista összesített átviteli sebességének korlátozása az érték egyidejű feladatok közötti elosztásával. A 0 korlátlan sebességet jelent.
     Remove Listened Episodes: Törli egy RSS- vagy podcastepizód letöltését, amint megtekintettnek számít, vagyis amikor eléri a megtekintési küszöböt, vagy megtekintettnek jelöli. A lejátszás alatt álló epizód akkor törlődik, amikor elhagyja. A többi letöltés megmarad.
     Remove Listened Episodes To Trash: A Lomtárba helyezi egy RSS- vagy podcastepizód letöltését, amint megtekintettnek számít, vagyis amikor eléri a megtekintési küszöböt, vagy megtekintettnek jelöli. A lejátszás alatt álló epizód akkor kerül át, amikor elhagyja. A többi letöltés megmarad.
+    Remove Watched Videos: Törli egy videó, illetve egy másik oldalról származó szám vagy stream letöltését, amint megtekintettnek számít, vagyis amikor eléri a megtekintési küszöböt, vagy megtekintettnek jelöli. A lejátszás alatt álló videó akkor törlődik, amikor elhagyja. A lejátszási listák letöltései, a videórészletek és az RSS-epizódok megmaradnak.
+    Remove Watched Videos To Trash: A Lomtárba helyezi egy videó, illetve egy másik oldalról származó szám vagy stream letöltését, amint megtekintettnek számít, vagyis amikor eléri a megtekintési küszöböt, vagy megtekintettnek jelöli. A lejátszás alatt álló videó akkor kerül át, amikor elhagyja. A lejátszási listák letöltései, a videórészletek és az RSS-epizódok megmaradnak.
   External Software Settings:
     yt-dlp Source: Az OpenTubeX használhatja a rendszerre telepített yt-dlp-t, vagy letöltheti és kezelheti a saját, a felhasználói adatok mappájában tárolt példányát.
     yt-dlp Channel: Válassza ki, melyik yt-dlp kiadási csatornát töltse le és kezelje az OpenTubeX. A legtöbb felhasználónak a Stable ajánlott.
@@ -3110,6 +3136,7 @@ Tooltips:
     Notify About Inactive Channels: "Értesítést küld, ha a feliratkozott csatornák és hírcsatornák ennyi ideig nem tesznek közzé semmit. A Csatornák oldalon az utolsó feltöltés szerint rendezhetők."
   Theme Settings:
     TV Layout: Nagy videósorokat jelenít meg, amelyek között távirányítóval mozoghat, az oldalakat egy oldalsávból nyitja meg, és a videókat teljes képernyőn játssza le. Android TV-n és Google TV-n eleve be van kapcsolva.
+    TV Screen Margin: "Távol tartja a felületet a képernyő szélétől, amelyet sok tévé levág. Kapcsold ki, ha a tévéd a teljes képet mutatja."
     Toggle Playback With Tab Icon: Egy lejátszott vagy szüneteltetett videót tartalmazó lap ikonjára kattintva a videó szünetel vagy folytatódik anélkül, hogy arra a lapra váltana.
     Switch Tabs on Mouse Release: "Egy lapra kattintva akkor vált rá, amikor felengedi az egérgombot, nem pedig amikor lenyomja, így a lap áthelyezéshez való húzása nem vált rá."
     Only Show Important Notifications: Elrejti azokat az alkalmazáson belüli értesítéseket, amelyek csak egy műveletet erősítenek meg vagy állapotot jeleznek, beleértve a Visszavonás lehetőséget kínálókat is. A hibák, figyelmeztetések, az Ön által beállított emlékeztetők és a döntést kérő értesítések, például a frissítési felkérések, továbbra is megjelennek. A háttérfolyamatok, például a feliratkozások frissítésének állapota értesítés helyett a globális folyamatjelző sávon jelenik meg. A rendszerértesítéseket nem érinti.
@@ -3378,6 +3405,7 @@ Downloads:
   Waiting for Charging: "Várakozás töltőre"
   Remove File Failed: A letöltött fájl nem távolítható el.
   Removed Listened Episode: „{title}” letöltése meghallgatás után eltávolítva
+  Removed Watched Video: „{title}” letöltése megtekintés után eltávolítva
 Channels:
   Load More Channels: "További csatornák betöltése"
   Activity: Aktivitás
@@ -3953,6 +3981,8 @@ Twitch Chat:
   Sends As: "Elküldendő szöveg:"
   Translation Preview Hint: "Üzenetei ezen a nyelven lesznek elküldve."
   Translation Failed: "Az üzenet nem lett elküldve, mert nem sikerült lefordítani: {error}"
+  Edit Translation: "Fordítás szerkesztése"
+  Edited Translation Hint: "A szerkesztett fordításod úgy lesz elküldve, ahogy van."
   Translation Preview Hint YouTube: "A Küldés lefordítja az üzenetét a YouTube-bal, és itt megjeleníti. Az elküldéshez nyomja meg újra a Küldés gombot."
 Emote Picker:
   Emotes: Emote-ok

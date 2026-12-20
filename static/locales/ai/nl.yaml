@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Geabonneerde kanalen verbergen
   Hide subscribed channels description: Verbergt video’s van kanalen waarop je bent geabonneerd, zodat nieuwe kanalen meer ruimte krijgen.
 Subscriptions:
+  No Subscriptions: "Nog geen abonnementen"
+  No Subscriptions Description: "Importeer je abonnementen uit een andere app of een back-up, of zoek een kanaal en abonneer je erop."
+  Find Channels: "Kanalen zoeken"
   Refresh Cancel Failed: "Het vernieuwen kon niet worden geannuleerd. Probeer het opnieuw."
   Channel Errors:
     Summary: "1 kanaal kon niet worden vernieuwd. | {count} kanalen konden niet worden vernieuwd."
@@ -427,6 +430,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube-afspeellijsten nemen alleen YouTube-video's op
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} is een YouTube-afspeellijst, die alleen YouTube-video's opneemt"
 History:
+  Empty Description: "Video's die je bekijkt, verschijnen hier."
+  History Off: "Kijkgeschiedenis staat uit"
+  History Off Description: "Zolang die uit staat, worden bekeken video's niet opgeslagen."
+  Turn On History: "Kijkgeschiedenis aanzetten"
   From Date: 'Van'
   To Date: 'Tot'
   Channel Filter: 'Kanaal'
@@ -757,8 +764,12 @@ Settings:
       Keep Language Model Loaded: "Taalmodel {source} naar {target} geladen houden"
       Keep Loaded Description: "Vastgezette modellen worden geladen als de app start en blijven in het geheugen, zodat hun vertalingen meteen beginnen."
       Language Download Failed: "Kan de taalmodellen voor {language} niet downloaden"
-      Download Models Automatically: "Taalmodellen automatisch downloaden"
-      Download Models Automatically Description: "Als dit uit staat, vragen vertalingen eerst om toestemming voor het downloaden en worden gedownloade modellen niet bijgewerkt."
+      Download Models: "Taalmodellen downloaden"
+      Download Models Description: "‘Als ik vertaal’ downloadt alleen voor vertalingen die je zelf start, terwijl automatische vertalingen de gedownloade modellen gebruiken. ‘Eerst vragen’ voorkomt ook dat gedownloade modellen worden bijgewerkt."
+      Download Model Modes:
+        Always: "Automatisch"
+        Manual: "Als ik vertaal"
+        Ask: "Eerst vragen"
     Avoid translation:
       Avoid translation: Onvertaalde videotekst verkiezen
       Disabled: Uitgeschakeld
@@ -824,6 +835,9 @@ Settings:
     Auto Load Comments:
       Label: Opmerkingen automatisch laden
       Tooltip: Opmerkingen laden wanneer de pagina opent en meer opmerkingen laden terwijl je scrolt.
+    Autoplay Comment Animations:
+      Label: GIF's in reacties automatisch afspelen
+      Tooltip: Geanimeerde afbeeldingen in reacties en antwoorden afspelen zonder eroverheen te hoeven bewegen. Met Minder beweging blijven ze stilstaan.
     Haptic Feedback: Haptische feedback
     Ignore System Haptics Setting: Haptische systeeminstelling negeren
     Share Menu Playlist: Afspeellijst voor gedeelde video’s
@@ -855,6 +869,7 @@ Settings:
     Engine Limit: Je kunt maximaal {count} aangepaste zoekmachines toevoegen.
   Theme Settings:
     TV Layout: Tv-indeling
+    TV Screen Margin: "Schermmarge"
     Toggle Playback With Tab Icon: Afspelen en pauzeren met het tabbladpictogram
     Switch Tabs on Mouse Release: "Van tabblad wisselen bij het loslaten van de muisknop"
     Show New Tab Button Next to Tabs: Knop Nieuw tabblad naast de tabbladen tonen
@@ -1065,6 +1080,8 @@ Settings:
       Dim Only: "Alleen dimmen"
     Click Scrollbar Track to Scroll: "Scrollen door op de schuifbalk te klikken"
   Player Settings:
+    Expanded Ambient Mode: "Uitgebreide sfeermodus"
+    Ambient Mode Strength: "Sterkte van sfeermodus"
     Navigation Keys Follow Focus: "Navigatietoetsen volgen de focus"
     Video Volume Interval: "Volumestappen"
     Rewind on Resume: "Terugspoelen bij hervatten"
@@ -1252,6 +1269,7 @@ Settings:
     Timestamp Notes:
       Enable: "Notities met tijdstempel inschakelen"
       Show Notes: 'Notities tonen'
+    Double-Tap the Sides to Skip: "Dubbeltik op de zijkanten van de video om te spoelen"
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers om hoofdstukken over te slaan"
     Player Controls:
       Audio: Audio
@@ -1360,6 +1378,7 @@ Settings:
       On Unmetered Networks: Op netwerken zonder datalimiet
       While Charging: Tijdens opladen
     Remove Listened Episodes: Afleveringsdownloads na het luisteren verwijderen
+    Remove Watched Videos: Videodownloads na het kijken verwijderen
   Thumbnail Saving:
     Thumbnail Saving: Miniaturen
     Enable: Miniaturen opslaan inschakelen
@@ -2141,6 +2160,7 @@ Settings:
       Font Size: "tekstgrootte, grotere tekst, kleinere tekst, lettertype"
       UI Scale: "zoom, inzoomen, grootte, groter, kleiner"
       TV Layout: "televisie, tv, afstandsbediening, bank"
+      TV Screen Margin: "overscan, randen, marge, afgesneden, ruimte"
     Parental Control Settings:
       Show Family Friendly Only: "kinderen, kids, gezin, kinderbeveiliging, ouderlijk toezicht"
     General Settings:
@@ -2397,6 +2417,8 @@ Video:
     Load Error: Het transcript kan niet worden geladen.
     Empty: Dit transcript bevat geen tekst.
     No Results: Geen transcriptsegmenten komen overeen met je zoekopdracht.
+    Not Translated: "Voor het vertalen van dit transcript moet een taalmodel worden gedownload."
+    Translate: "Vertalen"
   Retry With Built-in Extraction: Opnieuw proberen met ingebouwde extractie
   Retry With yt-dlp Extraction: Opnieuw proberen met yt-dlp-extractie
   Reloading video after streaming URL error: Video opnieuw laden na fout met stream-URL
@@ -3076,6 +3098,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Pad naar het scriptbestand dat wordt uitgevoerd wanneer een IP-blokkade wordt gedetecteerd. OpenTubeX wacht tot het klaar is en laadt daarna de video opnieuw. Als terugvallen is ingeschakeld, wordt het alleen uitgevoerd wanneer ook dat mislukt.
   Player Settings:
+    Expanded Ambient Mode: "Verspreidt de gloed over het hele venster en laat die door de navigatie en de kaarten rond de speler heen schijnen."
     Navigation Keys Follow Focus: "Navigatietoetsen, zoals de pijltjestoetsen, bedienen de speler totdat je erbuiten klikt, bijvoorbeeld in de reacties. Daarna scrollen ze de pagina totdat je weer op de speler klikt."
     Video Volume Interval: "Hoeveel het volume omhoog of omlaag gaat elke keer dat je op de pijl-omhoog- of pijl-omlaagtoets drukt of scrolt om het te wijzigen."
     Rewind on Resume: "Springt dit aantal seconden terug wanneer je een gepauzeerde video hervat, zodat je de laatste momenten opnieuw kunt zien. Stel in op 0 om dit uit te schakelen."
@@ -3109,6 +3132,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Toon de statusbalk alleen wanneer je vanaf de schermrand veegt en verberg deze na een moment weer. Tikken op de speler toont hem niet meer."
     Ask Before Preloading Large Playlists: "Vraagt om bevestiging voordat alle video’s van een afspeellijst met meer dan {count} video’s vooraf worden geladen."
     Enable Timestamp Notes: 'Voegt een spelerknop toe die de video pauzeert en een notitie opent die naar het huidige moment linkt, en een knop Markering toevoegen die het moment opslaat zonder te pauzeren, zodat je later een notitie kunt toevoegen. Voor beide zijn er ook sneltoetsen. Op de pagina Notities staan je notities per video, waar je ze kunt bewerken, als Markdown kunt kopiëren, in een bestand kunt opslaan of, op de computer, aan Obsidian kunt toevoegen.'
+    Double-Tap the Sides to Skip: "Dubbeltik op de rechterkant van de video om vooruit te spoelen of op de linkerkant om terug te spoelen, met de ingestelde doorspoel-/terugspoelstap. Elke volgende tik op dezelfde kant spoelt opnieuw."
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers op de rechterkant van de video om naar het volgende hoofdstuk te gaan, of op de linkerkant om terug te gaan naar het begin van het huidige hoofdstuk. In de eerste 3 seconden van een hoofdstuk gaat de linkerkant in plaats daarvan naar het vorige hoofdstuk, dus door het te herhalen ga je stap voor stap terug door de hoofdstukken."
     Auto Select Dubs: Als de oorspronkelijke audio van een video in een taal is die je niet kunt lezen, wordt de nagesynchroniseerde versie in een taal die je wel kunt lezen afgespeeld, als die er is. Je kunt de taal van de app, de taal van de inhoud en de talen lezen die onder 'Vertaling' zijn toegevoegd. Je kunt in de speler nog steeds een ander audiospoor kiezen.
   Download Settings:
@@ -3118,6 +3142,8 @@ Tooltips:
     Bandwidth Limit: Beperkt de totale overdrachtssnelheid van de wachtrij door deze limiet over gelijktijdige taken te verdelen. Voer 0 in voor geen limiet.
     Remove Listened Episodes: Verwijdert de download van een RSS- of podcastaflevering zodra die als bekeken telt, wanneer je de drempel voor bekeken bereikt of hem als bekeken markeert. Een aflevering die wordt afgespeeld, wordt verwijderd zodra je hem verlaat. Andere downloads blijven.
     Remove Listened Episodes To Trash: Verplaatst de download van een RSS- of podcastaflevering naar de prullenbak zodra die als bekeken telt, wanneer je de drempel voor bekeken bereikt of hem als bekeken markeert. Een aflevering die wordt afgespeeld, wordt verplaatst zodra je hem verlaat. Andere downloads blijven.
+    Remove Watched Videos: Verwijdert de download van een video, of van een nummer of stream van een andere site, zodra die als bekeken telt, wanneer je de drempel voor bekeken bereikt of hem als bekeken markeert. Een video die wordt afgespeeld, wordt verwijderd zodra je hem verlaat. Downloads van afspeellijsten, delen van video's en RSS-afleveringen blijven.
+    Remove Watched Videos To Trash: Verplaatst de download van een video, of van een nummer of stream van een andere site, naar de prullenbak zodra die als bekeken telt, wanneer je de drempel voor bekeken bereikt of hem als bekeken markeert. Een video die wordt afgespeeld, wordt verplaatst zodra je hem verlaat. Downloads van afspeellijsten, delen van video's en RSS-afleveringen blijven.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan de yt-dlp-installatie op je systeem gebruiken of een eigen exemplaar van yt-dlp downloaden en beheren. Dit exemplaar wordt in de map met gebruikersgegevens bewaard.
     yt-dlp Channel: Selecteer welk releasekanaal van yt-dlp OpenTubeX downloadt en beheert. Stable wordt voor de meeste gebruikers aanbevolen.
@@ -3177,6 +3203,7 @@ Tooltips:
     Notify About Inactive Channels: "Geeft een melding wanneer geabonneerde kanalen en feeds zo lang niets publiceren. De pagina Kanalen kan ze sorteren op laatste upload."
   Theme Settings:
     TV Layout: Toont grote rijen video's waar je met een afstandsbediening doorheen gaat, opent pagina's vanuit een balk aan de zijkant en speelt video's op het hele scherm af. Android TV en Google TV starten met deze optie aan.
+    TV Screen Margin: "Houdt de interface weg van de randen van het scherm, die veel tv's afsnijden. Zet dit uit als je tv het hele beeld toont."
     Toggle Playback With Tab Icon: Klikken op het pictogram van een tabblad met een afspelende of gepauzeerde video pauzeert of hervat deze zonder naar dat tabblad te wisselen.
     Switch Tabs on Mouse Release: "Klikken op een tabblad wisselt ernaar wanneer je de muisknop loslaat in plaats van wanneer je erop drukt, zodat het slepen van een tabblad om het te verplaatsen er niet naartoe wisselt."
     Only Show Important Notifications: Verbergt meldingen in de app die alleen een actie bevestigen of een status melden, ook als ze Ongedaan maken aanbieden. Fouten, waarschuwingen, herinneringen die je hebt ingesteld en meldingen die om een beslissing vragen, zoals updateverzoeken, worden nog steeds getoond. De voortgang van achtergrondtaken, zoals het vernieuwen van abonnementen, wordt in de algemene voortgangsbalk getoond in plaats van in een melding. Systeemmeldingen worden niet beïnvloed.
@@ -3449,6 +3476,7 @@ Downloads:
   Waiting for Charging: "Wachten op een oplader"
   Remove File Failed: Kan het gedownloade bestand niet verwijderen.
   Removed Listened Episode: Download van ‘{title}’ verwijderd nadat je ernaar hebt geluisterd
+  Removed Watched Video: Download van ‘{title}’ verwijderd nadat je ernaar hebt gekeken
 Channels:
   Load More Channels: "Meer kanalen laden"
   Activity: Activiteit
@@ -4025,6 +4053,8 @@ Twitch Chat:
   Sends As: "Wordt verzonden:"
   Translation Preview Hint: "Je berichten worden in deze taal verzonden."
   Translation Failed: "Je bericht is niet verzonden omdat het niet vertaald kon worden: {error}"
+  Edit Translation: "De vertaling bewerken"
+  Edited Translation Hint: "Je bewerkte vertaling wordt verzonden zoals ze is."
   Translation Preview Hint YouTube: "Verzenden vertaalt je bericht met YouTube en toont het hier. Druk nogmaals op Verzenden om het te versturen."
 Emote Picker:
   Emotes: Emotes

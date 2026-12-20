@@ -336,6 +336,7 @@ test('destroying the player aborts SABR backoff before waiting for Shaka', async
   const context = {
     foregroundLoadAbortController: { abort: () => calls.push('foreground') },
     clearSabrBackoffTimer: noop,
+    cancelPlayerRequestFilters: noop,
     repeatStatsTracker: null,
     repeatStatsLoopObserver: null,
     screenWakeBinding: null,

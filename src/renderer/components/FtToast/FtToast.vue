@@ -3,9 +3,13 @@
     :to="fullscreenTarget || 'body'"
     :disabled="fullscreenTarget === null"
   >
+    <!-- vue-sonner's default `auto` reads the root element's computed style on
+         every render. App sets the locale's direction on the body, so the root
+         element stays left-to-right, which is what `auto` resolved to. -->
     <Toaster
       class="toast-holder"
       :class="[`position-${toastPosition}`, tabBarToastClasses]"
+      dir="ltr"
       :position="SONNER_POSITION"
       :gap="TOAST_GAP"
       :visible-toasts="MAX_VISIBLE_TOASTS"

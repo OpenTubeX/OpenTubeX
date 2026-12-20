@@ -43,7 +43,7 @@
         </span>
         <span
           class="previewProfile"
-          :style="{ background: activeProfile.bgColor, color: activeProfile.textColor }"
+          :style="{ background: activeProfile.bgColor, color: getProfileTextColor(activeProfile) }"
         >
           <FtProfileIcon
             class="previewProfileIcon"
@@ -151,6 +151,7 @@ import FtProfileIcon from '../../../FtProfileIcon/FtProfileIcon.vue'
 
 import store from '../../../../store/index'
 import { youtubeImageUrlToInvidious } from '../../../../helpers/api/invidious'
+import { getProfileTextColor } from '../../../../helpers/colors'
 import { getFirstCharacter } from '../../../../helpers/strings'
 import { translateProfileName } from '../../../../helpers/profileSwitching'
 import { supportsYtDlp } from '../../../../helpers/ytDlpCapabilities'

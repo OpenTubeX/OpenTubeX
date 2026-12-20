@@ -43,6 +43,7 @@ function lastOption(submenu) {
  */
 export function setupSubmenuScrolling(menu, controls, selector = SCROLLING_SUBMENUS) {
   const submenus = [...menu.querySelectorAll(selector)]
+  const initializedSubmenus = new Set()
   let clampFrame = null
   let openFrame = null
 
@@ -50,8 +51,10 @@ export function setupSubmenuScrolling(menu, controls, selector = SCROLLING_SUBME
   // player, all of which can shorten the range.
   function clamp() {
     clampFrame = null
-    for (const submenu of submenus.filter(isOpenScroller)) {
-      clampOverlayScrollTop(submenu, lastOption(submenu))
+    for (const submenu of initializedSubmenus) {
+      if (isOpenScroller(submenu)) {
+        clampOverlayScrollTop(submenu, lastOption(submenu))
+      }
     }
   }
   const scheduleClamp = () => {
@@ -62,11 +65,40 @@ export function setupSubmenuScrolling(menu, controls, selector = SCROLLING_SUBME
     if (records.some(record => !record.target.closest('.os-scrollbar'))) scheduleClamp()
   })
 
+  // Attach overlay scrollbars and content observers lazily the first time a
+  // submenu actually opens, avoiding ~15 hidden scrollbar DOM trees and
+  // observers on every video load and UI configure.
+  function ensureSubmenuInitialized(submenu) {
+    if (initializedSubmenus.has(submenu)) return
+    initializedSubmenus.add(submenu)
+    submenu.classList.add('ft-scrolling-submenu')
+    submenu.dataset.scrollbarAlwaysVisible = ''
+    addOverlayScrollbars(submenu)
+    resizeObserver.observe(submenu)
+    mutationObserver.observe(submenu, { childList: true, subtree: true, attributeFilter: ['class'] })
+  }
+
+  // Watch only the submenu root's own class attribute until it first opens.
+  const openWatcher = new MutationObserver((records) => {
+    for (const record of records) {
+      const submenu = /** @type {HTMLElement} */ (record.target)
+      if (!initializedSubmenus.has(submenu) && !submenu.classList.contains('shaka-hidden')) {
+        ensureSubmenuInitialized(submenu)
+      }
+    }
+  })
+
   // A submenu opens at its top, scrolled only as far as its chosen option needs.
   function onSubmenuOpen() {
+    for (const submenu of submenus) {
+      if (!submenu.classList.contains('shaka-hidden')) {
+        ensureSubmenuInitialized(submenu)
+      }
+    }
     openFrame ??= requestAnimationFrame(() => {
       openFrame = null
-      for (const submenu of submenus.filter(isOpenScroller)) {
+      for (const submenu of initializedSubmenus) {
+        if (!isOpenScroller(submenu)) continue
         restoreOverlayScrollTop(submenu, 0)
         // Unscaling the zoom restyles the menu twice, for nothing when all options fit.
         if (submenu.scrollHeight <= submenu.clientHeight) continue
@@ -87,11 +119,11 @@ export function setupSubmenuScrolling(menu, controls, selector = SCROLLING_SUBME
   }
 
   for (const submenu of submenus) {
-    submenu.classList.add('ft-scrolling-submenu')
-    submenu.dataset.scrollbarAlwaysVisible = ''
-    addOverlayScrollbars(submenu)
-    resizeObserver.observe(submenu)
-    mutationObserver.observe(submenu, { childList: true, subtree: true, attributeFilter: ['class'] })
+    if (!submenu.classList.contains('shaka-hidden')) {
+      ensureSubmenuInitialized(submenu)
+    } else {
+      openWatcher.observe(submenu, { attributes: true, attributeFilter: ['class'] })
+    }
   }
   controls.addEventListener('submenuopen', onSubmenuOpen)
   menu.addEventListener('click', onClick, true)
@@ -99,14 +131,16 @@ export function setupSubmenuScrolling(menu, controls, selector = SCROLLING_SUBME
   return () => {
     if (clampFrame !== null) cancelAnimationFrame(clampFrame)
     if (openFrame !== null) cancelAnimationFrame(openFrame)
+    openWatcher.disconnect()
     resizeObserver.disconnect()
     mutationObserver.disconnect()
     controls.removeEventListener('submenuopen', onSubmenuOpen)
     menu.removeEventListener('click', onClick, true)
-    for (const submenu of submenus) {
+    for (const submenu of initializedSubmenus) {
       submenu.classList.remove('ft-scrolling-submenu')
       removeOverlayScrollbars(submenu)
       delete submenu.dataset.scrollbarAlwaysVisible
     }
+    initializedSubmenus.clear()
   }
 }

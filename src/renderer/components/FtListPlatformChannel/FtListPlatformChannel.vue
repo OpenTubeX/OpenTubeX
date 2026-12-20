@@ -4,7 +4,8 @@
     :class="{ list: layout === 'list', grid: layout !== 'list' }"
   >
     <div class="channelThumbnail">
-      <RouterLink
+      <component
+        :is="enableChannelLinks ? 'router-link' : 'div'"
         :to="route"
         :data-tab-title="channel.name"
         class="channelThumbnailLink"
@@ -17,11 +18,12 @@
           class="channelImage"
           alt=""
         />
-      </RouterLink>
+      </component>
     </div>
     <div class="infoAndSubscribe">
       <div class="info">
-        <RouterLink
+        <component
+          :is="enableChannelLinks ? 'router-link' : 'span'"
           class="title"
           :to="route"
           :data-tab-title="channel.name"
@@ -32,7 +34,7 @@
           >
             {{ channel.name }}
           </h3>
-        </RouterLink>
+        </component>
         <div class="infoLine">
           <span class="platformName">
             <FtIcon
@@ -50,6 +52,7 @@
         </div>
       </div>
       <PlatformFollowButton
+        v-if="!hideUnsubscribeButton"
         :platform="channel.platform"
         :channel-id="channel.id"
       />
@@ -85,6 +88,9 @@ const { t } = useI18n()
 
 const route = computed(() => getPlatformChannelRoute(props.channel.platform, props.channel.id))
 const hideChannelSubscriptions = computed(() => store.getters.getHideChannelSubscriptions)
+// Like on YouTube channels, the settings hide the follow button and turn the links into text
+const hideUnsubscribeButton = computed(() => store.getters.getHideUnsubscribeButton)
+const enableChannelLinks = computed(() => !store.getters.getDisableChannelLinks)
 </script>
 
 <style scoped lang="scss" src="../FtListChannel/FtListChannel.scss" />

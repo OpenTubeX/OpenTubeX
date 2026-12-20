@@ -126,13 +126,6 @@ public class AndroidUiPlugin extends Plugin {
         call.resolve(new JSObject().put("television", Television.isTelevision(getContext())));
     }
 
-    /** Amazon's WebView, which Fire TV and Fire tablets use. */
-    @PluginMethod
-    public void getAmazonWebView(PluginCall call) {
-        android.content.pm.PackageInfo provider = android.webkit.WebView.getCurrentWebViewPackage();
-        call.resolve(new JSObject().put("amazon", provider != null && provider.packageName.startsWith("com.amazon.webview")));
-    }
-
     @PluginMethod
     public void getGamepadConnected(PluginCall call) {
         // Answer with the reported state, so every later change arrives as an

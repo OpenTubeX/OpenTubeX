@@ -426,10 +426,11 @@ import SubscriptionsVideos from '../../components/SubscriptionsVideos.vue'
 
 import { applyAnimationSpeed, finishTransition, getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
-import { createMobileNavigationScroll, lastScrollPosition, readScrollPosition } from '../../helpers/mobileNavigationScroll'
+import { createMobileNavigationScroll, lastScrollPosition, readScrollPosition, setLastScrollPosition } from '../../helpers/mobileNavigationScroll'
 import { lightHaptic } from '../../helpers/mobileHaptics'
 import { ERROR_TOAST_ICON, getIconForSortPreference, showToast } from '../../helpers/utils'
 import store from '../../store/index'
+import { filterFollowedFeedItems } from '../../helpers/subscriptionFilters'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
 import { useRefreshAllSubscriptionFeeds } from '../../composables/useRefreshAllSubscriptionFeeds'
@@ -472,6 +473,7 @@ import {
 } from '../../helpers/platformFeed'
 import { getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/routes'
 import { holdPageGesture } from '../../helpers/pageGestures'
+import { isRendered } from '../../helpers/rendered'
 
 /** The code of the feeds that load it when they first show, by tab */
 const TAB_COMPONENT_LOADERS = {
@@ -887,8 +889,14 @@ useTabLifecycle({
     const value = currentTab.value
     // The page's offset belonged to the feed shown before, so don't restore it as this feed renders.
     getTabNavigationService().cancelPendingScrollRestore()
-    window.scrollTo(0, value === null ? 0 : tabScrollPositions[value])
-    anchorHeaderScroll(readScrollPosition())
+    const targetScroll = value === null ? 0 : tabScrollPositions[value]
+    window.scrollTo(0, targetScroll)
+    anchorHeaderScroll(setLastScrollPosition(targetScroll))
+    if (targetScroll > 0 && pinHeader.value && mobileHeaderLayout.matches) {
+      requestAnimationFrame(() => {
+        if (isMounted && currentTab.value === value) anchorHeaderScroll(readScrollPosition())
+      })
+    }
     scrollPositionOwnerTab = value
   }
 })
@@ -975,8 +983,9 @@ watch(currentTab, async (value) => {
     return
   }
 
+  const previousScroll = scrollPositionOwnerTab !== null ? window.scrollY : null
   if (scrollPositionOwnerTab !== null) {
-    tabScrollPositions[scrollPositionOwnerTab] = window.scrollY
+    tabScrollPositions[scrollPositionOwnerTab] = previousScroll
   }
   scrollPositionOwnerTab = null
 
@@ -990,8 +999,16 @@ watch(currentTab, async (value) => {
     return
   }
 
-  window.scrollTo(0, value === null ? 0 : tabScrollPositions[value])
-  anchorHeaderScroll(readScrollPosition())
+  const targetScroll = value === null ? 0 : tabScrollPositions[value]
+  if (targetScroll !== 0 || previousScroll !== 0) {
+    window.scrollTo(0, targetScroll)
+  }
+  anchorHeaderScroll(setLastScrollPosition(targetScroll))
+  if (targetScroll > 0 && pinHeader.value && mobileHeaderLayout.matches) {
+    requestAnimationFrame(() => {
+      if (isMounted && currentTab.value === value) anchorHeaderScroll(readScrollPosition())
+    })
+  }
   scrollPositionOwnerTab = value
 })
 
@@ -1043,9 +1060,11 @@ const visibleNewFeedTabs = computed(() => visibleTabs.value
 const storedNewFeedTab = localStorage.getItem(currentNewFeedTabStorageKey)
 /** @type {import('vue').Ref<'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'>} */
 const currentNewFeedTab = ref(storedNewFeedTab ?? 'videos')
+// Like the tabs, the dots leave out the items that the feed filters hide
 const rssFeedsHaveNewContent = computed(() => {
   const urls = new Set(followedRssFeeds.value.map(feed => feed.url))
-  return rssFeedItems.value.some(item => item.isNew === true && urls.has(item.feedUrl))
+  return filterFollowedFeedItems(rssFeedItems.value.filter(item => urls.has(item.feedUrl)), store.getters, item => item.feedUrl)
+    .some(item => item.isNew === true)
 })
 /** The New feed refreshes all feeds, including the RSS feeds */
 const newFeedRefreshesRssFeeds = computed(() => {
@@ -1054,8 +1073,12 @@ const newFeedRefreshesRssFeeds = computed(() => {
 /** Whether the followed channels on other platforms have new live streams or uploads */
 const platformsHaveNewContent = computed(() => {
   const keys = new Set(followedChannels.value.map(getPlatformChannelKey))
-  return [...platformFeed.value.live, ...platformFeed.value.videos]
-    .some(item => item.isNew === true && keys.has(getPlatformChannelKey({ platform: item.platform, id: item.channelId })))
+  const channelKey = item => getPlatformChannelKey({ platform: item.platform, id: item.channelId })
+  return [platformFeed.value.live, platformFeed.value.videos].some(items => filterFollowedFeedItems(
+    items.filter(item => keys.has(channelKey(item))),
+    store.getters,
+    channelKey
+  ).some(item => item.isNew === true))
 })
 /** The New feed refreshes all feeds, including those of the channels followed on other platforms */
 const newFeedRefreshesPlatforms = computed(() => {
@@ -2262,7 +2285,7 @@ onMounted(() => {
       // every element at 0×0. Fitting the header to that would only undo its
       // layout until it shows again, which reports its real size.
       if (entries.every(({ contentRect }) => contentRect.width === 0 && contentRect.height === 0) &&
-        headerRef.value?.checkVisibility?.() !== true) return
+        !(headerRef.value && isRendered(headerRef.value))) return
       updateHeaderLayout()
       // Once the header takes its new layout
       nextTick(animateHeaderLayout)

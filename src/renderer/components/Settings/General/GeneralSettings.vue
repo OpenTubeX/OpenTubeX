@@ -57,6 +57,12 @@
         :icon="['fas', 'comment']"
       />
       <FtSettingSwitchRow
+        setting="autoplayCommentAnimations"
+        :description="t('Settings.General Settings.Autoplay Comment Animations.Tooltip')"
+        :title="t('Settings.General Settings.Autoplay Comment Animations.Label')"
+        :icon="['fas', 'gif']"
+      />
+      <FtSettingSwitchRow
         setting="openProfileListFirst"
         :title="t('Settings.General Settings.Open Profile List First.Label')"
         :description="profileMenuDescription(store, t, { compact: true })"

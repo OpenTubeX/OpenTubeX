@@ -27,6 +27,7 @@ import java.nio.charset.StandardCharsets;
 public final class YouTubeSessionActivity extends AppCompatActivity {
     private static final String EXPORT_URL = "https://www.youtube.com/robots.txt";
     private WebView browser;
+    private CookieManager cookies;
     private MenuItem save;
     private androidx.appcompat.widget.AppCompatButton saveButton;
     private boolean saving;
@@ -51,6 +52,7 @@ public final class YouTubeSessionActivity extends AppCompatActivity {
         hint.setText(getIntent().getStringExtra("hint"));
         content.addView(hint);
         browser = new WebView(this);
+        cookies = YouTubeSessionProfile.attach(browser, state == null);
         AndroidProxy.protectWebView(browser);
         WebSettings settings = browser.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -58,8 +60,8 @@ public final class YouTubeSessionActivity extends AppCompatActivity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        CookieManager.getInstance().setAcceptCookie(true);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(browser, true);
+        cookies.setAcceptCookie(true);
+        cookies.setAcceptThirdPartyCookies(browser, true);
         browser.setWebViewClient(new WebViewClient() {
             @Override public void onReceivedHttpAuthRequest(WebView view, HttpAuthHandler handler, String host, String realm) {
                 if (!AndroidProxy.answerProxyChallenge(handler, host, realm)) super.onReceivedHttpAuthRequest(view, handler, host, realm);
@@ -80,7 +82,7 @@ public final class YouTubeSessionActivity extends AppCompatActivity {
                     if (youtube && "/robots.txt".equals(android.net.Uri.parse(url).getPath())) saveCookies();
                     else failSave();
                 } else if (save != null) {
-                    setSaveEnabled(youtube && CookieManager.getInstance().getCookie("https://www.youtube.com") != null);
+                    setSaveEnabled(youtube && cookies.getCookie("https://www.youtube.com") != null);
                 }
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
@@ -119,7 +121,7 @@ public final class YouTubeSessionActivity extends AppCompatActivity {
         save.setActionView(saveButton);
         save.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         setSaveEnabled(YouTubeSessionCookies.isYouTube(browser.getUrl()) &&
-            CookieManager.getInstance().getCookie("https://www.youtube.com") != null);
+            cookies.getCookie("https://www.youtube.com") != null);
         saveButton.setOnClickListener(view -> {
             saving = true;
             setSaveEnabled(false);
@@ -137,17 +139,16 @@ public final class YouTubeSessionActivity extends AppCompatActivity {
     private void failSave() {
         saving = false;
         setSaveEnabled(YouTubeSessionCookies.isYouTube(browser.getUrl()) &&
-            CookieManager.getInstance().getCookie("https://www.youtube.com") != null);
+            cookies.getCookie("https://www.youtube.com") != null);
         Toast.makeText(this, getIntent().getStringExtra("errorLabel"), Toast.LENGTH_LONG).show();
     }
 
     private void saveCookies() {
         try {
-            CookieManager manager = CookieManager.getInstance();
-            manager.flush();
-            String cookies = YouTubeSessionCookies.serialize(manager.getCookie("https://www.youtube.com"));
+            cookies.flush();
+            String exported = YouTubeSessionCookies.serialize(cookies.getCookie("https://www.youtube.com"));
             File file = new File(getNoBackupFilesDir(), "yt-dlp-cookies.txt");
-            YtDlpFiles.write(file, cookies.getBytes(StandardCharsets.UTF_8));
+            YtDlpFiles.write(file, exported.getBytes(StandardCharsets.UTF_8));
             saving = false;
             setResult(RESULT_OK, new Intent().putExtra("path", file.getAbsolutePath()));
             finish();
@@ -166,8 +167,12 @@ public final class YouTubeSessionActivity extends AppCompatActivity {
         if (browser != null) {
             browser.stopLoading();
             ((ViewGroup) browser.getParent()).removeView(browser);
+            // Signed-in pages stay out of the next session's cache
+            if (isFinishing()) browser.clearCache(true);
             browser.destroy();
         }
+        // Saved or not, the session ends with its browser, as yt-dlp advises
+        if (isFinishing()) YouTubeSessionProfile.discard(this);
         super.onDestroy();
     }
 }

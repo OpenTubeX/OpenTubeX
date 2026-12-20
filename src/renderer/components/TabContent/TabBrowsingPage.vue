@@ -110,8 +110,14 @@ provide(browsingSuspendedKey, computed(() => props.suspended))
 // scroll position into rows of other heights.
 const page = useTemplateRef('page')
 let shownWidth = 0
+let lastObservedInlineSize = -1
 const widthObserver = new ResizeObserver(([entry]) => {
   if (props.suspended) return
+  // Height changes during feed scrolling fire ResizeObserver without changing
+  // width; skip getBoundingClientRect() and getComputedStyle() when unchanged.
+  const inlineSize = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width
+  if (inlineSize === lastObservedInlineSize) return
+  lastObservedInlineSize = inlineSize
   // The observed sizes are rounded to layout units, which a fractional UI
   // Scale would round once more, so the page would still resize slightly.
   let width = entry.target.getBoundingClientRect().width
@@ -123,6 +129,7 @@ const widthObserver = new ResizeObserver(([entry]) => {
 })
 watch(() => page.value?.$el, (element, previous) => {
   if (previous instanceof Element) widthObserver.unobserve(previous)
+  lastObservedInlineSize = -1
   if (element instanceof Element) widthObserver.observe(element)
 }, { flush: 'post' })
 watch(() => props.suspended, suspended => {

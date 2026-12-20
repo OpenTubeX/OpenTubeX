@@ -6,7 +6,9 @@ import { apply, isSupported } from '@oddbird/popover-polyfill/fn'
 // as CSS cannot be polyfilled.
 const OPEN_CLASS = ':popover-open'
 
-if (!isSupported()) {
+// Electron always supports popovers, so its build drops the polyfill. Other
+// runtimes install it synchronously, before anything shows a popover.
+if (!process.env.IS_ELECTRON && !isSupported()) {
   apply()
   keepOpenClass()
 }

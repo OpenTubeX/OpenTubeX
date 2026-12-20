@@ -127,7 +127,7 @@
 
 .settingsHeaderNavigation {
   min-inline-size: 0;
-  flex: 1 1 160px;
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   gap: inherit;
@@ -206,10 +206,15 @@
    so the current page keeps its whole name while it fits. Shrinking it by any
    fraction of a pixel would cut it off with an ellipsis. */
 .settingsBreadcrumbRoot,
+.settingsBreadcrumbRootLabel,
 .settingsBreadcrumbParent {
-  appearance: none;
   flex-shrink: 1000;
   min-inline-size: 18px;
+}
+
+.settingsBreadcrumbRoot,
+.settingsBreadcrumbParent {
+  appearance: none;
   padding: 0;
   color: var(--tertiary-text-color);
 }
@@ -225,7 +230,10 @@
   --search-bar-color: var(--settings-search-bar-color);
   --search-bar-blur: var(--settings-search-bar-blur, none);
 
-  flex: 0 1 300px;
+  /* Gives way before the title does. With a smaller ratio, the title would
+     still take a fraction of a pixel of the shrinking, which cuts its text
+     off with an ellipsis. */
+  flex: 0 1000000 300px;
   min-inline-size: 150px;
 }
 
@@ -268,6 +276,26 @@
   display: none;
 }
 
+/* Wide windows have room to name the tools beside the search, as narrow ones
+   do on a row of their own. */
+@container settings-window (inline-size >= 1100px) {
+  .settingsHeaderTools .settingsHeaderButton {
+    inline-size: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 12px;
+    border-radius: var(--shape-corner-full);
+  }
+
+  .settingsHeaderToolLabel {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+}
+
 /* Touch taps leave :hover applied, which must not look like an enabled toggle. */
 @media (hover: hover) {
   .settingsHeaderButton:hover {
@@ -300,7 +328,10 @@
   min-block-size: 0;
   min-inline-size: 0;
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr);
+
+  /* The menu widens with larger Font Size settings so its labels keep to one
+     line, but leaves most of a narrow window to the settings. */
+  grid-template-columns: clamp(250px, calc(250px * var(--font-scale)), 35%) minmax(0, 1fr);
   overflow: hidden;
   background: var(--base-color);
 }

@@ -1076,8 +1076,9 @@ const mutations = {
         (search.spellCorrection ?? true) === (payload.spellCorrection ?? true)
     })
 
+    const rawData = Array.isArray(payload.data) ? markRaw(payload.data) : payload.data
     if (sameSearch !== -1) {
-      state.sessionSearchHistory[sameSearch].data = payload.data
+      state.sessionSearchHistory[sameSearch].data = rawData
       state.sessionSearchHistory[sameSearch].apiUsed = payload.apiUsed
       if (Object.hasOwn(payload, 'nextPageRef')) {
         state.sessionSearchHistory[sameSearch].nextPageRef = payload.nextPageRef
@@ -1095,7 +1096,7 @@ const mutations = {
       }
       state.sessionSearchHistory.push(...state.sessionSearchHistory.splice(sameSearch, 1))
     } else {
-      state.sessionSearchHistory.push(payload)
+      state.sessionSearchHistory.push({ ...payload, data: rawData })
       if (state.sessionSearchHistory.length > MAX_SESSION_SEARCHES) {
         state.sessionSearchHistory.splice(0, state.sessionSearchHistory.length - MAX_SESSION_SEARCHES)
       }

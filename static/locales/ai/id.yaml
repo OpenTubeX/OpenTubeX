@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Sembunyikan saluran yang dilanggan
   Hide subscribed channels description: Menyembunyikan video dari saluran yang Anda langgani, agar saluran baru mendapat lebih banyak ruang.
 Subscriptions:
+  No Subscriptions: "Belum ada langganan"
+  No Subscriptions Description: "Impor langganan Anda dari aplikasi lain atau cadangan, atau cari saluran lalu berlangganan."
+  Find Channels: "Temukan saluran"
   Refresh Cancel Failed: "Penyegaran tidak dapat dibatalkan. Coba lagi."
   Channel Errors:
     Summary: "{count} saluran tidak dapat dimuat ulang."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Playlist YouTube hanya menerima video YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} adalah playlist YouTube, yang hanya menerima video YouTube"
 History:
+  Empty Description: "Video yang Anda tonton akan muncul di sini."
+  History Off: "Riwayat tontonan nonaktif"
+  History Off Description: "Selama nonaktif, video yang Anda tonton tidak disimpan."
+  Turn On History: "Aktifkan riwayat tontonan"
   From Date: 'Dari'
   To Date: 'Sampai'
   Channel Filter: 'Kanal'
@@ -752,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "Biarkan model bahasa {source} ke {target} tetap dimuat"
       Keep Loaded Description: "Model yang disematkan dimuat saat aplikasi dimulai dan tetap berada di memori, sehingga terjemahannya langsung dimulai."
       Language Download Failed: "Tidak dapat mengunduh model bahasa {language}"
-      Download Models Automatically: "Unduh model bahasa secara otomatis"
-      Download Models Automatically Description: "Jika nonaktif, terjemahan akan bertanya sebelum mengunduh, dan model yang diunduh tidak diperbarui."
+      Download Models: "Unduh model bahasa"
+      Download Models Description: "“Saat saya menerjemahkan” hanya mengunduh untuk terjemahan yang Anda mulai, sedangkan terjemahan otomatis menggunakan model yang sudah diunduh. “Tanya dulu” juga mencegah model yang sudah diunduh diperbarui."
+      Download Model Modes:
+        Always: "Otomatis"
+        Manual: "Saat saya menerjemahkan"
+        Ask: "Tanya dulu"
     Avoid translation:
       Avoid translation: Utamakan teks video tanpa terjemahan
       Disabled: Nonaktif
@@ -819,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: Otomatis Memuat Komentar
       Tooltip: Muat komentar saat halaman dibuka dan muat lebih banyak komentar saat Anda menggulir.
+    Autoplay Comment Animations:
+      Label: Putar otomatis GIF di komentar
+      Tooltip: Putar gambar animasi di komentar dan balasan tanpa perlu mengarahkan kursor ke atasnya. Kurangi Gerakan membuatnya tetap diam.
     Haptic Feedback: Umpan balik haptik
     Ignore System Haptics Setting: Abaikan setelan haptik sistem
     Share Menu Playlist: Daftar putar untuk video yang dibagikan
@@ -850,6 +864,7 @@ Settings:
     Engine Limit: Anda dapat menambahkan hingga {count} mesin pencari khusus.
   Theme Settings:
     TV Layout: Tata letak TV
+    TV Screen Margin: "Margin layar"
     Toggle Playback With Tab Icon: Putar dan jeda dengan ikon tab
     Switch Tabs on Mouse Release: "Beralih tab saat tombol mouse dilepas"
     Show New Tab Button Next to Tabs: Tampilkan Tombol Tab Baru di Samping Tab
@@ -1060,6 +1075,8 @@ Settings:
       Dim Only: "Redupkan saja"
     Click Scrollbar Track to Scroll: "Gulir dengan mengeklik bilah gulir"
   Player Settings:
+    Expanded Ambient Mode: "Mode Ambien yang diperluas"
+    Ambient Mode Strength: "Kekuatan Mode Ambien"
     Navigation Keys Follow Focus: "Tombol navigasi mengikuti fokus"
     Video Volume Interval: "Langkah volume"
     Rewind on Resume: "Mundur saat melanjutkan"
@@ -1237,6 +1254,7 @@ Settings:
     Timestamp Notes:
       Enable: "Aktifkan Catatan Stempel Waktu"
       Show Notes: 'Tampilkan catatan'
+    Double-Tap the Sides to Skip: "Ketuk dua kali sisi video untuk melompat"
     Double-Tap With Two Fingers to Skip Chapters: "Ketuk dua kali dengan dua jari untuk melompati bab"
     Player Controls:
       Audio: Audio
@@ -1345,6 +1363,7 @@ Settings:
       On Unmetered Networks: Di jaringan tidak terukur
       While Charging: Saat mengisi daya
     Remove Listened Episodes: Hapus unduhan episode setelah didengarkan
+    Remove Watched Videos: Hapus unduhan video setelah ditonton
   Thumbnail Saving:
     Thumbnail Saving: Thumbnail
     Enable: Aktifkan Penyimpanan Thumbnail
@@ -2106,6 +2125,7 @@ Settings:
       Font Size: "ukuran teks, teks lebih besar, teks lebih kecil, ukuran huruf"
       UI Scale: "zoom, perbesar, perkecil, ukuran, skala"
       TV Layout: "televisi, TV, remote, sofa"
+      TV Screen Margin: "overscan, tepi, bingkai, terpotong, celah"
     Parental Control Settings:
       Show Family Friendly Only: "anak, anak-anak, keluarga, kontrol orang tua, keamanan anak"
     General Settings:
@@ -2354,6 +2374,8 @@ Video:
     Load Error: Transkrip tidak dapat dimuat.
     Empty: Transkrip ini tidak berisi teks.
     No Results: Tidak ada segmen transkrip yang cocok dengan pencarian Anda.
+    Not Translated: "Menerjemahkan transkrip ini memerlukan unduhan model bahasa."
+    Translate: "Terjemahkan"
   Retry With Built-in Extraction: Coba lagi dengan ekstraksi bawaan
   Retry With yt-dlp Extraction: Coba lagi dengan ekstraksi yt-dlp
   Reloading video after streaming URL error: Memuat ulang video setelah galat URL streaming
@@ -3024,6 +3046,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Jalur berkas skrip yang dijalankan saat blokir IP terdeteksi. OpenTubeX menunggu skrip selesai, lalu memuat ulang video. Jika metode cadangan diaktifkan, skrip hanya berjalan ketika metode cadangan juga gagal.
   Player Settings:
+    Expanded Ambient Mode: "Menyebarkan cahaya ke seluruh jendela dan membiarkannya terlihat melalui navigasi serta kartu di sekitar pemutar."
     Navigation Keys Follow Focus: "Tombol navigasi, seperti tombol panah, mengendalikan pemutar sampai Anda mengeklik di luarnya, misalnya di komentar. Setelah itu, tombol tersebut menggulir halaman sampai Anda mengeklik pemutar lagi."
     Video Volume Interval: "Seberapa banyak volume naik atau turun setiap kali Anda menekan tombol panah atas atau bawah atau menggulir untuk mengubahnya."
     Rewind on Resume: "Mundur sebanyak detik ini saat Anda melanjutkan video yang dijeda, agar Anda dapat melihat momen terakhir lagi. Atur ke 0 untuk menonaktifkan."
@@ -3057,6 +3080,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Tampilkan bilah status hanya saat Anda menggeser dari tepi layar, lalu sembunyikan lagi setelah beberapa saat. Mengetuk pemutar tidak lagi menampilkannya."
     Ask Before Preloading Large Playlists: "Meminta konfirmasi sebelum pramuat semua video dari daftar putar yang berisi lebih dari {count} video."
     Enable Timestamp Notes: "Menambahkan tombol pemutar yang menjeda video serta membuka catatan yang menautkan ke momen saat ini, serta tombol Tambah Penanda yang menyimpan momen tanpa menjeda, sehingga Anda dapat menambahkan catatan nanti. Keduanya juga memiliki pintasan papan ketik. Halaman Catatan mengumpulkan catatan Anda per video, tempat Anda dapat mengeditnya, menyalinnya sebagai Markdown, menyimpannya ke file, atau, di desktop, menambahkannya ke Obsidian."
+    Double-Tap the Sides to Skip: "Ketuk dua kali sisi kanan video untuk maju cepat atau sisi kiri untuk mundur sesuai interval fast-forward / rewind. Setiap ketukan berikutnya di sisi yang sama melompat lagi."
     Double-Tap With Two Fingers to Skip Chapters: "Ketuk dua kali dengan dua jari di sisi kanan video untuk melompat ke bab berikutnya, atau di sisi kiri untuk kembali ke awal bab saat ini. Dalam 3 detik pertama sebuah bab, sisi kiri justru menuju bab sebelumnya, sehingga mengulanginya akan mundur melalui bab-bab satu per satu."
     Auto Select Dubs: Jika audio asli video menggunakan bahasa yang tidak Anda baca, sulih suaranya dalam bahasa yang Anda baca akan diputar, jika tersedia. Bahasa yang Anda baca adalah bahasa aplikasi, bahasa konten, dan bahasa yang ditambahkan di "Terjemahan". Anda tetap dapat memilih trek audio lain di pemutar.
   Download Settings:
@@ -3066,6 +3090,8 @@ Tooltips:
     Bandwidth Limit: Membatasi total laju transfer antrean dengan membagi batas ini di antara tugas yang berjalan serentak. Masukkan 0 untuk tanpa batas.
     Remove Listened Episodes: Menghapus unduhan episode RSS atau podcast setelah dianggap sudah ditonton, saat Anda mencapai ambang ditonton atau menandainya sebagai sudah ditonton. Episode yang sedang diputar dihapus setelah Anda meninggalkannya. Unduhan lain tetap ada.
     Remove Listened Episodes To Trash: Memindahkan unduhan episode RSS atau podcast ke tempat sampah setelah dianggap sudah ditonton, saat Anda mencapai ambang ditonton atau menandainya sebagai sudah ditonton. Episode yang sedang diputar dipindahkan setelah Anda meninggalkannya. Unduhan lain tetap ada.
+    Remove Watched Videos: Menghapus unduhan video, atau trek atau siaran dari situs lain, setelah dianggap sudah ditonton, saat Anda mencapai ambang ditonton atau menandainya sebagai sudah ditonton. Video yang sedang diputar dihapus setelah Anda meninggalkannya. Unduhan daftar putar, bagian video, dan episode RSS tetap ada.
+    Remove Watched Videos To Trash: Memindahkan unduhan video, atau trek atau siaran dari situs lain, ke tempat sampah setelah dianggap sudah ditonton, saat Anda mencapai ambang ditonton atau menandainya sebagai sudah ditonton. Video yang sedang diputar dipindahkan setelah Anda meninggalkannya. Unduhan daftar putar, bagian video, dan episode RSS tetap ada.
   External Software Settings:
     yt-dlp Source: OpenTubeX dapat menggunakan yt-dlp yang terpasang di sistem atau mengunduh dan mengelola salinan yt-dlp sendiri yang disimpan di direktori data pengguna.
     yt-dlp Channel: Pilih kanal rilis yt-dlp yang akan diunduh dan dikelola OpenTubeX. Stabil disarankan untuk sebagian besar pengguna.
@@ -3125,6 +3151,7 @@ Tooltips:
     Notify About Inactive Channels: "Memberi tahu Anda saat kanal langganan dan umpan tidak menerbitkan apa pun selama itu. Halaman Kanal dapat mengurutkannya berdasarkan unggahan terakhir."
   Theme Settings:
     TV Layout: Menampilkan baris video besar yang dijelajahi dengan remote, membuka halaman dari bilah di samping, dan memutar video di seluruh layar. Android TV dan Google TV memulai dengan opsi ini aktif.
+    TV Screen Margin: "Menjauhkan antarmuka dari tepi layar, yang dipotong oleh banyak TV. Matikan jika TV Anda menampilkan seluruh gambar."
     Toggle Playback With Tab Icon: Mengklik ikon tab yang berisi video yang sedang diputar atau dijeda akan menjeda atau melanjutkannya tanpa beralih ke tab tersebut.
     Switch Tabs on Mouse Release: "Mengeklik tab akan beralih ke tab itu saat Anda melepas tombol mouse, bukan saat menekannya, sehingga menyeret tab untuk memindahkannya tidak beralih ke tab itu."
     Only Show Important Notifications: Menyembunyikan notifikasi dalam aplikasi yang hanya mengonfirmasi tindakan atau melaporkan status, termasuk yang menawarkan Urungkan. Kesalahan, peringatan, pengingat yang Anda atur, dan notifikasi yang meminta keputusan, seperti permintaan pembaruan, tetap muncul. Progres operasi latar belakang, seperti penyegaran langganan, ditampilkan di bilah progres global, bukan sebagai notifikasi. Notifikasi sistem tidak terpengaruh.
@@ -3393,6 +3420,7 @@ Downloads:
   Waiting for Charging: "Menunggu pengisi daya"
   Remove File Failed: Tidak dapat menghapus file yang diunduh.
   Removed Listened Episode: Unduhan "{title}" dihapus setelah Anda mendengarkannya
+  Removed Watched Video: Unduhan "{title}" dihapus setelah Anda menontonnya
 Channels:
   Load More Channels: "Muat lebih banyak channel"
   Activity: Aktivitas
@@ -3968,6 +3996,8 @@ Twitch Chat:
   Sends As: "Akan dikirim:"
   Translation Preview Hint: "Pesan Anda dikirim dalam bahasa ini."
   Translation Failed: "Pesan Anda tidak terkirim karena tidak dapat diterjemahkan: {error}"
+  Edit Translation: "Edit terjemahan"
+  Edited Translation Hint: "Terjemahan yang kamu edit dikirim apa adanya."
   Translation Preview Hint YouTube: "Kirim menerjemahkan pesan Anda dengan YouTube dan menampilkannya di sini. Tekan Kirim lagi untuk mengirimkannya."
 Emote Picker:
   Emotes: Emote

@@ -1,11 +1,20 @@
 /* helpers/listFirstScreen.js sizes the rows a list mounts up front with these. */
 .grid {
+  contain: style;
   min-block-size: 264px;
 }
 
 /* At least as tall as the shortest rows, such as hashtags. */
 .list {
+  contain: style;
   min-block-size: 131px;
+}
+
+/* Unmounted windowed shells hold only their reserved block size, so strict
+   containment keeps them out of layout, style, paint, and hit-test work. */
+.grid:empty,
+.list:empty {
+  contain: strict;
 }
 
 /* Video and playlist rows are at least as tall as their 16:9 thumbnails, as

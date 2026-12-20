@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Abunə olunmuş kanalları gizlət
   Hide subscribed channels description: Abunə olduğunuz kanalların videolarını gizlədir ki, yeni kanallara daha çox yer qalsın.
 Subscriptions:
+  No Subscriptions: "Hələ abunəlik yoxdur"
+  No Subscriptions Description: "Abunəliklərinizi başqa tətbiqdən və ya ehtiyat nüsxədən idxal edin, ya da kanal axtarıb ona abunə olun."
+  Find Channels: "Kanal tap"
   Refresh Cancel Failed: "Yeniləmə ləğv edilə bilmədi. Yenidən cəhd edin."
   Channel Errors:
     Summary: "1 kanal yenilənə bilmədi. | {count} kanal yenilənə bilmədi."
@@ -444,6 +447,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube pleylistləri yalnız YouTube videolarını qəbul edir
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} YouTube pleylistidir və yalnız YouTube videolarını qəbul edir"
 History:
+  Empty Description: "İzlədiyiniz videolar burada görünəcək."
+  History Off: "Baxış tarixçəsi söndürülüb"
+  History Off Description: "Söndürülü olduqca izlədiyiniz videolar saxlanılmır."
+  Turn On History: "Baxış tarixçəsini aç"
   From Date: 'Başlanğıc'
   To Date: 'Son'
   Channel Filter: 'Kanal'
@@ -779,8 +786,12 @@ Settings:
       Keep Language Model Loaded: "{source} → {target} dil modelini yüklü saxla"
       Keep Loaded Description: "Bərkidilmiş modellər tətbiq açılanda yüklənir və yaddaşda qalır, beləliklə tərcümələri dərhal başlayır."
       Language Download Failed: "{language} dil modellərini endirmək mümkün olmadı"
-      Download Models Automatically: "Dil modellərini avtomatik endir"
-      Download Models Automatically Description: "Söndürüləndə, tərcümələr endirməzdən əvvəl soruşur və endirilmiş modellər yenilənmir."
+      Download Models: "Dil modellərini endir"
+      Download Models Description: "“Tərcümə etdiyimdə” yalnız sizin başlatdığınız tərcümələr üçün endirir, avtomatik tərcümələr isə endirilmiş modellərdən istifadə edir. “Əvvəlcə soruş” həmçinin endirilmiş modellərin yenilənməsinin qarşısını alır."
+      Download Model Modes:
+        Always: "Avtomatik"
+        Manual: "Tərcümə etdiyimdə"
+        Ask: "Əvvəlcə soruş"
     Avoid translation:
       Avoid translation: Tərcümə edilməmiş video mətninə üstünlük ver
       Disabled: Qapalı
@@ -841,6 +852,9 @@ Settings:
     Auto Load Comments:
       Label: Şərhləri Avtomatik Yüklə
       Tooltip: Səhifə açılanda şərhləri yüklə və sürüşdürdükcə daha çox şərh yüklə.
+    Autoplay Comment Animations:
+      Label: Şərhlərdəki GIF-ləri avtomatik oynat
+      Tooltip: Şərhlərdəki və cavablardakı animasiyalı şəkilləri üzərinə gəlmədən oynat. Azaldılmış hərəkət onları hərəkətsiz saxlayır.
     Haptic Feedback: Haptik rəy
     Ignore System Haptics Setting: Sistemin haptik ayarına məhəl qoyma
     Share Menu Playlist: Paylaşılan videolar üçün pleylist
@@ -872,6 +886,7 @@ Settings:
     Engine Limit: Ən çox {count} fərdi axtarış sistemi əlavə edə bilərsiniz.
   Theme Settings:
     TV Layout: TV düzümü
+    TV Screen Margin: "Ekran kənar boşluğu"
     Toggle Playback With Tab Icon: Vərəq ikonu ilə oxut və fasilə ver
     Switch Tabs on Mouse Release: "Vərəqlərə siçan düyməsi buraxılanda keç"
     Show New Tab Button Next to Tabs: Yeni vərəq düyməsini vərəqlərin yanında göstər
@@ -1082,6 +1097,8 @@ Settings:
       Dim Only: "Yalnız qaralt"
     Click Scrollbar Track to Scroll: "Sürüşdürmək üçün sürüşdürmə zolağına klikləyin"
   Player Settings:
+    Expanded Ambient Mode: "Genişləndirilmiş mühit rejimi"
+    Ambient Mode Strength: "Mühit rejiminin gücü"
     Navigation Keys Follow Focus: "Naviqasiya düymələri fokusu izləyir"
     Video Volume Interval: "Səs səviyyəsi addımları"
     Rewind on Resume: "Davam etdikdə geri çək"
@@ -1259,6 +1276,7 @@ Settings:
     Timestamp Notes:
       Enable: "Zaman nişanlı qeydləri aktivləşdir"
       Show Notes: "Qeydləri göstər"
+    Double-Tap the Sides to Skip: "Keçmək üçün videonun kənarlarına iki dəfə toxunun"
     Double-Tap With Two Fingers to Skip Chapters: "Fəsilləri keçmək üçün iki barmaqla iki dəfə toxunun"
     Player Controls:
       Audio: Səs
@@ -1367,6 +1385,7 @@ Settings:
       On Unmetered Networks: Limitsiz şəbəkələrdə
       While Charging: Şarj olunarkən
     Remove Listened Episodes: Dinlədikdən sonra epizod yükləmələrini sil
+    Remove Watched Videos: Baxdıqdan sonra video yükləmələrini sil
   Thumbnail Saving:
     Thumbnail Saving: Miniatürlər
     Enable: Miniatür Saxlamanı Aktivləşdir
@@ -2127,6 +2146,7 @@ Settings:
       Font Size: "mətn ölçüsü, böyük mətn, kiçik mətn, şrift"
       UI Scale: "zoom, böyütmə, ölçü, böyük, kiçik"
       TV Layout: "televizor, pult, divan"
+      TV Screen Margin: "overscan, kənarlar, haşiyə, kəsilmiş, boşluq"
     Parental Control Settings:
       Show Family Friendly Only: "uşaqlar, ailə, uşaq təhlükəsizliyi, valideyn nəzarəti"
     General Settings:
@@ -2371,6 +2391,8 @@ Video:
     Load Error: Transkripti yükləmək mümkün olmadı.
     Empty: Bu transkript heç bir mətn ehtiva etmir.
     No Results: Transkriptin heç bir hissəsi axtarışınıza uyğun gəlmir.
+    Not Translated: "Bu transkripti tərcümə etmək üçün dil modeli endirilməlidir."
+    Translate: "Tərcümə et"
   Retry With Built-in Extraction: Daxili əldəetmə üsulu ilə yenidən cəhd et
   Retry With yt-dlp Extraction: yt-dlp ilə əldəetməni yenidən sına
   Reloading video after streaming URL error: Yayım URL-i xətasından sonra video yenidən yüklənir
@@ -3040,6 +3062,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: IP bloklanması aşkarlandıqda icra ediləcək skript faylının yolu. OpenTubeX onun bitməsini gözləyir, sonra videonu yenidən yükləyir. Ehtiyat mənbəyə keçid aktivdirsə, skript yalnız həmin keçid də uğursuz olduqda icra edilir.
   Player Settings:
+    Expanded Ambient Mode: "Parıltını bütün pəncərəyə yayır və onun naviqasiya ilə oynadıcı ətrafındakı kartlardan görünməsinə imkan verir."
     Navigation Keys Follow Focus: "Ox düymələri kimi naviqasiya düymələri siz pleyerdən kənarda, məsələn, şərhlərdə klikləyənə qədər pleyeri idarə edir. Sonra yenidən pleyerə klikləyənə qədər səhifəni sürüşdürür."
     Video Volume Interval: "Yuxarı və ya Aşağı ox düyməsini hər dəfə basdıqda və ya onu dəyişmək üçün sürüşdürdükdə səs səviyyəsinin nə qədər artıb-azalacağı."
     Rewind on Resume: "Fasilə verilmiş videonu davam etdirdikdə bu qədər saniyə geri qayıdır ki, son anları yenidən görə biləsiniz. Söndürmək üçün 0 təyin edin."
@@ -3073,6 +3096,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Status panelini yalnız ekranın kənarından sürüşdürdükdə göstər və bir azdan yenidən gizlət. Pleyerə toxunmaq onu artıq göstərmir."
     Ask Before Preloading Large Playlists: "{count} videodan çox olan pleylistin bütün videolarını əvvəlcədən yükləməzdən əvvəl təsdiq istəyir."
     Enable Timestamp Notes: "Videonu dayandıran və cari ana keçid verən qeyd açan pleyer düyməsi, həmçinin anı dayandırmadan saxlayan Nişan əlavə et düyməsi əlavə edir ki, qeydi sonra əlavə edə biləsiniz. Hər ikisinin klaviatura qısayolları da var. Qeydlər səhifəsi qeydlərinizi videolara görə toplayır; orada onları redaktə edə, Markdown kimi kopyalaya, fayla saxlaya və ya masaüstündə Obsidian-a əlavə edə bilərsiniz."
+    Double-Tap the Sides to Skip: "Sürətli irəli çəkmək üçün videonun sağ tərəfinə, geri çəkmək üçün isə sol tərəfinə iki dəfə toxunun; keçid sürətli irəli / geri çevirmə intervalı qədər olur. Eyni tərəfə hər əlavə toxunuş yenidən keçir."
     Double-Tap With Two Fingers to Skip Chapters: "Növbəti fəslə keçmək üçün videonun sağ tərəfinə, cari fəslin əvvəlinə qayıtmaq üçün isə sol tərəfinə iki barmaqla iki dəfə toxunun. Fəslin ilk 3 saniyəsində sol tərəf bunun əvəzinə əvvəlki fəslə keçir, belə ki, təkrarladıqca fəsillər üzrə bir-bir geri qayıdırsınız."
     Auto Select Dubs: Videonun orijinal səsi oxumadığınız dildədirsə və oxuduğunuz dildə dublyajı varsa, həmin dublyaj oynadılır. Tətbiq dili, məzmun dili və "Tərcümə" bölməsində əlavə edilən dillər oxuduğunuz dillər sayılır. Pleyerdə yenə də başqa səs parçası seçə bilərsiniz.
   Download Settings:
@@ -3082,6 +3106,8 @@ Tooltips:
     Bandwidth Limit: Bu həddi eyni vaxtda işləyən tapşırıqlar arasında bölərək növbənin ümumi ötürmə sürətini məhdudlaşdırır. Məhdudiyyət qoymamaq üçün 0 daxil edin.
     Remove Listened Episodes: RSS və ya podkast epizodunun yükləməsini baxılmış sayıldıqda, yəni baxılma həddinə çatdıqda və ya onu baxılmış kimi işarələdikdə silir. Oxudulan epizod ondan çıxdıqda silinir. Digər yükləmələr qalır.
     Remove Listened Episodes To Trash: RSS və ya podkast epizodunun yükləməsini baxılmış sayıldıqda, yəni baxılma həddinə çatdıqda və ya onu baxılmış kimi işarələdikdə zibil qutusuna köçürür. Oxudulan epizod ondan çıxdıqda köçürülür. Digər yükləmələr qalır.
+    Remove Watched Videos: Videonun və ya başqa saytdan olan trekin ya da yayımın yükləməsini baxılmış sayıldıqda, yəni baxılma həddinə çatdıqda və ya onu baxılmış kimi işarələdikdə silir. Oxudulan video ondan çıxdıqda silinir. Pleylist yükləmələri, video hissələri və RSS epizodları qalır.
+    Remove Watched Videos To Trash: Videonun və ya başqa saytdan olan trekin ya da yayımın yükləməsini baxılmış sayıldıqda, yəni baxılma həddinə çatdıqda və ya onu baxılmış kimi işarələdikdə zibil qutusuna köçürür. Oxudulan video ondan çıxdıqda köçürülür. Pleylist yükləmələri, video hissələri və RSS epizodları qalır.
   External Software Settings:
     yt-dlp Source: OpenTubeX sisteminizdə quraşdırılmış yt-dlp-dən istifadə edə və ya istifadəçi məlumatları qovluğunda saxlanacaq öz yt-dlp nüsxəsini endirib idarə edə bilər.
     yt-dlp Channel: OpenTubeX-in endirib idarə edəcəyi yt-dlp buraxılış kanalını seçin. Əksər istifadəçilərə sabit kanal tövsiyə olunur.
@@ -3141,6 +3167,7 @@ Tooltips:
     Notify About Inactive Channels: "Abunə olduğunuz kanallar və axınlar bu qədər müddət heç nə dərc etmədikdə sizə bildiriş göndərir. Kanallar səhifəsi onları son yükləməyə görə sıralaya bilər."
   Theme Settings:
     TV Layout: Pultla gəzilən böyük video sıraları göstərir, səhifələri yan paneldən açır və videoları bütün ekranda oynadır. Android TV və Google TV bu seçim aktiv halda başlayır.
+    TV Screen Margin: "İnterfeysi bir çox televizorun kəsdiyi ekran kənarlarından uzaq saxlayır. Televizorunuz bütün təsviri göstərirsə, onu söndürün."
     Toggle Playback With Tab Icon: Oxudulan və ya fasilə verilmiş videosu olan vərəqin ikonuna klikləmək, həmin vərəqə keçmədən videonu fasiləyə verir və ya davam etdirir.
     Switch Tabs on Mouse Release: "Vərəqə klikləmək siçan düyməsini basanda deyil, buraxanda ona keçir, beləliklə vərəqi yerini dəyişmək üçün sürükləmək ona keçmir."
     Only Show Important Notifications: Yalnız əməliyyatı təsdiqləyən və ya vəziyyət bildirən tətbiqdaxili bildirişləri, o cümlədən Geri al təklif edənləri gizlədir. Xətalar, xəbərdarlıqlar, qurduğunuz xatırlatmalar və yeniləmə təklifləri kimi qərar tələb edən bildirişlər yenə də görünür. Abunəliklərin yenilənməsi kimi arxa fon əməliyyatlarının gedişatı bildiriş əvəzinə ümumi irəliləyiş zolağında göstərilir. Sistem bildirişlərinə təsir etmir.
@@ -3409,6 +3436,7 @@ Downloads:
   Waiting for Charging: "Şarj cihazı gözlənilir"
   Remove File Failed: Endirilmiş fayl silinə bilmədi.
   Removed Listened Episode: '"{title}" dinlənildikdən sonra yükləməsi silindi'
+  Removed Watched Video: '"{title}" baxıldıqdan sonra yükləməsi silindi'
 Theme Discovery:
   Discover Themes: Mövzuları kəşf et
   Refresh: Yenilə
@@ -3961,6 +3989,8 @@ Twitch Chat:
   Sends As: "Göndəriləcək:"
   Translation Preview Hint: "Mesajların bu dildə göndərilir."
   Translation Failed: "Mesajın göndərilmədi, çünki onu tərcümə etmək mümkün olmadı: {error}"
+  Edit Translation: "Tərcüməni redaktə et"
+  Edited Translation Hint: "Redaktə etdiyin tərcümə olduğu kimi göndərilir."
   Translation Preview Hint YouTube: "Göndər mesajınızı YouTube ilə tərcümə edib burada göstərir. Göndərmək üçün yenidən Göndər düyməsini basın."
 Emote Picker:
   Emotes: Emoutlar

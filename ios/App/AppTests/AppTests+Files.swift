@@ -108,6 +108,44 @@ extension AppTests {
         XCTAssertEqual(result, #"{"rolledBack":true,"summary":[[5,1.5],[1700000000000,null],["\u0001{\"id\":null}",null],["text",null]],"largeRow":true}"#)
     }
 
+    /// Watch history, subscriptions and WebView data stay out of iCloud backups, as on Android.
+    func testLibraryAndWebViewDataAreExcludedFromBackups() async throws {
+        try await openApplication()
+        let manager = FileManager.default
+        let library = manager.urls(for: .libraryDirectory, in: .userDomainMask)[0]
+        var directories = [
+            try LibraryDatabase.directory(),
+            manager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("yt-dlp-downloads"),
+            library.appendingPathComponent("WebKit"),
+        ]
+        if let widgets = HomeWidgetStore.directory { directories.append(widgets) }
+        // The simulator's own folders outside the app's containers are excluded too
+        let containers = [URL(fileURLWithPath: NSHomeDirectory()), HomeWidgetStore.groupContainer].compactMap { $0?.standardizedFileURL.path }
+        for directory in directories {
+            try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+            var current = directory.standardizedFileURL
+            var isExcluded = false
+            while !isExcluded, containers.contains(where: { current.path.hasPrefix($0) && current.path != $0 }) {
+                isExcluded = try current.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true
+                current = current.deletingLastPathComponent()
+            }
+            XCTAssertTrue(isExcluded, "\(directory.path) is backed up")
+        }
+        // The share menu's configuration sits at the App Group's root
+        if let group = HomeWidgetStore.groupContainer {
+            let configuration = ShareActionStore.configuration() ?? ShareMenuConfiguration(playlistName: "", downloads: true, scope: nil)
+            try ShareActionStore.save(configuration)
+            XCTAssertEqual(ShareActionStore.configuration(), configuration)
+            let file = group.appendingPathComponent("share-menu.json")
+            XCTAssertEqual(try file.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
+            XCTAssertFalse(try manager.contentsOfDirectory(atPath: group.path).contains { $0.hasPrefix(".share-menu-") })
+            // A save that stopped before publishing leaves its staged copy, which launch removes
+            try Data("{}".utf8).write(to: group.appendingPathComponent(".share-menu-\(UUID().uuidString).json"))
+            BackupExclusion.apply()
+            XCTAssertFalse(try manager.contentsOfDirectory(atPath: group.path).contains { $0.hasPrefix(".share-menu-") })
+        }
+    }
+
     func testFilesystemTemporaryFileRoundTrip() async throws {
         try await openApplication()
         let result = try await webView.callPageScript("""

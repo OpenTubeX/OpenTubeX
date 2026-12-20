@@ -221,6 +221,9 @@ Home Page:
   Hide subscribed channels: Hide subscribed channels
   Hide subscribed channels description: Hides videos from channels you subscribe to, so new channels get more room.
 Subscriptions:
+  No Subscriptions: "No subscriptions yet"
+  No Subscriptions Description: "Import your subscriptions from another app or a backup, or search for a channel and subscribe to it."
+  Find Channels: "Find channels"
   Refresh Cancel Failed: "The refresh could not be cancelled. Try again."
   Channel Errors:
     Summary: "1 channel could not be refreshed. | {count} channels could not be refreshed."
@@ -421,6 +424,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube playlists only take YouTube videos
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} is a YouTube playlist, which only takes YouTube videos"
 History:
+  Empty Description: "Videos you watch will appear here."
+  History Off: "Watch history is off"
+  History Off Description: "Videos you watch aren't saved while it's off."
+  Turn On History: "Turn on watch history"
   From Date: 'From'
   To Date: 'To'
   Channel Filter: 'Channel'
@@ -741,8 +748,12 @@ Settings:
       Keep Language Model Loaded: "Keep the {source} to {target} language model loaded"
       Keep Loaded Description: "Pinned models load when the app starts and stay in memory, so their translations start right away."
       Language Download Failed: "Could not download the {language} language models"
-      Download Models Automatically: "Download language models automatically"
-      Download Models Automatically Description: "When off, translations ask before downloading, and downloaded models aren't updated."
+      Download Models: "Download language models"
+      Download Models Description: "‘When I translate’ downloads only for translations you start, while automatic ones use the downloaded models. ‘Ask first’ also keeps downloaded models from updating."
+      Download Model Modes:
+        Always: "Automatically"
+        Manual: "When I translate"
+        Ask: "Ask first"
     Avoid translation:
       Avoid translation: Prefer untranslated video text
       Disabled: Disabled
@@ -798,6 +809,9 @@ Settings:
     Auto Load Comments:
       Label: Auto load comments
       Tooltip: Load comments when the page opens and load more comments as you scroll.
+    Autoplay Comment Animations:
+      Label: Autoplay GIFs in comments
+      Tooltip: Play animated images in comments and replies without hovering over them. Reduced motion keeps them still.
     Haptic Feedback: Haptic feedback
     Ignore System Haptics Setting: Ignore system haptics setting
     Share Menu Playlist: Playlist for shared videos
@@ -825,6 +839,7 @@ Settings:
     Engine Limit: You can add up to {count} custom search engines.
   Theme Settings:
     TV Layout: TV layout
+    TV Screen Margin: "Screen margin"
     Toggle Playback With Tab Icon: "Play and pause with the tab icon"
     Switch Tabs on Mouse Release: "Switch tabs when the mouse button is released"
     Show New Tab Button Next to Tabs: "Show new tab button next to tabs"
@@ -1029,6 +1044,8 @@ Settings:
       Dim Only: "Dim only"
     Click Scrollbar Track to Scroll: "Click scrollbar track to scroll"
   Player Settings:
+    Expanded Ambient Mode: "Expanded Ambient Mode"
+    Ambient Mode Strength: "Ambient Mode strength"
     Navigation Keys Follow Focus: "Navigation keys follow focus"
     Video Volume Interval: "Volume steps"
     Rewind on Resume: "Rewind on resume"
@@ -1201,6 +1218,7 @@ Settings:
     Timestamp Notes:
       Enable: "Enable timestamp notes"
       Show Notes: "Show notes"
+    Double-Tap the Sides to Skip: "Double-tap the sides of the video to skip"
     Double-Tap With Two Fingers to Skip Chapters: "Double-tap with two fingers to skip chapters"
     Player Controls:
       Audio: Audio
@@ -1302,6 +1320,7 @@ Settings:
       On Unmetered Networks: On unmetered networks
       While Charging: While charging
     Remove Listened Episodes: Remove episode downloads after listening
+    Remove Watched Videos: Remove video downloads after watching
   Thumbnail Saving:
     Thumbnail Saving: Thumbnails
     Enable: Enable thumbnail saving
@@ -2029,6 +2048,8 @@ Settings:
       Color Palette: "segment colours, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
     Distraction Free Settings:
       Hide Playlist Actions: "add to playlist, quick bookmark, bookmark, save, favourites, favorites"
+    Theme Settings:
+      TV Screen Margin: "overscan, edges, border, cut off, gap, safe area"
   Turn On Above: Turn on "{setting}" above to change this.
 Tutorial:
   Skip: Skip
@@ -2229,6 +2250,8 @@ Video:
     Load Error: The transcript could not be loaded.
     Empty: This transcript does not contain any text.
     No Results: No transcript segments match your search.
+    Not Translated: "Translating this transcript needs a language model download."
+    Translate: "Translate"
   Retry With Built-in Extraction: Retry with built-in extraction
   Retry With yt-dlp Extraction: Retry with yt-dlp extraction
   Reloading video after streaming URL error: Reloading video after streaming URL error
@@ -2883,6 +2906,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Script file path to run when an IP block is detected. OpenTubeX waits for it to finish, then reloads the video. If fallback is enabled, it runs only when fallback also fails.
   Player Settings:
+    Expanded Ambient Mode: "Spreads the glow across the whole window and lets it show through the navigation and the cards around the player."
     Navigation Keys Follow Focus: "Navigation keys, such as the arrow keys, control the player until you click outside it, for example in the comments. Then they scroll the page until you click the player again."
     Video Volume Interval: "How much the volume goes up or down each time you press the Up or Down Arrow key or scroll to change it."
     Rewind on Resume: "Jumps back this many seconds when you resume a paused video, so you can catch the last moments again. Set to 0 to turn it off."
@@ -2916,6 +2940,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Show the status bar only when you swipe from the screen edge, and hide it again after a moment. Tapping the player no longer shows it."
     Ask Before Preloading Large Playlists: "Asks for confirmation before preloading all videos of a playlist with more than {count} videos."
     Enable Timestamp Notes: "Adds a player button that pauses the video and opens a note linking to the current moment, and an Add Marker button that saves the moment without pausing, so you can add a note later. Both also have keyboard shortcuts. The Notes page collects your notes by video, where you can edit them, copy them as Markdown, save them to a file or, on desktop, add them to Obsidian."
+    Double-Tap the Sides to Skip: "Double-tap the right side of the video to fast-forward or the left side to rewind by the fast-forward / rewind interval. Each further tap on the same side skips again."
     Double-Tap With Two Fingers to Skip Chapters: "Double-tap the right side of the video with two fingers to skip to the next chapter, or the left side to return to the start of the current chapter. In the first 3 seconds of a chapter, the left side goes to the previous chapter instead, so repeating it steps back through the chapters."
     Auto Select Dubs: When a video's original audio is in a language you don't read, play its dub in one you do, if it has one. You read the app and content languages and the languages added under Translation. You can still pick another audio track in the player.
   Download Settings:
@@ -2925,6 +2950,8 @@ Tooltips:
     Bandwidth Limit: Caps the queue's combined transfer rate by dividing this limit between concurrent jobs. Enter 0 for no limit.
     Remove Listened Episodes: Deletes the download of an RSS or podcast episode once it counts as watched, when you reach the watched threshold or mark it as watched. An episode that is playing is deleted once you leave it. Other downloads stay.
     Remove Listened Episodes To Trash: Moves the download of an RSS or podcast episode to the bin once it counts as watched, when you reach the watched threshold or mark it as watched. An episode that is playing is moved once you leave it. Other downloads stay.
+    Remove Watched Videos: Deletes the download of a video, or of a track or stream from another site, once it counts as watched, when you reach the watched threshold or mark it as watched. A video that is playing is deleted once you leave it. Playlist downloads, parts of videos, and RSS episodes stay.
+    Remove Watched Videos To Trash: Moves the download of a video, or of a track or stream from another site, to the bin once it counts as watched, when you reach the watched threshold or mark it as watched. A video that is playing is moved once you leave it. Playlist downloads, parts of videos, and RSS episodes stay.
   External Software Settings:
     yt-dlp Source: OpenTubeX can either use the yt-dlp installed on your system or download and manage its own copy of yt-dlp, which is stored in the user data directory.
     yt-dlp Channel: Select which yt-dlp release channel OpenTubeX downloads and manages. Stable is recommended for most users.
@@ -2983,6 +3010,7 @@ Tooltips:
     Notify About Inactive Channels: "Notifies you when subscribed channels and feeds publish nothing for this long. The Channels page can sort them by last upload."
   Theme Settings:
     TV Layout: Shows large rows of videos that a remote moves through, opens pages from a rail at the side, and plays videos on the whole screen. Android TV and Google TV start with it on.
+    TV Screen Margin: "Keeps the interface away from the edges of the screen, which many TVs cut off. Turn it off if your TV shows the whole picture."
     Toggle Playback With Tab Icon: Clicking the icon of a tab with a playing or paused video pauses or resumes it without switching to that tab.
     Switch Tabs on Mouse Release: "Clicking a tab switches to it when you release the mouse button instead of when you press it, so dragging a tab to move it doesn't switch to it."
     Only Show Important Notifications: Hides in-app notifications that only confirm an action or report a status, including ones that offer Undo. Errors, warnings, reminders you set up, and notifications that ask for a decision, such as update prompts, still appear. Background progress, such as subscription refreshes, shows in the global progress bar instead of a notification. System notifications are not affected.
@@ -3251,6 +3279,7 @@ Downloads:
   Waiting for Charging: "Waiting for a charger"
   Remove File Failed: Could not remove the downloaded file.
   Removed Listened Episode: Removed the download of "{title}" after you listened to it
+  Removed Watched Video: Removed the download of "{title}" after you watched it
 Search Bar:
   Use Suggestion: Use suggestion
   Video Link: "Video: {title}"
@@ -3803,6 +3832,8 @@ Twitch Chat:
   Sends As: "Sends:"
   Translation Preview Hint: "Your messages are sent in this language."
   Translation Failed: "Your message wasn't sent because it couldn't be translated: {error}"
+  Edit Translation: "Edit the translation"
+  Edited Translation Hint: "Your edited translation is sent as it is."
   Translation Preview Hint YouTube: "Send translates your message with YouTube and shows it here. Press Send again to send it."
 Emote Picker:
   Emotes: Emotes

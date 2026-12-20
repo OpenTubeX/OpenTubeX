@@ -17,7 +17,7 @@
       :style="{
         padding: padding + 'px',
         fontSize: size + 'px',
-        anchorName: dropdownShown || dropdownRendered ? dropdownAnchor : null
+        anchorName: dropdownShown || dropdownRendered ? getDropdownAnchor() : null
       }"
       :aria-disabled="disabled"
       :aria-expanded="ariaExpanded ?? dropdownShown"
@@ -47,14 +47,14 @@
         :spin="spin"
       />
     </button>
-    <template v-if="settingsOverlayActive">
-      <slot v-if="dropdownShown && ownsPhoneSheet" />
+    <template v-if="(dropdownShown || dropdownRendered) && settingsOverlayActive">
+      <slot v-if="dropdownShown && ownsPhoneSheet()" />
       <FtPrompt
-        v-else-if="dropdownShown && useModal"
+        v-else-if="dropdownShown && useModal()"
         :autosize="true"
         :card-class="dropdownClass"
         :label="title"
-        @click="dropdownShown = false"
+        @click="setDropdownShown(false)"
       >
         <slot>
           <ul
@@ -64,7 +64,7 @@
           >
             <li
               v-for="(option, index) in dropdownOptions"
-              :id="id + '-' + index"
+              :id="getButtonId() + '-' + index"
               :key="index"
               role="option"
               :aria-selected="option.active"
@@ -97,9 +97,9 @@
         </slot>
       </FtPrompt>
       <Teleport
-        v-else-if="(dropdownShown || dropdownRendered) && !ownsPhoneSheet && !useModal"
+        v-else-if="(dropdownShown || dropdownRendered) && !ownsPhoneSheet() && !useModal()"
         :to="fullscreenDropdownTarget ?? '.app'"
-        :disabled="!portaledDropdown"
+        :disabled="!portaledDropdown()"
       >
         <Transition
           name="icon-dropdown"
@@ -130,13 +130,13 @@
               tabindex="-1"
               class="iconDropdown"
               :class="{
-                kebabMenu: isKebabMenu,
+                kebabMenu: isKebabMenu(),
                 left: dropdownPositionX === 'left',
                 right: dropdownPositionX === 'right',
                 center: dropdownPositionX === 'center',
                 bottom: dropdownPositionY === 'bottom',
                 top: dropdownPositionY === 'top',
-                portal: portaledDropdown,
+                portal: portaledDropdown(),
                 hasFixedHeader: !!$slots['dropdown-header'],
                 [dropdownClass]: dropdownClass !== ''
               }"
@@ -168,7 +168,7 @@
                 >
                   <li
                     v-for="(option, index) in dropdownOptions"
-                    :id="id + index"
+                    :id="getButtonId() + index"
                     :key="index"
                     :role="option.type === 'divider' ? 'separator' : 'option'"
                     :aria-selected="option.active"
@@ -210,7 +210,7 @@
 
 <script setup>
 import { FtIcon, FtIconLayers } from '@opentubex/icons'
-import { provide, computed, nextTick, onBeforeUnmount, ref, useId, useSlots, useTemplateRef, watch } from 'vue'
+import { computed, effectScope, nextTick, onBeforeUnmount, provide, ref, useSlots, useTemplateRef, watch } from 'vue'
 
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
@@ -317,72 +317,119 @@ const props = defineProps({
 
 const emit = defineEmits(['click', 'disabled-click', 'dropdown-open'])
 
-const id = useId()
-const dropdownAnchor = `--icon-menu-${id}`
 const slots = useSlots()
+let buttonId = null
+function getButtonId() {
+  return (buttonId ??= `icon-btn-${++nextIconButtonId}`)
+}
+function getDropdownAnchor() {
+  return `--icon-menu-${getButtonId()}`
+}
 
 // Phones show the options in the bottom sheet that context menus use.
-const mobileDropdownActions = computed(() => props.mobileActions ?? props.dropdownOptions.map(option => option.type === 'divider'
-  ? { type: 'separator' }
-  : {
-      label: option.label,
-      icon: option.active ? ['fas', 'check'] : option.icon,
-      checked: option.active,
-      enabled: !option.disabled,
-      run: () => emit('click', option.value)
-    }))
+let mobileDropdownActionsRef = null
+function getMobileDropdownActions() {
+  if (mobileDropdownActionsRef === null) {
+    mobileDropdownActionsRef = computed(() => props.mobileActions ?? props.dropdownOptions.map(option => option.type === 'divider'
+      ? { type: 'separator' }
+      : {
+          label: option.label,
+          icon: option.active ? ['fas', 'check'] : option.icon,
+          checked: option.active,
+          enabled: !option.disabled,
+          run: () => emit('click', option.value)
+        }))
+  }
+  return mobileDropdownActionsRef
+}
 
-const isKebabMenu = computed(() => (
-  Array.isArray(props.icon) && props.icon[1] === 'ellipsis-vertical'
-))
+function isKebabMenu() {
+  return Array.isArray(props.icon) && props.icon[1] === 'ellipsis-vertical'
+}
 
 const dropdownShown = ref(false)
 // Keeps the dropdown, its Teleport, and the anchor it is placed against while its close animation runs
 const dropdownRendered = ref(false)
 const settingsOverlayActive = useSettingsOverlay(() => {
-  dropdownShown.value = false
+  setDropdownShown(false)
   dropdownRendered.value = false
   longPress.cancel()
 })
-const phoneLayout = usePhoneLayout()
-const ownsPhoneSheet = computed(() => props.mobileSheet && phoneLayout.value)
+const phoneLayout = props.mobileSheet ? usePhoneLayout() : null
+function ownsPhoneSheet() {
+  return props.mobileSheet && Boolean(phoneLayout?.value)
+}
 const fullscreenDropdownTarget = ref(null)
-const portaledDropdown = computed(() => props.dropdownPortal || fullscreenDropdownTarget.value !== null)
-const usesDropdownAnchor = computed(() => supportsAnchorPositioning && portaledDropdown.value && !fullscreenDropdownTarget.value)
-const modalLayout = usePhoneLayout('(max-width: 900px), (max-height: 600px)')
-const useModal = computed(() => props.dropdownModalOnMobile && modalLayout.value && !fullscreenDropdownTarget.value)
+function portaledDropdown() {
+  return props.dropdownPortal || fullscreenDropdownTarget.value !== null
+}
+function usesDropdownAnchor() {
+  return supportsAnchorPositioning && portaledDropdown() && !fullscreenDropdownTarget.value
+}
+const modalLayout = props.dropdownModalOnMobile ? usePhoneLayout('(max-width: 900px), (max-height: 600px)') : null
+function useModal() {
+  return props.dropdownModalOnMobile && Boolean(modalLayout?.value) && !fullscreenDropdownTarget.value
+}
 
 // A held left button or finger opens what a right click opens.
 const longPress = usePointerHold(() => {
   if (settingsOverlayActive.value) handleIconClick(null, true)
 })
 let fullscreenTargetObserver = null
+/** @type {import('vue').EffectScope | null} */
+let dropdownScope = null
 
 const ftIconButton = useTemplateRef('ftIconButton')
+const iconButton = useTemplateRef('iconButton')
 const dropdown = useTemplateRef('dropdown')
 const dropdownContent = useTemplateRef('dropdownContent')
 const dropdownContentInner = useTemplateRef('dropdownContentInner')
-useAnchoredViewportBounds(useTemplateRef('iconButton'), dropdown, computed(() => dropdownShown.value && usesDropdownAnchor.value))
 
-watch(dropdownShown, (shown) => {
-  if (shown && !useModal.value && !ownsPhoneSheet.value) {
-    dropdownRendered.value = true
+function ensureDropdownTracking() {
+  if (dropdownScope !== null) return
+  dropdownScope = effectScope()
+  dropdownScope.run(() => {
+    useAnchoredViewportBounds(iconButton, dropdown, computed(() => dropdownShown.value && usesDropdownAnchor()))
+
+    watch([() => dropdownShown.value && !useModal() && !ownsPhoneSheet(), ftIconButton, dropdown, dropdownContentInner], ([shown, button, menu, content], _, onCleanup) => {
+      if (!shown || !button || !menu) return
+      onCleanup(trackPopupPlacement(button, menu, keepDropdownInViewport, {
+        // A constrained menu keeps its size while its content changes.
+        content: content ? [content] : [],
+        // Menus in the page move with it, but they are kept in the viewport with a
+        // transform, which has to follow scrolling even where CSS anchors exist.
+        ancestorScroll: !usesDropdownAnchor()
+      }))
+    }, { flush: 'post', immediate: true })
+
+    watch(fullscreenDropdownTarget, (target) => {
+      fullscreenTargetObserver?.disconnect()
+      fullscreenTargetObserver = null
+      document.removeEventListener('fullscreenchange', syncFullscreenDropdownTarget)
+      if (!target) return
+      fullscreenTargetObserver = new MutationObserver(syncFullscreenDropdownTarget)
+      fullscreenTargetObserver.observe(target, {
+        attributes: true,
+        attributeFilter: ['class']
+      })
+      document.addEventListener('fullscreenchange', syncFullscreenDropdownTarget)
+    }, { immediate: true })
+  })
+}
+
+function setDropdownShown(shown) {
+  if (dropdownShown.value === shown) return
+  dropdownShown.value = shown
+  if (shown) {
+    ensureDropdownTracking()
+    if (!useModal() && !ownsPhoneSheet()) {
+      dropdownRendered.value = true
+    }
   } else {
     dropdownPlacementRequest++
     fullscreenDropdownTarget.value = null
   }
-})
-
-watch([() => dropdownShown.value && !useModal.value && !ownsPhoneSheet.value, ftIconButton, dropdown, dropdownContentInner], ([shown, button, menu, content], _, onCleanup) => {
-  if (!shown || !button || !menu) return
-  onCleanup(trackPopupPlacement(button, menu, keepDropdownInViewport, {
-    // A constrained menu keeps its size while its content changes.
-    content: content ? [content] : [],
-    // Menus in the page move with it, but they are kept in the viewport with a
-    // transform, which has to follow scrolling even where CSS anchors exist.
-    ancestorScroll: !usesDropdownAnchor.value
-  }))
-}, { flush: 'post' })
+}
 
 function syncFullscreenDropdownTarget() {
   const target = fullscreenDropdownTarget.value
@@ -391,28 +438,21 @@ function syncFullscreenDropdownTarget() {
   }
 }
 
-watch(fullscreenDropdownTarget, (target) => {
-  fullscreenTargetObserver?.disconnect()
-  fullscreenTargetObserver = null
-  document.removeEventListener('fullscreenchange', syncFullscreenDropdownTarget)
-  if (!target) return
-  fullscreenTargetObserver = new MutationObserver(syncFullscreenDropdownTarget)
-  fullscreenTargetObserver.observe(target, {
-    attributes: true,
-    attributeFilter: ['class']
-  })
-  document.addEventListener('fullscreenchange', syncFullscreenDropdownTarget)
-})
-
 function closeMobileSheet() {
-  window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: mobileDropdownActions }))
+  if (mobileDropdownActionsRef === null) return
+  window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: mobileDropdownActionsRef }))
 }
 
 onBeforeUnmount(() => {
-  if (props.mobileActions || props.dropdownOptions.length > 0) closeMobileSheet()
+  if (mobileDropdownActionsRef !== null) closeMobileSheet()
   dropdownPlacementRequest++
-  fullscreenTargetObserver?.disconnect()
-  document.removeEventListener('fullscreenchange', syncFullscreenDropdownTarget)
+  dropdownScope?.stop()
+  dropdownScope = null
+  if (fullscreenTargetObserver !== null) {
+    fullscreenTargetObserver.disconnect()
+    fullscreenTargetObserver = null
+    document.removeEventListener('fullscreenchange', syncFullscreenDropdownTarget)
+  }
 })
 
 /**
@@ -432,7 +472,7 @@ function handleIconClick(e, isRightOrLongClick = false) {
   if ((!props.openOnRightOrLongClick || (props.openOnRightOrLongClick && isRightOrLongClick)) &&
     (props.forceDropdown || props.dropdownOptions.length > 0)) {
     if (!dropdownShown.value && (props.mobileActions || !slots.default) && usesMobileContextSheet()) {
-      openMobileContextMenu({ title: props.title, actions: mobileDropdownActions, trigger: ftIconButton.value?.firstElementChild })
+      openMobileContextMenu({ title: props.title, actions: getMobileDropdownActions(), trigger: ftIconButton.value?.firstElementChild })
       emit('dropdown-open')
       return
     }
@@ -441,9 +481,9 @@ function handleIconClick(e, isRightOrLongClick = false) {
         ? ftIconButton.value?.closest(':fullscreen, .fullWindow') ?? null
         : null
     }
-    dropdownShown.value = !dropdownShown.value
+    setDropdownShown(!dropdownShown.value)
     if (dropdownShown.value) emit('dropdown-open')
-    if (dropdownShown.value && !useModal.value && !ownsPhoneSheet.value) {
+    if (dropdownShown.value && !useModal() && !ownsPhoneSheet()) {
       // wait until the dropdown is visible
       // then focus it so we can hide it automatically when it loses focus
       nextTick(() => {
@@ -499,11 +539,12 @@ async function keepDropdownInViewport() {
   menu.style.removeProperty('overflow-y')
 
   const fullscreen = fullscreenDropdownTarget.value !== null
-  const button = portaledDropdown.value ? ftIconButton.value?.querySelector('.iconButton') : ftIconButton.value
+  const isPortaled = portaledDropdown()
+  const button = isPortaled ? ftIconButton.value?.querySelector('.iconButton') : ftIconButton.value
   if (button == null) return
   // Menus in the page keep the distance their side has in CSS from the button.
-  const rect = portaledDropdown.value ? null : getUntransformedRect(menu)
-  const container = portaledDropdown.value ? null : button.getBoundingClientRect()
+  const rect = isPortaled ? null : getUntransformedRect(menu)
+  const container = isPortaled ? null : button.getBoundingClientRect()
   const gap = rect === null
     ? 4
     : props.dropdownPositionY === 'top' ? container.top - rect.bottom : rect.top - container.bottom
@@ -542,8 +583,8 @@ async function keepDropdownInViewport() {
   }
 
   menu.style.inset = 'auto'
-  if (usesDropdownAnchor.value) {
-    const position = getAnchoredPosition(dropdownAnchor, placement.referenceRect, placement.left, top, placement.limits, {
+  if (usesDropdownAnchor()) {
+    const position = getAnchoredPosition(getDropdownAnchor(), placement.referenceRect, placement.left, top, placement.limits, {
       above: placement.side === 'top', gap, bottomMargin: getViewportHeight() - placement.bounds.bottom
     })
     for (const [property, value] of Object.entries(position)) {
@@ -568,8 +609,8 @@ function handleDropdownFocusOut(event) {
     )
   )
 
-  if (!useModal.value && !ownsPhoneSheet.value && dropdownShown.value && !focusStaysInControl) {
-    dropdownShown.value = false
+  if (!useModal() && !ownsPhoneSheet() && dropdownShown.value && !focusStaysInControl) {
+    setDropdownShown(false)
   }
 }
 
@@ -585,14 +626,14 @@ function finishDropdownTransition(layer, done) {
 }
 
 function handleDropdownEscape() {
-  dropdownShown.value = false
+  setDropdownShown(false)
   if (settingsOverlayActive.value) ftIconButton.value?.firstElementChild?.focus()
 }
 
 function handleDropdownClick(option, event) {
   if (!settingsOverlayActive.value) return
   if (option.disabled) {
-    if (useModal.value) {
+    if (useModal()) {
       event?.stopPropagation()
     }
 
@@ -601,7 +642,7 @@ function handleDropdownClick(option, event) {
 
   emit('click', option.value)
 
-  dropdownShown.value = false
+  setDropdownShown(false)
 }
 
 defineExpose({
@@ -609,10 +650,14 @@ defineExpose({
   updateDropdownLayout: keepDropdownInViewport,
 
   hideDropdown: () => {
-    dropdownShown.value = false
+    setDropdownShown(false)
     if (props.mobileActions) closeMobileSheet()
   }
 })
+</script>
+
+<script>
+let nextIconButtonId = 0
 </script>
 
 <style scoped lang="scss" src="./FtIconButton.scss" />

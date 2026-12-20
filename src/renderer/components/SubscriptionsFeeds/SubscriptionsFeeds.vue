@@ -65,6 +65,7 @@
         :data="item"
         :layout="layout"
         :avatar="feedAvatars.get(item.feedUrl)"
+        :blocked="isFeedItemBlurred(item)"
       />
     </FtAutoGrid>
     <FtAutoLoadNextPageWrapper
@@ -117,6 +118,9 @@ import {
   rssFeedsNextAutoRefresh,
   rssFeedsRefreshing
 } from '../../helpers/rssFeeds'
+import { filterFollowedFeedItems } from '../../helpers/subscriptionFilters'
+import { isFeedItemBlurred } from '../../helpers/blockedItems'
+import store from '../../store/index'
 import { useTabContext } from '../../tabs/TabContext'
 
 const { t } = useI18n()
@@ -124,9 +128,9 @@ useKeepAliveEffectScope()
 
 const { feeds, feedUrls, feedAvatars, items: followedItems, cacheLoading } = useFollowedRssFeedItems()
 // The items of the feed that the header's filter picks
-const items = computed(() => activeRssFeedFilter.value === 'all'
+const items = computed(() => filterFollowedFeedItems(activeRssFeedFilter.value === 'all'
   ? followedItems.value
-  : followedItems.value.filter(item => item.feedUrl === activeRssFeedFilter.value))
+  : followedItems.value.filter(item => item.feedUrl === activeRssFeedFilter.value), store.getters, item => item.feedUrl))
 
 // Like the other subscription tabs, the items show a page at a time, and
 // each tab keeps how many it shows while it is open

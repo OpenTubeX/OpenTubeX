@@ -150,7 +150,7 @@ public class IOSMediaSessionPlugin: CAPPlugin, CAPBridgedPlugin {
                                 }
                             }
                             self.artworkTask?.cancel()
-                            self.artworkTask = URLSession(configuration: .default, delegate: request, delegateQueue: nil).dataTask(with: url)
+                            self.artworkTask = URLSession(configuration: .ephemeral, delegate: request, delegateQueue: nil).dataTask(with: url)
                             self.artworkTask?.resume()
                         }
                     }

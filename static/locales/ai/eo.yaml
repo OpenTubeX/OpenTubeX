@@ -266,6 +266,9 @@ Home Page:
   Hide subscribed channels: Kaŝi abonitajn kanalojn
   Hide subscribed channels description: Kaŝas videaĵojn de kanaloj, kiujn vi abonas, por ke novaj kanaloj ricevu pli da spaco.
 Subscriptions:
+  No Subscriptions: "Ankoraŭ neniuj abonoj"
+  No Subscriptions Description: "Importu viajn abonojn el alia aplikaĵo aŭ savkopio, aŭ serĉu kanalon kaj abonu ĝin."
+  Find Channels: "Trovi kanalojn"
   Refresh Cancel Failed: "La aktualigo ne povis esti nuligita. Reprovu."
   Channel Errors:
     Summary: "1 kanalo ne povis esti aktualigita. | {count} kanaloj ne povis esti aktualigitaj."
@@ -509,6 +512,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube-ludlistoj akceptas nur YouTube-videojn
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} estas YouTube-ludlisto, kiu akceptas nur YouTube-videojn"
 History:
+  Empty Description: "Videoj, kiujn vi spektas, aperos ĉi tie."
+  History Off: "Spekta historio estas malŝaltita"
+  History Off Description: "Dum ĝi estas malŝaltita, spektitaj videoj ne estas konservataj."
+  Turn On History: "Ŝalti spektan historion"
   From Date: De
   To Date: Ĝis
   Channel Filter: Kanalo
@@ -840,8 +847,12 @@ Settings:
       Keep Language Model Loaded: "Teni la lingvomodelon {source} → {target} ŝargita"
       Keep Loaded Description: "Alpinglitaj modeloj ŝargiĝas kiam la aplikaĵo startas kaj restas en la memoro, por ke iliaj tradukoj tuj komenciĝu."
       Language Download Failed: "Ne eblis elŝuti la lingvomodelojn por: {language}"
-      Download Models Automatically: "Aŭtomate elŝuti lingvomodelojn"
-      Download Models Automatically Description: "Kiam malŝaltita, tradukoj demandas antaŭ elŝuto, kaj elŝutitaj modeloj ne ĝisdatiĝas."
+      Download Models: "Elŝuti lingvomodelojn"
+      Download Models Description: "“Kiam mi tradukas” elŝutas nur por tradukoj, kiujn vi komencas, dum aŭtomataj tradukoj uzas la elŝutitajn modelojn. “Unue demandi” ankaŭ malhelpas ĝisdatigon de elŝutitaj modeloj."
+      Download Model Modes:
+        Always: "Aŭtomate"
+        Manual: "Kiam mi tradukas"
+        Ask: "Unue demandi"
     Avoid translation:
       Avoid translation: Preferi netradukitan tekston de videaĵoj
       Disabled: Malŝaltita
@@ -902,6 +913,9 @@ Settings:
     Auto Load Comments:
       Label: Aŭtomate ŝargi komentojn
       Tooltip: Ŝargi komentojn kiam la paĝo malfermiĝas kaj ŝargi pliajn dum vi rulumas.
+    Autoplay Comment Animations:
+      Label: Aŭtomate ludi GIF-ojn en komentoj
+      Tooltip: Ludi movbildojn en komentoj kaj respondoj sen ŝvebi super ili. Malpliigita movo tenas ilin senmovaj.
     Haptic Feedback: Haptika reago
     Ignore System Haptics Setting: Ignori la sisteman agordon pri haptiko
     Share Menu Playlist: Ludlisto por kunhavigitaj videaĵoj
@@ -933,6 +947,7 @@ Settings:
     Engine Limit: Vi povas aldoni ĝis {count} laŭmendajn serĉilojn.
   Theme Settings:
     TV Layout: TV-aranĝo
+    TV Screen Margin: "Ekrana marĝeno"
     Toggle Playback With Tab Icon: Ludi kaj paŭzi per la langeta piktogramo
     Switch Tabs on Mouse Release: "Ŝanĝi langetojn kiam la musbutono estas malpremita"
     Show New Tab Button Next to Tabs: Montri la butonon de nova langeto apud la langetoj
@@ -1143,6 +1158,8 @@ Settings:
       Dim Only: "Nur malheligi"
     Click Scrollbar Track to Scroll: "Rulumi per klako sur la rulumskalo"
   Player Settings:
+    Expanded Ambient Mode: "Etendita ĉirkaŭa reĝimo"
+    Ambient Mode Strength: "Forto de ĉirkaŭa reĝimo"
     Navigation Keys Follow Focus: "Navigaj klavoj sekvas la fokuson"
     Video Volume Interval: "Laŭtecaj paŝoj"
     Rewind on Resume: "Malantaŭeniri je daŭrigo"
@@ -1320,6 +1337,7 @@ Settings:
     Timestamp Notes:
       Enable: "Ŝalti tempomarkajn notojn"
       Show Notes: "Montri notojn"
+    Double-Tap the Sides to Skip: "Duoble tuŝeti la flankojn de la video por salti"
     Double-Tap With Two Fingers to Skip Chapters: "Duoble tuŝeti per du fingroj por salti ĉapitrojn"
     Player Controls:
       Audio: Sono
@@ -1428,6 +1446,7 @@ Settings:
     Title Excludes: Titolo ne enhavas
     Title Filter Hint: Apartigu plurajn titolajn terminojn per komoj. Videaĵo devas kongrui kun almenaŭ unu inkluzivita termino kaj kun neniu ekskluzivita termino.
     Remove Listened Episodes: Forigi elŝutitajn epizodojn post aŭskultado
+    Remove Watched Videos: Forigi elŝutitajn videojn post spektado
   Thumbnail Saving:
     Thumbnail Saving: Bildetoj
     Enable: Ebligi konservadon de bildetoj
@@ -2192,6 +2211,7 @@ Settings:
       Font Size: "tekstograndeco, pli granda teksto, pli malgranda teksto, tiparo"
       UI Scale: "zomo, grandeco, pligrandigi, malpligrandigi"
       TV Layout: "televido, televidilo, telekomandilo, sofo"
+      TV Screen Margin: "overscan, randoj, bordero, fortranĉita, interspaco"
     Parental Control Settings:
       Show Family Friendly Only: "infanoj, familio, sekureco de infanoj, gepatra kontrolo"
     General Settings:
@@ -2434,6 +2454,8 @@ Video:
     Load Error: La transskribo ne povis esti ŝargita.
     Empty: Ĉi tiu transskribo ne enhavas tekston.
     No Results: Neniu segmento de la transskribo kongruas kun via serĉo.
+    Not Translated: "Por traduki ĉi tiun transskribon necesas elŝuti lingvomodelon."
+    Translate: "Traduki"
   Retry With Built-in Extraction: Reprovi per integrita elĉerpado
   Retry With yt-dlp Extraction: Reprovi per elĉerpado de yt-dlp
   Reloading video after streaming URL error: Reŝargado de videaĵo post eraro de flua URL
@@ -3105,6 +3127,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Vojo al skriptodosiero rulota kiam IP-bloko estas detektita. OpenTubeX atendas ĝis ĝi finiĝas, poste reŝargas la videaĵon. Se retropaŝo estas ŝaltita, ĝi ruliĝas nur kiam ankaŭ la retropaŝo malsukcesas.
   Player Settings:
+    Expanded Ambient Mode: "Disvastigas la brilon tra la tuta fenestro kaj lasas ĝin videbli tra la navigado kaj la kartoj ĉirkaŭ la ludilo."
     Navigation Keys Follow Focus: "Navigaj klavoj, kiel la sagoklavoj, regas la ludilon ĝis vi klakas ekster ĝi, ekzemple en la komentoj. Poste ili rulumas la paĝon ĝis vi denove klakas la ludilon."
     Video Volume Interval: "Kiom la laŭteco altiĝas aŭ malaltiĝas ĉiufoje kiam vi premas la sagoklavon supren aŭ malsupren aŭ rulumas por ŝanĝi ĝin."
     Rewind on Resume: "Saltas tiom da sekundoj malantaŭen kiam vi daŭrigas paŭzitan videon, por ke vi revidu la lastajn momentojn. Agordu al 0 por malŝalti."
@@ -3138,6 +3161,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Montri la statobreton nur kiam vi ŝovas de la ekranrando, kaj kaŝi ĝin denove post momento. Tuŝeti la ludilon ne plu montras ĝin."
     Ask Before Preloading Large Playlists: "Petas konfirmon antaŭ antaŭŝargi ĉiujn videaĵojn de ludlisto kun pli ol {count} videaĵoj."
     Enable Timestamp Notes: "Aldonas ludilan butonon, kiu paŭzigas la videon kaj malfermas noton, kiu ligas al la nuna momento, kaj butonon Aldoni markon, kiu konservas la momenton sen paŭzigi, por ke vi povu aldoni noton poste. Ambaŭ ankaŭ havas klavkombinojn. La paĝo Notoj kolektas viajn notojn laŭ video, kie vi povas redakti ilin, kopii ilin kiel Markdown, konservi ilin en dosiero aŭ, ĉe labortablo, aldoni ilin al Obsidian."
+    Double-Tap the Sides to Skip: "Duoble tuŝetu la dekstran flankon de la video por rapidpluigi aŭ la maldekstran por revolvi, laŭ la rapidpluiga/revolva intervalo. Ĉiu plia tuŝeto sur la sama flanko saltas denove."
     Double-Tap With Two Fingers to Skip Chapters: "Duoble tuŝetu per du fingroj la dekstran flankon de la video por salti al la sekva ĉapitro, aŭ la maldekstran flankon por reveni al la komenco de la nuna ĉapitro. Dum la unuaj 3 sekundoj de ĉapitro, la maldekstra flanko anstataŭe iras al la antaŭa ĉapitro, do ripetado paŝas malantaŭen tra la ĉapitroj."
     Auto Select Dubs: Kiam la originala sono de videaĵo estas en lingvo, kiun vi ne legas, ludiĝas ĝia dublaĵo en lingvo, kiun vi legas, se ĝi havas tian. Vi legas la lingvon de la aplikaĵo, la lingvon de enhavo kaj la lingvojn aldonitajn sub „Tradukado“. Vi ankoraŭ povas elekti alian aŭdiofluon en la ludilo.
   Download Settings:
@@ -3147,6 +3171,8 @@ Tooltips:
     Bandwidth Limit: Limigas la kunigitan transigan rapidon de la vico dividante ĉi tiun limon inter samtempaj taskoj. Enigu 0 por neniu limo.
     Remove Listened Episodes: Forigas la elŝuton de RSS- aŭ podkasta epizodo, kiam ĝi validas kiel spektita, kiam vi atingas la sojlon de spektado aŭ markas ĝin kiel spektitan. Ludata epizodo foriĝas, kiam vi forlasas ĝin. Aliaj elŝutoj restas.
     Remove Listened Episodes To Trash: Movas la elŝuton de RSS- aŭ podkasta epizodo al la rubujo, kiam ĝi validas kiel spektita, kiam vi atingas la sojlon de spektado aŭ markas ĝin kiel spektitan. Ludata epizodo moviĝas, kiam vi forlasas ĝin. Aliaj elŝutoj restas.
+    Remove Watched Videos: Forigas la elŝuton de video, aŭ de kanto aŭ elsendfluo de alia retejo, kiam ĝi validas kiel spektita, kiam vi atingas la sojlon de spektado aŭ markas ĝin kiel spektitan. Ludata video foriĝas, kiam vi forlasas ĝin. Elŝutoj de ludlistoj, partoj de videoj kaj RSS-epizodoj restas.
+    Remove Watched Videos To Trash: Movas la elŝuton de video, aŭ de kanto aŭ elsendfluo de alia retejo, al la rubujo, kiam ĝi validas kiel spektita, kiam vi atingas la sojlon de spektado aŭ markas ĝin kiel spektitan. Ludata video moviĝas, kiam vi forlasas ĝin. Elŝutoj de ludlistoj, partoj de videoj kaj RSS-epizodoj restas.
   External Software Settings:
     yt-dlp Source: OpenTubeX povas aŭ uzi la yt-dlp instalitan en via sistemo aŭ elŝuti kaj administri sian propran kopion de yt-dlp, kiu estas konservata en la dosierujo de uzantaj datumoj.
     yt-dlp Channel: Elektu kiun eldonkanalon de yt-dlp OpenTubeX elŝutas kaj administras. Stabila estas rekomendata por plej multaj uzantoj.
@@ -3206,6 +3232,7 @@ Tooltips:
     Notify About Inactive Channels: "Sciigas vin kiam abonataj kanaloj kaj fluoj publikigas nenion dum tiom longe. La paĝo Kanaloj povas ordigi ilin laŭ la lasta alŝuto."
   Theme Settings:
     TV Layout: Montras grandajn vicojn de videoj, tra kiuj vi moviĝas per teleregilo, malfermas paĝojn el flanka breto kaj ludas videojn sur la tuta ekrano. Android TV kaj Google TV komenciĝas kun ĝi ŝaltita.
+    TV Screen Margin: "Tenas la fasadon for de la randoj de la ekrano, kiujn multaj televidiloj fortranĉas. Malŝaltu ĝin, se via televidilo montras la tutan bildon."
     Toggle Playback With Tab Icon: Alklako sur la piktogramo de langeto kun ludata aŭ paŭzigita video paŭzigas aŭ daŭrigas ĝin sen ŝanĝi al tiu langeto.
     Switch Tabs on Mouse Release: "Alklako al langeto ŝanĝas al ĝi kiam vi malpremas la musbutonon anstataŭ kiam vi premas ĝin, do treni langeton por movi ĝin ne ŝanĝas al ĝi."
     Only Show Important Notifications: Kaŝas sciigojn en la aplikaĵo, kiuj nur konfirmas agon aŭ raportas staton, inkluzive de tiuj, kiuj proponas Malfari. Eraroj, avertoj, memorigoj, kiujn vi agordis, kaj sciigoj, kiuj petas decidon, ekzemple ĝisdatigaj invitoj, ankoraŭ aperas. Fona progreso, ekzemple aktualigo de abonoj, montriĝas en la ĝenerala progresbreto anstataŭ kiel sciigo. Sistemaj sciigoj ne estas tuŝitaj.
@@ -3487,6 +3514,7 @@ Downloads:
     Subtitles Format: Subtekstoj - {format}
   Remove File Failed: Ne eblis forigi la elŝutitan dosieron.
   Removed Listened Episode: La elŝuto de "{title}" estis forigita post kiam vi aŭskultis ĝin
+  Removed Watched Video: La elŝuto de "{title}" estis forigita post kiam vi spektis ĝin
 Theme Discovery:
   Discover Themes: Malkovri etosojn
   Refresh: Aktualigi
@@ -3951,6 +3979,8 @@ Twitch Chat:
   Sends As: "Sendiĝos:"
   Translation Preview Hint: "Viaj mesaĝoj sendiĝas en ĉi tiu lingvo."
   Translation Failed: "Via mesaĝo ne estis sendita, ĉar ĝi ne tradukeblis: {error}"
+  Edit Translation: "Redakti la tradukon"
+  Edited Translation Hint: "Via redaktita traduko estas sendata tia, kia ĝi estas."
   Translation Preview Hint YouTube: "Sendi tradukas vian mesaĝon per YouTube kaj montras ĝin ĉi tie. Premu Sendi denove por sendi ĝin."
 Emote Picker:
   Emotes: Emociaĵoj

@@ -231,7 +231,7 @@ import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import NavLabel from './NavLabel.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, effectScope, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, effectScope, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { vVisibility } from '../../directives/vVisibility.js'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -308,13 +308,17 @@ const activeProfile = computed(() => {
 
 const { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail } = usePinnedNavigation()
 
+const subscriptionCollator = computed(() => (
+  new Intl.Collator([locale.value, 'en'], { sensitivity: 'base', numeric: true })
+))
+
 const activeSubscriptions = computed(() => {
   if (isMobileLayout.value) return []
   const instanceUrl = backendPreference.value === 'invidious' ? currentInvidiousInstanceUrl.value : null
 
-  // Only copy the displayed fields: a deep copy would track every nested
-  // channel setting and rerun this for unrelated subscription updates.
-  const subscriptions = activeProfile.value.subscriptions.map(({ id, name, thumbnail }) => {
+  // Subscription changes replace the array, so copy the displayed fields from
+  // the raw entries instead of tracking every channel through a proxy.
+  const subscriptions = toRaw(activeProfile.value.subscriptions).map(({ id, name, thumbnail }) => {
     // Change thumbnail size to 35x35, as that's the size we display it
     // so we don't need to download a bigger image (the default is 176x176)
     thumbnail = thumbnail?.replace(/=s\d+/, '=s35')
@@ -327,7 +331,7 @@ const activeSubscriptions = computed(() => {
     subscriptions,
     store.getters.getSubscribedChannelsSortBy,
     store.getters.getSubscribedChannelsCustomOrderList,
-    new Intl.Collator([locale.value, 'en'], { sensitivity: 'base', numeric: true })
+    subscriptionCollator.value
   )
 
   const pinnedIds = new Set(store.getters.getPinnedChannels.map(channel => channel.id))
@@ -681,7 +685,7 @@ function updateScrollLayout() {
     (mobileNavigationMinimizePreview.value !== null || scrollResumeFrame !== null)) {
     navigationScroll.reset(readScrollPosition(), scrollHidden.value)
   } else {
-    readScrollPosition()
+    if (hideOnScroll) readScrollPosition()
     resetScrollVisibility()
   }
 }

@@ -79,6 +79,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     capacitorLayoutMode: 'auto',
     // Large focusable rows, a navigation rail and fullscreen playback for a TV and its remote
     tvLayout: isTelevision,
+    // TVs may crop the edges of the picture, so the interface keeps clear of them.
+    tvScreenMargin: true,
     alwaysShowMobileSearchBar: false,
     commentTranslationIgnoredLanguages: [],
     confirmCloseApp: true,
@@ -111,8 +113,9 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     autoTranslatePosts: false,
     // YouTube's service needs no downloads, and the web build without the local API only has the device.
     translationService: 'youtube',
-    // Off asks before translating on the device downloads its engine or a model, and skips their updates
-    autoDownloadTranslationModels: true,
+    // When translating on the device downloads its engine and models: `always`, `manual` only for
+    // translations the user starts, or `ask` before each download, which also skips their updates
+    translationModelDownloads: 'always',
     // The directions of the downloaded on-device models, such as `de-en`, that load at startup and stay in memory
     translationModelsKeptLoaded: [],
     enableCaptionTranslations: false,
@@ -150,6 +153,10 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     disableChannelLinks: false,
     displayVideoPlayButton: false,
     ambientMode: false,
+    // How bright the ambient glow is, in percent; 50 is the standard glow and 100 doubles it
+    ambientModeStrength: 50,
+    // Lets the ambient glow fill the window behind the navigation and the cards around the player
+    expandedAmbientMode: false,
     musicVisualizer: true,
     showMusicModeToggle: false,
     enableVideoMetadataCache: false,
@@ -170,7 +177,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     keepStatusBarHiddenInFullscreen: false,
     rotateFullscreenToLandscape: true,
     enableMobileFullscreenSwipe: true,
-    enableMobileFullscreenSeek: true,
+    enableMobileFullscreenSeek: false,
+    enableDoubleTapSeek: true,
     showMobileSeekPreview: true,
     enableMobileChapterTaps: true,
     showSeekBarFilmstrip: true,
@@ -237,6 +245,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     ytDlpDownloadBandwidthLimit: '0',
     // Removes the downloads of RSS and podcast episodes once they were listened to
     deleteListenedEpisodeDownloads: false,
+    // Removes the downloads of other videos and media once they were watched
+    deleteWatchedVideoDownloads: false,
     ytDlpDownloadTemplates: '[]',
     ytDlpSelectedTemplate: 'video:best',
     ytDlpAutomaticDownloadRules: '{}',
@@ -657,6 +667,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     subscribedChannelsCustomOrder: [],
     generalAutoLoadMorePaginatedItemsEnabled: true,
     autoLoadComments: true,
+    // Plays animated comment images without hovering over them.
+    autoplayCommentAnimations: false,
     // Watching comments for replies, with the bell on comments.
     commentReplyNotifications: true,
     enablePullToRefresh: true,

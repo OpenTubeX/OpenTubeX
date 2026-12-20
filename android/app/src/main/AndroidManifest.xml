@@ -28,6 +28,17 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
+        <!-- WebView would otherwise upload usage metrics to Google when the
+             device shares diagnostics, and look up the URLs it loads with Google
+             Safe Browsing. The app's WebViews only load its own page and the
+             YouTube, Google sign-in and Rumble pages it opens. -->
+        <meta-data
+            android:name="android.webkit.WebView.MetricsOptOut"
+            android:value="true" />
+        <meta-data
+            android:name="android.webkit.WebView.EnableSafeBrowsing"
+            android:value="false" />
+
         <service
             android:name=".SubscriptionRefreshService"
             android:exported="false"

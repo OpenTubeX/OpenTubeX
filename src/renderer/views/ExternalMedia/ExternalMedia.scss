@@ -5,6 +5,10 @@
   padding-block-end: 24px;
 }
 
+.externalMediaAgeRestricted {
+  margin-block-start: 16px;
+}
+
 .videoLayout {
   // Like the watch page, the player layout keeps its spacing at every UI Density.
   --ui-density: 1;
@@ -13,7 +17,14 @@
 
   &.ambientModeActive :is(.externalMediaDetails, .externalMediaExtra),
   &.ambientModeActive .sidebarArea :deep(:is(.twitchChat, .transcriptCard, .watchVideoQueue, .watchVideoPlaylist)) {
-    background-color: color-mix(in srgb, var(--card-bg-color) 78%, transparent);
+    background-color: color-mix(in srgb, var(--card-bg-color) var(--ambient-card-opacity, 78%), transparent);
+
+    // Fields such as the Tally themes' gradient are opaque and would cover
+    // the glow, which leaves nothing for FtFixedBackground to paint.
+    --fixed-background-display: none;
+    --fixed-background-host-clip: border-box;
+
+    background-image: none;
   }
 
   // Like on the watch page, the playlist spans the single column.
@@ -323,7 +334,11 @@
   text-align: start;
 }
 
-.externalMediaLiveWithChannel:hover bdi {
+.externalMediaLiveWithChannel.unlinked {
+  cursor: default;
+}
+
+.externalMediaLiveWithChannel:not(.unlinked):hover bdi {
   text-decoration: underline;
 }
 

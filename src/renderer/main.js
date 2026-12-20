@@ -20,6 +20,7 @@ import { whenStartupSplashHidden } from './helpers/startupSplash'
 import { observeAndroidNetworkState } from './helpers/androidUi'
 import './helpers/reducedTransparency'
 import './helpers/iosBoldText'
+import { AVOIDS_CONTENT_VISIBILITY } from './helpers/rendered'
 import { setNetworkState } from './helpers/player/networkQualityLimit'
 import { androidBackgroundRendererReason, isAndroidBackgroundRenderer } from './helpers/androidBackgroundSync'
 // import the styles
@@ -32,6 +33,9 @@ import './helpers/panelMenu.css'
 import { FtIcon, FtIconLayers } from './icons/iconComponents'
 import { preloadStartupIconPack } from './icons/iconPackState'
 import { bufferYtDlpDownloadEvents } from './startup/ytDlpDownloadEvents'
+
+// Before the first render, so no page is ever hidden with content-visibility there.
+if (AVOIDS_CONTENT_VISIBILITY) document.documentElement.classList.add('noContentVisibility')
 
 installNetworkFetch({
   checkInternet: true,

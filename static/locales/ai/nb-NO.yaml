@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Skjul abonnerte kanaler
   Hide subscribed channels description: Skjuler videoer fra kanaler du abonnerer på, så nye kanaler får mer plass.
 Subscriptions:
+  No Subscriptions: "Ingen abonnementer ennå"
+  No Subscriptions Description: "Importer abonnementene dine fra en annen app eller en sikkerhetskopi, eller søk etter en kanal og abonner på den."
+  Find Channels: "Finn kanaler"
   Refresh Cancel Failed: "Oppdateringen kunne ikke avbrytes. Prøv igjen."
   Channel Errors:
     Summary: "1 kanal kunne ikke oppdateres. | {count} kanaler kunne ikke oppdateres."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube-spillelister tar bare YouTube-videoer
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} er en YouTube-spilleliste, som bare tar YouTube-videoer"
 History:
+  Empty Description: "Videoer du ser på, vises her."
+  History Off: "Visningslogg er slått av"
+  History Off Description: "Videoer du ser på, lagres ikke mens den er slått av."
+  Turn On History: "Slå på visningslogg"
   From Date: 'Fra'
   To Date: 'Til'
   Channel Filter: 'Kanal'
@@ -752,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "Hold språkmodellen {source} til {target} lastet inn"
       Keep Loaded Description: "Festede modeller lastes inn når appen starter og blir værende i minnet, slik at oversettelsene deres starter med en gang."
       Language Download Failed: "Kunne ikke laste ned språkmodellene for {language}"
-      Download Models Automatically: "Last ned språkmodeller automatisk"
-      Download Models Automatically Description: "Når dette er av, spør oversettelser før de laster ned, og nedlastede modeller oppdateres ikke."
+      Download Models: "Last ned språkmodeller"
+      Download Models Description: "«Når jeg oversetter» laster bare ned for oversettelser du starter selv, mens automatiske oversettelser bruker de nedlastede modellene. «Spør først» hindrer også at nedlastede modeller oppdateres."
+      Download Model Modes:
+        Always: "Automatisk"
+        Manual: "Når jeg oversetter"
+        Ask: "Spør først"
     Avoid translation:
       Avoid translation: Foretrekk uoversatt videotekst
       Disabled: Av
@@ -819,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: Last inn kommentarer automatisk
       Tooltip: Last inn kommentarer når siden åpnes, og last inn flere mens du blar.
+    Autoplay Comment Animations:
+      Label: Spill av GIF-er i kommentarer automatisk
+      Tooltip: Spill av animerte bilder i kommentarer og svar uten å holde pekeren over dem. Redusert bevegelse holder dem stille.
     Haptic Feedback: Haptisk tilbakemelding
     Ignore System Haptics Setting: Ignorer systemets innstilling for haptisk tilbakemelding
     Share Menu Playlist: Spilleliste for delte videoer
@@ -850,6 +864,7 @@ Settings:
     Engine Limit: Du kan legge til opptil {count} egendefinerte søkemotorer.
   Theme Settings:
     TV Layout: TV-oppsett
+    TV Screen Margin: "Skjermmarg"
     Toggle Playback With Tab Icon: Spill av og sett på pause med faneikonet
     Switch Tabs on Mouse Release: "Bytt fane når museknappen slippes"
     Show New Tab Button Next to Tabs: Vis knappen for ny fane ved siden av fanene
@@ -1060,6 +1075,8 @@ Settings:
       Dim Only: "Bare demp"
     Click Scrollbar Track to Scroll: "Rull ved å klikke på rullefeltet"
   Player Settings:
+    Expanded Ambient Mode: "Utvidet stemningsmodus"
+    Ambient Mode Strength: "Styrke på stemningsmodus"
     Navigation Keys Follow Focus: "Navigasjonstaster følger fokus"
     Video Volume Interval: "Volumtrinn"
     Rewind on Resume: "Spol tilbake ved gjenopptak"
@@ -1237,6 +1254,7 @@ Settings:
     Timestamp Notes:
       Enable: "Slå på tidsstempelnotater"
       Show Notes: 'Vis notater'
+    Double-Tap the Sides to Skip: "Dobbelttrykk på sidene av videoen for å spole"
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingre for å hoppe mellom kapitler"
     Player Controls:
       Audio: Lyd
@@ -1345,6 +1363,7 @@ Settings:
       On Unmetered Networks: På nettverk uten datamåling
       While Charging: Under lading
     Remove Listened Episodes: Fjern episodenedlastinger etter lytting
+    Remove Watched Videos: Fjern videonedlastinger etter visning
   Thumbnail Saving:
     Thumbnail Saving: Miniatyrbilder
     Enable: Aktiver lagring av miniatyrbilder
@@ -2105,6 +2124,7 @@ Settings:
       Font Size: "tekststørrelse, større tekst, mindre tekst, skrift"
       UI Scale: "zoom, størrelse, større, mindre"
       TV Layout: "fjernsyn, TV, fjernkontroll, sofa"
+      TV Screen Margin: "overscan, kanter, ramme, kuttet, mellomrom"
     Parental Control Settings:
       Show Family Friendly Only: "barn, unger, familie, barnesikring, foreldrekontroll"
     General Settings:
@@ -2349,6 +2369,8 @@ Video:
     Load Error: Transkripsjonen kunne ikke lastes inn.
     Empty: Denne transkripsjonen inneholder ingen tekst.
     No Results: Ingen deler av transkripsjonen samsvarer med søket.
+    Not Translated: "Oversettelse av denne transkripsjonen krever nedlasting av en språkmodell."
+    Translate: "Oversett"
   Retry With Built-in Extraction: Prøv på nytt med innebygd uthenting
   Retry With yt-dlp Extraction: Prøv på nytt med uthenting via yt-dlp
   Reloading video after streaming URL error: Laster inn videoen på nytt etter en feil med strømmeadressen
@@ -3013,6 +3035,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Filbane til skriptet som skal kjøres når en IP-blokkering oppdages. OpenTubeX venter til det er ferdig og laster deretter inn videoen på nytt. Hvis reserveløsning er slått på, kjøres skriptet bare når også reserveløsningen mislykkes.
   Player Settings:
+    Expanded Ambient Mode: "Sprer gløden over hele vinduet og lar den skinne gjennom navigasjonen og kortene rundt spilleren."
     Navigation Keys Follow Focus: "Navigasjonstaster som piltastene styrer avspilleren til du klikker utenfor den, for eksempel i kommentarene. Deretter ruller de siden til du klikker på avspilleren igjen."
     Video Volume Interval: "Hvor mye volumet går opp eller ned hver gang du trykker på pil opp eller pil ned eller ruller for å endre det."
     Rewind on Resume: "Hopper så mange sekunder tilbake når du gjenopptar en video på pause, slik at du kan se de siste øyeblikkene igjen. Sett til 0 for å slå det av."
@@ -3046,6 +3069,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Vis statuslinjen bare når du sveiper fra skjermkanten, og skjul den igjen etter et øyeblikk. Å trykke på avspilleren viser den ikke lenger."
     Ask Before Preloading Large Playlists: "Ber om bekreftelse før alle videoene i en spilleliste med mer enn {count} videoer forhåndslastes."
     Enable Timestamp Notes: 'Legger til en avspillerknapp som setter videoen på pause og åpner et notat som lenker til det nåværende øyeblikket, og en Legg til markør-knapp som lagrer øyeblikket uten å sette på pause, slik at du kan legge til et notat senere. Begge har også hurtigtaster. Notatsiden samler notatene dine per video, og der kan du redigere dem, kopiere dem som Markdown, lagre dem i en fil eller, på datamaskinen, legge dem til i Obsidian.'
+    Double-Tap the Sides to Skip: "Dobbelttrykk på høyre side av videoen for å spole frem eller på venstre side for å spole tilbake med intervallet for spoling frem og tilbake. Hvert nytt trykk på samme side spoler igjen."
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingre på høyre side av videoen for å hoppe til neste kapittel, eller på venstre side for å gå tilbake til starten av gjeldende kapittel. I de første 3 sekundene av et kapittel går venstre side i stedet til forrige kapittel, så når du gjentar det, går du bakover gjennom kapitlene."
     Auto Select Dubs: Når originallyden i en video er på et språk du ikke kan lese, spilles dubbingen på et språk du kan lese, hvis den finnes. Du kan lese appspråket, innholdsspråket og språkene som er lagt til under «Oversettelse». Du kan fortsatt velge et annet lydspor i spilleren.
   Download Settings:
@@ -3055,6 +3079,8 @@ Tooltips:
     Bandwidth Limit: Begrenser den samlede overføringshastigheten til køen ved å fordele grensen mellom samtidige jobber. Skriv inn 0 for ingen grense.
     Remove Listened Episodes: Sletter nedlastingen av en RSS- eller podkastepisode når den regnes som sett, når du når grensen for sett eller markerer den som sett. En episode som spilles av, slettes når du forlater den. Andre nedlastinger blir værende.
     Remove Listened Episodes To Trash: Flytter nedlastingen av en RSS- eller podkastepisode til papirkurven når den regnes som sett, når du når grensen for sett eller markerer den som sett. En episode som spilles av, flyttes når du forlater den. Andre nedlastinger blir værende.
+    Remove Watched Videos: Sletter nedlastingen av en video, eller av et spor eller en strøm fra et annet nettsted, når den regnes som sett, når du når grensen for sett eller markerer den som sett. En video som spilles av, slettes når du forlater den. Nedlastinger av spillelister, deler av videoer og RSS-episoder blir værende.
+    Remove Watched Videos To Trash: Flytter nedlastingen av en video, eller av et spor eller en strøm fra et annet nettsted, til papirkurven når den regnes som sett, når du når grensen for sett eller markerer den som sett. En video som spilles av, flyttes når du forlater den. Nedlastinger av spillelister, deler av videoer og RSS-episoder blir værende.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan enten bruke yt-dlp som er installert på systemet, eller laste ned og administrere sin egen kopi av yt-dlp, som lagres i mappen for brukerdata.
     yt-dlp Channel: Velg hvilken utgivelseskanal for yt-dlp OpenTubeX skal laste ned og administrere. Stabil anbefales for de fleste brukere.
@@ -3114,6 +3140,7 @@ Tooltips:
     Notify About Inactive Channels: "Varsler deg når abonnerte kanaler og strømmer ikke publiserer noe på så lang tid. Kanaler-siden kan sortere dem etter siste opplasting."
   Theme Settings:
     TV Layout: Viser store rader med videoer som du beveger deg gjennom med en fjernkontroll, åpner sider fra en stolpe på siden og spiller av videoer på hele skjermen. Android TV og Google TV starter med dette slått på.
+    TV Screen Margin: "Holder grensesnittet unna kantene av skjermen, som mange TV-er skjærer bort. Slå det av hvis TV-en din viser hele bildet."
     Toggle Playback With Tab Icon: Et klikk på ikonet til en fane med en video som spilles av eller er satt på pause, setter den på pause eller gjenopptar den uten å bytte til fanen.
     Switch Tabs on Mouse Release: "Et klikk på en fane bytter til den når du slipper museknappen i stedet for når du trykker den ned, så det å dra en fane for å flytte den bytter ikke til den."
     Only Show Important Notifications: Skjuler varsler i appen som bare bekrefter en handling eller melder en status, inkludert de som tilbyr Angre. Feil, advarsler, påminnelser du har satt opp, og varsler som ber deg ta et valg, som oppdateringsforespørsler, vises fortsatt. Fremdrift for bakgrunnsoperasjoner, som oppdatering av abonnementer, vises i den globale fremdriftslinjen i stedet for som et varsel. Systemvarsler påvirkes ikke.
@@ -3382,6 +3409,7 @@ Downloads:
   Waiting for Charging: "Venter på en lader"
   Remove File Failed: Kunne ikke fjerne den nedlastede filen.
   Removed Listened Episode: Nedlastingen av «{title}» ble fjernet etter at du lyttet til den
+  Removed Watched Video: Nedlastingen av «{title}» ble fjernet etter at du så den
 Channels:
   Load More Channels: "Last inn flere kanaler"
   Activity: Aktivitet
@@ -3956,6 +3984,8 @@ Twitch Chat:
   Sends As: "Sendes:"
   Translation Preview Hint: "Meldingene dine sendes på dette språket."
   Translation Failed: "Meldingen din ble ikke sendt fordi den ikke kunne oversettes: {error}"
+  Edit Translation: "Rediger oversettelsen"
+  Edited Translation Hint: "Den redigerte oversettelsen din sendes som den er."
   Translation Preview Hint YouTube: "Send oversetter meldingen din med YouTube og viser den her. Trykk på Send igjen for å sende den."
 Emote Picker:
   Emotes: Emotes

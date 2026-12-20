@@ -4,14 +4,17 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.CookieManager;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
+import androidx.lifecycle.Lifecycle;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.platform.app.InstrumentationRegistry;
 import java.lang.reflect.Field;
 import java.util.Collections;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -90,6 +93,67 @@ public class YouTubeSessionActivityTest {
                     assertFalse("A redirect must not leave export pending", field("saving").getBoolean(activity));
                 } catch (Exception error) { throw new AssertionError(error); }
             });
+        }
+    }
+
+    /**
+     * The sign-in stays out of the store where BotGuard runs on youtube.com,
+     * and ends with the browser, like a private window.
+     */
+    @Test public void signInStaysOutOfSharedCookiesAndEndsWithTheBrowser() {
+        String youtube = "https://www.youtube.com";
+        AtomicReference<CookieManager> session = new AtomicReference<>();
+        try (ActivityScenario<YouTubeSessionActivity> scenario = launch()) {
+            scenario.onActivity(activity -> {
+                try {
+                    ((WebView) field("browser").get(activity)).stopLoading();
+                    CookieManager cookies = (CookieManager) field("cookies").get(activity);
+                    session.set(cookies);
+                    cookies.setCookie(youtube, "SID=signed-in; Secure; Path=/; Max-Age=3600");
+                    cookies.flush();
+                    assertTrue(String.valueOf(cookies.getCookie(youtube)).contains("SID=signed-in"));
+                    if (YouTubeSessionProfile.isSupported()) {
+                        assertNotSame(CookieManager.getInstance(), cookies);
+                        assertFalse("BotGuard's store must not see the sign-in",
+                            String.valueOf(CookieManager.getInstance().getCookie(youtube)).contains("SID=signed-in"));
+                    }
+                } catch (Exception error) { throw new AssertionError(error); }
+            });
+            scenario.onActivity(android.app.Activity::finish);
+            awaitDestroyed(scenario);
+        }
+        // Removing cookies finishes asynchronously
+        long deadline = System.currentTimeMillis() + 10_000;
+        AtomicReference<String> remaining = new AtomicReference<>();
+        do {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> remaining.set(session.get().getCookie(youtube)));
+            if (!String.valueOf(remaining.get()).contains("SID=signed-in")) break;
+            android.os.SystemClock.sleep(100);
+        } while (System.currentTimeMillis() < deadline);
+        assertFalse("The sign-in must not outlive the session browser", String.valueOf(remaining.get()).contains("SID=signed-in"));
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> assertFalse("BotGuard's store must not keep the sign-in",
+            String.valueOf(CookieManager.getInstance().getCookie(youtube)).contains("SID=signed-in")));
+        // A cleanup that hasn't landed yet when the browser opens again
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            session.get().setCookie(youtube, "SID=signed-in; Secure; Path=/; Max-Age=3600");
+            session.get().flush();
+        });
+        try (ActivityScenario<YouTubeSessionActivity> scenario = launch()) {
+            scenario.onActivity(activity -> {
+                try {
+                    CookieManager cookies = (CookieManager) field("cookies").get(activity);
+                    assertFalse("A new session must start signed out",
+                        String.valueOf(cookies.getCookie(youtube)).contains("SID=signed-in"));
+                } catch (Exception error) { throw new AssertionError(error); }
+            });
+        }
+    }
+
+    private static void awaitDestroyed(ActivityScenario<?> scenario) {
+        long deadline = System.currentTimeMillis() + 10_000;
+        while (scenario.getState() != Lifecycle.State.DESTROYED) {
+            if (System.currentTimeMillis() > deadline) throw new AssertionError("The session browser did not close");
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
         }
     }
 }

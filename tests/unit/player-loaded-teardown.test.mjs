@@ -115,6 +115,7 @@ test('a caption the user picks while the tracks load is not replaced by the rest
   // A format switch restores the caption that was on before it
   Object.assign(load.context, {
     restoreCaptionIndex: 0,
+    captionTranslationSelectionGeneration: 0,
     initialCaption: null,
     lastSelectedCaptionTrack: null,
     findMatchingTextTrack: () => null,

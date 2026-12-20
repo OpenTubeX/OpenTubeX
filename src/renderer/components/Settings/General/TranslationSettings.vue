@@ -60,13 +60,22 @@
           </ul>
         </template>
       </FtSettingsRow>
-      <FtSettingSwitchRow
+      <FtSettingsRow
         v-if="translationService === 'device'"
-        setting="autoDownloadTranslationModels"
-        :title="t('Settings.General Settings.Comment Translation.Download Models Automatically')"
-        :description="t('Settings.General Settings.Comment Translation.Download Models Automatically Description')"
+        :title="t('Settings.General Settings.Comment Translation.Download Models')"
+        :description="t('Settings.General Settings.Comment Translation.Download Models Description')"
         :icon="['fas', 'download']"
-      />
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Comment Translation.Download Models')"
+          :value="modelDownloads"
+          setting-key="translationModelDownloads"
+          :select-names="modelDownloadNames"
+          :select-values="MODEL_DOWNLOAD_VALUES"
+          @change="modelDownloads = $event"
+        />
+      </FtSettingsRow>
       <FtSettingsRow
         v-if="!SUPPORTS_LOCAL_API || translationService === 'device' || storedModels.length > 0"
         :description="storedModels.length > 0 && translationService === 'device' ? t('Settings.General Settings.Comment Translation.Keep Loaded Description') : ''"
@@ -220,7 +229,6 @@ import { useI18n } from 'vue-i18n'
 import FtLoader from '../../FtLoader/FtLoader.vue'
 import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
-import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 
@@ -335,6 +343,14 @@ const selectedLanguages = computed(() => ignoredLanguages.value
   .sort((a, b) => languageCollator.value.compare(a.name, b.name)))
 
 const translationService = useSetting('translationService')
+
+const MODEL_DOWNLOAD_VALUES = ['always', 'manual', 'ask']
+const modelDownloads = useSetting('translationModelDownloads')
+const modelDownloadNames = computed(() => [
+  t('Settings.General Settings.Comment Translation.Download Model Modes.Always'),
+  t('Settings.General Settings.Comment Translation.Download Model Modes.Manual'),
+  t('Settings.General Settings.Comment Translation.Download Model Modes.Ask'),
+])
 const deviceDescription = computed(() => t('Settings.General Settings.Comment Translation.Device Description', { host: DOWNLOAD_HOST }))
 
 /** @type {import('vue').ShallowRef<import('../../../helpers/translation/modelStorage').StoredModel[]>} */

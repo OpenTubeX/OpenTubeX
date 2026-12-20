@@ -107,6 +107,7 @@ import {
   normalizeAppFont,
   SYSTEM_APP_FONT
 } from '../../../helpers/appFont'
+import { ensureAllBundledAppFontsLoaded } from '../../../helpers/appFontLoader'
 import { isLinuxWayland, updatesDesktopEntryIcon } from '../../../helpers/platform'
 
 const { locale, t } = useI18n()
@@ -152,6 +153,7 @@ const fontGroups = computed(() => fontValues.value.map((font, index) =>
   index < bundledFonts.length ? 'bundled' : 'system'))
 
 async function loadSystemFonts() {
+  ensureAllBundledAppFontsLoaded()
   if (IS_CAPACITOR || systemFontsPromise !== null) return
 
   const fontRequest = process.env.IS_ELECTRON

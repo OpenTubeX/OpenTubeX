@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: הסתרת ערוצים שנרשמת אליהם
   Hide subscribed channels description: מסתיר סרטונים מערוצים שנרשמת אליהם, כדי שלערוצים חדשים יהיה יותר מקום.
 Subscriptions:
+  No Subscriptions: "אין עדיין מינויים"
+  No Subscriptions Description: "אפשר לייבא את המינויים מאפליקציה אחרת או מגיבוי, או לחפש ערוץ ולהירשם אליו."
+  Find Channels: "חיפוש ערוצים"
   Refresh Cancel Failed: "לא ניתן היה לבטל את הרענון. נסה שוב."
   Channel Errors:
     Summary: "לא ניתן היה לרענן ערוץ אחד. | לא ניתן היה לרענן {count} ערוצים. | לא ניתן היה לרענן {count} ערוצים."
@@ -427,6 +430,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: פלייליסטים של YouTube מקבלים רק סרטונים מ-YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} הוא פלייליסט של YouTube, שמקבל רק סרטונים מ-YouTube"
 History:
+  Empty Description: "סרטונים שצפית בהם יופיעו כאן."
+  History Off: "היסטוריית הצפייה כבויה"
+  History Off Description: "כל עוד היא כבויה, סרטונים שצפית בהם לא נשמרים."
+  Turn On History: "הפעלת היסטוריית הצפייה"
   From Date: 'מתאריך'
   To Date: 'עד תאריך'
   Channel Filter: 'ערוץ'
@@ -757,8 +764,12 @@ Settings:
       Keep Language Model Loaded: "השארת מודל השפה מ־{source} ל־{target} טעון"
       Keep Loaded Description: "מודלים מוצמדים נטענים כשהאפליקציה מופעלת ונשארים בזיכרון, כך שהתרגומים שלהם מתחילים מיד."
       Language Download Failed: "לא ניתן היה להוריד את מודלי השפה של {language}"
-      Download Models Automatically: "הורדה אוטומטית של מודלי שפה"
-      Download Models Automatically Description: "כשהאפשרות כבויה, תרגומים שואלים לפני הורדה, ומודלים שהורדו לא מתעדכנים."
+      Download Models: "הורדת מודלי שפה"
+      Download Models Description: "„בתרגום ידני” מוריד רק עבור תרגומים שמפעילים ידנית, ואילו תרגומים אוטומטיים משתמשים במודלים שהורדו. „לשאול קודם” גם מונע עדכון של מודלים שהורדו."
+      Download Model Modes:
+        Always: "אוטומטית"
+        Manual: "בתרגום ידני"
+        Ask: "לשאול קודם"
     Avoid translation:
       Avoid translation: העדפת טקסט סרטון ללא תרגום
       Disabled: מושבת
@@ -824,6 +835,9 @@ Settings:
     Auto Load Comments:
       Label: טעינת תגובות אוטומטית
       Tooltip: טעינת תגובות בעת פתיחת הדף וטעינת תגובות נוספות בזמן הגלילה.
+    Autoplay Comment Animations:
+      Label: הפעלה אוטומטית של GIF בתגובות
+      Tooltip: הפעלת תמונות מונפשות בתגובות ובתשובות בלי לרחף מעליהן. „הפחתת תנועה” משאירה אותן סטטיות.
     Haptic Feedback: משוב רטט
     Ignore System Haptics Setting: התעלמות מהגדרת המשוב הרטט של המערכת
     Share Menu Playlist: רשימת נגינה לסרטונים ששותפו
@@ -855,6 +869,7 @@ Settings:
     Engine Limit: אפשר להוסיף עד {count} מנועי חיפוש מותאמים אישית.
   Theme Settings:
     TV Layout: פריסת טלוויזיה
+    TV Screen Margin: "שוליים במסך"
     Toggle Playback With Tab Icon: הפעלה והשהיה באמצעות סמל הכרטיסייה
     Switch Tabs on Mouse Release: "מעבר בין כרטיסיות בעת שחרור לחצן העכבר"
     Show New Tab Button Next to Tabs: הצגת כפתור כרטיסייה חדשה ליד הכרטיסיות
@@ -1065,6 +1080,8 @@ Settings:
       Dim Only: "הכהיה בלבד"
     Click Scrollbar Track to Scroll: "גלילה בלחיצה על פס הגלילה"
   Player Settings:
+    Expanded Ambient Mode: "מצב אווירה מורחב"
+    Ambient Mode Strength: "עוצמת מצב האווירה"
     Navigation Keys Follow Focus: "מקשי הניווט עוקבים אחר המיקוד"
     Video Volume Interval: "צעדי עוצמת שמע"
     Rewind on Resume: "הרצה לאחור בעת המשך"
@@ -1252,6 +1269,7 @@ Settings:
     Timestamp Notes:
       Enable: "הפעלת הערות עם חותמת זמן"
       Show Notes: 'הצגת הערות'
+    Double-Tap the Sides to Skip: "הקשה כפולה בצדי הסרטון לדילוג"
     Double-Tap With Two Fingers to Skip Chapters: "הקשה כפולה בשתי אצבעות לדילוג בין פרקים"
     Player Controls:
       Audio: שמע
@@ -1360,6 +1378,7 @@ Settings:
       On Unmetered Networks: ברשתות ללא הגבלת נתונים
       While Charging: בזמן טעינה
     Remove Listened Episodes: הסרת הורדות של פרקים לאחר האזנה
+    Remove Watched Videos: הסרת הורדות של סרטונים לאחר צפייה
   Thumbnail Saving:
     Thumbnail Saving: תמונות ממוזערות
     Enable: הפעלת שמירת תמונות ממוזערות
@@ -2141,6 +2160,7 @@ Settings:
       Font Size: "גודל טקסט, טקסט גדול, טקסט קטן, גופן"
       UI Scale: "זום, הגדלה, הקטנה, גודל, קנה מידה"
       TV Layout: "טלוויזיה, שלט רחוק, ספה"
+      TV Screen Margin: "overscan, קצוות, שוליים, חתוך, רווח"
     Parental Control Settings:
       Show Family Friendly Only: "ילדים, משפחה, בקרת הורים, בטיחות ילדים"
     General Settings:
@@ -2394,6 +2414,8 @@ Video:
     Load Error: לא ניתן לטעון את התמלול.
     Empty: התמלול הזה אינו מכיל טקסט.
     No Results: אין בתמלול קטעים שתואמים לחיפוש.
+    Not Translated: "תרגום התמלול הזה דורש הורדה של מודל שפה."
+    Translate: "תרגום"
   Retry With Built-in Extraction: ניסיון חוזר עם החילוץ המובנה
   Retry With yt-dlp Extraction: ניסיון חוזר עם חילוץ באמצעות yt-dlp
   Reloading video after streaming URL error: הסרטון נטען מחדש לאחר שגיאה בכתובת ההזרמה
@@ -3067,6 +3089,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: נתיב לקובץ סקריפט שיופעל כשמזוהה חסימה של כתובת IP. OpenTubeX ממתין לסיום הסקריפט ואז טוען מחדש את הסרטון. אם החלופה מופעלת, הסקריפט יופעל רק אם גם החלופה נכשלת.
   Player Settings:
+    Expanded Ambient Mode: "פורש את הזוהר על פני כל החלון ומאפשר לו להיראות דרך הניווט והכרטיסים שסביב הנגן."
     Navigation Keys Follow Focus: "מקשי הניווט, כמו מקשי החיצים, שולטים בנגן עד שלוחצים מחוץ לו, למשל בתגובות. לאחר מכן הם גוללים את הדף עד שלוחצים שוב על הנגן."
     Video Volume Interval: "בכמה עוצמת השמע עולה או יורדת בכל פעם שלוחצים על מקש החץ למעלה או למטה או גוללים כדי לשנות אותה."
     Rewind on Resume: "חוזר אחורה במספר שניות זה כשממשיכים סרטון מושהה, כדי שתוכלו לראות שוב את הרגעים האחרונים. הגדירו ל־0 כדי לכבות."
@@ -3100,6 +3123,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "הצגת שורת המצב רק בהחלקה מקצה המסך, והסתרתה שוב לאחר רגע. הקשה על הנגן כבר לא מציגה אותה."
     Ask Before Preloading Large Playlists: "מבקש אישור לפני טעינה מראש של כל הסרטונים בפלייליסט עם יותר מ־{count} סרטונים."
     Enable Timestamp Notes: "מוסיף לנגן כפתור שמשהה את הסרטון ופותח הערה עם קישור לרגע הנוכחי, וכן כפתור הוספת סימון ששומר את הרגע בלי להשהות, כדי שתוכלו להוסיף הערה מאוחר יותר. לשניהם יש גם קיצורי מקלדת. דף ההערות אוסף את ההערות שלכם לפי סרטון, ושם אפשר לערוך אותן, להעתיק אותן כ־Markdown, לשמור אותן בקובץ או, במחשב, להוסיף אותן ל־Obsidian."
+    Double-Tap the Sides to Skip: "הקישו הקשה כפולה בצד הימני של הסרטון כדי לקפוץ קדימה או בצד השמאלי כדי לחזור אחורה, לפי משך הקפיצה / החזרה. כל הקשה נוספת באותו צד מדלגת שוב."
     Double-Tap With Two Fingers to Skip Chapters: "הקישו פעמיים בשתי אצבעות על הצד הימני של הסרטון כדי לדלג לפרק הבא, או על הצד השמאלי כדי לחזור לתחילת הפרק הנוכחי. ב-3 השניות הראשונות של פרק, הצד השמאלי מעביר במקום זאת לפרק הקודם, כך שחזרה על הפעולה מחזירה אתכם אחורה פרק אחר פרק."
     Auto Select Dubs: כשהשמע המקורי של סרטון הוא בשפה שאין ביכולתך לקרוא, יושמע הדיבוב שלו בשפה שביכולתך לקרוא, אם יש כזה. השפות שביכולתך לקרוא הן שפת היישום, שפת התוכן והשפות שנוספו תחת „תרגום”. עדיין אפשר לבחור מסלול שמע אחר בנגן.
   Download Settings:
@@ -3109,6 +3133,8 @@ Tooltips:
     Bandwidth Limit: מגביל את קצב ההעברה הכולל של התור ומחלק את המכסה בין משימות מקבילות. הזינו 0 ללא הגבלה.
     Remove Listened Episodes: מוחק את ההורדה של פרק RSS או פודקאסט ברגע שהוא נחשב כנצפה, כשמגיעים לסף הצפייה או מסמנים אותו כנצפה. פרק שמתנגן נמחק כשעוזבים אותו. הורדות אחרות נשארות.
     Remove Listened Episodes To Trash: מעביר את ההורדה של פרק RSS או פודקאסט לאשפה ברגע שהוא נחשב כנצפה, כשמגיעים לסף הצפייה או מסמנים אותו כנצפה. פרק שמתנגן מועבר כשעוזבים אותו. הורדות אחרות נשארות.
+    Remove Watched Videos: מוחק את ההורדה של סרטון, או של רצועה או שידור מאתר אחר, ברגע שהוא נחשב כנצפה, כשמגיעים לסף הצפייה או מסמנים אותו כנצפה. סרטון שמתנגן נמחק כשעוזבים אותו. הורדות של פלייליסטים, חלקים מסרטונים ופרקי RSS נשארים.
+    Remove Watched Videos To Trash: מעביר את ההורדה של סרטון, או של רצועה או שידור מאתר אחר, לאשפה ברגע שהוא נחשב כנצפה, כשמגיעים לסף הצפייה או מסמנים אותו כנצפה. סרטון שמתנגן מועבר כשעוזבים אותו. הורדות של פלייליסטים, חלקים מסרטונים ופרקי RSS נשארים.
   External Software Settings:
     yt-dlp Source: OpenTubeX יכולה להשתמש ב-yt-dlp המותקן במערכת, או להוריד ולנהל עותק משלה בתיקיית נתוני המשתמש.
     yt-dlp Channel: בחרו איזה ערוץ הפצה של yt-dlp יורד וינוהל בידי OpenTubeX. הערוץ היציב מומלץ לרוב המשתמשים.
@@ -3168,6 +3194,7 @@ Tooltips:
     Notify About Inactive Channels: "שולח התראה כאשר ערוצים שנרשמת אליהם ופידים לא מפרסמים דבר במשך זמן כזה. אפשר למיין אותם בדף הערוצים לפי העלאה אחרונה."
   Theme Settings:
     TV Layout: מציגה שורות גדולות של סרטונים שבהן נעים עם השלט, פותחת עמודים מסרגל בצד ומפעילה סרטונים על כל המסך. ב־Android TV וב־Google TV האפשרות פעילה מההתחלה.
+    TV Screen Margin: "מרחיק את הממשק מקצוות המסך, שמכשירי טלוויזיה רבים חותכים. כבו זאת אם הטלוויזיה שלכם מציגה את התמונה כולה."
     Toggle Playback With Tab Icon: לחיצה על הסמל של כרטיסייה עם סרטון שמתנגן או מושהה משהה אותו או ממשיכה אותו בלי לעבור לכרטיסייה זו.
     Switch Tabs on Mouse Release: "לחיצה על כרטיסייה עוברת אליה כשמשחררים את לחצן העכבר ולא כשלוחצים עליו, כך שגרירת כרטיסייה כדי להזיז אותה לא עוברת אליה."
     Only Show Important Notifications: מסתיר התראות בתוך היישום שרק מאשרות פעולה או מדווחות על מצב, כולל כאלה שמציעות הסגה. שגיאות, אזהרות, תזכורות שהגדרת והתראות שמבקשות ממך להחליט, כמו הצעות לעדכון, ממשיכות להופיע. התקדמות פעולות ברקע, כמו רענון המינויים, מוצגת בסרגל ההתקדמות הכללי במקום כהתראה. התראות המערכת אינן מושפעות.
@@ -3440,6 +3467,7 @@ Downloads:
   Waiting for Charging: "ממתין למטען"
   Remove File Failed: לא ניתן להסיר את הקובץ שהורד.
   Removed Listened Episode: ההורדה של "{title}" הוסרה לאחר שהאזנת לו
+  Removed Watched Video: ההורדה של "{title}" הוסרה לאחר שצפית בו
 Channels:
   Load More Channels: "טעינת ערוצים נוספים"
   Activity: פעילות
@@ -4016,6 +4044,8 @@ Twitch Chat:
   Sends As: "יישלח:"
   Translation Preview Hint: "ההודעות שלך נשלחות בשפה הזו."
   Translation Failed: "ההודעה שלך לא נשלחה כי לא ניתן היה לתרגם אותה: {error}"
+  Edit Translation: "עריכת התרגום"
+  Edited Translation Hint: "התרגום הערוך שלך נשלח כפי שהוא."
   Translation Preview Hint YouTube: "שליחה מתרגמת את ההודעה שלך באמצעות YouTube ומציגה אותה כאן. יש ללחוץ שוב על שליחה כדי לשלוח אותה."
 Emote Picker:
   Emotes: אימוטים

@@ -65,6 +65,17 @@ enum HomeWidgetStore {
         groupContainer?.appendingPathComponent("HomeWidgets", isDirectory: true)
     }
 
+    /// Creates a directory whose files, including later ones, stay out of
+    /// backups. The extensions write to the App Group before the app may have
+    /// opened since an update, so they mark their folders themselves.
+    static func createDirectoryOutsideBackups(_ directory: URL) throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        var url = directory
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try url.setResourceValues(values)
+    }
+
     /// The App Group's container, which the app shares with its extensions.
     static var groupContainer: URL? {
         guard let configured = Bundle.main.object(forInfoDictionaryKey: "OpenTubeXAppGroup") as? String else { return nil }
@@ -150,7 +161,7 @@ enum HomeWidgetStore {
 
     private static func write<Value: Encodable>(_ value: Value, to name: String) throws {
         guard let directory else { return }
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try createDirectoryOutsideBackups(directory)
         try JSONEncoder().encode(value).write(to: directory.appendingPathComponent(name), options: .atomic)
     }
 

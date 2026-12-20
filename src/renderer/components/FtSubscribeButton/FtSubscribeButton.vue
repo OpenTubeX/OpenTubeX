@@ -43,8 +43,8 @@
       <button
         v-if="isNotificationBellEnabled"
         type="button"
-        :title="$t('Channel.Notify about new uploads')"
-        :aria-label="$t('Channel.Notify about new uploads')"
+        :title="subscribeLabels.notifyAboutNewUploads"
+        :aria-label="subscribeLabels.notifyAboutNewUploads"
         :aria-pressed="notificationsEnabled"
         class="notificationBell"
         @click="updateNotifications(!notificationsEnabled)"
@@ -215,7 +215,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { computed, effectScope, nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../FtButton/FtButton.vue'
@@ -227,6 +227,7 @@ import FtSubscriptionGroupEditor from '../FtSubscriptionGroupEditor/FtSubscripti
 import FtSubscriptionPreferences from '../FtSubscriptionPreferences/FtSubscriptionPreferences.vue'
 
 import store from '../../store/index'
+import { sharedSubscribeButtonLabels } from '../../helpers/sharedLabels'
 import { supportsUploadNotifications } from '../../helpers/uploadNotifications'
 
 import { showToast } from '../../helpers/utils'
@@ -240,7 +241,7 @@ import { getFirstCharacter } from '../../helpers/strings'
 import { translateProfileName } from '../../helpers/profileSwitching'
 import { placePopup, snapToDevicePixels, trackPopupPlacement } from '../../helpers/popupPlacement'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
-import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { PHONE_LAYOUT_QUERY } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import {
@@ -254,6 +255,7 @@ import { isRendered } from '../../helpers/rendered'
 import { getViewportWidth } from '../../helpers/viewport'
 
 const { locale, t } = useI18n()
+const subscribeLabels = sharedSubscribeButtonLabels
 
 const props = defineProps({
   channelId: {
@@ -336,14 +338,18 @@ const activeProfile = computed(() => {
 /** @type {import('vue').ShallowRef<Set<string>>} */
 const subscribedProfileIdsAtOpen = shallowRef(new Set())
 
-const profileDisplayList = computed(() => [
-  profileList.value[0],
-  ...(activeProfile.value._id !== rootProfileId.value ? [activeProfile.value] : []),
-  ...profileList.value.filter((profile, i) => i !== 0 && !isActiveProfile(profile) && subscribedProfileIdsAtOpen.value.has(profile._id)),
-  ...profileList.value.filter((profile, i) => i !== 0 && !isActiveProfile(profile) && !subscribedProfileIdsAtOpen.value.has(profile._id))
-])
+const profileDisplayList = computed(() => {
+  if (!isProfileDropdownOpen.value) return []
+  return [
+    profileList.value[0],
+    ...(activeProfile.value._id !== rootProfileId.value ? [activeProfile.value] : []),
+    ...profileList.value.filter((profile, i) => i !== 0 && !isActiveProfile(profile) && subscribedProfileIdsAtOpen.value.has(profile._id)),
+    ...profileList.value.filter((profile, i) => i !== 0 && !isActiveProfile(profile) && !subscribedProfileIdsAtOpen.value.has(profile._id))
+  ]
+})
 
 const profileInitials = computed(() => {
+  if (!isProfileDropdownOpen.value && otherSubscribedProfiles.value.length === 0) return {}
   const locale_ = locale.value
 
   return profileList.value.reduce((accumulator, profile) => {
@@ -361,7 +367,7 @@ const hideChannelSubscriptions = computed(() => {
 })
 
 const subscribedText = computed(() => {
-  let subscribedValue = (isSubscribed.value ? t('Channel.Unsubscribe') : t('Channel.Subscribe'))
+  let subscribedValue = isSubscribed.value ? subscribeLabels.value.unsubscribe : subscribeLabels.value.subscribe
   if (props.subscriptionCountText !== '' && !hideChannelSubscriptions.value) {
     subscribedValue += ' ' + props.subscriptionCountText
   }
@@ -431,22 +437,30 @@ const isProfileDropdownOpen = ref(false)
 const profileDropdownTarget = shallowRef(document.body)
 const buttonList = useTemplateRef('buttonList')
 const profileDropdown = useTemplateRef('profileDropdown')
-const phoneLayout = usePhoneLayout()
 // Whether the open options use the phone bottom sheet instead of the dropdown
 const profileSheet = ref(false)
 const profileSheetOpen = ref(false)
-useAnchoredViewportBounds(buttonList, profileDropdown, computed(() => isProfileDropdownOpen.value && !profileSheet.value))
 const preferencesScroller = useTemplateRef('preferencesScroller')
 const preferencesContent = useTemplateRef('preferencesContent')
 const profileDropdownScroller = useTemplateRef('profileDropdownScroller')
 const profileListContent = useTemplateRef('profileListContent')
-// Both sections shrink in short windows; hiding or removing rows shortens them.
-useScrollClamp(preferencesScroller, preferencesContent)
-useScrollClamp(profileDropdownScroller, profileListContent)
 const profileDropdownStyle = ref({ left: '8px', top: '8px' })
 const profileDropdownAnchoredLeftEdge = ref(false)
 const isProfileDropdownPositioned = ref(false)
 const profileDropdownOpensAbove = ref(false)
+/** @type {import('vue').EffectScope | null} */
+let dropdownTrackingScope = null
+
+function ensureDropdownTracking() {
+  if (dropdownTrackingScope !== null) return
+  dropdownTrackingScope = effectScope()
+  dropdownTrackingScope.run(() => {
+    useAnchoredViewportBounds(buttonList, profileDropdown, computed(() => isProfileDropdownOpen.value && !profileSheet.value))
+    // Both sections shrink in short windows; hiding or removing rows shortens them.
+    useScrollClamp(preferencesScroller, preferencesContent)
+    useScrollClamp(profileDropdownScroller, profileListContent)
+  })
+}
 /** @type {import('vue').ShallowRef<Profile | null>} */
 const showUnsubscribePopupForProfile = shallowRef(null)
 const profileSheetRef = useTemplateRef('profileSheetRef')
@@ -487,6 +501,7 @@ watch(isProfileDropdownOpen, async (open) => {
   removeProfileDropdownPositionTracking()
   if (!open) return
 
+  ensureDropdownTracking()
   await nextTick()
   if (generation !== profileListObservationGeneration ||
     !isProfileDropdownOpen.value || profileDropdown.value === null) return
@@ -530,19 +545,19 @@ const activeChannelSettings = computed(() => (
   optimisticChannelSettings.value ?? storedChannelSettings.value
 ))
 const notificationsEnabled = computed(() => hasSubscriptionNotifications(activeChannelSettings.value))
-const feedTypeStates = computed(() => Object.fromEntries(
-  feedTypes.value.map(({ id }) => [id, isFeedTypeChecked(id)])
-))
+const feedTypeStates = computed(() => isProfileDropdownOpen.value
+  ? Object.fromEntries(feedTypes.value.map(({ id }) => [id, isFeedTypeChecked(id)]))
+  : {})
 // Outlives the popover, so reopening it keeps the last stepper count.
 const dailyVideoLimitDraft = ref()
 // The group stays while the bell is off, so its chips can turn notifications back on.
-const notificationFeedTypeStates = computed(() => Object.fromEntries(
-  feedTypes.value.map(({ id }) => [id, isFeedTypeChecked(id, 'notificationFeedTypes')])
-))
+const notificationFeedTypeStates = computed(() => isProfileDropdownOpen.value
+  ? Object.fromEntries(feedTypes.value.map(({ id }) => [id, isFeedTypeChecked(id, 'notificationFeedTypes')]))
+  : {})
 let channelSettingsUpdateSequence = 0
 let channelSettingsUpdateQueue = Promise.resolve()
 
-const subscriptionOptionsTitle = computed(() => t('Channel.Subscription settings'))
+const subscriptionOptionsTitle = computed(() => subscribeLabels.value.subscriptionSettings)
 
 const justToggled = ref(false)
 let justToggledTimeoutId = null
@@ -578,6 +593,8 @@ onBeforeUnmount(() => {
   clearTimeout(justToggledTimeoutId)
   profileListObservationGeneration += 1
   removeProfileDropdownPositionTracking()
+  dropdownTrackingScope?.stop()
+  dropdownTrackingScope = null
 })
 
 async function positionProfileDropdown() {
@@ -699,7 +716,7 @@ function toggleProfileDropdown() {
     closeProfileDropdown()
   } else {
     subscribedProfileIdsAtOpen.value = new Set(profileList.value.filter(isProfileSubscribed).map(profile => profile._id))
-    profileSheet.value = phoneLayout.value
+    profileSheet.value = window.matchMedia(PHONE_LAYOUT_QUERY).matches
     profileSheetOpen.value = true
     profileSheetTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
     profileDropdownTarget.value = subscribeButton.value?.closest(':fullscreen') ?? document.body

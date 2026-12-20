@@ -211,8 +211,15 @@
           tone="neutral"
           :icon="['fas', 'users']"
           :message="emptyMessage"
-          :description="selectedPlatform !== 'youtube' ? emptyDescription : ''"
-        />
+          :description="emptyDescription"
+        >
+          <FtButton
+            v-if="showsSubscriptionImport"
+            :label="t('Settings.Data Settings.Import Subscriptions')"
+            :icon="['fas', 'import']"
+            @click="openSubscriptionImport"
+          />
+        </FtStatusMessage>
         <FtStatusMessage
           v-else-if="inactiveFor > 0 && activityFilteredChannels.length === 0"
           class="emptyState"
@@ -237,7 +244,7 @@
             :role="selectedPlatform === 'youtube' && hasSubscriptionGroups ? 'tabpanel' : null"
           >
             <div
-              v-for="entry in displayedChannels"
+              v-for="(entry, index) in displayedChannels"
               :key="entry.key"
               class="channel"
               :class="{ reorderable: canReorder, draggedChannel: draggedChannel?.videoId === entry.key, selected: selectedIds.has(entry.key) }"
@@ -272,12 +279,13 @@
                 @update:model-value="toggleSelection(entry.key, selectsRange)"
               />
               <component
-                :is="enableChannelLinks && entry.route ? 'router-link' : 'span'"
+                :is="enableChannelLinks && entry.route ? 'a' : 'span'"
                 tabindex="-1"
                 class="thumbnailContainer"
                 :draggable="canReorder ? 'false' : null"
-                :to="entry.route"
+                :href="enableChannelLinks && entry.route ? routeToHashHref(entry.route) : null"
                 :data-tab-title="entry.name"
+                @click="enableChannelLinks && entry.route && navigateChannelEntry($event, entry.route)"
               >
                 <FtRetryImage
                   v-if="entry.thumbnail !== null && !failedThumbnailUrls.has(entry.thumbnail)"
@@ -298,7 +306,7 @@
               </component>
               <div class="channelText">
                 <component
-                  :is="enableChannelLinks && entry.route ? 'router-link' : 'span'"
+                  :is="enableChannelLinks && entry.route ? 'a' : 'span'"
                   class="channelName"
                   :tabindex="enableChannelLinks && entry.route ? null : -1"
                   :role="enableChannelLinks && entry.route ? null : 'group'"
@@ -306,8 +314,9 @@
                   dir="auto"
                   :title="entry.name"
                   :draggable="canReorder ? 'false' : null"
-                  :to="entry.route"
+                  :href="enableChannelLinks && entry.route ? routeToHashHref(entry.route) : null"
                   :data-tab-title="entry.name"
+                  @click="enableChannelLinks && entry.route && navigateChannelEntry($event, entry.route)"
                 >
                   {{ entry.name }}
                 </component>
@@ -403,28 +412,30 @@
                 v-if="!hideUnsubscribeButton"
                 class="unsubscribeContainer"
               >
-                <ft-subscribe-button
-                  v-if="entry.platform === 'youtube'"
-                  :channel-id="entry.channel.id"
-                  :channel-name="entry.channel.name"
-                  :channel-thumbnail="entry.channel.thumbnail"
-                  :channel-handle="entry.channel.handle"
-                  :open-dropdown-on-subscribe="false"
-                />
-                <!-- Like channels on other platforms, a feed stops being followed from its button -->
-                <FtButton
-                  v-else-if="entry.platform === 'rss'"
-                  :label="t('Subscriptions.Platforms.Following')"
-                  :icon="['fas', 'check']"
-                  theme="primary"
-                  variant="tonal"
-                  @click="removeRssFeeds(new Set([entry.channel.id]), t)"
-                />
-                <PlatformFollowButton
-                  v-else
-                  :platform="entry.platform"
-                  :channel-id="entry.channel.id"
-                />
+                <template v-if="index < INITIAL_ACTION_BUTTON_COUNT || allActionButtonsShown">
+                  <ft-subscribe-button
+                    v-if="entry.platform === 'youtube'"
+                    :channel-id="entry.channel.id"
+                    :channel-name="entry.channel.name"
+                    :channel-thumbnail="entry.channel.thumbnail"
+                    :channel-handle="entry.channel.handle"
+                    :open-dropdown-on-subscribe="false"
+                  />
+                  <!-- Like channels on other platforms, a feed stops being followed from its button -->
+                  <FtButton
+                    v-else-if="entry.platform === 'rss'"
+                    :label="t('Subscriptions.Platforms.Following')"
+                    :icon="['fas', 'check']"
+                    theme="primary"
+                    variant="tonal"
+                    @click="removeRssFeeds(new Set([entry.channel.id]), t)"
+                  />
+                  <PlatformFollowButton
+                    v-else
+                    :platform="entry.platform"
+                    :channel-id="entry.channel.id"
+                  />
+                </template>
               </div>
             </div>
           </component>
@@ -541,6 +552,51 @@ const FtSubscriptionSettingsPrompt = defineAsyncComponent(() => import('../../co
 const route = useRoute()
 const { isTabPresented } = useTabContext()
 const router = useRouter()
+
+/**
+ * Converts a route location into a hash href without instantiating a Vue
+ * RouterLink component and route-table lookup for every channel card.
+ * @param {string | { path?: string, query?: Record<string, unknown> } | null} routeLocation
+ */
+function routeToHashHref(routeLocation) {
+  if (!routeLocation) return null
+  if (typeof routeLocation === 'string') return `#${routeLocation}`
+  const path = routeLocation.path ?? ''
+  const query = routeLocation.query
+  if (!query) return `#${path}`
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(query)) {
+    if (value == null) continue
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (item != null) params.append(key, String(item))
+      }
+    } else {
+      params.set(key, String(value))
+    }
+  }
+  const qs = params.toString()
+  return qs ? `#${path}?${qs}` : `#${path}`
+}
+
+/**
+ * @param {MouseEvent} event
+ * @param {import('vue-router').RouteLocationRaw} routeLocation
+ */
+function navigateChannelEntry(event, routeLocation) {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return
+  }
+  event.preventDefault()
+  router.push(routeLocation)
+}
 const { locale, t } = useI18n()
 
 const re = {
@@ -550,6 +606,20 @@ const re = {
 const ytBaseURL = 'https://yt3.ggpht.com'
 const thumbnailSize = 176
 const channelsPerPage = 50
+// The page shows its first channels' buttons right away and the rest once it
+// has painted, which keeps them out of the frame that opens it.
+const INITIAL_ACTION_BUTTON_COUNT = 20
+const allActionButtonsShown = ref(false)
+let actionButtonsTimer = null
+const actionButtonsFrame = requestAnimationFrame(() => {
+  actionButtonsTimer = setTimeout(() => {
+    allActionButtonsShown.value = true
+  })
+})
+onBeforeUnmount(() => {
+  cancelAnimationFrame(actionButtonsFrame)
+  clearTimeout(actionButtonsTimer)
+})
 const channelsContainer = useTemplateRef('channelsContainer')
 let errorCount = 0
 /** @type {Set<ReturnType<typeof setTimeout>>} */
@@ -1081,6 +1151,9 @@ function formatPlatformNames(names, type) {
 }
 
 const emptyDescription = computed(() => {
+  if (selectedPlatform.value === 'youtube') {
+    return activeProfileSubscriptions.value.length === 0 ? t('Subscriptions.No Subscriptions Description') : ''
+  }
   if (selectedPlatform.value === 'rss') return t('Subscriptions.RSS Feeds.Description', { rssHub: 'RSSHub' })
   if (selectedPlatform.value !== 'all') {
     return t('Subscriptions.Platforms.Platform Description', { platform: selectedPlatformName.value })
@@ -1089,6 +1162,14 @@ const emptyDescription = computed(() => {
     ? t('Subscriptions.Platforms.Platform Description', { platform: formatPlatformNames(enabledPlatforms.value.map(platform => platform.name), 'conjunction') })
     : t('Subscriptions.Platforms.Description')
 })
+
+/** Imports bring YouTube channels, which the all-platforms list includes */
+const showsSubscriptionImport = computed(() => ['youtube', 'all'].includes(selectedPlatform.value) && activeProfileSubscriptions.value.length === 0)
+
+function openSubscriptionImport() {
+  store.commit('setSettingsWindowSection', { section: 'data', tab: 'data' })
+  store.dispatch('showSettingsWindow')
+}
 
 const { page: channelPage, displayedItems: displayedChannels, hasMore: hasMoreChannels, loadMore: loadMoreChannels } = useListPagination(channelList, {
   pageSize: channelsPerPage,

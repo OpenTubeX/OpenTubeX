@@ -393,6 +393,15 @@ export const LEGACY_SETTING_RULES = Object.freeze([
     to: 'aiVideoSummaryMode',
     convert: ({ hideAiVideoSummaries }) => hideAiVideoSummaries === true ? 'hide' : 'collapsed',
   },
+  // A select with a mode that downloads only for translations the user starts replaced the switch.
+  {
+    from: ['autoDownloadTranslationModels'],
+    to: 'translationModelDownloads',
+    renamesId: true,
+    profile: true,
+    byEditTime: true,
+    convert: ({ autoDownloadTranslationModels }) => autoDownloadTranslationModels === false ? 'ask' : 'always',
+  },
   // Pinned Quick Settings and settings excluded from sync follow the IDs of
   // the settings that replaced others.
   {

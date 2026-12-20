@@ -214,6 +214,59 @@ test.describe('download of a section of a video', () => {
   })
 })
 
+test.describe('download of a video removed after watching', () => {
+  test.use({
+    seed: {
+      settings: {
+        enableDownloads: true,
+        videoPlaybackEngine: 'built-in',
+        ytDlpPlaybackEngineDefaultMigration: true,
+        deleteWatchedVideoDownloads: true,
+        // Leaving the page closes the video, which a mini player would otherwise keep open
+        keepPlayingOnNavigation: false,
+      },
+      downloads: [{
+        id: 1,
+        videoId: 'jNQXAC9IVRw',
+        title: 'Offline download',
+        status: 'completed',
+        mode: 'video',
+        destination: mediaPath,
+        destinations: [mediaPath],
+        files: [{ videoId: 'jNQXAC9IVRw', path: mediaPath, extension: 'webm' }],
+      }],
+    },
+  })
+
+  test('removes the download once the video that played it to the end is left', async ({ app, page }) => {
+    // Records the downloads that the cleanup removes, instead of removing them
+    await app.electronApp.evaluate(({ ipcMain }, channel) => {
+      globalThis.removedDownloads = []
+      ipcMain.removeHandler(channel)
+      ipcMain.handle(channel, (_event, id, permanent) => {
+        globalThis.removedDownloads.push([id, permanent])
+        return true
+      })
+    }, IpcChannels.YT_DLP_REMOVE_DOWNLOAD)
+    const removed = () => app.electronApp.evaluate(() => globalThis.removedDownloads)
+    await mockPlayableWatchPage(app, page)
+    await goTo(page, 'downloads')
+    await page.locator('.downloadRow').filter({ hasText: 'Offline download' }).getByRole('button', { name: 'Play download', exact: true }).click()
+    const video = page.locator(`${activeTab} video`)
+    await expect.poll(() => video.evaluate(element => element.currentSrc)).toMatch(/^downloadmedia:\/\/file\/1\//)
+    await playWhenLoaded(video)
+    await video.evaluate(element => { element.currentTime = element.duration - 0.2 })
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getHistoryCacheById.jNQXAC9IVRw?.isWatched)).toBe(true)
+    // The file stays while its page is open
+    expect(await video.evaluate(element => element.currentSrc)).toMatch(/^downloadmedia:\/\/file\/1\//)
+    expect(await removed()).toEqual([])
+
+    await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
+    await expect.poll(removed).toEqual([[1, false]])
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getYtDlpDownloads[1])).toBeUndefined()
+  })
+})
+
 for (const mobile of [false, true]) {
   test.describe(`download watch queue at ${mobile ? 'phone' : 'desktop'} width`, () => {
     const audioPath = path.join(repoRoot, 'e2e/fixtures/media/demo-audio.mp3')
@@ -831,7 +884,7 @@ test.describe('downloaded podcast episode', () => {
       // Without a file to play yet, the episode streams
       await page.evaluate(url => window.ftElectron.tabs.create({ route: '/external-media', query: { url }, makeActive: true }), EPISODE_URL)
       const episodeLocks = state => page.evaluate(([state, name]) => navigator.locks.query()
-        .then(locks => locks[state].filter(lock => lock.name === name).map(lock => lock.mode)), [state, `opentubex-episode:${EPISODE_URL}`])
+        .then(locks => locks[state].filter(lock => lock.name === name).map(lock => lock.mode)), [state, `opentubex-media:${EPISODE_URL}`])
       // The page holds the episode
       await expect.poll(() => episodeLocks('held')).toEqual(['shared'])
       const media = page.locator(`${activeTab} .externalMedia video`).first()
@@ -885,7 +938,7 @@ test.describe('downloaded podcast episode', () => {
       await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
       // The page left the episode, which the cleanup would now remove
       await expect.poll(() => page.evaluate(name => navigator.locks.query()
-        .then(locks => locks.held.some(lock => lock.name === name)), `opentubex-episode:${EPISODE_URL}`)).toBe(false)
+        .then(locks => locks.held.some(lock => lock.name === name)), `opentubex-media:${EPISODE_URL}`)).toBe(false)
       expect(await page.evaluate(() => window.historyWrites)).toEqual([])
       expect(await page.evaluate(url => window.$store.getters.getHistoryCacheById[url]?.isWatched ?? false, EPISODE_URL)).toBe(false)
       expect(await pendingRemovals(page)).toEqual([])

@@ -251,6 +251,9 @@ Home Page:
   Hide subscribed channels: Skrij naročene kanale
   Hide subscribed channels description: Skrije videoposnetke s kanalov, na katere ste naročeni, da imajo novi kanali več prostora.
 Subscriptions:
+  No Subscriptions: "Še ni naročnin"
+  No Subscriptions Description: "Uvozite naročnine iz druge aplikacije ali varnostne kopije ali poiščite kanal in se nanj naročite."
+  Find Channels: "Poišči kanale"
   Refresh Cancel Failed: "Osveževanja ni bilo mogoče preklicati. Poskusite znova."
   Channel Errors:
     Summary: "{count} kanala ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti."
@@ -539,6 +542,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Seznami predvajanja YouTube sprejemajo samo videoposnetke YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je seznam predvajanja YouTube, ki sprejema samo videoposnetke YouTube"
 History:
+  Empty Description: "Tukaj bodo prikazani videoposnetki, ki jih gledate."
+  History Off: "Zgodovina ogledov je izklopljena"
+  History Off Description: "Dokler je izklopljena, se ogledani videoposnetki ne shranjujejo."
+  Turn On History: "Vklopi zgodovino ogledov"
   From Date: 'Od'
   To Date: 'Do'
   Channel Filter: 'Kanal'
@@ -873,8 +880,12 @@ Settings:
       Keep Language Model Loaded: "Ohrani jezikovni model {source} → {target} naložen"
       Keep Loaded Description: "Pripeti modeli se naložijo ob zagonu aplikacije in ostanejo v pomnilniku, zato se njihovi prevodi začnejo takoj."
       Language Download Failed: "Jezikovnih modelov za jezik {language} ni bilo mogoče prenesti"
-      Download Models Automatically: "Samodejno prenašaj jezikovne modele"
-      Download Models Automatically Description: "Ko je izklopljeno, prevodi vprašajo pred prenosom, preneseni modeli pa se ne posodabljajo."
+      Download Models: "Prenašanje jezikovnih modelov"
+      Download Models Description: "»Ko prevajam« prenaša samo za prevode, ki jih začnete sami, samodejni prevodi pa uporabljajo prenesene modele. »Najprej vprašaj« tudi prepreči posodabljanje prenesenih modelov."
+      Download Model Modes:
+        Always: "Samodejno"
+        Manual: "Ko prevajam"
+        Ask: "Najprej vprašaj"
     Avoid translation:
       Avoid translation: Daj prednost neprevedenemu besedilu videoposnetka
       Disabled: Onemogočeno
@@ -941,6 +952,9 @@ Settings:
     Auto Load Comments:
       Label: Samodejno naloži komentarje
       Tooltip: Naloži komentarje ob odprtju strani in med pomikanjem naloži več komentarjev.
+    Autoplay Comment Animations:
+      Label: Samodejno predvajaj GIF-e v komentarjih
+      Tooltip: Predvajaj animirane slike v komentarjih in odgovorih, ne da bi se z miško pomaknili nadnje. Zmanjšano gibanje jih ohrani pri miru.
     Haptic Feedback: Haptični odziv
     Ignore System Haptics Setting: Prezri sistemsko nastavitev haptike
     Share Menu Playlist: Seznam predvajanja za deljene videoposnetke
@@ -972,6 +986,7 @@ Settings:
     Engine Limit: Dodate lahko največ {count} iskalnikov po meri.
   Theme Settings:
     TV Layout: Postavitev za TV
+    TV Screen Margin: "Rob zaslona"
     Toggle Playback With Tab Icon: Predvajaj in začasno ustavi z ikono zavihka
     Switch Tabs on Mouse Release: "Preklapljaj zavihke ob sprostitvi miškinega gumba"
     Show New Tab Button Next to Tabs: Prikaži gumb za nov zavihek ob zavihkih
@@ -1245,6 +1260,8 @@ Settings:
       Dim Only: "Samo zatemni"
     Click Scrollbar Track to Scroll: "Drsenje s klikom na drsnik"
   Player Settings:
+    Expanded Ambient Mode: "Razširjeni ambientalni način"
+    Ambient Mode Strength: "Moč ambientalnega načina"
     Navigation Keys Follow Focus: "Navigacijske tipke sledijo fokusu"
     Video Volume Interval: "Koraki glasnosti"
     Rewind on Resume: "Previj nazaj ob nadaljevanju"
@@ -1443,6 +1460,7 @@ Settings:
     Timestamp Notes:
       Enable: "Omogoči opombe s časovnimi oznakami"
       Show Notes: 'Pokaži opombe'
+    Double-Tap the Sides to Skip: "Dvojni dotik ob straneh videoposnetka za previjanje"
     Double-Tap With Two Fingers to Skip Chapters: "Dvojni dotik z dvema prstoma za preskakovanje poglavij"
     Player Controls:
       Audio: Zvok
@@ -1555,6 +1573,7 @@ Settings:
       On Unmetered Networks: V omrežjih brez omejitve prenosa
       While Charging: Med polnjenjem
     Remove Listened Episodes: Odstrani prenose epizod po poslušanju
+    Remove Watched Videos: Odstrani prenose videoposnetkov po ogledu
   Thumbnail Saving:
     Thumbnail Saving: Sličice
     Enable: Omogoči shranjevanje sličic
@@ -2427,6 +2446,7 @@ Settings:
       Font Size: "velikost besedila, večje besedilo, manjše besedilo, pisava"
       UI Scale: "povečava, zoom, velikost, večje, manjše"
       TV Layout: "televizija, televizor, daljinec, kavč"
+      TV Screen Margin: "overscan, robovi, okvir, odrezano, praznina"
     Parental Control Settings:
       Show Family Friendly Only: "otroci, družina, varnost otrok, starševski nadzor"
     General Settings:
@@ -2722,6 +2742,8 @@ Video:
     Load Error: Prepisa ni bilo mogoče naložiti.
     Empty: Ta prepis ne vsebuje besedila.
     No Results: Noben del prepisa se ne ujema z iskanjem.
+    Not Translated: "Za prevod tega prepisa je treba prenesti jezikovni model."
+    Translate: "Prevedi"
   IP block: YouTube je vašemu naslovu IP onemogočil ogled videoposnetkov ali pa ta videoposnetek vsebuje vsebino z mladoletnimi osebami, do katere YouTube omejuje dostop neprijavljenim uporabnikom. Če gre za blokado naslova IP, poskusite uporabiti drug VPN ali posredniški strežnik.
   Retry With Built-in Extraction: Poskusi znova z vgrajenim pridobivanjem
   Retry With yt-dlp Extraction: Poskusi znova s pridobivanjem prek yt-dlp
@@ -3508,6 +3530,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Pot do skriptne datoteke, ki se zažene ob zaznani blokadi naslova IP. OpenTubeX počaka, da se izvajanje konča, nato znova naloži videoposnetek. Če je omogočen nadomestni način, se skript zažene le, kadar tudi ta ne uspe.
   Player Settings:
+    Expanded Ambient Mode: "Razširi sij čez celotno okno in ga pusti, da sije skozi navigacijo in kartice okoli predvajalnika."
     Navigation Keys Follow Focus: "Navigacijske tipke, kot so puščice, upravljajo predvajalnik, dokler ne kliknete zunaj njega, na primer v komentarjih. Nato pomikajo stran, dokler znova ne kliknete predvajalnika."
     Video Volume Interval: "Za koliko se glasnost poveča ali zmanjša ob vsakem pritisku na puščično tipko gor ali dol ali ob drsenju za njeno spremembo."
     Rewind on Resume: "Ob nadaljevanju zaustavljenega videoposnetka skoči toliko sekund nazaj, da znova vidite zadnje trenutke. Nastavite na 0, da to izklopite."
@@ -3544,6 +3567,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Pokaži vrstico stanja samo, ko podrsate z roba zaslona, in jo čez trenutek znova skrij. Dotik predvajalnika je ne prikaže več."
     Ask Before Preloading Large Playlists: "Pred prednalaganjem vseh videoposnetkov s seznama predvajanja z več kot {count} videoposnetki zahteva potrditev."
     Enable Timestamp Notes: 'V predvajalnik doda gumb, ki zaustavi videoposnetek in odpre opombo s povezavo do trenutnega trenutka, ter gumb Dodaj zaznamek, ki shrani trenutek brez zaustavitve, da lahko opombo dodate pozneje. Oba imata tudi bližnjice na tipkovnici. Stran Opombe zbira vaše opombe po videoposnetkih, kjer jih lahko urejate, kopirate kot Markdown, shranite v datoteko ali na računalniku dodate v Obsidian.'
+    Double-Tap the Sides to Skip: "Dvakrat se dotaknite desne strani videoposnetka za previjanje naprej ali leve strani za previjanje nazaj, za interval hitrega previjanja naprej/nazaj. Vsak nadaljnji dotik na isti strani previje znova."
     Double-Tap With Two Fingers to Skip Chapters: "Z dvema prstoma se dvakrat dotaknite desne strani videoposnetka, da skočite na naslednje poglavje, ali leve strani, da se vrnete na začetek trenutnega poglavja. V prvih 3 sekundah poglavja vas leva stran namesto tega premakne na prejšnje poglavje, zato se s ponavljanjem pomikate nazaj po poglavjih."
     Auto Select Dubs: Ko je izvirni zvok videoposnetka v jeziku, ki ga ne razumete, predvaja njegovo sinhronizacijo v jeziku, ki ga razumete, če obstaja. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. V predvajalniku lahko še vedno izberete drug zvočni posnetek.
   External Player Settings:
@@ -3560,6 +3584,8 @@ Tooltips:
     Bandwidth Limit: Omeji skupno hitrost prenosa čakalne vrste tako, da omejitev razdeli med sočasna opravila. Za neomejeno hitrost vnesite 0.
     Remove Listened Episodes: Izbriše prenos epizode RSS ali podkasta, ko šteje za ogledano, torej ko dosežete prag ogleda ali jo označite kot ogledano. Epizoda, ki se predvaja, se izbriše, ko jo zapustite. Drugi prenosi ostanejo.
     Remove Listened Episodes To Trash: Premakne prenos epizode RSS ali podkasta v koš, ko šteje za ogledano, torej ko dosežete prag ogleda ali jo označite kot ogledano. Epizoda, ki se predvaja, se premakne, ko jo zapustite. Drugi prenosi ostanejo.
+    Remove Watched Videos: Izbriše prenos videoposnetka ali skladbe ali pretoka z drugega spletnega mesta, ko šteje za ogledanega, torej ko dosežete prag ogleda ali ga označite kot ogledanega. Videoposnetek, ki se predvaja, se izbriše, ko ga zapustite. Prenosi seznamov predvajanja, deli videoposnetkov in epizode RSS ostanejo.
+    Remove Watched Videos To Trash: Premakne prenos videoposnetka ali skladbe ali pretoka z drugega spletnega mesta v koš, ko šteje za ogledanega, torej ko dosežete prag ogleda ali ga označite kot ogledanega. Videoposnetek, ki se predvaja, se premakne, ko ga zapustite. Prenosi seznamov predvajanja, deli videoposnetkov in epizode RSS ostanejo.
   External Software Settings:
     yt-dlp Source: OpenTubeX lahko uporabi yt-dlp, nameščen v sistemu, ali prenese in upravlja svojo kopijo yt-dlp, shranjeno v mapi z uporabniškimi podatki.
     yt-dlp Channel: Izberite kanal izdaj yt-dlp, ki ga OpenTubeX prenaša in upravlja. Za večino uporabnikov je priporočljiv stabilni kanal.
@@ -3623,6 +3649,7 @@ Tooltips:
     Notify About Inactive Channels: "Obvesti vas, ko naročeni kanali in viri tako dolgo ne objavijo ničesar. Stran Kanali jih lahko razvrsti po zadnjem nalaganju."
   Theme Settings:
     TV Layout: Prikazuje velike vrste videoposnetkov, po katerih se premikate z daljinskim upravljalnikom, odpira strani iz stranske vrstice in predvaja videoposnetke na celotnem zaslonu. Android TV in Google TV začneta z vklopljeno možnostjo.
+    TV Screen Margin: "Drži vmesnik stran od robov zaslona, ki jih mnogi televizorji odrežejo. Izklopite, če vaš televizor prikazuje celotno sliko."
     Toggle Playback With Tab Icon: Klik ikone zavihka s predvajanim ali začasno ustavljenim videoposnetkom ga začasno ustavi ali nadaljuje, ne da bi preklopili na ta zavihek.
     Switch Tabs on Mouse Release: "Klik na zavihek preklopi nanj, ko sprostite miškin gumb, in ne, ko ga pritisnete, zato vlečenje zavihka za premikanje ne preklopi nanj."
     Only Show Important Notifications: Skrije obvestila v aplikaciji, ki le potrdijo dejanje ali sporočijo stanje, vključno s tistimi, ki ponujajo Razveljavi. Napake, opozorila, opomniki, ki ste jih nastavili, in obvestila, ki zahtevajo odločitev, na primer pozivi k posodobitvi, se še vedno prikažejo. Napredek opravil v ozadju, na primer osveževanja naročnin, je namesto v obvestilu prikazan v splošni vrstici napredka. Sistemska obvestila niso prizadeta.
@@ -3982,6 +4009,7 @@ Downloads:
   Waiting for Charging: "Čakanje na polnilnik"
   Remove File Failed: Prenesene datoteke ni bilo mogoče odstraniti.
   Removed Listened Episode: Prenos »{title}« je bil odstranjen, ko ste ga poslušali
+  Removed Watched Video: Prenos »{title}« je bil odstranjen, ko ste si ga ogledali
 Channels:
   Load More Channels: "Naloži več kanalov"
   Activity: Dejavnost
@@ -4532,6 +4560,8 @@ Twitch Chat:
   Sends As: "Poslano bo:"
   Translation Preview Hint: "Vaša sporočila so poslana v tem jeziku."
   Translation Failed: "Vaše sporočilo ni bilo poslano, ker ga ni bilo mogoče prevesti: {error}"
+  Edit Translation: "Uredi prevod"
+  Edited Translation Hint: "Tvoj urejeni prevod je poslan tak, kot je."
   Translation Preview Hint YouTube: "Pošlji prevede vaše sporočilo z YouTubom in ga prikaže tukaj. Za pošiljanje znova pritisnite Pošlji."
 Emote Picker:
   Emotes: Emotikoni

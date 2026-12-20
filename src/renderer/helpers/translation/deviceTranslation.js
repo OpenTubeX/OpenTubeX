@@ -245,7 +245,14 @@ function downloadModel(key, model, after) {
   })
 }
 
-const downloadsAutomatically = () => !!store.getters.getAutoDownloadTranslationModels
+/**
+ * When models download: `always`, `manual` only for translations the user
+ * starts, which automatic ones then skip, or `ask` before each download.
+ * @returns {'always' | 'manual' | 'ask'}
+ */
+const getDownloadMode = () => store.getters.getTranslationModelDownloads
+// Models that are already stored update unless every download asks.
+const updatesModels = () => getDownloadMode() !== 'ask'
 
 /**
  * @param {() => boolean} [mayDownload] false to fail instead, such as for work the user didn't start
@@ -268,8 +275,13 @@ const getModelSize = model => Object.values(model.files).reduce((sum, file) => s
  * Lists what translating the steps still needs: the downloads to start, and
  * the ones that already run for files that aren't stored yet.
  * @param {[string, string][]} steps
+ * @param {() => boolean} mayFetchCatalog checked before each catalog request, as the setting can change between them
  */
-async function getMissingDownloads(steps) {
+async function getMissingDownloads(steps, mayFetchCatalog) {
+  const fetchCatalog = () => {
+    if (!mayFetchCatalog()) throw new TranslationDownloadNotConfirmedError()
+    return getCatalog()
+  }
   await engineDeletion?.catch(() => {})
   /** @type {import('./catalog').Catalog['engine'] | null} */
   let engine = null
@@ -277,7 +289,7 @@ async function getMissingDownloads(steps) {
   let engineDownload
   if (!hasMajorVersion((await getStoredEngine())?.version ?? null, ENGINE_MAJOR_VERSION)) {
     engineDownload = runningDownloads.get('engine')
-    if (!engineDownload) engine = (await getCatalog()).engine
+    if (!engineDownload) engine = (await fetchCatalog()).engine
   }
 
   /** @type {Promise<void>[]} */
@@ -294,7 +306,7 @@ async function getMissingDownloads(steps) {
       running.push(download)
       continue
     }
-    const model = (await getCatalog()).models.get(key)
+    const model = (await fetchCatalog()).models.get(key)
     if (!model) {
       const missing = source === 'en' ? target : source
       throw new Error(i18n.global.t('Text Translation.Language Not Available On Device', { language: getLanguageName(missing) }))
@@ -325,7 +337,7 @@ async function hasStoredFiles(steps) {
 
 /**
  * Starts the downloads that a translation needs, after asking the user when
- * they don't download automatically.
+ * every download asks.
  * @param {[string, string][]} steps
  * @param {string} sourceLanguage
  * @param {string} targetLanguage
@@ -337,6 +349,9 @@ async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) 
   const declinesBefore = declineCount
   // Translations whose files are already stored don't wait behind another one's catalog fetch or prompt.
   if (await hasStoredFiles(steps)) return []
+  // Automatic translations, such as of descriptions or captions, only use stored models,
+  // without even fetching the catalog.
+  if (automatic && getDownloadMode() === 'manual') throw new TranslationDownloadNotConfirmedError()
 
   const previous = downloadCheck
   /** @type {() => void} */
@@ -344,9 +359,17 @@ async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) 
   downloadCheck = new Promise((resolve) => { release = resolve })
   try {
     await previous
-    const { engine, engineDownload, models, running } = await getMissingDownloads(steps)
-    const automaticDownloads = downloadsAutomatically()
-    if (!automaticDownloads && (engine || models.length > 0)) {
+    // The setting can change while an earlier check runs, which can also have stored the files.
+    if (automatic && getDownloadMode() === 'manual') {
+      if (await hasStoredFiles(steps)) return []
+      throw new TranslationDownloadNotConfirmedError()
+    }
+    const { engine, engineDownload, models, running } = await getMissingDownloads(steps,
+      () => !automatic || getDownloadMode() !== 'manual')
+    // The setting can change while the catalog loads.
+    const mode = getDownloadMode()
+    if (automatic && mode === 'manual' && (engine || models.length > 0)) throw new TranslationDownloadNotConfirmedError()
+    if (mode === 'ask' && (engine || models.length > 0)) {
       // Automatic translations, such as of a busy chat, ask for each download once a session,
       // and others don't ask again for one declined while they waited, such as for another
       // part of the same captions. The engine comes with every first model.
@@ -363,7 +386,7 @@ async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) 
       if (!confirmed) {
         declineCount++
         for (const key of keys) declinedDownloads.set(key, declineCount)
-        throw new TranslationDownloadNotConfirmedError()
+        throw new TranslationDownloadNotConfirmedError(true)
       }
       for (const key of keys) declinedDownloads.delete(key)
     }
@@ -374,7 +397,8 @@ async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) 
     let previousDownload = engine ? downloadEngine(engine) : engineDownload
     const downloads = previousDownload ? [...running, previousDownload] : running
     for (const { key, model, source, target } of models) {
-      if (automaticDownloads) {
+      // The confirmation already named the size and host.
+      if (mode !== 'ask') {
         showToast({
           message: i18n.global.t('Text Translation.Downloading Language Model', {
             source: getLanguageName(source),
@@ -411,24 +435,28 @@ async function updateInBackground(keys) {
   const stop = () => {
     for (const key of remaining) checkedForUpdates.delete(key)
   }
+  // Updates replace stored files only. Ones that the user deleted meanwhile stay deleted.
+  const deletions = new Map(unchecked.map(key => [key, modelDeletions.get(key)]))
 
   try {
     const { engine, models } = await getCatalog()
-    if (!downloadsAutomatically()) return stop()
+    if (!updatesModels()) return stop()
     if (remaining.has('engine')) {
-      const needsEngine = (await getStoredEngine())?.version !== engine.version
-      if (!downloadsAutomatically()) return stop()
+      const stored = engineDeletion ? null : (await getStoredEngine())?.version ?? null
+      if (!updatesModels()) return stop()
       remaining.delete('engine')
-      if (needsEngine) await downloadEngine(engine)
+      if (stored !== null && stored !== engine.version && !engineDeletion) await downloadEngine(engine)
     }
     for (const key of unchecked) {
       if (key === 'engine') continue
-      if (!downloadsAutomatically()) return stop()
+      if (!updatesModels()) return stop()
       const model = models.get(key)
-      const needsModel = Boolean(model && await getStoredModelVersion(key) !== model.version)
-      if (!downloadsAutomatically()) return stop()
+      const stored = model ? await getStoredModelVersion(key) : null
+      if (!updatesModels()) return stop()
       remaining.delete(key)
-      if (needsModel) await downloadModel(key, model)
+      if (stored !== null && stored !== model.version && modelDeletions.get(key) === deletions.get(key)) {
+        await downloadModel(key, model)
+      }
     }
   } catch (error) {
     console.warn('Could not update the translation models', error)
@@ -460,8 +488,8 @@ export async function translateOnDevice(texts, sourceLanguage, targetLanguage, {
     await Promise.all(await startDownloads(steps, source, target, automatic))
     const keys = steps.map(([from, to]) => getDirectionKey(from, to))
     const translated = await request({ type: 'translate', keys, texts })
-    // Without automatic downloads, nothing downloads unasked, not even newer versions.
-    if (downloadsAutomatically()) updateInBackground(keys)
+    // When every download asks, nothing downloads unasked, not even newer versions.
+    if (updatesModels()) updateInBackground(keys)
     return translated
   } finally {
     activeTranslations--
@@ -542,8 +570,8 @@ export async function keepModelsLoaded(keys) {
 
   activeTranslations++
   try {
-    // Without automatic downloads, a translation asks for the engine once one is needed.
-    await ensureEngine(downloadsAutomatically)
+    // The stored models need the engine, which only downloads unasked when models update unasked.
+    await ensureEngine(updatesModels)
     // Without a model deleted meanwhile
     if (generation === keepLoadedRequest) await keptModelsRequest(keptModels)
   } catch (error) {

@@ -58,7 +58,7 @@
           </button>
           <span
             v-else
-            class="settingsBreadcrumbLabel"
+            class="settingsBreadcrumbLabel settingsBreadcrumbRootLabel"
           >
             <FtIcon
               class="settingsWindowIcon"
@@ -606,6 +606,7 @@ import {
 } from '../../helpers/settingsSearch'
 import { SETTINGS_SEARCH_SUBPAGE_TITLES } from '../../helpers/settings-search-config'
 import { isComposingKey } from '../../helpers/imeComposition'
+import { isRendered } from '../../helpers/rendered'
 
 const USING_ELECTRON = !!process.env.IS_ELECTRON
 // Short queries match hundreds of settings, so search renders the best ones
@@ -1299,9 +1300,9 @@ function observeActiveSettingsSection() {
   content.querySelectorAll(':scope > .section, :scope > .settingsSectionTabList, :scope > .settingsSearchResults').forEach(element => {
     settingsSectionResizeObserver.observe(element)
   })
-  // Desktop keeps this pane visible between categories; reconcile its retained
-  // scrollbar tracks. A fresh phone viewport at the origin has nothing to clamp.
-  if (isInDesktopView.value || content.scrollTop > 0) clampOverlayScrollTop(content, contentEnd)
+  // The ResizeObserver above delivers its initial notification after layout and
+  // before first paint, reconciling the scrollbar tracks without forcing a
+  // synchronous layout right as the section mounts.
 }
 
 function clampSettingsContentScroll(event) {
@@ -1689,7 +1690,7 @@ async function openSearchResult(sectionType, match) {
 
 /** Rendered and not hidden with visibility, which keeps layout space for controls that may return. */
 function isShown(element) {
-  return element.getClientRects().length > 0 && element.checkVisibility?.({ visibilityProperty: true }) !== false
+  return element.getClientRects().length > 0 && isRendered(element, { visibilityProperty: true, checkVisibilityCSS: true })
 }
 
 function getSearchTargetText(element) {

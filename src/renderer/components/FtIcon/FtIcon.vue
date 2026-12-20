@@ -1,199 +1,98 @@
-<template>
-  <span
-    v-if="customEmoji"
-    v-bind="forwardedAttrs"
-    class="ft-custom-icon"
-    :class="iconClass"
-    :style="customIconStyle"
-    dir="auto"
-  >
-    <span class="ft-custom-icon__emoji">{{ customEmoji }}</span>
-  </span>
-  <span
-    v-else-if="customImageSource"
-    v-bind="forwardedAttrs"
-    class="ft-custom-icon ft-custom-icon--image"
-    :class="iconClass"
-    :style="customIconStyle"
-  >
-    <img
-      :src="customImageSource"
-      :style="{ visibility: customImageLoaded ? 'visible' : 'hidden' }"
-      alt=""
-      draggable="false"
-      @load="loadedCustomImage = customImageSource"
-      @error="failedCustomImage = customImageSource; loadedCustomImage = null"
-      @vue:mounted="checkCachedImage"
-      @vue:updated="checkCachedImage"
-    >
-    <span
-      v-if="!customImageLoaded && failedCustomImage !== customImageSource"
-      class="customImagePlaceholder ft-shimmer"
-      aria-hidden="true"
-    />
-    <Icon
-      v-else-if="!customImageLoaded"
-      class="customImagePlaceholder"
-      :icon="resolveIconifyId(['fas', 'file-image'])"
-      width="100%"
-      height="100%"
-      aria-hidden="true"
-    />
-  </span>
-  <span
-    v-else-if="iconifyId"
-    v-bind="forwardedAttrs"
-    :data-prefix="semanticIcon?.[0]"
-    :data-icon="semanticIcon?.[1]"
-    :data-icon-pack="pack ?? currentIconPack"
-    class="ft-icon"
-    :class="[{ 'ft-icon--fw': fixedWidth, 'ft-icon--spin': spin }, iconClass]"
-    :style="iconifyWrapperStyle"
-  >
-    <Icon
-      class="ft-icon__glyph"
-      :icon="iconifyId"
-      width="1em"
-      height="1em"
-      aria-hidden="true"
-    />
-  </span>
-</template>
-
-<script setup>
-import { computed, normalizeStyle, ref, useAttrs, watch } from 'vue'
-import { Icon } from '@iconify/vue/offline'
+<script>
+import { defineComponent, h, withDirectives } from 'vue'
 
 import { currentIconPack } from '../../icons/iconPackState'
+import { getIconSvgTemplate } from '../../icons/registerMappedIcons'
 import { normalizeIcon, resolveIconifyId } from '../../icons/resolveIconifyId'
 import { getCustomIconImageSource } from '../../helpers/customIcons'
+import FtCustomImageIcon, { applyForwardedAttrs, buildIconStyle, vSvgIcon } from './FtCustomImageIcon'
 
-defineOptions({
-  inheritAttrs: false
-})
-
-const props = defineProps({
-  icon: {
-    type: [Array, String, Object],
-    required: true
-  },
-  fixedWidth: {
-    type: Boolean,
-    default: false
-  },
-  size: {
-    type: [String, Number],
-    default: null
-  },
-  color: {
-    type: String,
-    default: null
-  },
-  spin: {
-    type: Boolean,
-    default: false
-  },
-  /** Draw from this pack instead of the selected one. It must be loaded. */
-  pack: {
-    type: String,
-    default: null
-  }
-})
-
-const attrs = useAttrs()
-
-const customEmoji = computed(() => {
-  return props.icon?.type === 'emoji' && typeof props.icon.value === 'string'
-    ? props.icon.value
-    : ''
-})
-
-const customImageSource = computed(() => getCustomIconImageSource(props.icon))
-const loadedCustomImage = ref(null)
-const failedCustomImage = ref(null)
-const customImageLoaded = computed(() => loadedCustomImage.value === customImageSource.value)
-watch(customImageSource, () => {
-  loadedCustomImage.value = null
-  failedCustomImage.value = null
-})
-function checkCachedImage({ el: image, props: imageProps }) {
-  if (!image.complete) return
-  if (image.naturalWidth) {
-    loadedCustomImage.value = imageProps.src
-  } else {
-    failedCustomImage.value = imageProps.src
-  }
-}
-const iconifyId = computed(() => resolveIconifyId(props.icon, props.pack ?? currentIconPack.value))
-
-// Preserve the stable semantic metadata used by existing styling and consumers,
-// independently of the active pack's visual name.
-const semanticIcon = computed(() => normalizeIcon(props.icon))
-
-const iconClass = computed(() => attrs.class)
-
-/**
- * Forward non-class/style attrs (e.g. aria-hidden) onto the rendered SVG/wrapper.
- */
-const forwardedAttrs = computed(() => {
-  /** @type {Record<string, unknown>} */
-  const rest = {}
-  for (const [key, value] of Object.entries(attrs)) {
-    if (key === 'class' || key === 'style') {
-      continue
+export default defineComponent({
+  name: 'FtIcon',
+  inheritAttrs: false,
+  props: {
+    icon: {
+      type: [Array, String, Object],
+      required: true
+    },
+    fixedWidth: {
+      type: Boolean,
+      default: false
+    },
+    size: {
+      type: [String, Number],
+      default: null
+    },
+    color: {
+      type: String,
+      default: null
+    },
+    spin: {
+      type: Boolean,
+      default: false
+    },
+    /** Draw from this pack instead of the selected one. It must be loaded. */
+    pack: {
+      type: String,
+      default: null
     }
-    rest[key] = value
+  },
+  setup(props, { attrs }) {
+    return () => {
+      const icon = props.icon
+      if (icon && typeof icon === 'object' && !Array.isArray(icon)) {
+        if (icon.type === 'emoji' && typeof icon.value === 'string' && icon.value !== '') {
+          /** @type {Record<string, unknown>} */
+          const wrapperProps = {
+            // Keyed apart from the glyph span, which has no children of its
+            // own, so switching between them replaces the element.
+            key: 'emoji',
+            class: ['ft-custom-icon', attrs.class],
+            style: buildIconStyle(attrs.style, props.size, props.color),
+            dir: 'auto'
+          }
+          applyForwardedAttrs(attrs, wrapperProps)
+          return h('span', wrapperProps, [
+            h('span', { class: 'ft-custom-icon__emoji' }, icon.value)
+          ])
+        }
+        const customImageSource = getCustomIconImageSource(icon)
+        if (customImageSource) {
+          return h(FtCustomImageIcon, {
+            ...attrs,
+            src: customImageSource,
+            size: props.size,
+            color: props.color
+          })
+        }
+      }
+
+      const activePack = props.pack ?? currentIconPack.value
+      const iconifyId = resolveIconifyId(icon, activePack)
+      if (!iconifyId) return null
+
+      const svgTemplate = getIconSvgTemplate(iconifyId)
+      const semanticIcon = normalizeIcon(icon)
+      let className = 'ft-icon'
+      if (props.fixedWidth) className += ' ft-icon--fw'
+      if (props.spin) className += ' ft-icon--spin'
+
+      /** @type {Record<string, unknown>} */
+      const wrapperProps = {
+        key: 'glyph',
+        'data-prefix': semanticIcon?.[0],
+        'data-icon': semanticIcon?.[1],
+        'data-icon-pack': activePack,
+        class: attrs.class ? [className, attrs.class] : className
+      }
+      const style = buildIconStyle(attrs.style, props.size, props.color)
+      if (style !== undefined) wrapperProps.style = style
+      applyForwardedAttrs(attrs, wrapperProps)
+
+      return withDirectives(h('span', wrapperProps), [[vSvgIcon, svgTemplate]])
+    }
   }
-  if (!('aria-hidden' in rest) && !('aria-label' in rest) && !('aria-labelledby' in rest)) {
-    rest['aria-hidden'] = 'true'
-  }
-  return rest
 })
-
-const baseStyle = computed(() => {
-  const style = attrs.style
-  if (style == null || style === '') {
-    return {}
-  }
-  // Wrap strings so normalizeStyle parses them into an object we can merge.
-  const normalized = normalizeStyle(
-    typeof style === 'string' ? [style] : style
-  )
-  return {
-    ...(normalized && typeof normalized === 'object' ? normalized : {})
-  }
-})
-
-/**
- * @param {string | number | null | undefined} size
- * @returns {string | null}
- */
-function cssFontSizeFromIconSize(size) {
-  if (size == null || size === '') {
-    return null
-  }
-  if (typeof size === 'number' || /^\d+(\.\d+)?$/.test(String(size))) {
-    return `${size}px`
-  }
-  // Already a CSS length (e.g. 1.2em, 20px)
-  return String(size)
-}
-
-const iconifyWrapperStyle = computed(() => {
-  const style = { ...baseStyle.value }
-  const fontSize = cssFontSizeFromIconSize(props.size)
-  if (fontSize != null) {
-    style.fontSize = fontSize
-  }
-  // Iconify glyphs paint with currentColor, so the `color` prop becomes CSS.
-  if (props.color != null && props.color !== '') {
-    style.color = props.color
-  }
-  return style
-})
-
-const customIconStyle = computed(() => iconifyWrapperStyle.value)
-
 </script>
 
 <style>
@@ -233,6 +132,28 @@ const customIconStyle = computed(() => iconifyWrapperStyle.value)
   border-radius: inherit;
 }
 
+.ft-icon__glyph {
+  display: block;
+
+  /* Center when callers stretch .ft-icon wider than 1em (e.g. SideNav .navIcon). */
+  margin-inline: auto;
+
+  /* The glyph is 1em of the surrounding text, which grows with the Font Size
+     setting. Where a caller sizes the icon itself, the glyph keeps to that box
+     instead of spilling over the text beside it. */
+  max-inline-size: 100%;
+  max-block-size: 100%;
+
+  /* The selected packs leave some padding in their view boxes. */
+  scale: 1.2;
+}
+
+.customImageFallbackIcon > .ft-icon__glyph {
+  inline-size: 100%;
+  block-size: 100%;
+  scale: 1;
+}
+
 .ft-custom-icon__emoji {
   align-items: center;
   display: flex;
@@ -250,16 +171,6 @@ const customIconStyle = computed(() => iconifyWrapperStyle.value)
   overflow: visible;
   text-align: center;
   vertical-align: -0.125em;
-}
-
-.ft-icon__glyph {
-  display: block;
-
-  /* Center when callers stretch .ft-icon wider than 1em (e.g. SideNav .navIcon). */
-  margin-inline: auto;
-
-  /* The selected packs leave some padding in their view boxes. */
-  scale: 1.2;
 }
 
 .ft-icon--fw {

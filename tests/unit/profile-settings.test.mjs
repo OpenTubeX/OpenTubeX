@@ -614,6 +614,15 @@ test('a profile keeps its thumbnail preview preference and Quick Settings pin', 
   })
 })
 
+test('a profile keeps asking before language model downloads when its former switch was off', () => {
+  assert.deepEqual(profileSettings.profileSettingsOf({ autoDownloadTranslationModels: false }, () => true), {
+    translationModelDownloads: 'ask',
+  })
+  assert.deepEqual(profileSettings.profileSettingsOf({ autoDownloadTranslationModels: false, translationModelDownloads: 'manual' }, () => true), {
+    translationModelDownloads: 'manual',
+  })
+})
+
 test('a profile keeps the mobile mini player it chose with the former Compact switch', () => {
   const isProfileSpecific = id => id !== 'unrelatedSetting'
   assert.deepEqual(profileSettings.profileSettingsOf({ compactMobileMiniPlayer: true }, isProfileSpecific), {

@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Fela rásir sem þú ert áskrifandi að
   Hide subscribed channels description: Felur myndskeið frá rásum sem þú ert áskrifandi að, svo nýjar rásir fái meira pláss.
 Subscriptions:
+  No Subscriptions: "Engar áskriftir enn"
+  No Subscriptions Description: "Flyttu inn áskriftirnar þínar úr öðru forriti eða öryggisafriti, eða leitaðu að rás og gerstu áskrifandi."
+  Find Channels: "Finna rásir"
   Refresh Cancel Failed: "Ekki tókst að hætta við endurnýjunina. Reyndu aftur."
   Channel Errors:
     Summary: "Ekki tókst að endurnýja {count} rás. | Ekki tókst að endurnýja {count} rásir."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube-spilunarlistar taka aðeins við YouTube-myndskeiðum
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} er YouTube-spilunarlisti sem tekur aðeins við YouTube-myndskeiðum"
 History:
+  Empty Description: "Myndskeið sem þú horfir á birtast hér."
+  History Off: "Áhorfsferill er óvirkur"
+  History Off Description: "Á meðan hann er óvirkur eru myndskeið sem þú horfir á ekki vistuð."
+  Turn On History: "Kveikja á áhorfsferli"
   From Date: 'Frá'
   To Date: 'Til'
   Channel Filter: 'Rás'
@@ -752,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "Halda tungumálalíkaninu {source} → {target} hlöðnu"
       Keep Loaded Description: "Fest líkön hlaðast þegar forritið ræsist og haldast í minni, svo að þýðingar þeirra hefjast strax."
       Language Download Failed: "Ekki tókst að sækja tungumálalíkönin fyrir {language}"
-      Download Models Automatically: "Sækja tungumálalíkön sjálfkrafa"
-      Download Models Automatically Description: "Þegar slökkt er á þessu spyrja þýðingar áður en sótt er og sótt líkön eru ekki uppfærð."
+      Download Models: "Sækja tungumálalíkön"
+      Download Models Description: "„Þegar ég þýði“ sækir aðeins fyrir þýðingar sem þú byrjar, en sjálfvirkar þýðingar nota sótt líkön. „Spyrja fyrst“ kemur líka í veg fyrir að sótt líkön séu uppfærð."
+      Download Model Modes:
+        Always: "Sjálfkrafa"
+        Manual: "Þegar ég þýði"
+        Ask: "Spyrja fyrst"
     Avoid translation:
       Avoid translation: Kjósa óþýddan myndbandstexta
       Disabled: Óvirkt
@@ -819,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: Hlaða athugasemdum sjálfvirkt
       Tooltip: Hlaða athugasemdum þegar síðan opnast og hlaða fleirum þegar þú flettir.
+    Autoplay Comment Animations:
+      Label: Spila GIF-myndir í athugasemdum sjálfkrafa
+      Tooltip: Spila hreyfimyndir í athugasemdum og svörum án þess að færa bendilinn yfir þær. Minni hreyfing heldur þeim kyrrum.
     Haptic Feedback: Snertisvörun
     Ignore System Haptics Setting: Hunsa kerfisstillingu snertisvörunar
     Share Menu Playlist: Spilunarlisti fyrir samnýtt myndskeið
@@ -850,6 +864,7 @@ Settings:
     Engine Limit: Þú getur bætt við allt að {count} sérsniðnum leitarvélum.
   Theme Settings:
     TV Layout: Sjónvarpsuppsetning
+    TV Screen Margin: "Skjáspássía"
     Toggle Playback With Tab Icon: Spila og gera hlé með flipatákninu
     Switch Tabs on Mouse Release: "Skipta um flipa þegar músarhnappnum er sleppt"
     Show New Tab Button Next to Tabs: Sýna hnappinn fyrir nýjan flipa við hlið flipanna
@@ -1060,6 +1075,8 @@ Settings:
       Dim Only: "Aðeins dekkja"
     Click Scrollbar Track to Scroll: "Fletta með því að smella á skrunstiku"
   Player Settings:
+    Expanded Ambient Mode: "Útvíkkuð umhverfislýsing"
+    Ambient Mode Strength: "Styrkur umhverfislýsingar"
     Navigation Keys Follow Focus: "Leiðsagnarlyklar fylgja fókus"
     Video Volume Interval: "Hljóðstyrksþrep"
     Rewind on Resume: "Spóla til baka þegar haldið er áfram"
@@ -1239,6 +1256,7 @@ Settings:
     Timestamp Notes:
       Enable: "Virkja tímamerktar glósur"
       Show Notes: 'Sýna glósur'
+    Double-Tap the Sides to Skip: "Tvísmella á hliðar myndskeiðsins til að spóla"
     Double-Tap With Two Fingers to Skip Chapters: "Tvísmella með tveimur fingrum til að hoppa á milli kafla"
     Player Controls:
       Audio: Hljóð
@@ -1347,6 +1365,7 @@ Settings:
       On Unmetered Networks: Á ómældum netum
       While Charging: Meðan verið er að hlaða
     Remove Listened Episodes: Fjarlægja niðurhal þátta eftir hlustun
+    Remove Watched Videos: Fjarlægja niðurhal myndskeiða eftir áhorf
   Thumbnail Saving:
     Thumbnail Saving: Smámyndir
     Enable: Virkja vistun smámynda
@@ -2111,6 +2130,7 @@ Settings:
       Font Size: "textastærð, stærri texti, minni texti, letur"
       UI Scale: "aðdráttur, stærð, stærra, minna, kvarði"
       TV Layout: "sjónvarp, fjarstýring, sófi"
+      TV Screen Margin: "overscan, brúnir, rammi, skorið af, bil"
     Parental Control Settings:
       Show Family Friendly Only: "börn, krakkar, fjölskylda, barnalæsing, barnavernd"
     General Settings:
@@ -2355,6 +2375,8 @@ Video:
     Load Error: Ekki tókst að hlaða textauppskriftina.
     Empty: Textauppskriftin inniheldur engan texta.
     No Results: Enginn hluti textauppskriftarinnar samsvarar leitinni.
+    Not Translated: "Til að þýða þessa textauppskrift þarf að sækja tungumálalíkan."
+    Translate: "Þýða"
   Retry With Built-in Extraction: Reyna aftur með innbyggðri útdráttaraðferð
   Retry With yt-dlp Extraction: Reyna aftur með yt-dlp-útdrætti
   Reloading video after streaming URL error: Endurhleð myndband eftir villu í streymisslóð
@@ -3024,6 +3046,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Slóð að skriftuskrá sem keyra skal þegar vart verður við að IP-tölu hafi verið lokað. OpenTubeX bíður eftir að keyrslu ljúki og endurhleður síðan myndbandinu. Ef varaleið er virk er skriftan aðeins keyrð þegar varaleiðin bregst einnig.
   Player Settings:
+    Expanded Ambient Mode: "Dreifir bjarmanum yfir allan gluggann og lætur hann skína í gegnum leiðsögnina og spjöldin umhverfis spilarann."
     Navigation Keys Follow Focus: "Leiðsagnarlyklar, eins og örvalyklarnir, stjórna spilaranum þar til þú smellir utan hans, til dæmis í athugasemdunum. Þá fletta þeir síðunni þar til þú smellir aftur á spilarann."
     Video Volume Interval: "Hversu mikið hljóðstyrkurinn hækkar eða lækkar í hvert skipti sem þú ýtir á upp- eða niðurörvarlykilinn eða flettir til að breyta honum."
     Rewind on Resume: "Fer svona margar sekúndur til baka þegar þú heldur áfram með myndskeið í bið, svo þú sjáir síðustu augnablikin aftur. Stilltu á 0 til að slökkva á þessu."
@@ -3057,6 +3080,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Sýna stöðustikuna aðeins þegar þú strýkur frá skjábrúninni og fela hana aftur eftir smástund. Að ýta á spilarann sýnir hana ekki lengur."
     Ask Before Preloading Large Playlists: "Biður um staðfestingu áður en öll myndskeið spilunarlista með fleiri en {count} myndskeið eru forhlaðin."
     Enable Timestamp Notes: "Bætir við hnappi í spilarann sem gerir hlé á myndskeiðinu og opnar glósu sem tengir á núverandi augnablik, auk hnappsins Bæta við merki sem vistar augnablikið án þess að gera hlé, svo þú getir bætt við glósu síðar. Báðir hnapparnir hafa einnig flýtilykla. Glósusíðan safnar glósunum þínum eftir myndskeiðum, þar sem þú getur breytt þeim, afritað þær sem Markdown, vistað þær í skrá eða, á tölvu, bætt þeim við Obsidian."
+    Double-Tap the Sides to Skip: "Tvísmelltu á hægri hlið myndskeiðsins til að hraðspóla áfram eða á vinstri hliðina til að spóla til baka, um millibil hraðspólunar. Hver frekari snerting á sömu hlið spólar aftur."
     Double-Tap With Two Fingers to Skip Chapters: "Tvísmelltu með tveimur fingrum hægra megin á myndskeiðinu til að hoppa í næsta kafla, eða vinstra megin til að fara aftur í upphaf núverandi kafla. Fyrstu 3 sekúndur kafla fer vinstri hliðin í staðinn í fyrri kafla, svo með því að endurtaka það ferðu aftur á bak í gegnum kaflana."
     Auto Select Dubs: Þegar upprunalegt hljóð myndbands er á tungumáli sem þú lest ekki er talsetning þess spiluð á tungumáli sem þú lest, ef hún er til. Þú lest tungumál forritsins, tungumál efnis og tungumálin sem bætt var við undir „Þýðing“. Þú getur samt valið aðra hljóðrás í spilaranum.
   Download Settings:
@@ -3066,6 +3090,8 @@ Tooltips:
     Bandwidth Limit: Takmarkar samanlagðan flutningshraða biðraðarinnar með því að skipta þessum mörkum milli verka sem keyra samtímis. Sláðu inn 0 fyrir engin mörk.
     Remove Listened Episodes: Eyðir niðurhali RSS- eða hlaðvarpsþáttar þegar hann telst skoðaður, þegar þú nærð áhorfsmörkunum eða merkir hann sem skoðaðan. Þáttur í spilun er eytt þegar þú yfirgefur hann. Önnur niðurhöl haldast.
     Remove Listened Episodes To Trash: Færir niðurhal RSS- eða hlaðvarpsþáttar í ruslið þegar hann telst skoðaður, þegar þú nærð áhorfsmörkunum eða merkir hann sem skoðaðan. Þáttur í spilun er færður þegar þú yfirgefur hann. Önnur niðurhöl haldast.
+    Remove Watched Videos: Eyðir niðurhali myndskeiðs, eða lags eða streymis af öðrum vef, þegar það telst skoðað, þegar þú nærð áhorfsmörkunum eða merkir það sem skoðað. Myndskeiði í spilun er eytt þegar þú yfirgefur það. Niðurhöl spilunarlista, hlutar myndskeiða og RSS-þættir haldast.
+    Remove Watched Videos To Trash: Færir niðurhal myndskeiðs, eða lags eða streymis af öðrum vef, í ruslið þegar það telst skoðað, þegar þú nærð áhorfsmörkunum eða merkir það sem skoðað. Myndskeið í spilun er fært þegar þú yfirgefur það. Niðurhöl spilunarlista, hlutar myndskeiða og RSS-þættir haldast.
   External Software Settings:
     yt-dlp Source: OpenTubeX getur annaðhvort notað yt-dlp sem er uppsett á kerfinu eða sótt eigið eintak af yt-dlp, haldið því við og geymt það í notandagagnamöppunni.
     yt-dlp Channel: Veldu hvaða útgáfurás yt-dlp OpenTubeX notar við niðurhal og viðhald. Stöðug útgáfa hentar flestum notendum.
@@ -3125,6 +3151,7 @@ Tooltips:
     Notify About Inactive Channels: "Lætur þig vita þegar rásir í áskrift og straumar birta ekkert í svona langan tíma. Hægt er að raða Rásasíðunni eftir síðustu upphleðslu."
   Theme Settings:
     TV Layout: Sýnir stórar raðir myndskeiða sem þú ferð um með fjarstýringu, opnar síður af stiku til hliðar og spilar myndskeið á öllum skjánum. Android TV og Google TV byrja með þetta virkt.
+    TV Screen Margin: "Heldur viðmótinu frá brúnum skjásins, sem mörg sjónvörp skera af. Slökktu á þessu ef sjónvarpið þitt sýnir alla myndina."
     Toggle Playback With Tab Icon: Ef smellt er á tákn flipa með myndskeiði í spilun eða í hléi er gert hlé á því eða það haldið áfram án þess að skipta yfir á þann flipa.
     Switch Tabs on Mouse Release: "Smellur á flipa skiptir yfir á hann þegar þú sleppir músarhnappnum í stað þess þegar þú ýtir á hann, svo að draga flipa til að færa hann skiptir ekki yfir á hann."
     Only Show Important Notifications: Felur tilkynningar í forritinu sem aðeins staðfesta aðgerð eða greina frá stöðu, þar á meðal þær sem bjóða upp á Afturkalla. Villur, viðvaranir, áminningar sem þú hefur sett upp og tilkynningar sem biðja um ákvörðun, eins og uppfærslubeiðnir, birtast áfram. Framvinda bakgrunnsaðgerða, eins og uppfærsla áskrifta, birtist á almennu framvindustikunni í stað tilkynningar. Kerfistilkynningar verða ekki fyrir áhrifum.
@@ -3393,6 +3420,7 @@ Downloads:
   Waiting for Charging: "Bíður eftir hleðslutæki"
   Remove File Failed: Ekki tókst að fjarlægja sóttu skrána.
   Removed Listened Episode: Niðurhal „{title}“ var fjarlægt eftir að þú hlustaðir á það
+  Removed Watched Video: Niðurhal „{title}“ var fjarlægt eftir að þú horfðir á það
 Channels:
   Load More Channels: "Hlaða fleiri rásum"
   Activity: Virkni
@@ -3968,6 +3996,8 @@ Twitch Chat:
   Sends As: "Verður sent:"
   Translation Preview Hint: "Skilaboðin þín eru send á þessu tungumáli."
   Translation Failed: "Skilaboðin þín voru ekki send því ekki tókst að þýða þau: {error}"
+  Edit Translation: "Breyta þýðingunni"
+  Edited Translation Hint: "Breytta þýðingin þín er send eins og hún er."
   Translation Preview Hint YouTube: "Senda þýðir skilaboðin þín með YouTube og sýnir þau hér. Ýttu aftur á Senda til að senda þau."
 Emote Picker:
   Emotes: Tjáknmyndir

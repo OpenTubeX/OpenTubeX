@@ -16,6 +16,10 @@ const FULLSCREEN_DOCK_MIN_WIDTH = 260
 // Share of the player the dock column may take, so the video stays watchable.
 const FULLSCREEN_DOCK_MAX_WIDTH_SHARE = 0.7
 export const FULLSCREEN_DOCK_HEADER_SELECTOR = [CHAPTERS_DOCK, ...Object.values(DOCKED_PANELS)].map(dock => dock.header).join(', ')
+export const FULLSCREEN_DOCK_ANCHOR_SELECTOR = Object.values(DOCKED_PANELS)
+  .filter(dock => dock.anchor)
+  .map(({ className, anchor }) => `.${className}Overlay.open ${anchor}`)
+  .join(', ')
 const FULLSCREEN_DOCK_SELECTORS = {
   ...Object.fromEntries(Object.entries(DOCKED_PANELS).map(([panel, { className }]) => [panel, `.${className}Overlay`])),
   chapters: CHAPTERS_DOCK.overlay,

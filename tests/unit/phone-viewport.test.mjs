@@ -30,6 +30,21 @@ test('browser dialogs follow the visual viewport including panning', () => {
   dispose()
 })
 
+test('pinch zoom keeps dialogs at the layout viewport, minus only the keyboard', () => {
+  const visualViewport = Object.assign(new EventTarget(), { height: 400, offsetTop: 300, scale: 2 })
+  const window = Object.assign(new EventTarget(), { innerHeight: 800, visualViewport })
+  const values = new Map()
+  const dispose = setupPhoneViewport(window, { documentElement: { style: { setProperty: (key, value) => values.set(key, value) } } })
+  assert.equal(values.get('--phone-viewport-height'), '800px')
+  assert.equal(values.get('--phone-viewport-top'), '0px')
+
+  // A browser keyboard covers 300 screen pixels of the zoomed page.
+  visualViewport.height = 250
+  visualViewport.dispatchEvent(new Event('resize'))
+  assert.equal(values.get('--phone-viewport-height'), '500px')
+  dispose()
+})
+
 test('skips unchanged root writes and restores externally overridden viewport properties on resize', () => {
   const visualViewport = Object.assign(new EventTarget(), { height: 781, offsetTop: 0 })
   const window = Object.assign(new EventTarget(), { innerHeight: 781, visualViewport })

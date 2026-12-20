@@ -59,10 +59,10 @@
       </RouterLink>
       <div class="infoLine">
         <component
-          :is="channelRoute ? 'router-link' : 'bdi'"
+          :is="channelRoute && enableChannelLinks ? 'router-link' : 'bdi'"
           class="channelName"
           dir="auto"
-          :to="channelRoute ?? undefined"
+          :to="channelRoute && enableChannelLinks ? channelRoute : undefined"
           :data-tab-title="playlist.author"
         >
           <FtChannelAvatar
@@ -136,6 +136,8 @@ const platform = computed(() => findPlatformMetadata(props.playlist.platform))
 const route = computed(() => getPlatformPlaylistRoute(props.playlist.platform, props.playlist.id))
 const showSubscribedBadge = inject(subscribedBadgesKey, false)
 const channelFollowed = computed(() => showSubscribedBadge && followsItemChannel(props.playlist))
+// Like on YouTube playlists, the setting turns the channel's link into text
+const enableChannelLinks = computed(() => !store.getters.getDisableChannelLinks)
 const channelRoute = computed(() => props.playlist.channelId
   ? getPlatformChannelRoute(props.playlist.platform, props.playlist.channelId)
   : null)

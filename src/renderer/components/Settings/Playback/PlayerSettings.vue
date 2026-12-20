@@ -98,6 +98,30 @@
           :description="t('Tooltips.Player Settings.Ambient Mode')"
           :icon="['fas', 'sun']"
         />
+        <template v-if="ambientMode">
+          <FtSettingsRow
+            :title="t('Settings.Player Settings.Ambient Mode Strength')"
+            :icon="['fas', 'sliders']"
+          >
+            <FtSlider
+              hide-label
+              :label="t('Settings.Player Settings.Ambient Mode Strength')"
+              :default-value="ambientModeStrength"
+              setting-key="ambientModeStrength"
+              :min-value="0"
+              :max-value="100"
+              :step="5"
+              value-extension="%"
+              @change="ambientModeStrength = $event"
+            />
+          </FtSettingsRow>
+          <FtSettingSwitchRow
+            setting="expandedAmbientMode"
+            :title="t('Settings.Player Settings.Expanded Ambient Mode')"
+            :description="t('Tooltips.Player Settings.Expanded Ambient Mode')"
+            :icon="['fas', 'expand']"
+          />
+        </template>
         <FtSettingSwitchRow
           setting="musicVisualizer"
           :title="t('Settings.Player Settings.Music Visualizer')"
@@ -770,6 +794,15 @@
             :title="t('Settings.Player Settings.Show Swipe to Seek Preview')"
             :icon="['fas', 'images']"
           />
+        </template>
+        <FtSettingSwitchRow
+          v-if="IS_CAPACITOR || HAS_TOUCH_SCREEN"
+          setting="enableDoubleTapSeek"
+          :title="t('Settings.Player Settings.Double-Tap the Sides to Skip')"
+          :tooltip="t('Tooltips.Player Settings.Double-Tap the Sides to Skip')"
+          :icon="['fas', 'hand-pointer']"
+        />
+        <template v-if="IS_CAPACITOR">
           <FtSettingSwitchRow
             setting="enableMobileChapterTaps"
             :title="t('Settings.Player Settings.Double-Tap With Two Fingers to Skip Chapters')"
@@ -1095,6 +1128,7 @@ import { initializePlatformInfo, supportsAutoPictureInPictureMinimize } from '..
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../../helpers/player/autoQuality'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../helpers/player/playbackRates'
 import { createFrameWrite } from '../../../helpers/frameWrite'
+import { hasTouchScreen } from '../../../helpers/touchScreen'
 
 defineProps({
   // Which tab of the Player settings to show
@@ -1114,6 +1148,7 @@ const QUICK_PLAYBACK_SPEED_LIMIT = 14
 /** @type {boolean} */
 const USING_ELECTRON = process.env.IS_ELECTRON
 const IS_CAPACITOR = process.env.IS_CAPACITOR
+const HAS_TOUCH_SCREEN = hasTouchScreen()
 const IS_IOS = process.env.IS_IOS
 
 const dataSaverPresets = getDataSaverPresets(DEFAULT_SETTINGS, {
@@ -1403,6 +1438,8 @@ const defaultInterval = useSetting('defaultInterval')
 const defaultAutoplayInterruptionIntervalHours = useSetting('defaultAutoplayInterruptionIntervalHours')
 
 const defaultSkipInterval = useSetting('defaultSkipInterval')
+const ambientMode = useSetting('ambientMode')
+const ambientModeStrength = useSetting('ambientModeStrength')
 
 /** @type {import('vue').ComputedRef<number>} */
 const defaultVolume = computed(() => Math.round(store.getters.getDefaultVolume * 100))

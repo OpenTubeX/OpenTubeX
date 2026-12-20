@@ -76,6 +76,9 @@ Home Page:
   Hide subscribed channels: Ukryj subskrybowane kanały
   Hide subscribed channels description: Ukrywa filmy z kanałów, które subskrybujesz, aby nowe kanały miały więcej miejsca.
 Subscriptions:
+  No Subscriptions: "Brak subskrypcji"
+  No Subscriptions Description: "Zaimportuj subskrypcje z innej aplikacji lub kopii zapasowej albo wyszukaj kanał i go zasubskrybuj."
+  Find Channels: "Znajdź kanały"
   Refresh Cancel Failed: "Nie udało się anulować odświeżania. Spróbuj ponownie."
   Channel Errors:
     Summary: "Nie udało się odświeżyć 1 kanału. | Nie udało się odświeżyć {count} kanałów. | Nie udało się odświeżyć {count} kanałów."
@@ -496,8 +499,12 @@ Settings:
       Keep Language Model Loaded: "Utrzymuj model językowy {source} → {target} wczytany"
       Keep Loaded Description: "Przypięte modele wczytują się przy uruchomieniu aplikacji i pozostają w pamięci, więc ich tłumaczenia zaczynają się od razu."
       Language Download Failed: "Nie udało się pobrać modeli językowych dla języka: {language}"
-      Download Models Automatically: "Pobieraj modele językowe automatycznie"
-      Download Models Automatically Description: "Gdy wyłączone, tłumaczenia pytają przed pobraniem, a pobrane modele nie są aktualizowane."
+      Download Models: "Pobieraj modele językowe"
+      Download Models Description: "„Gdy tłumaczę” pobiera tylko dla tłumaczeń, które uruchamiasz, a automatyczne tłumaczenia korzystają z pobranych modeli. „Najpierw pytaj” blokuje też aktualizację pobranych modeli."
+      Download Model Modes:
+        Always: "Automatycznie"
+        Manual: "Gdy tłumaczę"
+        Ask: "Najpierw pytaj"
     Playlist View Type:
       Playlist View Type: "Układ playlist"
     Thumbnail Previews: Podglądy w miniaturach
@@ -551,6 +558,9 @@ Settings:
     Auto Load Comments:
       Label: Automatyczne wczytywanie komentarzy
       Tooltip: Wczytuj komentarze po otwarciu strony i kolejne podczas przewijania.
+    Autoplay Comment Animations:
+      Label: Automatycznie odtwarzaj GIF-y w komentarzach
+      Tooltip: Odtwarzaj animowane obrazy w komentarzach i odpowiedziach bez najeżdżania na nie kursorem. Opcja „Ogranicz animacje” zatrzymuje je w miejscu.
     Haptic Feedback: Reakcja haptyczna
     Ignore System Haptics Setting: Ignoruj systemowe ustawienie haptyki
     Share Menu Playlist: Playlista dla udostępnionych filmów
@@ -575,6 +585,7 @@ Settings:
     Edit Engine URL: Edytuj adres URL wyszukiwania wyszukiwarki {engine}
   Theme Settings:
     TV Layout: Układ TV
+    TV Screen Margin: "Margines ekranu"
     Toggle Playback With Tab Icon: Odtwarzaj i wstrzymuj ikoną karty
     Switch Tabs on Mouse Release: "Przełączaj karty po zwolnieniu przycisku myszy"
     Show New Tab Button Next to Tabs: Pokaż przycisk nowej karty obok kart
@@ -709,6 +720,8 @@ Settings:
       Dim Only: "Tylko przyciemnij"
     Click Scrollbar Track to Scroll: "Przewijaj kliknięciem paska przewijania"
   Player Settings:
+    Expanded Ambient Mode: "Rozszerzony tryb otoczenia"
+    Ambient Mode Strength: "Siła trybu otoczenia"
     Navigation Keys Follow Focus: "Klawisze nawigacji podążają za fokusem"
     Video Volume Interval: "Kroki głośności"
     Hold to Speed Up:
@@ -829,6 +842,7 @@ Settings:
     Timestamp Notes:
       Enable: "Włącz notatki ze znacznikami czasu"
       Show Notes: 'Pokaż notatki'
+    Double-Tap the Sides to Skip: "Dwukrotne stuknięcie boków filmu przewija"
     Double-Tap With Two Fingers to Skip Chapters: "Dwukrotne stuknięcie dwoma palcami przełącza rozdziały"
     Player Controls:
       Audio: Dźwięk
@@ -889,6 +903,7 @@ Settings:
     Automatic Downloads Save Thumbnails: Zapisuj miniatury
     No Media Download: Nie pobieraj multimediów
     Remove Listened Episodes: Usuwaj pobrane odcinki po wysłuchaniu
+    Remove Watched Videos: Usuwaj pobrane filmy po obejrzeniu
   Thumbnail Saving:
     Thumbnail Saving: Miniatury
     Enable: Włącz zapisywanie miniatur
@@ -1541,6 +1556,7 @@ Settings:
       Font Size: "rozmiar tekstu, większy tekst, mniejszy tekst, czcionka"
       UI Scale: "powiększenie, zoom, rozmiar, większe, mniejsze"
       TV Layout: "telewizor, TV, pilot, kanapa"
+      TV Screen Margin: "overscan, krawędzie, ramka, obcięte, przerwa"
     Parental Control Settings:
       Show Family Friendly Only: "dzieci, rodzina, kontrola rodzicielska, bezpieczeństwo dzieci"
     General Settings:
@@ -1997,6 +2013,9 @@ Video:
   Translate Chat Message: "Przetłumacz wiadomość"
   Show Original Chat Message: "Pokaż oryginalną wiadomość"
   Translating Chat Message: "Tłumaczenie wiadomości"
+  Transcript:
+    Not Translated: "Przetłumaczenie tej transkrypcji wymaga pobrania modelu językowego."
+    Translate: "Przetłumacz"
 Change Format:
   yt-dlp Error Template: "yt-dlp nie mógł dostarczyć strumieni: {error}"
   Local Video File: Lokalny plik filmu
@@ -2209,6 +2228,7 @@ Tooltips:
     Untranslated Languages: „Języki, które rozumiesz” zachowuje tłumaczenia YouTube dla tytułów, opisów i rozdziałów filmów oraz opisów kanałów w innych językach. Rozumiesz język aplikacji, język treści oraz języki dodane w sekcji „Tłumaczenie”. Język filmu jest pobierany z jego dźwięku, gdy YouTube go podaje, a w przeciwnym razie wykrywany z tekstu. Nazwy kanałów zawsze zachowują oryginalny tekst.
     Platforms You Use: OpenTubeX oferuje wyszukiwanie, strony kanałów i obserwowanie tylko dla zaznaczonych platform. Kanały obserwowane na pozostałych zostają zapisane i wracają, gdy ponownie zaznaczysz ich platformę. YouTube jest zawsze włączony.
   Player Settings:
+    Expanded Ambient Mode: "Rozciąga poświatę na całe okno i pozwala jej prześwitywać przez nawigację oraz karty wokół odtwarzacza."
     Navigation Keys Follow Focus: "Klawisze nawigacji, takie jak strzałki, sterują odtwarzaczem, dopóki nie klikniesz poza nim, na przykład w komentarzach. Potem przewijają stronę, dopóki ponownie nie klikniesz odtwarzacza."
     Video Volume Interval: "O ile zwiększa się lub zmniejsza głośność za każdym naciśnięciem klawisza strzałki w górę lub w dół albo przewinięciem w celu jej zmiany."
     Hold to Speed Up: Naciśnij i przytrzymaj odtwarzacz lub przytrzymaj klawisz spacji, aby tymczasowo pomnożyć aktualną prędkość odtwarzania przez wybraną wartość.
@@ -2237,6 +2257,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Pokazuj pasek stanu tylko po przesunięciu palcem od krawędzi ekranu i po chwili ukrywaj go ponownie. Dotknięcie odtwarzacza już go nie pokazuje."
     Ask Before Preloading Large Playlists: "Prosi o potwierdzenie przed wstępnym wczytaniem wszystkich filmów z playlisty zawierającej więcej niż {count} filmów."
     Enable Timestamp Notes: 'Dodaje do odtwarzacza przycisk, który wstrzymuje film i otwiera notatkę z linkiem do bieżącego momentu, oraz przycisk Dodaj zakładkę, który zapisuje moment bez wstrzymywania, aby można było dodać notatkę później. Oba mają też skróty klawiszowe. Strona Notatki zbiera notatki według filmów, a tam możesz je edytować, skopiować jako Markdown, zapisać do pliku lub na komputerze dodać do Obsidiana.'
+    Double-Tap the Sides to Skip: "Stuknij dwukrotnie prawą stronę filmu, aby przewinąć do przodu, lub lewą, aby przewinąć do tyłu o interwał przewijania. Każde kolejne stuknięcie po tej samej stronie przewija ponownie."
     Double-Tap With Two Fingers to Skip Chapters: "Stuknij dwukrotnie dwoma palcami w prawą stronę filmu, aby przejść do następnego rozdziału, lub w lewą stronę, aby wrócić do początku bieżącego rozdziału. W ciągu pierwszych 3 sekund rozdziału lewa strona przenosi zamiast tego do poprzedniego rozdziału, więc powtarzając gest, cofasz się kolejno przez rozdziały."
     Auto Select Dubs: Gdy oryginalny dźwięk filmu jest w języku, którego nie rozumiesz, odtwarza jego dubbing w języku, który rozumiesz, jeśli jest dostępny. Rozumiesz język aplikacji, język treści oraz języki dodane w sekcji „Tłumaczenie”. W odtwarzaczu nadal możesz wybrać inną ścieżkę audio.
   Download Settings:
@@ -2245,6 +2266,8 @@ Tooltips:
     Bandwidth Limit: Ogranicza łączną szybkość transferu kolejki, dzieląc limit między równoczesne zadania. Wpisz 0, aby wyłączyć limit.
     Remove Listened Episodes: Usuwa pobrany odcinek RSS lub podcastu, gdy zostanie uznany za obejrzany, czyli po osiągnięciu progu obejrzenia lub oznaczeniu go jako obejrzany. Odtwarzany odcinek zostanie usunięty po jego opuszczeniu. Pozostałe pobrane pliki zostają.
     Remove Listened Episodes To Trash: Przenosi pobrany odcinek RSS lub podcastu do kosza, gdy zostanie uznany za obejrzany, czyli po osiągnięciu progu obejrzenia lub oznaczeniu go jako obejrzany. Odtwarzany odcinek zostanie przeniesiony po jego opuszczeniu. Pozostałe pobrane pliki zostają.
+    Remove Watched Videos: Usuwa pobrany film albo utwór lub transmisję z innej witryny, gdy zostanie uznany za obejrzany, czyli po osiągnięciu progu obejrzenia lub oznaczeniu go jako obejrzany. Odtwarzany film zostanie usunięty po jego opuszczeniu. Pobrane playlisty, fragmenty filmów i odcinki RSS zostają.
+    Remove Watched Videos To Trash: Przenosi pobrany film albo utwór lub transmisję z innej witryny do kosza, gdy zostanie uznany za obejrzany, czyli po osiągnięciu progu obejrzenia lub oznaczeniu go jako obejrzany. Odtwarzany film zostanie przeniesiony po jego opuszczeniu. Pobrane playlisty, fragmenty filmów i odcinki RSS zostają.
   External Software Settings:
     Managed Tool Updates: Wybierz, czy zarządzane narzędzia mają aktualizować się automatycznie, pytać przed aktualizacją czy korzystać tylko z przycisków aktualizacji ręcznej. Brakujące narzędzia nadal będą pobierane, gdy okażą się potrzebne.
     Cookie Source: Wybierz, czy yt-dlp ma odczytywać plik ciasteczek w formacie Netscape, czy ciasteczka z zainstalowanej przeglądarki na potrzeby uwierzytelnionego odtwarzania.
@@ -2295,6 +2318,7 @@ Tooltips:
     Notify About Inactive Channels: "Powiadamia, gdy subskrybowane kanały i kanały RSS nie publikują niczego przez tak długi czas. Na stronie Kanały można je posortować według ostatnio przesłanego filmu."
   Theme Settings:
     TV Layout: Pokazuje duże rzędy filmów, po których poruszasz się pilotem, otwiera strony z bocznego paska i odtwarza filmy na całym ekranie. Android TV i Google TV zaczynają z tą opcją włączoną.
+    TV Screen Margin: "Trzyma interfejs z dala od krawędzi ekranu, które wiele telewizorów obcina. Wyłącz, jeśli Twój telewizor pokazuje cały obraz."
     Toggle Playback With Tab Icon: Kliknięcie ikony karty z odtwarzanym lub wstrzymanym filmem wstrzymuje go lub wznawia bez przełączania na tę kartę.
     Switch Tabs on Mouse Release: "Kliknięcie karty przełącza na nią po zwolnieniu przycisku myszy, a nie po jego naciśnięciu, więc przeciąganie karty w celu jej przeniesienia nie przełącza na nią."
     Only Show Important Notifications: Ukrywa powiadomienia w aplikacji, które jedynie potwierdzają działanie lub informują o stanie, w tym te oferujące Cofnij. Błędy, ostrzeżenia, ustawione przez Ciebie przypomnienia oraz powiadomienia wymagające decyzji, takie jak monity o aktualizację, nadal się wyświetlają. Postęp operacji w tle, takich jak odświeżanie subskrypcji, jest pokazywany na globalnym pasku postępu zamiast w powiadomieniu. Nie dotyczy to powiadomień systemowych.
@@ -2512,6 +2536,7 @@ Downloads:
   Waiting for Charging: "Oczekiwanie na ładowarkę"
   Remove File Failed: Nie można usunąć pobranego pliku.
   Removed Listened Episode: Usunięto pobrany odcinek „{title}” po wysłuchaniu
+  Removed Watched Video: Usunięto pobrany plik „{title}” po obejrzeniu
 Playlist:
   Jump to Current Video: "Przejdź do bieżącego filmu"
   Sort Loading Progress: "Wczytywanie filmów do sortowania: {loaded} z {total}"
@@ -2613,6 +2638,10 @@ App Lock:
   Prompt Title: "Odblokuj OpenTubeX"
 
 History:
+  Empty Description: "Tutaj pojawią się oglądane filmy."
+  History Off: "Historia oglądania jest wyłączona"
+  History Off Description: "Dopóki jest wyłączona, oglądane filmy nie są zapisywane."
+  Turn On History: "Włącz historię oglądania"
   All Time: Cały czas
   From Date: 'Od'
   To Date: 'Do'
@@ -3212,6 +3241,8 @@ Twitch Chat:
   Sends As: "Zostanie wysłane:"
   Translation Preview Hint: "Twoje wiadomości są wysyłane w tym języku."
   Translation Failed: "Twoja wiadomość nie została wysłana, ponieważ nie udało się jej przetłumaczyć: {error}"
+  Edit Translation: "Edytuj tłumaczenie"
+  Edited Translation Hint: "Twoje edytowane tłumaczenie zostanie wysłane bez zmian."
   Translation Preview Hint YouTube: "Wyślij tłumaczy wiadomość przez YouTube i pokazuje ją tutaj. Naciśnij Wyślij ponownie, aby ją wysłać."
 Emote Picker:
   Emotes: Emotki

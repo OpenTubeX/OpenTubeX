@@ -56,6 +56,7 @@
           </div>
           <div class="channelActions">
             <PlatformFollowButton
+              v-if="!hideUnsubscribeButton"
               :platform="platform.id"
               :channel-id="channel.id"
             />
@@ -191,6 +192,7 @@ import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { formatSubscriberCount, openExternalLink } from '../../helpers/utils'
 import { useTabAvatar, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { getPlatform, getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/index'
+import { appendPlatformResults } from '../../../platforms/results'
 
 const TAB_ICONS = {
   videos: ['fas', 'video'],
@@ -215,6 +217,7 @@ const tabLabels = computed(() => ({
 }))
 
 const hideChannelSubscriptions = computed(() => store.getters.getHideChannelSubscriptions)
+const hideUnsubscribeButton = computed(() => store.getters.getHideUnsubscribeButton)
 
 const platform = computed(() => getPlatform(route.query.platform))
 const channelId = computed(() => typeof route.query.id === 'string' ? route.query.id : '')
@@ -334,7 +337,7 @@ async function loadPage(tab, more = false, firstPage = undefined) {
   try {
     const result = await (firstPage ?? platform.value.getChannelPage(getPlatformFetch(platform.value.id), channel.value, tab, more ? current.continuation : null))
     if (generation !== loadGeneration) return
-    current.results = more ? [...current.results, ...result.results] : result.results
+    current.results = more ? appendPlatformResults(current.results, result.results) : result.results
     current.continuation = result.continuation
     current.loaded = true
     rememberLoadedPages()

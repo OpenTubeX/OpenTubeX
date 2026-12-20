@@ -15,7 +15,7 @@
   >
     <div class="shareMenu">
       <div
-        v-if="isVideo && !externalUrl"
+        v-if="isVideo && (!externalUrl || getTimestamp)"
         class="shareTimestamp"
       >
         <FtIcon
@@ -328,16 +328,16 @@ if (isVideo.value && !props.externalUrl && !props.getTimestamp) {
 
 function shareExternal() {
   iconButton.value.hideDropdown()
-  return platformShare.shareLink(props.externalUrl)
+  return platformShare.shareLink(getFinalUrl(props.externalUrl))
 }
 
 function copyExternal() {
-  copyToClipboard(props.externalUrl)
+  copyToClipboard(getFinalUrl(props.externalUrl), { messageOnSuccess: includeTimestamp.value ? t('Share.Timestamp Link Copied') : null })
   iconButton.value.hideDropdown()
 }
 
 function openExternal() {
-  openExternalLink(props.externalUrl)
+  openExternalLink(getFinalUrl(props.externalUrl))
   iconButton.value.hideDropdown()
 }
 
@@ -413,7 +413,7 @@ function getFinalUrl(url) {
   if (isChannel.value || isPlaylist.value || isPost.value) {
     return url
   }
-  return includeTimestamp.value ? appendTimestamp(url, props.getTimestamp()) : url
+  return includeTimestamp.value && props.getTimestamp ? appendTimestamp(url, Math.floor(props.getTimestamp())) : url
 }
 </script>
 <style scoped src="./FtShareButton.css" />

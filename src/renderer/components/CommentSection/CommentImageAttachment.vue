@@ -2,7 +2,7 @@
   <div
     v-if="source || attachment.unavailableText"
     class="commentImageAttachment"
-    :class="{ commentAttachmentReady: posterReady }"
+    :class="{ commentAttachmentReady: posterReady, commentAttachmentAutoplay: autoplay }"
   >
     <p v-if="failed || !source">
       {{ attachment.unavailableText || $t('Comments.Image unavailable') }}
@@ -36,6 +36,7 @@
 <script setup>
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import FtRetryImage from '../FtRetryImage.vue'
+import store from '../../store/index'
 
 const props = defineProps({
   attachment: {
@@ -44,6 +45,7 @@ const props = defineProps({
   }
 })
 
+const autoplay = computed(() => store.getters.getAutoplayCommentAnimations)
 const failed = ref(false)
 const poster = useTemplateRef('poster')
 const posterReady = ref(false)
@@ -97,11 +99,11 @@ watch([width, height], drawPoster, { flush: 'post' })
 }
 
 .commentAttachmentReady > .commentAttachmentAnimation,
-:root:not([data-reduced-motion='reduce']) .commentAttachmentReady:hover > .commentAttachmentPoster {
+:root:not([data-reduced-motion='reduce']) :is(.commentAttachmentReady:hover, .commentAttachmentAutoplay) > .commentAttachmentPoster {
   display: none;
 }
 
-:root:not([data-reduced-motion='reduce']) .commentAttachmentReady:hover > .commentAttachmentAnimation {
+:root:not([data-reduced-motion='reduce']) :is(.commentAttachmentReady:hover, .commentAttachmentAutoplay) > .commentAttachmentAnimation {
   display: block;
 }
 </style>

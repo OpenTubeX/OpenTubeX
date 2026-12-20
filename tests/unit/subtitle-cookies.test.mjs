@@ -134,6 +134,25 @@ test('translates the original track when YouTube would refuse a signed-out trans
   ].join('\n'))
 })
 
+test('picking captions whose automatic translation skipped the model download translates them again', async (t) => {
+  stubCaptionFetch(t, () => {})
+  const requests = []
+  const translate = async (text, language, _source, _service, automatic) => {
+    requests.push(automatic)
+    if (!automatic) return await fakeTranslate(text, language)
+    // Lets the user's pick join the pending automatic translation first
+    await new Promise(resolve => setTimeout(resolve))
+    throw Object.assign(new Error('skipped'), { name: 'TranslationDownloadNotConfirmedError', declined: false })
+  }
+
+  const skippedUrl = url.replace('tlang=de', 'tlang=it').replace('fmt=vtt', 'fmt=srt')
+  const shown = getSubtitleRequestUrl(skippedUrl, {}, null, translate, { automatic: true })
+  const picked = getSubtitleRequestUrl(skippedUrl, {}, null, translate)
+  await assert.rejects(shown, { name: 'TranslationDownloadNotConfirmedError' })
+  assert.match(await picked, /^data:text\/srt;/)
+  assert.deepEqual(requests, [true, false])
+})
+
 test('spreads sentences split across cues, and unpunctuated captions, over their cues', async (t) => {
   const srt = [
     '1', '00:00:00,000 --> 00:00:02,000', 'so we went to the', '',

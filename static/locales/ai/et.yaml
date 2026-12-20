@@ -141,6 +141,9 @@ Home Page:
   Hide subscribed channels: Peida tellitud kanalid
   Hide subscribed channels description: Peidab videod kanalitelt, mille oled tellinud, et uued kanalid saaksid rohkem ruumi.
 Subscriptions:
+  No Subscriptions: "Tellimusi veel pole"
+  No Subscriptions Description: "Impordi oma tellimused teisest rakendusest või varukoopiast või otsi kanal ja telli see."
+  Find Channels: "Leia kanaleid"
   Refresh Cancel Failed: "Värskendamist ei õnnestunud tühistada. Proovige uuesti."
   Channel Errors:
     Summary: "1 kanalit ei õnnestunud värskendada. | {count} kanalit ei õnnestunud värskendada."
@@ -338,6 +341,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube'i esitusloendid võtavad vastu ainult YouTube'i videoid
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} on YouTube'i esitusloend, mis võtab vastu ainult YouTube'i videoid"
 History:
+  Empty Description: "Siin kuvatakse videod, mida vaatad."
+  History Off: "Vaatamisajalugu on välja lülitatud"
+  History Off Description: "Kuni see on välja lülitatud, vaadatud videoid ei salvestata."
+  Turn On History: "Lülita vaatamisajalugu sisse"
   From Date: 'Alates'
   To Date: 'Kuni'
   Channel Filter: 'Kanal'
@@ -668,8 +675,12 @@ Settings:
       Keep Language Model Loaded: "Hoia keelemudel {source} → {target} laaditud"
       Keep Loaded Description: "Kinnitatud mudelid laaditakse rakenduse käivitumisel ja jäävad mällu, nii et nende tõlked algavad kohe."
       Language Download Failed: "Keele {language} mudeleid ei õnnestunud alla laadida"
-      Download Models Automatically: "Laadi keelemudelid automaatselt alla"
-      Download Models Automatically Description: "Kui see on välja lülitatud, küsivad tõlked enne allalaadimist ja allalaaditud mudeleid ei uuendata."
+      Download Models: "Laadi keelemudelid alla"
+      Download Models Description: "„Kui ma tõlgin“ laadib alla ainult teie alustatud tõlgete jaoks, automaatsed tõlked aga kasutavad allalaaditud mudeleid. „Küsi enne“ takistab ka allalaaditud mudelite uuendamist."
+      Download Model Modes:
+        Always: "Automaatselt"
+        Manual: "Kui ma tõlgin"
+        Ask: "Küsi enne"
     Avoid translation:
       Avoid translation: Eelista tõlkimata videoteksti
       Disabled: Väljas
@@ -735,6 +746,9 @@ Settings:
     Auto Load Comments:
       Label: Laadi kommentaarid automaatselt
       Tooltip: Laadi kommentaarid lehe avamisel ja laadi kerimisel rohkem kommentaare.
+    Autoplay Comment Animations:
+      Label: Esita kommentaaride GIF-id automaatselt
+      Tooltip: Esita kommentaaride ja vastuste animeeritud pilte ilma kursorit nende kohale viimata. Vähendatud liikumine hoiab need paigal.
     Haptic Feedback: Haptiline tagasiside
     Ignore System Haptics Setting: Eira süsteemi haptika seadet
     Share Menu Playlist: Esitusloend jagatud videote jaoks
@@ -766,6 +780,7 @@ Settings:
     Engine Limit: Saate lisada kuni {count} kohandatud otsingumootorit.
   Theme Settings:
     TV Layout: Teleri paigutus
+    TV Screen Margin: "Ekraani veeris"
     Toggle Playback With Tab Icon: Esita ja peata vahekaardi ikooniga
     Switch Tabs on Mouse Release: "Vaheta vahekaarte hiirenupu vabastamisel"
     Show New Tab Button Next to Tabs: Kuva uue vahekaardi nupp vahekaartide kõrval
@@ -976,6 +991,8 @@ Settings:
       Dim Only: "Ainult tumenda"
     Click Scrollbar Track to Scroll: "Keri kerimisribal klõpsates"
   Player Settings:
+    Expanded Ambient Mode: "Laiendatud ümbrusrežiim"
+    Ambient Mode Strength: "Ümbrusrežiimi tugevus"
     Navigation Keys Follow Focus: "Navigeerimisklahvid järgivad fookust"
     Video Volume Interval: "Helitugevuse sammud"
     Rewind on Resume: "Keri jätkamisel tagasi"
@@ -1152,6 +1169,7 @@ Settings:
     Timestamp Notes:
       Enable: "Luba ajatempliga märkmed"
       Show Notes: "Näita märkmeid"
+    Double-Tap the Sides to Skip: "Kerimiseks topeltpuuduta video külgi"
     Double-Tap With Two Fingers to Skip Chapters: "Peatükkide vahetamiseks topeltpuuduta kahe sõrmega"
     Player Controls:
       Audio: Heli
@@ -1260,6 +1278,7 @@ Settings:
       On Unmetered Networks: Mahupiiranguta võrkudes
       While Charging: Laadimise ajal
     Remove Listened Episodes: Eemalda episoodide allalaadimised pärast kuulamist
+    Remove Watched Videos: Eemalda videote allalaadimised pärast vaatamist
   Thumbnail Saving:
     Thumbnail Saving: Pisipildid
     Enable: Luba pisipiltide salvestamine
@@ -2020,6 +2039,7 @@ Settings:
       Font Size: "teksti suurus, suurem tekst, väiksem tekst, font"
       UI Scale: "suum, suurus, suurem, väiksem, suurendus"
       TV Layout: "televiisor, teler, pult, kaugjuhtimispult, diivan"
+      TV Screen Margin: "overscan, servad, ääris, ära lõigatud, tühimik"
     Parental Control Settings:
       Show Family Friendly Only: "lapsed, pere, laste turvalisus, vanemlik järelevalve"
     General Settings:
@@ -2264,6 +2284,8 @@ Video:
     Load Error: Transkriptsiooni ei saanud laadida.
     Empty: See transkriptsioon ei sisalda teksti.
     No Results: Ükski transkriptsiooni lõik ei vasta otsingule.
+    Not Translated: "Selle transkriptsiooni tõlkimiseks tuleb alla laadida keelemudel."
+    Translate: "Tõlgi"
   Retry With Built-in Extraction: Proovi uuesti sisseehitatud meetodiga
   Retry With yt-dlp Extraction: Proovi uuesti yt-dlp abil
   Reloading video after streaming URL error: Video laaditakse voogedastuse URL-i vea tõttu uuesti
@@ -2926,6 +2948,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Skriptifaili asukoht, mida kasutatakse IP-blokeeringu tuvastamisel. OpenTubeX ootab skripti lõppemist ja laadib seejärel video uuesti. Kui varumeetod on lubatud, käivitatakse skript ainult siis, kui ka varumeetod nurjub.
   Player Settings:
+    Expanded Ambient Mode: "Laotab kuma üle kogu akna ja laseb sel paista läbi navigeerimise ja pleieri ümber olevate kaartide."
     Navigation Keys Follow Focus: "Navigeerimisklahvid, näiteks nooleklahvid, juhivad mängijat, kuni klõpsad sellest väljapoole, näiteks kommentaarides. Seejärel kerivad need lehte, kuni klõpsad uuesti mängijal."
     Video Volume Interval: "Kui palju helitugevus tõuseb või langeb iga kord, kui vajutad üles- või allanooleklahvi või kerid selle muutmiseks."
     Rewind on Resume: "Hüppab peatatud video jätkamisel nii mitu sekundit tagasi, et saaksid viimaseid hetki uuesti näha. Väljalülitamiseks määra 0."
@@ -2959,6 +2982,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Näita olekuriba ainult siis, kui pühid ekraani servast, ja peida see hetke pärast uuesti. Mängijale toksamine seda enam ei näita."
     Ask Before Preloading Large Playlists: "Küsib kinnitust enne, kui eellaaditakse kõik videod esitusloendist, milles on üle {count} video."
     Enable Timestamp Notes: "Lisab mängijasse nupu, mis peatab video ja avab märkme, mis viitab praegusele hetkele, ning nupu Lisa järjehoidja, mis salvestab hetke peatamata, et saaksid märkme hiljem lisada. Mõlemal on ka kiirklahvid. Leht Märkmed koondab sinu märkmed videote kaupa, kus saad neid muuta, kopeerida Markdownina, salvestada faili või arvutis Obsidiani lisada."
+    Double-Tap the Sides to Skip: "Topeltpuuduta video paremat külge edasi kerimiseks või vasakut külge tagasi kerimiseks kiirkerimise välba võrra. Iga järgmine puudutus samal küljel kerib uuesti."
     Double-Tap With Two Fingers to Skip Chapters: "Järgmisele peatükile liikumiseks topeltpuuduta kahe sõrmega video paremat poolt või praeguse peatüki algusesse naasmiseks vasakut poolt. Peatüki esimese 3 sekundi jooksul viib vasak pool hoopis eelmisele peatükile, nii et kordamisel liigud peatükkide kaupa tagasi."
     Auto Select Dubs: Kui video originaalheli on keeles, mida te ei loe, esitatakse selle dublaaž keeles, mida loete, kui see on olemas. Te loete rakenduse keelt, sisu keelt ja jaotises „Tõlkimine“ lisatud keeli. Mängijas saate endiselt valida muu heliriba.
   Download Settings:
@@ -2968,6 +2992,8 @@ Tooltips:
     Bandwidth Limit: Piirab järjekorra kogu edastuskiirust, jagades selle piirangu samaaegsete tööde vahel. Piirangu eemaldamiseks sisesta 0.
     Remove Listened Episodes: Kustutab RSS- või taskuhäälingu episoodi allalaadimise, kui see loetakse vaadatuks, st kui jõuad vaatamise lävendini või märgid selle vaadatuks. Esitatav episood kustutatakse, kui sellest lahkud. Muud allalaadimised jäävad alles.
     Remove Listened Episodes To Trash: Teisaldab RSS- või taskuhäälingu episoodi allalaadimise prügikasti, kui see loetakse vaadatuks, st kui jõuad vaatamise lävendini või märgid selle vaadatuks. Esitatav episood teisaldatakse, kui sellest lahkud. Muud allalaadimised jäävad alles.
+    Remove Watched Videos: Kustutab video või muu saidi loo või voo allalaadimise, kui see loetakse vaadatuks, st kui jõuad vaatamise lävendini või märgid selle vaadatuks. Esitatav video kustutatakse, kui sellest lahkud. Esitusloendite allalaadimised, videote osad ja RSS-episoodid jäävad alles.
+    Remove Watched Videos To Trash: Teisaldab video või muu saidi loo või voo allalaadimise prügikasti, kui see loetakse vaadatuks, st kui jõuad vaatamise lävendini või märgid selle vaadatuks. Esitatav video teisaldatakse, kui sellest lahkud. Esitusloendite allalaadimised, videote osad ja RSS-episoodid jäävad alles.
   External Software Settings:
     yt-dlp Source: OpenTubeX võib kasutada süsteemi paigaldatud yt-dlp-d või laadida alla ja hallata oma yt-dlp koopiat, mida hoitakse kasutajaandmete kaustas.
     yt-dlp Channel: Vali, millise yt-dlp väljalaskekanali OpenTubeX alla laadib ja haldab. Enamikule kasutajatele on soovitatav Stable.
@@ -3027,6 +3053,7 @@ Tooltips:
     Notify About Inactive Channels: "Teavitab sind, kui tellitud kanalid ja vood pole nii kaua midagi avaldanud. Kanalite lehte saab sorteerida viimase üleslaadimise järgi."
   Theme Settings:
     TV Layout: Näitab suuri videoridu, milles liigud puldiga, avab lehti küljeribalt ja esitab videoid kogu ekraanil. Android TV ja Google TV alustavad selle sisselülitatuna.
+    TV Screen Margin: "Hoiab liidese eemal ekraani servadest, mida paljud telerid ära lõikavad. Lülita see välja, kui sinu teler näitab kogu pilti."
     Toggle Playback With Tab Icon: Klõps esitatava või peatatud videoga vahekaardi ikoonil peatab või jätkab video, ilma et vahekaardile lülitutaks.
     Switch Tabs on Mouse Release: "Vahekaardil klõpsamine lülitub sellele hiirenupu vabastamisel, mitte vajutamisel, nii et vahekaardi lohistamine selle teisaldamiseks ei lülitu sellele."
     Only Show Important Notifications: Peidab rakendusesisesed teavitused, mis ainult kinnitavad toimingut või teatavad olekust, sealhulgas need, mis pakuvad valikut Võta tagasi. Vead, hoiatused, teie seadistatud meeldetuletused ja otsust nõudvad teavitused, nagu värskendusviibad, kuvatakse endiselt. Taustatoimingute edenemine, näiteks tellimuste värskendamine, kuvatakse teavituse asemel üldisel edenemisribal. Süsteemiteavitusi see ei mõjuta.
@@ -3295,6 +3322,7 @@ Downloads:
   Waiting for Charging: "Ootab laadijat"
   Remove File Failed: Allalaaditud faili eemaldamine nurjus.
   Removed Listened Episode: „{title}“ allalaadimine eemaldati pärast kuulamist
+  Removed Watched Video: „{title}“ allalaadimine eemaldati pärast vaatamist
 Channels:
   Load More Channels: "Laadi rohkem kanaleid"
   Activity: Tegevus
@@ -3856,6 +3884,8 @@ Twitch Chat:
   Sends As: "Saadetakse:"
   Translation Preview Hint: "Sinu sõnumid saadetakse selles keeles."
   Translation Failed: "Sinu sõnumit ei saadetud, sest seda ei õnnestunud tõlkida: {error}"
+  Edit Translation: "Muuda tõlget"
+  Edited Translation Hint: "Sinu muudetud tõlge saadetakse nii, nagu see on."
   Translation Preview Hint YouTube: "Saada tõlgib sinu sõnumi YouTube'iga ja näitab seda siin. Selle saatmiseks vajuta uuesti Saada."
 Emote Picker:
   Emotes: Emotikonid

@@ -239,7 +239,7 @@
         <div class="infoLine">
           <!-- Like on Twitch, a stream with other channels lists them all on hover or when pressed -->
           <component
-            :is="collaborators.length > 0 ? 'button' : channelRoute || feedLinkAttributes ? 'router-link' : 'bdi'"
+            :is="collaborators.length > 0 ? 'button' : enableChannelLinks && (channelRoute || feedLinkAttributes) ? 'router-link' : 'bdi'"
             v-if="data.author || platform"
             ref="channelNameRef"
             class="channelName"
@@ -644,6 +644,8 @@ const platform = computed(() => findPlatformMetadata(props.data.platform))
 const platformIcon = computed(() => platform.value ? PLATFORM_ICONS[platform.value.id] : null)
 const showSubscribedBadge = inject(subscribedBadgesKey, false)
 const channelFollowed = computed(() => showSubscribedBadge && followsItemChannel(props.data))
+// Like on YouTube videos, the setting turns the channel's link into text
+const enableChannelLinks = computed(() => !store.getters.getDisableChannelLinks)
 const channelRoute = computed(() => platform.value && props.data.channelId
   ? getPlatformChannelRoute(platform.value.id, props.data.channelId)
   : null)
@@ -695,6 +697,7 @@ const channelNameAttributes = computed(() => {
       }
     }
   }
+  if (!enableChannelLinks.value) return {}
   if (channelRoute.value) return { to: channelRoute.value, 'data-tab-title': props.data.author }
   return feedLinkAttributes.value ?? {}
 })

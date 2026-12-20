@@ -57,6 +57,7 @@ import {
 import { createMobileMiniMorph } from './scrollMiniPlayerMorph'
 import { COLLAPSE_SPRING, createSpring, createVelocityTracker, EXPAND_SPRING } from './spring'
 import { useScrollMiniPlayerControls } from './useScrollMiniPlayerControls'
+import { isRendered } from '../../../helpers/rendered'
 
 const SCROLL_MINI_DRAG_HANDLE_CONTRAST_MS = 400
 // --mobile-nav-float-gap and --mobile-mini-bar-float-gap in App.css
@@ -620,7 +621,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     // replaces the mini player of the previous video. Both keep its last
     // inline size. Hidden tabs still cannot dock. Background tabs keep their
     // layout without rendering it, so their players count as hidden.
-    const hidden = container.value?.checkVisibility?.() === false || !container.value?.offsetWidth
+    const hidden = (container.value && !isRendered(container.value)) || !container.value?.offsetWidth
     if (hidden && (watchNavigation?.detached.value || miniPlayerStartPending?.value)) {
       return lastKnownInlinePlayerHeight
     }
@@ -2116,9 +2117,10 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
   // Toggling or resizing the vertical tab bar changes the usable area without
   // firing a window resize, so re-dock explicitly (after the DOM updates, so the
   // rail's new bounds are measurable).
-  // Turning the floating navigation bar on or off moves the bar too.
+  // Turning the floating navigation bar on or off moves the bar too, and the
+  // TV screen margin changes the insets the player keeps clear of.
   watch(
-    () => [store.getters.getTabBarPosition, store.getters.getVerticalTabBarWidth, store.getters.getFloatingNavigationBar],
+    () => [store.getters.getTabBarPosition, store.getters.getVerticalTabBarWidth, store.getters.getFloatingNavigationBar, store.getters.getTvScreenMargin],
     () => { nextTick(resnapScrollMiniPlayerToEdge) }
   )
 

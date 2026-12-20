@@ -412,7 +412,9 @@ Subscriptions:
     # On Subscriptions Page
   Subscriptions: Subscriptions
   'This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting': This profile has a large number of subscriptions.  Forcing RSS to avoid rate limiting
-  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': Your Subscription list is currently empty. To import subscriptions, open Settings → Data and select Import next to Subscriptions. You can also search for a channel and subscribe to it.
+  No Subscriptions: No subscriptions yet
+  No Subscriptions Description: Import your subscriptions from another app or a backup, or search for a channel and subscribe to it.
+  Find Channels: Find channels
   Disabled Automatic Fetching: You have disabled automatic subscription fetching. Refresh subscriptions to see them here.
   Empty Channels: Your subscribed channels currently do not have any videos.
   Empty Posts: Your subscribed channels currently do not have any posts.
@@ -865,6 +867,10 @@ History:
   History: History
   Watch History: Watch History
   Your history list is currently empty.: Your history list is currently empty.
+  Empty Description: Videos you watch will appear here.
+  History Off: Watch history is off
+  History Off Description: Videos you watch aren't saved while it's off.
+  Turn On History: Turn on watch history
   Empty Search Message: There are no videos in your history that match your search
   Search bar placeholder: "Search in History"
   Case Sensitive Search: Case Sensitive Search
@@ -1062,6 +1068,7 @@ Settings:
       Font Size: text size, bigger text, smaller text
       UI Scale: zoom, size, bigger, smaller
       TV Layout: television, remote control, couch
+      TV Screen Margin: "overscan, edges, border, cut off, gap, safe area"
     Parental Control Settings:
       Show Family Friendly Only: kids, children, family, child safety
     General Settings:
@@ -1237,6 +1244,9 @@ Settings:
     Auto Load Comments:
       Label: Auto load comments
       Tooltip: Load comments when the page opens and load more comments as you scroll.
+    Autoplay Comment Animations:
+      Label: Autoplay GIFs in comments
+      Tooltip: Play animated images in comments and replies without hovering over them. Reduced motion keeps them still.
     Default Landing Page: "Default landing page"
     New Tab Position:
       New Tab Position: "Open new tabs"
@@ -1297,8 +1307,12 @@ Settings:
       Keep Language Model Loaded: "Keep the {source} to {target} language model loaded"
       Keep Loaded Description: "Pinned models load when the app starts and stay in memory, so their translations start right away."
       Language Download Failed: "Could not download the {language} language models"
-      Download Models Automatically: Download language models automatically
-      Download Models Automatically Description: "When off, translations ask before downloading, and downloaded models aren't updated."
+      Download Models: Download language models
+      Download Models Description: "“When I translate” downloads only for translations you start, while automatic ones use the downloaded models. “Ask first” also keeps downloaded models from updating."
+      Download Model Modes:
+        Always: Automatically
+        Manual: When I translate
+        Ask: Ask first
     Content Language:
       Content Language: "Content language"
       App Language: "App language"
@@ -1445,6 +1459,7 @@ Settings:
     Show New Tab Button Next to Tabs: "Show new tab button next to tabs"
     Use Custom Title Bar: "Use custom title bar"
     TV Layout: TV layout
+    TV Screen Margin: "Screen margin"
     Tab Width: "Tab width"
     Vertical Tab Height: "Vertical tab height"
     Tab Layout:
@@ -1782,6 +1797,8 @@ Settings:
     Player Settings: Player
     yt-dlp Streaming: "yt-dlp streaming"
     Music Visualizer: Music visualizer
+    Expanded Ambient Mode: Expanded Ambient Mode
+    Ambient Mode Strength: Ambient Mode strength
     Play Next Video: "Autoplay recommended videos"
     Autoplay Playlists: "Autoplay playlist videos"
     Skip Unavailable Playlist Videos: "Skip unavailable playlist videos"
@@ -1999,6 +2016,7 @@ Settings:
     Keep Status Bar Hidden in Fullscreen: Keep status bar hidden in fullscreen
     Swipe Left or Right to Seek in Fullscreen: Swipe left or right to seek in fullscreen
     Show Swipe to Seek Preview: Show swipe-to-seek preview
+    Double-Tap the Sides to Skip: Double-tap the sides of the video to skip
     Double-Tap With Two Fingers to Skip Chapters: Double-tap with two fingers to skip chapters
     Enable Google Cast: "Enable Google Cast"
     Enable FCast: "Enable FCast"
@@ -2055,6 +2073,7 @@ Settings:
     Concurrent Downloads: Concurrent downloads
     Bandwidth Limit: Bandwidth limit (KiB/s)
     Remove Listened Episodes: Remove episode downloads after listening
+    Remove Watched Videos: Remove video downloads after watching
     Download Templates: "Download templates"
     Manage Download Templates: "Manage download templates ({templateCount})"
     New Template: "New template"
@@ -3318,6 +3337,8 @@ Video:
     Unavailable: A transcript is not available for this video.
     Load Error: The transcript could not be loaded.
     Empty: This transcript does not contain any text.
+    Not Translated: Translating this transcript needs a language model download.
+    Translate: Translate
     No Results: No transcript segments match your search.
   IP block: 'YouTube has blocked your IP address from watching videos, or this video may contain content featuring minors that YouTube restricts access to for signed-out users. If this is an IP block, try switching to a different VPN or proxy.'
   IP block account hint: "OpenTubeX can also play these videos with your YouTube account. Sign in under Settings > Accounts & sync."
@@ -4253,6 +4274,7 @@ Tooltips:
     Loop Shorts: When enabled, Shorts restart automatically. When disabled, Shorts stop at the end and show a replay button.
     Autoplay Next Short: When enabled, the next Short in the feed plays when one ends. The last Short, and a Short with comments or another panel open, follow Loop Shorts instead.
     Enable Video Zoom: Shows the Zoom control in the player's settings menu and lets you zoom by pinching or with keyboard shortcuts, then pan the zoomed video.
+    Double-Tap the Sides to Skip: Double-tap the right side of the video to fast-forward or the left side to rewind by the fast-forward / rewind interval. Each further tap on the same side skips again.
     Double-Tap With Two Fingers to Skip Chapters: Double-tap the right side of the video with two fingers to skip to the next chapter, or the left side to return to the start of the current chapter. In the first 3 seconds of a chapter, the left side goes to the previous chapter instead, so repeating it steps back through the chapters.
     Enable Seek History: Remembers where you jumped from in each video until the app closes. Shows the Seek history list in the player's settings menu and enables its keyboard shortcuts.
     Pause on Stream Recovery: "When the video stream fails and the player reloads it or switches to another format or engine, pause playback and keep the error at the top of the player until you dismiss it. When disabled, playback continues and the error appears briefly as a notification."
@@ -4266,6 +4288,7 @@ Tooltips:
     Voice-over Translation: "Sends the video ID, duration, and chosen language to the unofficial Yandex voice-over service when you request a translation."
     Hold to Speed Up: Press and hold the player, or hold the Spacebar, to temporarily multiply the current playback speed by the selected amount.
     Ambient Mode: Blends the video's colors into the area around the player.
+    Expanded Ambient Mode: Spreads the glow across the whole window and lets it show through the navigation and the cards around the player.
     Normalize Loudness: Turns down videos that are louder than most, so the volume doesn't jump between videos. Quiet videos keep their volume. Only works for videos loaded with the Local API.
     Auto Select Dubs: When a video's original audio is in a language you don't read, play its dub in one you do, if it has one. You read the app and content languages and the languages added under Translation. You can still pick another audio track in the player.
     Parallel Segment Loading: |
@@ -4298,6 +4321,8 @@ Tooltips:
     Bandwidth Limit: Caps the queue's combined transfer rate by dividing this limit between concurrent jobs. Enter 0 for no limit.
     Remove Listened Episodes: Deletes the download of an RSS or podcast episode once it counts as watched, when you reach the watched threshold or mark it as watched. An episode that is playing is deleted once you leave it. Other downloads stay.
     Remove Listened Episodes To Trash: Moves the download of an RSS or podcast episode to the trash once it counts as watched, when you reach the watched threshold or mark it as watched. An episode that is playing is moved once you leave it. Other downloads stay.
+    Remove Watched Videos: Deletes the download of a video, or of a track or stream from another site, once it counts as watched, when you reach the watched threshold or mark it as watched. A video that is playing is deleted once you leave it. Playlist downloads, parts of videos, and RSS episodes stay.
+    Remove Watched Videos To Trash: Moves the download of a video, or of a track or stream from another site, to the trash once it counts as watched, when you reach the watched threshold or mark it as watched. A video that is playing is moved once you leave it. Playlist downloads, parts of videos, and RSS episodes stay.
   External Software Settings:
     yt-dlp Source: OpenTubeX can either use the yt-dlp installed on your system or download
       and manage its own copy of yt-dlp, which is stored in the user data directory.
@@ -4384,6 +4409,7 @@ Tooltips:
     Switch Tabs on Mouse Release: "Clicking a tab switches to it when you release the mouse button instead of when you press it, so dragging a tab to move it doesn't switch to it."
     Use Custom Title Bar: Replaces the system title bar with the tab bar, or with the top navigation when tabs are not at the top, to save vertical space. The window controls appear in the corner of that bar.
     TV Layout: Shows large rows of videos that a remote moves through, opens pages from a rail at the side, and plays videos on the whole screen. Android TV and Google TV start with it on.
+    TV Screen Margin: "Keeps the interface away from the edges of the screen, which many TVs cut off. Turn it off if your TV shows the whole picture."
     Use Grid Player Menu: Arranges the video player's settings menu as a grid of tiles instead of a list of rows.
     UI Density: Changes the spacing in lists, menus, the side bar, and Settings.
     Modal Backdrop: Sets how the app looks behind dialogs and menus. Blurring it can be slow on less powerful devices.
@@ -4674,6 +4700,7 @@ Downloads:
   File Not Found: The downloaded file could not be found.
   Remove File Failed: Could not remove the downloaded file.
   Removed Listened Episode: 'Removed the download of "{title}" after you listened to it'
+  Removed Watched Video: 'Removed the download of "{title}" after you watched it'
   Files Missing: The downloaded file is no longer available on the filesystem. | The downloaded files are no longer available on the filesystem.
   Files Available: '{available} of {total} downloaded files are available.'
   More Files: 1 more file | {count} more files
@@ -5089,6 +5116,8 @@ Twitch Chat:
   Translation Preview Hint: "Your messages are sent in this language."
   Translation Preview Hint YouTube: "Send translates your message with YouTube and shows it here. Press Send again to send it."
   Translation Failed: "Your message wasn't sent because it couldn't be translated: {error}"
+  Edit Translation: "Edit the translation"
+  Edited Translation Hint: "Your edited translation is sent as it is."
   Replying To: "Replying to {name}"
   Cancel Reply: "Cancel reply"
   Show Thread: "Show thread"

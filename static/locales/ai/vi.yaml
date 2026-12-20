@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Ẩn các kênh đã đăng ký
   Hide subscribed channels description: Ẩn video từ các kênh bạn đã đăng ký để các kênh mới có thêm chỗ.
 Subscriptions:
+  No Subscriptions: "Chưa có kênh đăng ký nào"
+  No Subscriptions Description: "Nhập các kênh đăng ký từ ứng dụng khác hoặc bản sao lưu, hoặc tìm kiếm một kênh và đăng ký."
+  Find Channels: "Tìm kênh"
   Refresh Cancel Failed: "Không thể hủy làm mới. Hãy thử lại."
   Channel Errors:
     Summary: "Không thể làm mới {count} kênh."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Danh sách phát YouTube chỉ nhận video YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} là danh sách phát YouTube, chỉ nhận video YouTube"
 History:
+  Empty Description: "Các video bạn xem sẽ xuất hiện ở đây."
+  History Off: "Lịch sử xem đang tắt"
+  History Off Description: "Khi đang tắt, các video bạn xem sẽ không được lưu."
+  Turn On History: "Bật lịch sử xem"
   From Date: 'Từ'
   To Date: 'Đến'
   Channel Filter: 'Kênh'
@@ -752,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "Giữ mô hình ngôn ngữ {source} sang {target} luôn được tải"
       Keep Loaded Description: "Các mô hình đã ghim được tải khi ứng dụng khởi động và ở lại trong bộ nhớ, để bản dịch của chúng bắt đầu ngay."
       Language Download Failed: "Không thể tải xuống các mô hình ngôn ngữ {language}"
-      Download Models Automatically: "Tự động tải xuống mô hình ngôn ngữ"
-      Download Models Automatically Description: "Khi tắt, các bản dịch sẽ hỏi trước khi tải xuống, và các mô hình đã tải xuống không được cập nhật."
+      Download Models: "Tải xuống mô hình ngôn ngữ"
+      Download Models Description: "“Khi tôi dịch” chỉ tải xuống cho các bản dịch do bạn bắt đầu, còn các bản dịch tự động sẽ dùng các mô hình đã tải xuống. “Hỏi trước” cũng ngăn các mô hình đã tải xuống được cập nhật."
+      Download Model Modes:
+        Always: "Tự động"
+        Manual: "Khi tôi dịch"
+        Ask: "Hỏi trước"
     Avoid translation:
       Avoid translation: Ưu tiên nội dung video chưa dịch
       Disabled: Tắt
@@ -819,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: Tự động tải bình luận
       Tooltip: Tải bình luận khi mở trang và tải thêm khi bạn cuộn.
+    Autoplay Comment Animations:
+      Label: Tự động phát GIF trong bình luận
+      Tooltip: Phát ảnh động trong bình luận và câu trả lời mà không cần di chuột lên. Giảm chuyển động sẽ giữ chúng đứng yên.
     Haptic Feedback: Phản hồi xúc giác
     Ignore System Haptics Setting: Bỏ qua cài đặt xúc giác của hệ thống
     Share Menu Playlist: Danh sách phát cho video được chia sẻ
@@ -850,6 +864,7 @@ Settings:
     Engine Limit: Bạn có thể thêm tối đa {count} công cụ tìm kiếm tùy chỉnh.
   Theme Settings:
     TV Layout: Bố cục TV
+    TV Screen Margin: "Lề màn hình"
     Toggle Playback With Tab Icon: Phát và tạm dừng bằng biểu tượng thẻ
     Switch Tabs on Mouse Release: "Chuyển thẻ khi nhả nút chuột"
     Show New Tab Button Next to Tabs: Hiện nút thẻ mới bên cạnh các thẻ
@@ -1060,6 +1075,8 @@ Settings:
       Dim Only: "Chỉ làm tối"
     Click Scrollbar Track to Scroll: "Cuộn bằng cách nhấp vào thanh cuộn"
   Player Settings:
+    Expanded Ambient Mode: "Chế độ ánh sáng nền mở rộng"
+    Ambient Mode Strength: "Cường độ ánh sáng nền"
     Navigation Keys Follow Focus: "Phím điều hướng theo tiêu điểm"
     Video Volume Interval: "Bước âm lượng"
     Rewind on Resume: "Tua lại khi tiếp tục"
@@ -1237,6 +1254,7 @@ Settings:
     Timestamp Notes:
       Enable: "Bật ghi chú theo mốc thời gian"
       Show Notes: 'Hiện ghi chú'
+    Double-Tap the Sides to Skip: "Nhấn đúp vào hai bên video để tua"
     Double-Tap With Two Fingers to Skip Chapters: "Nhấn đúp bằng hai ngón tay để chuyển chương"
     Player Controls:
       Audio: Âm thanh
@@ -1345,6 +1363,7 @@ Settings:
       On Unmetered Networks: Trên mạng không đo lưu lượng
       While Charging: Khi đang sạc
     Remove Listened Episodes: Xóa bản tải xuống của tập sau khi nghe
+    Remove Watched Videos: Xóa bản tải xuống của video sau khi xem
   Thumbnail Saving:
     Thumbnail Saving: Hình thu nhỏ
     Enable: Bật lưu hình thu nhỏ
@@ -2111,6 +2130,7 @@ Settings:
       Font Size: "cỡ chữ, chữ to hơn, chữ nhỏ hơn"
       UI Scale: "thu phóng, zoom, kích thước, to hơn, nhỏ hơn"
       TV Layout: "tivi, TV, điều khiển từ xa, ghế sofa"
+      TV Screen Margin: "overscan, cạnh, viền, bị cắt, khoảng trống"
     Parental Control Settings:
       Show Family Friendly Only: "trẻ em, gia đình, an toàn cho trẻ, kiểm soát của phụ huynh"
     General Settings:
@@ -2360,6 +2380,8 @@ Video:
     Load Error: Không thể tải bản chép lời.
     Empty: Bản chép lời này không có văn bản.
     No Results: Không có đoạn chép lời phù hợp với tìm kiếm.
+    Not Translated: "Cần tải xuống mô hình ngôn ngữ để dịch bản chép lời này."
+    Translate: "Dịch"
   Retry With Built-in Extraction: Thử lại bằng trình trích xuất tích hợp
   Retry With yt-dlp Extraction: Thử lại bằng yt-dlp
   Reloading video after streaming URL error: Đang tải lại video sau lỗi URL luồng
@@ -3025,6 +3047,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Đường dẫn tệp tập lệnh sẽ chạy khi phát hiện bị chặn IP. OpenTubeX chờ tập lệnh chạy xong rồi tải lại video. Nếu bật phương án dự phòng, tập lệnh chỉ chạy khi phương án đó cũng thất bại.
   Player Settings:
+    Expanded Ambient Mode: "Lan tỏa ánh sáng ra toàn bộ cửa sổ và để nó hiện qua thanh điều hướng cùng các thẻ quanh trình phát."
     Navigation Keys Follow Focus: "Các phím điều hướng, như phím mũi tên, điều khiển trình phát cho đến khi bạn nhấp ra ngoài nó, chẳng hạn vào phần bình luận. Sau đó chúng cuộn trang cho đến khi bạn nhấp lại vào trình phát."
     Video Volume Interval: "Mức âm lượng tăng hoặc giảm mỗi lần bạn nhấn phím mũi tên lên hoặc xuống hoặc cuộn để thay đổi."
     Rewind on Resume: "Lùi lại số giây này khi bạn tiếp tục một video đang tạm dừng, để bạn có thể xem lại những khoảnh khắc cuối. Đặt thành 0 để tắt."
@@ -3058,6 +3081,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Chỉ hiển thị thanh trạng thái khi bạn vuốt từ cạnh màn hình, rồi ẩn lại sau một lát. Chạm vào trình phát sẽ không còn hiển thị nó nữa."
     Ask Before Preloading Large Playlists: "Yêu cầu xác nhận trước khi tải trước tất cả video của danh sách phát có hơn {count} video."
     Enable Timestamp Notes: 'Thêm một nút trình phát để tạm dừng video và mở một ghi chú liên kết đến thời điểm hiện tại, cùng nút Thêm điểm đánh dấu để lưu thời điểm mà không tạm dừng, để bạn thêm ghi chú sau. Cả hai đều có phím tắt. Trang Ghi chú gom ghi chú của bạn theo video, nơi bạn có thể sửa, sao chép dạng Markdown, lưu vào tệp hoặc, trên máy tính, thêm vào Obsidian.'
+    Double-Tap the Sides to Skip: "Nhấn đúp vào bên phải video để tua đi hoặc bên trái để tua lại theo khoảng thời gian tua đi / tua lại. Mỗi lần nhấn thêm vào cùng bên sẽ tua tiếp."
     Double-Tap With Two Fingers to Skip Chapters: "Nhấn đúp bằng hai ngón tay vào bên phải video để chuyển sang chương tiếp theo, hoặc bên trái để quay lại đầu chương hiện tại. Trong 3 giây đầu của một chương, bên trái sẽ chuyển về chương trước thay vì đầu chương, vì vậy khi lặp lại bạn sẽ lùi dần qua từng chương."
     Auto Select Dubs: Khi âm thanh gốc của video là ngôn ngữ bạn không đọc được, phát bản lồng tiếng bằng ngôn ngữ bạn đọc được, nếu có. Bạn đọc được ngôn ngữ ứng dụng, ngôn ngữ nội dung và các ngôn ngữ đã thêm trong "Dịch thuật". Bạn vẫn có thể chọn rãnh âm thanh khác trong trình phát.
   Download Settings:
@@ -3067,6 +3091,8 @@ Tooltips:
     Bandwidth Limit: Giới hạn tổng tốc độ truyền của hàng đợi bằng cách chia giới hạn này cho các tác vụ đồng thời. Nhập 0 để không giới hạn.
     Remove Listened Episodes: Xóa bản tải xuống của một tập RSS hoặc podcast khi tập đó được tính là đã xem, tức là khi bạn đạt ngưỡng đã xem hoặc đánh dấu là đã xem. Tập đang phát sẽ bị xóa khi bạn rời khỏi tập đó. Các bản tải xuống khác được giữ lại.
     Remove Listened Episodes To Trash: Chuyển bản tải xuống của một tập RSS hoặc podcast vào thùng rác khi tập đó được tính là đã xem, tức là khi bạn đạt ngưỡng đã xem hoặc đánh dấu là đã xem. Tập đang phát sẽ được chuyển khi bạn rời khỏi tập đó. Các bản tải xuống khác được giữ lại.
+    Remove Watched Videos: Xóa bản tải xuống của một video, hoặc của một bản nhạc hay luồng phát từ trang khác, khi mục đó được tính là đã xem, tức là khi bạn đạt ngưỡng đã xem hoặc đánh dấu là đã xem. Video đang phát sẽ bị xóa khi bạn rời khỏi video đó. Bản tải xuống danh sách phát, các phần của video và các tập RSS được giữ lại.
+    Remove Watched Videos To Trash: Chuyển bản tải xuống của một video, hoặc của một bản nhạc hay luồng phát từ trang khác, vào thùng rác khi mục đó được tính là đã xem, tức là khi bạn đạt ngưỡng đã xem hoặc đánh dấu là đã xem. Video đang phát sẽ được chuyển khi bạn rời khỏi video đó. Bản tải xuống danh sách phát, các phần của video và các tập RSS được giữ lại.
   External Software Settings:
     yt-dlp Source: OpenTubeX có thể dùng yt-dlp đã cài trên hệ thống hoặc tải và quản lý bản yt-dlp riêng trong thư mục dữ liệu người dùng.
     yt-dlp Channel: Chọn kênh phát hành yt-dlp mà OpenTubeX sẽ tải và quản lý. Kênh ổn định phù hợp với hầu hết người dùng.
@@ -3126,6 +3152,7 @@ Tooltips:
     Notify About Inactive Channels: "Thông báo khi các kênh đã đăng ký và nguồn cấp không đăng gì trong khoảng thời gian này. Trang Kênh có thể sắp xếp chúng theo lần tải lên gần nhất."
   Theme Settings:
     TV Layout: Hiển thị các hàng video lớn để di chuyển bằng điều khiển từ xa, mở trang từ thanh bên cạnh và phát video trên toàn màn hình. Android TV và Google TV bắt đầu với tùy chọn này được bật.
+    TV Screen Margin: "Giữ giao diện cách xa các cạnh màn hình mà nhiều TV cắt mất. Hãy tắt nếu TV của bạn hiển thị toàn bộ hình ảnh."
     Toggle Playback With Tab Icon: Nhấp vào biểu tượng của thẻ có video đang phát hoặc đã tạm dừng sẽ tạm dừng hoặc tiếp tục video mà không chuyển sang thẻ đó.
     Switch Tabs on Mouse Release: "Nhấp vào một thẻ sẽ chuyển sang thẻ đó khi bạn nhả nút chuột thay vì khi bạn nhấn, nên việc kéo một thẻ để di chuyển sẽ không chuyển sang thẻ đó."
     Only Show Important Notifications: Ẩn các thông báo trong ứng dụng chỉ xác nhận một thao tác hoặc báo cáo trạng thái, kể cả những thông báo có Hoàn tác. Lỗi, cảnh báo, lời nhắc bạn đã thiết lập và các thông báo yêu cầu bạn đưa ra quyết định, chẳng hạn như đề nghị cập nhật, vẫn hiển thị. Tiến trình của các thao tác chạy nền, chẳng hạn như làm mới kênh đăng ký, được hiển thị trên thanh tiến trình chung thay vì trong thông báo. Thông báo hệ thống không bị ảnh hưởng.
@@ -3396,6 +3423,7 @@ Downloads:
   Waiting for Charging: "Đang chờ bộ sạc"
   Remove File Failed: Không thể xóa tệp đã tải xuống.
   Removed Listened Episode: Đã xóa bản tải xuống của "{title}" sau khi bạn nghe
+  Removed Watched Video: Đã xóa bản tải xuống của "{title}" sau khi bạn xem
 Channels:
   Load More Channels: "Tải thêm kênh"
   Activity: Hoạt động
@@ -3970,6 +3998,8 @@ Twitch Chat:
   Sends As: "Sẽ gửi:"
   Translation Preview Hint: "Tin nhắn của bạn được gửi bằng ngôn ngữ này."
   Translation Failed: "Tin nhắn của bạn chưa được gửi vì không thể dịch: {error}"
+  Edit Translation: "Chỉnh sửa bản dịch"
+  Edited Translation Hint: "Bản dịch bạn đã chỉnh sửa sẽ được gửi nguyên trạng."
   Translation Preview Hint YouTube: "Gửi sẽ dịch tin nhắn của bạn bằng YouTube và hiển thị tại đây. Nhấn Gửi lần nữa để gửi tin nhắn."
 Emote Picker:
   Emotes: Biểu tượng cảm xúc

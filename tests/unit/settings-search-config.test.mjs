@@ -475,6 +475,11 @@ test('settings search leaves out settings their switch in the same section hides
   const defaultVolume = locale.Settings['Player Settings']['Default Volume']
   assert.ok(!index({ getRememberVolume: true }).includes(defaultVolume))
   assert.ok(index({ getRememberVolume: false }).includes(defaultVolume))
+  // The switch that shows them stays searchable, even under a shared label.
+  const ambientModeStrength = locale.Settings['Player Settings']['Ambient Mode Strength']
+  assert.ok(index({ getAmbientMode: false }).includes(locale.Global['Ambient Mode']))
+  assert.ok(!index({ getAmbientMode: false }).includes(ambientModeStrength))
+  assert.ok(index({ getAmbientMode: true }).includes(ambientModeStrength))
 })
 
 test('settings search ranks every matching setting and leaves out text that names none', () => {

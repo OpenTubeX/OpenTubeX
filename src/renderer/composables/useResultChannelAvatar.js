@@ -1,4 +1,4 @@
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { onBeforeUnmount, shallowRef, watch } from 'vue'
 
 import store from '../store/index'
 
@@ -40,61 +40,36 @@ export function getKnownResultChannelThumbnail(result, channelId) {
  * @param {import('vue').ComputedRef<boolean>} enabled
  */
 export function useResultChannelAvatar(result, channelId, enabled) {
-  const channelThumbnail = ref(null)
-  const channelThumbnails = ref([null])
+  const channelThumbnail = shallowRef(null)
+  const channelThumbnails = shallowRef([null])
   let loadGeneration = 0
 
-  async function resolveThumbnail() {
-    const generation = ++loadGeneration
-    channelThumbnail.value = null
-    channelThumbnails.value = [null]
-
-    if (!enabled.value) {
-      return
-    }
-
-    const resolvingChannelId = channelId.value
-    const directThumbnail = getResultAuthorThumbnailUrl(result.value)
-    const cachedChannel = getCachedChannelInfo(
-      resolvingChannelId,
-      store.getters.getSubscribedChannelsById
-    )
-    const cachedThumbnail = normalizeThumbnail(
-      directThumbnail ?? cachedChannel?.thumbnail
-    )
-
-    channelThumbnail.value = cachedThumbnail
-    channelThumbnails.value = [cachedThumbnail]
-
-    if (result.value.hasCollaborators || result.value.collaborators?.length > 0 ||
-      (resolvingChannelId == null && result.value.videoId &&
-        (cachedThumbnail === null || isCollaborativeVideoAuthor(result.value.author)))) {
-      try {
-        const videoId = result.value.videoId
-        // The lookup contacts YouTube directly, so other backends go without it
-        const collaborators = result.value.collaborators?.length > 0
-          ? result.value.collaborators
-          : videoId && store.getters.getBackendPreference === 'local'
-            ? await runChannelRequest(() => getLocalVideoChannels(videoId), () => generation === loadGeneration) ?? []
-            : []
-        if (generation !== loadGeneration) return
-        if (collaborators.length > 0) {
-          channelThumbnails.value = collaborators.map((channel, index) =>
-            normalizeThumbnail(channel.thumbnail) ?? (index === 0 ? cachedThumbnail : null)
-          )
-          channelThumbnail.value = channelThumbnails.value[0]
-          return
-        }
-      } catch {
-        // Keep the available avatar when collaborator information is unavailable.
+  async function resolveCollaborators(videoId, cachedThumbnail, generation) {
+    try {
+      const collaborators = videoId && store.getters.getBackendPreference === 'local'
+        ? await runChannelRequest(() => getLocalVideoChannels(videoId), () => generation === loadGeneration) ?? []
+        : []
+      if (generation !== loadGeneration) return
+      if (collaborators.length > 0) {
+        const mapped = collaborators.map((channel, index) =>
+          normalizeThumbnail(channel.thumbnail) ?? (index === 0 ? cachedThumbnail : null)
+        )
+        channelThumbnails.value = mapped
+        channelThumbnail.value = mapped[0]
         return
       }
-    }
-
-    if (cachedThumbnail !== null) {
+    } catch {
+      // Keep the available avatar when collaborator information is unavailable.
       return
     }
+    if (cachedThumbnail === null && generation === loadGeneration) {
+      return fetchAvatar(channelId.value, generation)
+    }
+  }
 
+  async function fetchAvatar(resolvingChannelId, generation) {
+    // Results without a channel ID have no avatar to fetch.
+    if (generation !== loadGeneration || !resolvingChannelId) return
     const resolvedChannel = await fetchChannelInfo(resolvingChannelId, {
       preference: store.getters.getBackendPreference,
       fallback: store.getters.getBackendFallback
@@ -104,9 +79,56 @@ export function useResultChannelAvatar(result, channelId, enabled) {
       generation === loadGeneration &&
       resolvingChannelId === channelId.value
     ) {
-      channelThumbnail.value = normalizeThumbnail(resolvedChannel?.thumbnail)
-      channelThumbnails.value = [channelThumbnail.value]
+      const normalized = normalizeThumbnail(resolvedChannel?.thumbnail)
+      channelThumbnail.value = normalized
+      channelThumbnails.value = [normalized]
     }
+  }
+
+  function resolveThumbnail() {
+    const generation = ++loadGeneration
+
+    if (!enabled.value) {
+      if (channelThumbnail.value !== null) channelThumbnail.value = null
+      if (channelThumbnails.value.length !== 1 || channelThumbnails.value[0] !== null) {
+        channelThumbnails.value = [null]
+      }
+      return
+    }
+
+    const item = result.value
+    const resolvingChannelId = channelId.value
+    const directThumbnail = getResultAuthorThumbnailUrl(item)
+    const cachedChannel = directThumbnail
+      ? null
+      : getCachedChannelInfo(resolvingChannelId, store.getters.getSubscribedChannelsById)
+    const cachedThumbnail = normalizeThumbnail(
+      directThumbnail ?? cachedChannel?.thumbnail
+    )
+
+    if (item.collaborators?.length > 0) {
+      const mapped = item.collaborators.map((channel, index) =>
+        normalizeThumbnail(channel.thumbnail) ?? (index === 0 ? cachedThumbnail : null)
+      )
+      channelThumbnails.value = mapped
+      channelThumbnail.value = mapped[0]
+      return
+    }
+
+    channelThumbnail.value = cachedThumbnail
+    channelThumbnails.value = [cachedThumbnail]
+
+    if (item.hasCollaborators ||
+      (resolvingChannelId == null && item.videoId &&
+        (cachedThumbnail === null || isCollaborativeVideoAuthor(item.author)))) {
+      return resolveCollaborators(item.videoId, cachedThumbnail, generation)
+    }
+
+    if (cachedThumbnail !== null) {
+      return
+    }
+
+    return fetchAvatar(resolvingChannelId, generation)
   }
 
   watch([result, channelId, enabled], resolveThumbnail, { immediate: true })

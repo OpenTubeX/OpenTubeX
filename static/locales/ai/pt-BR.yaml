@@ -175,6 +175,9 @@ Home Page:
   Hide subscribed channels: Ocultar canais inscritos
   Hide subscribed channels description: Oculta vídeos dos canais em que você se inscreveu, para que os canais novos tenham mais espaço.
 Subscriptions:
+  No Subscriptions: "Nenhuma inscrição ainda"
+  No Subscriptions Description: "Importe suas inscrições de outro app ou de um backup, ou pesquise um canal e inscreva-se nele."
+  Find Channels: "Encontrar canais"
   Refresh Cancel Failed: "Não foi possível cancelar a atualização. Tente novamente."
   Channel Errors:
     Summary: "Não foi possível atualizar {count} canal. | Não foi possível atualizar {count} canais. | Não foi possível atualizar {count} canais."
@@ -375,6 +378,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Playlists do YouTube só aceitam vídeos do YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} é uma playlist do YouTube, que só aceita vídeos do YouTube"
 History:
+  Empty Description: "Os vídeos que você assistir aparecerão aqui."
+  History Off: "O histórico de exibição está desativado"
+  History Off Description: "Enquanto estiver desativado, os vídeos que você assistir não serão salvos."
+  Turn On History: "Ativar histórico de exibição"
   From Date: 'De'
   To Date: 'Até'
   Channel Filter: 'Canal'
@@ -705,8 +712,12 @@ Settings:
       Keep Language Model Loaded: "Manter carregado o modelo de idioma de {source} para {target}"
       Keep Loaded Description: "Os modelos fixados são carregados quando o app inicia e ficam na memória, para que suas traduções comecem na hora."
       Language Download Failed: "Não foi possível baixar os modelos de idioma de {language}"
-      Download Models Automatically: "Baixar modelos de idioma automaticamente"
-      Download Models Automatically Description: "Quando desativado, as traduções perguntam antes de baixar e os modelos baixados não são atualizados."
+      Download Models: "Baixar modelos de idioma"
+      Download Models Description: "“Quando eu traduzir” só baixa para as traduções que você iniciar, enquanto as automáticas usam os modelos baixados. “Perguntar antes” também impede que os modelos baixados sejam atualizados."
+      Download Model Modes:
+        Always: "Automaticamente"
+        Manual: "Quando eu traduzir"
+        Ask: "Perguntar antes"
     Avoid translation:
       Avoid translation: Preferir texto de vídeos sem tradução
       Disabled: Desativado
@@ -772,6 +783,9 @@ Settings:
     Auto Load Comments:
       Label: Carregamento automático de comentários
       Tooltip: Carregar os comentários ao abrir a página e carregar mais enquanto você rola.
+    Autoplay Comment Animations:
+      Label: Reproduzir automaticamente GIFs nos comentários
+      Tooltip: Reproduz as imagens animadas dos comentários e das respostas sem precisar passar o cursor sobre elas. Com Movimento reduzido elas ficam paradas.
     Haptic Feedback: Feedback háptico
     Ignore System Haptics Setting: Ignorar a configuração háptica do sistema
     Share Menu Playlist: Playlist para vídeos compartilhados
@@ -803,6 +817,7 @@ Settings:
     Engine Limit: Pode adicionar até {count} motores de pesquisa personalizados.
   Theme Settings:
     TV Layout: Layout para TV
+    TV Screen Margin: "Margem da tela"
     Toggle Playback With Tab Icon: Reproduzir e pausar com o ícone da aba
     Switch Tabs on Mouse Release: "Trocar de aba ao soltar o botão do mouse"
     Show New Tab Button Next to Tabs: Mostrar o botão de nova aba ao lado das abas
@@ -1013,6 +1028,8 @@ Settings:
       Dim Only: "Apenas escurecer"
     Click Scrollbar Track to Scroll: "Rolar ao clicar na barra de rolagem"
   Player Settings:
+    Expanded Ambient Mode: "Modo ambiente expandido"
+    Ambient Mode Strength: "Intensidade do modo ambiente"
     Navigation Keys Follow Focus: "As teclas de navegação seguem o foco"
     Video Volume Interval: "Passos de volume"
     Rewind on Resume: "Voltar ao retomar"
@@ -1190,6 +1207,7 @@ Settings:
     Timestamp Notes:
       Enable: "Ativar notas com marcação de tempo"
       Show Notes: 'Mostrar notas'
+    Double-Tap the Sides to Skip: "Tocar duas vezes nas laterais do vídeo para pular"
     Double-Tap With Two Fingers to Skip Chapters: "Tocar duas vezes com dois dedos para pular capítulos"
     Player Controls:
       Audio: Áudio
@@ -1298,6 +1316,7 @@ Settings:
       On Unmetered Networks: Em redes não limitadas
       While Charging: Durante o carregamento
     Remove Listened Episodes: Remover downloads de episódios depois de ouvir
+    Remove Watched Videos: Remover downloads de vídeos depois de assistir
   Thumbnail Saving:
     Thumbnail Saving: Miniaturas
     Enable: Habilitar salvamento de miniaturas
@@ -2058,6 +2077,7 @@ Settings:
       Font Size: "tamanho do texto, texto maior, texto menor, letra"
       UI Scale: "zoom, tamanho, maior, menor, ampliar"
       TV Layout: "televisão, TV, controle remoto, sofá"
+      TV Screen Margin: "overscan, bordas, margem, cortado, espaço vazio"
     Parental Control Settings:
       Show Family Friendly Only: "crianças, infantil, família, controle dos pais, segurança infantil"
     General Settings:
@@ -2302,6 +2322,8 @@ Video:
     Load Error: Não foi possível carregar a transcrição.
     Empty: Esta transcrição não contém texto.
     No Results: Nenhum segmento da transcrição corresponde à sua pesquisa.
+    Not Translated: "Traduzir esta transcrição requer baixar um modelo de idioma."
+    Translate: "Traduzir"
   Retry With Built-in Extraction: Tentar novamente com a extração integrada
   Retry With yt-dlp Extraction: Tentar novamente com a extração do yt-dlp
   Reloading video after streaming URL error: A recarregar o vídeo após um erro no URL de transmissão
@@ -2962,6 +2984,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Caminho do arquivo de script executando quando é detectado um bloqueio de IP. O OpenTubeX aguarda que termine e depois recarrega o vídeo. Se o método alternativo estiver ativado, o script só é executado quando esse método também falha.
   Player Settings:
+    Expanded Ambient Mode: "Espalha o brilho por toda a janela e deixa que ele apareça através da navegação e dos cartões ao redor do reprodutor."
     Navigation Keys Follow Focus: "As teclas de navegação, como as setas, controlam o player até você clicar fora dele, por exemplo nos comentários. Depois, elas rolam a página até você clicar no player novamente."
     Video Volume Interval: "Quanto o volume aumenta ou diminui cada vez que você pressiona a tecla de seta para cima ou para baixo ou rola para alterá-lo."
     Rewind on Resume: "Volta esta quantidade de segundos ao retomar um vídeo pausado, para que você possa ver os últimos momentos novamente. Defina como 0 para desativar."
@@ -2995,6 +3018,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Mostra a barra de status apenas quando você desliza a partir da borda da tela e a oculta novamente após um momento. Tocar no player não a mostra mais."
     Ask Before Preloading Large Playlists: "Pede confirmação antes de pré-carregar todos os vídeos de uma playlist com mais de {count} vídeos."
     Enable Timestamp Notes: 'Adiciona ao player um botão que pausa o vídeo e abre uma nota com link para o momento atual, e um botão Adicionar marcador que salva o momento sem pausar, para você adicionar uma nota depois. Ambos também têm atalhos de teclado. A página Notas reúne suas notas por vídeo, onde você pode editá-las, copiá-las como Markdown, salvá-las em um arquivo ou, no computador, adicioná-las ao Obsidian.'
+    Double-Tap the Sides to Skip: "Toque duas vezes no lado direito do vídeo para avançar ou no lado esquerdo para retroceder pelo intervalo para avançar/retroceder rapidamente. Cada toque adicional no mesmo lado pula novamente."
     Double-Tap With Two Fingers to Skip Chapters: "Toque duas vezes com dois dedos no lado direito do vídeo para pular para o próximo capítulo, ou no lado esquerdo para voltar ao início do capítulo atual. Nos primeiros 3 segundos de um capítulo, o lado esquerdo vai, em vez disso, para o capítulo anterior, então repetir o gesto volta pelos capítulos um a um."
     Auto Select Dubs: Quando o áudio original de um vídeo está em um idioma que você não consegue ler, reproduz a dublagem em um idioma que você consegue ler, se houver. Você consegue ler o idioma do aplicativo, o idioma do conteúdo e os idiomas adicionados em "Tradução". Você ainda pode escolher outra faixa de áudio no player.
   Download Settings:
@@ -3004,6 +3028,8 @@ Tooltips:
     Bandwidth Limit: Limita a velocidade de download combinada da fila ao dividir este limite pelas tarefas simultâneas. Insira 0 para não aplicar qualquer limite.
     Remove Listened Episodes: Exclui o download de um episódio RSS ou de podcast quando ele conta como assistido, ao atingir o limite de visualização ou ao marcá-lo como assistido. Um episódio em reprodução é excluído quando você sai dele. Os outros downloads continuam.
     Remove Listened Episodes To Trash: Move para a lixeira o download de um episódio RSS ou de podcast quando ele conta como assistido, ao atingir o limite de visualização ou ao marcá-lo como assistido. Um episódio em reprodução é movido quando você sai dele. Os outros downloads continuam.
+    Remove Watched Videos: Exclui o download de um vídeo, ou de uma faixa ou transmissão de outro site, quando ele conta como assistido, ao atingir o limite de visualização ou ao marcá-lo como assistido. Um vídeo em reprodução é excluído quando você sai dele. Os downloads de playlists, as partes de vídeos e os episódios RSS continuam.
+    Remove Watched Videos To Trash: Move para a lixeira o download de um vídeo, ou de uma faixa ou transmissão de outro site, quando ele conta como assistido, ao atingir o limite de visualização ou ao marcá-lo como assistido. Um vídeo em reprodução é movido quando você sai dele. Os downloads de playlists, as partes de vídeos e os episódios RSS continuam.
   External Software Settings:
     yt-dlp Source: O OpenTubeX pode usar o yt-dlp instalado no sistema ou baixar e gerenciar uma cópia própria, salva no pasta de dados do usuário.
     yt-dlp Channel: Selecione o canal de lançamento do yt-dlp que o OpenTubeX descarrega e gere. O canal Stable é recomendado para a maioria dos usuários.
@@ -3063,6 +3089,7 @@ Tooltips:
     Notify About Inactive Channels: "Avisa você quando canais inscritos e feeds não publicam nada por esse tempo. A página Canais pode ordená-los por último envio."
   Theme Settings:
     TV Layout: Mostra fileiras grandes de vídeos que você percorre com o controle remoto, abre páginas a partir de uma barra lateral e reproduz os vídeos na tela inteira. Android TV e Google TV começam com esta opção ativada.
+    TV Screen Margin: "Mantém a interface longe das bordas da tela, que muitas TVs cortam. Desative se a sua TV mostra a imagem inteira."
     Toggle Playback With Tab Icon: Clicar no ícone de uma aba com um vídeo em reprodução ou pausado pausa ou retoma o vídeo sem mudar para essa aba.
     Switch Tabs on Mouse Release: "Clicar em uma aba muda para ela quando você solta o botão do mouse, e não quando o pressiona, então arrastar uma aba para movê-la não muda para ela."
     Only Show Important Notifications: Oculta as notificações do app que apenas confirmam uma ação ou informam um status, incluindo as que oferecem Desfazer. Erros, avisos, lembretes que você configurou e notificações que pedem uma decisão, como as solicitações de atualização, continuam aparecendo. O progresso das operações em segundo plano, como a atualização das inscrições, é mostrado na barra de progresso global em vez de em uma notificação. As notificações do sistema não são afetadas.
@@ -3331,6 +3358,7 @@ Downloads:
   Waiting for Charging: "Aguardando um carregador"
   Remove File Failed: Não foi possível remover o arquivo baixado.
   Removed Listened Episode: O download de "{title}" foi removido depois que você o ouviu
+  Removed Watched Video: O download de "{title}" foi removido depois que você o assistiu
 Channels:
   Load More Channels: "Carregar mais canais"
   Activity: Atividade
@@ -3914,6 +3942,8 @@ Twitch Chat:
   Sends As: "Será enviado:"
   Translation Preview Hint: "Suas mensagens são enviadas neste idioma."
   Translation Failed: "Sua mensagem não foi enviada porque não foi possível traduzi-la: {error}"
+  Edit Translation: "Editar a tradução"
+  Edited Translation Hint: "Sua tradução editada é enviada do jeito que está."
   Translation Preview Hint YouTube: "Enviar traduz sua mensagem com o YouTube e a mostra aqui. Pressione Enviar novamente para enviá-la."
 Emote Picker:
   Emotes: Emotes

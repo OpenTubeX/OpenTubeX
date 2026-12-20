@@ -39,7 +39,7 @@ import { GRID_COLUMNS_SETTINGS, getGridColumns, setThumbnailGridVisible, thumbna
 import { useViewType } from '../../composables/useListType'
 import { applyAnimationSpeed, getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
-import { getLastScrollY, getViewportWidth } from '../../helpers/viewport'
+import { getViewportWidth } from '../../helpers/viewport'
 import { measureLeavingItemLayouts } from './leavingItemLayout'
 import { findAdjacentTileIndex, focusTile, getPageTiles, getTileDirection, isTileFocusable, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
 import { isRendered } from '../../helpers/rendered'
@@ -121,9 +121,12 @@ function isGridRendered(element) {
   return !hidden && isTabPresented?.value !== false && isRendered(element)
 }
 
-function updateGridSliderLimit() {
+function updateGridSliderLimit(knownRendered = false) {
   const element = gridElement.value?.$el
-  if (element) setThumbnailGridVisible(element, active && isGridRendered(element) && props.grid && gridWidth > 0, thumbnailSizeSetting)
+  if (!element) return
+  const visible = active && props.grid && gridWidth > 0 && !hidden && isTabPresented?.value !== false &&
+    (knownRendered || isRendered(element))
+  setThumbnailGridVisible(element, visible, thumbnailSizeSetting)
 }
 
 watch(() => props.grid, updateGridSliderLimit)
@@ -432,28 +435,41 @@ function keepPageAtBottom(frames, generation) {
 }
 
 function updatePageAtBottom() {
-  // Only a scrolled page can be at its end, and reading whether it is lays out
-  // a page that has changed since the last layout, such as one mounting.
-  if (getLastScrollY() <= 0) {
+  // Only a scrolled page can be at its end.
+  const scrollY = window.scrollY
+  if (scrollY <= 0) {
     pageAtBottom = false
     return
   }
   const root = document.documentElement
-  pageAtBottom = window.scrollY > 0 && root.scrollHeight - root.clientHeight - window.scrollY <= 2
+  pageAtBottom = root.scrollHeight - root.clientHeight - scrollY <= 2
 }
 
+let scrollBottomCheckTimer = null
 let scrollBottomCheckFrame = null
+
+function checkPageAtBottom() {
+  if (!hidden && isTabPresented?.value !== false) updatePageAtBottom()
+}
 
 function handleWindowScroll() {
   // A grid in a hidden tab, a page kept behind Watch or a page swipe neighbor
-  // doesn't own the window's scroll position, and every mounted grid would
-  // otherwise lay out the page on each scroll.
+  // doesn't own the window's scroll position. Reading whether the page is at
+  // its end lays out a page that changed since the last layout, such as one
+  // mounting windowed rows, so check once scrolling settles.
   if (hidden || isTabPresented?.value === false) return
-  if (scrollBottomCheckFrame !== null) return
-  scrollBottomCheckFrame = requestAnimationFrame(() => {
-    scrollBottomCheckFrame = null
-    if (!hidden && isTabPresented?.value !== false) updatePageAtBottom()
-  })
+  if (scrollBottomCheckTimer !== null) clearTimeout(scrollBottomCheckTimer)
+  scrollBottomCheckTimer = setTimeout(() => {
+    scrollBottomCheckTimer = null
+    checkPageAtBottom()
+  }, 150)
+  // A page leaving its end must not be kept there by a resize meanwhile.
+  if (pageAtBottom && scrollBottomCheckFrame === null) {
+    scrollBottomCheckFrame = requestAnimationFrame(() => {
+      scrollBottomCheckFrame = null
+      checkPageAtBottom()
+    })
+  }
 }
 
 /**
@@ -484,7 +500,7 @@ function updateGridWidth(contentWidth, viewportCrossedPhoneWidth = false) {
     }, 100)
 
     gridWidth = contentWidth
-    updateGridSliderLimit()
+    updateGridSliderLimit(contentWidth > 0 && (isTabPresented != null || element.closest('.backgroundTab') === null))
     applyThumbnailSizeStyles()
     thumbnailSizeReady.value = gridWidth > 0
     // thumbnailSizeReady resizes the cards once Vue renders it, and windowed
@@ -498,7 +514,9 @@ function updateGridWidth(contentWidth, viewportCrossedPhoneWidth = false) {
     return
   }
   // A grid that started at its remembered width shows the slider limit now.
-  if (firstMeasurement) updateGridSliderLimit()
+  if (firstMeasurement) {
+    updateGridSliderLimit(contentWidth > 0 && (isTabPresented != null || element.closest('.backgroundTab') === null))
+  }
   if (viewportCrossedPhoneWidth) {
     // Applies the phone column minimum to a constrained grid.
     applyThumbnailSizeStyles()
@@ -559,6 +577,10 @@ onBeforeUnmount(() => {
   resizeObserver?.disconnect()
   phoneWidthQuery?.removeEventListener('change', handlePhoneWidthChange)
   window.removeEventListener('scroll', handleWindowScroll)
+  if (scrollBottomCheckTimer !== null) {
+    clearTimeout(scrollBottomCheckTimer)
+    scrollBottomCheckTimer = null
+  }
   if (scrollBottomCheckFrame !== null) {
     cancelAnimationFrame(scrollBottomCheckFrame)
     scrollBottomCheckFrame = null

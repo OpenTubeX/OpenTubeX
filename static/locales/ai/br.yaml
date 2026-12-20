@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Kuzhat ar chadennoù koumanantet
   Hide subscribed channels description: Kuzhat a ra videoioù ar chadennoù m’emaoc’h koumanantet dezho, evit reiñ muioc’h a blas d’ar chadennoù nevez.
 Subscriptions:
+  No Subscriptions: "N'eus koumanant ebet c'hoazh"
+  No Subscriptions Description: "Enporzhiit ho koumanantoù eus un arload all pe eus un enrolladenn gwarez, pe klaskit ur chadenn ha koumanantit dezhi."
+  Find Channels: "Kavout chadennoù"
   Refresh Cancel Failed: "N'eus ket bet gallet nullañ an adkargañ. Klaskit en-dro."
   Channel Errors:
     Summary: "N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} a chadennoù. | N'eus ket bet gallet adkargañ {count} chadenn."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Ne zegemer ar rolloù-lenn YouTube nemet videoioù YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} a zo ur roll-lenn YouTube, ha ne zegemer nemet videoioù YouTube"
 History:
+  Empty Description: "Ar videoioù a sellit outo a vo diskouezet amañ."
+  History Off: "Istor ar sellet zo lazhet"
+  History Off Description: "E-pad m'eo lazhet ne vez ket enrollet ar videoioù a sellit outo."
+  Turn On History: "Gweredekaat istor ar sellet"
   From Date: 'Adalek'
   To Date: 'Betek'
   Channel Filter: 'Chadenn'
@@ -752,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "Mirout karget ar patrom yezh eus {source} da {target}"
       Keep Loaded Description: "Ar patromoù spilhennet a vez karget pa loc'h an arload hag a chom er memor, evit ma krogfe o zroidigezhioù diouzhtu."
       Language Download Failed: "N'eus ket bet gallet pellgargañ ar patromoù yezh {language}"
-      Download Models Automatically: "Pellgargañ ar patromoù yezh ent emgefreek"
-      Download Models Automatically Description: "Pa vez lazhet, an troidigezhioù a c'houlenn a-raok pellgargañ, ha ne vez ket hizivaet ar patromoù pellgarget."
+      Download Models: "Pellgargañ ar patromoù yezh"
+      Download Models Description: "«Pa droan» a bellgarg nemet evit an troidigezhioù a lañsit, tra ma implij an troidigezhioù emgefreek ar patromoù pellgarget. «Goulenn da gentañ» a vir ivez ouzh ar patromoù pellgarget a vezañ hizivaet."
+      Download Model Modes:
+        Always: "Ent emgefreek"
+        Manual: "Pa droan"
+        Ask: "Goulenn da gentañ"
     Avoid translation:
       Avoid translation: "Gwell eo kaout testenn ar videoioù hep treiñ"
       Disabled: "Diweredekaet"
@@ -819,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: Kargañ an evezhiadennoù ent emgefreek
       Tooltip: Kargañ an evezhiadennoù pa vez digoret ar bajenn ha kargañ muioc'h a evezhiadennoù en ur zibunañ.
+    Autoplay Comment Animations:
+      Label: Lenn ar GIFoù en evezhiadennoù ent emgefre
+      Tooltip: Lenn ar skeudennoù bev en evezhiadennoù hag er respontoù hep tremen warno. Gant « Fiñvoù digresket » e chomont difiñv.
     Haptic Feedback: Adstumm haptek
     Ignore System Haptics Setting: Na deurvout arventenn haptek ar reizhiad
     Share Menu Playlist: Roll-videoioù evit ar videoioù rannet
@@ -850,6 +864,7 @@ Settings:
     Engine Limit: "Gallout a rit ouzhpennañ betek {count} keflusker enklask personelaet."
   Theme Settings:
     TV Layout: Aozadur TV
+    TV Screen Margin: "Marz ar skramm"
     Toggle Playback With Tab Icon: Lenn hag ehanañ gant arlun an ivinell
     Switch Tabs on Mouse Release: "Cheñch ivinell pa vez laosket bouton al logodenn"
     Show New Tab Button Next to Tabs: Diskouez an afell ivinell nevez e-kichen an ivinelloù
@@ -1060,6 +1075,8 @@ Settings:
       Dim Only: "Teñvalaat hepken"
     Click Scrollbar Track to Scroll: "Klikañ war ar varrenn dibunañ evit dibunañ"
   Player Settings:
+    Expanded Ambient Mode: "Mod endro astennet"
+    Ambient Mode Strength: "Nerzh ar mod endro"
     Navigation Keys Follow Focus: "An alc'hwezioù merdeiñ a heuilh ar fokus"
     Video Volume Interval: "Pazennoù an ampled"
     Rewind on Resume: "Distreiñ en ur adkregiñ"
@@ -1237,6 +1254,7 @@ Settings:
     Timestamp Notes:
       Enable: "Gweredekaat an notennoù gant merk-amzer"
       Show Notes: "Diskouez an notennoù"
+    Double-Tap the Sides to Skip: "Daou-stokañ war kostezioù ar video evit lammat"
     Double-Tap With Two Fingers to Skip Chapters: "Daou-stokañ gant daou viz evit tremen ar chabistroù"
     Player Controls:
       Audio: Son
@@ -1345,6 +1363,7 @@ Settings:
       On Unmetered Networks: War ar rouedadoù hep muzuliañ
       While Charging: E-pad ar c'hargañ
     Remove Listened Episodes: Dilemel pellgargadurioù ar rannoù goude bezañ selaouet
+    Remove Watched Videos: Dilemel pellgargadurioù ar videoioù goude bezañ sellet outo
   Thumbnail Saving:
     Thumbnail Saving: Skeudennoùigoù
     Enable: Gweredekaat enrolladur ar skeudennoùigoù
@@ -2107,6 +2126,7 @@ Settings:
       Font Size: "ment an destenn, testenn brasoc'h, testenn bihanoc'h"
       UI Scale: "zoum, ment, brasaat, bihanaat"
       TV Layout: "skinwel, TV, pellurzhier, kanab"
+      TV Screen Margin: "overscan, bevennoù, marz, troc'het, toull"
     Parental Control Settings:
       Show Family Friendly Only: "bugale, familh, surentez ar vugale, kontroll ar gerent"
     General Settings:
@@ -2351,6 +2371,8 @@ Video:
     Load Error: "N'eus ket bet gallet kargañ an treuzskrivadur."
     Empty: "N'endalc'h ket an treuzskrivadur-mañ testenn ebet."
     No Results: "N'eus tamm ebet eus an treuzskrivadur o klotañ gant ho klask."
+    Not Translated: "Evit treiñ an treuzskrivadur-mañ e rank bezañ pellgarget ur patrom yezh."
+    Translate: "Treiñ"
   Retry With Built-in Extraction: "Klask en-dro gant an eztennañ enframmat"
   Retry With yt-dlp Extraction: "Klask en-dro gant eztennañ yt-dlp"
   Reloading video after streaming URL error: "Oc'h adkargañ ar video goude ur fazi URL gwazh"
@@ -3019,6 +3041,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: "Hent ar restr skript da erounit pa vez dinoet ur stankadur IP. Gortoz a ra OpenTubeX ma vo echu, hag adkargañ a ra ar video. Ma vez gweredekaet an diskoulm erlec'hiañ ne vez erounit ar skript nemet pa c'hwit an diskoulm-se ivez."
   Player Settings:
+    Expanded Ambient Mode: "Astenn a ra ar sked war ar prenestr a-bezh hag e lez da welet dre ar merdeiñ hag ar c'hartennoù tro-dro d'al lenner."
     Navigation Keys Follow Focus: "An alc'hwezioù merdeiñ, evel ar biroù, a ren al lenner betek ma klikit er-maez anezhañ, da skouer en evezhiadennoù. Goude-se e tibunont ar bajenn betek ma klikit war al lenner en-dro."
     Video Volume Interval: "Pegement e kresk pe e tigresk an ampled bep tro ma pouezez war an alc'hwez bir d'an nec'h pe d'an traoñ pe ma ruilhez evit e cheñch."
     Rewind on Resume: "Distreiñ a ra kement-se a eilennoù pa adkregit gant ur video ehanet, evit gwelet ar mareoù diwezhañ en-dro. Lakait 0 evit e lazhañ."
@@ -3052,6 +3075,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Diskouez ar varrenn-stad pa riklit eus bord ar skramm hepken, ha kuzhat anezhi en-dro goude ur pennadig. Stokañ al lenner ne ziskouez ket anezhi ken."
     Ask Before Preloading Large Playlists: "Goulenn a ra ur gadarnaat a-raok rakgargañ holl videoioù ur roll-lenn gant muioc’h eget {count} video."
     Enable Timestamp Notes: "Ouzhpennañ a ra ur bouton el lenner a ehan ar video hag a zigor un notenn gant ul liamm d'ar mare-mañ, hag ur bouton Ouzhpennañ ur merker a enrol ar mare hep ehanañ, evit ma c'hallot ouzhpennañ un notenn diwezhatoc'h. Berradennoù klavier a zo ivez evit an daou. Er bajenn Notennoù e vez strollet ho notennoù dre video; gallout a rit kemmañ anezho, eilañ anezho e Markdown, enrollañ anezho en ur restr pe, war an urzhiataer, ouzhpennañ anezho da Obsidian."
+    Double-Tap the Sides to Skip: "Daou-stokit war kostez dehou ar video evit mont war-raok pe war ar c'hostez kleiz evit mont war-gil, gant an esaouenn war-raok / war-gil. Pep stokadenn ouzhpenn war an hevelep kostez a lamm adarre."
     Double-Tap With Two Fingers to Skip Chapters: "Daou-stokit gant daou viz war tu dehou ar video evit mont d'ar chabistr da-heul, pe war an tu kleiz evit distreiñ da zeroù ar chabistr red. E-pad an 3 eilenn gentañ eus ur chabistr e ya an tu kleiz d'ar chabistr kent kentoc'h, neuze en ur adober e kilit a chabistr da chabistr."
     Auto Select Dubs: Pa vez son orin ur video en ur yezh na lennit ket, e vez lennet e advouezhiadur en ur yezh a lennit, ma'z eus unan. Lenn a rit yezh an arload, yezh an endalc'had hag ar yezhoù ouzhpennet dindan "Troidigezh". Gallout a rit dibab un ton aodio all el lenner c'hoazh.
   Download Settings:
@@ -3061,6 +3085,8 @@ Tooltips:
     Bandwidth Limit: "Bevenniñ a ra fonnder treuzkas bodaet al lost en ur rannañ ar vevenn-mañ etre al labourioù war un dro. Lakait 0 evit chom hep bevenn."
     Remove Listened Episodes: Dilemel a ra pellgargadur ur rann RSS pe podkast kerkent ha ma vez sellet outi evel gwelet, pa dizhit ar vevenn gwelet pe pa merkit anezhi evel gwelet. Ur rann o vezañ lennet a vez dilamet kerkent ha ma kuitait anezhi. Ar pellgargadurioù all a chom.
     Remove Listened Episodes To Trash: Kas a ra pellgargadur ur rann RSS pe podkast d'ar boubellenn kerkent ha ma vez sellet outi evel gwelet, pa dizhit ar vevenn gwelet pe pa merkit anezhi evel gwelet. Ur rann o vezañ lennet a vez kaset kerkent ha ma kuitait anezhi. Ar pellgargadurioù all a chom.
+    Remove Watched Videos: Dilemel a ra pellgargadur ur video, pe ur roudenn pe ul lanv eus ul lec'hienn all, kerkent ha ma vez sellet outañ evel gwelet, pa dizhit ar vevenn gwelet pe pa merkit anezhañ evel gwelet. Ur video o vezañ lennet a vez dilamet kerkent ha ma kuitait anezhañ. Pellgargadurioù ar rolloù-lenn, lodennoù ar videoioù hag ar rannoù RSS a chom.
+    Remove Watched Videos To Trash: Kas a ra pellgargadur ur video, pe ur roudenn pe ul lanv eus ul lec'hienn all, d'ar boubellenn kerkent ha ma vez sellet outañ evel gwelet, pa dizhit ar vevenn gwelet pe pa merkit anezhañ evel gwelet. Ur video o vezañ lennet a vez kaset kerkent ha ma kuitait anezhañ. Pellgargadurioù ar rolloù-lenn, lodennoù ar videoioù hag ar rannoù RSS a chom.
   External Software Settings:
     yt-dlp Source: "Gallout a ra OpenTubeX implijout yt-dlp staliet war ho reizhiad, pe bellgargañ ha merañ e eiladenn dezhañ e-unan. Kadavet e vez e teuliad roadennoù an implijer."
     yt-dlp Channel: "Dibabit kanol stummoù yt-dlp pellgarget ha meret gant OpenTubeX. Ar ganol stabil zo erbedet evit an darn vrasañ eus an implijerien."
@@ -3120,6 +3146,7 @@ Tooltips:
     Notify About Inactive Channels: "Kemenn a ra deoc'h pa ne embann netra ar chadennoù koumanantet hag ar gwazhioù e-pad ken pell all. Pajenn ar chadennoù a c'hall o urzhiañ dre an embannadur diwezhañ."
   Theme Settings:
     TV Layout: Diskouez a ra renkennoù bras a videoioù da vont drezo gant ur pellurzhier, digeriñ a ra ar pajennoù diwar ur varrenn war an tu hag e lenn ar videoioù war ar skramm a-bezh. Android TV ha Google TV a grog gantañ gweredekaet.
+    TV Screen Margin: "Derc'hel a ra an etrefas pell diouzh bevennoù ar skramm, a vez troc'het gant kalz skinweloù. Lazhit anezhañ ma ziskouez ho skinwel ar skeudenn a-bezh."
     Toggle Playback With Tab Icon: Klikañ war arlun un ivinell gant ur video o vezañ lennet pe ehanet a ehan pe a adlañs anezhañ hep mont d’an ivinell-se.
     Switch Tabs on Mouse Release: "Ur c'hlik war un ivinell a gas ac'hanoc'h di pa laoskit bouton al logodenn e-lec'h pa bouezit warnañ, evel-se ne gas ket ac'hanoc'h di pa riklit un ivinell evit he dilec'hiañ."
     Only Show Important Notifications: Kuzhat a ra ar c'hemennoù en arload na reont nemet kadarnaat un ober pe reiñ ur stad, en o zouez ar re a ginnig Dizober. Diskouezet e vez c'hoazh ar fazioù, ar c'hemennoù-diwall, an degasoù-koun ho peus kefluniet hag ar c'hemennoù a c'houlenn un diviz, evel ar c'hinnigoù hizivaat. Diskouezet e vez araokadur an oberoù en drekleur, evel freskaat ar c'houmanantoù, er varrenn araokadur hollek e-lec'h en ur c'hemenn. Ar c'hemennoù reizhiad n'int ket tizhet.
@@ -3388,6 +3415,7 @@ Downloads:
   Waiting for Charging: "O c'hortoz ur garger"
   Remove File Failed: N’eus ket bet gallet dilemel ar restr pellgarget.
   Removed Listened Episode: Dilamet eo bet pellgargadur "{title}" goude ma ho peus selaouet outañ
+  Removed Watched Video: Dilamet eo bet pellgargadur "{title}" goude ma ho peus sellet outañ
 Channels:
   Load More Channels: "Kargañ muioc'h a chadennoù"
   Activity: Oberiantiz
@@ -3963,6 +3991,8 @@ Twitch Chat:
   Sends As: "Kaset e vo:"
   Translation Preview Hint: "Kaset e vez da gemennadennoù er yezh-mañ."
   Translation Failed: "N'eo ket bet kaset da gemennadenn rak n'eus ket bet gallet he zreiñ: {error}"
+  Edit Translation: "Kemmañ an droidigezh"
+  Edited Translation Hint: "Kaset e vez ho troidigezh kemmet evel m'emañ."
   Translation Preview Hint YouTube: "Kas a dro ho kemennadenn gant YouTube hag he diskouez amañ. Pouezit war Kas en-dro evit he c'has."
 Emote Picker:
   Emotes: Emojioù

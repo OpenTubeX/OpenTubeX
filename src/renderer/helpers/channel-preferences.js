@@ -207,13 +207,41 @@ export function removeChannelPreference(store, channelId, type, shouldRemove = (
  * @typedef {{ name: string, thumbnail: string }} ChannelInfo
  */
 
+const RESOLVED_CHANNELS_LIMIT = 2000
 /**
  * Resolved channels are shared between the components that show them and
  * kept for the lifetime of the session, so that reopening the manager doesn't refetch them.
  * Channels that don't exist are kept as `null`, so their results don't retry.
+ * Bounded LRU map so long browsing sessions do not retain unbounded entries.
  * @type {Map<string, ChannelInfo | null>}
  */
 const resolvedChannels = new Map()
+
+/**
+ * @param {string} channelId
+ * @param {ChannelInfo | null} info
+ */
+function cacheResolvedChannel(channelId, info) {
+  resolvedChannels.delete(channelId)
+  resolvedChannels.set(channelId, info)
+  if (resolvedChannels.size > RESOLVED_CHANNELS_LIMIT) {
+    const oldestKey = resolvedChannels.keys().next().value
+    if (oldestKey !== undefined) resolvedChannels.delete(oldestKey)
+  }
+}
+
+/**
+ * Moves a read entry to the end, so eviction drops the least recently used one.
+ * @param {string} channelId
+ * @returns {ChannelInfo | null | undefined}
+ */
+function getResolvedChannel(channelId) {
+  if (!resolvedChannels.has(channelId)) return undefined
+  const info = resolvedChannels.get(channelId)
+  resolvedChannels.delete(channelId)
+  resolvedChannels.set(channelId, info)
+  return info
+}
 /** @type {Map<string, { request: Promise<ChannelInfo | null>, wanted: (() => boolean)[] }>} */
 const pendingChannels = new Map()
 // Result lists ask for every unknown author and collaborator list they show.
@@ -237,7 +265,7 @@ export function getCachedChannelInfo(channelId, subscriptionsById) {
     return { name: subscription.name, thumbnail: subscription.thumbnail ?? '' }
   }
 
-  return resolvedChannels.get(channelId) ?? null
+  return getResolvedChannel(channelId) ?? null
 }
 
 /**
@@ -250,7 +278,7 @@ export function rememberChannelInfo(channelId, info) {
   if (channelId && info.name) {
     // A page that loaded without an avatar keeps one found earlier.
     const thumbnail = info.thumbnail || resolvedChannels.get(channelId)?.thumbnail || ''
-    resolvedChannels.set(channelId, { name: info.name, thumbnail })
+    cacheResolvedChannel(channelId, { name: info.name, thumbnail })
   }
 }
 
@@ -263,9 +291,8 @@ export function rememberChannelInfo(channelId, info) {
  * @returns {Promise<ChannelInfo | null>} `null` when the channel couldn't be resolved
  */
 export async function fetchChannelInfo(channelId, backendOptions, { throttle = false, isWanted = () => true } = {}) {
-  if (resolvedChannels.has(channelId)) {
-    return resolvedChannels.get(channelId)
-  }
+  const resolved = getResolvedChannel(channelId)
+  if (resolved !== undefined) return resolved
 
   const pending = pendingChannels.get(channelId)
   if (pending) {
@@ -338,14 +365,14 @@ async function resolveChannelInfo(channelId, backendOptions) {
     }
 
     if (invalidId) {
-      resolvedChannels.set(channelId, null)
+      cacheResolvedChannel(channelId, null)
     }
     if (invalidId || !preferredName) {
       return null
     }
 
     const info = { name: preferredName, thumbnail: icon ?? '' }
-    resolvedChannels.set(channelId, info)
+    cacheResolvedChannel(channelId, info)
     return info
   } catch (error) {
     console.error(`Failed to fetch the channel info for ${channelId}:`, error)

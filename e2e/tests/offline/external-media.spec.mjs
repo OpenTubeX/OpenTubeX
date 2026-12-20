@@ -272,6 +272,23 @@ test('external media opens a description timestamp link in a new tab at its time
   await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeCloseTo(25, 0)
 })
 
+test('parental control hides external media for adults until it is turned off', async ({ app, page }) => {
+  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
+  await prepareTwitchYtDlp(app, page, mediaUrl, false, '', [], 30, { age_limit: 18 })
+  await page.evaluate(() => window.$store.dispatch('updateShowFamilyFriendlyOnly', true))
+  await page.locator(sel.searchInput).fill(mediaUrl)
+  await page.locator(sel.searchInput).press('Enter')
+  const restricted = page.locator(`${activeTab} .externalMediaAgeRestricted`)
+  await expect(restricted).toBeVisible()
+  await expect(page.locator(`${activeTab} .externalMedia video`)).toHaveCount(0)
+  expect(await savedExternalEntry(page, mediaUrl)).toBeFalsy()
+
+  await page.evaluate(() => window.$store.dispatch('updateShowFamilyFriendlyOnly', false))
+  await expect(restricted).toHaveCount(0)
+  await expect(page.locator(`${activeTab} .externalMedia video`)).toHaveCount(1)
+})
+
 test('external media resets completed playback and clears positions with watch history', async ({ app, page }) => {
   test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const mediaUrl = 'https://www.twitch.tv/videos/123456789'
@@ -1403,6 +1420,23 @@ test('external media uses phone sheets for chat and the description', { tag: '@s
   await expect(chatSheet.locator('.phonePanelHeaderContent .titleContainer')).toContainText('Live Chat Replay')
   await expect(chatSheet.locator('.twitchChat').getByRole('button', { name: 'Close Live Chat Replay' })).toHaveCount(0)
   await attachScreenshot('External chat phone sheet')
+
+  // Chat is read from its bottom, which stays in place while the sheet is
+  // dragged up and down instead of moving below the window.
+  const chatGap = () => chatSheet.locator('.twitchChat').evaluate(element => window.innerHeight - element.getBoundingClientRect().bottom)
+  const settled = () => chatSheet.evaluate(element => Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished.catch(() => {}))))
+  await settled()
+  const restingGap = await chatGap()
+  const header = await chatSheet.locator('.mobileSheetHeader').boundingBox()
+  const x = header.x + header.width / 2
+  await page.mouse.move(x, header.y + 5)
+  await page.mouse.down()
+  for (const distance of [-120, 40]) {
+    await page.mouse.move(x, header.y + 5 + distance, { steps: 8 })
+    await expect.poll(async () => Math.abs(await chatGap() - restingGap)).toBeLessThanOrEqual(1)
+  }
+  await page.mouse.up()
+  await settled()
   await page.keyboard.press('Escape')
   await expect(chatSheet).toHaveCount(0)
   await expect(externalMedia.getByRole('button', { name: 'Show Live Chat Replay' })).toHaveAttribute('aria-pressed', 'false')
@@ -4751,6 +4785,38 @@ test.describe('with a Twitch account', () => {
     await composer.press('Enter')
     await expect.poll(() => ircLines.filter(line => line.startsWith('PRIVMSG'))).toEqual(['PRIVMSG #example :Bonsoir, tout le monde'])
     expect(youTubeTranslations).toHaveLength(1)
+
+    // An edited translation is sent as the user left it, without translating it again.
+    await expectComposerText(composer, '')
+    await composer.fill('Good night, everyone')
+    await composer.press('Enter')
+    await expect(preview.locator('bdi')).toHaveText('Bonsoir, tout le monde')
+    await chat.getByRole('button', { name: 'Edit the translation' }).click()
+    await expectComposerText(composer, 'Bonsoir, tout le monde')
+    await expect(preview).toHaveText('Your edited translation is sent as it is.')
+    await composer.fill('Bonne nuit, tout le monde')
+    await composer.press('Enter')
+    await expect.poll(() => ircLines.filter(line => line.startsWith('PRIVMSG')).at(-1)).toBe('PRIVMSG #example :Bonne nuit, tout le monde')
+    await expectComposerText(composer, '')
+    expect(youTubeTranslations).toEqual(['Good evening, everyone!', 'Good night, everyone'])
+    // The arrow keys bring the edit back, which sends it again as it is,
+    // as Twitch may refuse it after the message box was cleared.
+    await composer.press('ArrowUp')
+    await expectComposerText(composer, 'Bonne nuit, tout le monde')
+    await expect(preview).toHaveText('Your edited translation is sent as it is.')
+    await composer.press('Enter')
+    await expect.poll(() => ircLines.filter(line => line.startsWith('PRIVMSG'))).toEqual([
+      'PRIVMSG #example :Bonsoir, tout le monde',
+      'PRIVMSG #example :Bonne nuit, tout le monde',
+      'PRIVMSG #example :Bonne nuit, tout le monde'
+    ])
+    await expectComposerText(composer, '')
+    expect(youTubeTranslations).toHaveLength(2)
+    // The next message is translated again.
+    await composer.fill('See you tomorrow')
+    await composer.press('Enter')
+    await expect.poll(() => youTubeTranslations).toHaveLength(3)
+    expect(ircLines.filter(line => line.startsWith('PRIVMSG'))).toHaveLength(3)
   })
 
   test('replies to Twitch chat messages in their thread, suggests chatters to mention, and highlights mentions of the account', { tag: '@scale' }, async ({ app, page }) => {

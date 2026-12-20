@@ -62,6 +62,19 @@
   touch-action: none;
 }
 
+/* A drag moves the chat below the header against the sheet, so the chat's
+   bottom stays in view, and the header covers what passes under it. See the
+   anchor in dockedPanels.js. Promoting the chat only when a drag starts would
+   flicker on Android. */
+.ftVideoPlayer.portraitFullscreenDocks :deep(.liveChatDockHeader) {
+  z-index: 1;
+  background: var(--card-bg-color);
+}
+
+.ftVideoPlayer.portraitFullscreenDocks :deep(.fullscreenChat > :not(.liveChatDockHeader)) {
+  will-change: transform;
+}
+
 .ftVideoPlayer.portraitFullscreenDocks :deep(:is(.chapterOverlayHeader, .fullscreenMetadataHeader, .transcriptHeader, .sponsorBlockHeader, .liveChatDockHeader, .fullscreenCommentHeader, .playlistDockHeader, .fullscreenDockHeader)::before) {
   content: '';
   position: absolute;

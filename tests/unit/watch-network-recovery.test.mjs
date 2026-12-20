@@ -56,6 +56,7 @@ for (const backend of ['local', 'invidious']) {
           return true
         },
         scheduleDownloadedPlaybackFallback() {},
+        holdCurrentMedia: () => null,
         settleDownloadedPlaybackFallback: () => false,
         runIpBlockRecoveryScriptAndReload: async () => false,
         getRestrictedPlaybackErrorType: () => null,

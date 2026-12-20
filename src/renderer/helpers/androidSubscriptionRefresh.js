@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import { registerPluginOnce } from './capacitorPlugins.js'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { createSubscriptionRefreshStartController } from './androidSubscriptionRefreshStart.js'
@@ -142,28 +143,49 @@ export function cancelAndroidSubscriptionRefresh() {
   })
 }
 
+// Each bridge call waits for the UI thread, which is busy while the app draws.
+const RESULT_BATCH_SIZE = 100
+
 /**
+ * The next pending results of one feed, in the order they were queued. They
+ * come again until they are acknowledged.
  * @param {string} [feedType] The feed imported last. Its pending results come
  * first, so each feed's tab shows loading once instead of taking turns with the
  * others when refreshes of different feeds alternate in the backlog.
+ * @returns {Promise<object[]>}
  */
-export async function getNextAndroidSubscriptionRefreshResult(feedType) {
-  if (process.env.IS_ELECTRON) return window.ftElectron.subscriptionAutoRefresh.nextBackgroundResult(feedType)
-  if (!SubscriptionRefresh) return null
-  const { result } = await SubscriptionRefresh.nextPendingResult(feedType ? { feedType } : {})
-  return result ?? null
+export async function getNextAndroidSubscriptionRefreshResults(feedType) {
+  if (process.env.IS_ELECTRON) {
+    const result = await window.ftElectron.subscriptionAutoRefresh.nextBackgroundResult(feedType)
+    return result ? [result] : []
+  }
+  if (!SubscriptionRefresh) return []
+  const { results } = await SubscriptionRefresh.nextPendingResults({ ...(feedType ? { feedType } : {}), limit: RESULT_BATCH_SIZE })
+  return Array.isArray(results) ? results : []
 }
 
 /**
- * @param {string} id
- * @param {boolean} [forgetFingerprint] Queue the feed again on the next closed-app
- * refresh even if it is unchanged, because this result was skipped.
+ * Where to read the payload that Android left out of a pending result, see
+ * `readAndroidSubscriptionRefreshPayload`
+ * @returns {string | null}
  */
-export async function acknowledgeAndroidSubscriptionRefreshResult(id, forgetFingerprint = false) {
+export function getAndroidSubscriptionRefreshPayloadUrl(result) {
+  return typeof result.payloadPath === 'string' ? Capacitor.convertFileSrc(result.payloadPath) : null
+}
+
+/**
+ * @param {string[]} ids
+ * @param {string[]} [skippedIds] Results among them to queue again on the next
+ * closed-app refresh even if their feeds are unchanged, because they were skipped.
+ */
+export async function acknowledgeAndroidSubscriptionRefreshResults(ids, skippedIds = []) {
   // Electron completes its results before queuing them, so it never skips one.
-  if (process.env.IS_ELECTRON) return window.ftElectron.subscriptionAutoRefresh.acknowledgeBackgroundResult(id)
-  if (!SubscriptionRefresh) return
-  const { removed } = await SubscriptionRefresh.acknowledgePendingResult({ id, forgetFingerprint })
+  if (process.env.IS_ELECTRON) {
+    for (const id of ids) await window.ftElectron.subscriptionAutoRefresh.acknowledgeBackgroundResult(id)
+    return
+  }
+  if (!SubscriptionRefresh || ids.length === 0) return
+  const { removed } = await SubscriptionRefresh.acknowledgePendingResults({ ids, skippedIds })
   if (!removed) throw new Error('Unable to acknowledge pending subscription refresh data')
 }
 

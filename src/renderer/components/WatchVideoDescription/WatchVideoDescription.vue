@@ -278,6 +278,7 @@ import { useTabContext } from '../../tabs/TabContext'
 import { useTextTranslation } from '../../composables/useTextTranslation'
 
 import store from '../../store/index'
+import { isRendered } from '../../helpers/rendered'
 
 const props = defineProps({
   /** HTML, e.g. parsed text runs from the local API. Plain text has to be escaped. */
@@ -496,7 +497,7 @@ function measureDescription() {
   }
 
   const descriptionElem = descriptionContainer.value?.$el
-  if (!descriptionElem || descriptionElem.checkVisibility?.() === false || (
+  if (!descriptionElem || !isRendered(descriptionElem) || (
     descriptionElem.clientHeight === 0 && descriptionElem.scrollHeight === 0 &&
     (!hasMetadata.value || !descriptionCard.value?.$el?.clientHeight)
   )) {
@@ -511,9 +512,10 @@ function measureDescription() {
   nextTick(updateDescriptionLayout)
 }
 
-function updateDescriptionLayout() {
+function updateDescriptionLayout(knownVisible = false) {
   // A background tab updates it once presented.
-  if (descriptionCard.value?.$el?.checkVisibility?.() === false) return
+  const card = descriptionCard.value?.$el
+  if (!knownVisible && card && !isRendered(card)) return
   if (isExpanded.value && descriptionScroll.value && descriptionContentEnd.value) {
     clampOverlayScrollTop(descriptionScroll.value, descriptionContentEnd.value)
   }
@@ -537,14 +539,20 @@ function onDescriptionResize(entries) {
   // rewrapped, so it keeps its measurement until it shows again.
   const hidden = cardEntry !== undefined && cardEntry.contentRect.width === 0 && cardEntry.contentRect.height === 0
   if (inlineSize !== undefined && !hidden && inlineSize !== cardInlineSize) {
+    const isInitialMeasurement = cardInlineSize === 0 && !hasMeasured
     cardInlineSize = inlineSize
-    cancelAnimationFrame(remeasureFrame)
-    remeasureFrame = requestAnimationFrame(() => {
-      hasMeasured = false
+    if (isInitialMeasurement) {
+      // Initial observation runs right after natural layout, before first paint.
       measureDescription()
-    })
+    } else {
+      cancelAnimationFrame(remeasureFrame)
+      remeasureFrame = requestAnimationFrame(() => {
+        hasMeasured = false
+        measureDescription()
+      })
+    }
   }
-  updateDescriptionLayout()
+  updateDescriptionLayout(cardEntry !== undefined && !hidden)
 }
 
 function observeDescriptionElements() {
@@ -559,12 +567,14 @@ function observeDescriptionElements() {
 }
 
 onMounted(() => {
-  measureDescription()
-
-  descriptionResizeObserver = new ResizeObserver(onDescriptionResize)
-  observeDescriptionElements()
-
-  nextTick(updateDescriptionLayout)
+  if (typeof ResizeObserver === 'function') {
+    descriptionResizeObserver = new ResizeObserver(onDescriptionResize)
+    observeDescriptionElements()
+  }
+  if (!descriptionResizeObserver || !descriptionCard.value?.$el) {
+    measureDescription()
+    nextTick(() => updateDescriptionLayout())
+  }
 })
 
 onBeforeUnmount(() => {

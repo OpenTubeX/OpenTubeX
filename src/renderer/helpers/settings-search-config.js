@@ -2,6 +2,7 @@
 const GENERAL_BEHAVIOR_TAB_KEYS = new Set([
   'Auto Load Comments',
   'Auto Load Next Page',
+  'Autoplay Comment Animations',
   'Check for Updates',
   'Confirm Before',
   'Confirmation Options',
@@ -77,6 +78,7 @@ const GENERAL_PROVIDER_KEYS = new Set([
   'Fallback to Non-Preferred Backend on Failure',
   'No default instance has been set',
   'Preferred API Backend',
+  'Preferred Video Codec',
   'Set Current Instance as Default',
   'Stream Extraction Method',
   'The currently set default instance is {instance}',
@@ -164,6 +166,7 @@ const GENERAL_NOTIFICATIONS_TAB_SUBSCRIPTION_PATHS = new Set([
 // the others are on its Playback tab.
 const PLAYER_CONTROLS_TAB_KEYS = new Set([
   'Display Play Button In Video Player',
+  'Double-Tap the Sides to Skip',
   'Double-Tap With Two Fingers to Skip Chapters',
   'Enable DLNA Casting',
   'Enable FCast',
@@ -405,6 +408,12 @@ export const SETTINGS_SEARCH_SOURCES = {
     ]),
     tab: 'playback'
   }, {
+    // Switches that use a label the rest of the app shares
+    type: 'global-labels',
+    key: 'Global',
+    include: new Set(['Ambient Mode']),
+    tab: 'playback'
+  }, {
     type: 'player',
     key: 'Settings.Player Settings',
     include: PLAYER_CONTROLS_TAB_KEYS,
@@ -418,7 +427,7 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'player-controls',
     key: 'Settings.Player Settings.Player Controls',
-    include: new Set(['Seek Bar Filmstrip', 'Center Play Button']),
+    include: new Set(['Seek Bar Filmstrip', 'Center Play Button', 'Cast To']),
     tab: 'controls'
   }, {
     // Player Controls switches that use their player control's own label
@@ -718,6 +727,7 @@ export const SETTINGS_SEARCH_SETTING_KEYS = {
 
 // Messages that search matches as details of a setting, by the setting's message key
 export const SETTINGS_SEARCH_EXTRA_DETAILS = {
+  'Global.Ambient Mode': 'Tooltips.Player Settings.Ambient Mode',
   'Settings.Data Settings.Import Subscriptions': 'Settings.Data Settings.Import subscriptions formats',
   'Settings.Data Settings.Import History': 'Settings.Data Settings.Import history formats',
   'Settings.Data Settings.Import Playlists': 'Settings.Data Settings.Import playlists formats',
@@ -790,7 +800,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     'Reduced Motion': ['Reduced Motion'],
     'Avoid translation': ['Avoid translation', 'Untranslated Languages'],
     'Content Language': ['Content Language'],
-    'Comment Translation': ['Translation', 'Translation Service', 'Download Language', 'Download Models Automatically', 'Language Models', 'Offer Translations For', 'Translate Automatically', 'Never Translate'],
+    'Comment Translation': ['Translation', 'Translation Service', 'Download Language', 'Download Models', 'Language Models', 'Offer Translations For', 'Translate Automatically', 'Never Translate'],
     'Preferred API Backend': ['Preferred API Backend'],
     'Yattee Server': ['Server URL', 'Username', 'Password', 'Proxy Videos', 'Test Connection'],
     'Playlist View Type': ['Playlist View Type'],

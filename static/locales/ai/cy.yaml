@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Cuddio sianeli rydych wedi tanysgrifio iddynt
   Hide subscribed channels description: Yn cuddio fideos o sianeli rydych wedi tanysgrifio iddynt, fel bod sianeli newydd yn cael mwy o le.
 Subscriptions:
+  No Subscriptions: "Dim tanysgrifiadau eto"
+  No Subscriptions Description: "Mewnforiwch eich tanysgrifiadau o ap arall neu gopi wrth gefn, neu chwiliwch am sianel a thanysgrifio iddi."
+  Find Channels: "Dod o hyd i sianeli"
   Refresh Cancel Failed: "Nid oedd modd canslo'r adnewyddu. Rhowch gynnig arall arni."
   Channel Errors:
     Summary: "Methwyd adnewyddu {count} o sianeli. | Methwyd adnewyddu 1 sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} o sianeli."
@@ -423,6 +426,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Dim ond fideos YouTube y mae rhestrau chwarae YouTube yn eu derbyn
   Only YouTube Videos Can Be Saved In {playlistName}: Mae {playlistName} yn rhestr chwarae YouTube, sydd ond yn derbyn fideos YouTube
 History:
+  Empty Description: "Bydd fideos rydych chi'n eu gwylio'n ymddangos yma."
+  History Off: "Mae'r hanes gwylio i ffwrdd"
+  History Off Description: "Tra bydd i ffwrdd, nid yw'r fideos rydych chi'n eu gwylio'n cael eu cadw."
+  Turn On History: "Troi'r hanes gwylio ymlaen"
   From Date: 'O'
   To Date: 'Hyd at'
   Channel Filter: 'Sianel'
@@ -753,8 +760,12 @@ Settings:
       Keep Language Model Loaded: "Cadw'r model iaith {source} i {target} wedi'i lwytho"
       Keep Loaded Description: "Mae modelau wedi'u pinio yn llwytho pan fydd yr ap yn dechrau ac yn aros yn y cof, fel bod eu cyfieithiadau'n dechrau ar unwaith."
       Language Download Failed: "Methu lawrlwytho'r modelau iaith {language}"
-      Download Models Automatically: "Lawrlwytho modelau iaith yn awtomatig"
-      Download Models Automatically Description: "Pan fydd i ffwrdd, mae cyfieithiadau'n gofyn cyn lawrlwytho, ac nid yw modelau wedi'u lawrlwytho yn cael eu diweddaru."
+      Download Models: "Lawrlwytho modelau iaith"
+      Download Models Description: "Mae “Pan fydda i'n cyfieithu” yn lawrlwytho dim ond ar gyfer cyfieithiadau rydych chi'n eu dechrau, tra bod rhai awtomatig yn defnyddio'r modelau sydd wedi'u lawrlwytho. Mae “Gofyn yn gyntaf” hefyd yn atal modelau sydd wedi'u lawrlwytho rhag cael eu diweddaru."
+      Download Model Modes:
+        Always: "Yn awtomatig"
+        Manual: "Pan fydda i'n cyfieithu"
+        Ask: "Gofyn yn gyntaf"
     Avoid translation:
       Avoid translation: Rhoi blaenoriaeth i destun fideo heb ei gyfieithu
       Disabled: Analluog
@@ -820,6 +831,9 @@ Settings:
     Auto Load Comments:
       Label: Llwytho Sylwadau yn Awtomatig
       Tooltip: Llwytho sylwadau pan fydd y dudalen yn agor a llwytho rhagor o sylwadau wrth i chi sgrolio.
+    Autoplay Comment Animations:
+      Label: Chwarae GIFs mewn sylwadau yn awtomatig
+      Tooltip: Chwarae delweddau wedi'u hanimeiddio mewn sylwadau ac atebion heb hofran drostynt. Mae Llai o symudiad yn eu cadw'n llonydd.
     Haptic Feedback: Adborth haptig
     Ignore System Haptics Setting: Anwybyddu gosodiad haptig y system
     Share Menu Playlist: Rhestr chwarae ar gyfer fideos a rannwyd
@@ -851,6 +865,7 @@ Settings:
     Engine Limit: Gallwch ychwanegu hyd at {count} o beiriannau chwilio personol.
   Theme Settings:
     TV Layout: Cynllun teledu
+    TV Screen Margin: "Ymyl y sgrin"
     Toggle Playback With Tab Icon: Chwarae a seibio gydag eicon y tab
     Switch Tabs on Mouse Release: "Newid tabiau pan ryddheir botwm y llygoden"
     Show New Tab Button Next to Tabs: Dangos y botwm tab newydd wrth ymyl y tabiau
@@ -1061,6 +1076,8 @@ Settings:
       Dim Only: "Pylu yn unig"
     Click Scrollbar Track to Scroll: "Clicio'r bar sgrolio i sgrolio"
   Player Settings:
+    Expanded Ambient Mode: "Modd amgylchynol estynedig"
+    Ambient Mode Strength: "Cryfder y modd amgylchynol"
     Navigation Keys Follow Focus: "Bysellau llywio yn dilyn y ffocws"
     Video Volume Interval: "Camau sain"
     Rewind on Resume: "Ailddirwyn wrth ailddechrau"
@@ -1240,6 +1257,7 @@ Settings:
     Timestamp Notes:
       Enable: "Galluogi Nodiadau Stamp Amser"
       Show Notes: "Dangos nodiadau"
+    Double-Tap the Sides to Skip: "Tapio ddwywaith ar ochrau'r fideo i neidio"
     Double-Tap With Two Fingers to Skip Chapters: "Tapio ddwywaith â dau fys i neidio rhwng penodau"
     Player Controls:
       Audio: Sain
@@ -1348,6 +1366,7 @@ Settings:
       On Unmetered Networks: Ar rwydweithiau heb fesurydd
       While Charging: Wrth wefru
     Remove Listened Episodes: Tynnu llwythiadau penodau ar ôl gwrando
+    Remove Watched Videos: Tynnu llwythiadau fideos ar ôl gwylio
   Thumbnail Saving:
     Thumbnail Saving: Mân-luniau
     Enable: Galluogi Cadw Mân-luniau
@@ -2115,6 +2134,7 @@ Settings:
       Font Size: "maint testun, testun mwy, testun llai"
       UI Scale: "chwyddo, zoom, maint, mwy, llai"
       TV Layout: "teledu, teclyn rheoli o bell, soffa"
+      TV Screen Margin: "overscan, ymylon, ffin, wedi'i dorri, bwlch"
     Parental Control Settings:
       Show Family Friendly Only: "plant, teulu, diogelwch plant, rheolaeth rhieni"
     General Settings:
@@ -2369,6 +2389,8 @@ Video:
     Load Error: Nid oedd modd llwytho'r trawsgrifiad.
     Empty: Nid yw'r trawsgrifiad hwn yn cynnwys unrhyw destun.
     No Results: Nid oes unrhyw segmentau o'r trawsgrifiad yn cyfateb i'ch chwiliad.
+    Not Translated: "Mae angen lawrlwytho model iaith i gyfieithu'r trawsgrifiad hwn."
+    Translate: "Cyfieithu"
   Retry With Built-in Extraction: Rhoi cynnig arall arni gydag echdynnu mewnol
   Retry With yt-dlp Extraction: Rhoi cynnig arall arni gydag echdynnu yt-dlp
   Reloading video after streaming URL error: Wrthi'n ail-lwytho'r fideo ar ôl gwall URL ffrydio
@@ -3046,6 +3068,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Llwybr y ffeil sgript i'w rhedeg pan ganfyddir rhwystr IP. Mae OpenTubeX yn aros iddi orffen, yna'n ail-lwytho'r fideo. Os yw'r darparwr wrth gefn wedi'i alluogi, dim ond pan fydd y darparwr hwnnw hefyd yn methu y bydd y sgript yn rhedeg.
   Player Settings:
+    Expanded Ambient Mode: "Mae'n lledaenu'r llewyrch ar draws y ffenestr gyfan ac yn gadael iddo ddangos drwy'r llywio a'r cardiau o amgylch y chwaraewr."
     Navigation Keys Follow Focus: "Mae bysellau llywio, fel y bysellau saeth, yn rheoli'r chwaraewr nes i chi glicio y tu allan iddo, er enghraifft yn y sylwadau. Yna maen nhw'n sgrolio'r dudalen nes i chi glicio'r chwaraewr eto."
     Video Volume Interval: "Faint mae'r sain yn codi neu'n gostwng bob tro rydych chi'n pwyso'r fysell saeth i fyny neu i lawr neu'n sgrolio i'w newid."
     Rewind on Resume: "Neidio’n ôl hyn o eiliadau pan fyddwch yn ailddechrau fideo sydd wedi’i oedi, fel y gallwch weld yr eiliadau olaf eto. Gosodwch i 0 i’w ddiffodd."
@@ -3079,6 +3102,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Dangos y bar statws dim ond pan fyddwch yn llusgo o ymyl y sgrin, a'i guddio eto ar ôl ennyd. Nid yw tapio'r chwaraewr yn ei ddangos mwyach."
     Ask Before Preloading Large Playlists: "Yn gofyn am gadarnhad cyn rhaglwytho pob fideo mewn rhestr chwarae gyda mwy na {count} fideo."
     Enable Timestamp Notes: "Yn ychwanegu botwm chwaraewr sy'n oedi'r fideo ac yn agor nodyn sy'n cysylltu â'r eiliad bresennol, a botwm Ychwanegu Marciwr sy'n cadw'r eiliad heb oedi, fel y gallwch ychwanegu nodyn yn nes ymlaen. Mae gan y ddau lwybrau byr bysellfwrdd hefyd. Mae tudalen Nodiadau yn casglu eich nodiadau yn ôl fideo, lle gallwch eu golygu, eu copïo fel Markdown, eu cadw i ffeil neu, ar y bwrdd gwaith, eu hychwanegu at Obsidian."
+    Double-Tap the Sides to Skip: "Tapiwch ochr dde'r fideo ddwywaith i fynd ymlaen neu'r ochr chwith i fynd nôl, yn ôl yr ysbaid ymlaen / nôl cyflym. Mae pob tap pellach ar yr un ochr yn neidio eto."
     Double-Tap With Two Fingers to Skip Chapters: "Tapiwch ochr dde'r fideo ddwywaith â dau fys i neidio i'r bennod nesaf, neu'r ochr chwith i ddychwelyd i ddechrau'r bennod gyfredol. Yn ystod 3 eiliad cyntaf pennod, mae'r ochr chwith yn mynd i'r bennod flaenorol yn lle hynny, felly mae ailadrodd yn camu'n ôl drwy'r penodau."
     Auto Select Dubs: Pan fydd sain wreiddiol fideo mewn iaith nad ydych yn ei darllen, bydd ei drosleisiad mewn iaith rydych yn ei darllen yn chwarae, os oes un ganddo. Rydych yn darllen iaith yr ap, iaith y cynnwys a'r ieithoedd sydd wedi'u hychwanegu o dan "Cyfieithu". Gallwch ddewis trac sain arall yn y chwaraewr o hyd.
   Download Settings:
@@ -3088,6 +3112,8 @@ Tooltips:
     Bandwidth Limit: Mae'n cyfyngu cyfradd drosglwyddo gyfun y ciw drwy rannu'r terfyn hwn rhwng tasgau cydamserol. Rhowch 0 am ddim terfyn.
     Remove Listened Episodes: Yn dileu llwythiad pennod RSS neu bodlediad unwaith y mae'n cyfrif fel wedi'i gwylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei marcio fel wedi'i gwylio. Mae pennod sy'n chwarae yn cael ei dileu pan fyddwch yn ei gadael. Mae llwythiadau eraill yn aros.
     Remove Listened Episodes To Trash: Yn symud llwythiad pennod RSS neu bodlediad i'r bin sbwriel unwaith y mae'n cyfrif fel wedi'i gwylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei marcio fel wedi'i gwylio. Mae pennod sy'n chwarae yn cael ei symud pan fyddwch yn ei gadael. Mae llwythiadau eraill yn aros.
+    Remove Watched Videos: Yn dileu llwythiad fideo, neu drac neu ffrwd o wefan arall, unwaith y mae'n cyfrif fel wedi'i wylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei farcio fel wedi'i wylio. Mae fideo sy'n chwarae yn cael ei ddileu pan fyddwch yn ei adael. Mae llwythiadau rhestrau chwarae, rhannau o fideos a phenodau RSS yn aros.
+    Remove Watched Videos To Trash: Yn symud llwythiad fideo, neu drac neu ffrwd o wefan arall, i'r bin sbwriel unwaith y mae'n cyfrif fel wedi'i wylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei farcio fel wedi'i wylio. Mae fideo sy'n chwarae yn cael ei symud pan fyddwch yn ei adael. Mae llwythiadau rhestrau chwarae, rhannau o fideos a phenodau RSS yn aros.
   External Software Settings:
     yt-dlp Source: Gall OpenTubeX ddefnyddio'r yt-dlp sydd wedi'i osod ar eich system neu lawrlwytho a rheoli ei gopi ei hun o yt-dlp, a gaiff ei storio yng nghyfeiriadur data'r defnyddiwr.
     yt-dlp Channel: Dewiswch pa sianel ryddhau yt-dlp y mae OpenTubeX yn ei lawrlwytho a'i rheoli. Argymhellir Sefydlog ar gyfer y rhan fwyaf o ddefnyddwyr.
@@ -3147,6 +3173,7 @@ Tooltips:
     Notify About Inactive Channels: "Mae'n eich hysbysu pan nad yw sianeli tanysgrifiedig a ffrydiau'n cyhoeddi dim am gyhyd â hyn. Gall y dudalen Sianeli eu trefnu yn ôl yr uwchlwythiad diwethaf."
   Theme Settings:
     TV Layout: Yn dangos rhesi mawr o fideos rydych chi'n symud trwyddynt gyda theclyn rheoli o bell, yn agor tudalennau o far ar yr ochr, ac yn chwarae fideos ar y sgrin gyfan. Mae Android TV a Google TV yn dechrau gyda hyn ymlaen.
+    TV Screen Margin: "Yn cadw'r rhyngwyneb i ffwrdd o ymylon y sgrin, y mae llawer o setiau teledu yn eu torri i ffwrdd. Diffoddwch hyn os yw eich teledu'n dangos y llun cyfan."
     Toggle Playback With Tab Icon: Mae clicio eicon tab sydd â fideo yn chwarae neu wedi’i seibio yn ei seibio neu’n ei ailgychwyn heb newid i’r tab hwnnw.
     Switch Tabs on Mouse Release: "Mae clicio tab yn newid iddo pan fyddwch yn rhyddhau botwm y llygoden yn hytrach na phan fyddwch yn ei wasgu, felly nid yw llusgo tab i'w symud yn newid iddo."
     Only Show Important Notifications: Yn cuddio hysbysiadau yn yr ap sydd ond yn cadarnhau gweithred neu'n adrodd statws, gan gynnwys rhai sy'n cynnig Dadwneud. Mae gwallau, rhybuddion, nodiadau atgoffa rydych wedi'u gosod, a hysbysiadau sy'n gofyn am benderfyniad, fel cynigion diweddaru, yn dal i ymddangos. Mae cynnydd yn y cefndir, fel adnewyddu tanysgrifiadau, yn cael ei ddangos yn y bar cynnydd cyffredinol yn lle hysbysiad. Nid yw hysbysiadau'r system yn cael eu heffeithio.
@@ -3417,6 +3444,7 @@ Downloads:
   Waiting for Charging: "Yn aros am wefrydd"
   Remove File Failed: Methu tynnu’r ffeil a lwythwyd i lawr.
   Removed Listened Episode: Wedi tynnu llwythiad "{title}" ar ôl i chi wrando arno
+  Removed Watched Video: Wedi tynnu llwythiad "{title}" ar ôl i chi ei wylio
 Channels:
   Load More Channels: "Llwytho mwy o sianeli"
   Activity: Gweithgarwch
@@ -3991,6 +4019,8 @@ Twitch Chat:
   Sends As: "I'w anfon:"
   Translation Preview Hint: "Mae dy negeseuon yn cael eu hanfon yn yr iaith hon."
   Translation Failed: "Chafodd dy neges mo'i hanfon am nad oedd modd ei chyfieithu: {error}"
+  Edit Translation: "Golygu'r cyfieithiad"
+  Edited Translation Hint: "Caiff eich cyfieithiad wedi'i olygu ei anfon fel y mae."
   Translation Preview Hint YouTube: "Mae Anfon yn cyfieithu eich neges gyda YouTube ac yn ei dangos yma. Pwyswch Anfon eto i'w hanfon."
 Emote Picker:
   Emotes: Emotes

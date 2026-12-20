@@ -3,6 +3,8 @@ import { ref } from 'vue'
 
 import { CUSTOM_ICONS } from './customIcons.js'
 
+const SVG_NS = 'http://www.w3.org/2000/svg'
+
 /**
  * Register the pre-extracted Iconify glyphs used by the selected icon pack.
  * Project-specific glyphs stay registered as `otx:*` fallbacks; both packs use
@@ -14,8 +16,12 @@ const PACK_LOADERS = {
 }
 
 const packPromises = new Map()
-/** @type {Map<string, { body: string, width?: number, height?: number }>} */
+/** @type {Map<string, { body: string, width?: number, height?: number, left?: number, top?: number }>} */
 const loadedIcons = new Map()
+/** @type {Map<string, SVGSVGElement>} */
+const svgTemplateCache = new Map()
+/** @type {SVGSVGElement | null} */
+let svgParser = null
 /** Changes whenever a pack finishes loading, so that `getLoadedIconData` callers rerun */
 const loadedPackCount = ref(0)
 let customIconsRegistered = false
@@ -25,7 +31,9 @@ function registerCustomIcons() {
   customIconsRegistered = true
 
   for (const [name, data] of Object.entries(CUSTOM_ICONS)) {
-    addIcon(`otx:${name}`, data)
+    const id = `otx:${name}`
+    addIcon(id, data)
+    loadedIcons.set(id, data)
   }
 }
 
@@ -72,4 +80,45 @@ export function getLoadedIconData(id) {
     return null
   }
   return loadedIcons.get(id) ?? null
+}
+
+/**
+ * Returns a cached detached SVG element for `id` so `FtIcon` can clone it
+ * instead of mounting a nested Iconify component and parsing `innerHTML` on
+ * every icon instance.
+ * @param {string | null} id an Iconify id
+ * @returns {SVGSVGElement | null}
+ */
+export function getIconSvgTemplate(id) {
+  if (!id) return null
+  const cached = svgTemplateCache.get(id)
+  if (cached !== undefined) return cached
+
+  // Track pack load progress while the glyph is not cached yet so callers
+  // re-evaluate once its bundle finishes loading.
+  loadedPackCount.value // eslint-disable-line no-unused-expressions
+  const data = loadedIcons.get(id)
+  if (!data || typeof data.body !== 'string' || typeof document === 'undefined') {
+    return null
+  }
+
+  if (svgParser === null) {
+    svgParser = document.createElementNS(SVG_NS, 'svg')
+  }
+  svgParser.innerHTML = data.body
+
+  const svg = document.createElementNS(SVG_NS, 'svg')
+  svg.setAttribute('xmlns', SVG_NS)
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('role', 'img')
+  svg.setAttribute('width', '1em')
+  svg.setAttribute('height', '1em')
+  svg.setAttribute('viewBox', `${data.left ?? 0} ${data.top ?? 0} ${data.width ?? 16} ${data.height ?? 16}`)
+  svg.setAttribute('class', 'ft-icon__glyph')
+  while (svgParser.firstChild) {
+    svg.appendChild(svgParser.firstChild)
+  }
+
+  svgTemplateCache.set(id, svg)
+  return svg
 }

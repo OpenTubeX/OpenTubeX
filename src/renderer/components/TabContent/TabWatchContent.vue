@@ -38,12 +38,7 @@ import { getPreviousBrowsingRoute, isPlayerRoutePath } from '../../tabs/playerDo
 import { useRootClass } from '../../helpers/rootClasses'
 import { getWindowFieldPlacement } from '../../helpers/fixedBackground'
 import { withTabTitle } from '../../helpers/tabTitles'
-
-// Keep Watch's style and layout when minimized behind browsing content, matching
-// TabContent.vue's @supports guard so WebKit and older Chromium keep display: none.
-const HIDES_WITH_CONTENT_VISIBILITY = globalThis.CSS?.supports?.(
-  '(content-visibility: hidden) and selector(:has(*)) and (not (font: -apple-system-body))'
-) ?? false
+import { HIDES_WITH_CONTENT_VISIBILITY } from '../../helpers/rendered'
 
 const props = defineProps({
   tabId: { type: String, required: true },
@@ -573,6 +568,11 @@ onBeforeUnmount(() => {
   .watchHidden {
     display: none;
   }
+}
+
+/* Also where content-visibility is turned off (AVOIDS_CONTENT_VISIBILITY in rendered.js). */
+:global(:root.noContentVisibility .watchHidden) {
+  display: none;
 }
 
 .watchDragPreview {
