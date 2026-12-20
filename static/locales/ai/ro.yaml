@@ -1342,6 +1342,7 @@ Settings:
       On Unmetered Networks: În rețele necontorizate
       While Charging: În timpul încărcării
     Remove Listened Episodes: Elimină descărcările episoadelor după ascultare
+    Remove Watched Videos: Elimină descărcările videoclipurilor după vizionare
   Thumbnail Saving:
     Thumbnail Saving: Miniaturi
     Enable: Activează salvarea miniaturilor
@@ -3053,6 +3054,8 @@ Tooltips:
     Bandwidth Limit: Limitează rata de transfer combinată a cozii împărțind această limită între activitățile simultane. Introduceți 0 pentru eliminarea limitei.
     Remove Listened Episodes: Șterge descărcarea unui episod RSS sau podcast după ce contează ca vizionat, când atingi pragul de vizionare sau îl marchezi ca vizionat. Un episod care rulează este șters când îl părăsești. Celelalte descărcări rămân.
     Remove Listened Episodes To Trash: Mută în coșul de gunoi descărcarea unui episod RSS sau podcast după ce contează ca vizionat, când atingi pragul de vizionare sau îl marchezi ca vizionat. Un episod care rulează este mutat când îl părăsești. Celelalte descărcări rămân.
+    Remove Watched Videos: Șterge descărcarea unui videoclip sau a unei piese ori a unui stream de pe alt site după ce contează ca vizionat, când atingi pragul de vizionare sau îl marchezi ca vizionat. Un videoclip care rulează este șters când îl părăsești. Descărcările de playlisturi, părțile de videoclipuri și episoadele RSS rămân.
+    Remove Watched Videos To Trash: Mută în coșul de gunoi descărcarea unui videoclip sau a unei piese ori a unui stream de pe alt site după ce contează ca vizionat, când atingi pragul de vizionare sau îl marchezi ca vizionat. Un videoclip care rulează este mutat când îl părăsești. Descărcările de playlisturi, părțile de videoclipuri și episoadele RSS rămân.
   External Software Settings:
     yt-dlp Source: OpenTubeX poate folosi yt-dlp instalat în sistem sau poate descărca și gestiona propria copie yt-dlp, stocată în directorul cu datele utilizatorului.
     yt-dlp Channel: Selectați canalul de lansare yt-dlp pe care OpenTubeX îl descarcă și îl gestionează. Canalul stabil este recomandat pentru majoritatea utilizatorilor.
@@ -3380,6 +3383,7 @@ Downloads:
   Waiting for Charging: "Se așteaptă un încărcător"
   Remove File Failed: Fișierul descărcat nu a putut fi eliminat.
   Removed Listened Episode: Descărcarea „{title}” a fost eliminată după ce l-ai ascultat
+  Removed Watched Video: Descărcarea „{title}” a fost eliminată după ce l-ai vizionat
 Channels:
   Load More Channels: "Încarcă mai multe canale"
   Activity: Activitate

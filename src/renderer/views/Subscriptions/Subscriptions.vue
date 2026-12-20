@@ -430,6 +430,7 @@ import { createMobileNavigationScroll, lastScrollPosition, readScrollPosition } 
 import { lightHaptic } from '../../helpers/mobileHaptics'
 import { ERROR_TOAST_ICON, getIconForSortPreference, showToast } from '../../helpers/utils'
 import store from '../../store/index'
+import { filterFollowedFeedItems } from '../../helpers/subscriptionFilters'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
 import { useRefreshAllSubscriptionFeeds } from '../../composables/useRefreshAllSubscriptionFeeds'
@@ -1043,9 +1044,11 @@ const visibleNewFeedTabs = computed(() => visibleTabs.value
 const storedNewFeedTab = localStorage.getItem(currentNewFeedTabStorageKey)
 /** @type {import('vue').Ref<'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'>} */
 const currentNewFeedTab = ref(storedNewFeedTab ?? 'videos')
+// Like the tabs, the dots leave out the items that the feed filters hide
 const rssFeedsHaveNewContent = computed(() => {
   const urls = new Set(followedRssFeeds.value.map(feed => feed.url))
-  return rssFeedItems.value.some(item => item.isNew === true && urls.has(item.feedUrl))
+  return filterFollowedFeedItems(rssFeedItems.value.filter(item => urls.has(item.feedUrl)), store.getters, item => item.feedUrl)
+    .some(item => item.isNew === true)
 })
 /** The New feed refreshes all feeds, including the RSS feeds */
 const newFeedRefreshesRssFeeds = computed(() => {
@@ -1054,8 +1057,12 @@ const newFeedRefreshesRssFeeds = computed(() => {
 /** Whether the followed channels on other platforms have new live streams or uploads */
 const platformsHaveNewContent = computed(() => {
   const keys = new Set(followedChannels.value.map(getPlatformChannelKey))
-  return [...platformFeed.value.live, ...platformFeed.value.videos]
-    .some(item => item.isNew === true && keys.has(getPlatformChannelKey({ platform: item.platform, id: item.channelId })))
+  const channelKey = item => getPlatformChannelKey({ platform: item.platform, id: item.channelId })
+  return [platformFeed.value.live, platformFeed.value.videos].some(items => filterFollowedFeedItems(
+    items.filter(item => keys.has(channelKey(item))),
+    store.getters,
+    channelKey
+  ).some(item => item.isNew === true))
 })
 /** The New feed refreshes all feeds, including those of the channels followed on other platforms */
 const newFeedRefreshesPlatforms = computed(() => {

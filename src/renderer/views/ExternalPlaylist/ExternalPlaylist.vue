@@ -77,6 +77,7 @@
       <PlatformResultList
         appear
         :results="results"
+        :hide-forbidden-titles="false"
       />
       <!-- After a failed page, the button tries again -->
       <FtAutoLoadNextPageWrapper

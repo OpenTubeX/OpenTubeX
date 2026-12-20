@@ -5,6 +5,10 @@
   padding-block-end: 24px;
 }
 
+.externalMediaAgeRestricted {
+  margin-block-start: 16px;
+}
+
 .videoLayout {
   // Like the watch page, the player layout keeps its spacing at every UI Density.
   --ui-density: 1;
@@ -323,7 +327,11 @@
   text-align: start;
 }
 
-.externalMediaLiveWithChannel:hover bdi {
+.externalMediaLiveWithChannel.unlinked {
+  cursor: default;
+}
+
+.externalMediaLiveWithChannel:not(.unlinked):hover bdi {
   text-decoration: underline;
 }
 

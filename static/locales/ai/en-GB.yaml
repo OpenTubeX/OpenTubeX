@@ -1299,6 +1299,7 @@ Settings:
       On Unmetered Networks: On unmetered networks
       While Charging: While charging
     Remove Listened Episodes: Remove episode downloads after listening
+    Remove Watched Videos: Remove video downloads after watching
   Thumbnail Saving:
     Thumbnail Saving: Thumbnails
     Enable: Enable thumbnail saving
@@ -2922,6 +2923,8 @@ Tooltips:
     Bandwidth Limit: Caps the queue's combined transfer rate by dividing this limit between concurrent jobs. Enter 0 for no limit.
     Remove Listened Episodes: Deletes the download of an RSS or podcast episode once it counts as watched, when you reach the watched threshold or mark it as watched. An episode that is playing is deleted once you leave it. Other downloads stay.
     Remove Listened Episodes To Trash: Moves the download of an RSS or podcast episode to the bin once it counts as watched, when you reach the watched threshold or mark it as watched. An episode that is playing is moved once you leave it. Other downloads stay.
+    Remove Watched Videos: Deletes the download of a video, or of a track or stream from another site, once it counts as watched, when you reach the watched threshold or mark it as watched. A video that is playing is deleted once you leave it. Playlist downloads, parts of videos, and RSS episodes stay.
+    Remove Watched Videos To Trash: Moves the download of a video, or of a track or stream from another site, to the bin once it counts as watched, when you reach the watched threshold or mark it as watched. A video that is playing is moved once you leave it. Playlist downloads, parts of videos, and RSS episodes stay.
   External Software Settings:
     yt-dlp Source: OpenTubeX can either use the yt-dlp installed on your system or download and manage its own copy of yt-dlp, which is stored in the user data directory.
     yt-dlp Channel: Select which yt-dlp release channel OpenTubeX downloads and manages. Stable is recommended for most users.
@@ -3248,6 +3251,7 @@ Downloads:
   Waiting for Charging: "Waiting for a charger"
   Remove File Failed: Could not remove the downloaded file.
   Removed Listened Episode: Removed the download of "{title}" after you listened to it
+  Removed Watched Video: Removed the download of "{title}" after you watched it
 Search Bar:
   Use Suggestion: Use suggestion
   Video Link: "Video: {title}"

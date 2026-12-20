@@ -597,6 +597,26 @@ test.describe('Channels on other platforms', () => {
       await expect.poll(() => rssRequests).toBeGreaterThan(rssRequestCount)
     })
 
+    test('applies the subscription feed filters, blurring blocked items while the settings blur them', async ({ page }) => {
+      const user = twitchUser(CHANNEL)
+      user.videos.edges.unshift({ node: { id: '10013', title: 'Streamer spoiler VOD', publishedAt: new Date(now - 60000).toISOString(), lengthSeconds: 90, previewThumbnailURL: 'https://twitch.example.test/vod.jpg' } })
+      await mockTwitch(page, { [CHANNEL.id]: user })
+      await page.evaluate(() => Promise.all([
+        window.$store.dispatch('updateForbiddenTitles', JSON.stringify(['spoiler'])),
+        window.$store.dispatch('updateOnlyShowLatestFromChannel', true),
+        window.$store.dispatch('updateOnlyShowLatestFromChannelNumber', 1)
+      ]))
+      await goTo(page, 'subscriptions')
+      await page.locator('[data-platforms-tab]').click()
+      const videos = page.locator('#subscriptionsPanel [data-platform-section="videos"] .h3Title')
+      // The blocked upload leaves only the newest of the others
+      await expect(videos).toHaveText(['Streamer newest VOD'])
+
+      await page.evaluate(() => window.$store.dispatch('updateBlockedItemsMode', 'blur'))
+      await expect(videos).toHaveText(['Streamer spoiler VOD'])
+      await expect(page.locator('#subscriptionsPanel [data-platform-section="videos"] .blockedItem.covered')).toHaveCount(1)
+    })
+
     test('brings back uploads that another device marked as unseen after they were watched here', async ({ page }) => {
       await mockTwitch(page, { [CHANNEL.id]: twitchUser(CHANNEL) })
       await goTo(page, 'subscriptions')

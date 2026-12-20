@@ -43,6 +43,7 @@
             :layout="feedItemLayout"
             :avatar="section.avatar(item)"
             :seen-marks="section.seenMarks"
+            :blocked="isFeedItemBlurred(item)"
             in-new-feed
           />
         </FtAutoGrid>
@@ -169,6 +170,7 @@
               :layout="feedItemLayout"
               :avatar="section.avatar(item)"
               :seen-marks="section.seenMarks"
+              :blocked="isFeedItemBlurred(item)"
               in-new-feed
             />
           </FtAutoGrid>
@@ -205,6 +207,8 @@ import FtStatusMessage from './FtStatusMessage/FtStatusMessage.vue'
 import SubscriptionsTabUi from './SubscriptionsTabUi/SubscriptionsTabUi.vue'
 
 import store from '../store/index'
+import { filterFollowedFeedItems } from '../helpers/subscriptionFilters'
+import { isFeedItemBlurred } from '../helpers/blockedItems'
 import { useListType } from '../composables/useListType'
 import { useFeedFirstScreenItemCount } from './FtListFeedItem/feedFirstScreen'
 
@@ -414,7 +418,11 @@ const newRssItems = computed(() => {
   if (!includesRssFeeds.value) return []
   store.getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
   const historyCache = toRaw(store.getters.getHistoryCacheById)
-  const items = rssItems.value.filter(item => item.isNew === true && !isExternalMediaWatched(item.url, historyCache))
+  const items = filterFollowedFeedItems(
+    rssItems.value.filter(item => item.isNew === true && !isExternalMediaWatched(item.url, historyCache)),
+    store.getters,
+    item => item.feedUrl
+  )
   return sortBy.value === 'oldest' ? items.toReversed() : items
 })
 const newRssItemKeys = computed(() => newRssItems.value.map(getRssFeedItemKey))
@@ -428,11 +436,11 @@ const newPlatformItems = computed(() => {
   const historyCache = toRaw(store.getters.getHistoryCacheById)
   const keys = new Set(platformChannels.value.map(getPlatformChannelKey))
   const { live, videos } = platformFeed.value
-  const items = sortNewestFirst([...live, ...videos].filter(item => (
+  const items = filterFollowedFeedItems(sortNewestFirst([...live, ...videos].filter(item => (
     item.isNew === true && keys.has(getPlatformChannelKey({ platform: item.platform, id: item.channelId })) &&
     // Every broadcast of a channel shares its address, so live streams are never watched
     (item.isLive === true || !isExternalMediaWatched(item.url, historyCache))
-  )))
+  ))), store.getters, item => getPlatformChannelKey({ platform: item.platform, id: item.channelId }))
   return sortBy.value === 'oldest' ? items.toReversed() : items
 })
 // The New feed lists the new items of followed channels without opening their tab first

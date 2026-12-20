@@ -56,6 +56,7 @@
           </div>
           <div class="channelActions">
             <PlatformFollowButton
+              v-if="!hideUnsubscribeButton"
               :platform="platform.id"
               :channel-id="channel.id"
             />
@@ -216,6 +217,7 @@ const tabLabels = computed(() => ({
 }))
 
 const hideChannelSubscriptions = computed(() => store.getters.getHideChannelSubscriptions)
+const hideUnsubscribeButton = computed(() => store.getters.getHideUnsubscribeButton)
 
 const platform = computed(() => getPlatform(route.query.platform))
 const channelId = computed(() => typeof route.query.id === 'string' ? route.query.id : '')

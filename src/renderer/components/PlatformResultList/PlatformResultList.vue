@@ -4,12 +4,14 @@
     :appear="appear"
     :grid="categories || layout === 'grid'"
     :youtube-style-shorts="categories"
-    :item-count="results.length"
+    :item-count="shownResults.length"
     :item-keys="keys"
   >
-    <template
-      v-for="(result, index) in results"
+    <FtBlockedItem
+      v-for="({ result, id, blocked }, index) in shownResults"
       :key="keys[index]"
+      :blocked="blocked"
+      :reveal-key="id"
     >
       <FtLazyListFeedItem
         v-if="result.kind === 'item'"
@@ -35,7 +37,7 @@
         :playlist="result.playlist"
         :layout="layout"
       />
-    </template>
+    </FtBlockedItem>
   </FtAutoGrid>
 </template>
 
@@ -43,6 +45,7 @@
 import { computed } from 'vue'
 
 import FtAutoGrid from '../FtAutoGrid/FtAutoGrid.vue'
+import FtBlockedItem from '../FtBlockedItem/FtBlockedItem.vue'
 import FtLazyListFeedItem from '../FtListFeedItem/FtLazyListFeedItem.vue'
 import FtListPlatformCategory from '../FtListPlatformCategory/FtListPlatformCategory.vue'
 import FtListPlatformChannel from '../FtListPlatformChannel/FtListPlatformChannel.vue'
@@ -51,6 +54,8 @@ import FtListPlatformPlaylist from '../FtListPlatformPlaylist/FtListPlatformPlay
 import { useListType } from '../../composables/useListType'
 import { platformResultKey } from '../../../platforms/results'
 import { useFeedFirstScreenItemCount } from '../FtListFeedItem/feedFirstScreen'
+import { containsForbiddenText } from '../../helpers/blockedItems'
+import store from '../../store/index'
 
 const props = defineProps({
   /** Animate the items the list mounts with, for lists that remount per tab or page */
@@ -76,6 +81,11 @@ const props = defineProps({
   showCategories: {
     type: Boolean,
     default: true
+  },
+  /** Like YouTube's lists, whether the forbidden text of the block list hides results. Playlists keep theirs. */
+  hideForbiddenTitles: {
+    type: Boolean,
+    default: true
   }
 })
 
@@ -84,6 +94,30 @@ const listType = useListType()
 const layout = computed(() => listType.value === 'list' ? 'list' : 'grid')
 const getFirstScreenItemCount = useFeedFirstScreenItemCount(() => layout.value)
 const categories = computed(() => props.results.length > 0 && props.results.every(result => result.kind === 'category'))
+
+/**
+ * The texts that a result's title or channel contains when the block list hides it
+ * @param {import('../../../platforms/types').PlatformResult} result
+ * @returns {(string | undefined)[]}
+ */
+function resultTexts(result) {
+  switch (result.kind) {
+    case 'item': return [result.item.title, result.item.author]
+    case 'playlist': return [result.playlist.title, result.playlist.author]
+    case 'channel': return [result.channel.name]
+    default: return []
+  }
+}
+
+/** The results, without those the block list hides, or with them blurred */
+const shownResults = computed(() => {
+  const forbiddenTitles = props.hideForbiddenTitles ? store.getters.getActiveForbiddenTitles : []
+  const blur = store.getters.getBlurBlockedItemsActive
+  return props.results.flatMap(result => {
+    const blocked = containsForbiddenText(resultTexts(result), forbiddenTitles)
+    return blocked && !blur ? [] : [{ result, id: platformResultKey(result), blocked }]
+  })
+})
 // Lists that don't leave out the repeats of later pages can have items twice
-const keys = computed(() => props.results.map((result, index) => `${index}:${platformResultKey(result)}`))
+const keys = computed(() => shownResults.value.map(({ id }, index) => `${index}:${id}`))
 </script>

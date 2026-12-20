@@ -1,19 +1,20 @@
 // @ts-check
 
 import { isHistoryEntryWatched } from '../../history.js'
-import { downloadedFileMimeType, isRssEpisodeDownload } from './downloadPlayback.js'
+import { isVideoId } from '../../sharedUtils.js'
+import { downloadedFileMimeType, isExternalMediaDownload, isRssEpisodeDownload, isSectionDownload } from './downloadPlayback.js'
 import { getExternalMediaHistoryId } from './externalMediaHistory.js'
 
 /**
- * Pages hold a shared lock on each episode they show, playing its file or
- * streaming it. The episode cleanup waits for the exclusive lock, so it never
- * removes a download while its episode plays. Removing a download from
- * Downloads doesn't wait.
+ * Pages hold a shared lock on each video or episode they show, by its history
+ * ID, playing its file or streaming it. The cleanup waits for the exclusive
+ * lock, so it never removes a download while its media plays. Removing a
+ * download from Downloads doesn't wait.
  */
-export const EPISODE_LOCK_PREFIX = 'opentubex-episode:'
+export const MEDIA_LOCK_PREFIX = 'opentubex-media:'
 
 /**
- * @typedef {object} EpisodeHold
+ * @typedef {object} MediaHold
  * @property {boolean} held false while the cleanup holds or waits for the
  *   episode, which is about to remove its download
  * @property {Promise<void>} ready resolves once `held` tells whether the page
@@ -22,16 +23,16 @@ export const EPISODE_LOCK_PREFIX = 'opentubex-episode:'
  */
 
 /**
- * Keeps the episode cleanup from deleting the downloads of an episode while a
+ * Keeps the cleanup from deleting the downloads of a video or episode while a
  * page shows it.
  * @param {string} historyId
- * @returns {EpisodeHold}
+ * @returns {MediaHold}
  */
-export function holdEpisode(historyId) {
-  /** @type {EpisodeHold} */
+export function holdMedia(historyId) {
+  /** @type {MediaHold} */
   const hold = { held: true, ready: Promise.resolve(), release: () => {} }
   if (typeof navigator === 'undefined' || !navigator.locks) return hold
-  const name = `${EPISODE_LOCK_PREFIX}${historyId}`
+  const name = `${MEDIA_LOCK_PREFIX}${historyId}`
   const released = new Promise(resolve => { hold.release = () => resolve(undefined) })
   /** @type {() => void} */
   let ready = () => {}
@@ -53,13 +54,55 @@ export function holdEpisode(historyId) {
 }
 
 /**
- * Whether the cleanup runs: its setting is synced, so it also needs the
- * downloads and RSS feeds that show it on this device.
+ * @typedef {{ episodes: boolean, videos: boolean }} CleanupKinds which
+ * downloads the cleanup removes: those of RSS episodes, and those of videos
+ * and other media, such as YouTube videos and Twitch videos
+ */
+
+/**
+ * Which downloads the cleanup removes. Its settings are synced, so they also
+ * need the downloads and RSS feeds that show them on this device.
+ * @param {Record<string, any>} getters
+ * @returns {CleanupKinds}
+ */
+export function getCleanupKinds(getters) {
+  const downloads = getters.getEnableDownloads === true
+  return {
+    episodes: downloads && getters.getDeleteListenedEpisodeDownloads === true && getters.getEnableRssFeeds === true,
+    videos: downloads && getters.getDeleteWatchedVideoDownloads === true
+  }
+}
+
+/**
+ * Whether the cleanup removes any downloads
  * @param {Record<string, any>} getters
  */
-export function isListenedEpisodeCleanupEnabled(getters) {
-  return getters.getDeleteListenedEpisodeDownloads === true && getters.getEnableDownloads === true &&
-    getters.getEnableRssFeeds === true
+export function isCleanupEnabled(getters) {
+  const { episodes, videos } = getCleanupKinds(getters)
+  return episodes || videos
+}
+
+/**
+ * The history ID of the media that a download saved alone, or null for
+ * downloads of several videos, such as playlists.
+ * @param {any} download
+ * @returns {string | null}
+ */
+export function getDownloadHistoryId(download) {
+  if (isExternalMediaDownload(download)) return getExternalMediaHistoryId(download.retryPayload.externalUrl)
+  return isVideoId(download?.videoId) ? download.videoId : null
+}
+
+/**
+ * Whether the cleanup removes the download once its media was watched. Videos
+ * only count as a whole: sections and playlists stay.
+ * @param {any} download
+ * @param {CleanupKinds} kinds
+ */
+function isCleanedDownload(download, kinds) {
+  if (isRssEpisodeDownload(download)) return kinds.episodes
+  return kinds.videos && ['video', 'audio'].includes(download?.mode) && !isSectionDownload(download) &&
+    getDownloadHistoryId(download) !== null
 }
 
 /**
@@ -83,34 +126,34 @@ export function newlyWatchedHistoryIds(videoIds, before, after) {
 const UNFINISHED_STATUSES = new Set(['queued', 'preparing', 'downloading', 'processing', 'pausing', 'paused'])
 
 /**
- * The downloads of RSS episodes with the given history IDs, completed or still
- * downloading. Other downloads, such as YouTube videos and media opened from
- * elsewhere, stay.
+ * The downloads that the cleanup removes of the media with the given history
+ * IDs, completed or still downloading.
  * @param {Record<string, any>} downloads
  * @param {Set<string>} historyIds
+ * @param {CleanupKinds} kinds
  * @returns {number[]}
  */
-export function findEpisodeDownloadIds(downloads, historyIds) {
+export function findWatchedDownloadIds(downloads, historyIds, kinds) {
   if (historyIds.size === 0) return []
   return Object.values(downloads)
     .filter(download => (download.status === 'completed' || UNFINISHED_STATUSES.has(download.status)) &&
-      isRssEpisodeDownload(download) &&
-      historyIds.has(/** @type {string} */ (getExternalMediaHistoryId(download.retryPayload.externalUrl))))
+      isCleanedDownload(download, kinds) &&
+      historyIds.has(/** @type {string} */ (getDownloadHistoryId(download))))
     .map(download => download.id)
 }
 
 /**
  * What the cleanup does with the download once it gets its turn: the viewer
- * can turn the setting off, unmark the episode or remove the download
- * meanwhile, also in other windows. An episode listened to while it still
- * downloads waits until its download completes.
+ * can turn the setting off, unmark the media or remove the download
+ * meanwhile, also in other windows. Media watched while it still downloads
+ * waits until its download completes.
  * @param {any} download the current record, undefined once it was removed
  * @param {object | undefined} historyEntry
- * @param {boolean} enabled
+ * @param {CleanupKinds} kinds
  * @returns {'remove' | 'wait' | 'keep'}
  */
-export function listenedEpisodeAction(download, historyEntry, enabled) {
-  if (!enabled || !isRssEpisodeDownload(download) || !isHistoryEntryWatched(historyEntry)) return 'keep'
+export function watchedDownloadAction(download, historyEntry, kinds) {
+  if (!download || !isCleanedDownload(download, kinds) || !isHistoryEntryWatched(historyEntry)) return 'keep'
   // Feeds can also link other files than media, such as images, which no one listens to
   if (download.status === 'completed') {
     return download.files?.some(file => downloadedFileMimeType(download, file) !== undefined) ? 'remove' : 'keep'

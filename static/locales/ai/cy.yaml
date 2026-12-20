@@ -1345,6 +1345,7 @@ Settings:
       On Unmetered Networks: Ar rwydweithiau heb fesurydd
       While Charging: Wrth wefru
     Remove Listened Episodes: Tynnu llwythiadau penodau ar ôl gwrando
+    Remove Watched Videos: Tynnu llwythiadau fideos ar ôl gwylio
   Thumbnail Saving:
     Thumbnail Saving: Mân-luniau
     Enable: Galluogi Cadw Mân-luniau
@@ -3085,6 +3086,8 @@ Tooltips:
     Bandwidth Limit: Mae'n cyfyngu cyfradd drosglwyddo gyfun y ciw drwy rannu'r terfyn hwn rhwng tasgau cydamserol. Rhowch 0 am ddim terfyn.
     Remove Listened Episodes: Yn dileu llwythiad pennod RSS neu bodlediad unwaith y mae'n cyfrif fel wedi'i gwylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei marcio fel wedi'i gwylio. Mae pennod sy'n chwarae yn cael ei dileu pan fyddwch yn ei gadael. Mae llwythiadau eraill yn aros.
     Remove Listened Episodes To Trash: Yn symud llwythiad pennod RSS neu bodlediad i'r bin sbwriel unwaith y mae'n cyfrif fel wedi'i gwylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei marcio fel wedi'i gwylio. Mae pennod sy'n chwarae yn cael ei symud pan fyddwch yn ei gadael. Mae llwythiadau eraill yn aros.
+    Remove Watched Videos: Yn dileu llwythiad fideo, neu drac neu ffrwd o wefan arall, unwaith y mae'n cyfrif fel wedi'i wylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei farcio fel wedi'i wylio. Mae fideo sy'n chwarae yn cael ei ddileu pan fyddwch yn ei adael. Mae llwythiadau rhestrau chwarae, rhannau o fideos a phenodau RSS yn aros.
+    Remove Watched Videos To Trash: Yn symud llwythiad fideo, neu drac neu ffrwd o wefan arall, i'r bin sbwriel unwaith y mae'n cyfrif fel wedi'i wylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei farcio fel wedi'i wylio. Mae fideo sy'n chwarae yn cael ei symud pan fyddwch yn ei adael. Mae llwythiadau rhestrau chwarae, rhannau o fideos a phenodau RSS yn aros.
   External Software Settings:
     yt-dlp Source: Gall OpenTubeX ddefnyddio'r yt-dlp sydd wedi'i osod ar eich system neu lawrlwytho a rheoli ei gopi ei hun o yt-dlp, a gaiff ei storio yng nghyfeiriadur data'r defnyddiwr.
     yt-dlp Channel: Dewiswch pa sianel ryddhau yt-dlp y mae OpenTubeX yn ei lawrlwytho a'i rheoli. Argymhellir Sefydlog ar gyfer y rhan fwyaf o ddefnyddwyr.
@@ -3414,6 +3417,7 @@ Downloads:
   Waiting for Charging: "Yn aros am wefrydd"
   Remove File Failed: Methu tynnu’r ffeil a lwythwyd i lawr.
   Removed Listened Episode: Wedi tynnu llwythiad "{title}" ar ôl i chi wrando arno
+  Removed Watched Video: Wedi tynnu llwythiad "{title}" ar ôl i chi ei wylio
 Channels:
   Load More Channels: "Llwytho mwy o sianeli"
   Activity: Gweithgarwch

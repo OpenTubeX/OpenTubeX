@@ -39,10 +39,19 @@
       />
     </div>
     <div
-      v-if="enableDownloads && enableRssFeeds"
+      v-if="enableDownloads"
       class="settingsRows"
     >
       <FtSettingSwitchRow
+        setting="deleteWatchedVideoDownloads"
+        :title="t('Settings.Download Settings.Remove Watched Videos')"
+        :description="isCapacitor
+          ? t('Tooltips.Download Settings.Remove Watched Videos')
+          : t('Tooltips.Download Settings.Remove Watched Videos To Trash')"
+        :icon="['fas', 'eye']"
+      />
+      <FtSettingSwitchRow
+        v-if="enableRssFeeds"
         setting="deleteListenedEpisodeDownloads"
         :title="t('Settings.Download Settings.Remove Listened Episodes')"
         :description="isCapacitor

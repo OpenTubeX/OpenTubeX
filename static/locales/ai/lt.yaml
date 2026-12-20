@@ -1544,6 +1544,7 @@ Settings:
       On Unmetered Networks: Nematuojamuose tinkluose
       While Charging: Kraunant
     Remove Listened Episodes: Pašalinti epizodų atsisiuntimus po klausymo
+    Remove Watched Videos: Pašalinti vaizdo įrašų atsisiuntimus po peržiūros
   Thumbnail Saving:
     Thumbnail Saving: Miniatiūros
     Enable: Įgalinti miniatiūrų išsaugojimą
@@ -3474,6 +3475,8 @@ Tooltips:
     Bandwidth Limit: Apriboja bendrą eilės perdavimo spartą, paskirstant šį limitą vienu metu vykdomoms užduotims. Jei apribojimo nereikia, įveskite 0.
     Remove Listened Episodes: Ištrina RSS ar tinklalaidės epizodo atsisiuntimą, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas epizodas ištrinamas, kai jį paliekate. Kiti atsisiuntimai lieka.
     Remove Listened Episodes To Trash: Perkelia RSS ar tinklalaidės epizodo atsisiuntimą į šiukšlinę, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas epizodas perkeliamas, kai jį paliekate. Kiti atsisiuntimai lieka.
+    Remove Watched Videos: Ištrina vaizdo įrašo arba kitos svetainės takelio ar srauto atsisiuntimą, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas vaizdo įrašas ištrinamas, kai jį paliekate. Grojaraščių atsisiuntimai, vaizdo įrašų dalys ir RSS epizodai lieka.
+    Remove Watched Videos To Trash: Perkelia vaizdo įrašo arba kitos svetainės takelio ar srauto atsisiuntimą į šiukšlinę, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas vaizdo įrašas perkeliamas, kai jį paliekate. Grojaraščių atsisiuntimai, vaizdo įrašų dalys ir RSS epizodai lieka.
   External Software Settings:
     yt-dlp Source: OpenTubeX gali naudoti sistemoje įdiegtą yt-dlp arba atsisiųsti ir tvarkyti savo yt-dlp kopiją, saugomą naudotojo duomenų kataloge.
     yt-dlp Channel: Pasirinkite, kurį yt-dlp leidimų kanalą OpenTubeX atsisiųs ir tvarkys. Daugumai naudotojų rekomenduojamas stabilus kanalas.
@@ -3886,6 +3889,7 @@ Downloads:
   Waiting for Charging: "Laukiama įkroviklio"
   Remove File Failed: Nepavyko pašalinti atsisiųsto failo.
   Removed Listened Episode: „{title}“ atsisiuntimas pašalintas jums jį išklausius
+  Removed Watched Video: „{title}“ atsisiuntimas pašalintas jums jį peržiūrėjus
 Channels:
   Load More Channels: "Įkelti daugiau kanalų"
   Activity: Aktyvumas

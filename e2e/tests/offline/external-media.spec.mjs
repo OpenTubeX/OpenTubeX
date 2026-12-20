@@ -272,6 +272,23 @@ test('external media opens a description timestamp link in a new tab at its time
   await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeCloseTo(25, 0)
 })
 
+test('parental control hides external media for adults until it is turned off', async ({ app, page }) => {
+  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
+  await prepareTwitchYtDlp(app, page, mediaUrl, false, '', [], 30, { age_limit: 18 })
+  await page.evaluate(() => window.$store.dispatch('updateShowFamilyFriendlyOnly', true))
+  await page.locator(sel.searchInput).fill(mediaUrl)
+  await page.locator(sel.searchInput).press('Enter')
+  const restricted = page.locator(`${activeTab} .externalMediaAgeRestricted`)
+  await expect(restricted).toContainText('This video is age restricted')
+  await expect(page.locator(`${activeTab} .externalMedia video`)).toHaveCount(0)
+  expect(await savedExternalEntry(page, mediaUrl)).toBeFalsy()
+
+  await page.evaluate(() => window.$store.dispatch('updateShowFamilyFriendlyOnly', false))
+  await expect(restricted).toHaveCount(0)
+  await expect(page.locator(`${activeTab} .externalMedia video`)).toHaveCount(1)
+})
+
 test('external media resets completed playback and clears positions with watch history', async ({ app, page }) => {
   test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const mediaUrl = 'https://www.twitch.tv/videos/123456789'

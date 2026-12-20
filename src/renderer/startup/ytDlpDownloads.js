@@ -4,7 +4,7 @@ import { recordNotification, removeDownloadNotifications, withThumbnail } from '
 import { getDownloadTarget } from '../../notificationHistory'
 import { showToast } from '../helpers/utils'
 import { consumeYtDlpDownloadEvents, isBufferingYtDlpDownloadEvents } from './ytDlpDownloadEvents'
-import { startListenedEpisodeCleanup } from './listenedEpisodeCleanup'
+import { startWatchedDownloadCleanup } from './watchedDownloadCleanup'
 
 let started = false
 
@@ -101,5 +101,5 @@ export function startYtDlpDownloads(store, i18n) {
     console.warn('Could not load download history', error)
     store.commit('setYtDlpDownloadsLoadFailed')
   })
-  startListenedEpisodeCleanup(store, i18n)
+  startWatchedDownloadCleanup(store, i18n)
 }

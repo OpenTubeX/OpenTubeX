@@ -1441,6 +1441,7 @@ Settings:
       On Unmetered Networks: På nettverk utan datamåling
       While Charging: Under lading
     Remove Listened Episodes: Fjern episodenedlastingar etter lytting
+    Remove Watched Videos: Fjern videonedlastingar etter vising
   Thumbnail Saving:
     Thumbnail Saving: Miniatyrbilete
     Enable: Aktiver lagring av miniatyrbilete
@@ -3360,6 +3361,8 @@ Tooltips:
     Bandwidth Limit: Avgrensar den samla overføringsfarten til køen ved å dele grensa mellom jobbar som køyrer samstundes. Skriv inn 0 for inga grense.
     Remove Listened Episodes: Slettar nedlastinga av ein RSS- eller podkastepisode når han vert rekna som sett, når du når grensa for sett eller merkjer han som sett. Ein episode som vert spelt av, vert sletta når du forlèt han. Andre nedlastingar vert verande.
     Remove Listened Episodes To Trash: Flyttar nedlastinga av ein RSS- eller podkastepisode til papirkorga når han vert rekna som sett, når du når grensa for sett eller merkjer han som sett. Ein episode som vert spelt av, vert flytta når du forlèt han. Andre nedlastingar vert verande.
+    Remove Watched Videos: Slettar nedlastinga av ein video, eller av eit spor eller ein straum frå ein annan nettstad, når han vert rekna som sett, når du når grensa for sett eller merkjer han som sett. Ein video som vert spelt av, vert sletta når du forlèt han. Nedlastingar av spelelister, delar av videoar og RSS-episodar vert verande.
+    Remove Watched Videos To Trash: Flyttar nedlastinga av ein video, eller av eit spor eller ein straum frå ein annan nettstad, til papirkorga når han vert rekna som sett, når du når grensa for sett eller merkjer han som sett. Ein video som vert spelt av, vert flytta når du forlèt han. Nedlastingar av spelelister, delar av videoar og RSS-episodar vert verande.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan anten bruke yt-dlp som er installert på systemet, eller laste ned og vedlikehalde sin eigen kopi av yt-dlp, som vert lagra i brukardatamappa.
     yt-dlp Channel: Vel kva utgjevingskanal for yt-dlp OpenTubeX skal laste ned og vedlikehalde. Stabil er tilrådd for dei fleste.
@@ -3770,6 +3773,7 @@ Downloads:
   Waiting for Charging: "Ventar på ein ladar"
   Remove File Failed: Kunne ikkje fjerne den nedlasta fila.
   Removed Listened Episode: Nedlastinga av «{title}» vart fjerna etter at du lytta til han
+  Removed Watched Video: Nedlastinga av «{title}» vart fjerna etter at du såg han
 Channels:
   Load More Channels: "Last inn fleire kanalar"
   Activity: Aktivitet
