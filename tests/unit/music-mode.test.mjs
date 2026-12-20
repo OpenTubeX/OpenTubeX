@@ -54,7 +54,7 @@ test('music mode ignores cached progress when navigating between Shorts', () => 
       saveShortsPlaybackPosition: () => { savedPosition = true },
       shortsPlaybackCache: { getPosition: () => 6 },
       tabRoute: { query: { shortSource: 'subscriptions' } },
-      tabRouter: { push: route => { destination = route } },
+      tabRouter: { replace: route => { destination = route } },
     }
     openSubscriptionShort.call(short, { videoId: 'second' })
     assert.equal(savedPosition, true)

@@ -62,6 +62,7 @@ function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = t
           : target => target === surface,
         isScrollMiniPlayerActive: () => mini,
         isShortsPlayer: () => shorts,
+        toggleShortsPlayback: () => calls.push('toggle-playback'),
         getSwipeAction: side => side === 'left' ? left : right,
         isTwoFingerTapEnabled: () => chapterTaps,
         onTwoFingerDoubleTap: direction => {
@@ -133,11 +134,11 @@ test('Shorts vertical swipes stay available for feed navigation', t => {
   assert.equal(captures.size, 0)
 })
 
-test('Shorts taps still reveal playback controls', t => {
+test('Shorts taps pause and resume playback instead of revealing controls', t => {
   const { gestures: g, event, calls } = fixture(t, { shorts: true })
   g.startMobileFullscreenGesture(event(210, 150))
   g.finishMobileFullscreenGesture(event(210, 150))
-  assert.deepEqual(calls, ['show'])
+  assert.deepEqual(calls, ['toggle-playback'])
 })
 
 test('left and right vertical swipes use their configured actions with fractional geometry', t => {
@@ -891,6 +892,15 @@ test('a tap on the other side seeks right away and does not continue the run', t
   assert.deepEqual(calls, [['preview', 10], 'commit', ['preview', -10]])
   t.mock.timers.tick(600)
   assert.deepEqual(calls, [['preview', 10], 'commit', ['preview', -10], 'commit'])
+})
+
+test('a Shorts side tap that a center tap follows still toggles playback', t => {
+  const { calls, tap } = seekTapFixture(t, { shorts: true })
+  tap(370)
+  tap(210)
+  assert.deepEqual(calls, ['toggle-playback', 'toggle-playback'])
+  t.mock.timers.tick(1000)
+  assert.deepEqual(calls, ['toggle-playback', 'toggle-playback'])
 })
 
 test('a horizontal seek swipe seeks a pending run first', t => {

@@ -344,6 +344,13 @@ export class TabNavigationService {
     }
 
     const from = this.resolve(tab.route)
+    // A page that replaces itself after an earlier queued navigation, such as
+    // Back, left it must not overwrite the page that took its place.
+    const replacesPath = location?.state?.replacesPath
+    if (mode === 'replace' && typeof replacesPath === 'string' && from.path !== replacesPath) {
+      cancelPendingViewTransition(morphRequestId)
+      return
+    }
     const to = this.resolve(location, from)
     const route = serializeResolvedRoute(to)
     const initialTitle = typeof location?.state?.tabTitle === 'string'
@@ -356,7 +363,10 @@ export class TabNavigationService {
     const componentChanged = getDeepestRouteComponent(from) !== getDeepestRouteComponent(to)
     // A page that replaces its own route, for example to switch its tab or
     // filter, stays open. It keeps its title and shows its own loading state.
-    const updatesPage = mode === 'replace' && !componentChanged
+    // Another video replacing a Watch page, such as the next Short in a feed,
+    // is a new page in the same history entry.
+    const updatesPage = mode === 'replace' && !componentChanged &&
+      !(to.path !== from.path && to.path.startsWith('/watch/'))
     const resetsTitle = !sameRoute && !updatesPage
     const preserveScroll = location?.state?.preserveScroll === true
     const titlePending = initialTitle === null && route.path.startsWith('/watch/')

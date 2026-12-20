@@ -793,6 +793,10 @@ test.describe('Shorts feed navigation', () => {
     await expect(page).toHaveURL(
       /#\/watch\/captioned-short-2\?short=true&shortSource=subscriptions/
     )
+
+    // The feed takes one history entry, so Back leaves it at once.
+    await page.locator('.topNav .navBackButton button').click()
+    await expect(page).toHaveURL(/#\/subscriptions/)
   })
 
   test('keeps the previous Short buffered when leaving the next one before it loads', async ({ app, page }) => {
