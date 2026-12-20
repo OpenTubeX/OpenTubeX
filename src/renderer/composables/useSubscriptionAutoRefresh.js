@@ -1212,7 +1212,8 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     }
     if (entries === undefined && payloadUrl !== null) {
       payload = await readAndroidSubscriptionRefreshPayload(payloadUrl, result.id).catch(error => {
-        throw error instanceof SyntaxError ? new AndroidSubscriptionRefreshPayloadError(error) : error
+        // A damaged file, which the next refresh writes again once its fingerprint is gone
+        throw error instanceof SyntaxError ? new AndroidSubscriptionRefreshIncompleteError(error) : error
       })
       if (payload === null) return
       backgroundFormat = payload?.backgroundFormat
