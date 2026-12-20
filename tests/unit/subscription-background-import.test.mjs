@@ -294,28 +294,30 @@ test('lazy initialization with dataReady already true runs startup timers, confi
 
 test('a batch of closed-app results imports its channels before their completion, and keeps what a failure left', async t => {
   const channels = ['UCone', 'UCtwo', 'UCthree']
-  const batch = [
+  const batchOf = feedType => [
     ...channels.map(channelId => ({
       id: channelId,
       kind: 'channel',
       profileId: 'all',
-      feedType: 'videos',
+      feedType,
       channelId,
       timestamp: 2000,
       payload: { backgroundFormat: 'entries', entries: [{ videoId: `${channelId}-video` }] },
     })),
-    { id: 'done', kind: 'completion', profileId: 'all', feedType: 'videos', timestamp: 2000 },
+    { id: 'done', kind: 'completion', profileId: 'all', feedType, timestamp: 2000 },
   ]
-  const run = async failingChannel => {
+  const run = async ({ feedType = 'videos', failingChannel = null, skippedChannel = null } = {}) => {
     localStorage.clear()
     const cache = {}
     const acknowledged = []
     const events = []
-    let pending = batch
+    let pending = batchOf(feedType)
     hooks.store = createStore({
       getSubscriptionFeedAutoRefreshInterval: '60000',
+      getSubscriptionShortsAutoRefreshInterval: '60000',
       getAllRootSubscriptionsById: new Map(channels.map(id => [id, { id, name: id }])),
       getVideoCache: cache,
+      getShortsCache: cache,
     })
     hooks.store.onDispatch = async (_action, value) => {
       await new Promise(resolve => setTimeout(resolve, 0))
@@ -324,9 +326,17 @@ test('a batch of closed-app results imports its channels before their completion
       events.push(value.channelId)
       return true
     }
+    hooks.enrichSubscriptionShortDates = async (entries, channelId) => {
+      if (channelId === skippedChannel) throw new Error('The watch page is unavailable')
+      return entries
+    }
     // Native returns the same results until they are acknowledged
     hooks.getNextResults = async () => pending.filter(result => !acknowledged.includes(result.id))
-    hooks.acknowledge = async id => { acknowledged.push(id) }
+    hooks.acknowledge = async (id, skipped) => {
+      // Android could not forget the skipped result's fingerprint
+      if (skipped) throw new Error('Unable to acknowledge the pending subscription refresh results')
+      acknowledged.push(id)
+    }
     // Called once the import ends
     const finished = new Promise(resolve => { hooks.notifyNewSubscriptionChannelErrors = resolve })
     const autoRefresh = start(t, android, { env: { IS_CAPACITOR: 'true' } })
@@ -334,17 +344,21 @@ test('a batch of closed-app results imports its channels before their completion
     await finished
     autoRefresh.stop()
     pending = []
-    return { acknowledged, events, completed: localStorage.getItem('opentubex.subscriptionAutoRefresh.completed.all/videos') === '2000' }
+    return { acknowledged, events, completed: localStorage.getItem(`opentubex.subscriptionAutoRefresh.completed.all/${feedType}`) === '2000' }
   }
 
-  const imported = await run(null)
+  const imported = await run()
   assert.deepEqual(imported.events.toSorted(), channels.toSorted())
   assert.deepEqual(imported.acknowledged.toSorted(), [...channels, 'done'].toSorted())
   assert.equal(imported.completed, true)
 
-  const failed = await run('UCtwo')
+  const failed = await run({ failingChannel: 'UCtwo' })
   assert.ok(!failed.acknowledged.includes('UCtwo'), 'a failed write is imported again next time')
   assert.ok(!failed.acknowledged.includes('done'), 'the refresh only completes once every channel is imported')
   assert.equal(failed.completed, false)
   assert.ok(failed.events.every(channelId => failed.acknowledged.includes(channelId)), 'the channels imported before the failure are not imported again')
+
+  const skipped = await run({ feedType: 'shorts', skippedChannel: 'UCtwo' })
+  assert.ok(!skipped.acknowledged.includes('done'), 'the refresh only completes once Android can retry the skipped channel')
+  assert.equal(skipped.completed, false)
 })

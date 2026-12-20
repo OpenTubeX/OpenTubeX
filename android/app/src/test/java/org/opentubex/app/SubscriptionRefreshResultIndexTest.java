@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.Rule;
@@ -29,14 +30,14 @@ public class SubscriptionRefreshResultIndexTest {
         };
         SubscriptionRefreshResultIndex index = new SubscriptionRefreshResultIndex(directory, readHeader);
         for (int i = 0; i < 900; i++) {
-            File file = index.first(null);
+            File file = index.first(null, 1).get(0);
             String id = readHeader.read(file).id();
             assertEquals(String.format("%013d", i), id);
             assertEquals(file, index.get(id));
             assertTrue(file.delete());
             index.remove(file);
         }
-        assertNull(index.first(null));
+        assertEquals(List.of(), index.first(null, 1));
         assertEquals(1800, reads.get());
     }
 
@@ -57,16 +58,17 @@ public class SubscriptionRefreshResultIndexTest {
         Files.write(slot.toPath(), "003 videos".getBytes(StandardCharsets.UTF_8));
         index.put(slot, "003", "videos");
         assertNull(index.get("001"));
-        assertEquals(other, index.first(null));
+        assertEquals(List.of(other), index.first(null, 1));
         assertEquals(slot, index.get("003"));
 
         SubscriptionRefreshResultIndex restarted = new SubscriptionRefreshResultIndex(directory, readHeader);
-        assertEquals(other, restarted.first(null));
+        // A batch holds one feed's results
+        assertEquals(List.of(other, slot), restarted.first(null, 10));
         assertNull(restarted.get("001"));
         assertEquals(slot, restarted.get("003"));
         // The feed imported last continues before older results of other feeds
-        assertEquals(shorts, restarted.first("shorts"));
+        assertEquals(List.of(shorts), restarted.first("shorts", 10));
         restarted.remove(shorts);
-        assertEquals(other, restarted.first("shorts"));
+        assertEquals(List.of(other), restarted.first("shorts", 1));
     }
 }

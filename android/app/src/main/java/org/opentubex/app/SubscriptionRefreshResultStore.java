@@ -182,7 +182,15 @@ final class SubscriptionRefreshResultStore {
      */
     static synchronized JSONArray readNext(Context context, String feedType, int limit) throws IOException, JSONException {
         JSONArray results = new JSONArray();
-        for (File file : index(context).first(feedType, limit)) results.put(readWithoutPayload(file));
+        for (File file : index(context).first(feedType, limit)) {
+            try {
+                results.put(readWithoutPayload(file));
+            } catch (IOException | JSONException error) {
+                // The results before an unreadable one still reach the app
+                if (results.length() == 0) throw error;
+                break;
+            }
+        }
         return results;
     }
 

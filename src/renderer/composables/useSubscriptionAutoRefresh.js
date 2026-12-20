@@ -1091,6 +1091,9 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
           }
           // After the channel results queued before it
           await importChannelResults()
+          // A skipped result is only retried once Android forgets its fingerprint,
+          // so the refresh must not count as complete if that fails.
+          if (result.kind === 'completion' && acknowledged.skippedIds.length > 0) await flushAcknowledged()
           if (result.kind === 'channelFailure') {
             if (importSubscriptionChannelFailure(result)) {
               newErrors.push({ feed: result.feedType, channelId: result.channelId })
