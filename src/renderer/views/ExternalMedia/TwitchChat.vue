@@ -1403,7 +1403,7 @@ const {
   translations: chatTranslations,
   toggleTranslation,
   translateAutomatically,
-  checkOffer,
+  checkActiveRowOffer,
   offersTranslation,
 } = useChatTranslation(() => isTabPresented?.value !== false, getLoadedBroadcasterLanguage)
 
@@ -1415,21 +1415,18 @@ const activeTranslateLabel = computed(() => {
   return status === 'shown' ? t('Video.Show Original Chat Message') : t('Video.Translate Chat Message')
 })
 
-function getActiveItem() {
-  const id = activeRow.value?.dataset.messageId
+/** @param {string | undefined} id */
+function findItem(id) {
   if (id === undefined) return undefined
   return renderedMessages.value.find(item => item.message.id === id) ??
     threadView.value?.items.find(item => item.message.id === id)
 }
 
 // The button shows once detection finds the message in another language.
-watch([activeRow, translationEnabled], () => {
-  const item = getActiveItem()
-  if (item) checkOffer(item.message.id, item.translationText)
-})
+checkActiveRowOffer(activeRow, id => findItem(id)?.translationText)
 
 function translateActiveRow() {
-  const item = getActiveItem()
+  const item = findItem(activeRow.value?.dataset.messageId)
   if (item) toggleTranslation(item.message.id, item.translationText)
 }
 

@@ -1,4 +1,4 @@
-import { computed, onScopeDispose, shallowReactive, watch } from 'vue'
+import { computed, onScopeDispose, shallowReactive, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import store from '../store/index'
@@ -51,6 +51,8 @@ export function useChatTranslation(isActive = () => true, getLikelyLanguage = nu
   /** Messages whose language is being detected */
   const pendingOffers = new Set()
   let offerGeneration = 0
+  /** Counts how often the offers started over, for the shown message to check again */
+  const offerRevision = shallowRef(0)
   /** @type {{ id: string, text: string }[]} */
   let queue = []
   /** Messages that are queued or being translated automatically */
@@ -98,6 +100,7 @@ export function useChatTranslation(isActive = () => true, getLikelyLanguage = nu
 
   function resetOffers() {
     offerGeneration++
+    offerRevision.value++
     offers.clear()
     pendingOffers.clear()
   }
@@ -132,6 +135,20 @@ export function useChatTranslation(isActive = () => true, getLikelyLanguage = nu
     } finally {
       if (requestGeneration === offerGeneration) pendingOffers.delete(id)
     }
+  }
+
+  /**
+   * Detects whether the message in the active row offers a translation, and
+   * again when the offers start over, such as after a language setting changed.
+   * @param {import('vue').Ref<HTMLElement | null>} activeRow
+   * @param {(id: string) => string | undefined} getText the text of a message without emotes
+   */
+  function checkActiveRowOffer(activeRow, getText) {
+    watch([activeRow, enabled, offerRevision], ([row]) => {
+      const id = row?.dataset.messageId
+      const text = id === undefined ? undefined : getText(id)
+      if (id !== undefined && text !== undefined) checkOffer(id, text)
+    })
   }
 
   /**
@@ -181,8 +198,6 @@ export function useChatTranslation(isActive = () => true, getLikelyLanguage = nu
     }
     translations.delete(id)
     if (result === null) {
-      // Its button goes, as there is nothing to translate.
-      setOffer(id, false)
       showToast(t('Text Translation.Already In Language', { language: targetLanguageName.value }))
     } else if (!(result instanceof TranslationDownloadNotConfirmedError)) {
       // A download the user declined needs no message.
@@ -261,10 +276,8 @@ export function useChatTranslation(isActive = () => true, getLikelyLanguage = nu
         // The user may have translated it by hand meanwhile.
         if (translations.has(id)) return
         if (typeof result === 'string') setTranslation(id, { status: 'shown', text: result })
-        else if (result === null) {
-          setTranslation(id, { status: 'none' })
-          if (batchOfferGeneration === offerGeneration) setOffer(id, false)
-        } else if (!(result instanceof TranslationDownloadNotConfirmedError)) failed = true
+        else if (result === null) setTranslation(id, { status: 'none' })
+        else if (!(result instanceof TranslationDownloadNotConfirmedError)) failed = true
       })
       // Messages that failed keep their Translate button, like ones whose model isn't downloaded.
       if (failed) console.warn('Some chat messages could not be translated', [...results.values()].find(result => result instanceof Error && !(result instanceof TranslationDownloadNotConfirmedError)))
@@ -284,5 +297,5 @@ export function useChatTranslation(isActive = () => true, getLikelyLanguage = nu
     clearQueue()
   })
 
-  return { enabled, automatic, translations, targetLanguage, toggleTranslation, translateAutomatically, checkOffer, offersTranslation }
+  return { enabled, automatic, translations, targetLanguage, toggleTranslation, translateAutomatically, checkActiveRowOffer, offersTranslation }
 }

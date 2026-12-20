@@ -698,7 +698,7 @@ const {
   translations: chatTranslations,
   toggleTranslation,
   translateAutomatically,
-  checkOffer,
+  checkActiveRowOffer,
   offersTranslation,
 } = useChatTranslation(() => isTabPresented?.value !== false, inject(likelyTextLanguageKey, null))
 
@@ -722,19 +722,16 @@ const activeTranslateLabel = computed(() => {
   return status === 'shown' ? t('Video.Show Original Chat Message') : t('Video.Translate Chat Message')
 })
 
-function getActiveComment() {
-  const id = activeRow.value?.dataset.messageId
+/** @param {string | undefined} id */
+function findComment(id) {
   return id === undefined ? undefined : comments.find(comment => comment.id === id)
 }
 
 // The button shows once detection finds the message in another language.
-watch([activeRow, translationEnabled], () => {
-  const comment = getActiveComment()
-  if (comment) checkOffer(comment.id, comment.translationText)
-})
+checkActiveRowOffer(activeRow, id => findComment(id)?.translationText)
 
 function translateActiveRow() {
-  const comment = getActiveComment()
+  const comment = findComment(activeRow.value?.dataset.messageId)
   if (comment) toggleTranslation(comment.id, comment.translationText)
 }
 const superChatComments = shallowReactive([])
