@@ -3067,10 +3067,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: 每次下载时传递给 yt-dlp 的额外命令行参数，例如 --cookies-from-browser firefox。
     Concurrent Downloads: 可同时运行的 yt-dlp 任务数上限。
     Bandwidth Limit: 限制队列的总传输速率，此限制会在并发任务之间分配。输入 0 表示不限制。
-    Remove Listened Episodes: 当你收听 RSS 或播客单集超过隐私设置中设定的百分比，或将其标记为已观看后，删除其下载。如果仍在播放，会在你离开其页面时删除。其他下载会保留。
-    Remove Listened Episodes To Trash: 当你收听 RSS 或播客单集超过隐私设置中设定的百分比，或将其标记为已观看后，将其下载移到回收站。如果仍在播放，会在你离开其页面时移动。其他下载会保留。
-    Remove Watched Videos: 当你观看视频或音频下载超过隐私设置中设定的百分比，或将其标记为已观看后，删除该下载。这也包括来自其他网站的媒体。如果仍在播放，会在你离开其页面时删除。播放列表下载、视频片段和 RSS 单集会保留。
-    Remove Watched Videos To Trash: 当你观看视频或音频下载超过隐私设置中设定的百分比，或将其标记为已观看后，将该下载移到回收站。这也包括来自其他网站的媒体。如果仍在播放，会在你离开其页面时移动。播放列表下载、视频片段和 RSS 单集会保留。
+    Remove Listened Episodes: 当观看历史因你收听得足够多或将其标记为已观看而把 RSS 或播客单集计为已观看后，删除其下载。观看历史以及需要收听多少可在隐私设置中设置。如果仍在播放，会在你离开其页面时删除。其他下载会保留。
+    Remove Listened Episodes To Trash: 当观看历史因你收听得足够多或将其标记为已观看而把 RSS 或播客单集计为已观看后，将其下载移到回收站。观看历史以及需要收听多少可在隐私设置中设置。如果仍在播放，会在你离开其页面时移动。其他下载会保留。
+    Remove Watched Videos: 当观看历史因你观看得足够多或将其标记为已观看而把视频或音频下载（包括来自其他网站的媒体）计为已观看后，删除该下载。观看历史以及需要观看多少可在隐私设置中设置。如果仍在播放，会在你离开其页面时删除。播放列表下载、视频片段和 RSS 单集会保留。
+    Remove Watched Videos To Trash: 当观看历史因你观看得足够多或将其标记为已观看而把视频或音频下载（包括来自其他网站的媒体）计为已观看后，将该下载移到回收站。观看历史以及需要观看多少可在隐私设置中设置。如果仍在播放，会在你离开其页面时移动。播放列表下载、视频片段和 RSS 单集会保留。
   External Software Settings:
     yt-dlp Source: OpenTubeX 可以使用系统中安装的 yt-dlp，也可以下载并管理自己的 yt-dlp 副本，该副本存储在用户数据目录中。
     yt-dlp Channel: 选择 OpenTubeX 下载并管理的 yt-dlp 发布渠道。建议大多数用户选择 Stable。
