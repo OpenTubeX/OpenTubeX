@@ -57,6 +57,7 @@
       :inert="isAnyPromptOpen"
       :force-expanded="useWatchSideNavOverlay"
       :data-watch-return-expanded="sideNavOpenBeforeWatchOverlay"
+      :data-watch-return-labels-hidden="(sideNavOpenBeforeWatchOverlay === false && hideLabelsSideBar) || undefined"
     />
     <Transition name="fade">
       <button
