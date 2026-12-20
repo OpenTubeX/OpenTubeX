@@ -1035,7 +1035,10 @@ test('bottom bar taps restore despite finger drift or a dropped click, and short
       if (index === 0) {
         // The bar follows a downward drag to dismiss it. Releasing a short one
         // cancels the dismissal and must keep the player docked. A restore
-        // would start on release by dragging the bar back to Watch.
+        // would start on release by dragging the bar back to Watch. Wait for
+        // the minimize drag to settle so its own attributes don't count.
+        await expect(player).not.toHaveAttribute('data-inline-mini-drag')
+        await expect(player).not.toHaveAttribute('data-mobile-mini-morph')
         await player.evaluate(element => {
           window.miniRestoreStarted = false
           window.miniRestoreObserver = new MutationObserver(() => {
