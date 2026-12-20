@@ -682,10 +682,11 @@ test.describe('settings', () => {
     await expect(page.locator('.settingsBackButton')).toHaveCount(0)
   })
 
-  test('keeps narrow settings maximized below the status bar after viewport height changes', async ({ page }) => {
+  test('keeps narrow settings maximized between the system bars after viewport height changes', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 })
     await page.evaluate(() => {
       document.documentElement.style.setProperty('--safe-area-inset-top', '24px')
+      document.documentElement.style.setProperty('--safe-area-inset-bottom', '48px')
     })
     await goTo(page, 'settings')
 
@@ -700,6 +701,12 @@ test.describe('settings', () => {
 
     await expect.poll(async () => (await settingsWindow.boundingBox()).y).toBe(24)
     await expect.poll(async () => (await settingsWindow.boundingBox()).height).toBe(776)
+    // The section list and its scrollbar end above the navigation bar.
+    const menu = page.locator('.settingsMenu')
+    await expect.poll(async () => {
+      const bounds = await menu.boundingBox()
+      return bounds.y + bounds.height
+    }).toBe(752)
 
     await page.setViewportSize({ width: 720, height: 390 })
     await expect(settingsWindow).toHaveClass(/maximized/)
