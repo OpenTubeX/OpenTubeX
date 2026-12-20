@@ -224,7 +224,8 @@ export function calculateColorLuminance(colorValue) {
  */
 export function getProfileTextColor({ bgColor, textColor }) {
   if (bgColor === THEME_BG_COLOR) return THEME_TEXT_COLOR
-  // The color picker, random colors, and importers write opaque hex. Keep the
-  // stored text color for anything else, such as translucent backgrounds.
-  return typeof bgColor === 'string' && /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(bgColor) ? calculateColorLuminance(bgColor) : textColor
+  // Derive opaque hex, which the color picker, random colors, and importers
+  // write. Keep the stored text color for anything else, such as translucency.
+  const opaqueHex = typeof bgColor === 'string' && /^#(?:[\da-f]{3}(?:f)?|[\da-f]{6}(?:ff)?)$/i.test(bgColor)
+  return opaqueHex ? calculateColorLuminance(bgColor.slice(0, bgColor.length > 5 ? 7 : 4)) : textColor
 }
