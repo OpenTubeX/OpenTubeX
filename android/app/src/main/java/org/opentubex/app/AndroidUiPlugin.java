@@ -21,6 +21,9 @@ import android.os.Looper;
 import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.telephony.PhoneStateListener;
+import android.telephony.ServiceState;
+import android.telephony.TelephonyManager;
 import android.util.Rational;
 import android.view.HapticFeedbackConstants;
 import android.view.InputDevice;
@@ -54,6 +57,7 @@ public class AndroidUiPlugin extends Plugin {
     private ConnectivityManager.NetworkCallback networkStateCallback;
     private Boolean networkMetered;
     private Boolean networkRoaming;
+    private PhoneStateListener roamingListener;
     private InputManager.InputDeviceListener gamepadListener;
     // Written on the main looper, read on the plugin thread.
     private volatile boolean gamepadConnected;
@@ -79,14 +83,11 @@ public class AndroidUiPlugin extends Plugin {
             @Override
             public void onCapabilitiesChanged(Network network, NetworkCapabilities capabilities) {
                 boolean metered = !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED);
-                boolean roaming = isRoaming(network, capabilities);
-                if (Boolean.valueOf(metered).equals(networkMetered) && Boolean.valueOf(roaming).equals(networkRoaming)) return;
-                networkMetered = metered;
-                networkRoaming = roaming;
-                notifyListeners("networkStateChange", new JSObject().put("metered", metered).put("roaming", roaming));
+                reportNetworkState(metered, isRoaming(network, capabilities));
             }
         };
         getContext().getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(networkStateCallback);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) listenForRoaming();
 
         // Listening for gamepads makes Chromium poll them 60 times a second, so
         // the page only listens while one is connected.
@@ -165,6 +166,32 @@ public class AndroidUiPlugin extends Plugin {
         NetworkCapabilities capabilities = network == null ? null : connectivityManager.getNetworkCapabilities(network);
         boolean roaming = capabilities != null && isRoaming(network, capabilities);
         call.resolve(new JSObject().put("metered", metered).put("roaming", roaming));
+    }
+
+    private synchronized void reportNetworkState(boolean metered, boolean roaming) {
+        if (Boolean.valueOf(metered).equals(networkMetered) && Boolean.valueOf(roaming).equals(networkRoaming)) return;
+        networkMetered = metered;
+        networkRoaming = roaming;
+        notifyListeners("networkStateChange", new JSObject().put("metered", metered).put("roaming", roaming));
+    }
+
+    /**
+     * Android 8 updates the roaming state of a connected network without a network callback,
+     * so follow the service state of the mobile network there.
+     */
+    @SuppressWarnings("deprecation")
+    private void listenForRoaming() {
+        roamingListener = new PhoneStateListener() {
+            @Override
+            public void onServiceStateChanged(ServiceState serviceState) {
+                ConnectivityManager connectivityManager = getContext().getSystemService(ConnectivityManager.class);
+                Network network = connectivityManager.getActiveNetwork();
+                NetworkCapabilities capabilities = network == null ? null : connectivityManager.getNetworkCapabilities(network);
+                if (capabilities == null || !capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) return;
+                reportNetworkState(!capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED), serviceState.getRoaming());
+            }
+        };
+        getContext().getSystemService(TelephonyManager.class).listen(roamingListener, PhoneStateListener.LISTEN_SERVICE_STATE);
     }
 
     @SuppressWarnings("deprecation")
@@ -725,6 +752,9 @@ public class AndroidUiPlugin extends Plugin {
         if (deviceRotationListener != null) deviceRotationListener.disable();
         if (pictureInPictureSurface != null) pictureInPictureSurface.clear();
         getContext().getSystemService(ConnectivityManager.class).unregisterNetworkCallback(networkStateCallback);
+        if (roamingListener != null) {
+            getContext().getSystemService(TelephonyManager.class).listen(roamingListener, PhoneStateListener.LISTEN_NONE);
+        }
         getContext().getSystemService(InputManager.class).unregisterInputDeviceListener(gamepadListener);
         super.handleOnDestroy();
     }
