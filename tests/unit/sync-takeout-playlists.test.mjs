@@ -364,8 +364,24 @@ test('times added sync between devices and repair the times of devices that sync
   releasedSnapshot = await context.syncPlaylists(adapter, released, releasedSnapshot)
   await context.syncPlaylists(adapter, released, releasedSnapshot)
   assert.deepEqual(times(released), [...original, ['a', 4000]])
-  await context.syncPlaylists(adapter, affected, affectedSnapshot)
+  affectedSnapshot = await context.syncPlaylists(adapter, affected, affectedSnapshot)
   assert.deepEqual(times(affected), original)
+
+  // Removing the earlier entry leaves the time of the other one, also on other devices.
+  delete adapter.addPlaylistVideos
+  released.state.playlists.playlists[0].videos.shift()
+  releasedSnapshot = await context.syncPlaylists(adapter, released, releasedSnapshot)
+  affectedSnapshot = await context.syncPlaylists(adapter, affected, affectedSnapshot)
+  assert.deepEqual(times(released), [['b', 2000], ['c', 3000], ['a', 4000]])
+  assert.deepEqual(times(affected), [['b', 2000], ['c', 3000], ['a', 4000]])
+
+  // Times outside the range of dates fall back to the time of the sync.
+  await adapter.addPlaylistVideos('timed', [{ ...(await adapter.getPlaylist('timed')).videos[0], id: 'late', time_added: 8.64e15 + 1 }])
+  await context.syncPlaylists(adapter, affected, affectedSnapshot)
+  assert.ok(affected.state.playlists.playlists[0].videos.find(video => video.videoId === 'late').timeAdded <= Date.now())
+
+  adapter.addPlaylistVideos = async () => assert.fail('Synced times must remain stable')
+  await context.syncPlaylists(adapter, released, releasedSnapshot)
 })
 
 test('servers without thumbnail support keep local covers out of synced metadata', async () => {
