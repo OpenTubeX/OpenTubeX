@@ -3019,12 +3019,15 @@ a:any-link {
   --logo-text: url('../../_icons/textWhiteSmall.svg');
 }
 
-/* Without background-clip: border-area (Firefox), a card can't hide its own
-   background behind FtFixedBackground, which hides itself there. Cards paint
-   the field with a fixed attachment instead, which Firefox composites. */
-@supports not (background-clip: border-area) {
+/* Without background-clip: border-area (Firefox before 162), a card can't hide
+   its own background behind FtFixedBackground, and Firefox's clip-path doesn't
+   round the layer's corners, so FtFixedBackground hides itself in both.
+   ::-moz-range-track detects Firefox. Cards paint the field with a fixed
+   attachment instead, which Firefox composites. */
+@supports (not (background-clip: border-area)) or selector(::-moz-range-track) {
   .openTubeXLight,
   .openTubeXDark {
+    --fixed-background-host-clip: border-box;
     --fixed-background-host-attachment: fixed;
   }
 }

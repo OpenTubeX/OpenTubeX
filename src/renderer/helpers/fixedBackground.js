@@ -58,15 +58,16 @@ export function getFixedBackgroundContainment(element) {
   })
   if (visibleLayers.length === 0) return []
   const placement = getFixedBackgroundPlacement(element)
-  // Without border-area the parent paints the field with a fixed attachment,
-  // which a transform hint also makes scroll with it. Show the layer instead,
-  // and make the parent a stacking context, which paints the layer above its
-  // own background and below its content. Pages render dropdowns outside, so
-  // that traps none.
-  const borderArea = CSS.supports('background-clip', 'border-area')
+  // Without border-area, and in Firefox (see FtFixedBackground), the parent
+  // paints the field with a fixed attachment, which a transform hint also
+  // makes scroll with it. Show the layer instead, and make the parent a
+  // stacking context, which paints the layer above its own background and
+  // below its content. Pages render dropdowns outside, so that traps none.
+  const layerPaintsField = CSS.supports('background-clip', 'border-area') &&
+    !CSS.supports('selector(::-moz-range-track)')
   return visibleLayers.flatMap(layer => [
     ...placement.map(([name, value]) => ({ element: layer, name, value })),
-    ...borderArea || !(layer.parentElement instanceof HTMLElement)
+    ...layerPaintsField || !(layer.parentElement instanceof HTMLElement)
       ? []
       : [
           { element: layer, name: 'display', value: 'var(--fixed-background-display, none)' },
