@@ -853,17 +853,27 @@ async function updateDropdownPosition() {
   )
   if (searchPanel.value) minimumMenuWidth = menuWidth
   menu.classList.remove('measuringOptions')
-  menu.style.inlineSize = `${menuWidth}px`
-  // The surface's own height plus the options scrolled out of the list.
-  const naturalHeight = menu.offsetHeight + list.scrollHeight - list.clientHeight
   const request = ++dropdownPlacementRequest
-  const placement = await placePopup(button, menu, {
-    size: { width: menuWidth, height: Math.min(maximumHeight, naturalHeight) },
-    margin: viewportMargin,
-    fitHeight: true,
-    anchor: dropdownAnchor
-  })
+  const place = async (width) => {
+    menu.style.inlineSize = `${width}px`
+    // The surface's own height plus the options scrolled out of the list.
+    const height = menu.offsetHeight + list.scrollHeight - list.clientHeight
+    const result = await placePopup(button, menu, {
+      size: { width, height: Math.min(maximumHeight, height) },
+      margin: viewportMargin,
+      fitHeight: true,
+      anchor: dropdownAnchor
+    })
+    return { placement: result, naturalHeight: height }
+  }
+  let { placement, naturalHeight } = await place(menuWidth)
   if (request !== dropdownPlacementRequest || !dropdownShown.value) return
+  // Labels wrap when the menu is narrower than it wants between the insets,
+  // which makes it taller.
+  if (placement.maxWidth !== null) {
+    ({ placement, naturalHeight } = await place(placement.width))
+    if (request !== dropdownPlacementRequest || !dropdownShown.value) return
+  }
 
   dropdownPlacement.value = placement.side === 'top' ? 'above' : 'below'
   dropdownStyle.value = {
