@@ -4,6 +4,8 @@ import test from 'node:test'
 import {
   findWatchedDownloadIds,
   getCleanupKinds,
+  holdMedia,
+  MEDIA_LOCK_PREFIX,
   newlyWatchedHistoryIds,
   watchedDownloadAction
 } from '../../src/renderer/helpers/watchedDownloads.js'
@@ -110,4 +112,30 @@ test('checks again before removing a download that waited for its playback or do
   assert.equal(watchedDownloadAction(undefined, watched, EPISODES), 'keep')
   assert.equal(watchedDownloadAction(videoDownload(1), { ...watched, videoId: VIDEO_ID }, VIDEOS), 'remove')
   assert.equal(watchedDownloadAction(videoDownload(1), { ...watched, videoId: VIDEO_ID }, EPISODES), 'keep')
+})
+
+test('a page waits to know whether the cleanup is removing the media before playing its file', async () => {
+  let releaseCleanup
+  let cleanupHolds
+  const cleanupHeld = new Promise(resolve => { cleanupHolds = resolve })
+  const cleanup = navigator.locks.request(`${MEDIA_LOCK_PREFIX}removed`, { mode: 'exclusive' }, () => {
+    cleanupHolds()
+    return new Promise(resolve => { releaseCleanup = resolve })
+  })
+  await cleanupHeld
+  const blocked = holdMedia('removed')
+  // Not known yet, so the page can't open the file
+  assert.equal(blocked.pending, true)
+  await blocked.ready
+  assert.deepEqual({ pending: blocked.pending, blocked: blocked.blocked, held: blocked.held }, { pending: false, blocked: true, held: false })
+  releaseCleanup()
+  await cleanup
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual({ blocked: blocked.blocked, held: blocked.held }, { blocked: false, held: true })
+  blocked.release()
+
+  const free = holdMedia('free')
+  await free.ready
+  assert.deepEqual({ pending: free.pending, blocked: free.blocked, held: free.held }, { pending: false, blocked: false, held: true })
+  free.release()
 })

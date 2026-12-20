@@ -19,9 +19,10 @@ export const MEDIA_LOCK_PREFIX = 'opentubex-media:'
  * @property {string} historyId the media it holds
  * @property {boolean} held false while the cleanup holds or waits for the
  *   media, which is about to remove its download
+ * @property {boolean} pending true until `ready` resolves, which takes a
+ *   moment, not the cleanup. Until then, `held` and `blocked` aren't known.
  * @property {boolean} blocked whether the cleanup was removing the download
- *   when the page asked for the media, until it is done. Like `held`, it is
- *   known once `ready` resolves, which takes a moment, not the cleanup.
+ *   when the page asked for the media, until it is done
  * @property {Promise<void>} ready resolves once `held` tells whether the page
  *   could hold the media right away
  * @property {() => void} release
@@ -35,14 +36,15 @@ export const MEDIA_LOCK_PREFIX = 'opentubex-media:'
  */
 export function holdMedia(historyId) {
   /** @type {MediaHold} */
-  const hold = { historyId, held: true, blocked: false, ready: Promise.resolve(), release: () => {} }
+  const hold = { historyId, held: true, pending: false, blocked: false, ready: Promise.resolve(), release: () => {} }
   if (typeof navigator === 'undefined' || !navigator.locks) return hold
   const name = `${MEDIA_LOCK_PREFIX}${historyId}`
   const released = new Promise(resolve => { hold.release = () => resolve(undefined) })
   /** @type {() => void} */
   let ready = () => {}
   hold.held = false
-  hold.ready = new Promise(resolve => { ready = () => resolve(undefined) })
+  hold.pending = true
+  hold.ready = new Promise(resolve => { ready = () => resolve(undefined) }).then(() => { hold.pending = false })
   const holdUntilReleased = () => {
     hold.held = true
     hold.blocked = false

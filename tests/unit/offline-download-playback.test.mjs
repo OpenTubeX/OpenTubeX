@@ -319,6 +319,7 @@ for (const android of [false]) {
     const watch = {
       ...methods,
       videoId: 'dupevideo01',
+      holdCurrentMedia: () => null,
       tabRoute: { query: { downloadId: '43', downloadFilePath: files[1].path } },
       $store: { getters: { getYtDlpDownloads: { 43: { status: 'completed', mode: 'video', files } } } },
       downloadedPlaybackWithoutMetadata: true,

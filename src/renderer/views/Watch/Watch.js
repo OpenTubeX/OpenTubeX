@@ -3489,8 +3489,10 @@ export default defineComponent({
      */
     applyDownloadedPlaybackSource: function (downloadId = this.preferredDownload?.id, filePath = this.preferredDownload?.filePath ?? null) {
       if (!Number.isInteger(downloadId) || (filePath !== null && typeof filePath !== 'string')) return false
-      // The cleanup of watched downloads is removing the file, so the video streams
-      if (this.mediaHold?.blocked) return false
+      // The cleanup of watched downloads may be removing the file, so the video
+      // streams, or the loader opens it once the hold is ready
+      const hold = this.holdCurrentMedia()
+      if (hold?.pending || hold?.blocked) return false
 
       const download = this.$store.getters.getYtDlpDownloads[downloadId]
       const file = (download?.status === 'completed' || (process.env.IS_CAPACITOR && download?.status === 'failed')) && ['video', 'audio'].includes(download.mode)
