@@ -8,6 +8,7 @@
       :open="open"
       :title="title"
       :icon="icon"
+      :anchor-selector="anchorBottom && fill ? '.anchoredPanelContent' : ''"
       below-player
       @close="emit('close')"
       @closed="handleClosed"
@@ -31,7 +32,7 @@
         <div
           ref="content"
           class="panelContent"
-          :class="{ phonePanelContent: enabled, fillPanel: enabled && fill }"
+          :class="{ phonePanelContent: enabled, fillPanel: enabled && fill, anchoredPanelContent: enabled && fill && anchorBottom }"
           :style="fieldHeight === null ? null : { '--panel-field-height': `${fieldHeight}px` }"
         >
           <slot />
@@ -53,6 +54,8 @@ const props = defineProps({
   open: { type: Boolean, default: false },
   customHeader: { type: Boolean, default: false },
   fill: { type: Boolean, default: false },
+  // Keeps the bottom of a filled panel in view while its sheet is dragged, for chats.
+  anchorBottom: { type: Boolean, default: false },
   title: { type: String, required: true },
   icon: { type: Array, default: null }
 })

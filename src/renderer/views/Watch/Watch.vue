@@ -1315,6 +1315,7 @@
         :phone-open="mobilePanel === 'chat'"
         :title="liveChatIsReplay ? $t('Video.Live Chat Replay') : $t('Video.Live Chat')"
         custom-header
+        anchor-bottom
         @close="closeLiveChat"
       >
         <watch-video-live-chat

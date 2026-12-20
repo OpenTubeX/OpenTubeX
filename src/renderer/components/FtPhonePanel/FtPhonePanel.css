@@ -40,6 +40,12 @@
   overflow: hidden;
 }
 
+/* The sheet moves it while it is dragged, see FtMobileSheet's anchorSelector.
+   Promoting it only when a drag starts would flicker on Android. */
+.anchoredPanelContent {
+  will-change: transform;
+}
+
 .fillPanel :deep(.watchVideoChaptersPanel),
 .fillPanel :deep(.phoneCommentCard),
 .fillPanel :deep(.watchQueue),

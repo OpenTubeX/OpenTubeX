@@ -844,6 +844,7 @@
         :open="fullscreenDockOpen"
         :title="fullscreenDockTitle"
         :header-selector="fullscreenDockHeaderSelector"
+        :anchor-selector="fullscreenDockAnchorSelector"
         fullscreen
         @mousemove="handleFullscreenDockMouseMove"
         @touchmove.passive.stop
@@ -2193,7 +2194,7 @@ import { NORMAL_PLAYBACK_RATE, normalizePlaybackRate, usePlaybackRate } from './
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP, getPlaybackRatePresets } from '../../helpers/player/playbackRates'
 import { hasCoarsePointer, hasTouchScreen } from '../../helpers/touchScreen'
 import { useAutoPictureInPicture } from './opentubex/useAutoPictureInPicture'
-import { FULLSCREEN_DOCK_HEADER_SELECTOR, useFullscreenDocks } from './opentubex/useFullscreenDocks'
+import { FULLSCREEN_DOCK_ANCHOR_SELECTOR, FULLSCREEN_DOCK_HEADER_SELECTOR, useFullscreenDocks } from './opentubex/useFullscreenDocks'
 import { createMobilePlayerAdjustments, SYSTEM_BRIGHTNESS } from '../../helpers/mobilePlayerAdjustments'
 import {
   isCapacitorMobilePlayer,
@@ -15185,6 +15186,7 @@ function showValueChange(message, icons = [], { invertContentOrder = false, seek
 }
 
 const fullscreenDockHeaderSelector = FULLSCREEN_DOCK_HEADER_SELECTOR
+const fullscreenDockAnchorSelector = FULLSCREEN_DOCK_ANCHOR_SELECTOR
 const replayIcon = shaka.ui.Enums.MaterialDesignSVGIcons.REPLAY
 const closedCaptionsOutlinedIcon = CLOSED_CAPTIONS_OUTLINED
 const closedCaptionsFilledIcon = shaka.ui.Enums.MaterialDesignSVGIcons.CLOSED_CAPTIONS
