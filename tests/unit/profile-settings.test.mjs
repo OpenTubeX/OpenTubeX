@@ -671,6 +671,11 @@ test('a profile keeps its own value of switches that newer settings replaced', (
   assert.deepEqual(profileSettings.withReplacedSettingTimes({ useFixedTabWidth: false, fixedTabWidth: 200 }, { useFixedTabWidth: 20, fixedTabWidth: 10 }), {
     useFixedTabWidth: 20, fixedTabWidth: 20,
   })
+  // Unless it leaves the profile's own value as it is.
+  assert.deepEqual(profileSettings.withReplacedSettingTimes(
+    { rememberPlaybackSpeedPerChannel: false, autoUpdateChannelPlaybackSpeeds: false },
+    { rememberPlaybackSpeedPerChannel: 20, autoUpdateChannelPlaybackSpeeds: 10 },
+  ), { rememberPlaybackSpeedPerChannel: 20, autoUpdateChannelPlaybackSpeeds: 10 })
   // A switch whose value meant the default keeps it, not the shared value.
   assert.deepEqual(profileSettings.profileSettingsOf({ saveWatchedProgress: true }, isProfileSpecific), {
     watchedProgressSavingMode: 'auto',

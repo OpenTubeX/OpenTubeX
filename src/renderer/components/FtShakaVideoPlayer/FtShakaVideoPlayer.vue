@@ -13427,6 +13427,9 @@ onMounted(async () => {
   window.addEventListener('pointercancel', handleTemporaryPlaybackRatePointerCancel, true)
   document.addEventListener('visibilitychange', handleTemporaryPlaybackRateVisibilityChange)
   document.addEventListener('fullscreenchange', fullscreenChangeHandler)
+  // iOS fullscreen is full-window, which a next video already restored above,
+  // before this listener heard of it.
+  if (process.env.IS_IOS && fullWindowEnabled.value) fullscreenChangeHandler()
   window.addEventListener('opentubex:android-window-focus', restoreAndroidStatusBarVisibility)
   // Use event delegation on document with capture phase to catch events before shaka-no-propagation stops them from bubbling
   document.addEventListener('click', handlePlaybackRateMenuClick, true)

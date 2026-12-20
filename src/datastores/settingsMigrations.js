@@ -486,7 +486,9 @@ export function withReplacedProfileSettingTimes(settings, times) {
   for (const { rule, to, from } of PROFILE_SETTING_REPLACEMENTS) {
     const isSaved = key => Object.hasOwn(settings, key)
     const converts = from.some(isSaved)
-    if (Object.hasOwn(settings, to) && !(rule.override && converts)) continue
+    if (Object.hasOwn(settings, to) && !(rule.override && converts &&
+      // An override that leaves the profile's own value as it is didn't edit it.
+      rule.convert(legacyValuesOf(rule, isSaved, key => settings[key]), settings[to]) !== undefined)) continue
     // A conversion reads only some former settings, and settings that are
     // still settings. Times alone carry those of every former setting.
     const sources = converts ? Object.keys(legacyValuesOf(rule, isSaved, () => undefined)) : from
