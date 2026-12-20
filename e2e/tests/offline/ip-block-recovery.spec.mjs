@@ -252,3 +252,53 @@ test('subscription refresh waits for an active IP block recovery', async ({ app,
   expect(result.elapsed).toBeGreaterThanOrEqual(350)
   expect(result.finishedNotices).toBe(1)
 })
+
+test('the connection banner waits for an IP block recovery run to end', async ({ app, page }) => {
+  const isWindows = process.platform === 'win32'
+  const doneFile = path.join(app.userDataDir, 'recovery-done')
+  const scriptPath = path.join(app.userDataDir, isWindows ? 'recover.cmd' : 'recover.sh')
+  // The run lasts until the test ends it, like a VPN switch that drops the connection.
+  await writeFile(scriptPath, isWindows
+    ? `@echo off\r\n:wait\r\nif exist "${doneFile}" exit /b 0\r\nping 127.0.0.1 -n 2 > nul\r\ngoto wait\r\n`
+    : `#!/bin/sh\nwhile [ ! -e '${doneFile}' ]; do sleep 0.05; done\n`)
+  if (!isWindows) {
+    await chmod(scriptPath, 0o700)
+  }
+  await choosePickerPaths(app, page, { videoIpBlockScriptPath: scriptPath })
+
+  const setOnline = online => page.evaluate(online => {
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: online })
+    window.dispatchEvent(new Event(online ? 'online' : 'offline'))
+  }, online)
+  // Rendered within a frame after the connection state changes
+  const bannerShown = () => page.evaluate(async () => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    return document.querySelector('.connectionStatus') !== null
+  })
+  const banner = page.locator('.connectionStatus')
+
+  try {
+    await page.evaluate(scriptPath => {
+      window.ipBlockRecoveryRun = window.ftElectron.executeIpBlockRecoveryScript(scriptPath).then(() => true)
+    }, scriptPath)
+    await expect.poll(() => page.evaluate(() => window.ftElectron.isIpBlockRecoveryScriptRunning())).toBe(true)
+
+    // An outage that ends during the run shows neither status
+    await setOnline(false)
+    expect(await bannerShown()).toBe(false)
+    await setOnline(true)
+    expect(await bannerShown()).toBe(false)
+
+    // An outage that outlasts the run shows once it ends
+    await setOnline(false)
+    expect(await bannerShown()).toBe(false)
+    await writeFile(doneFile, '')
+    expect(await page.evaluate(() => window.ipBlockRecoveryRun)).toBe(true)
+    await expect(banner).toHaveText('Offline')
+    await setOnline(true)
+    await expect(banner).toHaveText('Back online')
+  } finally {
+    // A failed test must not leave the script running
+    await writeFile(doneFile, '')
+  }
+})

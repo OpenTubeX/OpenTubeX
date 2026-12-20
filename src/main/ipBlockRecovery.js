@@ -13,6 +13,8 @@ import { clearYtDlpPlaybackCacheOfEarlierExtractions } from './ytDlpPlaybackCach
 
 /** @type {Promise<{ exitCode: number | null, signal: NodeJS.Signals | null, stdout: string, stderr: string }> | null} */
 let ipBlockRecoveryScriptPromise = null
+/** Whether a run is in progress, unlike the promise, which outlives it by the cooldown */
+let ipBlockRecoveryScriptRunning = false
 
 /**
  * @param {string} scriptPath
@@ -143,6 +145,7 @@ async function forgetPreviousIpAddress() {
       console.error('Could not reset the network state after the IP block recovery script', result.reason)
     }
   }
+  ipBlockRecoveryScriptRunning = false
   // The window that ran the script resets its own state before it reloads,
   // as this message can arrive after the run's result.
   sendToAppWindows(IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_FINISHED)
@@ -157,6 +160,10 @@ function startIpBlockRecoveryScript(scriptPath) {
     return false
   }
 
+  ipBlockRecoveryScriptRunning = true
+  // The script may take the connection down, for example to switch VPN
+  // servers. Windows hold off their connection and sync errors until it ends.
+  sendToAppWindows(IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_STARTED)
   ipBlockRecoveryScriptPromise = executeIpBlockRecoveryScript(scriptPath)
     .finally(forgetPreviousIpAddress)
     .finally(() => {
@@ -238,6 +245,8 @@ export function setupIpBlockRecoveryIpc({ updateSettingFromMain }) {
       throw new Error('Failed to execute script', { cause: error })
     }
   })
+
+  handleTrusted(IpcChannels.IS_IP_BLOCK_RECOVERY_SCRIPT_RUNNING, () => ipBlockRecoveryScriptRunning, false)
 
   handleTrusted(IpcChannels.WAIT_FOR_IP_BLOCK_RECOVERY_SCRIPT, async () => {
     try {

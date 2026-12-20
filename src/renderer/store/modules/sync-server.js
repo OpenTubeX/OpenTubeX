@@ -12,6 +12,7 @@ import {
   onPeriodicBackgroundTask,
 } from '../../helpers/androidBackgroundSync.js'
 import { checkConnection, connectionEvents, getConnectionState } from '../../helpers/networkRecovery.js'
+import { ipBlockRecoveryRunEvents, isIpBlockRecoveryRunning } from '../../helpers/ipBlockRecoveryRun.js'
 import {
   SyncServerClient,
   SyncServerCancelledError,
@@ -182,7 +183,9 @@ function whenPageGesturesEnd() {
 }
 
 function isSyncServerOffline() {
-  return getConnectionState() === 'offline' ||
+  // The IP block recovery script may take the connection down, so sync waits
+  // for it like for a lost connection instead of failing.
+  return getConnectionState() === 'offline' || isIpBlockRecoveryRunning() ||
     (typeof navigator !== 'undefined' && navigator.onLine === false)
 }
 
@@ -1588,35 +1591,44 @@ function installSyncServerListeners({ dispatch, rootState }) {
   }
   if (!lifecycleSyncStarted && typeof window !== 'undefined') {
     lifecycleSyncStarted = true
-    connectionEvents.addEventListener('change', ({ detail }) => {
-      if (detail === 'offline') {
-        cancelActiveSyncClients()
-        dispatch('stopSyncServerLive')
-      } else if (detail === 'restored') {
-        const settings = rootState.settings
-        // Android freezes a hidden app, which could leave the offline edits unsent.
-        const releaseHold = settings.syncServerEnabled && settings.syncServerToken && settings.syncServerAutoSync &&
-          isSyncReasonEnabled(settings, 'automatic')
-          ? holdAndroidBackgroundWork()
-          : () => {}
-        const sync = (async () => {
-          try {
-            // A reconnect must start a fresh sync after cancellation finishes.
-            await scheduler?.waitForActiveSync()
-            dispatch('startSyncServerLive')
-            if (rootState.settings.syncServerAutoSync &&
-                isSyncReasonEnabled(rootState.settings, 'automatic')) {
-              await dispatch('initializeSyncServer', { skipIfRecent: false })
-            }
-          } catch (error) {
-            console.error('Sync server reconnect sync failed', error)
-          } finally {
-            releaseHold()
-            if (reconnectSync === sync) reconnectSync = null
+    const disconnect = () => {
+      cancelActiveSyncClients()
+      dispatch('stopSyncServerLive')
+    }
+    const reconnect = () => {
+      const settings = rootState.settings
+      // Android freezes a hidden app, which could leave the offline edits unsent.
+      const releaseHold = settings.syncServerEnabled && settings.syncServerToken && settings.syncServerAutoSync &&
+        isSyncReasonEnabled(settings, 'automatic')
+        ? holdAndroidBackgroundWork()
+        : () => {}
+      const sync = (async () => {
+        try {
+          // A reconnect must start a fresh sync after cancellation finishes.
+          await scheduler?.waitForActiveSync()
+          dispatch('startSyncServerLive')
+          if (rootState.settings.syncServerAutoSync &&
+              isSyncReasonEnabled(rootState.settings, 'automatic')) {
+            await dispatch('initializeSyncServer', { skipIfRecent: false })
           }
-        })()
-        reconnectSync = sync
-      }
+        } catch (error) {
+          console.error('Sync server reconnect sync failed', error)
+        } finally {
+          releaseHold()
+          if (reconnectSync === sync) reconnectSync = null
+        }
+      })()
+      reconnectSync = sync
+    }
+    connectionEvents.addEventListener('change', ({ detail }) => {
+      if (detail === 'offline') disconnect()
+      // The end of an IP block recovery run reconnects instead.
+      else if (detail === 'restored' && !isIpBlockRecoveryRunning()) reconnect()
+    })
+    ipBlockRecoveryRunEvents.addEventListener('change', () => {
+      if (isIpBlockRecoveryRunning()) disconnect()
+      // A connection that is still down reconnects once it is restored.
+      else if (getConnectionState() !== 'offline') reconnect()
     })
     // Live notifications stop while the app is hidden; check periodically instead.
     onPeriodicBackgroundTask(() => dispatch('syncSyncServerInBackground'))

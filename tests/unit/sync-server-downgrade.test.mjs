@@ -73,7 +73,8 @@ const locksSource = await readFile(new URL('../../src/renderer/helpers/locks.js'
 
 function fixture (overrides = {}, { encrypted = false, respond, connectionState = 'online', online = true, browser = false, deferLock = false, syncableSettingKeys = ['channelPlaybackSpeeds'], reminderService, connected = false, timer, locks, desktopTabs, connectionChanges, capacitor = false, backgroundJob = runBackgroundJob, settingsReader, receiptStorage, openExternalLink = async () => {}, notificationDismissals = normalizeNotificationDismissals(null), hiddenRenderer = false, deletions = createSyncDeletionDecisions(), unsentMarks = createUnsentSyncDeletionMarks(), checkConnection, dataScope = null, searchHistory = [], searchHistoryMarks = createSearchHistorySyncMarks(null), commentPins = [] } = {}) {
   const connectionEvents = new EventTarget()
-  const network = { state: connectionState, online }
+  const ipBlockRecoveryRunEvents = new EventTarget()
+  const network = { state: connectionState, online, ipBlockRecoveryRunning: false }
   const requests = []
   const commits = []
   const notifications = []
@@ -182,6 +183,8 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     isSyncReasonEnabled,
     AUTO_SYNC_INTERVAL_MS: 5 * 60 * 1000,
     getConnectionState: () => network.state,
+    isIpBlockRecoveryRunning: () => network.ipBlockRecoveryRunning,
+    ipBlockRecoveryRunEvents,
     checkConnection: async () => checkConnection ? checkConnection() : network.state !== 'offline' && network.online,
     navigator: {
       get onLine() { return network.online },
@@ -345,7 +348,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
       if (action === 'syncSyncServerInBackground') return store.exports.actions.syncSyncServerInBackground(context, value)
     },
   }
-  return { network, connectionEvents, periodicTasks, settings, requests, commits, notifications, dispatched, context, local, actions: store.exports.actions, Client: helper.exports.SyncServerClient }
+  return { network, connectionEvents, ipBlockRecoveryRunEvents, periodicTasks, settings, requests, commits, notifications, dispatched, context, local, actions: store.exports.actions, Client: helper.exports.SyncServerClient }
 }
 
 test('unsupported watch-stat initialization preserves another window’s newer sync baseline', async () => {
@@ -1610,6 +1613,48 @@ test('disconnect cancels an active sync and reconnect waits for it to settle', a
   }
   for (let i = 0; i < 100 && f.requests.length === 1; i++) await Promise.resolve()
   assert.ok(f.requests.length > 1, 'a fresh sync starts after cancellation settles')
+})
+
+test('an IP block recovery run cancels a sync quietly, holds syncs back and syncs once it ends', async () => {
+  let releaseRequest
+  let signal
+  let started
+  const requestStarted = new Promise(resolve => { started = resolve })
+  const f = fixture({}, {
+    encrypted: true,
+    browser: true,
+    respond: (url, options) => {
+      if (signal) return
+      signal = options.signal
+      return new Promise((resolve, reject) => {
+        releaseRequest = () => reject(new TypeError('Failed to fetch'))
+        options.signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true })
+        started()
+      })
+    },
+  })
+  const setRecoveryRunning = running => {
+    f.network.ipBlockRecoveryRunning = running
+    f.ipBlockRecoveryRunEvents.dispatchEvent(new Event('change'))
+  }
+  // Installs the listeners without contacting the server
+  f.network.state = 'offline'
+  await f.actions.initializeSyncServer(f.context)
+  f.network.state = 'online'
+  const syncing = f.actions.syncWithSyncServer(f.context)
+  await requestStarted
+  // The script may take the connection down, so the sync must not fail on it.
+  setRecoveryRunning(true)
+  assert.equal(signal.aborted, true)
+  releaseRequest()
+  assert.equal(await syncing, null)
+  assert.deepEqual(f.commits.filter(([name, value]) => name === 'setSyncServerError' && value !== ''), [])
+  const requestsDuringRun = f.requests.length
+  await f.actions.syncWithSyncServer(f.context)
+  assert.equal(f.requests.length, requestsDuringRun, 'no sync starts during the run')
+  setRecoveryRunning(false)
+  for (let i = 0; i < 100 && f.requests.length === requestsDuringRun; i++) await Promise.resolve()
+  assert.ok(f.requests.length > requestsDuringRun, 'a fresh sync starts once the run ends')
 })
 
 test('unchanged collection revisions skip downloads and uploads; remote changes download only their collection', async () => {

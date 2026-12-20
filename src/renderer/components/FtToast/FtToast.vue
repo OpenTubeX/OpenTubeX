@@ -101,6 +101,7 @@ import FtToastItem from './FtToastItem.vue'
 import { useRootClass } from '../../helpers/rootClasses'
 import FtConnectionStatus from '../FtConnectionStatus/FtConnectionStatus.vue'
 import { connectionEvents, getConnectionState } from '../../helpers/networkRecovery'
+import { ipBlockRecoveryRunEvents, isIpBlockRecoveryRunning } from '../../helpers/ipBlockRecoveryRun'
 
 const connectionState = ref(getConnectionState())
 const connectionHolder = useTemplateRef('connectionHolder')
@@ -108,6 +109,16 @@ const connectionHeight = ref(0)
 let connectionResizeObserver = null
 const updateConnectionState = event => { connectionState.value = event.detail }
 connectionEvents.addEventListener('change', updateConnectionState)
+// The IP block recovery script may take the connection down on purpose.
+const ipBlockRecoveryRunning = ref(isIpBlockRecoveryRunning())
+const updateIpBlockRecoveryRunning = () => { ipBlockRecoveryRunning.value = isIpBlockRecoveryRunning() }
+ipBlockRecoveryRunEvents.addEventListener('change', updateIpBlockRecoveryRunning)
+// An outage that only happened during the run ends without "Back online".
+const outageHidden = ref(false)
+watch([connectionState, ipBlockRecoveryRunning], ([state, running]) => {
+  if (state === 'offline') outageHidden.value = running
+  else if (state === 'online') outageHidden.value = false
+}, { immediate: true })
 /** @type {import('vue').Ref<HTMLElement|null>} */
 const persistentHolder = useTemplateRef('persistentHolder')
 /** @type {ResizeObserver|null} */
@@ -187,7 +198,8 @@ const closeListeners = new Map()
 /** @type {import('vue').Ref<Element|null>} */
 const fullscreenTarget = ref(null)
 let removeFullscreenListener = null
-const showConnectionStatus = computed(() => connectionState.value !== 'online' &&
+const showConnectionStatus = computed(() => connectionState.value !== 'online' && !ipBlockRecoveryRunning.value &&
+  !(connectionState.value === 'restored' && outageHidden.value) &&
   !(fullscreenTarget.value && connectionState.value === 'offline'))
 // Pages reserve room for the status bar.
 useRootClass('appConnectionStatus', showConnectionStatus)
@@ -729,6 +741,7 @@ onBeforeUnmount(() => {
   connectionResizeObserver?.disconnect()
   document.body.style.removeProperty('--connection-status-height')
   connectionEvents.removeEventListener('change', updateConnectionState)
+  ipBlockRecoveryRunEvents.removeEventListener('change', updateIpBlockRecoveryRunning)
   frontToastResizeObserver?.disconnect()
   toastListObserver?.disconnect()
   messageIntervals.forEach(clearInterval)

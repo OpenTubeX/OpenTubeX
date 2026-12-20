@@ -144,20 +144,21 @@ function loadRunStarter(execute, { closeAllConnections = async () => {}, clearYt
   assert.ok(runStart > 0 && runEnd > runStart)
   const resets = []
   const record = name => async () => { resets.push(name) }
-  const { start, getRun } = runInNewContext(`let ipBlockRecoveryScriptPromise = null
+  const { start, getRun, isRunning } = runInNewContext(`let ipBlockRecoveryScriptPromise = null
+    let ipBlockRecoveryScriptRunning = false
     ${source.slice(runStart, runEnd)}
-    ({ start: startIpBlockRecoveryScript, getRun: () => ipBlockRecoveryScriptPromise })`, {
+    ({ start: startIpBlockRecoveryScript, getRun: () => ipBlockRecoveryScriptPromise, isRunning: () => ipBlockRecoveryScriptRunning })`, {
     executeIpBlockRecoveryScript: execute,
     session: { defaultSession: { closeAllConnections: async () => { await closeAllConnections(); resets.push('connections') } } },
     discardPoTokenAttestation: record('attestation'),
     clearYtDlpPlaybackCacheOfEarlierExtractions: async () => { await clearYtDlpPlaybackCache(); resets.push('yt-dlp cache') },
     sendToAppWindows: channel => resets.push(channel),
-    IpcChannels: { IP_BLOCK_RECOVERY_SCRIPT_FINISHED: 'finished' },
+    IpcChannels: { IP_BLOCK_RECOVERY_SCRIPT_STARTED: 'started', IP_BLOCK_RECOVERY_SCRIPT_FINISHED: 'finished' },
     console: { error() {} },
     // The cooldown must not keep the test process alive
     setTimeout: (callback, delay) => setTimeout(callback, delay).unref(),
   })
-  return { start, getRun, resets }
+  return { start, getRun, isRunning, resets }
 }
 
 for (const [outcome, execute] of [
@@ -167,20 +168,24 @@ for (const [outcome, execute] of [
   test(`forgets the previous IP address before a run with ${outcome} settles`, async () => {
     // The script may have switched the server behind an unchanged proxy URL
     let finishClear
-    const { start, getRun, resets } = loadRunStarter(execute, {
+    const { start, getRun, isRunning, resets } = loadRunStarter(execute, {
       clearYtDlpPlaybackCache: () => new Promise(resolve => { finishClear = resolve })
     })
     assert.equal(start('/scripts/recover.sh'), true)
     assert.equal(start('/scripts/recover.sh'), false, 'Only one run at a time')
+    // Windows hold off their connection and sync errors while it runs
+    assert.equal(resets[0], 'started')
+    assert.equal(isRunning(), true)
     let settled = false
     const run = getRun().catch(() => {}).finally(() => { settled = true })
     await new Promise(resolve => setImmediate(resolve))
-    assert.deepEqual(resets.toSorted(), ['attestation', 'connections'])
+    assert.deepEqual(resets.toSorted(), ['attestation', 'connections', 'started'])
     assert.equal(settled, false, 'The run waits for the stored sources to be cleared')
     finishClear()
     await run
     // Windows hear of it once the main process has reset its state
     assert.deepEqual(resets.slice(-2), ['yt-dlp cache', 'finished'])
+    assert.equal(isRunning(), false)
   })
 }
 
@@ -190,7 +195,7 @@ test('a failed reset neither fails the run nor skips the other resets', async ()
   })
   start('/scripts/recover.sh')
   assert.deepEqual(await getRun(), { exitCode: 0 })
-  assert.deepEqual(resets.toSorted(), ['attestation', 'finished', 'yt-dlp cache'])
+  assert.deepEqual(resets.toSorted(), ['attestation', 'finished', 'started', 'yt-dlp cache'])
 })
 
 test('imported, backed up and synced settings cannot choose programs to execute or yt-dlp arguments', () => {
