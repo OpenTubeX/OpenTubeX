@@ -264,7 +264,7 @@ export async function loadDeArrowBranding(videoId) {
     return false
   }
 
-  if (Array.isArray(data?.titles) && data.titles.length > 0 && (data.titles[0].locked || data.titles[0].votes >= 0)) {
+  if (Array.isArray(data?.titles) && typeof data.titles[0]?.title === 'string' && (data.titles[0].locked || data.titles[0].votes >= 0)) {
     // remove dearrow formatting markers https://github.com/ajayyy/DeArrow/blob/0da266485be902fe54259214c3cd7c942f2357c5/src/titles/titleFormatter.ts#L460
     cacheData.title = data.titles[0].title.replaceAll(/(^|\s)>(\S)/g, '$1$2').trim()
   }
