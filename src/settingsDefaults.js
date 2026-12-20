@@ -149,6 +149,10 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     disableChannelLinks: false,
     displayVideoPlayButton: false,
     ambientMode: false,
+    // How bright the ambient glow is, in percent; 50 is the standard glow and 100 doubles it
+    ambientModeStrength: 50,
+    // Lets the ambient glow fill the window behind the navigation and the cards around the player
+    expandedAmbientMode: false,
     musicVisualizer: true,
     showMusicModeToggle: false,
     enableVideoMetadataCache: false,

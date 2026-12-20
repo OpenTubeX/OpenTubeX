@@ -12,6 +12,8 @@ export const SYNC_SETTING_LABELS = {
   alwaysShowNavigationBar: 'Settings.General Settings.Navigation.Always Show Navigation Bar',
   alwaysShowScrollbars: 'Settings.Theme Settings.Always Show Scrollbars',
   ambientMode: 'Global.Ambient Mode',
+  ambientModeStrength: 'Settings.Player Settings.Ambient Mode Strength',
+  expandedAmbientMode: 'Settings.Player Settings.Expanded Ambient Mode',
   animationSpeed: 'Settings.Theme Settings.Animation Speed',
   autoLoadComments: 'Settings.General Settings.Auto Load Comments.Label',
   autoOpenChapters: 'Settings.Player Settings.Automatically Open Chapters',

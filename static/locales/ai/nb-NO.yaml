@@ -1060,6 +1060,8 @@ Settings:
       Dim Only: "Bare demp"
     Click Scrollbar Track to Scroll: "Rull ved å klikke på rullefeltet"
   Player Settings:
+    Expanded Ambient Mode: "Utvidet stemningsmodus"
+    Ambient Mode Strength: "Styrke på stemningsmodus"
     Navigation Keys Follow Focus: "Navigasjonstaster følger fokus"
     Video Volume Interval: "Volumtrinn"
     Rewind on Resume: "Spol tilbake ved gjenopptak"
@@ -3010,6 +3012,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Filbane til skriptet som skal kjøres når en IP-blokkering oppdages. OpenTubeX venter til det er ferdig og laster deretter inn videoen på nytt. Hvis reserveløsning er slått på, kjøres skriptet bare når også reserveløsningen mislykkes.
   Player Settings:
+    Expanded Ambient Mode: "Sprer gløden over hele vinduet og lar den skinne gjennom navigasjonen og kortene rundt spilleren."
     Navigation Keys Follow Focus: "Navigasjonstaster som piltastene styrer avspilleren til du klikker utenfor den, for eksempel i kommentarene. Deretter ruller de siden til du klikker på avspilleren igjen."
     Video Volume Interval: "Hvor mye volumet går opp eller ned hver gang du trykker på pil opp eller pil ned eller ruller for å endre det."
     Rewind on Resume: "Hopper så mange sekunder tilbake når du gjenopptar en video på pause, slik at du kan se de siste øyeblikkene igjen. Sett til 0 for å slå det av."

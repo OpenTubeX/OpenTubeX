@@ -1386,6 +1386,8 @@ Settings:
     Player Settings: Video-Player
     yt-dlp Streaming: yt-dlp-Streaming
     Music Visualizer: Musikvisualisierung
+    Expanded Ambient Mode: Erweiterte Kinobeleuchtung
+    Ambient Mode Strength: Stärke der Kinobeleuchtung
     Play Next Video: Empfohlene Videos automatisch abspielen
     Turn on Subtitles by Default: Untertitel standardmäßig einschalten
     Autoplay Videos: Videos automatisch starten
@@ -3845,6 +3847,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Wenn aktiviert und die Wiedergabegeschwindigkeit nicht 1x ist, zeigt der Player nach der normalen Zeitanzeige zusätzliche angepasste Zeitstempel in Klammern an.
     Hold to Speed Up: Halte den Player oder die Leertaste gedrückt, um die aktuelle Wiedergabegeschwindigkeit vorübergehend mit dem gewählten Wert zu multiplizieren.
     Ambient Mode: Lässt die Farben des Videos in den Bereich um den Player ausstrahlen.
+    Expanded Ambient Mode: Verteilt das Leuchten über das ganze Fenster und lässt es durch die Navigation und die Karten um den Player scheinen.
     Mono Audio: Spielt den linken und rechten Audiokanal auf beiden Ohren ab. Nutze dies, wenn der Ton eines Videos nur auf einer Seite deiner Kopfhörer zu hören ist.
     Normalize Loudness: Macht Videos leiser, die lauter als die meisten sind, damit die Lautstärke zwischen Videos nicht springt. Leise Videos behalten ihre Lautstärke. Funktioniert nur bei Videos, die mit der lokalen API geladen wurden.
     Auto Select Dubs: Wenn der Originalton eines Videos in einer Sprache ist, die du nicht verstehst, wird seine Synchronisation in einer Sprache abgespielt, die du verstehst, sofern es eine gibt. Du verstehst die App- und die Inhaltssprache sowie die Sprachen, die du unter „Übersetzung“ hinzugefügt hast. Du kannst im Player weiterhin eine andere Tonspur auswählen.

@@ -1060,6 +1060,8 @@ Settings:
       Dim Only: "暗くするだけ"
     Click Scrollbar Track to Scroll: "スクロールバーのクリックでスクロール"
   Player Settings:
+    Expanded Ambient Mode: "拡張アンビエントモード"
+    Ambient Mode Strength: "アンビエントモードの強さ"
     Navigation Keys Follow Focus: "ナビゲーションキーをフォーカスに追従させる"
     Video Volume Interval: "音量の変化幅"
     Rewind on Resume: "再開時に巻き戻す"
@@ -3005,6 +3007,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: IPブロックを検出したときに実行するスクリプトファイルのパスです。OpenTubeXは処理の完了を待ってから動画を再読み込みします。フォールバックが有効な場合は、フォールバックにも失敗したときだけ実行します。
   Player Settings:
+    Expanded Ambient Mode: "光をウィンドウ全体に広げ、ナビゲーションやプレーヤー周りのカードから透けて見えるようにします。"
     Navigation Keys Follow Focus: "矢印キーなどのナビゲーションキーは、プレーヤーの外（コメントなど）をクリックするまではプレーヤーを操作します。その後は、再びプレーヤーをクリックするまでページをスクロールします。"
     Video Volume Interval: "上下の矢印キーを押すか、スクロールして音量を変えるたびに音量が上下する量です。"
     Rewind on Resume: "一時停止した動画を再開するときに、この秒数だけ巻き戻して直前の場面をもう一度見られるようにします。0 にするとオフになります。"

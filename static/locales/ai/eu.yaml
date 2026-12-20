@@ -1060,6 +1060,8 @@ Settings:
       Dim Only: "Ilundu soilik"
     Click Scrollbar Track to Scroll: "Korritu korritze-barran klik eginez"
   Player Settings:
+    Expanded Ambient Mode: "Giro-modu hedatua"
+    Ambient Mode Strength: "Giro-moduaren indarra"
     Navigation Keys Follow Focus: "Nabigazio-teklek fokuari jarraitzen diote"
     Video Volume Interval: "Bolumen-urratsak"
     Rewind on Resume: "Atzera egin berrekitean"
@@ -3015,6 +3017,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: IP blokeoa hautematean exekutatuko den script-fitxategiaren bide-izena. OpenTubeX aplikazioak amaitu arte itxaroten du eta gero bideoa berriro kargatzen du. Ordezko motorra gaituta badago, hark ere huts egiten duenean soilik exekutatzen da.
   Player Settings:
+    Expanded Ambient Mode: "Distira leiho osoan zehar hedatzen du eta nabigazioaren eta erreproduzigailuaren inguruko txartelen artetik ikusten uzten du."
     Navigation Keys Follow Focus: "Nabigazio-teklek, geziek adibidez, erreproduzigailua kontrolatzen dute haren kanpoaldean klik egin arte, adibidez iruzkinetan. Ondoren, orria korritzen dute erreproduzigailuan berriro klik egin arte."
     Video Volume Interval: "Zenbat igotzen edo jaisten den bolumena gora edo behera gezi-tekla sakatzen duzun edo hura aldatzeko korritzen duzun bakoitzean."
     Rewind on Resume: "Pausatutako bideo bat berrekitean, segundo kopuru hori atzera egiten du azken uneak berriro ikus ditzazun. Ezarri 0 desaktibatzeko."

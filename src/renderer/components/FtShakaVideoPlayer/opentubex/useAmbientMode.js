@@ -1,5 +1,6 @@
 import { isAppHidden } from '../../../helpers/appVisibility.js'
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { ambientBackdropCanvas } from '../../../helpers/ambientBackdrop.js'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 const AMBIENT_FRAME_INTERVAL_MS = 100
 const AMBIENT_FRAME_BLEND_ALPHA = 0.14
@@ -8,16 +9,25 @@ const AMBIENT_FRAME_WIDTH = 80
 const AMBIENT_FRAME_HEIGHT = 45
 // The blurred glow reaches past its canvas.
 const AMBIENT_VISIBILITY_MARGIN = '64px'
+// The window's backdrop is blurred on its small canvas and scaled up, because a
+// blur filter across the whole window would be redrawn on every scroll frame.
+export const AMBIENT_BACKDROP_WIDTH = 48
+export const AMBIENT_BACKDROP_HEIGHT = 27
+const AMBIENT_BACKDROP_BLUR = 3
 
 /**
- * Renders low-resolution video frames for the ambient glow behind the player.
+ * Renders low-resolution video frames for the ambient glow behind the player,
+ * and for Expanded Ambient Mode's backdrop behind the whole window.
  * @param {object} options
- * @param {import('vue').ComputedRef<boolean>} options.enabled
+ * @param {import('vue').ComputedRef<boolean>} options.enabled whether the glow around the player shows
+ * @param {import('vue').ComputedRef<boolean>} options.backdropEnabled whether to draw the window's backdrop
  * @param {import('vue').Ref<boolean>} options.mirrored
  * @param {import('vue').Ref<number>} options.rotation clockwise, in degrees
  * @param {import('vue').Ref<HTMLVideoElement | null>} options.video
  */
-export function useAmbientMode({ enabled, mirrored, rotation, video }) {
+export function useAmbientMode({ enabled: glowEnabled, backdropEnabled, mirrored, rotation, video }) {
+  const enabled = computed(() => glowEnabled.value || backdropEnabled.value)
+
   /** @type {import('vue').Ref<HTMLCanvasElement | null>} */
   const ambientCanvas = ref(null)
   /** @type {import('vue').Ref<HTMLCanvasElement | null>} */
@@ -41,8 +51,9 @@ export function useAmbientMode({ enabled, mirrored, rotation, video }) {
   let visibilityKnown = false
 
   // A player scrolled off the page, or hidden in a background tab, draws no glow.
+  // The backdrop fills the window, so it is always on screen.
   function isOffScreen() {
-    return visibilityKnown && visibleCanvases.size === 0
+    return !backdropEnabled.value && visibilityKnown && visibleCanvases.size === 0
   }
 
   function drawAmbientFrame() {
@@ -95,13 +106,16 @@ export function useAmbientMode({ enabled, mirrored, rotation, video }) {
       lastVideoTime = videoElement.currentTime
       blendTicksRemaining = wasInitialized ? Math.max(0, blendTicksRemaining - 1) : 0
 
-      for (const mirrorCanvas of [ambientLayoutCanvas.value, ambientFullscreenCanvas.value]) {
-        const mirrorContext = mirrorCanvas?.getContext('2d')
-        if (mirrorCanvas && mirrorContext) {
-          mirrorContext.clearRect(0, 0, mirrorCanvas.width, mirrorCanvas.height)
-          mirrorContext.drawImage(canvas, 0, 0, mirrorCanvas.width, mirrorCanvas.height)
+      if (glowEnabled.value) {
+        for (const mirrorCanvas of [ambientLayoutCanvas.value, ambientFullscreenCanvas.value]) {
+          const mirrorContext = mirrorCanvas?.getContext('2d')
+          if (mirrorCanvas && mirrorContext) {
+            mirrorContext.clearRect(0, 0, mirrorCanvas.width, mirrorCanvas.height)
+            mirrorContext.drawImage(canvas, 0, 0, mirrorCanvas.width, mirrorCanvas.height)
+          }
         }
       }
+      if (backdropEnabled.value) drawBackdrop(canvas)
     } catch (error) {
       if (!hasLoggedRenderError) {
         console.warn('Unable to render ambient mode frame', error)
@@ -178,6 +192,42 @@ export function useAmbientMode({ enabled, mirrored, rotation, video }) {
       stopAmbientFrames()
     }
   })
+
+  // The backdrop may still show a frame of another video, so replace it at
+  // once, even while paused.
+  watch(backdropEnabled, (isEnabled) => {
+    if (!isEnabled) return
+    clearBackdrop()
+    lastVideoTime = -1
+    drawAmbientFrame()
+  })
+
+  // While the glow is hidden, the backdrop keeps the frames coming, which the
+  // glow's own canvases miss, so they need the current one when it shows again.
+  watch(glowEnabled, (isEnabled) => {
+    if (!isEnabled || !backdropEnabled.value) return
+    lastVideoTime = -1
+    drawAmbientFrame()
+  })
+
+  /** @param {HTMLCanvasElement} canvas */
+  function drawBackdrop(canvas) {
+    const backdrop = ambientBackdropCanvas.value
+    const context = backdrop?.getContext('2d')
+    if (!backdrop || !context) return
+    context.clearRect(0, 0, backdrop.width, backdrop.height)
+    // Browsers without canvas filters, such as older Safari versions, only scale the frame down.
+    context.filter = `blur(${AMBIENT_BACKDROP_BLUR}px) saturate(1.05)`
+    // Reach past the edges, where the blur would otherwise fade out.
+    const overscan = AMBIENT_BACKDROP_BLUR * 2
+    context.drawImage(canvas, -overscan, -overscan, backdrop.width + 2 * overscan, backdrop.height + 2 * overscan)
+    context.filter = 'none'
+  }
+
+  function clearBackdrop() {
+    const backdrop = ambientBackdropCanvas.value
+    backdrop?.getContext('2d')?.clearRect(0, 0, backdrop.width, backdrop.height)
+  }
 
   // Redraw at once, even while paused, instead of blending in the flip or turn.
   watch([mirrored, rotation], () => {

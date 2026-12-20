@@ -1060,6 +1060,8 @@ Settings:
       Dim Only: "Chỉ làm tối"
     Click Scrollbar Track to Scroll: "Cuộn bằng cách nhấp vào thanh cuộn"
   Player Settings:
+    Expanded Ambient Mode: "Chế độ ánh sáng nền mở rộng"
+    Ambient Mode Strength: "Cường độ ánh sáng nền"
     Navigation Keys Follow Focus: "Phím điều hướng theo tiêu điểm"
     Video Volume Interval: "Bước âm lượng"
     Rewind on Resume: "Tua lại khi tiếp tục"
@@ -3022,6 +3024,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Đường dẫn tệp tập lệnh sẽ chạy khi phát hiện bị chặn IP. OpenTubeX chờ tập lệnh chạy xong rồi tải lại video. Nếu bật phương án dự phòng, tập lệnh chỉ chạy khi phương án đó cũng thất bại.
   Player Settings:
+    Expanded Ambient Mode: "Lan tỏa ánh sáng ra toàn bộ cửa sổ và để nó hiện qua thanh điều hướng cùng các thẻ quanh trình phát."
     Navigation Keys Follow Focus: "Các phím điều hướng, như phím mũi tên, điều khiển trình phát cho đến khi bạn nhấp ra ngoài nó, chẳng hạn vào phần bình luận. Sau đó chúng cuộn trang cho đến khi bạn nhấp lại vào trình phát."
     Video Volume Interval: "Mức âm lượng tăng hoặc giảm mỗi lần bạn nhấn phím mũi tên lên hoặc xuống hoặc cuộn để thay đổi."
     Rewind on Resume: "Lùi lại số giây này khi bạn tiếp tục một video đang tạm dừng, để bạn có thể xem lại những khoảnh khắc cuối. Đặt thành 0 để tắt."

@@ -976,6 +976,8 @@ Settings:
       Dim Only: "Ainult tumenda"
     Click Scrollbar Track to Scroll: "Keri kerimisribal klõpsates"
   Player Settings:
+    Expanded Ambient Mode: "Laiendatud ümbrusrežiim"
+    Ambient Mode Strength: "Ümbrusrežiimi tugevus"
     Navigation Keys Follow Focus: "Navigeerimisklahvid järgivad fookust"
     Video Volume Interval: "Helitugevuse sammud"
     Rewind on Resume: "Keri jätkamisel tagasi"
@@ -2923,6 +2925,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Skriptifaili asukoht, mida kasutatakse IP-blokeeringu tuvastamisel. OpenTubeX ootab skripti lõppemist ja laadib seejärel video uuesti. Kui varumeetod on lubatud, käivitatakse skript ainult siis, kui ka varumeetod nurjub.
   Player Settings:
+    Expanded Ambient Mode: "Laotab kuma üle kogu akna ja laseb sel paista läbi navigeerimise ja pleieri ümber olevate kaartide."
     Navigation Keys Follow Focus: "Navigeerimisklahvid, näiteks nooleklahvid, juhivad mängijat, kuni klõpsad sellest väljapoole, näiteks kommentaarides. Seejärel kerivad need lehte, kuni klõpsad uuesti mängijal."
     Video Volume Interval: "Kui palju helitugevus tõuseb või langeb iga kord, kui vajutad üles- või allanooleklahvi või kerid selle muutmiseks."
     Rewind on Resume: "Hüppab peatatud video jätkamisel nii mitu sekundit tagasi, et saaksid viimaseid hetki uuesti näha. Väljalülitamiseks määra 0."

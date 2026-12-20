@@ -200,6 +200,7 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
   ['useDeArrowTitles', 'Settings.SponsorBlock Settings.UseDeArrowTitles', 'add-ons', ['fas', 'pen']],
   ['useDeArrowThumbnails', 'Settings.SponsorBlock Settings.UseDeArrowThumbnails', 'add-ons', ['fas', 'photo-film']],
   ['ambientMode', 'Global.Ambient Mode', 'appearance', ['fas', 'palette']],
+  ['expandedAmbientMode', 'Settings.Player Settings.Expanded Ambient Mode', 'appearance', ['fas', 'expand'], { disabledWhen: settings => !settings.ambientMode }],
   ['hideLiveChat', 'Settings.Distraction Free Settings.Hide Live Chat', 'content', ['fas', 'comment']],
   ['hideLiveChatReplay', 'Settings.Distraction Free Settings.Hide Live Chat Replay', 'content', ['fas', 'comment']],
   ['hideWatchedSubs', 'Settings.Distraction Free Settings.Hide Videos on Watch', 'content', ['fas', 'eye-slash']],

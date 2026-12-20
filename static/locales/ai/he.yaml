@@ -1065,6 +1065,8 @@ Settings:
       Dim Only: "הכהיה בלבד"
     Click Scrollbar Track to Scroll: "גלילה בלחיצה על פס הגלילה"
   Player Settings:
+    Expanded Ambient Mode: "מצב אווירה מורחב"
+    Ambient Mode Strength: "עוצמת מצב האווירה"
     Navigation Keys Follow Focus: "מקשי הניווט עוקבים אחר המיקוד"
     Video Volume Interval: "צעדי עוצמת שמע"
     Rewind on Resume: "הרצה לאחור בעת המשך"
@@ -3064,6 +3066,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: נתיב לקובץ סקריפט שיופעל כשמזוהה חסימה של כתובת IP. OpenTubeX ממתין לסיום הסקריפט ואז טוען מחדש את הסרטון. אם החלופה מופעלת, הסקריפט יופעל רק אם גם החלופה נכשלת.
   Player Settings:
+    Expanded Ambient Mode: "פורש את הזוהר על פני כל החלון ומאפשר לו להיראות דרך הניווט והכרטיסים שסביב הנגן."
     Navigation Keys Follow Focus: "מקשי הניווט, כמו מקשי החיצים, שולטים בנגן עד שלוחצים מחוץ לו, למשל בתגובות. לאחר מכן הם גוללים את הדף עד שלוחצים שוב על הנגן."
     Video Volume Interval: "בכמה עוצמת השמע עולה או יורדת בכל פעם שלוחצים על מקש החץ למעלה או למטה או גוללים כדי לשנות אותה."
     Rewind on Resume: "חוזר אחורה במספר שניות זה כשממשיכים סרטון מושהה, כדי שתוכלו לראות שוב את הרגעים האחרונים. הגדירו ל־0 כדי לכבות."

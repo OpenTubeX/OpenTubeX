@@ -25,6 +25,7 @@
     }, `tabBar-${tabBarPosition}`]"
     :style="appStyle"
   >
+    <AmbientBackdrop />
     <TabBar
       v-if="isElectron && !tvLayout"
       :inert="isAnyPromptOpen"
@@ -397,6 +398,7 @@ import { routerKey, useRoute, useRouter } from 'vue-router'
 import FtFlexBox from './components/ft-flex-box/ft-flex-box.vue'
 import TopNav from './components/TopNav/TopNav.vue'
 import SideNav from './components/SideNav/SideNav.vue'
+import AmbientBackdrop from './components/AmbientBackdrop/AmbientBackdrop.vue'
 import { multipleTabsActionConfirmationKey } from './tabs/multipleTabsActionConfirmation'
 import TabContent from './components/TabContent/TabContent.vue'
 import { handleRestoredAndroidAppData } from './helpers/androidStorage'

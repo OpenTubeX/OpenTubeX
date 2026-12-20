@@ -1065,6 +1065,8 @@ Settings:
       Dim Only: "Alleen dimmen"
     Click Scrollbar Track to Scroll: "Scrollen door op de schuifbalk te klikken"
   Player Settings:
+    Expanded Ambient Mode: "Uitgebreide sfeermodus"
+    Ambient Mode Strength: "Sterkte van sfeermodus"
     Navigation Keys Follow Focus: "Navigatietoetsen volgen de focus"
     Video Volume Interval: "Volumestappen"
     Rewind on Resume: "Terugspoelen bij hervatten"
@@ -3073,6 +3075,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Pad naar het scriptbestand dat wordt uitgevoerd wanneer een IP-blokkade wordt gedetecteerd. OpenTubeX wacht tot het klaar is en laadt daarna de video opnieuw. Als terugvallen is ingeschakeld, wordt het alleen uitgevoerd wanneer ook dat mislukt.
   Player Settings:
+    Expanded Ambient Mode: "Verspreidt de gloed over het hele venster en laat die door de navigatie en de kaarten rond de speler heen schijnen."
     Navigation Keys Follow Focus: "Navigatietoetsen, zoals de pijltjestoetsen, bedienen de speler totdat je erbuiten klikt, bijvoorbeeld in de reacties. Daarna scrollen ze de pagina totdat je weer op de speler klikt."
     Video Volume Interval: "Hoeveel het volume omhoog of omlaag gaat elke keer dat je op de pijl-omhoog- of pijl-omlaagtoets drukt of scrolt om het te wijzigen."
     Rewind on Resume: "Springt dit aantal seconden terug wanneer je een gepauzeerde video hervat, zodat je de laatste momenten opnieuw kunt zien. Stel in op 0 om dit uit te schakelen."

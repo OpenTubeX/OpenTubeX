@@ -811,7 +811,7 @@
 
 .ftVideoPlayer.fullWindow .ambientFullscreenCanvas,
 .ftVideoPlayer:fullscreen:is(.fullscreenAmbientBarsVisible, .fullscreenDockLayoutOpen, .fullscreenMetadataOpen, .fullscreenTranscriptOpen, .fullscreenSponsorBlockOpen, .fullscreenLiveChatOpen, .fullscreenCommentsOpen, .fullscreenPlaylistOpen, .fullscreenQueueOpen, .fullscreenRecommendationsOpen, .chaptersOverlayOpen) .ambientFullscreenCanvas {
-  opacity: 0.42;
+  opacity: calc(0.42 * var(--ambient-strength, 1));
 }
 
 .ftVideoPlayer:is(:fullscreen, .fullWindow) :deep(.shaka-controls-container) {

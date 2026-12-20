@@ -1273,6 +1273,8 @@ Settings:
       Dim Only: "Slegs verdonker"
     Click Scrollbar Track to Scroll: "Klik op skuifbalk om te blaai"
   Player Settings:
+    Expanded Ambient Mode: "Uitgebreide omgewingsmodus"
+    Ambient Mode Strength: "Sterkte van omgewingsmodus"
     Navigation Keys Follow Focus: "Navigasiesleutels volg die fokus"
     Video Volume Interval: "Volumestappe"
     Rewind on Resume: "Spoel terug wanneer hervat word"
@@ -3310,6 +3312,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Pad na skriplêer wat uitgevoer word wanneer ’n IP-blokkering bespeur word. OpenTubeX wag totdat dit klaar is en herlaai dan die video. As terugval geaktiveer is, loop dit slegs wanneer terugval ook misluk.
   Player Settings:
+    Expanded Ambient Mode: "Versprei die gloed oor die hele venster en laat dit deur die navigasie en die kaarte rondom die speler skyn."
     Navigation Keys Follow Focus: "Navigasiesleutels, soos die pyltjiesleutels, beheer die speler totdat jy buite dit klik, byvoorbeeld in die kommentaar. Dan blaai hulle die bladsy totdat jy weer op die speler klik."
     Video Volume Interval: "Hoeveel die volume op of af gaan elke keer as jy die pyltjie-op- of pyltjie-af-sleutel druk of blaai om dit te verander."
     Rewind on Resume: "Spring soveel sekondes terug wanneer jy ’n gepouseerde video hervat, sodat jy die laaste oomblikke weer kan sien. Stel op 0 om dit af te skakel."

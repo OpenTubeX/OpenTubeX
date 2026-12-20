@@ -1013,6 +1013,8 @@ Settings:
       Dim Only: "Apenas escurecer"
     Click Scrollbar Track to Scroll: "Rolar ao clicar na barra de rolagem"
   Player Settings:
+    Expanded Ambient Mode: "Modo ambiente expandido"
+    Ambient Mode Strength: "Intensidade do modo ambiente"
     Navigation Keys Follow Focus: "As teclas de navegação seguem o foco"
     Video Volume Interval: "Passos de volume"
     Rewind on Resume: "Voltar ao retomar"
@@ -2959,6 +2961,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Caminho do arquivo de script executando quando é detectado um bloqueio de IP. O OpenTubeX aguarda que termine e depois recarrega o vídeo. Se o método alternativo estiver ativado, o script só é executado quando esse método também falha.
   Player Settings:
+    Expanded Ambient Mode: "Espalha o brilho por toda a janela e deixa que ele apareça através da navegação e dos cartões ao redor do reprodutor."
     Navigation Keys Follow Focus: "As teclas de navegação, como as setas, controlam o player até você clicar fora dele, por exemplo nos comentários. Depois, elas rolam a página até você clicar no player novamente."
     Video Volume Interval: "Quanto o volume aumenta ou diminui cada vez que você pressiona a tecla de seta para cima ou para baixo ou rola para alterá-lo."
     Rewind on Resume: "Volta esta quantidade de segundos ao retomar um vídeo pausado, para que você possa ver os últimos momentos novamente. Defina como 0 para desativar."

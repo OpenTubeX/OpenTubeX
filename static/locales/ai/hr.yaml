@@ -1062,6 +1062,8 @@ Settings:
       Dim Only: "Samo zatamni"
     Click Scrollbar Track to Scroll: "Pomicanje klikom na traku za pomicanje"
   Player Settings:
+    Expanded Ambient Mode: "Prošireni ambijentalni način rada"
+    Ambient Mode Strength: "Jačina ambijentalnog načina rada"
     Navigation Keys Follow Focus: "Navigacijske tipke prate fokus"
     Video Volume Interval: "Koraci glasnoće"
     Rewind on Resume: "Premotaj unatrag pri nastavku"
@@ -3039,6 +3041,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Putanja datoteke skripte koja se pokreće kada se otkrije blokada IP adrese. OpenTubeX čeka da završi, a zatim ponovno učitava videozapis. Ako je pričuvna metoda omogućena, skripta se pokreće samo ako ni pričuvna metoda ne uspije.
   Player Settings:
+    Expanded Ambient Mode: "Širi sjaj po cijelom prozoru i pušta ga da se probija kroz navigaciju i kartice oko reproduktora."
     Navigation Keys Follow Focus: "Navigacijske tipke, poput strelica, upravljaju playerom dok ne kliknete izvan njega, na primjer u komentarima. Zatim pomiču stranicu dok ponovno ne kliknete na player."
     Video Volume Interval: "Koliko se glasnoća povećava ili smanjuje svaki put kad pritisnete tipku sa strelicom gore ili dolje ili se pomičete da biste je promijenili."
     Rewind on Resume: "Vraća se toliko sekundi unatrag kad nastavite pauzirani videozapis, kako biste ponovno vidjeli posljednje trenutke. Postavite na 0 za isključivanje."

@@ -1060,6 +1060,8 @@ Settings:
       Dim Only: "Doar întunecare"
     Click Scrollbar Track to Scroll: "Derulare prin clic pe bara de derulare"
   Player Settings:
+    Expanded Ambient Mode: "Mod ambiental extins"
+    Ambient Mode Strength: "Intensitatea modului ambiental"
     Navigation Keys Follow Focus: "Tastele de navigare urmează focalizarea"
     Video Volume Interval: "Pașii volumului"
     Rewind on Resume: "Derulează înapoi la reluare"
@@ -3011,6 +3013,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Calea fișierului script care se rulează când este detectată blocarea IP-ului. OpenTubeX așteaptă finalizarea acestuia, apoi reîncarcă videoclipul. Dacă este activată sursa de rezervă, scriptul rulează numai când și aceasta eșuează.
   Player Settings:
+    Expanded Ambient Mode: "Extinde strălucirea pe toată fereastra și o lasă să se vadă prin navigare și prin cardurile din jurul playerului."
     Navigation Keys Follow Focus: "Tastele de navigare, cum ar fi săgețile, controlează playerul până când faceți clic în afara lui, de exemplu în comentarii. Apoi derulează pagina până când faceți din nou clic pe player."
     Video Volume Interval: "Cât crește sau scade volumul de fiecare dată când apeși tasta săgeată sus sau jos ori derulezi pentru a-l schimba."
     Rewind on Resume: "Sare înapoi cu atâtea secunde când reiei un videoclip pus pe pauză, ca să poți revedea ultimele momente. Setează la 0 pentru a dezactiva."

@@ -1029,6 +1029,8 @@ Settings:
       Dim Only: "Dim only"
     Click Scrollbar Track to Scroll: "Click scrollbar track to scroll"
   Player Settings:
+    Expanded Ambient Mode: "Expanded Ambient Mode"
+    Ambient Mode Strength: "Ambient Mode strength"
     Navigation Keys Follow Focus: "Navigation keys follow focus"
     Video Volume Interval: "Volume steps"
     Rewind on Resume: "Rewind on resume"
@@ -2880,6 +2882,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Script file path to run when an IP block is detected. OpenTubeX waits for it to finish, then reloads the video. If fallback is enabled, it runs only when fallback also fails.
   Player Settings:
+    Expanded Ambient Mode: "Spreads the glow across the whole window and lets it show through the navigation and the cards around the player."
     Navigation Keys Follow Focus: "Navigation keys, such as the arrow keys, control the player until you click outside it, for example in the comments. Then they scroll the page until you click the player again."
     Video Volume Interval: "How much the volume goes up or down each time you press the Up or Down Arrow key or scroll to change it."
     Rewind on Resume: "Jumps back this many seconds when you resume a paused video, so you can catch the last moments again. Set to 0 to turn it off."

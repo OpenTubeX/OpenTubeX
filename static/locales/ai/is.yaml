@@ -1060,6 +1060,8 @@ Settings:
       Dim Only: "Aðeins dekkja"
     Click Scrollbar Track to Scroll: "Fletta með því að smella á skrunstiku"
   Player Settings:
+    Expanded Ambient Mode: "Útvíkkuð umhverfislýsing"
+    Ambient Mode Strength: "Styrkur umhverfislýsingar"
     Navigation Keys Follow Focus: "Leiðsagnarlyklar fylgja fókus"
     Video Volume Interval: "Hljóðstyrksþrep"
     Rewind on Resume: "Spóla til baka þegar haldið er áfram"
@@ -3021,6 +3023,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Slóð að skriftuskrá sem keyra skal þegar vart verður við að IP-tölu hafi verið lokað. OpenTubeX bíður eftir að keyrslu ljúki og endurhleður síðan myndbandinu. Ef varaleið er virk er skriftan aðeins keyrð þegar varaleiðin bregst einnig.
   Player Settings:
+    Expanded Ambient Mode: "Dreifir bjarmanum yfir allan gluggann og lætur hann skína í gegnum leiðsögnina og spjöldin umhverfis spilarann."
     Navigation Keys Follow Focus: "Leiðsagnarlyklar, eins og örvalyklarnir, stjórna spilaranum þar til þú smellir utan hans, til dæmis í athugasemdunum. Þá fletta þeir síðunni þar til þú smellir aftur á spilarann."
     Video Volume Interval: "Hversu mikið hljóðstyrkurinn hækkar eða lækkar í hvert skipti sem þú ýtir á upp- eða niðurörvarlykilinn eða flettir til að breyta honum."
     Rewind on Resume: "Fer svona margar sekúndur til baka þegar þú heldur áfram með myndskeið í bið, svo þú sjáir síðustu augnablikin aftur. Stilltu á 0 til að slökkva á þessu."
