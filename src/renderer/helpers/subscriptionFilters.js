@@ -1,5 +1,8 @@
 import store from '../store/index'
+import { toRaw } from 'vue'
+
 import { isOnAiSlopList } from './aiSlopList'
+import { isExternalMediaWatched } from './externalMediaHistory'
 import { isRssUpcomingPremiereCandidate } from './premiere'
 import {
   getSubscriptionVideoSortTimestamp,
@@ -120,6 +123,44 @@ export function isVideoHiddenByPreferences(video, {
     }
   }
   return false
+}
+
+/**
+ * Applies the filters of YouTube's subscription feeds to the items of followed
+ * channels of other platforms and of RSS feeds: hiding live and upcoming
+ * streams, forbidden text, watched items, and all but the newest items of each
+ * channel. Like YouTube's, these feeds ignore the hidden channels.
+ * @template {{ title?: string, author?: string, url: string, isLive?: boolean, isUpcoming?: boolean }} T
+ * @param {T[]} items newest first, so the newest items of each channel stay
+ * @param {Record<string, any>} getters the store getters
+ * @param {(item: T) => string} channelKey identifies the channel of an item
+ * @returns {T[]}
+ */
+export function filterFollowedFeedItems(items, getters, channelKey) {
+  const hideLiveStreams = getters.getHideLiveStreams === true
+  const forbiddenTitles = getters.getForbiddenTitlesToRemove
+  const hideWatched = getters.getHideWatchedSubs === true
+  const limit = getters.getOnlyShowLatestFromChannel ? getters.getOnlyShowLatestFromChannelNumber : null
+  if (!hideLiveStreams && forbiddenTitles.length === 0 && !hideWatched && limit === null) return items
+
+  if (hideWatched) getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
+  const historyCache = hideWatched ? toRaw(getters.getHistoryCacheById) : null
+  const preferences = { forbiddenTitles }
+  /** @type {Map<string, number>} */
+  const counts = new Map()
+  return items.filter(item => {
+    if (hideLiveStreams && (item.isLive || item.isUpcoming)) return false
+    if (forbiddenTitles.length > 0 && isVideoHiddenByPreferences(item, preferences)) return false
+    // Every broadcast of a channel shares its address, so live streams are never watched
+    if (hideWatched && !item.isLive && isExternalMediaWatched(item.url, historyCache)) return false
+    if (limit !== null) {
+      const key = channelKey(item)
+      const count = counts.get(key) ?? 0
+      if (count >= limit) return false
+      counts.set(key, count + 1)
+    }
+    return true
+  })
 }
 
 /**

@@ -2,8 +2,13 @@
   <main class="externalMedia">
     <!-- One layout for the loading, failed and loaded media, so the sidebar's
          panels stay as they are while the next entry of a playlist loads. -->
+    <!-- Like on the watch page, parental control keeps media for adults from showing -->
+    <FtAgeRestricted
+      v-if="ageRestricted && !showsMediaState"
+      class="externalMediaAgeRestricted"
+    />
     <div
-      v-if="showsMediaState || info"
+      v-else-if="showsMediaState || info"
       ref="videoLayout"
       class="videoLayout"
       :class="{ ambientModeActive: ambientModeActive && !showsMediaState, useTheatreMode, noSidebar }"
@@ -354,7 +359,7 @@
             <div class="externalMediaCreator">
               <!-- Like the watch page: the avatar beside the name and the follow button -->
               <div
-                v-if="creatorName || creatorChannel"
+                v-if="(creatorName || creatorChannel) && !hideUploader"
                 class="externalMediaCreatorIdentity"
               >
                 <!-- Channels of the platforms the user uses open in the app. The name is the link's tab stop,
@@ -399,12 +404,14 @@
                     class="externalMediaLiveWith"
                   >
                     <span class="externalMediaLiveWithLabel">{{ t('Video.Stream Together.Live With') }}</span>
-                    <button
+                    <component
+                      :is="enableChannelLinks ? 'button' : 'span'"
                       v-for="collaborator in streamCollaborators"
                       :key="collaborator.id"
-                      type="button"
+                      :type="enableChannelLinks ? 'button' : null"
                       class="externalMediaLiveWithChannel"
-                      @click="openStreamCollaborator(collaborator, $event)"
+                      :class="{ unlinked: !enableChannelLinks }"
+                      @click="enableChannelLinks && openStreamCollaborator(collaborator, $event)"
                     >
                       <FtRetryImage
                         :fallback-icon="['fas', 'circle-user']"
@@ -413,10 +420,10 @@
                         alt=""
                       />
                       <bdi>{{ collaborator.name }}</bdi>
-                    </button>
+                    </component>
                   </p>
                   <PlatformFollowButton
-                    v-if="followableCreatorChannel"
+                    v-if="followableCreatorChannel && !hideUnsubscribeButton"
                     :platform="followableCreatorChannel.platform"
                     :channel-id="followableCreatorChannel.id"
                   />
@@ -481,6 +488,7 @@
                     v-if="!hideSharingActions"
                     id=""
                     :external-url="mediaUrl"
+                    :get-timestamp="source?.isLive ? null : getCurrentTime"
                     theme="base-no-default"
                   />
                   <FtIconButton
@@ -733,6 +741,7 @@ import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtRetryImage from '../../components/FtRetryImage.vue'
 import FtStreamTogetherPopover from '../../components/FtStreamTogetherPopover/FtStreamTogetherPopover.vue'
 import FtShareButton from '../../components/FtShareButton/FtShareButton.vue'
+import FtAgeRestricted from '../../components/FtAgeRestricted/FtAgeRestricted.vue'
 import FtShakaVideoPlayer from '../../components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue'
 import WatchVideoDescription from '../../components/WatchVideoDescription/WatchVideoDescription.vue'
 import PhoneDescriptionButton from '../../components/PhoneDescriptionButton/PhoneDescriptionButton.vue'
@@ -803,7 +812,7 @@ import { useTwitchLiveInfo } from '../../composables/useTwitchLiveInfo'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 import { downloadedFileMimeType, downloadFileTitle, findExternalMediaDownload, isSectionDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
-import { holdEpisode } from '../../helpers/listenedEpisodeDownloads'
+import { holdMedia } from '../../helpers/watchedDownloads'
 import { mapExternalPlaybackMetadata } from '../../../ytDlpMetadata'
 import { withTabTitle } from '../../helpers/tabTitles'
 import { openButtonMenu } from '../../helpers/buttonMenu'
@@ -871,11 +880,11 @@ const mediaUrl = ref('')
 /** Media whose downloaded file failed to play, which streams until it opens again */
 let streamedUrl = null
 /**
- * The hold on the episode the page shows, which keeps the episode cleanup from
- * deleting its download until the page leaves it, also while it streams
- * @type {(import('../../helpers/listenedEpisodeDownloads').EpisodeHold & { historyId: string }) | null}
+ * The hold on the media the page shows, which keeps the cleanup of watched
+ * downloads from deleting its download until the page leaves it, also while it streams
+ * @type {(import('../../helpers/watchedDownloads').MediaHold & { historyId: string }) | null}
  */
-let episodeHold = null
+let mediaHold = null
 /** How long media waits for the download records before it streams */
 const DOWNLOAD_RECORDS_WAIT_MS = 5000
 /** @type {AbortController | null} */
@@ -1386,6 +1395,8 @@ function safeWebUrl(value) {
 }
 const thumbnail = computed(() => safeWebUrl(info.value?.thumbnail))
 const metadata = computed(() => info.value?.externalMetadata ?? {})
+/** Whether parental control hides the media, which its site says is for adults */
+const ageRestricted = computed(() => store.getters.getShowFamilyFriendlyOnly && metadata.value.ageLimit > 0)
 /**
  * The chapters of a podcast episode that its feed links to, which load after
  * the media. Chapters of the media itself win.
@@ -1439,9 +1450,18 @@ const creatorFeedLinkAttributes = computed(() => {
   const feedUrl = findMediaFileFeedUrl(mediaUrl.value)
   return feedUrl ? getRssFeedLinkAttributes(feedUrl) : null
 })
-const creatorLinkTag = computed(() => followableCreatorChannel.value || creatorFeedLinkAttributes.value ? 'router-link' : creatorUrl.value ? 'a' : 'span')
+// Like on the watch page, the settings can hide the creator and their follow
+// button, and turn their links into text
+const hideUploader = computed(() => store.getters.getHideUploader)
+const hideUnsubscribeButton = computed(() => store.getters.getHideUnsubscribeButton)
+const enableChannelLinks = computed(() => !store.getters.getDisableChannelLinks)
+const creatorLinkTag = computed(() => {
+  if (!enableChannelLinks.value) return 'span'
+  return followableCreatorChannel.value || creatorFeedLinkAttributes.value ? 'router-link' : creatorUrl.value ? 'a' : 'span'
+})
 // A fallthrough href, even an undefined one, would replace the router link's own
 const creatorLinkAttributes = computed(() => {
+  if (!enableChannelLinks.value) return {}
   const channel = followableCreatorChannel.value
   if (channel) return { to: getPlatformChannelRoute(channel.platform, channel.id), 'data-tab-title': creatorName.value || null }
   if (creatorFeedLinkAttributes.value) return creatorFeedLinkAttributes.value
@@ -2575,10 +2595,10 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   for (const panel of ['liveChat', 'transcript']) Object.assign(fullscreenDocks[panel], { open: false, target: null })
   setTabTitle(hostname.value || 'Watch', { placeholder: true })
 
-  // Reloads of the episode, such as when its file fails and it streams, keep it held
-  if (episodeHold?.historyId !== historyId.value) {
-    episodeHold?.release()
-    episodeHold = historyId.value === null ? null : Object.assign(holdEpisode(historyId.value), { historyId: historyId.value })
+  // Reloads of the media, such as when its file fails and it streams, keep it held
+  if (mediaHold?.historyId !== historyId.value) {
+    mediaHold?.release()
+    mediaHold = historyId.value === null ? null : holdMedia(historyId.value)
   }
   if (!isExternalMediaUrl(url)) {
     errorMessage.value = t('Video.Invalid Media URL')
@@ -2601,9 +2621,9 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     await downloadRecordsLoaded()
     if (generation !== loadGeneration) return
     // The cleanup may be removing the file, so it streams instead
-    await episodeHold?.ready
+    await mediaHold?.ready
     if (generation !== loadGeneration) return
-    const downloaded = episodeHold?.held !== false ? getDownloadedPlayback(url) : null
+    const downloaded = mediaHold?.held !== false ? getDownloadedPlayback(url) : null
     const result = downloaded ?? await getExternalYtDlpPlaybackSource(url, useCookies, {
       cacheKey: buildYtDlpPlaybackCacheKey(store.getters),
       persist: !isIncognitoTab.value,
@@ -2621,6 +2641,11 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
       info.value = fileInfo.title ? fileInfo : { ...fileInfo, title: downloadTitle }
     } else {
       info.value = withMediaFileMetadataFor(url, result.info)
+    }
+    if (ageRestricted.value) {
+      releaseTwitchVodRegistration(result.source)
+      setTabTitle(info.value.title || hostname.value)
+      return
     }
     loadFeedChapters(url, generation)
     applyChannelPreferences()
@@ -2662,6 +2687,10 @@ watch([() => route.query.url, () => route.query.downloadId, () => route.query.do
   streamedUrl = null
   loadMedia(url)
 }, { immediate: true })
+// Media that parental control kept from loading loads once it allows it
+watch(ageRestricted, (restricted, wasRestricted) => {
+  if (wasRestricted && !restricted && !loading.value && source.value === null) loadMedia(route.query.url)
+})
 // A timestamp link for the loaded media seeks instead of reloading it. While
 // it loads, the start position reads the link once extraction finishes, and
 // afterwards the player applies it once it has loaded.
@@ -2692,7 +2721,7 @@ onBeforeUnmount(() => {
   tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', {})
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
-  episodeHold?.release()
+  mediaHold?.release()
   feedChaptersController?.abort()
   layoutAnimator.cancel()
   loadGeneration++

@@ -1257,6 +1257,7 @@ Settings:
       On Unmetered Networks: Mahupiiranguta võrkudes
       While Charging: Laadimise ajal
     Remove Listened Episodes: Eemalda episoodide allalaadimised pärast kuulamist
+    Remove Watched Videos: Eemalda videote allalaadimised pärast vaatamist
   Thumbnail Saving:
     Thumbnail Saving: Pisipildid
     Enable: Luba pisipiltide salvestamine
@@ -2965,6 +2966,8 @@ Tooltips:
     Bandwidth Limit: Piirab järjekorra kogu edastuskiirust, jagades selle piirangu samaaegsete tööde vahel. Piirangu eemaldamiseks sisesta 0.
     Remove Listened Episodes: Kustutab RSS- või taskuhäälingu episoodi allalaadimise, kui see loetakse vaadatuks, st kui jõuad vaatamise lävendini või märgid selle vaadatuks. Esitatav episood kustutatakse, kui sellest lahkud. Muud allalaadimised jäävad alles.
     Remove Listened Episodes To Trash: Teisaldab RSS- või taskuhäälingu episoodi allalaadimise prügikasti, kui see loetakse vaadatuks, st kui jõuad vaatamise lävendini või märgid selle vaadatuks. Esitatav episood teisaldatakse, kui sellest lahkud. Muud allalaadimised jäävad alles.
+    Remove Watched Videos: Kustutab video või muu saidi loo või voo allalaadimise, kui see loetakse vaadatuks, st kui jõuad vaatamise lävendini või märgid selle vaadatuks. Esitatav video kustutatakse, kui sellest lahkud. Esitusloendite allalaadimised, videote osad ja RSS-episoodid jäävad alles.
+    Remove Watched Videos To Trash: Teisaldab video või muu saidi loo või voo allalaadimise prügikasti, kui see loetakse vaadatuks, st kui jõuad vaatamise lävendini või märgid selle vaadatuks. Esitatav video teisaldatakse, kui sellest lahkud. Esitusloendite allalaadimised, videote osad ja RSS-episoodid jäävad alles.
   External Software Settings:
     yt-dlp Source: OpenTubeX võib kasutada süsteemi paigaldatud yt-dlp-d või laadida alla ja hallata oma yt-dlp koopiat, mida hoitakse kasutajaandmete kaustas.
     yt-dlp Channel: Vali, millise yt-dlp väljalaskekanali OpenTubeX alla laadib ja haldab. Enamikule kasutajatele on soovitatav Stable.
@@ -3292,6 +3295,7 @@ Downloads:
   Waiting for Charging: "Ootab laadijat"
   Remove File Failed: Allalaaditud faili eemaldamine nurjus.
   Removed Listened Episode: „{title}“ allalaadimine eemaldati pärast kuulamist
+  Removed Watched Video: „{title}“ allalaadimine eemaldati pärast vaatamist
 Channels:
   Load More Channels: "Laadi rohkem kanaleid"
   Activity: Tegevus

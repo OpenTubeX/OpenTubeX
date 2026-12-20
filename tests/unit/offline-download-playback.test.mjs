@@ -42,6 +42,7 @@ for (const [android, backend, mode] of [[false, 'Local', 'video'], [true, 'Invid
     })
     const watch = {
       getAfterPlaybackStarts: () => async () => {},
+      holdCurrentMedia: () => null,
       ...methods,
       firstLoad: true,
       isLoading: true,
@@ -104,6 +105,7 @@ for (const backend of ['Local', 'Invidious']) {
     let localLoads = 0
     const watch = {
       getAfterPlaybackStarts: () => async () => {},
+      holdCurrentMedia: () => null,
       ...methods,
       abortAutoplayCountdown() {},
       firstLoad: true,
@@ -157,6 +159,7 @@ for (const backend of ['Local', 'Invidious']) {
     let localLoads = 0
     const watch = {
       getAfterPlaybackStarts: () => async () => {},
+      holdCurrentMedia: () => null,
       ...methods,
       ...loadVideoInfoLoadMethods({
         process: { env: { SUPPORTS_LOCAL_API: true } },
@@ -316,6 +319,7 @@ for (const android of [false]) {
     const watch = {
       ...methods,
       videoId: 'dupevideo01',
+      holdCurrentMedia: () => null,
       tabRoute: { query: { downloadId: '43', downloadFilePath: files[1].path } },
       $store: { getters: { getYtDlpDownloads: { 43: { status: 'completed', mode: 'video', files } } } },
       downloadedPlaybackWithoutMetadata: true,

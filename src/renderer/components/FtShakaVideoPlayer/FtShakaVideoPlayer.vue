@@ -773,7 +773,7 @@
               :external-url="externalUrl"
               class="fullscreenShareAction"
               :playlist-id="playlistId"
-              :get-timestamp="getShareTimestamp"
+              :get-timestamp="externalUrl && isLive ? null : getShareTimestamp"
               dropdown-position-y="top"
             />
             <FtIconButton
@@ -5577,7 +5577,8 @@ const contextMenuElements = computed(() => {
     'ft_copy_youtube_video_url'
   ]
 
-  if (props.externalUrl) return [...elements, 'ft_stats']
+  // A moment of a live stream doesn't stay where the link names it
+  if (props.externalUrl) return [...elements, ...(props.isLive ? [] : ['ft_copy_youtube_video_url_at_current_time']), 'ft_stats']
 
   elements.push('ft_copy_youtube_video_url_at_current_time')
 
@@ -11162,7 +11163,7 @@ function provideCopyVideoUrlContext() {
    * @returns {string}
    */
   function getVideoUrl(backend, includeTimestamp) {
-    if (props.externalUrl) return props.externalUrl
+    if (props.externalUrl) return includeTimestamp ? appendTimestamp(props.externalUrl, getCurrentTimestamp()) : props.externalUrl
     const videoUrl = backend === 'invidious'
       ? getInvidiousVideoUrl(store.getters.getCurrentInvidiousInstanceUrl, props.videoId, shareablePlaylistId.value)
       : getYoutubeVideoShareUrl(props.videoId, shareablePlaylistId.value)
@@ -11180,11 +11181,11 @@ function provideCopyVideoUrlContext() {
    * @returns {string | null}
    */
   function getCopySuccessMessage(backend, includeTimestamp) {
-    if (props.externalUrl) return null
     if (includeTimestamp) {
       return t('Share.Timestamp Link Copied')
     }
 
+    if (props.externalUrl) return null
     return backend === 'invidious'
       ? t('Share.Invidious URL copied to clipboard')
       : t('Share.YouTube URL copied to clipboard')
@@ -11196,10 +11197,11 @@ function provideCopyVideoUrlContext() {
    * @returns {string}
    */
   function getCopyLabel(backend, includeTimestamp) {
-    if (props.externalUrl) return t('Share.Copy Link')
-    const baseLabel = backend === 'invidious'
-      ? t('Video.Copy Invidious Link')
-      : t('Video.Copy YouTube Link')
+    const baseLabel = props.externalUrl
+      ? t('Share.Copy Link')
+      : backend === 'invidious'
+        ? t('Video.Copy Invidious Link')
+        : t('Video.Copy YouTube Link')
 
     if (!includeTimestamp) {
       return baseLabel

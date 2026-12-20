@@ -63,6 +63,7 @@
           :avatar="avatars.get(getPlatformChannelKey({ platform: item.platform, id: item.channelId }))"
           :seen-actions="section.id !== 'clips'"
           :seen-marks="platformSeenMarks"
+          :blocked="isFeedItemBlurred(item)"
         />
       </FtAutoGrid>
     </section>
@@ -100,6 +101,9 @@ import {
   refreshPlatformFeed,
   refreshPlatformFeedIfNeeded
 } from '../../helpers/platformFeed'
+import { filterFollowedFeedItems } from '../../helpers/subscriptionFilters'
+import { isFeedItemBlurred } from '../../helpers/blockedItems'
+import store from '../../store/index'
 import { getPlatformChannelKey } from '../../../platforms/routes'
 
 const props = defineProps({
@@ -118,6 +122,8 @@ useKeepAliveEffectScope()
 
 const channels = computed(() => getFollowedChannels())
 const avatars = computed(() => new Map(channels.value.map(channel => [getPlatformChannelKey(channel), channel.avatar ?? null])))
+/** @param {import('../../../platforms/types').PlatformItem} item */
+const itemChannelKey = item => getPlatformChannelKey({ platform: item.platform, id: item.channelId })
 const allSections = computed(() => {
   // Unfollowed channels disappear right away
   const keys = new Set(channels.value.map(getPlatformChannelKey))
@@ -127,10 +133,10 @@ const allSections = computed(() => {
     { id: 'videos', title: t('Global.Videos'), items: videos },
     { id: 'clips', title: t('Subscriptions.Platforms.Clips'), items: clips }
   ].flatMap((section) => {
-    const items = section.items.filter(item => (
+    const items = filterFollowedFeedItems(section.items.filter(item => (
       keys.has(getPlatformChannelKey({ platform: item.platform, id: item.channelId })) &&
       (activePlatformFeedFilter.value === 'all' || item.platform === activePlatformFeedFilter.value)
-    ))
+    )), store.getters, itemChannelKey)
     return items.length === 0 ? [] : [{ ...section, items, keys: items.map(item => `${section.id}:${item.platform}:${item.id}`) }]
   })
 })

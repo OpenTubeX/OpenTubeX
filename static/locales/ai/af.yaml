@@ -1565,6 +1565,7 @@ Settings:
     Title Excludes: Titel bevat nie
     Title Filter Hint: Skei veelvuldige titelterme met kommas. ’n Video moet by ten minste een ingeslote term en geen uitgeslote terme pas nie.
     Remove Listened Episodes: Verwyder episode-aflaaie ná luister
+    Remove Watched Videos: Verwyder video-aflaaie ná kyk
   Thumbnail Saving:
     Thumbnail Saving: Duimnaels
     Enable: Aktiveer bewaring van duimnaels
@@ -3352,6 +3353,8 @@ Tooltips:
     Bandwidth Limit: Beperk die tou se gekombineerde oordragtempo deur hierdie limiet tussen gelyktydige take te verdeel. Voer 0 in vir geen limiet.
     Remove Listened Episodes: Vee die aflaai van 'n RSS- of podsending-episode uit sodra dit as gekyk tel, wanneer jy die gekyk-drempel bereik of dit as gekyk merk. 'n Episode wat speel, word uitgevee sodra jy dit verlaat. Ander aflaaie bly.
     Remove Listened Episodes To Trash: Skuif die aflaai van 'n RSS- of podsending-episode na die asblik sodra dit as gekyk tel, wanneer jy die gekyk-drempel bereik of dit as gekyk merk. 'n Episode wat speel, word geskuif sodra jy dit verlaat. Ander aflaaie bly.
+    Remove Watched Videos: Vee die aflaai van 'n video, of van 'n snit of stroom van 'n ander webwerf, uit sodra dit as gekyk tel, wanneer jy die gekyk-drempel bereik of dit as gekyk merk. 'n Video wat speel, word uitgevee sodra jy dit verlaat. Speellys-aflaaie, dele van video's en RSS-episodes bly.
+    Remove Watched Videos To Trash: Skuif die aflaai van 'n video, of van 'n snit of stroom van 'n ander webwerf, na die asblik sodra dit as gekyk tel, wanneer jy die gekyk-drempel bereik of dit as gekyk merk. 'n Video wat speel, word geskuif sodra jy dit verlaat. Speellys-aflaaie, dele van video's en RSS-episodes bly.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan óf die yt-dlp gebruik wat op u stelsel geïnstalleer is, óf sy eie kopie van yt-dlp aflaai en bestuur, wat in die gebruikersdatagids gestoor word.
     yt-dlp Channel: Kies watter yt-dlp-vrystellingskanaal OpenTubeX aflaai en bestuur. Stable word vir die meeste gebruikers aanbeveel.
@@ -3696,6 +3699,7 @@ Downloads:
     Subtitles Format: Onderskrifte - {format}
   Remove File Failed: Kon nie die afgelaaide lêer verwyder nie.
   Removed Listened Episode: Aflaai van "{title}" verwyder nadat jy daarna geluister het
+  Removed Watched Video: Aflaai van "{title}" verwyder nadat jy dit gekyk het
 Theme Discovery:
   Discover Themes: Ontdek temas
   Refresh: Verfris

@@ -4,7 +4,7 @@ import { normalizeYtDlpPlaybackCacheMaxEntrySize } from '../../ytDlpPlaybackCach
 import store from '../store/index'
 import { getDownloadTemplateOptions } from './downloadTemplates'
 import { normalizeAutomaticDownloadRule, parseAutomaticDownloadRules } from './automaticDownloadRules'
-import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackSubtitleArguments, playlistDownloadPartLimit, ytDlpMediaInput } from '../../ytDlpArguments'
+import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackSubtitleArguments, playlistDownloadPartLimit, withGlobalSectionsFlag, ytDlpMediaInput } from '../../ytDlpArguments'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackFormat, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapExternalPlaybackMetadata, toFiniteNumber, toNonEmptyString, getExternalStreamRequests, toReusableStreamRequests } from '../../ytDlpMetadata'
 import { buildYtDlpStoryboardVtt } from '../../main/ytDlpStoryboard'
 import { appFetch } from './appFetch'
@@ -15,6 +15,7 @@ import { usesYtDlpCookiesFor } from '../../ytDlpCookieUses'
 import { removeDownloadNotifications } from './notificationHistory'
 import { registerPluginOnce } from './capacitorPlugins'
 import { isVideoId } from '../../sharedUtils'
+import { getDownloadHistoryId, holdMedia } from './watchedDownloads'
 
 const native = process.env.IS_CAPACITOR ? registerPluginOnce('YtDlp') : null
 
@@ -109,7 +110,13 @@ const capacitor = {
       const { args } = buildYtDlpDownloadArguments(payload, store.getters.getYtDlpDownloadCustomArgs)
       // The queue allows at most 10 concurrent downloads
       const partLimit = Math.min(10, playlistDownloadPartLimit(payload, args))
-      return await native.download({ payload, args, partLimit, retryDownloadId, configuration: configuration() })
+      return await native.download({
+        payload: withGlobalSectionsFlag(payload, store.getters.getYtDlpDownloadCustomArgs),
+        args,
+        partLimit,
+        retryDownloadId,
+        configuration: configuration()
+      })
     } catch (error) {
       return { error: error.message }
     }
@@ -148,11 +155,23 @@ const capacitor = {
   ytDlpGetDownloadLog: id => native.log({ id }).then(result => Array.isArray(result.lines) ? result.lines : null),
   ytDlpOpenDownload: id => native.open({ id }).then(result => result.ok),
   ytDlpShareDownload: id => native.share({ id }).then(result => result.ok),
-  // iOS plays downloads in its own player instead of the watch page.
-  ytDlpPlayDownload: (id, path) => native.play({ id, path }).then(result => {
-    if (result.ok) removeDownloadNotifications([id])
-    return result.ok
-  }),
+  // iOS plays downloads in its own player instead of the watch page. That
+  // player can't hold the media, so it doesn't open a file that the cleanup of
+  // watched downloads is removing, and the cleanup waits until it opened it.
+  async ytDlpPlayDownload(id, path) {
+    const download = store.getters.getYtDlpDownloads[id]
+    const historyId = download ? getDownloadHistoryId(download) : null
+    const hold = historyId === null ? null : holdMedia(historyId)
+    try {
+      await hold?.ready
+      if (hold?.blocked) return false
+      const result = await native.play({ id, path })
+      if (result.ok) removeDownloadNotifications([id])
+      return result.ok
+    } finally {
+      hold?.release()
+    }
+  },
   ytDlpRemoveDownload: id => native.remove({ id }).then(result => result.ok),
   handleYtDlpDownloadStatus: callback => listen('downloadStatus', callback),
   handleYtDlpDownloadsRemoved: callback => listen('downloadsRemoved', result => callback(result.ids)),

@@ -2208,6 +2208,7 @@ Settings:
     Concurrent Downloads: Parallele Downloads
     Bandwidth Limit: Bandbreitenlimit (KiB/s)
     Remove Listened Episodes: Folgen-Downloads nach dem Anhören entfernen
+    Remove Watched Videos: Video-Downloads nach dem Ansehen entfernen
     Templates Hint: Benutzerdefinierte Download-Vorlagen können im Download-Dialog erstellt und verwaltet werden, der sich unterhalb des Video-Players befindet.
     External Software Hint: yt-dlp und FFmpeg werden in den Einstellungen für externe Software konfiguriert.
     Enable Downloads: Downloads aktivieren
@@ -3903,6 +3904,8 @@ Tooltips:
     Bandwidth Limit: Begrenzt die gesamte Übertragungsrate der Warteschlange, indem das Limit auf parallele Downloads verteilt wird. Gib 0 für kein Limit ein.
     Remove Listened Episodes: Löscht den Download einer Folge eines RSS-Feeds oder Podcasts, sobald sie als angesehen gilt, weil du die Schwelle dafür erreichst oder sie als angesehen markierst. Eine Folge, die gerade läuft, wird gelöscht, sobald du sie verlässt. Andere Downloads bleiben erhalten.
     Remove Listened Episodes To Trash: Verschiebt den Download einer Folge eines RSS-Feeds oder Podcasts in den Papierkorb, sobald sie als angesehen gilt, weil du die Schwelle dafür erreichst oder sie als angesehen markierst. Eine Folge, die gerade läuft, wird verschoben, sobald du sie verlässt. Andere Downloads bleiben erhalten.
+    Remove Watched Videos: Löscht den Download eines Videos, auch eines Titels oder Streams einer anderen Website, sobald es als angesehen gilt, weil du die Schwelle dafür erreichst oder es als angesehen markierst. Ein Video, das gerade läuft, wird gelöscht, sobald du es verlässt. Playlist-Downloads, Teile von Videos und RSS-Folgen bleiben erhalten.
+    Remove Watched Videos To Trash: Verschiebt den Download eines Videos, auch eines Titels oder Streams einer anderen Website, in den Papierkorb, sobald es als angesehen gilt, weil du die Schwelle dafür erreichst oder es als angesehen markierst. Ein Video, das gerade läuft, wird verschoben, sobald du es verlässt. Playlist-Downloads, Teile von Videos und RSS-Folgen bleiben erhalten.
   External Software Settings:
     yt-dlp Source: OpenTubeX kann entweder das auf deinem System installierte yt-dlp verwenden oder eine eigene Kopie von yt-dlp herunterladen und verwalten, die im Benutzerdatenverzeichnis gespeichert wird.
     yt-dlp Channel: Wähle aus, welchen yt-dlp-Veröffentlichungskanal OpenTubeX herunterlädt und verwaltet. Für die meisten Benutzer wird „Stable“ empfohlen.
@@ -4653,6 +4656,7 @@ Downloads:
   File Not Found: Die heruntergeladene Datei wurde nicht gefunden.
   Remove File Failed: Die heruntergeladene Datei konnte nicht entfernt werden.
   Removed Listened Episode: 'Download von „{title}“ entfernt, da du die Folge angehört hast'
+  Removed Watched Video: 'Download von „{title}“ nach dem Ansehen entfernt'
   Files Missing: >-
     Die heruntergeladene Datei ist im Dateisystem nicht mehr verfügbar. | Die heruntergeladenen Dateien sind im
     Dateisystem nicht mehr verfügbar.

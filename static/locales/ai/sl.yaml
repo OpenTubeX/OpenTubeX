@@ -1552,6 +1552,7 @@ Settings:
       On Unmetered Networks: V omrežjih brez omejitve prenosa
       While Charging: Med polnjenjem
     Remove Listened Episodes: Odstrani prenose epizod po poslušanju
+    Remove Watched Videos: Odstrani prenose videoposnetkov po ogledu
   Thumbnail Saving:
     Thumbnail Saving: Sličice
     Enable: Omogoči shranjevanje sličic
@@ -3557,6 +3558,8 @@ Tooltips:
     Bandwidth Limit: Omeji skupno hitrost prenosa čakalne vrste tako, da omejitev razdeli med sočasna opravila. Za neomejeno hitrost vnesite 0.
     Remove Listened Episodes: Izbriše prenos epizode RSS ali podkasta, ko šteje za ogledano, torej ko dosežete prag ogleda ali jo označite kot ogledano. Epizoda, ki se predvaja, se izbriše, ko jo zapustite. Drugi prenosi ostanejo.
     Remove Listened Episodes To Trash: Premakne prenos epizode RSS ali podkasta v koš, ko šteje za ogledano, torej ko dosežete prag ogleda ali jo označite kot ogledano. Epizoda, ki se predvaja, se premakne, ko jo zapustite. Drugi prenosi ostanejo.
+    Remove Watched Videos: Izbriše prenos videoposnetka ali skladbe ali pretoka z drugega spletnega mesta, ko šteje za ogledanega, torej ko dosežete prag ogleda ali ga označite kot ogledanega. Videoposnetek, ki se predvaja, se izbriše, ko ga zapustite. Prenosi seznamov predvajanja, deli videoposnetkov in epizode RSS ostanejo.
+    Remove Watched Videos To Trash: Premakne prenos videoposnetka ali skladbe ali pretoka z drugega spletnega mesta v koš, ko šteje za ogledanega, torej ko dosežete prag ogleda ali ga označite kot ogledanega. Videoposnetek, ki se predvaja, se premakne, ko ga zapustite. Prenosi seznamov predvajanja, deli videoposnetkov in epizode RSS ostanejo.
   External Software Settings:
     yt-dlp Source: OpenTubeX lahko uporabi yt-dlp, nameščen v sistemu, ali prenese in upravlja svojo kopijo yt-dlp, shranjeno v mapi z uporabniškimi podatki.
     yt-dlp Channel: Izberite kanal izdaj yt-dlp, ki ga OpenTubeX prenaša in upravlja. Za večino uporabnikov je priporočljiv stabilni kanal.
@@ -3979,6 +3982,7 @@ Downloads:
   Waiting for Charging: "Čakanje na polnilnik"
   Remove File Failed: Prenesene datoteke ni bilo mogoče odstraniti.
   Removed Listened Episode: Prenos »{title}« je bil odstranjen, ko ste ga poslušali
+  Removed Watched Video: Prenos »{title}« je bil odstranjen, ko ste si ga ogledali
 Channels:
   Load More Channels: "Naloži več kanalov"
   Activity: Dejavnost

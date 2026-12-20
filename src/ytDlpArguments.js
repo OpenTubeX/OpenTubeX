@@ -328,6 +328,31 @@ export const AUTOMATIC_NUMBER_LIMITS = Object.freeze({
   maxAgeDays: 36_500
 })
 /**
+ * Whether custom arguments save only sections of the media. yt-dlp accepts
+ * unambiguous prefixes, which `--download-s` starts, as `--download-archive`
+ * shares the rest.
+ * @param {unknown} argsString
+ */
+export function hasDownloadSectionsArgument(argsString) {
+  if (typeof argsString !== 'string' || argsString.trim() === '') return false
+  return splitArguments(argsString).some(argument => {
+    const option = argument.split('=')[0]
+    return option.startsWith('--download-s') && '--download-sections'.startsWith(option)
+  })
+}
+/**
+ * The payload a download saves, which notes whether the global custom
+ * arguments saved sections, as changing them later doesn't change the files
+ * @template {{ globalSections?: boolean }} T
+ * @param {T} payload
+ * @param {unknown} globalArgs
+ * @returns {T}
+ */
+export function withGlobalSectionsFlag(payload, globalArgs) {
+  const { globalSections, ...rest } = payload
+  return /** @type {T} */ (hasDownloadSectionsArgument(globalArgs) ? { ...rest, globalSections: true } : rest)
+}
+/**
  * Splits a custom argument string like a shell does for quotes, so
  * `--format="bv*+ba"` and `"foo"bar` each stay one argument without quotes.
  * @param {string} argsString

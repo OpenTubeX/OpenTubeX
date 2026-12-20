@@ -1342,6 +1342,7 @@ Settings:
       On Unmetered Networks: På nettverk uten datamåling
       While Charging: Under lading
     Remove Listened Episodes: Fjern episodenedlastinger etter lytting
+    Remove Watched Videos: Fjern videonedlastinger etter visning
   Thumbnail Saving:
     Thumbnail Saving: Miniatyrbilder
     Enable: Aktiver lagring av miniatyrbilder
@@ -3052,6 +3053,8 @@ Tooltips:
     Bandwidth Limit: Begrenser den samlede overføringshastigheten til køen ved å fordele grensen mellom samtidige jobber. Skriv inn 0 for ingen grense.
     Remove Listened Episodes: Sletter nedlastingen av en RSS- eller podkastepisode når den regnes som sett, når du når grensen for sett eller markerer den som sett. En episode som spilles av, slettes når du forlater den. Andre nedlastinger blir værende.
     Remove Listened Episodes To Trash: Flytter nedlastingen av en RSS- eller podkastepisode til papirkurven når den regnes som sett, når du når grensen for sett eller markerer den som sett. En episode som spilles av, flyttes når du forlater den. Andre nedlastinger blir værende.
+    Remove Watched Videos: Sletter nedlastingen av en video, eller av et spor eller en strøm fra et annet nettsted, når den regnes som sett, når du når grensen for sett eller markerer den som sett. En video som spilles av, slettes når du forlater den. Nedlastinger av spillelister, deler av videoer og RSS-episoder blir værende.
+    Remove Watched Videos To Trash: Flytter nedlastingen av en video, eller av et spor eller en strøm fra et annet nettsted, til papirkurven når den regnes som sett, når du når grensen for sett eller markerer den som sett. En video som spilles av, flyttes når du forlater den. Nedlastinger av spillelister, deler av videoer og RSS-episoder blir værende.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan enten bruke yt-dlp som er installert på systemet, eller laste ned og administrere sin egen kopi av yt-dlp, som lagres i mappen for brukerdata.
     yt-dlp Channel: Velg hvilken utgivelseskanal for yt-dlp OpenTubeX skal laste ned og administrere. Stabil anbefales for de fleste brukere.
@@ -3379,6 +3382,7 @@ Downloads:
   Waiting for Charging: "Venter på en lader"
   Remove File Failed: Kunne ikke fjerne den nedlastede filen.
   Removed Listened Episode: Nedlastingen av «{title}» ble fjernet etter at du lyttet til den
+  Removed Watched Video: Nedlastingen av «{title}» ble fjernet etter at du så den
 Channels:
   Load More Channels: "Last inn flere kanaler"
   Activity: Aktivitet

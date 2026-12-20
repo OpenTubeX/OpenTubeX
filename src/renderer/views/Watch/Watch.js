@@ -90,6 +90,7 @@ import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
 import { getSubscribedChannelMatcher, isFromSubscribedChannel } from '../../helpers/subscriptionFilters'
 import { getSavedVideoIds } from '../../helpers/playlist-video-counts'
 import { downloadedFileMimeType, downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile, isSectionDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
+import { holdMedia } from '../../helpers/watchedDownloads'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import { playlistSessionKey, queuedRoutePath as getQueuedRoutePath, routePlaylistSessionKey } from '../../helpers/playlistSession'
 import { parseLocalVideoGames } from '../../helpers/video-games'
@@ -1953,6 +1954,7 @@ export default defineComponent({
       if (this.hasResolvedVideoTitle) this.updateTitle()
     },
     videoId(videoId) {
+      this.holdCurrentMedia()
       this.loadHistoryEntry(videoId)
       this.showOriginalTitle = false
       // Letting a video finish covers only the playback the limit interrupted
@@ -2173,6 +2175,12 @@ export default defineComponent({
   created: function () {
     /** @type {ReturnType<typeof createPlaybackStartGate> | null} */
     this.playbackStartGate = null
+    /**
+     * The hold on the video the page shows, which keeps the cleanup of watched
+     * downloads from deleting its download until the page leaves it
+     * @type {import('../../helpers/watchedDownloads').MediaHold | null}
+     */
+    this.mediaHold = null
     /** @type {Promise<void> | null} */
     this.backgroundWatchTimeFlush = null
     /** @type {{ loadGeneration: number, videoId: string, playbackEngineSwitchGeneration: number, promise: Promise<boolean> } | null} */
@@ -2299,6 +2307,8 @@ export default defineComponent({
     // A load still in progress must not go on after the tab closes, and a
     // player still waiting for its turn must leave the queue
     this.videoLoadGeneration++
+    this.mediaHold?.release()
+    this.mediaHold = null
     this.backgroundPlaybackTurnController?.abort()
     this.playbackStartGate?.cancel()
     this.releasePlaybackStartup?.()
@@ -3461,11 +3471,28 @@ export default defineComponent({
     },
 
     /**
+     * The hold on the video the page shows, which keeps the cleanup of
+     * watched downloads from deleting its download until the page leaves it
+     * @returns {import('../../helpers/watchedDownloads').MediaHold | null}
+     */
+    holdCurrentMedia: function () {
+      if (this.mediaHold?.historyId !== this.videoId) {
+        this.mediaHold?.release()
+        this.mediaHold = this.videoId ? holdMedia(this.videoId) : null
+      }
+      return this.mediaHold
+    },
+
+    /**
      * Keeps the normal online metadata while replacing its streaming formats
      * with a completed file selected from the Downloads page.
      */
     applyDownloadedPlaybackSource: function (downloadId = this.preferredDownload?.id, filePath = this.preferredDownload?.filePath ?? null) {
       if (!Number.isInteger(downloadId) || (filePath !== null && typeof filePath !== 'string')) return false
+      // The cleanup of watched downloads may be removing the file, so the video
+      // streams, or the loader opens it once the hold is ready
+      const hold = this.holdCurrentMedia()
+      if (hold?.pending || hold?.blocked) return false
 
       const download = this.$store.getters.getYtDlpDownloads[downloadId]
       const file = (download?.status === 'completed' || (process.env.IS_CAPACITOR && download?.status === 'failed')) && ['video', 'audio'].includes(download.mode)
@@ -4276,7 +4303,8 @@ export default defineComponent({
 
       const videoId = this.tabRoute.params.id
       const afterPlaybackStarts = this.getAfterPlaybackStarts()
-      await initializeNetworkRecovery().ready
+      // Whether the cleanup of watched downloads is removing the file, before choosing it
+      await Promise.all([initializeNetworkRecovery().ready, this.holdCurrentMedia()?.ready])
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
       // The late /next data has already arrived
       if (getConnectionState() === 'offline' && !lateWatchNext) {
@@ -5161,7 +5189,8 @@ export default defineComponent({
       }
 
       const videoId = this.tabRoute.params.id
-      await initializeNetworkRecovery().ready
+      // Whether the cleanup of watched downloads is removing the file, before choosing it
+      await Promise.all([initializeNetworkRecovery().ready, this.holdCurrentMedia()?.ready])
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
       if (getConnectionState() === 'offline') {
         if (metadataOnly || this.finishDownloadedPlaybackWithoutMetadata()) return

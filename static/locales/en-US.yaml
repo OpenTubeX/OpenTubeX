@@ -2052,6 +2052,7 @@ Settings:
     Concurrent Downloads: Concurrent downloads
     Bandwidth Limit: Bandwidth limit (KiB/s)
     Remove Listened Episodes: Remove episode downloads after listening
+    Remove Watched Videos: Remove video downloads after watching
     Download Templates: "Download templates"
     Manage Download Templates: "Manage download templates ({templateCount})"
     New Template: "New template"
@@ -4295,6 +4296,8 @@ Tooltips:
     Bandwidth Limit: Caps the queue's combined transfer rate by dividing this limit between concurrent jobs. Enter 0 for no limit.
     Remove Listened Episodes: Deletes the download of an RSS or podcast episode once it counts as watched, when you reach the watched threshold or mark it as watched. An episode that is playing is deleted once you leave it. Other downloads stay.
     Remove Listened Episodes To Trash: Moves the download of an RSS or podcast episode to the trash once it counts as watched, when you reach the watched threshold or mark it as watched. An episode that is playing is moved once you leave it. Other downloads stay.
+    Remove Watched Videos: Deletes the download of a video, or of a track or stream from another site, once it counts as watched, when you reach the watched threshold or mark it as watched. A video that is playing is deleted once you leave it. Playlist downloads, parts of videos, and RSS episodes stay.
+    Remove Watched Videos To Trash: Moves the download of a video, or of a track or stream from another site, to the trash once it counts as watched, when you reach the watched threshold or mark it as watched. A video that is playing is moved once you leave it. Playlist downloads, parts of videos, and RSS episodes stay.
   External Software Settings:
     yt-dlp Source: OpenTubeX can either use the yt-dlp installed on your system or download
       and manage its own copy of yt-dlp, which is stored in the user data directory.
@@ -4671,6 +4674,7 @@ Downloads:
   File Not Found: The downloaded file could not be found.
   Remove File Failed: Could not remove the downloaded file.
   Removed Listened Episode: 'Removed the download of "{title}" after you listened to it'
+  Removed Watched Video: 'Removed the download of "{title}" after you watched it'
   Files Missing: The downloaded file is no longer available on the filesystem. | The downloaded files are no longer available on the filesystem.
   Files Available: '{available} of {total} downloaded files are available.'
   More Files: 1 more file | {count} more files

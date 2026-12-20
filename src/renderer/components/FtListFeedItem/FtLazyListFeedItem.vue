@@ -11,12 +11,17 @@
     :data-feed-item-key="itemKey"
     @focusin="revealNeighbors"
   >
-    <FtListFeedItem
+    <FtBlockedItem
       v-if="visible"
-      v-bind="$attrs"
-      :data="data"
-      :layout="layout"
-    />
+      :blocked="blocked"
+      :reveal-key="data.url ?? null"
+    >
+      <FtListFeedItem
+        v-bind="$attrs"
+        :data="data"
+        :layout="layout"
+      />
+    </FtBlockedItem>
   </div>
 </template>
 
@@ -27,6 +32,7 @@
 import { onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 
 import FtListFeedItem from './FtListFeedItem.vue'
+import FtBlockedItem from '../FtBlockedItem/FtBlockedItem.vue'
 
 import store from '../../store/index'
 import { useBrowsingSuspension } from '../../composables/useBrowsingSuspension'
@@ -61,6 +67,11 @@ const props = defineProps({
   itemKey: {
     type: String,
     required: true
+  },
+  /** Whether a block list matches the item, which blurs it */
+  blocked: {
+    type: Boolean,
+    default: false
   }
 })
 

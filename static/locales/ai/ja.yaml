@@ -1342,6 +1342,7 @@ Settings:
       On Unmetered Networks: 従量制ではないネットワーク
       While Charging: 充電中
     Remove Listened Episodes: 聴き終えたエピソードのダウンロードを削除
+    Remove Watched Videos: 視聴済みの動画のダウンロードを削除
   Thumbnail Saving:
     Thumbnail Saving: サムネイル
     Enable: サムネイルの保存を有効化
@@ -3047,6 +3048,8 @@ Tooltips:
     Bandwidth Limit: この上限を同時実行中のジョブで分け、キュー全体の転送速度を制限します。無制限にするには0を入力してください。
     Remove Listened Episodes: RSS またはポッドキャストのエピソードが視聴済みとみなされたとき（視聴済みのしきい値に達したか、視聴済みにしたとき）、そのダウンロードを削除します。再生中のエピソードは、そのページを離れたときに削除されます。ほかのダウンロードは残ります。
     Remove Listened Episodes To Trash: RSS またはポッドキャストのエピソードが視聴済みとみなされたとき（視聴済みのしきい値に達したか、視聴済みにしたとき）、そのダウンロードをゴミ箱に移動します。再生中のエピソードは、そのページを離れたときに移動されます。ほかのダウンロードは残ります。
+    Remove Watched Videos: 動画、またはほかのサイトのトラックや配信が視聴済みとみなされたとき（視聴済みのしきい値に達したか、視聴済みにしたとき）、そのダウンロードを削除します。再生中の動画は、そのページを離れたときに削除されます。再生リストのダウンロード、動画の一部、RSS のエピソードは残ります。
+    Remove Watched Videos To Trash: 動画、またはほかのサイトのトラックや配信が視聴済みとみなされたとき（視聴済みのしきい値に達したか、視聴済みにしたとき）、そのダウンロードをゴミ箱に移動します。再生中の動画は、そのページを離れたときに移動されます。再生リストのダウンロード、動画の一部、RSS のエピソードは残ります。
   External Software Settings:
     yt-dlp Source: システムにインストールされているyt-dlpを使用するか、OpenTubeXが独自にダウンロードして管理するyt-dlpを使用します。管理対象のコピーはユーザーデータディレクトリに保存されます。
     yt-dlp Channel: OpenTubeXがダウンロードして管理するyt-dlpのリリースチャンネルを選択します。ほとんどの場合はStableを推奨します。
@@ -3374,6 +3377,7 @@ Downloads:
   Waiting for Charging: "充電器の接続を待機中"
   Remove File Failed: ダウンロードしたファイルを削除できませんでした。
   Removed Listened Episode: 聴き終えた「{title}」のダウンロードを削除しました
+  Removed Watched Video: 視聴した「{title}」のダウンロードを削除しました
 Channels:
   Load More Channels: "チャンネルをさらに読み込む"
   Activity: アクティビティ

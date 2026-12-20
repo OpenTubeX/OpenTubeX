@@ -19,6 +19,7 @@ for (const method of ['getVideoInformationLocal', 'getVideoInformationInvidious'
     let opened = false
     const watch = {
       getAfterPlaybackStarts: () => async () => {},
+      holdCurrentMedia: () => null,
       isCurrentVideoLoad: () => true,
       firstLoad: true,
       videoLoadGeneration: 0,
@@ -42,6 +43,7 @@ for (const method of ['getVideoInformationLocal', 'getVideoInformationInvidious'
     const load = vm.runInContext(`({ ${source.slice(start, end)}\n} }).${method}`, context)
     const watch = {
       getAfterPlaybackStarts: () => async () => {},
+      holdCurrentMedia: () => null,
       firstLoad: true,
       videoLoadGeneration: 0,
       tabRoute: { params: { id: 'old-video' } },

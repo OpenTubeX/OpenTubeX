@@ -1295,6 +1295,7 @@ Settings:
       On Unmetered Networks: Em redes não limitadas
       While Charging: Durante o carregamento
     Remove Listened Episodes: Remover downloads de episódios depois de ouvir
+    Remove Watched Videos: Remover downloads de vídeos depois de assistir
   Thumbnail Saving:
     Thumbnail Saving: Miniaturas
     Enable: Habilitar salvamento de miniaturas
@@ -3001,6 +3002,8 @@ Tooltips:
     Bandwidth Limit: Limita a velocidade de download combinada da fila ao dividir este limite pelas tarefas simultâneas. Insira 0 para não aplicar qualquer limite.
     Remove Listened Episodes: Exclui o download de um episódio RSS ou de podcast quando ele conta como assistido, ao atingir o limite de visualização ou ao marcá-lo como assistido. Um episódio em reprodução é excluído quando você sai dele. Os outros downloads continuam.
     Remove Listened Episodes To Trash: Move para a lixeira o download de um episódio RSS ou de podcast quando ele conta como assistido, ao atingir o limite de visualização ou ao marcá-lo como assistido. Um episódio em reprodução é movido quando você sai dele. Os outros downloads continuam.
+    Remove Watched Videos: Exclui o download de um vídeo, ou de uma faixa ou transmissão de outro site, quando ele conta como assistido, ao atingir o limite de visualização ou ao marcá-lo como assistido. Um vídeo em reprodução é excluído quando você sai dele. Os downloads de playlists, as partes de vídeos e os episódios RSS continuam.
+    Remove Watched Videos To Trash: Move para a lixeira o download de um vídeo, ou de uma faixa ou transmissão de outro site, quando ele conta como assistido, ao atingir o limite de visualização ou ao marcá-lo como assistido. Um vídeo em reprodução é movido quando você sai dele. Os downloads de playlists, as partes de vídeos e os episódios RSS continuam.
   External Software Settings:
     yt-dlp Source: O OpenTubeX pode usar o yt-dlp instalado no sistema ou baixar e gerenciar uma cópia própria, salva no pasta de dados do usuário.
     yt-dlp Channel: Selecione o canal de lançamento do yt-dlp que o OpenTubeX descarrega e gere. O canal Stable é recomendado para a maioria dos usuários.
@@ -3328,6 +3331,7 @@ Downloads:
   Waiting for Charging: "Aguardando um carregador"
   Remove File Failed: Não foi possível remover o arquivo baixado.
   Removed Listened Episode: O download de "{title}" foi removido depois que você o ouviu
+  Removed Watched Video: O download de "{title}" foi removido depois que você o assistiu
 Channels:
   Load More Channels: "Carregar mais canais"
   Activity: Atividade

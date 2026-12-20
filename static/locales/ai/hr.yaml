@@ -1344,6 +1344,7 @@ Settings:
       On Unmetered Networks: Na mrežama bez ograničenja podataka
       While Charging: Tijekom punjenja
     Remove Listened Episodes: Ukloni preuzete epizode nakon slušanja
+    Remove Watched Videos: Ukloni preuzete videozapise nakon gledanja
   Thumbnail Saving:
     Thumbnail Saving: Minijature
     Enable: Aktiviraj spremanje minijatura
@@ -3081,6 +3082,8 @@ Tooltips:
     Bandwidth Limit: Ograničava ukupnu brzinu prijenosa reda čekanja dijeljenjem ovog ograničenja među istodobnim zadacima. Unesite 0 za neograničenu brzinu.
     Remove Listened Episodes: Briše preuzimanje RSS ili podcast epizode čim se računa kao pogledana, kad dosegnete prag gledanja ili je označite kao pogledanu. Epizoda koja se reproducira briše se kad je napustite. Ostala preuzimanja ostaju.
     Remove Listened Episodes To Trash: Premješta preuzimanje RSS ili podcast epizode u smeće čim se računa kao pogledana, kad dosegnete prag gledanja ili je označite kao pogledanu. Epizoda koja se reproducira premješta se kad je napustite. Ostala preuzimanja ostaju.
+    Remove Watched Videos: Briše preuzimanje videozapisa ili pjesme ili streama s druge stranice čim se računa kao pogledano, kad dosegnete prag gledanja ili ga označite kao pogledano. Videozapis koji se reproducira briše se kad ga napustite. Preuzimanja popisa za reprodukciju, dijelovi videozapisa i RSS epizode ostaju.
+    Remove Watched Videos To Trash: Premješta preuzimanje videozapisa ili pjesme ili streama s druge stranice u smeće čim se računa kao pogledano, kad dosegnete prag gledanja ili ga označite kao pogledano. Videozapis koji se reproducira premješta se kad ga napustite. Preuzimanja popisa za reprodukciju, dijelovi videozapisa i RSS epizode ostaju.
   External Software Settings:
     yt-dlp Source: OpenTubeX može upotrebljavati yt-dlp instaliran na sustavu ili preuzeti vlastitu kopiju alata yt-dlp, upravljati njome i pohraniti je u mapu korisničkih podataka.
     yt-dlp Channel: Odaberite kanal izdanja alata yt-dlp koji OpenTubeX preuzima i kojim upravlja. Stabilni kanal preporučuje se većini korisnika.
@@ -3410,6 +3413,7 @@ Downloads:
   Waiting for Charging: "Čeka se punjač"
   Remove File Failed: Nije moguće ukloniti preuzetu datoteku.
   Removed Listened Episode: Preuzimanje „{title}” uklonjeno je nakon slušanja
+  Removed Watched Video: Preuzimanje „{title}” uklonjeno je nakon gledanja
 Channels:
   Load More Channels: "Učitaj više kanala"
   Activity: Aktivnost

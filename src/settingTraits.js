@@ -222,6 +222,7 @@ export const SETTING_TRAITS = Object.freeze({
   ytDlpAutomaticDownloadConditions: { sharedOnly: true },
   // Removes downloads from the list that all profiles share
   deleteListenedEpisodeDownloads: { sharedOnly: true },
+  deleteWatchedVideoDownloads: { sharedOnly: true },
   // Retention deletes the history and searches that other profiles may share,
   // and the video metadata history, which the main process also records, is
   // one for all profiles.

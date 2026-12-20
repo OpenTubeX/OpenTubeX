@@ -1,4 +1,7 @@
 import { isYtDlpMediaUrl } from '../../ytDlpMediaUrl.js'
+import { DOWNLOADED_MEDIA_MIME_TYPES } from '../../constants.js'
+import { peerTubeYtDlpUrl } from '../../platforms/peertube.js'
+import { findPlatformByHost } from '../../platforms/routes.js'
 
 /**
  * @param {string} currentInvidiousInstanceUrl
@@ -196,19 +199,86 @@ export function transformOpenTubeXRouteUrl(routeWithQuery, toYouTube) {
   }
 }
 
+/** @param {number} seconds as `1h2m3s`, leaving out leading units that are zero */
+function unitTime(seconds) {
+  const hours = Math.floor(seconds / 3600)
+  const minutes = Math.floor(seconds / 60) % 60
+  const rest = seconds % 60
+  if (hours > 0) return `${hours}h${minutes}m${rest}s`
+  return minutes > 0 ? `${minutes}m${rest}s` : `${rest}s`
+}
+
+/** @param {number} seconds as `1:02:03` or `2:03` */
+function clockTime(seconds) {
+  const hours = Math.floor(seconds / 3600)
+  const minutes = Math.floor(seconds / 60) % 60
+  const rest = String(seconds % 60).padStart(2, '0')
+  return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`
+}
+
 /**
- * Links to a moment of the video, replacing a time the URL already has, such
- * as the one of an external URL, so the link names only one.
+ * @typedef {{ name: string, fragment?: true, format?: (seconds: number) => string }} TimestampFormat
+ * how a site's links name a moment: the query parameter or, with `fragment`,
+ * the fragment parameter, and its value, seconds unless `format` says otherwise
+ */
+
+/** @type {Record<string, TimestampFormat>} */
+const PLATFORM_TIMESTAMP_FORMATS = {
+  twitch: { name: 't', format: unitTime },
+  soundcloud: { name: 't', fragment: true, format: clockTime },
+  rumble: { name: 'start' },
+  dailymotion: { name: 'start' },
+  mediaccc: { name: 't', fragment: true },
+  peertube: { name: 'start' }
+}
+
+/**
  * @param {string} url
- * @param {number} timestamp
+ * @returns {TimestampFormat}
+ */
+function getTimestampFormat(url) {
+  let parsed
+  try {
+    parsed = new URL(url)
+  } catch {
+    return { name: 't' }
+  }
+  const platform = findPlatformByHost(parsed.hostname.toLowerCase())?.id ?? (peerTubeYtDlpUrl(url) ? 'peertube' : null)
+  if (platform !== null && Object.hasOwn(PLATFORM_TIMESTAMP_FORMATS, platform)) return PLATFORM_TIMESTAMP_FORMATS[platform]
+  // Media files, such as podcast episodes, take a media fragment
+  const extension = parsed.pathname.match(/\.(\w+)$/)?.[1]?.toLowerCase()
+  if (extension !== undefined && Object.hasOwn(DOWNLOADED_MEDIA_MIME_TYPES, extension)) return { name: 't', fragment: true }
+  // YouTube's, which Odysee, Bilibili and many other sites also take
+  return { name: 't' }
+}
+
+/**
+ * Removes the parameter from `&`-separated parameters and adds it with the value
+ * @param {string} parameters
+ * @param {string} name
+ * @param {string} value
+ */
+function withParameter(parameters, name, value) {
+  const others = parameters.split('&').filter(part => part !== '' && part !== name && !part.startsWith(`${name}=`))
+  return [...others, `${name}=${value}`].join('&')
+}
+
+/**
+ * Links to a moment of the video in the way its site does, replacing a time
+ * the URL already has, such as the one of an external URL, so the link names only one.
+ * @param {string} url
+ * @param {number} timestamp in whole seconds
  * @returns {string}
  */
 export function appendTimestamp(url, timestamp) {
+  const { name, fragment: inFragment, format } = getTimestampFormat(url)
+  const value = format ? format(timestamp) : String(timestamp)
   const fragmentStart = url.indexOf('#')
   const baseUrl = fragmentStart === -1 ? url : url.slice(0, fragmentStart)
-  const fragment = fragmentStart === -1 ? '' : url.slice(fragmentStart)
+  const fragment = fragmentStart === -1 ? '' : url.slice(fragmentStart + 1)
+  if (inFragment) return `${baseUrl}#${withParameter(fragment, name, value)}`
   const queryStart = baseUrl.indexOf('?')
   const path = queryStart === -1 ? baseUrl : baseUrl.slice(0, queryStart)
-  const parameters = queryStart === -1 ? [] : baseUrl.slice(queryStart + 1).split('&').filter(part => part !== '' && !/^t(=|$)/.test(part))
-  return `${path}?${[...parameters, `t=${timestamp}`].join('&')}${fragment}`
+  const query = queryStart === -1 ? '' : baseUrl.slice(queryStart + 1)
+  return `${path}?${withParameter(query, name, value)}${fragmentStart === -1 ? '' : `#${fragment}`}`
 }
