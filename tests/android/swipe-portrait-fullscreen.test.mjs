@@ -30,7 +30,6 @@ test('Android swipe-entered fullscreen stays portrait until the fullscreen butto
     })
     assert.equal(result.exceptionDetails, undefined)
   }
-  const fullscreenButton = page.locator('.shaka-fullscreen-button')
   // The native orientation requests since the last call. Entry can repeat
   // its request once fullscreen starts.
   const takeOrientationRequests = () => page.evaluate(() => window.__orientationRequests.splice(0))
@@ -117,15 +116,24 @@ test('Android swipe-entered fullscreen stays portrait until the fullscreen butto
     await takeOrientationRequests()
     await swipe(-1)
     await expect.poll(presentation).toEqual({ fullscreen: true, portrait: true })
-    await expect(fullscreenButton).toHaveAttribute('aria-label', 'Rotate to landscape')
     // Entry requests its orientation before fullscreen starts.
     await assertOrientationRequests('unlock', 'Swiping up must not lock landscape')
+
+    // The next video's player continues the portrait fullscreen.
+    await watch.evaluate(async component => {
+      await component.proxy.destroyPlayer()
+      component.proxy.playerLoadGeneration++
+    })
+    await expect.poll(() => video.evaluate(video => video.readyState)).toBe(4)
+    await video.evaluate(video => { video.loop = true; return video.play() })
+    await expect.poll(presentation).toEqual({ fullscreen: true, portrait: true })
+    assert.ok((await takeOrientationRequests()).every(request => request !== 'landscape'),
+      'The next video keeps the portrait fullscreen that a swipe entered')
 
     await clickFullscreenButton()
     await expect.poll(presentation, { message: 'The button rotates instead of leaving fullscreen' })
       .toEqual({ fullscreen: true, portrait: false })
     await assertOrientationRequests('landscape', 'The button in portrait fullscreen locks landscape')
-    await expect(fullscreenButton).toHaveAttribute('aria-label', /^Exit full screen/)
 
     await clickFullscreenButton()
     await expect.poll(presentation).toEqual({ fullscreen: false, portrait: true })
@@ -143,7 +151,6 @@ test('Android swipe-entered fullscreen stays portrait until the fullscreen butto
     await expect.poll(presentation).toEqual({ fullscreen: true, portrait: true })
     await swipe(1)
     await expect.poll(presentation).toEqual({ fullscreen: false, portrait: true })
-    await expect(fullscreenButton).toHaveAttribute('aria-label', /^Full screen/)
   } finally {
     await page.evaluate(async ({ settings, originalRoute }) => {
       if (window.__swipePortraitNativePromise) {

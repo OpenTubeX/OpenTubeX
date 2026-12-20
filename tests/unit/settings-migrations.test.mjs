@@ -482,6 +482,16 @@ test('migrates Hold to Double Playback Speed to the Hold to Speed Up multiplier'
   assert.deepEqual(migrateLegacySettings({ holdToDoublePlaybackSpeed: true }), { holdPlaybackRateMultiplier: 2 })
 })
 
+test('a profile setting merged from several switches keeps the latest edit time of those its profile saved', async () => {
+  const settings = memoryDatastore('settings')
+  const times = { 'profileSettings-636172/enableBlockLists': 10, 'profileSettings-636172/blurBlockedItems': 20 }
+  await settings.insertAsync({ _id: 'syncServerSettingUpdatedAt', value: times })
+  await migrateStoredSettings(settings)
+  assert.deepEqual((await settings.findOneAsync({ _id: 'syncServerSettingUpdatedAt' })).value, {
+    ...times, 'profileSettings-636172/blockedItemsMode': 20,
+  })
+})
+
 test('keeps thumbnail previews disabled across upgrades and imports without opting into video playback', async () => {
   const settings = memoryDatastore('settings')
   const times = { showThumbnailPreviews: 10, 'profileSettings-636172/showThumbnailPreviews': 20 }

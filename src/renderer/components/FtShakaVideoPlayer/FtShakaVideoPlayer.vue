@@ -2499,6 +2499,11 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  // The previous player's fullscreen that a swipe entered continues in portrait.
+  startInPortraitFullscreen: {
+    type: Boolean,
+    default: false
+  },
   startInFullwindow: {
     type: Boolean,
     default: false
@@ -4169,7 +4174,7 @@ const enterFullscreenOnDisplayRotate = computed(() => {
 const fullscreenLandscapeRotation = computed(() => store.getters.getFullscreenLandscapeRotation)
 // With the 'button' mode, fullscreen that a swipe entered stays in portrait
 // until the fullscreen button rotates it.
-const swipePortraitFullscreen = ref(false)
+const swipePortraitFullscreen = ref(props.startInPortraitFullscreen)
 
 const rotateFullscreenToLandscape = computed(() => {
   return fullscreenLandscapeRotation.value === 'always' ||
@@ -8811,6 +8816,9 @@ function handleFullscreenButtonClick(event) {
     swipePortraitFullscreen.value = false
     return
   }
+  // Entering with the button rotates, also when the previous player's swipe
+  // fullscreen was still to continue.
+  if (!isFullscreen.value) swipePortraitFullscreen.value = false
   finishAndroidFullscreenExit(true)
   if (androidRotationFullscreen) {
     event.preventDefault()
@@ -14749,6 +14757,7 @@ let playerDestruction = null
  *
  * @returns {Promise<{
  *   startNextVideoInFullscreen: boolean,
+ *   startNextVideoInPortraitFullscreen: boolean,
  *   startNextVideoInFullwindow: boolean,
  *   startNextVideoInPip: boolean,
  *   autoPictureInPictureState: object | null,
@@ -14812,6 +14821,7 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
 
   let uiState = {
     startNextVideoInFullscreen: false,
+    startNextVideoInPortraitFullscreen: false,
     startNextVideoInFullwindow: false,
     startNextVideoInPip: false,
     autoPictureInPictureState: null,
@@ -14825,6 +14835,7 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
       const isCurrentPlayerInPip = document.pictureInPictureElement === video.value
       uiState = {
         startNextVideoInFullscreen: controls.isFullScreenEnabled(),
+        startNextVideoInPortraitFullscreen: controls.isFullScreenEnabled() && swipePortraitFullscreen.value,
         startNextVideoInFullwindow: fullWindowEnabled.value,
         startNextVideoInPip: isCurrentPlayerInPip,
         autoPictureInPictureState: isCurrentPlayerInPip

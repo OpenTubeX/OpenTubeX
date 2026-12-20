@@ -415,6 +415,7 @@ export default defineComponent({
     return {
       mobilePanel: null,
       startNextVideoInFullscreen: false,
+      startNextVideoInPortraitFullscreen: false,
       startNextVideoInFullwindow: false,
       startNextVideoInPip: false,
       miniPlayerStartHeight: 0,
@@ -8199,6 +8200,7 @@ export default defineComponent({
         const miniPlayerStartHeight = player.getMiniPlayerHandoffHeight?.() ?? 0
         const uiState = await player.destroyPlayer(options)
         this.startNextVideoInFullscreen = uiState.startNextVideoInFullscreen
+        this.startNextVideoInPortraitFullscreen = uiState.startNextVideoInPortraitFullscreen
         this.startNextVideoInFullwindow = uiState.startNextVideoInFullwindow
         this.startNextVideoInPip = uiState.startNextVideoInPip
         this.miniPlayerStartHeight = miniPlayerStartHeight

@@ -63,6 +63,7 @@ function createPlayer() {
     hasPlaybackPosition: ref(true),
     showPoster: ref(false),
     fullWindowEnabled: ref(false),
+    swipePortraitFullscreen: ref(false),
     getDockedPanelsForNextVideo: () => [],
     clearSabrBackoffTimer() {},
     applyCaptionTiming() {},

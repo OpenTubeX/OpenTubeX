@@ -3,4 +3,4 @@ category: feature
 platforms: [android, ios]
 ---
 
-Wide videos can now rotate to landscape only when you tap the fullscreen button. Swiping up then opens fullscreen in portrait, and the fullscreen button there rotates it to landscape.
+Rotate Wide Videos to Landscape in Fullscreen has a new Fullscreen button only choice. With it, swiping up opens fullscreen in portrait, and the fullscreen button there rotates it to landscape.

@@ -153,7 +153,6 @@ const DEFAULT_VALUE = Symbol('default value')
  * see `splitOutSettingValues`, instead of whenever they are saved.
  * @property {boolean} [renamesId] Lists of setting IDs, and sync edit times,
  * name `to` instead of the former settings.
- * @property {boolean} [profile] Profiles' own settings can hold the former setting too.
  * @property {false} [sync] Leaves synced entries alone.
  */
 
@@ -237,7 +236,6 @@ export const LEGACY_SETTING_RULES = Object.freeze([
     from: ['showThumbnailPreviews'],
     to: 'thumbnailPreviewMode',
     renamesId: true,
-    profile: true,
     byEditTime: true,
     convert: ({ showThumbnailPreviews }) => showThumbnailPreviews === false ? 'off' : 'animated',
   },
@@ -313,7 +311,6 @@ export const LEGACY_SETTING_RULES = Object.freeze([
     from: ['compactMobileMiniPlayer'],
     to: 'phoneMiniPlayerControls',
     renamesId: true,
-    profile: true,
     byEditTime: true,
     convert: ({ compactMobileMiniPlayer }, controls) => phoneMiniPlayerControlsFromCompactSwitch(compactMobileMiniPlayer, controls),
   },
@@ -439,12 +436,39 @@ function legacyValuesOf(rule, isSaved, valueOf) {
 }
 
 /**
- * Switches that can also appear in a profile's own settings.
- * @type {Array<[string, string, (value: unknown) => unknown]>}
+ * Rules that replace former settings in a profile's own settings too, with the
+ * former settings they remove there. Settings that are still settings stay
+ * and only add to a conversion that a removed one starts.
+ * @type {ReadonlyArray<{ rule: LegacySettingRule, to: string, from: readonly string[] }>}
  */
 export const PROFILE_SETTING_REPLACEMENTS = LEGACY_SETTING_RULES
-  .filter(rule => rule.profile)
-  .map(rule => [rule.from[0], rule.to, value => rule.convert({ [rule.from[0]]: value }, undefined)])
+  .filter(rule => rule.to !== null && !convertsInPlace(rule))
+  .map(rule => ({ rule, to: /** @type {string} */ (rule.to), from: removedSettingsOf(rule) }))
+  .filter(({ from }) => from.length > 0)
+
+/**
+ * Replaces former settings in a profile's own settings. Its own value of a
+ * replacement wins, unless the rule says otherwise.
+ * @param {Record<string, unknown>} settings
+ * @returns {Record<string, unknown>} `settings` itself when it holds no former settings
+ */
+export function migrateLegacyProfileSettings(settings) {
+  let migrated = settings
+  for (const { rule, to, from } of PROFILE_SETTING_REPLACEMENTS) {
+    const saved = from.filter(key => Object.hasOwn(settings, key))
+    if (saved.length === 0) continue
+    if (migrated === settings) migrated = { ...settings }
+    for (const key of saved) delete migrated[key]
+    if (!rule.override && Object.hasOwn(settings, to)) continue
+    const value = rule.convert(legacyValuesOf(rule, key => Object.hasOwn(settings, key), key => settings[key]), settings[to])
+    if (value === DEFAULT_VALUE) {
+      migrated[to] = structuredClone(SETTING_DEFAULTS[to])
+    } else if (value !== undefined) {
+      migrated[to] = value
+    }
+  }
+  return migrated
+}
 
 /** Former settings and the ones that replaced them. */
 const REPLACED_SETTING_IDS = new Map(LEGACY_SETTING_RULES
@@ -634,10 +658,11 @@ export async function migrateStoredSettings(datastore, prefetchedDocs = null) {
     // Profiles' own settings keep their edit times under <profile settings ID>/<setting ID>.
     for (const [name, editedAt] of Object.entries(updatedAt)) {
       if (!name.startsWith('profileSettings-')) continue
-      for (const [from, to] of PROFILE_SETTING_REPLACEMENTS) {
-        if (!name.endsWith('/' + from)) continue
-        const replacement = name.slice(0, -from.length) + to
-        if (!Object.hasOwn(updatedAt, replacement)) carried[replacement] = editedAt
+      for (const { to, from } of PROFILE_SETTING_REPLACEMENTS) {
+        const former = from.find(key => name.endsWith('/' + key))
+        if (former === undefined) continue
+        const replacement = name.slice(0, -former.length) + to
+        if (!Object.hasOwn(updatedAt, replacement)) carried[replacement] = Math.max(carried[replacement] ?? -Infinity, editedAt)
       }
     }
     if (Object.keys(carried).length > 0) {
