@@ -4,6 +4,7 @@ import { isHistoryEntryWatched } from '../../history.js'
 import { isVideoId } from '../../sharedUtils.js'
 import { downloadedFileMimeType, isExternalMediaDownload, isRssEpisodeDownload, isSectionDownload } from './downloadPlayback.js'
 import { getExternalMediaHistoryId } from './externalMediaHistory.js'
+import { hasDownloadSectionsArgument } from '../../ytDlpArguments.js'
 
 /**
  * Pages hold a shared lock on each video or episode they show, by its history
@@ -16,9 +17,12 @@ export const MEDIA_LOCK_PREFIX = 'opentubex-media:'
 /**
  * @typedef {object} MediaHold
  * @property {boolean} held false while the cleanup holds or waits for the
- *   episode, which is about to remove its download
+ *   media, which is about to remove its download
+ * @property {boolean} blocked whether the cleanup was removing the download
+ *   when the page asked for the media, until it is done. Like `held`, it is
+ *   known once `ready` resolves, which takes a moment, not the cleanup.
  * @property {Promise<void>} ready resolves once `held` tells whether the page
- *   could hold the episode right away
+ *   could hold the media right away
  * @property {() => void} release
  */
 
@@ -30,7 +34,7 @@ export const MEDIA_LOCK_PREFIX = 'opentubex-media:'
  */
 export function holdMedia(historyId) {
   /** @type {MediaHold} */
-  const hold = { held: true, ready: Promise.resolve(), release: () => {} }
+  const hold = { held: true, blocked: false, ready: Promise.resolve(), release: () => {} }
   if (typeof navigator === 'undefined' || !navigator.locks) return hold
   const name = `${MEDIA_LOCK_PREFIX}${historyId}`
   const released = new Promise(resolve => { hold.release = () => resolve(undefined) })
@@ -40,15 +44,17 @@ export function holdMedia(historyId) {
   hold.ready = new Promise(resolve => { ready = () => resolve(undefined) })
   const holdUntilReleased = () => {
     hold.held = true
+    hold.blocked = false
     return released
   }
   navigator.locks.request(name, { mode: 'shared', ifAvailable: true }, lock => {
+    hold.blocked = !lock
     ready()
     // Held once the cleanup is done
     return lock ? holdUntilReleased() : navigator.locks.request(name, { mode: 'shared' }, holdUntilReleased)
   }).catch(error => {
     ready()
-    console.warn('Could not hold the episode', error)
+    console.warn('Could not hold the media', error)
   })
   return hold
 }
@@ -69,7 +75,9 @@ export function getCleanupKinds(getters) {
   const downloads = getters.getEnableDownloads === true
   return {
     episodes: downloads && getters.getDeleteListenedEpisodeDownloads === true && getters.getEnableRssFeeds === true,
-    videos: downloads && getters.getDeleteWatchedVideoDownloads === true
+    // While the arguments of every download save sections, none saves a whole video
+    videos: downloads && getters.getDeleteWatchedVideoDownloads === true &&
+      !hasDownloadSectionsArgument(getters.getYtDlpDownloadCustomArgs)
   }
 }
 

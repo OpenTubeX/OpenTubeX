@@ -53,6 +53,9 @@ test('the cleanup only runs where its settings show', () => {
   assert.deepEqual(getCleanupKinds({ ...getters, getEnableDownloads: false }), NONE)
   assert.deepEqual(getCleanupKinds({ ...getters, getDeleteListenedEpisodeDownloads: false }), VIDEOS)
   assert.deepEqual(getCleanupKinds({ ...getters, getDeleteWatchedVideoDownloads: false }), EPISODES)
+  // Arguments for every download that save sections, by an abbreviation of the option too
+  assert.deepEqual(getCleanupKinds({ ...getters, getYtDlpDownloadCustomArgs: '--download-sec "*0:30-1:00"' }), EPISODES)
+  assert.deepEqual(getCleanupKinds({ ...getters, getYtDlpDownloadCustomArgs: '--download-archive archive.txt' }), { episodes: true, videos: true })
 })
 
 const VIDEO_ID = 'abcdefghijk'
@@ -80,6 +83,7 @@ test('removes the downloads of the kinds whose setting is on', () => {
     10: videoDownload(10, { retryPayload: { startTime: '01:00' } }),
     11: videoDownload(11, { mode: 'subtitles', files: [{ videoId: VIDEO_ID, path: '/downloads/11.vtt' }] }),
     12: { id: 12, status: 'completed', mode: 'audio', videoId: '', retryPayload: { externalUrl: TRACK_URL }, files: [{ videoId: 'track', path: '/downloads/12.mp3' }] },
+    13: videoDownload(13, { retryPayload: { customArgs: '--download-sections=*1:00-2:00' } }),
   }
   const watched = new Set([EPISODE_URL, VIDEO_ID, `https://www.youtube.com/watch?v=${VIDEO_ID}`, TRACK_URL])
   assert.deepEqual(findWatchedDownloadIds(downloads, watched, EPISODES), [1, 3, 7])

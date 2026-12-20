@@ -773,7 +773,7 @@
               :external-url="externalUrl"
               class="fullscreenShareAction"
               :playlist-id="playlistId"
-              :get-timestamp="getShareTimestamp"
+              :get-timestamp="externalUrl && isLive ? null : getShareTimestamp"
               dropdown-position-y="top"
             />
             <FtIconButton

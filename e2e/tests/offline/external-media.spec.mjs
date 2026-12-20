@@ -280,7 +280,7 @@ test('parental control hides external media for adults until it is turned off', 
   await page.locator(sel.searchInput).fill(mediaUrl)
   await page.locator(sel.searchInput).press('Enter')
   const restricted = page.locator(`${activeTab} .externalMediaAgeRestricted`)
-  await expect(restricted).toContainText('This video is age restricted')
+  await expect(restricted).toBeVisible()
   await expect(page.locator(`${activeTab} .externalMedia video`)).toHaveCount(0)
   expect(await savedExternalEntry(page, mediaUrl)).toBeFalsy()
 

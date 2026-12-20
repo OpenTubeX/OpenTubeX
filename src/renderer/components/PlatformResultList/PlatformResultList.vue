@@ -105,6 +105,7 @@ function resultTexts(result) {
     case 'item': return [result.item.title, result.item.author]
     case 'playlist': return [result.playlist.title, result.playlist.author]
     case 'channel': return [result.channel.name]
+    case 'category': return [result.category.name]
     default: return []
   }
 }
