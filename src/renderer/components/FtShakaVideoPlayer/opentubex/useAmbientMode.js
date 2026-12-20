@@ -15,6 +15,11 @@ export const AMBIENT_BACKDROP_WIDTH = 48
 export const AMBIENT_BACKDROP_HEIGHT = 27
 const AMBIENT_BACKDROP_BLUR = 3
 
+// The player whose frame the shared backdrop shows. Another player clears it
+// before it shows, so a new player never shows its predecessor's frame.
+/** @type {object | null} */
+let backdropOwner = null
+
 /**
  * Renders low-resolution video frames for the ambient glow behind the player,
  * and for Expanded Ambient Mode's backdrop behind the whole window.
@@ -27,6 +32,7 @@ const AMBIENT_BACKDROP_BLUR = 3
  */
 export function useAmbientMode({ enabled: glowEnabled, backdropEnabled, mirrored, rotation, video }) {
   const enabled = computed(() => glowEnabled.value || backdropEnabled.value)
+  const backdropToken = {}
 
   /** @type {import('vue').Ref<HTMLCanvasElement | null>} */
   const ambientCanvas = ref(null)
@@ -136,6 +142,7 @@ export function useAmbientMode({ enabled: glowEnabled, backdropEnabled, mirrored
     lastVideoTime = -1
     blendTicksRemaining = 0
     hasAmbientFrame = false
+    if (backdropEnabled.value && backdropOwner !== backdropToken) clearBackdrop()
     drawAmbientFrame()
     resumeAmbientTicking()
   }
@@ -200,6 +207,8 @@ export function useAmbientMode({ enabled: glowEnabled, backdropEnabled, mirrored
     clearBackdrop()
     lastVideoTime = -1
     drawAmbientFrame()
+    // The glow may have stopped the timer while it was off screen.
+    resumeAmbientTicking()
   })
 
   // While the glow is hidden, the backdrop keeps the frames coming, which the
@@ -222,11 +231,13 @@ export function useAmbientMode({ enabled: glowEnabled, backdropEnabled, mirrored
     const overscan = AMBIENT_BACKDROP_BLUR * 2
     context.drawImage(canvas, -overscan, -overscan, backdrop.width + 2 * overscan, backdrop.height + 2 * overscan)
     context.filter = 'none'
+    backdropOwner = backdropToken
   }
 
   function clearBackdrop() {
     const backdrop = ambientBackdropCanvas.value
     backdrop?.getContext('2d')?.clearRect(0, 0, backdrop.width, backdrop.height)
+    backdropOwner = null
   }
 
   // Redraw at once, even while paused, instead of blending in the flip or turn.
@@ -291,6 +302,7 @@ export function useAmbientMode({ enabled: glowEnabled, backdropEnabled, mirrored
     visibilityObserver = null
     visibleCanvases.clear()
     stopAmbientFrames()
+    if (backdropOwner === backdropToken) clearBackdrop()
   })
 
   return {
