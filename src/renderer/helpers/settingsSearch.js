@@ -746,6 +746,10 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     return false
   }
 
+  if (sectionType === 'player-controls' && !usingElectron && !isCapacitor && group === 'Cast To') {
+    return false
+  }
+
   if (sectionType === 'player' && isCapacitor && [
     'Default Volume',
     'Remember Volume',
