@@ -4452,6 +4452,8 @@ Twitch Chat:
   Sends As: "Bus išsiųsta:"
   Translation Preview Hint: "Jūsų žinutės siunčiamos šia kalba."
   Translation Failed: "Jūsų žinutė neišsiųsta, nes jos nepavyko išversti: {error}"
+  Edit Translation: "Redaguoti vertimą"
+  Edited Translation Hint: "Jūsų redaguotas vertimas siunčiamas toks, koks yra."
   Translation Preview Hint YouTube: "Siųsti išverčia jūsų žinutę naudojant YouTube ir parodo ją čia. Norėdami ją išsiųsti, dar kartą paspauskite Siųsti."
 Emote Picker:
   Emotes: Jaustukai

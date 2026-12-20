@@ -176,9 +176,9 @@
 .twitchChatTranslateBar {
   display: grid;
   grid-template-areas:
-    'icon language close'
-    '. preview preview';
-  grid-template-columns: auto minmax(0, 1fr) auto;
+    'icon language edit close'
+    '. preview preview preview';
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   gap: 4px 8px;
   align-items: center;
   padding-inline-start: 6px;
@@ -205,7 +205,11 @@
   font-size: 0.875rem;
 }
 
-.twitchChatTranslateBar > .liveChatActionButton {
+.twitchChatEditTranslation {
+  grid-area: edit;
+}
+
+.twitchChatStopTranslating {
   grid-area: close;
 }
 

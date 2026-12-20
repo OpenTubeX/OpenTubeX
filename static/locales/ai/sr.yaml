@@ -4038,6 +4038,8 @@ Twitch Chat:
   Sends As: "Шаље се:"
   Translation Preview Hint: "Ваше поруке се шаљу на овом језику."
   Translation Failed: "Ваша порука није послата јер није могла да се преведе: {error}"
+  Edit Translation: "Уреди превод"
+  Edited Translation Hint: "Твој уређени превод шаље се онакав какав јесте."
   Translation Preview Hint YouTube: "„Пошаљи“ преводи вашу поруку помоћу YouTube-а и приказује је овде. Поново притисните „Пошаљи“ да бисте је послали."
 Emote Picker:
   Emotes: Емотикони

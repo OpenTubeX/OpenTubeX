@@ -4013,6 +4013,8 @@ Twitch Chat:
   Sends As: "יישלח:"
   Translation Preview Hint: "ההודעות שלך נשלחות בשפה הזו."
   Translation Failed: "ההודעה שלך לא נשלחה כי לא ניתן היה לתרגם אותה: {error}"
+  Edit Translation: "עריכת התרגום"
+  Edited Translation Hint: "התרגום הערוך שלך נשלח כפי שהוא."
   Translation Preview Hint YouTube: "שליחה מתרגמת את ההודעה שלך באמצעות YouTube ומציגה אותה כאן. יש ללחוץ שוב על שליחה כדי לשלוח אותה."
 Emote Picker:
   Emotes: אימוטים

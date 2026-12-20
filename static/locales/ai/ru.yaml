@@ -3934,6 +3934,8 @@ Twitch Chat:
   Sends As: "Будет отправлено:"
   Translation Preview Hint: "Ваши сообщения отправляются на этом языке."
   Translation Failed: "Ваше сообщение не отправлено, так как его не удалось перевести: {error}"
+  Edit Translation: "Изменить перевод"
+  Edited Translation Hint: "Ваш изменённый перевод отправляется как есть."
   Translation Preview Hint YouTube: "«Отправить» переводит ваше сообщение с помощью YouTube и показывает его здесь. Нажмите «Отправить» ещё раз, чтобы отправить его."
 Emote Picker:
   Emotes: Эмоуты

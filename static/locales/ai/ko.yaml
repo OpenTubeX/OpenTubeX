@@ -4406,6 +4406,8 @@ Twitch Chat:
   Sends As: "보낼 내용:"
   Translation Preview Hint: "메시지가 이 언어로 전송됩니다."
   Translation Failed: "메시지를 번역할 수 없어 전송하지 않았습니다: {error}"
+  Edit Translation: "번역 편집"
+  Edited Translation Hint: "편집한 번역은 그대로 전송됩니다."
   Translation Preview Hint YouTube: "보내기를 누르면 YouTube로 메시지를 번역해 여기에 표시합니다. 보내려면 보내기를 다시 누르세요."
 Emote Picker:
   Emotes: 이모트

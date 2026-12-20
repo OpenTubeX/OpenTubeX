@@ -4751,6 +4751,25 @@ test.describe('with a Twitch account', () => {
     await composer.press('Enter')
     await expect.poll(() => ircLines.filter(line => line.startsWith('PRIVMSG'))).toEqual(['PRIVMSG #example :Bonsoir, tout le monde'])
     expect(youTubeTranslations).toHaveLength(1)
+
+    // An edited translation is sent as the user left it, without translating it again.
+    await expectComposerText(composer, '')
+    await composer.fill('Good night, everyone')
+    await composer.press('Enter')
+    await expect(preview.locator('bdi')).toHaveText('Bonsoir, tout le monde')
+    await chat.getByRole('button', { name: 'Edit the translation' }).click()
+    await expectComposerText(composer, 'Bonsoir, tout le monde')
+    await expect(preview).toHaveText('Your edited translation is sent as it is.')
+    await composer.fill('Bonne nuit, tout le monde')
+    await composer.press('Enter')
+    await expect.poll(() => ircLines.filter(line => line.startsWith('PRIVMSG')).at(-1)).toBe('PRIVMSG #example :Bonne nuit, tout le monde')
+    await expectComposerText(composer, '')
+    expect(youTubeTranslations).toEqual(['Good evening, everyone!', 'Good night, everyone'])
+    // The next message is translated again.
+    await composer.fill('See you tomorrow')
+    await composer.press('Enter')
+    await expect.poll(() => youTubeTranslations).toHaveLength(3)
+    expect(ircLines.filter(line => line.startsWith('PRIVMSG'))).toHaveLength(2)
   })
 
   test('replies to Twitch chat messages in their thread, suggests chatters to mention, and highlights mentions of the account', { tag: '@scale' }, async ({ app, page }) => {

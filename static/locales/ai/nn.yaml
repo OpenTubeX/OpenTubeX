@@ -4345,6 +4345,8 @@ Twitch Chat:
   Sends As: "Vert sendt:"
   Translation Preview Hint: "Meldingane dine vert sende på dette språket."
   Translation Failed: "Meldinga di vart ikkje sendt fordi ho ikkje kunne omsetjast: {error}"
+  Edit Translation: "Rediger omsetjinga"
+  Edited Translation Hint: "Den redigerte omsetjinga di vert send som ho er."
   Translation Preview Hint YouTube: "Send omset meldinga di med YouTube og viser ho her. Trykk på Send igjen for å senda ho."
 Emote Picker:
   Emotes: Emotes

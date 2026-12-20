@@ -3949,6 +3949,8 @@ Twitch Chat:
   Sends As: "Será enviado:"
   Translation Preview Hint: "As suas mensagens são enviadas neste idioma."
   Translation Failed: "A sua mensagem não foi enviada porque não foi possível traduzi-la: {error}"
+  Edit Translation: "Editar a tradução"
+  Edited Translation Hint: "A sua tradução editada é enviada tal como está."
   Translation Preview Hint YouTube: "Enviar traduz a sua mensagem com o YouTube e mostra-a aqui. Prima Enviar novamente para a enviar."
 Emote Picker:
   Emotes: Emotes

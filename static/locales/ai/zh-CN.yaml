@@ -3949,6 +3949,8 @@ Twitch Chat:
   Sends As: "将发送："
   Translation Preview Hint: "你的消息将以此语言发送。"
   Translation Failed: "由于无法翻译，你的消息未发送：{error}"
+  Edit Translation: "编辑译文"
+  Edited Translation Hint: "你编辑过的译文将按原样发送。"
   Translation Preview Hint YouTube: "“发送”会用 YouTube 翻译你的消息并在此显示。再次按“发送”即可发送。"
 Emote Picker:
   Emotes: 表情

@@ -3988,6 +3988,8 @@ Twitch Chat:
   Sends As: "I'w anfon:"
   Translation Preview Hint: "Mae dy negeseuon yn cael eu hanfon yn yr iaith hon."
   Translation Failed: "Chafodd dy neges mo'i hanfon am nad oedd modd ei chyfieithu: {error}"
+  Edit Translation: "Golygu'r cyfieithiad"
+  Edited Translation Hint: "Caiff eich cyfieithiad wedi'i olygu ei anfon fel y mae."
   Translation Preview Hint YouTube: "Mae Anfon yn cyfieithu eich neges gyda YouTube ac yn ei dangos yma. Pwyswch Anfon eto i'w hanfon."
 Emote Picker:
   Emotes: Emotes
