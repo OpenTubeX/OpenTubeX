@@ -63,12 +63,13 @@ export function useResultChannelAvatar(result, channelId, enabled) {
       return
     }
     if (cachedThumbnail === null && generation === loadGeneration) {
-      fetchAvatar(channelId.value, generation)
+      return fetchAvatar(channelId.value, generation)
     }
   }
 
   async function fetchAvatar(resolvingChannelId, generation) {
-    if (generation !== loadGeneration) return
+    // Results without a channel ID have no avatar to fetch.
+    if (generation !== loadGeneration || !resolvingChannelId) return
     const resolvedChannel = await fetchChannelInfo(resolvingChannelId, {
       preference: store.getters.getBackendPreference,
       fallback: store.getters.getBackendFallback
