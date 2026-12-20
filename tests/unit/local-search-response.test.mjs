@@ -75,3 +75,22 @@ test('does not offer authentication for unrelated YouTube search notices', () =>
   }]))
   assert.equal(result.searchNotice.requiresAuthentication, false)
 })
+
+test('parses a search continuation that has no header, as YouTube sends to mobile browsers', () => {
+  const response = new YT.Search({}, {
+    data: {
+      onResponseReceivedCommands: [{
+        appendContinuationItemsAction: {
+          continuationItems: [{
+            itemSectionRenderer: {
+              contents: [{ videoRenderer: { videoId: 'AAAAAAAAAAA', title: { runs: [{ text: 'Placeholder video' }] } } }]
+            }
+          }]
+        }
+      }]
+    }
+  })
+  const result = context.normalize(response)
+  assert.equal(result.results.length, 1)
+  assert.equal(result.results[0].video_id, 'AAAAAAAAAAA')
+})
