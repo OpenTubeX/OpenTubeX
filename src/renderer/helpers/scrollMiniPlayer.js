@@ -277,7 +277,8 @@ export function getViewportInsets({ includeSideNav = false, revealSideNav = fals
         probe.removeAttribute('id')
         probe.classList.toggle('expanded', sideNav.dataset.watchReturnExpanded === 'true')
         probe.style.cssText = 'position:fixed;left:0;right:auto;visibility:hidden;transition:none;transform:none'
-        document.body.append(probe)
+        // Beside the sidebar, so it inherits the widths the app sets for the Font Size setting.
+        sideNav.after(probe)
         const width = probe.getBoundingClientRect().width
         probe.remove()
         const right = rect.left > viewportWidth - rect.right

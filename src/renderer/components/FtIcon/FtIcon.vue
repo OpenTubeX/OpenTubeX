@@ -258,6 +258,12 @@ const customIconStyle = computed(() => iconifyWrapperStyle.value)
   /* Center when callers stretch .ft-icon wider than 1em (e.g. SideNav .navIcon). */
   margin-inline: auto;
 
+  /* The glyph is 1em of the surrounding text, which grows with the Font Size
+     setting. Where a caller sizes the icon itself, the glyph keeps to that box
+     instead of spilling over the text beside it. */
+  max-inline-size: 100%;
+  max-block-size: 100%;
+
   /* The selected packs leave some padding in their view boxes. */
   scale: 1.2;
 }
