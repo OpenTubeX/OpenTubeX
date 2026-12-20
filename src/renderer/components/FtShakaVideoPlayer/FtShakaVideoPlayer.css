@@ -65,6 +65,12 @@
   border-radius: var(--inline-player-radius);
 }
 
+/* Square even while focused, when the app's fallback focus corners would round
+   the clipped video. Amazon's WebView (Fire TV) shows rounded video black. */
+.ftVideoPlayer:is(:fullscreen, .fullWindow) {
+  border-radius: 0;
+}
+
 /* Shaka sizes its center buttons as a percentage of the player width, which
    becomes enormous in a wide desktop or fullscreen player. The outer columns
    keep play/pause centered when only one adjacent video is available. Track
