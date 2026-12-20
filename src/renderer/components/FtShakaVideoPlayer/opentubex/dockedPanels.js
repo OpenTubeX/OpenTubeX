@@ -15,6 +15,10 @@
  *   (`…Overlay`), the element its content goes into (`…Target`) and the
  *   player while it is open (`…Open`)
  * @property {string} header the header that drags the dock to reorder it
+ * @property {string} [anchor] the content below the header that a portrait
+ *   sheet keeps at the bottom of the window while it is dragged, for chats
+ *   that are read from the bottom. The header must cover it, see
+ *   FtMobileSheet's anchorSelector.
  * @property {(t: (key: string) => string) => string} title the panel's name
  * @property {(props: Record<string, any>) => boolean} available whether the
  *   player has content for the panel. An open panel closes when it has none.
@@ -50,6 +54,7 @@ export const DOCKED_PANELS = {
   liveChat: {
     className: 'fullscreenLiveChat',
     header: '.liveChatDockHeader',
+    anchor: '.fullscreenChat > :not(.liveChatDockHeader)',
     title: t => t('Video.Live Chat'),
     available: props => props.liveChatAvailable,
   },

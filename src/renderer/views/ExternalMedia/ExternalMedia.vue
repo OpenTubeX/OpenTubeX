@@ -641,6 +641,7 @@
             :phone-open="mobilePanel === 'chat'"
             :title="twitchChatTarget?.type === 'replay' ? t('Video.Live Chat Replay') : t('Video.Live Chat')"
             custom-header
+            anchor-bottom
             @close="reason => closeSidebarPanel(reason, fullscreenDocks.liveChat.open, closeChat)"
           >
             <TwitchChat

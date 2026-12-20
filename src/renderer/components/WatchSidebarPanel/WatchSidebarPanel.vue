@@ -9,6 +9,7 @@
       :title="title"
       :icon="icon"
       :custom-header="customHeader"
+      :anchor-bottom="anchorBottom"
       fill
       @close="emit('close', $event)"
     >
@@ -35,6 +36,8 @@ defineProps({
   phoneEnabled: { type: Boolean, default: false },
   phoneOpen: { type: Boolean, default: false },
   customHeader: { type: Boolean, default: false },
+  /** Keeps the bottom of the phone sheet's content in view while it is dragged, for chats. */
+  anchorBottom: { type: Boolean, default: false },
   /** The panel's enter and leave transition, if it has one. */
   transition: { type: String, default: 'sidebar-panel' }
 })

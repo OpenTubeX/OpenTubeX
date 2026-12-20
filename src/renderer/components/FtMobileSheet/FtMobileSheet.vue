@@ -121,7 +121,12 @@ const props = defineProps({
   // Teleports non-docked sheets to .app so non-modal handoffs escape ancestor
   // containing blocks (such as TopNav's container query) and stack under overlays.
   teleport: { type: Boolean, default: false },
-  headerSelector: { type: String, default: '' }
+  headerSelector: { type: String, default: '' },
+  // Content read from its bottom edge, such as a chat and its message box. A
+  // drag holds the sheet's layout taller than the sheet shows, which would
+  // push that edge below the window, so these elements move against the sheet
+  // until it settles. Each needs an ancestor below the header that clips it.
+  anchorSelector: { type: String, default: '' }
 })
 const emit = defineEmits(['close', 'back', 'closed', 'suspend', 'resume'])
 const dialog = useTemplateRef('dialog')
@@ -180,11 +185,12 @@ watch([dialog, () => props.open], updatePresentation, { flush: 'post' })
 onUpdated(updatePresentation)
 document.addEventListener('fullscreenchange', updatePresentation)
 const sheetTop = ref(0)
-// The resting top edge, below the status bar
+// The highest top edge, below the status bar
+const TOP_EDGE = 'max(var(--app-safe-area-inset-top, 0px), 0px)'
+// The resting top edge
 const restingTop = computed(() => {
-  const top = !expanded.value
-    ? `${sheetTop.value}px`
-    : shortsPlayer.value && !landscape.value ? 'calc(var(--phone-viewport-height, 100dvh) * 0.3)' : '0px'
+  if (expanded.value && !(shortsPlayer.value && !landscape.value)) return TOP_EDGE
+  const top = !expanded.value ? `${sheetTop.value}px` : 'calc(var(--phone-viewport-height, 100dvh) * 0.3)'
   return `max(var(--app-safe-area-inset-top, 0px), ${top})`
 })
 const sheetStyle = computed(() => {
@@ -526,6 +532,19 @@ function holdLayout(top, pixels) {
   motionTop.value = top
   motionLayoutTop = pixels
 }
+// The elements that keep their bottom edge in place while the sheet moves, see anchorSelector
+let anchors = []
+let anchorAnimations = []
+function moveAnchors(offset) {
+  const transform = offset > 0 ? `translateY(${-offset}px)` : ''
+  for (const anchor of anchors) anchor.style.transform = transform
+}
+function resetAnchors() {
+  for (const anchorAnimation of anchorAnimations) anchorAnimation.cancel()
+  anchorAnimations = []
+  moveAnchors(0)
+  anchors = []
+}
 function moveDrag(event) {
   if (drag?.id !== event.pointerId) return
   drag.distance = event.clientY - drag.y
@@ -545,8 +564,10 @@ function moveDrag(event) {
     animation?.cancel()
     drag.restingTop = resolveTop(element, restingTop.value)
     drag.startTop = (held ? motionLayoutTop : drag.restingTop) + offset
-    drag.minTop = resolveTop(element, 'max(var(--app-safe-area-inset-top, 0px), 0px)')
+    drag.minTop = resolveTop(element, TOP_EDGE)
     if (motionTop.value === null) holdLayout(restingTop.value, drag.restingTop)
+    resetAnchors()
+    anchors = props.anchorSelector ? [...element.querySelectorAll(props.anchorSelector)] : []
     drag.active = true
     releasePageGesture ??= holdPageGesture()
     updatePlayerCover()
@@ -555,16 +576,19 @@ function moveDrag(event) {
     drag.header.setPointerCapture(event.pointerId)
   }
   drag.top = Math.max(drag.minTop, drag.startTop + drag.distance)
-  // Pulled above its layout, the sheet fills the window, which lays it out once.
-  if (drag.top < motionLayoutTop) holdLayout('0px', 0)
-  const position = `translateY(${drag.top - motionLayoutTop}px)`
-  dragWrite.schedule(() => { element.style.transform = position })
+  // Pulled above its layout, the sheet reaches the top, which lays it out once.
+  if (drag.top < motionLayoutTop) holdLayout(TOP_EDGE, drag.minTop)
+  const offset = drag.top - motionLayoutTop
+  dragWrite.schedule(() => {
+    element.style.transform = `translateY(${offset}px)`
+    moveAnchors(offset)
+  })
 }
 function endDrag(event) {
   if (drag?.id !== event.pointerId) return
   // Closing and settling start from the last position.
   dragWrite.flush()
-  const { distance, start, active, top: from } = drag
+  const { distance, start, active, top: from, minTop } = drag
   clearDrag()
   if (!active) return
   const expand = !expanded.value && distance < -60
@@ -583,15 +607,25 @@ function endDrag(event) {
   else if (collapse) expanded.value = false
   // Settle in the held layout, and lay out at the resting size afterward.
   const to = resolveTop(element, restingTop.value)
-  if (to < motionLayoutTop) holdLayout('0px', 0)
+  if (to < motionLayoutTop) holdLayout(TOP_EDGE, minTop)
+  const timing = motionTiming('--motion-default-effects', 180, 'ease-out')
   element.style.transform = `translateY(${to - motionLayoutTop}px)`
   const settling = animation = applyAnimationSpeed(element.animate([
     { transform: `translateY(${from - motionLayoutTop}px)` },
     { transform: `translateY(${to - motionLayoutTop}px)` }
-  ], motionTiming('--motion-default-effects', 180, 'ease-out')))
+  ], timing))
+  moveAnchors(to - motionLayoutTop)
+  anchorAnimations = anchors.map(anchor => applyAnimationSpeed(anchor.animate([
+    { transform: `translateY(${motionLayoutTop - from}px)` },
+    { transform: `translateY(${motionLayoutTop - to}px)` }
+  ], timing)))
+  const anchorsSettling = anchorAnimations
   settling.finished.then(() => {
     if (animation === settling) resetMotion()
-  }, () => {})
+  }, () => {
+    // Stopped, for example by the next drag, the anchors stop with the sheet.
+    for (const anchorAnimation of anchorsSettling) anchorAnimation.cancel()
+  })
 }
 function clearDrag() {
   dragWrite.cancel()
@@ -610,6 +644,7 @@ function cancelDrag(event) {
 function resetMotion() {
   dragWrite.cancel()
   releaseDragGesture()
+  resetAnchors()
   motionTop.value = null
   if (dialog.value) dialog.value.style.transform = ''
   updatePlayerCover()
