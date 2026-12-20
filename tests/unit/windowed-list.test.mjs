@@ -2,12 +2,17 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createListWindow, holdWindowedLists } from '../../src/renderer/helpers/windowedList.js'
 
+/** A rendered row with the given members, outside any hidden page. */
+function row(members) {
+  return { checkVisibility: () => true, closest: () => null, ...members }
+}
+
 function fixture() {
   let intersect, resize, nextFrame
   let mounted = true
   let protectedState = false
   let reads = 0
-  const element = { getBoundingClientRect() { reads++; return { height: 123.5 } } }
+  const element = row({ getBoundingClientRect() { reads++; return { height: 123.5 } } })
   const windowing = createListWindow({
     IntersectionObserver: class { constructor(fn) { intersect = fn } observe() {} unobserve() {} disconnect() {} },
     ResizeObserver: class { constructor(fn) { resize = fn } observe() {} unobserve() {} disconnect() {} },
@@ -54,7 +59,7 @@ test('remeasures distant cards in bounded batches after their width changes', ()
     requestAnimationFrame(fn) { frames.set(++nextFrameId, fn); return nextFrameId },
     cancelAnimationFrame(id) { frames.delete(id) },
   })
-  const elements = Array.from({ length: 100 }, () => ({ getBoundingClientRect: () => ({ height: 123.5 }) }))
+  const elements = Array.from({ length: 100 }, () => row({ getBoundingClientRect: () => ({ height: 123.5 }) }))
   for (const element of elements) {
     mounted.add(element)
     windowing.observe(element, {
@@ -108,7 +113,7 @@ test('remeasures restyled shells in bounded batches and leaves hidden rows waiti
   const handles = []
   // A long playlist, such as the watch-page panel with hundreds of rows.
   const elements = Array.from({ length: 300 }, () => {
-    const element = { getBoundingClientRect: () => ({ height: rowHeight }) }
+    const element = row({ getBoundingClientRect: () => ({ height: rowHeight }) })
     mounted.set(element, true)
     handles.push(windowing.observe(element, {
       mount() { mounts++; mounted.set(element, true) },
@@ -164,15 +169,15 @@ test('remeasures every cell of a grid row in the same frame', () => {
   const shellHeights = new Map()
   const handles = []
   const elements = Array.from({ length: 40 }, (_, index) => {
-    const row = Math.floor(index / columns)
-    const rowElements = () => elements.slice(row * columns, (row + 1) * columns)
+    const gridRow = Math.floor(index / columns)
+    const rowElements = () => elements.slice(gridRow * columns, (gridRow + 1) * columns)
     // A grid cell is as tall as the tallest cell or shell in its row.
-    const element = {
-      offsetTop: row * 1000,
+    const element = row({
+      offsetTop: gridRow * 1000,
       getBoundingClientRect: () => ({
         height: Math.max(...rowElements().map(cell => mounted.get(cell) ? cardHeight : shellHeights.get(cell) ?? cardHeight))
       })
-    }
+    })
     mounted.set(element, true)
     handles.push(windowing.observe(element, {
       mount() { mounted.set(element, true) },
@@ -211,7 +216,7 @@ test('keeps remeasuring shells when the list hides during a remeasure', () => {
   const mounted = new Map()
   const shellHeights = new Map()
   const elements = Array.from({ length: 6 }, () => {
-    const element = { getBoundingClientRect: () => ({ height: hidden ? 0 : rowHeight }) }
+    const element = row({ getBoundingClientRect: () => ({ height: hidden ? 0 : rowHeight }) })
     mounted.set(element, true)
     windowing.observe(element, {
       mount() { mounted.set(element, true) },
@@ -309,7 +314,7 @@ test('remeasures nested shells only when a height-only resize restyles mounted r
   const mounted = new Map()
   const refreshes = []
   const add = name => {
-    const element = { getBoundingClientRect: () => ({ height: rowHeight }) }
+    const element = row({ getBoundingClientRect: () => ({ height: rowHeight }) })
     mounted.set(element, true)
     windowing.observe(element, {
       mount() { if (!mounted.get(element)) refreshes.push(name); mounted.set(element, true) },
@@ -356,7 +361,7 @@ test('suspended rows hold their content and catch up with fresh observations onc
   let unmounts = 0
   const mounted = new Map()
   const rows = Array.from({ length: 4 }, () => {
-    const element = { getBoundingClientRect: () => ({ height: 100 }) }
+    const element = row({ getBoundingClientRect: () => ({ height: 100 }) })
     mounted.set(element, true)
     const handle = windowing.observe(element, {
       mount() { if (!mounted.get(element)) mounts++; mounted.set(element, true) },
@@ -436,7 +441,7 @@ test('held rows stay as they are while the page moves and catch up with fresh ob
   let unmounts = 0
   const mounted = new Map()
   const [near, far, released] = Array.from({ length: 3 }, () => {
-    const element = { getBoundingClientRect: () => ({ height: 100 }) }
+    const element = row({ getBoundingClientRect: () => ({ height: 100 }) })
     mounted.set(element, true)
     windowing.observe(element, {
       mount() { if (!mounted.get(element)) mounts++; mounted.set(element, true) },
@@ -499,6 +504,7 @@ test('caches hidden parent visibility across siblings in a release or intersecti
   let childChecks = 0
   const frames = []
   const parent = {
+    closest: () => null,
     checkVisibility() {
       parentChecks++
       return false

@@ -1,6 +1,7 @@
 // @ts-check
 import { KeyboardShortcuts } from '../../constants.js'
 import { matchesKeyboardShortcut } from './keyboardShortcuts.js'
+import { isRendered } from './rendered.js'
 
 /**
  * Provided by FtAutoGrid. Tiles only take their keyboard shortcuts inside a
@@ -128,7 +129,7 @@ export function isTileLeaving(tile) {
 export function getPageTiles(grid) {
   const page = grid.closest('.tabContent') ?? document.body
   return Array.from(page.querySelectorAll('.autoGrid'))
-    .filter(pageGrid => pageGrid.closest('[inert]') === null && pageGrid.checkVisibility())
+    .filter(pageGrid => pageGrid.closest('[inert]') === null && isRendered(pageGrid))
     .flatMap(pageGrid => Array.from(pageGrid.children))
 }
 

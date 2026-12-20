@@ -1,3 +1,5 @@
+import { isRendered } from './rendered.js'
+
 export const DEFAULT_SIZE = 360
 export const DEFAULT_HEIGHT = 202
 export const MIN_SIZE = 240
@@ -28,7 +30,7 @@ export function getScrollMiniInlineLayoutHeight(container, lastKnownHeight = 0) 
 
   // A background tab keeps its layout without rendering it, so its player
   // counts as hidden, and measuring it would lay out the hidden tab.
-  const width = container.checkVisibility?.() === false ? 0 : container.offsetWidth
+  const width = isRendered(container) ? container.offsetWidth : 0
   if (width <= 0) {
     return 0
   }

@@ -1,5 +1,7 @@
 // @ts-check
 
+import { isRendered } from './rendered.js'
+
 // Elements that can be in the Tab order. getTabStops drops the disabled,
 // hidden and inert ones, and those taken out with tabindex="-1".
 const FOCUSABLE_SELECTOR = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]'
@@ -28,7 +30,7 @@ function getTabStops(container) {
       !element.matches(':disabled') &&
       element.closest('[inert]') === null &&
       (!(element instanceof HTMLInputElement) || element.type !== 'radio' || isRadioGroupStop(element, container)) &&
-      element.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true })
+      isRendered(element, { visibilityProperty: true, checkVisibilityCSS: true })
   })
 }
 
