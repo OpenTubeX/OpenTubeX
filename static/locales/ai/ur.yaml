@@ -2492,6 +2492,8 @@ Video:
     Load Error: ٹرانسکرپٹ لوڈ نہیں ہو سکا۔
     Empty: اس ٹرانسکرپٹ میں کوئی متن نہیں ہے۔
     No Results: کوئی ٹرانسکرپٹ حصہ آپ کی تلاش سے مماثل نہیں۔
+    Not Translated: "اس ٹرانسکرپٹ کا ترجمہ کرنے کے لیے لینگویج ماڈل ڈاؤن لوڈ کرنا ضروری ہے۔"
+    Translate: "ترجمہ کریں"
   Retry With Built-in Extraction: بلٹ ان ایکسٹریکشن کے ساتھ دوبارہ کوشش کریں
   Retry With yt-dlp Extraction: yt-dlp ایکسٹریکشن کے ساتھ دوبارہ کوشش کریں
   Reloading video after streaming URL error: اسٹریمنگ URL ایرر کے بعد ویڈیو دوبارہ لوڈ ہو رہی ہے

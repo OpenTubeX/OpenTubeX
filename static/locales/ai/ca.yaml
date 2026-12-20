@@ -2793,6 +2793,8 @@ Video:
     Load Error: No s'ha pogut carregar la transcripció.
     Empty: Aquesta transcripció no conté text.
     No Results: Cap segment de la transcripció coincideix amb la cerca.
+    Not Translated: "Per traduir aquesta transcripció cal baixar un model de llengua."
+    Translate: "Tradueix"
   IP block: "YouTube ha blocat la vostra adreça IP per mirar vídeos, o aquest vídeo pot contenir contingut amb menors al qual YouTube restringeix l'accés als usuaris sense sessió iniciada. Si és un bloqueig d'IP, proveu de canviar a una altra VPN o servidor intermediari."
   Retry With Built-in Extraction: Torna-ho a provar amb l'extracció integrada
   Retry With yt-dlp Extraction: Torna-ho a provar amb l'extracció de yt-dlp

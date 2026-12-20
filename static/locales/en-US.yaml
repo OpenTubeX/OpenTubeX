@@ -3319,6 +3319,8 @@ Video:
     Unavailable: A transcript is not available for this video.
     Load Error: The transcript could not be loaded.
     Empty: This transcript does not contain any text.
+    Not Translated: Translating this transcript needs a language model download.
+    Translate: Translate
     No Results: No transcript segments match your search.
   IP block: 'YouTube has blocked your IP address from watching videos, or this video may contain content featuring minors that YouTube restricts access to for signed-out users. If this is an IP block, try switching to a different VPN or proxy.'
   IP block account hint: "OpenTubeX can also play these videos with your YouTube account. Sign in under Settings > Accounts & sync."

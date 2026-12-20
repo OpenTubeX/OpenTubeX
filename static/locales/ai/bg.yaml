@@ -2363,6 +2363,8 @@ Video:
     Load Error: Транскрипцията не можа да бъде заредена.
     Empty: Тази транскрипция не съдържа текст.
     No Results: Няма части от транскрипцията, които съответстват на търсенето ви.
+    Not Translated: "За превода на тази транскрипция трябва да се изтегли езиков модел."
+    Translate: "Преведи"
   Retry With Built-in Extraction: Нов опит с вграденото извличане
   Retry With yt-dlp Extraction: Нов опит с извличане чрез yt-dlp
   Reloading video after streaming URL error: Презареждане на видеоклипа след грешка в URL адреса на потока

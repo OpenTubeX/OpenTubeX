@@ -398,6 +398,8 @@ export const LEGACY_SETTING_RULES = Object.freeze([
     from: ['autoDownloadTranslationModels'],
     to: 'translationModelDownloads',
     renamesId: true,
+    profile: true,
+    byEditTime: true,
     convert: ({ autoDownloadTranslationModels }) => autoDownloadTranslationModels === false ? 'ask' : 'always',
   },
   // Pinned Quick Settings and settings excluded from sync follow the IDs of

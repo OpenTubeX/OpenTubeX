@@ -2414,6 +2414,8 @@ Video:
     Load Error: Транскрипт није могао да се учита.
     Empty: Овај транскрипт не садржи текст.
     No Results: Ниједан део транскрипта не одговара претрази.
+    Not Translated: "За превод овог транскрипта потребно је преузети језички модел."
+    Translate: "Преведи"
   Retry With Built-in Extraction: Покушај поново помоћу уграђеног издвајања
   Retry With yt-dlp Extraction: Покушај поново помоћу издвајања преко yt-dlp-а
   Reloading video after streaming URL error: Поновно учитавање видео-снимка након грешке URL-а стрима

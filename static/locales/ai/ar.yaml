@@ -2393,6 +2393,8 @@ Video:
     Load Error: لا يمكن تحميل النص.
     Empty: هذا النص لا يحتوي على أي نص.
     No Results: لا توجد مقاطع نصية تتطابق مع بحثك.
+    Not Translated: "تتطلب ترجمة هذا النص تنزيل نموذج لغة."
+    Translate: "ترجمة"
   Retry With Built-in Extraction: أعد المحاولة باستخدام الاستخراج المدمج
   Retry With yt-dlp Extraction: أعد المحاولة باستخدام استخراج yt-dlp
   Reloading video after streaming URL error: إعادة تحميل الفيديو بعد حدوث خطأ في عنوان URL

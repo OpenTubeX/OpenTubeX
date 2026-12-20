@@ -2419,6 +2419,8 @@ Video:
     Load Error: Transskriptionen kunne ikke indlæses.
     Empty: Denne transskription indeholder ingen tekst.
     No Results: Ingen dele af transskriptionen matcher din søgning.
+    Not Translated: "Oversættelse af denne transskription kræver download af en sprogmodel."
+    Translate: "Oversæt"
   Retry With Built-in Extraction: Prøv igen med indbygget udtræk
   Retry With yt-dlp Extraction: Prøv igen med udtræk via yt-dlp
   Reloading video after streaming URL error: Genindlæser video efter fejl i streaming-URL

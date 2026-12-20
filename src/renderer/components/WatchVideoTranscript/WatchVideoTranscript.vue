@@ -162,6 +162,14 @@
         theme="primary"
         @click="retryTranscript"
       />
+      <FtButton
+        v-else-if="translationSkipped"
+        :label="t('Video.Transcript.Translate')"
+        :icon="['fas', 'language']"
+        variant="filled"
+        theme="primary"
+        @click="retryTranscript"
+      />
     </FtStatusMessage>
     <div
       v-else
@@ -291,6 +299,12 @@ const props = defineProps({
   fullscreenOverlay: {
     type: Boolean,
     default: false
+  },
+  // Whether the user opened the transcript for these captions, rather than it staying open for
+  // the next video, which decides whether translating them can download a language model.
+  requested: {
+    type: Boolean,
+    default: true
   }
 })
 
@@ -318,6 +332,8 @@ const searchQuery = ref('')
 const segments = shallowRef([])
 const isLoading = ref(false)
 const loadFailed = ref(false)
+// Whether the translation of the transcript needs a language model that wasn't downloaded
+const translationSkipped = ref(false)
 const segmentList = useTemplateRef('segmentList')
 /** The list's height from the sidebar panel's resize handle */
 const listSize = usePanelSize('opentubex-transcript-panel-height')
@@ -396,6 +412,7 @@ const segmentChunkStates = computed(() => {
 const statusFailed = computed(() => props.captions.length > 0 && loadFailed.value)
 const statusIcon = computed(() => {
   if (statusFailed.value) return ['fas', 'circle-exclamation']
+  if (props.captions.length > 0 && translationSkipped.value) return ['fas', 'language']
   if (props.captions.length > 0 && segments.value.length > 0) return ['fas', 'magnifying-glass']
   return ['fas', 'file-lines']
 })
@@ -405,6 +422,9 @@ const statusMessage = computed(() => {
   }
   if (loadFailed.value) {
     return t('Video.Transcript.Load Error')
+  }
+  if (translationSkipped.value) {
+    return t('Video.Transcript.Not Translated')
   }
   if (segments.value.length === 0) {
     return t('Video.Transcript.Empty')
@@ -418,7 +438,7 @@ const statusMessage = computed(() => {
 
 // Opening the transcript, picking its language and retrying load what the user asked for.
 // Later videos' captions, while it stays open, translate like automatic translations.
-let loadRequestedByUser = true
+let loadRequestedByUser = props.requested
 
 function retryTranscript() {
   loadRequestedByUser = true
@@ -439,6 +459,7 @@ async function loadTranscript() {
   segments.value = []
   isLoading.value = false
   loadFailed.value = false
+  translationSkipped.value = false
 
   const caption = captions[Number(selectedCaptionIndex.value)]
   if (!caption) {
@@ -461,11 +482,14 @@ async function loadTranscript() {
   } catch (error) {
     // Resolving the URL can still fail after a newer selection aborted this
     // request, which must not mark the newer transcript as failed.
-    // A download the user declined needs no error state or log either.
-    if (error.name !== 'AbortError' && !controller.signal.aborted && !(error instanceof TranslationDownloadNotConfirmedError)) {
-      console.error('Unable to load transcript', error)
-      loadFailed.value = true
+    // A download the user declined, or that the translation skipped, offers to translate instead.
+    if (error.name === 'AbortError' || controller.signal.aborted) return
+    if (error instanceof TranslationDownloadNotConfirmedError) {
+      translationSkipped.value = true
+      return
     }
+    console.error('Unable to load transcript', error)
+    loadFailed.value = true
   } finally {
     if (loadController === controller) {
       loadController = null

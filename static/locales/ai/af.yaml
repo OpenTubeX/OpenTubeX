@@ -2628,6 +2628,8 @@ Video:
     Load Error: Die transkripsie kon nie gelaai word nie.
     Empty: Hierdie transkripsie bevat geen teks nie.
     No Results: Geen transkripsiesegmente pas by u soektog nie.
+    Not Translated: "Om hierdie transkripsie te vertaal, moet 'n taalmodel afgelaai word."
+    Translate: "Vertaal"
   Retry With Built-in Extraction: Probeer weer met ingeboude onttrekking
   Retry With yt-dlp Extraction: Probeer weer met yt-dlp-onttrekking
   Reloading video after streaming URL error: Herlaai video na stroom-URL-fout

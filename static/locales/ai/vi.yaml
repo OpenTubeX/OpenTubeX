@@ -2361,6 +2361,8 @@ Video:
     Load Error: Không thể tải bản chép lời.
     Empty: Bản chép lời này không có văn bản.
     No Results: Không có đoạn chép lời phù hợp với tìm kiếm.
+    Not Translated: "Cần tải xuống mô hình ngôn ngữ để dịch bản chép lời này."
+    Translate: "Dịch"
   Retry With Built-in Extraction: Thử lại bằng trình trích xuất tích hợp
   Retry With yt-dlp Extraction: Thử lại bằng yt-dlp
   Reloading video after streaming URL error: Đang tải lại video sau lỗi URL luồng

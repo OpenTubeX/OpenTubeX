@@ -2370,6 +2370,8 @@ Video:
     Load Error: Nid oedd modd llwytho'r trawsgrifiad.
     Empty: Nid yw'r trawsgrifiad hwn yn cynnwys unrhyw destun.
     No Results: Nid oes unrhyw segmentau o'r trawsgrifiad yn cyfateb i'ch chwiliad.
+    Not Translated: "Mae angen lawrlwytho model iaith i gyfieithu'r trawsgrifiad hwn."
+    Translate: "Cyfieithu"
   Retry With Built-in Extraction: Rhoi cynnig arall arni gydag echdynnu mewnol
   Retry With yt-dlp Extraction: Rhoi cynnig arall arni gydag echdynnu yt-dlp
   Reloading video after streaming URL error: Wrthi'n ail-lwytho'r fideo ar ôl gwall URL ffrydio

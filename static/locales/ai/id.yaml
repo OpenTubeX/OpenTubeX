@@ -2355,6 +2355,8 @@ Video:
     Load Error: Transkrip tidak dapat dimuat.
     Empty: Transkrip ini tidak berisi teks.
     No Results: Tidak ada segmen transkrip yang cocok dengan pencarian Anda.
+    Not Translated: "Menerjemahkan transkrip ini memerlukan unduhan model bahasa."
+    Translate: "Terjemahkan"
   Retry With Built-in Extraction: Coba lagi dengan ekstraksi bawaan
   Retry With yt-dlp Extraction: Coba lagi dengan ekstraksi yt-dlp
   Reloading video after streaming URL error: Memuat ulang video setelah galat URL streaming

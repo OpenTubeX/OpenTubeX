@@ -2372,6 +2372,8 @@ Video:
     Load Error: Transkripti yükləmək mümkün olmadı.
     Empty: Bu transkript heç bir mətn ehtiva etmir.
     No Results: Transkriptin heç bir hissəsi axtarışınıza uyğun gəlmir.
+    Not Translated: "Bu transkripti tərcümə etmək üçün dil modeli endirilməlidir."
+    Translate: "Tərcümə et"
   Retry With Built-in Extraction: Daxili əldəetmə üsulu ilə yenidən cəhd et
   Retry With yt-dlp Extraction: yt-dlp ilə əldəetməni yenidən sına
   Reloading video after streaming URL error: Yayım URL-i xətasından sonra video yenidən yüklənir

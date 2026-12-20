@@ -2352,6 +2352,8 @@ Video:
     Load Error: "N'eus ket bet gallet kargañ an treuzskrivadur."
     Empty: "N'endalc'h ket an treuzskrivadur-mañ testenn ebet."
     No Results: "N'eus tamm ebet eus an treuzskrivadur o klotañ gant ho klask."
+    Not Translated: "Evit treiñ an treuzskrivadur-mañ e rank bezañ pellgarget ur patrom yezh."
+    Translate: "Treiñ"
   Retry With Built-in Extraction: "Klask en-dro gant an eztennañ enframmat"
   Retry With yt-dlp Extraction: "Klask en-dro gant eztennañ yt-dlp"
   Reloading video after streaming URL error: "Oc'h adkargañ ar video goude ur fazi URL gwazh"

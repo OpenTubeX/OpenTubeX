@@ -2955,6 +2955,8 @@ Video:
     Unavailable: Für dieses Video ist kein Transkript verfügbar.
     Load Error: Das Transkript konnte nicht geladen werden.
     Empty: Dieses Transkript enthält keinen Text.
+    Not Translated: Für die Übersetzung dieses Transkripts muss ein Sprachmodell heruntergeladen werden.
+    Translate: Übersetzen
     No Results: Kein Transkriptabschnitt entspricht deiner Suche.
   Open in YouTube: In YouTube öffnen
   Copy YouTube Link: YouTube-Link kopieren

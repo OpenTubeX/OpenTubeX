@@ -2427,6 +2427,8 @@ Video:
     Load Error: Не ўдалося загрузіць расшыфроўку.
     Empty: У гэтай расшыфроўцы няма тэксту.
     No Results: Ніводны фрагмент расшыфроўкі не адпавядае пошукаваму запыту.
+    Not Translated: "Каб перакласці гэтую расшыфроўку, трэба спампаваць моўную мадэль."
+    Translate: "Перакласці"
   Retry With Built-in Extraction: Паўтарыць з убудаваным сродкам вымання
   Retry With yt-dlp Extraction: Паўтарыць з выманнем праз yt-dlp
   Reloading video after streaming URL error: Перазагрузка відэа пасля памылкі URL патоку

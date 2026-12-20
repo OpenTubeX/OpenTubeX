@@ -2,6 +2,7 @@ import { sel, setPlayerFullscreen, setWindowSize, test, expect } from '../../hel
 import { seekAsViewer, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
+import { mockTranslationModelCatalog } from '../../helpers/translation.mjs'
 
 test.use({ seed: { settings: WATCH_PAGE_SEED } })
 
@@ -37,32 +38,31 @@ test.describe('Shorts transcript navigation', () => {
     thumbnailUrl: `https://i.ytimg.com/vi/${videoId}/frame0.jpg?selected=1`
   }))
 
-  test.use({
-    seed: {
-      settings: {
-        ...WATCH_PAGE_SEED,
-        useCustomShortsPlayer: true,
-        useQuickPlaybackSpeedBar: true,
-        fetchSubscriptionsAutomatically: false
-      },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{
-          id: SHORTS_CHANNEL_ID,
-          name: 'Transcript Shorts',
-          thumbnail: ''
-        }]
-      }],
-      subscriptionCache: [{
-        _id: SHORTS_CHANNEL_ID,
-        shorts,
-        shortsTimestamp: new Date().toISOString()
+  const seed = {
+    settings: {
+      ...WATCH_PAGE_SEED,
+      useCustomShortsPlayer: true,
+      useQuickPlaybackSpeedBar: true,
+      fetchSubscriptionsAutomatically: false
+    },
+    profiles: [{
+      _id: 'allChannels',
+      name: 'All Channels',
+      bgColor: '#000000',
+      textColor: '#FFFFFF',
+      subscriptions: [{
+        id: SHORTS_CHANNEL_ID,
+        name: 'Transcript Shorts',
+        thumbnail: ''
       }]
-    }
-  })
+    }],
+    subscriptionCache: [{
+      _id: SHORTS_CHANNEL_ID,
+      shorts,
+      shortsTimestamp: new Date().toISOString()
+    }]
+  }
+  test.use({ seed })
 
   test('pausing and seeking near the end does not complete a Short', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
@@ -168,6 +168,46 @@ test.describe('Shorts transcript navigation', () => {
     await expect(page).toHaveURL(new RegExp(`#\\/watch\\/${CAPTIONLESS_SHORT_ID}\\?short=true`))
     await expect(transcriptPanel).toHaveCount(0)
     await expect(transcriptButton).toHaveCount(0)
+  })
+
+  test.describe('translated on the device, with models downloading only when the user translates', () => {
+    test.use({
+      seed: {
+        ...seed,
+        settings: {
+          ...seed.settings,
+          preferredCaptionLocale: 'de',
+          autoTranslatedCaptionLocale: 'de',
+          translationService: 'device',
+          translationModelDownloads: 'manual'
+        }
+      }
+    })
+
+    test('translates the transcript left open for the next Short only once the user asks', async ({ app, page }) => {
+      await mockPlayableWatchPage(app, page, { captionTranslations: true, captionVideoIds: CAPTIONED_SHORT_IDS })
+      const { catalogRequests, downloads } = await mockTranslationModelCatalog(page)
+      await page.locator(sel.searchInput).fill(`https://www.youtube.com/shorts/${CAPTIONED_SHORT_IDS[0]}`)
+      await page.locator(sel.searchInput).press('Enter')
+      await waitForPlayback(page)
+      const transcript = page.locator('.shortsAuxPanelTarget .watchVideoTranscript')
+
+      // Opening the transcript of the remembered translation downloads the model, which the mocked server fails
+      await page.locator('.shortsComponentAction').filter({ hasText: 'Transcript' }).getByRole('button').click()
+      await expect(transcript).toContainText('The transcript could not be loaded.')
+      expect(downloads.length).toBeGreaterThan(0)
+      const requestsBefore = [catalogRequests.length, downloads.length]
+
+      await waitForShortsNavigationReady(page)
+      await page.locator('.shortsNavigationButton').last().click()
+      await expect(page).toHaveURL(new RegExp(`#\\/watch\\/${CAPTIONED_SHORT_IDS[1]}\\?short=true`))
+      await expect(transcript).toContainText('Translating this transcript needs a language model download.')
+      expect([catalogRequests.length, downloads.length]).toEqual(requestsBefore)
+
+      // A click would scroll the button into view, which advances to the next Short.
+      await transcript.getByRole('button', { name: 'Translate', exact: true }).evaluate(element => element.click())
+      await expect.poll(() => downloads.length).toBeGreaterThan(requestsBefore[1])
+    })
   })
 
   test('fits the transcript inside the Shorts panel with a single scroller', { tag: '@scale' }, async ({ app, page }) => {

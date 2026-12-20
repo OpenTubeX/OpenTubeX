@@ -2402,6 +2402,8 @@ Video:
     Load Error: உரைநகலை ஏற்ற முடியவில்லை.
     Empty: இந்த உரைநகலில் உரை எதுவும் இல்லை.
     No Results: உங்கள் தேடலுக்குப் பொருந்தும் உரைநகல் பகுதிகள் இல்லை.
+    Not Translated: "இந்த உரைநகலை மொழிபெயர்க்க ஒரு மொழி மாதிரியைப் பதிவிறக்க வேண்டும்."
+    Translate: "மொழிபெயர்"
   Retry With Built-in Extraction: உள்ளமைந்த பிரித்தெடுப்புடன் மீண்டும் முயல்
   Retry With yt-dlp Extraction: yt-dlp பிரித்தெடுப்புடன் மீண்டும் முயல்
   Reloading video after streaming URL error: ஸ்ட்ரீமிங் URL பிழைக்குப் பிறகு காணொளி மீண்டும் ஏற்றப்படுகிறது

@@ -2356,6 +2356,8 @@ Video:
     Load Error: Litterointia ei voitu ladata.
     Empty: Tässä litteroinnissa ei ole tekstiä.
     No Results: Mikään litteroinnin kohta ei vastaa hakuasi.
+    Not Translated: "Tämän litteroinnin kääntäminen vaatii kielimallin lataamisen."
+    Translate: "Käännä"
   Retry With Built-in Extraction: Yritä uudelleen sisäisellä poiminnalla
   Retry With yt-dlp Extraction: Yritä uudelleen yt-dlp-poiminnalla
   Reloading video after streaming URL error: Video ladataan uudelleen suoratoisto-osoitteen virheen jälkeen

@@ -2315,6 +2315,8 @@ Video:
     Load Error: Не удалось загрузить расшифровку.
     Empty: В этой расшифровке нет текста.
     No Results: В расшифровке нет фрагментов, соответствующих поисковому запросу.
+    Not Translated: "Для перевода этой расшифровки нужно загрузить языковую модель."
+    Translate: "Перевести"
   Retry With Built-in Extraction: Повторить со встроенным извлечением
   Retry With yt-dlp Extraction: Повторить с извлечением через yt-dlp
   Reloading video after streaming URL error: Видео перезагружается после ошибки URL потока

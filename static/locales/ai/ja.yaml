@@ -2350,6 +2350,8 @@ Video:
     Load Error: 文字起こしを読み込めませんでした。
     Empty: この文字起こしにはテキストがありません。
     No Results: 検索に一致する文字起こしの区間はありません。
+    Not Translated: "この文字起こしを翻訳するには、言語モデルのダウンロードが必要です。"
+    Translate: "翻訳"
   Retry With Built-in Extraction: 内蔵の抽出方式で再試行
   Retry With yt-dlp Extraction: yt-dlpの抽出方式で再試行
   Reloading video after streaming URL error: ストリーミングURLのエラー後に動画を再読み込み中

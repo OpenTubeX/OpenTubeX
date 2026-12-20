@@ -11,9 +11,11 @@ const CONFIRMATION_TIME_MS = 15_000
  * models, which need no error message.
  */
 export class TranslationDownloadNotConfirmedError extends Error {
-  constructor() {
+  /** @param {boolean} [declined] whether the user declined it just now, rather than the translation not asking */
+  constructor(declined = false) {
     super('The language model download was not confirmed')
     this.name = 'TranslationDownloadNotConfirmedError'
+    this.declined = declined
   }
 }
 

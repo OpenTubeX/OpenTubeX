@@ -2435,6 +2435,8 @@ Video:
     Load Error: La transskribo ne povis esti ŝargita.
     Empty: Ĉi tiu transskribo ne enhavas tekston.
     No Results: Neniu segmento de la transskribo kongruas kun via serĉo.
+    Not Translated: "Por traduki ĉi tiun transskribon necesas elŝuti lingvomodelon."
+    Translate: "Traduki"
   Retry With Built-in Extraction: Reprovi per integrita elĉerpado
   Retry With yt-dlp Extraction: Reprovi per elĉerpado de yt-dlp
   Reloading video after streaming URL error: Reŝargado de videaĵo post eraro de flua URL

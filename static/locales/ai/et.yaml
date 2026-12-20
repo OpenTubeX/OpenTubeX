@@ -2265,6 +2265,8 @@ Video:
     Load Error: Transkriptsiooni ei saanud laadida.
     Empty: See transkriptsioon ei sisalda teksti.
     No Results: Ükski transkriptsiooni lõik ei vasta otsingule.
+    Not Translated: "Selle transkriptsiooni tõlkimiseks tuleb alla laadida keelemudel."
+    Translate: "Tõlgi"
   Retry With Built-in Extraction: Proovi uuesti sisseehitatud meetodiga
   Retry With yt-dlp Extraction: Proovi uuesti yt-dlp abil
   Reloading video after streaming URL error: Video laaditakse voogedastuse URL-i vea tõttu uuesti

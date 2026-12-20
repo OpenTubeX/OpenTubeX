@@ -2398,6 +2398,8 @@ Video:
     Load Error: Het transcript kan niet worden geladen.
     Empty: Dit transcript bevat geen tekst.
     No Results: Geen transcriptsegmenten komen overeen met je zoekopdracht.
+    Not Translated: "Voor het vertalen van dit transcript moet een taalmodel worden gedownload."
+    Translate: "Vertalen"
   Retry With Built-in Extraction: Opnieuw proberen met ingebouwde extractie
   Retry With yt-dlp Extraction: Opnieuw proberen met yt-dlp-extractie
   Reloading video after streaming URL error: Video opnieuw laden na fout met stream-URL

@@ -2350,6 +2350,8 @@ Video:
     Load Error: Prepis sa nepodarilo načítať.
     Empty: Tento prepis neobsahuje žiadny text.
     No Results: Hľadaniu nezodpovedajú žiadne časti prepisu.
+    Not Translated: "Preklad tohto prepisu vyžaduje stiahnutie jazykového modelu."
+    Translate: "Preložiť"
   Retry With Built-in Extraction: Skúsiť znova so vstavaným získavaním
   Retry With yt-dlp Extraction: Skúsiť znova so získavaním cez yt-dlp
   Reloading video after streaming URL error: Video sa po chybe adresy URL streamu znova načítava

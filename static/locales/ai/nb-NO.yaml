@@ -2350,6 +2350,8 @@ Video:
     Load Error: Transkripsjonen kunne ikke lastes inn.
     Empty: Denne transkripsjonen inneholder ingen tekst.
     No Results: Ingen deler av transkripsjonen samsvarer med søket.
+    Not Translated: "Oversettelse av denne transkripsjonen krever nedlasting av en språkmodell."
+    Translate: "Oversett"
   Retry With Built-in Extraction: Prøv på nytt med innebygd uthenting
   Retry With yt-dlp Extraction: Prøv på nytt med uthenting via yt-dlp
   Reloading video after streaming URL error: Laster inn videoen på nytt etter en feil med strømmeadressen

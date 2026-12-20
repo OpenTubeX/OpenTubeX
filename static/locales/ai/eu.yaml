@@ -2350,6 +2350,8 @@ Video:
     Load Error: Ezin izan da transkripzioa kargatu.
     Empty: Transkripzio honek ez du testurik.
     No Results: Transkripzioko zatirik ez dator bat bilaketarekin.
+    Not Translated: "Transkripzio hau itzultzeko hizkuntza-eredu bat deskargatu behar da."
+    Translate: "Itzuli"
   Retry With Built-in Extraction: Saiatu berriro erauzketa integratuarekin
   Retry With yt-dlp Extraction: Saiatu berriro yt-dlp erauzketarekin
   Reloading video after streaming URL error: Bideoa berriro kargatzen korrontearen URLak huts egin ondoren

@@ -2303,6 +2303,8 @@ Video:
     Load Error: Não foi possível carregar a transcrição.
     Empty: Esta transcrição não contém texto.
     No Results: Nenhum segmento da transcrição corresponde à sua pesquisa.
+    Not Translated: "Traduzir esta transcrição requer baixar um modelo de idioma."
+    Translate: "Traduzir"
   Retry With Built-in Extraction: Tentar novamente com a extração integrada
   Retry With yt-dlp Extraction: Tentar novamente com a extração do yt-dlp
   Reloading video after streaming URL error: A recarregar o vídeo após um erro no URL de transmissão

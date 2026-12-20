@@ -2352,6 +2352,8 @@ Video:
     Load Error: Не вдалося завантажити текст відео.
     Empty: Текст цього відео порожній.
     No Results: У тексті відео немає фрагментів, що відповідають пошуку.
+    Not Translated: "Щоб перекласти текст цього відео, потрібно завантажити мовну модель."
+    Translate: "Перекласти"
   Retry With Built-in Extraction: Повторити з вбудованим засобом видобування
   Retry With yt-dlp Extraction: Повторити з видобуванням через yt-dlp
   Reloading video after streaming URL error: Повторне завантаження відео після помилки URL-адреси потоку

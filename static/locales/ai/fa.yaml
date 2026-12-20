@@ -2427,6 +2427,8 @@ Video:
     Load Error: رونوشت بارگیری نشد.
     Empty: این رونوشت متنی ندارد.
     No Results: هیچ بخشی از رونوشت با جست‌وجوی شما مطابقت ندارد.
+    Not Translated: "ترجمهٔ این رونوشت به بارگیری یک مدل زبانی نیاز دارد."
+    Translate: "ترجمه"
   Retry With Built-in Extraction: تلاش دوباره با استخراج داخلی
   Retry With yt-dlp Extraction: تلاش دوباره با استخراج yt-dlp
   Reloading video after streaming URL error: در حال بارگیری دوبارهٔ ویدیو پس از خطای نشانی پخش

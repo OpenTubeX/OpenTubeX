@@ -2350,6 +2350,8 @@ Video:
     Load Error: Nem sikerült betölteni az átiratot.
     Empty: Ez az átirat nem tartalmaz szöveget.
     No Results: Az átirat egyetlen részlete sem felel meg a keresésnek.
+    Not Translated: "Az átirat fordításához le kell tölteni egy nyelvi modellt."
+    Translate: "Fordítás"
   Retry With Built-in Extraction: Újrapróbálkozás a beépített kinyeréssel
   Retry With yt-dlp Extraction: Újrapróbálkozás yt-dlp-kinyeréssel
   Reloading video after streaming URL error: Videó újratöltése az adatfolyam URL-jének hibája után

@@ -2658,6 +2658,8 @@ Video:
     Load Error: 스크립트를 불러올 수 없습니다.
     Empty: 이 스크립트에는 텍스트가 없습니다.
     No Results: 검색과 일치하는 스크립트 구간이 없습니다.
+    Not Translated: "이 스크립트를 번역하려면 언어 모델을 다운로드해야 합니다."
+    Translate: "번역"
   IP block: YouTube에서 이 IP 주소의 동영상 시청을 차단했거나, 이 동영상에 YouTube가 로그인하지 않은 사용자의 접근을 제한하는 미성년자 관련 콘텐츠가 포함되어 있을 수 있습니다. IP 차단이라면 다른 VPN이나 프록시로 전환해 보세요.
   Retry With Built-in Extraction: 내장 추출로 다시 시도
   Retry With yt-dlp Extraction: yt-dlp 추출로 다시 시도

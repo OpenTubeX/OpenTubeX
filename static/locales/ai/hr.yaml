@@ -2369,6 +2369,8 @@ Video:
     Load Error: Prijepis nije moguće učitati.
     Empty: Ovaj prijepis ne sadrži tekst.
     No Results: Nijedan dio prijepisa ne odgovara vašem pretraživanju.
+    Not Translated: "Za prijevod ovog prijepisa potrebno je preuzeti jezični model."
+    Translate: "Prevedi"
   Retry With Built-in Extraction: Pokušaj ponovno s ugrađenim izdvajanjem
   Retry With yt-dlp Extraction: Pokušaj ponovno s izdvajanjem putem yt-dlp-a
   Reloading video after streaming URL error: Ponovno učitavanje videozapisa nakon pogreške URL-a toka

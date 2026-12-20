@@ -38,10 +38,27 @@ async function translateWithService(text, targetLanguage, sourceLanguage, servic
  */
 async function translateOriginalCaption(url, translationLanguage, translate, service, automatic) {
   const sourceLanguage = new URL(url).searchParams.get('lang') ?? undefined
-  return await getTranslatedCaptionUrl(url, translationLanguage,
-    (text, language) => translate(text, language, sourceLanguage, service, automatic), undefined,
+  const load = () => getTranslatedCaptionUrl(url, translationLanguage,
+    (text, language) => translate(text, language, sourceLanguage, service, automatic).catch((error) => {
+      if (automatic && error?.name === 'TranslationDownloadNotConfirmedError' && !error.declined) skippedDownloads.add(error)
+      throw error
+    }), undefined,
     `${service}\n${url}`)
+  try {
+    return await load()
+  } catch (error) {
+    // Picking captions that waited for an automatic translation, which skipped the
+    // model download without asking, downloads it.
+    if (automatic || !skippedDownloads.has(error)) throw error
+    return await load()
+  }
 }
+
+/**
+ * Downloads that automatic caption translations skipped without asking.
+ * @type {WeakSet<Error>}
+ */
+const skippedDownloads = new WeakSet()
 
 /**
  * @param {string} url

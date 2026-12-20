@@ -2350,6 +2350,8 @@ Video:
     Load Error: Döküm yüklenemedi.
     Empty: Bu dökümde metin yok.
     No Results: Aramanızla eşleşen döküm bölümü yok.
+    Not Translated: "Bu dökümü çevirmek için bir dil modelinin indirilmesi gerekiyor."
+    Translate: "Çevir"
   Retry With Built-in Extraction: Yerleşik çıkarmayla yeniden dene
   Retry With yt-dlp Extraction: yt-dlp çıkarmasıyla yeniden dene
   Reloading video after streaming URL error: Akış URL'si hatasından sonra video yeniden yükleniyor

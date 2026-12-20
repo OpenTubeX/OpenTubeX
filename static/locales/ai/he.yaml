@@ -2395,6 +2395,8 @@ Video:
     Load Error: לא ניתן לטעון את התמלול.
     Empty: התמלול הזה אינו מכיל טקסט.
     No Results: אין בתמלול קטעים שתואמים לחיפוש.
+    Not Translated: "תרגום התמלול הזה דורש הורדה של מודל שפה."
+    Translate: "תרגום"
   Retry With Built-in Extraction: ניסיון חוזר עם החילוץ המובנה
   Retry With yt-dlp Extraction: ניסיון חוזר עם חילוץ באמצעות yt-dlp
   Reloading video after streaming URL error: הסרטון נטען מחדש לאחר שגיאה בכתובת ההזרמה

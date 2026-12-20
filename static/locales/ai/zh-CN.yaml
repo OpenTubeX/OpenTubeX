@@ -2350,6 +2350,8 @@ Video:
     Load Error: 无法加载字幕文本。
     Empty: 此字幕文本不包含任何文字。
     No Results: 没有符合搜索条件的字幕片段。
+    Not Translated: "翻译此字幕文本需要下载语言模型。"
+    Translate: "翻译"
   Retry With Built-in Extraction: 使用内置提取功能重试
   Retry With yt-dlp Extraction: 使用 yt-dlp 提取功能重试
   Reloading video after streaming URL error: 视频流 URL 出错后正在重新加载视频

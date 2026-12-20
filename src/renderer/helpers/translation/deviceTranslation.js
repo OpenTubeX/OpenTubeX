@@ -344,10 +344,9 @@ async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) 
   const declinesBefore = declineCount
   // Translations whose files are already stored don't wait behind another one's catalog fetch or prompt.
   if (await hasStoredFiles(steps)) return []
-  const mode = getDownloadMode()
   // Automatic translations, such as of descriptions or captions, only use stored models,
   // without even fetching the catalog.
-  if (mode === 'manual' && automatic) throw new TranslationDownloadNotConfirmedError()
+  if (automatic && getDownloadMode() === 'manual') throw new TranslationDownloadNotConfirmedError()
 
   const previous = downloadCheck
   /** @type {() => void} */
@@ -356,6 +355,9 @@ async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) 
   try {
     await previous
     const { engine, engineDownload, models, running } = await getMissingDownloads(steps)
+    // The setting can change while the catalog loads.
+    const mode = getDownloadMode()
+    if (automatic && mode === 'manual' && (engine || models.length > 0)) throw new TranslationDownloadNotConfirmedError()
     if (mode === 'ask' && (engine || models.length > 0)) {
       // Automatic translations, such as of a busy chat, ask for each download once a session,
       // and others don't ask again for one declined while they waited, such as for another
@@ -373,7 +375,7 @@ async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) 
       if (!confirmed) {
         declineCount++
         for (const key of keys) declinedDownloads.set(key, declineCount)
-        throw new TranslationDownloadNotConfirmedError()
+        throw new TranslationDownloadNotConfirmedError(true)
       }
       for (const key of keys) declinedDownloads.delete(key)
     }

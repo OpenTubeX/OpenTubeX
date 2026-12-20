@@ -2356,6 +2356,8 @@ Video:
     Load Error: Ekki tókst að hlaða textauppskriftina.
     Empty: Textauppskriftin inniheldur engan texta.
     No Results: Enginn hluti textauppskriftarinnar samsvarar leitinni.
+    Not Translated: "Til að þýða þessa textauppskrift þarf að sækja tungumálalíkan."
+    Translate: "Þýða"
   Retry With Built-in Extraction: Reyna aftur með innbyggðri útdráttaraðferð
   Retry With yt-dlp Extraction: Reyna aftur með yt-dlp-útdrætti
   Reloading video after streaming URL error: Endurhleð myndband eftir villu í streymisslóð

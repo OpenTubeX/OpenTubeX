@@ -8987,8 +8987,10 @@ function wrapTextTrackSelection() {
     const activeTextTrack = player.getTextTracks().find(textTrack => textTrack.active)
 
     if (isUserAction) {
-      // A caption chosen while the tracks are still being added must not be replaced by the restored one
+      // A caption chosen while the tracks are still being added must not be replaced by the restored one,
+      // nor by an auto-translation picked earlier that is still translating.
       restoreCaptionIndex = null
+      captionTranslationSelectionGeneration++
 
       // For videos played from a URL, Shaka applies the preferred captions only after the first frame
       // has loaded, if no captions are on by then. Drop the preference so it can't undo the user's choice.
@@ -9011,7 +9013,7 @@ function wrapTextTrackSelection() {
 
       // Picking the shown captions again loads them again when they weren't translated
       const reload = isUserAction && activeTextTrack?.id === track.id &&
-        untranslatedCaptionUrls.has(captionSources.get(player)?.get(track.id)?.url)
+        untranslatedCaptionUrls.has(captionOfTrack(track)?.url)
       if (activeTextTrack && (activeTextTrack.id !== track.id || reload)) {
         selectTextTrack(null)
         clearDisplayedCaptions()
@@ -10192,9 +10194,9 @@ async function getTranslatedCaptionRequestUrl(url, captionUrl = url, automatic =
  * @param {string} translationUrl
  */
 function showOriginalOfUntranslatedCaptions(translationUrl) {
-  const sources = player && captionSources.get(player)
-  const activeTrack = player?.getTextTracks().find(track => track.active)
-  if (!sources || !activeTrack || sources.get(activeTrack.id)?.url !== translationUrl) return
+  const tracks = player?.getTextTracks() ?? []
+  const activeTrack = tracks.find(track => track.active)
+  if (!activeTrack || captionOfTrack(activeTrack)?.url !== translationUrl) return
 
   /** @param {string} url */
   const withoutTranslation = (url) => {
@@ -10204,10 +10206,21 @@ function showOriginalOfUntranslatedCaptions(translationUrl) {
     return parsed.toString()
   }
   const original = withoutTranslation(translationUrl)
-  const originalId = [...sources].find(([, caption]) => !isTranslatedCaptionUrl(caption.url) &&
-    URL.canParse(caption.url) && withoutTranslation(caption.url) === original)?.[0]
-  const originalTrack = player.getTextTracks().find(track => track.id === originalId)
+  // Tracks from a SABR manifest, and legacy automatic captions, are only found through the caption list.
+  const originalTrack = tracks.find((track) => {
+    const url = track.id !== activeTrack.id ? captionOfTrack(track)?.url : undefined
+    return url !== undefined && !isTranslatedCaptionUrl(url) && URL.canParse(url) && withoutTranslation(url) === original
+  })
   if (originalTrack) player.selectTextTrack(originalTrack, false)
+}
+
+/**
+ * The caption that a text track shows.
+ * @param {shaka.extern.Track} track
+ */
+function captionOfTrack(track) {
+  return captionSources.get(player)?.get(track.id) ??
+    props.captions.find(caption => findMatchingTextTrack([track], caption))
 }
 
 /**
@@ -10328,9 +10341,7 @@ async function selectCaptionTranslation(caption, captionPlayer) {
  * @param {shaka.extern.Track} track
  */
 function rememberAutoTranslatedCaption(track) {
-  // Tracks from a SABR manifest are not added by us, so they are only found through the caption list
-  const caption = captionSources.get(player)?.get(track.id) ??
-    props.captions.find(caption => findMatchingTextTrack([track], caption))
+  const caption = captionOfTrack(track)
   const language = caption?.isAutotranslated ? caption.language : ''
 
   if (language !== store.getters.getAutoTranslatedCaptionLocale) {
@@ -13942,7 +13953,8 @@ function addVideoCaption(caption) {
   if (props.format === 'legacy') {
     const url = new URL(caption.url)
 
-    if (url.hostname.endsWith('.youtube.com') && url.pathname === '/api/timedtext' &&
+    // Translations load once they're shown, see `addCaptionTrack`.
+    if (url.hostname.endsWith('.youtube.com') && url.pathname === '/api/timedtext' && !isTranslatedCaptionUrl(caption.url) &&
       url.searchParams.get('caps') === 'asr' && url.searchParams.get('kind') === 'asr' && url.searchParams.get('fmt') === 'vtt') {
       return (async () => {
         try {

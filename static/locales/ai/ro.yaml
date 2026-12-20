@@ -2354,6 +2354,8 @@ Video:
     Load Error: Transcrierea nu a putut fi încărcată.
     Empty: Această transcriere nu conține text.
     No Results: Niciun segment din transcriere nu corespunde căutării.
+    Not Translated: "Traducerea acestei transcrieri necesită descărcarea unui model lingvistic."
+    Translate: "Traduceți"
   Retry With Built-in Extraction: Reîncearcă folosind extragerea încorporată
   Retry With yt-dlp Extraction: Reîncearcă folosind extragerea yt-dlp
   Reloading video after streaming URL error: Se reîncarcă videoclipul după o eroare a adresei URL a fluxului

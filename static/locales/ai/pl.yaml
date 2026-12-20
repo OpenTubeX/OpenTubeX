@@ -1998,6 +1998,9 @@ Video:
   Translate Chat Message: "Przetłumacz wiadomość"
   Show Original Chat Message: "Pokaż oryginalną wiadomość"
   Translating Chat Message: "Tłumaczenie wiadomości"
+  Transcript:
+    Not Translated: "Przetłumaczenie tej transkrypcji wymaga pobrania modelu językowego."
+    Translate: "Przetłumacz"
 Change Format:
   yt-dlp Error Template: "yt-dlp nie mógł dostarczyć strumieni: {error}"
   Local Video File: Lokalny plik filmu
