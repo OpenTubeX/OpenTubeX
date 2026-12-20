@@ -755,6 +755,12 @@
             :icon="['fas', 'images']"
           />
           <FtSettingSwitchRow
+            setting="enableMobileDoubleTapSeek"
+            :title="t('Settings.Player Settings.Double-Tap the Sides to Skip')"
+            :tooltip="t('Tooltips.Player Settings.Double-Tap the Sides to Skip')"
+            :icon="['fas', 'forward']"
+          />
+          <FtSettingSwitchRow
             setting="enableMobileChapterTaps"
             :title="t('Settings.Player Settings.Double-Tap With Two Fingers to Skip Chapters')"
             :tooltip="t('Tooltips.Player Settings.Double-Tap With Two Fingers to Skip Chapters')"

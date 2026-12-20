@@ -1234,6 +1234,7 @@ Settings:
     Timestamp Notes:
       Enable: "Aktivera tidsstämpelanteckningar"
       Show Notes: 'Visa anteckningar'
+    Double-Tap the Sides to Skip: "Dubbeltryck på sidorna av videon för att spola"
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltryck med två fingrar för att hoppa mellan kapitel"
     Player Controls:
       Audio: Ljud
@@ -3039,6 +3040,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Visa statusfältet bara när du sveper från skärmkanten och dölj det igen efter en stund. Att trycka på spelaren visar det inte längre."
     Ask Before Preloading Large Playlists: "Ber om bekräftelse innan alla videor i en spellista med fler än {count} videor förinläses."
     Enable Timestamp Notes: 'Lägger till en spelarknapp som pausar videon och öppnar en anteckning som länkar till det aktuella ögonblicket, samt en knapp Lägg till markör som sparar ögonblicket utan att pausa, så att du kan lägga till en anteckning senare. Båda har även kortkommandon. Sidan Anteckningar samlar dina anteckningar per video, där du kan redigera dem, kopiera dem som Markdown, spara dem i en fil eller, på datorn, lägga till dem i Obsidian.'
+    Double-Tap the Sides to Skip: "Dubbeltryck på högra sidan av videon för att spola framåt eller på vänstra sidan för att spola bakåt med intervallet för snabbspolning framåt och bakåt. Varje ytterligare tryck på samma sida spolar igen."
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltryck med två fingrar på videons högra sida för att hoppa till nästa kapitel, eller på vänster sida för att gå tillbaka till början av det aktuella kapitlet. Under ett kapitels första 3 sekunder går vänster sida i stället till föregående kapitel, så när du upprepar det stegar du bakåt genom kapitlen."
     Auto Select Dubs: När en videos originalljud är på ett språk du inte kan läsa spelas dess dubbning upp på ett språk du kan läsa, om det finns någon. Du kan läsa appens språk, innehållsspråket och språken som lagts till under ”Översättning”. Du kan fortfarande välja ett annat ljudspår i spelaren.
   Download Settings:

@@ -1548,6 +1548,19 @@ test('keeps mobile double-tap seek zones on the video beside the fullscreen queu
       // Separate the next location's taps from this double tap.
       await page.waitForTimeout(400)
     }
+
+    // With double-tap skipping turned off, side taps only toggle the controls.
+    await page.evaluate(() => window.$store.dispatch('updateEnableMobileDoubleTapSeek', false))
+    await video.evaluate(element => { element.currentTime = 10 })
+    const bounds = await surface.boundingBox()
+    const point = { x: bounds.x + bounds.width * 0.9, y: bounds.y + bounds.height * 0.3 }
+    for (let tap = 0; tap < 2; tap++) {
+      await touch('touchStart', point)
+      await touch('touchEnd')
+    }
+    // Outlast the double-tap window and the seek commit delay.
+    await page.waitForTimeout(800)
+    expect(await video.evaluate(element => element.currentTime)).toBe(10)
   } finally {
     await touch('touchCancel').catch(() => {})
     await cdp.detach()

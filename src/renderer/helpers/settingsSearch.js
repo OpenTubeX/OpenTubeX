@@ -764,6 +764,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     'Swipe Up or Down to Enter or Exit Fullscreen',
     'Swipe Left or Right to Seek in Fullscreen',
     'Show Swipe to Seek Preview',
+    'Double-Tap the Sides to Skip',
     'Double-Tap With Two Fingers to Skip Chapters',
     'Swipe Gestures',
     'Continue Playback When Screen Is Locked',

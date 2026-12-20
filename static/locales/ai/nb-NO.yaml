@@ -1234,6 +1234,7 @@ Settings:
     Timestamp Notes:
       Enable: "Slå på tidsstempelnotater"
       Show Notes: 'Vis notater'
+    Double-Tap the Sides to Skip: "Dobbelttrykk på sidene av videoen for å spole"
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingre for å hoppe mellom kapitler"
     Player Controls:
       Audio: Lyd
@@ -3043,6 +3044,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Vis statuslinjen bare når du sveiper fra skjermkanten, og skjul den igjen etter et øyeblikk. Å trykke på avspilleren viser den ikke lenger."
     Ask Before Preloading Large Playlists: "Ber om bekreftelse før alle videoene i en spilleliste med mer enn {count} videoer forhåndslastes."
     Enable Timestamp Notes: 'Legger til en avspillerknapp som setter videoen på pause og åpner et notat som lenker til det nåværende øyeblikket, og en Legg til markør-knapp som lagrer øyeblikket uten å sette på pause, slik at du kan legge til et notat senere. Begge har også hurtigtaster. Notatsiden samler notatene dine per video, og der kan du redigere dem, kopiere dem som Markdown, lagre dem i en fil eller, på datamaskinen, legge dem til i Obsidian.'
+    Double-Tap the Sides to Skip: "Dobbelttrykk på høyre side av videoen for å spole frem eller på venstre side for å spole tilbake med intervallet for spoling frem og tilbake. Hvert nytt trykk på samme side spoler igjen."
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingre på høyre side av videoen for å hoppe til neste kapittel, eller på venstre side for å gå tilbake til starten av gjeldende kapittel. I de første 3 sekundene av et kapittel går venstre side i stedet til forrige kapittel, så når du gjentar det, går du bakover gjennom kapitlene."
     Auto Select Dubs: Når originallyden i en video er på et språk du ikke kan lese, spilles dubbingen på et språk du kan lese, hvis den finnes. Du kan lese appspråket, innholdsspråket og språkene som er lagt til under «Oversettelse». Du kan fortsatt velge et annet lydspor i spilleren.
   Download Settings:

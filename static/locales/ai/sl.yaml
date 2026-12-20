@@ -1440,6 +1440,7 @@ Settings:
     Timestamp Notes:
       Enable: "Omogoči opombe s časovnimi oznakami"
       Show Notes: 'Pokaži opombe'
+    Double-Tap the Sides to Skip: "Dvojni dotik ob straneh videoposnetka za previjanje"
     Double-Tap With Two Fingers to Skip Chapters: "Dvojni dotik z dvema prstoma za preskakovanje poglavij"
     Player Controls:
       Audio: Zvok
@@ -3541,6 +3542,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Pokaži vrstico stanja samo, ko podrsate z roba zaslona, in jo čez trenutek znova skrij. Dotik predvajalnika je ne prikaže več."
     Ask Before Preloading Large Playlists: "Pred prednalaganjem vseh videoposnetkov s seznama predvajanja z več kot {count} videoposnetki zahteva potrditev."
     Enable Timestamp Notes: 'V predvajalnik doda gumb, ki zaustavi videoposnetek in odpre opombo s povezavo do trenutnega trenutka, ter gumb Dodaj zaznamek, ki shrani trenutek brez zaustavitve, da lahko opombo dodate pozneje. Oba imata tudi bližnjice na tipkovnici. Stran Opombe zbira vaše opombe po videoposnetkih, kjer jih lahko urejate, kopirate kot Markdown, shranite v datoteko ali na računalniku dodate v Obsidian.'
+    Double-Tap the Sides to Skip: "Dvakrat se dotaknite desne strani videoposnetka za previjanje naprej ali leve strani za previjanje nazaj, za interval hitrega previjanja naprej/nazaj. Vsak nadaljnji dotik na isti strani previje znova."
     Double-Tap With Two Fingers to Skip Chapters: "Z dvema prstoma se dvakrat dotaknite desne strani videoposnetka, da skočite na naslednje poglavje, ali leve strani, da se vrnete na začetek trenutnega poglavja. V prvih 3 sekundah poglavja vas leva stran namesto tega premakne na prejšnje poglavje, zato se s ponavljanjem pomikate nazaj po poglavjih."
     Auto Select Dubs: Ko je izvirni zvok videoposnetka v jeziku, ki ga ne razumete, predvaja njegovo sinhronizacijo v jeziku, ki ga razumete, če obstaja. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. V predvajalniku lahko še vedno izberete drug zvočni posnetek.
   External Player Settings:

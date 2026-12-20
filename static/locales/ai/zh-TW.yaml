@@ -1234,6 +1234,7 @@ Settings:
     Timestamp Notes:
       Enable: "啟用時間戳記筆記"
       Show Notes: '顯示筆記'
+    Double-Tap the Sides to Skip: "輕觸影片兩側兩下以快轉或倒帶"
     Double-Tap With Two Fingers to Skip Chapters: "雙指輕觸兩下以跳轉章節"
     Player Controls:
       Audio: 音訊
@@ -3041,6 +3042,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "僅在從螢幕邊緣滑動時顯示狀態列，並在片刻後再次隱藏。輕觸播放器不再顯示狀態列。"
     Ask Before Preloading Large Playlists: "預先載入超過 {count} 部影片的播放清單中的所有影片前要求確認。"
     Enable Timestamp Notes: '新增播放器按鈕，可暫停影片並開啟一則連結至目前時間點的筆記，以及「新增標記」按鈕，可在不暫停的情況下儲存目前時間點，方便你稍後補充筆記。兩者也都有鍵盤快速鍵。「筆記」頁面會依影片彙整你的筆記，你可以在其中編輯、複製為 Markdown、儲存為檔案，或在桌面版中新增至 Obsidian。'
+    Double-Tap the Sides to Skip: "在影片右側輕觸兩下可快轉，在左側輕觸兩下可倒帶，跳轉距離為快轉／倒帶間隔。在同一側繼續輕觸會再次跳轉。"
     Double-Tap With Two Fingers to Skip Chapters: "用雙指輕觸影片右側兩下可跳到下一個章節，輕觸左側兩下可回到目前章節的開頭。在章節開始後的3秒內，左側會改為跳到上一個章節，因此重複操作即可逐章倒退。"
     Auto Select Dubs: 當影片的原始音訊使用您看不懂的語言時，若有配音，會播放您看得懂的語言的配音。您看得懂的語言包括應用程式語言、內容語言，以及在「翻譯」中加入的語言。您仍可在播放器中選擇其他音訊軌。
   Download Settings:

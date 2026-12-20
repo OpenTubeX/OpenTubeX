@@ -6338,6 +6338,7 @@ const {
     seekBySeconds(distance, true, false, false, 'touch')
     return distance
   },
+  isDoubleTapSeekEnabled: () => store.getters.getEnableMobileDoubleTapSeek,
   isTwoFingerTapEnabled: mobileChapterTapsEnabled,
   onTwoFingerDoubleTap: direction => {
     const index = navigateChapters(direction > 0 ? 'next' : 'restart')

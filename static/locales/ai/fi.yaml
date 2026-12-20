@@ -1234,6 +1234,7 @@ Settings:
     Timestamp Notes:
       Enable: "Ota aikaleimamuistiinpanot käyttöön"
       Show Notes: "Näytä muistiinpanot"
+    Double-Tap the Sides to Skip: "Kelaa kaksoisnapauttamalla videon reunoja"
     Double-Tap With Two Fingers to Skip Chapters: "Siirry lukuihin kaksoisnapauttamalla kahdella sormella"
     Player Controls:
       Audio: Ääni
@@ -3047,6 +3048,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Näytä tilarivi vain, kun pyyhkäiset näytön reunasta, ja piilota se taas hetken kuluttua. Soittimen napauttaminen ei enää näytä sitä."
     Ask Before Preloading Large Playlists: "Pyytää vahvistusta ennen kuin kaikki videot esiladataan soittolistalta, jossa on yli {count} videota."
     Enable Timestamp Notes: "Lisää soittimeen painikkeen, joka keskeyttää videon ja avaa muistiinpanon, joka linkittää nykyiseen kohtaan, sekä Lisää merkki -painikkeen, joka tallentaa kohdan keskeyttämättä, jotta voit lisätä muistiinpanon myöhemmin. Molemmille on myös pikanäppäimet. Muistiinpanot-sivu kokoaa muistiinpanosi videoittain, ja voit muokata niitä, kopioida ne Markdownina, tallentaa ne tiedostoon tai lisätä ne työpöydällä Obsidianiin."
+    Double-Tap the Sides to Skip: "Kaksoisnapauta videon oikeaa reunaa kelataksesi eteenpäin tai vasenta reunaa kelataksesi taaksepäin pikakelauksen intervallin verran. Jokainen seuraava napautus samalla puolella kelaa uudelleen."
     Double-Tap With Two Fingers to Skip Chapters: "Kaksoisnapauta videon oikeaa reunaa kahdella sormella siirtyäksesi seuraavaan lukuun tai vasenta reunaa palataksesi nykyisen luvun alkuun. Luvun ensimmäisten 3 sekunnin aikana vasen reuna siirtää sen sijaan edelliseen lukuun, joten toistamalla siirryt lukuja taaksepäin yksi kerrallaan."
     Auto Select Dubs: Kun videon alkuperäinen ääni on kielellä, jota et osaa lukea, toistaa sen jälkiäänityksen kielellä, jota osaat, jos sellainen on. Osaat lukea sovelluksen kieltä, sisällön kieltä ja kieliä, jotka on lisätty kohdassa ”Kääntäminen”. Voit edelleen valita soittimessa toisen ääniraidan.
   Download Settings:

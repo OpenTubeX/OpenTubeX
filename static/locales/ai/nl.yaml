@@ -1249,6 +1249,7 @@ Settings:
     Timestamp Notes:
       Enable: "Notities met tijdstempel inschakelen"
       Show Notes: 'Notities tonen'
+    Double-Tap the Sides to Skip: "Dubbeltik op de zijkanten van de video om te spoelen"
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers om hoofdstukken over te slaan"
     Player Controls:
       Audio: Audio
@@ -3106,6 +3107,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Toon de statusbalk alleen wanneer je vanaf de schermrand veegt en verberg deze na een moment weer. Tikken op de speler toont hem niet meer."
     Ask Before Preloading Large Playlists: "Vraagt om bevestiging voordat alle video’s van een afspeellijst met meer dan {count} video’s vooraf worden geladen."
     Enable Timestamp Notes: 'Voegt een spelerknop toe die de video pauzeert en een notitie opent die naar het huidige moment linkt, en een knop Markering toevoegen die het moment opslaat zonder te pauzeren, zodat je later een notitie kunt toevoegen. Voor beide zijn er ook sneltoetsen. Op de pagina Notities staan je notities per video, waar je ze kunt bewerken, als Markdown kunt kopiëren, in een bestand kunt opslaan of, op de computer, aan Obsidian kunt toevoegen.'
+    Double-Tap the Sides to Skip: "Dubbeltik op de rechterkant van de video om vooruit te spoelen of op de linkerkant om terug te spoelen, met de ingestelde doorspoel-/terugspoelstap. Elke volgende tik op dezelfde kant spoelt opnieuw."
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers op de rechterkant van de video om naar het volgende hoofdstuk te gaan, of op de linkerkant om terug te gaan naar het begin van het huidige hoofdstuk. In de eerste 3 seconden van een hoofdstuk gaat de linkerkant in plaats daarvan naar het vorige hoofdstuk, dus door het te herhalen ga je stap voor stap terug door de hoofdstukken."
     Auto Select Dubs: Als de oorspronkelijke audio van een video in een taal is die je niet kunt lezen, wordt de nagesynchroniseerde versie in een taal die je wel kunt lezen afgespeeld, als die er is. Je kunt de taal van de app, de taal van de inhoud en de talen lezen die onder 'Vertaling' zijn toegevoegd. Je kunt in de speler nog steeds een ander audiospoor kiezen.
   Download Settings:

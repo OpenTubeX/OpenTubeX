@@ -164,6 +164,7 @@ const GENERAL_NOTIFICATIONS_TAB_SUBSCRIPTION_PATHS = new Set([
 // the others are on its Playback tab.
 const PLAYER_CONTROLS_TAB_KEYS = new Set([
   'Display Play Button In Video Player',
+  'Double-Tap the Sides to Skip',
   'Double-Tap With Two Fingers to Skip Chapters',
   'Enable DLNA Casting',
   'Enable FCast',
