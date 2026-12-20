@@ -153,7 +153,7 @@
       </FtSettingsRow>
       <FtSettingsRow
         :title="t('Settings.General Settings.Comment Translation.Translate Automatically')"
-        :tooltip="t('Tooltips.General Settings.Translate Automatically')"
+        :tooltip="translationService === 'youtube' ? t('Tooltips.General Settings.Translate Automatically') : ''"
         :icon="['fas', 'language']"
       >
         <FtSelect
