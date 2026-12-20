@@ -20,7 +20,10 @@ import androidx.webkit.WebViewFeature;
 final class YouTubeSessionProfile {
     static final String NAME = "youtube-session";
     private static final String PREFERENCES = "youtube_session";
-    private static final String LEGACY_SESSION_CLEARED = "legacy_session_cleared";
+    // Whether the shared store may hold a sign-in: one from versions before
+    // the separate profile, or from a session on an older WebView whose
+    // process ended before its browser closed
+    private static final String SHARED_STORE_SIGNED_IN = "shared_store_signed_in";
     private static final String[] SESSION_ORIGINS = {
         "https://www.youtube.com", "https://m.youtube.com", "https://accounts.google.com"
     };
@@ -39,7 +42,10 @@ final class YouTubeSessionProfile {
      */
     static CookieManager attach(WebView view, boolean fresh) {
         if (!isSupported()) {
-            if (fresh) clearSharedStore();
+            // Recorded before the sign-in, so the next launch clears it if the
+            // process ends before the browser closes
+            preferences(view.getContext()).edit().putBoolean(SHARED_STORE_SIGNED_IN, true).apply();
+            if (fresh) clearSharedStore(null);
             return CookieManager.getInstance();
         }
         ProfileStore store = ProfileStore.getInstance();
@@ -58,9 +64,9 @@ final class YouTubeSessionProfile {
      * in use until the app's process ends, so this empties it, and the next
      * session in a new process deletes it.
      */
-    static void discard() {
+    static void discard(Context context) {
         if (!isSupported()) {
-            clearSharedStore();
+            clearSignedInSharedStore(context);
             return;
         }
         ProfileStore store = ProfileStore.getInstance();
@@ -70,16 +76,23 @@ final class YouTubeSessionProfile {
     }
 
     /**
-     * Removes sign-ins left behind when the app starts: the one versions
-     * before the separate profile left in the shared store, once, and a
-     * session whose process ended before its browser closed.
+     * Removes sign-ins left behind when the app starts, by versions before
+     * the separate profile or by a session whose process ended before its
+     * browser closed.
      */
     static void clearStaleSessions(Context context) {
         if (isSupported()) delete(ProfileStore.getInstance());
-        SharedPreferences preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
-        if (preferences.getBoolean(LEGACY_SESSION_CLEARED, false)) return;
+        if (preferences(context).getBoolean(SHARED_STORE_SIGNED_IN, true)) clearSignedInSharedStore(context);
+    }
+
+    private static SharedPreferences preferences(Context context) {
+        return context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
+    }
+
+    private static void clearSignedInSharedStore(Context context) {
+        SharedPreferences preferences = preferences(context);
         // Only once the cookies are gone, so an app closed before then tries again
-        clearSharedStore(() -> preferences.edit().putBoolean(LEGACY_SESSION_CLEARED, true).apply());
+        clearSharedStore(() -> preferences.edit().putBoolean(SHARED_STORE_SIGNED_IN, false).apply());
     }
 
     /** @return whether the session is gone */
@@ -98,10 +111,6 @@ final class YouTubeSessionProfile {
         cookies.removeAllCookies(null);
         cookies.flush();
         profile.getWebStorage().deleteAllData();
-    }
-
-    private static void clearSharedStore() {
-        clearSharedStore(null);
     }
 
     /**

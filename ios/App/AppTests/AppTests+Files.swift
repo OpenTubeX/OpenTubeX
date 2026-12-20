@@ -133,9 +133,12 @@ extension AppTests {
         }
         // The share menu's configuration sits at the App Group's root
         if let group = HomeWidgetStore.groupContainer {
-            try ShareActionStore.save(ShareActionStore.configuration() ?? ShareMenuConfiguration(playlistName: "", downloads: true, scope: nil))
+            let configuration = ShareActionStore.configuration() ?? ShareMenuConfiguration(playlistName: "", downloads: true, scope: nil)
+            try ShareActionStore.save(configuration)
+            XCTAssertEqual(ShareActionStore.configuration(), configuration)
             let file = group.appendingPathComponent("share-menu.json")
             XCTAssertEqual(try file.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
+            XCTAssertFalse(try manager.contentsOfDirectory(atPath: group.path).contains { $0.hasPrefix(".share-menu-") })
         }
     }
 

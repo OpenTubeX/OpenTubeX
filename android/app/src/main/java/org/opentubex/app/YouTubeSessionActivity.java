@@ -172,7 +172,7 @@ public final class YouTubeSessionActivity extends AppCompatActivity {
             browser.destroy();
         }
         // Saved or not, the session ends with its browser, as yt-dlp advises
-        if (isFinishing()) YouTubeSessionProfile.discard();
+        if (isFinishing()) YouTubeSessionProfile.discard(this);
         super.onDestroy();
     }
 }

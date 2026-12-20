@@ -32,7 +32,7 @@ enum ShareActionStore {
         HomeWidgetStore.groupContainer?.appendingPathComponent("ShareActions", isDirectory: true)
     }
 
-    private static var configurationFile: URL? {
+    static var configurationFile: URL? {
         HomeWidgetStore.groupContainer?.appendingPathComponent("share-menu.json")
     }
 
@@ -86,11 +86,14 @@ enum ShareActionStore {
     }
 
     static func save(_ configuration: ShareMenuConfiguration) throws {
-        guard var file = configurationFile else { return }
-        try JSONEncoder().encode(configuration).write(to: file, options: .atomic)
-        // An atomic write replaces the file, and with it the exclusion
+        guard let file = configurationFile else { return }
+        // Marked before it replaces the old file, so no unmarked version is ever published
+        var staged = file.deletingLastPathComponent().appendingPathComponent(".share-menu-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: staged) }
+        try JSONEncoder().encode(configuration).write(to: staged)
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
-        try file.setResourceValues(values)
+        try staged.setResourceValues(values)
+        guard rename(staged.path, file.path) == 0 else { throw CocoaError(.fileWriteUnknown) }
     }
 }
