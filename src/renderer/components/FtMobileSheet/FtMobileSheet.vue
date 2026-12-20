@@ -534,12 +534,42 @@ function holdLayout(top, pixels) {
 }
 // The elements that keep their bottom edge in place while the sheet moves, see anchorSelector
 let anchors = []
+let anchorOffset = 0
 let anchorAnimations = []
+let animateAnchor = null
+let anchorObserver = null
+function anchorTransform() {
+  return anchorOffset > 0 ? `translateY(${-anchorOffset}px)` : ''
+}
 function moveAnchors(offset) {
-  const transform = offset > 0 ? `translateY(${-offset}px)` : ''
+  anchorOffset = offset
+  const transform = anchorTransform()
   for (const anchor of anchors) anchor.style.transform = transform
 }
+function selectAnchors() {
+  anchors = props.anchorSelector ? [...dialog.value.querySelectorAll(props.anchorSelector)] : []
+  if (anchors.length === 0) return
+  // Content that replaces an anchor while the sheet moves, such as loaded chat, moves with it.
+  anchorObserver ??= new MutationObserver(refreshAnchors)
+  for (const parent of new Set(anchors.map(anchor => anchor.parentNode))) {
+    anchorObserver.observe(parent, { childList: true })
+  }
+}
+function refreshAnchors() {
+  if (!dialog.value) return
+  const previous = new Set(anchors)
+  anchors = [...dialog.value.querySelectorAll(props.anchorSelector)]
+  const transform = anchorTransform()
+  for (const anchor of anchors) {
+    if (previous.delete(anchor)) continue
+    anchor.style.transform = transform
+    if (animateAnchor) anchorAnimations.push(animateAnchor(anchor))
+  }
+  for (const removed of previous) removed.style.transform = ''
+}
 function resetAnchors() {
+  anchorObserver?.disconnect()
+  animateAnchor = null
   for (const anchorAnimation of anchorAnimations) anchorAnimation.cancel()
   anchorAnimations = []
   moveAnchors(0)
@@ -567,7 +597,7 @@ function moveDrag(event) {
     drag.minTop = resolveTop(element, TOP_EDGE)
     if (motionTop.value === null) holdLayout(restingTop.value, drag.restingTop)
     resetAnchors()
-    anchors = props.anchorSelector ? [...element.querySelectorAll(props.anchorSelector)] : []
+    selectAnchors()
     drag.active = true
     releasePageGesture ??= holdPageGesture()
     updatePlayerCover()
@@ -615,10 +645,16 @@ function endDrag(event) {
     { transform: `translateY(${to - motionLayoutTop}px)` }
   ], timing))
   moveAnchors(to - motionLayoutTop)
-  anchorAnimations = anchors.map(anchor => applyAnimationSpeed(anchor.animate([
+  const anchorKeyframes = [
     { transform: `translateY(${motionLayoutTop - from}px)` },
     { transform: `translateY(${motionLayoutTop - to}px)` }
-  ], timing)))
+  ]
+  animateAnchor = (anchor) => {
+    const anchorAnimation = applyAnimationSpeed(anchor.animate(anchorKeyframes, timing))
+    anchorAnimation.currentTime = settling.currentTime
+    return anchorAnimation
+  }
+  anchorAnimations = anchors.map(animateAnchor)
   const anchorsSettling = anchorAnimations
   settling.finished.then(() => {
     if (animation === settling) resetMotion()
@@ -718,6 +754,8 @@ onBeforeUnmount(() => {
     dialog.value.close()
   }
   release()
+  clearDrag()
+  anchorObserver?.disconnect()
   releaseDragGesture()
 })
 </script>
