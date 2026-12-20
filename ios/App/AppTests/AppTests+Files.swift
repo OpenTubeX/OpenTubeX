@@ -131,6 +131,12 @@ extension AppTests {
             }
             XCTAssertTrue(isExcluded, "\(directory.path) is backed up")
         }
+        // The share menu's configuration sits at the App Group's root
+        if let group = HomeWidgetStore.groupContainer {
+            try ShareActionStore.save(ShareActionStore.configuration() ?? ShareMenuConfiguration(playlistName: "", downloads: true, scope: nil))
+            let file = group.appendingPathComponent("share-menu.json")
+            XCTAssertEqual(try file.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
+        }
     }
 
     func testFilesystemTemporaryFileRoundTrip() async throws {

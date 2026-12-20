@@ -70,10 +70,12 @@ final class YouTubeSessionProfile {
     }
 
     /**
-     * Removes the sign-in that versions before the separate profile left in
-     * the shared store, once.
+     * Removes sign-ins left behind when the app starts: the one versions
+     * before the separate profile left in the shared store, once, and a
+     * session whose process ended before its browser closed.
      */
-    static void clearLegacySession(Context context) {
+    static void clearStaleSessions(Context context) {
+        if (isSupported()) delete(ProfileStore.getInstance());
         SharedPreferences preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
         if (preferences.getBoolean(LEGACY_SESSION_CLEARED, false)) return;
         // Only once the cookies are gone, so an app closed before then tries again

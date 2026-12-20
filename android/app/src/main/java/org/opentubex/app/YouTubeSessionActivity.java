@@ -167,6 +167,8 @@ public final class YouTubeSessionActivity extends AppCompatActivity {
         if (browser != null) {
             browser.stopLoading();
             ((ViewGroup) browser.getParent()).removeView(browser);
+            // Signed-in pages stay out of the next session's cache
+            if (isFinishing()) browser.clearCache(true);
             browser.destroy();
         }
         // Saved or not, the session ends with its browser, as yt-dlp advises

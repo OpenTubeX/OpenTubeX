@@ -86,7 +86,11 @@ enum ShareActionStore {
     }
 
     static func save(_ configuration: ShareMenuConfiguration) throws {
-        guard let file = configurationFile else { return }
+        guard var file = configurationFile else { return }
         try JSONEncoder().encode(configuration).write(to: file, options: .atomic)
+        // An atomic write replaces the file, and with it the exclusion
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try file.setResourceValues(values)
     }
 }

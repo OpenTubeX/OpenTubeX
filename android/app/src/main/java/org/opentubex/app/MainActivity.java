@@ -159,7 +159,7 @@ public class MainActivity extends BridgeActivity {
         // native requests stateless like desktop: once YouTube recognizes a
         // visitor it serves preroll ads, which SABR enforces as long backoffs.
         CookieHandler.setDefault(null);
-        YouTubeSessionProfile.clearLegacySession(this);
+        YouTubeSessionProfile.clearStaleSessions(this);
         lastOrientation = getResources().getConfiguration().orientation;
         lastLocales = getResources().getConfiguration().getLocales();
         enableEdgeToEdge();
