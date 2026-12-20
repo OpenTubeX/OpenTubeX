@@ -154,6 +154,63 @@ function escapeRegExp(text) {
 
 /** Scripts of alphabets, whose abbreviations end with their word */
 const WORD_END_SCRIPTS = /[\p{scx=Latin}\p{scx=Cyrillic}\p{scx=Greek}\p{scx=Armenian}\p{scx=Georgian}\p{scx=Hebrew}\p{scx=Arabic}]$/u
+const LETTER_OR_MARK = /[\p{L}\p{M}]/u
+
+/**
+ * Matches `(?<![\p{L}\p{M}])` without compiling per-pattern Unicode lookbehinds.
+ * @param {string} text
+ * @param {number} index
+ */
+function hasLeadingWordChar(text, index) {
+  if (index <= 0) return false
+  const code = text.charCodeAt(index - 1)
+  if (code >= 0xDC00 && code <= 0xDFFF && index >= 2) {
+    const lead = text.charCodeAt(index - 2)
+    if (lead >= 0xD800 && lead <= 0xDBFF) {
+      return LETTER_OR_MARK.test(text.slice(index - 2, index))
+    }
+  }
+  return LETTER_OR_MARK.test(text[index - 1])
+}
+
+/**
+ * Matches `(?![\p{L}\p{M}])` without compiling per-pattern Unicode lookaheads.
+ * @param {string} text
+ * @param {number} index
+ */
+function hasTrailingWordChar(text, index) {
+  if (index >= text.length) return false
+  const code = text.charCodeAt(index)
+  if (code >= 0xD800 && code <= 0xDBFF && index + 1 < text.length) {
+    const trail = text.charCodeAt(index + 1)
+    if (trail >= 0xDC00 && trail <= 0xDFFF) {
+      return LETTER_OR_MARK.test(text.slice(index, index + 2))
+    }
+  }
+  return LETTER_OR_MARK.test(text[index])
+}
+
+/**
+ * Finds the first match of a global regex whose boundaries obey Unicode word checks.
+ * @param {string} text
+ * @param {RegExp} regex
+ * @param {boolean} checkStart
+ * @param {boolean} checkEnd
+ * @returns {RegExpExecArray | null}
+ */
+function execWithWordBoundary(text, regex, checkStart, checkEnd) {
+  regex.lastIndex = 0
+  let match
+  while ((match = regex.exec(text)) !== null) {
+    const start = match.index
+    const end = start + match[0].length
+    if ((!checkStart || !hasLeadingWordChar(text, start)) && (!checkEnd || !hasTrailingWordChar(text, end))) {
+      return match
+    }
+    regex.lastIndex = match[0].length === 0 ? start + 1 : start + 1
+  }
+  return null
+}
 
 const RELATIVE_TIME_UNITS = {
   second: 1000,
@@ -177,11 +234,20 @@ const PLURAL_SAMPLES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 20, 2
 
 /**
  * `loose` patterns only match the time unit, so they also match counts such as "12M views"
- * @typedef {{ regex: RegExp, duration: number, fixedAmount?: number, loose?: boolean }} RelativeTimePattern
+ * @typedef {{
+ *   plainSource: string,
+ *   unicodeSource: string,
+ *   plainRegex: RegExp | null,
+ *   checkStart: boolean,
+ *   checkEnd: boolean,
+ *   duration: number,
+ *   fixedAmount?: number,
+ *   loose?: boolean
+ * }} RelativeTimePattern
  * @type {Map<string, RelativeTimePattern[]>}
  */
 const relativeTimePatterns = new Map()
-/** @type {Map<string, RegExp>} */
+/** @type {Map<string, { patterns: RelativeTimePattern[], anyPattern: RegExp, hasFixedAmount: boolean }>} */
 const relativeTimeAnyPatterns = new Map()
 /** @type {Map<string, number | null>} */
 const relativeTimeResults = new Map()
@@ -285,13 +351,31 @@ function getRelativeTimePatterns(locale) {
   ]
     .map(([key, value]) => {
       if (value.fixedAmount !== undefined) {
-        return { regex: new RegExp(escapeRegExp(key), 'u'), ...value }
+        const source = escapeRegExp(key)
+        return {
+          plainSource: source,
+          unicodeSource: source,
+          plainRegex: null,
+          checkStart: false,
+          checkEnd: false,
+          ...value
+        }
       }
       const [before, after] = key.split('\u0000')
       // A word that the time unit is only the start of, such as "m" in "mo", must not match
-      const start = WORD_END_SCRIPTS.test(before[0] ?? '') ? '(?<![\\p{L}\\p{M}])' : ''
-      const end = WORD_END_SCRIPTS.test(after) ? '(?![\\p{L}\\p{M}])' : ''
-      return { regex: new RegExp(`${start}${escapeRegExp(before)}\\s*(\\d+)\\s*${escapeRegExp(after)}${end}`, 'u'), ...value }
+      const checkStart = WORD_END_SCRIPTS.test(before[0] ?? '')
+      const checkEnd = WORD_END_SCRIPTS.test(after)
+      const plainSource = `${escapeRegExp(before)}\\s*(\\d+)\\s*${escapeRegExp(after)}`
+      const start = checkStart ? '(?<![\\p{L}\\p{M}])' : ''
+      const end = checkEnd ? '(?![\\p{L}\\p{M}])' : ''
+      return {
+        plainSource,
+        unicodeSource: `${start}${plainSource}${end}`,
+        plainRegex: null,
+        checkStart,
+        checkEnd,
+        ...value
+      }
     })
 
   relativeTimePatterns.set(locale, patterns)
@@ -308,19 +392,31 @@ function parseRelativeTime(text, locale, loose) {
   const key = `${locale}\u0000${loose}\u0000${text}`
   if (relativeTimeResults.has(key)) return relativeTimeResults.get(key)
 
-  let result = null
-  const patterns = getRelativeTimePatterns(locale).filter(pattern => loose || !pattern.loose)
-  // One combined test rejects most texts, such as view counts, without trying each pattern
-  let anyPattern = relativeTimeAnyPatterns.get(`${locale}\u0000${loose}`)
-  if (!anyPattern) {
-    anyPattern = new RegExp(patterns.map(({ regex }) => `(?:${regex.source})`).join('|'), 'u')
-    relativeTimeAnyPatterns.set(`${locale}\u0000${loose}`, anyPattern)
+  const hasDigit = /\d/.test(text)
+  if (!hasDigit && locale === 'en') {
+    if (relativeTimeResults.size >= 1000) relativeTimeResults.clear()
+    relativeTimeResults.set(key, null)
+    return null
   }
-  if (anyPattern.test(text)) {
-    for (const { regex, duration, fixedAmount } of patterns) {
-      const match = text.match(regex)
+
+  let result = null
+  const groupKey = `${locale}\u0000${loose}`
+  let group = relativeTimeAnyPatterns.get(groupKey)
+  if (!group) {
+    const patterns = getRelativeTimePatterns(locale).filter(pattern => loose || !pattern.loose)
+    const anyPattern = new RegExp(patterns.map(({ plainSource }) => `(?:${plainSource})`).join('|'))
+    const hasFixedAmount = patterns.some(pattern => pattern.fixedAmount !== undefined)
+    group = { patterns, anyPattern, hasFixedAmount }
+    relativeTimeAnyPatterns.set(groupKey, group)
+  }
+
+  if ((hasDigit || group.hasFixedAmount) && group.anyPattern.test(text)) {
+    for (const pattern of group.patterns) {
+      if (!hasDigit && pattern.fixedAmount === undefined) continue
+      pattern.plainRegex ??= new RegExp(pattern.plainSource, 'g')
+      const match = execWithWordBoundary(text, pattern.plainRegex, pattern.checkStart, pattern.checkEnd)
       if (match) {
-        result = (fixedAmount ?? parseInt(match[1])) * duration
+        result = (pattern.fixedAmount ?? parseInt(match[1])) * pattern.duration
         break
       }
     }
@@ -341,8 +437,8 @@ function parseRelativeTime(text, locale, loose) {
 export function getRelativeTimePatternSources(language) {
   const locale = language === 'en' ? null : getIntlLocale(language)
   if (!locale) return []
-  return getRelativeTimePatterns(locale).map(({ regex, duration, fixedAmount, loose }) => ({
-    pattern: regex.source,
+  return getRelativeTimePatterns(locale).map(({ unicodeSource, duration, fixedAmount, loose }) => ({
+    pattern: unicodeSource,
     seconds: duration / 1000,
     ...(fixedAmount !== undefined ? { amount: fixedAmount } : {}),
     ...(loose ? { loose: true } : {})
@@ -369,7 +465,7 @@ const INDIAN_ABBREVIATIONS = {
 }
 
 /**
- * @typedef {{ regex: RegExp, exponent: number }} CompactNumberPattern
+ * @typedef {{ regex: RegExp, checkStart: boolean, checkEnd: boolean, exponent: number }} CompactNumberPattern
  * @type {Map<string, { patterns: CompactNumberPattern[], decimal: string }>}
  */
 const compactNumberPatterns = new Map()
@@ -415,11 +511,12 @@ function getCompactNumberPatterns(locale) {
       const [position, abbreviation] = key.split('\u0000')
       // Alphabets need a word end, so that "k" doesn't match "kommentare". Other scripts can
       // continue the word, such as Bengali "হাটি", or don't use spaces, such as Japanese "万回".
-      const end = WORD_END_SCRIPTS.test(abbreviation) ? '(?![\\p{L}\\p{M}])' : ''
+      const checkStart = position === 'before' && WORD_END_SCRIPTS.test(abbreviation[0] ?? '')
+      const checkEnd = position !== 'before' && WORD_END_SCRIPTS.test(abbreviation)
       const source = position === 'before'
-        ? `${WORD_END_SCRIPTS.test(abbreviation[0]) ? '(?<![\\p{L}\\p{M}])' : ''}${escapeRegExp(abbreviation)}\\s*${number}`
-        : `${number}\\s*${escapeRegExp(abbreviation)}${end}`
-      return { regex: new RegExp(source, 'u'), exponent }
+        ? `${escapeRegExp(abbreviation)}\\s*${number}`
+        : `${number}\\s*${escapeRegExp(abbreviation)}`
+      return { regex: new RegExp(source, 'g'), checkStart, checkEnd, exponent }
     })
 
   const decimal = new Intl.NumberFormat(locale, { numberingSystem: 'latn' }).formatToParts(1.5)
@@ -454,8 +551,8 @@ export function parseCompactNumber(text) {
   let result = null
   for (const locale of locales) {
     const { patterns } = getCompactNumberPatterns(locale)
-    for (const { regex, exponent } of patterns) {
-      const match = normalized.match(regex)
+    for (const { regex, checkStart, checkEnd, exponent } of patterns) {
+      const match = execWithWordBoundary(normalized, regex, checkStart, checkEnd)
       if (!match) continue
 
       const [integer, fraction = ''] = match[1].split(/[.,]/)
@@ -478,9 +575,10 @@ export function parseCompactNumber(text) {
 
 /**
  * @typedef {{
- *   months: { regex: RegExp, month: number }[],
+ *   monthRegex: RegExp | null,
+ *   monthMap: Map<string, { month: number, bounded: boolean }>,
  *   order: ('year' | 'month' | 'day')[],
- *   dayPeriods: { regex: RegExp, pm: boolean }[]
+ *   dayPeriods: { regex: RegExp, bounded: boolean, pm: boolean }[]
  * }} DatePatterns
  * @type {Map<string, DatePatterns>}
  */
@@ -494,16 +592,6 @@ const datePatterns = new Map()
 function getDatePatterns(locale) {
   let patterns = datePatterns.get(locale)
   if (patterns) return patterns
-
-  /**
-   * @param {string} word
-   * @param {Set<string>} [prefixes] letters that dates attach to the word, such as Hebrew "ב" in "29 בנובמבר"
-   */
-  const createWordRegex = (word, prefixes = new Set()) => {
-    const bounded = WORD_END_SCRIPTS.test(word)
-    const prefix = prefixes.size > 0 ? `(?:${[...prefixes].map(escapeRegExp).join('|')})?` : ''
-    return new RegExp(`${bounded ? '(?<![\\p{L}\\p{M}])' : ''}${prefix}${escapeRegExp(word)}${bounded ? '(?![\\p{L}\\p{M}])' : ''}`, 'u')
-  }
 
   /** @type {Map<string, number>} */
   const monthNames = new Map()
@@ -541,13 +629,28 @@ function getDatePatterns(locale) {
   const timeFormat = new Intl.DateTimeFormat(locale, { hour: 'numeric', hourCycle: 'h12', timeZone: 'UTC' })
   for (const [hour, pm] of [[3, false], [15, true]]) {
     const value = timeFormat.formatToParts(new Date(Date.UTC(2001, 0, 1, hour))).find(part => part.type === 'dayPeriod')?.value
-    if (value) dayPeriods.push({ regex: createWordRegex(normalizeYouTubeText(value)), pm })
+    if (value) {
+      const normalized = normalizeYouTubeText(value)
+      dayPeriods.push({
+        regex: new RegExp(escapeRegExp(normalized), 'g'),
+        bounded: WORD_END_SCRIPTS.test(normalized),
+        pm
+      })
+    }
   }
 
+  const sortedMonths = [...monthNames].sort(([a], [b]) => b.length - a.length)
+  const monthMap = new Map(sortedMonths.map(([name, month]) => [name, { month, bounded: WORD_END_SCRIPTS.test(name) }]))
+  const prefix = monthPrefixes.size > 0
+    ? `(?:${[...monthPrefixes].sort((a, b) => b.length - a.length).map(escapeRegExp).join('|')})?`
+    : ''
+  const monthRegex = sortedMonths.length > 0
+    ? new RegExp(`${prefix}(${sortedMonths.map(([name]) => escapeRegExp(name)).join('|')})`, 'g')
+    : null
+
   patterns = {
-    months: [...monthNames]
-      .sort(([a], [b]) => b.length - a.length)
-      .map(([name, month]) => ({ regex: createWordRegex(name, monthPrefixes), month })),
+    monthRegex,
+    monthMap,
     order,
     dayPeriods
   }
@@ -562,16 +665,23 @@ function getDatePatterns(locale) {
  * @returns {number | null} the timestamp in the local time zone
  */
 function parseDate(text, locale) {
-  const { months, order, dayPeriods } = getDatePatterns(locale)
+  const { monthRegex, monthMap, order, dayPeriods } = getDatePatterns(locale)
 
   let rest = text
   let month = null
-  for (const pattern of months) {
-    const match = rest.match(pattern.regex)
-    if (match) {
-      month = pattern.month
-      rest = rest.slice(0, match.index) + ' ' + rest.slice(match.index + match[0].length)
-      break
+  if (monthRegex !== null) {
+    monthRegex.lastIndex = 0
+    let match
+    while ((match = monthRegex.exec(rest)) !== null) {
+      const info = monthMap.get(match[1])
+      const start = match.index
+      const end = start + match[0].length
+      if (info && (!info.bounded || (!hasLeadingWordChar(rest, start) && !hasTrailingWordChar(rest, end)))) {
+        month = info.month
+        rest = rest.slice(0, start) + ' ' + rest.slice(end)
+        break
+      }
+      monthRegex.lastIndex = start + 1
     }
   }
 
@@ -584,7 +694,7 @@ function parseDate(text, locale) {
     hours = Number(time[1])
     minutes = Number(time[2])
     rest = rest.replace(time[0], ' ')
-    const dayPeriod = dayPeriods.find(({ regex }) => regex.test(rest))
+    const dayPeriod = dayPeriods.find(({ regex, bounded }) => execWithWordBoundary(rest, regex, bounded, bounded) !== null)
     if (dayPeriod?.pm && hours < 12) hours += 12
     if (dayPeriod && !dayPeriod.pm && hours === 12) hours = 0
   }

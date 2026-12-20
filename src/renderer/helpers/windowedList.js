@@ -126,10 +126,16 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
       // Measure the whole batch before Vue can patch any card's DOM. Separate
       // animation callbacks would otherwise alternate layout reads and writes.
       const rendered = createRenderedChecker()
-      const measured = candidates.filter(candidate => candidate.canEvict(rendered)).map(candidate => ({
-        candidate,
-        height: candidate.element.getBoundingClientRect().height || candidate.height,
-      }))
+      const measured = []
+      for (const candidate of candidates) {
+        let measuredBounds = null
+        if (candidate.canEvict(rendered, bounds => { measuredBounds = bounds })) {
+          measured.push({
+            candidate,
+            height: (measuredBounds ?? candidate.element.getBoundingClientRect()).height || candidate.height,
+          })
+        }
+      }
       for (const { candidate, height } of measured) candidate.evict(height)
     })
   }
@@ -240,13 +246,13 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
         release() {
           if (!item.suspended && !item.near && isMounted()) scheduleRelease(item)
         },
-        canEvict(rendered = isRendered) {
+        canEvict(rendered = isRendered, reportBounds = null) {
           if (item.suspended || item.near || !items.has(element)) return false
           if (holds > 0) {
             heldItems.add(item)
             return false
           }
-          if (rendered(element) && !isProtected()) return true
+          if (rendered(element, item.height > 0 && !item.hidden) && !isProtected(reportBounds)) return true
           clearTimeout(retry)
           retry = setTimeout(() => item.release(), retryDelay)
           retryDelay = Math.min(retryDelay * 2, 30_000)
@@ -328,6 +334,11 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
     resumeRemeasures() {
       if (widthRemeasures.size > 0 && remeasureFrame === null) remeasureFrame = frame(remeasureWidths)
     },
+    remeasureAll() {
+      for (const item of items.values()) {
+        if (!item.near && !item.isMounted() && item.height > 0) scheduleRemeasure(item)
+      }
+    },
     disconnect() {
       cancel(releaseFrame)
       cancel(remeasureFrame)
@@ -359,6 +370,11 @@ export function observeWindowedListItem(element, options) {
 export function resumeWindowedListRemeasures() {
   sharedWindow?.resumeRemeasures()
   nestedWindow?.resumeRemeasures()
+}
+
+/** Queues distant unmounted shells across all windowed lists after typography changes. */
+export function remeasureAllWindowedLists() {
+  for (const list of windows) list.remeasureAll()
 }
 
 // Rows inside their own scroller, such as the watch-page playlist, need the

@@ -19,6 +19,7 @@ function resolve(data, lookup = async () => [{ thumbnail: '//images.test/creator
   const enabled = { value: true }
   const context = {
     ref: value => ({ value }),
+    shallowRef: value => ({ value }),
     watch: (_sources, fn) => { refresh = fn; pending = fn() },
     onBeforeUnmount: fn => { unmount = fn },
     store: { getters: { getBackendPreference: backend, getSubscribedChannelsById: new Map() } },

@@ -244,13 +244,15 @@
             :role="selectedPlatform === 'youtube' && hasSubscriptionGroups ? 'tabpanel' : null"
           >
             <div
-              v-for="entry in displayedChannels"
+              v-for="(entry, index) in displayedChannels"
               :key="entry.key"
+              v-first-visible="index < INITIAL_ACTION_BUTTON_COUNT || revealedChannelActions.has(entry.key) ? false : () => revealChannelActions(entry.key)"
               class="channel"
               :class="{ reorderable: canReorder, draggedChannel: draggedChannel?.videoId === entry.key, selected: selectedIds.has(entry.key) }"
               :draggable="canReorder && !pointerDragging"
               :data-playlist-drag-item="canReorder ? '' : null"
               :data-video-id="canReorder ? entry.key : null"
+              @focusin="index >= INITIAL_ACTION_BUTTON_COUNT && revealChannelActions(entry.key)"
               @pointerdown.capture="canReorder && startPointerDrag($event, channelDragData(entry.channel))"
               @keydown="canReorder && moveWithKeyboard($event, channelDragData(entry.channel))"
               v-on="canReorder ? channelDragHandlers(entry.channel) : {}"
@@ -279,12 +281,13 @@
                 @update:model-value="toggleSelection(entry.key, selectsRange)"
               />
               <component
-                :is="enableChannelLinks && entry.route ? 'router-link' : 'span'"
+                :is="enableChannelLinks && entry.route ? 'a' : 'span'"
                 tabindex="-1"
                 class="thumbnailContainer"
                 :draggable="canReorder ? 'false' : null"
-                :to="entry.route"
+                :href="enableChannelLinks && entry.route ? routeToHashHref(entry.route) : null"
                 :data-tab-title="entry.name"
+                @click="enableChannelLinks && entry.route && navigateChannelEntry($event, entry.route)"
               >
                 <FtRetryImage
                   v-if="entry.thumbnail !== null && !failedThumbnailUrls.has(entry.thumbnail)"
@@ -305,7 +308,7 @@
               </component>
               <div class="channelText">
                 <component
-                  :is="enableChannelLinks && entry.route ? 'router-link' : 'span'"
+                  :is="enableChannelLinks && entry.route ? 'a' : 'span'"
                   class="channelName"
                   :tabindex="enableChannelLinks && entry.route ? null : -1"
                   :role="enableChannelLinks && entry.route ? null : 'group'"
@@ -313,8 +316,9 @@
                   dir="auto"
                   :title="entry.name"
                   :draggable="canReorder ? 'false' : null"
-                  :to="entry.route"
+                  :href="enableChannelLinks && entry.route ? routeToHashHref(entry.route) : null"
                   :data-tab-title="entry.name"
+                  @click="enableChannelLinks && entry.route && navigateChannelEntry($event, entry.route)"
                 >
                   {{ entry.name }}
                 </component>
@@ -410,28 +414,30 @@
                 v-if="!hideUnsubscribeButton"
                 class="unsubscribeContainer"
               >
-                <ft-subscribe-button
-                  v-if="entry.platform === 'youtube'"
-                  :channel-id="entry.channel.id"
-                  :channel-name="entry.channel.name"
-                  :channel-thumbnail="entry.channel.thumbnail"
-                  :channel-handle="entry.channel.handle"
-                  :open-dropdown-on-subscribe="false"
-                />
-                <!-- Like channels on other platforms, a feed stops being followed from its button -->
-                <FtButton
-                  v-else-if="entry.platform === 'rss'"
-                  :label="t('Subscriptions.Platforms.Following')"
-                  :icon="['fas', 'check']"
-                  theme="primary"
-                  variant="tonal"
-                  @click="removeRssFeeds(new Set([entry.channel.id]), t)"
-                />
-                <PlatformFollowButton
-                  v-else
-                  :platform="entry.platform"
-                  :channel-id="entry.channel.id"
-                />
+                <template v-if="index < INITIAL_ACTION_BUTTON_COUNT || revealedChannelActions.has(entry.key)">
+                  <ft-subscribe-button
+                    v-if="entry.platform === 'youtube'"
+                    :channel-id="entry.channel.id"
+                    :channel-name="entry.channel.name"
+                    :channel-thumbnail="entry.channel.thumbnail"
+                    :channel-handle="entry.channel.handle"
+                    :open-dropdown-on-subscribe="false"
+                  />
+                  <!-- Like channels on other platforms, a feed stops being followed from its button -->
+                  <FtButton
+                    v-else-if="entry.platform === 'rss'"
+                    :label="t('Subscriptions.Platforms.Following')"
+                    :icon="['fas', 'check']"
+                    theme="primary"
+                    variant="tonal"
+                    @click="removeRssFeeds(new Set([entry.channel.id]), t)"
+                  />
+                  <PlatformFollowButton
+                    v-else
+                    :platform="entry.platform"
+                    :channel-id="entry.channel.id"
+                  />
+                </template>
               </div>
             </div>
           </component>
@@ -502,6 +508,7 @@ import PlatformFollowButton from '../../components/PlatformFollowButton/Platform
 import { invidiousGetChannelInfo, youtubeImageUrlToInvidious, invidiousImageUrlToInvidious } from '../../helpers/api/invidious'
 import { getLocalChannel, getOriginalChannelName, parseLocalChannelHeader } from '../../helpers/api/local'
 import { mapConcurrently } from '../../helpers/concurrent-map'
+import { vFirstVisible } from '../../helpers/firstVisible'
 import { useListPagination } from '../../composables/useListPagination'
 import { usePlaylistDrag } from '../../composables/usePlaylistDrag'
 import { useSortMenu } from '../../composables/useSortMenu'
@@ -548,6 +555,51 @@ const FtSubscriptionSettingsPrompt = defineAsyncComponent(() => import('../../co
 const route = useRoute()
 const { isTabPresented } = useTabContext()
 const router = useRouter()
+
+/**
+ * Converts a route location into a hash href without instantiating a Vue
+ * RouterLink component and route-table lookup for every channel card.
+ * @param {string | { path?: string, query?: Record<string, unknown> } | null} routeLocation
+ */
+function routeToHashHref(routeLocation) {
+  if (!routeLocation) return null
+  if (typeof routeLocation === 'string') return `#${routeLocation}`
+  const path = routeLocation.path ?? ''
+  const query = routeLocation.query
+  if (!query) return `#${path}`
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(query)) {
+    if (value == null) continue
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (item != null) params.append(key, String(item))
+      }
+    } else {
+      params.set(key, String(value))
+    }
+  }
+  const qs = params.toString()
+  return qs ? `#${path}?${qs}` : `#${path}`
+}
+
+/**
+ * @param {MouseEvent} event
+ * @param {import('vue-router').RouteLocationRaw} routeLocation
+ */
+function navigateChannelEntry(event, routeLocation) {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return
+  }
+  event.preventDefault()
+  router.push(routeLocation)
+}
 const { locale, t } = useI18n()
 
 const re = {
@@ -557,6 +609,28 @@ const re = {
 const ytBaseURL = 'https://yt3.ggpht.com'
 const thumbnailSize = 176
 const channelsPerPage = 50
+const INITIAL_ACTION_BUTTON_COUNT = 20
+/** @type {import('vue').ShallowRef<Set<string>>} */
+const revealedChannelActions = shallowRef(new Set())
+/** @type {Set<string>} */
+const pendingRevealedChannelActions = new Set()
+let revealChannelActionsScheduled = false
+
+/** @param {string} key */
+function revealChannelActions(key) {
+  if (revealedChannelActions.value.has(key) || pendingRevealedChannelActions.has(key)) return
+  pendingRevealedChannelActions.add(key)
+  if (revealChannelActionsScheduled) return
+  revealChannelActionsScheduled = true
+  queueMicrotask(() => {
+    revealChannelActionsScheduled = false
+    if (pendingRevealedChannelActions.size === 0) return
+    const next = new Set(revealedChannelActions.value)
+    for (const pendingKey of pendingRevealedChannelActions) next.add(pendingKey)
+    pendingRevealedChannelActions.clear()
+    revealedChannelActions.value = next
+  })
+}
 const channelsContainer = useTemplateRef('channelsContainer')
 let errorCount = 0
 /** @type {Set<ReturnType<typeof setTimeout>>} */
