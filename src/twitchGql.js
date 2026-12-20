@@ -9,6 +9,11 @@ import { withRequestTimeout } from './sharedUtils.js'
 
 /** The client of Twitch's website, which reads what signed-out viewers can see */
 export const TWITCH_WEB_CLIENT_ID = 'kimne78kx3ncx6brgo4mv6wki5h1ko'
+/**
+ * Twitch's TV app, the client whose sign-in works with a code entered on
+ * another device. Its tokens work with Twitch's GraphQL API, chat, and Helix.
+ */
+export const TWITCH_TV_CLIENT_ID = 'ue6666qo983tsx6so1t0vnawi233wa'
 export const TWITCH_GQL_URL = 'https://gql.twitch.tv/gql'
 export const TWITCH_GQL_TIMEOUT_MS = 15_000
 
