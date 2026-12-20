@@ -29,8 +29,6 @@ function resolve(data, lookup = async () => [{ thumbnail: '//images.test/creator
     isCollaborativeVideoAuthor,
     getLocalVideoChannels: async id => { calls.push(id); return lookup(id) },
     runChannelRequest: task => task(),
-    setTimeout,
-    clearTimeout,
     result,
     enabled
   }
