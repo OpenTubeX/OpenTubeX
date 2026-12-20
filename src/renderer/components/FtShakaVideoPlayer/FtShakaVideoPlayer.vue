@@ -10234,6 +10234,8 @@ function toggleCaptions() {
 }
 
 function toggleShortsPlayback() {
+  // A tap that waited for a double tap can land after navigation suspended this Short.
+  if (shortsNavigationSuspended.value) return
   if (video.value.paused) {
     playMedia(video.value)
   } else {

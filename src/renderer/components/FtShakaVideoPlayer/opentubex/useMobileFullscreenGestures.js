@@ -173,6 +173,8 @@ export function useMobileFullscreenGestures({
 
   /** @type {number | null} */
   let mobileSurfaceTapTimer = null
+  // Whether the waiting side tap shows the controls
+  let pendingMobileSurfaceTap = false
   /** @type {{ direction: number, time: number } | null} */
   let lastMobileSideTap = null
   /** @type {HTMLElement | null} */
@@ -829,8 +831,15 @@ export function useMobileFullscreenGestures({
 
   function queueMobilePlayerSurfaceTap(showControls, direction) {
     const controls = getControls()
+    const pendingTap = mobileSurfaceTapTimer === null ? null : pendingMobileSurfaceTap
     clearTimeout(mobileSurfaceTapTimer)
     mobileSurfaceTapTimer = null
+    // A tap that cannot pair with a waiting side tap applies that tap first,
+    // so two taps on a Short pause and resume it.
+    if (pendingTap !== null && (direction === 0 || lastMobileSideTap?.direction !== direction)) {
+      lastMobileSideTap = null
+      applyMobilePlayerSurfaceTap(pendingTap)
+    }
     // Once a double tap seeks, each further tap on its side seeks further.
     const continuesSeek = direction !== 0 && mobileSeekCommitTimer !== null && mobileSeekDirection === direction
     // Any other tap ends the run first.
@@ -867,6 +876,7 @@ export function useMobileFullscreenGestures({
       return
     }
 
+    pendingMobileSurfaceTap = showControls
     mobileSurfaceTapTimer = window.setTimeout(() => {
       mobileSurfaceTapTimer = null
       lastMobileSideTap = null

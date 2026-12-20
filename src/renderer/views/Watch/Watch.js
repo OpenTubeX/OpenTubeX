@@ -3795,7 +3795,10 @@ export default defineComponent({
             ? {}
             : { oneTimeTimestamp: String(this.shortsPlaybackCache.getPosition(target.videoId)) }),
         },
-        ...(target.title ? { state: { tabTitle: target.title } } : {})
+        state: {
+          replacesPath: this.tabRoute.path,
+          ...(target.title ? { tabTitle: target.title } : {}),
+        },
       })
     },
 

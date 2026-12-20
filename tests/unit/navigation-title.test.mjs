@@ -118,6 +118,18 @@ test('a page replacing its own route keeps its title', async () => {
   assert.equal(tab().history[tab().historyIndex].titlePending, true)
 })
 
+test('a Short queued behind Back does not replace the page Back reached', async () => {
+  const { navigation, tab } = setup()
+  await navigation.push('tab', '/watch/first')
+  await Promise.all([
+    navigation.back('tab'),
+    navigation.replace('tab', { path: '/watch/second', state: { replacesPath: '/watch/first' } }),
+  ])
+  assert.equal(tab().route.path, '/channel/UC-test')
+  assert.equal(tab().history[0].route.path, '/channel/UC-test')
+  assert.equal(tab().history.some(entry => entry.route.path === '/watch/second'), false)
+})
+
 test('history restores an unresolved Watch title without marking its metadata resolved', async () => {
   const { navigation, tab } = setup()
   await navigation.push('tab', { path: '/watch/video', state: { tabTitle: 'Test video' } })

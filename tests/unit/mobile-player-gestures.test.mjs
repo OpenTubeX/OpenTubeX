@@ -894,6 +894,15 @@ test('a tap on the other side seeks right away and does not continue the run', t
   assert.deepEqual(calls, [['preview', 10], 'commit', ['preview', -10], 'commit'])
 })
 
+test('a Shorts side tap that a center tap follows still toggles playback', t => {
+  const { calls, tap } = seekTapFixture(t, { shorts: true })
+  tap(370)
+  tap(210)
+  assert.deepEqual(calls, ['toggle-playback', 'toggle-playback'])
+  t.mock.timers.tick(1000)
+  assert.deepEqual(calls, ['toggle-playback', 'toggle-playback'])
+})
+
 test('a horizontal seek swipe seeks a pending run first', t => {
   const { gestures: g, event, calls, tap } = seekTapFixture(t, { fullscreen: () => true })
   tap(370)

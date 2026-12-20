@@ -344,6 +344,13 @@ export class TabNavigationService {
     }
 
     const from = this.resolve(tab.route)
+    // A page that replaces itself after an earlier queued navigation, such as
+    // Back, left it must not overwrite the page that took its place.
+    const replacesPath = location?.state?.replacesPath
+    if (mode === 'replace' && typeof replacesPath === 'string' && from.path !== replacesPath) {
+      cancelPendingViewTransition(morphRequestId)
+      return
+    }
     const to = this.resolve(location, from)
     const route = serializeResolvedRoute(to)
     const initialTitle = typeof location?.state?.tabTitle === 'string'
