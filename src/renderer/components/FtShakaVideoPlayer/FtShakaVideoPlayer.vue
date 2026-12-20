@@ -8654,13 +8654,16 @@ watch([scrollMiniPlayerActive, scrollMiniPlayerAnimating, scrollMiniPlayerDragSt
 })
 
 let androidRotationFullscreen = false
+// The same, for state that depends on it
+const androidRotationFullscreenShown = ref(false)
 let androidRotationOrientationLocked = false
 let androidRotationLockAttempt = 0
 
 function exitAndroidRotationFullscreen() {
   androidRotationLockAttempt++
   if (!androidRotationFullscreen) return
-  androidRotationFullscreen = false
+  androidRotationFullscreen = androidRotationFullscreenShown.value = false
+  swipePortraitFullscreen.value = false
   syncFullscreenButtonState()
   if (androidRotationOrientationLocked) {
     androidRotationOrientationLocked = false
@@ -8704,22 +8707,24 @@ function enterAndroidRotationFullscreen(lockLandscape) {
   if (androidRotationFullscreen || isNativeFullscreenActive() || !androidFullscreenHost) return
   androidFullscreenHost.setAttribute('popover', 'manual')
   androidFullscreenHost.showPopover()
-  androidRotationFullscreen = true
+  androidRotationFullscreen = androidRotationFullscreenShown.value = true
   events.dispatchEvent(new CustomEvent('setFullWindow', { detail: true }))
   if (!fullWindowEnabled.value) {
     exitAndroidRotationFullscreen()
     return
   }
   syncFullscreenButtonState()
-  if (lockLandscape) {
-    androidRotationOrientationLocked = true
-    const attempt = ++androidRotationLockAttempt
-    setLandscapeOrientation(true).catch(() => {
-      if (attempt === androidRotationLockAttempt) exitAndroidRotationFullscreen()
-    })
-  }
+  if (lockLandscape) lockAndroidRotationFullscreenLandscape()
   setAndroidNavigationBarVisible(false).catch(() => {})
   syncAndroidStatusBarVisibility()
+}
+
+function lockAndroidRotationFullscreenLandscape() {
+  androidRotationOrientationLocked = true
+  const attempt = ++androidRotationLockAttempt
+  setLandscapeOrientation(true).catch(() => {
+    if (attempt === androidRotationLockAttempt) exitAndroidRotationFullscreen()
+  })
 }
 
 // Keep rotation fullscreen while Watch loads the next video. Until another
@@ -8727,7 +8732,7 @@ function enterAndroidRotationFullscreen(lockLandscape) {
 function handOffAndroidRotationFullscreen() {
   const host = androidFullscreenHost
   if (!androidRotationFullscreen || !host?.isConnected) return
-  androidRotationFullscreen = false
+  androidRotationFullscreen = androidRotationFullscreenShown.value = false
   const handoff = {
     orientationLocked: androidRotationOrientationLocked,
     released: false,
@@ -8761,7 +8766,7 @@ function adoptAndroidRotationFullscreen() {
     return
   }
   handoff.stopRotation()
-  androidRotationFullscreen = true
+  androidRotationFullscreen = androidRotationFullscreenShown.value = true
   androidRotationOrientationLocked = handoff.orientationLocked
   syncFullscreenButtonState()
   syncAndroidStatusBarVisibility()
@@ -8804,7 +8809,7 @@ function syncFullscreenButtonState() {
 // The fullscreen button turns the portrait fullscreen that a swipe entered
 // to landscape for wide videos, instead of leaving it.
 const fullscreenButtonRotates = computed(() => fullscreenLandscapeRotation.value === 'button' &&
-  swipePortraitFullscreen.value && isFullscreen.value && !touchControlsLocked.value &&
+  swipePortraitFullscreen.value && (isFullscreen.value || androidRotationFullscreenShown.value) && !touchControlsLocked.value &&
   shouldRotateFullscreenToLandscape(true, { videoWidth: videoIntrinsicSize.value.width, videoHeight: videoIntrinsicSize.value.height }, true, fullscreenAspectRatio.value))
 watch(fullscreenButtonRotates, syncFullscreenButtonState, { flush: 'sync' })
 
@@ -8812,8 +8817,11 @@ function handleFullscreenButtonClick(event) {
   if (fullscreenButtonRotates.value) {
     event.preventDefault()
     event.stopImmediatePropagation()
-    // The orientation watcher rotates the fullscreen it leaves in place.
+    // The orientation watcher rotates the native fullscreen it leaves in
+    // place. Rotation fullscreen, which a next video can continue the swipe's
+    // fullscreen with, rotates here.
     swipePortraitFullscreen.value = false
+    if (androidRotationFullscreen) lockAndroidRotationFullscreenLandscape()
     return
   }
   // Entering with the button rotates, also when the previous player's swipe
@@ -14835,7 +14843,9 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
       const isCurrentPlayerInPip = document.pictureInPictureElement === video.value
       uiState = {
         startNextVideoInFullscreen: controls.isFullScreenEnabled(),
-        startNextVideoInPortraitFullscreen: controls.isFullScreenEnabled() && swipePortraitFullscreen.value,
+        // Not controls.isFullScreenEnabled(), which no longer knows iOS's
+        // full-window fullscreen once its cleanup above restored Shaka's methods.
+        startNextVideoInPortraitFullscreen: swipePortraitFullscreen.value && (isFullscreen.value || androidRotationFullscreenShown.value),
         startNextVideoInFullwindow: fullWindowEnabled.value,
         startNextVideoInPip: isCurrentPlayerInPip,
         autoPictureInPictureState: isCurrentPlayerInPip

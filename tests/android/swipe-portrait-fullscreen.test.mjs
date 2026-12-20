@@ -151,6 +151,30 @@ test('Android swipe-entered fullscreen stays portrait until the fullscreen butto
     await expect.poll(presentation).toEqual({ fullscreen: true, portrait: true })
     await swipe(1)
     await expect.poll(presentation).toEqual({ fullscreen: false, portrait: true })
+
+    // A next video that can't continue the native fullscreen continues it in
+    // the full-window rotation fullscreen, where the button rotates as well.
+    await swipe(-1)
+    await expect.poll(presentation).toEqual({ fullscreen: true, portrait: true })
+    await watch.evaluate(async component => {
+      await component.proxy.destroyPlayer()
+      await document.exitFullscreen()
+      component.proxy.playerLoadGeneration++
+    })
+    await expect.poll(() => video.evaluate(video => video.readyState)).toBe(4)
+    await video.evaluate(video => { video.loop = true; return video.play() })
+    const fullWindow = () => page.evaluate(() => ({
+      fullWindow: document.body.classList.contains('playerFullWindow'),
+      portrait: innerHeight > innerWidth,
+    }))
+    await expect.poll(fullWindow).toEqual({ fullWindow: true, portrait: true })
+    await takeOrientationRequests()
+    await clickFullscreenButton()
+    await expect.poll(fullWindow, { message: 'The button rotates the full-window fullscreen instead of leaving it' })
+      .toEqual({ fullWindow: true, portrait: false })
+    await assertOrientationRequests('landscape', 'The button in full-window portrait fullscreen locks landscape')
+    await clickFullscreenButton()
+    await expect.poll(fullWindow).toEqual({ fullWindow: false, portrait: true })
   } finally {
     await page.evaluate(async ({ settings, originalRoute }) => {
       if (window.__swipePortraitNativePromise) {

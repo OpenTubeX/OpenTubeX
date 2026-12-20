@@ -2,7 +2,7 @@
 import { MAIN_PROFILE_ID } from './constants.js'
 import { isValidSeparateProfileId, profileDatastorePrefix } from './datastores/profileDatastoreNames.js'
 import { areJsonValuesEqual } from './renderer/helpers/jsonValues.js'
-import { hasReplacedSettingId, migrateLegacyProfileSettings, migrateSettingIds, PROFILE_SETTING_REPLACEMENTS } from './datastores/settingsMigrations.js'
+import { hasReplacedSettingId, migrateLegacyProfileSettings, migrateSettingIds, withReplacedProfileSettingTimes } from './datastores/settingsMigrations.js'
 import { isPlainObject } from './sharedUtils.js'
 
 /*
@@ -189,22 +189,7 @@ export function withReplacedSettings(settings) {
  * @param {Record<string, unknown>} times
  */
 export function withReplacedSettingTimes(settings, times) {
-  if (!isPlainObject(settings)) return times
-  let result = times
-  for (const { rule, to, from } of PROFILE_SETTING_REPLACEMENTS) {
-    // Several former settings can merge into one, which keeps the latest edit.
-    let formerEditedAt = -Infinity
-    for (const key of from) {
-      const time = times[key]
-      if (typeof time === 'number' && Number.isFinite(time)) formerEditedAt = Math.max(formerEditedAt, time)
-    }
-    const editedAt = times[to]
-    const decidedByFormer = !Object.hasOwn(settings, to) || (rule.override === true && from.some(key => Object.hasOwn(settings, key)))
-    if (!decidedByFormer || !Number.isFinite(formerEditedAt) ||
-      (typeof editedAt === 'number' && editedAt >= formerEditedAt)) continue
-    result = { ...result, [to]: formerEditedAt }
-  }
-  return result
+  return isPlainObject(settings) ? withReplacedProfileSettingTimes(settings, times) : times
 }
 
 /**

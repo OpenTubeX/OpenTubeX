@@ -671,4 +671,20 @@ test('a profile keeps its own value of switches that newer settings replaced', (
   assert.deepEqual(profileSettings.withReplacedSettingTimes({ useFixedTabWidth: false, fixedTabWidth: 200 }, { useFixedTabWidth: 20, fixedTabWidth: 10 }), {
     useFixedTabWidth: 20, fixedTabWidth: 20,
   })
+  // A switch whose value meant the default keeps it, not the shared value.
+  assert.deepEqual(profileSettings.profileSettingsOf({ saveWatchedProgress: true }, isProfileSpecific), {
+    watchedProgressSavingMode: 'auto',
+  })
+  assert.deepEqual(profileSettings.profileSettingsOf({ saveWatchedProgress: true, watchedProgressSavingMode: 'never' }, isProfileSpecific), {
+    watchedProgressSavingMode: 'never',
+  })
+  // Only the former settings that the conversion reads give their edit time.
+  assert.deepEqual(profileSettings.withReplacedSettingTimes(
+    { scrollPlayerMode: 'off', scrollMiniPlayerEnabled: true },
+    { scrollPlayerMode: 10, scrollMiniPlayerEnabled: 30 },
+  ).keepPlayerVisibleOnScroll, 10)
+  assert.deepEqual(profileSettings.withReplacedSettingTimes(
+    { hideHome: true, hidePlaylists: true },
+    { hideHome: 10, hidePlaylists: 30 },
+  ).navigationItems, 30)
 })

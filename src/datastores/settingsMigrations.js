@@ -448,7 +448,8 @@ export const PROFILE_SETTING_REPLACEMENTS = LEGACY_SETTING_RULES
 
 /**
  * Replaces former settings in a profile's own settings. Its own value of a
- * replacement wins, unless the rule says otherwise.
+ * replacement wins, unless the rule says otherwise. A former value that meant
+ * the default gives the profile the default, instead of the shared value.
  * @param {Record<string, unknown>} settings
  * @returns {Record<string, unknown>} `settings` itself when it holds no former settings
  */
@@ -461,13 +462,44 @@ export function migrateLegacyProfileSettings(settings) {
     for (const key of saved) delete migrated[key]
     if (!rule.override && Object.hasOwn(settings, to)) continue
     const value = rule.convert(legacyValuesOf(rule, key => Object.hasOwn(settings, key), key => settings[key]), settings[to])
-    if (value === DEFAULT_VALUE) {
+    // Rules that read the saved replacement leave it as it is.
+    if (value === DEFAULT_VALUE || (value === undefined && !rule.override && !Object.hasOwn(settings, to))) {
       migrated[to] = structuredClone(SETTING_DEFAULTS[to])
     } else if (value !== undefined) {
       migrated[to] = value
     }
   }
   return migrated
+}
+
+/**
+ * The edit times of a profile's own settings, where a replacement that
+ * `migrateLegacyProfileSettings` converts, or whose former settings a device
+ * reset, has the latest edit time of the former settings it came from, unless
+ * it was edited after them.
+ * @param {Record<string, unknown>} settings the profile's settings as saved
+ * @param {Record<string, unknown>} times
+ * @returns {Record<string, unknown>} `times` itself when no time changes
+ */
+export function withReplacedProfileSettingTimes(settings, times) {
+  let result = times
+  for (const { rule, to, from } of PROFILE_SETTING_REPLACEMENTS) {
+    const isSaved = key => Object.hasOwn(settings, key)
+    const converts = from.some(isSaved)
+    if (Object.hasOwn(settings, to) && !(rule.override && converts)) continue
+    // A conversion reads only some former settings, and settings that are
+    // still settings. Times alone carry those of every former setting.
+    const sources = converts ? Object.keys(legacyValuesOf(rule, isSaved, () => undefined)) : from
+    let formerEditedAt = -Infinity
+    for (const key of sources) {
+      const time = times[key]
+      if (typeof time === 'number' && Number.isFinite(time)) formerEditedAt = Math.max(formerEditedAt, time)
+    }
+    const editedAt = times[to]
+    if (!Number.isFinite(formerEditedAt) || (typeof editedAt === 'number' && editedAt >= formerEditedAt)) continue
+    result = { ...result, [to]: formerEditedAt }
+  }
+  return result
 }
 
 /** Former settings and the ones that replaced them. */
@@ -656,13 +688,23 @@ export async function migrateStoredSettings(datastore, prefetchedDocs = null) {
       }
     }
     // Profiles' own settings keep their edit times under <profile settings ID>/<setting ID>.
-    for (const [name, editedAt] of Object.entries(updatedAt)) {
-      if (!name.startsWith('profileSettings-')) continue
-      for (const { to, from } of PROFILE_SETTING_REPLACEMENTS) {
-        const former = from.find(key => name.endsWith('/' + key))
-        if (former === undefined) continue
-        const replacement = name.slice(0, -former.length) + to
-        if (!Object.hasOwn(updatedAt, replacement)) carried[replacement] = Math.max(carried[replacement] ?? -Infinity, editedAt)
+    const formerProfileSettings = new Set(PROFILE_SETTING_REPLACEMENTS.flatMap(({ from }) => from))
+    const profileIds = new Set(Object.keys(updatedAt)
+      .filter(name => name.startsWith('profileSettings-') && formerProfileSettings.has(name.slice(name.indexOf('/') + 1)))
+      .map(name => name.slice(0, name.indexOf('/'))))
+    const missingProfileIds = [...profileIds].filter(id => !stored.has(id))
+    const profiles = new Map(missingProfileIds.length > 0
+      ? (await datastore.findAsync({ _id: { $in: missingProfileIds } })).map(setting => [setting._id, setting.value])
+      : [])
+    for (const id of profileIds) {
+      const prefix = id + '/'
+      const times = Object.fromEntries(Object.entries(updatedAt)
+        .filter(([name]) => name.startsWith(prefix))
+        .map(([name, time]) => [name.slice(prefix.length), time]))
+      const profile = stored.has(id) ? stored.get(id) : profiles.get(id)
+      const replaced = withReplacedProfileSettingTimes(isPlainObject(profile) ? profile : {}, times)
+      for (const [settingId, time] of Object.entries(replaced)) {
+        if (time !== times[settingId]) carried[prefix + settingId] = time
       }
     }
     if (Object.keys(carried).length > 0) {

@@ -35,7 +35,9 @@ function androidRotationHarness(overrides = {}) {
   const calls = []
   const fullWindowEnabled = { value: false }
   const context = {
+    ref: value => ({ value }),
     fullWindowEnabled,
+    swipePortraitFullscreen: { value: false },
     isActiveTab: { value: true },
     video: { value: { readyState: 4 } },
     ui: { getControls: () => ({}) },

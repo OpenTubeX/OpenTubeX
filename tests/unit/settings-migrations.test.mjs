@@ -492,6 +492,19 @@ test('a profile setting merged from several switches keeps the latest edit time 
   })
 })
 
+test('a profile setting that its former switch decides keeps the switch\'s later edit time', async () => {
+  const settings = memoryDatastore('settings')
+  const times = { 'profileSettings-636172/useFixedTabWidth': 20, 'profileSettings-636172/fixedTabWidth': 10 }
+  await settings.insertAsync([
+    { _id: 'profileSettings-636172', value: { useFixedTabWidth: false, fixedTabWidth: 200 } },
+    { _id: 'syncServerSettingUpdatedAt', value: times },
+  ])
+  await migrateStoredSettings(settings)
+  assert.deepEqual((await settings.findOneAsync({ _id: 'syncServerSettingUpdatedAt' })).value, {
+    ...times, 'profileSettings-636172/fixedTabWidth': 20,
+  })
+})
+
 test('keeps thumbnail previews disabled across upgrades and imports without opting into video playback', async () => {
   const settings = memoryDatastore('settings')
   const times = { showThumbnailPreviews: 10, 'profileSettings-636172/showThumbnailPreviews': 20 }
