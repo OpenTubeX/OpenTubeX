@@ -460,6 +460,11 @@
   }
 }
 
+/* Also where content-visibility is turned off (AVOIDS_CONTENT_VISIBILITY in rendered.js). */
+:global(:root.noContentVisibility .chatViewConcealed) {
+  display: none;
+}
+
 /* The one Translate button, which shows in the message that is hovered, tapped or focused, beside its Reply button. */
 .chatTranslateButton {
   position: absolute;

@@ -100,6 +100,7 @@ import { createAndroidBackSlidePreview } from '../../helpers/androidBackSlide'
 import { getFixedBackgroundContainment, getWindowFieldPlacement } from '../../helpers/fixedBackground'
 import { resumeWindowedListRemeasures } from '../../helpers/windowedList'
 import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
+import { HIDES_WITH_CONTENT_VISIBILITY } from '../../helpers/rendered'
 
 const TAB_LOADER_SELECTOR = '[data-tab-loading-indicator]'
 const TAB_LOADER_LOADING_SOURCE = 'loader'
@@ -108,14 +109,6 @@ const TAB_LOADER_SETTLE_DELAY_MS = 100
 // predictive back gesture and return to it without reloading.
 const RETAINS_PAGES = process.env.IS_ANDROID
 const RETAINED_PAGE_LIMIT = 1
-// Engines that hide content that isn't shown with content-visibility: hidden,
-// which keeps its style and layout and keeps it from being focused or read by
-// assistive technology. Toggling inert or an inherited property such as
-// pointer-events instead restyles every element of the page. Matches the
-// @supports conditions of the styles below.
-const HIDES_WITH_CONTENT_VISIBILITY = globalThis.CSS?.supports?.(
-  '(content-visibility: hidden) and selector(:has(*)) and (not (font: -apple-system-body))'
-) ?? false
 
 const props = defineProps({
   tab: {
@@ -841,6 +834,34 @@ function cancelLoaderSettle() {
     display: none;
   }
 }
+
+/* The fallbacks above and below also apply where content-visibility is turned
+   off (AVOIDS_CONTENT_VISIBILITY in rendered.js). */
+:global(:root.noContentVisibility .backgroundTab) {
+  display: none;
+}
+
+:global(:root.noContentVisibility .browsingBehindWatch) {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+:global(:root.noContentVisibility .pageSwipePrewarm) {
+  pointer-events: none;
+}
+
+/* stylelint-disable selector-max-compound-selectors -- the fallback's selectors below the root class */
+:global(:root.noContentVisibility .pageSwipePrewarm),
+:global(:root.noContentVisibility .pageSwipePrewarm *),
+:global(:root.noContentVisibility .pageSwipePrewarm *::before),
+:global(:root.noContentVisibility .pageSwipePrewarm *::after),
+:global(:root.noContentVisibility .tabContent:not(.hasWatchPreview) > .browsingBehindWatch),
+:global(:root.noContentVisibility .tabContent:not(.hasWatchPreview) > .browsingBehindWatch *),
+:global(:root.noContentVisibility .tabContent:not(.hasWatchPreview) > .browsingBehindWatch *::before),
+:global(:root.noContentVisibility .tabContent:not(.hasWatchPreview) > .browsingBehindWatch *::after) {
+  animation-play-state: paused !important;
+}
+/* stylelint-enable selector-max-compound-selectors */
 
 .browsingBehindWatch {
   position: absolute;
