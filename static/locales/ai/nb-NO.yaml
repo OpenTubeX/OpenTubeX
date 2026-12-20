@@ -1092,7 +1092,7 @@ Settings:
       Tooltip: "På mobildata og andre nettverk med datamåling starter videoer i denne kvaliteten eller lavere. Du kan fortsatt velge høyere kvalitet i avspilleren."
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Kvalitetsgrense ved roaming"
-      Tooltip: "Ved roaming starter videoer i denne kvaliteten eller lavere. Hvis grensen for nettverk med datamåling er lavere, gjelder den. Du kan fortsatt velge høyere kvalitet i avspilleren."
+      Tooltip: "Ved roaming starter videoer i denne kvaliteten eller lavere. Hvis nettverket også har datamåling og grensen for nettverk med datamåling er lavere, gjelder den. Du kan fortsatt velge høyere kvalitet i avspilleren."
     Enable DLNA Casting: "Aktiver DLNA-casting"
     Skip Unavailable Playlist Videos: "Hopp over utilgjengelige videoer i spillelister"
     Show Up Next Prompt: "Vis Neste før videoer slutter"

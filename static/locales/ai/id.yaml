@@ -1092,7 +1092,7 @@ Settings:
       Tooltip: "Pada data seluler dan jaringan terukur lainnya, video dimulai dengan kualitas ini atau lebih rendah. Anda tetap dapat memilih kualitas yang lebih tinggi di pemutar."
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Batas Kualitas saat Roaming"
-      Tooltip: "Saat roaming, video dimulai dengan kualitas ini atau lebih rendah. Jika batas di jaringan terukur lebih rendah, batas itu yang berlaku. Anda tetap dapat memilih kualitas yang lebih tinggi di pemutar."
+      Tooltip: "Saat roaming, video dimulai dengan kualitas ini atau lebih rendah. Jika jaringan juga terukur dan batas di jaringan terukur lebih rendah, batas itu yang berlaku. Anda tetap dapat memilih kualitas yang lebih tinggi di pemutar."
     Enable DLNA Casting: "Aktifkan transmisi DLNA"
     Skip Unavailable Playlist Videos: "Lewati video yang tidak tersedia dalam daftar putar"
     Show Up Next Prompt: "Tampilkan Berikutnya sebelum video berakhir"

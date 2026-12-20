@@ -1008,7 +1008,7 @@ Settings:
       Tooltip: "Mobiilse andmeside ja teiste mahupiiranguga võrkude korral algavad videod selles või madalamas kvaliteedis. Pleieris saab siiski valida kõrgema kvaliteedi."
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Kvaliteedi piirang rändluse ajal"
-      Tooltip: "Rändluse ajal algavad videod selles või madalamas kvaliteedis. Kui mahupiiranguga võrkude piirang on madalam, kehtib see. Pleieris saab siiski valida kõrgema kvaliteedi."
+      Tooltip: "Rändluse ajal algavad videod selles või madalamas kvaliteedis. Kui võrk on ka mahupiiranguga ja mahupiiranguga võrkude piirang on madalam, kehtib see. Pleieris saab siiski valida kõrgema kvaliteedi."
     Enable DLNA Casting: "Luba DLNA edastamine"
     Skip Unavailable Playlist Videos: "Jäta esitusloendis kättesaamatud videod vahele"
     Show Up Next Prompt: "Näita järgmist enne videote lõppu"

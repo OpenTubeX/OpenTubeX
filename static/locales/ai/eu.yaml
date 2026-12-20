@@ -1092,7 +1092,7 @@ Settings:
       Tooltip: "Datu mugikorretan eta beste sare neurtu batzuetan, bideoak kalitate honetan edo txikiagoan hasten dira. Erreproduzigailuan kalitate handiagoa aukera dezakezu oraindik ere."
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Kalitate-muga ibiltaritzan"
-      Tooltip: "Ibiltaritzan, bideoak kalitate honetan edo txikiagoan hasten dira. Sare neurtuetako muga txikiagoa bada, hori aplikatzen da. Erreproduzigailuan kalitate handiagoa aukera dezakezu oraindik ere."
+      Tooltip: "Ibiltaritzan, bideoak kalitate honetan edo txikiagoan hasten dira. Sarea neurtua ere bada eta sare neurtuetako muga txikiagoa bada, hori aplikatzen da. Erreproduzigailuan kalitate handiagoa aukera dezakezu oraindik ere."
     Enable DLNA Casting: "Gaitu DLNA bidezko igorpena"
     Skip Unavailable Playlist Videos: "Saltatu erabilgarri ez dauden bideoak erreprodukzio-zerrendetan"
     Show Up Next Prompt: "Erakutsi hurrengoa bideoak amaitu aurretik"

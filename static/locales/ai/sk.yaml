@@ -1092,7 +1092,7 @@ Settings:
       Tooltip: "Pri mobilných dátach a iných meraných sieťach sa videá spúšťajú v tejto alebo nižšej kvalite. V prehrávači môžete stále zvoliť vyššiu kvalitu."
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Obmedzenie kvality pri roamingu"
-      Tooltip: "Pri roamingu sa videá spúšťajú v tejto alebo nižšej kvalite. Ak je obmedzenie pre merané siete nižšie, platí to. V prehrávači môžete stále zvoliť vyššiu kvalitu."
+      Tooltip: "Pri roamingu sa videá spúšťajú v tejto alebo nižšej kvalite. Ak je sieť zároveň meraná a obmedzenie pre merané siete je nižšie, platí to. V prehrávači môžete stále zvoliť vyššiu kvalitu."
     Enable DLNA Casting: "Povoliť vysielanie DLNA"
     Skip Unavailable Playlist Videos: "Preskakovať nedostupné videá v zoznamoch skladieb"
     Show Up Next Prompt: "Zobraziť Ďalšie pred koncom videí"

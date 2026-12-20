@@ -1099,7 +1099,7 @@ Settings:
       Tooltip: "Op mobiele data en andere netwerken met een datalimiet starten video's in deze kwaliteit of lager. Je kunt in de speler nog steeds een hogere kwaliteit kiezen."
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Maximale kwaliteit bij roaming"
-      Tooltip: "Bij roaming starten video's in deze kwaliteit of lager. Als de limiet voor netwerken met een datalimiet lager is, geldt die. Je kunt in de speler nog steeds een hogere kwaliteit kiezen."
+      Tooltip: "Bij roaming starten video's in deze kwaliteit of lager. Als het netwerk ook een datalimiet heeft en de limiet voor netwerken met een datalimiet lager is, geldt die. Je kunt in de speler nog steeds een hogere kwaliteit kiezen."
     Enable DLNA Casting: "DLNA-casting inschakelen"
     Skip Unavailable Playlist Videos: "Niet-beschikbare video's in afspeellijsten overslaan"
     Show Up Next Prompt: "Volgende tonen voordat video's eindigen"

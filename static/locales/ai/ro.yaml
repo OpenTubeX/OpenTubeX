@@ -1092,7 +1092,7 @@ Settings:
       Tooltip: "Pe datele mobile și în alte rețele contorizate, videoclipurile pornesc la această calitate sau la una mai mică. Puteți alege în continuare o calitate mai mare în player."
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Limită de calitate în roaming"
-      Tooltip: "În roaming, videoclipurile pornesc la această calitate sau la una mai mică. Dacă limita pentru rețelele contorizate este mai mică, se aplică aceea. Puteți alege în continuare o calitate mai mare în player."
+      Tooltip: "În roaming, videoclipurile pornesc la această calitate sau la una mai mică. Dacă rețeaua este și contorizată, iar limita pentru rețelele contorizate este mai mică, se aplică aceea. Puteți alege în continuare o calitate mai mare în player."
     Enable DLNA Casting: "Activează transmiterea DLNA"
     Skip Unavailable Playlist Videos: "Omite videoclipurile indisponibile din listele de redare"
     Show Up Next Prompt: "Afișează În continuare înainte de finalul videoclipurilor"

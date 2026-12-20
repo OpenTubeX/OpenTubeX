@@ -1095,7 +1095,7 @@ Settings:
       Tooltip: "Ar ddata symudol a rhwydweithiau eraill â mesurydd, mae fideos yn dechrau ar yr ansawdd hwn neu'n is. Gallwch ddewis ansawdd uwch yn y chwaraewr o hyd."
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Terfyn Ansawdd wrth Grwydro"
-      Tooltip: "Wrth grwydro, mae fideos yn dechrau ar yr ansawdd hwn neu'n is. Os yw'r terfyn ar rwydweithiau â mesurydd yn is, hwnnw sy'n berthnasol. Gallwch ddewis ansawdd uwch yn y chwaraewr o hyd."
+      Tooltip: "Wrth grwydro, mae fideos yn dechrau ar yr ansawdd hwn neu'n is. Os oes gan y rhwydwaith fesurydd hefyd a bod y terfyn ar rwydweithiau â mesurydd yn is, hwnnw sy'n berthnasol. Gallwch ddewis ansawdd uwch yn y chwaraewr o hyd."
     Enable DLNA Casting: "Galluogi castio DLNA"
     Skip Unavailable Playlist Videos: "Hepgor fideos nad ydynt ar gael mewn rhestri chwarae"
     Show Up Next Prompt: "Dangos Nesaf cyn i fideos orffen"

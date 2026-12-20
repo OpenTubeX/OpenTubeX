@@ -1099,7 +1099,7 @@ Settings:
       Tooltip: "Con datos móbiles e outras redes con límite de datos, os vídeos comezan con esta calidade ou unha inferior. Aínda podes escoller unha calidade máis alta no reprodutor."
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Calidade máxima en itinerancia"
-      Tooltip: "En itinerancia, os vídeos comezan con esta calidade ou unha inferior. Se o límite das redes con límite de datos é máis baixo, aplícase ese. Aínda podes escoller unha calidade máis alta no reprodutor."
+      Tooltip: "En itinerancia, os vídeos comezan con esta calidade ou unha inferior. Se a rede tamén ten límite de datos e o límite das redes con límite de datos é máis baixo, aplícase ese. Aínda podes escoller unha calidade máis alta no reprodutor."
     Enable DLNA Casting: "Activar a transmisión DLNA"
     Skip Unavailable Playlist Videos: "Omitir vídeos non dispoñibles nas listas de reprodución"
     Show Up Next Prompt: "Mostrar o seguinte antes de que rematen os vídeos"

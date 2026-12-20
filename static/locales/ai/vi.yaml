@@ -1092,7 +1092,7 @@ Settings:
       Tooltip: "Trên dữ liệu di động và các mạng đo lưu lượng khác, video bắt đầu ở chất lượng này hoặc thấp hơn. Bạn vẫn có thể chọn chất lượng cao hơn trong trình phát."
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Giới hạn chất lượng khi chuyển vùng"
-      Tooltip: "Khi chuyển vùng, video bắt đầu ở chất lượng này hoặc thấp hơn. Nếu giới hạn trên mạng đo lưu lượng thấp hơn, giới hạn đó được áp dụng. Bạn vẫn có thể chọn chất lượng cao hơn trong trình phát."
+      Tooltip: "Khi chuyển vùng, video bắt đầu ở chất lượng này hoặc thấp hơn. Nếu mạng cũng là mạng đo lưu lượng và giới hạn trên mạng đo lưu lượng thấp hơn, giới hạn đó được áp dụng. Bạn vẫn có thể chọn chất lượng cao hơn trong trình phát."
     Enable DLNA Casting: "Bật truyền phát DLNA"
     Skip Unavailable Playlist Videos: "Bỏ qua video không khả dụng trong danh sách phát"
     Show Up Next Prompt: "Hiển thị Tiếp theo trước khi video kết thúc"

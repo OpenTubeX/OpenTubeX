@@ -4099,6 +4099,11 @@ watch([networkMetered, networkRoaming, networkQualityLimit], ([metered, roaming]
 
   player.configure('abr.restrictions.maxPixels', getAutoQualityMaxPixels(networkQualityLimit.value))
 
+  if (props.format === 'legacy' && hasLoaded.value) {
+    switchLegacyFormatForNetwork()
+    return
+  }
+
   if (props.format !== 'dash' || !hasLoaded.value || player.getConfiguration().abr.enabled) {
     return
   }
@@ -4119,6 +4124,32 @@ watch([networkMetered, networkRoaming, networkQualityLimit], ([metered, roaming]
     }
   )
 })
+
+/**
+ * Progressive sources don't adapt, so switch loaded legacy playback to the format of the preferred
+ * quality like the quality menu does, keeping its position, rate, paused state and captions.
+ */
+function switchLegacyFormatForNetwork() {
+  if (props.legacyFormats.length === 0 || activeLegacyFormat.value === null) return
+
+  const format = findLegacyFormatForQuality(props.legacyFormats, preferredVideoQuality.value)
+  if (format === activeLegacyFormat.value) return
+
+  const activeCaptionIndex = player.getTextTracks().findIndex(caption => caption.active)
+  if (activeCaptionIndex >= 0) {
+    // The browser doesn't remove displayed captions when the source changes
+    player.selectTextTrack(null, false)
+  }
+
+  events.dispatchEvent(new CustomEvent('setLegacyFormat', {
+    detail: {
+      format,
+      playbackPosition: video.value.currentTime,
+      restoreCaptionIndex: activeCaptionIndex >= 0 ? activeCaptionIndex : null,
+      keepsPlaybackState: true
+    }
+  }))
+}
 
 /** Whether the tab of media that played silently showed while a source switch loaded */
 let restoresQualityAfterLoad = false
@@ -10922,7 +10953,7 @@ let legacyFormatSelection = Promise.resolve()
 /**
  * Loading a new legacy source pauses the media element, and its autoplay
  * attribute then starts it again. Keep the state from before the first
- * pending user selection, as a newer one finds the element paused.
+ * pending selection during playback, as a newer one finds the element paused.
  * @type {{ wasPaused: boolean, autoplay: boolean, autoplayDisabled?: boolean, trackPlayback: () => void } | null}
  */
 let selectionPlaybackState = null
@@ -10963,11 +10994,13 @@ function registerLegacyQualitySelection() {
       playbackPosition,
       playbackRate = getPlaybackRateToRestore(),
       restoreCaptionIndex: restoreCaptionIndex_ = null,
-      userSelected = false
+      userSelected = false,
+      // A selection during playback keeps it playing or paused, unlike the one a format switch makes
+      keepsPlaybackState = userSelected
     } = event.detail
     const mediaElement = video.value
 
-    if (userSelected && selectionPlaybackState === null) {
+    if (keepsPlaybackState && selectionPlaybackState === null) {
       const state = {
         wasPaused: isPausedByUser(mediaElement),
         autoplay: mediaElement.autoplay,

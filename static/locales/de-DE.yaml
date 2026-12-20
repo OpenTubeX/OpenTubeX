@@ -1478,7 +1478,7 @@ Settings:
       Tooltip: Im Mobilfunknetz und in anderen getakteten Netzwerken starten Videos höchstens in dieser Qualität. Im Player kannst du weiterhin eine höhere Qualität wählen.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Qualitätsgrenze beim Roaming"
-      Tooltip: "Beim Roaming starten Videos höchstens in dieser Qualität. Ist die Grenze für getaktete Netzwerke niedriger, gilt diese. Im Player kannst du weiterhin eine höhere Qualität wählen."
+      Tooltip: "Beim Roaming starten Videos höchstens in dieser Qualität. Ist das Netzwerk zusätzlich getaktet und die Grenze für getaktete Netzwerke niedriger, gilt diese. Im Player kannst du weiterhin eine höhere Qualität wählen."
     Buffering:
       Buffering: Pufferung
       Description: Lege fest, wie viel vom Video der Player im Voraus lädt und geladen hält.

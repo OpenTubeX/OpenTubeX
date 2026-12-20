@@ -1092,7 +1092,7 @@ Settings:
       Tooltip: "På mobildata och andra begränsade nätverk startar videor i den här kvaliteten eller lägre. Du kan fortfarande välja en högre kvalitet i spelaren."
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Kvalitetsgräns vid roaming"
-      Tooltip: "Vid roaming startar videor i den här kvaliteten eller lägre. Om gränsen för begränsade nätverk är lägre gäller den. Du kan fortfarande välja en högre kvalitet i spelaren."
+      Tooltip: "Vid roaming startar videor i den här kvaliteten eller lägre. Om nätverket också är begränsat och gränsen för begränsade nätverk är lägre gäller den. Du kan fortfarande välja en högre kvalitet i spelaren."
     Enable DLNA Casting: "Aktivera DLNA-casting"
     Skip Unavailable Playlist Videos: "Hoppa över otillgängliga videor i spellistor"
     Show Up Next Prompt: "Visa Kommer härnäst innan videor tar slut"

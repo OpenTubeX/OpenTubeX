@@ -747,7 +747,7 @@ Settings:
       Tooltip: "W mobilnej transmisji danych i innych sieciach z pomiarem użycia danych filmy zaczynają się w tej lub niższej jakości. Nadal możesz wybrać wyższą jakość w odtwarzaczu."
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Limit jakości w roamingu"
-      Tooltip: "W roamingu filmy zaczynają się w tej lub niższej jakości. Jeśli limit dla sieci z pomiarem użycia danych jest niższy, obowiązuje on. Nadal możesz wybrać wyższą jakość w odtwarzaczu."
+      Tooltip: "W roamingu filmy zaczynają się w tej lub niższej jakości. Jeśli sieć jest też siecią z pomiarem użycia danych, a limit dla takich sieci jest niższy, obowiązuje on. Nadal możesz wybrać wyższą jakość w odtwarzaczu."
     Enable DLNA Casting: "Włącz przesyłanie DLNA"
     Skip Unavailable Playlist Videos: "Pomijaj niedostępne filmy na playlistach"
     Show Up Next Prompt: "Pokazuj Następne przed końcem filmów"
