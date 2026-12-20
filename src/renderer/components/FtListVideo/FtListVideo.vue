@@ -387,7 +387,7 @@
               :icon="['fas', 'eye']"
               class="statIcon"
               aria-hidden="true"
-            />{{ t('Global.Counts.View Count', { count: parsedViewCount }, data.viewCount) }}</span>
+            />{{ t('Global.Counts.View Count', { count: parsedViewCount }, viewCount) }}</span>
             <span
               v-if="displayedUploadedTime !== '' && !isLive && !isStation"
               class="uploadedTime"
@@ -597,7 +597,7 @@ import { queueSwipeAction, findSwipeDownload, downloadSwipeAction } from '../../
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { saveThumbnailManually, supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { FtIcon } from '@opentubex/icons'
-import { computed, defineAsyncComponent, getCurrentInstance, inject, onBeforeUnmount, ref, toRef, useTemplateRef, watch } from 'vue'
+import { computed, defineAsyncComponent, getCurrentInstance, inject, onBeforeUnmount, ref, toRaw, toRef, useTemplateRef, watch } from 'vue'
 import WatchVideoDownloadPrompt from '../WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import { downloadMenuItem } from '../../helpers/templateDownloads'
 import { useI18n } from 'vue-i18n'
@@ -643,6 +643,7 @@ import { requestWithFallback } from '../../helpers/api/fallback.js'
 import { getLocalVideoChannels, invidiousGetVideoInformation } from '../../helpers/api/lazyVideoLookups.js'
 import { isOnAiSlopList } from '../../helpers/aiSlopList.js'
 import { isHistoryEntryWatched } from '../../helpers/history.js'
+import { newestViewCount } from '../../helpers/viewCounts.js'
 import { isOriginalTitleOutdated, noteOriginalTitleShown, reportOriginalTitle } from '../../helpers/originalFeedTitles.js'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { withThumbnail } from '../../helpers/notificationHistory'
@@ -2176,9 +2177,47 @@ const hideVideoViews = computed(() => store.getters.getHideVideoViews)
 /** @type {import('vue').ComputedRef<boolean>} */
 const shortenViewCounts = computed(() => store.getters.getShortenViewCounts)
 
+/**
+ * The view count and fetch time of the video in its channel's subscription cache.
+ * @returns {{ viewCount: unknown, observedAt: number } | null}
+ */
+function findSubscriptionCacheViewCount() {
+  const channelId = props.data.authorId
+  if (typeof channelId !== 'string') return null
+  const { videoCache, shortsCache, liveCache } = store.state.subscriptionCache
+  for (const cache of [videoCache, shortsCache, liveCache]) {
+    const channelCache = cache[channelId]
+    const videos = channelCache?.videos
+    if (!Array.isArray(videos)) continue
+    const entry = toRaw(videos).find(video => video.videoId === id.value)
+    if (entry) return { viewCount: entry.viewCount, observedAt: new Date(channelCache.timestamp).getTime() }
+  }
+  return null
+}
+
+// History, user playlists and the subscription feeds show the view count from
+// when they saved the video. Show the newest count the history entry, written
+// when the video was last opened, or the subscription cache has since.
+const viewCount = computed(() => {
+  const ownViewCount = props.data.viewCount
+  if (!Number.isFinite(ownViewCount) || isLive.value || isUpcoming.value || isStation.value) return ownViewCount
+  const isFeedEntry = typeof props.data.isNewInSubscriptionFeed === 'boolean'
+  if (!inHistory.value && !inUserPlaylist.value && !isFeedEntry) return ownViewCount
+  const cached = findSubscriptionCacheViewCount()
+  const savedAt = inHistory.value
+    ? props.data.timeWatched
+    : inUserPlaylist.value ? props.data.timeAdded : cached?.observedAt
+  if (!Number.isFinite(savedAt)) return ownViewCount
+  return newestViewCount([
+    { viewCount: ownViewCount, observedAt: savedAt },
+    { viewCount: historyEntry.value?.viewCount, observedAt: historyEntry.value?.timeWatched },
+    ...(cached ? [cached] : []),
+  ]) ?? ownViewCount
+})
+
 const parsedViewCount = computed(() => {
-  if (props.data.viewCount != null) {
-    return formatViewCount(props.data.viewCount, shortenViewCounts.value)
+  if (viewCount.value != null) {
+    return formatViewCount(viewCount.value, shortenViewCounts.value)
   }
 
   return props.data.viewCountText?.replace(' views', '') ?? ''
@@ -2937,7 +2976,7 @@ async function markAsWatched(fullySeen = false) {
     authorId: channelId.value,
     published: published.value,
     description: props.data.description,
-    viewCount: props.data.viewCount,
+    viewCount: viewCount.value,
     lengthSeconds: lengthSeconds.value,
     watchProgress: fullySeen ? lengthSeconds.value : historyEntry.value?.watchProgress ?? 0,
     isWatched: true,
@@ -3028,7 +3067,7 @@ const addToPlaylistVideoData = computed(() => ({
   authorId: channelId.value,
   lengthSeconds: props.data.lengthSeconds,
   published: published.value,
-  ...(props.data.viewCount != null ? { viewCount: props.data.viewCount } : {}),
+  ...(viewCount.value != null ? { viewCount: viewCount.value } : {}),
   premiereDate: props.data.premiereDate,
   premiereTimestamp: props.data.premiereTimestamp,
   isMembersOnly: props.data.isMembersOnly === true,
@@ -3110,7 +3149,7 @@ async function addToQuickBookmarkPlaylist() {
     authorId: channelId.value,
     lengthSeconds: props.data.lengthSeconds,
     published: published.value,
-    ...(props.data.viewCount != null ? { viewCount: props.data.viewCount } : {}),
+    ...(viewCount.value != null ? { viewCount: viewCount.value } : {}),
     premiereDate: props.data.premiereDate,
     premiereTimestamp: props.data.premiereTimestamp,
     isMembersOnly: props.data.isMembersOnly === true,

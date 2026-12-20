@@ -19,3 +19,22 @@ export function isRoundedNumber(number) {
 
   return number % step === 0
 }
+
+/**
+ * The newest of the view counts the app saved for a video at different times,
+ * such as in its history entry and in the subscription cache. A rounded count,
+ * such as 25K from a channel page, doesn't replace a larger exact one, as view
+ * counts rarely drop.
+ * @param {{ viewCount: unknown, observedAt: unknown }[]} observations
+ * @returns {number | undefined}
+ */
+export function newestViewCount(observations) {
+  let newest
+  for (const observation of observations
+    .filter(({ viewCount, observedAt }) => Number.isFinite(viewCount) && Number.isFinite(observedAt))
+    .sort((a, b) => /** @type {number} */ (a.observedAt) - /** @type {number} */ (b.observedAt))) {
+    const viewCount = /** @type {number} */ (observation.viewCount)
+    if (newest === undefined || !isRoundedNumber(viewCount) || viewCount >= newest) newest = viewCount
+  }
+  return newest
+}
