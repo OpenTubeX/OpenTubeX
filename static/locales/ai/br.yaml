@@ -1360,7 +1360,7 @@ Settings:
       On Unmetered Networks: War ar rouedadoù hep muzuliañ
       While Charging: E-pad ar c'hargañ
     Remove Listened Episodes: Dilemel pellgargadurioù ar rannoù goude bezañ selaouet
-    Remove Watched Videos: Dilemel pellgargadurioù ar videoioù goude bezañ sellet outo
+    Remove Watched Videos: Dilemel ar pellgargadurioù goude bezañ sellet outo
   Thumbnail Saving:
     Thumbnail Saving: Skeudennoùigoù
     Enable: Gweredekaat enrolladur ar skeudennoùigoù
@@ -3080,10 +3080,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: "Arventennoù arc'had ouzhpenn tremenet da yt-dlp evit pep pellgargadenn, da skouer --cookies-from-browser firefox."
     Concurrent Downloads: "Niver brasañ a labourioù yt-dlp a c'hall bezañ erounit war un dro."
     Bandwidth Limit: "Bevenniñ a ra fonnder treuzkas bodaet al lost en ur rannañ ar vevenn-mañ etre al labourioù war un dro. Lakait 0 evit chom hep bevenn."
-    Remove Listened Episodes: Dilemel a ra pellgargadur ur rann RSS pe podkast kerkent ha ma vez sellet outi evel gwelet, pa dizhit ar vevenn gwelet pe pa merkit anezhi evel gwelet. Ur rann o vezañ lennet a vez dilamet kerkent ha ma kuitait anezhi. Ar pellgargadurioù all a chom.
-    Remove Listened Episodes To Trash: Kas a ra pellgargadur ur rann RSS pe podkast d'ar boubellenn kerkent ha ma vez sellet outi evel gwelet, pa dizhit ar vevenn gwelet pe pa merkit anezhi evel gwelet. Ur rann o vezañ lennet a vez kaset kerkent ha ma kuitait anezhi. Ar pellgargadurioù all a chom.
-    Remove Watched Videos: Dilemel a ra pellgargadur ur video, pe ur roudenn pe ul lanv eus ul lec'hienn all, kerkent ha ma vez sellet outañ evel gwelet, pa dizhit ar vevenn gwelet pe pa merkit anezhañ evel gwelet. Ur video o vezañ lennet a vez dilamet kerkent ha ma kuitait anezhañ. Pellgargadurioù ar rolloù-lenn, lodennoù ar videoioù hag ar rannoù RSS a chom.
-    Remove Watched Videos To Trash: Kas a ra pellgargadur ur video, pe ur roudenn pe ul lanv eus ul lec'hienn all, d'ar boubellenn kerkent ha ma vez sellet outañ evel gwelet, pa dizhit ar vevenn gwelet pe pa merkit anezhañ evel gwelet. Ur video o vezañ lennet a vez kaset kerkent ha ma kuitait anezhañ. Pellgargadurioù ar rolloù-lenn, lodennoù ar videoioù hag ar rannoù RSS a chom.
+    Remove Listened Episodes: Dilemel a ra pellgargadur ur rann RSS pe podkast kerkent ha ma vez kontet evel gwelet en ho roll istor, peogwir hoc'h eus selaouet a-walc'h outi pe merket anezhi evel gwelet. Ar roll istor ha pegement a rankit selaou a vez termenet en arventennoù Prevezded. Ma vez lennet c'hoazh, e vez dilamet pa kuitait he fajenn. Ar pellgargadurioù all a chom.
+    Remove Listened Episodes To Trash: Kas a ra pellgargadur ur rann RSS pe podkast d'ar boubellenn kerkent ha ma vez kontet evel gwelet en ho roll istor, peogwir hoc'h eus selaouet a-walc'h outi pe merket anezhi evel gwelet. Ar roll istor ha pegement a rankit selaou a vez termenet en arventennoù Prevezded. Ma vez lennet c'hoazh, e vez kaset pa kuitait he fajenn. Ar pellgargadurioù all a chom.
+    Remove Watched Videos: Dilemel a ra ur pellgargadur video pe son, mediaoù eus lec'hiennoù all en o zouez, kerkent ha ma vez kontet evel gwelet en ho roll istor, peogwir hoc'h eus sellet a-walc'h outañ pe merket anezhañ evel gwelet. Ar roll istor ha pegement a rankit sellout a vez termenet en arventennoù Prevezded. Ma vez lennet c'hoazh, e vez dilamet pa kuitait e bajenn. Pellgargadurioù ar rolloù-lenn, lodennoù ar videoioù hag ar rannoù RSS a chom.
+    Remove Watched Videos To Trash: Kas a ra ur pellgargadur video pe son, mediaoù eus lec'hiennoù all en o zouez, d'ar boubellenn kerkent ha ma vez kontet evel gwelet en ho roll istor, peogwir hoc'h eus sellet a-walc'h outañ pe merket anezhañ evel gwelet. Ar roll istor ha pegement a rankit sellout a vez termenet en arventennoù Prevezded. Ma vez lennet c'hoazh, e vez kaset pa kuitait e bajenn. Pellgargadurioù ar rolloù-lenn, lodennoù ar videoioù hag ar rannoù RSS a chom.
   External Software Settings:
     yt-dlp Source: "Gallout a ra OpenTubeX implijout yt-dlp staliet war ho reizhiad, pe bellgargañ ha merañ e eiladenn dezhañ e-unan. Kadavet e vez e teuliad roadennoù an implijer."
     yt-dlp Channel: "Dibabit kanol stummoù yt-dlp pellgarget ha meret gant OpenTubeX. Ar ganol stabil zo erbedet evit an darn vrasañ eus an implijerien."

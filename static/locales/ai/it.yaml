@@ -1360,7 +1360,7 @@ Settings:
       On Unmetered Networks: Su reti non a consumo
       While Charging: Durante la ricarica
     Remove Listened Episodes: Rimuovi i download degli episodi dopo l'ascolto
-    Remove Watched Videos: Rimuovi i download dei video dopo la visione
+    Remove Watched Videos: Rimuovi i download dopo la visione
   Thumbnail Saving:
     Thumbnail Saving: Miniature
     Enable: Abilita salvataggio miniature
@@ -3069,10 +3069,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Argomenti aggiuntivi della riga di comando passati a yt-dlp per ogni download, ad esempio --cookies-from-browser firefox.
     Concurrent Downloads: Numero massimo di processi yt-dlp eseguibili contemporaneamente.
     Bandwidth Limit: Limita la velocità di trasferimento complessiva della coda dividendo questo valore tra i processi simultanei. Inserisci 0 per non imporre limiti.
-    Remove Listened Episodes: Elimina il download di un episodio RSS o podcast quando conta come visto, cioè quando raggiungi la soglia di visione o lo contrassegni come visto. Un episodio in riproduzione viene eliminato quando lo lasci. Gli altri download restano.
-    Remove Listened Episodes To Trash: Sposta nel cestino il download di un episodio RSS o podcast quando conta come visto, cioè quando raggiungi la soglia di visione o lo contrassegni come visto. Un episodio in riproduzione viene spostato quando lo lasci. Gli altri download restano.
-    Remove Watched Videos: Elimina il download di un video, o di un brano o di uno stream da un altro sito, quando conta come visto, cioè quando raggiungi la soglia di visione o lo contrassegni come visto. Un video in riproduzione viene eliminato quando lo lasci. I download di playlist, le parti di video e gli episodi RSS restano.
-    Remove Watched Videos To Trash: Sposta nel cestino il download di un video, o di un brano o di uno stream da un altro sito, quando conta come visto, cioè quando raggiungi la soglia di visione o lo contrassegni come visto. Un video in riproduzione viene spostato quando lo lasci. I download di playlist, le parti di video e gli episodi RSS restano.
+    Remove Listened Episodes: Elimina il download di un episodio RSS o podcast quando la cronologia delle visualizzazioni lo considera visto, perché lo hai ascoltato abbastanza o lo hai contrassegnato come visto. La cronologia delle visualizzazioni e quanto devi ascoltare si configurano nelle impostazioni Privacy. Se è ancora in riproduzione, viene eliminato quando lasci la sua pagina. Gli altri download restano.
+    Remove Listened Episodes To Trash: Sposta nel cestino il download di un episodio RSS o podcast quando la cronologia delle visualizzazioni lo considera visto, perché lo hai ascoltato abbastanza o lo hai contrassegnato come visto. La cronologia delle visualizzazioni e quanto devi ascoltare si configurano nelle impostazioni Privacy. Se è ancora in riproduzione, viene spostato quando lasci la sua pagina. Gli altri download restano.
+    Remove Watched Videos: Elimina un download video o audio, compresi i contenuti multimediali di altri siti, quando la cronologia delle visualizzazioni lo considera visto, perché lo hai guardato abbastanza o lo hai contrassegnato come visto. La cronologia delle visualizzazioni e quanto devi guardare si configurano nelle impostazioni Privacy. Se è ancora in riproduzione, viene eliminato quando lasci la sua pagina. I download di playlist, le parti di video e gli episodi RSS restano.
+    Remove Watched Videos To Trash: Sposta nel cestino un download video o audio, compresi i contenuti multimediali di altri siti, quando la cronologia delle visualizzazioni lo considera visto, perché lo hai guardato abbastanza o lo hai contrassegnato come visto. La cronologia delle visualizzazioni e quanto devi guardare si configurano nelle impostazioni Privacy. Se è ancora in riproduzione, viene spostato quando lasci la sua pagina. I download di playlist, le parti di video e gli episodi RSS restano.
   External Software Settings:
     yt-dlp Source: OpenTubeX può usare yt-dlp installato nel sistema oppure scaricarne e gestirne una copia, salvata nella cartella dei dati utente.
     yt-dlp Channel: Seleziona il canale di rilascio di yt-dlp che OpenTubeX deve scaricare e gestire. Stabile è consigliato per la maggior parte degli utenti.

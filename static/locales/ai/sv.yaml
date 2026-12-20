@@ -1360,7 +1360,7 @@ Settings:
       On Unmetered Networks: På obegränsade nätverk
       While Charging: Under laddning
     Remove Listened Episodes: Ta bort avsnittsnedladdningar efter lyssning
-    Remove Watched Videos: Ta bort videonedladdningar efter visning
+    Remove Watched Videos: Ta bort nedladdningar efter visning
   Thumbnail Saving:
     Thumbnail Saving: Miniatyrbilder
     Enable: Aktivera sparande av miniatyrbilder
@@ -3070,10 +3070,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Extra kommandoradsargument som skickas till yt-dlp vid varje nedladdning, exempelvis --cookies-from-browser firefox.
     Concurrent Downloads: Det högsta antalet yt-dlp-jobb som får köras samtidigt.
     Bandwidth Limit: Begränsar köns sammanlagda överföringshastighet genom att dela gränsen mellan samtidiga jobb. Ange 0 för obegränsad hastighet.
-    Remove Listened Episodes: Raderar nedladdningen av ett RSS- eller poddavsnitt när det räknas som sett, när du når gränsen för sett eller markerar det som sett. Ett avsnitt som spelas raderas när du lämnar det. Andra nedladdningar finns kvar.
-    Remove Listened Episodes To Trash: Flyttar nedladdningen av ett RSS- eller poddavsnitt till papperskorgen när det räknas som sett, när du når gränsen för sett eller markerar det som sett. Ett avsnitt som spelas flyttas när du lämnar det. Andra nedladdningar finns kvar.
-    Remove Watched Videos: Raderar nedladdningen av en video, eller av ett spår eller en ström från en annan webbplats, när den räknas som sedd, när du når gränsen för sett eller markerar den som sedd. En video som spelas raderas när du lämnar den. Nedladdningar av spellistor, delar av videor och RSS-avsnitt finns kvar.
-    Remove Watched Videos To Trash: Flyttar nedladdningen av en video, eller av ett spår eller en ström från en annan webbplats, till papperskorgen när den räknas som sedd, när du når gränsen för sett eller markerar den som sedd. En video som spelas flyttas när du lämnar den. Nedladdningar av spellistor, delar av videor och RSS-avsnitt finns kvar.
+    Remove Listened Episodes: Raderar nedladdningen av ett RSS- eller poddavsnitt när visningshistoriken räknar det som sett, eftersom du har lyssnat tillräckligt långt eller markerat det som sett. Visningshistorik och hur långt du behöver lyssna ställs in i integritetsinställningarna. Om det fortfarande spelas raderas det när du lämnar dess sida. Andra nedladdningar behålls.
+    Remove Listened Episodes To Trash: Flyttar nedladdningen av ett RSS- eller poddavsnitt till papperskorgen när visningshistoriken räknar det som sett, eftersom du har lyssnat tillräckligt långt eller markerat det som sett. Visningshistorik och hur långt du behöver lyssna ställs in i integritetsinställningarna. Om det fortfarande spelas flyttas det när du lämnar dess sida. Andra nedladdningar behålls.
+    Remove Watched Videos: Raderar en video- eller ljudnedladdning, även media från andra webbplatser, när visningshistoriken räknar den som sedd, eftersom du har tittat tillräckligt långt eller markerat den som sedd. Visningshistorik och hur långt du behöver titta ställs in i integritetsinställningarna. Om den fortfarande spelas raderas den när du lämnar dess sida. Nedladdningar av spellistor, delar av videor och RSS-avsnitt behålls.
+    Remove Watched Videos To Trash: Flyttar en video- eller ljudnedladdning, även media från andra webbplatser, till papperskorgen när visningshistoriken räknar den som sedd, eftersom du har tittat tillräckligt långt eller markerat den som sedd. Visningshistorik och hur långt du behöver titta ställs in i integritetsinställningarna. Om den fortfarande spelas flyttas den när du lämnar dess sida. Nedladdningar av spellistor, delar av videor och RSS-avsnitt behålls.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan antingen använda yt-dlp som är installerat på systemet eller ladda ned och hantera en egen kopia som lagras i mappen för användardata.
     yt-dlp Channel: Välj vilken utgivningskanal för yt-dlp som OpenTubeX ska ladda ned och hantera. Stabil rekommenderas för de flesta användare.

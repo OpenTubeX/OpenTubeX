@@ -1321,7 +1321,7 @@ Settings:
       On Unmetered Networks: Em redes não limitadas
       While Charging: Durante o carregamento
     Remove Listened Episodes: Remover as transferências de episódios depois de os ouvir
-    Remove Watched Videos: Remover as transferências de vídeos depois de os ver
+    Remove Watched Videos: Remover as transferências depois de as ver
   Thumbnail Saving:
     Thumbnail Saving: Miniaturas
     Enable: Permitir guardar miniaturas
@@ -3068,10 +3068,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Argumentos adicionais da linha de comandos passados ao yt-dlp em cada descarga, por exemplo --cookies-from-browser firefox.
     Concurrent Downloads: O número máximo de tarefas do yt-dlp que podem ser executadas em simultâneo.
     Bandwidth Limit: Limita a velocidade de transferência combinada da fila ao dividir este limite pelas tarefas simultâneas. Introduza 0 para não aplicar qualquer limite.
-    Remove Listened Episodes: Elimina a transferência de um episódio RSS ou de podcast quando conta como visto, ao atingir o limiar de visualização ou ao marcá-lo como visto. Um episódio em reprodução é eliminado quando o deixa. As outras transferências mantêm-se.
-    Remove Listened Episodes To Trash: Move para o lixo a transferência de um episódio RSS ou de podcast quando conta como visto, ao atingir o limiar de visualização ou ao marcá-lo como visto. Um episódio em reprodução é movido quando o deixa. As outras transferências mantêm-se.
-    Remove Watched Videos: Elimina a transferência de um vídeo, ou de uma faixa ou transmissão de outro site, quando conta como visto, ao atingir o limiar de visualização ou ao marcá-lo como visto. Um vídeo em reprodução é eliminado quando o deixa. As transferências de listas de reprodução, as partes de vídeos e os episódios RSS mantêm-se.
-    Remove Watched Videos To Trash: Move para o lixo a transferência de um vídeo, ou de uma faixa ou transmissão de outro site, quando conta como visto, ao atingir o limiar de visualização ou ao marcá-lo como visto. Um vídeo em reprodução é movido quando o deixa. As transferências de listas de reprodução, as partes de vídeos e os episódios RSS mantêm-se.
+    Remove Listened Episodes: Elimina a transferência de um episódio RSS ou de podcast quando o histórico de visualizações o considera visto, porque o ouviu o suficiente ou o marcou como visto. O histórico de visualizações e quanto é preciso ouvir são definidos nas definições de privacidade. Se ainda estiver em reprodução, é eliminado quando sai da respetiva página. As outras transferências são mantidas.
+    Remove Listened Episodes To Trash: Move para o lixo a transferência de um episódio RSS ou de podcast quando o histórico de visualizações o considera visto, porque o ouviu o suficiente ou o marcou como visto. O histórico de visualizações e quanto é preciso ouvir são definidos nas definições de privacidade. Se ainda estiver em reprodução, é movido quando sai da respetiva página. As outras transferências são mantidas.
+    Remove Watched Videos: Elimina uma transferência de vídeo ou áudio, incluindo conteúdos de outros sites, quando o histórico de visualizações a considera vista, porque a viu o suficiente ou a marcou como vista. O histórico de visualizações e quanto é preciso ver são definidos nas definições de privacidade. Se ainda estiver em reprodução, é eliminada quando sai da respetiva página. As transferências de listas de reprodução, as partes de vídeos e os episódios RSS são mantidas.
+    Remove Watched Videos To Trash: Move para o lixo uma transferência de vídeo ou áudio, incluindo conteúdos de outros sites, quando o histórico de visualizações a considera vista, porque a viu o suficiente ou a marcou como vista. O histórico de visualizações e quanto é preciso ver são definidos nas definições de privacidade. Se ainda estiver em reprodução, é movida quando sai da respetiva página. As transferências de listas de reprodução, as partes de vídeos e os episódios RSS são mantidas.
   External Software Settings:
     yt-dlp Source: O OpenTubeX pode utilizar o yt-dlp instalado no sistema ou descarregar e gerir uma cópia própria, guardada no diretório de dados do utilizador.
     yt-dlp Channel: Selecione o canal de lançamento do yt-dlp que o OpenTubeX descarrega e gere. O canal Stable é recomendado para a maioria dos utilizadores.

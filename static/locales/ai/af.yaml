@@ -1582,7 +1582,7 @@ Settings:
     Title Excludes: Titel bevat nie
     Title Filter Hint: Skei veelvuldige titelterme met kommas. ’n Video moet by ten minste een ingeslote term en geen uitgeslote terme pas nie.
     Remove Listened Episodes: Verwyder episode-aflaaie ná luister
-    Remove Watched Videos: Verwyder video-aflaaie ná kyk
+    Remove Watched Videos: Verwyder aflaaie ná kyk
   Thumbnail Saving:
     Thumbnail Saving: Duimnaels
     Enable: Aktiveer bewaring van duimnaels
@@ -3373,10 +3373,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Bykomende opdragreëlargumente wat vir elke aflaai aan yt-dlp deurgegee word, byvoorbeeld --cookies-from-browser firefox.
     Concurrent Downloads: Die maksimum aantal yt-dlp-take wat gelyktydig mag loop.
     Bandwidth Limit: Beperk die tou se gekombineerde oordragtempo deur hierdie limiet tussen gelyktydige take te verdeel. Voer 0 in vir geen limiet.
-    Remove Listened Episodes: Vee die aflaai van 'n RSS- of podsending-episode uit sodra dit as gekyk tel, wanneer jy die gekyk-drempel bereik of dit as gekyk merk. 'n Episode wat speel, word uitgevee sodra jy dit verlaat. Ander aflaaie bly.
-    Remove Listened Episodes To Trash: Skuif die aflaai van 'n RSS- of podsending-episode na die asblik sodra dit as gekyk tel, wanneer jy die gekyk-drempel bereik of dit as gekyk merk. 'n Episode wat speel, word geskuif sodra jy dit verlaat. Ander aflaaie bly.
-    Remove Watched Videos: Vee die aflaai van 'n video, of van 'n snit of stroom van 'n ander webwerf, uit sodra dit as gekyk tel, wanneer jy die gekyk-drempel bereik of dit as gekyk merk. 'n Video wat speel, word uitgevee sodra jy dit verlaat. Speellys-aflaaie, dele van video's en RSS-episodes bly.
-    Remove Watched Videos To Trash: Skuif die aflaai van 'n video, of van 'n snit of stroom van 'n ander webwerf, na die asblik sodra dit as gekyk tel, wanneer jy die gekyk-drempel bereik of dit as gekyk merk. 'n Video wat speel, word geskuif sodra jy dit verlaat. Speellys-aflaaie, dele van video's en RSS-episodes bly.
+    Remove Listened Episodes: Vee die aflaai van 'n RSS- of podsending-episode uit sodra jou kykgeskiedenis dit as gekyk tel omdat jy ver genoeg geluister het of dit as gekyk gemerk het. Kykgeskiedenis en hoe ver jy moet luister, stel jy in die Privaatheid-instellings. As dit nog speel, word dit uitgevee wanneer jy sy bladsy verlaat. Ander aflaaie bly.
+    Remove Listened Episodes To Trash: Skuif die aflaai van 'n RSS- of podsending-episode na die asblik sodra jou kykgeskiedenis dit as gekyk tel omdat jy ver genoeg geluister het of dit as gekyk gemerk het. Kykgeskiedenis en hoe ver jy moet luister, stel jy in die Privaatheid-instellings. As dit nog speel, word dit geskuif wanneer jy sy bladsy verlaat. Ander aflaaie bly.
+    Remove Watched Videos: Vee 'n video- of klankaflaai uit, ook media van ander webwerwe, sodra jou kykgeskiedenis dit as gekyk tel omdat jy ver genoeg gekyk het of dit as gekyk gemerk het. Kykgeskiedenis en hoe ver jy moet kyk, stel jy in die Privaatheid-instellings. As dit nog speel, word dit uitgevee wanneer jy sy bladsy verlaat. Speellys-aflaaie, dele van video's en RSS-episodes bly.
+    Remove Watched Videos To Trash: Skuif 'n video- of klankaflaai, ook media van ander webwerwe, na die asblik sodra jou kykgeskiedenis dit as gekyk tel omdat jy ver genoeg gekyk het of dit as gekyk gemerk het. Kykgeskiedenis en hoe ver jy moet kyk, stel jy in die Privaatheid-instellings. As dit nog speel, word dit geskuif wanneer jy sy bladsy verlaat. Speellys-aflaaie, dele van video's en RSS-episodes bly.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan óf die yt-dlp gebruik wat op u stelsel geïnstalleer is, óf sy eie kopie van yt-dlp aflaai en bestuur, wat in die gebruikersdatagids gestoor word.
     yt-dlp Channel: Kies watter yt-dlp-vrystellingskanaal OpenTubeX aflaai en bestuur. Stable word vir die meeste gebruikers aanbeveel.

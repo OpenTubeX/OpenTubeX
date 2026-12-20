@@ -1317,7 +1317,7 @@ Settings:
       On Unmetered Networks: On unmetered networks
       While Charging: While charging
     Remove Listened Episodes: Remove episode downloads after listening
-    Remove Watched Videos: Remove video downloads after watching
+    Remove Watched Videos: Remove downloads after watching
   Thumbnail Saving:
     Thumbnail Saving: Thumbnails
     Enable: Enable thumbnail saving
@@ -2945,10 +2945,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Additional command line arguments passed to yt-dlp for every download, for example --cookies-from-browser firefox.
     Concurrent Downloads: The maximum number of yt-dlp jobs that may run at once.
     Bandwidth Limit: Caps the queue's combined transfer rate by dividing this limit between concurrent jobs. Enter 0 for no limit.
-    Remove Listened Episodes: Deletes the download of an RSS or podcast episode once it counts as watched, when you reach the watched threshold or mark it as watched. An episode that is playing is deleted once you leave it. Other downloads stay.
-    Remove Listened Episodes To Trash: Moves the download of an RSS or podcast episode to the bin once it counts as watched, when you reach the watched threshold or mark it as watched. An episode that is playing is moved once you leave it. Other downloads stay.
-    Remove Watched Videos: Deletes the download of a video, or of a track or stream from another site, once it counts as watched, when you reach the watched threshold or mark it as watched. A video that is playing is deleted once you leave it. Playlist downloads, parts of videos, and RSS episodes stay.
-    Remove Watched Videos To Trash: Moves the download of a video, or of a track or stream from another site, to the bin once it counts as watched, when you reach the watched threshold or mark it as watched. A video that is playing is moved once you leave it. Playlist downloads, parts of videos, and RSS episodes stay.
+    Remove Listened Episodes: Deletes the download of an RSS or podcast episode once your watch history counts it as watched because you listened far enough or marked it as watched. Watch history and how far you need to listen are set in the Privacy settings. If it is still playing, it is deleted when you leave its page. Other downloads are kept.
+    Remove Listened Episodes To Trash: Moves the download of an RSS or podcast episode to the bin once your watch history counts it as watched because you listened far enough or marked it as watched. Watch history and how far you need to listen are set in the Privacy settings. If it is still playing, it is moved when you leave its page. Other downloads are kept.
+    Remove Watched Videos: Deletes a video or audio download, including media from other sites, once your watch history counts it as watched because you watched far enough or marked it as watched. Watch history and how far you need to watch are set in the Privacy settings. If it is still playing, it is deleted when you leave its page. Playlist downloads, parts of videos, and RSS episodes are kept.
+    Remove Watched Videos To Trash: Moves a video or audio download, including media from other sites, to the bin once your watch history counts it as watched because you watched far enough or marked it as watched. Watch history and how far you need to watch are set in the Privacy settings. If it is still playing, it is moved when you leave its page. Playlist downloads, parts of videos, and RSS episodes are kept.
   External Software Settings:
     yt-dlp Source: OpenTubeX can either use the yt-dlp installed on your system or download and manage its own copy of yt-dlp, which is stored in the user data directory.
     yt-dlp Channel: Select which yt-dlp release channel OpenTubeX downloads and manages. Stable is recommended for most users.

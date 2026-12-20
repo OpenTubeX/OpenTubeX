@@ -1362,7 +1362,7 @@ Settings:
       On Unmetered Networks: Na mrežama bez ograničenja podataka
       While Charging: Tijekom punjenja
     Remove Listened Episodes: Ukloni preuzete epizode nakon slušanja
-    Remove Watched Videos: Ukloni preuzete videozapise nakon gledanja
+    Remove Watched Videos: Ukloni preuzimanja nakon gledanja
   Thumbnail Saving:
     Thumbnail Saving: Minijature
     Enable: Aktiviraj spremanje minijatura
@@ -3103,10 +3103,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Dodatni argumenti naredbenog retka koji se prosljeđuju alatu yt-dlp pri svakom preuzimanju, primjerice --cookies-from-browser firefox.
     Concurrent Downloads: Najveći broj yt-dlp zadataka koji se mogu istodobno izvoditi.
     Bandwidth Limit: Ograničava ukupnu brzinu prijenosa reda čekanja dijeljenjem ovog ograničenja među istodobnim zadacima. Unesite 0 za neograničenu brzinu.
-    Remove Listened Episodes: Briše preuzimanje RSS ili podcast epizode čim se računa kao pogledana, kad dosegnete prag gledanja ili je označite kao pogledanu. Epizoda koja se reproducira briše se kad je napustite. Ostala preuzimanja ostaju.
-    Remove Listened Episodes To Trash: Premješta preuzimanje RSS ili podcast epizode u smeće čim se računa kao pogledana, kad dosegnete prag gledanja ili je označite kao pogledanu. Epizoda koja se reproducira premješta se kad je napustite. Ostala preuzimanja ostaju.
-    Remove Watched Videos: Briše preuzimanje videozapisa ili pjesme ili streama s druge stranice čim se računa kao pogledano, kad dosegnete prag gledanja ili ga označite kao pogledano. Videozapis koji se reproducira briše se kad ga napustite. Preuzimanja popisa za reprodukciju, dijelovi videozapisa i RSS epizode ostaju.
-    Remove Watched Videos To Trash: Premješta preuzimanje videozapisa ili pjesme ili streama s druge stranice u smeće čim se računa kao pogledano, kad dosegnete prag gledanja ili ga označite kao pogledano. Videozapis koji se reproducira premješta se kad ga napustite. Preuzimanja popisa za reprodukciju, dijelovi videozapisa i RSS epizode ostaju.
+    Remove Listened Episodes: Briše preuzimanje RSS ili podcast epizode čim je povijest gledanja smatra pogledanom jer ste je slušali dovoljno dugo ili ste je označili kao pogledanu. Povijest gledanja i koliko dugo trebate slušati postavljaju se u postavkama privatnosti. Ako se još reproducira, briše se kad napustite njezinu stranicu. Ostala preuzimanja ostaju.
+    Remove Listened Episodes To Trash: Premješta preuzimanje RSS ili podcast epizode u smeće čim je povijest gledanja smatra pogledanom jer ste je slušali dovoljno dugo ili ste je označili kao pogledanu. Povijest gledanja i koliko dugo trebate slušati postavljaju se u postavkama privatnosti. Ako se još reproducira, premješta se kad napustite njezinu stranicu. Ostala preuzimanja ostaju.
+    Remove Watched Videos: Briše preuzimanje videozapisa ili zvuka, uključujući medije s drugih stranica, čim ga povijest gledanja smatra pogledanim jer ste ga gledali dovoljno dugo ili ste ga označili kao pogledano. Povijest gledanja i koliko dugo trebate gledati postavljaju se u postavkama privatnosti. Ako se još reproducira, briše se kad napustite njegovu stranicu. Preuzimanja popisa za reprodukciju, dijelovi videozapisa i RSS epizode ostaju.
+    Remove Watched Videos To Trash: Premješta preuzimanje videozapisa ili zvuka u smeće, uključujući medije s drugih stranica, čim ga povijest gledanja smatra pogledanim jer ste ga gledali dovoljno dugo ili ste ga označili kao pogledano. Povijest gledanja i koliko dugo trebate gledati postavljaju se u postavkama privatnosti. Ako se još reproducira, premješta se kad napustite njegovu stranicu. Preuzimanja popisa za reprodukciju, dijelovi videozapisa i RSS epizode ostaju.
   External Software Settings:
     yt-dlp Source: OpenTubeX može upotrebljavati yt-dlp instaliran na sustavu ili preuzeti vlastitu kopiju alata yt-dlp, upravljati njome i pohraniti je u mapu korisničkih podataka.
     yt-dlp Channel: Odaberite kanal izdanja alata yt-dlp koji OpenTubeX preuzima i kojim upravlja. Stabilni kanal preporučuje se većini korisnika.
