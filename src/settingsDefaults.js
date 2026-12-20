@@ -237,7 +237,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     externalSoftwareUpdateMode: isElectron ? 'automatic' : 'ask',
     enableDownloads: true,
     moveDownloadsToAppHeader: false,
-    moveSettingsToAppHeader: false,
+    moveSettingsToAppHeader: true,
     ytDlpDownloadFolderPath: '',
     ytDlpDownloadCustomArgs: '',
     ytDlpMaxConcurrentDownloads: 2,

@@ -10,6 +10,12 @@ import {
   sel
 } from '../../helpers/app.mjs'
 
+// Opens Settings from Quick Settings again, where it closes and minimizes as a
+// floating window instead of morphing into its header button.
+function keepSettingsInQuickSettings(page) {
+  return page.evaluate(() => window.$store.dispatch('updateMoveSettingsToAppHeader', false))
+}
+
 async function expectAlwaysVisibleScrollbarsToPreserveSettingsScroll(page) {
   await goToSettingsSection(page, 'layout')
   const content = page.locator('.settingsContent')
@@ -27,6 +33,7 @@ async function expectAlwaysVisibleScrollbarsToPreserveSettingsScroll(page) {
 }
 
 async function expectMinimizeToPreserveSettingsScroll(page) {
+  await keepSettingsInQuickSettings(page)
   await goToSettingsSection(page, 'layout')
   const content = page.locator('.settingsContent')
   await content.evaluate(element => { element.scrollTop = element.scrollHeight })
@@ -94,6 +101,7 @@ test.describe('settings', () => {
   })
 
   test('toggles from the app settings button', async ({ page }) => {
+    await keepSettingsInQuickSettings(page)
     const profileButton = page.locator('.profileTrigger')
     await profileButton.click()
     const settingsButton = page.locator('.allSettingsShortcut')
@@ -120,6 +128,7 @@ test.describe('settings', () => {
   })
 
   test('reopens a section while the previous window is still closing', async ({ page }) => {
+    await keepSettingsInQuickSettings(page)
     // Stretch the leave animation so the reopen always starts mid-close.
     await page.addStyleTag({ content: '.settingsWindow.settings-window-leave-active { animation-duration: 2s !important; }' })
     await goToSettingsSection(page, 'focus')
@@ -131,6 +140,7 @@ test.describe('settings', () => {
   })
 
   test('reopens Keyboard Shortcuts when its shortcut is pressed during closing', async ({ page }) => {
+    await keepSettingsInQuickSettings(page)
     await goTo(page, 'settings')
     await page.getByRole('button', { name: 'Show Keyboard Shortcuts' }).click()
     await expect(page.locator('.shortcutColumns')).toBeVisible()
@@ -259,6 +269,7 @@ test.describe('settings', () => {
   })
 
   test('minimizes utility windows into the header and restores their view', async ({ page }) => {
+    await keepSettingsInQuickSettings(page)
     await page.evaluate(() => {
       const store = window.$store
       return store.dispatch('showSettingsWindow', null)
@@ -397,6 +408,7 @@ test.describe('settings', () => {
   })
 
   test('moves Downloads and Settings from Quick Settings into the app header', async ({ page }) => {
+    await keepSettingsInQuickSettings(page)
     const themeSection = await goToSettingsSection(page, 'appearance-navigation')
     const downloadsToggle = themeSection.getByRole('checkbox', {
       name: 'Move downloads to app header'

@@ -1542,6 +1542,11 @@ export async function keepAppClasses(page, ...classNames) {
   }, classNames)
 }
 
+/** Waits until a window opened from its header button has finished morphing out of it. */
+async function expectSettingsWindowSettled(page) {
+  await expect.poll(() => page.evaluate(() => window.$store.getters.getSettingsWindowMorphing)).toBe(false)
+}
+
 async function openQuickSettings(page) {
   await page.locator('.profileTrigger').click()
   const menu = page.locator('.quickSettingsMenu')
@@ -1565,6 +1570,7 @@ export async function goTo(page, route) {
       await page.getByRole('dialog', { name: 'Quick settings', exact: true }).getByRole('button', { name: 'Downloads', exact: true }).click()
     }
     await expect(page.getByRole('dialog', { name: 'Downloads', exact: true })).toBeVisible()
+    await expectSettingsWindowSettled(page)
     return
   }
 
@@ -1578,6 +1584,7 @@ export async function goTo(page, route) {
     }
     await expect(page.locator('.settingsWindow')).toBeVisible()
     await expect(page.locator('.quickSettingsMenu')).toBeHidden()
+    await expectSettingsWindowSettled(page)
     return
   }
 

@@ -202,7 +202,8 @@ test('starts the search filters on their chips', async ({ page }) => {
 test.describe('with a watched video', () => {
   test.use({
     seed: {
-      settings: PLAYER_SEED,
+      // Opens Settings from Quick Settings, which the app header takes by default.
+      settings: { ...PLAYER_SEED, moveSettingsToAppHeader: false },
       history: [{
         _id: 'gamepadvideo',
         videoId: 'gamepadvideo',
