@@ -410,6 +410,7 @@ import FtLinearProgress from './components/FtLinearProgress/FtLinearProgress.vue
 
 import store from './store/index'
 import {
+  getAndroidAmazonWebView,
   getAndroidTelevision,
   getAndroidHardwareKeyboardState,
   setAndroidIncognitoKeyboard,
@@ -1607,6 +1608,11 @@ getAndroidTelevision().then(television => { if (television) handleRemoteUsed() }
   .catch(error => console.error('Failed to read the Android TV state', error))
 onBeforeUnmount(() => window.removeEventListener('opentubex:remote-used', handleRemoteUsed))
 useRootClass('appTelevision', television)
+// Amazon's WebView draws video on its own hardware layer (androidTelevision.css).
+const amazonWebView = ref(false)
+getAndroidAmazonWebView().then(amazon => { amazonWebView.value = amazon })
+  .catch(error => console.error('Failed to read the WebView provider', error))
+useRootClass('appAmazonWebView', amazonWebView)
 let removeRemoteNavigation = null
 let remoteNavigationSession = 0
 watch(television, enabled => {

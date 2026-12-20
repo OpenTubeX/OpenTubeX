@@ -52,3 +52,12 @@
 
   inset-block-end: calc(82px + var(--safe-area-inset-bottom));
 }
+
+/* Amazon's WebView (Fire TV, Fire tablets) moves video that nothing covers onto
+   a hardware layer behind the page, which can stay black while the audio plays,
+   and which ignores CSS transforms. Chromium only puts fully opaque video there,
+   so this keeps the picture in the page, as it is while the controls cover it.
+   Without specificity, so rules that hide the video still apply. */
+:where(:root.appAmazonWebView) video {
+  opacity: 0.999;
+}
