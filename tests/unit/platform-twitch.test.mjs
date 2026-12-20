@@ -11,7 +11,7 @@ function answer(handler) {
   const requests = []
   const fetcher = async (url, options) => {
     const body = JSON.parse(options.body)
-    requests.push(body)
+    requests.push({ ...body, clientId: options.headers['Client-ID'] })
     return Response.json(handler(body))
   }
   return { fetcher, requests }
@@ -103,6 +103,10 @@ test('loads a category with its details and live streams, nothing for unknown on
   assert.deepEqual(result.category.tags, ['Strategy'])
   // Without filters, the most watched streams come first
   assert.deepEqual(requests[0].variables.options, { sort: 'VIEWER_COUNT' })
+  // Twitch refuses later pages to its website's client without an integrity token, and gives them to its TV app's
+  assert.equal(requests[0].clientId, 'ue6666qo983tsx6so1t0vnawi233wa')
+  // A list without a next page is complete
+  assert.equal(result.continuation, null)
   // The stream without a channel is left out, and each stream shows its channel's avatar
   assert.deepEqual(result.items.map(item => [item.id, item.channelId, item.url, item.isLive, item.authorAvatar]), [
     ['11', '1001', 'https://www.twitch.tv/streamer', true, 'https://cdn.example.test/streamer-70x70.png']
@@ -160,7 +164,8 @@ test('loads the videos and clips of a category with their filters, and retries a
     if (query.includes('clips(')) {
       return clipFailures-- > 0
         ? { errors: [{ message: 'service error', path: ['game', 'clips'] }], data: { game: { ...game(), clips: null } } }
-        : { data: { game: { ...game(), clips: { edges: [{ node: clip }, { node: { ...clip, slug: 'x', broadcaster: null } }] } } } }
+        // Only the last clip has a cursor, which a page can have with fewer clips than it asked for
+        : { data: { game: { ...game(), clips: { pageInfo: { hasNextPage: true }, edges: [{ cursor: null, node: clip }, { cursor: 'MzA=', node: { ...clip, slug: 'x', broadcaster: null } }] } } } }
     }
     return { data: { game: { ...game(), videos: { edges: [{ node: video }] } } } }
   })
@@ -170,14 +175,17 @@ test('loads the videos and clips of a category with their filters, and retries a
     ['31', 'https://www.twitch.tv/videos/31', '1001', 'https://cdn.example.test/streamer-70x70.png']
   ])
   // Without filters, every type of video comes, the most viewed first
-  assert.deepEqual(requests[0].variables, { slug: 'chess', sort: 'VIEWS', types: null, languages: null })
+  assert.deepEqual(requests[0].variables, { slug: 'chess', cursor: null, sort: 'VIEWS', types: null, languages: null })
+  assert.equal(videos.continuation, null)
 
-  await twitch.getCategory(fetcher, 'chess', 'videos', { sort: 'published', type: 'archive', languages: ['de', 'yue'] })
+  // The next page comes with the filters of the first
+  await twitch.getCategory(fetcher, 'chess', 'videos', { sort: 'published', type: 'archive', languages: ['de', 'yue'] }, '31|5|2026-01-02T10:00:00Z|1')
   // Videos name their languages in lowercase
-  assert.deepEqual(requests[1].variables, { slug: 'chess', sort: 'TIME', types: ['ARCHIVE'], languages: ['de', 'zh-hk'] })
+  assert.deepEqual(requests[1].variables, { slug: 'chess', cursor: '31|5|2026-01-02T10:00:00Z|1', sort: 'TIME', types: ['ARCHIVE'], languages: ['de', 'zh-hk'] })
 
   const clips = await twitch.getCategory(fetcher, 'chess', 'clips', { sort: 'top_day', languages: ['de'] })
   assert.deepEqual(clips.items.map(item => [item.id, item.url]), [['Funny-Clip_1', 'https://www.twitch.tv/streamer/clip/Funny-Clip_1']])
+  assert.equal(clips.continuation, 'MzA=')
   assert.equal(requests.length, 4)
   assert.deepEqual(requests[3].variables.criteria, { period: 'LAST_DAY', sort: 'VIEWS_DESC', languages: ['DE'] })
 
@@ -221,6 +229,29 @@ test('retries a channel tab whose list fails once, and fails the tab, not the ch
   assert.equal(refused.channel.id, '1001')
   await assert.rejects(refused.page, /HTTP 503/)
 
+  // Later pages leave out the live stream, which the first page has
+  const live = { id: '41', title: 'Live', createdAt: '2026-01-02T10:00:00Z', viewersCount: 5, archiveVideo: { id: '32' } }
+  const paged = answer(({ variables }) => ({
+    data: {
+      user: {
+        ...channel,
+        ...(variables.cursor === null ? { stream: live } : {}),
+        videos: variables.cursor === null
+          ? { pageInfo: { hasNextPage: true }, edges: [{ cursor: '32|1', node: { ...video, id: '32' } }, { cursor: '31|1', node: video }] }
+          : { pageInfo: { hasNextPage: false }, edges: [{ cursor: null, node: { ...video, id: '30' } }] }
+      }
+    }
+  }))
+  const firstPage = await (await twitch.getChannelWithPage(paged.fetcher, 'streamer', 'videos')).page
+  // The live stream's recording isn't listed besides it
+  assert.deepEqual(firstPage.results.map(result => result.item.id), ['41', '31'])
+  assert.equal(firstPage.continuation, '31|1')
+  const nextPage = await twitch.getChannelPage(paged.fetcher, failed.channel, 'videos', firstPage.continuation)
+  assert.deepEqual(nextPage.results.map(result => result.item.id), ['30'])
+  assert.equal(nextPage.continuation, null)
+  assert.deepEqual(paged.requests.at(-1).variables, { id: '1001', cursor: '31|1' })
+  assert.doesNotMatch(paged.requests.at(-1).query, /stream \{/)
+
   // The feed of a followed channel fails like its videos
   failures = 0
   const feedFetcher = async () => Response.json({ data: { users: [{ ...channel, videos: null, clips: { edges: [] } }] } })
@@ -243,12 +274,14 @@ test('loads the most watched categories and filtered live streams, and fails whe
   const { fetcher, requests } = answer(() => ({
     data: {
       games: { edges: [{ node: game() }] },
-      streams: { edges: [{ node: stream('21') }] }
+      streams: { pageInfo: { hasNextPage: true }, edges: [{ cursor: 'eyJzIjoyfQ==', node: stream('21') }] }
     }
   }))
   assert.deepEqual((await twitch.getTopCategories(fetcher)).map(category => category.id), ['chess'])
-  assert.deepEqual((await twitch.getLiveStreams(fetcher, { sort: 'relevance', languages: ['de'], tags: ['IRL'] })).map(item => item.id), ['21'])
-  assert.deepEqual(requests[1].variables.options, { sort: 'RELEVANCE', broadcasterLanguages: ['DE'], freeformTags: ['IRL'] })
+  const streams = await twitch.getLiveStreams(fetcher, { sort: 'relevance', languages: ['de'], tags: ['IRL'] }, 'eyJzIjoxfQ==')
+  assert.deepEqual(streams.items.map(item => item.id), ['21'])
+  assert.equal(streams.continuation, 'eyJzIjoyfQ==')
+  assert.deepEqual(requests[1].variables, { options: { sort: 'RELEVANCE', broadcasterLanguages: ['DE'], freeformTags: ['IRL'] }, cursor: 'eyJzIjoxfQ==' })
 
   // Twitch answers like this when it wants an integrity token
   const refused = answer(() => ({

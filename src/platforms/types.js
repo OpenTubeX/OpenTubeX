@@ -146,10 +146,10 @@
  *   search: (fetch: PlatformFetch, query: string, type: PlatformSearchType, continuation: string | null, signal?: AbortSignal, options?: PlatformSearchOptions) => Promise<PlatformPage>,
  *   getPlaylist: (fetch: PlatformFetch, id: string, continuation: string | null, signal?: AbortSignal) => Promise<{ playlist: PlatformPlaylist | null, page: PlatformPage }>,
  *   getFeed?: (fetch: PlatformFetch, channels: PlatformChannel[], signal?: AbortSignal) => Promise<{ channels: PlatformChannel[], items: PlatformItem[], clips: PlatformItem[], failed?: string[], failedClips?: string[] }>,
- *   getCategory?: (fetch: PlatformFetch, id: string, tab: PlatformCategoryTab, filters?: PlatformFilters, signal?: AbortSignal) => Promise<{ category: PlatformCategory, items: PlatformItem[] } | null>,
+ *   getCategory?: (fetch: PlatformFetch, id: string, tab: PlatformCategoryTab, filters?: PlatformFilters, continuation?: string | null, signal?: AbortSignal) => Promise<{ category: PlatformCategory, items: PlatformItem[], continuation: string | null } | null>,
  *   categoryTabs?: Partial<Record<PlatformCategoryTab, PlatformFilterOptions>>,
  *   getTopCategories?: (fetch: PlatformFetch, signal?: AbortSignal) => Promise<PlatformCategory[]>,
- *   getLiveStreams?: (fetch: PlatformFetch, filters?: PlatformFilters, signal?: AbortSignal) => Promise<PlatformItem[]>,
+ *   getLiveStreams?: (fetch: PlatformFetch, filters?: PlatformFilters, continuation?: string | null, signal?: AbortSignal) => Promise<{ items: PlatformItem[], continuation: string | null }>,
  *   liveStreamFilters?: PlatformFilterOptions,
  *   filterLanguages?: string[],
  *   searchStreamTags?: (fetch: PlatformFetch, query: string, signal?: AbortSignal) => Promise<string[]>
@@ -169,11 +169,12 @@
  *   `failed` lists the IDs of channels whose items didn't load, and
  *   `failedClips` those of the others whose clips didn't.
  * - `getCategory`, where a platform has categories, loads one by the `id` of
- *   a PlatformCategory with the items of one of its `categoryTabs`, or
- *   returns null for unknown categories.
+ *   a PlatformCategory with a page of the items of one of its
+ *   `categoryTabs`, or returns null for unknown categories.
  * - `getTopCategories`, where a platform has it, loads its most watched
- *   categories, and `getLiveStreams` live streams of every category, for its
- *   own page.
+ *   categories, and `getLiveStreams` a page of live streams of every
+ *   category, for its own page.
+ * - Later pages of lists can repeat items that moved between the requests.
  * - Lists come in their `defaultSort` unless `filters` name another of their
  *   `sorts`, and only items matching `filters` come. `filterLanguages` lists
  *   the languages they filter by, and `searchStreamTags` suggests tags for

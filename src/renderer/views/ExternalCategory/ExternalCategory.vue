@@ -178,6 +178,30 @@
             :results="results"
             :show-categories="false"
           />
+          <!-- A later page that failed loads again with the next page button -->
+          <FtStatusMessage
+            v-if="moreError"
+            compact
+            role="alert"
+            :message="t('Platforms.Load Error', { platform: platform.name })"
+          />
+          <FtAutoLoadNextPageWrapper
+            v-if="continuation !== null"
+            :key="`${currentTab}:${filtersKey}:${autoLoadRevision}`"
+            :loading="moreLoading"
+            :paused="moreError"
+            @load-next-page="loadMore"
+          >
+            <div
+              class="getNextPage"
+              role="button"
+              tabindex="0"
+              @click="loadMore"
+              @keydown.enter.space.prevent="loadMore"
+            >
+              <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ t('Search Filters.Fetch more results') }}
+            </div>
+          </FtAutoLoadNextPageWrapper>
         </template>
       </FtCard>
     </template>
@@ -190,6 +214,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { FtIcon } from '@opentubex/icons'
 
+import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
@@ -201,12 +226,14 @@ import PlatformFilters from '../../components/PlatformFilters/PlatformFilters.vu
 import PlatformResultList from '../../components/PlatformResultList/PlatformResultList.vue'
 
 import store from '../../store/index'
+import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { usePlatformFilters } from '../../composables/usePlatformFilters'
 import { getPlatformFetch, platformErrorAppearance } from '../../helpers/platformFetch'
 import { rememberPlatformPageLink } from '../../helpers/platformPageLinks'
 import { formatSubscriberCount, formatViewCount, openExternalLink } from '../../helpers/utils'
 import { useTabTitle } from '../../tabs/TabContext'
 import { getPlatform, PLATFORM_ICONS } from '../../../platforms/index'
+import { appendPlatformResults } from '../../../platforms/results'
 
 /** @typedef {import('../../../platforms/types').PlatformCategoryTab} PlatformCategoryTab */
 
@@ -292,9 +319,13 @@ watchEffect(onCleanup => {
 const category = shallowRef(null)
 /** @type {import('vue').ShallowRef<import('../../../platforms/types').PlatformResult[]>} */
 const results = shallowRef([])
+/** The next page of the tab's items, null after the last */
+const continuation = ref(/** @type {string | null} */ (null))
 const isLoading = ref(true)
 const itemsLoading = ref(false)
 const itemsError = ref(false)
+const moreLoading = ref(false)
+const moreError = ref(false)
 const notFound = ref(false)
 
 let loadGeneration = 0
@@ -321,6 +352,9 @@ async function loadCategory() {
   itemsLoading.value = true
   itemsError.value = false
   results.value = []
+  continuation.value = null
+  moreLoading.value = false
+  moreError.value = false
   if (!platform.value?.getCategory || !categoryId.value) {
     notFound.value = true
     category.value = null
@@ -333,12 +367,13 @@ async function loadCategory() {
   const pageRoute = route.fullPath
   try {
     const fetch = getPlatformFetch(platform.value.id)
-    const result = await platform.value.getCategory(fetch, categoryId.value, currentTab.value, filters.value, controller.signal)
+    const result = await platform.value.getCategory(fetch, categoryId.value, currentTab.value, filters.value, null, controller.signal)
     if (generation !== loadGeneration) return
     notFound.value = result === null
     category.value = result?.category ?? null
     if (result) {
-      results.value = result.items.map(item => ({ kind: /** @type {const} */ ('item'), item }))
+      results.value = itemResults(result.items)
+      continuation.value = result.continuation
       setTabTitle(result.category.name)
       rememberPlatformPageLink(pageRoute, result.category.url)
     }
@@ -351,6 +386,36 @@ async function loadCategory() {
       isLoading.value = false
       itemsLoading.value = false
     }
+  }
+}
+
+/**
+ * @param {import('../../../platforms/types').PlatformItem[]} items
+ */
+function itemResults(items) {
+  return items.map(item => ({ kind: /** @type {const} */ ('item'), item }))
+}
+
+const autoLoadRevision = useAutoLoadRevision(() => continuation.value)
+
+/** Loads the next page of the tab's items below the ones it shows */
+async function loadMore() {
+  if (moreLoading.value || continuation.value === null || !platform.value?.getCategory) return
+  const generation = loadGeneration
+  moreLoading.value = true
+  moreError.value = false
+  try {
+    const fetch = getPlatformFetch(platform.value.id)
+    const result = await platform.value.getCategory(fetch, categoryId.value, currentTab.value, filters.value, continuation.value, loadController?.signal)
+    if (generation !== loadGeneration) return
+    if (result) results.value = appendPlatformResults(results.value, itemResults(result.items))
+    continuation.value = result?.continuation ?? null
+  } catch (error) {
+    if (generation !== loadGeneration) return
+    console.error('Failed to load more of the category', error)
+    moreError.value = true
+  } finally {
+    if (generation === loadGeneration) moreLoading.value = false
   }
 }
 

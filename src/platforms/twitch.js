@@ -28,19 +28,22 @@ import { getPlatformMetadata } from './routes.js'
  */
 
 const PAGE_SIZE = 20
-// Twitch requires a browser integrity token for later pages of videos and
-// clips, so channel pages load as many as one request allows
-const CHANNEL_PAGE_SIZE = 100
+const CHANNEL_PAGE_SIZE = 30
 /** Clip and video pages name their channel, but aren't its pages */
 const CONTENT_PAGE_PATTERN = /^https?:\/\/[^/?#]+\/[^/?#]+\/(?:clip|v|video)(?:[/?#]|$)/i
 const CURSOR_PATTERN = /^[\w|:=+/.-]{1,300}$/
-// Later pages of streams and categories need a browser integrity token too,
-// so these lists are as long as one request allows
-const CATEGORY_ITEMS = 100
+/**
+ * Later pages of lists, like searches, need a browser integrity token from
+ * the website's client, and none from the TV app's
+ */
+const LIST_CLIENT_ID = TWITCH_TV_CLIENT_ID
+const CATEGORY_ITEMS = 30
 /** Twitch's lists, its clips in particular, now and then fail with a service error that the next request doesn't have */
 const LIST_ATTEMPTS = 2
 const BROWSE_CATEGORIES = 100
 const BROWSE_STREAMS = 30
+/** The fields of a list's page, with the cursor of the next one on its last item */
+const PAGE_FIELDS = 'pageInfo { hasNextPage } edges { cursor node'
 const CHANNEL_FIELDS = 'id login displayName profileImageURL(width: 300) bannerImageURL description followers { totalCount }'
 const VIDEO_FIELDS = `id title publishedAt createdAt lengthSeconds viewCount previewThumbnailURL(width: 640, height: 360) game { displayName } ${VIDEO_DETAIL_FIELDS}`
 const CLIP_FIELDS = 'slug title createdAt durationSeconds viewCount thumbnailURL(width: 480, height: 272) game { displayName }'
@@ -203,7 +206,7 @@ function categoryList(tab, filters) {
     return {
       field: 'videos',
       declarations: '$sort: VideoSort, $types: [BroadcastType!], $languages: [String!]',
-      query: `videos(first: ${CATEGORY_ITEMS}, sort: $sort, types: $types, languages: $languages) { edges { node { ${VIDEO_FIELDS} owner { ${BROADCASTER_FIELDS} } } } }`,
+      query: `videos(first: ${CATEGORY_ITEMS}, after: $cursor, sort: $sort, types: $types, languages: $languages) { ${PAGE_FIELDS} { ${VIDEO_FIELDS} owner { ${BROADCASTER_FIELDS} } } } }`,
       variables: {
         sort,
         types: filters.type && options.types?.includes(filters.type) ? [filters.type.toUpperCase()] : null,
@@ -221,7 +224,7 @@ function categoryList(tab, filters) {
     return {
       field: 'clips',
       declarations: '$criteria: GameClipsInput',
-      query: `clips(first: ${CATEGORY_ITEMS}, criteria: $criteria) { edges { node { ${CLIP_FIELDS} broadcaster { ${BROADCASTER_FIELDS} } } } }`,
+      query: `clips(first: ${CATEGORY_ITEMS}, after: $cursor, criteria: $criteria) { ${PAGE_FIELDS} { ${CLIP_FIELDS} broadcaster { ${BROADCASTER_FIELDS} } } } }`,
       variables: {
         criteria: { period: sort, sort: 'VIEWS_DESC', ...(languages.length > 0 ? { languages } : {}) }
       },
@@ -235,7 +238,7 @@ function categoryList(tab, filters) {
   return {
     field: 'streams',
     declarations: '$options: GameStreamOptions',
-    query: `streams(first: ${CATEGORY_ITEMS}, options: $options) { edges { node { ${STREAM_NODE_FIELDS} } } }`,
+    query: `streams(first: ${CATEGORY_ITEMS}, after: $cursor, options: $options) { ${PAGE_FIELDS} { ${STREAM_NODE_FIELDS} } } }`,
     variables: { options: streamOptions(filters) },
     items: streamItem
   }
@@ -262,6 +265,17 @@ function streamItem(node) {
 }
 
 /**
+ * The cursor of the page after a list's, or null after its last page. Pages
+ * can hold fewer items than asked for and still have more after them.
+ * @param {any} connection
+ * @returns {string | null}
+ */
+function nextCursor(connection) {
+  const cursor = connection?.pageInfo?.hasNextPage === true && Array.isArray(connection.edges) ? connection.edges.at(-1)?.cursor : null
+  return typeof cursor === 'string' && CURSOR_PATTERN.test(cursor) ? cursor : null
+}
+
+/**
  * Selects a user by ID, or by login for `@login` and logins with letters.
  * @param {string} id
  * @returns {{ id: string } | { login: string } | null}
@@ -274,18 +288,20 @@ function userVariables(id) {
 
 /**
  * @param {string} fields what the query loads besides the channel
+ * @param {string} [declarations] of the variables the fields take besides the user's
  */
-function userQuery(fields) {
-  return `query($id: ID, $login: String) { user(id: $id, login: $login) { ${CHANNEL_FIELDS} ${fields} } }`
+function userQuery(fields, declarations = '') {
+  return `query($id: ID, $login: String${declarations}) { user(id: $id, login: $login) { ${CHANNEL_FIELDS} ${fields} } }`
 }
 
 /**
  * @param {import('./types.js').PlatformChannelTab} tab
+ * @param {string | null} cursor of a later page, which leaves out the live stream the first one has
  */
-function tabFields(tab) {
+function tabFields(tab, cursor) {
   return tab === 'clips'
-    ? `clips(first: ${CHANNEL_PAGE_SIZE}, criteria: { period: ALL_TIME, sort: VIEWS_DESC }) { edges { node { ${CLIP_FIELDS} } } }`
-    : `${STREAM_FIELDS} videos(first: ${CHANNEL_PAGE_SIZE}, sort: TIME) { edges { node { ${VIDEO_FIELDS} } } }`
+    ? `clips(first: ${CHANNEL_PAGE_SIZE}, after: $cursor, criteria: { period: ALL_TIME, sort: VIEWS_DESC }) { ${PAGE_FIELDS} { ${CLIP_FIELDS} } } }`
+    : `${cursor === null ? STREAM_FIELDS : ''} videos(first: ${CHANNEL_PAGE_SIZE}, after: $cursor, sort: TIME) { ${PAGE_FIELDS} { ${VIDEO_FIELDS} } } }`
 }
 
 /**
@@ -295,12 +311,19 @@ function tabFields(tab) {
  * @param {PlatformFetch} fetch
  * @param {{ id: string } | { login: string }} variables
  * @param {import('./types.js').PlatformChannelTab} tab
+ * @param {string | null} cursor of the page, null for the first
  * @param {AbortSignal} [signal]
  * @returns {Promise<{ user: any, page: Promise<PlatformPage> }>} the user, null for unknown ones
  */
-async function requestUserWithTab(fetch, variables, tab, signal) {
+async function requestUserWithTab(fetch, variables, tab, cursor, signal) {
   const field = tab === 'clips' ? 'clips' : 'videos'
-  const request = async () => (await twitchGqlData({ fetcher: fetch, query: userQuery(tabFields(tab)), variables, signal })).user
+  const request = async () => (await twitchGqlData({
+    fetcher: fetch,
+    clientId: LIST_CLIENT_ID,
+    query: userQuery(tabFields(tab, cursor), ', $cursor: Cursor'),
+    variables: { ...variables, cursor },
+    signal
+  })).user
   const hasList = user => !user || Array.isArray(user[field]?.edges)
   let user = await request()
   /** @type {unknown} */
@@ -315,7 +338,7 @@ async function requestUserWithTab(fetch, variables, tab, signal) {
       error = failure
     }
   }
-  const page = hasList(user) ? tabPage(fetch, user, tab, signal) : Promise.reject(error)
+  const page = hasList(user) ? tabPage(fetch, user, field, signal) : Promise.reject(error)
   // Callers that only take the channel drop it
   page.catch(() => {})
   return { user, page }
@@ -324,15 +347,15 @@ async function requestUserWithTab(fetch, variables, tab, signal) {
 /**
  * @param {PlatformFetch} fetch
  * @param {any} user
- * @param {import('./types.js').PlatformChannelTab} tab
+ * @param {'videos' | 'clips'} field the list of the tab
  * @param {AbortSignal} [signal]
  * @returns {Promise<PlatformPage>}
  */
-async function tabPage(fetch, user, tab, signal) {
+async function tabPage(fetch, user, field, signal) {
   const parsed = parseTwitchUser(user)
   // The live stream comes first, without the video recording it
-  const items = !parsed ? [] : tab === 'clips' ? parsed.feed.clips : [...await addTwitchCollaborations(fetch, parsed.feed.live, signal), ...parsed.feed.videos]
-  return { results: items.map(itemResult), continuation: null }
+  const items = !parsed ? [] : field === 'clips' ? parsed.feed.clips : [...await addTwitchCollaborations(fetch, parsed.feed.live, signal), ...parsed.feed.videos]
+  return { results: items.map(itemResult), continuation: parsed ? nextCursor(user[field]) : null }
 }
 
 /** @type {Platform} */
@@ -358,14 +381,14 @@ const twitch = {
   async getChannelWithPage(fetch, id, tab, signal) {
     const variables = userVariables(id)
     if (!variables) return null
-    const { user, page } = await requestUserWithTab(fetch, variables, tab, signal)
+    const { user, page } = await requestUserWithTab(fetch, variables, tab, null, signal)
     const channel = toPlatformChannel(user)
     return channel && { channel, page }
   },
 
   async getChannelPage(fetch, channel, tab, continuation, signal) {
-    if (!TWITCH_ID_PATTERN.test(channel.id) || continuation !== null) return emptyPage()
-    return (await requestUserWithTab(fetch, { id: channel.id }, tab, signal)).page
+    if (!TWITCH_ID_PATTERN.test(channel.id)) return emptyPage()
+    return (await requestUserWithTab(fetch, { id: channel.id }, tab, continuation, signal)).page
   },
 
   async getLatestItems(fetch, channel, signal) {
@@ -432,7 +455,7 @@ const twitch = {
   liveStreamFilters: STREAM_FILTERS,
   filterLanguages: FILTER_LANGUAGES,
 
-  async getCategory(fetch, id, tab, filters = {}, signal) {
+  async getCategory(fetch, id, tab, filters = {}, continuation = null, signal) {
     if (!Object.hasOwn(CATEGORY_TABS, tab)) throw new Error(`Twitch categories have no ${tab} tab`)
     if (!TWITCH_CATEGORY_PATTERN.test(id)) return null
     const list = categoryList(tab, filters)
@@ -440,16 +463,17 @@ const twitch = {
     for (let attempt = 1; ; attempt++) {
       const data = await twitchGqlData({
         fetcher: fetch,
-        query: `query($slug: String!, ${list.declarations}) { game(slug: $slug) { ${CATEGORY_PAGE_FIELDS} ${list.query} } }`,
-        variables: { slug: id, ...list.variables },
+        clientId: LIST_CLIENT_ID,
+        query: `query($slug: String!, $cursor: Cursor, ${list.declarations}) { game(slug: $slug) { ${CATEGORY_PAGE_FIELDS} ${list.query} } }`,
+        variables: { slug: id, cursor: continuation, ...list.variables },
         signal
       })
       const category = toCategoryPage(data.game)
       if (!category) return null
-      const edges = data.game[list.field]?.edges
-      if (Array.isArray(edges)) {
-        const items = edges.flatMap(edge => edge?.node ? list.items(edge.node) : [])
-        return { category, items: await addTwitchCollaborations(fetch, items, signal) }
+      const connection = data.game[list.field]
+      if (Array.isArray(connection?.edges)) {
+        const items = connection.edges.flatMap(edge => edge?.node ? list.items(edge.node) : [])
+        return { category, items: await addTwitchCollaborations(fetch, items, signal), continuation: nextCursor(connection) }
       }
       // A failed list must not look like a category nobody streams
       if (attempt === LIST_ATTEMPTS) throw new Error(`Twitch returned no ${list.field}`)
@@ -483,15 +507,16 @@ const twitch = {
     return data.games.edges.flatMap(edge => toPlatformCategory(edge?.node) ?? [])
   },
 
-  async getLiveStreams(fetch, filters = {}, signal) {
+  async getLiveStreams(fetch, filters = {}, continuation = null, signal) {
     const data = await twitchGqlData({
       fetcher: fetch,
-      query: `query($options: StreamOptions) { streams(first: ${BROWSE_STREAMS}, options: $options) { edges { node { ${STREAM_NODE_FIELDS} } } } }`,
-      variables: { options: streamOptions(filters) },
+      clientId: LIST_CLIENT_ID,
+      query: `query($options: StreamOptions, $cursor: Cursor) { streams(first: ${BROWSE_STREAMS}, after: $cursor, options: $options) { ${PAGE_FIELDS} { ${STREAM_NODE_FIELDS} } } } }`,
+      variables: { options: streamOptions(filters), cursor: continuation },
       signal
     })
     if (!Array.isArray(data.streams?.edges)) throw new Error('Twitch returned no streams')
-    return await addTwitchCollaborations(fetch, streamItems(data.streams), signal)
+    return { items: await addTwitchCollaborations(fetch, streamItems(data.streams), signal), continuation: nextCursor(data.streams) }
   },
 
   async getPlaylist() {
