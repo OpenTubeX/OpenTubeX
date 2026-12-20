@@ -246,13 +246,11 @@
             <div
               v-for="(entry, index) in displayedChannels"
               :key="entry.key"
-              v-first-visible="index < INITIAL_ACTION_BUTTON_COUNT || revealedChannelActions.has(entry.key) ? false : () => revealChannelActions(entry.key)"
               class="channel"
               :class="{ reorderable: canReorder, draggedChannel: draggedChannel?.videoId === entry.key, selected: selectedIds.has(entry.key) }"
               :draggable="canReorder && !pointerDragging"
               :data-playlist-drag-item="canReorder ? '' : null"
               :data-video-id="canReorder ? entry.key : null"
-              @focusin="index >= INITIAL_ACTION_BUTTON_COUNT && revealChannelActions(entry.key)"
               @pointerdown.capture="canReorder && startPointerDrag($event, channelDragData(entry.channel))"
               @keydown="canReorder && moveWithKeyboard($event, channelDragData(entry.channel))"
               v-on="canReorder ? channelDragHandlers(entry.channel) : {}"
@@ -414,7 +412,7 @@
                 v-if="!hideUnsubscribeButton"
                 class="unsubscribeContainer"
               >
-                <template v-if="index < INITIAL_ACTION_BUTTON_COUNT || revealedChannelActions.has(entry.key)">
+                <template v-if="index < INITIAL_ACTION_BUTTON_COUNT || allActionButtonsShown">
                   <ft-subscribe-button
                     v-if="entry.platform === 'youtube'"
                     :channel-id="entry.channel.id"
@@ -508,7 +506,6 @@ import PlatformFollowButton from '../../components/PlatformFollowButton/Platform
 import { invidiousGetChannelInfo, youtubeImageUrlToInvidious, invidiousImageUrlToInvidious } from '../../helpers/api/invidious'
 import { getLocalChannel, getOriginalChannelName, parseLocalChannelHeader } from '../../helpers/api/local'
 import { mapConcurrently } from '../../helpers/concurrent-map'
-import { vFirstVisible } from '../../helpers/firstVisible'
 import { useListPagination } from '../../composables/useListPagination'
 import { usePlaylistDrag } from '../../composables/usePlaylistDrag'
 import { useSortMenu } from '../../composables/useSortMenu'
@@ -609,28 +606,20 @@ const re = {
 const ytBaseURL = 'https://yt3.ggpht.com'
 const thumbnailSize = 176
 const channelsPerPage = 50
+// The page shows its first channels' buttons right away and the rest once it
+// has painted, which keeps them out of the frame that opens it.
 const INITIAL_ACTION_BUTTON_COUNT = 20
-/** @type {import('vue').ShallowRef<Set<string>>} */
-const revealedChannelActions = shallowRef(new Set())
-/** @type {Set<string>} */
-const pendingRevealedChannelActions = new Set()
-let revealChannelActionsScheduled = false
-
-/** @param {string} key */
-function revealChannelActions(key) {
-  if (revealedChannelActions.value.has(key) || pendingRevealedChannelActions.has(key)) return
-  pendingRevealedChannelActions.add(key)
-  if (revealChannelActionsScheduled) return
-  revealChannelActionsScheduled = true
-  queueMicrotask(() => {
-    revealChannelActionsScheduled = false
-    if (pendingRevealedChannelActions.size === 0) return
-    const next = new Set(revealedChannelActions.value)
-    for (const pendingKey of pendingRevealedChannelActions) next.add(pendingKey)
-    pendingRevealedChannelActions.clear()
-    revealedChannelActions.value = next
+const allActionButtonsShown = ref(false)
+let actionButtonsTimer = null
+const actionButtonsFrame = requestAnimationFrame(() => {
+  actionButtonsTimer = setTimeout(() => {
+    allActionButtonsShown.value = true
   })
-}
+})
+onBeforeUnmount(() => {
+  cancelAnimationFrame(actionButtonsFrame)
+  clearTimeout(actionButtonsTimer)
+})
 const channelsContainer = useTemplateRef('channelsContainer')
 let errorCount = 0
 /** @type {Set<ReturnType<typeof setTimeout>>} */

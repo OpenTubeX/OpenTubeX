@@ -13390,15 +13390,14 @@ onMounted(async () => {
   }
   player = controls.getPlayer()
   const textDisplayFactory = player.getConfiguration().textDisplayFactory
-  const initialPlayerConfig = getPlayerConfig(props.format, preferAutoQuality.value)
+  // Its text displayer settings apply before following the configuration,
+  // so that Shaka's defaults don't replace the caption settings
   player.configure({
-    ...initialPlayerConfig,
+    ...getPlayerConfig(props.format, preferAutoQuality.value),
     textDisplayFactory: instance => {
       captionTextDisplayer = textDisplayFactory(instance)
       return captionTextDisplayer
     },
-    // Before following the configuration, so that Shaka's defaults don't replace the settings
-    textDisplayer: getCaptionTextDisplayerConfig(captionSettings.value),
   })
   nativeCaptionTiming = bindNativeCaptionTiming(
     videoElement,

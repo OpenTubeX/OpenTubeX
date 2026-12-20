@@ -137,6 +137,9 @@ export default defineComponent({
 
       if (!isLoaded && !isFailed) {
         children.push(h('span', {
+          // Keyed apart from the fallback, whose cloned glyph would stay in
+          // a patched span.
+          key: 'shimmer',
           class: 'customImagePlaceholder ft-shimmer',
           'aria-hidden': 'true'
         }))
@@ -144,6 +147,7 @@ export default defineComponent({
         const fallbackSvg = getIconSvgTemplate(resolveIconifyId(['fas', 'file-image']))
         children.push(withDirectives(
           h('span', {
+            key: 'fallback',
             class: 'customImagePlaceholder customImageFallbackIcon',
             'aria-hidden': 'true'
           }),

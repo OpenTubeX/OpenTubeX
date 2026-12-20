@@ -216,9 +216,8 @@ onMounted(() => {
   resizeObserver.observe(toolbar.value.parentElement)
   for (const group of toolbar.value.children) {
     resizeObserver.observe(group)
-    mutationObserver.observe(group, { childList: true })
   }
-  mutationObserver.observe(toolbar.value, { childList: true })
+  mutationObserver.observe(toolbar.value, { childList: true, subtree: true })
   // Hiding an action from the closed More menu changes no rendered toolbar rows
   watch(() => visibleOverflowOrder.value.join(), scheduleLayout)
   window.addEventListener('opentubex:android-pip-restored', layoutAfterPictureInPicture)

@@ -44,6 +44,9 @@ export default defineComponent({
         if (icon.type === 'emoji' && typeof icon.value === 'string' && icon.value !== '') {
           /** @type {Record<string, unknown>} */
           const wrapperProps = {
+            // Keyed apart from the glyph span, which has no children of its
+            // own, so switching between them replaces the element.
+            key: 'emoji',
             class: ['ft-custom-icon', attrs.class],
             style: buildIconStyle(attrs.style, props.size, props.color),
             dir: 'auto'
@@ -76,6 +79,7 @@ export default defineComponent({
 
       /** @type {Record<string, unknown>} */
       const wrapperProps = {
+        key: 'glyph',
         'data-prefix': semanticIcon?.[0],
         'data-icon': semanticIcon?.[1],
         'data-icon-pack': activePack,

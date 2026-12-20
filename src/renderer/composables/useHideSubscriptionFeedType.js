@@ -16,8 +16,7 @@ let pendingFeedTypeUpdates = Promise.resolve()
  */
 export function useHideSubscriptionFeedType(getChannelId, isPost = false) {
   const feedType = inject(subscriptionFeedTypeKey, null)
-  /** @type {import('vue').Ref<boolean> | null} */
-  let saving = null
+  const saving = ref(false)
 
   function computeOption() {
     if (feedType === null || !feedType.value) return null
@@ -33,12 +32,12 @@ export function useHideSubscriptionFeedType(getChannelId, isPost = false) {
       value: 'hideSubscriptionFeedType',
       icon: ['fas', 'eye-slash'],
       wrapLabel: true,
-      disabled: saving?.value === true
+      disabled: saving.value
     }
   }
 
   // Evaluated on demand only when the card's options/context menu opens,
-  // avoiding per-card useI18n(), ref(), and computed() allocations during scroll.
+  // avoiding per-card useI18n() and computed() allocations during scroll.
   const option = {
     get value() {
       return computeOption()
@@ -46,10 +45,9 @@ export function useHideSubscriptionFeedType(getChannelId, isPost = false) {
   }
 
   function hide() {
-    if (!computeOption() || saving?.value) return
+    if (!computeOption() || saving.value) return
     const channelId = getChannelId()
     const typeToHide = feedType.value
-    saving ??= ref(false)
     saving.value = true
     // A profile switch before the queued save runs doesn't move it.
     const profileId = store.getters.getSubscriptionRootProfile._id

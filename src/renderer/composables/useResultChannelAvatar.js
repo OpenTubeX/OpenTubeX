@@ -8,85 +8,6 @@ import { fetchChannelInfo, getCachedChannelInfo, runChannelRequest } from '../he
 import { getResultAuthorThumbnailUrl } from '../helpers/result-channel-avatar'
 import { isCollaborativeVideoAuthor } from '../helpers/video-collaborators'
 
-// Defer uncached avatar network lookups only while the page is actively
-// scrolling so cards scrolled past in a few frames do not launch Innertube
-// requests that immediately go stale. Static renders and tab switches still
-// start lookups right away.
-const SCROLL_AVATAR_SETTLE_MS = 250
-let lastWindowScrollAt = -Infinity
-let scrollSettleTimer = null
-let scrollSettleFrame = null
-/** @type {Set<() => void>} */
-const deferredAvatarLookups = new Set()
-
-function cancelScrollSettleWait() {
-  if (scrollSettleTimer !== null) {
-    clearTimeout(scrollSettleTimer)
-    scrollSettleTimer = null
-  }
-  if (scrollSettleFrame !== null && typeof cancelAnimationFrame === 'function') {
-    cancelAnimationFrame(scrollSettleFrame)
-    scrollSettleFrame = null
-  }
-}
-
-function scheduleScrollSettleFlush() {
-  cancelScrollSettleWait()
-  scrollSettleTimer = setTimeout(() => {
-    scrollSettleTimer = null
-    // Under heavy CPU load a single scroll frame can exceed the timer duration,
-    // so also wait for two idle animation frames before flushing deferred lookups.
-    if (typeof requestAnimationFrame !== 'function') {
-      flushDeferredAvatarLookups()
-      return
-    }
-    scrollSettleFrame = requestAnimationFrame(() => {
-      scrollSettleFrame = requestAnimationFrame(() => {
-        scrollSettleFrame = null
-        if (isActivelyScrolling()) {
-          if (deferredAvatarLookups.size > 0) scheduleScrollSettleFlush()
-          return
-        }
-        flushDeferredAvatarLookups()
-      })
-    })
-  }, SCROLL_AVATAR_SETTLE_MS)
-}
-
-function flushDeferredAvatarLookups() {
-  cancelScrollSettleWait()
-  const pending = [...deferredAvatarLookups]
-  deferredAvatarLookups.clear()
-  for (const run of pending) run()
-}
-
-if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-  window.addEventListener('scroll', () => {
-    lastWindowScrollAt = performance.now()
-    if (deferredAvatarLookups.size > 0) {
-      scheduleScrollSettleFlush()
-    }
-  }, { passive: true })
-}
-
-function isActivelyScrolling() {
-  return typeof performance !== 'undefined' && (performance.now() - lastWindowScrollAt) < SCROLL_AVATAR_SETTLE_MS
-}
-
-/**
- * @param {() => void} run
- * @returns {() => void} cancel
- */
-function scheduleAfterScrollSettles(run) {
-  deferredAvatarLookups.add(run)
-  if (scrollSettleTimer === null && scrollSettleFrame === null) {
-    scheduleScrollSettleFlush()
-  }
-  return () => {
-    deferredAvatarLookups.delete(run)
-  }
-}
-
 function normalizeThumbnail(url) {
   if (typeof url !== 'string' || url === '') {
     return null
@@ -122,14 +43,6 @@ export function useResultChannelAvatar(result, channelId, enabled) {
   const channelThumbnail = shallowRef(null)
   const channelThumbnails = shallowRef([null])
   let loadGeneration = 0
-  let cancelDeferred = null
-
-  function clearDeferred() {
-    if (cancelDeferred !== null) {
-      cancelDeferred()
-      cancelDeferred = null
-    }
-  }
 
   async function resolveCollaborators(videoId, cachedThumbnail, generation) {
     try {
@@ -150,7 +63,7 @@ export function useResultChannelAvatar(result, channelId, enabled) {
       return
     }
     if (cachedThumbnail === null && generation === loadGeneration) {
-      scheduleOrFetchAvatar(channelId.value, generation)
+      fetchAvatar(channelId.value, generation)
     }
   }
 
@@ -171,19 +84,7 @@ export function useResultChannelAvatar(result, channelId, enabled) {
     }
   }
 
-  function scheduleOrFetchAvatar(resolvingChannelId, generation) {
-    if (isActivelyScrolling()) {
-      cancelDeferred = scheduleAfterScrollSettles(() => {
-        cancelDeferred = null
-        fetchAvatar(resolvingChannelId, generation)
-      })
-      return
-    }
-    return fetchAvatar(resolvingChannelId, generation)
-  }
-
   function resolveThumbnail() {
-    clearDeferred()
     const generation = ++loadGeneration
 
     if (!enabled.value) {
@@ -226,13 +127,12 @@ export function useResultChannelAvatar(result, channelId, enabled) {
       return
     }
 
-    return scheduleOrFetchAvatar(resolvingChannelId, generation)
+    return fetchAvatar(resolvingChannelId, generation)
   }
 
   watch([result, channelId, enabled], resolveThumbnail, { immediate: true })
 
   onBeforeUnmount(() => {
-    clearDeferred()
     loadGeneration++
   })
 

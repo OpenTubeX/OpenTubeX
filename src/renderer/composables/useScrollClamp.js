@@ -1,4 +1,4 @@
-import { nextTick, onBeforeUnmount, toValue, watch } from 'vue'
+import { nextTick, onScopeDispose, toValue, watch } from 'vue'
 import { clampOverlayScrollTop } from '../helpers/overlayScrollbars'
 
 /**
@@ -47,7 +47,9 @@ export function useScrollClamp(scroller, content, { enabled = true, onResize } =
     observer.observe(scrollerElement)
     observer.observe(contentElement)
   }, { flush: 'post' })
-  onBeforeUnmount(() => {
+  // A scope, unlike an unmount hook, also ends with an effect scope that a
+  // component starts later, such as for a dropdown's first opening.
+  onScopeDispose(() => {
     observer?.disconnect()
     cancelAnimationFrame(frame)
   })

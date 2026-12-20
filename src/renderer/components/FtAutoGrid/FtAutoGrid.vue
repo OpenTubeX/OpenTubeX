@@ -521,8 +521,7 @@ function updateGridWidth(contentWidth, viewportCrossedPhoneWidth = false) {
     // Applies the phone column minimum to a constrained grid.
     applyThumbnailSizeStyles()
   }
-  if (firstMeasurement) updatePageAtBottom()
-  else schedulePageAtBottomCheck()
+  updatePageAtBottom()
 }
 
 // A grid whose width stays the same still changes its phone column minimum.
