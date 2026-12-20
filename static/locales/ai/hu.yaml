@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Feliratkozott csatornák elrejtése
   Hide subscribed channels description: Elrejti azoknak a csatornáknak a videóit, amelyekre feliratkozott, így az új csatornák több helyet kapnak.
 Subscriptions:
+  No Subscriptions: "Még nincsenek feliratkozások"
+  No Subscriptions Description: "Importáld a feliratkozásaidat egy másik alkalmazásból vagy biztonsági mentésből, vagy keress egy csatornát, és iratkozz fel rá."
+  Find Channels: "Csatornák keresése"
   Refresh Cancel Failed: "A frissítést nem sikerült megszakítani. Próbáld újra."
   Channel Errors:
     Summary: "1 csatornát nem sikerült frissíteni. | {count} csatornát nem sikerült frissíteni."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: A YouTube-lejátszási listák csak YouTube-videókat fogadnak
   Only YouTube Videos Can Be Saved In {playlistName}: A(z) {playlistName} YouTube-lejátszási lista, amely csak YouTube-videókat fogad
 History:
+  Empty Description: "Az általad megnézett videók itt jelennek meg."
+  History Off: "A megtekintési előzmények ki vannak kapcsolva"
+  History Off Description: "Amíg ki vannak kapcsolva, a megnézett videók nem kerülnek mentésre."
+  Turn On History: "Megtekintési előzmények bekapcsolása"
   From Date: 'Kezdő dátum'
   To Date: 'Záró dátum'
   Channel Filter: 'Csatorna'

@@ -29,7 +29,24 @@
       tone="neutral"
       :icon="emptyState.icon"
       :message="emptyState.message"
-    />
+      :description="emptyState.description"
+    >
+      <template v-if="!activeProfileHasSubscriptions">
+        <FtButton
+          :label="$t('Settings.Data Settings.Import Subscriptions')"
+          :icon="['fas', 'import']"
+          @click="openSubscriptionImport"
+        />
+        <FtButton
+          v-if="!store.getters.getHideSearchBar"
+          :label="$t('Subscriptions.Find Channels')"
+          :icon="['fas', 'magnifying-glass']"
+          :text-color="null"
+          :background-color="null"
+          @click="openSearch"
+        />
+      </template>
+    </FtStatusMessage>
     <template v-if="!hideEntries">
       <slot
         name="before-list"
@@ -270,7 +287,7 @@ const showsLoadingPlaceholder = computed(() => {
 /** Why the feed is empty */
 const emptyState = computed(() => {
   if (!activeProfileHasSubscriptions.value) {
-    return { icon: ['fas', 'users'], message: t("Subscriptions['Your Subscription list is currently empty. Start adding subscriptions to see them here.']") }
+    return { icon: ['fas', 'users'], message: t('Subscriptions.No Subscriptions'), description: t('Subscriptions.No Subscriptions Description') }
   } else if (activeGroupIsEmpty.value) {
     return store.getters.getActiveSubscriptionGroupId === UNGROUPED_SUBSCRIPTION_GROUP_ID
       ? { icon: ['fas', 'check'], message: t('Subscription Groups.No Ungrouped Channels') }
@@ -286,6 +303,15 @@ const emptyState = computed(() => {
     ? { icon: ['fas', 'rss'], message: t('Subscriptions.Empty Posts') }
     : { icon: ['fas', 'video'], message: t('Subscriptions.Empty Channels') }
 })
+
+function openSubscriptionImport() {
+  store.commit('setSettingsWindowSection', 'data')
+  store.dispatch('showSettingsWindow')
+}
+
+function openSearch() {
+  window.dispatchEvent(new Event('opentubex:focus-search'))
+}
 
 const showsEmptyState = computed(() => {
   // A failed cache load says nothing about whether the channels have content

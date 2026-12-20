@@ -1,10 +1,11 @@
 <template>
   <div class="downloadsPage">
+    <!-- Without downloads, the empty state offers adding one instead -->
     <div
-      v-if="downloads.length > 0 || enableDownloads"
+      v-if="downloads.length > 0"
       class="downloadsHeader"
     >
-      <p v-if="downloads.length > 0">
+      <p>
         {{ t('Downloads.Total Size', { size: formattedTotalSize }) }}
       </p>
       <div class="downloadHeaderActions">
@@ -198,7 +199,15 @@
       :icon="['fas', 'download']"
       :message="t('Downloads.No Downloads')"
       :description="t('Downloads.No Downloads Description')"
-    />
+    >
+      <FtButton
+        v-if="enableDownloads"
+        :label="t('Downloads.Add Download')"
+        :icon="['fas', 'plus']"
+        theme="primary"
+        @click="showUrlPrompt = true"
+      />
+    </FtStatusMessage>
     <FtPrompt
       v-if="showUrlPrompt && enableDownloads"
       autosize

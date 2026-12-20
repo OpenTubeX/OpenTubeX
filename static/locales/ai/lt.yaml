@@ -252,6 +252,9 @@ Home Page:
   Hide subscribed channels: Slėpti prenumeruojamus kanalus
   Hide subscribed channels description: Slepia vaizdo įrašus iš kanalų, kuriuos prenumeruojate, kad naujiems kanalams liktų daugiau vietos.
 Subscriptions:
+  No Subscriptions: "Prenumeratų dar nėra"
+  No Subscriptions Description: "Importuokite prenumeratas iš kitos programos ar atsarginės kopijos arba suraskite kanalą ir jį prenumeruokite."
+  Find Channels: "Rasti kanalų"
   Refresh Cancel Failed: "Nepavyko atšaukti atnaujinimo. Bandykite dar kartą."
   Channel Errors:
     Summary: "Nepavyko atnaujinti {count} kanalo. | Nepavyko atnaujinti {count} kanalų. | Nepavyko atnaujinti {count} kanalų."
@@ -538,6 +541,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube grojaraščiai priima tik YouTube vaizdo įrašus
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} yra YouTube grojaraštis, priimantis tik YouTube vaizdo įrašus"
 History:
+  Empty Description: "Čia bus rodomi jūsų žiūrimi vaizdo įrašai."
+  History Off: "Žiūrėjimo istorija išjungta"
+  History Off Description: "Kol ji išjungta, žiūrimi vaizdo įrašai neišsaugomi."
+  Turn On History: "Įjungti žiūrėjimo istoriją"
   From Date: 'Nuo'
   To Date: 'Iki'
   Channel Filter: 'Kanalas'

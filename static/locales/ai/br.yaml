@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Kuzhat ar chadennoù koumanantet
   Hide subscribed channels description: Kuzhat a ra videoioù ar chadennoù m’emaoc’h koumanantet dezho, evit reiñ muioc’h a blas d’ar chadennoù nevez.
 Subscriptions:
+  No Subscriptions: "N'eus koumanant ebet c'hoazh"
+  No Subscriptions Description: "Enporzhiit ho koumanantoù eus un arload all pe eus un enrolladenn gwarez, pe klaskit ur chadenn ha koumanantit dezhi."
+  Find Channels: "Kavout chadennoù"
   Refresh Cancel Failed: "N'eus ket bet gallet nullañ an adkargañ. Klaskit en-dro."
   Channel Errors:
     Summary: "N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} a chadennoù. | N'eus ket bet gallet adkargañ {count} chadenn."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Ne zegemer ar rolloù-lenn YouTube nemet videoioù YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} a zo ur roll-lenn YouTube, ha ne zegemer nemet videoioù YouTube"
 History:
+  Empty Description: "Ar videoioù a sellit outo a vo diskouezet amañ."
+  History Off: "Istor ar sellet zo lazhet"
+  History Off Description: "E-pad m'eo lazhet ne vez ket enrollet ar videoioù a sellit outo."
+  Turn On History: "Gweredekaat istor ar sellet"
   From Date: 'Adalek'
   To Date: 'Betek'
   Channel Filter: 'Chadenn'

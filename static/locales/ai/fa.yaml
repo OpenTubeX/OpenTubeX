@@ -240,6 +240,9 @@ Home Page:
   Hide subscribed channels: پنهان کردن کانال‌های دنبال‌شده
   Hide subscribed channels description: ویدیوهای کانال‌هایی را که دنبال می‌کنید پنهان می‌کند تا کانال‌های جدید جای بیشتری داشته باشند.
 Subscriptions:
+  No Subscriptions: "هنوز اشتراکی ندارید"
+  No Subscriptions Description: "اشتراک‌هایتان را از برنامه‌ای دیگر یا یک پشتیبان وارد کنید، یا کانالی را جست‌وجو کنید و مشترک آن شوید."
+  Find Channels: "یافتن کانال‌ها"
   Refresh Cancel Failed: "لغو بازخوانی ممکن نشد. دوباره تلاش کنید."
   Channel Errors:
     Summary: "{count} کانال تازه‌سازی نشد. | {count} کانال تازه‌سازی نشد."
@@ -447,6 +450,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: فهرست‌های پخش YouTube فقط ویدیوهای YouTube را می‌پذیرند
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} یک فهرست پخش YouTube است که فقط ویدیوهای YouTube را می‌پذیرد"
 History:
+  Empty Description: "ویدیوهایی که تماشا می‌کنید اینجا نمایش داده می‌شوند."
+  History Off: "تاریخچهٔ تماشا خاموش است"
+  History Off Description: "تا وقتی خاموش است، ویدیوهایی که تماشا می‌کنید ذخیره نمی‌شوند."
+  Turn On History: "روشن کردن تاریخچهٔ تماشا"
   From Date: 'از'
   To Date: 'تا'
   Channel Filter: 'کانال'

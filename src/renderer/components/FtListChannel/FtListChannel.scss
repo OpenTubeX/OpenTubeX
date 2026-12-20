@@ -92,15 +92,20 @@
   margin-block-start: 3px;
 }
 
+// The outline keeps the tag visible where the secondary card color matches the card
 .channelTag {
   align-items: center;
   backdrop-filter: var(--secondary-card-bg-blur, none);
   background-color: var(--secondary-card-bg-color);
+  border: 1px solid color-mix(in srgb, var(--secondary-text-color) 40%, transparent);
   border-radius: var(--shape-corner-extra-small);
+  color: var(--secondary-text-color);
   display: inline-flex;
-  font-size: 10px;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 600;
   gap: 3px;
-  padding: 3px;
+  line-height: 14px;
+  padding-block: 2px;
+  padding-inline: 5px;
   white-space: nowrap;
 }

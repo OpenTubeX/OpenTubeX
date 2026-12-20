@@ -277,6 +277,9 @@ Home Page:
   Hide subscribed channels: Versteek ingetekende kanale
   Hide subscribed channels description: Versteek video’s van kanale waarop u ingeteken is, sodat nuwe kanale meer ruimte kry.
 Subscriptions:
+  No Subscriptions: "Nog geen intekeninge nie"
+  No Subscriptions Description: "Voer jou intekeninge vanaf ’n ander app of ’n rugsteun in, of soek na ’n kanaal en teken daarop in."
+  Find Channels: "Vind kanale"
   Refresh Cancel Failed: "Die herlaai kon nie gekanselleer word nie. Probeer weer."
   Channel Errors:
     Summary: "1 kanaal kon nie herlaai word nie. | {count} kanale kon nie herlaai word nie."
@@ -292,7 +295,6 @@ Subscriptions:
   Copy Error Details: Kopieer tegniese besonderhede
   Never show {type} from this channel in feeds again: Moet nooit weer {type} van hierdie kanaal in voere wys nie
   This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting: Hierdie profiel het ’n groot aantal intekeninge.  RSS word afgedwing om tempobeperking te vermy
-  Your Subscription list is currently empty. Start adding subscriptions to see them here.: U intekeninglys is tans leeg. Om intekeninge in te voer, maak Instellings → Data oop en kies Voer in langs Intekeninge. U kan ook na ’n kanaal soek en daarop inteken.
   Disabled Automatic Fetching: U het outomatiese ophaal van intekeninge gedeaktiveer. Verfris intekeninge om hulle hier te sien.
   Empty Channels: U ingetekende kanale het tans geen video’s nie.
   Empty Posts: U ingetekende kanale het tans geen plasings nie.
@@ -624,6 +626,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube-snitlyste neem slegs YouTube-video's
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} is 'n YouTube-snitlys wat slegs YouTube-video's neem"
 History:
+  Empty Description: "Video’s wat jy kyk, sal hier verskyn."
+  History Off: "Kykgeskiedenis is af"
+  History Off Description: "Video’s wat jy kyk, word nie gestoor terwyl dit af is nie."
+  Turn On History: "Skakel kykgeskiedenis aan"
   From Date: Van
   To Date: Tot
   Channel Filter: Kanaal

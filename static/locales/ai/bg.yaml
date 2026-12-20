@@ -210,6 +210,9 @@ Home Page:
   Hide subscribed channels: Скриване на абонираните канали
   Hide subscribed channels description: Скрива видеата от канали, за които сте абонирани, за да има повече място за нови канали.
 Subscriptions:
+  No Subscriptions: "Все още няма абонаменти"
+  No Subscriptions Description: "Импортирайте абонаментите си от друго приложение или резервно копие или потърсете канал и се абонирайте за него."
+  Find Channels: "Намиране на канали"
   Refresh Cancel Failed: "Опресняването не можа да бъде отменено. Опитайте отново."
   Channel Errors:
     Summary: "1 канал не можа да бъде обновен. | {count} канала не можаха да бъдат обновени."
@@ -413,6 +416,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Плейлистите в YouTube приемат само видеоклипове от YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} е плейлист в YouTube, който приема само видеоклипове от YouTube"
 History:
+  Empty Description: "Видеоклиповете, които гледате, ще се появяват тук."
+  History Off: "Историята на гледане е изключена"
+  History Off Description: "Докато е изключена, гледаните видеоклипове не се запазват."
+  Turn On History: "Включване на историята на гледане"
   From Date: 'От'
   To Date: 'До'
   Channel Filter: 'Канал'

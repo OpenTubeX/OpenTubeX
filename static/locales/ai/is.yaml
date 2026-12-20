@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Fela rásir sem þú ert áskrifandi að
   Hide subscribed channels description: Felur myndskeið frá rásum sem þú ert áskrifandi að, svo nýjar rásir fái meira pláss.
 Subscriptions:
+  No Subscriptions: "Engar áskriftir enn"
+  No Subscriptions Description: "Flyttu inn áskriftirnar þínar úr öðru forriti eða öryggisafriti, eða leitaðu að rás og gerstu áskrifandi."
+  Find Channels: "Finna rásir"
   Refresh Cancel Failed: "Ekki tókst að hætta við endurnýjunina. Reyndu aftur."
   Channel Errors:
     Summary: "Ekki tókst að endurnýja {count} rás. | Ekki tókst að endurnýja {count} rásir."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube-spilunarlistar taka aðeins við YouTube-myndskeiðum
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} er YouTube-spilunarlisti sem tekur aðeins við YouTube-myndskeiðum"
 History:
+  Empty Description: "Myndskeið sem þú horfir á birtast hér."
+  History Off: "Áhorfsferill er óvirkur"
+  History Off Description: "Á meðan hann er óvirkur eru myndskeið sem þú horfir á ekki vistuð."
+  Turn On History: "Kveikja á áhorfsferli"
   From Date: 'Frá'
   To Date: 'Til'
   Channel Filter: 'Rás'

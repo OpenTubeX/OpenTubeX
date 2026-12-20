@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Geabonneerde kanalen verbergen
   Hide subscribed channels description: Verbergt video’s van kanalen waarop je bent geabonneerd, zodat nieuwe kanalen meer ruimte krijgen.
 Subscriptions:
+  No Subscriptions: "Nog geen abonnementen"
+  No Subscriptions Description: "Importeer je abonnementen uit een andere app of een back-up, of zoek een kanaal en abonneer je erop."
+  Find Channels: "Kanalen zoeken"
   Refresh Cancel Failed: "Het vernieuwen kon niet worden geannuleerd. Probeer het opnieuw."
   Channel Errors:
     Summary: "1 kanaal kon niet worden vernieuwd. | {count} kanalen konden niet worden vernieuwd."
@@ -427,6 +430,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube-afspeellijsten nemen alleen YouTube-video's op
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} is een YouTube-afspeellijst, die alleen YouTube-video's opneemt"
 History:
+  Empty Description: "Video's die je bekijkt, verschijnen hier."
+  History Off: "Kijkgeschiedenis staat uit"
+  History Off Description: "Zolang die uit staat, worden bekeken video's niet opgeslagen."
+  Turn On History: "Kijkgeschiedenis aanzetten"
   From Date: 'Van'
   To Date: 'Tot'
   Channel Filter: 'Kanaal'

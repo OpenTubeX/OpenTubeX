@@ -76,6 +76,9 @@ Home Page:
   Hide subscribed channels: Ukryj subskrybowane kanały
   Hide subscribed channels description: Ukrywa filmy z kanałów, które subskrybujesz, aby nowe kanały miały więcej miejsca.
 Subscriptions:
+  No Subscriptions: "Brak subskrypcji"
+  No Subscriptions Description: "Zaimportuj subskrypcje z innej aplikacji lub kopii zapasowej albo wyszukaj kanał i go zasubskrybuj."
+  Find Channels: "Znajdź kanały"
   Refresh Cancel Failed: "Nie udało się anulować odświeżania. Spróbuj ponownie."
   Channel Errors:
     Summary: "Nie udało się odświeżyć 1 kanału. | Nie udało się odświeżyć {count} kanałów. | Nie udało się odświeżyć {count} kanałów."
@@ -2610,6 +2613,10 @@ App Lock:
   Prompt Title: "Odblokuj OpenTubeX"
 
 History:
+  Empty Description: "Tutaj pojawią się oglądane filmy."
+  History Off: "Historia oglądania jest wyłączona"
+  History Off Description: "Dopóki jest wyłączona, oglądane filmy nie są zapisywane."
+  Turn On History: "Włącz historię oglądania"
   All Time: Cały czas
   From Date: 'Od'
   To Date: 'Do'

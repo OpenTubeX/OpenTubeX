@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Sakrij pretplaćene kanale
   Hide subscribed channels description: Skriva videozapise s kanala na koje ste pretplaćeni kako bi novi kanali dobili više prostora.
 Subscriptions:
+  No Subscriptions: "Još nema pretplata"
+  No Subscriptions Description: "Uvezite svoje pretplate iz druge aplikacije ili sigurnosne kopije ili potražite kanal i pretplatite se na njega."
+  Find Channels: "Pronađi kanale"
   Refresh Cancel Failed: "Osvježavanje nije bilo moguće otkazati. Pokušajte ponovno."
   Channel Errors:
     Summary: "{count} kanal nije moguće osvježiti. | {count} kanala nije moguće osvježiti. | {count} kanala nije moguće osvježiti."
@@ -424,6 +427,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube popisi za reprodukciju primaju samo YouTube videozapise
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je YouTube popis za reprodukciju koji prima samo YouTube videozapise"
 History:
+  Empty Description: "Ovdje će se prikazati videozapisi koje gledate."
+  History Off: "Povijest gledanja je isključena"
+  History Off Description: "Dok je isključena, videozapisi koje gledate ne spremaju se."
+  Turn On History: "Uključi povijest gledanja"
   From Date: 'Od'
   To Date: 'Do'
   Channel Filter: 'Kanal'

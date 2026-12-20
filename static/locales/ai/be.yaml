@@ -236,6 +236,9 @@ Home Page:
   Hide subscribed channels: Хаваць падпісаныя каналы
   Hide subscribed channels description: Хавае відэа з каналаў, на якія вы падпісаны, каб новым каналам заставалася больш месца.
 Subscriptions:
+  No Subscriptions: "Падпісак пакуль няма"
+  No Subscriptions Description: "Імпартуйце падпіскі з іншай праграмы або рэзервовай копіі ці знайдзіце канал і падпішыцеся на яго."
+  Find Channels: "Знайсці каналы"
   Refresh Cancel Failed: "Не ўдалося скасаваць абнаўленне. Паспрабуйце яшчэ раз."
   Channel Errors:
     Summary: "Не ўдалося абнавіць {count} канал. | Не ўдалося абнавіць {count} каналы. | Не ўдалося абнавіць {count} каналаў."
@@ -444,6 +447,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Плэй-лісты YouTube прымаюць толькі відэа з YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} — плэй-ліст YouTube, які прымае толькі відэа з YouTube"
 History:
+  Empty Description: "Тут з’явяцца відэа, якія вы глядзіце."
+  History Off: "Гісторыя прагляду выключана"
+  History Off Description: "Пакуль яна выключана, прагледжаныя відэа не захоўваюцца."
+  Turn On History: "Уключыць гісторыю прагляду"
   From Date: 'Ад'
   To Date: 'Да'
   Channel Filter: 'Канал'

@@ -233,6 +233,9 @@ Home Page:
   Hide subscribed channels: குழுசேர்ந்த சேனல்களை மறை
   Hide subscribed channels description: நீங்கள் குழுசேர்ந்த சேனல்களின் வீடியோக்களை மறைக்கிறது, இதனால் புதிய சேனல்களுக்கு அதிக இடம் கிடைக்கும்.
 Subscriptions:
+  No Subscriptions: "இன்னும் சந்தாக்கள் இல்லை"
+  No Subscriptions Description: "வேறொரு பயன்பாட்டிலிருந்தோ காப்புப்பிரதியிலிருந்தோ உங்கள் சந்தாக்களை இறக்குமதி செய்யுங்கள், அல்லது ஒரு சேனலைத் தேடி அதற்குச் சந்தா செலுத்துங்கள்."
+  Find Channels: "சேனல்களைக் கண்டறி"
   Refresh Cancel Failed: "புதுப்பித்தலை ரத்துசெய்ய முடியவில்லை. மீண்டும் முயலவும்."
   Channel Errors:
     Summary: "1 அலைவரிசையைப் புதுப்பிக்க முடியவில்லை. | {count} அலைவரிசைகளைப் புதுப்பிக்க முடியவில்லை."
@@ -436,6 +439,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube பிளேலிஸ்ட்கள் YouTube வீடியோக்களை மட்டுமே ஏற்கும்
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} ஒரு YouTube பிளேலிஸ்ட், இது YouTube வீடியோக்களை மட்டுமே ஏற்கும்"
 History:
+  Empty Description: "நீங்கள் பார்க்கும் காணொளிகள் இங்கே தோன்றும்."
+  History Off: "பார்வை வரலாறு முடக்கப்பட்டுள்ளது"
+  History Off Description: "அது முடக்கப்பட்டிருக்கும் வரை, நீங்கள் பார்க்கும் காணொளிகள் சேமிக்கப்படாது."
+  Turn On History: "பார்வை வரலாற்றை இயக்கு"
   From Date: 'தொடக்க தேதி'
   To Date: 'முடிவு தேதி'
   Channel Filter: 'சேனல்'

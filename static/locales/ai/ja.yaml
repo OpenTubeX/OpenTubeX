@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: 登録チャンネルを非表示
   Hide subscribed channels description: 登録しているチャンネルの動画を非表示にして、新しいチャンネルが表示される余地を広げます。
 Subscriptions:
+  No Subscriptions: "まだ登録チャンネルがありません"
+  No Subscriptions Description: "別のアプリやバックアップから登録チャンネルをインポートするか、チャンネルを検索して登録してください。"
+  Find Channels: "チャンネルを探す"
   Refresh Cancel Failed: "更新をキャンセルできませんでした。もう一度お試しください。"
   Channel Errors:
     Summary: "{count} 件のチャンネルを更新できませんでした。"
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube の再生リストには YouTube の動画のみ保存できます
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} は YouTube の再生リストのため、YouTube の動画のみ保存できます"
 History:
+  Empty Description: "視聴した動画がここに表示されます。"
+  History Off: "再生履歴はオフです"
+  History Off Description: "オフの間、視聴した動画は保存されません。"
+  Turn On History: "再生履歴をオンにする"
   From Date: '開始日'
   To Date: '終了日'
   Channel Filter: 'チャンネル'

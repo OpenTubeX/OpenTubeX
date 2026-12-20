@@ -141,6 +141,9 @@ Home Page:
   Hide subscribed channels: Peida tellitud kanalid
   Hide subscribed channels description: Peidab videod kanalitelt, mille oled tellinud, et uued kanalid saaksid rohkem ruumi.
 Subscriptions:
+  No Subscriptions: "Tellimusi veel pole"
+  No Subscriptions Description: "Impordi oma tellimused teisest rakendusest või varukoopiast või otsi kanal ja telli see."
+  Find Channels: "Leia kanaleid"
   Refresh Cancel Failed: "Värskendamist ei õnnestunud tühistada. Proovige uuesti."
   Channel Errors:
     Summary: "1 kanalit ei õnnestunud värskendada. | {count} kanalit ei õnnestunud värskendada."
@@ -338,6 +341,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube'i esitusloendid võtavad vastu ainult YouTube'i videoid
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} on YouTube'i esitusloend, mis võtab vastu ainult YouTube'i videoid"
 History:
+  Empty Description: "Siin kuvatakse videod, mida vaatad."
+  History Off: "Vaatamisajalugu on välja lülitatud"
+  History Off Description: "Kuni see on välja lülitatud, vaadatud videoid ei salvestata."
+  Turn On History: "Lülita vaatamisajalugu sisse"
   From Date: 'Alates'
   To Date: 'Kuni'
   Channel Filter: 'Kanal'

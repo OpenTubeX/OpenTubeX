@@ -275,6 +275,9 @@ Home Page:
   Hide subscribed channels: سبسکرائب کیے گئے چینلز چھپائیں
   Hide subscribed channels description: ان چینلز کی ویڈیوز چھپاتا ہے جنہیں آپ نے سبسکرائب کیا ہے، تاکہ نئے چینلز کو زیادہ جگہ ملے۔
 Subscriptions:
+  No Subscriptions: "ابھی تک کوئی سبسکرپشن نہیں"
+  No Subscriptions Description: "اپنی سبسکرپشنز کسی دوسری ایپ یا بیک اپ سے درآمد کریں، یا کوئی چینل تلاش کر کے اسے سبسکرائب کریں۔"
+  Find Channels: "چینلز تلاش کریں"
   Refresh Cancel Failed: "ریفریش منسوخ نہیں ہو سکا۔ دوبارہ کوشش کریں۔"
   Channel Errors:
     Summary: "1 چینل ریفریش نہیں ہو سکا۔ | {count} چینلز ریفریش نہیں ہو سکے۔"
@@ -523,6 +526,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube پلے لسٹس صرف YouTube ویڈیوز قبول کرتی ہیں
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} ایک YouTube پلے لسٹ ہے، جو صرف YouTube ویڈیوز قبول کرتی ہے"
 History:
+  Empty Description: "آپ جو ویڈیوز دیکھیں گے وہ یہاں نظر آئیں گی۔"
+  History Off: "دیکھنے کی سرگزشت بند ہے"
+  History Off Description: "جب تک یہ بند ہے، آپ کی دیکھی گئی ویڈیوز محفوظ نہیں ہوتیں۔"
+  Turn On History: "دیکھنے کی سرگزشت آن کریں"
   From Date: سے
   To Date: تک
   Channel Filter: چینل

@@ -221,6 +221,9 @@ Home Page:
   Hide subscribed channels: Hide subscribed channels
   Hide subscribed channels description: Hides videos from channels you subscribe to, so new channels get more room.
 Subscriptions:
+  No Subscriptions: "No subscriptions yet"
+  No Subscriptions Description: "Import your subscriptions from another app or a backup, or search for a channel and subscribe to it."
+  Find Channels: "Find channels"
   Refresh Cancel Failed: "The refresh could not be cancelled. Try again."
   Channel Errors:
     Summary: "1 channel could not be refreshed. | {count} channels could not be refreshed."
@@ -421,6 +424,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube playlists only take YouTube videos
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} is a YouTube playlist, which only takes YouTube videos"
 History:
+  Empty Description: "Videos you watch will appear here."
+  History Off: "Watch history is off"
+  History Off Description: "Videos you watch aren't saved while it's off."
+  Turn On History: "Turn on watch history"
   From Date: 'From'
   To Date: 'To'
   Channel Filter: 'Channel'

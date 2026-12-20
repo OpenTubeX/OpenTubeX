@@ -708,13 +708,10 @@ test('hides disabled recommendations persistently and restores them through Home
   const enable = recommendations(page).getByRole('button', { name: 'Enable recommendations', exact: true })
   for (const size of [{ width: 1100, height: 800 }, { width: 375, height: 700 }]) {
     await setWindowSize(app, page, size)
-    await expect.poll(async () => Math.abs(
-      await enable.evaluate(element => element.getBoundingClientRect().width) -
-      await hide.evaluate(element => element.getBoundingClientRect().width)
-    )).toBeLessThanOrEqual(1)
+    await expect(enable).toBeVisible()
+    await expect(hide.locator('.ft-icon')).toBeVisible()
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
   }
-  await expect(hide.locator('.ft-icon')).toBeVisible()
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
   await hide.evaluate(element => element.scrollIntoView({ block: 'center' }))
   await page.screenshot({ path: testInfo.outputPath('hide-disabled-recommendations.png'), animations: 'disabled' })
   await hide.click()

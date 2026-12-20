@@ -264,7 +264,10 @@
             v-if="!recommendationsEnabled"
             class="recommendationIntroduction"
           >
-            <p>{{ recommendationDescription }}</p>
+            <p>{{ t('Home Page.Recommendations description') }}</p>
+            <p class="recommendationIntroductionPrivacy">
+              {{ t('Home Page.Related discovery privacy') }}
+            </p>
             <div class="recommendationIntroductionActions">
               <FtButton
                 :label="t('Home Page.Enable recommendations')"
@@ -274,8 +277,7 @@
               <FtButton
                 :label="t('Home Page.Keep disabled and hide this section')"
                 :icon="['fas', 'eye-slash']"
-                background-color="var(--secondary-card-bg-color)"
-                text-color="var(--primary-text-color)"
+                variant="text"
                 @click="setSectionVisibility('recommendations', false)"
               />
             </div>

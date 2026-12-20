@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: הסתרת ערוצים שנרשמת אליהם
   Hide subscribed channels description: מסתיר סרטונים מערוצים שנרשמת אליהם, כדי שלערוצים חדשים יהיה יותר מקום.
 Subscriptions:
+  No Subscriptions: "אין עדיין מינויים"
+  No Subscriptions Description: "אפשר לייבא את המינויים מאפליקציה אחרת או מגיבוי, או לחפש ערוץ ולהירשם אליו."
+  Find Channels: "חיפוש ערוצים"
   Refresh Cancel Failed: "לא ניתן היה לבטל את הרענון. נסה שוב."
   Channel Errors:
     Summary: "לא ניתן היה לרענן ערוץ אחד. | לא ניתן היה לרענן {count} ערוצים. | לא ניתן היה לרענן {count} ערוצים."
@@ -427,6 +430,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: פלייליסטים של YouTube מקבלים רק סרטונים מ-YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} הוא פלייליסט של YouTube, שמקבל רק סרטונים מ-YouTube"
 History:
+  Empty Description: "סרטונים שצפית בהם יופיעו כאן."
+  History Off: "היסטוריית הצפייה כבויה"
+  History Off Description: "כל עוד היא כבויה, סרטונים שצפית בהם לא נשמרים."
+  Turn On History: "הפעלת היסטוריית הצפייה"
   From Date: 'מתאריך'
   To Date: 'עד תאריך'
   Channel Filter: 'ערוץ'

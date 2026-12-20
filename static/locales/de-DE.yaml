@@ -199,7 +199,9 @@ Subscriptions:
   Never show {type} from this channel in feeds again: Nie wieder {type} von diesem Kanal in Feeds anzeigen
     # On Subscriptions Page
   Subscriptions: Abos
-  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': Deine Aboliste ist derzeit leer. Wenn du deine Abos importieren möchtest, wähle in den Einstellungen unter „Daten“ neben „Abos“ „Importieren“. Alternativ kannst du nach einem Kanal suchen und diesen abonnieren.
+  No Subscriptions: Noch keine Abos
+  No Subscriptions Description: Importiere deine Abos aus einer anderen App oder einer Sicherung, oder suche nach einem Kanal und abonniere ihn.
+  Find Channels: Kanäle finden
   This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting: Dieses Profil hat eine große Anzahl von Abos.  RSS zur Vermeidung von Geschwindigkeitsbeschränkungen erzwingen
   Load More Videos: Weitere Videos laden
   Disabled Automatic Fetching: Du hast den automatischen Abruf von Abos deaktiviert. Aktualisiere die Abos, um sie hier zu sehen.
@@ -576,6 +578,10 @@ History:
   History: Verlauf
   Watch History: Wiedergabeverlauf
   Your history list is currently empty.: Dein Verlauf ist aktuell leer.
+  Empty Description: Videos, die du ansiehst, erscheinen hier.
+  History Off: Der Wiedergabeverlauf ist aus
+  History Off Description: Solange er aus ist, werden angesehene Videos nicht gespeichert.
+  Turn On History: Wiedergabeverlauf einschalten
   Search bar placeholder: Im Verlauf suchen
   Empty Search Message: Es gibt keine Videos in deinem Verlauf, die deiner Suche entsprechen
   Case Sensitive Search: Groß- und Kleinschreibung bei der Suche beachten

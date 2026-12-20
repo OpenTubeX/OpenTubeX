@@ -251,6 +251,9 @@ Home Page:
   Hide subscribed channels: Skrij naročene kanale
   Hide subscribed channels description: Skrije videoposnetke s kanalov, na katere ste naročeni, da imajo novi kanali več prostora.
 Subscriptions:
+  No Subscriptions: "Še ni naročnin"
+  No Subscriptions Description: "Uvozite naročnine iz druge aplikacije ali varnostne kopije ali poiščite kanal in se nanj naročite."
+  Find Channels: "Poišči kanale"
   Refresh Cancel Failed: "Osveževanja ni bilo mogoče preklicati. Poskusite znova."
   Channel Errors:
     Summary: "{count} kanala ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti."
@@ -539,6 +542,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Seznami predvajanja YouTube sprejemajo samo videoposnetke YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je seznam predvajanja YouTube, ki sprejema samo videoposnetke YouTube"
 History:
+  Empty Description: "Tukaj bodo prikazani videoposnetki, ki jih gledate."
+  History Off: "Zgodovina ogledov je izklopljena"
+  History Off Description: "Dokler je izklopljena, se ogledani videoposnetki ne shranjujejo."
+  Turn On History: "Vklopi zgodovino ogledov"
   From Date: 'Od'
   To Date: 'Do'
   Channel Filter: 'Kanal'

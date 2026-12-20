@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Piilota tilatut kanavat
   Hide subscribed channels description: Piilottaa videot tilaamiltasi kanavilta, jotta uudet kanavat saavat enemmän tilaa.
 Subscriptions:
+  No Subscriptions: "Ei vielä tilauksia"
+  No Subscriptions Description: "Tuo tilauksesi toisesta sovelluksesta tai varmuuskopiosta, tai hae kanava ja tilaa se."
+  Find Channels: "Etsi kanavia"
   Refresh Cancel Failed: "Päivitystä ei voitu peruuttaa. Yritä uudelleen."
   Channel Errors:
     Summary: "1 kanavaa ei voitu päivittää. | {count} kanavaa ei voitu päivittää."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube-soittolistoihin voi tallentaa vain YouTube-videoita
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} on YouTube-soittolista, johon voi tallentaa vain YouTube-videoita"
 History:
+  Empty Description: "Katsomasi videot näkyvät tässä."
+  History Off: "Katseluhistoria on pois päältä"
+  History Off Description: "Kun se on pois päältä, katsomiasi videoita ei tallenneta."
+  Turn On History: "Ota katseluhistoria käyttöön"
   From Date: 'Alkaen'
   To Date: 'Asti'
   Channel Filter: 'Kanava'
