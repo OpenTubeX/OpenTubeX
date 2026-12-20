@@ -10158,6 +10158,29 @@ class CaptionTranslationError extends Error {
   }
 }
 
+/** @type {Set<() => void>} */
+const playerRequestFilterCancels = new Set()
+
+/**
+ * Lets the player unload without waiting for a request filter, which Shaka can't abort but waits for,
+ * such as for a translation that downloads a model. The translation goes on for the next time it's shown.
+ * @template T
+ * @param {Promise<T>} promise
+ * @returns {Promise<T>}
+ */
+function cancelledWithPlayer(promise) {
+  return new Promise((resolve, reject) => {
+    const cancel = () => reject(new CaptionTranslationError(new DOMException('The player unloaded', 'AbortError')))
+    playerRequestFilterCancels.add(cancel)
+    promise.then(resolve, reject).finally(() => playerRequestFilterCancels.delete(cancel))
+  })
+}
+
+function cancelPlayerRequestFilters() {
+  for (const cancel of playerRequestFilterCancels) cancel()
+  playerRequestFilterCancels.clear()
+}
+
 /**
  * The URLs of translated captions that were shown without translating them, as they would have needed
  * a model download that automatic translations don't start. Picking them in the menu loads them again.
@@ -10174,6 +10197,7 @@ const untranslatedCaptionUrls = new Set()
  * @returns {Promise<string>}
  */
 async function getTranslatedCaptionRequestUrl(url, captionUrl = url, automatic = !captionsChosenByUser) {
+  const selectionGeneration = captionTranslationSelectionGeneration
   try {
     const translatedUrl = await getSubtitleRequestUrl(url, store.getters, undefined, undefined, { automatic })
     untranslatedCaptionUrls.delete(captionUrl)
@@ -10181,8 +10205,10 @@ async function getTranslatedCaptionRequestUrl(url, captionUrl = url, automatic =
   } catch (error) {
     if (automatic && error instanceof TranslationDownloadNotConfirmedError) {
       untranslatedCaptionUrls.add(captionUrl)
-      // After Shaka handled the failed request
-      queueMicrotask(() => showOriginalOfUntranslatedCaptions(captionUrl))
+      // After Shaka handled the failed request, unless the user picked captions since, which load again
+      if (selectionGeneration === captionTranslationSelectionGeneration) {
+        queueMicrotask(() => showOriginalOfUntranslatedCaptions(captionUrl))
+      }
     }
     throw error
   }
@@ -10278,21 +10304,30 @@ function loadNativeTranslationWhenShown(element, captionUrl) {
   if (!textTracks) return
   const url = toNativeCaptionUrl(captionUrl)
   let loading = false
+  // Captions turned off and on again while loading, which can now be the user's pick
+  let changedWhileLoading = false
   const load = async () => {
     if (!element.isConnected) {
       textTracks.removeEventListener('change', load)
       return
     }
-    if (loading || element.track.mode === 'disabled') return
+    if (loading) {
+      changedWhileLoading = true
+      return
+    }
+    if (element.track.mode === 'disabled') return
     loading = true
+    changedWhileLoading = false
     try {
       element.src = await getTranslatedCaptionRequestUrl(url, captionUrl)
       textTracks.removeEventListener('change', load)
+      return
     } catch (error) {
       if (!(error instanceof TranslationDownloadNotConfirmedError)) console.error('Failed to translate the captions', error)
     } finally {
       loading = false
     }
+    if (changedWhileLoading) load()
   }
   textTracks.addEventListener('change', load)
   load()
@@ -12541,7 +12576,7 @@ function handleError(error, context, details) {
   // waited for a model download the user didn't want needs no message at all.
   // Matched by name, as tests run this function on its own
   if (error?.name === 'CaptionTranslationError') {
-    if (error.cause?.name !== 'TranslationDownloadNotConfirmedError') console.error(error)
+    if (error.cause?.name !== 'TranslationDownloadNotConfirmedError' && error.cause?.name !== 'AbortError') console.error(error)
     return
   }
 
@@ -13342,12 +13377,12 @@ onMounted(async () => {
   player.getNetworkingEngine().registerRequestFilter((_type, request) => {
     // Other requests, such as for segments, don't wait for a promise
     if (!process.env.IS_ELECTRON && !request.uris.some(isTranslatedCaptionUrl)) return
-    return Promise.all(request.uris.map((url) => {
+    return cancelledWithPlayer(Promise.all(request.uris.map((url) => {
       if (isTranslatedCaptionUrl(url)) {
         return getTranslatedCaptionRequestUrl(url).catch((error) => { throw new CaptionTranslationError(error) })
       }
       return process.env.IS_ELECTRON ? getSubtitleRequestUrl(url, store.getters) : url
-    })).then((uris) => { request.uris = uris })
+    }))).then((uris) => { request.uris = uris })
   })
   player.getNetworkingEngine().registerResponseFilter(youtubeHlsSegmentResponseFilter)
   player.getNetworkingEngine().registerRequestFilter(silenceSkippingRequestFilter)
@@ -14001,6 +14036,7 @@ async function unloadForFormatSwitch() {
     video.value.style.aspectRatio = `${video.value.videoWidth} / ${video.value.videoHeight}`
   }
 
+  cancelPlayerRequestFilters()
   try {
     await player.unload()
   } catch { }
@@ -14855,6 +14891,7 @@ function destroyPlayer(options = {}) {
 
 async function destroyPlayerRuntime({ preservePoster = true } = {}) {
   foregroundLoadAbortController?.abort()
+  cancelPlayerRequestFilters()
   clearSabrBackoffTimer()
   repeatStatsTracker?.destroy()
   repeatStatsLoopObserver?.disconnect()

@@ -155,6 +155,37 @@ test.describe('auto-translated captions shown by default while models download o
   })
 })
 
+test.describe('auto-translated captions shown by default while their model downloads', () => {
+  test.use({ seed: { settings: { ...SEED, autoTranslatedCaptionLocale: 'de', translationService: 'device' } } })
+
+  test('let the player open another video without waiting for the download', async ({ app, page }) => {
+    // Opens two videos
+    test.slow()
+    await mockPlayableWatchPage(app, page, { captionTranslations: true })
+    const catalogRequests = []
+    // The catalog never answers, so the translation waits until the test ends
+    await page.route('https://firefox.settings.services.mozilla.com/**', (route) => { catalogRequests.push(route) })
+    const video = await openMockedVideo(page)
+    // A caption request like Shaka's own in MediaSource playback, which the mocked video doesn't use,
+    // runs the player's request filter, which translates the captions.
+    await video.evaluate((element) => {
+      const engine = element.ui.getControls().getPlayer().getNetworkingEngine()
+      engine.request(1, {
+        uris: ['https://www.youtube.com/api/timedtext?v=jNQXAC9IVRw&lang=en&tlang=fr&fmt=srt'],
+        method: 'GET',
+        body: null,
+        headers: {},
+        allowCrossSiteCredentials: false,
+        retryParameters: { maxAttempts: 1, baseDelay: 0, backoffFactor: 1, fuzzFactor: 0, timeout: 0, stallTimeout: 0, connectionTimeout: 0 },
+      }).promise.catch(() => {})
+    })
+    await expect.poll(() => catalogRequests.length).toBeGreaterThan(0)
+
+    // Shaka waits for its request filters while unloading, which the translation is still in
+    await openMockedVideo(page, 'aqz-KE-bpKQ')
+  })
+})
+
 test.describe('remembered auto-translation into the video language', () => {
   test.use({ seed: { settings: { ...SEED, autoTranslatedCaptionLocale: 'en' } } })
 

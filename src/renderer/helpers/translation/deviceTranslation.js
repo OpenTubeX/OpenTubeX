@@ -354,6 +354,11 @@ async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) 
   downloadCheck = new Promise((resolve) => { release = resolve })
   try {
     await previous
+    // The setting can change while an earlier check runs, which can also have stored the files.
+    if (automatic && getDownloadMode() === 'manual') {
+      if (await hasStoredFiles(steps)) return []
+      throw new TranslationDownloadNotConfirmedError()
+    }
     const { engine, engineDownload, models, running } = await getMissingDownloads(steps)
     // The setting can change while the catalog loads.
     const mode = getDownloadMode()

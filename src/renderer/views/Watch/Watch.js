@@ -1933,6 +1933,8 @@ export default defineComponent({
       this.showDownloadPrompt = false
       this.onlinePlaybackChosen = false
       this.shortsNavigation.resetSwipe()
+      // Coming back to a video with the transcript still open doesn't ask for it again
+      if (videoId !== this.transcriptRequestedVideoId) this.transcriptRequestedVideoId = ''
     },
     '$store.getters.getUseDataSaverThumbnails'() {
       const short = this.currentSubscriptionShort

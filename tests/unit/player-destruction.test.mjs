@@ -65,6 +65,7 @@ function createPlayer() {
     fullWindowEnabled: ref(false),
     getDockedPanelsForNextVideo: () => [],
     clearSabrBackoffTimer() {},
+    cancelPlayerRequestFilters() {},
     applyCaptionTiming() {},
     cancelPendingVolumeUserSet() {},
     cancelSponsorBlockSkipSchedule() {},
