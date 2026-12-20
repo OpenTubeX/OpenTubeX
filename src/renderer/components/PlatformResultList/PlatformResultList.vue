@@ -49,6 +49,7 @@ import FtListPlatformChannel from '../FtListPlatformChannel/FtListPlatformChanne
 import FtListPlatformPlaylist from '../FtListPlatformPlaylist/FtListPlatformPlaylist.vue'
 
 import { useListType } from '../../composables/useListType'
+import { platformResultKey } from '../../../platforms/results'
 import { useFeedFirstScreenItemCount } from '../FtListFeedItem/feedFirstScreen'
 
 const props = defineProps({
@@ -83,11 +84,6 @@ const listType = useListType()
 const layout = computed(() => listType.value === 'list' ? 'list' : 'grid')
 const getFirstScreenItemCount = useFeedFirstScreenItemCount(() => layout.value)
 const categories = computed(() => props.results.length > 0 && props.results.every(result => result.kind === 'category'))
-// Pages can repeat an item that moved between their requests
-const keys = computed(() => props.results.map((result, index) => {
-  const value = result.kind === 'item'
-    ? result.item
-    : result.kind === 'channel' ? result.channel : result.kind === 'category' ? result.category : result.playlist
-  return `${index}:${result.kind}:${value.platform}:${value.id}`
-}))
+// Lists that don't leave out the repeats of later pages can have items twice
+const keys = computed(() => props.results.map((result, index) => `${index}:${platformResultKey(result)}`))
 </script>

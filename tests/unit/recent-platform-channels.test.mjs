@@ -37,3 +37,16 @@ test('lets channel pages expire with their first load', (t) => {
   rememberChannel('peertube', 'b', channel, { videos: page('later') }, load)
   assert.equal(title('b'), undefined)
 })
+
+test('keeps the further pages of a tab when another view of the same load saves the channel', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 })
+  const load = startChannelLoad()
+  const pages = (...titles) => ({ results: titles.map(name => ({ kind: 'item', item: { title: name } })), continuation: 'next' })
+  rememberChannel('peertube', 'c', channel, { videos: pages('1') }, load)
+  // One view loads the next page of videos, and another, restored before, then loads its clips
+  rememberChannel('peertube', 'c', channel, { videos: pages('1', '2') }, load)
+  rememberChannel('peertube', 'c', channel, { videos: pages('1'), clips: pages('clip') }, load)
+  const saved = getRecentChannel('peertube', 'c')?.pages
+  assert.equal(saved?.videos.results.length, 2)
+  assert.equal(saved?.clips.results.length, 1)
+})

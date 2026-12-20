@@ -58,10 +58,18 @@ export function getRecentChannel(platform, id) {
  */
 export function rememberChannel(platform, id, channel, pages, { order, savedAt }) {
   const key = `${platform}:${id}`
-  if (isExpired(savedAt) || Math.max(recent.get(key)?.order ?? 0, reloads.get(key)?.order ?? 0) > order) return
+  const saved = recent.get(key)
+  if (isExpired(savedAt) || Math.max(saved?.order ?? 0, reloads.get(key)?.order ?? 0) > order) return
+  // Views of the same load only add pages, so a view that is behind on a tab keeps the other view's further pages
+  const merged = { ...pages }
+  if (saved?.order === order) {
+    for (const [tab, page] of Object.entries(saved.pages)) {
+      if (page.results.length > (merged[tab]?.results.length ?? 0)) merged[tab] = page
+    }
+  }
   // Moves it to the end, as the most recent
   recent.delete(key)
-  recent.set(key, { channel, pages, order, savedAt })
+  recent.set(key, { channel, pages: merged, order, savedAt })
   if (recent.size > MAX_CHANNELS) recent.delete(/** @type {string} */ (recent.keys().next().value))
 }
 

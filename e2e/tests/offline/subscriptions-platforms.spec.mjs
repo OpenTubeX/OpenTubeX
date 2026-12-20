@@ -183,7 +183,7 @@ test.describe('Channels on other platforms', () => {
     // Switching tabs loads only the new tab, not the channel again, and keeps the loaded one
     await page.locator('[data-channel-tab="videos"]').click()
     await expect(page.locator('.ft-list-item .h3Title')).toHaveText(['Live right now', 'Streamer newest VOD', 'Streamer older VOD'])
-    expect(requests.slice(requestCount)).toEqual([{ id: CHANNEL.id }])
+    expect(requests.slice(requestCount)).toEqual([{ id: CHANNEL.id, cursor: null }])
 
     await goTo(page, 'subscriptions')
     await page.locator('[data-platforms-tab]').click()

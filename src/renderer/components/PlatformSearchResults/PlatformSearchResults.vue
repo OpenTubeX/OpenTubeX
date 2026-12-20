@@ -65,6 +65,7 @@ import PlatformRetryButton from '../PlatformRetryButton/PlatformRetryButton.vue'
 import store from '../../store/index'
 import { canPassBrowserCheck, getPlatformFetch, platformErrorAppearance } from '../../helpers/platformFetch'
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
+import { appendPlatformResults } from '../../../platforms/results'
 
 const props = defineProps({
   /** @type {import('vue').PropType<import('../../../platforms/types').Platform>} */
@@ -110,7 +111,7 @@ async function search(more) {
   try {
     const page = await props.platform.search(getPlatformFetch(props.platform.id), props.query, props.type, more ? continuation.value : null, undefined, searchOptions.value)
     if (current !== generation) return
-    results.value = more ? [...results.value, ...page.results] : page.results
+    results.value = more ? appendPlatformResults(results.value, page.results) : page.results
     continuation.value = page.continuation
   } catch (searchError) {
     if (current !== generation) return

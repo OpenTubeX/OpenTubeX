@@ -191,6 +191,7 @@ import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { formatSubscriberCount, openExternalLink } from '../../helpers/utils'
 import { useTabAvatar, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { getPlatform, getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/index'
+import { appendPlatformResults } from '../../../platforms/results'
 
 const TAB_ICONS = {
   videos: ['fas', 'video'],
@@ -334,7 +335,7 @@ async function loadPage(tab, more = false, firstPage = undefined) {
   try {
     const result = await (firstPage ?? platform.value.getChannelPage(getPlatformFetch(platform.value.id), channel.value, tab, more ? current.continuation : null))
     if (generation !== loadGeneration) return
-    current.results = more ? [...current.results, ...result.results] : result.results
+    current.results = more ? appendPlatformResults(current.results, result.results) : result.results
     current.continuation = result.continuation
     current.loaded = true
     rememberLoadedPages()
