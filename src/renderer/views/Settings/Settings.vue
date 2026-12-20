@@ -58,7 +58,7 @@
           </button>
           <span
             v-else
-            class="settingsBreadcrumbLabel"
+            class="settingsBreadcrumbLabel settingsBreadcrumbRootLabel"
           >
             <FtIcon
               class="settingsWindowIcon"

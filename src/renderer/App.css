@@ -124,6 +124,7 @@
 .app {
   /* Widens with larger Font Size settings so labels keep fitting. */
   --desktop-nav-rail-width: calc(104px * max(1, var(--font-scale, 1)));
+  --desktop-nav-expanded-width: calc(200px * max(1, var(--font-scale, 1)));
   --tab-bar-inline-padding: 4px;
   --app-safe-area-inset-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0));
   --mobile-nav-reveal-motion: var(--motion-default-effects);
@@ -504,7 +505,7 @@
   .watchSideNavOverlay :deep(.sideNav) {
     position: fixed;
     inset-inline-start: var(--safe-area-inset-inline-start);
-    inline-size: 200px;
+    inline-size: var(--desktop-nav-expanded-width);
     transform: translateX(calc(-100% - var(--safe-area-inset-inline-start)));
 
     /* Hide the closed side bar once it has slid out, so it leaves the tab order */
@@ -522,7 +523,7 @@
   }
 
   .watchSideNavOverlay :deep(.sideNav .inner) {
-    inline-size: 200px;
+    inline-size: var(--desktop-nav-expanded-width);
   }
 }
 
