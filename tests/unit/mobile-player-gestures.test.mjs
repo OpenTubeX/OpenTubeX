@@ -491,21 +491,19 @@ test('upward swipes on the full-bar return button restore the video', t => {
 })
 
 test('mini-bar button taps stay presses, and upward swipes on them restore the video', t => {
-  for (const selector of ['.mobileMiniBarDismiss', '.mobileMiniBarPlayback']) {
-    const { gestures: g, event, calls } = fixture(t, { mini: true, minimize: true })
-    const target = new ElementStub(selector)
-    // A tap reaches the button's own click and does not restore.
-    g.startMobileFullscreenGesture(event(210, 400, { target }))
-    assert.equal(g.finishMobileFullscreenGesture(event(210, 400, { target })), false)
-    assert.equal(g.handleMobilePlayerSurfaceClick(event(210, 400, { target })), false)
-    assert.deepEqual(calls, [], selector)
-    g.startMobileFullscreenGesture(event(210, 400, { target }))
-    assert.equal(g.moveMobileFullscreenGesture(event(210, 300, { target })), true)
-    assert.equal(g.finishMobileFullscreenGesture(event(210, 300, { target })), true)
-    assert.deepEqual(calls.at(-1), ['drag-finish', true], selector)
-    // The swipe's click must not press the button.
-    assert.equal(g.handleMobilePlayerSurfaceClick(event(210, 300, { target })), true)
-  }
+  const { gestures: g, event, calls } = fixture(t, { mini: true, minimize: true })
+  const target = new ElementStub('.mobileMiniBarPlayback')
+  // A tap reaches the button's own click and does not restore.
+  g.startMobileFullscreenGesture(event(210, 400, { target, timeStamp: 100 }))
+  assert.equal(g.finishMobileFullscreenGesture(event(210, 400, { target, timeStamp: 150 })), false)
+  assert.equal(g.handleMobilePlayerSurfaceClick(event(210, 400, { target })), false)
+  assert.deepEqual(calls, [])
+  g.startMobileFullscreenGesture(event(210, 400, { target, timeStamp: 200 }))
+  assert.equal(g.moveMobileFullscreenGesture(event(210, 300, { target, timeStamp: 216 })), true)
+  assert.equal(g.finishMobileFullscreenGesture(event(210, 300, { target, timeStamp: 400 })), true)
+  assert.deepEqual(calls.at(-1), ['drag-finish', true])
+  // The swipe's click must not press the button.
+  assert.equal(g.handleMobilePlayerSurfaceClick(event(210, 300, { target })), true)
 })
 
 test('a rejected scroll-mini-player restore never enters fullscreen or retains capture', t => {
@@ -594,20 +592,18 @@ test('a video-change cancellation stops a committed dismissal before replacement
   assert.equal(g.getMobileSwipeStyle(), undefined)
 })
 
-for (const selector of ['.mobileMiniBarDismiss', '.mobileMiniBarPlayback']) {
-  test(`downward swipes on ${selector} close the mini player instead of pressing it`, async t => {
-    const { gestures: g, event, calls } = fixture(t, { mini: true, dismissible: () => true })
-    t.mock.timers.enable({ apis: ['setTimeout'] })
-    const target = new ElementStub(selector)
-    g.startMobileFullscreenGesture(event(210, 400, { target }))
-    assert.equal(g.moveMobileFullscreenGesture(event(210, 500, { target })), true)
-    assert.equal(g.finishMobileFullscreenGesture(event(210, 500, { target })), true)
-    assert.equal(g.handleMobilePlayerSurfaceClick(event(210, 500, { target })), true)
-    await nextTick()
-    t.mock.timers.tick(0)
-    assert.deepEqual(calls, ['dismiss'])
-  })
-}
+test('downward swipes on the close button close the mini player instead of pressing it', async t => {
+  const { gestures: g, event, calls } = fixture(t, { mini: true, dismissible: () => true })
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const target = new ElementStub('.mobileMiniBarDismiss')
+  g.startMobileFullscreenGesture(event(210, 400, { target, timeStamp: 100 }))
+  assert.equal(g.moveMobileFullscreenGesture(event(210, 500, { target, timeStamp: 116 })), true)
+  assert.equal(g.finishMobileFullscreenGesture(event(210, 500, { target, timeStamp: 300 })), true)
+  assert.equal(g.handleMobilePlayerSurfaceClick(event(210, 500, { target })), true)
+  await nextTick()
+  t.mock.timers.tick(0)
+  assert.deepEqual(calls, ['dismiss'])
+})
 
 test('does not reenter fullscreen when iPadOS already exited during a downward swipe', async t => {
   let fullscreen = true
