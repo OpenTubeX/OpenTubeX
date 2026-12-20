@@ -267,6 +267,9 @@ Home Page:
   Hide subscribed channels: Oculta els canals subscrits
   Hide subscribed channels description: Oculta els vídeos dels canals als quals esteu subscrit, perquè els canals nous tinguin més espai.
 Subscriptions:
+  No Subscriptions: "Encara no hi ha subscripcions"
+  No Subscriptions Description: "Importeu les subscripcions des d'una altra aplicació o d'una còpia de seguretat, o cerqueu un canal i subscriviu-vos-hi."
+  Find Channels: "Cerca canals"
   Refresh Cancel Failed: "No s'ha pogut cancel·lar l'actualització. Torneu-ho a provar."
   Channel Errors:
     Summary: "No s'ha pogut actualitzar 1 canal. | No s'han pogut actualitzar {count} canals. | No s'han pogut actualitzar {count} canals."
@@ -582,6 +585,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Les llistes de reproducció de YouTube només accepten vídeos de YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} és una llista de reproducció de YouTube, que només accepta vídeos de YouTube"
 History:
+  Empty Description: "Els vídeos que mireu apareixeran aquí."
+  History Off: "L'historial de visualitzacions està desactivat"
+  History Off Description: "Mentre estigui desactivat, els vídeos que mireu no es desen."
+  Turn On History: "Activa l'historial de visualitzacions"
   From Date: 'Des de'
   To Date: 'Fins a'
   Channel Filter: 'Canal'

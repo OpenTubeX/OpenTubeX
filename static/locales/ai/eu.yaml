@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Ezkutatu harpidetutako kanalak
   Hide subscribed channels description: Harpidetuta zauden kanaletako bideoak ezkutatzen ditu, kanal berriek leku gehiago izan dezaten.
 Subscriptions:
+  No Subscriptions: "Oraindik ez dago harpidetzarik"
+  No Subscriptions Description: "Inportatu zure harpidetzak beste aplikazio batetik edo babeskopia batetik, edo bilatu kanal bat eta harpidetu."
+  Find Channels: "Bilatu kanalak"
   Refresh Cancel Failed: "Ezin izan da freskatzea bertan behera utzi. Saiatu berriro."
   Channel Errors:
     Summary: "Ezin izan da kanal 1 freskatu. | Ezin izan dira {count} kanal freskatu."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTubeko erreprodukzio-zerrendek YouTubeko bideoak soilik onartzen dituzte
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} YouTubeko erreprodukzio-zerrenda bat da, eta YouTubeko bideoak soilik onartzen ditu"
 History:
+  Empty Description: "Ikusten dituzun bideoak hemen agertuko dira."
+  History Off: "Ikusitakoen historia desaktibatuta dago"
+  History Off Description: "Desaktibatuta dagoen bitartean, ikusten dituzun bideoak ez dira gordetzen."
+  Turn On History: "Aktibatu ikusitakoen historia"
   From Date: 'Hasiera'
   To Date: 'Amaiera'
   Channel Filter: 'Kanala'

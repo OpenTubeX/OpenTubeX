@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Skjul abonnerte kanaler
   Hide subscribed channels description: Skjuler videoer fra kanaler du abonnerer på, så nye kanaler får mer plass.
 Subscriptions:
+  No Subscriptions: "Ingen abonnementer ennå"
+  No Subscriptions Description: "Importer abonnementene dine fra en annen app eller en sikkerhetskopi, eller søk etter en kanal og abonner på den."
+  Find Channels: "Finn kanaler"
   Refresh Cancel Failed: "Oppdateringen kunne ikke avbrytes. Prøv igjen."
   Channel Errors:
     Summary: "1 kanal kunne ikke oppdateres. | {count} kanaler kunne ikke oppdateres."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube-spillelister tar bare YouTube-videoer
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} er en YouTube-spilleliste, som bare tar YouTube-videoer"
 History:
+  Empty Description: "Videoer du ser på, vises her."
+  History Off: "Visningslogg er slått av"
+  History Off Description: "Videoer du ser på, lagres ikke mens den er slått av."
+  Turn On History: "Slå på visningslogg"
   From Date: 'Fra'
   To Date: 'Til'
   Channel Filter: 'Kanal'

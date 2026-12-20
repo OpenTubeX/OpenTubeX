@@ -266,6 +266,9 @@ Home Page:
   Hide subscribed channels: Kaŝi abonitajn kanalojn
   Hide subscribed channels description: Kaŝas videaĵojn de kanaloj, kiujn vi abonas, por ke novaj kanaloj ricevu pli da spaco.
 Subscriptions:
+  No Subscriptions: "Ankoraŭ neniuj abonoj"
+  No Subscriptions Description: "Importu viajn abonojn el alia aplikaĵo aŭ savkopio, aŭ serĉu kanalon kaj abonu ĝin."
+  Find Channels: "Trovi kanalojn"
   Refresh Cancel Failed: "La aktualigo ne povis esti nuligita. Reprovu."
   Channel Errors:
     Summary: "1 kanalo ne povis esti aktualigita. | {count} kanaloj ne povis esti aktualigitaj."
@@ -509,6 +512,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube-ludlistoj akceptas nur YouTube-videojn
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} estas YouTube-ludlisto, kiu akceptas nur YouTube-videojn"
 History:
+  Empty Description: "Videoj, kiujn vi spektas, aperos ĉi tie."
+  History Off: "Spekta historio estas malŝaltita"
+  History Off Description: "Dum ĝi estas malŝaltita, spektitaj videoj ne estas konservataj."
+  Turn On History: "Ŝalti spektan historion"
   From Date: De
   To Date: Ĝis
   Channel Filter: Kanalo

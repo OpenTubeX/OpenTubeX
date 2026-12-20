@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Sembunyikan saluran yang dilanggan
   Hide subscribed channels description: Menyembunyikan video dari saluran yang Anda langgani, agar saluran baru mendapat lebih banyak ruang.
 Subscriptions:
+  No Subscriptions: "Belum ada langganan"
+  No Subscriptions Description: "Impor langganan Anda dari aplikasi lain atau cadangan, atau cari saluran lalu berlangganan."
+  Find Channels: "Temukan saluran"
   Refresh Cancel Failed: "Penyegaran tidak dapat dibatalkan. Coba lagi."
   Channel Errors:
     Summary: "{count} saluran tidak dapat dimuat ulang."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Playlist YouTube hanya menerima video YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} adalah playlist YouTube, yang hanya menerima video YouTube"
 History:
+  Empty Description: "Video yang Anda tonton akan muncul di sini."
+  History Off: "Riwayat tontonan nonaktif"
+  History Off Description: "Selama nonaktif, video yang Anda tonton tidak disimpan."
+  Turn On History: "Aktifkan riwayat tontonan"
   From Date: 'Dari'
   To Date: 'Sampai'
   Channel Filter: 'Kanal'

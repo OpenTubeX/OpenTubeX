@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Skrýt odebírané kanály
   Hide subscribed channels description: Skryje videa z kanálů, které odebíráte, aby nové kanály dostaly více prostoru.
 Subscriptions:
+  No Subscriptions: "Zatím žádné odběry"
+  No Subscriptions Description: "Importujte odběry z jiné aplikace nebo zálohy, nebo vyhledejte kanál a přihlaste se k jeho odběru."
+  Find Channels: "Najít kanály"
   Refresh Cancel Failed: "Obnovení se nepodařilo zrušit. Zkuste to znovu."
   Channel Errors:
     Summary: "1 kanál se nepodařilo obnovit. | {count} kanály se nepodařilo obnovit. | {count} kanálů se nepodařilo obnovit."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Playlisty YouTube přijímají jen videa z YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je playlist YouTube, který přijímá jen videa z YouTube"
 History:
+  Empty Description: "Zde se zobrazí videa, která sledujete."
+  History Off: "Historie sledování je vypnutá"
+  History Off Description: "Dokud je vypnutá, sledovaná videa se neukládají."
+  Turn On History: "Zapnout historii sledování"
   From Date: 'Od'
   To Date: 'Do'
   Channel Filter: 'Kanál'

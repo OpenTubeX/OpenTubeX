@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Ẩn các kênh đã đăng ký
   Hide subscribed channels description: Ẩn video từ các kênh bạn đã đăng ký để các kênh mới có thêm chỗ.
 Subscriptions:
+  No Subscriptions: "Chưa có kênh đăng ký nào"
+  No Subscriptions Description: "Nhập các kênh đăng ký từ ứng dụng khác hoặc bản sao lưu, hoặc tìm kiếm một kênh và đăng ký."
+  Find Channels: "Tìm kênh"
   Refresh Cancel Failed: "Không thể hủy làm mới. Hãy thử lại."
   Channel Errors:
     Summary: "Không thể làm mới {count} kênh."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Danh sách phát YouTube chỉ nhận video YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} là danh sách phát YouTube, chỉ nhận video YouTube"
 History:
+  Empty Description: "Các video bạn xem sẽ xuất hiện ở đây."
+  History Off: "Lịch sử xem đang tắt"
+  History Off Description: "Khi đang tắt, các video bạn xem sẽ không được lưu."
+  Turn On History: "Bật lịch sử xem"
   From Date: 'Từ'
   To Date: 'Đến'
   Channel Filter: 'Kênh'

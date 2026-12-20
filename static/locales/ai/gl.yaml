@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Agochar as canles subscritas
   Hide subscribed channels description: Agocha os vídeos das canles ás que estás subscrito, para que as canles novas teñan máis espazo.
 Subscriptions:
+  No Subscriptions: "Aínda non hai subscricións"
+  No Subscriptions Description: "Importa as túas subscricións doutra aplicación ou dunha copia de seguranza, ou busca unha canle e subscríbete."
+  Find Channels: "Atopar canles"
   Refresh Cancel Failed: "Non se puido cancelar a actualización. Téntao de novo."
   Channel Errors:
     Summary: "Non se puido actualizar 1 canle. | Non se puideron actualizar {count} canles."
@@ -427,6 +430,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: As listas de reprodución de YouTube só admiten vídeos de YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} é unha lista de reprodución de YouTube, que só admite vídeos de YouTube"
 History:
+  Empty Description: "Os vídeos que vexas aparecerán aquí."
+  History Off: "O historial de reprodución está desactivado"
+  History Off Description: "Mentres estea desactivado, os vídeos que vexas non se gardan."
+  Turn On History: "Activar o historial de reprodución"
   From Date: 'Desde'
   To Date: 'Ata'
   Channel Filter: 'Canle'

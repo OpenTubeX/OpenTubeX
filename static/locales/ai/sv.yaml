@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Dölj kanaler du prenumererar på
   Hide subscribed channels description: Döljer videor från kanaler du prenumererar på, så att nya kanaler får mer utrymme.
 Subscriptions:
+  No Subscriptions: "Inga prenumerationer än"
+  No Subscriptions Description: "Importera dina prenumerationer från en annan app eller en säkerhetskopia, eller sök efter en kanal och prenumerera på den."
+  Find Channels: "Hitta kanaler"
   Refresh Cancel Failed: "Uppdateringen kunde inte avbrytas. Försök igen."
   Channel Errors:
     Summary: "1 kanal kunde inte uppdateras. | {count} kanaler kunde inte uppdateras."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube-spellistor tar bara YouTube-videor
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} är en YouTube-spellista, som bara tar YouTube-videor"
 History:
+  Empty Description: "Videor du tittar på visas här."
+  History Off: "Visningshistoriken är avstängd"
+  History Off Description: "Videor du tittar på sparas inte medan den är avstängd."
+  Turn On History: "Slå på visningshistorik"
   From Date: 'Från'
   To Date: 'Till'
   Channel Filter: 'Kanal'

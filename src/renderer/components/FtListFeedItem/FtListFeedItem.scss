@@ -145,10 +145,12 @@
   }
 }
 
+// The outline keeps the tag visible where the secondary card color matches the card
 .videoTag {
   align-items: center;
   background-color: var(--secondary-card-bg-color);
   backdrop-filter: var(--secondary-card-bg-blur, none);
+  border: 1px solid color-mix(in srgb, var(--secondary-text-color) 40%, transparent);
   border-radius: var(--shape-corner-extra-small);
   color: var(--secondary-text-color);
   block-size: 24px;

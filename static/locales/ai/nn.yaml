@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Gøym abonnerte kanalar
   Hide subscribed channels description: Gøymer videoar frå kanalar du abonnerer på, så nye kanalar får meir plass.
 Subscriptions:
+  No Subscriptions: "Ingen abonnement enno"
+  No Subscriptions Description: "Importer abonnementa dine frå ein annan app eller ein tryggingskopi, eller søk etter ein kanal og abonner på han."
+  Find Channels: "Finn kanalar"
   Refresh Cancel Failed: "Oppdateringa kunne ikkje avbrytast. Prøv igjen."
   Channel Errors:
     Summary: "1 kanal kunne ikkje oppdaterast. | {count} kanalar kunne ikkje oppdaterast."
@@ -431,6 +434,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube-spelelister tek berre YouTube-videoar
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} er ei YouTube-speleliste, som berre tek YouTube-videoar"
 History:
+  Empty Description: "Videoar du ser på, blir viste her."
+  History Off: "Visingslogg er slått av"
+  History Off Description: "Videoar du ser på, blir ikkje lagra medan han er slått av."
+  Turn On History: "Slå på visingslogg"
   From Date: 'Frå'
   To Date: 'Til'
   Channel Filter: 'Kanal'

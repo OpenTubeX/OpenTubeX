@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: إخفاء القنوات المشترك فيها
   Hide subscribed channels description: يخفي الفيديوهات من القنوات التي اشتركت فيها، لتحصل القنوات الجديدة على مساحة أكبر.
 Subscriptions:
+  No Subscriptions: "لا توجد اشتراكات بعد"
+  No Subscriptions Description: "استورد اشتراكاتك من تطبيق آخر أو من نسخة احتياطية، أو ابحث عن قناة واشترك فيها."
+  Find Channels: "البحث عن قنوات"
   Refresh Cancel Failed: "تعذّر إلغاء التحديث. حاول مرة أخرى."
   Channel Errors:
     Summary: "تعذّر تحديث {count} قناة. | تعذّر تحديث قناة واحدة. | تعذّر تحديث قناتين ({count}). | تعذّر تحديث {count} قنوات. | تعذّر تحديث {count} قناةً. | تعذّر تحديث {count} قناة."
@@ -427,6 +430,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: قوائم تشغيل YouTube تقبل فيديوهات YouTube فقط
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} قائمة تشغيل على YouTube تقبل فيديوهات YouTube فقط"
 History:
+  Empty Description: "ستظهر هنا مقاطع الفيديو التي تشاهدها."
+  History Off: "سجل المشاهدة متوقف"
+  History Off Description: "لا تُحفظ مقاطع الفيديو التي تشاهدها ما دام متوقفًا."
+  Turn On History: "تشغيل سجل المشاهدة"
   From Date: 'من'
   To Date: 'إلى'
   Channel Filter: 'القناة'

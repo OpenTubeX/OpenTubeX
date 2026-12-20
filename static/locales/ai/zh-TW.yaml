@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: 隱藏已訂閱的頻道
   Hide subscribed channels description: 隱藏你已訂閱頻道的影片，讓新頻道有更多空間。
 Subscriptions:
+  No Subscriptions: "還沒有訂閱"
+  No Subscriptions Description: "從其他應用程式或備份匯入訂閱，或搜尋頻道並訂閱。"
+  Find Channels: "尋找頻道"
   Refresh Cancel Failed: "無法取消重新整理。請再試一次。"
   Channel Errors:
     Summary: "{count} 個頻道無法重新整理。"
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube 播放清單只能儲存 YouTube 影片
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} 是 YouTube 播放清單，只能儲存 YouTube 影片"
 History:
+  Empty Description: "你觀看的影片會顯示在這裡。"
+  History Off: "觀看紀錄已關閉"
+  History Off Description: "關閉期間不會儲存你觀看的影片。"
+  Turn On History: "開啟觀看紀錄"
   From Date: '開始日期'
   To Date: '結束日期'
   Channel Filter: '頻道'

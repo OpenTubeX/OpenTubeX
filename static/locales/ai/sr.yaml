@@ -224,6 +224,9 @@ Home Page:
   Hide subscribed channels: Сакриј праћене канале
   Hide subscribed channels description: Скрива видео снимке са канала које пратите, како би нови канали добили више простора.
 Subscriptions:
+  No Subscriptions: "Још нема претплата"
+  No Subscriptions Description: "Увезите претплате из друге апликације или резервне копије или потражите канал и претплатите се на њега."
+  Find Channels: "Пронађи канале"
   Refresh Cancel Failed: "Освежавање није могло да се откаже. Покушајте поново."
   Channel Errors:
     Summary: "{count} канал није могуће освежити. | {count} канала није могуће освежити. | {count} канала није могуће освежити."
@@ -432,6 +435,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube плејлисте примају само YouTube видео снимке
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} је YouTube плејлиста, која прима само YouTube видео снимке"
 History:
+  Empty Description: "Овде ће се приказати видео снимци које гледате."
+  History Off: "Историја гледања је искључена"
+  History Off Description: "Док је искључена, видео снимци које гледате се не чувају."
+  Turn On History: "Укључи историју гледања"
   From Date: 'Од'
   To Date: 'До'
   Channel Filter: 'Канал'

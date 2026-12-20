@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Ascunde canalele la care ești abonat
   Hide subscribed channels description: Ascunde videoclipurile de pe canalele la care ești abonat, ca să rămână mai mult loc pentru canale noi.
 Subscriptions:
+  No Subscriptions: "Încă nu există abonamente"
+  No Subscriptions Description: "Importă abonamentele dintr-o altă aplicație sau dintr-o copie de rezervă ori caută un canal și abonează-te la el."
+  Find Channels: "Găsește canale"
   Refresh Cancel Failed: "Reîmprospătarea nu a putut fi anulată. Încercați din nou."
   Channel Errors:
     Summary: "1 canal nu a putut fi reîmprospătat. | {count} canale nu au putut fi reîmprospătate. | {count} de canale nu au putut fi reîmprospătate."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Listele de redare YouTube acceptă doar videoclipuri YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} este o listă de redare YouTube, care acceptă doar videoclipuri YouTube"
 History:
+  Empty Description: "Videoclipurile pe care le urmărești vor apărea aici."
+  History Off: "Istoricul vizionărilor este dezactivat"
+  History Off Description: "Cât timp este dezactivat, videoclipurile urmărite nu se salvează."
+  Turn On History: "Activează istoricul vizionărilor"
   From Date: 'De la'
   To Date: 'Până la'
   Channel Filter: 'Canal'

@@ -276,6 +276,26 @@
   display: none;
 }
 
+/* Wide windows have room to name the tools beside the search, as narrow ones
+   do on a row of their own. */
+@container settings-window (inline-size >= 1100px) {
+  .settingsHeaderTools .settingsHeaderButton {
+    inline-size: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 12px;
+    border-radius: var(--shape-corner-full);
+  }
+
+  .settingsHeaderToolLabel {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+}
+
 /* Touch taps leave :hover applied, which must not look like an enabled toggle. */
 @media (hover: hover) {
   .settingsHeaderButton:hover {

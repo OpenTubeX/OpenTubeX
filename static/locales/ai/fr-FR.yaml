@@ -195,6 +195,9 @@ Home Page:
   Hide subscribed channels: Masquer les chaînes abonnées
   Hide subscribed channels description: Masque les vidéos des chaînes auxquelles vous êtes abonné, pour laisser plus de place aux nouvelles chaînes.
 Subscriptions:
+  No Subscriptions: "Aucun abonnement pour l’instant"
+  No Subscriptions Description: "Importez vos abonnements depuis une autre application ou une sauvegarde, ou recherchez une chaîne et abonnez-vous-y."
+  Find Channels: "Trouver des chaînes"
   Refresh Cancel Failed: "L’actualisation n’a pas pu être annulée. Réessayez."
   Channel Errors:
     Summary: "{count} chaîne n’a pas pu être actualisée. | {count} chaînes n’ont pas pu être actualisées. | {count} chaînes n’ont pas pu être actualisées."
@@ -395,6 +398,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Les playlists YouTube n’acceptent que des vidéos YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} est une playlist YouTube, qui n’accepte que des vidéos YouTube"
 History:
+  Empty Description: "Les vidéos que vous regardez apparaîtront ici."
+  History Off: "L’historique de visionnage est désactivé"
+  History Off Description: "Tant qu’il est désactivé, les vidéos que vous regardez ne sont pas enregistrées."
+  Turn On History: "Activer l’historique de visionnage"
   From Date: 'Du'
   To Date: 'Au'
   Channel Filter: 'Chaîne'

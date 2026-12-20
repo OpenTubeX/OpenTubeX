@@ -211,8 +211,15 @@
           tone="neutral"
           :icon="['fas', 'users']"
           :message="emptyMessage"
-          :description="selectedPlatform !== 'youtube' ? emptyDescription : ''"
-        />
+          :description="emptyDescription"
+        >
+          <FtButton
+            v-if="showsSubscriptionImport"
+            :label="t('Settings.Data Settings.Import Subscriptions')"
+            :icon="['fas', 'import']"
+            @click="openSubscriptionImport"
+          />
+        </FtStatusMessage>
         <FtStatusMessage
           v-else-if="inactiveFor > 0 && activityFilteredChannels.length === 0"
           class="emptyState"
@@ -1081,6 +1088,9 @@ function formatPlatformNames(names, type) {
 }
 
 const emptyDescription = computed(() => {
+  if (selectedPlatform.value === 'youtube') {
+    return activeProfileSubscriptions.value.length === 0 ? t('Subscriptions.No Subscriptions Description') : ''
+  }
   if (selectedPlatform.value === 'rss') return t('Subscriptions.RSS Feeds.Description', { rssHub: 'RSSHub' })
   if (selectedPlatform.value !== 'all') {
     return t('Subscriptions.Platforms.Platform Description', { platform: selectedPlatformName.value })
@@ -1089,6 +1099,14 @@ const emptyDescription = computed(() => {
     ? t('Subscriptions.Platforms.Platform Description', { platform: formatPlatformNames(enabledPlatforms.value.map(platform => platform.name), 'conjunction') })
     : t('Subscriptions.Platforms.Description')
 })
+
+/** Imports bring YouTube channels, which the all-platforms list includes */
+const showsSubscriptionImport = computed(() => ['youtube', 'all'].includes(selectedPlatform.value) && activeProfileSubscriptions.value.length === 0)
+
+function openSubscriptionImport() {
+  store.commit('setSettingsWindowSection', { section: 'data', tab: 'data' })
+  store.dispatch('showSettingsWindow')
+}
 
 const { page: channelPage, displayedItems: displayedChannels, hasMore: hasMoreChannels, loadMore: loadMoreChannels } = useListPagination(channelList, {
   pageSize: channelsPerPage,

@@ -412,7 +412,9 @@ Subscriptions:
     # On Subscriptions Page
   Subscriptions: Subscriptions
   'This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting': This profile has a large number of subscriptions.  Forcing RSS to avoid rate limiting
-  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': Your Subscription list is currently empty. To import subscriptions, open Settings → Data and select Import next to Subscriptions. You can also search for a channel and subscribe to it.
+  No Subscriptions: No subscriptions yet
+  No Subscriptions Description: Import your subscriptions from another app or a backup, or search for a channel and subscribe to it.
+  Find Channels: Find channels
   Disabled Automatic Fetching: You have disabled automatic subscription fetching. Refresh subscriptions to see them here.
   Empty Channels: Your subscribed channels currently do not have any videos.
   Empty Posts: Your subscribed channels currently do not have any posts.
@@ -865,6 +867,10 @@ History:
   History: History
   Watch History: Watch History
   Your history list is currently empty.: Your history list is currently empty.
+  Empty Description: Videos you watch will appear here.
+  History Off: Watch history is off
+  History Off Description: Videos you watch aren't saved while it's off.
+  Turn On History: Turn on watch history
   Empty Search Message: There are no videos in your history that match your search
   Search bar placeholder: "Search in History"
   Case Sensitive Search: Case Sensitive Search

@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Απόκρυψη καναλιών συνδρομών
   Hide subscribed channels description: Αποκρύπτει βίντεο από κανάλια στα οποία είστε εγγεγραμμένοι, ώστε τα νέα κανάλια να έχουν περισσότερο χώρο.
 Subscriptions:
+  No Subscriptions: "Δεν υπάρχουν ακόμα συνδρομές"
+  No Subscriptions Description: "Εισαγάγετε τις συνδρομές σας από άλλη εφαρμογή ή από αντίγραφο ασφαλείας ή αναζητήστε ένα κανάλι και εγγραφείτε σε αυτό."
+  Find Channels: "Εύρεση καναλιών"
   Refresh Cancel Failed: "Δεν ήταν δυνατή η ακύρωση της ανανέωσης. Δοκιμάστε ξανά."
   Channel Errors:
     Summary: "Δεν ήταν δυνατή η ανανέωση 1 καναλιού. | Δεν ήταν δυνατή η ανανέωση {count} καναλιών."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Οι λίστες αναπαραγωγής του YouTube δέχονται μόνο βίντεο του YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: Η {playlistName} είναι λίστα αναπαραγωγής του YouTube και δέχεται μόνο βίντεο του YouTube
 History:
+  Empty Description: "Τα βίντεο που παρακολουθείτε θα εμφανίζονται εδώ."
+  History Off: "Το ιστορικό παρακολούθησης είναι απενεργοποιημένο"
+  History Off Description: "Όσο είναι απενεργοποιημένο, τα βίντεο που παρακολουθείτε δεν αποθηκεύονται."
+  Turn On History: "Ενεργοποίηση ιστορικού παρακολούθησης"
   From Date: 'Από'
   To Date: 'Έως'
   Channel Filter: 'Κανάλι'

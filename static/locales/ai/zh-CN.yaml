@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: 隐藏已订阅的频道
   Hide subscribed channels description: 隐藏你已订阅频道的视频，为新频道腾出更多空间。
 Subscriptions:
+  No Subscriptions: "还没有订阅"
+  No Subscriptions Description: "从其他应用或备份导入订阅，或搜索频道并订阅。"
+  Find Channels: "查找频道"
   Refresh Cancel Failed: "无法取消刷新。请重试。"
   Channel Errors:
     Summary: "{count} 个频道无法刷新。"
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube 播放列表只能保存 YouTube 视频
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} 是 YouTube 播放列表，只能保存 YouTube 视频"
 History:
+  Empty Description: "你观看的视频会显示在这里。"
+  History Off: "观看记录已关闭"
+  History Off Description: "关闭期间不会保存你观看的视频。"
+  Turn On History: "开启观看记录"
   From Date: '开始日期'
   To Date: '结束日期'
   Channel Filter: '频道'

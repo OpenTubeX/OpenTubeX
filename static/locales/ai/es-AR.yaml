@@ -238,6 +238,9 @@ Home Page:
   Hide subscribed channels: Ocultar canales suscritos
   Hide subscribed channels description: Oculta los videos de los canales a los que estás suscrito para que los canales nuevos tengan más espacio.
 Subscriptions:
+  No Subscriptions: "Todavía no hay suscripciones"
+  No Subscriptions Description: "Importá tus suscripciones desde otra app o una copia de seguridad, o buscá un canal y suscribite."
+  Find Channels: "Buscar canales"
   Refresh Cancel Failed: "No se pudo cancelar la actualización. Intentá de nuevo."
   Channel Errors:
     Summary: "No se pudo actualizar 1 canal. | No se pudieron actualizar {count} canales. | No se pudieron actualizar {count} canales."
@@ -448,6 +451,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Las listas de reproducción de YouTube solo admiten videos de YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} es una lista de reproducción de YouTube, que solo admite videos de YouTube"
 History:
+  Empty Description: "Los videos que mires van a aparecer acá."
+  History Off: "El historial de reproducción está desactivado"
+  History Off Description: "Mientras esté desactivado, los videos que mires no se guardan."
+  Turn On History: "Activar historial de reproducción"
   From Date: 'Desde'
   To Date: 'Hasta'
   Channel Filter: 'Canal'

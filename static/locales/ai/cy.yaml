@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Cuddio sianeli rydych wedi tanysgrifio iddynt
   Hide subscribed channels description: Yn cuddio fideos o sianeli rydych wedi tanysgrifio iddynt, fel bod sianeli newydd yn cael mwy o le.
 Subscriptions:
+  No Subscriptions: "Dim tanysgrifiadau eto"
+  No Subscriptions Description: "Mewnforiwch eich tanysgrifiadau o ap arall neu gopi wrth gefn, neu chwiliwch am sianel a thanysgrifio iddi."
+  Find Channels: "Dod o hyd i sianeli"
   Refresh Cancel Failed: "Nid oedd modd canslo'r adnewyddu. Rhowch gynnig arall arni."
   Channel Errors:
     Summary: "Methwyd adnewyddu {count} o sianeli. | Methwyd adnewyddu 1 sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} o sianeli."
@@ -423,6 +426,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: Dim ond fideos YouTube y mae rhestrau chwarae YouTube yn eu derbyn
   Only YouTube Videos Can Be Saved In {playlistName}: Mae {playlistName} yn rhestr chwarae YouTube, sydd ond yn derbyn fideos YouTube
 History:
+  Empty Description: "Bydd fideos rydych chi'n eu gwylio'n ymddangos yma."
+  History Off: "Mae'r hanes gwylio i ffwrdd"
+  History Off Description: "Tra bydd i ffwrdd, nid yw'r fideos rydych chi'n eu gwylio'n cael eu cadw."
+  Turn On History: "Troi'r hanes gwylio ymlaen"
   From Date: 'O'
   To Date: 'Hyd at'
   Channel Filter: 'Sianel'

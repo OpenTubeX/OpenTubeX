@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Abone olunan kanalları gizle
   Hide subscribed channels description: Abone olduğunuz kanalların videolarını gizler, böylece yeni kanallara daha fazla yer kalır.
 Subscriptions:
+  No Subscriptions: "Henüz abonelik yok"
+  No Subscriptions Description: "Aboneliklerinizi başka bir uygulamadan veya yedekten içe aktarın ya da bir kanal arayıp abone olun."
+  Find Channels: "Kanal bul"
   Refresh Cancel Failed: "Yenileme iptal edilemedi. Tekrar deneyin."
   Channel Errors:
     Summary: "1 kanal yenilenemedi. | {count} kanal yenilenemedi."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube oynatma listeleri yalnızca YouTube videolarını kabul eder
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} bir YouTube oynatma listesidir ve yalnızca YouTube videolarını kabul eder"
 History:
+  Empty Description: "İzlediğiniz videolar burada görünür."
+  History Off: "İzleme geçmişi kapalı"
+  History Off Description: "Kapalı olduğu sürece izlediğiniz videolar kaydedilmez."
+  Turn On History: "İzleme geçmişini aç"
   From Date: 'Başlangıç'
   To Date: 'Bitiş'
   Channel Filter: 'Kanal'
