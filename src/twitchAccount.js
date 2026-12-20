@@ -1,14 +1,8 @@
 // @ts-check
 import { parseChannel } from './twitchFollows.js'
-import { twitchGql, TwitchUnauthorizedError } from './twitchGql.js'
+import { TWITCH_TV_CLIENT_ID, twitchGql, TwitchUnauthorizedError } from './twitchGql.js'
 import { TWITCH_ID_PATTERN, TWITCH_STREAM_ID_PATTERN } from './twitchUrls.js'
 import { withRequestTimeout } from './sharedUtils.js'
-
-/**
- * Twitch's TV app, the client whose sign-in works with a code entered on
- * another device. Its tokens work with Twitch's GraphQL API, chat, and Helix.
- */
-export const TWITCH_TV_CLIENT_ID = 'ue6666qo983tsx6so1t0vnawi233wa'
 
 /** Chat, and reading and changing the followed channels */
 const SCOPES = 'chat:read chat:edit user:read:follows user:edit:follows'

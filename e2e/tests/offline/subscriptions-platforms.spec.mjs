@@ -77,6 +77,10 @@ async function mockTwitch(page, users) {
     const { query, variables } = route.request().postDataJSON()
     requests.push(variables)
     if (query.includes('searchFor')) {
+      // Twitch wants an integrity token for searches from its website's client
+      if (route.request().headers()['client-id'] === 'kimne78kx3ncx6brgo4mv6wki5h1ko') {
+        return route.fulfill({ json: { errors: [{ message: 'failed integrity check', path: ['searchFor'], extensions: { code: 'IntegrityCheckFailed' } }], data: { searchFor: null } } })
+      }
       const matches = Object.values(users).filter(user => user.displayName.toLowerCase().includes(variables.query.toLowerCase()))
       return route.fulfill({
         json: {

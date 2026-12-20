@@ -9,7 +9,7 @@ import {
   STREAM_FIELDS,
   VIDEO_DETAIL_FIELDS
 } from '../twitchFollows.js'
-import { twitchGqlData } from '../twitchGql.js'
+import { TWITCH_TV_CLIENT_ID, twitchGqlData } from '../twitchGql.js'
 import { getTwitchChannelUrl, parseTwitchChannelLogin, TWITCH_CATEGORY_PATTERN, TWITCH_ID_PATTERN } from '../twitchUrls.js'
 import { emptyPage, httpsUrl } from './normalize.js'
 import { getPlatformMetadata } from './routes.js'
@@ -400,6 +400,8 @@ const twitch = {
     }[type] ?? { index: 'VOD', section: 'videos', fields: `${VIDEO_FIELDS} owner { id login displayName profileImageURL(width: 70) }` }
     const data = await twitchGqlData({
       fetcher: fetch,
+      // The website's client needs an integrity token to search, the TV app's doesn't
+      clientId: TWITCH_TV_CLIENT_ID,
       query: `query($query: String!, $cursor: String) { searchFor(userQuery: $query, platform: "web", target: { index: ${index}, cursor: $cursor, limit: ${PAGE_SIZE} }) { ${section} { cursor items { ${fields} } } } }`,
       variables: { query: query.trim(), cursor: continuation },
       signal
