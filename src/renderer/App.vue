@@ -368,13 +368,6 @@ import { OPEN_MOBILE_CONTEXT_MENU_EVENT } from './helpers/buttonMenu'
 import { installIosContextMenu } from './helpers/iosContextMenu'
 import { getFullscreenLayer, onFullscreenLayerChange } from './helpers/fullscreenLayer'
 import '@fontsource-variable/geist'
-import '@fontsource-variable/google-sans'
-import '@fontsource-variable/figtree'
-import '@fontsource-variable/source-sans-3'
-import '@fontsource-variable/ibm-plex-sans'
-import '@fontsource-variable/inter'
-import '@fontsource-variable/manrope'
-import '@fontsource-variable/plus-jakarta-sans'
 import { supportsYtDlp } from './helpers/ytDlpCapabilities'
 import { isAppHidden } from './helpers/appVisibility.js'
 import { migrateLegacyCommentPins } from './helpers/commentPins'
@@ -444,6 +437,7 @@ import { getLinkTabAvatar, getLinkTabTitle, trackClickedLinks } from './helpers/
 import { translateWindowTitle } from './helpers/strings'
 import { normalizeScrollbarThumbWidth } from './constants/scrollbar'
 import { getAppFontFamily } from './helpers/appFont'
+import { ensureAppFontLoaded } from './helpers/appFontLoader'
 import { setupPhoneViewport } from './helpers/phoneViewport'
 import { createCapacitorUiScale } from './helpers/capacitorUiScale'
 import { usesCapacitorTabletLayout } from './helpers/capacitorLayout'
@@ -917,7 +911,7 @@ function scheduleIdleStartupWork() {
           if (stopped || appUnmounted) return
           cleanup = initializeGamepadNavigation({
             onBack: handleGamepadBack,
-            onNavigate: () => store.dispatch('showOutlines'),
+            onNavigate: () => { if (outlinesHidden.value) store.dispatch('showOutlines') },
             onPlayPause: handleGamepadPlayPause,
           })
         })
@@ -1533,6 +1527,7 @@ const thumbnailSize = computed(() => store.getters.getThumbnailSize)
 watch(thumbnailSize, updateThumbnailListSize)
 
 function updateAppFont() {
+  ensureAppFontLoaded(appFont.value)
   document.body.style.setProperty(
     '--app-font-family',
     getAppFontFamily(appFont.value)
@@ -1627,7 +1622,7 @@ watch(television, enabled => {
       .then(({ initializeRemoteNavigation }) => {
         if (appUnmounted || session !== remoteNavigationSession) return
         removeRemoteNavigation = initializeRemoteNavigation({
-          onNavigate: () => store.dispatch('showOutlines'),
+          onNavigate: () => { if (outlinesHidden.value) store.dispatch('showOutlines') },
         })
       })
       .catch(error => console.error('Failed to initialize remote navigation', error))

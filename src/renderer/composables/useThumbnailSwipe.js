@@ -13,7 +13,7 @@ const FEEDBACK_SELECTOR = ':scope > .thumbnailSwipeFeedback'
  * so the card renders a few times per gesture. The card and its feedback follow
  * the finger through style writes once per frame instead.
  */
-export function useThumbnailSwipe({ getAction, cancelHold, suppressClick, onCommit, getSettleDuration = () => 200 }) {
+export function useThumbnailSwipe({ getAction, isEnabled, cancelHold, suppressClick, onCommit, getSettleDuration = () => 200 }) {
   /** @type {import('vue').ShallowRef<{ direction: 'left' | 'right', action: object, ready: boolean, settling: boolean } | null>} */
   const swipe = shallowRef(null)
   let pointer = null
@@ -21,7 +21,7 @@ export function useThumbnailSwipe({ getAction, cancelHold, suppressClick, onComm
   /** The elements the current or settling swipe moves. */
   let target = null
   const swipeWrite = createFrameWrite()
-  const enabled = computed(() => !!(getAction('left') || getAction('right')))
+  const enabled = computed(() => isEnabled ? Boolean(isEnabled()) : !!(getAction('left') || getAction('right')))
 
   /** Moves the card and fades its feedback in, after Vue rendered a changed state. */
   function place(offset, progress) {

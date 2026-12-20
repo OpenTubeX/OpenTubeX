@@ -9,13 +9,49 @@ function isRendered(element) {
   return element.checkVisibility?.() ?? true
 }
 
+// The containers that hide whole lists with `content-visibility: hidden`, whose
+// rows keep their boxes. Engines without it hide them with `display: none`,
+// which leaves rows without one. Keep this in sync with TabContent and Watch.
+const HIDDEN_LIST_ANCESTOR = [
+  '.backgroundTab',
+  '.retainedPage:not(.retainedPagePreview)',
+  '.tabContent:not(.hasWatchPreview) > .browsingBehindWatch:not(.browsingSettling)',
+  '.watchHidden',
+  '.watchViewLoadingHidden',
+  '.chatViewConcealed',
+].join(', ')
+
 // Siblings in a background tab share a hidden parent container, so caching
 // parent visibility within one observer or frame pass avoids repeating
 // checkVisibility() across every row in the list.
 function createRenderedChecker() {
   const parents = new Map()
-  return element => {
+  const hiddenParents = new Map()
+  /**
+   * @param {Element} element
+   * @param {boolean} [hasBox] whether the element's IntersectionObserver
+   * entry reported a layout box
+   */
+  return (element, hasBox = false) => {
     const parent = element.parentElement
+    if (hasBox) {
+      // A row with a box shows unless one of the containers above hides it.
+      // checkVisibility() would lay out a page that changed since the last
+      // layout, such as one mounting rows while it scrolls.
+      if (!parent) return true
+      let hidden = hiddenParents.get(parent)
+      if (hidden === undefined) {
+        // A warm swipe neighbor hides its rows only where TabContent's
+        // `content-visibility` rule applies, so checkVisibility() decides.
+        if (parent.closest(HIDDEN_LIST_ANCESTOR) !== null) {
+          hidden = true
+        } else {
+          hidden = parent.closest('.pageSwipeWarm') === null ? false : null
+        }
+        hiddenParents.set(parent, hidden)
+      }
+      if (hidden !== null) return !hidden
+    }
     if (parent) {
       let parentVisible = parents.get(parent)
       if (parentVisible === undefined) {
@@ -148,12 +184,20 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
   const margin = `${WINDOWED_LIST_OVERSCAN_PX}px 0px`
   const intersection = new Intersection(entries => {
     const rendered = createRenderedChecker()
+    // Check every row before mounting or releasing any, so that no check lays
+    // out a page that an earlier row in this batch changed.
+    const toMount = []
+    const toRelease = []
     for (const entry of entries) {
       const item = items.get(entry.target)
       if (!item) continue
       // Hiding its tab leaves a row where it was. Showing the tab again
       // restores the scroll position that brings the same rows near.
-      if (!entry.isIntersecting && !rendered(entry.target)) continue
+      if (!entry.isIntersecting) {
+        const rect = entry.boundingClientRect
+        const hasBox = rect != null && (rect.width > 0 || rect.height > 0)
+        if (!rendered(entry.target, hasBox)) continue
+      }
       if (holds > 0 && !item.suspended) {
         heldItems.add(item)
         continue
@@ -161,9 +205,13 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
       item.near = entry.isIntersecting
       if (item.suspended) continue
       if (item.near) {
-        item.mount()
-        continue
+        toMount.push(item)
+      } else {
+        toRelease.push(item)
       }
+    }
+    for (const item of toMount) item.mount()
+    for (const item of toRelease) {
       // A row that resumed or a list that was refreshed while suspended can
       // still wait for its remeasure.
       if (widthRemeasures.has(item)) scheduleRemeasure(item)

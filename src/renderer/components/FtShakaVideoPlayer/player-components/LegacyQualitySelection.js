@@ -132,7 +132,7 @@ export class LegacyQualitySelection extends shaka.ui.SettingsMenu {
 
       // only move focus when the menu is actually visible, otherwise this
       // steals focus into a hidden submenu on programmatic updates
-      if (button.offsetParent !== null) {
+      if (!this.menu.classList.contains('shaka-hidden') && button.offsetParent !== null) {
         button.focus()
       }
     }

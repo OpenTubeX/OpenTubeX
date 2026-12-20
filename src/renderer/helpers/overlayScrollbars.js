@@ -178,7 +178,7 @@ function createScrollbar(axis) {
   scrollbar.append(trackHost)
 
   /** @type {Scrollbar} */
-  return { axis, scrollbar, trackHost, track, stickyGeometry: '', handle, usable: false, span: 0, handleAnimation: null }
+  return { axis, scrollbar, trackHost, track, stickyGeometry: '', handle, usable: false, span: 0, viewportPercent: '', handleAnimation: null }
 }
 
 /**
@@ -311,20 +311,24 @@ function create(element) {
    */
   function prepareUpdate(force) {
     if (!element.isConnected) return null
-    // A hidden container has nothing to scroll. It reports its size again
-    // once shown, so skip measuring it until then.
-    if (!isPage && !element.checkVisibility()) {
-      instance.measurement = ''
+    if (!isPage) {
       // A background tab keeps its layout, so its bars keep their state and
-      // hide with it. It reports the sizes that changed meanwhile once shown,
-      // but unchanged ones don't report again to show the bars.
-      if (element.closest('.backgroundTab')) return null
-      return {
-        write() {
-          for (const bar of scrollbars) {
-            bar.usable = false
-            setClass(bar.scrollbar, 'os-scrollbar-visible', false)
-            setClass(bar.scrollbar, 'os-scrollbar-unusable', true)
+      // hide with it. Skip checkVisibility() which forces a style recalc.
+      if (element.closest('.backgroundTab')) {
+        instance.measurement = ''
+        return null
+      }
+      // A hidden container has nothing to scroll. Fast-path common hidden states
+      // before falling back to checkVisibility().
+      if (element.hidden || element.classList.contains('shaka-hidden') || !element.checkVisibility()) {
+        instance.measurement = ''
+        return {
+          write() {
+            for (const bar of scrollbars) {
+              bar.usable = false
+              setClass(bar.scrollbar, 'os-scrollbar-visible', false)
+              setClass(bar.scrollbar, 'os-scrollbar-unusable', true)
+            }
           }
         }
       }
@@ -383,7 +387,11 @@ function create(element) {
           const overflow = bar.axis === 'x' ? overflowX : overflowY
           bar.usable = !CLIPPED_OVERFLOW.has(overflow) && ranges[bar.axis] > SCROLL_BOUNDARY_TOLERANCE
           const { scroll, client } = sizes[bar.axis]
-          bar.scrollbar.style.setProperty('--os-viewport-percent', String(bar.usable ? client / scroll : 1))
+          const nextPercent = (bar.usable ? client / scroll : 1).toFixed(4)
+          if (bar.viewportPercent !== nextPercent) {
+            bar.viewportPercent = nextPercent
+            bar.scrollbar.style.setProperty('--os-viewport-percent', nextPercent)
+          }
         }
         for (const bar of scrollbars) {
           setClass(bar.scrollbar, 'os-scrollbar-visible', bar.usable)
@@ -393,22 +401,32 @@ function create(element) {
         }
       },
       // Measure every usable bar before writing any animation, so restyling one
-      // cannot force another layout for the next.
-      measure() {
-        spans = scrollbars.map(bar => {
-          if (!bar.usable) return 0
-          return bar.axis === 'x'
-            ? bar.track.clientWidth - bar.handle.offsetWidth
-            : bar.track.clientHeight - bar.handle.offsetHeight
-        })
-        if (!isPage) stickyOffsets = scrollbars.map(bar => measureStickyGeometry(bar, containerStyle, rtl))
-      },
+      // cannot force another layout for the next. When ScrollTimeline is
+      // available, CSS container query units (`100cqb - 100%`) express the
+      // handle travel directly, avoiding a forced post-write layout on every
+      // page height change.
+      measure: SCROLL_LINKED && isPage
+        ? undefined
+        : () => {
+            if (!SCROLL_LINKED) {
+              spans = scrollbars.map(bar => {
+                if (!bar.usable) return 0
+                return bar.axis === 'x'
+                  ? bar.track.clientWidth - bar.handle.offsetWidth
+                  : bar.track.clientHeight - bar.handle.offsetHeight
+              })
+            }
+            if (!isPage) stickyOffsets = scrollbars.map(bar => measureStickyGeometry(bar, containerStyle, rtl))
+          },
       apply() {
         instance.ranges = ranges
+        const rtlChanged = instance.rtl !== rtl
         instance.rtl = rtl
-        scrollbars.forEach((bar, index) => {
-          bar.span = Math.max(0, spans[index])
-        })
+        if (!SCROLL_LINKED) {
+          scrollbars.forEach((bar, index) => {
+            bar.span = Math.max(0, spans[index])
+          })
+        }
         if (!isPage) {
           scrollbars.forEach((bar, index) => applyStickyGeometry(bar, stickyOffsets[index], ranges))
         }
@@ -425,12 +443,16 @@ function create(element) {
             return
           }
 
-          const span = bar.span
-          const translate = bar.axis === 'x' ? 'translateX' : 'translateY'
-          bar.handleAnimation = setScrollLinkedKeyframes(bar.handleAnimation, bar.handle, [
-            { transform: `${translate}(0px)` },
-            { transform: `${translate}(${bar.axis === 'x' && rtl ? -span : span}px)` }
-          ], getTimeline(bar.axis))
+          if (!bar.handleAnimation || (bar.axis === 'x' && rtlChanged)) {
+            const endTransform = bar.axis === 'x'
+              ? (rtl ? 'translateX(calc(-100cqi + 100%))' : 'translateX(calc(100cqi - 100%))')
+              : 'translateY(calc(100cqb - 100%))'
+            const startTransform = bar.axis === 'x' ? 'translateX(0px)' : 'translateY(0px)'
+            bar.handleAnimation = setScrollLinkedKeyframes(bar.handleAnimation, bar.handle, [
+              { transform: startTransform },
+              { transform: endTransform }
+            ], getTimeline(bar.axis))
+          }
         })
 
         instance.drag?.()
@@ -522,10 +544,12 @@ function create(element) {
       // The rest of the records can only add children to observe. A page's
       // records are many, and `closest` walks up from each of them.
       if (contentChanged) continue
-      if (record.target instanceof Element && record.target.closest('.os-scrollbar')) continue
-      // Mutations inside a nested scroll container are contained by it; any
-      // size change of the container itself is reported to the page's ResizeObserver.
-      if (isPage && record.target instanceof Element && record.target.closest(`[${VIEWPORT_ATTRIBUTE}]`)) continue
+      // Skip our own bars, background tabs (hidden via content-visibility/display),
+      // nested scroll containers (their size changes report to ResizeObserver),
+      // and windowed feed shells (whose height changes resize document.body).
+      if (record.target instanceof Element && record.target.closest(isPage
+        ? `.os-scrollbar, .backgroundTab, [${VIEWPORT_ATTRIBUTE}], [data-feed-item-key]`
+        : '.os-scrollbar')) continue
       // Setting textContent replaces text nodes, which the page leaves out.
       contentChanged = !isPage || hasElement(record.addedNodes) || hasElement(record.removedNodes)
     }
@@ -544,8 +568,8 @@ function create(element) {
   // Transforms and out-of-flow content change the scroll range without
   // resizing anything observed. Remeasure once their animations settle.
   const onAnimationEnd = (event) => {
-    if (event.target instanceof Element && event.target.closest('.os-scrollbar')) return
     if (event.propertyName !== undefined && PAINT_ONLY_PROPERTIES.has(event.propertyName)) return
+    if (event.target instanceof Element && event.target.closest(isPage ? '.os-scrollbar, .backgroundTab' : '.os-scrollbar')) return
     scheduleUpdate()
   }
   const animationEventTarget = isPage ? document : element

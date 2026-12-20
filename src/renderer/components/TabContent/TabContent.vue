@@ -687,6 +687,7 @@ onMounted(() => {
 
   if (typeof MutationObserver === 'function' && tabContentRef.value) {
     loaderObserver = new MutationObserver((records) => {
+      if (loaderAnimationFrameId !== null) return
       if (records.some(recordAffectsLoader)) scheduleLoaderUpdate()
     })
     loaderObserver.observe(tabContentRef.value, {
@@ -760,7 +761,10 @@ function recordAffectsLoader(record) {
   if (record.type === 'attributes') return true
   for (const nodes of [record.addedNodes, record.removedNodes]) {
     for (const node of nodes) {
-      if (node instanceof Element && (node.matches(TAB_LOADER_SELECTOR) || node.querySelector(TAB_LOADER_SELECTOR) != null)) {
+      if (node.nodeType === Node.ELEMENT_NODE && (
+        node.hasAttribute('data-tab-loading-indicator') ||
+        (node.firstElementChild !== null && node.querySelector(TAB_LOADER_SELECTOR) != null)
+      )) {
         return true
       }
     }

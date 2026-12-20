@@ -1,4 +1,4 @@
-import { watch } from 'vue'
+import { toRaw, watch } from 'vue'
 import store from '../store/index'
 import { usesInvidiousApi } from '../../apiBackends'
 import { getPlatformName } from '../../platforms/routes'
@@ -51,7 +51,9 @@ function findSavedChannelName(channelId) {
   if (subscribedName) return subscribedName
   // Links to handles keep them in the route until the channel page resolves them.
   if (channelId.startsWith('@')) return channelId
-  return store.getters.getHistoryCacheSorted.find(entry => entry.authorId === channelId && entry.author)?.author
+  // History saves bump the revision, so the scan doesn't track every entry.
+  store.getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
+  return toRaw(store.getters.getHistoryCacheSorted).find(entry => entry.authorId === channelId && entry.author)?.author
 }
 
 /**

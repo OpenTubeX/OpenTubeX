@@ -1689,7 +1689,7 @@ async function openSearchResult(sectionType, match) {
 
 /** Rendered and not hidden with visibility, which keeps layout space for controls that may return. */
 function isShown(element) {
-  return element.getClientRects().length > 0 && element.checkVisibility?.({ visibilityProperty: true }) !== false
+  return element.getClientRects().length > 0 && element.checkVisibility?.({ visibilityProperty: true, checkVisibilityCSS: true }) !== false
 }
 
 function getSearchTargetText(element) {

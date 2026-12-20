@@ -859,7 +859,9 @@ const localDownloadId = computed(() => supportsYtDlp && enableDownloads.value
   ? store.getters.getLocalPlaybackDownloadIds.get(id.value)
   : undefined)
 
-const cardDownload = computed(() => cardDownloadId(store.getters.getYtDlpDownloads, id.value, props.downloadId, localDownloadId.value))
+const cardDownload = computed(() => props.downloadId
+  ? cardDownloadId(store.getters.getYtDlpDownloads, id.value, props.downloadId, localDownloadId.value)
+  : (localDownloadId.value !== undefined ? String(localDownloadId.value) : props.downloadId))
 // iOS plays downloads natively from the card click instead of on the watch page.
 const linkDownloadId = computed(() => process.env.IS_IOS ? props.downloadId : cardDownload.value)
 
@@ -1863,6 +1865,10 @@ const {
   finishSwipe: finishThumbnailSwipe, abortSwipe: abortThumbnailSwipe, cancelSwipe: cancelThumbnailSwipe,
 } = useThumbnailSwipe({
   getAction: getThumbnailSwipeAction,
+  // Check only whether a swipe shortcut is configured; resolving the full
+  // context menu on every card mount slows down large lists and scrolling.
+  isEnabled: () => store.getters.getThumbnailLeftSwipeAction !== 'disabled' ||
+    store.getters.getThumbnailRightSwipeAction !== 'disabled',
   cancelHold: cancelMenuHold,
   suppressClick: suppressMenuHoldClick,
   getSettleDuration: () => isReducedMotionEnabled() ? 0 : 200 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed),
