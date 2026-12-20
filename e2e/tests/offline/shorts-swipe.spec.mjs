@@ -213,6 +213,20 @@ for (const cancel of [false, true]) {
   })
 }
 
+test('tapping a Short on a phone pauses and resumes it', async ({ app, page }) => {
+  const { watch, touch, cdp } = await openShorts({ app, page }, 1, true)
+  const video = page.locator('.ftVideoPlayer.shortsPlayer video')
+  await touch('touchStart')
+  await touch('touchEnd')
+  await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
+  await touch('touchStart')
+  await touch('touchEnd')
+  await expect.poll(() => video.evaluate(element => element.paused)).toBe(true)
+  await expect(page).toHaveURL(new RegExp(`/watch/${current}`))
+  await watch.dispose()
+  await cdp.detach()
+})
+
 test('Shorts controls keep touch and keyboard actions after a cancelled swipe', async ({ app, page }) => {
   const { watch, touch, cdp } = await openShorts({ app, page })
   const player = page.locator('.ftVideoPlayer.shortsPlayer')
