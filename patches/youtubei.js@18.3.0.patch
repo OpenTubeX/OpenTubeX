@@ -1208,6 +1208,19 @@ index e2d7e16e7f718f2547cbfa280fa20128d6e7d7eb..eac5d2902ecd0eaa24cd84b74701a8fc
              this.emit('chat-update', action);
          }
      }
+diff --git a/dist/src/parser/youtube/Search.js b/dist/src/parser/youtube/Search.js
+index 3795357cf1551550cf036d8fe8521334e01f8de2..2db2fc29e9ff11607a0ba661e63e7072e8fdc872 100644
+--- a/dist/src/parser/youtube/Search.js
++++ b/dist/src/parser/youtube/Search.js
+@@ -24,7 +24,7 @@ export default class Search extends Feed {
+         if (!contents)
+             throw new InnertubeError('No contents found in search response');
+         if (this.page.on_response_received_commands && !this.page.header) {
+-            const headerSlot = this.page.on_response_received_commands.as(ReloadContinuationItemsCommand).find((command) => command.is(ReloadContinuationItemsCommand) && command.slot === 'RELOAD_CONTINUATION_SLOT_HEADER');
++            const headerSlot = this.page.on_response_received_commands.find((command) => command.is(ReloadContinuationItemsCommand) && command.slot === 'RELOAD_CONTINUATION_SLOT_HEADER');
+             this.header = headerSlot?.contents?.firstOfType(SearchHeader);
+         }
+         else {
 diff --git a/dist/src/utils/ProtoUtils.js b/dist/src/utils/ProtoUtils.js
 index 00a367bb12437a8c2b3c0047fe6298960e96a36b..3f4771abb5112856fd77b04bfdb41587ae42e140 100644
 --- a/dist/src/utils/ProtoUtils.js
