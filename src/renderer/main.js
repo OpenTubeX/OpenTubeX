@@ -19,6 +19,7 @@ import { initializeAppScrollbars, overlayScrollbarsDirective } from './helpers/o
 import { whenStartupSplashHidden } from './helpers/startupSplash'
 import { observeAndroidNetworkMetered } from './helpers/androidUi'
 import './helpers/reducedTransparency'
+import './helpers/iosBoldText'
 import { setNetworkMetered } from './helpers/player/meteredNetworkQuality'
 import { androidBackgroundRendererReason, isAndroidBackgroundRenderer } from './helpers/androidBackgroundSync'
 // import the styles

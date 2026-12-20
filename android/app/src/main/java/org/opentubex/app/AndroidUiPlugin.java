@@ -65,6 +65,12 @@ public class AndroidUiPlugin extends Plugin {
         // know before its scripts run. Plugins load before the bridge loads the
         // page, and the bridge adds the script to its own, which every WebView runs first.
         if (Television.isTelevision(getContext())) getBridge().injectScriptBeforeLoad("android-television.js");
+        // WebView ignores the Bold Text setting, so the page applies it itself. Changing it
+        // recreates the activity (it is not in configChanges), which loads the page again.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            && getContext().getResources().getConfiguration().fontWeightAdjustment > 0) {
+            getBridge().injectScriptBeforeLoad("android-bold-text.js");
+        }
 
         // Capability updates repeat for signal changes, so only report metered changes.
         networkMeteredCallback = new ConnectivityManager.NetworkCallback() {

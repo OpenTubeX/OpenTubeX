@@ -8,6 +8,7 @@ const RelativeImportMetaUrlPlugin = require('./RelativeImportMetaUrlPlugin')
 const getMinimizers = require('./minimizers')
 const getPersistentCache = require('./persistentCache')
 const postcssFontScale = require('./postcssFontScale')
+const postcssFontWeight = require('./postcssFontWeight')
 const postcssInputModality = require('./postcssInputModality')
 const getBuildCommit = require('./buildCommit')
 const {
@@ -22,7 +23,7 @@ const postcssLoader = {
   options: {
     postcssOptions: {
       // The CSS minimizer adds the vendor prefixes the targets need
-      plugins: [postcssFontScale, postcssInputModality]
+      plugins: [postcssFontScale, postcssFontWeight, postcssInputModality]
     }
   }
 }

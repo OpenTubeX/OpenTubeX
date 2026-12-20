@@ -181,6 +181,10 @@ body {
   min-block-size: 100vb;
   font-family: var(--app-font-family);
   font-size: 16px;
+
+  /* Written out, like the browser's own weights below, so that the Bold Text
+     adjustment (see postcssFontWeight.js) reaches them. */
+  font-weight: normal;
   color: var(--primary-text-color);
   background-color: var(--bg-color);
 
@@ -240,6 +244,14 @@ body {
   /* On the root, so the page's scroll-padding can reserve the tab bars' height. */
   --scrollbar-thumb-width: 6px;
   --scrollbar-track-width: calc(var(--scrollbar-thumb-width) + 4px);
+}
+
+:where(h1, h2, h3, h4, h5, h6, th, optgroup) {
+  font-weight: bold;
+}
+
+:where(button, input, select, textarea) {
+  font-weight: normal;
 }
 
 /* Color defaults that themes override or derive from. Theme previews

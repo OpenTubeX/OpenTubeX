@@ -21,6 +21,9 @@
     // Storage can be unavailable or corrupt; keep the default splash.
   }
   const root = document.documentElement
+  // Android's Bold Text setting adds 300 to every font weight of native text.
+  // postcssFontWeight.js adds this to the page's font weights.
+  if (globalThis.opentubexBoldText === true) root.style.setProperty('--font-weight-adjustment', '300')
   // Electron's main process reads the background from the saved settings.
   // Mobile has only the renderer's cache.
   if (!window.ftElectron) {
