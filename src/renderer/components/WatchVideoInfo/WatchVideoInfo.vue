@@ -20,6 +20,7 @@
               :aria-label="deArrowToggleTitle"
               :aria-pressed="showingOriginalTitle"
               @click="emit('toggle-original-title')"
+              @keydown.space.stop
             >
               <FtDeArrowLogo class="deArrowToggleIcon" />
             </button>

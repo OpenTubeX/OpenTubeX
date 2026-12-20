@@ -312,6 +312,7 @@
             class="optionsButton deArrowToggleButton"
             :class="{ alwaysVisible: deArrowTogglePinned || showDeArrowBadge, showingOriginal: deArrowTogglePinned }"
             @click="toggleDeArrow"
+            @keydown.space.stop
           >
             <FtDeArrowLogo class="deArrowToggleIcon" />
           </button>
@@ -1984,7 +1985,7 @@ function handleOptionsClick(option) {
       openInternalPath({
         path: `/watch/${id.value}`,
         query: watchPageLinkQuery.value,
-        title: title.value,
+        title: watchTabTitle.value,
         thumbnail: toastThumbnail.value,
         avatar: getTabAvatar(),
         doCreateNewTab: option !== 'openNewWindow',
@@ -1997,7 +1998,7 @@ function handleOptionsClick(option) {
       openInternalPath({
         path: `/watch/${id.value}`,
         query: watchPageLinkQuery.value,
-        title: title.value,
+        title: watchTabTitle.value,
         avatar: getTabAvatar(),
         doCreateNewTab: true,
         incognito: true,
@@ -2378,11 +2379,13 @@ const watchPageLinkQuery = computed(() => {
   return { ...query, ...props.data.route?.query }
 })
 
+// The title the watch page shows, which follows DeArrow even after this card's toggle
+const watchTabTitle = computed(() => (useDeArrowTitles.value && deArrowCache.value?.title) || title.value)
+
 const watchVideoRouterLink = computed(() => ({
   path: `/watch/${id.value}`,
   query: watchPageLinkQuery.value,
-  // The title the watch page shows, which follows DeArrow even after this card's toggle
-  state: { tabTitle: (useDeArrowTitles.value && deArrowCache.value?.title) || title.value },
+  state: { tabTitle: watchTabTitle.value },
 }))
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -2470,7 +2473,7 @@ async function handleWatchPageLinkClick(event) {
     openInternalPath({
       path: `/watch/${id.value}`,
       query: watchPageLinkQuery.value,
-      title: title.value,
+      title: watchTabTitle.value,
       avatar: getTabAvatar(),
       doCreateNewTab: true
     })
@@ -2484,7 +2487,7 @@ async function handleWatchPageLinkClick(event) {
       await openInternalPath({
         path: `/watch/${id.value}`,
         query: watchPageLinkQuery.value,
-        title: title.value,
+        title: watchTabTitle.value,
         avatar: getTabAvatar(),
         doCreateNewWindow: event.shiftKey,
         doCreateNewTab: !event.shiftKey,
