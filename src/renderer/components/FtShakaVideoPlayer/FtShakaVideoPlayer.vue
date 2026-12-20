@@ -4024,12 +4024,6 @@ const showPlaybackRateAdjustedTimestamp = computed(() => {
   return store.getters.getShowPlaybackRateAdjustedTimestamp
 })
 
-watch(() => store.getters.getEnableDoubleTapSeek, (enabled) => {
-  configurePlayerControls(() => ui.configure({
-    seekOnTaps: hasTouchScreen() && enabled
-  }))
-})
-
 watch(defaultSkipInterval, (newValue) => {
   configurePlayerControls(() => ui.configure({
     tapSeekDistance: newValue
@@ -5666,7 +5660,7 @@ const uiConfig = computed(() => {
     // Side double taps on touch screens. In the phone apps,
     // useMobileFullscreenGestures.js handles the taps and reuses Shaka's
     // seek indicators.
-    seekOnTaps: hasTouchScreen() && store.getters.getEnableDoubleTapSeek,
+    seekOnTaps: store.getters.getEnableDoubleTapSeek && hasTouchScreen(),
 
     // only set this to label when we actually have labels, so that the warning doesn't show up
     // about it being set to labels, but that the audio tracks don't have labels
