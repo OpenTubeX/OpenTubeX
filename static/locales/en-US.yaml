@@ -1068,6 +1068,7 @@ Settings:
       Font Size: text size, bigger text, smaller text
       UI Scale: zoom, size, bigger, smaller
       TV Layout: television, remote control, couch
+      TV Screen Margin: "overscan, edges, border, cut off, gap, safe area"
     Parental Control Settings:
       Show Family Friendly Only: kids, children, family, child safety
     General Settings:
@@ -1458,6 +1459,7 @@ Settings:
     Show New Tab Button Next to Tabs: "Show new tab button next to tabs"
     Use Custom Title Bar: "Use custom title bar"
     TV Layout: TV layout
+    TV Screen Margin: "Screen margin"
     Tab Width: "Tab width"
     Vertical Tab Height: "Vertical tab height"
     Tab Layout:
@@ -4404,6 +4406,7 @@ Tooltips:
     Switch Tabs on Mouse Release: "Clicking a tab switches to it when you release the mouse button instead of when you press it, so dragging a tab to move it doesn't switch to it."
     Use Custom Title Bar: Replaces the system title bar with the tab bar, or with the top navigation when tabs are not at the top, to save vertical space. The window controls appear in the corner of that bar.
     TV Layout: Shows large rows of videos that a remote moves through, opens pages from a rail at the side, and plays videos on the whole screen. Android TV and Google TV start with it on.
+    TV Screen Margin: "Keeps the interface away from the edges of the screen, which many TVs cut off. Turn it off if your TV shows the whole picture."
     Use Grid Player Menu: Arranges the video player's settings menu as a grid of tiles instead of a list of rows.
     UI Density: Changes the spacing in lists, menus, the side bar, and Settings.
     Modal Backdrop: Sets how the app looks behind dialogs and menus. Blurring it can be slow on less powerful devices.

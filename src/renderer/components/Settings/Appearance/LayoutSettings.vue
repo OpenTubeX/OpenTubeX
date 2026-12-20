@@ -26,6 +26,13 @@
         :tooltip="t('Tooltips.Theme Settings.TV Layout')"
         :icon="['fas', 'tv']"
       />
+      <FtSettingSwitchRow
+        v-if="IS_ANDROID && television"
+        setting="tvScreenMargin"
+        :title="t('Settings.Theme Settings.TV Screen Margin')"
+        :description="t('Tooltips.Theme Settings.TV Screen Margin')"
+        :icon="['fas', 'fullscreen']"
+      />
       <FtSettingsRow
         v-if="usingElectron"
         :title="$t('Settings.Theme Settings.Use Custom Title Bar')"
@@ -266,10 +273,13 @@ import { UI_SCALE } from '../../../../constants.js'
 const { t } = useI18n()
 
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
+const IS_ANDROID = !!process.env.IS_ANDROID
 /** @type {boolean} */
 const usingElectron = process.env.IS_ELECTRON
 const CAPACITOR_LAYOUT_MODE_VALUES = ['auto', 'phone', 'tablet']
 const capacitorLayoutMode = computed(() => store.getters.getCapacitorLayoutMode)
+// The TV margin is part of the Android app only (androidTelevision.css).
+const television = computed(() => store.getters.getTelevision)
 const capacitorLayoutModeNames = computed(() => [
   t('Settings.General Settings.Mobile Layout.Automatic'),
   t('Settings.General Settings.Mobile Layout.Phone'),

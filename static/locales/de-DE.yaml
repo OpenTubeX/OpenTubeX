@@ -1224,6 +1224,7 @@ Settings:
     Show New Tab Button Next to Tabs: Schaltfläche „Neuer Tab“ neben den Tabs anzeigen
     Use Custom Title Bar: Eigene Titelleiste verwenden
     TV Layout: TV-Layout
+    TV Screen Margin: "Bildschirmrand"
     Tab Width: Tab-Breite
     Vertical Tab Height: Vertikale Tab-Höhe
     Tab Layout:
@@ -2728,6 +2729,7 @@ Settings:
       Font Size: "textgröße, schrift größer, schrift kleiner"
       UI Scale: "zoom, größe, größer, kleiner"
       TV Layout: "fernseher, fernbedienung, sofa"
+      TV Screen Margin: "overscan, ränder, rahmen, abgeschnitten, lücke, sicherer bereich"
     Parental Control Settings:
       Show Family Friendly Only: "kinder, kindersicherung, familie, jugendschutz"
     General Settings:
@@ -3993,6 +3995,7 @@ Tooltips:
     Switch Tabs on Mouse Release: "Ein Klick auf einen Tab wechselt erst beim Loslassen der Maustaste statt schon beim Drücken zu ihm, sodass das Verschieben eines Tabs nicht zu ihm wechselt."
     Use Custom Title Bar: Ersetzt die Titelleiste des Systems durch die Tableiste oder, wenn die Tabs nicht oben sind, durch die obere Navigation, um vertikalen Platz zu sparen. Die Fenstersteuerung erscheint in der Ecke dieser Leiste.
     TV Layout: Zeigt große Videoreihen, durch die man sich mit der Fernbedienung bewegt, öffnet Seiten über eine Leiste am Rand und spielt Videos auf dem ganzen Bildschirm ab. Android TV und Google TV starten damit.
+    TV Screen Margin: "Hält die Oberfläche von den Rändern des Bildschirms fern, die viele Fernseher abschneiden. Schalte das aus, wenn dein Fernseher das ganze Bild zeigt."
     Use Grid Player Menu: Ordnet das Einstellungsmenü des Videoplayers als Kachelraster statt als Liste an.
     UI Density: Ändert die Abstände in Listen, Menüs, der Seitenleiste und den Einstellungen.
     Modal Backdrop: Legt fest, wie die App hinter Dialogen und Menüs aussieht. Das Weichzeichnen kann auf leistungsschwächeren Geräten langsam sein.

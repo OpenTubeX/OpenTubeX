@@ -986,6 +986,7 @@ Settings:
     Engine Limit: Dodate lahko največ {count} iskalnikov po meri.
   Theme Settings:
     TV Layout: Postavitev za TV
+    TV Screen Margin: "Rob zaslona"
     Toggle Playback With Tab Icon: Predvajaj in začasno ustavi z ikono zavihka
     Switch Tabs on Mouse Release: "Preklapljaj zavihke ob sprostitvi miškinega gumba"
     Show New Tab Button Next to Tabs: Prikaži gumb za nov zavihek ob zavihkih
@@ -2442,6 +2443,7 @@ Settings:
       Font Size: "velikost besedila, večje besedilo, manjše besedilo, pisava"
       UI Scale: "povečava, zoom, velikost, večje, manjše"
       TV Layout: "televizija, televizor, daljinec, kavč"
+      TV Screen Margin: "overscan, robovi, okvir, odrezano, praznina"
     Parental Control Settings:
       Show Family Friendly Only: "otroci, družina, varnost otrok, starševski nadzor"
     General Settings:
@@ -3644,6 +3646,7 @@ Tooltips:
     Notify About Inactive Channels: "Obvesti vas, ko naročeni kanali in viri tako dolgo ne objavijo ničesar. Stran Kanali jih lahko razvrsti po zadnjem nalaganju."
   Theme Settings:
     TV Layout: Prikazuje velike vrste videoposnetkov, po katerih se premikate z daljinskim upravljalnikom, odpira strani iz stranske vrstice in predvaja videoposnetke na celotnem zaslonu. Android TV in Google TV začneta z vklopljeno možnostjo.
+    TV Screen Margin: "Drži vmesnik stran od robov zaslona, ki jih mnogi televizorji odrežejo. Izklopite, če vaš televizor prikazuje celotno sliko."
     Toggle Playback With Tab Icon: Klik ikone zavihka s predvajanim ali začasno ustavljenim videoposnetkom ga začasno ustavi ali nadaljuje, ne da bi preklopili na ta zavihek.
     Switch Tabs on Mouse Release: "Klik na zavihek preklopi nanj, ko sprostite miškin gumb, in ne, ko ga pritisnete, zato vlečenje zavihka za premikanje ne preklopi nanj."
     Only Show Important Notifications: Skrije obvestila v aplikaciji, ki le potrdijo dejanje ali sporočijo stanje, vključno s tistimi, ki ponujajo Razveljavi. Napake, opozorila, opomniki, ki ste jih nastavili, in obvestila, ki zahtevajo odločitev, na primer pozivi k posodobitvi, se še vedno prikažejo. Napredek opravil v ozadju, na primer osveževanja naročnin, je namesto v obvestilu prikazan v splošni vrstici napredka. Sistemska obvestila niso prizadeta.

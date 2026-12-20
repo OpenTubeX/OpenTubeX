@@ -839,6 +839,7 @@ Settings:
     Engine Limit: You can add up to {count} custom search engines.
   Theme Settings:
     TV Layout: TV layout
+    TV Screen Margin: "Screen margin"
     Toggle Playback With Tab Icon: "Play and pause with the tab icon"
     Switch Tabs on Mouse Release: "Switch tabs when the mouse button is released"
     Show New Tab Button Next to Tabs: "Show new tab button next to tabs"
@@ -2044,6 +2045,8 @@ Settings:
       Color Palette: "segment colours, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
     Distraction Free Settings:
       Hide Playlist Actions: "add to playlist, quick bookmark, bookmark, save, favourites, favorites"
+    Theme Settings:
+      TV Screen Margin: "overscan, edges, border, cut off, gap, safe area"
   Turn On Above: Turn on "{setting}" above to change this.
 Tutorial:
   Skip: Skip
@@ -3004,6 +3007,7 @@ Tooltips:
     Notify About Inactive Channels: "Notifies you when subscribed channels and feeds publish nothing for this long. The Channels page can sort them by last upload."
   Theme Settings:
     TV Layout: Shows large rows of videos that a remote moves through, opens pages from a rail at the side, and plays videos on the whole screen. Android TV and Google TV start with it on.
+    TV Screen Margin: "Keeps the interface away from the edges of the screen, which many TVs cut off. Turn it off if your TV shows the whole picture."
     Toggle Playback With Tab Icon: Clicking the icon of a tab with a playing or paused video pauses or resumes it without switching to that tab.
     Switch Tabs on Mouse Release: "Clicking a tab switches to it when you release the mouse button instead of when you press it, so dragging a tab to move it doesn't switch to it."
     Only Show Important Notifications: Hides in-app notifications that only confirm an action or report a status, including ones that offer Undo. Errors, warnings, reminders you set up, and notifications that ask for a decision, such as update prompts, still appear. Background progress, such as subscription refreshes, shows in the global progress bar instead of a notification. System notifications are not affected.

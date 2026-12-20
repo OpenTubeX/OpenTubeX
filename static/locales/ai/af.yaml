@@ -1073,6 +1073,7 @@ Settings:
     Engine Limit: U kan tot {count} pasgemaakte soekenjins byvoeg.
   Theme Settings:
     TV Layout: TV-uitleg
+    TV Screen Margin: "Skermkantlyn"
     Toggle Playback With Tab Icon: Speel en pouseer met die oortjie-ikoon
     Switch Tabs on Mouse Release: "Wissel oortjies wanneer die muisknoppie gelos word"
     Show New Tab Button Next to Tabs: Wys die Nuwe-oortjie-knoppie langs die oortjies
@@ -2385,6 +2386,7 @@ Settings:
       Font Size: "teksgrootte, groter teks, kleiner teks, lettertipe"
       UI Scale: "zoem, grootte, groter, kleiner, vergroot"
       TV Layout: "televisie, TV, afstandbeheer, rusbank"
+      TV Screen Margin: "overscan, rande, kantlyn, afgesny, gaping"
     Parental Control Settings:
       Show Family Friendly Only: "kinders, kleuters, gesin, kinderveiligheid"
     General Settings:
@@ -3434,6 +3436,7 @@ Tooltips:
     Notify About Inactive Channels: "Stel u in kennis wanneer ingetekende kanale en voere so lank niks publiseer nie. Die Kanale-blad kan hulle volgens laaste oplaai sorteer."
   Theme Settings:
     TV Layout: Wys groot rye video's waardeur 'n afstandbeheer beweeg, maak bladsye oop vanaf 'n balk aan die kant en speel video's op die hele skerm. Android TV en Google TV begin met dit aan.
+    TV Screen Margin: "Hou die koppelvlak weg van die rande van die skerm, wat baie TV's afsny. Skakel dit af as jou TV die hele beeld wys."
     Toggle Playback With Tab Icon: Om op die ikoon van ’n oortjie met ’n video wat speel of gepouseer is te klik, pouseer of hervat dit sonder om na daardie oortjie oor te skakel.
     Switch Tabs on Mouse Release: "As jy op 'n oortjie klik, wissel dit daarheen wanneer jy die muisknoppie los in plaas van wanneer jy dit druk, sodat die sleep van 'n oortjie om dit te skuif nie daarheen wissel nie."
     Only Show Important Notifications: Versteek kennisgewings in die app wat slegs 'n aksie bevestig of 'n status meld, insluitend dié wat Ontdoen bied. Foute, waarskuwings, herinneringe wat jy opgestel het en kennisgewings wat vir 'n besluit vra, soos bywerkingsversoeke, verskyn steeds. Agtergrondvordering, soos die verfris van intekeninge, word in die globale vorderingsbalk gewys in plaas van as 'n kennisgewing. Stelselkennisgewings word nie geraak nie.

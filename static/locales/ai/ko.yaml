@@ -964,6 +964,7 @@ Settings:
     Engine Limit: 사용자 지정 검색 엔진은 최대 {count}개까지 추가할 수 있습니다.
   Theme Settings:
     TV Layout: TV 레이아웃
+    TV Screen Margin: "화면 여백"
     Toggle Playback With Tab Icon: 탭 아이콘으로 재생 및 일시정지
     Switch Tabs on Mouse Release: "마우스 버튼을 놓을 때 탭 전환"
     Show New Tab Button Next to Tabs: 새 탭 버튼을 탭 옆에 표시
@@ -2377,6 +2378,7 @@ Settings:
       Font Size: "글자 크기, 글씨 크게, 글씨 작게, 폰트"
       UI Scale: "확대, 축소, 크기, 배율, 줌"
       TV Layout: "TV, 텔레비전, 리모컨, 소파"
+      TV Screen Margin: "오버스캔, 가장자리, 테두리, 잘림, 빈 공간"
     Parental Control Settings:
       Show Family Friendly Only: "어린이, 아이, 가족, 자녀 보호, 유해 콘텐츠 차단"
     General Settings:
@@ -3523,6 +3525,7 @@ Tooltips:
     Notify About Inactive Channels: "구독한 채널과 피드가 이 기간 동안 아무것도 게시하지 않으면 알려 줍니다. 채널 페이지에서 마지막 업로드순으로 정렬할 수 있습니다."
   Theme Settings:
     TV Layout: 리모컨으로 이동하는 큰 동영상 행을 보여 주고, 옆의 레일에서 페이지를 열며, 동영상을 전체 화면으로 재생합니다. Android TV와 Google TV에서는 처음부터 켜져 있습니다.
+    TV Screen Margin: "많은 TV에서 잘리는 화면 가장자리에서 인터페이스를 떨어뜨려 표시합니다. TV에 화면 전체가 표시된다면 끄세요."
     Toggle Playback With Tab Icon: 재생 중이거나 일시정지된 동영상이 있는 탭의 아이콘을 클릭하면 해당 탭으로 전환하지 않고 일시정지하거나 다시 재생합니다.
     Switch Tabs on Mouse Release: "탭을 클릭하면 마우스 버튼을 누를 때가 아니라 놓을 때 해당 탭으로 전환되므로, 탭을 끌어서 옮겨도 그 탭으로 전환되지 않습니다."
     Only Show Important Notifications: 작업을 확인하거나 상태만 알려 주는 앱 내 알림을 숨기며, 실행취소를 제공하는 알림도 여기에 포함됩니다. 오류, 경고, 직접 설정한 알림, 그리고 업데이트 안내처럼 결정을 요청하는 알림은 계속 표시됩니다. 구독 새로 고침과 같은 백그라운드 작업의 진행 상황은 알림 대신 전역 진행 표시줄에 표시됩니다. 시스템 알림에는 영향을 주지 않습니다.

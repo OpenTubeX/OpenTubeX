@@ -819,6 +819,7 @@ Settings:
     Engine Limit: Pode adicionar até {count} motores de pesquisa personalizados.
   Theme Settings:
     TV Layout: Esquema para TV
+    TV Screen Margin: "Margem do ecrã"
     Toggle Playback With Tab Icon: Reproduzir e pausar com o ícone do separador
     Switch Tabs on Mouse Release: "Mudar de separador ao largar o botão do rato"
     Show New Tab Button Next to Tabs: Mostrar o botão de novo separador junto aos separadores
@@ -2100,6 +2101,7 @@ Settings:
       Font Size: "tamanho do texto, texto maior, texto menor, letra"
       UI Scale: "zoom, tamanho, maior, menor, ampliar"
       TV Layout: "televisão, TV, comando, sofá"
+      TV Screen Margin: "overscan, margens, limite, cortado, espaço vazio"
     Parental Control Settings:
       Show Family Friendly Only: "crianças, miúdos, família, controlo parental, segurança infantil"
     General Settings:
@@ -3129,6 +3131,7 @@ Tooltips:
     Notify About Inactive Channels: "Avisa-o quando os canais subscritos e os feeds não publicam nada durante este tempo. A página Canais pode ordená-los por último carregamento."
   Theme Settings:
     TV Layout: Mostra filas grandes de vídeos que percorre com o comando, abre páginas a partir de uma barra lateral e reproduz os vídeos em ecrã inteiro. Android TV e Google TV começam com esta opção ativada.
+    TV Screen Margin: "Mantém a interface afastada das margens do ecrã, que muitos televisores cortam. Desative se o seu televisor mostra a imagem completa."
     Toggle Playback With Tab Icon: Clicar no ícone de um separador com um vídeo em reprodução ou em pausa coloca-o em pausa ou retoma-o sem mudar para esse separador.
     Switch Tabs on Mouse Release: "Clicar num separador muda para ele quando larga o botão do rato, e não quando o prime, pelo que arrastar um separador para o mover não muda para ele."
     Only Show Important Notifications: Oculta as notificações da aplicação que apenas confirmam uma ação ou informam um estado, incluindo as que oferecem Desfazer. Erros, avisos, lembretes que configurou e notificações que pedem uma decisão, como os pedidos de atualização, continuam a aparecer. O progresso das operações em segundo plano, como a atualização das subscrições, é mostrado na barra de progresso global em vez de numa notificação. As notificações do sistema não são afetadas.

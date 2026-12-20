@@ -947,6 +947,7 @@ Settings:
     Engine Limit: Vi povas aldoni ĝis {count} laŭmendajn serĉilojn.
   Theme Settings:
     TV Layout: TV-aranĝo
+    TV Screen Margin: "Ekrana marĝeno"
     Toggle Playback With Tab Icon: Ludi kaj paŭzi per la langeta piktogramo
     Switch Tabs on Mouse Release: "Ŝanĝi langetojn kiam la musbutono estas malpremita"
     Show New Tab Button Next to Tabs: Montri la butonon de nova langeto apud la langetoj
@@ -2207,6 +2208,7 @@ Settings:
       Font Size: "tekstograndeco, pli granda teksto, pli malgranda teksto, tiparo"
       UI Scale: "zomo, grandeco, pligrandigi, malpligrandigi"
       TV Layout: "televido, televidilo, telekomandilo, sofo"
+      TV Screen Margin: "overscan, randoj, bordero, fortranĉita, interspaco"
     Parental Control Settings:
       Show Family Friendly Only: "infanoj, familio, sekureco de infanoj, gepatra kontrolo"
     General Settings:
@@ -3227,6 +3229,7 @@ Tooltips:
     Notify About Inactive Channels: "Sciigas vin kiam abonataj kanaloj kaj fluoj publikigas nenion dum tiom longe. La paĝo Kanaloj povas ordigi ilin laŭ la lasta alŝuto."
   Theme Settings:
     TV Layout: Montras grandajn vicojn de videoj, tra kiuj vi moviĝas per teleregilo, malfermas paĝojn el flanka breto kaj ludas videojn sur la tuta ekrano. Android TV kaj Google TV komenciĝas kun ĝi ŝaltita.
+    TV Screen Margin: "Tenas la fasadon for de la randoj de la ekrano, kiujn multaj televidiloj fortranĉas. Malŝaltu ĝin, se via televidilo montras la tutan bildon."
     Toggle Playback With Tab Icon: Alklako sur la piktogramo de langeto kun ludata aŭ paŭzigita video paŭzigas aŭ daŭrigas ĝin sen ŝanĝi al tiu langeto.
     Switch Tabs on Mouse Release: "Alklako al langeto ŝanĝas al ĝi kiam vi malpremas la musbutonon anstataŭ kiam vi premas ĝin, do treni langeton por movi ĝin ne ŝanĝas al ĝi."
     Only Show Important Notifications: Kaŝas sciigojn en la aplikaĵo, kiuj nur konfirmas agon aŭ raportas staton, inkluzive de tiuj, kiuj proponas Malfari. Eraroj, avertoj, memorigoj, kiujn vi agordis, kaj sciigoj, kiuj petas decidon, ekzemple ĝisdatigaj invitoj, ankoraŭ aperas. Fona progreso, ekzemple aktualigo de abonoj, montriĝas en la ĝenerala progresbreto anstataŭ kiel sciigo. Sistemaj sciigoj ne estas tuŝitaj.

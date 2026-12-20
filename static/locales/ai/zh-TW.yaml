@@ -864,6 +864,7 @@ Settings:
     Engine Limit: 最多可新增 {count} 個自訂搜尋引擎。
   Theme Settings:
     TV Layout: 電視版面配置
+    TV Screen Margin: "螢幕邊界"
     Toggle Playback With Tab Icon: 使用分頁圖示播放與暫停
     Switch Tabs on Mouse Release: "放開滑鼠按鍵時切換分頁"
     Show New Tab Button Next to Tabs: 在分頁旁顯示新分頁按鈕
@@ -2120,6 +2121,7 @@ Settings:
       Font Size: "文字大小, 字級, 放大文字, 縮小文字"
       UI Scale: "縮放, 大小, 放大, 縮小"
       TV Layout: "電視, 遙控器, 沙發"
+      TV Screen Margin: "過掃描, 邊緣, 邊框, 被裁切, 空白"
     Parental Control Settings:
       Show Family Friendly Only: "兒童, 小孩, 家庭, 兒童安全, 家長監護"
     General Settings:
@@ -3133,6 +3135,7 @@ Tooltips:
     Notify About Inactive Channels: "當已訂閱的頻道和摘要這麼長時間沒有發布任何內容時發出通知。頻道頁面可依最後上傳排序。"
   Theme Settings:
     TV Layout: 顯示可用遙控器瀏覽的大型影片列，從側邊欄開啟頁面，並以全螢幕播放影片。Android TV 和 Google TV 預設開啟。
+    TV Screen Margin: "讓介面遠離許多電視會裁掉的螢幕邊緣。如果你的電視能顯示完整畫面，請將其關閉。"
     Toggle Playback With Tab Icon: 點選正在播放或已暫停影片的分頁圖示，即可暫停或繼續播放，無需切換至該分頁。
     Switch Tabs on Mouse Release: "點擊分頁時，會在放開滑鼠按鍵而非按下時切換到該分頁，因此拖曳分頁來移動它不會切換到該分頁。"
     Only Show Important Notifications: 隱藏僅用於確認操作或回報狀態的應用程式內通知，包括提供復原的通知。錯誤、警告、你設定的提醒，以及需要你做出決定的通知（例如更新提示）仍會顯示。背景作業（例如重新整理訂閱）的進度會顯示在全域進度列中，而不是通知中。系統通知不受影響。
