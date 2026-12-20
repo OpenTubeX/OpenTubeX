@@ -10,8 +10,9 @@
   padding-inline: var(--tv-nav-rail-width) var(--safe-area-inset-inline-end);
 }
 
+/* The app's padding already keeps the page below the top inset. */
 :root.appTvLayout .app.tvLayout > .routerView {
-  margin-block: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 16px) calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 16px);
+  margin-block: 16px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 16px);
   margin-inline: 16px 0;
 }
 

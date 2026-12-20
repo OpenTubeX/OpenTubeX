@@ -52,6 +52,9 @@ async function pressUntilFocused(page, key, target) {
 
 test('a remote moves through Home\'s rows and into the rail beside them', async ({ page }) => {
   await goTo(page, 'home')
+  // Some TVs report insets at every edge of the screen. The page keeps clear of the top one once.
+  await page.evaluate(() => document.documentElement.style.setProperty('--safe-area-inset-top', '27px'))
+  await expect.poll(() => page.locator('.app > .routerView').evaluate(element => element.getBoundingClientRect().top)).toBe(43)
   // The rail also opens under the pointer.
   await page.mouse.move(900, 500)
   const rail = page.locator('.tvNavRail')
