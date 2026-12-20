@@ -19,13 +19,14 @@ import { clampOverlayScrollTop } from '../helpers/overlayScrollbars'
 export function useScrollClamp(scroller, content, { enabled = true, onResize } = {}) {
   let observer
   let frame
+  const runClamp = () => {
+    const scrollerElement = toValue(scroller)
+    const contentElement = toValue(content)
+    if (scrollerElement && contentElement && toValue(enabled)) clampOverlayScrollTop(scrollerElement, contentElement)
+  }
   const clamp = () => {
     cancelAnimationFrame(frame)
-    frame = requestAnimationFrame(() => {
-      const scrollerElement = toValue(scroller)
-      const contentElement = toValue(content)
-      if (scrollerElement && contentElement && toValue(enabled)) clampOverlayScrollTop(scrollerElement, contentElement)
-    })
+    frame = requestAnimationFrame(runClamp)
   }
   watch([() => toValue(scroller), () => toValue(content)], async ([scrollerElement, contentElement], _oldValue, onCleanup) => {
     let cancelled = false
@@ -38,11 +39,13 @@ export function useScrollClamp(scroller, content, { enabled = true, onResize } =
     if (cancelled || !scrollerElement || !contentElement) return
     observer = new ResizeObserver(() => {
       onResize?.()
-      clamp()
+      // ResizeObserver runs after layout and before paint, so clamping here
+      // avoids forcing a synchronous layout in the next animation frame.
+      cancelAnimationFrame(frame)
+      runClamp()
     })
     observer.observe(scrollerElement)
     observer.observe(contentElement)
-    clamp()
   }, { flush: 'post' })
   onBeforeUnmount(() => {
     observer?.disconnect()

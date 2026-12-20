@@ -113,10 +113,11 @@ onMounted(() => {
   updateSelection()
   document.addEventListener('keydown', markUserSelection, true)
   if (!props.fitLabels) return
-  measureLabelsFit()
   // A tab never gets narrower than its label, so it resizes when the label's
   // width does, such as when the app font changes or loads. The row's own
-  // height changes leave the fit as it is.
+  // height changes leave the fit as it is. ResizeObserver delivers its initial
+  // observation after layout and before first paint, avoiding a forced layout
+  // during mount.
   resizeObserver = new ResizeObserver((entries) => {
     // Tabs that mounted hidden get their first fit before they paint
     if (labelsFit === undefined) measureLabelsFit()

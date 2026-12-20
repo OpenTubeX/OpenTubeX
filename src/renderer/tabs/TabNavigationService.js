@@ -37,6 +37,9 @@ const USER_SCROLL_EVENTS = ['wheel', 'touchstart', 'pointerdown', 'keydown']
  * @param {{ left: number, top: number }} scroll
  */
 function isScrollRestored(scroll) {
+  // window.scrollY/X are always >= 0, so a top-left origin target is already
+  // satisfied without forcing a synchronous layout read on startup/navigation.
+  if (scroll.top <= 0 && scroll.left <= 0) return true
   return window.scrollY > scroll.top - 1 && window.scrollX > scroll.left - 1
 }
 

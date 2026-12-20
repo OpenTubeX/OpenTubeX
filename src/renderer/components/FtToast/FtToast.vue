@@ -6,6 +6,7 @@
     <Toaster
       class="toast-holder"
       :class="[`position-${toastPosition}`, tabBarToastClasses]"
+      :dir="toasterDir"
       :position="SONNER_POSITION"
       :gap="TOAST_GAP"
       :visible-toasts="MAX_VISIBLE_TOASTS"
@@ -109,7 +110,11 @@ const persistentHolder = useTemplateRef('persistentHolder')
 /** @type {ResizeObserver|null} */
 let persistentHolderResizeObserver = null
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const RTL_LOCALES = new Set(['ar', 'fa', 'he', 'ur', 'yi', 'ku'])
+// Pass an explicit direction so vue-sonner's default `dir="auto"` does not
+// call getComputedStyle(document.documentElement) on every render.
+const toasterDir = computed(() => RTL_LOCALES.has(locale.value) ? 'rtl' : 'ltr')
 
 /**
  * @typedef ToastState the live state handed to {@link FtToastItem}

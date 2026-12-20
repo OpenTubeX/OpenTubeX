@@ -1700,23 +1700,29 @@ onMounted(() => {
   }
 
   nextTick(() => {
+    let observing = false
     if (typeof ResizeObserver === 'function') {
       resizeObserver = new ResizeObserver(() => {
+        initialLayoutObserved = true
         clampTabsScroll()
         revealActiveTab()
       })
 
       if (tabsRowRef.value) {
         resizeObserver.observe(tabsRowRef.value)
+        observing = true
       }
 
       if (dropZoneRef.value) {
         resizeObserver.observe(dropZoneRef.value)
+        observing = true
       }
     }
 
-    clampTabsScroll()
-    revealActiveTab()
+    if (!observing) {
+      clampTabsScroll()
+      revealActiveTab()
+    }
   })
 })
 
@@ -1855,6 +1861,12 @@ function reportTabBarScroll(position) {
 
 watch(tabBarScrollPosition, (newPosition) => {
   if (newPosition == null || vertical.value || hasReportedTabBarScroll) return
+  // A freshly mounted tab strip already starts at scrollLeft 0; writing 0
+  // synchronously on startup would force a full-document layout before paint.
+  if (newPosition === 0 && scrollTarget == null) {
+    scrollTarget = 0
+    return
+  }
 
   nextTick(() => {
     const container = dropZoneRef.value
@@ -1900,6 +1912,7 @@ const activeStripItemId = computed(() => stripItems.value.find(item => (
   item.type === 'tab' ? item.tab.isActive : item.isActive
 ))?.id ?? null)
 let revealActiveTabPending = true
+let initialLayoutObserved = false
 
 function revealActiveTab() {
   if (!revealActiveTabPending) return
@@ -1925,7 +1938,9 @@ watch([activeTabId, activeStripItemId], () => {
 // resize observer clamps a reduced scroll range after layout, where clamping
 // here forced a layout of the tab bar for each of those updates.
 watch(stripItems, () => {
-  revealActiveTab()
+  if (initialLayoutObserved || !resizeObserver) {
+    revealActiveTab()
+  }
 }, { flush: 'post' })
 
 // Taller tabs can push the active tab out of view.

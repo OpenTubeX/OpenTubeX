@@ -685,7 +685,7 @@ function updateScrollLayout() {
     (mobileNavigationMinimizePreview.value !== null || scrollResumeFrame !== null)) {
     navigationScroll.reset(readScrollPosition(), scrollHidden.value)
   } else {
-    readScrollPosition()
+    if (hideOnScroll) readScrollPosition()
     resetScrollVisibility()
   }
 }
