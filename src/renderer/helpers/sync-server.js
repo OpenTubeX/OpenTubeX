@@ -818,8 +818,29 @@ function withExternalMediaThumbnail(video, source) {
   return thumbnail ? { ...video, thumbnail_url: thumbnail } : video
 }
 
-function videoToLocal(video, timeAdded = Date.now()) {
+/** A time a playlist entry was added, or `null` for a missing or invalid one. */
+function validTimeAdded(time) {
+  return Number.isFinite(time) && time > 0 ? time : null
+}
+
+/**
+ * A synced playlist entry with the earlier of its own time added and `time`.
+ * Before times synced, devices saved the time of the sync that brought them a
+ * video, so the earliest time is the one the video was first added at.
+ * @template {{ time_added?: unknown }} T
+ * @param {T} video
+ * @param {unknown} time
+ * @returns {T}
+ */
+function withEarliestTimeAdded(video, time) {
+  const own = validTimeAdded(video.time_added)
+  const other = validTimeAdded(time)
+  return other !== null && (own === null || other < own) ? { ...video, time_added: other } : video
+}
+
+function videoToLocal(video) {
   const thumbnail = externalMediaThumbnail(video)
+  const timeAdded = validTimeAdded(video.time_added) ?? Date.now()
   return {
     videoId: video.id,
     title: video.title,
@@ -831,6 +852,14 @@ function videoToLocal(video, timeAdded = Date.now()) {
     playlistItemId: generateRandomUniqueId(),
     type: 'video',
   }
+}
+
+/**
+ * Combines two copies of a synced playlist entry, keeping the known metadata
+ * and the earliest time added of either.
+ */
+function mergeSyncedVideo(video, source) {
+  return withEarliestTimeAdded(withExternalMediaThumbnail(enrichSyncVideo(video, source), source), source.time_added)
 }
 
 /** `null` follows the default sort order. */
@@ -1135,6 +1164,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
     thumbnails: typeof client.supportsPlaylistThumbnails === 'function' && await client.supportsPlaylistThumbnails(),
     sortOrder: typeof client.supportsPlaylistSortOrder === 'function' && await client.supportsPlaylistSortOrder(),
     videoOrder: typeof client.supportsPlaylistVideoOrder === 'function' && await client.supportsPlaylistVideoOrder(),
+    timesAdded: typeof client.supportsPlaylistVideoTimesAdded === 'function' && await client.supportsPlaylistVideoTimesAdded(),
   }
   // Playlists synced from YouTube come from YouTube on each signed-in device.
   const localPlaylists = deepCopy(store.state.playlists.playlists.filter(playlist => !playlist.youTube))
@@ -1240,11 +1270,19 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
       video => video.videoId
     )
     const localMetadataById = new Map()
+    // The local entry of each video that holds its earliest time added, which
+    // the synced time describes. Repeated entries keep their own times.
+    const firstLocalEntries = new Map()
     for (const video of localVideos) {
-      const payload = videoToRemote(video, options)
-      if (!payload) continue
+      const first = firstLocalEntries.get(video.videoId)
+      if (!first || (validTimeAdded(video.timeAdded) ?? Infinity) < (validTimeAdded(first.timeAdded) ?? Infinity)) {
+        firstLocalEntries.set(video.videoId, video)
+      }
+      const synced = videoToRemote(video, options)
+      if (!synced) continue
+      const payload = features.timesAdded ? withEarliestTimeAdded(synced, video.timeAdded) : synced
       const existing = localMetadataById.get(video.videoId)
-      localMetadataById.set(video.videoId, existing ? withExternalMediaThumbnail(enrichSyncVideo(existing, payload), payload) : payload)
+      localMetadataById.set(video.videoId, existing ? mergeSyncedVideo(existing, payload) : payload)
     }
     const mergedVideoIds = mergeIds(
       localVideosById.keys(),
@@ -1264,7 +1302,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
       const localMetadata = localMetadataById.get(videoId)
       const existing = remoteVideosById.get(videoId)
       if (!localMetadata) continue
-      const enriched = existing ? withExternalMediaThumbnail(enrichSyncVideo(existing, localMetadata), localMetadata) : localMetadata
+      const enriched = existing ? mergeSyncedVideo(existing, localMetadata) : localMetadata
       if (!metadataEquals(existing, enriched)) remoteVideosToAdd.push(enriched)
       remoteVideosById.set(videoId, enriched)
     }
@@ -1310,6 +1348,10 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
         if (payload.upload_date !== enriched.upload_date) result.published = enriched.upload_date
         const thumbnail = video.thumbnail ? null : externalMediaThumbnail(remoteVideo)
         if (thumbnail) result.thumbnail = thumbnail
+        const timeAdded = validTimeAdded(remoteVideo.time_added)
+        if (firstLocalEntries.get(video.videoId) === video && timeAdded !== null && timeAdded < (validTimeAdded(video.timeAdded) ?? Infinity)) {
+          result.timeAdded = timeAdded
+        }
         if ((!Number.isFinite(video.lengthSeconds) || video.lengthSeconds <= 0) && payload.duration !== enriched.duration) {
           result.lengthSeconds = enriched.duration
           result.isLive = false

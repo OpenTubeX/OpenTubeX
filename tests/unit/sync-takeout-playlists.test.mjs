@@ -335,6 +335,39 @@ test('released clients keep a synced video order, and devices upgrading from the
   assert.deepEqual(Array.from(released.state.playlists.playlists[0].videos, video => video.videoId), ['g', 'f', 'e', 'c', 'x'])
 })
 
+test('times added sync between devices and repair the times of devices that synced before they did', async () => {
+  const adapter = new EncryptedSyncAdapter(createEmptySyncDocument())
+  const timed = (videoId, timeAdded) => ({ ...orderedVideo(videoId), timeAdded, playlistItemId: `item-${videoId}-${timeAdded}` })
+  const times = store => Array.from(store.state.playlists.playlists[0].videos, video => [video.videoId, video.timeAdded])
+  const original = [['a', 1000], ['b', 2000], ['c', 3000]]
+  // A released client syncs no times, so a device that synced with one saved the time of that sync.
+  const released = createStore([{ _id: 'timed', playlistName: 'Timed', videos: original.map(([id, time]) => timed(id, time)) }])
+  let releasedSnapshot = await syncReleasedPlaylists(adapter, released)
+  const affected = createStore()
+  let affectedSnapshot = await syncReleasedPlaylists(adapter, affected)
+  for (const video of affected.state.playlists.playlists[0].videos) video.timeAdded = 9000
+
+  // Both update. The earlier time wins wherever it was saved.
+  affectedSnapshot = await context.syncPlaylists(adapter, affected, affectedSnapshot)
+  releasedSnapshot = await context.syncPlaylists(adapter, released, releasedSnapshot)
+  assert.deepEqual(times(released), original)
+  affectedSnapshot = await context.syncPlaylists(adapter, affected, affectedSnapshot)
+  assert.deepEqual(times(affected), original)
+
+  const added = createStore()
+  await context.syncPlaylists(adapter, added)
+  assert.deepEqual(times(added), original)
+
+  // A repeated entry keeps its own time.
+  released.state.playlists.playlists[0].videos.push(timed('a', 4000))
+  adapter.addPlaylistVideos = async () => assert.fail('Synced times must remain stable')
+  releasedSnapshot = await context.syncPlaylists(adapter, released, releasedSnapshot)
+  await context.syncPlaylists(adapter, released, releasedSnapshot)
+  assert.deepEqual(times(released), [...original, ['a', 4000]])
+  await context.syncPlaylists(adapter, affected, affectedSnapshot)
+  assert.deepEqual(times(affected), original)
+})
+
 test('servers without thumbnail support keep local covers out of synced metadata', async () => {
   const image = 'data:image/webp;base64,b3JpZ2luYWw='
   const adapter = new EncryptedSyncAdapter(createEmptySyncDocument())
