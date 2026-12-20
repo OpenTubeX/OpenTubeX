@@ -1235,7 +1235,6 @@ Settings:
       Enable: "Gaitu denbora-zigiludun oharrak"
       Show Notes: "Erakutsi oharrak"
     Double-Tap the Sides to Skip: "Sakatu birritan bideoaren alboak saltatzeko"
-    Double-Tap to Enter or Exit Fullscreen: "Sakatu birritan pantaila osoan sartzeko edo irteteko"
     Double-Tap With Two Fingers to Skip Chapters: "Sakatu birritan bi hatzekin kapituluak saltatzeko"
     Player Controls:
       Audio: Audioa
@@ -3051,7 +3050,6 @@ Tooltips:
     Ask Before Preloading Large Playlists: "Berrespena eskatzen du {count} bideo baino gehiagoko erreprodukzio-zerrenda baten bideo guztiak aurrekargatu aurretik."
     Enable Timestamp Notes: "Erreproduzigailuari botoi bat gehitzen dio, bideoa pausatu eta uneko momentura estekatzen duen ohar bat irekitzen duena, eta Gehitu marka botoi bat, unea pausatu gabe gordetzen duena, geroago ohar bat gehitu ahal izateko. Biek teklatuko lasterbideak ere badituzte. Oharrak orriak zure oharrak bideoka biltzen ditu, eta bertan editatu, Markdown gisa kopiatu, fitxategi batean gorde edo, mahaigainean, Obsidian-era gehi ditzakezu."
     Double-Tap the Sides to Skip: "Sakatu birritan bideoaren eskuineko aldea aurrera egiteko edo ezkerrekoa atzera egiteko, aurrera / atzera egiteko tartearen arabera. Alde berean egindako sakatze bakoitzak berriro saltatzen du."
-    Double-Tap to Enter or Exit Fullscreen: "Sakatu birritan bideoa pantaila osoan sartzeko edo irteteko. Ukipen-pantaila duten ordenagailuetan, desaktibatzeak klik bikoitza ere eragozten du."
     Double-Tap With Two Fingers to Skip Chapters: "Sakatu birritan bi hatzekin bideoaren eskuineko aldea hurrengo kapitulura joateko, edo ezkerreko aldea uneko kapituluaren hasierara itzultzeko. Kapitulu baten lehen 3 segundoetan, ezkerreko aldeak aurreko kapitulura eramaten zaitu horren ordez; beraz, errepikatuz gero, kapituluetan atzera egingo duzu."
     Auto Select Dubs: Bideo baten jatorrizko audioa irakur ez dezakezun hizkuntza batean badago, irakur dezakezun hizkuntza bateko bikoizketa erreproduzitzen du, baldin badago. Aplikazioaren hizkuntza eta edukiaren hizkuntza irakur ditzakezu, baita "Itzulpena" atalean gehitutako hizkuntzak ere. Erreproduzigailuan beste audio-pista bat aukera dezakezu oraindik ere.
   Download Settings:

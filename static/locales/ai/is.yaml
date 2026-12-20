@@ -1237,7 +1237,6 @@ Settings:
       Enable: "Virkja tímamerktar glósur"
       Show Notes: 'Sýna glósur'
     Double-Tap the Sides to Skip: "Tvísmella á hliðar myndskeiðsins til að spóla"
-    Double-Tap to Enter or Exit Fullscreen: "Tvísmella til að fara í eða úr fullum skjá"
     Double-Tap With Two Fingers to Skip Chapters: "Tvísmella með tveimur fingrum til að hoppa á milli kafla"
     Player Controls:
       Audio: Hljóð
@@ -3057,7 +3056,6 @@ Tooltips:
     Ask Before Preloading Large Playlists: "Biður um staðfestingu áður en öll myndskeið spilunarlista með fleiri en {count} myndskeið eru forhlaðin."
     Enable Timestamp Notes: "Bætir við hnappi í spilarann sem gerir hlé á myndskeiðinu og opnar glósu sem tengir á núverandi augnablik, auk hnappsins Bæta við merki sem vistar augnablikið án þess að gera hlé, svo þú getir bætt við glósu síðar. Báðir hnapparnir hafa einnig flýtilykla. Glósusíðan safnar glósunum þínum eftir myndskeiðum, þar sem þú getur breytt þeim, afritað þær sem Markdown, vistað þær í skrá eða, á tölvu, bætt þeim við Obsidian."
     Double-Tap the Sides to Skip: "Tvísmelltu á hægri hlið myndskeiðsins til að hraðspóla áfram eða á vinstri hliðina til að spóla til baka, um millibil hraðspólunar. Hver frekari snerting á sömu hlið spólar aftur."
-    Double-Tap to Enter or Exit Fullscreen: "Tvísmelltu á myndskeiðið til að fara í eða úr fullum skjá. Á tölvum með snertiskjá kemur það einnig í veg fyrir að tvísmellur með mús geri það ef slökkt er á þessu."
     Double-Tap With Two Fingers to Skip Chapters: "Tvísmelltu með tveimur fingrum hægra megin á myndskeiðinu til að hoppa í næsta kafla, eða vinstra megin til að fara aftur í upphaf núverandi kafla. Fyrstu 3 sekúndur kafla fer vinstri hliðin í staðinn í fyrri kafla, svo með því að endurtaka það ferðu aftur á bak í gegnum kaflana."
     Auto Select Dubs: Þegar upprunalegt hljóð myndbands er á tungumáli sem þú lest ekki er talsetning þess spiluð á tungumáli sem þú lest, ef hún er til. Þú lest tungumál forritsins, tungumál efnis og tungumálin sem bætt var við undir „Þýðing“. Þú getur samt valið aðra hljóðrás í spilaranum.
   Download Settings:

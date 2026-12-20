@@ -1238,7 +1238,6 @@ Settings:
       Enable: "Galluogi Nodiadau Stamp Amser"
       Show Notes: "Dangos nodiadau"
     Double-Tap the Sides to Skip: "Tapio ddwywaith ar ochrau'r fideo i neidio"
-    Double-Tap to Enter or Exit Fullscreen: "Tapio ddwywaith i fynd i sgrin lawn neu adael"
     Double-Tap With Two Fingers to Skip Chapters: "Tapio ddwywaith â dau fys i neidio rhwng penodau"
     Player Controls:
       Audio: Sain
@@ -3079,7 +3078,6 @@ Tooltips:
     Ask Before Preloading Large Playlists: "Yn gofyn am gadarnhad cyn rhaglwytho pob fideo mewn rhestr chwarae gyda mwy na {count} fideo."
     Enable Timestamp Notes: "Yn ychwanegu botwm chwaraewr sy'n oedi'r fideo ac yn agor nodyn sy'n cysylltu â'r eiliad bresennol, a botwm Ychwanegu Marciwr sy'n cadw'r eiliad heb oedi, fel y gallwch ychwanegu nodyn yn nes ymlaen. Mae gan y ddau lwybrau byr bysellfwrdd hefyd. Mae tudalen Nodiadau yn casglu eich nodiadau yn ôl fideo, lle gallwch eu golygu, eu copïo fel Markdown, eu cadw i ffeil neu, ar y bwrdd gwaith, eu hychwanegu at Obsidian."
     Double-Tap the Sides to Skip: "Tapiwch ochr dde'r fideo ddwywaith i fynd ymlaen neu'r ochr chwith i fynd nôl, yn ôl yr ysbaid ymlaen / nôl cyflym. Mae pob tap pellach ar yr un ochr yn neidio eto."
-    Double-Tap to Enter or Exit Fullscreen: "Tapiwch y fideo ddwywaith i fynd i sgrin lawn neu ei gadael. Ar gyfrifiaduron â sgrin gyffwrdd, mae diffodd hyn hefyd yn atal clicio dwbl rhag gwneud hynny."
     Double-Tap With Two Fingers to Skip Chapters: "Tapiwch ochr dde'r fideo ddwywaith â dau fys i neidio i'r bennod nesaf, neu'r ochr chwith i ddychwelyd i ddechrau'r bennod gyfredol. Yn ystod 3 eiliad cyntaf pennod, mae'r ochr chwith yn mynd i'r bennod flaenorol yn lle hynny, felly mae ailadrodd yn camu'n ôl drwy'r penodau."
     Auto Select Dubs: Pan fydd sain wreiddiol fideo mewn iaith nad ydych yn ei darllen, bydd ei drosleisiad mewn iaith rydych yn ei darllen yn chwarae, os oes un ganddo. Rydych yn darllen iaith yr ap, iaith y cynnwys a'r ieithoedd sydd wedi'u hychwanegu o dan "Cyfieithu". Gallwch ddewis trac sain arall yn y chwaraewr o hyd.
   Download Settings:

@@ -171,7 +171,6 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     enableMobileFullscreenSwipe: true,
     enableMobileFullscreenSeek: false,
     enableDoubleTapSeek: true,
-    enableDoubleTapFullscreen: true,
     showMobileSeekPreview: true,
     enableMobileChapterTaps: true,
     showSeekBarFilmstrip: true,

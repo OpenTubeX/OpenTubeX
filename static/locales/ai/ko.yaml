@@ -1414,7 +1414,6 @@ Settings:
       Enable: "타임스탬프 메모 사용"
       Show Notes: '메모 표시'
     Double-Tap the Sides to Skip: "동영상 양쪽을 두 번 탭하여 건너뛰기"
-    Double-Tap to Enter or Exit Fullscreen: "두 번 탭하여 전체 화면 전환"
     Double-Tap With Two Fingers to Skip Chapters: "두 손가락으로 두 번 탭하여 챕터 건너뛰기"
     Player Controls:
       Audio: 오디오
@@ -3429,7 +3428,6 @@ Tooltips:
     Ask Before Preloading Large Playlists: "동영상이 {count}개를 넘는 재생목록의 모든 동영상을 미리 불러오기 전에 확인을 요청합니다."
     Enable Timestamp Notes: "동영상을 일시 정지하고 현재 시점으로 연결되는 메모를 여는 플레이어 버튼과, 일시 정지 없이 현재 시점을 저장해 나중에 메모를 추가할 수 있는 마커 추가 버튼을 추가합니다. 두 버튼 모두 키보드 단축키로도 사용할 수 있습니다. 메모 페이지에서는 동영상별로 메모를 모아 볼 수 있으며, 메모를 편집하거나 Markdown으로 복사하거나 파일로 저장하거나 데스크톱에서 Obsidian에 추가할 수 있습니다."
     Double-Tap the Sides to Skip: "동영상 오른쪽을 두 번 탭하면 빨리 감기, 왼쪽을 두 번 탭하면 되감기가 빨리 감기/되감기 간격만큼 실행됩니다. 같은 쪽을 더 탭할 때마다 다시 건너뜁니다."
-    Double-Tap to Enter or Exit Fullscreen: "동영상을 두 번 탭하면 전체 화면으로 전환하거나 종료합니다. 터치스크린이 있는 컴퓨터에서는 이 옵션을 끄면 더블 클릭으로도 전환되지 않습니다."
     Double-Tap With Two Fingers to Skip Chapters: "동영상 오른쪽을 두 손가락으로 두 번 탭하면 다음 챕터로, 왼쪽을 두 번 탭하면 현재 챕터의 처음으로 이동합니다. 챕터 시작 후 3초 이내에는 왼쪽이 대신 이전 챕터로 이동하므로, 반복하면 챕터를 하나씩 거슬러 올라갈 수 있습니다."
     Auto Select Dubs: 동영상의 원본 오디오가 읽을 수 없는 언어이면, 읽을 수 있는 언어로 된 더빙이 있는 경우 해당 더빙을 재생합니다. 읽을 수 있는 언어는 앱 언어, 콘텐츠 언어, '번역'에서 추가한 언어입니다. 플레이어에서 다른 오디오 트랙을 계속 선택할 수 있습니다.
   External Player Settings:

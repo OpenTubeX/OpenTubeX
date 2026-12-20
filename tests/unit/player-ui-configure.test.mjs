@@ -59,6 +59,7 @@ function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = {}) {
     },
     isCapacitorMobilePlayer: () => false,
     hasTouchScreen: () => false,
+    hasCoarsePointer: () => false,
     DEFAULT_CONTROL_BAR_BUTTONS,
     getControlBarButtonDefinitions,
     getRemovedControlBarButtons,

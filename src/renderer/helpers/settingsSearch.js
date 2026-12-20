@@ -761,13 +761,9 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     return isCapacitor && !isIos
   }
 
-  // Touch gestures that Shaka offers wherever there is a touch screen; the
-  // phone apps replace double-tap fullscreen with swipes.
+  // Shaka offers side double taps wherever there is a touch screen.
   if (sectionType === 'player' && group === 'Double-Tap the Sides to Skip') {
     return isCapacitor || touchScreen
-  }
-  if (sectionType === 'player' && group === 'Double-Tap to Enter or Exit Fullscreen') {
-    return !isCapacitor && touchScreen
   }
 
   if (sectionType === 'player' && !isCapacitor && [

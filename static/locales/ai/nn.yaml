@@ -1332,7 +1332,6 @@ Settings:
       Enable: "Slå på tidsstempelnotat"
       Show Notes: 'Vis notat'
     Double-Tap the Sides to Skip: "Dobbelttrykk på sidene av videoen for å spola"
-    Double-Tap to Enter or Exit Fullscreen: "Dobbelttrykk for å opna eller lukka fullskjerm"
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingrar for å hoppe mellom kapittel"
     Player Controls:
       Audio: Lyd
@@ -3352,7 +3351,6 @@ Tooltips:
     Ask Before Preloading Large Playlists: "Ber om stadfesting før alle videoane i ei speleliste med meir enn {count} videoar vert førehandslasta."
     Enable Timestamp Notes: 'Legg til ein avspelarknapp som set videoen på pause og opnar eit notat som lenkjer til den noverande augeblinken, og ein Legg til markør-knapp som lagrar augeblinken utan å setje på pause, slik at du kan leggje til eit notat seinare. Begge har òg hurtigtastar. Notatsida samlar notata dine per video, og der kan du redigere dei, kopiere dei som Markdown, lagre dei i ei fil eller, på datamaskina, leggje dei til i Obsidian.'
     Double-Tap the Sides to Skip: "Dobbelttrykk på høgre side av videoen for å spola framover eller på venstre side for å spola bakover med intervallet for framover- og bakoverspoling. Kvart nytt trykk på same side spolar igjen."
-    Double-Tap to Enter or Exit Fullscreen: "Dobbelttrykk på videoen for å opna eller lukka fullskjerm. På datamaskiner med berøringsskjerm hindrar det òg dobbeltklikk i å gjera det når det er slått av."
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingrar på høgre side av videoen for å hoppe til neste kapittel, eller på venstre side for å gå tilbake til starten av gjeldande kapittel. I dei første 3 sekunda av eit kapittel går venstre side i staden til førre kapittel, så når du gjentek det, går du bakover gjennom kapitla."
     Auto Select Dubs: Når originallyden i ein video er på eit språk du ikkje kan lese, vert dubbinga på eit språk du kan lese spela av, om ho finst. Du kan lese appspråket, innhaldsspråket og språka som er lagde til under «Omsetjing». Du kan framleis velje eit anna lydspor i spelaren.
   External Player Settings:

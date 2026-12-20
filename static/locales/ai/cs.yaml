@@ -1235,7 +1235,6 @@ Settings:
       Enable: "Povolit poznámky s časovými značkami"
       Show Notes: "Zobrazit poznámky"
     Double-Tap the Sides to Skip: "Dvojitým klepnutím na strany videa přetáčet"
-    Double-Tap to Enter or Exit Fullscreen: "Dvojitým klepnutím přepínat celou obrazovku"
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým klepnutím dvěma prsty přeskakovat kapitoly"
     Player Controls:
       Audio: Zvuk
@@ -3041,7 +3040,6 @@ Tooltips:
     Ask Before Preloading Large Playlists: "Před přednačtením všech videí playlistu s více než {count} videi požádá o potvrzení."
     Enable Timestamp Notes: "Přidá do přehrávače tlačítko, které pozastaví video a otevře poznámku s odkazem na aktuální okamžik, a tlačítko Přidat záložku, které okamžik uloží bez pozastavení, takže poznámku můžete přidat později. Obě mají také klávesové zkratky. Stránka Poznámky shromažďuje vaše poznámky podle videa; můžete je upravovat, kopírovat jako Markdown, ukládat do souboru nebo je na počítači přidat do Obsidianu."
     Double-Tap the Sides to Skip: "Dvojitým klepnutím na pravou stranu videa přetočíte vpřed, na levou stranu vzad, a to o interval rychlého přetáčení vpřed / vzad. Každé další klepnutí na stejnou stranu přetočí znovu."
-    Double-Tap to Enter or Exit Fullscreen: "Dvojitým klepnutím na video přejdete na celou obrazovku nebo ji opustíte. Na počítačích s dotykovou obrazovkou vypnutí této volby zastaví i dvojité kliknutí."
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým klepnutím dvěma prsty na pravou stranu videa přejdete na další kapitolu, na levou stranu se vrátíte na začátek aktuální kapitoly. Během prvních 3 sekund kapitoly vás levá strana místo toho přesune na předchozí kapitolu, takže opakováním postupně procházíte kapitoly zpět."
     Auto Select Dubs: Když je původní zvuk videa v jazyce, který nečtete, přehraje se jeho dabing v jazyce, který čtete, pokud ho video má. Čtete jazyk aplikace, jazyk obsahu a jazyky přidané v sekci „Překlad“. V přehrávači můžete stále vybrat jinou zvukovou stopu.
   Download Settings:

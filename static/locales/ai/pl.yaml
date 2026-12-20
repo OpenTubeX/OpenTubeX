@@ -827,7 +827,6 @@ Settings:
       Enable: "Włącz notatki ze znacznikami czasu"
       Show Notes: 'Pokaż notatki'
     Double-Tap the Sides to Skip: "Dwukrotne stuknięcie boków filmu przewija"
-    Double-Tap to Enter or Exit Fullscreen: "Dwukrotne stuknięcie przełącza pełny ekran"
     Double-Tap With Two Fingers to Skip Chapters: "Dwukrotne stuknięcie dwoma palcami przełącza rozdziały"
     Player Controls:
       Audio: Dźwięk
@@ -2237,7 +2236,6 @@ Tooltips:
     Ask Before Preloading Large Playlists: "Prosi o potwierdzenie przed wstępnym wczytaniem wszystkich filmów z playlisty zawierającej więcej niż {count} filmów."
     Enable Timestamp Notes: 'Dodaje do odtwarzacza przycisk, który wstrzymuje film i otwiera notatkę z linkiem do bieżącego momentu, oraz przycisk Dodaj zakładkę, który zapisuje moment bez wstrzymywania, aby można było dodać notatkę później. Oba mają też skróty klawiszowe. Strona Notatki zbiera notatki według filmów, a tam możesz je edytować, skopiować jako Markdown, zapisać do pliku lub na komputerze dodać do Obsidiana.'
     Double-Tap the Sides to Skip: "Stuknij dwukrotnie prawą stronę filmu, aby przewinąć do przodu, lub lewą, aby przewinąć do tyłu o interwał przewijania. Każde kolejne stuknięcie po tej samej stronie przewija ponownie."
-    Double-Tap to Enter or Exit Fullscreen: "Stuknij dwukrotnie film, aby włączyć lub wyłączyć pełny ekran. Na komputerach z ekranem dotykowym wyłączenie tej opcji wyłącza też to działanie dla dwukrotnego kliknięcia."
     Double-Tap With Two Fingers to Skip Chapters: "Stuknij dwukrotnie dwoma palcami w prawą stronę filmu, aby przejść do następnego rozdziału, lub w lewą stronę, aby wrócić do początku bieżącego rozdziału. W ciągu pierwszych 3 sekund rozdziału lewa strona przenosi zamiast tego do poprzedniego rozdziału, więc powtarzając gest, cofasz się kolejno przez rozdziały."
     Auto Select Dubs: Gdy oryginalny dźwięk filmu jest w języku, którego nie rozumiesz, odtwarza jego dubbing w języku, który rozumiesz, jeśli jest dostępny. Rozumiesz język aplikacji, język treści oraz języki dodane w sekcji „Tłumaczenie”. W odtwarzaczu nadal możesz wybrać inną ścieżkę audio.
   Download Settings:

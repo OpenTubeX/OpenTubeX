@@ -762,13 +762,6 @@
           :tooltip="t('Tooltips.Player Settings.Double-Tap the Sides to Skip')"
           :icon="['fas', 'hand-pointer']"
         />
-        <FtSettingSwitchRow
-          v-if="!IS_CAPACITOR && HAS_TOUCH_SCREEN"
-          setting="enableDoubleTapFullscreen"
-          :title="t('Settings.Player Settings.Double-Tap to Enter or Exit Fullscreen')"
-          :tooltip="t('Tooltips.Player Settings.Double-Tap to Enter or Exit Fullscreen')"
-          :icon="['fas', 'expand']"
-        />
         <template v-if="IS_CAPACITOR">
           <FtSettingSwitchRow
             setting="enableMobileChapterTaps"

@@ -1235,7 +1235,6 @@ Settings:
       Enable: "Bật ghi chú theo mốc thời gian"
       Show Notes: 'Hiện ghi chú'
     Double-Tap the Sides to Skip: "Nhấn đúp vào hai bên video để tua"
-    Double-Tap to Enter or Exit Fullscreen: "Nhấn đúp để vào hoặc thoát toàn màn hình"
     Double-Tap With Two Fingers to Skip Chapters: "Nhấn đúp bằng hai ngón tay để chuyển chương"
     Player Controls:
       Audio: Âm thanh
@@ -3058,7 +3057,6 @@ Tooltips:
     Ask Before Preloading Large Playlists: "Yêu cầu xác nhận trước khi tải trước tất cả video của danh sách phát có hơn {count} video."
     Enable Timestamp Notes: 'Thêm một nút trình phát để tạm dừng video và mở một ghi chú liên kết đến thời điểm hiện tại, cùng nút Thêm điểm đánh dấu để lưu thời điểm mà không tạm dừng, để bạn thêm ghi chú sau. Cả hai đều có phím tắt. Trang Ghi chú gom ghi chú của bạn theo video, nơi bạn có thể sửa, sao chép dạng Markdown, lưu vào tệp hoặc, trên máy tính, thêm vào Obsidian.'
     Double-Tap the Sides to Skip: "Nhấn đúp vào bên phải video để tua đi hoặc bên trái để tua lại theo khoảng thời gian tua đi / tua lại. Mỗi lần nhấn thêm vào cùng bên sẽ tua tiếp."
-    Double-Tap to Enter or Exit Fullscreen: "Nhấn đúp vào video để vào hoặc thoát toàn màn hình. Trên máy tính có màn hình cảm ứng, tắt tùy chọn này cũng khiến nhấp đúp không làm vậy nữa."
     Double-Tap With Two Fingers to Skip Chapters: "Nhấn đúp bằng hai ngón tay vào bên phải video để chuyển sang chương tiếp theo, hoặc bên trái để quay lại đầu chương hiện tại. Trong 3 giây đầu của một chương, bên trái sẽ chuyển về chương trước thay vì đầu chương, vì vậy khi lặp lại bạn sẽ lùi dần qua từng chương."
     Auto Select Dubs: Khi âm thanh gốc của video là ngôn ngữ bạn không đọc được, phát bản lồng tiếng bằng ngôn ngữ bạn đọc được, nếu có. Bạn đọc được ngôn ngữ ứng dụng, ngôn ngữ nội dung và các ngôn ngữ đã thêm trong "Dịch thuật". Bạn vẫn có thể chọn rãnh âm thanh khác trong trình phát.
   Download Settings:

@@ -2188,7 +2188,7 @@ import { useDockedPanels } from './opentubex/useDockedPanels'
 import { usePlayerPresentation } from './opentubex/usePlayerPresentation'
 import { NORMAL_PLAYBACK_RATE, normalizePlaybackRate, usePlaybackRate } from './opentubex/usePlaybackRate'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP, getPlaybackRatePresets } from '../../helpers/player/playbackRates'
-import { hasTouchScreen } from '../../helpers/touchScreen'
+import { hasCoarsePointer, hasTouchScreen } from '../../helpers/touchScreen'
 import { useAutoPictureInPicture } from './opentubex/useAutoPictureInPicture'
 import { FULLSCREEN_DOCK_HEADER_SELECTOR, useFullscreenDocks } from './opentubex/useFullscreenDocks'
 import { createMobilePlayerAdjustments, SYSTEM_BRIGHTNESS } from '../../helpers/mobilePlayerAdjustments'
@@ -4024,10 +4024,9 @@ const showPlaybackRateAdjustedTimestamp = computed(() => {
   return store.getters.getShowPlaybackRateAdjustedTimestamp
 })
 
-watch(() => [store.getters.getEnableDoubleTapSeek, store.getters.getEnableDoubleTapFullscreen], () => {
+watch(() => store.getters.getEnableDoubleTapSeek, (enabled) => {
   configurePlayerControls(() => ui.configure({
-    doubleClickForFullscreen: isDoubleClickForFullscreenEnabled(),
-    seekOnTaps: hasTouchScreen() && store.getters.getEnableDoubleTapSeek
+    seekOnTaps: hasTouchScreen() && enabled
   }))
 })
 
@@ -5608,13 +5607,13 @@ function getBigButtons(showPlayButton, mobile) {
 }
 
 /**
- * Shaka's double-click fullscreen option also covers double taps, so on
- * touch screens the double-tap setting turns off both.
+ * Shaka's double-click fullscreen option also covers double taps, which
+ * toggle fullscreen by accident while tapping to show the controls. Keep it
+ * only where a mouse is the main input.
  * @param {boolean} mobile
  */
-function isDoubleClickForFullscreenEnabled(mobile = isCapacitorMobilePlayer()) {
-  return !props.shortsPlayer && !mobile &&
-    (!hasTouchScreen() || store.getters.getEnableDoubleTapFullscreen)
+function isDoubleClickForFullscreenEnabled(mobile) {
+  return !props.shortsPlayer && !mobile && !hasCoarsePointer()
 }
 
 const showPlaybackRateControls = computed(() => {
