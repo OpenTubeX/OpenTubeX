@@ -344,7 +344,7 @@
         v-if="showDeletePlaylistPrompt"
         autosize
         :label="t('User Playlists.Delete Playlist')"
-        :extra-labels="[selectedUserPlaylist?.youTube
+        :extra-labels="[sendsPlaylistChangesToYouTube(selectedUserPlaylist)
           ? t('User Playlists.Delete YouTube Playlist Confirmation')
           : t('User Playlists.Are you sure you want to delete this playlist? This cannot be undone')]"
         :option-names="deletePlaylistPromptNames"
@@ -474,7 +474,7 @@ import {
 } from '../../helpers/playlist-preferences-sync'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { downloadMenuItem, downloadTemplateMenuItems } from '../../helpers/templateDownloads'
-import { isRejectedByYouTube, YOUTUBE_REJECTED_PLAYLIST_CHARACTERS } from '../../helpers/youtube-sync'
+import { isRejectedByYouTube, sendsPlaylistChangesToYouTube, YOUTUBE_REJECTED_PLAYLIST_CHARACTERS } from '../../helpers/youtube-sync'
 import { useLocalSearch } from '../../composables/useLocalSearch'
 import { useFittedButtonLabels } from '../../composables/useFittedButtonLabels'
 import { usePlaylistDownloadVideos } from '../../composables/usePlaylistDownloadVideos'
@@ -1033,7 +1033,7 @@ const inputPlaylistWithNameExists = computed(() => {
 const inputRejectedByYouTube = computed(() => {
   const playlist = selectedUserPlaylist.value
   const youTubePlaylistId = playlist?.youTube?.playlistId
-  if (youTubePlaylistId == null || youTubePlaylistId === 'WL' || youTubePlaylistId === 'LL') return false
+  if (!sendsPlaylistChangesToYouTube(playlist) || youTubePlaylistId === 'WL' || youTubePlaylistId === 'LL') return false
   const description = newDescription.value ?? ''
   return (newTitle.value !== playlist.playlistName && isRejectedByYouTube(newTitle.value)) ||
     (description !== (playlist.description ?? '') && isRejectedByYouTube(description))

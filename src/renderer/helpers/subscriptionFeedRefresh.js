@@ -5,7 +5,7 @@ import {
   refreshSubscriptionPostsFromRemote,
   refreshSubscriptionShortsFromRemote,
   refreshSubscriptionVideosFromRemote,
-  withSharedChannelUploads
+  withSharedChannelRequests
 } from './subscriptions'
 import { withAndroidSubscriptionRefreshBatch } from './androidSubscriptionRefresh'
 import { getEnabledSubscriptionFeedSources } from './newSubscriptionFeed'
@@ -20,14 +20,15 @@ const REFRESHERS = {
 }
 
 /**
- * Refreshes the feeds one after another, sharing the channels' uploads between them.
+ * Refreshes the feeds one after another, sharing the channels' uploads, and
+ * which channels are removed, between them.
  * @param {SubscriptionFeedCategory[]} categories
  * @param {{ t: (key: string) => string, automatic?: boolean }} options
  * @param {(category: SubscriptionFeedCategory, result: unknown) => void} [onRefreshed] Called after each feed
  */
 export async function refreshSubscriptionFeeds(categories, options, onRefreshed) {
   const cancelCountAtStart = getSubscriptionRefreshCancelCount()
-  await withAndroidSubscriptionRefreshBatch(() => withSharedChannelUploads(async () => {
+  await withAndroidSubscriptionRefreshBatch(() => withSharedChannelRequests(async () => {
     for (const category of categories) {
       // Also covers a cancellation between two feeds, when no feed refresh
       // was running to receive it

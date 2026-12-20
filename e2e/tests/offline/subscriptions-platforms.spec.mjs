@@ -935,6 +935,25 @@ test.describe('Channels on other platforms', () => {
     await title.click({ button: 'right' })
     await menu.getByRole('menuitem', { name: 'Unfollow', exact: true }).click()
     await expect.poll(() => page.evaluate(() => window.$store.getters.getFollowedChannels)).toEqual([])
+
+    // Like YouTube channels, hidden channels leave the results, and so do their videos
+    await title.click({ button: 'right' })
+    await menu.getByRole('menuitem', { name: 'Hide channel', exact: true }).click()
+    await expect(title).toHaveCount(0)
+    expect(await page.evaluate(() => window.$store.getters.getChannelsHiddenParsed)).toEqual([expect.objectContaining({
+      name: `twitch:${CHANNEL.id}`,
+      preferredName: CHANNEL.name,
+      iconHref: `/external-channel?platform=twitch&id=${CHANNEL.id}`
+    })])
+    await page.evaluate(() => window.$store.dispatch('updateChannelsHidden', '[]'))
+    await page.getByRole('combobox', { name: 'Type' }).click()
+    await page.getByRole('option', { name: 'Videos' }).click()
+    const videos = page.locator('.platformSearch .ft-list-item')
+    await expect(videos).toHaveCount(2)
+    await videos.first().locator('.h3Title').click({ button: 'right' })
+    await menu.getByRole('menuitem', { name: 'Hide channel', exact: true }).click()
+    await expect(videos).toHaveCount(0)
+    expect(await page.evaluate(key => window.$store.getters.getChannelsHiddenNames.has(key), `twitch:${CHANNEL.id}`)).toBe(true)
   })
 
   test('browses Twitch, searches it for categories and opens a category with its live streams', async ({ page }) => {

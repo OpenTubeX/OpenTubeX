@@ -4478,6 +4478,11 @@ test.describe('with a playlist that mixes episodes and videos', () => {
     await playToTheEnd(page)
     await expect.poll(() => currentRoute(page)).toEqual({ path: '/external-media', url: EPISODES[1], playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-2' })
     await expectPlaying(page)
+
+    // The media page skips back through the playlist too, and the video before the episode starts.
+    await page.keyboard.press('Shift+P')
+    await expect.poll(() => currentRoute(page)).toEqual({ path: '/watch/jNQXAC9IVRw', playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-video' })
+    await expectPlaying(page)
   })
 
   test('the media page follows the watch page\'s Autoplay choice for the playlist', async ({ app, page }) => {

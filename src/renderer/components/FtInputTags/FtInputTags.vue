@@ -166,6 +166,16 @@ const props = defineProps({
     type: Function,
     default: (_) => ({ preferredName: '', icon: '' }),
   },
+  /**
+   * For channel tags, the tag of an address that the list takes whole, such
+   * as that of a channel on another site, and how to find its details like
+   * `findTagInfo`, or null for other text
+   * @type {import('vue').PropType<((text: string) => { name: string, findTagInfo: () => Promise<{ name?: string, preferredName?: string, icon?: string, iconHref?: string, err?: unknown }> } | null) | null>}
+   */
+  resolveTagAddress: {
+    type: Function,
+    default: null,
+  },
   settingKey: {
     type: String,
     default: ''
@@ -226,25 +236,31 @@ async function updateTags(text) {
  * @param {string} text
  */
 async function updateChannelTags(text) {
+  const address = props.resolveTagAddress?.(text.trim()) ?? null
   // get text without spaces after last '/' in url, if any
-  const name = text.split('/').at(-1).trim()
+  const name = address?.name ?? text.split('/').at(-1).trim()
 
-  if (!props.validateTagName(name)) {
+  if (address === null && !props.validateTagName(name)) {
     emit('invalid-name')
     return
   }
 
   if (!props.tagList.some((tag) => tag.name === name)) {
     // tag info searching allow api calls to be used
-    const { preferredName, icon, iconHref, err } = await props.findTagInfo(name)
+    const { name: foundName, preferredName, icon, iconHref, err } = await (address ? address.findTagInfo() : props.findTagInfo(name))
 
     if (err) {
       emit('error-find-tag-info')
       return
     }
 
-    const newTag = { name, preferredName, icon, iconHref }
-    emit('change', [...props.tagList, newTag])
+    // The address can name the channel with another of its IDs
+    const newTag = { name: foundName ?? name, preferredName, icon, iconHref }
+    if (props.tagList.some((tag) => tag.name === newTag.name)) {
+      emit('already-exists')
+    } else {
+      emit('change', [...props.tagList, newTag])
+    }
   } else {
     emit('already-exists')
   }

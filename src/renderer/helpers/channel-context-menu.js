@@ -2,6 +2,7 @@ import store from '../store/index'
 import { channelGroupPrompt, channelUnsubscribeConfirmation, confirmUnsubscription } from './contextMenuPrompts'
 import { getPlatformFetch } from './platformFetch'
 import { findFollowedChannel, followPlatformChannel, unfollowPlatformChannel } from './platformFeed'
+import { isPlatformChannelHidden, setPlatformChannelHidden } from './hiddenPlatformChannels'
 import { isPlatformEnabled } from './enabledPlatforms'
 import { copyToClipboard, showToast } from './utils'
 import { getPlatform, getPlatformChannelKey } from '../../platforms/index'
@@ -151,8 +152,10 @@ function getPlatformChannelLinkDetails(link, href, appUrl) {
     link.closest('.ft-list-channel')?.querySelector('.h3Title')?.textContent?.trim() ||
     link.textContent?.trim() ||
     id
+  const avatar = link.querySelector('img:not(.retryImagePlaceholder)')?.getAttribute('src') ||
+    link.closest('.ft-list-channel')?.querySelector('img:not(.retryImagePlaceholder)')?.getAttribute('src') || null
   // Links to the channel's own site copy their address instead of the one the channel loads with
-  return { platform: platform.id, id, name, url: href === link.href ? undefined : link.href }
+  return { platform: platform.id, id, name, avatar, url: href === link.href ? undefined : link.href }
 }
 
 /**
@@ -180,13 +183,14 @@ async function loadPlatformChannel(platformId, id) {
 }
 
 /**
- * @param {{ platform: string, id: string, name: string, url?: string }} channel
+ * @param {{ platform: string, id: string, name: string, avatar?: string | null, url?: string }} channel
  * @param {(key: string, parameters?: object) => string} t
  * @param {boolean} copyLink
  */
-function getPlatformChannelLinkMenuItems({ platform, id, url: linkUrl }, t, copyLink) {
+function getPlatformChannelLinkMenuItems({ platform, id, name, avatar, url: linkUrl }, t, copyLink) {
   const followed = findFollowedChannel(platform, id)
   const pinned = findPinnedPlatformChannel(platform, id)
+  const hidden = isPlatformChannelHidden(platform, id)
   const showError = (message) => showToast({ message, icon: ['fas', 'circle-exclamation'] })
   const showLoadError = (error) => {
     console.error('Failed to load the channel', error)
@@ -244,6 +248,12 @@ function getPlatformChannelLinkMenuItems({ platform, id, url: linkUrl }, t, copy
       ])
       if (!saved) showError(t('Channel.Failed to save subscription settings'))
     }
+  }, {
+    // Like on YouTube channels, the channel filter hides the channel from lists
+    label: hidden ? t('Video.Unhide Channel') : t('Video.Hide Channel'),
+    icon: hidden ? ['fas', 'user-check'] : ['fas', 'user-lock'],
+    enabled: true,
+    run: () => setPlatformChannelHidden({ platform, id, name, avatar: avatar ?? followed?.avatar ?? pinned?.thumbnail }, !hidden, t)
   }]
   if (!copyLink) return items
 

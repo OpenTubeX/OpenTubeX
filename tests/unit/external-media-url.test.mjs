@@ -42,6 +42,9 @@ test('opens channel pages of supported platforms instead of playing them with yt
     { path: '/external-media', query: { url: 'https://www.dailymotion.com/video/x123abc' } })
   assert.deepEqual(getExternalUrlRoute('https://www.twitch.tv/videos/123456789', []),
     { path: '/external-media', query: { url: 'https://www.twitch.tv/videos/123456789' } })
+  // Media starts at the moment its link names, which the history leaves out
+  assert.deepEqual(getExternalUrlRoute('https://www.twitch.tv/videos/123456789?t=1h2m3s', []),
+    { path: '/external-media', query: { url: 'https://www.twitch.tv/videos/123456789', timestamp: '3723' } })
   // Channels of platforms the user doesn't use play like other sites
   assert.deepEqual(getExternalUrlRoute('https://www.twitch.tv/example', ['twitch']),
     { path: '/external-media', query: { url: 'https://www.twitch.tv/example' } })

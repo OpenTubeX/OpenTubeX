@@ -135,6 +135,7 @@
                 :autoplay-requested="queuedAutoplay || autoplaysInBackground"
                 :plays-silently-in-background="autoplaysInBackground"
                 :can-skip-next="nextQueuedItem !== null"
+                :can-skip-previous="canSkipToPrevious"
                 :up-next-video="companionLoopsEndlessly ? null : nextQueuedItem"
                 :up-next-timeline="soundtrackTimeline"
                 :queue-available="queueAvailable"
@@ -171,6 +172,7 @@
                 @toggle-transcript="toggleTranscript"
                 @open-download="showDownloadPrompt = true"
                 @skip-to-next="skipToNext"
+                @skip-to-prev="skipToPrevious"
                 @up-next-play="playNextQueuedItem"
               />
               <!-- eslint-disable-next-line vuejs-accessibility/media-has-caption -->
@@ -701,6 +703,8 @@
             :class="{ theatrePlaylist: useTheatreMode }"
             @close="closePlaylist"
             @pause-player="player?.pause()"
+            @restart-current-video="restartMedia"
+            @skip-availability-change="availability => playlistSkipAvailability = availability"
           />
         </WatchSidebarPanel>
       </aside>
@@ -2224,12 +2228,36 @@ function playlistAutoplays() {
   return !autoplayInterruption.stopsAutoplay()
 }
 
+/** Whether a skip keeps playing, which only media that plays or is about to does */
+function skipKeepsPlaying() {
+  return player.value?.isPlaybackIntended() === true || player.value?.isPaused() === false
+}
+
 /**
  * Like on the watch page, a skip to the playlist's next entry keeps the play
  * state, while queued items, which the user chose to play, always start.
  */
 function skipToNext() {
-  return playNextQueuedItem({ autoplay: player.value?.isPlaybackIntended() === true || player.value?.isPaused() === false })
+  return playNextQueuedItem({ autoplay: skipKeepsPlaying() })
+}
+
+// What the playlist panel says it can skip to, see `WatchVideoPlaylist`
+const playlistSkipAvailability = ref({ canPlayNext: false, canPlayPrevious: false })
+// Like on the watch page, Previous steps back through the playlist in the order it plays.
+const canSkipToPrevious = computed(() => playlistPanelAvailable.value && playlistSkipAvailability.value.canPlayPrevious)
+
+function skipToPrevious() {
+  if (!canSkipToPrevious.value) return
+  watchVideoPlaylist.value?.playPreviousVideo({ autoplay: skipKeepsPlaying() })
+}
+
+/**
+ * Starts the media over, as when the playlist's previous entry is the playing one.
+ * @param {boolean} autoplay
+ */
+function restartMedia(autoplay) {
+  seekTo(0)
+  if (autoplay) player.value?.play()
 }
 
 /**
@@ -2283,8 +2311,11 @@ function withoutTimestamp(fullPath) {
 }
 
 // The operating system's media controls offer the same skip as the player.
-watch(() => nextQueuedItem.value !== null, available => {
-  tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', available ? { nexttrack: skipToNext } : {})
+watch([() => nextQueuedItem.value !== null, canSkipToPrevious], ([canSkipNext, canSkipPrevious]) => {
+  tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', {
+    ...canSkipPrevious ? { previoustrack: skipToPrevious } : {},
+    ...canSkipNext ? { nexttrack: skipToNext } : {}
+  })
 }, { immediate: true })
 
 function handlePlaybackStopped() {

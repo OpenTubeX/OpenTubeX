@@ -416,7 +416,7 @@
 
 <script setup>
 import { computed, defineAsyncComponent, inject, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import WatchVideoDownloadPrompt from '../WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import { downloadMenuItem } from '../../helpers/templateDownloads'
 import { useI18n } from 'vue-i18n'
@@ -473,6 +473,7 @@ import { findPlatformMetadata, getPlatformCategoryRoute, getPlatformChannelRoute
 import { isPlatformEnabled } from '../../helpers/platformEnabled'
 import { withTabTitle } from '../../helpers/tabTitles'
 import { getStreamTogetherRows } from '../../helpers/streamTogether'
+import { isPlatformChannelHidden, setPlatformChannelHidden } from '../../helpers/hiddenPlatformChannels'
 import { findMediaFileFeedUrl, getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 
 const props = defineProps({
@@ -1176,6 +1177,21 @@ const extraThumbnailActionButton = computed(() => {
   }
 })
 
+const route = useRoute()
+// Like on YouTube videos, the channel filter applies outside the subscription feeds
+const canHideChannel = computed(() => platform.value !== null && Boolean(props.data.channelId) &&
+  route.name !== 'subscriptions' && route.name !== 'default')
+const hideChannelItem = computed(() => {
+  if (!canHideChannel.value) return null
+  const channel = { platform: platform.value.id, id: props.data.channelId, name: props.data.author, avatar: channelAvatar.value || null }
+  const hidden = isPlatformChannelHidden(channel.platform, channel.id)
+  return {
+    label: hidden ? t('Video.Unhide Channel') : t('Video.Hide Channel'),
+    icon: hidden ? ['fas', 'user-check'] : ['fas', 'user-lock'],
+    run: () => setPlatformChannelHidden(channel, !hidden, t)
+  }
+})
+
 const menuItems = computed(() => {
   const watched = position.value?.watched === true
   // The bottom sheet leads with the thumbnail actions, so it leaves out list
@@ -1267,6 +1283,7 @@ const menuItems = computed(() => {
     })
   }
   if (downloadItem.value) items.push(downloadItem.value)
+  if (hideChannelItem.value) items.push(hideChannelItem.value)
   if (inUserPlaylist.value && (props.canMoveVideoUp || props.canMoveVideoDown)) {
     if (items.length > 0 && items.at(-1).type !== 'separator') items.push({ type: 'separator' })
     if (props.canMoveVideoUp) {

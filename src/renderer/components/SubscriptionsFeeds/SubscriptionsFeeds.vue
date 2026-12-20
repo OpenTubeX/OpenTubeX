@@ -103,6 +103,7 @@ import { useListType } from '../../composables/useListType'
 import { useFeedFirstScreenItemCount } from '../FtListFeedItem/feedFirstScreen'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
 import { useFollowedRssFeedItems } from '../../composables/useFollowedRssFeedItems'
+import { useEarlyHistoryEntries } from '../../composables/useEarlyHistoryEntries'
 import { useKeepAliveEffectScope } from '../../composables/useKeepAliveEffectScope'
 import { useFeedRefreshStatus } from '../../composables/useSubscriptionFeedStatus'
 import { refreshFeedTogether } from '../../helpers/feedsRefreshedTogether'
@@ -118,6 +119,7 @@ import {
   rssFeedsNextAutoRefresh,
   rssFeedsRefreshing
 } from '../../helpers/rssFeeds'
+import { getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { filterFollowedFeedItems } from '../../helpers/subscriptionFilters'
 import { isFeedItemBlurred } from '../../helpers/blockedItems'
 import store from '../../store/index'
@@ -141,6 +143,7 @@ const storedDataLimit = Number.parseInt(sessionStorage.getItem(dataLimitStorageK
 const dataLimit = ref(storedDataLimit > 0 ? storedDataLimit : PAGE_SIZE)
 const shownItems = computed(() => items.value.length > dataLimit.value ? items.value.slice(0, dataLimit.value) : items.value)
 const itemKeys = computed(() => shownItems.value.map(getRssFeedItemKey))
+useEarlyHistoryEntries(() => shownItems.value.map(item => getExternalMediaHistoryId(item.url)))
 
 function loadMore() {
   dataLimit.value += PAGE_SIZE

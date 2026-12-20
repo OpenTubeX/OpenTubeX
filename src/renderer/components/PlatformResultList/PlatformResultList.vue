@@ -53,6 +53,7 @@ import FtListPlatformPlaylist from '../FtListPlatformPlaylist/FtListPlatformPlay
 
 import { useListType } from '../../composables/useListType'
 import { platformResultKey } from '../../../platforms/results'
+import { getPlatformChannelKey } from '../../../platforms/routes'
 import { useFeedFirstScreenItemCount } from '../FtListFeedItem/feedFirstScreen'
 import { containsForbiddenText } from '../../helpers/blockedItems'
 import store from '../../store/index'
@@ -110,12 +111,36 @@ function resultTexts(result) {
   }
 }
 
-/** The results, without those the block list hides, or with them blurred */
+/**
+ * The channels a result is or belongs to, like a live stream's collaborators
+ * @param {import('../../../platforms/types').PlatformResult} result
+ * @returns {{ platform: string, id: string }[]}
+ */
+function resultChannels(result) {
+  switch (result.kind) {
+    case 'item': return [
+      { platform: result.item.platform, id: result.item.channelId },
+      ...(result.item.collaborators ?? []).map(({ id }) => ({ platform: result.item.platform, id }))
+    ]
+    case 'playlist': return [{ platform: result.playlist.platform, id: result.playlist.channelId }]
+    case 'channel': return [result.channel]
+    default: return []
+  }
+}
+
+/** The results, without those the block lists hide, or with them blurred */
 const shownResults = computed(() => {
   const forbiddenTitles = props.hideForbiddenTitles ? store.getters.getActiveForbiddenTitles : []
+  // Like on YouTube, a channel's own page still lists what it uploaded
+  const hiddenChannels = store.getters.getActiveChannelsHiddenNames
+  const ownChannel = props.channel ? getPlatformChannelKey(props.channel) : null
   const blur = store.getters.getBlurBlockedItemsActive
   return props.results.flatMap(result => {
-    const blocked = containsForbiddenText(resultTexts(result), forbiddenTitles)
+    const blocked = containsForbiddenText(resultTexts(result), forbiddenTitles) || (hiddenChannels.size > 0 &&
+      resultChannels(result).some(channel => {
+        const key = getPlatformChannelKey(channel)
+        return channel.id !== '' && key !== ownChannel && hiddenChannels.has(key)
+      }))
     return blocked && !blur ? [] : [{ result, id: platformResultKey(result), blocked }]
   })
 })

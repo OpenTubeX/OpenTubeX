@@ -787,8 +787,7 @@ function handlePlaylistChange(change) {
   // Taken now, as the playlist can change before the edit goes out.
   const playlist = 'playlist' in change ? change.playlist : store.getters.getPlaylist(change.localId)
   const account = getSyncAccount()
-  if (!playlist?.youTube || !account || !store.getters.getYouTubeAccountSyncPlaylists ||
-    playlist.youTube.accountKey !== getYouTubeSyncKey(account)) return
+  if (!sendsPlaylistChangesToYouTube(playlist, account)) return
   const { _id: localId, playlistName, youTube: { playlistId } } = playlist
 
   withSyncLock(() => pushPlaylistChange(change, playlistId, localId, account)).then(reordered => {
@@ -808,6 +807,17 @@ function handlePlaylistChange(change) {
       refreshYouTubePlaylist(localId, restoreAfterRefusedEdit(change))
     }
   })
+}
+
+/**
+ * Whether changes to the playlist go to YouTube too, which needs playlist sync
+ * and the account that the playlist is synced from.
+ * @param {{ youTube?: YouTubePlaylistLink } | null | undefined} playlist
+ * @param {YouTubeAccount | null} [account]
+ */
+export function sendsPlaylistChangesToYouTube(playlist, account = getSyncAccount()) {
+  return !!playlist?.youTube && account !== null && store.getters.getYouTubeAccountSyncPlaylists &&
+    playlist.youTube.accountKey === getYouTubeSyncKey(account)
 }
 
 /** The characters YouTube refuses in playlist names and descriptions, for messages. */

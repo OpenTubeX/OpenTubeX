@@ -1150,9 +1150,7 @@ function playNextVideo({ autoplay = false } = {}) {
       emit('restart-current-video', autoplay)
       return
     }
-    // Like queued media, the media page of an entry from another site starts it,
-    // where the watch page starts the next video itself.
-    if (autoplay && routerPushPayload.path === '/external-media') requestQueuedPlayback(tabId, router.resolve(routerPushPayload).fullPath)
+    if (autoplay) requestPlaybackOnOtherPage(routerPushPayload)
     router.push(routerPushPayload)
   }
 
@@ -1233,6 +1231,19 @@ function staysOnCurrentRoute(route) {
 }
 
 /**
+ * Like queued media, an entry that plays on another page than the playing one
+ * starts once its page opens: the media page of an entry from another site, or
+ * the watch page that the media page opens. The watch page starts its own next
+ * video itself.
+ * @param {ReturnType<typeof playlistItemRoute>} route
+ */
+function requestPlaybackOnOtherPage(route) {
+  if (route.path === '/external-media' || router.currentRoute.value.path === '/external-media') {
+    requestQueuedPlayback(tabId, router.resolve(route).fullPath)
+  }
+}
+
+/**
  * @param {{ autoplay?: boolean }} [options] whether to start the previous entry, which manual skips only do while one plays
  * @returns {string|null} the video ID it navigated to, or null when it did not navigate
  */
@@ -1265,9 +1276,7 @@ function playPreviousVideo({ autoplay = false } = {}) {
     emit('restart-current-video', autoplay)
     return null
   }
-  // Like queued media, the media page of an entry from another site starts it,
-  // where the watch page starts the previous video itself.
-  if (autoplay && route.path === '/external-media') requestQueuedPlayback(tabId, router.resolve(route).fullPath)
+  if (autoplay) requestPlaybackOnOtherPage(route)
   router.push(route)
   return targetPlaylistItem.videoId
 }

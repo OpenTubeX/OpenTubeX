@@ -23,7 +23,7 @@ async function loadFeedRefresh(context) {
   const source = await readFile(new URL('../../src/renderer/helpers/subscriptionFeedRefresh.js', import.meta.url), 'utf8')
   return vm.runInNewContext(`${source.slice(source.indexOf('/** @typedef')).replaceAll('export ', '')}
     ({ refreshSubscriptionFeed, refreshSubscriptionFeeds })`, {
-    withSharedChannelUploads: refresh => refresh(),
+    withSharedChannelRequests: refresh => refresh(),
     getSubscriptionRefreshCancelCount: () => 0,
     refreshSubscriptionLiveFromRemote() {},
     refreshSubscriptionPostsFromRemote() {},

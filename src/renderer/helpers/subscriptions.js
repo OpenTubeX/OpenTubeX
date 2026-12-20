@@ -185,6 +185,13 @@ async function fetchYouTubeFeed(query, init = { signal: activeRefresh?.controlle
  * @type {Map<string, Promise<{ videoId: string, published: number, isShort?: boolean }[] | null>> | null}
  */
 let sharedChannelUploads = null
+/**
+ * Channels that YouTube or Invidious reported as removed during one
+ * refresh-all, with the errors that said so. The later feeds list them with
+ * these errors instead of requesting them again.
+ * @type {Map<string, Map<string, string>> | null}
+ */
+let sharedRemovedChannels = null
 
 /**
  * Refresh only due premieres, preserving the channel's full-refresh timestamp
@@ -548,6 +555,7 @@ function recordSubscriptionChannelResult(refresh, channel) {
     return
   }
 
+  if (refresh.removedChannelIds.has(channel.id)) sharedRemovedChannels?.set(channel.id, messages)
   const isNew = setSubscriptionChannelError(channel.id, refresh.tab, {
     reasons: [...new Set(messages.values())],
     trace: [...messages.keys()].join('\n'),
@@ -638,6 +646,17 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, 
       // skipped. After a cancellation, the ones in flight still finish and are cached.
       if (signal.aborted) return
 
+      // An earlier feed of the same refresh-all found the channel removed
+      const removedErrors = sharedRemovedChannels?.get(channel.id)
+      if (removedErrors) {
+        refresh.errors.set(channel.id, new Map(removedErrors))
+        refresh.unavailableChannelIds.add(channel.id)
+        refresh.removedChannelIds.add(channel.id)
+        recordSubscriptionChannelResult(refresh, channel)
+        onSettled()
+        return
+      }
+
       if (process.env.IS_ELECTRON) {
         // A failed or cancelled refresh stops waiting, while the recovery
         // script keeps running for playback.
@@ -694,17 +713,20 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, 
 }
 
 /**
- * Lets the feed refreshes run by `refresh` share each channel's upload feed.
+ * Lets the feed refreshes run by `refresh` share each channel's upload feed,
+ * and which channels are removed.
  * @template T
  * @param {() => Promise<T>} refresh
  * @returns {Promise<T>}
  */
-export async function withSharedChannelUploads(refresh) {
+export async function withSharedChannelRequests(refresh) {
   sharedChannelUploads = new Map()
+  sharedRemovedChannels = new Map()
   try {
     return await refresh()
   } finally {
     sharedChannelUploads = null
+    sharedRemovedChannels = null
   }
 }
 

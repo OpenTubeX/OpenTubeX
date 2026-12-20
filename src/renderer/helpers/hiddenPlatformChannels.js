@@ -1,0 +1,48 @@
+import store from '../store/index'
+import { showToast } from './utils'
+import { getPlatformChannelKey, getPlatformChannelRoute } from '../../platforms/routes'
+
+/**
+ * The channel filter's entry of a channel of another platform. It is keyed by
+ * platform, as IDs of different platforms can be the same, and its icon links
+ * to the channel's page.
+ * @param {{ platform: string, id: string, name: string, avatar?: string | null }} channel
+ */
+export function getHiddenPlatformChannelTag({ platform, id, name, avatar }) {
+  const { path, query } = getPlatformChannelRoute(platform, id)
+  return {
+    name: getPlatformChannelKey({ platform, id }),
+    preferredName: name,
+    icon: avatar ?? '',
+    iconHref: `${path}?${new URLSearchParams(query)}`,
+  }
+}
+
+/**
+ * Whether the channel filter lists the channel of another platform
+ * @param {string} platform
+ * @param {string} id
+ */
+export function isPlatformChannelHidden(platform, id) {
+  return store.getters.getChannelsHiddenNames.has(getPlatformChannelKey({ platform, id }))
+}
+
+/**
+ * Adds the channel of another platform to the channel filter, or removes it,
+ * like the Hide Channel action of YouTube videos.
+ * @param {{ platform: string, id: string, name: string, avatar?: string | null }} channel
+ * @param {boolean} hidden
+ * @param {(key: string, parameters?: object) => string} t
+ */
+export function setPlatformChannelHidden(channel, hidden, t) {
+  const tag = getHiddenPlatformChannelTag(channel)
+  // Edit the saved list, which sync or another window may have changed.
+  store.dispatch('updateChannelsHidden', saved => {
+    const others = JSON.parse(saved).filter(entry => (typeof entry === 'string' ? entry : entry?.name) !== tag.name)
+    return JSON.stringify(hidden ? [...others, tag] : others)
+  })
+  showToast({
+    message: hidden ? t('Channel Hidden', { channel: channel.name }) : t('Channel Unhidden', { channel: channel.name }),
+    icon: hidden ? ['fas', 'eye-slash'] : ['fas', 'eye']
+  })
+}
