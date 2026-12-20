@@ -14,6 +14,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        BackupExclusion.apply()
         return true
     }
 
@@ -30,5 +31,46 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                                           sessionRole: connectingSceneSession.role)
         config.delegateClass = SceneDelegate.self
         return config
+    }
+}
+
+/// Keeps the library, WebView data and widget data out of iCloud and computer
+/// backups, like Android keeps them out of cloud backups. iOS can't tell those
+/// from a transfer to a new device, so sync or a backup file moves the library.
+enum BackupExclusion {
+    static func apply() {
+        let manager = FileManager.default
+        let library = manager.urls(for: .libraryDirectory, in: .userDomainMask)[0]
+        var directories = [
+            // The library database and download staging
+            manager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0],
+            // Created before the WebView first stores data, so its first data is excluded too
+            library.appendingPathComponent("WebKit", isDirectory: true),
+            library.appendingPathComponent("Cookies", isDirectory: true),
+        ]
+        if let group = HomeWidgetStore.groupContainer {
+            directories.append(group.appendingPathComponent("HomeWidgets", isDirectory: true))
+            directories.append(group.appendingPathComponent("ShareActions", isDirectory: true))
+        }
+        for directory in directories { exclude(directory) }
+        // Earlier versions saved it without the mark
+        if var file = ShareActionStore.configurationFile, FileManager.default.fileExists(atPath: file.path) {
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            do {
+                try file.setResourceValues(values)
+            } catch {
+                NSLog("Unable to exclude %@ from backups: %@", file.lastPathComponent, error.localizedDescription)
+            }
+        }
+        ShareActionStore.removeStagedConfigurations()
+    }
+
+    static func exclude(_ directory: URL) {
+        do {
+            try HomeWidgetStore.createDirectoryOutsideBackups(directory)
+        } catch {
+            NSLog("Unable to exclude %@ from backups: %@", directory.lastPathComponent, error.localizedDescription)
+        }
     }
 }

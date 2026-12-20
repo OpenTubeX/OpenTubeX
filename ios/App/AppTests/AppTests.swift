@@ -515,6 +515,8 @@ final class AppTests: XCTestCase {
             try ShareActionStore.append(action: action, text: "https://youtu.be/jNQXAC9IVRw", scope: "separate-profile", in: directory, time: 5)
         }
         try ShareActionStore.append(action: "open", text: "A title https://youtu.be/jNQXAC9IVRw", scope: nil, in: directory, time: 1)
+        // The extension can queue before the app opens after an update and marks the queue itself.
+        XCTAssertEqual(try directory.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
         XCTAssertThrowsError(try ShareActionStore.append(action: "delete", text: "https://youtu.be/jNQXAC9IVRw", scope: nil, in: directory))
         XCTAssertThrowsError(try ShareActionStore.append(action: "queue", text: "", scope: nil, in: directory))
         // An entry another version wrote, or a partial one, must not block the queue.

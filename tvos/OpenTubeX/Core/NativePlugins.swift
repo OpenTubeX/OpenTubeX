@@ -198,8 +198,6 @@ final class DevicePlugin: NativePlugin {
                     "isVirtual": ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] != nil,
                 ] as [String: Any]
             }
-        case "getId":
-            return ["identifier": await MainActor.run { UIDevice.current.identifierForVendor?.uuidString ?? "" }]
         default:
             throw NativePlugins.unimplemented("Device", method)
         }

@@ -6,6 +6,8 @@ import AVFoundation
 /// a rendition for each caption track, so they show in the player's subtitle menu.
 final class CaptionedHLS: NSObject, AVAssetResourceLoaderDelegate, @unchecked Sendable {
     static let scheme = "opentubex-hls"
+    /// Without persistent cookies or a disk cache, like the app's other requests
+    private static let session = URLSession(configuration: .ephemeral)
     let asset: AVURLAsset
     private let manifest: URL
     private let captions: [Caption]
@@ -25,7 +27,7 @@ final class CaptionedHLS: NSObject, AVAssetResourceLoaderDelegate, @unchecked Se
                         shouldWaitForLoadingOfRequestedResource loadingRequest: AVAssetResourceLoadingRequest) -> Bool {
         guard let url = loadingRequest.request.url, url.scheme == Self.scheme else { return false }
         if url.path == "/master.m3u8" {
-            URLSession.shared.dataTask(with: manifest) { [self] data, response, error in
+            Self.session.dataTask(with: manifest) { [self] data, response, error in
                 guard let data, error == nil, (response as? HTTPURLResponse)?.statusCode == 200 else {
                     loadingRequest.finishLoading(with: error ?? URLError(.badServerResponse))
                     return
