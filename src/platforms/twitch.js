@@ -296,12 +296,13 @@ function userQuery(fields, declarations = '') {
 
 /**
  * @param {import('./types.js').PlatformChannelTab} tab
- * @param {string | null} cursor of a later page, which leaves out the live stream the first one has
+ * @param {string | null} cursor of a later page, which leaves out the live stream the first one has but
+ * still learns its recording, so the recording isn't listed besides it
  */
 function tabFields(tab, cursor) {
   return tab === 'clips'
     ? `clips(first: ${CHANNEL_PAGE_SIZE}, after: $cursor, criteria: { period: ALL_TIME, sort: VIEWS_DESC }) { ${PAGE_FIELDS} { ${CLIP_FIELDS} } } }`
-    : `${cursor === null ? STREAM_FIELDS : ''} videos(first: ${CHANNEL_PAGE_SIZE}, after: $cursor, sort: TIME) { ${PAGE_FIELDS} { ${VIDEO_FIELDS} } } }`
+    : `${cursor === null ? STREAM_FIELDS : 'stream { archiveVideo { id } }'} videos(first: ${CHANNEL_PAGE_SIZE}, after: $cursor, sort: TIME) { ${PAGE_FIELDS} { ${VIDEO_FIELDS} } } }`
 }
 
 /**

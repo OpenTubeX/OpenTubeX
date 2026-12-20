@@ -231,26 +231,27 @@ test('retries a channel tab whose list fails once, and fails the tab, not the ch
 
   // Later pages leave out the live stream, which the first page has
   const live = { id: '41', title: 'Live', createdAt: '2026-01-02T10:00:00Z', viewersCount: 5, archiveVideo: { id: '32' } }
-  const paged = answer(({ variables }) => ({
+  const paged = answer(({ query, variables }) => ({
     data: {
       user: {
         ...channel,
-        ...(variables.cursor === null ? { stream: live } : {}),
+        // Twitch answers only the fields the query asks for
+        ...(query.includes('stream {') ? { stream: variables.cursor === null ? live : { archiveVideo: live.archiveVideo } } : {}),
         videos: variables.cursor === null
-          ? { pageInfo: { hasNextPage: true }, edges: [{ cursor: '32|1', node: { ...video, id: '32' } }, { cursor: '31|1', node: video }] }
-          : { pageInfo: { hasNextPage: false }, edges: [{ cursor: null, node: { ...video, id: '30' } }] }
+          ? { pageInfo: { hasNextPage: true }, edges: [{ cursor: '31|1', node: video }, { cursor: '30|1', node: { ...video, id: '30' } }] }
+          : { pageInfo: { hasNextPage: false }, edges: [{ cursor: null, node: { ...video, id: '32' } }, { cursor: null, node: { ...video, id: '29' } }] }
       }
     }
   }))
   const firstPage = await (await twitch.getChannelWithPage(paged.fetcher, 'streamer', 'videos')).page
-  // The live stream's recording isn't listed besides it
-  assert.deepEqual(firstPage.results.map(result => result.item.id), ['41', '31'])
-  assert.equal(firstPage.continuation, '31|1')
+  assert.deepEqual(firstPage.results.map(result => result.item.id), ['41', '31', '30'])
+  assert.equal(firstPage.continuation, '30|1')
   const nextPage = await twitch.getChannelPage(paged.fetcher, failed.channel, 'videos', firstPage.continuation)
-  assert.deepEqual(nextPage.results.map(result => result.item.id), ['30'])
+  // The live stream's recording isn't listed besides it, also when it comes on a later page
+  assert.deepEqual(nextPage.results.map(result => result.item.id), ['29'])
   assert.equal(nextPage.continuation, null)
-  assert.deepEqual(paged.requests.at(-1).variables, { id: '1001', cursor: '31|1' })
-  assert.doesNotMatch(paged.requests.at(-1).query, /stream \{/)
+  assert.deepEqual(paged.requests.at(-1).variables, { id: '1001', cursor: '30|1' })
+  assert.doesNotMatch(paged.requests.at(-1).query, /stream \{ id/)
 
   // The feed of a followed channel fails like its videos
   failures = 0
