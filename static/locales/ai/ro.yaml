@@ -1234,6 +1234,7 @@ Settings:
     Timestamp Notes:
       Enable: "Activează notele cu marcaj temporal"
       Show Notes: 'Afișează notele'
+    Double-Tap the Sides to Skip: "Atingeți de două ori marginile videoclipului pentru a derula"
     Double-Tap With Two Fingers to Skip Chapters: "Atingeți de două ori cu două degete pentru a sări între capitole"
     Player Controls:
       Audio: Audio
@@ -3045,6 +3046,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Afișează bara de stare doar când glisezi de la marginea ecranului și ascunde-o din nou după un moment. Atingerea playerului nu o mai afișează."
     Ask Before Preloading Large Playlists: "Cere confirmarea înainte de preîncărcarea tuturor videoclipurilor dintr-o listă de redare cu peste {count} videoclipuri."
     Enable Timestamp Notes: 'Adaugă în player un buton care pune videoclipul pe pauză și deschide o notă cu link către momentul curent, și un buton Adaugă marcaj care salvează momentul fără pauză, ca să puteți adăuga o notă mai târziu. Ambele au și comenzi rapide de la tastatură. Pagina Note adună notele după videoclip, unde le puteți edita, copia ca Markdown, salva într-un fișier sau, pe desktop, adăuga în Obsidian.'
+    Double-Tap the Sides to Skip: "Atingeți de două ori partea dreaptă a videoclipului pentru a derula înainte sau partea stângă pentru a derula înapoi, cu intervalul de derulare înainte / înapoi. Fiecare atingere în plus pe aceeași parte derulează din nou."
     Double-Tap With Two Fingers to Skip Chapters: "Atingeți de două ori cu două degete partea dreaptă a videoclipului pentru a trece la capitolul următor sau partea stângă pentru a reveni la începutul capitolului curent. În primele 3 secunde ale unui capitol, partea stângă duce în schimb la capitolul anterior, astfel încât, repetând gestul, vă deplasați înapoi prin capitole."
     Auto Select Dubs: Când sunetul original al unui videoclip este într-o limbă pe care nu o citiți, redă dublajul acestuia într-o limbă pe care o citiți, dacă există. Citiți limba aplicației, limba conținutului și limbile adăugate la „Traducere”. Puteți alege în continuare altă piesă audio în player.
   Download Settings:

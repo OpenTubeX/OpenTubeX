@@ -50,6 +50,7 @@ export function useMobileFullscreenGestures({
   // Shorts keep their controls in view on touch screens, so a tap pauses or resumes them instead.
   toggleShortsPlayback = () => {},
   seekOnDoubleTap,
+  isDoubleTapSeekEnabled = () => true,
   isTwoFingerTapEnabled = () => false,
   onTwoFingerDoubleTap = () => false,
   getSwipeAction = () => 'disabled',
@@ -851,7 +852,7 @@ export function useMobileFullscreenGestures({
     }
 
     const seekDistance = controls?.getConfig().tapSeekDistance ?? 0
-    if (!direction || seekDistance <= 0) {
+    if (!direction || seekDistance <= 0 || !isDoubleTapSeekEnabled()) {
       lastMobileSideTap = null
       applyMobilePlayerSurfaceTap(showControls)
       return

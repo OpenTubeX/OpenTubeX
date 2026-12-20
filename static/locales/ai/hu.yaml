@@ -1234,6 +1234,7 @@ Settings:
     Timestamp Notes:
       Enable: "Időbélyeges jegyzetek engedélyezése"
       Show Notes: 'Jegyzetek megjelenítése'
+    Double-Tap the Sides to Skip: "Tekerés dupla koppintással a videó szélein"
     Double-Tap With Two Fingers to Skip Chapters: "Fejezetek léptetése két ujjal való dupla koppintással"
     Player Controls:
       Audio: Hang
@@ -3040,6 +3041,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Az állapotsor csak a képernyő széléről való húzáskor jelenjen meg, és egy pillanat múlva ismét rejtőzzön el. A lejátszó megérintése már nem jeleníti meg."
     Ask Before Preloading Large Playlists: "Megerősítést kér, mielőtt egy {count} videónál többet tartalmazó lejátszási lista összes videóját előtöltené."
     Enable Timestamp Notes: "Hozzáad a lejátszóhoz egy gombot, amely szünetelteti a videót, és megnyit egy jegyzetet, amely az aktuális pillanatra hivatkozik, valamint egy Jelölő hozzáadása gombot, amely szüneteltetés nélkül menti a pillanatot, így később fűzhetsz hozzá jegyzetet. Mindkettőhöz billentyűparancs is tartozik. A Jegyzetek oldal videók szerint gyűjti a jegyzeteket, ahol szerkesztheted őket, Markdownként másolhatod, fájlba mentheted, vagy asztali gépen hozzáadhatod az Obsidianhoz."
+    Double-Tap the Sides to Skip: "Koppints duplán a videó jobb oldalára az előretekeréshez, vagy a bal oldalára a visszatekeréshez, a gyors előre- és visszatekerés időközével. Minden további koppintás ugyanazon az oldalon ismét teker."
     Double-Tap With Two Fingers to Skip Chapters: "Koppints duplán két ujjal a videó jobb oldalára a következő fejezetre ugráshoz, vagy a bal oldalára az aktuális fejezet elejére való visszatéréshez. Egy fejezet első 3 másodpercében a bal oldal ehelyett az előző fejezetre ugrik, így ismétléssel fejezetről fejezetre visszafelé haladhatsz."
     Auto Select Dubs: Ha egy videó eredeti hangja olyan nyelvű, amelyen Ön nem olvas, lejátssza a szinkronját egy olyan nyelven, amelyen olvas, ha van ilyen. Ön olvas az alkalmazás nyelvén, a tartalom nyelvén, valamint a „Fordítás” alatt hozzáadott nyelveken. A lejátszóban továbbra is választhat másik hangsávot.
   Download Settings:

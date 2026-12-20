@@ -1178,6 +1178,7 @@ Settings:
     Timestamp Notes:
       Enable: "Activar notas con marca de tiempo"
       Show Notes: "Mostrar notas"
+    Double-Tap the Sides to Skip: "Tocar dos veces los lados del vídeo para saltar"
     Double-Tap With Two Fingers to Skip Chapters: "Tocar dos veces con dos dedos para saltar capítulos"
     Player Controls:
       Audio: Audio
@@ -2998,6 +2999,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Muestra la barra de estado solo cuando deslizas desde el borde de la pantalla y vuelve a ocultarla tras un momento. Tocar el reproductor ya no la muestra."
     Ask Before Preloading Large Playlists: "Pide confirmación antes de precargar todos los vídeos de una lista de reproducción con más de {count} vídeos."
     Enable Timestamp Notes: "Añade un botón al reproductor, que pausa el vídeo y abre una nota que enlaza al momento actual, y un botón Añadir marcador, que guarda el momento sin pausar, para que puedas añadir una nota más tarde. Ambos tienen también atajos de teclado. La página Notas reúne tus notas por vídeo, donde puedes editarlas, copiarlas como Markdown, guardarlas en un archivo o, en el ordenador, añadirlas a Obsidian."
+    Double-Tap the Sides to Skip: "Toca dos veces el lado derecho del vídeo para avanzar o el izquierdo para rebobinar según el intervalo de avance/rebobinado rápido. Cada toque adicional en el mismo lado vuelve a saltar."
     Double-Tap With Two Fingers to Skip Chapters: "Toca dos veces con dos dedos el lado derecho del vídeo para saltar al siguiente capítulo, o el lado izquierdo para volver al inicio del capítulo actual. En los primeros 3 segundos de un capítulo, el lado izquierdo va en cambio al capítulo anterior, así que si lo repites vas retrocediendo por los capítulos."
     Auto Select Dubs: Cuando el audio original de un vídeo está en un idioma que no lees, se reproduce su doblaje en uno que sí lees, si lo tiene. Lees el idioma de la aplicación, el idioma del contenido y los idiomas añadidos en «Traducción». Puedes seguir eligiendo otra pista de audio en el reproductor.
   Download Settings:

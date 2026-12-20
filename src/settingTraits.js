@@ -281,6 +281,7 @@ export const SETTING_TRAITS = Object.freeze({
   controlBarButtons: { deviceLocal: true },
   defaultVolume: { deviceLocal: true },
   displayVideoPlayButton: { deviceLocal: true },
+  enableDoubleTapSeek: { deviceLocal: true },
   enableMobileChapterTaps: { deviceLocal: true },
   enableMobileFullscreenSeek: { deviceLocal: true },
   enableMobileFullscreenSwipe: { deviceLocal: true },

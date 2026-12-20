@@ -1187,6 +1187,7 @@ Settings:
     Timestamp Notes:
       Enable: "Ativar notas com marcação de tempo"
       Show Notes: 'Mostrar notas'
+    Double-Tap the Sides to Skip: "Tocar duas vezes nas laterais do vídeo para pular"
     Double-Tap With Two Fingers to Skip Chapters: "Tocar duas vezes com dois dedos para pular capítulos"
     Player Controls:
       Audio: Áudio
@@ -2993,6 +2994,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Mostra a barra de status apenas quando você desliza a partir da borda da tela e a oculta novamente após um momento. Tocar no player não a mostra mais."
     Ask Before Preloading Large Playlists: "Pede confirmação antes de pré-carregar todos os vídeos de uma playlist com mais de {count} vídeos."
     Enable Timestamp Notes: 'Adiciona ao player um botão que pausa o vídeo e abre uma nota com link para o momento atual, e um botão Adicionar marcador que salva o momento sem pausar, para você adicionar uma nota depois. Ambos também têm atalhos de teclado. A página Notas reúne suas notas por vídeo, onde você pode editá-las, copiá-las como Markdown, salvá-las em um arquivo ou, no computador, adicioná-las ao Obsidian.'
+    Double-Tap the Sides to Skip: "Toque duas vezes no lado direito do vídeo para avançar ou no lado esquerdo para retroceder pelo intervalo para avançar/retroceder rapidamente. Cada toque adicional no mesmo lado pula novamente."
     Double-Tap With Two Fingers to Skip Chapters: "Toque duas vezes com dois dedos no lado direito do vídeo para pular para o próximo capítulo, ou no lado esquerdo para voltar ao início do capítulo atual. Nos primeiros 3 segundos de um capítulo, o lado esquerdo vai, em vez disso, para o capítulo anterior, então repetir o gesto volta pelos capítulos um a um."
     Auto Select Dubs: Quando o áudio original de um vídeo está em um idioma que você não consegue ler, reproduz a dublagem em um idioma que você consegue ler, se houver. Você consegue ler o idioma do aplicativo, o idioma do conteúdo e os idiomas adicionados em "Tradução". Você ainda pode escolher outra faixa de áudio no player.
   Download Settings:

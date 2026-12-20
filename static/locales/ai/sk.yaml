@@ -1234,6 +1234,7 @@ Settings:
     Timestamp Notes:
       Enable: "Povoliť poznámky s časovými pečiatkami"
       Show Notes: 'Zobraziť poznámky'
+    Double-Tap the Sides to Skip: "Dvojitým ťuknutím na strany videa posúvať"
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým ťuknutím dvoma prstami preskakovať kapitoly"
     Player Controls:
       Audio: Zvuk
@@ -3039,6 +3040,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Zobraziť stavový riadok len pri potiahnutí od okraja obrazovky a po chvíli ho znova skryť. Ťuknutie na prehrávač ho už nezobrazí."
     Ask Before Preloading Large Playlists: "Pred prednačítaním všetkých videí playlistu s viac ako {count} videami požiada o potvrdenie."
     Enable Timestamp Notes: 'Pridá do prehrávača tlačidlo, ktoré pozastaví video a otvorí poznámku s odkazom na aktuálny okamih, a tlačidlo Pridať značku, ktoré uloží okamih bez pozastavenia, aby ste poznámku mohli pridať neskôr. Obe majú aj klávesové skratky. Stránka Poznámky zhromažďuje vaše poznámky podľa videa, kde ich môžete upraviť, skopírovať ako Markdown, uložiť do súboru alebo na počítači pridať do Obsidianu.'
+    Double-Tap the Sides to Skip: "Dvojitým ťuknutím na pravú stranu videa posuniete dopredu, na ľavú stranu dozadu, a to o interval rýchleho posunu dopredu / dozadu. Každé ďalšie ťuknutie na tú istú stranu posunie znova."
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým ťuknutím dvoma prstami na pravú stranu videa prejdete na ďalšiu kapitolu, na ľavú stranu sa vrátite na začiatok aktuálnej kapitoly. Počas prvých 3 sekúnd kapitoly vás ľavá strana namiesto toho presunie na predchádzajúcu kapitolu, takže opakovaním postupne prechádzate kapitolami späť."
     Auto Select Dubs: Ak je pôvodný zvuk videa v jazyku, ktorému nerozumiete, prehrá sa jeho dabing v jazyku, ktorému rozumiete, ak je k dispozícii. Rozumiete jazyku aplikácie, jazyku obsahu a jazykom pridaným v časti „Preklad“. V prehrávači si stále môžete vybrať inú zvukovú stopu.
   Download Settings:

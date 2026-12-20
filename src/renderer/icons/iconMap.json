@@ -391,6 +391,10 @@
     "ri": "layout-row-line",
     "material": "view-agenda-outline-rounded"
   },
+  "hand-pointer": {
+    "ri": "cursor-hand",
+    "material": "touch-double-outline-rounded"
+  },
   "hashtag": {
     "ri": "hashtag",
     "material": "tag"

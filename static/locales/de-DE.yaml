@@ -1606,6 +1606,7 @@ Settings:
     Keep Status Bar Hidden in Fullscreen: Statusleiste im Vollbild ausgeblendet lassen
     Swipe Left or Right to Seek in Fullscreen: Zum Spulen im Vollbild nach links oder rechts wischen
     Show Swipe to Seek Preview: Vorschau beim Wischen zum Spulen anzeigen
+    Double-Tap the Sides to Skip: Zum Spulen doppelt auf die Seiten des Videos tippen
     Double-Tap With Two Fingers to Skip Chapters: Mit zwei Fingern doppelt tippen, um Kapitel zu überspringen
     Enable Google Cast: "Google Cast aktivieren"
     Enable FCast: "FCast aktivieren"
@@ -3858,6 +3859,7 @@ Tooltips:
       Wenn aktiviert, wird nach dem Ende eines Shorts der nächste Short im Feed abgespielt. Für den letzten Short und Shorts
       mit geöffneten Kommentaren oder einem anderen Bereich gilt stattdessen „Shorts wiederholen“.
     Enable Video Zoom: Zeigt die Zoomsteuerung im Einstellungsmenü des Players an und lässt dich mit zwei Fingern oder mit Tastenkürzeln zoomen und das gezoomte Video anschließend verschieben.
+    Double-Tap the Sides to Skip: Tippe doppelt auf die rechte Seite des Videos, um vorzuspulen, oder auf die linke Seite, um zurückzuspulen, jeweils um das Intervall für Vor-/Zurückspulen. Jedes weitere Tippen auf dieselbe Seite spult erneut.
     Double-Tap With Two Fingers to Skip Chapters: Tippe mit zwei Fingern doppelt auf die rechte Seite des Videos, um zum nächsten Kapitel zu springen, oder auf die linke Seite, um zum Anfang des aktuellen Kapitels zurückzukehren. In den ersten 3 Sekunden eines Kapitels springt die linke Seite stattdessen zum vorherigen Kapitel, sodass du durch Wiederholen kapitelweise zurückgehst.
     Enable Seek History: >-
       Merkt sich bis zum Schließen der App, von wo du in jedem Video weggesprungen bist. Zeigt den Sprungverlauf im
