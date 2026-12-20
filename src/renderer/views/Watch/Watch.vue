@@ -188,6 +188,7 @@
               :chapters-kind="videoChaptersKind"
               :chapters-src="chaptersSrc"
               :title="videoTitle"
+              :display-title="displayVideoTitle"
               :channel-name="channelName"
               :channel-thumbnail="channelThumbnail"
               :artist="musicPlayerArtist"
@@ -353,11 +354,11 @@
                       type="button"
                       class="shortsFullscreenTitleButton"
                       dir="auto"
-                      :aria-label="`${$t('Video.Metadata')}: ${videoTitle}`"
+                      :aria-label="`${$t('Video.Metadata')}: ${displayVideoTitle}`"
                       :aria-expanded="fullscreenDocks.metadata.open"
                       @click="toggleShortsMetadata"
                     >
-                      {{ videoTitle }}
+                      {{ displayVideoTitle }}
                     </button>
                   </h1>
                 </div>
@@ -594,11 +595,11 @@
               type="button"
               class="shortsExternalTitleButton"
               dir="auto"
-              :aria-label="`${$t('Video.Metadata')}: ${videoTitle}`"
+              :aria-label="`${$t('Video.Metadata')}: ${displayVideoTitle}`"
               :aria-expanded="shortsMetadataOpen"
               @click="toggleShortsMetadata"
             >
-              {{ videoTitle }}
+              {{ displayVideoTitle }}
             </button>
           </h1>
           <RouterLink
@@ -829,6 +830,9 @@
               v-if="shortsMetadataOpen && !isLoading"
               :id="videoId"
               :title="videoTitle"
+              :display-title="displayVideoTitle"
+              :can-show-original-title="deArrowTitle !== null"
+              :showing-original-title="showOriginalTitle"
               :channel-id="channelId"
               :channel-name="channelName"
               :channel-verified="channelVerified"
@@ -890,6 +894,7 @@
               @use-local-source="useLocalPlaybackSource"
               @use-online-source="useOnlinePlaybackSource"
               @pause-player="pausePlayer"
+              @toggle-original-title="showOriginalTitle = !showOriginalTitle"
               @open-download="openVideoDownloadPrompt"
               @save-watched-progress="handleWatchProgressManualSave"
               @save-channel-preference="saveChannelPreferenceManually"
@@ -988,6 +993,9 @@
           v-if="!isLoading && !isPrivateVideo && (!customShortsPlayerActive || fullscreenDocks.metadata.open)"
           :id="videoId"
           :title="videoTitle"
+          :display-title="displayVideoTitle"
+          :can-show-original-title="deArrowTitle !== null"
+          :showing-original-title="showOriginalTitle"
           :channel-id="channelId"
           :channel-name="channelName"
           :channel-verified="channelVerified"
@@ -1052,6 +1060,7 @@
           @use-local-source="useLocalPlaybackSource"
           @use-online-source="useOnlinePlaybackSource"
           @pause-player="pausePlayer"
+          @toggle-original-title="showOriginalTitle = !showOriginalTitle"
           @open-download="openVideoDownloadPrompt"
           @save-watched-progress="handleWatchProgressManualSave"
           @save-channel-preference="saveChannelPreferenceManually"
@@ -1076,7 +1085,7 @@
               :captions="captions"
               :subtitles-enabled="currentSubtitlesState"
               :is-live="isLivePlayback"
-              :title="videoTitle"
+              :title="displayVideoTitle"
               :get-player="() => $refs.player"
               :get-source="() => getChromecastSource()"
               @dlna-change="handleDlnaChange"

@@ -2366,6 +2366,11 @@ const props = defineProps({
     type: String,
     default: ''
   },
+  /** The title the overlay shows, such as DeArrow's, when it differs from the one notes save */
+  displayTitle: {
+    type: String,
+    default: ''
+  },
   channelName: {
     type: String,
     default: ''
@@ -2763,6 +2768,7 @@ const shortsNavigationSuspended = ref(false)
 let suspendedShortsError = null
 let suspendedShortsSabrReload = null
 const playerIsPresented = computed(() => !shortsNavigationSuspended.value && (isTabPresented?.value ?? true))
+const shownTitle = computed(() => props.displayTitle || props.title)
 const mediaTabId = tabId ?? 'web'
 // A tab can hold a retained mini player next to another player.
 const mediaSessionSource = `player-${useId()}`
@@ -6954,7 +6960,7 @@ function addUICustomizations() {
   // title overlay when the video fills the screen or window
   // placing this inside the controls container so that we can fade it in and out at the same time as the controls
   fullscreenTitleOverlay = document.createElement('h1')
-  fullscreenTitleOverlay.textContent = props.title
+  fullscreenTitleOverlay.textContent = shownTitle.value
   fullscreenTitleOverlay.className = 'playerFullscreenTitleOverlay shaka-no-propagation shaka-show-controls-on-mouse-over'
   fullscreenTitleOverlay.dir = 'auto'
   if (props.externalUrl) {
@@ -6962,7 +6968,7 @@ function addUICustomizations() {
   } else {
     fullscreenTitleOverlay.role = 'button'
     fullscreenTitleOverlay.tabIndex = 0
-    fullscreenTitleOverlay.ariaLabel = `${t('Video.Metadata', 'Video information')}: ${props.title}`
+    fullscreenTitleOverlay.ariaLabel = `${t('Video.Metadata', 'Video information')}: ${shownTitle.value}`
     fullscreenTitleOverlay.ariaExpanded = String(dockedPanels.metadata.shown)
 
     const toggleFullscreenMetadata = (event) => {
@@ -10639,7 +10645,7 @@ watch(() => props.sidebarChaptersOpen, () => {
   }
 })
 
-watch(() => props.title, title => {
+watch(shownTitle, title => {
   if (fullscreenTitleOverlay) {
     fullscreenTitleOverlay.textContent = title
     fullscreenTitleOverlay.ariaLabel = `${t('Video.Metadata', 'Video information')}: ${title}`
