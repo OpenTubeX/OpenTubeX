@@ -48,6 +48,35 @@ const CHROME_COVERING_LAYERS = '.fullWindow, .settingsWindow, .prompt, .tutorial
  * @property {Record<string, string|null>} [style] With `anchor`
  */
 
+/** @type {HTMLDivElement | undefined} */
+let safeAreaProbe
+
+/**
+ * The safe-area insets in CSS pixels. Capacitor sets them in pixels, but the TV
+ * margin uses viewport units and iOS divides them by its UI scale, so the
+ * layout of a fixed element between them resolves them.
+ * @returns {{top: number, right: number, bottom: number, left: number}}
+ */
+function getSafeAreaInsets() {
+  if (!safeAreaProbe?.isConnected) {
+    safeAreaProbe = document.createElement('div')
+    safeAreaProbe.setAttribute('aria-hidden', 'true')
+    safeAreaProbe.style.cssText = 'position: fixed; inset: ' +
+      ['top', 'right', 'bottom', 'left'].map(side => `var(--safe-area-inset-${side}, env(safe-area-inset-${side}, 0px))`).join(' ') +
+      '; visibility: hidden; pointer-events: none; contain: strict'
+    document.body.append(safeAreaProbe)
+  }
+  const rect = safeAreaProbe.getBoundingClientRect()
+  // The fixed containing block, without a classic scrollbar
+  const { clientWidth, clientHeight } = document.documentElement
+  return {
+    top: Math.max(0, rect.top),
+    right: Math.max(0, clientWidth - rect.right),
+    bottom: Math.max(0, clientHeight - rect.bottom),
+    left: Math.max(0, rect.left)
+  }
+}
+
 /**
  * Places a popup next to its reference. It opens on the preferred side when it
  * fits there, otherwise on the first fallback that fits, and otherwise on the
@@ -75,20 +104,18 @@ export async function placePopup(reference, popup, options = {}) {
   const referenceElement = reference instanceof Element ? reference : reference.contextElement
   const style = getComputedStyle(referenceElement)
   const rtl = options.rtl ?? style.direction === 'rtl'
-  // Android draws the status and navigation bars over the page. The top
-  // navigation clears the status bar, but fullscreen layers have none.
-  // Fullscreen players can set their own insets.
-  const safeTop = Math.max(Number.parseFloat(style.getPropertyValue('--safe-area-inset-top')) || 0,
-    Number.parseFloat(style.getPropertyValue('--app-safe-area-inset-top')) || 0)
-  const safeBottom = Number.parseFloat(style.getPropertyValue('--safe-area-inset-bottom')) || 0
+  // Android draws the system bars over the page, phones in landscape leave
+  // room beside a display cutout, and TVs keep a margin they may crop. The
+  // top navigation clears the status bar, but fullscreen layers have none.
+  const safeArea = getSafeAreaInsets()
   const chromeBottom = belowTopChrome && !referenceElement.closest(CHROME_COVERING_LAYERS) ? getTopChromeBottom() : 0
   const viewportWidth = getViewportWidth()
   const viewportHeight = getViewportHeight()
   const bounds = {
-    top: Math.max(margin + safeTop, chromeBottom > 0 ? chromeBottom + CHROME_GAP : 0),
-    right: viewportWidth - margin,
-    bottom: viewportHeight - margin - safeBottom,
-    left: margin
+    top: Math.max(margin + safeArea.top, chromeBottom > 0 ? chromeBottom + CHROME_GAP : 0),
+    right: viewportWidth - margin - safeArea.right,
+    bottom: viewportHeight - margin - safeArea.bottom,
+    left: margin + safeArea.left
   }
   const boundary = {
     x: bounds.left,
@@ -135,7 +162,7 @@ export async function placePopup(reference, popup, options = {}) {
   // may cover the chrome instead of being cut off. Popups that scroll shrink
   // below the chrome instead.
   if (chromeBottom > 0 && !fitHeight && rects.floating.height > boundary.height &&
-    rects.floating.height <= viewportHeight - margin - safeBottom - Math.max(margin + safeTop, 0)) {
+    rects.floating.height <= viewportHeight - margin - safeArea.bottom - margin - safeArea.top) {
     return placePopup(reference, popup, { ...options, belowTopChrome: false })
   }
 
