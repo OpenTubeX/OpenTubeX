@@ -63,6 +63,7 @@ enum BackupExclusion {
                 NSLog("Unable to exclude %@ from backups: %@", file.lastPathComponent, error.localizedDescription)
             }
         }
+        ShareActionStore.removeStagedConfigurations()
     }
 
     static func exclude(_ directory: URL) {

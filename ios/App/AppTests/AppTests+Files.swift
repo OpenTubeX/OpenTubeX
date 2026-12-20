@@ -139,6 +139,10 @@ extension AppTests {
             let file = group.appendingPathComponent("share-menu.json")
             XCTAssertEqual(try file.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
             XCTAssertFalse(try manager.contentsOfDirectory(atPath: group.path).contains { $0.hasPrefix(".share-menu-") })
+            // A save that stopped before publishing leaves its staged copy, which launch removes
+            try Data("{}".utf8).write(to: group.appendingPathComponent(".share-menu-\(UUID().uuidString).json"))
+            BackupExclusion.apply()
+            XCTAssertFalse(try manager.contentsOfDirectory(atPath: group.path).contains { $0.hasPrefix(".share-menu-") })
         }
     }
 

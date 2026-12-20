@@ -85,15 +85,29 @@ enum ShareActionStore {
         return try? JSONDecoder().decode(ShareMenuConfiguration.self, from: data)
     }
 
+    private static let stagingPrefix = ".share-menu-"
+
     static func save(_ configuration: ShareMenuConfiguration) throws {
         guard let file = configurationFile else { return }
-        // Marked before it replaces the old file, so no unmarked version is ever published
-        var staged = file.deletingLastPathComponent().appendingPathComponent(".share-menu-\(UUID().uuidString).json")
+        let data = try JSONEncoder().encode(configuration)
+        // Marked while still empty, then written in place, which keeps the mark,
+        // and renamed over the old file, so no copy of the settings is ever unmarked
+        var staged = file.deletingLastPathComponent().appendingPathComponent("\(stagingPrefix)\(UUID().uuidString).json")
+        guard FileManager.default.createFile(atPath: staged.path, contents: nil) else { throw CocoaError(.fileWriteUnknown) }
         defer { try? FileManager.default.removeItem(at: staged) }
-        try JSONEncoder().encode(configuration).write(to: staged)
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         try staged.setResourceValues(values)
+        try data.write(to: staged)
         guard rename(staged.path, file.path) == 0 else { throw CocoaError(.fileWriteUnknown) }
+    }
+
+    /// Removes staged settings that a save stopped before it could publish them.
+    static func removeStagedConfigurations() {
+        guard let group = configurationFile?.deletingLastPathComponent(),
+              let names = try? FileManager.default.contentsOfDirectory(atPath: group.path) else { return }
+        for name in names where name.hasPrefix(stagingPrefix) {
+            try? FileManager.default.removeItem(at: group.appendingPathComponent(name))
+        }
     }
 }
