@@ -59,7 +59,8 @@ public class IOSUiPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "IOSUi"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "getHardwareKeyboardState", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "getReduceTransparency", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "getReduceTransparency", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getBoldText", returnType: CAPPluginReturnPromise)
     ]
 
     public override func load() {
@@ -68,6 +69,8 @@ public class IOSUiPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         NotificationCenter.default.addObserver(self, selector: #selector(reduceTransparencyChanged),
                                                name: UIAccessibility.reduceTransparencyStatusDidChangeNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(boldTextChanged),
+                                               name: UIAccessibility.boldTextStatusDidChangeNotification, object: nil)
     }
 
     @objc func getHardwareKeyboardState(_ call: CAPPluginCall) {
@@ -89,6 +92,17 @@ public class IOSUiPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc private func reduceTransparencyChanged() {
         DispatchQueue.main.async {
             self.notifyListeners("reduceTransparencyChange", data: ["enabled": UIAccessibility.isReduceTransparencyEnabled])
+        }
+    }
+
+    // WebKit draws the page's text without the Bold Text setting.
+    @objc func getBoldText(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { call.resolve(["enabled": UIAccessibility.isBoldTextEnabled]) }
+    }
+
+    @objc private func boldTextChanged() {
+        DispatchQueue.main.async {
+            self.notifyListeners("boldTextChange", data: ["enabled": UIAccessibility.isBoldTextEnabled])
         }
     }
 

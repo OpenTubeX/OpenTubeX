@@ -333,19 +333,37 @@ export async function getAndroidHardwareKeyboardState() {
 }
 
 /**
- * Reports iOS's Reduce Transparency setting, now and whenever it changes.
+ * Reports an iOS accessibility setting, now and whenever it changes.
+ * @param {string} eventName
+ * @param {string} methodName
  * @param {(enabled: boolean) => void} callback
  */
-export async function observeIosReduceTransparency(callback) {
+async function observeIosSetting(eventName, methodName, callback) {
   if (!IOSUi) return
   let changed = false
-  await IOSUi.addListener('reduceTransparencyChange', ({ enabled }) => {
+  await IOSUi.addListener(eventName, ({ enabled }) => {
     changed = true
     callback(enabled)
   })
-  const { enabled } = await IOSUi.getReduceTransparency()
+  const { enabled } = await IOSUi[methodName]()
   // A change that arrived in the meantime may be newer than this reading.
   if (!changed) callback(enabled)
+}
+
+/**
+ * Reports iOS's Reduce Transparency setting, now and whenever it changes.
+ * @param {(enabled: boolean) => void} callback
+ */
+export function observeIosReduceTransparency(callback) {
+  return observeIosSetting('reduceTransparencyChange', 'getReduceTransparency', callback)
+}
+
+/**
+ * Reports iOS's Bold Text setting, now and whenever it changes.
+ * @param {(enabled: boolean) => void} callback
+ */
+export function observeIosBoldText(callback) {
+  return observeIosSetting('boldTextChange', 'getBoldText', callback)
 }
 
 export function performAndroidHapticFeedback(ignoreSystemSetting) {
