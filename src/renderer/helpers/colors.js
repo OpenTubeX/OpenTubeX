@@ -187,7 +187,7 @@ export function calculateColorLuminance(colorValue) {
   let colorValues
 
   if (colorValue.startsWith('#')) {
-    const cutHex = colorValue.length === 4 || colorValue.length === 5
+    const cutHex = colorValue.length === 4
       ? colorValue.slice(1).split('').map(value => value + value).join('')
       : colorValue.substring(1, 7)
 
@@ -217,12 +217,14 @@ export function calculateColorLuminance(colorValue) {
 
 /**
  * The text color for a profile's icon. Profile text colors are derived from
- * their backgrounds, so derive them again instead of trusting stored, imported,
+ * opaque backgrounds, so derive them again instead of trusting stored, imported,
  * or synced values that can leave the icon unreadable.
  * @param {{ bgColor?: string, textColor?: string }} profile
  * @returns {string | undefined}
  */
 export function getProfileTextColor({ bgColor, textColor }) {
   if (bgColor === THEME_BG_COLOR) return THEME_TEXT_COLOR
-  return typeof bgColor === 'string' && /^(#|rgb)/i.test(bgColor) ? calculateColorLuminance(bgColor) : textColor
+  // The color picker, random colors, and importers write opaque hex. Keep the
+  // stored text color for anything else, such as translucent backgrounds.
+  return typeof bgColor === 'string' && /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(bgColor) ? calculateColorLuminance(bgColor) : textColor
 }
