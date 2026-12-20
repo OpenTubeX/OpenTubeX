@@ -643,7 +643,6 @@ import { requestWithFallback } from '../../helpers/api/fallback.js'
 import { getLocalVideoChannels, invidiousGetVideoInformation } from '../../helpers/api/lazyVideoLookups.js'
 import { isOnAiSlopList } from '../../helpers/aiSlopList.js'
 import { isHistoryEntryWatched } from '../../helpers/history.js'
-import { newestViewCount } from '../../helpers/viewCounts.js'
 import { isOriginalTitleOutdated, noteOriginalTitleShown, reportOriginalTitle } from '../../helpers/originalFeedTitles.js'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { withThumbnail } from '../../helpers/notificationHistory'
@@ -2177,42 +2176,29 @@ const hideVideoViews = computed(() => store.getters.getHideVideoViews)
 /** @type {import('vue').ComputedRef<boolean>} */
 const shortenViewCounts = computed(() => store.getters.getShortenViewCounts)
 
-/**
- * The view count and fetch time of the video in its channel's subscription cache.
- * @returns {{ viewCount: unknown, observedAt: number } | null}
- */
+/** The view count of the video in its channel's subscription cache. */
 function findSubscriptionCacheViewCount() {
   const channelId = props.data.authorId
-  if (typeof channelId !== 'string') return null
+  if (typeof channelId !== 'string') return undefined
   const { videoCache, shortsCache, liveCache } = store.state.subscriptionCache
   for (const cache of [videoCache, shortsCache, liveCache]) {
-    const channelCache = cache[channelId]
-    const videos = channelCache?.videos
+    const videos = cache[channelId]?.videos
     if (!Array.isArray(videos)) continue
     const entry = toRaw(videos).find(video => video.videoId === id.value)
-    if (entry) return { viewCount: entry.viewCount, observedAt: new Date(channelCache.timestamp).getTime() }
+    if (entry) return entry.viewCount
   }
-  return null
+  return undefined
 }
 
 // History, user playlists and the subscription feeds show the view count from
-// when they saved the video. Show the newest count the history entry, written
-// when the video was last opened, or the subscription cache has since.
+// when they saved the video. Show the highest count the history entry, written
+// when the video was last opened, or the subscription cache has. Their save
+// times don't tell when the counts were fetched, but view counts rarely drop.
 const viewCount = computed(() => {
   const ownViewCount = props.data.viewCount
   if (!Number.isFinite(ownViewCount) || isLive.value || isUpcoming.value || isStation.value) return ownViewCount
-  const isFeedEntry = typeof props.data.isNewInSubscriptionFeed === 'boolean'
-  if (!inHistory.value && !inUserPlaylist.value && !isFeedEntry) return ownViewCount
-  const cached = findSubscriptionCacheViewCount()
-  const savedAt = inHistory.value
-    ? props.data.timeWatched
-    : inUserPlaylist.value ? props.data.timeAdded : cached?.observedAt
-  if (!Number.isFinite(savedAt)) return ownViewCount
-  return newestViewCount([
-    { viewCount: ownViewCount, observedAt: savedAt },
-    { viewCount: historyEntry.value?.viewCount, observedAt: historyEntry.value?.timeWatched },
-    ...(cached ? [cached] : []),
-  ]) ?? ownViewCount
+  if (!inHistory.value && !inUserPlaylist.value && typeof props.data.isNewInSubscriptionFeed !== 'boolean') return ownViewCount
+  return Math.max(ownViewCount, ...[historyEntry.value?.viewCount, findSubscriptionCacheViewCount()].filter(Number.isFinite))
 })
 
 const parsedViewCount = computed(() => {
