@@ -115,8 +115,10 @@ export async function invidiousFetch(url, signal) {
   const authorization = store.getters.getApiServerAuthorization
   const requestUrl = String(url)
   // Yattee servers reject CORS preflights without credentials, which prevents
-  // authenticated requests from the WebView
-  if (process.env.IS_CAPACITOR && isYatteeBackend()) {
+  // authenticated requests from the WebView. On iOS, WebKit's fetch can fail
+  // before it sends anything, with only "Load failed", where the native client
+  // reaches the same instance.
+  if (process.env.IS_IOS || (process.env.IS_CAPACITOR && isYatteeBackend())) {
     const { capacitorHttpFetch } = await import('./capacitor-http')
     return await capacitorHttpFetch(requestUrl, {
       signal,

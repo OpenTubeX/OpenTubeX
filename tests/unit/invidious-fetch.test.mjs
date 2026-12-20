@@ -22,13 +22,18 @@ function fixture ({ env = {}, authorization = null, getters = { getApiServerAuth
   })
 }
 
-test('mobile Yattee requests use native HTTP because the server rejects CORS preflights', async () => {
-  for (const env of [{ IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true }, { IS_CAPACITOR: true, IS_IOS: true, IS_NATIVE: true }]) {
+test('mobile Yattee and iOS Invidious requests use native HTTP instead of the WebView', async () => {
+  // Yattee servers reject CORS preflights, and WebKit's fetch can fail before it sends an Invidious request
+  for (const [env, yattee] of [
+    [{ IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true }, true],
+    [{ IS_CAPACITOR: true, IS_IOS: true, IS_NATIVE: true }, true],
+    [{ IS_CAPACITOR: true, IS_IOS: true, IS_NATIVE: true }, false]
+  ]) {
     const calls = []
     const signal = new AbortController().signal
     const fetch = fixture({
       env,
-      yattee: true,
+      yattee,
       authorization: 'Basic secret',
       permission: async () => { throw new Error('the native client checks LAN access per redirect') },
       request: async () => { throw new Error('the WebView must not be used') },
