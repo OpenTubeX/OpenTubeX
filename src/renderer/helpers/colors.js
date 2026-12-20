@@ -187,7 +187,7 @@ export function calculateColorLuminance(colorValue) {
   let colorValues
 
   if (colorValue.startsWith('#')) {
-    const cutHex = colorValue.length === 4
+    const cutHex = colorValue.length === 4 || colorValue.length === 5
       ? colorValue.slice(1).split('').map(value => value + value).join('')
       : colorValue.substring(1, 7)
 
