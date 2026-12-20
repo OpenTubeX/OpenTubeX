@@ -353,6 +353,9 @@ export class EncryptedSyncAdapter {
 
   async supportsPlaylistVideoOrder() { return true }
 
+  /** Playlist videos keep the time they were added at in `time_added`. */
+  async supportsPlaylistVideoTimesAdded() { return true }
+
   /**
    * Puts the playlist's videos in the given order and marks it as one a device
    * chose. Before, the order only reflected when each device added its videos.

@@ -143,6 +143,12 @@ for (const [operation, run, timeoutMs] of [
   })
 }
 
+test('legacy servers cannot set when playlist videos were added', async () => {
+  const entry = { playlist: { id: 'timed' }, videos: [{ id: 'video', title: 'Video', time_added: 1 }] }
+  const client = await loadClient({ IS_ELECTRON: true }, '0.36.0', [], null, () => new Response(JSON.stringify(entry)))
+  assert.deepEqual(JSON.parse(JSON.stringify(await client.getPlaylist('timed'))), { playlist: { id: 'timed' }, videos: [{ id: 'video', title: 'Video' }] })
+})
+
 test('Android encrypted sync can be cancelled before the extended deadline', async () => {
   const client = await loadClient({ IS_CAPACITOR: true }, '0.34.0', [], () => new Promise(() => {}))
   const result = client.getEncryptedSyncCollection('history')

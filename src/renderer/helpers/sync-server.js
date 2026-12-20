@@ -643,8 +643,12 @@ export class SyncServerClient {
     )
   }
 
-  getPlaylist(playlistId) {
-    return this.apiRequest(`/playlists/${encodeURIComponent(playlistId)}`)
+  async getPlaylist(playlistId) {
+    const entry = await this.apiRequest(`/playlists/${encodeURIComponent(playlistId)}`)
+    // Only encrypted sync records when videos were added, so a server cannot set it.
+    return Array.isArray(entry?.videos)
+      ? { ...entry, videos: entry.videos.map(({ time_added: _timeAdded, ...video }) => video) }
+      : entry
   }
 
   createPlaylist(playlist) {
@@ -818,8 +822,59 @@ function withExternalMediaThumbnail(video, source) {
   return thumbnail ? { ...video, thumbnail_url: thumbnail } : video
 }
 
-function videoToLocal(video, timeAdded = Date.now()) {
+// The latest time a JavaScript date can hold
+const MAX_DATE_TIME = 8.64e15
+
+/** A time a playlist entry was added, or `null` for a missing or invalid one. */
+function validTimeAdded(time) {
+  return Number.isFinite(time) && time > 0 && time <= MAX_DATE_TIME ? time : null
+}
+
+/**
+ * A synced playlist entry with the earlier of its own time added and `time`,
+ * for repeated entries of a video, which sync as one.
+ * @template {{ time_added?: unknown }} T
+ * @param {T} video
+ * @param {unknown} time
+ * @returns {T}
+ */
+function withEarliestTimeAdded(video, time) {
+  const own = validTimeAdded(video.time_added)
+  const other = validTimeAdded(time)
+  return other !== null && (own === null || other < own) ? { ...video, time_added: other } : video
+}
+
+/**
+ * Merges the time a video was added like the playlist metadata fields: a side
+ * that kept the time of the last sync takes the other side's. Without that
+ * time, or when both sides changed it, the earlier one wins. Before times
+ * synced, devices saved the time of the sync that brought them a video, so the
+ * earliest time is the one the video was first added at.
+ * @param {number | null} local
+ * @param {number | null} remote
+ * @param {number | null | undefined} synced The time of the last sync
+ */
+function mergeTimeAdded(local, remote, synced) {
+  if (local === null || remote === null) return local ?? remote
+  if (synced != null && remote === synced) return local
+  if (synced != null && local === synced) return remote
+  return Math.min(local, remote)
+}
+
+/**
+ * The times added of the last sync of a playlist, by video ID.
+ * @param {{ videos?: string[], timesAdded?: unknown[] } | undefined} snapshot
+ * @returns {Map<string, number | null>}
+ */
+function syncedTimesAdded(snapshot) {
+  const times = snapshot?.timesAdded
+  if (!Array.isArray(times) || !Array.isArray(snapshot.videos)) return new Map()
+  return new Map(snapshot.videos.map((videoId, index) => [videoId, validTimeAdded(times[index])]))
+}
+
+function videoToLocal(video) {
   const thumbnail = externalMediaThumbnail(video)
+  const timeAdded = validTimeAdded(video.time_added) ?? Date.now()
   return {
     videoId: video.id,
     title: video.title,
@@ -1135,6 +1190,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
     thumbnails: typeof client.supportsPlaylistThumbnails === 'function' && await client.supportsPlaylistThumbnails(),
     sortOrder: typeof client.supportsPlaylistSortOrder === 'function' && await client.supportsPlaylistSortOrder(),
     videoOrder: typeof client.supportsPlaylistVideoOrder === 'function' && await client.supportsPlaylistVideoOrder(),
+    timesAdded: typeof client.supportsPlaylistVideoTimesAdded === 'function' && await client.supportsPlaylistVideoTimesAdded(),
   }
   // Playlists synced from YouTube come from YouTube on each signed-in device.
   const localPlaylists = deepCopy(store.state.playlists.playlists.filter(playlist => !playlist.youTube))
@@ -1162,12 +1218,18 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
   options.onRetryBaseline?.(() => {
     const baseline = { ...previous }
     for (const [id, remote] of remoteById) {
+      // The downloaded order and times are the ones the conflicting upload merged against.
+      const videos = Array.from(new Set([...remote.videos.map(video => video.id), ...(previous[id]?.videos ?? [])]))
+      const remoteTimes = new Map(remote.videos.map(video => [video.id, validTimeAdded(video.time_added)]))
+      const previousTimes = syncedTimesAdded(previous[id])
       baseline[id] = {
         remoteId: remote.remoteId,
         metadata: playlistBaselineMetadata(playlistMetadataFromRemote({ ...remote.playlist, id }, features)),
-        // The downloaded order is the one the conflicting upload merged against.
-        videos: Array.from(new Set([...remote.videos.map(video => video.id), ...(previous[id]?.videos ?? [])])),
+        videos,
         ...(features.videoOrder && Array.isArray(remote.ordered) ? { ordered: true } : {}),
+        ...(features.timesAdded
+          ? { timesAdded: videos.map(videoId => remoteTimes.has(videoId) ? remoteTimes.get(videoId) : previousTimes.get(videoId) ?? null) }
+          : {}),
       }
     }
     return baseline
@@ -1240,12 +1302,33 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
       video => video.videoId
     )
     const localMetadataById = new Map()
+    // The local entry of each video that holds its earliest time added, which
+    // the synced time describes. Repeated entries keep their own times.
+    const firstLocalEntries = new Map()
     for (const video of localVideos) {
-      const payload = videoToRemote(video, options)
-      if (!payload) continue
+      const first = firstLocalEntries.get(video.videoId)
+      if (!first || (validTimeAdded(video.timeAdded) ?? Infinity) < (validTimeAdded(first.timeAdded) ?? Infinity)) {
+        firstLocalEntries.set(video.videoId, video)
+      }
+      const synced = videoToRemote(video, options)
+      if (!synced) continue
+      const payload = features.timesAdded ? withEarliestTimeAdded(synced, video.timeAdded) : synced
       const existing = localMetadataById.get(video.videoId)
-      localMetadataById.set(video.videoId, existing ? withExternalMediaThumbnail(enrichSyncVideo(existing, payload), payload) : payload)
+      localMetadataById.set(video.videoId, existing
+        ? withEarliestTimeAdded(withExternalMediaThumbnail(enrichSyncVideo(existing, payload), payload), payload.time_added)
+        : payload)
     }
+    const previousTimes = restoredPlaylist ? new Map() : syncedTimesAdded(previous[id])
+    // The earliest time of each video's other local entries
+    const otherLocalTimes = new Map()
+    for (const video of localVideos) {
+      const time = validTimeAdded(video.timeAdded)
+      if (time !== null && firstLocalEntries.get(video.videoId) !== video && time < (otherLocalTimes.get(video.videoId) ?? Infinity)) {
+        otherLocalTimes.set(video.videoId, time)
+      }
+    }
+    // The merged time of each video's first local entry
+    const localTimes = new Map()
     const mergedVideoIds = mergeIds(
       localVideosById.keys(),
       remoteVideosById.keys(),
@@ -1264,7 +1347,14 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
       const localMetadata = localMetadataById.get(videoId)
       const existing = remoteVideosById.get(videoId)
       if (!localMetadata) continue
-      const enriched = existing ? withExternalMediaThumbnail(enrichSyncVideo(existing, localMetadata), localMetadata) : localMetadata
+      let enriched = existing ? withExternalMediaThumbnail(enrichSyncVideo(existing, localMetadata), localMetadata) : localMetadata
+      if (existing) {
+        const merged = mergeTimeAdded(validTimeAdded(localMetadata.time_added), validTimeAdded(existing.time_added), previousTimes.get(videoId))
+        if (merged !== null) localTimes.set(videoId, merged)
+        // A later time makes another local entry the earliest, whose time syncs then.
+        const timeAdded = merged === null ? null : Math.min(merged, otherLocalTimes.get(videoId) ?? Infinity)
+        if (timeAdded !== validTimeAdded(enriched.time_added)) enriched = { ...enriched, time_added: timeAdded }
+      }
       if (!metadataEquals(existing, enriched)) remoteVideosToAdd.push(enriched)
       remoteVideosById.set(videoId, enriched)
     }
@@ -1310,6 +1400,10 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
         if (payload.upload_date !== enriched.upload_date) result.published = enriched.upload_date
         const thumbnail = video.thumbnail ? null : externalMediaThumbnail(remoteVideo)
         if (thumbnail) result.thumbnail = thumbnail
+        const timeAdded = localTimes.get(video.videoId) ?? validTimeAdded(remoteVideo.time_added)
+        if (firstLocalEntries.get(video.videoId) === video && timeAdded !== null && timeAdded !== video.timeAdded) {
+          result.timeAdded = timeAdded
+        }
         if ((!Number.isFinite(video.lengthSeconds) || video.lengthSeconds <= 0) && payload.duration !== enriched.duration) {
           result.lengthSeconds = enriched.duration
           result.isLive = false
@@ -1384,6 +1478,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
       videos: videoIds,
       // The order in `videos` is the merged one, which the next sync merges against.
       ...(features.videoOrder ? { ordered: true } : {}),
+      ...(features.timesAdded ? { timesAdded: videoIds.map(videoId => validTimeAdded(remoteVideosById.get(videoId)?.time_added)) } : {}),
     }
   }
 
