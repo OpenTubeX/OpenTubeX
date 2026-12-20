@@ -14,6 +14,7 @@ final class SubscriptionRefreshResultIndex {
     record Header(String id, String feedType) {}
 
     interface HeaderReader {
+        /** @return null to leave the file out */
         Header read(File file) throws IOException;
     }
 
@@ -27,7 +28,7 @@ final class SubscriptionRefreshResultIndex {
         if (files != null) {
             for (File file : files) {
                 Header header = readHeader.read(file);
-                put(file, header.id(), header.feedType());
+                if (header != null) put(file, header.id(), header.feedType());
             }
         }
     }

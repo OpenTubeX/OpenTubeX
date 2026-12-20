@@ -150,10 +150,13 @@ public class SubscriptionRefreshResultStoreTest {
     }
 
     @Test
-    public void openingTheStoreDeletesInterruptedWrites() throws Exception {
+    public void openingTheStoreDeletesInterruptedWritesAndDamagedResults() throws Exception {
         assertTrue(directory.isDirectory() || directory.mkdirs());
         File interrupted = new File(directory, "0000000000000-" + UUID.randomUUID() + ".tmp");
         Files.write(interrupted.toPath(), "{\"partial\":".getBytes(StandardCharsets.UTF_8));
+        File fingerprint = new File(directory, slotName + ".fingerprint");
+        Files.write(resultFile.toPath(), "{\"partial\":".getBytes(StandardCharsets.UTF_8));
+        Files.write(fingerprint.toPath(), "UCchannel\nfingerprint".getBytes(StandardCharsets.UTF_8));
         // The index is built once per process; rebuild it as a fresh process would.
         Field index = SubscriptionRefreshResultStore.class.getDeclaredField("index");
         index.setAccessible(true);
@@ -161,5 +164,7 @@ public class SubscriptionRefreshResultStoreTest {
 
         SubscriptionRefreshResultStore.readNext(context, null, 1);
         assertFalse(interrupted.exists());
+        assertFalse("a damaged result does not stop the import", resultFile.exists());
+        assertFalse("the next refresh writes the damaged feed again", fingerprint.exists());
     }
 }

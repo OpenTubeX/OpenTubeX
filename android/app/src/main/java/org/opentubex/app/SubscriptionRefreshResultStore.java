@@ -285,7 +285,18 @@ final class SubscriptionRefreshResultStore {
             // a write that was interrupted with its process.
             File[] temporaryFiles = directory.listFiles((dir, name) -> name.endsWith(".tmp"));
             if (temporaryFiles != null) for (File file : temporaryFiles) file.delete();
-            index = new SubscriptionRefreshResultIndex(directory, SubscriptionRefreshResultStore::readHeader);
+            index = new SubscriptionRefreshResultIndex(directory, file -> {
+                try {
+                    return readHeader(file);
+                } catch (IOException error) {
+                    if (!(error.getCause() instanceof JSONException)) throw error;
+                    // A damaged result would stop every import. Without its fingerprint,
+                    // the next refresh writes the feed again.
+                    if (!file.delete() && file.exists()) throw error;
+                    new File(directory, file.getName().replaceFirst("\\.json$", ".fingerprint")).delete();
+                    return null;
+                }
+            });
             indexedDirectory = directory;
         }
         return index;
