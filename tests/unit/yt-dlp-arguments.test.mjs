@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { ALLOWED_PREFIXES, DENIED_CUSTOM_ARGS, DENIED_SHORT_ARGS, EMBEDDED_SUBTITLES_COMPAT_OPTION, SHORT_ARGS_WITH_VALUES, buildYtDlpDownloadArguments, isSafeDownloadFilenameTemplate, jsRuntimeArguments, playbackImpersonationArguments, splitDownloadArguments } from '../../src/ytDlpArguments.js'
+import { ALLOWED_PREFIXES, DENIED_CUSTOM_ARGS, DENIED_SHORT_ARGS, EMBEDDED_SUBTITLES_COMPAT_OPTION, SHORT_ARGS_WITH_VALUES, buildYtDlpDownloadArguments, isSafeDownloadFilenameTemplate, jsRuntimeArguments, ytDlpImpersonationArguments, splitDownloadArguments } from '../../src/ytDlpArguments.js'
 import { EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_OUTPUT_TEMPLATE, mapExternalPlaybackMetadata, mapPlaybackCaptions, mapPlaybackFormat } from '../../src/ytDlpMetadata.js'
 import { describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadVideo } from '../../src/renderer/helpers/downloadSize.js'
 
 const videoId = 'jNQXAC9IVRw'
 
-test('Chrome impersonation applies only to Rumble playback URLs', () => {
+test('Chrome impersonation applies only to Rumble URLs', () => {
   for (const url of ['https://rumble.com/video', 'https://player.rumble.com/embed']) {
-    assert.deepEqual(playbackImpersonationArguments(url), ['--impersonate', 'chrome'])
+    assert.deepEqual(ytDlpImpersonationArguments(url), ['--impersonate', 'chrome'])
   }
   for (const url of ['https://notrumble.com/video', 'https://rumble.com.example/video', 'https://www.youtube.com/watch?v=jNQXAC9IVRw']) {
-    assert.deepEqual(playbackImpersonationArguments(url), [])
+    assert.deepEqual(ytDlpImpersonationArguments(url), [])
   }
 })
 

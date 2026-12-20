@@ -51,10 +51,12 @@ export function ytDlpMediaInput(url) {
 }
 /**
  * Has yt-dlp impersonate a browser for the media of platforms that only
- * serve browsers, see `ytDlpImpersonate`.
+ * serve browsers, see `ytDlpImpersonate`. Only desktop's yt-dlp has the
+ * curl_cffi targets; Android sends Rumble's requests through its own Chrome
+ * transport instead.
  * @param {string} url
  */
-export function playbackImpersonationArguments(url) {
+export function ytDlpImpersonationArguments(url) {
   const browser = findPlatformByHost(new URL(url).hostname.toLowerCase())?.ytDlpImpersonate
   return browser ? ['--impersonate', browser] : []
 }
