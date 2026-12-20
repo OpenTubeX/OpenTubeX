@@ -223,6 +223,12 @@
               @reset="setAutoSync(true)"
             />
           </FtSettingsRow>
+          <FtSettingSwitchRow
+            v-if="!autoSync"
+            setting="moveSyncToAppHeader"
+            :title="t('Settings.Sync Settings.Move Sync Now to App Header')"
+            :icon="['fas', 'arrows-rotate']"
+          />
           <FtSettingsRow
             v-for="collection in syncCollections"
             :key="collection.id"
@@ -711,6 +717,7 @@ import FtInput from '../../FtInput/FtInput.vue'
 import FtLoader from '../../FtLoader/FtLoader.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtTabs from '../../FtTabs/FtTabs.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'

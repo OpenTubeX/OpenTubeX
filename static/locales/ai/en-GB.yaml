@@ -1750,6 +1750,7 @@ Settings:
     Import backup formats: "Supported formats: OpenTubeX (.zip), NewPipe backup (.zip)"
     Feeds Skipped: Podcasts and other feeds were skipped. To follow them, turn on RSS feeds under Subscriptions › RSS feeds, then import the file there.
   Sync Settings:
+    Move Sync Now to App Header: "Move sync button to app header"
     Unsupported Sync Data: 'Unsupported or invalid encrypted sync data'
     Incorrect Privacy Passphrase: 'Incorrect privacy passphrase or corrupted sync data'
     Session Expired: 'Sync server session expired. Sign in again to resume syncing.'

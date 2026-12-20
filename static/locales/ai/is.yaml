@@ -1817,6 +1817,7 @@ Settings:
     Import backup formats: "Studd snið: OpenTubeX (.zip), öryggisafrit NewPipe (.zip)"
     Feeds Skipped: Hlaðvörpum og öðrum straumum var sleppt. Til að fylgjast með þeim skaltu kveikja á RSS-straumum undir Áskriftir › RSS-straumar og flytja skrána inn þar.
   Sync Settings:
+    Move Sync Now to App Header: "Færa samstillingarhnapp í haus forrits"
     Unsupported Sync Data: 'Óstudd eða ógild dulkóðuð samstillingargögn'
     Incorrect Privacy Passphrase: 'Röng persónuverndarleyndasetning eða skemmd samstillingargögn'
     Session Expired: 'Lota samstillingarþjónsins er útrunnin. Skráðu þig inn aftur til að halda samstillingu áfram.'

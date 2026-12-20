@@ -240,6 +240,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     enableDownloads: true,
     moveDownloadsToAppHeader: false,
     moveSettingsToAppHeader: true,
+    // Shows the Sync now button, which only shows while automatic sync is off, in the header
+    moveSyncToAppHeader: false,
     ytDlpDownloadFolderPath: '',
     ytDlpDownloadCustomArgs: '',
     ytDlpMaxConcurrentDownloads: 2,

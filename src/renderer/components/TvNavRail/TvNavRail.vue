@@ -139,7 +139,11 @@
         >{{ t('Notification Center.Notifications') }}</span>
       </div>
       <div class="tvNavItem tvProfileItem">
-        <FtQuickSettingsMenu compact-header />
+        <!-- The TV layout has no header, so the shortcuts moved there stay in the menu. -->
+        <FtQuickSettingsMenu
+          compact-header
+          header-actions-overflow
+        />
         <span
           class="tvNavLabel"
           dir="auto"

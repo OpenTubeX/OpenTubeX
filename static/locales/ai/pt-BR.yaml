@@ -1766,6 +1766,7 @@ Settings:
     Import backup formats: "Formatos suportados: OpenTubeX (.zip), backup do NewPipe (.zip)"
     Feeds Skipped: Os podcasts e outros feeds foram ignorados. Para segui-los, ative os feeds RSS em Inscrições › Feeds RSS e depois importe o arquivo lá.
   Sync Settings:
+    Move Sync Now to App Header: "Mover o botão de sincronização para o cabeçalho do aplicativo"
     Unsupported Sync Data: 'Dados de sincronização criptografados não compatíveis ou inválidos'
     Incorrect Privacy Passphrase: 'Frase secreta de privacidade incorreta ou dados de sincronização corrompidos'
     Session Expired: 'A sessão do servidor de sincronização expirou. Entre novamente para retomar a sincronização.'

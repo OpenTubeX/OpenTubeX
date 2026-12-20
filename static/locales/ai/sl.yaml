@@ -2092,6 +2092,7 @@ Settings:
     Import backup formats: "Podprte oblike: OpenTubeX (.zip), varnostna kopija NewPipe (.zip)"
     Feeds Skipped: Podcasti in drugi viri so bili preskočeni. Če jih želite spremljati, vklopite vire RSS v razdelku Naročnine › Viri RSS in tam uvozite datoteko.
   Sync Settings:
+    Move Sync Now to App Header: "Premakni gumb za sinhronizacijo v glavo aplikacije"
     Unsupported Sync Data: 'Nepodprti ali neveljavni šifrirani podatki za sinhronizacijo'
     Incorrect Privacy Passphrase: 'Napačno šifrirno geslo za zasebnost ali poškodovani podatki za sinhronizacijo'
     Session Expired: 'Seja strežnika za sinhronizacijo je potekla. Za nadaljevanje sinhronizacije se znova prijavite.'

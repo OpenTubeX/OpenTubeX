@@ -1841,6 +1841,7 @@ Settings:
     Import backup formats: "Ondersteunde indelingen: OpenTubeX (.zip), NewPipe-back-up (.zip)"
     Feeds Skipped: Podcasts en andere feeds zijn overgeslagen. Schakel RSS-feeds in onder Abonnementen › RSS-feeds en importeer het bestand daar om ze te volgen.
   Sync Settings:
+    Move Sync Now to App Header: "Synchronisatieknop naar appkop verplaatsen"
     Unsupported Sync Data: 'Niet-ondersteunde of ongeldige versleutelde synchronisatiegegevens'
     Incorrect Privacy Passphrase: 'Onjuiste privacywachtzin of beschadigde synchronisatiegegevens'
     Session Expired: 'De sessie bij de synchronisatieserver is verlopen. Log opnieuw in om verder te synchroniseren.'

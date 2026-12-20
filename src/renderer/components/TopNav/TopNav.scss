@@ -866,11 +866,19 @@ body[data-custom-theme] .app.capacitorTabs .phoneLayout.phoneSearchOpen .searchC
   }
 }
 
-.syncIndicator :deep(.ft-icon__glyph) {
+.manualSyncButton {
+  flex-shrink: 0;
+
+  &.syncing {
+    cursor: progress;
+  }
+}
+
+:is(.syncIndicator, .manualSyncButton.syncing) :deep(.ft-icon__glyph) {
   animation: sync-rotation 2s linear infinite;
 }
 
-:root[data-app-hidden] .syncIndicator :deep(.ft-icon__glyph) {
+:root[data-app-hidden] :is(.syncIndicator, .manualSyncButton.syncing) :deep(.ft-icon__glyph) {
   animation-play-state: paused;
 }
 

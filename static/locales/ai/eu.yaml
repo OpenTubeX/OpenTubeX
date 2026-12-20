@@ -1813,6 +1813,7 @@ Settings:
     Import backup formats: "Onartutako formatuak: OpenTubeX (.zip), NewPipe babeskopia (.zip)"
     Feeds Skipped: Podcastak eta beste jario batzuk saltatu egin dira. Haiei jarraitzeko, aktibatu RSS jarioak Harpidetzak › RSS jarioak atalean, eta inportatu fitxategia bertan.
   Sync Settings:
+    Move Sync Now to App Header: "Eraman sinkronizazio-botoia aplikazioaren goiburura"
     Unsupported Sync Data: 'Onartzen ez diren edo baliogabeak diren sinkronizazio-datu enkriptatuak'
     Incorrect Privacy Passphrase: 'Pribatutasun-pasaesaldi okerra edo sinkronizazio-datu hondatuak'
     Session Expired: 'Sinkronizazio-zerbitzariko saioa iraungi da. Hasi saioa berriro sinkronizatzen jarraitzeko.'

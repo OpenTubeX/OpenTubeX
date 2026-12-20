@@ -38,6 +38,22 @@
   transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
 }
 
+.syncShortcut.syncing {
+  cursor: progress;
+}
+
+.syncShortcut.syncing :deep(.ft-icon__glyph) {
+  animation: sync-shortcut-rotation 2s linear infinite;
+}
+
+:root[data-app-hidden] .syncShortcut.syncing :deep(.ft-icon__glyph) {
+  animation-play-state: paused;
+}
+
+@keyframes sync-shortcut-rotation {
+  to { transform: rotate(360deg); }
+}
+
 .profileAvatar {
   align-items: center;
   block-size: 40px;

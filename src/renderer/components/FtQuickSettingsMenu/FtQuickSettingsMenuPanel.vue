@@ -163,6 +163,18 @@
                 <FtIcon :icon="['fas', 'terminal']" />
               </button>
               <button
+                v-if="showSyncShortcut"
+                type="button"
+                class="quickSettingsShortcut syncShortcut"
+                :class="{ syncing: manualSyncing }"
+                :aria-label="manualSyncLabel"
+                :aria-disabled="manualSyncing"
+                :title="manualSyncTooltip"
+                @click="syncNow"
+              >
+                <FtIcon :icon="['fas', 'arrows-rotate']" />
+              </button>
+              <button
                 v-if="showDownloadsShortcut"
                 type="button"
                 class="quickSettingsShortcut downloadsShortcut"
@@ -492,6 +504,7 @@ import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 import FtQuickSettingControl from '../FtQuickSettingControl/FtQuickSettingControl.vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
+import { useManualSync } from '../../composables/useManualSync'
 import FtProfileIcon from '../FtProfileIcon/FtProfileIcon.vue'
 
 import store from '../../store/index'
@@ -643,6 +656,17 @@ const showDownloadsShortcut = computed(() => (
   supportsYtDlp &&
   store.getters.getEnableDownloads &&
   (!store.getters.getMoveDownloadsToAppHeader || props.headerActionsOverflow)
+))
+const {
+  available: manualSyncAvailable,
+  syncing: manualSyncing,
+  label: manualSyncLabel,
+  tooltip: manualSyncTooltip,
+  sync: syncNow,
+} = useManualSync()
+const showSyncShortcut = computed(() => (
+  manualSyncAvailable.value &&
+  (!store.getters.getMoveSyncToAppHeader || props.headerActionsOverflow)
 ))
 const showSettingsShortcut = computed(() => (
   !(USING_ELECTRON || process.env.IS_CAPACITOR) || !store.getters.getMoveSettingsToAppHeader || props.headerActionsOverflow

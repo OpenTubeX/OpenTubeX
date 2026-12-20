@@ -1813,6 +1813,7 @@ Settings:
     Import backup formats: "Desteklenen biçimler: OpenTubeX (.zip), NewPipe yedeği (.zip)"
     Feeds Skipped: "Podcast'ler ve diğer akışlar atlandı. Onları takip etmek için Abonelikler › RSS Akışları bölümünde RSS akışlarını açın, ardından dosyayı orada içe aktarın."
   Sync Settings:
+    Move Sync Now to App Header: "Eşitleme Düğmesini Uygulama Başlığına Taşı"
     Unsupported Sync Data: 'Desteklenmeyen veya geçersiz şifreli eşitleme verileri'
     Incorrect Privacy Passphrase: 'Yanlış gizlilik parolası veya bozuk eşitleme verileri'
     Session Expired: 'Eşitleme sunucusu oturumunun süresi doldu. Eşitlemeye devam etmek için yeniden oturum açın.'

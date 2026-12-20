@@ -521,6 +521,9 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     ].includes(group)) {
       return connected
     }
+    if (group === 'Move Sync Now to App Header') {
+      return connected && !store.getters.getSyncServerAutoSync
+    }
     if (group === 'Open Tabs') {
       return connected && (usingElectron || isCapacitor) &&
         store.getters.getSyncServerPrivacyMode === 'enhanced'

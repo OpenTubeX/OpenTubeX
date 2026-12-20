@@ -1841,6 +1841,7 @@ Settings:
     Import backup formats: "תבניות נתמכות: OpenTubeX (.zip), גיבוי NewPipe (.zip)"
     Feeds Skipped: פודקאסטים ופידים אחרים דולגו. כדי לעקוב אחריהם, יש להפעיל פידי RSS תחת מינויים › פידי RSS ולאחר מכן לייבא שם את הקובץ.
   Sync Settings:
+    Move Sync Now to App Header: "העברת לחצן הסנכרון לכותרת היישום"
     Unsupported Sync Data: 'נתוני סנכרון מוצפנים לא נתמכים או לא תקינים'
     Incorrect Privacy Passphrase: 'ביטוי סיסמה לפרטיות שגוי או נתוני סנכרון פגומים'
     Session Expired: 'תוקף ההפעלה בשרת הסנכרון פג. יש להתחבר מחדש כדי להמשיך לסנכרן.'
