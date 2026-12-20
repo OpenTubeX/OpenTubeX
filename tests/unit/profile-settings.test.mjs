@@ -647,49 +647,11 @@ test('a profile keeps the mobile mini player it chose with the former Compact sw
   })
 })
 
-test('a profile keeps its own value of switches that newer settings replaced', () => {
-  const isProfileSpecific = () => true
-  assert.deepEqual(profileSettings.profileSettingsOf({ rotateFullscreenToLandscape: false }, isProfileSpecific), {
+test('a profile keeps its own choice of the former Rotate Wide Videos to Landscape switch', () => {
+  assert.deepEqual(profileSettings.profileSettingsOf({ rotateFullscreenToLandscape: false }, () => true), {
     fullscreenLandscapeRotation: 'never',
   })
-  // Several switches merge into one setting.
-  assert.deepEqual(profileSettings.profileSettingsOf({ enableBlockLists: true, blurBlockedItems: true }, isProfileSpecific), {
-    blockedItemsMode: 'blur',
+  assert.deepEqual(profileSettings.profileSettingsOf({ rotateFullscreenToLandscape: false, fullscreenLandscapeRotation: 'button' }, () => true), {
+    fullscreenLandscapeRotation: 'button',
   })
-  // A switch that decides over its replacement's saved value.
-  assert.deepEqual(profileSettings.profileSettingsOf({ useFixedTabWidth: false, fixedTabWidth: 200 }, isProfileSpecific), {
-    fixedTabWidth: 0,
-  })
-  // A former setting merged with one that is still a setting, which stays.
-  assert.deepEqual(profileSettings.profileSettingsOf({ hideHome: true, hidePlaylists: true }, isProfileSpecific).hidePlaylists, true)
-  // A setting that is still in use gives none of its own to the one split out of it.
-  assert.deepEqual(profileSettings.profileSettingsOf({ hideLiveChat: true }, isProfileSpecific), { hideLiveChat: true })
-  // The converted settings keep the edit time of the latest switch they came from.
-  assert.deepEqual(profileSettings.withReplacedSettingTimes({ enableBlockLists: true, blurBlockedItems: true }, { enableBlockLists: 10, blurBlockedItems: 20 }), {
-    enableBlockLists: 10, blurBlockedItems: 20, blockedItemsMode: 20,
-  })
-  assert.deepEqual(profileSettings.withReplacedSettingTimes({ useFixedTabWidth: false, fixedTabWidth: 200 }, { useFixedTabWidth: 20, fixedTabWidth: 10 }), {
-    useFixedTabWidth: 20, fixedTabWidth: 20,
-  })
-  // Unless it leaves the profile's own value as it is.
-  assert.deepEqual(profileSettings.withReplacedSettingTimes(
-    { rememberPlaybackSpeedPerChannel: false, autoUpdateChannelPlaybackSpeeds: false },
-    { rememberPlaybackSpeedPerChannel: 20, autoUpdateChannelPlaybackSpeeds: 10 },
-  ), { rememberPlaybackSpeedPerChannel: 20, autoUpdateChannelPlaybackSpeeds: 10 })
-  // A switch whose value meant the default keeps it, not the shared value.
-  assert.deepEqual(profileSettings.profileSettingsOf({ saveWatchedProgress: true }, isProfileSpecific), {
-    watchedProgressSavingMode: 'auto',
-  })
-  assert.deepEqual(profileSettings.profileSettingsOf({ saveWatchedProgress: true, watchedProgressSavingMode: 'never' }, isProfileSpecific), {
-    watchedProgressSavingMode: 'never',
-  })
-  // Only the former settings that the conversion reads give their edit time.
-  assert.deepEqual(profileSettings.withReplacedSettingTimes(
-    { scrollPlayerMode: 'off', scrollMiniPlayerEnabled: true },
-    { scrollPlayerMode: 10, scrollMiniPlayerEnabled: 30 },
-  ).keepPlayerVisibleOnScroll, 10)
-  assert.deepEqual(profileSettings.withReplacedSettingTimes(
-    { hideHome: true, hidePlaylists: true },
-    { hideHome: 10, hidePlaylists: 30 },
-  ).navigationItems, 30)
 })

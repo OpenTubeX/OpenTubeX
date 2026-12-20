@@ -2,7 +2,7 @@
 import { MAIN_PROFILE_ID } from './constants.js'
 import { isValidSeparateProfileId, profileDatastorePrefix } from './datastores/profileDatastoreNames.js'
 import { areJsonValuesEqual } from './renderer/helpers/jsonValues.js'
-import { hasReplacedSettingId, migrateLegacyProfileSettings, migrateSettingIds, withReplacedProfileSettingTimes } from './datastores/settingsMigrations.js'
+import { hasReplacedSettingId, migrateSettingIds, PROFILE_SETTING_REPLACEMENTS } from './datastores/settingsMigrations.js'
 import { isPlainObject } from './sharedUtils.js'
 
 /*
@@ -173,7 +173,13 @@ export function profileSettingsOf(settings, isProfileSpecific) {
  * @param {Record<string, unknown>} settings
  */
 export function withReplacedSettings(settings) {
-  let result = migrateLegacyProfileSettings(settings)
+  let result = settings
+  for (const [from, to, convert] of PROFILE_SETTING_REPLACEMENTS) {
+    if (!Object.hasOwn(settings, from)) continue
+    if (result === settings) result = { ...settings }
+    if (!Object.hasOwn(result, to)) result[to] = convert(settings[from])
+    delete result[from]
+  }
   if (hasReplacedSettingId(settings.quickSettings)) {
     result = { ...result, quickSettings: migrateSettingIds(settings.quickSettings) }
   }
@@ -189,7 +195,17 @@ export function withReplacedSettings(settings) {
  * @param {Record<string, unknown>} times
  */
 export function withReplacedSettingTimes(settings, times) {
-  return isPlainObject(settings) ? withReplacedProfileSettingTimes(settings, times) : times
+  if (!isPlainObject(settings)) return times
+  let result = times
+  for (const [from, to] of PROFILE_SETTING_REPLACEMENTS) {
+    const formerEditedAt = times[from]
+    const editedAt = times[to]
+    if (Object.hasOwn(settings, to) ||
+      typeof formerEditedAt !== 'number' || !Number.isFinite(formerEditedAt) ||
+      (typeof editedAt === 'number' && editedAt >= formerEditedAt)) continue
+    result = { ...result, [to]: formerEditedAt }
+  }
+  return result
 }
 
 /**
