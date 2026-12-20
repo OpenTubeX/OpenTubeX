@@ -1,4 +1,4 @@
-import { computed, onScopeDispose, shallowReactive, watch } from 'vue'
+import { computed, onScopeDispose, shallowReactive, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import store from '../store/index'
@@ -41,6 +41,18 @@ export function useChatTranslation(isActive = () => true, getLikelyLanguage = nu
 
   /** @type {Map<string, ChatTranslation>} */
   const translations = shallowReactive(new Map())
+  /**
+   * Whether detection is confident that a message is in another language than
+   * the app language and the ignored ones, by message ID. Like comments, only
+   * those messages offer a translation.
+   * @type {Map<string, boolean>}
+   */
+  const offers = shallowReactive(new Map())
+  /** Messages whose language is being detected */
+  const pendingOffers = new Set()
+  let offerGeneration = 0
+  /** Counts how often the offers started over, for the shown message to check again */
+  const offerRevision = shallowRef(0)
   /** @type {{ id: string, text: string }[]} */
   let queue = []
   /** Messages that are queued or being translated automatically */
@@ -60,6 +72,20 @@ export function useChatTranslation(isActive = () => true, getLikelyLanguage = nu
     if (translations.size > MAX_TRANSLATIONS) translations.delete(translations.keys().next().value)
   }
 
+  /**
+   * @param {string} id
+   * @param {boolean} offered
+   */
+  function setOffer(id, offered) {
+    offers.set(id, offered)
+    if (offers.size > MAX_TRANSLATIONS) offers.delete(offers.keys().next().value)
+  }
+
+  function getIgnoredLanguages() {
+    const saved = store.getters.getCommentTranslationIgnoredLanguages
+    return Array.isArray(saved) ? saved : []
+  }
+
   function clearQueue() {
     queue = []
     queuedIds.clear()
@@ -69,6 +95,14 @@ export function useChatTranslation(isActive = () => true, getLikelyLanguage = nu
     generation++
     clearQueue()
     translations.clear()
+    resetOffers()
+  }
+
+  function resetOffers() {
+    offerGeneration++
+    offerRevision.value++
+    offers.clear()
+    pendingOffers.clear()
   }
 
   // Translations into another language are of no use anymore, and turning
@@ -80,6 +114,51 @@ export function useChatTranslation(isActive = () => true, getLikelyLanguage = nu
   watch(automatic, (isAutomatic) => {
     if (!isAutomatic) clearQueue()
   })
+  // Messages in a language the user now reads, or no longer does, offer anew.
+  watch(() => store.getters.getCommentTranslationIgnoredLanguages, resetOffers)
+
+  /**
+   * Detects whether a message offers a translation, once.
+   * @param {string} id
+   * @param {string} text the message without emotes
+   */
+  async function checkOffer(id, text) {
+    if (!enabled.value || offers.has(id) || pendingOffers.has(id)) return
+    pendingOffers.add(id)
+    const requestGeneration = offerGeneration
+    try {
+      const { shouldOfferCommentTranslation } = await import('../helpers/comment-translations')
+      const offered = await shouldOfferCommentTranslation(text, targetLanguage.value, getIgnoredLanguages())
+      if (!disposed && requestGeneration === offerGeneration) setOffer(id, offered)
+    } catch (error) {
+      console.error('Chat message language detection failed', error)
+    } finally {
+      if (requestGeneration === offerGeneration) pendingOffers.delete(id)
+    }
+  }
+
+  /**
+   * Detects whether the message in the active row offers a translation, and
+   * again when the offers start over, such as after a language setting changed.
+   * @param {import('vue').Ref<HTMLElement | null>} activeRow
+   * @param {(id: string) => string | undefined} getText the text of a message without emotes
+   */
+  function checkActiveRowOffer(activeRow, getText) {
+    watch([activeRow, enabled, offerRevision], ([row]) => {
+      const id = row?.dataset.messageId
+      const text = id === undefined ? undefined : getText(id)
+      if (id !== undefined && text !== undefined) checkOffer(id, text)
+    })
+  }
+
+  /**
+   * Whether a message offers a translation, or has one to show or hide.
+   * @param {string} id
+   */
+  function offersTranslation(id) {
+    const translation = translations.get(id)
+    return (translation !== undefined && translation.status !== 'none') || offers.get(id) === true
+  }
 
   /** Loaded on demand, as most chats are never translated. */
   async function translate(texts, options) {
@@ -165,17 +244,19 @@ export function useChatTranslation(isActive = () => true, getLikelyLanguage = nu
 
     translating = true
     const batchGeneration = generation
+    const batchOfferGeneration = offerGeneration
     try {
       const service = store.getters.getTranslationService
-      const savedIgnored = store.getters.getCommentTranslationIgnoredLanguages
-      const ignored = Array.isArray(savedIgnored) ? savedIgnored : []
+      const ignored = getIgnoredLanguages()
       // Like comments, only messages that detection is confident are in another
       // language are translated automatically, as short ones are easy to mistake.
       const { shouldOfferCommentTranslation } = await import('../helpers/comment-translations')
       const offered = await Promise.all(batch.map(({ text }) => shouldOfferCommentTranslation(text, targetLanguage.value, ignored)))
       // A chat that closed or a setting that changed meanwhile needs no translation, nor a download for it.
       // Nor does a batch that started under another translation service.
-      if (disposed || batchGeneration !== generation || !automatic.value || store.getters.getTranslationService !== service) return
+      if (disposed || batchGeneration !== generation) return
+      if (batchOfferGeneration === offerGeneration) batch.forEach(({ id }, index) => setOffer(id, offered[index]))
+      if (!automatic.value || store.getters.getTranslationService !== service) return
       const translatable = batch.filter((_message, index) => offered[index])
       const translated = translatable.length > 0
         ? await translate(translatable.map(({ text }) => text), {
@@ -216,5 +297,5 @@ export function useChatTranslation(isActive = () => true, getLikelyLanguage = nu
     clearQueue()
   })
 
-  return { enabled, automatic, translations, targetLanguage, toggleTranslation, translateAutomatically }
+  return { enabled, automatic, translations, targetLanguage, toggleTranslation, translateAutomatically, checkActiveRowOffer, offersTranslation }
 }

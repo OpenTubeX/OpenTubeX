@@ -359,7 +359,7 @@
         </div>
       </section>
       <Teleport
-        v-if="activeRow && translationEnabled"
+        v-if="activeRow && translationEnabled && offersTranslation(activeRow.dataset.messageId)"
         :to="activeRow"
       >
         <button
@@ -1403,6 +1403,8 @@ const {
   translations: chatTranslations,
   toggleTranslation,
   translateAutomatically,
+  checkActiveRowOffer,
+  offersTranslation,
 } = useChatTranslation(() => isTabPresented?.value !== false, getLoadedBroadcasterLanguage)
 
 const { activeRow, activateRow, leaveRows, blurRows } = useActiveChatRow()
@@ -1413,10 +1415,18 @@ const activeTranslateLabel = computed(() => {
   return status === 'shown' ? t('Video.Show Original Chat Message') : t('Video.Translate Chat Message')
 })
 
-function translateActiveRow() {
-  const id = activeRow.value?.dataset.messageId
-  const item = renderedMessages.value.find(item => item.message.id === id) ??
+/** @param {string | undefined} id */
+function findItem(id) {
+  if (id === undefined) return undefined
+  return renderedMessages.value.find(item => item.message.id === id) ??
     threadView.value?.items.find(item => item.message.id === id)
+}
+
+// The button shows once detection finds the message in another language.
+checkActiveRowOffer(activeRow, id => findItem(id)?.translationText)
+
+function translateActiveRow() {
+  const item = findItem(activeRow.value?.dataset.messageId)
   if (item) toggleTranslation(item.message.id, item.translationText)
 }
 

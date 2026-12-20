@@ -488,7 +488,7 @@
               </template>
             </div>
             <Teleport
-              v-if="activeRow && translationEnabled"
+              v-if="activeRow && translationEnabled && offersTranslation(activeRow.dataset.messageId)"
               :to="activeRow"
             >
               <button
@@ -698,6 +698,8 @@ const {
   translations: chatTranslations,
   toggleTranslation,
   translateAutomatically,
+  checkActiveRowOffer,
+  offersTranslation,
 } = useChatTranslation(() => isTabPresented?.value !== false, inject(likelyTextLanguageKey, null))
 
 /** @param {any[]} batch */
@@ -720,9 +722,16 @@ const activeTranslateLabel = computed(() => {
   return status === 'shown' ? t('Video.Show Original Chat Message') : t('Video.Translate Chat Message')
 })
 
+/** @param {string | undefined} id */
+function findComment(id) {
+  return id === undefined ? undefined : comments.find(comment => comment.id === id)
+}
+
+// The button shows once detection finds the message in another language.
+checkActiveRowOffer(activeRow, id => findComment(id)?.translationText)
+
 function translateActiveRow() {
-  const id = activeRow.value?.dataset.messageId
-  const comment = comments.find(comment => comment.id === id)
+  const comment = findComment(activeRow.value?.dataset.messageId)
   if (comment) toggleTranslation(comment.id, comment.translationText)
 }
 const superChatComments = shallowReactive([])
