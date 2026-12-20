@@ -754,12 +754,22 @@
             :title="t('Settings.Player Settings.Show Swipe to Seek Preview')"
             :icon="['fas', 'images']"
           />
-          <FtSettingSwitchRow
-            setting="enableMobileDoubleTapSeek"
-            :title="t('Settings.Player Settings.Double-Tap the Sides to Skip')"
-            :tooltip="t('Tooltips.Player Settings.Double-Tap the Sides to Skip')"
-            :icon="['fas', 'forward']"
-          />
+        </template>
+        <FtSettingSwitchRow
+          v-if="IS_CAPACITOR || HAS_TOUCH_SCREEN"
+          setting="enableDoubleTapSeek"
+          :title="t('Settings.Player Settings.Double-Tap the Sides to Skip')"
+          :tooltip="t('Tooltips.Player Settings.Double-Tap the Sides to Skip')"
+          :icon="['fas', 'hand-pointer']"
+        />
+        <FtSettingSwitchRow
+          v-if="!IS_CAPACITOR && HAS_TOUCH_SCREEN"
+          setting="enableDoubleTapFullscreen"
+          :title="t('Settings.Player Settings.Double-Tap to Enter or Exit Fullscreen')"
+          :tooltip="t('Tooltips.Player Settings.Double-Tap to Enter or Exit Fullscreen')"
+          :icon="['fas', 'expand']"
+        />
+        <template v-if="IS_CAPACITOR">
           <FtSettingSwitchRow
             setting="enableMobileChapterTaps"
             :title="t('Settings.Player Settings.Double-Tap With Two Fingers to Skip Chapters')"
@@ -1085,6 +1095,7 @@ import { initializePlatformInfo, supportsAutoPictureInPictureMinimize } from '..
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../../helpers/player/autoQuality'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../helpers/player/playbackRates'
 import { createFrameWrite } from '../../../helpers/frameWrite'
+import { hasTouchScreen } from '../../../helpers/touchScreen'
 
 defineProps({
   // Which tab of the Player settings to show
@@ -1104,6 +1115,7 @@ const QUICK_PLAYBACK_SPEED_LIMIT = 14
 /** @type {boolean} */
 const USING_ELECTRON = process.env.IS_ELECTRON
 const IS_CAPACITOR = process.env.IS_CAPACITOR
+const HAS_TOUCH_SCREEN = hasTouchScreen()
 const IS_IOS = process.env.IS_IOS
 
 const dataSaverPresets = getDataSaverPresets(DEFAULT_SETTINGS, {

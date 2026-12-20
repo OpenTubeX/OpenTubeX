@@ -17,6 +17,7 @@ import { isVerticalTabBarPosition, normalizeTabBarPosition } from '../constants/
 import { normalizeRemoveWatchedVideosThreshold } from './playlist-preferences-sync.js'
 import { PLATFORM_METADATA } from '../../platforms/routes.js'
 import { normalizeDisabledPlatforms } from '../../disabledPlatforms.js'
+import { hasTouchScreen } from './touchScreen.js'
 
 // The Android app lock settings in the Privacy category; the rest of the group is the lock screen.
 const APP_LOCK_SEARCH_KEYS = new Set(['Title', 'Enable', 'Lock After'])
@@ -315,6 +316,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     supportsLocalApi,
     isLinuxWayland,
     supportsAutoPictureInPictureMinimize = !isLinuxWayland,
+    touchScreen = hasTouchScreen(),
   } = options
   const [group, item] = path
 
@@ -759,12 +761,20 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     return isCapacitor && !isIos
   }
 
+  // Touch gestures that Shaka offers wherever there is a touch screen; the
+  // phone apps replace double-tap fullscreen with swipes.
+  if (sectionType === 'player' && group === 'Double-Tap the Sides to Skip') {
+    return isCapacitor || touchScreen
+  }
+  if (sectionType === 'player' && group === 'Double-Tap to Enter or Exit Fullscreen') {
+    return !isCapacitor && touchScreen
+  }
+
   if (sectionType === 'player' && !isCapacitor && [
     'Rotate Wide Videos to Landscape in Fullscreen',
     'Swipe Up or Down to Enter or Exit Fullscreen',
     'Swipe Left or Right to Seek in Fullscreen',
     'Show Swipe to Seek Preview',
-    'Double-Tap the Sides to Skip',
     'Double-Tap With Two Fingers to Skip Chapters',
     'Swipe Gestures',
     'Continue Playback When Screen Is Locked',

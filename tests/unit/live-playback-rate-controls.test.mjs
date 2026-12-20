@@ -28,6 +28,8 @@ function controls(props, overflow = false, quickBar = true, playerIsLive = props
     getControlBarButtonDefinitions,
     getRemovedControlBarButtons,
     getBigButtons: () => [],
+    isDoubleClickForFullscreenEnabled: () => true,
+    hasTouchScreen: () => false,
     TrackLabelFormat: {},
     volumeBoostPossible: false,
     removeFromArrayIfExists(array, item) {

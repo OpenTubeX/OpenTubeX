@@ -1150,6 +1150,7 @@ Settings:
       Enable: "Luba ajatempliga märkmed"
       Show Notes: "Näita märkmeid"
     Double-Tap the Sides to Skip: "Kerimiseks topeltpuuduta video külgi"
+    Double-Tap to Enter or Exit Fullscreen: "Täisekraani avamiseks või sulgemiseks topeltpuuduta"
     Double-Tap With Two Fingers to Skip Chapters: "Peatükkide vahetamiseks topeltpuuduta kahe sõrmega"
     Player Controls:
       Audio: Heli
@@ -2958,6 +2959,7 @@ Tooltips:
     Ask Before Preloading Large Playlists: "Küsib kinnitust enne, kui eellaaditakse kõik videod esitusloendist, milles on üle {count} video."
     Enable Timestamp Notes: "Lisab mängijasse nupu, mis peatab video ja avab märkme, mis viitab praegusele hetkele, ning nupu Lisa järjehoidja, mis salvestab hetke peatamata, et saaksid märkme hiljem lisada. Mõlemal on ka kiirklahvid. Leht Märkmed koondab sinu märkmed videote kaupa, kus saad neid muuta, kopeerida Markdownina, salvestada faili või arvutis Obsidiani lisada."
     Double-Tap the Sides to Skip: "Topeltpuuduta video paremat külge edasi kerimiseks või vasakut külge tagasi kerimiseks kiirkerimise välba võrra. Iga järgmine puudutus samal küljel kerib uuesti."
+    Double-Tap to Enter or Exit Fullscreen: "Topeltpuuduta videot, et täisekraani avada või sulgeda. Puuteekraaniga arvutites peatab selle väljalülitamine ka topeltklõpsud."
     Double-Tap With Two Fingers to Skip Chapters: "Järgmisele peatükile liikumiseks topeltpuuduta kahe sõrmega video paremat poolt või praeguse peatüki algusesse naasmiseks vasakut poolt. Peatüki esimese 3 sekundi jooksul viib vasak pool hoopis eelmisele peatükile, nii et kordamisel liigud peatükkide kaupa tagasi."
     Auto Select Dubs: Kui video originaalheli on keeles, mida te ei loe, esitatakse selle dublaaž keeles, mida loete, kui see on olemas. Te loete rakenduse keelt, sisu keelt ja jaotises „Tõlkimine“ lisatud keeli. Mängijas saate endiselt valida muu heliriba.
   Download Settings:

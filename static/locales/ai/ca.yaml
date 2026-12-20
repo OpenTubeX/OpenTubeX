@@ -1508,6 +1508,7 @@ Settings:
       Enable: "Activa les notes amb marca de temps"
       Show Notes: "Mostra les notes"
     Double-Tap the Sides to Skip: "Toc doble als costats del vídeo per saltar"
+    Double-Tap to Enter or Exit Fullscreen: "Toc doble per entrar o sortir de la pantalla completa"
     Double-Tap With Two Fingers to Skip Chapters: "Toc doble amb dos dits per saltar capítols"
     Player Controls:
       Audio: Àudio
@@ -3618,6 +3619,7 @@ Tooltips:
     Ask Before Preloading Large Playlists: "Demana confirmació abans de precarregar tots els vídeos d’una llista de reproducció amb més de {count} vídeos."
     Enable Timestamp Notes: "Afegeix un botó al reproductor, que posa en pausa el vídeo i obre una nota que enllaça amb el moment actual, i un botó Afegeix un marcador, que desa el moment sense pausar, per poder afegir-hi una nota més tard. Tots dos també tenen dreceres de teclat. La pàgina Notes reuneix les notes per vídeo, on podeu editar-les, copiar-les com a Markdown, desar-les en un fitxer o, a l'escriptori, afegir-les a Obsidian."
     Double-Tap the Sides to Skip: "Feu un toc doble al costat dret del vídeo per avançar o al costat esquerre per retrocedir, segons l'interval d'avançament / retrocés ràpid. Cada toc addicional al mateix costat torna a saltar."
+    Double-Tap to Enter or Exit Fullscreen: "Feu un toc doble al vídeo per entrar o sortir de la pantalla completa. En ordinadors amb pantalla tàctil, desactivar-ho també impedeix que ho faci el doble clic."
     Double-Tap With Two Fingers to Skip Chapters: "Feu doble toc amb dos dits al costat dret del vídeo per saltar al capítol següent, o al costat esquerre per tornar a l'inici del capítol actual. Durant els primers 3 segons d'un capítol, el costat esquerre us porta en canvi al capítol anterior, de manera que, si ho repetiu, aneu retrocedint pels capítols."
     Auto Select Dubs: Quan l'àudio original d'un vídeo és en una llengua que no llegiu, se'n reprodueix el doblatge en una llengua que llegiu, si n'hi ha. Llegiu la llengua de l'aplicació, l'idioma del contingut i les llengües afegides a «Traducció». Igualment podeu triar una altra pista d'àudio al reproductor.
   External Player Settings:

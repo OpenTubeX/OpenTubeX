@@ -1318,6 +1318,7 @@ Settings:
       Enable: "Ŝalti tempomarkajn notojn"
       Show Notes: "Montri notojn"
     Double-Tap the Sides to Skip: "Duoble tuŝeti la flankojn de la video por salti"
+    Double-Tap to Enter or Exit Fullscreen: "Duoble tuŝeti por eniri aŭ eliri plenekranon"
     Double-Tap With Two Fingers to Skip Chapters: "Duoble tuŝeti per du fingroj por salti ĉapitrojn"
     Player Controls:
       Audio: Sono
@@ -3137,6 +3138,7 @@ Tooltips:
     Ask Before Preloading Large Playlists: "Petas konfirmon antaŭ antaŭŝargi ĉiujn videaĵojn de ludlisto kun pli ol {count} videaĵoj."
     Enable Timestamp Notes: "Aldonas ludilan butonon, kiu paŭzigas la videon kaj malfermas noton, kiu ligas al la nuna momento, kaj butonon Aldoni markon, kiu konservas la momenton sen paŭzigi, por ke vi povu aldoni noton poste. Ambaŭ ankaŭ havas klavkombinojn. La paĝo Notoj kolektas viajn notojn laŭ video, kie vi povas redakti ilin, kopii ilin kiel Markdown, konservi ilin en dosiero aŭ, ĉe labortablo, aldoni ilin al Obsidian."
     Double-Tap the Sides to Skip: "Duoble tuŝetu la dekstran flankon de la video por rapidpluigi aŭ la maldekstran por revolvi, laŭ la rapidpluiga/revolva intervalo. Ĉiu plia tuŝeto sur la sama flanko saltas denove."
+    Double-Tap to Enter or Exit Fullscreen: "Duoble tuŝetu la videon por eniri aŭ eliri plenekranon. Ĉe komputiloj kun tuŝekrano, malŝalti tion ankaŭ malebligas tion per duobla klako."
     Double-Tap With Two Fingers to Skip Chapters: "Duoble tuŝetu per du fingroj la dekstran flankon de la video por salti al la sekva ĉapitro, aŭ la maldekstran flankon por reveni al la komenco de la nuna ĉapitro. Dum la unuaj 3 sekundoj de ĉapitro, la maldekstra flanko anstataŭe iras al la antaŭa ĉapitro, do ripetado paŝas malantaŭen tra la ĉapitroj."
     Auto Select Dubs: Kiam la originala sono de videaĵo estas en lingvo, kiun vi ne legas, ludiĝas ĝia dublaĵo en lingvo, kiun vi legas, se ĝi havas tian. Vi legas la lingvon de la aplikaĵo, la lingvon de enhavo kaj la lingvojn aldonitajn sub „Tradukado“. Vi ankoraŭ povas elekti alian aŭdiofluon en la ludilo.
   Download Settings:

@@ -2188,6 +2188,7 @@ import { useDockedPanels } from './opentubex/useDockedPanels'
 import { usePlayerPresentation } from './opentubex/usePlayerPresentation'
 import { NORMAL_PLAYBACK_RATE, normalizePlaybackRate, usePlaybackRate } from './opentubex/usePlaybackRate'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP, getPlaybackRatePresets } from '../../helpers/player/playbackRates'
+import { hasTouchScreen } from '../../helpers/touchScreen'
 import { useAutoPictureInPicture } from './opentubex/useAutoPictureInPicture'
 import { FULLSCREEN_DOCK_HEADER_SELECTOR, useFullscreenDocks } from './opentubex/useFullscreenDocks'
 import { createMobilePlayerAdjustments, SYSTEM_BRIGHTNESS } from '../../helpers/mobilePlayerAdjustments'
@@ -4023,6 +4024,13 @@ const showPlaybackRateAdjustedTimestamp = computed(() => {
   return store.getters.getShowPlaybackRateAdjustedTimestamp
 })
 
+watch(() => [store.getters.getEnableDoubleTapSeek, store.getters.getEnableDoubleTapFullscreen], () => {
+  configurePlayerControls(() => ui.configure({
+    doubleClickForFullscreen: isDoubleClickForFullscreenEnabled(),
+    seekOnTaps: hasTouchScreen() && store.getters.getEnableDoubleTapSeek
+  }))
+})
+
 watch(defaultSkipInterval, (newValue) => {
   configurePlayerControls(() => ui.configure({
     tapSeekDistance: newValue
@@ -5599,6 +5607,16 @@ function getBigButtons(showPlayButton, mobile) {
   return ['ft_skip_previous', 'play_pause', 'ft_skip_next']
 }
 
+/**
+ * Shaka's double-click fullscreen option also covers double taps, so on
+ * touch screens the double-tap setting turns off both.
+ * @param {boolean} mobile
+ */
+function isDoubleClickForFullscreenEnabled(mobile = isCapacitorMobilePlayer()) {
+  return !props.shortsPlayer && !mobile &&
+    (!hasTouchScreen() || store.getters.getEnableDoubleTapFullscreen)
+}
+
 const showPlaybackRateControls = computed(() => {
   // DVR playback supports speed changes after seeking behind the live edge.
   // The seeking check confirms a DVR window for HLS, but assumes DASH is seekable.
@@ -5645,7 +5663,11 @@ const uiConfig = computed(() => {
     // Shorts have interactive controls over nearly the entire video
     // surface. Do not let Shaka interpret rapid control clicks as a
     // request to enter fullscreen.
-    doubleClickForFullscreen: !props.shortsPlayer && !mobile,
+    doubleClickForFullscreen: isDoubleClickForFullscreenEnabled(mobile),
+    // Side double taps on touch screens. In the phone apps,
+    // useMobileFullscreenGestures.js handles the taps and reuses Shaka's
+    // seek indicators.
+    seekOnTaps: hasTouchScreen() && store.getters.getEnableDoubleTapSeek,
 
     // only set this to label when we actually have labels, so that the warning doesn't show up
     // about it being set to labels, but that the audio tracks don't have labels
@@ -6338,7 +6360,7 @@ const {
     seekBySeconds(distance, true, false, false, 'touch')
     return distance
   },
-  isDoubleTapSeekEnabled: () => store.getters.getEnableMobileDoubleTapSeek,
+  isDoubleTapSeekEnabled: () => store.getters.getEnableDoubleTapSeek,
   isTwoFingerTapEnabled: mobileChapterTapsEnabled,
   onTwoFingerDoubleTap: direction => {
     const index = navigateChapters(direction > 0 ? 'next' : 'restart')

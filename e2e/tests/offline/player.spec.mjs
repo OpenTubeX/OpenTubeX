@@ -1550,7 +1550,7 @@ test('keeps mobile double-tap seek zones on the video beside the fullscreen queu
     }
 
     // With double-tap skipping turned off, side taps only toggle the controls.
-    await page.evaluate(() => window.$store.dispatch('updateEnableMobileDoubleTapSeek', false))
+    await page.evaluate(() => window.$store.dispatch('updateEnableDoubleTapSeek', false))
     await video.evaluate(element => { element.currentTime = 10 })
     const bounds = await surface.boundingBox()
     const point = { x: bounds.x + bounds.width * 0.9, y: bounds.y + bounds.height * 0.3 }

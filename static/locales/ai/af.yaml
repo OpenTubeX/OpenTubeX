@@ -1458,6 +1458,7 @@ Settings:
       Enable: "Aktiveer tydstempelnotas"
       Show Notes: "Wys notas"
     Double-Tap the Sides to Skip: "Dubbeltik die kante van die video om oor te slaan"
+    Double-Tap to Enter or Exit Fullscreen: "Dubbeltik om volskerm oop te maak of te verlaat"
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers om hoofstukke oor te slaan"
     Player Controls:
       Audio: Oudio
@@ -3345,6 +3346,7 @@ Tooltips:
     Ask Before Preloading Large Playlists: "Vra vir bevestiging voordat alle video’s van ’n snitlys met meer as {count} video’s vooraf gelaai word."
     Enable Timestamp Notes: "Voeg 'n spelerknoppie by wat die video laat wag en 'n nota oopmaak wat na die huidige oomblik skakel, en 'n Voeg merker by-knoppie wat die oomblik stoor sonder om te laat wag, sodat jy later 'n nota kan byvoeg. Albei het ook sleutelbordkortpaaie. Die Notas-bladsy versamel jou notas volgens video, waar jy hulle kan wysig, as Markdown kan kopieer, in 'n lêer kan stoor of, op die rekenaar, by Obsidian kan voeg."
     Double-Tap the Sides to Skip: "Dubbeltik die regterkant van die video om vorentoe te spoel of die linkerkant om terug te spoel, met die vorentoe-/terugspoelinterval. Elke verdere tik aan dieselfde kant slaan weer oor."
+    Double-Tap to Enter or Exit Fullscreen: "Dubbeltik die video om volskerm oop te maak of te verlaat. Op rekenaars met 'n raakskerm keer dit, as dit afgeskakel is, ook dat dubbelklikke dit doen."
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers aan die regterkant van die video om na die volgende hoofstuk te spring, of aan die linkerkant om na die begin van die huidige hoofstuk terug te keer. In die eerste 3 sekondes van 'n hoofstuk gaan die linkerkant eerder na die vorige hoofstuk, sodat elke herhaling nog een hoofstuk verder terug gaan."
     Auto Select Dubs: Wanneer ’n video se oorspronklike oudio in ’n taal is wat u nie lees nie, word sy oorklanking in ’n taal wat u wel lees gespeel, indien dit een het. U lees die toeptaal, die inhoudtaal en die tale wat onder „Vertaling” bygevoeg is. U kan steeds ’n ander oudiosnit in die speler kies.
   Download Settings:

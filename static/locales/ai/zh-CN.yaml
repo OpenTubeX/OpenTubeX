@@ -1235,6 +1235,7 @@ Settings:
       Enable: "启用时间戳笔记"
       Show Notes: '显示笔记'
     Double-Tap the Sides to Skip: "双击视频两侧以快进或快退"
+    Double-Tap to Enter or Exit Fullscreen: "双击进入或退出全屏"
     Double-Tap With Two Fingers to Skip Chapters: "双指双击以跳转章节"
     Player Controls:
       Audio: 音频
@@ -3040,6 +3041,7 @@ Tooltips:
     Ask Before Preloading Large Playlists: "预加载超过 {count} 个视频的播放列表中的所有视频前请求确认。"
     Enable Timestamp Notes: '添加一个播放器按钮，用于暂停视频并打开一条链接到当前时刻的笔记，以及“添加标记”按钮，用于在不暂停的情况下保存当前时刻，方便你稍后补充笔记。两者也都有键盘快捷键。“笔记”页面按视频汇总你的笔记，你可以在其中编辑笔记、复制为 Markdown、保存到文件，或在桌面版中添加到 Obsidian。'
     Double-Tap the Sides to Skip: "双击视频右侧快进，双击左侧快退，跳转距离为快进/快退间隔。在同一侧继续轻点会再次跳转。"
+    Double-Tap to Enter or Exit Fullscreen: "双击视频可进入或退出全屏。在带触摸屏的电脑上，关闭此选项后双击鼠标也不会切换全屏。"
     Double-Tap With Two Fingers to Skip Chapters: "用双指双击视频右侧可跳到下一章，双击左侧可返回当前章节开头。在章节开始后的3秒内，左侧会改为跳到上一章，因此重复操作即可逐章后退。"
     Auto Select Dubs: 当视频的原始音频使用您读不懂的语言时，如有可用配音，则播放您能读懂的语言的配音。您能读懂的语言包括应用语言、内容语言以及在“翻译”中添加的语言。您仍可在播放器中选择其他音轨。
   Download Settings:

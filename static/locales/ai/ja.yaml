@@ -1235,6 +1235,7 @@ Settings:
       Enable: "タイムスタンプメモを有効にする"
       Show Notes: 'メモを表示'
     Double-Tap the Sides to Skip: "動画の左右をダブルタップしてスキップ"
+    Double-Tap to Enter or Exit Fullscreen: "ダブルタップで全画面表示を切り替え"
     Double-Tap With Two Fingers to Skip Chapters: "2本指でダブルタップしてチャプターを移動"
     Player Controls:
       Audio: 音声
@@ -3040,6 +3041,7 @@ Tooltips:
     Ask Before Preloading Large Playlists: "{count} 本を超える動画を含む再生リストのすべての動画を先読みする前に確認します。"
     Enable Timestamp Notes: "動画を一時停止し、現在の位置へのリンクを含むメモを開くプレーヤーボタンと、一時停止せずに現在の位置を保存して後からメモを追加できる「マーカーを追加」ボタンを追加します。どちらもキーボードショートカットで操作できます。メモページでは動画ごとにメモがまとめられ、編集、Markdown としてのコピー、ファイルへの保存、デスクトップでの Obsidian への追加ができます。"
     Double-Tap the Sides to Skip: "動画の右側をダブルタップすると早送り、左側をダブルタップすると巻き戻しします。移動量は早送り/巻き戻し間隔です。同じ側をさらにタップするたびに再度スキップします。"
+    Double-Tap to Enter or Exit Fullscreen: "動画をダブルタップすると全画面表示を開始または終了します。タッチスクリーン搭載のパソコンでは、オフにするとダブルクリックでも切り替わらなくなります。"
     Double-Tap With Two Fingers to Skip Chapters: "動画の右側を2本指でダブルタップすると次のチャプターへ、左側をダブルタップすると現在のチャプターの先頭へ移動します。チャプター開始から3秒以内は、左側で代わりに前のチャプターへ移動するため、繰り返すとチャプターを順にさかのぼれます。"
     Auto Select Dubs: 動画の元の音声が読めない言語の場合、読める言語の吹き替えがあればそれを再生します。読める言語とは、アプリの表示言語、コンテンツの言語、「翻訳」で追加した言語です。プレーヤーでは引き続きほかのオーディオ トラックを選択できます。
   Download Settings:

@@ -28,6 +28,8 @@ function controls({ props = {}, overflow = false, controlBarButtons = DEFAULT_CO
     getControlBarButtonDefinitions,
     getRemovedControlBarButtons,
     getBigButtons: () => [],
+    isDoubleClickForFullscreenEnabled: () => true,
+    hasTouchScreen: () => false,
     TrackLabelFormat: {},
     CAPTION_FONT_SCALE_FACTORS: [],
     volumeBoostPossible: false,

@@ -1237,6 +1237,7 @@ Settings:
       Enable: "Omogući bilješke s vremenskim oznakama"
       Show Notes: 'Prikaži bilješke'
     Double-Tap the Sides to Skip: "Dvostruki dodir sa strane videozapisa za premotavanje"
+    Double-Tap to Enter or Exit Fullscreen: "Dvostruki dodir za ulazak u cijeli zaslon ili izlazak iz njega"
     Double-Tap With Two Fingers to Skip Chapters: "Dvostruki dodir s dva prsta za preskakanje poglavlja"
     Player Controls:
       Audio: Zvuk
@@ -3074,6 +3075,7 @@ Tooltips:
     Ask Before Preloading Large Playlists: "Traži potvrdu prije predučitavanja svih videozapisa s popisa za reprodukciju s više od {count} videozapisa."
     Enable Timestamp Notes: "Dodaje gumb u reproduktor koji pauzira videozapis i otvara bilješku s poveznicom na trenutačni trenutak te gumb Dodaj oznaku koji sprema trenutak bez pauziranja, pa bilješku možete dodati poslije. Oba imaju i tipkovne prečace. Stranica Bilješke skuplja vaše bilješke po videozapisu, a ondje ih možete uređivati, kopirati kao Markdown, spremiti u datoteku ili ih na računalu dodati u Obsidian."
     Double-Tap the Sides to Skip: "Dvaput dodirnite desnu stranu videozapisa za premotavanje naprijed ili lijevu za premotavanje natrag, za interval premotavanja naprijed/natrag. Svaki sljedeći dodir na istoj strani ponovno premotava."
+    Double-Tap to Enter or Exit Fullscreen: "Dvaput dodirnite videozapis za ulazak u cijeli zaslon ili izlazak iz njega. Na računalima sa zaslonom osjetljivim na dodir isključivanje ovoga zaustavlja i dvostruki klik."
     Double-Tap With Two Fingers to Skip Chapters: "Dvaput dodirnite s dva prsta desnu stranu videozapisa za prelazak na sljedeće poglavlje ili lijevu stranu za povratak na početak trenutnog poglavlja. Tijekom prve 3 sekunde poglavlja lijeva strana umjesto toga prelazi na prethodno poglavlje, pa ponavljanjem idete unatrag kroz poglavlja."
     Auto Select Dubs: Kada je izvorni zvuk videozapisa na jeziku koji ne razumijete, reproducira se njegova sinkronizacija na jeziku koji razumijete, ako postoji. Razumijete jezik aplikacije, jezik sadržaja i jezike dodane pod „Prijevod”. U reproduktoru i dalje možete odabrati drugu audio snimku.
   Download Settings:

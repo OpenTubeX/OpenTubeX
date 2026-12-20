@@ -1322,6 +1322,7 @@ Settings:
       Enable: "Activar notas con marca de tiempo"
       Show Notes: "Mostrar notas"
     Double-Tap the Sides to Skip: "Tocar dos veces los lados del video para saltar"
+    Double-Tap to Enter or Exit Fullscreen: "Tocar dos veces para entrar o salir de pantalla completa"
     Double-Tap With Two Fingers to Skip Chapters: "Tocar dos veces con dos dedos para saltar capítulos"
     Player Controls:
       Audio: Audio
@@ -3501,6 +3502,7 @@ Tooltips:
     Ask Before Preloading Large Playlists: "Pide confirmación antes de precargar todos los videos de una lista de reproducción con más de {count} videos."
     Enable Timestamp Notes: "Agrega un botón al reproductor que pausa el video y abre una nota que enlaza al momento actual, y un botón Agregar marcador que guarda el momento sin pausar, para que puedas agregar una nota más tarde. Ambos también tienen atajos de teclado. La página Notas reúne tus notas por video, donde podés editarlas, copiarlas como Markdown, guardarlas en un archivo o, en la computadora, agregarlas a Obsidian."
     Double-Tap the Sides to Skip: "Tocá dos veces el lado derecho del video para avanzar o el izquierdo para retroceder según el período de avance rápido / retroceso. Cada toque adicional en el mismo lado vuelve a saltar."
+    Double-Tap to Enter or Exit Fullscreen: "Tocá dos veces el video para entrar o salir de pantalla completa. En computadoras con pantalla táctil, desactivarlo también evita que lo haga el doble clic."
     Double-Tap With Two Fingers to Skip Chapters: "Tocá dos veces con dos dedos el lado derecho del video para saltar al siguiente capítulo, o el lado izquierdo para volver al inicio del capítulo actual. En los primeros 3 segundos de un capítulo, el lado izquierdo va en cambio al capítulo anterior, así que si lo repetís vas retrocediendo por los capítulos."
     Auto Select Dubs: Cuando el audio original de un video está en un idioma que no leés, se reproduce su doblaje en uno que sí leés, si lo tiene. Leés el idioma de la aplicación, el idioma del contenido y los idiomas agregados en «Traducción». Podés seguir eligiendo otra pista de audio en el reproductor.
   External Player Settings:
