@@ -155,10 +155,11 @@ public class MainActivity extends BridgeActivity {
         if (replayed) setIntent(new Intent(Intent.ACTION_MAIN));
         super.onCreate(savedInstanceState);
         // Capacitor's cookie plugin makes HttpURLConnection share the WebView
-        // cookie store, including the YouTube sign-in created for yt-dlp. Keep
+        // cookie store, including the cookies YouTube sets in WebViews. Keep
         // native requests stateless like desktop: once YouTube recognizes a
         // visitor it serves preroll ads, which SABR enforces as long backoffs.
         CookieHandler.setDefault(null);
+        YouTubeSessionProfile.clearLegacySession(this);
         lastOrientation = getResources().getConfiguration().orientation;
         lastLocales = getResources().getConfiguration().getLocales();
         enableEdgeToEdge();
