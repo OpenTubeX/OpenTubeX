@@ -1749,7 +1749,7 @@ function isVisible(element) {
   // checking that first also keeps from laying out the hidden tab.
   if (typeof element.checkVisibility === 'function') {
     // Chromium before 121 only knows the older name of the visibility option.
-    if (!element.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true })) return false
+    if (!isRendered(element, { visibilityProperty: true, checkVisibilityCSS: true })) return false
     const rect = element.getBoundingClientRect()
     return rect.width > 0 && rect.height > 0
   }

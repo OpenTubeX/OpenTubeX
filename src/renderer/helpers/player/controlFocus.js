@@ -1,5 +1,7 @@
 // @ts-check
 
+import { isRendered } from '../rendered.js'
+
 /**
  * Shaka and the custom controls give each element its identifying class
  * first; later classes are state such as `shaka-hidden`.
@@ -83,7 +85,7 @@ export function restoreControlFocus(root, path, fallback) {
   if (active && active !== document.body && !root.contains(active)) return
   for (const candidate of [findControl(root, path), fallback ? root.querySelector(fallback) : null]) {
     if (candidate && candidate === active) return
-    if (candidate instanceof HTMLElement && candidate.checkVisibility()) {
+    if (candidate instanceof HTMLElement && isRendered(candidate)) {
       candidate.focus({ preventScroll: true })
       if (document.activeElement === candidate) return
     }

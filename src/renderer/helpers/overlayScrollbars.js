@@ -320,7 +320,7 @@ function create(element) {
       }
       // A hidden container has nothing to scroll. Fast-path common hidden states
       // before falling back to checkVisibility().
-      if (element.hidden || element.classList.contains('shaka-hidden') || !element.checkVisibility()) {
+      if (element.hidden || element.classList.contains('shaka-hidden') || !isRendered(element)) {
         instance.measurement = ''
         return {
           write() {

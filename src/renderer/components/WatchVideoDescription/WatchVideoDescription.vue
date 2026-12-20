@@ -278,6 +278,7 @@ import { useTabContext } from '../../tabs/TabContext'
 import { useTextTranslation } from '../../composables/useTextTranslation'
 
 import store from '../../store/index'
+import { isRendered } from '../../helpers/rendered'
 
 const props = defineProps({
   /** HTML, e.g. parsed text runs from the local API. Plain text has to be escaped. */
@@ -496,7 +497,7 @@ function measureDescription() {
   }
 
   const descriptionElem = descriptionContainer.value?.$el
-  if (!descriptionElem || descriptionElem.checkVisibility?.() === false || (
+  if (!descriptionElem || !isRendered(descriptionElem) || (
     descriptionElem.clientHeight === 0 && descriptionElem.scrollHeight === 0 &&
     (!hasMetadata.value || !descriptionCard.value?.$el?.clientHeight)
   )) {
@@ -513,7 +514,8 @@ function measureDescription() {
 
 function updateDescriptionLayout() {
   // A background tab updates it once presented.
-  if (descriptionCard.value?.$el?.checkVisibility?.() === false) return
+  const card = descriptionCard.value?.$el
+  if (card && !isRendered(card)) return
   if (isExpanded.value && descriptionScroll.value && descriptionContentEnd.value) {
     clampOverlayScrollTop(descriptionScroll.value, descriptionContentEnd.value)
   }

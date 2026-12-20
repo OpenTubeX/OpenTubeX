@@ -58,6 +58,7 @@ function measure({ alwaysExpanded = false, short = true, tags = [], games = [], 
     descriptionContentEnd: { value: layout.contentEnd },
     descriptionCard: { value: { $el: { clientHeight: 300 } } },
     getComputedStyle: () => ({ lineHeight: '16px' }),
+    isRendered: () => true,
     nextTick() {},
     updateDescriptionLayout() {},
   })

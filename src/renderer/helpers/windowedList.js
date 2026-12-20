@@ -1,25 +1,8 @@
+import { isInHiddenPage, isRendered } from './rendered.js'
+
 // Share observers across cards. Only the cheap shells stay mounted outside the
 // overscan region; measured fractional heights keep the scroll range stable.
 export const WINDOWED_LIST_OVERSCAN_PX = 800
-
-// Rows of a background tab keep their layout without rendering it. Measuring
-// them would lay out the hidden tab, and against the presented tab's scroll
-// position, so they keep their state until the tab shows again.
-function isRendered(element) {
-  return element.checkVisibility?.() ?? true
-}
-
-// The containers that hide whole lists with `content-visibility: hidden`, whose
-// rows keep their boxes. Engines without it hide them with `display: none`,
-// which leaves rows without one. Keep this in sync with TabContent and Watch.
-const HIDDEN_LIST_ANCESTOR = [
-  '.backgroundTab',
-  '.retainedPage:not(.retainedPagePreview)',
-  '.tabContent:not(.hasWatchPreview) > .browsingBehindWatch:not(.browsingSettling)',
-  '.watchHidden',
-  '.watchViewLoadingHidden',
-  '.chatViewConcealed',
-].join(', ')
 
 // Siblings in a background tab share a hidden parent container, so caching
 // parent visibility within one observer or frame pass avoids repeating
@@ -34,34 +17,27 @@ function createRenderedChecker() {
    */
   return (element, hasBox = false) => {
     const parent = element.parentElement
-    if (hasBox) {
-      // A row with a box shows unless one of the containers above hides it.
-      // checkVisibility() would lay out a page that changed since the last
-      // layout, such as one mounting rows while it scrolls.
-      if (!parent) return true
-      let hidden = hiddenParents.get(parent)
-      if (hidden === undefined) {
-        // A warm swipe neighbor hides its rows only where TabContent's
-        // `content-visibility` rule applies, so checkVisibility() decides.
-        if (parent.closest(HIDDEN_LIST_ANCESTOR) !== null) {
-          hidden = true
-        } else {
-          hidden = parent.closest('.pageSwipeWarm') === null ? false : null
-        }
-        hiddenParents.set(parent, hidden)
-      }
-      if (hidden !== null) return !hidden
+    if (!parent) return hasBox || isRendered(element)
+    let hidden = hiddenParents.get(parent)
+    if (hidden === undefined) {
+      hidden = isInHiddenPage(parent)
+      hiddenParents.set(parent, hidden)
     }
-    if (parent) {
-      let parentVisible = parents.get(parent)
-      if (parentVisible === undefined) {
-        // A `display: contents` parent has no box of its own, but its rows do.
-        parentVisible = isRendered(parent) || globalThis.getComputedStyle?.(parent).display === 'contents'
-        parents.set(parent, parentVisible)
-      }
-      if (!parentVisible) return false
+    // Rows of a hidden page keep their state until it shows again. Asking for
+    // their styles would update the hidden page's styles, which Chromium 156
+    // (Electron 45.8.1 and later) can crash on.
+    if (hidden) return false
+    // A row with a box shows unless one of the containers above hides it.
+    // checkVisibility() would lay out a page that changed since the last
+    // layout, such as one mounting rows while it scrolls.
+    if (hasBox) return true
+    let parentVisible = parents.get(parent)
+    if (parentVisible === undefined) {
+      // A `display: contents` parent has no box of its own, but its rows do.
+      parentVisible = isRendered(parent) || globalThis.getComputedStyle?.(parent).display === 'contents'
+      parents.set(parent, parentVisible)
     }
-    return isRendered(element)
+    return parentVisible && isRendered(element)
   }
 }
 

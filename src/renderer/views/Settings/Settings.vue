@@ -606,6 +606,7 @@ import {
 } from '../../helpers/settingsSearch'
 import { SETTINGS_SEARCH_SUBPAGE_TITLES } from '../../helpers/settings-search-config'
 import { isComposingKey } from '../../helpers/imeComposition'
+import { isRendered } from '../../helpers/rendered'
 
 const USING_ELECTRON = !!process.env.IS_ELECTRON
 // Short queries match hundreds of settings, so search renders the best ones
@@ -1689,7 +1690,7 @@ async function openSearchResult(sectionType, match) {
 
 /** Rendered and not hidden with visibility, which keeps layout space for controls that may return. */
 function isShown(element) {
-  return element.getClientRects().length > 0 && element.checkVisibility?.({ visibilityProperty: true, checkVisibilityCSS: true }) !== false
+  return element.getClientRects().length > 0 && isRendered(element, { visibilityProperty: true, checkVisibilityCSS: true })
 }
 
 function getSearchTargetText(element) {

@@ -534,7 +534,10 @@ export default defineConfig([
       ].map(selector => ({
         selector,
         message: 'WebViews before Chrome 120 reject :dir() in selectors; read the dir attribute instead.',
-      }))],
+      })), {
+        selector: "CallExpression[callee.property.name='checkVisibility']",
+        message: 'Use isRendered() from helpers/rendered.js, which keeps Chromium 156 from crashing on elements of hidden pages.',
+      }],
     },
   },
   {

@@ -473,6 +473,7 @@ import {
 } from '../../helpers/platformFeed'
 import { getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/routes'
 import { holdPageGesture } from '../../helpers/pageGestures'
+import { isRendered } from '../../helpers/rendered'
 
 /** The code of the feeds that load it when they first show, by tab */
 const TAB_COMPONENT_LOADERS = {
@@ -2269,7 +2270,7 @@ onMounted(() => {
       // every element at 0×0. Fitting the header to that would only undo its
       // layout until it shows again, which reports its real size.
       if (entries.every(({ contentRect }) => contentRect.width === 0 && contentRect.height === 0) &&
-        headerRef.value?.checkVisibility?.() !== true) return
+        !(headerRef.value && isRendered(headerRef.value))) return
       updateHeaderLayout()
       // Once the header takes its new layout
       nextTick(animateHeaderLayout)
