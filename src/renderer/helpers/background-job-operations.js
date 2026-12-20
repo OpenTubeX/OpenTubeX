@@ -25,7 +25,15 @@ export async function executeBackgroundJob(operation, input) {
     // utility process, and its worker cannot load the shared youtubei.js.
     case 'processSubscriptionFeed': {
       const { processSubscriptionFeed } = await import('../../subscriptionFeedProcessing.js')
-      return processSubscriptionFeed(input)
+      if (input.file === undefined) return processSubscriptionFeed(input)
+      // A closed-app result on Android, whose large response only this worker reads
+      const { readAndroidSubscriptionRefreshPayload } = await import('./androidSubscriptionRefreshPayload.js')
+      const { file, ...options } = input
+      const payload = await readAndroidSubscriptionRefreshPayload(file.url, file.id)
+      if (payload === null) return { replaced: true }
+      const backgroundFormat = payload?.backgroundFormat
+      if (backgroundFormat === 'entries') return { entries: payload.entries, backgroundFormat }
+      return { ...processSubscriptionFeed({ ...options, payload }), backgroundFormat }
     }
     default: throw new Error('Unknown background operation')
   }

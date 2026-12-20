@@ -17,6 +17,7 @@ function resetHooks() {
     configureUploadNotifications: async () => {},
     getAndroidState: async () => ({ inProgress: false, ownedByRenderer: true }),
     getNextResult: async () => null,
+    getNextResults: undefined,
     requestNotificationPermission: async () => false,
     startAndroid: async () => ({ acquired: true, notificationsDenied: false }),
     updateAndroid: () => {},
@@ -124,11 +125,19 @@ export async function loadSubscriptionAutoRefresh(env) {
       getThumbnailBaseUrl: () => 'https://i.ytimg.com',
     },
     [sourceUrl('src/renderer/helpers/androidSubscriptionRefresh.js')]: {
-      acknowledgeAndroidSubscriptionRefreshResult: call('acknowledge'),
+      // The hooks take one result at a time
+      acknowledgeAndroidSubscriptionRefreshResults: async (ids, skippedIds = []) => {
+        for (const id of ids) await hooks.acknowledge(id, skippedIds.includes(id))
+      },
       addAndroidSubscriptionRefreshCancelledListener: call('addCancelledListener'),
       configureAndroidSubscriptionRefresh: call('configureAndroid'),
       getAndroidSubscriptionRefreshState: call('getAndroidState'),
-      getNextAndroidSubscriptionRefreshResult: call('getNextResult'),
+      getAndroidSubscriptionRefreshPayloadUrl: () => null,
+      getNextAndroidSubscriptionRefreshResults: async (...args) => {
+        if (hooks.getNextResults) return hooks.getNextResults(...args)
+        const result = await hooks.getNextResult(...args)
+        return result === null ? [] : [result]
+      },
       requestAndroidSubscriptionRefreshNotificationPermission: call('requestNotificationPermission'),
       startAndroidSubscriptionRefresh: call('startAndroid'),
       updateAndroidSubscriptionRefresh: call('updateAndroid'),

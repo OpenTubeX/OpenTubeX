@@ -538,9 +538,32 @@ test('worker processSubscriptionFeed handles RSS and closed-app background paylo
       feedType: 'videos',
       channelId: 'UCtest',
       payload: { backgroundFormat: 'local', language: 'en', data },
+      timestamp: 1_800_000_000_000,
     })
     assert.equal(bgLocal.entries.length, 30)
     assert.equal(bgLocal.entries[0].author, 'Blender')
+
+    // Android leaves the payload in the result's file, which only the worker reads
+    const resultFile = `data:application/json,${encodeURIComponent(JSON.stringify({
+      id: 'result-1',
+      kind: 'channel',
+      payload: { backgroundFormat: 'local', language: 'en', data },
+    }))}`
+    const fromFile = await jobs.run('processSubscriptionFeed', {
+      format: 'backgroundPayload',
+      feedType: 'videos',
+      channelId: 'UCtest',
+      file: { url: resultFile, id: 'result-1' },
+      timestamp: 1_800_000_000_000,
+    })
+    assert.equal(fromFile.backgroundFormat, 'local')
+    assert.deepEqual(fromFile.entries.map(entry => entry.videoId), bgLocal.entries.map(entry => entry.videoId))
+    assert.deepEqual(await jobs.run('processSubscriptionFeed', {
+      format: 'backgroundPayload',
+      feedType: 'videos',
+      channelId: 'UCtest',
+      file: { url: resultFile, id: 'result-0' },
+    }), { replaced: true }, 'a newer result that replaced the file is imported on its own')
   } finally { jobs.dispose() }
 })
 

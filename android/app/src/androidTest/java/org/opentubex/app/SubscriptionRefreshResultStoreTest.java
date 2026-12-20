@@ -9,8 +9,12 @@ import java.io.File;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Test;
@@ -69,6 +73,43 @@ public class SubscriptionRefreshResultStoreTest {
             .getJSONObject("contents").getString("title"));
     }
 
+    private List<JSONObject> readOwn(String feedType) throws Exception {
+        JSONArray results = SubscriptionRefreshResultStore.readNext(context, feedType, 1000);
+        List<JSONObject> own = new ArrayList<>();
+        for (int i = 0; i < results.length(); i++) {
+            if (profileId.equals(results.getJSONObject(i).optString("profileId"))) own.add(results.getJSONObject(i));
+        }
+        return own;
+    }
+
+    @Test
+    public void theAppReadsTheResultsOfOneFeedAtATimeWithoutTheirResponses() throws Exception {
+        write(payload("Video", "first"), 1000);
+        SubscriptionRefreshResultStore.writeCompletion(context, profileId, "shorts", 2000);
+        SubscriptionRefreshResultStore.writeCompletion(context, profileId, "videos", 3000);
+
+        List<JSONObject> videos = readOwn("videos");
+        assertEquals(2, videos.size());
+        JSONObject channel = videos.get(0);
+        assertEquals("channel", channel.getString("kind"));
+        assertEquals("UCchannel", channel.getString("channelId"));
+        assertEquals(1000, channel.getLong("timestamp"));
+        assertFalse("the response stays out of the bridge message", channel.has("payload"));
+        assertEquals(resultFile.getAbsolutePath(), channel.getString("payloadPath"));
+        assertEquals("completion", videos.get(1).getString("kind"));
+        List<JSONObject> shorts = readOwn("shorts");
+        assertEquals(1, shorts.size());
+        assertEquals("completion", shorts.get(0).getString("kind"));
+
+        assertTrue(SubscriptionRefreshResultStore.acknowledge(context,
+            Arrays.asList(channel.getString("id"), videos.get(1).getString("id"), shorts.get(0).getString("id")),
+            Collections.singleton(channel.getString("id"))));
+        assertTrue(readOwn("videos").isEmpty());
+        assertTrue(readOwn("shorts").isEmpty());
+        write(payload("Video", "second"), 4000);
+        assertEquals("the skipped feed is queued again", 4000, saved().getLong("timestamp"));
+    }
+
     @Test
     public void aSkippedResultQueuesItsUnchangedFeedAgain() throws Exception {
         write(payload("Video", "first"), 1000);
@@ -118,7 +159,7 @@ public class SubscriptionRefreshResultStoreTest {
         index.setAccessible(true);
         synchronized (SubscriptionRefreshResultStore.class) { index.set(null, null); }
 
-        SubscriptionRefreshResultStore.readNext(context, null);
+        SubscriptionRefreshResultStore.readNext(context, null, 1);
         assertFalse(interrupted.exists());
     }
 }

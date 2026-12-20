@@ -291,3 +291,60 @@ test('lazy initialization with dataReady already true runs startup timers, confi
   assert.ok(calls.includes('configureUploadNotifications'), 'configures upload notifications')
   assert.ok(calls.includes('import'), 'reconciles pending background refresh results')
 })
+
+test('a batch of closed-app results imports its channels before their completion, and keeps what a failure left', async t => {
+  const channels = ['UCone', 'UCtwo', 'UCthree']
+  const batch = [
+    ...channels.map(channelId => ({
+      id: channelId,
+      kind: 'channel',
+      profileId: 'all',
+      feedType: 'videos',
+      channelId,
+      timestamp: 2000,
+      payload: { backgroundFormat: 'entries', entries: [{ videoId: `${channelId}-video` }] },
+    })),
+    { id: 'done', kind: 'completion', profileId: 'all', feedType: 'videos', timestamp: 2000 },
+  ]
+  const run = async failingChannel => {
+    localStorage.clear()
+    const cache = {}
+    const acknowledged = []
+    const events = []
+    let pending = batch
+    hooks.store = createStore({
+      getSubscriptionFeedAutoRefreshInterval: '60000',
+      getAllRootSubscriptionsById: new Map(channels.map(id => [id, { id, name: id }])),
+      getVideoCache: cache,
+    })
+    hooks.store.onDispatch = async (_action, value) => {
+      await new Promise(resolve => setTimeout(resolve, 0))
+      if (value.channelId === failingChannel) throw new Error('The cache write failed')
+      cache[value.channelId] = value
+      events.push(value.channelId)
+      return true
+    }
+    // Native returns the same results until they are acknowledged
+    hooks.getNextResults = async () => pending.filter(result => !acknowledged.includes(result.id))
+    hooks.acknowledge = async id => { acknowledged.push(id) }
+    // Called once the import ends
+    const finished = new Promise(resolve => { hooks.notifyNewSubscriptionChannelErrors = resolve })
+    const autoRefresh = start(t, android, { env: { IS_CAPACITOR: 'true' } })
+    showApp()
+    await finished
+    autoRefresh.stop()
+    pending = []
+    return { acknowledged, events, completed: localStorage.getItem('opentubex.subscriptionAutoRefresh.completed.all/videos') === '2000' }
+  }
+
+  const imported = await run(null)
+  assert.deepEqual(imported.events.toSorted(), channels.toSorted())
+  assert.deepEqual(imported.acknowledged.toSorted(), [...channels, 'done'].toSorted())
+  assert.equal(imported.completed, true)
+
+  const failed = await run('UCtwo')
+  assert.ok(!failed.acknowledged.includes('UCtwo'), 'a failed write is imported again next time')
+  assert.ok(!failed.acknowledged.includes('done'), 'the refresh only completes once every channel is imported')
+  assert.equal(failed.completed, false)
+  assert.ok(failed.events.every(channelId => failed.acknowledged.includes(channelId)), 'the channels imported before the failure are not imported again')
+})

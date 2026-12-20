@@ -2,8 +2,11 @@ package org.opentubex.app;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 
 /** Keeps response bodies on disk; only record IDs, feed types and slot paths stay in memory. */
@@ -41,16 +44,21 @@ final class SubscriptionRefreshResultIndex {
     }
 
     /**
-     * The oldest result, preferring the given feed's, so that the app imports one
-     * feed after another while refreshes of different feeds alternate in the backlog.
+     * The oldest results of one feed, preferring the given feed's, so that the app imports
+     * one feed after another while refreshes of different feeds alternate in the backlog.
      */
-    File first(String feedType) {
-        if (feedType != null) {
-            for (Entry entry : entriesById.values()) {
-                if (feedType.equals(entry.feedType())) return entry.file();
-            }
+    List<File> first(String feedType, int limit) {
+        String feed = feedType;
+        if (feed == null || entriesById.values().stream().noneMatch(entry -> feedType.equals(entry.feedType()))) {
+            if (entriesById.isEmpty()) return List.of();
+            feed = entriesById.firstEntry().getValue().feedType();
         }
-        return entriesById.isEmpty() ? null : entriesById.firstEntry().getValue().file();
+        List<File> files = new ArrayList<>();
+        for (Entry entry : entriesById.values()) {
+            if (files.size() >= limit) break;
+            if (Objects.equals(feed, entry.feedType())) files.add(entry.file());
+        }
+        return files;
     }
 
     File get(String id) {
