@@ -1150,6 +1150,8 @@ Settings:
       Dim Only: "Nur malheligi"
     Click Scrollbar Track to Scroll: "Rulumi per klako sur la rulumskalo"
   Player Settings:
+    Expanded Ambient Mode: "Etendita ĉirkaŭa reĝimo"
+    Ambient Mode Strength: "Forto de ĉirkaŭa reĝimo"
     Navigation Keys Follow Focus: "Navigaj klavoj sekvas la fokuson"
     Video Volume Interval: "Laŭtecaj paŝoj"
     Rewind on Resume: "Malantaŭeniri je daŭrigo"
@@ -3111,6 +3113,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Vojo al skriptodosiero rulota kiam IP-bloko estas detektita. OpenTubeX atendas ĝis ĝi finiĝas, poste reŝargas la videaĵon. Se retropaŝo estas ŝaltita, ĝi ruliĝas nur kiam ankaŭ la retropaŝo malsukcesas.
   Player Settings:
+    Expanded Ambient Mode: "Disvastigas la brilon tra la tuta fenestro kaj lasas ĝin videbli tra la navigado kaj la kartoj ĉirkaŭ la ludilo."
     Navigation Keys Follow Focus: "Navigaj klavoj, kiel la sagoklavoj, regas la ludilon ĝis vi klakas ekster ĝi, ekzemple en la komentoj. Poste ili rulumas la paĝon ĝis vi denove klakas la ludilon."
     Video Volume Interval: "Kiom la laŭteco altiĝas aŭ malaltiĝas ĉiufoje kiam vi premas la sagoklavon supren aŭ malsupren aŭ rulumas por ŝanĝi ĝin."
     Rewind on Resume: "Saltas tiom da sekundoj malantaŭen kiam vi daŭrigas paŭzitan videon, por ke vi revidu la lastajn momentojn. Agordu al 0 por malŝalti."

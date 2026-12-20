@@ -441,7 +441,14 @@
     .sidebarArea :deep(.watchVideoPlaylist.ft-card),
     .sidebarArea :deep(.watchVideoQueue.ft-card),
     .sidebarArea :deep(.watchVideoRecommendations.ft-card) {
-      background-color: color-mix(in srgb, var(--card-bg-color) 78%, transparent);
+      background-color: color-mix(in srgb, var(--card-bg-color) var(--ambient-card-opacity, 78%), transparent);
+
+      // Fields such as the Tally themes' gradient are opaque and would cover
+      // the glow, which leaves nothing for FtFixedBackground to paint.
+      --fixed-background-display: none;
+      --fixed-background-host-clip: border-box;
+
+      background-image: none;
     }
   }
 

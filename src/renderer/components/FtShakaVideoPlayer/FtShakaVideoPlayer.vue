@@ -19,8 +19,9 @@
         />
       </Transition>
     </Teleport>
+    <!-- Expanded Ambient Mode's backdrop already spreads the glow across the page. -->
     <canvas
-      v-show="ambientModeVisible"
+      v-show="ambientModeVisible && !ambientBackdropShown"
       ref="ambientLayoutCanvas"
       class="ambientLayoutCanvas"
       aria-hidden="true"
@@ -2183,6 +2184,7 @@ import { AB_REPEAT_VALUE_CHANGE_ICON, useAbRepeat } from './opentubex/useAbRepea
 import { registerOwnElements } from './opentubex/ownElements'
 import { useAdaptiveControlPanelLayout } from './opentubex/useAdaptiveControlPanelLayout'
 import { useAmbientMode } from './opentubex/useAmbientMode'
+import { ambientBackdropDownloaded } from '../../helpers/ambientBackdrop'
 import { CHAPTERS_DOCK, DOCKED_PANEL_CLOSE_ORDER, DOCKED_PANELS } from './opentubex/dockedPanels'
 import { useDockedPanels } from './opentubex/useDockedPanels'
 import { usePlayerPresentation } from './opentubex/usePlayerPresentation'
@@ -8859,13 +8861,17 @@ useTabLifecycle({
   deactivate: rememberDockOrigin
 })
 
-const ambientModeVisible = computed(() => {
+const ambientModeAvailable = computed(() => {
   return isActiveTab.value &&
     ambientMode.value &&
     !audioOnlyMedia.value &&
     !videoHidden.value &&
     props.vrProjection !== 'EQUIRECTANGULAR' &&
-    props.vrProjection !== 'VR180' &&
+    props.vrProjection !== 'VR180'
+})
+
+const ambientModeVisible = computed(() => {
+  return ambientModeAvailable.value &&
     !scrollMiniPlayerActive.value &&
     !scrollMiniPlayerAnimating.value &&
     !scrollMiniPlayerDragStyle.value
@@ -8907,8 +8913,22 @@ const fullscreenAmbientBarsVisible = computed(() => {
     elementHeight - fittedHeight > minimumBarSize
 })
 
+// Expanded Ambient Mode's backdrop fills the window, so unlike the glow around
+// the player it stays while the player docks into the scroll mini player.
+const ambientBackdropShown = computed(() => ambientModeAvailable.value && store.getters.getExpandedAmbientMode)
+useRootClass('appExpandedAmbientMode', ambientBackdropShown)
+watch([ambientBackdropShown, () => props.downloaded], ([shown, downloaded]) => {
+  if (shown) ambientBackdropDownloaded.value = downloaded
+}, { immediate: true })
+
 const { ambientCanvas, ambientFullscreenCanvas, ambientLayoutCanvas } = useAmbientMode({
   enabled: ambientModeVisible,
+  // A fullscreen player covers the backdrop, and the mini player's transitions
+  // keep canvas work out of their frames.
+  backdropEnabled: computed(() => ambientBackdropShown.value &&
+    !fullscreenOrFullWindow.value &&
+    !scrollMiniPlayerAnimating.value &&
+    !scrollMiniPlayerDragStyle.value),
   mirrored: mirrorVideo,
   rotation: videoRotation,
   video,

@@ -1251,6 +1251,8 @@ Settings:
       Dim Only: "Tik pritemdyti"
     Click Scrollbar Track to Scroll: "Slinkti spustelėjus slinkties juostą"
   Player Settings:
+    Expanded Ambient Mode: "Išplėstas fono apšvietimo režimas"
+    Ambient Mode Strength: "Fono apšvietimo stiprumas"
     Navigation Keys Follow Focus: "Naršymo klavišai seka fokusą"
     Video Volume Interval: "Garsumo žingsniai"
     Rewind on Resume: "Atsukti atgal tęsiant"
@@ -3438,6 +3440,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Scenarijaus failo, paleidžiamo aptikus IP blokavimą, kelias. OpenTubeX laukia, kol jis bus baigtas, tada iš naujo įkelia vaizdo įrašą. Jei įjungtas atsarginis būdas, scenarijus paleidžiamas tik tada, kai nepavyksta ir atsarginis būdas.
   Player Settings:
+    Expanded Ambient Mode: "Paskleidžia švytėjimą po visą langą ir leidžia jam prasišviesti pro naršymo juostas ir korteles aplink leistuvą."
     Navigation Keys Follow Focus: "Naršymo klavišai, pavyzdžiui, rodyklės, valdo grotuvą, kol spustelėsite už jo ribų, pavyzdžiui, komentaruose. Tada jie slenka puslapį, kol vėl spustelėsite grotuvą."
     Video Volume Interval: "Kiek garsumas padidėja arba sumažėja kaskart paspaudus rodyklės aukštyn ar žemyn klavišą arba slenkant jam pakeisti."
     Rewind on Resume: "Tęsiant pristabdytą vaizdo įrašą grįžtama tiek sekundžių atgal, kad vėl pamatytumėte paskutines akimirkas. Nustatykite 0, kad išjungtumėte."

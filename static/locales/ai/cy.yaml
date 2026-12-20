@@ -1068,6 +1068,8 @@ Settings:
       Dim Only: "Pylu yn unig"
     Click Scrollbar Track to Scroll: "Clicio'r bar sgrolio i sgrolio"
   Player Settings:
+    Expanded Ambient Mode: "Modd amgylchynol estynedig"
+    Ambient Mode Strength: "Cryfder y modd amgylchynol"
     Navigation Keys Follow Focus: "Bysellau llywio yn dilyn y ffocws"
     Video Volume Interval: "Camau sain"
     Rewind on Resume: "Ailddirwyn wrth ailddechrau"
@@ -3052,6 +3054,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Llwybr y ffeil sgript i'w rhedeg pan ganfyddir rhwystr IP. Mae OpenTubeX yn aros iddi orffen, yna'n ail-lwytho'r fideo. Os yw'r darparwr wrth gefn wedi'i alluogi, dim ond pan fydd y darparwr hwnnw hefyd yn methu y bydd y sgript yn rhedeg.
   Player Settings:
+    Expanded Ambient Mode: "Mae'n lledaenu'r llewyrch ar draws y ffenestr gyfan ac yn gadael iddo ddangos drwy'r llywio a'r cardiau o amgylch y chwaraewr."
     Navigation Keys Follow Focus: "Mae bysellau llywio, fel y bysellau saeth, yn rheoli'r chwaraewr nes i chi glicio y tu allan iddo, er enghraifft yn y sylwadau. Yna maen nhw'n sgrolio'r dudalen nes i chi glicio'r chwaraewr eto."
     Video Volume Interval: "Faint mae'r sain yn codi neu'n gostwng bob tro rydych chi'n pwyso'r fysell saeth i fyny neu i lawr neu'n sgrolio i'w newid."
     Rewind on Resume: "Neidio’n ôl hyn o eiliadau pan fyddwch yn ailddechrau fideo sydd wedi’i oedi, fel y gallwch weld yr eiliadau olaf eto. Gosodwch i 0 i’w ddiffodd."

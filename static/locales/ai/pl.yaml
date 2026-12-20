@@ -712,6 +712,8 @@ Settings:
       Dim Only: "Tylko przyciemnij"
     Click Scrollbar Track to Scroll: "Przewijaj kliknięciem paska przewijania"
   Player Settings:
+    Expanded Ambient Mode: "Rozszerzony tryb otoczenia"
+    Ambient Mode Strength: "Siła trybu otoczenia"
     Navigation Keys Follow Focus: "Klawisze nawigacji podążają za fokusem"
     Video Volume Interval: "Kroki głośności"
     Hold to Speed Up:
@@ -2211,6 +2213,7 @@ Tooltips:
     Untranslated Languages: „Języki, które rozumiesz” zachowuje tłumaczenia YouTube dla tytułów, opisów i rozdziałów filmów oraz opisów kanałów w innych językach. Rozumiesz język aplikacji, język treści oraz języki dodane w sekcji „Tłumaczenie”. Język filmu jest pobierany z jego dźwięku, gdy YouTube go podaje, a w przeciwnym razie wykrywany z tekstu. Nazwy kanałów zawsze zachowują oryginalny tekst.
     Platforms You Use: OpenTubeX oferuje wyszukiwanie, strony kanałów i obserwowanie tylko dla zaznaczonych platform. Kanały obserwowane na pozostałych zostają zapisane i wracają, gdy ponownie zaznaczysz ich platformę. YouTube jest zawsze włączony.
   Player Settings:
+    Expanded Ambient Mode: "Rozciąga poświatę na całe okno i pozwala jej prześwitywać przez nawigację oraz karty wokół odtwarzacza."
     Navigation Keys Follow Focus: "Klawisze nawigacji, takie jak strzałki, sterują odtwarzaczem, dopóki nie klikniesz poza nim, na przykład w komentarzach. Potem przewijają stronę, dopóki ponownie nie klikniesz odtwarzacza."
     Video Volume Interval: "O ile zwiększa się lub zmniejsza głośność za każdym naciśnięciem klawisza strzałki w górę lub w dół albo przewinięciem w celu jej zmiany."
     Hold to Speed Up: Naciśnij i przytrzymaj odtwarzacz lub przytrzymaj klawisz spacji, aby tymczasowo pomnożyć aktualną prędkość odtwarzania przez wybraną wartość.

@@ -1089,6 +1089,8 @@ Settings:
       Dim Only: "Yalnız qaralt"
     Click Scrollbar Track to Scroll: "Sürüşdürmək üçün sürüşdürmə zolağına klikləyin"
   Player Settings:
+    Expanded Ambient Mode: "Genişləndirilmiş mühit rejimi"
+    Ambient Mode Strength: "Mühit rejiminin gücü"
     Navigation Keys Follow Focus: "Naviqasiya düymələri fokusu izləyir"
     Video Volume Interval: "Səs səviyyəsi addımları"
     Rewind on Resume: "Davam etdikdə geri çək"
@@ -3046,6 +3048,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: IP bloklanması aşkarlandıqda icra ediləcək skript faylının yolu. OpenTubeX onun bitməsini gözləyir, sonra videonu yenidən yükləyir. Ehtiyat mənbəyə keçid aktivdirsə, skript yalnız həmin keçid də uğursuz olduqda icra edilir.
   Player Settings:
+    Expanded Ambient Mode: "Parıltını bütün pəncərəyə yayır və onun naviqasiya ilə oynadıcı ətrafındakı kartlardan görünməsinə imkan verir."
     Navigation Keys Follow Focus: "Ox düymələri kimi naviqasiya düymələri siz pleyerdən kənarda, məsələn, şərhlərdə klikləyənə qədər pleyeri idarə edir. Sonra yenidən pleyerə klikləyənə qədər səhifəni sürüşdürür."
     Video Volume Interval: "Yuxarı və ya Aşağı ox düyməsini hər dəfə basdıqda və ya onu dəyişmək üçün sürüşdürdükdə səs səviyyəsinin nə qədər artıb-azalacağı."
     Rewind on Resume: "Fasilə verilmiş videonu davam etdirdikdə bu qədər saniyə geri qayıdır ki, son anları yenidən görə biləsiniz. Söndürmək üçün 0 təyin edin."

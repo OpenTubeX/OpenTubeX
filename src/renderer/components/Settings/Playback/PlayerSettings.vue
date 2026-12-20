@@ -82,6 +82,30 @@
           :description="t('Tooltips.Player Settings.Ambient Mode')"
           :icon="['fas', 'sun']"
         />
+        <template v-if="ambientMode">
+          <FtSettingsRow
+            :title="t('Settings.Player Settings.Ambient Mode Strength')"
+            :icon="['fas', 'sliders']"
+          >
+            <FtSlider
+              hide-label
+              :label="t('Settings.Player Settings.Ambient Mode Strength')"
+              :default-value="ambientModeStrength"
+              setting-key="ambientModeStrength"
+              :min-value="0"
+              :max-value="100"
+              :step="5"
+              value-extension="%"
+              @change="ambientModeStrength = $event"
+            />
+          </FtSettingsRow>
+          <FtSettingSwitchRow
+            setting="expandedAmbientMode"
+            :title="t('Settings.Player Settings.Expanded Ambient Mode')"
+            :description="t('Tooltips.Player Settings.Expanded Ambient Mode')"
+            :icon="['fas', 'expand']"
+          />
+        </template>
         <FtSettingSwitchRow
           setting="musicVisualizer"
           :title="t('Settings.Player Settings.Music Visualizer')"
@@ -1397,6 +1421,8 @@ const defaultInterval = useSetting('defaultInterval')
 const defaultAutoplayInterruptionIntervalHours = useSetting('defaultAutoplayInterruptionIntervalHours')
 
 const defaultSkipInterval = useSetting('defaultSkipInterval')
+const ambientMode = useSetting('ambientMode')
+const ambientModeStrength = useSetting('ambientModeStrength')
 
 /** @type {import('vue').ComputedRef<number>} */
 const defaultVolume = computed(() => Math.round(store.getters.getDefaultVolume * 100))

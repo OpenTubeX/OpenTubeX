@@ -67,7 +67,7 @@
   display: block;
   width: 108%;
   height: 114%;
-  opacity: 0.42;
+  opacity: calc(0.42 * var(--ambient-strength, 1));
   filter: blur(clamp(24px, 4vw, 52px)) saturate(1.05) var(--content-filter,);
   pointer-events: none;
 }
@@ -78,7 +78,7 @@
   display: block;
   width: 108%;
   height: 137%;
-  opacity: 0.2;
+  opacity: calc(0.2 * var(--ambient-strength, 1));
   filter: blur(clamp(32px, 5vw, 72px)) saturate(1.02) var(--content-filter,);
   pointer-events: none;
 }

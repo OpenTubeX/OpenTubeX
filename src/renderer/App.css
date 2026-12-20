@@ -292,6 +292,39 @@
   overflow-x: clip;
 }
 
+/* Expanded Ambient Mode paints the window's field with the glow behind the
+   app (AmbientBackdrop), and the surfaces around the player let it through. */
+:global(:root.appExpandedAmbientMode .app) {
+  background-color: transparent;
+}
+
+/* Cards keep a tenth of their color, so they can still be made out. Cards
+   that let the glow through in ambient mode already read the opacity in
+   their own rules, which are more specific. */
+:global(:root.appExpandedAmbientMode :is(.infoArea, .sidebarArea, .commentsArea) :is(.ft-card, .watchVideoChaptersPanel)) {
+  --ambient-card-opacity: 10%;
+  --fixed-background-display: none;
+  --fixed-background-host-clip: border-box;
+
+  background-color: color-mix(in srgb, var(--card-bg-color) 10%, transparent);
+  background-image: none;
+}
+
+/* Phone layouts float their bars over the page, and the side bar opens over
+   the watch page as an overlay, so those keep covering what passes beneath. */
+@media only screen and (width > 680px) {
+  :global(:root.appExpandedAmbientMode:not(.appPhoneLayout) .app .topNav) {
+    background-color: color-mix(in srgb, var(--card-bg-color) 10%, transparent);
+
+    /* The page scrolls beneath it. */
+    backdrop-filter: blur(24px);
+  }
+
+  :global(:root.appExpandedAmbientMode:not(.appPhoneLayout) .app:not(.watchSideNavOverlay.isSideNavOpen) .sideNav) {
+    background-color: color-mix(in srgb, var(--side-nav-color) 10%, transparent);
+  }
+}
+
 :global(:root.appPhoneLayout),
 :global(:root.appPhoneLayout body) {
   max-inline-size: 100%;

@@ -1067,6 +1067,8 @@ Settings:
       Dim Only: "Pouze ztmavit"
     Click Scrollbar Track to Scroll: "Posouvat kliknutím na posuvník"
   Player Settings:
+    Expanded Ambient Mode: "Rozšířený ambientní režim"
+    Ambient Mode Strength: "Síla ambientního režimu"
     Navigation Keys Follow Focus: "Navigační klávesy sledují fokus"
     Video Volume Interval: "Kroky hlasitosti"
     Rewind on Resume: "Přetočit zpět při obnovení"
@@ -3014,6 +3016,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Cesta k souboru skriptu, který se spustí při zjištění blokování IP adresy. OpenTubeX počká na jeho dokončení a poté znovu načte video. Pokud je povolen záložní poskytovatel, skript se spustí až po jeho selhání.
   Player Settings:
+    Expanded Ambient Mode: "Rozprostře záři po celém okně a nechá ji prosvítat navigací a kartami kolem přehrávače."
     Navigation Keys Follow Focus: "Navigační klávesy, například šipky, ovládají přehrávač, dokud nekliknete mimo něj, například do komentářů. Potom posouvají stránku, dokud znovu nekliknete na přehrávač."
     Video Volume Interval: "O kolik se hlasitost zvýší nebo sníží při každém stisknutí šipky nahoru nebo dolů nebo při posouvání pro její změnu."
     Rewind on Resume: "Při obnovení pozastaveného videa se vrátí o tolik sekund zpět, abyste znovu viděli poslední okamžiky. Nastavením na 0 funkci vypnete."

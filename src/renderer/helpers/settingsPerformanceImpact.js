@@ -25,6 +25,8 @@ const SETTING_PERFORMANCE_IMPACTS = new Map([
   ['disableHardwareAcceleration', { level: 'high', resources: ['CPU'] }],
 
   ['thumbnailPreviewMode', { level: 'moderate', resources: ['Network', 'CPU'] }],
+  // keeps the glow drawing while the player is docked, and frosts the page that scrolls beneath the top bar
+  ['expandedAmbientMode', { level: 'moderate', resources: ['GPU'] }],
   ['useDeArrowTitles', { level: 'moderate', resources: ['Network'] }],
   ['useSponsorBlock', { level: 'moderate', resources: ['Network'] }],
   ['useReturnYouTubeDislikes', { level: 'moderate', resources: ['Network'] }],

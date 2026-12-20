@@ -1788,6 +1788,8 @@ Settings:
     Player Settings: Player
     yt-dlp Streaming: "yt-dlp streaming"
     Music Visualizer: Music visualizer
+    Expanded Ambient Mode: Expanded Ambient Mode
+    Ambient Mode Strength: Ambient Mode strength
     Play Next Video: "Autoplay recommended videos"
     Autoplay Playlists: "Autoplay playlist videos"
     Skip Unavailable Playlist Videos: "Skip unavailable playlist videos"
@@ -4272,6 +4274,7 @@ Tooltips:
     Voice-over Translation: "Sends the video ID, duration, and chosen language to the unofficial Yandex voice-over service when you request a translation."
     Hold to Speed Up: Press and hold the player, or hold the Spacebar, to temporarily multiply the current playback speed by the selected amount.
     Ambient Mode: Blends the video's colors into the area around the player.
+    Expanded Ambient Mode: Spreads the glow across the whole window and lets it show through the navigation and the cards around the player.
     Normalize Loudness: Turns down videos that are louder than most, so the volume doesn't jump between videos. Quiet videos keep their volume. Only works for videos loaded with the Local API.
     Auto Select Dubs: When a video's original audio is in a language you don't read, play its dub in one you do, if it has one. You read the app and content languages and the languages added under Translation. You can still pick another audio track in the player.
     Parallel Segment Loading: |

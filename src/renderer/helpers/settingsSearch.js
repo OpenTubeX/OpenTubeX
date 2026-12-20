@@ -37,6 +37,7 @@ const shortsPlayerShown = getters => getters.getUseCustomShortsPlayer
 const bedtimeHoursShown = getters => getters.getBedtimeReminder || getters.getGrayscaleMode === 'bedtime'
 const unloadingShown = getters => getters.getAutoUnloadTabs
 const externalPlayerShown = getters => getters.getExternalPlayer !== ''
+const ambientModeShown = getters => getters.getAmbientMode
 
 /**
  * Settings that only show while the setting they depend on in the same
@@ -81,6 +82,8 @@ const DEPENDENT_SETTINGS = {
   'Settings.General Settings.Comment Translation.Download Language': getters => getters.getTranslationService === 'device',
   'Settings.General Settings.Comment Translation.Download Models Automatically': getters => getters.getTranslationService === 'device',
   'Settings.Player Settings.Switch to Audio in Background': getters => getters.getContinuePlaybackWhenScreenIsLocked,
+  'Settings.Player Settings.Ambient Mode Strength': ambientModeShown,
+  'Settings.Player Settings.Expanded Ambient Mode': ambientModeShown,
   'Settings.Player Settings.Default Volume': getters => !getters.getRememberVolume,
   'Settings.Player Settings.Minimum Pause Before Rewinding': getters => getters.getRewindOnResume !== 0,
   'Settings.Player Settings.Customize Quick Playback Speed Bar': getters => getters.getUseQuickPlaybackSpeedBar,

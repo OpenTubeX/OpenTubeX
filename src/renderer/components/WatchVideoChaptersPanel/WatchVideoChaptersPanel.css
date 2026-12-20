@@ -19,7 +19,7 @@
 }
 
 .ambientModeActive .watchVideoChaptersPanel {
-  background-color: color-mix(in srgb, var(--card-bg-color) 78%, transparent);
+  background-color: color-mix(in srgb, var(--card-bg-color) var(--ambient-card-opacity, 78%), transparent);
 }
 
 .watchVideoChaptersPanel :deep(.chaptersWrapper) {

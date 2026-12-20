@@ -1311,6 +1311,8 @@ Settings:
       Dim Only: "Només enfosqueix"
     Click Scrollbar Track to Scroll: "Desplaça fent clic a la barra de desplaçament"
   Player Settings:
+    Expanded Ambient Mode: "Mode ambiental ampliat"
+    Ambient Mode Strength: "Intensitat del mode ambiental"
     Navigation Keys Follow Focus: "Les tecles de navegació segueixen el focus"
     Video Volume Interval: "Passos de volum"
     Rewind on Resume: "Rebobina en reprendre"
@@ -3588,6 +3590,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Camí de l'script que s'executa quan es detecta un bloqueig d'IP. L'OpenTubeX espera que acabi i després torna a carregar el vídeo. Si l'alternativa està activada, només s'executa quan també falla.
   Player Settings:
+    Expanded Ambient Mode: "Estén la brillantor per tota la finestra i la deixa veure a través de la navegació i les targetes al voltant del reproductor."
     Navigation Keys Follow Focus: "Les tecles de navegació, com les fletxes, controlen el reproductor fins que feu clic fora, per exemple als comentaris. Llavors desplacen la pàgina fins que torneu a fer clic al reproductor."
     Video Volume Interval: "Quant puja o baixa el volum cada vegada que premeu la tecla de fletxa amunt o avall o desplaceu per canviar-lo."
     Rewind on Resume: "Torna enrere aquest nombre de segons quan reprens un vídeo en pausa, perquè puguis tornar a veure els darrers moments. Posa-ho a 0 per desactivar-ho."
