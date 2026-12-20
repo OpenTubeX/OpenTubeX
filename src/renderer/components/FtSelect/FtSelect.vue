@@ -867,7 +867,7 @@ async function updateDropdownPosition() {
 
   dropdownPlacement.value = placement.side === 'top' ? 'above' : 'below'
   dropdownStyle.value = {
-    inlineSize: `${menuWidth}px`,
+    inlineSize: `${placement.width}px`,
     ...placement.style,
     maxBlockSize: naturalHeight > placement.height ? `${placement.height}px` : null,
     zIndex: props.dropdownZIndex
