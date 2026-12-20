@@ -880,8 +880,12 @@ Settings:
       Keep Language Model Loaded: "Ohrani jezikovni model {source} → {target} naložen"
       Keep Loaded Description: "Pripeti modeli se naložijo ob zagonu aplikacije in ostanejo v pomnilniku, zato se njihovi prevodi začnejo takoj."
       Language Download Failed: "Jezikovnih modelov za jezik {language} ni bilo mogoče prenesti"
-      Download Models Automatically: "Samodejno prenašaj jezikovne modele"
-      Download Models Automatically Description: "Ko je izklopljeno, prevodi vprašajo pred prenosom, preneseni modeli pa se ne posodabljajo."
+      Download Models: "Prenašanje jezikovnih modelov"
+      Download Models Description: "»Ko prevajam« prenaša samo za prevode, ki jih začnete sami, samodejni prevodi pa uporabljajo prenesene modele. »Najprej vprašaj« tudi prepreči posodabljanje prenesenih modelov."
+      Download Model Modes:
+        Always: "Samodejno"
+        Manual: "Ko prevajam"
+        Ask: "Najprej vprašaj"
     Avoid translation:
       Avoid translation: Daj prednost neprevedenemu besedilu videoposnetka
       Disabled: Onemogočeno
@@ -2730,6 +2734,8 @@ Video:
     Load Error: Prepisa ni bilo mogoče naložiti.
     Empty: Ta prepis ne vsebuje besedila.
     No Results: Noben del prepisa se ne ujema z iskanjem.
+    Not Translated: "Za prevod tega prepisa je treba prenesti jezikovni model."
+    Translate: "Prevedi"
   IP block: YouTube je vašemu naslovu IP onemogočil ogled videoposnetkov ali pa ta videoposnetek vsebuje vsebino z mladoletnimi osebami, do katere YouTube omejuje dostop neprijavljenim uporabnikom. Če gre za blokado naslova IP, poskusite uporabiti drug VPN ali posredniški strežnik.
   Retry With Built-in Extraction: Poskusi znova z vgrajenim pridobivanjem
   Retry With yt-dlp Extraction: Poskusi znova s pridobivanjem prek yt-dlp

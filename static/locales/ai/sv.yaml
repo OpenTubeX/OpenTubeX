@@ -759,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "Håll språkmodellen för {source} till {target} inläst"
       Keep Loaded Description: "Fästa modeller läses in när appen startar och stannar i minnet, så att deras översättningar börjar direkt."
       Language Download Failed: "Det gick inte att ladda ned språkmodellerna för {language}"
-      Download Models Automatically: "Ladda ned språkmodeller automatiskt"
-      Download Models Automatically Description: "När det är av frågar översättningar innan de laddar ned, och nedladdade modeller uppdateras inte."
+      Download Models: "Ladda ned språkmodeller"
+      Download Models Description: "”När jag översätter” laddar bara ned för översättningar som du själv startar, medan automatiska översättningar använder de nedladdade modellerna. ”Fråga först” hindrar också nedladdade modeller från att uppdateras."
+      Download Model Modes:
+        Always: "Automatiskt"
+        Manual: "När jag översätter"
+        Ask: "Fråga först"
     Avoid translation:
       Avoid translation: Föredra oöversatt videotext
       Disabled: Inaktiverat
@@ -2357,6 +2361,8 @@ Video:
     Load Error: Transkriptionen kunde inte läsas in.
     Empty: Transkriptionen innehåller ingen text.
     No Results: Inga transkriptionsavsnitt matchar din sökning.
+    Not Translated: "För att översätta transkriptionen måste en språkmodell laddas ned."
+    Translate: "Översätt"
   Retry With Built-in Extraction: Försök igen med inbyggd utvinning
   Retry With yt-dlp Extraction: Försök igen med yt-dlp-utvinning
   Reloading video after streaming URL error: Läser in videon igen efter ett fel med strömnings-URL:en

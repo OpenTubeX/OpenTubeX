@@ -761,8 +761,12 @@ Settings:
       Keep Language Model Loaded: "Zadrži jezični model {source} → {target} učitanim"
       Keep Loaded Description: "Prikvačeni modeli učitavaju se pri pokretanju aplikacije i ostaju u memoriji, pa njihovi prijevodi počinju odmah."
       Language Download Failed: "Nije moguće preuzeti jezične modele za: {language}"
-      Download Models Automatically: "Automatski preuzimaj jezične modele"
-      Download Models Automatically Description: "Kad je isključeno, prijevodi pitaju prije preuzimanja, a preuzeti modeli se ne ažuriraju."
+      Download Models: "Preuzimanje jezičnih modela"
+      Download Models Description: "„Kad prevodim” preuzima samo za prijevode koje sami pokrenete, dok automatski prijevodi koriste preuzete modele. „Prvo pitaj” također sprječava ažuriranje preuzetih modela."
+      Download Model Modes:
+        Always: "Automatski"
+        Manual: "Kad prevodim"
+        Ask: "Prvo pitaj"
     Avoid translation:
       Avoid translation: Daj prednost neprevedenom tekstu videozapisa
       Disabled: Onemogućeno
@@ -2376,6 +2380,8 @@ Video:
     Load Error: Prijepis nije moguće učitati.
     Empty: Ovaj prijepis ne sadrži tekst.
     No Results: Nijedan dio prijepisa ne odgovara vašem pretraživanju.
+    Not Translated: "Za prijevod ovog prijepisa potrebno je preuzeti jezični model."
+    Translate: "Prevedi"
   Retry With Built-in Extraction: Pokušaj ponovno s ugrađenim izdvajanjem
   Retry With yt-dlp Extraction: Pokušaj ponovno s izdvajanjem putem yt-dlp-a
   Reloading video after streaming URL error: Ponovno učitavanje videozapisa nakon pogreške URL-a toka

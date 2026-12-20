@@ -776,8 +776,12 @@ Settings:
       Keep Language Model Loaded: "Hald språkmodellen {source} til {target} lasta inn"
       Keep Loaded Description: "Festa modellar vert lasta inn når appen startar og vert verande i minnet, slik at omsetjingane deira startar med ein gong."
       Language Download Failed: "Kunne ikkje laste ned språkmodellane for {language}"
-      Download Models Automatically: "Last ned språkmodellar automatisk"
-      Download Models Automatically Description: "Når dette er av, spør omsetjingar før dei lastar ned, og nedlasta modellar vert ikkje oppdaterte."
+      Download Models: "Last ned språkmodellar"
+      Download Models Description: "«Når eg omset» lastar berre ned for omsetjingar du startar sjølv, medan automatiske omsetjingar brukar dei nedlasta modellane. «Spør først» hindrar òg at nedlasta modellar vert oppdaterte."
+      Download Model Modes:
+        Always: "Automatisk"
+        Manual: "Når eg omset"
+        Ask: "Spør først"
     Avoid translation:
       Avoid translation: Føretrekk uomsett videotekst
       Disabled: Av
@@ -2584,6 +2588,8 @@ Video:
     Load Error: Klarte ikkje å laste inn transkripsjonen.
     Empty: Denne transkripsjonen inneheld ingen tekst.
     No Results: Ingen delar av transkripsjonen samsvarar med søket.
+    Not Translated: "Omsetjing av denne transkripsjonen krev nedlasting av ein språkmodell."
+    Translate: "Omset"
   IP block: YouTube har blokkert IP-adressa di frå å sjå videoar, eller så kan denne videoen ha innhald med mindreårige som YouTube avgrensar tilgangen til for brukarar som ikkje er logga inn. Viss dette er ei IP-blokkering, prøv å byte til ein annan VPN eller mellomtenar.
   Retry With Built-in Extraction: Prøv igjen med innebygd uthenting
   Retry With yt-dlp Extraction: Prøv igjen med uthenting via yt-dlp

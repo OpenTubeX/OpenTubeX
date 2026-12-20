@@ -759,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "Pidä kielimalli {source} → {target} ladattuna"
       Keep Loaded Description: "Kiinnitetyt mallit ladataan sovelluksen käynnistyessä ja ne pysyvät muistissa, joten niiden käännökset alkavat heti."
       Language Download Failed: "Kielen {language} kielimalleja ei voitu ladata"
-      Download Models Automatically: "Lataa kielimallit automaattisesti"
-      Download Models Automatically Description: "Kun asetus on pois päältä, käännökset kysyvät ennen lataamista, eikä ladattuja malleja päivitetä."
+      Download Models: "Lataa kielimallit"
+      Download Models Description: "”Kun käännän” lataa vain itse aloittamiasi käännöksiä varten, ja automaattiset käännökset käyttävät ladattuja malleja. ”Kysy ensin” estää myös ladattujen mallien päivittämisen."
+      Download Model Modes:
+        Always: "Automaattisesti"
+        Manual: "Kun käännän"
+        Ask: "Kysy ensin"
     Avoid translation:
       Avoid translation: Suosi kääntämättömiä videotekstejä
       Disabled: Ei käytössä
@@ -2363,6 +2367,8 @@ Video:
     Load Error: Litterointia ei voitu ladata.
     Empty: Tässä litteroinnissa ei ole tekstiä.
     No Results: Mikään litteroinnin kohta ei vastaa hakuasi.
+    Not Translated: "Tämän litteroinnin kääntäminen vaatii kielimallin lataamisen."
+    Translate: "Käännä"
   Retry With Built-in Extraction: Yritä uudelleen sisäisellä poiminnalla
   Retry With yt-dlp Extraction: Yritä uudelleen yt-dlp-poiminnalla
   Reloading video after streaming URL error: Video ladataan uudelleen suoratoisto-osoitteen virheen jälkeen

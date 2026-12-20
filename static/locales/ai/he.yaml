@@ -764,8 +764,12 @@ Settings:
       Keep Language Model Loaded: "השארת מודל השפה מ־{source} ל־{target} טעון"
       Keep Loaded Description: "מודלים מוצמדים נטענים כשהאפליקציה מופעלת ונשארים בזיכרון, כך שהתרגומים שלהם מתחילים מיד."
       Language Download Failed: "לא ניתן היה להוריד את מודלי השפה של {language}"
-      Download Models Automatically: "הורדה אוטומטית של מודלי שפה"
-      Download Models Automatically Description: "כשהאפשרות כבויה, תרגומים שואלים לפני הורדה, ומודלים שהורדו לא מתעדכנים."
+      Download Models: "הורדת מודלי שפה"
+      Download Models Description: "„בתרגום ידני” מוריד רק עבור תרגומים שמפעילים ידנית, ואילו תרגומים אוטומטיים משתמשים במודלים שהורדו. „לשאול קודם” גם מונע עדכון של מודלים שהורדו."
+      Download Model Modes:
+        Always: "אוטומטית"
+        Manual: "בתרגום ידני"
+        Ask: "לשאול קודם"
     Avoid translation:
       Avoid translation: העדפת טקסט סרטון ללא תרגום
       Disabled: מושבת
@@ -2402,6 +2406,8 @@ Video:
     Load Error: לא ניתן לטעון את התמלול.
     Empty: התמלול הזה אינו מכיל טקסט.
     No Results: אין בתמלול קטעים שתואמים לחיפוש.
+    Not Translated: "תרגום התמלול הזה דורש הורדה של מודל שפה."
+    Translate: "תרגום"
   Retry With Built-in Extraction: ניסיון חוזר עם החילוץ המובנה
   Retry With yt-dlp Extraction: ניסיון חוזר עם חילוץ באמצעות yt-dlp
   Reloading video after streaming URL error: הסרטון נטען מחדש לאחר שגיאה בכתובת ההזרמה

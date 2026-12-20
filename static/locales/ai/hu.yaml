@@ -759,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "A(z) {source}–{target} nyelvi modell betöltve tartása"
       Keep Loaded Description: "A kitűzött modellek az alkalmazás indulásakor betöltődnek és a memóriában maradnak, így a fordításaik azonnal elindulnak."
       Language Download Failed: "Nem sikerült letölteni a következő nyelv modelljeit: {language}"
-      Download Models Automatically: "Nyelvi modellek automatikus letöltése"
-      Download Models Automatically Description: "Kikapcsolva a fordítások letöltés előtt rákérdeznek, a letöltött modellek pedig nem frissülnek."
+      Download Models: "Nyelvi modellek letöltése"
+      Download Models Description: "Az „Amikor fordítok” csak az Ön által indított fordításokhoz tölt le, az automatikus fordítások pedig a letöltött modelleket használják. Az „Előbb rákérdez” a letöltött modellek frissítését is megakadályozza."
+      Download Model Modes:
+        Always: "Automatikusan"
+        Manual: "Amikor fordítok"
+        Ask: "Előbb rákérdez"
     Avoid translation:
       Avoid translation: Fordítatlan videószöveg előnyben részesítése
       Disabled: Kikapcsolva
@@ -2357,6 +2361,8 @@ Video:
     Load Error: Nem sikerült betölteni az átiratot.
     Empty: Ez az átirat nem tartalmaz szöveget.
     No Results: Az átirat egyetlen részlete sem felel meg a keresésnek.
+    Not Translated: "Az átirat fordításához le kell tölteni egy nyelvi modellt."
+    Translate: "Fordítás"
   Retry With Built-in Extraction: Újrapróbálkozás a beépített kinyeréssel
   Retry With yt-dlp Extraction: Újrapróbálkozás yt-dlp-kinyeréssel
   Reloading video after streaming URL error: Videó újratöltése az adatfolyam URL-jének hibája után

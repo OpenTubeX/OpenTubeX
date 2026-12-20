@@ -106,7 +106,9 @@ export const SYNC_SETTING_LABELS = {
   autoTranslatePosts: 'Settings.General Settings.Comment Translation.Auto-translate Posts',
   autoTranslateLiveChat: 'Settings.General Settings.Comment Translation.Auto-translate Live Chat',
   translationService: 'Settings.General Settings.Comment Translation.Translation Service',
-  autoDownloadTranslationModels: 'Settings.General Settings.Comment Translation.Download Models Automatically',
+  translationModelDownloads: 'Settings.General Settings.Comment Translation.Download Models',
+  // Older devices still report edits of the switch that this select replaced.
+  autoDownloadTranslationModels: 'Settings.General Settings.Comment Translation.Download Models',
   enableDownloads: 'Settings.Download Settings.Enable Downloads',
   deleteListenedEpisodeDownloads: 'Settings.Download Settings.Remove Listened Episodes',
   deleteWatchedVideoDownloads: 'Settings.Download Settings.Remove Watched Videos',
@@ -668,6 +670,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
   tabLoadingIndicator: { bar: `${theme}Tab Loading Indicator.Bar`, dot: `${theme}Tab Loading Indicator.Dot` },
   tabCloseFocus: { lastActiveTab: `${general}Tab Close Focus.Last active tab`, nextTab: `${general}Tab Close Focus.Next tab in tab order`, previousTab: `${general}Tab Close Focus.Previous tab in tab order` },
   thumbnailPreviewMode: THUMBNAIL_PREVIEW_LABELS,
+  translationModelDownloads: { always: `${general}Comment Translation.Download Model Modes.Always`, manual: `${general}Comment Translation.Download Model Modes.Manual`, ask: `${general}Comment Translation.Download Model Modes.Ask` },
   thumbnailDataSaverMode: { off: `${general}Data Saver Thumbnail Modes.Off`, metered: `${general}Data Saver Thumbnail Modes.On Metered Networks`, always: `${general}Data Saver Thumbnail Modes.Always` },
   thumbnailPreference: { '': `${general}Thumbnail Preference.Default`, start: `${general}Thumbnail Preference.Beginning`, middle: `${general}Thumbnail Preference.Middle`, end: `${general}Thumbnail Preference.End`, hidden: `${general}Thumbnail Preference.Hidden`, blur: `${general}Thumbnail Preference.Blur` },
   timeFormat: { locale: `${general}Language Default` },

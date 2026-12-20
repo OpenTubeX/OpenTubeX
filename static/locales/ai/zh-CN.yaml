@@ -759,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "保持{source}到{target}的语言模型处于加载状态"
       Keep Loaded Description: "固定的模型会在应用启动时加载并保留在内存中，因此它们的翻译会立即开始。"
       Language Download Failed: "无法下载{language}的语言模型"
-      Download Models Automatically: "自动下载语言模型"
-      Download Models Automatically Description: "关闭后，翻译会在下载前询问，已下载的模型也不会更新。"
+      Download Models: "下载语言模型"
+      Download Models Description: "“在我翻译时”仅为您发起的翻译下载模型，自动翻译则使用已下载的模型。“先询问”还会阻止已下载的模型更新。"
+      Download Model Modes:
+        Always: "自动"
+        Manual: "在我翻译时"
+        Ask: "先询问"
     Avoid translation:
       Avoid translation: 优先显示未翻译的视频文本
       Disabled: 已禁用
@@ -2357,6 +2361,8 @@ Video:
     Load Error: 无法加载字幕文本。
     Empty: 此字幕文本不包含任何文字。
     No Results: 没有符合搜索条件的字幕片段。
+    Not Translated: "翻译此字幕文本需要下载语言模型。"
+    Translate: "翻译"
   Retry With Built-in Extraction: 使用内置提取功能重试
   Retry With yt-dlp Extraction: 使用 yt-dlp 提取功能重试
   Reloading video after streaming URL error: 视频流 URL 出错后正在重新加载视频

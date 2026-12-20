@@ -764,8 +764,12 @@ Settings:
       Keep Language Model Loaded: "Taalmodel {source} naar {target} geladen houden"
       Keep Loaded Description: "Vastgezette modellen worden geladen als de app start en blijven in het geheugen, zodat hun vertalingen meteen beginnen."
       Language Download Failed: "Kan de taalmodellen voor {language} niet downloaden"
-      Download Models Automatically: "Taalmodellen automatisch downloaden"
-      Download Models Automatically Description: "Als dit uit staat, vragen vertalingen eerst om toestemming voor het downloaden en worden gedownloade modellen niet bijgewerkt."
+      Download Models: "Taalmodellen downloaden"
+      Download Models Description: "‘Als ik vertaal’ downloadt alleen voor vertalingen die je zelf start, terwijl automatische vertalingen de gedownloade modellen gebruiken. ‘Eerst vragen’ voorkomt ook dat gedownloade modellen worden bijgewerkt."
+      Download Model Modes:
+        Always: "Automatisch"
+        Manual: "Als ik vertaal"
+        Ask: "Eerst vragen"
     Avoid translation:
       Avoid translation: Onvertaalde videotekst verkiezen
       Disabled: Uitgeschakeld
@@ -2405,6 +2409,8 @@ Video:
     Load Error: Het transcript kan niet worden geladen.
     Empty: Dit transcript bevat geen tekst.
     No Results: Geen transcriptsegmenten komen overeen met je zoekopdracht.
+    Not Translated: "Voor het vertalen van dit transcript moet een taalmodel worden gedownload."
+    Translate: "Vertalen"
   Retry With Built-in Extraction: Opnieuw proberen met ingebouwde extractie
   Retry With yt-dlp Extraction: Opnieuw proberen met yt-dlp-extractie
   Reloading video after streaming URL error: Video opnieuw laden na fout met stream-URL

@@ -759,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "Mirout karget ar patrom yezh eus {source} da {target}"
       Keep Loaded Description: "Ar patromoù spilhennet a vez karget pa loc'h an arload hag a chom er memor, evit ma krogfe o zroidigezhioù diouzhtu."
       Language Download Failed: "N'eus ket bet gallet pellgargañ ar patromoù yezh {language}"
-      Download Models Automatically: "Pellgargañ ar patromoù yezh ent emgefreek"
-      Download Models Automatically Description: "Pa vez lazhet, an troidigezhioù a c'houlenn a-raok pellgargañ, ha ne vez ket hizivaet ar patromoù pellgarget."
+      Download Models: "Pellgargañ ar patromoù yezh"
+      Download Models Description: "«Pa droan» a bellgarg nemet evit an troidigezhioù a lañsit, tra ma implij an troidigezhioù emgefreek ar patromoù pellgarget. «Goulenn da gentañ» a vir ivez ouzh ar patromoù pellgarget a vezañ hizivaet."
+      Download Model Modes:
+        Always: "Ent emgefreek"
+        Manual: "Pa droan"
+        Ask: "Goulenn da gentañ"
     Avoid translation:
       Avoid translation: "Gwell eo kaout testenn ar videoioù hep treiñ"
       Disabled: "Diweredekaet"
@@ -2359,6 +2363,8 @@ Video:
     Load Error: "N'eus ket bet gallet kargañ an treuzskrivadur."
     Empty: "N'endalc'h ket an treuzskrivadur-mañ testenn ebet."
     No Results: "N'eus tamm ebet eus an treuzskrivadur o klotañ gant ho klask."
+    Not Translated: "Evit treiñ an treuzskrivadur-mañ e rank bezañ pellgarget ur patrom yezh."
+    Translate: "Treiñ"
   Retry With Built-in Extraction: "Klask en-dro gant an eztennañ enframmat"
   Retry With yt-dlp Extraction: "Klask en-dro gant eztennañ yt-dlp"
   Reloading video after streaming URL error: "Oc'h adkargañ ar video goude ur fazi URL gwazh"

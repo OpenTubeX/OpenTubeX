@@ -2,6 +2,7 @@ import { goToSettingsSection, readDatastore, setPlayerFullscreen, setWindowSize,
 import { openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { emptyCommentsResponse, mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { commentTranslationResponse } from '../../helpers/innertube.mjs'
+import { mockTranslationModelCatalog } from '../../helpers/translation.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 
@@ -515,27 +516,11 @@ test.describe('manual comment loading', () => {
       const store = window.$store
       await store.dispatch('updateCurrentLocale', 'de-DE')
       await store.dispatch('updateTranslationService', 'device')
-      await store.dispatch('updateAutoDownloadTranslationModels', false)
+      await store.dispatch('updateTranslationModelDownloads', 'ask')
       await store.dispatch('updateAutoTranslateComments', true)
     })
 
-    const file = fileType => ({
-      name: `${fileType}.bin`,
-      attachment: { location: `main-workspace/translations/${fileType}.zst`, hash: '0'.repeat(64), size: 1_000_000 },
-      decompressedHash: '0'.repeat(64),
-      decompressedSize: 2_000_000,
-    })
-    await page.route('https://firefox.settings.services.mozilla.com/**', (route) => {
-      const data = route.request().url().includes('/translations-wasm-v2/')
-        ? [{ ...file('engine'), name: 'bergamot-translator', version: '4.0' }]
-        : ['model', 'lex', 'vocab'].map(fileType => ({ ...file(fileType), sourceLanguage: 'en', targetLanguage: 'de', version: '3.0', fileType }))
-      return route.fulfill({ json: { data } })
-    })
-    const downloads = []
-    await page.route('https://firefox-settings-attachments.cdn.mozilla.net/**', (route) => {
-      downloads.push(route.request().url())
-      return route.fulfill({ status: 404 })
-    })
+    const { downloads } = await mockTranslationModelCatalog(page)
 
     await openMockedVideo(page)
 
@@ -571,6 +556,56 @@ test.describe('manual comment loading', () => {
     await expect(confirmation).toHaveCount(0)
     // The mocked server has no files, which the translation reports.
     await expect(page.locator('.toast')).toHaveCount(1)
+  })
+
+  test('downloads on-device language models only for translations the user starts when set to When I translate', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+
+    await page.evaluate(async () => {
+      const store = window.$store
+      await store.dispatch('updateCurrentLocale', 'de-DE')
+      await store.dispatch('updateTranslationService', 'device')
+      await store.dispatch('updateTranslationModelDownloads', 'manual')
+      await store.dispatch('updateAutoTranslateComments', true)
+    })
+    const { catalogRequests, downloads } = await mockTranslationModelCatalog(page)
+
+    await openMockedVideo(page)
+
+    const loadComments = page.locator('.getCommentsTitle')
+    await loadComments.scrollIntoViewIfNeeded()
+    await loadComments.click()
+    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+
+    // Automatic translations skip languages without a downloaded model, without a toast or even the catalog.
+    const translation = page.locator('.commentThread > .commentTranslation').first()
+    const translate = translation.locator('.commentTranslationButton')
+    await expect.poll(() => translation.evaluate((element) => {
+      const find = (vnode) => {
+        if (vnode?.component?.subTree?.el === element) return vnode.component
+        if (vnode?.component?.subTree) {
+          const match = find(vnode.component.subTree)
+          if (match) return match
+        }
+        for (const child of Array.isArray(vnode?.children) ? vnode.children : []) {
+          const match = find(child)
+          if (match) return match
+        }
+        return null
+      }
+      const component = find(document.querySelector('#app').__vue_app__._container._vnode)
+      // Set when the automatic translation starts
+      return Boolean(component?.props.comment.automaticTranslationKey) && !component.props.loading
+    })).toBe(true)
+    await expect(translate).toBeEnabled()
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0)
+    expect(catalogRequests).toEqual([])
+    expect(downloads).toEqual([])
+
+    // Translating by hand downloads without asking, which the mocked server fails.
+    await translate.click()
+    await expect.poll(() => downloads.length).toBeGreaterThan(0)
+    await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'firefox-settings-attachments.cdn.mozilla.net' }).getByRole('button')).toHaveCount(0)
   })
 
   test('loads collapsed replies from the video uploader while filtering', async ({ app, page, attachScreenshot }) => {

@@ -1646,9 +1646,11 @@ async function toggleCommentTranslation(comment, automatically = false) {
     comment.translatedLanguage = targetLanguage
     comment.showTranslated = true
   } catch (error) {
-    console.error(error)
-    // A download the user declined needs no message.
-    if (!automatically && !(error instanceof TranslationDownloadNotConfirmedError)) showApiErrorToast(t('Comments.Comment translation failed'), error)
+    // A download the user declined, or one that automatic translations don't start, needs no message.
+    if (!(error instanceof TranslationDownloadNotConfirmedError)) {
+      console.error(error)
+      if (!automatically) showApiErrorToast(t('Comments.Comment translation failed'), error)
+    }
   } finally {
     loadingTranslationIds.delete(comment.id)
 

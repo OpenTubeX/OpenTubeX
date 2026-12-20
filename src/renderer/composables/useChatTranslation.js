@@ -196,10 +196,10 @@ export function useChatTranslation(isActive = () => true, getLikelyLanguage = nu
         if (translations.has(id)) return
         if (typeof result === 'string') setTranslation(id, { status: 'shown', text: result })
         else if (result === null) setTranslation(id, { status: 'none' })
-        else failed = true
+        else if (!(result instanceof TranslationDownloadNotConfirmedError)) failed = true
       })
-      // Messages that failed keep their Translate button.
-      if (failed) console.warn('Some chat messages could not be translated', [...results.values()].find(result => result instanceof Error))
+      // Messages that failed keep their Translate button, like ones whose model isn't downloaded.
+      if (failed) console.warn('Some chat messages could not be translated', [...results.values()].find(result => result instanceof Error && !(result instanceof TranslationDownloadNotConfirmedError)))
     } catch (error) {
       console.error('Automatic chat translation failed', error)
     } finally {

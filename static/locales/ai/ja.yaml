@@ -759,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "{source}→{target}の言語モデルを読み込んだままにする"
       Keep Loaded Description: "ピン留めしたモデルはアプリの起動時に読み込まれ、メモリに残るため、翻訳がすぐに始まります。"
       Language Download Failed: "{language}の言語モデルをダウンロードできませんでした"
-      Download Models Automatically: "言語モデルを自動的にダウンロード"
-      Download Models Automatically Description: "オフにすると、翻訳はダウンロードの前に確認し、ダウンロード済みのモデルは更新されません。"
+      Download Models: "言語モデルのダウンロード"
+      Download Models Description: "「自分で翻訳するとき」は自分で開始した翻訳の場合のみダウンロードし、自動翻訳はダウンロード済みのモデルを使用します。「事前に確認」では、ダウンロード済みのモデルも更新されません。"
+      Download Model Modes:
+        Always: "自動"
+        Manual: "自分で翻訳するとき"
+        Ask: "事前に確認"
     Avoid translation:
       Avoid translation: 動画の原文を優先
       Disabled: 無効
@@ -2357,6 +2361,8 @@ Video:
     Load Error: 文字起こしを読み込めませんでした。
     Empty: この文字起こしにはテキストがありません。
     No Results: 検索に一致する文字起こしの区間はありません。
+    Not Translated: "この文字起こしを翻訳するには、言語モデルのダウンロードが必要です。"
+    Translate: "翻訳"
   Retry With Built-in Extraction: 内蔵の抽出方式で再試行
   Retry With yt-dlp Extraction: yt-dlpの抽出方式で再試行
   Reloading video after streaming URL error: ストリーミングURLのエラー後に動画を再読み込み中

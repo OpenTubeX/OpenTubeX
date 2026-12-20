@@ -769,8 +769,12 @@ Settings:
       Keep Language Model Loaded: "Задржи језички модел {source} → {target} учитаним"
       Keep Loaded Description: "Закачени модели се учитавају при покретању апликације и остају у меморији, па њихови преводи почињу одмах."
       Language Download Failed: "Није могуће преузети језичке моделе за: {language}"
-      Download Models Automatically: "Аутоматски преузимај језичке моделе"
-      Download Models Automatically Description: "Када је искључено, преводи питају пре преузимања, а преузети модели се не ажурирају."
+      Download Models: "Преузимање језичких модела"
+      Download Models Description: "„Када преводим“ преузима само за преводе које сами покренете, док аутоматски преводи користе преузете моделе. „Прво питај“ такође спречава ажурирање преузетих модела."
+      Download Model Modes:
+        Always: "Аутоматски"
+        Manual: "Када преводим"
+        Ask: "Прво питај"
     Avoid translation:
       Avoid translation: Дај предност непреведеном тексту видео-снимака
       Disabled: Искључено
@@ -2421,6 +2425,8 @@ Video:
     Load Error: Транскрипт није могао да се учита.
     Empty: Овај транскрипт не садржи текст.
     No Results: Ниједан део транскрипта не одговара претрази.
+    Not Translated: "За превод овог транскрипта потребно је преузети језички модел."
+    Translate: "Преведи"
   Retry With Built-in Extraction: Покушај поново помоћу уграђеног издвајања
   Retry With yt-dlp Extraction: Покушај поново помоћу издвајања преко yt-dlp-а
   Reloading video after streaming URL error: Поновно учитавање видео-снимка након грешке URL-а стрима

@@ -861,8 +861,12 @@ Settings:
       Keep Language Model Loaded: "{source} سے {target} لینگویج ماڈل لوڈ رکھیں"
       Keep Loaded Description: "پن کیے گئے ماڈلز ایپ شروع ہونے پر لوڈ ہوتے ہیں اور میموری میں رہتے ہیں، تاکہ ان کے ترجمے فوراً شروع ہوں۔"
       Language Download Failed: "{language} کے لینگویج ماڈلز ڈاؤن لوڈ نہیں ہو سکے"
-      Download Models Automatically: "لینگویج ماڈلز خود بخود ڈاؤن لوڈ کریں"
-      Download Models Automatically Description: "بند ہونے پر، ترجمے ڈاؤن لوڈ سے پہلے پوچھتے ہیں، اور ڈاؤن لوڈ شدہ ماڈلز اپ ڈیٹ نہیں ہوتے۔"
+      Download Models: "لینگویج ماڈلز ڈاؤن لوڈ کریں"
+      Download Models Description: "“جب میں ترجمہ کروں” صرف ان ترجموں کے لیے ڈاؤن لوڈ کرتا ہے جو آپ شروع کرتے ہیں، جبکہ خودکار ترجمے ڈاؤن لوڈ شدہ ماڈلز استعمال کرتے ہیں۔ “پہلے پوچھیں” ڈاؤن لوڈ شدہ ماڈلز کو اپ ڈیٹ ہونے سے بھی روکتا ہے۔"
+      Download Model Modes:
+        Always: "خود بخود"
+        Manual: "جب میں ترجمہ کروں"
+        Ask: "پہلے پوچھیں"
     Avoid translation:
       Avoid translation: ویڈیو کے غیر ترجمہ شدہ متن کو ترجیح دیں
       Disabled: غیر فعال
@@ -2499,6 +2503,8 @@ Video:
     Load Error: ٹرانسکرپٹ لوڈ نہیں ہو سکا۔
     Empty: اس ٹرانسکرپٹ میں کوئی متن نہیں ہے۔
     No Results: کوئی ٹرانسکرپٹ حصہ آپ کی تلاش سے مماثل نہیں۔
+    Not Translated: "اس ٹرانسکرپٹ کا ترجمہ کرنے کے لیے لینگویج ماڈل ڈاؤن لوڈ کرنا ضروری ہے۔"
+    Translate: "ترجمہ کریں"
   Retry With Built-in Extraction: بلٹ ان ایکسٹریکشن کے ساتھ دوبارہ کوشش کریں
   Retry With yt-dlp Extraction: yt-dlp ایکسٹریکشن کے ساتھ دوبارہ کوشش کریں
   Reloading video after streaming URL error: اسٹریمنگ URL ایرر کے بعد ویڈیو دوبارہ لوڈ ہو رہی ہے

@@ -759,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "Ponechat jazykový model {source} → {target} načtený"
       Keep Loaded Description: "Připnuté modely se načtou při spuštění aplikace a zůstanou v paměti, takže jejich překlady začnou okamžitě."
       Language Download Failed: "Jazykové modely pro jazyk {language} se nepodařilo stáhnout"
-      Download Models Automatically: "Stahovat jazykové modely automaticky"
-      Download Models Automatically Description: "Je-li vypnuto, překlady se před stažením zeptají a stažené modely se neaktualizují."
+      Download Models: "Stahovat jazykové modely"
+      Download Models Description: "„Když překládám“ stahuje jen pro překlady, které spustíte, zatímco automatické překlady používají stažené modely. „Nejdřív se zeptat“ navíc brání aktualizaci stažených modelů."
+      Download Model Modes:
+        Always: "Automaticky"
+        Manual: "Když překládám"
+        Ask: "Nejdřív se zeptat"
     Avoid translation:
       Avoid translation: Upřednostňovat nepřeložený text videa
       Disabled: Vypnuto
@@ -2357,6 +2361,8 @@ Video:
     Load Error: Přepis se nepodařilo načíst.
     Empty: Tento přepis neobsahuje žádný text.
     No Results: Hledání neodpovídají žádné části přepisu.
+    Not Translated: "Překlad tohoto přepisu vyžaduje stažení jazykového modelu."
+    Translate: "Přeložit"
   Retry With Built-in Extraction: Zkusit znovu pomocí vestavěného získávání
   Retry With yt-dlp Extraction: Zkusit znovu pomocí yt-dlp
   Reloading video after streaming URL error: Opětovné načítání videa po chybě adresy URL streamu

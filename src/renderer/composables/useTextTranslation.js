@@ -142,9 +142,11 @@ export function useTextTranslation(getText, enabledGetter, automaticGetter) {
       // The text may have changed meanwhile, in which case the translation stays hidden.
       showTranslation.value = getText() === source
     } catch (error) {
-      console.error(error)
-      // A download the user declined needs no message.
-      if (!automatically && !(error instanceof TranslationDownloadNotConfirmedError)) showApiErrorToast(t('Text Translation.Translation failed'), error)
+      // A download the user declined, or one that automatic translations don't start, needs no message.
+      if (!(error instanceof TranslationDownloadNotConfirmedError)) {
+        console.error(error)
+        if (!automatically) showApiErrorToast(t('Text Translation.Translation failed'), error)
+      }
     } finally {
       loading.value = false
       // The text or language may have changed while this one was loading

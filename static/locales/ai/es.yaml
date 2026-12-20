@@ -701,8 +701,12 @@ Settings:
       Keep Language Model Loaded: "Mantener cargado el modelo de idioma de {source} a {target}"
       Keep Loaded Description: "Los modelos fijados se cargan al iniciar la aplicación y permanecen en la memoria, para que sus traducciones empiecen al instante."
       Language Download Failed: "No se pudieron descargar los modelos de idioma de {language}"
-      Download Models Automatically: "Descargar modelos de idioma automáticamente"
-      Download Models Automatically Description: "Si está desactivado, las traducciones preguntan antes de descargar y los modelos descargados no se actualizan."
+      Download Models: "Descargar modelos de idioma"
+      Download Models Description: "«Cuando traduzco» solo descarga para las traducciones que inicias, mientras que las automáticas usan los modelos descargados. «Preguntar antes» también evita que se actualicen los modelos descargados."
+      Download Model Modes:
+        Always: "Automáticamente"
+        Manual: "Cuando traduzco"
+        Ask: "Preguntar antes"
     Avoid translation:
       Avoid translation: Preferir el texto del vídeo sin traducir
       Disabled: Desactivado
@@ -2313,6 +2317,8 @@ Video:
     Load Error: No se pudo cargar la transcripción.
     Empty: Esta transcripción no contiene texto.
     No Results: Ningún segmento de la transcripción coincide con la búsqueda.
+    Not Translated: "Para traducir esta transcripción hay que descargar un modelo de idioma."
+    Translate: "Traducir"
   Retry With Built-in Extraction: Reintentar con la extracción integrada
   Retry With yt-dlp Extraction: Reintentar con la extracción de yt-dlp
   Reloading video after streaming URL error: Recargando el vídeo tras un error en la URL de emisión

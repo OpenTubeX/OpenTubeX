@@ -732,8 +732,12 @@ Settings:
       Keep Language Model Loaded: "Garder le modèle de langue {source} vers {target} chargé"
       Keep Loaded Description: "Les modèles épinglés se chargent au démarrage de l’application et restent en mémoire, pour que leurs traductions commencent tout de suite."
       Language Download Failed: "Impossible de télécharger les modèles de langue pour : {language}"
-      Download Models Automatically: "Télécharger automatiquement les modèles de langue"
-      Download Models Automatically Description: "Si cette option est désactivée, les traductions demandent avant de télécharger et les modèles téléchargés ne sont pas mis à jour."
+      Download Models: "Télécharger les modèles de langue"
+      Download Models Description: "« Quand je traduis » ne télécharge que pour les traductions que vous lancez, tandis que les traductions automatiques utilisent les modèles téléchargés. « Demander d’abord » empêche aussi la mise à jour des modèles téléchargés."
+      Download Model Modes:
+        Always: "Automatiquement"
+        Manual: "Quand je traduis"
+        Ask: "Demander d’abord"
     Avoid translation:
       Avoid translation: Préférer le texte non traduit des vidéos
       Disabled: Désactivé
@@ -2329,6 +2333,8 @@ Video:
     Load Error: La transcription n’a pas pu être chargée.
     Empty: Cette transcription ne contient aucun texte.
     No Results: Aucun segment de la transcription ne correspond à votre recherche.
+    Not Translated: "La traduction de cette transcription nécessite le téléchargement d’un modèle de langue."
+    Translate: "Traduire"
   Retry With Built-in Extraction: Réessayer avec l’extraction intégrée
   Retry With yt-dlp Extraction: Réessayer avec l’extraction yt-dlp
   Reloading video after streaming URL error: Rechargement de la vidéo après une erreur d’URL de diffusion

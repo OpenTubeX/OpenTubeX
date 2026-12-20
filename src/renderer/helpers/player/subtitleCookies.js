@@ -10,15 +10,20 @@ export function shouldUseSubtitleCookies(url, getters) {
 }
 
 /**
- * @param {string} text
- * @param {string} targetLanguage
- * @param {string} [sourceLanguage]
- * @param {'youtube' | 'device'} [service]
- * @returns {Promise<string>}
+ * Whether a caption URL asks for a translation, which only loads once the
+ * track is shown, as translating it takes a while and may download a model.
+ * @param {string} url
  */
-async function translateWithService(text, targetLanguage, sourceLanguage, service) {
+export function isTranslatedCaptionUrl(url) {
+  return getCaptionTranslationLanguage(url) !== null
+}
+
+/** @typedef {(text: string, targetLanguage: string, sourceLanguage?: string, service?: 'youtube' | 'device', automatic?: boolean) => Promise<string>} CaptionTranslate */
+
+/** @type {CaptionTranslate} */
+async function translateWithService(text, targetLanguage, sourceLanguage, service, automatic) {
   const { translateLines } = await import('../translation/index.js')
-  return await translateLines(text, targetLanguage, { sourceLanguage, service })
+  return await translateLines(text, targetLanguage, { sourceLanguage, service, automatic })
 }
 
 /**
@@ -27,30 +32,51 @@ async function translateWithService(text, targetLanguage, sourceLanguage, servic
  * each translation service keeps its own results.
  * @param {string} url
  * @param {string} translationLanguage
- * @param {(text: string, targetLanguage: string, sourceLanguage?: string, service?: 'youtube' | 'device') => Promise<string>} translate
+ * @param {CaptionTranslate} translate
  * @param {'youtube' | 'device'} service
+ * @param {boolean} automatic
  */
-async function translateOriginalCaption(url, translationLanguage, translate, service) {
+async function translateOriginalCaption(url, translationLanguage, translate, service, automatic) {
   const sourceLanguage = new URL(url).searchParams.get('lang') ?? undefined
-  return await getTranslatedCaptionUrl(url, translationLanguage,
-    (text, language) => translate(text, language, sourceLanguage, service), undefined,
+  const load = () => getTranslatedCaptionUrl(url, translationLanguage,
+    (text, language) => translate(text, language, sourceLanguage, service, automatic).catch((error) => {
+      if (automatic && error?.name === 'TranslationDownloadNotConfirmedError' && !error.declined) skippedDownloads.add(error)
+      throw error
+    }), undefined,
     `${service}\n${url}`)
+  try {
+    return await load()
+  } catch (error) {
+    // Picking captions that waited for an automatic translation, which skipped the
+    // model download without asking, downloads it.
+    if (automatic || !skippedDownloads.has(error)) throw error
+    return await load()
+  }
 }
+
+/**
+ * Downloads that automatic caption translations skipped without asking.
+ * @type {WeakSet<Error>}
+ */
+const skippedDownloads = new WeakSet()
 
 /**
  * @param {string} url
  * @param {Record<string, unknown>} getters
  * @param {{ ytDlpGetSubtitle: (url: string) => Promise<string | { error: string } | null> } | null} [bridge]
- * @param {(text: string, targetLanguage: string, sourceLanguage?: string, service?: 'youtube' | 'device') => Promise<string>} [translate]
+ * @param {CaptionTranslate} [translate]
+ * @param {object} [options]
+ * @param {boolean} [options.automatic] whether the user didn't pick the captions, such as ones shown by default,
+ *   which then don't download a language model unless models download automatically
  * @returns {Promise<string>}
  */
-export async function getSubtitleRequestUrl(url, getters, bridge, translate = translateWithService) {
+export async function getSubtitleRequestUrl(url, getters, bridge, translate = translateWithService, { automatic = false } = {}) {
   const translationLanguage = getCaptionTranslationLanguage(url)
   // A track is translated by one service, even if the setting changes while it loads.
   const service = getters.getTranslationService
   // Translating on the device asks YouTube for no translation, not even with the account's cookies.
   if (translationLanguage !== null && service === 'device') {
-    return await translateOriginalCaption(url, translationLanguage, translate, service)
+    return await translateOriginalCaption(url, translationLanguage, translate, service, automatic)
   }
   try {
     const authenticatedUrl = await getAuthenticatedSubtitleUrl(url, getters, bridge)
@@ -60,7 +86,7 @@ export async function getSubtitleRequestUrl(url, getters, bridge, translate = tr
     console.warn('Translating the original captions, as the translation could not be loaded with the configured cookies', error)
   }
   // YouTube only translates captions for signed-in accounts
-  return await translateOriginalCaption(url, translationLanguage, translate, service)
+  return await translateOriginalCaption(url, translationLanguage, translate, service, automatic)
 }
 
 /**

@@ -764,8 +764,12 @@ Settings:
       Keep Language Model Loaded: "إبقاء نموذج اللغة من {source} إلى {target} محمّلًا"
       Keep Loaded Description: "تُحمَّل النماذج المثبّتة عند بدء التطبيق وتبقى في الذاكرة، فتبدأ ترجماتها فورًا."
       Language Download Failed: "تعذّر تنزيل نماذج اللغة {language}"
-      Download Models Automatically: "تنزيل نماذج اللغة تلقائيًا"
-      Download Models Automatically Description: "عند إيقافه، تسأل الترجمات قبل التنزيل، ولا تُحدَّث النماذج المنزّلة."
+      Download Models: "تنزيل نماذج اللغة"
+      Download Models Description: "«عندما أترجم» يُنزّل فقط للترجمات التي تبدؤها، بينما تستخدم الترجمات التلقائية النماذج المنزّلة. ويمنع «السؤال أولًا» أيضًا تحديث النماذج المنزّلة."
+      Download Model Modes:
+        Always: "تلقائيًا"
+        Manual: "عندما أترجم"
+        Ask: "السؤال أولًا"
     Avoid translation:
       Avoid translation: تفضل نص الفيديو غير المترجم
       Disabled: معطّل
@@ -2400,6 +2404,8 @@ Video:
     Load Error: لا يمكن تحميل النص.
     Empty: هذا النص لا يحتوي على أي نص.
     No Results: لا توجد مقاطع نصية تتطابق مع بحثك.
+    Not Translated: "تتطلب ترجمة هذا النص تنزيل نموذج لغة."
+    Translate: "ترجمة"
   Retry With Built-in Extraction: أعد المحاولة باستخدام الاستخراج المدمج
   Retry With yt-dlp Extraction: أعد المحاولة باستخدام استخراج yt-dlp
   Reloading video after streaming URL error: إعادة تحميل الفيديو بعد حدوث خطأ في عنوان URL

@@ -879,8 +879,12 @@ Settings:
       Keep Language Model Loaded: "Laikyti kalbos modelį {source} → {target} įkeltą"
       Keep Loaded Description: "Prisegti modeliai įkeliami paleidžiant programėlę ir lieka atmintyje, todėl jų vertimai prasideda iškart."
       Language Download Failed: "Nepavyko atsisiųsti kalbos modelių: {language}"
-      Download Models Automatically: "Automatiškai atsisiųsti kalbos modelius"
-      Download Models Automatically Description: "Išjungus, vertimai klausia prieš atsisiųsdami, o atsisiųsti modeliai neatnaujinami."
+      Download Models: "Atsisiųsti kalbos modelius"
+      Download Models Description: "„Kai verčiu“ atsisiunčia tik jūsų pradėtiems vertimams, o automatiniai vertimai naudoja atsisiųstus modelius. „Pirma paklausti“ taip pat neleidžia atnaujinti atsisiųstų modelių."
+      Download Model Modes:
+        Always: "Automatiškai"
+        Manual: "Kai verčiu"
+        Ask: "Pirma paklausti"
     Avoid translation:
       Avoid translation: Teikti pirmenybę neverstam vaizdo įrašo tekstui
       Disabled: Išjungta
@@ -2687,6 +2691,8 @@ Video:
     Load Error: Nepavyko įkelti nuorašo.
     Empty: Šiame nuoraše nėra teksto.
     No Results: Nė vienas nuorašo fragmentas neatitinka paieškos.
+    Not Translated: "Norint išversti šį nuorašą, reikia atsisiųsti kalbos modelį."
+    Translate: "Versti"
   IP block: YouTube užblokavo jūsų IP adresą ir neleidžia žiūrėti vaizdo įrašų, arba šiame vaizdo įraše gali būti turinio su nepilnamečiais, prie kurio YouTube riboja prieigą neprisijungusiems naudotojams. Jei tai IP blokavimas, pabandykite naudoti kitą VPN arba tarpinį serverį.
   Retry With Built-in Extraction: Bandyti dar kartą naudojant integruotą išgavimą
   Retry With yt-dlp Extraction: Bandyti dar kartą naudojant yt-dlp išgavimą

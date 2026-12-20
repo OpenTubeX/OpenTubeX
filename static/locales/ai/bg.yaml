@@ -750,8 +750,12 @@ Settings:
       Keep Language Model Loaded: "Езиковият модел от {source} на {target} да остане зареден"
       Keep Loaded Description: "Закачените модели се зареждат при стартиране на приложението и остават в паметта, така че преводите им започват веднага."
       Language Download Failed: "Езиковите модели за {language} не можаха да бъдат изтеглени"
-      Download Models Automatically: "Автоматично изтегляне на езикови модели"
-      Download Models Automatically Description: "Когато е изключено, преводите питат преди изтегляне, а изтеглените модели не се обновяват."
+      Download Models: "Изтегляне на езикови модели"
+      Download Models Description: "„Когато превеждам“ изтегля само за преводите, които стартирате, а автоматичните използват изтеглените модели. „Първо питай“ също така спира обновяването на изтеглените модели."
+      Download Model Modes:
+        Always: "Автоматично"
+        Manual: "Когато превеждам"
+        Ask: "Първо питай"
     Avoid translation:
       Avoid translation: Предпочитай оригиналния текст на видеоклиповете
       Disabled: Изключено
@@ -2370,6 +2374,8 @@ Video:
     Load Error: Транскрипцията не можа да бъде заредена.
     Empty: Тази транскрипция не съдържа текст.
     No Results: Няма части от транскрипцията, които съответстват на търсенето ви.
+    Not Translated: "За превода на тази транскрипция трябва да се изтегли езиков модел."
+    Translate: "Преведи"
   Retry With Built-in Extraction: Нов опит с вграденото извличане
   Retry With yt-dlp Extraction: Нов опит с извличане чрез yt-dlp
   Reloading video after streaming URL error: Презареждане на видеоклипа след грешка в URL адреса на потока

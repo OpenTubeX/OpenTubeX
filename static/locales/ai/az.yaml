@@ -786,8 +786,12 @@ Settings:
       Keep Language Model Loaded: "{source} → {target} dil modelini yüklü saxla"
       Keep Loaded Description: "Bərkidilmiş modellər tətbiq açılanda yüklənir və yaddaşda qalır, beləliklə tərcümələri dərhal başlayır."
       Language Download Failed: "{language} dil modellərini endirmək mümkün olmadı"
-      Download Models Automatically: "Dil modellərini avtomatik endir"
-      Download Models Automatically Description: "Söndürüləndə, tərcümələr endirməzdən əvvəl soruşur və endirilmiş modellər yenilənmir."
+      Download Models: "Dil modellərini endir"
+      Download Models Description: "“Tərcümə etdiyimdə” yalnız sizin başlatdığınız tərcümələr üçün endirir, avtomatik tərcümələr isə endirilmiş modellərdən istifadə edir. “Əvvəlcə soruş” həmçinin endirilmiş modellərin yenilənməsinin qarşısını alır."
+      Download Model Modes:
+        Always: "Avtomatik"
+        Manual: "Tərcümə etdiyimdə"
+        Ask: "Əvvəlcə soruş"
     Avoid translation:
       Avoid translation: Tərcümə edilməmiş video mətninə üstünlük ver
       Disabled: Qapalı
@@ -2379,6 +2383,8 @@ Video:
     Load Error: Transkripti yükləmək mümkün olmadı.
     Empty: Bu transkript heç bir mətn ehtiva etmir.
     No Results: Transkriptin heç bir hissəsi axtarışınıza uyğun gəlmir.
+    Not Translated: "Bu transkripti tərcümə etmək üçün dil modeli endirilməlidir."
+    Translate: "Tərcümə et"
   Retry With Built-in Extraction: Daxili əldəetmə üsulu ilə yenidən cəhd et
   Retry With yt-dlp Extraction: yt-dlp ilə əldəetməni yenidən sına
   Reloading video after streaming URL error: Yayım URL-i xətasından sonra video yenidən yüklənir

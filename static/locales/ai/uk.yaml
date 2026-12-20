@@ -759,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "Тримати мовну модель {source} → {target} завантаженою"
       Keep Loaded Description: "Закріплені моделі завантажуються під час запуску застосунку й лишаються в пам’яті, тож їхні переклади починаються одразу."
       Language Download Failed: "Не вдалося завантажити мовні моделі: {language}"
-      Download Models Automatically: "Завантажувати мовні моделі автоматично"
-      Download Models Automatically Description: "Якщо вимкнено, переклади питають перед завантаженням, а завантажені моделі не оновлюються."
+      Download Models: "Завантаження мовних моделей"
+      Download Models Description: "«Коли я перекладаю» завантажує лише для перекладів, які ви запускаєте самі, а автоматичні переклади використовують завантажені моделі. «Спершу питати» також не дає оновлювати завантажені моделі."
+      Download Model Modes:
+        Always: "Автоматично"
+        Manual: "Коли я перекладаю"
+        Ask: "Спершу питати"
     Avoid translation:
       Avoid translation: Надавати перевагу неперекладеному тексту відео
       Disabled: Вимкнено
@@ -2359,6 +2363,8 @@ Video:
     Load Error: Не вдалося завантажити текст відео.
     Empty: Текст цього відео порожній.
     No Results: У тексті відео немає фрагментів, що відповідають пошуку.
+    Not Translated: "Щоб перекласти текст цього відео, потрібно завантажити мовну модель."
+    Translate: "Перекласти"
   Retry With Built-in Extraction: Повторити з вбудованим засобом видобування
   Retry With yt-dlp Extraction: Повторити з видобуванням через yt-dlp
   Reloading video after streaming URL error: Повторне завантаження відео після помилки URL-адреси потоку

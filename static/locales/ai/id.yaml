@@ -759,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "Biarkan model bahasa {source} ke {target} tetap dimuat"
       Keep Loaded Description: "Model yang disematkan dimuat saat aplikasi dimulai dan tetap berada di memori, sehingga terjemahannya langsung dimulai."
       Language Download Failed: "Tidak dapat mengunduh model bahasa {language}"
-      Download Models Automatically: "Unduh model bahasa secara otomatis"
-      Download Models Automatically Description: "Jika nonaktif, terjemahan akan bertanya sebelum mengunduh, dan model yang diunduh tidak diperbarui."
+      Download Models: "Unduh model bahasa"
+      Download Models Description: "“Saat saya menerjemahkan” hanya mengunduh untuk terjemahan yang Anda mulai, sedangkan terjemahan otomatis menggunakan model yang sudah diunduh. “Tanya dulu” juga mencegah model yang sudah diunduh diperbarui."
+      Download Model Modes:
+        Always: "Otomatis"
+        Manual: "Saat saya menerjemahkan"
+        Ask: "Tanya dulu"
     Avoid translation:
       Avoid translation: Utamakan teks video tanpa terjemahan
       Disabled: Nonaktif
@@ -2362,6 +2366,8 @@ Video:
     Load Error: Transkrip tidak dapat dimuat.
     Empty: Transkrip ini tidak berisi teks.
     No Results: Tidak ada segmen transkrip yang cocok dengan pencarian Anda.
+    Not Translated: "Menerjemahkan transkrip ini memerlukan unduhan model bahasa."
+    Translate: "Terjemahkan"
   Retry With Built-in Extraction: Coba lagi dengan ekstraksi bawaan
   Retry With yt-dlp Extraction: Coba lagi dengan ekstraksi yt-dlp
   Reloading video after streaming URL error: Memuat ulang video setelah galat URL streaming

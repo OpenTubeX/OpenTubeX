@@ -748,8 +748,12 @@ Settings:
       Keep Language Model Loaded: "Keep the {source} to {target} language model loaded"
       Keep Loaded Description: "Pinned models load when the app starts and stay in memory, so their translations start right away."
       Language Download Failed: "Could not download the {language} language models"
-      Download Models Automatically: "Download language models automatically"
-      Download Models Automatically Description: "When off, translations ask before downloading, and downloaded models aren't updated."
+      Download Models: "Download language models"
+      Download Models Description: "‘When I translate’ downloads only for translations you start, while automatic ones use the downloaded models. ‘Ask first’ also keeps downloaded models from updating."
+      Download Model Modes:
+        Always: "Automatically"
+        Manual: "When I translate"
+        Ask: "Ask first"
     Avoid translation:
       Avoid translation: Prefer untranslated video text
       Disabled: Disabled
@@ -2237,6 +2241,8 @@ Video:
     Load Error: The transcript could not be loaded.
     Empty: This transcript does not contain any text.
     No Results: No transcript segments match your search.
+    Not Translated: "Translating this transcript needs a language model download."
+    Translate: "Translate"
   Retry With Built-in Extraction: Retry with built-in extraction
   Retry With yt-dlp Extraction: Retry with yt-dlp extraction
   Reloading video after streaming URL error: Reloading video after streaming URL error

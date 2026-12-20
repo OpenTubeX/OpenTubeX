@@ -620,6 +620,8 @@ export default defineComponent({
       currentTime: 0,
       liveChatSeekRequest: null,
       showTranscript: false,
+      // The video the user opened the transcript for, which it stays open after.
+      transcriptRequestedVideoId: '',
       showSidebarChapters: false,
       showSidebarSponsorBlock: false,
       sponsorBlockInfoLoading: false,
@@ -1856,6 +1858,9 @@ export default defineComponent({
     }
   },
   watch: {
+    showTranscript(open) {
+      if (open) this.transcriptRequestedVideoId = this.videoId
+    },
     // Changing Up Next's filters or hiding a video during the countdown counts
     // down to the next video they still allow, or cancels it if none is left.
     autoplayCountdownTargetAllowed(allowed) {
@@ -1962,6 +1967,8 @@ export default defineComponent({
       this.showDownloadPrompt = false
       this.onlinePlaybackChosen = false
       this.shortsNavigation.resetSwipe()
+      // Coming back to a video with the transcript still open doesn't ask for it again
+      if (videoId !== this.transcriptRequestedVideoId) this.transcriptRequestedVideoId = ''
     },
     '$store.getters.getUseDataSaverThumbnails'() {
       const short = this.currentSubscriptionShort
