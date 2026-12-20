@@ -1359,7 +1359,7 @@ Settings:
       On Unmetered Networks: Nem forgalomkorlátos hálózaton
       While Charging: Töltés közben
     Remove Listened Episodes: Epizódletöltések eltávolítása meghallgatás után
-    Remove Watched Videos: Videóletöltések eltávolítása megtekintés után
+    Remove Watched Videos: Letöltések eltávolítása megtekintés után
   Thumbnail Saving:
     Thumbnail Saving: Bélyegképek
     Enable: Bélyegképmentés engedélyezése
@@ -3068,10 +3068,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Minden letöltésnél a yt-dlp számára átadott további parancssori argumentumok, például --cookies-from-browser firefox.
     Concurrent Downloads: Az egyszerre futtatható yt-dlp-feladatok legnagyobb száma.
     Bandwidth Limit: A várólista összesített átviteli sebességének korlátozása az érték egyidejű feladatok közötti elosztásával. A 0 korlátlan sebességet jelent.
-    Remove Listened Episodes: Törli egy RSS- vagy podcastepizód letöltését, amint megtekintettnek számít, vagyis amikor eléri a megtekintési küszöböt, vagy megtekintettnek jelöli. A lejátszás alatt álló epizód akkor törlődik, amikor elhagyja. A többi letöltés megmarad.
-    Remove Listened Episodes To Trash: A Lomtárba helyezi egy RSS- vagy podcastepizód letöltését, amint megtekintettnek számít, vagyis amikor eléri a megtekintési küszöböt, vagy megtekintettnek jelöli. A lejátszás alatt álló epizód akkor kerül át, amikor elhagyja. A többi letöltés megmarad.
-    Remove Watched Videos: Törli egy videó, illetve egy másik oldalról származó szám vagy stream letöltését, amint megtekintettnek számít, vagyis amikor eléri a megtekintési küszöböt, vagy megtekintettnek jelöli. A lejátszás alatt álló videó akkor törlődik, amikor elhagyja. A lejátszási listák letöltései, a videórészletek és az RSS-epizódok megmaradnak.
-    Remove Watched Videos To Trash: A Lomtárba helyezi egy videó, illetve egy másik oldalról származó szám vagy stream letöltését, amint megtekintettnek számít, vagyis amikor eléri a megtekintési küszöböt, vagy megtekintettnek jelöli. A lejátszás alatt álló videó akkor kerül át, amikor elhagyja. A lejátszási listák letöltései, a videórészletek és az RSS-epizódok megmaradnak.
+    Remove Listened Episodes: Törli egy RSS- vagy podcastepizód letöltését, amint az Adatvédelmi beállításokban megadott százaléknál tovább hallgatta, vagy megtekintettnek jelölte. Ha még lejátszás alatt áll, akkor törlődik, amikor elhagyja az oldalát. A többi letöltés megmarad.
+    Remove Listened Episodes To Trash: A Lomtárba helyezi egy RSS- vagy podcastepizód letöltését, amint az Adatvédelmi beállításokban megadott százaléknál tovább hallgatta, vagy megtekintettnek jelölte. Ha még lejátszás alatt áll, akkor kerül át, amikor elhagyja az oldalát. A többi letöltés megmarad.
+    Remove Watched Videos: Töröl egy videó- vagy hangletöltést, amint az Adatvédelmi beállításokban megadott százaléknál tovább nézte, vagy megtekintettnek jelölte. Ez a más oldalakról származó médiára is vonatkozik. Ha még lejátszás alatt áll, akkor törlődik, amikor elhagyja az oldalát. A lejátszási listák letöltései, a videórészletek és az RSS-epizódok megmaradnak.
+    Remove Watched Videos To Trash: A Lomtárba helyez egy videó- vagy hangletöltést, amint az Adatvédelmi beállításokban megadott százaléknál tovább nézte, vagy megtekintettnek jelölte. Ez a más oldalakról származó médiára is vonatkozik. Ha még lejátszás alatt áll, akkor kerül át, amikor elhagyja az oldalát. A lejátszási listák letöltései, a videórészletek és az RSS-epizódok megmaradnak.
   External Software Settings:
     yt-dlp Source: Az OpenTubeX használhatja a rendszerre telepített yt-dlp-t, vagy letöltheti és kezelheti a saját, a felhasználói adatok mappájában tárolt példányát.
     yt-dlp Channel: Válassza ki, melyik yt-dlp kiadási csatornát töltse le és kezelje az OpenTubeX. A legtöbb felhasználónak a Stable ajánlott.

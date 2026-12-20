@@ -1458,7 +1458,7 @@ Settings:
       On Unmetered Networks: På nettverk utan datamåling
       While Charging: Under lading
     Remove Listened Episodes: Fjern episodenedlastingar etter lytting
-    Remove Watched Videos: Fjern videonedlastingar etter vising
+    Remove Watched Videos: Fjern nedlastingar etter vising
   Thumbnail Saving:
     Thumbnail Saving: Miniatyrbilete
     Enable: Aktiver lagring av miniatyrbilete
@@ -3380,10 +3380,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Ekstra kommandolinjeargument som vert sende til yt-dlp for kvar nedlasting, til dømes --cookies-from-browser firefox.
     Concurrent Downloads: Det høgaste talet på yt-dlp-jobbar som kan køyre samstundes.
     Bandwidth Limit: Avgrensar den samla overføringsfarten til køen ved å dele grensa mellom jobbar som køyrer samstundes. Skriv inn 0 for inga grense.
-    Remove Listened Episodes: Slettar nedlastinga av ein RSS- eller podkastepisode når han vert rekna som sett, når du når grensa for sett eller merkjer han som sett. Ein episode som vert spelt av, vert sletta når du forlèt han. Andre nedlastingar vert verande.
-    Remove Listened Episodes To Trash: Flyttar nedlastinga av ein RSS- eller podkastepisode til papirkorga når han vert rekna som sett, når du når grensa for sett eller merkjer han som sett. Ein episode som vert spelt av, vert flytta når du forlèt han. Andre nedlastingar vert verande.
-    Remove Watched Videos: Slettar nedlastinga av ein video, eller av eit spor eller ein straum frå ein annan nettstad, når han vert rekna som sett, når du når grensa for sett eller merkjer han som sett. Ein video som vert spelt av, vert sletta når du forlèt han. Nedlastingar av spelelister, delar av videoar og RSS-episodar vert verande.
-    Remove Watched Videos To Trash: Flyttar nedlastinga av ein video, eller av eit spor eller ein straum frå ein annan nettstad, til papirkorga når han vert rekna som sett, når du når grensa for sett eller merkjer han som sett. Ein video som vert spelt av, vert flytta når du forlèt han. Nedlastingar av spelelister, delar av videoar og RSS-episodar vert verande.
+    Remove Listened Episodes: Slettar nedlastinga av ein RSS- eller podkastepisode når du har lytta forbi prosentdelen som er vald i personverninnstillingane, eller merkt han som sett. Viss han framleis vert spelt av, vert han sletta når du forlèt sida. Andre nedlastingar vert verande.
+    Remove Listened Episodes To Trash: Flyttar nedlastinga av ein RSS- eller podkastepisode til papirkorga når du har lytta forbi prosentdelen som er vald i personverninnstillingane, eller merkt han som sett. Viss han framleis vert spelt av, vert han flytta når du forlèt sida. Andre nedlastingar vert verande.
+    Remove Watched Videos: Slettar ei video- eller lydnedlasting når du har sett ho forbi prosentdelen som er vald i personverninnstillingane, eller merkt ho som sett. Dette gjeld òg medium frå andre nettstader. Viss ho framleis vert spelt av, vert ho sletta når du forlèt sida. Nedlastingar av spelelister, delar av videoar og RSS-episodar vert verande.
+    Remove Watched Videos To Trash: Flyttar ei video- eller lydnedlasting til papirkorga når du har sett ho forbi prosentdelen som er vald i personverninnstillingane, eller merkt ho som sett. Dette gjeld òg medium frå andre nettstader. Viss ho framleis vert spelt av, vert ho flytta når du forlèt sida. Nedlastingar av spelelister, delar av videoar og RSS-episodar vert verande.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan anten bruke yt-dlp som er installert på systemet, eller laste ned og vedlikehalde sin eigen kopi av yt-dlp, som vert lagra i brukardatamappa.
     yt-dlp Channel: Vel kva utgjevingskanal for yt-dlp OpenTubeX skal laste ned og vedlikehalde. Stabil er tilrådd for dei fleste.

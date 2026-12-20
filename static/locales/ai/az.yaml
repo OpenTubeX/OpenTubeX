@@ -1381,7 +1381,7 @@ Settings:
       On Unmetered Networks: Limitsiz şəbəkələrdə
       While Charging: Şarj olunarkən
     Remove Listened Episodes: Dinlədikdən sonra epizod yükləmələrini sil
-    Remove Watched Videos: Baxdıqdan sonra video yükləmələrini sil
+    Remove Watched Videos: Baxdıqdan sonra yükləmələri sil
   Thumbnail Saving:
     Thumbnail Saving: Miniatürlər
     Enable: Miniatür Saxlamanı Aktivləşdir
@@ -3099,10 +3099,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Hər endirmədə yt-dlp-yə ötürülən əlavə əmr sətri arqumentləri, məsələn --cookies-from-browser firefox.
     Concurrent Downloads: Eyni anda icra edilə bilən yt-dlp tapşırıqlarının maksimum sayı.
     Bandwidth Limit: Bu həddi eyni vaxtda işləyən tapşırıqlar arasında bölərək növbənin ümumi ötürmə sürətini məhdudlaşdırır. Məhdudiyyət qoymamaq üçün 0 daxil edin.
-    Remove Listened Episodes: RSS və ya podkast epizodunun yükləməsini baxılmış sayıldıqda, yəni baxılma həddinə çatdıqda və ya onu baxılmış kimi işarələdikdə silir. Oxudulan epizod ondan çıxdıqda silinir. Digər yükləmələr qalır.
-    Remove Listened Episodes To Trash: RSS və ya podkast epizodunun yükləməsini baxılmış sayıldıqda, yəni baxılma həddinə çatdıqda və ya onu baxılmış kimi işarələdikdə zibil qutusuna köçürür. Oxudulan epizod ondan çıxdıqda köçürülür. Digər yükləmələr qalır.
-    Remove Watched Videos: Videonun və ya başqa saytdan olan trekin ya da yayımın yükləməsini baxılmış sayıldıqda, yəni baxılma həddinə çatdıqda və ya onu baxılmış kimi işarələdikdə silir. Oxudulan video ondan çıxdıqda silinir. Pleylist yükləmələri, video hissələri və RSS epizodları qalır.
-    Remove Watched Videos To Trash: Videonun və ya başqa saytdan olan trekin ya da yayımın yükləməsini baxılmış sayıldıqda, yəni baxılma həddinə çatdıqda və ya onu baxılmış kimi işarələdikdə zibil qutusuna köçürür. Oxudulan video ondan çıxdıqda köçürülür. Pleylist yükləmələri, video hissələri və RSS epizodları qalır.
+    Remove Listened Episodes: RSS və ya podkast epizodunun yükləməsini Məxfilik ayarlarında təyin olunmuş faizdən çox dinlədikdə və ya onu baxılmış kimi işarələdikdə silir. Hələ oxudulursa, onun səhifəsindən çıxdıqda silinir. Digər yükləmələr qalır.
+    Remove Listened Episodes To Trash: RSS və ya podkast epizodunun yükləməsini Məxfilik ayarlarında təyin olunmuş faizdən çox dinlədikdə və ya onu baxılmış kimi işarələdikdə zibil qutusuna köçürür. Hələ oxudulursa, onun səhifəsindən çıxdıqda köçürülür. Digər yükləmələr qalır.
+    Remove Watched Videos: Video və ya audio yükləməsini ona Məxfilik ayarlarında təyin olunmuş faizdən çox baxdıqda və ya onu baxılmış kimi işarələdikdə silir. Buraya başqa saytlardan olan media da daxildir. Hələ oxudulursa, onun səhifəsindən çıxdıqda silinir. Pleylist yükləmələri, video hissələri və RSS epizodları qalır.
+    Remove Watched Videos To Trash: Video və ya audio yükləməsini ona Məxfilik ayarlarında təyin olunmuş faizdən çox baxdıqda və ya onu baxılmış kimi işarələdikdə zibil qutusuna köçürür. Buraya başqa saytlardan olan media da daxildir. Hələ oxudulursa, onun səhifəsindən çıxdıqda köçürülür. Pleylist yükləmələri, video hissələri və RSS epizodları qalır.
   External Software Settings:
     yt-dlp Source: OpenTubeX sisteminizdə quraşdırılmış yt-dlp-dən istifadə edə və ya istifadəçi məlumatları qovluğunda saxlanacaq öz yt-dlp nüsxəsini endirib idarə edə bilər.
     yt-dlp Channel: OpenTubeX-in endirib idarə edəcəyi yt-dlp buraxılış kanalını seçin. Əksər istifadəçilərə sabit kanal tövsiyə olunur.

@@ -1561,7 +1561,7 @@ Settings:
       On Unmetered Networks: Nematuojamuose tinkluose
       While Charging: Kraunant
     Remove Listened Episodes: Pašalinti epizodų atsisiuntimus po klausymo
-    Remove Watched Videos: Pašalinti vaizdo įrašų atsisiuntimus po peržiūros
+    Remove Watched Videos: Pašalinti atsisiuntimus po peržiūros
   Thumbnail Saving:
     Thumbnail Saving: Miniatiūros
     Enable: Įgalinti miniatiūrų išsaugojimą
@@ -3494,10 +3494,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Papildomi komandų eilutės argumentai, perduodami yt-dlp kiekvienam atsisiuntimui, pavyzdžiui, --cookies-from-browser firefox.
     Concurrent Downloads: Didžiausias vienu metu vykdomų yt-dlp užduočių skaičius.
     Bandwidth Limit: Apriboja bendrą eilės perdavimo spartą, paskirstant šį limitą vienu metu vykdomoms užduotims. Jei apribojimo nereikia, įveskite 0.
-    Remove Listened Episodes: Ištrina RSS ar tinklalaidės epizodo atsisiuntimą, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas epizodas ištrinamas, kai jį paliekate. Kiti atsisiuntimai lieka.
-    Remove Listened Episodes To Trash: Perkelia RSS ar tinklalaidės epizodo atsisiuntimą į šiukšlinę, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas epizodas perkeliamas, kai jį paliekate. Kiti atsisiuntimai lieka.
-    Remove Watched Videos: Ištrina vaizdo įrašo arba kitos svetainės takelio ar srauto atsisiuntimą, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas vaizdo įrašas ištrinamas, kai jį paliekate. Grojaraščių atsisiuntimai, vaizdo įrašų dalys ir RSS epizodai lieka.
-    Remove Watched Videos To Trash: Perkelia vaizdo įrašo arba kitos svetainės takelio ar srauto atsisiuntimą į šiukšlinę, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas vaizdo įrašas perkeliamas, kai jį paliekate. Grojaraščių atsisiuntimai, vaizdo įrašų dalys ir RSS epizodai lieka.
+    Remove Listened Episodes: Ištrina RSS ar tinklalaidės epizodo atsisiuntimą, kai išklausote daugiau nei privatumo nustatymuose nustatytą procentinę dalį arba pažymite jį kaip peržiūrėtą. Jei jis vis dar leidžiamas, ištrinamas, kai paliekate jo puslapį. Kiti atsisiuntimai lieka.
+    Remove Listened Episodes To Trash: Perkelia RSS ar tinklalaidės epizodo atsisiuntimą į šiukšlinę, kai išklausote daugiau nei privatumo nustatymuose nustatytą procentinę dalį arba pažymite jį kaip peržiūrėtą. Jei jis vis dar leidžiamas, perkeliamas, kai paliekate jo puslapį. Kiti atsisiuntimai lieka.
+    Remove Watched Videos: Ištrina vaizdo ar garso įrašo atsisiuntimą, kai peržiūrite daugiau nei privatumo nustatymuose nustatytą procentinę dalį arba pažymite jį kaip peržiūrėtą. Tai apima ir kitų svetainių mediją. Jei jis vis dar leidžiamas, ištrinamas, kai paliekate jo puslapį. Grojaraščių atsisiuntimai, vaizdo įrašų dalys ir RSS epizodai lieka.
+    Remove Watched Videos To Trash: Perkelia vaizdo ar garso įrašo atsisiuntimą į šiukšlinę, kai peržiūrite daugiau nei privatumo nustatymuose nustatytą procentinę dalį arba pažymite jį kaip peržiūrėtą. Tai apima ir kitų svetainių mediją. Jei jis vis dar leidžiamas, perkeliamas, kai paliekate jo puslapį. Grojaraščių atsisiuntimai, vaizdo įrašų dalys ir RSS epizodai lieka.
   External Software Settings:
     yt-dlp Source: OpenTubeX gali naudoti sistemoje įdiegtą yt-dlp arba atsisiųsti ir tvarkyti savo yt-dlp kopiją, saugomą naudotojo duomenų kataloge.
     yt-dlp Channel: Pasirinkite, kurį yt-dlp leidimų kanalą OpenTubeX atsisiųs ir tvarkys. Daugumai naudotojų rekomenduojamas stabilus kanalas.

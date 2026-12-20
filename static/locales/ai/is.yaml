@@ -1361,7 +1361,7 @@ Settings:
       On Unmetered Networks: Á ómældum netum
       While Charging: Meðan verið er að hlaða
     Remove Listened Episodes: Fjarlægja niðurhal þátta eftir hlustun
-    Remove Watched Videos: Fjarlægja niðurhal myndskeiða eftir áhorf
+    Remove Watched Videos: Fjarlægja niðurhöl eftir áhorf
   Thumbnail Saving:
     Thumbnail Saving: Smámyndir
     Enable: Virkja vistun smámynda
@@ -3083,10 +3083,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Viðbótarviðföng skipanalínu sem eru send til yt-dlp við hvert niðurhal, til dæmis --cookies-from-browser firefox.
     Concurrent Downloads: Hámarksfjöldi yt-dlp-verka sem mega keyra samtímis.
     Bandwidth Limit: Takmarkar samanlagðan flutningshraða biðraðarinnar með því að skipta þessum mörkum milli verka sem keyra samtímis. Sláðu inn 0 fyrir engin mörk.
-    Remove Listened Episodes: Eyðir niðurhali RSS- eða hlaðvarpsþáttar þegar hann telst skoðaður, þegar þú nærð áhorfsmörkunum eða merkir hann sem skoðaðan. Þáttur í spilun er eytt þegar þú yfirgefur hann. Önnur niðurhöl haldast.
-    Remove Listened Episodes To Trash: Færir niðurhal RSS- eða hlaðvarpsþáttar í ruslið þegar hann telst skoðaður, þegar þú nærð áhorfsmörkunum eða merkir hann sem skoðaðan. Þáttur í spilun er færður þegar þú yfirgefur hann. Önnur niðurhöl haldast.
-    Remove Watched Videos: Eyðir niðurhali myndskeiðs, eða lags eða streymis af öðrum vef, þegar það telst skoðað, þegar þú nærð áhorfsmörkunum eða merkir það sem skoðað. Myndskeiði í spilun er eytt þegar þú yfirgefur það. Niðurhöl spilunarlista, hlutar myndskeiða og RSS-þættir haldast.
-    Remove Watched Videos To Trash: Færir niðurhal myndskeiðs, eða lags eða streymis af öðrum vef, í ruslið þegar það telst skoðað, þegar þú nærð áhorfsmörkunum eða merkir það sem skoðað. Myndskeið í spilun er fært þegar þú yfirgefur það. Niðurhöl spilunarlista, hlutar myndskeiða og RSS-þættir haldast.
+    Remove Listened Episodes: Eyðir niðurhali RSS- eða hlaðvarpsþáttar þegar þú hefur hlustað á hann umfram hlutfallið sem stillt er í gagnaleyndarstillingum eða merkt hann sem skoðaðan. Ef hann er enn í spilun er niðurhalinu eytt þegar þú yfirgefur síðuna hans. Önnur niðurhöl haldast.
+    Remove Listened Episodes To Trash: Færir niðurhal RSS- eða hlaðvarpsþáttar í ruslið þegar þú hefur hlustað á hann umfram hlutfallið sem stillt er í gagnaleyndarstillingum eða merkt hann sem skoðaðan. Ef hann er enn í spilun er niðurhalið fært þegar þú yfirgefur síðuna hans. Önnur niðurhöl haldast.
+    Remove Watched Videos: Eyðir niðurhali myndskeiðs eða hljóðs þegar þú hefur horft á það umfram hlutfallið sem stillt er í gagnaleyndarstillingum eða merkt það sem skoðað. Þetta á einnig við um efni af öðrum vefjum. Ef það er enn í spilun er niðurhalinu eytt þegar þú yfirgefur síðuna þess. Niðurhöl spilunarlista, hlutar myndskeiða og RSS-þættir haldast.
+    Remove Watched Videos To Trash: Færir niðurhal myndskeiðs eða hljóðs í ruslið þegar þú hefur horft á það umfram hlutfallið sem stillt er í gagnaleyndarstillingum eða merkt það sem skoðað. Þetta á einnig við um efni af öðrum vefjum. Ef það er enn í spilun er niðurhalið fært þegar þú yfirgefur síðuna þess. Niðurhöl spilunarlista, hlutar myndskeiða og RSS-þættir haldast.
   External Software Settings:
     yt-dlp Source: OpenTubeX getur annaðhvort notað yt-dlp sem er uppsett á kerfinu eða sótt eigið eintak af yt-dlp, haldið því við og geymt það í notandagagnamöppunni.
     yt-dlp Channel: Veldu hvaða útgáfurás yt-dlp OpenTubeX notar við niðurhal og viðhald. Stöðug útgáfa hentar flestum notendum.

@@ -1303,7 +1303,7 @@ Settings:
       On Unmetered Networks: En redes sin medición
       While Charging: Mientras se carga
     Remove Listened Episodes: Quitar las descargas de episodios después de escucharlos
-    Remove Watched Videos: Quitar las descargas de vídeos después de verlos
+    Remove Watched Videos: Quitar las descargas después de verlas
   Thumbnail Saving:
     Thumbnail Saving: Miniaturas
     Enable: Activar guardado de miniaturas
@@ -3026,10 +3026,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Argumentos de línea de comandos adicionales que se pasan a yt-dlp en todas las descargas, por ejemplo, --cookies-from-browser firefox.
     Concurrent Downloads: Número máximo de tareas de yt-dlp que pueden ejecutarse a la vez.
     Bandwidth Limit: Limita la velocidad de transferencia combinada de la cola al dividir el límite entre las tareas simultáneas. Introduce 0 para no establecer ningún límite.
-    Remove Listened Episodes: Elimina la descarga de un episodio RSS o de pódcast cuando cuenta como visto, al alcanzar el umbral de visualización o al marcarlo como visto. Un episodio que se está reproduciendo se elimina cuando lo abandonas. Las demás descargas se conservan.
-    Remove Listened Episodes To Trash: Mueve a la papelera la descarga de un episodio RSS o de pódcast cuando cuenta como visto, al alcanzar el umbral de visualización o al marcarlo como visto. Un episodio que se está reproduciendo se mueve cuando lo abandonas. Las demás descargas se conservan.
-    Remove Watched Videos: Elimina la descarga de un vídeo, o de una pista o una emisión de otro sitio, cuando cuenta como visto, al alcanzar el umbral de visualización o al marcarlo como visto. Un vídeo que se está reproduciendo se elimina cuando lo abandonas. Las descargas de listas de reproducción, las partes de vídeos y los episodios RSS se conservan.
-    Remove Watched Videos To Trash: Mueve a la papelera la descarga de un vídeo, o de una pista o una emisión de otro sitio, cuando cuenta como visto, al alcanzar el umbral de visualización o al marcarlo como visto. Un vídeo que se está reproduciendo se mueve cuando lo abandonas. Las descargas de listas de reproducción, las partes de vídeos y los episodios RSS se conservan.
+    Remove Listened Episodes: Elimina la descarga de un episodio RSS o de pódcast en cuanto lo hayas escuchado más allá del porcentaje establecido en la configuración de Privacidad o lo hayas marcado como visto. Si todavía se está reproduciendo, se elimina cuando sales de su página. Las demás descargas se conservan.
+    Remove Listened Episodes To Trash: Mueve a la papelera la descarga de un episodio RSS o de pódcast en cuanto lo hayas escuchado más allá del porcentaje establecido en la configuración de Privacidad o lo hayas marcado como visto. Si todavía se está reproduciendo, se mueve cuando sales de su página. Las demás descargas se conservan.
+    Remove Watched Videos: Elimina una descarga de vídeo o audio en cuanto la hayas visto más allá del porcentaje establecido en la configuración de Privacidad o la hayas marcado como vista. Esto incluye contenido de otros sitios. Si todavía se está reproduciendo, se elimina cuando sales de su página. Las descargas de listas de reproducción, las partes de vídeos y los episodios RSS se conservan.
+    Remove Watched Videos To Trash: Mueve a la papelera una descarga de vídeo o audio en cuanto la hayas visto más allá del porcentaje establecido en la configuración de Privacidad o la hayas marcado como vista. Esto incluye contenido de otros sitios. Si todavía se está reproduciendo, se mueve cuando sales de su página. Las descargas de listas de reproducción, las partes de vídeos y los episodios RSS se conservan.
   External Software Settings:
     yt-dlp Source: OpenTubeX puede usar el yt-dlp instalado en el sistema o descargar y gestionar su propia copia, que se guarda en el directorio de datos del usuario.
     yt-dlp Channel: Selecciona el canal de versiones de yt-dlp que descargará y gestionará OpenTubeX. Se recomienda Stable para la mayoría de los usuarios.

@@ -899,7 +899,7 @@ Settings:
     Automatic Downloads Save Thumbnails: Zapisuj miniatury
     No Media Download: Nie pobieraj multimediów
     Remove Listened Episodes: Usuwaj pobrane odcinki po wysłuchaniu
-    Remove Watched Videos: Usuwaj pobrane filmy po obejrzeniu
+    Remove Watched Videos: Usuwaj pobrane pliki po obejrzeniu
   Thumbnail Saving:
     Thumbnail Saving: Miniatury
     Enable: Włącz zapisywanie miniatur
@@ -2259,10 +2259,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Dodatkowe argumenty wiersza poleceń przekazywane do yt-dlp przy każdym pobieraniu, na przykład --cookies-from-browser firefox.
     Concurrent Downloads: Maksymalna liczba zadań yt-dlp wykonywanych jednocześnie.
     Bandwidth Limit: Ogranicza łączną szybkość transferu kolejki, dzieląc limit między równoczesne zadania. Wpisz 0, aby wyłączyć limit.
-    Remove Listened Episodes: Usuwa pobrany odcinek RSS lub podcastu, gdy zostanie uznany za obejrzany, czyli po osiągnięciu progu obejrzenia lub oznaczeniu go jako obejrzany. Odtwarzany odcinek zostanie usunięty po jego opuszczeniu. Pozostałe pobrane pliki zostają.
-    Remove Listened Episodes To Trash: Przenosi pobrany odcinek RSS lub podcastu do kosza, gdy zostanie uznany za obejrzany, czyli po osiągnięciu progu obejrzenia lub oznaczeniu go jako obejrzany. Odtwarzany odcinek zostanie przeniesiony po jego opuszczeniu. Pozostałe pobrane pliki zostają.
-    Remove Watched Videos: Usuwa pobrany film albo utwór lub transmisję z innej witryny, gdy zostanie uznany za obejrzany, czyli po osiągnięciu progu obejrzenia lub oznaczeniu go jako obejrzany. Odtwarzany film zostanie usunięty po jego opuszczeniu. Pobrane playlisty, fragmenty filmów i odcinki RSS zostają.
-    Remove Watched Videos To Trash: Przenosi pobrany film albo utwór lub transmisję z innej witryny do kosza, gdy zostanie uznany za obejrzany, czyli po osiągnięciu progu obejrzenia lub oznaczeniu go jako obejrzany. Odtwarzany film zostanie przeniesiony po jego opuszczeniu. Pobrane playlisty, fragmenty filmów i odcinki RSS zostają.
+    Remove Listened Episodes: Usuwa pobrany odcinek RSS lub podcastu, gdy podczas słuchania przekroczysz próg procentowy ustawiony w ustawieniach prywatności lub oznaczysz go jako obejrzany. Jeśli nadal jest odtwarzany, zostanie usunięty po opuszczeniu jego strony. Pozostałe pobrane pliki zostają zachowane.
+    Remove Listened Episodes To Trash: Przenosi pobrany odcinek RSS lub podcastu do kosza, gdy podczas słuchania przekroczysz próg procentowy ustawiony w ustawieniach prywatności lub oznaczysz go jako obejrzany. Jeśli nadal jest odtwarzany, zostanie przeniesiony po opuszczeniu jego strony. Pozostałe pobrane pliki zostają zachowane.
+    Remove Watched Videos: Usuwa pobrany plik wideo lub audio, gdy podczas oglądania przekroczysz próg procentowy ustawiony w ustawieniach prywatności lub oznaczysz go jako obejrzany. Dotyczy to także multimediów z innych witryn. Jeśli nadal jest odtwarzany, zostanie usunięty po opuszczeniu jego strony. Pobrane playlisty, fragmenty filmów i odcinki RSS zostają zachowane.
+    Remove Watched Videos To Trash: Przenosi pobrany plik wideo lub audio do kosza, gdy podczas oglądania przekroczysz próg procentowy ustawiony w ustawieniach prywatności lub oznaczysz go jako obejrzany. Dotyczy to także multimediów z innych witryn. Jeśli nadal jest odtwarzany, zostanie przeniesiony po opuszczeniu jego strony. Pobrane playlisty, fragmenty filmów i odcinki RSS zostają zachowane.
   External Software Settings:
     Managed Tool Updates: Wybierz, czy zarządzane narzędzia mają aktualizować się automatycznie, pytać przed aktualizacją czy korzystać tylko z przycisków aktualizacji ręcznej. Brakujące narzędzia nadal będą pobierane, gdy okażą się potrzebne.
     Cookie Source: Wybierz, czy yt-dlp ma odczytywać plik ciasteczek w formacie Netscape, czy ciasteczka z zainstalowanej przeglądarki na potrzeby uwierzytelnionego odtwarzania.

@@ -1359,7 +1359,7 @@ Settings:
       On Unmetered Networks: 非計量付費網路
       While Charging: 充電時
     Remove Listened Episodes: 收聽後移除單集下載
-    Remove Watched Videos: 觀看後移除影片下載
+    Remove Watched Videos: 觀看後移除下載
   Thumbnail Saving:
     Thumbnail Saving: 縮圖
     Enable: 啟用縮圖儲存
@@ -3070,10 +3070,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: 每次下載時傳遞給 yt-dlp 的額外命令列引數，例如 --cookies-from-browser firefox。
     Concurrent Downloads: 可同時執行的 yt-dlp 工作數量上限。
     Bandwidth Limit: 將此上限分配給同時執行的工作，以限制佇列的總傳輸速率。輸入 0 表示不設限。
-    Remove Listened Episodes: 當 RSS 或 Podcast 單集算作已觀看時（達到已觀看門檻或將其標示為已觀看），刪除其下載。正在播放的單集會在你離開後刪除。其他下載會保留。
-    Remove Listened Episodes To Trash: 當 RSS 或 Podcast 單集算作已觀看時（達到已觀看門檻或將其標示為已觀看），將其下載移到垃圾桶。正在播放的單集會在你離開後移動。其他下載會保留。
-    Remove Watched Videos: 當影片或來自其他網站的曲目或串流算作已觀看時（達到已觀看門檻或將其標示為已觀看），刪除其下載。正在播放的影片會在你離開後刪除。播放清單下載、影片片段和 RSS 單集會保留。
-    Remove Watched Videos To Trash: 當影片或來自其他網站的曲目或串流算作已觀看時（達到已觀看門檻或將其標示為已觀看），將其下載移到垃圾桶。正在播放的影片會在你離開後移動。播放清單下載、影片片段和 RSS 單集會保留。
+    Remove Listened Episodes: 當你收聽 RSS 或 Podcast 單集超過隱私設定中設定的百分比，或將其標示為已觀看後，刪除其下載。如果仍在播放，會在你離開其頁面時刪除。其他下載會保留。
+    Remove Listened Episodes To Trash: 當你收聽 RSS 或 Podcast 單集超過隱私設定中設定的百分比，或將其標示為已觀看後，將其下載移到垃圾桶。如果仍在播放，會在你離開其頁面時移動。其他下載會保留。
+    Remove Watched Videos: 當你觀看影片或音訊下載超過隱私設定中設定的百分比，或將其標示為已觀看後，刪除該下載。這也包括來自其他網站的媒體。如果仍在播放，會在你離開其頁面時刪除。播放清單下載、影片片段和 RSS 單集會保留。
+    Remove Watched Videos To Trash: 當你觀看影片或音訊下載超過隱私設定中設定的百分比，或將其標示為已觀看後，將該下載移到垃圾桶。這也包括來自其他網站的媒體。如果仍在播放，會在你離開其頁面時移動。播放清單下載、影片片段和 RSS 單集會保留。
   External Software Settings:
     yt-dlp Source: OpenTubeX 可使用系統中安裝的 yt-dlp，也可下載並管理自己的 yt-dlp 副本。該副本會儲存在使用者資料目錄中。
     yt-dlp Channel: 選擇 OpenTubeX 要下載及管理的 yt-dlp 發行頻道。建議大多數使用者選用 Stable。

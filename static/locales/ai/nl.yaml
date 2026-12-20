@@ -1374,7 +1374,7 @@ Settings:
       On Unmetered Networks: Op netwerken zonder datalimiet
       While Charging: Tijdens opladen
     Remove Listened Episodes: Afleveringsdownloads na het luisteren verwijderen
-    Remove Watched Videos: Videodownloads na het kijken verwijderen
+    Remove Watched Videos: Downloads na het kijken verwijderen
   Thumbnail Saving:
     Thumbnail Saving: Miniaturen
     Enable: Miniaturen opslaan inschakelen
@@ -3135,10 +3135,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Aanvullende opdrachtregelargumenten die bij elke download aan yt-dlp worden doorgegeven, bijvoorbeeld --cookies-from-browser firefox.
     Concurrent Downloads: Het maximale aantal yt-dlp-taken dat tegelijk mag worden uitgevoerd.
     Bandwidth Limit: Beperkt de totale overdrachtssnelheid van de wachtrij door deze limiet over gelijktijdige taken te verdelen. Voer 0 in voor geen limiet.
-    Remove Listened Episodes: Verwijdert de download van een RSS- of podcastaflevering zodra die als bekeken telt, wanneer je de drempel voor bekeken bereikt of hem als bekeken markeert. Een aflevering die wordt afgespeeld, wordt verwijderd zodra je hem verlaat. Andere downloads blijven.
-    Remove Listened Episodes To Trash: Verplaatst de download van een RSS- of podcastaflevering naar de prullenbak zodra die als bekeken telt, wanneer je de drempel voor bekeken bereikt of hem als bekeken markeert. Een aflevering die wordt afgespeeld, wordt verplaatst zodra je hem verlaat. Andere downloads blijven.
-    Remove Watched Videos: Verwijdert de download van een video, of van een nummer of stream van een andere site, zodra die als bekeken telt, wanneer je de drempel voor bekeken bereikt of hem als bekeken markeert. Een video die wordt afgespeeld, wordt verwijderd zodra je hem verlaat. Downloads van afspeellijsten, delen van video's en RSS-afleveringen blijven.
-    Remove Watched Videos To Trash: Verplaatst de download van een video, of van een nummer of stream van een andere site, naar de prullenbak zodra die als bekeken telt, wanneer je de drempel voor bekeken bereikt of hem als bekeken markeert. Een video die wordt afgespeeld, wordt verplaatst zodra je hem verlaat. Downloads van afspeellijsten, delen van video's en RSS-afleveringen blijven.
+    Remove Listened Episodes: Verwijdert de download van een RSS- of podcastaflevering zodra je verder hebt geluisterd dan het percentage dat in de privacyinstellingen is ingesteld, of hem als bekeken hebt gemarkeerd. Als hij nog wordt afgespeeld, wordt hij verwijderd zodra je de pagina verlaat. Andere downloads blijven.
+    Remove Listened Episodes To Trash: Verplaatst de download van een RSS- of podcastaflevering naar de prullenbak zodra je verder hebt geluisterd dan het percentage dat in de privacyinstellingen is ingesteld, of hem als bekeken hebt gemarkeerd. Als hij nog wordt afgespeeld, wordt hij verplaatst zodra je de pagina verlaat. Andere downloads blijven.
+    Remove Watched Videos: Verwijdert een video- of audiodownload zodra je verder hebt gekeken dan het percentage dat in de privacyinstellingen is ingesteld, of hem als bekeken hebt gemarkeerd. Dit geldt ook voor media van andere sites. Als hij nog wordt afgespeeld, wordt hij verwijderd zodra je de pagina verlaat. Downloads van afspeellijsten, delen van video's en RSS-afleveringen blijven.
+    Remove Watched Videos To Trash: Verplaatst een video- of audiodownload naar de prullenbak zodra je verder hebt gekeken dan het percentage dat in de privacyinstellingen is ingesteld, of hem als bekeken hebt gemarkeerd. Dit geldt ook voor media van andere sites. Als hij nog wordt afgespeeld, wordt hij verplaatst zodra je de pagina verlaat. Downloads van afspeellijsten, delen van video's en RSS-afleveringen blijven.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan de yt-dlp-installatie op je systeem gebruiken of een eigen exemplaar van yt-dlp downloaden en beheren. Dit exemplaar wordt in de map met gebruikersgegevens bewaard.
     yt-dlp Channel: Selecteer welk releasekanaal van yt-dlp OpenTubeX downloadt en beheert. Stable wordt voor de meeste gebruikers aanbevolen.

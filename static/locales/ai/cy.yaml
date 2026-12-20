@@ -1362,7 +1362,7 @@ Settings:
       On Unmetered Networks: Ar rwydweithiau heb fesurydd
       While Charging: Wrth wefru
     Remove Listened Episodes: Tynnu llwythiadau penodau ar ôl gwrando
-    Remove Watched Videos: Tynnu llwythiadau fideos ar ôl gwylio
+    Remove Watched Videos: Tynnu llwythiadau ar ôl gwylio
   Thumbnail Saving:
     Thumbnail Saving: Mân-luniau
     Enable: Galluogi Cadw Mân-luniau
@@ -3105,10 +3105,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Ymresymiadau llinell orchymyn ychwanegol a drosglwyddir i yt-dlp ar gyfer pob lawrlwythiad, er enghraifft --cookies-from-browser firefox.
     Concurrent Downloads: Uchafswm nifer y tasgau yt-dlp a all redeg ar unwaith.
     Bandwidth Limit: Mae'n cyfyngu cyfradd drosglwyddo gyfun y ciw drwy rannu'r terfyn hwn rhwng tasgau cydamserol. Rhowch 0 am ddim terfyn.
-    Remove Listened Episodes: Yn dileu llwythiad pennod RSS neu bodlediad unwaith y mae'n cyfrif fel wedi'i gwylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei marcio fel wedi'i gwylio. Mae pennod sy'n chwarae yn cael ei dileu pan fyddwch yn ei gadael. Mae llwythiadau eraill yn aros.
-    Remove Listened Episodes To Trash: Yn symud llwythiad pennod RSS neu bodlediad i'r bin sbwriel unwaith y mae'n cyfrif fel wedi'i gwylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei marcio fel wedi'i gwylio. Mae pennod sy'n chwarae yn cael ei symud pan fyddwch yn ei gadael. Mae llwythiadau eraill yn aros.
-    Remove Watched Videos: Yn dileu llwythiad fideo, neu drac neu ffrwd o wefan arall, unwaith y mae'n cyfrif fel wedi'i wylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei farcio fel wedi'i wylio. Mae fideo sy'n chwarae yn cael ei ddileu pan fyddwch yn ei adael. Mae llwythiadau rhestrau chwarae, rhannau o fideos a phenodau RSS yn aros.
-    Remove Watched Videos To Trash: Yn symud llwythiad fideo, neu drac neu ffrwd o wefan arall, i'r bin sbwriel unwaith y mae'n cyfrif fel wedi'i wylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei farcio fel wedi'i wylio. Mae fideo sy'n chwarae yn cael ei symud pan fyddwch yn ei adael. Mae llwythiadau rhestrau chwarae, rhannau o fideos a phenodau RSS yn aros.
+    Remove Listened Episodes: Yn dileu llwythiad pennod RSS neu bodlediad unwaith y byddwch wedi gwrando y tu hwnt i'r ganran a osodwyd yng ngosodiadau Preifatrwydd neu wedi'i marcio fel wedi'i gwylio. Os yw'n dal i chwarae, caiff ei dileu pan fyddwch yn gadael ei thudalen. Mae llwythiadau eraill yn aros.
+    Remove Listened Episodes To Trash: Yn symud llwythiad pennod RSS neu bodlediad i'r bin sbwriel unwaith y byddwch wedi gwrando y tu hwnt i'r ganran a osodwyd yng ngosodiadau Preifatrwydd neu wedi'i marcio fel wedi'i gwylio. Os yw'n dal i chwarae, caiff ei symud pan fyddwch yn gadael ei thudalen. Mae llwythiadau eraill yn aros.
+    Remove Watched Videos: Yn dileu llwythiad fideo neu sain unwaith y byddwch wedi'i wylio y tu hwnt i'r ganran a osodwyd yng ngosodiadau Preifatrwydd neu wedi'i farcio fel wedi'i wylio. Mae hyn yn cynnwys cyfryngau o wefannau eraill. Os yw'n dal i chwarae, caiff ei ddileu pan fyddwch yn gadael ei dudalen. Mae llwythiadau rhestrau chwarae, rhannau o fideos a phenodau RSS yn aros.
+    Remove Watched Videos To Trash: Yn symud llwythiad fideo neu sain i'r bin sbwriel unwaith y byddwch wedi'i wylio y tu hwnt i'r ganran a osodwyd yng ngosodiadau Preifatrwydd neu wedi'i farcio fel wedi'i wylio. Mae hyn yn cynnwys cyfryngau o wefannau eraill. Os yw'n dal i chwarae, caiff ei symud pan fyddwch yn gadael ei dudalen. Mae llwythiadau rhestrau chwarae, rhannau o fideos a phenodau RSS yn aros.
   External Software Settings:
     yt-dlp Source: Gall OpenTubeX ddefnyddio'r yt-dlp sydd wedi'i osod ar eich system neu lawrlwytho a rheoli ei gopi ei hun o yt-dlp, a gaiff ei storio yng nghyfeiriadur data'r defnyddiwr.
     yt-dlp Channel: Dewiswch pa sianel ryddhau yt-dlp y mae OpenTubeX yn ei lawrlwytho a'i rheoli. Argymhellir Sefydlog ar gyfer y rhan fwyaf o ddefnyddwyr.

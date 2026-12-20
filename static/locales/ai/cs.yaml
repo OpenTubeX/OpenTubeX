@@ -1359,7 +1359,7 @@ Settings:
       On Unmetered Networks: V neměřených sítích
       While Charging: Během nabíjení
     Remove Listened Episodes: Odebrat stažené epizody po poslechu
-    Remove Watched Videos: Odebrat stažená videa po zhlédnutí
+    Remove Watched Videos: Odebrat stažené soubory po zhlédnutí
   Thumbnail Saving:
     Thumbnail Saving: Miniatury
     Enable: Povolit ukládání miniatur
@@ -3067,10 +3067,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Další argumenty příkazového řádku předávané nástroji yt-dlp při každém stahování, například --cookies-from-browser firefox.
     Concurrent Downloads: Maximální počet úloh yt-dlp, které mohou běžet současně.
     Bandwidth Limit: Omezí celkovou přenosovou rychlost fronty rozdělením limitu mezi souběžné úlohy. Hodnota 0 znamená bez omezení.
-    Remove Listened Episodes: Smaže stažení epizody RSS nebo podcastu, jakmile se počítá jako zhlédnutá, tedy když dosáhnete prahu zhlédnutí nebo ji označíte jako zhlédnutou. Přehrávaná epizoda se smaže, jakmile ji opustíte. Ostatní stažení zůstanou.
-    Remove Listened Episodes To Trash: Přesune stažení epizody RSS nebo podcastu do koše, jakmile se počítá jako zhlédnutá, tedy když dosáhnete prahu zhlédnutí nebo ji označíte jako zhlédnutou. Přehrávaná epizoda se přesune, jakmile ji opustíte. Ostatní stažení zůstanou.
-    Remove Watched Videos: Smaže stažení videa nebo skladby či streamu z jiného webu, jakmile se počítá jako zhlédnuté, tedy když dosáhnete prahu zhlédnutí nebo ho označíte jako zhlédnuté. Přehrávané video se smaže, jakmile ho opustíte. Stažené playlisty, části videí a epizody RSS zůstanou.
-    Remove Watched Videos To Trash: Přesune stažení videa nebo skladby či streamu z jiného webu do koše, jakmile se počítá jako zhlédnuté, tedy když dosáhnete prahu zhlédnutí nebo ho označíte jako zhlédnuté. Přehrávané video se přesune, jakmile ho opustíte. Stažené playlisty, části videí a epizody RSS zůstanou.
+    Remove Listened Episodes: Smaže stažení epizody RSS nebo podcastu, jakmile z ní poslechnete víc, než je procento určené v nastavení soukromí, nebo ji označíte jako zhlédnutou. Pokud se stále přehrává, smaže se, až opustíte její stránku. Ostatní stažení zůstanou.
+    Remove Listened Episodes To Trash: Přesune stažení epizody RSS nebo podcastu do koše, jakmile z ní poslechnete víc, než je procento určené v nastavení soukromí, nebo ji označíte jako zhlédnutou. Pokud se stále přehrává, přesune se, až opustíte její stránku. Ostatní stažení zůstanou.
+    Remove Watched Videos: Smaže stažené video nebo audio, jakmile z něj zhlédnete víc, než je procento určené v nastavení soukromí, nebo ho označíte jako zhlédnuté. Týká se to i médií z jiných webů. Pokud se stále přehrává, smaže se, až opustíte jeho stránku. Stažené playlisty, části videí a epizody RSS zůstanou.
+    Remove Watched Videos To Trash: Přesune stažené video nebo audio do koše, jakmile z něj zhlédnete víc, než je procento určené v nastavení soukromí, nebo ho označíte jako zhlédnuté. Týká se to i médií z jiných webů. Pokud se stále přehrává, přesune se, až opustíte jeho stránku. Stažené playlisty, části videí a epizody RSS zůstanou.
   External Software Settings:
     yt-dlp Source: OpenTubeX může použít nástroj yt-dlp nainstalovaný v systému nebo stáhnout a spravovat vlastní kopii uloženou ve složce uživatelských dat.
     yt-dlp Channel: Vyberte kanál vydání yt-dlp, který má OpenTubeX stahovat a spravovat. Pro většinu uživatelů se doporučuje stabilní kanál.

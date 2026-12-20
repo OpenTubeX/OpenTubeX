@@ -1359,7 +1359,7 @@ Settings:
       On Unmetered Networks: Sınırsız ağlarda
       While Charging: Şarj olurken
     Remove Listened Episodes: Dinledikten sonra bölüm indirmelerini kaldır
-    Remove Watched Videos: İzledikten sonra video indirmelerini kaldır
+    Remove Watched Videos: İzledikten sonra indirmeleri kaldır
   Thumbnail Saving:
     Thumbnail Saving: Küçük Resimler
     Enable: Küçük Resim Kaydetmeyi Etkinleştir
@@ -3067,10 +3067,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Her indirmede yt-dlp'ye iletilen ek komut satırı argümanları, örneğin --cookies-from-browser firefox.
     Concurrent Downloads: Aynı anda çalışabilecek en fazla yt-dlp işi sayısı.
     Bandwidth Limit: Bu sınırı eş zamanlı işler arasında bölerek kuyruğun toplam aktarım hızını sınırlar. Sınır koymamak için 0 girin.
-    Remove Listened Episodes: Bir RSS veya podcast bölümünün indirmesini, izlendi sayıldığında, yani izlenme eşiğine ulaştığınızda veya izlendi olarak işaretlediğinizde siler. Oynatılan bir bölüm, ondan ayrıldığınızda silinir. Diğer indirmeler kalır.
-    Remove Listened Episodes To Trash: Bir RSS veya podcast bölümünün indirmesini, izlendi sayıldığında, yani izlenme eşiğine ulaştığınızda veya izlendi olarak işaretlediğinizde çöp kutusuna taşır. Oynatılan bir bölüm, ondan ayrıldığınızda taşınır. Diğer indirmeler kalır.
-    Remove Watched Videos: Bir videonun ya da başka bir siteden bir parçanın veya yayının indirmesini, izlendi sayıldığında, yani izlenme eşiğine ulaştığınızda veya izlendi olarak işaretlediğinizde siler. Oynatılan bir video, ondan ayrıldığınızda silinir. Oynatma listesi indirmeleri, video kesitleri ve RSS bölümleri kalır.
-    Remove Watched Videos To Trash: Bir videonun ya da başka bir siteden bir parçanın veya yayının indirmesini, izlendi sayıldığında, yani izlenme eşiğine ulaştığınızda veya izlendi olarak işaretlediğinizde çöp kutusuna taşır. Oynatılan bir video, ondan ayrıldığınızda taşınır. Oynatma listesi indirmeleri, video kesitleri ve RSS bölümleri kalır.
+    Remove Listened Episodes: Bir RSS veya podcast bölümünün indirmesini, Gizlilik ayarlarında belirlenen yüzdeyi geçecek kadar dinlediğinizde veya izlendi olarak işaretlediğinizde siler. Hâlâ oynatılıyorsa, sayfasından ayrıldığınızda silinir. Diğer indirmeler korunur.
+    Remove Listened Episodes To Trash: Bir RSS veya podcast bölümünün indirmesini, Gizlilik ayarlarında belirlenen yüzdeyi geçecek kadar dinlediğinizde veya izlendi olarak işaretlediğinizde çöp kutusuna taşır. Hâlâ oynatılıyorsa, sayfasından ayrıldığınızda taşınır. Diğer indirmeler korunur.
+    Remove Watched Videos: Bir video veya ses indirmesini, Gizlilik ayarlarında belirlenen yüzdeyi geçecek kadar izlediğinizde veya izlendi olarak işaretlediğinizde siler. Buna diğer sitelerden gelen medya da dahildir. Hâlâ oynatılıyorsa, sayfasından ayrıldığınızda silinir. Oynatma listesi indirmeleri, video kesitleri ve RSS bölümleri korunur.
+    Remove Watched Videos To Trash: Bir video veya ses indirmesini, Gizlilik ayarlarında belirlenen yüzdeyi geçecek kadar izlediğinizde veya izlendi olarak işaretlediğinizde çöp kutusuna taşır. Buna diğer sitelerden gelen medya da dahildir. Hâlâ oynatılıyorsa, sayfasından ayrıldığınızda taşınır. Oynatma listesi indirmeleri, video kesitleri ve RSS bölümleri korunur.
   External Software Settings:
     yt-dlp Source: OpenTubeX sisteminizde yüklü yt-dlp'yi kullanabilir veya kullanıcı verileri dizininde saklanan kendi yt-dlp kopyasını indirip yönetebilir.
     yt-dlp Channel: OpenTubeX'in indirip yöneteceği yt-dlp yayın kanalını seçin. Çoğu kullanıcı için Kararlı önerilir.

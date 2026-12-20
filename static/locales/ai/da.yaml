@@ -1383,7 +1383,7 @@ Settings:
       On Unmetered Networks: På netværk uden datamåling
       While Charging: Under opladning
     Remove Listened Episodes: Fjern episodedownloads efter lytning
-    Remove Watched Videos: Fjern videodownloads efter visning
+    Remove Watched Videos: Fjern downloads efter visning
   Thumbnail Saving:
     Thumbnail Saving: Miniaturebilleder
     Enable: Aktivér lagring af miniaturebilleder
@@ -3156,10 +3156,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Yderligere kommandolinjeargumenter, der sendes til yt-dlp ved hver download, f.eks. --cookies-from-browser firefox.
     Concurrent Downloads: Det højeste antal yt-dlp-job, der må køre samtidig.
     Bandwidth Limit: Begrænser køens samlede overførselshastighed ved at fordele grænsen mellem samtidige job. Angiv 0 for ingen grænse.
-    Remove Listened Episodes: Sletter downloadet af en RSS- eller podcastepisode, når den tæller som set, når du når grænsen for set eller markerer den som set. En episode, der afspilles, slettes, når du forlader den. Andre downloads bevares.
-    Remove Listened Episodes To Trash: Flytter downloadet af en RSS- eller podcastepisode til papirkurven, når den tæller som set, når du når grænsen for set eller markerer den som set. En episode, der afspilles, flyttes, når du forlader den. Andre downloads bevares.
-    Remove Watched Videos: Sletter downloadet af en video eller af et nummer eller en stream fra et andet websted, når den tæller som set, når du når grænsen for set eller markerer den som set. En video, der afspilles, slettes, når du forlader den. Downloads af playlister, dele af videoer og RSS-episoder bevares.
-    Remove Watched Videos To Trash: Flytter downloadet af en video eller af et nummer eller en stream fra et andet websted til papirkurven, når den tæller som set, når du når grænsen for set eller markerer den som set. En video, der afspilles, flyttes, når du forlader den. Downloads af playlister, dele af videoer og RSS-episoder bevares.
+    Remove Listened Episodes: Sletter downloadet af en RSS- eller podcastepisode, når du har lyttet forbi den procentdel, der er angivet i indstillingerne for Privatliv, eller markerer den som set. Hvis den stadig afspilles, slettes den, når du forlader dens side. Andre downloads bevares.
+    Remove Listened Episodes To Trash: Flytter downloadet af en RSS- eller podcastepisode til papirkurven, når du har lyttet forbi den procentdel, der er angivet i indstillingerne for Privatliv, eller markerer den som set. Hvis den stadig afspilles, flyttes den, når du forlader dens side. Andre downloads bevares.
+    Remove Watched Videos: Sletter et video- eller lyddownload, når du har set det forbi den procentdel, der er angivet i indstillingerne for Privatliv, eller markerer det som set. Det gælder også medier fra andre websteder. Hvis det stadig afspilles, slettes det, når du forlader dets side. Downloads af playlister, dele af videoer og RSS-episoder bevares.
+    Remove Watched Videos To Trash: Flytter et video- eller lyddownload til papirkurven, når du har set det forbi den procentdel, der er angivet i indstillingerne for Privatliv, eller markerer det som set. Det gælder også medier fra andre websteder. Hvis det stadig afspilles, flyttes det, når du forlader dets side. Downloads af playlister, dele af videoer og RSS-episoder bevares.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan enten bruge den yt-dlp-version, der er installeret på dit system, eller downloade og administrere sin egen kopi, som gemmes i mappen med brugerdata.
     yt-dlp Channel: Vælg, hvilken udgivelseskanal for yt-dlp OpenTubeX skal downloade og administrere. Stable anbefales til de fleste brugere.

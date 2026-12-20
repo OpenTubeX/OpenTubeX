@@ -2224,7 +2224,7 @@ Settings:
     Concurrent Downloads: Parallele Downloads
     Bandwidth Limit: Bandbreitenlimit (KiB/s)
     Remove Listened Episodes: Folgen-Downloads nach dem Anhören entfernen
-    Remove Watched Videos: Video-Downloads nach dem Ansehen entfernen
+    Remove Watched Videos: Downloads nach dem Ansehen entfernen
     Templates Hint: Benutzerdefinierte Download-Vorlagen können im Download-Dialog erstellt und verwaltet werden, der sich unterhalb des Video-Players befindet.
     External Software Hint: yt-dlp und FFmpeg werden in den Einstellungen für externe Software konfiguriert.
     Enable Downloads: Downloads aktivieren
@@ -3922,10 +3922,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Zusätzliche Befehlszeilenargumente, die bei jedem Download an yt-dlp übergeben werden, zum Beispiel --cookies-from-browser firefox.
     Concurrent Downloads: Die maximale Anzahl von yt-dlp-Downloads, die gleichzeitig ausgeführt werden dürfen.
     Bandwidth Limit: Begrenzt die gesamte Übertragungsrate der Warteschlange, indem das Limit auf parallele Downloads verteilt wird. Gib 0 für kein Limit ein.
-    Remove Listened Episodes: Löscht den Download einer Folge eines RSS-Feeds oder Podcasts, sobald sie als angesehen gilt, weil du die Schwelle dafür erreichst oder sie als angesehen markierst. Eine Folge, die gerade läuft, wird gelöscht, sobald du sie verlässt. Andere Downloads bleiben erhalten.
-    Remove Listened Episodes To Trash: Verschiebt den Download einer Folge eines RSS-Feeds oder Podcasts in den Papierkorb, sobald sie als angesehen gilt, weil du die Schwelle dafür erreichst oder sie als angesehen markierst. Eine Folge, die gerade läuft, wird verschoben, sobald du sie verlässt. Andere Downloads bleiben erhalten.
-    Remove Watched Videos: Löscht den Download eines Videos, auch eines Titels oder Streams einer anderen Website, sobald es als angesehen gilt, weil du die Schwelle dafür erreichst oder es als angesehen markierst. Ein Video, das gerade läuft, wird gelöscht, sobald du es verlässt. Playlist-Downloads, Teile von Videos und RSS-Folgen bleiben erhalten.
-    Remove Watched Videos To Trash: Verschiebt den Download eines Videos, auch eines Titels oder Streams einer anderen Website, in den Papierkorb, sobald es als angesehen gilt, weil du die Schwelle dafür erreichst oder es als angesehen markierst. Ein Video, das gerade läuft, wird verschoben, sobald du es verlässt. Playlist-Downloads, Teile von Videos und RSS-Folgen bleiben erhalten.
+    Remove Listened Episodes: Löscht den Download einer Folge eines RSS-Feeds oder Podcasts, sobald du sie über den in den Datenschutzeinstellungen festgelegten Prozentsatz hinaus angehört oder als angesehen markiert hast. Läuft sie noch, wird sie gelöscht, sobald du ihre Seite verlässt. Andere Downloads bleiben erhalten.
+    Remove Listened Episodes To Trash: Verschiebt den Download einer Folge eines RSS-Feeds oder Podcasts in den Papierkorb, sobald du sie über den in den Datenschutzeinstellungen festgelegten Prozentsatz hinaus angehört oder als angesehen markiert hast. Läuft sie noch, wird sie verschoben, sobald du ihre Seite verlässt. Andere Downloads bleiben erhalten.
+    Remove Watched Videos: Löscht einen Video- oder Audio-Download, sobald du ihn über den in den Datenschutzeinstellungen festgelegten Prozentsatz hinaus angesehen oder als angesehen markiert hast. Das gilt auch für Medien anderer Websites. Läuft er noch, wird er gelöscht, sobald du seine Seite verlässt. Playlist-Downloads, Teile von Videos und RSS-Folgen bleiben erhalten.
+    Remove Watched Videos To Trash: Verschiebt einen Video- oder Audio-Download in den Papierkorb, sobald du ihn über den in den Datenschutzeinstellungen festgelegten Prozentsatz hinaus angesehen oder als angesehen markiert hast. Das gilt auch für Medien anderer Websites. Läuft er noch, wird er verschoben, sobald du seine Seite verlässt. Playlist-Downloads, Teile von Videos und RSS-Folgen bleiben erhalten.
   External Software Settings:
     yt-dlp Source: OpenTubeX kann entweder das auf deinem System installierte yt-dlp verwenden oder eine eigene Kopie von yt-dlp herunterladen und verwalten, die im Benutzerdatenverzeichnis gespeichert wird.
     yt-dlp Channel: Wähle aus, welchen yt-dlp-Veröffentlichungskanal OpenTubeX herunterlädt und verwaltet. Für die meisten Benutzer wird „Stable“ empfohlen.
