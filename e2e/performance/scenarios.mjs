@@ -111,6 +111,9 @@ async function measureSubscribedChannelsNavigation(page) {
 }
 
 async function measureChannelSearch(page) {
+  // The library header shows its search field once its button opens it.
+  await page.locator('.tabContent[aria-hidden="false"]').getByRole('button', { name: 'Search Channels' }).click()
+  await expect(page.locator('.tabContent[aria-hidden="false"] input.ft-input')).toBeVisible()
   const result = await measureRendererAction(page, 'search')
 
   await expect(page.locator('.channel', { hasText: 'Channel 932' })).toBeVisible()
