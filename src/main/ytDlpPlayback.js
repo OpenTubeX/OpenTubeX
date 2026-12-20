@@ -1,5 +1,5 @@
 import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../historyRepair'
-import { YT_DLP_UTF8_OUTPUT_ARGUMENTS, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
+import { YT_DLP_UTF8_OUTPUT_ARGUMENTS, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, ytDlpImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackFormat, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapExternalPlaybackMetadata, getExternalStreamRequests, toReusableStreamRequests } from '../ytDlpMetadata'
 import { completeYtDlpCreator, getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from './ytDlpCreatorAvatar'
 import { execFile } from 'node:child_process'
@@ -331,7 +331,7 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
     args.push('--live-from-start')
   }
 
-  args.push(...playbackImpersonationArguments(mediaUrl))
+  args.push(...ytDlpImpersonationArguments(mediaUrl))
 
   // The clients go here, so that a rate-limited extraction can be repeated with others
   const clientArgumentsIndex = args.length

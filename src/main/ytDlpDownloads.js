@@ -3,7 +3,7 @@ import {
   SUBTITLE_FORMATS, MAX_LOCAL_PLAYLIST_VIDEOS, isDeniedCustomArgument, splitArguments, isYtDlpMediaUrl,
   isSafeDownloadFilenameTemplate, DOT_FIELD_PATTERN, playlistDownloadPartLimit, splitDownloadArguments,
   expectedDownloadDuration, YT_DLP_UTF8_OUTPUT_ARGUMENTS, PROCESSING_PREFIX,
-  parseYtDlpPrintedField
+  parseYtDlpPrintedField, ytDlpImpersonationArguments
 } from '../ytDlpArguments'
 import { execFile, spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
@@ -910,6 +910,8 @@ async function startYtDlpDownload(
   const commandArgs = builtArgs.map(arg => arg === `video:${LIVE_PREFIX}%(is_live)s\t%(duration|)s`
     ? `video:${LIVE_LINE_PREFIX}%(is_live)s\t%(duration|)s`
     : arg)
+  // Before the custom arguments, which can pick another browser
+  if (isExternalMedia) args.push(...ytDlpImpersonationArguments(payload.externalUrl))
   // Custom arguments follow the destination, so an option missing its value
   // cannot take `--paths` as its value. Each process appends its own URLs.
   args.push('--paths', downloadFolder, ...splitDownloadArguments(payload, commandArgs, 1).shared)

@@ -2592,15 +2592,17 @@ test('opens a pasted external media URL with trailing whitespace', async ({ page
   expect(new URLSearchParams(hash.slice(hash.indexOf('?') + 1)).get('url')).toBe(mediaUrl)
 })
 
-test('impersonates Chrome when extracting Rumble playback', async ({ app, page }) => {
+test('impersonates Chrome when extracting and downloading Rumble videos', async ({ app, page }) => {
   test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
 
   const executable = path.join(app.userDataDir, 'rumble-yt-dlp.sh')
+  const argumentsFile = path.join(app.userDataDir, 'rumble-download-arguments.txt')
   const mediaUrl = 'https://rumble.com/v123456-example.html'
   const response = JSON.stringify({ title: 'Rumble video', formats: [] })
   await writeFile(executable, [
     '#!/bin/sh',
     'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
+    `case " $* " in *' --paths '*) printf '%s\\n' "$@" > '${argumentsFile}' ;; esac`,
     'case " $* " in',
     `  *' --impersonate chrome '*) printf '%s\\n' '${response}' ;;`,
     '  *) printf "%s\\n" "ERROR: [Rumble] Unable to download webpage: HTTP Error 403: Forbidden" >&2; exit 1 ;;',
@@ -2615,6 +2617,16 @@ test('impersonates Chrome when extracting Rumble playback', async ({ app, page }
 
   const info = await page.evaluate(url => window.ftElectron.ytDlpGetPlaybackInfo(url), mediaUrl)
   expect(info).toMatchObject({ title: 'Rumble video' })
+
+  await page.evaluate(async () => {
+    await window.$store.dispatch('updateEnableDownloads', true)
+    await window.$store.dispatch('updateYtDlpFfmpegSource', 'system')
+  })
+  await expect.poll(() => page.evaluate(url => window.ftElectron.ytDlpDownload({ externalUrl: url, title: 'Rumble video', mode: 'video' }), mediaUrl))
+    .not.toBeNull()
+  await expect.poll(async () => (await readFile(argumentsFile, 'utf8').catch(() => '')).includes(mediaUrl)).toBe(true)
+  const args = (await readFile(argumentsFile, 'utf8')).trim().split('\n')
+  expect(args[args.indexOf('--impersonate') + 1]).toBe('chrome')
 })
 
 test('retries failed external playback with configured cookies', async ({ app, page }) => {
