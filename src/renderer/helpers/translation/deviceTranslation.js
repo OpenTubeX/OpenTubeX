@@ -435,24 +435,28 @@ async function updateInBackground(keys) {
   const stop = () => {
     for (const key of remaining) checkedForUpdates.delete(key)
   }
+  // Updates replace stored files only. Ones that the user deleted meanwhile stay deleted.
+  const deletions = new Map(unchecked.map(key => [key, modelDeletions.get(key)]))
 
   try {
     const { engine, models } = await getCatalog()
     if (!updatesModels()) return stop()
     if (remaining.has('engine')) {
-      const needsEngine = (await getStoredEngine())?.version !== engine.version
+      const stored = engineDeletion ? null : (await getStoredEngine())?.version ?? null
       if (!updatesModels()) return stop()
       remaining.delete('engine')
-      if (needsEngine) await downloadEngine(engine)
+      if (stored !== null && stored !== engine.version && !engineDeletion) await downloadEngine(engine)
     }
     for (const key of unchecked) {
       if (key === 'engine') continue
       if (!updatesModels()) return stop()
       const model = models.get(key)
-      const needsModel = Boolean(model && await getStoredModelVersion(key) !== model.version)
+      const stored = model ? await getStoredModelVersion(key) : null
       if (!updatesModels()) return stop()
       remaining.delete(key)
-      if (needsModel) await downloadModel(key, model)
+      if (stored !== null && stored !== model.version && modelDeletions.get(key) === deletions.get(key)) {
+        await downloadModel(key, model)
+      }
     }
   } catch (error) {
     console.warn('Could not update the translation models', error)
