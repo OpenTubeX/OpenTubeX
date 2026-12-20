@@ -31,9 +31,10 @@
 }
 
 /* The parent can't hide its own background without border-area, and Firefox's
-   clip-path doesn't clip the fixed field to the corners, so the parent paints
-   it with a fixed attachment, see --fixed-background-host-attachment. */
-@supports not (background-clip: border-area) {
+   clip-path doesn't clip the fixed field to the corners, even where it supports
+   border-area (detected through ::-moz-range-track), so the parent paints it
+   with a fixed attachment, see --fixed-background-host-attachment. */
+@supports (not (background-clip: border-area)) or selector(::-moz-range-track) {
   .fixedBackgroundLayer {
     display: none;
   }
