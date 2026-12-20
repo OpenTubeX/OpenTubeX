@@ -3,12 +3,28 @@
     <div class="videoHeader">
       <div class="videoHeaderText">
         <div class="videoHeading">
-          <!-- rendered as HTML so that the hashtags and handles in the title are clickable -->
-          <h1
-            v-safer-html="titleHtml"
-            class="videoTitle"
-            dir="auto"
-          />
+          <div class="videoTitleRow">
+            <!-- rendered as HTML so that the hashtags and handles in the title are clickable -->
+            <h1
+              v-safer-html="titleHtml"
+              class="videoTitle"
+              dir="auto"
+            />
+            <!-- Like the DeArrow extension, its toggle follows the title. -->
+            <button
+              v-if="canShowOriginalTitle"
+              type="button"
+              class="deArrowToggleButton"
+              :class="{ showingOriginal: showingOriginalTitle }"
+              :title="deArrowToggleTitle"
+              :aria-label="deArrowToggleTitle"
+              :aria-pressed="showingOriginalTitle"
+              @click="emit('toggle-original-title')"
+              @keydown.space.stop
+            >
+              <FtDeArrowLogo class="deArrowToggleIcon" />
+            </button>
+          </div>
           <div
             v-if="isUnlisted || isAgeRestricted || hasAiGeneratedContent || sponsorBlockFullVideoCategory"
             class="videoBadges"
@@ -417,6 +433,7 @@ import FtButton from '../FtButton/FtButton.vue'
 import FtInlineMetadata from '../FtInlineMetadata/FtInlineMetadata.vue'
 import FtCard from '../ft-card/ft-card.vue'
 import FtCollaboratorsPrompt from '../FtCollaboratorsPrompt/FtCollaboratorsPrompt.vue'
+import FtDeArrowLogo from '../FtDeArrowLogo/FtDeArrowLogo.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtShareButton from '../FtShareButton/FtShareButton.vue'
 import FtSubscribeButton from '../FtSubscribeButton/FtSubscribeButton.vue'
@@ -453,9 +470,24 @@ const props = defineProps({
     type: String,
     required: true
   },
+  /** The creator's title, which saved data such as playlists keeps */
   title: {
     type: String,
     required: true
+  },
+  /** The title as shown, such as DeArrow's */
+  displayTitle: {
+    type: String,
+    default: ''
+  },
+  /** Whether DeArrow replaced the title, so it can be switched back to the creator's */
+  canShowOriginalTitle: {
+    type: Boolean,
+    default: false
+  },
+  showingOriginalTitle: {
+    type: Boolean,
+    default: false
   },
   channelId: {
     type: String,
@@ -707,6 +739,7 @@ const emit = defineEmits([
   'toggle-sponsorblock-info',
   'toggle-transcript',
   'toggle-live-chat',
+  'toggle-original-title',
 ])
 
 const USING_ELECTRON = process.env.IS_ELECTRON
@@ -799,7 +832,8 @@ function saveThumbnail() {
   const shownThumbnail = /^https?:\/\//.test(props.videoThumbnail) ? props.videoThumbnail : null
   saveThumbnailManually({
     videoId: props.id,
-    title: props.title,
+    // The title as shown, like cards save it
+    title: shownTitle.value,
     channelName: props.channelName,
     published: props.published
   }, shownThumbnail)
@@ -848,7 +882,11 @@ watch(() => props.metadataHistory, history => {
 
 // the title is plain text, so it has to be escaped before the hashtags and handles are linked
 /** @type {import('vue').ComputedRef<string>} */
-const titleHtml = computed(() => linkifyHashtagsAndHandles(escapeHTML(props.title)))
+const shownTitle = computed(() => props.displayTitle || props.title)
+const titleHtml = computed(() => linkifyHashtagsAndHandles(escapeHTML(shownTitle.value)))
+const deArrowToggleTitle = computed(() => props.showingOriginalTitle
+  ? t('Video.DeArrow.Show Modified Details')
+  : t('Video.DeArrow.Show Original Details'))
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideSharingActions = computed(() => store.getters.getHideSharingActions)
@@ -1040,7 +1078,7 @@ function handleExternalPlayer() {
 }
 
 useMediaSessionMetadata(() => ({
-  title: props.title,
+  title: shownTitle.value,
   artist: props.channelName,
   artworkSrc: props.videoThumbnail
 }))

@@ -146,7 +146,7 @@ import {
   mapInvidiousLegacyFormat,
   youtubeImageUrlToInvidious
 } from '../../helpers/api/invidious'
-import { sponsorBlockSkipSegments } from '../../helpers/sponsorblock'
+import { loadDeArrowBranding, sponsorBlockSkipSegments } from '../../helpers/sponsorblock'
 import { getVideoDislikes } from '../../helpers/returnyoutubedislike'
 import {
   sortCaptions,
@@ -520,6 +520,8 @@ export default defineComponent({
       videoId: '',
       videoTitle: '',
       hasResolvedVideoTitle: false,
+      // Shows the creator's title instead of DeArrow's, like the toggle on cards
+      showOriginalTitle: false,
       videoDescription: '',
       videoSummary: [],
       videoDescriptionHtml: '',
@@ -1816,6 +1818,25 @@ export default defineComponent({
       // position from, so the manual save action must not be offered yet either.
       return this.playerReady
     },
+    useDeArrowTitles: function () {
+      return this.$store.getters.getUseDeArrowTitles
+    },
+    deArrowLookupVideoId: function () {
+      return this.useDeArrowTitles && !this.isOffline ? this.videoId : null
+    },
+    /** DeArrow's title, when it differs from the creator's */
+    deArrowTitle: function () {
+      if (!this.useDeArrowTitles || !this.videoTitle) return null
+      const title = this.$store.getters.getDeArrowCache[this.videoId]?.title
+      return title && this.videoTitle.localeCompare(title, undefined, { sensitivity: 'accent' }) !== 0 ? title : null
+    },
+    /**
+     * The title the page and player show. Saved data, such as the history,
+     * playlists and downloads, keeps the creator's title.
+     */
+    displayVideoTitle: function () {
+      return this.deArrowTitle && !this.showOriginalTitle ? this.deArrowTitle : this.videoTitle
+    },
     useSponsorBlock: function () {
       return (!this.isOffline || this.sponsorBlockInfoSegments.length > 0) && this.$store.getters.getUseSponsorBlock
     },
@@ -1921,8 +1942,19 @@ export default defineComponent({
     downloadAvailable(available) {
       if (!available) this.showDownloadPrompt = false
     },
+    // Cards usually cached the branding already. Offline, the lookup waits for the connection.
+    deArrowLookupVideoId: {
+      handler(videoId) {
+        if (videoId && !(videoId in this.$store.getters.getDeArrowCache)) loadDeArrowBranding(videoId)
+      },
+      immediate: true
+    },
+    displayVideoTitle() {
+      if (this.hasResolvedVideoTitle) this.updateTitle()
+    },
     videoId(videoId) {
       this.loadHistoryEntry(videoId)
+      this.showOriginalTitle = false
       // Letting a video finish covers only the playback the limit interrupted
       this.wellbeingFinishing = false
       this.showDownloadPrompt = false
@@ -7933,7 +7965,7 @@ export default defineComponent({
     updateTitle: function () {
       if (this.hasResolvedVideoTitle) reportLoadedPageTitle(`video:${this.videoId}`, this.videoTitle)
       this.setTabTitle(
-        this.videoTitle || (this.errorMessage ? this.getUnavailableVideoTitle() : this.getPendingVideoTitle()),
+        this.displayVideoTitle || (this.errorMessage ? this.getUnavailableVideoTitle() : this.getPendingVideoTitle()),
         { resolveHistoryEntry: this.hasResolvedVideoTitle }
       )
     },

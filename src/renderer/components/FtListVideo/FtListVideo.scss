@@ -213,7 +213,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: var(--shape-corner-full);
   cursor: pointer;
   padding: 10px;
   font-size: 16px;

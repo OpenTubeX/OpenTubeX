@@ -246,6 +246,41 @@ export function deArrowData(videoId) {
   return pending
 }
 
+/**
+ * Looks up a video's DeArrow branding and stores it in the DeArrow cache, also
+ * when it has none, so cards and the watch page don't ask again. Failed
+ * requests leave the cache empty so the next lookup retries.
+ * @param {string} videoId
+ * @returns {Promise<boolean>} whether the cache now has an entry for the video
+ */
+export async function loadDeArrowBranding(videoId) {
+  const cacheData = { videoId, title: null, videoDuration: null, thumbnail: null, thumbnailTimestamp: null }
+
+  let data
+  try {
+    data = await deArrowData(videoId)
+  } catch {
+    // Already logged
+    return false
+  }
+
+  if (Array.isArray(data?.titles) && typeof data.titles[0]?.title === 'string' && (data.titles[0].locked || data.titles[0].votes >= 0)) {
+    // remove dearrow formatting markers https://github.com/ajayyy/DeArrow/blob/0da266485be902fe54259214c3cd7c942f2357c5/src/titles/titleFormatter.ts#L460
+    cacheData.title = data.titles[0].title.replaceAll(/(^|\s)>(\S)/g, '$1$2').trim()
+  }
+
+  if (Array.isArray(data?.thumbnails) && data.thumbnails.length > 0 && (data.thumbnails[0].locked || data.thumbnails[0].votes >= 0)) {
+    cacheData.thumbnailTimestamp = data.thumbnails[0].timestamp
+  } else if (data?.videoDuration != null) {
+    cacheData.thumbnailTimestamp = data.videoDuration * data.randomTime
+  }
+
+  cacheData.videoDuration = data?.videoDuration ? Math.floor(data.videoDuration) : null
+
+  store.commit('addVideoToDeArrowCache', cacheData)
+  return true
+}
+
 async function fetchDeArrowData(videoId) {
   const sponsorBlockUrl = store.getters.getSponsorBlockUrl
   const videoIdHashPrefix = await getVideoHash(videoId)
