@@ -1270,6 +1270,10 @@ Settings:
       Metered: "V meraných sieťach"
       Always: "Vždy"
       Custom: "Vlastné"
+    Landscape Rotation Modes:
+      Always: 'Vždy'
+      Fullscreen Button: 'Iba tlačidlom celej obrazovky'
+      Never: 'Nikdy'
   Channel Settings:
     Channel Settings: Nastavenia kanálov
     Channel Settings Description: Nastavenia, ktoré vyberiete pri sledovaní, sa zapamätajú pre každý kanál samostatne a znova sa použijú pri ďalšom sledovaní jeho videa.
@@ -2630,6 +2634,7 @@ Video:
       Note at {time}: Poznámka v čase {time}
       Note: Poznámka
     Hide Video: Skryť video
+    Rotate to Landscape: 'Otočiť na šírku'
   External Media:
     Open Local Network Link: "Otvoriť {url}? Tento odkaz smeruje na tento počítač alebo do vašej miestnej siete."
     Dislikes: "Negatívne hodnotenie | Negatívne hodnotenia | Negatívnych hodnotení"
@@ -3043,6 +3048,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Dvojitým ťuknutím na pravú stranu videa posuniete dopredu, na ľavú stranu dozadu, a to o interval rýchleho posunu dopredu / dozadu. Každé ďalšie ťuknutie na tú istú stranu posunie znova."
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým ťuknutím dvoma prstami na pravú stranu videa prejdete na ďalšiu kapitolu, na ľavú stranu sa vrátite na začiatok aktuálnej kapitoly. Počas prvých 3 sekúnd kapitoly vás ľavá strana namiesto toho presunie na predchádzajúcu kapitolu, takže opakovaním postupne prechádzate kapitolami späť."
     Auto Select Dubs: Ak je pôvodný zvuk videa v jazyku, ktorému nerozumiete, prehrá sa jeho dabing v jazyku, ktorému rozumiete, ak je k dispozícii. Rozumiete jazyku aplikácie, jazyku obsahu a jazykom pridaným v časti „Preklad“. V prehrávači si stále môžete vybrať inú zvukovú stopu.
+    Rotate Wide Videos to Landscape in Fullscreen: 'S voľbou „Iba tlačidlom celej obrazovky“ otvorí potiahnutie nahor celú obrazovku na výšku. Klepnutím na tlačidlo celej obrazovky ju potom otočíte na šírku.'
   Download Settings:
     Download Folder: Videá sa ukladajú do tohto priečinka. Ak chcete použiť systémový priečinok Stiahnuté súbory, ponechajte pole prázdne.
     Global Additional yt-dlp Arguments: Dodatočné argumenty príkazového riadka odovzdané nástroju yt-dlp pri každom sťahovaní, napríklad --cookies-from-browser firefox.

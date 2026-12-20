@@ -27,7 +27,7 @@ test('Android customizes fullscreen actions and removes the empty bubble', {
         AutoplayVideos: false,
         UseSponsorBlock: true,
         UseReturnYouTubeDislikes: false,
-        RotateFullscreenToLandscape: false,
+        FullscreenLandscapeRotation: 'never',
         EnterFullscreenOnDisplayRotate: false,
         EnableDownloads: true,
         // A slow load would otherwise fall back to yt-dlp, which replaces the fixture.

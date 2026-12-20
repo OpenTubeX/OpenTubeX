@@ -4165,8 +4165,15 @@ const enterFullscreenOnDisplayRotate = computed(() => {
   return store.getters.getEnterFullscreenOnDisplayRotate
 })
 
+/** @type {import('vue').ComputedRef<'always' | 'button' | 'never'>} */
+const fullscreenLandscapeRotation = computed(() => store.getters.getFullscreenLandscapeRotation)
+// With the 'button' mode, fullscreen that a swipe entered stays in portrait
+// until the fullscreen button rotates it.
+const swipePortraitFullscreen = ref(false)
+
 const rotateFullscreenToLandscape = computed(() => {
-  return store.getters.getRotateFullscreenToLandscape
+  return fullscreenLandscapeRotation.value === 'always' ||
+    (fullscreenLandscapeRotation.value === 'button' && !swipePortraitFullscreen.value)
 })
 
 const fullscreenRotationIgnoresSystemLock = computed(() => store.getters.getFullscreenRotationIgnoresSystemLock)
@@ -6384,13 +6391,22 @@ const {
   setFullscreenMetadata: open => setDockedPanel('metadata', open),
   setShowUiOnPaused,
   showOverlayControls,
-  togglePlayerFullScreen: () => {
+  togglePlayerFullScreen: async () => {
     finishAndroidFullscreenExit(true)
     if (androidRotationFullscreen) {
       exitAndroidRotationFullscreen()
       return
     }
-    return ui?.getControls().toggleFullScreen()
+    const controls = ui?.getControls()
+    if (!controls) return
+    // Set before entering, so the entry already requests portrait.
+    const entering = !isNativeFullscreenActive()
+    if (entering) swipePortraitFullscreen.value = fullscreenLandscapeRotation.value === 'button'
+    try {
+      await controls.toggleFullScreen()
+    } finally {
+      if (entering && !isNativeFullscreenActive()) swipePortraitFullscreen.value = false
+    }
   },
 })
 
@@ -8770,14 +8786,31 @@ function syncFullscreenButtonState() {
   const button = controls?.getControlsContainer().querySelector('.shaka-fullscreen-button')
   if (!(button instanceof HTMLElement)) return
   const enabled = androidRotationFullscreen || controls.isFullScreenEnabled()
-  button.querySelector(':scope > .shaka-ui-icon > path')?.setAttribute('d', enabled
+  const rotates = fullscreenButtonRotates.value
+  button.querySelector(':scope > .shaka-ui-icon > path')?.setAttribute('d', enabled && !rotates
     ? shaka.ui.Enums.MaterialDesignSVGIcons.EXIT_FULLSCREEN
     : shaka.ui.Enums.MaterialDesignSVGIcons.FULLSCREEN)
-  button.ariaLabel = controls.getLocalization().resolve(enabled ? 'EXIT_FULL_SCREEN' : 'FULL_SCREEN')
-  button.ariaPressed = String(enabled)
+  button.ariaLabel = rotates
+    ? t('Video.Player.Rotate to Landscape')
+    : controls.getLocalization().resolve(enabled ? 'EXIT_FULL_SCREEN' : 'FULL_SCREEN')
+  button.ariaPressed = rotates ? null : String(enabled)
 }
 
+// The fullscreen button turns the portrait fullscreen that a swipe entered
+// to landscape for wide videos, instead of leaving it.
+const fullscreenButtonRotates = computed(() => fullscreenLandscapeRotation.value === 'button' &&
+  swipePortraitFullscreen.value && isFullscreen.value && !touchControlsLocked.value &&
+  shouldRotateFullscreenToLandscape(true, { videoWidth: videoIntrinsicSize.value.width, videoHeight: videoIntrinsicSize.value.height }, true, fullscreenAspectRatio.value))
+watch(fullscreenButtonRotates, syncFullscreenButtonState, { flush: 'sync' })
+
 function handleFullscreenButtonClick(event) {
+  if (fullscreenButtonRotates.value) {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    // The orientation watcher rotates the fullscreen it leaves in place.
+    swipePortraitFullscreen.value = false
+    return
+  }
   finishAndroidFullscreenExit(true)
   if (androidRotationFullscreen) {
     event.preventDefault()
@@ -12807,7 +12840,11 @@ function fullscreenChangeHandler() {
   finishAndroidFullscreenExit(true)
   androidFullscreenHostActive.value = !!androidFullscreenHost && document.fullscreenElement === androidFullscreenHost
   handleVideoZoomFullscreenChange(fullscreen)
+  if (!fullscreen) swipePortraitFullscreen.value = false
   isFullscreen.value = fullscreen
+  // Shaka's button updates on this event too, after this handler once Shaka
+  // rebuilt its controls. The frame callback still runs before the next paint.
+  if (fullscreenButtonRotates.value) requestAnimationFrame(syncFullscreenButtonState)
   if (props.shortsPlayer) {
     resetShortsOverflowMenu()
   }

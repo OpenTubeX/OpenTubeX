@@ -1270,6 +1270,10 @@ Settings:
       Metered: "Di jaringan berkuota"
       Always: "Selalu"
       Custom: "Kustom"
+    Landscape Rotation Modes:
+      Always: 'Selalu'
+      Fullscreen Button: 'Hanya dengan tombol layar penuh'
+      Never: 'Tidak pernah'
   Channel Settings:
     Channel Settings: Pengaturan Saluran
     Channel Settings Description: Ingat pengaturan yang Anda pilih saat menonton untuk setiap saluran, lalu terapkan lagi saat Anda menonton video saluran tersebut berikutnya.
@@ -2642,6 +2646,7 @@ Video:
       Note at {time}: Catatan pada {time}
       Note: Catatan
     Hide Video: Sembunyikan Video
+    Rotate to Landscape: 'Putar ke lanskap'
   Station: Stasiun
   Playlist:
     Unavailable videos are hidden: '{count} video yang tidak tersedia disembunyikan'
@@ -3059,6 +3064,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Ketuk dua kali sisi kanan video untuk maju cepat atau sisi kiri untuk mundur sesuai interval fast-forward / rewind. Setiap ketukan berikutnya di sisi yang sama melompat lagi."
     Double-Tap With Two Fingers to Skip Chapters: "Ketuk dua kali dengan dua jari di sisi kanan video untuk melompat ke bab berikutnya, atau di sisi kiri untuk kembali ke awal bab saat ini. Dalam 3 detik pertama sebuah bab, sisi kiri justru menuju bab sebelumnya, sehingga mengulanginya akan mundur melalui bab-bab satu per satu."
     Auto Select Dubs: Jika audio asli video menggunakan bahasa yang tidak Anda baca, sulih suaranya dalam bahasa yang Anda baca akan diputar, jika tersedia. Bahasa yang Anda baca adalah bahasa aplikasi, bahasa konten, dan bahasa yang ditambahkan di "Terjemahan". Anda tetap dapat memilih trek audio lain di pemutar.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Dengan "Hanya dengan tombol layar penuh", menggeser ke atas membuka layar penuh dalam mode potret. Ketuk tombol layar penuh di sana untuk memutar ke lanskap.'
   Download Settings:
     Download Folder: Video disimpan ke folder ini. Biarkan kosong untuk menggunakan folder Unduhan sistem.
     Global Additional yt-dlp Arguments: Argumen baris perintah tambahan yang diteruskan ke yt-dlp untuk setiap unduhan, misalnya --cookies-from-browser firefox.

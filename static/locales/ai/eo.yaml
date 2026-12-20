@@ -1353,6 +1353,10 @@ Settings:
       Metered: "Ĉe pagataj laŭdatumaj retoj"
       Always: "Ĉiam"
       Custom: "Laŭmenda"
+    Landscape Rotation Modes:
+      Always: 'Ĉiam'
+      Fullscreen Button: 'Nur per la tutekrana butono'
+      Never: 'Neniam'
   Channel Settings:
     Channel Settings: Kanalaj agordoj
     Channel Settings Description: Memori la agordojn, kiujn vi elektas dum spektado, aparte por ĉiu kanalo, por ke ili estu reaplikitaj la venontan fojon, kiam vi spektos unu el ĝiaj videaĵoj.
@@ -2754,6 +2758,7 @@ Video:
       Note at {time}: Noto je {time}
       Note: Noto
     Hide Video: Kaŝi videon
+    Rotate to Landscape: 'Turni al horizontala'
   Info panel source: 'Fonto: {source}'
   External Player:
     LaunchFailedTemplate: Ne eblis lanĉi {externalPlayer}. Kontrolu, ke ĝi estas instalita, aŭ agordu la vojon al ĝia plenumebla dosiero en la agordoj de ekstera ludilo.
@@ -3140,6 +3145,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Duoble tuŝetu la dekstran flankon de la video por rapidpluigi aŭ la maldekstran por revolvi, laŭ la rapidpluiga/revolva intervalo. Ĉiu plia tuŝeto sur la sama flanko saltas denove."
     Double-Tap With Two Fingers to Skip Chapters: "Duoble tuŝetu per du fingroj la dekstran flankon de la video por salti al la sekva ĉapitro, aŭ la maldekstran flankon por reveni al la komenco de la nuna ĉapitro. Dum la unuaj 3 sekundoj de ĉapitro, la maldekstra flanko anstataŭe iras al la antaŭa ĉapitro, do ripetado paŝas malantaŭen tra la ĉapitroj."
     Auto Select Dubs: Kiam la originala sono de videaĵo estas en lingvo, kiun vi ne legas, ludiĝas ĝia dublaĵo en lingvo, kiun vi legas, se ĝi havas tian. Vi legas la lingvon de la aplikaĵo, la lingvon de enhavo kaj la lingvojn aldonitajn sub „Tradukado“. Vi ankoraŭ povas elekti alian aŭdiofluon en la ludilo.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Kun «Nur per la tutekrana butono», ŝovumo supren malfermas tutekranon vertikale. Tuŝetu la tutekranan butonon tie por turni al horizontala.'
   Download Settings:
     Download Folder: Videaĵoj estas konservataj en ĉi tiu dosierujo. Lasu malplena por uzi la elŝutan dosierujon de via sistemo.
     Global Additional yt-dlp Arguments: Aldonaj komandliniaj argumentoj donataj al yt-dlp por ĉiu elŝuto, ekzemple --cookies-from-browser firefox.

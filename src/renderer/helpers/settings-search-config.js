@@ -822,6 +822,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     'Default Quality': ['Default Quality'],
     'Quality Limit on Metered Networks': ['Quality Limit on Metered Networks'],
     'Screenshot.Modes': [],
+    'Landscape Rotation Modes': [],
     Buffering: ['Buffering', 'Preset', 'Buffer Ahead', 'Rewind Buffer', 'Buffer Before Playing'],
     'Data Saver': ['Data Saver'],
     // Leaves out the attribution and the language names.

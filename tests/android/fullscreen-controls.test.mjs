@@ -27,7 +27,7 @@ test('fullscreen swipe controls respect the idle delay and subsequent surface ta
         UseSponsorBlock: false,
         UseReturnYouTubeDislikes: false,
         EnableMobileFullscreenSwipe: true,
-        RotateFullscreenToLandscape: false,
+        FullscreenLandscapeRotation: 'never',
         EnterFullscreenOnDisplayRotate: false,
         PlayingInterfaceHideDelay: 5,
         MobileLeftSwipeAction: 'disabled',

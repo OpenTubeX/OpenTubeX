@@ -1493,6 +1493,10 @@ Settings:
       Metered: "Op gemeterde netwerke"
       Always: "Altyd"
       Custom: "Pasgemaak"
+    Landscape Rotation Modes:
+      Always: 'Altyd'
+      Fullscreen Button: 'Slegs met die volskermknoppie'
+      Never: 'Nooit'
   Channel Settings:
     Channel Settings: Kanaalinstellings
     Channel Settings Description: Onthou die instellings wat u tydens kyk kies vir elke kanaal afsonderlik, sodat hulle weer toegepas word die volgende keer dat u een van sy video’s kyk.
@@ -2955,6 +2959,7 @@ Video:
       Note at {time}: Nota by {time}
       Note: Nota
     Hide Video: Versteek video
+    Rotate to Landscape: 'Draai na landskap'
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Oorblywende tyd van voorafadvertensie: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Oorblywende SABR-wagtyd: {remindingTimeSeconds}s'
@@ -3348,6 +3353,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Dubbeltik die regterkant van die video om vorentoe te spoel of die linkerkant om terug te spoel, met die vorentoe-/terugspoelinterval. Elke verdere tik aan dieselfde kant slaan weer oor."
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers aan die regterkant van die video om na die volgende hoofstuk te spring, of aan die linkerkant om na die begin van die huidige hoofstuk terug te keer. In die eerste 3 sekondes van 'n hoofstuk gaan die linkerkant eerder na die vorige hoofstuk, sodat elke herhaling nog een hoofstuk verder terug gaan."
     Auto Select Dubs: Wanneer ’n video se oorspronklike oudio in ’n taal is wat u nie lees nie, word sy oorklanking in ’n taal wat u wel lees gespeel, indien dit een het. U lees die toeptaal, die inhoudtaal en die tale wat onder „Vertaling” bygevoeg is. U kan steeds ’n ander oudiosnit in die speler kies.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Met "Slegs met die volskermknoppie" open ’n veeg na bo volskerm in portret. Tik daar op die volskermknoppie om na landskap te draai.'
   Download Settings:
     Download Folder: Video’s word in hierdie vouer gestoor. Laat leeg om u stelsel se Aflaaie-vouer te gebruik.
     Global Additional yt-dlp Arguments: Bykomende opdragreëlargumente wat vir elke aflaai aan yt-dlp deurgegee word, byvoorbeeld --cookies-from-browser firefox.

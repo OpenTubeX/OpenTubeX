@@ -1543,6 +1543,10 @@ Settings:
       Metered: "En xarxes amb dades limitades"
       Always: "Sempre"
       Custom: "Personalitzat"
+    Landscape Rotation Modes:
+      Always: 'Sempre'
+      Fullscreen Button: 'Només amb el botó de pantalla completa'
+      Never: 'Mai'
   Channel Settings:
     Channel Settings: Configuració dels canals
     Channel Settings Description: Recorda per separat la configuració que trieu mentre mireu cada canal, per tornar-la a aplicar la propera vegada que mireu un dels seus vídeos.
@@ -3150,6 +3154,7 @@ Video:
       Note at {time}: Nota a {time}
       Note: Nota
     Hide Video: Amaga el vídeo
+    Rotate to Landscape: 'Gira a horitzontal'
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Temps restant de l''anunci previ: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Temps d''espera de SABR restant: {remindingTimeSeconds}s'
@@ -3621,6 +3626,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Feu un toc doble al costat dret del vídeo per avançar o al costat esquerre per retrocedir, segons l'interval d'avançament / retrocés ràpid. Cada toc addicional al mateix costat torna a saltar."
     Double-Tap With Two Fingers to Skip Chapters: "Feu doble toc amb dos dits al costat dret del vídeo per saltar al capítol següent, o al costat esquerre per tornar a l'inici del capítol actual. Durant els primers 3 segons d'un capítol, el costat esquerre us porta en canvi al capítol anterior, de manera que, si ho repetiu, aneu retrocedint pels capítols."
     Auto Select Dubs: Quan l'àudio original d'un vídeo és en una llengua que no llegiu, se'n reprodueix el doblatge en una llengua que llegiu, si n'hi ha. Llegiu la llengua de l'aplicació, l'idioma del contingut i les llengües afegides a «Traducció». Igualment podeu triar una altra pista d'àudio al reproductor.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Amb «Només amb el botó de pantalla completa», lliscar cap amunt obre la pantalla completa en vertical. Toqueu-hi el botó de pantalla completa per girar a horitzontal.'
   External Player Settings:
     External Player: En triar un reproductor extern, es mostrarà a la miniatura una icona per obrir-hi el vídeo o, si s'admet, la llista de reproducció. La configuració d'Invidious no afecta els reproductors externs.
     Custom External Player Executable: De manera predeterminada, l'OpenTubeX suposa que el reproductor extern triat es pot trobar mitjançant la variable d'entorn PATH. Si cal, podeu definir aquí un camí personalitzat.

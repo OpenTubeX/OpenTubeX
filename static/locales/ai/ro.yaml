@@ -1270,6 +1270,10 @@ Settings:
       Metered: "În rețelele contorizate"
       Always: "Întotdeauna"
       Custom: "Personalizat"
+    Landscape Rotation Modes:
+      Always: 'Întotdeauna'
+      Fullscreen Button: 'Doar cu butonul de ecran complet'
+      Never: 'Niciodată'
   Channel Settings:
     Channel Settings: Setări pentru canale
     Channel Settings Description: Rețineți separat pentru fiecare canal setările alese în timpul vizionării, pentru a fi aplicate din nou când vizionați alt videoclip al canalului.
@@ -2635,6 +2639,7 @@ Video:
       Note at {time}: Notă la {time}
       Note: Notă
     Hide Video: Ascunde videoclipul
+    Rotate to Landscape: 'Rotește în modul peisaj'
   External Media:
     Open Local Network Link: "Deschizi {url}? Acest link indică spre acest computer sau spre rețeaua ta locală."
     Dislikes: "Apreciere negativă | Aprecieri negative | Aprecieri negative"
@@ -3049,6 +3054,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Atingeți de două ori partea dreaptă a videoclipului pentru a derula înainte sau partea stângă pentru a derula înapoi, cu intervalul de derulare înainte / înapoi. Fiecare atingere în plus pe aceeași parte derulează din nou."
     Double-Tap With Two Fingers to Skip Chapters: "Atingeți de două ori cu două degete partea dreaptă a videoclipului pentru a trece la capitolul următor sau partea stângă pentru a reveni la începutul capitolului curent. În primele 3 secunde ale unui capitol, partea stângă duce în schimb la capitolul anterior, astfel încât, repetând gestul, vă deplasați înapoi prin capitole."
     Auto Select Dubs: Când sunetul original al unui videoclip este într-o limbă pe care nu o citiți, redă dublajul acestuia într-o limbă pe care o citiți, dacă există. Citiți limba aplicației, limba conținutului și limbile adăugate la „Traducere”. Puteți alege în continuare altă piesă audio în player.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Cu „Doar cu butonul de ecran complet”, glisarea în sus deschide ecranul complet în modul portret. Atinge acolo butonul de ecran complet pentru a roti în modul peisaj.'
   Download Settings:
     Download Folder: Videoclipurile sunt salvate în acest folder. Lăsați necompletat pentru a folosi folderul Descărcări al sistemului.
     Global Additional yt-dlp Arguments: Argumente suplimentare de linie de comandă transmise către yt-dlp pentru fiecare descărcare, de exemplu --cookies-from-browser firefox.

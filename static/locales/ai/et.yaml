@@ -1185,6 +1185,10 @@ Settings:
       Metered: "Mahupiiranguga võrkudes"
       Always: "Alati"
       Custom: "Kohandatud"
+    Landscape Rotation Modes:
+      Always: 'Alati'
+      Fullscreen Button: 'Ainult täisekraaninupuga'
+      Never: 'Mitte kunagi'
   Channel Settings:
     Channel Settings: Kanali seaded
     Channel Settings Description: Jäta iga kanali jaoks eraldi meelde vaatamise ajal valitud seaded, et need rakenduksid uuesti, kui vaatad järgmisel korral selle kanali videot.
@@ -2547,6 +2551,7 @@ Video:
       Note at {time}: Märge ajal {time}
       Note: Märge
     Hide Video: Peida video
+    Rotate to Landscape: 'Pööra rõhtpaigutusse'
   External Media:
     Open Local Network Link: "Kas avada {url}? See link viitab sellele arvutile või sinu kohtvõrku."
     Dislikes: "Ei meeldi | Ei meeldi"
@@ -2961,6 +2966,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Topeltpuuduta video paremat külge edasi kerimiseks või vasakut külge tagasi kerimiseks kiirkerimise välba võrra. Iga järgmine puudutus samal küljel kerib uuesti."
     Double-Tap With Two Fingers to Skip Chapters: "Järgmisele peatükile liikumiseks topeltpuuduta kahe sõrmega video paremat poolt või praeguse peatüki algusesse naasmiseks vasakut poolt. Peatüki esimese 3 sekundi jooksul viib vasak pool hoopis eelmisele peatükile, nii et kordamisel liigud peatükkide kaupa tagasi."
     Auto Select Dubs: Kui video originaalheli on keeles, mida te ei loe, esitatakse selle dublaaž keeles, mida loete, kui see on olemas. Te loete rakenduse keelt, sisu keelt ja jaotises „Tõlkimine“ lisatud keeli. Mängijas saate endiselt valida muu heliriba.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Valikuga „Ainult täisekraaninupuga“ avab üles pühkimine täisekraani püstpaigutuses. Rõhtpaigutusse pööramiseks puuduta seal täisekraaninuppu.'
   Download Settings:
     Download Folder: Videod salvestatakse sellesse kausta. Süsteemi allalaadimiste kausta kasutamiseks jäta väli tühjaks.
     Global Additional yt-dlp Arguments: Täiendavad käsureaargumendid, mis edastatakse iga allalaadimise puhul yt-dlp-le, näiteks --cookies-from-browser firefox.

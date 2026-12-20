@@ -1179,6 +1179,7 @@ const LEGACY_SETTING_CASES = [
   [{ holdToDoublePlaybackSpeed: false }, { holdPlaybackRateMultiplier: 0 }],
   [{ showThumbnailPreviews: false }, { thumbnailPreviewMode: 'off' }],
   [{ thumbnailDataSaver: true }, { thumbnailDataSaverMode: 'always' }],
+  [{ rotateFullscreenToLandscape: false }, { fullscreenLandscapeRotation: 'never' }],
   [{ scrollPlayerMode: 'off', scrollMiniPlayerEnabled: true }, { keepPlayerVisibleOnScroll: false }],
   [{ autoPictureInPictureMode: 'never' }, { keepPlayerVisibleOnScroll: false, autoPictureInPictureTriggers: [] }],
   [{ autoPictureInPictureMode: 'both' }, { keepPlayerVisibleOnScroll: true, autoPictureInPictureTriggers: ['tab', 'minimize'] }],
@@ -1217,6 +1218,7 @@ const LEGACY_SETTING_CASES = [
   [{ holdToDoublePlaybackSpeed: false, holdPlaybackRateMultiplier: 3 }, { holdPlaybackRateMultiplier: 3 }],
   [{ showThumbnailPreviews: false, thumbnailPreviewMode: 'video' }, { thumbnailPreviewMode: 'video' }],
   [{ thumbnailDataSaver: true, thumbnailDataSaverMode: 'metered' }, { thumbnailDataSaverMode: 'metered' }],
+  [{ rotateFullscreenToLandscape: false, fullscreenLandscapeRotation: 'button' }, { fullscreenLandscapeRotation: 'button' }],
   [{ compactNavigationLabels: true, navigationBarLabels: 'active' }, { navigationBarLabels: 'active' }],
   [{ scrollPlayerMode: 'off', keepPlayerVisibleOnScroll: true }, { keepPlayerVisibleOnScroll: true }],
   [

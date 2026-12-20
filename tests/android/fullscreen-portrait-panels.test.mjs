@@ -34,7 +34,7 @@ test('offline audio fullscreen queue uses a draggable portrait bottom panel', {
         AutoplayVideos: false,
         UseSponsorBlock: false,
         UseReturnYouTubeDislikes: false,
-        RotateFullscreenToLandscape: false,
+        FullscreenLandscapeRotation: 'never',
         EnterFullscreenOnDisplayRotate: false,
         PlayingInterfaceHideDelay: 30,
       }

@@ -30,7 +30,7 @@ test('touch holds double playback speed and restore it on release', {
         UseSponsorBlock: false,
         UseReturnYouTubeDislikes: false,
         EnableMobileFullscreenSwipe: true,
-        RotateFullscreenToLandscape: false,
+        FullscreenLandscapeRotation: 'never',
         EnterFullscreenOnDisplayRotate: false,
         PlayingInterfaceHideDelay: 5,
         HoldToDoublePlaybackSpeed: true,

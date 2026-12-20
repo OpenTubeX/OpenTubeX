@@ -167,7 +167,9 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     enterFullscreenOnDisplayRotate: true,
     fullscreenRotationIgnoresSystemLock: false,
     keepStatusBarHiddenInFullscreen: false,
-    rotateFullscreenToLandscape: true,
+    // When fullscreen turns wide videos to landscape: 'always', 'button' (only when
+    // entered with the fullscreen button, not by swiping up) or 'never'
+    fullscreenLandscapeRotation: 'always',
     enableMobileFullscreenSwipe: true,
     enableMobileFullscreenSeek: false,
     enableDoubleTapSeek: true,

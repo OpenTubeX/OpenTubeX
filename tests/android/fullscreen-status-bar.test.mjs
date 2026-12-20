@@ -29,7 +29,7 @@ test('fullscreen hides the status bar again after closing the notification shade
         UseSponsorBlock: false,
         UseReturnYouTubeDislikes: false,
         EnableMobileFullscreenSwipe: true,
-        RotateFullscreenToLandscape: true,
+        FullscreenLandscapeRotation: 'always',
         EnterFullscreenOnDisplayRotate: false,
         // The test hides the controls itself. The longest delay keeps them
         // shown while a busy emulator opens and closes the shade.

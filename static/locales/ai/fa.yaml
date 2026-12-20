@@ -1308,6 +1308,10 @@ Settings:
       Metered: "در شبکه‌های با حجم محدود"
       Always: "همیشه"
       Custom: "سفارشی"
+    Landscape Rotation Modes:
+      Always: 'همیشه'
+      Fullscreen Button: 'فقط با دکمهٔ تمام‌صفحه'
+      Never: 'هرگز'
   Channel Settings:
     Channel Settings: تنظیمات کانال
     Channel Settings Description: تنظیمات انتخابی هنگام تماشای هر کانال را جداگانه به‌خاطر بسپار تا دفعهٔ بعد برای ویدیوهای آن دوباره اعمال شوند.
@@ -2720,6 +2724,7 @@ Video:
       Note at {time}: یادداشت در {time}
       Note: یادداشت
     Hide Video: پنهان کردن ویدیو
+    Rotate to Landscape: 'چرخش به حالت افقی'
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'زمان باقی‌ماندهٔ تبلیغ پیش از پخش: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'زمان باقی‌ماندهٔ وقفهٔ SABR: {remindingTimeSeconds}s'
@@ -3146,6 +3151,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "برای جلو رفتن روی سمت راست ویدیو و برای عقب رفتن روی سمت چپ آن دو ضربه بزنید؛ پرش به اندازه بازه زمانی جلو / عقب رفتن سریع است. هر ضربه بیشتر در همان سمت دوباره پرش می‌کند."
     Double-Tap With Two Fingers to Skip Chapters: "با دو انگشت روی سمت راست ویدیو دو ضربه بزنید تا به فصل بعدی بروید، یا روی سمت چپ تا به ابتدای فصل فعلی برگردید. در 3 ثانیه‌ی اول هر فصل، سمت چپ به‌جای آن به فصل قبلی می‌رود، بنابراین با تکرار آن فصل‌به‌فصل به عقب برمی‌گردید."
     Auto Select Dubs: اگر صدای اصلی ویدیو به زبانی باشد که نمی‌خوانید، دوبلهٔ آن را به زبانی که می‌خوانید پخش می‌کند، در صورتی که چنین دوبله‌ای وجود داشته باشد. زبان برنامه، زبان محتوا و زبان‌هایی که در بخش «ترجمه» افزوده‌اید، زبان‌هایی هستند که می‌خوانید. همچنان می‌توانید در پخش‌کننده تراک صوتی دیگری انتخاب کنید.
+    Rotate Wide Videos to Landscape in Fullscreen: 'با «فقط با دکمهٔ تمام‌صفحه»، کشیدن به بالا حالت تمام‌صفحه را به‌صورت عمودی باز می‌کند. برای چرخش به حالت افقی، در آنجا روی دکمهٔ تمام‌صفحه ضربه بزنید.'
   Download Settings:
     Download Folder: ویدیوها در این پوشه ذخیره می‌شوند. برای استفاده از پوشه «بارگیری‌ها»ی سیستم، خالی بگذارید.
     Global Additional yt-dlp Arguments: آرگومان‌های اضافی خط فرمان که برای هر بارگیری به yt-dlp فرستاده می‌شوند؛ برای مثال --cookies-from-browser firefox.

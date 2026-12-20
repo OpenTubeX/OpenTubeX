@@ -1270,6 +1270,10 @@ Settings:
       Metered: "Su reti a consumo"
       Always: "Sempre"
       Custom: "Personalizzato"
+    Landscape Rotation Modes:
+      Always: 'Sempre'
+      Fullscreen Button: 'Solo con il pulsante schermo intero'
+      Never: 'Mai'
   Channel Settings:
     Channel Settings: Impostazioni dei canali
     Channel Settings Description: Ricorda separatamente per ogni canale le impostazioni scelte durante la visione e le riapplica quando guardi un altro video dello stesso canale.
@@ -2630,6 +2634,7 @@ Video:
       Note at {time}: Nota a {time}
       Note: Nota
     Hide Video: Nascondi video
+    Rotate to Landscape: 'Ruota in orizzontale'
   External Media:
     Open Local Network Link: "Aprire {url}? Questo link punta a questo computer o alla tua rete locale."
     Dislikes: "Non mi piace | Non mi piace | Non mi piace"
@@ -3043,6 +3048,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Tocca due volte il lato destro del video per avanzare velocemente o il lato sinistro per riavvolgere, dell'intervallo di avanzamento veloce o riavvolgimento. Ogni ulteriore tocco sullo stesso lato salta di nuovo."
     Double-Tap With Two Fingers to Skip Chapters: "Tocca due volte con due dita il lato destro del video per passare al capitolo successivo, o il lato sinistro per tornare all'inizio del capitolo corrente. Nei primi 3 secondi di un capitolo, il lato sinistro porta invece al capitolo precedente, quindi ripetendo il gesto torni indietro un capitolo alla volta."
     Auto Select Dubs: Quando l'audio originale di un video è in una lingua che non sai leggere, riproduce il suo doppiaggio in una lingua che sai leggere, se disponibile. Sai leggere la lingua dell'app, la lingua dei contenuti e le lingue aggiunte in "Traduzione". Puoi comunque scegliere un'altra traccia audio nel lettore.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Con «Solo con il pulsante schermo intero», scorrere verso l’alto apre lo schermo intero in verticale. Tocca lì il pulsante schermo intero per ruotare in orizzontale.'
   Download Settings:
     Download Folder: I video vengono salvati in questa cartella. Lascia vuoto per usare la cartella Download del sistema.
     Global Additional yt-dlp Arguments: Argomenti aggiuntivi della riga di comando passati a yt-dlp per ogni download, ad esempio --cookies-from-browser firefox.

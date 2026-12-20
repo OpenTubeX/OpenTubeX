@@ -1367,6 +1367,10 @@ Settings:
       Metered: "På nettverk med datamåling"
       Always: "Alltid"
       Custom: "Tilpassa"
+    Landscape Rotation Modes:
+      Always: 'Alltid'
+      Fullscreen Button: 'Berre med fullskjermknappen'
+      Never: 'Aldri'
   Channel Settings:
     Channel Settings: Kanalinnstillingar
     Channel Settings Description: Hugs innstillingane du vel medan du ser på kvar einskild kanal, slik at dei blir brukte att neste gong du ser ein av videoane til kanalen.
@@ -2910,6 +2914,7 @@ Video:
       Note at {time}: Notat ved {time}
       Note: Notat
     Hide Video: Skjul video
+    Rotate to Landscape: 'Roter til liggjande'
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Attverande tid for førehandsannonsen: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Attverande ventetid for SABR: {remindingTimeSeconds}s'
@@ -3354,6 +3359,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Dobbelttrykk på høgre side av videoen for å spola framover eller på venstre side for å spola bakover med intervallet for framover- og bakoverspoling. Kvart nytt trykk på same side spolar igjen."
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingrar på høgre side av videoen for å hoppe til neste kapittel, eller på venstre side for å gå tilbake til starten av gjeldande kapittel. I dei første 3 sekunda av eit kapittel går venstre side i staden til førre kapittel, så når du gjentek det, går du bakover gjennom kapitla."
     Auto Select Dubs: Når originallyden i ein video er på eit språk du ikkje kan lese, vert dubbinga på eit språk du kan lese spela av, om ho finst. Du kan lese appspråket, innhaldsspråket og språka som er lagde til under «Omsetjing». Du kan framleis velje eit anna lydspor i spelaren.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Med «Berre med fullskjermknappen» opnar eit sveip oppover fullskjerm i ståande retning. Trykk på fullskjermknappen der for å rotere til liggjande.'
   External Player Settings:
     Ignore Default Arguments: Ikkje send andre standardargument enn URL-en til videoen til den eksterne spelaren, til dømes avspelingsfart eller URL til spelelista. Eigne argument vert framleis sende vidare.
   Download Settings:

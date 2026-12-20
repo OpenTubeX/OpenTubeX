@@ -1270,6 +1270,10 @@ Settings:
       Metered: "Trên mạng đo lưu lượng"
       Always: "Luôn luôn"
       Custom: "Tùy chỉnh"
+    Landscape Rotation Modes:
+      Always: 'Luôn luôn'
+      Fullscreen Button: 'Chỉ khi dùng nút toàn màn hình'
+      Never: 'Không bao giờ'
   Channel Settings:
     Channel Settings: Cài đặt kênh
     Channel Settings Description: Ghi nhớ riêng các cài đặt bạn chọn khi xem từng kênh để áp dụng lại vào lần sau khi bạn xem video của kênh đó.
@@ -2642,6 +2646,7 @@ Video:
       Note at {time}: Ghi chú tại {time}
       Note: Ghi chú
     Hide Video: Ẩn video
+    Rotate to Landscape: 'Xoay sang ngang'
   Playlist:
     Unavailable videos are hidden: '{count} video không có sẵn đã bị ẩn'
   External Media:
@@ -3060,6 +3065,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Nhấn đúp vào bên phải video để tua đi hoặc bên trái để tua lại theo khoảng thời gian tua đi / tua lại. Mỗi lần nhấn thêm vào cùng bên sẽ tua tiếp."
     Double-Tap With Two Fingers to Skip Chapters: "Nhấn đúp bằng hai ngón tay vào bên phải video để chuyển sang chương tiếp theo, hoặc bên trái để quay lại đầu chương hiện tại. Trong 3 giây đầu của một chương, bên trái sẽ chuyển về chương trước thay vì đầu chương, vì vậy khi lặp lại bạn sẽ lùi dần qua từng chương."
     Auto Select Dubs: Khi âm thanh gốc của video là ngôn ngữ bạn không đọc được, phát bản lồng tiếng bằng ngôn ngữ bạn đọc được, nếu có. Bạn đọc được ngôn ngữ ứng dụng, ngôn ngữ nội dung và các ngôn ngữ đã thêm trong "Dịch thuật". Bạn vẫn có thể chọn rãnh âm thanh khác trong trình phát.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Với "Chỉ khi dùng nút toàn màn hình", vuốt lên sẽ mở toàn màn hình ở chế độ dọc. Nhấn nút toàn màn hình ở đó để xoay sang ngang.'
   Download Settings:
     Download Folder: Video được lưu vào thư mục này. Để trống để dùng thư mục Tải xuống của hệ thống.
     Global Additional yt-dlp Arguments: Đối số dòng lệnh bổ sung được chuyển cho yt-dlp trong mọi lượt tải, ví dụ --cookies-from-browser firefox.

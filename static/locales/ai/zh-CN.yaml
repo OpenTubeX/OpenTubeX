@@ -1270,6 +1270,10 @@ Settings:
       Metered: "在按流量计费的网络上"
       Always: "始终"
       Custom: "自定义"
+    Landscape Rotation Modes:
+      Always: '始终'
+      Fullscreen Button: '仅限全屏按钮'
+      Never: '从不'
   Channel Settings:
     Channel Settings: 频道设置
     Channel Settings Description: 分别记住观看各频道时选择的设置，以便下次观看该频道的视频时再次应用。
@@ -2630,6 +2634,7 @@ Video:
       Note at {time}: '{time} 的笔记'
       Note: 笔记
     Hide Video: 隐藏视频
+    Rotate to Landscape: '旋转为横屏'
   External Media:
     Open Local Network Link: "要打开 {url} 吗？此链接指向这台电脑或你的本地网络。"
     Dislikes: "点踩"
@@ -3043,6 +3048,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "双击视频右侧快进，双击左侧快退，跳转距离为快进/快退间隔。在同一侧继续轻点会再次跳转。"
     Double-Tap With Two Fingers to Skip Chapters: "用双指双击视频右侧可跳到下一章，双击左侧可返回当前章节开头。在章节开始后的3秒内，左侧会改为跳到上一章，因此重复操作即可逐章后退。"
     Auto Select Dubs: 当视频的原始音频使用您读不懂的语言时，如有可用配音，则播放您能读懂的语言的配音。您能读懂的语言包括应用语言、内容语言以及在“翻译”中添加的语言。您仍可在播放器中选择其他音轨。
+    Rotate Wide Videos to Landscape in Fullscreen: '选择“仅限全屏按钮”时，向上滑动会以竖屏进入全屏。在那里点按全屏按钮即可旋转为横屏。'
   Download Settings:
     Download Folder: 视频将保存到此文件夹。留空则使用系统的“下载”文件夹。
     Global Additional yt-dlp Arguments: 每次下载时传递给 yt-dlp 的额外命令行参数，例如 --cookies-from-browser firefox。

@@ -42,7 +42,7 @@ test('restored Android Watch tabs retain comment previews and both panel entry p
         GeneralAutoLoadMorePaginatedItemsEnabled: true,
         FullscreenActions: ['comments'],
         PlayingInterfaceHideDelay: 30,
-        RotateFullscreenToLandscape: false,
+        FullscreenLandscapeRotation: 'never',
         EnterFullscreenOnDisplayRotate: false,
         ShowPlayerControlsWhenPaused: true,
         ShowFullscreenActionsWhenPaused: true

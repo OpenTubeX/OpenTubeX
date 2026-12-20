@@ -1357,6 +1357,10 @@ Settings:
       Metered: "En redes de uso medido"
       Always: "Siempre"
       Custom: "Personalizado"
+    Landscape Rotation Modes:
+      Always: 'Siempre'
+      Fullscreen Button: 'Solo con el botón de pantalla completa'
+      Never: 'Nunca'
   Channel Settings:
     Channel Settings: Ajustes de canales
     Channel Settings Description: Recuerda por separado los ajustes que elijas al ver cada canal para volver a aplicarlos la próxima vez que veas uno de sus videos.
@@ -3014,6 +3018,7 @@ Video:
       Note at {time}: Nota en {time}
       Note: Nota
     Hide Video: Ocultar video
+    Rotate to Landscape: 'Girar a horizontal'
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Tiempo restante previo al anuncio: {remindingTimeSeconds} s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Tiempo restante de retroceso de SABR: {remindingTimeSeconds} s'
@@ -3504,6 +3509,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Tocá dos veces el lado derecho del video para avanzar o el izquierdo para retroceder según el período de avance rápido / retroceso. Cada toque adicional en el mismo lado vuelve a saltar."
     Double-Tap With Two Fingers to Skip Chapters: "Tocá dos veces con dos dedos el lado derecho del video para saltar al siguiente capítulo, o el lado izquierdo para volver al inicio del capítulo actual. En los primeros 3 segundos de un capítulo, el lado izquierdo va en cambio al capítulo anterior, así que si lo repetís vas retrocediendo por los capítulos."
     Auto Select Dubs: Cuando el audio original de un video está en un idioma que no leés, se reproduce su doblaje en uno que sí leés, si lo tiene. Leés el idioma de la aplicación, el idioma del contenido y los idiomas agregados en «Traducción». Podés seguir eligiendo otra pista de audio en el reproductor.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Con «Solo con el botón de pantalla completa», deslizar hacia arriba abre la pantalla completa en vertical. Tocá ahí el botón de pantalla completa para girar a horizontal.'
   External Player Settings:
     External Player: La elección de un reproductor externo mostrará un icono, para abrir el video (lista de reproducción si es compatible) en el reproductor externo, en la miniatura. Atención, los ajustes de Invidious no afectan a los reproductores externos.
     Custom External Player Executable: Por defecto, OpenTubeX buscará el reproductor externo seleccionado mediante la variable de entorno PATH, de no encontrarlo, podrás especificar una ruta personalizada acá.

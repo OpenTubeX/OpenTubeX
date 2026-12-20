@@ -1285,6 +1285,10 @@ Settings:
       Metered: "Op netwerken met datalimiet"
       Always: "Altijd"
       Custom: "Aangepast"
+    Landscape Rotation Modes:
+      Always: 'Altijd'
+      Fullscreen Button: 'Alleen met de knop voor volledig scherm'
+      Never: 'Nooit'
   Channel Settings:
     Channel Settings: Kanaalinstellingen
     Channel Settings Description: Onthoud de instellingen die je tijdens het kijken kiest afzonderlijk voor elk kanaal, zodat ze weer worden toegepast wanneer je een andere video van dat kanaal bekijkt.
@@ -2689,6 +2693,7 @@ Video:
       Note at {time}: Notitie bij {time}
       Note: Notitie
     Hide Video: Video verbergen
+    Rotate to Landscape: 'Naar liggend draaien'
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Resterende tijd van preroll-advertentie: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Resterende SABR-wachttijd: {remindingTimeSeconds}s'
@@ -3111,6 +3116,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Dubbeltik op de rechterkant van de video om vooruit te spoelen of op de linkerkant om terug te spoelen, met de ingestelde doorspoel-/terugspoelstap. Elke volgende tik op dezelfde kant spoelt opnieuw."
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers op de rechterkant van de video om naar het volgende hoofdstuk te gaan, of op de linkerkant om terug te gaan naar het begin van het huidige hoofdstuk. In de eerste 3 seconden van een hoofdstuk gaat de linkerkant in plaats daarvan naar het vorige hoofdstuk, dus door het te herhalen ga je stap voor stap terug door de hoofdstukken."
     Auto Select Dubs: Als de oorspronkelijke audio van een video in een taal is die je niet kunt lezen, wordt de nagesynchroniseerde versie in een taal die je wel kunt lezen afgespeeld, als die er is. Je kunt de taal van de app, de taal van de inhoud en de talen lezen die onder 'Vertaling' zijn toegevoegd. Je kunt in de speler nog steeds een ander audiospoor kiezen.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Met ‘Alleen met de knop voor volledig scherm’ opent omhoog vegen het volledige scherm in staande stand. Tik daar op de knop voor volledig scherm om naar liggend te draaien.'
   Download Settings:
     Download Folder: Video's worden in deze map opgeslagen. Laat dit leeg om de downloadmap van je systeem te gebruiken.
     Global Additional yt-dlp Arguments: Aanvullende opdrachtregelargumenten die bij elke download aan yt-dlp worden doorgegeven, bijvoorbeeld --cookies-from-browser firefox.

@@ -1272,6 +1272,10 @@ Settings:
       Metered: "Na mrežama s ograničenim prometom"
       Always: "Uvijek"
       Custom: "Prilagođeno"
+    Landscape Rotation Modes:
+      Always: 'Uvijek'
+      Fullscreen Button: 'Samo gumbom za cijeli zaslon'
+      Never: 'Nikad'
   Channel Settings:
     Channel Settings: Postavke kanala
     Channel Settings Description: Postavke koje odaberete tijekom gledanja pamte se zasebno za svaki kanal kako bi se ponovno primijenile kada sljedeći put gledate neki njegov videozapis.
@@ -2658,6 +2662,7 @@ Video:
       Note at {time}: Bilješka u {time}
       Note: Bilješka
     Hide Video: Sakrij videozapis
+    Rotate to Landscape: 'Zakreni u pejzažni prikaz'
   Station: Postaja
   Playlist:
     Unavailable videos are hidden: '{count} nedostupan videozapis je skriven | {count} nedostupna videozapisa su skrivena | {count} nedostupnih videozapisa je skriveno'
@@ -3077,6 +3082,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Dvaput dodirnite desnu stranu videozapisa za premotavanje naprijed ili lijevu za premotavanje natrag, za interval premotavanja naprijed/natrag. Svaki sljedeći dodir na istoj strani ponovno premotava."
     Double-Tap With Two Fingers to Skip Chapters: "Dvaput dodirnite s dva prsta desnu stranu videozapisa za prelazak na sljedeće poglavlje ili lijevu stranu za povratak na početak trenutnog poglavlja. Tijekom prve 3 sekunde poglavlja lijeva strana umjesto toga prelazi na prethodno poglavlje, pa ponavljanjem idete unatrag kroz poglavlja."
     Auto Select Dubs: Kada je izvorni zvuk videozapisa na jeziku koji ne razumijete, reproducira se njegova sinkronizacija na jeziku koji razumijete, ako postoji. Razumijete jezik aplikacije, jezik sadržaja i jezike dodane pod „Prijevod”. U reproduktoru i dalje možete odabrati drugu audio snimku.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Uz „Samo gumbom za cijeli zaslon” povlačenje prema gore otvara cijeli zaslon u portretnom prikazu. Ondje dodirnite gumb za cijeli zaslon za zakretanje u pejzažni prikaz.'
   Download Settings:
     Download Folder: Videozapisi se spremaju u ovu mapu. Ostavite prazno za upotrebu sustavske mape Preuzimanja.
     Global Additional yt-dlp Arguments: Dodatni argumenti naredbenog retka koji se prosljeđuju alatu yt-dlp pri svakom preuzimanju, primjerice --cookies-from-browser firefox.

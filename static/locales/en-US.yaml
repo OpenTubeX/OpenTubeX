@@ -1864,6 +1864,10 @@ Settings:
     Display Play Button In Video Player: "Display play button in video player"
     Enter Fullscreen on Display Rotate: Enter fullscreen when the screen rotates to landscape
     Rotate Wide Videos to Landscape in Fullscreen: Rotate wide videos to landscape in fullscreen
+    Landscape Rotation Modes:
+      Always: Always
+      Fullscreen Button: Fullscreen button only
+      Never: Never
     Swipe Up or Down to Enter or Exit Fullscreen: Swipe up or down to enter or exit fullscreen
     Show Playback Rate Adjusted Timestamp: "Show times adjusted to the playback speed"
     Use YouTube-style Shorts: Use YouTube-style Shorts
@@ -3549,6 +3553,7 @@ Video:
     Pull up for precise seeking: Pull up for precise seeking
     Precise seeking, drag down to exit: Precise seeking · Drag down to exit
     Playing in Picture-in-Picture: Playing in Picture-in-Picture
+    Rotate to Landscape: Rotate to landscape
     Music Mode: Music Mode
     DLNA:
       Cast: Cast to a DLNA device
@@ -4276,6 +4281,7 @@ Tooltips:
     Upcoming Videos to Preload: Fetches and caches yt-dlp stream URLs for up to this many videos that can play next. The watch queue takes priority over playlists and recommendations.
     Concurrent Preloads: The maximum number of yt-dlp processes used to preload videos at once. Higher values use more CPU, memory, and network bandwidth.
     Ask Before Preloading Large Playlists: Asks for confirmation before preloading all videos of a playlist with more than {count} videos.
+    Rotate Wide Videos to Landscape in Fullscreen: With "Fullscreen button only", swiping up enters fullscreen in portrait. Tap the fullscreen button there to rotate to landscape.
     Ignore System Rotation Lock for Fullscreen: Use physical device rotation to enter and exit fullscreen even when Android's auto-rotate is off.
     Keep Status Bar Hidden in Fullscreen: Show the status bar only when you swipe from the screen edge, and hide it again after a moment. Tapping the player no longer shows it.
   External Player Settings:

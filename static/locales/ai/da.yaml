@@ -1294,6 +1294,10 @@ Settings:
       Metered: "På forbrugsafregnede netværk"
       Always: "Altid"
       Custom: "Brugerdefineret"
+    Landscape Rotation Modes:
+      Always: 'Altid'
+      Fullscreen Button: 'Kun med fuldskærmsknappen'
+      Never: 'Aldrig'
   Channel Settings:
     Channel Settings: Kanalindstillinger
     Channel Settings Description: Husk de indstillinger, du vælger under afspilning, for hver kanal, så de anvendes igen, næste gang du ser en af kanalens videoer.
@@ -2706,6 +2710,7 @@ Video:
       Note at {time}: Note ved {time}
       Note: Note
     Hide Video: Skjul video
+    Rotate to Landscape: 'Rotér til liggende'
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Resterende tid for preroll-annonce: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Resterende SABR-ventetid: {remindingTimeSeconds}s'
@@ -3132,6 +3137,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Dobbelttryk på højre side af videoen for at spole frem eller på venstre side for at spole tilbage med intervallet for spol frem/tilbage. Hvert yderligere tryk på samme side spoler igen."
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttryk med to fingre i højre side af videoen for at springe til næste kapitel, eller i venstre side for at gå tilbage til starten af det aktuelle kapitel. I de første 3 sekunder af et kapitel går venstre side i stedet til det forrige kapitel, så når du gentager det, går du baglæns gennem kapitlerne."
     Auto Select Dubs: Når en videos originale lyd er på et sprog, du ikke læser, afspilles dens eftersynkronisering på et sprog, du læser, hvis den har en. Du læser appens sprog, indholdssproget og de sprog, der er tilføjet under "Oversættelse". Du kan stadig vælge et andet lydspor i afspilleren.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Med "Kun med fuldskærmsknappen" åbner et stryg opad fuld skærm i stående format. Tryk på fuldskærmsknappen der for at rotere til liggende.'
   Download Settings:
     Download Folder: Videoer gemmes i denne mappe. Lad feltet stå tomt for at bruge systemets Downloads-mappe.
     Global Additional yt-dlp Arguments: Yderligere kommandolinjeargumenter, der sendes til yt-dlp ved hver download, f.eks. --cookies-from-browser firefox.

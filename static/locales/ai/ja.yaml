@@ -1270,6 +1270,10 @@ Settings:
       Metered: "従量制ネットワーク使用時"
       Always: "常にオン"
       Custom: "カスタム"
+    Landscape Rotation Modes:
+      Always: '常に'
+      Fullscreen Button: '全画面ボタンを使ったときのみ'
+      Never: 'しない'
   Channel Settings:
     Channel Settings: チャンネル設定
     Channel Settings Description: 視聴中に選んだ設定をチャンネルごとに記憶し、次回そのチャンネルの動画を見るときに再度適用します。
@@ -2630,6 +2634,7 @@ Video:
       Note at {time}: '{time} のメモ'
       Note: メモ
     Hide Video: 動画を非表示
+    Rotate to Landscape: '横向きに回転'
   External Media:
     Open Local Network Link: "{url} を開きますか？このリンクはこのコンピューターまたはローカルネットワークを指しています。"
     Dislikes: "低評価"
@@ -3043,6 +3048,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "動画の右側をダブルタップすると早送り、左側をダブルタップすると巻き戻しします。移動量は早送り/巻き戻し間隔です。同じ側をさらにタップするたびに再度スキップします。"
     Double-Tap With Two Fingers to Skip Chapters: "動画の右側を2本指でダブルタップすると次のチャプターへ、左側をダブルタップすると現在のチャプターの先頭へ移動します。チャプター開始から3秒以内は、左側で代わりに前のチャプターへ移動するため、繰り返すとチャプターを順にさかのぼれます。"
     Auto Select Dubs: 動画の元の音声が読めない言語の場合、読める言語の吹き替えがあればそれを再生します。読める言語とは、アプリの表示言語、コンテンツの言語、「翻訳」で追加した言語です。プレーヤーでは引き続きほかのオーディオ トラックを選択できます。
+    Rotate Wide Videos to Landscape in Fullscreen: '「全画面ボタンを使ったときのみ」では、上にスワイプすると縦向きの全画面になります。そこで全画面ボタンをタップすると横向きに回転します。'
   Download Settings:
     Download Folder: 動画をこのフォルダーに保存します。空欄にすると、システムのダウンロードフォルダーを使用します。
     Global Additional yt-dlp Arguments: 'すべてのダウンロードでyt-dlpに渡す追加のコマンドライン引数です。例: --cookies-from-browser firefox'

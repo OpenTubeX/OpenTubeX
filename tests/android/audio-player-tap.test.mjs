@@ -33,7 +33,7 @@ test('audio surface taps toggle controls without interrupting playback', {
         AutoplayVideos: false,
         UseSponsorBlock: false,
         UseReturnYouTubeDislikes: false,
-        RotateFullscreenToLandscape: false,
+        FullscreenLandscapeRotation: 'never',
         EnterFullscreenOnDisplayRotate: false,
         PlayingInterfaceHideDelay: 30,
       }

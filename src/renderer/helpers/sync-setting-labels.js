@@ -136,6 +136,7 @@ export const SYNC_SETTING_LABELS = {
   saveChannelData: 'Settings.Subscription Settings.Save Channel Data',
   indexSubscribedChannels: 'Settings.Subscription Settings.Index Subscribed Channels',
   inactiveChannelNotificationDays: 'Settings.Subscription Settings.Notify About Inactive Channels',
+  fullscreenLandscapeRotation: 'Settings.Player Settings.Rotate Wide Videos to Landscape in Fullscreen',
   fullscreenRotationIgnoresSystemLock: 'Settings.Player Settings.Ignore System Rotation Lock for Fullscreen',
   keepStatusBarHiddenInFullscreen: 'Settings.Player Settings.Keep Status Bar Hidden in Fullscreen',
   expandSideBar: 'Settings.Theme Settings.Expand Side Bar by Default',
@@ -317,7 +318,6 @@ export const SYNC_SETTING_LABELS = {
   rewindOnResume: 'Settings.Player Settings.Rewind on Resume',
   rewindOnResumeMinimumPause: 'Settings.Player Settings.Minimum Pause Before Rewinding',
   returnYouTubeDislikesUrl: 'Settings.Return YouTube Dislike Settings.Return YouTube Dislike Url',
-  rotateFullscreenToLandscape: 'Settings.Player Settings.Rotate Wide Videos to Landscape in Fullscreen',
   rssFeedsAutoRefreshInterval: 'Settings.Subscription Settings.RSS Feeds Auto Refresh Interval',
   rssFeedsSortBy: [
     'Settings.Subscription Settings.RSS Feeds',
@@ -628,6 +628,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
     stats: 'Stats.Stats',
     twitch: 'Twitch Page.Twitch',
   },
+  fullscreenLandscapeRotation: { always: `${player}Landscape Rotation Modes.Always`, button: `${player}Landscape Rotation Modes.Fullscreen Button`, never: `${player}Landscape Rotation Modes.Never` },
   gridColumns: { 0: `${general}Grid Columns.Auto` },
   linkUnderline: { hover: `${general}Link Underlines.On Hover`, never: `${general}Link Underlines.Never`, always: `${general}Link Underlines.Always` },
   listType: { grid: `${general}Video View Type.Grid`, fullWidth: `${general}Video View Type.Full Width`, list: `${general}Video View Type.List` },
