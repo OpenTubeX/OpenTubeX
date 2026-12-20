@@ -10160,6 +10160,8 @@ class CaptionTranslationError extends Error {
 
 /** @type {Set<() => void>} */
 const playerRequestFilterCancels = new Set()
+// While the player unloads, request filters that start are cancelled right away
+let playerUnloading = false
 
 /**
  * Lets the player unload without waiting for a request filter, which Shaka can't abort but waits for,
@@ -10171,12 +10173,19 @@ const playerRequestFilterCancels = new Set()
 function cancelledWithPlayer(promise) {
   return new Promise((resolve, reject) => {
     const cancel = () => reject(new CaptionTranslationError(new DOMException('The player unloaded', 'AbortError')))
+    if (playerUnloading) {
+      cancel()
+      return
+    }
     playerRequestFilterCancels.add(cancel)
     promise.then(resolve, reject).finally(() => playerRequestFilterCancels.delete(cancel))
   })
 }
 
 function cancelPlayerRequestFilters() {
+  playerUnloading = true
+  // Translations that go on don't change the captions of the next load
+  captionTranslationSelectionGeneration++
   for (const cancel of playerRequestFilterCancels) cancel()
   playerRequestFilterCancels.clear()
 }
@@ -14039,7 +14048,9 @@ async function unloadForFormatSwitch() {
   cancelPlayerRequestFilters()
   try {
     await player.unload()
-  } catch { }
+  } catch { } finally {
+    playerUnloading = false
+  }
 }
 
 let formatSwitchGeneration = 0
