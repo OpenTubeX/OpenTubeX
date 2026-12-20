@@ -1,7 +1,7 @@
 <template>
   <span
     class="profileIcon"
-    :style="{ background: profile.bgColor, color: profile.textColor }"
+    :style="{ background: profile.bgColor, color: textColor }"
   >
     <FtRetryImage
       v-if="imageSource"
@@ -29,6 +29,7 @@ import { computed } from 'vue'
 import { FtIcon } from '@opentubex/icons'
 import FtRetryImage from '../FtRetryImage.vue'
 
+import { getProfileTextColor } from '../../helpers/colors'
 import { getCustomIconImageSource } from '../../helpers/customIcons'
 import { PROFILE_ICONS } from '../../helpers/profileIcons'
 
@@ -42,6 +43,8 @@ const props = defineProps({
     default: ''
   }
 })
+
+const textColor = computed(() => getProfileTextColor(props.profile))
 
 const imageSource = computed(() => getCustomIconImageSource(props.profile.icon))
 

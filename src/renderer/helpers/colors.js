@@ -1,5 +1,5 @@
 import { randomArrayItem } from './utils'
-import { CATPPUCCIN_MACCHIATO_COLORS } from '../../constants'
+import { CATPPUCCIN_MACCHIATO_COLORS, THEME_BG_COLOR, THEME_TEXT_COLOR } from '../../constants'
 import { cssColorToHex } from '../../customTheme.js'
 
 export const colors = [
@@ -213,4 +213,16 @@ export function calculateColorLuminance(colorValue) {
   } else {
     return '#FFFFFF'
   }
+}
+
+/**
+ * The text color for a profile's icon. Profile text colors are derived from
+ * their backgrounds, so derive them again instead of trusting stored, imported,
+ * or synced values that can leave the icon unreadable.
+ * @param {{ bgColor?: string, textColor?: string }} profile
+ * @returns {string | undefined}
+ */
+export function getProfileTextColor({ bgColor, textColor }) {
+  if (bgColor === THEME_BG_COLOR) return THEME_TEXT_COLOR
+  return typeof bgColor === 'string' && /^(#|rgb)/i.test(bgColor) ? calculateColorLuminance(bgColor) : textColor
 }
