@@ -43,11 +43,14 @@ final class YouTubeSessionProfile {
             return CookieManager.getInstance();
         }
         ProfileStore store = ProfileStore.getInstance();
-        // A session that ended in an earlier process, or whose activity was killed
-        if (fresh) delete(store);
-        CookieManager cookies = store.getOrCreateProfile(NAME).getCookieManager();
+        // A session that ended in an earlier process, or whose activity was
+        // killed. One from this process is still in use, so it gets emptied,
+        // in case the last one's cleanup didn't finish.
+        boolean deleted = fresh && delete(store);
+        Profile profile = store.getOrCreateProfile(NAME);
+        if (fresh && !deleted) empty(profile);
         WebViewCompat.setProfile(view, NAME);
-        return cookies;
+        return profile.getCookieManager();
     }
 
     /**
@@ -63,11 +66,7 @@ final class YouTubeSessionProfile {
         ProfileStore store = ProfileStore.getInstance();
         if (delete(store)) return;
         Profile profile = store.getProfile(NAME);
-        if (profile == null) return;
-        CookieManager cookies = profile.getCookieManager();
-        cookies.removeAllCookies(null);
-        cookies.flush();
-        profile.getWebStorage().deleteAllData();
+        if (profile != null) empty(profile);
     }
 
     /**
@@ -77,8 +76,8 @@ final class YouTubeSessionProfile {
     static void clearLegacySession(Context context) {
         SharedPreferences preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
         if (preferences.getBoolean(LEGACY_SESSION_CLEARED, false)) return;
-        clearSharedStore();
-        preferences.edit().putBoolean(LEGACY_SESSION_CLEARED, true).apply();
+        // Only once the cookies are gone, so an app closed before then tries again
+        clearSharedStore(() -> preferences.edit().putBoolean(LEGACY_SESSION_CLEARED, true).apply());
     }
 
     /** @return whether the session is gone */
@@ -92,14 +91,28 @@ final class YouTubeSessionProfile {
         }
     }
 
+    private static void empty(Profile profile) {
+        CookieManager cookies = profile.getCookieManager();
+        cookies.removeAllCookies(null);
+        cookies.flush();
+        profile.getWebStorage().deleteAllData();
+    }
+
+    private static void clearSharedStore() {
+        clearSharedStore(null);
+    }
+
     /**
      * Older WebViews have one cookie store, whose cookies can't be removed by
      * site, so this also ends the Rumble browser check, which only costs
      * another check.
      */
-    private static void clearSharedStore() {
+    private static void clearSharedStore(Runnable cleared) {
         CookieManager cookies = CookieManager.getInstance();
-        cookies.removeAllCookies(null);
+        cookies.removeAllCookies(cleared == null ? null : removed -> {
+            cookies.flush();
+            cleared.run();
+        });
         cookies.flush();
         WebStorage storage = WebStorage.getInstance();
         for (String origin : SESSION_ORIGINS) storage.deleteOrigin(origin);

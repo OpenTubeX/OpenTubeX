@@ -6,7 +6,7 @@ import AVFoundation
 /// a rendition for each caption track, so they show in the player's subtitle menu.
 final class CaptionedHLS: NSObject, AVAssetResourceLoaderDelegate, @unchecked Sendable {
     static let scheme = "opentubex-hls"
-    /// Without cookies or a disk cache, like the app's other requests
+    /// Without persistent cookies or a disk cache, like the app's other requests
     private static let session = URLSession(configuration: .ephemeral)
     let asset: AVURLAsset
     private let manifest: URL

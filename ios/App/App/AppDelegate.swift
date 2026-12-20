@@ -55,14 +55,9 @@ enum BackupExclusion {
         for directory in directories { exclude(directory) }
     }
 
-    /// Excluding a directory also excludes what it contains, including later files.
     static func exclude(_ directory: URL) {
         do {
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            var url = directory
-            var values = URLResourceValues()
-            values.isExcludedFromBackup = true
-            try url.setResourceValues(values)
+            try HomeWidgetStore.createDirectoryOutsideBackups(directory)
         } catch {
             NSLog("Unable to exclude %@ from backups: %@", directory.lastPathComponent, error.localizedDescription)
         }

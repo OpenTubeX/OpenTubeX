@@ -41,7 +41,7 @@ enum ShareActionStore {
         guard actions.contains(action), !text.isEmpty, text.utf8.count <= maximumTextLength, let directory else {
             throw CocoaError(.fileWriteUnknown)
         }
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try HomeWidgetStore.createDirectoryOutsideBackups(directory)
         let id = UUID().uuidString
         let data = try JSONEncoder().encode(QueuedShareAction(id: id, action: action, text: text, scope: scope))
         // The key sorts the actions in the order they were shared. It follows the

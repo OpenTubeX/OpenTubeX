@@ -133,6 +133,11 @@ public class YouTubeSessionActivityTest {
         assertFalse("The sign-in must not outlive the session browser", String.valueOf(remaining.get()).contains("SID=signed-in"));
         InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> assertFalse("BotGuard's store must not keep the sign-in",
             String.valueOf(CookieManager.getInstance().getCookie(youtube)).contains("SID=signed-in")));
+        // A cleanup that hasn't landed yet when the browser opens again
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            session.get().setCookie(youtube, "SID=signed-in; Secure; Path=/; Max-Age=3600");
+            session.get().flush();
+        });
         try (ActivityScenario<YouTubeSessionActivity> scenario = launch()) {
             scenario.onActivity(activity -> {
                 try {
