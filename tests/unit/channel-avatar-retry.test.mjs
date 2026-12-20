@@ -63,12 +63,29 @@ async function mountAvatar(t, nativeResult, componentPath = 'FtChannelAvatar/FtC
     },
     clearTimeout: id => timers.delete(id)
   })
+  const FtCustomImageIconModule = componentPath === 'FtIcon/FtIcon.vue'
+    ? runInNewContext(
+        `${(await readFile(new URL('../../src/renderer/components/FtIcon/FtCustomImageIcon.js', import.meta.url), 'utf8'))
+          .replace(/import \{([^}]+)\} from ["']vue["'];?/g, (_, imports) => `const {${imports.replace(/ as /g, ': ')}} = Vue`)
+          .replace(/^import .* from .*\n/gm, '')
+          .replaceAll('export const ', 'const ')
+          .replaceAll('export function ', 'function ')
+          .replace('export default', 'const FtCustomImageIcon =')}; ({ FtCustomImageIcon, applyForwardedAttrs, buildIconStyle, vSvgIcon })`,
+        {
+          Vue,
+          getIconSvgTemplate: () => null,
+          resolveIconifyId: () => 'test:icon',
+        }
+      )
+    : null
   const Avatar = componentPath === 'FtRetryImage.vue'
     ? RetryImage
     : await compileComponent(componentPath, {
         FtRetryImage: RetryImage,
         FtIcon: { render: () => Vue.h('fallback') },
         Icon: { render: () => Vue.h('fallback') },
+        ...(FtCustomImageIconModule ?? {}),
+        getIconSvgTemplate: () => null,
         getCustomIconImageSource,
         resolveIconifyId: () => 'test:icon',
         normalizeIcon: () => null,
