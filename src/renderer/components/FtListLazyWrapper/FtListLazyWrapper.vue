@@ -21,8 +21,8 @@
       v-if="visible"
     >
       <component
-        :is="blocked ? FtBlockedItem : UnwrappedItem"
-        v-bind="blocked ? { blocked: true, revealKey: blockedRevealKey } : null"
+        :is="blurBlockedItems ? FtBlockedItem : UnwrappedItem"
+        v-bind="blurBlockedItems ? { blocked, revealKey: blockedRevealKey } : null"
       >
         <FtListFeedItem
           v-if="externalMediaItem"
@@ -102,7 +102,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, reactive, ref, useAttrs, useTemplateRef, watch } from 'vue'
+import { computed, effectScope, onBeforeUnmount, reactive, ref, useAttrs, useTemplateRef, watch } from 'vue'
 import {
   getRememberedListItemHeight,
   observeWindowedListItem,
@@ -131,7 +131,8 @@ import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { externalMediaHistoryItem, isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 
 // Functional pass-through avoids mounting a full FtBlockedItem component
-// instance for the overwhelming majority of unblocked feed cards.
+// instance on every card when blocked items are not blurred. While they are,
+// FtBlockedItem stays mounted to cover items that become blocked again.
 const UnwrappedItem = (_props, { slots }) => slots.default?.()
 UnwrappedItem.inheritAttrs = false
 
@@ -550,12 +551,13 @@ let typographyRemeasureWatched = false
 function ensureTypographyRemeasureWatch() {
   if (typographyRemeasureWatched || typeof store.watch !== 'function') return
   typographyRemeasureWatched = true
-  // One shared watcher replaces a per-row watcher on every feed card shell.
-  store.watch(
+  // One shared watcher replaces a per-row watcher on every feed card shell. Its
+  // detached scope keeps it running after the row that created it unmounts.
+  effectScope(true).run(() => store.watch(
     (_state, getters) => [getters.getTitleLineLimit, getters.getFontSize, getters.getAppFont],
     () => remeasureAllWindowedLists(),
     { flush: 'post' }
-  )
+  ))
 }
 </script>
 

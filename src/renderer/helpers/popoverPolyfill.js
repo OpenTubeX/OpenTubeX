@@ -1,20 +1,16 @@
+import { apply, isSupported } from '@oddbird/popover-polyfill/fn'
+
 // Popover needs Chrome 114, which Huawei's WebView and other ones the Play Store
 // does not update can lack.
 // The polyfill marks open popovers with a class, which styles must match too,
 // as CSS cannot be polyfilled.
 const OPEN_CLASS = ':popover-open'
 
-const nativePopoverSupported = typeof HTMLElement !== 'undefined' && 'popover' in HTMLElement.prototype
-
-// Electron and modern browsers already implement native popover; avoid loading
-// and executing the polyfill module on startup when it is not needed.
-if (!process.env.IS_ELECTRON && !nativePopoverSupported) {
-  import('@oddbird/popover-polyfill/fn').then(({ apply, isSupported }) => {
-    if (!isSupported()) {
-      apply()
-      keepOpenClass()
-    }
-  })
+// Electron always supports popovers, so its build drops the polyfill. Other
+// runtimes install it synchronously, before anything shows a popover.
+if (!process.env.IS_ELECTRON && !isSupported()) {
+  apply()
+  keepOpenClass()
 }
 
 /**
