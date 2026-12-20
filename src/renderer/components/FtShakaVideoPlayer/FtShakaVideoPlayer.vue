@@ -13308,11 +13308,24 @@ onMounted(async () => {
   localPlayer.addEventListener('loading', resetLiveEdgeSource)
   videoElement.addEventListener('seeking', resetAtLiveEdge)
 
+  // Avoid constructing Shaka's default controls, overflow menu, and context
+  // menu only to destroy and rebuild them in configureUI(true). Every key
+  // overridden here is set explicitly by uiConfig in configureUI(true).
+  // Keep addSeekBar at its default: Shaka's initial createDOM_ reads
+  // controlsButtonPanel_ when addSeekBar is false before creating it.
   ui = new shaka.ui.Overlay(
     localPlayer,
     container.value,
     videoElement,
-    vrCanvas.value
+    vrCanvas.value,
+    {
+      controlPanelElements: [],
+      bigButtons: [],
+      topControlPanelElements: [],
+      overflowMenuButtons: [],
+      contextMenuElements: [],
+      customContextMenu: false,
+    }
   )
   // Read by the time display (see the shaka-player patch)
   ui.getControls().ftGetSecondsBehindLive = getSecondsBehindLive
@@ -13377,13 +13390,14 @@ onMounted(async () => {
   }
   player = controls.getPlayer()
   const textDisplayFactory = player.getConfiguration().textDisplayFactory
+  // Its text displayer settings apply before following the configuration,
+  // so that Shaka's defaults don't replace the caption settings
   player.configure({
+    ...getPlayerConfig(props.format, preferAutoQuality.value),
     textDisplayFactory: instance => {
       captionTextDisplayer = textDisplayFactory(instance)
       return captionTextDisplayer
     },
-    // Before following the configuration, so that Shaka's defaults don't replace the settings
-    textDisplayer: getCaptionTextDisplayerConfig(captionSettings.value),
   })
   nativeCaptionTiming = bindNativeCaptionTiming(
     videoElement,
@@ -13409,8 +13423,6 @@ onMounted(async () => {
   player.addEventListener('segmentappended', saveMeasuredBandwidth)
 
   player.addEventListener('error', event => handleError(event.detail, 'shaka error handler'))
-
-  player.configure(getPlayerConfig(props.format, preferAutoQuality.value))
 
   if (process.env.SUPPORTS_LOCAL_API) {
     player.getNetworkingEngine().registerRequestFilter(requestFilter)
@@ -13731,21 +13743,12 @@ async function performFirstLoad(isCurrentLoad = () => true, startTime = props.st
   const isCurrentInitialLoad = () => generation === formatSwitchGeneration && isCurrentLoad()
   clearSabrBackoffTimer()
   clearPreRollTimer()
-  if (process.env.SUPPORTS_LOCAL_API && sabrStream) {
-    // Longer timeout for receiving larger responses
+  const expectedRetryTimeout = process.env.SUPPORTS_LOCAL_API && sabrStream ? 30 * 1000 * 2 : 30 * 1000
+  if (player.getConfiguration?.()?.streaming?.retryParameters?.timeout !== expectedRetryTimeout) {
     player.configure({
       streaming: {
         retryParameters: {
-          timeout: 30 * 1000 * 2,
-        }
-      }
-    })
-  } else {
-    // Reset to default value
-    player.configure({
-      streaming: {
-        retryParameters: {
-          timeout: 30 * 1000,
+          timeout: expectedRetryTimeout,
         }
       }
     })

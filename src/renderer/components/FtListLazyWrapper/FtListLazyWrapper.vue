@@ -20,9 +20,9 @@
     <template
       v-if="visible"
     >
-      <FtBlockedItem
-        :blocked="blocked"
-        :reveal-key="blockedRevealKey"
+      <component
+        :is="blurBlockedItems ? FtBlockedItem : UnwrappedItem"
+        v-bind="blurBlockedItems ? { blocked, revealKey: blockedRevealKey } : null"
       >
         <FtListFeedItem
           v-if="externalMediaItem"
@@ -96,16 +96,17 @@
           :appearance="appearance"
           :data="displayedData"
         />
-      </FtBlockedItem>
+      </component>
     </template>
   </div>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, reactive, ref, useAttrs, useTemplateRef, watch } from 'vue'
+import { computed, effectScope, onBeforeUnmount, reactive, ref, useAttrs, useTemplateRef, watch } from 'vue'
 import {
   getRememberedListItemHeight,
   observeWindowedListItem,
+  remeasureAllWindowedLists,
   rememberListItemHeight,
   WINDOWED_LIST_OVERSCAN_PX
 } from '../../helpers/windowedList.js'
@@ -128,6 +129,12 @@ import store from '../../store/index'
 import { isOnAiSlopList } from '../../helpers/aiSlopList'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { externalMediaHistoryItem, isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
+
+// Functional pass-through avoids mounting a full FtBlockedItem component
+// instance on every card when blocked items are not blurred. While they are,
+// FtBlockedItem stays mounted to cover items that become blocked again.
+const UnwrappedItem = (_props, { slots }) => slots.default?.()
+UnwrappedItem.inheritAttrs = false
 
 const props = defineProps({
   dataOverrides: {
@@ -435,12 +442,13 @@ if (windowed) {
       mount: () => { visible.value = true },
       unmount: height => { shellHeight.value = height; visible.value = false },
       isMounted: () => visible.value,
-      isProtected: () => {
+      isProtected: (reportBounds = null) => {
         let nearViewport = false
         if (deferWindowing) {
           if (!element.isConnected) return true
           // KeepAlive can report an old intersection as a feed tab reattaches.
           const bounds = element.getBoundingClientRect()
+          reportBounds?.(bounds)
           nearViewport = bounds.bottom > -WINDOWED_LIST_OVERSCAN_PX &&
             bounds.top < window.innerHeight + WINDOWED_LIST_OVERSCAN_PX
         }
@@ -464,12 +472,7 @@ if (windowed) {
     }, { flush: 'post' })
   }
   watch(() => [props.data, props.layout, props.appearance], () => windowItem?.refresh(), { flush: 'post' })
-  // Title line limits and text settings change row heights without a resize that remeasures shells.
-  watch(
-    [() => store.getters.getTitleLineLimit, () => store.getters.getFontSize, () => store.getters.getAppFont],
-    () => windowItem?.remeasure(),
-    { flush: 'post' }
-  )
+  ensureTypographyRemeasureWatch()
   onBeforeUnmount(() => windowItem?.dispose())
 }
 
@@ -541,6 +544,21 @@ const videoData = isPlaylistCard
   ? { videoId: props.data._id ?? props.data.playlistId, playlistItemId: props.data._id ?? props.data.playlistId }
   : { videoId: props.data.videoId, playlistItemId: props.playlistItemId }
 
+</script>
+
+<script>
+let typographyRemeasureWatched = false
+function ensureTypographyRemeasureWatch() {
+  if (typographyRemeasureWatched || typeof store.watch !== 'function') return
+  typographyRemeasureWatched = true
+  // One shared watcher replaces a per-row watcher on every feed card shell. Its
+  // detached scope keeps it running after the row that created it unmounts.
+  effectScope(true).run(() => store.watch(
+    (_state, getters) => [getters.getTitleLineLimit, getters.getFontSize, getters.getAppFont],
+    () => remeasureAllWindowedLists(),
+    { flush: 'post' }
+  ))
+}
 </script>
 
 <style scoped src="./FtListLazyWrapper.css" />

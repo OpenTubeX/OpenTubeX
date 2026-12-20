@@ -991,6 +991,8 @@ export function toDistractionFreeTitle(title, minUpperCase = 3) {
 
 /** @type {Map<string, Intl.NumberFormat>} */
 const numberFormatCache = new Map()
+const COMPACT_VIEW_COUNT_OPTIONS = { notation: 'compact' }
+const COMPACT_SUBSCRIBER_OPTIONS = { notation: 'compact', maximumSignificantDigits: 3 }
 
 /**
  * @param {number} number
@@ -999,8 +1001,17 @@ const numberFormatCache = new Map()
  */
 export function formatNumber(number, options = undefined) {
   const locale = i18n.global.locale.value
-  // Sorted keys give equivalent option objects the same formatter.
-  const key = options ? `${locale}|${JSON.stringify(options, Object.keys(options).sort())}` : locale
+  let key
+  if (!options) {
+    key = locale
+  } else if (options === COMPACT_VIEW_COUNT_OPTIONS) {
+    key = `${locale}|compact`
+  } else if (options === COMPACT_SUBSCRIBER_OPTIONS) {
+    key = `${locale}|compact3`
+  } else {
+    // Sorted keys give equivalent option objects the same formatter.
+    key = `${locale}|${JSON.stringify(options, Object.keys(options).sort())}`
+  }
   let formatter = numberFormatCache.get(key)
 
   if (!formatter) {
@@ -1019,12 +1030,12 @@ export function formatNumber(number, options = undefined) {
  * @returns {string}
  */
 export function formatViewCount(viewCount, shorten) {
-  return formatNumber(viewCount, shorten && isRoundedNumber(viewCount) ? { notation: 'compact' } : undefined)
+  return formatNumber(viewCount, shorten && isRoundedNumber(viewCount) ? COMPACT_VIEW_COUNT_OPTIONS : undefined)
 }
 
 export function formatSubscriberCount(number) {
   // aligns with subscriber count precision outlined here: https://support.google.com/youtube/answer/6051134
-  return formatNumber(number, number >= 1000 ? { notation: 'compact', maximumSignificantDigits: 3 } : undefined)
+  return formatNumber(number, number >= 1000 ? COMPACT_SUBSCRIBER_OPTIONS : undefined)
 }
 
 export function getTodayDateStrLocalTimezone() {

@@ -20,6 +20,12 @@ export function lastScrollPosition() {
   return lastScrollY
 }
 
+/** Records a known scroll position without reading `window.scrollY`. */
+export function setLastScrollPosition(position) {
+  lastScrollY = Math.max(0, position)
+  return lastScrollY
+}
+
 // Accumulate small scroll steps without reacting to subpixel jitter or overscroll.
 export function createMobileNavigationScroll({ revealThreshold = 8 } = {}) {
   let anchor = 0

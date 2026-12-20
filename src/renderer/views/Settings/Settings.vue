@@ -1300,9 +1300,9 @@ function observeActiveSettingsSection() {
   content.querySelectorAll(':scope > .section, :scope > .settingsSectionTabList, :scope > .settingsSearchResults').forEach(element => {
     settingsSectionResizeObserver.observe(element)
   })
-  // Desktop keeps this pane visible between categories; reconcile its retained
-  // scrollbar tracks. A fresh phone viewport at the origin has nothing to clamp.
-  if (isInDesktopView.value || content.scrollTop > 0) clampOverlayScrollTop(content, contentEnd)
+  // The ResizeObserver above delivers its initial notification after layout and
+  // before first paint, reconciling the scrollbar tracks without forcing a
+  // synchronous layout right as the section mounts.
 }
 
 function clampSettingsContentScroll(event) {

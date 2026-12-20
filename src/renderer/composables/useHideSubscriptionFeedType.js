@@ -1,6 +1,6 @@
-import { computed, inject, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { inject, ref } from 'vue'
 
+import i18n from '../i18n/index'
 import store from '../store'
 import { getSubscriptionFeedTypeOptions, getUpdatedSubscriptionFeedTypes, normalizeSubscriptionChannelSettings } from '../helpers/subscription-channels'
 import { showToast } from '../helpers/utils'
@@ -15,15 +15,17 @@ let pendingFeedTypeUpdates = Promise.resolve()
  * @param {boolean} isPost
  */
 export function useHideSubscriptionFeedType(getChannelId, isPost = false) {
-  const { t } = useI18n()
-  const feedType = inject(subscriptionFeedTypeKey, ref(null))
+  const feedType = inject(subscriptionFeedTypeKey, null)
   const saving = ref(false)
-  const channel = computed(() => store.getters.getSubscribedChannelsById.get(getChannelId()))
-  const option = computed(() => {
-    const type = getSubscriptionFeedTypeOptions(t).find(type => type.id === feedType.value)
+
+  function computeOption() {
+    if (feedType === null || !feedType.value) return null
+    const t = i18n.global.t
+    const type = getSubscriptionFeedTypeOptions(t).find(entry => entry.id === feedType.value)
     // Embedded videos in posts must not change the embedded author's post settings.
-    if (!type || isPost !== (type.id === 'posts') || !channel.value ||
-      !normalizeSubscriptionChannelSettings(channel.value).feedTypes.includes(type.id)) return null
+    if (!type || isPost !== (type.id === 'posts')) return null
+    const channel = store.getters.getSubscribedChannelsById.get(getChannelId())
+    if (!channel || !normalizeSubscriptionChannelSettings(channel).feedTypes.includes(type.id)) return null
 
     return {
       label: t('Subscriptions.Never show {type} from this channel in feeds again', { type: type.label }),
@@ -32,10 +34,18 @@ export function useHideSubscriptionFeedType(getChannelId, isPost = false) {
       wrapLabel: true,
       disabled: saving.value
     }
-  })
+  }
+
+  // Evaluated on demand only when the card's options/context menu opens,
+  // avoiding per-card useI18n() and computed() allocations during scroll.
+  const option = {
+    get value() {
+      return computeOption()
+    }
+  }
 
   function hide() {
-    if (!option.value || saving.value) return
+    if (!computeOption() || saving.value) return
     const channelId = getChannelId()
     const typeToHide = feedType.value
     saving.value = true
@@ -59,7 +69,7 @@ export function useHideSubscriptionFeedType(getChannelId, isPost = false) {
       } catch (error) {
         console.error(error)
         showToast({
-          message: t('Channel.Failed to save subscription settings'),
+          message: i18n.global.t('Channel.Failed to save subscription settings'),
           icon: ['fas', 'circle-exclamation']
         })
       } finally {

@@ -1,16 +1,14 @@
 <template>
   <!-- Keep a small box for lazy loading without expanding scroll overflow. -->
   <img
-    v-bind="{ ...$attrs, ...parentScope }"
+    v-bind="forwardedAttrs"
     :sizes="srcset ? imageSizes : undefined"
     :srcset="srcset || undefined"
     :src="imageUrl || undefined"
     :alt="$attrs.alt ?? ''"
     decoding="async"
+    :style="hasLoaded ? undefined : HIDDEN_IMAGE_STYLE"
     :class="{ downloadedContent: showsDownload }"
-    :style="hasLoaded ? null : {
-      position: 'absolute', visibility: 'hidden', pointerEvents: 'none', inlineSize: '1px', blockSize: '1px'
-    }"
     @error="retryImageLoad"
     @load="handleImageLoad"
     @vue:mounted="checkCachedImage"
@@ -18,7 +16,7 @@
   >
   <FtIcon
     v-if="!hasLoaded && fallbackIcon"
-    v-bind="{ ...$attrs, ...parentScope }"
+    v-bind="forwardedAttrs"
     class="retryImagePlaceholder"
     :class="{ 'ft-shimmer retryImageSkeleton': isLoading && useSkeleton, retryImageAvatar: isLoading && isAvatar }"
     :icon="fallbackIcon"
@@ -26,7 +24,7 @@
   />
   <span
     v-else-if="!hasLoaded && isLoading"
-    v-bind="{ ...$attrs, ...parentScope }"
+    v-bind="forwardedAttrs"
     class="retryImagePlaceholder retryImageShimmer ft-shimmer"
     aria-hidden="true"
   >
@@ -40,7 +38,7 @@
   </span>
   <img
     v-else-if="!hasLoaded"
-    v-bind="{ ...$attrs, ...parentScope }"
+    v-bind="forwardedAttrs"
     class="retryImagePlaceholder"
     :src="thumbnailPlaceholder"
     alt=""
@@ -49,7 +47,7 @@
 </template>
 
 <script setup>
-import { computed, getCurrentInstance, inject, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, getCurrentInstance, inject, onBeforeUnmount, ref, useAttrs, watch } from 'vue'
 import { FtIcon } from '@opentubex/icons'
 import store from '../store/index'
 import { getPreferredImageSource, getThumbnailVideoId, getVideoThumbnailFallbackUrl, getVideoThumbnailSrcset, isMissingThumbnailPlaceholder, rememberMissingThumbnail, thumbnailSizesKey } from '../helpers/videoThumbnail.js'
@@ -61,11 +59,19 @@ defineOptions({ inheritAttrs: false })
 
 // Multiple roots need the caller's scoped styles on both the image and placeholder.
 const parentScopeId = getCurrentInstance().vnode.scopeId
-const parentScope = parentScopeId ? { [parentScopeId]: '' } : {}
+const attrs = useAttrs()
+const forwardedAttrs = computed(() => parentScopeId ? { ...attrs, [parentScopeId]: '' } : attrs)
 
 const RETRY_DELAY_MS = 3000
 const SKELETON_TIMEOUT_MS = 10_000
 const NATIVE_RECOVERY_TIMEOUT_MS = 6000
+const HIDDEN_IMAGE_STYLE = Object.freeze({
+  position: 'absolute',
+  inlineSize: '1px',
+  blockSize: '1px',
+  visibility: 'hidden',
+  pointerEvents: 'none',
+})
 
 const props = defineProps({
   src: {

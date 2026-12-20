@@ -121,9 +121,12 @@ function isGridRendered(element) {
   return !hidden && isTabPresented?.value !== false && isRendered(element)
 }
 
-function updateGridSliderLimit() {
+function updateGridSliderLimit(knownRendered = false) {
   const element = gridElement.value?.$el
-  if (element) setThumbnailGridVisible(element, active && isGridRendered(element) && props.grid && gridWidth > 0, thumbnailSizeSetting)
+  if (!element) return
+  const visible = active && props.grid && gridWidth > 0 && !hidden && isTabPresented?.value !== false &&
+    (knownRendered || isRendered(element))
+  setThumbnailGridVisible(element, visible, thumbnailSizeSetting)
 }
 
 watch(() => props.grid, updateGridSliderLimit)
@@ -497,7 +500,7 @@ function updateGridWidth(contentWidth, viewportCrossedPhoneWidth = false) {
     }, 100)
 
     gridWidth = contentWidth
-    updateGridSliderLimit()
+    updateGridSliderLimit(contentWidth > 0 && (isTabPresented != null || element.closest('.backgroundTab') === null))
     applyThumbnailSizeStyles()
     thumbnailSizeReady.value = gridWidth > 0
     // thumbnailSizeReady resizes the cards once Vue renders it, and windowed
@@ -511,7 +514,9 @@ function updateGridWidth(contentWidth, viewportCrossedPhoneWidth = false) {
     return
   }
   // A grid that started at its remembered width shows the slider limit now.
-  if (firstMeasurement) updateGridSliderLimit()
+  if (firstMeasurement) {
+    updateGridSliderLimit(contentWidth > 0 && (isTabPresented != null || element.closest('.backgroundTab') === null))
+  }
   if (viewportCrossedPhoneWidth) {
     // Applies the phone column minimum to a constrained grid.
     applyThumbnailSizeStyles()

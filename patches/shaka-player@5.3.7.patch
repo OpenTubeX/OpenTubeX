@@ -1,7 +1,16 @@
 diff --git a/dist/shaka-player.ui-es2021.d.ts b/dist/shaka-player.ui-es2021.d.ts
-index a0f862a606f91a77e0503dc91cfe77497a67a163..95285e9c9eb96569db634f874c9a1357f1d17785 100644
+index a0f862a606f91a77e0503dc91cfe77497a67a163..23391f3bb76634a36a6897d19da1fa1038e100ea 100644
 --- a/dist/shaka-player.ui-es2021.d.ts
 +++ b/dist/shaka-player.ui-es2021.d.ts
+@@ -3787,7 +3787,7 @@ declare namespace shaka.ui {
+ declare namespace shaka.ui {
+   class Overlay implements shaka.util.IDestroyable {
+     private noStructuralTyping_shaka_ui_Overlay : any;
+-    constructor (player : shaka.Player , videoContainer : HTMLElement , video : HTMLMediaElement , vrCanvas ? : HTMLCanvasElement | null ) ;
++    constructor (player : shaka.Player , videoContainer : HTMLElement , video : HTMLMediaElement , vrCanvas ? : HTMLCanvasElement | null , initialConfig ? : object | null ) ;
+     configure (config : string | object , value ? : any ) : void ;
+     destroy (forceDisconnect ? : boolean ) : Promise < any > ;
+     getConfiguration ( ) : shaka.extern.UIConfiguration ;
 @@ -7283,7 +7283,7 @@ nameSpan : HTMLElement ;
  }
  // Generated from /home/runner/work/shaka-player/shaka-player/ui/externs/ui.js
@@ -12,9 +21,18 @@ index a0f862a606f91a77e0503dc91cfe77497a67a163..95285e9c9eb96569db634f874c9a1357
  // Generated from /home/runner/work/shaka-player/shaka-player/ui/externs/ui.js
  declare namespace shaka.extern {
 diff --git a/dist/shaka-player.ui-es2021.js b/dist/shaka-player.ui-es2021.js
-index 8c74b7d4873574ce14bd6986ac20321130ee039a..5037f92040cffce8b61c261d8b073ab568cffa96 100644
+index 8c74b7d4873574ce14bd6986ac20321130ee039a..c4f9806f45a14a744714a687343323baa9b8478b 100644
 --- a/dist/shaka-player.ui-es2021.js
 +++ b/dist/shaka-player.ui-es2021.js
+@@ -20,7 +20,7 @@ function x(a,b){a=a.split(".");var c=ha;a[0]in c||typeof c.execScript=="undefine
+ var shaka={};function ia(a){var b=new D(a.type);for(let c in a)Object.defineProperty(b,c,{value:a[c],writable:!0,enumerable:!0});return b}
+ var D=class{constructor(a,b){if(b)if(b instanceof Map)for(let c of b.keys())Object.defineProperty(this,c,{value:b.get(c),writable:!0,enumerable:!0});else for(let c in b)Object.defineProperty(this,c,{value:b[c],writable:!0,enumerable:!0});this.defaultPrevented=this.cancelable=this.bubbles=!1;this.timeStamp=window.performance&&window.performance.now?window.performance.now():Date.now();this.type=a;this.isTrusted=!1;this.target=this.currentTarget=null;this.h=!1}preventDefault(){this.cancelable&&(this.defaultPrevented=
+ !0)}stopImmediatePropagation(){this.h=!0}stopPropagation(){}};x("shaka.util.FakeEvent",D);function ja(){}function la(){}function ma(a,...b){na.has(a)||(na.add(a),la(...b))}function oa(){}function pa(){}function ra(){}function sa(){}var na=new Set;self.console&&((new Map).set(1,(...a)=>console.error(...a)).set(2,(...a)=>console.warn(...a)).set(3,(...a)=>console.info(...a)).set(4,(...a)=>console.log(...a)).set(5,(...a)=>console.debug(...a)).set(6,(...a)=>console.debug(...a)),la=(...a)=>{console.warn(...a)},ja=(...a)=>{console.error(...a)});var ta=class{constructor(){this.h=new Map}push(a,b){this.h.getOrInsertComputed(a,()=>[]).push(b)}get(a){return this.h.has(a)?this.h.get(a).slice():null}remove(a,b){if(this.h.has(a)){var c=this.h.get(a).filter(d=>d!=b);this.h.set(a,c);c.length||this.h.delete(a)}}forEach(a){this.h.forEach((b,c)=>{a(c,b)})}size(){return this.h.size}keys(){return Array.from(this.h.keys())}};var ua=class{constructor(){this.fb=new ta;this.ge=this}addEventListener(a,b){this.fb&&this.fb.push(a,b)}removeEventListener(a,b){this.fb&&this.fb.remove(a,b)}dispatchEvent(a){if(!this.fb)return!0;var b=this.fb.get(a.type)||[],c=this.fb.get("__shaka_all_events__");c&&(b=b.concat(c));for(let d of b){a.target=this.ge;a.currentTarget=this.ge;try{d.handleEvent?d.handleEvent(a):d.call(this,a)}catch(e){}if(a.h)break}return a.defaultPrevented}release(){this.fb=null}};function va(a,b){var c=[];for(let d of a)c.push(b(d));return c}function wa(a,b){for(let c of a)if(!b(c))return!1;return!0}function xa(a,b){for(let c of a)if(b(c))return!0;return!1}function ya(a,b){var c=[];for(let d of a)b(d)&&c.push(d);return c};function za(a,b){a=Aa(a);b=Aa(b);return a.split("-")[0]==b.split("-")[0]}function Ba(a,b){a=Aa(a);b=Aa(b);a=a.split("-");b=b.split("-");return a[0]==b[0]&&a.length==1&&b.length==2}function Ca(a,b){a=Aa(a);b=Aa(b);a=a.split("-");b=b.split("-");return a.length==2&&b.length==2&&a[0]==b[0]}function Aa(a){var [b="",c=""]=a.split("-x-"),[d="",e=""]=b.split("-");a=c?`x-${c}`:"";var f=d.toLowerCase();f=Da.get(f)||f;var g=e.toUpperCase();return`${g?`${f}-${g}`:f}${a?`-${a}`:""}`}
+-function Ea(a,b){var c=Fa(a),d=Fa(b);return a!=c&&b!=d&&c==d}function Ga(a,b){a=Aa(a);b=Aa(b);return b==a?4:Ba(b,a)?3:Ca(b,a)?2:Ba(a,b)?1:0}function Ja(a,b){if(!(window.Intl&&"DisplayNames"in Intl))return null;try{let c=(new Intl.DisplayNames(b&&b.length?b:[a],{type:"language",languageDisplay:"standard",fallback:"none"})).of(a);if(c&&c.toLowerCase()!=a.toLowerCase())return c.charAt(0).toUpperCase()+c.slice(1)}catch(c){}return null}
++function Ea(a,b){var c=Fa(a),d=Fa(b);return a!=c&&b!=d&&c==d}function Ga(a,b){a=Aa(a);b=Aa(b);return b==a?4:Ba(b,a)?3:Ca(b,a)?2:Ba(a,b)?1:0}var JaCache=new Map;function Ja(a,b){if(!(window.Intl&&"DisplayNames"in Intl))return null;try{let d=b&&b.length?b:[a],e=d.join(","),f=JaCache.get(e);f||(f=new Intl.DisplayNames(d,{type:"language",languageDisplay:"standard",fallback:"none"}),JaCache.size>=64&&JaCache.clear(),JaCache.set(e,f));let c=f.of(a);if(c&&c.toLowerCase()!=a.toLowerCase())return c.charAt(0).toUpperCase()+c.slice(1)}catch(c){}return null}
+ function Fa(a){var b=a.indexOf("-");a=b>=0?a.substring(0,b):a;a=a.toLowerCase();return a=Da.get(a)||a}function Ka(a){return a.language?Aa(a.language):a.audio&&a.audio.language?Aa(a.audio.language):a.video&&a.video.language?Aa(a.video.language):"und"}function La(a,b){a=Aa(a);var c=new Set;for(let d of b)c.add(Aa(d));for(let d of c)if(d==a)return d;for(let d of c)if(Ba(d,a))return d;for(let d of c)if(Ca(d,a))return d;for(let d of c)if(Ba(a,d))return d;return null}var Na=class{};
+ x("shaka.util.LanguageUtils",Na);Na.findClosestLocale=La;Na.getLocaleForVariant=Ka;Na.getLocaleForText=function(a){return Aa(a.language||"und")};Na.getBase=Fa;Na.relatedness=Ga;Na.areSiblings=Ea;Na.normalize=Aa;Na.isSiblingOf=Ca;Na.isParentOf=Ba;Na.areLanguageCompatible=za;Na.areLocaleCompatible=function(a,b){a=Aa(a);b=Aa(b);return a==b};
+ var Da=new Map([["aar","aa"],["abk","ab"],["afr","af"],["aka","ak"],["alb","sq"],["amh","am"],["ara","ar"],["arg","an"],["arm","hy"],["asm","as"],["ava","av"],["ave","ae"],["aym","ay"],["aze","az"],["bak","ba"],["bam","bm"],["baq","eu"],["bel","be"],["ben","bn"],["bih","bh"],["bis","bi"],["bod","bo"],["bos","bs"],["bre","br"],["bul","bg"],["bur","my"],["cat","ca"],["ces","cs"],["cha","ch"],["che","ce"],["chi","zh"],["chu","cu"],["chv","cv"],["cor","kw"],["cos","co"],["cre","cr"],["cym","cy"],["cze",
 @@ -522,9 +522,9 @@ function Fo(a,b=!1){var c=f=>{if(f.fullMimeTypes&&f.fullMimeTypes.size>1&&a.i.ha
  async function Yo(a,b,c){if(c.code==3024)b.Sa=!1,uo(b),Ao(a,b,0);else{await a.$.attempt();Jg(a.m);if(c.code==3015||c.code==3014||c.category===1&&c.code!=1003){if(b.dd){Oo(a,!1);return}var d=c.code==3015||c.code==3014,e=d&&Zo(a),f=a.h.disableStream(b.stream,$o(a,c));d&&(f||e)&&(await ap(a,!0,e),Jg(a.m));if(f)c.handled=!0,c.severity=1;else if(e){b.pd=!1;return}}if(!c.handled&&c.code==1011){d=a.h.mc();e=nm(a.h.ha,b.type);for(f=Xo(a,b,d,e);f?.qc()===2;)b.Xa=f,f=Xo(a,b,d,e);if(f){await Qm(a.h.ha,b.type,
  f.startTime);b.Sa=!1;b.pd=!1;uo(b);Ao(a,b,0);return}}if(!c.handled||c.code!=1011)a.h.onError(c);c.handled||a.l.failureCallback(c)}}
@@ -189,7 +207,7 @@ index 8c74b7d4873574ce14bd6986ac20321130ee039a..5037f92040cffce8b61c261d8b073ab5
  Z.prototype.isPlayingVR=Z.prototype.ac;Z.prototype.canPlayVR=Z.prototype.Ag;Z.prototype.hideUI=Z.prototype.ij;Z.prototype.showUI=Z.prototype.Tm;Z.prototype.copyVideoFrameToClipboard=Z.prototype.Ri;Z.prototype.canCopyVideoFrameToClipboard=Z.prototype.zg;Z.prototype.takeScreenshot=Z.prototype.mi;Z.prototype.canTakeScreenshot=Z.prototype.hf;Z.prototype.isOpaque=Z.prototype.Fa;Z.prototype.hideAdUI=Z.prototype.hj;Z.prototype.showAdUI=Z.prototype.Uj;Z.prototype.togglePiP=Z.prototype.Lc;
  Z.prototype.isPiPEnabled=Z.prototype.Qd;Z.prototype.isPiPAllowed=Z.prototype.Ff;Z.prototype.toggleFullScreen=Z.prototype.Ne;Z.prototype.isFullScreenEnabled=Z.prototype.jb;Z.prototype.isFullScreenSupported=Z.prototype.Od;Z.prototype.hideContextMenus=Z.prototype.we;Z.prototype.anyContextMenusAreOpen=Z.prototype.sg;Z.prototype.hideSettingsMenus=Z.prototype.sc;Z.prototype.anySettingsMenusAreOpen=Z.prototype.wb;Z.prototype.setLastTouchEventTime=Z.prototype.Om;Z.prototype.getDisplayTime=Z.prototype.Fc;
  Z.prototype.isCastAllowed=Z.prototype.Pl;Z.prototype.setSeeking=Z.prototype.ei;Z.prototype.isSeeking=Z.prototype.Ul;Z.prototype.getConfig=Z.prototype.Wk;Z.prototype.getClientSideAdContainer=Z.prototype.Vk;Z.prototype.getServerSideAdContainer=Z.prototype.Cl;Z.prototype.getControlsContainer=Z.prototype.Zk;Z.prototype.getMediaSession=Z.prototype.vl;Z.prototype.getQueueManager=Z.prototype.Yb;Z.prototype.getAdManager=Z.prototype.lc;Z.prototype.getLocalPlayer=Z.prototype.kl;Z.prototype.getPlayer=Z.prototype.yb;
-@@ -2091,7 +2091,7 @@ function vR(a){var b="play_pause skip_previous skip_next mute_volume time_and_du
+@@ -2091,14 +2091,14 @@ function vR(a){var b="play_pause skip_previous skip_next mute_volume time_and_du
  "spacer"],bigButtons:[],overflowMenuButtons:"captions-settings quality video_type language chapter picture_in_picture playback_rate recenter_vr toggle_stereoscopic".split(" "),statisticsList:"width height currentCodecs corruptedFrames decodedFrames droppedFrames drmTimeSeconds licenseTime liveLatency loadLatency timeToFirstFrame bufferingTime manifestTimeSeconds estimatedBandwidth streamBandwidth maxSegmentDuration pauseTime playTime completionPercent manifestSizeBytes bytesDownloaded nonFatalErrorCount manifestPeriodCount manifestGapCount gapsJumped stallsDetected".split(" "),
  adStatisticsList:"loadTimes averageLoadTime started overlayAds playedCompletely skipped errors".split(" "),contextMenuElements:["loop","picture_in_picture","copy_video_frame","save_video_frame"],playbackRates:[1,1.25,1.5,2,3],playbackRateSliderMin:.5,playbackRateSliderMax:3,playbackRateSliderStep:.05,fastForwardRates:[2,4,8,1],rewindRates:[-1,-2,-4,-8],addSeekBar:!0,customContextMenu:!0,castReceiverAppId:"",castAndroidReceiverCompatible:!1,clearBufferOnQualityChange:!0,showUnbufferedStart:!1,seekBarColors:{base:"rgba(255, 255, 255, 0.3)",
  buffered:"rgba(255, 255, 255, 0.54)",played:"rgb(255, 255, 255)",adBreaks:"rgb(255, 204, 0)",chapters:"rgba(255, 0, 0, 0.8)"},volumeBarColors:{base:"rgba(255, 255, 255, 0.54)",level:"rgb(255, 255, 255)"},playbackRateBarColors:{base:"rgba(255, 255, 255, 0.54)",level:"rgb(255, 255, 255)"},qualityMarks:{720:"",1080:"HD",1440:"2K",2160:"4K",4320:"8K"},trackLabelFormat:wR,textTrackLabelFormat:wR,fadeDelay:0,closeMenusDelay:2,doubleClickForFullscreen:!0,singleClickForPlayAndPause:!0,enableKeyboardPlaybackControls:!0,
@@ -198,6 +216,14 @@ index 8c74b7d4873574ce14bd6986ac20321130ee039a..5037f92040cffce8b61c261d8b073ab5
  alwaysShowVolumeBar:!1,shortcuts:{small_rewind:"ArrowLeft",small_fast_forward:"ArrowRight",large_rewind:"PageDown",large_fast_forward:"PageUp",home:"Home",end:"End",captions:"c",fullscreen:"f",mute:"m",picture_in_picture:"p",increase_video_speed:">",decrease_video_speed:"<",play:"k",take_screenshot:"u",last_frame:",",next_frame:"."},menuOpenUntilUserClosesIt:!0,allowTogglePresentationTime:!0,showRemainingTimeInPresentationTime:!1,enableVrDeviceMotion:!0,enableVrWheelZoom:!1,showUIAlways:!1,showUIAlwaysOnAudioOnly:!0,
  preferIntlDisplayNames:!0,mediaSession:{enabled:!0,handleMetadata:!0,handleActions:!0,handlePosition:!0,supportedActions:c,allowAutoPiP:!0},captionsStyles:!0,captionsFontScaleFactors:[.5,.75,1,1.25,1.5,1.75,2],captionsStyleElements:"captions-font-family captions-font-color captions-size captions-background-color captions-background-opacity captions-character-edge-style captions-font-opacity captions-position captions-style-reset".split(" "),documentPictureInPicture:{enabled:!0,preferInitialWindowPlacement:!1,
  disallowReturnToOpener:!1},showUIOnPaused:!0,customTrackLabel:()=>"",showBufferingSpinner:!0};if(a.rh()){b.bigButtons=["skip_previous_always","play_pause_buffering","skip_next_always"];b.customContextMenu=!1;b.singleClickForPlayAndPause=!1;b.seekOnTaps=!0;b.enableTooltips=!1;a=hb();b.enableFullscreenOnRotation=a.j()!=="WEBKIT";b.forceLandscapeOnFullscreen=!0;b.controlPanelElements=b.controlPanelElements.map(e=>e==="mute_volume"?"mute":e);let d=["play_pause","skip_previous","skip_next"];b.controlPanelElements=
+ b.controlPanelElements.filter(e=>!d.includes(e));b.overflowMenuButtons=b.overflowMenuButtons.filter(e=>!d.includes(e));b.contextMenuElements=b.contextMenuElements.filter(e=>!d.includes(e))}else if(a.jj())b.customContextMenu=!1,b.fadeDelay=3,b.singleClickForPlayAndPause=!1,b.enableTooltips=!1,b.doubleClickForFullscreen=!1,b.controlPanelElements=["play_pause","time_and_duration","spacer"];else if(a.uh()){b.bigButtons=["play_pause_buffering"];b.customContextMenu=!1;b.singleClickForPlayAndPause=!1;b.enableTooltips=
+ !1;b.doubleClickForFullscreen=!1;b.controlPanelElements=b.controlPanelElements.map(e=>e==="mute_volume"?"mute":e);let d=["play_pause","cast","remote","save_video_frame"];b.controlPanelElements=b.controlPanelElements.filter(e=>!d.includes(e));b.overflowMenuButtons=b.overflowMenuButtons.filter(e=>!d.includes(e));b.contextMenuElements=b.contextMenuElements.filter(e=>!d.includes(e))}else b.seekOnTaps=navigator.maxTouchPoints>0;b.bigButtons.some(d=>d==="play_pause_buffering")&&(b.showBufferingSpinner=
+ !1);hb().i()=="APPLE_VR"&&(b.enableVrDeviceMotion=!1);return b}
+-var uR=class{constructor(a,b,c,d=null){this.l=a;this.m=b;this.i=vR(this);var e="",f=!1;b.dataset&&b.dataset.shakaPlayerCastReceiverId?(f=b.dataset,e=f.shakaPlayerCastReceiverId,f=f.shakaPlayerCastAndroidReceiverCompatible==="true"):c.dataset&&c.dataset.shakaPlayerCastReceiverId&&(f=c.dataset,e=f.shakaPlayerCastReceiverId,f=f.shakaPlayerCastAndroidReceiverCompatible==="true");e.length&&(this.i.castReceiverAppId=e,this.i.castAndroidReceiverCompatible=f);b.dataset.shakaPlayerContainer="";b.ui=this;this.rh()&&
++var uR=class{constructor(a,b,c,d=null,g=null){this.l=a;this.m=b;this.i=vR(this);g&&op(this.i,g,vR(this),{},"");var e="",f=!1;b.dataset&&b.dataset.shakaPlayerCastReceiverId?(f=b.dataset,e=f.shakaPlayerCastReceiverId,f=f.shakaPlayerCastAndroidReceiverCompatible==="true"):c.dataset&&c.dataset.shakaPlayerCastReceiverId&&(f=c.dataset,e=f.shakaPlayerCastReceiverId,f=f.shakaPlayerCastAndroidReceiverCompatible==="true");e.length&&(this.i.castReceiverAppId=e,this.i.castAndroidReceiverCompatible=f);b.dataset.shakaPlayerContainer="";b.ui=this;this.rh()&&
+ b.classList.add("shaka-mobile");this.h=new Z(a,b,c,d,this.i);c.controls||a.ii(b);b.ui=this;c.ui=this;this.j=null}async destroy(a=!1){this.h&&await this.h.destroy(a);this.h=null;this.l&&await this.l.destroy();this.j=this.l=null}rh(){return hb().i()=="MOBILE"}jj(){return hb().i()=="CAST"}uh(){return hb().i()=="TV"}getConfiguration(){var a=vR(this);op(a,this.i,vR(this),{},"");return a}configure(a,b){arguments.length==2&&typeof a=="string"&&(a=pp(a,b));"showMenusOnTheRight"in a&&($f("showMenusOnTheRight configuration",
+ "Menus are now positioned next to the button that opens them."),delete a.showMenusOnTheRight);var c=Object.assign({},this.i);op(c,a,vR(this),{},"");var d=rp(c,this.i);if(Object.keys(d).length&&(this.i=c,this.h.configure(this.i),this.h.dispatchEvent(new D("uiupdated")),(c=this.i.castSenderUrl)&&this.i.castReceiverAppId&&window.chrome&&!chrome.cast&&!this.uh())){d=!1;for(var e of document.getElementsByTagName("script"))if(e.src===c){d=!0;break}d||(e=document.createElement("script"),e.src=c,e.defer=
+ !0,document.head.appendChild(e))}}Yk(){return this.h}Nm(a){this.h.ci(a)}ag(a,b){a&&!this.j&&this.m&&this.h&&(this.j=new nR(this.m,this.h));this.j&&this.j.ag(a,b)}Je(){this.j&&this.j.Je()}};x("shaka.ui.Overlay",uR);uR.prototype.removeWatermark=uR.prototype.Je;uR.prototype.setTextWatermark=uR.prototype.ag;uR.prototype.setEnabled=uR.prototype.Nm;uR.prototype.getControls=uR.prototype.Yk;uR.prototype.configure=uR.prototype.configure;uR.prototype.getConfiguration=uR.prototype.getConfiguration;
 @@ -2174,8 +2174,8 @@ a.button.setAttribute("shaka-status",c+"x");a.l&&(a.l.textContent=c+"x");c=a.I.p
  function NS(a,b){var c=a.controls.h,d=c.playbackRateSliderStep;MS(a,Math.max(c.playbackRateSliderMin,Math.min(c.playbackRateSliderMax,parseFloat((Math.round((Math.round(a.player.Ma()/d)*d+b)/d)*d).toPrecision(10)))))}function OS(a){var b=a.toString(),c=b.indexOf(".");return a.toFixed(Math.max(1,c===-1?0:b.length-c-1))}
  var QS=class extends LR{constructor(a,b){super(a,b,rO.PLAYBACK_RATE);this.I=this.controls.h;this.button.classList.add("shaka-playbackrate-button");this.menu.classList.add("shaka-playback-rates");this.button.classList.add("shaka-tooltip-status");this.isSubMenu||(this.l=U("span"),this.l.classList.add("shaka-overflow-playback-rate-mark"),this.button.appendChild(this.l));this.j=this.i=this.F=this.h=null;LS(this);this.eventManager.ka(this.player,["loaded","ratechange"],()=>{PS(this)});this.updateLocalizedStrings();
@@ -396,6 +422,37 @@ index 8c8c1c7c49e960cc56c962e5236d9e7a723cae79..ae7ae16c6ec04c390d786f126d6fc0a8
   * @property {boolean} hasError
   *   True indicates that the stream has encountered an error and has stopped
   *   updating.
+diff --git a/lib/util/language_utils.js b/lib/util/language_utils.js
+index 9241d2a76bd4ec0a6b8180093571c8df42fb510d..d35bc9a61fcffd18e330212980d4afab7555a8b7 100644
+--- a/lib/util/language_utils.js
++++ b/lib/util/language_utils.js
+@@ -289,9 +289,23 @@ shaka.util.LanguageUtils = class {
+       return null;
+     }
+     try {
+-      const languageNames = new Intl.DisplayNames(
+-          locales && locales.length ? locales : [language],
+-          {type: 'language', languageDisplay: 'standard', fallback: 'none'});
++      const targetLocales = locales && locales.length ? locales : [language];
++      const cacheKey = targetLocales.join(',');
++      let cache = shaka.util.LanguageUtils.intlDisplayNamesCache_;
++      if (!cache) {
++        cache = new Map();
++        shaka.util.LanguageUtils.intlDisplayNamesCache_ = cache;
++      }
++      let languageNames = cache.get(cacheKey);
++      if (!languageNames) {
++        languageNames = new Intl.DisplayNames(
++            targetLocales,
++            {type: 'language', languageDisplay: 'standard', fallback: 'none'});
++        if (cache.size >= 64) {
++          cache.clear();
++        }
++        cache.set(cacheKey, languageNames);
++      }
+       const languageName = languageNames.of(language);
+       // With fallback disabled, a missing name is returned as undefined.
+       if (languageName &&
 diff --git a/ui/controls.js b/ui/controls.js
 index 220af4127a2036e9d1802990d5b4cc395b0cf2b0..5c2449f0016feaa8d5541fdae0065889fb461a6f 100644
 --- a/ui/controls.js
@@ -765,10 +822,34 @@ index deb178dd47dead6ceecc52d062c0f54991e37bab..9a0b73e3652d8722f39189249c1b1985
      } else if (!thumbnail.sprite) {
        this.thumbnailImage_.style.width = '100%';
 diff --git a/ui/ui.js b/ui/ui.js
-index 736e4a5405830038f935752ddf48684ca6f65f6d..dd9d088047934f43ead0e75eb5998258f527ddd9 100644
+index 736e4a5405830038f935752ddf48684ca6f65f6d..f49fa6bd8793412fe69eb8efdb73a195fd7c217b 100644
 --- a/ui/ui.js
 +++ b/ui/ui.js
-@@ -425,6 +425,7 @@ shaka.ui.Overlay = class {
+@@ -33,8 +33,10 @@ shaka.ui.Overlay = class {
+    * @param {!HTMLElement} videoContainer
+    * @param {!HTMLMediaElement} video
+    * @param {?HTMLCanvasElement=} vrCanvas
++   * @param {?Object=} initialConfig
+    */
+-  constructor(player, videoContainer, video, vrCanvas = null) {
++  constructor(player, videoContainer, video, vrCanvas = null,
++      initialConfig = null) {
+     /** @private {shaka.Player} */
+     this.player_ = player;
+ 
+@@ -43,6 +45,11 @@ shaka.ui.Overlay = class {
+ 
+     /** @private {!shaka.extern.UIConfiguration} */
+     this.config_ = this.defaultConfig_();
++    if (initialConfig) {
++      shaka.util.ConfigUtils.mergeConfigObjects(
++          this.config_, initialConfig, this.defaultConfig_(),
++          /* overrides= */ {}, /* path= */ '');
++    }
+ 
+     // Get and configure cast app id.
+     let castAppId = '';
+@@ -425,6 +432,7 @@ shaka.ui.Overlay = class {
        refreshTickInSeconds: 0.125,
        displayInVrMode: false,
        defaultVrProjectionMode: 'equirectangular',

@@ -16,7 +16,6 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
-import { isRendered } from '../../helpers/rendered'
 
 const props = defineProps({
   progress: {
@@ -42,8 +41,10 @@ const props = defineProps({
 })
 
 const svg = useTemplateRef('svg')
-const width = ref(1)
-const height = ref(1)
+const sizeCacheKey = `${props.lineWidth}:${props.startArcFraction}:${props.endArcFraction}`
+const initialSize = getRememberedProgressSize(sizeCacheKey)
+const width = ref(initialSize?.width ?? 1)
+const height = ref(initialSize?.height ?? 1)
 
 const clampedProgress = computed(() => Math.min(100, Math.max(0, props.progress)))
 
@@ -122,13 +123,17 @@ const path = computed(() => {
  * @param {ResizeObserverEntry} entry
  */
 function updateGeometry(entry) {
-  if (!svg.value || !isRendered(svg.value)) return
+  const element = svg.value
+  if (!element) return
   const box = entry.borderBoxSize?.[0]
   const nextWidth = box ? box.inlineSize : entry.contentRect.width
   const nextHeight = box ? box.blockSize : entry.contentRect.height
-  if (nextWidth <= 0 || nextHeight <= 0) return
-  width.value = Math.max(1, nextWidth)
-  height.value = Math.max(1, nextHeight)
+  if (nextWidth <= 0 || nextHeight <= 0 || element.closest('.backgroundTab')) return
+  const clampedWidth = Math.max(1, nextWidth)
+  const clampedHeight = Math.max(1, nextHeight)
+  rememberProgressSize(sizeCacheKey, clampedWidth, clampedHeight)
+  if (width.value !== clampedWidth) width.value = clampedWidth
+  if (height.value !== clampedHeight) height.value = clampedHeight
 }
 
 defineExpose({ lineInsets })
@@ -143,10 +148,20 @@ onBeforeUnmount(() => {
 </script>
 
 <script>
+/** @type {Map<string, { width: number, height: number }>} */
+const rememberedProgressSizes = new Map()
 /** @type {ResizeObserver | null} */
 let sharedProgressResizeObserver = null
 /** @type {WeakMap<Element, (entry: ResizeObserverEntry) => void>} */
 const progressResizeHandlers = new WeakMap()
+
+function getRememberedProgressSize(key) {
+  return rememberedProgressSizes.get(key)
+}
+
+function rememberProgressSize(key, width, height) {
+  rememberedProgressSizes.set(key, { width, height })
+}
 
 function observeProgressResize(element, handler) {
   sharedProgressResizeObserver ??= new ResizeObserver((entries) => {

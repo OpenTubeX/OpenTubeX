@@ -1027,15 +1027,20 @@ export function scrollOverlayToEnd(element, contentElement = null) {
  * @param {HTMLElement | null} contentElement the element whose rendered end defines the real scroll range
  */
 export function clampOverlayScrollTop(element, contentElement = null) {
-  if (isSkipped(element)) return
   const isPage = element === document.body
+  if (!isPage && (element.hidden || element.classList.contains('shaka-hidden') || element.closest('.backgroundTab'))) return
   const scrollElement = isPage ? document.documentElement : element
+  const instance = instances.get(element)
+  if (scrollElement.scrollTop <= 0) {
+    if (instance) scheduleInstanceUpdate(instance)
+    return
+  }
+  if (isSkipped(element)) return
   const maximumScrollTop = getMaximumOverlayScrollTop(
     scrollElement,
     contentElement,
     isPage ? window.innerHeight : scrollElement.clientHeight
   )
-  const instance = instances.get(element)
   if (isScrollTopOutOfBounds(scrollElement, maximumScrollTop)) {
     scrollElement.scrollTop = maximumScrollTop
     if (!isPage) instance?.syncScrollPosition(true)
@@ -1052,17 +1057,19 @@ export function clampOverlayScrollTop(element, contentElement = null) {
  */
 export function clampOverlayScrollLeft(element, contentElement = null) {
   if (isSkipped(element)) return
-  // scrollWidth stops at the padding box, but the content's borders are rendered too.
-  const contentWidth = contentElement === null
-    ? element.scrollWidth
-    : contentElement.scrollWidth + contentElement.offsetWidth - contentElement.clientWidth
-  const maximumScrollLeft = Math.max(0, contentWidth - element.clientWidth)
-  const rtl = getComputedStyle(element).direction === 'rtl'
-  const isOutOfBounds = rtl
-    ? element.scrollLeft < -maximumScrollLeft - SCROLL_BOUNDARY_TOLERANCE
-    : element.scrollLeft > maximumScrollLeft + SCROLL_BOUNDARY_TOLERANCE
-  if (isOutOfBounds) {
-    element.scrollLeft = rtl ? -maximumScrollLeft : maximumScrollLeft
+  if (element.scrollLeft !== 0) {
+    // scrollWidth stops at the padding box, but the content's borders are rendered too.
+    const contentWidth = contentElement === null
+      ? element.scrollWidth
+      : contentElement.scrollWidth + contentElement.offsetWidth - contentElement.clientWidth
+    const maximumScrollLeft = Math.max(0, contentWidth - element.clientWidth)
+    const rtl = getComputedStyle(element).direction === 'rtl'
+    const isOutOfBounds = rtl
+      ? element.scrollLeft < -maximumScrollLeft - SCROLL_BOUNDARY_TOLERANCE
+      : element.scrollLeft > maximumScrollLeft + SCROLL_BOUNDARY_TOLERANCE
+    if (isOutOfBounds) {
+      element.scrollLeft = rtl ? -maximumScrollLeft : maximumScrollLeft
+    }
   }
   instances.get(element)?.update()
 }
@@ -1076,6 +1083,7 @@ export function clampOverlayScrollLeft(element, contentElement = null) {
  * @param {HTMLElement | null} contentElement the element whose rendered end defines the real scroll range
  */
 export function isOverlayScrollTopOutOfBounds(element, contentElement = null) {
+  if (element.scrollTop <= SCROLL_BOUNDARY_TOLERANCE) return false
   return isScrollTopOutOfBounds(element, getMaximumOverlayScrollTop(element, contentElement))
 }
 

@@ -426,7 +426,7 @@ import SubscriptionsVideos from '../../components/SubscriptionsVideos.vue'
 
 import { applyAnimationSpeed, finishTransition, getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
-import { createMobileNavigationScroll, lastScrollPosition, readScrollPosition } from '../../helpers/mobileNavigationScroll'
+import { createMobileNavigationScroll, lastScrollPosition, readScrollPosition, setLastScrollPosition } from '../../helpers/mobileNavigationScroll'
 import { lightHaptic } from '../../helpers/mobileHaptics'
 import { ERROR_TOAST_ICON, getIconForSortPreference, showToast } from '../../helpers/utils'
 import store from '../../store/index'
@@ -889,8 +889,14 @@ useTabLifecycle({
     const value = currentTab.value
     // The page's offset belonged to the feed shown before, so don't restore it as this feed renders.
     getTabNavigationService().cancelPendingScrollRestore()
-    window.scrollTo(0, value === null ? 0 : tabScrollPositions[value])
-    anchorHeaderScroll(readScrollPosition())
+    const targetScroll = value === null ? 0 : tabScrollPositions[value]
+    window.scrollTo(0, targetScroll)
+    anchorHeaderScroll(setLastScrollPosition(targetScroll))
+    if (targetScroll > 0 && pinHeader.value && mobileHeaderLayout.matches) {
+      requestAnimationFrame(() => {
+        if (isMounted && currentTab.value === value) anchorHeaderScroll(readScrollPosition())
+      })
+    }
     scrollPositionOwnerTab = value
   }
 })
@@ -977,8 +983,9 @@ watch(currentTab, async (value) => {
     return
   }
 
+  const previousScroll = scrollPositionOwnerTab !== null ? window.scrollY : null
   if (scrollPositionOwnerTab !== null) {
-    tabScrollPositions[scrollPositionOwnerTab] = window.scrollY
+    tabScrollPositions[scrollPositionOwnerTab] = previousScroll
   }
   scrollPositionOwnerTab = null
 
@@ -992,8 +999,16 @@ watch(currentTab, async (value) => {
     return
   }
 
-  window.scrollTo(0, value === null ? 0 : tabScrollPositions[value])
-  anchorHeaderScroll(readScrollPosition())
+  const targetScroll = value === null ? 0 : tabScrollPositions[value]
+  if (targetScroll !== 0 || previousScroll !== 0) {
+    window.scrollTo(0, targetScroll)
+  }
+  anchorHeaderScroll(setLastScrollPosition(targetScroll))
+  if (targetScroll > 0 && pinHeader.value && mobileHeaderLayout.matches) {
+    requestAnimationFrame(() => {
+      if (isMounted && currentTab.value === value) anchorHeaderScroll(readScrollPosition())
+    })
+  }
   scrollPositionOwnerTab = value
 })
 
