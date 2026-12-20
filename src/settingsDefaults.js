@@ -125,6 +125,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     preferredVideoCodec: 'auto',
     defaultQuality: '1080',
     meteredNetworkQualityLimit: 'none',
+    roamingQualityLimit: 'none',
     defaultSkipInterval: 5,
     // Percentage points the volume shortcuts and scrolling over the player change the volume by
     videoVolumeInterval: 5,

@@ -2028,7 +2028,7 @@ function applyChannelPreferences() {
   const speed = Number.parseFloat(String(getSavedChannelPreference(store, channelPreferenceKey.value, 'playbackSpeed')))
   currentPlaybackRate.value = Number.isFinite(speed) && speed > 0 ? speed : defaultPlaybackRate.value
   const quality = getSavedChannelPreference(store, channelPreferenceKey.value, 'videoQuality') ?? store.getters.getDefaultQuality
-  // The player lowers it on metered networks, and raises it again when the network changes
+  // The player lowers it on metered and roaming networks, and raises it again when the network changes
   currentVideoQuality.value = String(quality)
 }
 

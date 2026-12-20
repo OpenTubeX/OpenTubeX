@@ -1090,6 +1090,9 @@ Settings:
       Quality Limit on Metered Networks: "Gæðamörk á mældum netum"
       No Limit: "Engin mörk"
       Tooltip: "Á farsímagögnum og öðrum mældum netum byrja myndskeið í þessum gæðum eða lægri. Þú getur samt valið meiri gæði í spilaranum."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Gæðamörk í reiki"
+      Tooltip: "Í reiki byrja myndskeið í þessum gæðum eða lægri. Ef mörkin á mældum netum eru lægri gilda þau. Þú getur samt valið meiri gæði í spilaranum."
     Enable DLNA Casting: "Virkja DLNA-streymi"
     Skip Unavailable Playlist Videos: "Sleppa óaðgengilegum myndskeiðum í spilunarlistum"
     Show Up Next Prompt: "Sýna Næst í spilun áður en myndskeiðum lýkur"

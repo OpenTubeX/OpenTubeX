@@ -2140,7 +2140,7 @@ import { MUSIC_MEDIA_TYPE } from '../../helpers/player/musicMediaType'
 import { resolveSegmentPrefetchLimit } from '../../helpers/player/segmentPrefetch'
 import { getBufferingConfig } from '../../helpers/player/buffering'
 import { getAutoQualityFallback, streamsSupportAutoQuality } from '../../helpers/player/autoQuality'
-import { getMeteredAutoQualityMaxPixels, getMeteredConnection, limitQualityOnMeteredNetwork, networkMetered } from '../../helpers/player/meteredNetworkQuality'
+import { getAutoQualityMaxPixels, getLimitedConnection, getNetworkQualityLimit, limitQuality, networkMetered, networkRoaming } from '../../helpers/player/networkQualityLimit'
 import { setupSabrScheme } from '../../helpers/player/SabrSchemePlugin'
 import { prepareGoogleVideoRequest } from '../../helpers/player/playbackRequestPolicy'
 import {
@@ -4034,7 +4034,7 @@ watch(showPlaybackRateAdjustedTimestamp, () => {
 })
 
 /**
- * The numeric quality that the user prefers, before the metered network limit lowers it.
+ * The numeric quality that the user prefers, before the network quality limit lowers it.
  * Auto is handled separately by `preferAutoQuality`, so that the quality selection
  * code paths, which all work with resolutions, keep a usable value to fall back to.
  * @type {import('vue').ComputedRef<number>}
@@ -4055,12 +4055,20 @@ const unlimitedVideoQuality = computed(() => {
 })
 
 /**
- * Whether the user picked a quality in the player since the network became metered.
- * The metered network limit leaves their choice alone until the network changes.
- * A reload keeps it, unless the network became metered again in the meantime.
+ * The quality limit for metered and roaming networks that applies to the active network.
+ * @type {import('vue').ComputedRef<string>}
  */
-const meteredQualityLimitOverridden = ref(props.playerHandoffState?.meteredQualityLimitOverridden === true &&
-  props.playerHandoffState.meteredConnection === getMeteredConnection())
+const networkQualityLimit = computed(() => {
+  return getNetworkQualityLimit(store.getters.getMeteredNetworkQualityLimit, store.getters.getRoamingQualityLimit)
+})
+
+/**
+ * Whether the user picked a quality in the player since the network became metered or started roaming.
+ * The network quality limit leaves their choice alone until the network changes.
+ * A reload keeps it, unless the network became metered or started roaming again in the meantime.
+ */
+const networkQualityLimitOverridden = ref(props.playerHandoffState?.networkQualityLimitOverridden === true &&
+  props.playerHandoffState.limitedConnection === getLimitedConnection())
 
 /** @type {import('vue').ComputedRef<number>} */
 const preferredVideoQuality = computed(() => {
@@ -4069,27 +4077,27 @@ const preferredVideoQuality = computed(() => {
     return 0
   }
 
-  if (meteredQualityLimitOverridden.value) {
+  if (networkQualityLimitOverridden.value) {
     return unlimitedVideoQuality.value
   }
 
-  return parseInt(limitQualityOnMeteredNetwork(`${unlimitedVideoQuality.value}`, store.getters.getMeteredNetworkQualityLimit))
+  return parseInt(limitQuality(`${unlimitedVideoQuality.value}`, networkQualityLimit.value))
 })
 
 const NETWORK_CHANGE_SAFE_MARGIN_SECONDS = 5
 
-// Apply the limit for metered networks when the network or the limit changes during playback,
-// for example when leaving Wi-Fi for mobile data, and lift it again when returning
-watch([networkMetered, () => store.getters.getMeteredNetworkQualityLimit], ([metered], [wasMetered]) => {
-  if (metered && !wasMetered) {
-    meteredQualityLimitOverridden.value = false
+// Apply the limit for metered and roaming networks when the network or the limit changes during
+// playback, for example when leaving Wi-Fi for mobile data, and lift it again when returning
+watch([networkMetered, networkRoaming, networkQualityLimit], ([metered, roaming], [wasMetered, wasRoaming]) => {
+  if ((metered && !wasMetered) || (roaming && !wasRoaming)) {
+    networkQualityLimitOverridden.value = false
   }
 
   if (!player) {
     return
   }
 
-  player.configure('abr.restrictions.maxPixels', getMeteredAutoQualityMaxPixels(store.getters.getMeteredNetworkQualityLimit))
+  player.configure('abr.restrictions.maxPixels', getAutoQualityMaxPixels(networkQualityLimit.value))
 
   if (props.format !== 'dash' || !hasLoaded.value || player.getConfiguration().abr.enabled) {
     return
@@ -5111,7 +5119,7 @@ function getPlayerConfig(format, useAutoQuality = false) {
       // These only affect the "auto" quality, users can still manually select whatever quality they want.
       restrictToElementSize: true,
       restrictions: {
-        maxPixels: getMeteredAutoQualityMaxPixels(store.getters.getMeteredNetworkQualityLimit)
+        maxPixels: getAutoQualityMaxPixels(networkQualityLimit.value)
       }
     },
 
@@ -10986,7 +10994,7 @@ function registerLegacyQualitySelection() {
     // at 360p, so remembering an automatically chosen one would downgrade the preferred quality
     // when switching back to the DASH formats.
     if (userSelected && quality !== null) {
-      meteredQualityLimitOverridden.value = true
+      networkQualityLimitOverridden.value = true
       emit('video-quality-updated', quality)
       emit('video-quality-user-set', quality)
     }
@@ -12978,8 +12986,8 @@ function handleQualityMenuClick(event) {
       const quality = getActiveVariantQuality()
 
       if (quality !== null) {
-        meteredQualityLimitOverridden.value = true
-        // The variant change skips qualities within the metered network limit
+        networkQualityLimitOverridden.value = true
+        // The variant change skips qualities within the network quality limit
         emit('video-quality-updated', quality)
         emit('video-quality-user-set', quality)
       }
@@ -13244,8 +13252,8 @@ onMounted(async () => {
 
     const quality = getActiveVariantQuality()
 
-    // Keep reporting the preferred quality while the metered network limit lowers it,
-    // so that it comes back on an unmetered network and in channel settings. Videos
+    // Keep reporting the preferred quality while the network quality limit lowers it,
+    // so that it comes back on an unlimited network and in channel settings. Videos
     // without a quality within the limit play their lowest one, above the limit.
     if (quality !== null && !(preferredVideoQuality.value < unlimitedVideoQuality.value &&
       Number(quality) < unlimitedVideoQuality.value)) {
@@ -14656,13 +14664,13 @@ function getPlayerHandoffState() {
     captionTimingOffset,
     localCaptions: localCaptions.value,
     playbackRate: getCurrentPlaybackRate(),
-    // The preferred quality, which the reloaded player limits again on metered networks.
+    // The preferred quality, which the reloaded player limits again on metered and roaming networks.
     // Auto stays auto, as its fallback quality would become a fixed one.
     videoQuality: preferredVideoQuality.value < unlimitedVideoQuality.value && props.currentVideoQuality !== 'auto'
       ? `${unlimitedVideoQuality.value}`
       : getActiveVariantQuality(),
-    meteredQualityLimitOverridden: meteredQualityLimitOverridden.value,
-    meteredConnection: getMeteredConnection(),
+    networkQualityLimitOverridden: networkQualityLimitOverridden.value,
+    limitedConnection: getLimitedConnection(),
     loopEnabled: video.value?.loop === true,
     abRepeat: {
       start: abRepeatStart.value,

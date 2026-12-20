@@ -14,6 +14,7 @@ import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.net.NetworkInfo;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -50,8 +51,9 @@ public class AndroidUiPlugin extends Plugin {
     private OrientationEventListener deviceRotationListener;
     private boolean deviceRotationEnabled;
     private Boolean deviceLandscape;
-    private ConnectivityManager.NetworkCallback networkMeteredCallback;
+    private ConnectivityManager.NetworkCallback networkStateCallback;
     private Boolean networkMetered;
+    private Boolean networkRoaming;
     private InputManager.InputDeviceListener gamepadListener;
     // Written on the main looper, read on the plugin thread.
     private volatile boolean gamepadConnected;
@@ -72,17 +74,19 @@ public class AndroidUiPlugin extends Plugin {
             getBridge().injectScriptBeforeLoad("android-bold-text.js");
         }
 
-        // Capability updates repeat for signal changes, so only report metered changes.
-        networkMeteredCallback = new ConnectivityManager.NetworkCallback() {
+        // Capability updates repeat for signal changes, so only report metered and roaming changes.
+        networkStateCallback = new ConnectivityManager.NetworkCallback() {
             @Override
             public void onCapabilitiesChanged(Network network, NetworkCapabilities capabilities) {
                 boolean metered = !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED);
-                if (Boolean.valueOf(metered).equals(networkMetered)) return;
+                boolean roaming = isRoaming(network, capabilities);
+                if (Boolean.valueOf(metered).equals(networkMetered) && Boolean.valueOf(roaming).equals(networkRoaming)) return;
                 networkMetered = metered;
-                notifyListeners("networkMeteredChange", new JSObject().put("metered", metered));
+                networkRoaming = roaming;
+                notifyListeners("networkStateChange", new JSObject().put("metered", metered).put("roaming", roaming));
             }
         };
-        getContext().getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(networkMeteredCallback);
+        getContext().getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(networkStateCallback);
 
         // Listening for gamepads makes Chromium poll them 60 times a second, so
         // the page only listens while one is connected.
@@ -154,9 +158,23 @@ public class AndroidUiPlugin extends Plugin {
     }
 
     @PluginMethod
-    public void getNetworkMetered(PluginCall call) {
-        boolean metered = getContext().getSystemService(ConnectivityManager.class).isActiveNetworkMetered();
-        call.resolve(new JSObject().put("metered", metered));
+    public void getNetworkState(PluginCall call) {
+        ConnectivityManager connectivityManager = getContext().getSystemService(ConnectivityManager.class);
+        boolean metered = connectivityManager.isActiveNetworkMetered();
+        Network network = connectivityManager.getActiveNetwork();
+        NetworkCapabilities capabilities = network == null ? null : connectivityManager.getNetworkCapabilities(network);
+        boolean roaming = capabilities != null && isRoaming(network, capabilities);
+        call.resolve(new JSObject().put("metered", metered).put("roaming", roaming));
+    }
+
+    @SuppressWarnings("deprecation")
+    private boolean isRoaming(Network network, NetworkCapabilities capabilities) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            return !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_ROAMING);
+        }
+        // Android 8 has no roaming capability, only the deprecated network info.
+        NetworkInfo info = getContext().getSystemService(ConnectivityManager.class).getNetworkInfo(network);
+        return info != null && info.isRoaming();
     }
 
     @PluginMethod
@@ -706,7 +724,7 @@ public class AndroidUiPlugin extends Plugin {
         PictureInPictureActions.clearListener(applyPictureInPictureActions);
         if (deviceRotationListener != null) deviceRotationListener.disable();
         if (pictureInPictureSurface != null) pictureInPictureSurface.clear();
-        getContext().getSystemService(ConnectivityManager.class).unregisterNetworkCallback(networkMeteredCallback);
+        getContext().getSystemService(ConnectivityManager.class).unregisterNetworkCallback(networkStateCallback);
         getContext().getSystemService(InputManager.class).unregisterInputDeviceListener(gamepadListener);
         super.handleOnDestroy();
     }

@@ -38,9 +38,25 @@
             :placeholder="t('Settings.Player Settings.Quality Limit on Metered Networks.Quality Limit on Metered Networks')"
             :value="meteredNetworkQualityLimit"
             setting-key="meteredNetworkQualityLimit"
-            :select-names="meteredNetworkQualityLimitNames"
-            :select-values="METERED_NETWORK_QUALITY_LIMIT_VALUES"
+            :select-names="networkQualityLimitNames"
+            :select-values="NETWORK_QUALITY_LIMIT_VALUES"
             @change="meteredNetworkQualityLimit = $event"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          v-if="IS_CAPACITOR && !IS_IOS"
+          :title="t('Settings.Player Settings.Quality Limit While Roaming.Quality Limit While Roaming')"
+          :description="t('Settings.Player Settings.Quality Limit While Roaming.Tooltip')"
+          :icon="['fas', 'globe']"
+        >
+          <FtSelect
+            hide-label
+            :placeholder="t('Settings.Player Settings.Quality Limit While Roaming.Quality Limit While Roaming')"
+            :value="roamingQualityLimit"
+            setting-key="roamingQualityLimit"
+            :select-names="networkQualityLimitNames"
+            :select-values="NETWORK_QUALITY_LIMIT_VALUES"
+            @change="roamingQualityLimit = $event"
           />
         </FtSettingsRow>
         <FtSettingsRow
@@ -1357,14 +1373,15 @@ const defaultQuality = computed(() => {
   return value
 })
 
-const METERED_NETWORK_QUALITY_LIMIT_VALUES = ['none', ...RESOLUTION_VALUES]
+const NETWORK_QUALITY_LIMIT_VALUES = ['none', ...RESOLUTION_VALUES]
 
-const meteredNetworkQualityLimitNames = computed(() => [
+const networkQualityLimitNames = computed(() => [
   t('Settings.Player Settings.Quality Limit on Metered Networks.No Limit'),
   ...qualityNames.value.slice(0, RESOLUTION_VALUES.length)
 ])
 
 const meteredNetworkQualityLimit = useSetting('meteredNetworkQualityLimit')
+const roamingQualityLimit = useSetting('roamingQualityLimit')
 
 const PLAYBACK_RATE_INTERVAL_VALUES = ['0.1', '0.25', '0.5', '1']
 

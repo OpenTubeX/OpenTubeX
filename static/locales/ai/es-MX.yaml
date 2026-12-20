@@ -1194,6 +1194,9 @@ Settings:
       Quality Limit on Metered Networks: "Límite de calidad en redes con medición"
       No Limit: "Sin límite"
       Tooltip: "Con datos móviles y otras redes con medición, los videos comienzan con esta calidad o una inferior. Aún puedes elegir una calidad más alta en el reproductor."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Límite de calidad en roaming"
+      Tooltip: "En roaming, los videos comienzan con esta calidad o una inferior. Si el límite en redes con medición es más bajo, se aplica ese. Aún puedes elegir una calidad más alta en el reproductor."
     Enable DLNA Casting: "Activar la transmisión DLNA"
     Skip Unavailable Playlist Videos: "Omitir videos no disponibles en listas de reproducción"
     Show Up Next Prompt: "Mostrar A continuación antes de que terminen los videos"

@@ -1090,6 +1090,9 @@ Settings:
       Quality Limit on Metered Networks: "Omezení kvality v měřených sítích"
       No Limit: "Bez omezení"
       Tooltip: "V mobilních datech a dalších měřených sítích se videa spouštějí v této nebo nižší kvalitě. V přehrávači můžete stále zvolit vyšší kvalitu."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Omezení kvality při roamingu"
+      Tooltip: "Při roamingu se videa spouštějí v této nebo nižší kvalitě. Pokud je omezení pro měřené sítě nižší, platí to. V přehrávači můžete stále zvolit vyšší kvalitu."
     Enable DLNA Casting: "Povolit vysílání DLNA"
     Skip Unavailable Playlist Videos: "Přeskakovat nedostupná videa v playlistech"
     Show Up Next Prompt: "Zobrazit Další před koncem videí"

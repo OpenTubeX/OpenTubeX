@@ -58,7 +58,7 @@ import { splitOutSettingValues } from '../../../datastores/settingsMigrations.js
 import { migrateSyncServerUrl } from '../../helpers/settings-migrations.js'
 import { setDiagnosticLogging } from '../../helpers/diagnostics.js'
 import { setAlwaysUseGoogleVideoBackupServer } from '../../helpers/player/googleVideoFallback.js'
-import { networkMetered } from '../../helpers/player/meteredNetworkQuality.js'
+import { networkMetered } from '../../helpers/player/networkQualityLimit.js'
 import {
   canHaveOwnSettings,
   changedProfileSettingEditTimeIds,

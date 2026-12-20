@@ -10,7 +10,7 @@ import {
 } from './decodingInfoCache.js'
 import { chooseStartVariant, loadBandwidthEstimate } from './startQuality.js'
 import { getCodecFamily, getCodecPrefixes, preferredVideoDecodingAttributes } from './videoCodecPreference.js'
-import { getMeteredAutoQualityMaxPixels } from './meteredNetworkQuality.js'
+import { getAutoQualityMaxPixels } from './networkQualityLimit.js'
 import { DESKTOP_USER_AGENT } from '../api/capacitor-http.js'
 
 const HTTP_IN_HEX = 0x68747470 // "http"
@@ -765,7 +765,7 @@ function isDrcAudioFormat(format) {
  * @param {string} prefs.defaultQuality
  * @param {string} prefs.defaultVideoFormat
  * @param {string} prefs.preferredVideoCodec
- * @param {string} prefs.meteredNetworkQualityLimit
+ * @param {string} prefs.networkQualityLimit
  */
 function preparePrefetchCandidates(adaptiveFormats, prefs) {
   const audioFormats = adaptiveFormats.filter(f =>
@@ -822,7 +822,7 @@ function preparePrefetchCandidates(adaptiveFormats, prefs) {
       const narrowed = targetPool.filter(f => sizeOf(f) === targetSize)
       if (narrowed.length > 0) videoPool = narrowed
     } else {
-      const maxPixels = getMeteredAutoQualityMaxPixels(prefs.meteredNetworkQualityLimit)
+      const maxPixels = getAutoQualityMaxPixels(prefs.networkQualityLimit)
       if (Number.isFinite(maxPixels)) {
         const capped = videoPool.filter(f => ((Number(f.width) || 0) * (Number(f.height) || 0)) <= maxPixels)
         if (capped.length > 0) videoPool = capped
@@ -908,7 +908,7 @@ function pickVideoFromScored(videoWithInfo, selectedAudio, numericQuality, isFix
  * @param {string} prefs.defaultQuality
  * @param {string} prefs.defaultVideoFormat
  * @param {string} prefs.preferredVideoCodec
- * @param {string} prefs.meteredNetworkQualityLimit
+ * @param {string} prefs.networkQualityLimit
  * @returns {{ video: any | null, audio: any | null } | null}
  */
 function selectPrefetchFormatsSync(adaptiveFormats, prefs) {
@@ -964,7 +964,7 @@ function selectPrefetchFormatsSync(adaptiveFormats, prefs) {
  * @param {string} prefs.defaultQuality e.g. `'1080'`, `'720'`, `'auto'`
  * @param {string} prefs.defaultVideoFormat `'dash'` | `'audio'` | `'legacy'`
  * @param {string} prefs.preferredVideoCodec `'auto'` | `'av1'` | `'vp9'` | `'h264'`
- * @param {string} prefs.meteredNetworkQualityLimit
+ * @param {string} prefs.networkQualityLimit
  * @returns {Promise<{ video: any | null, audio: any | null }>}
  */
 export async function selectPrefetchFormats(adaptiveFormats, prefs) {
@@ -1043,7 +1043,7 @@ function computePrefixEnd(format, isAudio, indexOnly) {
  * @param {string} options.defaultQuality
  * @param {string} options.defaultVideoFormat
  * @param {string} options.preferredVideoCodec
- * @param {string} options.meteredNetworkQualityLimit
+ * @param {string} options.networkQualityLimit
  */
 export async function prefetchVisionOsMedia(videoId, data, options) {
   const formats = data?.streamingData?.adaptiveFormats

@@ -1286,6 +1286,9 @@ Settings:
       Quality Limit on Metered Networks: Kvalitlimo ĉe mezurataj retoj
       No Limit: Sen limo
       Tooltip: Ĉe poŝtelefonaj datumoj kaj aliaj mezurataj retoj, videaĵoj komenciĝas je ĉi tiu kvalito aŭ pli malalta. Vi ankoraŭ povas elekti pli altan kvaliton en la ludilo.
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Kvalitlimo dum vagado"
+      Tooltip: "Dum vagado, videaĵoj komenciĝas je ĉi tiu kvalito aŭ pli malalta. Se la limo por mezurataj retoj estas pli malalta, tiu validas. Vi ankoraŭ povas elekti pli altan kvaliton en la ludilo."
     Buffering:
       Buffering: Bufrado
       Description: Elektu kiom da videaĵo la ludilo ŝargas anticipe kaj tenas ŝargita.

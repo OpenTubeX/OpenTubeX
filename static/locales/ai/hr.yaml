@@ -1092,6 +1092,9 @@ Settings:
       Quality Limit on Metered Networks: "Najveća kvaliteta na mrežama s ograničenjem podataka"
       No Limit: "Bez ograničenja"
       Tooltip: "Na mobilnim podacima i drugim mrežama s ograničenjem podataka videozapisi počinju u ovoj ili nižoj kvaliteti. U playeru i dalje možete odabrati višu kvalitetu."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Najveća kvaliteta u roamingu"
+      Tooltip: "U roamingu videozapisi počinju u ovoj ili nižoj kvaliteti. Ako je ograničenje za mreže s ograničenjem podataka niže, primjenjuje se ono. U playeru i dalje možete odabrati višu kvalitetu."
     Enable DLNA Casting: "Omogući DLNA emitiranje"
     Skip Unavailable Playlist Videos: "Preskoči nedostupne videozapise na popisima za reprodukciju"
     Show Up Next Prompt: "Prikaži sljedeće prije kraja videozapisa"

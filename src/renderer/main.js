@@ -17,10 +17,10 @@ import { installViewTransitions } from './helpers/viewTransitions'
 import { installTitleTooltips } from './helpers/titleTooltips'
 import { initializeAppScrollbars, overlayScrollbarsDirective } from './helpers/overlayScrollbars'
 import { whenStartupSplashHidden } from './helpers/startupSplash'
-import { observeAndroidNetworkMetered } from './helpers/androidUi'
+import { observeAndroidNetworkState } from './helpers/androidUi'
 import './helpers/reducedTransparency'
 import './helpers/iosBoldText'
-import { setNetworkMetered } from './helpers/player/meteredNetworkQuality'
+import { setNetworkState } from './helpers/player/networkQualityLimit'
 import { androidBackgroundRendererReason, isAndroidBackgroundRenderer } from './helpers/androidBackgroundSync'
 // import the styles
 import './helpers/overlayScrollbars.css'
@@ -130,13 +130,13 @@ function startApp() {
   // A restored Watch page picks its starting quality once its video loaded,
   // which takes longer than this answer. Ask after the startup datastore reads,
   // which lead the native bridge's queue.
-  const observeNetworkMetered = () => {
-    observeAndroidNetworkMetered(setNetworkMetered).catch(error => {
-      console.error('Failed to observe metered networks:', error)
+  const observeNetworkState = () => {
+    observeAndroidNetworkState(setNetworkState).catch(error => {
+      console.error('Failed to observe metered and roaming networks:', error)
     })
   }
-  if (androidDatastoresReady) androidDatastoresReady.then(observeNetworkMetered, observeNetworkMetered)
-  else observeNetworkMetered()
+  if (androidDatastoresReady) androidDatastoresReady.then(observeNetworkState, observeNetworkState)
+  else observeNetworkState()
 
   Promise.all([
     router.isReady(),

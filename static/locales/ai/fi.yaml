@@ -1090,6 +1090,9 @@ Settings:
       Quality Limit on Metered Networks: "Laaturaja rajoitetuissa verkoissa"
       No Limit: "Ei rajaa"
       Tooltip: "Mobiilidatassa ja muissa rajoitetuissa verkoissa videot alkavat tällä tai heikommalla laadulla. Voit silti valita soittimessa paremman laadun."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Laaturaja verkkovierailulla"
+      Tooltip: "Verkkovierailulla videot alkavat tällä tai heikommalla laadulla. Jos rajoitettujen verkkojen laaturaja on alempi, sitä käytetään. Voit silti valita soittimessa paremman laadun."
     Enable DLNA Casting: "Ota DLNA-suoratoisto käyttöön"
     Skip Unavailable Playlist Videos: "Ohita soittolistojen videot, joita ei voi toistaa"
     Show Up Next Prompt: "Näytä Seuraavaksi ennen videoiden loppua"

@@ -754,6 +754,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     'Ignore System Rotation Lock for Fullscreen',
     'Keep Status Bar Hidden in Fullscreen',
     'Quality Limit on Metered Networks',
+    'Quality Limit While Roaming',
     'Ignore Headphone Controls',
   ].includes(group)) {
     return isCapacitor && !isIos
