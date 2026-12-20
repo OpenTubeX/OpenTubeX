@@ -443,13 +443,10 @@ function updatePageAtBottom() {
 }
 
 let scrollBottomCheckTimer = null
+let scrollBottomCheckFrame = null
 
-function schedulePageAtBottomCheck() {
-  if (scrollBottomCheckTimer !== null) clearTimeout(scrollBottomCheckTimer)
-  scrollBottomCheckTimer = setTimeout(() => {
-    scrollBottomCheckTimer = null
-    if (!hidden && isTabPresented?.value !== false) updatePageAtBottom()
-  }, 150)
+function checkPageAtBottom() {
+  if (!hidden && isTabPresented?.value !== false) updatePageAtBottom()
 }
 
 function handleWindowScroll() {
@@ -458,7 +455,18 @@ function handleWindowScroll() {
   // its end lays out a page that changed since the last layout, such as one
   // mounting windowed rows, so check once scrolling settles.
   if (hidden || isTabPresented?.value === false) return
-  schedulePageAtBottomCheck()
+  if (scrollBottomCheckTimer !== null) clearTimeout(scrollBottomCheckTimer)
+  scrollBottomCheckTimer = setTimeout(() => {
+    scrollBottomCheckTimer = null
+    checkPageAtBottom()
+  }, 150)
+  // A page leaving its end must not be kept there by a resize meanwhile.
+  if (pageAtBottom && scrollBottomCheckFrame === null) {
+    scrollBottomCheckFrame = requestAnimationFrame(() => {
+      scrollBottomCheckFrame = null
+      checkPageAtBottom()
+    })
+  }
 }
 
 /**
@@ -567,6 +575,10 @@ onBeforeUnmount(() => {
   if (scrollBottomCheckTimer !== null) {
     clearTimeout(scrollBottomCheckTimer)
     scrollBottomCheckTimer = null
+  }
+  if (scrollBottomCheckFrame !== null) {
+    cancelAnimationFrame(scrollBottomCheckFrame)
+    scrollBottomCheckFrame = null
   }
   clearTimeout(suppressResetTimeout)
 })

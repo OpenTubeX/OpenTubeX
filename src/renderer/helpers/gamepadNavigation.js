@@ -812,12 +812,16 @@ function findFastTvListNeighbor(activeElement, direction) {
   const sourceRect = getNavigationRect(activeElement)
   if (!isOnScreen(sourceRect)) return null
 
+  // A covered card, such as a blocked one, has other stops than its title, so
+  // the full search handles the row.
+  const COVERED = Symbol('covered')
+  /** @returns {HTMLElement | typeof COVERED | null} */
   const getItemStop = sibling => {
     const candidate = sibling.matches('a[href]')
       ? sibling
       : sibling.querySelector('.title[href]') ?? sibling.querySelector('a[href]')
     if (!(candidate instanceof HTMLElement)) return null
-    if (candidate.closest('[inert], [aria-hidden="true"]')) return null
+    if (candidate.closest('[inert], [aria-hidden="true"]')) return COVERED
     return isVisible(candidate) ? candidate : null
   }
 
@@ -828,6 +832,7 @@ function findFastTvListNeighbor(activeElement, direction) {
     let sibling = forward ? item.nextElementSibling : item.previousElementSibling
     for (let steps = 0; sibling instanceof HTMLElement && steps < 4; steps++) {
       const target = getItemStop(sibling)
+      if (target === COVERED) return null
       if (target !== null) {
         const targetRect = getNavigationRect(target)
         if (inBeam(sourceRect, targetRect, direction) && isCandidate(sourceRect, targetRect, direction, false)) {
@@ -846,6 +851,7 @@ function findFastTvListNeighbor(activeElement, direction) {
   let nextRowEdge = null
   for (let steps = 0; sibling instanceof HTMLElement && steps < 16; steps++) {
     const target = getItemStop(sibling)
+    if (target === COVERED) return null
     if (target !== null) {
       const targetRect = getNavigationRect(target)
       const inDirection = forward

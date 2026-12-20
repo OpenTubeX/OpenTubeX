@@ -391,3 +391,64 @@ test.describe('with a long row', () => {
     await expect(cards).toHaveCount(longHistory.length)
   })
 })
+
+test.describe('with a blocked video in the feed', () => {
+  const channelId = 'UCaaaaaaaaaaaaaaaaaaaaaa'
+  const timestamp = new Date(now).toISOString()
+  const video = (videoId, title, age) => ({
+    videoId,
+    title,
+    author: 'Channel A',
+    authorId: channelId,
+    published: now - age,
+    viewCount: 1000,
+    lengthSeconds: 120,
+    liveNow: false,
+    isUpcoming: false,
+    type: 'video',
+  })
+
+  test.use({
+    seed: {
+      settings: {
+        tvLayout: true,
+        fetchSubscriptionsAutomatically: false,
+        showNewSubscriptionFeed: false,
+        useRssFeeds: false,
+        forbiddenTitles: JSON.stringify(['Blocked']),
+        blockedItemsMode: 'blur',
+      },
+      profiles: [{
+        _id: 'allChannels',
+        name: 'All Channels',
+        bgColor: '#000000',
+        textColor: '#FFFFFF',
+        subscriptions: [{ id: channelId, name: 'Channel A', thumbnail: '' }],
+      }],
+      subscriptionCache: [{
+        _id: channelId,
+        videos: [video('tvcover0001', 'First video', 1000), video('tvcover0002', 'Blocked video', 2000), video('tvcover0003', 'Third video', 3000)],
+        videosTimestamp: timestamp,
+        shorts: [],
+        shortsTimestamp: timestamp,
+        liveStreams: [],
+        liveStreamsTimestamp: timestamp,
+        communityPosts: [],
+        communityPostsTimestamp: timestamp,
+      }],
+    },
+  })
+
+  test('a remote stops at the reveal button of a covered card in a row', async ({ page }) => {
+    await goTo(page, 'subscriptions')
+    const first = page.locator(`${activeTab} .ft-list-item .title[href]`, { hasText: 'First video' })
+    const reveal = page.locator(activeTab).getByRole('button', { name: 'Show blocked item' })
+    await expect(first).toBeVisible()
+    await first.focus()
+
+    await page.keyboard.press('ArrowRight')
+    await expect(reveal).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await expect(page.locator(`${activeTab} .ft-list-item .title[href]`, { hasText: 'Third video' })).toBeFocused()
+  })
+})

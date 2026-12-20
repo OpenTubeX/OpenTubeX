@@ -18,9 +18,8 @@ const loadedFonts = new Set([DEFAULT_APP_FONT])
  */
 export function ensureAppFontLoaded(value) {
   const font = normalizeAppFont(value)
-  if (loadedFonts.has(font)) return
+  if (loadedFonts.has(font) || !Object.hasOwn(BUNDLED_FONT_LOADERS, font)) return
   const load = BUNDLED_FONT_LOADERS[font]
-  if (!load) return
   loadedFonts.add(font)
   load().catch(error => {
     loadedFonts.delete(font)

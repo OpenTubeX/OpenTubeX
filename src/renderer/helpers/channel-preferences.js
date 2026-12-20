@@ -229,6 +229,19 @@ function cacheResolvedChannel(channelId, info) {
     if (oldestKey !== undefined) resolvedChannels.delete(oldestKey)
   }
 }
+
+/**
+ * Moves a read entry to the end, so eviction drops the least recently used one.
+ * @param {string} channelId
+ * @returns {ChannelInfo | null | undefined}
+ */
+function getResolvedChannel(channelId) {
+  if (!resolvedChannels.has(channelId)) return undefined
+  const info = resolvedChannels.get(channelId)
+  resolvedChannels.delete(channelId)
+  resolvedChannels.set(channelId, info)
+  return info
+}
 /** @type {Map<string, { request: Promise<ChannelInfo | null>, wanted: (() => boolean)[] }>} */
 const pendingChannels = new Map()
 // Result lists ask for every unknown author and collaborator list they show.
@@ -252,7 +265,7 @@ export function getCachedChannelInfo(channelId, subscriptionsById) {
     return { name: subscription.name, thumbnail: subscription.thumbnail ?? '' }
   }
 
-  return resolvedChannels.get(channelId) ?? null
+  return getResolvedChannel(channelId) ?? null
 }
 
 /**
@@ -278,9 +291,8 @@ export function rememberChannelInfo(channelId, info) {
  * @returns {Promise<ChannelInfo | null>} `null` when the channel couldn't be resolved
  */
 export async function fetchChannelInfo(channelId, backendOptions, { throttle = false, isWanted = () => true } = {}) {
-  if (resolvedChannels.has(channelId)) {
-    return resolvedChannels.get(channelId)
-  }
+  const resolved = getResolvedChannel(channelId)
+  if (resolved !== undefined) return resolved
 
   const pending = pendingChannels.get(channelId)
   if (pending) {

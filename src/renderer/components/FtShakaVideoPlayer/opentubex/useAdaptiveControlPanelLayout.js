@@ -134,10 +134,14 @@ export function useAdaptiveControlPanelLayout({
   /**
    * Whether the live panel has no compact classes applied and already fits
    * without shrinking the quick playback-rate bar, so cloning is unnecessary.
+   * The highlight and chapter buttons transition their width, which only the
+   * copy measures without, so a panel with them measures a copy.
    * @param {HTMLElement} controlPanel
    */
   function liveUncompactedPanelFits(controlPanel) {
-    if (controlPanelCompactClasses.some(compactClass => controlPanel.classList.contains(compactClass))) {
+    if (controlPanelCompactClasses.some(compactClass => controlPanel.classList.contains(compactClass)) ||
+      compactClassAffectsVisibleControl(controlPanel, 'ft-controls-hide-highlight-label') ||
+      compactClassAffectsVisibleControl(controlPanel, 'ft-controls-compact-chapters')) {
       return false
     }
     const quickRateBar = controlPanel.querySelector(':scope > .ft-quick-playback-rate-bar:not(.shaka-hidden)')

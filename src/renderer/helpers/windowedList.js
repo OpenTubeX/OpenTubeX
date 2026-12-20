@@ -41,10 +41,16 @@ function createRenderedChecker() {
       if (!parent) return true
       let hidden = hiddenParents.get(parent)
       if (hidden === undefined) {
-        hidden = parent.closest(HIDDEN_LIST_ANCESTOR) !== null
+        // A warm swipe neighbor hides its rows only where TabContent's
+        // `content-visibility` rule applies, so checkVisibility() decides.
+        if (parent.closest(HIDDEN_LIST_ANCESTOR) !== null) {
+          hidden = true
+        } else {
+          hidden = parent.closest('.pageSwipeWarm') === null ? false : null
+        }
         hiddenParents.set(parent, hidden)
       }
-      return !hidden
+      if (hidden !== null) return !hidden
     }
     if (parent) {
       let parentVisible = parents.get(parent)
