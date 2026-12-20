@@ -165,6 +165,8 @@ These extensions open YouTube links in OpenTubeX. They don't work with the Linux
 
 [RedirectTube](https://github.com/stankiewiczmichal/RedirectTube) [2.0.0 (26071)](https://github.com/stankiewiczmichal/RedirectTube/releases/tag/26071) and later add toolbar and context menu buttons that open a video in OpenTubeX. You can also turn on automatic redirects in its settings. Install it from [Mozilla Add-ons](https://addons.mozilla.org/firefox/addon/redirecttube/) for Firefox-based browsers or from the [Chrome Web Store](https://chromewebstore.google.com/detail/redirecttube/jpbaggklodpddjcadlebabhiopjkjfjh) for Chromium-based browsers.
 
+To open YouTube links in the [web app](https://opentubex.org/demo/) instead, add the [redirect rules for the web app](https://opentubex.org/docs/self-hosting/#open-youtube-links-in-the-web-app) to a redirect extension such as [Redirector](https://github.com/einaregilsson/Redirector).
+
 <a id="download-links"></a>
 ## 📦 Download links
 ### Official downloads
