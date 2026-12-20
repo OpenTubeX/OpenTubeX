@@ -24,6 +24,10 @@ final class YouTubeSessionProfile {
     // the separate profile, or from a session on an older WebView whose
     // process ended before its browser closed
     private static final String SHARED_STORE_SIGNED_IN = "shared_store_signed_in";
+    // Sessions in the shared store so far, so a cleanup that finishes after a
+    // new session began leaves the flag set
+    private static int sharedSessions;
+    private static boolean startupCleared;
     private static final String[] SESSION_ORIGINS = {
         "https://www.youtube.com", "https://m.youtube.com", "https://accounts.google.com"
     };
@@ -44,6 +48,7 @@ final class YouTubeSessionProfile {
         if (!isSupported()) {
             // Recorded before the sign-in, so the next launch clears it if the
             // process ends before the browser closes
+            sharedSessions++;
             preferences(view.getContext()).edit().putBoolean(SHARED_STORE_SIGNED_IN, true).apply();
             if (fresh) clearSharedStore(null);
             return CookieManager.getInstance();
@@ -81,6 +86,9 @@ final class YouTubeSessionProfile {
      * browser closed.
      */
     static void clearStaleSessions(Context context) {
+        // Once per process, so a recreated activity can't clear an open session
+        if (startupCleared) return;
+        startupCleared = true;
         if (isSupported()) delete(ProfileStore.getInstance());
         if (preferences(context).getBoolean(SHARED_STORE_SIGNED_IN, true)) clearSignedInSharedStore(context);
     }
@@ -91,8 +99,11 @@ final class YouTubeSessionProfile {
 
     private static void clearSignedInSharedStore(Context context) {
         SharedPreferences preferences = preferences(context);
+        int session = sharedSessions;
         // Only once the cookies are gone, so an app closed before then tries again
-        clearSharedStore(() -> preferences.edit().putBoolean(SHARED_STORE_SIGNED_IN, false).apply());
+        clearSharedStore(() -> {
+            if (session == sharedSessions) preferences.edit().putBoolean(SHARED_STORE_SIGNED_IN, false).apply();
+        });
     }
 
     /** @return whether the session is gone */
