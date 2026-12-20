@@ -4765,11 +4765,24 @@ test.describe('with a Twitch account', () => {
     await expect.poll(() => ircLines.filter(line => line.startsWith('PRIVMSG')).at(-1)).toBe('PRIVMSG #example :Bonne nuit, tout le monde')
     await expectComposerText(composer, '')
     expect(youTubeTranslations).toEqual(['Good evening, everyone!', 'Good night, everyone'])
+    // The arrow keys bring the edit back, which sends it again as it is,
+    // as Twitch may refuse it after the message box was cleared.
+    await composer.press('ArrowUp')
+    await expectComposerText(composer, 'Bonne nuit, tout le monde')
+    await expect(preview).toHaveText('Your edited translation is sent as it is.')
+    await composer.press('Enter')
+    await expect.poll(() => ircLines.filter(line => line.startsWith('PRIVMSG'))).toEqual([
+      'PRIVMSG #example :Bonsoir, tout le monde',
+      'PRIVMSG #example :Bonne nuit, tout le monde',
+      'PRIVMSG #example :Bonne nuit, tout le monde'
+    ])
+    await expectComposerText(composer, '')
+    expect(youTubeTranslations).toHaveLength(2)
     // The next message is translated again.
     await composer.fill('See you tomorrow')
     await composer.press('Enter')
     await expect.poll(() => youTubeTranslations).toHaveLength(3)
-    expect(ircLines.filter(line => line.startsWith('PRIVMSG'))).toHaveLength(2)
+    expect(ircLines.filter(line => line.startsWith('PRIVMSG'))).toHaveLength(3)
   })
 
   test('replies to Twitch chat messages in their thread, suggests chatters to mention, and highlights mentions of the account', { tag: '@scale' }, async ({ app, page }) => {

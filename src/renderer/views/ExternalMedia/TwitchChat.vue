@@ -921,7 +921,8 @@ function handleRedeemed(notice, unlockedEmote) {
 }
 /**
  * @typedef {import('./twitchChat').TwitchChatReply} TwitchChatReply
- * @typedef {{ text: string, reply: TwitchChatReply | null, action?: boolean, source?: string | null }} OutgoingMessage
+ * @typedef {{ source: string, language: string }} EditedTranslation what the user typed, and the language of the translation they edited
+ * @typedef {{ text: string, reply: TwitchChatReply | null, action?: boolean, source?: string | null, edit?: EditedTranslation | null }} OutgoingMessage
  */
 /**
  * The message sent, until Twitch confirms or refuses it. Twitch drops some
@@ -1804,7 +1805,7 @@ let broadcasterLanguageRequested = false
 let sendingTranslation = false
 /**
  * Set while the message box holds a translation the user edits, which is sent as it is.
- * @type {import('vue').ShallowRef<{ source: string, language: string } | null>}
+ * @type {import('vue').ShallowRef<EditedTranslation | null>}
  */
 const editedTranslation = shallowRef(null)
 const OUTGOING_PREVIEW_DELAY_MS = 400
@@ -1946,14 +1947,14 @@ onBeforeUnmount(() => {
  */
 async function sendComposerMessage(text) {
   const typed = toChatMessage(text)
-  if (!translateOutgoing.value || typed === '' || typed.startsWith('/')) {
-    sendMessage(text)
+  // An edited translation is sent as the user left it, even when it starts like a command.
+  const edited = editedTranslation.value
+  if (translateOutgoing.value && edited !== null && typed !== '' && typed !== edited.source) {
+    sendMessage(typed, false, replyTarget.value, edited.source, edited)
     return
   }
-  // An edited translation is sent as the user left it.
-  const edited = editedTranslation.value
-  if (edited !== null && typed !== edited.source) {
-    sendMessage(typed, false, replyTarget.value, edited.source)
+  if (!translateOutgoing.value || typed === '' || typed.startsWith('/')) {
+    sendMessage(text)
     return
   }
   // Nothing is sent untranslated while the stream's language is still loading.
@@ -2138,7 +2139,11 @@ function insertSuggestion(suggestion) {
   updateCaret()
 }
 
-/** The messages sent in this chat, newest last, which the arrow keys bring back */
+/**
+ * The messages sent in this chat, newest last, which the arrow keys bring back.
+ * An edited translation comes back as the user edited it.
+ * @type {{ text: string, edit: EditedTranslation | null }[]}
+ */
 const sentMessages = []
 const MAX_SENT_MESSAGES = 50
 /** Which of them the message box shows, counted from the newest, -1 for none */
@@ -2146,9 +2151,10 @@ let sentIndex = -1
 
 /**
  * @param {string} text
+ * @param {EditedTranslation | null} [edit] the translation it is an edit of
  */
-function rememberSent(text) {
-  if (sentMessages.at(-1) !== text) sentMessages.push(text)
+function rememberSent(text, edit = null) {
+  if (sentMessages.at(-1)?.text !== text) sentMessages.push({ text, edit })
   if (sentMessages.length > MAX_SENT_MESSAGES) sentMessages.shift()
   sentIndex = -1
 }
@@ -2160,12 +2166,15 @@ function rememberSent(text) {
  * @returns {boolean} whether it brought one back
  */
 function recallSent(step) {
-  const showing = sentIndex === -1 ? '' : sentMessages.at(-1 - sentIndex)
+  const showing = sentIndex === -1 ? '' : sentMessages.at(-1 - sentIndex)?.text
   if (sentMessages.length === 0 || draft !== showing) return false
   const next = Math.min(Math.max(sentIndex + step, -1), sentMessages.length - 1)
   if (next === sentIndex) return step === 1
   sentIndex = next
-  const text = next === -1 ? '' : sentMessages.at(-1 - next)
+  const entry = next === -1 ? undefined : sentMessages.at(-1 - next)
+  const text = entry?.text ?? ''
+  // Sending it again sends the edit, not a new translation of what the user typed.
+  editedTranslation.value = entry?.edit ?? null
   composer.value?.replaceText(0, draft.length, text)
   updateCaret()
   return true
@@ -2668,7 +2677,7 @@ function describeChatNotice(notice, command) {
 function sendQueuedMessage() {
   const queued = queuedMessage
   queuedMessage = null
-  if (queued !== null) sendMessage(queued.text, true, queued.reply, queued.source ?? null)
+  if (queued !== null) sendMessage(queued.text, true, queued.reply, queued.source ?? null, queued.edit ?? null)
 }
 
 /**
@@ -2695,8 +2704,9 @@ function toChatMessage(text) {
  * @param {boolean} [queued] sent after waiting for the previous message
  * @param {TwitchChatReply | null} [reply] the message it answers
  * @param {string | null} [source] what the user typed, when the message is its translation
+ * @param {EditedTranslation | null} [edit] set when the message is a translation the user edited
  */
-function sendMessage(text, queued = false, reply = replyTarget.value, source = null) {
+function sendMessage(text, queued = false, reply = replyTarget.value, source = null, edit = null) {
   const typed = toChatMessage(text)
   if (!typed || !joined.value || socket?.readyState !== WebSocket.OPEN) return
   // Twitch no longer takes commands in chat, so the app runs the ones it knows.
@@ -2707,7 +2717,7 @@ function sendMessage(text, queued = false, reply = replyTarget.value, source = n
     return
   }
   if (pendingMessage !== null) {
-    queuedMessage = { text: typed, reply, source }
+    queuedMessage = { text: typed, reply, source, edit }
     return
   }
   const { text: body, action } = source === null ? parseTwitchAction(typed) : { text: typed, action: false }
@@ -2723,14 +2733,16 @@ function sendMessage(text, queued = false, reply = replyTarget.value, source = n
   chatNotice.value = ''
   // A message that waited leaves what the user typed since.
   // A translation clears what the user typed, unless they typed on while it loaded.
-  // An edited translation is what the message box holds.
-  if (source !== null ? [source, typed].includes(toChatMessage(draft)) : !queued || toChatMessage(draft) === typed) {
+  // An edited translation is what the message box held.
+  const submitted = edit !== null ? typed : source
+  if (submitted !== null ? toChatMessage(draft) === submitted : !queued || toChatMessage(draft) === typed) {
     composer.value?.clear()
     // Answering in a thread goes on until the thread closes.
     if (replyTarget.value === reply && (reply === null || openThreadId.value !== reply.threadId)) replyTarget.value = null
   }
-  // The user can take back what they typed, in their own language.
-  rememberSent(source ?? typed)
+  // The user can take back what they typed, in their own language, or their edit,
+  // which a refused message would lose otherwise.
+  rememberSent(edit !== null ? typed : source ?? typed, edit)
   recordTwitchEmoteUses(body.split(' ').filter(word => composerEmotes.value.has(word)))
   frequentEmotesVersion.value++
   // Shows the message once Twitch confirms it.
