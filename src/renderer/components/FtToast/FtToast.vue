@@ -101,24 +101,21 @@ import FtToastItem from './FtToastItem.vue'
 import { useRootClass } from '../../helpers/rootClasses'
 import FtConnectionStatus from '../FtConnectionStatus/FtConnectionStatus.vue'
 import { connectionEvents, getConnectionState } from '../../helpers/networkRecovery'
-import { ipBlockRecoveryRunEvents, isIpBlockRecoveryRunning } from '../../helpers/ipBlockRecoveryRun'
+import { hidesConnectionStatus, ipBlockRecoveryRunEvents } from '../../helpers/ipBlockRecoveryRun'
 
 const connectionState = ref(getConnectionState())
 const connectionHolder = useTemplateRef('connectionHolder')
 const connectionHeight = ref(0)
 let connectionResizeObserver = null
-const updateConnectionState = event => { connectionState.value = event.detail }
-connectionEvents.addEventListener('change', updateConnectionState)
 // The IP block recovery script may take the connection down on purpose.
-const ipBlockRecoveryRunning = ref(isIpBlockRecoveryRunning())
-const updateIpBlockRecoveryRunning = () => { ipBlockRecoveryRunning.value = isIpBlockRecoveryRunning() }
+const connectionStatusHidden = ref(hidesConnectionStatus(connectionState.value))
+const updateConnectionState = event => {
+  connectionState.value = event.detail
+  connectionStatusHidden.value = hidesConnectionStatus(event.detail)
+}
+connectionEvents.addEventListener('change', updateConnectionState)
+const updateIpBlockRecoveryRunning = () => { connectionStatusHidden.value = hidesConnectionStatus(connectionState.value) }
 ipBlockRecoveryRunEvents.addEventListener('change', updateIpBlockRecoveryRunning)
-// An outage that only happened during the run ends without "Back online".
-const outageHidden = ref(false)
-watch([connectionState, ipBlockRecoveryRunning], ([state, running]) => {
-  if (state === 'offline') outageHidden.value = running
-  else if (state === 'online') outageHidden.value = false
-}, { immediate: true })
 /** @type {import('vue').Ref<HTMLElement|null>} */
 const persistentHolder = useTemplateRef('persistentHolder')
 /** @type {ResizeObserver|null} */
@@ -198,8 +195,7 @@ const closeListeners = new Map()
 /** @type {import('vue').Ref<Element|null>} */
 const fullscreenTarget = ref(null)
 let removeFullscreenListener = null
-const showConnectionStatus = computed(() => connectionState.value !== 'online' && !ipBlockRecoveryRunning.value &&
-  !(connectionState.value === 'restored' && outageHidden.value) &&
+const showConnectionStatus = computed(() => connectionState.value !== 'online' && !connectionStatusHidden.value &&
   !(fullscreenTarget.value && connectionState.value === 'offline'))
 // Pages reserve room for the status bar.
 useRootClass('appConnectionStatus', showConnectionStatus)

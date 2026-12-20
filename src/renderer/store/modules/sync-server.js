@@ -141,7 +141,11 @@ let liveGeneration = 0
 let eventsSince = ''
 let eventsRefresh = null
 const activeSyncClients = new Set()
+// Clients of syncs and refreshes that start on their own and retry later
+const backgroundSyncClients = new Set()
 let lifecycleSyncStarted = false
+// Startup skipped the server while offline, see the reconnect listener
+let initializationDeferred = false
 /** The full sync that a reconnect started, while it runs. */
 let reconnectSync = null
 let reminderSyncListenerStarted = false
@@ -207,17 +211,27 @@ function unclearedActivity(entries, settings) {
     : entries
 }
 
-function trackSyncClient(client) {
+/**
+ * @param {SyncServerClient} client
+ * @param {{ background?: boolean }} [options] whether it belongs to a sync or refresh that starts on its own and retries later
+ */
+function trackSyncClient(client, { background = false } = {}) {
   activeSyncClients.add(client)
+  if (background) backgroundSyncClients.add(client)
   return client
 }
 
 function releaseSyncClient(client) {
   activeSyncClients.delete(client)
+  backgroundSyncClients.delete(client)
 }
 
 function cancelActiveSyncClients() {
   for (const client of activeSyncClients) client.cancel()
+}
+
+function cancelBackgroundSyncClients() {
+  for (const client of backgroundSyncClients) client.cancel()
 }
 
 function assertSyncEnabled(rootState, client) {
@@ -551,13 +565,17 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   const settings = rootState.settings
   // Signed out meanwhile, such as restored app data signing out of sync
   if (!settings.syncServerEnabled || !settings.syncServerToken) return null
+  // Disconnecting cancels only the clients of syncs that reached the server.
+  // A reconnect syncs again.
+  if (isSyncServerOffline()) return null
   const encrypted = requiresEncryptedSync(settings)
   const dataScope = rootGetters.getActiveDataScope ?? null
   const scopeKey = syncScopeKey(dataScope)
   // The server keeps a separate profile's collections under their own names.
   const remoteName = collection => scopedSyncCollection(collection, scopeKey)
   const networkClient = trackSyncClient(
-    new SyncServerClient(settings.syncServerUrl, settings.syncServerToken)
+    new SyncServerClient(settings.syncServerUrl, settings.syncServerToken),
+    { background: true }
   )
   let client = networkClient
   let encryptedCollections = null
@@ -1289,15 +1307,19 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     ].includes(stage))
     for (const collection of collections) {
       try {
-        await runStage(collection, () => applyCollection(collection, client))
+        await runStage(collection, async () => {
+          await applyCollection(collection, client)
+          // Applied, even if the sync is cancelled before the stage ends
+          appliedCollections.add(collection)
+        })
       } catch (error) {
-        if (encryptedCollections && collection === 'playlists' && savedPlaylistIds.size > 0) {
+        if (encryptedCollections && collection === 'playlists' && savedPlaylistIds.size > 0 &&
+            !appliedCollections.has(collection)) {
           keepSavedPlaylistsBaseline(previous.playlists ?? {})
           appliedCollections.add(collection)
         }
         throw error
       }
-      appliedCollections.add(collection)
     }
 
     if (encryptedCollections) {
@@ -1521,12 +1543,12 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     if (liveSupported) refreshSyncServerAccount(context)
     return result
   } catch (error) {
-    if (!(error instanceof SyncServerCancelledError)) {
-      try {
-        await persistFailedSyncBaselines()
-      } catch (persistError) {
-        console.error('Failed to save the baselines of a failed sync:', persistError)
-      }
+    // A cancelled sync keeps what it applied too. It checks that the account
+    // is still the same.
+    try {
+      await persistFailedSyncBaselines()
+    } catch (persistError) {
+      console.error('Failed to save the baselines of a failed sync:', persistError)
     }
     // A failed sync may have uploaded history without saving its baseline.
     mergedHistory = null
@@ -1591,10 +1613,6 @@ function installSyncServerListeners({ dispatch, rootState }) {
   }
   if (!lifecycleSyncStarted && typeof window !== 'undefined') {
     lifecycleSyncStarted = true
-    const disconnect = () => {
-      cancelActiveSyncClients()
-      dispatch('stopSyncServerLive')
-    }
     const reconnect = () => {
       const settings = rootState.settings
       // Android freezes a hidden app, which could leave the offline edits unsent.
@@ -1607,8 +1625,11 @@ function installSyncServerListeners({ dispatch, rootState }) {
           // A reconnect must start a fresh sync after cancellation finishes.
           await scheduler?.waitForActiveSync()
           dispatch('startSyncServerLive')
-          if (rootState.settings.syncServerAutoSync &&
-              isSyncReasonEnabled(rootState.settings, 'automatic')) {
+          // A startup that skipped the server also restores the review of the
+          // deletions that paused automatic sync.
+          if ((rootState.settings.syncServerAutoSync &&
+              isSyncReasonEnabled(rootState.settings, 'automatic')) ||
+              (initializationDeferred && rootState.settings.syncServerResumeAutoSync)) {
             await dispatch('initializeSyncServer', { skipIfRecent: false })
           }
         } catch (error) {
@@ -1621,14 +1642,24 @@ function installSyncServerListeners({ dispatch, rootState }) {
       reconnectSync = sync
     }
     connectionEvents.addEventListener('change', ({ detail }) => {
-      if (detail === 'offline') disconnect()
-      // The end of an IP block recovery run reconnects instead.
-      else if (detail === 'restored' && !isIpBlockRecoveryRunning()) reconnect()
+      if (detail === 'offline') {
+        cancelActiveSyncClients()
+        dispatch('stopSyncServerLive')
+      } else if (detail === 'restored' && !isIpBlockRecoveryRunning()) {
+        // The end of an IP block recovery run reconnects instead.
+        reconnect()
+      }
     })
     ipBlockRecoveryRunEvents.addEventListener('change', () => {
-      if (isIpBlockRecoveryRunning()) disconnect()
-      // A connection that is still down reconnects once it is restored.
-      else if (getConnectionState() !== 'offline') reconnect()
+      if (isIpBlockRecoveryRunning()) {
+        // The server may still be reachable, so actions the user started, such
+        // as signing in or deleting the account, finish.
+        cancelBackgroundSyncClients()
+        dispatch('stopSyncServerLive')
+      } else if (getConnectionState() !== 'offline') {
+        // A connection that is still down reconnects once it is restored.
+        reconnect()
+      }
     })
     // Live notifications stop while the app is hidden; check periodically instead.
     onPeriodicBackgroundTask(() => dispatch('syncSyncServerInBackground'))
@@ -1774,7 +1805,7 @@ const actions = {
       }
       return
     }
-    const client = trackSyncClient(new SyncServerClient(settings.syncServerUrl, settings.syncServerToken))
+    const client = trackSyncClient(new SyncServerClient(settings.syncServerUrl, settings.syncServerToken), { background: true })
     const stillCurrent = () => rootState.settings.syncServerEnabled &&
       rootState.settings.syncServerUrl === settings.syncServerUrl &&
       rootState.settings.syncServerUsername === settings.syncServerUsername &&
@@ -2540,13 +2571,14 @@ const actions = {
       )
     )
 
-    if (isSyncServerOffline()) return
+    initializationDeferred = isSyncServerOffline()
+    if (initializationDeferred) return
 
     try {
       const client = trackSyncClient(new SyncServerClient(
         rootState.settings.syncServerUrl,
         rootState.settings.syncServerToken
-      ))
+      ), { background: true })
       let privacySupported
       try {
         const capabilities = await client.getCapabilities()
@@ -2634,7 +2666,7 @@ const actions = {
     const client = trackSyncClient(new SyncServerClient(
       settings.syncServerUrl,
       settings.syncServerToken
-    ))
+    ), { background: true })
     try {
       const devices = await tryLoadSyncServerDevices(
         client,
