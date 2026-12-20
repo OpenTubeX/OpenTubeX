@@ -919,6 +919,9 @@ Settings:
     Auto Load Comments:
       Label: 댓글 자동 불러오기
       Tooltip: 페이지를 열 때 댓글을 불러오고 스크롤하면 더 많은 댓글을 불러옵니다.
+    Autoplay Comment Animations:
+      Label: 댓글의 GIF 자동 재생
+      Tooltip: 댓글과 답글의 움직이는 이미지를 마우스를 올리지 않아도 재생합니다. 모션 줄이기를 사용하면 정지된 상태로 표시됩니다.
     Haptic Feedback: 햅틱 피드백
     Ignore System Haptics Setting: 시스템 햅틱 설정 무시
     Share Menu Playlist: 공유한 동영상을 저장할 재생목록

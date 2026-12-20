@@ -824,6 +824,9 @@ Settings:
     Auto Load Comments:
       Label: تحميل التعليقات تلقائيًا
       Tooltip: حمّل التعليقات عند فتح الصفحة وحمّل المزيد منها أثناء التمرير.
+    Autoplay Comment Animations:
+      Label: تشغيل صور GIF في التعليقات تلقائيًا
+      Tooltip: تشغيل الصور المتحركة في التعليقات والردود دون الحاجة إلى تمرير المؤشر فوقها. يُبقيها خيار «تقليل الحركة» ثابتة.
     Haptic Feedback: الاهتزاز اللمسي
     Ignore System Haptics Setting: تجاهل إعداد الاهتزاز اللمسي في النظام
     Share Menu Playlist: قائمة التشغيل للفيديوهات المشتركة

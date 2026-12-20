@@ -551,6 +551,9 @@ Settings:
     Auto Load Comments:
       Label: Automatyczne wczytywanie komentarzy
       Tooltip: Wczytuj komentarze po otwarciu strony i kolejne podczas przewijania.
+    Autoplay Comment Animations:
+      Label: Automatycznie odtwarzaj GIF-y w komentarzach
+      Tooltip: Odtwarzaj animowane obrazy w komentarzach i odpowiedziach bez najeżdżania na nie kursorem. Opcja „Ogranicz animacje” zatrzymuje je w miejscu.
     Haptic Feedback: Reakcja haptyczna
     Ignore System Haptics Setting: Ignoruj systemowe ustawienie haptyki
     Share Menu Playlist: Playlista dla udostępnionych filmów

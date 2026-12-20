@@ -819,6 +819,9 @@ Settings:
     Auto Load Comments:
       Label: 自动加载评论
       Tooltip: 打开页面时加载评论，并在滚动时加载更多评论。
+    Autoplay Comment Animations:
+      Label: 自动播放评论中的 GIF
+      Tooltip: 无需将鼠标悬停在上面，即可播放评论和回复中的动图。开启“减少动态效果”时，它们保持静止。
     Haptic Feedback: 触感反馈
     Ignore System Haptics Setting: 忽略系统触感设置
     Share Menu Playlist: 用于分享视频的播放列表

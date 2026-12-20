@@ -819,6 +819,9 @@ Settings:
     Auto Load Comments:
       Label: Kargañ an evezhiadennoù ent emgefreek
       Tooltip: Kargañ an evezhiadennoù pa vez digoret ar bajenn ha kargañ muioc'h a evezhiadennoù en ur zibunañ.
+    Autoplay Comment Animations:
+      Label: Lenn ar GIFoù en evezhiadennoù ent emgefre
+      Tooltip: Lenn ar skeudennoù bev en evezhiadennoù hag er respontoù hep tremen warno. Gant « Fiñvoù digresket » e chomont difiñv.
     Haptic Feedback: Adstumm haptek
     Ignore System Haptics Setting: Na deurvout arventenn haptek ar reizhiad
     Share Menu Playlist: Roll-videoioù evit ar videoioù rannet

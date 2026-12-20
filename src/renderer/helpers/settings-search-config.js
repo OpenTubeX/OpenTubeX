@@ -2,6 +2,7 @@
 const GENERAL_BEHAVIOR_TAB_KEYS = new Set([
   'Auto Load Comments',
   'Auto Load Next Page',
+  'Autoplay Comment Animations',
   'Check for Updates',
   'Confirm Before',
   'Confirmation Options',

@@ -819,6 +819,9 @@ Settings:
     Auto Load Comments:
       Label: Lataa kommentit automaattisesti
       Tooltip: Lataa kommentit sivun avautuessa ja lataa lisää vierittäessäsi.
+    Autoplay Comment Animations:
+      Label: Toista kommenttien GIFit automaattisesti
+      Tooltip: Toista kommenttien ja vastausten animoidut kuvat ilman, että osoitinta tarvitsee viedä niiden päälle. Vähennetty liike pitää ne paikallaan.
     Haptic Feedback: Haptinen palaute
     Ignore System Haptics Setting: Ohita järjestelmän haptiikka-asetus
     Share Menu Playlist: Soittolista jaetuille videoille

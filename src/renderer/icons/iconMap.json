@@ -1231,6 +1231,10 @@
     "ri": "star-line",
     "material": "star-outline"
   },
+  "gif": {
+    "ri": "file-gif-line",
+    "material": "gif-box-outline"
+  },
   "gift": {
     "ri": "gift-line",
     "material": "featured-seasonal-and-gifts-outline"

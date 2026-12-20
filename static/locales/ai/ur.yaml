@@ -916,6 +916,9 @@ Settings:
     Auto Load Comments:
       Label: تبصرے خود بخود لوڈ کریں
       Tooltip: صفحہ کھلنے پر تبصرے لوڈ کریں اور اسکرول کرتے ہوئے مزید تبصرے لوڈ کریں۔
+    Autoplay Comment Animations:
+      Label: تبصروں میں GIF خودکار چلائیں
+      Tooltip: تبصروں اور جوابات میں متحرک تصاویر کو ان پر کرسر لے جائے بغیر چلائیں۔ کم حرکت انہیں ساکن رکھتی ہے۔
     Haptic Feedback: ہیپٹک فیڈبیک
     Ignore System Haptics Setting: سسٹم کی ہیپٹک ترتیب نظر انداز کریں
     Share Menu Playlist: شیئر کی گئی ویڈیوز کے لیے پلے لسٹ
