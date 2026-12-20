@@ -6324,6 +6324,7 @@ const {
   isPlayerSurfaceTarget,
   isScrollMiniPlayerActive: () => scrollMiniPlayerActive.value,
   isShortsPlayer: () => props.shortsPlayer,
+  toggleShortsPlayback,
   seekOnDoubleTap: seconds => {
     if (!canSeek()) return 0
     const multiplier = seekIntervalMultiplyByPlaybackRate.value ? getCurrentPlaybackRate() : 1

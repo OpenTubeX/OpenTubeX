@@ -47,6 +47,8 @@ export function useMobileFullscreenGestures({
   isPlayerSurfaceTarget,
   isScrollMiniPlayerActive,
   isShortsPlayer,
+  // Shorts keep their controls in view on touch screens, so a tap pauses or resumes them instead.
+  toggleShortsPlayback = () => {},
   seekOnDoubleTap,
   isTwoFingerTapEnabled = () => false,
   onTwoFingerDoubleTap = () => false,
@@ -804,6 +806,11 @@ export function useMobileFullscreenGestures({
     const controls = getControls()
     const controlsContainer = controls?.getControlsContainer()
     if (!controls || !controlsContainer) return
+
+    if (isShortsPlayer()) {
+      toggleShortsPlayback()
+      return
+    }
 
     if (showControls || isPlaybackEnded()) {
       setShowUiOnPaused(true)

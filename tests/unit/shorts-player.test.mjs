@@ -363,7 +363,7 @@ test('Shorts navigation resumes a previous position and saves the current one', 
     shortsPlaybackCache: cache,
     $refs: { player: { hasPlaybackPosition: true, getCurrentTime: () => 12.5, hasEnded: () => false } },
     tabRoute: { query: { shortSource: 'subscriptions' } },
-    tabRouter: { push(route) { destination = route } },
+    tabRouter: { replace(route) { destination = route } },
   }
 
   watch.openSubscriptionShort({ videoId: 'previous' })

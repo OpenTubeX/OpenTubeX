@@ -3781,7 +3781,9 @@ export default defineComponent({
       const shortSource = this.tabRoute.query.shortSource === 'channel'
         ? 'channel'
         : 'subscriptions'
-      this.tabRouter.push({
+      // The feed takes one history entry, so Back returns to the page that
+      // opened it instead of to each Short seen before.
+      this.tabRouter.replace({
         path: `/watch/${target.videoId}`,
         query: {
           short: 'true',

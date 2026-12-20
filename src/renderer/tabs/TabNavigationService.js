@@ -356,7 +356,10 @@ export class TabNavigationService {
     const componentChanged = getDeepestRouteComponent(from) !== getDeepestRouteComponent(to)
     // A page that replaces its own route, for example to switch its tab or
     // filter, stays open. It keeps its title and shows its own loading state.
-    const updatesPage = mode === 'replace' && !componentChanged
+    // Another video replacing a Watch page, such as the next Short in a feed,
+    // is a new page in the same history entry.
+    const updatesPage = mode === 'replace' && !componentChanged &&
+      !(to.path !== from.path && to.path.startsWith('/watch/'))
     const resetsTitle = !sameRoute && !updatesPage
     const preserveScroll = location?.state?.preserveScroll === true
     const titlePending = initialTitle === null && route.path.startsWith('/watch/')

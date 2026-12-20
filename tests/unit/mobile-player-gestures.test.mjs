@@ -62,6 +62,7 @@ function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = t
           : target => target === surface,
         isScrollMiniPlayerActive: () => mini,
         isShortsPlayer: () => shorts,
+        toggleShortsPlayback: () => calls.push('toggle-playback'),
         getSwipeAction: side => side === 'left' ? left : right,
         isTwoFingerTapEnabled: () => chapterTaps,
         onTwoFingerDoubleTap: direction => {
@@ -133,11 +134,11 @@ test('Shorts vertical swipes stay available for feed navigation', t => {
   assert.equal(captures.size, 0)
 })
 
-test('Shorts taps still reveal playback controls', t => {
+test('Shorts taps pause and resume playback instead of revealing controls', t => {
   const { gestures: g, event, calls } = fixture(t, { shorts: true })
   g.startMobileFullscreenGesture(event(210, 150))
   g.finishMobileFullscreenGesture(event(210, 150))
-  assert.deepEqual(calls, ['show'])
+  assert.deepEqual(calls, ['toggle-playback'])
 })
 
 test('left and right vertical swipes use their configured actions with fractional geometry', t => {
