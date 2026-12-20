@@ -15,6 +15,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
@@ -319,10 +320,14 @@ public class SubscriptionRefreshPlugin extends Plugin {
     }
 
     @PluginMethod
-    public void nextPendingResult(PluginCall call) {
+    public void nextPendingResults(PluginCall call) {
         try {
             JSObject response = new JSObject();
-            response.put("result", SubscriptionRefreshResultStore.readNext(getContext(), call.getString("feedType")));
+            response.put("results", SubscriptionRefreshResultStore.readNext(
+                getContext(),
+                call.getString("feedType"),
+                Math.max(1, call.getInt("limit", 1))
+            ));
             call.resolve(response);
         } catch (Exception error) {
             call.reject("Unable to read pending subscription refresh data", error);
@@ -344,19 +349,25 @@ public class SubscriptionRefreshPlugin extends Plugin {
     }
 
     @PluginMethod
-    public void acknowledgePendingResult(PluginCall call) {
-        String id = call.getString("id");
-        if (id == null) {
-            call.reject("A result ID is required");
+    public void acknowledgePendingResults(PluginCall call) {
+        List<String> ids;
+        Set<String> skippedIds;
+        try {
+            JSArray idArray = call.getArray("ids");
+            JSArray skippedArray = call.getArray("skippedIds", new JSArray());
+            if (idArray == null) {
+                call.reject("Result IDs are required");
+                return;
+            }
+            ids = idArray.<String>toList();
+            skippedIds = new HashSet<>(skippedArray.<String>toList());
+        } catch (JSONException error) {
+            call.reject("Result IDs must be strings", error);
             return;
         }
         try {
             JSObject response = new JSObject();
-            response.put("removed", SubscriptionRefreshResultStore.acknowledge(
-                getContext(),
-                id,
-                Boolean.TRUE.equals(call.getBoolean("forgetFingerprint", false))
-            ));
+            response.put("removed", SubscriptionRefreshResultStore.acknowledge(getContext(), ids, skippedIds));
             call.resolve(response);
         } catch (Exception error) {
             call.reject("Unable to acknowledge pending subscription refresh data", error);

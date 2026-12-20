@@ -12,11 +12,12 @@ import { DEFAULT_THUMBNAIL_FILENAME_PATTERN } from '../helpers/thumbnailFileName
 import { getInvidiousApiErrorMessage, showApiErrorToast, showToast } from '../helpers/utils'
 import { openNotificationSettings } from '../helpers/capacitorUi'
 import {
-  acknowledgeAndroidSubscriptionRefreshResult,
+  acknowledgeAndroidSubscriptionRefreshResults,
   addAndroidSubscriptionRefreshCancelledListener,
   configureAndroidSubscriptionRefresh,
+  getAndroidSubscriptionRefreshPayloadUrl,
   getAndroidSubscriptionRefreshState,
-  getNextAndroidSubscriptionRefreshResult,
+  getNextAndroidSubscriptionRefreshResults,
   requestAndroidSubscriptionRefreshNotificationPermission,
   startAndroidSubscriptionRefresh,
   updateAndroidSubscriptionRefresh
@@ -31,11 +32,13 @@ import {
   AndroidSubscriptionRefreshPayloadError,
   createAndroidSubscriptionRefreshConfiguration,
   createSubscriptionRefreshStartGuard,
+  importAndroidSubscriptionRefreshChannelResults,
   normalizeAndroidSubscriptionRefreshPayload,
   processAndroidSubscriptionRefreshChannelResult
 } from '../helpers/androidSubscriptionRefreshData'
 import { hasConfiguredRestrictedPlaybackAuthentication, shouldHideMembersOnlyContent } from '../helpers/restricted-playback'
 import { normalizeLocalSubscriptionFeed } from '../helpers/api/local'
+import { readAndroidSubscriptionRefreshPayload } from '../helpers/androidSubscriptionRefreshPayload'
 import { invidiousGetVideoInformation, normalizeInvidiousSubscriptionFeed } from '../helpers/api/invidious'
 import { fillYatteeShortDates } from '../helpers/api/yattee'
 import { formatRequestDiagnostic } from '../helpers/api/requestDiagnostics'
@@ -1025,71 +1028,111 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     let importedChannels = 0
     // A rate limit can fail every queued result, which would flood the log
     const skipped = { count: 0, firstError: null }
+    // Acknowledged once per batch, as each bridge call takes a while. Importing
+    // a result again after a crash changes nothing, as the cache is newer.
+    const acknowledged = { ids: [], skippedIds: [] }
+    const acknowledge = (id, skip = false) => {
+      if (typeof id !== 'string') return
+      acknowledged.ids.push(id)
+      if (skip) acknowledged.skippedIds.push(id)
+    }
+    const flushAcknowledged = async () => {
+      const { ids, skippedIds } = acknowledged
+      acknowledged.ids = []
+      acknowledged.skippedIds = []
+      await acknowledgeAndroidSubscriptionRefreshResults(ids, skippedIds)
+    }
+    let channelResults = []
+    const importChannelResults = async () => {
+      if (channelResults.length === 0) return
+      const pending = channelResults
+      channelResults = []
+      // Results can take a while to apply, for example when Shorts need their dates
+      // looked up, and their entries show up meanwhile like those of a refresh.
+      store.commit('setSubscriptionFeedImportTab', pending[0].feedType)
+      // Like foreground refreshes on phones
+      await importAndroidSubscriptionRefreshChannelResults(pending, 4, async result => {
+        if (importedChannels++ > 0) {
+          // Let input and navigation tasks run between imported channels.
+          await new Promise(resolve => setTimeout(resolve, 0))
+          if (isPageGestureActive.value) await waitForPageGestures()
+        }
+        const skipError = await processAndroidSubscriptionRefreshChannelResult(
+          result,
+          reconcileAndroidSubscriptionRefreshChannelResult,
+          acknowledge
+        )
+        if (skipError !== null) {
+          skipped.firstError ??= { result, error: skipError }
+          skipped.count++
+        }
+      })
+    }
     try {
       while (true) {
         if (isPageGestureActive.value) await waitForPageGestures()
-        const result = await getNextAndroidSubscriptionRefreshResult(feedType)
-        if (result === null) return
+        const results = await getNextAndroidSubscriptionRefreshResults(feedType)
+        if (results.length === 0) return
 
-        if (
-          typeof result.id !== 'string' ||
-          typeof result.profileId !== 'string' ||
-          !subscriptionAutoRefreshTabs.includes(result.feedType)
-        ) {
-          await acknowledgeAndroidSubscriptionRefreshResult(result.id)
-          continue
-        }
-        feedType = result.feedType
+        for (const result of results) {
+          if (
+            typeof result.id !== 'string' ||
+            typeof result.profileId !== 'string' ||
+            !subscriptionAutoRefreshTabs.includes(result.feedType)
+          ) {
+            acknowledge(result.id)
+            continue
+          }
+          feedType = result.feedType
 
-        if (result.kind === 'channel') {
-          if (importedChannels > 0) {
-            // Let input and navigation tasks run between imported channels.
-            await new Promise(resolve => setTimeout(resolve, 0))
-            if (isPageGestureActive.value) await waitForPageGestures()
+          if (result.kind === 'channel') {
+            channelResults.push(result)
+            continue
           }
-          importedChannels++
-          // Results can take a while to apply, for example when Shorts need their dates
-          // looked up, and their entries show up meanwhile like those of a refresh.
-          store.commit('setSubscriptionFeedImportTab', result.feedType)
-          const skipError = await processAndroidSubscriptionRefreshChannelResult(
-            result,
-            reconcileAndroidSubscriptionRefreshChannelResult,
-            acknowledgeAndroidSubscriptionRefreshResult
-          )
-          if (skipError !== null) {
-            skipped.firstError ??= { result, error: skipError }
-            skipped.count++
-          }
-          continue
-        } else if (result.kind === 'channelFailure') {
-          if (importSubscriptionChannelFailure(result)) {
-            newErrors.push({ feed: result.feedType, channelId: result.channelId })
-          }
-        } else if (result.kind === 'completion' && store.getters.profileById(result.profileId)) {
-          handleSubscriptionRefreshCompleted({
-            detail: {
-              tab: result.feedType,
-              profileId: result.profileId,
-              timestamp: Number(result.timestamp) || Date.now()
+          // After the channel results queued before it
+          await importChannelResults()
+          // A skipped result is only retried once Android forgets its fingerprint,
+          // so the refresh must not count as complete if that fails.
+          if (result.kind === 'completion' && acknowledged.skippedIds.length > 0) await flushAcknowledged()
+          if (result.kind === 'channelFailure') {
+            if (importSubscriptionChannelFailure(result)) {
+              newErrors.push({ feed: result.feedType, channelId: result.channelId })
             }
-          })
-        } else if (
-          result.kind === 'failure' &&
-          result.diagnostic &&
-          store.getters.profileById(result.profileId)
-        ) {
-          const diagnostic = formatRequestDiagnostic(result.diagnostic)
-          console.error(`Closed-app subscription refresh request failed: ${diagnostic}`)
-          // Like the foreground refresh, network failures stay quiet. The
-          // profile's refresh is not marked complete, so it is retried later.
-          if (result.diagnostic.failure !== 'network') showApiErrorToast(store.getters.getBackendPreference === 'local' ? t('Local API Error (Click to copy)') : getInvidiousApiErrorMessage(store.getters.getBackendPreference), diagnostic)
-        }
+          } else if (result.kind === 'completion' && store.getters.profileById(result.profileId)) {
+            handleSubscriptionRefreshCompleted({
+              detail: {
+                tab: result.feedType,
+                profileId: result.profileId,
+                timestamp: Number(result.timestamp) || Date.now()
+              }
+            })
+          } else if (
+            result.kind === 'failure' &&
+            result.diagnostic &&
+            store.getters.profileById(result.profileId)
+          ) {
+            const diagnostic = formatRequestDiagnostic(result.diagnostic)
+            console.error(`Closed-app subscription refresh request failed: ${diagnostic}`)
+            // Like the foreground refresh, network failures stay quiet. The
+            // profile's refresh is not marked complete, so it is retried later.
+            if (result.diagnostic.failure !== 'network') showApiErrorToast(store.getters.getBackendPreference === 'local' ? t('Local API Error (Click to copy)') : getInvidiousApiErrorMessage(store.getters.getBackendPreference), diagnostic)
+          }
 
-        await acknowledgeAndroidSubscriptionRefreshResult(result.id)
+          acknowledge(result.id)
+        }
+        await importChannelResults()
+        // The same results would come again
+        await flushAcknowledged()
       }
     } catch (error) {
       console.error('Failed to reconcile closed-app subscription refresh data', error)
     } finally {
+      // Those imported before a failure
+      if (acknowledged.ids.length > 0) {
+        await flushAcknowledged().catch(error => {
+          console.error('Failed to acknowledge closed-app subscription refresh data', error)
+        })
+      }
       if (skipped.firstError !== null) {
         const { result, error } = skipped.firstError
         console.warn(`Skipped ${skipped.count} closed-app results that could not be completed, starting with ${result.feedType} of ${result.channelId}`, error)
@@ -1137,14 +1180,18 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     const previousCache = config.getCache()[result.channelId]
     // Every profile with this channel gets the same fetch, which only needs one import.
     if (previousCache?.timestamp >= timestamp) return
+    let payload = result.payload
+    // Android leaves large payloads in the result's file
+    const payloadUrl = payload === undefined ? getAndroidSubscriptionRefreshPayloadUrl(result) : null
+    let backgroundFormat = payload?.backgroundFormat
     let entries
-    if (result.payload?.backgroundFormat === 'entries') {
-      entries = result.payload.entries
+    if (backgroundFormat === 'entries') {
+      entries = payload.entries
     } else if (isCapacitor) {
       try {
-        ({ entries } = await runBackgroundJob('processSubscriptionFeed', {
+        const processed = await runBackgroundJob('processSubscriptionFeed', {
           format: 'backgroundPayload',
-          payload: result.payload,
+          ...(payloadUrl === null ? { payload } : { file: { url: payloadUrl, id: result.id } }),
           feedType,
           channelId: result.channelId,
           instanceUrl: store.getters.getApiServerUrl,
@@ -1152,29 +1199,42 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
           timestamp: timestamp.getTime(),
           hideMembersOnly: shouldHideMembersOnlyContent(true, store.getters),
           preferOriginalChannelNames: store.getters.getAvoidTranslation === 'entire_app',
-        }))
+        })
+        // The newer result that replaced this one comes next
+        if (processed.replaced) return
+        entries = processed.entries
+        backgroundFormat = processed.backgroundFormat ?? backgroundFormat
       } catch (error) {
         // A failed worker must not discard the saved result, so only the
         // renderer's own parse below decides that a payload is invalid.
         console.warn('Background feed processing failed; parsing in the renderer:', error)
       }
     }
-    if (entries === undefined && result.payload?.backgroundFormat !== 'entries') {
-      entries = result.payload?.backgroundFormat === 'rss'
+    if (entries === undefined && payloadUrl !== null) {
+      payload = await readAndroidSubscriptionRefreshPayload(payloadUrl, result.id).catch(error => {
+        // A damaged file, which the next refresh writes again once its fingerprint is gone
+        throw error instanceof SyntaxError ? new AndroidSubscriptionRefreshIncompleteError(error) : error
+      })
+      if (payload === null) return
+      backgroundFormat = payload?.backgroundFormat
+      if (backgroundFormat === 'entries') entries = payload.entries
+    }
+    if (entries === undefined && backgroundFormat !== 'entries') {
+      entries = backgroundFormat === 'rss'
         ? (() => {
-            try { return parseSubscriptionRss(result.payload.text, result.channelId).videos } catch (error) {
+            try { return parseSubscriptionRss(payload.text, result.channelId).videos } catch (error) {
               throw new AndroidSubscriptionRefreshPayloadError(error)
             }
           })()
         : normalizeAndroidSubscriptionRefreshPayload(
-            result.payload?.backgroundFormat?.startsWith('local')
+            backgroundFormat?.startsWith('local')
               // In the language the refresh requested, which can be an earlier setting's.
               // Payloads without one come from versions that requested English.
               ? (type, payload, id) => withYouTubeTextLanguage(payload.language ?? 'en', () =>
                   normalizeLocalSubscriptionFeed(type, payload, id, timestamp.getTime()))
               : normalizeInvidiousSubscriptionFeed,
             feedType,
-            result.payload,
+            payload,
             result.channelId
           )
     }
@@ -1195,9 +1255,9 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     }
     if (feedType === 'shorts') {
       // Yattee Shorts are dated through the server like in foreground refreshes, not by YouTube
-      entries = store.getters.getBackendPreference === 'yattee' && !result.payload?.backgroundFormat?.startsWith('local')
+      entries = store.getters.getBackendPreference === 'yattee' && !backgroundFormat?.startsWith('local')
         ? await fillYatteeShortDates(entries, previousCache?.[config.entriesKey], invidiousGetVideoInformation)
-        : await enrichSubscriptionShortDates(entries, result.channelId, result.payload?.backgroundFormat === 'localPlaylist').catch(error => {
+        : await enrichSubscriptionShortDates(entries, result.channelId, backgroundFormat === 'localPlaylist').catch(error => {
             throw new AndroidSubscriptionRefreshIncompleteError(error)
           })
     }

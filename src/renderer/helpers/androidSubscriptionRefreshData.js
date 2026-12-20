@@ -3,6 +3,7 @@ import { createBackgroundSubscriptionRequests } from '../../subscriptionBackgrou
 import { getAutomaticThumbnailRule, normalizeAutomaticDownloadRule } from './automaticDownloadRules.js'
 import { getRelativeTimePatternSources } from './youtube-text.js'
 import { PREMIERE_LABELS } from './youtube-premiere-labels.js'
+import { mapConcurrently } from './concurrent-map.js'
 
 const FEED_TYPES = ['videos', 'shorts', 'live', 'posts']
 
@@ -47,6 +48,28 @@ export async function processAndroidSubscriptionRefreshChannelResult(result, rec
   }
   await acknowledge(result.id)
   return null
+}
+
+/**
+ * Imports channel results with bounded concurrency, as reading and storing
+ * each one mostly waits. The results of one channel are imported in order.
+ * After a failure no further results start, and the first error is thrown
+ * once those already started have settled.
+ * @template T
+ * @param {T[]} results
+ * @param {number} concurrency
+ * @param {(result: T) => Promise<unknown>} importResult
+ */
+export async function importAndroidSubscriptionRefreshChannelResults(results, concurrency, importResult) {
+  const byChannel = new Map()
+  for (const result of results) {
+    const channelResults = byChannel.get(result.channelId)
+    if (channelResults) channelResults.push(result)
+    else byChannel.set(result.channelId, [result])
+  }
+  await mapConcurrently([...byChannel.values()], concurrency, async channelResults => {
+    for (const result of channelResults) await importResult(result)
+  })
 }
 
 /**

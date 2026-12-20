@@ -42,6 +42,7 @@ final class SubscriptionRefreshResultStore {
     private static final Pattern LEADING_ID = Pattern.compile("\\{\"id\":\"([0-9]{13}-[0-9a-f-]{36})\"[,}]");
     // Comes before the payload, and escaped quotes keep it from matching inside the profile ID
     private static final Pattern FEED_TYPE = Pattern.compile("\"feedType\":\"([a-z]+)\"");
+    private static final String PAYLOAD_KEY = ",\"payload\":";
     private static File indexedDirectory;
     private static SubscriptionRefreshResultIndex index;
 
@@ -173,10 +174,40 @@ final class SubscriptionRefreshResultStore {
         }
     }
 
-    /** @param feedType the feed the app imported last, whose results come first, or null */
-    static synchronized JSONObject readNext(Context context, String feedType) throws IOException, JSONException {
-        File file = index(context).first(feedType);
-        return file == null ? null : read(file);
+    /**
+     * The next results of one feed, in the order they were written, without their payloads,
+     * which can be large responses. The app reads those from the file at {@code payloadPath}
+     * itself, as a result with one would take hundreds of milliseconds to cross the bridge.
+     * @param feedType the feed the app imported last, whose results come first, or null
+     */
+    static synchronized JSONArray readNext(Context context, String feedType, int limit) throws IOException, JSONException {
+        JSONArray results = new JSONArray();
+        for (File file : index(context).first(feedType, limit)) {
+            try {
+                results.put(readWithoutPayload(file));
+            } catch (IOException | JSONException error) {
+                // The results before an unreadable one still reach the app
+                if (results.length() == 0) throw error;
+                break;
+            }
+        }
+        return results;
+    }
+
+    private static JSONObject readWithoutPayload(File file) throws IOException, JSONException {
+        // The writer puts the payload last, after the result's short fields
+        String head = new String(readStart(file, 4096), StandardCharsets.UTF_8);
+        int end = head.indexOf(PAYLOAD_KEY);
+        // Quotes inside strings are escaped, so the key cannot match within a value. A key
+        // in a nested object leaves that object open, which fails to parse instead.
+        if (end >= 0) {
+            try {
+                return new JSONObject(head.substring(0, end) + '}').put("payloadPath", file.getAbsolutePath());
+            } catch (JSONException error) {
+                // Read below
+            }
+        }
+        return read(file);
     }
 
     static synchronized boolean acknowledge(Context context, String id) throws IOException, JSONException {
@@ -202,6 +233,14 @@ final class SubscriptionRefreshResultStore {
         if (!file.delete() && file.exists()) return false;
         pending.remove(file);
         return true;
+    }
+
+    /** @return whether every result was removed */
+    static synchronized boolean acknowledge(Context context, List<String> ids, Set<String> skippedIds)
+        throws IOException, JSONException {
+        boolean removed = true;
+        for (String id : ids) removed &= acknowledge(context, id, skippedIds.contains(id));
+        return removed;
     }
 
     private static JSONObject baseResult(String kind, String profileId, String feedType, long timestamp)
@@ -246,7 +285,19 @@ final class SubscriptionRefreshResultStore {
             // a write that was interrupted with its process.
             File[] temporaryFiles = directory.listFiles((dir, name) -> name.endsWith(".tmp"));
             if (temporaryFiles != null) for (File file : temporaryFiles) file.delete();
-            index = new SubscriptionRefreshResultIndex(directory, SubscriptionRefreshResultStore::readHeader);
+            index = new SubscriptionRefreshResultIndex(directory, file -> {
+                try {
+                    return readHeader(file);
+                } catch (IOException error) {
+                    if (!(error.getCause() instanceof JSONException)) throw error;
+                    // A damaged result would stop every import. Without its fingerprint,
+                    // the next refresh writes the feed again.
+                    File fingerprint = new File(directory, file.getName().replaceFirst("\\.json$", ".fingerprint"));
+                    if (!fingerprint.delete() && fingerprint.exists()) throw error;
+                    if (!file.delete() && file.exists()) throw error;
+                    return null;
+                }
+            });
             indexedDirectory = directory;
         }
         return index;
@@ -342,20 +393,11 @@ final class SubscriptionRefreshResultStore {
      * so read only the start of the file to index it, and parse the rest when it is imported.
      */
     static SubscriptionRefreshResultIndex.Header readHeader(File file) throws IOException {
-        byte[] head = new byte[(int) Math.min(file.length(), 512)];
-        try (FileInputStream input = new FileInputStream(file)) {
-            int offset = 0;
-            while (offset < head.length) {
-                int count = input.read(head, offset, head.length - offset);
-                if (count < 0) break;
-                offset += count;
-            }
-            String text = new String(head, 0, offset, StandardCharsets.UTF_8);
-            Matcher id = LEADING_ID.matcher(text);
-            Matcher feedType = FEED_TYPE.matcher(text);
-            if (id.lookingAt() && feedType.find(id.end())) {
-                return new SubscriptionRefreshResultIndex.Header(id.group(1), feedType.group(1));
-            }
+        String text = new String(readStart(file, 512), StandardCharsets.UTF_8);
+        Matcher id = LEADING_ID.matcher(text);
+        Matcher feedType = FEED_TYPE.matcher(text);
+        if (id.lookingAt() && feedType.find(id.end())) {
+            return new SubscriptionRefreshResultIndex.Header(id.group(1), feedType.group(1));
         }
         try {
             JSONObject result = read(file);
@@ -363,6 +405,19 @@ final class SubscriptionRefreshResultStore {
         } catch (JSONException error) {
             throw new IOException("Invalid pending refresh result", error);
         }
+    }
+
+    private static byte[] readStart(File file, int length) throws IOException {
+        byte[] head = new byte[(int) Math.min(file.length(), length)];
+        int offset = 0;
+        try (FileInputStream input = new FileInputStream(file)) {
+            while (offset < head.length) {
+                int count = input.read(head, offset, head.length - offset);
+                if (count < 0) break;
+                offset += count;
+            }
+        }
+        return offset == head.length ? head : Arrays.copyOf(head, offset);
     }
 
     private static JSONObject read(File file) throws IOException, JSONException {

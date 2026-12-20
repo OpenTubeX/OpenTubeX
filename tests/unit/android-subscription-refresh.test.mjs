@@ -7,6 +7,7 @@ import {
   createAndroidSubscriptionRefreshConfiguration,
   createSubscriptionRefreshStartController,
   createSubscriptionRefreshStartGuard,
+  importAndroidSubscriptionRefreshChannelResults,
   normalizeAndroidSubscriptionRefreshPayload,
   processAndroidSubscriptionRefreshChannelResult,
 } from '../../src/renderer/helpers/androidSubscriptionRefreshData.js'
@@ -157,6 +158,29 @@ test('closed-app refresh opt-out preserves selected intervals outside the native
     live: '7200000',
     posts: '14400000'
   })
+})
+
+test('imports channel results concurrently, each channel in order, and stops after a failure', async () => {
+  const order = []
+  const running = new Set()
+  let maxRunning = 0
+  const results = [
+    { id: 'a1', channelId: 'A' }, { id: 'b1', channelId: 'B' }, { id: 'a2', channelId: 'A' },
+    { id: 'c1', channelId: 'C' }, { id: 'd1', channelId: 'D' },
+  ]
+  await assert.rejects(importAndroidSubscriptionRefreshChannelResults(results, 2, async result => {
+    assert.ok(!running.has(result.channelId), 'one channel at a time')
+    running.add(result.channelId)
+    maxRunning = Math.max(maxRunning, running.size)
+    await new Promise(resolve => setTimeout(resolve, result.id === 'a1' ? 20 : 5))
+    running.delete(result.channelId)
+    if (result.id === 'c1') throw new Error('The cache write failed')
+    order.push(result.id)
+  }), /The cache write failed/)
+  assert.equal(maxRunning, 2)
+  assert.ok(order.indexOf('a1') < order.indexOf('a2'))
+  assert.ok(!order.includes('d1'), 'no result starts after a failure')
+  assert.deepEqual(order.toSorted(), ['a1', 'a2', 'b1'], 'those already started finish')
 })
 
 test('acknowledges malformed stored payloads and skips incomplete ones without dropping transient cache failures', async () => {
