@@ -57,13 +57,19 @@ export function setupPhoneViewport(window, document, nativeResize = false) {
     const viewport = nativeResize ? null : window.visualViewport
     if (nativeResize) updateSoftwareKeyboard()
     if (!softwareKeyboardOpen.value) keyboardlessHeight = window.innerHeight
-    const viewportHeight = viewport?.height ?? window.innerHeight
+    // Pinch zoom shrinks and pans the visual viewport too, while fixed
+    // elements keep the layout viewport's size. Only the keyboard's share
+    // of the screen counts then, so sheets still reach the bottom edge.
+    const zoomed = viewport != null && viewport.scale > 1
+    const viewportHeight = !viewport
+      ? window.innerHeight
+      : zoomed ? Math.min(window.innerHeight, viewport.height * viewport.scale) : viewport.height
     const { style } = document.documentElement
     const setProperty = (name, value) => {
       if (style.getPropertyValue?.(name) !== value) style.setProperty(name, value)
     }
     setProperty('--phone-viewport-height', `${viewportHeight}px`)
-    setProperty('--phone-viewport-top', `${viewport?.offsetTop ?? 0}px`)
+    setProperty('--phone-viewport-top', `${zoomed ? 0 : viewport?.offsetTop ?? 0}px`)
     phoneKeyboardHeight = Math.max(0, keyboardlessHeight - viewportHeight)
     // How much the software keyboard takes from the page, which only Android
     // shrinks for it. The window's field reaches behind the keyboard by that

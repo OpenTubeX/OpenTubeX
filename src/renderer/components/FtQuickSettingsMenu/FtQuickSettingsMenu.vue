@@ -7,7 +7,7 @@
       v-if="preview"
       class="previewProfileTrigger"
       aria-hidden="true"
-      :style="{ background: activeProfile.bgColor, color: activeProfile.textColor }"
+      :style="{ background: activeProfile.bgColor, color: getProfileTextColor(activeProfile) }"
     >
       <FtProfileIcon
         class="profileInitial"
@@ -26,7 +26,7 @@
       :title="triggerLabel"
       :aria-expanded="menuOpen"
       :aria-controls="id"
-      :style="{ background: activeProfile.bgColor, color: activeProfile.textColor }"
+      :style="{ background: activeProfile.bgColor, color: getProfileTextColor(activeProfile) }"
       @click="toggleMenu"
       @contextmenu.stop.prevent="openAlternateMenu"
       @mousedown="handleTriggerMouseDown"
@@ -77,6 +77,7 @@ import { useI18n } from 'vue-i18n'
 
 import FtProfileIcon from '../FtProfileIcon/FtProfileIcon.vue'
 import store from '../../store/index'
+import { getProfileTextColor } from '../../helpers/colors'
 import { translateProfileName } from '../../helpers/profileSwitching'
 import { getFirstCharacter } from '../../helpers/strings'
 import { whenStartupSplashHidden } from '../../helpers/startupSplash'
