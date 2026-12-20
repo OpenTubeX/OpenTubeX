@@ -3974,6 +3974,8 @@ Twitch Chat:
   Sends As: "Odošle sa:"
   Translation Preview Hint: "Vaše správy sa odosielajú v tomto jazyku."
   Translation Failed: "Vaša správa nebola odoslaná, pretože ju nebolo možné preložiť: {error}"
+  Edit Translation: "Upraviť preklad"
+  Edited Translation Hint: "Upravený preklad sa odošle tak, ako je."
   Translation Preview Hint YouTube: "Odoslať preloží vašu správu pomocou YouTube a zobrazí ju tu. Ďalším stlačením Odoslať ju odošlete."
 Emote Picker:
   Emotes: Emoty

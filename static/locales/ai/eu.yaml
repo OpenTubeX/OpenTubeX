@@ -3984,6 +3984,8 @@ Twitch Chat:
   Sends As: "Bidaliko da:"
   Translation Preview Hint: "Zure mezuak hizkuntza honetan bidaltzen dira."
   Translation Failed: "Zure mezua ez da bidali, ezin izan delako itzuli: {error}"
+  Edit Translation: "Editatu itzulpena"
+  Edited Translation Hint: "Editatutako itzulpena dagoen bezala bidaltzen da."
   Translation Preview Hint YouTube: "Bidali botoiak zure mezua YouTube-rekin itzultzen du eta hemen erakusten du. Sakatu berriro Bidali hura bidaltzeko."
 Emote Picker:
   Emotes: Emoteak

@@ -4184,6 +4184,8 @@ Twitch Chat:
   Sends As: "Stuur:"
   Translation Preview Hint: "Jou boodskappe word in hierdie taal gestuur."
   Translation Failed: "Jou boodskap is nie gestuur nie omdat dit nie vertaal kon word nie: {error}"
+  Edit Translation: "Wysig die vertaling"
+  Edited Translation Hint: "Jou gewysigde vertaling word gestuur soos dit is."
   Translation Preview Hint YouTube: "Stuur vertaal jou boodskap met YouTube en wys dit hier. Druk weer Stuur om dit te stuur."
 Emote Picker:
   Emotes: Emotes

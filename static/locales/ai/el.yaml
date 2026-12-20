@@ -3989,6 +3989,8 @@ Twitch Chat:
   Sends As: "Θα σταλεί:"
   Translation Preview Hint: "Τα μηνύματά σου στέλνονται σε αυτή τη γλώσσα."
   Translation Failed: "Το μήνυμά σου δεν στάλθηκε επειδή δεν ήταν δυνατή η μετάφρασή του: {error}"
+  Edit Translation: "Επεξεργασία της μετάφρασης"
+  Edited Translation Hint: "Η μετάφραση που επεξεργαστήκατε στέλνεται όπως είναι."
   Translation Preview Hint YouTube: "Η Αποστολή μεταφράζει το μήνυμά σας με το YouTube και το εμφανίζει εδώ. Πατήστε ξανά Αποστολή για να το στείλετε."
 Emote Picker:
   Emotes: Emotes

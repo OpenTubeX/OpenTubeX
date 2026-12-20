@@ -5180,6 +5180,8 @@ Twitch Chat:
   Sends As: "Sendet:"
   Translation Preview Hint: "Deine Nachrichten werden in dieser Sprache gesendet."
   Translation Failed: "Deine Nachricht wurde nicht gesendet, weil sie nicht übersetzt werden konnte: {error}"
+  Edit Translation: "Übersetzung bearbeiten"
+  Edited Translation Hint: "Deine bearbeitete Übersetzung wird so gesendet, wie sie ist."
   Translation Preview Hint YouTube: "Senden übersetzt deine Nachricht mit YouTube und zeigt sie hier an. Drücke erneut auf Senden, um sie zu senden."
 Twitch Page:
   Twitch: "Twitch"

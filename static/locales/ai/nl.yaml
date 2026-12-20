@@ -4047,6 +4047,8 @@ Twitch Chat:
   Sends As: "Wordt verzonden:"
   Translation Preview Hint: "Je berichten worden in deze taal verzonden."
   Translation Failed: "Je bericht is niet verzonden omdat het niet vertaald kon worden: {error}"
+  Edit Translation: "De vertaling bewerken"
+  Edited Translation Hint: "Je bewerkte vertaling wordt verzonden zoals ze is."
   Translation Preview Hint YouTube: "Verzenden vertaalt je bericht met YouTube en toont het hier. Druk nogmaals op Verzenden om het te versturen."
 Emote Picker:
   Emotes: Emotes

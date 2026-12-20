@@ -3977,6 +3977,8 @@ Twitch Chat:
   Sends As: "將傳送："
   Translation Preview Hint: "你的訊息會以這個語言傳送。"
   Translation Failed: "由於無法翻譯，你的訊息未傳送：{error}"
+  Edit Translation: "編輯譯文"
+  Edited Translation Hint: "你編輯過的譯文會照原樣傳送。"
   Translation Preview Hint YouTube: "「傳送」會用 YouTube 翻譯你的訊息並顯示在這裡。再按一次「傳送」即可送出。"
 Emote Picker:
   Emotes: 表情符號

@@ -3826,6 +3826,8 @@ Twitch Chat:
   Sends As: "Sends:"
   Translation Preview Hint: "Your messages are sent in this language."
   Translation Failed: "Your message wasn't sent because it couldn't be translated: {error}"
+  Edit Translation: "Edit the translation"
+  Edited Translation Hint: "Your edited translation is sent as it is."
   Translation Preview Hint YouTube: "Send translates your message with YouTube and shows it here. Press Send again to send it."
 Emote Picker:
   Emotes: Emotes
