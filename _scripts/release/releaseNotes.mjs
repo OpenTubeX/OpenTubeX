@@ -488,7 +488,7 @@ export function readReleaseNotes(directory = RELEASE_NOTES_DIRECTORY) {
   return notes
 }
 
-export function validatePullRequest(body, changedFiles) {
+export function validateReleaseNoteRequirement(body, changedFiles) {
   if (NO_RELEASE_NOTE_PATTERN.test(body) || changedFiles.some(isReleaseNoteFile)) { return }
 
   throw new Error(`Add or update a release note in ${RELEASE_NOTES_DIRECTORY}/ (see ${RELEASE_NOTES_DIRECTORY}/README.md), or check "No release note needed" in the pull request description.`)
@@ -757,60 +757,6 @@ function validate() {
   console.log(`${notes.length} release notes are valid.`)
 }
 
-async function validateEvent(eventPath) {
-  const event = JSON.parse(fs.readFileSync(eventPath, 'utf8'))
-  const pullRequest = event.pull_request
-
-  if (!pullRequest) { throw new Error('The event does not contain a pull request.') }
-
-  const files = execFileSync('gh', [
-    'api',
-    '--paginate',
-    `repos/${event.repository.full_name}/pulls/${pullRequest.number}/files`,
-    '--jq',
-    '.[] | [.status, .filename] | @tsv',
-  ], {
-    encoding: 'utf8',
-    maxBuffer: 10 * 1024 * 1024,
-  }).split('\n').filter(Boolean).map((line) => {
-    const [status, filename] = line.split('\t')
-
-    return { status, filename }
-  })
-
-  validatePullRequest(pullRequest.body ?? '', files.map(({ filename }) => filename))
-
-  // The workflow checks out the base branch, so read the changed notes from the pull request.
-  const headRepository = pullRequest.head.repo?.full_name ?? event.repository.full_name
-  const errors = []
-  const notes = []
-
-  for (const { status, filename } of files) {
-    if (status === 'removed' || !isReleaseNoteFile(filename)) { continue }
-
-    const content = execFileSync('gh', [
-      'api',
-      '-H',
-      'Accept: application/vnd.github.raw',
-      `repos/${headRepository}/contents/${filename.split('/').map(encodeURIComponent).join('/')}?ref=${pullRequest.head.sha}`,
-    ], {
-      encoding: 'utf8',
-      maxBuffer: 10 * 1024 * 1024,
-    })
-
-    try {
-      notes.push({ file: filename, ...parseReleaseNoteFile(content) })
-    } catch (error) {
-      errors.push(`${filename}: ${error.message}`)
-    }
-  }
-
-  if (errors.length > 0) { throw new Error(errors.join('\n')) }
-
-  await validateReleaseNoteImages(notes)
-  console.log('The pull request has a release note or does not need one.')
-}
-
 async function generate(outputPath, options) {
   const repository = process.env.GITHUB_REPOSITORY
   const target = process.env.TARGET_BRANCH
@@ -828,8 +774,6 @@ async function main() {
 
   if (command === 'validate' && !argument) { return validate() }
 
-  if (command === 'validate-event' && argument) { return validateEvent(argument) }
-
   if (command === 'generate' && argument) { return generate(argument) }
 
   if (command === 'generate-nightly' && argument) {
@@ -839,7 +783,7 @@ async function main() {
     })
   }
 
-  throw new Error('Usage: releaseNotes.mjs <validate | validate-event EVENT_PATH | generate OUTPUT_PATH | generate-nightly OUTPUT_PATH>')
+  throw new Error('Usage: releaseNotes.mjs <validate | generate OUTPUT_PATH | generate-nightly OUTPUT_PATH>')
 }
 
 const isMainModule = process.argv[1] &&

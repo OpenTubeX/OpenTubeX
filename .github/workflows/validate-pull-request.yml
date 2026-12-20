@@ -1,4 +1,4 @@
-name: Validate Release Note
+name: Validate Pull Request
 
 on:
   pull_request_target:
@@ -11,8 +11,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate-release-note:
-    name: Release Note
+  validate-pull-request:
+    name: Pull Request
     if: >-
       ${{
         github.event.pull_request.user.login != 'dependabot[bot]' &&
@@ -42,7 +42,7 @@ jobs:
       with:
         persist-credentials: false
 
-    - name: Validate release note
+    - name: Validate the template and release note
       env:
         GH_TOKEN: ${{ github.token }}
-      run: node _scripts/release/releaseNotes.mjs validate-event "$GITHUB_EVENT_PATH"
+      run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON _scripts/github/validatePullRequest.mjs "$GITHUB_EVENT_PATH"
