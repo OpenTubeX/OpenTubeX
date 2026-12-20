@@ -112,11 +112,13 @@ export function getProxyUrl(uri) {
  * @param {AbortSignal} [signal]
  */
 export async function invidiousFetch(url, signal) {
-  const authorization = store.getters.getApiServerAuthorization
   const requestUrl = String(url)
+  const authorization = getServerAuthorization(requestUrl)
   // Yattee servers reject CORS preflights without credentials, which prevents
-  // authenticated requests from the WebView
-  if (process.env.IS_CAPACITOR && isYatteeBackend()) {
+  // authenticated requests from the WebView. On iOS, WebKit's fetch can fail
+  // before it sends anything, with only "Load failed", where the native client
+  // reaches the same instance.
+  if (process.env.IS_IOS || (process.env.IS_CAPACITOR && isYatteeBackend())) {
     const { capacitorHttpFetch } = await import('./capacitor-http')
     return await capacitorHttpFetch(requestUrl, {
       signal,
@@ -142,6 +144,18 @@ export async function invidiousFetch(url, signal) {
   } else {
     return fetch(requestUrl, { signal })
   }
+}
+
+/**
+ * The credentials of the server that `url` belongs to, read in the same tick
+ * as the URL, so a backend switch can't send them to another server.
+ * @param {string} url
+ */
+function getServerAuthorization(url) {
+  const isOn = (/** @type {string} */ base) => base !== '' && (url === base || url.startsWith(`${base}/`) || url.startsWith(`${base}?`))
+  if (isOn(store.getters.getApiServerUrl)) return store.getters.getApiServerAuthorization
+  if (isOn(store.getters.getCurrentInvidiousInstanceUrl)) return store.getters.getCurrentInvidiousInstanceAuthorization
+  return null
 }
 
 function invidiousAPICall({ resource, id = '', params = {}, doLogError = true, subResource = '', signal }) {

@@ -1902,10 +1902,7 @@ async function getChannelVideosInvidiousRSS(channel, t, failedAttempts = 0) {
     const response = await invidiousFetch(feedUrl, activeRefresh?.controller.signal)
 
     if (response.status === 404) {
-      const response2 = await fetch(`${store.getters.getCurrentInvidiousInstanceUrl}/feed/channel/${channel.id}`, {
-        method: 'GET',
-        signal: activeRefresh?.controller.signal
-      })
+      const response2 = await invidiousFetch(`${store.getters.getCurrentInvidiousInstanceUrl}/feed/channel/${channel.id}`, activeRefresh?.controller.signal)
 
       if (response2.status === 404) {
         handleSubscriptionFetchError(channel, Object.assign(new Error('Subscription feed returned HTTP 404'), { status: 404 }), t('Invidious API Error (Click to copy)'), {
@@ -1916,6 +1913,8 @@ async function getChannelVideosInvidiousRSS(channel, t, failedAttempts = 0) {
       }
 
       checkSubscriptionFeedResponse(response2)
+      // Only a channel feed shows that the tab is empty, not a page that a redirect ended on
+      parseSubscriptionRss(await response2.text(), channel.id)
       return { videos: [] }
     }
 
@@ -2081,10 +2080,7 @@ async function getChannelShortsInvidious(channel, t, failedAttempts = 0) {
       // As the local API's fallback, a missing playlist means the fallback
       // failed too, not that the channel has no Shorts. Keep the cached ones.
       if (failedAttempts > 0) return { videos: null }
-      const response2 = await fetch(`${store.getters.getCurrentInvidiousInstanceUrl}/feed/channel/${channel.id}`, {
-        method: 'GET',
-        signal: activeRefresh?.controller.signal
-      })
+      const response2 = await invidiousFetch(`${store.getters.getCurrentInvidiousInstanceUrl}/feed/channel/${channel.id}`, activeRefresh?.controller.signal)
 
       if (response2.status === 404) {
         handleSubscriptionFetchError(channel, Object.assign(new Error('Subscription feed returned HTTP 404'), { status: 404 }), t('Invidious API Error (Click to copy)'), {
@@ -2095,6 +2091,8 @@ async function getChannelShortsInvidious(channel, t, failedAttempts = 0) {
       }
 
       checkSubscriptionFeedResponse(response2)
+      // Only a channel feed shows that the tab is empty, not a page that a redirect ended on
+      parseSubscriptionRss(await response2.text(), channel.id)
       return { videos: [] }
     }
 
@@ -2242,10 +2240,7 @@ async function getChannelLiveInvidiousRSS(channel, t, failedAttempts = 0) {
     const response = await invidiousFetch(feedUrl, activeRefresh?.controller.signal)
 
     if (response.status === 404) {
-      const response2 = await fetch(`${store.getters.getCurrentInvidiousInstanceUrl}/feed/channel/${channel.id}`, {
-        method: 'GET',
-        signal: activeRefresh?.controller.signal
-      })
+      const response2 = await invidiousFetch(`${store.getters.getCurrentInvidiousInstanceUrl}/feed/channel/${channel.id}`, activeRefresh?.controller.signal)
 
       if (response2.status === 404) {
         handleSubscriptionFetchError(channel, Object.assign(new Error('Subscription feed returned HTTP 404'), { status: 404 }), t('Invidious API Error (Click to copy)'), {
@@ -2256,6 +2251,8 @@ async function getChannelLiveInvidiousRSS(channel, t, failedAttempts = 0) {
       }
 
       checkSubscriptionFeedResponse(response2)
+      // Only a channel feed shows that the tab is empty, not a page that a redirect ended on
+      parseSubscriptionRss(await response2.text(), channel.id)
       return { videos: [] }
     }
 
