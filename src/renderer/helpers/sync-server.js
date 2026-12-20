@@ -1319,6 +1319,16 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
         : payload)
     }
     const previousTimes = restoredPlaylist ? new Map() : syncedTimesAdded(previous[id])
+    // The earliest time of each video's other local entries
+    const otherLocalTimes = new Map()
+    for (const video of localVideos) {
+      const time = validTimeAdded(video.timeAdded)
+      if (time !== null && firstLocalEntries.get(video.videoId) !== video && time < (otherLocalTimes.get(video.videoId) ?? Infinity)) {
+        otherLocalTimes.set(video.videoId, time)
+      }
+    }
+    // The merged time of each video's first local entry
+    const localTimes = new Map()
     const mergedVideoIds = mergeIds(
       localVideosById.keys(),
       remoteVideosById.keys(),
@@ -1339,7 +1349,10 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
       if (!localMetadata) continue
       let enriched = existing ? withExternalMediaThumbnail(enrichSyncVideo(existing, localMetadata), localMetadata) : localMetadata
       if (existing) {
-        const timeAdded = mergeTimeAdded(validTimeAdded(localMetadata.time_added), validTimeAdded(existing.time_added), previousTimes.get(videoId))
+        const merged = mergeTimeAdded(validTimeAdded(localMetadata.time_added), validTimeAdded(existing.time_added), previousTimes.get(videoId))
+        if (merged !== null) localTimes.set(videoId, merged)
+        // A later time makes another local entry the earliest, whose time syncs then.
+        const timeAdded = merged === null ? null : Math.min(merged, otherLocalTimes.get(videoId) ?? Infinity)
         if (timeAdded !== validTimeAdded(enriched.time_added)) enriched = { ...enriched, time_added: timeAdded }
       }
       if (!metadataEquals(existing, enriched)) remoteVideosToAdd.push(enriched)
@@ -1387,7 +1400,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
         if (payload.upload_date !== enriched.upload_date) result.published = enriched.upload_date
         const thumbnail = video.thumbnail ? null : externalMediaThumbnail(remoteVideo)
         if (thumbnail) result.thumbnail = thumbnail
-        const timeAdded = validTimeAdded(remoteVideo.time_added)
+        const timeAdded = localTimes.get(video.videoId) ?? validTimeAdded(remoteVideo.time_added)
         if (firstLocalEntries.get(video.videoId) === video && timeAdded !== null && timeAdded !== video.timeAdded) {
           result.timeAdded = timeAdded
         }
