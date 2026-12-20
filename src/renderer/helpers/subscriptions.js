@@ -1913,6 +1913,8 @@ async function getChannelVideosInvidiousRSS(channel, t, failedAttempts = 0) {
       }
 
       checkSubscriptionFeedResponse(response2)
+      // Only a channel feed shows that the tab is empty, not a page that a redirect ended on
+      parseSubscriptionRss(await response2.text(), channel.id)
       return { videos: [] }
     }
 
@@ -2089,6 +2091,8 @@ async function getChannelShortsInvidious(channel, t, failedAttempts = 0) {
       }
 
       checkSubscriptionFeedResponse(response2)
+      // Only a channel feed shows that the tab is empty, not a page that a redirect ended on
+      parseSubscriptionRss(await response2.text(), channel.id)
       return { videos: [] }
     }
 
@@ -2247,6 +2251,8 @@ async function getChannelLiveInvidiousRSS(channel, t, failedAttempts = 0) {
       }
 
       checkSubscriptionFeedResponse(response2)
+      // Only a channel feed shows that the tab is empty, not a page that a redirect ended on
+      parseSubscriptionRss(await response2.text(), channel.id)
       return { videos: [] }
     }
 

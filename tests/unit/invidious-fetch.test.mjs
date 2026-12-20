@@ -9,7 +9,7 @@ const source = readFileSync(new URL('../../src/renderer/helpers/api/invidious.js
 const fetchSource = source.match(/export (?:async )?function invidiousFetch\([\s\S]*?(?=\nfunction invidiousAPICall\()/)[0]
   .replace(/^export /, '')
 
-function fixture ({ env = {}, authorization = null, getters = { getApiServerAuthorization: authorization }, permission = async () => {}, request = async () => 'response', yattee = false, nativeRequest } = {}) {
+function fixture ({ env = {}, authorization = null, serverUrl = '', getters = { getApiServerUrl: serverUrl, getApiServerAuthorization: authorization }, permission = async () => {}, request = async () => 'response', yattee = false, nativeRequest } = {}) {
   return vm.runInNewContext(`${fetchSource.replace("await import('./capacitor-http')", 'capacitorHttp')}; invidiousFetch`, {
     process: { env },
     createAbortError,
@@ -34,6 +34,7 @@ test('mobile Yattee and iOS Invidious requests use native HTTP instead of the We
     const fetch = fixture({
       env,
       yattee,
+      serverUrl: 'http://192.168.1.2:8085',
       authorization: 'Basic secret',
       permission: async () => { throw new Error('the native client checks LAN access per redirect') },
       request: async () => { throw new Error('the WebView must not be used') },
@@ -52,12 +53,34 @@ test('authenticated Invidious API requests bypass the browser cache and preserve
   for (const authorization of ['test-account', null]) {
     let requestedOptions
     const signal = new AbortController().signal
-    const fetch = fixture({ authorization, request: async (_url, options) => { requestedOptions = options; return 'response' } })
+    const fetch = fixture({ authorization, serverUrl: 'https://instance.example', request: async (_url, options) => { requestedOptions = options; return 'response' } })
     assert.equal(await fetch('https://instance.example/api/v1/account', signal), 'response')
     assert.equal(requestedOptions.signal, signal)
     assert.equal(requestedOptions.headers?.Authorization ?? null, authorization)
     assert.equal(requestedOptions.cache, authorization ? 'no-store' : undefined)
   }
+})
+
+test('Invidious requests send only the credentials of the server they go to', async () => {
+  // After a switch to Yattee, a request that was built for the Invidious instance keeps its own credentials
+  const getters = {
+    getApiServerUrl: 'https://yattee.example/base',
+    getApiServerAuthorization: 'Basic yattee',
+    getCurrentInvidiousInstanceUrl: 'https://invidious.example',
+    getCurrentInvidiousInstanceAuthorization: 'Basic invidious',
+  }
+  const sent = []
+  const fetch = fixture({ getters, request: async (url, options) => { sent.push([url, options.headers?.Authorization ?? null]); return 'response' } })
+  await fetch('https://yattee.example/base/api/v1/videos/id')
+  await fetch('https://invidious.example/feed/channel/UC')
+  await fetch('https://yattee.example/based/api/v1/videos/id')
+  await fetch('https://other.example/feed/channel/UC')
+  assert.deepEqual(sent, [
+    ['https://yattee.example/base/api/v1/videos/id', 'Basic yattee'],
+    ['https://invidious.example/feed/channel/UC', 'Basic invidious'],
+    ['https://yattee.example/based/api/v1/videos/id', null],
+    ['https://other.example/feed/channel/UC', null],
+  ])
 })
 
 test('Android Invidious waits for LAN consent before its WebView request', async () => {
@@ -89,7 +112,7 @@ test('Android Invidious never fetches a LAN instance after permission denial', a
 test('pending consent keeps the request URL and its original credentials together', async () => {
   let allow
   const permission = new Promise(resolve => { allow = resolve })
-  const getters = { getApiServerAuthorization: 'first-account' }
+  const getters = { getApiServerUrl: 'https://first.example', getApiServerAuthorization: 'first-account' }
   const url = new URL('https://first.example/api/v1/stats')
   const fetch = fixture({
     env: { IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true },
