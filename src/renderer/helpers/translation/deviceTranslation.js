@@ -275,8 +275,13 @@ const getModelSize = model => Object.values(model.files).reduce((sum, file) => s
  * Lists what translating the steps still needs: the downloads to start, and
  * the ones that already run for files that aren't stored yet.
  * @param {[string, string][]} steps
+ * @param {() => boolean} mayFetchCatalog checked before each catalog request, as the setting can change between them
  */
-async function getMissingDownloads(steps) {
+async function getMissingDownloads(steps, mayFetchCatalog) {
+  const fetchCatalog = () => {
+    if (!mayFetchCatalog()) throw new TranslationDownloadNotConfirmedError()
+    return getCatalog()
+  }
   await engineDeletion?.catch(() => {})
   /** @type {import('./catalog').Catalog['engine'] | null} */
   let engine = null
@@ -284,7 +289,7 @@ async function getMissingDownloads(steps) {
   let engineDownload
   if (!hasMajorVersion((await getStoredEngine())?.version ?? null, ENGINE_MAJOR_VERSION)) {
     engineDownload = runningDownloads.get('engine')
-    if (!engineDownload) engine = (await getCatalog()).engine
+    if (!engineDownload) engine = (await fetchCatalog()).engine
   }
 
   /** @type {Promise<void>[]} */
@@ -301,7 +306,7 @@ async function getMissingDownloads(steps) {
       running.push(download)
       continue
     }
-    const model = (await getCatalog()).models.get(key)
+    const model = (await fetchCatalog()).models.get(key)
     if (!model) {
       const missing = source === 'en' ? target : source
       throw new Error(i18n.global.t('Text Translation.Language Not Available On Device', { language: getLanguageName(missing) }))
@@ -359,7 +364,8 @@ async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) 
       if (await hasStoredFiles(steps)) return []
       throw new TranslationDownloadNotConfirmedError()
     }
-    const { engine, engineDownload, models, running } = await getMissingDownloads(steps)
+    const { engine, engineDownload, models, running } = await getMissingDownloads(steps,
+      () => !automatic || getDownloadMode() !== 'manual')
     // The setting can change while the catalog loads.
     const mode = getDownloadMode()
     if (automatic && mode === 'manual' && (engine || models.length > 0)) throw new TranslationDownloadNotConfirmedError()
