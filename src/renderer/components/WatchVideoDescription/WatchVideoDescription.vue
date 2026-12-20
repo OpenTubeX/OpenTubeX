@@ -512,10 +512,10 @@ function measureDescription() {
   nextTick(updateDescriptionLayout)
 }
 
-function updateDescriptionLayout() {
+function updateDescriptionLayout(knownVisible = false) {
   // A background tab updates it once presented.
   const card = descriptionCard.value?.$el
-  if (card && !isRendered(card)) return
+  if (!knownVisible && card && !isRendered(card)) return
   if (isExpanded.value && descriptionScroll.value && descriptionContentEnd.value) {
     clampOverlayScrollTop(descriptionScroll.value, descriptionContentEnd.value)
   }
@@ -539,14 +539,20 @@ function onDescriptionResize(entries) {
   // rewrapped, so it keeps its measurement until it shows again.
   const hidden = cardEntry !== undefined && cardEntry.contentRect.width === 0 && cardEntry.contentRect.height === 0
   if (inlineSize !== undefined && !hidden && inlineSize !== cardInlineSize) {
+    const isInitialMeasurement = cardInlineSize === 0 && !hasMeasured
     cardInlineSize = inlineSize
-    cancelAnimationFrame(remeasureFrame)
-    remeasureFrame = requestAnimationFrame(() => {
-      hasMeasured = false
+    if (isInitialMeasurement) {
+      // Initial observation runs right after natural layout, before first paint.
       measureDescription()
-    })
+    } else {
+      cancelAnimationFrame(remeasureFrame)
+      remeasureFrame = requestAnimationFrame(() => {
+        hasMeasured = false
+        measureDescription()
+      })
+    }
   }
-  updateDescriptionLayout()
+  updateDescriptionLayout(cardEntry !== undefined && !hidden)
 }
 
 function observeDescriptionElements() {
@@ -561,12 +567,14 @@ function observeDescriptionElements() {
 }
 
 onMounted(() => {
-  measureDescription()
-
-  descriptionResizeObserver = new ResizeObserver(onDescriptionResize)
-  observeDescriptionElements()
-
-  nextTick(updateDescriptionLayout)
+  if (typeof ResizeObserver === 'function') {
+    descriptionResizeObserver = new ResizeObserver(onDescriptionResize)
+    observeDescriptionElements()
+  }
+  if (!descriptionResizeObserver || !descriptionCard.value?.$el) {
+    measureDescription()
+    nextTick(() => updateDescriptionLayout())
+  }
 })
 
 onBeforeUnmount(() => {

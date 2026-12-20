@@ -155,7 +155,8 @@ function updateLayout() {
   layoutWhenShown = !isRendered(row)
   if (layoutWhenShown || row.clientWidth === 0) { return }
 
-  element.classList.add('measuring')
+  const needsMeasuringClass = layout.value !== 'full' || overflowCount.value > 0
+  if (needsMeasuringClass) element.classList.add('measuring')
   const style = getComputedStyle(element)
   const groups = [...element.children].filter(group => group.getClientRects().length > 0)
   const items = groups.flatMap(getToolbarItems)
@@ -166,11 +167,13 @@ function updateLayout() {
   const dividersWidth = overflowCount.value > 0 ? dividerWidth : measuredDividersWidth
   // The actions in the More menu would each add a button and a gap, and the
   // divider if moving them removed it
-  const buttonWidth = element.querySelector('.ftIconButton')?.getBoundingClientRect().width ?? 0
+  const buttonWidth = overflowedActions.value.size > 0
+    ? (element.querySelector('.ftIconButton')?.getBoundingClientRect().width ?? 0)
+    : 0
   const hiddenWidth = overflowedActions.value.size * (buttonWidth + gap) + dividersWidth - measuredDividersWidth
   const naturalWidth = groups.reduce((width, group) => width + getGroupWidth(group), 0) +
     gap * Math.max(groups.length - 1, 0) + toolbarPadding + hiddenWidth
-  element.classList.remove('measuring')
+  if (needsMeasuringClass) element.classList.remove('measuring')
 
   const availableWidth = row.clientWidth + 0.5
   if (naturalWidth <= availableWidth) {
@@ -197,7 +200,15 @@ function layoutAfterPictureInPicture() {
   scheduleLayout()
 }
 
-const resizeObserver = new ResizeObserver(scheduleLayout)
+let hasInitialLayout = false
+const resizeObserver = new ResizeObserver(() => {
+  if (!hasInitialLayout) {
+    hasInitialLayout = true
+    updateLayout()
+  } else {
+    scheduleLayout()
+  }
+})
 // Also catches actions that slotted components such as the cast button add
 const mutationObserver = new MutationObserver(scheduleLayout)
 
@@ -205,12 +216,12 @@ onMounted(() => {
   resizeObserver.observe(toolbar.value.parentElement)
   for (const group of toolbar.value.children) {
     resizeObserver.observe(group)
+    mutationObserver.observe(group, { childList: true })
   }
-  mutationObserver.observe(toolbar.value, { childList: true, subtree: true })
+  mutationObserver.observe(toolbar.value, { childList: true })
   // Hiding an action from the closed More menu changes no rendered toolbar rows
   watch(() => visibleOverflowOrder.value.join(), scheduleLayout)
   window.addEventListener('opentubex:android-pip-restored', layoutAfterPictureInPicture)
-  updateLayout()
 })
 
 onBeforeUnmount(() => {

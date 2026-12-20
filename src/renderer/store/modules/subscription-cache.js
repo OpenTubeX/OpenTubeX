@@ -42,9 +42,16 @@ const VIDEO_LIST_CHANNEL_MUTATIONS = new Map([
  * Per-tab maps from videoId -> channelId (or string[] when a video appears in
  * multiple channels, e.g. collaborations). Storing the channelId string
  * directly avoids allocating 67k+ wrapper objects/arrays on large libraries.
+ * Built lazily only after repeated lookups on the same caches, since a single
+ * raw scan is orders of magnitude faster than constructing a 30k+ entry Map
+ * on first Watch page open.
  * @type {{ caches: object[], byTab: Map<string, string | string[]>[] } | null}
  */
 let videoChannelsIndex = null
+const VIDEO_CHANNELS_INDEX_THRESHOLD = 8
+/** @type {object[] | null} */
+let videoChannelsScanCaches = null
+let videoChannelsScanCount = 0
 
 function removeChannelFromIndexMap(map, channelId, videos) {
   if (!videos) return
@@ -86,7 +93,35 @@ function addChannelToIndexMap(map, channelId, videos) {
  */
 function findVideoChannels(state, videoId) {
   const caches = VIDEO_CACHE_TABS.map(([cacheKey]) => toRaw(state[cacheKey]))
-  if (!videoChannelsIndex || videoChannelsIndex.caches.some((cache, index) => cache !== caches[index])) {
+  const indexValid = videoChannelsIndex !== null &&
+    !videoChannelsIndex.caches.some((cache, index) => cache !== caches[index])
+
+  if (!indexValid) {
+    videoChannelsIndex = null
+    if (!videoChannelsScanCaches || videoChannelsScanCaches.some((cache, index) => cache !== caches[index])) {
+      videoChannelsScanCaches = caches
+      videoChannelsScanCount = 0
+    }
+    videoChannelsScanCount++
+    if (videoChannelsScanCount < VIDEO_CHANNELS_INDEX_THRESHOLD) {
+      const result = []
+      for (let index = 0; index < VIDEO_CACHE_TABS.length; index++) {
+        const [cacheKey, tab] = VIDEO_CACHE_TABS[index]
+        const cache = caches[index]
+        for (const channelId in cache) {
+          const videos = toRaw(cache[channelId]?.videos)
+          if (!videos) continue
+          for (let i = 0; i < videos.length; i++) {
+            if (videos[i].videoId === videoId) {
+              result.push({ cacheKey, tab, channelId })
+              break
+            }
+          }
+        }
+      }
+      return result
+    }
+
     const byTab = VIDEO_CACHE_TABS.map((_, index) => {
       const map = new Map()
       const cache = caches[index]
@@ -208,23 +243,26 @@ const getters = {
       const entries = entry.videos
       if (!entries || entries.length === 0) continue
       const rawEntries = toRaw(entries)
-      const timestamp = toDate(entry.timestamp).getTime()
+      let timestamp = null
       for (let index = 0; index < rawEntries.length; index++) {
         const video = rawEntries[index]
         if (video.isCollaboration === true) {
           if (!includeCollaborations || videoIds.has(video.videoId)) continue
           videoIds.add(video.videoId)
         }
-        const premiereTimestamp = getUpcomingPremiereTimestamp(video)
+        const hasPremiereInfo = video.premiereDate != null || video.premiereTimestamp != null
+        const premiereTimestamp = hasPremiereInfo ? getUpcomingPremiereTimestamp(video) : null
         if (premiereTimestamp > now && (nextPremiereTimestamp === null || premiereTimestamp < nextPremiereTimestamp)) {
           nextPremiereTimestamp = premiereTimestamp
         }
-        // Premiere processing copies entries. Track those source fields so
-        // in-place edits invalidate the copied result.
-        const source = premiereTimestamp > 0 || video.isUpcoming === true || video.premiere === true
-          ? entries[index]
-          : video
-        videos.push(ensureUpcomingSubscriptionFeedPublished(source, timestamp, now))
+        if (premiereTimestamp > 0 || video.isUpcoming === true || video.premiere === true) {
+          // Premiere processing copies entries. Track those source fields so
+          // in-place edits invalidate the copied result.
+          if (timestamp === null) timestamp = toDate(entry.timestamp).getTime()
+          videos.push(ensureUpcomingSubscriptionFeedPublished(entries[index], timestamp, now))
+        } else {
+          videos.push(video)
+        }
       }
     }
     return { videos: updateVideoListAfterProcessing(videos, now), nextPremiereTimestamp, processedAt: now }
