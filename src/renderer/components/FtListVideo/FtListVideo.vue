@@ -387,7 +387,7 @@
               :icon="['fas', 'eye']"
               class="statIcon"
               aria-hidden="true"
-            />{{ t('Global.Counts.View Count', { count: parsedViewCount }, data.viewCount) }}</span>
+            />{{ t('Global.Counts.View Count', { count: parsedViewCount }, viewCount) }}</span>
             <span
               v-if="displayedUploadedTime !== '' && !isLive && !isStation"
               class="uploadedTime"
@@ -597,7 +597,7 @@ import { queueSwipeAction, findSwipeDownload, downloadSwipeAction } from '../../
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { saveThumbnailManually, supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { FtIcon } from '@opentubex/icons'
-import { computed, defineAsyncComponent, getCurrentInstance, inject, onBeforeUnmount, ref, toRef, useTemplateRef, watch } from 'vue'
+import { computed, defineAsyncComponent, getCurrentInstance, inject, onBeforeUnmount, ref, toRaw, toRef, useTemplateRef, watch } from 'vue'
 import WatchVideoDownloadPrompt from '../WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import { downloadMenuItem } from '../../helpers/templateDownloads'
 import { useI18n } from 'vue-i18n'
@@ -2176,9 +2176,34 @@ const hideVideoViews = computed(() => store.getters.getHideVideoViews)
 /** @type {import('vue').ComputedRef<boolean>} */
 const shortenViewCounts = computed(() => store.getters.getShortenViewCounts)
 
+/** The view count of the video in its channel's subscription cache. */
+function findSubscriptionCacheViewCount() {
+  const channelId = props.data.authorId
+  if (typeof channelId !== 'string') return undefined
+  const { videoCache, shortsCache, liveCache } = store.state.subscriptionCache
+  for (const cache of [videoCache, shortsCache, liveCache]) {
+    const videos = cache[channelId]?.videos
+    if (!Array.isArray(videos)) continue
+    const entry = toRaw(videos).find(video => video.videoId === id.value)
+    if (entry) return entry.viewCount
+  }
+  return undefined
+}
+
+// History, user playlists and the subscription feeds show the view count from
+// when they saved the video. Show the highest count the history entry, written
+// when the video was last opened, or the subscription cache has. Their save
+// times don't tell when the counts were fetched, but view counts rarely drop.
+const viewCount = computed(() => {
+  const ownViewCount = props.data.viewCount
+  if (!Number.isFinite(ownViewCount) || isLive.value || isUpcoming.value || isStation.value) return ownViewCount
+  if (!inHistory.value && !inUserPlaylist.value && typeof props.data.isNewInSubscriptionFeed !== 'boolean') return ownViewCount
+  return Math.max(ownViewCount, ...[historyEntry.value?.viewCount, findSubscriptionCacheViewCount()].filter(Number.isFinite))
+})
+
 const parsedViewCount = computed(() => {
-  if (props.data.viewCount != null) {
-    return formatViewCount(props.data.viewCount, shortenViewCounts.value)
+  if (viewCount.value != null) {
+    return formatViewCount(viewCount.value, shortenViewCounts.value)
   }
 
   return props.data.viewCountText?.replace(' views', '') ?? ''
@@ -2937,7 +2962,7 @@ async function markAsWatched(fullySeen = false) {
     authorId: channelId.value,
     published: published.value,
     description: props.data.description,
-    viewCount: props.data.viewCount,
+    viewCount: viewCount.value,
     lengthSeconds: lengthSeconds.value,
     watchProgress: fullySeen ? lengthSeconds.value : historyEntry.value?.watchProgress ?? 0,
     isWatched: true,
@@ -3028,7 +3053,7 @@ const addToPlaylistVideoData = computed(() => ({
   authorId: channelId.value,
   lengthSeconds: props.data.lengthSeconds,
   published: published.value,
-  ...(props.data.viewCount != null ? { viewCount: props.data.viewCount } : {}),
+  ...(viewCount.value != null ? { viewCount: viewCount.value } : {}),
   premiereDate: props.data.premiereDate,
   premiereTimestamp: props.data.premiereTimestamp,
   isMembersOnly: props.data.isMembersOnly === true,
@@ -3110,7 +3135,7 @@ async function addToQuickBookmarkPlaylist() {
     authorId: channelId.value,
     lengthSeconds: props.data.lengthSeconds,
     published: published.value,
-    ...(props.data.viewCount != null ? { viewCount: props.data.viewCount } : {}),
+    ...(viewCount.value != null ? { viewCount: viewCount.value } : {}),
     premiereDate: props.data.premiereDate,
     premiereTimestamp: props.data.premiereTimestamp,
     isMembersOnly: props.data.isMembersOnly === true,
