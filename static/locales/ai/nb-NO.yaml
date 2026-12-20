@@ -830,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: Last inn kommentarer automatisk
       Tooltip: Last inn kommentarer når siden åpnes, og last inn flere mens du blar.
+    Autoplay Comment Animations:
+      Label: Spill av GIF-er i kommentarer automatisk
+      Tooltip: Spill av animerte bilder i kommentarer og svar uten å holde pekeren over dem. Redusert bevegelse holder dem stille.
     Haptic Feedback: Haptisk tilbakemelding
     Ignore System Haptics Setting: Ignorer systemets innstilling for haptisk tilbakemelding
     Share Menu Playlist: Spilleliste for delte videoer

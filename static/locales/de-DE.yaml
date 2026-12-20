@@ -952,6 +952,9 @@ Settings:
     Auto Load Comments:
       Label: Kommentare automatisch laden
       Tooltip: Kommentare beim Öffnen der Seite laden und beim Scrollen weitere Kommentare nachladen.
+    Autoplay Comment Animations:
+      Label: GIFs in Kommentaren automatisch abspielen
+      Tooltip: Animierte Bilder in Kommentaren und Antworten abspielen, ohne mit dem Mauszeiger darüberzufahren. Mit „Bewegungen reduzieren“ bleiben sie unbewegt.
     Platforms You Use: Genutzte Plattformen
     Open Deep Links In New Window: An OpenTubeX übergebene URLs in einem neuen Fenster öffnen
     Close Window With Last Tab: Fenster beim Schließen des letzten Tabs schließen

@@ -830,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: Încarcă automat comentariile
       Tooltip: Încarcă comentariile la deschiderea paginii și încarcă mai multe pe măsură ce derulezi.
+    Autoplay Comment Animations:
+      Label: Redă automat GIF-urile din comentarii
+      Tooltip: Redă imaginile animate din comentarii și răspunsuri fără a trece cu cursorul peste ele. Mișcarea redusă le păstrează nemișcate.
     Haptic Feedback: Feedback haptic
     Ignore System Haptics Setting: Ignoră setarea haptică a sistemului
     Share Menu Playlist: Listă de redare pentru videoclipurile distribuite

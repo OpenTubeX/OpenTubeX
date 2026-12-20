@@ -664,6 +664,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     subscribedChannelsCustomOrder: [],
     generalAutoLoadMorePaginatedItemsEnabled: true,
     autoLoadComments: true,
+    // Plays animated comment images without hovering over them.
+    autoplayCommentAnimations: false,
     // Watching comments for replies, with the bell on comments.
     commentReplyNotifications: true,
     enablePullToRefresh: true,

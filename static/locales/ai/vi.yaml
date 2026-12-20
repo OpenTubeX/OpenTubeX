@@ -830,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: Tự động tải bình luận
       Tooltip: Tải bình luận khi mở trang và tải thêm khi bạn cuộn.
+    Autoplay Comment Animations:
+      Label: Tự động phát GIF trong bình luận
+      Tooltip: Phát ảnh động trong bình luận và câu trả lời mà không cần di chuột lên. Giảm chuyển động sẽ giữ chúng đứng yên.
     Haptic Feedback: Phản hồi xúc giác
     Ignore System Haptics Setting: Bỏ qua cài đặt xúc giác của hệ thống
     Share Menu Playlist: Danh sách phát cho video được chia sẻ

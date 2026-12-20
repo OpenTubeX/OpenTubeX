@@ -1039,6 +1039,9 @@ Settings:
     Auto Load Comments:
       Label: Laai kommentaar outomaties
       Tooltip: Laai kommentaar wanneer die blad oopmaak en laai meer kommentaar soos jy blaai.
+    Autoplay Comment Animations:
+      Label: Speel GIF's in kommentaar outomaties
+      Tooltip: Speel geanimeerde prente in kommentaar en antwoorde sonder om daaroor te beweeg. Verminderde beweging hou hulle stil.
     Haptic Feedback: Haptiese terugvoer
     Ignore System Haptics Setting: Ignoreer stelsel se haptiese instelling
     Share Menu Playlist: Afspeellys vir gedeelde video’s

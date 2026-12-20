@@ -852,6 +852,9 @@ Settings:
     Auto Load Comments:
       Label: Şərhləri Avtomatik Yüklə
       Tooltip: Səhifə açılanda şərhləri yüklə və sürüşdürdükcə daha çox şərh yüklə.
+    Autoplay Comment Animations:
+      Label: Şərhlərdəki GIF-ləri avtomatik oynat
+      Tooltip: Şərhlərdəki və cavablardakı animasiyalı şəkilləri üzərinə gəlmədən oynat. Azaldılmış hərəkət onları hərəkətsiz saxlayır.
     Haptic Feedback: Haptik rəy
     Ignore System Haptics Setting: Sistemin haptik ayarına məhəl qoyma
     Share Menu Playlist: Paylaşılan videolar üçün pleylist

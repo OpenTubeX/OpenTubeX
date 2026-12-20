@@ -832,6 +832,9 @@ Settings:
     Auto Load Comments:
       Label: Automatski učitaj komentare
       Tooltip: Učitaj komentare pri otvaranju stranice i učitavaj još komentara dok se pomičeš.
+    Autoplay Comment Animations:
+      Label: Automatski reproduciraj GIF-ove u komentarima
+      Tooltip: Reproduciraj animirane slike u komentarima i odgovorima bez prelaska pokazivačem preko njih. Smanjeno kretanje ostavlja ih nepomičnima.
     Haptic Feedback: Haptička povratna informacija
     Ignore System Haptics Setting: Zanemari postavku haptike sustava
     Share Menu Playlist: Zbirka za dijeljene videozapise

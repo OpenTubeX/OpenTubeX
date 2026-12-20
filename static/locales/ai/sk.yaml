@@ -830,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: Automaticky načítať komentáre
       Tooltip: Načíta komentáre pri otvorení stránky a pri posúvaní načíta ďalšie.
+    Autoplay Comment Animations:
+      Label: Automaticky prehrávať GIFy v komentároch
+      Tooltip: Prehrávať animované obrázky v komentároch a odpovediach bez toho, aby ste na ne museli prejsť myšou. Pri obmedzení pohybu zostanú nehybné.
     Haptic Feedback: Haptická odozva
     Ignore System Haptics Setting: Ignorovať systémové nastavenie haptiky
     Share Menu Playlist: Playlist pre zdieľané videá

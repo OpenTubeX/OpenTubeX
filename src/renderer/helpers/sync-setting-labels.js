@@ -16,6 +16,7 @@ export const SYNC_SETTING_LABELS = {
   expandedAmbientMode: 'Settings.Player Settings.Expanded Ambient Mode',
   animationSpeed: 'Settings.Theme Settings.Animation Speed',
   autoLoadComments: 'Settings.General Settings.Auto Load Comments.Label',
+  autoplayCommentAnimations: 'Settings.General Settings.Autoplay Comment Animations.Label',
   autoOpenChapters: 'Settings.Player Settings.Automatically Open Chapters',
   autoPictureInPictureTriggers: 'Settings.Player Settings.Auto Picture in Picture.Auto Picture in Picture',
   autoUpdateChannelPlaybackSpeeds: 'Settings.Channel Settings.Auto Save Playback Speed',

@@ -830,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: Yorumları Otomatik Yükle
       Tooltip: Sayfa açıldığında yorumları yükle ve kaydırdıkça daha fazla yorum yükle.
+    Autoplay Comment Animations:
+      Label: Yorumlardaki GIF'leri otomatik oynat
+      Tooltip: Yorumlardaki ve yanıtlardaki hareketli görselleri üzerlerine gelmeden oynatır. Azaltılmış Hareket açıkken hareketsiz kalırlar.
     Haptic Feedback: Dokunsal geri bildirim
     Ignore System Haptics Setting: Sistemin dokunsal ayarını yok say
     Share Menu Playlist: Paylaşılan videolar için oynatma listesi

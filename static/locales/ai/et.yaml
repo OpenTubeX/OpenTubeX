@@ -746,6 +746,9 @@ Settings:
     Auto Load Comments:
       Label: Laadi kommentaarid automaatselt
       Tooltip: Laadi kommentaarid lehe avamisel ja laadi kerimisel rohkem kommentaare.
+    Autoplay Comment Animations:
+      Label: Esita kommentaaride GIF-id automaatselt
+      Tooltip: Esita kommentaaride ja vastuste animeeritud pilte ilma kursorit nende kohale viimata. Vähendatud liikumine hoiab need paigal.
     Haptic Feedback: Haptiline tagasiside
     Ignore System Haptics Setting: Eira süsteemi haptika seadet
     Share Menu Playlist: Esitusloend jagatud videote jaoks

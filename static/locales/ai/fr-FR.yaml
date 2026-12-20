@@ -803,6 +803,9 @@ Settings:
     Auto Load Comments:
       Label: Chargement automatique des commentaires
       Tooltip: Charger les commentaires à l’ouverture de la page, puis en charger davantage pendant le défilement.
+    Autoplay Comment Animations:
+      Label: Lire automatiquement les GIF des commentaires
+      Tooltip: Lire les images animées des commentaires et des réponses sans avoir à les survoler. La réduction des animations les garde immobiles.
     Haptic Feedback: Retour haptique
     Ignore System Haptics Setting: Ignorer le réglage haptique du système
     Share Menu Playlist: Playlist pour les vidéos partagées

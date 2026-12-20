@@ -913,6 +913,9 @@ Settings:
     Auto Load Comments:
       Label: Aŭtomate ŝargi komentojn
       Tooltip: Ŝargi komentojn kiam la paĝo malfermiĝas kaj ŝargi pliajn dum vi rulumas.
+    Autoplay Comment Animations:
+      Label: Aŭtomate ludi GIF-ojn en komentoj
+      Tooltip: Ludi movbildojn en komentoj kaj respondoj sen ŝvebi super ili. Malpliigita movo tenas ilin senmovaj.
     Haptic Feedback: Haptika reago
     Ignore System Haptics Setting: Ignori la sisteman agordon pri haptiko
     Share Menu Playlist: Ludlisto por kunhavigitaj videaĵoj

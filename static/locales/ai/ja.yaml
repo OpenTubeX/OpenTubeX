@@ -830,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: コメントを自動で読み込む
       Tooltip: ページを開いたときにコメントを読み込み、スクロールに合わせてさらに読み込みます。
+    Autoplay Comment Animations:
+      Label: コメントのGIFを自動再生
+      Tooltip: コメントや返信のアニメーション画像を、カーソルを合わせなくても再生します。「視覚効果を減らす」がオンの場合は静止したままです。
     Haptic Feedback: 触覚フィードバック
     Ignore System Haptics Setting: システムの触覚フィードバック設定を無視
     Share Menu Playlist: 共有された動画の保存先再生リスト

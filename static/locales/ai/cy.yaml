@@ -831,6 +831,9 @@ Settings:
     Auto Load Comments:
       Label: Llwytho Sylwadau yn Awtomatig
       Tooltip: Llwytho sylwadau pan fydd y dudalen yn agor a llwytho rhagor o sylwadau wrth i chi sgrolio.
+    Autoplay Comment Animations:
+      Label: Chwarae GIFs mewn sylwadau yn awtomatig
+      Tooltip: Chwarae delweddau wedi'u hanimeiddio mewn sylwadau ac atebion heb hofran drostynt. Mae Llai o symudiad yn eu cadw'n llonydd.
     Haptic Feedback: Adborth haptig
     Ignore System Haptics Setting: Anwybyddu gosodiad haptig y system
     Share Menu Playlist: Rhestr chwarae ar gyfer fideos a rannwyd

@@ -855,6 +855,9 @@ Settings:
     Auto Load Comments:
       Label: بارگذاری خودکار نظرات
       Tooltip: نظرات را هنگام باز شدن صفحه بارگذاری کن و هنگام پیمایش نظرات بیشتری بارگذاری کن.
+    Autoplay Comment Animations:
+      Label: پخش خودکار GIFها در نظرها
+      Tooltip: تصاویر متحرک در نظرها و پاسخ‌ها بدون نیاز به بردن نشانگر روی آن‌ها پخش شوند. «کاهش حرکت» آن‌ها را ثابت نگه می‌دارد.
     Haptic Feedback: بازخورد لمسی
     Ignore System Haptics Setting: نادیده گرفتن تنظیم بازخورد لمسی سیستم
     Share Menu Playlist: فهرست پخش برای ویدیوهای اشتراک‌گذاری‌شده

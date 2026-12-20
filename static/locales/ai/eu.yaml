@@ -830,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: Kargatu iruzkinak automatikoki
       Tooltip: Kargatu iruzkinak orria irekitzean eta kargatu gehiago korritu ahala.
+    Autoplay Comment Animations:
+      Label: Erreproduzitu iruzkinetako GIFak automatikoki
+      Tooltip: Erreproduzitu iruzkinetako eta erantzunetako irudi animatuak gainetik pasatu beharrik gabe. Mugimendu murriztuarekin geldi geratzen dira.
     Haptic Feedback: Erantzun haptikoa
     Ignore System Haptics Setting: Ez ikusi egin sistemaren ezarpen haptikoari
     Share Menu Playlist: Partekatutako bideoetarako erreprodukzio-zerrenda

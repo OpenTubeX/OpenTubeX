@@ -809,6 +809,9 @@ Settings:
     Auto Load Comments:
       Label: Auto load comments
       Tooltip: Load comments when the page opens and load more comments as you scroll.
+    Autoplay Comment Animations:
+      Label: Autoplay GIFs in comments
+      Tooltip: Play animated images in comments and replies without hovering over them. Reduced motion keeps them still.
     Haptic Feedback: Haptic feedback
     Ignore System Haptics Setting: Ignore system haptics setting
     Share Menu Playlist: Playlist for shared videos

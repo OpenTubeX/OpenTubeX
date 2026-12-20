@@ -830,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: Otomatis Memuat Komentar
       Tooltip: Muat komentar saat halaman dibuka dan muat lebih banyak komentar saat Anda menggulir.
+    Autoplay Comment Animations:
+      Label: Putar otomatis GIF di komentar
+      Tooltip: Putar gambar animasi di komentar dan balasan tanpa perlu mengarahkan kursor ke atasnya. Kurangi Gerakan membuatnya tetap diam.
     Haptic Feedback: Umpan balik haptik
     Ignore System Haptics Setting: Abaikan setelan haptik sistem
     Share Menu Playlist: Daftar putar untuk video yang dibagikan

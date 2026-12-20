@@ -1243,6 +1243,9 @@ Settings:
     Auto Load Comments:
       Label: Auto load comments
       Tooltip: Load comments when the page opens and load more comments as you scroll.
+    Autoplay Comment Animations:
+      Label: Autoplay GIFs in comments
+      Tooltip: Play animated images in comments and replies without hovering over them. Reduced motion keeps them still.
     Default Landing Page: "Default landing page"
     New Tab Position:
       New Tab Position: "Open new tabs"

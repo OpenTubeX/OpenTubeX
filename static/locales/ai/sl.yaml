@@ -952,6 +952,9 @@ Settings:
     Auto Load Comments:
       Label: Samodejno naloži komentarje
       Tooltip: Naloži komentarje ob odprtju strani in med pomikanjem naloži več komentarjev.
+    Autoplay Comment Animations:
+      Label: Samodejno predvajaj GIF-e v komentarjih
+      Tooltip: Predvajaj animirane slike v komentarjih in odgovorih, ne da bi se z miško pomaknili nadnje. Zmanjšano gibanje jih ohrani pri miru.
     Haptic Feedback: Haptični odziv
     Ignore System Haptics Setting: Prezri sistemsko nastavitev haptike
     Share Menu Playlist: Seznam predvajanja za deljene videoposnetke

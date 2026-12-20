@@ -830,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: Hlaða athugasemdum sjálfvirkt
       Tooltip: Hlaða athugasemdum þegar síðan opnast og hlaða fleirum þegar þú flettir.
+    Autoplay Comment Animations:
+      Label: Spila GIF-myndir í athugasemdum sjálfkrafa
+      Tooltip: Spila hreyfimyndir í athugasemdum og svörum án þess að færa bendilinn yfir þær. Minni hreyfing heldur þeim kyrrum.
     Haptic Feedback: Snertisvörun
     Ignore System Haptics Setting: Hunsa kerfisstillingu snertisvörunar
     Share Menu Playlist: Spilunarlisti fyrir samnýtt myndskeið

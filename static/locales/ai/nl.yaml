@@ -835,6 +835,9 @@ Settings:
     Auto Load Comments:
       Label: Opmerkingen automatisch laden
       Tooltip: Opmerkingen laden wanneer de pagina opent en meer opmerkingen laden terwijl je scrolt.
+    Autoplay Comment Animations:
+      Label: GIF's in reacties automatisch afspelen
+      Tooltip: Geanimeerde afbeeldingen in reacties en antwoorden afspelen zonder eroverheen te hoeven bewegen. Met Minder beweging blijven ze stilstaan.
     Haptic Feedback: Haptische feedback
     Ignore System Haptics Setting: Haptische systeeminstelling negeren
     Share Menu Playlist: Afspeellijst voor gedeelde video’s

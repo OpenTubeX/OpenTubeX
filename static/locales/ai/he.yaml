@@ -835,6 +835,9 @@ Settings:
     Auto Load Comments:
       Label: טעינת תגובות אוטומטית
       Tooltip: טעינת תגובות בעת פתיחת הדף וטעינת תגובות נוספות בזמן הגלילה.
+    Autoplay Comment Animations:
+      Label: הפעלה אוטומטית של GIF בתגובות
+      Tooltip: הפעלת תמונות מונפשות בתגובות ובתשובות בלי לרחף מעליהן. „הפחתת תנועה” משאירה אותן סטטיות.
     Haptic Feedback: משוב רטט
     Ignore System Haptics Setting: התעלמות מהגדרת המשוב הרטט של המערכת
     Share Menu Playlist: רשימת נגינה לסרטונים ששותפו
