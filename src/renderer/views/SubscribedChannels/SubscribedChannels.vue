@@ -1104,7 +1104,7 @@ const emptyDescription = computed(() => {
 const showsSubscriptionImport = computed(() => ['youtube', 'all'].includes(selectedPlatform.value) && activeProfileSubscriptions.value.length === 0)
 
 function openSubscriptionImport() {
-  store.commit('setSettingsWindowSection', 'data')
+  store.commit('setSettingsWindowSection', { section: 'data', tab: 'data' })
   store.dispatch('showSettingsWindow')
 }
 

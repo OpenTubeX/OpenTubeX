@@ -234,7 +234,7 @@
             <FtButton
               :label="t('History.Turn On History')"
               :icon="['fas', 'power-off']"
-              @click="store.dispatch('updateRememberHistory', true)"
+              @click="turnOnHistory"
             />
           </FtStatusMessage>
           <FtStatusMessage
@@ -596,8 +596,14 @@ const sortByNames = computed(() => [
 /** @type {import('vue').ComputedRef<'latest_played_first' | 'earliest_played_first'>} */
 const rememberHistory = computed(() => store.getters.getRememberHistory)
 
+async function turnOnHistory() {
+  await store.dispatch('updateRememberHistory', true)
+  // The button disappears with the state that showed it
+  historyHeading.value?.focus({ preventScroll: true })
+}
+
 function openHistoryImport() {
-  store.commit('setSettingsWindowSection', 'data')
+  store.commit('setSettingsWindowSection', { section: 'data', tab: 'data' })
   store.dispatch('showSettingsWindow')
 }
 

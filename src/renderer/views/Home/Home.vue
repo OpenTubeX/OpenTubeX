@@ -1325,7 +1325,7 @@ function openSearch() {
 }
 
 function openSubscriptionImport() {
-  store.commit('setSettingsWindowSection', 'data')
+  store.commit('setSettingsWindowSection', { section: 'data', tab: 'data' })
   store.dispatch('showSettingsWindow')
 }
 
