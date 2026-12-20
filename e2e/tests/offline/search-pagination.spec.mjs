@@ -167,7 +167,8 @@ test('keeps pagination manual when automatic loading is disabled', async ({ page
   await fetchMore.focus()
   await fetchMore.press('Enter')
   await expect(page.getByText('Pagination result 2', { exact: true })).toBeVisible()
-  await expect(fetchMore).toBeVisible()
+  // The loader that replaced the control while the page loaded gives the focus back
+  await expect(fetchMore).toBeFocused()
   expect(requests).toHaveLength(2)
 
   await fetchMore.press('Enter')

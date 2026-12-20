@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="root"
     class="ft-auto-load-next-page-wrapper"
   >
     <div
@@ -20,7 +21,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, nextTick, useTemplateRef, watch } from 'vue'
 import { vVisibility } from '../directives/vVisibility.js'
 
 import FtLoader from './FtLoader/FtLoader.vue'
@@ -39,6 +40,23 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['load-next-page'])
+
+const root = useTemplateRef('root')
+/** Whether the slot had the focus when the loader replaced it */
+let hadFocus = false
+
+// Runs before the loader replaces the slot, and gives the focus back to the slot once it is back
+watch(() => props.loading, async (loading) => {
+  if (loading) {
+    hadFocus = root.value?.contains(document.activeElement) ?? false
+    return
+  }
+  if (!hadFocus) return
+  hadFocus = false
+  await nextTick()
+  if (document.activeElement && document.activeElement !== document.body) return
+  root.value?.querySelector('button, [href], [tabindex]:not([tabindex="-1"])')?.focus()
+})
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const generalAutoLoadMorePaginatedItemsEnabled = computed(() => {
