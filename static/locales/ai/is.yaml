@@ -3987,6 +3987,8 @@ Twitch Chat:
   Sends As: "Verður sent:"
   Translation Preview Hint: "Skilaboðin þín eru send á þessu tungumáli."
   Translation Failed: "Skilaboðin þín voru ekki send því ekki tókst að þýða þau: {error}"
+  Edit Translation: "Breyta þýðingunni"
+  Edited Translation Hint: "Breytta þýðingin þín er send eins og hún er."
   Translation Preview Hint YouTube: "Senda þýðir skilaboðin þín með YouTube og sýnir þau hér. Ýttu aftur á Senda til að senda þau."
 Emote Picker:
   Emotes: Tjáknmyndir

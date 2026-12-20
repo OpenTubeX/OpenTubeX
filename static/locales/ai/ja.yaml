@@ -3971,6 +3971,8 @@ Twitch Chat:
   Sends As: "送信内容："
   Translation Preview Hint: "メッセージはこの言語で送信されます。"
   Translation Failed: "翻訳できなかったため、メッセージは送信されませんでした：{error}"
+  Edit Translation: "翻訳を編集"
+  Edited Translation Hint: "編集した翻訳はそのまま送信されます。"
   Translation Preview Hint YouTube: "送信すると、メッセージが YouTube で翻訳されてここに表示されます。もう一度送信すると送られます。"
 Emote Picker:
   Emotes: エモート

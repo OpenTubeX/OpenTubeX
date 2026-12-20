@@ -4073,6 +4073,8 @@ Twitch Chat:
   Sends As: "Будзе адпраўлена:"
   Translation Preview Hint: "Твае паведамленні адпраўляюцца на гэтай мове."
   Translation Failed: "Тваё паведамленне не адпраўлена, бо яго не ўдалося перакласці: {error}"
+  Edit Translation: "Рэдагаваць пераклад"
+  Edited Translation Hint: "Ваш адрэдагаваны пераклад адпраўляецца як ёсць."
   Translation Preview Hint YouTube: "«Адправіць» перакладае ваша паведамленне з дапамогай YouTube і паказвае яго тут. Націсніце «Адправіць» яшчэ раз, каб адправіць яго."
 Emote Picker:
   Emotes: Эмоўты

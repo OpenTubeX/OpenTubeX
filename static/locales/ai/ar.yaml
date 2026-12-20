@@ -4035,6 +4035,8 @@ Twitch Chat:
   Sends As: "سيُرسَل:"
   Translation Preview Hint: "تُرسَل رسائلك بهذه اللغة."
   Translation Failed: "لم تُرسل رسالتك لأنه تعذرت ترجمتها: {error}"
+  Edit Translation: "تعديل الترجمة"
+  Edited Translation Hint: "تُرسَل ترجمتك المعدّلة كما هي."
   Translation Preview Hint YouTube: "يترجم الإرسال رسالتك باستخدام YouTube ويعرضها هنا. اضغط على إرسال مرة أخرى لإرسالها."
 Emote Picker:
   Emotes: الرموز التعبيرية

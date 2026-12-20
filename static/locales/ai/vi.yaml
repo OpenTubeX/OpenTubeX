@@ -3989,6 +3989,8 @@ Twitch Chat:
   Sends As: "Sẽ gửi:"
   Translation Preview Hint: "Tin nhắn của bạn được gửi bằng ngôn ngữ này."
   Translation Failed: "Tin nhắn của bạn chưa được gửi vì không thể dịch: {error}"
+  Edit Translation: "Chỉnh sửa bản dịch"
+  Edited Translation Hint: "Bản dịch bạn đã chỉnh sửa sẽ được gửi nguyên trạng."
   Translation Preview Hint YouTube: "Gửi sẽ dịch tin nhắn của bạn bằng YouTube và hiển thị tại đây. Nhấn Gửi lần nữa để gửi tin nhắn."
 Emote Picker:
   Emotes: Biểu tượng cảm xúc
