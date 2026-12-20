@@ -1508,6 +1508,13 @@
     }
   }
 
+  // Also where content-visibility is turned off (AVOIDS_CONTENT_VISIBILITY in
+  // rendered.js). visibility: hidden alone leaves the playlist rendered for
+  // checkVisibility(), which would let it load more pages while hidden.
+  @at-root :global(:root.noContentVisibility .watchVideoPlaylist.watchViewLoadingHidden) {
+    display: none;
+  }
+
   .watchVideoRecommendations,
   .theatreRecommendations {
     margin-block: 0 16px;

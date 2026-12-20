@@ -850,12 +850,18 @@ function cancelLoaderSettle() {
   pointer-events: none;
 }
 
+/* stylelint-disable selector-max-compound-selectors -- the fallback's selectors below the root class */
 :global(:root.noContentVisibility .pageSwipePrewarm),
 :global(:root.noContentVisibility .pageSwipePrewarm *),
 :global(:root.noContentVisibility .pageSwipePrewarm *::before),
-:global(:root.noContentVisibility .pageSwipePrewarm *::after) {
+:global(:root.noContentVisibility .pageSwipePrewarm *::after),
+:global(:root.noContentVisibility .tabContent:not(.hasWatchPreview) > .browsingBehindWatch),
+:global(:root.noContentVisibility .tabContent:not(.hasWatchPreview) > .browsingBehindWatch *),
+:global(:root.noContentVisibility .tabContent:not(.hasWatchPreview) > .browsingBehindWatch *::before),
+:global(:root.noContentVisibility .tabContent:not(.hasWatchPreview) > .browsingBehindWatch *::after) {
   animation-play-state: paused !important;
 }
+/* stylelint-enable selector-max-compound-selectors */
 
 .browsingBehindWatch {
   position: absolute;
