@@ -100,13 +100,9 @@ const NUMBERING_SYSTEMS = ['arab', 'arabext', 'beng', 'deva', 'gujr', 'guru', 'k
 let nativeDigits
 /** @type {Map<string, string>} */
 const normalizedTexts = new Map()
+const ASCII_TEXT_REGEX = /^[\x20-\x7E]*$/
 
-/**
- * Lowercases text and replaces native digits and unusual spaces,
- * so that it can be compared with the patterns built from Intl.
- * @param {string} text
- */
-export function normalizeYouTubeText(text) {
+function getNativeDigits() {
   if (!nativeDigits) {
     nativeDigits = new Map()
     for (const numberingSystem of NUMBERING_SYSTEMS) {
@@ -116,20 +112,34 @@ export function normalizeYouTubeText(text) {
       }
     }
   }
+  return nativeDigits
+}
 
+/**
+ * Lowercases text and replaces native digits and unusual spaces,
+ * so that it can be compared with the patterns built from Intl.
+ * @param {string} text
+ */
+export function normalizeYouTubeText(text) {
   let normalized = normalizedTexts.get(text)
   if (normalized !== undefined) return normalized
 
-  normalized = text.normalize('NFKC')
-    .replaceAll(/[^\d\P{Nd}]/gu, digit => nativeDigits.get(digit) ?? digit)
-    .replaceAll(/[\p{Zs}\s]+/gu, ' ')
-    // Bidirectional marks, such as Hebrew's after compact numbers
-    .replaceAll(/[\u200E\u200F\u061C]/g, '')
-    // Arabic decimal and group separators
-    .replaceAll('\u066B', '.')
-    .replaceAll('\u066C', ',')
-    .toLowerCase()
-    .trim()
+  // Printable ASCII, such as most English texts, has no native digits, marks
+  // or unusual spaces, and NFKC leaves it unchanged.
+  if (ASCII_TEXT_REGEX.test(text)) {
+    normalized = text.trim().toLowerCase().replaceAll(/ +/g, ' ')
+  } else {
+    normalized = text.normalize('NFKC')
+      .replaceAll(/[^\d\P{Nd}]/gu, digit => getNativeDigits().get(digit) ?? digit)
+      .replaceAll(/[\p{Zs}\s]+/gu, ' ')
+      // Bidirectional marks, such as Hebrew's after compact numbers
+      .replaceAll(/[\u200E\u200F\u061C]/g, '')
+      // Arabic decimal and group separators
+      .replaceAll('\u066B', '.')
+      .replaceAll('\u066C', ',')
+      .toLowerCase()
+      .trim()
+  }
 
   // Feeds repeat the same few texts, such as "vor 3 Tagen"
   if (normalizedTexts.size >= 2000) normalizedTexts.clear()

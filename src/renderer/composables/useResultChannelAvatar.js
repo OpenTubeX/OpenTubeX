@@ -33,6 +33,10 @@ export function getKnownResultChannelThumbnail(result, channelId) {
   ) ?? normalizeThumbnail(channelId ? store.getters.getChannelThumbnail(channelId) : null)
 }
 
+// Delay fallback network avatar lookups briefly so rapidly scrolled windowed
+// cards do not spin up Innertube/fetch requests for channels that flash past.
+const AVATAR_NETWORK_DEFER_MS = 150
+
 /**
  * Resolves the channel avatar for a video or playlist result.
  * @param {import('vue').Ref<object>} result
@@ -43,8 +47,17 @@ export function useResultChannelAvatar(result, channelId, enabled) {
   const channelThumbnail = ref(null)
   const channelThumbnails = ref([null])
   let loadGeneration = 0
+  let deferTimer = null
+
+  function cancelDeferredLookup() {
+    if (deferTimer !== null) {
+      clearTimeout(deferTimer)
+      deferTimer = null
+    }
+  }
 
   async function resolveThumbnail() {
+    cancelDeferredLookup()
     const generation = ++loadGeneration
     channelThumbnail.value = null
     channelThumbnails.value = [null]
@@ -95,6 +108,16 @@ export function useResultChannelAvatar(result, channelId, enabled) {
       return
     }
 
+    await new Promise(resolve => {
+      deferTimer = setTimeout(() => {
+        deferTimer = null
+        resolve()
+      }, AVATAR_NETWORK_DEFER_MS)
+    })
+    if (generation !== loadGeneration || !enabled.value || resolvingChannelId !== channelId.value) {
+      return
+    }
+
     const resolvedChannel = await fetchChannelInfo(resolvingChannelId, {
       preference: store.getters.getBackendPreference,
       fallback: store.getters.getBackendFallback
@@ -112,6 +135,7 @@ export function useResultChannelAvatar(result, channelId, enabled) {
   watch([result, channelId, enabled], resolveThumbnail, { immediate: true })
 
   onBeforeUnmount(() => {
+    cancelDeferredLookup()
     loadGeneration++
   })
 

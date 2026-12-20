@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { markRaw } from 'vue'
 import { usesInvidiousApi } from '../../src/apiBackends.js'
 import { applyVideoMetadata } from '../../src/renderer/helpers/api/missing-video-metadata.js'
 import { withoutLowViewSearchResults } from '../../src/renderer/helpers/search-minimum-views.js'
@@ -17,7 +18,7 @@ const mutationEnd = utilsSource.indexOf('  setShowAddToPlaylistPrompt (', mutati
 assert.ok(mutationStart >= 0 && mutationEnd > mutationStart, 'Update the harness after changing the search cache mutation boundaries')
 const addToSessionSearchHistory = vm.runInNewContext(`({
   ${utilsSource.slice(mutationStart, mutationEnd)}
-}).addToSessionSearchHistory`, { searchFiltersMatch: () => true, MAX_SESSION_SEARCHES: 30 })
+}).addToSessionSearchHistory`, { searchFiltersMatch: () => true, MAX_SESSION_SEARCHES: 30, markRaw })
 
 function deferred () {
   let resolve, reject

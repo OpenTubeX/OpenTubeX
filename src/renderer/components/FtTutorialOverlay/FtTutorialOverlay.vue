@@ -604,7 +604,7 @@ function observeTarget(target) {
  */
 function isTargetVisible(element) {
   const rect = element.getBoundingClientRect()
-  return rect.width > 0 && rect.height > 0 && element.checkVisibility?.({ visibilityProperty: true }) !== false
+  return rect.width > 0 && rect.height > 0 && element.checkVisibility?.({ visibilityProperty: true, checkVisibilityCSS: true }) !== false
 }
 
 /** Returns the first visible match, trying the step's selectors in priority order */
@@ -728,7 +728,7 @@ function moveTabFocus(event) {
       'input:not([type="radio"], [type="hidden"]):not(:disabled), textarea:not(:disabled)'
     ) ?? []),
     ...document.querySelectorAll('.toast-holder :is(button:not(:disabled), .toast[tabindex="0"])')
-  ].filter(element => element.checkVisibility({ visibilityProperty: true }))
+  ].filter(element => element.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true }))
   if (buttons.length === 0) return
 
   const currentIndex = buttons.indexOf(document.activeElement)

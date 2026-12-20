@@ -325,7 +325,7 @@ import { getInputTextAscentOffset } from './inputTextMetrics'
 import { shouldOpenExternalMediaUrl } from '../../helpers/externalMediaUrlChecks'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { isComposingKey } from '../../helpers/imeComposition'
-import { focusWithRemote } from '../../helpers/gamepadNavigation'
+import { focusWithRemote } from '../../helpers/focusWithRemote'
 
 const { t } = useI18n()
 

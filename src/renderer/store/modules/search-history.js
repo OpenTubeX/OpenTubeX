@@ -42,7 +42,8 @@ const getters = {
     const matches = []
     const lowerCaseQuery = query.toLowerCase()
 
-    for (const entry of state.searchHistoryEntries) {
+    // Changes replace the array, so scan the raw entries.
+    for (const entry of toRaw(state.searchHistoryEntries)) {
       if (searchHistoryEntryMatches(entry, query, lowerCaseQuery)) {
         matches.push(entry)
 

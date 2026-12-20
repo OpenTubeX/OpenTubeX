@@ -25,9 +25,12 @@ let stableUntil = Infinity
  */
 export function getNewSubscriptionFeedOptions(activeSubscriptions) {
   const getters = store.getters
+  // Track history additions, removals, and watched-state changes without
+  // subscribing to every per-video watchProgress save during playback.
+  getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
   return {
     activeSubscriptions,
-    historyCacheById: getters.getHistoryCacheById,
+    historyCacheById: toRaw(getters.getHistoryCacheById),
     hideLiveStreams: getters.getHideLiveStreams,
     hideUpcomingPremieres: getters.getHideUpcomingPremieres,
     forbiddenTitles: getters.getForbiddenTitlesToRemove,

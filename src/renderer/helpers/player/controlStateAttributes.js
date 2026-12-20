@@ -15,6 +15,9 @@ const MENU_BUTTON_STATE = 'data-menu-open'
 // Submenus and the control bar's own menus, unlike the options menu itself.
 const OPEN_NESTED_MENU = '.shaka-settings-menu:not(.shaka-hidden), .shaka-sub-menu:not(.shaka-hidden)'
 const NESTED_MENU_STATE = 'data-nested-menu-open'
+const ANY_MENU_ELEMENT = '.shaka-overflow-menu, .shaka-settings-menu, .shaka-sub-menu, .shaka-context-menu'
+const OPEN_ANY_MENU = '.shaka-overflow-menu:not(.shaka-hidden), .shaka-settings-menu:not(.shaka-hidden), .shaka-sub-menu:not(.shaka-hidden), .shaka-context-menu:not(.shaka-hidden)'
+const ANY_MENU_STATE = 'data-ft-any-menu-open'
 
 /**
  * Marks the player while its seek bar is hovered or a control bar tooltip
@@ -61,9 +64,14 @@ export function mirrorControlStates(player, controlsContainer) {
       button.toggleAttribute(MENU_BUTTON_STATE, open)
     }
     player.toggleAttribute(NESTED_MENU_STATE, controlsContainer.querySelector(OPEN_NESTED_MENU) !== null)
+    controlsContainer.toggleAttribute(ANY_MENU_STATE, controlsContainer.querySelector(OPEN_ANY_MENU) !== null)
   }
   // Menus also close on timers and clicks elsewhere, so follow their classes.
-  const menuObserver = new MutationObserver(updateMenuStates)
+  const menuObserver = new MutationObserver((records) => {
+    if (records.some(record => record.target instanceof Element && record.target.matches(ANY_MENU_ELEMENT))) {
+      updateMenuStates()
+    }
+  })
 
   for (const event of POINTER_EVENTS) {
     // Capturing, as the controls stop some events from reaching their container.
@@ -87,6 +95,7 @@ export function mirrorControlStates(player, controlsContainer) {
     if (frame !== null) cancelAnimationFrame(frame)
     for (const attribute of Object.keys(POINTER_STATES)) player.removeAttribute(attribute)
     player.removeAttribute(NESTED_MENU_STATE)
+    controlsContainer.removeAttribute(ANY_MENU_STATE)
     for (const button of controlsContainer.querySelectorAll('.shaka-overflow-menu-button')) {
       button.removeAttribute(MENU_BUTTON_STATE)
     }

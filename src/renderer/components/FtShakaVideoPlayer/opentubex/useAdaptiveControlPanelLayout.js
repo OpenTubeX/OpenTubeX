@@ -41,6 +41,9 @@ export function useAdaptiveControlPanelLayout({
   // The panel's width at the last measurement, where every less compact
   // layout overflowed.
   let measuredControlPanelWidth = 0
+  // When only `ft-controls-stack-times` can compact the panel, remember the
+  // uncompacted content width so widening/narrowing avoids cloning the panel.
+  let uncompactedContentWidth = 0
 
   const controlPanelCompactClasses = [
     'ft-controls-hide-highlight-label',
@@ -53,9 +56,9 @@ export function useAdaptiveControlPanelLayout({
 
   /**
    * @param {HTMLElement} controlPanel
-   * @returns {boolean}
+   * @returns {{ overflows: boolean, contentWidth: number }}
    */
-  function controlPanelOverflows(controlPanel) {
+  function measurePanelOverflow(controlPanel) {
     let contentWidth = 0
     let crossesPanelEdge = false
     const controlPanelBounds = controlPanel.getBoundingClientRect()
@@ -68,7 +71,9 @@ export function useAdaptiveControlPanelLayout({
       : 1
 
     for (const child of controlPanel.children) {
-      if (!(child instanceof HTMLElement)) {
+      if (!(child instanceof HTMLElement) || child.hidden ||
+        child.classList.contains('shaka-hidden') ||
+        child.classList.contains('ft-right-control-glass')) {
         continue
       }
 
@@ -86,22 +91,63 @@ export function useAdaptiveControlPanelLayout({
         ((Number.parseFloat(style.marginRight) || 0) * inlineScale)
     }
 
-    return crossesPanelEdge ||
-      contentWidth > controlPanelBounds.width + inlineScale
+    return {
+      overflows: crossesPanelEdge || contentWidth > controlPanelBounds.width + inlineScale,
+      contentWidth: inlineScale > 0 ? contentWidth / inlineScale : contentWidth,
+    }
   }
 
   /**
-   * Whether a resized panel keeps its compact modes: they still fit, and none
-   * can be dropped, either because none is applied or because the panel is no
-   * wider than when the less compact layouts last overflowed. Dragging the
-   * fullscreen dock's edge resizes the panel every frame, and measuring a copy
-   * each time restyles the whole control bar.
+   * @param {HTMLElement} controlPanel
+   * @returns {boolean}
+   */
+  function controlPanelOverflows(controlPanel) {
+    return measurePanelOverflow(controlPanel).overflows
+  }
+
+  /**
+   * Whether a compact mode actually affects any currently visible control in the panel.
+   * Skipping overflow re-reads after adding an inapplicable class avoids pointless
+   * forced synchronous layouts during measurement.
+   * @param {HTMLElement} panel
+   * @param {string} compactClass
+   */
+  function compactClassAffectsVisibleControl(panel, compactClass) {
+    switch (compactClass) {
+      case 'ft-controls-hide-highlight-label':
+        return panel.querySelector(':scope > .ft-shaka-highlight-button:not(.shaka-hidden, .ft-shaka-highlight-button-collapsed)') !== null
+      case 'ft-controls-compact-chapters':
+        return panel.querySelector(':scope > .ft-chapters-button:not(.shaka-hidden)') !== null
+      case 'ft-controls-stack-times':
+        return true
+      case 'ft-controls-overflow-pip':
+        return Boolean(process.env.IS_CAPACITOR) && panel.querySelector(':scope > .shaka-pip-button:not(.shaka-hidden)') !== null
+      case 'ft-controls-overflow-captions':
+        return Boolean(process.env.IS_CAPACITOR) && panel.querySelector(':scope > .caption-toggle-button:not(.shaka-hidden)') !== null
+      case 'ft-controls-overflow-marker':
+        return Boolean(process.env.IS_CAPACITOR) && panel.querySelector(':scope > .timestamp-marker-button:not(.shaka-hidden)') !== null
+      default:
+        return true
+    }
+  }
+
+  /**
+   * Whether the live panel has no compact classes applied and already fits
+   * without shrinking the quick playback-rate bar, so cloning is unnecessary.
    * @param {HTMLElement} controlPanel
    */
-  function controlPanelLayoutStillFits(controlPanel) {
-    const compact = controlPanelCompactClasses.some(compactClass => controlPanel.classList.contains(compactClass))
-    return (!compact || controlPanel.clientWidth <= measuredControlPanelWidth) &&
-      !controlPanelOverflows(controlPanel)
+  function liveUncompactedPanelFits(controlPanel) {
+    if (controlPanelCompactClasses.some(compactClass => controlPanel.classList.contains(compactClass))) {
+      return false
+    }
+    const quickRateBar = controlPanel.querySelector(':scope > .ft-quick-playback-rate-bar:not(.shaka-hidden)')
+    if (quickRateBar instanceof HTMLElement) {
+      const reservedWidth = Math.min(quickRateBar.scrollWidth, Math.min(window.innerWidth * 0.7, 180))
+      if (quickRateBar.clientWidth + 1 < reservedWidth) {
+        return false
+      }
+    }
+    return !controlPanelOverflows(controlPanel)
   }
 
   /**
@@ -114,8 +160,24 @@ export function useAdaptiveControlPanelLayout({
       return
     }
 
-    if (measure || !controlPanelLayoutStillFits(controlPanel)) {
-      measureControlPanelLayout(controlPanel)
+    if (measure) {
+      // Content, visibility, or font changed: invalidate cached uncompacted width.
+      uncompactedContentWidth = 0
+      if (liveUncompactedPanelFits(controlPanel)) {
+        measuredControlPanelWidth = controlPanel.clientWidth
+      } else {
+        measureControlPanelLayout(controlPanel)
+      }
+    } else {
+      const compact = controlPanelCompactClasses.some(compactClass => controlPanel.classList.contains(compactClass))
+      if (compact && controlPanel.clientWidth > measuredControlPanelWidth) {
+        measureControlPanelLayout(controlPanel)
+      } else {
+        const overflowResult = measurePanelOverflow(controlPanel)
+        if (overflowResult.overflows) {
+          measureControlPanelLayout(controlPanel, compact ? null : overflowResult)
+        }
+      }
     }
 
     const quickRateBar = controlPanel.querySelector('.ft-quick-playback-rate-bar')
@@ -125,19 +187,87 @@ export function useAdaptiveControlPanelLayout({
 
     // Pill ends must follow the visible controls, including buttons hidden
     // by the adaptive layout rather than by Shaka's own visibility class.
-    // Batch style reads before attribute writes to avoid forced recalcs per button.
-    const hiddenButtons = [...controlPanel.querySelectorAll(':scope > .shaka-spacer ~ button')]
-      .map(button => [button, window.getComputedStyle(button).display === 'none'])
-    for (const [button, hidden] of hiddenButtons) {
-      button.toggleAttribute('data-ft-control-hidden', hidden)
+    // Batch geometry reads before attribute/style writes to avoid forced recalcs.
+    const allRightButtons = [...controlPanel.querySelectorAll(':scope > .shaka-spacer ~ button')]
+    const buttonVisibility = allRightButtons.map(button => [button, button.getClientRects().length === 0])
+    const visibleRightButtons = buttonVisibility
+      .filter(([, hidden]) => !hidden)
+      .map(([button]) => button)
+
+    const rightGlass = controlPanel.querySelector(':scope > .ft-right-control-glass')
+    let glassGeometry = null
+    if (rightGlass instanceof HTMLElement && visibleRightButtons.length > 0) {
+      const panelBounds = controlPanel.getBoundingClientRect()
+      const firstBounds = visibleRightButtons[0].getBoundingClientRect()
+      const lastBounds = visibleRightButtons[visibleRightButtons.length - 1].getBoundingClientRect()
+      const scale = controlPanel.clientWidth > 0 ? panelBounds.width / controlPanel.clientWidth : 1
+      glassGeometry = {
+        left: `${(firstBounds.left - panelBounds.left) / scale}px`,
+        width: `${(lastBounds.right - firstBounds.left) / scale}px`
+      }
     }
 
-    updateRightControlGlass(controlPanel)
+    for (const [button, hidden] of buttonVisibility) {
+      button.toggleAttribute('data-ft-control-hidden', hidden)
+    }
+    if (rightGlass instanceof HTMLElement) {
+      if (glassGeometry) {
+        rightGlass.hidden = false
+        rightGlass.style.left = glassGeometry.left
+        rightGlass.style.width = glassGeometry.width
+      } else {
+        rightGlass.hidden = true
+      }
+    }
   }
 
-  /** @param {HTMLElement} controlPanel */
-  function measureControlPanelLayout(controlPanel) {
+  /**
+   * Whether `ft-controls-stack-times` is the only compact class that can affect
+   * any currently visible control (no highlight, chapters, preset strip, or
+   * Capacitor overflow buttons). In that common case we can toggle compact
+   * modes directly without deep-cloning 100+ control bar nodes into the DOM.
+   * @param {HTMLElement} panel
+   */
+  function onlyStackTimesApplies(panel) {
+    return !process.env.IS_CAPACITOR &&
+      panel.querySelector(':scope > .ft-quick-playback-rate-bar:not(.shaka-hidden)') === null &&
+      !compactClassAffectsVisibleControl(panel, 'ft-controls-hide-highlight-label') &&
+      !compactClassAffectsVisibleControl(panel, 'ft-controls-compact-chapters')
+  }
+
+  /**
+   * @param {HTMLElement} controlPanel
+   * @param {{ overflows: boolean, contentWidth: number } | null} [premeasuredUncompacted]
+   */
+  function measureControlPanelLayout(controlPanel, premeasuredUncompacted = null) {
     measuredControlPanelWidth = controlPanel.clientWidth
+
+    if (onlyStackTimesApplies(controlPanel)) {
+      const isCompact = controlPanel.classList.contains('ft-controls-stack-times')
+      if (!isCompact) {
+        const { overflows, contentWidth } = premeasuredUncompacted ?? measurePanelOverflow(controlPanel)
+        uncompactedContentWidth = contentWidth
+        for (const compactClass of controlPanelCompactClasses) {
+          controlPanel.classList.toggle(compactClass, overflows && (
+            compactClass === 'ft-controls-hide-highlight-label' ||
+            compactClass === 'ft-controls-compact-chapters' ||
+            compactClass === 'ft-controls-stack-times'
+          ))
+        }
+        return
+      }
+      if (uncompactedContentWidth > 0) {
+        const needsCompact = controlPanel.clientWidth <= uncompactedContentWidth + 1
+        for (const compactClass of controlPanelCompactClasses) {
+          controlPanel.classList.toggle(compactClass, needsCompact && (
+            compactClass === 'ft-controls-hide-highlight-label' ||
+            compactClass === 'ft-controls-compact-chapters' ||
+            compactClass === 'ft-controls-stack-times'
+          ))
+        }
+        return
+      }
+    }
 
     // Measure a hidden copy so intermediate compact states do not interrupt
     // chapter transitions or change the preset strip's scroll position.
@@ -158,12 +288,16 @@ export function useAdaptiveControlPanelLayout({
     }
     controlPanel.after(measurementPanel)
 
+    let overflows = controlPanelOverflows(measurementPanel)
     for (const compactClass of controlPanelCompactClasses) {
-      if (!controlPanelOverflows(measurementPanel)) {
+      if (!overflows) {
         break
       }
 
       measurementPanel.classList.add(compactClass)
+      if (compactClassAffectsVisibleControl(measurementPanel, compactClass)) {
+        overflows = controlPanelOverflows(measurementPanel)
+      }
     }
 
     for (const compactClass of controlPanelCompactClasses) {
@@ -335,10 +469,12 @@ export function useAdaptiveControlPanelLayout({
       if (entries.some(({ target }) => target !== controlPanel && target !== timeDisplayGroup &&
         !target.classList.contains('ft-quick-playback-rate-bar'))) {
         measuredControlPanelWidth = 0
+        uncompactedContentWidth = 0
       }
       // Button visibility and volume/preset sizes can move the right controls
-      // without resizing the panel. Keep their glass aligned with the buttons.
-      if (isActiveTab.value && isRendered(controlPanel)) {
+      // without resizing the panel. Keep their glass aligned with the buttons,
+      // unless a layout frame is already scheduled to update it this frame.
+      if (controlPanelLayoutFrame === null && isActiveTab.value && isRendered(controlPanel)) {
         updateRightControlGlass(controlPanel)
       }
     })

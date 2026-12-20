@@ -28,7 +28,7 @@ function getTabStops(container) {
       !element.matches(':disabled') &&
       element.closest('[inert]') === null &&
       (!(element instanceof HTMLInputElement) || element.type !== 'radio' || isRadioGroupStop(element, container)) &&
-      element.checkVisibility({ visibilityProperty: true })
+      element.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true })
   })
 }
 
