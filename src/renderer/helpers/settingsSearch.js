@@ -56,6 +56,8 @@ const DEPENDENT_SETTINGS = {
   'Settings.Tab Unloading.Memory threshold': unloadingShown,
   'Settings.Tab Unloading.Tabs to unload': unloadingShown,
   'Settings.Theme Settings.Vertical Tab Height': getters => isVerticalTabBarPosition(normalizeTabBarPosition(getters.getTabBarPosition)),
+  // Only the Android app keeps a margin for TVs (androidTelevision.css).
+  'Settings.Theme Settings.TV Screen Margin': getters => !!process.env.IS_ANDROID && getters.getTelevision,
   'Settings.Theme Settings.Show Progress as Notification': getters => !getters.getOnlyShowImportantToasts,
   'Settings.Distraction Free Settings.Digital Wellbeing.Apply Grayscale To': getters => getters.getGrayscaleMode !== 'off',
   'Settings.Distraction Free Settings.Digital Wellbeing.Count Watch Time From': getters => getters.getDailyWatchTimeLimit !== 0,
