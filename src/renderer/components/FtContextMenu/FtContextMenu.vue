@@ -216,6 +216,7 @@ import FtContextMenuItemIcon from './FtContextMenuItemIcon.vue'
 import { getTabDeviceMenuItem } from '../../helpers/tab-device-menu'
 import { collapseSeparators } from '../../helpers/menuSeparators'
 import { getFullscreenLayer, isInFullscreenDock, onFullscreenLayerChange } from '../../helpers/fullscreenLayer'
+import { keepsBrowserContextMenu } from '../../helpers/browserContextMenu'
 import { getWebContextMenuItems } from '../../helpers/webContextMenu'
 import { getAppLinkUrl, getVideoLinkDetails, getVideoLinkMenuItems } from '../../helpers/youtube-link-context-menu'
 import { resolveSearchEngineFavicon } from '../../helpers/searchEngineFavicon'
@@ -541,20 +542,18 @@ async function open(event) {
 }
 
 /**
- * Replaces the browser's menu in the web version. Media, touch holds and
- * Shift+right-click keep it, as do places without any of our commands.
+ * Replaces the browser's menu in the web version. Touch holds and the places
+ * `keepsBrowserContextMenu` names keep it, as do places without any of our commands.
  * @param {MouseEvent} event
  */
 function openWebMenu(event) {
   const target = event.target
-  if (!(target instanceof Element) || event.shiftKey || (event instanceof PointerEvent && event.pointerType === 'touch') ||
-    target.closest('img, video')) return
+  if (!(target instanceof Element) || (event instanceof PointerEvent && event.pointerType === 'touch') ||
+    keepsBrowserContextMenu(event)) return
 
   const link = target.closest('a[href]')
   const video = link ? getVideoLinkDetails(link) : null
-  const selection = window.getSelection()
-  // Like video cards, which leave selected text to the browser's menu
-  if (video && !(selection && !selection.isCollapsed && selection.containsNode(target, true))) {
+  if (video) {
     event.preventDefault()
     openVideoLinkMenu(event, video)
     return

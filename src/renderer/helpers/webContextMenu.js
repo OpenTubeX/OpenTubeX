@@ -5,8 +5,11 @@ import store from '../store/index'
 import { collapseSeparators } from './menuSeparators'
 import { truncateSelectionForLabel } from './selectionLabel'
 import { isShareableOpenTubeXRoute, transformOpenTubeXRouteUrl } from './share'
-import { copyToClipboard } from './utils'
+import { THUMBNAIL_IMAGE_EXTENSIONS } from './thumbnailFileName'
+import { copyToClipboard, ERROR_TOAST_ICON, showToast } from './utils'
 import { clipboard } from '../platform/clipboard'
+import { files } from '../platform/files'
+import i18n from '../i18n/index'
 import { getAppLinkUrl } from './youtube-link-context-menu'
 
 // Email and number inputs hide their selection from scripts, so they keep the browser's menu
@@ -68,6 +71,72 @@ function openInNewTab(url) {
   window.open(url, '_blank', 'noopener')
 }
 
+/** @param {string} url */
+async function fetchImage(url) {
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`HTTP ${response.status}`)
+  return response.blob()
+}
+
+/**
+ * Browsers only put PNG images on the clipboard.
+ * @param {Blob} image
+ * @returns {Promise<Blob>}
+ */
+async function toPng(image) {
+  if (image.type === 'image/png') return image
+  const bitmap = await createImageBitmap(image)
+  const canvas = document.createElement('canvas')
+  canvas.width = bitmap.width
+  canvas.height = bitmap.height
+  canvas.getContext('2d').drawImage(bitmap, 0, 0)
+  bitmap.close()
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not encode the image')), 'image/png')
+  })
+}
+
+/** @param {string} url */
+async function copyImage(url) {
+  try {
+    // Safari only writes during the click, so the item takes the image as a promise
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': fetchImage(url).then(toPng) })])
+  } catch (error) {
+    console.error('Failed to copy the image:', error)
+    showToast({ message: `${i18n.global.t('Clipboard.Copy failed')}: ${error}`, time: 5000, icon: ERROR_TOAST_ICON })
+  }
+}
+
+/** @param {string} url */
+async function saveImage(url) {
+  let image
+  try {
+    image = await fetchImage(url)
+  } catch (error) {
+    // Images from servers that don't allow reading them can still be saved from their own tab
+    console.error('Failed to download the image:', error)
+    openInNewTab(url)
+    return
+  }
+
+  // Data and blob URLs, such as cached avatars, have no file name
+  const urlName = (url.startsWith('http') && new URL(url).pathname.split('/').pop()) || 'image'
+  const extension = THUMBNAIL_IMAGE_EXTENSIONS[image.type] ?? urlName.match(/\.(\w+)$/)?.[1]?.toLowerCase() ?? 'jpg'
+  try {
+    await files.saveFile({
+      fileName: `${urlName.replace(/\.\w+$/, '')}.${extension}`,
+      content: image,
+      description: extension.toUpperCase(),
+      mimeType: image.type || 'image/jpeg',
+      extension: `.${extension}`,
+      rememberDirectoryId: 'saved-images',
+      startIn: 'pictures'
+    })
+  } catch (error) {
+    console.error('Failed to save the image:', error)
+  }
+}
+
 /**
  * @param {string} selection
  */
@@ -117,6 +186,8 @@ export function getWebContextMenuItems(target, { ignoreLinks = false } = {}) {
   const searchable = trimmedSelection.length <= SEARCH_CHAR_LIMIT
   const selectionLabel = truncateSelectionForLabel(trimmedSelection)
   const selectionState = isEditable ? getSelectionState(editable) : []
+  const image = target.closest('img')
+  const imageUrl = image instanceof HTMLImageElement ? image.currentSrc || image.src : ''
 
   const items = [
     isInAppUrl && menuItem('Context Menu.Open in a New Tab', 'Open in a New Tab', () => openInNewTab(linkUrl)),
@@ -146,6 +217,10 @@ export function getWebContextMenuItems(target, { ignoreLinks = false } = {}) {
         console.error('Failed to paste from the clipboard:', error)
       }
     }, { enabled: window.isSecureContext && typeof navigator.clipboard?.readText === 'function' }),
+    { type: 'separator' },
+    imageUrl !== '' && menuItem('Context Menu.Save Image As…', 'Save Image As…', () => saveImage(imageUrl)),
+    imageUrl !== '' && typeof ClipboardItem === 'function' && menuItem('Context Menu.Copy Image', 'Copy Image', () => copyImage(imageUrl)),
+    imageUrl !== '' && menuItem('Context Menu.Copy Image Address', 'Copy Image Address', () => copyToClipboard(imageUrl)),
     { type: 'separator' },
     linkUrl !== '' && !isInAppUrl && menuItem('Context Menu.Copy Link', 'Copy Link', () => copyToClipboard(linkUrl)),
     isInAppUrl && isShareableOpenTubeXRoute(linkRoute) &&

@@ -180,6 +180,7 @@ import { isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { getGroupIconProp } from '../../helpers/groups'
 import { playlistGroupKey } from '../../helpers/playlist-groups'
+import { keepsBrowserContextMenu } from '../../helpers/browserContextMenu'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 
 const props = defineProps({
@@ -338,10 +339,7 @@ function openPlaylistOptionsMenu() {
 }
 function openPlaylistContextMenu(event) {
   if (event.target.closest('a.channelName, [role="dialog"], [role="menu"], .iconDropdown')) return
-  if (event.pointerType !== 'touch' && !process.env.IS_ELECTRON) {
-    const selection = window.getSelection()
-    if (event.target.closest('img, video') || (selection && !selection.isCollapsed && selection.containsNode(event.target, true))) return
-  }
+  if (event.pointerType !== 'touch' && keepsBrowserContextMenu(event)) return
   event.preventDefault()
   event.stopPropagation()
   cancelMenuHold()
