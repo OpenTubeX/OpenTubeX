@@ -1166,7 +1166,8 @@ test('keeps the discovery heading fixed while its constrained menu scrolls and s
   await mockCandidates(page)
   await goTo(page, 'home')
   await setEnabled(page, true)
-  await setWindowSize(app, page, { width: 700, height: 300 })
+  // Just taller than the phone layout, which shows the menu in a bottom sheet
+  await setWindowSize(app, page, { width: 700, height: 640 })
   await recommendations(page).locator('.recommendationOptions .iconButton').click()
   const panel = page.locator('.recommendationOptionsPopover')
   const header = panel.getByText('Discovery', { exact: true })
@@ -1191,6 +1192,21 @@ test('keeps the discovery heading fixed while its constrained menu scrolls and s
   await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
   await expect.poll(() => scroller.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
   await expect(scroller.locator('.os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
+})
+
+test('shows the options in a bottom sheet on phones that scrolls to its last action', async ({ app, page }) => {
+  await mockCandidates(page)
+  await goTo(page, 'home')
+  await setEnabled(page, true)
+  // A phone in landscape leaves the sheet the least room
+  await setWindowSize(app, page, { width: 700, height: 300 })
+  await recommendations(page).locator('.recommendationOptions .iconButton').click()
+  const sheet = page.locator('[data-bottom-sheet]')
+  await expect(sheet.getByRole('radiogroup', { name: 'Discovery', exact: true })).toBeVisible()
+  await expect(page.locator('.recommendationOptionsPopover')).toHaveCount(0)
+  await sheet.getByRole('button', { name: 'Turn off recommendations', exact: true }).click()
+  await expect(sheet).toHaveCount(0)
+  await expect(recommendations(page).getByRole('button', { name: 'Enable recommendations', exact: true })).toBeVisible()
 })
 
 test('broadcasts expired learning removals when another window reloads its snapshot', async ({ app, page }) => {

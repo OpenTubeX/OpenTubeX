@@ -184,9 +184,11 @@ for (const anchors of [true, false]) {
   }
 }
 
-test('portaled icon menu stays within viewport bounds during real page scrolling', { tag: '@scale' }, async ({ app, page }) => {
+test('portaled icon menu stays within viewport bounds during real page scrolling', { tag: '@scale' }, async ({ app, page, uiScale }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await setWindowSize(app, page, { width: 1200, height: 600 })
+  // 700 CSS pixels at every UI Scale: taller than the phone layout, which shows the
+  // menu in a bottom sheet, and short enough that the menu shrinks below the chrome
+  await setWindowSize(app, page, { width: 1200, height: Math.round(700 * uiScale / 100) })
   await surfaces.find(surface => surface.name === 'portaled icon menu').open(page)
   const popup = page.locator('.recommendationOptionsPopover')
   await waitForPopupLayout(popup)
