@@ -184,7 +184,8 @@ for (const remainingCount of [3, 0]) {
     await expect(page.getByText('Feed video 00')).toBeVisible()
     const response = Promise.withResolvers()
     const requested = Promise.withResolvers()
-    await routeFeed(page, videos.slice(0, remainingCount), async () => {
+    // The channel removed its newer videos, as older ones the refresh no longer lists stay cached
+    await routeFeed(page, remainingCount === 0 ? [] : videos.slice(-remainingCount), async () => {
       requested.resolve()
       await response.promise
     })
