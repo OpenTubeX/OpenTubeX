@@ -70,6 +70,20 @@ const recorded = {
       seenMarks: [['rssFeedSeenItems', { changed: 3 }]],
       reply: { changed: 3 },
     }],
+    findValueIfNewer: [{
+      name: 'reads a value saved after the known revision',
+      args: ['syncServerSnapshot', 3],
+      store: { _findOne: async () => ({ _id: 'syncServerSnapshot', value: '{}' }) },
+      context: { settingRevision: () => 4 },
+      calls: [['settingRevision', ['syncServerSnapshot']], ['_findOne', ['syncServerSnapshot']]],
+      reply: { revision: 4, value: '{}' },
+    }, {
+      name: 'reads nothing when the known revision is the latest',
+      args: ['syncServerSnapshot', 4],
+      context: { settingRevision: () => 4 },
+      calls: [['settingRevision', ['syncServerSnapshot']]],
+      reply: null,
+    }],
     findValue: [{
       name: 'reads one value',
       args: ['theme'],

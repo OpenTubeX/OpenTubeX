@@ -1199,6 +1199,23 @@ export function whenSyncServerSnapshotLoaded() {
   return syncServerSnapshotLoad
 }
 
+/**
+ * Takes the sync server snapshot that another window saved last, if its
+ * broadcast hasn't reached this window yet. A sync merges against it, and a
+ * stale one would undo that window's baselines. Call it with the sync lock held.
+ * @returns {Promise<void>}
+ */
+export async function catchUpSyncServerSnapshot() {
+  if (!process.env.IS_ELECTRON || !commitLoadedSyncServerSnapshot) return
+  const commitSnapshot = commitLoadedSyncServerSnapshot
+  const revision = syncServerSnapshotRevision
+  const newer = await window.ftElectron.findNewerSetting('syncServerSnapshot')
+  // A value committed meanwhile came from a newer broadcast.
+  if (newer && revision === syncServerSnapshotRevision) {
+    commitSnapshot(typeof newer.value === 'string' ? newer.value : DEFAULT_SETTINGS.syncServerSnapshot)
+  }
+}
+
 const customMutations = {
   setSyncServerSnapshot: (state, value) => {
     state.syncServerSnapshot = value

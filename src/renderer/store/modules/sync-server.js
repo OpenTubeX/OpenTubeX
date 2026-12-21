@@ -71,7 +71,7 @@ import {
   isSyncReasonEnabled,
 } from '../../helpers/sync-server-scheduling'
 import { createSyncScheduler } from '../../helpers/sync-server-scheduler'
-import { isSettingSyncEnabled, readSavedSettingEditTimes, whenSyncServerSnapshotLoaded } from './settings'
+import { catchUpSyncServerSnapshot, isSettingSyncEnabled, readSavedSettingEditTimes, whenSyncServerSnapshotLoaded } from './settings'
 import { syncSubscriptionSeenVideos, syncSubscriptionSeenPosts } from '../../helpers/subscription-seen-videos'
 import { syncRssFeedSeenItems } from '../../helpers/rssFeedSeenItems'
 import { containsWatchStatsDevice, mergeWatchStats, replaceWatchStatsDevice, persistUploadedWatchStatsReset, savedWatchStatsReset, syncWatchStats, watchStatsDeviceDays } from '../../helpers/sync-watch-stats'
@@ -670,6 +670,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       throw error
     }
     await whenSyncServerSnapshotLoaded()
+    // The sync another window just finished saved its baselines.
+    await catchUpSyncServerSnapshot()
     // A profile switch that started meanwhile loads its data before this syncs it.
   } while (dataScopeLoading())
   // Read after waiting, so a sign-in or privacy-mode change made meanwhile applies.
@@ -1681,12 +1683,13 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
               activityBefore = remoteData
               if (collection === 'playlistBookmarks') {
                 revision = remote.revision
-                // The confirmed upload's bookmarks were on the server, so ones missing now were removed there.
+                // The confirmed upload's bookmarks were on the server, so ones missing now were removed
+                // there. Ones still there keep the download as their original, so newer local edits win.
                 const confirmed = pendingWrite ? new Set(Array.isArray(pendingWrite.baseline) ? pendingWrite.baseline : []) : null
-                const baseIds = new Set((base ?? []).map(entry => entry?.playlist?.id))
+                const knownIds = new Set([...(base ?? []), ...(remoteData ?? [])].map(entry => entry?.playlist?.id))
                 data = mergePlaylistBookmarkConflict({
                   original: confirmed
-                    ? [...(base ?? []), ...data.filter(entry => confirmed.has(entry?.playlist?.id) && !baseIds.has(entry?.playlist?.id))]
+                    ? [...(base ?? []), ...data.filter(entry => confirmed.has(entry?.playlist?.id) && !knownIds.has(entry?.playlist?.id))]
                     : base,
                   local: data,
                   remote: remoteData,

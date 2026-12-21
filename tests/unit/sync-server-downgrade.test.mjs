@@ -256,6 +256,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     isSettingSyncEnabled: (settings, key) => !settings.syncServerSettingsExcluded?.includes(key),
     readSavedSettingEditTimes: async () => ({}),
     whenSyncServerSnapshotLoaded: async () => {},
+    catchUpSyncServerSnapshot: async () => {},
     whenSyncServerUnheld: async () => { await syncServerHold?.() },
     settingWritesSettled: () => null,
     ...profileSettings,

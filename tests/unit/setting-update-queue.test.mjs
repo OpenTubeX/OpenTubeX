@@ -697,7 +697,7 @@ test('the sync server snapshot loads on first use, and a value committed meanwhi
       },
     },
   })
-  vm.runInContext(source.replace('export function', 'function') + '}', context)
+  vm.runInContext(source.replaceAll('export async function', 'async function').replace('export function', 'function') + '}', context)
   const state = { syncServerSnapshot: '{}' }
   const load = vm.runInContext('whenSyncServerSnapshotLoaded', context)
   const commit = value => vm.runInContext('customMutations', context).setSyncServerSnapshot(state, value)
