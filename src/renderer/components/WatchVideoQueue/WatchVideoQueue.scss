@@ -388,8 +388,15 @@
 }
 
 @media (width <= 600px), (pointer: coarse) {
+  /* The touch-sized drag handle and menu button already space the video. */
   .queueItem {
     grid-template-columns: var(--phone-touch-target, 48px) minmax(0, 1fr) auto;
+    gap: 0;
+    padding-block: 4px;
+  }
+
+  .queueItemsContent {
+    margin-block-start: 8px;
   }
 
   .queueDragHandle {
