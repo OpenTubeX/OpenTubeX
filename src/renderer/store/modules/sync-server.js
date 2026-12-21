@@ -599,6 +599,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   // local items that were never uploaded.
   /** @type {Record<string, () => unknown>} */
   const retryBaselines = {}
+  // How often the main profile saved a subscriptions merge
+  let subscriptionMergesSaved = 0
   const baseline = collection => retryBaselines[collection] ? retryBaselines[collection]() : previous[collection]
   // Playlist preferences use the server's playlist IDs, which only this sync's
   // playlist merge maps. A separate profile's playlists have none.
@@ -933,6 +935,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
             onMainProfileSaved: ids => {
               next.subscriptions = ids
               appliedCollections.add(collection)
+              subscriptionMergesSaved++
             },
             profileId: dataScope,
           }
@@ -1484,6 +1487,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
               const retryClient = new EncryptedSyncAdapter(retryDocument)
               // The retry registers the download as its baseline before applying it
               const appliedBaseline = retryBaselines[collection]
+              const mergesSavedBefore = subscriptionMergesSaved
               try {
                 if (collection === 'settings') {
                   next.settings = await syncSettings(retryClient, store, next.settings, playlistSnapshot(), {
@@ -1499,7 +1503,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
                 // Downloaded items it could not save must not look removed here next time
                 if (collection === 'playlists') {
                   keepSavedPlaylistsBaseline(appliedBaseline?.() ?? previous.playlists ?? {})
-                } else {
+                } else if (collection !== 'subscriptions' || subscriptionMergesSaved === mergesSavedBefore) {
+                  // Subscriptions the main profile saved keep the retry's baseline,
+                  // which holds their download.
                   retryBaselines[collection] = appliedBaseline
                 }
                 throw error
@@ -1561,12 +1567,14 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     if (liveSupported) refreshSyncServerAccount(context)
     return result
   } catch (error) {
-    // A cancelled sync keeps what it applied too. It checks that the account
-    // is still the same.
-    try {
-      await persistFailedSyncBaselines()
-    } catch (persistError) {
-      console.error('Failed to save the baselines of a failed sync:', persistError)
+    // A sync that a lost connection or a recovery run cancelled keeps what it
+    // applied too. Other cancellations, such as disconnecting, clear the baselines.
+    if (!(error instanceof SyncServerCancelledError) || isSyncServerPaused()) {
+      try {
+        await persistFailedSyncBaselines()
+      } catch (persistError) {
+        console.error('Failed to save the baselines of a failed sync:', persistError)
+      }
     }
     // A failed sync may have uploaded history without saving its baseline.
     mergedHistory = null
@@ -1823,8 +1831,9 @@ const actions = {
       }
       return
     }
-    // An IP block recovery run cancels only refreshes that start on their own.
-    const client = trackSyncClient(new SyncServerClient(settings.syncServerUrl, settings.syncServerToken), { background })
+    // A failed refresh reports no sync error, so an IP block recovery run
+    // leaves it running.
+    const client = trackSyncClient(new SyncServerClient(settings.syncServerUrl, settings.syncServerToken))
     const stillCurrent = () => rootState.settings.syncServerEnabled &&
       rootState.settings.syncServerUrl === settings.syncServerUrl &&
       rootState.settings.syncServerUsername === settings.syncServerUsername &&
@@ -2660,10 +2669,14 @@ const actions = {
       // the window whose sync stopped. Check again, so it returns after a
       // restart or a sync in the background, and automatic sync resumes once
       // nothing would be deleted anymore.
+      // Pending until the review sync has a result, as a lost connection or a
+      // recovery run can cancel it.
+      initializationDeferred = true
       try {
         const result = await dispatch('syncWithSyncServer', { notifyDataLoss: false, background: true })
-        if (result === null && isSyncServerPaused()) initializationDeferred = true
+        if (result !== null) initializationDeferred = false
       } catch (error) {
+        initializationDeferred = false
         if (!(error instanceof SyncServerDataLossError)) throw error
         // Other windows already know, so a new window does not notify them again.
         showDataLossToast(false)

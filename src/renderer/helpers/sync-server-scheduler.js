@@ -67,6 +67,7 @@ export function createSyncScheduler({
   /** @type {Promise<unknown> | null} */
   let activeSyncPromise = null
   let activeSyncRemoteOnly = false
+  let activeSyncStartedOnItsOwn = false
   /** @type {ReturnType<typeof setTimeout> | null} */
   let autoSyncTimer = null
   let autoSyncController = new AbortController()
@@ -95,7 +96,9 @@ export function createSyncScheduler({
     settings.syncServerEnabled && settings.syncServerAutoSync && settings.syncServerToken
 
   /** @param {SyncRequestOptions} options */
-  const cannotSync = options => options.automatic || options.background ? isPaused() : isOffline()
+  const startsOnItsOwn = options => options.automatic === true || options.background === true
+  /** @param {SyncRequestOptions} options */
+  const cannotSync = options => startsOnItsOwn(options) ? isPaused() : isOffline()
 
   /**
    * @param {SyncRequestOptions & Record<string, unknown>} [options]
@@ -111,7 +114,9 @@ export function createSyncScheduler({
     }
     if (cannotSync(options) || (options.automatic && autoSyncSignal.aborted)) return Promise.resolve(null)
     // A remote-only check may skip all merges, so it cannot consume local work.
-    if (activeSyncPromise && activeSyncRemoteOnly && !options.remoteOnly) {
+    // A sync the user starts runs, while a paused one that started on its own skips.
+    if (activeSyncPromise && ((activeSyncRemoteOnly && !options.remoteOnly) ||
+        (activeSyncStartedOnItsOwn && !startsOnItsOwn(options) && isPaused()))) {
       // The running check releases its hold before the queued sync takes one.
       const releaseHold = holdAndroidBackgroundWork()
       return activeSyncPromise.catch(() => {}).then(() => {
@@ -121,6 +126,7 @@ export function createSyncScheduler({
     }
     if (!activeSyncPromise) {
       activeSyncRemoteOnly = options.remoteOnly === true
+      activeSyncStartedOnItsOwn = startsOnItsOwn(options)
       let syncStarted = false
       const releaseHold = holdAndroidBackgroundWork()
       activeSyncPromise = withSyncLock(() => {
@@ -139,6 +145,7 @@ export function createSyncScheduler({
       }).finally(() => {
         activeSyncPromise = null
         activeSyncRemoteOnly = false
+        activeSyncStartedOnItsOwn = false
         if (!autoSyncSignal.aborted) requestAutoSync(syncStarted)
         releaseHold()
       })

@@ -2579,6 +2579,60 @@ test('an encrypted sync whose second profile fails to save keeps the download th
   assert.deepEqual(ids(profiles[0].subscriptions), ['private-channel'])
 })
 
+test('an encrypted conflict retry whose second profile fails to save keeps the retry download in the baseline', async () => {
+  const server = encryptedSyncServer()
+  const { collections } = server
+  let conflict = null
+  const respond = async (url, options) => {
+    if (conflict && options.method === 'PUT' && url.endsWith('/subscriptions')) {
+      const beforeUpload = conflict
+      conflict = null
+      // Another device changes the subscriptions before this upload arrives.
+      await beforeUpload()
+      return new Response('{}', { status: 409 })
+    }
+    return server.respond(url, options)
+  }
+  const a = fixture({ syncServerDeviceId: 'desktop' }, { encrypted: true, respond })
+  const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond })
+  const profiles = a.context.rootState.profiles.profileList
+  const phone = () => b.context.rootState.profiles.profileList[0]
+  const ids = list => Array.from(list, channel => channel.id).sort()
+  const remote = async () => ids(await privacy.decryptSyncDocument(
+    collections.get('subscriptions').payload, a.settings.syncServerPrivacyKey, collectionContext('subscriptions')
+  ))
+  profiles.push({ _id: 'second', subscriptions: [{ id: 'UC-gone', name: 'Gone' }] })
+  profiles[0].subscriptions.push({ id: 'UC-gone', name: 'Gone' })
+  await a.actions.syncWithSyncServer(a.context)
+  await b.actions.syncWithSyncServer(b.context)
+
+  const dispatch = a.context.dispatch
+  let retrying = false
+  a.context.dispatch = async (action, value, options) => {
+    if (retrying && action === 'updateProfileSubscriptionsFromSync' && value.profileId === 'second') throw new Error('Database write failed')
+    return dispatch(action, value, options)
+  }
+  conflict = async () => {
+    phone().subscriptions = [...phone().subscriptions.filter(channel => channel.id !== 'UC-gone'), { id: 'UC-new', name: 'New' }]
+    await b.actions.syncWithSyncServer(b.context)
+    // The retry saves the main profile, then fails to save the second one.
+    retrying = true
+  }
+  profiles[0].subscriptions.push({ id: 'UC-here', name: 'Here' })
+  await assert.rejects(a.actions.syncWithSyncServer(a.context), /Database write failed/)
+  a.context.dispatch = dispatch
+  assert.equal(conflict, null, 'the upload conflicted')
+  assert.deepEqual(ids(profiles[0].subscriptions), ['UC-here', 'UC-new', 'private-channel'])
+
+  // Meanwhile, the other device removes what it added.
+  phone().subscriptions = phone().subscriptions.filter(channel => channel.id !== 'UC-new')
+  await b.actions.syncWithSyncServer(b.context)
+
+  await a.actions.syncWithSyncServer(a.context)
+  assert.deepEqual(await remote(), ['UC-here', 'private-channel'])
+  assert.deepEqual(ids(profiles[0].subscriptions), ['UC-here', 'private-channel'])
+})
+
 test('a legacy sync cancelled while retrying another profile keeps the merge the main profile saved as the baseline', async () => {
   const remote = new Map([['private-channel', { id: 'private-channel', name: 'Private subscription' }]])
   let cancelRetry = null
