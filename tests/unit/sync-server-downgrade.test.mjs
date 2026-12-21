@@ -322,6 +322,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
         return true
       }
       if (action === 'setSyncServerAutoSync') return store.exports.actions.setSyncServerAutoSync(context, value)
+      if (action === 'expireSyncServerSession') return store.exports.actions.expireSyncServerSession(context, value)
       if (action === 'applySyncServerEnabled') return store.exports.actions.applySyncServerEnabled(context, value)
       if (action === 'mergeSubscriptionSeenPosts') {
         settings.subscriptionSeenPosts = JSON.stringify(mergeSubscriptionSeenPosts(settings.subscriptionSeenPosts, value))
@@ -2799,11 +2800,37 @@ test('disconnecting while a cancelled sync saves its baselines leaves them clear
   assert.equal(f.settings.syncServerSnapshot, '{}')
 })
 
-test('a sync saves no baselines once another window signed out', async () => {
-  // Another window's sign-out is saved, but its settings have not reached this window yet.
+test('a sync does not start when another window replaced the account it has not heard of yet', async () => {
   const f = fixture({}, {
     encrypted: true,
-    settingsReader: settings => Object.entries({ ...settings, syncServerToken: '' })
+    settingsReader: settings => Object.entries({ ...settings, syncServerToken: 'other-window-token' })
+      .map(([_id, value]) => ({ _id, value })),
+  })
+  assert.equal(await f.actions.syncWithSyncServer(f.context), null)
+  assert.deepEqual(f.requests, [])
+})
+
+test('a skipped expiry finishes the sync without signing out the session another window signed in with', async () => {
+  // Another window signs in once this sync started.
+  let reads = 0
+  const f = fixture({}, {
+    encrypted: true,
+    settingsReader: settings => Object.entries({ ...settings, syncServerToken: reads++ === 0 ? settings.syncServerToken : 'other-window-token' })
+      .map(([_id, value]) => ({ _id, value })),
+    respond: url => new URL(url).pathname === '/v1/encrypted_sync' ? new Response('{}', { status: 401 }) : undefined,
+  })
+  assert.equal(await f.actions.syncWithSyncServer(f.context), null)
+  assert.equal(f.context.state.syncServerStatus, 'idle')
+  assert.equal(f.context.state.syncServerSessionExpired, false)
+  assert.equal(f.settings.syncServerToken, 'saved-token')
+})
+
+test('a sync saves no baselines once another window signed out', async () => {
+  // Another window signs out once this sync started, but its settings have not reached this window yet.
+  let reads = 0
+  const f = fixture({}, {
+    encrypted: true,
+    settingsReader: settings => Object.entries({ ...settings, syncServerToken: reads++ === 0 ? settings.syncServerToken : '' })
       .map(([_id, value]) => ({ _id, value })),
   })
   assert.equal(await f.actions.syncWithSyncServer(f.context), null)
@@ -2823,7 +2850,11 @@ test('a rejected earlier session does not sign out the one another window signed
   // The sync reports the token the server rejected.
   await assert.rejects(f.actions.syncWithSyncServer(f.context), /session expired/)
   assert.deepEqual(f.dispatched.filter(([action]) => action === 'expireSyncServerSession'), [['expireSyncServerSession', 'saved-token']])
+  assert.equal(f.settings.syncServerToken, '')
 
+  // Signed in again
+  f.settings.syncServerToken = 'saved-token'
+  f.context.state.syncServerSessionExpired = false
   // Another window's sign-in is saved, but its settings have not reached this window yet.
   savedToken = 'other-window-token'
   await f.actions.expireSyncServerSession(f.context, 'saved-token')

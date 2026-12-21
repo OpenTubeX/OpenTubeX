@@ -670,8 +670,14 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       throw error
     }
     await whenSyncServerSnapshotLoaded()
-    // The sync another window just finished saved its baselines.
-    await catchUpSyncServerSnapshot()
+    // The sync another window just finished saved its baselines. A sign-in or
+    // disconnect there replaces them with the account, and its token may not
+    // have reached this window yet, so both are read while no window replaces them.
+    const sameAccount = await withLock(SYNC_ACCOUNT_LOCK, async () => {
+      await catchUpSyncServerSnapshot()
+      return await savedSyncServerToken() === rootState.settings.syncServerToken
+    }, { mode: 'shared' })
+    if (!sameAccount) return null
     // A profile switch that started meanwhile loads its data before this syncs it.
   } while (dataScopeLoading())
   // Read after waiting, so a sign-in or privacy-mode change made meanwhile applies.
@@ -1842,8 +1848,13 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       // Retrying cannot help once the token is rejected, and every scheduled
       // sync would keep failing with the same opaque message. Drop the token so
       // automatic sync stops and the UI asks for a sign-in.
-      await dispatch('expireSyncServerSession', networkClient.token)
-      throw new Error(SYNC_SERVER_SESSION_EXPIRED_MESSAGE, { cause: error })
+      if (await dispatch('expireSyncServerSession', networkClient.token)) {
+        throw new Error(SYNC_SERVER_SESSION_EXPIRED_MESSAGE, { cause: error })
+      }
+      // Another window signed in since, and this one follows its session.
+      commit('setSyncServerError', '')
+      commit('setSyncServerStatus', 'idle')
+      return null
     }
     // Automatic syncs retry a failed sync soon, which usually outlasts a short
     // busy spell of the server, so only a second failure in a row is notified.
@@ -2305,8 +2316,12 @@ const actions = {
           return false
         }
         if (isSessionExpiredError(error)) {
-          await dispatch('expireSyncServerSession', client.token)
-          throw new Error(SYNC_SERVER_SESSION_EXPIRED_MESSAGE, { cause: error })
+          if (await dispatch('expireSyncServerSession', client.token)) {
+            throw new Error(SYNC_SERVER_SESSION_EXPIRED_MESSAGE, { cause: error })
+          }
+          // Another window signed in since.
+          commit('setSyncServerStatus', 'idle')
+          return false
         }
         commit('setSyncServerError', error.message)
         commit('setSyncServerStatus', 'error')
@@ -2640,6 +2655,7 @@ const actions = {
    * @param {Function} context.commit
    * @param {Function} context.dispatch
    * @param {string} [rejectedToken] the token the server rejected, if a request with it did
+   * @returns {Promise<boolean>} whether it expired the saved session
    */
   async expireSyncServerSession({ commit, dispatch }, rejectedToken) {
     const expired = await replaceSyncAccount(async () => {
@@ -2649,11 +2665,12 @@ const actions = {
       await dispatch('replaceSyncServerToken', '')
       return true
     })
-    if (!expired) return
+    if (!expired) return false
     commit('setSyncServerProgress', null)
     commit('setSyncServerError', SYNC_SERVER_SESSION_EXPIRED_MESSAGE)
     commit('setSyncServerSessionExpired', true)
     commit('setSyncServerStatus', 'error')
+    return true
   },
 
   /**

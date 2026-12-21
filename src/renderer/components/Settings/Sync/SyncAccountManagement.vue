@@ -338,8 +338,8 @@ function systemLabel(deviceInfo) {
 async function handleRequestError(requestError, requestToken, target = error) {
   if (isSessionExpiredError(requestError)) {
     if (requestToken !== store.getters.getSyncServerToken) return
-    await store.dispatch('expireSyncServerSession', requestToken)
-    emit('current-revoked')
+    // Another window may have signed in since, and its session stays.
+    if (await store.dispatch('expireSyncServerSession', requestToken)) emit('current-revoked')
     return
   }
   target.value = requestError?.message || t('Settings.Sync Settings.Account Management Failed')
