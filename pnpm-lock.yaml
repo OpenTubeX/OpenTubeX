@@ -240,8 +240,8 @@ importers:
         specifier: ^0.1.2
         version: 0.1.2(@capacitor/core@9.2.0)
       '@capawesome/capacitor-volume':
-        specifier: ^0.1.3
-        version: 0.1.3(@capacitor/core@9.2.0)
+        specifier: ^0.2.0
+        version: 0.2.0(@capacitor/core@9.2.0)
       '@floating-ui/dom':
         specifier: ^1.8.0
         version: 1.8.0
@@ -713,10 +713,10 @@ packages:
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
-  '@capawesome/capacitor-volume@0.1.3':
-    resolution: {integrity: sha512-gS+NZkTp59kdte+c6vr1816mEwGdFrUAnq29ZVQrXoK8M7CMDg0i4r7Y5F2Bali0eWob3jQpWhzwEr6BDZTuYw==}
+  '@capawesome/capacitor-volume@0.2.0':
+    resolution: {integrity: sha512-HMJ+8hNz5AmRDqUJVn6IFESnm+SvSzUPxNhzSoJoQAVCEf2XAtNxR8kZqS6G38igD2zL3vmSKNrMkWxLTJlq/Q==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
   '@csstools/css-calc@3.4.4':
     resolution: {integrity: sha512-Jwo1Z8DUsZ8xVOLBdLMfhjJFvWD6pqaUTlBNQZ+qIB2i9g7yG8kd/UBJj2c9J9Twr+u87cjy9BjkmfvMbyOk3Q==}
@@ -4872,7 +4872,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 9.2.0
 
-  '@capawesome/capacitor-volume@0.1.3(@capacitor/core@9.2.0)':
+  '@capawesome/capacitor-volume@0.2.0(@capacitor/core@9.2.0)':
     dependencies:
       '@capacitor/core': 9.2.0
 
