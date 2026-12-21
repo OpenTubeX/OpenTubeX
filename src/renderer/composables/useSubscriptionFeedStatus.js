@@ -102,14 +102,15 @@ export function useSubscriptionFeedStatus({ feed, activeSubscriptionList, cacheE
 
     // The profile's last completed refresh, which is saved across restarts
     const completedRefresh = store.getters[sources.lastRefresh] ?? 0
-    if (!cacheForAllActiveProfileChannelsPresent.value || cacheEntries.value.length === 0) {
-      // A channel that failed to load has no cache entry, but the refresh
-      // still updated the others
-      return completedRefresh > 0 ? getRelativeTimeFromDate(completedRefresh, true, true, now.value) : ''
+    // A channel that failed to load has no cache entry, but a completed refresh
+    // still updated the others
+    if (completedRefresh === 0 && (!cacheForAllActiveProfileChannelsPresent.value || cacheEntries.value.length === 0)) {
+      return ''
     }
 
     // Closed-app refreshes skip unchanged channels, so their cache entries keep
-    // the previous fetch time while the completed refresh is newer.
+    // the previous fetch time while the completed refresh is newer. Retrying
+    // failed channels doesn't complete a refresh, but updates their entries.
     let latestTimestamp = completedRefresh
     cacheEntries.value.forEach((cacheEntry) => {
       const timestamp = cacheEntry.timestamp.getTime()
