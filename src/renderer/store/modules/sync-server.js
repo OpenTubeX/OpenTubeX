@@ -2605,9 +2605,9 @@ const actions = {
           // never leaves them with another account. The URL must be committed
           // before the token enables the initial sync.
           if (!resumes) {
-            await updateWhileEnabled('updateSyncServerSnapshot', '{}')
-            // Nothing is left to resume, also if a later write fails.
+            // Nothing may be resumed once the reset starts, also if it stops halfway.
             commit('setSyncServerSessionExpired', false)
+            await updateWhileEnabled('updateSyncServerSnapshot', '{}')
             await updateWhileEnabled('updateSyncServerLastSyncAt', 0)
           }
           if (!keepsAccount) {
