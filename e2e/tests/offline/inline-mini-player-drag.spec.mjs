@@ -587,6 +587,36 @@ test('bottom bar can close a video retained after leaving Watch', async ({ app, 
   }
 })
 
+test('minimizing from a scrolled Watch page onto a short page shows the bottom navigation', async ({ app, page }) => {
+  const player = await openMobilePlayer(app, page)
+  const nav = page.locator('.app > .sideNav')
+  // Watch has to be long enough to hide the navigation by scrolling down.
+  await page.evaluate(() => { document.querySelector('.app > .flexBox').style.minHeight = '3000px' })
+  await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }))
+  await expect(nav).toHaveClass(/scrollHidden/)
+  await page.evaluate(() => { document.querySelector('.app > .flexBox').style.minHeight = '' })
+  const bounds = await player.boundingBox()
+  expect(bounds).not.toBeNull()
+  const start = { x: bounds.x + bounds.width / 2, y: bounds.y + 16 }
+  const cdp = await page.context().newCDPSession(page)
+  try {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
+    for (const distance of [20, 40, 60, 80, 100]) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + distance }] })
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)))
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect(player).toHaveClass(/scrollMiniPlayer/)
+    await expect(page).not.toHaveURL(/#\/watch\//)
+    // The empty Subscriptions page cannot scroll, so scrolling up could never
+    // bring the navigation back.
+    await expect.poll(() => page.evaluate(() => document.scrollingElement.scrollHeight - document.scrollingElement.clientHeight)).toBeLessThanOrEqual(8)
+    await expect(nav).not.toHaveClass(/scrollHidden/)
+  } finally {
+    await cdp.detach()
+  }
+})
+
 test('bottom bar disappears when its video is hidden on another tab', async ({ app, page }) => {
   const player = await openMobilePlayer(app, page)
   await player.locator('video').first().evaluate(element => element.play())

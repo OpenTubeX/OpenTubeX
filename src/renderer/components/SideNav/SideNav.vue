@@ -711,8 +711,10 @@ watch(mobileNavigationMinimizePreview, tabId => {
   if (tabId === null) {
     // History restoration and the settled bar's scroll anchoring are not user
     // scrolls. Resume after the new layout, at its actual viewport offset.
+    // A page that lands at its top, such as one too short to scroll, could
+    // never reveal a bar that stays hidden.
     scrollResumeFrame = requestAnimationFrame(() => {
-      navigationScroll.reset(readScrollPosition(), scrollHidden.value)
+      scrollHidden.value = navigationScroll.reset(readScrollPosition(), scrollHidden.value)
       scrollResumeFrame = null
     })
   }

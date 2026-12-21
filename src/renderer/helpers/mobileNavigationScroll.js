@@ -26,19 +26,24 @@ export function setLastScrollPosition(position) {
   return lastScrollY
 }
 
+// Near the top, the UI always shows: the page can't scroll up any further to reveal it.
+const TOP_THRESHOLD = 8
+
 // Accumulate small scroll steps without reacting to subpixel jitter or overscroll.
 export function createMobileNavigationScroll({ revealThreshold = 8 } = {}) {
   let anchor = 0
   let hidden = false
 
   return {
+    /** Restarts tracking at `position` and returns whether the UI stays hidden. */
     reset(position, preserveHidden = false) {
       anchor = Math.max(0, position)
-      hidden = preserveHidden
+      hidden = preserveHidden && anchor > TOP_THRESHOLD
+      return hidden
     },
     update(position, maximum) {
       const top = Math.max(0, Math.min(position, Math.max(0, maximum)))
-      if (top <= 8) {
+      if (top <= TOP_THRESHOLD) {
         hidden = false
         anchor = 0
       } else if (hidden) {
