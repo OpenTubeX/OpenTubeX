@@ -4,63 +4,20 @@
   user-select: none;
 }
 
-.searchRadio {
-  padding: 5px;
-}
-
-.radioFlexBox {
-  margin-block: 0;
-  margin-inline: auto;
-}
-
-.searchFilterCloseButtonContainer {
+.filterGroups {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+  padding-block: 4px 12px;
 }
 
-.titleContainer {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 0.5rem;
-  block-size: inherit;
-}
-
-.clearFilterButton {
-  border-radius: 50%;
-  border-style: none;
-  background-color: transparent;
-  color: var(--primary-text-color);
-  cursor: pointer;
-  font-size: 20px;
-  line-height: 1em;
-  padding: 10px;
-  transition: background 0.2s ease-out;
-
-  &:hover {
-    background-color: var(--side-nav-hover-color);
-    color: var(--side-nav-hover-text-color);
-    transition: background 0.2s ease-in;
-  }
-
-  &:active {
-    background-color: var(--tertiary-text-color);
-    color: var(--side-nav-active-text-color);
-    transition: background 0.2s ease-in;
-  }
-}
-
-.clearFilterIcon {
-  vertical-align: -0.25em;
-}
-
-@media only screen and (width <= 680px) {
-  .searchRadio {
-    border-inline-end: 0;
-    padding-block-start: 0;
-  }
-
-  .radioFlexBox {
-    flex-flow: column;
+/* Wide enough for the content types to fit on one row, while the longer
+   feature set wraps instead of stretching across a wide window. Phone layouts keep
+   the prompt's full width. */
+@media (width > 600px) and (height > 600px) {
+  :global(.promptCard.slim.searchFiltersCard:not(.autosize)) {
+    max-inline-size: min(70%, 720px);
+    margin-inline: auto;
+    inset-inline: 0;
   }
 }

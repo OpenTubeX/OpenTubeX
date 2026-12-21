@@ -1,0 +1,151 @@
+<template>
+  <!-- Categories have portrait box art, so they get portrait columns -->
+  <FtAutoGrid
+    :appear="appear"
+    :grid="categories || layout === 'grid'"
+    :youtube-style-shorts="categories"
+    :item-count="shownResults.length"
+    :item-keys="keys"
+  >
+    <FtBlockedItem
+      v-for="({ result, id, blocked }, index) in shownResults"
+      :key="keys[index]"
+      :blocked="blocked"
+      :reveal-key="id"
+    >
+      <FtLazyListFeedItem
+        v-if="result.kind === 'item'"
+        :item-key="keys[index]"
+        :first-screen="index < getFirstScreenItemCount()"
+        :data="result.item"
+        :layout="layout"
+        :avatar="channel && (!result.item.channelId || result.item.channelId === channel.id) ? channel.avatar ?? null : null"
+        :seen-actions="false"
+        :show-category="showCategories"
+      />
+      <FtListPlatformChannel
+        v-else-if="result.kind === 'channel'"
+        :channel="result.channel"
+        :layout="layout"
+      />
+      <FtListPlatformCategory
+        v-else-if="result.kind === 'category'"
+        :category="result.category"
+      />
+      <FtListPlatformPlaylist
+        v-else
+        :playlist="result.playlist"
+        :layout="layout"
+      />
+    </FtBlockedItem>
+  </FtAutoGrid>
+</template>
+
+<script setup>
+import { computed } from 'vue'
+
+import FtAutoGrid from '../FtAutoGrid/FtAutoGrid.vue'
+import FtBlockedItem from '../FtBlockedItem/FtBlockedItem.vue'
+import FtLazyListFeedItem from '../FtListFeedItem/FtLazyListFeedItem.vue'
+import FtListPlatformCategory from '../FtListPlatformCategory/FtListPlatformCategory.vue'
+import FtListPlatformChannel from '../FtListPlatformChannel/FtListPlatformChannel.vue'
+import FtListPlatformPlaylist from '../FtListPlatformPlaylist/FtListPlatformPlaylist.vue'
+
+import { useListType } from '../../composables/useListType'
+import { platformResultKey } from '../../../platforms/results'
+import { getPlatformChannelKey } from '../../../platforms/routes'
+import { getHiddenPlatformChannelName } from '../../helpers/hiddenPlatformChannels'
+import { useFeedFirstScreenItemCount } from '../FtListFeedItem/feedFirstScreen'
+import { containsForbiddenText } from '../../helpers/blockedItems'
+import store from '../../store/index'
+
+const props = defineProps({
+  /** Animate the items the list mounts with, for lists that remount per tab or page */
+  appear: {
+    type: Boolean,
+    default: false
+  },
+  /** @type {import('vue').PropType<import('../../../platforms/types').PlatformResult[]>} */
+  results: {
+    type: Array,
+    required: true
+  },
+  /**
+   * The channel whose page lists the items. Its avatar shows beside its own
+   * items, while reposts of other channels show theirs.
+   * @type {import('vue').PropType<import('../../../platforms/types').PlatformChannel | null>}
+   */
+  channel: {
+    type: Object,
+    default: null
+  },
+  /** Whether live streams show their category, which a category's own page leaves out */
+  showCategories: {
+    type: Boolean,
+    default: true
+  },
+  /** Like YouTube's lists, whether the forbidden text of the block list hides results. Playlists keep theirs. */
+  hideForbiddenTitles: {
+    type: Boolean,
+    default: true
+  }
+})
+
+// Full width is a single-column grid, so its items render as grid cards.
+const listType = useListType()
+const layout = computed(() => listType.value === 'list' ? 'list' : 'grid')
+const getFirstScreenItemCount = useFeedFirstScreenItemCount(() => layout.value)
+const categories = computed(() => props.results.length > 0 && props.results.every(result => result.kind === 'category'))
+
+/**
+ * The texts that a result's title or channel contains when the block list hides it
+ * @param {import('../../../platforms/types').PlatformResult} result
+ * @returns {(string | undefined)[]}
+ */
+function resultTexts(result) {
+  switch (result.kind) {
+    case 'item': return [result.item.title, result.item.author]
+    case 'playlist': return [result.playlist.title, result.playlist.author]
+    case 'channel': return [result.channel.name]
+    case 'category': return [result.category.name]
+    default: return []
+  }
+}
+
+/**
+ * The channels a result is or belongs to, like a live stream's collaborators
+ * @param {import('../../../platforms/types').PlatformResult} result
+ * @returns {{ platform: string, id: string }[]}
+ */
+function resultChannels(result) {
+  switch (result.kind) {
+    case 'item': return [
+      { platform: result.item.platform, id: result.item.channelId },
+      ...(result.item.collaborators ?? []).map(({ id }) => ({ platform: result.item.platform, id }))
+    ]
+    case 'playlist': return [{ platform: result.playlist.platform, id: result.playlist.channelId }]
+    case 'channel': return [result.channel]
+    default: return []
+  }
+}
+
+/** The results, without those the block lists hide, or with them blurred */
+const shownResults = computed(() => {
+  const forbiddenTitles = props.hideForbiddenTitles ? store.getters.getActiveForbiddenTitles : []
+  // Like on YouTube, a channel's own page still lists what it uploaded
+  const hiddenChannels = store.getters.getActiveChannelsHiddenNames
+  const ownChannel = props.channel ? getPlatformChannelKey(props.channel) : null
+  const blur = store.getters.getBlurBlockedItemsActive
+  return props.results.flatMap(result => {
+    const channels = hiddenChannels.size > 0 ? resultChannels(result) : []
+    // Also when it streamed with a hidden collaborator. Items there can leave out their channel.
+    const ownResult = ownChannel !== null && channels.length > 0 &&
+      (!channels[0].id || getPlatformChannelKey(channels[0]) === ownChannel)
+    const blocked = containsForbiddenText(resultTexts(result), forbiddenTitles) || (!ownResult &&
+      channels.some(channel => !!channel.id && hiddenChannels.has(getHiddenPlatformChannelName(channel))))
+    return blocked && !blur ? [] : [{ result, id: platformResultKey(result), blocked }]
+  })
+})
+// Lists that don't leave out the repeats of later pages can have items twice
+const keys = computed(() => shownResults.value.map(({ id }, index) => `${index}:${id}`))
+</script>

@@ -1,0 +1,238 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import {
+  cardDownloadId,
+  downloadQueueVideos,
+  findExternalMediaDownload,
+  isDownloadPlaybackSupported,
+  isExternalMediaDownload,
+  isRssEpisodeDownload,
+  localPlaybackDownloadIds,
+  playDownloadedFile,
+  refreshDownloadRecords
+} from '../../src/renderer/helpers/downloadPlayback.js'
+
+test('queues a downloaded video with its saved-file route and metadata', () => {
+  const [video] = downloadQueueVideos({
+    id: 42,
+    videoId: 'saved',
+    title: 'Saved video',
+    thumbnail: 'data:image/png;base64,thumbnail',
+    files: [{ videoId: 'saved', path: '/downloads/video.webm', author: 'Channel', authorId: 'channel' }],
+  })
+  assert.deepEqual(video, {
+    videoId: 'saved',
+    title: 'Saved video',
+    author: 'Channel',
+    authorId: 'channel',
+    thumbnail: 'data:image/png;base64,thumbnail',
+    route: { path: '/watch/saved', query: { downloadId: '42', downloadFilePath: '/downloads/video.webm' } },
+  })
+})
+
+test('queues available playlist files in order and keeps their playlist context', () => {
+  const videos = downloadQueueVideos({
+    id: 7,
+    playlistId: 'playlist',
+    title: 'Playlist title',
+    mode: 'audio',
+    files: [
+      { videoId: 'first', path: '/downloads/First.m4a', title: 'First track' },
+      { videoId: 'missing', path: '/downloads/Missing.m4a', available: false },
+      { videoId: 'second', path: '/downloads/Second track.m4a' },
+      { path: '/downloads/subtitles.vtt' },
+    ],
+  })
+  assert.deepEqual(videos.map(video => video.title), ['First track', 'Second track'])
+  assert.deepEqual(videos.map(video => video.route), [
+    { path: '/watch/first', query: { downloadId: '7', playlistId: 'playlist', downloadFilePath: '/downloads/First.m4a' } },
+    { path: '/watch/second', query: { downloadId: '7', playlistId: 'playlist', downloadFilePath: '/downloads/Second track.m4a' } },
+  ])
+  assert.deepEqual(downloadQueueVideos({ id: 8 }), [])
+  assert.deepEqual(downloadQueueVideos({ files: [{ videoId: 'missing', available: false }] }), [])
+})
+
+test('plays downloaded episodes on their media page under the episode address', async () => {
+  const episodeUrl = 'https://cdn.example.test/episode.mp3'
+  const download = {
+    id: 9,
+    status: 'completed',
+    mode: 'audio',
+    title: 'Episode title',
+    thumbnail: 'https://images.example.test/cover.jpg',
+    retryPayload: { externalUrl: episodeUrl, rssFeedUrl: 'https://podcast.example.test/feed.xml' },
+    // yt-dlp names the file and its ID after the media file
+    files: [{ videoId: 'episode', path: '/downloads/episode.mp3', title: 'episode', duration: 1800, available: true }],
+  }
+  assert.equal(isDownloadPlaybackSupported(download), true)
+  assert.equal(isExternalMediaDownload(download), true)
+  assert.equal(isRssEpisodeDownload(download), true)
+  assert.equal(isRssEpisodeDownload({ ...download, retryPayload: { externalUrl: episodeUrl } }), false)
+  // A YouTube address plays on the watch page like other YouTube downloads
+  assert.equal(isExternalMediaDownload({ ...download, retryPayload: { externalUrl: 'https://www.youtube.com/watch?v=abcdefghijk' } }), false)
+  // Extractor IDs of other sites never stand for YouTube videos
+  assert.equal(localPlaybackDownloadIds({ 9: { ...download, files: [{ ...download.files[0], videoId: 'abcdefghijk' }] } }).size, 0)
+
+  const route = { path: '/external-media', query: { url: episodeUrl, downloadId: '9', downloadFilePath: '/downloads/episode.mp3' } }
+  assert.deepEqual(downloadQueueVideos(download), [{
+    videoId: episodeUrl,
+    title: 'Episode title',
+    author: '',
+    authorId: '',
+    thumbnail: 'https://images.example.test/cover.jpg',
+    lengthSeconds: 1800,
+    route,
+  }])
+  // The media page streams files of a type it doesn't know instead, so they aren't queued
+  assert.deepEqual(downloadQueueVideos({ ...download, files: [{ ...download.files[0], path: '/downloads/episode.m4b' }] }), [])
+  const navigations = []
+  await playDownloadedFile(9, null, {
+    refreshDownloads: async () => [download],
+    navigate: route => navigations.push(route),
+    playNative: async () => { throw new Error('Desktop playback must use the media page') },
+    fileNotFound: () => { throw new Error('The file exists') },
+  })
+  assert.deepEqual(navigations, [{ ...route, state: { tabTitle: 'Episode title' } }])
+})
+
+test('finds the download that plays external media offline', () => {
+  const episodeUrl = 'https://cdn.example.test/episode.mp3'
+  const episode = (id, overrides = {}) => ({
+    id,
+    status: 'completed',
+    mode: 'audio',
+    retryPayload: { externalUrl: episodeUrl, rssFeedUrl: 'https://podcast.example.test/feed.xml' },
+    files: [{ videoId: 'episode', path: `/downloads/${id}.mp3`, available: true }],
+    ...overrides,
+  })
+  const downloads = {
+    1: episode(1),
+    2: episode(2),
+    3: episode(3, { files: [{ videoId: 'episode', path: '/downloads/3.mp3', available: false }] }),
+    4: episode(4, { status: 'downloading' }),
+    5: episode(5, { files: [{ videoId: 'episode', path: '/downloads/5.mkv-part', available: true }] }),
+    6: episode(6, { retryPayload: { externalUrl: 'https://video.example.test/watch/1' } }),
+    7: episode(7, { retryPayload: { ...episode(7).retryPayload, startTime: '', endTime: '0:30' } }),
+  }
+  // The newest download of the whole episode that can play, not of its first seconds
+  assert.equal(findExternalMediaDownload(downloads, episodeUrl)?.download.id, 2)
+  assert.equal(findExternalMediaDownload(downloads, episodeUrl, { downloadId: '7' })?.download.id, 7)
+  // A time the download ignored, as it isn't one, saved the whole episode
+  const ignoredTime = { 8: episode(8, { retryPayload: { ...episode(8).retryPayload, startTime: '5' } }) }
+  assert.equal(findExternalMediaDownload(ignoredTime, episodeUrl)?.download.id, 8)
+  // The route's download, also of media that isn't an RSS episode
+  assert.equal(findExternalMediaDownload(downloads, episodeUrl, { downloadId: '1', filePath: '/downloads/1.mp3' })?.download.id, 1)
+  assert.equal(findExternalMediaDownload(downloads, 'https://video.example.test/watch/1', { downloadId: '6' })?.download.id, 6)
+  assert.equal(findExternalMediaDownload(downloads, 'https://video.example.test/watch/1'), null)
+  // A download of other media or a missing file falls back to the episode's other downloads
+  assert.equal(findExternalMediaDownload(downloads, episodeUrl, { downloadId: '6' })?.download.id, 2)
+  assert.equal(findExternalMediaDownload(downloads, episodeUrl, { downloadId: '3' })?.download.id, 2)
+  assert.equal(findExternalMediaDownload({ 3: downloads[3], 4: downloads[4], 5: downloads[5] }, episodeUrl), null)
+  assert.equal(findExternalMediaDownload(downloads, 'file:///downloads/1.mp3'), null)
+})
+
+test('refreshes selected file availability and preserves its current playlist route', async () => {
+  const selected = { videoId: 'second', path: '/downloads/second.webm', available: true }
+  const download = {
+    id: 42,
+    status: 'completed',
+    mode: 'video',
+    playlistKey: 'current-playlist',
+    files: [
+      { videoId: 'first', path: '/downloads/first.webm', available: true },
+      { ...selected, isShort: false },
+    ]
+  }
+  const commits = []
+  const navigations = []
+  await playDownloadedFile(42, selected, {
+    refreshDownloads: () => refreshDownloadRecords({ ytDlpListDownloads: async () => [download] }, {
+      commit: (type, record) => commits.push([type, record.id]),
+    }),
+    navigate: route => navigations.push(route),
+    playNative: async () => { throw new Error('Desktop playback must use the watch route') },
+    fileNotFound: () => { throw new Error('The selected file exists') },
+  })
+  assert.deepEqual(commits, [['upsertYtDlpDownload', 42]])
+  assert.deepEqual(navigations, [{ path: '/watch/second', query: { downloadId: '42', playlistId: 'current-playlist', playlistType: 'user', downloadFilePath: '/downloads/second.webm', short: 'false' }, state: { tabTitle: 'second' } }])
+})
+
+test('rejects deleted or moved files without navigating to another file', async () => {
+  for (const files of [[], [{ videoId: 'saved', path: '/old.mp4', available: false }], [{ videoId: 'saved', path: '/new.mp4', available: true }]]) {
+    let missing = 0
+    await playDownloadedFile(42, { videoId: 'saved', path: '/old.mp4', available: true }, {
+      refreshDownloads: async () => [{ id: 42, status: 'completed', mode: 'video', files }],
+      navigate: () => { throw new Error('Missing files must not navigate') },
+      playNative: async () => { throw new Error('Missing files must not play') },
+      fileNotFound: () => { missing++ },
+    })
+    assert.equal(missing, 1)
+  }
+})
+
+test('iOS opens the selected external file through the native player and reports native failures', async t => {
+  const previous = process.env.IS_IOS
+  process.env.IS_IOS = 'true'
+  t.after(() => {
+    if (previous === undefined) delete process.env.IS_IOS
+    else process.env.IS_IOS = previous
+  })
+  const selected = { videoId: 'external', path: '/native.mp4', extension: 'mp4', available: true }
+  const nativeCalls = []
+  let missing = 0
+  for (const success of [true, false]) {
+    await playDownloadedFile(42, selected, {
+      refreshDownloads: async () => [{ id: 42, status: 'completed', mode: 'video', retryPayload: { externalUrl: 'https://vimeo.com/123' }, files: [selected] }],
+      playNative: async (id, path) => { nativeCalls.push([id, path]); return success },
+      navigate: () => { throw new Error('iOS must not open a YouTube watch route') },
+      fileNotFound: () => { missing++ },
+    })
+  }
+  assert.deepEqual(nativeCalls, [[42, '/native.mp4'], [42, '/native.mp4']])
+  assert.equal(missing, 1)
+})
+
+test('preserves the selected path when a download repeats a video ID', async () => {
+  const files = [
+    { videoId: 'dupevideo01', path: '/downloads/First.webm', available: true },
+    { videoId: 'dupevideo01', path: '/downloads/Later #2.webm', available: true },
+  ]
+  const download = { id: 43, status: 'completed', mode: 'video', files }
+  let route
+  await playDownloadedFile(43, files[1], {
+    refreshDownloads: async () => [download],
+    navigate: value => { route = value },
+    fileNotFound: () => assert.fail('The selected file exists'),
+  })
+  assert.equal(route.query.downloadFilePath, files[1].path)
+})
+
+test('maps each downloaded video to its newest playable download, preferring video files', () => {
+  const file = (videoId, extra = {}) => ({ videoId, path: `/downloads/${videoId}.webm`, ...extra })
+  assert.deepEqual([...localPlaybackDownloadIds({
+    1: { id: 1, status: 'completed', mode: 'video', files: [file('both'), file('older')] },
+    2: { id: 2, status: 'completed', mode: 'audio', files: [file('both'), file('audio')] },
+    3: { id: 3, status: 'completed', mode: 'video', files: [file('older')] },
+    4: { id: 4, status: 'completed', mode: 'video', files: [file('missing', { available: false }), { path: '/downloads/subtitles.vtt' }] },
+    5: { id: 5, status: 'downloading', mode: 'video', files: [file('active')] },
+    6: { id: 6, status: 'completed', mode: 'subtitles', files: [file('subtitles')] },
+    7: { id: 7, status: 'completed', mode: 'video', retryPayload: { externalUrl: 'https://vimeo.com/123' }, files: [file('external')] },
+    8: { id: 8, status: 'completed', mode: 'video', files: [file('avi', { path: '/downloads/avi.avi' }), file('upper', { path: '/downloads/upper.MKV' })] },
+    // A newer section of a video doesn't stand in for it, nor marks a video as downloaded
+    9: { id: 9, status: 'completed', mode: 'video', retryPayload: { startTime: '1:00' }, files: [file('older'), file('section')] },
+    // Starting at 00:00 without an end saves the whole video
+    10: { id: 10, status: 'completed', mode: 'video', retryPayload: { startTime: '00:00' }, files: [file('fromStart')] },
+  })].toSorted(), [['audio', 2], ['both', 1], ['fromStart', 10], ['older', 3], ['upper', 8]])
+})
+
+test('opens a card with its own download unless the inherited playlist download contains it', () => {
+  const downloads = {
+    1: { id: 1, files: [{ videoId: 'first', path: '/downloads/first.webm' }, { videoId: 'gone', path: '/downloads/gone.webm', available: false }] },
+  }
+  assert.equal(cardDownloadId(downloads, 'first', '1', 2), '1')
+  assert.equal(cardDownloadId(downloads, 'second', '1', 2), '2')
+  assert.equal(cardDownloadId(downloads, 'gone', '1', 2), '2')
+  assert.equal(cardDownloadId(downloads, 'second', '1', undefined), '1')
+  assert.equal(cardDownloadId(downloads, 'second', '', undefined), '')
+})

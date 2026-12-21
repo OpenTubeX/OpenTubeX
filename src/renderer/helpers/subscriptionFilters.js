@@ -1,0 +1,243 @@
+import store from '../store/index'
+import { toRaw } from 'vue'
+
+import { isOnAiSlopList } from './aiSlopList'
+import { isExternalMediaWatched } from './externalMediaHistory'
+import { isRssUpcomingPremiereCandidate } from './premiere'
+import {
+  getSubscriptionVideoSortTimestamp,
+  getUpcomingPremiereTimestamp,
+  updateUpcomingPremiereState
+} from './subscription-entries'
+
+/**
+ * @param {{
+ *  isRSS?: boolean,
+ *  isUpcoming?: boolean,
+ *  viewCount?: number | string | null,
+ * }} video
+ */
+export function isRssUpcomingPremiere(video) {
+  if (!video?.isRSS) {
+    return false
+  }
+
+  if (video.isUpcoming === true) {
+    return true
+  }
+
+  if (video.isUpcoming === false) {
+    return false
+  }
+
+  // Fallback for cached RSS entries before enrichment.
+  return isRssUpcomingPremiereCandidate(video.viewCount)
+}
+
+/**
+ * @param {object} video
+ * @param {number} [now]
+ */
+export function isUpcomingPremiere(video, now = Date.now()) {
+  const premiereTimestamp = getUpcomingPremiereTimestamp(video)
+
+  if (premiereTimestamp != null) {
+    return premiereTimestamp > now
+  }
+
+  return isRssUpcomingPremiere(video)
+}
+
+/**
+ * @param {object} video
+ * @param {{
+ *  hideLiveStreams?: boolean,
+ *  hideUpcomingPremieres?: boolean,
+ *  hideChannelsBasedOnText?: boolean,
+ *  hiddenChannelNames?: Set<string>,
+ *  hiddenVideoIds?: Set<string>,
+ *  aiSlopChannels?: Set<string>,
+ *  forbiddenTitles?: string[],
+ *  membersOnlyChannelIds?: Set<string> | null,
+ *  now?: number,
+ * }} preferences `now` lets a feed filter its entries with one clock reading
+ */
+export function isVideoHiddenByPreferences(video, {
+  hideLiveStreams = false,
+  hideUpcomingPremieres = false,
+  hideChannelsBasedOnText = true,
+  hiddenChannelNames = undefined,
+  hiddenVideoIds = undefined,
+  aiSlopChannels = undefined,
+  forbiddenTitles = undefined,
+  membersOnlyChannelIds = null,
+  now = undefined
+} = {}) {
+  if (hideLiveStreams && (video.liveNow || video.isUpcoming)) {
+    return true
+  }
+
+  if (
+    hideUpcomingPremieres &&
+    isUpcomingPremiere(video, now)
+  ) {
+    return true
+  }
+
+  if (hiddenVideoIds?.size > 0 && hiddenVideoIds.has(video.videoId)) {
+    return true
+  }
+
+  if (
+    hiddenChannelNames?.size > 0 && (
+      hiddenChannelNames.has(video.authorId) ||
+      hiddenChannelNames.has(video.author) ||
+      video.collaborators?.some(({ id }) => hiddenChannelNames.has(id))
+    )
+  ) {
+    return true
+  }
+
+  if (aiSlopChannels?.size > 0 && isOnAiSlopList(aiSlopChannels, video)) {
+    return true
+  }
+
+  if (
+    membersOnlyChannelIds != null &&
+    video.isMembersOnly === true &&
+    !membersOnlyChannelIds.has(video.authorId) &&
+    !membersOnlyChannelIds.has(video.collaborators?.[0]?.id)
+  ) {
+    return true
+  }
+
+  if (!forbiddenTitles?.length) return false
+
+  const lowerCaseTitle = video.title?.toLowerCase()
+  const lowerCaseAuthor = hideChannelsBasedOnText ? video.author?.toLowerCase() : undefined
+
+  for (let i = 0; i < forbiddenTitles.length; i++) {
+    const text = forbiddenTitles[i]
+    if (lowerCaseTitle?.includes(text) || (hideChannelsBasedOnText && lowerCaseAuthor?.includes(text))) {
+      return true
+    }
+  }
+  return false
+}
+
+/**
+ * Applies the filters of YouTube's subscription feeds to the items of followed
+ * channels of other platforms and of RSS feeds: hiding live and upcoming
+ * streams, forbidden text, watched items, and all but the newest items of each
+ * channel. Like YouTube's, these feeds ignore the hidden channels.
+ * @template {{ title?: string, author?: string, url: string, isLive?: boolean, isUpcoming?: boolean }} T
+ * @param {T[]} items newest first, so the newest items of each channel stay
+ * @param {Record<string, any>} getters the store getters
+ * @param {(item: T) => string} channelKey identifies the channel of an item
+ * @returns {T[]}
+ */
+export function filterFollowedFeedItems(items, getters, channelKey) {
+  const hideLiveStreams = getters.getHideLiveStreams === true
+  const forbiddenTitles = getters.getForbiddenTitlesToRemove
+  const hideWatched = getters.getHideWatchedSubs === true
+  const limit = getters.getOnlyShowLatestFromChannel ? getters.getOnlyShowLatestFromChannelNumber : null
+  if (!hideLiveStreams && forbiddenTitles.length === 0 && !hideWatched && limit === null) return items
+
+  if (hideWatched) getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
+  const historyCache = hideWatched ? toRaw(getters.getHistoryCacheById) : null
+  const preferences = { forbiddenTitles }
+  /** @type {Map<string, number>} */
+  const counts = new Map()
+  return items.filter(item => {
+    if (hideLiveStreams && (item.isLive || item.isUpcoming)) return false
+    if (forbiddenTitles.length > 0 && isVideoHiddenByPreferences(item, preferences)) return false
+    // Every broadcast of a channel shares its address, so live streams are never watched
+    if (hideWatched && !item.isLive && isExternalMediaWatched(item.url, historyCache)) return false
+    if (limit !== null) {
+      const key = channelKey(item)
+      const count = counts.get(key) ?? 0
+      if (count >= limit) return false
+      counts.set(key, count + 1)
+    }
+    return true
+  })
+}
+
+/**
+ * The channels the active profile subscribes to, to leave their videos out of
+ * recommendations. Some YouTube tiles name the channel without its ID, so the
+ * names match those too.
+ * @param {object} getters the store getters
+ * @returns {{ ids: Set<string>, names: Set<string> }}
+ */
+export function getSubscribedChannelMatcher(getters) {
+  const subscriptions = getters.getActiveProfile?.subscriptions ?? []
+  return {
+    ids: getters.getActiveSubscribedChannelIdSet,
+    names: new Set(subscriptions.map(channel => channel?.name).filter(Boolean)),
+  }
+}
+
+/**
+ * Whether a recommended video comes from, or was made together with, a subscribed channel.
+ * @param {{ authorId?: string, author?: string, collaborators?: { id: string }[] }} video
+ * @param {{ ids: Set<string>, names: Set<string> }} subscribed from `getSubscribedChannelMatcher`
+ */
+export function isFromSubscribedChannel(video, { ids, names }) {
+  if (video.authorId ? ids.has(video.authorId) : video.author != null && names.has(video.author)) {
+    return true
+  }
+  return video.collaborators?.some(({ id }) => ids.has(id)) === true
+}
+
+/**
+ * Filtering and sort based on user preferences
+ * @param {any[]} videos
+ */
+export function updateVideoListAfterProcessing(videos, now = Date.now()) {
+  const hideLiveStreams = store.getters.getHideLiveStreams
+  const hideUpcomingPremieres = store.getters.getHideUpcomingPremieres
+  const showScheduledLiveStreamsFirst = store.getters.getShowScheduledLiveStreamsFirst
+
+  const filtered = []
+  let hasCustomSortTimestamp = false
+  for (let i = 0; i < videos.length; i++) {
+    const raw = videos[i]
+    const video = (raw.premiereDate != null || raw.premiereTimestamp != null)
+      ? updateUpcomingPremiereState(raw, now)
+      : raw
+    if (hideLiveStreams && (video.liveNow || video.isUpcoming)) continue
+    if (hideUpcomingPremieres && isUpcomingPremiere(video, now)) continue
+    if (
+      !showScheduledLiveStreamsFirst &&
+      !hasCustomSortTimestamp &&
+      video.subscriptionFeedPublished != null &&
+      (video.isUpcoming === true || video.premiere === true || video.premiereDate != null || video.premiereTimestamp != null)
+    ) {
+      hasCustomSortTimestamp = true
+    }
+    filtered.push(video)
+  }
+
+  const len = filtered.length
+  if (len <= 1) return filtered
+
+  if (!hasCustomSortTimestamp) {
+    filtered.sort((a, b) => b.published - a.published)
+    return filtered
+  }
+
+  const timestamps = new Float64Array(len)
+  const indices = new Array(len)
+  for (let i = 0; i < len; i++) {
+    timestamps[i] = getSubscriptionVideoSortTimestamp(filtered[i], showScheduledLiveStreamsFirst, now)
+    indices[i] = i
+  }
+  indices.sort((a, b) => timestamps[b] - timestamps[a])
+
+  const sorted = new Array(len)
+  for (let i = 0; i < len; i++) {
+    sorted[i] = filtered[indices[i]]
+  }
+  return sorted
+}

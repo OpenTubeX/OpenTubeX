@@ -5,107 +5,257 @@
     @focusout="handleProfileDropdownFocusOut"
   >
     <div
+      ref="buttonList"
       class="buttonList"
+      :class="{ subscribed: isSubscribed }"
+      :style="{ anchorName: isProfileDropdownOpen ? profileDropdownAnchor : null }"
     >
       <FtButton
-        :label="subscribedText"
         :no-border="true"
+        :icon="['fas', isSubscribed ? 'check' : 'user-plus']"
         class="subscribeButton"
         :class="{
-          hasProfileDropdownToggle: isProfileDropdownEnabled,
-          dropdownOpened: isProfileDropdownOpen
+          hasProfileDropdownToggle: isOptionsToggleEnabled,
+          dropdownOpened: isProfileDropdownOpen,
+          justToggled: justToggled,
+          compact
         }"
-        background-color="var(--primary-color)"
-        text-color="var(--text-with-main-color)"
+        :aria-label="compact ? subscribedText : undefined"
+        :title="compact ? subscribedText : undefined"
+        theme="primary"
+        :variant="isSubscribed ? 'tonal' : 'filled'"
         @click="handleSubscription(activeProfile)"
-      />
+      >
+        <template #label>
+          <span class="subscribeLabel">{{ subscribedText }}</span>
+        </template>
+      </FtButton>
       <FtPrompt
         v-if="showUnsubscribePopupForProfile !== null"
-        :label="$t('Channels.Unsubscribe Prompt', { channelName: channelName })"
+        :label="$t('Channel.Unsubscribe')"
+        :extra-labels="[$t('Channels.Unsubscribe Prompt', { channelName: channelName })]"
         :option-names="[$t('Yes'), $t('No')]"
         :option-values="['yes', 'no']"
+        :option-icons="[['fas', 'check'], ['fas', 'xmark']]"
         :autosize="true"
         @click="handleUnsubscribeConfirmation"
       />
-      <FtButton
-        v-if="isProfileDropdownEnabled"
-        :no-border="true"
-        :title="isProfileDropdownOpen ? $t('Profile.Close Profile Dropdown') : $t('Profile.Open Profile Dropdown')"
-        class="profileDropdownToggle"
-        :class="{ dropdownOpened: isProfileDropdownOpen}"
-        background-color="var(--primary-color)"
-        text-color="var(--text-with-main-color)"
+      <button
+        v-if="isNotificationBellEnabled"
+        type="button"
+        :title="subscribeLabels.notifyAboutNewUploads"
+        :aria-label="subscribeLabels.notifyAboutNewUploads"
+        :aria-pressed="notificationsEnabled"
+        class="notificationBell"
+        @click="updateNotifications(!notificationsEnabled)"
+      >
+        <FtIcon :icon="['fas', notificationsEnabled ? 'bell' : 'bell-slash']" />
+      </button>
+      <button
+        v-if="isOptionsToggleEnabled"
+        type="button"
+        :title="optionsToggleTitle"
+        :aria-label="optionsToggleTitle"
+        class="profileDropdownToggle profileDropdownToggleButton"
+        :class="{ dropdownOpened: isProfileDropdownOpen, subscribedElsewhere: otherSubscribedProfiles.length > 0 }"
         :aria-expanded="isProfileDropdownOpen"
         @click="toggleProfileDropdown"
       >
-        <FontAwesomeIcon
-          :icon="isProfileDropdownOpen ? ['fas', 'angle-up'] : ['fas', 'angle-down']"
+        <FtProfileIcon
+          v-for="profile in otherSubscribedProfiles.slice(0, 2)"
+          :key="profile._id"
+          class="otherProfileIcon"
+          :profile="profile"
+          :fallback="profileInitials[profile._id]"
+          aria-hidden="true"
         />
-      </FtButton>
+      </button>
     </div>
-    <div
+    <!-- Phones show the options in a bottom sheet; elsewhere the sheet is only a wrapper. -->
+    <FtMobileSheet
       v-if="isProfileDropdownOpen"
-      tabindex="-1"
-      class="profileDropdown"
+      ref="profileSheetRef"
+      :enabled="profileSheet"
+      :open="profileSheetOpen"
+      :title="subscriptionOptionsTitle"
+      bottom
+      @close="profileSheetOpen = false"
+      @closed="finishProfileSheet"
     >
-      <ul
-        class="profileList"
+      <Teleport
+        :to="profileDropdownTarget"
+        :disabled="profileSheet"
       >
-        <li
-          v-for="(profile, index) in profileDisplayList"
-          :key="index"
-          class="profile"
-          :class="{
-            subscribed: isProfileSubscribed(profile)
-          }"
-          :aria-labelledby="id + '-' + index"
-          :aria-selected="isActiveProfile(profile)"
-          :aria-checked="isProfileSubscribed(profile)"
-          tabindex="0"
-          role="checkbox"
-          @click.stop.prevent="handleSubscription(profile)"
-          @keydown.space.stop.prevent="handleSubscription(profile)"
+        <Transition
+          name="profile-dropdown"
+          appear
+          :css="!profileSheet"
         >
           <div
-            class="colorOption"
-            :style="{ background: profile.bgColor, color: profile.textColor }"
+            ref="profileDropdown"
+            tabindex="-1"
+            class="profileDropdown"
+            :class="{
+              profileSheet,
+              profileDropdownAnchoredLeftEdge,
+              profileDropdownPositioned: isProfileDropdownPositioned,
+              profileDropdownOpensAbove: profileDropdownOpensAbove
+            }"
+            :style="profileSheet ? null : profileDropdownStyle"
+            @focusout="handleProfileDropdownFocusOut"
+            @keydown.esc.stop.prevent="closeProfileDropdown"
           >
             <div
-              class="initial"
-              dir="auto"
+              v-if="isSubscribed"
+              ref="preferencesScroller"
+              v-overlay-scrollbars
+              class="feedTypePreferences"
             >
-              {{ isProfileSubscribed(profile) ? $t('checkmark') : profileInitials[profile._id] }}
+              <div ref="preferencesContent">
+                <FtSubscriptionPreferences
+                  v-model:daily-video-limit-draft="dailyVideoLimitDraft"
+                  :feed-type-states="feedTypeStates"
+                  :notification-feed-type-states="isNotificationBellEnabled ? notificationFeedTypeStates : null"
+                  :notifications-off="!notificationsEnabled"
+                  :daily-video-limit="activeChannelSettings.dailyVideoLimit"
+                  :show-members-only="restrictedPlaybackConfigured ? activeChannelSettings.showMembersOnly : null"
+                  :track-removed-videos="removedVideoTrackingEnabled ? activeChannelSettings.trackRemovedVideos : null"
+                  @toggle-feed-type="(feedType, key) => updateFeedType(feedType, !isFeedTypeChecked(feedType, key), key)"
+                  @update-daily-video-limit="updateDailyVideoLimit"
+                  @update-show-members-only="updateShowMembersOnly"
+                  @update-track-removed-videos="value => persistChannelSettings({ trackRemovedVideos: value })"
+                />
+              </div>
+            </div>
+            <div
+              v-if="isProfileDropdownEnabled || isGroupListEnabled"
+              ref="profileDropdownScroller"
+              v-overlay-scrollbars
+              data-scrollbar-always-visible
+              class="profileDropdownScroller"
+            >
+              <div ref="profileListContent">
+                <div
+                  v-if="isProfileDropdownEnabled"
+                  role="group"
+                  class="preferenceSection"
+                  :aria-labelledby="`${id}-profiles`"
+                >
+                  <p
+                    :id="`${id}-profiles`"
+                    class="preferenceLabel"
+                  >
+                    <FtIcon
+                      :icon="['fas', 'circle-user']"
+                      aria-hidden="true"
+                    />
+                    {{ $t('Settings.Sync Settings.Profiles') }}
+                  </p>
+                  <div class="preferenceChips">
+                    <button
+                      v-for="profile in profileDisplayList"
+                      :key="profile._id"
+                      type="button"
+                      class="preferenceChip profileChip"
+                      role="checkbox"
+                      :aria-checked="isProfileSubscribed(profile)"
+                      :aria-current="isActiveProfile(profile) || null"
+                      @click="handleSubscription(profile)"
+                    >
+                      <FtIcon
+                        v-if="isProfileSubscribed(profile)"
+                        :icon="['fas', 'check']"
+                        aria-hidden="true"
+                      />
+                      <FtProfileIcon
+                        v-else
+                        class="profileChipIcon"
+                        :profile="profile"
+                        :fallback="profileInitials[profile._id]"
+                        aria-hidden="true"
+                      />
+                      <bdi>{{ translateProfileName(profile, $t) }}</bdi>
+                    </button>
+                  </div>
+                </div>
+                <div
+                  v-if="isGroupListEnabled && isSubscribed"
+                  role="group"
+                  class="preferenceSection"
+                  :aria-labelledby="`${id}-groups`"
+                >
+                  <p
+                    :id="`${id}-groups`"
+                    class="preferenceLabel"
+                  >
+                    <FtIcon
+                      :icon="['fas', 'layer-group']"
+                      aria-hidden="true"
+                    />
+                    {{ $t('Subscription Groups.Groups') }}
+                  </p>
+                  <FtSubscriptionGroupChips
+                    :channel-ids="[channelId]"
+                    @new-group="openGroupEditor"
+                  />
+                </div>
+              </div>
             </div>
           </div>
-          <p
-            :id="id + '-' + index"
-            class="profileName"
-            :title="profile.name"
-            dir="auto"
-          >
-            {{ profile.name }}
-          </p>
-        </li>
-      </ul>
-    </div>
+        </Transition>
+      </Teleport>
+    </FtMobileSheet>
+    <FtSubscriptionGroupEditor
+      v-if="groupEditorOpen"
+      :initial-channel-ids="[channelId]"
+      @close="groupEditorOpen = false"
+    />
   </div>
 </template>
 
 <script setup>
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { computed, ref, shallowRef, useId, useTemplateRef } from 'vue'
+import { FtIcon } from '@opentubex/icons'
+import { computed, effectScope, nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../FtButton/FtButton.vue'
+import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
+import FtProfileIcon from '../FtProfileIcon/FtProfileIcon.vue'
+import FtSubscriptionGroupChips from '../FtSubscriptionGroupChips/FtSubscriptionGroupChips.vue'
+import FtSubscriptionGroupEditor from '../FtSubscriptionGroupEditor/FtSubscriptionGroupEditor.vue'
+import FtSubscriptionPreferences from '../FtSubscriptionPreferences/FtSubscriptionPreferences.vue'
 
 import store from '../../store/index'
+import { sharedSubscribeButtonLabels } from '../../helpers/sharedLabels'
+import { supportsUploadNotifications } from '../../helpers/uploadNotifications'
 
-import { MAIN_PROFILE_ID } from '../../../constants'
 import { showToast } from '../../helpers/utils'
+import { useTabContext } from '../../tabs/TabContext'
+import {
+  isProfileSubscribed as isProfileSubscribedToChannel,
+  subscribeToChannel,
+  unsubscribeFromChannel
+} from '../../helpers/channel-subscriptions'
 import { getFirstCharacter } from '../../helpers/strings'
+import { translateProfileName } from '../../helpers/profileSwitching'
+import { placePopup, snapToDevicePixels, trackPopupPlacement } from '../../helpers/popupPlacement'
+import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
+import { PHONE_LAYOUT_QUERY } from '../../composables/usePhoneLayout'
+import { useScrollClamp } from '../../composables/useScrollClamp'
+import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
+import {
+  getSubscriptionFeedTypeOptions,
+  getUpdatedSubscriptionFeedTypes,
+  hasSubscriptionNotifications,
+  normalizeSubscriptionChannelSettings,
+  parseSubscriptionDailyVideoLimit
+} from '../../helpers/subscription-channels'
+import { isRendered } from '../../helpers/rendered'
+import { getViewportWidth } from '../../helpers/viewport'
 
 const { locale, t } = useI18n()
+const subscribeLabels = sharedSubscribeButtonLabels
 
 const props = defineProps({
   channelId: {
@@ -120,6 +270,10 @@ const props = defineProps({
     type: String,
     default: null
   },
+  channelHandle: {
+    type: String,
+    default: null
+  },
   hideProfileDropdownToggle: {
     type: Boolean,
     default: false
@@ -131,12 +285,18 @@ const props = defineProps({
   subscriptionCountText: {
     type: String,
     default: ''
+  },
+  // Shows only the icon; the label still names the button.
+  compact: {
+    type: Boolean,
+    default: false
   }
 })
 
 const emit = defineEmits(['subscribed'])
 
 const id = useId()
+const profileDropdownAnchor = `--subscription-${id}`
 
 /**
  * @typedef {object} Profile
@@ -148,26 +308,48 @@ const id = useId()
  * @property {string} subscriptions[].id
  * @property {string|undefined} subscriptions[].name
  * @property {string|undefined} subscriptions[].thumbnail
+ * @property {string|undefined} subscriptions[].handle
+ * @property {string[]|undefined} subscriptions[].feedTypes
+ * @property {number|null|undefined} subscriptions[].dailyVideoLimit
+ * @property {boolean|undefined} subscriptions[].showMembersOnly
+ * @property {boolean|undefined} subscriptions[].showRefreshErrors
+ * @property {boolean|undefined} subscriptions[].trackRemovedVideos
  */
 
-/** @type {import('vue').ComputedRef<Profile[]>} */
+/**
+ * The profiles that share subscriptions with the active one. A separate
+ * profile keeps its subscriptions to itself.
+ * @type {import('vue').ComputedRef<Profile[]>}
+ */
 const profileList = computed(() => {
-  return store.getters.getProfileList
+  return store.getters.getDataScopeProfiles
 })
+
+/** The profile that every subscription of the other profiles in the list is also in */
+const rootProfileId = computed(() => store.getters.getSubscriptionRootProfile._id)
 
 /** @type {import('vue').ComputedRef<Profile>} */
 const activeProfile = computed(() => {
   return store.getters.getActiveProfile
 })
 
-const profileDisplayList = computed(() => [
-  profileList.value[0],
-  ...(activeProfile.value._id !== MAIN_PROFILE_ID ? [activeProfile.value] : []),
-  ...profileList.value.filter((profile, i) => i !== 0 && !isActiveProfile(profile) && !isProfileSubscribed(profile)),
-  ...profileList.value.filter((profile, i) => i !== 0 && !isActiveProfile(profile) && isProfileSubscribed(profile))
-])
+// Captured when the menu opens, so toggling a profile doesn't move its chip,
+// which would drop its focus and close the menu.
+/** @type {import('vue').ShallowRef<Set<string>>} */
+const subscribedProfileIdsAtOpen = shallowRef(new Set())
+
+const profileDisplayList = computed(() => {
+  if (!isProfileDropdownOpen.value) return []
+  return [
+    profileList.value[0],
+    ...(activeProfile.value._id !== rootProfileId.value ? [activeProfile.value] : []),
+    ...profileList.value.filter((profile, i) => i !== 0 && !isActiveProfile(profile) && subscribedProfileIdsAtOpen.value.has(profile._id)),
+    ...profileList.value.filter((profile, i) => i !== 0 && !isActiveProfile(profile) && !subscribedProfileIdsAtOpen.value.has(profile._id))
+  ]
+})
 
 const profileInitials = computed(() => {
+  if (!isProfileDropdownOpen.value && otherSubscribedProfiles.value.length === 0) return {}
   const locale_ = locale.value
 
   return profileList.value.reduce((accumulator, profile) => {
@@ -185,7 +367,7 @@ const hideChannelSubscriptions = computed(() => {
 })
 
 const subscribedText = computed(() => {
-  let subscribedValue = (isProfileSubscribed(activeProfile.value) ? t('Channel.Unsubscribe') : t('Channel.Subscribe'))
+  let subscribedValue = isSubscribed.value ? subscribeLabels.value.unsubscribe : subscribeLabels.value.subscribe
   if (props.subscriptionCountText !== '' && !hideChannelSubscriptions.value) {
     subscribedValue += ' ' + props.subscriptionCountText
   }
@@ -196,9 +378,300 @@ const isProfileDropdownEnabled = computed(() => {
   return !props.hideProfileDropdownToggle && profileList.value.length > 1
 })
 
+// Always listed, so that the first group can be created from here
+const isGroupListEnabled = computed(() => !props.hideProfileDropdownToggle)
+
+const groupEditorOpen = ref(false)
+
+function openGroupEditor() {
+  if (profileSheet.value) {
+    handOffProfileSheet(() => { groupEditorOpen.value = true })
+    return
+  }
+  closeProfileDropdown()
+  // After the toggle has focus again, so that closing the editor returns there
+  nextTick(() => { groupEditorOpen.value = true })
+}
+
+const isSubscriptionOptionsEnabled = computed(() => {
+  return !props.hideProfileDropdownToggle && isSubscribed.value
+})
+
+// Unsubscribed channels keep the toggle when there are other profiles, which
+// shows where the channel is subscribed and subscribes them without switching.
+const isOptionsToggleEnabled = computed(() => isSubscriptionOptionsEnabled.value || isProfileDropdownEnabled.value)
+
+/**
+ * The other profiles that have the channel while the active one doesn't.
+ * All Channels has every channel of the others, so it is only listed alone.
+ * The shared id sets are only built once a channel is followed elsewhere.
+ * @type {import('vue').ComputedRef<Profile[]>}
+ */
+const otherSubscribedProfiles = computed(() => {
+  if (!isProfileDropdownEnabled.value || isSubscribed.value ||
+    !store.getters.getSubscribedChannelIdSet.has(props.channelId)) return []
+
+  const channelIdSets = store.getters.getDataScopeSubscribedChannelIdSets
+  const profiles = profileList.value.filter(profile => (
+    profile._id !== rootProfileId.value && !isActiveProfile(profile) &&
+    channelIdSets.get(profile._id)?.has(props.channelId)
+  ))
+  return profiles.length > 0 ? profiles : [profileList.value[0]]
+})
+
+const optionsToggleTitle = computed(() => {
+  if (otherSubscribedProfiles.value.length === 0) return subscriptionOptionsTitle.value
+
+  const profiles = new Intl.ListFormat(locale.value, { style: 'long', type: 'conjunction' })
+    .format(otherSubscribedProfiles.value.map(profile => translateProfileName(profile, t)))
+  return t('Channel.Subscription settings subscribed elsewhere', { profiles })
+})
+
+const isNotificationBellEnabled = computed(() => (
+  supportsUploadNotifications && store.getters.getNotificationMode !== 'off' && isSubscriptionOptionsEnabled.value
+))
+
 const isProfileDropdownOpen = ref(false)
+// Content outside a fullscreen element is not rendered, so the dropdown must
+// open inside the fullscreen player when the button is part of its overlay.
+const profileDropdownTarget = shallowRef(document.body)
+const buttonList = useTemplateRef('buttonList')
+const profileDropdown = useTemplateRef('profileDropdown')
+// Whether the open options use the phone bottom sheet instead of the dropdown
+const profileSheet = ref(false)
+const profileSheetOpen = ref(false)
+const preferencesScroller = useTemplateRef('preferencesScroller')
+const preferencesContent = useTemplateRef('preferencesContent')
+const profileDropdownScroller = useTemplateRef('profileDropdownScroller')
+const profileListContent = useTemplateRef('profileListContent')
+const profileDropdownStyle = ref({ left: '8px', top: '8px' })
+const profileDropdownAnchoredLeftEdge = ref(false)
+const isProfileDropdownPositioned = ref(false)
+const profileDropdownOpensAbove = ref(false)
+/** @type {import('vue').EffectScope | null} */
+let dropdownTrackingScope = null
+
+function ensureDropdownTracking() {
+  if (dropdownTrackingScope !== null) return
+  dropdownTrackingScope = effectScope()
+  dropdownTrackingScope.run(() => {
+    useAnchoredViewportBounds(buttonList, profileDropdown, computed(() => isProfileDropdownOpen.value && !profileSheet.value))
+    // Both sections shrink in short windows; hiding or removing rows shortens them.
+    useScrollClamp(preferencesScroller, preferencesContent)
+    useScrollClamp(profileDropdownScroller, profileListContent)
+  })
+}
 /** @type {import('vue').ShallowRef<Profile | null>} */
 const showUnsubscribePopupForProfile = shallowRef(null)
+const profileSheetRef = useTemplateRef('profileSheetRef')
+/** What had focus when the sheet opened, which it would return focus to */
+let profileSheetTrigger = null
+
+function finishProfileSheet() {
+  isProfileDropdownOpen.value = false
+}
+
+/**
+ * Closes the modal sheet, which would cover the dialog, without waiting for
+ * its exit animation, and opens the dialog.
+ * @param {() => void} openDialog
+ */
+function handOffProfileSheet(openDialog) {
+  profileSheetOpen.value = false
+  const open = () => {
+    // So that closing the dialog returns focus there, like closing the sheet
+    if (profileSheetTrigger?.isConnected) profileSheetTrigger.focus({ preventScroll: true })
+    profileSheetTrigger = null
+    openDialog()
+  }
+  if (profileSheetRef.value) {
+    profileSheetRef.value.handoff(open)
+  } else {
+    open()
+    finishProfileSheet()
+  }
+}
+
+let profileListObservationGeneration = 0
+let stopTrackingProfileDropdownPlacement = null
+let profileDropdownPlacementRequest = 0
+
+watch(isProfileDropdownOpen, async (open) => {
+  const generation = ++profileListObservationGeneration
+  removeProfileDropdownPositionTracking()
+  if (!open) return
+
+  ensureDropdownTracking()
+  await nextTick()
+  if (generation !== profileListObservationGeneration ||
+    !isProfileDropdownOpen.value || profileDropdown.value === null) return
+
+  if (!profileSheet.value) await trackProfileDropdownPosition(generation)
+})
+
+/** @param {number} generation */
+async function trackProfileDropdownPosition(generation) {
+  await positionProfileDropdown()
+  await nextTick()
+  if (generation !== profileListObservationGeneration ||
+    !isProfileDropdownOpen.value || profileDropdown.value === null || buttonList.value === null) return
+
+  profileDropdown.value.focus({ preventScroll: true })
+  stopTrackingProfileDropdownPlacement = trackPopupPlacement(buttonList.value, profileDropdown.value, positionProfileDropdown)
+  document.addEventListener('fullscreenchange', closeProfileDropdownOnFullscreenChange)
+}
+
+// The store caches one id set per active profile, so the subscribed channels
+// page does not scan the subscriptions once per button.
+const isSubscribed = computed(() => store.getters.getActiveSubscribedChannelIdSet.has(props.channelId))
+const restrictedPlaybackConfigured = computed(() => (
+  hasConfiguredRestrictedPlaybackAuthentication(store.getters)
+))
+// Removed videos are tracked on desktop, with the metadata history.
+const removedVideoTrackingEnabled = computed(() => (
+  !!process.env.IS_ELECTRON && store.getters.getTrackRemovedVideos && store.getters.getEnableVideoMetadataCache
+))
+
+const feedTypes = computed(() => getSubscriptionFeedTypeOptions(t))
+
+const storedChannelSettings = computed(() => {
+  const subscription = store.getters.getSubscribedChannelsById.get(props.channelId)
+  return normalizeSubscriptionChannelSettings(subscription)
+})
+
+/** @type {import('vue').Ref<{feedTypes: string[], notificationFeedTypes: string[], dailyVideoLimit: number|null|undefined, showMembersOnly: boolean, showRefreshErrors: boolean, trackRemovedVideos: boolean} | null>} */
+const optimisticChannelSettings = ref(null)
+const activeChannelSettings = computed(() => (
+  optimisticChannelSettings.value ?? storedChannelSettings.value
+))
+const notificationsEnabled = computed(() => hasSubscriptionNotifications(activeChannelSettings.value))
+const feedTypeStates = computed(() => isProfileDropdownOpen.value
+  ? Object.fromEntries(feedTypes.value.map(({ id }) => [id, isFeedTypeChecked(id)]))
+  : {})
+// Outlives the popover, so reopening it keeps the last stepper count.
+const dailyVideoLimitDraft = ref()
+// The group stays while the bell is off, so its chips can turn notifications back on.
+const notificationFeedTypeStates = computed(() => isProfileDropdownOpen.value
+  ? Object.fromEntries(feedTypes.value.map(({ id }) => [id, isFeedTypeChecked(id, 'notificationFeedTypes')]))
+  : {})
+let channelSettingsUpdateSequence = 0
+let channelSettingsUpdateQueue = Promise.resolve()
+
+const subscriptionOptionsTitle = computed(() => subscribeLabels.value.subscriptionSettings)
+
+const justToggled = ref(false)
+let justToggledTimeoutId = null
+
+watch(isSubscribed, (subscribed) => {
+  clearTimeout(justToggledTimeoutId)
+  justToggled.value = true
+  justToggledTimeoutId = setTimeout(() => {
+    justToggled.value = false
+  }, 400)
+
+  if (subscribed) {
+    optimisticChannelSettings.value = null
+  } else if (!isOptionsToggleEnabled.value) {
+    isProfileDropdownOpen.value = false
+  }
+})
+
+// The dropdown renders outside the page, so it would stay open over the tab
+// switched to, whose page keeps the trigger without showing it. Closed
+// dropdowns don't follow the tab, as long lists have a button per row.
+const { isTabPresented } = useTabContext()
+watch(() => isProfileDropdownOpen.value && isTabPresented?.value === false, (hidden) => {
+  if (hidden) isProfileDropdownOpen.value = false
+})
+
+// Pending saves keep the profile they were made in, while this one shows its own settings.
+watch(rootProfileId, () => {
+  optimisticChannelSettings.value = null
+})
+
+onBeforeUnmount(() => {
+  clearTimeout(justToggledTimeoutId)
+  profileListObservationGeneration += 1
+  removeProfileDropdownPositionTracking()
+  dropdownTrackingScope?.stop()
+  dropdownTrackingScope = null
+})
+
+async function positionProfileDropdown() {
+  const dropdown = profileDropdown.value
+  const trigger = buttonList.value
+  if (dropdown === null || trigger === null) return
+
+  // A hidden trigger, such as the Shorts overlay after leaving full window,
+  // leaves nothing to anchor to.
+  if (!isRendered(trigger)) {
+    isProfileDropdownOpen.value = false
+    return
+  }
+
+  // Measure the height the popover wants, not the limit from a previous placement.
+  dropdown.style.maxBlockSize = ''
+  const request = ++profileDropdownPlacementRequest
+  const placement = await placePopup(trigger, dropdown, {
+    placement: 'bottom-end',
+    fitHeight: true,
+    anchor: profileDropdownAnchor
+  })
+  if (request !== profileDropdownPlacementRequest || !isProfileDropdownOpen.value) return
+
+  profileDropdownStyle.value = {
+    ...placement.style,
+    maxBlockSize: placement.maxHeight === null ? null : `${placement.maxHeight}px`
+  }
+  profileDropdownAnchoredLeftEdge.value = getComputedStyle(trigger).direction === 'rtl'
+  profileDropdownOpensAbove.value = placement.side === 'top'
+  isProfileDropdownPositioned.value = true
+}
+
+function prepareProfileDropdownPosition() {
+  const trigger = buttonList.value
+  if (trigger === null) return
+
+  const viewportMargin = 8
+  const dropdownWidth = Math.min(340, getViewportWidth() - 2 * viewportMargin)
+  const triggerRect = trigger.getBoundingClientRect()
+  const anchoredLeftEdge = getComputedStyle(trigger).direction === 'rtl'
+  const left = anchoredLeftEdge ? triggerRect.left : triggerRect.right - dropdownWidth
+
+  profileDropdownStyle.value = {
+    left: `${snapToDevicePixels(Math.max(viewportMargin, Math.min(left, getViewportWidth() - dropdownWidth - viewportMargin)))}px`,
+    top: `${snapToDevicePixels(Math.max(viewportMargin, triggerRect.bottom + 4))}px`
+  }
+  profileDropdownAnchoredLeftEdge.value = anchoredLeftEdge
+  profileDropdownOpensAbove.value = false
+  isProfileDropdownPositioned.value = false
+}
+
+// The dropdown's teleport target only matches the fullscreen state it opened in.
+function closeProfileDropdownOnFullscreenChange() {
+  isProfileDropdownOpen.value = false
+}
+
+function removeProfileDropdownPositionTracking() {
+  profileDropdownPlacementRequest++
+  document.removeEventListener('fullscreenchange', closeProfileDropdownOnFullscreenChange)
+  stopTrackingProfileDropdownPlacement?.()
+  stopTrackingProfileDropdownPlacement = null
+}
+
+/**
+ * @param {FocusEvent} event
+ */
+function handleProfileDropdownFocusOut(event) {
+  if (profileSheet.value) return
+  const nextTarget = event.relatedTarget
+  const focusStaysInControl = nextTarget instanceof Node && (
+    subscribeButton.value?.contains(nextTarget) ||
+    profileDropdown.value?.contains(nextTarget)
+  )
+
+  if (!focusStaysInControl) isProfileDropdownOpen.value = false
+}
 
 /**
  * @param {Profile} profile
@@ -210,51 +683,193 @@ function handleSubscription(profile) {
 
   if (isProfileSubscribed(profile)) {
     if (store.getters.getUnsubscriptionPopupStatus) {
-      showUnsubscribePopupForProfile.value = profile
+      if (isProfileDropdownOpen.value && profileSheet.value) {
+        handOffProfileSheet(() => { showUnsubscribePopupForProfile.value = profile })
+      } else {
+        showUnsubscribePopupForProfile.value = profile
+      }
     } else {
       handleUnsubscription(profile)
     }
   } else {
-    const profileIds = [profile._id]
-
-    if (profile._id !== MAIN_PROFILE_ID) {
-      const primaryProfile = profileList.value.find(prof => {
-        return prof._id === MAIN_PROFILE_ID
-      })
-
-      if (!isProfileSubscribed(primaryProfile)) {
-        profileIds.push(MAIN_PROFILE_ID)
-      }
-    }
-
-    store.dispatch('addChannelToProfiles', {
-      channel: {
-        id: props.channelId,
-        name: props.channelName,
-        thumbnail: props.channelThumbnail
-      },
-      profileIds
+    const opensDropdown = isProfileDropdownEnabled.value && props.openDropdownOnSubscribe && !isProfileDropdownOpen.value
+    subscribeToChannel(profile, {
+      id: props.channelId,
+      name: props.channelName,
+      thumbnail: props.channelThumbnail,
+      handle: props.channelHandle
+    }, t, {
+      settings: activeChannelSettings.value,
+      // The open dropdown already lists the groups
+      offerGroups: !opensDropdown && !isProfileDropdownOpen.value
     })
-
-    showToast(t('Channel.Added channel to your subscriptions'))
     emit('subscribed')
-  }
 
-  if (isProfileDropdownEnabled.value && props.openDropdownOnSubscribe && !isProfileDropdownOpen.value) {
-    toggleProfileDropdown()
+    if (opensDropdown) toggleProfileDropdown()
   }
 }
 
 const subscribeButton = useTemplateRef('subscribeButton')
 
-function handleProfileDropdownFocusOut() {
-  if (subscribeButton.value && !subscribeButton.value.matches(':focus-within')) {
-    isProfileDropdownOpen.value = false
+function toggleProfileDropdown() {
+  if (isProfileDropdownOpen.value) {
+    closeProfileDropdown()
+  } else {
+    subscribedProfileIdsAtOpen.value = new Set(profileList.value.filter(isProfileSubscribed).map(profile => profile._id))
+    profileSheet.value = window.matchMedia(PHONE_LAYOUT_QUERY).matches
+    profileSheetOpen.value = true
+    profileSheetTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    profileDropdownTarget.value = subscribeButton.value?.closest(':fullscreen') ?? document.body
+    prepareProfileDropdownPosition()
+    isProfileDropdownOpen.value = true
   }
 }
 
-function toggleProfileDropdown() {
-  isProfileDropdownOpen.value = !isProfileDropdownOpen.value
+function closeProfileDropdown() {
+  // The sheet closes with its animation and restores focus itself.
+  if (profileSheet.value) {
+    profileSheetOpen.value = false
+    return
+  }
+  isProfileDropdownOpen.value = false
+  nextTick(() => {
+    subscribeButton.value?.querySelector('.profileDropdownToggle')?.focus({ preventScroll: true })
+  })
+}
+
+/**
+ * Only fetched feed types can notify.
+ * @param {'videos' | 'shorts' | 'live' | 'posts'} feedType
+ * @param {'feedTypes' | 'notificationFeedTypes'} [key]
+ */
+function isFeedTypeChecked(feedType, key = 'feedTypes') {
+  const { feedTypes, notificationFeedTypes } = activeChannelSettings.value
+  return feedTypes.includes(feedType) &&
+    (key === 'feedTypes' || notificationFeedTypes.includes(feedType))
+}
+
+/**
+ * @param {'videos' | 'shorts' | 'live' | 'posts'} feedType
+ * @param {boolean} enabled
+ * @param {'feedTypes' | 'notificationFeedTypes'} [key]
+ */
+function updateFeedType(feedType, enabled, key = 'feedTypes') {
+  const patch = {
+    [key]: getUpdatedSubscriptionFeedTypes(
+      activeChannelSettings.value[key],
+      feedType,
+      enabled
+    )
+  }
+  persistChannelSettings(patch)
+}
+
+/**
+ * Turning notifications on starts with every feed type.
+ * @param {boolean} enabled
+ */
+async function updateNotifications(enabled) {
+  // Saves of different channels run independently, so only the latest click confirms.
+  const click = ++latestBellClick
+  const saved = await persistChannelSettings({
+    notificationFeedTypes: enabled ? feedTypes.value.map(feedType => feedType.id) : []
+  })
+  if (saved && click === latestBellClick) showNotificationsToast(enabled)
+}
+
+/**
+ * The bell only changes its icon, so confirm what it did and point out when
+ * the global setting keeps notifications from showing.
+ * @param {boolean} enabled
+ */
+function showNotificationsToast(enabled) {
+  notificationsToastController?.abort()
+  notificationsToastController = new AbortController()
+  const channelName = props.channelName
+
+  if (!enabled) {
+    showToast({
+      message: t('Channel.Upload Notifications Off', { channelName }),
+      icon: ['fas', 'bell-slash'],
+      abortSignal: notificationsToastController.signal
+    })
+  } else if (store.getters.getEnableUploadNotifications) {
+    showToast({
+      message: t('Channel.Upload Notifications On', { channelName }),
+      icon: ['fas', 'bell'],
+      abortSignal: notificationsToastController.signal
+    })
+  } else {
+    showToast({
+      message: t('Channel.Upload Notifications Disabled In Settings', { channelName }),
+      icon: ['fas', 'bell'],
+      time: 10000,
+      abortSignal: notificationsToastController.signal,
+      buttons: [{
+        label: t('Channel.Turn On Upload Notifications'),
+        icon: ['fas', 'bell'],
+        primary: true,
+        action: () => store.dispatch('updateEnableUploadNotifications', true)
+      }]
+    })
+  }
+}
+
+/**
+ * @param {string} value
+ */
+function updateDailyVideoLimit(value) {
+  persistChannelSettings({
+    dailyVideoLimit: parseSubscriptionDailyVideoLimit(value)
+  })
+}
+
+/**
+ * @param {boolean} value
+ */
+function updateShowMembersOnly(value) {
+  persistChannelSettings({ showMembersOnly: value })
+}
+
+/**
+ * @param {{feedTypes?: string[], notificationFeedTypes?: string[], dailyVideoLimit?: number|null|undefined, showMembersOnly?: boolean, trackRemovedVideos?: boolean}} patch
+ * @returns {Promise<boolean>} whether the settings were saved
+ */
+function persistChannelSettings(patch) {
+  const settings = {
+    ...activeChannelSettings.value,
+    ...patch
+  }
+  const updateSequence = ++channelSettingsUpdateSequence
+  optimisticChannelSettings.value = settings
+  if (!isSubscribed.value) return Promise.resolve(false)
+  // A profile switch before the queued save runs doesn't move it.
+  const profileId = rootProfileId.value
+
+  channelSettingsUpdateQueue = channelSettingsUpdateQueue.then(async () => {
+    let saved = false
+    try {
+      saved = await store.dispatch('updateChannelSettings', {
+        channelId: props.channelId,
+        settings: patch,
+        profileId
+      })
+    } catch (error) {
+      console.error(error)
+    } finally {
+      if (updateSequence === channelSettingsUpdateSequence) {
+        optimisticChannelSettings.value = null
+      }
+      if (!saved) {
+        showToast({
+          message: t('Channel.Failed to save subscription settings'),
+          icon: ['fas', 'circle-exclamation']
+        })
+      }
+    }
+    return saved
+  })
+  return channelSettingsUpdateQueue
 }
 
 /**
@@ -273,30 +888,7 @@ function handleUnsubscribeConfirmation(value) {
  * @param {Profile} profile
  */
 function handleUnsubscription(profile) {
-  const profileIds = [profile._id]
-
-  if (profile._id === MAIN_PROFILE_ID) {
-    // Check if a subscription exists in a different profile.
-    // Remove from there as well.
-
-    profileList.value.forEach((profileInList) => {
-      if (profileInList._id === MAIN_PROFILE_ID) {
-        return
-      }
-
-      if (isProfileSubscribed(profileInList)) {
-        profileIds.push(profileInList._id)
-      }
-    })
-  }
-
-  store.dispatch('removeChannelFromProfiles', { channelId: props.channelId, profileIds })
-
-  showToast(t('Channel.Channel has been removed from your subscriptions'))
-
-  if (profile._id === MAIN_PROFILE_ID && profileIds.length > 1) {
-    showToast(t('Channel.Removed subscription from {count} other channel(s)', { count: profileIds.length - 1 }))
-  }
+  unsubscribeFromChannel(profile, props.channelId, t)
 }
 
 /**
@@ -310,10 +902,16 @@ function isActiveProfile(profile) {
  * @param {Profile} profile
  */
 function isProfileSubscribed(profile) {
-  const channelId = props.channelId
-
-  return profile.subscriptions.some((channel) => channel.id === channelId)
+  return isProfileSubscribedToChannel(profile, props.channelId)
 }
 </script>
 
+<script>
+// Shared by every subscribe button so bell feedback follows the latest click on any channel.
+let latestBellClick = 0
+/** @type {AbortController | null} */
+let notificationsToastController = null
+</script>
+
+<style scoped src="../FtSubscriptionPreferences/preferenceChips.css" />
 <style scoped src="./FtSubscribeButton.css" />

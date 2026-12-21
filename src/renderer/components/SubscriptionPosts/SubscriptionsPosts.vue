@@ -1,57 +1,66 @@
 <template>
-  <p
-    v-if="useRssFeeds"
-    class="message"
-  >
-    {{
-      t('Subscriptions.Posts.RSS Message', {
+  <!-- One root takes the panel attributes that the page passes -->
+  <div>
+    <FtStatusMessage
+      v-if="useRssFeeds"
+      tone="neutral"
+      :icon="['fas', 'rss']"
+      :message="t('Subscriptions.Posts.RSS Message', {
         rssSetting: t('Settings.Subscription Settings.Fetch Feeds from RSS'),
         hideSetting: t('Settings.Distraction Free Settings.Hide Subscriptions Posts')
-      })
-    }}
-  </p>
-  <SubscriptionsTabUi
-    v-else
-    :is-loading="isLoading"
-    :video-list="postList"
-    :error-channels="errorChannels"
-    :attempted-fetch="attemptedFetch"
-    :is-community="true"
-    :initial-data-limit="20"
-    :last-refresh-timestamp="lastPostsRefreshTimestamp"
-    :title="t('Global.Posts')"
-    @refresh="loadPostsForSubscriptionsFromRemote"
-  />
+      })"
+    />
+    <FtStatusMessage
+      v-if="postsUnavailable"
+      tone="neutral"
+      :icon="['fas', 'server']"
+      :message="t('Yattee Server.Posts unavailable', { fallbackSetting: t('Settings.General Settings.Fallback to Non-Preferred Backend on Failure') })"
+    />
+    <SubscriptionsTabUi
+      ref="tabUi"
+      :is-loading="isLoading"
+      :video-list="postList"
+      :attempted-fetch="attemptedFetch"
+      refresh-tab="posts"
+      :is-community="true"
+      :initial-data-limit="20"
+      @refresh="loadPostsForSubscriptionsFromRemote"
+    />
+  </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import SubscriptionsTabUi from '../SubscriptionsTabUi/SubscriptionsTabUi.vue'
 
 import store from '../../store/index'
 
-import { copyToClipboard, getRelativeTimeFromDate, showToast } from '../../helpers/utils.js'
-import { getLocalChannelCommunity } from '../../helpers/api/local.js'
-import { invidiousGetCommunityPosts } from '../../helpers/api/invidious.js'
+import { useKeepAliveEffectScope } from '../../composables/useKeepAliveEffectScope'
+import { useSubscriptionChannelUpdates } from '../../composables/useSubscriptionChannelUpdates'
+import { useSubscriptionFeedStatus } from '../../composables/useSubscriptionFeedStatus'
+import { afterPageGestures } from '../../helpers/pageGestures'
+import { refreshSubscriptionFeedTogether } from '../../helpers/feedsRefreshedTogether'
+import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
 
 const { t } = useI18n()
+const tabUi = useTemplateRef('tabUi')
+useKeepAliveEffectScope()
 
 const isLoading = ref(true)
-const postList = shallowRef([])
-const errorChannels = ref([])
+const allPosts = shallowRef([])
+const postList = computed(() => {
+  const forbiddenTitles = store.getters.getForbiddenTitlesToRemove
+  return allPosts.value.filter(post => !forbiddenTitles.some(text => post.author.toLowerCase().includes(text)))
+})
 const attemptedFetch = ref(false)
 /** @type {import('vue').Ref<number | null>} */
 const lastRemoteRefreshSuccessTimestamp = ref(null)
 
 let alreadyLoadedRemotely = false
-
-/** @type {import('vue').ComputedRef<'local' | 'invidious'>} */
-const backendPreference = computed(() => store.getters.getBackendPreference)
-
-/** @type {import('vue').ComputedRef<'local' | 'invidious'>} */
-const backendFallback = computed(() => store.getters.getBackendFallback)
+let remoteRefreshRunning = false
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const subscriptionCacheReady = computed(() => store.getters.getSubscriptionCacheReady)
@@ -62,10 +71,16 @@ const fetchSubscriptionsAutomatically = computed(() => store.getters.getFetchSub
 /** @type {import('vue').ComputedRef<boolean>} */
 const useRssFeeds = computed(() => store.getters.getUseRssFeeds)
 
-const activeSubscriptionList = computed(() => store.getters.getActiveProfile.subscriptions)
+// Yattee servers have no posts, only the local API fallback can load them
+const postsUnavailable = computed(() => store.getters.getBackendPreference === 'yattee' &&
+  !(process.env.SUPPORTS_LOCAL_API && store.getters.getBackendFallback))
+
+const activeSubscriptionList = computed(() => (
+  getSubscriptionsForFeed(store.getters.getActiveFeedSubscriptions, 'posts')
+))
 
 const cacheEntriesForAllActiveProfileChannels = computed(() => {
-  const postsCache = store.getters.getPostsCache
+  const postsCache = store.state.subscriptionCache.postsCache
   const entries = []
 
   activeSubscriptionList.value.forEach((channel) => {
@@ -79,55 +94,61 @@ const cacheEntriesForAllActiveProfileChannels = computed(() => {
   return entries
 })
 
-const postCacheForAllActiveProfileChannelsPresent = computed(() => {
-  if (
-    cacheEntriesForAllActiveProfileChannels.value.length === 0 ||
-    cacheEntriesForAllActiveProfileChannels.value.length < activeSubscriptionList.value.length
-  ) {
-    return false
-  }
-
-  return cacheEntriesForAllActiveProfileChannels.value.every((cacheEntry) => {
-    return cacheEntry.posts != null
-  })
+const {
+  cacheForAllActiveProfileChannelsPresent: postCacheForAllActiveProfileChannelsPresent,
+  lastRefreshTimestamp,
+  nextAutoRefreshTimestamp
+} = useSubscriptionFeedStatus({
+  feed: 'posts',
+  activeSubscriptionList,
+  cacheEntries: cacheEntriesForAllActiveProfileChannels,
+  lastRemoteRefreshSuccessTimestamp
 })
 
-const lastPostsRefreshTimestamp = computed(() => {
-  // Cache is not ready when data is just loaded from remote
-  if (lastRemoteRefreshSuccessTimestamp.value) {
-    return getRelativeTimeFromDate(lastRemoteRefreshSuccessTimestamp.value, true)
-  }
-
-  if (
-    !postCacheForAllActiveProfileChannelsPresent.value ||
-    cacheEntriesForAllActiveProfileChannels.value.length === 0
-  ) {
-    return ''
-  }
-
-  let minTimestamp = null
-  cacheEntriesForAllActiveProfileChannels.value.forEach((cacheEntry) => {
-    if (!minTimestamp || cacheEntry.timestamp.getTime() < minTimestamp.getTime()) {
-      minTimestamp = cacheEntry.timestamp
-    }
-  })
-
-  return getRelativeTimeFromDate(minTimestamp.getTime(), true)
+const refreshTitle = computed(() => {
+  return t('Global.Posts')
 })
 
-watch(activeSubscriptionList, () => {
+const hasNewContent = computed(() => tabUi.value?.hasNewContent === true)
+
+// Watching the channel ids instead of deep watching the subscription list,
+// avoids traversing every channel object on unrelated changes
+// and firing on channel name/thumbnail updates
+watch(() => activeSubscriptionList.value.map((channel) => channel.id).join(','), () => {
   lastRemoteRefreshSuccessTimestamp.value = null
   isLoading.value = true
   loadPostsFromCacheSometimes()
-}, { deep: true })
+})
+
+watch(
+  () => store.getters.getSubscriptionPostsLastRefreshTimestamp,
+  () => {
+    // A refresh that ends during a tab swipe must not stall it
+    afterPageGestures(() => {
+      if (subscriptionCacheReady.value) {
+        loadPostsFromCacheForAllActiveProfileChannels()
+      }
+    })
+  }
+)
 
 if (!subscriptionCacheReady.value) {
   watch(subscriptionCacheReady, () => {
     if (!alreadyLoadedRemotely) {
       loadPostsFromCacheSometimes()
+    } else if (!remoteRefreshRunning) {
+      // The automatic refresh ended before the cache loaded, for example
+      // when the startup load failed and was retried
+      loadPostsFromCacheForAllActiveProfileChannels()
     }
   })
 }
+
+// Startup shows a trimmed cache first. Show the whole cache once it replaces that.
+watch(() => store.getters.getSubscriptionCachePartial, (partial, wasPartial) => {
+  if (partial || !wasPartial || remoteRefreshRunning || !subscriptionCacheReady.value) return
+  loadPostsFromCacheForAllActiveProfileChannels()
+})
 
 if (!useRssFeeds.value) {
   onMounted(() => {
@@ -146,7 +167,7 @@ function loadPostsFromRemoteFirstPerWindowSometimes() {
   }
 
   alreadyLoadedRemotely = true
-  loadPostsForSubscriptionsFromRemote()
+  loadPostsForSubscriptionsFromRemote(true)
   store.commit('setSubscriptionForPostsFirstAutoFetchRun')
 }
 
@@ -156,172 +177,83 @@ function loadPostsFromCacheSometimes() {
 
   // This method is called on view visible
   if (postCacheForAllActiveProfileChannelsPresent.value) {
+    attemptedFetch.value = true
     loadPostsFromCacheForAllActiveProfileChannels()
     return
   }
 
   if (fetchSubscriptionsAutomatically.value) {
     // `isLoading.value = false` is called inside `loadPostsForSubscriptionsFromRemote` when needed
-    loadPostsForSubscriptionsFromRemote()
+    loadPostsForSubscriptionsFromRemote(true)
     return
   }
 
-  // Auto fetch disabled, not enough cache for profile = show nothing
-  postList.value = []
+  // Auto fetch disabled, show the cache that is available for the profile
   attemptedFetch.value = false
-  isLoading.value = false
+  loadPostsFromCacheForAllActiveProfileChannels()
 }
 
-/** @type {import('vue').ComputedRef<string[]>} */
-const forbiddenTitles = computed(() => {
-  return JSON.parse(store.getters.getForbiddenTitles.toLowerCase())
-})
-
 function loadPostsFromCacheForAllActiveProfileChannels() {
-  const postList_ = cacheEntriesForAllActiveProfileChannels.value.flatMap((cacheEntry) => {
-    return cacheEntry.posts
-  })
+  const postList_ = cacheEntriesForAllActiveProfileChannels.value
+    .flatMap(cacheEntry => toRaw(cacheEntry.posts ?? []))
 
   postList_.sort((a, b) => {
     return b.publishedTime - a.publishedTime
   })
 
-  postList.value = postList_.filter(post => !forbiddenTitles.value.some(text => post.author.toLowerCase().includes(text)))
+  allPosts.value = postList_
   isLoading.value = false
 }
 
-async function loadPostsForSubscriptionsFromRemote() {
-  if (activeSubscriptionList.value.length === 0) {
-    isLoading.value = false
-    postList.value = []
-    return
+// Show the channels that have been fetched so far, instead of waiting for the
+// whole refresh to finish
+useSubscriptionChannelUpdates('posts', () => {
+  if (subscriptionCacheReady.value) {
+    loadPostsFromCacheForAllActiveProfileChannels()
   }
+})
 
-  const channelsToLoadFromRemote = activeSubscriptionList.value
-  let channelCount = 0
+/**
+ * @param {boolean} [automatic] Leaves out channels fetched moments ago
+ */
+async function loadPostsForSubscriptionsFromRemote(automatic = false) {
+  remoteRefreshRunning = true
   isLoading.value = true
-
-  store.commit('setShowProgressBar', true)
-  store.commit('setProgressBarPercentage', 0)
   attemptedFetch.value = true
 
-  errorChannels.value = []
-  const subscriptionUpdates = []
-  const postListFromRemote = []
-
-  const processChannel = async (channel) => {
-    let posts
-    if (!process.env.SUPPORTS_LOCAL_API || backendPreference.value === 'invidious') {
-      posts = await getChannelPostsInvidious(channel)
-    } else {
-      posts = await getChannelPostsLocal(channel)
-    }
-
-    channelCount++
-    const percentageComplete = (channelCount / channelsToLoadFromRemote.length) * 100
-    store.commit('setProgressBarPercentage', percentageComplete)
-
-    store.dispatch('updateSubscriptionPostsCacheByChannel', {
-      channelId: channel.id,
-      posts
-    })
-
-    if (posts.length > 0) {
-      const post = posts.find(post => post.authorId === channel.id)
-
-      if (post) {
-        const name = post.author
-        let thumbnailUrl = post.authorThumbnails?.[0]?.url
-
-        if (name || thumbnailUrl) {
-          if (thumbnailUrl?.startsWith('//')) {
-            thumbnailUrl = 'https:' + thumbnailUrl
-          }
-
-          subscriptionUpdates.push({
-            channelId: channel.id,
-            channelName: name,
-            channelThumbnailUrl: thumbnailUrl
-          })
-        }
-      }
-    }
-
-    posts = posts.filter(post => !forbiddenTitles.value.some(text => post.author.toLowerCase().includes(text)))
-    return posts
+  // Whatever is cached is shown right away, the refresh then replaces it
+  // channel by channel
+  if (subscriptionCacheReady.value && cacheEntriesForAllActiveProfileChannels.value.length > 0) {
+    loadPostsFromCacheForAllActiveProfileChannels()
   }
 
-  const CHUNK_SIZE = 80
-  const CHUNK_DELAY_MS = 2000
-
-  for (let i = 0; i < channelsToLoadFromRemote.length; i += CHUNK_SIZE) {
-    if (i > 0) {
-      await new Promise(resolve => setTimeout(resolve, CHUNK_DELAY_MS))
-    }
-
-    const chunk = channelsToLoadFromRemote.slice(i, i + CHUNK_SIZE)
-    const chunkResults = await Promise.all(chunk.map(processChannel))
-    postListFromRemote.push(...chunkResults.flat())
-  }
-
-  postListFromRemote.sort((a, b) => {
-    return b.publishedTime - a.publishedTime
-  })
-
-  postList.value = postListFromRemote
-  isLoading.value = false
-  store.commit('setShowProgressBar', false)
-  lastRemoteRefreshSuccessTimestamp.value = Date.now()
-
-  store.dispatch('batchUpdateSubscriptionDetails', subscriptionUpdates)
-}
-
-async function getChannelPostsLocal(channel) {
+  let refreshedPosts = null
   try {
-    const entries = await getLocalChannelCommunity(channel.id)
-
-    if (entries === null) {
-      errorChannels.value.push(channel)
-      return []
-    }
-
-    return entries
-  } catch (err) {
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showToast(`${errorMessage}: ${err}`, 10000, () => {
-      copyToClipboard(err)
+    refreshedPosts = await refreshSubscriptionFeedTogether('posts', {
+      t,
+      automatic
     })
-
-    if (backendPreference.value === 'local' && backendFallback.value) {
-      showToast(t('Falling back to Invidious API'))
-      return await getChannelPostsInvidious(channel)
+    if (refreshedPosts !== null) {
+      afterPageGestures(loadPostsFromCacheForAllActiveProfileChannels)
+      lastRemoteRefreshSuccessTimestamp.value = store.getters.getSubscriptionPostsLastRefreshTimestamp
     }
-
-    return []
+  } finally {
+    // A refresh that was cancelled, never ran, or failed loads nothing, but a
+    // retried cache load waited for it
+    if (refreshedPosts === null && subscriptionCacheReady.value) {
+      loadPostsFromCacheForAllActiveProfileChannels()
+    }
+    remoteRefreshRunning = false
+    isLoading.value = false
   }
 }
 
-async function getChannelPostsInvidious(channel) {
-  try {
-    const result = await invidiousGetCommunityPosts(channel.id)
-
-    return result.posts
-  } catch (err) {
-    console.error(err)
-    const errorMessage = t('Invidious API Error (Click to copy)')
-    showToast(`${errorMessage}: ${err}`, 10000, () => {
-      copyToClipboard(err)
-    })
-
-    if (process.env.SUPPORTS_LOCAL_API && backendPreference.value === 'invidious' && backendFallback.value) {
-      showToast(t('Falling back to Local API'))
-      return await getChannelPostsLocal(channel)
-    } else {
-      return []
-    }
-  }
-}
+defineExpose({
+  refresh: loadPostsForSubscriptionsFromRemote,
+  isLoading,
+  lastRefreshTimestamp,
+  nextAutoRefreshTimestamp,
+  refreshTitle,
+  hasNewContent
+})
 </script>
-
-<style scoped src="./SubscriptionPosts.css" />
