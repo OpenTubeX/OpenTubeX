@@ -1885,6 +1885,7 @@ Settings:
     Confirm New Password: "Staðfesta nýtt lykilorð"
     Save New Password: "Vista nýtt lykilorð"
     Account Management Failed: "Ekki tókst að hlaða upplýsingum um samstillingarreikninginn."
+    Account Changed Elsewhere: "Samstillingaraðgangurinn breyttist í öðrum glugga. Reyndu aftur ef þú vilt samt skrá þig inn hér."
     All Password Fields Required: "Fylltu út alla lykilorðsreiti."
     New Password Too Short: "Nýja lykilorðið verður að vera að minnsta kosti 8 stafir."
     New Passwords Do Not Match: "Nýju lykilorðin passa ekki saman."

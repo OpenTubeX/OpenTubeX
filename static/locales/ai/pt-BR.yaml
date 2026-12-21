@@ -1836,6 +1836,7 @@ Settings:
     Confirm New Password: "Confirmar nova senha"
     Save New Password: "Salvar nova senha"
     Account Management Failed: "Não foi possível carregar os detalhes da conta de sincronização."
+    Account Changed Elsewhere: "A conta de sincronização mudou em outra janela. Tente novamente se ainda quiser entrar aqui."
     All Password Fields Required: "Preencha todos os campos de senha."
     New Password Too Short: "A nova senha deve ter pelo menos 8 caracteres."
     New Passwords Do Not Match: "As novas senhas não coincidem."

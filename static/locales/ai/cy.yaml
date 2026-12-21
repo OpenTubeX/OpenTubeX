@@ -1886,6 +1886,7 @@ Settings:
     Confirm New Password: "Cadarnhau’r cyfrinair newydd"
     Save New Password: "Cadw’r cyfrinair newydd"
     Account Management Failed: "Doedd dim modd llwytho manylion y cyfrif cysoni."
+    Account Changed Elsewhere: "Newidiodd y cyfrif cysoni mewn ffenestr arall. Rhowch gynnig arall arni os ydych chi'n dal eisiau mewngofnodi yma."
     All Password Fields Required: "Cwblhewch bob maes cyfrinair."
     New Password Too Short: "Rhaid i’r cyfrinair newydd fod yn 8 nod o leiaf."
     New Passwords Do Not Match: "Nid yw’r cyfrineiriau newydd yn cyfateb."

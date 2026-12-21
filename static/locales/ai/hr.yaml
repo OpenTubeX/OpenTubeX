@@ -1887,6 +1887,7 @@ Settings:
     Confirm New Password: "Potvrdi novu lozinku"
     Save New Password: "Spremi novu lozinku"
     Account Management Failed: "Nije moguće učitati pojedinosti računa za sinkronizaciju."
+    Account Changed Elsewhere: "Račun za sinkronizaciju promijenjen je u drugom prozoru. Pokušajte ponovno ako se i dalje želite prijaviti ovdje."
     All Password Fields Required: "Ispunite sva polja za lozinku."
     New Password Too Short: "Nova lozinka mora sadržavati najmanje 8 znakova."
     New Passwords Do Not Match: "Nove lozinke se ne podudaraju."

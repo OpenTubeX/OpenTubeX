@@ -84,6 +84,7 @@ async function fixture({ current = false, alreadyRevoked = false, releasedUpload
     releaseSyncClient() {},
     assertSyncEnabled() {},
     withSyncLock: callback => callback(),
+    trackBaselineWrite: (_token, write) => write(),
     ENCRYPTED_SYNC_RETRIES: 3,
     decryptSyncDocument,
     encryptSyncDocument,

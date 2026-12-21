@@ -1883,6 +1883,7 @@ Settings:
     Confirm New Password: "Potvrdenie nového hesla"
     Save New Password: "Uložiť nové heslo"
     Account Management Failed: "Podrobnosti synchronizačného účtu sa nepodarilo načítať."
+    Account Changed Elsewhere: "Účet synchronizácie sa zmenil v inom okne. Ak sa sem stále chcete prihlásiť, skúste to znova."
     All Password Fields Required: "Vyplňte všetky polia hesla."
     New Password Too Short: "Nové heslo musí mať aspoň 8 znakov."
     New Passwords Do Not Match: "Nové heslá sa nezhodujú."

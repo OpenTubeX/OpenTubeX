@@ -1905,6 +1905,7 @@ Settings:
     Confirm New Password: "تأكيد كلمة المرور الجديدة"
     Save New Password: "حفظ كلمة المرور الجديدة"
     Account Management Failed: "تعذّر تحميل تفاصيل حساب المزامنة."
+    Account Changed Elsewhere: "تغيّر حساب المزامنة في نافذة أخرى. حاول مرة أخرى إذا كنت لا تزال تريد تسجيل الدخول هنا."
     All Password Fields Required: "أكمل جميع حقول كلمة المرور."
     New Password Too Short: "يجب ألا تقل كلمة المرور الجديدة عن 8 أحرف."
     New Passwords Do Not Match: "كلمتا المرور الجديدتان غير متطابقتين."

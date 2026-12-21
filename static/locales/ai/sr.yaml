@@ -1925,6 +1925,7 @@ Settings:
     Confirm New Password: "Потврди нову лозинку"
     Save New Password: "Сачувај нову лозинку"
     Account Management Failed: "Није могуће учитати детаље налога за синхронизацију."
+    Account Changed Elsewhere: "Налог за синхронизацију је промењен у другом прозору. Покушајте поново ако и даље желите да се пријавите овде."
     All Password Fields Required: "Попуните сва поља за лозинку."
     New Password Too Short: "Нова лозинка мора да има најмање 8 знакова."
     New Passwords Do Not Match: "Нове лозинке се не подударају."

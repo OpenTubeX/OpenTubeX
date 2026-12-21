@@ -1938,6 +1938,7 @@ Settings:
     Confirm New Password: "تأیید گذرواژهٔ جدید"
     Save New Password: "ذخیرهٔ گذرواژهٔ جدید"
     Account Management Failed: "جزئیات حساب همگام‌سازی بارگیری نشد."
+    Account Changed Elsewhere: "حساب همگام‌سازی در پنجرهٔ دیگری تغییر کرد. اگر هنوز می‌خواهید اینجا وارد شوید، دوباره تلاش کنید."
     All Password Fields Required: "همهٔ فیلدهای گذرواژه را کامل کنید."
     New Password Too Short: "گذرواژهٔ جدید باید دست‌کم ۸ نویسه داشته باشد."
     New Passwords Do Not Match: "گذرواژه‌های جدید یکسان نیستند."

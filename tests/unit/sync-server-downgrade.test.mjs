@@ -44,6 +44,7 @@ import { areSyncSettingValuesEqual, isListSetting, mergeSettingEntry, mergeSetti
 import * as settingPlaylistIds from '../../src/renderer/helpers/sync-setting-playlist-ids.js'
 
 import * as errors from '../../src/renderer/helpers/sync-server-errors.js'
+import { bytesToBase64Url } from '../../src/renderer/helpers/sync-server-protocol.js'
 import * as oidc from '../../src/renderer/helpers/sync-server-oidc.js'
 import * as privacy from '../../src/renderer/helpers/sync-server-privacy.js'
 import * as recoveryPhrase from '../../src/renderer/helpers/sync-server-recovery-phrase.js'
@@ -138,6 +139,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     ...subscriptionSettingsSync,
     ...playlistPreferencesSync,
     ...errors,
+    bytesToBase64Url,
     ...oidc,
     openExternalLink: url => openExternalLink(url),
     showToast: options => notifications.push(options),
@@ -278,7 +280,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     },
   }
   const helper = vm.createContext({ ...common })
-  vm.runInContext(withoutImports(helperSource) + '\nglobalThis.exports = { SyncServerClient, syncSubscriptions, syncSettings, syncHistory, syncPlaylists, syncPlaylistBookmarks, syncProfiles, syncSeparateProfiles, syncSessions, normalizeSyncServerUrl };', helper)
+  vm.runInContext(withoutImports(helperSource) + '\nglobalThis.exports = { SyncServerClient, syncSubscriptions, syncSettings, syncHistory, syncPlaylists, syncPlaylistBookmarks, syncProfiles, syncSeparateProfiles, syncSessions, normalizeSyncServerUrl, createSyncWriteId };', helper)
   const store = vm.createContext({ ...common, ...helper.exports, getSavedOtherDeviceSessions: () => [] })
   // The store locks with the fixture's Web Locks, if it has any.
   vm.runInContext(withoutImports(locksSource) + withoutImports(schedulerSource) + withoutImports(storeSource).replace('export default { state, getters, actions, mutations }', 'globalThis.exports = { state, actions, mutations }'), store)
@@ -362,7 +364,8 @@ test('unsupported watch-stat initialization preserves another window’s newer s
     syncServerSnapshot: JSON.stringify({ playlists: {}, watchStats: [] }),
   }, {
     locks: {
-      request: async (name, callback) => {
+      request: async (name, options, callback = options) => {
+        if (name === 'opentubex-sync-server-account') return callback()
         assert.equal(name, 'opentubex-sync-server')
         locked = true
         try { return await callback() } finally { locked = false }
@@ -391,7 +394,8 @@ for (const stage of ['waiting for lock', 'reading snapshot']) {
       syncServerSnapshot: JSON.stringify({ watchStats: [] }),
     }, {
       locks: {
-        request: async (name, callback) => {
+        request: async (name, options, callback = options) => {
+          if (name === 'opentubex-sync-server-account') return callback()
           assert.equal(name, 'opentubex-sync-server')
           entered.resolve()
           if (stage === 'waiting for lock') await release.promise
@@ -2321,11 +2325,16 @@ test('live checks retry failed local uploads before clearing the sync error', as
 })
 
 // A server that keeps the encrypted collections devices upload, except the one named by `failingUpload`
-function encryptedSyncServer() {
-  const server = { collections: new Map(), failingUpload: null }
+function encryptedSyncServer({ writeReceipts = false } = {}) {
+  const server = { collections: new Map(), failingUpload: null, writes: new Map() }
   server.respond = async (url, options) => {
     const path = new URL(url).pathname
-    if (path === '/health') return { capabilities: { encrypted_sync: 1, live_sync: 1 } }
+    if (path === '/health') return { capabilities: { encrypted_sync: 1, live_sync: 1, ...(writeReceipts ? { write_receipts: 1 } : {}) } }
+    const receipt = writeReceipts && path.match(/^\/v1\/encrypted_sync\/([^/]+)\/writes\/([^/]+)$/)
+    if (receipt) {
+      const revision = server.writes.get(`${receipt[1]}/${receipt[2]}`)
+      return revision === undefined ? new Response('{}', { status: 404 }) : { revision }
+    }
     if (path === '/v1/encrypted_sync') {
       return {
         collections: [...server.collections].map(([collection, entry]) => ({ collection, revision: entry.revision })),
@@ -2339,6 +2348,7 @@ function encryptedSyncServer() {
         if (collection === server.failingUpload) return new Response('{}', { status: 503 })
         const body = JSON.parse(options.body)
         server.collections.set(collection, { revision: body.revision + 1, payload: body.payload })
+        if (writeReceipts && body.write_id) server.writes.set(`${collection}/${body.write_id}`, body.revision + 1)
       }
       return server.collections.get(collection) ?? { revision: 0, payload: null }
     }
@@ -2558,6 +2568,48 @@ test('a sync cancelled by an IP block recovery run keeps what it applied as the 
   assert.deepEqual(Array.from(subscriptions(a), channel => channel.id).sort(), ['UC-here', 'private-channel'])
 })
 
+for (const writeReceipts of [true, false]) {
+  test(`an upload whose response was lost ${writeReceipts ? 'becomes the baseline once the server confirms it' : 'still counts as unsent without write receipts'}`, async () => {
+    const { collections, respond } = encryptedSyncServer({ writeReceipts })
+    let loseResponse = false
+    const a = fixture({ syncServerDeviceId: 'desktop' }, {
+      encrypted: true,
+      respond: async (url, options) => {
+        const response = await respond(url, options)
+        if (loseResponse && options.method === 'PUT') {
+          loseResponse = false
+          throw new TypeError('Failed to fetch')
+        }
+        return response
+      },
+    })
+    const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond })
+    const subscriptions = f => f.context.rootState.profiles.profileList[0].subscriptions
+    const remote = async () => (await privacy.decryptSyncDocument(
+      collections.get('subscriptions').payload, a.settings.syncServerPrivacyKey, collectionContext('subscriptions')
+    )).map(channel => channel.id).sort()
+    await a.actions.syncWithSyncServer(a.context)
+    await b.actions.syncWithSyncServer(b.context)
+
+    // The server saves this device's upload, but the response never arrives.
+    subscriptions(a).push({ id: 'UC-here', name: 'Here' })
+    loseResponse = true
+    await assert.rejects(a.actions.syncWithSyncServer(a.context))
+    assert.deepEqual(await remote(), ['UC-here', 'private-channel'])
+
+    // Another device removes it before this one syncs again.
+    await b.actions.syncWithSyncServer(b.context)
+    b.context.rootState.profiles.profileList[0].subscriptions = subscriptions(b).filter(channel => channel.id !== 'UC-here')
+    await b.actions.syncWithSyncServer(b.context)
+
+    await a.actions.syncWithSyncServer(a.context)
+    const expected = writeReceipts ? ['private-channel'] : ['UC-here', 'private-channel']
+    assert.deepEqual(await remote(), expected)
+    assert.deepEqual(Array.from(subscriptions(a), channel => channel.id).sort(), expected)
+    assert.equal(JSON.parse(a.settings.syncServerSnapshot).pendingWrites, undefined)
+  })
+}
+
 test('disconnecting while a cancelled sync saves its baselines leaves them cleared', async () => {
   const { respond } = encryptedSyncServer()
   let cancelUpload = null
@@ -2609,6 +2661,30 @@ test('disconnecting while a cancelled sync saves its baselines leaves them clear
   await disconnecting
   f.context.dispatch = dispatch
   assert.equal(f.settings.syncServerSnapshot, '{}')
+})
+
+test('a sync saves no baselines once another window signed out', async () => {
+  // Another window's sign-out is saved, but its settings have not reached this window yet.
+  const f = fixture({}, {
+    encrypted: true,
+    settingsReader: settings => Object.entries({ ...settings, syncServerToken: '' })
+      .map(([_id, value]) => ({ _id, value })),
+  })
+  assert.equal(await f.actions.syncWithSyncServer(f.context), null)
+  assert.ok(f.requests.some(request => request.url.endsWith('/encrypted_sync/subscriptions')), 'the sync downloaded the collections')
+  assert.equal(f.settings.syncServerSnapshot, '{}')
+  assert.equal(f.settings.syncServerLastSyncAt, undefined)
+})
+
+test('a sign-in writes nothing when another window signed in meanwhile', async () => {
+  const f = fixture({ syncServerUrl: '', syncServerUsername: '', syncServerToken: '', syncServerPrivacyMode: 'unknown', syncServerPrivacyKey: '', syncServerPrivacySalt: '' }, {
+    settingsReader: settings => Object.entries({ ...settings, syncServerToken: 'other-window-token' })
+      .map(([_id, value]) => ({ _id, value })),
+  })
+  const saved = { ...f.settings }
+  await assert.rejects(f.actions.authenticateSyncServer(f.context, credentials), /Account Changed Elsewhere/)
+  assert.ok(f.requests.some(request => request.url.endsWith('/account/login')), 'the server signed it in')
+  assert.deepEqual(f.settings, saved)
 })
 
 test('disconnecting does not wait for a sync the startup hold blocks', async () => {

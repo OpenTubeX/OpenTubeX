@@ -16,6 +16,7 @@ import { ipBlockRecoveryRunEvents, isIpBlockRecoveryRunning } from '../../helper
 import {
   SyncServerClient,
   SyncServerCancelledError,
+  createSyncWriteId,
   SyncServerTabRevocationPendingError,
   SyncServerUnsupportedError,
   SyncServerDataLossError,
@@ -28,6 +29,7 @@ import {
   isAccountDeletedError,
   isSessionExpiredError,
   isServerBusyError,
+  isUnknownWriteOutcome,
   normalizeSyncServerUrl,
   syncHistory,
   syncPlaylistBookmarks,
@@ -249,17 +251,59 @@ const baselineWrites = new Set()
 // compare, so no sync saves its baselines meanwhile.
 let disconnecting = 0
 
+// Signing in and disconnecting replace the account under this lock, which
+// every window shares, and baseline writes hold it in shared mode. Settings
+// reach the other windows one by one, so without it they could save one
+// account's baselines after another window cleared them, or pair the server
+// of one sign-in with the token of another.
+const SYNC_ACCOUNT_LOCK = 'opentubex-sync-server-account'
+
 /**
+ * Replaces the saved account while no window saves baselines.
  * @template T
+ * @param {() => Promise<T>} replace
+ */
+function replaceSyncAccount(replace) {
+  return withLock(SYNC_ACCOUNT_LOCK, replace)
+}
+
+/**
+ * The token saved in the datastore. Another window's change can reach the
+ * store after the lock it held is released.
+ * @returns {Promise<string>}
+ */
+async function savedSyncServerToken() {
+  return await DBSettingHandlers.findValue('syncServerToken') ?? ''
+}
+
+/**
+ * Throws when another window signed in or out since this sign-in started.
+ * Writing this account's fields between its own would pair one account's
+ * server with the other's token.
+ * @param {string} savedToken
+ * @param {string} previousToken the token when the sign-in started
+ */
+function assertAccountUnchanged(savedToken, previousToken) {
+  if (savedToken !== previousToken) throw new Error(i18n.global.t('Settings.Sync Settings.Account Changed Elsewhere'))
+}
+
+/**
+ * Saves baselines of the session with `token`, unless any window has replaced
+ * the account since.
+ * @template T
+ * @param {string} token
  * @param {() => Promise<T>} write
  * @returns {Promise<T>}
  */
-async function trackBaselineWrite(write) {
+async function trackBaselineWrite(token, write) {
   if (disconnecting > 0) throw new SyncServerCancelledError()
-  const promise = write()
+  const promise = withLock(SYNC_ACCOUNT_LOCK, async () => {
+    if (await savedSyncServerToken() !== token) throw new SyncServerCancelledError()
+    return write()
+  }, { mode: 'shared' })
   baselineWrites.add(promise)
   try {
-    return await promise
+    return /** @type {T} */ (await promise)
   } finally {
     baselineWrites.delete(promise)
   }
@@ -425,10 +469,19 @@ function syncedWatchStatsOf(snapshot, rootGetters) {
 
 /** Keeps the baselines of the separate profiles that still exist */
 function withoutRemovedScopes(snapshot, profiles) {
-  if (!snapshot.scopes) return snapshot
+  if (!snapshot.scopes && !snapshot.pendingWrites) return snapshot
   const keys = new Set(profiles.filter(profile => profile.separate === true && isValidSeparateProfileId(profile._id))
     .map(profile => syncScopeKey(profile._id)))
-  return { ...snapshot, scopes: Object.fromEntries(Object.entries(snapshot.scopes).filter(([key]) => keys.has(key))) }
+  const kept = { ...snapshot }
+  if (snapshot.scopes) kept.scopes = Object.fromEntries(Object.entries(snapshot.scopes).filter(([key]) => keys.has(key)))
+  // Pending uploads are named by their server collection, `<collection>.<scope>` in a separate profile.
+  if (snapshot.pendingWrites) {
+    const pendingWrites = Object.entries(snapshot.pendingWrites)
+      .filter(([name]) => !name.includes('.') || keys.has(name.slice(name.indexOf('.') + 1)))
+    if (pendingWrites.length > 0) kept.pendingWrites = Object.fromEntries(pendingWrites)
+    else delete kept.pendingWrites
+  }
+  return kept
 }
 
 async function persistUploadedHistoryRepairs(entries, store) {
@@ -638,6 +691,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   const playlistSnapshot = () => settings.syncServerSyncPlaylists && dataScope === null ? next.playlists ?? null : null
   const historyAccount = getSyncAccount(settings)
   const isSameAccount = () => isSameSyncAccount(rootState.settings, historyAccount)
+  /** @type {<T>(write: () => Promise<T>) => Promise<T>} */
+  const writeBaselines = write => trackBaselineWrite(historyAccount[1], write)
   // Deletions made or reviewed before this sync; ones made while it runs wait for the next.
   // A separate profile's lists take the deletions made in its data.
   const commonDeletions = Object.entries(syncDeletions.snapshot())
@@ -663,6 +718,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   // mode the ones whose merge the server also holds
   const appliedCollections = new Set()
   const uploadedCollections = new Set()
+  // The names of uploads whose response was lost, by collection
+  /** @type {Map<string, string>} */
+  const unconfirmedUploads = new Map()
   // The separate profiles this sync uploaded, and those whose data it deleted
   let uploadedSeparateProfiles = []
   const deletedProfileData = new Set()
@@ -685,7 +743,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     assertActive: assertSyncStillActive,
     readSavedSettingEditTimes,
     persistPlaylistSyncBaseline(id, { remoteId, metadata, applied = false, videos: syncedVideos, added = [], removed = [] }) {
-      return trackBaselineWrite(async () => {
+      return writeBaselines(async () => {
         // Encrypted adapter mutations are only published in the final upload.
         if (encrypted) {
           if (applied) savedPlaylistIds.add(id)
@@ -711,7 +769,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       })
     },
     persistHistorySyncBaseline(changes) {
-      return trackBaselineWrite(async () => {
+      return writeBaselines(async () => {
         // A disable can cancel requests after they succeeded. Record those
         // effects, but never carry them into a different account/privacy context.
         while (isSameAccount()) {
@@ -725,7 +783,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       })
     },
     persistSettingsSyncBaseline(entries) {
-      return trackBaselineWrite(async () => {
+      return writeBaselines(async () => {
         // The applied server entries are its state even when the upload fails.
         // Without them, the next sync would take them for local edits and
         // upload items and values other devices changed since.
@@ -866,24 +924,63 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     const saved = parseSnapshot(rootState.settings.syncServerSnapshot)
     // A separate profile's baselines go to its own part of the snapshot.
     const updated = readScopedSnapshot(saved, scopeKey)
-    for (const collection of appliedCollections) {
-      if (skippedCollections.has(collection)) continue
-      // syncSettings saves the entries it applied on its own
-      let value = !encryptedCollections || uploadedCollections.has(collection)
-        ? next[collection]
-        : collection === 'settings' ? undefined : retryBaselines[collection]?.()
+    const pendingWrites = { ...updated.pendingWrites }
+    /** The baseline of a collection the server holds the merge of */
+    const uploadedBaseline = collection => {
+      const value = next[collection]
       // The baseline keeps removed profiles whose data the server may still
       // have, so the next sync finds them again and deletes it. Deleting
       // again is harmless.
-      if (collection === 'separateProfiles' && value !== undefined && uploadedCollections.has(collection)) {
-        value = { ...value, ...Object.fromEntries(removedProfileIds().map(id => [id, previous.separateProfiles?.[id] ?? null])) }
-      }
-      if (value !== undefined) updated[collection] = value
+      return collection === 'separateProfiles' && value !== undefined
+        ? { ...value, ...Object.fromEntries(removedProfileIds().map(id => [id, previous.separateProfiles?.[id] ?? null])) }
+        : value
     }
+    for (const collection of appliedCollections) {
+      if (skippedCollections.has(collection)) continue
+      delete pendingWrites[remoteName(collection)]
+      // syncSettings saves the entries it applied on its own
+      const value = !encryptedCollections
+        ? next[collection]
+        : uploadedCollections.has(collection)
+          ? uploadedBaseline(collection)
+          : collection === 'settings' ? undefined : retryBaselines[collection]?.()
+      if (value !== undefined) updated[collection] = value
+      // The next sync asks whether the server saved it, and then takes its
+      // baseline. Otherwise items other devices removed meanwhile would look
+      // like unsent additions.
+      const writeId = unconfirmedUploads.get(collection)
+      const baseline = uploadedBaseline(collection)
+      if (writeId !== undefined && baseline !== undefined) pendingWrites[remoteName(collection)] = { id: writeId, baseline }
+    }
+    if (Object.keys(pendingWrites).length > 0) updated.pendingWrites = pendingWrites
+    else delete updated.pendingWrites
     const snapshot = JSON.stringify(writeScopedSnapshot(saved, updated, scopeKey))
     if (snapshot !== rootState.settings.syncServerSnapshot) {
       await dispatch('updateSyncServerSnapshot', snapshot, { root: true })
     }
+  }
+
+  /**
+   * An earlier sync lost the response to these uploads. The ones the server
+   * saved hold that sync's merge, which becomes the baseline. The others keep
+   * the baseline that sync saved without them.
+   * @param {string[]} collections
+   * @param {Record<string, unknown>} capabilities
+   */
+  async function resolvePendingWrites(collections, capabilities) {
+    const pendingWrites = { ...previous.pendingWrites }
+    for (const collection of collections) {
+      const name = remoteName(collection)
+      const write = pendingWrites[name]
+      if (write === undefined) continue
+      delete pendingWrites[name]
+      if (capabilities.write_receipts !== 1 || typeof write?.id !== 'string') continue
+      if (await networkClient.getEncryptedSyncWrite(name, write.id) === null) continue
+      previous[collection] = write.baseline
+      next[collection] = write.baseline
+    }
+    if (Object.keys(pendingWrites).length > 0) next.pendingWrites = pendingWrites
+    else delete next.pendingWrites
   }
 
   /**
@@ -1336,6 +1433,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         refreshSyncServerAccount(context)
         return null
       }
+      await resolvePendingWrites(uploadCollections, capabilities)
       client = new EncryptedSyncAdapter(document)
       if (migratedPlaybackSpeeds) {
         client.touched.add('settings')
@@ -1439,6 +1537,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
             const activityPayload = activity
               ? await encryptSyncEvent(activity, settings.syncServerPrivacyKey, settings.syncServerPrivacySalt)
               : undefined
+            // Named on servers that keep receipts, so a lost response can be resolved later.
+            const nameWrite = () => capabilities.write_receipts === 1 ? createSyncWriteId() : undefined
+            let writeId
             try {
               assertSyncStillActive()
               const change = capabilities.collection_changes === 1 && revision > 0
@@ -1448,33 +1549,34 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
               if (change) {
                 try {
                   // Upload only the edits. Other devices apply them to their copy.
-                  saved = await networkClient.appendEncryptedSyncChange(
-                    name,
-                    revision,
-                    await encryptSyncChange(change, settings.syncServerPrivacyKey, settings.syncServerPrivacySalt, name),
-                    activityPayload
-                  )
+                  const payload = await encryptSyncChange(change, settings.syncServerPrivacyKey, settings.syncServerPrivacySalt, name)
+                  writeId = nameWrite()
+                  saved = await networkClient.appendEncryptedSyncChange(name, revision, payload, activityPayload, writeId)
                 } catch (error) {
                   // The server asks for a full upload to replace a long change log,
                   // while a device that cannot read changes is signed in (412), or
                   // when a large batch exceeds the change size limit (413).
                   if (error.status !== 412 && error.status !== 413) throw error
+                  writeId = undefined
                 }
               }
-              saved ??= await networkClient.putEncryptedSyncCollection(
-                name,
-                revision,
-                await encryptSyncDocument(
+              if (!saved) {
+                const payload = await encryptSyncDocument(
                   data, settings.syncServerPrivacyKey, settings.syncServerPrivacySalt, syncCollectionContext(name)
-                ),
-                activityPayload
-              )
+                )
+                writeId = nameWrite()
+                saved = await networkClient.putEncryptedSyncCollection(name, revision, payload, activityPayload, writeId)
+              }
               collectionCache.put(name, saved.revision, data, cacheIdentity)
+              // The server holds the merge, even if this sync is cancelled now.
+              uploadedCollections.add(collection)
               assertSyncStillActive()
               await persistUploaded()
-              uploadedCollections.add(collection)
               break
             } catch (error) {
+              if (writeId !== undefined && !uploadedCollections.has(collection) && isUnknownWriteOutcome(error)) {
+                unconfirmedUploads.set(collection, writeId)
+              }
               if (error.status !== 409 || attempt === ENCRYPTED_SYNC_RETRIES - 1) throw error
               const remote = await readSyncCollection(
                 collection,
@@ -1572,11 +1674,13 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       // when this sync confirmed the saved baseline. It is saved first: it has
       // a datastore of its own, and a new timestamp with an old baseline would
       // skip the next syncs and then merge against the old baseline.
-      if (snapshot !== rootState.settings.syncServerSnapshot &&
-        await trackBaselineWrite(() => dispatch('updateSyncServerSnapshot', snapshot, { root: true })) === false) {
-        throw new Error('Unable to save the sync baseline')
-      }
-      await dispatch('updateSyncServerLastSyncAt', lastSyncAt, { root: true })
+      await writeBaselines(async () => {
+        if (snapshot !== rootState.settings.syncServerSnapshot &&
+          await dispatch('updateSyncServerSnapshot', snapshot, { root: true }) === false) {
+          throw new Error('Unable to save the sync baseline')
+        }
+        await dispatch('updateSyncServerLastSyncAt', lastSyncAt, { root: true })
+      })
     })
     if (encryptedCollections) {
       collectionCache.markSynced(Object.keys(encryptedCollections.remote)
@@ -1608,7 +1712,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     // applied too. Other cancellations, such as disconnecting, clear the baselines.
     if (!(error instanceof SyncServerCancelledError) || networkClient.pausedBy !== null) {
       try {
-        await trackBaselineWrite(persistFailedSyncBaselines)
+        await writeBaselines(persistFailedSyncBaselines)
       } catch (persistError) {
         if (!(persistError instanceof SyncServerCancelledError)) {
           console.error('Failed to save the baselines of a failed sync:', persistError)
@@ -2083,11 +2187,13 @@ const actions = {
             throw error
           }
 
-          assertSyncEnabled(rootState, client)
-          const snapshot = parseSnapshot(rootState.settings.syncServerSnapshot)
-          snapshot.sessionsV2 = nextSessions
-          await dispatch('updateSyncServerSnapshot', JSON.stringify(snapshot), { root: true })
-          commit('setSyncServerOtherDeviceSessions', getSavedOtherDeviceSessions(snapshot, settings))
+          await trackBaselineWrite(client.token, async () => {
+            assertSyncEnabled(rootState, client)
+            const snapshot = parseSnapshot(rootState.settings.syncServerSnapshot)
+            snapshot.sessionsV2 = nextSessions
+            await dispatch('updateSyncServerSnapshot', JSON.stringify(snapshot), { root: true })
+            commit('setSyncServerOtherDeviceSessions', getSavedOtherDeviceSessions(snapshot, settings))
+          })
           commit('setSyncServerStatus', 'success')
           return true
         }
@@ -2170,11 +2276,13 @@ const actions = {
           }
           assertCurrentAccount(client)
           collectionCache.put(collection, saved.revision, next)
-          assertCurrentAccount(client)
-          const snapshot = parseSnapshot(rootState.settings.syncServerSnapshot)
-          await dispatch('updateSyncServerSnapshot', JSON.stringify(writeScopedSnapshot(
-            snapshot, { ...readScopedSnapshot(snapshot, scopeKey), watchStats: next }, scopeKey
-          )), { root: true })
+          await trackBaselineWrite(client.token, async () => {
+            assertCurrentAccount(client)
+            const snapshot = parseSnapshot(rootState.settings.syncServerSnapshot)
+            await dispatch('updateSyncServerSnapshot', JSON.stringify(writeScopedSnapshot(
+              snapshot, { ...readScopedSnapshot(snapshot, scopeKey), watchStats: next }, scopeKey
+            )), { root: true })
+          })
           // The profile switched to meanwhile shows its own statistics.
           if (shownDataScope(rootGetters) === dataScope) commit('setSyncedWatchStats', next)
           return true
@@ -2198,17 +2306,21 @@ const actions = {
       throw new Error('Incomplete pairing result')
     }
 
-    await dispatch('updateSyncServerUrl', normalizedUrl, { root: true })
-    await dispatch('updateSyncServerUsername', trimmedUsername, { root: true })
-    await dispatch('updateSyncServerDeviceId', deviceId, { root: true })
-    await dispatch('updateSyncServerDeviceName', deviceName, { root: true })
-    await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
-    await dispatch('updateSyncServerSnapshot', '{}', { root: true })
-    await dispatch('updateSyncServerLastSyncAt', 0, { root: true })
-    await dispatch('updateSyncServerPrivacyMode', 'enhanced', { root: true })
-    await dispatch('updateSyncServerPrivacyKey', privacyKey, { root: true })
-    await dispatch('updateSyncServerPrivacySalt', privacySalt, { root: true })
-    await dispatch('replaceSyncServerToken', token)
+    const previousToken = rootState.settings.syncServerToken
+    await replaceSyncAccount(async () => {
+      assertAccountUnchanged(await savedSyncServerToken(), previousToken)
+      await dispatch('updateSyncServerUrl', normalizedUrl, { root: true })
+      await dispatch('updateSyncServerUsername', trimmedUsername, { root: true })
+      await dispatch('updateSyncServerDeviceId', deviceId, { root: true })
+      await dispatch('updateSyncServerDeviceName', deviceName, { root: true })
+      await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
+      await dispatch('updateSyncServerSnapshot', '{}', { root: true })
+      await dispatch('updateSyncServerLastSyncAt', 0, { root: true })
+      await dispatch('updateSyncServerPrivacyMode', 'enhanced', { root: true })
+      await dispatch('updateSyncServerPrivacyKey', privacyKey, { root: true })
+      await dispatch('updateSyncServerPrivacySalt', privacySalt, { root: true })
+      await dispatch('replaceSyncServerToken', token)
+    })
     commit('setSyncServerSessionExpired', false)
 
     if (deviceSystemInfo) {
@@ -2320,36 +2432,41 @@ const actions = {
 
       assertSyncEnabled(rootState, client)
 
-      // Keep writes to the shared settings datastore ordered. In particular,
-      // the URL must be committed before the token enables the initial sync.
-      if (!sameAccount) {
-        await updateWhileEnabled('updateSyncServerResumeAutoSync', false)
-      }
-      await updateWhileEnabled('updateSyncServerUrl', normalizedUrl)
-      await updateWhileEnabled('updateSyncServerUsername', trimmedUsername)
-      await updateWhileEnabled('updateSyncServerDeviceId', deviceId)
-      await updateWhileEnabled('updateSyncServerDeviceName', deviceName)
-      if (!resumesExpiredSession) {
-        await updateWhileEnabled('updateSyncServerSnapshot', '{}')
-      }
-      if (!resumesExpiredSession) await updateWhileEnabled('updateSyncServerLastSyncAt', 0)
-      await updateWhileEnabled(
-        'updateSyncServerPrivacyMode',
-        privacySupported ? 'enhanced' : 'legacy'
-      )
-      await updateWhileEnabled('updateSyncServerPrivacyKey', privacyKey)
-      await updateWhileEnabled('updateSyncServerPrivacySalt', privacySalt)
-      await updateWhileEnabled('replaceSyncServerToken', token)
+      await replaceSyncAccount(async () => {
+        assertAccountUnchanged(await savedSyncServerToken(), previousToken)
+        try {
+          // Keep writes to the shared settings datastore ordered. In particular,
+          // the URL must be committed before the token enables the initial sync.
+          if (!sameAccount) {
+            await updateWhileEnabled('updateSyncServerResumeAutoSync', false)
+          }
+          await updateWhileEnabled('updateSyncServerUrl', normalizedUrl)
+          await updateWhileEnabled('updateSyncServerUsername', trimmedUsername)
+          await updateWhileEnabled('updateSyncServerDeviceId', deviceId)
+          await updateWhileEnabled('updateSyncServerDeviceName', deviceName)
+          if (!resumesExpiredSession) {
+            await updateWhileEnabled('updateSyncServerSnapshot', '{}')
+          }
+          if (!resumesExpiredSession) await updateWhileEnabled('updateSyncServerLastSyncAt', 0)
+          await updateWhileEnabled(
+            'updateSyncServerPrivacyMode',
+            privacySupported ? 'enhanced' : 'legacy'
+          )
+          await updateWhileEnabled('updateSyncServerPrivacyKey', privacyKey)
+          await updateWhileEnabled('updateSyncServerPrivacySalt', privacySalt)
+          await updateWhileEnabled('replaceSyncServerToken', token)
+        } catch (error) {
+          if (error instanceof SyncServerCancelledError &&
+              rootState.settings.syncServerToken !== previousToken) {
+            await dispatch('replaceSyncServerToken', previousToken)
+          }
+          throw error
+        }
+      })
       commit('setSyncServerSessionExpired', false)
 
       await dispatch('startSyncServerAutoSync')
       return dispatch('syncWithSyncServer')
-    } catch (error) {
-      if (error instanceof SyncServerCancelledError &&
-          rootState.settings.syncServerToken !== previousToken) {
-        await dispatch('replaceSyncServerToken', previousToken)
-      }
-      throw error
     } finally {
       releaseSyncClient(client)
     }
@@ -2451,15 +2568,18 @@ const actions = {
       // A running sync must not save its baselines after they are cleared. Once
       // cancelled, it skips the writes it has not started yet.
       cancelActiveSyncClients()
+      // Before the lock, which these writes wait for
       await Promise.allSettled([...baselineWrites])
-      await dispatch('updateSyncServerUsername', '', { root: true })
-      await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
-      await dispatch('updateSyncServerSnapshot', '{}', { root: true })
-      await dispatch('updateSyncServerLastSyncAt', 0, { root: true })
-      await dispatch('updateSyncServerPrivacyMode', 'unknown', { root: true })
-      await dispatch('updateSyncServerPrivacyKey', '', { root: true })
-      await dispatch('updateSyncServerPrivacySalt', '', { root: true })
-      await dispatch('replaceSyncServerToken', '')
+      await replaceSyncAccount(async () => {
+        await dispatch('updateSyncServerUsername', '', { root: true })
+        await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
+        await dispatch('updateSyncServerSnapshot', '{}', { root: true })
+        await dispatch('updateSyncServerLastSyncAt', 0, { root: true })
+        await dispatch('updateSyncServerPrivacyMode', 'unknown', { root: true })
+        await dispatch('updateSyncServerPrivacyKey', '', { root: true })
+        await dispatch('updateSyncServerPrivacySalt', '', { root: true })
+        await dispatch('replaceSyncServerToken', '')
+      })
       commit('setSyncServerError', '')
       commit('setSyncServerLastResult', null)
       commit('setSyncServerHistorySupported', null)
@@ -2681,12 +2801,14 @@ const actions = {
           await withSyncLock(async () => {
             const sameAccount = () => isSameSyncAccount(rootState.settings, account)
             if (!sameAccount()) throw new SyncServerCancelledError()
-            // A different window may have synced while this initializer waited.
-            // Read the shared datastore after acquiring the sync lock, rather
-            // than trusting a renderer snapshot whose IPC update is still queued.
-            const snapshot = await DBSettingHandlers.findValue('syncServerSnapshot') ?? '{}'
-            if (!sameAccount()) throw new SyncServerCancelledError()
-            await clearUnsupportedWatchStats({ commit, dispatch, rootState }, snapshot)
+            await trackBaselineWrite(account[1], async () => {
+              // A different window may have synced while this initializer waited.
+              // Read the shared datastore after acquiring the sync lock, rather
+              // than trusting a renderer snapshot whose IPC update is still queued.
+              const snapshot = await DBSettingHandlers.findValue('syncServerSnapshot') ?? '{}'
+              if (!sameAccount()) throw new SyncServerCancelledError()
+              await clearUnsupportedWatchStats({ commit, dispatch, rootState }, snapshot)
+            })
           })
         }
         if (liveSupported) await dispatch('refreshSyncServerDevices', { background: true })

@@ -1881,6 +1881,7 @@ Settings:
     Confirm New Password: "Berretsi pasahitz berria"
     Save New Password: "Gorde pasahitz berria"
     Account Management Failed: "Ezin izan dira sinkronizazio-kontuaren xehetasunak kargatu."
+    Account Changed Elsewhere: "Sinkronizazio-kontua beste leiho batean aldatu da. Saiatu berriro, oraindik hemen saioa hasi nahi baduzu."
     All Password Fields Required: "Bete pasahitz-eremu guztiak."
     New Password Too Short: "Pasahitz berriak gutxienez 8 karaktere izan behar ditu."
     New Passwords Do Not Match: "Pasahitz berriak ez datoz bat."

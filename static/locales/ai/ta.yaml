@@ -1918,6 +1918,7 @@ Settings:
     Confirm New Password: "புதிய கடவுச்சொல்லை உறுதிப்படுத்து"
     Save New Password: "புதிய கடவுச்சொல்லைச் சேமி"
     Account Management Failed: "ஒத்திசைவு கணக்கு விவரங்களை ஏற்ற முடியவில்லை."
+    Account Changed Elsewhere: "ஒத்திசைவுக் கணக்கு வேறொரு சாளரத்தில் மாறியது. இங்கேயே உள்நுழைய விரும்பினால், மீண்டும் முயலுங்கள்."
     All Password Fields Required: "அனைத்து கடவுச்சொல் புலங்களையும் நிரப்பவும்."
     New Password Too Short: "புதிய கடவுச்சொல் குறைந்தது 8 எழுத்துகளைக் கொண்டிருக்க வேண்டும்."
     New Passwords Do Not Match: "புதிய கடவுச்சொற்கள் பொருந்தவில்லை."

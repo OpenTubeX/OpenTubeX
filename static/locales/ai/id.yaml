@@ -1882,6 +1882,7 @@ Settings:
     Confirm New Password: "Konfirmasi kata sandi baru"
     Save New Password: "Simpan kata sandi baru"
     Account Management Failed: "Detail akun sinkronisasi tidak dapat dimuat."
+    Account Changed Elsewhere: "Akun sinkronisasi berubah di jendela lain. Coba lagi jika Anda tetap ingin masuk di sini."
     All Password Fields Required: "Lengkapi semua kolom kata sandi."
     New Password Too Short: "Kata sandi baru harus minimal 8 karakter."
     New Passwords Do Not Match: "Kata sandi baru tidak cocok."

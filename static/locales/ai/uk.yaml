@@ -1883,6 +1883,7 @@ Settings:
     Confirm New Password: "Підтвердьте новий пароль"
     Save New Password: "Зберегти новий пароль"
     Account Management Failed: "Не вдалося завантажити відомості про обліковий запис синхронізації."
+    Account Changed Elsewhere: "Обліковий запис синхронізації змінився в іншому вікні. Спробуйте ще раз, якщо все ще хочете увійти тут."
     All Password Fields Required: "Заповніть усі поля пароля."
     New Password Too Short: "Новий пароль має містити щонайменше 8 символів."
     New Passwords Do Not Match: "Нові паролі не збігаються."

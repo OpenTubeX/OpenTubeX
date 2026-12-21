@@ -2231,6 +2231,7 @@ Settings:
     Confirm New Password: "Confirma la contrasenya nova"
     Save New Password: "Desa la contrasenya nova"
     Account Management Failed: "No s’han pogut carregar els detalls del compte de sincronització."
+    Account Changed Elsewhere: "El compte de sincronització ha canviat en una altra finestra. Torneu-ho a provar si encara voleu iniciar la sessió aquí."
     All Password Fields Required: "Empleneu tots els camps de contrasenya."
     New Password Too Short: "La contrasenya nova ha de tenir almenys 8 caràcters."
     New Passwords Do Not Match: "Les contrasenyes noves no coincideixen."

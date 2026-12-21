@@ -122,6 +122,18 @@ export class SyncServerCancelledError extends Error {
 
 export class SyncServerTabRevocationPendingError extends Error {}
 
+/**
+ * Whether the server may have saved an upload that failed with `error`: the
+ * request was cancelled or its response was lost, or a proxy or the server
+ * failed while handling it.
+ * @param {unknown} error
+ */
+export function isUnknownWriteOutcome(error) {
+  if (error instanceof SyncServerCancelledError) return true
+  const status = /** @type {{ status?: unknown }} */ (error)?.status
+  return typeof status !== 'number' || status >= 500
+}
+
 export class SyncServerDataLossError extends Error {
   /**
    * @param {object} details

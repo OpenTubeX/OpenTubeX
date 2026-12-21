@@ -1878,6 +1878,7 @@ Settings:
     Confirm New Password: "Потвърждаване на новата парола"
     Save New Password: "Запазване на новата парола"
     Account Management Failed: "Данните за акаунта за синхронизиране не можаха да бъдат заредени."
+    Account Changed Elsewhere: "Акаунтът за синхронизиране е променен в друг прозорец. Опитайте отново, ако все още искате да влезете тук."
     All Password Fields Required: "Попълнете всички полета за парола."
     New Password Too Short: "Новата парола трябва да е поне 8 знака."
     New Passwords Do Not Match: "Новите пароли не съвпадат."

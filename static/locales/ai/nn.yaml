@@ -2041,6 +2041,7 @@ Settings:
     Confirm New Password: "Stadfest nytt passord"
     Save New Password: "Lagre nytt passord"
     Account Management Failed: "Klarte ikkje å laste inn opplysningar om synkroniseringskontoen."
+    Account Changed Elsewhere: "Synkroniseringskontoen vart endra i eit anna vindauge. Prøv igjen om du framleis vil logge inn her."
     All Password Fields Required: "Fyll ut alle passordfelta."
     New Password Too Short: "Det nye passordet må ha minst 8 teikn."
     New Passwords Do Not Match: "Dei nye passorda er ikkje like."

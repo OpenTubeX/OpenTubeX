@@ -1883,6 +1883,7 @@ Settings:
     Confirm New Password: "Bekräfta nytt lösenord"
     Save New Password: "Spara nytt lösenord"
     Account Management Failed: "Det gick inte att läsa in uppgifter om synkroniseringskontot."
+    Account Changed Elsewhere: "Synkroniseringskontot ändrades i ett annat fönster. Försök igen om du fortfarande vill logga in här."
     All Password Fields Required: "Fyll i alla lösenordsfält."
     New Password Too Short: "Det nya lösenordet måste innehålla minst 8 tecken."
     New Passwords Do Not Match: "De nya lösenorden stämmer inte överens."

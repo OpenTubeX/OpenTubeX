@@ -2162,6 +2162,7 @@ Settings:
     Confirm New Password: "Potrdi novo geslo"
     Save New Password: "Shrani novo geslo"
     Account Management Failed: "Podrobnosti računa za sinhronizacijo ni bilo mogoče naložiti."
+    Account Changed Elsewhere: "Račun za sinhronizacijo se je spremenil v drugem oknu. Poskusite znova, če se še vedno želite prijaviti tukaj."
     All Password Fields Required: "Izpolnite vsa polja za geslo."
     New Password Too Short: "Novo geslo mora imeti najmanj 8 znakov."
     New Passwords Do Not Match: "Novi gesli se ne ujemata."
