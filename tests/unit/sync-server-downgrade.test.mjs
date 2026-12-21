@@ -2526,9 +2526,10 @@ test('a sync cancelled by an IP block recovery run keeps what it applied as the 
   cancelUpload = () => {
     a.network.ipBlockRecoveryRunning = true
     a.ipBlockRecoveryRunEvents.dispatchEvent(new Event('change'))
+    // The run can end before the cancelled sync settles.
+    a.network.ipBlockRecoveryRunning = false
   }
   assert.equal(await a.actions.syncWithSyncServer(a.context, { automatic: true }), null)
-  a.network.ipBlockRecoveryRunning = false
   assert.deepEqual(Array.from(subscriptions(a), channel => channel.id).sort(), ['UC-elsewhere', 'UC-here', 'private-channel'])
 
   // Meanwhile, the other device removes what it added.

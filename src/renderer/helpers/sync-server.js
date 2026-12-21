@@ -159,9 +159,13 @@ export class SyncServerClient {
     this.serverInfoPromise = null
     this.requestControllers = new Set()
     this.cancelled = false
+    // Whether only a pause cancelled it: a lost connection or an IP block recovery run
+    this.pausedOnly = false
   }
 
-  cancel() {
+  /** @param {{ pause?: boolean }} [options] */
+  cancel({ pause = false } = {}) {
+    this.pausedOnly = (this.cancelled ? this.pausedOnly : true) && pause
     this.cancelled = true
     for (const controller of this.requestControllers) controller.abort()
   }

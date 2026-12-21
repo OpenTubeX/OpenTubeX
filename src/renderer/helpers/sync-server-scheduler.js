@@ -68,6 +68,8 @@ export function createSyncScheduler({
   let activeSyncPromise = null
   let activeSyncRemoteOnly = false
   let activeSyncStartedOnItsOwn = false
+  // A pause cancelled the active sync, which then returns no result
+  let activeSyncInterrupted = false
   /** @type {ReturnType<typeof setTimeout> | null} */
   let autoSyncTimer = null
   let autoSyncController = new AbortController()
@@ -116,7 +118,7 @@ export function createSyncScheduler({
     // A remote-only check may skip all merges, so it cannot consume local work.
     // A sync the user starts runs, while a paused one that started on its own skips.
     if (activeSyncPromise && ((activeSyncRemoteOnly && !options.remoteOnly) ||
-        (activeSyncStartedOnItsOwn && !startsOnItsOwn(options) && isPaused()))) {
+        (activeSyncStartedOnItsOwn && !startsOnItsOwn(options) && (isPaused() || activeSyncInterrupted)))) {
       // The running check releases its hold before the queued sync takes one.
       const releaseHold = holdAndroidBackgroundWork()
       return activeSyncPromise.catch(() => {}).then(() => {
@@ -146,11 +148,17 @@ export function createSyncScheduler({
         activeSyncPromise = null
         activeSyncRemoteOnly = false
         activeSyncStartedOnItsOwn = false
+        activeSyncInterrupted = false
         if (!autoSyncSignal.aborted) requestAutoSync(syncStarted)
         releaseHold()
       })
     }
     return activeSyncPromise
+  }
+
+  /** Records that a pause cancelled the running sync, if it started on its own. */
+  function interrupt() {
+    if (activeSyncPromise && activeSyncStartedOnItsOwn) activeSyncInterrupted = true
   }
 
   /** Waits for a running sync. Resolves to whether there was one. */
@@ -288,5 +296,5 @@ export function createSyncScheduler({
     for (const reason of reasons) schedule(reason)
   }
 
-  return { sync, waitForActiveSync, start, restart, stop, schedule, flush, resumeHidden }
+  return { sync, interrupt, waitForActiveSync, start, restart, stop, schedule, flush, resumeHidden }
 }
