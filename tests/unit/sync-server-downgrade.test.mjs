@@ -1049,6 +1049,122 @@ test('reauthentication cannot downgrade the same encrypted account', async () =>
   assert.ok(!f.requests.some(request => request.url.endsWith('/account/login')))
 })
 
+// What expiry leaves behind: the account's baseline, its privacy key, and which account it was.
+const expiredSession = {
+  syncServerToken: '',
+  syncServerExpiredSession: JSON.stringify(['https://sync.example', 'alice']),
+  syncServerSnapshot: JSON.stringify({ subscriptions: ['private-channel'] }),
+}
+
+for (const remoteData of ['saved key', 'other key', 'other salt']) {
+  test(`signing in again after the server ended the session ${remoteData === 'saved key' ? 'reuses the saved privacy key' : `asks for the passphrase when the data has another ${remoteData.slice(6)}`}`, async () => {
+    const f = fixture(expiredSession, {
+      encrypted: true,
+      respond: async (url, options) => {
+        const path = new URL(url).pathname
+        if (path === '/v1/encrypted_sync') return { collections: [{ collection: 'subscriptions', revision: 1 }], legacy_data: false }
+        if (path !== '/v1/encrypted_sync/subscriptions' || options.method === 'PUT') return
+        const key = remoteData === 'other key' ? Buffer.alloc(32, 3).toString('base64') : f.settings.syncServerPrivacyKey
+        const salt = remoteData === 'other salt' ? Buffer.alloc(16, 4).toString('base64') : f.settings.syncServerPrivacySalt
+        return {
+          revision: 1,
+          payload: await privacy.encryptSyncDocument([{ id: 'private-channel', name: 'Private subscription' }], key, salt, collectionContext('subscriptions')),
+        }
+      },
+    })
+    const saved = { key: f.settings.syncServerPrivacyKey, salt: f.settings.syncServerPrivacySalt }
+    const signIn = f.actions.authenticateSyncServer(f.context, credentials)
+    if (remoteData === 'saved key') {
+      await signIn
+      assert.equal(f.settings.syncServerToken, 'new-token')
+      assert.equal(f.settings.syncServerExpiredSession, '')
+      assert.deepEqual(JSON.parse(f.settings.syncServerSnapshot).subscriptions, ['private-channel'])
+    } else {
+      await assert.rejects(signIn, { message: errors.SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE })
+      assert.equal(f.settings.syncServerToken, '')
+    }
+    assert.deepEqual({ key: f.settings.syncServerPrivacyKey, salt: f.settings.syncServerPrivacySalt }, saved)
+  })
+}
+
+test('a saved privacy key does not sign in to an account without data to check it against', async () => {
+  const f = fixture(expiredSession, { encrypted: true })
+  await assert.rejects(f.actions.authenticateSyncServer(f.context, credentials), { message: errors.SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE })
+  assert.equal(f.settings.syncServerToken, '')
+})
+
+test('registering under an expired account’s username starts with a fresh baseline', async () => {
+  // A deleted account looks expired, and the server may let its username be registered again.
+  const f = fixture(expiredSession, { encrypted: true })
+  await f.actions.authenticateSyncServer(f.context, { ...credentials, mode: 'register', privacyPassphrase: 'alice-new-privacy-passphrase' })
+  assert.equal(f.settings.syncServerToken, 'new-token')
+  // Against the old baseline, the empty new account would delete the local subscription.
+  assert.deepEqual(Array.from(f.context.rootState.profiles.profileList[0].subscriptions, channel => channel.id), ['private-channel'])
+  assert.ok(f.dispatched.some(([action, value]) => action === 'updateSyncServerSnapshot' && value === '{}'))
+})
+
+for (const replacementData of [true, false]) {
+  test(`logging in to another account under an expired account’s username ${replacementData ? 'with data' : 'without data'} starts with a fresh baseline`, async () => {
+    // The account was deleted, and someone registered its username again with their own passphrase.
+    const passphrase = 'replacement-privacy-passphrase'
+    const replacement = await privacy.preparePrivacyKey(null, passphrase)
+    const f = fixture(expiredSession, {
+      encrypted: true,
+      respond: async (url, options) => {
+        const path = new URL(url).pathname
+        if (!replacementData) return
+        if (path === '/v1/encrypted_sync') return { collections: [{ collection: 'subscriptions', revision: 1 }], legacy_data: false }
+        if (path !== '/v1/encrypted_sync/subscriptions' || options.method === 'PUT') return
+        return { revision: 1, payload: await privacy.encryptSyncDocument([], replacement.key, replacement.salt, collectionContext('subscriptions')) }
+      },
+    })
+    await f.actions.authenticateSyncServer(f.context, { ...credentials, privacyPassphrase: passphrase })
+    assert.equal(f.settings.syncServerToken, 'new-token')
+    // Against the old baseline, the empty account would delete the local subscription.
+    assert.deepEqual(Array.from(f.context.rootState.profiles.profileList[0].subscriptions, channel => channel.id), ['private-channel'])
+    assert.ok(f.dispatched.some(([action, value]) => action === 'updateSyncServerSnapshot' && value === '{}'))
+  })
+}
+
+test('logging in to an expired plaintext account starts with a fresh baseline', async () => {
+  // Without a key, nothing shows that the username still names the same account.
+  const f = fixture({ ...expiredSession, syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerPrivacySalt: '' })
+  await f.actions.authenticateSyncServer(f.context, credentials)
+  assert.equal(f.settings.syncServerToken, 'new-token')
+  assert.ok(f.dispatched.some(([action, value]) => action === 'updateSyncServerSnapshot' && value === '{}'))
+})
+
+test('an interrupted sign-in to another account leaves neither its baseline nor a resumable session', async () => {
+  const f = fixture(expiredSession, { encrypted: true })
+  const dispatch = f.context.dispatch
+  f.context.dispatch = async (action, value) => {
+    const result = await dispatch(action, value)
+    // Turning sync off cancels the sign-in once the new username is saved.
+    if (action === 'updateSyncServerUsername') f.settings.syncServerEnabled = false
+    return result
+  }
+  await assert.rejects(f.actions.authenticateSyncServer(f.context, {
+    ...credentials, username: 'bob', privacyPassphrase: 'bob-privacy-passphrase',
+  }))
+  assert.equal(f.settings.syncServerUsername, 'bob')
+  assert.equal(f.settings.syncServerToken, '')
+  assert.equal(f.settings.syncServerSnapshot, '{}')
+  assert.equal(f.settings.syncServerExpiredSession, '')
+})
+
+test('signing in to another account stops when the previous baseline cannot be cleared', async () => {
+  const f = fixture(expiredSession, { encrypted: true })
+  const dispatch = f.context.dispatch
+  f.context.dispatch = async (action, value) => action === 'updateSyncServerSnapshot' ? false : dispatch(action, value)
+  await assert.rejects(f.actions.authenticateSyncServer(f.context, {
+    ...credentials, username: 'bob', privacyPassphrase: 'bob-privacy-passphrase',
+  }), { message: errors.SYNC_SIGN_IN_SAVE_FAILED_MESSAGE })
+  assert.equal(f.settings.syncServerUsername, 'alice')
+  assert.equal(f.settings.syncServerToken, '')
+  // The expired account can still be signed in to again without the passphrase.
+  assert.equal(f.settings.syncServerExpiredSession, expiredSession.syncServerExpiredSession)
+})
+
 test('a supplied privacy passphrase cannot silently select plaintext login', async () => {
   const f = fixture({ syncServerPrivacyMode: 'unknown', syncServerPrivacyKey: '' })
   await assert.rejects(f.actions.authenticateSyncServer(f.context, {
@@ -2828,7 +2944,7 @@ test('a skipped expiry finishes the sync without signing out the session another
   })
   assert.equal(await f.actions.syncWithSyncServer(f.context), null)
   assert.equal(f.context.state.syncServerStatus, 'idle')
-  assert.equal(f.context.state.syncServerSessionExpired, false)
+  assert.equal(f.settings.syncServerExpiredSession ?? '', '')
   assert.equal(f.settings.syncServerToken, 'saved-token')
 })
 
@@ -2861,17 +2977,17 @@ test('a rejected earlier session does not sign out the one another window signed
 
   // Signed in again
   f.settings.syncServerToken = 'saved-token'
-  f.context.state.syncServerSessionExpired = false
+  f.settings.syncServerExpiredSession = ''
   // Another window's sign-in is saved, but its settings have not reached this window yet.
   savedToken = 'other-window-token'
   await f.actions.expireSyncServerSession(f.context, 'saved-token')
   assert.equal(f.settings.syncServerToken, 'saved-token')
-  assert.equal(f.context.state.syncServerSessionExpired, false)
+  assert.equal(f.settings.syncServerExpiredSession, '')
 
   savedToken = 'saved-token'
   await f.actions.expireSyncServerSession(f.context, 'saved-token')
   assert.equal(f.settings.syncServerToken, '')
-  assert.equal(f.context.state.syncServerSessionExpired, true)
+  assert.equal(f.settings.syncServerExpiredSession, JSON.stringify(['https://sync.example', 'alice']))
 })
 
 test('a sign-in writes nothing and ends its session when another window signed in meanwhile', async () => {
@@ -2919,7 +3035,7 @@ test('a sign-in while connected writes nothing when it cannot sign the earlier a
   const f = fixture({ syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerSnapshot: snapshot })
   const dispatch = f.context.dispatch
   f.context.dispatch = (action, value, options) => action === 'replaceSyncServerToken' ? Promise.resolve(false) : dispatch(action, value, options)
-  await assert.rejects(f.actions.authenticateSyncServer(f.context, { ...credentials, username: 'bob' }), /Could not sign out of sync/)
+  await assert.rejects(f.actions.authenticateSyncServer(f.context, { ...credentials, username: 'bob' }), /Could not save the sign-in on this device/)
   assert.equal(f.settings.syncServerSnapshot, snapshot)
   assert.equal(f.settings.syncServerUsername, 'alice')
   assert.equal(f.settings.syncServerToken, 'saved-token')
@@ -2955,37 +3071,35 @@ test('a pairing that cannot sign the earlier account out ends the session it was
     privacySalt: Buffer.alloc(16, 4).toString('base64'),
     deviceId: 'device',
     deviceName: 'Laptop',
-  }), /Could not sign out of sync/)
+  }), /Could not save the sign-in on this device/)
   assert.equal(f.settings.syncServerUsername, 'alice')
   assert.deepEqual(f.requests.filter(request => request.method === 'DELETE').map(request => new URL(request.url).pathname), ['/v1/account/sessions/paired-login'])
 })
 
 test('a sign-in whose baseline reset fails keeps them with the account they belong to', async () => {
   const snapshot = JSON.stringify({ subscriptions: ['UC-alice'] })
-  const f = fixture({ syncServerToken: '', syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerSnapshot: snapshot })
-  f.context.state.syncServerSessionExpired = true
+  const f = fixture({ syncServerToken: '', syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerSnapshot: snapshot, syncServerExpiredSession: JSON.stringify(['https://sync.example', 'alice']) })
   const dispatch = f.context.dispatch
   f.context.dispatch = (action, value, options) => action === 'updateSyncServerSnapshot' ? Promise.resolve(false) : dispatch(action, value, options)
-  await assert.rejects(f.actions.authenticateSyncServer(f.context, { ...credentials, username: 'bob' }), /Could not save the sync sign-in/)
+  await assert.rejects(f.actions.authenticateSyncServer(f.context, { ...credentials, username: 'bob' }), /Could not save the sign-in on this device/)
   // A retry as the other account doesn't resume these baselines.
   assert.equal(f.settings.syncServerUsername, 'alice')
   assert.equal(f.settings.syncServerSnapshot, snapshot)
 })
 
 test('a sign-in to another account that reset the baselines resumes nothing later', async () => {
-  const f = fixture({ syncServerToken: '', syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerLastSyncAt: 5 })
-  f.context.state.syncServerSessionExpired = true
+  const f = fixture({ syncServerToken: '', syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerLastSyncAt: 5, syncServerExpiredSession: JSON.stringify(['https://sync.example', 'alice']) })
   const dispatch = f.context.dispatch
   f.context.dispatch = (action, value, options) => action === 'updateSyncServerLastSyncAt' ? Promise.resolve(false) : dispatch(action, value, options)
-  await assert.rejects(f.actions.authenticateSyncServer(f.context, { ...credentials, username: 'bob' }), /Could not save the sync sign-in/)
-  assert.equal(f.context.state.syncServerSessionExpired, false)
+  await assert.rejects(f.actions.authenticateSyncServer(f.context, { ...credentials, username: 'bob' }), /Could not save the sign-in on this device/)
+  assert.equal(f.settings.syncServerExpiredSession, '')
 })
 
 test('a sign-in whose account fields could not be saved does not save its token', async () => {
   const f = fixture({ syncServerToken: '', syncServerPrivacyMode: 'unknown', syncServerPrivacyKey: '' })
   const dispatch = f.context.dispatch
   f.context.dispatch = (action, value, options) => action === 'updateSyncServerSnapshot' ? Promise.resolve(false) : dispatch(action, value, options)
-  await assert.rejects(f.actions.authenticateSyncServer(f.context, { ...credentials, username: 'bob' }), /Could not save the sync sign-in/)
+  await assert.rejects(f.actions.authenticateSyncServer(f.context, { ...credentials, username: 'bob' }), /Could not save the sign-in on this device/)
   assert.equal(f.settings.syncServerToken, '')
 })
 
@@ -3008,7 +3122,7 @@ test('a pairing whose sign-in could not be saved fails and ends the session it w
     privacySalt: Buffer.alloc(16, 4).toString('base64'),
     deviceId: 'device',
     deviceName: 'Laptop',
-  }), /Could not save the sync sign-in/)
+  }), /Could not save the sign-in on this device/)
   assert.deepEqual(f.requests.filter(request => request.method === 'DELETE').map(request => new URL(request.url).pathname), ['/v1/account/sessions/paired-login'])
 })
 
@@ -3106,18 +3220,25 @@ test('deleting the account finishes when another window signed in to another acc
   assert.equal(f.settings.syncServerUsername, 'alice')
 })
 
-test('signing in again after an expiry resumes only the account it expired', async () => {
-  const snapshot = JSON.stringify({ subscriptions: ['UC-other-account'] })
-  const f = fixture({ syncServerToken: '', syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerSnapshot: snapshot }, {
-    // Another account signed in and expired in another window meanwhile.
-    settingsReader: settings => Object.entries({ ...settings, syncServerUsername: 'carol' })
-      .map(([_id, value]) => ({ _id, value })),
+for (const replacedElsewhere of [false, true]) {
+  test(`signing in again after an expiry ${replacedElsewhere ? 'resets the baselines when another account expired in another window meanwhile' : 'resumes the baselines of the account it expired'}`, async () => {
+    const server = encryptedSyncServer()
+    let savedRecord
+    const f = fixture({}, {
+      encrypted: true,
+      respond: server.respond,
+      settingsReader: settings => Object.entries({ ...settings, ...(savedRecord === undefined ? {} : { syncServerExpiredSession: savedRecord }) })
+        .map(([_id, value]) => ({ _id, value })),
+    })
+    await f.actions.syncWithSyncServer(f.context)
+    await f.actions.expireSyncServerSession(f.context, 'saved-token')
+    // Another window signed in to another account, and that session expired too.
+    if (replacedElsewhere) savedRecord = JSON.stringify(['https://sync.example', 'carol'])
+    await f.actions.authenticateSyncServer(f.context, { ...credentials, privacyPassphrase: undefined })
+    const resets = f.dispatched.some(([action, value]) => action === 'updateSyncServerSnapshot' && value === '{}')
+    assert.equal(resets, replacedElsewhere)
   })
-  f.context.state.syncServerSessionExpired = true
-  await f.actions.authenticateSyncServer(f.context, credentials)
-  // Reset before the first sync of the account signed in to
-  assert.ok(f.dispatched.some(([action, value]) => action === 'updateSyncServerSnapshot' && value === '{}'))
-})
+}
 
 test('a disconnect whose sign-out could not be saved keeps the baselines of the signed-in account', async () => {
   const snapshot = JSON.stringify({ subscriptions: ['UC-kept'] })

@@ -1816,6 +1816,10 @@ Settings:
     Import backup formats: "対応形式: OpenTubeX（.zip）、NewPipeバックアップ（.zip）"
     Feeds Skipped: ポッドキャストやその他のフィードはスキップされました。フォローするには、「登録チャンネル › RSS フィード」で RSS フィードをオンにしてから、そこでファイルをインポートしてください。
   Sync Settings:
+    Saved Privacy Key Login Hint: "このデバイスにはこのアカウントのプライバシーキーがまだ保存されているため、プライバシーパスフレーズは空のままでかまいません。"
+    Pairing Unavailable: "別のデバイスとペアリングするには、安全なペアリングに対応した https:// アドレスの同期サーバーが必要です。"
+    Saved Privacy Key Rejected: "このデバイスに保存されたプライバシーキーでは、同期データのロックを解除できなくなりました。プライバシーパスフレーズを入力してください。"
+    Sign In Save Failed: "このデバイスにサインイン情報を保存できませんでした。もう一度サインインしてください。"
     Move Sync Now to App Header: "同期ボタンをアプリのヘッダーに移動"
     Unsupported Sync Data: 'サポートされていないか無効な暗号化同期データです'
     Incorrect Privacy Passphrase: 'プライバシーパスフレーズが正しくないか、同期データが破損しています'

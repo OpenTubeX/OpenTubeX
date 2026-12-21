@@ -275,6 +275,7 @@ Settings:
       Everforest Light Low: Everforest Light （弱）
       Everforest Light Hard: Everforest Light （强）
       Catppuccin Latte: Catppuccin Latte
+      Valyrian: Valyrian
     Main Color Theme:
       Main Color Theme: '主题色'
       Red: '红'
@@ -365,7 +366,6 @@ Settings:
     Secondary Color Theme: '次主题色'
         #* Main Color Theme
     UI Scale: UI缩放
-    Expand Side Bar by Default: 默认展开侧边栏
     Disable Smooth Scrolling: 禁用平滑滚动
     Hide Side Bar Labels: 隐藏侧边栏标签
     Hide OpenTubeX Header Logo: 隐藏 OpenTubeX 标题徽标

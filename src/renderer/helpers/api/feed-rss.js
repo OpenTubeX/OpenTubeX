@@ -44,7 +44,8 @@ export function parseSubscriptionRss(rss, channelId) {
       }
     } else if (node.local === 'name' && stack.at(-1)?.local === 'author') name = node.text
   }
-  parser.write(rss).close()
+  // sax rejects white space before an XML declaration.
+  parser.write(rss.trim()).close()
   if (!feed || name === null) throw new Error('Invalid subscription RSS feed')
   return {
     name,

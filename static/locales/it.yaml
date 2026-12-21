@@ -278,6 +278,7 @@ Settings:
       Everforest Dark Hard: Foresta sempreverde scura forte
       Everforest Light Hard: Foresta sempreverde chiara forte
       Catppuccin Latte: Cappuccino latte
+      Valyrian: Valyrian
     Main Color Theme:
       Main Color Theme: 'Colore principale del tema'
       Red: 'Rosso'
@@ -369,7 +370,6 @@ Settings:
         #* Main Color Theme
     UI Scale: Dimensioni dell'interfaccia utente
     Disable Smooth Scrolling: Disabilita lo scorrimento fluido
-    Expand Side Bar by Default: Espandi automaticamente la barra laterale
     Hide Side Bar Labels: Nascondi le etichette della barra laterale
     Hide OpenTubeX Header Logo: Nascondi il logo dell'intestazione di OpenTubeX
   Player Settings:

@@ -392,7 +392,6 @@ Settings:
     UI Scale: "Interface scale"
     UI Roundness: "Corner roundness"
     Disable Smooth Scrolling: Disable smooth scrolling
-    Expand Side Bar by Default: Expand side bar by default
     Hide Side Bar Labels: Hide side bar labels
     Hide OpenTubeX Header Logo: Hide OpenTubeX header logo
     Show Toast Timeout Indicator: "Show how long pop-up messages stay"

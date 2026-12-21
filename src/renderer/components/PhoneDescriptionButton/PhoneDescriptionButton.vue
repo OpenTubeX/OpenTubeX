@@ -1,6 +1,6 @@
 <template>
   <button
-    v-if="parsedDescription.excerpt || parsedDescription.hasImages || chips.length > 0 || license"
+    v-if="$slots.stats || parsedDescription.excerpt || parsedDescription.hasImages || chips.length > 0 || license"
     type="button"
     class="phonePanelButton phonePanelCard phoneDescriptionButton"
     aria-haspopup="dialog"
@@ -13,11 +13,19 @@
   >
     <span class="phoneDescriptionContent">
       <span class="phoneDescriptionHeading">
-        <FtIcon
-          :icon="['fas', 'file-lines']"
-          aria-hidden="true"
-        />
-        <span class="phoneDescriptionTitle">{{ t('Description.Title') }}</span>
+        <!-- The watch page leads with the views and date, which say what the card is -->
+        <span
+          v-if="$slots.stats"
+          :id="`${id}-stats`"
+          class="phoneDescriptionTitle"
+        ><slot name="stats" /></span>
+        <template v-else>
+          <FtIcon
+            :icon="['fas', 'file-lines']"
+            aria-hidden="true"
+          />
+          <span class="phoneDescriptionTitle">{{ t('Description.Title') }}</span>
+        </template>
         <FtIcon
           :icon="['fas', 'angle-down']"
           aria-hidden="true"
@@ -55,7 +63,7 @@
 </template>
 
 <script setup>
-import { computed, useId } from 'vue'
+import { computed, useId, useSlots } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 import { formatNumber } from '../../helpers/utils'
@@ -77,6 +85,7 @@ const EXCERPT_LENGTH = 300
 const emit = defineEmits(['open'])
 const { t } = useI18n()
 const id = useId()
+const slots = useSlots()
 
 const parsedDescription = computed(() => {
   // Prefer the escaped HTML (Invidious), since `description` is plain text there.
@@ -111,6 +120,7 @@ const chips = computed(() => [
 ].filter(Boolean))
 
 const describedBy = computed(() => [
+  slots.stats && `${id}-stats`,
   parsedDescription.value.excerpt && `${id}-excerpt`,
   chips.value.length > 0 && `${id}-chips`
 ].filter(Boolean).join(' ') || null)

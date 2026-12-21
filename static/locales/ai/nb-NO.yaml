@@ -977,6 +977,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Valyrisk
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Lys"
       Tally Dark: "Tally Mørk"
@@ -1816,6 +1817,10 @@ Settings:
     Import backup formats: "Støttede formater: OpenTubeX (.zip), NewPipe-sikkerhetskopi (.zip)"
     Feeds Skipped: Podkaster og andre strømmer ble hoppet over. Slå på RSS-strømmer under Abonnementer › RSS-strømmer, og importer deretter filen der for å følge dem.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Denne enheten har fortsatt personvernnøkkelen for denne kontoen, så du kan la personvernpassordfrasen stå tom."
+    Pairing Unavailable: "Paring med en annen enhet krever en synkroniseringsserver med en https://-adresse som støtter sikker paring."
+    Saved Privacy Key Rejected: "Den lagrede personvernnøkkelen på denne enheten låser ikke lenger opp de synkroniserte dataene. Skriv inn personvernpassordfrasen din."
+    Sign In Save Failed: "Kunne ikke lagre påloggingen på denne enheten. Prøv å logge inn igjen."
     Move Sync Now to App Header: "Flytt synkroniseringsknappen til topplinjen i appen"
     Unsupported Sync Data: 'Ikke-støttede eller ugyldige krypterte synkroniseringsdata'
     Incorrect Privacy Passphrase: 'Feil passordfrase for personvern eller skadde synkroniseringsdata'

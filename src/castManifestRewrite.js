@@ -54,7 +54,8 @@ export function rewriteCastDash(xml, base, register, dashContext, onRoot, { sing
   parser.ontext = text => stack.at(-1).children.push(text)
   parser.oncdata = parser.ontext
   parser.ondoctype = () => { throw new Error('Unsupported Cast manifest doctype') }
-  parser.write(xml).close()
+  // sax rejects white space before an XML declaration.
+  parser.write(xml.trim()).close()
   const documentRoot = root.children.find(node => typeof node !== 'string')
   if (documentRoot?.name.split(':').at(-1) !== (dashContext?.rootName ?? 'MPD')) {
     throw new Error('Invalid Cast DASH manifest')

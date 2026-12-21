@@ -275,6 +275,7 @@ Settings:
       Solarized Dark: Solarized tmavá
       Everforest Dark Medium: Everforest tmavá stredná
       Catppuccin Latte: Catppuccin Latte
+      Valyrian: Valyrian
     Main Color Theme:
       Main Color Theme: 'Hlavná farba témy'
       Red: 'Červená'
@@ -366,7 +367,6 @@ Settings:
         #* Main Color Theme
     UI Scale: Veľkosť UI
     Disable Smooth Scrolling: Vypnúť plynulé posúvanie
-    Expand Side Bar by Default: Predvolene rozbaliť bočnú lištu
     Hide Side Bar Labels: Skryť označenia bočnej lišty
     Hide OpenTubeX Header Logo: Skryť logo hlavičky OpenTubeX
   Player Settings:

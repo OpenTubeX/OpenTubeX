@@ -144,7 +144,7 @@ export const SYNC_SETTING_LABELS = {
   fullscreenLandscapeRotation: 'Settings.Player Settings.Rotate Wide Videos to Landscape in Fullscreen',
   fullscreenRotationIgnoresSystemLock: 'Settings.Player Settings.Ignore System Rotation Lock for Fullscreen',
   keepStatusBarHiddenInFullscreen: 'Settings.Player Settings.Keep Status Bar Hidden in Fullscreen',
-  expandSideBar: 'Settings.Theme Settings.Expand Side Bar by Default',
+  expandSideBar: 'Expand side navigation',
   externalLinkHandling: 'Settings.General Settings.External Link Handling.External Link Handling',
   thumbnailLeftSwipeAction: 'Settings.General Settings.Thumbnail Swipe Gestures.Left',
   thumbnailRightSwipeAction: 'Settings.General Settings.Thumbnail Swipe Gestures.Right',

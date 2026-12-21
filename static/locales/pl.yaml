@@ -355,6 +355,7 @@ Settings:
       Everforest Dark Low: Everforest Lekko Ciemny
       Everforest Light Medium: Everforest Jasny
       Catppuccin Latte: Catppuccin Latte
+      Valyrian: Walyriański
       Custom: Niestandardowe
     Main Color Theme:
       Main Color Theme: 'Główny kolor motywu'
@@ -446,7 +447,6 @@ Settings:
     Secondary Color Theme: 'Drugi kolor motywu'
         #* Main Color Theme
     UI Scale: Skala UI
-    Expand Side Bar by Default: Domyślnie rozwiń pasek boczny
     Disable Smooth Scrolling: Wyłącz płynne przewijanie
     Hide Side Bar Labels: Schowaj etykiety paska bocznego
     Hide OpenTubeX Header Logo: Schowaj logo OpenTubeX z paska górnego

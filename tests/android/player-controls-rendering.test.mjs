@@ -68,8 +68,9 @@ for (const [classic, scale] of [[false, 1.25], [true, 1]]) {
       const layout = () => frame.evaluate(async layoutSource => {
         const panel = document.querySelector('.shaka-controls-button-panel')
         // Exercise the component's actual layout function in this frame. The
-        // frame has no OverlayScrollbars, so the speed preset scroll clamp is a no-op.
-        const updateRightControlGlass = new Function(`const clampOverlayScrollLeft = () => {}\n${layoutSource}\nupdateControlPanelLayout(arguments[0])\nreturn updateRightControlGlass`)(panel)
+        // frame has no OverlayScrollbars, so the speed preset scroll clamp is a
+        // no-op, and no build that defines process.env for the mobile app.
+        const updateRightControlGlass = new Function(`const clampOverlayScrollLeft = () => {}\nconst process = { env: { IS_CAPACITOR: true } }\n${layoutSource}\nupdateControlPanelLayout(arguments[0])\nreturn updateRightControlGlass`)(panel)
         // Measure the layout users end up with. The chapter button animates
         // into its compact size where interpolate-size is supported (Chromium
         // 129 and later), and the right pill follows the buttons afterwards.

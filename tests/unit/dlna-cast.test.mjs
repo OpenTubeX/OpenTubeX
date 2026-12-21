@@ -30,6 +30,9 @@ test('reads an AVTransport endpoint from a MediaRenderer description', () => {
     controlUrl: 'http://192.168.1.7:8000/upnp/control',
     serviceType: 'urn:schemas-upnp-org:service:AVTransport:1'
   })
+  // Some renderers send white space before the XML declaration.
+  assert.equal(parseDlnaDevice(`\r\n${description}`, 'http://192.168.1.7:8000/device.xml', '192.168.1.7')?.name,
+    'Living Room & TV')
   assert.equal(parseDlnaDevice(description, 'http://192.168.1.7/device.xml', '192.168.1.8'), null)
   assert.equal(parseDlnaDevice(description.replace('/upnp/control', 'http://television.local:8000/upnp/control'),
     'http://192.168.1.7:8000/device.xml', '192.168.1.7').controlUrl,

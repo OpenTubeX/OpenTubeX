@@ -92,3 +92,42 @@
     min-block-size: var(--phone-touch-target, 48px);
   }
 }
+
+/* The likes and dislikes become buttons of the labeled phone toolbar. */
+.stacked,
+.stacked .likeSection,
+.stacked .likeCounts {
+  display: contents;
+}
+
+.stacked .likeBar {
+  display: none;
+}
+
+.stacked :is(.likeCount, .dislikeCount) {
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  min-inline-size: max-content;
+  min-block-size: 56px;
+
+  /* No inline padding, which would widen it beyond the equal share of the other buttons */
+  padding-block: 6px;
+  padding-inline: 0;
+  border-radius: var(--shape-corner-medium);
+  background-color: transparent;
+  font-size: 20px;
+  line-height: 0;
+}
+
+.stacked .countValue {
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

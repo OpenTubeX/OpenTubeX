@@ -1,5 +1,8 @@
 <template>
-  <FtCard class="watchVideoInfo">
+  <FtCard
+    class="watchVideoInfo"
+    :class="{ phoneVideoInfo: phone }"
+  >
     <div class="videoHeader">
       <div class="videoHeaderText">
         <div class="videoHeading">
@@ -69,74 +72,29 @@
             </div>
           </div>
         </div>
-        <FtInlineMetadata
-          class="datePublishedAndViewCount"
-          icon-labels
-        >
-          <span
-            v-if="showMetadataSkeleton"
-            class="metadataLineSkeleton ft-shimmer"
-            aria-hidden="true"
-          />
-          <template v-else>
-            <span
-              v-if="isPremiereInProgress"
-              class="publishedDate"
-            ><FtIcon
-              :icon="['fas', 'tower-broadcast']"
-              class="statIcon"
-              aria-hidden="true"
-            />{{ t('Video.Premiere started', { timeAgo: publishedTimeAgo }) }}</span>
-            <span
-              v-else-if="publishedDateText"
-              class="publishedDate"
-              :title="publishedDateText"
-            ><FtIcon
-              :icon="['fas', 'calendar-days']"
-              class="statIcon"
-              role="img"
-              :aria-label="publishedString"
-            />{{ dateString }}</span>
-            <span
-              v-if="publishedTimeAgo && !isPremiereInProgress"
-              class="publishedTimeAgo"
-            ><FtIcon
-              :icon="['fas', 'clock']"
-              class="statIcon"
-              aria-hidden="true"
-            />{{ publishedTimeAgo }}</span>
-            <span
-              v-if="parsedViewCount"
-              class="videoViews"
-            ><FtIcon
-              :icon="['fas', 'eye']"
-              class="statIcon"
-              aria-hidden="true"
-            />{{ parsedViewCount }}</span>
-            <bdi
-              v-if="category"
-              class="videoCategory"
-              :title="`${t('Description.Video Category')} ${category}`"
-            ><FtIcon
-              :icon="['fas', 'icons']"
-              class="statIcon"
-              role="img"
-              :aria-label="t('Description.Video Category')"
-            />{{ category }}</bdi>
-          </template>
-        </FtInlineMetadata>
+        <WatchVideoStats
+          v-if="!hideStats"
+          :published="published"
+          :view-count="viewCount"
+          :category="category"
+          :is-live="isLive"
+          :is-live-content="isLiveContent"
+          :pending="metadataPending"
+        />
       </div>
-      <div
-        v-if="showLikesSkeleton"
-        class="likesSkeleton ft-shimmer"
-        aria-hidden="true"
-      />
-      <WatchVideoLikes
-        v-else
-        :like-count="likeCount"
-        :dislike-count="useReturnYoutubeDislikes ? dislikeCount : null"
-        :video-id="offline ? '' : id"
-      />
+      <template v-if="!phone">
+        <div
+          v-if="showLikesSkeleton"
+          class="likesSkeleton ft-shimmer"
+          aria-hidden="true"
+        />
+        <WatchVideoLikes
+          v-else
+          :like-count="likeCount"
+          :dislike-count="useReturnYoutubeDislikes ? dislikeCount : null"
+          :video-id="offline ? '' : id"
+        />
+      </template>
     </div>
     <div class="videoButtons">
       <div
@@ -228,6 +186,7 @@
           <div class="channelDetails">
             <div
               v-if="!hideUploader"
+              class="channelNameBlock"
             >
               <component
                 :is="enableChannelLinks ? 'RouterLink' : 'span'"
@@ -246,13 +205,17 @@
                   :artist="channelVerifiedArtist"
                 />
               </component>
+              <span
+                v-if="phoneSubscriberCount"
+                class="channelSubscriberCount"
+              >{{ phoneSubscriberCount }}</span>
             </div>
             <FtSubscribeButton
               v-if="channelId && !hideUnsubscribeButton"
               :channel-id="channelId"
               :channel-name="channelName"
               :channel-thumbnail="channelThumbnail"
-              :subscription-count-text="subscriptionCountText"
+              :subscription-count-text="phone ? '' : subscriptionCountText"
             />
           </div>
         </template>
@@ -266,12 +229,32 @@
         :actions="toolbarActions"
         :overflow-order="OVERFLOW_ORDER"
         :dropdown-portal="channelSettingDropdownPortal"
+        :labeled="phone"
       >
+        <template
+          v-if="phone"
+          #leading
+        >
+          <!-- Keeps the other buttons from narrowing when the likes arrive -->
+          <span
+            v-if="showLikesSkeleton"
+            class="likesColumnSkeleton"
+            aria-hidden="true"
+          ><span class="ft-shimmer" /></span>
+          <WatchVideoLikes
+            v-else
+            :like-count="likeCount"
+            :dislike-count="useReturnYoutubeDislikes ? dislikeCount : null"
+            :video-id="offline ? '' : id"
+            stacked
+          />
+        </template>
         <template #primary="{ inToolbar }">
           <slot name="cast-action" />
           <FtIconButton
             v-if="showPlaylists && !isUpcoming && !hidePlaylistActions"
             :title="t('User Playlists.Add to Playlist')"
+            :label="t('User Playlists.Save')"
             :icon="isInAnyPlaylist ? ['fac', 'playlist-check'] : ['fac', 'playlist-add']"
             theme="base-no-default"
             force-dropdown
@@ -297,8 +280,11 @@
             theme="base-no-default"
             @click="saveWatchedProgressManually"
           />
+          <!-- Phones open its menu from the More menu -->
           <WatchChannelSettingsButton
             v-if="!isUpcoming"
+            ref="channelSettingsButton"
+            class="channelSettingsButton"
             :channel-id="channelId"
             :current-playback-rate="currentPlaybackRate"
             :current-video-quality="currentVideoQuality"
@@ -368,12 +354,21 @@
             :id="id"
             :get-timestamp="getTimestamp"
             :playlist-id="playlistId"
+            :label="t('Downloads.Share')"
             theme="base-no-default"
           />
         </template>
         <template #trailing>
+          <FtIconButton
+            v-if="downloadAvailable && phone"
+            ref="downloadButton"
+            :title="t('Downloads.Download')"
+            :icon="['fas', 'download']"
+            theme="base-no-default"
+            @click="openDownloadMenu"
+          />
           <FtButton
-            v-if="downloadAvailable"
+            v-else-if="downloadAvailable"
             ref="downloadButton"
             class="downloadButton"
             :title="t('Downloads.Download')"
@@ -430,7 +425,6 @@ import { useI18n } from 'vue-i18n'
 
 import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
 import FtButton from '../FtButton/FtButton.vue'
-import FtInlineMetadata from '../FtInlineMetadata/FtInlineMetadata.vue'
 import FtCard from '../ft-card/ft-card.vue'
 import FtCollaboratorsPrompt from '../FtCollaboratorsPrompt/FtCollaboratorsPrompt.vue'
 import FtDeArrowLogo from '../FtDeArrowLogo/FtDeArrowLogo.vue'
@@ -443,23 +437,20 @@ import WatchVideoMetadataHistory from '../WatchVideoMetadataHistory/WatchVideoMe
 import WatchVideoToolbar from '../WatchVideoToolbar/WatchVideoToolbar.vue'
 import WatchChannelSettingsButton from '../WatchChannelSettingsButton/WatchChannelSettingsButton.vue'
 import WatchVideoLikes from '../WatchVideoLikes/WatchVideoLikes.vue'
+import WatchVideoStats from '../WatchVideoStats/WatchVideoStats.vue'
 
 import store from '../../store'
 
 import { vSaferHtml } from '../../directives/vSaferHtml'
 
 import { linkifyHashtagsAndHandles } from '../../helpers/descriptionLinks'
-import { escapeHTML, formatViewCount, getRelativeTimeFromDate, getVideoThumbnailUrl, isUnloadedBackgroundTabClick, openInExternalPlayer, openInternalPath, showToast } from '../../helpers/utils'
+import { escapeHTML, getVideoThumbnailUrl, isUnloadedBackgroundTabClick, openInExternalPlayer, openInternalPath, showToast } from '../../helpers/utils'
 import { translateSponsorBlockCategory } from '../../helpers/player/utils'
 import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetadata'
-import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
-import { formatDate } from '../../helpers/dateFormat'
 import { isSignedInToYouTube } from '../../helpers/youtube-account-state'
 import { CHANNEL_PREFERENCE_TYPES } from '../../helpers/channel-preferences'
-
-const dateFormat = computed(() => store.getters.getDateFormat)
 
 const props = defineProps({
   offline: {
@@ -713,6 +704,30 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  /** The phone layout, which moves the likes into the labeled toolbar */
+  phone: {
+    type: Boolean,
+    default: false
+  },
+  /** Leaves the date, views, and category to the phone description card */
+  hideStats: {
+    type: Boolean,
+    default: false
+  },
+  /** Whether the cast-action slot has a Cast button, which phones open from More */
+  castAvailable: {
+    type: Boolean,
+    default: false
+  },
+  casting: {
+    type: Boolean,
+    default: false
+  },
+  /** Picks the plural of the phone layout's subscriber count */
+  subscriptionCount: {
+    type: Number,
+    default: null
+  },
   hideFullscreenDockActions: {
     type: Boolean,
     default: false
@@ -740,13 +755,14 @@ const emit = defineEmits([
   'toggle-transcript',
   'toggle-live-chat',
   'toggle-original-title',
+  'open-cast-menu',
 ])
 
 const USING_ELECTRON = process.env.IS_ELECTRON
 
 const { locale, t } = useI18n()
-const relativeTimeNow = useRelativeTimeClock()
 
+const channelSettingsButton = useTemplateRef('channelSettingsButton')
 const showCollaboratorsPrompt = ref(false)
 const showFormatPrompt = ref(false)
 const showMetadataHistory = ref(false)
@@ -771,6 +787,22 @@ const toolbarActions = computed(() => ({
     label: t('Video.Save Watched Progress'),
     icon: ['fas', 'bars-progress'],
     run: saveWatchedProgressManually
+  },
+  // These open their own menus, from the toolbar outside the phone layout
+  cast: {
+    visible: props.phone && props.castAvailable,
+    label: t('Video.Player.Cast'),
+    icon: ['fas', 'cast'],
+    active: props.casting,
+    opensOverlay: true,
+    run: trigger => emit('open-cast-menu', trigger)
+  },
+  channelSettings: {
+    visible: props.phone && Boolean(channelSettingsButton.value?.hasActions),
+    label: t('Video.Save Channel Setting'),
+    icon: ['fas', 'floppy-disk'],
+    opensOverlay: true,
+    run: trigger => channelSettingsButton.value?.openMenu(trigger)
   },
   sponsorBlock: {
     visible: useSponsorBlock.value && !props.isUpcoming && !props.hideFullscreenDockActions,
@@ -825,7 +857,7 @@ const toolbarActions = computed(() => ({
 }))
 
 // The order in which actions move to the More menu
-const OVERFLOW_ORDER = ['saveThumbnail', 'metadataHistory', 'saveProgress', 'externalPlayer', 'formats', 'sponsorBlock', 'transcript', 'liveChat', 'quickBookmark']
+const OVERFLOW_ORDER = ['saveThumbnail', 'metadataHistory', 'cast', 'channelSettings', 'saveProgress', 'externalPlayer', 'formats', 'sponsorBlock', 'transcript', 'liveChat', 'quickBookmark']
 
 function saveThumbnail() {
   // Saves a chosen video frame as shown. Placeholders get the best thumbnail instead.
@@ -848,7 +880,9 @@ const downloadMenuItems = computed(() => downloadTemplateMenuItems({
 }))
 
 function openDownloadMenu() {
-  openButtonMenu(downloadButton.value.$el, downloadMenuItems, t('Downloads.Download'))
+  // The phone toolbar's icon button wraps its button
+  const element = downloadButton.value.$el
+  openButtonMenu(element.querySelector('button') ?? element, downloadMenuItems, t('Downloads.Download'))
 }
 
 function closeDownloadMenu() {
@@ -899,6 +933,12 @@ const hideUploader = computed(() => store.getters.getHideUploader)
 
 const hasMultipleCollaborators = computed(() => props.channelCollaborators.length > 1)
 
+// Phones show the count below the channel name instead of in the Subscribe button
+const phoneSubscriberCount = computed(() => {
+  if (!props.phone || props.subscriptionCountText === '' || store.getters.getHideChannelSubscriptions) return ''
+  return t('Global.Counts.Subscriber Count', { count: props.subscriptionCountText }, props.subscriptionCount ?? 2)
+})
+
 const collaboratorSummaryName = computed(() => {
   const names = props.channelCollaborators.map(collaborator => collaborator.name).filter(Boolean)
 
@@ -931,72 +971,6 @@ const showLikesSkeleton = computed(() => props.metadataPending &&
   !canRateLikes.value &&
   props.likeCount === null &&
   (!useReturnYoutubeDislikes.value || props.dislikeCount === null))
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const hideVideoViews = computed(() => store.getters.getHideVideoViews)
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const shortenViewCounts = computed(() => store.getters.getShortenViewCounts)
-
-const parsedViewCount = computed(() => {
-  if (hideVideoViews.value || props.viewCount == null) {
-    return null
-  }
-
-  return t('Global.Counts.View Count', { count: formatViewCount(props.viewCount, shortenViewCounts.value) }, props.viewCount)
-})
-
-const validPublishedDate = computed(() => {
-  if (!Number.isFinite(props.published) || props.published <= 0) return null
-
-  const date = new Date(props.published)
-  return Number.isNaN(date.getTime()) ? null : date
-})
-
-const dateString = computed(() => {
-  if (!validPublishedDate.value) return ''
-
-  const localeDateString = formatDate(
-    validPublishedDate.value,
-    locale.value,
-    dateFormat.value,
-    { dateStyle: 'medium' }
-  )
-  // replace spaces with no break spaces to make the date act as a single entity while wrapping
-  return localeDateString.replaceAll(' ', '\u00A0')
-})
-
-const publishedTimeAgo = computed(() => {
-  if (!locale.value || !validPublishedDate.value || props.published > relativeTimeNow.value) {
-    return ''
-  }
-
-  return getRelativeTimeFromDate(props.published, false, true, relativeTimeNow.value)
-})
-
-const isPremiereInProgress = computed(() => {
-  return props.isLive && !props.isLiveContent
-})
-
-const publishedString = computed(() => {
-  if (props.isLive && props.isLiveContent) {
-    return t('Video.Started streaming on')
-  } else if (props.isLiveContent && !props.isLive) {
-    return t('Video.Streamed on')
-  } else {
-    return t('Video.Published on')
-  }
-})
-
-const publishedDateText = computed(() => {
-  if (!dateString.value) {
-    return ''
-  }
-
-  return `${publishedString.value} ${dateString.value}`
-})
-
-const showMetadataSkeleton = computed(() => props.metadataPending && !isPremiereInProgress.value && !publishedDateText.value)
 
 /**
  * @param {'dash' | 'legacy' | 'audio'} value

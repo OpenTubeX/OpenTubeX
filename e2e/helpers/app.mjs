@@ -1575,7 +1575,10 @@ export async function keepAppClasses(page, ...classNames) {
 
 /** Waits until a window opened from its header button has finished morphing out of it. */
 async function expectSettingsWindowSettled(page) {
-  await expect.poll(() => page.evaluate(() => window.$store.getters.getSettingsWindowMorphing)).toBe(false)
+  // The Android tests share this helper, so it can't use window.$store.
+  await expect.poll(() => page.evaluate(() => (
+    document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getSettingsWindowMorphing
+  ))).toBe(false)
 }
 
 async function openQuickSettings(page) {
@@ -1645,6 +1648,8 @@ export async function goTo(page, route) {
   // the link instead of clicking its hidden More button.
   if (await visibleLink().count() === 0 && await moreButton.isVisible()) {
     await moreButton.click()
+    // More opens a bottom sheet, whose links move while it slides in.
+    await waitForBottomSheet(page)
   }
   await visibleLink().click()
   await expect(page).toHaveURL(new RegExp(`#/${route}`))
@@ -1673,7 +1678,7 @@ export async function goToSettingsSection(page, section) {
   // removed, so it must be reopened rather than reused. Closing into the
   // header button morphs it out with JavaScript hooks, without the leave class.
   const reusable = await page.locator('.settingsWindow:not(.settings-window-leave-active)').isVisible() &&
-    await page.evaluate(() => window.$store.getters.getSettingsWindowOpen)
+    await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getSettingsWindowOpen)
   if (!reusable) {
     await expect(page.locator('.settingsWindow')).toBeHidden()
     await goTo(page, 'settings')

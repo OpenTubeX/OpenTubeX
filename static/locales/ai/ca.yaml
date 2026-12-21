@@ -1128,6 +1128,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Valyrià
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Clar"
       Tally Dark: "Tally Fosc"
@@ -2166,6 +2167,10 @@ Settings:
     Import backup formats: "Formats admesos: OpenTubeX (.zip), còpia de seguretat de NewPipe (.zip)"
     Feeds Skipped: "S'han omès els pòdcasts i altres canals. Per seguir-los, activa els canals RSS a Subscripcions › Canals RSS i importa-hi el fitxer."
   Sync Settings:
+    Saved Privacy Key Login Hint: "Aquest dispositiu encara té la clau de privadesa d'aquest compte, així que podeu deixar buida la frase de pas de privadesa."
+    Pairing Unavailable: "Per vincular amb un altre dispositiu cal un servidor de sincronització amb una adreça https:// que admeti la vinculació segura."
+    Saved Privacy Key Rejected: "La clau de privadesa desada en aquest dispositiu ja no desbloqueja les dades sincronitzades. Introduïu la frase de pas de privadesa."
+    Sign In Save Failed: "No s'ha pogut desar l'inici de sessió en aquest dispositiu. Torneu a iniciar la sessió."
     Move Sync Now to App Header: "Mou el botó de sincronització a la capçalera de l'aplicació"
     Unsupported Sync Data: 'Dades de sincronització xifrades no compatibles o no vàlides'
     Incorrect Privacy Passphrase: 'Frase de contrasenya de privadesa incorrecta o dades de sincronització malmeses'

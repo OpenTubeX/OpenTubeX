@@ -37,6 +37,10 @@ import { bufferYtDlpDownloadEvents } from './startup/ytDlpDownloadEvents'
 
 // Before the first render, so no page is ever hidden with content-visibility there.
 if (AVOIDS_CONTENT_VISIBILITY) document.documentElement.classList.add('noContentVisibility')
+// Any running animation keeps a mobile WebView drawing at the display's refresh
+// rate, so loading animations there stop after a few seconds. The web build can
+// run in a phone browser too. Electron on desktop keeps them looping.
+if (!process.env.IS_ELECTRON) document.documentElement.classList.add('limitLoadingMotion')
 
 installNetworkFetch({
   checkInternet: true,

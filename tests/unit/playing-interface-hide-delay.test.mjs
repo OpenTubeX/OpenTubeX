@@ -8,7 +8,7 @@ test('shipped bundle uses the delay for movement, touch, keyboard and seeking', 
   const scheduled = []
   const timer = { stop() {}, tickAfter: seconds => scheduled.push(seconds), aa: seconds => scheduled.push(seconds) }
   const container = { classList: { remove() {} }, dataset: {} }
-  const move = vm.runInNewContext(`(${bundle.match(/function jQ\(a,b\)\{[\s\S]*?\}(?=function CQ\()/)[0]})`, { kQ() {}, sQ() {} })
+  const move = vm.runInNewContext(`(${bundle.match(/function kQ\(a,b\)\{[\s\S]*?\}(?=function DQ\()/)[0]})`, { lQ() {}, tQ() {} })
   const seek = vm.runInNewContext(`({${bundle.match(/ei\(a\)\{\(this\.O=\s*a\)[\s\S]*?\}/)[0]}})`).ei
   const controls = {
     videoContainer_: container,

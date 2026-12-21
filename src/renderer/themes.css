@@ -667,6 +667,7 @@ the link underline setting instead, which underlines them on hover by default. *
 .everforestDarkHard,
 .everforestDarkMedium,
 .everforestDarkLow,
+.valyrian,
 .tokyoNightNight,
 .tokyoNightStorm,
 .tokyoNightMoon,
@@ -898,8 +899,27 @@ the link underline setting instead, which underlines them on hover by default. *
   --side-nav-hover-color: #3b4252;
   --side-nav-active-color: #3b4252;
   --search-bar-color: #4b566a;
-  --logo-icon: url('../../_icons/iconNordicLightSmall.svg');
-  --logo-text: url('../../_icons/textNordicLightSmall.svg');
+  --logo-icon: url('../../_icons/iconGraySmall.svg');
+  --logo-text: url('../../_icons/textGraySmall.svg');
+}
+
+.valyrian {
+  --primary-text-color: #eee;
+  --secondary-text-color: #ddd;
+  --tertiary-text-color: #eee;
+  --title-color: #eee;
+  --bg-color: #0e1b28;
+  --favorite-icon-color: #0f0;
+  --card-bg-color: #0b1823;
+  --secondary-card-bg-color: #162636;
+  --scrollbar-color: #244766;
+  --scrollbar-color-hover: #3b4f61;
+  --side-nav-color: #0b1823;
+  --side-nav-hover-color: #162636;
+  --side-nav-active-color: #244766;
+  --search-bar-color: #244766;
+  --logo-icon: url('../../_icons/iconGraySmall.svg');
+  --logo-text: url('../../_icons/textGraySmall.svg');
 }
 
 .hotPink {
@@ -2950,11 +2970,14 @@ a:any-link {
     var(--secondary-card-bg-color) 37%,
     var(--card-bg-color) 63%
   );
+  animation: ft-shimmer 1.4s ease infinite;
+}
 
-  /* A few sweeps cover a normal load. Any running animation keeps a WebView
-     drawing at the display's refresh rate, which costs Android phones about a
-     CPU core, so a slow load keeps the placeholder without the sweep. */
-  animation: ft-shimmer 1.4s ease 3;
+/* A few sweeps cover a normal load. Any running animation keeps a WebView
+   drawing at the display's refresh rate, which costs Android phones about a
+   CPU core, so a slow load there keeps the placeholder without the sweep. */
+.limitLoadingMotion .ft-shimmer::before {
+  animation-iteration-count: 3;
 }
 
 .ft-shimmer:not([data-shimmer-visible])::before,

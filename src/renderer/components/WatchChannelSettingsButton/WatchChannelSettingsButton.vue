@@ -154,6 +154,16 @@ const mobileActions = computed(() => [
   }))
 ])
 
+defineExpose({
+  hasActions: computed(() => actions.value.length > 0),
+  /**
+   * Opens the menu as if its button were pressed, as the phone layout's More
+   * menu does. The button still closes the sheet when it goes away.
+   * @param {HTMLElement | null} [trigger] The button that its sheet returns focus to
+   */
+  openMenu: trigger => button.value?.open(trigger)
+})
+
 /** @param {ChannelPreferenceType} type */
 function save(type) {
   button.value?.hideDropdown()

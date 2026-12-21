@@ -910,6 +910,11 @@ const isArrowForwardDisabled = computed(() => {
 
 function toggleSideNav() {
   store.commit('toggleSideNav')
+  // The watch page overlay opens over the page for the moment, so only the
+  // sidebar's normal state is remembered.
+  if (!useWatchSideNavOverlay.value) {
+    store.dispatch('updateExpandSideBar', store.getters.getIsSideNavOpen)
+  }
 }
 
 const searchFilterValueChanged = computed(() => {
@@ -1778,8 +1783,8 @@ onMounted(() => {
   }
   // Store is not up-to-date when the component mounts, so we use timeout.
   setTimeout(() => {
-    if (store.getters.getExpandSideBar && !useWatchSideNavOverlay.value) {
-      toggleSideNav()
+    if (store.getters.getExpandSideBar && !useWatchSideNavOverlay.value && !store.getters.getIsSideNavOpen) {
+      store.commit('toggleSideNav')
     }
   }, 0)
 

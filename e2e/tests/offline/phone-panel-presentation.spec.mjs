@@ -1,6 +1,14 @@
-import { test, expect, setPlayerFullscreen, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, setPlayerFullscreen, setWindowSize, waitForBottomSheet } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+
+/** Opens SponsorBlock info from the toolbar's More menu, where phones keep it */
+async function openSponsorBlockInfo(page) {
+  await page.locator('.videoOptions .moreActions > button').click()
+  // The sheet's actions move while it slides in
+  await waitForBottomSheet(page)
+  await page.locator('.moreActionsList').getByRole('button', { name: 'Open SponsorBlock info', exact: true }).click()
+}
 
 test.use({ seed: { settings: { animationSpeed: 0, videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })
 
@@ -143,8 +151,7 @@ test('phone SponsorBlock info opens in a phone sheet instead of below the descri
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => vm.$store.dispatch('updateUseSponsorBlock', true))
   const sheet = page.locator('.dockedSheet[open]')
-  const sponsorAction = page.locator('.watchVideo').getByRole('button', { name: 'Open SponsorBlock info', exact: true })
-  await sponsorAction.click()
+  await openSponsorBlockInfo(page)
   await expect(sheet).toBeVisible()
   await expect(sheet.locator('.mobileSheetHeader .sponsorBlockHeader')).toHaveCount(1)
   await expect(page.locator('.watchVideoSponsorBlock:visible')).toHaveCount(1)
@@ -161,7 +168,7 @@ test('phone SponsorBlock info opens in a phone sheet instead of below the descri
   await watch.evaluate(vm => vm.toggleSponsorBlockInfo())
   await expect(sheet).toHaveCount(0)
   expect(await watch.evaluate(vm => vm.showSidebarSponsorBlock)).toBe(false)
-  await sponsorAction.click()
+  await openSponsorBlockInfo(page)
   await expect(sponsorSheet).toBeVisible()
 
   await sheet.locator('.mobileSheetHeader').getByRole('button', { name: 'Close' }).click()
@@ -178,7 +185,7 @@ test('phone fullscreen SponsorBlock action moves the open sheet into the fullscr
   await page.setViewportSize({ width: 480, height: 800 })
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => vm.$store.dispatch('updateUseSponsorBlock', true))
-  await page.locator('.watchVideo').getByRole('button', { name: 'Open SponsorBlock info', exact: true }).click()
+  await openSponsorBlockInfo(page)
   const sheet = page.locator('.dockedSheet[open]')
   await expect(sheet).toBeVisible()
   const player = page.locator('.ftVideoPlayer')

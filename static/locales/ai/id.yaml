@@ -977,6 +977,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Valyria
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Terang"
       Tally Dark: "Tally Gelap"
@@ -1817,6 +1818,10 @@ Settings:
     Import backup formats: "Format yang didukung: OpenTubeX (.zip), cadangan NewPipe (.zip)"
     Feeds Skipped: Podcast dan umpan lainnya dilewati. Untuk mengikutinya, aktifkan umpan RSS di Langganan › Umpan RSS, lalu impor file di sana.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Perangkat ini masih menyimpan kunci privasi untuk akun ini, jadi Anda dapat mengosongkan frasa sandi privasi."
+    Pairing Unavailable: "Menyandingkan dengan perangkat lain memerlukan server sinkronisasi dengan alamat https:// yang mendukung penyandingan aman."
+    Saved Privacy Key Rejected: "Kunci privasi yang tersimpan di perangkat ini tidak lagi membuka data yang disinkronkan. Masukkan frasa sandi privasi Anda."
+    Sign In Save Failed: "Tidak dapat menyimpan info masuk di perangkat ini. Coba masuk lagi."
     Move Sync Now to App Header: "Pindahkan Tombol Sinkronisasi ke Header Aplikasi"
     Unsupported Sync Data: 'Data sinkronisasi terenkripsi tidak didukung atau tidak valid'
     Incorrect Privacy Passphrase: 'Frasa sandi privasi salah atau data sinkronisasi rusak'

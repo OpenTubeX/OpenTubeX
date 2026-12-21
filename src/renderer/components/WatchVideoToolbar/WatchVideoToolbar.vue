@@ -2,9 +2,10 @@
   <div
     ref="toolbar"
     class="videoOptions"
-    :class="layout"
+    :class="[layout, { iconsOnly }]"
   >
     <span class="videoOptionsMobileRow">
+      <slot name="leading" />
       <slot
         name="primary"
         :in-toolbar="inToolbar"
@@ -19,6 +20,7 @@
         v-if="overflowMenuOptions.length > 0"
         class="moreActions"
         :title="t('Video.More Options')"
+        :label="t('More')"
         :icon="['fas', 'ellipsis']"
         theme="base-no-default"
         dropdown-position-x="left"
@@ -29,7 +31,7 @@
         <WatchVideoMoreActions
           :title="t('Video.More Options')"
           :actions="overflowMenuOptions"
-          @select="key => actions[key].run()"
+          @select="runOverflowedAction"
         />
       </FtIconButton>
       <slot name="trailing" />
@@ -38,7 +40,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import WatchVideoMoreActions from '../WatchVideoMoreActions/WatchVideoMoreActions.vue'
@@ -51,7 +53,7 @@ import { isRendered } from '../../helpers/rendered'
  * @property {string} label
  * @property {string[]} icon
  * @property {boolean} [active]
- * @property {() => void} run
+ * @property {(trigger: HTMLElement | null) => void} run Gets the More button, which a sheet it opens returns focus to
  */
 
 const props = defineProps({
@@ -63,7 +65,12 @@ const props = defineProps({
   actions: { type: Object, required: true },
   /** The order in which actions move to the More menu. */
   overflowOrder: { type: Array, required: true },
-  dropdownPortal: { type: Boolean, default: false }
+  dropdownPortal: { type: Boolean, default: false },
+  /**
+   * Labels the buttons and shares the width evenly between them, as on
+   * phones. The More menu takes every action without a menu of its own.
+   */
+  labeled: { type: Boolean, default: false }
 })
 
 const { t } = useI18n()
@@ -72,9 +79,12 @@ const { t } = useI18n()
 const MIN_EVEN_BUTTON_SIZE = 44
 
 const toolbar = useTemplateRef('toolbar')
-/** @type {import('vue').Ref<'full' | 'even'>} */
-const layout = ref('full')
+/** @type {import('vue').Ref<'full' | 'even' | 'labeled'>} */
+const layout = ref(props.labeled ? 'labeled' : 'full')
+provide('labeledIconButtons', computed(() => props.labeled))
 const overflowCount = ref(0)
+// Whether the labeled layout drops its labels, which don't all fit
+const iconsOnly = ref(false)
 let layoutFrame = null
 // Whether a layout was skipped while Android's picture-in-picture hid the page
 let layoutPending = false
@@ -91,11 +101,18 @@ watch(() => isTabPresented?.value, presented => {
 let dividerWidth = 0
 
 const visibleOverflowOrder = computed(() => props.overflowOrder.filter(key => props.actions[key]?.visible))
-const overflowedActions = computed(() => new Set(visibleOverflowOrder.value.slice(0, overflowCount.value)))
+const overflowedActions = computed(() => new Set(props.labeled
+  ? visibleOverflowOrder.value
+  : visibleOverflowOrder.value.slice(0, overflowCount.value)))
 
 /** @param {string} key */
 function inToolbar(key) {
   return Boolean(props.actions[key]?.visible) && !overflowedActions.value.has(key)
+}
+
+/** @param {string} key */
+function runOverflowedAction(key) {
+  props.actions[key].run(toolbar.value?.querySelector('.moreActions > button') ?? null)
 }
 
 const overflowMenuOptions = computed(() => Object.entries(props.actions)
@@ -134,12 +151,13 @@ function getInlineMargins(style) {
 }
 
 /**
- * Keeps the labeled toolbar at its natural width when it fits on one line of
- * its parent row. Otherwise the buttons share the full width evenly, and when
- * even that would make them smaller than a touch target, the actions without
- * menus of their own move to the More menu. CSS cannot measure how wide the
- * toolbar would be in the other layout, so the natural layout is measured
- * within the same frame.
+ * Keeps the toolbar, with the Download label, at its natural width when it
+ * fits on one line of its parent row. Otherwise the buttons share the full
+ * width evenly, and when even that would make them smaller than a touch
+ * target, the actions without menus of their own move to the More menu. CSS
+ * cannot measure how wide the toolbar would be in the other layout, so the
+ * natural layout is measured within the same frame. The labeled phone layout
+ * only checks that its labels fit.
  */
 function updateLayout() {
   // Native picture-in-picture shows only the video, and its layout changes
@@ -154,6 +172,11 @@ function updateLayout() {
   if (!element || !row) { return }
   layoutWhenShown = !isRendered(row)
   if (layoutWhenShown || row.clientWidth === 0) { return }
+
+  if (props.labeled) {
+    updateLabels(element)
+    return
+  }
 
   const needsMeasuringClass = layout.value !== 'full' || overflowCount.value > 0
   if (needsMeasuringClass) element.classList.add('measuring')
@@ -189,6 +212,22 @@ function updateLayout() {
   overflowCount.value = buttonCount > capacity ? buttonCount - capacity + 1 : 0
 }
 
+/**
+ * Every label sets the least width of its button, so a long one widens its
+ * button instead of being cut off. When the labels don't all fit, the buttons
+ * show only their icons. They are measured with their labels while they have
+ * the measuringLabels class.
+ * @param {HTMLElement} element
+ */
+function updateLabels(element) {
+  layout.value = 'labeled'
+  overflowCount.value = 0
+  if (iconsOnly.value) element.classList.add('measuringLabels')
+  const overflows = element.scrollWidth > element.clientWidth + 0.5
+  if (iconsOnly.value) element.classList.remove('measuringLabels')
+  iconsOnly.value = overflows
+}
+
 function scheduleLayout() {
   cancelAnimationFrame(layoutFrame)
   layoutFrame = requestAnimationFrame(updateLayout)
@@ -217,9 +256,25 @@ onMounted(() => {
   for (const group of toolbar.value.children) {
     resizeObserver.observe(group)
   }
-  mutationObserver.observe(toolbar.value, { childList: true, subtree: true })
+  // Text changes, such as a new language or count, can make the labels fit or not
+  mutationObserver.observe(toolbar.value, { childList: true, subtree: true, characterData: true })
   // Hiding an action from the closed More menu changes no rendered toolbar rows
   watch(() => visibleOverflowOrder.value.join(), scheduleLayout)
+  watch(() => props.labeled, labeled => {
+    if (labeled) {
+      // Shows the labeled buttons right away, and checks their labels once they render
+      layout.value = 'labeled'
+      overflowCount.value = 0
+      scheduleLayout()
+    } else {
+      iconsOnly.value = false
+      // Keeps every action in the More menu until the measurement brings some
+      // back, so that a More sheet open while a phone rotates stays open
+      layout.value = 'even'
+      overflowCount.value = visibleOverflowOrder.value.length
+      scheduleLayout()
+    }
+  })
   window.addEventListener('opentubex:android-pip-restored', layoutAfterPictureInPicture)
 })
 

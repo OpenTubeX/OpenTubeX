@@ -977,10 +977,10 @@ test.describe('local player request concurrency', () => {
           if (hasCollaborators) {
             await expect(infoCard.locator('.collaboratorSummaryName')).toHaveText('Channel Alpha Engineering Workshop HQ and Channel Beta Experiments Studio TV')
             await expect(infoCard.locator('.collaboratorSummary')).toBeVisible()
-            await expect(infoCard.locator('.publishedDate')).toBeVisible()
-            await expect(infoCard.locator('.publishedTimeAgo')).toBeVisible()
-            await expect(infoCard.locator('.videoViews')).toBeVisible()
-            await expect(infoCard.locator('.videoCategory')).toBeVisible()
+            // Phones show the views and how long ago on the Description card
+            const phoneStats = page.locator(`${activeTab} .phoneDescriptionPreview`)
+            await expect(phoneStats.locator('.publishedTimeAgo')).toBeVisible()
+            await expect(phoneStats.locator('.videoViews')).toBeVisible()
             await expect(infoCard.locator('.ftSubscribeButton')).toHaveCount(0)
           } else {
             await expect(infoCard.locator('.ftSubscribeButton')).toBeVisible()
@@ -996,6 +996,12 @@ test.describe('local player request concurrency', () => {
             } else {
               expect(Math.abs(after.infoHeight - before.infoHeight), `info height at ${size[0]}px`).toBeLessThanOrEqual(1)
               expect(Math.abs(after.belowY - before.belowY), `below card Y at ${size[0]}px`).toBeLessThanOrEqual(1)
+            }
+          }
+          if (hasCollaborators) {
+            // The widest size, which keeps them in the details card
+            for (const stat of ['.publishedDate', '.publishedTimeAgo', '.videoViews', '.videoCategory']) {
+              await expect(infoCard.locator(stat)).toBeVisible()
             }
           }
           await watch.dispose()

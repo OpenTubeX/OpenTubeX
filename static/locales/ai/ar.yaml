@@ -982,6 +982,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: فاليري
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally فاتح"
       Tally Dark: "Tally داكن"
@@ -1840,6 +1841,10 @@ Settings:
     Import backup formats: "التنسيقات المدعومة: OpenTubeX (.zip)، النسخ الاحتياطي NewPipe (.zip)"
     Feeds Skipped: تم تخطي البودكاست والخلاصات الأخرى. لمتابعتها، فعّل خلاصات RSS من الاشتراكات › خلاصات RSS، ثم استورد الملف هناك.
   Sync Settings:
+    Saved Privacy Key Login Hint: "لا يزال هذا الجهاز يحتفظ بمفتاح الخصوصية لهذا الحساب، لذا يمكنك ترك عبارة مرور الخصوصية فارغة."
+    Pairing Unavailable: "يتطلب الإقران بجهاز آخر خادم مزامنة بعنوان https:// يدعم الإقران الآمن."
+    Saved Privacy Key Rejected: "لم يعد مفتاح الخصوصية المحفوظ على هذا الجهاز يفتح البيانات المتزامنة. أدخل عبارة مرور الخصوصية."
+    Sign In Save Failed: "تعذّر حفظ تسجيل الدخول على هذا الجهاز. حاول تسجيل الدخول مرة أخرى."
     Move Sync Now to App Header: "انقل زر المزامنة إلى رأس التطبيق"
     Unsupported Sync Data: 'بيانات مزامنة مشفرة غير مدعومة أو غير صالحة'
     Incorrect Privacy Passphrase: 'عبارة مرور الخصوصية غير صحيحة أو بيانات المزامنة تالفة'

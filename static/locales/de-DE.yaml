@@ -1082,6 +1082,7 @@ Settings:
       Everforest Light Hard: Everforest-Hell (harter Kontrast)
       Everforest Light Medium: Everforest-Hell (normaler Kontrast)
       Everforest Light Low: Everforest-Hell (geringer Kontrast)
+      Valyrian: Valyrisch
       Catppuccin Latte: Catppuccin-Latte
       Custom: Benutzerdefiniert
     Main Color Theme:
@@ -1192,7 +1193,6 @@ Settings:
     Thumbnail Size: Vorschaubildgröße
     Playlist Thumbnail Size: Wiedergabelisten-Vorschaubildgröße
     Disable Smooth Scrolling: Gleichmäßiges Scrollen deaktivieren
-    Expand Side Bar by Default: Seitenleiste standardmäßig erweitern
     Hide Side Bar Labels: Seitenleisten-Beschriftungen ausblenden
     UI Density:
       UI Density: "Abstände"
@@ -2527,6 +2527,7 @@ Settings:
       Verwende eine andere Passphrase als dein Kontopasswort. Sie verlässt dieses Gerät nie und wird auf jedem Gerät
       benötigt. Bei Verlust können verschlüsselte Synchronisierungsdaten nicht wiederhergestellt werden.
     Privacy Passphrase Login Hint: Gib zum Anmelden deine Wiederherstellungsphrase oder eigene Passphrase ein. Sie verlässt dieses Gerät nie.
+    Saved Privacy Key Login Hint: Dieses Gerät hat den Datenschutzschlüssel für dieses Konto noch, du kannst die Datenschutz-Passphrase also leer lassen.
     Register Recovery Phrase Hint: >-
       Bei der Registrierung wird eine Wiederherstellungsphrase erstellt, die deine Synchronisierungsdaten verschlüsselt. Sichere sie,
       um dich auf Geräten anzumelden, die du nicht koppeln kannst.
@@ -2600,6 +2601,7 @@ Settings:
     Scan Again: Erneut scannen
     Camera Unavailable: OpenTubeX konnte nicht auf eine Kamera zugreifen. Prüfe die Kameraberechtigung oder gib den Kopplungscode manuell ein.
     Pairing Unsupported: Dieser Sync-Server unterstützt keine sichere Gerätekopplung.
+    Pairing Unavailable: Zum Koppeln mit einem anderen Gerät brauchst du einen Sync-Server mit einer https://-Adresse, der sichere Gerätekopplung unterstützt.
     Pairing Failed: Die Gerätekopplung ist fehlgeschlagen. Versuche es mit einem neuen Code erneut.
     Pairing Request Changed: Die Kopplungsanfrage wurde geändert, ist abgelaufen oder wurde bereits verwendet. Erstelle einen neuen Code.
     Pairing Server Mismatch: Dieser Code gehört zu einem anderen Sync-Server.
@@ -2703,6 +2705,8 @@ Settings:
     Review Deletions: Löschungen prüfen
     Unsupported Sync Data: Nicht unterstützte oder ungültige verschlüsselte Synchronisierungsdaten
     Incorrect Privacy Passphrase: Falsche Datenschutz-Passphrase oder beschädigte Synchronisierungsdaten
+    Saved Privacy Key Rejected: Der gespeicherte Datenschutzschlüssel dieses Geräts entsperrt die synchronisierten Daten nicht mehr. Gib deine Datenschutz-Passphrase ein.
+    Sign In Save Failed: Die Anmeldung konnte auf diesem Gerät nicht gespeichert werden. Versuche erneut, dich anzumelden.
     Session Expired: Die Sitzung beim Synchronisierungsserver ist abgelaufen. Melde dich erneut an, um weiter zu synchronisieren.
     Privacy Passphrase Too Short: Die Datenschutz-Passphrase muss mindestens 12 Zeichen lang sein
     Privacy Passphrase Matches Password: Die Datenschutz-Passphrase muss sich vom Kontopasswort unterscheiden

@@ -1,6 +1,6 @@
 <template>
   <FtCard
-    v-if="shownDescription.length > 0 || hasMetadata"
+    v-if="shownDescription.length > 0 || hasMetadata || $slots.stats"
     ref="descriptionCard"
     :class="{
       videoDescription: true,
@@ -38,6 +38,12 @@
       :class="{ descriptionFadeTop, descriptionFadeBottom }"
       @scroll="updateDescriptionFadeState"
     >
+      <div
+        v-if="$slots.stats"
+        class="descriptionStats"
+      >
+        <slot name="stats" />
+      </div>
       <FtTimestampCatcher
         ref="descriptionContainer"
         class="description"

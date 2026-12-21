@@ -968,6 +968,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Валирийска
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Светла"
       Tally Dark: "Tally Тъмна"
@@ -1813,6 +1814,10 @@ Settings:
     Import backup formats: "Поддържани формати: OpenTubeX (.zip), резервно копие на NewPipe (.zip)"
     Feeds Skipped: Подкастите и другите емисии бяха пропуснати. За да ги следвате, включете RSS емисиите в „Абонаменти › RSS емисии“ и импортирайте файла там.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Това устройство все още има ключа за поверителност за този акаунт, затова можете да оставите паролната фраза за поверителност празна."
+    Pairing Unavailable: "Сдвояването с друго устройство изисква сървър за синхронизиране с адрес https://, който поддържа защитено сдвояване."
+    Saved Privacy Key Rejected: "Запазеният ключ за поверителност на това устройство вече не отключва синхронизираните данни. Въведете паролната си фраза за поверителност."
+    Sign In Save Failed: "Влизането не можа да бъде запазено на това устройство. Опитайте да влезете отново."
     Move Sync Now to App Header: "Премести бутона за синхронизиране в заглавната лента на приложението"
     Unsupported Sync Data: 'Неподдържани или невалидни шифровани данни за синхронизиране'
     Incorrect Privacy Passphrase: 'Грешна паролна фраза за поверителност или повредени данни за синхронизиране'

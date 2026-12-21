@@ -977,6 +977,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Валірійський
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Світла"
       Tally Dark: "Tally Темна"
@@ -1816,6 +1817,10 @@ Settings:
     Import backup formats: "Підтримувані формати: OpenTubeX (.zip), резервна копія NewPipe (.zip)"
     Feeds Skipped: Подкасти та інші стрічки пропущено. Щоб стежити за ними, увімкніть RSS-стрічки в розділі «Підписки › RSS-стрічки», а потім імпортуйте файл там.
   Sync Settings:
+    Saved Privacy Key Login Hint: "На цьому пристрої досі є ключ конфіденційності для цього облікового запису, тож парольну фразу конфіденційності можна залишити порожньою."
+    Pairing Unavailable: "Для з’єднання з іншим пристроєм потрібен сервер синхронізації з адресою https://, який підтримує безпечне з’єднання."
+    Saved Privacy Key Rejected: "Збережений на цьому пристрої ключ конфіденційності більше не відкриває синхронізовані дані. Введіть парольну фразу конфіденційності."
+    Sign In Save Failed: "Не вдалося зберегти вхід на цьому пристрої. Спробуйте ввійти знову."
     Move Sync Now to App Header: "Перемістити кнопку синхронізації до заголовка програми"
     Unsupported Sync Data: 'Непідтримувані або недійсні зашифровані дані синхронізації'
     Incorrect Privacy Passphrase: 'Неправильна парольна фраза для захисту даних або пошкоджені дані синхронізації'
