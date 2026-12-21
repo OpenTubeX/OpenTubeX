@@ -483,7 +483,7 @@ export class SyncServerClient {
   async getEncryptedSyncWrite(collection, writeId) {
     try {
       const receipt = await this.request(`/v1/encrypted_sync/${encodeURIComponent(collection)}/writes/${encodeURIComponent(writeId)}`)
-      return Number.isSafeInteger(receipt?.revision) ? receipt.revision : null
+      return Number.isSafeInteger(receipt?.revision) && receipt.revision > 0 ? receipt.revision : null
     } catch (error) {
       if (error.status === 404) return null
       throw error
