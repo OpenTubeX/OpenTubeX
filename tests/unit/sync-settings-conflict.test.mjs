@@ -534,6 +534,21 @@ test('a feed\'s notification bell turned on before syncing survives a feed follo
   assert.equal(mergeSettingListEntry({ key: 'followedRssFeeds', value: synced.value, old: synced, remoteEntry: turnedOff, now: 60 }), turnedOff)
 })
 
+test('a channel name fetched on one device keeps the notification bell changed on the other', () => {
+  const channel = (name, notifications) => ({ platform: 'twitch', id: '1', name, ...(notifications ? { notifications } : {}) })
+  const old = { key: 'followedChannels', value: [channel('Old')], updatedAt: 10 }
+  // The other device muted the channel; this one fetched its new name
+  const remoteEntry = { key: 'followedChannels', value: [channel('Old', [])], updatedAt: 20 }
+  const entry = mergeSettingListEntry({ key: 'followedChannels', value: [channel('New')], old, remoteEntry, localUpdatedAt: 30, now: 40 })
+  assert.deepEqual(entry.value, [channel('New', [])])
+
+  // and a bell set back to its default here drops the field on the server's copy
+  const synced = { key: 'followedChannels', value: [channel('Old', ['live', 'clips'])], updatedAt: 10 }
+  const renamed = { key: 'followedChannels', value: [channel('New', ['live', 'clips'])], updatedAt: 20 }
+  const reset = mergeSettingListEntry({ key: 'followedChannels', value: [channel('Old')], old: synced, remoteEntry: renamed, localUpdatedAt: 30, now: 40 })
+  assert.deepEqual(reset.value, [channel('New')])
+})
+
 test('timestamp notes taken, edited and deleted on two devices before they synced are all kept', () => {
   const note = (id, text, updatedAt = 1) => ({ id, videoId: 'v', text, seconds: 1, createdAt: 1, updatedAt })
   const old = { key: 'timestampNotes', value: [note('a', 'a'), note('b', 'b'), note('c', 'c'), note('f', 'f'), note('g', 'g')], updatedAt: 10 }

@@ -242,6 +242,10 @@ const notificationTypes = computed(() => {
   return PLATFORM_NOTIFICATION_TYPES.map(type => ({ id: type, label: labels[type], icon: NOTIFICATION_ICONS[type] }))
 })
 
+let latestBellClick = 0
+/** @type {AbortController | null} */
+let notificationsToastController = null
+
 /**
  * @param {readonly import('../../helpers/platformFeed').PlatformNotificationType[]} types
  */
@@ -255,12 +259,11 @@ function saveNotifications(types) {
  */
 function toggleNotification(type) {
   const current = notifications.value
+  // The selection is no longer what the bell confirmed
+  latestBellClick++
+  notificationsToastController?.abort()
   saveNotifications(current.includes(type) ? current.filter(item => item !== type) : [...current, type])
 }
-
-let latestBellClick = 0
-/** @type {AbortController | null} */
-let notificationsToastController = null
 
 /**
  * Turning notifications on starts with the live streams, which also show

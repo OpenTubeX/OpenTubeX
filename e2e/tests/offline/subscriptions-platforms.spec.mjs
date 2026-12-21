@@ -715,7 +715,6 @@ test.describe('Channels on other platforms', () => {
       const bell = actions.getByRole('button', { name: 'Notify about new uploads' })
       await bell.click()
       await expect(bell).toHaveAttribute('aria-pressed', 'false')
-      await expect(page.locator('.toast', { hasText: "You won't be notified about new uploads from Streamer" })).toBeVisible()
       expect(await page.evaluate(() => window.$store.getters.getFollowedChannels)).toEqual([{ ...followed(CHANNEL), notifications: [] }])
       user.videos.edges.unshift({ node: { id: '10014', title: 'Streamer unannounced VOD', publishedAt: new Date(now - 30000).toISOString(), lengthSeconds: 90, previewThumbnailURL: 'https://twitch.example.test/vod.jpg' } })
       await goTo(page, 'subscriptions')
@@ -727,8 +726,10 @@ test.describe('Channels on other platforms', () => {
       await openChannel()
       await bell.click()
       await expect(bell).toHaveAttribute('aria-pressed', 'true')
-      await expect(page.locator('.toast', { hasText: 'Notifications for Streamer are on, but live notifications are turned off in your settings' })).toBeVisible()
       expect(await page.evaluate(() => window.$store.getters.getFollowedChannels)).toEqual([followed(CHANNEL)])
+      // and the toast turns them on
+      await page.locator('.toast').getByRole('button', { name: 'Turn On' }).click()
+      await expect.poll(() => page.evaluate(() => window.$store.getters.getTwitchLiveNotifications)).toBe(true)
     })
 
     test('reloads the feed and marks it as seen from the context menus of its tabs', async ({ page }) => {

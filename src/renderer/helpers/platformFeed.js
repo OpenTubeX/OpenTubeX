@@ -729,6 +729,12 @@ function announce(announcements) {
   const releaseBackgroundHold = holdAndroidBackgroundWork()
   import('./platformFeedNotifications.js')
     .then(({ announcePlatformItems }) => announcePlatformItems(announcements))
+    .then((announced) => {
+      // Items seen, also through a sync, while their news was on its way
+      const marks = toRssFeedSeenMarks(store.getters.getRssFeedSeenItems)
+      const seenUrls = announced.filter(({ key }) => marks.get(key) === true).map(({ item }) => item.url)
+      if (seenUrls.length > 0) return markFeedItemNotificationsRead(seenUrls)
+    })
     .catch(error => console.error('Failed to announce new platform items', error))
     .finally(releaseBackgroundHold)
 }

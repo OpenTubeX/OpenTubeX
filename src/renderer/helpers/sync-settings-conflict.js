@@ -87,6 +87,24 @@ function haveSameOrder(first, second) {
 }
 
 /**
+ * The server's copy of an item with the fields this device edited, so that a
+ * fetched channel name here keeps a notification bell changed on another device
+ */
+function mergeEditedFields(local, base, remote) {
+  if (!isRecord(local) || !isRecord(base) || !isRecord(remote)) return local
+  const item = { ...remote }
+  for (const field of new Set([...Object.keys(base), ...Object.keys(local)])) {
+    if (areJsonValuesEqual(local[field], base[field])) continue
+    if (Object.hasOwn(local, field)) {
+      item[field] = local[field]
+    } else {
+      delete item[field]
+    }
+  }
+  return item
+}
+
+/**
  * Merges a list setting, such as Hide Channels, by item against the last
  * synced list, so items added or removed on two devices before they synced are
  * all kept. Without a synced list, both devices' items are kept. A device's
@@ -116,7 +134,7 @@ export function mergeSettingListEntry(options) {
         ? editedAt(item) > editedAt(merged.get(itemId))
         : added || !areJsonValuesEqual(item, baseItems.get(itemId))
       : added) {
-      merged.set(itemId, item)
+      merged.set(itemId, editedAt || added ? item : mergeEditedFields(item, baseItems.get(itemId), merged.get(itemId)))
     }
   }
 
