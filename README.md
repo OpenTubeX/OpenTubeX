@@ -145,7 +145,7 @@ endorsed by, maintained by, or supported by the FreeTube project.
 * Optionally sign in to YouTube to comment, rate videos, keep subscriptions and playlists in sync with your account, or add what you watch to your YouTube history
 * Import from YouTube Takeout, NewPipe, LibreTube, Piped, and Invidious, and back up all your data in one ZIP file
 
-→ [See the full feature list with details and screenshots](https://opentubex.org/extra-features/)
+→ [See the full feature list with details and screenshots](https://opentubex.org/features/)
 
 <a id="how-does-it-work"></a>
 ## ⚙️ How does it work?
