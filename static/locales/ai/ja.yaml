@@ -1131,6 +1131,7 @@ Settings:
     Continue Playback When Screen Is Locked: '画面ロック中も再生を続ける'
     Switch to Audio in Background: 'バックグラウンドで音声形式に切り替える'
     Ignore Headphone Controls: 'ヘッドホンの操作を無視'
+    Pause When Headphones Disconnect: 'ヘッドホンの接続が切れたら一時停止'
     Music Visualizer: 音楽ビジュアライザー
     Automatically Open Chapters: チャプターを自動的に開く
     Caption Appearance:
@@ -3053,6 +3054,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'バックグラウンドで音声の再生を続け、Android のメディアコントロールを提供します。アプリが表示されなくなったときに一時停止するには無効にしてください。'
     Switch to Audio in Background: 'アプリがバックグラウンドにあるときや画面がオフのときに音声形式で再生し、データ通信量とバッテリーを節約します。ピクチャー・イン・ピクチャーでは動画のままです。アプリを再び開くと動画に戻ります。画面ロック中も再生を続ける設定が必要です。'
     Ignore Headphone Controls: 'Bluetooth デバイス、有線ヘッドホン、キーボードのメディアキーからの再生、一時停止、スキップのコマンドを無視し、イヤホンへの誤タップで再生が中断されないようにします。アプリ内とメディア通知のコントロールは引き続き使用できます。'
+    Pause When Headphones Disconnect: '音声を再生している Bluetooth デバイスや有線ヘッドホンの接続が切れたとき、スピーカーで再生を続けずに一時停止します。'
     Auto-select Translated Captions: 有効にすると、指定した字幕言語の原文トラックが動画にない場合、字幕をオンにしたときに自動翻訳トラックを優先します。どちらの場合も、翻訳トラックは字幕メニューから選択できます。
     Use Quick Playback Speed Bar: プレーヤー右側の操作欄にクイック再生速度バーを表示します。チャンネルごとの再生速度を手動保存する設定が有効な場合は、現在のチャンネルに速度を保存するボタンも表示されます。
     Multiply Seek Interval by Playback Rate: 有効にすると、スキップ間隔に現在の再生速度を掛けるため、再生速度が速いほど前後へのスキップで動画のより長い部分を移動します。無効にすると、どの速度でもスキップ間隔は変わりません。

@@ -1560,6 +1560,7 @@ Settings:
     Continue Playback When Screen Is Locked: Wiedergabe bei gesperrtem Bildschirm fortsetzen
     Switch to Audio in Background: Im Hintergrund zu Audioformaten wechseln
     Ignore Headphone Controls: Kopfhörersteuerung ignorieren
+    Pause When Headphones Disconnect: Pausieren, wenn Kopfhörer getrennt werden
     Skip by Scrolling Over Video Player: Überspringen durch Scrollen
     Navigation Keys Follow Focus: Navigationstasten folgen dem Fokus
     Multiply Seek Interval by Playback Rate: "Bei höherer Geschwindigkeit weiter springen"
@@ -3911,6 +3912,7 @@ Tooltips:
       Wiedergabe anzuhalten, sobald die App nicht mehr sichtbar ist.
     Switch to Audio in Background: Spielt Audioformate ab, solange die App im Hintergrund läuft oder der Bildschirm aus ist, und spart so Daten und Akku. Im Bild-in-Bild-Modus bleibt das Video erhalten. Das Video kehrt zurück, sobald du die App wieder öffnest. Erfordert, dass die Wiedergabe bei gesperrtem Bildschirm fortgesetzt wird.
     Ignore Headphone Controls: Ignoriert Befehle zum Abspielen, Pausieren und Überspringen von Bluetooth-Geräten, kabelgebundenen Kopfhörern und Medientasten von Tastaturen, sodass versehentliches Tippen auf Earbuds die Wiedergabe nicht unterbricht. Die Steuerung in der App und in der Medienbenachrichtigung funktioniert weiterhin.
+    Pause When Headphones Disconnect: Pausiert die Wiedergabe, wenn das Bluetooth-Gerät oder die kabelgebundenen Kopfhörer, über die der Ton läuft, getrennt werden, statt über den Lautsprecher weiterzuspielen.
     Voice-over Translation: "Sendet Video-ID, Dauer und gewählte Sprache an den inoffiziellen Voice-over-Dienst von Yandex, wenn du eine Übersetzung anforderst."
     Parallel Segment Loading: >
       Anzahl der Video- und Audiosegmente, die vor der Wiedergabe gleichzeitig geladen werden.

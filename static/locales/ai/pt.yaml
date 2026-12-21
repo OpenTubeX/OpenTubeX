@@ -1132,6 +1132,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Continuar a reprodução com o ecrã bloqueado'
     Switch to Audio in Background: 'Mudar para formatos de áudio em segundo plano'
     Ignore Headphone Controls: 'Ignorar controlos dos auscultadores'
+    Pause When Headphones Disconnect: 'Pausar quando os auscultadores forem desligados'
     Music Visualizer: Visualizador de música
     Automatically Open Chapters: Abrir capítulos automaticamente
     Caption Appearance:
@@ -3055,6 +3056,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Mantém o áudio em reprodução em segundo plano e fornece controlos multimédia do Android. Desative para pausar quando a aplicação deixar de estar visível.'
     Switch to Audio in Background: 'Reproduz formatos de áudio enquanto a aplicação está em segundo plano ou o ecrã está desligado, o que poupa dados e bateria. A imagem na imagem mantém o vídeo. O vídeo volta quando abre novamente a aplicação. Requer que a reprodução continue com o ecrã bloqueado.'
     Ignore Headphone Controls: 'Ignora os comandos de reproduzir, pausar e saltar de dispositivos Bluetooth, auscultadores com fios e teclas multimédia de teclados, para que toques acidentais nos auriculares não interrompam a reprodução. Os controlos na aplicação e na notificação multimédia continuam a funcionar.'
+    Pause When Headphones Disconnect: 'Pausa a reprodução quando o dispositivo Bluetooth ou os auscultadores com fios que reproduzem o áudio são desligados, em vez de continuar no altifalante.'
     Auto-select Translated Captions: Quando esta opção está ativada e o vídeo não fornece uma faixa original no idioma de legendas preferido, ao ativar as legendas é dada preferência a uma faixa traduzida automaticamente para esse idioma. As faixas traduzidas continuam disponíveis no menu de legendas em qualquer caso.
     Use Quick Playback Speed Bar: Mostra uma barra de acesso rápido à velocidade de reprodução nos controlos do lado direito do reprodutor. Se a gravação manual da velocidade por canal estiver ativada, a barra também inclui o botão para guardar a velocidade do canal atual.
     Multiply Seek Interval by Playback Rate: Quando esta opção está ativada, os intervalos para avançar ou recuar são multiplicados pela velocidade de reprodução atual, pelo que, a velocidades mais altas, cada salto abrange uma parte maior do vídeo. Quando está desativada, os intervalos mantêm-se iguais a qualquer velocidade.

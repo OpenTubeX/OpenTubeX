@@ -8,6 +8,7 @@ import { initializeAndroidBack } from '../helpers/androidBack'
 import { initializeAndroidIncomingShare } from '../helpers/androidIncomingShare'
 import {
   addAndroidMediaSessionActionListener,
+  addAudioOutputLostListener,
   setAndroidMediaButtonsIgnored,
   shouldPauseAndroidPlaybackOnAppStateChange,
 } from '../helpers/androidMediaSession'
@@ -218,6 +219,7 @@ export function useCapacitorIntegrations({
       shortcutHandle,
       removeReminderActions,
       removeMediaActions,
+      removeAudioOutputLost,
       appStateHandle,
       appState,
     ] = await Promise.all([
@@ -261,6 +263,9 @@ export function useCapacitorIntegrations({
       }),
       addAndroidMediaSessionActionListener(({ action, ...details }) => {
         tabMediaCoordinator.dispatchAction(action, details)
+      }),
+      addAudioOutputLostListener(() => {
+        if (store.getters.getPauseWhenHeadphonesDisconnect) tabMediaCoordinator.pauseAll()
       }),
       CapacitorApp.addListener('appStateChange', ({ isActive }) => {
         if (isAndroidPlatform) setAndroidAppActive(isActive)
@@ -350,6 +355,7 @@ export function useCapacitorIntegrations({
       setAndroidAppVisible(null)
       removeReminderActions()
       removeMediaActions()
+      removeAudioOutputLost()
       stopMediaButtonSetting()
     }
   }

@@ -403,6 +403,10 @@
     "ri": "headphone-line",
     "material": "headphones-outline-rounded"
   },
+  "headphones-off": {
+    "ri": "headphone-off-line",
+    "material": "headphones-off-outline-rounded"
+  },
   "heart": {
     "ri": "heart-line",
     "material": "favorite-outline"

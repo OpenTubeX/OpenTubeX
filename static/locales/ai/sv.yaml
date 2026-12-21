@@ -1131,6 +1131,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Fortsätt uppspelningen när skärmen är låst'
     Switch to Audio in Background: 'Byt till ljudformat i bakgrunden'
     Ignore Headphone Controls: 'Ignorera hörlurskontroller'
+    Pause When Headphones Disconnect: 'Pausa när hörlurar kopplas från'
     Music Visualizer: Musikvisualisering
     Automatically Open Chapters: Öppna kapitel automatiskt
     Caption Appearance:
@@ -3054,6 +3055,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Fortsätter spela upp ljud i bakgrunden och tillhandahåller Android-mediekontroller. Stäng av detta för att pausa när appen inte längre är synlig.'
     Switch to Audio in Background: 'Spelar upp ljudformat medan appen körs i bakgrunden eller skärmen är avstängd, vilket sparar data och batteri. Bild-i-bild behåller videon. Videon kommer tillbaka när du öppnar appen igen. Kräver att uppspelningen fortsätter när skärmen är låst.'
     Ignore Headphone Controls: 'Ignorerar uppspelnings-, paus- och hoppkommandon från Bluetooth-enheter, trådbundna hörlurar och medietangenter på tangentbord, så att oavsiktliga tryck på hörsnäckor inte avbryter uppspelningen. Kontrollerna i appen och i medieaviseringen fungerar fortfarande.'
+    Pause When Headphones Disconnect: 'Pausar uppspelningen när Bluetooth-enheten eller de trådbundna hörlurarna som spelar upp ljudet kopplas från, i stället för att fortsätta i högtalaren.'
     Auto-select Translated Captions: När funktionen är aktiverad föredras ett automatiskt översatt spår på det föredragna undertextspråket när du slår på undertexter, om videon saknar ett matchande originalspår. Översatta spår finns alltid kvar i undertextmenyn.
     Use Quick Playback Speed Bar: Visar ett snabbfält för uppspelningshastighet bland spelarkontrollerna till höger. Om manuell lagring av uppspelningshastighet per kanal är aktiverad innehåller fältet även knappen som sparar hastigheten för den aktuella kanalen.
     Multiply Seek Interval by Playback Rate: När funktionen är aktiverad multipliceras hoppintervallen med den aktuella uppspelningshastigheten, så att ett hopp framåt eller bakåt täcker mer av videon vid högre hastigheter. När den är inaktiverad är de desamma vid alla hastigheter.

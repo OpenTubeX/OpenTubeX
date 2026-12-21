@@ -1225,6 +1225,7 @@ Settings:
     Continue Playback When Screen Is Locked: Ekran kilidləndikdə oynatmağa davam et
     Switch to Audio in Background: 'Arxa fonda audio formatlarına keç'
     Ignore Headphone Controls: 'Qulaqlıq idarəetmələrinə məhəl qoyma'
+    Pause When Headphones Disconnect: 'Qulaqlıq ayrıldıqda fasilə ver'
     Voice-over Translation:
       Title: Səsli tərcümə
       Attribution: (Yandex tərəfindən təmin edilir)
@@ -3094,6 +3095,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: Səsi arxa planda oynatmağa davam edir və Android media idarələrini təmin edir. Tətbiq artıq görünmədikdə oynatmanı dayandırmaq üçün bunu bağlayın.
     Switch to Audio in Background: 'Tətbiq arxa fonda işlədikdə və ya ekran sönülü olduqda audio formatlarını oxudur, bu da məlumat və batareyaya qənaət edir. Şəkil içində şəkil rejimi videonu saxlayır. Tətbiqi yenidən açdıqda video qayıdır. Ekran kilidli olduqda oxutmanın davam etməsini tələb edir.'
     Ignore Headphone Controls: 'Bluetooth cihazlarından, simli qulaqlıqlardan və klaviaturaların media düymələrindən gələn oynatma, fasilə və keçmə əmrlərini nəzərə almır ki, qulaqcıqlara təsadüfi toxunuşlar oxutmanı dayandırmasın. Tətbiqdəki və media bildirişindəki idarəetmə vasitələri işləməyə davam edir.'
+    Pause When Headphones Disconnect: 'Səsi oxudan Bluetooth cihazı və ya simli qulaqlıq ayrıldıqda, dinamikdə davam etmək əvəzinə oxutmaya fasilə verir.'
     Voice-over Translation: "Tərcümə istədiyinizdə videonun ID-sini, müddətini və seçilmiş dili qeyri-rəsmi Yandex səsli tərcümə xidmətinə göndərir."
     Hold to Speed Up: Cari oynatma sürətini müvəqqəti olaraq seçilmiş dəyərə vurmaq üçün oynadıcını basıb saxlayın və ya Boşluq düyməsini basıb saxlayın.
     Ambient Mode: Videonun rənglərini oynadıcının ətrafındakı sahəyə yayır.

@@ -157,6 +157,7 @@ for (const eventFirst of [false, true]) {
       initializeCapacitorLiveReminderActions: async () => () => {},
       showInAppNotification: () => {},
       addAndroidMediaSessionActionListener: async () => () => {},
+      addAudioOutputLostListener: async () => () => {},
       setAndroidMediaButtonsIgnored: () => {},
       AppShortcuts: { addListener: async () => ({ remove() {} }) },
       syncHomeWidgets: () => () => {},

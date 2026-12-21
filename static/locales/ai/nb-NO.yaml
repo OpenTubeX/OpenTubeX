@@ -1132,6 +1132,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Fortsett avspillingen når skjermen er låst'
     Switch to Audio in Background: 'Bytt til lydformater i bakgrunnen'
     Ignore Headphone Controls: 'Ignorer hodetelefonkontroller'
+    Pause When Headphones Disconnect: 'Sett på pause når hodetelefoner kobles fra'
     Music Visualizer: Musikkvisualisering
     Automatically Open Chapters: Åpne kapitler automatisk
     Caption Appearance:
@@ -3059,6 +3060,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Fortsetter lydavspillingen i bakgrunnen og viser Android-mediekontroller. Slå av dette for å sette på pause når appen ikke lenger er synlig.'
     Switch to Audio in Background: 'Spiller av lydformater mens appen kjører i bakgrunnen eller skjermen er av, noe som sparer data og batteri. Bilde-i-bilde beholder videoen. Videoen kommer tilbake når du åpner appen igjen. Krever at avspillingen fortsetter når skjermen er låst.'
     Ignore Headphone Controls: 'Ignorerer avspillings-, pause- og hoppekommandoer fra Bluetooth-enheter, kablede hodetelefoner og medietaster på tastaturer, slik at utilsiktede trykk på øreplugger ikke avbryter avspillingen. Kontrollene i appen og i medievarselet fungerer fortsatt.'
+    Pause When Headphones Disconnect: 'Setter avspillingen på pause når Bluetooth-enheten eller de kablede hodetelefonene som spiller av lyden, kobles fra, i stedet for å fortsette i høyttaleren.'
     Auto-select Translated Captions: Når dette er slått på, foretrekkes et automatisk oversatt spor på det foretrukne undertekstspråket når du slår på undertekster, hvis videoen ikke har et samsvarende originalspor. Oversatte spor er uansett tilgjengelige i undertekstmenyen.
     Use Quick Playback Speed Bar: Viser et hurtigfelt for avspillingshastighet til høyre blant spillerkontrollene. Hvis manuell lagring av avspillingshastighet per kanal er slått på, inneholder feltet også en knapp for å lagre hastigheten for den gjeldende kanalen.
     Multiply Seek Interval by Playback Rate: Når dette er slått på, multipliseres hoppintervallene med gjeldende avspillingshastighet, slik at hopp fremover eller bakover dekker mer av videoen ved høyere hastigheter. Når det er slått av, er de like ved alle hastigheter.

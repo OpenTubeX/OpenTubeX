@@ -1274,6 +1274,7 @@ Settings:
     Continue Playback When Screen Is Locked: Daŭrigi ludadon kiam la ekrano estas ŝlosita
     Switch to Audio in Background: 'Ŝanĝi al sonformatoj en la fono'
     Ignore Headphone Controls: 'Ignori kontrolojn de aŭdiloj'
+    Pause When Headphones Disconnect: 'Paŭzigi kiam aŭdiloj malkonektiĝas'
     Voice-over Translation:
       Title: Voĉa traduko
       Attribution: (funkciigita de Yandex)
@@ -3158,6 +3159,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: Daŭrigas la sonludadon fone kaj provizas Android-aŭdvidajn regilojn. Malŝaltu ĉi tion por paŭzigi kiam la aplikaĵo ne plu estas videbla.
     Switch to Audio in Background: 'Ludas sonformatojn dum la aplikaĵo estas en la fono aŭ la ekrano estas malŝaltita, kio ŝparas datumojn kaj baterion. Bildo-en-bildo konservas la videon. La video revenas kiam vi denove malfermas la aplikaĵon. Postulas daŭrigi la ludadon kiam la ekrano estas ŝlosita.'
     Ignore Headphone Controls: 'Ignoras komandojn por ludi, paŭzi kaj salti el Bluetooth-aparatoj, dratitaj aŭdiloj kaj aŭdvidaj klavoj de klavaroj, por ke hazardaj frapetoj sur aŭdiloj ne interrompu la ludadon. La regiloj en la aplikaĵo kaj en la aŭdvida sciigo plu funkcias.'
+    Pause When Headphones Disconnect: 'Paŭzigas la ludadon kiam la Bluetooth-aparato aŭ la dratitaj aŭdiloj, kiuj ludas la sonon, malkonektiĝas, anstataŭ daŭrigi per la laŭtparolilo.'
     Voice-over Translation: "Sendas la identigilon, daŭron kaj elektitan lingvon de la videaĵo al la neoficiala voĉtraduka servo de Yandex kiam vi petas tradukon."
     Hold to Speed Up: Longe premu la ludilon, aŭ tenu premita la spacoklavon, por provizore multobligi la aktualan ludrapidon per la elektita valoro.
     Ambient Mode: Miksas la kolorojn de la videaĵo en la areon ĉirkaŭ la ludilo.

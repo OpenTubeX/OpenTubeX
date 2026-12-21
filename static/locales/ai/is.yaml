@@ -1132,6 +1132,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Halda spilun áfram þegar skjárinn er læstur'
     Switch to Audio in Background: 'Skipta yfir í hljóðsnið í bakgrunni'
     Ignore Headphone Controls: 'Hunsa stýringar heyrnartóla'
+    Pause When Headphones Disconnect: 'Gera hlé þegar heyrnartól aftengjast'
     Music Visualizer: Tónlistarmyndgerð
     Automatically Open Chapters: Opna kafla sjálfkrafa
     Caption Appearance:
@@ -3070,6 +3071,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Heldur hljóði í spilun í bakgrunni og birtir miðlunarstýringar Android. Slökktu á þessu til að gera hlé þegar forritið er ekki lengur sýnilegt.'
     Switch to Audio in Background: 'Spilar hljóðsnið á meðan forritið er í bakgrunni eða slökkt er á skjánum, sem sparar gögn og rafhlöðu. Mynd í mynd heldur myndskeiðinu. Myndskeiðið kemur aftur þegar þú opnar forritið á ný. Krefst þess að spilun haldi áfram þegar skjárinn er læstur.'
     Ignore Headphone Controls: 'Hunsar skipanir um spilun, hlé og að sleppa frá Bluetooth-tækjum, heyrnartólum með snúru og margmiðlunarlyklum á lyklaborðum, svo að óviljandi snerting á heyrnartólum trufli ekki spilun. Stýringar í forritinu og í margmiðlunartilkynningunni virka áfram.'
+    Pause When Headphones Disconnect: 'Gerir hlé á spilun þegar Bluetooth-tækið eða snúrutengdu heyrnartólin sem spila hljóðið aftengjast, í stað þess að halda áfram í hátalaranum.'
     Auto-select Translated Captions: Þegar þetta er virkt er sjálfkrafa þýddur texti á völdu tungumáli tekinn fram yfir þegar kveikt er á skjátextum, ef myndbandið býður ekki upp á samsvarandi frumtexta. Þýddir textar eru alltaf í boði í skjátextavalmyndinni.
     Use Quick Playback Speed Bar: Sýnir stiku til að breyta spilunarhraða hratt hægra megin í stjórntækjum spilarans. Ef kveikt er á handvirkri vistun spilunarhraða fyrir hverja rás birtist þar einnig hnappur til að vista hraðann fyrir núverandi rás.
     Multiply Seek Interval by Playback Rate: Þegar þetta er virkt margfaldast stökkskrefin með núverandi spilunarhraða, svo hvert stökk fram eða aftur nær yfir stærri hluta myndbandsins á meiri hraða. Ef slökkt er á þessu haldast þau eins á öllum hraða.

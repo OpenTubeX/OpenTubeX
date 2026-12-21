@@ -118,6 +118,18 @@ export async function addAndroidMediaSessionActionListener(listener) {
   return () => handle.remove()
 }
 
+/**
+ * Calls the listener when the headphones or Bluetooth device playing the audio
+ * disconnect, before the device switches the audio to its speaker.
+ * @param {() => void} listener
+ * @returns {Promise<() => void>} Stops listening
+ */
+export async function addAudioOutputLostListener(listener) {
+  if (!AndroidMediaSession) return () => {}
+  const handle = await AndroidMediaSession.addListener('audioOutputLost', listener)
+  return () => handle.remove()
+}
+
 export function shouldPauseAndroidPlaybackOnAppStateChange(isActive, continuePlayback) {
   return !isActive && !continuePlayback
 }

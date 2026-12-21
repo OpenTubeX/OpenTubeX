@@ -656,6 +656,15 @@ final class AppTests: XCTestCase {
         let volume = try await webView.callPageScript("return (await Capacitor.Plugins.IOSMediaSession.getMediaVolume()).volume") as? Double
         XCTAssertTrue((0...1).contains(try XCTUnwrap(volume)))
         XCTAssertEqual(AVAudioSession.sharedInstance().category, .playback)
+        // Only losing the device that plays the audio pauses playback, not connecting one.
+        _ = try await webView.callPageScript("window.audioOutputLostCount = 0; await Capacitor.Plugins.IOSMediaSession.addListener('audioOutputLost', () => { window.audioOutputLostCount++ })")
+        for reason in [AVAudioSession.RouteChangeReason.newDeviceAvailable, .oldDeviceUnavailable] {
+            NotificationCenter.default.post(name: AVAudioSession.routeChangeNotification, object: nil,
+                                            userInfo: [AVAudioSessionRouteChangeReasonKey: reason.rawValue])
+        }
+        try await wait("window.audioOutputLostCount === 1")
+        let lostCount = try await webView.evaluatePageScript("window.audioOutputLostCount") as? Int
+        XCTAssertEqual(lostCount, 1)
     }
 
     func testNowPlayingArtworkRejectsLocalDestinations() throws {

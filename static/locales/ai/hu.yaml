@@ -1131,6 +1131,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Lejátszás folytatása zárolt képernyőnél'
     Switch to Audio in Background: 'Váltás hangformátumokra a háttérben'
     Ignore Headphone Controls: 'Fejhallgató-vezérlők figyelmen kívül hagyása'
+    Pause When Headphones Disconnect: 'Szüneteltetés a fejhallgató leválasztásakor'
     Music Visualizer: Zenevizualizáció
     Automatically Open Chapters: Fejezetek automatikus megnyitása
     Caption Appearance:
@@ -3054,6 +3055,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'A háttérben folytatja a hang lejátszását, és Android-médiavezérlőket biztosít. Kapcsold ki, ha az alkalmazás elrejtésekor szüneteltetni szeretnéd a lejátszást.'
     Switch to Audio in Background: 'Hangformátumokat játszik le, amíg az alkalmazás a háttérben fut, vagy a képernyő ki van kapcsolva, így adatot és akkumulátort takarít meg. A kép a képben mód megtartja a videót. A videó visszatér, amikor újra megnyitod az alkalmazást. A lejátszás folytatása szükséges zárolt képernyőnél.'
     Ignore Headphone Controls: 'Figyelmen kívül hagyja a Bluetooth-eszközök, a vezetékes fejhallgatók és a billentyűzetek médiabillentyűinek lejátszás, szünet és ugrás parancsait, hogy a fülhallgató véletlen megérintése ne szakítsa meg a lejátszást. Az alkalmazás és a médiaértesítés vezérlői továbbra is működnek.'
+    Pause When Headphones Disconnect: 'Szünetelteti a lejátszást, ha a hangot lejátszó Bluetooth-eszköz vagy vezetékes fejhallgató leválik, ahelyett hogy a hangszórón folytatná.'
     Auto-select Translated Captions: Bekapcsolva a feliratok bekapcsolásakor az előnyben részesített feliratnyelvre automatikusan lefordított sáv lesz kiválasztva, ha a videóhoz nincs ezen a nyelven eredeti sáv. A lefordított sávok mindkét esetben elérhetők maradnak a feliratok menüjében.
     Use Quick Playback Speed Bar: Gyors lejátszásisebesség-sáv megjelenítése a lejátszó jobb oldali vezérlői között. Ha engedélyezett a lejátszási sebesség csatornánkénti kézi mentése, a sávon az aktuális csatorna sebességének mentésére szolgáló gomb is megjelenik.
     Multiply Seek Interval by Playback Rate: Bekapcsolva az ugrási időközök az aktuális lejátszási sebességgel szorzódnak, így nagyobb sebességnél az előre- vagy hátraugrás a videó nagyobb részét fedi le. Kikapcsolva minden sebességnél változatlanok maradnak.

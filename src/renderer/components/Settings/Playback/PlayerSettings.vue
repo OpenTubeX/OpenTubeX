@@ -155,6 +155,13 @@
           :tooltip="t('Tooltips.Player Settings.Ignore Headphone Controls')"
           :icon="['fas', 'ban']"
         />
+        <FtSettingSwitchRow
+          v-if="IS_CAPACITOR"
+          setting="pauseWhenHeadphonesDisconnect"
+          :title="t('Settings.Player Settings.Pause When Headphones Disconnect')"
+          :tooltip="t('Tooltips.Player Settings.Pause When Headphones Disconnect')"
+          :icon="['fas', 'headphones-off']"
+        />
       </div>
     </FtSettingsSection>
     <FtSettingsSection

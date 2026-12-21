@@ -1131,6 +1131,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Continuă redarea când ecranul este blocat'
     Switch to Audio in Background: 'Comută la formate audio în fundal'
     Ignore Headphone Controls: 'Ignoră comenzile căștilor'
+    Pause When Headphones Disconnect: 'Pauză la deconectarea căștilor'
     Music Visualizer: Vizualizator muzical
     Automatically Open Chapters: Deschide automat capitolele
     Caption Appearance:
@@ -3059,6 +3060,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Menține redarea audio în fundal și oferă comenzi media Android. Dezactivează pentru a întrerupe redarea când aplicația nu mai este vizibilă.'
     Switch to Audio in Background: 'Redă formate audio cât timp aplicația rulează în fundal sau ecranul este oprit, economisind date și baterie. Picture-in-Picture păstrează videoclipul. Videoclipul revine când redeschizi aplicația. Necesită continuarea redării când ecranul este blocat.'
     Ignore Headphone Controls: 'Ignoră comenzile de redare, pauză și salt de la dispozitivele Bluetooth, căștile cu fir și tastele media ale tastaturilor, astfel încât atingerile accidentale ale căștilor să nu întrerupă redarea. Comenzile din aplicație și din notificarea media funcționează în continuare.'
+    Pause When Headphones Disconnect: 'Pune redarea pe pauză când dispozitivul Bluetooth sau căștile cu fir prin care se aude sunetul se deconectează, în loc să continue pe difuzor.'
     Auto-select Translated Captions: Când opțiunea este activată, la activarea subtitrărilor se preferă o pistă tradusă automat în limba preferată dacă videoclipul nu oferă o pistă originală corespunzătoare. Pistele traduse rămân disponibile în meniul de subtitrări în ambele cazuri.
     Use Quick Playback Speed Bar: Afișează o bară rapidă pentru viteza de redare în partea dreaptă a comenzilor playerului. Dacă este activată salvarea manuală a vitezei de redare pentru fiecare canal, bara include și butonul pentru salvarea vitezei canalului curent.
     Multiply Seek Interval by Playback Rate: Când opțiunea este activată, intervalele de salt sunt înmulțite cu viteza de redare curentă, astfel încât salturile înainte sau înapoi acoperă o parte mai mare din videoclip la viteze mai mari. Când este dezactivată, intervalele rămân aceleași la orice viteză.

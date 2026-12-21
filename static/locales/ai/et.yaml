@@ -1047,6 +1047,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Jätka esitamist lukustatud ekraaniga'
     Switch to Audio in Background: 'Lülitu taustal helivormingutele'
     Ignore Headphone Controls: 'Eira kõrvaklappide juhtnuppe'
+    Pause When Headphones Disconnect: 'Peata, kui kõrvaklapid lahti ühendatakse'
     Music Visualizer: Muusika visualiseerija
     Automatically Open Chapters: Ava peatükid automaatselt
     Caption Appearance:
@@ -2971,6 +2972,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Jätab heli taustal mängima ja pakub Androidi meediajuhtelemente. Lülita see välja, et esitus peatataks, kui rakendus pole enam nähtav.'
     Switch to Audio in Background: 'Esitab helivorminguid, kui rakendus töötab taustal või ekraan on välja lülitatud, mis säästab andmesidet ja akut. Pilt pildis režiim säilitab video. Video naaseb, kui rakenduse uuesti avad. Eeldab, et esitus jätkub lukustatud ekraaniga.'
     Ignore Headphone Controls: 'Eirab Bluetooth-seadmetest, juhtmega kõrvaklappidest ja klaviatuuride meediaklahvidest tulevaid esitamise, pausi ja vahelejätmise käske, et kogemata kõrvaklappide puudutamine taasesitust ei katkestaks. Rakenduse ja meediateavituse juhtnupud töötavad edasi.'
+    Pause When Headphones Disconnect: 'Peatab taasesituse, kui heli esitav Bluetooth-seade või juhtmega kõrvaklapid lahti ühendatakse, selle asemel et jätkata kõlaris.'
     Auto-select Translated Captions: Kui see on lubatud ja videol pole eelistatud subtiitrikeeles sobivat originaalrada, eelistatakse subtiitrite sisselülitamisel automaatselt tõlgitud rada. Tõlgitud rajad jäävad mõlemal juhul subtiitrimenüüs saadavale.
     Use Quick Playback Speed Bar: Kuvab paremal asuvates pleieri juhtelementides esituskiiruse kiirvalikuriba. Kui esituskiiruse kanalipõhine käsitsi salvestamine on lubatud, sisaldab riba ka praeguse kanali kiiruse salvestamise nuppu.
     Multiply Seek Interval by Playback Rate: Kui see on lubatud, korrutatakse hüppesammud praeguse esituskiirusega, nii et edasi või tagasi hüppamine katab suurematel kiirustel suurema osa videost. Kui see on välja lülitatud, jäävad need igal kiirusel samaks.
