@@ -7800,9 +7800,12 @@ function registerMediaSessionHandlers() {
       return playPromise
     },
     pause: (details = {}) => {
-      if (details.pending) {
-        automaticResumeCanceled = true
-        if (!isPlaybackIntended()) return
+      // Also when a screenshot or note has paused the element but its pause event is still queued.
+      automaticResumeCanceled = true
+      if (details.pending && !isPlaybackIntended()) {
+        // The device's media volume can rise with the new output, which would end Pause When Muted.
+        pauseWhenMuted.cancelResume()
+        return
       }
       pause()
     },
@@ -7952,7 +7955,8 @@ function handleRateChange() {
 }
 
 function handlePlay() {
-  automaticResumeCanceled = false
+  // A play event that was queued before a pause doesn't start playback.
+  if (!video.value?.paused) automaticResumeCanceled = false
   pauseWhenMuted.handlePlay()
   const allowBackgroundPlay = backgroundPlayRequested
   backgroundPlayRequested = false
