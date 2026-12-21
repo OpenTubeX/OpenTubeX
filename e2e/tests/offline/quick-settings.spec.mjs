@@ -51,6 +51,9 @@ const ALL_QUICK_SETTINGS = [
   'useProxy',
 ]
 
+// Keeps the All settings shortcut in the menu, which the app header takes by default.
+const SETTINGS_IN_QUICK_SETTINGS = { moveSettingsToAppHeader: false }
+
 const ADDITIONAL_QUICK_SETTINGS = [
   ['rememberHistory', 'Remember watch history', 'Privacy'],
   ['defaultPlayback', 'Default playback speed', 'Playback'],
@@ -629,7 +632,7 @@ test.describe('expanded quick settings catalog', () => {
 })
 
 test.describe('quick thumbnail blur', () => {
-  test.use({ seed: { settings: { quickSettings: ['blurThumbnails'] } } })
+  test.use({ seed: { settings: { quickSettings: ['blurThumbnails'], ...SETTINGS_IN_QUICK_SETTINGS } } })
 
   test('reflects the quick toggle and reset in the full thumbnail selector', async ({ page }) => {
     for (const preference of ['blur', 'middle']) {
@@ -667,7 +670,7 @@ test.describe('quick thumbnail blur', () => {
 })
 
 test.describe('quick settings menu', () => {
-  test.use({ seed: { settings: { quickSettings: ALL_QUICK_SETTINGS } } })
+  test.use({ seed: { settings: { quickSettings: ALL_QUICK_SETTINGS, ...SETTINGS_IN_QUICK_SETTINGS } } })
 
   test('hands focus from the phone sheet to the command palette', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 480, height: 800 })
@@ -883,10 +886,12 @@ test.describe('quick settings menu', () => {
 })
 
 test.describe('customizable quick settings', () => {
+  test.use({ seed: { settings: SETTINGS_IN_QUICK_SETTINGS } })
+
   test.describe('block lists', () => {
     const channelsHidden = JSON.stringify([{ name: 'UCaaaaaaaaaaaaaaaaaaaaaa', preferredName: 'Example channel', icon: 'data:image/svg+xml;base64,PHN2Zy8+' }])
     const forbiddenTitles = JSON.stringify(['spoiler'])
-    test.use({ seed: { settings: { channelsHidden, forbiddenTitles, quickSettings: ['blockedItemsMode'] } } })
+    test.use({ seed: { settings: { channelsHidden, forbiddenTitles, quickSettings: ['blockedItemsMode'], ...SETTINGS_IN_QUICK_SETTINGS } } })
 
     test('turns both lists off without removing their entries and persists the choice', async ({ app, page }) => {
       await page.locator('.profileTrigger').click()
