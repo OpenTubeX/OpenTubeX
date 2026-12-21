@@ -4154,7 +4154,6 @@ function switchLegacyFormatForNetwork() {
   events.dispatchEvent(new CustomEvent('setLegacyFormat', {
     detail: {
       format,
-      playbackPosition: video.value.currentTime,
       keepsPlaybackState: true
     }
   }))
@@ -11237,7 +11236,8 @@ function registerLegacyQualitySelection() {
     const currentFormatSwitchGeneration = formatSwitchGeneration
     const {
       format,
-      playbackPosition,
+      // A reload that replaces another one still loading resumes where that one would
+      playbackPosition = getCurrentTime(),
       playbackRate = getPlaybackRateToRestore(),
       userSelected = false,
       // A selection during playback keeps it playing or paused, unlike the one a format switch makes
@@ -14123,6 +14123,8 @@ function addVideoCaption(caption) {
     // Translations load once they're shown, see `addCaptionTrack`.
     if (url.hostname.endsWith('.youtube.com') && url.pathname === '/api/timedtext' && !isTranslatedCaptionUrl(caption.url) &&
       url.searchParams.get('caps') === 'asr' && url.searchParams.get('kind') === 'asr' && url.searchParams.get('fmt') === 'vtt') {
+      const loadedPlayer = player
+      const generation = loadGeneration
       return (async () => {
         try {
           const response = await fetch(await getSubtitleRequestUrl(caption.url, store.getters))
@@ -14132,6 +14134,9 @@ function addVideoCaption(caption) {
           text = text.replaceAll(/ align:start position:(?:10)?0%$/gm, '')
 
           const url = `data:${caption.mimeType};charset=utf-8,${encodeURIComponent(text)}`
+
+          // A source that loaded meanwhile, such as another quality, adds its own captions
+          if (player !== loadedPlayer || !hasLoaded.value || generation !== loadGeneration) return
 
           await player.addTextTrackAsync(
             url,

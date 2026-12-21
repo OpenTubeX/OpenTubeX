@@ -149,11 +149,10 @@ export class LegacyQualitySelection extends shaka.ui.SettingsMenu {
       return
     }
 
-    // The player hides and restores the captions around the reload
+    // The player keeps the position and captions across the reload
     this.events_.dispatchEvent(new CustomEvent('setLegacyFormat', {
       detail: {
         format,
-        playbackPosition: this.player.getMediaElement().currentTime,
         userSelected: true
       }
     }))
