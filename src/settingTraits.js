@@ -318,6 +318,34 @@ export const SETTING_TRAITS = Object.freeze({
   thumbnailLeftSwipeAction: { deviceLocal: true },
   thumbnailRightSwipeAction: { deviceLocal: true },
   videoVolumeMouseScroll: { deviceLocal: true },
+  videoPlaybackRateMouseScroll: { deviceLocal: true },
+  videoSkipMouseScroll: { deviceLocal: true },
+  switchTabsOnMouseRelease: { deviceLocal: true },
+  enterFullscreenOnDisplayRotate: { deviceLocal: true },
+  fullscreenActions: { deviceLocal: true },
+  alwaysShowScrollbars: { deviceLocal: true },
+  scrollSpeed: { deviceLocal: true },
+  scrollbarThumbWidth: { deviceLocal: true },
+  scrollbarTrackClicks: { deviceLocal: true },
+  // Fixed column counts depend on the screen width.
+  gridColumns: { deviceLocal: true },
+  playlistGridColumns: { deviceLocal: true },
+  // Their cost depends on the GPU, memory, connection and video decoders.
+  ambientMode: { deviceLocal: true },
+  expandedAmbientMode: { deviceLocal: true },
+  preferredVideoCodec: { deviceLocal: true },
+  bufferAhead: { deviceLocal: true },
+  bufferBehind: { deviceLocal: true },
+  bufferBeforePlaying: { deviceLocal: true },
+  segmentPrefetchLimit: { deviceLocal: true },
+  ytDlpPreloadCount: { deviceLocal: true },
+  ytDlpPreloadConcurrency: { deviceLocal: true },
+  translationModelDownloads: { deviceLocal: true },
+  // Help with the settings and performance of this device
+  showPerformanceImpactIndicators: { deviceLocal: true },
+  highlightChangedSettings: { deviceLocal: true },
+  // Names a vault on this device
+  obsidianVault: { deviceLocal: true },
 })
 
 /** @type {Readonly<SettingTraits>} */
