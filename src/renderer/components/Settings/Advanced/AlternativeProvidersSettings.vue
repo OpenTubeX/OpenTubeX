@@ -137,7 +137,7 @@
           @blur="handleInvidiousInstanceBlur"
         />
       </FtFlexBox>
-      <FtFlexBox>
+      <div class="settingsFieldPair">
         <FtInput
           :icon="['fas', 'circle-user']"
           :label="t('Settings.General Settings.Invidious Instance Username')"
@@ -159,7 +159,7 @@
           input-type="password"
           @input="handleInvidiousPasswordInput"
         />
-      </FtFlexBox>
+      </div>
       <FtFlexBox>
         <div>
           <a
@@ -211,7 +211,7 @@
           @keydown.enter="testYatteeConnection"
         />
       </FtFlexBox>
-      <FtFlexBox>
+      <div class="settingsFieldPair">
         <FtInput
           :icon="['fas', 'circle-user']"
           :label="t('Settings.General Settings.Yattee Server.Username')"
@@ -235,7 +235,7 @@
           @input="handleYatteePasswordInput"
           @keydown.enter="testYatteeConnection"
         />
-      </FtFlexBox>
+      </div>
       <FtFlexBox>
         <FtButton
           :label="t('Settings.General Settings.Yattee Server.Test Connection')"

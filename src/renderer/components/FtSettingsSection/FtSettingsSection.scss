@@ -355,7 +355,8 @@
   .settingsSelectGrid > *,
   .settingsRowControl > *,
   .externalSoftwareToolControls > *,
-  .restrictedPlaybackAuthControl > *
+  .restrictedPlaybackAuthControl > *,
+  .restrictedPlaybackCookieUses > *
 )) {
   @include balanced-select;
 }
@@ -367,6 +368,32 @@
   margin-inline: 70px;
   min-inline-size: min(340px, calc(100% - 140px));
   max-inline-size: calc(100% - 140px);
+}
+
+/* Two fields side by side, with room between them for the first one's
+   icons, so the pair is centered under a standalone field. Stacked, each
+   field lines up with a standalone field. */
+:deep(.settingsFieldPair) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 340px));
+  justify-content: center;
+  align-items: start;
+  column-gap: calc(8px + 32px + 22px + 22px);
+}
+
+:deep(.settingsFieldPair > .ft-input-component.ft-input-component) {
+  box-sizing: border-box;
+  inline-size: auto;
+  min-inline-size: 0;
+  max-inline-size: none;
+  margin-inline: 0;
+}
+
+@container settings-content (inline-size <= 860px) {
+  :deep(.settingsFieldPair) {
+    grid-template-columns: minmax(0, 340px);
+    padding-inline: 70px;
+  }
 }
 
 @container settings-content (inline-size <= 460px) {
@@ -398,6 +425,11 @@
 
   :deep(.settingsFlexStart460px) {
     justify-content: flex-start;
+  }
+
+  :deep(.settingsFieldPair) {
+    justify-content: start;
+    padding-inline: 32px;
   }
 }
 
