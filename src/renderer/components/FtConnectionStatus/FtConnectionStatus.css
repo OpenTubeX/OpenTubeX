@@ -46,10 +46,10 @@
   font-size: 24px;
 }
 
-/* An outage can last for hours, and a running animation keeps Android
+/* An outage can last for hours, and a running animation keeps phones
    redrawing the app at the display's refresh rate. Morph for about nine
-   seconds, ending all three motions together, then keep the last shape. */
-.connectionStatusIcon :deep(.activeIndicator) {
+   seconds there, ending all three motions together, then keep the last shape. */
+:global(:root.limitLoadingMotion .connectionStatusIcon .activeIndicator) {
   animation-iteration-count: 2, 3.5, 1.95;
   animation-fill-mode: forwards;
 }

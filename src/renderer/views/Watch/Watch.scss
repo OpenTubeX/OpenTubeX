@@ -620,8 +620,7 @@
         color-mix(in srgb, var(--primary-text-color) 10%, transparent) 48%,
         transparent 61%
       );
-      // Like .ft-shimmer, stop sweeping during a slow load to let Android redraw less
-      animation: shorts-skeleton-sweep 1.2s linear 3;
+      animation: shorts-skeleton-sweep 1.2s linear infinite;
     }
 
     .shortsSkeletonControls {
@@ -2169,4 +2168,10 @@
   .sidebarArea :deep(.sponsorBlockContent) {
     overscroll-behavior-block: auto;
   }
+}
+
+// Like .ft-shimmer, stop sweeping during a slow load to let phones redraw less.
+// Vue's :global() keeps only its argument, so it names the whole selector.
+:global(:root.limitLoadingMotion .videoLayout.shortsPlayerActive .shortsSkeleton::before) {
+  animation-iteration-count: 3;
 }
