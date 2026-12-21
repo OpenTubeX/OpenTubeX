@@ -165,7 +165,7 @@ export async function verifySyncDeviceRemoval(page, { phone = false, current = f
   })
   try {
     if (await page.locator('.settingsWindow').isVisible()) await page.locator('.settingsCloseButton').click()
-    await page.evaluate(({ key, salt, currentDeviceId, sessions, snapshot, phone }) => {
+    await page.evaluate(async ({ key, salt, currentDeviceId, sessions, snapshot, phone }) => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
       const settings = {
         SyncServerAutoSync: false,
@@ -188,6 +188,8 @@ export async function verifySyncDeviceRemoval(page, { phone = false, current = f
         ...(phone ? { CapacitorLayoutMode: 'phone', EnableMobileTabs: true } : {}),
       }
       for (const [name, value] of Object.entries(settings)) store.commit(`set${name}`, value)
+      // Sync saves baselines only for the token in the datastore, as a sign-in leaves it.
+      await store.dispatch('updateSyncServerToken', settings.SyncServerToken)
       store.commit('setSyncServerOtherDeviceSessions', sessions)
     }, { key, salt, currentDeviceId: activeDeviceId, sessions: getOtherDeviceSessions(document, activeDeviceId), snapshot: document, phone })
     const sync = await goToSettingsSection(page, 'sync')
@@ -295,6 +297,7 @@ export async function verifySyncDeviceRemoval(page, { phone = false, current = f
     await page.evaluate(async saved => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
       await store.dispatch('updateSyncServerSnapshot', saved.settings.syncServerSnapshot)
+      await store.dispatch('updateSyncServerToken', saved.settings.syncServerToken)
       Object.assign(store.state.settings, saved.settings)
       Object.assign(store.state.syncServer, saved.sync)
       if (window.__syncDeviceRemovalNativePromise) {

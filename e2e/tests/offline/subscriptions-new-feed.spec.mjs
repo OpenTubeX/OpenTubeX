@@ -952,6 +952,8 @@ test.describe('new subscriptions feed', () => {
         SyncServerSyncSessions: false,
       }
       for (const [setting, value] of Object.entries(settings)) store.commit(`set${setting}`, value)
+      // Syncs save their baselines only for the token in the datastore, as a sign-in leaves it.
+      await store.dispatch('updateSyncServerToken', settings.SyncServerToken)
       const historyBefore = JSON.stringify(store.getters.getHistoryCacheSorted)
       await store.dispatch('syncWithSyncServer')
       return {

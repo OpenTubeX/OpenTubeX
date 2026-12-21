@@ -71,6 +71,8 @@ test('encrypted subscription retries retain concurrent remote edits', async ({ p
       SyncServerSyncSettings: false,
       SyncServerSnapshot: JSON.stringify({ subscriptions: ['base', 'removed-remotely'] }),
     })) store.commit(`set${setting}`, value)
+    // Syncs save their baselines only for the token in the datastore, as a sign-in leaves it.
+    await store.dispatch('updateSyncServerToken', 'fixture-token')
     await store.dispatch('syncWithSyncServer')
     await store.dispatch('syncWithSyncServer')
   }, { key, salt })

@@ -154,7 +154,7 @@ export async function verifySyncDeviceReconnection(page, { conflict = false, pho
     })
   }
   try {
-    await page.evaluate(({ key, salt, deviceId, previous }) => {
+    await page.evaluate(async ({ key, salt, deviceId, previous }) => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
       const settings = {
         SyncServerEnabled: true,
@@ -178,6 +178,8 @@ export async function verifySyncDeviceReconnection(page, { conflict = false, pho
         store.commit(`set${key[0].toUpperCase()}${key.slice(1)}`, false)
       }
       for (const [name, value] of Object.entries(settings)) store.commit(`set${name}`, value)
+      // Sync saves baselines only for the token in the datastore, as a sign-in leaves it.
+      await store.dispatch('updateSyncServerToken', settings.SyncServerToken)
     }, { key, salt, deviceId, previous })
     if (intentionalDeletion) {
       await page.evaluate(async ({ deviceId, sessionIds }) => {
