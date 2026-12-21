@@ -2347,6 +2347,7 @@ function encryptedSyncServer({ writeReceipts = false } = {}) {
       if (options.method === 'PUT') {
         if (collection === server.failingUpload) return new Response('{}', { status: 503 })
         const body = JSON.parse(options.body)
+        if (body.revision !== (server.collections.get(collection)?.revision ?? 0)) return new Response('{}', { status: 409 })
         server.collections.set(collection, { revision: body.revision + 1, payload: body.payload })
         if (writeReceipts && body.write_id) server.writes.set(`${collection}/${body.write_id}`, body.revision + 1)
       }
@@ -2610,53 +2611,62 @@ for (const writeReceipts of [true, false]) {
   })
 }
 
-test('an upload saved only after the next sync downloaded keeps its additions and stops counting as pending', async () => {
-  const server = encryptedSyncServer({ writeReceipts: true })
-  const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond: server.respond })
-  let delayedUpload = null
-  let delayUpload = false
-  const a = fixture({ syncServerDeviceId: 'desktop' }, {
-    encrypted: true,
-    respond: async (url, options) => {
-      if (delayUpload && options.method === 'PUT') {
-        delayUpload = false
-        delayedUpload = () => server.respond(url, options)
-        throw new TypeError('Failed to fetch')
-      }
-      const response = await server.respond(url, options)
-      // The server saves the upload once the next sync has downloaded.
-      if (delayedUpload && new URL(url).pathname === '/v1/encrypted_sync') {
-        await delayedUpload()
-        delayedUpload = null
-      }
-      return response
-    },
+for (const removedElsewhere of [false, true]) {
+  test(`an upload saved only after the next sync downloaded ${removedElsewhere ? 'resolves at its conflict' : 'keeps its additions'} and stops counting as pending`, async () => {
+    const server = encryptedSyncServer({ writeReceipts: true })
+    const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond: server.respond })
+    let delayedUpload = null
+    let delayUpload = false
+    const a = fixture({ syncServerDeviceId: 'desktop' }, {
+      encrypted: true,
+      respond: async (url, options) => {
+        if (delayUpload && options.method === 'PUT') {
+          delayUpload = false
+          delayedUpload = () => server.respond(url, options)
+          throw new TypeError('Failed to fetch')
+        }
+        const response = await server.respond(url, options)
+        // The server saves the upload once the next sync read the manifest.
+        // Another device may remove its addition before that sync's upload conflicts.
+        if (delayedUpload && new URL(url).pathname === '/v1/encrypted_sync') {
+          await delayedUpload()
+          delayedUpload = null
+          if (removedElsewhere) {
+            await b.actions.syncWithSyncServer(b.context)
+            b.context.rootState.profiles.profileList[0].subscriptions = subscriptions(b).filter(channel => channel.id !== 'UC-here')
+            await b.actions.syncWithSyncServer(b.context)
+          }
+        }
+        return response
+      },
+    })
+    const ids = list => Array.from(list, channel => channel.id).sort()
+    const subscriptions = f => f.context.rootState.profiles.profileList[0].subscriptions
+    const remote = async () => ids(await privacy.decryptSyncDocument(
+      server.collections.get('subscriptions').payload, a.settings.syncServerPrivacyKey, collectionContext('subscriptions')
+    ))
+    await a.actions.syncWithSyncServer(a.context)
+
+    subscriptions(a).push({ id: 'UC-here', name: 'Here' })
+    delayUpload = true
+    await assert.rejects(a.actions.syncWithSyncServer(a.context))
+
+    subscriptions(a).push({ id: 'UC-later', name: 'Later' })
+    await a.actions.syncWithSyncServer(a.context)
+    const here = removedElsewhere ? [] : ['UC-here']
+    assert.deepEqual(ids(subscriptions(a)), [...here, 'UC-later', 'private-channel'])
+    assert.deepEqual(await remote(), [...here, 'UC-later', 'private-channel'])
+    assert.equal(JSON.parse(a.settings.syncServerSnapshot).pendingWrites, undefined)
+
+    // A removal on another device after that sync stays removed.
+    await b.actions.syncWithSyncServer(b.context)
+    b.context.rootState.profiles.profileList[0].subscriptions = subscriptions(b).filter(channel => channel.id !== 'UC-later')
+    await b.actions.syncWithSyncServer(b.context)
+    await a.actions.syncWithSyncServer(a.context)
+    assert.deepEqual(ids(subscriptions(a)), [...here, 'private-channel'])
+    assert.deepEqual(await remote(), [...here, 'private-channel'])
   })
-  const ids = list => Array.from(list, channel => channel.id).sort()
-  const subscriptions = f => f.context.rootState.profiles.profileList[0].subscriptions
-  const remote = async () => ids(await privacy.decryptSyncDocument(
-    server.collections.get('subscriptions').payload, a.settings.syncServerPrivacyKey, collectionContext('subscriptions')
-  ))
-  await a.actions.syncWithSyncServer(a.context)
-
-  subscriptions(a).push({ id: 'UC-here', name: 'Here' })
-  delayUpload = true
-  await assert.rejects(a.actions.syncWithSyncServer(a.context))
-
-  subscriptions(a).push({ id: 'UC-later', name: 'Later' })
-  await a.actions.syncWithSyncServer(a.context)
-  assert.deepEqual(ids(subscriptions(a)), ['UC-here', 'UC-later', 'private-channel'])
-  assert.deepEqual(await remote(), ['UC-here', 'UC-later', 'private-channel'])
-  assert.equal(JSON.parse(a.settings.syncServerSnapshot).pendingWrites, undefined)
-
-  // A removal on another device after that sync stays removed.
-  await b.actions.syncWithSyncServer(b.context)
-  b.context.rootState.profiles.profileList[0].subscriptions = subscriptions(b).filter(channel => channel.id !== 'UC-later')
-  await b.actions.syncWithSyncServer(b.context)
-  await a.actions.syncWithSyncServer(a.context)
-  assert.deepEqual(ids(subscriptions(a)), ['UC-here', 'private-channel'])
-  assert.deepEqual(await remote(), ['UC-here', 'private-channel'])
-})
+}
 
 test('disconnecting while a cancelled sync saves its baselines leaves them cleared', async () => {
   const { respond } = encryptedSyncServer()

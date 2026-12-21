@@ -721,6 +721,10 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   // Uploads whose response was lost, by collection, with the revision each was based on
   /** @type {Map<string, { id: string, revision: number }>} */
   const unconfirmedUploads = new Map()
+  // The server revision each collection's baseline reflects. A pending upload
+  // stays open while it is at most the revision the upload was based on.
+  /** @type {Map<string, number>} */
+  const baselineRevisions = new Map()
   // The separate profiles this sync uploaded, and those whose data it deleted
   let uploadedSeparateProfiles = []
   const deletedProfileData = new Set()
@@ -937,8 +941,10 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     }
     for (const collection of appliedCollections) {
       if (skippedCollections.has(collection)) continue
-      // This sync resolved it, unless it still keeps it for a later one.
-      if (!next.pendingWrites?.[remoteName(collection)]) delete pendingWrites[remoteName(collection)]
+      const pendingWrite = pendingWrites[remoteName(collection)]
+      if (pendingWrite !== undefined && !isPendingWriteOpen(pendingWrite, baselineRevisions.get(collection))) {
+        delete pendingWrites[remoteName(collection)]
+      }
       // syncSettings saves the entries it applied on its own
       const value = !encryptedCollections
         ? next[collection]
@@ -962,49 +968,68 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   }
 
   /**
-   * An earlier sync lost the response to these uploads. The ones the server
-   * saved hold that sync's merge, which becomes the baseline. The others keep
-   * the baseline that sync saved without them.
-   * @param {string[]} collections
-   * @param {Record<string, unknown>} capabilities
-   * @param {Record<string, { revision: number }>} downloaded the revision of each collection this sync merges
+   * Whether the server could still save a pending upload, or the baseline at
+   * `revision` lacks its outcome. It was based on its own `revision`, and the
+   * server saves it as the next one or never.
+   * @param {{ revision?: unknown }} write
+   * @param {number | undefined} revision
    */
-  async function resolvePendingWrites(collections, capabilities, downloaded) {
-    const pendingWrites = { ...previous.pendingWrites }
-    for (const collection of collections) {
-      const name = remoteName(collection)
-      const write = pendingWrites[name]
-      if (write === undefined) continue
-      // The server can still save it while it holds the revision the upload
-      // was based on. Its baseline would make the additions look removed from
-      // this download, so a later sync decides.
-      if (Number.isSafeInteger(write?.revision) && (downloaded[collection]?.revision ?? 0) <= write.revision) continue
-      // Either way, the baseline this sync saves supersedes it.
-      delete pendingWrites[name]
-      if (capabilities.write_receipts !== 1 || typeof write?.id !== 'string') continue
-      // Not saved, or so long ago that the server no longer knows
-      if (await networkClient.getEncryptedSyncWrite(name, write.id) === null) continue
-      previous[collection] = write.baseline
-      next[collection] = write.baseline
-    }
-    if (Object.keys(pendingWrites).length > 0) next.pendingWrites = pendingWrites
-    else delete next.pendingWrites
+  function isPendingWriteOpen(write, revision) {
+    return Number.isSafeInteger(write?.revision) && revision !== undefined && revision <= /** @type {number} */ (write.revision)
   }
 
   /**
-   * Once the server moved past the revision a pending upload was based on,
-   * it can no longer save it, and this sync's merge holds whatever it did.
+   * Takes the merge of an earlier sync's upload as the baseline once a
+   * download is past the revision it was based on and the server reports that
+   * it saved it. Its additions are then in the server's history, so ones
+   * missing from the download were removed there.
    * @param {string} collection
-   * @param {number} revision
+   * @param {number} revision of the download about to be merged
+   * @param {Record<string, unknown>} capabilities
+   * @returns {Promise<{ baseline: unknown } | false>} the upload, if the server saved it
    */
-  function supersedePendingWrite(collection, revision) {
+  async function resolvePendingWrite(collection, revision, capabilities) {
     const name = remoteName(collection)
-    const write = next.pendingWrites?.[name]
-    if (write === undefined || !(revision > write.revision)) return
-    const pendingWrites = { ...next.pendingWrites }
-    delete pendingWrites[name]
-    if (Object.keys(pendingWrites).length > 0) next.pendingWrites = pendingWrites
-    else delete next.pendingWrites
+    const write = previous.pendingWrites?.[name]
+    // A baseline this sync merged past it already holds its outcome.
+    const merged = baselineRevisions.get(collection)
+    if (write === undefined || (merged !== undefined && !isPendingWriteOpen(write, merged)) ||
+        isPendingWriteOpen(write, revision) || capabilities.write_receipts !== 1 || typeof write.id !== 'string') return false
+    // Not saved, or so long ago that the server no longer knows
+    return await networkClient.getEncryptedSyncWrite(name, write.id) !== null
+      ? write
+      : false
+  }
+
+  /**
+   * Resolves the pending uploads of the collections this sync downloaded.
+   * @param {string[]} collections
+   * @param {Record<string, unknown>} capabilities
+   * @param {Record<string, { revision: number }>} downloaded
+   */
+  async function resolvePendingWrites(collections, capabilities, downloaded) {
+    for (const collection of collections) {
+      const revision = downloaded[collection]?.revision ?? 0
+      const write = await resolvePendingWrite(collection, revision, capabilities)
+      baselineRevisions.set(collection, revision)
+      if (!write) continue
+      previous[collection] = write.baseline
+      next[collection] = write.baseline
+    }
+  }
+
+  /**
+   * The pending uploads that the baselines of the collections this sync
+   * merged don't supersede
+   * @param {Record<string, any> | undefined} pendingWrites
+   */
+  function openPendingWrites(pendingWrites) {
+    const open = { ...pendingWrites }
+    for (const [collection, revision] of baselineRevisions) {
+      const name = remoteName(collection)
+      if (open[name] !== undefined && !skippedCollections.has(collection) && !isPendingWriteOpen(open[name], revision)) delete open[name]
+    }
+    return Object.keys(open).length > 0 ? open : undefined
   }
 
   /**
@@ -1594,7 +1619,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
               collectionCache.put(name, saved.revision, data, cacheIdentity)
               // The server holds the merge, even if this sync is cancelled now.
               uploadedCollections.add(collection)
-              supersedePendingWrite(collection, saved.revision)
+              baselineRevisions.set(collection, saved.revision)
               assertSyncStillActive()
               await persistUploaded()
               break
@@ -1612,7 +1637,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
                 settings.syncServerPrivacyKey,
                 name
               )
-              supersedePendingWrite(collection, remote.revision)
+              // An upload the server saved after this sync downloaded is in this one.
+              const pendingWrite = await resolvePendingWrite(collection, remote.revision, capabilities)
+              if (pendingWrite) retryBaselines[collection] = () => pendingWrite.baseline
               const retryDocument = createEmptySyncDocument()
               const remoteData = remote.data ?? null
               // The download the rejected upload was merged from.
@@ -1641,6 +1668,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
                   ...downloadedIds,
                 ]))
                 result.playlistBookmarks = next.playlistBookmarks.length
+                baselineRevisions.set(collection, revision)
                 data = retryClient.document.playlistBookmarks
                 changes = retryClient
                 continue
@@ -1677,6 +1705,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
               }
               if (skippedCollections.has(collection)) break
               revision = remote.revision
+              baselineRevisions.set(collection, revision)
               data = retryClient.document[collection]
               changes = retryClient
             }
@@ -1691,6 +1720,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
 
     await runStage('finishing', async () => {
       const lastSyncAt = Date.now()
+      const pendingWrites = openPendingWrites(next.pendingWrites)
+      if (pendingWrites) next.pendingWrites = pendingWrites
+      else delete next.pendingWrites
       // Copying the baselines to a worker costs more than serializing them.
       const snapshot = JSON.stringify(withoutRemovedScopes(
         writeScopedSnapshot(savedSnapshot, next, scopeKey), rootState.profiles.profileList
