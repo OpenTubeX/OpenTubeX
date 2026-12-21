@@ -21,7 +21,7 @@ index a0f862a606f91a77e0503dc91cfe77497a67a163..23391f3bb76634a36a6897d19da1fa10
  // Generated from /home/runner/work/shaka-player/shaka-player/ui/externs/ui.js
  declare namespace shaka.extern {
 diff --git a/dist/shaka-player.ui-es2021.js b/dist/shaka-player.ui-es2021.js
-index c4c23c8bbadf8b2aa06f5a67e75027f4e527aafb..9b9a6d6cc6943be3d1d46e4f4c4cb768344fa85c 100644
+index c4c23c8bbadf8b2aa06f5a67e75027f4e527aafb..0f5cb581e040d24f8566952dd097eb2533c9008e 100644
 --- a/dist/shaka-player.ui-es2021.js
 +++ b/dist/shaka-player.ui-es2021.js
 @@ -20,7 +20,7 @@ function y(a,b){a=a.split(".");var c=ha;a[0]in c||typeof c.execScript=="undefine
@@ -33,6 +33,15 @@ index c4c23c8bbadf8b2aa06f5a67e75027f4e527aafb..9b9a6d6cc6943be3d1d46e4f4c4cb768
  function Fa(a){var b=a.indexOf("-");a=b>=0?a.substring(0,b):a;a=a.toLowerCase();return a=Da.get(a)||a}function Ka(a){return a.language?Aa(a.language):a.audio&&a.audio.language?Aa(a.audio.language):a.video&&a.video.language?Aa(a.video.language):"und"}function La(a,b){a=Aa(a);var c=new Set;for(let d of b)c.add(Aa(d));for(let d of c)if(d==a)return d;for(let d of c)if(Ba(d,a))return d;for(let d of c)if(Ca(d,a))return d;for(let d of c)if(Ba(a,d))return d;return null}var Na=class{};
  y("shaka.util.LanguageUtils",Na);Na.findClosestLocale=La;Na.getLocaleForVariant=Ka;Na.getLocaleForText=function(a){return Aa(a.language||"und")};Na.getBase=Fa;Na.relatedness=Ga;Na.areSiblings=Ea;Na.normalize=Aa;Na.isSiblingOf=Ca;Na.isParentOf=Ba;Na.areLanguageCompatible=za;Na.areLocaleCompatible=function(a,b){a=Aa(a);b=Aa(b);return a==b};
  var Da=new Map([["aar","aa"],["abk","ab"],["afr","af"],["aka","ak"],["alb","sq"],["amh","am"],["ara","ar"],["arg","an"],["arm","hy"],["asm","as"],["ava","av"],["ave","ae"],["aym","ay"],["aze","az"],["bak","ba"],["bam","bm"],["baq","eu"],["bel","be"],["ben","bn"],["bih","bh"],["bis","bi"],["bod","bo"],["bos","bs"],["bre","br"],["bul","bg"],["bur","my"],["cat","ca"],["ces","cs"],["cha","ch"],["che","ce"],["chi","zh"],["chu","cu"],["chv","cv"],["cor","kw"],["cos","co"],["cre","cr"],["cym","cy"],["cze",
+@@ -461,7 +461,7 @@ function an(a){if(a.h.readyState!=0){if(a.h.seeking){if(!a.u)return}else a.u=!1;
+ c.start(d);(f=a.i.gapPadding)&&(e=Math.ceil((e+f)*100)/100);f=a.C.Hb()-a.i.safeSeekEndOffset;if(e>=f&&(e=b-a.i.safeSeekEndOffset,a.i.safeSeekEndOffset==0||e<a.C.Ib()||!yl(c,e)))return;Math.abs(e-b)<.001||(d==0||pa(c.end(d-1)),cn(a,e),b==a.o&&(a.o=e),a.G++,a.A(new D("gapjumped")))}}}}}function cn(a,b){a.F=!0;a.m.Ga(a.h,"seeked",()=>{a.F=!1});a.h.currentTime=b}
+ var dn=class{constructor(a,b,c,d,e,f){this.A=d;this.I=e||(()=>a.playbackRate);this.J=f||(()=>[]);this.h=a;this.C=b;this.i=c;this.m=new cb;this.u=!1;this.o=0;this.F=!1;this.H=this.G=0;this.l=Ym(this);this.D=!1;this.m.B(a,"waiting",()=>an(this));this.j=(new N(()=>{an(this)})).Ia(this.i.gapJumpTimerTime)}release(){this.m&&(this.m.release(),this.m=null);this.j!=null&&(this.j.stop(),this.j=null);this.l&&(this.l.release(),this.l=null);this.h=this.C=this.A=null}Wd(){this.D=!0;this.j&&this.j.Ia(this.i.gapJumpTimerTime);
+ an(this)}};function bn(a){var b=a.j,c=en(b),d=b.h.currentTime,e=Date.now()/1E3;if(a.i!=d||a.A!=c)a.o=e,a.i=d,a.A=c,a.h=0;d=e-a.o;if(c=d>=a.u&&c&&a.h<3&&(a.h==0||e-a.m>=a.u))a.l&&a.l(a.i,d,a.h),a.h++,a.m=e,a.i=b.h.currentTime;return c}var Zm=class{constructor(a,b,c){this.j=a;this.A=en(a);this.i=a.h.currentTime;this.o=Date.now()/1E3;this.m=this.h=0;this.u=b;this.l=c}release(){this.j&&this.j.release();this.l=this.j=null}};
+-function en(a){if(a.h.paused||a.h.playbackRate==0||a.j||a.h.buffered.length==0)var b=!1;else a:{b=a.h.buffered;a=a.h.currentTime;for(let {start:c,end:d}of Al(b))if(!(a<c-.1||a>d-.5)){b=!0;break a}b=!1}return b}var $m=class{constructor(a){this.h=a;this.i=new cb;this.j=!1;this.i.B(this.h,"audiofocuspaused",()=>{this.j=!0});this.i.B(this.h,"audiofocusgranted",()=>{this.j=!1});this.i.B(this.h,"audiofocuslost",()=>{this.j=!0})}release(){this.i&&this.i.release();this.i=null}};function fn(a,b,c,d){b==HTMLMediaElement.HAVE_NOTHING||a.readyState>=b?d():(b=gn.value().get(b),c.Ga(a,b,d))}var gn=new gb(()=>new Map([[HTMLMediaElement.HAVE_METADATA,"loadedmetadata"],[HTMLMediaElement.HAVE_CURRENT_DATA,"loadeddata"],[HTMLMediaElement.HAVE_FUTURE_DATA,"canplay"],[HTMLMediaElement.HAVE_ENOUGH_DATA,"canplaythrough"]]));function hn(a,b){Math.abs(a.h.currentTime-b)<.001?jn(a):(a.i.Ga(a.h,"seeking",()=>{jn(a)}),kn(a.j,b))}function ln(a){return a.A?a.h.currentTime:a.o()}function mn(a,b){a.h.readyState>0?kn(a.j,b):(a.l=b,fn(a.h,HTMLMediaElement.HAVE_METADATA,a.i,()=>{hn(a,a.o())}))}function jn(a){a.A=!0;a.i.B(a.h,"seeking",()=>{(a.m||a.h.ended)&&a.h.paused&&a.h.pause();a.m=!1;a.u()});a.i.B(a.h,"ended",()=>{a.m=!0});a.i.B(a.h,"play",()=>{a.m=!1});a.C(a.h.currentTime)}
++function en(a){var e=(a.h.getVideoPlaybackQuality?a.h.getVideoPlaybackQuality().totalVideoFrames:0)+(a.h.mozParsedFrames||0),f=e!=a.decodedFrames_,g=!1;a.decodedFrames_=e;if(a.h.seeking){e=Date.now()/1E3;if(a.seekProgressSeconds_==null||f)a.seekProgressSeconds_=e;g=e-a.seekProgressSeconds_<10}else a.seekProgressSeconds_=null;if(g||a.h.paused||a.h.playbackRate==0||a.j||a.h.buffered.length==0)var b=!1;else a:{b=a.h.buffered;a=a.h.currentTime;for(let {start:c,end:d}of Al(b))if(!(a<c-.1||a>d-.5)){b=!0;break a}b=!1}return b}var $m=class{constructor(a){this.h=a;this.i=new cb;this.j=!1;this.i.B(this.h,"audiofocuspaused",()=>{this.j=!0});this.i.B(this.h,"audiofocusgranted",()=>{this.j=!1});this.i.B(this.h,"audiofocuslost",()=>{this.j=!0});this.seekProgressSeconds_=null;this.decodedFrames_=0}release(){this.i&&this.i.release();this.i=null}};function fn(a,b,c,d){b==HTMLMediaElement.HAVE_NOTHING||a.readyState>=b?d():(b=gn.value().get(b),c.Ga(a,b,d))}var gn=new gb(()=>new Map([[HTMLMediaElement.HAVE_METADATA,"loadedmetadata"],[HTMLMediaElement.HAVE_CURRENT_DATA,"loadeddata"],[HTMLMediaElement.HAVE_FUTURE_DATA,"canplay"],[HTMLMediaElement.HAVE_ENOUGH_DATA,"canplaythrough"]]));function hn(a,b){Math.abs(a.h.currentTime-b)<.001?jn(a):(a.i.Ga(a.h,"seeking",()=>{jn(a)}),kn(a.j,b))}function ln(a){return a.A?a.h.currentTime:a.o()}function mn(a,b){a.h.readyState>0?kn(a.j,b):(a.l=b,fn(a.h,HTMLMediaElement.HAVE_METADATA,a.i,()=>{hn(a,a.o())}))}function jn(a){a.A=!0;a.i.B(a.h,"seeking",()=>{(a.m||a.h.ended)&&a.h.paused&&a.h.pause();a.m=!1;a.u()});a.i.B(a.h,"ended",()=>{a.m=!0});a.i.B(a.h,"play",()=>{a.m=!1});a.C(a.h.currentTime)}
+ var on=class{constructor(a,b,c,d){this.h=a;this.u=b;this.C=c;this.l=null;this.o=()=>{this.l==null&&(this.l=d());return this.l};this.m=this.A=!1;this.i=new cb;this.j=new nn(a);fn(this.h,HTMLMediaElement.HAVE_METADATA,this.i,()=>{hn(this,this.o())})}release(){this.i&&(this.i.release(),this.i=null);this.j!=null&&(this.j.release(),this.j=null);this.u=()=>{};this.h=null}};function kn(a,b){var c=a.h.ended,d=a.h.paused;a.m=a.h.currentTime;a.l=b;a.j=a.o;a.h.currentTime=b;c&&d&&a.h.pause();a.i.Ia(.1)}
+ var nn=class{constructor(a){this.h=a;this.o=10;this.l=this.m=this.j=0;this.i=new N(()=>{this.j<=0?this.i.stop():this.h.currentTime!=this.m||this.h.currentTime===this.l?this.i.stop():(this.h.currentTime=this.l,this.j--)})}release(){this.i&&(this.i.stop(),this.i=null);this.h=null}};function pn(a){return a.h.getStartDate&&(a=a.h.getStartDate().getTime(),!isNaN(a))?a/1E3:null}function qn(a,b){a=a.h.seekable;a.length>0&&(b=Math.max(a.start(0),b),b=Math.min(a.end(a.length-1),b));return b}
+ var rn=class{constructor(a){this.h=a;this.j=!1;this.i=null;this.l=new cb}ready(){var a=()=>{if(this.i==null||this.i==0&&this.h.duration!=Infinity)this.j=!0;else{let b=this.h.currentTime,c=null;if(typeof this.i==="number")c=this.i;else if(this.i instanceof Date){let d=pn(this);d!==null&&(c=this.i.getTime()/1E3-d,c=qn(this,c))}c==null?this.j=!0:(c<0&&(c=Math.max(0,b+c)),b!=c?(this.l.Ga(this.h,"seeking",()=>{this.j=!0}),this.h.currentTime=c):this.j=!0)}};fn(this.h,HTMLMediaElement.HAVE_FUTURE_DATA,this.l,
 @@ -522,9 +522,9 @@ function Fo(a,b=!1){var c=f=>{if(f.fullMimeTypes&&f.fullMimeTypes.size>1&&a.i.ha
  async function Yo(a,b,c){if(c.code==3024)b.Ta=!1,uo(b),Ao(a,b,0);else{await a.$.attempt();Jg(a.m);if(c.code==3015||c.code==3014||c.category===1&&c.code!=1003){if(b.dd){Oo(a,!1);return}var d=c.code==3015||c.code==3014,e=d&&Zo(a),f=a.h.disableStream(b.stream,$o(a,c));d&&(f||e)&&(await ap(a,!0,e),Jg(a.m));if(f)c.handled=!0,c.severity=1;else if(e){b.pd=!1;return}}if(!c.handled&&c.code==1011){d=a.h.nc();e=nm(a.h.ha,b.type);for(f=Xo(a,b,d,e);f?.sc()===2;)b.Xa=f,f=Xo(a,b,d,e);if(f){await Qm(a.h.ha,b.type,
  f.startTime);b.Ta=!1;b.pd=!1;uo(b);Ao(a,b,0);return}}if(!c.handled||c.code!=1011)a.h.onError(c);c.handled||a.l.failureCallback(c)}}
@@ -244,6 +253,96 @@ index c4c23c8bbadf8b2aa06f5a67e75027f4e527aafb..9b9a6d6cc6943be3d1d46e4f4c4cb768
  a.button.setAttribute("shaka-status",a.currentSelection.textContent);a.menu.appendChild(c);xO(a.menu);a.controls.dispatchEvent(new D("resolutionselectionupdated"));a.updateLocalizedStrings();Y(a.button,b>0&&!a.isSubMenuOpened)}
  function iT(a){var b=a.player.getConfiguration().abr.enabled;if(a.player.ac()){a.j.textContent="";a.j.style.display="none";a.h&&(a.h.textContent="",a.h.style.display="none");var c=a.player.$b()||[],d=c.find(e=>e.active);d&&(b?(a.i.textContent=d.bandwidth?jT(a,d,c):"Unknown",a.i.style.display=""):a.i.style.display="none")}else c=a.player.getVideoTracks()||[],(d=c.find(e=>e.active))?(b?(a.i.textContent=d.height&&d.width?kT(a,d,c):d.bandwidth?lT(d.bandwidth):"Unknown",a.i.style.display=""):a.i.style.display=
  "none",b=mT(a,d.width,d.height,d.pixelAspectRatio),a.j.textContent=b,a.j.style.display=b!==""?"":"none",a.h&&(a.h.textContent=b,a.h.style.display=b!==""?"":"none")):a.h&&(b=a.player.getStats(),b=mT(a,b.width,b.height),a.h.textContent=b,a.h.style.display=b!==""?"":"none")}function jT(a,b,c){var d=lT(b.bandwidth);if(a.controls.h.showAudioCodec){let e=f=>{var g="";f&&(g=se(f).toUpperCase());return g?" "+g:g};c.some(f=>e(f.codecs)!=e(b.codecs))&&(d+=e(b.codecs))}return d}
+diff --git a/lib/media/gap_jumping_controller.js b/lib/media/gap_jumping_controller.js
+index c4a79ab7c178d940922355dea8577505b7edfb40..097b8ac4177166d8449239ef27e3aa091d5537af 100644
+--- a/lib/media/gap_jumping_controller.js
++++ b/lib/media/gap_jumping_controller.js
+@@ -562,6 +562,17 @@ shaka.media.StallDetector = class {
+ shaka.media.StallDetector.MAX_STALL_RETRIES = 2;
+ 
+ 
++/**
++ * How long, in seconds, a seek may go without decoding a frame before it
++ * counts as a stall, see MediaElementImplementation#isSeekProgressing_.
++ * Android's hardware decoders can output nothing for more than a second
++ * during a seek that then completes.
++ *
++ * @const {number}
++ */
++shaka.media.StallDetector.SEEK_GRACE_SECONDS = 10;
++
++
+ /**
+  * @interface
+  */
+@@ -637,10 +648,21 @@ shaka.media.StallDetector.MediaElementImplementation = class {
+           shaka.log.info(`Audio focus lost`);
+           this.audioFocusPaused_ = true;
+         });
++    /**
++     * The wall time, in seconds, at which the current seek was first seen or
++     * last decoded a frame.
++     * @private {?number}
++     */
++    this.seekProgressSeconds_ = null;
++    /** @private {number} */
++    this.decodedFrames_ = 0;
+   }
+ 
+   /** @override */
+   shouldBeMakingProgress() {
++    if (this.isSeekProgressing_()) {
++      return false;
++    }
+     // If we are not trying to play, the lack of change could be misidentified
+     // as a stall.
+     if (this.mediaElement_.paused) {
+@@ -663,6 +685,45 @@ shaka.media.StallDetector.MediaElementImplementation = class {
+         /* timeInSeconds= */ this.mediaElement_.currentTime);
+   }
+ 
++  /**
++   * During a seek, the playhead stays at the target until the decoder has
++   * caught up from the keyframe before it, which can take longer than the
++   * stall threshold.  Breaking that stall seeks again and starts the decoding
++   * over.  A seek therefore stalls only once it hasn't decoded a frame for
++   * SEEK_GRACE_SECONDS.
++   *
++   * @return {boolean}
++   * @private
++   */
++  isSeekProgressing_() {
++    const decodedFrames = this.getDecodedFrames_();
++    const decoded = decodedFrames != this.decodedFrames_;
++    this.decodedFrames_ = decodedFrames;
++    if (!this.mediaElement_.seeking) {
++      this.seekProgressSeconds_ = null;
++      return false;
++    }
++    const wallSeconds = this.getWallSeconds();
++    if (this.seekProgressSeconds_ == null || decoded) {
++      this.seekProgressSeconds_ = wallSeconds;
++    }
++    return wallSeconds - this.seekProgressSeconds_ <
++        shaka.media.StallDetector.SEEK_GRACE_SECONDS;
++  }
++
++  /**
++   * @return {number} The number of frames the media element has decoded, or
++   *   that Firefox has parsed, as it counts the frames that a seek decodes
++   *   only as parsed.
++   * @private
++   */
++  getDecodedFrames_() {
++    const quality = this.mediaElement_.getVideoPlaybackQuality ?
++        this.mediaElement_.getVideoPlaybackQuality() : null;
++    return (quality ? quality.totalVideoFrames : 0) +
++        (this.mediaElement_['mozParsedFrames'] || 0);
++  }
++
+   /** @override */
+   getPresentationSeconds() {
+     return this.mediaElement_.currentTime;
 diff --git a/lib/media/streaming_engine.js b/lib/media/streaming_engine.js
 index 8c8c1c7c49e960cc56c962e5236d9e7a723cae79..ae7ae16c6ec04c390d786f126d6fc0a894650665 100644
 --- a/lib/media/streaming_engine.js
