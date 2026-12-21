@@ -2864,6 +2864,27 @@ for (const lost of [2, 5]) {
   })
 }
 
+test('turning sync off right after an upload keeps the baseline the server acknowledged', async () => {
+  const server = encryptedSyncServer()
+  let disableAfterUpload = false
+  const f = fixture({}, {
+    encrypted: true,
+    respond: async (url, options) => {
+      const response = await server.respond(url, options)
+      if (disableAfterUpload && options.method === 'PUT') {
+        disableAfterUpload = false
+        f.settings.syncServerEnabled = false
+      }
+      return response
+    },
+  })
+  await f.actions.syncWithSyncServer(f.context)
+  f.context.rootState.profiles.profileList[0].subscriptions.push({ id: 'UC-uploaded', name: 'Uploaded' })
+  disableAfterUpload = true
+  assert.equal(await f.actions.syncWithSyncServer(f.context), null)
+  assert.ok(JSON.parse(f.settings.syncServerSnapshot).subscriptions.includes('UC-uploaded'))
+})
+
 test('disconnecting while a cancelled sync saves its baselines leaves them cleared', async () => {
   const { respond } = encryptedSyncServer()
   let cancelUpload = null

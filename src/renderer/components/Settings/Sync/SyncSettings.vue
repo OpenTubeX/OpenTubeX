@@ -1308,7 +1308,8 @@ function dismissDataLossWarning() {
 
 /** @param {{ token: string, account: { url: string, username: string } }} [ended] the session that ended, see `disconnectSyncServer` */
 async function disconnect(ended) {
-  if (busy.value || accountActionBusy.value) return
+  // A session that ended disconnects also while a sync runs, which it cancels.
+  if (!ended && (busy.value || accountActionBusy.value)) return
   localError.value = ''
   await store.dispatch('disconnectSyncServer', ended)
 }

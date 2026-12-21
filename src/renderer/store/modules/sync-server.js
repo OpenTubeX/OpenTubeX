@@ -810,6 +810,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   // stays open while it is at most the revision the upload was based on.
   /** @type {Map<string, number>} */
   const baselineRevisions = new Map()
+  // Collections whose merge saved only part of the download, which keep the
+  // baseline from before the merge for the rest
+  const partlyMergedCollections = new Set()
   // The separate profiles this sync uploaded, and those whose data it deleted
   let uploadedSeparateProfiles = []
   const deletedProfileData = new Set()
@@ -1036,7 +1039,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       if (value !== undefined) {
         updated[collection] = value
         // The saved baseline holds what the server did with it.
-        if (pendingWrites[name] !== undefined && !isPendingWriteOpen(pendingWrites[name], baselineRevisions.get(collection))) {
+        if (pendingWrites[name] !== undefined && !partlyMergedCollections.has(collection) &&
+            !isPendingWriteOpen(pendingWrites[name], baselineRevisions.get(collection))) {
           delete pendingWrites[name]
         }
       }
@@ -1134,6 +1138,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
    * @param {Record<string, unknown>} startBaseline
    */
   function keepSavedPlaylistsBaseline(startBaseline) {
+    partlyMergedCollections.add('playlists')
     const mergeBaseline = retryBaselines.playlists
     const savedIds = Array.from(savedPlaylistIds)
     retryBaselines.playlists = () => {
@@ -1872,15 +1877,14 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     if (liveSupported) refreshSyncServerAccount(context)
     return result
   } catch (error) {
-    // A sync that a lost connection or a recovery run cancelled keeps what it
-    // applied too. Other cancellations, such as disconnecting, clear the baselines.
-    if (!(error instanceof SyncServerCancelledError) || networkClient.pausedBy !== null) {
-      try {
-        await writeBaselines(persistFailedSyncBaselines)
-      } catch (persistError) {
-        if (!(persistError instanceof SyncServerCancelledError)) {
-          console.error('Failed to save the baselines of a failed sync:', persistError)
-        }
+    // A cancelled sync keeps what it applied and uploaded too. Disconnecting
+    // and signing in to another account cleared the baselines, which the
+    // saved-token check then keeps from coming back.
+    try {
+      await writeBaselines(persistFailedSyncBaselines)
+    } catch (persistError) {
+      if (!(persistError instanceof SyncServerCancelledError)) {
+        console.error('Failed to save the baselines of a failed sync:', persistError)
       }
     }
     // A failed sync may have uploaded history without saving its baseline.
@@ -2475,8 +2479,11 @@ const actions = {
             )), { root: true })
           })
           // The profile switched to meanwhile shows its own statistics.
-          if (adopted && shownDataScope(rootGetters) === dataScope) commit('setSyncedWatchStats', next)
-          return true
+          const shown = adopted && shownDataScope(rootGetters) === dataScope
+          if (shown) commit('setSyncedWatchStats', next)
+          // The server holds the replacement, also when another account or
+          // profile shows now, which the caller must leave alone.
+          return shown ? true : 'saved'
         }
       } finally {
         releaseSyncClient(client)
@@ -2677,13 +2684,14 @@ const actions = {
         assertAccountUnchanged(await savedSyncServerToken(), previousToken)
         // Another window may have signed in to another account and seen it
         // expire meanwhile, whose baseline the saved one then is.
-        const keeps = keepsBaseline &&
-          (await DBSettingHandlers.findValue('syncServerExpiredSession') ?? '') === expiredRecord
+        const recordUnchanged = (await DBSettingHandlers.findValue('syncServerExpiredSession') ?? '') === expiredRecord
+        const keeps = keepsBaseline && recordUnchanged
         try {
           await signOutBeforeReplacing(dispatch, previousToken)
           // Keep writes to the shared settings datastore ordered. In particular,
           // the URL must be committed before the token enables the initial sync.
-          if (!sameAccount) {
+          // Its automatic sync setting is the account's only while its record is.
+          if (!sameAccount || !recordUnchanged) {
             await updateWhileEnabled('updateSyncServerResumeAutoSync', false)
           }
           // The previous account's baseline must be gone before the new account

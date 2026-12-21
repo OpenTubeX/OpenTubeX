@@ -129,9 +129,11 @@ async function apply() {
   busy.value = true
   error.value = ''
   try {
-    await store.dispatch('replaceSyncWatchStatsDevice', { source, overlap: overlap.value, localDays, currentDays, replacedDevices, localReset, previewScope })
+    const result = await store.dispatch('replaceSyncWatchStatsDevice', { source, overlap: overlap.value, localDays, currentDays, replacedDevices, localReset, previewScope })
     showToast({ message: t('Stats.Replacement success'), icon: ['fas', 'check'] })
-    emit('replaced')
+    // Another account or profile shows now, whose selection stays.
+    if (result === 'saved') emit('close')
+    else emit('replaced')
   } catch (failure) {
     error.value = t('Settings.Sync Settings.Sync failed', { error: failure.message })
   } finally {

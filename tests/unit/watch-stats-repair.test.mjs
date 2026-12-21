@@ -156,7 +156,8 @@ test('replacement keeps the baselines another window saved meanwhile', async () 
 test('a replacement the server saved finishes when another window replaced the account meanwhile', async () => {
   const f = await fixture({ accountReplaced: true })
   const shown = f.visible()
-  assert.equal(await f.run('max'), true)
+  // The view of the account it replaced is gone, so the caller leaves the new one alone.
+  assert.equal(await f.run('max'), 'saved')
   assert.equal(f.remote().length, 1)
   assert.equal(f.visible(), shown)
   assert.equal(f.settings.syncServerSnapshot, '{}')
