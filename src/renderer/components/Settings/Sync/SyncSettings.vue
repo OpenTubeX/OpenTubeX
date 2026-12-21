@@ -1051,7 +1051,7 @@ async function saveServerUrl() {
   try {
     const normalizedUrl = normalizeSyncServerUrl(serverUrl.value)
     serverUrl.value = normalizedUrl
-    await store.dispatch('updateSyncServerUrl', normalizedUrl)
+    await store.dispatch('changeSyncServerUrl', normalizedUrl)
   } catch {
     serverCheckStatus.value = 'error'
     serverCheckError.value = t('Settings.Sync Settings.Server Unavailable')

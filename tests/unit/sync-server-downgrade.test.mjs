@@ -343,6 +343,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
       if (action === 'updateBaseTheme') settings.baseTheme = value
       if (action === 'updateChannelsHidden') settings.channelsHidden = typeof value === 'function' ? value(settings.channelsHidden) : value
       if (action === 'replaceSyncServerToken') settings.syncServerToken = value
+      if (action === 'disconnectSyncServer') return store.exports.actions.disconnectSyncServer(context, value)
       if (action === 'initializeSyncServer') return store.exports.actions.initializeSyncServer(context, value)
       if (action === 'syncWithSyncServer') return store.exports.actions.syncWithSyncServer(context, value)
       if (action === 'syncSyncServerInBackground') return store.exports.actions.syncSyncServerInBackground(context, value)
@@ -1077,6 +1078,32 @@ test('a saved privacy key does not sign in to an account without data to check i
   const f = fixture({ syncServerToken: '' }, { encrypted: true })
   await assert.rejects(f.actions.authenticateSyncServer(f.context, credentials), { message: errors.SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE })
   assert.equal(f.settings.syncServerToken, '')
+})
+
+test('choosing another server while the session is expired leaves the expired account', async () => {
+  const f = fixture({ syncServerToken: '', syncServerSnapshot: JSON.stringify({ subscriptions: ['private-channel'] }) })
+  await f.actions.changeSyncServerUrl(f.context, 'https://other.example')
+  assert.equal(f.settings.syncServerUrl, 'https://other.example')
+  assert.equal(f.settings.syncServerUsername, '')
+  assert.equal(f.settings.syncServerPrivacyKey, '')
+  assert.equal(f.settings.syncServerSnapshot, '{}')
+})
+
+test('an interrupted sign-in to another account does not leave the previous baseline behind', async () => {
+  const f = fixture({ syncServerToken: '', syncServerSnapshot: JSON.stringify({ subscriptions: ['private-channel'] }) }, { encrypted: true })
+  const dispatch = f.context.dispatch
+  f.context.dispatch = async (action, value) => {
+    const result = await dispatch(action, value)
+    // Turning sync off cancels the sign-in once the new username is saved.
+    if (action === 'updateSyncServerUsername') f.settings.syncServerEnabled = false
+    return result
+  }
+  await assert.rejects(f.actions.authenticateSyncServer(f.context, {
+    ...credentials, username: 'bob', privacyPassphrase: 'bob-privacy-passphrase',
+  }))
+  assert.equal(f.settings.syncServerUsername, 'bob')
+  assert.equal(f.settings.syncServerToken, '')
+  assert.equal(f.settings.syncServerSnapshot, '{}')
 })
 
 test('a supplied privacy passphrase cannot silently select plaintext login', async () => {

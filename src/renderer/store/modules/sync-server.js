@@ -21,6 +21,7 @@ import {
   SyncServerDataLossError,
   SYNC_SERVER_SESSION_EXPIRED_MESSAGE,
   SYNC_SERVER_RESTORED_DEVICE_MESSAGE,
+  SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE,
   SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE,
   localizeSyncErrorMessage,
   forgetSyncDeviceId,
@@ -2207,13 +2208,14 @@ const actions = {
       throw new Error('Incomplete pairing result')
     }
 
+    // Clear the previous account's baseline first, as when signing in.
+    await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
+    await dispatch('updateSyncServerSnapshot', '{}', { root: true })
+    await dispatch('updateSyncServerLastSyncAt', 0, { root: true })
     await dispatch('updateSyncServerUrl', normalizedUrl, { root: true })
     await dispatch('updateSyncServerUsername', trimmedUsername, { root: true })
     await dispatch('updateSyncServerDeviceId', deviceId, { root: true })
     await dispatch('updateSyncServerDeviceName', deviceName, { root: true })
-    await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
-    await dispatch('updateSyncServerSnapshot', '{}', { root: true })
-    await dispatch('updateSyncServerLastSyncAt', 0, { root: true })
     await dispatch('updateSyncServerPrivacyMode', 'enhanced', { root: true })
     await dispatch('updateSyncServerPrivacyKey', privacyKey, { root: true })
     await dispatch('updateSyncServerPrivacySalt', privacySalt, { root: true })
@@ -2318,10 +2320,12 @@ const actions = {
         if (savedPrivacy) {
           // Data the key decrypts proves that it belongs to this account. Without
           // any, the passphrase must derive a key the other devices can derive too.
+          if (!remote?.payload) throw new Error(SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE)
           try {
-            if (!remote?.payload) throw new Error('The account has no encrypted data to check the saved key against')
             await verifyPrivacyKey(remote.payload, savedPrivacy.key, context)
           } catch (error) {
+            // A passphrase can't help with data in a format this version can't read.
+            if (error?.message !== SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE) throw error
             throw new Error(SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE, { cause: error })
           }
           privacy = savedPrivacy
@@ -2348,14 +2352,17 @@ const actions = {
       if (!sameAccount) {
         await updateWhileEnabled('updateSyncServerResumeAutoSync', false)
       }
+      // Clear the previous account's baseline before saving the new account,
+      // so an interrupted sign-in can't leave it looking like an expired
+      // session of the new one, which signing in again would resume.
+      if (!resumesExpiredSession) {
+        await updateWhileEnabled('updateSyncServerSnapshot', '{}')
+        await updateWhileEnabled('updateSyncServerLastSyncAt', 0)
+      }
       await updateWhileEnabled('updateSyncServerUrl', normalizedUrl)
       await updateWhileEnabled('updateSyncServerUsername', trimmedUsername)
       await updateWhileEnabled('updateSyncServerDeviceId', deviceId)
       await updateWhileEnabled('updateSyncServerDeviceName', deviceName)
-      if (!resumesExpiredSession) {
-        await updateWhileEnabled('updateSyncServerSnapshot', '{}')
-      }
-      if (!resumesExpiredSession) await updateWhileEnabled('updateSyncServerLastSyncAt', 0)
       await updateWhileEnabled(
         'updateSyncServerPrivacyMode',
         privacySupported ? 'enhanced' : 'legacy'
@@ -2471,6 +2478,16 @@ const actions = {
     await dispatch('updateSyncServerDeviceId', '', { root: true })
     await dispatch('updateSyncServerDeviceName', '', { root: true })
     if (syncServerToken) commit('setSyncServerError', SYNC_SERVER_RESTORED_DEVICE_MESSAGE)
+  },
+
+  /**
+   * Saves the server URL typed while signed out. An expired session's account
+   * state belongs to its server, so choosing another one leaves that account.
+   */
+  async changeSyncServerUrl({ dispatch, rootState }, url) {
+    if (url === rootState.settings.syncServerUrl) return
+    if (hasExpiredSyncSession(rootState.settings)) await dispatch('disconnectSyncServer')
+    await dispatch('updateSyncServerUrl', url, { root: true })
   },
 
   async disconnectSyncServer({ commit, dispatch }) {
