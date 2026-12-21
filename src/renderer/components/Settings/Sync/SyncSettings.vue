@@ -1355,12 +1355,14 @@ async function deleteAccount() {
 async function deleteOidcAccount() {
   accountActionBusy.value = true
   let deleted = false
+  // The session the deletion uses
+  const token = syncServerToken.value
   try {
     await store.dispatch('deleteSyncServerOidcAccount')
     deleted = true
   } catch (error) {
     if (isSessionExpiredError(error)) {
-      await store.dispatch('expireSyncServerSession')
+      await store.dispatch('expireSyncServerSession', token)
     } else if (!(error instanceof SyncServerCancelledError)) {
       deleteAccountError.value = localizeSyncErrorMessage(error.message, t)
     }
@@ -1421,7 +1423,7 @@ async function changePassword() {
     await accountManagement.value?.loadSessions(response.jwt)
   } catch (error) {
     if (isSessionExpiredError(error)) {
-      await store.dispatch('expireSyncServerSession')
+      await store.dispatch('expireSyncServerSession', client.token)
       return
     }
     passwordPromptError.value = localizeSyncErrorMessage(error?.message || t('Settings.Sync Settings.Account Management Failed'), t)

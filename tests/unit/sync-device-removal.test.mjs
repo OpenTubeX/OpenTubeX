@@ -15,7 +15,7 @@ const deleteSource = storeSource.slice(deleteStart, storeSource.indexOf('  async
 
 const tabSet = id => ({ sessionId: id, tabs: [{ id: `${id}-tab`, url: '/subscriptions' }] })
 
-async function fixture({ current = false, alreadyRevoked = false, releasedUploadDuringRevoke = false, postCleanupFailsOnce = false, otherLoginAfterRevoke = false, conflict = false, cleanupFails = false, cleanupFailsOnce = false, otherLogin = false, otherLoginExpires = false, otherLoginDuringCleanup = false, otherLoginAfterConflict = false, cleanupAccountResponse, accountResponse, revokeFailsOnce = false, revokeResponseLost = false } = {}) {
+async function fixture({ current = false, alreadyRevoked = false, releasedUploadDuringRevoke = false, postCleanupFailsOnce = false, otherLoginAfterRevoke = false, conflict = false, cleanupFails = false, cleanupFailsOnce = false, otherLogin = false, otherLoginExpires = false, otherLoginDuringCleanup = false, otherLoginAfterConflict = false, cleanupAccountResponse, accountResponse, revokeFailsOnce = false, revokeResponseLost = false, snapshotSavedElsewhere = null } = {}) {
   const key = Buffer.alloc(32, 1).toString('base64')
   const salt = Buffer.alloc(16, 2).toString('base64')
   let remote = normalizeSyncSessionsDocument({
@@ -56,7 +56,10 @@ async function fixture({ current = false, alreadyRevoked = false, releasedUpload
   const actions = vm.runInNewContext(`({${deleteSource}})`, {
     readSavedSettingEditTimes: async () => ({}),
     whenSyncServerSnapshotLoaded: async () => {},
-    catchUpSyncServerSnapshot: async () => {},
+    // Another window's last sync reaches this one only through the catch-up.
+    catchUpSyncServerSnapshot: async () => {
+      if (snapshotSavedElsewhere !== null) settings.syncServerSnapshot = snapshotSavedElsewhere
+    },
     whenSyncServerUnheld: async () => {},
     SyncServerClient: class {
       async getAccountSessions() {
@@ -168,7 +171,7 @@ async function fixture({ current = false, alreadyRevoked = false, releasedUpload
   return {
     revoke: () => componentContext.revokeSession(),
     disappear: () => { revoked = true },
-    state: () => ({ remote, visible, revoked, puts, prompt: prompt.value, error: promptError.value, emitted, tabsWarning: revokeDeletesTabs.value, revokeAttempts, reloads }),
+    state: () => ({ remote, visible, revoked, puts, prompt: prompt.value, error: promptError.value, emitted, tabsWarning: revokeDeletesTabs.value, revokeAttempts, reloads, snapshot: JSON.parse(settings.syncServerSnapshot) }),
   }
 }
 
@@ -184,6 +187,16 @@ test('finishes cleanup after a lost revocation response without repeating the DE
   assert.equal(app.state().puts, 2)
   assert.equal(app.state().revokeAttempts, 1)
   assert.equal(app.state().reloads, 1)
+})
+
+test('removing a login keeps the baselines another window saved meanwhile', async () => {
+  const savedElsewhere = { subscriptions: ['UC-kept'], pendingWrites: { history: { revision: 3, writes: [{ id: 'lost-upload-0001', baseline: {} }] } } }
+  const app = await fixture({ snapshotSavedElsewhere: JSON.stringify(savedElsewhere) })
+  await app.revoke()
+  assert.equal(app.state().prompt, null)
+  const { sessionsV2, ...rest } = app.state().snapshot
+  assert.deepEqual(rest, savedElsewhere)
+  assert.equal(sessionsV2.devices['old-phone'], undefined)
 })
 
 test('cleans up orphaned tabs without a DELETE when the refreshed login is already absent', async () => {

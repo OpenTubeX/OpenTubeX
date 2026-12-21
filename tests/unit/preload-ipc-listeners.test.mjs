@@ -100,6 +100,44 @@ test('settings broadcasts older than a save this window already has are dropped'
   assert.deepEqual(applied, ['newer'])
 })
 
+test('a newer saved setting read takes over from older broadcasts, and a newer broadcast wins over it', async () => {
+  const { api, ipcRenderer, IpcChannels } = await loadPreloadInterface()
+  const applied = []
+  api.handleSyncSettings((_event, data) => applied.push(data.value))
+  const broadcast = (value, revision) => ipcRenderer.emit(IpcChannels.SYNC_SETTINGS, {}, {
+    event: 2, data: { _id: 'syncServerSnapshot', value }, revision
+  })
+  const requests = []
+  // Values from the preload's context
+  const plain = value => JSON.parse(JSON.stringify(value))
+  // The broadcast `during` arrives while the read is on its way back.
+  const reply = (result, during) => {
+    ipcRenderer.invoke = (_channel, request) => {
+      requests.push(request.data)
+      during?.()
+      return Promise.resolve({ result })
+    }
+  }
+
+  // An older broadcast arrives during a read of a newer save.
+  reply({ revision: 2, value: 'second' }, () => broadcast('first', 1))
+  assert.deepEqual(plain(await api.findNewerSetting('syncServerSnapshot')), { value: 'second' })
+  assert.deepEqual(plain(requests.at(-1)), ['syncServerSnapshot', 0])
+  broadcast('second', 2)
+  assert.deepEqual(applied, ['first'])
+
+  // A newer broadcast arrives before a read of an older save returns.
+  reply({ revision: 3, value: 'third' }, () => broadcast('fourth', 4))
+  assert.equal(await api.findNewerSetting('syncServerSnapshot'), null)
+  assert.deepEqual(plain(requests.at(-1)), ['syncServerSnapshot', 2])
+  assert.deepEqual(applied, ['first', 'fourth'])
+
+  // Nothing newer than what the window has
+  reply(null)
+  assert.equal(await api.findNewerSetting('syncServerSnapshot'), null)
+  assert.deepEqual(plain(requests.at(-1)), ['syncServerSnapshot', 4])
+})
+
 test('seen-mark changes reach the window whatever revision they have', async () => {
   const { api, ipcRenderer, IpcChannels } = await loadPreloadInterface()
   const applied = []

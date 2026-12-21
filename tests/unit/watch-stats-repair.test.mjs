@@ -11,7 +11,7 @@ const helpers = createWatchStatsHelpers()
 const storeSource = readFileSync(new URL('../../src/renderer/store/modules/sync-server.js', import.meta.url), 'utf8')
 const actionSource = storeSource.slice(storeSource.indexOf('  replaceSyncWatchStatsDevice('), storeSource.indexOf('  async completeSyncServerPairing('))
 
-async function fixture({ sourceChanged = false, localChanged = false, conflict = false, uploadFails = false, nested = false, rootChanged = false, resetChanged = false } = {}) {
+async function fixture({ sourceChanged = false, localChanged = false, conflict = false, uploadFails = false, nested = false, rootChanged = false, resetChanged = false, snapshotSavedElsewhere = null } = {}) {
   const key = Buffer.alloc(32, 1).toString('base64')
   const salt = Buffer.alloc(16, 2).toString('base64')
   const settings = {
@@ -87,7 +87,10 @@ async function fixture({ sourceChanged = false, localChanged = false, conflict =
     trackBaselineWrite: (_token, write) => write(),
     readSavedSettingEditTimes: async () => ({}),
     whenSyncServerSnapshotLoaded: async () => {},
-    catchUpSyncServerSnapshot: async () => {},
+    // Another window's last sync reaches this one only through the catch-up.
+    catchUpSyncServerSnapshot: async () => {
+      if (snapshotSavedElsewhere !== null) settings.syncServerSnapshot = snapshotSavedElsewhere
+    },
     whenSyncServerUnheld: async () => {},
     trackSyncClient: value => value,
     releaseSyncClient: () => {},
@@ -133,6 +136,15 @@ test('replacement saves encrypted histories and restores the repaired snapshot a
   })
   await assert.rejects(f.run('sum'), /Replacement changed/)
   assert.equal(f.puts(), 1)
+})
+
+test('replacement keeps the baselines another window saved meanwhile', async () => {
+  const savedElsewhere = { subscriptions: ['UC-kept'], pendingWrites: { history: { revision: 3, writes: [{ id: 'lost-upload-0001', baseline: {} }] } } }
+  const f = await fixture({ snapshotSavedElsewhere: JSON.stringify(savedElsewhere) })
+  await f.run('max')
+  const { watchStats, ...rest } = JSON.parse(f.settings.syncServerSnapshot)
+  assert.deepEqual(rest, savedElsewhere)
+  assert.deepEqual(watchStats, f.remote())
 })
 
 test('revision conflicts preserve concurrent changes to other devices', async () => {
