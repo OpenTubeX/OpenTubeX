@@ -2895,9 +2895,14 @@ test('disconnecting after a session ended keeps the account another window signe
   const saved = { ...f.settings }
   await f.actions.disconnectSyncServer(f.context, 'saved-token')
   assert.deepEqual(f.settings, saved)
+  assert.equal(f.dispatched.at(-1)[0], 'startSyncServerAutoSync', 'this window keeps syncing')
 
-  // Signed out without another sign-in, such as after the session expired
+  // A session another window signed in with and that expired since keeps its account for signing in again.
   savedToken = ''
+  await f.actions.disconnectSyncServer(f.context, 'saved-token')
+  assert.deepEqual(f.settings, saved)
+
+  savedToken = 'saved-token'
   await f.actions.disconnectSyncServer(f.context, 'saved-token')
   assert.equal(f.settings.syncServerToken, '')
   assert.equal(f.settings.syncServerSnapshot, '{}')
@@ -2912,6 +2917,39 @@ test('a sign-in while connected writes nothing when it cannot sign the earlier a
   assert.equal(f.settings.syncServerSnapshot, snapshot)
   assert.equal(f.settings.syncServerUsername, 'alice')
   assert.equal(f.settings.syncServerToken, 'saved-token')
+})
+
+test('deleting the account signs out only the session that deleted it', async () => {
+  const f = fixture({}, {
+    respond: url => new URL(url).pathname === '/v1/account/delete' ? new Response(null, { status: 204 }) : undefined,
+  })
+  await f.actions.deleteSyncServerAccount(f.context, 'account-password')
+  // Another window's sign-in since stays, see `disconnectSyncServer`.
+  assert.deepEqual(f.dispatched.filter(([action]) => action === 'disconnectSyncServer'), [['disconnectSyncServer', 'saved-token']])
+})
+
+test('a pairing that cannot sign the earlier account out ends the session it was given', async () => {
+  const f = fixture({}, {
+    respond: url => {
+      const path = new URL(url).pathname
+      if (path === '/health') return { capabilities: { account_sessions: 1 } }
+      if (path === '/v1/account/sessions') return { sessions: [{ id: 'paired-login', current: true }] }
+      if (path.startsWith('/v1/account/sessions/')) return new Response(null, { status: 204 })
+    },
+  })
+  const dispatch = f.context.dispatch
+  f.context.dispatch = (action, value, options) => action === 'replaceSyncServerToken' ? Promise.resolve(false) : dispatch(action, value, options)
+  await assert.rejects(f.actions.completeSyncServerPairing(f.context, {
+    serverUrl: 'https://sync.example',
+    username: 'bob',
+    token: 'paired-token',
+    privacyKey: Buffer.alloc(32, 3).toString('base64'),
+    privacySalt: Buffer.alloc(16, 4).toString('base64'),
+    deviceId: 'device',
+    deviceName: 'Laptop',
+  }), /Could not sign out of sync/)
+  assert.equal(f.settings.syncServerUsername, 'alice')
+  assert.deepEqual(f.requests.filter(request => request.method === 'DELETE').map(request => new URL(request.url).pathname), ['/v1/account/sessions/paired-login'])
 })
 
 test('a disconnect whose sign-out could not be saved keeps the baselines of the signed-in account', async () => {

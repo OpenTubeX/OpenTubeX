@@ -286,10 +286,8 @@ async function savedSyncServerToken() {
  * @param {string} previousToken the token when the sign-in started
  */
 function assertAccountUnchanged(savedToken, previousToken) {
-  if (savedToken !== previousToken) throw new SyncAccountChangedError(i18n.global.t('Settings.Sync Settings.Account Changed Elsewhere'))
+  if (savedToken !== previousToken) throw new Error(i18n.global.t('Settings.Sync Settings.Account Changed Elsewhere'))
 }
-
-class SyncAccountChangedError extends Error {}
 
 /**
  * Clears a signed-in account's token before a sign-in replaces its fields, so
@@ -2454,7 +2452,7 @@ const actions = {
       await dispatch('replaceSyncServerToken', token)
     }).catch(async error => {
       // The pairing transfer is used up, so the session it opened would linger.
-      if (error instanceof SyncAccountChangedError) await revokeRefusedSession(normalizedUrl, token)
+      if (await savedSyncServerToken().catch(() => '') !== token) await revokeRefusedSession(normalizedUrl, token)
       throw error
     })
     commit('setSyncServerSessionExpired', false)
@@ -2601,7 +2599,8 @@ const actions = {
           throw error
         }
       }).catch(async error => {
-        if (error instanceof SyncAccountChangedError) await revokeRefusedSession(normalizedUrl, token)
+        // Unless this window kept it, nothing uses the session the server opened.
+        if (await savedSyncServerToken().catch(() => '') !== token) await revokeRefusedSession(normalizedUrl, token)
         throw error
       })
       commit('setSyncServerSessionExpired', false)
@@ -2719,7 +2718,7 @@ const actions = {
    * @param {Function} context.commit
    * @param {Function} context.dispatch
    * @param {string} [endedToken] the token of a session that ended, whose
-   *   account goes only if no window signed in again since
+   *   account goes only if it is still the saved one
    */
   async disconnectSyncServer({ commit, dispatch }, endedToken) {
     disconnecting++
@@ -2731,10 +2730,8 @@ const actions = {
       // Before the lock, which these writes wait for
       await Promise.allSettled([...baselineWrites])
       const cleared = await replaceSyncAccount(async () => {
-        if (typeof endedToken === 'string') {
-          const savedToken = await savedSyncServerToken()
-          if (savedToken !== '' && savedToken !== endedToken) return false
-        }
+        // Another window may have signed in, or expired its session, since.
+        if (typeof endedToken === 'string' && await savedSyncServerToken() !== endedToken) return false
         // First, so that a failed save never leaves the cleared baselines with a valid token
         if (await dispatch('replaceSyncServerToken', '') === false) throw new Error('Could not sign out of sync')
         await dispatch('updateSyncServerUsername', '', { root: true })
@@ -2746,7 +2743,11 @@ const actions = {
         await dispatch('updateSyncServerPrivacySalt', '', { root: true })
         return true
       })
-      if (!cleared) return
+      if (!cleared) {
+        // The account another window holds keeps syncing here too.
+        await dispatch('startSyncServerAutoSync')
+        return
+      }
       commit('setSyncServerError', '')
       commit('setSyncServerLastResult', null)
       commit('setSyncServerHistorySupported', null)
@@ -2785,7 +2786,7 @@ const actions = {
       try {
         await client.deleteAccount(password)
         assertSyncEnabled(rootState, client)
-        await dispatch('disconnectSyncServer')
+        await dispatch('disconnectSyncServer', client.token)
       } finally {
         releaseSyncClient(client)
       }
@@ -2834,7 +2835,7 @@ const actions = {
         if (!isAccountDeletedError(error)) throw error
         assertSyncEnabled(rootState, client)
         const { syncServerUrl, syncServerUsername } = rootState.settings
-        if (syncServerUrl === url && syncServerUsername === username) await dispatch('disconnectSyncServer')
+        if (syncServerUrl === url && syncServerUsername === username) await dispatch('disconnectSyncServer', token)
         return
       }
       throw new Error('The sync account was not deleted')
