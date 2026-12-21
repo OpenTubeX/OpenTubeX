@@ -580,11 +580,13 @@ public class MobileTabSelectionTest {
                 await(view, STORE + ".getters.getPresentedTabId === window.pageSwipeFirstId && " +
                     STORE + ".getters.getActiveTabId === window.pageSwipeFirstId && " +
                     "!document.querySelector('.pageSwipeTo')");
-                float leftDistance = Math.min(150, x - 20);
+                // Start near the empty space's right end, as header buttons can leave little room left of its middle
+                float leftX = emptyHeaderSwipeX(view, 0.9f);
+                float leftDistance = Math.min(150, leftX - 20);
                 assertTrue("App bar has enough empty space in both directions", leftDistance > 80);
                 downTime = SystemClock.uptimeMillis();
-                touchDownAndMove(view, downTime, x * scale, (x - leftDistance) * scale, y * scale);
-                touch(view, downTime, MotionEvent.ACTION_UP, (x - leftDistance) * scale, y * scale);
+                touchDownAndMove(view, downTime, leftX * scale, (leftX - leftDistance) * scale, y * scale);
+                touch(view, downTime, MotionEvent.ACTION_UP, (leftX - leftDistance) * scale, y * scale);
                 await(view, STORE + ".getters.getPresentedTabId === window.pageSwipeSecondId && " +
                     STORE + ".getters.getActiveTabId === window.pageSwipeSecondId && " +
                     "!document.querySelector('.pageSwipeTo')");
@@ -632,18 +634,23 @@ public class MobileTabSelectionTest {
     }
 
     private static float emptyHeaderSwipeX(WebView view) throws Exception {
+        return emptyHeaderSwipeX(view, 0.5f);
+    }
+
+    /** @param position where to start in the empty header space, from 0 at its left end to 1 at its right end */
+    private static float emptyHeaderSwipeX(WebView view, float position) throws Exception {
         float x = Float.parseFloat(evaluate(view, """
-            (() => {
+            ((position) => {
                 const header = document.querySelector('.topNav');
                 const bounds = header.getBoundingClientRect();
                 const left = header.querySelector('.logo')?.getBoundingClientRect().right ?? bounds.left;
                 const right = header.querySelector('.profiles').getBoundingClientRect().left;
-                const x = (left + right) / 2;
+                const x = left + (right - left) * position;
                 const target = document.elementFromPoint(x, (bounds.top + bounds.bottom) / 2);
                 return right > left && target && header.contains(target) &&
                     !target.closest('button, a, input, textarea, select, [role="button"], .searchContainer') ? x : -1;
-            })()
-            """));
+            })(%s)
+            """.formatted(position)));
         assertTrue("The swipe starts in visible empty header space", x >= 0);
         return x;
     }
