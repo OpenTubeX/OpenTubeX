@@ -2343,10 +2343,11 @@ const actions = {
           privacy = savedPrivacy
         } else {
           privacy = await preparePrivacyKeyFromPassphrase(remote?.payload, privacyPassphrase, context)
-          // The same account's data derives the saved key again. Another key
-          // means the username now names another account, such as one
-          // registered again after a deletion, which the baseline doesn't describe.
-          if (remote?.payload && privacy.key !== rootState.settings.syncServerPrivacyKey) keepsBaseline = false
+          // Only the same account's data derives the saved key again. Without
+          // data, or with another key, the username may now name another
+          // account, such as one registered again after a deletion, which the
+          // baseline doesn't describe.
+          if (!remote?.payload || privacy.key !== rootState.settings.syncServerPrivacyKey) keepsBaseline = false
         }
         privacyKey = privacy.key
         privacySalt = privacy.salt
@@ -2387,8 +2388,10 @@ const actions = {
       )
       await updateWhileEnabled('updateSyncServerPrivacyKey', privacyKey)
       await updateWhileEnabled('updateSyncServerPrivacySalt', privacySalt)
-      await updateWhileEnabled('replaceSyncServerToken', token)
-      await updateWhileEnabled('updateSyncServerExpiredSession', '')
+      // Until the token is saved, the expired session can still be resumed.
+      if (await updateWhileEnabled('replaceSyncServerToken', token) !== false) {
+        await updateWhileEnabled('updateSyncServerExpiredSession', '')
+      }
 
       await dispatch('startSyncServerAutoSync')
       return dispatch('syncWithSyncServer')
@@ -2860,7 +2863,7 @@ const actions = {
     commit('setSyncServerSeparateProfilesSupported', null)
     commit('setSyncedWatchStats', [])
     clearSyncServerDevices(commit)
-    await dispatch('updateSyncServerToken', token, { root: true })
+    return dispatch('updateSyncServerToken', token, { root: true })
   },
 
   restartSyncServerAutoSync(context) {

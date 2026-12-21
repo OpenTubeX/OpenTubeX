@@ -963,82 +963,109 @@ test.describe('sync settings', () => {
     await expect(passwordToggle).toBeEnabled()
   })
 
-  test('preserves the sync baseline while reauthenticating an expired session', async ({ app, page }) => {
-    let finishPostLoginSync
-    let postLoginSyncStarted
-    const postLoginSyncPending = new Promise((resolve) => {
-      finishPostLoginSync = resolve
-    })
-    const postLoginSyncRequested = new Promise((resolve) => {
-      postLoginSyncStarted = resolve
-    })
-    let authenticatedManifestRequests = 0
+  test.describe('with encrypted data', () => {
+    // Only data that the passphrase derives the saved key from shows that the
+    // baseline belongs to the account being signed in to.
+    const privacySalt = Buffer.alloc(16, 7).toString('base64')
+    const privacyKey = pbkdf2Sync('sync-privacy-passphrase', Buffer.from(privacySalt, 'base64'), 600_000, 32, 'sha256').toString('base64')
 
-    await page.route('https://sync.example/**', async (route) => {
-      const request = route.request()
-      const pathname = new URL(request.url()).pathname
-      const authorization = request.headers().authorization
-
-      if (pathname === '/health') {
-        await route.fulfill({
-          status: 200,
-          json: { capabilities: { encrypted_sync: 1, live_sync: 1 } }
-        })
-      } else if (pathname === '/v1/account/login') {
-        await route.fulfill({ status: 200, json: { jwt: 'renewed-token' } })
-      } else if (pathname === '/v1/encrypted_sync/events' || pathname === '/v1/account/sessions') {
-        // Opening the section refreshes account activity and devices. Answer
-        // those so only "Sync now" expires the session, not a background refresh
-        // that can finish before the button is clicked.
-        await route.fulfill({
-          status: 200,
-          json: pathname === '/v1/account/sessions' ? { sessions: [] } : []
-        })
-      } else if (authorization === 'invalid-token') {
-        await route.fulfill({
-          status: 401,
-          body: 'Invalid or missing authentication token'
-        })
-      } else if (pathname === '/v1/encrypted_sync') {
-        authenticatedManifestRequests++
-        if (authenticatedManifestRequests === 2) {
-          postLoginSyncStarted()
-          await postLoginSyncPending
+    test.use({
+      seed: {
+        settings: {
+          syncServerEnabled: true,
+          syncServerAutoSync: false,
+          syncServerPrivacyKey: privacyKey,
+          syncServerPrivacyMode: 'enhanced',
+          syncServerPrivacySalt: privacySalt,
+          syncServerSnapshot: '{"subscriptions":[]}',
+          syncServerToken: 'invalid-token',
+          syncServerUrl: 'https://sync.example',
+          syncServerUsername: 'sync-user',
+          syncServerLastSyncAt: 1234
         }
-        await route.fulfill({ status: 200, json: { collections: [] } })
-      } else if (request.method() === 'PUT') {
-        await route.fulfill({ status: 200, json: {} })
-      } else {
-        await route.fulfill({ status: 200, json: { revision: 0 } })
       }
     })
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="sync"]').click()
 
-    const syncSection = page.locator('[data-section="sync"]')
-    await syncSection.getByRole('button', { name: 'Sync now' }).click()
-    await expect(syncSection.locator('.error')).toHaveText(
-      'Sync server session expired. Sign in again to resume syncing.'
-    )
-    await expect(syncSection.getByLabel('Username')).toBeEnabled()
+    test('preserves the sync baseline while reauthenticating an expired session', async ({ app, page }) => {
+      let finishPostLoginSync
+      let postLoginSyncStarted
+      const postLoginSyncPending = new Promise((resolve) => {
+        finishPostLoginSync = resolve
+      })
+      const postLoginSyncRequested = new Promise((resolve) => {
+        postLoginSyncStarted = resolve
+      })
+      let authenticatedManifestRequests = 0
 
-    await syncSection.getByLabel('Password', { exact: true }).fill('sync-password')
-    await syncSection.getByLabel(/Privacy passphrase/).fill('sync-privacy-passphrase')
-    await syncSection.getByRole('button', { name: 'Log in' }).click()
+      await page.route('https://sync.example/**', async (route) => {
+        const request = route.request()
+        const pathname = new URL(request.url()).pathname
+        const authorization = request.headers().authorization
 
-    try {
-      await postLoginSyncRequested
-      const settings = latestSettings(
-        readDatastore(app.userDataDir, 'settings')
+        if (pathname === '/health') {
+          await route.fulfill({
+            status: 200,
+            json: { capabilities: { encrypted_sync: 1, live_sync: 1 } }
+          })
+        } else if (pathname === '/v1/account/login') {
+          await route.fulfill({ status: 200, json: { jwt: 'renewed-token' } })
+        } else if (pathname === '/v1/encrypted_sync/events' || pathname === '/v1/account/sessions') {
+          // Opening the section refreshes account activity and devices. Answer
+          // those so only "Sync now" expires the session, not a background refresh
+          // that can finish before the button is clicked.
+          await route.fulfill({
+            status: 200,
+            json: pathname === '/v1/account/sessions' ? { sessions: [] } : []
+          })
+        } else if (authorization === 'invalid-token') {
+          await route.fulfill({
+            status: 401,
+            body: 'Invalid or missing authentication token'
+          })
+        } else if (pathname === '/v1/encrypted_sync') {
+          authenticatedManifestRequests++
+          if (authenticatedManifestRequests === 2) {
+            postLoginSyncStarted()
+            await postLoginSyncPending
+          }
+          await route.fulfill({ status: 200, json: { collections: [{ collection: 'subscriptions', revision: 1 }] } })
+        } else if (pathname === '/v1/encrypted_sync/subscriptions' && request.method() === 'GET') {
+          const payload = await encryptSyncDocument([], privacyKey, privacySalt, syncCollectionContext('subscriptions'))
+          await route.fulfill({ status: 200, json: { revision: 1, payload } })
+        } else if (request.method() === 'PUT') {
+          await route.fulfill({ status: 200, json: {} })
+        } else {
+          await route.fulfill({ status: 200, json: { revision: 0 } })
+        }
+      })
+      await goTo(page, 'settings')
+      await page.locator('.settingsMenu [data-section="sync"]').click()
+
+      const syncSection = page.locator('[data-section="sync"]')
+      await syncSection.getByRole('button', { name: 'Sync now' }).click()
+      await expect(syncSection.locator('.error')).toHaveText(
+        'Sync server session expired. Sign in again to resume syncing.'
       )
-      expect(readSyncSnapshot(app.userDataDir)).toBe('{"subscriptions":[]}')
-      expect(settings.syncServerLastSyncAt).toBe(1234)
-    } finally {
-      finishPostLoginSync()
-    }
+      await expect(syncSection.getByLabel('Username')).toBeEnabled()
 
-    await expect(syncSection.getByText('Connected as sync-user')).toBeVisible()
-    await expect(syncSection.getByText(/Last synced:/)).toBeVisible()
+      await syncSection.getByLabel('Password', { exact: true }).fill('sync-password')
+      await syncSection.getByLabel(/Privacy passphrase/).fill('sync-privacy-passphrase')
+      await syncSection.getByRole('button', { name: 'Log in' }).click()
+
+      try {
+        await postLoginSyncRequested
+        const settings = latestSettings(
+          readDatastore(app.userDataDir, 'settings')
+        )
+        expect(readSyncSnapshot(app.userDataDir)).toBe('{"subscriptions":[]}')
+        expect(settings.syncServerLastSyncAt).toBe(1234)
+      } finally {
+        finishPostLoginSync()
+      }
+
+      await expect(syncSection.getByText('Connected as sync-user')).toBeVisible()
+      await expect(syncSection.getByText(/Last synced:/)).toBeVisible()
+    })
   })
 })
 
