@@ -2058,6 +2058,9 @@ Settings:
     Import backup formats: "지원 형식: OpenTubeX (.zip), NewPipe 백업 (.zip)"
     Feeds Skipped: "팟캐스트와 기타 피드는 건너뛰었습니다. 팔로우하려면 '구독 › RSS 피드'에서 RSS 피드를 켠 다음 그곳에서 파일을 가져오세요."
   Sync Settings:
+    Saved Privacy Key Login Hint: "이 기기에는 아직 이 계정의 개인정보 보호 키가 있으므로 개인정보 보호 암호 문구를 비워 두어도 됩니다."
+    Pairing Unavailable: "다른 기기와 페어링하려면 보안 페어링을 지원하는 https:// 주소의 동기화 서버가 필요합니다."
+    Saved Privacy Key Rejected: "이 기기에 저장된 개인정보 보호 키로 더 이상 동기화된 데이터를 열 수 없습니다. 개인정보 보호 암호 문구를 입력하세요."
     Move Sync Now to App Header: "동기화 버튼을 앱 헤더로 이동"
     Unsupported Sync Data: '지원되지 않거나 잘못된 암호화 동기화 데이터'
     Incorrect Privacy Passphrase: '개인 정보 암호문이 올바르지 않거나 동기화 데이터가 손상되었습니다'

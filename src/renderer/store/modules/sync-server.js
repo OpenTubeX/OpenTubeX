@@ -21,9 +21,11 @@ import {
   SyncServerDataLossError,
   SYNC_SERVER_SESSION_EXPIRED_MESSAGE,
   SYNC_SERVER_RESTORED_DEVICE_MESSAGE,
+  SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE,
   localizeSyncErrorMessage,
   forgetSyncDeviceId,
   getSavedOtherDeviceSessions,
+  hasExpiredSyncSession,
   isExpiredSessionReauthentication,
   isAccountDeletedError,
   isSessionExpiredError,
@@ -52,6 +54,7 @@ import {
   SYNC_EVENT_CONTEXT,
   SYNC_LEGACY_DOCUMENT_CONTEXT,
   syncCollectionContext,
+  verifyPrivacyKey,
 } from '../../helpers/sync-server-privacy'
 import {
   assertValidPrivacyPassphrase,
@@ -122,6 +125,7 @@ import {
   SyncServerOidcCallbacks,
   createSyncServerOidcState,
   getSyncServerOidcCallbackToken,
+  isSyncServerOidcUsername,
   syncServerOidcLoginUrl,
   syncServerOidcUsername,
 } from '../../helpers/sync-server-oidc'
@@ -333,7 +337,6 @@ const state = {
   syncServerSearchHistorySupported: null,
   syncServerCommentPinsSupported: null,
   syncServerSeparateProfilesSupported: null,
-  syncServerSessionExpired: false,
   syncServerOtherDeviceSessions: [],
   syncServerDevices: {},
   /** Deletions the last sync stopped at, until the user reviews them */
@@ -488,6 +491,12 @@ function assertEncryptionSupported(supported, required) {
   if (required && !supported) {
     throw new Error('This account requires encrypted sync, but the server no longer supports it')
   }
+}
+
+/** @returns {{ key: string, salt: string } | null} */
+function savedPrivacyKey(settings) {
+  const { syncServerPrivacyKey: key, syncServerPrivacySalt: salt } = settings
+  return key && salt ? { key, salt } : null
 }
 
 function assertPrivacyPassphrase(supported, privacyPassphrase, password) {
@@ -2209,7 +2218,6 @@ const actions = {
     await dispatch('updateSyncServerPrivacyKey', privacyKey, { root: true })
     await dispatch('updateSyncServerPrivacySalt', privacySalt, { root: true })
     await dispatch('replaceSyncServerToken', token)
-    commit('setSyncServerSessionExpired', false)
 
     if (deviceSystemInfo) {
       const client = trackSyncClient(new SyncServerClient(normalizedUrl, token))
@@ -2234,7 +2242,7 @@ const actions = {
   },
 
   async authenticateSyncServer(
-    { commit, dispatch, rootState, state },
+    { commit, dispatch, rootState },
     { mode, serverUrl, username, password, token: oidcToken, privacyPassphrase, deviceId, deviceName, deviceSystemInfo }
   ) {
     if (mode !== 'login' && mode !== 'register' && mode !== 'oidc') {
@@ -2249,7 +2257,7 @@ const actions = {
     const trimmedUsername = oidc ? syncServerOidcUsername(oidcToken) : username.trim()
     const previousToken = rootState.settings.syncServerToken
     const resumesExpiredSession = isExpiredSessionReauthentication({
-      expired: state.syncServerSessionExpired,
+      expired: hasExpiredSyncSession(rootState.settings),
       savedServerUrl: rootState.settings.syncServerUrl,
       savedUsername: rootState.settings.syncServerUsername,
       serverUrl: normalizedUrl,
@@ -2258,6 +2266,11 @@ const actions = {
     if (!trimmedUsername || (!oidc && !password) || !deviceId || !deviceName || !deviceSystemInfo) {
       throw new Error('Username, password, and device information are required')
     }
+    // The server ending a sign-in leaves the privacy key on this device, so
+    // signing in to the same account again doesn't need the passphrase.
+    const savedPrivacy = resumesExpiredSession && !privacyPassphrase
+      ? savedPrivacyKey(rootState.settings)
+      : null
 
     const client = trackSyncClient(new SyncServerClient(normalizedUrl))
     try {
@@ -2272,7 +2285,7 @@ const actions = {
         trimmedUsername === rootState.settings.syncServerUsername
       assertEncryptionSupported(privacySupported, Boolean(privacyPassphrase) ||
         (sameAccount && requiresEncryptedSync(rootState.settings)))
-      assertPrivacyPassphrase(privacySupported, privacyPassphrase, password)
+      if (!savedPrivacy) assertPrivacyPassphrase(privacySupported, privacyPassphrase, password)
       let token
       if (oidc) {
         token = oidcToken
@@ -2300,11 +2313,21 @@ const actions = {
           : manifest.legacy_encrypted_data
             ? await client.getLegacyEncryptedSync()
             : null
-        const privacy = await preparePrivacyKeyFromPassphrase(
-          remote?.payload,
-          privacyPassphrase,
-          firstCollection ? syncCollectionContext(firstCollection) : SYNC_LEGACY_DOCUMENT_CONTEXT
-        )
+        const context = firstCollection ? syncCollectionContext(firstCollection) : SYNC_LEGACY_DOCUMENT_CONTEXT
+        let privacy
+        if (savedPrivacy) {
+          // Data the key decrypts proves that it belongs to this account. Without
+          // any, the passphrase must derive a key the other devices can derive too.
+          try {
+            if (!remote?.payload) throw new Error('The account has no encrypted data to check the saved key against')
+            await verifyPrivacyKey(remote.payload, savedPrivacy.key, context)
+          } catch (error) {
+            throw new Error(SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE, { cause: error })
+          }
+          privacy = savedPrivacy
+        } else {
+          privacy = await preparePrivacyKeyFromPassphrase(remote?.payload, privacyPassphrase, context)
+        }
         privacyKey = privacy.key
         privacySalt = privacy.salt
       }
@@ -2340,7 +2363,6 @@ const actions = {
       await updateWhileEnabled('updateSyncServerPrivacyKey', privacyKey)
       await updateWhileEnabled('updateSyncServerPrivacySalt', privacySalt)
       await updateWhileEnabled('replaceSyncServerToken', token)
-      commit('setSyncServerSessionExpired', false)
 
       await dispatch('startSyncServerAutoSync')
       return dispatch('syncWithSyncServer')
@@ -2366,8 +2388,16 @@ const actions = {
     const client = trackSyncClient(new SyncServerClient(normalizedUrl))
     let checksState
     try {
-      // Check the passphrase before the user signs in at the provider.
-      assertPrivacyPassphrase(await client.supportsEncryptedSync(), privacyPassphrase, '')
+      // Check the passphrase before the user signs in at the provider. Signing
+      // in to the expired account again can use the saved key instead.
+      const resumesOidcSession = !privacyPassphrase &&
+        hasExpiredSyncSession(rootState.settings) &&
+        normalizedUrl === rootState.settings.syncServerUrl &&
+        isSyncServerOidcUsername(rootState.settings.syncServerUsername) &&
+        savedPrivacyKey(rootState.settings) !== null
+      if (!resumesOidcSession) {
+        assertPrivacyPassphrase(await client.supportsEncryptedSync(), privacyPassphrase, '')
+      }
       checksState = await client.returnsOidcState()
     } finally {
       releaseSyncClient(client)
@@ -2414,7 +2444,6 @@ const actions = {
     await dispatch('replaceSyncServerToken', '')
     commit('setSyncServerProgress', null)
     commit('setSyncServerError', SYNC_SERVER_SESSION_EXPIRED_MESSAGE)
-    commit('setSyncServerSessionExpired', true)
     commit('setSyncServerStatus', 'error')
   },
 
@@ -2465,7 +2494,6 @@ const actions = {
       commit('setSyncServerHistorySupported', null)
       commit('setSyncServerProgress', null)
       commit('setSyncServerStatus', 'idle')
-      commit('setSyncServerSessionExpired', false)
       commit('setSyncServerOtherDeviceSessions', [])
       commit('setSyncServerPendingDeletion', null)
       removeDataLossNotifications()
@@ -2925,9 +2953,6 @@ const mutations = {
   },
   setSyncServerSeparateProfilesSupported(state, supported) {
     state.syncServerSeparateProfilesSupported = supported
-  },
-  setSyncServerSessionExpired(state, expired) {
-    state.syncServerSessionExpired = expired
   },
   setSyncServerOtherDeviceSessions(state, sessions) {
     state.syncServerOtherDeviceSessions = sessions

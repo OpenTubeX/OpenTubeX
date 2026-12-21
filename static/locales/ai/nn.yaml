@@ -1976,6 +1976,9 @@ Settings:
     Import backup formats: "Støtta format: OpenTubeX (.zip), NewPipe-tryggleikskopi (.zip)"
     Feeds Skipped: Podkastar og andre straumar vart hoppa over. Slå på RSS-straumar under Abonnement › RSS-straumar, og importer så fila der for å følgje dei.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Denne eininga har framleis personvernnøkkelen for denne kontoen, så du kan la personvernpassordfrasen stå tom."
+    Pairing Unavailable: "Paring med ei anna eining krev ein synkroniseringstenar med ei https://-adresse som støttar sikker paring."
+    Saved Privacy Key Rejected: "Den lagra personvernnøkkelen på denne eininga låser ikkje lenger opp dei synkroniserte dataa. Skriv inn personvernpassordfrasen din."
     Move Sync Now to App Header: "Flytt synkroniseringsknappen til apphovudet"
     Unsupported Sync Data: 'Ikkje-støtta eller ugyldige krypterte synkroniseringsdata'
     Incorrect Privacy Passphrase: 'Feil passfrase for personvern eller skadde synkroniseringsdata'

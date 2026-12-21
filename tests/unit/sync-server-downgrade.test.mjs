@@ -1043,6 +1043,42 @@ test('reauthentication cannot downgrade the same encrypted account', async () =>
   assert.ok(!f.requests.some(request => request.url.endsWith('/account/login')))
 })
 
+for (const savedKeyMatches of [true, false]) {
+  test(`signing in again after the server ended the session ${savedKeyMatches ? 'reuses the saved privacy key' : 'asks for the passphrase when the saved key does not decrypt the data'}`, async () => {
+    // Expiry clears only the token, and the flag that tracked it does not survive a restart.
+    const f = fixture({ syncServerToken: '', syncServerSnapshot: JSON.stringify({ subscriptions: ['private-channel'] }) }, {
+      encrypted: true,
+      respond: async (url, options) => {
+        const path = new URL(url).pathname
+        if (path === '/v1/encrypted_sync') return { collections: [{ collection: 'subscriptions', revision: 1 }], legacy_data: false }
+        if (path !== '/v1/encrypted_sync/subscriptions' || options.method === 'PUT') return
+        const key = savedKeyMatches ? f.settings.syncServerPrivacyKey : Buffer.alloc(32, 3).toString('base64')
+        return {
+          revision: 1,
+          payload: await privacy.encryptSyncDocument([{ id: 'private-channel', name: 'Private subscription' }], key, f.settings.syncServerPrivacySalt, collectionContext('subscriptions')),
+        }
+      },
+    })
+    const saved = { key: f.settings.syncServerPrivacyKey, salt: f.settings.syncServerPrivacySalt }
+    const signIn = f.actions.authenticateSyncServer(f.context, credentials)
+    if (savedKeyMatches) {
+      await signIn
+      assert.equal(f.settings.syncServerToken, 'new-token')
+      assert.deepEqual(JSON.parse(f.settings.syncServerSnapshot).subscriptions, ['private-channel'])
+    } else {
+      await assert.rejects(signIn, { message: errors.SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE })
+      assert.equal(f.settings.syncServerToken, '')
+    }
+    assert.deepEqual({ key: f.settings.syncServerPrivacyKey, salt: f.settings.syncServerPrivacySalt }, saved)
+  })
+}
+
+test('a saved privacy key does not sign in to an account without data to check it against', async () => {
+  const f = fixture({ syncServerToken: '' }, { encrypted: true })
+  await assert.rejects(f.actions.authenticateSyncServer(f.context, credentials), { message: errors.SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE })
+  assert.equal(f.settings.syncServerToken, '')
+})
+
 test('a supplied privacy passphrase cannot silently select plaintext login', async () => {
   const f = fixture({ syncServerPrivacyMode: 'unknown', syncServerPrivacyKey: '' })
   await assert.rejects(f.actions.authenticateSyncServer(f.context, {

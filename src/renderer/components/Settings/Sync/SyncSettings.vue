@@ -117,7 +117,9 @@
         v-if="showPrivacyPassphrase"
         class="privacyHint"
       >
-        {{ t('Settings.Sync Settings.Privacy Passphrase Login Hint') }}
+        {{ savedKeyResumesLogin
+          ? t('Settings.Sync Settings.Saved Privacy Key Login Hint')
+          : t('Settings.Sync Settings.Privacy Passphrase Login Hint') }}
       </p>
       <p
         v-else-if="!connected && authMode === 'register' && serverPrivacySupported === true"
@@ -318,6 +320,12 @@
             @click="showDeleteAccountPrompt = true"
           />
         </FtButtonGroup>
+        <p
+          v-if="showPairingUnavailable"
+          class="serverCheckStatus"
+        >
+          {{ t('Settings.Sync Settings.Pairing Unavailable') }}
+        </p>
         <SyncActivity v-if="store.getters.getSyncServerLiveSupported" />
         <SyncAccountManagement
           v-if="accountSessionsSupported"
@@ -383,6 +391,12 @@
         aria-live="polite"
       >
         {{ t('Settings.Sync Settings.Continue in Browser') }}
+      </p>
+      <p
+        v-else-if="!connected && !busy && showPairingUnavailable"
+        class="serverCheckStatus"
+      >
+        {{ t('Settings.Sync Settings.Pairing Unavailable') }}
       </p>
       <FtPrompt
         v-if="recoveryPhrasePrompt"
@@ -732,6 +746,8 @@ import {
   SyncServerClient,
   SyncServerUnsupportedError,
   SYNC_SERVER_UPDATE_REQUIRED_MESSAGE,
+  SYNC_SERVER_SESSION_EXPIRED_MESSAGE,
+  hasExpiredSyncSession,
   isSessionExpiredError,
   localizeSyncErrorMessage,
   normalizeSyncServerUrl,
@@ -839,8 +855,24 @@ const privacyMayBeSupported = computed(() => (
 const showPrivacyPassphrase = computed(() => (
   !connected.value && authMode.value === 'login' && privacyMayBeSupported.value
 ))
+// The server ended this device's sign-in, which keeps its privacy key, so
+// signing in to the same account again doesn't need the passphrase.
+const sessionExpired = computed(() => hasExpiredSyncSession({
+  syncServerToken: syncServerToken.value,
+  syncServerUsername: savedUsername.value,
+}))
+const savedKeyResumesLogin = computed(() => {
+  if (!sessionExpired.value || !privacyKey.value || !privacySalt.value) return false
+  try {
+    if (normalizeSyncServerUrl(serverUrl.value) !== store.getters.getSyncServerUrl) return false
+  } catch {
+    return false
+  }
+  // Single sign-on accounts sign in without a username.
+  return username.value.trim() === (oidcAccount.value ? '' : savedUsername.value)
+})
 const privacyPassphraseMissing = computed(() => (
-  serverPrivacySupported.value === true && privacyPassphrase.value === ''
+  serverPrivacySupported.value === true && privacyPassphrase.value === '' && !savedKeyResumesLogin.value
 ))
 // Registering opens the recovery phrase dialog, which also offers a custom passphrase.
 const authenticationActionsDisabled = computed(() => (
@@ -872,7 +904,9 @@ const busy = computed(() => status.value === 'syncing')
 const syncProgress = computed(() => store.getters.getSyncServerProgress)
 const syncProgressLabel = computed(() => getSyncProgressLabel(t, syncProgress.value?.stage))
 const errorMessage = computed(() => {
-  const message = localError.value || serverCheckError.value || store.getters.getSyncServerError
+  const message = localError.value || serverCheckError.value || store.getters.getSyncServerError ||
+    // The error is not saved, so explain after a restart why sync is signed out.
+    (sessionExpired.value ? SYNC_SERVER_SESSION_EXPIRED_MESSAGE : '')
   return localizeSyncErrorMessage(message, t)
 })
 const autoSync = computed(() => store.getters.getSyncServerAutoSync)
@@ -907,6 +941,13 @@ const pairingSupported = computed(() => {
     return false
   }
 })
+// Without it, the pairing buttons are missing, so say why once the server answered.
+const showPairingUnavailable = computed(() => (
+  !pairingSupported.value &&
+  serverCheckStatus.value === 'valid' &&
+  serverPrivacySupported.value === true &&
+  (connected.value ? privacyMode.value === 'enhanced' : authMode.value === 'login')
+))
 const accountSessionsSupported = computed(() => (
   serverAccountSessionsSupported.value &&
   privacyMode.value === 'enhanced' &&

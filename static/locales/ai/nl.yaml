@@ -1844,6 +1844,9 @@ Settings:
     Import backup formats: "Ondersteunde indelingen: OpenTubeX (.zip), NewPipe-back-up (.zip)"
     Feeds Skipped: Podcasts en andere feeds zijn overgeslagen. Schakel RSS-feeds in onder Abonnementen › RSS-feeds en importeer het bestand daar om ze te volgen.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Dit apparaat heeft nog de privacysleutel voor dit account, dus je kunt de privacywachtwoordzin leeg laten."
+    Pairing Unavailable: "Koppelen met een ander apparaat vereist een synchronisatieserver met een https://-adres die beveiligd koppelen ondersteunt."
+    Saved Privacy Key Rejected: "De opgeslagen privacysleutel van dit apparaat ontgrendelt de gesynchroniseerde gegevens niet meer. Voer je privacywachtwoordzin in."
     Move Sync Now to App Header: "Synchronisatieknop naar appkop verplaatsen"
     Unsupported Sync Data: 'Niet-ondersteunde of ongeldige versleutelde synchronisatiegegevens'
     Incorrect Privacy Passphrase: 'Onjuiste privacywachtzin of beschadigde synchronisatiegegevens'

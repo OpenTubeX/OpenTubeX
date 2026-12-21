@@ -11,6 +11,7 @@ import {
   readDatastore,
   readSyncSnapshot,
 } from '../../helpers/app.mjs'
+import { encryptSyncDocument, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
 
 const PAIRING_SERVER_URL = 'https://pairing.example'
 const PAIRING_ACCOUNT_ID = '0198e2d4-8ad2-7f73-8d6e-4f076707ce25'
@@ -1038,6 +1039,63 @@ test.describe('sync settings', () => {
 
     await expect(syncSection.getByText('Connected as sync-user')).toBeVisible()
     await expect(syncSection.getByText(/Last synced:/)).toBeVisible()
+  })
+})
+
+test.describe('expired sync session', () => {
+  const privacyKey = `${'A'.repeat(43)}=`
+  const privacySalt = `${'A'.repeat(22)}==`
+
+  // The server ended the session before the app restarted, which keeps the
+  // account and its privacy key but not the token or the expiry error.
+  test.use({
+    seed: {
+      settings: {
+        syncServerEnabled: true,
+        syncServerAutoSync: false,
+        syncServerPrivacyKey: privacyKey,
+        syncServerPrivacyMode: 'enhanced',
+        syncServerPrivacySalt: privacySalt,
+        syncServerSnapshot: '{"subscriptions":[]}',
+        syncServerToken: '',
+        syncServerUrl: 'https://sync.example',
+        syncServerUsername: 'sync-user',
+      }
+    }
+  })
+
+  test('signs in again after a restart with only the account password', async ({ page }) => {
+    await page.route('https://sync.example/**', async (route) => {
+      const request = route.request()
+      const pathname = new URL(request.url()).pathname
+      if (pathname === '/health') {
+        await route.fulfill({ status: 200, json: { capabilities: { encrypted_sync: 1, live_sync: 1 } } })
+      } else if (pathname === '/v1/account/login') {
+        await route.fulfill({ status: 200, json: { jwt: 'renewed-token' } })
+      } else if (pathname === '/v1/encrypted_sync/events') {
+        await route.fulfill({ status: 200, json: [] })
+      } else if (pathname === '/v1/encrypted_sync') {
+        await route.fulfill({ status: 200, json: { collections: [{ collection: 'subscriptions', revision: 1 }] } })
+      } else if (pathname === '/v1/encrypted_sync/subscriptions' && request.method() === 'GET') {
+        const payload = await encryptSyncDocument([], privacyKey, privacySalt, syncCollectionContext('subscriptions'))
+        await route.fulfill({ status: 200, json: { revision: 1, payload } })
+      } else if (request.method() === 'PUT') {
+        await route.fulfill({ status: 200, json: { revision: 2 } })
+      } else {
+        await route.fulfill({ status: 200, json: { revision: 0 } })
+      }
+    })
+    const syncSection = await goToSettingsSection(page, 'sync')
+    await expect(syncSection.locator('.error')).toHaveText(
+      'Sync server session expired. Sign in again to resume syncing.'
+    )
+    await expect(syncSection.getByText(
+      'This device still has the privacy key for this account, so you can leave the privacy passphrase empty.'
+    )).toBeVisible()
+    await syncSection.getByLabel('Password', { exact: true }).fill('sync-password')
+    await syncSection.getByRole('button', { name: 'Log in' }).click()
+
+    await expect(syncSection.getByText('Connected as sync-user')).toBeVisible()
   })
 })
 

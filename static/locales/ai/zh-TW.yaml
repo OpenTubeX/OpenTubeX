@@ -1816,6 +1816,9 @@ Settings:
     Import backup formats: 支援的格式：OpenTubeX (.zip)、NewPipe 備份 (.zip)
     Feeds Skipped: 已略過 Podcast 和其他摘要。如要追蹤它們，請在「訂閱 › RSS 摘要」中開啟 RSS 摘要，然後在該處匯入此檔案。
   Sync Settings:
+    Saved Privacy Key Login Hint: "此裝置仍保有該帳號的隱私金鑰，因此隱私密語可以留空。"
+    Pairing Unavailable: "與其他裝置配對需要使用 https:// 位址且支援安全配對的同步伺服器。"
+    Saved Privacy Key Rejected: "此裝置上儲存的隱私金鑰已無法解鎖同步資料。請輸入您的隱私密語。"
     Move Sync Now to App Header: "將同步按鈕移至應用程式標頭"
     Unsupported Sync Data: '不支援或無效的加密同步資料'
     Incorrect Privacy Passphrase: '隱私通關密語不正確或同步資料已損毀'

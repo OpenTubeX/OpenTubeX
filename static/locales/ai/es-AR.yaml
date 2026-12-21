@@ -1924,6 +1924,9 @@ Settings:
     Import backup formats: "Formatos compatibles: OpenTubeX (.zip), copia de seguridad de NewPipe (.zip)"
     Feeds Skipped: Se omitieron los pódcasts y otros feeds. Para seguirlos, activá los feeds RSS en Suscripciones › Feeds RSS y después importá el archivo ahí.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Este dispositivo todavía tiene la clave de privacidad de esta cuenta, así que podés dejar vacía la frase de contraseña de privacidad."
+    Pairing Unavailable: "Para vincular con otro dispositivo se necesita un servidor de sincronización con una dirección https:// que admita la vinculación segura."
+    Saved Privacy Key Rejected: "La clave de privacidad guardada en este dispositivo ya no desbloquea los datos sincronizados. Ingresá tu frase de contraseña de privacidad."
     Move Sync Now to App Header: "Mover el botón de sincronización al encabezado de la aplicación"
     Unsupported Sync Data: 'Datos de sincronización cifrados no compatibles o no válidos'
     Incorrect Privacy Passphrase: 'Frase de contraseña de privacidad incorrecta o datos de sincronización dañados'

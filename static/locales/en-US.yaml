@@ -2721,6 +2721,7 @@ Settings:
     Privacy Passphrase: Privacy passphrase
     Privacy Passphrase Hint: Use a separate passphrase from your account password. It never leaves this device and is required on every device; losing it makes encrypted sync data unrecoverable.
     Privacy Passphrase Login Hint: To log in, enter your recovery phrase or custom passphrase. It never leaves this device.
+    Saved Privacy Key Login Hint: This device still has the privacy key for this account, so you can leave the privacy passphrase empty.
     Register Recovery Phrase Hint: Registering creates a recovery phrase that encrypts your sync data. Save it to log in on devices you can't pair.
     Save Your Recovery Phrase: Save your recovery phrase
     Recovery Phrase Warning: Write down these 12 words in order and keep them somewhere safe. They are your privacy passphrase. Enter them on devices you can't pair; without them, nobody can recover your encrypted sync data.
@@ -2784,6 +2785,7 @@ Settings:
     Scan Again: Scan again
     Camera Unavailable: OpenTubeX could not access a camera. Check the camera permission or enter the pairing code manually.
     Pairing Unsupported: This sync server does not support secure device pairing.
+    Pairing Unavailable: Pairing with another device needs a sync server with an https:// address that supports secure pairing.
     Pairing Failed: Device pairing failed. Try again with a new code.
     Pairing Request Changed: The pairing request changed, expired, or was already used. Create a new code.
     Pairing Server Mismatch: This code belongs to a different sync server.
@@ -2879,6 +2881,7 @@ Settings:
     Review Deletions: Review deletions
     Unsupported Sync Data: Unsupported or invalid encrypted sync data
     Incorrect Privacy Passphrase: Incorrect privacy passphrase or corrupted sync data
+    Saved Privacy Key Rejected: This device's saved privacy key no longer unlocks the synced data. Enter your privacy passphrase.
     Session Expired: Sync server session expired. Sign in again to resume syncing.
     Privacy Passphrase Too Short: The privacy passphrase must be at least 12 characters
     Privacy Passphrase Matches Password: The privacy passphrase must be different from the account password

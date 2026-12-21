@@ -184,6 +184,17 @@ export async function preparePrivacyKey(payload, passphrase, context) {
 }
 
 /**
+ * Rejects a saved key that does not decrypt the account's data. Accepts the
+ * same payloads as {@link preparePrivacyKey}.
+ * @param {string} payload Encrypted data the key must decrypt
+ * @param {string} exportedKey
+ * @param {string} context What the payload holds
+ */
+export async function verifyPrivacyKey(payload, exportedKey, context) {
+  await decryptWithKey(payload, await importPrivacyKey(exportedKey), context, { allowLegacyDocument: true })
+}
+
+/**
  * @param {string | null | undefined} payload
  * @param {string} exportedKey
  * @param {string} context What the payload must hold, from {@link syncCollectionContext} or the other contexts
