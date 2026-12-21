@@ -441,6 +441,14 @@ export class TabManager {
     this._pendingTabMountWaiters = new Map()
     this._deferredCloseTabIds = new Set()
     this._deferredUnloadTabIds = new Set()
+    // Orders deferred closes against the closed tabs, so reopening picks the latest close
+    this._closeCount = 0
+    /** @type {Map<string, number>} */
+    this._deferredCloseOrder = new Map()
+    // Reopening a closing tab cancels its unloads that started before then
+    this._unloadRevision = 0
+    /** @type {Map<string, number>} */
+    this._unloadCancelledRevisions = new Map()
     // Keep restored background tabs from competing with the selected video
     // until it starts playing, is deliberately paused, or fails.
     this._deferredStartupTabIds = new Set()
@@ -1281,6 +1289,7 @@ export class TabManager {
         : this._getReplacementTabId(tabId)
       if (nextTabId) {
         this._deferredCloseTabIds.add(tabId)
+        this._deferredCloseOrder.set(tabId, ++this._closeCount)
         this.bridge.send(IpcChannels.TABS_EXIT_FULLSCREEN, tabId)
         if (this.activeTabId === tabId) {
           this.activeTabId = null
@@ -1307,9 +1316,13 @@ export class TabManager {
 
     this.previews.clearRefresh(tab)
     // Closed incognito tabs cannot be reopened, nor streams the app played on its own
+    // A deferred close keeps the order of its request
+    const closeOrder = this._deferredCloseOrder.get(tabId) ?? ++this._closeCount
+    this._deferredCloseOrder.delete(tabId)
     if (!tab.isIncognito && !isLiveAutoplayTab(tab)) {
       this.closedTabs.push({
         id: randomUUID(),
+        closeOrder,
         url: tab.url,
         title: tab.title,
         isPinned: tab.isPinned,
@@ -1336,6 +1349,7 @@ export class TabManager {
     this.selectedTabIds = this.selectedTabIds.filter(selectedTabId => selectedTabId !== tabId)
     this._deferredCloseTabIds.delete(tabId)
     this._deferredUnloadTabIds.delete(tabId)
+    this._unloadCancelledRevisions.delete(tabId)
     this._deferredStartupTabIds.delete(tabId)
     this._resolveTabMountWaiters(tabId, Number.MAX_SAFE_INTEGER, false)
     if (this.contextMenuTabId === tabId) {
@@ -1534,6 +1548,17 @@ export class TabManager {
    * @returns {Promise<TabInfo|null>}
    */
   async restoreClosedTab(closedTabId = null) {
+    const closingTabId = closedTabId == null ? this._getReopenableClosingTabId() : null
+    if (closingTabId != null) {
+      this._deferredCloseTabIds.delete(closingTabId)
+      this._deferredCloseOrder.delete(closingTabId)
+      // Reopening also keeps a tab whose unload was deferred with its close, or is still starting
+      this._deferredUnloadTabIds.delete(closingTabId)
+      this._unloadCancelledRevisions.set(closingTabId, this._unloadRevision++)
+      this.activateTab(closingTabId)
+      return this.tabs.get(closingTabId) ?? null
+    }
+
     const index = closedTabId == null
       ? this.closedTabs.length - 1
       : this.closedTabs.findIndex(tab => tab.id === closedTabId)
@@ -1555,6 +1580,32 @@ export class TabManager {
       _preferredIndex: restoreIndex,
       makeActive: true
     })
+  }
+
+  /**
+   * A closed tab stays presented until its replacement presents, and only joins
+   * the closed tabs then. Returns it when it is the latest close and could be
+   * reopened, so reopening keeps it instead of an earlier closed tab.
+   * @returns {string | null}
+   */
+  _getReopenableClosingTabId() {
+    const latestClosedOrder = this.closedTabs.at(-1)?.closeOrder ?? 0
+    let closingTabId = null
+    let closingOrder = latestClosedOrder
+    for (const tabId of this._deferredCloseTabIds) {
+      const tab = this.tabs.get(tabId)
+      const order = this._deferredCloseOrder.get(tabId) ?? 0
+      if (tab && !tab.isIncognito && !isLiveAutoplayTab(tab) && order > closingOrder) {
+        closingTabId = tabId
+        closingOrder = order
+      }
+    }
+    return closingTabId
+  }
+
+  /** @returns {boolean} */
+  canRestoreClosedTab() {
+    return this.closedTabs.length > 0 || this._getReopenableClosingTabId() != null
   }
 
   clearClosedTabs() {
@@ -1961,9 +2012,14 @@ export class TabManager {
         return true
       }
 
+      const unloadRevision = this._unloadRevision
       await this.previews.refresh(tab).catch(error => {
         console.error('Failed to refresh preview before unloading tab:', error)
       })
+      // Reopening the tab while its preview was captured cancels the unload
+      if ((this._unloadCancelledRevisions.get(tabId) ?? -1) >= unloadRevision) {
+        return false
+      }
 
       // A bulk unload may have already activated and presented the replacement
       // while the preview refresh was in flight. Only defer when this tab is
@@ -2147,6 +2203,7 @@ export class TabManager {
     this.tabs.delete(tabId)
     this.previews.forget(tabId)
     this._deferredCloseTabIds.delete(tabId)
+    this._deferredCloseOrder.delete(tabId)
     this._deferredUnloadTabIds.delete(tabId)
     this._deferredStartupTabIds.delete(tabId)
     this._resolveTabMountWaiters(tabId, Number.MAX_SAFE_INTEGER, false)
@@ -2908,6 +2965,7 @@ export class TabManager {
         this.contextMenuTabId = null
       }
       this._deferredCloseTabIds.clear()
+      this._deferredCloseOrder.clear()
       this._deferredUnloadTabIds.clear()
       this._deferredStartupTabIds = new Set(
         [...this._deferredStartupTabIds].filter(tabId => retainedTabIds.has(tabId))

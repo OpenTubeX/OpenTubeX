@@ -153,6 +153,83 @@ test('foreground tabs become selected before their content mounts', async t => {
   assert.equal(manager.presentedTabId, tab.id)
 })
 
+test('reopening a closed tab while its replacement mounts reopens that tab', async t => {
+  const manager = createManager(t)
+  const earlier = manager.createTab({ route: '/history' })
+  presentActive(manager)
+  const closing = manager.createTab({ route: '/post/closing' })
+  presentActive(manager)
+  const replacement = manager.createTab({ route: '/subscriptions', makeActive: false })
+  manager.closeTab(earlier.id)
+
+  // The closed tab stays presented until its replacement presents
+  manager.closeTab(closing.id)
+  assert.equal(manager.activeTabId, replacement.id)
+  assert.equal(manager.presentedTabId, closing.id)
+
+  const restored = await manager.restoreClosedTab()
+  assert.equal(restored.id, closing.id)
+  assert.equal(manager.activeTabId, closing.id)
+  assert.deepEqual([...manager.tabs.keys()], [closing.id, replacement.id])
+  assert.equal(manager.getState().tabs.find(tab => tab.id === closing.id).isActivatable, true)
+  presentActive(manager)
+  assert.deepEqual([...manager.tabs.keys()], [closing.id, replacement.id])
+  assert.deepEqual(manager.closedTabs.map(tab => tab.url), [earlier.url])
+})
+
+test('reopening while a close waits keeps close order, eligibility and deferred unloads', async t => {
+  const manager = createManager(t)
+  const first = manager.createTab({ route: '/history' })
+  presentActive(manager)
+  const replacement = manager.createTab({ route: '/subscriptions', makeActive: false })
+  const next = manager.createTab({ route: '/trending', makeActive: false })
+
+  // A tab closed after the waiting one is reopened first
+  manager.closeTab(first.id)
+  assert.equal(manager.canRestoreClosedTab(), true)
+  manager.closeTab(replacement.id)
+  assert.equal(manager.presentedTabId, first.id)
+  const reopened = await manager.restoreClosedTab()
+  assert.equal(reopened.url, replacement.url)
+  assert.notEqual(reopened.id, replacement.id)
+  assert.equal(manager.tabs.has(first.id), true)
+  const restored = await manager.restoreClosedTab()
+  assert.equal(restored.id, first.id)
+  presentActive(manager)
+  assert.equal(manager.tabs.has(next.id), true)
+
+  // An incognito tab cannot come back while it waits either
+  const incognito = manager.createTab({ route: '/post/incognito', isIncognito: true })
+  presentActive(manager)
+  manager.closeTab(incognito.id)
+  assert.equal(manager.presentedTabId, incognito.id)
+  assert.equal(manager.canRestoreClosedTab(), false)
+  assert.equal(await manager.restoreClosedTab(), null)
+  manager.closeTab(next.id)
+  assert.equal((await manager.restoreClosedTab()).url, next.url)
+  presentActive(manager)
+  assert.equal(manager.tabs.has(incognito.id), false)
+
+  // A tab whose unload also waits comes back loaded
+  const unloading = manager.createTab({ route: '/post/unloading' })
+  presentActive(manager)
+  assert.equal(await manager.unloadTab(unloading.id), true)
+  manager.closeTab(unloading.id)
+  assert.equal((await manager.restoreClosedTab()).id, unloading.id)
+  assert.equal(manager.activeTabId, unloading.id)
+  presentActive(manager)
+  assert.notEqual(manager.tabs.get(unloading.id).loadState, 'unloaded')
+
+  // So does one whose unload was still capturing its preview
+  const unload = manager.unloadTab(unloading.id)
+  manager.closeTab(unloading.id)
+  assert.equal((await manager.restoreClosedTab()).id, unloading.id)
+  assert.equal(await unload, false)
+  assert.equal(manager.activeTabId, unloading.id)
+  presentActive(manager)
+  assert.notEqual(manager.tabs.get(unloading.id).loadState, 'unloaded')
+})
+
 test('slow foreground tab mounts cannot steal a newer selection', async t => {
   const manager = createManager(t)
   const original = manager.createTab({ route: '/history' })
