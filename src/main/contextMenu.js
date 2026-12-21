@@ -752,7 +752,7 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
       {
         label: contextMenuLabel('Reopen Closed Tab'),
         visible: isTabBarContextMenu && contextMenuTab == null,
-        enabled: manager?.closedTabs.length > 0,
+        enabled: manager?.canRestoreClosedTab() === true,
         click: () => {
           manager?.restoreClosedTab()
         }
