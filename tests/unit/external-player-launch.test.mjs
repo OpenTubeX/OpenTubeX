@@ -146,7 +146,9 @@ test('media from other sites opens by its web address, and other addresses are r
       playbackRate: 1.5,
     }), result('opened'))
     let launched
-    for (let attempt = 0; attempt < 500 && launched === undefined; attempt++) {
+    // Starting the player process can take seconds on a busy machine.
+    const deadline = Date.now() + 60_000
+    while (launched === undefined && Date.now() < deadline) {
       launched = await readFile(output, 'utf8').then(JSON.parse, () => undefined)
       if (launched === undefined) await new Promise(resolve => setTimeout(resolve, 10))
     }
