@@ -2773,14 +2773,16 @@ test('disconnecting while a cancelled sync saves its baselines leaves them clear
   b.context.rootState.profiles.profileList[0].subscriptions.push({ id: 'UC-elsewhere', name: 'Elsewhere' })
   await b.actions.syncWithSyncServer(b.context)
 
-  let release
+  const saving = Promise.withResolvers()
+  const release = Promise.withResolvers()
   let disconnecting
   const dispatch = f.context.dispatch
   f.context.dispatch = async (action, value, options) => {
     // The cancelled sync saves its baselines while the user disconnects.
     if (action === 'updateSyncServerSnapshot' && value !== '{}' && !disconnecting) {
       disconnecting = f.actions.disconnectSyncServer(f.context)
-      await new Promise(resolve => { release = resolve })
+      saving.resolve(true)
+      await release.promise
     }
     return dispatch(action, value, options)
   }
@@ -2791,9 +2793,8 @@ test('disconnecting while a cancelled sync saves its baselines leaves them clear
     f.network.ipBlockRecoveryRunning = false
   }
   const syncing = f.actions.syncWithSyncServer(f.context, { automatic: true })
-  for (let i = 0; i < 1000 && !release; i++) await new Promise(resolve => setImmediate(resolve))
-  assert.ok(release, 'the cancelled sync saves its baselines')
-  release()
+  assert.equal(await Promise.race([saving.promise, syncing.then(() => false)]), true, 'the cancelled sync saves its baselines')
+  release.resolve()
   assert.equal(await syncing, null)
   await disconnecting
   f.context.dispatch = dispatch
@@ -2900,6 +2901,17 @@ test('disconnecting after a session ended keeps the account another window signe
   await f.actions.disconnectSyncServer(f.context, 'saved-token')
   assert.equal(f.settings.syncServerToken, '')
   assert.equal(f.settings.syncServerSnapshot, '{}')
+})
+
+test('a sign-in while connected writes nothing when it cannot sign the earlier account out', async () => {
+  const snapshot = JSON.stringify({ subscriptions: ['UC-kept'] })
+  const f = fixture({ syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerSnapshot: snapshot })
+  const dispatch = f.context.dispatch
+  f.context.dispatch = (action, value, options) => action === 'replaceSyncServerToken' ? Promise.resolve(false) : dispatch(action, value, options)
+  await assert.rejects(f.actions.authenticateSyncServer(f.context, { ...credentials, username: 'bob' }), /Could not sign out of sync/)
+  assert.equal(f.settings.syncServerSnapshot, snapshot)
+  assert.equal(f.settings.syncServerUsername, 'alice')
+  assert.equal(f.settings.syncServerToken, 'saved-token')
 })
 
 test('a disconnect whose sign-out could not be saved keeps the baselines of the signed-in account', async () => {

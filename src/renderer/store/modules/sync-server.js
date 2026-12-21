@@ -292,6 +292,18 @@ function assertAccountUnchanged(savedToken, previousToken) {
 class SyncAccountChangedError extends Error {}
 
 /**
+ * Clears a signed-in account's token before a sign-in replaces its fields, so
+ * that a failed save never pairs the new account's reset baselines with it.
+ * @param {Function} dispatch
+ * @param {string} previousToken
+ */
+async function signOutBeforeReplacing(dispatch, previousToken) {
+  if (previousToken !== '' && await dispatch('replaceSyncServerToken', '') === false) {
+    throw new Error('Could not sign out of sync')
+  }
+}
+
+/**
  * Ends the session the server opened for a sign-in that this device then
  * refused, so it doesn't linger in the account.
  * @param {string} serverUrl
@@ -2428,6 +2440,7 @@ const actions = {
     const previousToken = rootState.settings.syncServerToken
     await replaceSyncAccount(async () => {
       assertAccountUnchanged(await savedSyncServerToken(), previousToken)
+      await signOutBeforeReplacing(dispatch, previousToken)
       await dispatch('updateSyncServerUrl', normalizedUrl, { root: true })
       await dispatch('updateSyncServerUsername', trimmedUsername, { root: true })
       await dispatch('updateSyncServerDeviceId', deviceId, { root: true })
@@ -2558,6 +2571,7 @@ const actions = {
       await replaceSyncAccount(async () => {
         assertAccountUnchanged(await savedSyncServerToken(), previousToken)
         try {
+          await signOutBeforeReplacing(dispatch, previousToken)
           // Keep writes to the shared settings datastore ordered. In particular,
           // the URL must be committed before the token enables the initial sync.
           if (!sameAccount) {
@@ -2579,9 +2593,10 @@ const actions = {
           await updateWhileEnabled('updateSyncServerPrivacySalt', privacySalt)
           await updateWhileEnabled('replaceSyncServerToken', token)
         } catch (error) {
-          if (error instanceof SyncServerCancelledError &&
-              rootState.settings.syncServerToken !== previousToken) {
-            await dispatch('replaceSyncServerToken', previousToken)
+          // The earlier account's fields may be partly replaced, so its token
+          // does not come back.
+          if (error instanceof SyncServerCancelledError && rootState.settings.syncServerToken !== '') {
+            await dispatch('replaceSyncServerToken', '')
           }
           throw error
         }
