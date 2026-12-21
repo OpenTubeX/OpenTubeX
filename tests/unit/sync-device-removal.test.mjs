@@ -15,7 +15,7 @@ const deleteSource = storeSource.slice(deleteStart, storeSource.indexOf('  async
 
 const tabSet = id => ({ sessionId: id, tabs: [{ id: `${id}-tab`, url: '/subscriptions' }] })
 
-async function fixture({ current = false, alreadyRevoked = false, releasedUploadDuringRevoke = false, postCleanupFailsOnce = false, otherLoginAfterRevoke = false, conflict = false, cleanupFails = false, cleanupFailsOnce = false, otherLogin = false, otherLoginExpires = false, otherLoginDuringCleanup = false, otherLoginAfterConflict = false, cleanupAccountResponse, accountResponse, revokeFailsOnce = false, revokeResponseLost = false, snapshotSavedElsewhere = null, accountReplaced = false } = {}) {
+async function fixture({ current = false, alreadyRevoked = false, releasedUploadDuringRevoke = false, postCleanupFailsOnce = false, otherLoginAfterRevoke = false, conflict = false, cleanupFails = false, cleanupFailsOnce = false, otherLogin = false, otherLoginExpires = false, otherLoginDuringCleanup = false, otherLoginAfterConflict = false, cleanupAccountResponse, accountResponse, revokeFailsOnce = false, revokeResponseLost = false, snapshotSavedElsewhere = null, accountReplaced = false, accountSwitchesDuringCatchUp = false } = {}) {
   const key = Buffer.alloc(32, 1).toString('base64')
   const salt = Buffer.alloc(16, 2).toString('base64')
   let remote = normalizeSyncSessionsDocument({
@@ -60,6 +60,8 @@ async function fixture({ current = false, alreadyRevoked = false, releasedUpload
     // Another window's last sync reaches this one only through the catch-up.
     catchUpSyncServerSnapshot: async () => {
       if (snapshotSavedElsewhere !== null) settings.syncServerSnapshot = snapshotSavedElsewhere
+      // Another window's sign-in to another account arrives meanwhile.
+      if (accountSwitchesDuringCatchUp) settings.syncServerToken = 'other-account-token'
     },
     whenSyncServerUnheld: async () => {},
     SyncServerClient: class {
@@ -205,11 +207,14 @@ test('removing a login revokes it once the server removed its tabs, also when an
   assert.equal(app.state().remote.devices['old-phone'], undefined)
 })
 
-test('tab cleanup for one account leaves another account alone that another window switched to', async () => {
-  const app = await fixture()
-  await assert.rejects(app.deleteSessions({ syncDeviceId: 'old-phone', accountSessionId: 'login-id', expectedToken: 'earlier-account-token' }), /Account Changed Elsewhere/)
-  assert.equal(app.state().puts, 0)
-})
+for (const whenSwitched of ['before', 'during the snapshot catch-up of']) {
+  test(`tab cleanup for one account leaves another account alone that another window switched to ${whenSwitched} it`, async () => {
+    const app = await fixture({ accountSwitchesDuringCatchUp: whenSwitched !== 'before' })
+    const expectedToken = whenSwitched === 'before' ? 'earlier-account-token' : 'token'
+    await assert.rejects(app.deleteSessions({ syncDeviceId: 'old-phone', accountSessionId: 'login-id', expectedToken }), /Account Changed Elsewhere/)
+    assert.equal(app.state().puts, 0)
+  })
+}
 
 test('removing a login keeps the baselines another window saved meanwhile', async () => {
   const savedElsewhere = { subscriptions: ['UC-kept'], pendingWrites: { history: { revision: 3, writes: [{ id: 'lost-upload-0001', baseline: {} }] } } }

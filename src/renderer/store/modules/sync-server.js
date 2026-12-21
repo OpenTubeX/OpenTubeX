@@ -2295,15 +2295,17 @@ const actions = {
     await whenSyncServerSnapshotLoaded()
 
     const deleteSession = async () => {
-      // Another window may have switched to another account, whose tab sets stay.
-      if (expectedToken !== undefined && settings.syncServerToken !== expectedToken) {
-        throw new Error(i18n.global.t('Settings.Sync Settings.Account Changed Elsewhere'))
-      }
       // It amends the saved snapshot, which a sync in another window may have just saved.
       await catchUpSyncServerSnapshot()
+      // Every request uses the account checked here. Another window may have
+      // switched to another account, whose tab sets stay.
+      const account = { ...rootState.settings }
+      if (expectedToken !== undefined && account.syncServerToken !== expectedToken) {
+        throw new Error(i18n.global.t('Settings.Sync Settings.Account Changed Elsewhere'))
+      }
       const client = trackSyncClient(new SyncServerClient(
-        settings.syncServerUrl,
-        settings.syncServerToken
+        account.syncServerUrl,
+        account.syncServerToken
       ))
       commit('setSyncServerStatus', 'syncing')
       commit('setSyncServerError', '')
@@ -2312,13 +2314,13 @@ const actions = {
         for (let attempt = 0; attempt < ENCRYPTED_SYNC_RETRIES; attempt++) {
           assertSyncEnabled(rootState, client)
           const remote = await readSyncCollection(
-            'sessionsV2', await client.getEncryptedSyncCollection('sessionsV2', 0), null, settings.syncServerPrivacyKey
+            'sessionsV2', await client.getEncryptedSyncCollection('sessionsV2', 0), null, account.syncServerPrivacyKey
           )
           let remoteValue = remote.data ?? null
 
           if (remoteValue === null) {
             const legacy = await readSyncCollection(
-              'sessions', await client.getEncryptedSyncCollection('sessions', 0), null, settings.syncServerPrivacyKey
+              'sessions', await client.getEncryptedSyncCollection('sessions', 0), null, account.syncServerPrivacyKey
             )
             remoteValue = legacy.data ?? null
           }
@@ -2329,8 +2331,8 @@ const actions = {
             : removeSyncSession(remoteValue, syncDeviceId, sessionId)
           const payload = await encryptSyncDocument(
             nextSessions,
-            settings.syncServerPrivacyKey,
-            settings.syncServerPrivacySalt,
+            account.syncServerPrivacyKey,
+            account.syncServerPrivacySalt,
             syncCollectionContext('sessionsV2')
           )
 
@@ -2363,7 +2365,7 @@ const actions = {
             const snapshot = parseSnapshot(rootState.settings.syncServerSnapshot)
             snapshot.sessionsV2 = nextSessions
             await dispatch('updateSyncServerSnapshot', JSON.stringify(snapshot), { root: true })
-            commit('setSyncServerOtherDeviceSessions', getSavedOtherDeviceSessions(snapshot, settings))
+            commit('setSyncServerOtherDeviceSessions', getSavedOtherDeviceSessions(snapshot, account))
           })
           commit('setSyncServerStatus', 'success')
           return true

@@ -3088,6 +3088,7 @@ test('revoking this session clears it also when clearing its token could not be 
     token: 'saved-token', account: { url: 'https://sync.example', username: 'alice' }, revoked: true,
   }), true)
   assert.equal(f.settings.syncServerSnapshot, '{}')
+  assert.equal(f.settings.syncServerPrivacyKey, '')
 })
 
 test('deleting the account finishes when another window signed in to another account meanwhile', async () => {
