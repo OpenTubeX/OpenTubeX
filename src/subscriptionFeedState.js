@@ -126,6 +126,63 @@ export function preserveSubscriptionSeenEntries(entries, previousEntries, idKey 
 }
 
 /**
+ * The most uploads a channel's Videos, Shorts or Live feed keeps cached,
+ * counting those the latest write returned. That is two pages of a channel's
+ * Videos tab, the most a scraper refresh returns, and four RSS feeds of 15.
+ * Every channel's entries stay in memory and are read in full at startup and
+ * for each feed, so a cap bounds that by the number of subscriptions, while
+ * an age limit would let a channel that uploads many times a day grow without
+ * one. The startup snapshot keeps its own smaller limits.
+ */
+export const MAX_CACHED_FEED_UPLOADS = 60
+
+/**
+ * Feeds that keep the older uploads a refresh no longer returns, see
+ * {@link keepOlderSubscriptionUploads}. Posts are replaced as before.
+ */
+export const OLDER_UPLOADS_FEED_FIELDS = new Set(['videos', 'shorts', 'liveStreams'])
+
+/** @param {any} entry */
+function isCachedUpload(entry) {
+  return typeof entry?.videoId === 'string' && entry.isCollaboration !== true
+}
+
+/**
+ * The entries a feed write stores: `entries`, which win as they are, followed
+ * by the stored uploads older than every upload they list, until the feed
+ * holds {@link MAX_CACHED_FEED_UPLOADS}. Refreshes return only a channel's
+ * newest uploads, so without this, uploads that an earlier refresh found
+ * would drop out of the feeds.
+ *
+ * Stored uploads newer than one the write lists are dropped when the write
+ * leaves them out, as the channel deleted or privated them, or they moved to
+ * another feed, see `findMissingFeedEntries`. Upcoming and live entries are
+ * only kept while a write lists them, since their state is outdated once it
+ * doesn't. A write without uploads, from a channel that has none, keeps none.
+ * Collaborations follow their own check and are not kept here, see
+ * {@link keepStoredSubscriptionCollaborations}; they stay after the uploads.
+ * @template {Record<string, any>} T
+ * @param {T[]} entries newest first
+ * @param {T[] | null | undefined} storedEntries newest first
+ * @returns {T[]} `entries` itself when nothing is kept
+ */
+export function keepOlderSubscriptionUploads(entries, storedEntries) {
+  if (!Array.isArray(entries) || !Array.isArray(storedEntries) || storedEntries.length === 0) return entries
+  const uploads = entries.filter(isCachedUpload)
+  if (uploads.length === 0 || uploads.length >= MAX_CACHED_FEED_UPLOADS) return entries
+  const listed = new Set(uploads.map(entry => entry.videoId))
+  const stored = storedEntries.filter(isCachedUpload)
+  const kept = stored.slice(stored.findLastIndex(entry => listed.has(entry.videoId)) + 1)
+    .filter(entry => !listed.has(entry.videoId) && entry.isUpcoming !== true && entry.premiere !== true &&
+      entry.liveNow !== true && entry.isLive !== true)
+    .slice(0, MAX_CACHED_FEED_UPLOADS - uploads.length)
+  if (kept.length === 0) return entries
+  return uploads.length === entries.length
+    ? entries.concat(kept)
+    : uploads.concat(kept, entries.filter(entry => !isCachedUpload(entry)))
+}
+
+/**
  * The uploads of `entries` with the collaborations of `storedEntries`. A
  * channel's collaborations are found by their own check, so a videos write
  * that does not store a check keeps the stored ones, even when another window

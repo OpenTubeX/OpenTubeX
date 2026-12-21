@@ -1,4 +1,4 @@
-import { isOlderCollaborationCheck, keepStoredSubscriptionCollaborations, preserveSubscriptionSeenEntries, subscriptionFeedField } from '../subscriptionFeedState'
+import { OLDER_UPLOADS_FEED_FIELDS, isOlderCollaborationCheck, keepOlderSubscriptionUploads, keepStoredSubscriptionCollaborations, preserveSubscriptionSeenEntries, subscriptionFeedField } from '../subscriptionFeedState'
 
 // An unused prefetch holds the whole cache, so drop it after a while.
 const PREFETCH_LIFETIME_MS = 30_000
@@ -375,7 +375,8 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
         isOlderCollaborationCheck(collaborationsCheckedAt, record.collaborationsCheckedAt)) return false
       // Without a check time, the write keeps the stored collaborations
       if (field === 'videos' && collaborationsCheckedAt === undefined) snapshot = keepStoredSubscriptionCollaborations(snapshot, record.videos)
-      record[field] = preserveSubscriptionSeenEntries(snapshot, record[field], field === 'communityPosts' ? 'postId' : 'videoId')
+      const entries = preserveSubscriptionSeenEntries(snapshot, record[field], field === 'communityPosts' ? 'postId' : 'videoId')
+      record[field] = OLDER_UPLOADS_FEED_FIELDS.has(field) ? keepOlderSubscriptionUploads(entries, record[field]) : entries
       record[timestampField] = date
       if (collaborationsCheckedAt !== undefined) record.collaborationsCheckedAt = collaborationsCheckedAt
       return true

@@ -7,7 +7,7 @@ import { MAIN_PROFILE_ID } from '../../../constants'
 import { reactive, toRaw } from 'vue'
 import { ensureSubscriptionFeedEntryState, ensureUpcomingSubscriptionFeedPublished, getUpcomingPremiereTimestamp, keepCachedSubscriptionCollaborations } from '../../helpers/subscription-entries'
 import { applySubscriptionSeenVideosToCache, applySubscriptionSeenPostsToCache } from '../../helpers/subscription-seen-videos'
-import { feedEntryInScope, keepStoredSubscriptionCollaborations, preserveSubscriptionSeenEntries, seenFeedEntryMark, toCachedFeedEntry } from '../../../subscriptionFeedState'
+import { feedEntryInScope, keepOlderSubscriptionUploads, keepStoredSubscriptionCollaborations, preserveSubscriptionSeenEntries, seenFeedEntryMark, toCachedFeedEntry } from '../../../subscriptionFeedState'
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
 import { updateVideoListAfterProcessing } from '../../helpers/subscriptionFilters'
 import { forgetAndroidSubscriptionRefreshFingerprints } from '../../helpers/androidSubscriptionRefresh'
@@ -1029,7 +1029,10 @@ const mutations = {
     const existingObject = state.videoCache[channelId]
     if (toDate(existingObject?.timestamp).getTime() > toDate(timestamp).getTime()) return
     const newObject = existingObject ?? { videos: null }
-    if (entries != null) { newObject.videos = preserveSubscriptionSeenEntries(entries, existingObject?.videos) }
+    if (entries != null) {
+      // As the datastore stored them. The raw entries keep proxies out of the new list.
+      newObject.videos = keepOlderSubscriptionUploads(preserveSubscriptionSeenEntries(entries, existingObject?.videos), toRaw(existingObject?.videos))
+    }
     newObject.timestamp = toDate(timestamp)
     if (collaborationsCheckedAt !== undefined) newObject.collaborationsCheckedAt = collaborationsCheckedAt
     state.videoCache[channelId] = newObject
@@ -1038,7 +1041,10 @@ const mutations = {
     const existingObject = state.shortsCache[channelId]
     if (toDate(existingObject?.timestamp).getTime() > toDate(timestamp).getTime()) return
     const newObject = existingObject ?? { videos: null }
-    if (entries != null) { newObject.videos = preserveSubscriptionSeenEntries(entries, existingObject?.videos) }
+    if (entries != null) {
+      // As the datastore stored them. The raw entries keep proxies out of the new list.
+      newObject.videos = keepOlderSubscriptionUploads(preserveSubscriptionSeenEntries(entries, existingObject?.videos), toRaw(existingObject?.videos))
+    }
     newObject.timestamp = toDate(timestamp)
     state.shortsCache[channelId] = newObject
   },
@@ -1088,7 +1094,10 @@ const mutations = {
     const existingObject = state.liveCache[channelId]
     if (toDate(existingObject?.timestamp).getTime() > toDate(timestamp).getTime()) return
     const newObject = existingObject ?? { videos: null }
-    if (entries != null) { newObject.videos = preserveSubscriptionSeenEntries(entries, existingObject?.videos) }
+    if (entries != null) {
+      // As the datastore stored them. The raw entries keep proxies out of the new list.
+      newObject.videos = keepOlderSubscriptionUploads(preserveSubscriptionSeenEntries(entries, existingObject?.videos), toRaw(existingObject?.videos))
+    }
     newObject.timestamp = toDate(timestamp)
     state.liveCache[channelId] = newObject
   },
