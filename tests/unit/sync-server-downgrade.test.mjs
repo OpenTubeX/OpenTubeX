@@ -2491,6 +2491,23 @@ test('a sync the user starts runs during an IP block recovery run, and the run d
   assert.notEqual(await syncing, null)
 })
 
+test('a manual-sync startup that an IP block recovery run deferred initializes once the connection returns', async () => {
+  const f = fixture({ syncServerAutoSync: false }, { encrypted: true, browser: true })
+  f.network.ipBlockRecoveryRunning = true
+  await f.actions.initializeSyncServer(f.context)
+  assert.equal(f.requests.length, 0, 'startup waits for the run')
+  // The run ends while the connection is still down.
+  f.network.state = 'offline'
+  f.network.ipBlockRecoveryRunning = false
+  f.ipBlockRecoveryRunEvents.dispatchEvent(new Event('change'))
+  for (let i = 0; i < 50; i++) await Promise.resolve()
+  assert.equal(f.dispatched.some(([action]) => action === 'initializeSyncServer'), false)
+  f.network.state = 'restored'
+  f.connectionEvents.dispatchEvent(new CustomEvent('change', { detail: 'restored' }))
+  for (let i = 0; i < 100 && !f.dispatched.some(([action]) => action === 'initializeSyncServer'); i++) await Promise.resolve()
+  assert.ok(f.dispatched.some(([action]) => action === 'initializeSyncServer'), 'startup finishes once the connection returns')
+})
+
 test('a sync cancelled by an IP block recovery run keeps what it applied as the baseline', async () => {
   const { collections, respond } = encryptedSyncServer()
   let cancelUpload = null
