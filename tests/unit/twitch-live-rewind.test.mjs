@@ -81,6 +81,8 @@ for (const pauseDuringLoad of [false, true]) {
       hasPlaybackPosition: { value: true },
       sourceStartTime: 0,
       legacyFormatSelection: Promise.resolve(),
+      legacyNetworkLimitPending: false,
+      switchLegacyFormatForNetwork() {},
       video: { value: videoElement },
       lastMediaPosition: 0,
       twitchLiveRewind: { takeSwitchStartTime: () => undefined },
