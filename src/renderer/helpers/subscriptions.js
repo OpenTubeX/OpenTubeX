@@ -192,6 +192,7 @@ let sharedChannelUploads = null
  * @type {Map<string, Map<string, string>> | null}
  */
 let sharedRemovedChannels = null
+let sharedChannelRequestDepth = 0
 
 /**
  * Refresh only due premieres, preserving the channel's full-refresh timestamp
@@ -720,13 +721,18 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, 
  * @returns {Promise<T>}
  */
 export async function withSharedChannelRequests(refresh) {
-  sharedChannelUploads = new Map()
-  sharedRemovedChannels = new Map()
+  // Another refresh can start before one ends, and shares its requests.
+  if (sharedChannelRequestDepth++ === 0) {
+    sharedChannelUploads = new Map()
+    sharedRemovedChannels = new Map()
+  }
   try {
     return await refresh()
   } finally {
-    sharedChannelUploads = null
-    sharedRemovedChannels = null
+    if (--sharedChannelRequestDepth === 0) {
+      sharedChannelUploads = null
+      sharedRemovedChannels = null
+    }
   }
 }
 

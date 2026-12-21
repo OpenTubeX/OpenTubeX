@@ -2230,7 +2230,9 @@ function playlistAutoplays() {
 
 /** Whether a skip keeps playing, which only media that plays or is about to does */
 function skipKeepsPlaying() {
-  return player.value?.isPlaybackIntended() === true || player.value?.isPaused() === false
+  // While media loads, the player that would know is gone.
+  if (!player.value) return queuedAutoplay.value
+  return player.value.isPlaybackIntended() === true || player.value.isPaused() === false
 }
 
 /**
@@ -2256,6 +2258,8 @@ function skipToPrevious() {
  * @param {boolean} autoplay
  */
 function restartMedia(autoplay) {
+  // Restarting playing media fires no play event to check the limit.
+  if (autoplay && blockPlaybackForWellbeing(getWellbeingPlaybackSeconds(0))) return
   seekTo(0)
   if (autoplay) player.value?.play()
 }

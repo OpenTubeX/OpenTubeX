@@ -32,7 +32,7 @@ test('links of other sites open at the moment they name, which leaves the link',
   ]) {
     assert.deepEqual(takeTimestamp(appendTimestamp(url, 3723)), { url, seconds: 3723 }, url)
   }
-  assert.deepEqual(takeTimestamp('https://www.twitch.tv/videos/123?t=90s&filter=all'), { url: 'https://www.twitch.tv/videos/123?filter=all', seconds: 90 })
+  assert.deepEqual(takeTimestamp('https://www.twitch.tv/videos/123?t=90s&filter=all&t=10s'), { url: 'https://www.twitch.tv/videos/123?filter=all', seconds: 90 })
   assert.deepEqual(takeTimestamp('https://cdn.example/episode.mp3#t=npt:12.5,20'), { url: 'https://cdn.example/episode.mp3', seconds: 12.5 })
   assert.equal(takeTimestamp('https://www.twitch.tv/videos/123'), null)
   // Elsewhere the parameter can mean something else

@@ -1150,6 +1150,11 @@ function playNextVideo({ autoplay = false } = {}) {
       emit('restart-current-video', autoplay)
       return
     }
+    if (keepsCurrentMedia(routerPushPayload)) {
+      router.push(routerPushPayload)
+      emit('restart-current-video', autoplay)
+      return
+    }
     if (autoplay) requestPlaybackOnOtherPage(routerPushPayload)
     router.push(routerPushPayload)
   }
@@ -1231,6 +1236,16 @@ function staysOnCurrentRoute(route) {
 }
 
 /**
+ * Another entry of the playing media, as when a playlist lists a file twice in a
+ * row, opens on the media page, which keeps the media loaded and so restarts it.
+ * @param {ReturnType<typeof playlistItemRoute>} route
+ */
+function keepsCurrentMedia(route) {
+  const current = router.currentRoute.value
+  return route.path === '/external-media' && current.path === '/external-media' && route.query?.url === current.query.url
+}
+
+/**
  * Like queued media, an entry that plays on another page than the playing one
  * starts once its page opens: the media page of an entry from another site, or
  * the watch page that the media page opens. The watch page starts its own next
@@ -1275,6 +1290,11 @@ function playPreviousVideo({ autoplay = false } = {}) {
   if (staysOnCurrentRoute(route)) {
     emit('restart-current-video', autoplay)
     return null
+  }
+  if (keepsCurrentMedia(route)) {
+    router.push(route)
+    emit('restart-current-video', autoplay)
+    return targetPlaylistItem.videoId
   }
   if (autoplay) requestPlaybackOnOtherPage(route)
   router.push(route)

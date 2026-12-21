@@ -80,12 +80,16 @@ export function getChannelLinkMenuItems(channel, t, { copyLink = true } = {}) {
     label: hidden ? t('Video.Unhide Channel') : t('Video.Hide Channel'),
     icon: hidden ? ['fas', 'user-check'] : ['fas', 'user-lock'],
     enabled: true,
-    run: () => {
-      const channels = store.getters.getChannelsHiddenParsed
-      const updated = hidden
-        ? channels.filter(channel => channel.name !== id)
-        : [...channels, { name: id, preferredName: name }]
-      store.dispatch('updateChannelsHidden', JSON.stringify(updated))
+    run: async () => {
+      // Edit the saved list, which sync or another window may have changed.
+      const saved = await store.dispatch('updateChannelsHidden', saved => {
+        const others = JSON.parse(saved).filter(channel => (typeof channel === 'string' ? channel : channel?.name) !== id)
+        return JSON.stringify(hidden ? others : [...others, { name: id, preferredName: name }])
+      })
+      if (!saved) {
+        showToast({ message: t('Channel.Failed to save subscription settings'), icon: ['fas', 'circle-exclamation'] })
+        return
+      }
       showToast({
         message: hidden
           ? t('Channel Unhidden', { channel: name })
@@ -190,7 +194,9 @@ async function loadPlatformChannel(platformId, id) {
 function getPlatformChannelLinkMenuItems({ platform, id, name, avatar, url: linkUrl }, t, copyLink) {
   const followed = findFollowedChannel(platform, id)
   const pinned = findPinnedPlatformChannel(platform, id)
-  const hidden = isPlatformChannelHidden(platform, id)
+  // A link can name the channel by another of its IDs, like a SoundCloud username.
+  const hiddenId = [id, followed?.id, pinned?.channelId].find(candidate => candidate && isPlatformChannelHidden(platform, candidate))
+  const hidden = hiddenId !== undefined
   const showError = (message) => showToast({ message, icon: ['fas', 'circle-exclamation'] })
   const showLoadError = (error) => {
     console.error('Failed to load the channel', error)
@@ -253,7 +259,25 @@ function getPlatformChannelLinkMenuItems({ platform, id, name, avatar, url: link
     label: hidden ? t('Video.Unhide Channel') : t('Video.Hide Channel'),
     icon: hidden ? ['fas', 'user-check'] : ['fas', 'user-lock'],
     enabled: true,
-    run: () => setPlatformChannelHidden({ platform, id, name, avatar: avatar ?? followed?.avatar ?? pinned?.thumbnail }, !hidden, t)
+    run: async () => {
+      if (hidden) {
+        await setPlatformChannelHidden({ platform, id: hiddenId, name }, false, t)
+        return
+      }
+      // Results name the channel by the ID it loads with.
+      let channel
+      try {
+        channel = await loadPlatformChannel(platform, id)
+      } catch (error) {
+        showLoadError(error)
+        return
+      }
+      if (!channel) {
+        showError(t('Subscriptions.Platforms.Channel Not Found'))
+        return
+      }
+      await setPlatformChannelHidden({ platform, id: channel.id, name: channel.name, avatar: channel.avatar ?? avatar ?? pinned?.thumbnail }, true, t)
+    }
   }]
   if (!copyLink) return items
 

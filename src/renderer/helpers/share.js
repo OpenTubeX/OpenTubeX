@@ -319,7 +319,8 @@ export function takeTimestamp(url) {
   const seconds = parseTimestamp(value)
   if (seconds === null) return null
 
-  const rest = parts.filter(other => other !== part).join('&')
+  // A link can repeat the parameter, which then names no other moment.
+  const rest = parts.filter(other => !other.startsWith(`${name}=`)).join('&')
   const newQuery = inFragment ? query : rest
   const newFragment = inFragment ? rest : fragment
   return { url: `${path}${newQuery ? `?${newQuery}` : ''}${newFragment ? `#${newFragment}` : ''}`, seconds }

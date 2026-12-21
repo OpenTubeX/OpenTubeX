@@ -1238,9 +1238,6 @@ const progressPercentage = computed(() => {
 // Matches --shape-corner-medium on .thumbnailLink.
 const thumbnailProgressRadius = computed(() => 12 * store.getters.getUiRoundness / 100)
 
-/** @type {import('vue').ComputedRef<any[]>} */
-const hiddenChannels = computed(() => store.getters.getChannelsHiddenParsed)
-
 const playlistSharable = computed(() => {
   // `playlistId` can be undefined
   // User playlist ID should not be shared
@@ -2099,12 +2096,12 @@ function handleOptionsClick(option) {
       break
     case 'hideChannel': {
       const name = channelCollaborators.value.length > 0 ? channelCollaborators.value[0].name : channelName.value
-      hideChannel(name, channelId.value)
+      setChannelHidden(name, channelId.value, true)
       break
     }
     case 'unhideChannel': {
       const name = channelCollaborators.value.length > 0 ? channelCollaborators.value[0].name : channelName.value
-      unhideChannel(name, channelId.value)
+      setChannelHidden(name, channelId.value, false)
       break
     }
     case 'download':
@@ -3093,25 +3090,25 @@ async function unhideVideo(videoId) {
 }
 
 /**
+ * Adds the channel to the channel filter, or removes it
  * @param {string} channelName
  * @param {string} channelId
+ * @param {boolean} hidden
  */
-function hideChannel(channelName, channelId) {
-  const newHiddenChannels = [...hiddenChannels.value, { name: channelId, preferredName: channelName }]
-
-  store.dispatch('updateChannelsHidden', JSON.stringify(newHiddenChannels))
-
-  showToast({ message: t('Channel Hidden', { channel: channelName }), icon: ['fas', 'eye-slash'] })
-}
-
-/**
- * @param {string} channelName
- * @param {string} channelId
- */
-function unhideChannel(channelName, channelId) {
-  store.dispatch('updateChannelsHidden', JSON.stringify(hiddenChannels.value.filter(c => c.name !== channelId)))
-
-  showToast({ message: t('Channel Unhidden', { channel: channelName }), icon: ['fas', 'eye'] })
+async function setChannelHidden(channelName, channelId, hidden) {
+  // Edit the saved list, which sync or another window may have changed.
+  const saved = await store.dispatch('updateChannelsHidden', saved => {
+    const others = JSON.parse(saved).filter(channel => (typeof channel === 'string' ? channel : channel?.name) !== channelId)
+    return JSON.stringify(hidden ? [...others, { name: channelId, preferredName: channelName }] : others)
+  })
+  if (!saved) {
+    showToast({ message: t('Channel.Failed to save subscription settings'), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
+  showToast({
+    message: hidden ? t('Channel Hidden', { channel: channelName }) : t('Channel Unhidden', { channel: channelName }),
+    icon: hidden ? ['fas', 'eye-slash'] : ['fas', 'eye']
+  })
 }
 
 function toggleQuickBookmarked() {

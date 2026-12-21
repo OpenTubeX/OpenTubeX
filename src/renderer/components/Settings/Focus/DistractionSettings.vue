@@ -249,9 +249,9 @@ import { SEARCH_MINIMUM_VIEWS_VALUES } from '../../../helpers/search-minimum-vie
 import { BLOCKED_ITEMS_MODE_ICONS, getOptionIcons, VISIBILITY_MODE_ICONS } from '../../../helpers/settingOptionIcons'
 import { checkYoutubeChannelId, findChannelTagInfo } from '../../../helpers/channels'
 import { findEnabledPlatformChannel } from '../../../helpers/enabledPlatforms'
-import { getHiddenPlatformChannelTag } from '../../../helpers/hiddenPlatformChannels'
+import { getHiddenPlatformChannelName, getHiddenPlatformChannelTag } from '../../../helpers/hiddenPlatformChannels'
 import { getPlatformFetch } from '../../../helpers/platformFetch'
-import { getPlatform, getPlatformChannelKey } from '../../../../platforms/index'
+import { getPlatform } from '../../../../platforms/index'
 import { isYouTubeHostname } from '../../../../youTubeHostname'
 
 const { t } = useI18n()
@@ -474,10 +474,21 @@ function handleAddedChannelsHidden() {
 const channelsHidden = computed(() => store.getters.getChannelsHiddenParsed)
 
 /**
- * @param {any[]} value
+ * @param {{ name: string }[]} value the list after adding or removing a tag
  */
 function handleChannelsHidden(value) {
-  store.dispatch('updateChannelsHidden', JSON.stringify(value))
+  const shown = new Set(channelsHidden.value.map(tag => tag.name))
+  const kept = new Set(value.map(tag => tag.name))
+  const removed = new Set([...shown].filter(name => !kept.has(name)))
+  const added = value.filter(tag => !shown.has(tag.name))
+  // Edit the saved list, which a menu, sync or another window may have changed.
+  store.dispatch('updateChannelsHidden', saved => {
+    const others = JSON.parse(saved).filter(channel => {
+      const name = typeof channel === 'string' ? channel : channel?.name
+      return !removed.has(name) && !added.some(tag => tag.name === name)
+    })
+    return JSON.stringify([...others, ...added])
+  })
 }
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -564,7 +575,7 @@ function resolvePlatformChannelAddress(text) {
   const channel = findEnabledPlatformChannel(text)
   if (!channel) return null
   return {
-    name: getPlatformChannelKey(channel),
+    name: getHiddenPlatformChannelName(channel),
     findTagInfo: async () => {
       try {
         const loaded = await getPlatform(channel.platform)?.getChannel(getPlatformFetch(channel.platform), channel.id)

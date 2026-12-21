@@ -54,6 +54,7 @@ import FtListPlatformPlaylist from '../FtListPlatformPlaylist/FtListPlatformPlay
 import { useListType } from '../../composables/useListType'
 import { platformResultKey } from '../../../platforms/results'
 import { getPlatformChannelKey } from '../../../platforms/routes'
+import { getHiddenPlatformChannelName } from '../../helpers/hiddenPlatformChannels'
 import { useFeedFirstScreenItemCount } from '../FtListFeedItem/feedFirstScreen'
 import { containsForbiddenText } from '../../helpers/blockedItems'
 import store from '../../store/index'
@@ -136,11 +137,12 @@ const shownResults = computed(() => {
   const ownChannel = props.channel ? getPlatformChannelKey(props.channel) : null
   const blur = store.getters.getBlurBlockedItemsActive
   return props.results.flatMap(result => {
-    const blocked = containsForbiddenText(resultTexts(result), forbiddenTitles) || (hiddenChannels.size > 0 &&
-      resultChannels(result).some(channel => {
-        const key = getPlatformChannelKey(channel)
-        return channel.id !== '' && key !== ownChannel && hiddenChannels.has(key)
-      }))
+    const channels = hiddenChannels.size > 0 ? resultChannels(result) : []
+    // Also when it streamed with a hidden collaborator. Items there can leave out their channel.
+    const ownResult = ownChannel !== null && channels.length > 0 &&
+      (!channels[0].id || getPlatformChannelKey(channels[0]) === ownChannel)
+    const blocked = containsForbiddenText(resultTexts(result), forbiddenTitles) || (!ownResult &&
+      channels.some(channel => !!channel.id && hiddenChannels.has(getHiddenPlatformChannelName(channel))))
     return blocked && !blur ? [] : [{ result, id: platformResultKey(result), blocked }]
   })
 })

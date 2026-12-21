@@ -1,6 +1,16 @@
 import store from '../store/index'
 import { showToast } from './utils'
-import { getPlatformChannelKey, getPlatformChannelRoute } from '../../platforms/routes'
+import { findPlatformMetadata, getPlatformChannelKey, getPlatformChannelRoute } from '../../platforms/routes'
+
+/**
+ * The channel filter's name of a channel of another platform. It is keyed by
+ * platform, as IDs of different platforms can be the same, and in lower case
+ * where the platform finds channels regardless of case.
+ * @param {{ platform: string, id: string }} channel
+ */
+export function getHiddenPlatformChannelName({ platform, id }) {
+  return getPlatformChannelKey({ platform, id: findPlatformMetadata(platform)?.caseInsensitiveIds ? id.toLowerCase() : id })
+}
 
 /**
  * The channel filter's entry of a channel of another platform. It is keyed by
@@ -11,7 +21,7 @@ import { getPlatformChannelKey, getPlatformChannelRoute } from '../../platforms/
 export function getHiddenPlatformChannelTag({ platform, id, name, avatar }) {
   const { path, query } = getPlatformChannelRoute(platform, id)
   return {
-    name: getPlatformChannelKey({ platform, id }),
+    name: getHiddenPlatformChannelName({ platform, id }),
     preferredName: name,
     icon: avatar ?? '',
     iconHref: `${path}?${new URLSearchParams(query)}`,
@@ -24,7 +34,7 @@ export function getHiddenPlatformChannelTag({ platform, id, name, avatar }) {
  * @param {string} id
  */
 export function isPlatformChannelHidden(platform, id) {
-  return store.getters.getChannelsHiddenNames.has(getPlatformChannelKey({ platform, id }))
+  return store.getters.getChannelsHiddenNames.has(getHiddenPlatformChannelName({ platform, id }))
 }
 
 /**
@@ -34,13 +44,17 @@ export function isPlatformChannelHidden(platform, id) {
  * @param {boolean} hidden
  * @param {(key: string, parameters?: object) => string} t
  */
-export function setPlatformChannelHidden(channel, hidden, t) {
+export async function setPlatformChannelHidden(channel, hidden, t) {
   const tag = getHiddenPlatformChannelTag(channel)
   // Edit the saved list, which sync or another window may have changed.
-  store.dispatch('updateChannelsHidden', saved => {
+  const saved = await store.dispatch('updateChannelsHidden', saved => {
     const others = JSON.parse(saved).filter(entry => (typeof entry === 'string' ? entry : entry?.name) !== tag.name)
     return JSON.stringify(hidden ? [...others, tag] : others)
   })
+  if (!saved) {
+    showToast({ message: t('Channel.Failed to save subscription settings'), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
   showToast({
     message: hidden ? t('Channel Hidden', { channel: channel.name }) : t('Channel Unhidden', { channel: channel.name }),
     icon: hidden ? ['fas', 'eye-slash'] : ['fas', 'eye']
