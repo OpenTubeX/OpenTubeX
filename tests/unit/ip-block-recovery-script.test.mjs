@@ -162,8 +162,8 @@ function loadRunStarter(execute, { closeAllConnections = async () => {}, clearYt
 }
 
 for (const [outcome, execute] of [
-  ['an exit code', async () => ({ exitCode: 1 })],
-  ['an error', async () => { throw new Error('VPN client failed') }],
+  ['an exit code', async (scriptPath, timeoutMs, onStart) => { onStart(); return { exitCode: 1 } }],
+  ['an error', async (scriptPath, timeoutMs, onStart) => { onStart(); throw new Error('VPN client failed') }],
 ]) {
   test(`forgets the previous IP address before a run with ${outcome} settles`, async () => {
     // The script may have switched the server behind an unchanged proxy URL
@@ -189,8 +189,16 @@ for (const [outcome, execute] of [
   })
 }
 
+test('a rejected script never tells the windows that a run started', async () => {
+  const { start, getRun, isRunning, resets } = loadRunStarter(async () => { throw new Error('Requested recovery script does not match the saved setting') })
+  start('/scripts/other.sh')
+  await assert.rejects(getRun())
+  assert.equal(resets.includes('started'), false)
+  assert.equal(isRunning(), false)
+})
+
 test('a failed reset neither fails the run nor skips the other resets', async () => {
-  const { start, getRun, resets } = loadRunStarter(async () => ({ exitCode: 0 }), {
+  const { start, getRun, resets } = loadRunStarter(async (scriptPath, timeoutMs, onStart) => { onStart(); return { exitCode: 0 } }, {
     closeAllConnections: async () => { throw new Error('closing failed') }
   })
   start('/scripts/recover.sh')

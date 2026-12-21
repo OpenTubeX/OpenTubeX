@@ -19,9 +19,10 @@ let ipBlockRecoveryScriptRunning = false
 /**
  * @param {string} scriptPath
  * @param {number} [timeoutMs] subscription refreshes wait for the run, so a hung script must not block them for the rest of the session
+ * @param {() => void} [onStart] runs once the script passed its checks, right before it starts
  * @returns {Promise<{ exitCode: number | null, signal: NodeJS.Signals | null, stdout: string, stderr: string }>}
  */
-async function executeIpBlockRecoveryScript(scriptPath, timeoutMs = 5 * 60_000) {
+async function executeIpBlockRecoveryScript(scriptPath, timeoutMs = 5 * 60_000, onStart = () => {}) {
   const configuredPath = await readSetting('videoIpBlockScriptPath')
   if (typeof configuredPath !== 'string' || configuredPath.trim().length === 0 ||
     path.resolve(scriptPath) !== path.resolve(configuredPath)) {
@@ -60,6 +61,7 @@ async function executeIpBlockRecoveryScript(scriptPath, timeoutMs = 5 * 60_000) 
   }
   const maxOutputLength = 16_384
 
+  onStart()
   return new Promise((resolve, reject) => {
     const child = cp.spawn(command, args, {
       ...PROCESS_TREE_SPAWN_OPTIONS,
@@ -160,11 +162,12 @@ function startIpBlockRecoveryScript(scriptPath) {
     return false
   }
 
-  ipBlockRecoveryScriptRunning = true
-  // The script may take the connection down, for example to switch VPN
-  // servers. Windows hold off their connection and sync errors until it ends.
-  sendToAppWindows(IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_STARTED)
-  ipBlockRecoveryScriptPromise = executeIpBlockRecoveryScript(scriptPath)
+  ipBlockRecoveryScriptPromise = executeIpBlockRecoveryScript(scriptPath, undefined, () => {
+    ipBlockRecoveryScriptRunning = true
+    // The script may take the connection down, for example to switch VPN
+    // servers. Windows hold off their connection and sync errors until it ends.
+    sendToAppWindows(IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_STARTED)
+  })
     .finally(forgetPreviousIpAddress)
     .finally(() => {
       setTimeout(() => {

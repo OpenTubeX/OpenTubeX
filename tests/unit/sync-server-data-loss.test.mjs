@@ -18,7 +18,7 @@ import { isExternalMediaHistoryId, isValidExternalMediaId } from '../../src/rend
 
 const source = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
 const storeSource = await readFile(new URL('../../src/renderer/store/modules/sync-server.js', import.meta.url), 'utf8')
-const baselineMethod = storeSource.slice(storeSource.indexOf('    async persistPlaylistSyncBaseline('), storeSource.indexOf('    async persistHistorySyncBaseline('))
+const baselineMethod = storeSource.slice(storeSource.indexOf('    persistPlaylistSyncBaseline('), storeSource.indexOf('    persistHistorySyncBaseline('))
 function playlistBaseline(previous = {}) {
   const settings = { syncServerSnapshot: JSON.stringify({ playlists: previous }) }
   const persistPlaylistSyncBaseline = vm.runInNewContext(`({${baselineMethod}}).persistPlaylistSyncBaseline`, {
@@ -26,6 +26,7 @@ function playlistBaseline(previous = {}) {
     encrypted: false,
     isSameAccount: () => true,
     parseSnapshot: JSON.parse,
+    trackBaselineWrite: write => write(),
     dispatch: async (action, value) => { assert.equal(action, 'updateSyncServerSnapshot'); settings.syncServerSnapshot = value },
   })
   return { persistPlaylistSyncBaseline, readBaseline: () => JSON.parse(settings.syncServerSnapshot).playlists }
@@ -509,6 +510,7 @@ test('an unchanged playlist baseline does not rewrite the saved sync snapshot', 
     encrypted: false,
     isSameAccount: () => true,
     parseSnapshot: JSON.parse,
+    trackBaselineWrite: write => write(),
     dispatch: async () => { writes++ },
   })
   // Every completed playlist reports its baseline. Rewriting an identical

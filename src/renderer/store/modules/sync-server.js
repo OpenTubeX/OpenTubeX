@@ -600,6 +600,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   // A reconnect syncs again.
   const startedOnItsOwn = automatic || background
   if (startedOnItsOwn ? isSyncServerPaused() : isSyncServerOffline()) return null
+  // Disconnecting has cancelled the syncs that reached the server already.
+  if (disconnecting > 0) return null
   const encrypted = requiresEncryptedSync(settings)
   const dataScope = rootGetters.getActiveDataScope ?? null
   const scopeKey = syncScopeKey(dataScope)
@@ -676,53 +678,59 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       : Promise.reject(new SyncServerCancelledError()),
     assertActive: assertSyncStillActive,
     readSavedSettingEditTimes,
-    async persistPlaylistSyncBaseline(id, { remoteId, metadata, applied = false, videos: syncedVideos, added = [], removed = [] }) {
-      // Encrypted adapter mutations are only published in the final upload.
-      if (encrypted) {
-        if (applied) savedPlaylistIds.add(id)
-        return
-      }
-      if (!isSameAccount()) return
-      const current = rootState.settings
-      const saved = parseSnapshot(current.syncServerSnapshot)
-      // Until the local save succeeds, retain the shared header baseline so a
-      // retry can still distinguish a remote rename from a new local edit.
-      const sharedMetadata = applied ? metadata : saved.playlists?.[id]?.metadata ?? metadata
-      const videos = new Set(applied ? syncedVideos : saved.playlists?.[id]?.videos ?? [])
-      for (const videoId of added) videos.add(videoId)
-      for (const videoId of removed) videos.delete(videoId)
-      const baseline = { remoteId, metadata: sharedMetadata, videos: [...videos] }
-      // Every completed playlist reports its baseline. Skip identical ones
-      // instead of saving the whole sync snapshot again for each playlist.
-      if (JSON.stringify(saved.playlists?.[id]) === JSON.stringify(baseline)) return
-      await dispatch('updateSyncServerSnapshot', JSON.stringify({
-        ...saved,
-        playlists: { ...saved.playlists, [id]: baseline },
-      }), { root: true })
-    },
-    async persistHistorySyncBaseline(changes) {
-      // A disable can cancel requests after they succeeded. Record those
-      // effects, but never carry them into a different account/privacy context.
-      while (isSameAccount()) {
-        const snapshot = rootState.settings.syncServerSnapshot
-        const updated = await runBackgroundJob('updateHistorySnapshot', { snapshot, ...changes })
+    persistPlaylistSyncBaseline(id, { remoteId, metadata, applied = false, videos: syncedVideos, added = [], removed = [] }) {
+      return trackBaselineWrite(async () => {
+        // Encrypted adapter mutations are only published in the final upload.
+        if (encrypted) {
+          if (applied) savedPlaylistIds.add(id)
+          return
+        }
         if (!isSameAccount()) return
-        if (snapshot !== rootState.settings.syncServerSnapshot) continue
-        if (updated !== snapshot) await dispatch('updateSyncServerSnapshot', updated, { root: true })
-        return
-      }
+        const current = rootState.settings
+        const saved = parseSnapshot(current.syncServerSnapshot)
+        // Until the local save succeeds, retain the shared header baseline so a
+        // retry can still distinguish a remote rename from a new local edit.
+        const sharedMetadata = applied ? metadata : saved.playlists?.[id]?.metadata ?? metadata
+        const videos = new Set(applied ? syncedVideos : saved.playlists?.[id]?.videos ?? [])
+        for (const videoId of added) videos.add(videoId)
+        for (const videoId of removed) videos.delete(videoId)
+        const baseline = { remoteId, metadata: sharedMetadata, videos: [...videos] }
+        // Every completed playlist reports its baseline. Skip identical ones
+        // instead of saving the whole sync snapshot again for each playlist.
+        if (JSON.stringify(saved.playlists?.[id]) === JSON.stringify(baseline)) return
+        await dispatch('updateSyncServerSnapshot', JSON.stringify({
+          ...saved,
+          playlists: { ...saved.playlists, [id]: baseline },
+        }), { root: true })
+      })
     },
-    async persistSettingsSyncBaseline(entries) {
-      // The applied server entries are its state even when the upload fails.
-      // Without them, the next sync would take them for local edits and
-      // upload items and values other devices changed since.
-      if (!isSameAccount()) return
-      const saved = parseSnapshot(rootState.settings.syncServerSnapshot)
-      const applied = { ...entries }
-      if (migratedPlaybackSpeedsEntry) delete applied.channelPlaybackSpeeds
-      const settings = { ...saved.settings, ...applied }
-      if (JSON.stringify(settings) === JSON.stringify(saved.settings ?? {})) return
-      await dispatch('updateSyncServerSnapshot', JSON.stringify({ ...saved, settings }), { root: true })
+    persistHistorySyncBaseline(changes) {
+      return trackBaselineWrite(async () => {
+        // A disable can cancel requests after they succeeded. Record those
+        // effects, but never carry them into a different account/privacy context.
+        while (isSameAccount()) {
+          const snapshot = rootState.settings.syncServerSnapshot
+          const updated = await runBackgroundJob('updateHistorySnapshot', { snapshot, ...changes })
+          if (!isSameAccount()) return
+          if (snapshot !== rootState.settings.syncServerSnapshot) continue
+          if (updated !== snapshot) await dispatch('updateSyncServerSnapshot', updated, { root: true })
+          return
+        }
+      })
+    },
+    persistSettingsSyncBaseline(entries) {
+      return trackBaselineWrite(async () => {
+        // The applied server entries are its state even when the upload fails.
+        // Without them, the next sync would take them for local edits and
+        // upload items and values other devices changed since.
+        if (!isSameAccount()) return
+        const saved = parseSnapshot(rootState.settings.syncServerSnapshot)
+        const applied = { ...entries }
+        if (migratedPlaybackSpeedsEntry) delete applied.channelPlaybackSpeeds
+        const settings = { ...saved.settings, ...applied }
+        if (JSON.stringify(settings) === JSON.stringify(saved.settings ?? {})) return
+        await dispatch('updateSyncServerSnapshot', JSON.stringify({ ...saved, settings }), { root: true })
+      })
     },
   }
   const stages = [
