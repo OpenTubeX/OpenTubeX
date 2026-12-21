@@ -281,15 +281,34 @@ async function savedSyncServerToken() {
 /**
  * Whether the saved account is still the one of a session that ended, see
  * `disconnectSyncServer`. Call it with the account lock held.
- * @param {{ token: string, deletedAccount?: { url: string, username: string } }} ended
+ * @param {{ token: string, account?: { url: string, username: string }, deleted?: boolean }} ended
  */
-async function isSavedSession({ token, deletedAccount }) {
-  if (await savedSyncServerToken() === token) return true
-  // Every session of a deleted account ended, also one that expired or that
-  // another window signed in with meanwhile.
-  return deletedAccount !== undefined &&
-    (await DBSettingHandlers.findValue('syncServerUrl') ?? '') === deletedAccount.url &&
-    (await DBSettingHandlers.findValue('syncServerUsername') ?? '') === deletedAccount.username
+async function isSavedSession({ token, account, deleted = false }) {
+  const savedToken = await savedSyncServerToken()
+  if (savedToken === token) return true
+  // Another window may have expired the same session meanwhile. Every session
+  // of a deleted account ended, also one another window signed in with.
+  return account !== undefined && (deleted || savedToken === '') &&
+    (await DBSettingHandlers.findValue('syncServerUrl') ?? '') === account.url &&
+    (await DBSettingHandlers.findValue('syncServerUsername') ?? '') === account.username
+}
+
+/**
+ * Saves what a change the server confirmed means for this window's baselines.
+ * The change stands also when the account was replaced or signed out
+ * meanwhile, and then this skips them.
+ * @param {string} token the session that made the change
+ * @param {() => Promise<void>} write
+ * @returns {Promise<boolean>} whether it saved them
+ */
+async function adoptConfirmedChange(token, write) {
+  try {
+    await trackBaselineWrite(token, write)
+    return true
+  } catch (error) {
+    if (error instanceof SyncServerCancelledError) return false
+    throw error
+  }
 }
 
 /**
@@ -2328,7 +2347,8 @@ const actions = {
             throw error
           }
 
-          await trackBaselineWrite(client.token, async () => {
+          // The tab sets are gone from the server, so a revocation can go on.
+          await adoptConfirmedChange(client.token, async () => {
             assertSyncEnabled(rootState, client)
             const snapshot = parseSnapshot(rootState.settings.syncServerSnapshot)
             snapshot.sessionsV2 = nextSessions
@@ -2421,17 +2441,17 @@ const actions = {
             if (error.status === 409 && attempt < ENCRYPTED_SYNC_RETRIES - 1) continue
             throw error
           }
-          assertCurrentAccount(client)
-          collectionCache.put(collection, saved.revision, next)
-          await trackBaselineWrite(client.token, async () => {
+          // The server holds the replacement, which this window shows only
+          // while the account and statistics are still the ones it replaced.
+          const adopted = await adoptConfirmedChange(client.token, async () => {
             assertCurrentAccount(client)
+            collectionCache.put(collection, saved.revision, next)
             const snapshot = parseSnapshot(rootState.settings.syncServerSnapshot)
             await dispatch('updateSyncServerSnapshot', JSON.stringify(writeScopedSnapshot(
               snapshot, { ...readScopedSnapshot(snapshot, scopeKey), watchStats: next }, scopeKey
             )), { root: true })
           })
-          // The profile switched to meanwhile shows its own statistics.
-          if (shownDataScope(rootGetters) === dataScope) commit('setSyncedWatchStats', next)
+          if (adopted) commit('setSyncedWatchStats', next)
           return true
         }
       } finally {
@@ -2461,7 +2481,9 @@ const actions = {
       const save = async (action, value) => {
         if (await dispatch(action, value, { root: true }) === false) throw new Error('Could not save the sync sign-in')
       }
-      // The baselines go before the account they belong to changes.
+      // The baselines go before the account they belong to changes, and
+      // nothing may be resumed once their reset starts.
+      commit('setSyncServerSessionExpired', false)
       await save('updateSyncServerSnapshot', '{}')
       await save('updateSyncServerLastSyncAt', 0)
       await save('updateSyncServerUrl', normalizedUrl)
@@ -2751,9 +2773,9 @@ const actions = {
    * @param {object} context
    * @param {Function} context.commit
    * @param {Function} context.dispatch
-   * @param {{ token: string, deletedAccount?: { url: string, username: string } }} [ended]
-   *   the session that ended, whose account goes only while its token is the
-   *   saved one. A deleted account goes while it is the saved account.
+   * @param {{ token: string, account?: { url: string, username: string }, deleted?: boolean }} [ended]
+   *   the session that ended, whose account goes while its token is saved or
+   *   it expired. A deleted account goes while it is the saved account.
    * @returns {Promise<boolean>} whether it cleared the account
    */
   async disconnectSyncServer({ commit, dispatch }, ended) {
@@ -2768,8 +2790,9 @@ const actions = {
       const cleared = await replaceSyncAccount(async () => {
         // Another window may have signed in, or expired its session, since.
         if (ended && !await isSavedSession(ended)) return false
-        // First, so that a failed save never leaves the cleared baselines with a valid token
-        if (await dispatch('replaceSyncServerToken', '') === false) throw new Error('Could not sign out of sync')
+        // First, so that a failed save never leaves the cleared baselines with
+        // a valid token. A deleted account's token is not valid anymore.
+        if (await dispatch('replaceSyncServerToken', '') === false && !ended?.deleted) throw new Error('Could not sign out of sync')
         await dispatch('updateSyncServerUsername', '', { root: true })
         await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
         await dispatch('updateSyncServerSnapshot', '{}', { root: true })
@@ -2822,7 +2845,7 @@ const actions = {
         await client.deleteAccount(password)
         assertSyncEnabled(rootState, client)
         // Another window signed in since keeps its account.
-        if (!await dispatch('disconnectSyncServer', { token, deletedAccount: { url, username } })) {
+        if (!await dispatch('disconnectSyncServer', { token, account: { url, username }, deleted: true })) {
           commit('setSyncServerStatus', 'idle')
         }
       } finally {
@@ -2874,7 +2897,7 @@ const actions = {
         assertSyncEnabled(rootState, client)
         const { syncServerUrl, syncServerUsername } = rootState.settings
         if (syncServerUrl === url && syncServerUsername === username) {
-          await dispatch('disconnectSyncServer', { token, deletedAccount: { url, username } })
+          await dispatch('disconnectSyncServer', { token, account: { url, username }, deleted: true })
         }
         return
       }

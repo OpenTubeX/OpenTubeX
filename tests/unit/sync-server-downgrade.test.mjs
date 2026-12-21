@@ -2932,7 +2932,7 @@ test('deleting the account signs out only the session that deleted it', async ()
   await f.actions.deleteSyncServerAccount(f.context, 'account-password')
   // Another window's sign-in since stays, see `disconnectSyncServer`.
   assert.deepEqual(JSON.parse(JSON.stringify(f.dispatched.filter(([action]) => action === 'disconnectSyncServer'))), [['disconnectSyncServer', {
-    token: 'saved-token', deletedAccount: { url: 'https://sync.example', username: 'alice' },
+    token: 'saved-token', account: { url: 'https://sync.example', username: 'alice' }, deleted: true,
   }]])
 })
 
@@ -3019,18 +3019,44 @@ for (const savedToken of ['', 'other-window-token']) {
       settingsReader: settings => Object.entries({ ...settings, syncServerToken: savedToken, syncServerUsername: savedUsername })
         .map(([_id, value]) => ({ _id, value })),
     })
-    const deletedAccount = { url: 'https://sync.example', username: 'alice' }
+    const account = { url: 'https://sync.example', username: 'alice' }
     // Another account signed in and expired meanwhile.
     savedUsername = 'carol'
-    assert.equal(await f.actions.disconnectSyncServer(f.context, { token: 'saved-token', deletedAccount }), false)
+    assert.equal(await f.actions.disconnectSyncServer(f.context, { token: 'saved-token', account, deleted: true }), false)
     assert.equal(f.settings.syncServerUsername, 'alice')
 
     savedUsername = 'alice'
-    assert.equal(await f.actions.disconnectSyncServer(f.context, { token: 'saved-token', deletedAccount }), true)
+    assert.equal(await f.actions.disconnectSyncServer(f.context, { token: 'saved-token', account, deleted: true }), true)
     assert.equal(f.settings.syncServerSnapshot, '{}')
     assert.equal(f.settings.syncServerUsername, '')
   })
 }
+
+test('revoking this session disconnects also after another window expired it, but keeps a new sign-in', async () => {
+  let savedToken = 'other-window-token'
+  const f = fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-kept'] }) }, {
+    settingsReader: settings => Object.entries({ ...settings, syncServerToken: savedToken })
+      .map(([_id, value]) => ({ _id, value })),
+  })
+  const ended = { token: 'saved-token', account: { url: 'https://sync.example', username: 'alice' } }
+  assert.equal(await f.actions.disconnectSyncServer(f.context, ended), false)
+  assert.equal(f.settings.syncServerUsername, 'alice')
+
+  savedToken = ''
+  assert.equal(await f.actions.disconnectSyncServer(f.context, ended), true)
+  assert.equal(f.settings.syncServerSnapshot, '{}')
+})
+
+test('deleting the account clears it also when clearing its token could not be saved', async () => {
+  const f = fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-deleted'] }) })
+  const dispatch = f.context.dispatch
+  f.context.dispatch = (action, value, options) => action === 'replaceSyncServerToken' ? Promise.resolve(false) : dispatch(action, value, options)
+  assert.equal(await f.actions.disconnectSyncServer(f.context, {
+    token: 'saved-token', account: { url: 'https://sync.example', username: 'alice' }, deleted: true,
+  }), true)
+  assert.equal(f.settings.syncServerSnapshot, '{}')
+  assert.equal(f.settings.syncServerPrivacyKey, '')
+})
 
 test('deleting the account finishes when another window signed in to another account meanwhile', async () => {
   const f = fixture({}, {

@@ -1264,11 +1264,11 @@ function dismissDataLossWarning() {
   store.dispatch('dismissSyncServerDeletion')
 }
 
-/** @param {string} [endedToken] the token of the session that ended, see `disconnectSyncServer` */
-async function disconnect(endedToken) {
+/** @param {{ token: string, account: { url: string, username: string } }} [ended] the session that ended, see `disconnectSyncServer` */
+async function disconnect(ended) {
   if (busy.value || accountActionBusy.value) return
   localError.value = ''
-  await store.dispatch('disconnectSyncServer', endedToken === undefined ? undefined : { token: endedToken })
+  await store.dispatch('disconnectSyncServer', ended)
 }
 
 function setAutoSync(enabled) {

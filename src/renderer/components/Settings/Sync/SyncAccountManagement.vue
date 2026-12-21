@@ -496,6 +496,8 @@ async function revokeSession() {
   actionBusy.value = true
   promptError.value = ''
   const requestClient = client()
+  // The account whose session this revokes, see `disconnectSyncServer`
+  const account = { url: store.getters.getSyncServerUrl, username: store.getters.getSyncServerUsername }
   try {
     const response = await requestClient.getAccountSessions()
     if (!Array.isArray(response?.sessions)) throw new Error(t('Settings.Sync Settings.Account Management Failed'))
@@ -535,7 +537,7 @@ async function revokeSession() {
       icon: ['fas', 'trash'],
     })
     if (session.current) {
-      emit('current-revoked', requestClient.token)
+      emit('current-revoked', { token: requestClient.token, account })
       return
     }
     await loadSessions()

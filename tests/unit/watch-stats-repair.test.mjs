@@ -11,7 +11,7 @@ const helpers = createWatchStatsHelpers()
 const storeSource = readFileSync(new URL('../../src/renderer/store/modules/sync-server.js', import.meta.url), 'utf8')
 const actionSource = storeSource.slice(storeSource.indexOf('  replaceSyncWatchStatsDevice('), storeSource.indexOf('  async completeSyncServerPairing('))
 
-async function fixture({ sourceChanged = false, localChanged = false, conflict = false, uploadFails = false, nested = false, rootChanged = false, resetChanged = false, snapshotSavedElsewhere = null } = {}) {
+async function fixture({ sourceChanged = false, localChanged = false, conflict = false, uploadFails = false, nested = false, rootChanged = false, resetChanged = false, snapshotSavedElsewhere = null, accountReplaced = false } = {}) {
   const key = Buffer.alloc(32, 1).toString('base64')
   const salt = Buffer.alloc(16, 2).toString('base64')
   const settings = {
@@ -85,6 +85,12 @@ async function fixture({ sourceChanged = false, localChanged = false, conflict =
     SyncServerCancelledError: Error,
     withSyncLock: callback => callback(),
     trackBaselineWrite: (_token, write) => write(),
+    // Another window may have replaced the account by then.
+    adoptConfirmedChange: async (_token, write) => {
+      if (accountReplaced) return false
+      await write()
+      return true
+    },
     readSavedSettingEditTimes: async () => ({}),
     whenSyncServerSnapshotLoaded: async () => {},
     // Another window's last sync reaches this one only through the catch-up.
@@ -145,6 +151,15 @@ test('replacement keeps the baselines another window saved meanwhile', async () 
   const { watchStats, ...rest } = JSON.parse(f.settings.syncServerSnapshot)
   assert.deepEqual(rest, savedElsewhere)
   assert.deepEqual(watchStats, f.remote())
+})
+
+test('a replacement the server saved finishes when another window replaced the account meanwhile', async () => {
+  const f = await fixture({ accountReplaced: true })
+  const shown = f.visible()
+  assert.equal(await f.run('max'), true)
+  assert.equal(f.remote().length, 1)
+  assert.equal(f.visible(), shown)
+  assert.equal(f.settings.syncServerSnapshot, '{}')
 })
 
 test('revision conflicts preserve concurrent changes to other devices', async () => {
