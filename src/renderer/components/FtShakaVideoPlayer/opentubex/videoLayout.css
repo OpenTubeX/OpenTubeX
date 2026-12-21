@@ -350,3 +350,29 @@
     display: none;
   }
 }
+
+/*
+  Amazon's WebView (Fire TV) shows video on a hardware layer at the video
+  element's top-left corner, leaving out object-fit's letterbox offset, so
+  wide videos sat at the top of the screen and narrow ones at its start.
+  Sizing the element to the picture and centering it puts the layer in place.
+*/
+:root.appAmazonWebView .ftVideoPlayer:is(:fullscreen, .fullWindow):not(.shortsPlayer) {
+  container-type: size;
+}
+
+:root.appAmazonWebView .ftVideoPlayer:is(:fullscreen, .fullWindow):not(.shortsPlayer) > .player {
+  --video-available-inline-size: 100cqi;
+
+  position: absolute;
+  inset: 0;
+  inline-size: min(var(--video-available-inline-size), 100cqb * var(--inline-player-aspect-ratio));
+  block-size: min(100cqb, var(--video-available-inline-size) / var(--inline-player-aspect-ratio));
+  margin: auto;
+}
+
+:root.appAmazonWebView .ftVideoPlayer:is(:fullscreen, .fullWindow).fullscreenDockLayoutOpen:not(.shortsPlayer) > .player {
+  --video-available-inline-size: calc(100cqi - var(--side-panel-width));
+
+  inset-inline-end: var(--side-panel-width);
+}
