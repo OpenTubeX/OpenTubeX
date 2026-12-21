@@ -24,44 +24,47 @@
           {{ t('Settings.Download Settings.Automatic Downloads New Only') }}
         </p>
       </div>
-      <div
-        v-if="mediaDownloadsEnabled"
-        class="automaticDownloadRequirements"
-      >
-        <FtSelect
-          v-if="isAndroid"
-          multiple
-          :placeholder="t('Settings.Download Settings.Automatic Download Conditions.Download Automatically Only')"
-          :empty-label="t('Global.None')"
-          :value="conditions"
-          setting-key="ytDlpAutomaticDownloadConditions"
-          :select-names="[
-            t('Settings.Download Settings.Automatic Download Conditions.On Unmetered Networks'),
-            t('Settings.Download Settings.Automatic Download Conditions.While Charging'),
-          ]"
-          :select-values="['unmetered', 'charging']"
-          :option-icons="[['fas', 'wifi'], ['fas', 'battery-charging']]"
-          :icon="['fas', 'clock']"
-          @change="value => store.dispatch('updateYtDlpAutomaticDownloadConditions', value)"
+      <div class="automaticDownloadsControls">
+        <FtInput
+          class="channelSearch"
+          input-type="search"
+          :label="t('Settings.Channel Settings.Search Channels')"
+          :icon="['fas', 'magnifying-glass']"
+          :placeholder="t('Form Inputs.Search Text Hint')"
+          :show-action-button="false"
+          :value="searchQuery"
+          @input="searchQuery = $event"
         />
-        <FtToggleSwitch
-          v-else
-          :label="t('Settings.Download Settings.Automatic Downloads Require Charging')"
-          :compact="true"
-          :default-value="conditions.includes('charging')"
-          setting-key="ytDlpAutomaticDownloadConditions"
-          @change="updateRequireCharging"
-        />
+        <div
+          v-if="mediaDownloadsEnabled"
+          class="automaticDownloadRequirements"
+        >
+          <FtSelect
+            v-if="isAndroid"
+            multiple
+            :placeholder="t('Settings.Download Settings.Automatic Download Conditions.Download Automatically Only')"
+            :empty-label="t('Global.None')"
+            :value="conditions"
+            setting-key="ytDlpAutomaticDownloadConditions"
+            :select-names="[
+              t('Settings.Download Settings.Automatic Download Conditions.On Unmetered Networks'),
+              t('Settings.Download Settings.Automatic Download Conditions.While Charging'),
+            ]"
+            :select-values="['unmetered', 'charging']"
+            :option-icons="[['fas', 'wifi'], ['fas', 'battery-charging']]"
+            :icon="['fas', 'clock']"
+            @change="value => store.dispatch('updateYtDlpAutomaticDownloadConditions', value)"
+          />
+          <FtToggleSwitch
+            v-else
+            :label="t('Settings.Download Settings.Automatic Downloads Require Charging')"
+            :compact="true"
+            :default-value="conditions.includes('charging')"
+            setting-key="ytDlpAutomaticDownloadConditions"
+            @change="updateRequireCharging"
+          />
+        </div>
       </div>
-      <FtInput
-        input-type="search"
-        :label="t('Settings.Channel Settings.Search Channels')"
-        :icon="['fas', 'magnifying-glass']"
-        :placeholder="t('Form Inputs.Search Text Hint')"
-        :show-action-button="false"
-        :value="searchQuery"
-        @input="searchQuery = $event"
-      />
     </div>
     <div
       ref="automaticDownloadsScroller"
@@ -479,10 +482,19 @@ function displayNumber(value) {
   gap: 8px;
 }
 
-.automaticDownloadRequirements {
+.automaticDownloadsControls {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 24px;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.automaticDownloadRequirements {
+  max-inline-size: 100%;
+}
+
+.channelSearch {
+  flex: 1 1 240px;
 }
 
 .automaticDownloadsHeader p {
