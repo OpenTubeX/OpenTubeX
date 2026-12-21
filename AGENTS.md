@@ -8,7 +8,7 @@ Remote names vary between checkouts, so these files name repositories: OpenTubeX
 
 These files hold the rest of the rules. Read every matching file, in full, before you write, change, or review work in its area:
 
-- [`src/AGENTS.md`](src/AGENTS.md) (performance, scrolling, UI controls, icons, Android WebView support): any code or styles under `src/`; native code that renders growing lists or does work that scales with the library; dependency upgrades and build configuration changes that affect the renderer.
+- [`src/AGENTS.md`](src/AGENTS.md) (performance, scrolling, UI controls, icons, Android WebView support): any code or styles under `src/`; native code with gestures, animations, or growing lists, or with work that scales with the library; dependency upgrades and build configuration changes that affect the renderer.
 - [`e2e/AGENTS.md`](e2e/AGENTS.md): running, writing, or investigating E2E tests, including throwaway reproductions, captures, and flaky tests.
 - [`android/AGENTS.md`](android/AGENTS.md): Android-targeted work (native code, Capacitor behavior, mobile-only components that affect Android, bugs seen on Android), Android emulator checks, and the Android instrumentation tests.
 - [`ios/AGENTS.md`](ios/AGENTS.md): iOS-targeted work (native code, Capacitor behavior, iOS-only renderer code, bugs seen on iOS), iOS simulator checks, the iOS tests in `ios/App/AppTests`, and renderer changes those tests may cover.
