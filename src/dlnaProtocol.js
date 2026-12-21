@@ -45,7 +45,8 @@ export function parseDlnaPositionInfo(description) {
   parser.onclosetag = () => { reading = null }
   parser.ontext = text => { if (reading) values[reading] += text }
   parser.oncdata = parser.ontext
-  try { parser.write(description).close() } catch { return null }
+  // sax rejects white space before an XML declaration, which some renderers send.
+  try { parser.write(description.trim()).close() } catch { return null }
   return { position: parseDlnaTime(values.RelTime), duration: parseDlnaTime(values.TrackDuration) }
 }
 
@@ -149,7 +150,7 @@ export function parseDlnaDevice(description, location, address) {
   }
 
   try {
-    parser.write(description).close()
+    parser.write(description.trim()).close()
     if (!isRenderer || !transport || !name) return null
     const base = new URL(baseUrl || location)
     if (base.protocol !== 'http:' || (isNumericHost(base.hostname) && base.hostname !== address)) return null
