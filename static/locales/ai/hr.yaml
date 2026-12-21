@@ -871,6 +871,7 @@ Settings:
     TV Screen Margin: "Margina zaslona"
     Toggle Playback With Tab Icon: Reproduciraj i pauziraj ikonom kartice
     Switch Tabs on Mouse Release: "Mijenjaj kartice pri otpuštanju tipke miša"
+    Switch Tabs With Mouse Wheel: "Mijenjaj kartice kotačićem miša"
     Show New Tab Button Next to Tabs: Prikaži gumb nove kartice pokraj kartica
     Theme and Colors: "Tema i boje"
     Font Size: Veličina fonta
@@ -3189,6 +3190,7 @@ Tooltips:
     TV Screen Margin: "Drži sučelje podalje od rubova zaslona koje mnogi televizori odrezuju. Isključite ako vaš televizor prikazuje cijelu sliku."
     Toggle Playback With Tab Icon: Klik na ikonu kartice s videozapisom koji se reproducira ili je pauziran pauzira ga ili nastavlja bez prebacivanja na tu karticu.
     Switch Tabs on Mouse Release: "Klik na karticu prebacuje na nju kada otpustite tipku miša umjesto kada je pritisnete, pa povlačenje kartice radi premještanja ne prebacuje na nju."
+    Switch Tabs With Mouse Wheel: "Okretanje kotačića miša iznad trake kartica prebacuje na prethodnu ili sljedeću karticu. Držite {modifier} da biste umjesto toga pomicali kartice."
     Only Show Important Notifications: Skriva obavijesti u aplikaciji koje samo potvrđuju radnju ili javljaju stanje, uključujući one koje nude Poništi. Pogreške, upozorenja, podsjetnici koje ste postavili i obavijesti koje traže odluku, poput upita za ažuriranje, i dalje se prikazuju. Napredak pozadinskih radnji, poput osvježavanja pretplata, prikazuje se na globalnoj traci napretka umjesto u obavijesti. Obavijesti sustava nisu obuhvaćene.
     Visible Search Suggestions: "Određuje koliko unosa povijesti pretraživanja i prijedloga traka za pretraživanje prikazuje prije nego što se njezin popis počne pomicati. Popis se nikada ne proteže ispod donjeg ruba prozora."
     Tab Width: Daje svim karticama na vodoravnoj traci kartica jednaku širinu. Automatski prilagođava širinu svake kartice njezinu naslovu.

@@ -869,6 +869,7 @@ Settings:
     TV Screen Margin: "Marginea ecranului"
     Toggle Playback With Tab Icon: Redare și pauză cu pictograma filei
     Switch Tabs on Mouse Release: "Comută filele la eliberarea butonului mouse-ului"
+    Switch Tabs With Mouse Wheel: "Comută filele cu rotița mouse-ului"
     Show New Tab Button Next to Tabs: Afișează butonul de filă nouă lângă file
     Theme and Colors: "Temă și culori"
     Font Size: Dimensiunea fontului
@@ -3160,6 +3161,7 @@ Tooltips:
     TV Screen Margin: "Ține interfața departe de marginile ecranului, pe care multe televizoare le taie. Dezactivează dacă televizorul tău arată toată imaginea."
     Toggle Playback With Tab Icon: Un clic pe pictograma unei file cu un videoclip redat sau pus pe pauză îl pune pe pauză sau îl reia fără a comuta la acea filă.
     Switch Tabs on Mouse Release: "Un clic pe o filă comută la ea când eliberezi butonul mouse-ului, nu când îl apeși, astfel încât tragerea unei file pentru a o muta nu comută la ea."
+    Switch Tabs With Mouse Wheel: "Rotirea rotiței mouse-ului deasupra barei de file comută la fila anterioară sau următoare. Ține apăsat {modifier} pentru a derula filele în schimb."
     Only Show Important Notifications: Ascunde notificările din aplicație care doar confirmă o acțiune sau raportează o stare, inclusiv cele care oferă Anulare. Erorile, avertismentele, mementourile pe care le-ați configurat și notificările care cer o decizie, precum solicitările de actualizare, apar în continuare. Progresul operațiunilor din fundal, precum reîmprospătarea abonamentelor, este afișat în bara de progres globală în loc de o notificare. Notificările sistemului nu sunt afectate.
     Visible Search Suggestions: "Stabilește câte intrări din istoricul căutărilor și sugestii afișează bara de căutare înainte ca lista ei să fie derulată. Lista nu depășește niciodată marginea de jos a ferestrei."
     Tab Width: Atribuie aceeași lățime fiecărei file din bara de file orizontală. Automat dimensionează fiecare filă după titlul ei.

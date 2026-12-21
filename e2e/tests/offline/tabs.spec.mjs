@@ -910,6 +910,43 @@ test.describe('tab bar', () => {
     expect(remainingTabIds).toEqual([tabIds[0], tabIds[2]])
   })
 
+  test('switches tabs with the mouse wheel when enabled', async ({ page }) => {
+    const tabIds = await page.evaluate(async () => {
+      await window.$store.dispatch('updateSwitchTabsWithMouseWheel', true)
+      for (let index = 0; index < 4; index++) {
+        await window.ftElectron.tabs.create({ route: '/history', title: `Wheel tab ${index}`, makeActive: false, lazyLoad: true })
+      }
+      const ids = (await window.ftElectron.tabs.getState()).tabs.map(tab => tab.id)
+      const group = await window.ftElectron.tabs.createGroup({ name: 'Wheel group', color: 'green' })
+      await window.ftElectron.tabs.setGroup(ids.slice(2, 4), group.id)
+      await window.ftElectron.tabs.updateGroup(group.id, { isCollapsed: true })
+      await window.ftElectron.tabs.activate(ids[0])
+      return ids
+    })
+    const activeTabId = () => page.evaluate(() => window.$store.getters.getActiveTabId)
+    await expect.poll(activeTabId).toBe(tabIds[0])
+    await expect(page.getByRole('button', { name: 'Expand Wheel group, 2 tabs', exact: true })).toBeVisible()
+
+    // Notches dispatched together arrive before main reports each switch, so
+    // each must continue from the tab the previous one switched to.
+    const wheel = (...events) => page.locator('.tabsContainer').evaluate((element, events) => {
+      for (const init of events) {
+        element.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, ...init }))
+      }
+    }, events)
+
+    // The collapsed group's tabs are skipped, and the wheel stops at the end.
+    await wheel({ deltaY: 100 }, { deltaY: 100 }, { deltaY: 100 })
+    await expect.poll(activeTabId).toBe(tabIds[4])
+    // Touchpad deltas add up to one notch.
+    await wheel({ deltaY: -20 }, { deltaY: -20 })
+    await expect.poll(activeTabId).toBe(tabIds[1])
+    // Shift+wheel scrolls the tabs instead; had it switched to the first tab,
+    // the next notch would only return to the second.
+    await wheel({ deltaX: -100, shiftKey: true }, { deltaY: 100 })
+    await expect.poll(activeTabId).toBe(tabIds[4])
+  })
+
   test('applies close and reload shortcuts to the selected tabs', async ({ page }) => {
     await page.locator(sel.newTabButton).click()
     await page.locator(sel.newTabButton).click()

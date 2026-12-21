@@ -1457,6 +1457,7 @@ Settings:
     Show Tab Previews: "Show tab previews"
     Toggle Playback With Tab Icon: "Play and pause with the tab icon"
     Switch Tabs on Mouse Release: "Switch tabs when the mouse button is released"
+    Switch Tabs With Mouse Wheel: "Switch tabs with the mouse wheel"
     Show New Tab Button Next to Tabs: "Show new tab button next to tabs"
     Use Custom Title Bar: "Use custom title bar"
     TV Layout: TV layout
@@ -4422,6 +4423,7 @@ Tooltips:
     Tab Width: Gives every tab in the horizontal tab bar the same width. Auto sizes each tab to its title.
     Toggle Playback With Tab Icon: Clicking the icon of a tab with a playing or paused video pauses or resumes it without switching to that tab.
     Switch Tabs on Mouse Release: "Clicking a tab switches to it when you release the mouse button instead of when you press it, so dragging a tab to move it doesn't switch to it."
+    Switch Tabs With Mouse Wheel: "Turning the mouse wheel over the tab bar switches to the previous or next tab. Hold {modifier} to scroll the tabs instead."
     Use Custom Title Bar: Replaces the system title bar with the tab bar, or with the top navigation when tabs are not at the top, to save vertical space. The window controls appear in the corner of that bar.
     TV Layout: Shows large rows of videos that a remote moves through, opens pages from a rail at the side, and plays videos on the whole screen. Android TV and Google TV start with it on.
     TV Screen Margin: "Keeps the interface away from the edges of the screen, which many TVs cut off. Turn it off if your TV shows the whole picture."

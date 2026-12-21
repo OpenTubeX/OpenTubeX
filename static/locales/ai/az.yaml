@@ -891,6 +891,7 @@ Settings:
     TV Screen Margin: "Ekran kənar boşluğu"
     Toggle Playback With Tab Icon: Vərəq ikonu ilə oxut və fasilə ver
     Switch Tabs on Mouse Release: "Vərəqlərə siçan düyməsi buraxılanda keç"
+    Switch Tabs With Mouse Wheel: "Vərəqlər arasında siçan təkəri ilə keç"
     Show New Tab Button Next to Tabs: Yeni vərəq düyməsini vərəqlərin yanında göstər
     Theme and Colors: "Mövzu və rənglər"
     Font Size: Şrift ölçüsü
@@ -3186,6 +3187,7 @@ Tooltips:
     TV Screen Margin: "İnterfeysi bir çox televizorun kəsdiyi ekran kənarlarından uzaq saxlayır. Televizorunuz bütün təsviri göstərirsə, onu söndürün."
     Toggle Playback With Tab Icon: Oxudulan və ya fasilə verilmiş videosu olan vərəqin ikonuna klikləmək, həmin vərəqə keçmədən videonu fasiləyə verir və ya davam etdirir.
     Switch Tabs on Mouse Release: "Vərəqə klikləmək siçan düyməsini basanda deyil, buraxanda ona keçir, beləliklə vərəqi yerini dəyişmək üçün sürükləmək ona keçmir."
+    Switch Tabs With Mouse Wheel: "Vərəq zolağının üzərində siçan təkərini fırlatmaq əvvəlki və ya növbəti vərəqə keçir. Bunun əvəzinə vərəqləri sürüşdürmək üçün {modifier} düyməsini basılı saxlayın."
     Only Show Important Notifications: Yalnız əməliyyatı təsdiqləyən və ya vəziyyət bildirən tətbiqdaxili bildirişləri, o cümlədən Geri al təklif edənləri gizlədir. Xətalar, xəbərdarlıqlar, qurduğunuz xatırlatmalar və yeniləmə təklifləri kimi qərar tələb edən bildirişlər yenə də görünür. Abunəliklərin yenilənməsi kimi arxa fon əməliyyatlarının gedişatı bildiriş əvəzinə ümumi irəliləyiş zolağında göstərilir. Sistem bildirişlərinə təsir etmir.
     Visible Search Suggestions: "Axtarış panelinin siyahısı sürüşdürülməzdən əvvəl neçə axtarış tarixçəsi qeydi və təklif göstərdiyini müəyyən edir. Siyahı heç vaxt pəncərənin aşağı kənarından kənara çıxmır."
     Tab Width: Üfüqi vərəq zolağındakı bütün vərəqlərə eyni en verir. Avtomatik hər vərəqin enini başlığına uyğunlaşdırır.

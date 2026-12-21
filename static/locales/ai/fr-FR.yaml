@@ -842,6 +842,7 @@ Settings:
     TV Screen Margin: "Marge de l'écran"
     Toggle Playback With Tab Icon: Lire et mettre en pause avec l’icône de l’onglet
     Switch Tabs on Mouse Release: "Changer d’onglet au relâchement du bouton de la souris"
+    Switch Tabs With Mouse Wheel: "Changer d’onglet avec la molette de la souris"
     Show New Tab Button Next to Tabs: Afficher le bouton Nouvel onglet à côté des onglets
     Theme and Colors: "Thème et couleurs"
     Font Size: Taille de la police
@@ -3125,6 +3126,7 @@ Tooltips:
     TV Screen Margin: "Éloigne l'interface des bords de l'écran, que de nombreux téléviseurs coupent. Désactivez-la si votre téléviseur affiche l'image entière."
     Toggle Playback With Tab Icon: Cliquer sur l’icône d’un onglet dont la vidéo est en lecture ou en pause la met en pause ou la reprend sans basculer vers cet onglet.
     Switch Tabs on Mouse Release: "Cliquer sur un onglet y bascule lorsque vous relâchez le bouton de la souris plutôt que lorsque vous l’enfoncez, de sorte que faire glisser un onglet pour le déplacer n’y bascule pas."
+    Switch Tabs With Mouse Wheel: "Tourner la molette de la souris au-dessus de la barre d’onglets passe à l’onglet précédent ou suivant. Maintenez {modifier} enfoncée pour faire défiler les onglets à la place."
     Only Show Important Notifications: Masque les notifications de l’application qui se contentent de confirmer une action ou de signaler un état, y compris celles qui proposent Annuler. Les erreurs, les avertissements, les rappels que vous avez configurés et les notifications qui demandent une décision, comme les invitations à mettre à jour, continuent de s’afficher. La progression des opérations en arrière-plan, comme l’actualisation des abonnements, s’affiche dans la barre de progression globale plutôt que dans une notification. Les notifications du système ne sont pas concernées.
     Visible Search Suggestions: "Définit le nombre d’entrées de l’historique de recherche et de suggestions affichées par la barre de recherche avant que sa liste ne défile. La liste ne dépasse jamais le bas de la fenêtre."
     Tab Width: Attribue la même largeur à tous les onglets de la barre horizontale. Automatique adapte la taille de chaque onglet à son titre.

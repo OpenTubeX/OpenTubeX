@@ -590,6 +590,7 @@ Settings:
     TV Screen Margin: "Margines ekranu"
     Toggle Playback With Tab Icon: Odtwarzaj i wstrzymuj ikoną karty
     Switch Tabs on Mouse Release: "Przełączaj karty po zwolnieniu przycisku myszy"
+    Switch Tabs With Mouse Wheel: "Przełączaj karty kółkiem myszy"
     Show New Tab Button Next to Tabs: Pokaż przycisk nowej karty obok kart
     Theme and Colors: "Motyw i kolory"
     Font Size: Rozmiar czcionki
@@ -2337,6 +2338,7 @@ Tooltips:
     TV Screen Margin: "Trzyma interfejs z dala od krawędzi ekranu, które wiele telewizorów obcina. Wyłącz, jeśli Twój telewizor pokazuje cały obraz."
     Toggle Playback With Tab Icon: Kliknięcie ikony karty z odtwarzanym lub wstrzymanym filmem wstrzymuje go lub wznawia bez przełączania na tę kartę.
     Switch Tabs on Mouse Release: "Kliknięcie karty przełącza na nią po zwolnieniu przycisku myszy, a nie po jego naciśnięciu, więc przeciąganie karty w celu jej przeniesienia nie przełącza na nią."
+    Switch Tabs With Mouse Wheel: "Obracanie kółka myszy nad paskiem kart przełącza na poprzednią lub następną kartę. Przytrzymaj {modifier}, aby zamiast tego przewijać karty."
     Only Show Important Notifications: Ukrywa powiadomienia w aplikacji, które jedynie potwierdzają działanie lub informują o stanie, w tym te oferujące Cofnij. Błędy, ostrzeżenia, ustawione przez Ciebie przypomnienia oraz powiadomienia wymagające decyzji, takie jak monity o aktualizację, nadal się wyświetlają. Postęp operacji w tle, takich jak odświeżanie subskrypcji, jest pokazywany na globalnym pasku postępu zamiast w powiadomieniu. Nie dotyczy to powiadomień systemowych.
     Visible Search Suggestions: "Określa, ile wpisów historii wyszukiwania i sugestii pokazuje pasek wyszukiwania, zanim jego lista zacznie się przewijać. Lista nigdy nie wychodzi poza dolną krawędź okna."
     Tab Width: Nadaje wszystkim kartom na poziomym pasku jednakową szerokość. Automatycznie dopasowuje szerokość każdej karty do jej tytułu.

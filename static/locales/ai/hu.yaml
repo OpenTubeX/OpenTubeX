@@ -869,6 +869,7 @@ Settings:
     TV Screen Margin: "Képernyőmargó"
     Toggle Playback With Tab Icon: Lejátszás és szüneteltetés a lap ikonjával
     Switch Tabs on Mouse Release: "Lapváltás az egérgomb felengedésekor"
+    Switch Tabs With Mouse Wheel: "Lapváltás az egér görgőjével"
     Show New Tab Button Next to Tabs: Új lap gomb megjelenítése a lapok mellett
     Theme and Colors: "Téma és színek"
     Font Size: Betűméret
@@ -3155,6 +3156,7 @@ Tooltips:
     TV Screen Margin: "Távol tartja a felületet a képernyő szélétől, amelyet sok tévé levág. Kapcsold ki, ha a tévéd a teljes képet mutatja."
     Toggle Playback With Tab Icon: Egy lejátszott vagy szüneteltetett videót tartalmazó lap ikonjára kattintva a videó szünetel vagy folytatódik anélkül, hogy arra a lapra váltana.
     Switch Tabs on Mouse Release: "Egy lapra kattintva akkor vált rá, amikor felengedi az egérgombot, nem pedig amikor lenyomja, így a lap áthelyezéshez való húzása nem vált rá."
+    Switch Tabs With Mouse Wheel: "Az egér görgőjének forgatása a lapsáv fölött az előző vagy a következő lapra vált. Tartsa lenyomva a(z) {modifier} billentyűt a lapok görgetéséhez."
     Only Show Important Notifications: Elrejti azokat az alkalmazáson belüli értesítéseket, amelyek csak egy műveletet erősítenek meg vagy állapotot jeleznek, beleértve a Visszavonás lehetőséget kínálókat is. A hibák, figyelmeztetések, az Ön által beállított emlékeztetők és a döntést kérő értesítések, például a frissítési felkérések, továbbra is megjelennek. A háttérfolyamatok, például a feliratkozások frissítésének állapota értesítés helyett a globális folyamatjelző sávon jelenik meg. A rendszerértesítéseket nem érinti.
     Visible Search Suggestions: "Megadja, hány keresési előzményt és javaslatot jelenít meg a keresősáv, mielőtt a listáját görgetni kellene. A lista soha nem nyúlik túl az ablak alsó szélén."
     Tab Width: Minden lap azonos szélességű lesz a vízszintes lapsávon. Az Automatikus beállítás minden lapot a címéhez igazít.

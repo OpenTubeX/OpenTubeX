@@ -140,6 +140,13 @@
           :icon="['fas', 'arrow-pointer']"
           :disabled="!store.getters.getTabsEnabled"
         />
+        <FtSettingSwitchRow
+          setting="switchTabsWithMouseWheel"
+          :title="t('Settings.Theme Settings.Switch Tabs With Mouse Wheel')"
+          :description="tabsOffHint || t('Tooltips.Theme Settings.Switch Tabs With Mouse Wheel', { modifier: getLocalizedShortcut('shift') })"
+          :icon="['fas', 'computer-mouse']"
+          :disabled="!store.getters.getTabsEnabled"
+        />
         <FtSettingsRow
           :title="t('Settings.Theme Settings.Tab Loading Indicator.Tab Loading Indicator')"
           :description="tabsOffHint"

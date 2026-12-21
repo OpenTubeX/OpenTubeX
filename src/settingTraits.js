@@ -327,6 +327,7 @@ export const SETTING_TRAITS = Object.freeze({
   videoPlaybackRateMouseScroll: { deviceLocal: true },
   videoSkipMouseScroll: { deviceLocal: true },
   switchTabsOnMouseRelease: { deviceLocal: true },
+  switchTabsWithMouseWheel: { deviceLocal: true },
   enterFullscreenOnDisplayRotate: { deviceLocal: true },
   fullscreenActions: { deviceLocal: true },
   alwaysShowScrollbars: { deviceLocal: true },
