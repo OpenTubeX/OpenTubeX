@@ -359,6 +359,19 @@ async function writeVideoCache({ commit, state, rootGetters }, { channelId, vide
   }
 }
 
+/**
+ * A Videos, Shorts or Live feed as the datastore stored it. Other windows
+ * receive the entries it stored, and the window that wrote them keeps the
+ * same older uploads. The raw entries keep proxies out of the new list.
+ * @param {{ videos: object[] | null, timestamp?: Date } | undefined} existingObject
+ * @param {object[]} entries
+ * @param {boolean} stored whether `entries` are the stored ones
+ */
+function feedUploadsAsStored(existingObject, entries, stored) {
+  const seen = preserveSubscriptionSeenEntries(entries, existingObject?.videos)
+  return stored ? seen : keepOlderSubscriptionUploads(seen, toRaw(existingObject?.videos), existingObject?.timestamp)
+}
+
 let fullSubscriptionCacheLoadPromise = null
 let snapshotSaveTimer = null
 let snapshotSaveIdleId = null
@@ -1025,25 +1038,23 @@ const mutations = {
     }
   },
 
-  updateVideoCacheByChannel(state, { channelId, entries, timestamp = new Date(), collaborationsCheckedAt }) {
+  updateVideoCacheByChannel(state, { channelId, entries, timestamp = new Date(), collaborationsCheckedAt, stored = false }) {
     const existingObject = state.videoCache[channelId]
     if (toDate(existingObject?.timestamp).getTime() > toDate(timestamp).getTime()) return
     const newObject = existingObject ?? { videos: null }
     if (entries != null) {
-      // As the datastore stored them. The raw entries keep proxies out of the new list.
-      newObject.videos = keepOlderSubscriptionUploads(preserveSubscriptionSeenEntries(entries, existingObject?.videos), toRaw(existingObject?.videos))
+      newObject.videos = feedUploadsAsStored(existingObject, entries, stored)
     }
     newObject.timestamp = toDate(timestamp)
     if (collaborationsCheckedAt !== undefined) newObject.collaborationsCheckedAt = collaborationsCheckedAt
     state.videoCache[channelId] = newObject
   },
-  updateShortsCacheByChannel(state, { channelId, entries, timestamp = new Date() }) {
+  updateShortsCacheByChannel(state, { channelId, entries, timestamp = new Date(), stored = false }) {
     const existingObject = state.shortsCache[channelId]
     if (toDate(existingObject?.timestamp).getTime() > toDate(timestamp).getTime()) return
     const newObject = existingObject ?? { videos: null }
     if (entries != null) {
-      // As the datastore stored them. The raw entries keep proxies out of the new list.
-      newObject.videos = keepOlderSubscriptionUploads(preserveSubscriptionSeenEntries(entries, existingObject?.videos), toRaw(existingObject?.videos))
+      newObject.videos = feedUploadsAsStored(existingObject, entries, stored)
     }
     newObject.timestamp = toDate(timestamp)
     state.shortsCache[channelId] = newObject
@@ -1090,13 +1101,12 @@ const mutations = {
       }
     }
   },
-  updateLiveCacheByChannel(state, { channelId, entries, timestamp = new Date() }) {
+  updateLiveCacheByChannel(state, { channelId, entries, timestamp = new Date(), stored = false }) {
     const existingObject = state.liveCache[channelId]
     if (toDate(existingObject?.timestamp).getTime() > toDate(timestamp).getTime()) return
     const newObject = existingObject ?? { videos: null }
     if (entries != null) {
-      // As the datastore stored them. The raw entries keep proxies out of the new list.
-      newObject.videos = keepOlderSubscriptionUploads(preserveSubscriptionSeenEntries(entries, existingObject?.videos), toRaw(existingObject?.videos))
+      newObject.videos = feedUploadsAsStored(existingObject, entries, stored)
     }
     newObject.timestamp = toDate(timestamp)
     state.liveCache[channelId] = newObject

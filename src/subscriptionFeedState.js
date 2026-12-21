@@ -161,12 +161,17 @@ function isCachedUpload(entry) {
  * doesn't. A write without uploads, from a channel that has none, keeps none.
  * Collaborations follow their own check and are not kept here, see
  * {@link keepStoredSubscriptionCollaborations}; they stay after the uploads.
+ *
+ * A kept upload records in `lastListedAt` when a write last listed it, the
+ * time of the stored feed when it is first kept, so removal tracking doesn't
+ * take it as seen by the writes that only kept it.
  * @template {Record<string, any>} T
  * @param {T[]} entries newest first
  * @param {T[] | null | undefined} storedEntries newest first
+ * @param {unknown} storedAt the time of the stored feed
  * @returns {T[]} `entries` itself when nothing is kept
  */
-export function keepOlderSubscriptionUploads(entries, storedEntries) {
+export function keepOlderSubscriptionUploads(entries, storedEntries, storedAt) {
   if (!Array.isArray(entries) || !Array.isArray(storedEntries) || storedEntries.length === 0) return entries
   const uploads = entries.filter(isCachedUpload)
   if (uploads.length === 0 || uploads.length >= MAX_CACHED_FEED_UPLOADS) return entries
@@ -177,6 +182,12 @@ export function keepOlderSubscriptionUploads(entries, storedEntries) {
       entry.liveNow !== true && entry.isLive !== true)
     .slice(0, MAX_CACHED_FEED_UPLOADS - uploads.length)
   if (kept.length === 0) return entries
+  const listedAt = storedAt == null ? NaN : new Date(/** @type {any} */ (storedAt)).getTime()
+  if (Number.isFinite(listedAt)) {
+    for (let index = 0; index < kept.length; index++) {
+      if (kept[index].lastListedAt === undefined) kept[index] = { ...kept[index], lastListedAt: listedAt }
+    }
+  }
   return uploads.length === entries.length
     ? entries.concat(kept)
     : uploads.concat(kept, entries.filter(entry => !isCachedUpload(entry)))

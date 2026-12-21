@@ -169,9 +169,10 @@ test('a removal is announced once a second check confirms it, and a returning vi
   })
   const call = (channel, ...args) => handlers.get(channel)(null, ...args)
 
-  const removed = video('b', { title: 'Removed', author: 'Channel' })
+  // The previous write only kept it, so it was last seen when a write last listed it
+  const removed = video('b', { title: 'Removed', author: 'Channel', lastListedAt: 500 })
   const replace = entries => observeSubscriptionFeedReplacements([{
-    channelId: 'UCchannel', field: 'videos', previous: [video('a'), removed, video('c')], previousTimestamp: 0, entries
+    channelId: 'UCchannel', field: 'videos', previous: [video('a'), removed, video('c')], previousTimestamp: 400, entries
   }])
   await replace([video('a'), video('c')])
   const claim = async () => {
@@ -210,7 +211,7 @@ test('a removal is announced once a second check confirms it, and a returning vi
   // System notifications open the page, as the video may be gone
   assert.deepEqual(shown.map(({ title, body, url }) => [title, body, url]),
     [['Removed Videos.Notifications.Deleted Channel', 'Removed', `app://bundle/index.html#/removed-videos?video=${removed.videoId}`]])
-  assert.deepEqual((await call(IpcChannels.REMOVED_VIDEOS_LIST)).map(({ videoId, status }) => [videoId, status]), [[removed.videoId, 'deleted']])
+  assert.deepEqual((await call(IpcChannels.REMOVED_VIDEOS_LIST)).map(({ videoId, status, lastSeenAt }) => [videoId, status, lastSeenAt]), [[removed.videoId, 'deleted', 500]])
 
   // The video is public again
   await observeSubscriptionFeedReplacements([{ channelId: 'UCchannel', field: 'videos', previous: [video('a'), video('c')], previousTimestamp: 0, entries: [video('a'), removed, video('c')] }])

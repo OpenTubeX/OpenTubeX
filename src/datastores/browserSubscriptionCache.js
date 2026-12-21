@@ -376,7 +376,7 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
       // Without a check time, the write keeps the stored collaborations
       if (field === 'videos' && collaborationsCheckedAt === undefined) snapshot = keepStoredSubscriptionCollaborations(snapshot, record.videos)
       const entries = preserveSubscriptionSeenEntries(snapshot, record[field], field === 'communityPosts' ? 'postId' : 'videoId')
-      record[field] = OLDER_UPLOADS_FEED_FIELDS.has(field) ? keepOlderSubscriptionUploads(entries, record[field]) : entries
+      record[field] = OLDER_UPLOADS_FEED_FIELDS.has(field) ? keepOlderSubscriptionUploads(entries, record[field], record[timestampField]) : entries
       record[timestampField] = date
       if (collaborationsCheckedAt !== undefined) record.collaborationsCheckedAt = collaborationsCheckedAt
       return true

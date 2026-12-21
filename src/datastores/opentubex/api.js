@@ -325,12 +325,16 @@ export const subscriptionCache = defineDatastoreApi('subscriptionCache', {
       const applied = await store.updateFeeds(updates, replacement => replacements.push(replacement))
       recordSubscriptionFeedTitles(updates.filter((_, index) => applied[index]))
       observeSubscriptionFeedReplacements(replacements)
-      return applied
+      return { applied, replacements }
     },
-    broadcast: ([updates], applied) => {
+    // The other windows store the entries as the datastore did, which keeps
+    // older uploads they may not have, see `keepOlderSubscriptionUploads`.
+    broadcast: ([updates], { applied, replacements }) => {
       const saved = updates.filter((_, index) => applied[index])
+        .map((update, index) => ({ ...update, entries: replacements[index].stored, stored: true }))
       return saved.length > 0 ? { event: 'updateFeeds', data: saved } : null
     },
+    reply: ({ applied }) => applied,
   },
 }, {
   markEntriesAsSeen: (commit, data) => commit('markSubscriptionEntriesAsSeenInCache', [data]),

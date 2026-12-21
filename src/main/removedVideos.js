@@ -297,7 +297,8 @@ export async function observeSubscriptionFeedReplacements(replacements) {
       for (const entry of findMissingFeedEntries(previous, entries)) {
         // A video can move to another feed of the channel, such as a stream that ended.
         if (listed.has(entry.videoId) || candidates.has(entry.videoId)) continue
-        const lastSeenAt = new Date(previousTimestamp).getTime()
+        // An upload the previous write only kept was last listed before it.
+        const lastSeenAt = typeof entry.lastListedAt === 'number' ? entry.lastListedAt : new Date(previousTimestamp).getTime()
         candidates.set(entry.videoId, pendingRecord({
           videoId: entry.videoId,
           channelId,

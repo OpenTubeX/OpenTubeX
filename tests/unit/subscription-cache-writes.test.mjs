@@ -750,16 +750,24 @@ for (const [name, partialCache] of [
 test('a feed refresh keeps the cached uploads older than the ones it returns, as the store and other windows do', async () => {
   const db = { subscriptionCache: memoryDatastore('subscription-cache') }
   const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
-  const context = vm.createContext({ console, toRaw, ...feedState })
-  vm.runInContext(moduleSource, context)
-  const { mutations, state } = context.cacheModule
+  const windowStore = () => {
+    const context = vm.createContext({ console, toRaw, ...feedState })
+    vm.runInContext(moduleSource, context)
+    return context.cacheModule
+  }
+  const writer = windowStore()
+  const other = windowStore()
   const write = async (field, mutation, cacheKey, entries, timestamp, extra = {}) => {
     const update = { channelId: 'channel', field, entries, timestamp: new Date(timestamp), ...extra }
-    await Cache.updateFeeds([update])
-    // Other windows apply the update that the datastore broadcasts
-    mutations[mutation](state, update)
+    const replacements = []
+    await Cache.updateFeeds([update], replacement => replacements.push(replacement))
+    // The window that wrote the feed keeps the same older uploads, and the
+    // others store the entries that the datastore broadcasts
+    writer.mutations[mutation](writer.state, update)
+    other.mutations[mutation](other.state, { ...update, entries: replacements[0].stored, stored: true })
     const stored = (await db.subscriptionCache.findOneAsync({ _id: 'channel' }))[field]
-    assert.deepEqual(state[cacheKey].channel.videos, stored, 'the store keeps what the datastore stored')
+    assert.deepEqual(writer.state[cacheKey].channel.videos, stored, 'the window that wrote the feed keeps what the datastore stored')
+    assert.deepEqual(other.state[cacheKey].channel.videos, stored, 'other windows keep what the datastore stored')
     return stored
   }
   const video = (videoId, extra = {}) => ({ videoId, title: `${videoId} title`, isNewInSubscriptionFeed: false, ...extra })
@@ -787,6 +795,14 @@ test('a feed refresh keeps the cached uploads older than the ones it returns, as
   assert.equal(stored[1].title, 'Renamed', 'a returned upload replaces its cached details')
   assert.equal(stored[1].viewCount, 50)
   assert.equal(stored[3].isNewInSubscriptionFeed, true, 'a kept upload keeps its state')
+  assert.deepEqual(stored.map(entry => entry.lastListedAt), [undefined, undefined, undefined, 1000, 1000, undefined],
+    'kept uploads record when a refresh last listed them')
+
+  // A window that missed a write still ends up with what the datastore stored
+  other.state.videoCache.channel.videos.push(video('missed'))
+  const shorter = await write('videos', 'updateVideoCacheByChannel', 'videoCache', [video('newest')], 2500, { collaborationsCheckedAt: 2500 })
+  assert.deepEqual(shorter.map(entry => [entry.videoId, entry.lastListedAt]),
+    [['newest', undefined], ['newer', 2000], ['middle', 2000], ['kept', 1000], ['older', 1000]])
 
   // A refresh that no longer reaches back to the cached uploads keeps them all, up to the cap
   const many = Array.from({ length: feedState.MAX_CACHED_FEED_UPLOADS }, (_, index) => video(`short-${index}`))
@@ -805,6 +821,6 @@ test('a feed refresh keeps the cached uploads older than the ones it returns, as
 
   // A removed channel's uploads don't come back with its next write
   await Cache.deleteMultipleChannels(['channel'])
-  mutations.clearCachesForManyChannels(state, ['channel'])
+  for (const { mutations, state } of [writer, other]) mutations.clearCachesForManyChannels(state, ['channel'])
   assert.deepEqual((await write('videos', 'updateVideoCacheByChannel', 'videoCache', [video('newest')], 7000)).map(entry => entry.videoId), ['newest'])
 })
