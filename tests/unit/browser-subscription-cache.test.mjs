@@ -196,7 +196,9 @@ test('startupSnapshot stays valid across incremental writes, deletions, and comp
     const other = createBrowserSubscriptionCache(async () => [])
     const readBeforeOther = await cache.find()
     await new Promise(resolve => setTimeout(resolve, 2))
-    await other.updateVideosByChannelId('ch1', [video('v7', 700, true), video('v5', 500, true)], new Date(700))
+    const written = await other.updateVideosByChannelId('ch1', [video('v7', 700, true), video('v5', 500, true)], new Date(700))
+    // The instance that wrote the feed gets the entries stored, including those another one wrote
+    assert.deepEqual(written.map(v => v.videoId), ['v7', 'v5', 'v3', 'v1'])
     await cache.saveStartupSnapshot(readBeforeOther, { readFrom: readBeforeOther })
     const withOther = Object.fromEntries((await cache.findStartupSnapshot()).map(r => [r._id, r]))
     assert.deepEqual(withOther.ch1.videos.map(v => v.videoId), ['v7', 'v5', 'v3', 'v1'])

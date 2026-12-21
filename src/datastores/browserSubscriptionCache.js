@@ -379,7 +379,8 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
       record[field] = OLDER_UPLOADS_FEED_FIELDS.has(field) ? keepOlderSubscriptionUploads(entries, record[field], record[timestampField]) : entries
       record[timestampField] = date
       if (collaborationsCheckedAt !== undefined) record.collaborationsCheckedAt = collaborationsCheckedAt
-      return true
+      // Tabs share no state, so the tab that wrote the feed takes these over
+      return record[field]
     })
   }
 

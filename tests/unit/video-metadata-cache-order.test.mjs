@@ -331,12 +331,14 @@ test('does not contact YouTube for feed titles when only Invidious may be used',
 
   await recordSubscriptionFeedTitles([{
     field: 'videos',
-    entries: [{ videoId: 'video000008', title: 'Invidious title' }],
+    // A collaboration check writes the whole cached feed, with the uploads it only kept
+    entries: [{ videoId: 'video000008', title: 'Invidious title' }, { videoId: 'video000016', title: 'Kept title', lastListedAt: 500 }],
     timestamp: 1000
   }])
   assert.equal(oembedRequests.length, requests)
   assert.deepEqual(documents.find(doc => doc._id === 'feed-titles:video000008')?.titles.map(({ title }) => title),
     ['Invidious title'], 'the feed title is kept as it is')
+  assert.equal(documents.find(doc => doc._id === 'feed-titles:video000016')?.observedAt, 500, 'a kept upload was seen when last listed')
 })
 
 test('feed cards date original titles from when their lookup started', async () => {

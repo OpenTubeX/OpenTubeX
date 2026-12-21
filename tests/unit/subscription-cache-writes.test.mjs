@@ -823,4 +823,20 @@ test('a feed refresh keeps the cached uploads older than the ones it returns, as
   await Cache.deleteMultipleChannels(['channel'])
   for (const { mutations, state } of [writer, other]) mutations.clearCachesForManyChannels(state, ['channel'])
   assert.deepEqual((await write('videos', 'updateVideoCacheByChannel', 'videoCache', [video('newest')], 7000)).map(entry => entry.videoId), ['newest'])
+
+  // Browser tabs share no state, so the tab that wrote a feed takes over what
+  // the browser cache stored, which another tab can have changed
+  const tabStored = [video('tab-short'), video('kept-by-other-tab', { lastListedAt: 1000 })]
+  const tab = vm.createContext({
+    console, toRaw, ...feedState, saveIndexedFeedEntries() {}, DBSubscriptionCacheHandlers: { updateShortsByChannelId: async () => tabStored },
+  })
+  vm.runInContext(moduleSource, tab)
+  tab.cacheModule.state.shortsCache.channel = { videos: [video('tab-short'), video('dropped-by-other-tab')], timestamp: new Date(1000) }
+  await tab.cacheModule.actions.updateSubscriptionShortsCacheByChannel({
+    state: tab.cacheModule.state,
+    rootGetters: {},
+    commit: (type, payload) => tab.cacheModule.mutations[type](tab.cacheModule.state, payload),
+    dispatch: async () => {},
+  }, { channelId: 'channel', videos: [video('tab-short')], timestamp: new Date(2000) })
+  assert.deepEqual(structuredClone(tab.cacheModule.state.shortsCache.channel.videos), tabStored)
 })

@@ -349,14 +349,28 @@ async function writeVideoCache({ commit, state, rootGetters }, { channelId, vide
   if (!include) collaborationsCheckedAt = null
 
   try {
-    if (await DBSubscriptionCacheHandlers.updateVideosByChannelId(channelId, videos, timestamp, collaborationsCheckedAt) === false) return false
+    const written = await DBSubscriptionCacheHandlers.updateVideosByChannelId(channelId, videos, timestamp, collaborationsCheckedAt)
+    if (written === false) return false
     if (save) saveIndexedFeedEntries(channelId, 'videos', videos)
     // Including those another window stored meanwhile, as the datastore did
-    if (collaborationsCheckedAt === undefined) videos = keepStoredSubscriptionCollaborations(videos, state.videoCache[channelId]?.videos)
-    commit('updateVideoCacheByChannel', { channelId, entries: videos, timestamp, collaborationsCheckedAt })
+    if (!Array.isArray(written) && collaborationsCheckedAt === undefined) {
+      videos = keepStoredSubscriptionCollaborations(videos, state.videoCache[channelId]?.videos)
+    }
+    commit('updateVideoCacheByChannel', { channelId, ...writtenFeed(videos, written), timestamp, collaborationsCheckedAt })
   } catch (errMessage) {
     console.error(errMessage)
   }
+}
+
+/**
+ * The entries a feed write commits. The browser cache returns the ones it
+ * stored, which another tab can have changed, while Electron's datastore
+ * answers only whether it stored them, as its windows receive every write.
+ * @param {object[]} entries the written entries
+ * @param {unknown} written the datastore's answer
+ */
+function writtenFeed(entries, written) {
+  return Array.isArray(written) ? { entries: written, stored: true } : { entries }
 }
 
 /**
@@ -702,9 +716,10 @@ const actions = {
     videos = toCachedFeedEntries(videos)
     const save = rootGetters.getSaveChannelData
     try {
-      if (await DBSubscriptionCacheHandlers.updateShortsByChannelId(channelId, videos, timestamp) === false) return false
+      const written = await DBSubscriptionCacheHandlers.updateShortsByChannelId(channelId, videos, timestamp)
+      if (written === false) return false
       if (save) saveIndexedFeedEntries(channelId, 'shorts', videos)
-      commit('updateShortsCacheByChannel', { channelId, entries: videos, timestamp })
+      commit('updateShortsCacheByChannel', { channelId, ...writtenFeed(videos, written), timestamp })
       scheduleStartupSnapshotSave(state)
     } catch (errMessage) {
       console.error(errMessage)
@@ -735,9 +750,10 @@ const actions = {
     const save = indexed && rootGetters.getSaveChannelData
 
     try {
-      if (await DBSubscriptionCacheHandlers.updateLiveStreamsByChannelId(channelId, videos, timestamp) === false) return false
+      const written = await DBSubscriptionCacheHandlers.updateLiveStreamsByChannelId(channelId, videos, timestamp)
+      if (written === false) return false
       if (save) saveIndexedFeedEntries(channelId, 'live', videos)
-      commit('updateLiveCacheByChannel', { channelId, entries: videos, timestamp })
+      commit('updateLiveCacheByChannel', { channelId, ...writtenFeed(videos, written), timestamp })
       scheduleStartupSnapshotSave(state)
     } catch (errMessage) {
       console.error(errMessage)

@@ -120,12 +120,16 @@ async function getTrackedChannelIds() {
 
 /**
  * The videos that the stored feeds of the channels list, which are available.
+ * Older uploads that the feeds only kept are left out, as the latest refresh
+ * did not list them, see `keepOlderSubscriptionUploads`.
  * @param {Iterable<string>} channelIds
  */
 async function getListedVideoIds(channelIds) {
   const docs = await subscriptionCache.findAsync(createIdQuery('_id', [...channelIds]))
   return new Set(docs.flatMap(doc => [...REMOVED_VIDEO_FEEDS].flatMap(field => (
-    Array.isArray(doc[field]) ? doc[field].map(entry => entry?.videoId).filter(id => typeof id === 'string') : []
+    Array.isArray(doc[field])
+      ? doc[field].filter(entry => entry?.lastListedAt === undefined).map(entry => entry?.videoId).filter(id => typeof id === 'string')
+      : []
   ))))
 }
 

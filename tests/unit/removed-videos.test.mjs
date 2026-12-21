@@ -170,7 +170,7 @@ test('a removal is announced once a second check confirms it, and a returning vi
   const call = (channel, ...args) => handlers.get(channel)(null, ...args)
 
   // The previous write only kept it, so it was last seen when a write last listed it
-  const removed = video('b', { title: 'Removed', author: 'Channel', lastListedAt: 500 })
+  const removed = video('b', { title: 'Removed', author: 'Channel', lastListedAt: 300 })
   const replace = entries => observeSubscriptionFeedReplacements([{
     channelId: 'UCchannel', field: 'videos', previous: [video('a'), removed, video('c')], previousTimestamp: 400, entries
   }])
@@ -211,7 +211,7 @@ test('a removal is announced once a second check confirms it, and a returning vi
   // System notifications open the page, as the video may be gone
   assert.deepEqual(shown.map(({ title, body, url }) => [title, body, url]),
     [['Removed Videos.Notifications.Deleted Channel', 'Removed', `app://bundle/index.html#/removed-videos?video=${removed.videoId}`]])
-  assert.deepEqual((await call(IpcChannels.REMOVED_VIDEOS_LIST)).map(({ videoId, status, lastSeenAt }) => [videoId, status, lastSeenAt]), [[removed.videoId, 'deleted', 500]])
+  assert.deepEqual((await call(IpcChannels.REMOVED_VIDEOS_LIST)).map(({ videoId, status, lastSeenAt }) => [videoId, status, lastSeenAt]), [[removed.videoId, 'deleted', 300]])
 
   // The video is public again
   await observeSubscriptionFeedReplacements([{ channelId: 'UCchannel', field: 'videos', previous: [video('a'), video('c')], previousTimestamp: 0, entries: [video('a'), removed, video('c')] }])
@@ -233,7 +233,8 @@ test('scheduled scans check the older videos and view counts of tracked channels
     { _id: 'separate', separate: true, subscriptions: [{ id: 'UCown' }] },
     { _id: 'group', subscriptions: [{ id: 'UCoff' }] }
   ])
-  await subscriptionCache.insertAsync({ _id: 'UCtracked', videos: [video('l')] })
+  // The feed only kept p after a refresh no longer listed it
+  await subscriptionCache.insertAsync({ _id: 'UCtracked', videos: [video('l'), video('p', { lastListedAt: 200 })] })
   const known = (letter, channelId, observedAt) => ({
     _id: `feed-titles:${letter.repeat(11)}`, type: 'feed-titles', titles: [{ title: `Video ${letter}`, observedAt }], observedAt, channelId, channelName: channelId, feed: 'videos'
   })
