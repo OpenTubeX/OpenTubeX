@@ -3261,6 +3261,43 @@ for (const replacedElsewhere of [false, true]) {
   })
 }
 
+test('starting finishes a disconnect that stopped after signing out', async () => {
+  const f = fixture({ syncServerToken: '', syncServerUsername: '', syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-left'] }) })
+  const dispatch = f.context.dispatch
+  f.context.dispatch = (action, value, options) => action === 'disconnectSyncServer'
+    ? f.actions.disconnectSyncServer(f.context, value)
+    : dispatch(action, value, options)
+  await f.actions.initializeSyncServer(f.context)
+  assert.equal(f.settings.syncServerPrivacyKey, '')
+  assert.equal(f.settings.syncServerPrivacyMode, 'unknown')
+  assert.equal(f.settings.syncServerSnapshot, '{}')
+  assert.equal(f.requests.length, 0)
+})
+
+test('starting keeps an account another window signed in to before it could finish a disconnect', async () => {
+  const f = fixture({ syncServerToken: '', syncServerUsername: '' }, {
+    // Saved by the other window, which this one has not heard of yet
+    settingsReader: settings => Object.entries({ ...settings, syncServerToken: 'other-token', syncServerUsername: 'bob' })
+      .map(([_id, value]) => ({ _id, value })),
+  })
+  const key = f.settings.syncServerPrivacyKey
+  const dispatch = f.context.dispatch
+  f.context.dispatch = (action, value, options) => action === 'disconnectSyncServer'
+    ? f.actions.disconnectSyncServer(f.context, value)
+    : dispatch(action, value, options)
+  await f.actions.initializeSyncServer(f.context)
+  assert.equal(f.settings.syncServerPrivacyKey, key)
+  assert.equal(f.settings.syncServerPrivacyMode, 'enhanced')
+})
+
+test('starting keeps an expired session to sign in again', async () => {
+  const f = fixture({ syncServerToken: '', syncServerExpiredSession: JSON.stringify(['https://sync.example', 'alice']) })
+  const key = f.settings.syncServerPrivacyKey
+  await f.actions.initializeSyncServer(f.context)
+  assert.equal(f.settings.syncServerPrivacyKey, key)
+  assert.equal(f.settings.syncServerUsername, 'alice')
+})
+
 test('a disconnect whose sign-out could not be saved keeps the baselines of the signed-in account', async () => {
   const snapshot = JSON.stringify({ subscriptions: ['UC-kept'] })
   const f = fixture({ syncServerSnapshot: snapshot })

@@ -300,6 +300,16 @@ async function isSavedSession({ token, account, deleted = false }) {
 }
 
 /**
+ * Whether a disconnect stopped halfway, such as when the app quit. It clears
+ * the token, then the username, then the rest, and an expired session keeps
+ * the username, so privacy settings left without either mean it did not finish.
+ * @param {{ syncServerToken?: string, syncServerUsername?: string, syncServerPrivacyMode?: string, syncServerPrivacyKey?: string }} settings
+ */
+function isUnfinishedDisconnect({ syncServerToken, syncServerUsername, syncServerPrivacyMode = 'unknown', syncServerPrivacyKey }) {
+  return !syncServerToken && !syncServerUsername && (syncServerPrivacyMode !== 'unknown' || Boolean(syncServerPrivacyKey))
+}
+
+/**
  * Saves what a change the server confirmed means for this window's baselines.
  * The change stands also when the account was replaced or signed out
  * meanwhile, and then this skips them.
@@ -2862,9 +2872,10 @@ const actions = {
    * @param {object} context
    * @param {Function} context.commit
    * @param {Function} context.dispatch
-   * @param {{ token: string, account?: { url: string, username: string }, deleted?: boolean, revoked?: boolean }} [ended]
+   * @param {{ token: string, account?: { url: string, username: string }, deleted?: boolean, revoked?: boolean } | { unfinished: true }} [ended]
    *   the session that ended, whose account goes while its token is saved or
-   *   it expired. A deleted account goes while it is the saved account.
+   *   it expired. A deleted account goes while it is the saved account. With
+   *   `unfinished`, it finishes a disconnect only while it is still unfinished.
    * @returns {Promise<boolean>} whether it cleared the account
    */
   async disconnectSyncServer({ commit, dispatch }, ended) {
@@ -2878,21 +2889,35 @@ const actions = {
       await Promise.allSettled([...baselineWrites])
       const cleared = await replaceSyncAccount(async () => {
         // Another window may have signed in, or expired its session, since.
-        if (ended && !await isSavedSession(ended)) return false
+        if (ended && 'unfinished' in ended) {
+          const saved = {}
+          for (const key of ['syncServerToken', 'syncServerUsername', 'syncServerPrivacyMode', 'syncServerPrivacyKey']) {
+            saved[key] = await DBSettingHandlers.findValue(key) ?? undefined
+          }
+          if (!isUnfinishedDisconnect(saved)) return false
+        } else if (ended && !await isSavedSession(ended)) {
+          return false
+        }
         // First, so that a failed save never leaves the cleared baselines with
         // a valid token. The server has invalidated the token of a revoked
         // session or deleted account.
         if (await dispatch('replaceSyncServerToken', '') === false && !ended?.deleted && !ended?.revoked) {
           throw new Error('Could not sign out of sync')
         }
-        await dispatch('updateSyncServerExpiredSession', '', { root: true })
-        await dispatch('updateSyncServerUsername', '', { root: true })
-        await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
-        await dispatch('updateSyncServerSnapshot', '{}', { root: true })
-        await dispatch('updateSyncServerLastSyncAt', 0, { root: true })
-        await dispatch('updateSyncServerPrivacyMode', 'unknown', { root: true })
-        await dispatch('updateSyncServerPrivacyKey', '', { root: true })
-        await dispatch('updateSyncServerPrivacySalt', '', { root: true })
+        // Each is checked, so a failed one reports the disconnect as unfinished,
+        // and the next start finishes it, see `initializeSyncServer`.
+        for (const [action, value] of [
+          ['updateSyncServerExpiredSession', ''],
+          ['updateSyncServerUsername', ''],
+          ['updateSyncServerResumeAutoSync', false],
+          ['updateSyncServerSnapshot', '{}'],
+          ['updateSyncServerLastSyncAt', 0],
+          ['updateSyncServerPrivacyMode', 'unknown'],
+          ['updateSyncServerPrivacyKey', ''],
+          ['updateSyncServerPrivacySalt', ''],
+        ]) {
+          if (await dispatch(action, value, { root: true }) === false) throw new Error('Could not sign out of sync')
+        }
         return true
       })
       if (!cleared) {
@@ -3067,6 +3092,16 @@ const actions = {
 
   async initializeSyncServer({ commit, dispatch, rootGetters, rootState, state }, { skipIfRecent = true } = {}) {
     installSyncServerListeners({ dispatch, rootState })
+
+    if (isUnfinishedDisconnect(rootState.settings)) {
+      try {
+        // Unless another window signed in meanwhile
+        if (await dispatch('disconnectSyncServer', { unfinished: true }) !== false) return
+      } catch (error) {
+        console.warn('Failed to finish disconnecting from the sync server:', error)
+        return
+      }
+    }
 
     if (!rootState.settings.syncServerEnabled || !rootState.settings.syncServerToken) return
 
