@@ -658,10 +658,16 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(AVAudioSession.sharedInstance().category, .playback)
         // Only losing the device that plays the audio pauses playback, not connecting one.
         _ = try await webView.callPageScript("window.audioOutputLostCount = 0; await Capacitor.Plugins.IOSMediaSession.addListener('audioOutputLost', () => { window.audioOutputLostCount++ })")
-        for reason in [AVAudioSession.RouteChangeReason.newDeviceAvailable, .oldDeviceUnavailable] {
+        let postRouteChange = { (reason: AVAudioSession.RouteChangeReason) in
             NotificationCenter.default.post(name: AVAudioSession.routeChangeNotification, object: nil,
                                             userInfo: [AVAudioSessionRouteChangeReasonKey: reason.rawValue])
         }
+        postRouteChange(.newDeviceAvailable)
+        // A bridge round trip resolves after any event the notification sent.
+        _ = try await webView.callPageScript("await Capacitor.Plugins.IOSMediaSession.getMediaVolume()")
+        let connectedCount = try await webView.evaluatePageScript("window.audioOutputLostCount") as? Int
+        XCTAssertEqual(connectedCount, 0)
+        postRouteChange(.oldDeviceUnavailable)
         try await wait("window.audioOutputLostCount === 1")
         let lostCount = try await webView.evaluatePageScript("window.audioOutputLostCount") as? Int
         XCTAssertEqual(lostCount, 1)

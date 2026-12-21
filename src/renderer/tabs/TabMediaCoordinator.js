@@ -254,11 +254,15 @@ export const tabMediaCoordinator = {
     if (endedHandoff?.tabId === tabId && releaseEndedHandoff()) applyOwner()
   },
 
+  /**
+   * Pauses every tab's media. Tabs that are not playing get a pending pause,
+   * which stops only media that would start on its own, such as after a
+   * format switch or before autoplay, and leaves media the user paused alone.
+   */
   pauseAll() {
     for (const entry of mediaByTabId.values()) {
-      if (entry.playbackState !== 'playing') continue
       const pause = getActionHandlers(entry).pause
-      if (typeof pause === 'function') pause()
+      if (typeof pause === 'function') pause(entry.playbackState === 'playing' ? {} : { pending: true })
     }
   },
 

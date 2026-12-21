@@ -329,22 +329,23 @@ test('Capacitor routes media actions to the playing background tab', (t) => {
   assert.equal(plays, 1)
 })
 
-test('pauses every playing tab when Android background playback is disabled', (t) => {
+test('pauses every playing tab and asks paused tabs that may resume on their own', (t) => {
   const paused = []
+  const tabs = { 'first-android-tab': 'playing', 'second-android-tab': 'playing', 'switching-android-tab': 'paused' }
   t.after(() => {
-    tabMediaCoordinator.unregister('first-android-tab')
-    tabMediaCoordinator.unregister('second-android-tab')
+    for (const tabId of Object.keys(tabs)) tabMediaCoordinator.unregister(tabId)
   })
 
-  for (const tabId of ['first-android-tab', 'second-android-tab']) {
+  for (const [tabId, playbackState] of Object.entries(tabs)) {
     tabMediaCoordinator.setActionHandlers(tabId, 'player', {
-      pause: () => paused.push(tabId)
+      pause: (details) => paused.push([tabId, details.pending === true])
     })
-    tabMediaCoordinator.setPlaybackState(tabId, 'playing')
+    tabMediaCoordinator.setPlaybackState(tabId, playbackState)
   }
   tabMediaCoordinator.pauseAll()
 
-  assert.deepEqual(paused, ['first-android-tab', 'second-android-tab'])
+  // A format switch reports paused but resumes when it finishes, so the player decides.
+  assert.deepEqual(paused, [['first-android-tab', false], ['second-android-tab', false], ['switching-android-tab', true]])
 })
 
 test('reconciles playing state from the presented video clock', (t) => {

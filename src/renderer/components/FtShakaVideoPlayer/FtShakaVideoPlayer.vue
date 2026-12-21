@@ -7796,7 +7796,10 @@ function registerMediaSessionHandlers() {
       })
       return playPromise
     },
-    pause,
+    pause: (details = {}) => {
+      if (details.pending && !isPlaybackIntended()) return
+      pause()
+    },
     stop: () => {
       const videoElement = video.value
       if (!videoElement) return
