@@ -43,6 +43,8 @@ module.exports = function getSettingsSearchIcons() {
         const icon = iconOf(bound('icon'))
         add(icons, keyOf(bound('title')), icon)
         add(icons, keyOf(bound('label')), icon)
+        // FtSelect labels itself with its placeholder
+        if (node.tag === 'FtSelect') add(icons, keyOf(bound('placeholder')), icon)
         if (icon && ICON_CONTAINERS.has(node.tag)) containerIcon = icon
         for (const prop of node.props) {
           const expression = prop.exp?.content ?? ''
