@@ -1287,6 +1287,10 @@ Settings:
       Metered: "V měřených sítích"
       Always: "Vždy"
       Custom: "Vlastní"
+    Landscape Rotation Modes:
+      Always: 'Vždy'
+      Fullscreen Button: 'Pouze tlačítkem celé obrazovky'
+      Never: 'Nikdy'
   Channel Settings:
     Channel Settings: Nastavení kanálů
     Channel Settings Description: Zapamatuje nastavení zvolená při sledování pro každý kanál zvlášť a znovu je použije při příštím sledování některého z jeho videí.
@@ -2650,6 +2654,7 @@ Video:
       Note at {time}: Poznámka v čase {time}
       Note: Poznámka
     Hide Video: Skrýt video
+    Rotate to Landscape: 'Otočit na šířku'
   External Media:
     Open Local Network Link: "Otevřít {url}? Tento odkaz vede na tento počítač nebo do vaší místní sítě."
     Dislikes: "Dislajk | Dislajky | Dislajků"
@@ -3064,6 +3069,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Dvojitým klepnutím na pravou stranu videa přetočíte vpřed, na levou stranu vzad, a to o interval rychlého přetáčení vpřed / vzad. Každé další klepnutí na stejnou stranu přetočí znovu."
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým klepnutím dvěma prsty na pravou stranu videa přejdete na další kapitolu, na levou stranu se vrátíte na začátek aktuální kapitoly. Během prvních 3 sekund kapitoly vás levá strana místo toho přesune na předchozí kapitolu, takže opakováním postupně procházíte kapitoly zpět."
     Auto Select Dubs: Když je původní zvuk videa v jazyce, který nečtete, přehraje se jeho dabing v jazyce, který čtete, pokud ho video má. Čtete jazyk aplikace, jazyk obsahu a jazyky přidané v sekci „Překlad“. V přehrávači můžete stále vybrat jinou zvukovou stopu.
+    Rotate Wide Videos to Landscape in Fullscreen: 'S volbou „Pouze tlačítkem celé obrazovky“ otevře přejetí nahoru celou obrazovku na výšku. Klepnutím na tlačítko celé obrazovky ji pak otočíte na šířku.'
   Download Settings:
     Download Folder: Videa se ukládají do této složky. Chcete-li použít systémovou složku Stažené, ponechte pole prázdné.
     Global Additional yt-dlp Arguments: Další argumenty příkazového řádku předávané nástroji yt-dlp při každém stahování, například --cookies-from-browser firefox.

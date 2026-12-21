@@ -1408,6 +1408,10 @@ Settings:
       Metered: "En redes de uso medido"
       Always: "Siempre"
       Custom: "Personalizado"
+    Landscape Rotation Modes:
+      Always: 'Siempre'
+      Fullscreen Button: 'Solo con el botón de pantalla completa'
+      Never: 'Nunca'
   Channel Settings:
     Channel Settings: Ajustes de canales
     Channel Settings Description: Recuerda por separado los ajustes que elijas al ver cada canal para volver a aplicarlos la próxima vez que veas uno de sus videos.
@@ -2972,6 +2976,7 @@ Video:
       Note at {time}: Nota en {time}
       Note: Nota
     Hide Video: Ocultar video
+    Rotate to Landscape: 'Girar a horizontal'
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Tiempo restante previo al anuncio: {remindingTimeSeconds} s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Tiempo restante de retroceso de SABR: {remindingTimeSeconds} s'
@@ -3425,6 +3430,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Toca dos veces el lado derecho del video para adelantarlo o el izquierdo para retrasarlo según el intervalo para adelantar/retrasar el video. Cada toque adicional en el mismo lado vuelve a saltar."
     Double-Tap With Two Fingers to Skip Chapters: "Toca dos veces con dos dedos el lado derecho del video para saltar al siguiente capítulo, o el lado izquierdo para volver al inicio del capítulo actual. En los primeros 3 segundos de un capítulo, el lado izquierdo va en cambio al capítulo anterior, así que si lo repites vas retrocediendo por los capítulos."
     Auto Select Dubs: Cuando el audio original de un video está en un idioma que no lees, se reproduce su doblaje en uno que sí lees, si lo tiene. Lees el idioma de la aplicación, el idioma del contenido y los idiomas agregados en «Traducción». Puedes seguir eligiendo otra pista de audio en el reproductor.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Con "Solo con el botón de pantalla completa", deslizar hacia arriba abre la pantalla completa en vertical. Toca ahí el botón de pantalla completa para girar a horizontal.'
   External Player Settings:
     Ignore Default Arguments: No envíe ningún argumento predeterminado al reproductor externo aparte de la URL del video (por ejemplo, velocidad de reproducción, URL de la lista de reproducción, etc.). Los argumentos personalizados se seguirán transmitiendo.
   Download Settings:

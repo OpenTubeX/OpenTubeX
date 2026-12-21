@@ -54,7 +54,7 @@ test('fullscreen horizontal swipes preview, seek, and cancel without triggering 
         ShowMobileSeekPreview: true,
         EnableVideoZoom: false,
         HoldToDoublePlaybackSpeed: false,
-        RotateFullscreenToLandscape: false,
+        FullscreenLandscapeRotation: 'never',
         EnterFullscreenOnDisplayRotate: false,
         PlayingInterfaceHideDelay: 5,
         MobileLeftSwipeAction: 'speed',

@@ -1287,6 +1287,10 @@ Settings:
       Metered: "Tarifeli bağlantılarda"
       Always: "Her zaman"
       Custom: "Özel"
+    Landscape Rotation Modes:
+      Always: 'Her zaman'
+      Fullscreen Button: 'Yalnızca tam ekran düğmesiyle'
+      Never: 'Hiçbir zaman'
   Channel Settings:
     Channel Settings: Kanal Ayarları
     Channel Settings Description: İzlerken seçtiğiniz ayarları her kanal için ayrı ayrı hatırlayarak kanalın bir sonraki videosunda yeniden uygular.
@@ -2650,6 +2654,7 @@ Video:
       Note at {time}: '{time} anındaki not'
       Note: Not
     Hide Video: Videoyu gizle
+    Rotate to Landscape: 'Yataya döndür'
   External Media:
     Open Local Network Link: "{url} açılsın mı? Bu bağlantı bu bilgisayarı veya yerel ağınızı gösteriyor."
     Dislikes: "Beğenmeme | Beğenmeme"
@@ -3064,6 +3069,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Hızlı ileri sarmak için videonun sağ tarafına, geri sarmak için sol tarafına çift dokunun; atlama hızlı ileri / geri sarma aralığı kadardır. Aynı tarafa yapılan her ek dokunuş yeniden atlar."
     Double-Tap With Two Fingers to Skip Chapters: "Sonraki bölüme geçmek için videonun sağ tarafına, geçerli bölümün başına dönmek için sol tarafına iki parmakla çift dokunun. Bir bölümün ilk 3 saniyesinde sol taraf bunun yerine önceki bölüme gider, böylece tekrarladıkça bölümler arasında geriye doğru ilerlersiniz."
     Auto Select Dubs: Bir videonun orijinal sesi okuyamadığınız bir dildeyse, varsa okuyabildiğiniz bir dildeki dublajını oynatır. Uygulama dilini, içerik dilini ve "Çeviri" altında eklenen dilleri okuyabildiğiniz kabul edilir. Oynatıcıda yine de başka bir ses parçası seçebilirsiniz.
+    Rotate Wide Videos to Landscape in Fullscreen: '"Yalnızca tam ekran düğmesiyle" seçiliyken yukarı kaydırmak tam ekranı dikey olarak açar. Yataya döndürmek için orada tam ekran düğmesine dokunun.'
   Download Settings:
     Download Folder: Videolar bu klasöre kaydedilir. Sisteminizin İndirilenler klasörünü kullanmak için boş bırakın.
     Global Additional yt-dlp Arguments: Her indirmede yt-dlp'ye iletilen ek komut satırı argümanları, örneğin --cookies-from-browser firefox.

@@ -1493,6 +1493,10 @@ Settings:
       Metered: "V omrežjih z omejenim prenosom"
       Always: "Vedno"
       Custom: "Po meri"
+    Landscape Rotation Modes:
+      Always: 'Vedno'
+      Fullscreen Button: 'Samo z gumbom za celozaslonski način'
+      Never: 'Nikoli'
   Channel Settings:
     Channel Settings: Nastavitve kanalov
     Channel Settings Description: Zapomni si nastavitve, ki jih med gledanjem izberete za vsak kanal posebej, in jih znova uporabi ob naslednjem ogledu enega od njegovih videoposnetkov.
@@ -3113,6 +3117,7 @@ Video:
       Note at {time}: Opomba ob {time}
       Note: Opomba
     Hide Video: Skrij videoposnetek
+    Rotate to Landscape: 'Zasukaj v ležeči položaj'
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Preostali čas oglasa pred videoposnetkom: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Preostali čas zakasnitve SABR: {remindingTimeSeconds}s'
@@ -3567,6 +3572,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Dvakrat se dotaknite desne strani videoposnetka za previjanje naprej ali leve strani za previjanje nazaj, za interval hitrega previjanja naprej/nazaj. Vsak nadaljnji dotik na isti strani previje znova."
     Double-Tap With Two Fingers to Skip Chapters: "Z dvema prstoma se dvakrat dotaknite desne strani videoposnetka, da skočite na naslednje poglavje, ali leve strani, da se vrnete na začetek trenutnega poglavja. V prvih 3 sekundah poglavja vas leva stran namesto tega premakne na prejšnje poglavje, zato se s ponavljanjem pomikate nazaj po poglavjih."
     Auto Select Dubs: Ko je izvirni zvok videoposnetka v jeziku, ki ga ne razumete, predvaja njegovo sinhronizacijo v jeziku, ki ga razumete, če obstaja. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. V predvajalniku lahko še vedno izberete drug zvočni posnetek.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Z možnostjo »Samo z gumbom za celozaslonski način« poteg navzgor odpre celozaslonski način v pokončnem položaju. Tam se dotaknite gumba za celozaslonski način, da zasukate v ležeči položaj.'
   External Player Settings:
     External Player: Če izberete zunanji predvajalnik, se na sličici prikaže ikona za odpiranje videoposnetka oziroma seznama predvajanja, če je podprt, v zunanjem predvajalniku. Nastavitve Invidious ne vplivajo na zunanje predvajalnike.
     Custom External Player Executable: OpenTubeX privzeto predvideva, da je izbrani zunanji predvajalnik mogoče najti prek okoljske spremenljivke PATH. Po potrebi lahko tukaj nastavite pot po meri.

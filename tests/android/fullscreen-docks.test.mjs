@@ -24,7 +24,7 @@ test('Android fullscreen docks animate without reflowing the player every frame'
         AutoplayVideos: false,
         UseSponsorBlock: false,
         UseReturnYouTubeDislikes: false,
-        RotateFullscreenToLandscape: false,
+        FullscreenLandscapeRotation: 'never',
         EnterFullscreenOnDisplayRotate: false,
         ReducedMotion: 'off',
         AnimationSpeed: 100,

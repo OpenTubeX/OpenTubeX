@@ -876,6 +876,10 @@ Settings:
       Metered: "W sieciach z pomiarem użycia danych"
       Always: "Zawsze"
       Custom: "Własne"
+    Landscape Rotation Modes:
+      Always: 'Zawsze'
+      Fullscreen Button: 'Tylko przyciskiem pełnego ekranu'
+      Never: 'Nigdy'
   Channel Settings:
     Enable Channel Playback Settings: Włącz ustawienia odtwarzania dla kanałów
     Auto Save Changes: Automatycznie zapisuj zmiany
@@ -1956,6 +1960,7 @@ Video:
       Note at {time}: Notatka przy {time}
       Note: Notatka
     Hide Video: Ukryj wideo
+    Rotate to Landscape: 'Obróć do poziomu'
   External Media:
     Open Local Network Link: "Otworzyć {url}? Ten link prowadzi do tego komputera lub Twojej sieci lokalnej."
     Dislikes: "Niepolubienie | Niepolubienia | Niepolubień"
@@ -2257,6 +2262,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Stuknij dwukrotnie prawą stronę filmu, aby przewinąć do przodu, lub lewą, aby przewinąć do tyłu o interwał przewijania. Każde kolejne stuknięcie po tej samej stronie przewija ponownie."
     Double-Tap With Two Fingers to Skip Chapters: "Stuknij dwukrotnie dwoma palcami w prawą stronę filmu, aby przejść do następnego rozdziału, lub w lewą stronę, aby wrócić do początku bieżącego rozdziału. W ciągu pierwszych 3 sekund rozdziału lewa strona przenosi zamiast tego do poprzedniego rozdziału, więc powtarzając gest, cofasz się kolejno przez rozdziały."
     Auto Select Dubs: Gdy oryginalny dźwięk filmu jest w języku, którego nie rozumiesz, odtwarza jego dubbing w języku, który rozumiesz, jeśli jest dostępny. Rozumiesz język aplikacji, język treści oraz języki dodane w sekcji „Tłumaczenie”. W odtwarzaczu nadal możesz wybrać inną ścieżkę audio.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Przy opcji „Tylko przyciskiem pełnego ekranu” przesunięcie w górę otwiera pełny ekran w pionie. Dotknij tam przycisku pełnego ekranu, aby obrócić do poziomu.'
   Download Settings:
     Global Additional yt-dlp Arguments: Dodatkowe argumenty wiersza poleceń przekazywane do yt-dlp przy każdym pobieraniu, na przykład --cookies-from-browser firefox.
     Concurrent Downloads: Maksymalna liczba zadań yt-dlp wykonywanych jednocześnie.

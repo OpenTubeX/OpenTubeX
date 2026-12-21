@@ -1287,6 +1287,10 @@ Settings:
       Metered: "Käytön mukaan laskutettavissa verkoissa"
       Always: "Aina"
       Custom: "Mukautettu"
+    Landscape Rotation Modes:
+      Always: 'Aina'
+      Fullscreen Button: 'Vain koko näytön painikkeella'
+      Never: 'Ei koskaan'
   Channel Settings:
     Channel Settings: Kanava-asetukset
     Channel Settings Description: Muista katselun aikana valitsemasi asetukset kanavakohtaisesti, jotta niitä käytetään uudelleen, kun katsot seuraavan kerran saman kanavan videota.
@@ -2658,6 +2662,7 @@ Video:
       Note at {time}: Muistiinpano kohdassa {time}
       Note: Muistiinpano
     Hide Video: Piilota video
+    Rotate to Landscape: 'Käännä vaakasuuntaan'
   Station: Asema
   External Media:
     Open Local Network Link: "Avataanko {url}? Tämä linkki osoittaa tähän tietokoneeseen tai lähiverkkoosi."
@@ -3073,6 +3078,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Kaksoisnapauta videon oikeaa reunaa kelataksesi eteenpäin tai vasenta reunaa kelataksesi taaksepäin pikakelauksen intervallin verran. Jokainen seuraava napautus samalla puolella kelaa uudelleen."
     Double-Tap With Two Fingers to Skip Chapters: "Kaksoisnapauta videon oikeaa reunaa kahdella sormella siirtyäksesi seuraavaan lukuun tai vasenta reunaa palataksesi nykyisen luvun alkuun. Luvun ensimmäisten 3 sekunnin aikana vasen reuna siirtää sen sijaan edelliseen lukuun, joten toistamalla siirryt lukuja taaksepäin yksi kerrallaan."
     Auto Select Dubs: Kun videon alkuperäinen ääni on kielellä, jota et osaa lukea, toistaa sen jälkiäänityksen kielellä, jota osaat, jos sellainen on. Osaat lukea sovelluksen kieltä, sisällön kieltä ja kieliä, jotka on lisätty kohdassa ”Kääntäminen”. Voit edelleen valita soittimessa toisen ääniraidan.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Kun valintana on ”Vain koko näytön painikkeella”, ylöspäin pyyhkäisy avaa koko näytön pystysuunnassa. Käännä vaakasuuntaan napauttamalla siellä koko näytön painiketta.'
   Download Settings:
     Download Folder: Videot tallennetaan tähän kansioon. Jos kenttä jätetään tyhjäksi, käytetään järjestelmän Lataukset-kansiota.
     Global Additional yt-dlp Arguments: Kaikissa latauksissa yt-dlp:lle välitettävät komentorivin lisäargumentit, esimerkiksi --cookies-from-browser firefox.

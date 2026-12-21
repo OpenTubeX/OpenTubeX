@@ -1466,6 +1466,10 @@ Settings:
       Metered: "종량제 네트워크에서"
       Always: "항상"
       Custom: "사용자 지정"
+    Landscape Rotation Modes:
+      Always: '항상'
+      Fullscreen Button: '전체 화면 버튼을 사용할 때만'
+      Never: '안 함'
   Channel Settings:
     Channel Settings: 채널 설정
     Channel Settings Description: 채널마다 시청 중 선택한 설정을 기억하고, 다음에 해당 채널의 동영상을 시청할 때 다시 적용합니다.
@@ -3007,6 +3011,7 @@ Video:
       Note at {time}: '{time} 메모'
       Note: 메모
     Hide Video: 동영상 숨기기
+    Rotate to Landscape: '가로로 회전'
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': '프리롤 광고 남은 시간: {remindingTimeSeconds}초'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'SABR 대기 남은 시간: {remindingTimeSeconds}초'
@@ -3452,6 +3457,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "동영상 오른쪽을 두 번 탭하면 빨리 감기, 왼쪽을 두 번 탭하면 되감기가 빨리 감기/되감기 간격만큼 실행됩니다. 같은 쪽을 더 탭할 때마다 다시 건너뜁니다."
     Double-Tap With Two Fingers to Skip Chapters: "동영상 오른쪽을 두 손가락으로 두 번 탭하면 다음 챕터로, 왼쪽을 두 번 탭하면 현재 챕터의 처음으로 이동합니다. 챕터 시작 후 3초 이내에는 왼쪽이 대신 이전 챕터로 이동하므로, 반복하면 챕터를 하나씩 거슬러 올라갈 수 있습니다."
     Auto Select Dubs: 동영상의 원본 오디오가 읽을 수 없는 언어이면, 읽을 수 있는 언어로 된 더빙이 있는 경우 해당 더빙을 재생합니다. 읽을 수 있는 언어는 앱 언어, 콘텐츠 언어, '번역'에서 추가한 언어입니다. 플레이어에서 다른 오디오 트랙을 계속 선택할 수 있습니다.
+    Rotate Wide Videos to Landscape in Fullscreen: '''전체 화면 버튼을 사용할 때만''을 선택하면 위로 스와이프할 때 세로 전체 화면으로 열립니다. 그곳에서 전체 화면 버튼을 탭하면 가로로 회전합니다.'
   External Player Settings:
     Ignore Default Arguments: 동영상 URL 외의 기본 인수를 외부 플레이어에 보내지 않습니다. 예를 들어 재생 속도와 재생목록 URL이 해당됩니다. 사용자 지정 인수는 계속 전달됩니다.
   Download Settings:

@@ -53,7 +53,7 @@ test('downloaded audio stays pinned on scroll and docks on navigation and swipe 
         ReducedMotion: 'off',
         AnimationSpeed: 100,
         EnableMobileFullscreenSwipe: false,
-        RotateFullscreenToLandscape: false,
+        FullscreenLandscapeRotation: 'never',
         EnterFullscreenOnDisplayRotate: false,
         MobileLeftSwipeAction: 'disabled',
         MobileRightSwipeAction: 'disabled',

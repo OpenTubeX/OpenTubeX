@@ -1287,6 +1287,10 @@ Settings:
       Metered: "在計量付費網路上"
       Always: "一律"
       Custom: "自訂"
+    Landscape Rotation Modes:
+      Always: '一律'
+      Fullscreen Button: '僅限全螢幕按鈕'
+      Never: '永不'
   Channel Settings:
     Channel Settings: 頻道設定
     Channel Settings Description: 為各頻道分別記住觀看時選擇的設定，下次觀看該頻道的影片時便會再次套用。
@@ -2653,6 +2657,7 @@ Video:
       Note at {time}: '{time} 的筆記'
       Note: 筆記
     Hide Video: 隱藏影片
+    Rotate to Landscape: '旋轉為橫向'
   External Media:
     Open Local Network Link: "要開啟 {url} 嗎？此連結指向這台電腦或你的區域網路。"
     Dislikes: "倒讚"
@@ -3067,6 +3072,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "在影片右側輕觸兩下可快轉，在左側輕觸兩下可倒帶，跳轉距離為快轉／倒帶間隔。在同一側繼續輕觸會再次跳轉。"
     Double-Tap With Two Fingers to Skip Chapters: "用雙指輕觸影片右側兩下可跳到下一個章節，輕觸左側兩下可回到目前章節的開頭。在章節開始後的3秒內，左側會改為跳到上一個章節，因此重複操作即可逐章倒退。"
     Auto Select Dubs: 當影片的原始音訊使用您看不懂的語言時，若有配音，會播放您看得懂的語言的配音。您看得懂的語言包括應用程式語言、內容語言，以及在「翻譯」中加入的語言。您仍可在播放器中選擇其他音訊軌。
+    Rotate Wide Videos to Landscape in Fullscreen: '選擇「僅限全螢幕按鈕」時，向上滑動會以直向進入全螢幕。在該處輕觸全螢幕按鈕即可旋轉為橫向。'
   Download Settings:
     Download Folder: 影片會儲存至此資料夾。留白可使用系統的「下載」資料夾。
     Global Additional yt-dlp Arguments: 每次下載時傳遞給 yt-dlp 的額外命令列引數，例如 --cookies-from-browser firefox。

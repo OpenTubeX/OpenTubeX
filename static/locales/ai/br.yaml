@@ -1287,6 +1287,10 @@ Settings:
       Metered: "War ar rouedadoù bevennet"
       Always: "Atav"
       Custom: "Personelaet"
+    Landscape Rotation Modes:
+      Always: 'Atav'
+      Fullscreen Button: 'Gant an afell skramm leun hepken'
+      Never: 'Morse'
   Channel Settings:
     Channel Settings: "Arventennoù ar chadennoù"
     Channel Settings Description: "Derc'hel soñj, evit pep chadenn, eus an arventennoù a zibabit pa sellit. Arloet e vint en-dro ar wech da-heul ma sellot ouzh unan eus he videoioù."
@@ -2661,6 +2665,7 @@ Video:
       Note at {time}: Notenn da {time}
       Note: Notenn
     Hide Video: Kuzhat ar video
+    Rotate to Landscape: 'Treiñ a-led'
   External Media:
     Open Local Network Link: "Digeriñ {url}? Al liamm-mañ a gas d’an urzhiataer-mañ pe d’ho rouedad lec’hel."
     Dislikes: "Displijadenn | Displijadennoù | Displijadennoù | Displijadennoù | Displijadennoù"
@@ -3075,6 +3080,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Daou-stokit war kostez dehou ar video evit mont war-raok pe war ar c'hostez kleiz evit mont war-gil, gant an esaouenn war-raok / war-gil. Pep stokadenn ouzhpenn war an hevelep kostez a lamm adarre."
     Double-Tap With Two Fingers to Skip Chapters: "Daou-stokit gant daou viz war tu dehou ar video evit mont d'ar chabistr da-heul, pe war an tu kleiz evit distreiñ da zeroù ar chabistr red. E-pad an 3 eilenn gentañ eus ur chabistr e ya an tu kleiz d'ar chabistr kent kentoc'h, neuze en ur adober e kilit a chabistr da chabistr."
     Auto Select Dubs: Pa vez son orin ur video en ur yezh na lennit ket, e vez lennet e advouezhiadur en ur yezh a lennit, ma'z eus unan. Lenn a rit yezh an arload, yezh an endalc'had hag ar yezhoù ouzhpennet dindan "Troidigezh". Gallout a rit dibab un ton aodio all el lenner c'hoazh.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Gant "Gant an afell skramm leun hepken", riklañ war-laez a zigor ar skramm leun a-sav. Stokit an afell skramm leun eno evit treiñ a-led.'
   Download Settings:
     Download Folder: "Enrollet e vez ar videoioù en teuliad-mañ. Laoskit goullo evit implijout teuliad Pellgargadennoù ho reizhiad."
     Global Additional yt-dlp Arguments: "Arventennoù arc'had ouzhpenn tremenet da yt-dlp evit pep pellgargadenn, da skouer --cookies-from-browser firefox."

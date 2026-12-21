@@ -465,6 +465,8 @@ test('an inactive Short ignores fullscreen events and synchronizes when activate
     rememberAndCloseDockedPanels: () => closed.push('current player panels'),
     video: ref({}),
     rotateFullscreenToLandscape: ref(false),
+    swipePortraitFullscreen: ref(false),
+    fullscreenButtonRotates: ref(false),
     fullscreenAspectRatio: ref(1),
     updateFullscreenOrientation() {},
     syncAndroidStatusBarVisibility() {},

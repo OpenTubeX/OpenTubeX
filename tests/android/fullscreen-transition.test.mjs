@@ -43,7 +43,7 @@ test('Android fullscreen keeps the video inside the viewport throughout rotation
         UseSponsorBlock: false,
         UseReturnYouTubeDislikes: false,
         EnableMobileFullscreenSwipe: true,
-        RotateFullscreenToLandscape: true,
+        FullscreenLandscapeRotation: 'always',
         EnterFullscreenOnDisplayRotate: true,
         PlayingInterfaceHideDelay: 5,
         UiScale: 100,
@@ -281,7 +281,7 @@ test('Android fullscreen keeps the video inside the viewport throughout rotation
     }).toBe(true)
     await expect.poll(() => page.evaluate(() => innerHeight > innerWidth && !document.querySelector(':popover-open'))).toBe(true)
     await page.evaluate(() => {
-      document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('setRotateFullscreenToLandscape', false)
+      document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('setFullscreenLandscapeRotation', 'never')
     })
     await clickFullscreenButton()
     await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true)

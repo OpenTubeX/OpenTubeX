@@ -21,7 +21,7 @@ test('Android places the compact controls on the control bar, in the player menu
         CurrentLocale: 'en-US',
         VideoPlaybackEngine: 'built-in',
         AutoplayVideos: false,
-        RotateFullscreenToLandscape: false,
+        FullscreenLandscapeRotation: 'never',
         EnterFullscreenOnDisplayRotate: false,
       }
       const saved = Object.fromEntries(Object.keys(values).map(key => [key, structuredClone(store.getters['get' + key])]))

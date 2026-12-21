@@ -655,3 +655,12 @@ test('a profile keeps the mobile mini player it chose with the former Compact sw
     compactMobileMiniPlayer: 30, phoneMiniPlayerControls: 50,
   })
 })
+
+test('a profile keeps its own choice of the former Rotate Wide Videos to Landscape switch', () => {
+  assert.deepEqual(profileSettings.profileSettingsOf({ rotateFullscreenToLandscape: false }, () => true), {
+    fullscreenLandscapeRotation: 'never',
+  })
+  assert.deepEqual(profileSettings.profileSettingsOf({ rotateFullscreenToLandscape: false, fullscreenLandscapeRotation: 'button' }, () => true), {
+    fullscreenLandscapeRotation: 'button',
+  })
+})

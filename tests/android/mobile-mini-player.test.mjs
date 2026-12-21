@@ -251,7 +251,7 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
         ReducedMotion: 'off',
         AnimationSpeed: 100,
         EnableMobileFullscreenSwipe: false,
-        RotateFullscreenToLandscape: false,
+        FullscreenLandscapeRotation: 'never',
         EnterFullscreenOnDisplayRotate: false,
         PlayingInterfaceHideDelay: 5,
         MobileLeftSwipeAction: 'disabled',

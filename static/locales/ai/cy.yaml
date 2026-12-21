@@ -1290,6 +1290,10 @@ Settings:
       Metered: "Ar rwydweithiau mesuredig"
       Always: "Bob amser"
       Custom: "Personol"
+    Landscape Rotation Modes:
+      Always: 'Bob amser'
+      Fullscreen Button: 'Dim ond gyda’r botwm sgrin lawn'
+      Never: 'Byth'
   Channel Settings:
     Channel Settings: Gosodiadau sianeli
     Channel Settings Description: Cofiwch y gosodiadau a ddewiswch wrth wylio ar gyfer pob sianel ar wahân, fel eu bod yn cael eu gosod eto y tro nesaf y byddwch yn gwylio un o'i fideos.
@@ -2682,6 +2686,7 @@ Video:
       Note at {time}: Nodyn am {time}
       Note: Nodyn
     Hide Video: Cuddio'r fideo
+    Rotate to Landscape: 'Cylchdroi i dirwedd'
   Station: Gorsaf
   Playlist:
     Unavailable videos are hidden: Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae 1 fideo nad yw ar gael wedi'i guddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio
@@ -3102,6 +3107,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Tapiwch ochr dde'r fideo ddwywaith i fynd ymlaen neu'r ochr chwith i fynd nôl, yn ôl yr ysbaid ymlaen / nôl cyflym. Mae pob tap pellach ar yr un ochr yn neidio eto."
     Double-Tap With Two Fingers to Skip Chapters: "Tapiwch ochr dde'r fideo ddwywaith â dau fys i neidio i'r bennod nesaf, neu'r ochr chwith i ddychwelyd i ddechrau'r bennod gyfredol. Yn ystod 3 eiliad cyntaf pennod, mae'r ochr chwith yn mynd i'r bennod flaenorol yn lle hynny, felly mae ailadrodd yn camu'n ôl drwy'r penodau."
     Auto Select Dubs: Pan fydd sain wreiddiol fideo mewn iaith nad ydych yn ei darllen, bydd ei drosleisiad mewn iaith rydych yn ei darllen yn chwarae, os oes un ganddo. Rydych yn darllen iaith yr ap, iaith y cynnwys a'r ieithoedd sydd wedi'u hychwanegu o dan "Cyfieithu". Gallwch ddewis trac sain arall yn y chwaraewr o hyd.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Gyda "Dim ond gyda’r botwm sgrin lawn", mae llithro i fyny yn agor sgrin lawn mewn portread. Tapiwch y botwm sgrin lawn yno i gylchdroi i dirwedd.'
   Download Settings:
     Download Folder: Caiff fideos eu cadw yn y ffolder hon. Gadewch yn wag i ddefnyddio ffolder Lawrlwythiadau eich system.
     Global Additional yt-dlp Arguments: Ymresymiadau llinell orchymyn ychwanegol a drosglwyddir i yt-dlp ar gyfer pob lawrlwythiad, er enghraifft --cookies-from-browser firefox.

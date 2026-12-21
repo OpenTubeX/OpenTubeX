@@ -906,11 +906,21 @@
             :description="t('Tooltips.Player Settings.Ignore System Rotation Lock for Fullscreen')"
             :icon="['fas', 'lock']"
           />
-          <FtSettingSwitchRow
-            setting="rotateFullscreenToLandscape"
+          <FtSettingsRow
             :title="t('Settings.Player Settings.Rotate Wide Videos to Landscape in Fullscreen')"
+            :description="t('Tooltips.Player Settings.Rotate Wide Videos to Landscape in Fullscreen')"
             :icon="['fas', 'rotate-right']"
-          />
+          >
+            <FtSelect
+              hide-label
+              :placeholder="t('Settings.Player Settings.Rotate Wide Videos to Landscape in Fullscreen')"
+              :value="store.getters.getFullscreenLandscapeRotation"
+              setting-key="fullscreenLandscapeRotation"
+              :select-names="fullscreenLandscapeRotationNames"
+              :select-values="FULLSCREEN_LANDSCAPE_ROTATION_VALUES"
+              @change="store.dispatch('updateFullscreenLandscapeRotation', $event)"
+            />
+          </FtSettingsRow>
           <FtSettingSwitchRow
             v-if="!IS_IOS"
             setting="keepStatusBarHiddenInFullscreen"
@@ -1144,6 +1154,13 @@ const dataSaverNames = computed(() => ({
   always: t('Settings.Player Settings.Data Saver.Always'),
   custom: t('Settings.Player Settings.Data Saver.Custom')
 }))
+const FULLSCREEN_LANDSCAPE_ROTATION_VALUES = ['always', 'button', 'never']
+const fullscreenLandscapeRotationNames = computed(() => [
+  t('Settings.Player Settings.Landscape Rotation Modes.Always'),
+  t('Settings.Player Settings.Landscape Rotation Modes.Fullscreen Button'),
+  t('Settings.Player Settings.Landscape Rotation Modes.Never'),
+])
+
 const MOBILE_SWIPE_ACTION_VALUES = ['disabled', 'brightness', 'volume', 'speed']
 const MOBILE_SWIPE_ACTION_ICONS = {
   disabled: ['fas', 'xmark'],

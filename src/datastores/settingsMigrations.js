@@ -248,6 +248,15 @@ export const LEGACY_SETTING_RULES = Object.freeze([
     renamesId: true,
     convert: ({ thumbnailDataSaver }) => thumbnailDataSaver === true ? 'always' : 'off',
   },
+  // The Rotate Wide Videos to Landscape in Fullscreen switch became a select
+  // that can also rotate only when the fullscreen button entered fullscreen.
+  {
+    from: ['rotateFullscreenToLandscape'],
+    to: 'fullscreenLandscapeRotation',
+    renamesId: true,
+    profile: true,
+    convert: ({ rotateFullscreenToLandscape }) => rotateFullscreenToLandscape === false ? 'never' : 'always',
+  },
   // Compact Tab Labels, which hid every label, became the Navigation Bar
   // Labels select, which can also show only the current page's label.
   {

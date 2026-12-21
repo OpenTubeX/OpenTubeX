@@ -1244,6 +1244,10 @@ Settings:
       Cast To: "Cast to"
       Hide Video Description: Blacks out the video while it keeps playing
     Auto Select Dubs: "Dub videos in languages you don't read"
+    Landscape Rotation Modes:
+      Always: 'Always'
+      Fullscreen Button: 'Fullscreen button only'
+      Never: 'Never'
   Channel Settings:
     Channel Settings: "Channel settings"
     Channel Settings Description: Remember the settings you pick while watching for each channel individually, so they are applied again the next time you watch one of its videos.
@@ -2525,6 +2529,7 @@ Video:
       Note at {time}: Note at {time}
       Note: Note
     Hide Video: Hide Video
+    Rotate to Landscape: 'Rotate to landscape'
   Station: Station
   Playlist:
     Unavailable videos are hidden: 1 unavailable video is hidden | {count} unavailable videos are hidden
@@ -2940,6 +2945,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Double-tap the right side of the video to fast-forward or the left side to rewind by the fast-forward / rewind interval. Each further tap on the same side skips again."
     Double-Tap With Two Fingers to Skip Chapters: "Double-tap the right side of the video with two fingers to skip to the next chapter, or the left side to return to the start of the current chapter. In the first 3 seconds of a chapter, the left side goes to the previous chapter instead, so repeating it steps back through the chapters."
     Auto Select Dubs: When a video's original audio is in a language you don't read, play its dub in one you do, if it has one. You read the app and content languages and the languages added under Translation. You can still pick another audio track in the player.
+    Rotate Wide Videos to Landscape in Fullscreen: 'With "Fullscreen button only", swiping up enters fullscreen in portrait. Tap the fullscreen button there to rotate to landscape.'
   Download Settings:
     Download Folder: Videos are saved to this folder. Leave blank to use your system's Downloads folder.
     Global Additional yt-dlp Arguments: Additional command line arguments passed to yt-dlp for every download, for example --cookies-from-browser firefox.

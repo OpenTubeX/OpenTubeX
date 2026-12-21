@@ -44,7 +44,7 @@ test('Android 17 fullscreen and playback survive large-screen resizing at fracti
         AutoplayVideos: false,
         UseSponsorBlock: false,
         UseReturnYouTubeDislikes: false,
-        RotateFullscreenToLandscape: true,
+        FullscreenLandscapeRotation: 'always',
         EnterFullscreenOnDisplayRotate: false,
         UiScale: 100,
         CapacitorLayoutMode: 'auto'

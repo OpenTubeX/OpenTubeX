@@ -1289,6 +1289,10 @@ Settings:
       Metered: "Á netum með takmarkað gagnamagn"
       Always: "Alltaf"
       Custom: "Sérsniðið"
+    Landscape Rotation Modes:
+      Always: 'Alltaf'
+      Fullscreen Button: 'Aðeins með skjáfyllihnappnum'
+      Never: 'Aldrei'
   Channel Settings:
     Channel Settings: Rásarstillingar
     Channel Settings Description: Muna stillingarnar sem þú velur við áhorf fyrir hverja rás, svo þær verði notaðar aftur næst þegar þú horfir á myndband frá henni.
@@ -2666,6 +2670,7 @@ Video:
       Note at {time}: Glósa við {time}
       Note: Glósa
     Hide Video: Fela myndskeið
+    Rotate to Landscape: 'Snúa í lárétta stöðu'
   External Media:
     Open Local Network Link: "Opna {url}? Þessi tengill vísar á þessa tölvu eða staðarnetið þitt."
     Dislikes: "Neikvætt atkvæði | Neikvæð atkvæði"
@@ -3080,6 +3085,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Tvísmelltu á hægri hlið myndskeiðsins til að hraðspóla áfram eða á vinstri hliðina til að spóla til baka, um millibil hraðspólunar. Hver frekari snerting á sömu hlið spólar aftur."
     Double-Tap With Two Fingers to Skip Chapters: "Tvísmelltu með tveimur fingrum hægra megin á myndskeiðinu til að hoppa í næsta kafla, eða vinstra megin til að fara aftur í upphaf núverandi kafla. Fyrstu 3 sekúndur kafla fer vinstri hliðin í staðinn í fyrri kafla, svo með því að endurtaka það ferðu aftur á bak í gegnum kaflana."
     Auto Select Dubs: Þegar upprunalegt hljóð myndbands er á tungumáli sem þú lest ekki er talsetning þess spiluð á tungumáli sem þú lest, ef hún er til. Þú lest tungumál forritsins, tungumál efnis og tungumálin sem bætt var við undir „Þýðing“. Þú getur samt valið aðra hljóðrás í spilaranum.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Með „Aðeins með skjáfyllihnappnum“ opnar strok upp skjáfylli í lóðréttri stöðu. Ýttu þar á skjáfyllihnappinn til að snúa í lárétta stöðu.'
   Download Settings:
     Download Folder: Myndbönd vistast í þessa möppu. Skildu reitinn eftir auðan til að nota niðurhalsmöppu kerfisins.
     Global Additional yt-dlp Arguments: Viðbótarviðföng skipanalínu sem eru send til yt-dlp við hvert niðurhal, til dæmis --cookies-from-browser firefox.

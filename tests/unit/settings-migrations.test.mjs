@@ -1188,6 +1188,8 @@ const LEGACY_SETTING_CASES = [
   [{ holdToDoublePlaybackSpeed: false }, { holdPlaybackRateMultiplier: 0 }],
   [{ showThumbnailPreviews: false }, { thumbnailPreviewMode: 'off' }],
   [{ thumbnailDataSaver: true }, { thumbnailDataSaverMode: 'always' }],
+  [{ rotateFullscreenToLandscape: false }, { fullscreenLandscapeRotation: 'never' }],
+  [{ rotateFullscreenToLandscape: false, fullscreenLandscapeRotation: 'button' }, { fullscreenLandscapeRotation: 'button' }],
   [{ scrollPlayerMode: 'off', scrollMiniPlayerEnabled: true }, { keepPlayerVisibleOnScroll: false }],
   [{ autoPictureInPictureMode: 'never' }, { keepPlayerVisibleOnScroll: false, autoPictureInPictureTriggers: [] }],
   [{ autoPictureInPictureMode: 'both' }, { keepPlayerVisibleOnScroll: true, autoPictureInPictureTriggers: ['tab', 'minimize'] }],

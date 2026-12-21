@@ -1287,6 +1287,10 @@ Settings:
       Metered: "Neurtutako sareetan"
       Always: "Beti"
       Custom: "Pertsonalizatua"
+    Landscape Rotation Modes:
+      Always: 'Beti'
+      Fullscreen Button: 'Pantaila osoko botoiarekin soilik'
+      Never: 'Inoiz ez'
   Channel Settings:
     Channel Settings: Kanalen ezarpenak
     Channel Settings Description: Gogoratu kanal bakoitzerako bideoak ikustean aukeratutako ezarpenak, kanal horretako beste bideo bat ikusten duzunean berriro aplikatzeko.
@@ -2660,6 +2664,7 @@ Video:
       Note at {time}: Oharra {time} unean
       Note: Oharra
     Hide Video: Ezkutatu bideoa
+    Rotate to Landscape: 'Biratu horizontalera'
   External Media:
     Open Local Network Link: "{url} ireki? Esteka honek ordenagailu honetara edo zure sare lokalera darama."
     Dislikes: "Desatsegitea | Desatsegiteak"
@@ -3074,6 +3079,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Sakatu birritan bideoaren eskuineko aldea aurrera egiteko edo ezkerrekoa atzera egiteko, aurrera / atzera egiteko tartearen arabera. Alde berean egindako sakatze bakoitzak berriro saltatzen du."
     Double-Tap With Two Fingers to Skip Chapters: "Sakatu birritan bi hatzekin bideoaren eskuineko aldea hurrengo kapitulura joateko, edo ezkerreko aldea uneko kapituluaren hasierara itzultzeko. Kapitulu baten lehen 3 segundoetan, ezkerreko aldeak aurreko kapitulura eramaten zaitu horren ordez; beraz, errepikatuz gero, kapituluetan atzera egingo duzu."
     Auto Select Dubs: Bideo baten jatorrizko audioa irakur ez dezakezun hizkuntza batean badago, irakur dezakezun hizkuntza bateko bikoizketa erreproduzitzen du, baldin badago. Aplikazioaren hizkuntza eta edukiaren hizkuntza irakur ditzakezu, baita "Itzulpena" atalean gehitutako hizkuntzak ere. Erreproduzigailuan beste audio-pista bat aukera dezakezu oraindik ere.
+    Rotate Wide Videos to Landscape in Fullscreen: '«Pantaila osoko botoiarekin soilik» aukerarekin, gora irristatzean pantaila osoa bertikalean irekitzen da. Sakatu han pantaila osoko botoia horizontalera biratzeko.'
   Download Settings:
     Download Folder: Bideoak karpeta honetan gordetzen dira. Utzi hutsik sistemako Deskargak karpeta erabiltzeko.
     Global Additional yt-dlp Arguments: Deskarga bakoitzean yt-dlp-ri emandako komando-lerroko argumentu gehigarriak; adibidez, --cookies-from-browser firefox.

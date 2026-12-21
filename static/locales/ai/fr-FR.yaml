@@ -1260,6 +1260,10 @@ Settings:
       Metered: "Sur les réseaux limités"
       Always: "Toujours"
       Custom: "Personnalisé"
+    Landscape Rotation Modes:
+      Always: 'Toujours'
+      Fullscreen Button: 'Uniquement avec le bouton plein écran'
+      Never: 'Jamais'
   Channel Settings:
     Channel Settings: Paramètres des chaînes
     Channel Settings Description: Mémorisez séparément pour chaque chaîne les paramètres choisis pendant le visionnage afin de les appliquer de nouveau à la prochaine vidéo de cette chaîne.
@@ -2622,6 +2626,7 @@ Video:
       Note at {time}: Note à {time}
       Note: Note
     Hide Video: Masquer la vidéo
+    Rotate to Landscape: 'Pivoter en paysage'
   External Media:
     Open Local Network Link: "Ouvrir {url} ? Ce lien pointe vers cet ordinateur ou votre réseau local."
     Dislikes: "Vote négatif | Votes négatifs | Votes négatifs"
@@ -3035,6 +3040,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Touchez deux fois le côté droit de la vidéo pour avancer ou le côté gauche pour reculer, selon le pas de l’avance/retour rapide. Chaque toucher supplémentaire du même côté avance ou recule à nouveau."
     Double-Tap With Two Fingers to Skip Chapters: "Touchez deux fois avec deux doigts le côté droit de la vidéo pour passer au chapitre suivant, ou le côté gauche pour revenir au début du chapitre actuel. Pendant les 3 premières secondes d'un chapitre, le côté gauche mène plutôt au chapitre précédent, si bien qu'en recommençant, vous remontez les chapitres un à un."
     Auto Select Dubs: Lorsque l’audio original d’une vidéo est dans une langue que vous ne comprenez pas, lit son doublage dans une langue que vous comprenez, s’il en existe un. Vous comprenez la langue de l’application, la langue du contenu et les langues ajoutées sous « Traduction ». Vous pouvez toujours choisir une autre piste audio dans le lecteur.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Avec « Uniquement avec le bouton plein écran », balayer vers le haut ouvre le plein écran en portrait. Appuyez alors sur le bouton plein écran pour pivoter en paysage.'
   Download Settings:
     Download Folder: Les vidéos sont enregistrées dans ce dossier. Laissez ce champ vide pour utiliser le dossier Téléchargements de votre système.
     Global Additional yt-dlp Arguments: Arguments de ligne de commande supplémentaires transmis à yt-dlp pour chaque téléchargement, par exemple --cookies-from-browser firefox.

@@ -47,7 +47,7 @@ async function withMobileVideo(run, { fromChannel = false } = {}) {
         HideComments: false,
         BackendPreference: 'invidious',
         BackendFallback: false,
-        RotateFullscreenToLandscape: false,
+        FullscreenLandscapeRotation: 'never',
         EnterFullscreenOnDisplayRotate: false,
         // The fullscreen comment test opens comments from this action
         FullscreenActions: ['comments'],
