@@ -12,3 +12,13 @@ export function migrateSyncServerUrl(value) {
   }
   return value
 }
+
+/**
+ * Sign-ins from before the sign-in ID lack one, which the ratings and
+ * syncs made with the account need, so they get one.
+ * @param {unknown} value the `youTubeAccount` setting
+ */
+export function migrateYouTubeAccount(value) {
+  if (typeof value?.credentials?.refresh_token !== 'string' || typeof value.signInId === 'string') return value
+  return { ...value, signInId: crypto.randomUUID() }
+}
