@@ -1074,7 +1074,7 @@
           @toggle-sponsorblock-info="toggleSponsorBlockInfo"
           @toggle-transcript="toggleTranscript"
           @toggle-live-chat="toggleLiveChat"
-          @open-cast-menu="$refs.chromecast?.openMenu()"
+          @open-cast-menu="trigger => $refs.chromecast?.openMenu(trigger)"
         >
           <template
             v-if="castButtonAvailable"
@@ -1117,7 +1117,10 @@
           class="watchVideo phoneDescriptionPreview"
           @open="openPhonePanel('description')"
         >
-          <template #stats>
+          <template
+            v-if="videoStatsAvailable"
+            #stats
+          >
             <WatchVideoStats
               :published="videoPublished"
               :view-count="videoViewCount"
@@ -1181,7 +1184,7 @@
           >
             <!-- The phone layout moves these here from the video info -->
             <template
-              v-if="phonePanelsEnabled"
+              v-if="phonePanelsEnabled && (videoStatsAvailable || videoCategory)"
               #stats
             >
               <WatchVideoStats

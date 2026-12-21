@@ -31,7 +31,7 @@
         <WatchVideoMoreActions
           :title="t('Video.More Options')"
           :actions="overflowMenuOptions"
-          @select="key => actions[key].run()"
+          @select="runOverflowedAction"
         />
       </FtIconButton>
       <slot name="trailing" />
@@ -53,7 +53,7 @@ import { isRendered } from '../../helpers/rendered'
  * @property {string} label
  * @property {string[]} icon
  * @property {boolean} [active]
- * @property {() => void} run
+ * @property {(trigger: HTMLElement | null) => void} run Gets the More button, which a sheet it opens returns focus to
  */
 
 const props = defineProps({
@@ -108,6 +108,11 @@ const overflowedActions = computed(() => new Set(props.labeled
 /** @param {string} key */
 function inToolbar(key) {
   return Boolean(props.actions[key]?.visible) && !overflowedActions.value.has(key)
+}
+
+/** @param {string} key */
+function runOverflowedAction(key) {
+  props.actions[key].run(toolbar.value?.querySelector('.moreActions > button') ?? null)
 }
 
 const overflowMenuOptions = computed(() => Object.entries(props.actions)

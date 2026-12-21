@@ -24,6 +24,12 @@
         class="publishedTimeAgo"
         :title="publishedDateText || null"
       >{{ publishedTimeAgo }}</span>
+      <!-- Upcoming videos have a date, but no time ago yet -->
+      <span
+        v-else-if="dateString"
+        class="publishedDate"
+        :title="publishedDateText"
+      >{{ dateString }}</span>
     </template>
     <template v-else>
       <span

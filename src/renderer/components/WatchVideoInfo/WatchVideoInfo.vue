@@ -795,14 +795,14 @@ const toolbarActions = computed(() => ({
     icon: ['fas', 'cast'],
     active: props.casting,
     opensOverlay: true,
-    run: () => emit('open-cast-menu')
+    run: trigger => emit('open-cast-menu', trigger)
   },
   channelSettings: {
     visible: props.phone && Boolean(channelSettingsButton.value?.hasActions),
     label: t('Video.Save Channel Setting'),
     icon: ['fas', 'floppy-disk'],
     opensOverlay: true,
-    run: () => channelSettingsButton.value?.openMenu()
+    run: trigger => channelSettingsButton.value?.openMenu(trigger)
   },
   sponsorBlock: {
     visible: useSponsorBlock.value && !props.isUpcoming && !props.hideFullscreenDockActions,

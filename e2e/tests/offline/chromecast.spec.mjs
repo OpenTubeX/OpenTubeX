@@ -257,6 +257,11 @@ test('phones pick casting protocols and devices from the context menu sheet', as
   await openCastMenu(page)
   await expect(page.locator('.castControl .iconDropdown')).toHaveCount(0)
   await expect(sheet.locator('.mobileLinkActionsHeader')).toHaveText('Cast')
+  // Phones open it from More, which gets the keyboard back when it closes
+  await page.keyboard.press('Escape')
+  await expect(sheet).toHaveCount(0)
+  await expect(page.locator('.videoOptions .moreActions > button')).toBeFocused()
+  await openCastMenu(page)
   await sheet.getByRole('menuitem', { name: 'DLNA', exact: true }).click()
   await expect(sheet.getByRole('menuitemcheckbox', { name: 'DLNA TV', exact: true, checked: false })).toBeEnabled()
   await sheet.getByRole('button', { name: 'Back', exact: true }).click()

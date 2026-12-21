@@ -472,8 +472,9 @@ onBeforeUnmount(() => {
 /**
  * @param {PointerEvent | null} e
  * @param {boolean} isRightOrLongClick
+ * @param {HTMLElement | null} [trigger] The button that phones return focus to, if not this one
  */
-function handleIconClick(e, isRightOrLongClick = false) {
+function handleIconClick(e, isRightOrLongClick = false, trigger = null) {
   if (!settingsOverlayActive.value) return
 
   if (props.disabled) {
@@ -486,7 +487,7 @@ function handleIconClick(e, isRightOrLongClick = false) {
   if ((!props.openOnRightOrLongClick || (props.openOnRightOrLongClick && isRightOrLongClick)) &&
     (props.forceDropdown || props.dropdownOptions.length > 0)) {
     if (!dropdownShown.value && (props.mobileActions || !slots.default) && usesMobileContextSheet()) {
-      openMobileContextMenu({ title: props.title, actions: getMobileDropdownActions(), trigger: ftIconButton.value?.firstElementChild })
+      openMobileContextMenu({ title: props.title, actions: getMobileDropdownActions(), trigger: trigger ?? ftIconButton.value?.firstElementChild })
       emit('dropdown-open')
       return
     }
@@ -661,8 +662,12 @@ function handleDropdownClick(option, event) {
 
 defineExpose({
   dropdownShown: computed(() => dropdownShown.value),
-  /** Acts like a press, for menus that a phone layout opens from elsewhere */
-  open: () => handleIconClick(null),
+  /**
+   * Acts like a press, for menus that a phone layout opens from elsewhere.
+   * Their sheet returns focus to the given trigger, such as a More button.
+   * @param {HTMLElement | null} [trigger]
+   */
+  open: trigger => handleIconClick(null, false, trigger),
   updateDropdownLayout: keepDropdownInViewport,
 
   hideDropdown: () => {

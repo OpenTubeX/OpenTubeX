@@ -106,6 +106,13 @@ test('phones save and forget channel settings from the More menu', async ({ app,
   await expect(sheet).toBeVisible()
   await expect(page.locator('.iconDropdown')).toHaveCount(0)
   await expect(sheet.locator('.mobileLinkActionsHeader')).toHaveText('Save channel setting…')
+  // Dismissing it returns the keyboard to More, since the toolbar has no button of its own for it
+  await page.keyboard.press('Escape')
+  await expect(sheet).toHaveCount(0)
+  await expect(page.locator(`${activeTab} .watchVideoInfo`).getByRole('button', { name: /^More options$/i })).toBeFocused()
+
+  await openSheet()
+  await expect(sheet).toBeVisible()
   await sheet.getByRole('menuitem', { name: 'Forget this setting: Video quality', exact: true }).click()
   await expect(sheet).toHaveCount(0)
   await expect.poll(async () => Object.keys((await savedValues(page))[1])).toEqual(['other'])

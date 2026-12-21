@@ -797,6 +797,14 @@ export default defineComponent({
     castingActive() {
       return this.chromecastActive || this.dlnaCastActive
     },
+    /**
+     * Whether the compact video stats have anything to show: their loading
+     * skeleton, the views, or when the video was published
+     */
+    videoStatsAvailable() {
+      return this.watchNextPending || (this.isLive && !this.isLiveContent) || this.videoPublished > 0 ||
+        (this.videoViewCount != null && !this.$store.getters.getHideVideoViews)
+    },
     castButtonAvailable() {
       return this.playerReady && (this.isElectron || this.isCapacitor) &&
         (this.castProtocols.includes('dlna') || (this.supportsChromecast && (this.castProtocols.includes('googleCast') || this.castProtocols.includes('fcast')))) &&
