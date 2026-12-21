@@ -13,3 +13,14 @@ export function getVideoBadgeState(video) {
     isUpcoming: Boolean(video.isUpcoming || video.premiere)
   }
 }
+
+/**
+ * A queue item as list items take it. Downloads and media from other sites open
+ * their own page and may have no length, which `getVideoBadgeState` would read as live.
+ * @template {{ route?: unknown, lengthSeconds?: unknown }} T
+ * @param {T} item
+ * @returns {T}
+ */
+export function queueItemListData(item) {
+  return item.route && item.lengthSeconds === undefined ? { ...item, lengthSeconds: '' } : item
+}

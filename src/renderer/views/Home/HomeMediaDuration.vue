@@ -36,7 +36,7 @@ const label = computed(() => {
   if (isStation) return t('Video.Station')
 
   let { lengthSeconds } = props.video
-  if (lengthSeconds === '' || lengthSeconds === '0:00') {
+  if (lengthSeconds === '' || lengthSeconds === 0 || lengthSeconds === '0:00') {
     lengthSeconds = store.getters.getHistoryCacheById[props.video.videoId]?.lengthSeconds
   }
   if (lengthSeconds == null || lengthSeconds === '') return ''

@@ -126,7 +126,7 @@
           <FtListVideo
             v-if="isYoutubeVideo(item)"
             class="queueVideo"
-            :data="listVideoData(item)"
+            :data="queueItemListData(item)"
             appearance="watchPlaylistItem"
             force-list-type="list"
             :row-menu-items="queueItemActions(item.queueItemId)"
@@ -243,6 +243,7 @@ import {
 import { useIncognitoTab } from '../../tabs/TabContext'
 import { getHistoryEntryProgress } from '../../helpers/history'
 import { formatDurationAsTimestamp } from '../../helpers/utils'
+import { queueItemListData } from '../../helpers/videoBadge'
 import { isVideoId } from '../../../sharedUtils.js'
 
 const phonePanelHeader = inject('phonePanelHeader', null)
@@ -332,11 +333,6 @@ function isYoutubeVideo(item) {
 /** @param {{ videoId: string, lengthSeconds?: number }} item */
 function externalProgress(item) {
   return getHistoryEntryProgress(store.getters.getHistoryCacheById[item.videoId], item.lengthSeconds)
-}
-
-// Downloads have no duration, which list items would otherwise show as live.
-function listVideoData(item) {
-  return item.route && item.lengthSeconds === undefined ? { ...item, lengthSeconds: '' } : item
 }
 
 function playQueuedVideo(queueItemId, opensWatchPage = true) {

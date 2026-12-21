@@ -636,7 +636,7 @@
                         height="90"
                         loading="lazy"
                       />
-                      <HomeMediaDuration :video="video" />
+                      <HomeMediaDuration :video="queueItemListData(video)" />
                     </span>
                     <span class="mediaDetails">
                       <strong
@@ -860,6 +860,7 @@ import { useTabContext } from '../../tabs/TabContext'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { getExternalMediaHistoryId, isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { getVideoThumbnailUrl } from '../../helpers/utils'
+import { queueItemListData } from '../../helpers/videoBadge'
 import { isSignedInToYouTube } from '../../helpers/youtube-account-state'
 import { getPostTabTitle } from '../../helpers/tabTitles'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
