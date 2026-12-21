@@ -2326,12 +2326,14 @@ test('live checks retry failed local uploads before clearing the sync error', as
 
 // A server that keeps the encrypted collections devices upload, except the one named by `failingUpload`
 function encryptedSyncServer({ writeReceipts = false } = {}) {
-  const server = { collections: new Map(), failingUpload: null, writes: new Map() }
+  const server = { collections: new Map(), failingUpload: null, writes: new Map(), beforeReceipt: null }
   server.respond = async (url, options) => {
     const path = new URL(url).pathname
     if (path === '/health') return { capabilities: { encrypted_sync: 1, live_sync: 1, ...(writeReceipts ? { write_receipts: 1 } : {}) } }
     const receipt = writeReceipts && path.match(/^\/v1\/encrypted_sync\/([^/]+)\/writes\/([^/]+)$/)
     if (receipt) {
+      server.beforeReceipt?.()
+      server.beforeReceipt = null
       const revision = server.writes.get(`${receipt[1]}/${receipt[2]}`)
       return revision === undefined ? new Response('{}', { status: 404 }) : { revision }
     }
@@ -2609,6 +2611,36 @@ for (const writeReceipts of [true, false]) {
     assert.equal(JSON.parse(a.settings.syncServerSnapshot).pendingWrites, undefined)
   })
 }
+
+test('an upload saved only after the next sync downloaded keeps its additions', async () => {
+  const server = encryptedSyncServer({ writeReceipts: true })
+  let delayUpload = false
+  const a = fixture({ syncServerDeviceId: 'desktop' }, {
+    encrypted: true,
+    respond: async (url, options) => {
+      if (delayUpload && options.method === 'PUT') {
+        delayUpload = false
+        // The server saves the upload once the next sync has downloaded.
+        server.beforeReceipt = () => server.respond(url, options)
+        throw new TypeError('Failed to fetch')
+      }
+      return server.respond(url, options)
+    },
+  })
+  const subscriptions = () => a.context.rootState.profiles.profileList[0].subscriptions
+  const remote = async () => (await privacy.decryptSyncDocument(
+    server.collections.get('subscriptions').payload, a.settings.syncServerPrivacyKey, collectionContext('subscriptions')
+  )).map(channel => channel.id).sort()
+  await a.actions.syncWithSyncServer(a.context)
+
+  subscriptions().push({ id: 'UC-here', name: 'Here' })
+  delayUpload = true
+  await assert.rejects(a.actions.syncWithSyncServer(a.context))
+
+  await a.actions.syncWithSyncServer(a.context)
+  assert.deepEqual(Array.from(subscriptions(), channel => channel.id).sort(), ['UC-here', 'private-channel'])
+  assert.deepEqual(await remote(), ['UC-here', 'private-channel'])
+})
 
 test('disconnecting while a cancelled sync saves its baselines leaves them cleared', async () => {
   const { respond } = encryptedSyncServer()

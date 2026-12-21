@@ -937,7 +937,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     }
     for (const collection of appliedCollections) {
       if (skippedCollections.has(collection)) continue
-      delete pendingWrites[remoteName(collection)]
+      // This sync resolved it, unless it still keeps it for a later one.
+      if (!next.pendingWrites?.[remoteName(collection)]) delete pendingWrites[remoteName(collection)]
       // syncSettings saves the entries it applied on its own
       const value = !encryptedCollections
         ? next[collection]
@@ -966,16 +967,26 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
    * the baseline that sync saved without them.
    * @param {string[]} collections
    * @param {Record<string, unknown>} capabilities
+   * @param {Record<string, { revision: number }>} downloaded the revision of each collection this sync merges
    */
-  async function resolvePendingWrites(collections, capabilities) {
+  async function resolvePendingWrites(collections, capabilities, downloaded) {
     const pendingWrites = { ...previous.pendingWrites }
     for (const collection of collections) {
       const name = remoteName(collection)
       const write = pendingWrites[name]
-      if (write === undefined) continue
+      // Asked again once the server keeps receipts
+      if (write === undefined || capabilities.write_receipts !== 1) continue
+      if (typeof write?.id !== 'string') {
+        delete pendingWrites[name]
+        continue
+      }
+      const savedRevision = await networkClient.getEncryptedSyncWrite(name, write.id)
+      // Saved after the download, which lacks its additions, so its baseline
+      // would make them look removed. The next sync downloads it.
+      if (savedRevision !== null && savedRevision > (downloaded[collection]?.revision ?? 0)) continue
       delete pendingWrites[name]
-      if (capabilities.write_receipts !== 1 || typeof write?.id !== 'string') continue
-      if (await networkClient.getEncryptedSyncWrite(name, write.id) === null) continue
+      // Not saved, or so long ago that the server no longer knows
+      if (savedRevision === null) continue
       previous[collection] = write.baseline
       next[collection] = write.baseline
     }
@@ -1433,7 +1444,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         refreshSyncServerAccount(context)
         return null
       }
-      await resolvePendingWrites(uploadCollections, capabilities)
+      await resolvePendingWrites(uploadCollections, capabilities, remote)
       client = new EncryptedSyncAdapter(document)
       if (migratedPlaybackSpeeds) {
         client.touched.add('settings')
