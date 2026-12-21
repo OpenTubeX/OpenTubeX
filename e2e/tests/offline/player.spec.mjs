@@ -2296,7 +2296,7 @@ test.describe('scroll mini player', () => {
       await page.locator('.profileTrigger').click()
       await expect(quickSettings).toBeHidden()
 
-      await page.locator('.topNav .settingsButton').click()
+      await goTo(page, 'settings')
       const settings = page.getByRole('dialog', { name: 'Settings', exact: true })
       await expectOverlayAbovePlayer(player, settings)
       await settings.getByRole('button', { name: 'Close', exact: true }).click()
@@ -2315,7 +2315,7 @@ test.describe('scroll mini player', () => {
       await page.locator('.tabBar .newTabButton').click()
       await expect(player).toHaveClass(/scrollMiniPlayer/)
 
-      await page.locator('.topNav .settingsButton').click()
+      await goTo(page, 'settings')
       const settings = page.getByRole('dialog', { name: 'Settings', exact: true })
       await settings.locator('.settingsMenu [data-section="playback"]').click()
       await settings.locator('[data-settings-tab="viewing"]').click()
