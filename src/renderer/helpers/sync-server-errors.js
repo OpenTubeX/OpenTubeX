@@ -226,6 +226,22 @@ export function expiredSyncSession(settings) {
   }
 }
 
+/** The settings that tell an unfinished disconnect, see `isUnfinishedSyncDisconnect` */
+export const UNFINISHED_DISCONNECT_SETTINGS = /** @type {const} */ ([
+  'syncServerToken', 'syncServerUsername', 'syncServerPrivacyMode', 'syncServerPrivacyKey', 'syncServerPrivacySalt',
+])
+
+/**
+ * Whether a disconnect stopped halfway, such as when the app quit. It clears
+ * the token, then the username, then the rest, and an expired session keeps
+ * the username, so privacy settings left without either mean it did not finish.
+ * @param {{ syncServerToken?: string, syncServerUsername?: string, syncServerPrivacyMode?: string, syncServerPrivacyKey?: string, syncServerPrivacySalt?: string }} settings
+ */
+export function isUnfinishedSyncDisconnect({ syncServerToken, syncServerUsername, syncServerPrivacyMode = 'unknown', syncServerPrivacyKey, syncServerPrivacySalt }) {
+  return !syncServerToken && !syncServerUsername &&
+    (syncServerPrivacyMode !== 'unknown' || Boolean(syncServerPrivacyKey) || Boolean(syncServerPrivacySalt))
+}
+
 /**
  * Whether authentication is recovering the same expired sync session.
  * @param {object} session

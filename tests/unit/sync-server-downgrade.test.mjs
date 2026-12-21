@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { toRaw } from 'vue'
 import { DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeIds as mergeSyncIds, videoToRemote as syncVideoToRemote, selectChangedHistory, mergeChangedHistoryBaseline } from '../../src/renderer/helpers/sync-history-merge.js'
 import { createHistoryChangeTracker } from '../../src/renderer/helpers/sync-history-changes.js'
@@ -2981,6 +2982,32 @@ test('a sync saves no baselines once another window signed out', async () => {
   assert.ok(f.requests.some(request => request.url.endsWith('/encrypted_sync/subscriptions')), 'the sync downloaded the collections')
   assert.equal(f.settings.syncServerSnapshot, '{}')
   assert.equal(f.settings.syncServerLastSyncAt, undefined)
+})
+
+test('a sync saves its baselines after another window changed the password', async () => {
+  // The password change saves its token once this sync started, which has not heard of it yet.
+  const digest = token => createHash('sha256').update(token).digest('hex')
+  let reads = 0
+  const f = fixture({}, {
+    encrypted: true,
+    settingsReader: settings => Object.entries(reads++ === 0
+      ? settings
+      : { ...settings, syncServerToken: 'new-password-token', syncServerTokenRotation: JSON.stringify([digest('saved-token'), digest('new-password-token')]) })
+      .map(([_id, value]) => ({ _id, value })),
+  })
+  assert.notEqual(await f.actions.syncWithSyncServer(f.context), null)
+  assert.notEqual(f.settings.syncServerSnapshot, '{}')
+  assert.ok(f.settings.syncServerLastSyncAt > 0)
+})
+
+test('a password change saves which token it replaced', async () => {
+  const digest = token => createHash('sha256').update(token).digest('hex')
+  const f = fixture({}, {
+    respond: url => new URL(url).pathname === '/health' ? { capabilities: {} } : undefined,
+  })
+  const change = { serverUrl: 'https://sync.example', previousToken: 'saved-token', token: 'new-password-token' }
+  assert.equal(await f.actions.replaceSyncServerPasswordToken(f.context, change), true)
+  assert.equal(f.settings.syncServerTokenRotation, JSON.stringify([digest('saved-token'), digest('new-password-token')]))
 })
 
 test('a rejected earlier session does not sign out the one another window signed in with since', async () => {

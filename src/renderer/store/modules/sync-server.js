@@ -30,6 +30,8 @@ import {
   getSavedOtherDeviceSessions,
   expiredSyncSession,
   isExpiredSessionReauthentication,
+  isUnfinishedSyncDisconnect,
+  UNFINISHED_DISCONNECT_SETTINGS,
   isAccountDeletedError,
   isSessionExpiredError,
   isServerBusyError,
@@ -300,21 +302,11 @@ async function isSavedSession({ token, account, deleted = false }) {
 }
 
 /**
- * Whether a disconnect stopped halfway, such as when the app quit. It clears
- * the token, then the username, then the rest, and an expired session keeps
- * the username, so privacy settings left without either mean it did not finish.
- * @param {{ syncServerToken?: string, syncServerUsername?: string, syncServerPrivacyMode?: string, syncServerPrivacyKey?: string }} settings
- */
-function isUnfinishedDisconnect({ syncServerToken, syncServerUsername, syncServerPrivacyMode = 'unknown', syncServerPrivacyKey }) {
-  return !syncServerToken && !syncServerUsername && (syncServerPrivacyMode !== 'unknown' || Boolean(syncServerPrivacyKey))
-}
-
-/**
  * Saves what a change the server confirmed means for this window's baselines.
  * The change stands also when the account was replaced or signed out
  * meanwhile, and then this skips them.
  * @param {string} token the session that made the change
- * @param {() => Promise<void>} write
+ * @param {(savedToken: string) => Promise<void>} write gets the saved token, see `trackBaselineWrite`
  * @returns {Promise<boolean>} whether it saved them
  */
 async function adoptConfirmedChange(token, write) {
@@ -370,18 +362,48 @@ async function revokeRefusedSession(serverUrl, token) {
 }
 
 /**
+ * A digest of a session token, so the rotation record holds no usable token.
+ * @param {string} token
+ */
+async function tokenDigest(token) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)))
+  return Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('')
+}
+
+/**
+ * The saved token, while it is `token` or a password change replaced `token`
+ * with it, see `replaceSyncServerPasswordToken`. Call it with the account
+ * lock held.
+ * @param {string} token
+ * @returns {Promise<string | null>} null once the account was replaced or signed out
+ */
+async function savedTokenOfSession(token) {
+  const saved = await savedSyncServerToken()
+  if (saved === token) return saved
+  if (!saved || !token) return null
+  try {
+    const [from, to] = JSON.parse(await DBSettingHandlers.findValue('syncServerTokenRotation') || '[]')
+    return from === await tokenDigest(token) && to === await tokenDigest(saved) ? saved : null
+  } catch {
+    return null
+  }
+}
+
+/**
  * Saves baselines of the session with `token`, unless any window has replaced
- * the account since.
+ * the account since. A password change keeps the account, and `write` gets
+ * the token it saved.
  * @template T
  * @param {string} token
- * @param {() => Promise<T>} write
+ * @param {(savedToken: string) => Promise<T>} write
  * @returns {Promise<T>}
  */
 async function trackBaselineWrite(token, write) {
   if (disconnecting > 0) throw new SyncServerCancelledError()
   const promise = withLock(SYNC_ACCOUNT_LOCK, async () => {
-    if (await savedSyncServerToken() !== token) throw new SyncServerCancelledError()
-    return write()
+    const saved = await savedTokenOfSession(token)
+    if (saved === null) throw new SyncServerCancelledError()
+    return write(saved)
   }, { mode: 'shared' })
   baselineWrites.add(promise)
   try {
@@ -785,9 +807,16 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   // playlist merge maps. A separate profile's playlists have none.
   const playlistSnapshot = () => settings.syncServerSyncPlaylists && dataScope === null ? next.playlists ?? null : null
   const historyAccount = getSyncAccount(settings)
-  const isSameAccount = () => isSameSyncAccount(rootState.settings, historyAccount)
+  // A password change in another window keeps the account. This window may
+  // still show either token until its settings update arrives.
+  const accountTokens = new Set([historyAccount[1]])
+  const isSameAccount = () => getSyncAccount(rootState.settings)
+    .every((value, index) => index === 1 ? accountTokens.has(value) : value === historyAccount[index])
   /** @type {<T>(write: () => Promise<T>) => Promise<T>} */
-  const writeBaselines = write => trackBaselineWrite(historyAccount[1], write)
+  const writeBaselines = write => trackBaselineWrite(historyAccount[1], saved => {
+    accountTokens.add(saved)
+    return write()
+  })
   // Deletions made or reviewed before this sync; ones made while it runs wait for the next.
   // A separate profile's lists take the deletions made in its data.
   const commonDeletions = Object.entries(syncDeletions.snapshot())
@@ -2433,10 +2462,14 @@ const actions = {
     const scopeKey = syncScopeKey(dataScope)
     const collection = scopedSyncCollection('watchStats', scopeKey)
     const savedReset = savedWatchStatsReset(settings, dataScope)
-    const assertCurrentAccount = client => {
+    /**
+     * @param {SyncServerClient} client
+     * @param {string} [rotatedToken] the token a password change replaced the session's with
+     */
+    const assertCurrentAccount = (client, rotatedToken = settings.syncServerToken) => {
       assertSyncEnabled(rootState, client)
       if (activityAccountKey(rootState.settings) !== activityAccountKey(settings) ||
-          rootState.settings.syncServerToken !== settings.syncServerToken ||
+          (rootState.settings.syncServerToken !== settings.syncServerToken && rootState.settings.syncServerToken !== rotatedToken) ||
           !rootState.settings.syncServerSyncWatchStats ||
           shownDataScope(rootGetters) !== dataScope) throw new SyncServerCancelledError()
     }
@@ -2480,8 +2513,8 @@ const actions = {
           }
           // The server holds the replacement, which this window shows only
           // while the account and statistics are still the ones it replaced.
-          const adopted = await adoptConfirmedChange(client.token, async () => {
-            assertCurrentAccount(client)
+          const adopted = await adoptConfirmedChange(client.token, async savedToken => {
+            assertCurrentAccount(client, savedToken)
             collectionCache.put(collection, saved.revision, next)
             const snapshot = parseSnapshot(rootState.settings.syncServerSnapshot)
             await dispatch('updateSyncServerSnapshot', JSON.stringify(writeScopedSnapshot(
@@ -2891,10 +2924,10 @@ const actions = {
         // Another window may have signed in, or expired its session, since.
         if (ended && 'unfinished' in ended) {
           const saved = {}
-          for (const key of ['syncServerToken', 'syncServerUsername', 'syncServerPrivacyMode', 'syncServerPrivacyKey']) {
+          for (const key of UNFINISHED_DISCONNECT_SETTINGS) {
             saved[key] = await DBSettingHandlers.findValue(key) ?? undefined
           }
-          if (!isUnfinishedDisconnect(saved)) return false
+          if (!isUnfinishedSyncDisconnect(saved)) return false
         } else if (ended && !await isSavedSession(ended)) {
           return false
         }
@@ -3094,7 +3127,7 @@ const actions = {
   async initializeSyncServer({ commit, dispatch, rootGetters, rootState, state }, { skipIfRecent = true } = {}) {
     installSyncServerListeners({ dispatch, rootState })
 
-    if (isUnfinishedDisconnect(rootState.settings)) {
+    if (isUnfinishedSyncDisconnect(rootState.settings)) {
       try {
         // Unless another window signed in meanwhile
         if (await dispatch('disconnectSyncServer', { unfinished: true }) !== false) return
@@ -3295,6 +3328,10 @@ const actions = {
   async replaceSyncServerPasswordToken({ dispatch }, { serverUrl, previousToken, token }) {
     const replaced = await replaceSyncAccount(async () => {
       if (await savedSyncServerToken() !== previousToken) return false
+      // Other windows may still save the baselines of uploads they made with
+      // the previous token, see `savedTokenOfSession`.
+      await dispatch('updateSyncServerTokenRotation',
+        JSON.stringify([await tokenDigest(previousToken), await tokenDigest(token)]), { root: true })
       return await dispatch('replaceSyncServerToken', token) !== false
     })
     // Nothing uses the session the server opened for it then.

@@ -4,6 +4,8 @@
  * until sync is enabled or a sync action is actually invoked.
  */
 
+import { isUnfinishedSyncDisconnect } from '../../helpers/sync-server-errors.js'
+
 function activityAccountKey(settings) {
   return JSON.stringify([
     settings.syncServerUrl,
@@ -150,7 +152,9 @@ const ACTION_NAMES = [
 const actions = Object.fromEntries(ACTION_NAMES.map(name => [
   name,
   async (context, payload) => {
-    if (!loadedModule && SKIP_WHEN_UNCONFIGURED.has(name) && !isSyncConfigured(context.rootState)) {
+    // Starting also finishes a disconnect that stopped halfway.
+    if (!loadedModule && SKIP_WHEN_UNCONFIGURED.has(name) && !isSyncConfigured(context.rootState) &&
+        !(name === 'initializeSyncServer' && isUnfinishedSyncDisconnect(context.rootState?.settings ?? {}))) {
       return
     }
     const mod = await loadSyncServerModule()

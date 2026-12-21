@@ -143,6 +143,7 @@ export const SETTING_TRAITS = Object.freeze({
   syncServerSettingUpdatedAt: { transferable: false },
   syncServerLastSyncAt: { transferable: false },
   syncServerExpiredSession: { transferable: false },
+  syncServerTokenRotation: { transferable: false },
   syncServerSnapshot: { transferable: false },
   syncServerActivityClearedThrough: { transferable: false },
   // Seen marks sync with the history.
