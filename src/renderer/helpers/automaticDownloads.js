@@ -86,6 +86,8 @@ export async function startAutomaticDownloadsForChannel(channel, videos, source,
   if (!Array.isArray(videos)) {
     return
   }
+  // Only what the channel lists, not the older uploads that the cache keeps
+  videos = videos.filter(video => video?.lastListedAt === undefined)
 
   const rawRule = parseAutomaticDownloadRules(store.getters.getYtDlpAutomaticDownloadRules)[channel.id]
   if (!rawRule) {

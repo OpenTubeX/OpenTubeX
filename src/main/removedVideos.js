@@ -120,12 +120,16 @@ async function getTrackedChannelIds() {
 
 /**
  * The videos that the stored feeds of the channels list, which are available.
+ * Older uploads that the feeds only kept are left out, as the latest refresh
+ * did not list them, see `keepOlderSubscriptionUploads`.
  * @param {Iterable<string>} channelIds
  */
 async function getListedVideoIds(channelIds) {
   const docs = await subscriptionCache.findAsync(createIdQuery('_id', [...channelIds]))
   return new Set(docs.flatMap(doc => [...REMOVED_VIDEO_FEEDS].flatMap(field => (
-    Array.isArray(doc[field]) ? doc[field].map(entry => entry?.videoId).filter(id => typeof id === 'string') : []
+    Array.isArray(doc[field])
+      ? doc[field].filter(entry => entry?.lastListedAt === undefined).map(entry => entry?.videoId).filter(id => typeof id === 'string')
+      : []
   ))))
 }
 
@@ -289,7 +293,10 @@ export async function observeSubscriptionFeedReplacements(replacements) {
     const observedAt = Date.now()
     const tracked = await getTrackedChannelIds()
 
-    const listed = new Set(feeds.flatMap(({ entries }) => entries.map(entry => entry?.videoId).filter(id => typeof id === 'string')))
+    // A write of the whole cached feed, such as a collaboration check, also has
+    // the older uploads that the feed only kept, which it didn't see listed.
+    const listed = new Set(feeds.flatMap(({ entries }) => entries
+      .filter(entry => entry?.lastListedAt === undefined).map(entry => entry?.videoId).filter(id => typeof id === 'string')))
     /** @type {Map<string, object>} */
     const candidates = new Map()
     for (const { channelId, field, previous, previousTimestamp, entries } of feeds) {
@@ -297,7 +304,8 @@ export async function observeSubscriptionFeedReplacements(replacements) {
       for (const entry of findMissingFeedEntries(previous, entries)) {
         // A video can move to another feed of the channel, such as a stream that ended.
         if (listed.has(entry.videoId) || candidates.has(entry.videoId)) continue
-        const lastSeenAt = new Date(previousTimestamp).getTime()
+        // An upload the previous write only kept was last listed before it.
+        const lastSeenAt = typeof entry.lastListedAt === 'number' ? entry.lastListedAt : new Date(previousTimestamp).getTime()
         candidates.set(entry.videoId, pendingRecord({
           videoId: entry.videoId,
           channelId,

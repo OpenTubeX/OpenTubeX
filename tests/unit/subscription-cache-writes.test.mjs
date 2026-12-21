@@ -200,6 +200,7 @@ for (const delayDatabaseReply of [false, true]) {
     const context = vm.createContext({
       saveIndexedFeedEntries() {},
       console,
+      toRaw,
       ...feedState,
       ensureSubscriptionFeedEntryState,
       keepCachedSubscriptionCollaborations,
@@ -745,3 +746,100 @@ for (const [name, partialCache] of [
     assert.deepEqual(writes, [])
   })
 }
+
+test('a feed refresh keeps the cached uploads older than the ones it returns, as the store and other windows do', async () => {
+  const db = { subscriptionCache: memoryDatastore('subscription-cache') }
+  const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
+  const windowStore = () => {
+    const context = vm.createContext({ console, toRaw, ...feedState })
+    vm.runInContext(moduleSource, context)
+    return context.cacheModule
+  }
+  const writer = windowStore()
+  const other = windowStore()
+  const write = async (field, mutation, cacheKey, entries, timestamp, extra = {}) => {
+    const update = { channelId: 'channel', field, entries, timestamp: new Date(timestamp), ...extra }
+    const replacements = []
+    await Cache.updateFeeds([update], replacement => replacements.push(replacement))
+    // The window that wrote the feed keeps the same older uploads, and the
+    // others store the entries that the datastore broadcasts
+    writer.mutations[mutation](writer.state, update)
+    other.mutations[mutation](other.state, { ...update, entries: replacements[0].stored, stored: true })
+    const stored = (await db.subscriptionCache.findOneAsync({ _id: 'channel' }))[field]
+    assert.deepEqual(writer.state[cacheKey].channel.videos, stored, 'the window that wrote the feed keeps what the datastore stored')
+    assert.deepEqual(other.state[cacheKey].channel.videos, stored, 'other windows keep what the datastore stored')
+    return stored
+  }
+  const video = (videoId, extra = {}) => ({ videoId, title: `${videoId} title`, isNewInSubscriptionFeed: false, ...extra })
+
+  await write('videos', 'updateVideoCacheByChannel', 'videoCache', [
+    video('upcoming', { isUpcoming: true }),
+    video('newer'),
+    video('deleted'),
+    video('middle'),
+    video('kept', { viewCount: 10, isNewInSubscriptionFeed: true }),
+    video('older'),
+    video('ended-stream', { liveNow: true }),
+    video('collaboration', { isCollaboration: true }),
+  ], 1000, { collaborationsCheckedAt: 1000 })
+
+  // The next refresh returns only the newest uploads, with updated details
+  const stored = await write('videos', 'updateVideoCacheByChannel', 'videoCache', [
+    video('newest', { isNewInSubscriptionFeed: true }),
+    video('newer', { title: 'Renamed', viewCount: 50, published: 2000 }),
+    video('middle'),
+    video('collaboration', { isCollaboration: true }),
+  ], 2000, { collaborationsCheckedAt: 2000 })
+  assert.deepEqual(stored.map(entry => entry.videoId), ['newest', 'newer', 'middle', 'kept', 'older', 'collaboration'],
+    'the deleted upload between returned ones, the upcoming one and the stream are dropped, and collaborations follow the uploads')
+  assert.equal(stored[1].title, 'Renamed', 'a returned upload replaces its cached details')
+  assert.equal(stored[1].viewCount, 50)
+  assert.equal(stored[3].isNewInSubscriptionFeed, true, 'a kept upload keeps its state')
+  assert.deepEqual(stored.map(entry => entry.lastListedAt), [undefined, undefined, undefined, 1000, 1000, undefined],
+    'kept uploads record when a refresh last listed them')
+
+  // A window that missed a write still ends up with what the datastore stored
+  other.state.videoCache.channel.videos.push(video('missed'))
+  const shorter = await write('videos', 'updateVideoCacheByChannel', 'videoCache', [video('newest')], 2500, { collaborationsCheckedAt: 2500 })
+  assert.deepEqual(shorter.map(entry => [entry.videoId, entry.lastListedAt]),
+    [['newest', undefined], ['newer', 2000], ['middle', 2000], ['kept', 1000], ['older', 1000]])
+
+  // A refresh that no longer reaches back to the cached uploads keeps them all, up to the cap
+  const many = Array.from({ length: feedState.MAX_CACHED_FEED_UPLOADS }, (_, index) => video(`short-${index}`, { published: 1000 - index }))
+  await write('shorts', 'updateShortsCacheByChannel', 'shortsCache', many.slice(10), 3000)
+  const capped = await write('shorts', 'updateShortsCacheByChannel', 'shortsCache', [video('new-short', { published: 2000 }), ...many.slice(0, 10)], 4000)
+  assert.equal(capped.length, feedState.MAX_CACHED_FEED_UPLOADS)
+  assert.deepEqual(capped.slice(0, 2).map(entry => entry.videoId), ['new-short', 'short-0'])
+  assert.equal(capped.at(-1).videoId, `short-${feedState.MAX_CACHED_FEED_UPLOADS - 2}`, 'the oldest uploads past the cap are dropped')
+  // Without a common upload, those published after the ones it lists are gone, as the channel removed them
+  assert.deepEqual((await write('shorts', 'updateShortsCacheByChannel', 'shortsCache', [video('older-short', { published: 960 })], 4500))
+    .map(entry => entry.videoId), ['older-short', ...many.slice(40, feedState.MAX_CACHED_FEED_UPLOADS - 1).map(entry => entry.videoId)])
+
+  // A channel without uploads keeps none, and posts are replaced
+  assert.deepEqual(await write('liveStreams', 'updateLiveCacheByChannel', 'liveCache', [video('past-stream')], 5000), [video('past-stream')])
+  assert.deepEqual(await write('liveStreams', 'updateLiveCacheByChannel', 'liveCache', [], 6000), [])
+  await Cache.updateFeeds([{ channelId: 'channel', field: 'communityPosts', entries: [{ postId: 'old' }], timestamp: new Date(1000) }])
+  await Cache.updateFeeds([{ channelId: 'channel', field: 'communityPosts', entries: [{ postId: 'new' }], timestamp: new Date(2000) }])
+  assert.deepEqual((await db.subscriptionCache.findOneAsync({ _id: 'channel' })).communityPosts, [{ postId: 'new' }])
+
+  // A removed channel's uploads don't come back with its next write
+  await Cache.deleteMultipleChannels(['channel'])
+  for (const { mutations, state } of [writer, other]) mutations.clearCachesForManyChannels(state, ['channel'])
+  assert.deepEqual((await write('videos', 'updateVideoCacheByChannel', 'videoCache', [video('newest')], 7000)).map(entry => entry.videoId), ['newest'])
+
+  // Browser tabs share no state, so the tab that wrote a feed takes over what
+  // the browser cache stored, which another tab can have changed
+  const tabStored = [video('tab-short'), video('kept-by-other-tab', { lastListedAt: 1000 })]
+  const tab = vm.createContext({
+    console, toRaw, ...feedState, saveIndexedFeedEntries() {}, DBSubscriptionCacheHandlers: { updateShortsByChannelId: async () => tabStored },
+  })
+  vm.runInContext(moduleSource, tab)
+  tab.cacheModule.state.shortsCache.channel = { videos: [video('tab-short'), video('dropped-by-other-tab')], timestamp: new Date(1000) }
+  await tab.cacheModule.actions.updateSubscriptionShortsCacheByChannel({
+    state: tab.cacheModule.state,
+    rootGetters: {},
+    commit: (type, payload) => tab.cacheModule.mutations[type](tab.cacheModule.state, payload),
+    dispatch: async () => {},
+  }, { channelId: 'channel', videos: [video('tab-short')], timestamp: new Date(2000) })
+  assert.deepEqual(structuredClone(tab.cacheModule.state.shortsCache.channel.videos), tabStored)
+})

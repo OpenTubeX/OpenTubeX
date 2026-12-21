@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
     contentType: 'text/html', body: '<!doctype html><title>Subscription cache tests</title>'
   }))
   await page.goto('http://subscription-cache.test/')
-  await page.evaluate(`${seenSource.replaceAll('export function', 'function')}\n${source.replace(/^import .*\n/m, '').replace('export function', 'function')}; window.createTestCache = createBrowserSubscriptionCache`)
+  await page.evaluate(`${seenSource.replace(/^export /gm, '')}\n${source.replace(/^import .*\n/m, '').replace('export function', 'function')}; window.createTestCache = createBrowserSubscriptionCache`)
 })
 
 for (const [tab, field, update] of [

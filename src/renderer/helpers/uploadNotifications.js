@@ -44,6 +44,9 @@ export function includeNotificationChannels(subscriptions, feedType) {
 export function reportSubscriptionUploads(channelId, feedType, entries) {
   if (!supportsUploadNotifications || !store.getters.getEnableUploadNotifications) return
   if (configuration?.enabled !== true || !configuration.channels[channelId]?.feedTypes.includes(feedType)) return
+  // Only what the channel lists. An older upload that the cache keeps would
+  // otherwise count as known, so a list without one would not start a new baseline.
+  entries = entries.filter(entry => entry?.lastListedAt === undefined)
   const uploads = entries.filter(entry => entry?.isCollaboration !== true)
   // New entries are the ones before the first known one, and collaborations
   // follow the uploads, so each list is checked on its own. The receiver

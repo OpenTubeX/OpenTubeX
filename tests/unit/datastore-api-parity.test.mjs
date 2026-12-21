@@ -424,7 +424,7 @@ const recorded = {
       args: [[{ channelId, field: 'videos', entries: [] }, { channelId: otherChannelId, field: 'shorts', entries: [] }]],
       store: {
         updateFeeds: async (_updates, onReplaced) => {
-          onReplaced({ channelId, removed: ['old'] })
+          onReplaced({ channelId, removed: ['old'], stored: [{ videoId: 'new' }, { videoId: 'old' }] })
           return [true, false]
         },
       },
@@ -432,9 +432,10 @@ const recorded = {
       calls: [
         ['updateFeeds', [[{ channelId, field: 'videos', entries: [] }, { channelId: otherChannelId, field: 'shorts', entries: [] }]]],
         ['recordSubscriptionFeedTitles', [[{ channelId, field: 'videos', entries: [] }]]],
-        ['observeSubscriptionFeedReplacements', [[{ channelId, removed: ['old'] }]]],
+        ['observeSubscriptionFeedReplacements', [[{ channelId, removed: ['old'], stored: [{ videoId: 'new' }, { videoId: 'old' }] }]]],
       ],
-      broadcasts: [{ event: 'updateFeeds', data: [{ channelId, field: 'videos', entries: [] }] }],
+      // The other windows receive the entries the datastore stored
+      broadcasts: [{ event: 'updateFeeds', data: [{ channelId, field: 'videos', entries: [{ videoId: 'new' }, { videoId: 'old' }], stored: true }] }],
       reply: [true, false],
     }, {
       name: 'sends nothing when every stored feed was newer',

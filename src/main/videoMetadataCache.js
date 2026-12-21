@@ -553,7 +553,9 @@ export async function recordSubscriptionFeedTitles(updates) {
         return entries.map(entry => ({
           videoId: entry?.videoId,
           title: entry?.title,
-          observedAt,
+          // Writes of a whole cached feed, such as a collaboration check, also
+          // send the older uploads it only kept, which were seen when last listed.
+          observedAt: typeof entry?.lastListedAt === 'number' ? entry.lastListedAt : observedAt,
           original: entry?.isRSS === true || !contactsYouTube,
           // Collaborations belong to another channel, and members-only videos leave the feed with their setting.
           ...(entry?.isCollaboration !== true && entry?.isMembersOnly !== true && {

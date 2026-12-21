@@ -20,7 +20,7 @@ import { createIdQuery } from '../idQuery'
 import { createSerialQueue } from '../../serialQueue.js'
 import { SEEN_VIDEO_MARKS, keepsSeenVideoMark } from '../../subscriptionSeenVideos'
 import { applySeenMarkChanges, hasSeenMarkChanges, indexSeenMarks, latestSeenMarkTimestamp, planSeenMarkChanges } from '../../seenMarks'
-import { isOlderCollaborationCheck, keepStoredSubscriptionCollaborations, preserveSubscriptionSeenEntries, subscriptionFeedField } from '../../subscriptionFeedState'
+import { OLDER_UPLOADS_FEED_FIELDS, isOlderCollaborationCheck, keepOlderSubscriptionUploads, keepStoredSubscriptionCollaborations, preserveSubscriptionSeenEntries, subscriptionFeedField } from '../../subscriptionFeedState'
 import { SEEN_POST_MARKS } from '../../subscriptionSeenPosts'
 import { RSS_FEED_SEEN_ITEM_MARKS, createRssFeedSeenMarks } from '../../renderer/helpers/rssFeedSeenItems'
 import { addChannelWatchTime, normalizeChannelWatchTimes, normalizeWatchTimeSource } from '../../renderer/helpers/watchStatsChannels'
@@ -1895,8 +1895,8 @@ class SubscriptionCache {
    * stored timestamp is newer than the fetched one stays as it is. Video feeds
    * can also store when their collaborations were last checked.
    * @param {{ channelId: string, field: string, entries: object[], timestamp: Date | string, collaborationsCheckedAt?: number | null }[]} updates
-   * @param {(replacement: { channelId: string, field: string, previous: object[] | undefined, previousTimestamp: unknown, entries: object[] }) => void} [onReplaced]
-   *   called for each feed the write replaced, once it is stored
+   * @param {(replacement: { channelId: string, field: string, previous: object[] | undefined, previousTimestamp: unknown, entries: object[], stored: object[] }) => void} [onReplaced]
+   *   called for each feed the write replaced, once it is stored, with the fetched and the stored entries
    * @returns {Promise<boolean[]>} whether each update was applied
    */
   static updateFeeds(updates, onReplaced) {
@@ -1923,11 +1923,15 @@ class SubscriptionCache {
         if (field === 'videos' && collaborationsCheckedAt === undefined) {
           update.entries = keepStoredSubscriptionCollaborations(update.entries, current?.videos)
         }
-        replacements.push({ channelId, field, previous: current?.[field], previousTimestamp: current?.[timestampField], entries: update.entries })
+        const entries = preserveSubscriptionSeenEntries(update.entries, current?.[field], field === 'communityPosts' ? 'postId' : 'videoId')
+        const stored = OLDER_UPLOADS_FEED_FIELDS.has(field)
+          ? keepOlderSubscriptionUploads(entries, current?.[field], current?.[timestampField])
+          : entries
+        replacements.push({ channelId, field, previous: current?.[field], previousTimestamp: current?.[timestampField], entries: update.entries, stored })
         documents.set(channelId, {
           ...current,
           _id: channelId,
-          [field]: preserveSubscriptionSeenEntries(update.entries, current?.[field], field === 'communityPosts' ? 'postId' : 'videoId'),
+          [field]: stored,
           [timestampField]: timestamp,
           ...(collaborationsCheckedAt !== undefined ? { collaborationsCheckedAt } : {}),
         })

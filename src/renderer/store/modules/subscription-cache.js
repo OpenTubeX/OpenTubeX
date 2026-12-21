@@ -7,7 +7,7 @@ import { MAIN_PROFILE_ID } from '../../../constants'
 import { reactive, toRaw } from 'vue'
 import { ensureSubscriptionFeedEntryState, ensureUpcomingSubscriptionFeedPublished, getUpcomingPremiereTimestamp, keepCachedSubscriptionCollaborations } from '../../helpers/subscription-entries'
 import { applySubscriptionSeenVideosToCache, applySubscriptionSeenPostsToCache } from '../../helpers/subscription-seen-videos'
-import { feedEntryInScope, keepStoredSubscriptionCollaborations, preserveSubscriptionSeenEntries, seenFeedEntryMark, toCachedFeedEntry } from '../../../subscriptionFeedState'
+import { feedEntryInScope, keepOlderSubscriptionUploads, keepStoredSubscriptionCollaborations, preserveSubscriptionSeenEntries, seenFeedEntryMark, toCachedFeedEntry } from '../../../subscriptionFeedState'
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
 import { updateVideoListAfterProcessing } from '../../helpers/subscriptionFilters'
 import { forgetAndroidSubscriptionRefreshFingerprints } from '../../helpers/androidSubscriptionRefresh'
@@ -349,14 +349,41 @@ async function writeVideoCache({ commit, state, rootGetters }, { channelId, vide
   if (!include) collaborationsCheckedAt = null
 
   try {
-    if (await DBSubscriptionCacheHandlers.updateVideosByChannelId(channelId, videos, timestamp, collaborationsCheckedAt) === false) return false
+    const written = await DBSubscriptionCacheHandlers.updateVideosByChannelId(channelId, videos, timestamp, collaborationsCheckedAt)
+    if (written === false) return false
     if (save) saveIndexedFeedEntries(channelId, 'videos', videos)
     // Including those another window stored meanwhile, as the datastore did
-    if (collaborationsCheckedAt === undefined) videos = keepStoredSubscriptionCollaborations(videos, state.videoCache[channelId]?.videos)
-    commit('updateVideoCacheByChannel', { channelId, entries: videos, timestamp, collaborationsCheckedAt })
+    if (!Array.isArray(written) && collaborationsCheckedAt === undefined) {
+      videos = keepStoredSubscriptionCollaborations(videos, state.videoCache[channelId]?.videos)
+    }
+    commit('updateVideoCacheByChannel', { channelId, ...writtenFeed(videos, written), timestamp, collaborationsCheckedAt })
   } catch (errMessage) {
     console.error(errMessage)
   }
+}
+
+/**
+ * The entries a feed write commits. The browser cache returns the ones it
+ * stored, which another tab can have changed, while Electron's datastore
+ * answers only whether it stored them, as its windows receive every write.
+ * @param {object[]} entries the written entries
+ * @param {unknown} written the datastore's answer
+ */
+function writtenFeed(entries, written) {
+  return Array.isArray(written) ? { entries: written, stored: true } : { entries }
+}
+
+/**
+ * A Videos, Shorts or Live feed as the datastore stored it. Other windows
+ * receive the entries it stored, and the window that wrote them keeps the
+ * same older uploads. The raw entries keep proxies out of the new list.
+ * @param {{ videos: object[] | null, timestamp?: Date } | undefined} existingObject
+ * @param {object[]} entries
+ * @param {boolean} stored whether `entries` are the stored ones
+ */
+function feedUploadsAsStored(existingObject, entries, stored) {
+  const seen = preserveSubscriptionSeenEntries(entries, existingObject?.videos)
+  return stored ? seen : keepOlderSubscriptionUploads(seen, toRaw(existingObject?.videos), existingObject?.timestamp)
 }
 
 let fullSubscriptionCacheLoadPromise = null
@@ -689,9 +716,10 @@ const actions = {
     videos = toCachedFeedEntries(videos)
     const save = rootGetters.getSaveChannelData
     try {
-      if (await DBSubscriptionCacheHandlers.updateShortsByChannelId(channelId, videos, timestamp) === false) return false
+      const written = await DBSubscriptionCacheHandlers.updateShortsByChannelId(channelId, videos, timestamp)
+      if (written === false) return false
       if (save) saveIndexedFeedEntries(channelId, 'shorts', videos)
-      commit('updateShortsCacheByChannel', { channelId, entries: videos, timestamp })
+      commit('updateShortsCacheByChannel', { channelId, ...writtenFeed(videos, written), timestamp })
       scheduleStartupSnapshotSave(state)
     } catch (errMessage) {
       console.error(errMessage)
@@ -722,9 +750,10 @@ const actions = {
     const save = indexed && rootGetters.getSaveChannelData
 
     try {
-      if (await DBSubscriptionCacheHandlers.updateLiveStreamsByChannelId(channelId, videos, timestamp) === false) return false
+      const written = await DBSubscriptionCacheHandlers.updateLiveStreamsByChannelId(channelId, videos, timestamp)
+      if (written === false) return false
       if (save) saveIndexedFeedEntries(channelId, 'live', videos)
-      commit('updateLiveCacheByChannel', { channelId, entries: videos, timestamp })
+      commit('updateLiveCacheByChannel', { channelId, ...writtenFeed(videos, written), timestamp })
       scheduleStartupSnapshotSave(state)
     } catch (errMessage) {
       console.error(errMessage)
@@ -1025,20 +1054,24 @@ const mutations = {
     }
   },
 
-  updateVideoCacheByChannel(state, { channelId, entries, timestamp = new Date(), collaborationsCheckedAt }) {
+  updateVideoCacheByChannel(state, { channelId, entries, timestamp = new Date(), collaborationsCheckedAt, stored = false }) {
     const existingObject = state.videoCache[channelId]
     if (toDate(existingObject?.timestamp).getTime() > toDate(timestamp).getTime()) return
     const newObject = existingObject ?? { videos: null }
-    if (entries != null) { newObject.videos = preserveSubscriptionSeenEntries(entries, existingObject?.videos) }
+    if (entries != null) {
+      newObject.videos = feedUploadsAsStored(existingObject, entries, stored)
+    }
     newObject.timestamp = toDate(timestamp)
     if (collaborationsCheckedAt !== undefined) newObject.collaborationsCheckedAt = collaborationsCheckedAt
     state.videoCache[channelId] = newObject
   },
-  updateShortsCacheByChannel(state, { channelId, entries, timestamp = new Date() }) {
+  updateShortsCacheByChannel(state, { channelId, entries, timestamp = new Date(), stored = false }) {
     const existingObject = state.shortsCache[channelId]
     if (toDate(existingObject?.timestamp).getTime() > toDate(timestamp).getTime()) return
     const newObject = existingObject ?? { videos: null }
-    if (entries != null) { newObject.videos = preserveSubscriptionSeenEntries(entries, existingObject?.videos) }
+    if (entries != null) {
+      newObject.videos = feedUploadsAsStored(existingObject, entries, stored)
+    }
     newObject.timestamp = toDate(timestamp)
     state.shortsCache[channelId] = newObject
   },
@@ -1084,11 +1117,13 @@ const mutations = {
       }
     }
   },
-  updateLiveCacheByChannel(state, { channelId, entries, timestamp = new Date() }) {
+  updateLiveCacheByChannel(state, { channelId, entries, timestamp = new Date(), stored = false }) {
     const existingObject = state.liveCache[channelId]
     if (toDate(existingObject?.timestamp).getTime() > toDate(timestamp).getTime()) return
     const newObject = existingObject ?? { videos: null }
-    if (entries != null) { newObject.videos = preserveSubscriptionSeenEntries(entries, existingObject?.videos) }
+    if (entries != null) {
+      newObject.videos = feedUploadsAsStored(existingObject, entries, stored)
+    }
     newObject.timestamp = toDate(timestamp)
     state.liveCache[channelId] = newObject
   },

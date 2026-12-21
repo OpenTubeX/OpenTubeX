@@ -403,7 +403,7 @@ test('the renderer reports only feeds with notifications turned on', async () =>
   assert.deepEqual(reported, ['UCa/videos'])
 })
 
-test('collaborations listed after known uploads still notify', async () => {
+test('collaborations listed after known uploads still notify, and uploads the cache only kept are no overlap', async () => {
   const source = await readFile(new URL('../../src/renderer/helpers/uploadNotifications.js', import.meta.url), 'utf8')
   const state = createUploadNotificationState()
   const notified = []
@@ -433,6 +433,8 @@ test('collaborations listed after known uploads still notify', async () => {
   context.reportSubscriptionUploads('UCa', 'videos', [video('known-upload'), video('new-collaboration', { isCollaboration: true }), knownCollaboration])
   getters.getIncludeSubscriptionCollaborations = false
   context.reportSubscriptionUploads('UCa', 'videos', [video('known-upload'), video('hidden-collaboration', { isCollaboration: true }), knownCollaboration])
+  // An older upload that the cache only kept is no overlap, so a list without a known upload starts a new baseline
+  context.reportSubscriptionUploads('UCa', 'videos', [video('unrelated-upload'), video('known-upload', { lastListedAt: Date.now() - HOUR })])
   await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual(notified, ['new-collaboration'])
 })
