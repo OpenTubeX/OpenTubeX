@@ -15,7 +15,7 @@ const deleteSource = storeSource.slice(deleteStart, storeSource.indexOf('  async
 
 const tabSet = id => ({ sessionId: id, tabs: [{ id: `${id}-tab`, url: '/subscriptions' }] })
 
-async function fixture({ current = false, alreadyRevoked = false, releasedUploadDuringRevoke = false, postCleanupFailsOnce = false, otherLoginAfterRevoke = false, conflict = false, cleanupFails = false, cleanupFailsOnce = false, otherLogin = false, otherLoginExpires = false, otherLoginDuringCleanup = false, otherLoginAfterConflict = false, cleanupAccountResponse, accountResponse, revokeFailsOnce = false, revokeResponseLost = false, snapshotSavedElsewhere = null } = {}) {
+async function fixture({ current = false, alreadyRevoked = false, releasedUploadDuringRevoke = false, postCleanupFailsOnce = false, otherLoginAfterRevoke = false, conflict = false, cleanupFails = false, cleanupFailsOnce = false, otherLogin = false, otherLoginExpires = false, otherLoginDuringCleanup = false, otherLoginAfterConflict = false, cleanupAccountResponse, accountResponse, revokeFailsOnce = false, revokeResponseLost = false, snapshotSavedElsewhere = null, accountReplaced = false } = {}) {
   const key = Buffer.alloc(32, 1).toString('base64')
   const salt = Buffer.alloc(16, 2).toString('base64')
   let remote = normalizeSyncSessionsDocument({
@@ -53,6 +53,7 @@ async function fixture({ current = false, alreadyRevoked = false, releasedUpload
       else assert.fail(`Unexpected action: ${name}`)
     }
   }
+  const CancelledError = class extends Error {}
   const actions = vm.runInNewContext(`({${deleteSource}})`, {
     readSavedSettingEditTimes: async () => ({}),
     whenSyncServerSnapshotLoaded: async () => {},
@@ -88,8 +89,13 @@ async function fixture({ current = false, alreadyRevoked = false, releasedUpload
     releaseSyncClient() {},
     assertSyncEnabled() {},
     withSyncLock: callback => callback(),
-    trackBaselineWrite: (_token, write) => write(),
-    adoptConfirmedChange: async (_token, write) => { await write(); return true },
+    // Another window may have replaced the account by then, which the saved-token check refuses.
+    trackBaselineWrite: (_token, write) => accountReplaced ? Promise.reject(new CancelledError()) : write(),
+    adoptConfirmedChange: async (_token, write) => {
+      if (accountReplaced) return false
+      await write()
+      return true
+    },
     ENCRYPTED_SYNC_RETRIES: 3,
     decryptSyncDocument,
     encryptSyncDocument,
@@ -101,7 +107,7 @@ async function fixture({ current = false, alreadyRevoked = false, releasedUpload
     i18n: { global: { t: key => key } },
     parseSnapshot: JSON.parse,
     getSavedOtherDeviceSessions: snapshot => getOtherDeviceSessions(snapshot.sessionsV2, settings.syncServerDeviceId),
-    SyncServerCancelledError: class extends Error {},
+    SyncServerCancelledError: CancelledError,
     isSessionExpiredError: () => false,
   })
   const prompt = { value: { id: 'login-id', device_id: 'old-phone', current } }
@@ -188,6 +194,14 @@ test('finishes cleanup after a lost revocation response without repeating the DE
   assert.equal(app.state().puts, 2)
   assert.equal(app.state().revokeAttempts, 1)
   assert.equal(app.state().reloads, 1)
+})
+
+test('removing a login revokes it once the server removed its tabs, also when another window replaced the account', async () => {
+  const app = await fixture({ accountReplaced: true })
+  await app.revoke()
+  assert.equal(app.state().prompt, null)
+  assert.equal(app.state().revokeAttempts, 1)
+  assert.equal(app.state().remote.devices['old-phone'], undefined)
 })
 
 test('removing a login keeps the baselines another window saved meanwhile', async () => {
