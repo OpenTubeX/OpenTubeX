@@ -2,7 +2,7 @@
 category: feature
 ---
 
-Translating on the device can now download language models only for translations you start, or ask before each download: choose under "Download language models" in the translation settings.
+Translating on the device now downloads language models only for translations you start. Under "Download language models" in the translation settings, you can download them automatically again, or be asked before each download.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/a5820203-b83a-49c1-94ca-d573153e8e14">

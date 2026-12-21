@@ -156,7 +156,7 @@ test.describe('auto-translated captions shown by default while models download o
 })
 
 test.describe('auto-translated captions shown by default while their model downloads', () => {
-  test.use({ seed: { settings: { ...SEED, autoTranslatedCaptionLocale: 'de', translationService: 'device' } } })
+  test.use({ seed: { settings: { ...SEED, autoTranslatedCaptionLocale: 'de', translationService: 'device', translationModelDownloads: 'always' } } })
 
   test('let the player open another video without waiting for the download', async ({ app, page }) => {
     // Opens two videos
