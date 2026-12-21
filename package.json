@@ -130,7 +130,7 @@
     "qr-scanner": "^1.4.2",
     "qrcode": "^1.5.4",
     "quickjs-emscripten-core": "^0.32.0",
-    "sax": "^1.6.1",
+    "sax": "^2.0.0",
     "shaka-player": "^5.3.8",
     "string-argv": "^0.4.0",
     "swiper": "^14.5.0",
