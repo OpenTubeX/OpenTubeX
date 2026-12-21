@@ -344,17 +344,22 @@ function readSource(key) {
 }
 
 function sourceLink(key, content, evidence) {
-  const base = key === 'extra-features'
-    ? 'https://opentubex.org/extra-features/'
-    : `https://opentubex.org/docs/${key}/`
   const normalized = text => text.replace(/\s+/g, ' ').trim()
-  const section = content.split(/(?=^#{2,3} )/m)
-    .find(part => normalized(part).includes(normalized(evidence)))
-  const heading = section?.match(/^#{2,3} (.+)$/m)?.[1]
-  if (!heading) return base
-  const anchor = heading.toLowerCase().replace(/[^\p{L}\p{N} -]/gu, '')
+  const slug = heading => heading.toLowerCase().replace(/[^\p{L}\p{N} -]/gu, '')
     .trim().replace(/ +/g, '-')
-  return `${base}#${anchor}`
+  const sections = content.split(/(?=^#{2,3} )/m)
+  const index = sections.findIndex(part => normalized(part).includes(normalized(evidence)))
+  const heading = sections[index]?.match(/^(#{2,3}) (.+)$/m)
+  if (key !== 'extra-features') {
+    const base = `https://opentubex.org/docs/${key}/`
+    return heading ? `${base}#${slug(heading[2])}` : base
+  }
+  // Each ## heading of the features file is a category page, and its ### headings are anchors on it.
+  const base = 'https://opentubex.org/features/'
+  const category = sections.slice(0, index + 1).findLast(part => /^## /.test(part))
+  if (!heading || !category) return base
+  const page = `${base}${slug(category.match(/^## (.+)$/m)[1])}/`
+  return heading[1] === '##' ? page : `${page}#${slug(heading[2])}`
 }
 
 export function sourceChunks(content, key, limit = SOURCE_LIMIT) {

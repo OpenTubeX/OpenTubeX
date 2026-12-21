@@ -17,6 +17,8 @@ on:
       - '_scripts/github/install-ffmpeg.sh'
       - '_scripts/github/xcodebuild-*.sh'
       - 'tests/ios_*'
+      # Agent instructions don't change what the tests run
+      - '!**/AGENTS.md'
   schedule:
     - cron: '45 3 * * *'
   workflow_dispatch:

@@ -145,7 +145,7 @@ endorsed by, maintained by, or supported by the FreeTube project.
 * Optionally sign in to YouTube to comment, rate videos, keep subscriptions and playlists in sync with your account, or add what you watch to your YouTube history
 * Import from YouTube Takeout, NewPipe, LibreTube, Piped, and Invidious, and back up all your data in one ZIP file
 
-→ [See the full feature list with details and screenshots](https://opentubex.org/extra-features/)
+→ [See the full feature list with details and screenshots](https://opentubex.org/features/)
 
 <a id="how-does-it-work"></a>
 ## ⚙️ How does it work?
@@ -253,8 +253,8 @@ Ask questions in [Discussions](https://github.com/OpenTubeX/OpenTubeX/discussion
 <a id="ai-assisted-development"></a>
 ## 🤖 AI-assisted development
 
-OpenTubeX is developed extensively with AI-assisted tools. This allows our small
-maintainer team to develop features, fix bugs, and iterate much more rapidly.
+OpenTubeX is developed extensively with AI-assisted tools. This lets its sole
+maintainer develop features, fix bugs, and iterate much more rapidly.
 The source code remains open for anyone to inspect, review, modify, or fork.
 [AI-DECLARATION.md](AI-DECLARATION.md) lists how much AI is involved in each
 part of development.

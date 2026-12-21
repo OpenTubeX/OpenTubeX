@@ -2773,16 +2773,18 @@ test('disconnecting while a cancelled sync saves its baselines leaves them clear
   b.context.rootState.profiles.profileList[0].subscriptions.push({ id: 'UC-elsewhere', name: 'Elsewhere' })
   await b.actions.syncWithSyncServer(b.context)
 
-  const saving = Promise.withResolvers()
-  const release = Promise.withResolvers()
+  let release
   let disconnecting
+  let savingBaselines
+  const baselinesSaving = new Promise(resolve => { savingBaselines = resolve })
   const dispatch = f.context.dispatch
   f.context.dispatch = async (action, value, options) => {
     // The cancelled sync saves its baselines while the user disconnects.
     if (action === 'updateSyncServerSnapshot' && value !== '{}' && !disconnecting) {
       disconnecting = f.actions.disconnectSyncServer(f.context)
-      saving.resolve(true)
-      await release.promise
+      const released = new Promise(resolve => { release = resolve })
+      savingBaselines()
+      await released
     }
     return dispatch(action, value, options)
   }
@@ -2793,8 +2795,11 @@ test('disconnecting while a cancelled sync saves its baselines leaves them clear
     f.network.ipBlockRecoveryRunning = false
   }
   const syncing = f.actions.syncWithSyncServer(f.context, { automatic: true })
-  assert.equal(await Promise.race([saving.promise, syncing.then(() => false)]), true, 'the cancelled sync saves its baselines')
-  release.resolve()
+  // Encrypting the upload runs on the thread pool, so wait for the save itself
+  // rather than for a number of event loop turns.
+  await Promise.race([baselinesSaving, syncing])
+  assert.ok(release, 'the cancelled sync saves its baselines')
+  release()
   assert.equal(await syncing, null)
   await disconnecting
   f.context.dispatch = dispatch

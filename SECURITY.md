@@ -28,12 +28,12 @@ Include as much of the following as possible:
 - Steps to reproduce it, including a minimal proof of concept if available.
 - Any relevant logs or screenshots, with credentials and personal data removed.
 
-Maintainers will review the report and may ask for more information in the private
+The maintainer will review the report and may ask for more information in the private
 GitHub advisory. There is no guaranteed response or resolution time; updates will
 be shared there as the investigation progresses.
 
-If the vulnerability is confirmed, maintainers will coordinate a fix and public
-disclosure with you through the advisory. If the report is declined, maintainers
+If the vulnerability is confirmed, the maintainer will coordinate a fix and public
+disclosure with you through the advisory. If the report is declined, the maintainer
 will explain why in the private report.
 
 For bugs without a security impact, use the
