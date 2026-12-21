@@ -356,10 +356,14 @@ test('keeps watch metadata and comment filters inside a narrow viewport', async 
   await openMockedVideo(page)
   await setWindowWidth(app, 520)
 
+  // Phones show the views and date on the Description card below the video info
   const videoInfo = page.locator('.infoArea .watchVideoInfo')
-  await expect(videoInfo.locator('.videoCategory')).toBeVisible()
-  expect(await videoInfo.evaluate(element => element.scrollWidth - element.clientWidth))
-    .toBeLessThanOrEqual(1)
+  const description = page.locator('.phoneDescriptionPreview')
+  await expect(description.locator('.videoViews')).toBeVisible()
+  for (const card of [videoInfo, description]) {
+    expect(await card.evaluate(element => element.scrollWidth - element.clientWidth))
+      .toBeLessThanOrEqual(1)
+  }
 
   await expect.poll(() => watchViewHandle(page).then(handle => handle.evaluate(view => view.phonePanelsEnabled))).toBe(true)
   await page.locator('.phoneCommentsButton').click()

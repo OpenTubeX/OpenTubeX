@@ -1,4 +1,4 @@
-import { test, expect, goTo, setWindowSize, expectScrollAtRenderedEnd, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goTo, setWindowSize, expectScrollAtRenderedEnd, readDatastore, waitForBottomSheet } from '../../helpers/app.mjs'
 import { DEMO_MEDIA_URL, DEMO_MEDIA_MIME_TYPE } from '../../helpers/media.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
@@ -123,12 +123,26 @@ async function waitForCastStart(app) {
   await expect.poll(() => app.electronApp.evaluate(() => globalThis.castTest.startCompletions)).toBe(1)
 }
 
+/** Opens the Cast menu, which phones open from the toolbar's More menu */
+async function openCastMenu(page) {
+  const button = page.locator('.videoOptions .castControl > button')
+  await expect(page.locator('.videoOptions :is(.castControl, .moreActions) > button:visible').first()).toBeVisible()
+  if (await button.isVisible()) {
+    await button.click()
+  } else {
+    await page.locator('.videoOptions .moreActions > button').click()
+    // The sheet's actions move while it slides in
+    await waitForBottomSheet(page)
+    await page.locator('.moreActionsList').getByRole('button', { name: 'Cast', exact: true }).click()
+  }
+}
+
 /** The desktop casting menu */
 const castMenu = page => page.locator('.castMenu')
 
 async function choice(page, name) {
   // The receiver controls stay open between choices.
-  if (!await page.locator('.castMenu, .mobileLinkActions').isVisible()) await page.locator('.chromecastControl > button').click()
+  if (!await page.locator('.castMenu, .mobileLinkActions').isVisible()) await openCastMenu(page)
   // Phones list the choices in the context menu sheet.
   await castMenu(page).getByRole('button', { name, exact: true })
     .or(page.locator('.mobileLinkActions').getByRole('menuitem', { name, exact: true })).click()
@@ -240,7 +254,7 @@ test('phones pick casting protocols and devices from the context menu sheet', as
   await page.evaluate(() => window.$store.dispatch('updateCastProtocols', ['googleCast', 'dlna']))
   await setWindowSize(app, page, { width: 480, height: 850 })
   const sheet = page.locator('.mobileLinkActions')
-  await page.locator('.castControl > button').click()
+  await openCastMenu(page)
   await expect(page.locator('.castControl .iconDropdown')).toHaveCount(0)
   await expect(sheet.locator('.mobileLinkActionsHeader')).toHaveText('Cast')
   await sheet.getByRole('menuitem', { name: 'DLNA', exact: true }).click()
@@ -252,7 +266,7 @@ test('phones pick casting protocols and devices from the context menu sheet', as
   await waitForCastStart(app)
 
   // An active session lists its own controls without the protocol submenus.
-  await page.locator('.castControl > button').click()
+  await openCastMenu(page)
   const returnAction = sheet.getByRole('menuitem', { name: 'Return to local playback', exact: true })
   await expect(returnAction).toBeVisible()
   await expect(sheet.getByRole('menuitem', { name: 'DLNA', exact: true })).toHaveCount(0)
@@ -367,7 +381,9 @@ test('the casting device list clamps themed scrolling', { tag: '@scale' }, async
   await expectScrollAtRenderedEnd(scroller)
   await expect(scrollbar).not.toHaveClass(/os-scrollbar-unusable/)
   await session.detach()
-  await setWindowSize(app, page, { width: 375, height: 850 })
+  // Touch-sized rows, short of the phone layout, which moves Cast to the More menu.
+  // No taller than the next size at any scale, so that only the rows reduce the range.
+  await setWindowSize(app, page, { width: Math.round(640 * uiScale / 100), height: Math.round(700 * uiScale / 100) })
   await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
   await setWindowSize(app, page, { width: 1200, height: 950 })
   await expectScrollAtRenderedEnd(scroller)
@@ -783,7 +799,7 @@ test('Cast controls fit a narrow window at fractional UI scale and stop on navig
   await setWindowSize(app, page, { width: 600, height: 850 })
   await choice(page, 'Test TV')
   await expect(page.locator('.chromecastControl > button')).toHaveAttribute('aria-pressed', 'true')
-  await page.locator('.chromecastControl > button').click()
+  await openCastMenu(page)
   const returnAction = page.locator('.mobileLinkActions').getByRole('menuitem', { name: 'Return to local playback', exact: true })
   await expect(returnAction).toBeVisible()
   const bounds = await returnAction.boundingBox()

@@ -34,7 +34,69 @@
 }
 
 /*
-  When the labeled toolbar does not fit, it takes its own line and every button
+  Phones label every button and give each the same share of the card's width,
+  without the toolbar's surface. A button never gets narrower than its label,
+  and when the labels don't all fit, the script hides them (iconsOnly). The
+  leading likes, the menu buttons, and Download stay in the row, More comes
+  last and holds the other actions.
+*/
+.videoOptions.labeled {
+  flex-basis: 100%;
+
+  /* Overflows instead of growing, so the script can tell when the labels don't fit */
+  min-inline-size: 0;
+  gap: 0;
+  padding: 0;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--divider-color);
+  border-radius: 0;
+  background-color: transparent;
+  backdrop-filter: none;
+}
+
+.videoOptions.labeled .videoOptionsMobileRow {
+  display: contents;
+}
+
+.videoOptions.labeled .videoOptionsMobileRow > :deep(*) {
+  flex: 1 1 0;
+  min-inline-size: max-content;
+}
+
+.videoOptions.labeled :deep(.moreActions) {
+  order: 1;
+}
+
+.videoOptions.labeled :deep(.iconButton) {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 56px;
+  padding-block: 6px;
+  padding-inline: 4px;
+}
+
+.videoOptions.labeled.iconsOnly:not(.measuringLabels) .videoOptionsMobileRow > :deep(*) {
+  min-inline-size: 0;
+}
+
+.videoOptions.labeled.iconsOnly:not(.measuringLabels) :deep(.iconButtonLabel) {
+  display: none;
+}
+
+.videoOptions.labeled.iconsOnly:not(.measuringLabels) :deep(.iconButton) {
+  min-block-size: 48px;
+}
+
+/* The counts stay, beside their icons */
+.videoOptions.labeled.iconsOnly:not(.measuringLabels) :deep(:is(.likeCount, .dislikeCount)) {
+  flex-direction: row;
+  gap: 6px;
+  min-inline-size: max-content;
+  min-block-size: 48px;
+}
+
+/*
+  When the natural toolbar does not fit, it takes its own line and every button
   gets an equal share of it. The groups step aside so that the buttons of both
   share one row, and their divider becomes a toolbar item. The script moves
   actions to the More menu to keep the buttons touch-sized, but the ones with
@@ -68,6 +130,10 @@
   block-size: 22px;
   margin-inline: 5px;
   background-color: var(--scrollbar-color);
+}
+
+.videoOptions.labeled .videoOptionsMobileRow:not(:empty) + .videoOptionsMobileRow:not(:empty)::before {
+  content: none;
 }
 
 .videoOptions :deep(.iconButton) {

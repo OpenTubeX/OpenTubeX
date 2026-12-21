@@ -4,6 +4,7 @@ import FtFixedBackground from '../../components/FtFixedBackground/FtFixedBackgro
 import FtPhonePanel from '../../components/FtPhonePanel/FtPhonePanel.vue'
 import PhoneCommentsButton from '../../components/PhoneCommentsButton/PhoneCommentsButton.vue'
 import PhoneDescriptionButton from '../../components/PhoneDescriptionButton/PhoneDescriptionButton.vue'
+import WatchVideoStats from '../../components/WatchVideoStats/WatchVideoStats.vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useOwnRoute } from '../../composables/useOwnRoute'
 import { usePanelSize } from '../../composables/usePanelSize'
@@ -326,6 +327,7 @@ export default defineComponent({
     FtPhonePanel,
     PhoneCommentsButton,
     PhoneDescriptionButton,
+    WatchVideoStats,
     'ft-shaka-video-player': FtShakaVideoPlayer,
     WatchCast,
     WatchVideoDownloadPrompt,
@@ -395,6 +397,8 @@ export default defineComponent({
       supportsChromecast: supportsCasting,
       phoneLayout: usePhoneLayout(),
       portraitLayout: usePhoneLayout('(orientation: portrait)'),
+      // Phones in portrait label the video actions, which landscape has room to show
+      narrowLayout: usePhoneLayout('(max-width: 600px)'),
       currentLocale: locale,
       tabId,
       isIncognitoTab,
@@ -562,6 +566,7 @@ export default defineComponent({
       channelThumbnail: '',
       channelId: '',
       channelCollaborators: [],
+      channelSubscriptionCount: null,
       channelSubscriptionCountText: '',
       videoPublished: 0,
       premiereDate: undefined,
@@ -791,6 +796,11 @@ export default defineComponent({
     },
     castingActive() {
       return this.chromecastActive || this.dlnaCastActive
+    },
+    castButtonAvailable() {
+      return this.playerReady && (this.isElectron || this.isCapacitor) &&
+        (this.castProtocols.includes('dlna') || (this.supportsChromecast && (this.castProtocols.includes('googleCast') || this.castProtocols.includes('fcast')))) &&
+        !this.customShortsPlayerActive && !this.localFilePlayback && !this.isUpcoming && !this.errorMessage
     },
     phonePanelsEnabled() {
       const { metadata, comments, transcript, liveChat } = this.fullscreenDocks
@@ -3416,6 +3426,7 @@ export default defineComponent({
       this.channelId = ''
       this.channelCollaborators = []
       this.isMembersOnlyVideo = null
+      this.channelSubscriptionCount = null
       this.channelSubscriptionCountText = ''
       this.videoPublished = 0
       this.premiereDate = undefined
@@ -4710,8 +4721,10 @@ export default defineComponent({
         const subCount = parseInRequestLanguage(result, () => parseLocalSubscriberCount(subscriberCountText ?? ''))
 
         if (!isNaN(subCount)) {
+          this.channelSubscriptionCount = subCount
           this.channelSubscriptionCountText = subCount >= 10000 ? formatNumber(subCount, { notation: 'compact' }) : formatSubscriberCount(subCount)
         } else {
+          this.channelSubscriptionCount = null
           this.channelSubscriptionCountText = ''
         }
 
@@ -5232,8 +5245,10 @@ export default defineComponent({
 
           const subCount = parseLocalSubscriberCount(result.subCountText)
           if (!isNaN(subCount)) {
+            this.channelSubscriptionCount = subCount
             this.channelSubscriptionCountText = subCount >= 10000 ? formatNumber(subCount, { notation: 'compact' }) : formatSubscriberCount(subCount)
           } else {
+            this.channelSubscriptionCount = null
             this.channelSubscriptionCountText = ''
           }
 

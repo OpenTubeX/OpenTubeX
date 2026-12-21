@@ -241,3 +241,19 @@
     transition: none;
   }
 }
+
+// The label sits below the icon, at a size of its own instead of the icon's.
+.iconButton.labeled {
+  flex-direction: column;
+  gap: 4px;
+}
+
+.iconButtonLabel {
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

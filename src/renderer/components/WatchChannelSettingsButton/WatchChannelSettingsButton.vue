@@ -48,6 +48,8 @@ import { FtIcon } from '@opentubex/icons'
 
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 
+import { openMobileContextMenu } from '../../helpers/buttonMenu'
+
 import store from '../../store'
 import {
   CHANNEL_PREFERENCE_TYPES,
@@ -153,6 +155,12 @@ const mobileActions = computed(() => [
     run: () => remove(action.value)
   }))
 ])
+
+defineExpose({
+  hasActions: computed(() => actions.value.length > 0),
+  /** Opens the menu as a bottom sheet, as the phone layout's More menu does */
+  openMenu: () => openMobileContextMenu({ title: t('Video.Save Channel Setting'), actions: mobileActions })
+})
 
 /** @param {ChannelPreferenceType} type */
 function save(type) {

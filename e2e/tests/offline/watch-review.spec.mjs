@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { dropInlineHandlerViolations, test, expect, repoRoot, setWindowSize } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { expectVideoAction, mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { clickVideoAction, expectVideoAction, mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
 async function expectWatchScrollRange(page) {
   await expect.poll(() => page.evaluate(() => {
@@ -46,7 +46,7 @@ test('offline format picker keeps local sources and restores network actions on 
     window.dispatchEvent(new Event('offline'))
   })
   const info = page.locator('.watchVideoInfo')
-  await info.getByRole('button', { name: 'Change Media Formats', exact: true }).click()
+  await clickVideoAction(page, 'Change Media Formats')
   await expect(page.locator('.formatOption')).toHaveCount(1)
   await expect(page.locator('.formatOption')).toBeEnabled()
   await expect(page.locator('.engineSelector')).toHaveCount(0)

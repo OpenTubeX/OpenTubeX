@@ -452,6 +452,8 @@ const mobileActions = computed(() => {
 })
 
 defineExpose({
+  /** Opens the menu as if its button were pressed, as the phone layout's More menu does */
+  openMenu: () => button.value?.open(),
   stopCasting: resume => Promise.all([controllers.google.value?.stopCasting(resume), controllers.fcast.value?.stopCasting(resume)])
 })
 </script>

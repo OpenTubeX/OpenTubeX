@@ -5,7 +5,7 @@ import { gunzipSync } from 'node:zlib'
 
 import { expect } from '@playwright/test'
 
-import { abortUnmockedRequest, attachOnFailure, repoRoot } from './app.mjs'
+import { abortUnmockedRequest, attachOnFailure, repoRoot, waitForBottomSheet } from './app.mjs'
 import { commentTranslationResponse, decodeCommentTranslationAction, fixtureKey, SHARED_PLAYER_SCRIPT } from './innertube.mjs'
 import { DEMO_MEDIA_DURATION_SECONDS, demoPlayerResponse, routeDemoMedia, routeIframeApi, routeWatchPageHtml, stubPoToken } from './media.mjs'
 
@@ -617,7 +617,11 @@ export async function clickVideoAction(page, name) {
     await button.click()
   } else {
     await more.click()
-    await page.locator('.moreActionsList').getByRole('button', { name }).click()
+    const list = page.locator('.moreActionsList')
+    await expect(list).toBeVisible()
+    // Phones open a bottom sheet, whose actions move while it slides in
+    if (await page.locator('[data-bottom-sheet]').count() > 0) await waitForBottomSheet(page)
+    await list.getByRole('button', { name }).click()
   }
 }
 

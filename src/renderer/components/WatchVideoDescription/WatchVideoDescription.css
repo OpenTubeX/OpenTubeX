@@ -87,6 +87,12 @@
 }
 /* stylelint-enable liberty/use-logical-spec */
 
+/* The date, views, and category lead the phone sheet, clear of the buttons */
+.descriptionStats {
+  margin-block-end: 12px;
+  padding-inline-end: var(--description-actions-space, 40px);
+}
+
 /* The collapsed card's `overflow: hidden` keeps an empty paragraph's margins from collapsing into one,
    so drop the bottom one to keep metadata at the same height in both states. */
 .description:empty {

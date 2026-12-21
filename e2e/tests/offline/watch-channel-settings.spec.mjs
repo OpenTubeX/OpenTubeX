@@ -1,4 +1,4 @@
-import { test, expect } from '../../helpers/app.mjs'
+import { test, expect, waitForBottomSheet } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
@@ -87,13 +87,19 @@ test('removes each saved channel override from the watch popover without changin
   await expect.poll(async () => Object.keys((await savedValues(page))[0])).toEqual(['other'])
 })
 
-test('phones save and forget channel settings from the context menu sheet', async ({ app, page }) => {
+test('phones save and forget channel settings from the More menu', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await openMockedVideo(page)
   await page.setViewportSize({ width: 400, height: 800 })
   const view = await watchViewHandle(page)
   await view.evaluate(view => view.$store.dispatch('updateChannelVideoQualities', JSON.stringify({ [view.channelId]: '360', other: '360' })))
-  const openSheet = () => page.locator(`${activeTab} .watchVideoInfo`).getByRole('button', { name: 'Save channel setting…', exact: true }).click()
+  // The labeled phone toolbar has no room for the button, so the More menu hands off to its sheet
+  const openSheet = async () => {
+    await page.locator(`${activeTab} .watchVideoInfo`).getByRole('button', { name: /^More options$/i }).click()
+    // The sheet's actions move while it slides in
+    await waitForBottomSheet(page)
+    await page.locator('dialog[open]').getByRole('button', { name: 'Save channel setting…', exact: true }).click()
+  }
   const sheet = page.locator('.mobileLinkActions')
 
   await openSheet()
