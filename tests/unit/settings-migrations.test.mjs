@@ -339,6 +339,7 @@ test('startup persists the new sync URL and sign-in ID, and retries after a fail
   }
   let failWrite = true
   let writes = 0
+  let otherWindowId = null
   const run = async () => {
     const loaded = {}
     await vm.runInNewContext(`(async () => { ${source.slice(start, end)} })()`, {
@@ -350,7 +351,14 @@ test('startup persists the new sync URL and sign-in ID, and retries after a fail
       migrateYouTubeAccount,
       shownSeenMarksSetting: seenMarkSettings.shownSeenMarksSetting,
       getDataScope: () => null,
+      withLock,
+      sameSettingValue: (a, b) => JSON.stringify(a) === JSON.stringify(b),
       DBSettingHandlers: {
+        findValue: async key => {
+          // Another window migrates the account first.
+          if (key === 'youTubeAccount' && otherWindowId) stored[key] = { ...stored[key], signInId: otherWindowId }
+          return stored[key]
+        },
         async upsert(key, value) {
           writes++
           if (failWrite) throw new Error('write failed')
@@ -375,6 +383,12 @@ test('startup persists the new sync URL and sign-in ID, and retries after a fail
   const signInId = migrated.youTubeAccount.signInId
   assert.equal((await run()).syncServerUrl, 'https://sync.opentubex.org')
   assert.equal(stored.youTubeAccount.signInId, signInId)
+  assert.equal(writes, 4)
+
+  // A window that loaded the account before another one migrated it keeps that one's ID.
+  delete stored.youTubeAccount.signInId
+  otherWindowId = 'other-window'
+  assert.equal((await run()).youTubeAccount.signInId, 'other-window')
   assert.equal(writes, 4)
   assert.equal(stored.syncServerToken, 'existing-token')
   assert.equal(stored.syncServerPrivacyKey, 'existing-key')
