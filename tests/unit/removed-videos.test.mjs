@@ -213,8 +213,14 @@ test('a removal is announced once a second check confirms it, and a returning vi
     [['Removed Videos.Notifications.Deleted Channel', 'Removed', `app://bundle/index.html#/removed-videos?video=${removed.videoId}`]])
   assert.deepEqual((await call(IpcChannels.REMOVED_VIDEOS_LIST)).map(({ videoId, status, lastSeenAt }) => [videoId, status, lastSeenAt]), [[removed.videoId, 'deleted', 300]])
 
+  // A write of the cached feed that only kept it, such as a collaboration check, doesn't bring it back
+  await observeSubscriptionFeedReplacements([{ channelId: 'UCchannel', field: 'videos', previous: [video('a'), video('c')], previousTimestamp: 0, entries: [video('a'), video('c'), removed] }])
+  assert.equal((await call(IpcChannels.REMOVED_VIDEOS_LIST)).length, 1)
+
   // The video is public again
-  await observeSubscriptionFeedReplacements([{ channelId: 'UCchannel', field: 'videos', previous: [video('a'), video('c')], previousTimestamp: 0, entries: [video('a'), removed, video('c')] }])
+  const listedAgain = { ...removed }
+  delete listedAgain.lastListedAt
+  await observeSubscriptionFeedReplacements([{ channelId: 'UCchannel', field: 'videos', previous: [video('a'), video('c')], previousTimestamp: 0, entries: [video('a'), listedAgain, video('c')] }])
   assert.deepEqual(await call(IpcChannels.REMOVED_VIDEOS_LIST), [])
   assert.equal(await videoMetadataCache.countAsync({}), 0)
 })

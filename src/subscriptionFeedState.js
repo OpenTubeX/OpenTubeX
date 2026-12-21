@@ -142,6 +142,14 @@ export const MAX_CACHED_FEED_UPLOADS = 60
  */
 export const OLDER_UPLOADS_FEED_FIELDS = new Set(['videos', 'shorts', 'liveStreams'])
 
+/**
+ * @param {any} entry
+ * @returns {number} NaN when unknown
+ */
+function publishedTime(entry) {
+  return entry.published == null ? NaN : Number(entry.published)
+}
+
 /** @param {any} entry */
 function isCachedUpload(entry) {
   return typeof entry?.videoId === 'string' && entry.isCollaboration !== true
@@ -156,7 +164,9 @@ function isCachedUpload(entry) {
  *
  * Stored uploads newer than one the write lists are dropped when the write
  * leaves them out, as the channel deleted or privated them, or they moved to
- * another feed, see `findMissingFeedEntries`. Upcoming and live entries are
+ * another feed, see `findMissingFeedEntries`. A write that lists none of the
+ * stored uploads keeps only those published before every upload it lists.
+ * Upcoming and live entries are
  * only kept while a write lists them, since their state is outdated once it
  * doesn't. A write without uploads, from a channel that has none, keeps none.
  * Collaborations follow their own check and are not kept here, see
@@ -177,9 +187,14 @@ export function keepOlderSubscriptionUploads(entries, storedEntries, storedAt) {
   if (uploads.length === 0 || uploads.length >= MAX_CACHED_FEED_UPLOADS) return entries
   const listed = new Set(uploads.map(entry => entry.videoId))
   const stored = storedEntries.filter(isCachedUpload)
-  const kept = stored.slice(stored.findLastIndex(entry => listed.has(entry.videoId)) + 1)
+  const lastListed = stored.findLastIndex(entry => listed.has(entry.videoId))
+  // Without a common upload, the stored ones are older only when the new ones
+  // pushed them all out, and not when the channel removed its newest uploads.
+  const known = lastListed === -1 ? uploads.map(publishedTime).filter(Number.isFinite) : []
+  const oldest = lastListed === -1 ? (known.length > 0 ? Math.min(...known) : NaN) : Infinity
+  const kept = stored.slice(lastListed + 1)
     .filter(entry => !listed.has(entry.videoId) && entry.isUpcoming !== true && entry.premiere !== true &&
-      entry.liveNow !== true && entry.isLive !== true)
+      entry.liveNow !== true && entry.isLive !== true && (lastListed !== -1 || publishedTime(entry) <= oldest))
     .slice(0, MAX_CACHED_FEED_UPLOADS - uploads.length)
   if (kept.length === 0) return entries
   const listedAt = storedAt == null ? NaN : new Date(/** @type {any} */ (storedAt)).getTime()

@@ -132,13 +132,11 @@ for (const [feed, action, cache, entriesKey, storedKey, idKey] of [
       return { afterStale, final: store.state.subscriptionCache[cache]['audit-channel'] }
     }, { action, cache, entriesKey, idKey })
     expect(result.afterStale).toEqual(['old', 'new'])
-    // Video feeds keep the older uploads that the newest write no longer lists
-    const expected = feed === 'posts' ? ['newest'] : ['newest', 'old', 'new']
-    expect(result.final[entriesKey].map(entry => entry[idKey])).toEqual(expected)
+    expect(result.final[entriesKey].map(entry => entry[idKey])).toEqual(['newest'])
     const records = (readDatastore(app.userDataDir, 'subscription-cache'))
       .trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
     const persisted = records.filter(record => record._id === 'audit-channel').at(-1)
-    expect(persisted[storedKey].map(entry => entry[idKey])).toEqual(expected)
+    expect(persisted[storedKey].map(entry => entry[idKey])).toEqual(['newest'])
     expect(new Date(persisted[`${storedKey}Timestamp`]).getTime()).toBe(4000)
   })
 }
@@ -158,12 +156,11 @@ test('Shorts metadata enrichment cannot replace a concurrent feed refresh', asyn
     ])
     return store.state.subscriptionCache.shortsCache['audit-channel'].videos
   })
-  // The refresh's Short is stored, and the older one stays cached
-  expect(result.map(video => video.videoId)).toEqual(['new', 'old'])
+  expect(result.map(video => video.videoId)).toEqual(['new'])
   const records = (readDatastore(app.userDataDir, 'subscription-cache'))
     .trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
   const persisted = records.filter(record => record._id === 'audit-channel').at(-1)
-  expect(persisted.shorts.map(video => video.videoId)).toEqual(['new', 'old'])
+  expect(persisted.shorts.map(video => video.videoId)).toEqual(['new'])
   expect(new Date(persisted.shortsTimestamp).getTime()).toBe(2000)
 })
 
@@ -306,11 +303,7 @@ test('a bulk seen write and its final mutation keep feeds refreshed while it was
   const records = (readDatastore(app.userDataDir, 'subscription-cache'))
     .trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
   for (const id of [0, 8]) {
-    // The older upload stays cached with its seen mark and when a refresh last listed it
-    const expected = [
-      { videoId: 'new', isNewInSubscriptionFeed: true },
-      { videoId: 'old', isNewInSubscriptionFeed: false, arrivedNewInSubscriptionFeed: true, lastListedAt: 1000 },
-    ]
+    const expected = [{ videoId: 'new', isNewInSubscriptionFeed: true }]
     expect(records.filter(record => record._id === `audit-bulk-${id}`).at(-1).videos).toEqual(expected)
     expect(await page.evaluate(id => window.$store.state.subscriptionCache.videoCache[`audit-bulk-${id}`].videos, id)).toEqual(expected)
   }

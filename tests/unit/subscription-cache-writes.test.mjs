@@ -805,12 +805,15 @@ test('a feed refresh keeps the cached uploads older than the ones it returns, as
     [['newest', undefined], ['newer', 2000], ['middle', 2000], ['kept', 1000], ['older', 1000]])
 
   // A refresh that no longer reaches back to the cached uploads keeps them all, up to the cap
-  const many = Array.from({ length: feedState.MAX_CACHED_FEED_UPLOADS }, (_, index) => video(`short-${index}`))
+  const many = Array.from({ length: feedState.MAX_CACHED_FEED_UPLOADS }, (_, index) => video(`short-${index}`, { published: 1000 - index }))
   await write('shorts', 'updateShortsCacheByChannel', 'shortsCache', many.slice(10), 3000)
-  const capped = await write('shorts', 'updateShortsCacheByChannel', 'shortsCache', [video('new-short'), ...many.slice(0, 10)], 4000)
+  const capped = await write('shorts', 'updateShortsCacheByChannel', 'shortsCache', [video('new-short', { published: 2000 }), ...many.slice(0, 10)], 4000)
   assert.equal(capped.length, feedState.MAX_CACHED_FEED_UPLOADS)
   assert.deepEqual(capped.slice(0, 2).map(entry => entry.videoId), ['new-short', 'short-0'])
   assert.equal(capped.at(-1).videoId, `short-${feedState.MAX_CACHED_FEED_UPLOADS - 2}`, 'the oldest uploads past the cap are dropped')
+  // Without a common upload, those published after the ones it lists are gone, as the channel removed them
+  assert.deepEqual((await write('shorts', 'updateShortsCacheByChannel', 'shortsCache', [video('older-short', { published: 960 })], 4500))
+    .map(entry => entry.videoId), ['older-short', ...many.slice(40, feedState.MAX_CACHED_FEED_UPLOADS - 1).map(entry => entry.videoId)])
 
   // A channel without uploads keeps none, and posts are replaced
   assert.deepEqual(await write('liveStreams', 'updateLiveCacheByChannel', 'liveCache', [video('past-stream')], 5000), [video('past-stream')])

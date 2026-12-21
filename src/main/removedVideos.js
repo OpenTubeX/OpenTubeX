@@ -293,7 +293,10 @@ export async function observeSubscriptionFeedReplacements(replacements) {
     const observedAt = Date.now()
     const tracked = await getTrackedChannelIds()
 
-    const listed = new Set(feeds.flatMap(({ entries }) => entries.map(entry => entry?.videoId).filter(id => typeof id === 'string')))
+    // A write of the whole cached feed, such as a collaboration check, also has
+    // the older uploads that the feed only kept, which it didn't see listed.
+    const listed = new Set(feeds.flatMap(({ entries }) => entries
+      .filter(entry => entry?.lastListedAt === undefined).map(entry => entry?.videoId).filter(id => typeof id === 'string')))
     /** @type {Map<string, object>} */
     const candidates = new Map()
     for (const { channelId, field, previous, previousTimestamp, entries } of feeds) {
