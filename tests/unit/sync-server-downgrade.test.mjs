@@ -1097,6 +1097,26 @@ test('registering under an expired account’s username starts with a fresh base
   assert.ok(f.dispatched.some(([action, value]) => action === 'updateSyncServerSnapshot' && value === '{}'))
 })
 
+test('logging in to another account under an expired account’s username starts with a fresh baseline', async () => {
+  // The account was deleted, and someone registered its username again with their own passphrase.
+  const passphrase = 'replacement-privacy-passphrase'
+  const replacement = await privacy.preparePrivacyKey(null, passphrase)
+  const f = fixture(expiredSession, {
+    encrypted: true,
+    respond: async (url, options) => {
+      const path = new URL(url).pathname
+      if (path === '/v1/encrypted_sync') return { collections: [{ collection: 'subscriptions', revision: 1 }], legacy_data: false }
+      if (path !== '/v1/encrypted_sync/subscriptions' || options.method === 'PUT') return
+      return { revision: 1, payload: await privacy.encryptSyncDocument([], replacement.key, replacement.salt, collectionContext('subscriptions')) }
+    },
+  })
+  await f.actions.authenticateSyncServer(f.context, { ...credentials, privacyPassphrase: passphrase })
+  assert.equal(f.settings.syncServerPrivacyKey, replacement.key)
+  // Against the old baseline, the empty account would delete the local subscription.
+  assert.deepEqual(Array.from(f.context.rootState.profiles.profileList[0].subscriptions, channel => channel.id), ['private-channel'])
+  assert.ok(f.dispatched.some(([action, value]) => action === 'updateSyncServerSnapshot' && value === '{}'))
+})
+
 test('an interrupted sign-in to another account leaves neither its baseline nor a resumable session', async () => {
   const f = fixture(expiredSession, { encrypted: true })
   const dispatch = f.context.dispatch
@@ -1124,6 +1144,8 @@ test('signing in to another account stops when the previous baseline cannot be c
   }), { message: errors.SYNC_BASELINE_RESET_FAILED_MESSAGE })
   assert.equal(f.settings.syncServerUsername, 'alice')
   assert.equal(f.settings.syncServerToken, '')
+  // The expired account can still be signed in to again without the passphrase.
+  assert.equal(f.settings.syncServerExpiredSession, expiredSession.syncServerExpiredSession)
 })
 
 test('a supplied privacy passphrase cannot silently select plaintext login', async () => {

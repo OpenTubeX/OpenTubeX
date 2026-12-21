@@ -2210,7 +2210,7 @@ const actions = {
     }
 
     // Clear the previous account's baseline first, as when signing in.
-    for (const [action, value] of [['updateSyncServerExpiredSession', ''], ['updateSyncServerSnapshot', '{}'], ['updateSyncServerLastSyncAt', 0]]) {
+    for (const [action, value] of [['updateSyncServerSnapshot', '{}'], ['updateSyncServerLastSyncAt', 0], ['updateSyncServerExpiredSession', '']]) {
       if (await dispatch(action, value, { root: true }) === false) throw new Error(SYNC_BASELINE_RESET_FAILED_MESSAGE)
     }
     await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
@@ -2289,8 +2289,13 @@ const actions = {
       }
 
       const privacySupported = await client.supportsEncryptedSync()
-      const sameAccount = normalizedUrl === rootState.settings.syncServerUrl &&
-        trimmedUsername === rootState.settings.syncServerUsername
+      // The URL field may have changed the saved URL since the session expired.
+      const previousAccount = expired ?? {
+        serverUrl: rootState.settings.syncServerUrl,
+        username: rootState.settings.syncServerUsername,
+      }
+      const sameAccount = normalizedUrl === previousAccount.serverUrl &&
+        trimmedUsername === previousAccount.username
       assertEncryptionSupported(privacySupported, Boolean(privacyPassphrase) ||
         (sameAccount && requiresEncryptedSync(rootState.settings)))
       if (!savedPrivacy) assertPrivacyPassphrase(privacySupported, privacyPassphrase, password)
@@ -2310,6 +2315,7 @@ const actions = {
       }
       let privacyKey = ''
       let privacySalt = ''
+      let keepsBaseline = resumesExpiredSession
 
       if (privacySupported) {
         const manifest = await client.getEncryptedSyncManifest()
@@ -2337,6 +2343,10 @@ const actions = {
           privacy = savedPrivacy
         } else {
           privacy = await preparePrivacyKeyFromPassphrase(remote?.payload, privacyPassphrase, context)
+          // The same account's data derives the saved key again. Another key
+          // means the username now names another account, such as one
+          // registered again after a deletion, which the baseline doesn't describe.
+          if (remote?.payload && privacy.key !== rootState.settings.syncServerPrivacyKey) keepsBaseline = false
         }
         privacyKey = privacy.key
         privacySalt = privacy.salt
@@ -2360,8 +2370,10 @@ const actions = {
       }
       // The previous account's baseline must be gone before the new account
       // is saved, or its first sync would merge against it.
-      if (!resumesExpiredSession) {
-        for (const [action, value] of [['updateSyncServerExpiredSession', ''], ['updateSyncServerSnapshot', '{}'], ['updateSyncServerLastSyncAt', 0]]) {
+      // The expired session stays recorded until then, so a failed reset
+      // can still sign in to it again without the passphrase.
+      if (!keepsBaseline) {
+        for (const [action, value] of [['updateSyncServerSnapshot', '{}'], ['updateSyncServerLastSyncAt', 0], ['updateSyncServerExpiredSession', '']]) {
           if (await updateWhileEnabled(action, value) === false) throw new Error(SYNC_BASELINE_RESET_FAILED_MESSAGE)
         }
       }
@@ -2455,8 +2467,12 @@ const actions = {
    */
   async expireSyncServerSession({ commit, dispatch, rootState }) {
     await dispatch('stopSyncServerAutoSync')
-    const { syncServerUrl, syncServerUsername } = rootState.settings
-    await dispatch('updateSyncServerExpiredSession', JSON.stringify([syncServerUrl, syncServerUsername]), { root: true })
+    const { syncServerToken, syncServerUrl, syncServerUsername } = rootState.settings
+    // Requests that started before the first expiry can fail after it, when
+    // the URL field may have changed the saved URL. The token decides once.
+    if (syncServerToken !== '') {
+      await dispatch('updateSyncServerExpiredSession', JSON.stringify([syncServerUrl, syncServerUsername]), { root: true })
+    }
     await dispatch('replaceSyncServerToken', '')
     commit('setSyncServerProgress', null)
     commit('setSyncServerError', SYNC_SERVER_SESSION_EXPIRED_MESSAGE)
