@@ -797,6 +797,32 @@ test('external media keeps playing in the mini player while browsing and returni
   expect(await page.locator(`${activeTab} video`).evaluate((element, original) => element === original, video)).toBe(true)
 })
 
+test.describe('in the TV layout', () => {
+  test.use({ seed: { settings: { tvLayout: true } } })
+
+  test('external media plays on the whole screen, where Back shows the controls and then returns to the page', async ({ app, page }) => {
+    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+    const mediaUrl = 'https://www.twitch.tv/videos/123456789'
+    await prepareTwitchYtDlp(app, page, mediaUrl, false)
+    await goTo(page, 'history')
+    // The rail's search opens the search field, which opens links of other sites.
+    await page.locator('.tvNavRail').getByRole('button', { name: 'Search', exact: true }).click()
+    const searchInput = page.locator('.topNav .searchInput input')
+    await searchInput.fill(mediaUrl)
+    await searchInput.press('Enter')
+    await waitForPlayback(page)
+    const player = page.locator(`${activeTab} .ftVideoPlayer`)
+    await expect(player).toHaveClass(/\bfullWindow\b/)
+    await expect(player).toBeFocused()
+
+    await expect(player).toHaveAttribute('data-shaka-controls-shown', 'false', { timeout: 15_000 })
+    await page.keyboard.press('Escape')
+    await expect(player).toHaveAttribute('data-shaka-controls-shown', 'true')
+    await page.keyboard.press('Escape')
+    await expect(page).toHaveURL(/#\/history/)
+  })
+})
+
 test('external media keeps background pause and completion positions after switching tabs', async ({ app, page }) => {
   test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const mediaUrl = 'https://www.twitch.tv/videos/123456789'

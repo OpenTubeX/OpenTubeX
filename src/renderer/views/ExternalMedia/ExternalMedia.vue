@@ -1004,6 +1004,8 @@ const useTheatreMode = ref(false)
 // Android supports the fullscreen modes. Each media starts in the default
 // viewing mode, as it does not play on into the next.
 const defaultViewingMode = computed(() => {
+  // The TV layout plays every video over the whole screen.
+  if (store.getters.getTvLayout) return 'fullwindow_always_on'
   const mode = store.getters.getDefaultViewingMode
   return process.env.IS_CAPACITOR && (process.env.IS_IOS || !mode.startsWith('fullscreen')) ? 'default' : mode
 })
