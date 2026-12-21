@@ -2960,6 +2960,18 @@ test('a pairing that cannot sign the earlier account out ends the session it was
   assert.deepEqual(f.requests.filter(request => request.method === 'DELETE').map(request => new URL(request.url).pathname), ['/v1/account/sessions/paired-login'])
 })
 
+test('a sign-in whose baseline reset fails keeps them with the account they belong to', async () => {
+  const snapshot = JSON.stringify({ subscriptions: ['UC-alice'] })
+  const f = fixture({ syncServerToken: '', syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerSnapshot: snapshot })
+  f.context.state.syncServerSessionExpired = true
+  const dispatch = f.context.dispatch
+  f.context.dispatch = (action, value, options) => action === 'updateSyncServerSnapshot' ? Promise.resolve(false) : dispatch(action, value, options)
+  await assert.rejects(f.actions.authenticateSyncServer(f.context, { ...credentials, username: 'bob' }), /Could not save the sync sign-in/)
+  // A retry as the other account doesn't resume these baselines.
+  assert.equal(f.settings.syncServerUsername, 'alice')
+  assert.equal(f.settings.syncServerSnapshot, snapshot)
+})
+
 test('a sign-in whose account fields could not be saved does not save its token', async () => {
   const f = fixture({ syncServerToken: '', syncServerPrivacyMode: 'unknown', syncServerPrivacyKey: '' })
   const dispatch = f.context.dispatch

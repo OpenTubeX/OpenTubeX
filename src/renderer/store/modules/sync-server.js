@@ -2461,13 +2461,14 @@ const actions = {
       const save = async (action, value) => {
         if (await dispatch(action, value, { root: true }) === false) throw new Error('Could not save the sync sign-in')
       }
+      // The baselines go before the account they belong to changes.
+      await save('updateSyncServerSnapshot', '{}')
+      await save('updateSyncServerLastSyncAt', 0)
       await save('updateSyncServerUrl', normalizedUrl)
       await save('updateSyncServerUsername', trimmedUsername)
       await save('updateSyncServerDeviceId', deviceId)
       await save('updateSyncServerDeviceName', deviceName)
       await save('updateSyncServerResumeAutoSync', false)
-      await save('updateSyncServerSnapshot', '{}')
-      await save('updateSyncServerLastSyncAt', 0)
       await save('updateSyncServerPrivacyMode', 'enhanced')
       await save('updateSyncServerPrivacyKey', privacyKey)
       await save('updateSyncServerPrivacySalt', privacySalt)
@@ -2599,8 +2600,14 @@ const actions = {
         const resumes = resumesExpiredSession && keepsAccount
         try {
           await signOutBeforeReplacing(dispatch, previousToken)
-          // Keep writes to the shared settings datastore ordered. In particular,
-          // the URL must be committed before the token enables the initial sync.
+          // Keep writes to the shared settings datastore ordered. The baselines
+          // go before the account they belong to changes, so a failed reset
+          // never leaves them with another account. The URL must be committed
+          // before the token enables the initial sync.
+          if (!resumes) {
+            await updateWhileEnabled('updateSyncServerSnapshot', '{}')
+            await updateWhileEnabled('updateSyncServerLastSyncAt', 0)
+          }
           if (!keepsAccount) {
             await updateWhileEnabled('updateSyncServerResumeAutoSync', false)
           }
@@ -2608,10 +2615,6 @@ const actions = {
           await updateWhileEnabled('updateSyncServerUsername', trimmedUsername)
           await updateWhileEnabled('updateSyncServerDeviceId', deviceId)
           await updateWhileEnabled('updateSyncServerDeviceName', deviceName)
-          if (!resumes) {
-            await updateWhileEnabled('updateSyncServerSnapshot', '{}')
-          }
-          if (!resumes) await updateWhileEnabled('updateSyncServerLastSyncAt', 0)
           await updateWhileEnabled(
             'updateSyncServerPrivacyMode',
             privacySupported ? 'enhanced' : 'legacy'
