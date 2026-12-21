@@ -21,12 +21,13 @@ import {
   SyncServerDataLossError,
   SYNC_SERVER_SESSION_EXPIRED_MESSAGE,
   SYNC_SERVER_RESTORED_DEVICE_MESSAGE,
+  SYNC_BASELINE_RESET_FAILED_MESSAGE,
   SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE,
   SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE,
   localizeSyncErrorMessage,
   forgetSyncDeviceId,
   getSavedOtherDeviceSessions,
-  hasExpiredSyncSession,
+  expiredSyncSession,
   isExpiredSessionReauthentication,
   isAccountDeletedError,
   isSessionExpiredError,
@@ -2209,9 +2210,10 @@ const actions = {
     }
 
     // Clear the previous account's baseline first, as when signing in.
+    for (const [action, value] of [['updateSyncServerExpiredSession', ''], ['updateSyncServerSnapshot', '{}'], ['updateSyncServerLastSyncAt', 0]]) {
+      if (await dispatch(action, value, { root: true }) === false) throw new Error(SYNC_BASELINE_RESET_FAILED_MESSAGE)
+    }
     await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
-    await dispatch('updateSyncServerSnapshot', '{}', { root: true })
-    await dispatch('updateSyncServerLastSyncAt', 0, { root: true })
     await dispatch('updateSyncServerUrl', normalizedUrl, { root: true })
     await dispatch('updateSyncServerUsername', trimmedUsername, { root: true })
     await dispatch('updateSyncServerDeviceId', deviceId, { root: true })
@@ -2258,10 +2260,13 @@ const actions = {
     const normalizedUrl = normalizeSyncServerUrl(serverUrl)
     const trimmedUsername = oidc ? syncServerOidcUsername(oidcToken) : username.trim()
     const previousToken = rootState.settings.syncServerToken
-    const resumesExpiredSession = isExpiredSessionReauthentication({
-      expired: hasExpiredSyncSession(rootState.settings),
-      savedServerUrl: rootState.settings.syncServerUrl,
-      savedUsername: rootState.settings.syncServerUsername,
+    const expired = expiredSyncSession(rootState.settings)
+    // A new account starts with a fresh baseline, even when it reuses the
+    // username of a deleted one.
+    const resumesExpiredSession = mode !== 'register' && isExpiredSessionReauthentication({
+      expired: expired !== null,
+      savedServerUrl: expired?.serverUrl,
+      savedUsername: expired?.username,
       serverUrl: normalizedUrl,
       username: trimmedUsername,
     })
@@ -2278,8 +2283,9 @@ const actions = {
     try {
       const updateWhileEnabled = async (action, value) => {
         assertSyncEnabled(rootState, client)
-        await dispatch(action, value, { root: true })
+        const saved = await dispatch(action, value, { root: true })
         assertSyncEnabled(rootState, client)
+        return saved
       }
 
       const privacySupported = await client.supportsEncryptedSync()
@@ -2322,7 +2328,7 @@ const actions = {
           // any, the passphrase must derive a key the other devices can derive too.
           if (!remote?.payload) throw new Error(SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE)
           try {
-            await verifyPrivacyKey(remote.payload, savedPrivacy.key, context)
+            await verifyPrivacyKey(remote.payload, savedPrivacy.key, savedPrivacy.salt, context)
           } catch (error) {
             // A passphrase can't help with data in a format this version can't read.
             if (error?.message !== SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE) throw error
@@ -2352,12 +2358,12 @@ const actions = {
       if (!sameAccount) {
         await updateWhileEnabled('updateSyncServerResumeAutoSync', false)
       }
-      // Clear the previous account's baseline before saving the new account,
-      // so an interrupted sign-in can't leave it looking like an expired
-      // session of the new one, which signing in again would resume.
+      // The previous account's baseline must be gone before the new account
+      // is saved, or its first sync would merge against it.
       if (!resumesExpiredSession) {
-        await updateWhileEnabled('updateSyncServerSnapshot', '{}')
-        await updateWhileEnabled('updateSyncServerLastSyncAt', 0)
+        for (const [action, value] of [['updateSyncServerExpiredSession', ''], ['updateSyncServerSnapshot', '{}'], ['updateSyncServerLastSyncAt', 0]]) {
+          if (await updateWhileEnabled(action, value) === false) throw new Error(SYNC_BASELINE_RESET_FAILED_MESSAGE)
+        }
       }
       await updateWhileEnabled('updateSyncServerUrl', normalizedUrl)
       await updateWhileEnabled('updateSyncServerUsername', trimmedUsername)
@@ -2370,6 +2376,7 @@ const actions = {
       await updateWhileEnabled('updateSyncServerPrivacyKey', privacyKey)
       await updateWhileEnabled('updateSyncServerPrivacySalt', privacySalt)
       await updateWhileEnabled('replaceSyncServerToken', token)
+      await updateWhileEnabled('updateSyncServerExpiredSession', '')
 
       await dispatch('startSyncServerAutoSync')
       return dispatch('syncWithSyncServer')
@@ -2397,10 +2404,10 @@ const actions = {
     try {
       // Check the passphrase before the user signs in at the provider. Signing
       // in to the expired account again can use the saved key instead.
+      const expired = expiredSyncSession(rootState.settings)
       const resumesOidcSession = !privacyPassphrase &&
-        hasExpiredSyncSession(rootState.settings) &&
-        normalizedUrl === rootState.settings.syncServerUrl &&
-        isSyncServerOidcUsername(rootState.settings.syncServerUsername) &&
+        expired?.serverUrl === normalizedUrl &&
+        isSyncServerOidcUsername(expired.username) &&
         savedPrivacyKey(rootState.settings) !== null
       if (!resumesOidcSession) {
         assertPrivacyPassphrase(await client.supportsEncryptedSync(), privacyPassphrase, '')
@@ -2446,8 +2453,10 @@ const actions = {
    * key are kept so that signing in again resumes where sync left off instead of
    * re-downloading everything.
    */
-  async expireSyncServerSession({ commit, dispatch }) {
+  async expireSyncServerSession({ commit, dispatch, rootState }) {
     await dispatch('stopSyncServerAutoSync')
+    const { syncServerUrl, syncServerUsername } = rootState.settings
+    await dispatch('updateSyncServerExpiredSession', JSON.stringify([syncServerUrl, syncServerUsername]), { root: true })
     await dispatch('replaceSyncServerToken', '')
     commit('setSyncServerProgress', null)
     commit('setSyncServerError', SYNC_SERVER_SESSION_EXPIRED_MESSAGE)
@@ -2480,16 +2489,6 @@ const actions = {
     if (syncServerToken) commit('setSyncServerError', SYNC_SERVER_RESTORED_DEVICE_MESSAGE)
   },
 
-  /**
-   * Saves the server URL typed while signed out. An expired session's account
-   * state belongs to its server, so choosing another one leaves that account.
-   */
-  async changeSyncServerUrl({ dispatch, rootState }, url) {
-    if (url === rootState.settings.syncServerUrl) return
-    if (hasExpiredSyncSession(rootState.settings)) await dispatch('disconnectSyncServer')
-    await dispatch('updateSyncServerUrl', url, { root: true })
-  },
-
   async disconnectSyncServer({ commit, dispatch }) {
     disconnecting++
     try {
@@ -2498,6 +2497,7 @@ const actions = {
       // cancelled, it skips the writes it has not started yet.
       cancelActiveSyncClients()
       await Promise.allSettled([...baselineWrites])
+      await dispatch('updateSyncServerExpiredSession', '', { root: true })
       await dispatch('updateSyncServerUsername', '', { root: true })
       await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
       await dispatch('updateSyncServerSnapshot', '{}', { root: true })

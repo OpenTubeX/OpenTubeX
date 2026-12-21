@@ -1819,6 +1819,7 @@ Settings:
     Saved Privacy Key Login Hint: "Questo dispositivo ha ancora la chiave di privacy di questo account, quindi puoi lasciare vuota la passphrase di privacy."
     Pairing Unavailable: "L’associazione con un altro dispositivo richiede un server di sincronizzazione con un indirizzo https:// che supporti l’associazione sicura."
     Saved Privacy Key Rejected: "La chiave di privacy salvata su questo dispositivo non sblocca più i dati sincronizzati. Inserisci la tua passphrase di privacy."
+    Baseline Reset Failed: "Impossibile cancellare i dati di sincronizzazione dell’account precedente. Prova ad accedere di nuovo."
     Move Sync Now to App Header: "Sposta il pulsante di sincronizzazione nell'intestazione dell'app"
     Unsupported Sync Data: 'Dati di sincronizzazione crittografati non supportati o non validi'
     Incorrect Privacy Passphrase: 'Frase segreta per la privacy errata o dati di sincronizzazione danneggiati'

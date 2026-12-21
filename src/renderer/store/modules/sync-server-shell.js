@@ -123,7 +123,6 @@ const ACTION_NAMES = [
   'receiveSyncServerOidcCallback',
   'cancelSyncServerOidc',
   'expireSyncServerSession',
-  'changeSyncServerUrl',
   'forgetRestoredSyncServerDevice',
   'disconnectSyncServer',
   'deleteSyncServerAccount',

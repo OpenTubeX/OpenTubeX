@@ -60,6 +60,8 @@ export const SYNC_DATA_NEWER_VERSION_MESSAGE =
   'Sync data was saved by a newer OpenTubeX version. Update OpenTubeX to sync.'
 export const SYNC_DATA_UNSUPPORTED_MESSAGE = 'Unsupported or invalid encrypted sync data'
 export const SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE = 'Incorrect privacy passphrase or corrupted sync data'
+export const SYNC_BASELINE_RESET_FAILED_MESSAGE =
+  "Could not clear the previous account's sync data. Try signing in again."
 export const SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE =
   "This device's saved privacy key no longer unlocks the synced data. Enter your privacy passphrase."
 export const SYNC_PRIVACY_PASSPHRASE_TOO_SHORT_MESSAGE = 'The privacy passphrase must be at least 12 characters'
@@ -85,6 +87,7 @@ const LOCALIZED_MESSAGES = new Map([
   [SYNC_DATA_UNSUPPORTED_MESSAGE, t => t('Settings.Sync Settings.Unsupported Sync Data')],
   [SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE, t => t('Settings.Sync Settings.Incorrect Privacy Passphrase')],
   [SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE, t => t('Settings.Sync Settings.Saved Privacy Key Rejected')],
+  [SYNC_BASELINE_RESET_FAILED_MESSAGE, t => t('Settings.Sync Settings.Baseline Reset Failed')],
   [SYNC_PRIVACY_PASSPHRASE_TOO_SHORT_MESSAGE, t => t('Settings.Sync Settings.Privacy Passphrase Too Short')],
   [SYNC_PRIVACY_PASSPHRASE_MATCHES_PASSWORD_MESSAGE, t => t('Settings.Sync Settings.Privacy Passphrase Matches Password')],
   [SYNC_RECOVERY_PHRASE_TYPO_MESSAGE, t => t('Settings.Sync Settings.Recovery Phrase Typo')],
@@ -193,12 +196,22 @@ export function isSessionExpiredError(error) {
 }
 
 /**
- * Whether the server ended this device's sign-in. Expiry clears only the
- * token, and disconnecting also clears the username, so this survives restarts.
- * @param {{ syncServerToken: string, syncServerUsername: string }} settings
+ * The account whose sign-in the server ended, whose baseline and privacy key
+ * this device kept. The saved URL and username can change before signing in
+ * again, so expiry records the account itself.
+ * @param {{ syncServerToken: string, syncServerExpiredSession: string }} settings
+ * @returns {{ serverUrl: string, username: string } | null}
  */
-export function hasExpiredSyncSession(settings) {
-  return settings.syncServerToken === '' && settings.syncServerUsername !== ''
+export function expiredSyncSession(settings) {
+  if (settings.syncServerToken !== '' || !settings.syncServerExpiredSession) return null
+  try {
+    const [serverUrl, username] = JSON.parse(settings.syncServerExpiredSession)
+    return typeof serverUrl === 'string' && typeof username === 'string' && username !== ''
+      ? { serverUrl, username }
+      : null
+  } catch {
+    return null
+  }
 }
 
 /**

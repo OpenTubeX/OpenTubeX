@@ -747,7 +747,7 @@ import {
   SyncServerUnsupportedError,
   SYNC_SERVER_UPDATE_REQUIRED_MESSAGE,
   SYNC_SERVER_SESSION_EXPIRED_MESSAGE,
-  hasExpiredSyncSession,
+  expiredSyncSession,
   isSessionExpiredError,
   localizeSyncErrorMessage,
   normalizeSyncServerUrl,
@@ -857,19 +857,20 @@ const showPrivacyPassphrase = computed(() => (
 ))
 // The server ended this device's sign-in, which keeps its privacy key, so
 // signing in to the same account again doesn't need the passphrase.
-const sessionExpired = computed(() => hasExpiredSyncSession({
+const expiredSession = computed(() => expiredSyncSession({
   syncServerToken: syncServerToken.value,
-  syncServerUsername: savedUsername.value,
+  syncServerExpiredSession: store.getters.getSyncServerExpiredSession,
 }))
 const savedKeyResumesLogin = computed(() => {
-  if (!sessionExpired.value || !privacyKey.value || !privacySalt.value) return false
+  const session = expiredSession.value
+  if (!session || !privacyKey.value || !privacySalt.value) return false
   try {
-    if (normalizeSyncServerUrl(serverUrl.value) !== store.getters.getSyncServerUrl) return false
+    if (normalizeSyncServerUrl(serverUrl.value) !== session.serverUrl) return false
   } catch {
     return false
   }
   // Single sign-on accounts sign in without a username.
-  return username.value.trim() === (oidcAccount.value ? '' : savedUsername.value)
+  return username.value.trim() === (isSyncServerOidcUsername(session.username) ? '' : session.username)
 })
 const privacyPassphraseMissing = computed(() => (
   serverPrivacySupported.value === true && privacyPassphrase.value === '' && !savedKeyResumesLogin.value
@@ -906,7 +907,7 @@ const syncProgressLabel = computed(() => getSyncProgressLabel(t, syncProgress.va
 const errorMessage = computed(() => {
   const message = localError.value || serverCheckError.value || store.getters.getSyncServerError ||
     // The error is not saved, so explain after a restart why sync is signed out.
-    (sessionExpired.value ? SYNC_SERVER_SESSION_EXPIRED_MESSAGE : '')
+    (expiredSession.value ? SYNC_SERVER_SESSION_EXPIRED_MESSAGE : '')
   return localizeSyncErrorMessage(message, t)
 })
 const autoSync = computed(() => store.getters.getSyncServerAutoSync)
@@ -1051,7 +1052,7 @@ async function saveServerUrl() {
   try {
     const normalizedUrl = normalizeSyncServerUrl(serverUrl.value)
     serverUrl.value = normalizedUrl
-    await store.dispatch('changeSyncServerUrl', normalizedUrl)
+    await store.dispatch('updateSyncServerUrl', normalizedUrl)
   } catch {
     serverCheckStatus.value = 'error'
     serverCheckError.value = t('Settings.Sync Settings.Server Unavailable')

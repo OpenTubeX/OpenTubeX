@@ -1825,6 +1825,7 @@ Settings:
     Saved Privacy Key Login Hint: "Ovaj uređaj još ima ključ privatnosti za ovaj račun, pa lozinku privatnosti možete ostaviti praznom."
     Pairing Unavailable: "Uparivanje s drugim uređajem zahtijeva poslužitelj za sinkronizaciju s https:// adresom koji podržava sigurno uparivanje."
     Saved Privacy Key Rejected: "Spremljeni ključ privatnosti ovog uređaja više ne otključava sinkronizirane podatke. Unesite svoju lozinku privatnosti."
+    Baseline Reset Failed: "Podatke za sinkronizaciju prethodnog računa nije moguće izbrisati. Pokušajte se ponovno prijaviti."
     Move Sync Now to App Header: "Premjesti gumb za sinkronizaciju u zaglavlje aplikacije"
     Unsupported Sync Data: 'Nepodržani ili nevažeći šifrirani podaci sinkronizacije'
     Incorrect Privacy Passphrase: 'Netočna pristupna fraza za privatnost ili oštećeni podaci sinkronizacije'

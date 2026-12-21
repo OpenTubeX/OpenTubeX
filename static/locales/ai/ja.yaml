@@ -1819,6 +1819,7 @@ Settings:
     Saved Privacy Key Login Hint: "このデバイスにはこのアカウントのプライバシーキーがまだ保存されているため、プライバシーパスフレーズは空のままでかまいません。"
     Pairing Unavailable: "別のデバイスとペアリングするには、安全なペアリングに対応した https:// アドレスの同期サーバーが必要です。"
     Saved Privacy Key Rejected: "このデバイスに保存されたプライバシーキーでは、同期データのロックを解除できなくなりました。プライバシーパスフレーズを入力してください。"
+    Baseline Reset Failed: "以前のアカウントの同期データを消去できませんでした。もう一度サインインしてください。"
     Move Sync Now to App Header: "同期ボタンをアプリのヘッダーに移動"
     Unsupported Sync Data: 'サポートされていないか無効な暗号化同期データです'
     Incorrect Privacy Passphrase: 'プライバシーパスフレーズが正しくないか、同期データが破損しています'

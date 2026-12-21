@@ -1820,6 +1820,7 @@ Settings:
     Saved Privacy Key Login Hint: "Perangkat ini masih menyimpan kunci privasi untuk akun ini, jadi Anda dapat mengosongkan frasa sandi privasi."
     Pairing Unavailable: "Menyandingkan dengan perangkat lain memerlukan server sinkronisasi dengan alamat https:// yang mendukung penyandingan aman."
     Saved Privacy Key Rejected: "Kunci privasi yang tersimpan di perangkat ini tidak lagi membuka data yang disinkronkan. Masukkan frasa sandi privasi Anda."
+    Baseline Reset Failed: "Tidak dapat menghapus data sinkronisasi akun sebelumnya. Coba masuk lagi."
     Move Sync Now to App Header: "Pindahkan Tombol Sinkronisasi ke Header Aplikasi"
     Unsupported Sync Data: 'Data sinkronisasi terenkripsi tidak didukung atau tidak valid'
     Incorrect Privacy Passphrase: 'Frasa sandi privasi salah atau data sinkronisasi rusak'

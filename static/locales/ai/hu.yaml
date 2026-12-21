@@ -1819,6 +1819,7 @@ Settings:
     Saved Privacy Key Login Hint: "Ezen az eszközön még megvan a fiók adatvédelmi kulcsa, így az adatvédelmi jelmondatot üresen hagyhatja."
     Pairing Unavailable: "Másik eszközzel való párosításhoz olyan https:// címmel rendelkező szinkronizálási kiszolgáló kell, amely támogatja a biztonságos párosítást."
     Saved Privacy Key Rejected: "Az eszközön mentett adatvédelmi kulcs már nem oldja fel a szinkronizált adatokat. Adja meg az adatvédelmi jelmondatát."
+    Baseline Reset Failed: "Nem sikerült törölni az előző fiók szinkronizálási adatait. Próbáljon meg újra bejelentkezni."
     Move Sync Now to App Header: "Szinkronizálás gomb áthelyezése az alkalmazás fejlécébe"
     Unsupported Sync Data: 'Nem támogatott vagy érvénytelen titkosított szinkronizálási adatok'
     Incorrect Privacy Passphrase: 'Hibás adatvédelmi jelmondat vagy sérült szinkronizálási adatok'

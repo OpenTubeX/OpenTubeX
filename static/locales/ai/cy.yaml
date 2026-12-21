@@ -1824,6 +1824,7 @@ Settings:
     Saved Privacy Key Login Hint: "Mae allwedd preifatrwydd y cyfrif hwn gan y ddyfais hon o hyd, felly gallwch adael yr ymadrodd cyfrin preifatrwydd yn wag."
     Pairing Unavailable: "Mae paru â dyfais arall angen gweinydd cysoni gyda chyfeiriad https:// sy'n cefnogi paru diogel."
     Saved Privacy Key Rejected: "Nid yw allwedd preifatrwydd gadwedig y ddyfais hon yn datgloi'r data wedi'u cysoni mwyach. Rhowch eich ymadrodd cyfrin preifatrwydd."
+    Baseline Reset Failed: "Methu clirio data cysoni'r cyfrif blaenorol. Ceisiwch fewngofnodi eto."
     Move Sync Now to App Header: "Symud y botwm cysoni i bennyn yr ap"
     Unsupported Sync Data: 'Data cysoni wedi’i amgryptio sydd heb ei gefnogi neu’n annilys'
     Incorrect Privacy Passphrase: 'Cyfrinymadrodd preifatrwydd anghywir neu ddata cysoni llygredig'

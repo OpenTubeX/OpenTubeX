@@ -1819,6 +1819,7 @@ Settings:
     Saved Privacy Key Login Hint: "此设备仍保存着该账户的隐私密钥，因此隐私口令可以留空。"
     Pairing Unavailable: "与其他设备配对需要使用 https:// 地址且支持安全配对的同步服务器。"
     Saved Privacy Key Rejected: "此设备上保存的隐私密钥已无法解锁同步数据。请输入你的隐私口令。"
+    Baseline Reset Failed: "无法清除上一个账户的同步数据。请重新登录。"
     Move Sync Now to App Header: "将同步按钮移到应用顶部栏"
     Unsupported Sync Data: '不支持或无效的加密同步数据'
     Incorrect Privacy Passphrase: '隐私口令不正确或同步数据已损坏'

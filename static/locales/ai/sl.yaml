@@ -2098,6 +2098,7 @@ Settings:
     Saved Privacy Key Login Hint: "Ta naprava še vedno hrani ključ zasebnosti za ta račun, zato lahko geslo zasebnosti pustite prazno."
     Pairing Unavailable: "Seznanjanje z drugo napravo zahteva strežnik za sinhronizacijo z naslovom https://, ki podpira varno seznanjanje."
     Saved Privacy Key Rejected: "Shranjeni ključ zasebnosti te naprave ne odklene več sinhroniziranih podatkov. Vnesite svoje geslo zasebnosti."
+    Baseline Reset Failed: "Podatkov za sinhronizacijo prejšnjega računa ni bilo mogoče počistiti. Poskusite se znova prijaviti."
     Move Sync Now to App Header: "Premakni gumb za sinhronizacijo v glavo aplikacije"
     Unsupported Sync Data: 'Nepodprti ali neveljavni šifrirani podatki za sinhronizacijo'
     Incorrect Privacy Passphrase: 'Napačno šifrirno geslo za zasebnost ali poškodovani podatki za sinhronizacijo'

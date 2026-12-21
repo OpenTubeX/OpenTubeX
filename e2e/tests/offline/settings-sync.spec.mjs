@@ -1047,7 +1047,8 @@ test.describe('expired sync session', () => {
   const privacySalt = `${'A'.repeat(22)}==`
 
   // The server ended the session before the app restarted, which keeps the
-  // account and its privacy key but not the token or the expiry error.
+  // account, its privacy key, and which account expired, but not the token or
+  // the expiry error.
   test.use({
     seed: {
       settings: {
@@ -1058,6 +1059,7 @@ test.describe('expired sync session', () => {
         syncServerPrivacySalt: privacySalt,
         syncServerSnapshot: '{"subscriptions":[]}',
         syncServerToken: '',
+        syncServerExpiredSession: JSON.stringify(['https://sync.example', 'sync-user']),
         syncServerUrl: 'https://sync.example',
         syncServerUsername: 'sync-user',
       }

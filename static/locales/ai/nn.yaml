@@ -1979,6 +1979,7 @@ Settings:
     Saved Privacy Key Login Hint: "Denne eininga har framleis personvernnøkkelen for denne kontoen, så du kan la personvernpassordfrasen stå tom."
     Pairing Unavailable: "Paring med ei anna eining krev ein synkroniseringstenar med ei https://-adresse som støttar sikker paring."
     Saved Privacy Key Rejected: "Den lagra personvernnøkkelen på denne eininga låser ikkje lenger opp dei synkroniserte dataa. Skriv inn personvernpassordfrasen din."
+    Baseline Reset Failed: "Kunne ikkje fjerne synkroniseringsdataa til den førre kontoen. Prøv å logge inn igjen."
     Move Sync Now to App Header: "Flytt synkroniseringsknappen til apphovudet"
     Unsupported Sync Data: 'Ikkje-støtta eller ugyldige krypterte synkroniseringsdata'
     Incorrect Privacy Passphrase: 'Feil passfrase for personvern eller skadde synkroniseringsdata'

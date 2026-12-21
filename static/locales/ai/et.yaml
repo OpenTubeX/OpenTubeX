@@ -1734,6 +1734,7 @@ Settings:
     Saved Privacy Key Login Hint: "Selles seadmes on selle konto privaatsusvõti endiselt olemas, seega võid privaatsusparoolifraasi tühjaks jätta."
     Pairing Unavailable: "Teise seadmega sidumiseks on vaja https://-aadressiga sünkroonimisserverit, mis toetab turvalist sidumist."
     Saved Privacy Key Rejected: "Selle seadme salvestatud privaatsusvõti ei ava enam sünkroonitud andmeid. Sisesta oma privaatsusparoolifraas."
+    Baseline Reset Failed: "Eelmise konto sünkroonimisandmeid ei õnnestunud kustutada. Proovi uuesti sisse logida."
     Move Sync Now to App Header: "Teisalda sünkroonimisnupp rakenduse päisesse"
     Unsupported Sync Data: 'Toetamata või kehtetud krüpteeritud sünkroonimisandmed'
     Incorrect Privacy Passphrase: 'Vale privaatsuse salafraas või rikutud sünkroonimisandmed'

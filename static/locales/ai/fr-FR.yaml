@@ -1792,6 +1792,7 @@ Settings:
     Saved Privacy Key Login Hint: "Cet appareil possède encore la clé de confidentialité de ce compte : vous pouvez donc laisser la phrase secrète de confidentialité vide."
     Pairing Unavailable: "L’association avec un autre appareil nécessite un serveur de synchronisation dont l’adresse commence par https:// et qui prend en charge l’association sécurisée."
     Saved Privacy Key Rejected: "La clé de confidentialité enregistrée sur cet appareil ne déverrouille plus les données synchronisées. Saisissez votre phrase secrète de confidentialité."
+    Baseline Reset Failed: "Impossible d’effacer les données de synchronisation du compte précédent. Réessayez de vous connecter."
     Move Sync Now to App Header: "Placer le bouton de synchronisation dans l’en-tête de l’application"
     Unsupported Sync Data: 'Données de synchronisation chiffrées non prises en charge ou non valides'
     Incorrect Privacy Passphrase: 'Phrase secrète de confidentialité incorrecte ou données de synchronisation corrompues'
