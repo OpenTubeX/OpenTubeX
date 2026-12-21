@@ -177,7 +177,10 @@ const isPremiereInProgress = computed(() => {
 })
 
 const publishedString = computed(() => {
-  if (props.isLive && props.isLiveContent) {
+  // Upcoming videos haven't been published yet, so label the date like the watch page's countdown
+  if (validPublishedDate.value && props.published > relativeTimeNow.value) {
+    return t('Video.Premieres')
+  } else if (props.isLive && props.isLiveContent) {
     return t('Video.Started streaming on')
   } else if (props.isLiveContent && !props.isLive) {
     return t('Video.Streamed on')

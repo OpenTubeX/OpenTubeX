@@ -223,9 +223,9 @@ const savedChoices = computed(() => [
 ])
 
 function reset() {
-  // Closing the sheet or dropdown returns focus to the button
-  sheet.value.close()
-  emit('reset')
+  // Closing the sheet or dropdown returns focus to the button. The feed
+  // reloads once the phone sheet has slid out, not under its animation.
+  sheet.value.close(() => emit('reset'))
 }
 </script>
 

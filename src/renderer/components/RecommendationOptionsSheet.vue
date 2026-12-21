@@ -5,8 +5,8 @@
     :open="sheetOpen"
     :title="title"
     bottom
-    @close="close"
-    @closed="closeIconDropdown"
+    @close="close()"
+    @closed="finish"
   >
     <div
       v-overlay-scrollbars
@@ -36,13 +36,26 @@ const phoneLayout = usePhoneLayout()
 const closeIconDropdown = inject('closeIconDropdown', () => {})
 const sheetOpen = ref(true)
 
-/** Slides the sheet out on phones before the dropdown closes, and closes the dropdown elsewhere. */
-function close() {
+let afterClose = null
+
+/**
+ * Slides the sheet out on phones before the dropdown closes, and closes the dropdown elsewhere.
+ * @param {() => void} [then] Runs once the sheet or dropdown has closed
+ */
+function close(then) {
   if (phoneLayout.value) {
+    afterClose = then ?? null
     sheetOpen.value = false
   } else {
     closeIconDropdown()
+    then?.()
   }
+}
+
+function finish() {
+  closeIconDropdown()
+  afterClose?.()
+  afterClose = null
 }
 
 defineExpose({ close })
