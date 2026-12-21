@@ -1728,6 +1728,7 @@ Settings:
     Import backup formats: "Toetatud vormingud: OpenTubeX (.zip), NewPipe’i varukoopia (.zip)"
     Feeds Skipped: Taskuhäälingud ja muud vood jäeti vahele. Nende jälgimiseks lülita RSS-vood sisse jaotises Tellimused › RSS-vood ja impordi fail seal.
   Sync Settings:
+    Move Sync Now to App Header: "Teisalda sünkroonimisnupp rakenduse päisesse"
     Unsupported Sync Data: 'Toetamata või kehtetud krüpteeritud sünkroonimisandmed'
     Incorrect Privacy Passphrase: 'Vale privaatsuse salafraas või rikutud sünkroonimisandmed'
     Session Expired: 'Sünkroonimisserveri seanss aegus. Sünkroonimise jätkamiseks logi uuesti sisse.'

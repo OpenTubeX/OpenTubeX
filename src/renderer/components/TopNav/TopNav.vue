@@ -234,7 +234,7 @@
           />
         </button>
         <button
-          v-if="syncing && !hideHeaderSyncIndicator && !compactPhoneActions"
+          v-if="showSyncIndicator && !compactPhoneActions"
           type="button"
           class="syncIndicator navButton"
           :aria-label="syncIndicatorLabel"
@@ -258,6 +258,22 @@
           <FtIcon
             class="navIcon"
             :icon="minimizedSettingsWindowIcon"
+          />
+        </button>
+        <button
+          v-if="showSyncButton && !headerShortcutsOverflow"
+          type="button"
+          class="manualSyncButton navButton"
+          :class="{ syncing }"
+          :aria-label="manualSyncLabel"
+          :aria-disabled="syncing"
+          :title="manualSyncTooltip"
+          @click="syncNow"
+        >
+          <FtIcon
+            class="navIcon"
+            :icon="['fas', 'arrows-rotate']"
+            aria-hidden="true"
           />
         </button>
         <FtNotificationCenter v-if="supportsNotificationHistory && showsInAppNotifications(store.getters.getNotificationMode) && !tvLayout" />
@@ -306,7 +322,7 @@
           <template #overflow-actions="{ openOverlay }">
             <template v-if="compactPhoneActions">
               <button
-                v-if="syncing && !hideHeaderSyncIndicator"
+                v-if="showSyncIndicator"
                 type="button"
                 class="phoneOverflowAction phoneOverflowSync"
                 @click="openOverlay(openSyncSettings)"
@@ -369,6 +385,7 @@ import { isPlayerRoutePath } from '../../tabs/playerDockDestination'
 import { shouldOpenExternalMediaUrl } from '../../helpers/externalMediaUrlChecks'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useManualSync } from '../../composables/useManualSync'
 import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
 import { getNotificationThumbnailUrl, supportsNotificationHistory } from '../../helpers/notificationHistory'
 import { showsInAppNotifications } from '../../../notificationModes'
@@ -380,6 +397,16 @@ const syncing = computed(() => store.getters.getSyncServerStatus === 'syncing')
 const syncLabel = computed(() => syncProgressLabel(t, store.getters.getSyncServerProgress?.stage))
 const hideHeaderSyncIndicator = computed(() => store.getters.getHideHeaderSyncIndicator)
 const syncIndicatorLabel = computed(() => `${t('Settings.Sync Settings.Sync Settings')}: ${syncLabel.value}`)
+const {
+  available: manualSyncAvailable,
+  label: manualSyncLabel,
+  tooltip: manualSyncTooltip,
+  sync: syncNow,
+} = useManualSync()
+const showSyncButton = computed(() => manualSyncAvailable.value && store.getters.getMoveSyncToAppHeader)
+// The Sync now button in the header turns while it syncs instead.
+const showSyncIndicator = computed(() => syncing.value && !hideHeaderSyncIndicator.value &&
+  !(showSyncButton.value && !headerShortcutsOverflow.value))
 const emit = defineEmits(['request-android-exit'])
 const appKeyboardShortcuts = computed(() => getConfiguredKeyboardShortcuts(
   store.getters.getKeyboardShortcuts
@@ -419,7 +446,9 @@ const showSearchContainer = ref(!phoneLayout.value)
 const narrowHeader = computed(() => headerMetrics.value.width < 480)
 const compactPhoneActions = computed(() => phoneLayout.value && narrowHeader.value)
 const headerShortcutsOverflow = computed(() => phoneLayout.value &&
-  headerMetrics.value.shortcutSpace < 52 * (Number(showDownloadsButton.value) + Number(showSettingsButton.value)))
+  headerMetrics.value.shortcutSpace < 52 * (
+    Number(showSyncButton.value) + Number(showDownloadsButton.value) + Number(showSettingsButton.value)
+  ))
 const searchTrigger = useTemplateRef('searchTrigger')
 const pinnedSearchTrigger = useTemplateRef('pinnedSearchTrigger')
 watch(phoneLayout, phone => { showSearchContainer.value = !phone })
@@ -459,7 +488,7 @@ function measureHeader() {
         (parseFloat(childStyle.marginInlineEnd) || 0)
       total += itemSize
       count++
-      if (splitShortcuts && !child.matches('.downloadsButton, .settingsButton')) {
+      if (splitShortcuts && !child.matches('.manualSyncButton, .downloadsButton, .settingsButton')) {
         withoutShortcutsTotal += itemSize
         withoutShortcutsCount++
       }

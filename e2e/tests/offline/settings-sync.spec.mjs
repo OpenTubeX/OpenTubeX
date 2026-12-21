@@ -1041,6 +1041,59 @@ test.describe('sync settings', () => {
   })
 })
 
+test.describe('manual sync', () => {
+  test.use({
+    seed: {
+      settings: {
+        syncServerEnabled: true,
+        syncServerAutoSync: false,
+        syncServerPrivacyMode: 'legacy',
+        syncServerToken: 'test-token',
+        syncServerUrl: 'https://sync.example',
+        syncServerUsername: 'sync-user',
+        syncServerSyncHistory: false,
+        syncServerSyncPlaylists: false,
+        syncServerSyncProfiles: false,
+        syncServerLastSyncAt: 1234
+      }
+    }
+  })
+
+  test('syncs with the Sync now button of quick settings and the header while automatic sync is off', async ({ page }) => {
+    const syncRequests = []
+    await page.route('https://sync.example/**', route => {
+      const { pathname } = new URL(route.request().url())
+      if (pathname === '/health') {
+        return route.fulfill({ json: { capabilities: { encrypted_sync: 0 } } })
+      }
+      syncRequests.push(pathname)
+      return route.fulfill({ json: [] })
+    })
+    const completed = page.locator('.toast', { hasText: 'Sync completed' })
+
+    await page.locator('.profileTrigger').click()
+    const shortcut = page.locator('.quickSettingsMenu').getByRole('button', { name: 'Sync now' })
+    // The tooltip's second line shows the last sync date.
+    await expect(shortcut).toHaveAttribute('title', /\n.*\d/)
+    await shortcut.click()
+    await expect(completed).toBeVisible()
+    expect(syncRequests.length).toBeGreaterThan(0)
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getSyncServerLastSyncAt)).toBeGreaterThan(1234)
+
+    await page.evaluate(() => window.$store.dispatch('updateMoveSyncToAppHeader', true))
+    await expect(shortcut).toBeHidden()
+    const headerButton = page.locator('.topNav').getByRole('button', { name: 'Sync now' })
+    const requestsBefore = syncRequests.length
+    await headerButton.click()
+    await expect.poll(() => syncRequests.length).toBeGreaterThan(requestsBefore)
+    await expect(headerButton).toHaveAttribute('title', /\n.*\d/)
+
+    // Automatic sync makes the button unnecessary.
+    await page.evaluate(() => window.$store.dispatch('setSyncServerAutoSync', true))
+    await expect(headerButton).toBeHidden()
+  })
+})
+
 test.describe('OIDC sync login', () => {
   const OIDC_ACCOUNT_ID = '0198e2d4-8ad2-7f73-8d6e-4f076707ce26'
 

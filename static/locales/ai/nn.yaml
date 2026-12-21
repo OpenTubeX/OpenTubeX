@@ -1973,6 +1973,7 @@ Settings:
     Import backup formats: "Støtta format: OpenTubeX (.zip), NewPipe-tryggleikskopi (.zip)"
     Feeds Skipped: Podkastar og andre straumar vart hoppa over. Slå på RSS-straumar under Abonnement › RSS-straumar, og importer så fila der for å følgje dei.
   Sync Settings:
+    Move Sync Now to App Header: "Flytt synkroniseringsknappen til apphovudet"
     Unsupported Sync Data: 'Ikkje-støtta eller ugyldige krypterte synkroniseringsdata'
     Incorrect Privacy Passphrase: 'Feil passfrase for personvern eller skadde synkroniseringsdata'
     Session Expired: 'Økta hos synkroniseringstenaren har gått ut. Logg inn att for å halde fram med synkroniseringa.'

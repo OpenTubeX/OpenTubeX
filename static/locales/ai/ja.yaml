@@ -1813,6 +1813,7 @@ Settings:
     Import backup formats: "対応形式: OpenTubeX（.zip）、NewPipeバックアップ（.zip）"
     Feeds Skipped: ポッドキャストやその他のフィードはスキップされました。フォローするには、「登録チャンネル › RSS フィード」で RSS フィードをオンにしてから、そこでファイルをインポートしてください。
   Sync Settings:
+    Move Sync Now to App Header: "同期ボタンをアプリのヘッダーに移動"
     Unsupported Sync Data: 'サポートされていないか無効な暗号化同期データです'
     Incorrect Privacy Passphrase: 'プライバシーパスフレーズが正しくないか、同期データが破損しています'
     Session Expired: '同期サーバーのセッションの有効期限が切れました。同期を再開するには、もう一度サインインしてください。'

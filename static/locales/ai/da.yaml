@@ -1857,6 +1857,7 @@ Settings:
     Import backup formats: "Understøttede formater: OpenTubeX (.zip), NewPipe-sikkerhedskopi (.zip)"
     Feeds Skipped: Podcasts og andre feeds blev sprunget over. Slå RSS-feeds til under Abonnementer › RSS-feeds, og importér derefter filen der for at følge dem.
   Sync Settings:
+    Move Sync Now to App Header: "Flyt synkroniseringsknappen til appens toplinje"
     Unsupported Sync Data: 'Ikke-understøttede eller ugyldige krypterede synkroniseringsdata'
     Incorrect Privacy Passphrase: 'Forkert adgangssætning til beskyttelse af personlige oplysninger eller beskadigede synkroniseringsdata'
     Session Expired: 'Sessionen hos synkroniseringsserveren er udløbet. Log ind igen for at fortsætte synkroniseringen.'

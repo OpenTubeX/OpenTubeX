@@ -783,7 +783,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
       // The steps of pairing, and the buttons of each device, tab and dialog,
       // only show during those flows, so search lists where they start.
       'Pair Another Device', 'Pair With Existing Device',
-      'Sync Automatically', 'Watch stats', 'Profiles', 'Open Tabs', 'Use Shared Tabs',
+      'Sync Automatically', 'Move Sync Now to App Header', 'Watch stats', 'Profiles', 'Open Tabs', 'Use Shared Tabs',
       'Open All Tabs', 'Sync Now', 'Disconnect', 'Delete Account',
       'Devices', 'Activity', 'Refresh Devices', 'Change Password', 'Enable Automatic Sync'
     ]

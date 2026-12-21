@@ -1813,6 +1813,7 @@ Settings:
     Import backup formats: "Formate acceptate: OpenTubeX (.zip), copie de rezervă NewPipe (.zip)"
     Feeds Skipped: Podcasturile și alte fluxuri au fost omise. Pentru a le urmări, activează fluxurile RSS în Abonamente › Fluxuri RSS, apoi importă fișierul acolo.
   Sync Settings:
+    Move Sync Now to App Header: "Mută butonul de sincronizare în antetul aplicației"
     Unsupported Sync Data: 'Date de sincronizare criptate neacceptate sau nevalide'
     Incorrect Privacy Passphrase: 'Frază secretă pentru confidențialitate incorectă sau date de sincronizare deteriorate'
     Session Expired: 'Sesiunea serverului de sincronizare a expirat. Conectați-vă din nou pentru a relua sincronizarea.'

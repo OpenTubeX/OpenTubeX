@@ -244,6 +244,7 @@ export const SYNC_SETTING_LABELS = {
   mobileRightSwipeAction: 'Settings.Player Settings.Swipe Gestures.Right',
   moveDownloadsToAppHeader: 'Settings.Theme Settings.Move Downloads to App Header',
   moveSettingsToAppHeader: 'Settings.Theme Settings.Move Settings to App Header',
+  moveSyncToAppHeader: 'Settings.Sync Settings.Move Sync Now to App Header',
   musicVisualizer: 'Settings.Player Settings.Music Visualizer',
   navigationItems: 'Settings.General Settings.Navigation.Navigation',
   newSubscriptionFeedExcludedTypes: 'Settings.Subscription Settings.Show in New Content Feed',

@@ -2163,6 +2163,7 @@ Settings:
     Import backup formats: "Formats admesos: OpenTubeX (.zip), còpia de seguretat de NewPipe (.zip)"
     Feeds Skipped: "S'han omès els pòdcasts i altres canals. Per seguir-los, activa els canals RSS a Subscripcions › Canals RSS i importa-hi el fitxer."
   Sync Settings:
+    Move Sync Now to App Header: "Mou el botó de sincronització a la capçalera de l'aplicació"
     Unsupported Sync Data: 'Dades de sincronització xifrades no compatibles o no vàlides'
     Incorrect Privacy Passphrase: 'Frase de contrasenya de privadesa incorrecta o dades de sincronització malmeses'
     Session Expired: 'La sessió del servidor de sincronització ha caducat. Torneu a iniciar la sessió per reprendre la sincronització.'

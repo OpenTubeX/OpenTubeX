@@ -2063,6 +2063,7 @@ Settings:
     Import backup formats: "Ondersteunde formate: OpenTubeX (.zip), NewPipe-rugsteun (.zip)"
     Feeds Skipped: Podsendings en ander voere is oorgeslaan. Om hulle te volg, skakel RSS-voere aan onder Intekeninge › RSS-voere en voer dan die lêer daar in.
   Sync Settings:
+    Move Sync Now to App Header: "Skuif die sinkroniseerknoppie na die toepkopstuk"
     Unsupported Sync Data: 'Nie-ondersteunde of ongeldige geënkripteerde sinkroniseringsdata'
     Incorrect Privacy Passphrase: 'Verkeerde privaatheidswagfrase of beskadigde sinkroniseringsdata'
     Session Expired: 'Die sinkroniseringsbedienersessie het verval. Meld weer aan om voort te gaan met sinkronisering.'

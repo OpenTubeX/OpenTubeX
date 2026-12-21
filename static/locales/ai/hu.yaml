@@ -1813,6 +1813,7 @@ Settings:
     Import backup formats: "Támogatott formátumok: OpenTubeX (.zip), NewPipe biztonsági másolat (.zip)"
     Feeds Skipped: A podcastok és más hírcsatornák kimaradtak. Ha követni szeretné őket, kapcsolja be az RSS-hírcsatornákat a Feliratkozások › RSS-hírcsatornák részben, majd ott importálja a fájlt.
   Sync Settings:
+    Move Sync Now to App Header: "Szinkronizálás gomb áthelyezése az alkalmazás fejlécébe"
     Unsupported Sync Data: 'Nem támogatott vagy érvénytelen titkosított szinkronizálási adatok'
     Incorrect Privacy Passphrase: 'Hibás adatvédelmi jelmondat vagy sérült szinkronizálási adatok'
     Session Expired: 'A szinkronizálási szerver munkamenete lejárt. A szinkronizálás folytatásához jelentkezzen be újra.'
