@@ -2,7 +2,7 @@
   <FtInlineMetadata
     class="datePublishedAndViewCount"
     :class="{ compactStats: compact }"
-    :icon-labels="!compact"
+    icon-labels
   >
     <span
       v-if="showSkeleton"
@@ -14,22 +14,39 @@
       <span
         v-if="parsedViewCount"
         class="videoViews"
-      >{{ parsedViewCount }}</span>
+      ><FtIcon
+        :icon="['fas', 'eye']"
+        class="statIcon"
+        aria-hidden="true"
+      />{{ parsedViewCount }}</span>
       <span
         v-if="isPremiereInProgress"
         class="publishedDate"
-      >{{ t('Video.Premiere started', { timeAgo: publishedTimeAgo }) }}</span>
+      ><FtIcon
+        :icon="['fas', 'tower-broadcast']"
+        class="statIcon"
+        aria-hidden="true"
+      />{{ t('Video.Premiere started', { timeAgo: publishedTimeAgo }) }}</span>
       <span
         v-else-if="publishedTimeAgo"
         class="publishedTimeAgo"
         :title="publishedDateText || null"
-      >{{ publishedTimeAgo }}</span>
+      ><FtIcon
+        :icon="['fas', 'clock']"
+        class="statIcon"
+        aria-hidden="true"
+      />{{ publishedTimeAgo }}</span>
       <!-- Upcoming videos have a date, but no time ago yet -->
       <span
         v-else-if="dateString"
         class="publishedDate"
         :title="publishedDateText"
-      >{{ dateString }}</span>
+      ><FtIcon
+        :icon="['fas', 'calendar-days']"
+        class="statIcon"
+        role="img"
+        :aria-label="publishedString"
+      />{{ dateString }}</span>
     </template>
     <template v-else>
       <span
@@ -160,7 +177,10 @@ const isPremiereInProgress = computed(() => {
 })
 
 const publishedString = computed(() => {
-  if (props.isLive && props.isLiveContent) {
+  // Upcoming videos haven't been published yet, so label the date like the watch page's countdown
+  if (validPublishedDate.value && props.published > relativeTimeNow.value) {
+    return t('Video.Premieres')
+  } else if (props.isLive && props.isLiveContent) {
     return t('Video.Started streaming on')
   } else if (props.isLiveContent && !props.isLive) {
     return t('Video.Streamed on')

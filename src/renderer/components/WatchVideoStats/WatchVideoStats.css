@@ -30,3 +30,12 @@
   font-weight: 600;
   color: inherit;
 }
+
+/* Keeps the views and time ago on one line on 360 px phones */
+.ftInlineMetadata.compactStats {
+  column-gap: 0.625em;
+}
+
+.compactStats .statIcon {
+  margin-inline-end: 0.3em;
+}

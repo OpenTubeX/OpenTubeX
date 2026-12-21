@@ -182,3 +182,18 @@
   outline: 2px solid var(--primary-color);
   outline-offset: 2px;
 }
+
+.recommendationOptionsSheetScroller {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+/* Lined up with the sheet's title */
+.recommendationOptionsSheetScroller :is(.recommendationSettings, .youtubeRecommendationSettings) {
+  padding-inline: 24px;
+}
+
+.recommendationOptionsSheetScroller .recommendationDiscoveryHeading {
+  padding-block-start: 12px;
+  padding-inline: 0;
+}
