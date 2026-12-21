@@ -1925,7 +1925,7 @@ Settings:
     Confirm New Password: "Bekræft ny adgangskode"
     Save New Password: "Gem ny adgangskode"
     Account Management Failed: "Oplysninger om synkroniseringskontoen kunne ikke indlæses."
-    Account Changed Elsewhere: "Synkroniseringskontoen blev ændret i et andet vindue. Prøv igen, hvis du stadig vil logge ind her."
+    Account Changed Elsewhere: "Synkroniseringskontoen blev ændret i et andet vindue. Kontrollér den, og prøv igen."
     All Password Fields Required: "Udfyld alle adgangskodefelter."
     New Password Too Short: "Den nye adgangskode skal være på mindst 8 tegn."
     New Passwords Do Not Match: "De nye adgangskoder er ikke ens."

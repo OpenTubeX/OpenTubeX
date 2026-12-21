@@ -1909,7 +1909,7 @@ Settings:
     Confirm New Password: "Nieuw wachtwoord bevestigen"
     Save New Password: "Nieuw wachtwoord opslaan"
     Account Management Failed: "De gegevens van het synchronisatieaccount konden niet worden geladen."
-    Account Changed Elsewhere: "Het synchronisatieaccount is in een ander venster gewijzigd. Probeer het opnieuw als je je hier nog steeds wilt aanmelden."
+    Account Changed Elsewhere: "Het synchronisatieaccount is in een ander venster gewijzigd. Controleer het en probeer het opnieuw."
     All Password Fields Required: "Vul alle wachtwoordvelden in."
     New Password Too Short: "Het nieuwe wachtwoord moet minstens 8 tekens lang zijn."
     New Passwords Do Not Match: "De nieuwe wachtwoorden komen niet overeen."

@@ -3058,6 +3058,38 @@ test('deleting the account clears it also when clearing its token could not be s
   assert.equal(f.settings.syncServerPrivacyKey, '')
 })
 
+test('a password change saves its new token only while the session that changed it is saved', async () => {
+  let savedToken = 'other-window-token'
+  const f = fixture({}, {
+    settingsReader: settings => Object.entries({ ...settings, syncServerToken: savedToken })
+      .map(([_id, value]) => ({ _id, value })),
+    respond: url => {
+      const path = new URL(url).pathname
+      if (path === '/health') return { capabilities: { account_sessions: 1 } }
+      if (path === '/v1/account/sessions') return { sessions: [{ id: 'new-password-login', current: true }] }
+      if (path.startsWith('/v1/account/sessions/')) return new Response(null, { status: 204 })
+    },
+  })
+  const change = { serverUrl: 'https://sync.example', previousToken: 'saved-token', token: 'new-password-token' }
+  assert.equal(await f.actions.replaceSyncServerPasswordToken(f.context, change), false)
+  assert.equal(f.settings.syncServerToken, 'saved-token')
+  assert.deepEqual(f.requests.filter(request => request.method === 'DELETE').map(request => new URL(request.url).pathname), ['/v1/account/sessions/new-password-login'])
+
+  savedToken = 'saved-token'
+  assert.equal(await f.actions.replaceSyncServerPasswordToken(f.context, change), true)
+  assert.equal(f.settings.syncServerToken, 'new-password-token')
+})
+
+test('revoking this session clears it also when clearing its token could not be saved', async () => {
+  const f = fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-revoked'] }) })
+  const dispatch = f.context.dispatch
+  f.context.dispatch = (action, value, options) => action === 'replaceSyncServerToken' ? Promise.resolve(false) : dispatch(action, value, options)
+  assert.equal(await f.actions.disconnectSyncServer(f.context, {
+    token: 'saved-token', account: { url: 'https://sync.example', username: 'alice' }, revoked: true,
+  }), true)
+  assert.equal(f.settings.syncServerSnapshot, '{}')
+})
+
 test('deleting the account finishes when another window signed in to another account meanwhile', async () => {
   const f = fixture({}, {
     settingsReader: settings => Object.entries({ ...settings, syncServerToken: 'other-window-token', syncServerUsername: 'carol' })

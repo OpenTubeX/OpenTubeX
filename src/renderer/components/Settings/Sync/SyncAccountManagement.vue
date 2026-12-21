@@ -514,6 +514,7 @@ async function revokeSession() {
       const result = await store.dispatch('deleteSyncServerDeviceSessions', {
         syncDeviceId: session.device_id,
         accountSessionId: session.id,
+        expectedToken: requestClient.token,
       })
       if (!result) return
       if (result === true) revokeTabsDeleted.value = true
@@ -527,6 +528,7 @@ async function revokeSession() {
       const result = await store.dispatch('deleteSyncServerDeviceSessions', {
         syncDeviceId: session.device_id,
         accountSessionId: session.id,
+        expectedToken: requestClient.token,
       })
       if (!result) return
       if (result === true) revokeTabsDeleted.value = true
@@ -537,7 +539,7 @@ async function revokeSession() {
       icon: ['fas', 'trash'],
     })
     if (session.current) {
-      emit('current-revoked', { token: requestClient.token, account })
+      emit('current-revoked', { token: requestClient.token, account, revoked: true })
       return
     }
     await loadSessions()

@@ -178,6 +178,7 @@ async function fixture({ current = false, alreadyRevoked = false, releasedUpload
   return {
     revoke: () => componentContext.revokeSession(),
     disappear: () => { revoked = true },
+    deleteSessions: request => actions.deleteSyncServerSessions(context, request),
     state: () => ({ remote, visible, revoked, puts, prompt: prompt.value, error: promptError.value, emitted, tabsWarning: revokeDeletesTabs.value, revokeAttempts, reloads, snapshot: JSON.parse(settings.syncServerSnapshot) }),
   }
 }
@@ -202,6 +203,12 @@ test('removing a login revokes it once the server removed its tabs, also when an
   assert.equal(app.state().prompt, null)
   assert.equal(app.state().revokeAttempts, 1)
   assert.equal(app.state().remote.devices['old-phone'], undefined)
+})
+
+test('tab cleanup for one account leaves another account alone that another window switched to', async () => {
+  const app = await fixture()
+  await assert.rejects(app.deleteSessions({ syncDeviceId: 'old-phone', accountSessionId: 'login-id', expectedToken: 'earlier-account-token' }), /Account Changed Elsewhere/)
+  assert.equal(app.state().puts, 0)
 })
 
 test('removing a login keeps the baselines another window saved meanwhile', async () => {

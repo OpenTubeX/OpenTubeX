@@ -1881,7 +1881,7 @@ Settings:
     Confirm New Password: "Új jelszó megerősítése"
     Save New Password: "Új jelszó mentése"
     Account Management Failed: "A szinkronizálási fiók adatai nem tölthetők be."
-    Account Changed Elsewhere: "A szinkronizálási fiók megváltozott egy másik ablakban. Próbálja újra, ha továbbra is itt szeretne bejelentkezni."
+    Account Changed Elsewhere: "A szinkronizálási fiók megváltozott egy másik ablakban. Ellenőrizze, majd próbálja újra."
     All Password Fields Required: "Töltse ki az összes jelszómezőt."
     New Password Too Short: "Az új jelszónak legalább 8 karakterből kell állnia."
     New Passwords Do Not Match: "Az új jelszavak nem egyeznek."

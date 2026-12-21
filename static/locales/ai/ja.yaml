@@ -1881,7 +1881,7 @@ Settings:
     Confirm New Password: "新しいパスワードを確認"
     Save New Password: "新しいパスワードを保存"
     Account Management Failed: "同期アカウントの詳細を読み込めませんでした。"
-    Account Changed Elsewhere: "同期アカウントが別のウィンドウで変更されました。それでもここでログインする場合は、もう一度お試しください。"
+    Account Changed Elsewhere: "同期アカウントが別のウィンドウで変更されました。確認してからもう一度お試しください。"
     All Password Fields Required: "すべてのパスワード欄に入力してください。"
     New Password Too Short: "新しいパスワードは8文字以上にしてください。"
     New Passwords Do Not Match: "新しいパスワードが一致しません。"

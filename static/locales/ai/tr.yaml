@@ -1883,7 +1883,7 @@ Settings:
     Confirm New Password: "Yeni parolayı doğrula"
     Save New Password: "Yeni parolayı kaydet"
     Account Management Failed: "Eşitleme hesabı ayrıntıları yüklenemedi."
-    Account Changed Elsewhere: "Eşitleme hesabı başka bir pencerede değişti. Yine de burada oturum açmak istiyorsanız tekrar deneyin."
+    Account Changed Elsewhere: "Eşitleme hesabı başka bir pencerede değişti. Hesabı kontrol edip tekrar deneyin."
     All Password Fields Required: "Tüm parola alanlarını doldurun."
     New Password Too Short: "Yeni parola en az 8 karakter olmalıdır."
     New Passwords Do Not Match: "Yeni parolalar eşleşmiyor."

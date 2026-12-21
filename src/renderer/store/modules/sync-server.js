@@ -2273,11 +2273,17 @@ const actions = {
     return dispatch('deleteSyncServerSessions', session)
   },
 
-  deleteSyncServerDeviceSessions({ dispatch }, { syncDeviceId, accountSessionId }) {
-    return dispatch('deleteSyncServerSessions', { syncDeviceId, accountSessionId })
+  /**
+   * @param {object} context
+   * @param {Function} context.dispatch
+   * @param {{ syncDeviceId: string, accountSessionId: string, expectedToken?: string }} request
+   *   `expectedToken` is the session that asked, whose account the tab sets must be in
+   */
+  deleteSyncServerDeviceSessions({ dispatch }, { syncDeviceId, accountSessionId, expectedToken }) {
+    return dispatch('deleteSyncServerSessions', { syncDeviceId, accountSessionId, expectedToken })
   },
 
-  async deleteSyncServerSessions({ commit, dispatch, rootState }, { syncDeviceId, sessionId, accountSessionId } = {}) {
+  async deleteSyncServerSessions({ commit, dispatch, rootState }, { syncDeviceId, sessionId, accountSessionId, expectedToken } = {}) {
     const settings = rootState.settings
     if (typeof syncDeviceId !== 'string' || (sessionId !== undefined && typeof sessionId !== 'string') ||
         (sessionId === undefined && typeof accountSessionId !== 'string')) {
@@ -2289,6 +2295,10 @@ const actions = {
     await whenSyncServerSnapshotLoaded()
 
     const deleteSession = async () => {
+      // Another window may have switched to another account, whose tab sets stay.
+      if (expectedToken !== undefined && settings.syncServerToken !== expectedToken) {
+        throw new Error(i18n.global.t('Settings.Sync Settings.Account Changed Elsewhere'))
+      }
       // It amends the saved snapshot, which a sync in another window may have just saved.
       await catchUpSyncServerSnapshot()
       const client = trackSyncClient(new SyncServerClient(
@@ -2451,7 +2461,8 @@ const actions = {
               snapshot, { ...readScopedSnapshot(snapshot, scopeKey), watchStats: next }, scopeKey
             )), { root: true })
           })
-          if (adopted) commit('setSyncedWatchStats', next)
+          // The profile switched to meanwhile shows its own statistics.
+          if (adopted && shownDataScope(rootGetters) === dataScope) commit('setSyncedWatchStats', next)
           return true
         }
       } finally {
@@ -2773,7 +2784,7 @@ const actions = {
    * @param {object} context
    * @param {Function} context.commit
    * @param {Function} context.dispatch
-   * @param {{ token: string, account?: { url: string, username: string }, deleted?: boolean }} [ended]
+   * @param {{ token: string, account?: { url: string, username: string }, deleted?: boolean, revoked?: boolean }} [ended]
    *   the session that ended, whose account goes while its token is saved or
    *   it expired. A deleted account goes while it is the saved account.
    * @returns {Promise<boolean>} whether it cleared the account
@@ -2791,8 +2802,11 @@ const actions = {
         // Another window may have signed in, or expired its session, since.
         if (ended && !await isSavedSession(ended)) return false
         // First, so that a failed save never leaves the cleared baselines with
-        // a valid token. A deleted account's token is not valid anymore.
-        if (await dispatch('replaceSyncServerToken', '') === false && !ended?.deleted) throw new Error('Could not sign out of sync')
+        // a valid token. The server has invalidated the token of a revoked
+        // session or deleted account.
+        if (await dispatch('replaceSyncServerToken', '') === false && !ended?.deleted && !ended?.revoked) {
+          throw new Error('Could not sign out of sync')
+        }
         await dispatch('updateSyncServerUsername', '', { root: true })
         await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
         await dispatch('updateSyncServerSnapshot', '{}', { root: true })
@@ -3153,6 +3167,25 @@ const actions = {
     commit('setSyncedWatchStats', [])
     clearSyncServerDevices(commit)
     return dispatch('updateSyncServerToken', token, { root: true })
+  },
+
+  /**
+   * Saves the token a password change returned, while the session that
+   * changed it is still the saved one. Another window may have signed in to
+   * another account meanwhile, whose server must not get it.
+   * @param {object} context
+   * @param {Function} context.dispatch
+   * @param {{ serverUrl: string, previousToken: string, token: string }} change
+   * @returns {Promise<boolean>} whether it saved the token
+   */
+  async replaceSyncServerPasswordToken({ dispatch }, { serverUrl, previousToken, token }) {
+    const replaced = await replaceSyncAccount(async () => {
+      if (await savedSyncServerToken() !== previousToken) return false
+      return await dispatch('replaceSyncServerToken', token) !== false
+    })
+    // Nothing uses the session the server opened for it then.
+    if (!replaced) await revokeRefusedSession(serverUrl, token)
+    return replaced
   },
 
   restartSyncServerAutoSync(context) {

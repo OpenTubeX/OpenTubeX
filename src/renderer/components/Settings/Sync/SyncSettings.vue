@@ -1415,7 +1415,14 @@ async function changePassword() {
   try {
     const response = await client.changePassword(currentPassword.value, newPassword.value)
     if (!response || typeof response.jwt !== 'string' || !response.jwt) throw new Error()
-    await store.dispatch('replaceSyncServerToken', response.jwt)
+    if (!await store.dispatch('replaceSyncServerPasswordToken', {
+      serverUrl: client.serverUrl,
+      previousToken: client.token,
+      token: response.jwt,
+    })) {
+      passwordPromptError.value = t('Settings.Sync Settings.Account Changed Elsewhere')
+      return
+    }
     resetPasswordPrompt()
     showToast({
       message: t('Settings.Sync Settings.Password Changed'),

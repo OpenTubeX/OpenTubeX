@@ -1883,7 +1883,7 @@ Settings:
     Confirm New Password: "確認新密碼"
     Save New Password: "儲存新密碼"
     Account Management Failed: "無法載入同步帳戶詳細資料。"
-    Account Changed Elsewhere: "同步帳號已在另一個視窗中變更。如果仍要在此登入，請再試一次。"
+    Account Changed Elsewhere: "同步帳號已在另一個視窗中變更。請檢查後再試一次。"
     All Password Fields Required: "請填寫所有密碼欄位。"
     New Password Too Short: "新密碼必須至少包含 8 個字元。"
     New Passwords Do Not Match: "兩次輸入的新密碼不相符。"

@@ -137,6 +137,7 @@ const ACTION_NAMES = [
   'startSyncServerAutoSync',
   'refreshSyncServerDevices',
   'replaceSyncServerToken',
+  'replaceSyncServerPasswordToken',
   'restartSyncServerAutoSync',
   'stopSyncServerAutoSync',
   'scheduleSyncServer',

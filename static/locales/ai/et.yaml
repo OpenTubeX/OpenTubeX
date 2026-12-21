@@ -1796,7 +1796,7 @@ Settings:
     Confirm New Password: "Kinnita uus parool"
     Save New Password: "Salvesta uus parool"
     Account Management Failed: "Sünkroonimiskonto andmeid ei saanud laadida."
-    Account Changed Elsewhere: "Sünkroonimiskonto muutus teises aknas. Proovi uuesti, kui soovid siiski siin sisse logida."
+    Account Changed Elsewhere: "Sünkroonimiskonto muutus teises aknas. Kontrolli seda ja proovi uuesti."
     All Password Fields Required: "Täida kõik parooliväljad."
     New Password Too Short: "Uus parool peab olema vähemalt 8 tähemärki pikk."
     New Passwords Do Not Match: "Uued paroolid ei ühti."

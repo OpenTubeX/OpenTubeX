@@ -1854,7 +1854,7 @@ Settings:
     Confirm New Password: "Confirmer le nouveau mot de passe"
     Save New Password: "Enregistrer le nouveau mot de passe"
     Account Management Failed: "Impossible de charger les détails du compte de synchronisation."
-    Account Changed Elsewhere: "Le compte de synchronisation a changé dans une autre fenêtre. Réessayez si vous voulez toujours vous connecter ici."
+    Account Changed Elsewhere: "Le compte de synchronisation a changé dans une autre fenêtre. Vérifiez-le et réessayez."
     All Password Fields Required: "Remplissez tous les champs de mot de passe."
     New Password Too Short: "Le nouveau mot de passe doit contenir au moins 8 caractères."
     New Passwords Do Not Match: "Les nouveaux mots de passe ne correspondent pas."
