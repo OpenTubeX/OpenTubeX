@@ -1,4 +1,4 @@
-import { getUploadTarget, isNotificationAboutRoute } from '../../notificationHistory'
+import { getFeedItemNotificationTarget, getUploadTarget, isNotificationAboutRoute } from '../../notificationHistory'
 import { showsInAppNotifications } from '../../notificationModes'
 import { parseTwitchChannelLogin } from '../../twitchUrls'
 import { isAndroidBackgroundRenderer } from './androidBackgroundSync'
@@ -150,6 +150,16 @@ export function markFeedItemNotificationsRead(urls) {
   const shown = new Set(urls)
   if (shown.size === 0) return Promise.resolve()
   return markSeenNotificationsRead(entry => entry.kind === 'feed-item' && shown.has(entry.query?.url ?? ''))
+}
+
+/**
+ * Android adds the notifications of a hidden app to the history once it shows
+ * again, which then reads those of the announced feed items seen meanwhile.
+ * @param {string[]} urls the announced items' links
+ */
+export function markAnnouncedFeedItemNotificationsRead(urls) {
+  if (!process.env.IS_CAPACITOR || process.env.IS_IOS || urls.length === 0) return
+  capacitorNotificationHistory.markTargetsRead(urls.flatMap(url => getFeedItemNotificationTarget(url) ?? []))
 }
 
 /**

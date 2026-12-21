@@ -6,7 +6,7 @@ import { showsSystemNotifications } from '../../notificationModes'
 import { getPlatformFetch } from './platformFetch'
 import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
 import { afterPageGestures } from './pageGestures'
-import { markFeedItemNotificationsRead, markFeedNotificationsRead } from './notificationHistory'
+import { markAnnouncedFeedItemNotificationsRead, markFeedItemNotificationsRead, markFeedNotificationsRead } from './notificationHistory'
 import { isPlatformEnabled } from './platformEnabled'
 import {
   applySeenMarks,
@@ -32,7 +32,7 @@ import {
 } from '../../platforms/routes'
 import { sortNewestFirst } from '../../platforms/normalize.js'
 import { findAnnouncedPlatformItems } from './platformFeedNewItems.js'
-import { readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
+import { ANNOUNCED_PLATFORM_ITEMS_KEY, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
 
 /**
  * @typedef {import('../../platforms/types').Platform} Platform
@@ -445,13 +445,15 @@ store.subscribe(({ type, payload }) => {
   markFeedNotificationsRead({
     twitchStreamIds: [...seen].filter(key => key.startsWith('twitch:')).map(key => key.slice(key.indexOf('\n') + 1))
   })
-  // And the news of the videos announced, also when they left the feed since
+  // And the news of the videos and clips announced, also when they left the feed since
+  const announcedUrls = readAnnouncedRssFeedItems(ANNOUNCED_PLATFORM_ITEMS_KEY).filter(({ key }) => seen.has(key)).map(({ url }) => url)
   const urls = new Set([
-    ...platformFeed.value.videos.filter(item => seen.has(getPlatformItemKey(item))).map(item => item.url),
-    ...readAnnouncedRssFeedItems().filter(({ key }) => seen.has(key)).map(({ url }) => url)
+    ...[...platformFeed.value.videos, ...platformFeed.value.clips].filter(item => seen.has(getPlatformItemKey(item))).map(item => item.url),
+    ...announcedUrls
   ])
   if (urls.size > 0 && (process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) {
-    markFeedItemNotificationsRead([...urls]).catch(error => console.error('Failed to mark the notifications of seen platform videos read', error))
+    markAnnouncedFeedItemNotificationsRead(announcedUrls)
+    markFeedItemNotificationsRead([...urls]).catch(error => console.error('Failed to mark the notifications of seen platform items read', error))
   }
 })
 
@@ -733,7 +735,9 @@ function announce(announcements) {
       // Items seen, also through a sync, while their news was on its way
       const marks = toRssFeedSeenMarks(store.getters.getRssFeedSeenItems)
       const seenUrls = announced.filter(({ key }) => marks.get(key) === true).map(({ item }) => item.url)
-      if (seenUrls.length > 0) return markFeedItemNotificationsRead(seenUrls)
+      if (seenUrls.length === 0) return
+      markAnnouncedFeedItemNotificationsRead(seenUrls)
+      return markFeedItemNotificationsRead(seenUrls)
     })
     .catch(error => console.error('Failed to announce new platform items', error))
     .finally(releaseBackgroundHold)

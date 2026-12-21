@@ -366,6 +366,8 @@ watch(optionsOpen, async (open) => {
 
 onBeforeUnmount(() => {
   stopTracking()
+  // A bell save that settles later confirms nothing
+  latestBellClick++
   notificationsToastController?.abort()
 })
 

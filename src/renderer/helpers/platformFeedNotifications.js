@@ -1,6 +1,7 @@
 import store from '../store/index'
 import { getPlatformChannelKey } from '../../platforms/routes'
 import { getPlatformChannelNotifications } from './platformFeed'
+import { ANNOUNCED_PLATFORM_ITEMS_KEY } from './rssFeedNewItems.js'
 import { announceFeedItem, rssFeedNotificationsShown, takeUnannouncedFeedItems } from './rssFeedNotifications'
 import { toRssFeedSeenMarks } from './rssFeedSeenItems'
 
@@ -47,7 +48,7 @@ export async function announcePlatformItems(announcements) {
   /** @type {PlatformAnnouncement[]} */
   const announced = []
   if (announcements.length === 0 || !rssFeedNotificationsShown()) return announced
-  for (const announcement of await takeUnannouncedFeedItems(announcements)) {
+  for (const announcement of await takeUnannouncedFeedItems(announcements, ANNOUNCED_PLATFORM_ITEMS_KEY)) {
     if (!isStillAnnounced(announcement)) continue
     const { channel, item } = announcement
     // Just the name, like uploads, so narrow notifications don't cut it off

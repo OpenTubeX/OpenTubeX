@@ -22,20 +22,21 @@ export function rssFeedNotificationsShown() {
 
 /**
  * Takes the items no window announced yet, and records them as announced.
- * The videos and clips of followed platform channels share the list.
  * @template {{ item: { url: string }, key: string }} T
  * @param {T[]} announcements `key` identifies the item's seen mark
+ * @param {string} [storageKey] the list of announced items, of RSS feed items
+ * by default, so that platform items don't push those out
  * @returns {Promise<T[]>}
  */
-export async function takeUnannouncedFeedItems(announcements) {
+export async function takeUnannouncedFeedItems(announcements, storageKey = ANNOUNCED_RSS_FEED_ITEMS_KEY) {
   const take = () => {
-    const announced = readAnnouncedRssFeedItems()
+    const announced = readAnnouncedRssFeedItems(storageKey)
     const known = new Set(announced.map(({ key }) => key))
     // A feed can list an item twice
     const fresh = announcements.filter(({ key }) => !known.has(key) && known.add(key))
     if (fresh.length > 0) {
       // A larger batch stays whole, as another window may take the same one
-      localStorage.setItem(ANNOUNCED_RSS_FEED_ITEMS_KEY, JSON.stringify([
+      localStorage.setItem(storageKey, JSON.stringify([
         ...fresh.map(({ key, item }) => ({ key, url: item.url })),
         ...announced
       ].slice(0, Math.max(ANNOUNCED_LIMIT, fresh.length))))
