@@ -4478,6 +4478,11 @@ test.describe('with a playlist that mixes episodes and videos', () => {
     await playToTheEnd(page)
     await expect.poll(() => currentRoute(page)).toEqual({ path: '/external-media', url: EPISODES[1], playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-2' })
     await expectPlaying(page)
+
+    // The media page skips back through the playlist too, and the video before the episode starts.
+    await page.keyboard.press('Shift+P')
+    await expect.poll(() => currentRoute(page)).toEqual({ path: '/watch/jNQXAC9IVRw', playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-video' })
+    await expectPlaying(page)
   })
 
   test('the media page follows the watch page\'s Autoplay choice for the playlist', async ({ app, page }) => {
@@ -4577,6 +4582,14 @@ test.describe('with a playlist that lists an episode twice', () => {
     await playToTheEnd()
     await expect.poll(playItemId).toBe('item-again')
     await expect.poll(() => video().evaluate(element => element.paused === false && element.currentTime < 5)).toBe(true)
+    // Skipping back to the first entry of the episode starts it over too.
+    await video().evaluate(element => { element.currentTime = element.duration * 0.8 })
+    await page.keyboard.press('Shift+P')
+    // Without the restart, the media ends and the playlist moves on.
+    await expect.poll(async () => await playItemId() === 'item-1' &&
+      await video().evaluate(element => element.paused === false && element.currentTime < element.duration * 0.5)).toBe(true)
+    await playToTheEnd()
+    await expect.poll(playItemId).toBe('item-again')
 
     // Without Autoplay Playlists, the playlist waits once the media ends.
     await page.evaluate(() => window.$store.dispatch('updateAutoplayPlaylists', false))

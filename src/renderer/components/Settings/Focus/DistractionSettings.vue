@@ -185,6 +185,7 @@
         :tooltip="t('Tooltips.Distraction Free Settings.Hide Channels')"
         :validate-tag-name="checkYoutubeChannelId"
         :find-tag-info="findChannelTagInfoWrapper"
+        :resolve-tag-address="resolvePlatformChannelAddress"
         :are-channel-tags="true"
         :show-tags="showAddedChannelsHidden"
         @invalid-name="handleInvalidChannel"
@@ -247,6 +248,11 @@ import { formatNumber, showToast } from '../../../helpers/utils'
 import { SEARCH_MINIMUM_VIEWS_VALUES } from '../../../helpers/search-minimum-views'
 import { BLOCKED_ITEMS_MODE_ICONS, getOptionIcons, VISIBILITY_MODE_ICONS } from '../../../helpers/settingOptionIcons'
 import { checkYoutubeChannelId, findChannelTagInfo } from '../../../helpers/channels'
+import { findEnabledPlatformChannel } from '../../../helpers/enabledPlatforms'
+import { getHiddenPlatformChannelName, getHiddenPlatformChannelTag } from '../../../helpers/hiddenPlatformChannels'
+import { getPlatformFetch } from '../../../helpers/platformFetch'
+import { getPlatform } from '../../../../platforms/index'
+import { isYouTubeHostname } from '../../../../youTubeHostname'
 
 const { t } = useI18n()
 const SHOWS_STARTUP_SPLASH = !!process.env.IS_NATIVE
@@ -468,10 +474,21 @@ function handleAddedChannelsHidden() {
 const channelsHidden = computed(() => store.getters.getChannelsHiddenParsed)
 
 /**
- * @param {any[]} value
+ * @param {{ name: string }[]} value the list after adding or removing a tag
  */
 function handleChannelsHidden(value) {
-  store.dispatch('updateChannelsHidden', JSON.stringify(value))
+  const shown = new Set(channelsHidden.value.map(tag => tag.name))
+  const kept = new Set(value.map(tag => tag.name))
+  const removed = new Set([...shown].filter(name => !kept.has(name)))
+  const added = value.filter(tag => !shown.has(tag.name))
+  // Edit the saved list, which a menu, sync or another window may have changed.
+  store.dispatch('updateChannelsHidden', saved => {
+    const others = JSON.parse(saved).filter(channel => {
+      const name = typeof channel === 'string' ? channel : channel?.name
+      return !removed.has(name) && !added.some(tag => tag.name === name)
+    })
+    return JSON.stringify([...others, ...added])
+  })
 }
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -540,6 +557,36 @@ function handleChannelsExists() {
  */
 async function findChannelTagInfoWrapper(text) {
   return await findChannelTagInfo(text, backendOptions.value)
+}
+
+/**
+ * The tag of a channel's address on another site, which is keyed by platform
+ * @param {string} text
+ */
+function resolvePlatformChannelAddress(text) {
+  let hostname
+  try {
+    hostname = new URL(text).hostname
+  } catch {
+    return null
+  }
+  // PeerTube's channel paths also appear on YouTube
+  if (isYouTubeHostname(hostname)) return null
+  const channel = findEnabledPlatformChannel(text)
+  if (!channel) return null
+  return {
+    name: getHiddenPlatformChannelName(channel),
+    findTagInfo: async () => {
+      try {
+        const loaded = await getPlatform(channel.platform)?.getChannel(getPlatformFetch(channel.platform), channel.id)
+        if (!loaded) return { err: new Error('The channel was not found') }
+        return getHiddenPlatformChannelTag({ ...loaded, platform: channel.platform })
+      } catch (err) {
+        console.error(err)
+        return { err }
+      }
+    }
+  }
 }
 
 async function verifyChannelsHidden() {

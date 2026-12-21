@@ -232,24 +232,50 @@ const PLATFORM_TIMESTAMP_FORMATS = {
   peertube: { name: 'start' }
 }
 
+/** YouTube's, which Odysee, Bilibili and many other sites also take */
+const DEFAULT_TIMESTAMP_FORMAT = { name: 't' }
+
+/**
+ * @param {string} url
+ * @returns {TimestampFormat | null} null for the sites whose format isn't known
+ */
+function getKnownTimestampFormat(url) {
+  let parsed
+  try {
+    parsed = new URL(url)
+  } catch {
+    return null
+  }
+  const platform = findPlatformByHost(parsed.hostname.toLowerCase())?.id ?? (peerTubeYtDlpUrl(url) ? 'peertube' : null)
+  if (platform !== null) return Object.hasOwn(PLATFORM_TIMESTAMP_FORMATS, platform) ? PLATFORM_TIMESTAMP_FORMATS[platform] : DEFAULT_TIMESTAMP_FORMAT
+  // Media files, such as podcast episodes, take a media fragment
+  const extension = parsed.pathname.match(/\.(\w+)$/)?.[1]?.toLowerCase()
+  if (extension !== undefined && Object.hasOwn(DOWNLOADED_MEDIA_MIME_TYPES, extension)) return { name: 't', fragment: true }
+  return null
+}
+
 /**
  * @param {string} url
  * @returns {TimestampFormat}
  */
 function getTimestampFormat(url) {
-  let parsed
-  try {
-    parsed = new URL(url)
-  } catch {
-    return { name: 't' }
-  }
-  const platform = findPlatformByHost(parsed.hostname.toLowerCase())?.id ?? (peerTubeYtDlpUrl(url) ? 'peertube' : null)
-  if (platform !== null && Object.hasOwn(PLATFORM_TIMESTAMP_FORMATS, platform)) return PLATFORM_TIMESTAMP_FORMATS[platform]
-  // Media files, such as podcast episodes, take a media fragment
-  const extension = parsed.pathname.match(/\.(\w+)$/)?.[1]?.toLowerCase()
-  if (extension !== undefined && Object.hasOwn(DOWNLOADED_MEDIA_MIME_TYPES, extension)) return { name: 't', fragment: true }
-  // YouTube's, which Odysee, Bilibili and many other sites also take
-  return { name: 't' }
+  return getKnownTimestampFormat(url) ?? DEFAULT_TIMESTAMP_FORMAT
+}
+
+/**
+ * Reads a time the way sites write it: as seconds, `1h2m3s`, or `1:02:03`.
+ * Media fragments can also name an end, as in `10,20`, and the format, as in `npt:10`.
+ * @param {string} value
+ * @returns {number | null} in seconds
+ */
+function parseTimestamp(value) {
+  const start = value.replace(/^npt:/, '').split(',')[0]
+  if (/^\d+(\.\d+)?$/.test(start)) return Number(start)
+  const units = start.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+(?:\.\d+)?)s)?$/)
+  if (units && start !== '') return Number(units[1] ?? 0) * 3600 + Number(units[2] ?? 0) * 60 + Number(units[3] ?? 0)
+  const clock = start.match(/^(?:(\d+):)?(\d{1,2}):(\d{1,2}(?:\.\d+)?)$/)
+  if (clock) return Number(clock[1] ?? 0) * 3600 + Number(clock[2]) * 60 + Number(clock[3])
+  return null
 }
 
 /**
@@ -261,6 +287,43 @@ function getTimestampFormat(url) {
 function withParameter(parameters, name, value) {
   const others = parameters.split('&').filter(part => part !== '' && part !== name && !part.startsWith(`${name}=`))
   return [...others, `${name}=${value}`].join('&')
+}
+
+/**
+ * The moment that a link names in the way its site does, see `appendTimestamp`,
+ * and the link without it. Links of other sites keep their parameters, which
+ * can mean something else there.
+ * @param {string} url
+ * @returns {{ url: string, seconds: number } | null} null when the link names no moment
+ */
+export function takeTimestamp(url) {
+  const format = getKnownTimestampFormat(url)
+  if (format === null) return null
+  const { name, fragment: inFragment } = format
+  const fragmentStart = url.indexOf('#')
+  const baseUrl = fragmentStart === -1 ? url : url.slice(0, fragmentStart)
+  const fragment = fragmentStart === -1 ? null : url.slice(fragmentStart + 1)
+  const queryStart = baseUrl.indexOf('?')
+  const path = queryStart === -1 ? baseUrl : baseUrl.slice(0, queryStart)
+  const query = queryStart === -1 ? null : baseUrl.slice(queryStart + 1)
+
+  const parts = (inFragment ? fragment : query)?.split('&') ?? []
+  const part = parts.find(part => part.startsWith(`${name}=`))
+  if (part === undefined) return null
+  let value
+  try {
+    value = decodeURIComponent(part.slice(name.length + 1))
+  } catch {
+    return null
+  }
+  const seconds = parseTimestamp(value)
+  if (seconds === null) return null
+
+  // A link can repeat the parameter, which then names no other moment.
+  const rest = parts.filter(other => !other.startsWith(`${name}=`)).join('&')
+  const newQuery = inFragment ? query : rest
+  const newFragment = inFragment ? rest : fragment
+  return { url: `${path}${newQuery ? `?${newQuery}` : ''}${newFragment ? `#${newFragment}` : ''}`, seconds }
 }
 
 /**

@@ -214,6 +214,7 @@ import { useFeedFirstScreenItemCount } from './FtListFeedItem/feedFirstScreen'
 
 import { useFeedRefreshShortcut } from '../composables/useFeedRefreshShortcut'
 import { useFollowedRssFeedItems } from '../composables/useFollowedRssFeedItems'
+import { useEarlyHistoryEntries } from '../composables/useEarlyHistoryEntries'
 import { useKeepAliveEffectScope } from '../composables/useKeepAliveEffectScope'
 import { useSubscriptionChannelUpdates } from '../composables/useSubscriptionChannelUpdates'
 import { useRefreshAllSubscriptionFeeds } from '../composables/useRefreshAllSubscriptionFeeds'
@@ -223,7 +224,7 @@ import { afterPageGestures } from '../helpers/pageGestures'
 import { MAX_INCREMENTAL_SUBSCRIPTION_FEED_ENTRIES } from '../helpers/subscription-channels'
 import { applyAnimationSpeed, getAnimationSpeedMultiplier } from '../helpers/animationSpeed'
 import { isReducedMotionEnabled } from '../helpers/reducedMotion'
-import { isExternalMediaWatched } from '../helpers/externalMediaHistory'
+import { getExternalMediaHistoryId, isExternalMediaWatched } from '../helpers/externalMediaHistory'
 import { getRssFeedItemKey, refreshRssFeeds, rssFeedsRefreshing } from '../helpers/rssFeeds'
 import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
 import {
@@ -443,6 +444,11 @@ const newPlatformItems = computed(() => {
   ))), store.getters, item => getPlatformChannelKey({ platform: item.platform, id: item.channelId }))
   return sortBy.value === 'oldest' ? items.toReversed() : items
 })
+// Watched items leave the list, also before startup has read the whole history
+useEarlyHistoryEntries(() => [
+  ...includesRssFeeds.value ? rssItems.value.filter(item => item.isNew === true) : [],
+  ...includesPlatforms.value ? [...platformFeed.value.live, ...platformFeed.value.videos].filter(item => item.isNew === true && !item.isLive) : []
+].map(item => getExternalMediaHistoryId(item.url)))
 // The New feed lists the new items of followed channels without opening their tab first
 watch(platformChannels, refreshPlatformFeedIfNeeded, { immediate: true })
 onActivated(refreshPlatformFeedIfNeeded)

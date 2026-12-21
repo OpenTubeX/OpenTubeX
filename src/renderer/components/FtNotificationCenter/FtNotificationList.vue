@@ -125,13 +125,14 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, watch } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
+import { useEarlyHistoryEntries } from '../../composables/useEarlyHistoryEntries'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import store from '../../store/index'
 
@@ -177,11 +178,7 @@ function getProgress(entry) {
   return id ? getHistoryEntryProgress(store.getters.getHistoryCacheById[id]) : 0
 }
 
-// Pages can show before the whole history is read, see `grabHistoryForVideoIds`.
-watch(() => props.entries.map(getHistoryId).filter(id => id !== null).join('\n'), (ids) => {
-  if (ids === '') return
-  store.dispatch('grabHistoryForVideoIds', ids.split('\n')).catch(error => console.error(error))
-}, { immediate: true })
+useEarlyHistoryEntries(() => props.entries.map(getHistoryId))
 
 /** @param {import('../../../notificationHistory').NotificationHistoryEntry} entry */
 function getWatchedVideoId(entry) {

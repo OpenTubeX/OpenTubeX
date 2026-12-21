@@ -84,6 +84,7 @@ import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import { useListType } from '../../composables/useListType'
 import { useFeedFirstScreenItemCount } from '../FtListFeedItem/feedFirstScreen'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
+import { useEarlyHistoryEntries } from '../../composables/useEarlyHistoryEntries'
 import { useKeepAliveEffectScope } from '../../composables/useKeepAliveEffectScope'
 import { useFeedRefreshStatus } from '../../composables/useSubscriptionFeedStatus'
 import { refreshFeedTogether } from '../../helpers/feedsRefreshedTogether'
@@ -101,6 +102,7 @@ import {
   refreshPlatformFeed,
   refreshPlatformFeedIfNeeded
 } from '../../helpers/platformFeed'
+import { getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { filterFollowedFeedItems } from '../../helpers/subscriptionFilters'
 import { isFeedItemBlurred } from '../../helpers/blockedItems'
 import store from '../../store/index'
@@ -145,6 +147,7 @@ const sections = computed(() => props.activeCategory === null
   ? allSections.value
   : allSections.value.filter(section => section.id === props.activeCategory))
 const hasItems = computed(() => sections.value.length > 0)
+useEarlyHistoryEntries(() => sections.value.flatMap(section => section.items.map(item => getExternalMediaHistoryId(item.url))))
 // Clips come from viewers, so only live streams and uploads are new content
 const hasNewContentByCategory = computed(() => Object.fromEntries(allSections.value.map(section => [
   section.id,

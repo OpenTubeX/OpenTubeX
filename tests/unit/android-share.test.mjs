@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { computed, ref } from 'vue'
-import { appendTimestamp, getInvidiousVideoUrl, getYoutubeVideoShareUrl } from '../../src/renderer/helpers/share.js'
+import { appendTimestamp, getInvidiousVideoUrl, getYoutubeVideoShareUrl, takeTimestamp } from '../../src/renderer/helpers/share.js'
 
 test('chapter timestamp is placed before an external URL fragment', () => {
   assert.equal(appendTimestamp('https://media.example/watch?id=123#details', 42), 'https://media.example/watch?id=123&t=42#details')
@@ -17,6 +17,27 @@ test('timestamp links name the moment the way each site does', () => {
   assert.equal(appendTimestamp('https://tube.example/w/9c9de5e8-0a1e-484a-b099-e80766180a6d', 42), 'https://tube.example/w/9c9de5e8-0a1e-484a-b099-e80766180a6d?start=42')
   // Media files, such as podcast episodes
   assert.equal(appendTimestamp('https://cdn.example/episode.mp3?token=1', 42), 'https://cdn.example/episode.mp3?token=1#t=42')
+})
+
+test('links of other sites open at the moment they name, which leaves the link', () => {
+  for (const url of [
+    'https://www.twitch.tv/videos/123',
+    'https://soundcloud.com/artist/track',
+    'https://rumble.com/v1-title.html?e9s=src',
+    'https://www.dailymotion.com/video/x8abc',
+    'https://media.ccc.de/v/talk#l=eng',
+    'https://tube.example/w/9c9de5e8-0a1e-484a-b099-e80766180a6d',
+    'https://odysee.com/@channel:1/video:2',
+    'https://cdn.example/episode.mp3?token=1',
+  ]) {
+    assert.deepEqual(takeTimestamp(appendTimestamp(url, 3723)), { url, seconds: 3723 }, url)
+  }
+  assert.deepEqual(takeTimestamp('https://www.twitch.tv/videos/123?t=90s&filter=all&t=10s'), { url: 'https://www.twitch.tv/videos/123?filter=all', seconds: 90 })
+  assert.deepEqual(takeTimestamp('https://cdn.example/episode.mp3#t=npt:12.5,20'), { url: 'https://cdn.example/episode.mp3', seconds: 12.5 })
+  assert.equal(takeTimestamp('https://www.twitch.tv/videos/123'), null)
+  // Elsewhere the parameter can mean something else
+  assert.equal(takeTimestamp('https://media.example/watch?id=123&t=42'), null)
+  assert.equal(takeTimestamp('https://rumble.com/v1-title.html?start=soon'), null)
 })
 
 const shareComponent = readFileSync(new URL('../../src/renderer/components/FtShareButton/FtShareButton.vue', import.meta.url), 'utf8')
