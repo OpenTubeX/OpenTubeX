@@ -1,5 +1,6 @@
 /* stylelint-disable no-descending-specificity */
 @use 'compact-list-row';
+@use 'thumbnail-badge';
 
 $thumbnail-overlay-opacity: 0.85;
 $grid-mode-grab-bar-padding: 1em;
@@ -224,17 +225,10 @@ $grid-mode-grab-bar-padding: 1em;
     .videoWatched,
     .playlistIndexBadge,
     .videoDuration {
+      @include thumbnail-badge.badge;
+
       // Paint above the positioned thumbnail link.
       position: relative;
-      background-color: var(--thumbnail-badge-bg-color);
-      backdrop-filter: var(--thumbnail-badge-blur);
-      border-radius: var(--shape-corner-small);
-      color: var(--primary-text-color);
-      font-size: 15px;
-      line-height: 1.2;
-      padding-block: 3px;
-      padding-inline: 4px;
-      pointer-events: none;
     }
 
     .videoWatched {
@@ -264,8 +258,7 @@ $grid-mode-grab-bar-padding: 1em;
       }
 
       &.live {
-        background-color: #f22;
-        color: #fff;
+        @include thumbnail-badge.live;
       }
     }
 

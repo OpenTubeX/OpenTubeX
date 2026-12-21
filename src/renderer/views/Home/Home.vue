@@ -184,6 +184,7 @@
                         height="90"
                         loading="lazy"
                       />
+                      <HomeMediaDuration :video="video" />
                       <span
                         class="watchProgress"
                         :style="{ inlineSize: watchProgressPercent(video) }"
@@ -372,6 +373,7 @@
                             height="90"
                             loading="lazy"
                           />
+                          <HomeMediaDuration :video="video" />
                         </span>
                         <span class="mediaDetails">
                           <strong
@@ -489,6 +491,7 @@
                               height="90"
                               loading="lazy"
                             />
+                            <HomeMediaDuration :video="video" />
                           </span>
                           <span class="mediaDetails">
                             <strong
@@ -569,6 +572,10 @@
                         >
                           <FtIcon :icon="['fas', 'message']" />
                         </span>
+                        <HomeMediaDuration
+                          v-if="item.entry.videoId"
+                          :video="item.entry"
+                        />
                         <span class="newContentType">
                           <FtIcon
                             :icon="newSubscriptionCategoryIcon(item.category)"
@@ -629,6 +636,7 @@
                         height="90"
                         loading="lazy"
                       />
+                      <HomeMediaDuration :video="queueItemListData(video)" />
                     </span>
                     <span class="mediaDetails">
                       <strong
@@ -827,6 +835,7 @@ import FtTooltip from '../../components/FtTooltip/FtTooltip.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import HomeShelf from './HomeShelf.vue'
+import HomeMediaDuration from './HomeMediaDuration.vue'
 import HomeSectionHeading from './HomeSectionHeading.vue'
 import HomeYouTubeRecommendations from './HomeYouTubeRecommendations.vue'
 import HomeYouTubeRecommendationOptions from './HomeYouTubeRecommendationOptions.vue'
@@ -851,6 +860,7 @@ import { useTabContext } from '../../tabs/TabContext'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { getExternalMediaHistoryId, isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { getVideoThumbnailUrl } from '../../helpers/utils'
+import { queueItemListData } from '../../helpers/videoBadge'
 import { isSignedInToYouTube } from '../../helpers/youtube-account-state'
 import { getPostTabTitle } from '../../helpers/tabTitles'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
