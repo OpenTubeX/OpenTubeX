@@ -45,6 +45,8 @@ const EVENT_SYNC_DELAYS = {
  * @param {() => boolean} options.isOffline
  * @param {() => boolean} [options.isPaused] Whether syncs that start on their own wait, which
  *   they also do while offline
+ * @param {() => unknown} [options.getDataScope] The data the store shows, which a sync that waited
+ *   for another one must still sync
  * @param {() => Promise<boolean>} options.isLiveConnected Whether a live connection reports remote changes
  * @param {() => unknown} options.startLive
  * @param {() => unknown} options.stopLive
@@ -60,6 +62,7 @@ export function createSyncScheduler({
   withSyncLock,
   isOffline,
   isPaused = isOffline,
+  getDataScope = () => null,
   isLiveConnected,
   startLive,
   stopLive,
@@ -71,6 +74,7 @@ export function createSyncScheduler({
    * @property {boolean} remoteOnly
    * @property {boolean} startedOnItsOwn
    * @property {boolean} interrupted a pause cancelled it, so it returns no result
+   * @property {string} account the server URL and token it syncs with
    */
   /** @type {ActiveSync | null} */
   let activeSync = null
@@ -121,8 +125,9 @@ export function createSyncScheduler({
     }
     if (cannotSync(options) || (options.automatic && autoSyncSignal.aborted)) return Promise.resolve(null)
     const account = accountOf(getSettings())
+    const dataScope = getDataScope()
     /**
-     * Syncs once the running sync settled, for the account this request was for
+     * Syncs once the running sync settled, for the account and data this request was for
      * @param {ActiveSync} active
      */
     const syncAfter = active => {
@@ -130,11 +135,13 @@ export function createSyncScheduler({
       const releaseHold = holdAndroidBackgroundWork()
       return active.promise.catch(() => {}).then(() => {
         if (options.automatic && autoSyncSignal.aborted) return null
-        if (accountOf(getSettings()) !== account) return null
+        if (accountOf(getSettings()) !== account || getDataScope() !== dataScope) return null
         return sync(options)
       }).finally(releaseHold)
     }
     const active = activeSync
+    // A sync for another account returns nothing for this one.
+    if (active && active.account !== account) return syncAfter(active)
     if (active) {
       // A remote-only check may skip all merges, so it cannot consume local work.
       if (active.remoteOnly && !options.remoteOnly) return syncAfter(active)
@@ -152,7 +159,7 @@ export function createSyncScheduler({
     let syncStarted = false
     const releaseHold = holdAndroidBackgroundWork()
     /** @type {ActiveSync} */
-    const started = { promise: Promise.resolve(null), remoteOnly: options.remoteOnly === true, startedOnItsOwn: startsOnItsOwn(options), interrupted: false }
+    const started = { promise: Promise.resolve(null), remoteOnly: options.remoteOnly === true, startedOnItsOwn: startsOnItsOwn(options), interrupted: false, account }
     started.promise = withSyncLock(() => {
       if (!getSettings().syncServerEnabled || cannotSync(options) ||
           (options.automatic && autoSyncSignal.aborted)) return null

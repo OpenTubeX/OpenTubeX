@@ -146,6 +146,9 @@ const backgroundSyncClients = new Set()
 let lifecycleSyncStarted = false
 // Startup skipped the server while offline, see the reconnect listener
 let initializationDeferred = false
+// A recovery run deferred it, which may happen while the server is reachable,
+// so it initializes again even when library sync is manual
+let initializationDeferredByRecovery = false
 /** The full sync that a reconnect started, while it runs. */
 let reconnectSync = null
 let reminderSyncListenerStarted = false
@@ -171,6 +174,7 @@ function getScheduler(context) {
     withSyncLock,
     isOffline: isSyncServerOffline,
     isPaused: isSyncServerPaused,
+    getDataScope: () => context.rootGetters.getActiveDataScope ?? null,
     isLiveConnected: () => liveConnection.isConnected(),
     startLive: () => context.dispatch('startSyncServerLive'),
     stopLive: () => context.dispatch('stopSyncServerLive'),
@@ -234,7 +238,7 @@ function releaseSyncClient(client) {
   backgroundSyncClients.delete(client)
 }
 
-/** @param {{ pause?: boolean }} [options] whether a lost connection cancels them */
+/** @param {{ pause?: 'offline' | null }} [options] whether a lost connection cancels them */
 function cancelActiveSyncClients(options) {
   for (const client of activeSyncClients) client.cancel(options)
 }
@@ -262,7 +266,7 @@ async function trackBaselineWrite(write) {
 }
 
 function cancelBackgroundSyncClients() {
-  for (const client of backgroundSyncClients) client.cancel({ pause: true })
+  for (const client of backgroundSyncClients) client.cancel({ pause: 'recovery' })
 }
 
 function assertSyncEnabled(rootState, client) {
@@ -1602,7 +1606,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   } catch (error) {
     // A sync that a lost connection or a recovery run cancelled keeps what it
     // applied too. Other cancellations, such as disconnecting, clear the baselines.
-    if (!(error instanceof SyncServerCancelledError) || networkClient.pausedOnly) {
+    if (!(error instanceof SyncServerCancelledError) || networkClient.pausedBy !== null) {
       try {
         await trackBaselineWrite(persistFailedSyncBaselines)
       } catch (persistError) {
@@ -1674,8 +1678,7 @@ function installSyncServerListeners({ dispatch, rootState }) {
   }
   if (!lifecycleSyncStarted && typeof window !== 'undefined') {
     lifecycleSyncStarted = true
-    /** @param {boolean} [afterRecovery] whether an IP block recovery run ended, which may have deferred startup while the server was reachable */
-    const reconnect = (afterRecovery = false) => {
+    const reconnect = () => {
       const settings = rootState.settings
       // Android freezes a hidden app, which could leave the offline edits unsent.
       const releaseHold = settings.syncServerEnabled && settings.syncServerToken && settings.syncServerAutoSync &&
@@ -1691,7 +1694,7 @@ function installSyncServerListeners({ dispatch, rootState }) {
           // deletions that paused automatic sync.
           if ((rootState.settings.syncServerAutoSync &&
               isSyncReasonEnabled(rootState.settings, 'automatic')) ||
-              (initializationDeferred && (afterRecovery || rootState.settings.syncServerResumeAutoSync))) {
+              (initializationDeferred && (initializationDeferredByRecovery || rootState.settings.syncServerResumeAutoSync))) {
             await dispatch('initializeSyncServer', { skipIfRecent: false })
           }
         } catch (error) {
@@ -1706,7 +1709,7 @@ function installSyncServerListeners({ dispatch, rootState }) {
     connectionEvents.addEventListener('change', ({ detail }) => {
       if (detail === 'offline') {
         scheduler?.interrupt()
-        cancelActiveSyncClients({ pause: true })
+        cancelActiveSyncClients({ pause: 'offline' })
         dispatch('stopSyncServerLive')
       } else if (detail === 'restored' && !isIpBlockRecoveryRunning()) {
         // The end of an IP block recovery run reconnects instead.
@@ -1722,7 +1725,7 @@ function installSyncServerListeners({ dispatch, rootState }) {
         dispatch('stopSyncServerLive')
       } else if (getConnectionState() !== 'offline') {
         // A connection that is still down reconnects once it is restored.
-        reconnect(true)
+        reconnect()
       }
     })
     // Live notifications stop while the app is hidden; check periodically instead.
@@ -2648,7 +2651,10 @@ const actions = {
 
     // Pending until the server answered, so a reconnect initializes again
     initializationDeferred = true
-    if (isSyncServerPaused()) return
+    if (isSyncServerPaused()) {
+      initializationDeferredByRecovery = isIpBlockRecoveryRunning()
+      return
+    }
 
     let client
     try {
@@ -2688,6 +2694,7 @@ const actions = {
         releaseSyncClient(client)
       }
       initializationDeferred = false
+      initializationDeferredByRecovery = false
       assertEncryptionSupported(privacySupported, requiresEncryptedSync(rootState.settings))
       const privacyMode = privacySupported ? 'enhanced' : 'legacy'
       await dispatch('updateSyncServerPrivacyMode', privacyMode, { root: true })
@@ -2700,7 +2707,8 @@ const actions = {
       }
     } catch (error) {
       // A lost connection or a recovery run initializes again once it ends.
-      initializationDeferred = error instanceof SyncServerCancelledError && client?.pausedOnly === true
+      initializationDeferred = error instanceof SyncServerCancelledError && client?.pausedBy != null
+      initializationDeferredByRecovery = initializationDeferred && client?.pausedBy === 'recovery'
       if (error instanceof SyncServerCancelledError) return
       commit('setSyncServerError', error.message)
       // Remote-only syncs skip unchanged collections unless the last sync failed,
