@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import {
   choosePickerPaths,
   expect,
+  expectProfileDropdownSettled,
   getViewport,
   goTo,
   goToSettingsSection,
@@ -826,6 +827,7 @@ test.describe('Channels on other platforms', () => {
       await expect(page).not.toHaveURL(/liveAutoplay/)
       // The options of the Following button turn it off
       await page.locator(activeTab).getByRole('button', { name: 'Follow settings' }).click()
+      await expectProfileDropdownSettled(page.locator('.profileDropdown'))
       const toggle = page.locator('.profileDropdown').getByRole('checkbox', { name: 'Play live streams automatically' })
       await expect(toggle).toBeChecked()
       await page.locator('.profileDropdown label.switch-label').click()

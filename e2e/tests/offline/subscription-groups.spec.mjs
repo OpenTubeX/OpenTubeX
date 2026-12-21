@@ -1,4 +1,4 @@
-import { test, expect, goTo, readDatastore, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, expectProfileDropdownSettled, goTo, readDatastore, setWindowSize } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const HOUR = 3_600_000
@@ -120,6 +120,7 @@ test.describe('creating subscription groups', () => {
     await goTo(page, 'subscribedchannels')
     const toggle = page.locator('.channel', { hasText: 'Beta Channel' }).locator('.profileDropdownToggle')
     await toggle.click()
+    await expectProfileDropdownSettled(page.locator('.profileDropdown'))
     const groupList = page.locator('.profileDropdown').getByRole('group', { name: 'Groups' })
     await groupList.getByRole('button', { name: 'New Group' }).click()
 
@@ -390,6 +391,7 @@ test.describe('editing subscription groups', () => {
     })
     await goTo(page, 'subscribedchannels')
     await page.locator('.channel', { hasText: 'Beta Channel' }).locator('.profileDropdownToggle').click()
+    await expectProfileDropdownSettled(page.locator('.profileDropdown'))
     const music = page.locator('.profileDropdown').getByRole('group', { name: 'Groups' }).getByRole('checkbox', { name: 'Music' })
     await music.click()
     await expect(page.getByText('The group could not be saved.')).toBeVisible()
@@ -429,6 +431,7 @@ test.describe('editing subscription groups', () => {
     await page.locator('.channel', { hasText: 'Beta Channel' }).locator('.profileDropdownToggle').click()
 
     const dropdown = page.locator('.profileDropdown')
+    await expectProfileDropdownSettled(dropdown)
     const groupList = dropdown.getByRole('group', { name: 'Groups' })
     await expect(groupList.getByRole('checkbox')).toHaveText(['Empty', 'Music'])
     const music = groupList.getByRole('checkbox', { name: 'Music' })

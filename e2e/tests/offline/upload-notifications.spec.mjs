@@ -1,6 +1,7 @@
 import {
   test,
   expect,
+  expectProfileDropdownSettled,
   goTo,
   goToSettingsSection,
   latestSettings,
@@ -43,7 +44,7 @@ test('the bell is off per channel until turned on, which selects every type', as
   await page.locator('.channel', { hasText: 'Alpha Channel' }).getByRole('button', { name: 'Subscription settings', exact: true }).click()
   const popover = page.locator('.profileDropdown')
   const popoverNotifications = popover.getByRole('group', { name: 'Notify about new uploads', exact: true })
-  await expect(popover).toBeVisible()
+  await expectProfileDropdownSettled(popover)
   await expect(popoverNotifications.getByRole('checkbox', { checked: true })).toHaveCount(0)
   await bell.click()
   await expect(bell).toHaveAttribute('aria-pressed', 'true')
@@ -147,6 +148,7 @@ test.describe('with a channel notification turned on', () => {
     const notifications = popover.getByRole('group', { name: 'Notify about new uploads', exact: true })
     const feedLive = popover.getByRole('group', { name: 'Show in subscription feed', exact: true }).getByRole('checkbox', { name: 'Live' })
 
+    await expectProfileDropdownSettled(popover)
     await feedLive.click()
     await notifications.getByRole('checkbox', { name: 'Videos' }).click()
     await expect(bell).toHaveAttribute('aria-pressed', 'false')
