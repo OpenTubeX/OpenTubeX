@@ -19,6 +19,7 @@ const EVENT_SYNC_DELAYS = {
 /**
  * @typedef {object} SyncRequestOptions
  * @property {boolean} [automatic] Started without a user action; stopping automatic sync cancels it.
+ * @property {boolean} [background] Started without a user action, but not stopped with automatic sync.
  * @property {boolean} [remoteOnly] Only checks for remote changes, so local edits stay pending.
  * @property {boolean} [skipIfRecent] Skips the sync if the last one finished recently.
  */
@@ -33,7 +34,8 @@ const EVENT_SYNC_DELAYS = {
  * @param {object} options
  * @param {() => any} options.getSettings The current settings
  * @param {() => { syncServerStatus: string, syncServerLiveRemindersPending: boolean, syncServerDeletionMarksPending: boolean }} options.getSyncState
- * @param {(options: SyncRequestOptions & Record<string, unknown>) => Promise<unknown>} options.runSync Syncs once
+ * @param {(options: SyncRequestOptions & Record<string, unknown>) => Promise<unknown>} options.runSync Syncs once.
+ *   Its `account` option names the server URL and token the sync was requested for.
  * @param {(options: SyncRequestOptions) => Promise<unknown>} options.requestSync
  *   Starts a scheduled sync. The store passes it through its actions, which stay the
  *   only entry points, and back to {@link sync}.
@@ -41,6 +43,10 @@ const EVENT_SYNC_DELAYS = {
  *   automatic sync the same way, through {@link start} or {@link restart}
  * @param {<T>(callback: () => T | Promise<T>) => Promise<T>} options.withSyncLock Excludes syncs in other windows
  * @param {() => boolean} options.isOffline
+ * @param {() => boolean} [options.isPaused] Whether syncs that start on their own wait, which
+ *   they also do while offline
+ * @param {() => unknown} [options.getDataScope] The data the store shows, which a sync that waited
+ *   for another one must still sync
  * @param {() => Promise<boolean>} options.isLiveConnected Whether a live connection reports remote changes
  * @param {() => unknown} options.startLive
  * @param {() => unknown} options.stopLive
@@ -55,14 +61,23 @@ export function createSyncScheduler({
   requestAutoSync,
   withSyncLock,
   isOffline,
+  isPaused = isOffline,
+  getDataScope = () => null,
   isLiveConnected,
   startLive,
   stopLive,
   afterIdle = callback => callback(),
 }) {
-  /** @type {Promise<unknown> | null} */
-  let activeSyncPromise = null
-  let activeSyncRemoteOnly = false
+  /**
+   * @typedef {object} ActiveSync
+   * @property {Promise<unknown>} promise
+   * @property {boolean} remoteOnly
+   * @property {boolean} startedOnItsOwn
+   * @property {boolean} interrupted a pause cancelled it, so it returns no result
+   * @property {string} account the server URL and token it syncs with
+   */
+  /** @type {ActiveSync | null} */
+  let activeSync = null
   /** @type {ReturnType<typeof setTimeout> | null} */
   let autoSyncTimer = null
   let autoSyncController = new AbortController()
@@ -90,6 +105,12 @@ export function createSyncScheduler({
   const isAutoSyncEnabled = settings =>
     settings.syncServerEnabled && settings.syncServerAutoSync && settings.syncServerToken
 
+  /** @param {SyncRequestOptions} options */
+  const startsOnItsOwn = options => options.automatic === true || options.background === true
+  /** @param {SyncRequestOptions} options */
+  const cannotSync = options => startsOnItsOwn(options) ? isPaused() : isOffline()
+  const accountOf = settings => `${settings.syncServerUrl}\n${settings.syncServerToken}`
+
   /**
    * @param {SyncRequestOptions & Record<string, unknown>} [options]
    * @returns {Promise<unknown>}
@@ -102,46 +123,75 @@ export function createSyncScheduler({
     if (!getSettings().syncServerToken) {
       return Promise.reject(new Error('Connect to a sync server first'))
     }
-    if (isOffline() || (options.automatic && autoSyncSignal.aborted)) return Promise.resolve(null)
-    // A remote-only check may skip all merges, so it cannot consume local work.
-    if (activeSyncPromise && activeSyncRemoteOnly && !options.remoteOnly) {
+    if (cannotSync(options) || (options.automatic && autoSyncSignal.aborted)) return Promise.resolve(null)
+    const account = accountOf(getSettings())
+    const dataScope = getDataScope()
+    /**
+     * Syncs once the running sync settled, for the account and data this request was for
+     * @param {ActiveSync} active
+     */
+    const syncAfter = active => {
       // The running check releases its hold before the queued sync takes one.
       const releaseHold = holdAndroidBackgroundWork()
-      return activeSyncPromise.catch(() => {}).then(() => {
+      return active.promise.catch(() => {}).then(() => {
         if (options.automatic && autoSyncSignal.aborted) return null
+        if (accountOf(getSettings()) !== account || getDataScope() !== dataScope) return null
         return sync(options)
       }).finally(releaseHold)
     }
-    if (!activeSyncPromise) {
-      activeSyncRemoteOnly = options.remoteOnly === true
-      let syncStarted = false
-      const releaseHold = holdAndroidBackgroundWork()
-      activeSyncPromise = withSyncLock(() => {
-        if (!getSettings().syncServerEnabled || isOffline() ||
-            (options.automatic && autoSyncSignal.aborted)) return null
-        if (options.skipIfRecent &&
-            isRecentSync(getSettings().syncServerLastSyncAt)) {
-          return null
-        }
-        syncStarted = !options.remoteOnly
-        if (syncStarted) {
-          // A full sync includes every collection, consuming all pending edits.
-          clearEventSyncTimers()
-        }
-        return runSync(options)
-      }).finally(() => {
-        activeSyncPromise = null
-        activeSyncRemoteOnly = false
-        if (!autoSyncSignal.aborted) requestAutoSync(syncStarted)
-        releaseHold()
-      })
+    const active = activeSync
+    // A sync for another account returns nothing for this one.
+    if (active && active.account !== account) return syncAfter(active)
+    if (active) {
+      // A remote-only check may skip all merges, so it cannot consume local work.
+      if (active.remoteOnly && !options.remoteOnly) return syncAfter(active)
+      if (active.startedOnItsOwn && !startsOnItsOwn(options)) {
+        // A sync the user starts runs, while a paused one that started on its
+        // own skips. One it joined runs again if a pause interrupts it.
+        if (isPaused() || active.interrupted) return syncAfter(active)
+        return active.promise.then(
+          result => active.interrupted ? syncAfter(active) : result,
+          error => active.interrupted ? syncAfter(active) : Promise.reject(error)
+        )
+      }
+      return active.promise
     }
-    return activeSyncPromise
+    let syncStarted = false
+    const releaseHold = holdAndroidBackgroundWork()
+    /** @type {ActiveSync} */
+    const started = { promise: Promise.resolve(null), remoteOnly: options.remoteOnly === true, startedOnItsOwn: startsOnItsOwn(options), interrupted: false, account }
+    started.promise = withSyncLock(() => {
+      if (!getSettings().syncServerEnabled || cannotSync(options) ||
+          (options.automatic && autoSyncSignal.aborted)) return null
+      // Another window may have signed in to another account meanwhile.
+      if (accountOf(getSettings()) !== account) return null
+      if (options.skipIfRecent &&
+          isRecentSync(getSettings().syncServerLastSyncAt)) {
+        return null
+      }
+      syncStarted = !options.remoteOnly
+      if (syncStarted) {
+        // A full sync includes every collection, consuming all pending edits.
+        clearEventSyncTimers()
+      }
+      return runSync({ ...options, account })
+    }).finally(() => {
+      if (activeSync === started) activeSync = null
+      if (!autoSyncSignal.aborted) requestAutoSync(syncStarted)
+      releaseHold()
+    })
+    activeSync = started
+    return started.promise
+  }
+
+  /** Records that a pause cancelled the running sync, if it started on its own. */
+  function interrupt() {
+    if (activeSync?.startedOnItsOwn) activeSync.interrupted = true
   }
 
   /** Waits for a running sync. Resolves to whether there was one. */
   async function waitForActiveSync() {
-    const pending = activeSyncPromise
+    const pending = activeSync?.promise
     if (!pending) return false
     await pending.catch(() => {})
     return true
@@ -162,7 +212,7 @@ export function createSyncScheduler({
       try {
         const connected = await isLiveConnected()
         const settings = getSettings()
-        if (signal.aborted || !isAutoSyncEnabled(settings) || isOffline()) return
+        if (signal.aborted || !isAutoSyncEnabled(settings) || isPaused()) return
         // A hidden mobile app has stopped its live connection on purpose; the
         // visibility handler syncs once it is shown again instead of polling
         // in the background.
@@ -206,7 +256,7 @@ export function createSyncScheduler({
   /** @param {string} reason the collection that changed, or `automatic` */
   function schedule(reason = 'data') {
     const settings = getSettings()
-    if (autoSyncController.signal.aborted || isOffline() ||
+    if (autoSyncController.signal.aborted || isPaused() ||
         !isAutoSyncEnabled(settings) ||
         !isSyncReasonEnabled(settings, reason)) {
       return
@@ -224,14 +274,14 @@ export function createSyncScheduler({
       run: async () => {
         // Edits made during a sync retain their own deadline. Once due, wait for
         // that sync to finish rather than starting a second debounce period.
-        for (let syncing = activeSyncPromise; syncing; syncing = activeSyncPromise) {
+        for (let syncing = activeSync?.promise; syncing; syncing = activeSync?.promise) {
           await syncing.catch(() => {})
         }
         if (eventSyncTimers.get(reason) !== pending) return
         eventSyncTimers.delete(reason)
         try {
           const settings = getSettings()
-          if (isOffline() ||
+          if (isPaused() ||
               !isAutoSyncEnabled(settings) ||
               !isSyncReasonEnabled(settings, reason)) return
           // iOS suspends a hidden app, which would stall the sync until it resumes.
@@ -274,5 +324,5 @@ export function createSyncScheduler({
     for (const reason of reasons) schedule(reason)
   }
 
-  return { sync, waitForActiveSync, start, restart, stop, schedule, flush, resumeHidden }
+  return { sync, interrupt, waitForActiveSync, start, restart, stop, schedule, flush, resumeHidden }
 }

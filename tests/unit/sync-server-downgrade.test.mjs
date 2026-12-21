@@ -71,9 +71,10 @@ const storeSource = await readFile(new URL('../../src/renderer/store/modules/syn
 const schedulerSource = await readFile(new URL('../../src/renderer/helpers/sync-server-scheduler.js', import.meta.url), 'utf8')
 const locksSource = await readFile(new URL('../../src/renderer/helpers/locks.js', import.meta.url), 'utf8')
 
-function fixture (overrides = {}, { encrypted = false, respond, connectionState = 'online', online = true, browser = false, deferLock = false, syncableSettingKeys = ['channelPlaybackSpeeds'], reminderService, connected = false, timer, locks, desktopTabs, connectionChanges, capacitor = false, backgroundJob = runBackgroundJob, settingsReader, receiptStorage, openExternalLink = async () => {}, notificationDismissals = normalizeNotificationDismissals(null), hiddenRenderer = false, deletions = createSyncDeletionDecisions(), unsentMarks = createUnsentSyncDeletionMarks(), checkConnection, dataScope = null, searchHistory = [], searchHistoryMarks = createSearchHistorySyncMarks(null), commentPins = [] } = {}) {
+function fixture (overrides = {}, { encrypted = false, respond, connectionState = 'online', online = true, browser = false, deferLock = false, syncableSettingKeys = ['channelPlaybackSpeeds'], reminderService, connected = false, timer, locks, desktopTabs, connectionChanges, capacitor = false, backgroundJob = runBackgroundJob, settingsReader, receiptStorage, openExternalLink = async () => {}, notificationDismissals = normalizeNotificationDismissals(null), hiddenRenderer = false, deletions = createSyncDeletionDecisions(), unsentMarks = createUnsentSyncDeletionMarks(), checkConnection, dataScope = null, searchHistory = [], searchHistoryMarks = createSearchHistorySyncMarks(null), commentPins = [], syncServerHold = null } = {}) {
   const connectionEvents = new EventTarget()
-  const network = { state: connectionState, online }
+  const ipBlockRecoveryRunEvents = new EventTarget()
+  const network = { state: connectionState, online, ipBlockRecoveryRunning: false }
   const requests = []
   const commits = []
   const notifications = []
@@ -182,6 +183,8 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     isSyncReasonEnabled,
     AUTO_SYNC_INTERVAL_MS: 5 * 60 * 1000,
     getConnectionState: () => network.state,
+    isIpBlockRecoveryRunning: () => network.ipBlockRecoveryRunning,
+    ipBlockRecoveryRunEvents,
     checkConnection: async () => checkConnection ? checkConnection() : network.state !== 'offline' && network.online,
     navigator: {
       get onLine() { return network.online },
@@ -251,7 +254,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     isSettingSyncEnabled: (settings, key) => !settings.syncServerSettingsExcluded?.includes(key),
     readSavedSettingEditTimes: async () => ({}),
     whenSyncServerSnapshotLoaded: async () => {},
-    whenSyncServerUnheld: async () => {},
+    whenSyncServerUnheld: async () => { await syncServerHold?.() },
     settingWritesSettled: () => null,
     ...profileSettings,
     syncedProfileSettings: profileSettings.syncedProfileSettingsOf,
@@ -345,7 +348,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
       if (action === 'syncSyncServerInBackground') return store.exports.actions.syncSyncServerInBackground(context, value)
     },
   }
-  return { network, connectionEvents, periodicTasks, settings, requests, commits, notifications, dispatched, context, local, actions: store.exports.actions, Client: helper.exports.SyncServerClient }
+  return { network, connectionEvents, ipBlockRecoveryRunEvents, periodicTasks, settings, requests, commits, notifications, dispatched, context, local, actions: store.exports.actions, Client: helper.exports.SyncServerClient }
 }
 
 test('unsupported watch-stat initialization preserves another window’s newer sync baseline', async () => {
@@ -1612,6 +1615,48 @@ test('disconnect cancels an active sync and reconnect waits for it to settle', a
   assert.ok(f.requests.length > 1, 'a fresh sync starts after cancellation settles')
 })
 
+test('an IP block recovery run cancels a sync quietly, holds syncs back and syncs once it ends', async () => {
+  let releaseRequest
+  let signal
+  let started
+  const requestStarted = new Promise(resolve => { started = resolve })
+  const f = fixture({}, {
+    encrypted: true,
+    browser: true,
+    respond: (url, options) => {
+      if (signal) return
+      signal = options.signal
+      // The connection drops as the run starts, so the request fails on its own.
+      return new Promise((resolve, reject) => {
+        releaseRequest = () => reject(new TypeError('Failed to fetch'))
+        started()
+      })
+    },
+  })
+  const setRecoveryRunning = running => {
+    f.network.ipBlockRecoveryRunning = running
+    f.ipBlockRecoveryRunEvents.dispatchEvent(new Event('change'))
+  }
+  // Installs the listeners without contacting the server
+  f.network.state = 'offline'
+  await f.actions.initializeSyncServer(f.context)
+  f.network.state = 'online'
+  const syncing = f.actions.syncWithSyncServer(f.context, { automatic: true })
+  await requestStarted
+  // The script may take the connection down, so the sync must not fail on it.
+  setRecoveryRunning(true)
+  assert.equal(signal.aborted, true)
+  releaseRequest()
+  assert.equal(await syncing, null)
+  assert.deepEqual(f.commits.filter(([name, value]) => name === 'setSyncServerError' && value !== ''), [])
+  const requestsDuringRun = f.requests.length
+  await f.actions.syncWithSyncServer(f.context, { automatic: true })
+  assert.equal(f.requests.length, requestsDuringRun, 'no automatic sync starts during the run')
+  setRecoveryRunning(false)
+  for (let i = 0; i < 100 && f.requests.length === requestsDuringRun; i++) await Promise.resolve()
+  assert.ok(f.requests.length > requestsDuringRun, 'a fresh sync starts once the run ends')
+})
+
 test('unchanged collection revisions skip downloads and uploads; remote changes download only their collection', async () => {
   const collections = new Map()
   const f = fixture({ syncServerSyncSettings: true, channelPlaybackSpeeds: '{}' }, {
@@ -2418,6 +2463,346 @@ test('a failed upload keeps what the sync applied as the baseline, so removals o
   assert.deepEqual(Array.from(await remote('playlistBookmarks'), item => item.playlist.id).sort(), ['PL-here', 'PL-shared'])
   assert.deepEqual(Array.from(subscriptions(a), channel => channel.id).sort(), ['UC-here', 'private-channel'])
   assert.deepEqual(Array.from(a.settings.playlistBookmarks, item => item.playlist.id).sort(), ['PL-here', 'PL-shared'])
+})
+
+test('a sync the user starts runs during an IP block recovery run, and the run does not cancel it', async () => {
+  let release
+  let signal
+  const f = fixture({}, {
+    encrypted: true,
+    browser: true,
+    respond: (url, options) => {
+      if (signal) return
+      signal = options.signal
+      return new Promise(resolve => { release = resolve })
+    },
+  })
+  f.network.state = 'offline'
+  await f.actions.initializeSyncServer(f.context)
+  f.network.state = 'online'
+  f.network.ipBlockRecoveryRunning = true
+  f.ipBlockRecoveryRunEvents.dispatchEvent(new Event('change'))
+  const syncing = f.actions.syncWithSyncServer(f.context)
+  for (let i = 0; i < 100 && !signal; i++) await Promise.resolve()
+  assert.ok(signal, 'Sync now reaches the server')
+  f.ipBlockRecoveryRunEvents.dispatchEvent(new Event('change'))
+  assert.equal(signal.aborted, false)
+  release(undefined)
+  assert.notEqual(await syncing, null)
+})
+
+test('a manual-sync startup that an IP block recovery run deferred initializes once the connection returns', async () => {
+  const f = fixture({ syncServerAutoSync: false }, { encrypted: true, browser: true })
+  f.network.ipBlockRecoveryRunning = true
+  await f.actions.initializeSyncServer(f.context)
+  assert.equal(f.requests.length, 0, 'startup waits for the run')
+  // The run ends while the connection is still down.
+  f.network.state = 'offline'
+  f.network.ipBlockRecoveryRunning = false
+  f.ipBlockRecoveryRunEvents.dispatchEvent(new Event('change'))
+  for (let i = 0; i < 50; i++) await Promise.resolve()
+  assert.equal(f.dispatched.some(([action]) => action === 'initializeSyncServer'), false)
+  f.network.state = 'restored'
+  f.connectionEvents.dispatchEvent(new CustomEvent('change', { detail: 'restored' }))
+  for (let i = 0; i < 100 && !f.dispatched.some(([action]) => action === 'initializeSyncServer'); i++) await Promise.resolve()
+  assert.ok(f.dispatched.some(([action]) => action === 'initializeSyncServer'), 'startup finishes once the connection returns')
+})
+
+test('a sync cancelled by an IP block recovery run keeps what it applied as the baseline', async () => {
+  const { collections, respond } = encryptedSyncServer()
+  let cancelUpload = null
+  const a = fixture({ syncServerDeviceId: 'desktop' }, {
+    encrypted: true,
+    browser: true,
+    respond: (url, options) => {
+      if (cancelUpload && options.method === 'PUT') {
+        cancelUpload()
+        cancelUpload = null
+        throw new DOMException('Aborted', 'AbortError')
+      }
+      return respond(url, options)
+    },
+  })
+  const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond })
+  const subscriptions = f => f.context.rootState.profiles.profileList[0].subscriptions
+  const remote = async () => (await privacy.decryptSyncDocument(
+    collections.get('subscriptions').payload, a.settings.syncServerPrivacyKey, collectionContext('subscriptions')
+  ))
+  // Installs the listeners without contacting the server
+  a.network.state = 'offline'
+  await a.actions.initializeSyncServer(a.context)
+  a.network.state = 'online'
+  await a.actions.syncWithSyncServer(a.context)
+  await b.actions.syncWithSyncServer(b.context)
+
+  subscriptions(b).push({ id: 'UC-elsewhere', name: 'Elsewhere' })
+  await b.actions.syncWithSyncServer(b.context)
+
+  // The run starts once this device has applied the download, before its upload.
+  subscriptions(a).push({ id: 'UC-here', name: 'Here' })
+  cancelUpload = () => {
+    a.network.ipBlockRecoveryRunning = true
+    a.ipBlockRecoveryRunEvents.dispatchEvent(new Event('change'))
+    // The run can end before the cancelled sync settles.
+    a.network.ipBlockRecoveryRunning = false
+  }
+  assert.equal(await a.actions.syncWithSyncServer(a.context, { automatic: true }), null)
+  assert.deepEqual(Array.from(subscriptions(a), channel => channel.id).sort(), ['UC-elsewhere', 'UC-here', 'private-channel'])
+
+  // Meanwhile, the other device removes what it added.
+  b.context.rootState.profiles.profileList[0].subscriptions = subscriptions(b).filter(channel => channel.id !== 'UC-elsewhere')
+  await b.actions.syncWithSyncServer(b.context)
+
+  await a.actions.syncWithSyncServer(a.context)
+  assert.deepEqual(Array.from(await remote(), channel => channel.id).sort(), ['UC-here', 'private-channel'])
+  assert.deepEqual(Array.from(subscriptions(a), channel => channel.id).sort(), ['UC-here', 'private-channel'])
+})
+
+test('disconnecting while a cancelled sync saves its baselines leaves them cleared', async () => {
+  const { respond } = encryptedSyncServer()
+  let cancelUpload = null
+  const f = fixture({}, {
+    encrypted: true,
+    browser: true,
+    respond: (url, options) => {
+      if (cancelUpload && options.method === 'PUT') {
+        cancelUpload()
+        cancelUpload = null
+        throw new DOMException('Aborted', 'AbortError')
+      }
+      return respond(url, options)
+    },
+  })
+  // Installs the listeners without contacting the server
+  f.network.state = 'offline'
+  await f.actions.initializeSyncServer(f.context)
+  f.network.state = 'online'
+  await f.actions.syncWithSyncServer(f.context)
+  // Another device adds a subscription, which this sync downloads and applies.
+  const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond })
+  await b.actions.syncWithSyncServer(b.context)
+  b.context.rootState.profiles.profileList[0].subscriptions.push({ id: 'UC-elsewhere', name: 'Elsewhere' })
+  await b.actions.syncWithSyncServer(b.context)
+
+  let release
+  let disconnecting
+  const dispatch = f.context.dispatch
+  f.context.dispatch = async (action, value, options) => {
+    // The cancelled sync saves its baselines while the user disconnects.
+    if (action === 'updateSyncServerSnapshot' && value !== '{}' && !disconnecting) {
+      disconnecting = f.actions.disconnectSyncServer(f.context)
+      await new Promise(resolve => { release = resolve })
+    }
+    return dispatch(action, value, options)
+  }
+  f.context.rootState.profiles.profileList[0].subscriptions.push({ id: 'UC-here', name: 'Here' })
+  cancelUpload = () => {
+    f.network.ipBlockRecoveryRunning = true
+    f.ipBlockRecoveryRunEvents.dispatchEvent(new Event('change'))
+    f.network.ipBlockRecoveryRunning = false
+  }
+  const syncing = f.actions.syncWithSyncServer(f.context, { automatic: true })
+  for (let i = 0; i < 1000 && !release; i++) await new Promise(resolve => setImmediate(resolve))
+  assert.ok(release, 'the cancelled sync saves its baselines')
+  release()
+  assert.equal(await syncing, null)
+  await disconnecting
+  f.context.dispatch = dispatch
+  assert.equal(f.settings.syncServerSnapshot, '{}')
+})
+
+test('disconnecting does not wait for a sync the startup hold blocks', async () => {
+  let releaseHold
+  const held = new Promise(resolve => { releaseHold = resolve })
+  let holding = true
+  const f = fixture({}, { encrypted: true, syncServerHold: () => holding ? held : undefined })
+  // Sync now waits for the restored-device check, which has not finished yet.
+  const syncing = f.actions.syncWithSyncServer(f.context)
+  for (let i = 0; i < 20; i++) await Promise.resolve()
+  let disconnected = false
+  const disconnecting = f.actions.disconnectSyncServer(f.context).then(() => { disconnected = true })
+  for (let i = 0; i < 1000 && !disconnected; i++) await new Promise(resolve => setImmediate(resolve))
+  assert.equal(disconnected, true, 'disconnecting finishes while the hold lasts')
+  holding = false
+  releaseHold()
+  assert.equal(await syncing, null, 'the held sync finds the account gone')
+  await disconnecting
+  assert.equal(f.requests.length, 0)
+  assert.equal(f.settings.syncServerSnapshot, '{}')
+})
+
+test('a sync requested for one account does not sync another that signed in while it waited', async () => {
+  let releaseHold
+  let holding = true
+  const held = new Promise(resolve => { releaseHold = resolve })
+  const f = fixture({}, { encrypted: true, syncServerHold: () => holding ? held : undefined })
+  const syncing = f.actions.syncWithSyncServer(f.context)
+  for (let i = 0; i < 20; i++) await Promise.resolve()
+  // Another window signs in to another account meanwhile.
+  f.settings.syncServerToken = 'replacement-token'
+  holding = false
+  releaseHold()
+  assert.equal(await syncing, null)
+  assert.equal(f.requests.length, 0)
+})
+
+test('an encrypted sync whose second profile fails to save keeps the download the main profile saved in the baseline', async () => {
+  const { collections, respond } = encryptedSyncServer()
+  const a = fixture({ syncServerDeviceId: 'desktop' }, { encrypted: true, respond })
+  const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond })
+  const profiles = a.context.rootState.profiles.profileList
+  const ids = list => Array.from(list, channel => channel.id).sort()
+  const remote = async () => ids(await privacy.decryptSyncDocument(
+    collections.get('subscriptions').payload, a.settings.syncServerPrivacyKey, collectionContext('subscriptions')
+  ))
+  profiles.push({ _id: 'second', subscriptions: [{ id: 'UC-gone', name: 'Gone' }] })
+  profiles[0].subscriptions.push({ id: 'UC-gone', name: 'Gone' })
+  await a.actions.syncWithSyncServer(a.context)
+  await b.actions.syncWithSyncServer(b.context)
+
+  // Another device swaps a subscription. The second profile then fails to save.
+  b.context.rootState.profiles.profileList[0].subscriptions = [
+    ...b.context.rootState.profiles.profileList[0].subscriptions.filter(channel => channel.id !== 'UC-gone'),
+    { id: 'UC-new', name: 'New' },
+  ]
+  await b.actions.syncWithSyncServer(b.context)
+  const dispatch = a.context.dispatch
+  a.context.dispatch = async (action, value, options) => {
+    if (action === 'updateProfileSubscriptionsFromSync' && value.profileId === 'second') throw new Error('Database write failed')
+    return dispatch(action, value, options)
+  }
+  await assert.rejects(a.actions.syncWithSyncServer(a.context), /Database write failed/)
+  a.context.dispatch = dispatch
+  assert.deepEqual(ids(profiles[0].subscriptions), ['UC-new', 'private-channel'])
+
+  // Meanwhile, the other device removes what it added.
+  b.context.rootState.profiles.profileList[0].subscriptions = b.context.rootState.profiles.profileList[0].subscriptions
+    .filter(channel => channel.id !== 'UC-new')
+  await b.actions.syncWithSyncServer(b.context)
+
+  await a.actions.syncWithSyncServer(a.context)
+  assert.deepEqual(await remote(), ['private-channel'])
+  assert.deepEqual(ids(profiles[0].subscriptions), ['private-channel'])
+})
+
+test('an encrypted conflict retry whose second profile fails to save keeps the retry download in the baseline', async () => {
+  const server = encryptedSyncServer()
+  const { collections } = server
+  let conflict = null
+  const respond = async (url, options) => {
+    if (conflict && options.method === 'PUT' && url.endsWith('/subscriptions')) {
+      const beforeUpload = conflict
+      conflict = null
+      // Another device changes the subscriptions before this upload arrives.
+      await beforeUpload()
+      return new Response('{}', { status: 409 })
+    }
+    return server.respond(url, options)
+  }
+  const a = fixture({ syncServerDeviceId: 'desktop' }, { encrypted: true, respond })
+  const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond })
+  const profiles = a.context.rootState.profiles.profileList
+  const phone = () => b.context.rootState.profiles.profileList[0]
+  const ids = list => Array.from(list, channel => channel.id).sort()
+  const remote = async () => ids(await privacy.decryptSyncDocument(
+    collections.get('subscriptions').payload, a.settings.syncServerPrivacyKey, collectionContext('subscriptions')
+  ))
+  profiles.push({ _id: 'second', subscriptions: [{ id: 'UC-gone', name: 'Gone' }] })
+  profiles[0].subscriptions.push({ id: 'UC-gone', name: 'Gone' })
+  await a.actions.syncWithSyncServer(a.context)
+  await b.actions.syncWithSyncServer(b.context)
+
+  const dispatch = a.context.dispatch
+  let retrying = false
+  a.context.dispatch = async (action, value, options) => {
+    if (retrying && action === 'updateProfileSubscriptionsFromSync' && value.profileId === 'second') throw new Error('Database write failed')
+    return dispatch(action, value, options)
+  }
+  conflict = async () => {
+    phone().subscriptions = [...phone().subscriptions.filter(channel => channel.id !== 'UC-gone'), { id: 'UC-new', name: 'New' }]
+    await b.actions.syncWithSyncServer(b.context)
+    // The retry saves the main profile, then fails to save the second one.
+    retrying = true
+  }
+  profiles[0].subscriptions.push({ id: 'UC-here', name: 'Here' })
+  await assert.rejects(a.actions.syncWithSyncServer(a.context), /Database write failed/)
+  a.context.dispatch = dispatch
+  assert.equal(conflict, null, 'the upload conflicted')
+  assert.deepEqual(ids(profiles[0].subscriptions), ['UC-here', 'UC-new', 'private-channel'])
+
+  // Meanwhile, the other device removes what it added.
+  phone().subscriptions = phone().subscriptions.filter(channel => channel.id !== 'UC-new')
+  await b.actions.syncWithSyncServer(b.context)
+
+  await a.actions.syncWithSyncServer(a.context)
+  assert.deepEqual(await remote(), ['UC-here', 'private-channel'])
+  assert.deepEqual(ids(profiles[0].subscriptions), ['UC-here', 'private-channel'])
+})
+
+test('a legacy sync cancelled while retrying another profile keeps the merge the main profile saved as the baseline', async () => {
+  const remote = new Map([['private-channel', { id: 'private-channel', name: 'Private subscription' }]])
+  let cancelRetry = null
+  let reads = 0
+  const f = fixture({ syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '' }, {
+    browser: true,
+    respond: (url, options) => {
+      const path = new URL(url).pathname
+      if (!/\/subscriptions\/(bulk|[^/]*)$/.test(path) || path.includes('/groups')) return
+      if (options.method === 'PUT') {
+        for (const channel of [JSON.parse(options.body)].flat()) remote.set(channel.id, channel)
+        return {}
+      }
+      if (options.method === 'DELETE') {
+        remote.delete(decodeURIComponent(path.split('/').at(-1)))
+        return {}
+      }
+      if (cancelRetry && ++reads === 2) {
+        cancelRetry()
+        cancelRetry = null
+        throw new DOMException('Aborted', 'AbortError')
+      }
+      return [...remote.values()]
+    },
+  })
+  const profiles = f.context.rootState.profiles.profileList
+  const ids = list => Array.from(list, channel => channel.id).sort()
+  profiles.push({ _id: 'second', subscriptions: [{ id: 'UC-gone', name: 'Gone' }] })
+  profiles[0].subscriptions.push({ id: 'UC-gone', name: 'Gone' })
+  // Installs the listeners without contacting the server
+  f.network.state = 'offline'
+  await f.actions.initializeSyncServer(f.context)
+  f.network.state = 'online'
+  await f.actions.syncWithSyncServer(f.context)
+  assert.deepEqual([...remote.keys()].sort(), ['UC-gone', 'private-channel'])
+
+  // Another device swaps a subscription. While the main profile saves the
+  // merge, the second profile changes, so its save is rejected and retried.
+  remote.delete('UC-gone')
+  remote.set('UC-new', { id: 'UC-new', name: 'New' })
+  const dispatch = f.context.dispatch
+  f.context.dispatch = async (action, value, options) => {
+    const saved = await dispatch(action, value, options)
+    if (action === 'updateProfileSubscriptionsFromSync' && value.profileId === 'main') {
+      profiles[1].subscriptions = []
+    }
+    return saved
+  }
+  // A recovery run cancels the retry.
+  cancelRetry = () => {
+    f.network.ipBlockRecoveryRunning = true
+    f.ipBlockRecoveryRunEvents.dispatchEvent(new Event('change'))
+  }
+  assert.equal(await f.actions.syncWithSyncServer(f.context, { automatic: true }), null)
+  assert.equal(cancelRetry, null, 'the run cancels the retry')
+  f.context.dispatch = dispatch
+  f.network.ipBlockRecoveryRunning = false
+  assert.deepEqual(ids(profiles[0].subscriptions), ['UC-new', 'private-channel'])
+
+  // Meanwhile, the other device removes what it added.
+  remote.delete('UC-new')
+  await f.actions.syncWithSyncServer(f.context)
+  assert.deepEqual([...remote.keys()], ['private-channel'])
+  assert.deepEqual(ids(profiles[0].subscriptions), ['private-channel'])
 })
 
 for (const [scenario, desktopKeys, phoneKeys] of [

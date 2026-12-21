@@ -220,6 +220,7 @@ const subscribeToYtDlpBinaryDownloadProgress = sharedSubscription(IpcChannels.YT
 const subscribeToYtDlpBinaryUpdated = sharedSubscription(IpcChannels.YT_DLP_BINARY_UPDATED)
 // Video lists subscribe once per row
 const subscribeToLiveReminderUpdated = sharedSubscription(IpcChannels.LIVE_REMINDER_UPDATED)
+const subscribeToIpBlockRecoveryScriptStarted = sharedSubscription(IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_STARTED)
 const subscribeToIpBlockRecoveryScriptFinished = sharedSubscription(IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_FINISHED)
 const subscribeToVideoMetadataCacheCleared = sharedSubscription(IpcChannels.VIDEO_METADATA_CACHE_CLEARED)
 // Every player subscribes to these
@@ -718,6 +719,16 @@ export default {
   waitForIpBlockRecoveryScript: async () => {
     await ipcRenderer.invoke(IpcChannels.WAIT_FOR_IP_BLOCK_RECOVERY_SCRIPT)
   },
+
+  /** @returns {Promise<boolean>} whether an IP block recovery run is in progress */
+  isIpBlockRecoveryScriptRunning: () => ipcRenderer.invoke(IpcChannels.IS_IP_BLOCK_RECOVERY_SCRIPT_RUNNING),
+
+  /**
+   * Runs when an IP block recovery run starts, from any window.
+   * @param {() => void} handler
+   * @returns {() => void}
+   */
+  onIpBlockRecoveryScriptStarted: subscribeToIpBlockRecoveryScriptStarted,
 
   /**
    * Runs after every IP block recovery run, which may have changed the IP address.

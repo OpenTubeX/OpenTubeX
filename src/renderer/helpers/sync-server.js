@@ -159,9 +159,16 @@ export class SyncServerClient {
     this.serverInfoPromise = null
     this.requestControllers = new Set()
     this.cancelled = false
+    /**
+     * The pause that cancelled it, if only pauses did
+     * @type {'offline' | 'recovery' | null}
+     */
+    this.pausedBy = null
   }
 
-  cancel() {
+  /** @param {{ pause?: 'offline' | 'recovery' | null }} [options] the pause that cancels it: a lost connection or an IP block recovery run */
+  cancel({ pause = null } = {}) {
+    this.pausedBy = pause !== null && (!this.cancelled || this.pausedBy !== null) ? this.pausedBy ?? pause : null
     this.cancelled = true
     for (const controller of this.requestControllers) controller.abort()
   }
@@ -243,10 +250,10 @@ export class SyncServerClient {
       if (error instanceof SyncServerError) {
         throw error
       }
-      if (error?.name === 'AbortError') {
-        if (this.cancelled) throw new SyncServerCancelledError()
-        throw new SyncServerError(SYNC_SERVER_TIMEOUT_MESSAGE)
-      }
+      // A request can fail on its own while the client is cancelled, such
+      // as when the connection drops at the same time.
+      if (this.cancelled) throw new SyncServerCancelledError()
+      if (error?.name === 'AbortError') throw new SyncServerError(SYNC_SERVER_TIMEOUT_MESSAGE)
       throw new SyncServerError(error?.message || 'Unable to reach sync server')
     } finally {
       cancelTimeout()
@@ -1051,16 +1058,22 @@ function isSameLocalPlaylist(playlist, metadata, videos) {
 // `options.onRetryBaseline` receives a getter for the baseline to merge against
 // if the upload conflicts. It also holds the downloaded subscriptions, so their
 // removal on the server is not undone. Playlists and profiles accept it too.
-// `options.profileId` names the separate profile whose channels to sync, or is
+// `options.onMainProfileSaved` receives the merged IDs once the main profile
+// holds them. `options.profileId` names the separate profile whose channels to sync, or is
 // null for the main profile's.
 export async function syncSubscriptions(client, store, previousIds = [], options = {}) {
   // Subscriptions edited here or in another window while the server responds
   // would be overwritten, so merge again from the changed subscriptions.
   let baseline = previousIds
   for (let attempt = 0; attempt < 3; attempt++) {
-    const result = await mergeSubscriptions(client, store, baseline, options)
-    // Later attempts also read this sync's own writes.
-    if (attempt === 0) options.onRetryBaseline?.(() => Array.from(new Set([...previousIds, ...result.remoteIds])))
+    const result = await mergeSubscriptions(client, store, baseline, {
+      ...options,
+      // Registered before any save, so a failed save keeps the download in the
+      // baseline. Later attempts also read this sync's own writes.
+      onDownloaded: attempt === 0
+        ? remoteIds => options.onRetryBaseline?.(() => Array.from(new Set([...previousIds, ...remoteIds])))
+        : undefined,
+    })
     if (result.mergedIds) return result.mergedIds
     // The attempt already brought the server to its merge of the local
     // subscriptions it read, so the retry merges against those. Otherwise an
@@ -1088,6 +1101,7 @@ async function mergeSubscriptions(client, store, previousIds, options) {
   const localById = mapBy(localSubscriptions, channel => channel.id)
   const remoteSubscriptions = await client.getSubscriptions()
   const remoteById = mapBy(remoteSubscriptions, channel => channel.id)
+  options.onDownloaded?.(Array.from(remoteById.keys()))
   const mergedIds = mergeIds(localById.keys(), remoteById.keys(), previousIds, {
     ...options,
     collection: 'subscriptions',
@@ -1131,7 +1145,12 @@ async function mergeSubscriptions(client, store, previousIds, options) {
         return { baseline: Array.from(mainProfileSaved ? mergedIds : localById.keys()), remoteIds: Array.from(remoteById.keys()) }
       }
     }
-    if (profile._id === mainProfile._id) mainProfileSaved = true
+    if (profile._id === mainProfile._id) {
+      mainProfileSaved = true
+      // The server and the main profile hold the merge, even if a retry for
+      // another profile fails
+      options.onMainProfileSaved?.(Array.from(mergedIds))
+    }
   }
 
   return { mergedIds: Array.from(mergedIds), remoteIds: Array.from(remoteById.keys()) }

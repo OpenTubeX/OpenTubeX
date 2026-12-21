@@ -6,6 +6,7 @@ import './i18n/startupLocales'
 import { supportsYtDlp } from './helpers/ytDlpCapabilities'
 import { createApp } from 'vue'
 import { installNetworkFetch } from './helpers/networkRecovery'
+import { initializeIpBlockRecoveryRun } from './helpers/ipBlockRecoveryRun'
 import i18n from './i18n/index'
 import router, { preloadResolvedRoute } from './router/index'
 import store from './store/index'
@@ -44,6 +45,7 @@ installNetworkFetch({
   corsDisabled: process.env.IS_ELECTRON,
   getRequestError: process.env.IS_ELECTRON ? url => window.ftElectron.getRequestError(url) : undefined
 })
+initializeIpBlockRecoveryRun()
 
 const app = createApp(App)
 

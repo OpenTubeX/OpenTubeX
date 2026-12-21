@@ -223,6 +223,8 @@ const IpcChannels = {
   START_IP_BLOCK_RECOVERY_SCRIPT: 'start-ip-block-recovery-script',
   EXECUTE_IP_BLOCK_RECOVERY_SCRIPT: 'execute-ip-block-recovery-script',
   WAIT_FOR_IP_BLOCK_RECOVERY_SCRIPT: 'wait-for-ip-block-recovery-script',
+  IS_IP_BLOCK_RECOVERY_SCRIPT_RUNNING: 'is-ip-block-recovery-script-running',
+  IP_BLOCK_RECOVERY_SCRIPT_STARTED: 'ip-block-recovery-script-started',
   IP_BLOCK_RECOVERY_SCRIPT_FINISHED: 'ip-block-recovery-script-finished',
 
   OPEN_IN_EXTERNAL_PLAYER: 'open-in-external-player',
