@@ -3369,8 +3369,11 @@ const actions = {
         digest = from
       }
       chain.push([previous, await tokenDigest(token)])
-      // Without it, they could not, so the previous token stays.
-      if (await dispatch('updateSyncServerTokenRotation', JSON.stringify(chain), { root: true }) === false) return false
+      // The server revoked every other session, the previous one too, so the
+      // replacement is the only one left to keep this device signed in.
+      if (await dispatch('updateSyncServerTokenRotation', JSON.stringify(chain), { root: true }) === false) {
+        console.warn('Could not save the sync password change for other windows')
+      }
       return await dispatch('replaceSyncServerToken', token) !== false
     })
     // Nothing uses the session the server opened for it then.

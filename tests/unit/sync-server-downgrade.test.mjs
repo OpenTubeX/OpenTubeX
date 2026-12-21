@@ -3004,7 +3004,7 @@ test('a sync saves its baselines after another window changed the password twice
   assert.ok(f.settings.syncServerLastSyncAt > 0)
 })
 
-test('password changes save which tokens they replaced, and keep the token when that fails', async () => {
+test('password changes save which tokens they replaced, and save the new token also when that fails', async () => {
   const digest = token => createHash('sha256').update(token).digest('hex')
   const f = fixture({}, {
     respond: url => new URL(url).pathname === '/health' ? { capabilities: {} } : undefined,
@@ -3018,8 +3018,9 @@ test('password changes save which tokens they replaced, and keep the token when 
 
   const dispatch = f.context.dispatch
   f.context.dispatch = (action, value, options) => action === 'updateSyncServerTokenRotation' ? false : dispatch(action, value, options)
-  assert.equal(await f.actions.replaceSyncServerPasswordToken(f.context, { serverUrl: 'https://sync.example', previousToken: 'third-token', token: 'fourth-token' }), false)
-  assert.equal(f.settings.syncServerToken, 'third-token')
+  // The server revoked the previous session.
+  assert.equal(await f.actions.replaceSyncServerPasswordToken(f.context, { serverUrl: 'https://sync.example', previousToken: 'third-token', token: 'fourth-token' }), true)
+  assert.equal(f.settings.syncServerToken, 'fourth-token')
 })
 
 test('a rejected earlier session does not sign out the one another window signed in with since', async () => {
