@@ -237,8 +237,8 @@ importers:
         specifier: ^8.0.4
         version: 8.0.4(patch_hash=553715b02413090d0d1cbc8d8039e31bb714f0400012f82362e21353299af217)(@capacitor/core@9.2.0)
       '@capawesome/capacitor-settings-launcher':
-        specifier: ^0.1.2
-        version: 0.1.2(@capacitor/core@9.2.0)
+        specifier: ^9.0.0
+        version: 9.0.0(@capacitor/core@9.2.0)
       '@capawesome/capacitor-volume':
         specifier: ^0.1.3
         version: 0.1.3(@capacitor/core@9.2.0)
@@ -708,10 +708,10 @@ packages:
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
-  '@capawesome/capacitor-settings-launcher@0.1.2':
-    resolution: {integrity: sha512-5Jv7p+N3l+QWbDF2BA4rvRTtQDMu9NaZaagdM9akh8M6fdgAa1EAXbbUkbxNAT3fCufjeReWafWSvZvpOvJ+Dg==}
+  '@capawesome/capacitor-settings-launcher@9.0.0':
+    resolution: {integrity: sha512-0n7N4RyPffJDLc+3qT0UKGP3ex8iTFYR4nZfyiOuPas3hS5Fs3YHgsIxirSmvQvvtEc5npYFlv4qAlfRVB07+A==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
   '@capawesome/capacitor-volume@0.1.3':
     resolution: {integrity: sha512-gS+NZkTp59kdte+c6vr1816mEwGdFrUAnq29ZVQrXoK8M7CMDg0i4r7Y5F2Bali0eWob3jQpWhzwEr6BDZTuYw==}
@@ -4868,7 +4868,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 9.2.0
 
-  '@capawesome/capacitor-settings-launcher@0.1.2(@capacitor/core@9.2.0)':
+  '@capawesome/capacitor-settings-launcher@9.0.0(@capacitor/core@9.2.0)':
     dependencies:
       '@capacitor/core': 9.2.0
 
