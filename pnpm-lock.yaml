@@ -192,8 +192,8 @@ importers:
         specifier: ^2.17.0
         version: 2.17.0
       '@capacitor-community/keep-awake':
-        specifier: ^8.0.1
-        version: 8.0.1(@capacitor/core@9.2.0)
+        specifier: ^9.0.0
+        version: 9.0.0(@capacitor/core@9.2.0)
       '@capacitor-community/screen-brightness':
         specifier: ^8.0.0
         version: 8.0.0(patch_hash=92c0cd00ac50c22d0829cec4df0b63151dcb5e718a194e4ae8f015d271570ea8)(@capacitor/core@9.2.0)
@@ -627,10 +627,10 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@capacitor-community/keep-awake@8.0.1':
-    resolution: {integrity: sha512-wTI5A6FWl5gWoMduzJ5euuJ1P73SO+rea0jV6vNdmz5TLbwIDhufelFe/GowNvU9gog6kDYbFhJ2pOp9ua1f3w==}
+  '@capacitor-community/keep-awake@9.0.0':
+    resolution: {integrity: sha512-LL9LOj0STC3/cAmiPS2i8/Hk5wxaGbcqTH92yI2y93VAi7aXsihjR9R3fOzIJqrlrmhBdNTowAS8lPPTEnmPqg==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
   '@capacitor-community/screen-brightness@8.0.0':
     resolution: {integrity: sha512-gR0GPofqSSzaFhOYcv89RfTOldDUH+7A77+iIpZXxBe5tW60H0BEvl5H6S3dtfbljCGgsddXoIBtJ3GXp+aUJA==}
@@ -4781,7 +4781,7 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@capacitor-community/keep-awake@8.0.1(@capacitor/core@9.2.0)':
+  '@capacitor-community/keep-awake@9.0.0(@capacitor/core@9.2.0)':
     dependencies:
       '@capacitor/core': 9.2.0
 
