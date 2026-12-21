@@ -64,12 +64,15 @@ export function createSyncScheduler({
   stopLive,
   afterIdle = callback => callback(),
 }) {
-  /** @type {Promise<unknown> | null} */
-  let activeSyncPromise = null
-  let activeSyncRemoteOnly = false
-  let activeSyncStartedOnItsOwn = false
-  // A pause cancelled the active sync, which then returns no result
-  let activeSyncInterrupted = false
+  /**
+   * @typedef {object} ActiveSync
+   * @property {Promise<unknown>} promise
+   * @property {boolean} remoteOnly
+   * @property {boolean} startedOnItsOwn
+   * @property {boolean} interrupted a pause cancelled it, so it returns no result
+   */
+  /** @type {ActiveSync | null} */
+  let activeSync = null
   /** @type {ReturnType<typeof setTimeout> | null} */
   let autoSyncTimer = null
   let autoSyncController = new AbortController()
@@ -101,6 +104,7 @@ export function createSyncScheduler({
   const startsOnItsOwn = options => options.automatic === true || options.background === true
   /** @param {SyncRequestOptions} options */
   const cannotSync = options => startsOnItsOwn(options) ? isPaused() : isOffline()
+  const accountOf = settings => `${settings.syncServerUrl}\n${settings.syncServerToken}`
 
   /**
    * @param {SyncRequestOptions & Record<string, unknown>} [options]
@@ -115,55 +119,69 @@ export function createSyncScheduler({
       return Promise.reject(new Error('Connect to a sync server first'))
     }
     if (cannotSync(options) || (options.automatic && autoSyncSignal.aborted)) return Promise.resolve(null)
-    // A remote-only check may skip all merges, so it cannot consume local work.
-    // A sync the user starts runs, while a paused one that started on its own skips.
-    if (activeSyncPromise && ((activeSyncRemoteOnly && !options.remoteOnly) ||
-        (activeSyncStartedOnItsOwn && !startsOnItsOwn(options) && (isPaused() || activeSyncInterrupted)))) {
+    const account = accountOf(getSettings())
+    /**
+     * Syncs once the running sync settled, for the account this request was for
+     * @param {ActiveSync} active
+     */
+    const syncAfter = active => {
       // The running check releases its hold before the queued sync takes one.
       const releaseHold = holdAndroidBackgroundWork()
-      return activeSyncPromise.catch(() => {}).then(() => {
+      return active.promise.catch(() => {}).then(() => {
         if (options.automatic && autoSyncSignal.aborted) return null
+        if (accountOf(getSettings()) !== account) return null
         return sync(options)
       }).finally(releaseHold)
     }
-    if (!activeSyncPromise) {
-      activeSyncRemoteOnly = options.remoteOnly === true
-      activeSyncStartedOnItsOwn = startsOnItsOwn(options)
-      let syncStarted = false
-      const releaseHold = holdAndroidBackgroundWork()
-      activeSyncPromise = withSyncLock(() => {
-        if (!getSettings().syncServerEnabled || cannotSync(options) ||
-            (options.automatic && autoSyncSignal.aborted)) return null
-        if (options.skipIfRecent &&
-            isRecentSync(getSettings().syncServerLastSyncAt)) {
-          return null
-        }
-        syncStarted = !options.remoteOnly
-        if (syncStarted) {
-          // A full sync includes every collection, consuming all pending edits.
-          clearEventSyncTimers()
-        }
-        return runSync(options)
-      }).finally(() => {
-        activeSyncPromise = null
-        activeSyncRemoteOnly = false
-        activeSyncStartedOnItsOwn = false
-        activeSyncInterrupted = false
-        if (!autoSyncSignal.aborted) requestAutoSync(syncStarted)
-        releaseHold()
-      })
+    const active = activeSync
+    if (active) {
+      // A remote-only check may skip all merges, so it cannot consume local work.
+      if (active.remoteOnly && !options.remoteOnly) return syncAfter(active)
+      if (active.startedOnItsOwn && !startsOnItsOwn(options)) {
+        // A sync the user starts runs, while a paused one that started on its
+        // own skips. One it joined runs again if a pause interrupts it.
+        if (isPaused() || active.interrupted) return syncAfter(active)
+        return active.promise.then(
+          result => active.interrupted ? syncAfter(active) : result,
+          error => active.interrupted ? syncAfter(active) : Promise.reject(error)
+        )
+      }
+      return active.promise
     }
-    return activeSyncPromise
+    let syncStarted = false
+    const releaseHold = holdAndroidBackgroundWork()
+    /** @type {ActiveSync} */
+    const started = { promise: Promise.resolve(null), remoteOnly: options.remoteOnly === true, startedOnItsOwn: startsOnItsOwn(options), interrupted: false }
+    started.promise = withSyncLock(() => {
+      if (!getSettings().syncServerEnabled || cannotSync(options) ||
+          (options.automatic && autoSyncSignal.aborted)) return null
+      if (options.skipIfRecent &&
+          isRecentSync(getSettings().syncServerLastSyncAt)) {
+        return null
+      }
+      syncStarted = !options.remoteOnly
+      if (syncStarted) {
+        // A full sync includes every collection, consuming all pending edits.
+        clearEventSyncTimers()
+      }
+      return runSync(options)
+    }).finally(() => {
+      if (activeSync === started) activeSync = null
+      if (!autoSyncSignal.aborted) requestAutoSync(syncStarted)
+      releaseHold()
+    })
+    activeSync = started
+    return started.promise
   }
 
   /** Records that a pause cancelled the running sync, if it started on its own. */
   function interrupt() {
-    if (activeSyncPromise && activeSyncStartedOnItsOwn) activeSyncInterrupted = true
+    if (activeSync?.startedOnItsOwn) activeSync.interrupted = true
   }
 
   /** Waits for a running sync. Resolves to whether there was one. */
   async function waitForActiveSync() {
-    const pending = activeSyncPromise
+    const pending = activeSync?.promise
     if (!pending) return false
     await pending.catch(() => {})
     return true
@@ -246,7 +264,7 @@ export function createSyncScheduler({
       run: async () => {
         // Edits made during a sync retain their own deadline. Once due, wait for
         // that sync to finish rather than starting a second debounce period.
-        for (let syncing = activeSyncPromise; syncing; syncing = activeSyncPromise) {
+        for (let syncing = activeSync?.promise; syncing; syncing = activeSync?.promise) {
           await syncing.catch(() => {})
         }
         if (eventSyncTimers.get(reason) !== pending) return
