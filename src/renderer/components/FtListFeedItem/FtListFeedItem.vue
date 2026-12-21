@@ -65,7 +65,10 @@
           :icon="['fas', 'bars']"
         />
       </div>
-      <div class="videoThumbnail">
+      <div
+        class="videoThumbnail"
+        :class="{ downloadedContent: downloaded }"
+      >
         <RouterLink
           class="thumbnailLink"
           tabindex="-1"
@@ -123,10 +126,17 @@
           {{ thumbnailIndex + 1 }}
         </div>
         <div
-          v-if="data.isLive || isUpcoming || durationText"
+          v-if="data.isLive || isUpcoming || durationText || downloaded"
           class="videoDuration"
           :class="{ live: data.isLive, upcoming: isUpcoming }"
         >
+          <!-- Like on YouTube videos, downloaded episodes show that they play from the device -->
+          <FtIcon
+            v-if="downloaded"
+            :icon="['fas', 'circle-down']"
+            role="img"
+            :aria-label="t('Downloads.Downloaded')"
+          />
           {{ data.isLive ? t('Video.Live') : isUpcoming ? t('Video.Upcoming') : durationText }}
         </div>
         <div
@@ -911,6 +921,9 @@ const showDownloadPrompt = ref(false)
 const DownloadRemovePrompt = defineAsyncComponent(() => import('../DownloadRemovePrompt/DownloadRemovePrompt.vue'))
 const pendingSwipeRemoval = ref(null)
 const canDownload = computed(() => supportsYtDlp && store.getters.getEnableDownloads)
+// One index of all downloads serves every card, see getLocalEpisodeDownloadIds
+const downloaded = computed(() => canDownload.value && historyId.value !== null &&
+  store.getters.getLocalEpisodeDownloadIds.has(historyId.value))
 watch(canDownload, (enabled) => {
   if (!enabled) showDownloadPrompt.value = false
 })

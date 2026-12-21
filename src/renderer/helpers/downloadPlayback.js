@@ -79,9 +79,31 @@ export function findExternalMediaDownload(downloads, url, { downloadId, filePath
     if (file) return { download: downloads[routeId], file }
   }
   const episode = Object.values(downloads)
-    .filter(download => isRssEpisodeDownload(download) && !isSectionDownload(download) && playableFile(download))
+    .filter(download => playsWholeEpisode(download) && playableFile(download))
     .sort((a, b) => b.id - a.id)[0]
   return episode ? { download: episode, file: playableFile(episode) } : null
+}
+
+/** Whether the download can stand in for its whole RSS episode when the episode opens without a chosen download. */
+function playsWholeEpisode(download) {
+  return isRssEpisodeDownload(download) && !isSectionDownload(download)
+}
+
+/**
+ * Maps the history ID of each RSS episode to the download its media page
+ * plays when the episode opens without a chosen one, as in
+ * findExternalMediaDownload, so cards can mark downloaded episodes.
+ * @returns {Map<string, number>}
+ */
+export function localEpisodeDownloadIds(downloads) {
+  const newest = new Map()
+  for (const download of Object.values(downloads)) {
+    if (download.status !== 'completed' || !['video', 'audio'].includes(download.mode) || !playsWholeEpisode(download) ||
+      !download.files?.some(file => playsDownloadFile(download, file))) continue
+    const historyId = getExternalMediaHistoryId(download.retryPayload.externalUrl)
+    if (historyId !== null && !(newest.get(historyId) > download.id)) newest.set(historyId, download.id)
+  }
+  return newest
 }
 
 export async function refreshDownloadRecords(api, store) {

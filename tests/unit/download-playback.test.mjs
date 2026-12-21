@@ -8,6 +8,7 @@ import {
   isDownloadPlaybackSupported,
   isExternalMediaDownload,
   isRssEpisodeDownload,
+  localEpisodeDownloadIds,
   localPlaybackDownloadIds,
   playDownloadedFile,
   refreshDownloadRecords
@@ -130,6 +131,9 @@ test('finds the download that plays external media offline', () => {
   assert.equal(findExternalMediaDownload(downloads, episodeUrl, { downloadId: '3' })?.download.id, 2)
   assert.equal(findExternalMediaDownload({ 3: downloads[3], 4: downloads[4], 5: downloads[5] }, episodeUrl), null)
   assert.equal(findExternalMediaDownload(downloads, 'file:///downloads/1.mp3'), null)
+  // Cards mark the episode with the download its media page plays
+  assert.deepEqual([...localEpisodeDownloadIds(downloads)], [[episodeUrl, 2]])
+  assert.equal(localEpisodeDownloadIds({ 3: downloads[3], 4: downloads[4], 5: downloads[5], 6: downloads[6], 7: downloads[7] }).size, 0)
 })
 
 test('refreshes selected file availability and preserves its current playlist route', async () => {
