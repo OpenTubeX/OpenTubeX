@@ -2155,7 +2155,7 @@ import { getRememberedPlayerVolume, setRememberedPlayerVolume } from '../../help
 import { createPauseWhenMutedController } from '../../helpers/player/pauseWhenMuted'
 import { getDeviceMediaVolume, watchDeviceMediaVolumeMuted } from '../../helpers/androidMediaSession'
 import { getSavedChannelPreference, removeChannelPreference } from '../../helpers/channel-preferences'
-import { findLegacyFormatForQuality } from '../../helpers/player/legacyFormats'
+import { findLegacyFormatForQuality, getLegacyFormatResolution } from '../../helpers/player/legacyFormats'
 import { waitForYtDlpFormatAvailability } from '../../helpers/player/ytDlpFormatAvailability'
 import { getDashQualityFromDimensions } from '../../helpers/player/videoQuality'
 import { DEFAULT_VIDEO_ZOOM } from '../../helpers/player/videoZoom'
@@ -4104,8 +4104,13 @@ watch([networkMetered, networkRoaming, networkQualityLimit], ([metered, roaming]
 
   player.configure('abr.restrictions.maxPixels', getAutoQualityMaxPixels(networkQualityLimit.value))
 
-  if (props.format === 'legacy' && hasLoaded.value) {
-    switchLegacyFormatForNetwork()
+  if (props.format === 'legacy') {
+    if (hasLoaded.value) {
+      switchLegacyFormatForNetwork()
+    } else {
+      // The source that is loading may be above the new limit
+      legacyNetworkLimitPending = true
+    }
     return
   }
 
@@ -4130,30 +4135,47 @@ watch([networkMetered, networkRoaming, networkQualityLimit], ([metered, roaming]
   )
 })
 
+/** Whether the network quality limit changed while a legacy source loaded */
+let legacyNetworkLimitPending = false
+
 /**
  * Progressive sources don't adapt, so switch loaded legacy playback to the format of the preferred
  * quality like the quality menu does, keeping its position, rate, paused state and captions.
  */
 function switchLegacyFormatForNetwork() {
+  legacyNetworkLimitPending = false
   if (props.legacyFormats.length === 0 || activeLegacyFormat.value === null) return
 
   const format = findLegacyFormatForQuality(props.legacyFormats, preferredVideoQuality.value)
-  if (format === activeLegacyFormat.value) return
-
-  const activeCaptionIndex = player.getTextTracks().findIndex(caption => caption.active)
-  if (activeCaptionIndex >= 0) {
-    // The browser doesn't remove displayed captions when the source changes
-    player.selectTextTrack(null, false)
-  }
+  // Another format of the same quality, which the viewer may have picked, meets the limit too
+  const readResolution = getLegacyFormatResolution(props.legacyFormats)
+  if (readResolution(format) === readResolution(activeLegacyFormat.value)) return
 
   events.dispatchEvent(new CustomEvent('setLegacyFormat', {
     detail: {
       format,
       playbackPosition: video.value.currentTime,
-      restoreCaptionIndex: activeCaptionIndex >= 0 ? activeCaptionIndex : null,
       keepsPlaybackState: true
     }
   }))
+}
+
+/**
+ * Hides the active caption before a legacy source reload, as the browser keeps showing it,
+ * and remembers it, including a translation that the reload removes, for once the new source loaded.
+ */
+function holdActiveCaptionForLegacyReload() {
+  const textTracks = player.getTextTracks()
+  const activeCaptionIndex = textTracks.findIndex(caption => caption.active)
+  if (activeCaptionIndex < 0) return
+
+  const activeCaption = captionSources.get(player)?.get(textTracks[activeCaptionIndex].id)
+  restoreCaptionTranslation = activeCaption && !props.captions.some(caption => caption.id === activeCaption.id) &&
+    props.captionTranslations.some(caption => caption.id === activeCaption.id)
+    ? activeCaption
+    : null
+  restoreCaptionIndex = activeCaptionIndex
+  player.selectTextTrack(null, false)
 }
 
 /** Whether the tab of media that played silently showed while a source switch loaded */
@@ -11217,7 +11239,6 @@ function registerLegacyQualitySelection() {
       format,
       playbackPosition,
       playbackRate = getPlaybackRateToRestore(),
-      restoreCaptionIndex: restoreCaptionIndex_ = null,
       userSelected = false,
       // A selection during playback keeps it playing or paused, unlike the one a format switch makes
       keepsPlaybackState = userSelected
@@ -11239,8 +11260,9 @@ function registerLegacyQualitySelection() {
 
     queuePlaybackRateRestore(playbackRate)
 
-    if (restoreCaptionIndex_ !== null) {
-      restoreCaptionIndex = restoreCaptionIndex_
+    // A format switch already hid the captions
+    if (keepsPlaybackState) {
+      holdActiveCaptionForLegacyReload()
     }
 
     activeLegacyFormat.value = event.detail.format
@@ -11288,7 +11310,7 @@ function registerLegacyQualitySelection() {
       }
     }
 
-    if (currentSelectionGeneration !== selectionGeneration || selectionPlaybackState === null) {
+    if (currentSelectionGeneration !== selectionGeneration) {
       return
     }
     if (currentFormatSwitchGeneration !== formatSwitchGeneration) {
@@ -11296,18 +11318,25 @@ function registerLegacyQualitySelection() {
       return
     }
 
-    const { wasPaused, autoplay } = releaseSelectionPlaybackState()
+    if (selectionPlaybackState !== null) {
+      const { wasPaused, autoplay } = releaseSelectionPlaybackState()
 
-    if (loaded) {
-      // Pausing also keeps the restored autoplay attribute from starting the new source.
-      if (wasPaused) {
-        mediaElement.pause()
-      } else {
-        mediaElement.play().catch(() => {})
+      if (loaded) {
+        // Pausing also keeps the restored autoplay attribute from starting the new source.
+        if (wasPaused) {
+          mediaElement.pause()
+        } else {
+          mediaElement.play().catch(() => {})
+        }
       }
+
+      mediaElement.autoplay = autoplay
     }
 
-    mediaElement.autoplay = autoplay
+    // A format switch applies a limit that changed meanwhile once it restored the playback state
+    if (loaded && legacyNetworkLimitPending && pendingFormatSwitchState === null) {
+      switchLegacyFormatForNetwork()
+    }
   }
 }
 
@@ -14486,6 +14515,11 @@ watch(
     } else {
       playMedia(video_)
     }
+
+    if (legacyNetworkLimitPending && newFormat === 'legacy') {
+      switchLegacyFormatForNetwork()
+    }
+    legacyNetworkLimitPending = false
   }
 )
 
