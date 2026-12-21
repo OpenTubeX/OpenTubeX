@@ -283,6 +283,7 @@ Settings:
       Everforest Dark Hard: Everforest erős sötét
       Everforest Dark Low: Everforest gyenge sötét
       Catppuccin Latte: Catppuccin Latte
+      Valyrian: Valyrian
     Main Color Theme:
       Main Color Theme: 'Fő színtéma'
       Red: 'Vörös'
@@ -373,7 +374,6 @@ Settings:
     Secondary Color Theme: 'Másodlagos színtéma'
         #* Main Color Theme
     UI Scale: Felhasználói felület méretezése
-    Expand Side Bar by Default: Alapértelmezés szerinti oldalsáv megjelenítése
     Disable Smooth Scrolling: Finom görgetés letiltása
     Hide Side Bar Labels: Gombfeliratok elrejtése az oldalsávról
     Hide OpenTubeX Header Logo: OpenTubeX logó elrejtése a fejlécből

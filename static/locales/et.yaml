@@ -290,6 +290,7 @@ Settings:
       Everforest Light Medium: Keskmine ja hele alatine mets (Everforest Light Medium)
       Everforest Dark Medium: Keskmine ja tume alatine mets (Everforest Dark Medium)
       Catppuccin Latte: Catppuccin Latte
+      Valyrian: Valüüria
     Main Color Theme:
       Main Color Theme: 'Põhiline värviteema'
       Red: 'Punane'
@@ -381,7 +382,6 @@ Settings:
         #* Main Color Theme
     UI Scale: Kasutajaliidese suurus
     Disable Smooth Scrolling: Ära kasuta sujuvat kerimist
-    Expand Side Bar by Default: Vaikimisi näita külgriba laiana
     Hide Side Bar Labels: Peida külgriba sildid
     Hide OpenTubeX Header Logo: Peida OpenTubeX'i päise logo
   Player Settings:

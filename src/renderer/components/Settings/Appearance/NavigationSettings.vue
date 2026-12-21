@@ -17,18 +17,6 @@
         :icon="['fas', 'sliders']"
         :tab-ids="['quickSettings']"
       />
-      <FtSettingsRow
-        :title="$t('Settings.Theme Settings.Expand Side Bar by Default')"
-        :icon="['fas', 'bars']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Theme Settings.Expand Side Bar by Default')"
-          hide-label
-          :default-value="expandSideBar"
-          setting-key="expandSideBar"
-          @change="handleExpandSideBar"
-        />
-      </FtSettingsRow>
       <FtSettingSwitchRow
         setting="hideLabelsSideBar"
         :title="$t('Settings.Theme Settings.Hide Side Bar Labels')"
@@ -90,7 +78,6 @@ import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
-import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import InterfaceCustomizer from './InterfaceCustomizer/InterfaceCustomizer.vue'
 
 import store from '../../../store/index'
@@ -100,20 +87,6 @@ const { t } = useI18n()
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 /** @type {boolean} */
 const usingElectron = process.env.IS_ELECTRON
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const expandSideBar = computed(() => store.getters.getExpandSideBar)
-
-/**
- * @param {boolean} value
- */
-function handleExpandSideBar(value) {
-  if (store.getters.getIsSideNavOpen !== value) {
-    store.commit('toggleSideNav')
-  }
-
-  store.dispatch('updateExpandSideBar', value)
-}
 
 const visibleSearchSuggestions = computed(() => store.getters.getVisibleSearchSuggestions)
 </script>

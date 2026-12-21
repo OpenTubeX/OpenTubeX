@@ -1082,6 +1082,7 @@ Settings:
       Everforest Light Hard: Everforest-Hell (harter Kontrast)
       Everforest Light Medium: Everforest-Hell (normaler Kontrast)
       Everforest Light Low: Everforest-Hell (geringer Kontrast)
+      Valyrian: Valyrisch
       Catppuccin Latte: Catppuccin-Latte
       Custom: Benutzerdefiniert
     Main Color Theme:
@@ -1192,7 +1193,6 @@ Settings:
     Thumbnail Size: Vorschaubildgröße
     Playlist Thumbnail Size: Wiedergabelisten-Vorschaubildgröße
     Disable Smooth Scrolling: Gleichmäßiges Scrollen deaktivieren
-    Expand Side Bar by Default: Seitenleiste standardmäßig erweitern
     Hide Side Bar Labels: Seitenleisten-Beschriftungen ausblenden
     UI Density:
       UI Density: "Abstände"

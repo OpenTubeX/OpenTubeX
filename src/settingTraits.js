@@ -185,6 +185,9 @@ export const SETTING_TRAITS = Object.freeze({
   // active, and its zoom commands change the shared scale.
   hideStartupSplash: { sharedOnly: true },
   uiScale: { sharedOnly: true, deviceLocal: true },
+  // The side bar button saves whether the side bar is expanded, so it
+  // follows the window's last state.
+  expandSideBar: { sharedOnly: true, deviceLocal: true },
   // The main process applies these to every window, or reads them for its
   // own menus, tabs and downloads.
   contextMenuSearchEngines: { sharedOnly: true },

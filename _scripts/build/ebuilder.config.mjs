@@ -9,7 +9,7 @@ import { prepareWindowsInstallerTranslations } from '../windows/installerTransla
 // Release builds write the deb and rpm changelogs here with storeReleaseNotes.mjs.
 const packageChangelogs = process.env.PACKAGE_CHANGELOG_DIR
 
-/** @type {import('electron-builder').Configuration} */
+/** @satisfies {import('electron-builder').Configuration} */
 export default {
   appId: `io.opentubex.${packageDetails.name}`,
   copyright: 'Copyleft © 2020-2026',

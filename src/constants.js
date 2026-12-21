@@ -876,6 +876,7 @@ const BUILTIN_BASE_THEMES = [
   { value: 'gruvboxLight', translationKey: 'Gruvbox Light', classification: 'light', background: '#fbf1c7' },
   { value: 'solarizedDark', translationKey: 'Solarized Dark', classification: 'dark', background: '#002B36' },
   { value: 'solarizedLight', translationKey: 'Solarized Light', classification: 'light', background: '#fdf6e3' },
+  { value: 'valyrian', translationKey: 'Valyrian', classification: 'dark', background: '#0e1b28' },
   { value: 'tokyoNightNight', translationKey: 'Tokyo Night Night', classification: 'dark', background: '#1a1b26', fixedPalette: true },
   { value: 'tokyoNightStorm', translationKey: 'Tokyo Night Storm', classification: 'dark', background: '#24283b', fixedPalette: true },
   { value: 'tokyoNightMoon', translationKey: 'Tokyo Night Moon', classification: 'dark', background: '#222436', fixedPalette: true },

@@ -4598,7 +4598,7 @@ export default defineComponent({
         let parsedDescription = null
         if (localizedDescription?.runs) {
           try {
-            parsedDescription = parseLocalTextRuns(localizedDescription.runs)
+            parsedDescription = parseLocalTextRuns(localizedDescription.runs, undefined, { looseChannelNameDetection: true })
           } catch (error) {
             console.error('Failed to extract the localised description, falling back to the standard one.', error, JSON.stringify(localizedDescription.runs))
           }
@@ -4636,7 +4636,7 @@ export default defineComponent({
                 !isOriginalLocalText(description.runs, result.basic_info.short_description)) {
               return
             }
-            this.videoDescription = parseLocalTextRuns(description.runs)
+            this.videoDescription = parseLocalTextRuns(description.runs, undefined, { looseChannelNameDetection: true })
             if (this.videoMetadataTexts) {
               this.videoMetadataTexts = { ...this.videoMetadataTexts, descriptionHtml: this.videoDescription }
             }

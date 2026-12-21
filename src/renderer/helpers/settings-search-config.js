@@ -124,7 +124,6 @@ const THEME_GALLERY_KEYS = new Set([
 // Layout tab of Appearance.
 const THEME_TAB_KEYS = new Set(['Theme Settings', 'Theme and Colors', 'Icon Pack', 'Font', 'Font Size'])
 const NAVIGATION_TAB_THEME_KEYS = new Set([
-  'Expand Side Bar by Default',
   'Hide Side Bar Labels',
   'Hide Side Bar on Watch Pages',
   'Hide OpenTubeX Header Logo',

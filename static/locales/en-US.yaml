@@ -1433,7 +1433,6 @@ Settings:
     Always Show Mobile Search Bar: "Always show mobile search bar"
     Theme Settings: Theme
     Theme and Colors: Theme and colors
-    Expand Side Bar by Default: "Expand side bar by default"
     Move Downloads to App Header: "Move downloads to app header"
     Move Settings to App Header: "Move settings to app header"
     Hide Side Bar on Watch Pages: "Hide side bar on watch pages"
@@ -1554,6 +1553,7 @@ Settings:
       Everforest Light Hard: Everforest Light Hard
       Everforest Light Medium: Everforest Light Medium
       Everforest Light Low: Everforest Light Low
+      Valyrian: Valyrian
     Light Theme: Light theme
     Dark Theme: Dark theme
     Custom Theme:

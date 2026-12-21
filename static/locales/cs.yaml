@@ -259,7 +259,6 @@ Settings:
   Theme Settings:
     Theme Settings: 'Motiv'
     Match Top Bar with Main Color: 'Přizpůsobit horní lištu hlavní barvě'
-    Expand Side Bar by Default: 'Ve výchozím stavu rozbalený postranní panel'
     Disable Smooth Scrolling: 'Zakázat plynulé posouvání'
     UI Scale: 'Měřítko rozhraní'
     Base Theme:
@@ -285,6 +284,7 @@ Settings:
       Everforest Light Low: Everforest Light Low
       Everforest Dark Medium: Everforest Dark Medium
       Catppuccin Latte: Catppuccin Latte
+      Valyrian: Valyrian
     Main Color Theme:
       Main Color Theme: 'Hlavní barva motivu'
       Red: 'Červená'
