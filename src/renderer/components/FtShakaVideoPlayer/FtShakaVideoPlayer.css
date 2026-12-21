@@ -229,6 +229,14 @@
   outline-offset: -3px;
 }
 
+/* Without its controls, fullscreen video also drops the app's fallback ring,
+   whose inset line Shaka's focus style leaves around the whole screen. */
+/* stylelint-disable-next-line a11y/no-outline-none */
+:global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container:focus-visible:is(:fullscreen, .fullWindow):not(:has(> .shaka-controls-container[shown]))) {
+  outline: none;
+  box-shadow: none;
+}
+
 .ftVideoPlayer.presentationModeChanging > .paidPromotionOverlay {
   transition: opacity 150ms ease;
 }

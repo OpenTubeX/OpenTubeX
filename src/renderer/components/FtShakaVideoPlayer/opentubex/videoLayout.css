@@ -351,6 +351,13 @@
   }
 }
 
+/* Amazon's WebView (Fire TV) shows video with rounded corners black, so the
+   inline and mini players stay square there. */
+:root.appAmazonWebView .ftVideoPlayer {
+  --inline-player-radius: 0;
+  --scroll-mini-player-radius: 0;
+}
+
 /*
   Amazon's WebView (Fire TV) shows video on a hardware layer at the video
   element's top-left corner, leaving out object-fit's letterbox offset, so
