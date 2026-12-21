@@ -1,5 +1,8 @@
 import { isYouTubeSubtitleUrl } from '../../../youtubeSubtitle.js'
 
+// Downloads translate captions the same way in yt-dlp, see
+// src/ytDlpPlugins/opentubex_caption_translation.py; keep the two in sync.
+
 // A batch whose lines can't be mapped back is spread over its cues by length,
 // so its size bounds how far the text can drift from the speech.
 const MAX_BATCH_CHARACTERS = 1000

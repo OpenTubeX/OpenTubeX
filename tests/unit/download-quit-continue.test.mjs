@@ -102,6 +102,7 @@ const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js
   [sourceUrl('src/main/trashPlatform.js')]: { shouldUseGioTrash: () => false },
   [sourceUrl('src/main/ytDlpCookieFile.js')]: { checkOutYtDlpCookies: args => ({ args, release: () => {} }) },
   [sourceUrl('src/main/ytDlpBinaries.js')]: {
+    prependCaptionTranslationArguments: async () => {},
     prependJsRuntimeArgument: async () => {},
     pushProxyArgument: async () => {},
     resolveExecutable: async sourceKey => ({ source: 'system', executable: sourceKey === 'ytDlpSource' ? 'yt-dlp' : 'ffmpeg' }),

@@ -6,6 +6,7 @@ mkdir -p "$packages"
 rsync -a --delete --exclude '__pycache__/' --exclude '*.pyc' "$PROJECT_DIR/python-packages/" "$packages/"
 cp "$PROJECT_DIR/App/opentubex_ios_ytdlp.py" "$packages/"
 cp "$PROJECT_DIR/App/opentubex_ios_ffmpeg.py" "$packages/"
+cp "$PROJECT_DIR/../../src/ytDlpPlugins/opentubex_caption_translation.py" "$packages/"
 
 # The unsigned IPA and simulator still need loadable extension frameworks.
 if [[ -z "${EXPANDED_CODE_SIGN_IDENTITY:-}" ]]; then

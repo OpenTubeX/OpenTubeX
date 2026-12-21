@@ -34,6 +34,7 @@ import {
 import {
   downloadManagedFfmpeg,
   downloadManagedYtDlp,
+  prependCaptionTranslationArguments,
   prependJsRuntimeArgument,
   pushProxyArgument,
   resolveExecutable,
@@ -1167,6 +1168,7 @@ async function startYtDlpDownload(
 
   try {
     await prependJsRuntimeArgument(executable, args)
+    await prependCaptionTranslationArguments(executable, args)
     const bandwidthLimit = normalizeDownloadBandwidth(
       await readSetting('ytDlpDownloadBandwidthLimit')
     )

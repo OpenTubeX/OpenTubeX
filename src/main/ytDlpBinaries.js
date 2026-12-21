@@ -1,4 +1,4 @@
-import { jsRuntimeArguments } from '../ytDlpArguments'
+import { captionTranslationArguments, jsRuntimeArguments } from '../ytDlpArguments'
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { chmod, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
@@ -188,6 +188,25 @@ export async function pushProxyArgument(args) {
 export async function prependJsRuntimeArgument(executable, args) {
   // Leading, so a custom --no-js-runtimes later in the command still disables it.
   args.unshift(...jsRuntimeArguments(await getYtDlpVersion(executable), process.execPath))
+}
+
+// yt-dlp runs outside the app archive, so the build unpacks the plugin from it.
+const ytDlpPluginDirectory = join(__dirname, process.env.NODE_ENV === 'development' ? '../../dist/ytDlpPlugins' : 'ytDlpPlugins')
+  .replace(/\.asar([\\/])/, '.asar.unpacked$1')
+/** @type {boolean | undefined} */
+let ytDlpPluginInstalled
+
+/**
+ * @param {string} executable
+ * @param {string[]} args
+ */
+export async function prependCaptionTranslationArguments(executable, args) {
+  // yt-dlp stops when the post-processor is missing, as in builds that leave the plugin out
+  ytDlpPluginInstalled ??= existsSync(
+    join(ytDlpPluginDirectory, 'opentubex/yt_dlp_plugins/postprocessor/opentubex_caption_translation.py'))
+  if (!ytDlpPluginInstalled) return
+  // Leading, so a custom argument missing its value cannot take one of these as its value.
+  args.unshift(...captionTranslationArguments(await getYtDlpVersion(executable), ytDlpPluginDirectory, args))
 }
 
 /** Makes `--js-runtimes node:<execPath>` start Electron as plain Node.js. */

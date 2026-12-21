@@ -134,6 +134,26 @@ export function jsRuntimeArguments(version, nodePath) {
   const date = /^\d{4}\.\d{2}\.\d{2}/.exec(version ?? '')?.[0]
   return date !== undefined && date >= '2025.11.12' ? ['--js-runtimes', `node:${nodePath}`] : []
 }
+/**
+ * Loads OpenTubeX's yt-dlp plugin that translates YouTube's machine-translated subtitles
+ * itself (see src/ytDlpPlugins), from a release that supports `--plugin-dirs`. yt-dlp
+ * stops when a `--use-postprocessor` plugin fails to load, so only downloads that write
+ * subtitles load it, and none whose custom arguments turn plugin folders off.
+ * @param {string | null} version
+ * @param {string} pluginDirectory
+ * @param {string[]} args
+ * @returns {string[]}
+ */
+export function captionTranslationArguments(version, pluginDirectory, args) {
+  const date = /^\d{4}\.\d{2}\.\d{2}/.exec(version ?? '')?.[0]
+  const writesSubtitles = args.some(arg => matchesOption(arg, [
+    '--write-subs', '--write-srt', '--write-auto-subs', '--write-automatic-subs', '--all-subs', '--embed-subs'
+  ], ''))
+  const loadsPlugins = !args.some(arg => matchesOption(arg, ['--no-plugin-dirs'], ''))
+  return writesSubtitles && loadsPlugins && date !== undefined && date >= '2025.02.19'
+    ? ['--plugin-dirs', pluginDirectory, '--use-postprocessor', 'OpenTubeXCaptionTranslation:when=video']
+    : []
+}
 const SPONSORBLOCK_CATEGORIES = ['sponsor', 'intro', 'outro', 'selfpromo', 'interaction', 'music_offtopic', 'preview', 'filler']
 // Keeps local-playlist URLs comfortably below Windows' process command-line limit.
 export const MAX_LOCAL_PLAYLIST_VIDEOS = 500
