@@ -4,7 +4,7 @@ project(':capacitor-android').projectDir = new File('../node_modules/.pnpm/@capa
 
 
 include ':capacitor-community-keep-awake'
-project(':capacitor-community-keep-awake').projectDir = new File('../node_modules/.pnpm/@capacitor-community+keep-awake@8.0.1_@capacitor+core@9.2.0/node_modules/@capacitor-community/keep-awake/android')
+project(':capacitor-community-keep-awake').projectDir = new File('../node_modules/.pnpm/@capacitor-community+keep-awake@9.0.0_@capacitor+core@9.2.0/node_modules/@capacitor-community/keep-awake/android')
 
 include ':capacitor-community-screen-brightness'
 project(':capacitor-community-screen-brightness').projectDir = new File('../node_modules/.pnpm/@capacitor-community+screen-brightness@8.0.0_patch_hash=92c0cd00ac50c22d0829cec4df0b631_042a78c6beba6cbc19480874d1c34510/node_modules/@capacitor-community/screen-brightness/android')
@@ -40,7 +40,7 @@ include ':capawesome-capacitor-screen-orientation'
 project(':capawesome-capacitor-screen-orientation').projectDir = new File('../node_modules/.pnpm/@capawesome+capacitor-screen-orientation@8.0.4_patch_hash=553715b02413090d0d1cbc8d8039e_e1d4f1d0634ddaf546071afec0678c4a/node_modules/@capawesome/capacitor-screen-orientation/android')
 
 include ':capawesome-capacitor-settings-launcher'
-project(':capawesome-capacitor-settings-launcher').projectDir = new File('../node_modules/.pnpm/@capawesome+capacitor-settings-launcher@0.1.2_@capacitor+core@9.2.0/node_modules/@capawesome/capacitor-settings-launcher/android')
+project(':capawesome-capacitor-settings-launcher').projectDir = new File('../node_modules/.pnpm/@capawesome+capacitor-settings-launcher@9.0.0_@capacitor+core@9.2.0/node_modules/@capawesome/capacitor-settings-launcher/android')
 
 include ':capawesome-capacitor-volume'
-project(':capawesome-capacitor-volume').projectDir = new File('../node_modules/.pnpm/@capawesome+capacitor-volume@0.1.3_@capacitor+core@9.2.0/node_modules/@capawesome/capacitor-volume/android')
+project(':capawesome-capacitor-volume').projectDir = new File('../node_modules/.pnpm/@capawesome+capacitor-volume@0.2.0_@capacitor+core@9.2.0/node_modules/@capawesome/capacitor-volume/android')
