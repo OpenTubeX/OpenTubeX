@@ -824,8 +824,15 @@ function preparePrefetchCandidates(adaptiveFormats, prefs) {
     } else {
       const maxPixels = getAutoQualityMaxPixels(prefs.networkQualityLimit)
       if (Number.isFinite(maxPixels)) {
-        const capped = videoPool.filter(f => ((Number(f.width) || 0) * (Number(f.height) || 0)) <= maxPixels)
-        if (capped.length > 0) videoPool = capped
+        const pixelsOf = (/** @type {any} */ f) => (Number(f.width) || 0) * (Number(f.height) || 0)
+        const capped = videoPool.filter(f => pixelsOf(f) <= maxPixels)
+        if (capped.length > 0) {
+          videoPool = capped
+        } else {
+          // Like Shaka, which plays the lowest bandwidth when no variant meets the ABR restrictions
+          const lowestPixels = Math.min(...videoPool.map(pixelsOf))
+          videoPool = videoPool.filter(f => pixelsOf(f) === lowestPixels)
+        }
       }
     }
   }

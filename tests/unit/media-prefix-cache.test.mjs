@@ -136,6 +136,37 @@ test('selectPrefetchFormats skips DRC audio in URL xtags and prefers Opus + targ
   assert.equal(picked.video?.itag, 248)
 })
 
+test('selectPrefetchFormats prefetches the lowest auto quality when none meets the network quality limit, like the player', async () => {
+  const video = (itag, width, height, bitrate) => ({
+    itag,
+    url: `https://rr1---sn-a.googlevideo.com/videoplayback?id=v1&itag=${itag}&lmt=1`,
+    mimeType: 'video/webm; codecs="vp9"',
+    bitrate,
+    width,
+    height,
+    fps: 30,
+  })
+  const formats = [
+    {
+      itag: 251,
+      url: 'https://rr1---sn-a.googlevideo.com/videoplayback?id=v1&itag=251&lmt=1',
+      mimeType: 'audio/webm; codecs="opus"',
+      bitrate: 128_000,
+    },
+    // Both fit the default bandwidth estimate, so only the limit keeps the higher one out
+    video(248, 1920, 1080, 500_000),
+    video(247, 1280, 720, 300_000),
+  ]
+
+  const picked = await selectPrefetchFormats(formats, {
+    defaultQuality: 'auto',
+    defaultVideoFormat: 'dash',
+    preferredVideoCodec: 'auto',
+    networkQualityLimit: '144',
+  })
+  assert.equal(picked.video?.itag, 247)
+})
+
 test('createCachedMediaTransport fulfills init/index progressively while Segment 0 is still streaming and sets fromCache', async () => {
   clearMediaPrefixCache()
   const baseUrl = 'https://rr1---sn-a.googlevideo.com/videoplayback?id=stream1&itag=248&lmt=100&clen=400000'
