@@ -1823,7 +1823,8 @@ const actions = {
       }
       return
     }
-    const client = trackSyncClient(new SyncServerClient(settings.syncServerUrl, settings.syncServerToken), { background: true })
+    // An IP block recovery run cancels only refreshes that start on their own.
+    const client = trackSyncClient(new SyncServerClient(settings.syncServerUrl, settings.syncServerToken), { background })
     const stillCurrent = () => rootState.settings.syncServerEnabled &&
       rootState.settings.syncServerUrl === settings.syncServerUrl &&
       rootState.settings.syncServerUsername === settings.syncServerUsername &&
