@@ -1645,6 +1645,8 @@ export async function goTo(page, route) {
   // the link instead of clicking its hidden More button.
   if (await visibleLink().count() === 0 && await moreButton.isVisible()) {
     await moreButton.click()
+    // More opens a bottom sheet, whose links move while it slides in.
+    await waitForBottomSheet(page)
   }
   await visibleLink().click()
   await expect(page).toHaveURL(new RegExp(`#/${route}`))
