@@ -50,6 +50,16 @@ export function isTheatreLayoutAvailable(store) {
 }
 
 /**
+ * Whether the player covers the layout in fullscreen or full window. On
+ * Android, the layout itself is the fullscreen element.
+ * @param {HTMLElement} layout
+ */
+function coversLayout(layout) {
+  const fullscreen = document.fullscreenElement
+  return (fullscreen != null && layout.contains(fullscreen)) || layout.querySelector('.ftVideoPlayer.fullWindow') !== null
+}
+
+/**
  * Animates the layout areas from their previous positions and widths after a
  * theater mode change or after the sidebar appears or disappears. Starting a
  * new change cancels the previous animation.
@@ -157,8 +167,13 @@ export function createWatchLayoutAnimator() {
   async function animate(layout, applyChange) {
     const elements = ANIMATED_AREAS.flatMap(selector => layout?.querySelector(selector) ?? [])
     // A background tab keeps its layout without rendering it, so measuring
-    // it would lay out the hidden tab for animations nobody sees.
-    const reducedMotion = isReducedMotionEnabled() || (layout != null && !isRendered(layout))
+    // it would lay out the hidden tab for animations nobody sees. A
+    // fullscreen or full-window player covers the layout, which changes
+    // behind it when docked panels replace the phone sheets. Transforming
+    // its area would make that area the containing block of the fixed
+    // player, which then collapses and shows the layout instead.
+    const reducedMotion = isReducedMotionEnabled() ||
+      (layout != null && (!isRendered(layout) || coversLayout(layout)))
     // Measure before cancelling, so an interrupted animation continues from
     // where the areas are drawn instead of jumping to their final positions.
     const previousRects = reducedMotion ? [] : elements.map(element => element.getBoundingClientRect())
