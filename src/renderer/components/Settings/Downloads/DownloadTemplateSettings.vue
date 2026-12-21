@@ -2,6 +2,7 @@
   <FtButton
     :label="t('Settings.Download Settings.Manage Download Templates', { templateCount: customTemplates.length })"
     :icon="['fas', 'floppy-disk']"
+    data-settings-subpage="download-templates"
     @click="openManager"
   />
   <FtSettingsSubpage
