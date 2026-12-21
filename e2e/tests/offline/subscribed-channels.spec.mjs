@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
 
-import { test, expect, goTo, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, expectProfileDropdownSettled, goTo, readDatastore } from '../../helpers/app.mjs'
 import { mockUnplayableWatchPage } from '../../helpers/watch.mjs'
 
 test.use({
@@ -33,17 +33,6 @@ test.use({
     ]
   }
 })
-
-/**
- * Waits for the profile dropdown's opening transition, which scales and moves it.
- * Placing the popover above its toggle retargets that transition, which rejects
- * `finished`, so wait for Vue's enter classes and the running transitions to end.
- * @param {import('@playwright/test').Locator} dropdown
- */
-async function expectProfileDropdownSettled(dropdown) {
-  await expect.poll(() => dropdown.evaluate(element =>
-    !/\bprofile-dropdown-enter/.test(element.className) && element.getAnimations().length === 0)).toBe(true)
-}
 
 test.describe('subscribed channels', () => {
   test('hides channels from both sidebar and subscribed-channel links', async ({ page }) => {

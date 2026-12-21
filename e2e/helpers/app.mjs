@@ -772,6 +772,20 @@ export async function waitForBottomSheet(page) {
 }
 
 /**
+ * Waits for a subscription popover's opening transition, which scales and moves
+ * it. Placing the popover above its toggle retargets that transition, which
+ * rejects `finished`, so this waits for Vue's enter classes and the running
+ * transitions to end. A click that retries while the popover moves aligns its
+ * target with `scrollIntoView`, which scrolls the page and moves the anchored
+ * popover only in the next frame, after the click aimed at it.
+ * @param {import('@playwright/test').Locator} dropdown
+ */
+export async function expectProfileDropdownSettled(dropdown) {
+  await expect.poll(() => dropdown.evaluate(element =>
+    !/\bprofile-dropdown-enter/.test(element.className) && element.getAnimations().length === 0)).toBe(true)
+}
+
+/**
  * Resizes the window and waits until the renderer has laid out at the new
  * size, then returns the resulting viewport.
  *

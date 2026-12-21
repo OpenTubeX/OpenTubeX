@@ -1,6 +1,7 @@
 import {
   test,
   expect,
+  expectProfileDropdownSettled,
   expectScrollAtRenderedEnd,
   goTo,
   goToSettingsSection,
@@ -214,6 +215,7 @@ test('keeps the popover and Subscription Settings manager in sync', async ({ app
   await alpha.getByRole('button', { name: 'Subscription settings' }).click()
   const popover = page.locator('.profileDropdown')
   await expect(popover).toHaveClass(/profileDropdownPositioned/)
+  await expectProfileDropdownSettled(popover)
   await expect.poll(() => page.evaluate(() => (
     document.documentElement.scrollWidth - document.documentElement.clientWidth
   ))).toBeLessThanOrEqual(1)
@@ -408,6 +410,7 @@ test('does not carry a failed popover edit into a later update', async ({ app, p
   const alpha = page.locator('.channel', { hasText: 'Alpha Channel' })
   await alpha.getByRole('button', { name: 'Subscription settings' }).click()
   const popover = page.locator('.profileDropdown')
+  await expectProfileDropdownSettled(popover)
 
   await page.evaluate(() => {
     const store = window.$store

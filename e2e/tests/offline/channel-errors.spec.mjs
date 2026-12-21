@@ -1,4 +1,4 @@
-import { test, expect } from '../../helpers/app.mjs'
+import { test, expect, expectProfileDropdownSettled } from '../../helpers/app.mjs'
 
 const CACHED_CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 
@@ -45,7 +45,7 @@ test('keeps subscription options inside the channel page viewport without horizo
 
   const dropdown = page.locator('body > .profileDropdown')
   await expect(dropdown).toBeVisible()
-  await expect(dropdown).not.toHaveClass(/profile-dropdown-enter-active/)
+  await expectProfileDropdownSettled(dropdown)
   expect(await dropdown.evaluate((element, { initialScrollWidth, triggerSelector }) => {
     const rect = element.getBoundingClientRect()
     const triggerRect = document.querySelector(triggerSelector).getBoundingClientRect()
