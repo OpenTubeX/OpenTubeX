@@ -350,3 +350,29 @@
     display: none;
   }
 }
+
+/*
+  Amazon's WebView (Fire TV) shows video on a hardware layer at the video
+  element's top-left corner, leaving out object-fit's letterbox offset, so
+  wide videos sat at the top of the screen and narrow ones at its start.
+  Sizing the element to the picture and centering it puts the layer in place.
+  Quarter turns and the portrait dock layout keep their own sizing.
+*/
+:root.appAmazonWebView .ftVideoPlayer:is(:fullscreen, .fullWindow):not(.shortsPlayer, .portraitFullscreenDocks.fullscreenDockLayoutOpen) {
+  container-type: size;
+}
+
+:root.appAmazonWebView .ftVideoPlayer:is(:fullscreen, .fullWindow):not(.shortsPlayer, .portraitFullscreenDocks.fullscreenDockLayoutOpen) > .player:not(.quarterTurned) {
+  position: absolute;
+  inset: 0;
+  inline-size: min(100%, 100cqb * var(--inline-player-aspect-ratio));
+  block-size: auto;
+  aspect-ratio: var(--inline-player-aspect-ratio);
+  margin: auto;
+}
+
+/* The dock width holds percentages of the player's width, so only inline sizes use it. */
+:root.appAmazonWebView .ftVideoPlayer:is(:fullscreen, .fullWindow).fullscreenDockLayoutOpen:not(.shortsPlayer, .portraitFullscreenDocks) > .player:not(.quarterTurned) {
+  inline-size: min(100% - var(--side-panel-width), 100cqb * var(--inline-player-aspect-ratio));
+  inset-inline-end: var(--side-panel-width);
+}

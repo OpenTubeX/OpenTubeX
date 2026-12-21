@@ -327,6 +327,14 @@ export async function getAndroidTelevision() {
   return (await AndroidUi?.getTelevision())?.television === true
 }
 
+/**
+ * Whether Android renders the app with Amazon's WebView, which Fire TV and Fire tablets use.
+ * @returns {Promise<boolean>}
+ */
+export async function getAndroidAmazonWebView() {
+  return (await AndroidUi?.getAmazonWebView())?.amazon === true
+}
+
 export async function getAndroidHardwareKeyboardState() {
   const result = await ((IOSUi ?? AndroidUi)?.getHardwareKeyboardState() ?? Promise.resolve({ attached: false }))
   return result.attached === true
