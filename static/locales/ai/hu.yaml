@@ -1107,6 +1107,9 @@ Settings:
       Quality Limit on Metered Networks: "Felbontáskorlát forgalomkorlátos hálózatokon"
       No Limit: "Nincs korlát"
       Tooltip: "Mobilinterneten és más forgalomkorlátos hálózatokon a videók ezen a felbontáson vagy alacsonyabbon indulnak. A lejátszóban továbbra is választhat magasabb felbontást."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Felbontáskorlát roaming közben"
+      Tooltip: "Roaming közben a videók ezen a felbontáson vagy alacsonyabbon indulnak. Ha a hálózat forgalomkorlátos is, és a forgalomkorlátos hálózatok korlátja alacsonyabb, az érvényes. A lejátszóban továbbra is választhat magasabb felbontást."
     Enable DLNA Casting: "DLNA-átküldés engedélyezése"
     Skip Unavailable Playlist Videos: "Nem elérhető videók kihagyása a lejátszási listákban"
     Show Up Next Prompt: "Következő megjelenítése a videók vége előtt"

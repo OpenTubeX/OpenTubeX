@@ -8194,7 +8194,7 @@ export default defineComponent({
       }
 
       const savedQuality = getSavedChannelPreference(this.$store, this.channelId, 'videoQuality')
-      // The player lowers it on metered networks, and raises it again when the network changes
+      // The player lowers it on metered and roaming networks, and raises it again when the network changes
       this.currentVideoQuality = savedQuality === undefined
         ? this.getDefaultVideoQuality()
         : this.normalizeVideoQuality(savedQuality)
@@ -8250,8 +8250,8 @@ export default defineComponent({
         playbackRate: restoredPlaybackRate,
         videoQuality: this.normalizeVideoQuality(payload?.videoQuality) ||
           this.normalizeVideoQuality(this.currentVideoQuality) || null,
-        meteredQualityLimitOverridden: payload?.meteredQualityLimitOverridden === true,
-        meteredConnection: Number.isInteger(payload?.meteredConnection) ? payload.meteredConnection : null,
+        networkQualityLimitOverridden: payload?.networkQualityLimitOverridden === true,
+        limitedConnection: Number.isInteger(payload?.limitedConnection) ? payload.limitedConnection : null,
         loopEnabled: payload?.loopEnabled === true,
         abRepeat: {
           start: Number.isFinite(payload?.abRepeat?.start) ? payload.abRepeat.start : null,

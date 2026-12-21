@@ -1438,6 +1438,9 @@ Settings:
       Quality Limit on Metered Networks: Kwaliteitlimiet op gemeterde netwerke
       No Limit: Geen limiet
       Tooltip: Op mobiele data en ander gemeterde netwerke begin video’s teen hierdie kwaliteit of laer. U kan steeds ’n hoër kwaliteit in die speler kies.
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Kwaliteitlimiet tydens swerwing"
+      Tooltip: "Tydens swerwing begin video’s teen hierdie kwaliteit of laer. As die netwerk ook gemeter is en die limiet op gemeterde netwerke laer is, geld dié een. U kan steeds ’n hoër kwaliteit in die speler kies."
     Buffering:
       Buffering: Buffering
       Description: Kies hoeveel video die speler vooraf laai en gelaai hou.

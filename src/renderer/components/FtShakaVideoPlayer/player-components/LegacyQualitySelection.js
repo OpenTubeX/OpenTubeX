@@ -149,24 +149,10 @@ export class LegacyQualitySelection extends shaka.ui.SettingsMenu {
       return
     }
 
-    const playbackPosition = this.player.getMediaElement().currentTime
-
-    const activeCaptionIndex = this.player.getTextTracks().findIndex(caption => caption.active)
-    let restoreCaptionIndex = null
-
-    if (activeCaptionIndex >= 0) {
-      restoreCaptionIndex = activeCaptionIndex
-
-      // hide captions before switching as shaka/the browser doesn't clean up the displayed captions
-      // when switching away from the legacy formats
-      this.player.selectTextTrack(null, false)
-    }
-
+    // The player keeps the position and captions across the reload
     this.events_.dispatchEvent(new CustomEvent('setLegacyFormat', {
       detail: {
         format,
-        playbackPosition,
-        restoreCaptionIndex,
         userSelected: true
       }
     }))

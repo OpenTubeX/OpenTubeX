@@ -47,7 +47,7 @@ import { anyRequestSignal, isRecoverableNetworkError, withoutNetworkRecovery } f
 import { waitUnlessAborted } from '../abortable.js'
 import { avoidUnreachableGoogleVideoHost } from '../player/googleVideoFallback.js'
 import { clearMediaPrefixCache, prefetchVisionOsMedia, setMediaIntentVideo } from '../player/mediaPrefixCache.js'
-import { limitQualityOnMeteredNetwork } from '../player/meteredNetworkQuality.js'
+import { getNetworkQualityLimit, limitQuality } from '../player/networkQualityLimit.js'
 import { supportsYtDlp } from '../ytDlpCapabilities.js'
 import { getSavedChannelPreference } from '../channel-preferences.js'
 import { isSignedInToYouTube } from '../youtube-account-state.js'
@@ -1273,15 +1273,16 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
     const saveData = store.getters.getBufferAhead <= 15 || Boolean(globalThis.navigator?.connection?.saveData)
     // Start with the quality the player will, as in the watch view's initializeVideoQuality
     const quality = String(getSavedChannelPreference(store, data?.videoDetails?.channelId, 'videoQuality') ?? store.getters.getDefaultQuality)
+    const networkQualityLimit = getNetworkQualityLimit(store.getters.getMeteredNetworkQualityLimit, store.getters.getRoamingQualityLimit)
     prefetchVisionOsMedia(videoId, data, {
       kind,
       startTime,
       exactStart: options.startTime !== undefined,
       indexOnly: options.indexOnly ?? (kind === 'upcoming' && saveData),
-      defaultQuality: limitQualityOnMeteredNetwork(quality, store.getters.getMeteredNetworkQualityLimit),
+      defaultQuality: limitQuality(quality, networkQualityLimit),
       defaultVideoFormat: store.getters.getDefaultVideoFormat,
       preferredVideoCodec: store.getters.getPreferredVideoCodec,
-      meteredNetworkQualityLimit: store.getters.getMeteredNetworkQualityLimit,
+      networkQualityLimit,
     }).catch(() => {})
     return
   }

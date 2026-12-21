@@ -1107,6 +1107,9 @@ Settings:
       Quality Limit on Metered Networks: "Bevenn ar galite war ar rouedadoù muzuliet"
       No Limit: "Bevenn ebet"
       Tooltip: "War ar roadennoù hezoug hag ar rouedadoù muzuliet all e krog ar videoioù gant ar galite-mañ pe unan izeloc'h. Gallout a rit dibab ur galite uheloc'h el lenner c'hoazh."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Bevenn ar galite e-pad ar roaming"
+      Tooltip: "E-pad ar roaming e krog ar videoioù gant ar galite-mañ pe unan izeloc'h. Ma'z eo muzuliet ar rouedad ivez ha ma'z eo izeloc'h bevenn ar rouedadoù muzuliet e vez arloet hounnezh. Gallout a rit dibab ur galite uheloc'h el lenner c'hoazh."
     Enable DLNA Casting: "Gweredekaat skignañ DLNA"
     Skip Unavailable Playlist Videos: "Tremen ar videoioù dizimplij er rolloù lenn"
     Show Up Next Prompt: "Diskouez Da-heul a-raok fin ar videoioù"

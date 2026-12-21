@@ -2143,7 +2143,7 @@ import { MUSIC_MEDIA_TYPE } from '../../helpers/player/musicMediaType'
 import { resolveSegmentPrefetchLimit } from '../../helpers/player/segmentPrefetch'
 import { getBufferingConfig } from '../../helpers/player/buffering'
 import { getAutoQualityFallback, streamsSupportAutoQuality } from '../../helpers/player/autoQuality'
-import { getMeteredAutoQualityMaxPixels, getMeteredConnection, limitQualityOnMeteredNetwork, networkMetered } from '../../helpers/player/meteredNetworkQuality'
+import { getAutoQualityMaxPixels, getLimitedConnection, getNetworkQualityLimit, limitQuality, networkMetered, networkRoaming } from '../../helpers/player/networkQualityLimit'
 import { setupSabrScheme } from '../../helpers/player/SabrSchemePlugin'
 import { prepareGoogleVideoRequest } from '../../helpers/player/playbackRequestPolicy'
 import {
@@ -2155,7 +2155,7 @@ import { getRememberedPlayerVolume, setRememberedPlayerVolume } from '../../help
 import { createPauseWhenMutedController } from '../../helpers/player/pauseWhenMuted'
 import { getDeviceMediaVolume, watchDeviceMediaVolumeMuted } from '../../helpers/androidMediaSession'
 import { getSavedChannelPreference, removeChannelPreference } from '../../helpers/channel-preferences'
-import { findLegacyFormatForQuality } from '../../helpers/player/legacyFormats'
+import { findLegacyFormatForQuality, getLegacyFormatResolution } from '../../helpers/player/legacyFormats'
 import { waitForYtDlpFormatAvailability } from '../../helpers/player/ytDlpFormatAvailability'
 import { getDashQualityFromDimensions } from '../../helpers/player/videoQuality'
 import { DEFAULT_VIDEO_ZOOM } from '../../helpers/player/videoZoom'
@@ -4044,7 +4044,7 @@ watch(showPlaybackRateAdjustedTimestamp, () => {
 })
 
 /**
- * The numeric quality that the user prefers, before the metered network limit lowers it.
+ * The numeric quality that the user prefers, before the network quality limit lowers it.
  * Auto is handled separately by `preferAutoQuality`, so that the quality selection
  * code paths, which all work with resolutions, keep a usable value to fall back to.
  * @type {import('vue').ComputedRef<number>}
@@ -4065,12 +4065,20 @@ const unlimitedVideoQuality = computed(() => {
 })
 
 /**
- * Whether the user picked a quality in the player since the network became metered.
- * The metered network limit leaves their choice alone until the network changes.
- * A reload keeps it, unless the network became metered again in the meantime.
+ * The quality limit for metered and roaming networks that applies to the active network.
+ * @type {import('vue').ComputedRef<string>}
  */
-const meteredQualityLimitOverridden = ref(props.playerHandoffState?.meteredQualityLimitOverridden === true &&
-  props.playerHandoffState.meteredConnection === getMeteredConnection())
+const networkQualityLimit = computed(() => {
+  return getNetworkQualityLimit(store.getters.getMeteredNetworkQualityLimit, store.getters.getRoamingQualityLimit)
+})
+
+/**
+ * Whether the user picked a quality in the player since the network became metered or started roaming.
+ * The network quality limit leaves their choice alone until the network changes.
+ * A reload keeps it, unless the network became metered or started roaming again in the meantime.
+ */
+const networkQualityLimitOverridden = ref(props.playerHandoffState?.networkQualityLimitOverridden === true &&
+  props.playerHandoffState.limitedConnection === getLimitedConnection())
 
 /** @type {import('vue').ComputedRef<number>} */
 const preferredVideoQuality = computed(() => {
@@ -4079,27 +4087,47 @@ const preferredVideoQuality = computed(() => {
     return 0
   }
 
-  if (meteredQualityLimitOverridden.value) {
+  if (networkQualityLimitOverridden.value) {
     return unlimitedVideoQuality.value
   }
 
-  return parseInt(limitQualityOnMeteredNetwork(`${unlimitedVideoQuality.value}`, store.getters.getMeteredNetworkQualityLimit))
+  return parseInt(limitQuality(`${unlimitedVideoQuality.value}`, networkQualityLimit.value))
 })
 
 const NETWORK_CHANGE_SAFE_MARGIN_SECONDS = 5
 
-// Apply the limit for metered networks when the network or the limit changes during playback,
-// for example when leaving Wi-Fi for mobile data, and lift it again when returning
-watch([networkMetered, () => store.getters.getMeteredNetworkQualityLimit], ([metered], [wasMetered]) => {
-  if (metered && !wasMetered) {
-    meteredQualityLimitOverridden.value = false
+// Apply the limit for metered and roaming networks when the network or the limit changes during
+// playback, for example when leaving Wi-Fi for mobile data, and lift it again when returning
+watch([networkMetered, networkRoaming, networkQualityLimit], ([metered, roaming, limit], [wasMetered, wasRoaming, previousLimit]) => {
+  // A quality the viewer picked no longer bypasses the limit
+  const overrideEnded = ((metered && !wasMetered) || (roaming && !wasRoaming)) && networkQualityLimitOverridden.value
+  if ((metered && !wasMetered) || (roaming && !wasRoaming)) {
+    networkQualityLimitOverridden.value = false
   }
 
   if (!player) {
     return
   }
 
-  player.configure('abr.restrictions.maxPixels', getMeteredAutoQualityMaxPixels(store.getters.getMeteredNetworkQualityLimit))
+  player.configure('abr.restrictions.maxPixels', getAutoQualityMaxPixels(networkQualityLimit.value))
+
+  if (props.format === 'legacy') {
+    // A progressive source only reloads for a different quality the limit asks for
+    if (limit === previousLimit && !overrideEnded) return
+    // A stricter limit leaves a source at or below it alone, a lifted one returns to the preferred quality
+    const onlyLower = overrideEnded || limitHeight(limit) < limitHeight(previousLimit)
+    if (hasLoaded.value) {
+      switchLegacyFormatForNetwork({ onlyLower })
+    } else {
+      // The source that is loading may not match the new limit. Compare with the limit it started
+      // with once it loaded, as a limit that changes back meanwhile asks for nothing.
+      legacyNetworkLimitPending = {
+        previousLimit: legacyNetworkLimitPending?.previousLimit ?? previousLimit,
+        overrideEnded: (legacyNetworkLimitPending?.overrideEnded ?? false) || overrideEnded
+      }
+    }
+    return
+  }
 
   if (props.format !== 'dash' || !hasLoaded.value || player.getConfiguration().abr.enabled) {
     return
@@ -4121,6 +4149,75 @@ watch([networkMetered, () => store.getters.getMeteredNetworkQualityLimit], ([met
     }
   )
 })
+
+/** Whether the network quality limit changed while a legacy source loaded */
+/**
+ * A network quality limit change while a legacy source loaded: the limit before it, and whether
+ * a quality the viewer picked stopped bypassing the limit.
+ * @type {{ previousLimit: string, overrideEnded: boolean } | null}
+ */
+let legacyNetworkLimitPending = null
+
+/** Applies a network quality limit that changed while the legacy source loaded */
+function applyPendingLegacyNetworkLimit() {
+  const pending = legacyNetworkLimitPending
+  legacyNetworkLimitPending = null
+  if (pending === null) return
+  const limit = networkQualityLimit.value
+  if (limit === pending.previousLimit && !pending.overrideEnded) return
+  switchLegacyFormatForNetwork({
+    onlyLower: pending.overrideEnded || limitHeight(limit) < limitHeight(pending.previousLimit)
+  })
+}
+
+/** @param {string} limit a network quality limit, such as `'720'` or `'none'` */
+function limitHeight(limit) {
+  return limit === 'none' ? Infinity : Number.parseInt(limit)
+}
+
+/**
+ * Progressive sources don't adapt, so switch loaded legacy playback to the format of the preferred
+ * quality like the quality menu does, keeping its position, rate, paused state and captions.
+ * @param {{ onlyLower: boolean }} options `onlyLower` keeps a source at or below the preferred quality
+ */
+function switchLegacyFormatForNetwork({ onlyLower }) {
+  legacyNetworkLimitPending = null
+  if (props.legacyFormats.length === 0 || activeLegacyFormat.value === null) return
+
+  const format = findLegacyFormatForQuality(props.legacyFormats, preferredVideoQuality.value)
+  const readResolution = getLegacyFormatResolution(props.legacyFormats)
+  const targetResolution = readResolution(format)
+  const activeResolution = readResolution(activeLegacyFormat.value)
+  // Another format of the same quality, which the viewer may have picked, meets the limit too.
+  // A source of unknown quality may be above the limit.
+  if (activeResolution === targetResolution ||
+    (onlyLower && activeResolution !== null && targetResolution !== null && activeResolution < targetResolution)) return
+
+  events.dispatchEvent(new CustomEvent('setLegacyFormat', {
+    detail: {
+      format,
+      keepsPlaybackState: true
+    }
+  }))
+}
+
+/**
+ * Hides the active caption before a legacy source reload, as the browser keeps showing it,
+ * and remembers it, including a translation that the reload removes, for once the new source loaded.
+ */
+function holdActiveCaptionForLegacyReload() {
+  const textTracks = player.getTextTracks()
+  const activeCaptionIndex = textTracks.findIndex(caption => caption.active)
+  if (activeCaptionIndex < 0) return
+
+  const activeCaption = captionSources.get(player)?.get(textTracks[activeCaptionIndex].id)
+  restoreCaptionTranslation = activeCaption && !props.captions.some(caption => caption.id === activeCaption.id) &&
+    props.captionTranslations.some(caption => caption.id === activeCaption.id)
+    ? activeCaption
+    : null
+  restoreCaptionIndex = activeCaptionIndex
+  player.selectTextTrack(null, false)
+}
 
 /** Whether the tab of media that played silently showed while a source switch loaded */
 let restoresQualityAfterLoad = false
@@ -5128,7 +5225,7 @@ function getPlayerConfig(format, useAutoQuality = false) {
       // These only affect the "auto" quality, users can still manually select whatever quality they want.
       restrictToElementSize: true,
       restrictions: {
-        maxPixels: getMeteredAutoQualityMaxPixels(store.getters.getMeteredNetworkQualityLimit)
+        maxPixels: getAutoQualityMaxPixels(networkQualityLimit.value)
       }
     },
 
@@ -10223,7 +10320,7 @@ async function loadLocalCaption(captionPlayer) {
     }
 
     const track = await addCaptionTrack(caption, captionPlayer)
-    if (captionPlayer !== player) {
+    if (captionPlayer !== player || track === null) {
       return false
     }
 
@@ -10360,9 +10457,11 @@ function captionOfTrack(track) {
  * ones load through the request filter, or for native tracks, once shown.
  * @param {{ url: string, label: string, language: string, mimeType: string }} caption
  * @param {shaka.Player} [captionPlayer]
- * @returns {Promise<shaka.extern.Track>}
+ * @returns {Promise<shaka.extern.Track | null>} null when another source loaded meanwhile
  */
 async function addCaptionTrack(caption, captionPlayer = player) {
+  const generation = loadGeneration
+  const loaded = hasLoaded.value
   const translated = isTranslatedCaptionUrl(caption.url)
   const nativeTrack = translated && captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS
   // Shaka would load other formats of native tracks right away, so a translation starts as an empty WebVTT track.
@@ -10371,6 +10470,8 @@ async function addCaptionTrack(caption, captionPlayer = player) {
     : nativeTrack
       ? `data:text/vtt;charset=utf-8,WEBVTT%0A%0ANOTE%20${++nextTranslatedCaptionPlaceholder}%0A`
       : caption.url
+  // A source that loaded while the request was authenticated adds its own captions
+  if (generation !== loadGeneration || (loaded && !hasLoaded.value)) return null
   const track = await captionPlayer.addTextTrackAsync(
     url,
     caption.language,
@@ -10458,6 +10559,7 @@ async function selectCaptionTranslation(caption, captionPlayer) {
       await getTranslatedCaptionRequestUrl(nativeTrack ? toNativeCaptionUrl(caption.url) : caption.url, caption.url, false)
     }
     track ??= await addCaptionTrack(caption, captionPlayer)
+    if (track === null) return false
   } catch (error) {
     // A download the user declined needs no message
     if (!(error instanceof TranslationDownloadNotConfirmedError)) handleError(error, 'addTextTrackAsync', caption)
@@ -11187,7 +11289,7 @@ let legacyFormatSelection = Promise.resolve()
 /**
  * Loading a new legacy source pauses the media element, and its autoplay
  * attribute then starts it again. Keep the state from before the first
- * pending user selection, as a newer one finds the element paused.
+ * pending selection during playback, as a newer one finds the element paused.
  * @type {{ wasPaused: boolean, autoplay: boolean, autoplayDisabled?: boolean, trackPlayback: () => void } | null}
  */
 let selectionPlaybackState = null
@@ -11225,14 +11327,16 @@ function registerLegacyQualitySelection() {
     const currentFormatSwitchGeneration = formatSwitchGeneration
     const {
       format,
-      playbackPosition,
+      // A reload that replaces another one still loading resumes where that one would
+      playbackPosition = getCurrentTime(),
       playbackRate = getPlaybackRateToRestore(),
-      restoreCaptionIndex: restoreCaptionIndex_ = null,
-      userSelected = false
+      userSelected = false,
+      // A selection during playback keeps it playing or paused, unlike the one a format switch makes
+      keepsPlaybackState = userSelected
     } = event.detail
     const mediaElement = video.value
 
-    if (userSelected && selectionPlaybackState === null) {
+    if (keepsPlaybackState && selectionPlaybackState === null) {
       const state = {
         wasPaused: isPausedByUser(mediaElement),
         autoplay: mediaElement.autoplay,
@@ -11247,8 +11351,9 @@ function registerLegacyQualitySelection() {
 
     queuePlaybackRateRestore(playbackRate)
 
-    if (restoreCaptionIndex_ !== null) {
-      restoreCaptionIndex = restoreCaptionIndex_
+    // A format switch already hid the captions
+    if (keepsPlaybackState) {
+      holdActiveCaptionForLegacyReload()
     }
 
     activeLegacyFormat.value = event.detail.format
@@ -11259,7 +11364,7 @@ function registerLegacyQualitySelection() {
     // at 360p, so remembering an automatically chosen one would downgrade the preferred quality
     // when switching back to the DASH formats.
     if (userSelected && quality !== null) {
-      meteredQualityLimitOverridden.value = true
+      networkQualityLimitOverridden.value = true
       emit('video-quality-updated', quality)
       emit('video-quality-user-set', quality)
     }
@@ -11296,7 +11401,7 @@ function registerLegacyQualitySelection() {
       }
     }
 
-    if (currentSelectionGeneration !== selectionGeneration || selectionPlaybackState === null) {
+    if (currentSelectionGeneration !== selectionGeneration) {
       return
     }
     if (currentFormatSwitchGeneration !== formatSwitchGeneration) {
@@ -11304,18 +11409,25 @@ function registerLegacyQualitySelection() {
       return
     }
 
-    const { wasPaused, autoplay } = releaseSelectionPlaybackState()
+    if (selectionPlaybackState !== null) {
+      const { wasPaused, autoplay } = releaseSelectionPlaybackState()
 
-    if (loaded) {
-      // Pausing also keeps the restored autoplay attribute from starting the new source.
-      if (wasPaused) {
-        mediaElement.pause()
-      } else {
-        mediaElement.play().catch(() => {})
+      if (loaded) {
+        // Pausing also keeps the restored autoplay attribute from starting the new source.
+        if (wasPaused) {
+          mediaElement.pause()
+        } else {
+          mediaElement.play().catch(() => {})
+        }
       }
+
+      mediaElement.autoplay = autoplay
     }
 
-    mediaElement.autoplay = autoplay
+    // A format switch applies a limit that changed meanwhile once it restored the playback state
+    if (loaded && pendingFormatSwitchState === null) {
+      applyPendingLegacyNetworkLimit()
+    }
   }
 }
 
@@ -13264,8 +13376,8 @@ function handleQualityMenuClick(event) {
       const quality = getActiveVariantQuality()
 
       if (quality !== null) {
-        meteredQualityLimitOverridden.value = true
-        // The variant change skips qualities within the metered network limit
+        networkQualityLimitOverridden.value = true
+        // The variant change skips qualities within the network quality limit
         emit('video-quality-updated', quality)
         emit('video-quality-user-set', quality)
       }
@@ -13548,8 +13660,8 @@ onMounted(async () => {
 
     const quality = getActiveVariantQuality()
 
-    // Keep reporting the preferred quality while the metered network limit lowers it,
-    // so that it comes back on an unmetered network and in channel settings. Videos
+    // Keep reporting the preferred quality while the network quality limit lowers it,
+    // so that it comes back on an unlimited network and in channel settings. Videos
     // without a quality within the limit play their lowest one, above the limit.
     if (quality !== null && !(preferredVideoQuality.value < unlimitedVideoQuality.value &&
       Number(quality) < unlimitedVideoQuality.value)) {
@@ -14040,8 +14152,8 @@ async function handleLoaded() {
     }
   }
 
+  // Kept until restored, so a reload that replaces this one restores it instead
   const translation = restoreCaptionTranslation
-  restoreCaptionTranslation = null
   let translationTrack = null
   if (translation !== null && restoreCaptionIndex !== null && !isLive.value) {
     try {
@@ -14055,6 +14167,7 @@ async function handleLoaded() {
       return
     }
   }
+  restoreCaptionTranslation = null
 
   loadChapterThumbnails()
 
@@ -14109,6 +14222,8 @@ function addVideoCaption(caption) {
     // Translations load once they're shown, see `addCaptionTrack`.
     if (url.hostname.endsWith('.youtube.com') && url.pathname === '/api/timedtext' && !isTranslatedCaptionUrl(caption.url) &&
       url.searchParams.get('caps') === 'asr' && url.searchParams.get('kind') === 'asr' && url.searchParams.get('fmt') === 'vtt') {
+      const loadedPlayer = player
+      const generation = loadGeneration
       return (async () => {
         try {
           const response = await fetch(await getSubtitleRequestUrl(caption.url, store.getters))
@@ -14118,6 +14233,9 @@ function addVideoCaption(caption) {
           text = text.replaceAll(/ align:start position:(?:10)?0%$/gm, '')
 
           const url = `data:${caption.mimeType};charset=utf-8,${encodeURIComponent(text)}`
+
+          // A source that loaded meanwhile, such as another quality, adds its own captions
+          if (player !== loadedPlayer || !hasLoaded.value || generation !== loadGeneration) return
 
           await player.addTextTrackAsync(
             url,
@@ -14501,6 +14619,11 @@ watch(
     } else {
       playMedia(video_)
     }
+
+    if (newFormat === 'legacy') {
+      applyPendingLegacyNetworkLimit()
+    }
+    legacyNetworkLimitPending = null
   }
 )
 
@@ -14960,13 +15083,13 @@ function getPlayerHandoffState() {
     captionTimingOffset,
     localCaptions: localCaptions.value,
     playbackRate: getCurrentPlaybackRate(),
-    // The preferred quality, which the reloaded player limits again on metered networks.
+    // The preferred quality, which the reloaded player limits again on metered and roaming networks.
     // Auto stays auto, as its fallback quality would become a fixed one.
     videoQuality: preferredVideoQuality.value < unlimitedVideoQuality.value && props.currentVideoQuality !== 'auto'
       ? `${unlimitedVideoQuality.value}`
       : getActiveVariantQuality(),
-    meteredQualityLimitOverridden: meteredQualityLimitOverridden.value,
-    meteredConnection: getMeteredConnection(),
+    networkQualityLimitOverridden: networkQualityLimitOverridden.value,
+    limitedConnection: getLimitedConnection(),
     loopEnabled: video.value?.loop === true,
     abRepeat: {
       start: abRepeatStart.value,

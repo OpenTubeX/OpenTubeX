@@ -1080,6 +1080,9 @@ Settings:
       Quality Limit on Metered Networks: "Qualité maximale sur les réseaux limités"
       No Limit: "Aucune limite"
       Tooltip: "Sur les données mobiles et les autres réseaux limités, les vidéos démarrent dans cette qualité ou une qualité inférieure. Vous pouvez toujours choisir une qualité supérieure dans le lecteur."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Qualité maximale en itinérance"
+      Tooltip: "En itinérance, les vidéos démarrent dans cette qualité ou une qualité inférieure. Si le réseau est aussi limité et que la limite des réseaux limités est plus basse, c'est elle qui s'applique. Vous pouvez toujours choisir une qualité supérieure dans le lecteur."
     Enable DLNA Casting: "Activer la diffusion DLNA"
     Skip Unavailable Playlist Videos: "Ignorer les vidéos indisponibles dans les playlists"
     Show Up Next Prompt: "Afficher À suivre avant la fin des vidéos"

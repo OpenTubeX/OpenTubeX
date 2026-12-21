@@ -1075,6 +1075,9 @@ Settings:
       Quality Limit on Metered Networks: "Quality limit on metered networks"
       No Limit: "No limit"
       Tooltip: "On mobile data and other metered networks, videos start at this quality or lower. You can still choose a higher quality in the player."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Quality limit while roaming"
+      Tooltip: "While roaming, videos start at this quality or lower. If the network is also metered and the limit on metered networks is lower, that one applies. You can still choose a higher quality in the player."
     Enable DLNA Casting: "Enable DLNA casting"
     Skip Unavailable Playlist Videos: "Skip unavailable playlist videos"
     Show Up Next Prompt: "Show Up Next before videos end"

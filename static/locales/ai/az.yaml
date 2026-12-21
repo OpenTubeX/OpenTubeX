@@ -1129,6 +1129,9 @@ Settings:
       Quality Limit on Metered Networks: "Limitli şəbəkələrdə keyfiyyət həddi"
       No Limit: "Məhdudiyyət yoxdur"
       Tooltip: "Mobil internetdə və digər limitli şəbəkələrdə videolar bu və ya daha aşağı keyfiyyətlə başlayır. Pleyerdə yenə də daha yüksək keyfiyyət seçə bilərsiniz."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Rouminqdə keyfiyyət həddi"
+      Tooltip: "Rouminqdə videolar bu və ya daha aşağı keyfiyyətlə başlayır. Şəbəkə həm də limitlidirsə və limitli şəbəkələr üçün hədd daha aşağıdırsa, o tətbiq olunur. Pleyerdə yenə də daha yüksək keyfiyyət seçə bilərsiniz."
     Enable DLNA Casting: "DLNA yayımını aktivləşdir"
     Skip Unavailable Playlist Videos: "Pleylistdə əlçatan olmayan videoları keç"
     Show Up Next Prompt: "Videolar bitmədən növbətini göstər"

@@ -830,6 +830,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     'Default Media Format': ['Default Media Format'],
     'Default Quality': ['Default Quality'],
     'Quality Limit on Metered Networks': ['Quality Limit on Metered Networks'],
+    'Quality Limit While Roaming': ['Quality Limit While Roaming'],
     'Screenshot.Modes': [],
     'Landscape Rotation Modes': [],
     Buffering: ['Buffering', 'Preset', 'Buffer Ahead', 'Rewind Buffer', 'Buffer Before Playing'],

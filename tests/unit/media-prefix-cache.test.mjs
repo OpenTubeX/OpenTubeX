@@ -130,10 +130,41 @@ test('selectPrefetchFormats skips DRC audio in URL xtags and prefers Opus + targ
     defaultQuality: '1080',
     defaultVideoFormat: 'dash',
     preferredVideoCodec: 'auto',
-    meteredNetworkQualityLimit: 'unlimited',
+    networkQualityLimit: 'none',
   })
   assert.equal(picked.audio?.url, 'https://rr1---sn-a.googlevideo.com/videoplayback?id=v1&itag=251&lmt=1')
   assert.equal(picked.video?.itag, 248)
+})
+
+test('selectPrefetchFormats prefetches the lowest auto quality when none meets the network quality limit, like the player', async () => {
+  const video = (itag, width, height, bitrate) => ({
+    itag,
+    url: `https://rr1---sn-a.googlevideo.com/videoplayback?id=v1&itag=${itag}&lmt=1`,
+    mimeType: 'video/webm; codecs="vp9"',
+    bitrate,
+    width,
+    height,
+    fps: 30,
+  })
+  const formats = [
+    {
+      itag: 251,
+      url: 'https://rr1---sn-a.googlevideo.com/videoplayback?id=v1&itag=251&lmt=1',
+      mimeType: 'audio/webm; codecs="opus"',
+      bitrate: 128_000,
+    },
+    // Both fit the default bandwidth estimate, so only the limit keeps the higher one out
+    video(248, 1920, 1080, 500_000),
+    video(247, 1280, 720, 300_000),
+  ]
+
+  const picked = await selectPrefetchFormats(formats, {
+    defaultQuality: 'auto',
+    defaultVideoFormat: 'dash',
+    preferredVideoCodec: 'auto',
+    networkQualityLimit: '144',
+  })
+  assert.equal(picked.video?.itag, 247)
 })
 
 test('createCachedMediaTransport fulfills init/index progressively while Segment 0 is still streaming and sets fromCache', async () => {
@@ -176,7 +207,7 @@ test('createCachedMediaTransport fulfills init/index progressively while Segment
       defaultQuality: '720',
       defaultVideoFormat: 'dash',
       preferredVideoCodec: 'auto',
-      meteredNetworkQualityLimit: 'unlimited',
+      networkQualityLimit: 'none',
     })
 
     let baseCalls = 0
@@ -244,7 +275,7 @@ test('createCachedMediaTransport falls back cleanly to basePlugin when prefetch 
       defaultQuality: '720',
       defaultVideoFormat: 'dash',
       preferredVideoCodec: 'auto',
-      meteredNetworkQualityLimit: 'unlimited',
+      networkQualityLimit: 'none',
     })
 
     let baseCalled = 0
@@ -297,7 +328,7 @@ test('createCachedMediaTransport falls back when the prefetch returned fewer byt
       defaultQuality: '720',
       defaultVideoFormat: 'dash',
       preferredVideoCodec: 'auto',
-      meteredNetworkQualityLimit: 'unlimited',
+      networkQualityLimit: 'none',
     })
 
     const network = new Uint8Array(220).fill(7)
@@ -345,7 +376,7 @@ test('createCachedMediaTransport falls back when the server ignored the requeste
       defaultQuality: '720',
       defaultVideoFormat: 'dash',
       preferredVideoCodec: 'auto',
-      meteredNetworkQualityLimit: 'unlimited',
+      networkQualityLimit: 'none',
     })
 
     let baseCalls = 0
@@ -392,7 +423,7 @@ test('createCachedMediaTransport falls back when a small response ignored the re
       defaultQuality: '720',
       defaultVideoFormat: 'dash',
       preferredVideoCodec: 'auto',
-      meteredNetworkQualityLimit: 'unlimited',
+      networkQualityLimit: 'none',
     })
 
     let baseCalls = 0
@@ -464,7 +495,7 @@ test('createCachedMediaTransport falls back when a resumed segment arrives witho
       defaultQuality: '720',
       defaultVideoFormat: 'dash',
       preferredVideoCodec: 'auto',
-      meteredNetworkQualityLimit: 'unlimited',
+      networkQualityLimit: 'none',
     })
     await segmentFetched
     await new Promise(resolve => setTimeout(resolve, 10))

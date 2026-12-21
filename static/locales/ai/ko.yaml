@@ -1272,6 +1272,9 @@ Settings:
       Quality Limit on Metered Networks: "종량제 네트워크 화질 제한"
       No Limit: "제한 없음"
       Tooltip: "모바일 데이터 및 기타 종량제 네트워크에서는 동영상이 이 화질 이하로 시작됩니다. 플레이어에서 더 높은 화질을 선택할 수도 있습니다."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "로밍 중 화질 제한"
+      Tooltip: "로밍 중에는 동영상이 이 화질 이하로 시작됩니다. 네트워크가 종량제이기도 하고 종량제 네트워크 제한이 더 낮으면 그 제한이 적용됩니다. 플레이어에서 더 높은 화질을 선택할 수도 있습니다."
     Enable DLNA Casting: "DLNA 전송 활성화"
     Skip Unavailable Playlist Videos: "재생목록에서 볼 수 없는 동영상 건너뛰기"
     Show Up Next Prompt: "동영상이 끝나기 전에 다음 동영상 표시"

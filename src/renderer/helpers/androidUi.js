@@ -384,19 +384,19 @@ export function getAndroidDeviceArchitecture() {
 }
 
 /**
- * Reports whether the active network is metered, now and whenever that changes.
- * @param {(metered: boolean) => void} callback
+ * Reports whether the active network is metered and whether it is roaming, now and whenever that changes.
+ * @param {(state: { metered: boolean, roaming: boolean }) => void} onChange
  */
-export async function observeAndroidNetworkMetered(callback) {
+export async function observeAndroidNetworkState(onChange) {
   if (!AndroidUi) return
   let changed = false
-  await AndroidUi.addListener('networkMeteredChange', ({ metered }) => {
+  await AndroidUi.addListener('networkStateChange', ({ metered, roaming }) => {
     changed = true
-    callback(metered)
+    onChange({ metered, roaming })
   })
-  const { metered } = await AndroidUi.getNetworkMetered()
+  const { metered, roaming } = await AndroidUi.getNetworkState()
   // A change that arrived in the meantime may be newer than this reading.
-  if (!changed) callback(metered)
+  if (!changed) onChange({ metered, roaming })
 }
 
 /**

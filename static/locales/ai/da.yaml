@@ -1123,6 +1123,9 @@ Settings:
       Quality Limit on Metered Networks: "Kvalitetsgrænse på netværk med datamåling"
       No Limit: "Ingen grænse"
       Tooltip: "På mobildata og andre netværk med datamåling starter videoer i denne kvalitet eller lavere. Du kan stadig vælge en højere kvalitet i afspilleren."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Kvalitetsgrænse ved roaming"
+      Tooltip: "Ved roaming starter videoer i denne kvalitet eller lavere. Hvis netværket også har datamåling, og grænsen for netværk med datamåling er lavere, gælder den. Du kan stadig vælge en højere kvalitet i afspilleren."
     Enable DLNA Casting: "Aktivér DLNA-casting"
     Skip Unavailable Playlist Videos: "Spring utilgængelige videoer over i afspilningslister"
     Show Up Next Prompt: "Vis Næste før videoer slutter"
