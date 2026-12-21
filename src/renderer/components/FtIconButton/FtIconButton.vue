@@ -12,10 +12,12 @@
       :class="{
         [theme]: true,
         pressed: openOnRightOrLongClick && dropdownShown,
+        labeled: showLabel,
         disabled
       }"
       :style="{
-        padding: padding + 'px',
+        // Labeled toolbars pad their buttons to fit the label
+        padding: showLabel ? null : padding + 'px',
         fontSize: size + 'px',
         anchorName: dropdownShown || dropdownRendered ? getDropdownAnchor() : null
       }"
@@ -46,6 +48,11 @@
         :icon="icon"
         :spin="spin"
       />
+      <span
+        v-if="showLabel"
+        class="iconButtonLabel"
+        aria-hidden="true"
+      >{{ label || title }}</span>
     </button>
     <template v-if="(dropdownShown || dropdownRendered) && settingsOverlayActive">
       <slot v-if="dropdownShown && ownsPhoneSheet()" />
@@ -210,7 +217,7 @@
 
 <script setup>
 import { FtIcon, FtIconLayers } from '@opentubex/icons'
-import { computed, effectScope, nextTick, onBeforeUnmount, provide, ref, useSlots, useTemplateRef, watch } from 'vue'
+import { computed, effectScope, inject, nextTick, onBeforeUnmount, provide, ref, useSlots, useTemplateRef, watch } from 'vue'
 
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
@@ -226,6 +233,8 @@ import { openMobileContextMenu, usesMobileContextSheet } from '../../helpers/but
 
 const props = defineProps({
   mobileSheet: { type: Boolean, default: false },
+  /** Short visible label for toolbars that label their buttons, which falls back to the title */
+  label: { type: String, default: '' },
   // Context menu actions that replace the dropdown on phones
   mobileActions: { type: Array, default: null },
   title: {
@@ -318,6 +327,11 @@ const props = defineProps({
 const emit = defineEmits(['click', 'disabled-click', 'dropdown-open'])
 
 const slots = useSlots()
+// Toolbars such as the phone watch page's show the label below the icon. The
+// buttons in this one's dropdown keep their own layout.
+const labeledButtons = inject('labeledIconButtons', null)
+const showLabel = computed(() => Boolean(labeledButtons?.value))
+provide('labeledIconButtons', null)
 let buttonId = null
 function getButtonId() {
   return (buttonId ??= `icon-btn-${++nextIconButtonId}`)
@@ -458,8 +472,9 @@ onBeforeUnmount(() => {
 /**
  * @param {PointerEvent | null} e
  * @param {boolean} isRightOrLongClick
+ * @param {HTMLElement | null} [trigger] The button that phones return focus to, if not this one
  */
-function handleIconClick(e, isRightOrLongClick = false) {
+function handleIconClick(e, isRightOrLongClick = false, trigger = null) {
   if (!settingsOverlayActive.value) return
 
   if (props.disabled) {
@@ -472,7 +487,7 @@ function handleIconClick(e, isRightOrLongClick = false) {
   if ((!props.openOnRightOrLongClick || (props.openOnRightOrLongClick && isRightOrLongClick)) &&
     (props.forceDropdown || props.dropdownOptions.length > 0)) {
     if (!dropdownShown.value && (props.mobileActions || !slots.default) && usesMobileContextSheet()) {
-      openMobileContextMenu({ title: props.title, actions: getMobileDropdownActions(), trigger: ftIconButton.value?.firstElementChild })
+      openMobileContextMenu({ title: props.title, actions: getMobileDropdownActions(), trigger: trigger ?? ftIconButton.value?.firstElementChild })
       emit('dropdown-open')
       return
     }
@@ -647,6 +662,12 @@ function handleDropdownClick(option, event) {
 
 defineExpose({
   dropdownShown: computed(() => dropdownShown.value),
+  /**
+   * Acts like a press, for menus that a phone layout opens from elsewhere.
+   * Their sheet returns focus to the given trigger, such as a More button.
+   * @param {HTMLElement | null} [trigger]
+   */
+  open: trigger => handleIconClick(null, false, trigger),
   updateDropdownLayout: keepDropdownInViewport,
 
   hideDropdown: () => {

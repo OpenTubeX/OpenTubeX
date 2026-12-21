@@ -33,14 +33,6 @@
   border-radius: var(--shape-corner-full);
 }
 
-.metadataLineSkeleton {
-  display: inline-block;
-  inline-size: min(260px, 100%);
-  block-size: 14px;
-  margin-block: calc((1lh - 14px) / 2);
-  border-radius: var(--shape-corner-extra-small);
-}
-
 @container (inline-size <= 520px) {
   /* Narrow headers commonly wrap the stats row to two lines once date, views,
      and category arrive; reserve that two-line footprint in both states. */
@@ -312,21 +304,6 @@
   inset-block-start: 0;
 }
 
-.datePublishedAndViewCount {
-  font-size: 14px;
-  color: var(--tertiary-text-color);
-}
-
-.videoCategory {
-  white-space: normal;
-}
-
-
-.publishedTimeAgo,
-.videoViews {
-  white-space: nowrap;
-}
-
 /*
   Blurred theme cards give the card and the toolbar backdrop filters, which
   make them stacking contexts. Lift both while a dropdown is open, or the cards
@@ -386,4 +363,89 @@
 .deArrowToggleIcon {
   block-size: 1em;
   inline-size: 1em;
+}
+
+/*
+  Phones keep the avatar, the channel name above its subscriber count, and
+  Subscribe on one row. The labeled toolbar below takes the full width.
+*/
+.phoneVideoInfo .profileRowWithUploader {
+  flex-basis: 100%;
+  min-block-size: var(--phone-touch-target, 48px);
+
+  /* Long names shrink instead of pushing Subscribe out of the card */
+  min-inline-size: 0;
+}
+
+.phoneVideoInfo .profileRowWithSubscribe {
+  min-block-size: calc(var(--subscribe-skeleton-height) + 10px);
+}
+
+.phoneVideoInfo :is(.channelThumbnail, .channelThumbnailSkeleton) {
+  inline-size: 40px;
+  block-size: 40px;
+}
+
+.phoneVideoInfo :is(.channelDetails, .channelDetailsSkeleton) {
+  display: flex;
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.phoneVideoInfo .channelNameBlock {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* stylelint-disable-next-line no-descending-specificity */
+.phoneVideoInfo .channelName:not(.collaboratorSummaryName) {
+  overflow: hidden;
+  margin: 0;
+  inset-block-start: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.likesColumnSkeleton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 56px;
+}
+
+.likesColumnSkeleton > .ft-shimmer {
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: var(--shape-corner-medium);
+}
+
+/* The More menu opens their menus instead */
+.phoneVideoInfo .channelSettingsButton,
+.phoneVideoInfo :deep(.castControl) {
+  display: none;
+}
+
+/* Leaves the name and count the room that the label doesn't need */
+.phoneVideoInfo :deep(.subscribeButton) {
+  --subscribe-button-min-size: 0;
+}
+
+.phoneVideoInfo .channelNameSkeleton {
+  margin-inline-start: 0;
+}
+
+.phoneVideoInfo .subscribeButtonSkeleton {
+  inline-size: 110px;
+  margin-inline-start: auto;
+}
+
+.channelSubscriberCount {
+  display: block;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--tertiary-text-color);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

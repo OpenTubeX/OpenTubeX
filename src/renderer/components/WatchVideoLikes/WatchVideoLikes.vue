@@ -2,6 +2,7 @@
   <div
     v-if="canRate || (!hideVideoLikesAndDislikes && (likeCount !== null || dislikeCount !== null))"
     class="likeBarContainer"
+    :class="{ stacked }"
   >
     <div class="likeSection">
       <div
@@ -27,7 +28,11 @@
             :icon="['fas', rating === 'LIKE' ? 'thumbs-up-filled' : 'thumbs-up']"
             aria-hidden="true"
           />
-          <span v-if="shownLikeCount !== null && !hideVideoLikesAndDislikes">{{ formatNumber(shownLikeCount) }}</span>
+          <!-- The phone toolbar labels every button, by name without a count -->
+          <span
+            v-if="(shownLikeCount !== null && !hideVideoLikesAndDislikes) || stacked"
+            class="countValue"
+          >{{ shownLikeCount !== null && !hideVideoLikesAndDislikes ? formatCount(shownLikeCount) : t('YouTube Account.Like') }}</span>
         </button>
         <button
           type="button"
@@ -43,7 +48,10 @@
             :icon="['fas', rating === 'DISLIKE' ? 'thumbs-down-filled' : 'thumbs-down']"
             aria-hidden="true"
           />
-          <span v-if="shownDislikeCount !== null && !hideVideoLikesAndDislikes">{{ formatNumber(shownDislikeCount) }}</span>
+          <span
+            v-if="(shownDislikeCount !== null && !hideVideoLikesAndDislikes) || stacked"
+            class="countValue"
+          >{{ shownDislikeCount !== null && !hideVideoLikesAndDislikes ? formatCount(shownDislikeCount) : t('YouTube Account.Dislike') }}</span>
         </button>
       </div>
       <div
@@ -58,7 +66,7 @@
         ><FtIcon
           :icon="['fas', 'thumbs-up']"
           aria-hidden="true"
-        /> {{ parsedLikeCount }}</span>
+        /> <span class="countValue">{{ formatCount(likeCount) }}</span></span>
         <span
           v-if="dislikeCount !== null"
           class="dislikeCount"
@@ -67,7 +75,7 @@
         ><FtIcon
           :icon="['fas', 'thumbs-down']"
           aria-hidden="true"
-        /> {{ parsedDislikeCount }}</span>
+        /> <span class="countValue">{{ formatCount(dislikeCount) }}</span></span>
       </div>
     </div>
   </div>
@@ -94,7 +102,9 @@ const props = defineProps({
   likeCount: { type: Number, default: null },
   dislikeCount: { type: Number, default: null },
   // Rating needs a YouTube video and a signed-in YouTube account.
-  videoId: { type: String, default: '' }
+  videoId: { type: String, default: '' },
+  /** Joins a labeled toolbar, with each count below its icon and no like bar */
+  stacked: { type: Boolean, default: false }
 })
 
 const { t } = useI18n()
@@ -103,6 +113,14 @@ const hideVideoLikesAndDislikes = computed(() => store.getters.getHideVideoLikes
 
 const parsedLikeCount = computed(() => props.likeCount === null ? null : formatNumber(props.likeCount))
 const parsedDislikeCount = computed(() => props.dislikeCount === null ? null : formatNumber(props.dislikeCount))
+
+/**
+ * The stacked buttons' columns only fit compact counts, which their labels spell out.
+ * @param {number} count
+ */
+function formatCount(count) {
+  return props.stacked ? formatNumber(count, { notation: 'compact' }) : formatNumber(count)
+}
 
 const canRate = computed(() => props.videoId !== '' && isSignedInToYouTube(store.getters))
 

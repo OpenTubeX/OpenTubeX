@@ -126,7 +126,8 @@ test('description preview summarizes metadata as chips', async ({ app, page }) =
     'Games1',
     'Video Tags12',
   ])
-  await expect(preview).toHaveAccessibleDescription(`Remote HTML description ${disclosure.label} Music 2 Games 1 Video Tags 12`)
+  // The views and upload date lead the card
+  await expect(preview).toHaveAccessibleDescription(new RegExp(` views .+ Remote HTML description ${disclosure.label} Music 2 Games 1 Video Tags 12$`))
 
   // Local API descriptions are formatted text runs, so they contain markup too.
   await watch.evaluate(vm => { vm.videoDescriptionHtml = ''; vm.videoDescription = '<b>Music &amp; games</b> by <a href="https://www.youtube.com/channel/UC1">Channel</a>' })

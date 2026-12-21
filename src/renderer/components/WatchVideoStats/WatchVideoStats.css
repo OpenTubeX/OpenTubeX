@@ -1,0 +1,32 @@
+.datePublishedAndViewCount {
+  font-size: 14px;
+  color: var(--tertiary-text-color);
+}
+
+.metadataLineSkeleton {
+  display: inline-block;
+  inline-size: min(260px, 100%);
+  block-size: 14px;
+  margin-block: calc((1lh - 14px) / 2);
+  border-radius: var(--shape-corner-extra-small);
+}
+
+.compactStats .metadataLineSkeleton {
+  inline-size: min(160px, 100%);
+}
+
+.videoCategory {
+  white-space: normal;
+}
+
+.publishedTimeAgo,
+.videoViews {
+  white-space: nowrap;
+}
+
+/* The phone description card's heading */
+.compactStats {
+  font-size: inherit;
+  font-weight: 600;
+  color: inherit;
+}

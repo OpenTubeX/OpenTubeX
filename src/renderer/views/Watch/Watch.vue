@@ -1055,6 +1055,11 @@
           :hide-share-button="fullscreenDocks.metadata.open"
           :hide-playlist-actions="fullscreenDocks.metadata.open"
           :hide-fullscreen-dock-actions="fullscreenDocks.metadata.open"
+          :phone="phonePanelsEnabled && narrowLayout"
+          :hide-stats="phonePanelsEnabled && videoDescriptionMode !== 'hide'"
+          :subscription-count="channelSubscriptionCount"
+          :cast-available="castButtonAvailable"
+          :casting="castingActive"
           class="watchVideo"
           :class="{ theatreWatchVideo: useTheatreMode }"
           @change-format="handleFormatChange"
@@ -1069,9 +1074,10 @@
           @toggle-sponsorblock-info="toggleSponsorBlockInfo"
           @toggle-transcript="toggleTranscript"
           @toggle-live-chat="toggleLiveChat"
+          @open-cast-menu="trigger => $refs.chromecast?.openMenu(trigger)"
         >
           <template
-            v-if="playerReady && (isElectron || isCapacitor) && (castProtocols.includes('dlna') || (supportsChromecast && (castProtocols.includes('googleCast') || castProtocols.includes('fcast')))) && !customShortsPlayerActive && !localFilePlayback && !isUpcoming && !errorMessage"
+            v-if="castButtonAvailable"
             #cast-action
           >
             <WatchCast
@@ -1097,6 +1103,34 @@
             />
           </template>
         </watch-video-info>
+        <PhoneDescriptionButton
+          v-if="phonePanelsEnabled && !isLoading && !isPrivateVideo && videoDescriptionMode !== 'hide'"
+          :description="videoDescription"
+          :description-html="videoDescriptionHtml"
+          :tags="videoTags"
+          :license="license"
+          :content-disclosures="contentDisclosures"
+          :games="videoGames"
+          :sections="videoDescriptionSections"
+          :music-tracks="videoMusicTracks"
+          :panel-open="mobilePanel === 'description'"
+          class="watchVideo phoneDescriptionPreview"
+          @open="openPhonePanel('description')"
+        >
+          <template
+            v-if="videoStatsAvailable"
+            #stats
+          >
+            <WatchVideoStats
+              :published="videoPublished"
+              :view-count="videoViewCount"
+              :is-live="isLive"
+              :is-live-content="isLiveContent"
+              :pending="watchNextPending"
+              compact
+            />
+          </template>
+        </PhoneDescriptionButton>
         <WatchVideoInfoPanels
           v-if="!isLoading && !isPrivateVideo && infoPanels && (!customShortsPlayerActive || fullscreenDocks.metadata.open)"
           :panels="infoPanels"
@@ -1124,20 +1158,6 @@
           class="watchVideo"
           @open="openPhonePanel('comments')"
         />
-        <PhoneDescriptionButton
-          v-if="phonePanelsEnabled && !isLoading && !isPrivateVideo && videoDescriptionMode !== 'hide'"
-          :description="videoDescription"
-          :description-html="videoDescriptionHtml"
-          :tags="videoTags"
-          :license="license"
-          :content-disclosures="contentDisclosures"
-          :games="videoGames"
-          :sections="videoDescriptionSections"
-          :music-tracks="videoMusicTracks"
-          :panel-open="mobilePanel === 'description'"
-          class="watchVideo phoneDescriptionPreview"
-          @open="openPhonePanel('description')"
-        />
         <FtPhonePanel
           :enabled="phonePanelsEnabled"
           :open="mobilePanel === 'description'"
@@ -1161,7 +1181,22 @@
             class="watchVideo"
             :class="{ theatreWatchVideo: useTheatreMode }"
             @timestamp-event="changeTimestamp"
-          />
+          >
+            <!-- The phone layout moves these here from the video info -->
+            <template
+              v-if="phonePanelsEnabled && (videoStatsAvailable || videoCategory)"
+              #stats
+            >
+              <WatchVideoStats
+                :published="videoPublished"
+                :view-count="videoViewCount"
+                :category="videoCategory"
+                :is-live="isLive"
+                :is-live-content="isLiveContent"
+                :pending="watchNextPending"
+              />
+            </template>
+          </watch-video-description>
         </FtPhonePanel>
         <WatchVideoSummary
           v-if="!isLoading && aiVideoSummaryMode !== 'hide' && videoSummary.length && (!customShortsPlayerActive || fullscreenDocks.metadata.open)"

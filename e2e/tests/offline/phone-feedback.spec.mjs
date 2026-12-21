@@ -1,6 +1,6 @@
 import { test, expect, setWindowSize, waitForBottomSheet } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { clickVideoAction, mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
 test.use({ seed: { settings: { quickSettings: ['appFont', 'baseTheme'], videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })
 
@@ -24,7 +24,7 @@ test('follows a downward drag and dismisses the panel', async ({ app, page }) =>
   await mockPlayableWatchPage(app, page, { captionTranslations: true })
   await openMockedVideo(page)
   await setWindowSize(app, page, { width: 480, height: 800 })
-  await page.locator('.videoOptions').getByRole('button', { name: /transcript/i }).click()
+  await clickVideoAction(page, /transcript/i)
   const sheet = page.locator('.mobileSheet[open]')
   await sheet.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))))
   const before = await sheet.boundingBox()
@@ -429,7 +429,7 @@ for (const [width, height] of [[480, 800], [1280, 950]]) {
     await openMockedVideo(page)
     await setWindowSize(app, page, { width, height })
     for (const name of width > 900 ? ['Change Media Formats'] : ['Share Video', 'Change Media Formats']) {
-      await page.locator('.watchVideoInfo').getByRole('button', { name, exact: true }).click()
+      await clickVideoAction(page, name)
       const card = page.locator('.promptCard')
       await expect(card).toBeVisible()
       await expect.poll(async () => (await card.boundingBox()).width).toBeLessThan(width - 32)
