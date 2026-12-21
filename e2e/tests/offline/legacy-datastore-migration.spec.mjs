@@ -89,6 +89,9 @@ test('imports legacy NeDB files, applies their later edits and deletes them on t
 })
 
 test('tells users once that their library moved to a new format', async () => {
+  // Four launches, each waiting for absent notices, leave no room in the
+  // default budget for the 30 seconds a stalled startup takes before its retry.
+  test.slow()
   // A fresh profile confirms quitting in a native dialog: answer it with Quit.
   const answerQuitConfirmation = (phase, _page, electronApp) => phase === 'electronConnected' && electronApp.evaluate(({ dialog }) => {
     dialog.showMessageBox = async () => ({ response: 0 })
@@ -97,6 +100,8 @@ test('tells users once that their library moved to a new format', async () => {
     const { electronApp, page } = await launchApp(userDataDir, [], {
       onPhase: answerQuitConfirmation,
       env: { OPENTUBEX_E2E_LIBRARY_NOTICES: 'true' },
+      // A stalled startup can import the library before the retry, which then has nothing to tell.
+      restoreUserDataOnRetry: true,
     })
     try {
       const notices = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: 'Ok', exact: true }) })

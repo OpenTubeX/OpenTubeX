@@ -466,9 +466,22 @@ export async function createUserDataDir(seed = {}) {
  * @param {(message: import('@playwright/test').ConsoleMessage) => void} [options.onConsole] receives every console message, from the connection on
  * @param {(phase: 'electronConnected'|'windowCreated'|'routeCommitted'|'interactive', page?: import('@playwright/test').Page, electronApp?: import('@playwright/test').ElectronApplication) => void|Promise<void>} [options.onPhase]
  * @param {(page: import('@playwright/test').Page) => void|Promise<void>} [options.onStartupFailure] runs before a window that never became ready is closed
+ * @param {boolean} [options.restoreUserDataOnRetry] puts userData back as it was before the launch when a
+ *   stalled startup is retried, for tests of one-time startup work such as migrations: the stalled
+ *   process may already have done that work, which leaves the retry nothing to do
+ * @param {string} [options.userDataSnapshot] internal copy of userData for restoreUserDataOnRetry
  * @param {number} [windowRetry] internal first-window retry count
  */
 export async function launchApp(userDataDir, extraArgs = [], options = {}, windowRetry = 0) {
+  if (options.restoreUserDataOnRetry && windowRetry === 0) {
+    const userDataSnapshot = await mkdtemp(path.join(tmpdir(), 'opentubex-e2e-snapshot-'))
+    try {
+      await cp(userDataDir, userDataSnapshot, { recursive: true, verbatimSymlinks: true })
+      return await launchApp(userDataDir, extraArgs, { ...options, restoreUserDataOnRetry: false, userDataSnapshot }, windowRetry)
+    } finally {
+      await rm(userDataSnapshot, { recursive: true, force: true })
+    }
+  }
   const appRoot = options.appRoot ?? repoRoot
   // Force X11 so the app renders on the xvfb display instead of escaping
   // to the user's real Wayland session.
@@ -577,6 +590,10 @@ export async function launchApp(userDataDir, extraArgs = [], options = {}, windo
     // that process before retrying; persistent failures still fail the test.
     if (error.name !== 'TimeoutError' || windowRetry === 2) throw error
     expect(startupErrors, 'Renderer errors during startup').toEqual([])
+    if (options.userDataSnapshot) {
+      await rm(userDataDir, { recursive: true, force: true })
+      await cp(options.userDataSnapshot, userDataDir, { recursive: true, verbatimSymlinks: true })
+    }
     return launchApp(userDataDir, extraArgs, options, windowRetry + 1)
   }
   // Slows the renderer down like a busy CI runner, to reproduce timing flakes
