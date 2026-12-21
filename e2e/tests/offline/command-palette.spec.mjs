@@ -60,6 +60,9 @@ test('opens with the configured shortcut and supports accessible fuzzy keyboard 
   await expect(input).toHaveAttribute('placeholder', 'Search commands, settings, and local videos…')
   await expect(dialog.locator('.textInputLabelText')).toHaveCount(0)
   await expect(dialog.locator('.commandPaletteTitle')).toHaveCount(0)
+  // The palette slides in, so boxes measured one after another during its
+  // animation come from different frames.
+  await dialog.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
   const [searchBounds, closeBounds] = await Promise.all([
     dialog.locator('.commandPaletteSearch').boundingBox(),
     dialog.getByRole('button', { name: 'Close' }).boundingBox()
