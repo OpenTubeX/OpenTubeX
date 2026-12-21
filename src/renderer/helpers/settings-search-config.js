@@ -76,6 +76,8 @@ const GENERAL_PROVIDER_KEYS = new Set([
   'Current instance will be randomized on startup',
   'Current Invidious Instance',
   'Fallback to Non-Preferred Backend on Failure',
+  'Invidious Instance Password',
+  'Invidious Instance Username',
   'No default instance has been set',
   'Preferred API Backend',
   'Preferred Video Codec',
@@ -515,8 +517,13 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'automatic-downloads',
     key: 'Settings.Download Settings',
-    include: new Set(['Automatic Downloads']),
+    include: new Set(['Automatic Downloads', 'Automatic Download Conditions', 'Automatic Downloads Require Charging']),
     subpage: 'automatic-downloads'
+  }, {
+    type: 'download-templates',
+    key: 'Settings.Download Settings',
+    include: new Set(['Download Templates']),
+    subpage: 'download-templates'
   }, {
     type: 'thumbnail-saving',
     key: 'Settings.Thumbnail Saving'
@@ -743,10 +750,15 @@ export const SETTINGS_SEARCH_SUBPAGE_TITLES = {
   'customize-player': 'Settings.Interface Customizer.Customize Player',
   'customize-subscription-tabs': 'Settings.Subscription Tabs.Customize',
   'automatic-downloads': 'Settings.Download Settings.Automatic Downloads',
+  'download-templates': 'Settings.Download Settings.Download Templates',
   'sponsorblock-categories': 'Settings.SponsorBlock Settings.Segment Categories'
 }
 
 export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
+  // Leaves out the conditions, such as While charging.
+  'automatic-downloads': {
+    'Automatic Download Conditions': ['Download Automatically Only']
+  },
   // Leaves out the select's options, such as Hidden.
   navigation: {
     'Phone History Buttons': ['Phone History Buttons']
@@ -855,7 +867,9 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
       'Download Folder',
       'Concurrent Downloads',
       'Bandwidth Limit',
-      'Global Additional yt-dlp Arguments'
+      'Global Additional yt-dlp Arguments',
+      'Remove Watched Videos',
+      'Remove Listened Episodes'
     ]
   },
   data: {

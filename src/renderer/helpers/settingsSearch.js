@@ -28,7 +28,7 @@ export const settingsSearchNavigationKey = Symbol('settingsSearchNavigation')
 // explanations and attributions, describe settings without naming one.
 const NON_SETTING_MESSAGE_VALUE_PATTERN = /(?:[.?!。？！]|^\(.*\))$/u
 
-const NON_SETTING_MESSAGE_KEY_PATTERN = /(?:^Are you sure\b|^Failed to\b|^Invalid\b|^No\b|^How\b|^Checking\b|^Downloading\b|^Loading\b|^Loaded\b|^Current .+\b(?:has|is|will)\b|\b(?:has|have) been (?:cleared|removed|saved|updated)\b|^Operation in Progress$|(?:Description|Hint|Tooltip|Placeholder|Template|Warning|Error|Status|Message|Not Downloaded|Unavailable|Connected|Connecting|Success|Failed|Failure|Invalid|Saved|Copied|Already Exists)$)/i
+const NON_SETTING_MESSAGE_KEY_PATTERN = /(?:^Are you sure\b|^Failed to\b|^Invalid\b|^No\b|^How\b|^Checking\b|^Downloading\b|^Loading\b|^Loaded\b|^Current .+\b(?:has|is|will)\b|\b(?:has|have) been (?:cleared|removed|saved|updated)\b|^Operation in Progress$|(?:Description|Hint|Tooltip|Placeholder|Template|Warning|Error|Status|Message|Not Downloaded|Unavailable|Connected|Connecting|Success|Failed|Invalid|Saved|Copied|Already Exists)$)/i
 
 const watchHistoryShown = getters => getters.getRememberHistory
 const tabsShown = getters => getters.getTabsEnabled
@@ -83,6 +83,7 @@ const DEPENDENT_SETTINGS = {
   'Settings.General Settings.Comment Translation.Language Models': getters => getters.getTranslationService === 'device',
   'Settings.General Settings.Comment Translation.Download Language': getters => getters.getTranslationService === 'device',
   'Settings.General Settings.Comment Translation.Download Models': getters => getters.getTranslationService === 'device',
+  'Settings.Download Settings.Remove Listened Episodes': getters => getters.getEnableRssFeeds,
   'Settings.Player Settings.Switch to Audio in Background': getters => getters.getContinuePlaybackWhenScreenIsLocked,
   'Settings.Player Settings.Ambient Mode Strength': ambientModeShown,
   'Settings.Player Settings.Expanded Ambient Mode': ambientModeShown,
@@ -438,21 +439,28 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     return false
   }
 
+  // Servers with their own Invidious server always use it
   if (sectionType === 'general' && [
     'Current Invidious Instance',
+    'Invidious Instance Username',
+    'Invidious Instance Password',
     'View all Invidious instance information',
     'Set Current Instance as Default',
     'Clear Default Instance'
   ].includes(group)) {
-    return usesInvidiousInstance(store.getters.getBackendPreference, store.getters.getBackendFallback)
+    return !process.env.SELF_HOSTED_INVIDIOUS &&
+      usesInvidiousInstance(store.getters.getBackendPreference, store.getters.getBackendFallback)
   }
 
   // Shown with media downloads, or with thumbnail saving when those are off
   if (sectionType === 'automatic-downloads') {
-    return !isIos && (
-      (!isLiteBuild && store.getters.getEnableDownloads) || store.getters.getEnableThumbnailSaving
-    )
+    const mediaDownloadsEnabled = !isLiteBuild && store.getters.getEnableDownloads
+    // Android picks its conditions from a select, and the other apps only offer charging.
+    if (group === 'Automatic Download Conditions') return mediaDownloadsEnabled && isCapacitor && !isIos
+    if (group === 'Automatic Downloads Require Charging') return mediaDownloadsEnabled && !isCapacitor
+    return !isIos && (mediaDownloadsEnabled || store.getters.getEnableThumbnailSaving)
   }
+  if (sectionType === 'download-templates') return !isLiteBuild && store.getters.getEnableDownloads
 
   // The desktop and Android apps show system notifications
   if (sectionType === 'general' && group === 'Notifications') {
