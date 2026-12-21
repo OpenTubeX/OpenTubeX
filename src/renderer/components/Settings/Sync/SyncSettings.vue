@@ -1268,7 +1268,7 @@ function dismissDataLossWarning() {
 async function disconnect(endedToken) {
   if (busy.value || accountActionBusy.value) return
   localError.value = ''
-  await store.dispatch('disconnectSyncServer', endedToken)
+  await store.dispatch('disconnectSyncServer', endedToken === undefined ? undefined : { token: endedToken })
 }
 
 function setAutoSync(enabled) {

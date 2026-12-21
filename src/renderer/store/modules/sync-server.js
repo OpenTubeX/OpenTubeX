@@ -279,6 +279,20 @@ async function savedSyncServerToken() {
 }
 
 /**
+ * Whether the saved account is still the one of a session that ended, see
+ * `disconnectSyncServer`. Call it with the account lock held.
+ * @param {{ token: string, deletedAccount?: { url: string, username: string } }} ended
+ */
+async function isSavedSession({ token, deletedAccount }) {
+  const savedToken = await savedSyncServerToken()
+  if (savedToken === token) return true
+  // Its session may have expired meanwhile, but it can't be resumed.
+  return savedToken === '' && deletedAccount !== undefined &&
+    (await DBSettingHandlers.findValue('syncServerUrl') ?? '') === deletedAccount.url &&
+    (await DBSettingHandlers.findValue('syncServerUsername') ?? '') === deletedAccount.username
+}
+
+/**
  * Throws when another window signed in or out since this sign-in started.
  * Writing this account's fields between its own would pair one account's
  * server with the other's token.
@@ -2443,17 +2457,21 @@ const actions = {
     await replaceSyncAccount(async () => {
       assertAccountUnchanged(await savedSyncServerToken(), previousToken)
       await signOutBeforeReplacing(dispatch, previousToken)
-      await dispatch('updateSyncServerUrl', normalizedUrl, { root: true })
-      await dispatch('updateSyncServerUsername', trimmedUsername, { root: true })
-      await dispatch('updateSyncServerDeviceId', deviceId, { root: true })
-      await dispatch('updateSyncServerDeviceName', deviceName, { root: true })
-      await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
-      await dispatch('updateSyncServerSnapshot', '{}', { root: true })
-      await dispatch('updateSyncServerLastSyncAt', 0, { root: true })
-      await dispatch('updateSyncServerPrivacyMode', 'enhanced', { root: true })
-      await dispatch('updateSyncServerPrivacyKey', privacyKey, { root: true })
-      await dispatch('updateSyncServerPrivacySalt', privacySalt, { root: true })
-      if (await dispatch('replaceSyncServerToken', token) === false) throw new Error('Could not save the sync sign-in')
+      // Every field the new token relies on must be saved before it.
+      const save = async (action, value) => {
+        if (await dispatch(action, value, { root: true }) === false) throw new Error('Could not save the sync sign-in')
+      }
+      await save('updateSyncServerUrl', normalizedUrl)
+      await save('updateSyncServerUsername', trimmedUsername)
+      await save('updateSyncServerDeviceId', deviceId)
+      await save('updateSyncServerDeviceName', deviceName)
+      await save('updateSyncServerResumeAutoSync', false)
+      await save('updateSyncServerSnapshot', '{}')
+      await save('updateSyncServerLastSyncAt', 0)
+      await save('updateSyncServerPrivacyMode', 'enhanced')
+      await save('updateSyncServerPrivacyKey', privacyKey)
+      await save('updateSyncServerPrivacySalt', privacySalt)
+      await save('replaceSyncServerToken', token)
     }).catch(async error => {
       // The pairing transfer is used up, so the session it opened would linger.
       if (await savedSyncServerToken().catch(() => '') !== token) await revokeRefusedSession(normalizedUrl, token)
@@ -2511,11 +2529,12 @@ const actions = {
 
     const client = trackSyncClient(new SyncServerClient(normalizedUrl))
     try {
+      // Every field the new token relies on must be saved before it.
       const updateWhileEnabled = async (action, value) => {
         assertSyncEnabled(rootState, client)
         const saved = await dispatch(action, value, { root: true })
         assertSyncEnabled(rootState, client)
-        return saved
+        if (saved === false) throw new Error('Could not save the sync sign-in')
       }
 
       const privacySupported = await client.supportsEncryptedSync()
@@ -2599,7 +2618,7 @@ const actions = {
           )
           await updateWhileEnabled('updateSyncServerPrivacyKey', privacyKey)
           await updateWhileEnabled('updateSyncServerPrivacySalt', privacySalt)
-          if (await updateWhileEnabled('replaceSyncServerToken', token) === false) throw new Error('Could not save the sync sign-in')
+          await updateWhileEnabled('replaceSyncServerToken', token)
         } catch (error) {
           // The earlier account's fields may be partly replaced, so its token
           // does not come back.
@@ -2727,11 +2746,12 @@ const actions = {
    * @param {object} context
    * @param {Function} context.commit
    * @param {Function} context.dispatch
-   * @param {string} [endedToken] the token of a session that ended, whose
-   *   account goes only if it is still the saved one
+   * @param {{ token: string, deletedAccount?: { url: string, username: string } }} [ended]
+   *   the session that ended, whose account goes only while its token is the
+   *   saved one. A deleted account also goes once its session has expired.
    * @returns {Promise<boolean>} whether it cleared the account
    */
-  async disconnectSyncServer({ commit, dispatch }, endedToken) {
+  async disconnectSyncServer({ commit, dispatch }, ended) {
     disconnecting++
     try {
       await dispatch('stopSyncServerAutoSync')
@@ -2742,7 +2762,7 @@ const actions = {
       await Promise.allSettled([...baselineWrites])
       const cleared = await replaceSyncAccount(async () => {
         // Another window may have signed in, or expired its session, since.
-        if (typeof endedToken === 'string' && await savedSyncServerToken() !== endedToken) return false
+        if (ended && !await isSavedSession(ended)) return false
         // First, so that a failed save never leaves the cleared baselines with a valid token
         if (await dispatch('replaceSyncServerToken', '') === false) throw new Error('Could not sign out of sync')
         await dispatch('updateSyncServerUsername', '', { root: true })
@@ -2791,15 +2811,15 @@ const actions = {
     await dispatch('stopSyncServerAutoSync')
 
     try {
-      const client = trackSyncClient(new SyncServerClient(
-        rootState.settings.syncServerUrl,
-        rootState.settings.syncServerToken
-      ))
+      const { syncServerUrl: url, syncServerToken: token, syncServerUsername: username } = rootState.settings
+      const client = trackSyncClient(new SyncServerClient(url, token))
       try {
         await client.deleteAccount(password)
         assertSyncEnabled(rootState, client)
         // Another window signed in since keeps its account.
-        if (!await dispatch('disconnectSyncServer', client.token)) commit('setSyncServerStatus', 'idle')
+        if (!await dispatch('disconnectSyncServer', { token, deletedAccount: { url, username } })) {
+          commit('setSyncServerStatus', 'idle')
+        }
       } finally {
         releaseSyncClient(client)
       }
@@ -2848,7 +2868,9 @@ const actions = {
         if (!isAccountDeletedError(error)) throw error
         assertSyncEnabled(rootState, client)
         const { syncServerUrl, syncServerUsername } = rootState.settings
-        if (syncServerUrl === url && syncServerUsername === username) await dispatch('disconnectSyncServer', token)
+        if (syncServerUrl === url && syncServerUsername === username) {
+          await dispatch('disconnectSyncServer', { token, deletedAccount: { url, username } })
+        }
         return
       }
       throw new Error('The sync account was not deleted')

@@ -2899,17 +2899,17 @@ test('disconnecting after a session ended keeps the account another window signe
       .map(([_id, value]) => ({ _id, value })),
   })
   const saved = { ...f.settings }
-  await f.actions.disconnectSyncServer(f.context, 'saved-token')
+  await f.actions.disconnectSyncServer(f.context, { token: 'saved-token' })
   assert.deepEqual(f.settings, saved)
   assert.equal(f.dispatched.at(-1)[0], 'startSyncServerAutoSync', 'this window keeps syncing')
 
   // A session another window signed in with and that expired since keeps its account for signing in again.
   savedToken = ''
-  await f.actions.disconnectSyncServer(f.context, 'saved-token')
+  await f.actions.disconnectSyncServer(f.context, { token: 'saved-token' })
   assert.deepEqual(f.settings, saved)
 
   savedToken = 'saved-token'
-  await f.actions.disconnectSyncServer(f.context, 'saved-token')
+  await f.actions.disconnectSyncServer(f.context, { token: 'saved-token' })
   assert.equal(f.settings.syncServerToken, '')
   assert.equal(f.settings.syncServerSnapshot, '{}')
 })
@@ -2931,7 +2931,9 @@ test('deleting the account signs out only the session that deleted it', async ()
   })
   await f.actions.deleteSyncServerAccount(f.context, 'account-password')
   // Another window's sign-in since stays, see `disconnectSyncServer`.
-  assert.deepEqual(f.dispatched.filter(([action]) => action === 'disconnectSyncServer'), [['disconnectSyncServer', 'saved-token']])
+  assert.deepEqual(JSON.parse(JSON.stringify(f.dispatched.filter(([action]) => action === 'disconnectSyncServer'))), [['disconnectSyncServer', {
+    token: 'saved-token', deletedAccount: { url: 'https://sync.example', username: 'alice' },
+  }]])
 })
 
 test('a pairing that cannot sign the earlier account out ends the session it was given', async () => {
@@ -2958,6 +2960,14 @@ test('a pairing that cannot sign the earlier account out ends the session it was
   assert.deepEqual(f.requests.filter(request => request.method === 'DELETE').map(request => new URL(request.url).pathname), ['/v1/account/sessions/paired-login'])
 })
 
+test('a sign-in whose account fields could not be saved does not save its token', async () => {
+  const f = fixture({ syncServerToken: '', syncServerPrivacyMode: 'unknown', syncServerPrivacyKey: '' })
+  const dispatch = f.context.dispatch
+  f.context.dispatch = (action, value, options) => action === 'updateSyncServerSnapshot' ? Promise.resolve(false) : dispatch(action, value, options)
+  await assert.rejects(f.actions.authenticateSyncServer(f.context, { ...credentials, username: 'bob' }), /Could not save the sync sign-in/)
+  assert.equal(f.settings.syncServerToken, '')
+})
+
 test('a pairing whose sign-in could not be saved fails and ends the session it was given', async () => {
   const f = fixture({ syncServerToken: '' }, {
     respond: url => {
@@ -2979,6 +2989,24 @@ test('a pairing whose sign-in could not be saved fails and ends the session it w
     deviceName: 'Laptop',
   }), /Could not save the sync sign-in/)
   assert.deepEqual(f.requests.filter(request => request.method === 'DELETE').map(request => new URL(request.url).pathname), ['/v1/account/sessions/paired-login'])
+})
+
+test('a deleted account goes even after its session expired, but another account stays', async () => {
+  let savedUsername = 'alice'
+  const f = fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-deleted'] }) }, {
+    settingsReader: settings => Object.entries({ ...settings, syncServerToken: '', syncServerUsername: savedUsername })
+      .map(([_id, value]) => ({ _id, value })),
+  })
+  const deletedAccount = { url: 'https://sync.example', username: 'alice' }
+  // Another account signed in and expired meanwhile.
+  savedUsername = 'carol'
+  assert.equal(await f.actions.disconnectSyncServer(f.context, { token: 'saved-token', deletedAccount }), false)
+  assert.equal(f.settings.syncServerUsername, 'alice')
+
+  savedUsername = 'alice'
+  assert.equal(await f.actions.disconnectSyncServer(f.context, { token: 'saved-token', deletedAccount }), true)
+  assert.equal(f.settings.syncServerSnapshot, '{}')
+  assert.equal(f.settings.syncServerUsername, '')
 })
 
 test('deleting the account finishes when another window signed in meanwhile', async () => {
