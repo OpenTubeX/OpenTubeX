@@ -71,7 +71,7 @@ const storeSource = await readFile(new URL('../../src/renderer/store/modules/syn
 const schedulerSource = await readFile(new URL('../../src/renderer/helpers/sync-server-scheduler.js', import.meta.url), 'utf8')
 const locksSource = await readFile(new URL('../../src/renderer/helpers/locks.js', import.meta.url), 'utf8')
 
-function fixture (overrides = {}, { encrypted = false, respond, connectionState = 'online', online = true, browser = false, deferLock = false, syncableSettingKeys = ['channelPlaybackSpeeds'], reminderService, connected = false, timer, locks, desktopTabs, connectionChanges, capacitor = false, backgroundJob = runBackgroundJob, settingsReader, receiptStorage, openExternalLink = async () => {}, notificationDismissals = normalizeNotificationDismissals(null), hiddenRenderer = false, deletions = createSyncDeletionDecisions(), unsentMarks = createUnsentSyncDeletionMarks(), checkConnection, dataScope = null, searchHistory = [], searchHistoryMarks = createSearchHistorySyncMarks(null), commentPins = [] } = {}) {
+function fixture (overrides = {}, { encrypted = false, respond, connectionState = 'online', online = true, browser = false, deferLock = false, syncableSettingKeys = ['channelPlaybackSpeeds'], reminderService, connected = false, timer, locks, desktopTabs, connectionChanges, capacitor = false, backgroundJob = runBackgroundJob, settingsReader, receiptStorage, openExternalLink = async () => {}, notificationDismissals = normalizeNotificationDismissals(null), hiddenRenderer = false, deletions = createSyncDeletionDecisions(), unsentMarks = createUnsentSyncDeletionMarks(), checkConnection, dataScope = null, searchHistory = [], searchHistoryMarks = createSearchHistorySyncMarks(null), commentPins = [], syncServerHold = null } = {}) {
   const connectionEvents = new EventTarget()
   const ipBlockRecoveryRunEvents = new EventTarget()
   const network = { state: connectionState, online, ipBlockRecoveryRunning: false }
@@ -254,7 +254,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     isSettingSyncEnabled: (settings, key) => !settings.syncServerSettingsExcluded?.includes(key),
     readSavedSettingEditTimes: async () => ({}),
     whenSyncServerSnapshotLoaded: async () => {},
-    whenSyncServerUnheld: async () => {},
+    whenSyncServerUnheld: async () => { await syncServerHold?.() },
     settingWritesSettled: () => null,
     ...profileSettings,
     syncedProfileSettings: profileSettings.syncedProfileSettingsOf,
@@ -2591,6 +2591,26 @@ test('disconnecting while a cancelled sync saves its baselines leaves them clear
   assert.equal(await syncing, null)
   await disconnecting
   f.context.dispatch = dispatch
+  assert.equal(f.settings.syncServerSnapshot, '{}')
+})
+
+test('disconnecting does not wait for a sync the startup hold blocks', async () => {
+  let releaseHold
+  const held = new Promise(resolve => { releaseHold = resolve })
+  let holding = true
+  const f = fixture({}, { encrypted: true, syncServerHold: () => holding ? held : undefined })
+  // Sync now waits for the restored-device check, which has not finished yet.
+  const syncing = f.actions.syncWithSyncServer(f.context)
+  for (let i = 0; i < 20; i++) await Promise.resolve()
+  let disconnected = false
+  const disconnecting = f.actions.disconnectSyncServer(f.context).then(() => { disconnected = true })
+  for (let i = 0; i < 1000 && !disconnected; i++) await new Promise(resolve => setImmediate(resolve))
+  assert.equal(disconnected, true, 'disconnecting finishes while the hold lasts')
+  holding = false
+  releaseHold()
+  assert.equal(await syncing, null, 'the held sync finds the account gone')
+  await disconnecting
+  assert.equal(f.requests.length, 0)
   assert.equal(f.settings.syncServerSnapshot, '{}')
 })
 

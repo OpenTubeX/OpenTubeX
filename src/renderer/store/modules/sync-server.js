@@ -239,6 +239,28 @@ function cancelActiveSyncClients(options) {
   for (const client of activeSyncClients) client.cancel(options)
 }
 
+/** Snapshot writes of syncs that passed their last check, which disconnecting waits for */
+const baselineWrites = new Set()
+// Disconnecting clears the snapshot before the account fields that syncs
+// compare, so no sync saves its baselines meanwhile.
+let disconnecting = 0
+
+/**
+ * @template T
+ * @param {() => Promise<T>} write
+ * @returns {Promise<T>}
+ */
+async function trackBaselineWrite(write) {
+  if (disconnecting > 0) throw new SyncServerCancelledError()
+  const promise = write()
+  baselineWrites.add(promise)
+  try {
+    return await promise
+  } finally {
+    baselineWrites.delete(promise)
+  }
+}
+
 function cancelBackgroundSyncClients() {
   for (const client of backgroundSyncClients) client.cancel({ pause: true })
 }
@@ -1537,7 +1559,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       // a datastore of its own, and a new timestamp with an old baseline would
       // skip the next syncs and then merge against the old baseline.
       if (snapshot !== rootState.settings.syncServerSnapshot &&
-        await dispatch('updateSyncServerSnapshot', snapshot, { root: true }) === false) {
+        await trackBaselineWrite(() => dispatch('updateSyncServerSnapshot', snapshot, { root: true })) === false) {
         throw new Error('Unable to save the sync baseline')
       }
       await dispatch('updateSyncServerLastSyncAt', lastSyncAt, { root: true })
@@ -1572,9 +1594,11 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     // applied too. Other cancellations, such as disconnecting, clear the baselines.
     if (!(error instanceof SyncServerCancelledError) || networkClient.pausedOnly) {
       try {
-        await persistFailedSyncBaselines()
+        await trackBaselineWrite(persistFailedSyncBaselines)
       } catch (persistError) {
-        console.error('Failed to save the baselines of a failed sync:', persistError)
+        if (!(persistError instanceof SyncServerCancelledError)) {
+          console.error('Failed to save the baselines of a failed sync:', persistError)
+        }
       }
     }
     // A failed sync may have uploaded history without saving its baseline.
@@ -2407,30 +2431,36 @@ const actions = {
   },
 
   async disconnectSyncServer({ commit, dispatch }) {
-    await dispatch('stopSyncServerAutoSync')
-    // A running sync must not save its baselines after they are cleared.
-    cancelActiveSyncClients()
-    await scheduler?.waitForActiveSync()
-    await dispatch('updateSyncServerUsername', '', { root: true })
-    await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
-    await dispatch('updateSyncServerSnapshot', '{}', { root: true })
-    await dispatch('updateSyncServerLastSyncAt', 0, { root: true })
-    await dispatch('updateSyncServerPrivacyMode', 'unknown', { root: true })
-    await dispatch('updateSyncServerPrivacyKey', '', { root: true })
-    await dispatch('updateSyncServerPrivacySalt', '', { root: true })
-    await dispatch('replaceSyncServerToken', '')
-    commit('setSyncServerError', '')
-    commit('setSyncServerLastResult', null)
-    commit('setSyncServerHistorySupported', null)
-    commit('setSyncServerProgress', null)
-    commit('setSyncServerStatus', 'idle')
-    commit('setSyncServerSessionExpired', false)
-    commit('setSyncServerOtherDeviceSessions', [])
-    commit('setSyncServerPendingDeletion', null)
-    removeDataLossNotifications()
-    syncDeletions.clear()
-    unsentSyncDeletionMarks.clear()
-    await searchHistorySyncMarks.clearAll()
+    disconnecting++
+    try {
+      await dispatch('stopSyncServerAutoSync')
+      // A running sync must not save its baselines after they are cleared. Once
+      // cancelled, it skips the writes it has not started yet.
+      cancelActiveSyncClients()
+      await Promise.allSettled([...baselineWrites])
+      await dispatch('updateSyncServerUsername', '', { root: true })
+      await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
+      await dispatch('updateSyncServerSnapshot', '{}', { root: true })
+      await dispatch('updateSyncServerLastSyncAt', 0, { root: true })
+      await dispatch('updateSyncServerPrivacyMode', 'unknown', { root: true })
+      await dispatch('updateSyncServerPrivacyKey', '', { root: true })
+      await dispatch('updateSyncServerPrivacySalt', '', { root: true })
+      await dispatch('replaceSyncServerToken', '')
+      commit('setSyncServerError', '')
+      commit('setSyncServerLastResult', null)
+      commit('setSyncServerHistorySupported', null)
+      commit('setSyncServerProgress', null)
+      commit('setSyncServerStatus', 'idle')
+      commit('setSyncServerSessionExpired', false)
+      commit('setSyncServerOtherDeviceSessions', [])
+      commit('setSyncServerPendingDeletion', null)
+      removeDataLossNotifications()
+      syncDeletions.clear()
+      unsentSyncDeletionMarks.clear()
+      await searchHistorySyncMarks.clearAll()
+    } finally {
+      disconnecting--
+    }
   },
 
   async deleteSyncServerAccount({ commit, dispatch, rootState }, password) {
