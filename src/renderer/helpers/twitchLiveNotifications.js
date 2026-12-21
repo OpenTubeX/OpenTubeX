@@ -90,7 +90,11 @@ async function announceStream(configuration, stream) {
     target,
     android: { feedType: 'twitch', id: getTwitchNotificationId(channel.login, stream.id), live: true },
     ios: { id: getTwitchLocalNotificationId(stream.id), extra: { twitchLiveTarget: target } },
-    isWanted: () => store.getters.getNotificationMode !== 'off'
+    // The user can mute the channel while the mobile apps sync or check the permission
+    isWanted: () => {
+      const current = getLiveConfiguration()
+      return current.enabled && current.channels.some(({ id, notify }) => id === stream.channelId && notify)
+    }
   })
 }
 

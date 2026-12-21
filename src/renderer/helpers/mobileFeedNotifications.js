@@ -29,7 +29,8 @@ export async function deliverMobileFeedNotification({ content, target, android, 
       ...android,
       ...content,
       silent: isNotificationQuietTime,
-      mode: () => store.getters.getNotificationMode
+      mode: () => store.getters.getNotificationMode,
+      isWanted
     })
     return
   }
