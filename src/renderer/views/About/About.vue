@@ -145,7 +145,7 @@ const chunks = computed(() => [
     lines: [
       [
         { icon: ['fas', 'book-open'], label: t('About.Documentation'), href: 'https://opentubex.org/docs/' },
-        { icon: ['fas', 'comment'], label: t('About.Discussions'), href: 'https://github.com/OpenTubeX/OpenTubeX/discussions/' },
+        { icon: ['fas', 'comment'], label: t('About.Discussions'), href: 'https://github.com/OpenTubeX/OpenTubeX/discussions?discussions_q=' },
       ],
       [{ icon: ['fas', 'graduation-cap'], label: t('About.Show tutorial'), action: showTutorial }],
       [{ icon: ['fas', 'circle-exclamation'], label: t('About.Report a problem'), href: 'https://github.com/OpenTubeX/OpenTubeX/issues' }],

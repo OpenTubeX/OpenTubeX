@@ -1,5 +1,5 @@
 **README: Before You Submit Your Issue**
-- Issues are not a place to go ask support questions or start discussions. Please ask support questions or start discussions on the [discussions page](https://github.com/OpenTubeX/OpenTubeX/discussions).
+- Issues are not a place to go ask support questions or start discussions. Please ask support questions or start discussions on the [discussions page](https://github.com/OpenTubeX/OpenTubeX/discussions?discussions_q=).
 
 ### Guidelines
 <!-- Please ensure you've completed all of the following. -->

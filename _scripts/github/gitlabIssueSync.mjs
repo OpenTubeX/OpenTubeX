@@ -171,7 +171,7 @@ export function reportLabels(description) {
 
 function rejectionBody(source) {
   const names = issueForms().map(form => `"${form.name}"`).join(' or ')
-  return `${marker('template', source.iid)}\nThis report does not use an issue template, so it was closed and not copied to [GitHub](https://github.com/${repository}/issues), where OpenTubeX tracks issues. Edit the description, choose the ${names} template from the template dropdown, fill it in, and reopen this report. Questions and discussions belong in [GitHub Discussions](https://github.com/${repository}/discussions).`
+  return `${marker('template', source.iid)}\nThis report does not use an issue template, so it was closed and not copied to [GitHub](https://github.com/${repository}/issues), where OpenTubeX tracks issues. Edit the description, choose the ${names} template from the template dropdown, fill it in, and reopen this report. Questions and discussions belong in [GitHub Discussions](https://github.com/${repository}/discussions?discussions_q=).`
 }
 
 const serialize = node => toMarkdown(node, { extensions: [gfmToMarkdown()], unsafe: [{ character: '|' }] }).trimEnd()

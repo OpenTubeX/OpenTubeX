@@ -7,10 +7,10 @@ contact_links:
     url: https://matrix.opentubex.org
     about: Chat with the community on Matrix (#opentubex:matrix.org)
   - name: Discussions
-    url: https://github.com/OpenTubeX/OpenTubeX/discussions/categories/general
+    url: https://github.com/OpenTubeX/OpenTubeX/discussions/categories/general?discussions_q=
     about: View discussions or start one yourself
   - name: Questions
-    url: https://github.com/OpenTubeX/OpenTubeX/discussions/categories/q-a
+    url: https://github.com/OpenTubeX/OpenTubeX/discussions/categories/q-a?discussions_q=
     about: Ask and answer questions
   - name: Translate OpenTubeX
     url: https://translate.opentubex.org
