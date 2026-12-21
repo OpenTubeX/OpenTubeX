@@ -1059,9 +1059,14 @@ export async function syncSubscriptions(client, store, previousIds = [], options
   // would be overwritten, so merge again from the changed subscriptions.
   let baseline = previousIds
   for (let attempt = 0; attempt < 3; attempt++) {
-    const result = await mergeSubscriptions(client, store, baseline, options)
-    // Later attempts also read this sync's own writes.
-    if (attempt === 0) options.onRetryBaseline?.(() => Array.from(new Set([...previousIds, ...result.remoteIds])))
+    const result = await mergeSubscriptions(client, store, baseline, {
+      ...options,
+      // Registered before any save, so a failed save keeps the download in the
+      // baseline. Later attempts also read this sync's own writes.
+      onDownloaded: attempt === 0
+        ? remoteIds => options.onRetryBaseline?.(() => Array.from(new Set([...previousIds, ...remoteIds])))
+        : undefined,
+    })
     if (result.mergedIds) return result.mergedIds
     // The attempt already brought the server to its merge of the local
     // subscriptions it read, so the retry merges against those. Otherwise an
@@ -1089,6 +1094,7 @@ async function mergeSubscriptions(client, store, previousIds, options) {
   const localById = mapBy(localSubscriptions, channel => channel.id)
   const remoteSubscriptions = await client.getSubscriptions()
   const remoteById = mapBy(remoteSubscriptions, channel => channel.id)
+  options.onDownloaded?.(Array.from(remoteById.keys()))
   const mergedIds = mergeIds(localById.keys(), remoteById.keys(), previousIds, {
     ...options,
     collection: 'subscriptions',

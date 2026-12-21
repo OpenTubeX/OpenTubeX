@@ -169,6 +169,7 @@ import FtLoader from '../../FtLoader/FtLoader.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 import { SYNC_SETTING_LABELS, SYNC_SETTING_VALUE_LABELS } from '../../../helpers/sync-setting-labels'
 import { PLAYLIST_PREFERENCES_SYNC_KEYS } from '../../../helpers/playlist-preferences-sync'
+import { SyncServerCancelledError } from '../../../helpers/sync-server-errors'
 import {
   CAPTION_EDGE_STYLES,
   CAPTION_FONT_FAMILIES,
@@ -440,7 +441,8 @@ async function refresh() {
   try {
     await store.dispatch('refreshSyncServerEvents')
   } catch (failure) {
-    error.value = failure.message
+    // A lost connection or an IP block recovery run cancels it quietly.
+    if (!(failure instanceof SyncServerCancelledError)) error.value = failure.message
   } finally {
     loading.value = false
   }

@@ -1641,7 +1641,7 @@ test('an IP block recovery run cancels a sync quietly, holds syncs back and sync
   f.network.state = 'offline'
   await f.actions.initializeSyncServer(f.context)
   f.network.state = 'online'
-  const syncing = f.actions.syncWithSyncServer(f.context)
+  const syncing = f.actions.syncWithSyncServer(f.context, { automatic: true })
   await requestStarted
   // The script may take the connection down, so the sync must not fail on it.
   setRecoveryRunning(true)
@@ -1650,8 +1650,8 @@ test('an IP block recovery run cancels a sync quietly, holds syncs back and sync
   assert.equal(await syncing, null)
   assert.deepEqual(f.commits.filter(([name, value]) => name === 'setSyncServerError' && value !== ''), [])
   const requestsDuringRun = f.requests.length
-  await f.actions.syncWithSyncServer(f.context)
-  assert.equal(f.requests.length, requestsDuringRun, 'no sync starts during the run')
+  await f.actions.syncWithSyncServer(f.context, { automatic: true })
+  assert.equal(f.requests.length, requestsDuringRun, 'no automatic sync starts during the run')
   setRecoveryRunning(false)
   for (let i = 0; i < 100 && f.requests.length === requestsDuringRun; i++) await Promise.resolve()
   assert.ok(f.requests.length > requestsDuringRun, 'a fresh sync starts once the run ends')
@@ -2465,6 +2465,32 @@ test('a failed upload keeps what the sync applied as the baseline, so removals o
   assert.deepEqual(Array.from(a.settings.playlistBookmarks, item => item.playlist.id).sort(), ['PL-here', 'PL-shared'])
 })
 
+test('a sync the user starts runs during an IP block recovery run, and the run does not cancel it', async () => {
+  let release
+  let signal
+  const f = fixture({}, {
+    encrypted: true,
+    browser: true,
+    respond: (url, options) => {
+      if (signal) return
+      signal = options.signal
+      return new Promise(resolve => { release = resolve })
+    },
+  })
+  f.network.state = 'offline'
+  await f.actions.initializeSyncServer(f.context)
+  f.network.state = 'online'
+  f.network.ipBlockRecoveryRunning = true
+  f.ipBlockRecoveryRunEvents.dispatchEvent(new Event('change'))
+  const syncing = f.actions.syncWithSyncServer(f.context)
+  for (let i = 0; i < 100 && !signal; i++) await Promise.resolve()
+  assert.ok(signal, 'Sync now reaches the server')
+  f.ipBlockRecoveryRunEvents.dispatchEvent(new Event('change'))
+  assert.equal(signal.aborted, false)
+  release(undefined)
+  assert.notEqual(await syncing, null)
+})
+
 test('a sync cancelled by an IP block recovery run keeps what it applied as the baseline', async () => {
   const { collections, respond } = encryptedSyncServer()
   let cancelUpload = null
@@ -2501,7 +2527,7 @@ test('a sync cancelled by an IP block recovery run keeps what it applied as the 
     a.network.ipBlockRecoveryRunning = true
     a.ipBlockRecoveryRunEvents.dispatchEvent(new Event('change'))
   }
-  assert.equal(await a.actions.syncWithSyncServer(a.context), null)
+  assert.equal(await a.actions.syncWithSyncServer(a.context, { automatic: true }), null)
   a.network.ipBlockRecoveryRunning = false
   assert.deepEqual(Array.from(subscriptions(a), channel => channel.id).sort(), ['UC-elsewhere', 'UC-here', 'private-channel'])
 
@@ -2512,6 +2538,45 @@ test('a sync cancelled by an IP block recovery run keeps what it applied as the 
   await a.actions.syncWithSyncServer(a.context)
   assert.deepEqual(Array.from(await remote(), channel => channel.id).sort(), ['UC-here', 'private-channel'])
   assert.deepEqual(Array.from(subscriptions(a), channel => channel.id).sort(), ['UC-here', 'private-channel'])
+})
+
+test('an encrypted sync whose second profile fails to save keeps the download the main profile saved in the baseline', async () => {
+  const { collections, respond } = encryptedSyncServer()
+  const a = fixture({ syncServerDeviceId: 'desktop' }, { encrypted: true, respond })
+  const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond })
+  const profiles = a.context.rootState.profiles.profileList
+  const ids = list => Array.from(list, channel => channel.id).sort()
+  const remote = async () => ids(await privacy.decryptSyncDocument(
+    collections.get('subscriptions').payload, a.settings.syncServerPrivacyKey, collectionContext('subscriptions')
+  ))
+  profiles.push({ _id: 'second', subscriptions: [{ id: 'UC-gone', name: 'Gone' }] })
+  profiles[0].subscriptions.push({ id: 'UC-gone', name: 'Gone' })
+  await a.actions.syncWithSyncServer(a.context)
+  await b.actions.syncWithSyncServer(b.context)
+
+  // Another device swaps a subscription. The second profile then fails to save.
+  b.context.rootState.profiles.profileList[0].subscriptions = [
+    ...b.context.rootState.profiles.profileList[0].subscriptions.filter(channel => channel.id !== 'UC-gone'),
+    { id: 'UC-new', name: 'New' },
+  ]
+  await b.actions.syncWithSyncServer(b.context)
+  const dispatch = a.context.dispatch
+  a.context.dispatch = async (action, value, options) => {
+    if (action === 'updateProfileSubscriptionsFromSync' && value.profileId === 'second') throw new Error('Database write failed')
+    return dispatch(action, value, options)
+  }
+  await assert.rejects(a.actions.syncWithSyncServer(a.context), /Database write failed/)
+  a.context.dispatch = dispatch
+  assert.deepEqual(ids(profiles[0].subscriptions), ['UC-new', 'private-channel'])
+
+  // Meanwhile, the other device removes what it added.
+  b.context.rootState.profiles.profileList[0].subscriptions = b.context.rootState.profiles.profileList[0].subscriptions
+    .filter(channel => channel.id !== 'UC-new')
+  await b.actions.syncWithSyncServer(b.context)
+
+  await a.actions.syncWithSyncServer(a.context)
+  assert.deepEqual(await remote(), ['private-channel'])
+  assert.deepEqual(ids(profiles[0].subscriptions), ['private-channel'])
 })
 
 test('a legacy sync cancelled while retrying another profile keeps the merge the main profile saved as the baseline', async () => {
@@ -2567,7 +2632,7 @@ test('a legacy sync cancelled while retrying another profile keeps the merge the
     f.network.ipBlockRecoveryRunning = true
     f.ipBlockRecoveryRunEvents.dispatchEvent(new Event('change'))
   }
-  assert.equal(await f.actions.syncWithSyncServer(f.context), null)
+  assert.equal(await f.actions.syncWithSyncServer(f.context, { automatic: true }), null)
   assert.equal(cancelRetry, null, 'the run cancels the retry')
   f.context.dispatch = dispatch
   f.network.ipBlockRecoveryRunning = false

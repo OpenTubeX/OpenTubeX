@@ -170,6 +170,7 @@ function getScheduler(context) {
     requestAutoSync: restart => context.dispatch(restart ? 'restartSyncServerAutoSync' : 'startSyncServerAutoSync'),
     withSyncLock,
     isOffline: isSyncServerOffline,
+    isPaused: isSyncServerPaused,
     isLiveConnected: () => liveConnection.isConnected(),
     startLive: () => context.dispatch('startSyncServerLive'),
     stopLive: () => context.dispatch('stopSyncServerLive'),
@@ -187,10 +188,17 @@ function whenPageGesturesEnd() {
 }
 
 function isSyncServerOffline() {
-  // The IP block recovery script may take the connection down, so sync waits
-  // for it like for a lost connection instead of failing.
-  return getConnectionState() === 'offline' || isIpBlockRecoveryRunning() ||
+  return getConnectionState() === 'offline' ||
     (typeof navigator !== 'undefined' && navigator.onLine === false)
+}
+
+/**
+ * Whether syncs and refreshes that start on their own wait. The IP block
+ * recovery script may take the connection down, so they wait for it like for
+ * a lost connection instead of failing. Syncs the user starts still run.
+ */
+function isSyncServerPaused() {
+  return isSyncServerOffline() || isIpBlockRecoveryRunning()
 }
 
 function clearSyncServerDevices(commit) {
@@ -536,7 +544,7 @@ function removeDataLossNotifications() {
   removeOverNotifications(entry => entry.kind === 'sync-blocked')
 }
 
-async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, automatic = false, remoteOnly = false } = {}) {
+async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, automatic = false, background = false, remoteOnly = false } = {}) {
   const { commit, dispatch, rootGetters, rootState } = context
   // A sync merges the history, playlists, watch statistics, and subscriptions
   // of the data the store shows: a separate profile's, or else the shared ones.
@@ -567,7 +575,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   if (!settings.syncServerEnabled || !settings.syncServerToken) return null
   // Disconnecting cancels only the clients of syncs that reached the server.
   // A reconnect syncs again.
-  if (isSyncServerOffline()) return null
+  const startedOnItsOwn = automatic || background
+  if (startedOnItsOwn ? isSyncServerPaused() : isSyncServerOffline()) return null
   const encrypted = requiresEncryptedSync(settings)
   const dataScope = rootGetters.getActiveDataScope ?? null
   const scopeKey = syncScopeKey(dataScope)
@@ -575,7 +584,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   const remoteName = collection => scopedSyncCollection(collection, scopeKey)
   const networkClient = trackSyncClient(
     new SyncServerClient(settings.syncServerUrl, settings.syncServerToken),
-    { background: true }
+    { background: startedOnItsOwn }
   )
   let client = networkClient
   let encryptedCollections = null
@@ -1705,7 +1714,7 @@ const actions = {
     if (liveGeneration !== stopsBefore) return
     const settings = rootState.settings
     if (liveClient || !settings.syncServerEnabled || !settings.syncServerAutoSync ||
-        !settings.syncServerToken || !settings.syncServerPrivacyKey || isSyncServerOffline() ||
+        !settings.syncServerToken || !settings.syncServerPrivacyKey || isSyncServerPaused() ||
         (process.env.IS_CAPACITOR && isAppHidden())) return
     const generation = ++liveGeneration
     const client = new SyncServerClient(settings.syncServerUrl, settings.syncServerToken)
@@ -2537,7 +2546,7 @@ const actions = {
     // while hidden still counts as lost until the app is shown. This job runs
     // with network access. A regained connection publishes 'restored', whose
     // full sync uploads the edits made offline; the job waits for it.
-    if (isSyncServerOffline() && (!await checkConnection() || isSyncServerOffline())) return
+    if (isSyncServerPaused() && (!await checkConnection() || isSyncServerPaused())) return
     if (reconnectSync && !beforeNotifications) return reconnectSync
     // A running sync may skip as recent, or have read the server before the change.
     if (beforeNotifications) {
@@ -2580,7 +2589,7 @@ const actions = {
       )
     )
 
-    initializationDeferred = isSyncServerOffline()
+    initializationDeferred = isSyncServerPaused()
     if (initializationDeferred) return
 
     try {
@@ -2630,7 +2639,11 @@ const actions = {
         return
       }
     } catch (error) {
-      if (error instanceof SyncServerCancelledError) return
+      if (error instanceof SyncServerCancelledError) {
+        // A lost connection or a recovery run initializes again once it ends.
+        initializationDeferred = isSyncServerPaused()
+        return
+      }
       commit('setSyncServerError', error.message)
       // Remote-only syncs skip unchanged collections unless the last sync failed,
       // so this keeps the next background sync from skipping offline edits.
@@ -2647,7 +2660,8 @@ const actions = {
       // restart or a sync in the background, and automatic sync resumes once
       // nothing would be deleted anymore.
       try {
-        await dispatch('syncWithSyncServer', { notifyDataLoss: false })
+        const result = await dispatch('syncWithSyncServer', { notifyDataLoss: false, background: true })
+        if (result === null && isSyncServerPaused()) initializationDeferred = true
       } catch (error) {
         if (!(error instanceof SyncServerDataLossError)) throw error
         // Other windows already know, so a new window does not notify them again.
@@ -2664,7 +2678,7 @@ const actions = {
   },
 
   async refreshSyncServerDevices({ commit, dispatch, rootState }) {
-    if (isSyncServerOffline()) return
+    if (isSyncServerPaused()) return
     const settings = rootState.settings
     if (!settings.syncServerToken || !settings.syncServerPrivacyKey) {
       clearSyncServerDevices(commit)

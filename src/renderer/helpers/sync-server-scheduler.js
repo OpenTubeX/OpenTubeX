@@ -19,6 +19,7 @@ const EVENT_SYNC_DELAYS = {
 /**
  * @typedef {object} SyncRequestOptions
  * @property {boolean} [automatic] Started without a user action; stopping automatic sync cancels it.
+ * @property {boolean} [background] Started without a user action, but not stopped with automatic sync.
  * @property {boolean} [remoteOnly] Only checks for remote changes, so local edits stay pending.
  * @property {boolean} [skipIfRecent] Skips the sync if the last one finished recently.
  */
@@ -41,6 +42,8 @@ const EVENT_SYNC_DELAYS = {
  *   automatic sync the same way, through {@link start} or {@link restart}
  * @param {<T>(callback: () => T | Promise<T>) => Promise<T>} options.withSyncLock Excludes syncs in other windows
  * @param {() => boolean} options.isOffline
+ * @param {() => boolean} [options.isPaused] Whether syncs that start on their own wait, which
+ *   they also do while offline
  * @param {() => Promise<boolean>} options.isLiveConnected Whether a live connection reports remote changes
  * @param {() => unknown} options.startLive
  * @param {() => unknown} options.stopLive
@@ -55,6 +58,7 @@ export function createSyncScheduler({
   requestAutoSync,
   withSyncLock,
   isOffline,
+  isPaused = isOffline,
   isLiveConnected,
   startLive,
   stopLive,
@@ -90,6 +94,9 @@ export function createSyncScheduler({
   const isAutoSyncEnabled = settings =>
     settings.syncServerEnabled && settings.syncServerAutoSync && settings.syncServerToken
 
+  /** @param {SyncRequestOptions} options */
+  const cannotSync = options => options.automatic || options.background ? isPaused() : isOffline()
+
   /**
    * @param {SyncRequestOptions & Record<string, unknown>} [options]
    * @returns {Promise<unknown>}
@@ -102,7 +109,7 @@ export function createSyncScheduler({
     if (!getSettings().syncServerToken) {
       return Promise.reject(new Error('Connect to a sync server first'))
     }
-    if (isOffline() || (options.automatic && autoSyncSignal.aborted)) return Promise.resolve(null)
+    if (cannotSync(options) || (options.automatic && autoSyncSignal.aborted)) return Promise.resolve(null)
     // A remote-only check may skip all merges, so it cannot consume local work.
     if (activeSyncPromise && activeSyncRemoteOnly && !options.remoteOnly) {
       // The running check releases its hold before the queued sync takes one.
@@ -117,7 +124,7 @@ export function createSyncScheduler({
       let syncStarted = false
       const releaseHold = holdAndroidBackgroundWork()
       activeSyncPromise = withSyncLock(() => {
-        if (!getSettings().syncServerEnabled || isOffline() ||
+        if (!getSettings().syncServerEnabled || cannotSync(options) ||
             (options.automatic && autoSyncSignal.aborted)) return null
         if (options.skipIfRecent &&
             isRecentSync(getSettings().syncServerLastSyncAt)) {
@@ -162,7 +169,7 @@ export function createSyncScheduler({
       try {
         const connected = await isLiveConnected()
         const settings = getSettings()
-        if (signal.aborted || !isAutoSyncEnabled(settings) || isOffline()) return
+        if (signal.aborted || !isAutoSyncEnabled(settings) || isPaused()) return
         // A hidden mobile app has stopped its live connection on purpose; the
         // visibility handler syncs once it is shown again instead of polling
         // in the background.
@@ -206,7 +213,7 @@ export function createSyncScheduler({
   /** @param {string} reason the collection that changed, or `automatic` */
   function schedule(reason = 'data') {
     const settings = getSettings()
-    if (autoSyncController.signal.aborted || isOffline() ||
+    if (autoSyncController.signal.aborted || isPaused() ||
         !isAutoSyncEnabled(settings) ||
         !isSyncReasonEnabled(settings, reason)) {
       return
@@ -231,7 +238,7 @@ export function createSyncScheduler({
         eventSyncTimers.delete(reason)
         try {
           const settings = getSettings()
-          if (isOffline() ||
+          if (isPaused() ||
               !isAutoSyncEnabled(settings) ||
               !isSyncReasonEnabled(settings, reason)) return
           // iOS suspends a hidden app, which would stall the sync until it resumes.
