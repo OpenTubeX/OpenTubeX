@@ -2614,6 +2614,21 @@ test('disconnecting does not wait for a sync the startup hold blocks', async () 
   assert.equal(f.settings.syncServerSnapshot, '{}')
 })
 
+test('a sync requested for one account does not sync another that signed in while it waited', async () => {
+  let releaseHold
+  let holding = true
+  const held = new Promise(resolve => { releaseHold = resolve })
+  const f = fixture({}, { encrypted: true, syncServerHold: () => holding ? held : undefined })
+  const syncing = f.actions.syncWithSyncServer(f.context)
+  for (let i = 0; i < 20; i++) await Promise.resolve()
+  // Another window signs in to another account meanwhile.
+  f.settings.syncServerToken = 'replacement-token'
+  holding = false
+  releaseHold()
+  assert.equal(await syncing, null)
+  assert.equal(f.requests.length, 0)
+})
+
 test('an encrypted sync whose second profile fails to save keeps the download the main profile saved in the baseline', async () => {
   const { collections, respond } = encryptedSyncServer()
   const a = fixture({ syncServerDeviceId: 'desktop' }, { encrypted: true, respond })

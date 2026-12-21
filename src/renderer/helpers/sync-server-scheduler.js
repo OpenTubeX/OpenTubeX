@@ -34,7 +34,8 @@ const EVENT_SYNC_DELAYS = {
  * @param {object} options
  * @param {() => any} options.getSettings The current settings
  * @param {() => { syncServerStatus: string, syncServerLiveRemindersPending: boolean, syncServerDeletionMarksPending: boolean }} options.getSyncState
- * @param {(options: SyncRequestOptions & Record<string, unknown>) => Promise<unknown>} options.runSync Syncs once
+ * @param {(options: SyncRequestOptions & Record<string, unknown>) => Promise<unknown>} options.runSync Syncs once.
+ *   Its `account` option names the server URL and token the sync was requested for.
  * @param {(options: SyncRequestOptions) => Promise<unknown>} options.requestSync
  *   Starts a scheduled sync. The store passes it through its actions, which stay the
  *   only entry points, and back to {@link sync}.
@@ -155,6 +156,8 @@ export function createSyncScheduler({
     started.promise = withSyncLock(() => {
       if (!getSettings().syncServerEnabled || cannotSync(options) ||
           (options.automatic && autoSyncSignal.aborted)) return null
+      // Another window may have signed in to another account meanwhile.
+      if (accountOf(getSettings()) !== account) return null
       if (options.skipIfRecent &&
           isRecentSync(getSettings().syncServerLastSyncAt)) {
         return null
@@ -164,7 +167,7 @@ export function createSyncScheduler({
         // A full sync includes every collection, consuming all pending edits.
         clearEventSyncTimers()
       }
-      return runSync(options)
+      return runSync({ ...options, account })
     }).finally(() => {
       if (activeSync === started) activeSync = null
       if (!autoSyncSignal.aborted) requestAutoSync(syncStarted)

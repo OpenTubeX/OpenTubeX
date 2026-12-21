@@ -567,7 +567,7 @@ function removeDataLossNotifications() {
   removeOverNotifications(entry => entry.kind === 'sync-blocked')
 }
 
-async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, automatic = false, background = false, remoteOnly = false } = {}) {
+async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, automatic = false, background = false, remoteOnly = false, account = null } = {}) {
   const { commit, dispatch, rootGetters, rootState } = context
   // A sync merges the history, playlists, watch statistics, and subscriptions
   // of the data the store shows: a separate profile's, or else the shared ones.
@@ -602,6 +602,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   if (startedOnItsOwn ? isSyncServerPaused() : isSyncServerOffline()) return null
   // Disconnecting has cancelled the syncs that reached the server already.
   if (disconnecting > 0) return null
+  // A sign-in to another account may have finished while it waited.
+  if (account !== null && account !== `${settings.syncServerUrl}\n${settings.syncServerToken}`) return null
   const encrypted = requiresEncryptedSync(settings)
   const dataScope = rootGetters.getActiveDataScope ?? null
   const scopeKey = syncScopeKey(dataScope)
@@ -1672,7 +1674,8 @@ function installSyncServerListeners({ dispatch, rootState }) {
   }
   if (!lifecycleSyncStarted && typeof window !== 'undefined') {
     lifecycleSyncStarted = true
-    const reconnect = () => {
+    /** @param {boolean} [afterRecovery] whether an IP block recovery run ended, which may have deferred startup while the server was reachable */
+    const reconnect = (afterRecovery = false) => {
       const settings = rootState.settings
       // Android freezes a hidden app, which could leave the offline edits unsent.
       const releaseHold = settings.syncServerEnabled && settings.syncServerToken && settings.syncServerAutoSync &&
@@ -1688,7 +1691,7 @@ function installSyncServerListeners({ dispatch, rootState }) {
           // deletions that paused automatic sync.
           if ((rootState.settings.syncServerAutoSync &&
               isSyncReasonEnabled(rootState.settings, 'automatic')) ||
-              (initializationDeferred && rootState.settings.syncServerResumeAutoSync)) {
+              (initializationDeferred && (afterRecovery || rootState.settings.syncServerResumeAutoSync))) {
             await dispatch('initializeSyncServer', { skipIfRecent: false })
           }
         } catch (error) {
@@ -1719,7 +1722,7 @@ function installSyncServerListeners({ dispatch, rootState }) {
         dispatch('stopSyncServerLive')
       } else if (getConnectionState() !== 'offline') {
         // A connection that is still down reconnects once it is restored.
-        reconnect()
+        reconnect(true)
       }
     })
     // Live notifications stop while the app is hidden; check periodically instead.
