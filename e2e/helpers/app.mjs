@@ -1575,7 +1575,9 @@ export async function goTo(page, route) {
   }
 
   if (route === 'settings') {
-    const headerButton = page.locator('.topNav .settingsButton')
+    // The TV layout's rail replaces the header's Settings button.
+    const headerButton = page.locator('.topNav .settingsButton, .tvNavRail [data-settings-window-icon="settings"]')
+      .filter({ visible: true }).first()
     if (await headerButton.isVisible()) {
       await headerButton.click()
     } else {
