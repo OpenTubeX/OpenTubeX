@@ -4093,7 +4093,9 @@ const NETWORK_CHANGE_SAFE_MARGIN_SECONDS = 5
 
 // Apply the limit for metered and roaming networks when the network or the limit changes during
 // playback, for example when leaving Wi-Fi for mobile data, and lift it again when returning
-watch([networkMetered, networkRoaming, networkQualityLimit], ([metered, roaming], [wasMetered, wasRoaming]) => {
+watch([networkMetered, networkRoaming, networkQualityLimit], ([metered, roaming, limit], [wasMetered, wasRoaming, previousLimit]) => {
+  // A quality the viewer picked no longer bypasses the limit
+  const overrideEnded = ((metered && !wasMetered) || (roaming && !wasRoaming)) && networkQualityLimitOverridden.value
   if ((metered && !wasMetered) || (roaming && !wasRoaming)) {
     networkQualityLimitOverridden.value = false
   }
@@ -4105,11 +4107,15 @@ watch([networkMetered, networkRoaming, networkQualityLimit], ([metered, roaming]
   player.configure('abr.restrictions.maxPixels', getAutoQualityMaxPixels(networkQualityLimit.value))
 
   if (props.format === 'legacy') {
+    // A progressive source only reloads for a different quality the limit asks for
+    if (limit === previousLimit && !overrideEnded) return
+    // A stricter limit leaves a source at or below it alone, a lifted one returns to the preferred quality
+    const onlyLower = overrideEnded || limitHeight(limit) < limitHeight(previousLimit)
     if (hasLoaded.value) {
-      switchLegacyFormatForNetwork()
+      switchLegacyFormatForNetwork({ onlyLower })
     } else {
       // The source that is loading may be above the new limit
-      legacyNetworkLimitPending = true
+      legacyNetworkLimitPending = { onlyLower: (legacyNetworkLimitPending?.onlyLower ?? true) && onlyLower }
     }
     return
   }
@@ -4136,20 +4142,29 @@ watch([networkMetered, networkRoaming, networkQualityLimit], ([metered, roaming]
 })
 
 /** Whether the network quality limit changed while a legacy source loaded */
-let legacyNetworkLimitPending = false
+/** @type {{ onlyLower: boolean } | null} */
+let legacyNetworkLimitPending = null
+
+/** @param {string} limit a network quality limit, such as `'720'` or `'none'` */
+function limitHeight(limit) {
+  return limit === 'none' ? Infinity : Number.parseInt(limit)
+}
 
 /**
  * Progressive sources don't adapt, so switch loaded legacy playback to the format of the preferred
  * quality like the quality menu does, keeping its position, rate, paused state and captions.
+ * @param {{ onlyLower: boolean }} options `onlyLower` keeps a source at or below the preferred quality
  */
-function switchLegacyFormatForNetwork() {
-  legacyNetworkLimitPending = false
+function switchLegacyFormatForNetwork({ onlyLower }) {
+  legacyNetworkLimitPending = null
   if (props.legacyFormats.length === 0 || activeLegacyFormat.value === null) return
 
   const format = findLegacyFormatForQuality(props.legacyFormats, preferredVideoQuality.value)
-  // Another format of the same quality, which the viewer may have picked, meets the limit too
   const readResolution = getLegacyFormatResolution(props.legacyFormats)
-  if (readResolution(format) === readResolution(activeLegacyFormat.value)) return
+  const targetResolution = readResolution(format) ?? 0
+  const activeResolution = readResolution(activeLegacyFormat.value) ?? 0
+  // Another format of the same quality, which the viewer may have picked, meets the limit too
+  if (activeResolution === targetResolution || (onlyLower && activeResolution < targetResolution)) return
 
   events.dispatchEvent(new CustomEvent('setLegacyFormat', {
     detail: {
@@ -10234,7 +10249,7 @@ async function loadLocalCaption(captionPlayer) {
     }
 
     const track = await addCaptionTrack(caption, captionPlayer)
-    if (captionPlayer !== player) {
+    if (captionPlayer !== player || track === null) {
       return false
     }
 
@@ -10371,9 +10386,11 @@ function captionOfTrack(track) {
  * ones load through the request filter, or for native tracks, once shown.
  * @param {{ url: string, label: string, language: string, mimeType: string }} caption
  * @param {shaka.Player} [captionPlayer]
- * @returns {Promise<shaka.extern.Track>}
+ * @returns {Promise<shaka.extern.Track | null>} null when another source loaded meanwhile
  */
 async function addCaptionTrack(caption, captionPlayer = player) {
+  const generation = loadGeneration
+  const loaded = hasLoaded.value
   const translated = isTranslatedCaptionUrl(caption.url)
   const nativeTrack = translated && captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS
   // Shaka would load other formats of native tracks right away, so a translation starts as an empty WebVTT track.
@@ -10382,6 +10399,8 @@ async function addCaptionTrack(caption, captionPlayer = player) {
     : nativeTrack
       ? `data:text/vtt;charset=utf-8,WEBVTT%0A%0ANOTE%20${++nextTranslatedCaptionPlaceholder}%0A`
       : caption.url
+  // A source that loaded while the request was authenticated adds its own captions
+  if (generation !== loadGeneration || (loaded && !hasLoaded.value)) return null
   const track = await captionPlayer.addTextTrackAsync(
     url,
     caption.language,
@@ -10469,6 +10488,7 @@ async function selectCaptionTranslation(caption, captionPlayer) {
       await getTranslatedCaptionRequestUrl(nativeTrack ? toNativeCaptionUrl(caption.url) : caption.url, caption.url, false)
     }
     track ??= await addCaptionTrack(caption, captionPlayer)
+    if (track === null) return false
   } catch (error) {
     // A download the user declined needs no message
     if (!(error instanceof TranslationDownloadNotConfirmedError)) handleError(error, 'addTextTrackAsync', caption)
@@ -11335,7 +11355,7 @@ function registerLegacyQualitySelection() {
 
     // A format switch applies a limit that changed meanwhile once it restored the playback state
     if (loaded && legacyNetworkLimitPending && pendingFormatSwitchState === null) {
-      switchLegacyFormatForNetwork()
+      switchLegacyFormatForNetwork(legacyNetworkLimitPending)
     }
   }
 }
@@ -14054,8 +14074,8 @@ async function handleLoaded() {
     }
   }
 
+  // Kept until restored, so a reload that replaces this one restores it instead
   const translation = restoreCaptionTranslation
-  restoreCaptionTranslation = null
   let translationTrack = null
   if (translation !== null && restoreCaptionIndex !== null && !isLive.value) {
     try {
@@ -14069,6 +14089,7 @@ async function handleLoaded() {
       return
     }
   }
+  restoreCaptionTranslation = null
 
   loadChapterThumbnails()
 
@@ -14522,9 +14543,9 @@ watch(
     }
 
     if (legacyNetworkLimitPending && newFormat === 'legacy') {
-      switchLegacyFormatForNetwork()
+      switchLegacyFormatForNetwork(legacyNetworkLimitPending)
     }
-    legacyNetworkLimitPending = false
+    legacyNetworkLimitPending = null
   }
 )
 

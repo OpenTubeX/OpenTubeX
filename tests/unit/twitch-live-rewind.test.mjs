@@ -81,7 +81,7 @@ for (const pauseDuringLoad of [false, true]) {
       hasPlaybackPosition: { value: true },
       sourceStartTime: 0,
       legacyFormatSelection: Promise.resolve(),
-      legacyNetworkLimitPending: false,
+      legacyNetworkLimitPending: null,
       switchLegacyFormatForNetwork() {},
       video: { value: videoElement },
       lastMediaPosition: 0,
