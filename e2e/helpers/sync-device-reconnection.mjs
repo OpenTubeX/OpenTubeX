@@ -209,7 +209,11 @@ export async function verifySyncDeviceReconnection(page, { conflict = false, pho
       await expect(prompt).toBeHidden({ timeout: 30_000 })
       expect(revoked).toBe(true)
     }
-    await expect.poll(() => page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.state.settings.syncServerToken), { timeout: 30_000 }).toBe('')
+    // Disconnecting clears the token first and sets the idle status once it cleared the rest.
+    await expect.poll(() => page.evaluate(() => {
+      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+      return [store.state.settings.syncServerToken, store.state.syncServer.syncServerStatus]
+    }), { timeout: 30_000 }).toEqual(['', 'idle'])
     expect(document.deletedSessions[deviceId]).toEqual(sessionIds)
     expect(document.deletedSessions[`revoked:${deviceId}`]).toEqual(intentionalDeletion ? undefined : sessionIds)
     expect(document.deletedSessions[`revoked-login:${deviceId}`]).toEqual(intentionalDeletion ? undefined : ['old-login'])
