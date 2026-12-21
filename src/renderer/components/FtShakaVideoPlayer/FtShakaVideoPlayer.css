@@ -146,6 +146,12 @@
     pointer-events 0s 0.3s allow-discrete;
 }
 
+/* A quick second tap in the center plays or pauses, so it must reach the surface
+   even where it lands on a center button that the first tap revealed. */
+.ftVideoPlayer[data-center-tap-pending] :deep(.shaka-big-buttons-container > button) {
+  pointer-events: none;
+}
+
 .player {
   width: 100%;
 

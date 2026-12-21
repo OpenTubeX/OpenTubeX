@@ -47,8 +47,9 @@ export function useMobileFullscreenGestures({
   isPlayerSurfaceTarget,
   isScrollMiniPlayerActive,
   isShortsPlayer,
-  // Shorts keep their controls in view on touch screens, so a tap pauses or resumes them instead.
-  toggleShortsPlayback = () => {},
+  // Shorts keep their controls in view on touch screens, so a tap pauses or
+  // resumes them instead. Elsewhere, a double tap in the center does.
+  togglePlayback = () => {},
   seekOnDoubleTap,
   isDoubleTapSeekEnabled = () => true,
   isTwoFingerTapEnabled = () => false,
@@ -177,7 +178,10 @@ export function useMobileFullscreenGestures({
   // Whether the waiting side tap shows the controls
   let pendingMobileSurfaceTap = false
   /** @type {{ direction: number, time: number } | null} */
-  let lastMobileSideTap = null
+  let lastMobileSurfaceTap = null
+  // Ends the window in which the center buttons let a second tap through.
+  /** @type {number | null} */
+  let mobileCenterTapTimer = null
   /** @type {HTMLElement | null} */
   let mobileSeekFeedback = null
   // Commits the current run of double-tap seeks.
@@ -267,7 +271,7 @@ export function useMobileFullscreenGestures({
     if (!surfaceTap) {
       clearTimeout(mobileSurfaceTapTimer)
       mobileSurfaceTapTimer = null
-      lastMobileSideTap = null
+      lastMobileSurfaceTap = null
     }
     if (!surfaceTap && !isSwipeControlTarget(event.target)) return
     // A new touch supersedes a fullscreen swipe that is still settling.
@@ -329,7 +333,7 @@ export function useMobileFullscreenGestures({
     if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) >= 12) {
       clearTimeout(mobileSurfaceTapTimer)
       mobileSurfaceTapTimer = null
-      lastMobileSideTap = null
+      lastMobileSurfaceTap = null
     }
     // Lock the direction once: horizontal seeking must not turn into a
     // volume/brightness adjustment or fullscreen exit after sideways drift.
@@ -584,7 +588,7 @@ export function useMobileFullscreenGestures({
       mobileSurfaceSuppressTouchEndUntil = performance.now() + 350
       event.preventDefault()
       event.stopImmediatePropagation()
-      queueMobilePlayerSurfaceTap(!gesture.controlsShownAtStart, gesture.tapDirection)
+      queueMobilePlayerSurfaceTap(!gesture.controlsShownAtStart, gesture.tapDirection, event.timeStamp)
       return true
     }
 
@@ -782,7 +786,7 @@ export function useMobileFullscreenGestures({
 
     clearTimeout(mobileSurfaceTapTimer)
     mobileSurfaceTapTimer = null
-    lastMobileSideTap = null
+    lastMobileSurfaceTap = null
     const wasActive = mobileFullscreenGesture !== null || mobileFullscreenSwiping.value
     if (mobileFullscreenGesture?.minimizing) miniPlayerDrag.finish(false)
     if (mobileFullscreenGesture?.adjusting || mobileFullscreenGesture?.dismissing || mobileFullscreenGesture?.skipping || mobileFullscreenGesture?.seeking) {
@@ -815,7 +819,7 @@ export function useMobileFullscreenGestures({
     if (!controls || !controlsContainer) return
 
     if (isShortsPlayer()) {
-      toggleShortsPlayback()
+      togglePlayback()
       return
     }
 
@@ -834,15 +838,21 @@ export function useMobileFullscreenGestures({
     }
   }
 
-  function queueMobilePlayerSurfaceTap(showControls, direction) {
+  /**
+   * @param {boolean} showControls
+   * @param {number} direction
+   * @param {number} [now] The input time at which the tap ended. Unlike the
+   *   time it is handled at, a busy main thread doesn't delay it.
+   */
+  function queueMobilePlayerSurfaceTap(showControls, direction, now = performance.now()) {
     const controls = getControls()
     const pendingTap = mobileSurfaceTapTimer === null ? null : pendingMobileSurfaceTap
     clearTimeout(mobileSurfaceTapTimer)
     mobileSurfaceTapTimer = null
     // A tap that cannot pair with a waiting side tap applies that tap first,
     // so two taps on a Short pause and resume it.
-    if (pendingTap !== null && (direction === 0 || lastMobileSideTap?.direction !== direction)) {
-      lastMobileSideTap = null
+    if (pendingTap !== null && (direction === 0 || lastMobileSurfaceTap?.direction !== direction)) {
+      lastMobileSurfaceTap = null
       applyMobilePlayerSurfaceTap(pendingTap)
     }
     // Once a double tap seeks, each further tap on its side seeks further.
@@ -850,24 +860,41 @@ export function useMobileFullscreenGestures({
     // Any other tap ends the run first.
     if (!continuesSeek) finishMobileSeek()
     if (controls?.anySettingsMenusAreOpen()) {
-      lastMobileSideTap = null
+      lastMobileSurfaceTap = null
       controls.hideSettingsMenus()
+      return
+    }
+
+    if (!direction && !isShortsPlayer() && !isPlaybackEnded() && !isScrollMiniPlayerActive()) {
+      // The first tap applies right away, so that it does not wait for a
+      // second one. A second tap plays or pauses, without having to aim at the
+      // play button that the first tap only revealed.
+      if (lastMobileSurfaceTap?.direction === 0 && now - lastMobileSurfaceTap.time <= doubleTapWindow) {
+        lastMobileSurfaceTap = null
+        setShowUiOnPaused(true)
+        showAllControls()
+        controls?.showUI()
+        togglePlayback()
+        return
+      }
+      lastMobileSurfaceTap = { direction: 0, time: now }
+      holdMobileCenterTap()
+      applyMobilePlayerSurfaceTap(showControls)
       return
     }
 
     const seekDistance = controls?.getConfig().tapSeekDistance ?? 0
     if (!direction || seekDistance <= 0 || !isDoubleTapSeekEnabled()) {
-      lastMobileSideTap = null
+      lastMobileSurfaceTap = null
       applyMobilePlayerSurfaceTap(showControls)
       return
     }
 
     // Own both taps: Shaka requires visible controls before it starts counting
     // side taps, which otherwise consumes the first tap just to show the UI.
-    const now = performance.now()
-    const doubleTap = continuesSeek || (lastMobileSideTap?.direction === direction &&
-      now - lastMobileSideTap.time <= doubleTapWindow)
-    lastMobileSideTap = { direction, time: now }
+    const doubleTap = continuesSeek || (lastMobileSurfaceTap?.direction === direction &&
+      now - lastMobileSurfaceTap.time <= doubleTapWindow)
+    lastMobileSurfaceTap = { direction, time: now }
     if (doubleTap) {
       const seekState = getSeekState()
       // Only previews the seek, until the run ends.
@@ -884,8 +911,21 @@ export function useMobileFullscreenGestures({
     pendingMobileSurfaceTap = showControls
     mobileSurfaceTapTimer = window.setTimeout(() => {
       mobileSurfaceTapTimer = null
-      lastMobileSideTap = null
+      lastMobileSurfaceTap = null
       applyMobilePlayerSurfaceTap(showControls)
+    }, doubleTapWindow)
+  }
+
+  // Until a second tap can no longer follow, the center buttons that a tap
+  // revealed, or that still fade out after a tap hid them, let it through to
+  // the surface, see FtShakaVideoPlayer.css.
+  function holdMobileCenterTap() {
+    const container = getContainer()
+    clearTimeout(mobileCenterTapTimer)
+    container?.setAttribute('data-center-tap-pending', '')
+    mobileCenterTapTimer = window.setTimeout(() => {
+      mobileCenterTapTimer = null
+      container?.removeAttribute('data-center-tap-pending')
     }, doubleTapWindow)
   }
 
@@ -1012,7 +1052,7 @@ export function useMobileFullscreenGestures({
       return true
     }
     mobilePlayerSuppressClickUntil = 0
-    queueMobilePlayerSurfaceTap(!areControlsShown(), getMobileTapDirection(event.clientX))
+    queueMobilePlayerSurfaceTap(!areControlsShown(), getMobileTapDirection(event.clientX), event.timeStamp)
     return true
   }
 
@@ -1143,6 +1183,7 @@ export function useMobileFullscreenGestures({
     adjustments?.cancel()
     clearTimeout(mobileFullscreenSettleTimer)
     clearTimeout(mobileSurfaceTapTimer)
+    clearTimeout(mobileCenterTapTimer)
     mobileSwipeStyleFramePending = false
     releaseMobileSwipePageGesture?.()
     releaseMobileSwipePageGesture = null

@@ -116,10 +116,14 @@ test('fullscreen swipe controls respect the idle delay and subsequent surface ta
 
     // A fresh tap must reveal controls once and still allow them to hide.
     const bounds = await player.boundingBox()
+    // Each tap waits out the previous one's double-tap window, in which a
+    // second center tap would play or pause instead.
     await tap(bounds.x + bounds.width / 2, bounds.y + bounds.height * 0.35)
     await expect(controls).toHaveAttribute('shown', 'true')
+    await expect(player).not.toHaveAttribute('data-center-tap-pending')
     await tap(bounds.x + bounds.width / 2, bounds.y + bounds.height * 0.35)
     await expect(controls).not.toHaveAttribute('shown', { timeout: 1000 })
+    await expect(player).not.toHaveAttribute('data-center-tap-pending')
     await tap(bounds.x + bounds.width / 2, bounds.y + bounds.height * 0.35)
     await expect(controls).toHaveAttribute('shown', 'true')
     await expect(controls).not.toHaveAttribute('shown', { timeout: 15000 })

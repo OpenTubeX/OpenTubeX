@@ -85,6 +85,8 @@ test('audio surface taps toggle controls without interrupting playback', {
         await video.evaluate((element, paused) => paused ? element.pause() : element.play(), paused)
         await controls.evaluate(element => element.removeAttribute('shown'))
         for (const shown of [true, false, true]) {
+          // A second center tap within the double-tap window would play or pause.
+          await expect(player).not.toHaveAttribute('data-center-tap-pending')
           const bounds = await player.boundingBox()
           await tapAt(bounds.x + bounds.width / 2, bounds.y + bounds.height / 4)
           if (shown) await expect(controls).toHaveAttribute('shown', 'true')
@@ -97,6 +99,7 @@ test('audio surface taps toggle controls without interrupting playback', {
         }
       }
       // The central button must still own its tap when controls are visible.
+      await expect(player).not.toHaveAttribute('data-center-tap-pending')
       const playButton = await player.locator('.shaka-big-buttons-container .shaka-play-button').boundingBox()
       await tapAt(playButton.x + playButton.width / 2, playButton.y + playButton.height / 2)
       await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)

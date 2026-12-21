@@ -459,7 +459,7 @@
             :aria-label="shortsPaused
               ? $t('Video.Player.Scroll Mini Player.Play')
               : $t('Video.Player.Scroll Mini Player.Pause')"
-            @click.stop="toggleShortsPlayback"
+            @click.stop="togglePlayback"
           >
             <svg
               v-if="playbackEnded"
@@ -6310,7 +6310,8 @@ function handlePlayerControlDoubleClick(event) {
   )
   if (!interactiveTarget && isCapacitorMobilePlayer()) {
     // Keep side double-tap seeking, but replace center double-tap
-    // fullscreen with the vertical phone gesture.
+    // fullscreen with the vertical phone gesture. A center double tap plays
+    // or pauses instead (useMobileFullscreenGestures.js).
     if (getMobileTapDirection(event.clientX) !== 0) {
       return
     }
@@ -6462,7 +6463,7 @@ const {
   isPlayerSurfaceTarget,
   isScrollMiniPlayerActive: () => scrollMiniPlayerActive.value,
   isShortsPlayer: () => props.shortsPlayer,
-  toggleShortsPlayback,
+  togglePlayback,
   seekOnDoubleTap: seconds => {
     if (!canSeek()) return 0
     const multiplier = seekIntervalMultiplyByPlaybackRate.value ? getCurrentPlaybackRate() : 1
@@ -10628,7 +10629,7 @@ function toggleCaptions() {
   return true
 }
 
-function toggleShortsPlayback() {
+function togglePlayback() {
   // A tap that waited for a double tap can land after navigation suspended this Short.
   if (shortsNavigationSuspended.value) return
   if (video.value.paused) {

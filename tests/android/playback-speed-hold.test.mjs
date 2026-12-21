@@ -113,6 +113,8 @@ test('touch holds double playback speed and restore it on release', {
       await touch('touchStart', bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
       await touch('touchEnd')
       await expect(controls).toHaveAttribute('shown', 'true')
+      // The center button lets taps through to the surface during the double-tap window.
+      await expect(player).not.toHaveAttribute('data-center-tap-pending')
       await playButton.click()
       await expect.poll(() => video.evaluate(video => video.paused)).toBe(true)
       await playButton.click()
