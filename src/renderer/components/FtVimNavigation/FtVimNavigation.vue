@@ -18,11 +18,11 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from 'vue'
-import { KeyboardShortcuts } from '../../../constants'
+import { isKeyboardShortcutEditable, KeyboardShortcuts } from '../../../constants'
 import store from '../../store/index'
 import { isTextField } from '../../helpers/focusWithRemote'
 import { getNavigationRoot, getStickScrollTarget } from '../../helpers/gamepadNavigation'
-import { matchKeyboardShortcutSequence } from '../../helpers/keyboardShortcuts'
+import { matchesKeyboardShortcut, matchKeyboardShortcutSequence } from '../../helpers/keyboardShortcuts'
 import {
   activateLinkHint,
   collectLinkHintTargets,
@@ -108,14 +108,18 @@ let sequenceTimeout = 0
  * @param {KeyboardEvent} event
  */
 function handleKeydown(event) {
+  // Keys the app sends itself, such as the gamepad's play/pause, go to their
+  // target.
+  if (!event.isTrusted) return
   if (hints.value.length > 0) {
     handleHintKeydown(event)
     return
   }
   // Shift and the other modifiers alone are part of the next key.
   if (MODIFIER_KEYS.has(event.key)) return
-  if (props.paused || event.isComposing || !takesKeysFrom(event.target)) {
+  if (props.paused || event.isComposing || !takesKeysFrom(event.target) || isAppShortcut(event)) {
     resetSequence()
+    stopHeldScroll()
     return
   }
 
@@ -153,6 +157,18 @@ function handleKeydown(event) {
   }
 }
 
+/**
+ * App shortcuts set while this navigation was off may use its keys, and keep
+ * them.
+ * @param {KeyboardEvent} event
+ */
+function isAppShortcut(event) {
+  return Object.entries(KeyboardShortcuts.APP).some(([group, shortcuts]) => group !== 'VIM' &&
+    Object.entries(shortcuts).some(([code, shortcut]) => (
+      isKeyboardShortcutEditable(['APP', group, code], shortcut) && matchesKeyboardShortcut(event, shortcut)
+    )))
+}
+
 function resetSequence() {
   sequence = []
   clearTimeout(sequenceTimeout)
@@ -187,10 +203,6 @@ function getScrollBehavior() {
   return store.getters.getDisableSmoothScrolling || isReducedMotionEnabled() ? 'instant' : 'smooth'
 }
 
-function getScroller() {
-  return getStickScrollTarget() ?? document.scrollingElement
-}
-
 /** @type {{ code: string, frame: number } | null} */
 let heldScroll = null
 
@@ -199,7 +211,7 @@ let heldScroll = null
  * @param {KeyboardEvent} event
  */
 function scrollByStep(direction, event) {
-  const scroller = getScroller()
+  const scroller = getStickScrollTarget()
   if (scroller === null) return
   if (!event.repeat) {
     scroller.scrollBy({ top: direction * SCROLL_STEP, behavior: getScrollBehavior() })
@@ -232,7 +244,7 @@ function stopHeldScroll() {
  * @param {1 | -1} direction
  */
 function scrollByHalfPage(direction) {
-  const scroller = getScroller()
+  const scroller = getStickScrollTarget()
   scroller?.scrollBy({ top: direction * scroller.clientHeight / 2, behavior: getScrollBehavior() })
 }
 
@@ -240,7 +252,7 @@ function scrollByHalfPage(direction) {
  * @param {boolean} bottom
  */
 function scrollToEdge(bottom) {
-  const scroller = getScroller()
+  const scroller = getStickScrollTarget()
   scroller?.scrollTo({ top: bottom ? scroller.scrollHeight : 0, behavior: getScrollBehavior() })
 }
 

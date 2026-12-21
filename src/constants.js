@@ -552,11 +552,37 @@ function getConfiguredKeyboardShortcuts(overrides = {}) {
 /**
  * Removes overrides for reserved shortcuts and ranges, which represent
  * multiple keys and cannot be replaced by recording one keyboard event.
+ * Overrides of shortcuts this version doesn't know stay, so a newer version's
+ * choices survive starting an older one, also on other synced devices.
  * @param {string | object} overrides
  * @returns {string}
  */
 function sanitizeKeyboardShortcutOverrides(overrides) {
-  return JSON.stringify(getEditableKeyboardShortcutOverrides(overrides))
+  return JSON.stringify(mergeUnknownKeyboardShortcutOverrides(
+    DefaultKeyboardShortcuts,
+    getEditableKeyboardShortcutOverrides(overrides),
+    parseKeyboardShortcutOverrides(overrides)
+  ))
+}
+
+/**
+ * @param {object} defaults
+ * @param {object} editableOverrides
+ * @param {unknown} overrides
+ * @returns {object}
+ */
+function mergeUnknownKeyboardShortcutOverrides(defaults, editableOverrides, overrides) {
+  if (!overrides || typeof overrides !== 'object') return editableOverrides
+  const merged = { ...editableOverrides }
+  for (const [key, value] of Object.entries(overrides)) {
+    if (!Object.hasOwn(defaults, key)) {
+      merged[key] = value
+    } else if (typeof defaults[key] === 'object') {
+      const nested = mergeUnknownKeyboardShortcutOverrides(defaults[key], editableOverrides[key] ?? {}, value)
+      if (Object.keys(nested).length > 0) merged[key] = nested
+    }
+  }
+  return merged
 }
 
 /**

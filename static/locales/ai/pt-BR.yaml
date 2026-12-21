@@ -576,7 +576,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navegação no estilo Vim'
-      Description: 'Role com J e K e abra links digitando as dicas que o F mostra, como no Vimium. Um player em foco mantém seus próprios atalhos.'
+      Description: 'Por padrão, J e K rolam a página e F mostra dicas que abrem um link quando você as digita, como no Vimium. Um player em foco mantém seus próprios atalhos.'
     Open Profile List First:
       Label: Abrir primeiro a lista de perfis
       Description: Clique com o botão direito no ícone do perfil ou mantenha-o pressionado para abrir as configurações rápidas.

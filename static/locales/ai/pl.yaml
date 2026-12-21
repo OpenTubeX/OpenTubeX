@@ -392,7 +392,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Nawigacja w stylu Vim'
-      Description: 'Przewijaj klawiszami J i K oraz otwieraj odnośniki, wpisując podpowiedzi wyświetlane po naciśnięciu F, jak w Vimium. Aktywny odtwarzacz zachowuje własne skróty.'
+      Description: 'Domyślnie klawisze J i K przewijają stronę, a F wyświetla podpowiedzi, których wpisanie otwiera odnośnik, jak w Vimium. Odtwarzacz z fokusem zachowuje własne skróty.'
     Open Profile List First:
       Label: Najpierw otwieraj listę profili
       Description: Kliknij ikonę profilu prawym przyciskiem myszy lub przytrzymaj ją, aby otworzyć szybkie ustawienia.
@@ -2369,7 +2369,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Utwórz nową kartę incognito
   Shortcuts Label: Skróty
   Refresh Subscriptions: Odśwież kanał subskrypcji
-  Sequence Hint: 'Te skróty mogą też składać się z dwóch klawiszy naciśniętych jeden po drugim, np. G G. Aktywny odtwarzacz zachowuje własne skróty.'
+  Sequence Hint: 'Te skróty mogą też składać się z dwóch klawiszy naciśniętych jeden po drugim, np. G G. Odtwarzacz z fokusem zachowuje własne skróty.'
   Scroll Down: 'Przewiń w dół'
   Scroll Up: 'Przewiń w górę'
   Scroll Half Page Down: 'Przewiń o pół strony w dół'

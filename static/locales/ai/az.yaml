@@ -645,7 +645,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Vim üslubunda naviqasiya'
-      Description: 'J və K ilə sürüşdürün, F-in göstərdiyi ipuclarını yazaraq linkləri açın, Vimium-da olduğu kimi. Fokuslanmış oynadıcı öz qısayollarını saxlayır.'
+      Description: 'Defolt olaraq J və K sürüşdürür, F isə yazdığınız zaman linki açan ipuclarını göstərir, Vimium-da olduğu kimi. Fokuslanmış oynadıcı öz qısayollarını saxlayır.'
     Open Profile List First:
       Label: Əvvəlcə profil siyahısını aç
       Description: Sürətli ayarları açmaq üçün profil nişanına sağ klikləyin və ya onu basıb saxlayın.

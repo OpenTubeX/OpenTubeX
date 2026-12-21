@@ -623,7 +623,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navigazione in stile Vim'
-      Description: 'Scorri con J e K e apri i link digitando le etichette mostrate da F, come con Vimium. Un lettore con il focus mantiene le proprie scorciatoie.'
+      Description: 'Per impostazione predefinita, J e K scorrono la pagina e F mostra etichette che aprono un link quando le digiti, come con Vimium. Un lettore con il focus mantiene le proprie scorciatoie.'
     Open Profile List First:
       Label: Apri prima l’elenco dei profili
       Description: Fai clic con il pulsante destro sull’icona del profilo o tienila premuta per aprire le impostazioni rapide.

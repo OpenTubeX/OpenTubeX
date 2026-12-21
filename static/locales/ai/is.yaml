@@ -623,7 +623,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Leiðsögn í Vim-stíl'
-      Description: 'Skrunaðu með J og K og opnaðu tengla með því að slá inn vísbendingarnar sem F sýnir, eins og í Vimium. Spilari sem er í fókus heldur sínum eigin flýtileiðum.'
+      Description: 'Sjálfgefið skruna J og K, og F sýnir vísbendingar sem opna tengil þegar þú slærð þær inn, eins og í Vimium. Spilari sem er í fókus heldur sínum eigin flýtileiðum.'
     Open Profile List First:
       Label: Opna prófílalistann fyrst
       Description: Hægrismelltu á prófíltáknið eða haltu því inni til að opna flýtistillingar.
@@ -3230,7 +3230,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Stofna nýjan huliðsflipa
   Shortcuts Label: Flýtileiðir
   Refresh Subscriptions: Endurnýja áskriftastrauminn
-  Sequence Hint: 'Þessar flýtileiðir geta líka verið tveir lyklar sem ýtt er á hvorn á eftir öðrum, eins oG G g. Spilari sem er í fókus heldur sínum eigin flýtileiðum.'
+  Sequence Hint: 'Þessar flýtileiðir geta líka verið tveir lyklar sem ýtt er á hvorn á eftir öðrum, eins og G G. Spilari sem er í fókus heldur sínum eigin flýtileiðum.'
   Scroll Down: 'Skruna niður'
   Scroll Up: 'Skruna upp'
   Scroll Half Page Down: 'Skruna hálfa síðu niður'

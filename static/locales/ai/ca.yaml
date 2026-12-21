@@ -783,7 +783,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navegació a l''estil Vim'
-      Description: 'Permet desplaçar-se amb J i K i obrir enllaços escrivint les etiquetes que mostra F, com amb Vimium. Un reproductor enfocat conserva les seves pròpies dreceres.'
+      Description: 'Per defecte, J i K desplacen la pàgina i F mostra etiquetes que obren un enllaç quan les escriviu, com amb Vimium. Un reproductor enfocat conserva les seves pròpies dreceres.'
     Open Profile List First:
       Label: Obre primer la llista de perfils
       Description: Feu clic amb el botó dret a la icona del perfil o manteniu-la premuda per obrir la configuració ràpida.

@@ -565,7 +565,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navegación al estilo Vim'
-      Description: 'Permite desplazarse con J y K, y abrir enlaces escribiendo las etiquetas que muestra F, como con Vimium. Un reproductor enfocado conserva sus propios atajos.'
+      Description: 'De forma predeterminada, J y K desplazan la página y F muestra etiquetas que abren un enlace al escribirlas, como con Vimium. Un reproductor enfocado conserva sus propios atajos.'
     Open Profile List First:
       Label: Abrir primero la lista de perfiles
       Description: Haz clic derecho o mantén pulsado el icono del perfil para abrir los ajustes rápidos.

@@ -718,7 +718,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Vim 스타일 탐색'
-      Description: 'J와 K로 스크롤하고, F를 누르면 표시되는 힌트를 입력해 링크를 엽니다(Vimium과 같은 방식). 포커스된 플레이어는 자체 단축키를 유지합니다.'
+      Description: '기본적으로 J와 K로 스크롤하고, F를 누르면 표시되는 힌트를 입력해 링크를 엽니다(Vimium과 같은 방식). 포커스된 플레이어는 자체 단축키를 유지합니다.'
     Open Profile List First:
       Label: 프로필 목록 먼저 열기
       Description: 프로필 아이콘을 마우스 오른쪽 버튼으로 클릭하거나 길게 누르면 빠른 설정이 열립니다.

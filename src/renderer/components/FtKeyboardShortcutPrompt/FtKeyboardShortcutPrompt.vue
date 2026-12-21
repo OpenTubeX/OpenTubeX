@@ -92,6 +92,7 @@
                         }"
                         :data-shortcut-path="binding.path"
                         :data-captures-keys="recordingShortcutPath === binding.path || undefined"
+                        :data-settings-escape-scope="recordingShortcutPath === binding.path || undefined"
                         :aria-label="$t('KeyboardShortcutPrompt.Change Shortcut', { action: shortcut.label })"
                         @click.stop="beginShortcutRecording(binding)"
                         @keydown="handleShortcutKeydown($event, binding)"

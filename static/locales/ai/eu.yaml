@@ -623,7 +623,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Vim estiloko nabigazioa'
-      Description: 'Korritu J eta K teklekin, eta ireki estekak F-k erakusten dituen etiketak idatziz, Vimium-en bezala. Fokuratutako erreproduzigailuak bere lasterbideak gordetzen ditu.'
+      Description: 'Modu lehenetsian, J eta K teklek korritzen dute, eta F-k etiketak erakusten ditu, idazten dituzunean esteka bat irekitzen dutenak, Vimium-en bezala. Fokuratutako erreproduzigailuak bere lasterbideak gordetzen ditu.'
     Open Profile List First:
       Label: Ireki profilen zerrenda lehenik
       Description: Egin eskuineko klik profilaren ikonoan edo eduki sakatuta ezarpen azkarrak irekitzeko.

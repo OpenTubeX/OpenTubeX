@@ -623,7 +623,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navigare în stil Vim'
-      Description: 'Derulați cu J și K și deschideți linkuri tastând etichetele afișate de F, ca în Vimium. Un player focalizat își păstrează propriile comenzi rapide.'
+      Description: 'Implicit, J și K derulează pagina, iar F afișează etichete care deschid un link când le tastați, ca în Vimium. Un player focalizat își păstrează propriile comenzi rapide.'
     Open Profile List First:
       Label: Deschide mai întâi lista de profiluri
       Description: Dă clic dreapta pe pictograma profilului sau ține-o apăsată pentru a deschide setările rapide.

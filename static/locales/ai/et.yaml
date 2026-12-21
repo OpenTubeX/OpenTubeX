@@ -539,7 +539,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Vim-stiilis navigeerimine'
-      Description: 'Keri klahvidega J ja K ning ava linke, tippides vihjeid, mida F kuvab, nagu Vimiumis. Fookuses olev mängija säilitab oma otseteed.'
+      Description: 'Vaikimisi kerivad J ja K ning F kuvab vihjeid, mis avavad tippimisel lingi, nagu Vimiumis. Fookuses olev mängija säilitab oma otseteed.'
     Open Profile List First:
       Label: Ava esmalt profiilide loend
       Description: Kiirseadete avamiseks paremklõpsa profiiliikoonil või hoia seda all.

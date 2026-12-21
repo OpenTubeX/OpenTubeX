@@ -739,7 +739,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Vim stiliaus naršymas'
-      Description: 'Slinkite klavišais J ir K, o nuorodas atidarykite rinkdami užuominas, kurias parodo F, kaip Vimium. Fokusuotas grotuvas išlaiko savo sparčiuosius klavišus.'
+      Description: 'Pagal numatytuosius nustatymus J ir K slenka puslapį, o F parodo užuominas, kurias surinkus atidaroma nuoroda, kaip Vimium. Fokusuotas grotuvas išlaiko savo sparčiuosius klavišus.'
     Open Profile List First:
       Label: Pirmiausia atverti profilių sąrašą
       Description: Norėdami atverti sparčiąsias nuostatas, dešiniuoju pelės mygtuku spustelėkite profilio piktogramą arba ją palaikykite nuspaudę.

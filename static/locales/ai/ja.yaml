@@ -623,7 +623,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Vim 風のナビゲーション'
-      Description: 'J と K でスクロールし、F で表示されるヒントを入力してリンクを開きます（Vimium と同様）。フォーカスされたプレーヤーでは、プレーヤー自身のショートカットが優先されます。'
+      Description: 'デフォルトでは、J と K でスクロールし、F で表示されるヒントを入力するとリンクが開きます（Vimium と同様）。フォーカスされたプレーヤーでは、プレーヤー自身のショートカットが優先されます。'
     Open Profile List First:
       Label: 先にプロフィール一覧を開く
       Description: プロフィールアイコンを右クリックまたは長押しすると、クイック設定が開きます。

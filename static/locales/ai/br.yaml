@@ -623,7 +623,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Merdeiñ e doare Vim'
-      Description: 'Dibunañ gant J ha K, ha digeriñ ereoù en ur skrivañ an tikedennoù diskouezet gant F, evel gant Vimium. Ul lenner diuzet a vir e verradennoù dezhañ.'
+      Description: 'Dre ziouer e tibun J ha K, hag e tiskouez F tikedennoù a zigor un ere pa vezont skrivet ganeoc''h, evel gant Vimium. Ul lenner gant ar fokus a vir e verradennoù dezhañ.'
     Open Profile List First:
       Label: Digeriñ roll ar profiloù da gentañ
       Description: Klikit gant ar bouton dehou war arlun ar profil pe pouezit warnañ ha dalc'hit da bouezañ evit digeriñ an arventennoù prim.
@@ -3225,7 +3225,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Krouiñ un ivinell kuzh nevez
   Shortcuts Label: Berradennoù
   Refresh Subscriptions: "Freskaat gwazh ar c'houmanantoù"
-  Sequence Hint: 'Ar berradennoù-mañ a c''hall bezañ ivez div alc''hwez pouezet an eil war-lerc''h eben, evel G G. Ul lenner diuzet a vir e verradennoù dezhañ.'
+  Sequence Hint: 'Ar berradennoù-mañ a c''hall bezañ ivez div alc''hwez pouezet an eil war-lerc''h eben, evel G G. Ul lenner gant ar fokus a vir e verradennoù dezhañ.'
   Scroll Down: 'Dibunañ war-draoñ'
   Scroll Up: 'Dibunañ war-grec''h'
   Scroll Half Page Down: 'Dibunañ un hanter bajenn war-draoñ'

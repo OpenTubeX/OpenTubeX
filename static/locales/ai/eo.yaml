@@ -706,7 +706,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Vim-stila navigado'
-      Description: 'Rulumu per J kaj K, kaj malfermu ligilojn tajpante la etikedojn, kiujn F montras, kiel ĉe Vimium. Fokusita ludilo konservas siajn proprajn ŝparvojojn.'
+      Description: 'Defaŭlte J kaj K rulumas, kaj F montras etikedojn, kiuj malfermas ligilon, kiam vi tajpas ilin, kiel ĉe Vimium. Fokusita ludilo konservas siajn proprajn ŝparvojojn.'
     Open Profile List First:
       Label: Malfermi unue la liston de profiloj
       Description: Dekstre alklaku aŭ longe premu la profilan piktogramon por malfermi la rapidajn agordojn.

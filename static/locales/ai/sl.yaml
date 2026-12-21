@@ -740,7 +740,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navigacija v slogu Vim'
-      Description: 'Pomikajte se s tipkama J in K ter odpirajte povezave tako, da vtipkate namige, ki jih prikaže F, kot v razširitvi Vimium. Predvajalnik v fokusu ohrani svoje bližnjice.'
+      Description: 'Privzeto J in K pomikata stran, F pa prikaže namige, ki odprejo povezavo, ko jih vtipkate, kot v razširitvi Vimium. Predvajalnik v fokusu ohrani svoje bližnjice.'
     Open Profile List First:
       Label: Najprej odpri seznam profilov
       Description: Za odpiranje hitrih nastavitev z desno tipko miške kliknite ikono profila ali jo pridržite.

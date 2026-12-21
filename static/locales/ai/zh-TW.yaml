@@ -623,7 +623,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Vim 風格導覽'
-      Description: '使用 J 和 K 捲動，輸入 F 顯示的提示即可開啟連結，就像 Vimium 一樣。取得焦點的播放器會保留自己的快捷鍵。'
+      Description: '預設情況下，J 和 K 用於捲動，F 會顯示提示，輸入提示即可開啟連結，就像 Vimium 一樣。取得焦點的播放器會保留自己的快捷鍵。'
     Open Profile List First:
       Label: 優先開啟個人檔案清單
       Description: 在個人檔案圖示上按右鍵或長按即可開啟快速設定。

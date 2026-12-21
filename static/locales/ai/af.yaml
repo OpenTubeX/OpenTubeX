@@ -830,7 +830,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Vim-styl navigasie'
-      Description: 'Rol met J en K, en open skakels deur die wenke te tik wat F wys, soos met Vimium. ''n Gefokusde speler behou sy eie kortpaaie.'
+      Description: 'By verstek rol J en K, en F wys wenke wat ''n skakel oopmaak wanneer jy dit tik, soos met Vimium. ''n Gefokusde speler behou sy eie kortpaaie.'
     Open Profile List First:
       Label: Maak eers die profiellys oop
       Description: Regsklik op die profielikoon of hou dit ingedruk om die vinnige instellings oop te maak.

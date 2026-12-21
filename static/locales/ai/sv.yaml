@@ -623,7 +623,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navigering i Vim-stil'
-      Description: 'Rulla med J och K, och öppna länkar genom att skriva etiketterna som F visar, som i Vimium. En spelare i fokus behåller sina egna kortkommandon.'
+      Description: 'Som standard rullar J och K, och F visar etiketter som öppnar en länk när du skriver dem, som i Vimium. En spelare i fokus behåller sina egna kortkommandon.'
     Open Profile List First:
       Label: Öppna profillistan först
       Description: Högerklicka på profilikonen eller håll den intryckt för att öppna snabbinställningarna.

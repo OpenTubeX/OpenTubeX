@@ -58,6 +58,18 @@ test('keeps contextual app and playback shortcuts fixed', () => {
   )
 })
 
+test('keeps overrides of shortcuts from newer versions when sanitizing', () => {
+  const overrides = {
+    APP: {
+      GENERAL: { FOCUS_SEARCH: 'ctrl+k', FUTURE_ACTION: 'ctrl+q' },
+      FUTURE_GROUP: { FUTURE_ACTION: 'q' },
+    },
+  }
+
+  assert.deepEqual(JSON.parse(sanitizeKeyboardShortcutOverrides(JSON.stringify(overrides))), overrides)
+  assert.equal(getConfiguredKeyboardShortcuts(overrides).APP.FUTURE_GROUP, undefined)
+})
+
 test('does not duplicate an existing F5 reload override', () => {
   const overrides = {
     APP: {

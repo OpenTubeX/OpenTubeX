@@ -1139,7 +1139,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Vim-style navigation'
-      Description: 'Scroll with J and K, and open links by typing the hints that F shows, like with Vimium. A focused player keeps its own shortcuts.'
+      Description: 'By default, J and K scroll, and F shows hints that open a link when you type them, like with Vimium. A focused player keeps its own shortcuts.'
     Open Profile List First:
       Label: Open the profile list first
       Description: Right-click or press and hold the profile icon to open quick settings.

@@ -623,7 +623,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Điều hướng kiểu Vim'
-      Description: 'Cuộn bằng J và K, và mở liên kết bằng cách gõ các gợi ý mà F hiển thị, giống như Vimium. Trình phát đang được chọn vẫn giữ phím tắt riêng của nó.'
+      Description: 'Theo mặc định, J và K dùng để cuộn, còn F hiển thị các gợi ý giúp mở liên kết khi bạn gõ chúng, giống như Vimium. Trình phát đang có tiêu điểm vẫn giữ phím tắt riêng của nó.'
     Open Profile List First:
       Label: Mở danh sách hồ sơ trước
       Description: Nhấp chuột phải hoặc nhấn giữ biểu tượng hồ sơ để mở phần cài đặt nhanh.
@@ -3233,7 +3233,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Tạo thẻ ẩn danh mới
   Shortcuts Label: Phím tắt
   Refresh Subscriptions: Làm mới nguồn cấp đăng ký
-  Sequence Hint: 'Các phím tắt này cũng có thể là hai phím được nhấn lần lượt, chẳng hạn G G. Trình phát đang được chọn vẫn giữ phím tắt riêng của nó.'
+  Sequence Hint: 'Các phím tắt này cũng có thể là hai phím được nhấn lần lượt, chẳng hạn G G. Trình phát đang có tiêu điểm vẫn giữ phím tắt riêng của nó.'
   Scroll Down: 'Cuộn xuống'
   Scroll Up: 'Cuộn lên'
   Scroll Half Page Down: 'Cuộn xuống nửa trang'

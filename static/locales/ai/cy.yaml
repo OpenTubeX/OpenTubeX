@@ -624,7 +624,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Llywio yn null Vim'
-      Description: 'Sgroliwch gyda J a K, ac agorwch ddolenni drwy deipio''r awgrymiadau y mae F yn eu dangos, fel gyda Vimium. Mae chwaraewr dan sylw yn cadw ei lwybrau byr ei hun.'
+      Description: 'Yn ddiofyn, mae J a K yn sgrolio, ac mae F yn dangos awgrymiadau sy''n agor dolen pan fyddwch chi''n eu teipio, fel gyda Vimium. Mae chwaraewr dan sylw yn cadw ei lwybrau byr ei hun.'
     Open Profile List First:
       Label: Agor y rhestr proffiliau yn gyntaf
       Description: De-gliciwch eicon y proffil neu pwyswch arno a'i ddal i agor y gosodiadau cyflym.

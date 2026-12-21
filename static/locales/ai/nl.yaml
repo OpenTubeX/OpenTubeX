@@ -628,7 +628,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navigatie in Vim-stijl'
-      Description: 'Scroll met J en K en open koppelingen door de hints te typen die F toont, zoals bij Vimium. Een speler met focus behoudt zijn eigen sneltoetsen.'
+      Description: 'Standaard scrollen J en K, en toont F hints die een koppeling openen wanneer je ze typt, zoals bij Vimium. Een speler met focus behoudt zijn eigen sneltoetsen.'
     Open Profile List First:
       Label: Eerst de profiellijst openen
       Description: Klik met de rechtermuisknop op het profielpictogram of houd het ingedrukt om de snelle instellingen te openen.

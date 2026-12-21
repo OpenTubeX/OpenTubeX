@@ -623,7 +623,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navigace ve stylu Vim'
-      Description: 'Posouvejte pomocí J a K a otevírejte odkazy psaním nápověd, které zobrazí F, jako v rozšíření Vimium. Přehrávač s fokusem si ponechává vlastní zkratky.'
+      Description: 'Ve výchozím nastavení J a K posouvají stránku a F zobrazí nápovědy, které po napsání otevřou odkaz, jako v rozšíření Vimium. Přehrávač s fokusem si ponechává vlastní zkratky.'
     Open Profile List First:
       Label: Nejprve otevřít seznam profilů
       Description: Rychlá nastavení otevřete kliknutím pravým tlačítkem na ikonu profilu nebo jejím podržením.

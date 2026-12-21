@@ -634,7 +634,7 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navigation i Vim-stil'
-      Description: 'Rul med J og K, og åbn links ved at skrive de etiketter, som F viser, ligesom i Vimium. En afspiller i fokus beholder sine egne genveje.'
+      Description: 'Som standard ruller J og K, og F viser etiketter, der åbner et link, når du skriver dem, ligesom i Vimium. En afspiller i fokus beholder sine egne genveje.'
     Open Profile List First:
       Label: Åbn profillisten først
       Description: Højreklik på profilikonet, eller hold det nede for at åbne hurtigindstillingerne.
