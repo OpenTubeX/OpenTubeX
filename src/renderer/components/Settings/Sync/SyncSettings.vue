@@ -300,7 +300,7 @@
             :label="t('Settings.Sync Settings.Disconnect')"
             :icon="['fas', 'right-from-bracket']"
             :disabled="busy || accountActionBusy"
-            @click="disconnect"
+            @click="disconnect()"
           />
           <FtButton
             v-if="accountSessionsSupported && passwordLogin"
@@ -1264,10 +1264,11 @@ function dismissDataLossWarning() {
   store.dispatch('dismissSyncServerDeletion')
 }
 
-async function disconnect() {
+/** @param {string} [endedToken] the token of the session that ended, see `disconnectSyncServer` */
+async function disconnect(endedToken) {
   if (busy.value || accountActionBusy.value) return
   localError.value = ''
-  await store.dispatch('disconnectSyncServer')
+  await store.dispatch('disconnectSyncServer', endedToken)
 }
 
 function setAutoSync(enabled) {

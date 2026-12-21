@@ -249,8 +249,8 @@ function cancelActiveSyncClients(options) {
 
 /** Snapshot writes of syncs that passed their last check, which disconnecting waits for */
 const baselineWrites = new Set()
-// Disconnecting clears the snapshot before the account fields that syncs
-// compare, so no sync saves its baselines meanwhile.
+// While disconnecting clears the account, syncs of this window that have not
+// started their baseline writes skip them.
 let disconnecting = 0
 
 // Signing in and disconnecting replace the account under this lock, which
@@ -2699,7 +2699,14 @@ const actions = {
     if (syncServerToken) commit('setSyncServerError', SYNC_SERVER_RESTORED_DEVICE_MESSAGE)
   },
 
-  async disconnectSyncServer({ commit, dispatch }) {
+  /**
+   * @param {object} context
+   * @param {Function} context.commit
+   * @param {Function} context.dispatch
+   * @param {string} [endedToken] the token of a session that ended, whose
+   *   account goes only if no window signed in again since
+   */
+  async disconnectSyncServer({ commit, dispatch }, endedToken) {
     disconnecting++
     try {
       await dispatch('stopSyncServerAutoSync')
@@ -2708,7 +2715,13 @@ const actions = {
       cancelActiveSyncClients()
       // Before the lock, which these writes wait for
       await Promise.allSettled([...baselineWrites])
-      await replaceSyncAccount(async () => {
+      const cleared = await replaceSyncAccount(async () => {
+        if (typeof endedToken === 'string') {
+          const savedToken = await savedSyncServerToken()
+          if (savedToken !== '' && savedToken !== endedToken) return false
+        }
+        // First, so that a failed save never leaves the cleared baselines with a valid token
+        if (await dispatch('replaceSyncServerToken', '') === false) throw new Error('Could not sign out of sync')
         await dispatch('updateSyncServerUsername', '', { root: true })
         await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
         await dispatch('updateSyncServerSnapshot', '{}', { root: true })
@@ -2716,8 +2729,9 @@ const actions = {
         await dispatch('updateSyncServerPrivacyMode', 'unknown', { root: true })
         await dispatch('updateSyncServerPrivacyKey', '', { root: true })
         await dispatch('updateSyncServerPrivacySalt', '', { root: true })
-        await dispatch('replaceSyncServerToken', '')
+        return true
       })
+      if (!cleared) return
       commit('setSyncServerError', '')
       commit('setSyncServerLastResult', null)
       commit('setSyncServerHistorySupported', null)
@@ -3059,7 +3073,7 @@ const actions = {
     commit('setSyncServerSeparateProfilesSupported', null)
     commit('setSyncedWatchStats', [])
     clearSyncServerDevices(commit)
-    await dispatch('updateSyncServerToken', token, { root: true })
+    return dispatch('updateSyncServerToken', token, { root: true })
   },
 
   restartSyncServerAutoSync(context) {

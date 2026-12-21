@@ -339,7 +339,7 @@ async function handleRequestError(requestError, requestToken, target = error) {
   if (isSessionExpiredError(requestError)) {
     if (requestToken !== store.getters.getSyncServerToken) return
     // Another window may have signed in since, and its session stays.
-    if (await store.dispatch('expireSyncServerSession', requestToken)) emit('current-revoked')
+    if (await store.dispatch('expireSyncServerSession', requestToken)) emit('current-revoked', requestToken)
     return
   }
   target.value = requestError?.message || t('Settings.Sync Settings.Account Management Failed')
@@ -535,7 +535,7 @@ async function revokeSession() {
       icon: ['fas', 'trash'],
     })
     if (session.current) {
-      emit('current-revoked')
+      emit('current-revoked', requestClient.token)
       return
     }
     await loadSessions()

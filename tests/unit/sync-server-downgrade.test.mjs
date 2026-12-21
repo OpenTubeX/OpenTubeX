@@ -2885,6 +2885,33 @@ test('a sign-in writes nothing and ends its session when another window signed i
   assert.deepEqual(f.requests.filter(request => request.method === 'DELETE').map(request => new URL(request.url).pathname), ['/v1/account/sessions/refused-login'])
 })
 
+test('disconnecting after a session ended keeps the account another window signed in with since', async () => {
+  let savedToken = 'other-window-token'
+  const f = fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-kept'] }) }, {
+    settingsReader: settings => Object.entries({ ...settings, syncServerToken: savedToken })
+      .map(([_id, value]) => ({ _id, value })),
+  })
+  const saved = { ...f.settings }
+  await f.actions.disconnectSyncServer(f.context, 'saved-token')
+  assert.deepEqual(f.settings, saved)
+
+  // Signed out without another sign-in, such as after the session expired
+  savedToken = ''
+  await f.actions.disconnectSyncServer(f.context, 'saved-token')
+  assert.equal(f.settings.syncServerToken, '')
+  assert.equal(f.settings.syncServerSnapshot, '{}')
+})
+
+test('a disconnect whose sign-out could not be saved keeps the baselines of the signed-in account', async () => {
+  const snapshot = JSON.stringify({ subscriptions: ['UC-kept'] })
+  const f = fixture({ syncServerSnapshot: snapshot })
+  const dispatch = f.context.dispatch
+  f.context.dispatch = (action, value, options) => action === 'replaceSyncServerToken' ? Promise.resolve(false) : dispatch(action, value, options)
+  await assert.rejects(f.actions.disconnectSyncServer(f.context), /Could not sign out of sync/)
+  assert.equal(f.settings.syncServerSnapshot, snapshot)
+  assert.equal(f.settings.syncServerUsername, 'alice')
+})
+
 test('disconnecting does not wait for a sync the startup hold blocks', async () => {
   let releaseHold
   const held = new Promise(resolve => { releaseHold = resolve })
