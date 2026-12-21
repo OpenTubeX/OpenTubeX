@@ -164,7 +164,7 @@ export function useMobileFullscreenGestures({
   /** @type {number | null} */
   let mobileMiniPlayerSkipSettling = false
   let mobileMiniPlayerSkipSequence = 0
-  /** @type {{ pointerId: number, startX: number, startY: number, startTime: number, fullscreen: boolean, restoring: boolean, returnTarget: boolean, minimizing?: boolean, dismissing?: boolean, skipping?: boolean, skipDirection?: number, pastCommit?: boolean, shorts: boolean, distance: number, tapDirection: number, controlsShownAtStart: boolean, fullscreenSwipeEnabled: boolean, surfaceTap: boolean, action: string, adjusting: boolean, height: number, width: number, seeking: boolean, seekState: { time: number, start: number, end: number } | null } | null} */
+  /** @type {{ pointerId: number, startX: number, startY: number, startTime: number, fullscreen: boolean, restoring: boolean, returnTarget: boolean, barTarget: boolean, minimizing?: boolean, dismissing?: boolean, skipping?: boolean, skipDirection?: number, pastCommit?: boolean, shorts: boolean, distance: number, tapDirection: number, controlsShownAtStart: boolean, fullscreenSwipeEnabled: boolean, surfaceTap: boolean, action: string, adjusting: boolean, height: number, width: number, seeking: boolean, seekState: { time: number, start: number, end: number } | null } | null} */
   let mobileFullscreenGesture = null
   /** @type {number | null} */
   let mobileFullscreenSettleTimer = null
@@ -207,8 +207,11 @@ export function useMobileFullscreenGestures({
     return target instanceof Element && target.closest('.playerFullscreenTitleOverlay') !== null
   }
 
+  // The mini bar's buttons start its swipes too, so they work across the whole bar.
+  const MINI_BAR_SWIPE_TARGETS = '.mobileMiniBarReturn, .mobileMiniBarPlayback, .mobileMiniBarDismiss'
+
   function isSwipeControlTarget(target) {
-    return target instanceof Element && target.closest('.shaka-controls-button-panel, .shaka-play-button, .scrollMiniPlayPause, .scrollMiniPointerLayer, .mobileMiniBarReturn') !== null
+    return target instanceof Element && target.closest(`.shaka-controls-button-panel, .shaka-play-button, .scrollMiniPlayPause, .scrollMiniPointerLayer, ${MINI_BAR_SWIPE_TARGETS}`) !== null
   }
 
   // An open fullscreen dock narrows Shaka's controls to the video beside it.
@@ -292,6 +295,7 @@ export function useMobileFullscreenGestures({
       fullscreen,
       restoring,
       returnTarget: restoring && event.target instanceof Element && event.target.closest('.mobileMiniBarReturn:enabled') !== null,
+      barTarget: restoring && event.target instanceof Element && event.target.closest(MINI_BAR_SWIPE_TARGETS) !== null,
       shorts,
       distance: 0,
       tapDirection,
@@ -347,7 +351,7 @@ export function useMobileFullscreenGestures({
     }
     const dragDistance = deltaY * (mobileFullscreenGesture.restoring ? -1 : 1)
     // Sideways swipes on the bar play the next video to the left and the previous one to the right.
-    if (mobileFullscreenGesture.returnTarget && !mobileFullscreenGesture.dismissing && !mobileFullscreenGesture.minimizing &&
+    if (mobileFullscreenGesture.barTarget && !mobileFullscreenGesture.dismissing && !mobileFullscreenGesture.minimizing &&
       (mobileFullscreenGesture.skipping || (Math.abs(deltaX) >= 12 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5))) {
       if (!mobileFullscreenGesture.skipping) {
         mobileFullscreenGesture.skipping = true

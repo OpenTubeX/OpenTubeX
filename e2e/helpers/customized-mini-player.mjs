@@ -91,10 +91,11 @@ export async function checkCustomizedMiniPlayer(page, player, capture = async ()
  * is back at rest.
  * @param {(type: string, point?: { x: number, y: number }) => Promise<unknown>} touch
  * @param {number} distance negative to swipe left, toward the next video
+ * @param {import('@playwright/test').Locator} [from] where the swipe starts, the bar's top by default
  */
-export async function swipeMiniPlayerBar(player, touch, distance) {
-  const bar = await player.boundingBox()
-  const start = { x: bar.x + bar.width / 2, y: bar.y + 20 }
+export async function swipeMiniPlayerBar(player, touch, distance, from) {
+  const bounds = await (from ?? player).boundingBox()
+  const start = { x: bounds.x + bounds.width / 2, y: from ? bounds.y + bounds.height / 2 : bounds.y + 20 }
   await touch('touchStart', start)
   for (let step = 1; step <= 6; step++) {
     await touch('touchMove', { x: start.x + distance * step / 6, y: start.y })

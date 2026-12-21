@@ -1035,7 +1035,10 @@ test('bottom bar taps restore despite finger drift or a dropped click, and short
       if (index === 0) {
         // The bar follows a downward drag to dismiss it. Releasing a short one
         // cancels the dismissal and must keep the player docked. A restore
-        // would start on release by dragging the bar back to Watch.
+        // would start on release by dragging the bar back to Watch. Wait for
+        // the minimize drag to settle so its own attributes don't count.
+        await expect(player).not.toHaveAttribute('data-inline-mini-drag')
+        await expect(player).not.toHaveAttribute('data-mobile-mini-morph')
         await player.evaluate(element => {
           window.miniRestoreStarted = false
           window.miniRestoreObserver = new MutationObserver(() => {
@@ -1238,17 +1241,23 @@ for (const { uiScale, size } of [
       await controls.getByRole('button', { name: 'Previous', exact: true }).click()
       await controls.getByRole('button', { name: 'Next', exact: true }).click()
       expect(await page.evaluate(() => window.miniBarSkips)).toEqual(['previous', 'next'])
+      // A swipe that starts on a button skips instead of pressing it.
+      const playPause = controls.locator('.mobileMiniBarPlayPause')
+      const paused = await player.locator('video').first().evaluate(element => element.paused)
+      await swipeMiniPlayerBar(player, touch, -150, playPause)
+      await expect.poll(() => page.evaluate(() => window.miniBarSkips)).toEqual(['previous', 'next', 'next'])
+      expect(await player.locator('video').first().evaluate(element => element.paused)).toBe(paused)
       // Sideways swipes skip too, so the buttons can be removed.
       await page.evaluate(() => window.$store.dispatch('updatePhoneMiniPlayerControls', ['title', 'playPause']))
       await expect(controls.getByRole('button')).toHaveCount(1)
       await swipeMiniPlayerBar(player, touch, -150)
-      await expect.poll(() => page.evaluate(() => window.miniBarSkips)).toEqual(['previous', 'next', 'next'])
+      await expect.poll(() => page.evaluate(() => window.miniBarSkips)).toEqual(['previous', 'next', 'next', 'next'])
       await swipeMiniPlayerBar(player, touch, 150)
-      await expect.poll(() => page.evaluate(() => window.miniBarSkips)).toEqual(['previous', 'next', 'next', 'previous'])
+      await expect.poll(() => page.evaluate(() => window.miniBarSkips)).toEqual(['previous', 'next', 'next', 'next', 'previous'])
       // A short swipe returns the video and title without skipping.
       await swipeMiniPlayerBar(player, touch, -30)
       await expect.poll(() => player.locator('.mobileMiniBarDetails').evaluate(element => getComputedStyle(element).translate)).toBe('0px')
-      expect(await page.evaluate(() => window.miniBarSkips)).toHaveLength(4)
+      expect(await page.evaluate(() => window.miniBarSkips)).toHaveLength(5)
       await expect(player).toHaveClass(/scrollMiniPlayer/)
     } finally {
       await session.detach()
