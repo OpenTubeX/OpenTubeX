@@ -22,17 +22,21 @@ export function rssFeedNotificationsShown() {
 
 /**
  * Takes the items no window announced yet, and records them as announced.
- * @param {{ feed: RssFeed, item: RssFeedItem, key: string }[]} announcements
+ * @template {{ item: { url: string }, key: string }} T
+ * @param {T[]} announcements `key` identifies the item's seen mark
+ * @param {string} [storageKey] the list of announced items, of RSS feed items
+ * by default, so that platform items don't push those out
+ * @returns {Promise<T[]>}
  */
-async function takeUnannounced(announcements) {
+export async function takeUnannouncedFeedItems(announcements, storageKey = ANNOUNCED_RSS_FEED_ITEMS_KEY) {
   const take = () => {
-    const announced = readAnnouncedRssFeedItems()
+    const announced = readAnnouncedRssFeedItems(storageKey)
     const known = new Set(announced.map(({ key }) => key))
     // A feed can list an item twice
     const fresh = announcements.filter(({ key }) => !known.has(key) && known.add(key))
     if (fresh.length > 0) {
       // A larger batch stays whole, as another window may take the same one
-      localStorage.setItem(ANNOUNCED_RSS_FEED_ITEMS_KEY, JSON.stringify([
+      localStorage.setItem(storageKey, JSON.stringify([
         ...fresh.map(({ key, item }) => ({ key, url: item.url })),
         ...announced
       ].slice(0, Math.max(ANNOUNCED_LIMIT, fresh.length))))
@@ -58,14 +62,30 @@ function isStillAnnounced(feed, key) {
  * notification mode says.
  * @param {RssFeed} feed
  * @param {RssFeedItem} item
+ * @param {string} key the item's seen mark
  */
-async function announce(feed, item) {
-  const target = getFeedItemNotificationTarget(item.url)
-  if (!target || !rssFeedNotificationsShown()) return
+async function announce(feed, item, key) {
   // Just the name, so narrow notifications don't cut it off
-  const title = feed.title || item.author || new URL(feed.url).hostname
-  const body = item.title
-  const thumbnail = item.thumbnail && notificationThumbnailsAllowed() ? item.thumbnail : undefined
+  return announceFeedItem({
+    url: item.url,
+    title: feed.title || item.author || new URL(feed.url).hostname,
+    body: item.title,
+    thumbnail: item.thumbnail,
+    isWanted: () => isStillAnnounced(feed, key)
+  })
+}
+
+/**
+ * Shows a notification about a new feed item, which opens its media page, and
+ * adds it to the history, as the notification mode says.
+ * @param {{ url: string, title: string, body: string, thumbnail?: string, isWanted: () => boolean }} item
+ * `isWanted` tells whether it is still to be shown, as the user can turn off
+ * its notifications or see it while the mobile apps check the permission
+ */
+export async function announceFeedItem({ url, title, body, thumbnail: itemThumbnail, isWanted }) {
+  const target = getFeedItemNotificationTarget(url)
+  if (!target || !rssFeedNotificationsShown()) return
+  const thumbnail = itemThumbnail && notificationThumbnailsAllowed() ? itemThumbnail : undefined
 
   if (process.env.IS_ELECTRON) {
     await window.ftElectron.notificationHistory.notifyFeedItem({ url: target.query.url, title, body, thumbnail, silent: isNotificationQuietTime() })
@@ -76,7 +96,7 @@ async function announce(feed, item) {
     target,
     android: { feedType: 'rss', id: target.query.url },
     ios: { id: getFeedItemLocalNotificationId(target.query.url), extra: { feedItemTarget: target } },
-    isWanted: rssFeedNotificationsShown
+    isWanted: () => rssFeedNotificationsShown() && isWanted()
   })
 }
 
@@ -91,10 +111,10 @@ export async function announceRssFeedItems(announcements) {
   /** @type {typeof announcements} */
   const announced = []
   if (announcements.length === 0 || !rssFeedNotificationsShown()) return announced
-  for (const announcement of await takeUnannounced(announcements)) {
+  for (const announcement of await takeUnannouncedFeedItems(announcements)) {
     if (!isStillAnnounced(announcement.feed, announcement.key)) continue
     // One failed notification must not skip the others
-    await announce(announcement.feed, announcement.item)
+    await announce(announcement.feed, announcement.item, announcement.key)
       .then(() => announced.push(announcement), error => console.error('Failed to announce a new RSS feed item', error))
   }
   return announced

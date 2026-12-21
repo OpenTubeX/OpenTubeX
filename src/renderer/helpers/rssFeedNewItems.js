@@ -50,16 +50,21 @@ export function findAnnouncedRssFeedItems(items, previousItems, seenIds, isMarke
  * left their feed since still read their news.
  */
 export const ANNOUNCED_RSS_FEED_ITEMS_KEY = 'rssFeedAnnouncedItems'
+/** The same for the videos and clips of followed platform channels */
+export const ANNOUNCED_PLATFORM_ITEMS_KEY = 'platformAnnouncedItems'
 
 /**
  * @typedef {{ key: string, url: string }} AnnouncedRssFeedItem
  * `key` identifies the item's seen mark, `url` its news
  */
 
-/** @returns {AnnouncedRssFeedItem[]} */
-export function readAnnouncedRssFeedItems() {
+/**
+ * @param {string} [storageKey] the list's key, of RSS feed items by default
+ * @returns {AnnouncedRssFeedItem[]}
+ */
+export function readAnnouncedRssFeedItems(storageKey = ANNOUNCED_RSS_FEED_ITEMS_KEY) {
   try {
-    const saved = JSON.parse(localStorage.getItem(ANNOUNCED_RSS_FEED_ITEMS_KEY) ?? '[]')
+    const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
     if (Array.isArray(saved)) return saved.filter(entry => typeof entry?.key === 'string' && typeof entry.url === 'string')
   } catch { }
   return []

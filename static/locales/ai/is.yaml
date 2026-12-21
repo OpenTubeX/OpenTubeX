@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Stillingar fyrir fylgni"
     Play Live Streams Automatically: Spila beinar útsendingar sjálfkrafa
     Play Live Streams Automatically Description: "Spilar þær hljóðlaust í bakgrunnsflipa á meðan OpenTubeX er í gangi, líka úr kerfisbakkanum, svo Twitch-aðgangurinn þinn haldi áhorfsröðum sínum."
+    Live Notifications On: "Þú færð tilkynningu þegar {channel} fer í beina útsendingu"
+    Live Notifications Disabled In Settings: "Tilkynningar fyrir {channel} eru virkar, en tilkynningar um beinar útsendingar eru óvirkar í stillingunum þínum"
 Trending:
   Music: Tónlist
   Load Error: Ekki tókst að hlaða vinsælu efni.

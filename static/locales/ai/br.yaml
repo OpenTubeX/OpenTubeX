@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Arventennoù heuliañ"
     Play Live Streams Automatically: Lenn ar strollañ war-eeun ent emgefreek
     Play Live Streams Automatically Description: "O lenn a ra hep son en un ivinell en drekleur e-pad ma ya OpenTubeX en-dro, eus ar varrenn reizhiad ivez, evit ma viro ho kont Twitch e heuliadoù sellout."
+    Live Notifications On: "Kemennet e vo deoc'h pa vo {channel} war-eeun"
+    Live Notifications Disabled In Settings: "Gweredekaet eo ar c'hemennoù evit {channel}, met diweredekaet eo ar c'hemennoù war-eeun en ho arventennoù"
 Trending:
   Music: Sonerezh
   Load Error: "N'eus ket bet gallet kargañ ar re diouzh ar c'hiz."

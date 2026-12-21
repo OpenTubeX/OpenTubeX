@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Jarraipenaren ezarpenak"
     Play Live Streams Automatically: Erreproduzitu zuzeneko emanaldiak automatikoki
     Play Live Streams Automatically Description: "Soinurik gabe erreproduzitzen ditu atzeko planoko fitxa batean OpenTubeX martxan dagoen bitartean, erretilutik ere bai, zure Twitch kontuak ikustaldi-segidak gorde ditzan."
+    Live Notifications On: "Jakinarazpena jasoko duzu {channel} zuzenean hasten denean"
+    Live Notifications Disabled In Settings: "{channel} kanalaren jakinarazpenak aktibatuta daude, baina zuzeneko jakinarazpenak desaktibatuta daude zure ezarpenetan"
 Trending:
   Music: Musika
   Load Error: Ezin izan dira joerak kargatu.

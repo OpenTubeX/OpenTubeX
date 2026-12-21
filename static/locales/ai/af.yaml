@@ -417,6 +417,8 @@ Subscriptions:
     Follow Settings: "Volginstellings"
     Play Live Streams Automatically: Speel regstrome outomaties
     Play Live Streams Automatically Description: "Speel hulle stil in 'n agtergrondoortjie terwyl OpenTubeX loop, ook vanuit die stelselbalk, sodat jou Twitch-rekening sy kykreekse behou."
+    Live Notifications On: "Jy sal in kennis gestel word wanneer {channel} regstreeks gaan"
+    Live Notifications Disabled In Settings: "Kennisgewings vir {channel} is aan, maar regstreekse kennisgewings is in jou instellings afgeskakel"
 Channels:
   Load More Channels: Laai meer kanale
   Channels: Kanale

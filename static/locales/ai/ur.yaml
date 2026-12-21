@@ -407,6 +407,8 @@ Subscriptions:
     Follow Settings: "فالو کی ترتیبات"
     Play Live Streams Automatically: لائیو اسٹریمز خودکار طور پر چلائیں
     Play Live Streams Automatically Description: "جب تک OpenTubeX چل رہا ہے، سسٹم ٹرے سے بھی، انہیں پس منظر کے ٹیب میں بغیر آواز کے چلاتا ہے تاکہ آپ کا Twitch اکاؤنٹ اپنی دیکھنے کی لڑیاں برقرار رکھے۔"
+    Live Notifications On: "جب {channel} لائیو ہوگا تو آپ کو اطلاع دی جائے گی"
+    Live Notifications Disabled In Settings: "{channel} کی اطلاعات آن ہیں، لیکن لائیو اطلاعات آپ کی ترتیبات میں بند ہیں"
 Channels:
   Load More Channels: مزید چینلز لوڈ کریں
   Activity: سرگرمی

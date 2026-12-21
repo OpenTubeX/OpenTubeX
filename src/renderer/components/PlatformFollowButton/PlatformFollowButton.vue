@@ -32,6 +32,18 @@
         variant="tonal"
         @click="toggle"
       />
+      <!-- Like the bell of YouTube channels -->
+      <button
+        v-if="notificationsShown"
+        type="button"
+        :title="t('Channel.Notify about new uploads')"
+        :aria-label="t('Channel.Notify about new uploads')"
+        :aria-pressed="notificationsOn"
+        class="notificationBell"
+        @click="updateBell(!notificationsOn)"
+      >
+        <FtIcon :icon="['fas', notificationsOn ? 'bell' : 'bell-slash']" />
+      </button>
       <button
         type="button"
         :title="t('Subscriptions.Platforms.Follow Settings')"
@@ -75,21 +87,67 @@
             @focusout="handleFocusOut"
             @keydown.esc.stop.prevent="closeOptions"
           >
-            <div class="togglePreference">
-              <FtIcon
-                class="togglePreferenceIcon"
-                :icon="['fas', 'circle-play']"
-                aria-hidden="true"
-              />
-              <FtToggleSwitch
-                :label="t('Subscriptions.Platforms.Play Live Streams Automatically')"
-                :description="t('Subscriptions.Platforms.Play Live Streams Automatically Description')"
-                :default-value="autoplaysLive"
-                compact
-                trailing
-                controlled
-                @change="updateAutoplayLive"
-              />
+            <div
+              v-overlay-scrollbars
+              class="feedTypePreferences"
+            >
+              <div>
+                <!-- Like the notification chips of YouTube channels -->
+                <div
+                  v-if="notificationsShown"
+                  role="group"
+                  class="preferenceSection"
+                  :class="{ notificationsOff: !notificationsOn }"
+                  :aria-labelledby="`${id}-notifications`"
+                >
+                  <p
+                    :id="`${id}-notifications`"
+                    class="preferenceLabel"
+                  >
+                    <FtIcon
+                      :icon="['fas', 'bell']"
+                      aria-hidden="true"
+                    />
+                    {{ t('Channel.Notify about new uploads') }}
+                  </p>
+                  <div class="preferenceChips">
+                    <button
+                      v-for="type in notificationTypes"
+                      :key="type.id"
+                      type="button"
+                      class="preferenceChip"
+                      role="checkbox"
+                      :aria-checked="notifications.includes(type.id)"
+                      @click="toggleNotification(type.id)"
+                    >
+                      <FtIcon
+                        :icon="notifications.includes(type.id) ? ['fas', 'check'] : type.icon"
+                        aria-hidden="true"
+                      />
+                      {{ type.label }}
+                    </button>
+                  </div>
+                </div>
+                <div
+                  v-if="autoplayShown"
+                  class="togglePreference"
+                >
+                  <FtIcon
+                    class="togglePreferenceIcon"
+                    :icon="['fas', 'circle-play']"
+                    aria-hidden="true"
+                  />
+                  <FtToggleSwitch
+                    :label="t('Subscriptions.Platforms.Play Live Streams Automatically')"
+                    :description="t('Subscriptions.Platforms.Play Live Streams Automatically Description')"
+                    :default-value="autoplaysLive"
+                    compact
+                    trailing
+                    controlled
+                    @change="updateAutoplayLive"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </Transition>
@@ -109,7 +167,15 @@ import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../store/index'
 import { confirmUnsubscription } from '../../helpers/contextMenuPrompts'
-import { findFollowedChannel, followPlatformChannel, unfollowPlatformChannel } from '../../helpers/platformFeed'
+import { supportsNotificationHistory } from '../../helpers/notificationHistory'
+import {
+  findFollowedChannel,
+  followPlatformChannel,
+  getPlatformChannelNotifications,
+  PLATFORM_NOTIFICATION_TYPES,
+  unfollowPlatformChannel,
+  updatePlatformChannelNotifications
+} from '../../helpers/platformFeed'
 import { placePopup, snapToDevicePixels, trackPopupPlacement } from '../../helpers/popupPlacement'
 import { isRendered } from '../../helpers/rendered'
 import { showToast } from '../../helpers/utils'
@@ -162,7 +228,80 @@ async function toggle() {
  * its own, see main/twitchLiveAutoplay.js, as the mobile apps don't run in the
  * background.
  */
-const hasOptions = computed(() => !!process.env.IS_ELECTRON && props.platform === 'twitch' && !!followed.value)
+const autoplayShown = computed(() => !!process.env.IS_ELECTRON && props.platform === 'twitch' && !!followed.value)
+// Only Twitch announces live streams, and the others have no options yet
+const notificationsShown = computed(() => supportsNotificationHistory && props.platform === 'twitch' && !!followed.value &&
+  store.getters.getNotificationMode !== 'off')
+const hasOptions = computed(() => autoplayShown.value || notificationsShown.value)
+
+const notifications = computed(() => followed.value ? getPlatformChannelNotifications(followed.value) : [])
+const notificationsOn = computed(() => notifications.value.length > 0)
+const NOTIFICATION_ICONS = { live: ['fas', 'tower-broadcast'], videos: ['fas', 'video'], clips: ['fas', 'film'] }
+const notificationTypes = computed(() => {
+  const labels = { live: t('Global.Live'), videos: t('Global.Videos'), clips: t('Subscriptions.Platforms.Clips') }
+  return PLATFORM_NOTIFICATION_TYPES.map(type => ({ id: type, label: labels[type], icon: NOTIFICATION_ICONS[type] }))
+})
+
+let latestBellClick = 0
+/** @type {AbortController | null} */
+let notificationsToastController = null
+
+/**
+ * @param {readonly import('../../helpers/platformFeed').PlatformNotificationType[]} types
+ */
+function saveNotifications(types) {
+  const channel = followed.value
+  return channel ? updatePlatformChannelNotifications(channel, types) : Promise.resolve(false)
+}
+
+/**
+ * @param {import('../../helpers/platformFeed').PlatformNotificationType} type
+ */
+function toggleNotification(type) {
+  const current = notifications.value
+  // The selection is no longer what the bell confirmed
+  latestBellClick++
+  notificationsToastController?.abort()
+  saveNotifications(current.includes(type) ? current.filter(item => item !== type) : [...current, type])
+}
+
+/**
+ * Turning notifications on starts with the live streams, which also show
+ * without a refresh of the feed.
+ * @param {boolean} enabled
+ */
+async function updateBell(enabled) {
+  // Only the latest click confirms
+  const click = ++latestBellClick
+  const channelName = followed.value?.name
+  const saved = await saveNotifications(enabled ? ['live'] : [])
+  if (!saved || click !== latestBellClick || !channelName) return
+
+  // The bell only changes its icon, so confirm what it did and point out when
+  // the global setting keeps notifications from showing
+  notificationsToastController?.abort()
+  notificationsToastController = new AbortController()
+  const abortSignal = notificationsToastController.signal
+  if (!enabled) {
+    showToast({ message: t('Channel.Upload Notifications Off', { channelName }), icon: ['fas', 'bell-slash'], abortSignal })
+  } else if (store.getters.getTwitchLiveNotifications) {
+    showToast({ message: t('Subscriptions.Platforms.Live Notifications On', { channel: channelName }), icon: ['fas', 'bell'], abortSignal })
+  } else {
+    showToast({
+      message: t('Subscriptions.Platforms.Live Notifications Disabled In Settings', { channel: channelName }),
+      icon: ['fas', 'bell'],
+      time: 10000,
+      abortSignal,
+      buttons: [{
+        label: t('Channel.Turn On Upload Notifications'),
+        icon: ['fas', 'bell'],
+        primary: true,
+        action: () => store.dispatch('updateTwitchLiveNotifications', true)
+      }]
+    })
+  }
+}
+
 const autoplaysLive = computed(() => !!followed.value && store.getters.getTwitchAutoplayLiveChannels.includes(followed.value.id))
 
 /** @param {boolean} enabled */
@@ -225,7 +364,12 @@ watch(optionsOpen, async (open) => {
   stopTrackingPlacement = trackPopupPlacement(buttonList.value, dropdown.value, positionDropdown)
 })
 
-onBeforeUnmount(stopTracking)
+onBeforeUnmount(() => {
+  stopTracking()
+  // A bell save that settles later confirms nothing
+  latestBellClick++
+  notificationsToastController?.abort()
+})
 
 async function positionDropdown() {
   const popup = dropdown.value
@@ -300,15 +444,18 @@ function handleFocusOut(event) {
 <style scoped src="../FtSubscribeButton/FtSubscribeButton.css" />
 <style scoped src="../FtSubscriptionPreferences/FtSubscriptionPreferences.css" />
 
+<style scoped src="../FtSubscriptionPreferences/preferenceChips.css" />
+
 <style scoped>
-/* The only option, so nothing above it to divide from */
+/* Without notifications, nothing above it to divide from */
 .togglePreference:first-child {
   border-block-start: none;
   margin-block-start: 0;
 }
 
-/* The sheet's padding, which the subscribe button's scrollers carry */
-.profileSheet > .togglePreference {
-  margin-inline: 12px;
+/* Its description wraps instead of widening the popover past the chips. */
+.togglePreference :deep(.switch-ctn) {
+  contain: inline-size;
+  flex: 1 1 auto;
 }
 </style>

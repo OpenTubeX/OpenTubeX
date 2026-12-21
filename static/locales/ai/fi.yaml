@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Seuraamisen asetukset"
     Play Live Streams Automatically: Toista suoratoistot automaattisesti
     Play Live Streams Automatically Description: "Toistaa ne äänettömästi taustavälilehdellä, kun OpenTubeX on käynnissä, myös ilmaisinalueelta, jotta Twitch-tilisi säilyttää katseluputkensa."
+    Live Notifications On: "Saat ilmoituksen, kun {channel} aloittaa suoran lähetyksen"
+    Live Notifications Disabled In Settings: "Kanavan {channel} ilmoitukset ovat päällä, mutta suorien lähetysten ilmoitukset on poistettu käytöstä asetuksissasi"
 Trending:
   Music: Musiikki
   Load Error: Nousussa olevia videoita ei voitu ladata.

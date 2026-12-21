@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "フォローの設定"
     Play Live Streams Automatically: ライブ配信を自動再生
     Play Live Streams Automatically Description: "OpenTubeX の実行中はトレイにあるときも、バックグラウンドのタブで音を出さずに再生し、Twitch アカウントの視聴ストリークを維持します。"
+    Live Notifications On: "{channel} がライブ配信を始めると通知されます"
+    Live Notifications Disabled In Settings: "{channel} の通知はオンですが、設定でライブ配信の通知がオフになっています"
 Trending:
   Music: 音楽
   Load Error: トレンドを読み込めませんでした。

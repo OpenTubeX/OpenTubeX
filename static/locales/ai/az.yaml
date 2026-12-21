@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "İzləmə ayarları"
     Play Live Streams Automatically: Canlı yayımları avtomatik oynat
     Play Live Streams Automatically Description: "OpenTubeX işlədikcə, hətta sistem sinisindən də, onları arxa fon tabında səssiz oynadır ki, Twitch hesabınız izləmə seriyalarını saxlasın."
+    Live Notifications On: "{channel} canlı yayına başlayanda bildiriş alacaqsınız"
+    Live Notifications Disabled In Settings: "{channel} üçün bildirişlər aktivdir, lakin canlı yayın bildirişləri parametrlərinizdə söndürülüb"
 Channels:
   Load More Channels: Daha çox kanal yüklə
   Activity: Fəallıq

@@ -354,6 +354,8 @@ Subscriptions:
     Follow Settings: "הגדרות מעקב"
     Play Live Streams Automatically: הפעלה אוטומטית של שידורים חיים
     Play Live Streams Automatically Description: "מנגן אותם ללא קול בכרטיסייה ברקע כל עוד OpenTubeX פועל, גם ממגש המערכת, כדי שחשבון ה־Twitch שלך ישמור על רצפי הצפייה שלו."
+    Live Notifications On: "תקבלו התראה כש-{channel} יתחיל שידור חי"
+    Live Notifications Disabled In Settings: "ההתראות עבור {channel} מופעלות, אבל התראות על שידורים חיים כבויות בהגדרות שלך"
 Trending:
   Music: מוזיקה
   Load Error: לא ניתן לטעון את התוכן החם.

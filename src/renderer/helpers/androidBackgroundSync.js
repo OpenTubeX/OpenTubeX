@@ -150,13 +150,16 @@ export function syncBeforeAndroidNotifications() {
  *   thumbnail?: string | null,
  *   live?: boolean,
  *   silent?: () => boolean,
- *   mode: () => import('../../notificationModes.js').NotificationMode
- * }} notification `silent` tells whether it is quiet time and `mode` the
- * notification mode, which can both change during the sync, when it is shown
+ *   mode: () => import('../../notificationModes.js').NotificationMode,
+ *   isWanted?: () => boolean
+ * }} notification `silent` tells whether it is quiet time, `mode` the
+ * notification mode and `isWanted` whether it is still to be shown, which can
+ * all change during the sync
  */
-export async function deliverAndroidNotification({ silent, mode, ...notification }) {
+export async function deliverAndroidNotification({ silent, mode, isWanted, ...notification }) {
   // The visible app is kept current by the live sync.
   if (isAndroidBackgroundRenderer || isAppHidden()) await syncBeforeAndroidNotifications()
+  if (isWanted?.() === false) return
   const current = mode()
   await BackgroundSync.deliverNotification({
     ...notification,

@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Cài đặt theo dõi"
     Play Live Streams Automatically: Tự động phát luồng trực tiếp
     Play Live Streams Automatically Description: "Phát chúng không tiếng trong một thẻ nền khi OpenTubeX đang chạy, kể cả từ khay hệ thống, để tài khoản Twitch của bạn giữ được chuỗi xem."
+    Live Notifications On: "Bạn sẽ được thông báo khi {channel} bắt đầu phát trực tiếp"
+    Live Notifications Disabled In Settings: "Thông báo cho {channel} đang bật, nhưng thông báo phát trực tiếp đang tắt trong cài đặt của bạn"
 Trending:
   Music: Âm nhạc
   Load Error: Không thể tải nội dung thịnh hành.

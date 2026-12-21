@@ -365,6 +365,8 @@ Subscriptions:
     Follow Settings: "பின்தொடர்தல் அமைப்புகள்"
     Play Live Streams Automatically: நேரலைகளைத் தானாக இயக்கு
     Play Live Streams Automatically Description: "OpenTubeX இயங்கும்போது, தட்டிலிருந்தும், அவற்றைப் பின்னணித் தாவலில் ஒலியின்றி இயக்கி, உங்கள் Twitch கணக்கின் பார்வைத் தொடர்களைத் தக்கவைக்கும்."
+    Live Notifications On: "{channel} நேரலையைத் தொடங்கும்போது உங்களுக்கு அறிவிக்கப்படும்"
+    Live Notifications Disabled In Settings: "{channel} க்கான அறிவிப்புகள் இயக்கத்தில் உள்ளன, ஆனால் நேரலை அறிவிப்புகள் உங்கள் அமைப்புகளில் முடக்கப்பட்டுள்ளன"
 Trending:
   Music: இசை
   Load Error: பிரபலமானவற்றை ஏற்ற முடியவில்லை.

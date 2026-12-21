@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Setări de urmărire"
     Play Live Streams Automatically: Redă automat transmisiunile live
     Play Live Streams Automatically Description: "Le redă fără sunet într-o filă de fundal cât timp OpenTubeX rulează, chiar și din bara de sistem, pentru ca contul tău Twitch să își păstreze seriile de vizionare."
+    Live Notifications On: "Vei primi o notificare când {channel} începe o transmisiune live"
+    Live Notifications Disabled In Settings: "Notificările pentru {channel} sunt activate, dar notificările pentru transmisiuni live sunt dezactivate în setările tale"
 Trending:
   Music: Muzică
   Load Error: Tendințele nu au putut fi încărcate.

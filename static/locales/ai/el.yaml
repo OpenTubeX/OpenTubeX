@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Ρυθμίσεις παρακολούθησης"
     Play Live Streams Automatically: Αυτόματη αναπαραγωγή ζωντανών μεταδόσεων
     Play Live Streams Automatically Description: "Τις αναπαράγει χωρίς ήχο σε μια καρτέλα στο παρασκήνιο όσο εκτελείται το OpenTubeX, ακόμη και από το πλαίσιο συστήματος, ώστε ο λογαριασμός σας στο Twitch να διατηρεί τα σερί παρακολούθησης."
+    Live Notifications On: "Θα ειδοποιηθείτε όταν το {channel} ξεκινήσει ζωντανή μετάδοση"
+    Live Notifications Disabled In Settings: "Οι ειδοποιήσεις για το {channel} είναι ενεργές, αλλά οι ειδοποιήσεις ζωντανών μεταδόσεων είναι απενεργοποιημένες στις ρυθμίσεις σας"
 Trending:
   Music: Μουσική
   Load Error: Δεν ήταν δυνατή η φόρτωση των τάσεων.

@@ -15,12 +15,13 @@ const MAX_CHANNELS = 2000
 /**
  * @typedef {{
  *   enabled: boolean,
- *   channels: { id: string, login: string, name: string, autoplay?: true }[],
+ *   channels: { id: string, login: string, name: string, notify?: true, autoplay?: true }[],
  *   title: string,
  *   quietHours?: { start: number, end: number }
- * }} TwitchLiveConfiguration `enabled` turns the notifications on, `autoplay`
- *   plays the channel's streams, see twitchLiveAutoplay.js, and `quietHours`
- *   silences the notifications, in minutes of the day
+ * }} TwitchLiveConfiguration `enabled` turns the notifications on, `notify`
+ *   announces the channel's streams, `autoplay` plays them, see
+ *   twitchLiveAutoplay.js, and `quietHours` silences the notifications, in
+ *   minutes of the day
  * @typedef {import('../twitchFollows.js').TwitchFeedItem} TwitchFeedItem
  */
 
@@ -36,6 +37,7 @@ export function normalizeTwitchLiveConfiguration(value) {
               id: channel.id,
               login: channel.login.toLowerCase(),
               name: typeof channel.name === 'string' && channel.name ? channel.name.slice(0, 100) : channel.login,
+              ...(channel.notify === true ? { notify: /** @type {const} */ (true) } : {}),
               ...(channel.autoplay === true ? { autoplay: /** @type {const} */ (true) } : {})
             }]
           : []
@@ -46,7 +48,17 @@ export function normalizeTwitchLiveConfiguration(value) {
   const quietHours = isMinute(value?.quietHours?.start) && isMinute(value?.quietHours?.end)
     ? { start: value.quietHours.start, end: value.quietHours.end }
     : null
-  return { enabled: value?.enabled === true && channels.length > 0, channels, title, ...(quietHours ? { quietHours } : {}) }
+  return { enabled: value?.enabled === true && channels.some(channel => channel.notify), channels, title, ...(quietHours ? { quietHours } : {}) }
+}
+
+/**
+ * The channels the checks are for: those whose streams are announced, and
+ * those whose streams play on their own. Twitch learns of no others.
+ * @param {TwitchLiveConfiguration} configuration
+ * @returns {string[]}
+ */
+export function getCheckedTwitchChannelIds(configuration) {
+  return configuration.channels.filter(channel => (configuration.enabled && channel.notify) || channel.autoplay).map(channel => channel.id)
 }
 
 /**
@@ -55,7 +67,7 @@ export function normalizeTwitchLiveConfiguration(value) {
  * @param {TwitchLiveConfiguration} configuration
  */
 export function checksTwitchLive(configuration) {
-  return configuration.enabled || configuration.channels.some(channel => channel.autoplay)
+  return getCheckedTwitchChannelIds(configuration).length > 0
 }
 
 /**
@@ -70,12 +82,13 @@ function hasKnownStreams(value) {
 /**
  * Checks whether followed Twitch channels went live while the app runs, also
  * while it has no windows, and announces each broadcast once. `onLive` gets
- * the live streams, also for the channels whose streams play on their own.
+ * the live streams of the checked channels, also of those whose streams play
+ * on their own.
  * @param {{
  *   file: string,
  *   fetch: (url: string, options: RequestInit) => Promise<Response>,
  *   show: (notification: { title: string, body: string, url: string, thumbnail?: string, silent: boolean, target: import('../notificationHistory.js').NotificationHistoryTarget }) => Promise<unknown> | unknown,
- *   onLive?: (live: TwitchFeedItem[], configuration: TwitchLiveConfiguration) => void,
+ *   onLive?: (live: TwitchFeedItem[], configuration: TwitchLiveConfiguration, channelIds: string[]) => void,
  *   intervalMs?: number,
  *   configureDelayMs?: number,
  *   timers?: { setTimeout: typeof setTimeout, clearTimeout: typeof clearTimeout }
@@ -133,26 +146,26 @@ export function createTwitchLiveNotifier({
   async function check() {
     const checked = configuration
     try {
-      // Only the channels it checks for, so Twitch learns of no others while notifications are off
-      const channelIds = checked.channels.filter(channel => checked.enabled || channel.autoplay).map(channel => channel.id)
+      const channelIds = getCheckedTwitchChannelIds(checked)
       // The feed shows these streams, with the channels they stream together with
       const { feed } = await fetchTwitchChannels(fetch, channelIds, { liveOnly: true, collaborations: true })
       // Channels or notifications may have changed meanwhile, and the next
       // check, which comes soon, covers the new channels
       if (stopped || checked !== configuration) return
-      onLive?.(feed.live, checked)
+      onLive?.(feed.live, checked, channelIds)
       // The checks may only run for the streams that play on their own
       if (!configuration.enabled) return
       const state = await loadKnown()
       // Notifications turned off meanwhile stay off, without recreating the state
       if (!configuration.enabled) return
-      const fresh = takeNewTwitchStreams(state, channelIds, feed.live)
+      // Turning a channel's notifications on again starts from the streams that are live then
+      const fresh = takeNewTwitchStreams(state, checked.channels.filter(channel => channel.notify).map(channel => channel.id), feed.live)
       await saveKnown()
       for (const stream of fresh) {
         // Nothing is announced once notifications are off, nor for channels unfollowed meanwhile
         const current = configuration
         if (!current.enabled) return
-        const channel = current.channels.find(({ id }) => id === stream.channelId)
+        const channel = current.channels.find(({ id, notify }) => id === stream.channelId && notify)
         const target = channel && getTwitchLiveNotificationTarget(channel.login, stream.id)
         if (!target) continue
         try {

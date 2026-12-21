@@ -29,13 +29,15 @@ export async function deliverMobileFeedNotification({ content, target, android, 
       ...android,
       ...content,
       silent: isNotificationQuietTime,
-      mode: () => store.getters.getNotificationMode
+      mode: () => store.getters.getNotificationMode,
+      isWanted
     })
     return
   }
   // Checked first, as the system suspends hidden apps, also during the check,
   // so the app may be visible again once it returns
   const granted = (await LocalNotifications.checkPermissions()).display === 'granted'
+  if (!isWanted()) return
   if (showsInAppNotifications(store.getters.getNotificationMode)) {
     const [entry] = capacitorNotificationHistory.add([{ ...content, ...target }])
     // Read on another device already
@@ -45,7 +47,7 @@ export async function deliverMobileFeedNotification({ content, target, android, 
       return
     }
   }
-  if (!granted || !isWanted() || !showsSystemNotifications(store.getters.getNotificationMode)) return
+  if (!granted || !showsSystemNotifications(store.getters.getNotificationMode)) return
   // After the checks, during which quiet time can begin
   const silent = isNotificationQuietTime()
   await LocalNotifications.schedule({

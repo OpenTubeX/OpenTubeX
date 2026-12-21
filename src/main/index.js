@@ -727,8 +727,8 @@ function runApp() {
     // Uses the session's proxy settings, like the background refresh requests.
     fetch: (url, options) => net.fetch(url, options),
     show: showUrlNotification,
-    onLive: (live, configuration) => {
-      sendToAppWindows(IpcChannels.TWITCH_LIVE_UPDATED, live)
+    onLive: (live, configuration, channelIds) => {
+      sendToAppWindows(IpcChannels.TWITCH_LIVE_UPDATED, { live, channelIds })
       twitchLiveAutoplay.update(live, getAutoplayChannels(configuration)).catch(() => {})
     }
   })

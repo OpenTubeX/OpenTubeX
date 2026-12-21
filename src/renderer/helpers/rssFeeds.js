@@ -412,17 +412,11 @@ function setRssFeedItemsSeen(items, seen) {
 function markNotificationsRead(urls, announcedUrls = []) {
   if (urls.length === 0 || !(process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) return
   import('./notificationHistory.js')
-    .then(({ markFeedItemNotificationsRead }) => markFeedItemNotificationsRead(urls))
+    .then(({ markAnnouncedFeedItemNotificationsRead, markFeedItemNotificationsRead }) => {
+      markAnnouncedFeedItemNotificationsRead(announcedUrls)
+      return markFeedItemNotificationsRead(urls)
+    })
     .catch(error => console.error('Failed to mark the notifications of seen RSS feed items read', error))
-  if (process.env.IS_CAPACITOR && !process.env.IS_IOS && announcedUrls.length > 0) {
-    // Android adds the notifications of a hidden app to the history once it
-    // shows again, which then reads those that were seen meanwhile
-    Promise.all([import('./capacitorNotificationHistory.js'), import('../../notificationHistory')])
-      .then(([{ capacitorNotificationHistory }, { getFeedItemNotificationTarget }]) => {
-        capacitorNotificationHistory.markTargetsRead(announcedUrls.flatMap(url => getFeedItemNotificationTarget(url) ?? []))
-      })
-      .catch(error => console.error('Failed to mark the notifications of seen RSS feed items read', error))
-  }
 }
 
 // Marks also change in other windows and with syncs

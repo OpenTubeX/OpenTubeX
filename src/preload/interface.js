@@ -944,7 +944,7 @@ export default {
   twitchAdFreeLivePlaylist: (login, allowAds, accessToken) => ipcRenderer.invoke(IpcChannels.TWITCH_AD_FREE_LIVE_PLAYLIST, login, allowAds, accessToken),
   /**
    * Which followed Twitch channels the main process checks for live streams.
-   * @param {{ enabled: boolean, channels: { id: string, login: string, name: string }[], title: string }} configuration
+   * @param {{ enabled: boolean, channels: { id: string, login: string, name: string, notify?: true, autoplay?: true }[], title: string }} configuration
    */
   configureTwitchLiveNotifications: configuration => ipcRenderer.invoke(IpcChannels.TWITCH_LIVE_CONFIGURE, configuration),
   /**
@@ -961,7 +961,8 @@ export default {
    */
   passRumbleChallenge: url => ipcRenderer.invoke(IpcChannels.RUMBLE_PASS_CHALLENGE, url),
   /**
-   * @param {(live: import('../twitchFollows').TwitchFeedItem[]) => void} handler
+   * @param {(update: { live: import('../twitchFollows').TwitchFeedItem[], channelIds: string[] }) => void} handler
+   * gets the live streams of the channels it checked
    * @returns {() => void} removes the listener
    */
   onTwitchLiveUpdated: handler => subscribe(IpcChannels.TWITCH_LIVE_UPDATED, handler),
