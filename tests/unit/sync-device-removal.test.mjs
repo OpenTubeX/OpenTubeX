@@ -174,6 +174,7 @@ async function fixture({ current = false, alreadyRevoked = false, releasedUpload
     emit: event => emitted.push(event),
     loadSessions: async () => { reloads++ },
     handleRequestError: async (error, token, target) => { target.value = error.message },
+    isSessionExpiredError: error => error?.status === 401,
   })
   vm.runInContext(revokeSource, componentContext)
   componentContext.openRevokePrompt(prompt.value)
@@ -215,6 +216,15 @@ for (const whenSwitched of ['before', 'during the snapshot catch-up of']) {
     assert.equal(app.state().puts, 0)
   })
 }
+
+test('revoking this device disconnects it when a retry finds the session already ended', async () => {
+  const app = await fixture({ current: true, revokeResponseLost: true })
+  await app.revoke()
+  assert.deepEqual(app.state().emitted, [])
+  await app.revoke()
+  assert.deepEqual(app.state().emitted, ['current-revoked'])
+  assert.equal(app.state().prompt, null)
+})
 
 test('removing a login keeps the baselines another window saved meanwhile', async () => {
   const savedElsewhere = { subscriptions: ['UC-kept'], pendingWrites: { history: { revision: 3, writes: [{ id: 'lost-upload-0001', baseline: {} }] } } }

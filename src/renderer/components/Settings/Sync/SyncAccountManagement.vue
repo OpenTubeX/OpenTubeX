@@ -544,6 +544,13 @@ async function revokeSession() {
     }
     await loadSessions()
   } catch (requestError) {
+    // The server already ended this device's session, such as by a revocation
+    // whose response was lost, so the device disconnects as asked.
+    if (session.current && isSessionExpiredError(requestError)) {
+      sessionToRevoke.value = null
+      emit('current-revoked', { token: requestClient.token, account, revoked: true })
+      return
+    }
     await handleRequestError(requestError, requestClient.token, promptError)
     if (revokeAccessRevoked.value && promptError.value) {
       promptError.value = `${t('Settings.Sync Settings.Session Revoked')}: ${promptError.value}`
