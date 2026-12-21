@@ -665,6 +665,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     pinnedPlaylistIds: [],
     pinnedChannels: [],
     pinnedChannelMetadata: {},
+    // Subscription groups shown in the side navigation
+    pinnedSubscriptionGroupIds: [],
     // Groups are independent of profiles: { id, name, channelIds, icon?, showInAll? }
     subscriptionGroups: [],
     subscribedChannelsSortBy: 'name_ascending',

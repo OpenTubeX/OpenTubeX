@@ -1152,6 +1152,30 @@ watch(() => route.query.rssFeed, (url) => {
   if (typeof url === 'string' && followedRssFeeds.value.some(feed => feed.url === url)) setRssFeedFilter(url)
 }, { immediate: true })
 
+// Groups pinned to the navigation open their group
+watch(() => route.query.group, (groupId) => {
+  if (typeof groupId !== 'string') return
+  if (store.getters.getSubscriptionGroupList.some(group => group.id === groupId)) {
+    store.dispatch('selectSubscriptionGroup', groupId)
+    showGroupedFeed()
+  }
+  // Without the group in the address, its pin selects it again after another group was picked.
+  const { group: _, ...otherQuery } = route.query
+  router.replace({ query: otherQuery, state: { preserveScroll: true } })
+}, { immediate: true })
+
+/** Leaves the feeds that groups don't filter, the RSS feeds and other platforms */
+function showGroupedFeed() {
+  const isGrouped = id => id !== 'feeds' && id !== 'platforms'
+  if (!isGrouped(currentTab.value)) {
+    const tab = visibleTabs.value.find(isGrouped)
+    if (tab !== undefined) changeTab(tab)
+  } else if (currentPlatformsView.value || currentNewFeedRssTab.value) {
+    const tab = visibleNewFeedTabs.value.find(({ id }) => isGrouped(id))
+    if (tab !== undefined) changeNewFeedTab(tab.id)
+  }
+}
+
 /**
  * @param {'videos' | 'shorts' | 'live' | 'community' | 'new' | 'feeds' | 'platforms'} tab
  */

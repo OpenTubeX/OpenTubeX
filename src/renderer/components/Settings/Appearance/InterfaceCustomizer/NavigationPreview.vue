@@ -204,6 +204,8 @@ const items = computed(() => filterAvailableNavigationItems(store.getters.getNav
 // Like the side navigation, pins move the fifth destination into More.
 const hasPins = computed(() => {
   if (store.getters.getPinnedChannels.some(channel => supportsYtDlp || !channel.platform)) return true
+  const pinnedGroupIds = new Set(store.getters.getPinnedSubscriptionGroupIds)
+  if (pinnedGroupIds.size > 0 && store.getters.getSubscriptionGroupList.some(group => pinnedGroupIds.has(group.id))) return true
   const pinnedIds = new Set(store.getters.getPinnedPlaylistIds)
   return pinnedIds.size > 0 && store.getters.getAllPlaylists.some(playlist => pinnedIds.has(playlist._id))
 })

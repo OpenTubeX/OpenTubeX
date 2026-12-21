@@ -72,9 +72,22 @@ const getters = {
   },
 }
 
+const actions = {
+  ...groups.actions,
+
+  // Deleting a group also unpins it from the navigation
+  async deleteSubscriptionGroup(context, groupId) {
+    const saved = await groups.actions.deleteSubscriptionGroup(context, groupId)
+    if (saved && context.rootGetters.getPinnedSubscriptionGroupIds.includes(groupId)) {
+      await context.dispatch('updatePinnedSubscriptionGroupIds', ids => ids.filter(id => id !== groupId))
+    }
+    return saved
+  },
+}
+
 export default {
   state: groups.state,
   getters,
-  actions: groups.actions,
+  actions,
   mutations: groups.mutations
 }

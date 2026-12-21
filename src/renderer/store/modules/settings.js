@@ -1509,6 +1509,7 @@ const customActions = {
   ),
 
   updatePinnedPlaylistIds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'pinnedPlaylistIds', update),
+  updatePinnedSubscriptionGroupIds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'pinnedSubscriptionGroupIds', update),
   updateUserPlaylistsPinnedIds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'userPlaylistsPinnedIds', update),
   // Takes the new groups or a function that derives them from the saved ones
   updatePlaylistGroups: ({ commit, state }, update) => updateSharedSetting(commit, state, 'playlistGroups', update),

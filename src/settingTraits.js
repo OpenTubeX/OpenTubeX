@@ -251,6 +251,7 @@ export const SETTING_TRAITS = Object.freeze({
   followedRssFeeds: { sharedOnly: true, syncsWith: 'syncServerSyncSubscriptions' },
   followedChannels: { sharedOnly: true, syncsWith: 'syncServerSyncSubscriptions' },
   subscriptionGroups: { sharedOnly: true },
+  pinnedSubscriptionGroupIds: { sharedOnly: true },
   timestampNotes: { sharedOnly: true },
   subscribedChannelsCustomOrder: { sharedOnly: true },
   pinnedChannels: { sharedOnly: true },

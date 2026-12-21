@@ -32,6 +32,17 @@
     </FtTabs>
     <div class="groupActions">
       <FtIconButton
+        v-if="canPin && editableGroup !== null"
+        class="groupAction"
+        :title="pinned ? t('User Playlists.Unpin from Navigation') : t('User Playlists.Pin to Navigation')"
+        :icon="['fas', pinned ? 'thumbtack-slash' : 'thumbtack']"
+        :aria-pressed="pinned"
+        :theme="pinned ? 'secondary' : 'base-no-default'"
+        :padding="8"
+        :size="18"
+        @click="emit('toggle-pin', editableGroup)"
+      />
+      <FtIconButton
         v-if="editableGroup !== null"
         class="groupAction"
         :title="t('Subscription Groups.Edit Group')"
@@ -92,11 +103,21 @@ const props = defineProps({
   panelId: {
     type: String,
     default: null
+  },
+  /** Whether the selected group can be pinned to the navigation */
+  canPin: {
+    type: Boolean,
+    default: false
+  },
+  /** Whether the selected group is pinned to the navigation */
+  pinned: {
+    type: Boolean,
+    default: false
   }
 })
 
-// `edit` passes the group to edit, or `null` to create one
-const emit = defineEmits(['select', 'edit'])
+// `edit` passes the group to edit, or `null` to create one. `toggle-pin` passes the selected group.
+const emit = defineEmits(['select', 'edit', 'toggle-pin'])
 
 const { t } = useI18n()
 

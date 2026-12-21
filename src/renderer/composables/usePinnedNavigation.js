@@ -4,11 +4,12 @@ import store from '../store/index'
 
 import { youtubeImageUrlToInvidious } from '../helpers/api/invidious-image-url'
 import { getSavedVideoThumbnailUrl } from '../helpers/utils'
+import { getGroupIconProp } from '../helpers/groups'
 import { isPlatformEnabled } from '../helpers/platformEnabled'
 import { getPlatformChannelRoute } from '../../platforms/routes'
 
 /**
- * The playlists and channels that the user pinned to the navigation.
+ * The playlists, channels and subscription groups that the user pinned to the navigation.
  */
 export function usePinnedNavigation() {
   const backendPreference = computed(() => store.getters.getBackendPreference)
@@ -35,6 +36,19 @@ export function usePinnedNavigation() {
     return pinnedIds.map(id => playlists.get(id)).filter(playlist => playlist != null)
   })
 
+  // A pinned group opens the subscriptions with that group selected
+  const pinnedSubscriptionGroups = computed(() => {
+    const pinnedIds = store.getters.getPinnedSubscriptionGroupIds
+    if (pinnedIds.length === 0) return []
+    const groups = new Map(store.getters.getSubscriptionGroupList.map(group => [group.id, group]))
+    return pinnedIds.flatMap(id => {
+      const group = groups.get(id)
+      return group == null
+        ? []
+        : [{ id, name: group.name, icon: getGroupIconProp(group.icon) ?? ['fas', 'layer-group'], route: { path: '/subscriptions', query: { group: id } } }]
+    })
+  })
+
   /** @param {{ customThumbnail?: string, videos: { videoId: string, thumbnail?: string }[] }} playlist */
   function pinnedPlaylistThumbnail(playlist) {
     const thumbnailPreference = store.getters.getThumbnailPreference
@@ -47,5 +61,5 @@ export function usePinnedNavigation() {
     return getSavedVideoThumbnailUrl(video, backendPreference.value, currentInvidiousInstanceUrl.value, thumbnailPreference)
   }
 
-  return { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail }
+  return { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail, pinnedSubscriptionGroups }
 }

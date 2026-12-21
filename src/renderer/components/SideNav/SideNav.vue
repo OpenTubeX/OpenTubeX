@@ -93,6 +93,45 @@
             {{ playlist.playlistName }}
           </p>
         </router-link>
+        <hr v-if="pinnedSubscriptionGroups.length > 0 || pinnedChannels.length > 0 || !hideActiveSubscriptions">
+      </div>
+      <div
+        v-if="pinnedSubscriptionGroups.length > 0"
+        class="mobileHidden pinnedSubscriptionGroups"
+        @pointerdown.capture="startGroupDrag"
+        @touchmove="holdGroupDrag"
+      >
+        <!-- Every pin leads to the subscriptions, so only the shown group's pin is active -->
+        <router-link
+          v-for="group in pinnedSubscriptionGroups"
+          :key="group.id"
+          :to="group.route"
+          :data-tab-title="group.name"
+          :data-pinned-id="group.id"
+          active-class=""
+          exact-active-class=""
+          class="navChannel channelLink"
+          :class="{ 'router-link-active': shownSubscriptionGroupId === group.id }"
+          :title="group.name"
+          :aria-label="group.name"
+          role="button"
+          aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+          @keydown="movePinnedWithKeyboard($event, pinnedGroupReorder)"
+        >
+          <div class="thumbnailContainer">
+            <FtIcon
+              class="channelThumbnail noThumbnail"
+              :icon="group.icon"
+            />
+          </div>
+          <p
+            v-if="isOpen"
+            class="navLabel"
+            dir="auto"
+          >
+            {{ group.name }}
+          </p>
+        </router-link>
         <hr v-if="pinnedChannels.length > 0 || !hideActiveSubscriptions">
       </div>
       <div
@@ -306,7 +345,10 @@ const activeProfile = computed(() => {
   return store.getters.getActiveProfile
 })
 
-const { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail } = usePinnedNavigation()
+const { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail, pinnedSubscriptionGroups } = usePinnedNavigation()
+
+/** The group the subscriptions show, while they show */
+const shownSubscriptionGroupId = computed(() => route.path === '/subscriptions' ? store.getters.getActiveSubscriptionGroupId : null)
 
 const subscriptionCollator = computed(() => (
   new Intl.Collator([locale.value, 'en'], { sensitivity: 'base', numeric: true })
@@ -406,6 +448,20 @@ const pinnedChannelReorder = createPinReorder({
   update: update => store.dispatch('updatePinnedChannels', update),
 })
 
+const pinnedGroupReorder = createPinReorder({
+  rendered: computed(() => pinnedSubscriptionGroups.value.map(group => ({ id: group.id, label: group.name }))),
+  getId: id => id,
+  update: update => store.dispatch('updatePinnedSubscriptionGroupIds', update),
+})
+
+const { onPointerDown: startGroupDrag, onTouchMove: holdGroupDrag } = useGridReorder({
+  itemSelector: '.navChannel',
+  handleSelector: '.navChannel',
+  getId: item => item.dataset.pinnedId,
+  commit: pinnedGroupReorder.move,
+  clickableHandles: true,
+})
+
 const { onPointerDown: startPlaylistDrag, onTouchMove: holdPlaylistDrag } = useGridReorder({
   itemSelector: '.navChannel',
   handleSelector: '.navChannel',
@@ -424,12 +480,12 @@ const { onPointerDown: startChannelDrag, onTouchMove: holdChannelDrag } = useGri
 
 /**
  * Moves from the phone's More sheet.
- * @param {'playlist' | 'channel'} group
+ * @param {'playlist' | 'subscriptionGroup' | 'channel'} group
  * @param {string} id
  * @param {string[]} order
  */
 function movePinned(group, id, order) {
-  (group === 'playlist' ? pinnedPlaylistReorder : pinnedChannelReorder).move(id, order)
+  ({ playlist: pinnedPlaylistReorder, subscriptionGroup: pinnedGroupReorder, channel: pinnedChannelReorder })[group].move(id, order)
 }
 
 /**
@@ -500,6 +556,17 @@ const mobilePinnedItems = computed(() => [
     icon: ['fas', 'list'],
     playlist: true,
     blur: blurThumbnails.value,
+  })),
+  ...pinnedSubscriptionGroups.value.map(group => ({
+    key: `subscriptionGroup-${group.id}`,
+    id: group.id,
+    group: 'subscriptionGroup',
+    path: group.route.path,
+    query: group.route.query,
+    label: group.name,
+    icon: group.icon,
+    // Its path is the Subscriptions destination's, so it marks neither itself nor More active
+    sharedPath: true,
   })),
   ...pinnedChannels.value.map(channel => ({
     key: `channel-${channel.id}`,
@@ -728,7 +795,7 @@ watch([
 // Reconcile the real content end when rail labels or destinations disappear
 // or a denser UI Density shortens the rows.
 // Hidden subscriptions must not be sorted just to be watched.
-watch([isOpen, () => props.forceExpanded, hideText, () => store.getters.getUiDensity, visibleNavigationItems, pinnedPlaylists, pinnedChannels, hideActiveSubscriptions, isMobileLayout, () => (isMobileLayout.value || hideActiveSubscriptions.value) ? null : displayedActiveSubscriptions.value], () => {
+watch([isOpen, () => props.forceExpanded, hideText, () => store.getters.getUiDensity, visibleNavigationItems, pinnedPlaylists, pinnedSubscriptionGroups, pinnedChannels, hideActiveSubscriptions, isMobileLayout, () => (isMobileLayout.value || hideActiveSubscriptions.value) ? null : displayedActiveSubscriptions.value], () => {
   const inner = innerRef.value
   if (inner == null || isMobileLayout.value) return
   const contentEnd = [...inner.querySelectorAll(':scope > div.mobileHidden')].at(-1) ?? inner.querySelector('hr')

@@ -53,6 +53,7 @@ const LIST_SETTINGS = {
   timestampNotes: { json: false, id: item => item?.id, editedAt: item => item?.updatedAt ?? 0 },
   pinnedChannels: { json: false, id: item => item?.id },
   pinnedPlaylistIds: { json: false, id: item => item },
+  pinnedSubscriptionGroupIds: { json: false, id: item => item },
   userPlaylistsPinnedIds: { json: false, id: item => item },
   followedChannels: { json: false, id: item => `${item?.platform}:${item?.id}` },
   followedRssFeeds: { json: false, id: item => item?.url },

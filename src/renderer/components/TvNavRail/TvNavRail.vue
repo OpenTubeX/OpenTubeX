@@ -37,7 +37,7 @@
         />
         <span class="tvNavLabel">{{ item.label }}</span>
       </RouterLink>
-      <template v-if="pinnedPlaylists.length > 0 || shownPinnedChannels.length > 0">
+      <template v-if="pinnedPlaylists.length > 0 || pinnedSubscriptionGroups.length > 0 || shownPinnedChannels.length > 0">
         <hr class="tvNavDivider">
         <RouterLink
           v-for="playlist in pinnedPlaylists"
@@ -67,6 +67,23 @@
             class="tvNavLabel"
             dir="auto"
           >{{ playlist.playlistName }}</span>
+        </RouterLink>
+        <RouterLink
+          v-for="group in pinnedSubscriptionGroups"
+          :key="group.id"
+          class="tvNavItem"
+          :to="group.route"
+          :aria-label="group.name"
+          :data-tab-title="group.name"
+        >
+          <FtIcon
+            class="tvNavIcon"
+            :icon="group.icon"
+          />
+          <span
+            class="tvNavLabel"
+            dir="auto"
+          >{{ group.name }}</span>
         </RouterLink>
         <RouterLink
           v-for="channel in shownPinnedChannels"
@@ -173,7 +190,7 @@ import { translateProfileName } from '../../helpers/profileSwitching'
 
 const { t } = useI18n()
 const navigationItems = useNavigationItems()
-const { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail } = usePinnedNavigation()
+const { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail, pinnedSubscriptionGroups } = usePinnedNavigation()
 // Without channel links, pinned channels lead nowhere.
 const shownPinnedChannels = computed(() => store.getters.getDisableChannelLinks ? [] : pinnedChannels.value)
 const route = useRoute()

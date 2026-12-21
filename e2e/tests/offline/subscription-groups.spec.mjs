@@ -366,6 +366,38 @@ test.describe('editing subscription groups', () => {
     await expect(page.getByRole('button', { name: 'New Group' })).toBeFocused()
   })
 
+  test('pins a group to the navigation, which opens the subscriptions with that group', async ({ page }) => {
+    await goTo(page, 'subscriptions')
+    await groups(page).getByRole('tab', { name: 'Music' }).click()
+    await page.getByRole('button', { name: 'Pin to Navigation', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Unpin from Navigation', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    const pinned = page.locator('.sideNav .pinnedSubscriptionGroups .navChannel')
+    await expect(pinned).toHaveCount(1)
+    await expect(pinned).toHaveAttribute('title', 'Music')
+    // Every pinned group links to the subscriptions, so only the shown group's pin is active
+    await expect(pinned).toHaveClass(/router-link-active/)
+    await groups(page).getByRole('tab', { name: 'All' }).click()
+    await expect(pinned).not.toHaveClass(/router-link-active/)
+    await expect(feedVideo(page, 'Beta Channel upload')).toBeVisible()
+
+    // The group leaves the address once selected, so its pin selects it again on the same page
+    await pinned.click()
+    await expect(groups(page).getByRole('tab', { name: 'Music' })).toHaveAttribute('aria-selected', 'true')
+    await expect(feedVideo(page, 'Alpha Channel upload')).toBeVisible()
+    await expect(feedVideo(page, 'Beta Channel upload')).toBeHidden()
+    await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#/subscriptions')
+    await groups(page).getByRole('tab', { name: 'All' }).click()
+    await goTo(page, 'history')
+    await pinned.click()
+    await expect(groups(page).getByRole('tab', { name: 'Music' })).toHaveAttribute('aria-selected', 'true')
+    await expect(feedVideo(page, 'Beta Channel upload')).toBeHidden()
+
+    // Deleting the group unpins it
+    await page.evaluate(() => window.$store.dispatch('deleteSubscriptionGroup', 'music'))
+    await expect(pinned).toHaveCount(0)
+    expect(await page.evaluate(() => window.$store.getters.getPinnedSubscriptionGroupIds)).toEqual([])
+  })
+
   test('keeps the editor open when the group cannot be deleted', async ({ page }) => {
     await page.evaluate(() => {
       window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)]
