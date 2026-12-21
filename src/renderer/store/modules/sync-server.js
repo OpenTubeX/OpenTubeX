@@ -371,22 +371,47 @@ async function tokenDigest(token) {
 }
 
 /**
- * The saved token, while it is `token` or a password change replaced `token`
- * with it, see `replaceSyncServerPasswordToken`. Call it with the account
- * lock held.
+ * The password changes that led to the saved token, see `replaceSyncServerPasswordToken`.
+ * @returns {Promise<[string, string][]>} digests of each replaced token and its replacement
+ */
+async function savedTokenRotations() {
+  try {
+    const links = JSON.parse(await DBSettingHandlers.findValue('syncServerTokenRotation') || '[]')
+    return Array.isArray(links)
+      ? links.filter(link => Array.isArray(link) && link.length === 2 && link.every(digest => typeof digest === 'string'))
+      : []
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Whether password changes replaced `from` with `to`, which keeps the account.
+ * @param {string} from
+ * @param {string} to
+ */
+async function isTokenRotation(from, to) {
+  if (!from || !to) return false
+  const links = new Map(await savedTokenRotations())
+  const target = await tokenDigest(to)
+  let digest = await tokenDigest(from)
+  for (let step = 0; step < links.size && links.has(digest); step++) {
+    digest = /** @type {string} */ (links.get(digest))
+    if (digest === target) return true
+  }
+  return false
+}
+
+/**
+ * The saved token, while it is `token` or password changes replaced `token`
+ * with it. Call it with the account lock held.
  * @param {string} token
  * @returns {Promise<string | null>} null once the account was replaced or signed out
  */
 async function savedTokenOfSession(token) {
   const saved = await savedSyncServerToken()
   if (saved === token) return saved
-  if (!saved || !token) return null
-  try {
-    const [from, to] = JSON.parse(await DBSettingHandlers.findValue('syncServerTokenRotation') || '[]')
-    return from === await tokenDigest(token) && to === await tokenDigest(saved) ? saved : null
-  } catch {
-    return null
-  }
+  return await isTokenRotation(token, saved) ? saved : null
 }
 
 /**
@@ -2354,7 +2379,9 @@ const actions = {
       // Every request uses the account checked here. Another window may have
       // switched to another account, whose tab sets stay.
       const account = { ...rootState.settings }
-      if (expectedToken !== undefined && account.syncServerToken !== expectedToken) {
+      // A password change since keeps the account.
+      if (expectedToken !== undefined && account.syncServerToken !== expectedToken &&
+          !await isTokenRotation(expectedToken, account.syncServerToken)) {
         throw new Error(i18n.global.t('Settings.Sync Settings.Account Changed Elsewhere'))
       }
       const client = trackSyncClient(new SyncServerClient(
@@ -3329,9 +3356,21 @@ const actions = {
     const replaced = await replaceSyncAccount(async () => {
       if (await savedSyncServerToken() !== previousToken) return false
       // Other windows may still save the baselines of uploads they made with
-      // the previous token, see `savedTokenOfSession`.
-      await dispatch('updateSyncServerTokenRotation',
-        JSON.stringify([await tokenDigest(previousToken), await tokenDigest(token)]), { root: true })
+      // an earlier token, see `savedTokenOfSession`. Only the password changes
+      // that led to the previous token can matter.
+      const previous = await tokenDigest(previousToken)
+      const links = await savedTokenRotations()
+      const replacedBy = new Map(links.map(([from, to]) => [to, from]))
+      /** @type {[string, string][]} */
+      const chain = []
+      for (let digest = previous; replacedBy.has(digest) && chain.length < links.length;) {
+        const from = /** @type {string} */ (replacedBy.get(digest))
+        chain.unshift([from, digest])
+        digest = from
+      }
+      chain.push([previous, await tokenDigest(token)])
+      // Without it, they could not, so the previous token stays.
+      if (await dispatch('updateSyncServerTokenRotation', JSON.stringify(chain), { root: true }) === false) return false
       return await dispatch('replaceSyncServerToken', token) !== false
     })
     // Nothing uses the session the server opened for it then.

@@ -2984,15 +2984,19 @@ test('a sync saves no baselines once another window signed out', async () => {
   assert.equal(f.settings.syncServerLastSyncAt, undefined)
 })
 
-test('a sync saves its baselines after another window changed the password', async () => {
-  // The password change saves its token once this sync started, which has not heard of it yet.
+test('a sync saves its baselines after another window changed the password twice', async () => {
+  // The password changes save their tokens once this sync started, which has not heard of them yet.
   const digest = token => createHash('sha256').update(token).digest('hex')
   let reads = 0
   const f = fixture({}, {
     encrypted: true,
     settingsReader: settings => Object.entries(reads++ === 0
       ? settings
-      : { ...settings, syncServerToken: 'new-password-token', syncServerTokenRotation: JSON.stringify([digest('saved-token'), digest('new-password-token')]) })
+      : {
+          ...settings,
+          syncServerToken: 'third-token',
+          syncServerTokenRotation: JSON.stringify([[digest('saved-token'), digest('second-token')], [digest('second-token'), digest('third-token')]]),
+        })
       .map(([_id, value]) => ({ _id, value })),
   })
   assert.notEqual(await f.actions.syncWithSyncServer(f.context), null)
@@ -3000,14 +3004,22 @@ test('a sync saves its baselines after another window changed the password', asy
   assert.ok(f.settings.syncServerLastSyncAt > 0)
 })
 
-test('a password change saves which token it replaced', async () => {
+test('password changes save which tokens they replaced, and keep the token when that fails', async () => {
   const digest = token => createHash('sha256').update(token).digest('hex')
   const f = fixture({}, {
     respond: url => new URL(url).pathname === '/health' ? { capabilities: {} } : undefined,
   })
-  const change = { serverUrl: 'https://sync.example', previousToken: 'saved-token', token: 'new-password-token' }
-  assert.equal(await f.actions.replaceSyncServerPasswordToken(f.context, change), true)
-  assert.equal(f.settings.syncServerTokenRotation, JSON.stringify([digest('saved-token'), digest('new-password-token')]))
+  // Left by another account, whose tokens no longer matter
+  f.settings.syncServerTokenRotation = JSON.stringify([[digest('other-account-token'), digest('other-account-new-token')]])
+  assert.equal(await f.actions.replaceSyncServerPasswordToken(f.context, { serverUrl: 'https://sync.example', previousToken: 'saved-token', token: 'second-token' }), true)
+  assert.equal(await f.actions.replaceSyncServerPasswordToken(f.context, { serverUrl: 'https://sync.example', previousToken: 'second-token', token: 'third-token' }), true)
+  assert.equal(f.settings.syncServerToken, 'third-token')
+  assert.equal(f.settings.syncServerTokenRotation, JSON.stringify([[digest('saved-token'), digest('second-token')], [digest('second-token'), digest('third-token')]]))
+
+  const dispatch = f.context.dispatch
+  f.context.dispatch = (action, value, options) => action === 'updateSyncServerTokenRotation' ? false : dispatch(action, value, options)
+  assert.equal(await f.actions.replaceSyncServerPasswordToken(f.context, { serverUrl: 'https://sync.example', previousToken: 'third-token', token: 'fourth-token' }), false)
+  assert.equal(f.settings.syncServerToken, 'third-token')
 })
 
 test('a rejected earlier session does not sign out the one another window signed in with since', async () => {

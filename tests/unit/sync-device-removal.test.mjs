@@ -15,7 +15,7 @@ const deleteSource = storeSource.slice(deleteStart, storeSource.indexOf('  async
 
 const tabSet = id => ({ sessionId: id, tabs: [{ id: `${id}-tab`, url: '/subscriptions' }] })
 
-async function fixture({ current = false, alreadyRevoked = false, releasedUploadDuringRevoke = false, postCleanupFailsOnce = false, otherLoginAfterRevoke = false, conflict = false, cleanupFails = false, cleanupFailsOnce = false, otherLogin = false, otherLoginExpires = false, otherLoginDuringCleanup = false, otherLoginAfterConflict = false, cleanupAccountResponse, accountResponse, revokeFailsOnce = false, revokeResponseLost = false, snapshotSavedElsewhere = null, accountReplaced = false, accountSwitchesDuringCatchUp = false } = {}) {
+async function fixture({ current = false, alreadyRevoked = false, releasedUploadDuringRevoke = false, postCleanupFailsOnce = false, otherLoginAfterRevoke = false, conflict = false, cleanupFails = false, cleanupFailsOnce = false, otherLogin = false, otherLoginExpires = false, otherLoginDuringCleanup = false, otherLoginAfterConflict = false, cleanupAccountResponse, accountResponse, revokeFailsOnce = false, revokeResponseLost = false, snapshotSavedElsewhere = null, accountReplaced = false, accountSwitchesDuringCatchUp = false, passwordChangesDuringCatchUp = false } = {}) {
   const key = Buffer.alloc(32, 1).toString('base64')
   const salt = Buffer.alloc(16, 2).toString('base64')
   let remote = normalizeSyncSessionsDocument({
@@ -62,7 +62,10 @@ async function fixture({ current = false, alreadyRevoked = false, releasedUpload
       if (snapshotSavedElsewhere !== null) settings.syncServerSnapshot = snapshotSavedElsewhere
       // Another window's sign-in to another account arrives meanwhile.
       if (accountSwitchesDuringCatchUp) settings.syncServerToken = 'other-account-token'
+      // A password change in another window keeps the account.
+      if (passwordChangesDuringCatchUp) settings.syncServerToken = 'new-password-token'
     },
+    isTokenRotation: async (from, to) => passwordChangesDuringCatchUp && from === 'token' && to === 'new-password-token',
     whenSyncServerUnheld: async () => {},
     SyncServerClient: class {
       async getAccountSessions() {
@@ -216,6 +219,12 @@ for (const whenSwitched of ['before', 'during the snapshot catch-up of']) {
     assert.equal(app.state().puts, 0)
   })
 }
+
+test('tab cleanup goes on after another window changed the password', async () => {
+  const app = await fixture({ passwordChangesDuringCatchUp: true })
+  await app.deleteSessions({ syncDeviceId: 'old-phone', accountSessionId: 'login-id', expectedToken: 'token' })
+  assert.equal(app.state().puts, 1)
+})
 
 test('revoking this device disconnects it when a retry finds the session already ended', async () => {
   const app = await fixture({ current: true, revokeResponseLost: true })
