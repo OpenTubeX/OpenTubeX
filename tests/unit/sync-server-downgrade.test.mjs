@@ -2972,6 +2972,15 @@ test('a sign-in whose baseline reset fails keeps them with the account they belo
   assert.equal(f.settings.syncServerSnapshot, snapshot)
 })
 
+test('a sign-in to another account that reset the baselines resumes nothing later', async () => {
+  const f = fixture({ syncServerToken: '', syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerLastSyncAt: 5 })
+  f.context.state.syncServerSessionExpired = true
+  const dispatch = f.context.dispatch
+  f.context.dispatch = (action, value, options) => action === 'updateSyncServerLastSyncAt' ? Promise.resolve(false) : dispatch(action, value, options)
+  await assert.rejects(f.actions.authenticateSyncServer(f.context, { ...credentials, username: 'bob' }), /Could not save the sync sign-in/)
+  assert.equal(f.context.state.syncServerSessionExpired, false)
+})
+
 test('a sign-in whose account fields could not be saved does not save its token', async () => {
   const f = fixture({ syncServerToken: '', syncServerPrivacyMode: 'unknown', syncServerPrivacyKey: '' })
   const dispatch = f.context.dispatch
@@ -3003,23 +3012,25 @@ test('a pairing whose sign-in could not be saved fails and ends the session it w
   assert.deepEqual(f.requests.filter(request => request.method === 'DELETE').map(request => new URL(request.url).pathname), ['/v1/account/sessions/paired-login'])
 })
 
-test('a deleted account goes even after its session expired, but another account stays', async () => {
-  let savedUsername = 'alice'
-  const f = fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-deleted'] }) }, {
-    settingsReader: settings => Object.entries({ ...settings, syncServerToken: '', syncServerUsername: savedUsername })
-      .map(([_id, value]) => ({ _id, value })),
-  })
-  const deletedAccount = { url: 'https://sync.example', username: 'alice' }
-  // Another account signed in and expired meanwhile.
-  savedUsername = 'carol'
-  assert.equal(await f.actions.disconnectSyncServer(f.context, { token: 'saved-token', deletedAccount }), false)
-  assert.equal(f.settings.syncServerUsername, 'alice')
+for (const savedToken of ['', 'other-window-token']) {
+  test(`a deleted account goes ${savedToken ? 'after another window signed in to it again' : 'even after its session expired'}, but another account stays`, async () => {
+    let savedUsername = 'alice'
+    const f = fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-deleted'] }) }, {
+      settingsReader: settings => Object.entries({ ...settings, syncServerToken: savedToken, syncServerUsername: savedUsername })
+        .map(([_id, value]) => ({ _id, value })),
+    })
+    const deletedAccount = { url: 'https://sync.example', username: 'alice' }
+    // Another account signed in and expired meanwhile.
+    savedUsername = 'carol'
+    assert.equal(await f.actions.disconnectSyncServer(f.context, { token: 'saved-token', deletedAccount }), false)
+    assert.equal(f.settings.syncServerUsername, 'alice')
 
-  savedUsername = 'alice'
-  assert.equal(await f.actions.disconnectSyncServer(f.context, { token: 'saved-token', deletedAccount }), true)
-  assert.equal(f.settings.syncServerSnapshot, '{}')
-  assert.equal(f.settings.syncServerUsername, '')
-})
+    savedUsername = 'alice'
+    assert.equal(await f.actions.disconnectSyncServer(f.context, { token: 'saved-token', deletedAccount }), true)
+    assert.equal(f.settings.syncServerSnapshot, '{}')
+    assert.equal(f.settings.syncServerUsername, '')
+  })
+}
 
 test('deleting the account finishes when another window signed in meanwhile', async () => {
   const f = fixture({}, {

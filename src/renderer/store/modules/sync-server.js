@@ -284,10 +284,10 @@ async function savedSyncServerToken() {
  * @param {{ token: string, deletedAccount?: { url: string, username: string } }} ended
  */
 async function isSavedSession({ token, deletedAccount }) {
-  const savedToken = await savedSyncServerToken()
-  if (savedToken === token) return true
-  // Its session may have expired meanwhile, but it can't be resumed.
-  return savedToken === '' && deletedAccount !== undefined &&
+  if (await savedSyncServerToken() === token) return true
+  // Every session of a deleted account ended, also one that expired or that
+  // another window signed in with meanwhile.
+  return deletedAccount !== undefined &&
     (await DBSettingHandlers.findValue('syncServerUrl') ?? '') === deletedAccount.url &&
     (await DBSettingHandlers.findValue('syncServerUsername') ?? '') === deletedAccount.username
 }
@@ -2606,6 +2606,8 @@ const actions = {
           // before the token enables the initial sync.
           if (!resumes) {
             await updateWhileEnabled('updateSyncServerSnapshot', '{}')
+            // Nothing is left to resume, also if a later write fails.
+            commit('setSyncServerSessionExpired', false)
             await updateWhileEnabled('updateSyncServerLastSyncAt', 0)
           }
           if (!keepsAccount) {
@@ -2751,7 +2753,7 @@ const actions = {
    * @param {Function} context.dispatch
    * @param {{ token: string, deletedAccount?: { url: string, username: string } }} [ended]
    *   the session that ended, whose account goes only while its token is the
-   *   saved one. A deleted account also goes once its session has expired.
+   *   saved one. A deleted account goes while it is the saved account.
    * @returns {Promise<boolean>} whether it cleared the account
    */
   async disconnectSyncServer({ commit, dispatch }, ended) {
