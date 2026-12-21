@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Gosodiadau dilyn"
     Play Live Streams Automatically: Chwarae ffrydiau byw yn awtomatig
     Play Live Streams Automatically Description: "Yn eu chwarae'n dawel mewn tab cefndir tra bod OpenTubeX yn rhedeg, hyd yn oed o'r hambwrdd, fel bod eich cyfrif Twitch yn cadw ei rediadau gwylio."
+    Live Notifications On: "Cewch eich hysbysu pan fydd {channel} yn mynd yn fyw"
+    Live Notifications Disabled In Settings: "Mae hysbysiadau ar gyfer {channel} ymlaen, ond mae hysbysiadau byw wedi'u diffodd yn eich gosodiadau"
 Trending:
   Music: Cerddoriaeth
   Load Error: Nid oedd modd llwytho Trendio.

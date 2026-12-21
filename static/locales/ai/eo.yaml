@@ -396,6 +396,8 @@ Subscriptions:
     Follow Settings: "Agordoj pri sekvado"
     Play Live Streams Automatically: Aŭtomate ludi rektajn elsendojn
     Play Live Streams Automatically Description: "Ludas ilin silente en fona langeto dum OpenTubeX funkcias, ankaŭ el la sistempleto, por ke via Twitch-konto konservu siajn spektoseriojn."
+    Live Notifications On: "Vi estos sciigita kiam {channel} komencos rektan elsendon"
+    Live Notifications Disabled In Settings: "Sciigoj por {channel} estas ŝaltitaj, sed sciigoj pri rektaj elsendoj estas malŝaltitaj en viaj agordoj"
 Channels:
   Load More Channels: Ŝargi pli da kanaloj
   Activity: Aktiveco

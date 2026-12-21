@@ -641,6 +641,96 @@ test.describe('Channels on other platforms', () => {
       await expect(panel.locator('[data-new-feed-section="platforms"] .h3Title')).toHaveText(['Streamer newest VOD'])
     })
 
+    test('notifies about the new videos and clips of a channel whose bell includes them, and seeing a video reads its news', async ({ page }) => {
+      // The cards offer to mark new uploads as seen with their indicators
+      await page.evaluate(() => Promise.all([
+        window.$store.dispatch('updateNotificationMode', 'both'),
+        window.$store.dispatch('updateShowNewSubscriptionFeedIndicators', true)
+      ]))
+      const user = twitchUser(CHANNEL)
+      const requests = await mockTwitch(page, { [CHANNEL.id]: user })
+      await goTo(page, 'subscriptions')
+      const platformsTab = page.locator('[data-platforms-tab]')
+      await platformsTab.click()
+      const panel = page.locator('#subscriptionsPanel')
+      await expect(panel.locator('[data-platform-section="videos"] .h3Title')).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
+
+      // The channel's options add its videos and clips to its live streams
+      const openChannel = async () => {
+        await panel.locator('[data-platform-section="videos"] .ft-list-item', { hasText: 'Streamer newest VOD' }).locator('.channelName').click()
+        await expect(page.locator(`${activeTab} .channelHeader .channelName`)).toHaveText('Streamer')
+      }
+      await openChannel()
+      const actions = page.locator(`${activeTab} .channelActions`)
+      await expect(actions.getByRole('button', { name: 'Notify about new uploads' })).toHaveAttribute('aria-pressed', 'true')
+      await actions.getByRole('button', { name: 'Follow settings' }).click()
+      const dropdown = page.locator('.profileDropdown')
+      await expectProfileDropdownSettled(dropdown)
+      const chip = name => dropdown.getByRole('checkbox', { name, exact: true })
+      await expect(chip('Live')).toBeChecked()
+      await expect(chip('Videos')).not.toBeChecked()
+      await expect(chip('Clips')).not.toBeChecked()
+      await chip('Videos').click()
+      await chip('Clips').click()
+      await expect(chip('Clips')).toBeChecked()
+      expect(await page.evaluate(() => window.$store.getters.getFollowedChannels)).toEqual([{ ...followed(CHANNEL), notifications: ['live', 'videos', 'clips'] }])
+      await page.keyboard.press('Escape')
+      await expect(dropdown).toHaveCount(0)
+
+      // The next refresh announces the video and the clip that appeared since the first load
+      user.videos.edges.unshift({ node: { id: '10013', title: 'Streamer brand new VOD', publishedAt: new Date(now - 60000).toISOString(), lengthSeconds: 90, previewThumbnailURL: 'https://twitch.example.test/vod.jpg' } })
+      user.clips.edges.unshift({ node: { slug: 'streamer-new-clip', title: 'Streamer new clip', createdAt: new Date(now - 60000).toISOString(), durationSeconds: 20, thumbnailURL: 'https://twitch.example.test/clip.jpg' } })
+      const history = () => page.evaluate(async () => (await window.ftElectron.notificationHistory.list())
+        .map(({ kind, title, body, query, read }) => ({ kind, title, body, url: query?.url, read }))
+        .sort((a, b) => a.body.localeCompare(b.body)))
+      const entry = (body, url, read = false) => ({ kind: 'feed-item', title: 'Streamer', body, url, read })
+      await goTo(page, 'subscriptions')
+      const menu = page.getByRole('menu', { name: 'Context menu' })
+      const reload = async () => {
+        const requestCount = requests.length
+        await platformsTab.click({ button: 'right' })
+        await menu.getByRole('menuitem', { name: 'Reload Platforms' }).click()
+        await expect.poll(() => requests.length).toBeGreaterThan(requestCount)
+        await expect(platformsTab.locator('.tabLoadingIndicator')).toHaveCount(0)
+      }
+      await reload()
+      await expect.poll(history).toEqual([
+        entry('Streamer brand new VOD', 'https://www.twitch.tv/videos/10013'),
+        entry('Streamer new clip', 'https://www.twitch.tv/streamer/clip/streamer-new-clip')
+      ])
+      // Another refresh doesn't announce them again
+      await reload()
+      expect(await history()).toHaveLength(2)
+
+      // Seeing the video reads its news
+      await panel.locator('[data-platform-section="videos"] .ft-list-item', { hasText: 'Streamer brand new VOD' }).locator('.title').click({ button: 'right' })
+      await page.locator('.contextMenu').getByRole('menuitem', { name: 'Mark As Seen' }).click()
+      await expect.poll(history).toEqual([
+        entry('Streamer brand new VOD', 'https://www.twitch.tv/videos/10013', true),
+        entry('Streamer new clip', 'https://www.twitch.tv/streamer/clip/streamer-new-clip')
+      ])
+
+      // The bell turns all of them off
+      await openChannel()
+      const bell = actions.getByRole('button', { name: 'Notify about new uploads' })
+      await bell.click()
+      await expect(bell).toHaveAttribute('aria-pressed', 'false')
+      await expect(page.locator('.toast', { hasText: "You won't be notified about new uploads from Streamer" })).toBeVisible()
+      expect(await page.evaluate(() => window.$store.getters.getFollowedChannels)).toEqual([{ ...followed(CHANNEL), notifications: [] }])
+      user.videos.edges.unshift({ node: { id: '10014', title: 'Streamer unannounced VOD', publishedAt: new Date(now - 30000).toISOString(), lengthSeconds: 90, previewThumbnailURL: 'https://twitch.example.test/vod.jpg' } })
+      await goTo(page, 'subscriptions')
+      await reload()
+      await expect(panel.locator('[data-platform-section="videos"] .h3Title').first()).toHaveText('Streamer unannounced VOD')
+      expect(await history()).toHaveLength(2)
+
+      // and back on with the live streams only, which the settings keep from showing
+      await openChannel()
+      await bell.click()
+      await expect(bell).toHaveAttribute('aria-pressed', 'true')
+      await expect(page.locator('.toast', { hasText: 'Notifications for Streamer are on, but live notifications are turned off in your settings' })).toBeVisible()
+      expect(await page.evaluate(() => window.$store.getters.getFollowedChannels)).toEqual([followed(CHANNEL)])
+    })
+
     test('reloads the feed and marks it as seen from the context menus of its tabs', async ({ page }) => {
       const user = twitchUser(CHANNEL)
       const requests = await mockTwitch(page, { [CHANNEL.id]: user })
@@ -705,6 +795,7 @@ test.describe('Channels on other platforms', () => {
           if (String(url) === 'https://gql.twitch.tv/gql') {
             globalThis.twitchRequests++
             const ids = JSON.parse(options.body).variables.ids
+            globalThis.twitchRequestedIds = ids
             return Response.json({ data: { users: ids.map(id => globalThis.twitchUsers[id] ?? null) } })
           }
           // Thumbnails fail right away instead of delaying system notifications
@@ -767,6 +858,24 @@ test.describe('Channels on other platforms', () => {
       await page.getByRole('button', { name: 'Mark all as seen' }).click()
       await expect(panel.getByText('There is no new content.')).toBeVisible()
       await expect.poll(unreadLive).toBe(0)
+
+      // A channel whose live notifications are off is neither checked nor
+      // announced, and keeps the stream the feed loaded while the others are checked
+      const liveAgain = (otherStream) => ({
+        [CHANNEL.id]: twitchUser(CHANNEL, { stream: { id: 'stream-3', title: 'Unannounced broadcast' } }),
+        [OTHER_CHANNEL.id]: twitchUser(OTHER_CHANNEL, { stream: { id: otherStream, title: 'Other again' } })
+      })
+      Object.assign(users, liveAgain('other-2'))
+      await setMainUsers(liveAgain('other-2'))
+      await page.evaluate(channels => window.$store.dispatch('updateFollowedChannels', channels), [{ ...followed(CHANNEL), notifications: [] }, followed(OTHER_CHANNEL)])
+      // The feed loads the channel followed again, with the other
+      await expect.poll(cachedLiveStreams).toEqual(expect.arrayContaining(['stream-3', 'other-2']))
+      await setMainUsers(liveAgain('other-3'))
+      await page.evaluate(channels => window.$store.dispatch('updateFollowedChannels', channels), [{ ...followed(CHANNEL), notifications: [] }, { ...followed(OTHER_CHANNEL), name: 'Other renamed' }])
+      await expect.poll(cachedLiveStreams).toContain('other-3')
+      expect(await cachedLiveStreams()).toContain('stream-3')
+      expect(await app.electronApp.evaluate(() => globalThis.twitchRequestedIds)).toEqual([OTHER_CHANNEL.id])
+      expect(await shown()).toHaveLength(1)
     })
 
     test('plays the live streams of a chosen channel silently in a background tab until they end or the user opens it', async ({ app, page }) => {

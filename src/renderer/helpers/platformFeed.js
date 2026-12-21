@@ -6,7 +6,7 @@ import { showsSystemNotifications } from '../../notificationModes'
 import { getPlatformFetch } from './platformFetch'
 import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
 import { afterPageGestures } from './pageGestures'
-import { markFeedNotificationsRead } from './notificationHistory'
+import { markFeedItemNotificationsRead, markFeedNotificationsRead } from './notificationHistory'
 import { isPlatformEnabled } from './platformEnabled'
 import {
   applySeenMarks,
@@ -31,12 +31,16 @@ import {
   PLATFORM_METADATA
 } from '../../platforms/routes'
 import { sortNewestFirst } from '../../platforms/normalize.js'
+import { findAnnouncedPlatformItems } from './platformFeedNewItems.js'
+import { readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
 
 /**
  * @typedef {import('../../platforms/types').Platform} Platform
  * @typedef {import('../../platforms/types').PlatformChannel} PlatformChannel
  * @typedef {import('../../platforms/types').PlatformItem} PlatformItem
- * @typedef {{ platform: string, id: string, name: string, url: string, avatar?: string }} FollowedChannel
+ * @typedef {'live' | 'videos' | 'clips'} PlatformNotificationType
+ * @typedef {{ platform: string, id: string, name: string, url: string, avatar?: string, notifications?: PlatformNotificationType[] }} FollowedChannel
+ * `notifications` are what the channel notifies about, its live streams when missing
  * @typedef {{ live: PlatformItem[], videos: PlatformItem[], clips: PlatformItem[], channelKeys: string[] }} PlatformFeedCache
  * the items, and the channels they were loaded for
  * @typedef {object} PlatformFeedHooks the renderer's own work of a platform
@@ -317,6 +321,38 @@ export function findFollowedChannel(platformId, id) {
     (channel.id === id || platform?.parseChannelUrl(channel.url) === id))
 }
 
+/** What a followed channel can notify about, in the order they show */
+export const PLATFORM_NOTIFICATION_TYPES = /** @type {const} */ (['live', 'videos', 'clips'])
+const DEFAULT_NOTIFICATIONS = /** @type {PlatformNotificationType[]} */ (['live'])
+
+/**
+ * What a followed channel notifies about. Only Twitch announces live streams.
+ * @param {FollowedChannel} channel
+ * @returns {readonly PlatformNotificationType[]}
+ */
+export function getPlatformChannelNotifications(channel) {
+  return Array.isArray(channel.notifications) ? channel.notifications : DEFAULT_NOTIFICATIONS
+}
+
+/**
+ * Sets what a followed channel notifies about. The default isn't saved, so
+ * the channel follows a later change of it.
+ * @param {{ platform: string, id: string }} channel
+ * @param {readonly PlatformNotificationType[]} notifications
+ * @returns {Promise<boolean>} whether it was saved
+ */
+export async function updatePlatformChannelNotifications(channel, notifications) {
+  const key = getPlatformChannelKey(channel)
+  const types = PLATFORM_NOTIFICATION_TYPES.filter(type => notifications.includes(type))
+  const isDefault = types.length === DEFAULT_NOTIFICATIONS.length && DEFAULT_NOTIFICATIONS.every(type => types.includes(type))
+  const saved = await store.dispatch('updateFollowedChannels', followed => followed.map((/** @type {FollowedChannel} */ entry) => {
+    if (getPlatformChannelKey(entry) !== key) return entry
+    const { notifications: _, ...rest } = entry
+    return isDefault ? rest : { ...rest, notifications: types }
+  }))
+  return saved !== false
+}
+
 /**
  * Live streams and uploads that appeared since their channel loaded before are
  * new until they are seen. The first load of a channel has nothing to compare
@@ -404,11 +440,19 @@ store.subscribe(({ type, payload }) => {
   if (type !== 'applySeenMarkChanges' || payload?.setting !== 'rssFeedSeenItems') return
   // By the marks that win, as an older change can arrive after a newer one
   const marks = toRssFeedSeenMarks(store.getters.getRssFeedSeenItems)
+  const seen = new Set(parseRssFeedSeenItems(payload.changes?.upserts).map(({ key }) => key).filter(key => marks.get(key) === true))
+  if (seen.size === 0) return
   markFeedNotificationsRead({
-    twitchStreamIds: parseRssFeedSeenItems(payload.changes?.upserts)
-      .filter(({ key }) => key.startsWith('twitch:') && marks.get(key) === true)
-      .map(({ key }) => key.slice(key.indexOf('\n') + 1))
+    twitchStreamIds: [...seen].filter(key => key.startsWith('twitch:')).map(key => key.slice(key.indexOf('\n') + 1))
   })
+  // And the news of the videos announced, also when they left the feed since
+  const urls = new Set([
+    ...platformFeed.value.videos.filter(item => seen.has(getPlatformItemKey(item))).map(item => item.url),
+    ...readAnnouncedRssFeedItems().filter(({ key }) => seen.has(key)).map(({ url }) => url)
+  ])
+  if (urls.size > 0 && (process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) {
+    markFeedItemNotificationsRead([...urls]).catch(error => console.error('Failed to mark the notifications of seen platform videos read', error))
+  }
 })
 
 /**
@@ -462,25 +506,29 @@ function splitLoadedItems(items, channelKeys) {
 }
 
 /**
- * Updates the live streams of a platform's channels, which the app can check
- * more often than the rest, as it does for Twitch.
+ * Updates the live streams of some of a platform's channels, which the app can
+ * check more often than the rest, as it does for Twitch.
  * @param {string} platformId
- * @param {PlatformItem[]} live the live streams of the followed channels of the platform
+ * @param {PlatformItem[]} live the live streams of the checked channels
+ * @param {string[]} channelIds the checked channels. The others keep their
+ * streams, as with those whose notifications are off.
  */
-export async function applyPlatformLiveStreams(platformId, live) {
+export async function applyPlatformLiveStreams(platformId, live, channelIds) {
   await platformFeedCacheLoaded
   // A check that ends after the platform was turned off keeps the cached streams, and with them their new marks
   if (!isPlatformEnabled(platformId)) return
-  const keys = new Set(getFollowedChannels().filter(channel => channel.platform === platformId).map(getPlatformChannelKey))
+  const followedKeys = new Set(getFollowedChannels().filter(channel => channel.platform === platformId).map(getPlatformChannelKey))
+  const keys = new Set(channelIds.map(id => getPlatformChannelKey({ platform: platformId, id })).filter(key => followedKeys.has(key)))
   // Channels that never loaded start comparing when their uploads load
   const loadedKeys = [...keys].filter(key => Array.isArray(channelHistory[key]))
-  const followedLive = live.filter(stream => keys.has(itemChannelKey(stream)))
+  const checkedLive = live.filter(stream => keys.has(itemChannelKey(stream)))
   const current = platformFeed.value
   await setFeed({
     ...current,
     live: sortLive([
-      ...current.live.filter(item => item.platform !== platformId),
-      ...reconcileNewItems(followedLive, loadedKeys)
+      // Streams of unfollowed channels go too
+      ...current.live.filter(item => item.platform !== platformId || (followedKeys.has(itemChannelKey(item)) && !keys.has(itemChannelKey(item)))),
+      ...reconcileNewItems(checkedLive, loadedKeys)
     ])
   })
 }
@@ -548,7 +596,8 @@ async function updateChannelDetails(channels, forgottenBefore) {
     // Channels followed again since keep the details of that follow
     if (!next || timesForgotten.get(key) !== forgottenBefore.get(key)) return channel
     // A response without the avatar keeps the known one
-    return toFollowedChannel({ ...next, avatar: next.avatar || channel.avatar })
+    const updated = toFollowedChannel({ ...next, avatar: next.avatar || channel.avatar })
+    return Array.isArray(channel.notifications) ? { ...updated, notifications: channel.notifications } : updated
   }
   const changed = getFollowedChannels().some(channel => JSON.stringify(update(channel)) !== JSON.stringify(channel))
   if (!changed) return
@@ -587,6 +636,101 @@ function channelServer(channel) {
 async function loadChannelItems(platform, channel, signal) {
   const items = await platform.getLatestItems(getPlatformFetch(platform.id), channel, signal)
   return items.map(item => ({ ...item, platform: platform.id, channelId: channel.id }))
+}
+
+/** Marks the clips in a channel's history, and that its clips loaded */
+const CLIP_HISTORY_PREFIX = 'clip:'
+
+/**
+ * Remembers the clips of channels whose clips loaded, so that a clip that
+ * leaves a channel's top clips and returns isn't announced again.
+ * @param {Set<string>} channelKeys
+ * @param {PlatformItem[]} clips
+ */
+function recordClipHistory(channelKeys, clips) {
+  if (channelKeys.size === 0) return
+  /** @type {Map<string, string[]>} */
+  const byChannel = new Map()
+  for (const item of clips) {
+    const key = itemChannelKey(item)
+    if (!channelKeys.has(key)) continue
+    const ids = byChannel.get(key)
+    if (ids) ids.push(CLIP_HISTORY_PREFIX + item.id)
+    else byChannel.set(key, [CLIP_HISTORY_PREFIX + item.id])
+  }
+  const history = { ...channelHistory }
+  for (const key of channelKeys) {
+    history[key] = [...new Set([...byChannel.get(key) ?? [], CLIP_HISTORY_PREFIX, ...history[key] ?? []])].slice(0, MAX_HISTORY_PER_CHANNEL)
+  }
+  // Saved with the items
+  channelHistory = history
+}
+
+/**
+ * The new videos and clips to announce of the loaded channels whose
+ * notifications include them.
+ * @param {FollowedChannel[]} channels the loaded channels, as followed now, as their notifications can change during the refresh
+ * @param {{ videos: PlatformItem[], clips: PlatformItem[] }} loaded their loaded videos and clips
+ * @param {PlatformFeedCache} previous the feed before the refresh
+ * @param {Record<string, string[]>} historyBefore the channels' history before the refresh
+ * @param {Set<string>} clipKeys the channels whose clips loaded
+ * @returns {import('./platformFeedNotifications').PlatformAnnouncement[]}
+ */
+function findAnnouncements(channels, loaded, previous, historyBefore, clipKeys) {
+  if (!(process.env.IS_ELECTRON || process.env.IS_CAPACITOR) || store.getters.getNotificationMode === 'off') return []
+  const announcing = channels.flatMap((channel) => {
+    const notifications = getPlatformChannelNotifications(channel)
+    const key = getPlatformChannelKey(channel)
+    const types = /** @type {const} */ (['videos', 'clips']).filter(type => notifications.includes(type) && (type === 'videos' || clipKeys.has(key)))
+    return types.length > 0 ? [{ channel, key, types }] : []
+  })
+  if (announcing.length === 0) return []
+  const keys = new Set(announcing.map(({ key }) => key))
+  /** @param {PlatformItem[]} items */
+  const byChannel = (items) => {
+    /** @type {Map<string, PlatformItem[]>} */
+    const grouped = new Map()
+    for (const item of items) {
+      const key = itemChannelKey(item)
+      if (!keys.has(key)) continue
+      const list = grouped.get(key)
+      if (list) list.push(item)
+      else grouped.set(key, [item])
+    }
+    return grouped
+  }
+  const lists = {
+    videos: { loaded: byChannel(loaded.videos), previous: byChannel(previous.videos) },
+    clips: { loaded: byChannel(loaded.clips), previous: byChannel(previous.clips) }
+  }
+  const marks = toRssFeedSeenMarks(store.getters.getRssFeedSeenItems)
+  const isMarked = (/** @type {PlatformItem} */ item) => marks.get(getPlatformItemKey(item)) !== undefined
+  return announcing.flatMap(({ channel, key, types }) => types.flatMap((type) => {
+    const history = historyBefore[key]
+    // The history also lists the videos that recorded live streams, which
+    // become videos once the streams end, so only the previous videos count
+    const knownIds = type === 'videos'
+      ? (Array.isArray(history) ? new Set() : null)
+      : (history?.includes(CLIP_HISTORY_PREFIX)
+          ? new Set(history.filter(id => id.startsWith(CLIP_HISTORY_PREFIX)).map(id => id.slice(CLIP_HISTORY_PREFIX.length)))
+          : null)
+    return findAnnouncedPlatformItems(lists[type].loaded.get(key) ?? [], lists[type].previous.get(key) ?? [], knownIds, { newerOnly: type === 'videos', isMarked })
+      .map(item => ({ channel, item, type, key: getPlatformItemKey(item) }))
+  }))
+}
+
+/**
+ * Announces new videos and clips without holding up the refresh, but keeps a
+ * hidden Android app running until they are announced.
+ * @param {import('./platformFeedNotifications').PlatformAnnouncement[]} announcements
+ */
+function announce(announcements) {
+  if (announcements.length === 0) return
+  const releaseBackgroundHold = holdAndroidBackgroundWork()
+  import('./platformFeedNotifications.js')
+    .then(({ announcePlatformItems }) => announcePlatformItems(announcements))
+    .catch(error => console.error('Failed to announce new platform items', error))
+    .finally(releaseBackgroundHold)
 }
 
 /**
@@ -637,11 +781,16 @@ export async function refreshPlatformFeed() {
     const failed = new Set(followed.filter(channel => !getPlatform(channel.platform)).map(getPlatformChannelKey))
     /** Channels whose other items loaded, but not their clips */
     const failedClips = new Set()
+    /** Channels of platforms that list clips */
+    const clipChannels = new Set()
     await Promise.all([...byPlatform].map(async ([platformId, channels]) => {
       const platform = /** @type {Platform} */ (getPlatform(platformId))
       if (platform.getFeed) {
         try {
           const result = await platform.getFeed(getPlatformFetch(platform.id), channels, signal)
+          if (findPlatformMetadata(platform.id)?.channelTabs?.includes('clips')) {
+            channels.forEach(channel => clipChannels.add(getPlatformChannelKey(channel)))
+          }
           items.push(...result.items)
           clips.push(...result.clips)
           details.push(...result.channels)
@@ -680,12 +829,20 @@ export async function refreshPlatformFeed() {
     const ofLoadedChannels = (/** @type {PlatformItem[]} */ list) => list
       .filter(item => loaded.has(itemChannelKey(item)))
       .map(({ authorAvatar, ...item }) => item)
+    const previous = platformFeed.value
+    const historyBefore = channelHistory
     const { live, videos } = splitLoadedItems(ofLoadedChannels(items), loadedKeys)
+    const loadedClips = ofLoadedChannels(clips)
+    const clipKeys = new Set(loadedKeys.filter(key => clipChannels.has(key) && !failedClips.has(key)))
+    const announcements = findAnnouncements(getFollowedChannels().filter(channel => loaded.has(getPlatformChannelKey(channel))),
+      { videos, clips: loadedClips }, previous, historyBefore, clipKeys)
+    recordClipHistory(clipKeys, loadedClips)
     // Uploads can be marked on another device before they load here
     unwatchUploadsMarkedUnseen(videos, parseRssFeedSeenItems(store.getters.getRssFeedSeenItems))
     // Channels whose clips failed keep the ones they had
     const keptClips = platformFeed.value.clips.filter(item => failedClips.has(itemChannelKey(item)))
-    const saved = replaceChannelItems(loaded, { live, videos, clips: [...ofLoadedChannels(clips), ...ofLoadedChannels(keptClips)] })
+    const saved = replaceChannelItems(loaded, { live, videos, clips: [...loadedClips, ...ofLoadedChannels(keptClips)] })
+    announce(announcements)
     platformFeedFailedChannels.value = [...failed].filter(key => stillFollowed.has(key))
     lastRefresh.set(Date.now())
     const interval = getPlatformFeedAutoRefreshInterval()

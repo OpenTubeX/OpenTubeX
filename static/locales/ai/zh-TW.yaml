@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "追隨設定"
     Play Live Streams Automatically: 自動播放直播
     Play Live Streams Automatically Description: "OpenTubeX 執行期間（包括在系統匣中時），在背景分頁中靜音播放，讓你的 Twitch 帳號保持觀看連續紀錄。"
+    Live Notifications On: "{channel} 開始直播時會通知你"
+    Live Notifications Disabled In Settings: "{channel} 的通知已開啟，但你在設定中關閉了直播通知"
 Trending:
   Music: 音樂
   Load Error: 無法載入熱門趨勢。

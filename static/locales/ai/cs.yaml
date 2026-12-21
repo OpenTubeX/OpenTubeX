@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Nastavení sledování"
     Play Live Streams Automatically: Automaticky přehrávat živá vysílání
     Play Live Streams Automatically Description: "Přehrává je bez zvuku na kartě na pozadí, dokud běží OpenTubeX, i ze systémové lišty, aby si váš účet Twitch udržel série sledování."
+    Live Notifications On: "Dostanete upozornění, když {channel} začne vysílat živě"
+    Live Notifications Disabled In Settings: "Upozornění pro {channel} jsou zapnutá, ale upozornění na živé přenosy máte v nastavení vypnutá"
 Trending:
   Music: Hudba
   Load Error: Trendy se nepodařilo načíst.

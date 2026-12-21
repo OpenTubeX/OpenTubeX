@@ -372,6 +372,8 @@ Subscriptions:
     Follow Settings: "تنظیمات دنبال کردن"
     Play Live Streams Automatically: پخش خودکار پخش‌های زنده
     Play Live Streams Automatically Description: "تا زمانی که OpenTubeX در حال اجراست، حتی از سینی سیستم، آن‌ها را بی‌صدا در یک زبانهٔ پس‌زمینه پخش می‌کند تا حساب Twitch شما زنجیرهٔ تماشایش را حفظ کند."
+    Live Notifications On: "وقتی {channel} پخش زنده را شروع کند، به شما اطلاع داده می‌شود"
+    Live Notifications Disabled In Settings: "اعلان‌های {channel} روشن است، اما اعلان‌های پخش زنده در تنظیمات شما خاموش است"
 Trending:
   Music: موسیقی
   Load Error: موارد پرطرف‌دار بارگذاری نشدند.

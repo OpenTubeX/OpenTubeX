@@ -6,8 +6,8 @@ import test from 'node:test'
 
 import { createTwitchLiveNotifier } from '../../src/main/twitchLiveNotifications.js'
 
-const CHANNEL = { id: '1001', login: 'streamer', name: 'Streamer' }
-const OTHER = { id: '1002', login: 'other', name: 'Other' }
+const CHANNEL = { id: '1001', login: 'streamer', name: 'Streamer', notify: true }
+const OTHER = { id: '1002', login: 'other', name: 'Other', notify: true }
 
 function user({ id, login, name }, stream) {
   return { id, login, displayName: name, stream: stream ? { id: stream, title: `${name} stream`, previewImageURL: 'https://cdn.example.test/live.jpg' } : null }
@@ -47,9 +47,10 @@ async function setup(t) {
       return Response.json({ data: { users, guestStarChannelCollaboration: [{ id: CHANNEL.id, session: { guests } }] } })
     },
     show: async notification => { state.shown.push(notification) },
-    onLive: (live, configuration) => {
+    onLive: (live, configuration, channelIds) => {
       state.live = live
       state.configuration = configuration
+      state.checkedIds = channelIds
       state.checks++
       state.waiters.splice(0).forEach(resolve => resolve())
     }
@@ -167,5 +168,32 @@ test('checks for the channels whose streams play on their own while notification
 
   // Nor do the checks run without such channels
   await notifier.configure({ enabled: false, title: '{channel} is live', channels: [CHANNEL, OTHER] })
+  assert.equal(state.timers.size, 0)
+})
+
+test('announces only the channels with notifications, and checks the others only for their own streams', async t => {
+  const { state, create, checked } = await setup(t)
+  const notifier = create()
+  t.after(() => notifier.stop())
+  const { notify: _, ...muted } = OTHER
+  const configuration = { enabled: true, title: '{channel} is live', channels: [CHANNEL, muted] }
+  await notifier.configure(configuration)
+  await checked()
+  // Twitch learns only of the channel with notifications
+  assert.deepEqual(state.requested, [CHANNEL.id])
+  assert.deepEqual(state.checkedIds, [CHANNEL.id])
+
+  // A muted channel whose streams play on its own is checked, but not announced
+  state.streams = { [CHANNEL.id]: 's1', [OTHER.id]: 'o1' }
+  await until(() => state.timers.size > 0)
+  await notifier.configure({ ...configuration, channels: [CHANNEL, { ...muted, autoplay: true }] })
+  await until(() => state.shown.length > 0)
+  assert.deepEqual(state.checkedIds, [CHANNEL.id, OTHER.id])
+  assert.deepEqual(state.live.map(stream => stream.id).sort(), ['o1', 's1'])
+  assert.deepEqual(state.shown.map(notification => notification.title), ['Streamer is live'])
+
+  // Without a channel to announce, notifications count as off
+  await until(() => state.timers.size > 0)
+  await notifier.configure({ ...configuration, channels: [{ ...CHANNEL, notify: false }, muted] })
   assert.equal(state.timers.size, 0)
 })

@@ -309,6 +309,8 @@ Subscriptions:
     Follow Settings: "Настройки подписки"
     Play Live Streams Automatically: Автоматически воспроизводить трансляции
     Play Live Streams Automatically Description: "Воспроизводит их без звука в фоновой вкладке, пока работает OpenTubeX, в том числе из системного трея, чтобы ваша учётная запись Twitch сохраняла серии просмотров."
+    Live Notifications On: "Вы получите уведомление, когда {channel} начнёт трансляцию"
+    Live Notifications Disabled In Settings: "Уведомления для {channel} включены, но уведомления о трансляциях отключены в ваших настройках"
 Trending:
   Music: Музыка
   Load Error: Не удалось загрузить популярные видео.

@@ -22,9 +22,12 @@ export function rssFeedNotificationsShown() {
 
 /**
  * Takes the items no window announced yet, and records them as announced.
- * @param {{ feed: RssFeed, item: RssFeedItem, key: string }[]} announcements
+ * The videos and clips of followed platform channels share the list.
+ * @template {{ item: { url: string }, key: string }} T
+ * @param {T[]} announcements `key` identifies the item's seen mark
+ * @returns {Promise<T[]>}
  */
-async function takeUnannounced(announcements) {
+export async function takeUnannouncedFeedItems(announcements) {
   const take = () => {
     const announced = readAnnouncedRssFeedItems()
     const known = new Set(announced.map(({ key }) => key))
@@ -60,12 +63,19 @@ function isStillAnnounced(feed, key) {
  * @param {RssFeedItem} item
  */
 async function announce(feed, item) {
-  const target = getFeedItemNotificationTarget(item.url)
-  if (!target || !rssFeedNotificationsShown()) return
   // Just the name, so narrow notifications don't cut it off
-  const title = feed.title || item.author || new URL(feed.url).hostname
-  const body = item.title
-  const thumbnail = item.thumbnail && notificationThumbnailsAllowed() ? item.thumbnail : undefined
+  return announceFeedItem({ url: item.url, title: feed.title || item.author || new URL(feed.url).hostname, body: item.title, thumbnail: item.thumbnail })
+}
+
+/**
+ * Shows a notification about a new feed item, which opens its media page, and
+ * adds it to the history, as the notification mode says.
+ * @param {{ url: string, title: string, body: string, thumbnail?: string }} item
+ */
+export async function announceFeedItem({ url, title, body, thumbnail: itemThumbnail }) {
+  const target = getFeedItemNotificationTarget(url)
+  if (!target || !rssFeedNotificationsShown()) return
+  const thumbnail = itemThumbnail && notificationThumbnailsAllowed() ? itemThumbnail : undefined
 
   if (process.env.IS_ELECTRON) {
     await window.ftElectron.notificationHistory.notifyFeedItem({ url: target.query.url, title, body, thumbnail, silent: isNotificationQuietTime() })
@@ -91,7 +101,7 @@ export async function announceRssFeedItems(announcements) {
   /** @type {typeof announcements} */
   const announced = []
   if (announcements.length === 0 || !rssFeedNotificationsShown()) return announced
-  for (const announcement of await takeUnannounced(announcements)) {
+  for (const announcement of await takeUnannouncedFeedItems(announcements)) {
     if (!isStillAnnounced(announcement.feed, announcement.key)) continue
     // One failed notification must not skip the others
     await announce(announcement.feed, announcement.item)

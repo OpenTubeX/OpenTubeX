@@ -405,6 +405,8 @@ Subscriptions:
     Follow Settings: "Configuració del seguiment"
     Play Live Streams Automatically: Reprodueix automàticament les emissions en directe
     Play Live Streams Automatically Description: "Les reprodueix en silenci en una pestanya en segon pla mentre OpenTubeX s'executa, també des de la safata, perquè el vostre compte de Twitch mantingui les ratxes de visualització."
+    Live Notifications On: "Rebràs una notificació quan {channel} comenci una emissió en directe"
+    Live Notifications Disabled In Settings: "Les notificacions de {channel} estan activades, però les notificacions de directes estan desactivades a la configuració"
 Channels:
   Load More Channels: "Carrega més canals"
   Count: S'ha trobat 1 canal. | S'han trobat {number} canals. | S'han trobat {number} canals.

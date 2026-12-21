@@ -354,6 +354,8 @@ Subscriptions:
     Follow Settings: "Postavke praćenja"
     Play Live Streams Automatically: Automatski reproduciraj prijenose uživo
     Play Live Streams Automatically Description: "Reproducira ih bez zvuka u kartici u pozadini dok je OpenTubeX pokrenut, i iz programske trake, kako bi vaš Twitch račun zadržao nizove gledanja."
+    Live Notifications On: "Dobit ćete obavijest kada {channel} počne prijenos uživo"
+    Live Notifications Disabled In Settings: "Obavijesti za {channel} su uključene, ali obavijesti o prijenosima uživo isključene su u vašim postavkama"
 Trending:
   Music: Glazba
   Load Error: Popularni sadržaj nije moguće učitati.

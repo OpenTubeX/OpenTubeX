@@ -356,6 +356,8 @@ Subscriptions:
     Follow Settings: "Indstillinger for følgning"
     Play Live Streams Automatically: Afspil livestreams automatisk
     Play Live Streams Automatically Description: "Afspiller dem lydløst i en baggrundsfane, mens OpenTubeX kører, også fra systembakken, så din Twitch-konto bevarer sine visningsstreaks."
+    Live Notifications On: "Du får besked, når {channel} går live"
+    Live Notifications Disabled In Settings: "Notifikationer for {channel} er slået til, men livenotifikationer er slået fra i dine indstillinger"
 Trending:
   Music: Musik
   Load Error: Populært indhold kunne ikke indlæses.

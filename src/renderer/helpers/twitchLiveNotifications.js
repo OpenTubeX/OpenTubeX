@@ -7,7 +7,7 @@ import { getTwitchLocalNotificationId } from './capacitorSystemNotifications'
 import { deliverMobileFeedNotification } from './mobileFeedNotifications'
 import { notificationThumbnailsAllowed } from './notificationHistory'
 import { getNotificationQuietHours } from './notificationQuietHours'
-import { applyPlatformLiveStreams, getFollowedChannels, supportsPlatformFollows } from './platformFeed'
+import { applyPlatformLiveStreams, getFollowedChannels, getPlatformChannelNotifications, supportsPlatformFollows } from './platformFeed'
 import {
   fetchTwitchChannels,
   getTwitchLiveNotificationTarget,
@@ -22,7 +22,8 @@ import { parseTwitchChannelLogin } from '../../twitchUrls'
 
 /**
  * @typedef {import('../../platforms/types').PlatformItem} PlatformItem
- * @typedef {{ enabled: boolean, channels: { id: string, login: string, name: string, autoplay?: true }[], title: string, quietHours?: { start: number, end: number } }} TwitchLiveConfiguration
+ * @typedef {{ enabled: boolean, channels: { id: string, login: string, name: string, notify?: true, autoplay?: true }[], title: string, quietHours?: { start: number, end: number } }} TwitchLiveConfiguration
+ * `notify` announces the channel's streams
  */
 
 /** The streams of each channel at the last check, on mobile, where the app checks on its own */
@@ -33,10 +34,11 @@ const LIVE_CHECK_INTERVAL_MS = 3 * 60_000
 const isAndroid = process.env.IS_ANDROID
 
 /**
- * @param {PlatformItem[]} live the live streams of the followed Twitch channels
+ * @param {{ live: PlatformItem[], channelIds: string[] }} update the live
+ * streams of the checked channels, which may be only some of the followed ones
  */
-function applyTwitchLiveStreams(live) {
-  return applyPlatformLiveStreams('twitch', live)
+function applyTwitchLiveStreams({ live, channelIds }) {
+  return applyPlatformLiveStreams('twitch', live, channelIds)
 }
 
 /**
@@ -46,13 +48,22 @@ function applyTwitchLiveStreams(live) {
 function getLiveConfiguration() {
   // The desktop app plays their streams in background tabs, see main/twitchLiveAutoplay.js
   const autoplayed = new Set(process.env.IS_ELECTRON ? store.getters.getTwitchAutoplayLiveChannels : [])
-  const channels = getFollowedChannels().flatMap(({ platform, id, name, url }) => {
+  const channels = getFollowedChannels().flatMap((channel) => {
+    const { platform, id, name, url } = channel
     const login = platform === 'twitch' ? parseTwitchChannelLogin(url) : null
-    return login ? [{ id, login, name, ...(autoplayed.has(id) ? { autoplay: /** @type {const} */ (true) } : {}) }] : []
+    return login
+      ? [{
+          id,
+          login,
+          name,
+          ...(getPlatformChannelNotifications(channel).includes('live') ? { notify: /** @type {const} */ (true) } : {}),
+          ...(autoplayed.has(id) ? { autoplay: /** @type {const} */ (true) } : {})
+        }]
+      : []
   })
   const quietHours = getNotificationQuietHours()
   return {
-    enabled: store.getters.getTwitchLiveNotifications && store.getters.getNotificationMode !== 'off' && channels.length > 0,
+    enabled: store.getters.getTwitchLiveNotifications && store.getters.getNotificationMode !== 'off' && channels.some(channel => channel.notify),
     channels,
     title: i18n.global.t('Subscriptions.{channel} is live', { channel: '{channel}' }),
     // For the desktop app, which announces streams in its main process
@@ -66,7 +77,7 @@ function getLiveConfiguration() {
  * @param {PlatformItem} stream
  */
 async function announceStream(configuration, stream) {
-  const channel = configuration.channels.find(({ id }) => id === stream.channelId)
+  const channel = configuration.channels.find(({ id, notify }) => id === stream.channelId && notify)
   const target = channel ? getTwitchLiveNotificationTarget(channel.login, stream.id) : null
   if (!target) return
   const notification = {
@@ -90,12 +101,13 @@ async function announceStream(configuration, stream) {
  * @param {TwitchLiveConfiguration} configuration
  */
 async function checkLiveStreams(configuration) {
-  const channelIds = configuration.channels.map(channel => channel.id)
+  // Only the channels with notifications, so Twitch learns of no others
+  const channelIds = configuration.channels.filter(channel => channel.notify).map(channel => channel.id)
   const generation = knownStreamsGeneration
   try {
     // The feed shows these streams, with the channels they stream together with
     const { feed } = await fetchTwitchChannels(getPlatformFetch('twitch'), channelIds, { liveOnly: true, collaborations: true })
-    await applyTwitchLiveStreams(feed.live)
+    await applyTwitchLiveStreams({ live: feed.live, channelIds })
     if (generation !== knownStreamsGeneration) return
     let known = {}
     try {

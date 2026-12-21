@@ -304,6 +304,8 @@ Subscriptions:
     Follow Settings: "Definições de seguir"
     Play Live Streams Automatically: Reproduzir emissões em direto automaticamente
     Play Live Streams Automatically Description: "Reproduz as emissões sem som num separador em segundo plano enquanto o OpenTubeX estiver aberto, também a partir da área de notificação, para que a sua conta da Twitch mantenha as sequências de visualização."
+    Live Notifications On: "Receberá uma notificação quando {channel} entrar em direto"
+    Live Notifications Disabled In Settings: "As notificações de {channel} estão ativadas, mas as notificações de diretos estão desativadas nas suas definições"
 Trending:
   Music: Música
   Load Error: Não foi possível carregar as tendências.

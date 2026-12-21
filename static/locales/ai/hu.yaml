@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Követési beállítások"
     Play Live Streams Automatically: Élő közvetítések automatikus lejátszása
     Play Live Streams Automatically Description: "Hang nélkül lejátssza őket egy háttérlapon, amíg az OpenTubeX fut, a tálcáról is, hogy a Twitch-fiókod megtartsa a nézési sorozatait."
+    Live Notifications On: "Értesítést kapsz, amikor {channel} élő adást indít"
+    Live Notifications Disabled In Settings: "A(z) {channel} értesítései be vannak kapcsolva, de az élő adások értesítései ki vannak kapcsolva a beállításaidban"
 Trending:
   Music: Zene
   Load Error: A felkapott tartalmak nem tölthetők be.

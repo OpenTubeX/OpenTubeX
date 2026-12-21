@@ -325,6 +325,8 @@ Subscriptions:
     Follow Settings: "Paramètres de suivi"
     Play Live Streams Automatically: Lire automatiquement les diffusions en direct
     Play Live Streams Automatically Description: "Les lit sans le son dans un onglet en arrière-plan tant qu’OpenTubeX est ouvert, même depuis la zone de notification, pour que votre compte Twitch conserve ses séries de visionnage."
+    Live Notifications On: "Vous serez averti quand {channel} sera en direct"
+    Live Notifications Disabled In Settings: "Les notifications de {channel} sont activées, mais les notifications de direct sont désactivées dans vos paramètres"
 Trending:
   Music: Musique
   Load Error: Les tendances n’ont pas pu être chargées.

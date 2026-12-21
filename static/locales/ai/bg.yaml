@@ -342,6 +342,8 @@ Subscriptions:
     Follow Settings: "Настройки за следване"
     Play Live Streams Automatically: Автоматично пускане на излъчвания на живо
     Play Live Streams Automatically Description: "Пуска ги без звук в раздел във фонов режим, докато OpenTubeX работи, дори от системната област, за да запази профилът ви в Twitch сериите си на гледане."
+    Live Notifications On: "Ще получите известие, когато {channel} започне излъчване на живо"
+    Live Notifications Disabled In Settings: "Известията за {channel} са включени, но известията за излъчвания на живо са изключени в настройките ви"
 Trending:
   Music: Музика
   Load Error: Съдържанието „Набиращи популярност“ не можа да бъде заредено.

@@ -354,6 +354,8 @@ Subscriptions:
     Follow Settings: "Volginstellingen"
     Play Live Streams Automatically: Livestreams automatisch afspelen
     Play Live Streams Automatically Description: "Speelt ze zonder geluid af in een achtergrondtabblad zolang OpenTubeX draait, ook vanuit het systeemvak, zodat je Twitch-account zijn kijkreeksen behoudt."
+    Live Notifications On: "Je krijgt een melding als {channel} live gaat"
+    Live Notifications Disabled In Settings: "Meldingen voor {channel} staan aan, maar livemeldingen staan uit in je instellingen"
 Trending:
   Music: Muziek
   Load Error: Trending kan niet worden geladen.

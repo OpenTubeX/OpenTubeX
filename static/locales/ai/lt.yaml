@@ -387,6 +387,8 @@ Subscriptions:
     Follow Settings: "Sekimo nustatymai"
     Play Live Streams Automatically: Automatiškai leisti tiesiogines transliacijas
     Play Live Streams Automatically Description: "Leidžia jas be garso fono skirtuke, kol veikia OpenTubeX, net iš sistemos dėklo, kad jūsų Twitch paskyra išlaikytų žiūrėjimo serijas."
+    Live Notifications On: "Gausite pranešimą, kai {channel} pradės tiesioginę transliaciją"
+    Live Notifications Disabled In Settings: "{channel} pranešimai įjungti, bet tiesioginių transliacijų pranešimai išjungti jūsų nustatymuose"
 Trending:
   Music: Muzika
   Load Error: Nepavyko įkelti tendencijų.
