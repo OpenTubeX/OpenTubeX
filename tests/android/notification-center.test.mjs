@@ -8,6 +8,7 @@ import { connectAndroidApp } from '../helpers/android-webview.mjs'
 // Requires an owned emulator and a current debug APK.
 const enabled = Boolean(process.env.ANDROID_CDP_URL && process.env.ANDROID_SERIAL?.startsWith('emulator-'))
 const APP_ID = 'org.opentubex.app.dev'
+const UPLOAD_NOTIFICATION_PREFERENCES = 'shared_prefs/upload-notifications.xml'
 const adb = (...args) => execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, ...args], { encoding: 'utf8' })
 const launch = () => adb('shell', 'am', 'start', '-n', `${APP_ID}/org.opentubex.app.MainActivity`)
 // Android 8 to 12 grant notifications at install.
@@ -21,41 +22,10 @@ const removeForward = () => {
 const systemNotifications = () => adb('shell', 'dumpsys', 'notification', '--noredact')
 
 /**
- * Logs the SubscriptionRefresh messages between the page and Android with
- * their times in `window.__subscriptionRefreshBridge`: the page's calls,
- * including the app's own configurations, and Android's replies and events,
- * such as notificationsQueued. The messages pass through unchanged.
- * @param {import('@playwright/test').Page} page
- */
-function recordSubscriptionRefreshBridge(page) {
-  return page.evaluate(() => {
-    const log = window.__subscriptionRefreshBridge = []
-    const bridge = window.androidBridge
-    const brief = value => JSON.stringify(value)?.slice(0, 300)
-    const postMessage = bridge.postMessage.bind(bridge)
-    bridge.postMessage = message => {
-      try {
-        const { pluginId, methodName, callbackId, options } = JSON.parse(message)
-        if (pluginId === 'SubscriptionRefresh') log.push({ at: Math.round(performance.now()), call: methodName, callbackId, options: brief(options) })
-      } catch {}
-      return postMessage(message)
-    }
-    const onmessage = bridge.onmessage
-    bridge.onmessage = function (event) {
-      try {
-        const { pluginId, methodName, callbackId, success, data, error } = JSON.parse(event.data)
-        if (pluginId === 'SubscriptionRefresh') log.push({ at: Math.round(performance.now()), reply: methodName, callbackId, success, data: brief(data), error: brief(error) })
-      } catch {}
-      return onmessage.call(this, event)
-    }
-  })
-}
-
-/**
  * Rethrows a failed step with what tells its causes apart: Android's stored
  * notification configuration, upload baseline, queued and suppressed
  * notifications, the system notifications and app visibility, and the page's
- * bridge messages, notification history and toasts.
+ * notification history and toasts.
  */
 function rethrowWithNotificationState(error, page, step) {
   const read = command => {
@@ -65,7 +35,7 @@ function rethrowWithNotificationState(error, page, step) {
       return `failed: ${String(readError?.message ?? readError).slice(0, 200)}`
     }
   }
-  const files = Object.fromEntries(['shared_prefs/upload-notifications.xml', 'files/upload-notifications.json',
+  const files = Object.fromEntries([UPLOAD_NOTIFICATION_PREFERENCES, 'files/upload-notifications.json',
     'files/shown-upload-notifications.json', 'files/suppressed-notifications.json']
     .map(file => [file, read(['run-as', APP_ID, 'cat', file])]))
   const android = {
@@ -79,7 +49,6 @@ function rethrowWithNotificationState(error, page, step) {
     now: Math.round(performance.now()),
     visibility: document.visibilityState,
     notificationMode: document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getNotificationMode,
-    bridge: window.__subscriptionRefreshBridge?.slice(-40) ?? null,
     history: localStorage.getItem('opentubex-notification-history')?.slice(0, 2000) ?? null,
     toasts: [...(window.__toasts ?? [])].slice(-10),
     notificationCenter: [...document.querySelectorAll('.notificationCenter')].map(element => element.getAttribute('title') ?? element.querySelector('[title]')?.getAttribute('title')),
@@ -148,9 +117,19 @@ test('notifications appear in the app while it is visible and in the system othe
     adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP')
     adb('shell', 'wm', 'dismiss-keyguard')
     adb('shell', 'am', 'force-stop', APP_ID)
+    // The app sends its own configuration, without notifications as it has no
+    // subscriptions, once its whole library has loaded after the startup
+    // splash. Android keeps the last one, so the test configures after that.
+    adb('shell', 'run-as', APP_ID, 'rm', '-f', UPLOAD_NOTIFICATION_PREFERENCES)
     launch();
     ({ browser, page } = await connect())
-    await recordSubscriptionRefreshBridge(page)
+    await expect.poll(() => {
+      try {
+        return adb('shell', 'run-as', APP_ID, 'ls', UPLOAD_NOTIFICATION_PREFERENCES).trim()
+      } catch {
+        return null
+      }
+    }, { timeout: 60_000 }).toBe(UPLOAD_NOTIFICATION_PREFERENCES)
     await page.evaluate(() => localStorage.removeItem('opentubex-notification-history'))
     const observe = ids => page.evaluate(async ({ channelId, ids }) => {
       const entries = ids.map(id => ({ id, title: `Upload ${id}`, published: Date.now(), live: false, upcoming: false, membersOnly: false }))
