@@ -1,6 +1,6 @@
 # Contributing to OpenTubeX
 
-Thanks for helping out. A small team maintains OpenTubeX in its spare time, so we can review and merge clear, tested pull requests fastest.
+Thanks for helping out. One person maintains OpenTubeX with coding agents in their spare time, so clear, tested pull requests are the fastest to review and merge.
 
 ## Ways to help
 

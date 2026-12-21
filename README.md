@@ -253,8 +253,8 @@ Ask questions in [Discussions](https://github.com/OpenTubeX/OpenTubeX/discussion
 <a id="ai-assisted-development"></a>
 ## 🤖 AI-assisted development
 
-OpenTubeX is developed extensively with AI-assisted tools. This allows our small
-maintainer team to develop features, fix bugs, and iterate much more rapidly.
+OpenTubeX is developed extensively with AI-assisted tools. This lets its sole
+maintainer develop features, fix bugs, and iterate much more rapidly.
 The source code remains open for anyone to inspect, review, modify, or fork.
 [AI-DECLARATION.md](AI-DECLARATION.md) lists how much AI is involved in each
 part of development.
