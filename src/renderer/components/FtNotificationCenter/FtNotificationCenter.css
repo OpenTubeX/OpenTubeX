@@ -29,7 +29,6 @@
   }
 }
 
-/* Matches .capacitorPhoneTabCount, the tab count beside it in the phone header. */
 .notificationCenter[data-unread-count]::after {
   position: absolute;
   inset-block-start: 3px;
