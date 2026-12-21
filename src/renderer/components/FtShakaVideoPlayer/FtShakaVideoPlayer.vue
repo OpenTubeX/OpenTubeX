@@ -4114,8 +4114,12 @@ watch([networkMetered, networkRoaming, networkQualityLimit], ([metered, roaming,
     if (hasLoaded.value) {
       switchLegacyFormatForNetwork({ onlyLower })
     } else {
-      // The source that is loading may be above the new limit
-      legacyNetworkLimitPending = { onlyLower: (legacyNetworkLimitPending?.onlyLower ?? true) && onlyLower }
+      // The source that is loading may not match the new limit. Compare with the limit it started
+      // with once it loaded, as a limit that changes back meanwhile asks for nothing.
+      legacyNetworkLimitPending = {
+        previousLimit: legacyNetworkLimitPending?.previousLimit ?? previousLimit,
+        overrideEnded: (legacyNetworkLimitPending?.overrideEnded ?? false) || overrideEnded
+      }
     }
     return
   }
@@ -4142,8 +4146,24 @@ watch([networkMetered, networkRoaming, networkQualityLimit], ([metered, roaming,
 })
 
 /** Whether the network quality limit changed while a legacy source loaded */
-/** @type {{ onlyLower: boolean } | null} */
+/**
+ * A network quality limit change while a legacy source loaded: the limit before it, and whether
+ * a quality the viewer picked stopped bypassing the limit.
+ * @type {{ previousLimit: string, overrideEnded: boolean } | null}
+ */
 let legacyNetworkLimitPending = null
+
+/** Applies a network quality limit that changed while the legacy source loaded */
+function applyPendingLegacyNetworkLimit() {
+  const pending = legacyNetworkLimitPending
+  legacyNetworkLimitPending = null
+  if (pending === null) return
+  const limit = networkQualityLimit.value
+  if (limit === pending.previousLimit && !pending.overrideEnded) return
+  switchLegacyFormatForNetwork({
+    onlyLower: pending.overrideEnded || limitHeight(limit) < limitHeight(pending.previousLimit)
+  })
+}
 
 /** @param {string} limit a network quality limit, such as `'720'` or `'none'` */
 function limitHeight(limit) {
@@ -4161,10 +4181,12 @@ function switchLegacyFormatForNetwork({ onlyLower }) {
 
   const format = findLegacyFormatForQuality(props.legacyFormats, preferredVideoQuality.value)
   const readResolution = getLegacyFormatResolution(props.legacyFormats)
-  const targetResolution = readResolution(format) ?? 0
-  const activeResolution = readResolution(activeLegacyFormat.value) ?? 0
-  // Another format of the same quality, which the viewer may have picked, meets the limit too
-  if (activeResolution === targetResolution || (onlyLower && activeResolution < targetResolution)) return
+  const targetResolution = readResolution(format)
+  const activeResolution = readResolution(activeLegacyFormat.value)
+  // Another format of the same quality, which the viewer may have picked, meets the limit too.
+  // A source of unknown quality may be above the limit.
+  if (activeResolution === targetResolution ||
+    (onlyLower && activeResolution !== null && targetResolution !== null && activeResolution < targetResolution)) return
 
   events.dispatchEvent(new CustomEvent('setLegacyFormat', {
     detail: {
@@ -11354,8 +11376,8 @@ function registerLegacyQualitySelection() {
     }
 
     // A format switch applies a limit that changed meanwhile once it restored the playback state
-    if (loaded && legacyNetworkLimitPending && pendingFormatSwitchState === null) {
-      switchLegacyFormatForNetwork(legacyNetworkLimitPending)
+    if (loaded && pendingFormatSwitchState === null) {
+      applyPendingLegacyNetworkLimit()
     }
   }
 }
@@ -14542,8 +14564,8 @@ watch(
       playMedia(video_)
     }
 
-    if (legacyNetworkLimitPending && newFormat === 'legacy') {
-      switchLegacyFormatForNetwork(legacyNetworkLimitPending)
+    if (newFormat === 'legacy') {
+      applyPendingLegacyNetworkLimit()
     }
     legacyNetworkLimitPending = null
   }
