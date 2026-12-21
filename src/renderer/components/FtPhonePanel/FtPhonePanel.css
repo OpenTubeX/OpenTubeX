@@ -66,6 +66,13 @@
   background-size: 100% max(100%, var(--panel-field-height, 100%));
 }
 
+/* The queue and playlist rows bring their own touch-sized padding, so a
+   narrower card inset leaves their titles more room on phones. */
+.fillPanel :deep(.watchQueue),
+.fillPanel :deep(.phonePlaylist) {
+  --card-padding-inline: 8px;
+}
+
 .fillPanel :deep(.chaptersWrapper),
 .fillPanel :deep(.queueItems),
 .fillPanel :deep(.transcriptSegments),
