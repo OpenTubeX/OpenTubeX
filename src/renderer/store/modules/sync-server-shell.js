@@ -55,7 +55,6 @@ const state = {
   syncServerSearchHistorySupported: null,
   syncServerCommentPinsSupported: null,
   syncServerSeparateProfilesSupported: null,
-  syncServerSessionExpired: false,
   syncServerOtherDeviceSessions: [],
   syncServerDevices: {},
   syncServerPendingDeletion: null,
@@ -211,9 +210,6 @@ const mutations = {
   },
   setSyncServerSeparateProfilesSupported(state, supported) {
     state.syncServerSeparateProfilesSupported = supported
-  },
-  setSyncServerSessionExpired(state, expired) {
-    state.syncServerSessionExpired = expired
   },
   setSyncServerOtherDeviceSessions(state, sessions) {
     state.syncServerOtherDeviceSessions = sessions

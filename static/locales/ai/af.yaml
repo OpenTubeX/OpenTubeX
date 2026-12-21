@@ -2067,6 +2067,10 @@ Settings:
     Import backup formats: "Ondersteunde formate: OpenTubeX (.zip), NewPipe-rugsteun (.zip)"
     Feeds Skipped: Podsendings en ander voere is oorgeslaan. Om hulle te volg, skakel RSS-voere aan onder Intekeninge › RSS-voere en voer dan die lêer daar in.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Hierdie toestel het nog die privaatheidsleutel vir hierdie rekening, so jy kan die privaatheidswagfrase leeg laat."
+    Pairing Unavailable: "Om met ’n ander toestel te koppel, het jy ’n sinkroniseringsbediener met ’n https://-adres nodig wat veilige koppeling ondersteun."
+    Saved Privacy Key Rejected: "Hierdie toestel se gestoorde privaatheidsleutel ontsluit nie meer die gesinkroniseerde data nie. Voer jou privaatheidswagfrase in."
+    Sign In Save Failed: "Kon nie die aanmelding op hierdie toestel stoor nie. Probeer weer aanmeld."
     Move Sync Now to App Header: "Skuif die sinkroniseerknoppie na die toepkopstuk"
     Unsupported Sync Data: 'Nie-ondersteunde of ongeldige geënkripteerde sinkroniseringsdata'
     Incorrect Privacy Passphrase: 'Verkeerde privaatheidswagfrase of beskadigde sinkroniseringsdata'

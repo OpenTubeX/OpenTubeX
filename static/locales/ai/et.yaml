@@ -1731,6 +1731,10 @@ Settings:
     Import backup formats: "Toetatud vormingud: OpenTubeX (.zip), NewPipe’i varukoopia (.zip)"
     Feeds Skipped: Taskuhäälingud ja muud vood jäeti vahele. Nende jälgimiseks lülita RSS-vood sisse jaotises Tellimused › RSS-vood ja impordi fail seal.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Selles seadmes on selle konto privaatsusvõti endiselt olemas, seega võid privaatsusparoolifraasi tühjaks jätta."
+    Pairing Unavailable: "Teise seadmega sidumiseks on vaja https://-aadressiga sünkroonimisserverit, mis toetab turvalist sidumist."
+    Saved Privacy Key Rejected: "Selle seadme salvestatud privaatsusvõti ei ava enam sünkroonitud andmeid. Sisesta oma privaatsusparoolifraas."
+    Sign In Save Failed: "Sisselogimist ei õnnestunud selles seadmes salvestada. Proovi uuesti sisse logida."
     Move Sync Now to App Header: "Teisalda sünkroonimisnupp rakenduse päisesse"
     Unsupported Sync Data: 'Toetamata või kehtetud krüpteeritud sünkroonimisandmed'
     Incorrect Privacy Passphrase: 'Vale privaatsuse salafraas või rikutud sünkroonimisandmed'

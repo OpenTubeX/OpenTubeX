@@ -1818,6 +1818,10 @@ Settings:
     Import backup formats: "Mentrezhioù skoret: OpenTubeX (.zip), gwaredadenn NewPipe (.zip)"
     Feeds Skipped: Lammet eo bet ar podkastoù hag ar gwazhioù all. Evit o heuliañ, gweredekait ar gwazhioù RSS e Koumanantoù › Gwazhioù RSS, ha goude enporzhiit ar restr eno.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Alc'hwez prevezded ar gont-mañ zo c'hoazh gant an trevnad-mañ, neuze e c'hallit lezel goullo ar frazenn-dremen prevezded."
+    Pairing Unavailable: "Evit parañ gant un trevnad all e vez ezhomm ur servijer goubredañ gant ur chomlec'h https:// a skor ar parañ suraet."
+    Saved Privacy Key Rejected: "Alc'hwez prevezded enrollet an trevnad-mañ ne zigor ket ken ar roadennoù goubredet. Roit ho frazenn-dremen prevezded."
+    Sign In Save Failed: "N'eus ket bet gallet enrollañ ar c'hevreañ war an trevnad-mañ. Klaskit kevreañ en-dro."
     Move Sync Now to App Header: "Kas ar bouton goubredañ da dalbenn an arload"
     Unsupported Sync Data: 'Roadennoù goubredañ enrineget direizh pe n’int ket skoret'
     Incorrect Privacy Passphrase: 'Lavarenn-dremen brevezded fall pe roadennoù goubredañ breinet'

@@ -1817,6 +1817,10 @@ Settings:
     Import backup formats: "Onartutako formatuak: OpenTubeX (.zip), NewPipe babeskopia (.zip)"
     Feeds Skipped: Podcastak eta beste jario batzuk saltatu egin dira. Haiei jarraitzeko, aktibatu RSS jarioak Harpidetzak › RSS jarioak atalean, eta inportatu fitxategia bertan.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Gailu honek kontu honen pribatutasun-gakoa du oraindik, beraz pribatutasun-pasaesaldia hutsik utz dezakezu."
+    Pairing Unavailable: "Beste gailu batekin parekatzeko, parekatze segurua onartzen duen https:// helbidedun sinkronizazio-zerbitzari bat behar da."
+    Saved Privacy Key Rejected: "Gailu honetan gordetako pribatutasun-gakoak ez ditu jada sinkronizatutako datuak desblokeatzen. Idatzi zure pribatutasun-pasaesaldia."
+    Sign In Save Failed: "Ezin izan da saio-hasiera gailu honetan gorde. Saiatu berriro saioa hasten."
     Move Sync Now to App Header: "Eraman sinkronizazio-botoia aplikazioaren goiburura"
     Unsupported Sync Data: 'Onartzen ez diren edo baliogabeak diren sinkronizazio-datu enkriptatuak'
     Incorrect Privacy Passphrase: 'Pribatutasun-pasaesaldi okerra edo sinkronizazio-datu hondatuak'
