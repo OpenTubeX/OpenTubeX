@@ -7,8 +7,9 @@ on:
     branches: [ master, development, '**-RC' ]
   push:
     branches: [ development ]
-    # Translation-only pushes, like Crowdin merges, skip E2E as their PRs do.
-    paths-ignore: [ 'static/locales/**', 'browser-extension/_locales/**' ]
+    # Translation-only pushes, like Crowdin merges, skip E2E as their PRs do,
+    # and so do pushes that only change agent instructions.
+    paths-ignore: [ 'static/locales/**', 'browser-extension/_locales/**', '**/AGENTS.md' ]
   schedule:
     # Nightly full suite, including network tests against the real YouTube servers
     - cron: '30 3 * * *'
