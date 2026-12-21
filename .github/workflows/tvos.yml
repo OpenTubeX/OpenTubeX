@@ -17,6 +17,8 @@ on:
       # Shared with the iOS app
       - 'ios/App/App/LibraryDatabasePlugin.swift'
       - 'ios/App/App/SecretStoragePlugin.swift'
+      # Agent instructions don't change what the tests run
+      - '!**/AGENTS.md'
   schedule:
     - cron: '15 4 * * *'
   workflow_dispatch:

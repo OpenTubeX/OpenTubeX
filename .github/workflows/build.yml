@@ -12,6 +12,7 @@ on:
       - '.vscode/**'
       - '.whitesource'
       - 'CONTRIBUTING.md'
+      - '**/AGENTS.md'
       - 'LICENSE'
       - 'README.md'
       - 'docs/**'
