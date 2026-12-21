@@ -153,6 +153,30 @@ test('foreground tabs become selected before their content mounts', async t => {
   assert.equal(manager.presentedTabId, tab.id)
 })
 
+test('reopening a closed tab while its replacement mounts reopens that tab', async t => {
+  const manager = createManager(t)
+  const earlier = manager.createTab({ route: '/history' })
+  presentActive(manager)
+  const closing = manager.createTab({ route: '/post/closing' })
+  presentActive(manager)
+  const replacement = manager.createTab({ route: '/subscriptions', makeActive: false })
+  manager.closeTab(earlier.id)
+
+  // The closed tab stays presented until its replacement presents
+  manager.closeTab(closing.id)
+  assert.equal(manager.activeTabId, replacement.id)
+  assert.equal(manager.presentedTabId, closing.id)
+
+  const restored = await manager.restoreClosedTab()
+  assert.equal(restored.id, closing.id)
+  assert.equal(manager.activeTabId, closing.id)
+  assert.deepEqual([...manager.tabs.keys()], [closing.id, replacement.id])
+  assert.equal(manager.getState().tabs.find(tab => tab.id === closing.id).isActivatable, true)
+  presentActive(manager)
+  assert.deepEqual([...manager.tabs.keys()], [closing.id, replacement.id])
+  assert.deepEqual(manager.closedTabs.map(tab => tab.url), [earlier.url])
+})
+
 test('slow foreground tab mounts cannot steal a newer selection', async t => {
   const manager = createManager(t)
   const original = manager.createTab({ route: '/history' })

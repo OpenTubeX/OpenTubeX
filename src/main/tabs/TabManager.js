@@ -1534,6 +1534,16 @@ export class TabManager {
    * @returns {Promise<TabInfo|null>}
    */
   async restoreClosedTab(closedTabId = null) {
+    // A closed tab stays presented until its replacement presents, and only
+    // joins the closed tabs then. Keep it open rather than reopening an
+    // earlier one.
+    const closingTabId = closedTabId == null ? [...this._deferredCloseTabIds].at(-1) : undefined
+    if (closingTabId !== undefined) {
+      this._deferredCloseTabIds.delete(closingTabId)
+      this.activateTab(closingTabId)
+      return this.tabs.get(closingTabId) ?? null
+    }
+
     const index = closedTabId == null
       ? this.closedTabs.length - 1
       : this.closedTabs.findIndex(tab => tab.id === closedTabId)
