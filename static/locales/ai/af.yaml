@@ -828,6 +828,9 @@ Settings:
   Restart Required: 'Herbegin vereis'
   The app needs to restart for changes to take effect. Restart and apply change?: Die toep moet herbegin vir die veranderinge om in werking te tree. Herbegin en pas die verandering toe?
   General Settings:
+    Vim Navigation:
+      Label: 'Vim-styl navigasie'
+      Description: 'Rol met J en K, en open skakels deur die wenke te tik wat F wys, soos met Vimium. ''n Gefokusde speler behou sy eie kortpaaie.'
     Open Profile List First:
       Label: Maak eers die profiellys oop
       Description: Regsklik op die profielikoon of hou dit ingedruk om die vinnige instellings oop te maak.
@@ -3504,6 +3507,7 @@ KeyboardShortcutPrompt:
       Tabs: "Toep: Oortjies"
       Search and Page: "Toep: Soek en blad"
       Window and View: "Toep: Venster en aansig"
+      Vim Navigation: 'Toep: Vim-styl navigasie'
   New Tab: Skep ’n nuwe oortjie
   Close Tab: Sluit die huidige oortjie
   Reload Tab: Herlaai die huidige oortjie
@@ -3531,6 +3535,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Skep ’n nuwe incognito-oortjie
   Shortcuts Label: Kortpaaie
   Refresh Subscriptions: Herlaai die intekeningvoer
+  Sequence Hint: 'Hierdie kortpaaie kan ook twee sleutels wees wat na mekaar gedruk word, soos G G. ''n Gefokusde speler behou sy eie kortpaaie.'
+  Scroll Down: 'Rol af'
+  Scroll Up: 'Rol op'
+  Scroll Half Page Down: 'Rol ''n halwe blad af'
+  Scroll Half Page Up: 'Rol ''n halwe blad op'
+  Scroll to Top: 'Rol na bo'
+  Scroll to Bottom: 'Rol na onder'
+  Open Link: 'Wys wenke om ''n skakel oop te maak of ''n knoppie te druk'
+  Open Link in New Tab: 'Wys wenke om ''n skakel in ''n nuwe oortjie oop te maak'
 CommandPalette:
   Title: Opdragpalet
   Open: Maak opdragpalet oop

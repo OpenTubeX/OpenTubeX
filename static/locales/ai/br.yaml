@@ -621,6 +621,9 @@ Settings:
       Disk: "ar bladenn"
     Label: Digonusted
   General Settings:
+    Vim Navigation:
+      Label: 'Merdeiñ e doare Vim'
+      Description: 'Dibunañ gant J ha K, ha digeriñ ereoù en ur skrivañ an tikedennoù diskouezet gant F, evel gant Vimium. Ul lenner diuzet a vir e verradennoù dezhañ.'
     Open Profile List First:
       Label: Digeriñ roll ar profiloù da gentañ
       Description: Klikit gant ar bouton dehou war arlun ar profil pe pouezit warnañ ha dalc'hit da bouezañ evit digeriñ an arventennoù prim.
@@ -3195,6 +3198,7 @@ KeyboardShortcutPrompt:
       Tabs: "Arload: Ivinelloù"
       Search and Page: "Arload: Klask & Pajenn"
       Window and View: "Arload: Prenestr & Gwel"
+      Vim Navigation: 'Arload: Merdeiñ e doare Vim'
   New Tab: "Krouiñ un ivinell nevez"
   Close Tab: "Serriñ an ivinell vremanel"
   Reload Tab: "Adkargañ an ivinell vremanel"
@@ -3221,6 +3225,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Krouiñ un ivinell kuzh nevez
   Shortcuts Label: Berradennoù
   Refresh Subscriptions: "Freskaat gwazh ar c'houmanantoù"
+  Sequence Hint: 'Ar berradennoù-mañ a c''hall bezañ ivez div alc''hwez pouezet an eil war-lerc''h eben, evel G G. Ul lenner diuzet a vir e verradennoù dezhañ.'
+  Scroll Down: 'Dibunañ war-draoñ'
+  Scroll Up: 'Dibunañ war-grec''h'
+  Scroll Half Page Down: 'Dibunañ un hanter bajenn war-draoñ'
+  Scroll Half Page Up: 'Dibunañ un hanter bajenn war-grec''h'
+  Scroll to Top: 'Dibunañ betek al lein'
+  Scroll to Bottom: 'Dibunañ betek an traoñ'
+  Open Link: 'Diskouez tikedennoù evit digeriñ un ere pe pouezañ war ur bouton'
+  Open Link in New Tab: 'Diskouez tikedennoù evit digeriñ un ere en un ivinell nevez'
 CommandPalette:
   Title: "Paled arc'hadoù"
   Open: "Digeriñ ar baled arc'hadoù"

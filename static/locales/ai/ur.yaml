@@ -718,6 +718,9 @@ Settings:
       Disk: ڈسک
     Label: کارکردگی
   General Settings:
+    Vim Navigation:
+      Label: 'Vim طرز کی نیویگیشن'
+      Description: 'J اور K سے اسکرول کریں، اور F کے دکھائے گئے اشارے ٹائپ کر کے لنکس کھولیں، جیسے Vimium میں۔ فوکس شدہ پلیئر اپنے شارٹ کٹس برقرار رکھتا ہے۔'
     Open Profile List First:
       Label: پہلے پروفائلز کی فہرست کھولیں
       Description: فوری ترتیبات کھولنے کے لیے پروفائل کے آئیکن پر دایاں کلک کریں یا اسے دبا کر رکھیں۔
@@ -3365,6 +3368,7 @@ KeyboardShortcutPrompt:
       Tabs: "ایپ: ٹیبز"
       Search and Page: "ایپ: تلاش اور صفحہ"
       Window and View: "ایپ: ونڈو اور منظر"
+      Vim Navigation: 'ایپ: Vim طرز کی نیویگیشن'
   New Tab: نیا ٹیب بنائیں
   Close Tab: موجودہ ٹیب بند کریں
   Reload Tab: موجودہ ٹیب دوبارہ لوڈ کریں
@@ -3392,6 +3396,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: نیا پوشیدگی ٹیب بنائیں
   Shortcuts Label: شارٹ کٹس
   Refresh Subscriptions: سبسکرپشنز فیڈ ریفریش کریں
+  Sequence Hint: 'یہ شارٹ کٹس ایک کے بعد ایک دبائی جانے والی دو کلیدیں بھی ہو سکتے ہیں، جیسے G G۔ فوکس شدہ پلیئر اپنے شارٹ کٹس برقرار رکھتا ہے۔'
+  Scroll Down: 'نیچے اسکرول کریں'
+  Scroll Up: 'اوپر اسکرول کریں'
+  Scroll Half Page Down: 'آدھا صفحہ نیچے اسکرول کریں'
+  Scroll Half Page Up: 'آدھا صفحہ اوپر اسکرول کریں'
+  Scroll to Top: 'سب سے اوپر اسکرول کریں'
+  Scroll to Bottom: 'سب سے نیچے اسکرول کریں'
+  Open Link: 'لنک کھولنے یا بٹن دبانے کے لیے اشارے دکھائیں'
+  Open Link in New Tab: 'لنک کو نئے ٹیب میں کھولنے کے لیے اشارے دکھائیں'
 CommandPalette:
   Title: کمانڈ پیلیٹ
   Open: کمانڈ پیلیٹ کھولیں

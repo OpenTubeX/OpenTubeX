@@ -1137,6 +1137,9 @@ Settings:
   The app needs to restart for changes to take effect. Restart and apply change?: The
     app needs to restart for changes to take effect. Restart and apply change?
   General Settings:
+    Vim Navigation:
+      Label: 'Vim-style navigation'
+      Description: 'Scroll with J and K, and open links by typing the hints that F shows, like with Vimium. A focused player keeps its own shortcuts.'
     Open Profile List First:
       Label: Open the profile list first
       Description: Right-click or press and hold the profile icon to open quick settings.
@@ -4551,6 +4554,7 @@ KeyboardShortcutPrompt:
       Tabs: App: Tabs
       Search and Page: App: Search & Page
       Window and View: App: Window & View
+      Vim Navigation: 'App: Vim-style navigation'
   Show Keyboard Shortcuts: Show keyboard shortcuts
   Shortcuts Label: Shortcuts
   History Backward: Go back one page
@@ -4570,6 +4574,15 @@ KeyboardShortcutPrompt:
   Refresh Subscriptions: Refresh the subscriptions feed
   Refresh: Refresh feed with latest content
   Mark Seen or Watched: Mark the focused item as seen, or toggle whether it is watched
+  Sequence Hint: 'These shortcuts can also be two keys pressed one after the other, such as G G. A focused player keeps its own shortcuts.'
+  Scroll Down: 'Scroll down'
+  Scroll Up: 'Scroll up'
+  Scroll Half Page Down: 'Scroll down half a page'
+  Scroll Half Page Up: 'Scroll up half a page'
+  Scroll to Top: 'Scroll to the top'
+  Scroll to Bottom: 'Scroll to the bottom'
+  Open Link: 'Show hints to open a link or press a button'
+  Open Link in New Tab: 'Show hints to open a link in a new tab'
   Find in Page: Find text on the current page
   Find Next Match: Jump to the next match
   Find Previous Match: Jump to the previous match

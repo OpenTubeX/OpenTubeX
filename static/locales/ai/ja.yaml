@@ -621,6 +621,9 @@ Settings:
       Disk: ディスク
     Label: パフォーマンス
   General Settings:
+    Vim Navigation:
+      Label: 'Vim 風のナビゲーション'
+      Description: 'J と K でスクロールし、F で表示されるヒントを入力してリンクを開きます（Vimium と同様）。フォーカスされたプレーヤーでは、プレーヤー自身のショートカットが優先されます。'
     Open Profile List First:
       Label: 先にプロフィール一覧を開く
       Description: プロフィールアイコンを右クリックまたは長押しすると、クイック設定が開きます。
@@ -3184,6 +3187,7 @@ KeyboardShortcutPrompt:
       Tabs: "アプリ: タブ"
       Search and Page: "アプリ: 検索とページ"
       Window and View: "アプリ: ウィンドウと表示"
+      Vim Navigation: 'アプリ: Vim 風のナビゲーション'
   New Tab: 新しいタブを作成
   Close Tab: 現在のタブを閉じる
   Reload Tab: 現在のタブを再読み込み
@@ -3210,6 +3214,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: 新しいシークレット タブを作成
   Shortcuts Label: ショートカット
   Refresh Subscriptions: 登録チャンネルのフィードを更新
+  Sequence Hint: 'これらのショートカットは、G G のように 2 つのキーを続けて押す形にもできます。フォーカスされたプレーヤーでは、プレーヤー自身のショートカットが優先されます。'
+  Scroll Down: '下にスクロール'
+  Scroll Up: '上にスクロール'
+  Scroll Half Page Down: '半ページ下にスクロール'
+  Scroll Half Page Up: '半ページ上にスクロール'
+  Scroll to Top: '一番上までスクロール'
+  Scroll to Bottom: '一番下までスクロール'
+  Open Link: 'ヒントを表示してリンクを開くかボタンを押す'
+  Open Link in New Tab: 'ヒントを表示してリンクを新しいタブで開く'
 CommandPalette:
   Title: コマンドパレット
   Open: コマンドパレットを開く

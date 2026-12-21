@@ -390,6 +390,9 @@ Settings:
     Viewing: Wyświetlanie
     Feeds: Źródła
   General Settings:
+    Vim Navigation:
+      Label: 'Nawigacja w stylu Vim'
+      Description: 'Przewijaj klawiszami J i K oraz otwieraj odnośniki, wpisując podpowiedzi wyświetlane po naciśnięciu F, jak w Vimium. Aktywny odtwarzacz zachowuje własne skróty.'
     Open Profile List First:
       Label: Najpierw otwieraj listę profili
       Description: Kliknij ikonę profilu prawym przyciskiem myszy lub przytrzymaj ją, aby otworzyć szybkie ustawienia.
@@ -2351,6 +2354,9 @@ KeyboardShortcutPrompt:
   Mark Seen or Watched: "Oznacz wybrany element jako widziany lub przełącz, czy jest obejrzany"
   Toggle Quick Bookmark: Dodaj do playlisty Szybkiej Zakładki lub z niej usuń
   Reopen Closed Window: Otwórz ponownie ostatnio zamknięte okno
+  Sections:
+    App:
+      Vim Navigation: 'Aplikacja: Nawigacja w stylu Vim'
   Set A-B Repeat Point A: Ustaw punkt A powtarzania A-B
   Set A-B Repeat Point B: Ustaw punkt B powtarzania A-B
   Clear A-B Repeat: Wyczyść powtarzanie A-B
@@ -2363,6 +2369,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Utwórz nową kartę incognito
   Shortcuts Label: Skróty
   Refresh Subscriptions: Odśwież kanał subskrypcji
+  Sequence Hint: 'Te skróty mogą też składać się z dwóch klawiszy naciśniętych jeden po drugim, np. G G. Aktywny odtwarzacz zachowuje własne skróty.'
+  Scroll Down: 'Przewiń w dół'
+  Scroll Up: 'Przewiń w górę'
+  Scroll Half Page Down: 'Przewiń o pół strony w dół'
+  Scroll Half Page Up: 'Przewiń o pół strony w górę'
+  Scroll to Top: 'Przewiń na początek'
+  Scroll to Bottom: 'Przewiń do końca'
+  Open Link: 'Pokaż podpowiedzi, aby otworzyć odnośnik lub nacisnąć przycisk'
+  Open Link in New Tab: 'Pokaż podpowiedzi, aby otworzyć odnośnik w nowej karcie'
 CommandPalette:
   Title: Paleta poleceń
   Open: Otwórz paletę poleceń

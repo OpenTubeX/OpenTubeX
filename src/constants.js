@@ -441,6 +441,28 @@ const DefaultKeyboardShortcuts = {
       REFRESH: 'r',
       MARK_SEEN_OR_WATCHED: 'm',
     },
+    // Vimium-style keys, only while the Vim-style navigation setting is on.
+    // Steps of a key sequence are separated by spaces. A focused video player
+    // keeps its own keys, so these may share keys with the player's shortcuts.
+    VIM: {
+      SCROLL_DOWN: 'j',
+      SCROLL_UP: 'k',
+      SCROLL_HALF_PAGE_DOWN: 'd',
+      SCROLL_HALF_PAGE_UP: 'u',
+      SCROLL_TO_TOP: 'g g',
+      SCROLL_TO_BOTTOM: 'shift+g',
+      OPEN_LINK: 'f',
+      OPEN_LINK_IN_NEW_TAB: 'shift+f',
+      HISTORY_BACKWARD: 'shift+h',
+      HISTORY_FORWARD: 'shift+l',
+      OPEN_COMMAND_PALETTE: 'o',
+      COPY_CURRENT_URL: 'y y',
+      NEW_TAB: 't',
+      CLOSE_TAB: 'x',
+      RESTORE_CLOSED_TAB: 'shift+x',
+      PREV_TAB: 'shift+j',
+      NEXT_TAB: 'shift+k',
+    },
   },
   VIDEO_PLAYER: {
     GENERAL: {

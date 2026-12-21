@@ -748,6 +748,9 @@ Settings:
     Viewing: Ansicht
     Feeds: Feeds
   General Settings:
+    Vim Navigation:
+      Label: 'Navigation im Vim-Stil'
+      Description: 'Scrolle mit J und K und öffne Links, indem du die Hinweise eintippst, die F einblendet, wie mit Vimium. Ein fokussierter Player behält seine eigenen Tastenkürzel.'
     Open Profile List First:
       Label: Zuerst die Profilliste öffnen
       Description: Klicke mit der rechten Maustaste auf das Profilsymbol oder halte es gedrückt, um die Schnelleinstellungen zu öffnen.
@@ -4197,6 +4200,7 @@ KeyboardShortcutPrompt:
       Tabs: 'App: Tabs'
       Search and Page: 'App: Suche & Seite'
       Window and View: 'App: Fenster & Ansicht'
+      Vim Navigation: 'App: Navigation im Vim-Stil'
   History Backward: Eine Seite zurückgehen
   New Window: Ein neues Fenster öffnen
   Navigate to Settings: Zur Einstellungsseite navigieren
@@ -4216,6 +4220,15 @@ KeyboardShortcutPrompt:
   Search in New Window: In einem neuen Fenster suchen
   Refresh: Feed mit aktuellen Inhalten aktualisieren
   Mark Seen or Watched: Fokussiertes Element als gesehen markieren oder seinen Angesehen-Status umschalten
+  Sequence Hint: 'Diese Tastenkürzel können auch zwei nacheinander gedrückte Tasten sein, etwa G G. Ein fokussierter Player behält seine eigenen Tastenkürzel.'
+  Scroll Down: 'Nach unten scrollen'
+  Scroll Up: 'Nach oben scrollen'
+  Scroll Half Page Down: 'Eine halbe Seite nach unten scrollen'
+  Scroll Half Page Up: 'Eine halbe Seite nach oben scrollen'
+  Scroll to Top: 'Zum Anfang scrollen'
+  Scroll to Bottom: 'Zum Ende scrollen'
+  Open Link: 'Hinweise einblenden, um einen Link zu öffnen oder eine Schaltfläche zu drücken'
+  Open Link in New Tab: 'Hinweise einblenden, um einen Link in einem neuen Tab zu öffnen'
   Large Fast Forward: 10 Sekunden vorspulen / Vorspulen basierend auf der aktuellen Wiedergabegeschwindigkeit
   Mute: Stummschaltung
   Volume Up: Lautstärke erhöhen

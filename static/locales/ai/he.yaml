@@ -626,6 +626,9 @@ Settings:
       Disk: כונן
     Label: ביצועים
   General Settings:
+    Vim Navigation:
+      Label: 'ניווט בסגנון Vim'
+      Description: 'גלילה עם J ו־K, ופתיחת קישורים על ידי הקלדת הרמזים ש־F מציג, כמו ב־Vimium. נגן שנמצא בפוקוס שומר על הקיצורים שלו.'
     Open Profile List First:
       Label: פתיחת רשימת הפרופילים תחילה
       Description: כדי לפתוח את ההגדרות המהירות, יש ללחוץ לחיצה ימנית או ממושכת על סמל הפרופיל.
@@ -3247,6 +3250,7 @@ KeyboardShortcutPrompt:
       Tabs: "יישום: לשוניות"
       Search and Page: "יישום: חיפוש ודף"
       Window and View: "יישום: חלון ותצוגה"
+      Vim Navigation: 'יישום: ניווט בסגנון Vim'
   New Tab: יצירת לשונית חדשה
   Close Tab: סגירת הלשונית הנוכחית
   Reload Tab: טעינת הלשונית הנוכחית מחדש
@@ -3273,6 +3277,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: יצירת כרטיסיית גלישה בסתר חדשה
   Shortcuts Label: קיצורים
   Refresh Subscriptions: רענון פיד המינויים
+  Sequence Hint: 'קיצורים אלה יכולים להיות גם שני מקשים שנלחצים בזה אחר זה, כמו G G. נגן שנמצא בפוקוס שומר על הקיצורים שלו.'
+  Scroll Down: 'גלילה למטה'
+  Scroll Up: 'גלילה למעלה'
+  Scroll Half Page Down: 'גלילה של חצי דף למטה'
+  Scroll Half Page Up: 'גלילה של חצי דף למעלה'
+  Scroll to Top: 'גלילה לראש הדף'
+  Scroll to Bottom: 'גלילה לתחתית הדף'
+  Open Link: 'הצגת רמזים לפתיחת קישור או ללחיצה על כפתור'
+  Open Link in New Tab: 'הצגת רמזים לפתיחת קישור בלשונית חדשה'
 CommandPalette:
   Title: לוח הפקודות
   Open: פתיחת לוח הפקודות

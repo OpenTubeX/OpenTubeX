@@ -621,6 +621,9 @@ Settings:
       Disk: disks
     Label: Afköst
   General Settings:
+    Vim Navigation:
+      Label: 'Leiðsögn í Vim-stíl'
+      Description: 'Skrunaðu með J og K og opnaðu tengla með því að slá inn vísbendingarnar sem F sýnir, eins og í Vimium. Spilari sem er í fókus heldur sínum eigin flýtileiðum.'
     Open Profile List First:
       Label: Opna prófílalistann fyrst
       Description: Hægrismelltu á prófíltáknið eða haltu því inni til að opna flýtistillingar.
@@ -3200,6 +3203,7 @@ KeyboardShortcutPrompt:
       Tabs: "Forrit: Flipar"
       Search and Page: "Forrit: Leit og síða"
       Window and View: "Forrit: Gluggi og sýn"
+      Vim Navigation: 'Forrit: Leiðsögn í Vim-stíl'
   New Tab: Stofna nýjan flipa
   Close Tab: Loka núverandi flipa
   Reload Tab: Endurhlaða núverandi flipa
@@ -3226,6 +3230,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Stofna nýjan huliðsflipa
   Shortcuts Label: Flýtileiðir
   Refresh Subscriptions: Endurnýja áskriftastrauminn
+  Sequence Hint: 'Þessar flýtileiðir geta líka verið tveir lyklar sem ýtt er á hvorn á eftir öðrum, eins oG G g. Spilari sem er í fókus heldur sínum eigin flýtileiðum.'
+  Scroll Down: 'Skruna niður'
+  Scroll Up: 'Skruna upp'
+  Scroll Half Page Down: 'Skruna hálfa síðu niður'
+  Scroll Half Page Up: 'Skruna hálfa síðu upp'
+  Scroll to Top: 'Skruna efst'
+  Scroll to Bottom: 'Skruna neðst'
+  Open Link: 'Sýna vísbendingar til að opna tengil eða ýta á hnapp'
+  Open Link in New Tab: 'Sýna vísbendingar til að opna tengil í nýjum flipa'
 CommandPalette:
   Title: Skipanaspjald
   Open: Opna skipanaspjald

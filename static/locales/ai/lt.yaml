@@ -737,6 +737,9 @@ Settings:
   Return to Settings Menu: Grįžti į nustatymų meniu
   Restart Required: 'Reikia paleisti iš naujo'
   General Settings:
+    Vim Navigation:
+      Label: 'Vim stiliaus naršymas'
+      Description: 'Slinkite klavišais J ir K, o nuorodas atidarykite rinkdami užuominas, kurias parodo F, kaip Vimium. Fokusuotas grotuvas išlaiko savo sparčiuosius klavišus.'
     Open Profile List First:
       Label: Pirmiausia atverti profilių sąrašą
       Description: Norėdami atverti sparčiąsias nuostatas, dešiniuoju pelės mygtuku spustelėkite profilio piktogramą arba ją palaikykite nuspaudę.
@@ -3659,6 +3662,7 @@ KeyboardShortcutPrompt:
       Tabs: "Programa: Kortelės"
       Search and Page: "Programa: Paieška ir puslapis"
       Window and View: "Programa: Langas ir rodinys"
+      Vim Navigation: 'Programa: Vim stiliaus naršymas'
   Show Keyboard Shortcuts: Rodyti sparčiuosius klavišus
   History Backward: Grįžti vienu puslapiu atgal
   History Forward: Eiti vienu puslapiu pirmyn
@@ -3722,6 +3726,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Sukurti naują inkognito kortelę
   Shortcuts Label: Spartieji klavišai
   Refresh Subscriptions: Atnaujinti prenumeratų srautą
+  Sequence Hint: 'Šie spartieji klavišai taip pat gali būti du vienas po kito paspausti klavišai, pavyzdžiui, G G. Fokusuotas grotuvas išlaiko savo sparčiuosius klavišus.'
+  Scroll Down: 'Slinkti žemyn'
+  Scroll Up: 'Slinkti aukštyn'
+  Scroll Half Page Down: 'Slinkti pusę puslapio žemyn'
+  Scroll Half Page Up: 'Slinkti pusę puslapio aukštyn'
+  Scroll to Top: 'Slinkti į viršų'
+  Scroll to Bottom: 'Slinkti į apačią'
+  Open Link: 'Rodyti užuominas, kad atidarytumėte nuorodą arba paspaustumėte mygtuką'
+  Open Link in New Tab: 'Rodyti užuominas, kad atidarytumėte nuorodą naujoje kortelėje'
 CommandPalette:
   Title: Komandų paletė
   Open: Atverti komandų paletę

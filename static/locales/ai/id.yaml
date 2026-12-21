@@ -621,6 +621,9 @@ Settings:
       Disk: disk
     Label: Performa
   General Settings:
+    Vim Navigation:
+      Label: 'Navigasi gaya Vim'
+      Description: 'Gulir dengan J dan K, dan buka tautan dengan mengetik petunjuk yang ditampilkan F, seperti di Vimium. Pemutar yang sedang difokuskan tetap memakai pintasannya sendiri.'
     Open Profile List First:
       Label: Buka daftar profil terlebih dahulu
       Description: Klik kanan atau tekan dan tahan ikon profil untuk membuka setelan cepat.
@@ -3200,6 +3203,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplikasi: Tab"
       Search and Page: "Aplikasi: Pencarian & Halaman"
       Window and View: "Aplikasi: Jendela & Tampilan"
+      Vim Navigation: 'Aplikasi: Navigasi gaya Vim'
   New Tab: Buat tab baru
   Close Tab: Tutup tab saat ini
   Reload Tab: Muat ulang tab saat ini
@@ -3226,6 +3230,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Buat tab penyamaran baru
   Shortcuts Label: Pintasan
   Refresh Subscriptions: Segarkan umpan langganan
+  Sequence Hint: 'Pintasan ini juga bisa berupa dua tombol yang ditekan berurutan, seperti G G. Pemutar yang sedang difokuskan tetap memakai pintasannya sendiri.'
+  Scroll Down: 'Gulir ke bawah'
+  Scroll Up: 'Gulir ke atas'
+  Scroll Half Page Down: 'Gulir ke bawah setengah halaman'
+  Scroll Half Page Up: 'Gulir ke atas setengah halaman'
+  Scroll to Top: 'Gulir ke paling atas'
+  Scroll to Bottom: 'Gulir ke paling bawah'
+  Open Link: 'Tampilkan petunjuk untuk membuka tautan atau menekan tombol'
+  Open Link in New Tab: 'Tampilkan petunjuk untuk membuka tautan di tab baru'
 CommandPalette:
   Title: Palet perintah
   Open: Buka palet perintah

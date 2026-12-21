@@ -407,6 +407,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     gridColumns: 0,
     playlistGridColumns: 0,
     openProfileListFirst: false,
+    // Vimium-style keys that scroll, open links from hints, and switch tabs
+    vimNavigation: false,
     quickSettings: [...DEFAULT_QUICK_SETTINGS],
     fullscreenActions: [...DEFAULT_FULLSCREEN_ACTIONS],
     // 0 keeps the dock column's automatic width.

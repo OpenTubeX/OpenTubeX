@@ -30,6 +30,12 @@ h3 {
   text-align: center;
 }
 
+.sectionHint {
+  margin-block: 0 0.5em;
+  color: var(--secondary-text-color);
+  font-size: 0.9em;
+}
+
 .shortcutToolbar {
   flex: 0 0 auto;
   display: flex;

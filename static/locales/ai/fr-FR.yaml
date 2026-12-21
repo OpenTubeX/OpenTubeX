@@ -594,6 +594,9 @@ Settings:
       Disk: le disque
     Label: Performances
   General Settings:
+    Vim Navigation:
+      Label: 'Navigation de style Vim'
+      Description: 'Faites défiler avec J et K, et ouvrez les liens en tapant les étiquettes affichées par F, comme avec Vimium. Un lecteur ayant le focus conserve ses propres raccourcis.'
     Open Profile List First:
       Label: Ouvrir d’abord la liste des profils
       Description: Faites un clic droit ou un appui long sur l’icône du profil pour ouvrir les réglages rapides.
@@ -3155,6 +3158,7 @@ KeyboardShortcutPrompt:
       Tabs: "Application : onglets"
       Search and Page: "Application : recherche et page"
       Window and View: "Application : fenêtre et affichage"
+      Vim Navigation: 'Application : navigation de style Vim'
   New Tab: Créer un nouvel onglet
   Close Tab: Fermer l’onglet actuel
   Reload Tab: Recharger l’onglet actuel
@@ -3181,6 +3185,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Créer un nouvel onglet de navigation privée
   Shortcuts Label: Raccourcis
   Refresh Subscriptions: Actualiser le flux des abonnements
+  Sequence Hint: 'Ces raccourcis peuvent aussi être deux touches pressées l’une après l’autre, comme G G. Un lecteur ayant le focus conserve ses propres raccourcis.'
+  Scroll Down: 'Faire défiler vers le bas'
+  Scroll Up: 'Faire défiler vers le haut'
+  Scroll Half Page Down: 'Faire défiler d’une demi-page vers le bas'
+  Scroll Half Page Up: 'Faire défiler d’une demi-page vers le haut'
+  Scroll to Top: 'Faire défiler jusqu’en haut'
+  Scroll to Bottom: 'Faire défiler jusqu’en bas'
+  Open Link: 'Afficher les étiquettes pour ouvrir un lien ou appuyer sur un bouton'
+  Open Link in New Tab: 'Afficher les étiquettes pour ouvrir un lien dans un nouvel onglet'
 CommandPalette:
   Title: Palette de commandes
   Open: Ouvrir la palette de commandes

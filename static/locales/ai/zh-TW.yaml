@@ -621,6 +621,9 @@ Settings:
       Disk: 磁碟
     Label: 效能
   General Settings:
+    Vim Navigation:
+      Label: 'Vim 風格導覽'
+      Description: '使用 J 和 K 捲動，輸入 F 顯示的提示即可開啟連結，就像 Vimium 一樣。取得焦點的播放器會保留自己的快捷鍵。'
     Open Profile List First:
       Label: 優先開啟個人檔案清單
       Description: 在個人檔案圖示上按右鍵或長按即可開啟快速設定。
@@ -3187,6 +3190,7 @@ KeyboardShortcutPrompt:
       Tabs: "應用程式: 分頁"
       Search and Page: "應用程式: 搜尋與頁面"
       Window and View: "應用程式: 視窗與檢視"
+      Vim Navigation: '應用程式：Vim 風格導覽'
   New Tab: 建立新分頁
   Close Tab: 關閉目前的分頁
   Reload Tab: 重新載入目前的分頁
@@ -3213,6 +3217,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: 建立新的無痕分頁
   Shortcuts Label: 快捷鍵
   Refresh Subscriptions: 重新整理訂閱內容
+  Sequence Hint: '這些快捷鍵也可以是先後按下的兩個鍵，例如 G G。取得焦點的播放器會保留自己的快捷鍵。'
+  Scroll Down: '向下捲動'
+  Scroll Up: '向上捲動'
+  Scroll Half Page Down: '向下捲動半頁'
+  Scroll Half Page Up: '向上捲動半頁'
+  Scroll to Top: '捲動至頂端'
+  Scroll to Bottom: '捲動至底部'
+  Open Link: '顯示提示以開啟連結或按下按鈕'
+  Open Link in New Tab: '顯示提示以在新分頁中開啟連結'
 CommandPalette:
   Title: 命令選擇區
   Open: 開啟命令選擇區

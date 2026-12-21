@@ -622,6 +622,9 @@ Settings:
       Disk: disg
     Label: Perfformiad
   General Settings:
+    Vim Navigation:
+      Label: 'Llywio yn null Vim'
+      Description: 'Sgroliwch gyda J a K, ac agorwch ddolenni drwy deipio''r awgrymiadau y mae F yn eu dangos, fel gyda Vimium. Mae chwaraewr dan sylw yn cadw ei lwybrau byr ei hun.'
     Open Profile List First:
       Label: Agor y rhestr proffiliau yn gyntaf
       Description: De-gliciwch eicon y proffil neu pwyswch arno a'i ddal i agor y gosodiadau cyflym.
@@ -3224,6 +3227,7 @@ KeyboardShortcutPrompt:
       Tabs: "Ap: Tabiau"
       Search and Page: "Ap: Chwilio a thudalen"
       Window and View: "Ap: Ffenestr a golwg"
+      Vim Navigation: 'Ap: Llywio yn null Vim'
   New Tab: Creu tab newydd
   Close Tab: Cau'r tab presennol
   Reload Tab: Ail-lwytho'r tab presennol
@@ -3250,6 +3254,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Creu tab incognito newydd
   Shortcuts Label: Llwybrau byr
   Refresh Subscriptions: "Adnewyddu'r ffrwd tanysgrifiadau"
+  Sequence Hint: 'Gall y llwybrau byr hyn hefyd fod yn ddwy fysell wedi''u pwyso un ar ôl y llall, fel G G. Mae chwaraewr dan sylw yn cadw ei lwybrau byr ei hun.'
+  Scroll Down: 'Sgrolio i lawr'
+  Scroll Up: 'Sgrolio i fyny'
+  Scroll Half Page Down: 'Sgrolio hanner tudalen i lawr'
+  Scroll Half Page Up: 'Sgrolio hanner tudalen i fyny'
+  Scroll to Top: 'Sgrolio i''r brig'
+  Scroll to Bottom: 'Sgrolio i''r gwaelod'
+  Open Link: 'Dangos awgrymiadau i agor dolen neu bwyso botwm'
+  Open Link in New Tab: 'Dangos awgrymiadau i agor dolen mewn tab newydd'
 CommandPalette:
   Title: Palet gorchmynion
   Open: Agor y palet gorchmynion

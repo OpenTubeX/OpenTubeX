@@ -716,6 +716,9 @@ Settings:
   Return to Settings Menu: 설정 메뉴로 돌아가기
   Restart Required: '다시 시작 필요'
   General Settings:
+    Vim Navigation:
+      Label: 'Vim 스타일 탐색'
+      Description: 'J와 K로 스크롤하고, F를 누르면 표시되는 힌트를 입력해 링크를 엽니다(Vimium과 같은 방식). 포커스된 플레이어는 자체 단축키를 유지합니다.'
     Open Profile List First:
       Label: 프로필 목록 먼저 열기
       Description: 프로필 아이콘을 마우스 오른쪽 버튼으로 클릭하거나 길게 누르면 빠른 설정이 열립니다.
@@ -3622,6 +3625,7 @@ KeyboardShortcutPrompt:
       Tabs: "앱: 탭"
       Search and Page: "앱: 검색 및 페이지"
       Window and View: "앱: 창 및 보기"
+      Vim Navigation: '앱: Vim 스타일 탐색'
   Show Keyboard Shortcuts: 키보드 단축키 표시
   History Backward: 한 페이지 뒤로 이동
   History Forward: 한 페이지 앞으로 이동
@@ -3676,6 +3680,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: 새 시크릿 탭 만들기
   Shortcuts Label: 단축키
   Refresh Subscriptions: 구독 피드 새로고침
+  Sequence Hint: '이 단축키는 G G처럼 두 키를 차례로 눌러 입력할 수도 있습니다. 포커스된 플레이어는 자체 단축키를 유지합니다.'
+  Scroll Down: '아래로 스크롤'
+  Scroll Up: '위로 스크롤'
+  Scroll Half Page Down: '반 페이지 아래로 스크롤'
+  Scroll Half Page Up: '반 페이지 위로 스크롤'
+  Scroll to Top: '맨 위로 스크롤'
+  Scroll to Bottom: '맨 아래로 스크롤'
+  Open Link: '힌트를 표시하여 링크 열기 또는 버튼 누르기'
+  Open Link in New Tab: '힌트를 표시하여 새 탭에서 링크 열기'
 CommandPalette:
   Title: 명령 팔레트
   Open: 명령 팔레트 열기

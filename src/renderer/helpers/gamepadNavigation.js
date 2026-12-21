@@ -364,7 +364,7 @@ function dispatchGamepadAction(action, repeat = false, released = undefined) {
  * The scroll container around the focus, or else the page or the largest one in the open layer.
  * @returns {Element | null}
  */
-function getStickScrollTarget() {
+export function getStickScrollTarget() {
   const root = getNavigationRoot()
   const focused = document.activeElement
   for (let element = focused instanceof HTMLElement ? focused : null; element !== null && element !== document.body; element = element.parentElement) {
@@ -1115,7 +1115,7 @@ function getToastControls(navigationRoot) {
  * The open layer that the focus moves in, or the page.
  * @returns {Element | Document}
  */
-function getNavigationRoot() {
+export function getNavigationRoot() {
   const activeLayer = document.activeElement instanceof HTMLElement
     ? document.activeElement.closest(GAMEPAD_LAYER_SELECTOR)
     : null

@@ -634,6 +634,9 @@ Settings:
   Return to Settings Menu: Tilbake til innstillingsmenyen
   Restart Required: 'Omstart krevst'
   General Settings:
+    Vim Navigation:
+      Label: 'Navigasjon i Vim-stil'
+      Description: 'Rull med J og K, og opne lenker ved å skrive inn etikettane som F viser, som i Vimium. Ein avspelar i fokus held på sine eigne snarvegar.'
     Open Profile List First:
       Label: Opne profillista først
       Description: Høgreklikk på profilikonet eller hald det inne for å opne hurtiginnstillingane.
@@ -3543,6 +3546,7 @@ KeyboardShortcutPrompt:
       Tabs: "App: Faner"
       Search and Page: "App: Søk og side"
       Window and View: "App: Vindauge og vising"
+      Vim Navigation: 'App: Navigasjon i Vim-stil'
   Show Keyboard Shortcuts: Vis hurtigtastar
   History Backward: Gå éi side tilbake
   History Forward: Gå éi side fram
@@ -3606,6 +3610,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Opprett ei ny inkognitofane
   Shortcuts Label: Snarvegar
   Refresh Subscriptions: Oppdater abonnementsstraumen
+  Sequence Hint: 'Desse snarvegane kan også vere to tastar som vert trykte etter kvarandre, til dømes G G. Ein avspelar i fokus held på sine eigne snarvegar.'
+  Scroll Down: 'Rull ned'
+  Scroll Up: 'Rull opp'
+  Scroll Half Page Down: 'Rull ei halv side ned'
+  Scroll Half Page Up: 'Rull ei halv side opp'
+  Scroll to Top: 'Rull til toppen'
+  Scroll to Bottom: 'Rull til botnen'
+  Open Link: 'Vis etikettar for å opne ei lenke eller trykkje på ein knapp'
+  Open Link in New Tab: 'Vis etikettar for å opne ei lenke i ei ny fane'
 CommandPalette:
   Title: Kommandopalett
   Open: Opne kommandopaletten

@@ -621,6 +621,9 @@ Settings:
       Disk: lemez
     Label: Teljesítmény
   General Settings:
+    Vim Navigation:
+      Label: 'Vim-stílusú navigáció'
+      Description: 'Görgetés a J és K billentyűkkel, valamint hivatkozások megnyitása az F által megjelenített címkék begépelésével, ahogy a Vimiumban. A fókuszban lévő lejátszó megtartja a saját billentyűparancsait.'
     Open Profile List First:
       Label: Először a profilok listája nyíljon meg
       Description: A gyorsbeállítások megnyitásához kattints jobb gombbal a profilikonra, vagy tartsd lenyomva.
@@ -3185,6 +3188,7 @@ KeyboardShortcutPrompt:
       Tabs: "Alkalmazás: Lapok"
       Search and Page: "Alkalmazás: Keresés és oldal"
       Window and View: "Alkalmazás: Ablak és nézet"
+      Vim Navigation: 'Alkalmazás: Vim-stílusú navigáció'
   New Tab: Új lap létrehozása
   Close Tab: Aktuális lap bezárása
   Reload Tab: Aktuális lap újratöltése
@@ -3211,6 +3215,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Új inkognitólap létrehozása
   Shortcuts Label: Billentyűparancsok
   Refresh Subscriptions: Feliratkozások hírfolyamának frissítése
+  Sequence Hint: 'Ezek a billentyűparancsok két egymás után lenyomott billentyűből is állhatnak, például G G. A fókuszban lévő lejátszó megtartja a saját billentyűparancsait.'
+  Scroll Down: 'Görgetés lefelé'
+  Scroll Up: 'Görgetés felfelé'
+  Scroll Half Page Down: 'Görgetés fél oldallal lefelé'
+  Scroll Half Page Up: 'Görgetés fél oldallal felfelé'
+  Scroll to Top: 'Görgetés legfelülre'
+  Scroll to Bottom: 'Görgetés legalulra'
+  Open Link: 'Címkék megjelenítése hivatkozás megnyitásához vagy gomb megnyomásához'
+  Open Link in New Tab: 'Címkék megjelenítése hivatkozás új lapon történő megnyitásához'
 CommandPalette:
   Title: Parancspaletta
   Open: Parancspaletta megnyitása

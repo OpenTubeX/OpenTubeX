@@ -621,6 +621,9 @@ Settings:
       Disk: disco
     Label: Desempenho
   General Settings:
+    Vim Navigation:
+      Label: 'Navegação ao estilo Vim'
+      Description: 'Desloque com J e K e abra links escrevendo os rótulos que F mostra, como no Vimium. Um leitor focado mantém os seus próprios atalhos.'
     Open Profile List First:
       Label: Abrir primeiro a lista de perfis
       Description: Clique com o botão direito do rato no ícone do perfil ou mantenha-o premido para abrir as definições rápidas.
@@ -3185,6 +3188,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplicação: Separadores"
       Search and Page: "Aplicação: Pesquisa e página"
       Window and View: "Aplicação: Janela e vista"
+      Vim Navigation: 'Aplicação: Navegação ao estilo Vim'
   New Tab: Criar um novo separador
   Close Tab: Fechar o separador atual
   Reload Tab: Recarregar o separador atual
@@ -3211,6 +3215,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Criar um novo separador de navegação anónima
   Shortcuts Label: Atalhos
   Refresh Subscriptions: Atualizar o feed de subscrições
+  Sequence Hint: 'Estes atalhos também podem ser duas teclas premidas uma após a outra, como G G. Um leitor focado mantém os seus próprios atalhos.'
+  Scroll Down: 'Deslocar para baixo'
+  Scroll Up: 'Deslocar para cima'
+  Scroll Half Page Down: 'Deslocar meia página para baixo'
+  Scroll Half Page Up: 'Deslocar meia página para cima'
+  Scroll to Top: 'Deslocar para o topo'
+  Scroll to Bottom: 'Deslocar para o fim'
+  Open Link: 'Mostrar rótulos para abrir um link ou premir um botão'
+  Open Link in New Tab: 'Mostrar rótulos para abrir um link num novo separador'
 CommandPalette:
   Title: Paleta de comandos
   Open: Abrir paleta de comandos

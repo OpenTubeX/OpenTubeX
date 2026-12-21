@@ -653,6 +653,9 @@ Settings:
       Disk: disco
     Label: Rendimiento
   General Settings:
+    Vim Navigation:
+      Label: 'Navegación al estilo Vim'
+      Description: 'Permite desplazarse con J y K, y abrir enlaces escribiendo las etiquetas que muestra F, como con Vimium. Un reproductor enfocado conserva sus propios atajos.'
     Open Profile List First:
       Label: Abrir primero la lista de perfiles
       Description: Haz clic derecho o mantén presionado el ícono del perfil para abrir los ajustes rápidos.
@@ -3601,6 +3604,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplicación: Pestañas"
       Search and Page: "Aplicación: Búsqueda y página"
       Window and View: "Aplicación: Ventana y vista"
+      Vim Navigation: 'Aplicación: Navegación al estilo Vim'
   Show Keyboard Shortcuts: Mostrar atajos de teclado
   History Backward: Retroceder una página
   History Forward: Avanzar una página
@@ -3664,6 +3668,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Crear una pestaña de incógnito nueva
   Shortcuts Label: Atajos
   Refresh Subscriptions: Actualizar el feed de suscripciones
+  Sequence Hint: 'Estos atajos también pueden ser dos teclas presionadas una tras otra, como G G. Un reproductor enfocado conserva sus propios atajos.'
+  Scroll Down: 'Desplazarse hacia abajo'
+  Scroll Up: 'Desplazarse hacia arriba'
+  Scroll Half Page Down: 'Desplazarse media página hacia abajo'
+  Scroll Half Page Up: 'Desplazarse media página hacia arriba'
+  Scroll to Top: 'Desplazarse hasta arriba'
+  Scroll to Bottom: 'Desplazarse hasta abajo'
+  Open Link: 'Mostrar etiquetas para abrir un enlace o presionar un botón'
+  Open Link in New Tab: 'Mostrar etiquetas para abrir un enlace en una pestaña nueva'
 CommandPalette:
   Title: Paleta de comandos
   Open: Abrir paleta de comandos

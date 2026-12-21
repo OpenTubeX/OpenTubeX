@@ -623,6 +623,9 @@ Settings:
       Disk: diska
     Label: Performanse
   General Settings:
+    Vim Navigation:
+      Label: 'Navigacija u stilu Vim'
+      Description: 'Pomičite se tipkama J i K i otvarajte poveznice upisivanjem oznaka koje prikazuje F, kao s proširenjem Vimium. Reproduktor u fokusu zadržava vlastite prečace.'
     Open Profile List First:
       Label: Prvo otvori popis profila
       Description: Za otvaranje brzih postavki desnom tipkom miša kliknite ikonu profila ili je pritisnite i zadržite.
@@ -3220,6 +3223,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplikacija: Kartice"
       Search and Page: "Aplikacija: Pretraživanje i stranica"
       Window and View: "Aplikacija: Prozor i prikaz"
+      Vim Navigation: 'Aplikacija: Navigacija u stilu Vim'
   New Tab: Stvori novu karticu
   Close Tab: Zatvori trenutačnu karticu
   Reload Tab: Ponovno učitaj trenutačnu karticu
@@ -3246,6 +3250,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Stvori novu anonimnu karticu
   Shortcuts Label: Prečaci
   Refresh Subscriptions: Osvježi feed pretplata
+  Sequence Hint: 'Ovi prečaci mogu biti i dvije tipke pritisnute jedna za drugom, poput G G. Reproduktor u fokusu zadržava vlastite prečace.'
+  Scroll Down: 'Pomakni se dolje'
+  Scroll Up: 'Pomakni se gore'
+  Scroll Half Page Down: 'Pomakni se pola stranice dolje'
+  Scroll Half Page Up: 'Pomakni se pola stranice gore'
+  Scroll to Top: 'Pomakni se na vrh'
+  Scroll to Bottom: 'Pomakni se na dno'
+  Open Link: 'Prikaži oznake za otvaranje poveznice ili pritiskanje gumba'
+  Open Link in New Tab: 'Prikaži oznake za otvaranje poveznice u novoj kartici'
 CommandPalette:
   Title: Paleta naredbi
   Open: Otvori paletu naredbi
