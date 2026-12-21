@@ -1006,7 +1006,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         const earlier = pendingWrites[name]?.revision === write.revision ? pendingWrites[name].writes ?? [] : []
         pendingWrites[name] = {
           revision: write.revision,
-          writes: [...earlier, { id: write.id, baseline }].slice(-MAX_PENDING_WRITES),
+          writes: [...earlier, { id: write.id, baseline }],
         }
       }
     }
@@ -1363,7 +1363,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       if (settings.syncServerSyncWatchStats) {
         delete next.watchStats
         savedSnapshot = withoutWatchStats(savedSnapshot)
-        await clearUnsupportedWatchStats(context)
+        await writeBaselines(() => clearUnsupportedWatchStats(context))
       }
     }
     // Without support, a separate profile's data stays on this device.
@@ -1639,7 +1639,11 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
               ? await encryptSyncEvent(activity, settings.syncServerPrivacyKey, settings.syncServerPrivacySalt)
               : undefined
             // Named on servers that keep receipts, so a lost response can be resolved later.
-            const nameWrite = () => capabilities.write_receipts === 1 ? createSyncWriteId() : undefined
+            // Past the uploads remembered for one revision, it goes unnamed rather
+            // than push out one the server may still have saved.
+            const pending = previous.pendingWrites?.[name]
+            const remembered = pending?.revision === revision ? pending.writes?.length ?? 0 : 0
+            const nameWrite = () => capabilities.write_receipts === 1 && remembered < MAX_PENDING_WRITES ? createSyncWriteId() : undefined
             let writeId
             try {
               assertSyncStillActive()
@@ -2449,7 +2453,7 @@ const actions = {
       await dispatch('updateSyncServerPrivacyMode', 'enhanced', { root: true })
       await dispatch('updateSyncServerPrivacyKey', privacyKey, { root: true })
       await dispatch('updateSyncServerPrivacySalt', privacySalt, { root: true })
-      await dispatch('replaceSyncServerToken', token)
+      if (await dispatch('replaceSyncServerToken', token) === false) throw new Error('Could not save the sync sign-in')
     }).catch(async error => {
       // The pairing transfer is used up, so the session it opened would linger.
       if (await savedSyncServerToken().catch(() => '') !== token) await revokeRefusedSession(normalizedUrl, token)
@@ -2509,8 +2513,9 @@ const actions = {
     try {
       const updateWhileEnabled = async (action, value) => {
         assertSyncEnabled(rootState, client)
-        await dispatch(action, value, { root: true })
+        const saved = await dispatch(action, value, { root: true })
         assertSyncEnabled(rootState, client)
+        return saved
       }
 
       const privacySupported = await client.supportsEncryptedSync()
@@ -2568,28 +2573,33 @@ const actions = {
 
       await replaceSyncAccount(async () => {
         assertAccountUnchanged(await savedSyncServerToken(), previousToken)
+        // The saved baselines are the account's only if no other account
+        // signed in and expired meanwhile.
+        const keepsAccount = (await DBSettingHandlers.findValue('syncServerUrl') ?? '') === normalizedUrl &&
+          (await DBSettingHandlers.findValue('syncServerUsername') ?? '') === trimmedUsername
+        const resumes = resumesExpiredSession && keepsAccount
         try {
           await signOutBeforeReplacing(dispatch, previousToken)
           // Keep writes to the shared settings datastore ordered. In particular,
           // the URL must be committed before the token enables the initial sync.
-          if (!sameAccount) {
+          if (!keepsAccount) {
             await updateWhileEnabled('updateSyncServerResumeAutoSync', false)
           }
           await updateWhileEnabled('updateSyncServerUrl', normalizedUrl)
           await updateWhileEnabled('updateSyncServerUsername', trimmedUsername)
           await updateWhileEnabled('updateSyncServerDeviceId', deviceId)
           await updateWhileEnabled('updateSyncServerDeviceName', deviceName)
-          if (!resumesExpiredSession) {
+          if (!resumes) {
             await updateWhileEnabled('updateSyncServerSnapshot', '{}')
           }
-          if (!resumesExpiredSession) await updateWhileEnabled('updateSyncServerLastSyncAt', 0)
+          if (!resumes) await updateWhileEnabled('updateSyncServerLastSyncAt', 0)
           await updateWhileEnabled(
             'updateSyncServerPrivacyMode',
             privacySupported ? 'enhanced' : 'legacy'
           )
           await updateWhileEnabled('updateSyncServerPrivacyKey', privacyKey)
           await updateWhileEnabled('updateSyncServerPrivacySalt', privacySalt)
-          await updateWhileEnabled('replaceSyncServerToken', token)
+          if (await updateWhileEnabled('replaceSyncServerToken', token) === false) throw new Error('Could not save the sync sign-in')
         } catch (error) {
           // The earlier account's fields may be partly replaced, so its token
           // does not come back.
@@ -2719,6 +2729,7 @@ const actions = {
    * @param {Function} context.dispatch
    * @param {string} [endedToken] the token of a session that ended, whose
    *   account goes only if it is still the saved one
+   * @returns {Promise<boolean>} whether it cleared the account
    */
   async disconnectSyncServer({ commit, dispatch }, endedToken) {
     disconnecting++
@@ -2746,7 +2757,7 @@ const actions = {
       if (!cleared) {
         // The account another window holds keeps syncing here too.
         await dispatch('startSyncServerAutoSync')
-        return
+        return false
       }
       commit('setSyncServerError', '')
       commit('setSyncServerLastResult', null)
@@ -2760,6 +2771,7 @@ const actions = {
       syncDeletions.clear()
       unsentSyncDeletionMarks.clear()
       await searchHistorySyncMarks.clearAll()
+      return true
     } finally {
       disconnecting--
     }
@@ -2786,7 +2798,8 @@ const actions = {
       try {
         await client.deleteAccount(password)
         assertSyncEnabled(rootState, client)
-        await dispatch('disconnectSyncServer', client.token)
+        // Another window signed in since keeps its account.
+        if (!await dispatch('disconnectSyncServer', client.token)) commit('setSyncServerStatus', 'idle')
       } finally {
         releaseSyncClient(client)
       }

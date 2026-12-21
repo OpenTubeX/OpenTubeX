@@ -2714,38 +2714,39 @@ test('a bookmark conflict applies the removal of a bookmark from a lost upload t
   )), ['kept', 'unsent'])
 })
 
-test('either of two lost uploads based on the same revision can be the one the server saved', async () => {
-  const server = encryptedSyncServer({ writeReceipts: true })
-  const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond: server.respond })
-  let delayedUpload = null
-  let lostUploads = 0
-  const a = fixture({ syncServerDeviceId: 'desktop' }, {
-    encrypted: true,
-    respond: (url, options) => {
-      if (lostUploads > 0 && options.method === 'PUT') {
-        // The first reaches the server later, the second never does.
-        if (lostUploads-- === 2) delayedUpload = () => server.respond(url, options)
-        throw new TypeError('Failed to fetch')
-      }
-      return server.respond(url, options)
-    },
+for (const lost of [2, 5]) {
+  test(`the first of ${lost} lost uploads based on the same revision can be the one the server saved`, async () => {
+    const server = encryptedSyncServer({ writeReceipts: true })
+    const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond: server.respond })
+    let delayedUpload = null
+    let lostUploads = 0
+    const a = fixture({ syncServerDeviceId: 'desktop' }, {
+      encrypted: true,
+      respond: (url, options) => {
+        if (lostUploads > 0 && options.method === 'PUT') {
+          // The first reaches the server later, the others never do.
+          if (lostUploads-- === lost) delayedUpload = () => server.respond(url, options)
+          throw new TypeError('Failed to fetch')
+        }
+        return server.respond(url, options)
+      },
+    })
+    const ids = list => Array.from(list, channel => channel.id).sort()
+    const subscriptions = f => f.context.rootState.profiles.profileList[0].subscriptions
+    await a.actions.syncWithSyncServer(a.context)
+
+    subscriptions(a).push({ id: 'UC-here', name: 'Here' })
+    lostUploads = lost
+    for (let sync = 0; sync < lost; sync++) await assert.rejects(a.actions.syncWithSyncServer(a.context))
+    await delayedUpload()
+
+    await b.actions.syncWithSyncServer(b.context)
+    b.context.rootState.profiles.profileList[0].subscriptions = subscriptions(b).filter(channel => channel.id !== 'UC-here')
+    await b.actions.syncWithSyncServer(b.context)
+    await a.actions.syncWithSyncServer(a.context)
+    assert.deepEqual(ids(subscriptions(a)), ['private-channel'])
   })
-  const ids = list => Array.from(list, channel => channel.id).sort()
-  const subscriptions = f => f.context.rootState.profiles.profileList[0].subscriptions
-  await a.actions.syncWithSyncServer(a.context)
-
-  subscriptions(a).push({ id: 'UC-here', name: 'Here' })
-  lostUploads = 2
-  await assert.rejects(a.actions.syncWithSyncServer(a.context))
-  await assert.rejects(a.actions.syncWithSyncServer(a.context))
-  await delayedUpload()
-
-  await b.actions.syncWithSyncServer(b.context)
-  b.context.rootState.profiles.profileList[0].subscriptions = subscriptions(b).filter(channel => channel.id !== 'UC-here')
-  await b.actions.syncWithSyncServer(b.context)
-  await a.actions.syncWithSyncServer(a.context)
-  assert.deepEqual(ids(subscriptions(a)), ['private-channel'])
-})
+}
 
 test('disconnecting while a cancelled sync saves its baselines leaves them cleared', async () => {
   const { respond } = encryptedSyncServer()
@@ -2955,6 +2956,57 @@ test('a pairing that cannot sign the earlier account out ends the session it was
   }), /Could not sign out of sync/)
   assert.equal(f.settings.syncServerUsername, 'alice')
   assert.deepEqual(f.requests.filter(request => request.method === 'DELETE').map(request => new URL(request.url).pathname), ['/v1/account/sessions/paired-login'])
+})
+
+test('a pairing whose sign-in could not be saved fails and ends the session it was given', async () => {
+  const f = fixture({ syncServerToken: '' }, {
+    respond: url => {
+      const path = new URL(url).pathname
+      if (path === '/health') return { capabilities: { account_sessions: 1 } }
+      if (path === '/v1/account/sessions') return { sessions: [{ id: 'paired-login', current: true }] }
+      if (path.startsWith('/v1/account/sessions/')) return new Response(null, { status: 204 })
+    },
+  })
+  const dispatch = f.context.dispatch
+  f.context.dispatch = (action, value, options) => action === 'replaceSyncServerToken' ? Promise.resolve(false) : dispatch(action, value, options)
+  await assert.rejects(f.actions.completeSyncServerPairing(f.context, {
+    serverUrl: 'https://sync.example',
+    username: 'bob',
+    token: 'paired-token',
+    privacyKey: Buffer.alloc(32, 3).toString('base64'),
+    privacySalt: Buffer.alloc(16, 4).toString('base64'),
+    deviceId: 'device',
+    deviceName: 'Laptop',
+  }), /Could not save the sync sign-in/)
+  assert.deepEqual(f.requests.filter(request => request.method === 'DELETE').map(request => new URL(request.url).pathname), ['/v1/account/sessions/paired-login'])
+})
+
+test('deleting the account finishes when another window signed in meanwhile', async () => {
+  const f = fixture({}, {
+    settingsReader: settings => Object.entries({ ...settings, syncServerToken: 'other-window-token' })
+      .map(([_id, value]) => ({ _id, value })),
+    respond: url => new URL(url).pathname === '/v1/account/delete' ? new Response(null, { status: 204 }) : undefined,
+  })
+  const dispatch = f.context.dispatch
+  f.context.dispatch = (action, value, options) => action === 'disconnectSyncServer'
+    ? f.actions.disconnectSyncServer(f.context, value)
+    : dispatch(action, value, options)
+  await f.actions.deleteSyncServerAccount(f.context, 'account-password')
+  assert.equal(f.context.state.syncServerStatus, 'idle')
+  assert.equal(f.settings.syncServerUsername, 'alice')
+})
+
+test('signing in again after an expiry resumes only the account it expired', async () => {
+  const snapshot = JSON.stringify({ subscriptions: ['UC-other-account'] })
+  const f = fixture({ syncServerToken: '', syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerSnapshot: snapshot }, {
+    // Another account signed in and expired in another window meanwhile.
+    settingsReader: settings => Object.entries({ ...settings, syncServerUsername: 'carol' })
+      .map(([_id, value]) => ({ _id, value })),
+  })
+  f.context.state.syncServerSessionExpired = true
+  await f.actions.authenticateSyncServer(f.context, credentials)
+  // Reset before the first sync of the account signed in to
+  assert.ok(f.dispatched.some(([action, value]) => action === 'updateSyncServerSnapshot' && value === '{}'))
 })
 
 test('a disconnect whose sign-out could not be saved keeps the baselines of the signed-in account', async () => {
