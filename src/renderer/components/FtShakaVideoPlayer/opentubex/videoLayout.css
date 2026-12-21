@@ -352,10 +352,14 @@
 }
 
 /* Amazon's WebView (Fire TV) shows video with rounded corners black, so the
-   inline and mini players stay square there. */
+   inline and mini players, and the phone mini bar's picture, stay square there. */
 :root.appAmazonWebView .ftVideoPlayer {
   --inline-player-radius: 0;
   --scroll-mini-player-radius: 0;
+}
+
+:root.appAmazonWebView .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar > .player {
+  border-radius: 0;
 }
 
 /*
