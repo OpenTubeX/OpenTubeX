@@ -1639,8 +1639,11 @@ export async function openPlaylistMenuItem(page, name) {
 /** Opens Settings and selects one category in the two-column modal layout. */
 export async function goToSettingsSection(page, section) {
   // A window still playing its leave animation is visible but about to be
-  // removed, so it must be reopened rather than reused.
-  if (!await page.locator('.settingsWindow:not(.settings-window-leave-active)').isVisible()) {
+  // removed, so it must be reopened rather than reused. Closing into the
+  // header button morphs it out with JavaScript hooks, without the leave class.
+  const reusable = await page.locator('.settingsWindow:not(.settings-window-leave-active)').isVisible() &&
+    await page.evaluate(() => window.$store.getters.getSettingsWindowOpen)
+  if (!reusable) {
     await expect(page.locator('.settingsWindow')).toBeHidden()
     await goTo(page, 'settings')
   }
