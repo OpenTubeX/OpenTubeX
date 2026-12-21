@@ -2812,6 +2812,30 @@ test('a sync saves no baselines once another window signed out', async () => {
   assert.equal(f.settings.syncServerLastSyncAt, undefined)
 })
 
+test('a rejected earlier session does not sign out the one another window signed in with since', async () => {
+  let savedToken = 'saved-token'
+  const f = fixture({}, {
+    encrypted: true,
+    settingsReader: settings => Object.entries({ ...settings, syncServerToken: savedToken })
+      .map(([_id, value]) => ({ _id, value })),
+    respond: url => new URL(url).pathname === '/v1/encrypted_sync' ? new Response('{}', { status: 401 }) : undefined,
+  })
+  // The sync reports the token the server rejected.
+  await assert.rejects(f.actions.syncWithSyncServer(f.context), /session expired/)
+  assert.deepEqual(f.dispatched.filter(([action]) => action === 'expireSyncServerSession'), [['expireSyncServerSession', 'saved-token']])
+
+  // Another window's sign-in is saved, but its settings have not reached this window yet.
+  savedToken = 'other-window-token'
+  await f.actions.expireSyncServerSession(f.context, 'saved-token')
+  assert.equal(f.settings.syncServerToken, 'saved-token')
+  assert.equal(f.context.state.syncServerSessionExpired, false)
+
+  savedToken = 'saved-token'
+  await f.actions.expireSyncServerSession(f.context, 'saved-token')
+  assert.equal(f.settings.syncServerToken, '')
+  assert.equal(f.context.state.syncServerSessionExpired, true)
+})
+
 test('a sign-in writes nothing and ends its session when another window signed in meanwhile', async () => {
   const f = fixture({ syncServerUrl: '', syncServerUsername: '', syncServerToken: '', syncServerPrivacyMode: 'unknown', syncServerPrivacyKey: '', syncServerPrivacySalt: '' }, {
     settingsReader: settings => Object.entries({ ...settings, syncServerToken: 'other-window-token' })

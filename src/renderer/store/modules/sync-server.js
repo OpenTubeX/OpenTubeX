@@ -1842,7 +1842,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       // Retrying cannot help once the token is rejected, and every scheduled
       // sync would keep failing with the same opaque message. Drop the token so
       // automatic sync stops and the UI asks for a sign-in.
-      await dispatch('expireSyncServerSession')
+      await dispatch('expireSyncServerSession', networkClient.token)
       throw new Error(SYNC_SERVER_SESSION_EXPIRED_MESSAGE, { cause: error })
     }
     // Automatic syncs retry a failed sync soon, which usually outlasts a short
@@ -1993,7 +1993,7 @@ const actions = {
           return false
         }
         if (isSessionExpiredError(error)) {
-          await dispatch('expireSyncServerSession')
+          await dispatch('expireSyncServerSession', client.token)
           return false
         }
         return true
@@ -2017,7 +2017,7 @@ const actions = {
         await navigator.locks.request('opentubex-sync-server-live', { signal: lockController.signal }, listen)
       } else await listen()
     } catch (error) {
-      if (isSessionExpiredError(error)) await dispatch('expireSyncServerSession')
+      if (isSessionExpiredError(error)) await dispatch('expireSyncServerSession', client.token)
     } finally {
       if (generation === liveGeneration) {
         liveClient = null
@@ -2167,7 +2167,7 @@ const actions = {
         await refresh()
         return true
       } catch (error) {
-        if (stillCurrent() && isSessionExpiredError(error)) await dispatch('expireSyncServerSession')
+        if (stillCurrent() && isSessionExpiredError(error)) await dispatch('expireSyncServerSession', client.token)
         throw error
       } finally {
         releaseSyncClient(client)
@@ -2231,6 +2231,8 @@ const actions = {
     await whenSyncServerSnapshotLoaded()
 
     const deleteSession = async () => {
+      // It amends the saved snapshot, which a sync in another window may have just saved.
+      await catchUpSyncServerSnapshot()
       const client = trackSyncClient(new SyncServerClient(
         settings.syncServerUrl,
         settings.syncServerToken
@@ -2303,7 +2305,7 @@ const actions = {
           return false
         }
         if (isSessionExpiredError(error)) {
-          await dispatch('expireSyncServerSession')
+          await dispatch('expireSyncServerSession', client.token)
           throw new Error(SYNC_SERVER_SESSION_EXPIRED_MESSAGE, { cause: error })
         }
         commit('setSyncServerError', error.message)
@@ -2340,6 +2342,8 @@ const actions = {
     }
     return withSyncLock(async () => {
       await whenSyncServerSnapshotLoaded()
+      // It amends the saved snapshot, which a sync in another window may have just saved.
+      await catchUpSyncServerSnapshot()
       const client = trackSyncClient(new SyncServerClient(settings.syncServerUrl, settings.syncServerToken))
       try {
         for (let attempt = 0; attempt < ENCRYPTED_SYNC_RETRIES; attempt++) {
@@ -2632,10 +2636,20 @@ const actions = {
    * Only the token is cleared. The server URL, username, snapshot and privacy
    * key are kept so that signing in again resumes where sync left off instead of
    * re-downloading everything.
+   * @param {object} context
+   * @param {Function} context.commit
+   * @param {Function} context.dispatch
+   * @param {string} [rejectedToken] the token the server rejected, if a request with it did
    */
-  async expireSyncServerSession({ commit, dispatch }) {
-    await dispatch('stopSyncServerAutoSync')
-    await dispatch('replaceSyncServerToken', '')
+  async expireSyncServerSession({ commit, dispatch }, rejectedToken) {
+    const expired = await replaceSyncAccount(async () => {
+      // A late rejection of an earlier session must not sign out the one another window signed in with since.
+      if (typeof rejectedToken === 'string' && await savedSyncServerToken() !== rejectedToken) return false
+      await dispatch('stopSyncServerAutoSync')
+      await dispatch('replaceSyncServerToken', '')
+      return true
+    })
+    if (!expired) return
     commit('setSyncServerProgress', null)
     commit('setSyncServerError', SYNC_SERVER_SESSION_EXPIRED_MESSAGE)
     commit('setSyncServerSessionExpired', true)
@@ -3003,7 +3017,7 @@ const actions = {
       if (refreshId !== deviceRefreshId) return
       if (error instanceof SyncServerCancelledError) return
       if (isSessionExpiredError(error)) {
-        await dispatch('expireSyncServerSession')
+        await dispatch('expireSyncServerSession', client.token)
         return
       }
       throw error

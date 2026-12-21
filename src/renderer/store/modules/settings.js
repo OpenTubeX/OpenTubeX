@@ -1208,12 +1208,10 @@ export function whenSyncServerSnapshotLoaded() {
 export async function catchUpSyncServerSnapshot() {
   if (!process.env.IS_ELECTRON || !commitLoadedSyncServerSnapshot) return
   const commitSnapshot = commitLoadedSyncServerSnapshot
-  const revision = syncServerSnapshotRevision
+  // Newer than any broadcast this window applied, and committed before it
+  // handles another, so the preload drops the older ones still on their way.
   const newer = await window.ftElectron.findNewerSetting('syncServerSnapshot')
-  // A value committed meanwhile came from a newer broadcast.
-  if (newer && revision === syncServerSnapshotRevision) {
-    commitSnapshot(typeof newer.value === 'string' ? newer.value : DEFAULT_SETTINGS.syncServerSnapshot)
-  }
+  if (newer) commitSnapshot(typeof newer.value === 'string' ? newer.value : DEFAULT_SETTINGS.syncServerSnapshot)
 }
 
 const customMutations = {

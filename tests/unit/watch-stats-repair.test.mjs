@@ -87,6 +87,7 @@ async function fixture({ sourceChanged = false, localChanged = false, conflict =
     trackBaselineWrite: (_token, write) => write(),
     readSavedSettingEditTimes: async () => ({}),
     whenSyncServerSnapshotLoaded: async () => {},
+    catchUpSyncServerSnapshot: async () => {},
     whenSyncServerUnheld: async () => {},
     trackSyncClient: value => value,
     releaseSyncClient: () => {},

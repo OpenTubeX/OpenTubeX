@@ -56,6 +56,7 @@ async function fixture({ current = false, alreadyRevoked = false, releasedUpload
   const actions = vm.runInNewContext(`({${deleteSource}})`, {
     readSavedSettingEditTimes: async () => ({}),
     whenSyncServerSnapshotLoaded: async () => {},
+    catchUpSyncServerSnapshot: async () => {},
     whenSyncServerUnheld: async () => {},
     SyncServerClient: class {
       async getAccountSessions() {
