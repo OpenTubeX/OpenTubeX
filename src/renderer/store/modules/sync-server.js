@@ -129,6 +129,8 @@ import {
 } from '../../helpers/sync-server-oidc'
 
 const ENCRYPTED_SYNC_RETRIES = 3
+// Lost uploads remembered per collection, see `persistFailedSyncBaselines`
+const MAX_PENDING_WRITES = 4
 
 const collectionCache = new SyncCollectionCache()
 const oidcCallbacks = new SyncServerOidcCallbacks()
@@ -284,7 +286,28 @@ async function savedSyncServerToken() {
  * @param {string} previousToken the token when the sign-in started
  */
 function assertAccountUnchanged(savedToken, previousToken) {
-  if (savedToken !== previousToken) throw new Error(i18n.global.t('Settings.Sync Settings.Account Changed Elsewhere'))
+  if (savedToken !== previousToken) throw new SyncAccountChangedError(i18n.global.t('Settings.Sync Settings.Account Changed Elsewhere'))
+}
+
+class SyncAccountChangedError extends Error {}
+
+/**
+ * Ends the session the server opened for a sign-in that this device then
+ * refused, so it doesn't linger in the account.
+ * @param {string} serverUrl
+ * @param {string} token
+ */
+async function revokeRefusedSession(serverUrl, token) {
+  const client = trackSyncClient(new SyncServerClient(serverUrl, token))
+  try {
+    if (!await client.supportsAccountSessions()) return
+    const current = (await client.getAccountSessions())?.sessions?.find(session => session.current)
+    if (current) await client.revokeAccountSession(current.id)
+  } catch (error) {
+    if (!(error instanceof SyncServerCancelledError)) console.warn('Failed to end a refused sync session:', error)
+  } finally {
+    releaseSyncClient(client)
+  }
 }
 
 /**
@@ -941,23 +964,33 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     }
     for (const collection of appliedCollections) {
       if (skippedCollections.has(collection)) continue
-      const pendingWrite = pendingWrites[remoteName(collection)]
-      if (pendingWrite !== undefined && !isPendingWriteOpen(pendingWrite, baselineRevisions.get(collection))) {
-        delete pendingWrites[remoteName(collection)]
-      }
+      const name = remoteName(collection)
       // syncSettings saves the entries it applied on its own
       const value = !encryptedCollections
         ? next[collection]
         : uploadedCollections.has(collection)
           ? uploadedBaseline(collection)
           : collection === 'settings' ? undefined : retryBaselines[collection]?.()
-      if (value !== undefined) updated[collection] = value
+      if (value !== undefined) {
+        updated[collection] = value
+        // The saved baseline holds what the server did with it.
+        if (pendingWrites[name] !== undefined && !isPendingWriteOpen(pendingWrites[name], baselineRevisions.get(collection))) {
+          delete pendingWrites[name]
+        }
+      }
       // The next sync asks whether the server saved it, and then takes its
       // baseline. Otherwise items other devices removed meanwhile would look
       // like unsent additions.
       const write = unconfirmedUploads.get(collection)
       const baseline = uploadedBaseline(collection)
-      if (write !== undefined && baseline !== undefined) pendingWrites[remoteName(collection)] = { ...write, baseline }
+      if (write !== undefined && baseline !== undefined) {
+        // Uploads based on the same revision exclude each other, so any of them may be the saved one.
+        const earlier = pendingWrites[name]?.revision === write.revision ? pendingWrites[name].writes ?? [] : []
+        pendingWrites[name] = {
+          revision: write.revision,
+          writes: [...earlier, { id: write.id, baseline }].slice(-MAX_PENDING_WRITES),
+        }
+      }
     }
     if (Object.keys(pendingWrites).length > 0) updated.pendingWrites = pendingWrites
     else delete updated.pendingWrites
@@ -971,7 +1004,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
    * Whether the server could still save a pending upload, or the baseline at
    * `revision` lacks its outcome. It was based on its own `revision`, and the
    * server saves it as the next one or never.
-   * @param {{ revision?: unknown }} write
+   * @param {{ revision?: unknown }} write the uploads based on one revision, see `persistFailedSyncBaselines`
    * @param {number | undefined} revision
    */
   function isPendingWriteOpen(write, revision) {
@@ -994,11 +1027,12 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     // A baseline this sync merged past it already holds its outcome.
     const merged = baselineRevisions.get(collection)
     if (write === undefined || (merged !== undefined && !isPendingWriteOpen(write, merged)) ||
-        isPendingWriteOpen(write, revision) || capabilities.write_receipts !== 1 || typeof write.id !== 'string') return false
-    // Not saved, or so long ago that the server no longer knows
-    return await networkClient.getEncryptedSyncWrite(name, write.id) !== null
-      ? write
-      : false
+        isPendingWriteOpen(write, revision) || capabilities.write_receipts !== 1 || !Array.isArray(write.writes)) return false
+    for (const upload of write.writes) {
+      // Not saved, or so long ago that the server no longer knows
+      if (typeof upload?.id === 'string' && await networkClient.getEncryptedSyncWrite(name, upload.id) !== null) return upload
+    }
+    return false
   }
 
   /**
@@ -1647,8 +1681,13 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
               activityBefore = remoteData
               if (collection === 'playlistBookmarks') {
                 revision = remote.revision
+                // The confirmed upload's bookmarks were on the server, so ones missing now were removed there.
+                const confirmed = pendingWrite ? new Set(Array.isArray(pendingWrite.baseline) ? pendingWrite.baseline : []) : null
+                const baseIds = new Set((base ?? []).map(entry => entry?.playlist?.id))
                 data = mergePlaylistBookmarkConflict({
-                  original: base,
+                  original: confirmed
+                    ? [...(base ?? []), ...data.filter(entry => confirmed.has(entry?.playlist?.id) && !baseIds.has(entry?.playlist?.id))]
+                    : base,
                   local: data,
                   remote: remoteData,
                 })
@@ -2378,6 +2417,10 @@ const actions = {
       await dispatch('updateSyncServerPrivacyKey', privacyKey, { root: true })
       await dispatch('updateSyncServerPrivacySalt', privacySalt, { root: true })
       await dispatch('replaceSyncServerToken', token)
+    }).catch(async error => {
+      // The pairing transfer is used up, so the session it opened would linger.
+      if (error instanceof SyncAccountChangedError) await revokeRefusedSession(normalizedUrl, token)
+      throw error
     })
     commit('setSyncServerSessionExpired', false)
 
@@ -2520,6 +2563,9 @@ const actions = {
           }
           throw error
         }
+      }).catch(async error => {
+        if (error instanceof SyncAccountChangedError) await revokeRefusedSession(normalizedUrl, token)
+        throw error
       })
       commit('setSyncServerSessionExpired', false)
 

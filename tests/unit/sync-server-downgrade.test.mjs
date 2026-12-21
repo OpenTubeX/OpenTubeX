@@ -2668,6 +2668,83 @@ for (const removedElsewhere of [false, true]) {
   })
 }
 
+test('a bookmark conflict applies the removal of a bookmark from a lost upload the server saved', async () => {
+  const server = encryptedSyncServer({ writeReceipts: true })
+  const bookmark = id => bookmarks.createPlaylistBookmark({ id, title: id, uploaderId: 'channel', uploaderName: 'Channel', savedAt: 1 })
+  const settings = { syncServerSyncSubscriptions: false, syncServerSyncPlaylists: true }
+  const b = fixture({ ...settings, syncServerDeviceId: 'phone', playlistBookmarks: [bookmark('kept')] }, { encrypted: true, respond: server.respond })
+  let delayedUpload = null
+  let delayUpload = false
+  const a = fixture({ ...settings, syncServerDeviceId: 'desktop', playlistBookmarks: [bookmark('kept')] }, {
+    encrypted: true,
+    respond: async (url, options) => {
+      if (delayUpload && options.method === 'PUT' && url.endsWith('/playlistBookmarks')) {
+        delayUpload = false
+        delayedUpload = () => server.respond(url, options)
+        throw new TypeError('Failed to fetch')
+      }
+      const response = await server.respond(url, options)
+      // The server saves the upload once the next sync read the manifest, and
+      // another device removes its bookmark before that sync's upload conflicts.
+      if (delayedUpload && new URL(url).pathname === '/v1/encrypted_sync') {
+        await delayedUpload()
+        delayedUpload = null
+        await b.actions.syncWithSyncServer(b.context)
+        b.settings.playlistBookmarks = b.settings.playlistBookmarks.filter(entry => entry.playlist.id !== 'uploaded')
+        await b.actions.syncWithSyncServer(b.context)
+      }
+      return response
+    },
+  })
+  const ids = list => Array.from(list, entry => entry.playlist.id).sort()
+  await a.actions.syncWithSyncServer(a.context)
+  await b.actions.syncWithSyncServer(b.context)
+
+  a.settings.playlistBookmarks = [...a.settings.playlistBookmarks, bookmark('uploaded')]
+  delayUpload = true
+  await assert.rejects(a.actions.syncWithSyncServer(a.context))
+
+  a.settings.playlistBookmarks = [...a.settings.playlistBookmarks, bookmark('unsent')]
+  await a.actions.syncWithSyncServer(a.context)
+  assert.deepEqual(ids(a.settings.playlistBookmarks), ['kept', 'unsent'])
+  assert.deepEqual(ids(await privacy.decryptSyncDocument(
+    server.collections.get('playlistBookmarks').payload, a.settings.syncServerPrivacyKey, collectionContext('playlistBookmarks')
+  )), ['kept', 'unsent'])
+})
+
+test('either of two lost uploads based on the same revision can be the one the server saved', async () => {
+  const server = encryptedSyncServer({ writeReceipts: true })
+  const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond: server.respond })
+  let delayedUpload = null
+  let lostUploads = 0
+  const a = fixture({ syncServerDeviceId: 'desktop' }, {
+    encrypted: true,
+    respond: (url, options) => {
+      if (lostUploads > 0 && options.method === 'PUT') {
+        // The first reaches the server later, the second never does.
+        if (lostUploads-- === 2) delayedUpload = () => server.respond(url, options)
+        throw new TypeError('Failed to fetch')
+      }
+      return server.respond(url, options)
+    },
+  })
+  const ids = list => Array.from(list, channel => channel.id).sort()
+  const subscriptions = f => f.context.rootState.profiles.profileList[0].subscriptions
+  await a.actions.syncWithSyncServer(a.context)
+
+  subscriptions(a).push({ id: 'UC-here', name: 'Here' })
+  lostUploads = 2
+  await assert.rejects(a.actions.syncWithSyncServer(a.context))
+  await assert.rejects(a.actions.syncWithSyncServer(a.context))
+  await delayedUpload()
+
+  await b.actions.syncWithSyncServer(b.context)
+  b.context.rootState.profiles.profileList[0].subscriptions = subscriptions(b).filter(channel => channel.id !== 'UC-here')
+  await b.actions.syncWithSyncServer(b.context)
+  await a.actions.syncWithSyncServer(a.context)
+  assert.deepEqual(ids(subscriptions(a)), ['private-channel'])
+})
+
 test('disconnecting while a cancelled sync saves its baselines leaves them cleared', async () => {
   const { respond } = encryptedSyncServer()
   let cancelUpload = null
@@ -2734,15 +2811,22 @@ test('a sync saves no baselines once another window signed out', async () => {
   assert.equal(f.settings.syncServerLastSyncAt, undefined)
 })
 
-test('a sign-in writes nothing when another window signed in meanwhile', async () => {
+test('a sign-in writes nothing and ends its session when another window signed in meanwhile', async () => {
   const f = fixture({ syncServerUrl: '', syncServerUsername: '', syncServerToken: '', syncServerPrivacyMode: 'unknown', syncServerPrivacyKey: '', syncServerPrivacySalt: '' }, {
     settingsReader: settings => Object.entries({ ...settings, syncServerToken: 'other-window-token' })
       .map(([_id, value]) => ({ _id, value })),
+    respond: url => {
+      const path = new URL(url).pathname
+      if (path === '/health') return { capabilities: { account_sessions: 1 } }
+      if (path === '/v1/account/sessions') return { sessions: [{ id: 'other-login' }, { id: 'refused-login', current: true }] }
+      if (path.startsWith('/v1/account/sessions/')) return new Response(null, { status: 204 })
+    },
   })
   const saved = { ...f.settings }
   await assert.rejects(f.actions.authenticateSyncServer(f.context, credentials), /Account Changed Elsewhere/)
   assert.ok(f.requests.some(request => request.url.endsWith('/account/login')), 'the server signed it in')
   assert.deepEqual(f.settings, saved)
+  assert.deepEqual(f.requests.filter(request => request.method === 'DELETE').map(request => new URL(request.url).pathname), ['/v1/account/sessions/refused-login'])
 })
 
 test('disconnecting does not wait for a sync the startup hold blocks', async () => {
