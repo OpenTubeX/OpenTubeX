@@ -647,6 +647,7 @@ import { isOriginalTitleOutdated, noteOriginalTitleShown, reportOriginalTitle } 
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { withThumbnail } from '../../helpers/notificationHistory'
 import { getUpcomingPremiereTimestamp } from '../../helpers/subscription-entries.js'
+import { getVideoBadgeState } from '../../helpers/videoBadge.js'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import { isThumbnailPreviewImageUsable } from '../../helpers/thumbnailPreview.js'
 import { deArrowThumbnail, getSponsorBlockVideoLabel, loadDeArrowBranding } from '../../helpers/sponsorblock.js'
@@ -2881,11 +2882,11 @@ function parseVideoData() {
 
   resolveDuration()
 
-  isStation.value = props.data.isStation === true
-  isLive.value = !isStation.value && (props.data.isLive || props.data.liveNow || props.data.lengthSeconds === undefined)
-  isPremiere.value = props.data.isPremiere === true ||
-    (isLive.value && props.data.premiereTimestamp > 0)
-  isUpcoming.value = props.data.isUpcoming || props.data.premiere
+  const badgeState = getVideoBadgeState(props.data)
+  isStation.value = badgeState.isStation
+  isLive.value = badgeState.isLive
+  isPremiere.value = badgeState.isPremiere
+  isUpcoming.value = badgeState.isUpcoming
   updateUploadedTime()
 
   hideViews.value = hideVideoViews.value ||
