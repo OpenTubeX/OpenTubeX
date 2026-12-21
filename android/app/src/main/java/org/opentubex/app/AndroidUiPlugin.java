@@ -23,6 +23,7 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.telephony.PhoneStateListener;
 import android.telephony.ServiceState;
+import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
 import android.util.Rational;
 import android.view.HapticFeedbackConstants;
@@ -58,6 +59,9 @@ public class AndroidUiPlugin extends Plugin {
     private Boolean networkMetered;
     private Boolean networkRoaming;
     private PhoneStateListener roamingListener;
+    private TelephonyManager roamingTelephonyManager;
+    private int roamingSubscriptionId = SubscriptionManager.INVALID_SUBSCRIPTION_ID;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private InputManager.InputDeviceListener gamepadListener;
     // Written on the main looper, read on the plugin thread.
     private volatile boolean gamepadConnected;
@@ -84,6 +88,12 @@ public class AndroidUiPlugin extends Plugin {
             public void onCapabilitiesChanged(Network network, NetworkCapabilities capabilities) {
                 boolean metered = !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED);
                 reportNetworkState(metered, isRoaming(network, capabilities));
+            }
+
+            @Override
+            public void onAvailable(Network network) {
+                // Switching the mobile data SIM changes the default network
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) mainHandler.post(AndroidUiPlugin.this::listenForRoaming);
             }
         };
         getContext().getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(networkStateCallback);
@@ -170,10 +180,18 @@ public class AndroidUiPlugin extends Plugin {
 
     /**
      * Android 8 updates the roaming state of a connected network without a network callback,
-     * so follow the service state of the mobile network there.
+     * so follow the service state of the mobile data SIM there.
      */
     @SuppressWarnings("deprecation")
     private void listenForRoaming() {
+        int subscriptionId = SubscriptionManager.getDefaultDataSubscriptionId();
+        if (roamingTelephonyManager != null) {
+            if (subscriptionId == roamingSubscriptionId) return;
+            roamingTelephonyManager.listen(roamingListener, PhoneStateListener.LISTEN_NONE);
+        }
+        roamingSubscriptionId = subscriptionId;
+        roamingTelephonyManager = getContext().getSystemService(TelephonyManager.class).createForSubscriptionId(subscriptionId);
+        // A listener belongs to the SIM of the telephony manager it first listens with
         roamingListener = new PhoneStateListener() {
             @Override
             public void onServiceStateChanged(ServiceState serviceState) {
@@ -184,7 +202,7 @@ public class AndroidUiPlugin extends Plugin {
                 reportNetworkState(!capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED), serviceState.getRoaming());
             }
         };
-        getContext().getSystemService(TelephonyManager.class).listen(roamingListener, PhoneStateListener.LISTEN_SERVICE_STATE);
+        roamingTelephonyManager.listen(roamingListener, PhoneStateListener.LISTEN_SERVICE_STATE);
     }
 
     @SuppressWarnings("deprecation")
@@ -745,9 +763,8 @@ public class AndroidUiPlugin extends Plugin {
         if (deviceRotationListener != null) deviceRotationListener.disable();
         if (pictureInPictureSurface != null) pictureInPictureSurface.clear();
         getContext().getSystemService(ConnectivityManager.class).unregisterNetworkCallback(networkStateCallback);
-        if (roamingListener != null) {
-            getContext().getSystemService(TelephonyManager.class).listen(roamingListener, PhoneStateListener.LISTEN_NONE);
-        }
+        mainHandler.removeCallbacksAndMessages(null);
+        if (roamingTelephonyManager != null) roamingTelephonyManager.listen(roamingListener, PhoneStateListener.LISTEN_NONE);
         getContext().getSystemService(InputManager.class).unregisterInputDeviceListener(gamepadListener);
         super.handleOnDestroy();
     }
