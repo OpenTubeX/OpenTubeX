@@ -445,6 +445,10 @@ export class TabManager {
     this._closeCount = 0
     /** @type {Map<string, number>} */
     this._deferredCloseOrder = new Map()
+    // Reopening a closing tab cancels its unloads that started before then
+    this._unloadRevision = 0
+    /** @type {Map<string, number>} */
+    this._unloadCancelledRevisions = new Map()
     // Keep restored background tabs from competing with the selected video
     // until it starts playing, is deliberately paused, or fails.
     this._deferredStartupTabIds = new Set()
@@ -1345,6 +1349,7 @@ export class TabManager {
     this.selectedTabIds = this.selectedTabIds.filter(selectedTabId => selectedTabId !== tabId)
     this._deferredCloseTabIds.delete(tabId)
     this._deferredUnloadTabIds.delete(tabId)
+    this._unloadCancelledRevisions.delete(tabId)
     this._deferredStartupTabIds.delete(tabId)
     this._resolveTabMountWaiters(tabId, Number.MAX_SAFE_INTEGER, false)
     if (this.contextMenuTabId === tabId) {
@@ -1547,8 +1552,9 @@ export class TabManager {
     if (closingTabId != null) {
       this._deferredCloseTabIds.delete(closingTabId)
       this._deferredCloseOrder.delete(closingTabId)
-      // Reopening also keeps a tab whose unload was deferred with its close
+      // Reopening also keeps a tab whose unload was deferred with its close, or is still starting
       this._deferredUnloadTabIds.delete(closingTabId)
+      this._unloadCancelledRevisions.set(closingTabId, this._unloadRevision++)
       this.activateTab(closingTabId)
       return this.tabs.get(closingTabId) ?? null
     }
@@ -2006,9 +2012,14 @@ export class TabManager {
         return true
       }
 
+      const unloadRevision = this._unloadRevision
       await this.previews.refresh(tab).catch(error => {
         console.error('Failed to refresh preview before unloading tab:', error)
       })
+      // Reopening the tab while its preview was captured cancels the unload
+      if ((this._unloadCancelledRevisions.get(tabId) ?? -1) >= unloadRevision) {
+        return false
+      }
 
       // A bulk unload may have already activated and presented the replacement
       // while the preview refresh was in flight. Only defer when this tab is

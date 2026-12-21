@@ -219,6 +219,15 @@ test('reopening while a close waits keeps close order, eligibility and deferred 
   assert.equal(manager.activeTabId, unloading.id)
   presentActive(manager)
   assert.notEqual(manager.tabs.get(unloading.id).loadState, 'unloaded')
+
+  // So does one whose unload was still capturing its preview
+  const unload = manager.unloadTab(unloading.id)
+  manager.closeTab(unloading.id)
+  assert.equal((await manager.restoreClosedTab()).id, unloading.id)
+  assert.equal(await unload, false)
+  assert.equal(manager.activeTabId, unloading.id)
+  presentActive(manager)
+  assert.notEqual(manager.tabs.get(unloading.id).loadState, 'unloaded')
 })
 
 test('slow foreground tab mounts cannot steal a newer selection', async t => {
