@@ -1756,7 +1756,7 @@ Settings:
     Saved Privacy Key Login Hint: "This device still has the privacy key for this account, so you can leave the privacy passphrase empty."
     Pairing Unavailable: "Pairing with another device needs a sync server with an https:// address that supports secure pairing."
     Saved Privacy Key Rejected: "This device's saved privacy key no longer unlocks the synced data. Enter your privacy passphrase."
-    Baseline Reset Failed: "Could not clear the previous account's sync data. Try signing in again."
+    Sign In Save Failed: "Could not save the sign-in on this device. Try signing in again."
     Move Sync Now to App Header: "Move sync button to app header"
     Unsupported Sync Data: 'Unsupported or invalid encrypted sync data'
     Incorrect Privacy Passphrase: 'Incorrect privacy passphrase or corrupted sync data'

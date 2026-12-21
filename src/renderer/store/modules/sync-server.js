@@ -21,7 +21,7 @@ import {
   SyncServerDataLossError,
   SYNC_SERVER_SESSION_EXPIRED_MESSAGE,
   SYNC_SERVER_RESTORED_DEVICE_MESSAGE,
-  SYNC_BASELINE_RESET_FAILED_MESSAGE,
+  SYNC_SIGN_IN_SAVE_FAILED_MESSAGE,
   SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE,
   SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE,
   localizeSyncErrorMessage,
@@ -2211,7 +2211,7 @@ const actions = {
 
     // Clear the previous account's baseline first, as when signing in.
     for (const [action, value] of [['updateSyncServerSnapshot', '{}'], ['updateSyncServerLastSyncAt', 0], ['updateSyncServerExpiredSession', '']]) {
-      if (await dispatch(action, value, { root: true }) === false) throw new Error(SYNC_BASELINE_RESET_FAILED_MESSAGE)
+      if (await dispatch(action, value, { root: true }) === false) throw new Error(SYNC_SIGN_IN_SAVE_FAILED_MESSAGE)
     }
     await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
     await dispatch('updateSyncServerUrl', normalizedUrl, { root: true })
@@ -2221,7 +2221,7 @@ const actions = {
     await dispatch('updateSyncServerPrivacyMode', 'enhanced', { root: true })
     await dispatch('updateSyncServerPrivacyKey', privacyKey, { root: true })
     await dispatch('updateSyncServerPrivacySalt', privacySalt, { root: true })
-    await dispatch('replaceSyncServerToken', token)
+    if (await dispatch('replaceSyncServerToken', token) === false) throw new Error(SYNC_SIGN_IN_SAVE_FAILED_MESSAGE)
 
     if (deviceSystemInfo) {
       const client = trackSyncClient(new SyncServerClient(normalizedUrl, token))
@@ -2378,7 +2378,7 @@ const actions = {
       // can still sign in to it again without the passphrase.
       if (!keepsBaseline) {
         for (const [action, value] of [['updateSyncServerSnapshot', '{}'], ['updateSyncServerLastSyncAt', 0], ['updateSyncServerExpiredSession', '']]) {
-          if (await updateWhileEnabled(action, value) === false) throw new Error(SYNC_BASELINE_RESET_FAILED_MESSAGE)
+          if (await updateWhileEnabled(action, value) === false) throw new Error(SYNC_SIGN_IN_SAVE_FAILED_MESSAGE)
         }
       }
       await updateWhileEnabled('updateSyncServerUrl', normalizedUrl)
@@ -2392,10 +2392,11 @@ const actions = {
       await updateWhileEnabled('updateSyncServerPrivacyKey', privacyKey)
       await updateWhileEnabled('updateSyncServerPrivacySalt', privacySalt)
       // Until the token is saved, the expired session can still be resumed.
-      if (await updateWhileEnabled('replaceSyncServerToken', token) !== false) {
-        resumableSession = rootState.settings.syncServerExpiredSession
-        await updateWhileEnabled('updateSyncServerExpiredSession', '')
+      if (await updateWhileEnabled('replaceSyncServerToken', token) === false) {
+        throw new Error(SYNC_SIGN_IN_SAVE_FAILED_MESSAGE)
       }
+      resumableSession = rootState.settings.syncServerExpiredSession
+      await updateWhileEnabled('updateSyncServerExpiredSession', '')
 
       await dispatch('startSyncServerAutoSync')
       return dispatch('syncWithSyncServer')

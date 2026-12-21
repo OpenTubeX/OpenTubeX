@@ -1863,7 +1863,7 @@ Settings:
     Saved Privacy Key Login Hint: "Denne enhed har stadig privatlivsnøglen til denne konto, så du kan lade privatlivsadgangssætningen være tom."
     Pairing Unavailable: "Parring med en anden enhed kræver en synkroniseringsserver med en https://-adresse, der understøtter sikker parring."
     Saved Privacy Key Rejected: "Denne enheds gemte privatlivsnøgle låser ikke længere de synkroniserede data op. Indtast din privatlivsadgangssætning."
-    Baseline Reset Failed: "Den forrige kontos synkroniseringsdata kunne ikke ryddes. Prøv at logge ind igen."
+    Sign In Save Failed: "Logindet kunne ikke gemmes på denne enhed. Prøv at logge ind igen."
     Move Sync Now to App Header: "Flyt synkroniseringsknappen til appens toplinje"
     Unsupported Sync Data: 'Ikke-understøttede eller ugyldige krypterede synkroniseringsdata'
     Incorrect Privacy Passphrase: 'Forkert adgangssætning til beskyttelse af personlige oplysninger eller beskadigede synkroniseringsdata'

@@ -1821,7 +1821,7 @@ Settings:
     Saved Privacy Key Login Hint: "Tällä laitteella on yhä tämän tilin yksityisyysavain, joten voit jättää yksityisyyden tunnuslauseen tyhjäksi."
     Pairing Unavailable: "Laiteparin muodostaminen toisen laitteen kanssa vaatii https://-osoitteisen synkronointipalvelimen, joka tukee suojattua parinmuodostusta."
     Saved Privacy Key Rejected: "Tämän laitteen tallennettu yksityisyysavain ei enää avaa synkronoituja tietoja. Anna yksityisyyden tunnuslauseesi."
-    Baseline Reset Failed: "Edellisen tilin synkronointitietoja ei voitu tyhjentää. Yritä kirjautua uudelleen."
+    Sign In Save Failed: "Kirjautumista ei voitu tallentaa tälle laitteelle. Yritä kirjautua uudelleen."
     Move Sync Now to App Header: "Siirrä synkronointipainike sovelluksen yläpalkkiin"
     Unsupported Sync Data: 'Ei-tuettuja tai virheellisiä salattuja synkronointitietoja'
     Incorrect Privacy Passphrase: 'Väärä tietosuojan tunnuslause tai vioittuneet synkronointitiedot'

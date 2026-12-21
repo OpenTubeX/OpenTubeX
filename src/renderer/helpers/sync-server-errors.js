@@ -60,8 +60,8 @@ export const SYNC_DATA_NEWER_VERSION_MESSAGE =
   'Sync data was saved by a newer OpenTubeX version. Update OpenTubeX to sync.'
 export const SYNC_DATA_UNSUPPORTED_MESSAGE = 'Unsupported or invalid encrypted sync data'
 export const SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE = 'Incorrect privacy passphrase or corrupted sync data'
-export const SYNC_BASELINE_RESET_FAILED_MESSAGE =
-  "Could not clear the previous account's sync data. Try signing in again."
+export const SYNC_SIGN_IN_SAVE_FAILED_MESSAGE =
+  'Could not save the sign-in on this device. Try signing in again.'
 export const SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE =
   "This device's saved privacy key no longer unlocks the synced data. Enter your privacy passphrase."
 export const SYNC_PRIVACY_PASSPHRASE_TOO_SHORT_MESSAGE = 'The privacy passphrase must be at least 12 characters'
@@ -87,7 +87,7 @@ const LOCALIZED_MESSAGES = new Map([
   [SYNC_DATA_UNSUPPORTED_MESSAGE, t => t('Settings.Sync Settings.Unsupported Sync Data')],
   [SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE, t => t('Settings.Sync Settings.Incorrect Privacy Passphrase')],
   [SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE, t => t('Settings.Sync Settings.Saved Privacy Key Rejected')],
-  [SYNC_BASELINE_RESET_FAILED_MESSAGE, t => t('Settings.Sync Settings.Baseline Reset Failed')],
+  [SYNC_SIGN_IN_SAVE_FAILED_MESSAGE, t => t('Settings.Sync Settings.Sign In Save Failed')],
   [SYNC_PRIVACY_PASSPHRASE_TOO_SHORT_MESSAGE, t => t('Settings.Sync Settings.Privacy Passphrase Too Short')],
   [SYNC_PRIVACY_PASSPHRASE_MATCHES_PASSWORD_MESSAGE, t => t('Settings.Sync Settings.Privacy Passphrase Matches Password')],
   [SYNC_RECOVERY_PHRASE_TYPO_MESSAGE, t => t('Settings.Sync Settings.Recovery Phrase Typo')],

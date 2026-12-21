@@ -1841,7 +1841,7 @@ Settings:
     Saved Privacy Key Login Hint: "Bu cihazda hələ də bu hesabın məxfilik açarı var, ona görə də məxfilik parol ifadəsini boş saxlaya bilərsiniz."
     Pairing Unavailable: "Başqa cihazla cütləşmək üçün təhlükəsiz cütləşməni dəstəkləyən, https:// ünvanlı sinxronizasiya serveri lazımdır."
     Saved Privacy Key Rejected: "Bu cihazda saxlanmış məxfilik açarı artıq sinxronlaşdırılmış məlumatları açmır. Məxfilik parol ifadənizi daxil edin."
-    Baseline Reset Failed: "Əvvəlki hesabın sinxronizasiya məlumatlarını silmək mümkün olmadı. Yenidən daxil olmağa çalışın."
+    Sign In Save Failed: "Giriş bu cihazda saxlanıla bilmədi. Yenidən daxil olmağa çalışın."
     Move Sync Now to App Header: "Sinxronizasiya düyməsini tətbiqin başlığına köçür"
     Unsupported Sync Data: 'Dəstəklənməyən və ya etibarsız şifrələnmiş sinxronizasiya məlumatları'
     Incorrect Privacy Passphrase: 'Yanlış məxfilik parol ifadəsi və ya zədələnmiş sinxronizasiya məlumatları'

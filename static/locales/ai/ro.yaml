@@ -1819,7 +1819,7 @@ Settings:
     Saved Privacy Key Login Hint: "Acest dispozitiv are încă cheia de confidențialitate pentru acest cont, așa că poți lăsa necompletată fraza de acces pentru confidențialitate."
     Pairing Unavailable: "Asocierea cu alt dispozitiv necesită un server de sincronizare cu o adresă https:// care acceptă asocierea securizată."
     Saved Privacy Key Rejected: "Cheia de confidențialitate salvată pe acest dispozitiv nu mai deblochează datele sincronizate. Introdu fraza de acces pentru confidențialitate."
-    Baseline Reset Failed: "Datele de sincronizare ale contului anterior nu au putut fi șterse. Încearcă să te conectezi din nou."
+    Sign In Save Failed: "Conectarea nu a putut fi salvată pe acest dispozitiv. Încearcă să te conectezi din nou."
     Move Sync Now to App Header: "Mută butonul de sincronizare în antetul aplicației"
     Unsupported Sync Data: 'Date de sincronizare criptate neacceptate sau nevalide'
     Incorrect Privacy Passphrase: 'Frază secretă pentru confidențialitate incorectă sau date de sincronizare deteriorate'

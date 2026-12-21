@@ -1152,7 +1152,7 @@ test('signing in to another account stops when the previous baseline cannot be c
   f.context.dispatch = async (action, value) => action === 'updateSyncServerSnapshot' ? false : dispatch(action, value)
   await assert.rejects(f.actions.authenticateSyncServer(f.context, {
     ...credentials, username: 'bob', privacyPassphrase: 'bob-privacy-passphrase',
-  }), { message: errors.SYNC_BASELINE_RESET_FAILED_MESSAGE })
+  }), { message: errors.SYNC_SIGN_IN_SAVE_FAILED_MESSAGE })
   assert.equal(f.settings.syncServerUsername, 'alice')
   assert.equal(f.settings.syncServerToken, '')
   // The expired account can still be signed in to again without the passphrase.

@@ -1819,7 +1819,7 @@ Settings:
     Saved Privacy Key Login Hint: "Bu cihazda bu hesabın gizlilik anahtarı hâlâ var, bu yüzden gizlilik parolası ifadesini boş bırakabilirsiniz."
     Pairing Unavailable: "Başka bir cihazla eşleştirmek için güvenli eşleştirmeyi destekleyen, https:// adresli bir eşitleme sunucusu gerekir."
     Saved Privacy Key Rejected: "Bu cihazda kayıtlı gizlilik anahtarı artık eşitlenen verilerin kilidini açmıyor. Gizlilik parolası ifadenizi girin."
-    Baseline Reset Failed: "Önceki hesabın eşitleme verileri temizlenemedi. Yeniden oturum açmayı deneyin."
+    Sign In Save Failed: "Oturum açma bu cihaza kaydedilemedi. Yeniden oturum açmayı deneyin."
     Move Sync Now to App Header: "Eşitleme Düğmesini Uygulama Başlığına Taşı"
     Unsupported Sync Data: 'Desteklenmeyen veya geçersiz şifreli eşitleme verileri'
     Incorrect Privacy Passphrase: 'Yanlış gizlilik parolası veya bozuk eşitleme verileri'

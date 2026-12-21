@@ -1823,7 +1823,7 @@ Settings:
     Saved Privacy Key Login Hint: "Þetta tæki er enn með persónuverndarlykil þessa aðgangs, svo þú getur skilið persónuverndarlykilorðasetninguna eftir tóma."
     Pairing Unavailable: "Pörun við annað tæki krefst samstillingarþjóns með https://-vistfangi sem styður örugga pörun."
     Saved Privacy Key Rejected: "Vistaði persónuverndarlykillinn á þessu tæki opnar ekki lengur samstilltu gögnin. Sláðu inn persónuverndarlykilorðasetninguna þína."
-    Baseline Reset Failed: "Ekki tókst að hreinsa samstillingargögn fyrri aðgangs. Reyndu að skrá þig inn aftur."
+    Sign In Save Failed: "Ekki tókst að vista innskráninguna á þessu tæki. Reyndu að skrá þig inn aftur."
     Move Sync Now to App Header: "Færa samstillingarhnapp í haus forrits"
     Unsupported Sync Data: 'Óstudd eða ógild dulkóðuð samstillingargögn'
     Incorrect Privacy Passphrase: 'Röng persónuverndarleyndasetning eða skemmd samstillingargögn'

@@ -2705,7 +2705,7 @@ Settings:
     Unsupported Sync Data: Nicht unterstützte oder ungültige verschlüsselte Synchronisierungsdaten
     Incorrect Privacy Passphrase: Falsche Datenschutz-Passphrase oder beschädigte Synchronisierungsdaten
     Saved Privacy Key Rejected: Der gespeicherte Datenschutzschlüssel dieses Geräts entsperrt die synchronisierten Daten nicht mehr. Gib deine Datenschutz-Passphrase ein.
-    Baseline Reset Failed: Die Synchronisierungsdaten des vorherigen Kontos konnten nicht gelöscht werden. Versuche erneut, dich anzumelden.
+    Sign In Save Failed: Die Anmeldung konnte auf diesem Gerät nicht gespeichert werden. Versuche erneut, dich anzumelden.
     Session Expired: Die Sitzung beim Synchronisierungsserver ist abgelaufen. Melde dich erneut an, um weiter zu synchronisieren.
     Privacy Passphrase Too Short: Die Datenschutz-Passphrase muss mindestens 12 Zeichen lang sein
     Privacy Passphrase Matches Password: Die Datenschutz-Passphrase muss sich vom Kontopasswort unterscheiden

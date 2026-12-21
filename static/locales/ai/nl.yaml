@@ -1847,7 +1847,7 @@ Settings:
     Saved Privacy Key Login Hint: "Dit apparaat heeft nog de privacysleutel voor dit account, dus je kunt de privacywachtwoordzin leeg laten."
     Pairing Unavailable: "Koppelen met een ander apparaat vereist een synchronisatieserver met een https://-adres die beveiligd koppelen ondersteunt."
     Saved Privacy Key Rejected: "De opgeslagen privacysleutel van dit apparaat ontgrendelt de gesynchroniseerde gegevens niet meer. Voer je privacywachtwoordzin in."
-    Baseline Reset Failed: "De synchronisatiegegevens van het vorige account konden niet worden gewist. Probeer opnieuw in te loggen."
+    Sign In Save Failed: "De aanmelding kon niet op dit apparaat worden opgeslagen. Probeer opnieuw in te loggen."
     Move Sync Now to App Header: "Synchronisatieknop naar appkop verplaatsen"
     Unsupported Sync Data: 'Niet-ondersteunde of ongeldige versleutelde synchronisatiegegevens'
     Incorrect Privacy Passphrase: 'Onjuiste privacywachtzin of beschadigde synchronisatiegegevens'
