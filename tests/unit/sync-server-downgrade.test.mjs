@@ -3261,6 +3261,17 @@ for (const replacedElsewhere of [false, true]) {
   })
 }
 
+test('a disconnect that could not clear the privacy key is reported as unfinished', async () => {
+  const f = fixture()
+  const dispatch = f.context.dispatch
+  f.context.dispatch = (action, value, options) => action === 'updateSyncServerPrivacyKey'
+    ? false
+    : dispatch(action, value, options)
+  await assert.rejects(f.actions.disconnectSyncServer(f.context), /Could not sign out of sync/)
+  assert.equal(f.settings.syncServerToken, '')
+  assert.equal(f.settings.syncServerUsername, '')
+})
+
 test('starting finishes a disconnect that stopped after signing out', async () => {
   const f = fixture({ syncServerToken: '', syncServerUsername: '', syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-left'] }) })
   const dispatch = f.context.dispatch

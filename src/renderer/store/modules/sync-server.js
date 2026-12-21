@@ -2907,8 +2907,9 @@ const actions = {
         // Each is checked, so a failed one reports the disconnect as unfinished,
         // and the next start finishes it, see `initializeSyncServer`.
         for (const [action, value] of [
-          ['updateSyncServerExpiredSession', ''],
+          // Next, as an expired session keeps the username
           ['updateSyncServerUsername', ''],
+          ['updateSyncServerExpiredSession', ''],
           ['updateSyncServerResumeAutoSync', false],
           ['updateSyncServerSnapshot', '{}'],
           ['updateSyncServerLastSyncAt', 0],
