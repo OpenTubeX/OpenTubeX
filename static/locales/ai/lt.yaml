@@ -2143,6 +2143,7 @@ Settings:
     Confirm New Password: "Patvirtinti naują slaptažodį"
     Save New Password: "Išsaugoti naują slaptažodį"
     Account Management Failed: "Nepavyko įkelti sinchronizavimo paskyros duomenų."
+    Account Changed Elsewhere: "Sinchronizavimo paskyra pasikeitė kitame lange. Patikrinkite ją ir bandykite dar kartą."
     All Password Fields Required: "Užpildykite visus slaptažodžio laukus."
     New Password Too Short: "Naujas slaptažodis turi būti bent 8 simbolių."
     New Passwords Do Not Match: "Nauji slaptažodžiai nesutampa."

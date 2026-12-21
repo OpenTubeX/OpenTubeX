@@ -128,6 +128,18 @@ export class SyncServerCancelledError extends Error {
 
 export class SyncServerTabRevocationPendingError extends Error {}
 
+/**
+ * Whether the server may have saved an upload that failed with `error`: the
+ * request was cancelled or its response was lost, or a proxy or the server
+ * failed while handling it.
+ * @param {unknown} error
+ */
+export function isUnknownWriteOutcome(error) {
+  if (error instanceof SyncServerCancelledError) return true
+  const status = /** @type {{ status?: unknown }} */ (error)?.status
+  return typeof status !== 'number' || status >= 500
+}
+
 export class SyncServerDataLossError extends Error {
   /**
    * @param {object} details
@@ -212,6 +224,22 @@ export function expiredSyncSession(settings) {
   } catch {
     return null
   }
+}
+
+/** The settings that tell an unfinished disconnect, see `isUnfinishedSyncDisconnect` */
+export const UNFINISHED_DISCONNECT_SETTINGS = /** @type {const} */ ([
+  'syncServerToken', 'syncServerUsername', 'syncServerPrivacyMode', 'syncServerPrivacyKey', 'syncServerPrivacySalt',
+])
+
+/**
+ * Whether a disconnect stopped halfway, such as when the app quit. It clears
+ * the token, then the username, then the rest, and an expired session keeps
+ * the username, so privacy settings left without either mean it did not finish.
+ * @param {{ syncServerToken?: string, syncServerUsername?: string, syncServerPrivacyMode?: string, syncServerPrivacyKey?: string, syncServerPrivacySalt?: string }} settings
+ */
+export function isUnfinishedSyncDisconnect({ syncServerToken, syncServerUsername, syncServerPrivacyMode = 'unknown', syncServerPrivacyKey, syncServerPrivacySalt }) {
+  return !syncServerToken && !syncServerUsername &&
+    (syncServerPrivacyMode !== 'unknown' || Boolean(syncServerPrivacyKey) || Boolean(syncServerPrivacySalt))
 }
 
 /**

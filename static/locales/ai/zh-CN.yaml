@@ -1889,6 +1889,7 @@ Settings:
     Confirm New Password: "确认新密码"
     Save New Password: "保存新密码"
     Account Management Failed: "无法加载同步账户详细信息。"
+    Account Changed Elsewhere: "同步账号已在另一个窗口中更改。请检查后重试。"
     All Password Fields Required: "请填写所有密码字段。"
     New Password Too Short: "新密码必须至少包含 8 个字符。"
     New Passwords Do Not Match: "两次输入的新密码不一致。"

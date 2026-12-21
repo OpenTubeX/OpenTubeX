@@ -547,6 +547,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     syncServerLastSyncAt: 0,
     // The account whose session the server ended, as JSON [url, username]
     syncServerExpiredSession: '',
+    // The password changes that led to the saved token, as JSON [[digest of a replaced token, digest of its replacement], ...]
+    syncServerTokenRotation: '',
     syncServerSnapshot: '{}',
     syncServerActivityClearedThrough: {},
     subscriptionSeenVideos: '[]',

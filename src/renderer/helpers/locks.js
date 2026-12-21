@@ -13,14 +13,17 @@ const localLocks = new Map()
  * @template T
  * @param {string} name
  * @param {() => T | PromiseLike<T>} callback
- * @param {{ ifAvailable?: boolean }} [options] `ifAvailable` resolves with
- *   null instead of running `callback` while other work holds or waits for the lock
+ * @param {{ ifAvailable?: boolean, mode?: LockMode }} [options] `ifAvailable` resolves with
+ *   null instead of running `callback` while other work holds or waits for the lock.
+ *   Work in `shared` mode may hold the lock at the same time. Without Web Locks,
+ *   it waits for its turn like exclusive work.
  * @returns {Promise<T | null>}
  */
-export function withLock(name, callback, { ifAvailable = false } = {}) {
+export function withLock(name, callback, { ifAvailable = false, mode = 'exclusive' } = {}) {
   if (typeof navigator !== 'undefined' && navigator.locks) {
-    return ifAvailable
-      ? navigator.locks.request(name, { ifAvailable }, lock => lock ? callback() : null)
+    if (ifAvailable) return navigator.locks.request(name, { ifAvailable, mode }, lock => lock ? callback() : null)
+    return mode === 'shared'
+      ? navigator.locks.request(name, { mode }, () => callback())
       : navigator.locks.request(name, () => callback())
   }
   const lock = localLocks.get(name) ?? { tail: Promise.resolve(), pending: 0 }

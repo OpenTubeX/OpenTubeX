@@ -1895,6 +1895,7 @@ Settings:
     Confirm New Password: "Xác nhận mật khẩu mới"
     Save New Password: "Lưu mật khẩu mới"
     Account Management Failed: "Không thể tải thông tin tài khoản đồng bộ."
+    Account Changed Elsewhere: "Tài khoản đồng bộ đã thay đổi ở một cửa sổ khác. Hãy kiểm tra rồi thử lại."
     All Password Fields Required: "Hãy điền tất cả các trường mật khẩu."
     New Password Too Short: "Mật khẩu mới phải có ít nhất 8 ký tự."
     New Passwords Do Not Match: "Mật khẩu mới không khớp."

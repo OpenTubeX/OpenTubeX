@@ -62,6 +62,8 @@ export function syncWithSyncServer(page, options = {}) {
       ...options
     }
     for (const [setting, value] of Object.entries(settings)) store.commit(`set${setting}`, value)
+    // Syncs save their baselines only for the token in the datastore, as a sign-in leaves it.
+    await store.dispatch('updateSyncServerToken', settings.SyncServerToken)
     await store.dispatch('syncWithSyncServer')
     return [store.state.syncServer.syncServerStatus, store.state.syncServer.syncServerError]
   }, { key: SYNC_KEY, salt: SYNC_SALT, options })

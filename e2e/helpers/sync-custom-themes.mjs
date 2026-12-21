@@ -85,6 +85,8 @@ export async function verifyCustomThemeSync(page, { phone = false } = {}) {
         SyncServerSettingUpdatedAt: { customThemes: 20 },
       }
       for (const [name, value] of Object.entries(settings)) store.commit(`set${name}`, value)
+      // Sync saves baselines only for the token in the datastore, as a sign-in leaves it.
+      await store.dispatch('updateSyncServerToken', settings.SyncServerToken)
       // Electron loads themes sorted by name; mobile keeps the received order.
       const local = window.ftElectron
         ? await window.ftElectron.replaceCustomThemes(themes)
@@ -127,6 +129,7 @@ export async function verifyCustomThemeSync(page, { phone = false } = {}) {
       Object.assign(store.state.settings, saved.settings)
       Object.assign(store.state.syncServer, saved.sync)
       await store.dispatch('updateSyncServerSnapshot', saved.settings.syncServerSnapshot)
+      await store.dispatch('updateSyncServerToken', saved.settings.syncServerToken)
       await store.dispatch('updateSyncServerSettingUpdatedAt', saved.settings.syncServerSettingUpdatedAt)
       if (window.__themeSyncNativePromise) {
         window.Capacitor.nativePromise = window.__themeSyncNativePromise

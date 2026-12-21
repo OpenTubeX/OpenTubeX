@@ -26,7 +26,7 @@ function playlistBaseline(previous = {}) {
     encrypted: false,
     isSameAccount: () => true,
     parseSnapshot: JSON.parse,
-    trackBaselineWrite: write => write(),
+    writeBaselines: write => write(),
     dispatch: async (action, value) => { assert.equal(action, 'updateSyncServerSnapshot'); settings.syncServerSnapshot = value },
   })
   return { persistPlaylistSyncBaseline, readBaseline: () => JSON.parse(settings.syncServerSnapshot).playlists }
@@ -510,7 +510,7 @@ test('an unchanged playlist baseline does not rewrite the saved sync snapshot', 
     encrypted: false,
     isSameAccount: () => true,
     parseSnapshot: JSON.parse,
-    trackBaselineWrite: write => write(),
+    writeBaselines: write => write(),
     dispatch: async () => { writes++ },
   })
   // Every completed playlist reports its baseline. Rewriting an identical

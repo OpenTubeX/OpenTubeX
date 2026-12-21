@@ -1382,6 +1382,7 @@ Settings:
     Confirm New Password: "Potwierdź nowe hasło"
     Save New Password: "Zapisz nowe hasło"
     Account Management Failed: "Nie udało się wczytać szczegółów konta synchronizacji."
+    Account Changed Elsewhere: "Konto synchronizacji zmieniło się w innym oknie. Sprawdź je i spróbuj ponownie."
     All Password Fields Required: "Wypełnij wszystkie pola hasła."
     New Password Too Short: "Nowe hasło musi mieć co najmniej 8 znaków."
     New Passwords Do Not Match: "Nowe hasła nie są zgodne."

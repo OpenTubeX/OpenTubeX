@@ -17,13 +17,26 @@ export function numberSyncMessage(message) {
   return { ...message, revision: ++latestRevision }
 }
 
+/** The revision of each setting's latest `SYNC_SETTINGS` message */
+const settingRevisions = new Map()
+
 /**
  * Builds the `SYNC_SETTINGS` message for a saved setting.
  * @param {string} _id
  * @param {unknown} value
  */
 export function settingSyncMessage(_id, value) {
-  return numberSyncMessage({ event: SyncEvents.GENERAL.UPSERT, data: { _id, value } })
+  const message = numberSyncMessage({ event: SyncEvents.GENERAL.UPSERT, data: { _id, value } })
+  settingRevisions.set(_id, message.revision)
+  return message
+}
+
+/**
+ * The revision of a setting's latest save, or 0 if none was saved since the app started.
+ * @param {string} _id
+ */
+export function settingRevision(_id) {
+  return settingRevisions.get(_id) ?? 0
 }
 
 /**

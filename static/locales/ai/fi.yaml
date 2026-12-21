@@ -1890,6 +1890,7 @@ Settings:
     Confirm New Password: "Vahvista uusi salasana"
     Save New Password: "Tallenna uusi salasana"
     Account Management Failed: "Synkronointitilin tietoja ei voitu ladata."
+    Account Changed Elsewhere: "Synkronointitili muuttui toisessa ikkunassa. Tarkista se ja yritä uudelleen."
     All Password Fields Required: "Täytä kaikki salasanakentät."
     New Password Too Short: "Uudessa salasanassa on oltava vähintään 8 merkkiä."
     New Passwords Do Not Match: "Uudet salasanat eivät täsmää."

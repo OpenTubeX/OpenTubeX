@@ -1825,6 +1825,7 @@ Settings:
     Confirm New Password: "Confirm new password"
     Save New Password: "Save new password"
     Account Management Failed: "Sync account details could not be loaded."
+    Account Changed Elsewhere: "The sync account changed in another window. Check it and try again."
     All Password Fields Required: "Complete all password fields."
     New Password Too Short: "The new password must be at least 8 characters."
     New Passwords Do Not Match: "The new passwords do not match."

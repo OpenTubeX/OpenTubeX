@@ -1916,6 +1916,7 @@ Settings:
     Confirm New Password: "אישור הסיסמה החדשה"
     Save New Password: "שמירת הסיסמה החדשה"
     Account Management Failed: "לא ניתן לטעון את פרטי חשבון הסנכרון."
+    Account Changed Elsewhere: "חשבון הסנכרון השתנה בחלון אחר. יש לבדוק אותו ולנסות שוב."
     All Password Fields Required: "יש למלא את כל שדות הסיסמה."
     New Password Too Short: "הסיסמה החדשה חייבת להכיל לפחות 8 תווים."
     New Passwords Do Not Match: "הסיסמאות החדשות אינן תואמות."

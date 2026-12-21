@@ -2058,6 +2058,7 @@ Settings:
     Confirm New Password: Konfirmi novan pasvorton
     Save New Password: Konservi novan pasvorton
     Account Management Failed: Detaloj de la sinkroniga konto ne povis esti ŝargitaj.
+    Account Changed Elsewhere: "La sinkroniga konto ŝanĝiĝis en alia fenestro. Kontrolu ĝin kaj provu denove."
     All Password Fields Required: Plenigu ĉiujn pasvortajn kampojn.
     New Password Too Short: La nova pasvorto devas havi almenaŭ 8 signojn.
     New Passwords Do Not Match: La novaj pasvortoj ne kongruas.

@@ -15,7 +15,7 @@ const deleteSource = storeSource.slice(deleteStart, storeSource.indexOf('  async
 
 const tabSet = id => ({ sessionId: id, tabs: [{ id: `${id}-tab`, url: '/subscriptions' }] })
 
-async function fixture({ current = false, alreadyRevoked = false, releasedUploadDuringRevoke = false, postCleanupFailsOnce = false, otherLoginAfterRevoke = false, conflict = false, cleanupFails = false, cleanupFailsOnce = false, otherLogin = false, otherLoginExpires = false, otherLoginDuringCleanup = false, otherLoginAfterConflict = false, cleanupAccountResponse, accountResponse, revokeFailsOnce = false, revokeResponseLost = false } = {}) {
+async function fixture({ current = false, alreadyRevoked = false, releasedUploadDuringRevoke = false, postCleanupFailsOnce = false, otherLoginAfterRevoke = false, conflict = false, cleanupFails = false, cleanupFailsOnce = false, otherLogin = false, otherLoginExpires = false, otherLoginDuringCleanup = false, otherLoginAfterConflict = false, cleanupAccountResponse, accountResponse, revokeFailsOnce = false, revokeResponseLost = false, snapshotSavedElsewhere = null, accountReplaced = false, accountSwitchesDuringCatchUp = false, passwordChangesDuringCatchUp = false } = {}) {
   const key = Buffer.alloc(32, 1).toString('base64')
   const salt = Buffer.alloc(16, 2).toString('base64')
   let remote = normalizeSyncSessionsDocument({
@@ -53,9 +53,19 @@ async function fixture({ current = false, alreadyRevoked = false, releasedUpload
       else assert.fail(`Unexpected action: ${name}`)
     }
   }
+  const CancelledError = class extends Error {}
   const actions = vm.runInNewContext(`({${deleteSource}})`, {
     readSavedSettingEditTimes: async () => ({}),
     whenSyncServerSnapshotLoaded: async () => {},
+    // Another window's last sync reaches this one only through the catch-up.
+    catchUpSyncServerSnapshot: async () => {
+      if (snapshotSavedElsewhere !== null) settings.syncServerSnapshot = snapshotSavedElsewhere
+      // Another window's sign-in to another account arrives meanwhile.
+      if (accountSwitchesDuringCatchUp) settings.syncServerToken = 'other-account-token'
+      // A password change in another window keeps the account.
+      if (passwordChangesDuringCatchUp) settings.syncServerToken = 'new-password-token'
+    },
+    isTokenRotation: async (from, to) => passwordChangesDuringCatchUp && from === 'token' && to === 'new-password-token',
     whenSyncServerUnheld: async () => {},
     SyncServerClient: class {
       async getAccountSessions() {
@@ -84,6 +94,13 @@ async function fixture({ current = false, alreadyRevoked = false, releasedUpload
     releaseSyncClient() {},
     assertSyncEnabled() {},
     withSyncLock: callback => callback(),
+    // Another window may have replaced the account by then, which the saved-token check refuses.
+    trackBaselineWrite: (_token, write) => accountReplaced ? Promise.reject(new CancelledError()) : write(),
+    adoptConfirmedChange: async (_token, write) => {
+      if (accountReplaced) return false
+      await write()
+      return true
+    },
     ENCRYPTED_SYNC_RETRIES: 3,
     decryptSyncDocument,
     encryptSyncDocument,
@@ -95,7 +112,7 @@ async function fixture({ current = false, alreadyRevoked = false, releasedUpload
     i18n: { global: { t: key => key } },
     parseSnapshot: JSON.parse,
     getSavedOtherDeviceSessions: snapshot => getOtherDeviceSessions(snapshot.sessionsV2, settings.syncServerDeviceId),
-    SyncServerCancelledError: class extends Error {},
+    SyncServerCancelledError: CancelledError,
     isSessionExpiredError: () => false,
   })
   const prompt = { value: { id: 'login-id', device_id: 'old-phone', current } }
@@ -154,19 +171,21 @@ async function fixture({ current = false, alreadyRevoked = false, releasedUpload
       },
       cancel() {},
     }),
-    store: { dispatch: context.dispatch },
+    store: { dispatch: context.dispatch, getters: { getSyncServerUrl: 'https://sync.example', getSyncServerUsername: 'user' } },
     showToast() {},
     t: key => key,
     emit: event => emitted.push(event),
     loadSessions: async () => { reloads++ },
     handleRequestError: async (error, token, target) => { target.value = error.message },
+    isSessionExpiredError: error => error?.status === 401,
   })
   vm.runInContext(revokeSource, componentContext)
   componentContext.openRevokePrompt(prompt.value)
   return {
     revoke: () => componentContext.revokeSession(),
     disappear: () => { revoked = true },
-    state: () => ({ remote, visible, revoked, puts, prompt: prompt.value, error: promptError.value, emitted, tabsWarning: revokeDeletesTabs.value, revokeAttempts, reloads }),
+    deleteSessions: request => actions.deleteSyncServerSessions(context, request),
+    state: () => ({ remote, visible, revoked, puts, prompt: prompt.value, error: promptError.value, emitted, tabsWarning: revokeDeletesTabs.value, revokeAttempts, reloads, snapshot: JSON.parse(settings.syncServerSnapshot) }),
   }
 }
 
@@ -182,6 +201,48 @@ test('finishes cleanup after a lost revocation response without repeating the DE
   assert.equal(app.state().puts, 2)
   assert.equal(app.state().revokeAttempts, 1)
   assert.equal(app.state().reloads, 1)
+})
+
+test('removing a login revokes it once the server removed its tabs, also when another window replaced the account', async () => {
+  const app = await fixture({ accountReplaced: true })
+  await app.revoke()
+  assert.equal(app.state().prompt, null)
+  assert.equal(app.state().revokeAttempts, 1)
+  assert.equal(app.state().remote.devices['old-phone'], undefined)
+})
+
+for (const whenSwitched of ['before', 'during the snapshot catch-up of']) {
+  test(`tab cleanup for one account leaves another account alone that another window switched to ${whenSwitched} it`, async () => {
+    const app = await fixture({ accountSwitchesDuringCatchUp: whenSwitched !== 'before' })
+    const expectedToken = whenSwitched === 'before' ? 'earlier-account-token' : 'token'
+    await assert.rejects(app.deleteSessions({ syncDeviceId: 'old-phone', accountSessionId: 'login-id', expectedToken }), /Account Changed Elsewhere/)
+    assert.equal(app.state().puts, 0)
+  })
+}
+
+test('tab cleanup goes on after another window changed the password', async () => {
+  const app = await fixture({ passwordChangesDuringCatchUp: true })
+  await app.deleteSessions({ syncDeviceId: 'old-phone', accountSessionId: 'login-id', expectedToken: 'token' })
+  assert.equal(app.state().puts, 1)
+})
+
+test('revoking this device disconnects it when a retry finds the session already ended', async () => {
+  const app = await fixture({ current: true, revokeResponseLost: true })
+  await app.revoke()
+  assert.deepEqual(app.state().emitted, [])
+  await app.revoke()
+  assert.deepEqual(app.state().emitted, ['current-revoked'])
+  assert.equal(app.state().prompt, null)
+})
+
+test('removing a login keeps the baselines another window saved meanwhile', async () => {
+  const savedElsewhere = { subscriptions: ['UC-kept'], pendingWrites: { history: { revision: 3, writes: [{ id: 'lost-upload-0001', baseline: {} }] } } }
+  const app = await fixture({ snapshotSavedElsewhere: JSON.stringify(savedElsewhere) })
+  await app.revoke()
+  assert.equal(app.state().prompt, null)
+  const { sessionsV2, ...rest } = app.state().snapshot
+  assert.deepEqual(rest, savedElsewhere)
+  assert.equal(sessionsV2.devices['old-phone'], undefined)
 })
 
 test('cleans up orphaned tabs without a DELETE when the refreshed login is already absent', async () => {

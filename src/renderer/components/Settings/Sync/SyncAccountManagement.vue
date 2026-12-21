@@ -338,8 +338,8 @@ function systemLabel(deviceInfo) {
 async function handleRequestError(requestError, requestToken, target = error) {
   if (isSessionExpiredError(requestError)) {
     if (requestToken !== store.getters.getSyncServerToken) return
-    await store.dispatch('expireSyncServerSession')
-    emit('current-revoked')
+    // Expiry keeps the account, so signing in again resumes it.
+    await store.dispatch('expireSyncServerSession', requestToken)
     return
   }
   target.value = requestError?.message || t('Settings.Sync Settings.Account Management Failed')
@@ -496,6 +496,8 @@ async function revokeSession() {
   actionBusy.value = true
   promptError.value = ''
   const requestClient = client()
+  // The account whose session this revokes, see `disconnectSyncServer`
+  const account = { url: store.getters.getSyncServerUrl, username: store.getters.getSyncServerUsername }
   try {
     const response = await requestClient.getAccountSessions()
     if (!Array.isArray(response?.sessions)) throw new Error(t('Settings.Sync Settings.Account Management Failed'))
@@ -512,6 +514,7 @@ async function revokeSession() {
       const result = await store.dispatch('deleteSyncServerDeviceSessions', {
         syncDeviceId: session.device_id,
         accountSessionId: session.id,
+        expectedToken: requestClient.token,
       })
       if (!result) return
       if (result === true) revokeTabsDeleted.value = true
@@ -525,6 +528,7 @@ async function revokeSession() {
       const result = await store.dispatch('deleteSyncServerDeviceSessions', {
         syncDeviceId: session.device_id,
         accountSessionId: session.id,
+        expectedToken: requestClient.token,
       })
       if (!result) return
       if (result === true) revokeTabsDeleted.value = true
@@ -535,11 +539,18 @@ async function revokeSession() {
       icon: ['fas', 'trash'],
     })
     if (session.current) {
-      emit('current-revoked')
+      emit('current-revoked', { token: requestClient.token, account, revoked: true })
       return
     }
     await loadSessions()
   } catch (requestError) {
+    // The server already ended this device's session, such as by a revocation
+    // whose response was lost, so the device disconnects as asked.
+    if (session.current && isSessionExpiredError(requestError)) {
+      sessionToRevoke.value = null
+      emit('current-revoked', { token: requestClient.token, account, revoked: true })
+      return
+    }
     await handleRequestError(requestError, requestClient.token, promptError)
     if (revokeAccessRevoked.value && promptError.value) {
       promptError.value = `${t('Settings.Sync Settings.Session Revoked')}: ${promptError.value}`

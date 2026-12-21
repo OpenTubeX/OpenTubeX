@@ -1888,6 +1888,7 @@ Settings:
     Confirm New Password: "Bekreft nytt passord"
     Save New Password: "Lagre nytt passord"
     Account Management Failed: "Kunne ikke laste inn opplysninger om synkroniseringskontoen."
+    Account Changed Elsewhere: "Synkroniseringskontoen ble endret i et annet vindu. Kontroller den og prøv igjen."
     All Password Fields Required: "Fyll ut alle passordfeltene."
     New Password Too Short: "Det nye passordet må ha minst 8 tegn."
     New Passwords Do Not Match: "De nye passordene er ikke like."

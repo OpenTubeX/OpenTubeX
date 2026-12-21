@@ -10,6 +10,7 @@ import { isValidSeparateProfileId } from '../../datastores/profileDatastoreNames
 import i18n from '../i18n/index'
 import packageDetails from '../../../package.json'
 import { applySyncServerUserAgent } from '../../syncServerUserAgent'
+import { bytesToBase64Url } from './sync-server-protocol.js'
 import {
   CUSTOM_THEMES_SYNC_KEY,
   customThemeIdFromValue,
@@ -36,8 +37,11 @@ import {
   localizeSyncErrorMessage,
   expiredSyncSession,
   isExpiredSessionReauthentication,
+  isUnfinishedSyncDisconnect,
+  UNFINISHED_DISCONNECT_SETTINGS,
   isServerBusyError,
   isSessionExpiredError,
+  isUnknownWriteOutcome,
   serverBusyRetryAfterMs,
   syncServerResponseErrorMessage,
 } from './sync-server-errors'
@@ -132,8 +136,16 @@ export {
   localizeSyncErrorMessage,
   expiredSyncSession,
   isExpiredSessionReauthentication,
+  isUnfinishedSyncDisconnect,
+  UNFINISHED_DISCONNECT_SETTINGS,
   isServerBusyError,
   isSessionExpiredError,
+  isUnknownWriteOutcome,
+}
+
+/** A new name for an upload, see `putEncryptedSyncCollection` */
+export function createSyncWriteId() {
+  return bytesToBase64Url(crypto.getRandomValues(new Uint8Array(16)))
 }
 
 export function normalizeSyncServerUrl(value) {
@@ -456,14 +468,38 @@ export class SyncServerClient {
     return this.request('/v1/encrypted_sync/legacy', { timeoutMs: MAX_ENCRYPTED_SYNC_TIMEOUT_MS })
   }
 
-  putEncryptedSyncCollection(collection, revision, payload, activity) {
+  /**
+   * @param {string} collection
+   * @param {number} revision
+   * @param {string} payload
+   * @param {string} [activity]
+   * @param {string} [writeId] names the upload on servers with `write_receipts`, see `createSyncWriteId`
+   */
+  putEncryptedSyncCollection(collection, revision, payload, activity, writeId) {
     // Upload throughput and server commit latency cannot be inferred from size.
     // Allow the same bounded transfer window as encrypted downloads.
     return this.request(`/v1/encrypted_sync/${encodeURIComponent(collection)}`, {
       method: 'PUT',
-      body: { revision, payload, ...(activity ? { activity } : {}) },
+      body: { revision, payload, ...(activity ? { activity } : {}), ...(writeId ? { write_id: writeId } : {}) },
       timeoutMs: MAX_ENCRYPTED_SYNC_TIMEOUT_MS,
     })
+  }
+
+  /**
+   * The revision that the upload named `writeId` created, or null if the
+   * server did not save it or no longer remembers it.
+   * @param {string} collection
+   * @param {string} writeId
+   * @returns {Promise<number | null>}
+   */
+  async getEncryptedSyncWrite(collection, writeId) {
+    try {
+      const receipt = await this.request(`/v1/encrypted_sync/${encodeURIComponent(collection)}/writes/${encodeURIComponent(writeId)}`)
+      return Number.isSafeInteger(receipt?.revision) && receipt.revision > 0 ? receipt.revision : null
+    } catch (error) {
+      if (error.status === 404) return null
+      throw error
+    }
   }
 
   /** Deletes a separate profile's collection. Servers refuse other collections. */
@@ -475,10 +511,11 @@ export class SyncServerClient {
     }
   }
 
-  appendEncryptedSyncChange(collection, revision, payload, activity) {
+  /** Takes the arguments of `putEncryptedSyncCollection` */
+  appendEncryptedSyncChange(collection, revision, payload, activity, writeId) {
     return this.request(`/v1/encrypted_sync/${encodeURIComponent(collection)}/changes`, {
       method: 'POST',
-      body: { revision, payload, ...(activity ? { activity } : {}) },
+      body: { revision, payload, ...(activity ? { activity } : {}), ...(writeId ? { write_id: writeId } : {}) },
     })
   }
 

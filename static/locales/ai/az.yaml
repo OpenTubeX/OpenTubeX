@@ -1997,6 +1997,7 @@ Settings:
     Confirm New Password: Yeni parolu təsdiqlə
     Save New Password: Yeni parolu yadda saxla
     Account Management Failed: Sinxronizasiya hesabının təfərrüatlarını yükləmək mümkün olmadı.
+    Account Changed Elsewhere: "Sinxronizasiya hesabı başqa pəncərədə dəyişdi. Onu yoxlayın və yenidən cəhd edin."
     All Password Fields Required: Bütün parol sahələrini doldurun.
     New Password Too Short: Yeni parol ən azı 8 simvoldan ibarət olmalıdır.
     New Passwords Do Not Match: Yeni parollar uyğun gəlmir.

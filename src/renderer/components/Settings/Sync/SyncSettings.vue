@@ -302,7 +302,7 @@
             :label="t('Settings.Sync Settings.Disconnect')"
             :icon="['fas', 'right-from-bracket']"
             :disabled="busy || accountActionBusy"
-            @click="disconnect"
+            @click="disconnect()"
           />
           <FtButton
             v-if="accountSessionsSupported && passwordLogin"
@@ -1306,10 +1306,12 @@ function dismissDataLossWarning() {
   store.dispatch('dismissSyncServerDeletion')
 }
 
-async function disconnect() {
-  if (busy.value || accountActionBusy.value) return
+/** @param {{ token: string, account: { url: string, username: string } }} [ended] the session that ended, see `disconnectSyncServer` */
+async function disconnect(ended) {
+  // A session that ended disconnects also while a sync runs, which it cancels.
+  if (!ended && (busy.value || accountActionBusy.value)) return
   localError.value = ''
-  await store.dispatch('disconnectSyncServer')
+  await store.dispatch('disconnectSyncServer', ended)
 }
 
 function setAutoSync(enabled) {
@@ -1397,12 +1399,14 @@ async function deleteAccount() {
 async function deleteOidcAccount() {
   accountActionBusy.value = true
   let deleted = false
+  // The session the deletion uses
+  const token = syncServerToken.value
   try {
     await store.dispatch('deleteSyncServerOidcAccount')
     deleted = true
   } catch (error) {
     if (isSessionExpiredError(error)) {
-      await store.dispatch('expireSyncServerSession')
+      await store.dispatch('expireSyncServerSession', token)
     } else if (!(error instanceof SyncServerCancelledError)) {
       deleteAccountError.value = localizeSyncErrorMessage(error.message, t)
     }
@@ -1454,7 +1458,14 @@ async function changePassword() {
   try {
     const response = await client.changePassword(currentPassword.value, newPassword.value)
     if (!response || typeof response.jwt !== 'string' || !response.jwt) throw new Error()
-    await store.dispatch('replaceSyncServerToken', response.jwt)
+    if (!await store.dispatch('replaceSyncServerPasswordToken', {
+      serverUrl: client.serverUrl,
+      previousToken: client.token,
+      token: response.jwt,
+    })) {
+      passwordPromptError.value = t('Settings.Sync Settings.Account Changed Elsewhere')
+      return
+    }
     resetPasswordPrompt()
     showToast({
       message: t('Settings.Sync Settings.Password Changed'),
@@ -1463,7 +1474,7 @@ async function changePassword() {
     await accountManagement.value?.loadSessions(response.jwt)
   } catch (error) {
     if (isSessionExpiredError(error)) {
-      await store.dispatch('expireSyncServerSession')
+      await store.dispatch('expireSyncServerSession', client.token)
       return
     }
     passwordPromptError.value = localizeSyncErrorMessage(error?.message || t('Settings.Sync Settings.Account Management Failed'), t)

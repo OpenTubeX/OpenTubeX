@@ -1849,6 +1849,7 @@ Settings:
     Confirm New Password: "Подтвердите новый пароль"
     Save New Password: "Сохранить новый пароль"
     Account Management Failed: "Не удалось загрузить сведения об учётной записи синхронизации."
+    Account Changed Elsewhere: "Аккаунт синхронизации изменился в другом окне. Проверьте его и повторите попытку."
     All Password Fields Required: "Заполните все поля пароля."
     New Password Too Short: "Новый пароль должен содержать не менее 8 символов."
     New Passwords Do Not Match: "Новые пароли не совпадают."

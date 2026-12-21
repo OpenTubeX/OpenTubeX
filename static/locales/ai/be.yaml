@@ -1942,6 +1942,7 @@ Settings:
     Confirm New Password: "Пацвердзіць новы пароль"
     Save New Password: "Захаваць новы пароль"
     Account Management Failed: "Не ўдалося загрузіць звесткі ўліковага запісу сінхранізацыі."
+    Account Changed Elsewhere: "Уліковы запіс сінхранізацыі змяніўся ў іншым акне. Праверце яго і паўтарыце спробу."
     All Password Fields Required: "Запоўніце ўсе палі пароля."
     New Password Too Short: "Новы пароль павінен мець не менш за 8 сімвалаў."
     New Passwords Do Not Match: "Новыя паролі не супадаюць."

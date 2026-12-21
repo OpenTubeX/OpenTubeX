@@ -1912,6 +1912,7 @@ Settings:
     Confirm New Password: "Confirmar o novo contrasinal"
     Save New Password: "Gardar o novo contrasinal"
     Account Management Failed: "Non se puideron cargar os datos da conta de sincronización."
+    Account Changed Elsewhere: "A conta de sincronización cambiou noutra xanela. Compróbaa e téntao de novo."
     All Password Fields Required: "Completa todos os campos de contrasinal."
     New Password Too Short: "O novo contrasinal debe ter polo menos 8 caracteres."
     New Passwords Do Not Match: "Os novos contrasinais non coinciden."

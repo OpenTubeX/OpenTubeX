@@ -1112,6 +1112,18 @@ export default {
     return requestDatastore(IpcChannels.DB_SETTINGS, action, data, options)
   },
 
+  /**
+   * A setting's saved value if it is newer than the one this window has,
+   * whose broadcast may not have arrived yet.
+   * @param {string} id
+   * @returns {Promise<{ value: unknown } | null>}
+   */
+  findNewerSetting: async (id) => {
+    const saved = await requestDatastore(IpcChannels.DB_SETTINGS, 'findValueIfNewer', [id, settingRevisions.get(id) ?? 0])
+    // The broadcast of a newer save may have arrived meanwhile.
+    return saved !== null && recordSettingRevision(id, saved.revision) ? { value: saved.value } : null
+  },
+
   // Each takes the action, the data, and the `DatastoreRequestOptions`.
   dbHistory: datastoreRequests(IpcChannels.DB_HISTORY),
   dbWatchStats: datastoreRequests(IpcChannels.DB_WATCH_STATS),

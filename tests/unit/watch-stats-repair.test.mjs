@@ -11,7 +11,7 @@ const helpers = createWatchStatsHelpers()
 const storeSource = readFileSync(new URL('../../src/renderer/store/modules/sync-server.js', import.meta.url), 'utf8')
 const actionSource = storeSource.slice(storeSource.indexOf('  replaceSyncWatchStatsDevice('), storeSource.indexOf('  async completeSyncServerPairing('))
 
-async function fixture({ sourceChanged = false, localChanged = false, conflict = false, uploadFails = false, nested = false, rootChanged = false, resetChanged = false } = {}) {
+async function fixture({ sourceChanged = false, localChanged = false, conflict = false, uploadFails = false, nested = false, rootChanged = false, resetChanged = false, snapshotSavedElsewhere = null, accountReplaced = false } = {}) {
   const key = Buffer.alloc(32, 1).toString('base64')
   const salt = Buffer.alloc(16, 2).toString('base64')
   const settings = {
@@ -84,8 +84,19 @@ async function fixture({ sourceChanged = false, localChanged = false, conflict =
     assertSyncEnabled: () => {},
     SyncServerCancelledError: Error,
     withSyncLock: callback => callback(),
+    trackBaselineWrite: (_token, write) => write(),
+    // Another window may have replaced the account by then.
+    adoptConfirmedChange: async (_token, write) => {
+      if (accountReplaced) return false
+      await write()
+      return true
+    },
     readSavedSettingEditTimes: async () => ({}),
     whenSyncServerSnapshotLoaded: async () => {},
+    // Another window's last sync reaches this one only through the catch-up.
+    catchUpSyncServerSnapshot: async () => {
+      if (snapshotSavedElsewhere !== null) settings.syncServerSnapshot = snapshotSavedElsewhere
+    },
     whenSyncServerUnheld: async () => {},
     trackSyncClient: value => value,
     releaseSyncClient: () => {},
@@ -131,6 +142,25 @@ test('replacement saves encrypted histories and restores the repaired snapshot a
   })
   await assert.rejects(f.run('sum'), /Replacement changed/)
   assert.equal(f.puts(), 1)
+})
+
+test('replacement keeps the baselines another window saved meanwhile', async () => {
+  const savedElsewhere = { subscriptions: ['UC-kept'], pendingWrites: { history: { revision: 3, writes: [{ id: 'lost-upload-0001', baseline: {} }] } } }
+  const f = await fixture({ snapshotSavedElsewhere: JSON.stringify(savedElsewhere) })
+  await f.run('max')
+  const { watchStats, ...rest } = JSON.parse(f.settings.syncServerSnapshot)
+  assert.deepEqual(rest, savedElsewhere)
+  assert.deepEqual(watchStats, f.remote())
+})
+
+test('a replacement the server saved finishes when another window replaced the account meanwhile', async () => {
+  const f = await fixture({ accountReplaced: true })
+  const shown = f.visible()
+  // The view of the account it replaced is gone, so the caller leaves the new one alone.
+  assert.equal(await f.run('max'), 'saved')
+  assert.equal(f.remote().length, 1)
+  assert.equal(f.visible(), shown)
+  assert.equal(f.settings.syncServerSnapshot, '{}')
 })
 
 test('revision conflicts preserve concurrent changes to other devices', async () => {

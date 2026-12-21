@@ -1128,6 +1128,31 @@ test.describe('expired sync session', () => {
   })
 })
 
+test.describe('sync disconnect that stopped after signing out', () => {
+  // The app quit after saving the sign-out, before the privacy key and baselines were cleared.
+  test.use({
+    seed: {
+      settings: {
+        syncServerEnabled: true,
+        syncServerPrivacyKey: `${'A'.repeat(43)}=`,
+        syncServerPrivacyMode: 'enhanced',
+        syncServerPrivacySalt: `${'A'.repeat(22)}==`,
+        syncServerSnapshot: '{"subscriptions":["UC-left-behind"]}',
+        syncServerToken: '',
+        syncServerUrl: 'https://sync.example',
+        syncServerUsername: '',
+      }
+    }
+  })
+
+  test('finishes when the app starts', async ({ page }) => {
+    await expect.poll(() => page.evaluate(() => {
+      const { syncServerPrivacyKey, syncServerPrivacyMode, syncServerPrivacySalt, syncServerSnapshot } = window.$store.state.settings
+      return { syncServerPrivacyKey, syncServerPrivacyMode, syncServerPrivacySalt, syncServerSnapshot }
+    })).toEqual({ syncServerPrivacyKey: '', syncServerPrivacyMode: 'unknown', syncServerPrivacySalt: '', syncServerSnapshot: '{}' })
+  })
+})
+
 test.describe('manual sync', () => {
   test.use({
     seed: {

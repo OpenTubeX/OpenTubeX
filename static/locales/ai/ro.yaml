@@ -1889,6 +1889,7 @@ Settings:
     Confirm New Password: "Confirmați parola nouă"
     Save New Password: "Salvați parola nouă"
     Account Management Failed: "Detaliile contului de sincronizare nu au putut fi încărcate."
+    Account Changed Elsewhere: "Contul de sincronizare s-a schimbat în altă fereastră. Verificați-l și încercați din nou."
     All Password Fields Required: "Completați toate câmpurile pentru parolă."
     New Password Too Short: "Parola nouă trebuie să aibă cel puțin 8 caractere."
     New Passwords Do Not Match: "Parolele noi nu coincid."

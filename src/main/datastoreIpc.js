@@ -5,7 +5,7 @@ import * as baseHandlers from '../datastores/handlers/base'
 import * as datastoreApi from '../datastores/opentubex/api.js'
 import { dispatchDatastoreAction, SEEN_MARKS_SYNC_EVENT, serializeDatastoreError } from '../datastores/opentubex/protocol.js'
 import { handleTrusted, sendToOtherAppWindows } from './ipc'
-import { numberSyncMessage, readSynced, settingSyncMessage, writeSynced } from './datastoreSync'
+import { numberSyncMessage, readSynced, settingRevision, settingSyncMessage, writeSynced } from './datastoreSync'
 import { canRendererWriteSetting } from './settingWriteGuard'
 import { TabManager } from './tabs/TabManager'
 import { recordSubscriptionFeedTitles } from './videoMetadataCache'
@@ -194,6 +194,7 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
           syncSeenMarkChanges,
           canRendererWriteSetting,
           onSettingDeleted,
+          settingRevision,
         })
     }
   }, ({ action, data }) => action === DBActions.GENERAL.UPSERT ? onSettingUpserted(data) : undefined)
