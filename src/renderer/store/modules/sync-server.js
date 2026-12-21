@@ -2280,6 +2280,7 @@ const actions = {
       : null
 
     const client = trackSyncClient(new SyncServerClient(normalizedUrl))
+    let resumableSession = ''
     try {
       const updateWhileEnabled = async (action, value) => {
         assertSyncEnabled(rootState, client)
@@ -2315,7 +2316,9 @@ const actions = {
       }
       let privacyKey = ''
       let privacySalt = ''
-      let keepsBaseline = resumesExpiredSession
+      // Plaintext accounts have no key to show that the username still names
+      // the account the baseline describes.
+      let keepsBaseline = resumesExpiredSession && privacySupported
 
       if (privacySupported) {
         const manifest = await client.getEncryptedSyncManifest()
@@ -2390,6 +2393,7 @@ const actions = {
       await updateWhileEnabled('updateSyncServerPrivacySalt', privacySalt)
       // Until the token is saved, the expired session can still be resumed.
       if (await updateWhileEnabled('replaceSyncServerToken', token) !== false) {
+        resumableSession = rootState.settings.syncServerExpiredSession
         await updateWhileEnabled('updateSyncServerExpiredSession', '')
       }
 
@@ -2399,6 +2403,8 @@ const actions = {
       if (error instanceof SyncServerCancelledError &&
           rootState.settings.syncServerToken !== previousToken) {
         await dispatch('replaceSyncServerToken', previousToken)
+        // Signed out again, the expired session can still be resumed.
+        if (resumableSession) await dispatch('updateSyncServerExpiredSession', resumableSession, { root: true })
       }
       throw error
     } finally {

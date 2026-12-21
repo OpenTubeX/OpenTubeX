@@ -1120,6 +1120,14 @@ for (const replacementData of [true, false]) {
   })
 }
 
+test('logging in to an expired plaintext account starts with a fresh baseline', async () => {
+  // Without a key, nothing shows that the username still names the same account.
+  const f = fixture({ ...expiredSession, syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerPrivacySalt: '' })
+  await f.actions.authenticateSyncServer(f.context, credentials)
+  assert.equal(f.settings.syncServerToken, 'new-token')
+  assert.ok(f.dispatched.some(([action, value]) => action === 'updateSyncServerSnapshot' && value === '{}'))
+})
+
 test('an interrupted sign-in to another account leaves neither its baseline nor a resumable session', async () => {
   const f = fixture(expiredSession, { encrypted: true })
   const dispatch = f.context.dispatch
