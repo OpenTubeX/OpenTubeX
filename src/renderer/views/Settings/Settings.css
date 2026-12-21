@@ -35,7 +35,7 @@
      widths still follow the fixed-position containing viewport. */
   max-inline-size: 100%;
   min-block-size: 0;
-  max-block-size: calc(100dvb - var(--app-safe-area-inset-top, 0px) - var(--connection-status-space, 0px));
+  max-block-size: calc(100dvb - var(--app-safe-area-inset-top, 0px));
   border-width: 0;
   border-radius: 0;
 
@@ -337,10 +337,9 @@
 }
 
 /* The last rows and the scrollbars end above the navigation bar, and inside the
-   margin that a TV may crop. The connection banner already keeps that space
-   below the window. */
+   margin that a TV may crop. */
 .settingsWindow.maximized .settingsPage {
-  padding-block-end: max(0px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) - var(--connection-status-space, 0px));
+  padding-block-end: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0));
 }
 
 .settingsMenu,
