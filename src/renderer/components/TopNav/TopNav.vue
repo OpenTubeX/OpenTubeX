@@ -488,7 +488,7 @@ function measureHeader() {
         (parseFloat(childStyle.marginInlineEnd) || 0)
       total += itemSize
       count++
-      if (splitShortcuts && !child.matches('.downloadsButton, .settingsButton')) {
+      if (splitShortcuts && !child.matches('.manualSyncButton, .downloadsButton, .settingsButton')) {
         withoutShortcutsTotal += itemSize
         withoutShortcutsCount++
       }

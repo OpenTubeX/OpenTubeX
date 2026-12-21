@@ -37,13 +37,20 @@ export function useManualSync() {
 
   async function sync() {
     if (syncing.value) return
+    const previousError = store.getters.getSyncServerError
     try {
       const result = await store.dispatch('syncWithSyncServer')
       if (result !== null) {
         showToast({ message: t('Settings.Sync Settings.Sync completed'), icon: ['fas', 'arrows-rotate'] })
       }
     } catch {
-      // The app shows failed syncs, and the review of deletions they stopped at.
+      // The app shows failed syncs when their error changes, and the review of
+      // deletions they stopped at. A click that fails again with the same error,
+      // such as one failing before the sync starts, gets its toast here.
+      const error = store.getters.getSyncServerError
+      if (error !== '' && error === previousError && !store.getters.getSyncServerPendingDeletion) {
+        showToast({ message: t('Settings.Sync Settings.Sync failed', { error }), icon: ['fas', 'circle-exclamation'] })
+      }
     }
   }
 
