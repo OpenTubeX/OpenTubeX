@@ -718,8 +718,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   // mode the ones whose merge the server also holds
   const appliedCollections = new Set()
   const uploadedCollections = new Set()
-  // The names of uploads whose response was lost, by collection
-  /** @type {Map<string, string>} */
+  // Uploads whose response was lost, by collection, with the revision each was based on
+  /** @type {Map<string, { id: string, revision: number }>} */
   const unconfirmedUploads = new Map()
   // The separate profiles this sync uploaded, and those whose data it deleted
   let uploadedSeparateProfiles = []
@@ -949,9 +949,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       // The next sync asks whether the server saved it, and then takes its
       // baseline. Otherwise items other devices removed meanwhile would look
       // like unsent additions.
-      const writeId = unconfirmedUploads.get(collection)
+      const write = unconfirmedUploads.get(collection)
       const baseline = uploadedBaseline(collection)
-      if (writeId !== undefined && baseline !== undefined) pendingWrites[remoteName(collection)] = { id: writeId, baseline }
+      if (write !== undefined && baseline !== undefined) pendingWrites[remoteName(collection)] = { ...write, baseline }
     }
     if (Object.keys(pendingWrites).length > 0) updated.pendingWrites = pendingWrites
     else delete updated.pendingWrites
@@ -974,22 +974,35 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     for (const collection of collections) {
       const name = remoteName(collection)
       const write = pendingWrites[name]
-      // Asked again once the server keeps receipts
-      if (write === undefined || capabilities.write_receipts !== 1) continue
-      if (typeof write?.id !== 'string') {
-        delete pendingWrites[name]
-        continue
-      }
-      const savedRevision = await networkClient.getEncryptedSyncWrite(name, write.id)
-      // Saved after the download, which lacks its additions, so its baseline
-      // would make them look removed. The next sync downloads it.
-      if (savedRevision !== null && savedRevision > (downloaded[collection]?.revision ?? 0)) continue
+      if (write === undefined) continue
+      // The server can still save it while it holds the revision the upload
+      // was based on. Its baseline would make the additions look removed from
+      // this download, so a later sync decides.
+      if (Number.isSafeInteger(write?.revision) && (downloaded[collection]?.revision ?? 0) <= write.revision) continue
+      // Either way, the baseline this sync saves supersedes it.
       delete pendingWrites[name]
+      if (capabilities.write_receipts !== 1 || typeof write?.id !== 'string') continue
       // Not saved, or so long ago that the server no longer knows
-      if (savedRevision === null) continue
+      if (await networkClient.getEncryptedSyncWrite(name, write.id) === null) continue
       previous[collection] = write.baseline
       next[collection] = write.baseline
     }
+    if (Object.keys(pendingWrites).length > 0) next.pendingWrites = pendingWrites
+    else delete next.pendingWrites
+  }
+
+  /**
+   * Once the server moved past the revision a pending upload was based on,
+   * it can no longer save it, and this sync's merge holds whatever it did.
+   * @param {string} collection
+   * @param {number} revision
+   */
+  function supersedePendingWrite(collection, revision) {
+    const name = remoteName(collection)
+    const write = next.pendingWrites?.[name]
+    if (write === undefined || !(revision > write.revision)) return
+    const pendingWrites = { ...next.pendingWrites }
+    delete pendingWrites[name]
     if (Object.keys(pendingWrites).length > 0) next.pendingWrites = pendingWrites
     else delete next.pendingWrites
   }
@@ -1581,12 +1594,13 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
               collectionCache.put(name, saved.revision, data, cacheIdentity)
               // The server holds the merge, even if this sync is cancelled now.
               uploadedCollections.add(collection)
+              supersedePendingWrite(collection, saved.revision)
               assertSyncStillActive()
               await persistUploaded()
               break
             } catch (error) {
               if (writeId !== undefined && !uploadedCollections.has(collection) && isUnknownWriteOutcome(error)) {
-                unconfirmedUploads.set(collection, writeId)
+                unconfirmedUploads.set(collection, { id: writeId, revision })
               }
               if (error.status !== 409 || attempt === ENCRYPTED_SYNC_RETRIES - 1) throw error
               const remote = await readSyncCollection(
@@ -1598,6 +1612,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
                 settings.syncServerPrivacyKey,
                 name
               )
+              supersedePendingWrite(collection, remote.revision)
               const retryDocument = createEmptySyncDocument()
               const remoteData = remote.data ?? null
               // The download the rejected upload was merged from.
