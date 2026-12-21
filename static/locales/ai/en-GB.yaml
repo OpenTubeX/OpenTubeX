@@ -2992,7 +2992,7 @@ Tooltips:
     Show Watch Dates: Shows below watched videos in video lists when you last watched them.
     Minimum Views in Search Results: "Hides videos with fewer views from search results. Live streams, upcoming premieres, and videos without a view count stay visible."
     Hide Subscribed in Up Next: Hides videos from channels you subscribe to in Up Next on the watch page, including the end screen and full screen recommendations. Autoplay skips them as well.
-    Hide Videos: Videos you hide from their menu don't appear in search results, trending, most popular, and recommendations. History, your playlists, and channel pages still show them.
+    Hidden Videos: Videos you hide from their menu don't appear in search results, trending, most popular, recommendations, and subscriptions. History, your playlists, and channel pages still show them.
   Subscription Settings:
     Pin Header While Scrolling: "Keeps the tabs and groups of the Subscriptions page at the top while you scroll. On phones, they hide while you scroll down."
     Refresh These Feeds Together: "When you refresh one of the ticked feeds, the other ticked feeds refresh too: YouTube feeds one after another, RSS feeds and other platforms at the same time. Automatic refreshes still follow each feed's own interval."
@@ -3885,5 +3885,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Restart OpenTubeX?'
   Message: 'A download is still running. Restart OpenTubeX anyway? | {count} downloads are still running. Restart OpenTubeX anyway?'
-Video Hidden: Video hidden from search and recommendations
-Video Unhidden: Video shown in search and recommendations again
+Video Hidden From Lists: Video hidden from search, recommendations and subscriptions
+Video Shown In Lists Again: Video shown in search, recommendations and subscriptions again

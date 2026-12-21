@@ -3111,7 +3111,7 @@ Tooltips:
     Show Watch Dates: U zhlédnutých videí v seznamech videí zobrazuje, kdy jste je naposledy sledovali.
     Minimum Views in Search Results: "Skryje z výsledků hledání videa s menším počtem zhlédnutí. Živé přenosy, nadcházející premiéry a videa bez počtu zhlédnutí zůstanou viditelné."
     Hide Subscribed in Up Next: Skryje videa z kanálů, které odebíráte, z části Další na stránce přehrávání, včetně doporučení na závěrečné obrazovce a na celé obrazovce. Automatické přehrávání je také přeskočí.
-    Hide Videos: Videa, která skryjete z jejich nabídky, se nezobrazují ve výsledcích vyhledávání, trendech, populárních ani doporučeních. Historie, vaše playlisty a stránky kanálů je zobrazují i nadále.
+    Hidden Videos: Videa, která skryjete z jejich nabídky, se nezobrazují ve výsledcích vyhledávání, trendech, populárních, doporučeních ani odběrech. Historie, vaše playlisty a stránky kanálů je zobrazují i nadále.
     Hide Playlist Actions: Skryje v celé aplikaci Přidat do playlistu, rychlé uložení a jejich klávesové zkratky a také ukládání a kopírování playlistů. Stránku Playlisty zobrazíte nebo skryjete v Přizpůsobit navigaci.
     Hide Sharing Actions: Skryje tlačítka Sdílet na stránce přehrávání, v přehrávači a u kanálů, playlistů a příspěvků.
     Hide Recommendation Details: Skryje, proč YouTube doporučuje videa na domovské stránce, a tlačítka pro zpětnou vazbu k nim.
@@ -4011,5 +4011,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Restartovat OpenTubeX?'
   Message: 'Stále probíhá stahování. Přesto restartovat OpenTubeX? | Stále probíhající stahování: {count}. Přesto restartovat OpenTubeX? | Stále probíhající stahování: {count}. Přesto restartovat OpenTubeX?'
-Video Hidden: Video skryto z vyhledávání a doporučení
-Video Unhidden: Video se znovu zobrazuje ve vyhledávání a doporučeních
+Video Hidden From Lists: Video skryto z vyhledávání, doporučení a odběrů
+Video Shown In Lists Again: Video se znovu zobrazuje ve vyhledávání, doporučeních a odběrech

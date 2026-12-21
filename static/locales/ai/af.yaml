@@ -3416,7 +3416,7 @@ Tooltips:
     Show Watch Dates: Wys onder gekykte video's in videolyste wanneer jy hulle laas gekyk het.
     Minimum Views in Search Results: "Versteek video's met minder kyke uit soekresultate. Regstreekse uitsendings, komende premières en video's sonder 'n kykgetal bly sigbaar."
     Hide Subscribed in Up Next: Versteek video’s van kanale waarop u ingeteken is in Volgende op die kykblad, insluitend aanbevelings op die eindskerm en in volskerm. Outospeel slaan hulle ook oor.
-    Hide Videos: Video’s wat u via hul kieslys versteek, verskyn nie in soekresultate, stygend, gewildste en aanbevelings nie. Geskiedenis, u afspeellyste en kanaalblaaie wys hulle steeds.
+    Hidden Videos: Video’s wat u via hul kieslys versteek, verskyn nie in soekresultate, stygend, gewildste, aanbevelings en intekeninge nie. Geskiedenis, u afspeellyste en kanaalblaaie wys hulle steeds.
     Hide Playlist Actions: Versteek Voeg by afspeellys, Vinnige boekmerk en hul kortpaaie, en die stoor en kopieer van afspeellyste regdeur die toep. Pas navigasie aan wys of versteek die Afspeellyste-bladsy.
     Hide Sharing Actions: Versteek die Deel-knoppies op die kykblad, in die speler, en op kanale, afspeellyste en plasings.
     Hide Recommendation Details: Versteek waarom YouTube video’s op Tuis aanbeveel, en die knoppies om terugvoer daaroor te gee.
@@ -4222,5 +4222,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Herbegin OpenTubeX?'
   Message: '''n Aflaai loop nog. Herbegin OpenTubeX in elk geval? | Aflaaie wat nog loop: {count}. Herbegin OpenTubeX in elk geval?'
-Video Hidden: Video versteek uit soektogte en aanbevelings
-Video Unhidden: Video weer gewys in soektogte en aanbevelings
+Video Hidden From Lists: Video versteek uit soektogte, aanbevelings en intekeninge
+Video Shown In Lists Again: Video weer gewys in soektogte, aanbevelings en intekeninge

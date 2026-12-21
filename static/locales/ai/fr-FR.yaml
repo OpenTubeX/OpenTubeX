@@ -3082,7 +3082,7 @@ Tooltips:
     Show Watch Dates: Affiche sous les vidéos visionnées des listes de vidéos la date à laquelle vous les avez regardées pour la dernière fois.
     Minimum Views in Search Results: "Masque les vidéos ayant moins de vues dans les résultats de recherche. Les diffusions en direct, les premières à venir et les vidéos sans nombre de vues restent visibles."
     Hide Subscribed in Up Next: Masque les vidéos des chaînes auxquelles vous êtes abonné dans À suivre sur la page de lecture, y compris les recommandations de fin de vidéo et en plein écran. La lecture automatique les ignore également.
-    Hide Videos: Les vidéos que vous masquez depuis leur menu n’apparaissent pas dans les résultats de recherche, les tendances, les plus populaires et les recommandations. L’historique, vos playlists et les pages des chaînes les affichent toujours.
+    Hidden Videos: Les vidéos que vous masquez depuis leur menu n’apparaissent pas dans les résultats de recherche, les tendances, les plus populaires, les recommandations et les abonnements. L’historique, vos playlists et les pages des chaînes les affichent toujours.
     Hide Playlist Actions: Masque Ajouter à la playlist, le marque-page rapide et leurs raccourcis, ainsi que l'enregistrement et la copie de playlists dans toute l'application. Personnaliser la navigation affiche ou masque la page Playlists.
     Hide Sharing Actions: Masque les boutons Partager sur la page de lecture, dans le lecteur et sur les chaînes, les playlists et les posts.
     Hide Recommendation Details: Masque pourquoi YouTube recommande les vidéos de l'accueil, ainsi que les boutons pour donner votre avis sur elles.
@@ -3980,5 +3980,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Redémarrer OpenTubeX ?'
   Message: 'Téléchargements encore en cours : {count}. Redémarrer OpenTubeX quand même ? | Téléchargements encore en cours : {count}. Redémarrer OpenTubeX quand même ? | Téléchargements encore en cours : {count}. Redémarrer OpenTubeX quand même ?'
-Video Hidden: Vidéo masquée dans la recherche et les recommandations
-Video Unhidden: Vidéo de nouveau affichée dans la recherche et les recommandations
+Video Hidden From Lists: Vidéo masquée dans la recherche, les recommandations et les abonnements
+Video Shown In Lists Again: Vidéo de nouveau affichée dans la recherche, les recommandations et les abonnements

@@ -3174,7 +3174,7 @@ Tooltips:
     Show Watch Dates: Amosa debaixo dos vídeos vistos nas listas de vídeos cando os viches por última vez.
     Minimum Views in Search Results: "Agocha dos resultados de busca os vídeos con menos visualizacións. As emisións en directo, as próximas estreas e os vídeos sen reconto de visualizacións seguen visibles."
     Hide Subscribed in Up Next: Agocha os vídeos das canles ás que estás subscrito en Seguintes na páxina de reprodución, incluídas as recomendacións da pantalla final e de pantalla completa. A reprodución automática tamén os omite.
-    Hide Videos: Os vídeos que agoches desde o seu menú non aparecen nos resultados da busca, en Tendencias, en Máis populares nin nas recomendacións. O historial, as túas listas de reprodución e as páxinas das canles seguen amosándoos.
+    Hidden Videos: Os vídeos que agoches desde o seu menú non aparecen nos resultados da busca, en Tendencias, en Máis populares, nas recomendacións nin nas subscricións. O historial, as túas listas de reprodución e as páxinas das canles seguen amosándoos.
     Hide Playlist Actions: Agocha Engadir á lista de reprodución, o marcador rápido e os seus atallos, e gardar e copiar listas de reprodución en toda a aplicación. Personalizar a navegación amosa ou agocha a páxina de listas de reprodución.
     Hide Sharing Actions: Agocha os botóns Compartir na páxina de reprodución, no reprodutor e nas canles, listas de reprodución e publicacións.
     Hide Recommendation Details: Agocha por que YouTube recomenda os vídeos do Inicio e os botóns para dar a túa opinión sobre eles.
@@ -4077,5 +4077,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Reiniciar OpenTubeX?'
   Message: 'Aínda hai unha descarga en curso. Reiniciar OpenTubeX de todos os xeitos? | Descargas aínda en curso: {count}. Reiniciar OpenTubeX de todos os xeitos?'
-Video Hidden: Vídeo agochado da busca e das recomendacións
-Video Unhidden: O vídeo volve amosarse na busca e nas recomendacións
+Video Hidden From Lists: Vídeo agochado da busca, das recomendacións e das subscricións
+Video Shown In Lists Again: O vídeo volve amosarse na busca, nas recomendacións e nas subscricións

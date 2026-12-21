@@ -2298,7 +2298,7 @@ Tooltips:
     Show Watch Dates: Pokazuje pod obejrzanymi filmami na listach filmów, kiedy ostatnio je oglądano.
     Minimum Views in Search Results: "Ukrywa w wynikach wyszukiwania filmy z mniejszą liczbą wyświetleń. Transmisje na żywo, nadchodzące premiery i filmy bez liczby wyświetleń pozostają widoczne."
     Hide Subscribed in Up Next: Ukrywa filmy z subskrybowanych kanałów w sekcji Następne na stronie odtwarzania, w tym w rekomendacjach na ekranie końcowym i na pełnym ekranie. Autoodtwarzanie również je pomija.
-    Hide Videos: Filmy ukryte z ich menu nie pojawiają się w wynikach wyszukiwania, sekcjach Na czasie i Popularne ani w rekomendacjach. Historia, Twoje playlisty i strony kanałów nadal je pokazują.
+    Hidden Videos: Filmy ukryte z ich menu nie pojawiają się w wynikach wyszukiwania, sekcjach Na czasie i Popularne, rekomendacjach ani subskrypcjach. Historia, Twoje playlisty i strony kanałów nadal je pokazują.
     Hide Playlist Actions: Ukrywa w całej aplikacji Dodaj do playlisty, Szybką Zakładkę i ich skróty oraz zapisywanie i kopiowanie playlist. Dostosuj nawigację pokazuje lub ukrywa stronę Playlisty.
     Hide Sharing Actions: Ukrywa przyciski Udostępnij na stronie odtwarzania, w odtwarzaczu oraz na kanałach, playlistach i postach.
     Hide Recommendation Details: Ukrywa, dlaczego YouTube poleca filmy na stronie głównej, oraz przyciski do przesyłania opinii o nich.
@@ -3264,5 +3264,5 @@ Hashtag:
 Restart Confirmation:
   Title: 'Uruchomić ponownie OpenTubeX?'
   Message: 'Pobieranie wciąż trwa. Mimo to uruchomić ponownie OpenTubeX? | Trwające pobierania: {count}. Mimo to uruchomić ponownie OpenTubeX? | Trwające pobierania: {count}. Mimo to uruchomić ponownie OpenTubeX?'
-Video Hidden: Film ukryty w wyszukiwaniu i rekomendacjach
-Video Unhidden: Film ponownie widoczny w wyszukiwaniu i rekomendacjach
+Video Hidden From Lists: Film ukryty w wyszukiwaniu, rekomendacjach i subskrypcjach
+Video Shown In Lists Again: Film ponownie widoczny w wyszukiwaniu, rekomendacjach i subskrypcjach

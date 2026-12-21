@@ -34,6 +34,7 @@ export function getNewSubscriptionFeedOptions(activeSubscriptions) {
     hideLiveStreams: getters.getHideLiveStreams,
     hideUpcomingPremieres: getters.getHideUpcomingPremieres,
     forbiddenTitles: getters.getForbiddenTitlesToRemove,
+    hiddenVideoIds: getters.getVideosHiddenIdsToRemove,
     onlyShowLatestFromChannel: getters.getOnlyShowLatestFromChannel,
     onlyShowLatestFromChannelNumber: getters.getOnlyShowLatestFromChannelNumber,
     restrictedPlaybackConfigured: hasConfiguredRestrictedPlaybackAuthentication(getters),

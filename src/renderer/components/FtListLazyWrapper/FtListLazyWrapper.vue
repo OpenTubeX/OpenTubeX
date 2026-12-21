@@ -63,7 +63,7 @@
           :can-move-video-up="canMoveVideoUp"
           :can-move-video-down="canMoveVideoDown"
           :can-remove-from-playlist="canRemoveFromPlaylist"
-          :can-hide-video="useChannelsHiddenPreference"
+          :can-hide-video="useVideosHidden"
           :force-list-type="layout"
           :show-grab-bar="showGrabBar && layout === 'grid'"
           :grab-bar-enabled="isDraggable && layout === 'grid'"
@@ -173,6 +173,11 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  /** Applies the hidden videos where the hidden channels don't apply */
+  useVideosHiddenPreference: {
+    type: Boolean,
+    default: false,
+  },
   useHideUpcomingPremieresPreference: {
     type: Boolean,
     default: true,
@@ -278,9 +283,12 @@ const channelsHiddenNames = computed(() => {
   return store.getters.getActiveChannelsHiddenNames
 })
 
-/** Hidden videos apply where hidden channels do. @type {import('vue').ComputedRef<Set<string>>} */
+/** Hidden videos apply where hidden channels do, and in subscription feeds */
+const useVideosHidden = computed(() => props.useChannelsHiddenPreference || props.useVideosHiddenPreference)
+
+/** @type {import('vue').ComputedRef<Set<string>>} */
 const hiddenVideoIds = computed(() => {
-  if (!props.useChannelsHiddenPreference) { return EMPTY_SET }
+  if (!useVideosHidden.value) { return EMPTY_SET }
 
   return store.getters.getActiveVideosHiddenIds
 })

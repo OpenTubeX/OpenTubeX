@@ -3111,7 +3111,7 @@ Tooltips:
     Show Watch Dates: Mostra sotto i video guardati negli elenchi di video quando li hai guardati l'ultima volta.
     Minimum Views in Search Results: "Nasconde dai risultati di ricerca i video con meno visualizzazioni. Dirette, prime in arrivo e video senza numero di visualizzazioni restano visibili."
     Hide Subscribed in Up Next: Nasconde i video dei canali a cui sei iscritto da Prossimi video nella pagina di riproduzione, compresi i consigli nella schermata finale e a schermo intero. Anche la riproduzione automatica li salta.
-    Hide Videos: I video che nascondi dal loro menu non compaiono nei risultati di ricerca, nelle tendenze, nei più popolari e nei consigli. La cronologia, le tue playlist e le pagine dei canali continuano a mostrarli.
+    Hidden Videos: I video che nascondi dal loro menu non compaiono nei risultati di ricerca, nelle tendenze, nei più popolari, nei consigli e nelle iscrizioni. La cronologia, le tue playlist e le pagine dei canali continuano a mostrarli.
     Hide Playlist Actions: Nasconde Aggiungi alla playlist, il segnalibro rapido e le relative scorciatoie, oltre al salvataggio e alla copia delle playlist in tutta l'app. Personalizza la navigazione mostra o nasconde la pagina Playlist.
     Hide Sharing Actions: Nasconde i pulsanti Condividi nella pagina di riproduzione, nel lettore e su canali, playlist e post.
     Hide Recommendation Details: Nasconde il motivo per cui YouTube consiglia i video nella Home e i pulsanti per dare un feedback su di essi.
@@ -4011,5 +4011,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Riavviare OpenTubeX?'
   Message: 'Un download è ancora in corso. Riavviare comunque OpenTubeX? | Download ancora in corso: {count}. Riavviare comunque OpenTubeX? | Download ancora in corso: {count}. Riavviare comunque OpenTubeX?'
-Video Hidden: Video nascosto dalla ricerca e dai consigli
-Video Unhidden: Video di nuovo visibile nella ricerca e nei consigli
+Video Hidden From Lists: Video nascosto dalla ricerca, dai consigli e dalle iscrizioni
+Video Shown In Lists Again: Video di nuovo visibile nella ricerca, nei consigli e nelle iscrizioni

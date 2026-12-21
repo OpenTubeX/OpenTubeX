@@ -3626,7 +3626,7 @@ Tooltips:
     Show Watch Dates: Pod ogledanimi videoposnetki na seznamih videoposnetkov prikaže, kdaj ste si jih nazadnje ogledali.
     Minimum Views in Search Results: "Iz rezultatov iskanja skrije videoposnetke z manj ogledi. Prenosi v živo, prihajajoče premiere in videoposnetki brez števila ogledov ostanejo vidni."
     Hide Subscribed in Up Next: Skrije videoposnetke s kanalov, na katere ste naročeni, iz razdelka Naslednje na sporedu na strani za ogled, vključno s priporočili na končnem zaslonu in v celozaslonskem načinu. Samodejno predvajanje jih prav tako preskoči.
-    Hide Videos: Videoposnetki, ki jih skrijete prek njihovega menija, se ne prikazujejo v rezultatih iskanja, priljubljenih, najbolj popularnih in priporočilih. Zgodovina, vaši seznami predvajanja in strani kanalov jih še vedno prikazujejo.
+    Hidden Videos: Videoposnetki, ki jih skrijete prek njihovega menija, se ne prikazujejo v rezultatih iskanja, priljubljenih, najbolj popularnih, priporočilih in naročninah. Zgodovina, vaši seznami predvajanja in strani kanalov jih še vedno prikazujejo.
     Hide Playlist Actions: V celotni aplikaciji skrije Dodaj na seznam predvajanja, hitri zaznamek in njune bližnjice ter shranjevanje in kopiranje seznamov predvajanja. Prilagodi krmarjenje prikaže ali skrije stran s seznami predvajanja.
     Hide Sharing Actions: Skrije gumbe Deli na strani za ogled, v predvajalniku ter na kanalih, seznamih predvajanja in objavah.
     Hide Recommendation Details: Skrije, zakaj YouTube priporoča videoposnetke na domači strani, in gumbe za povratne informacije o njih.
@@ -4590,5 +4590,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Želite znova zagnati OpenTubeX?'
   Message: 'Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX?'
-Video Hidden: Videoposnetek je skrit iz iskanja in priporočil
-Video Unhidden: Videoposnetek je znova prikazan v iskanju in priporočilih
+Video Hidden From Lists: Videoposnetek je skrit iz iskanja, priporočil in naročnin
+Video Shown In Lists Again: Videoposnetek je znova prikazan v iskanju, priporočilih in naročninah

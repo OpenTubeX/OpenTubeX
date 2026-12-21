@@ -406,7 +406,7 @@ test('hides a video from its menu until Undo or its removal in Settings', async 
   await expect(card).toHaveCount(1)
   await hideFromMenu()
   await expect(card).toHaveCount(0)
-  await page.locator('.toast', { hasText: 'Video hidden from search and recommendations' })
+  await page.locator('.toast', { hasText: 'Video hidden from search, recommendations, and subscriptions' })
     .getByRole('button', { name: 'Undo' }).click()
   await expect(card).toHaveCount(1)
 

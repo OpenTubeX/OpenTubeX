@@ -100,6 +100,7 @@
           stable-item-keys
           :youtube-style-shorts="useCustomShortsPlayer"
           :use-channels-hidden-preference="false"
+          use-videos-hidden-preference
         />
       </section>
     </Transition>
@@ -119,6 +120,7 @@
           :render-all-items-lazily="isElectron || newVideos.length > 0 || newShorts.length > 0"
           stable-item-keys
           :use-channels-hidden-preference="false"
+          use-videos-hidden-preference
         />
       </section>
     </Transition>

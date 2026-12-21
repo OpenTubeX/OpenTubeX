@@ -3505,7 +3505,7 @@ Tooltips:
     Show Watch Dates: 동영상 목록에서 시청한 동영상 아래에 마지막으로 시청한 날짜를 표시합니다.
     Minimum Views in Search Results: "조회수가 이보다 적은 동영상을 검색 결과에서 숨깁니다. 실시간 스트림, 예정된 최초 공개 및 조회수가 없는 동영상은 계속 표시됩니다."
     Hide Subscribed in Up Next: 시청 페이지의 다음 동영상에서 종료 화면과 전체 화면 추천을 포함해 구독한 채널의 동영상을 숨깁니다. 자동 재생도 이 동영상을 건너뜁니다.
-    Hide Videos: 메뉴에서 숨긴 동영상은 검색 결과, 트렌딩, 인기 동영상, 추천에 표시되지 않습니다. 기록, 내 재생목록, 채널 페이지에는 계속 표시됩니다.
+    Hidden Videos: 메뉴에서 숨긴 동영상은 검색 결과, 트렌딩, 인기 동영상, 추천, 구독에 표시되지 않습니다. 기록, 내 재생목록, 채널 페이지에는 계속 표시됩니다.
     Hide Playlist Actions: 앱 전체에서 재생목록에 추가, 빠른 북마크와 그 단축키, 재생목록 저장 및 복사를 숨깁니다. 재생목록 페이지는 탐색 맞춤 설정에서 표시하거나 숨깁니다.
     Hide Sharing Actions: 시청 페이지, 플레이어, 채널, 재생목록, 게시물의 공유 버튼을 숨깁니다.
     Hide Recommendation Details: 홈에서 YouTube가 동영상을 추천하는 이유와 이에 대한 의견 보내기 버튼을 숨깁니다.
@@ -4467,5 +4467,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'OpenTubeX를 다시 시작하시겠습니까?'
   Message: '아직 다운로드 {count}개가 진행 중입니다. 그래도 OpenTubeX를 다시 시작하시겠습니까?'
-Video Hidden: 검색 및 추천에서 동영상을 숨겼습니다
-Video Unhidden: 검색 및 추천에 동영상을 다시 표시합니다
+Video Hidden From Lists: 검색, 추천 및 구독에서 동영상을 숨겼습니다
+Video Shown In Lists Again: 검색, 추천 및 구독에 동영상을 다시 표시합니다

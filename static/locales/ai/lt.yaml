@@ -3543,7 +3543,7 @@ Tooltips:
     Show Watch Dates: Vaizdo įrašų sąrašuose po peržiūrėtais vaizdo įrašais rodo, kada paskutinį kartą juos žiūrėjote.
     Minimum Views in Search Results: "Paslepia paieškos rezultatuose vaizdo įrašus, turinčius mažiau peržiūrų. Tiesioginės transliacijos, būsimos premjeros ir vaizdo įrašai be peržiūrų skaičiaus lieka matomi."
     Hide Subscribed in Up Next: Slepia prenumeruojamų kanalų vaizdo įrašus peržiūros puslapio skiltyje „Sekantis“, įskaitant pabaigos ekrano ir viso ekrano rekomendacijas. Automatinis paleidimas juos taip pat praleidžia.
-    Hide Videos: Vaizdo įrašai, kuriuos paslepiate per jų meniu, nerodomi paieškos rezultatuose, skiltyse „Dabar populiaru“, „Populiariausia“ ir rekomendacijose. Istorija, jūsų grojaraščiai ir kanalų puslapiai juos vis tiek rodo.
+    Hidden Videos: Vaizdo įrašai, kuriuos paslepiate per jų meniu, nerodomi paieškos rezultatuose, skiltyse „Dabar populiaru“, „Populiariausia“, rekomendacijose ir prenumeratose. Istorija, jūsų grojaraščiai ir kanalų puslapiai juos vis tiek rodo.
     Hide Playlist Actions: Visoje programoje paslepia „Pridėti prie grojaraščio“, sparčiąją žymę ir jų sparčiuosius klavišus, taip pat grojaraščių įrašymą ir kopijavimą. „Tinkinti naršymą“ rodo arba paslepia grojaraščių puslapį.
     Hide Sharing Actions: Paslepia bendrinimo mygtukus žiūrėjimo puslapyje, grotuve ir kanaluose, grojaraščiuose bei įrašuose.
     Hide Recommendation Details: Paslepia, kodėl „YouTube“ rekomenduoja vaizdo įrašus pagrindiniame puslapyje, ir atsiliepimų apie juos mygtukus.
@@ -4513,5 +4513,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Paleisti OpenTubeX iš naujo?'
   Message: 'Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo? | Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo? | Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo?'
-Video Hidden: Vaizdo įrašas paslėptas iš paieškos ir rekomendacijų
-Video Unhidden: Vaizdo įrašas vėl rodomas paieškoje ir rekomendacijose
+Video Hidden From Lists: Vaizdo įrašas paslėptas iš paieškos, rekomendacijų ir prenumeratų
+Video Shown In Lists Again: Vaizdo įrašas vėl rodomas paieškoje, rekomendacijose ir prenumeratose

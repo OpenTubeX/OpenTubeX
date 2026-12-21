@@ -3117,7 +3117,7 @@ Tooltips:
     Show Watch Dates: Afișează sub videoclipurile vizionate din listele de videoclipuri când le-ați vizionat ultima dată.
     Minimum Views in Search Results: "Ascunde din rezultatele căutării videoclipurile cu mai puține vizionări. Transmisiunile live, premierele viitoare și videoclipurile fără număr de vizionări rămân vizibile."
     Hide Subscribed in Up Next: Ascunde videoclipurile de pe canalele la care ești abonat din În continuare pe pagina de redare, inclusiv recomandările de pe ecranul de final și pe tot ecranul. Redarea automată le omite și ea.
-    Hide Videos: Videoclipurile pe care le ascunzi din meniul lor nu apar în rezultatele căutării, În tendințe, Cele mai populare și recomandări. Istoricul, playlisturile tale și paginile canalelor le afișează în continuare.
+    Hidden Videos: Videoclipurile pe care le ascunzi din meniul lor nu apar în rezultatele căutării, În tendințe, Cele mai populare, recomandări și abonamente. Istoricul, playlisturile tale și paginile canalelor le afișează în continuare.
     Hide Playlist Actions: Ascunde în toată aplicația Adaugă la lista de redare, marcarea rapidă și scurtăturile lor, precum și salvarea și copierea listelor de redare. Personalizează navigarea afișează sau ascunde pagina Liste de redare.
     Hide Sharing Actions: Ascunde butoanele Distribuie pe pagina de vizionare, în player și pe canale, liste de redare și postări.
     Hide Recommendation Details: Ascunde de ce YouTube recomandă videoclipurile de pe pagina principală și butoanele pentru feedback despre ele.
@@ -4016,5 +4016,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Reporniți OpenTubeX?'
   Message: 'O descărcare este încă în desfășurare. Reporniți totuși OpenTubeX? | Descărcări încă în desfășurare: {count}. Reporniți totuși OpenTubeX? | Descărcări încă în desfășurare: {count}. Reporniți totuși OpenTubeX?'
-Video Hidden: Videoclip ascuns din căutare și recomandări
-Video Unhidden: Videoclipul apare din nou în căutare și recomandări
+Video Hidden From Lists: Videoclip ascuns din căutare, recomandări și abonamente
+Video Shown In Lists Again: Videoclipul apare din nou în căutare, recomandări și abonamente

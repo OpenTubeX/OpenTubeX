@@ -3112,7 +3112,7 @@ Tooltips:
     Show Watch Dates: Visar under sedda videor i videolistor när du senast såg dem.
     Minimum Views in Search Results: "Döljer videor med färre visningar från sökresultaten. Livesändningar, kommande premiärer och videor utan visningsantal förblir synliga."
     Hide Subscribed in Up Next: Döljer videor från kanaler du prenumererar på i Kommer härnäst på uppspelningssidan, även rekommendationer på slutskärmen och i helskärm. Automatisk uppspelning hoppar också över dem.
-    Hide Videos: Videor som du döljer via deras meny visas inte i sökresultat, Populärt just nu, Mest populärt och rekommendationer. Historik, dina spellistor och kanalsidor visar dem fortfarande.
+    Hidden Videos: Videor som du döljer via deras meny visas inte i sökresultat, Populärt just nu, Mest populärt, rekommendationer och prenumerationer. Historik, dina spellistor och kanalsidor visar dem fortfarande.
     Hide Playlist Actions: Döljer Lägg till i spellista, snabbbokmärket och deras kortkommandon samt sparande och kopiering av spellistor i hela appen. Anpassa navigeringen visar eller döljer sidan Spellistor.
     Hide Sharing Actions: Döljer Dela-knapparna på uppspelningssidan, i spelaren och på kanaler, spellistor och inlägg.
     Hide Recommendation Details: Döljer varför YouTube rekommenderar videor på Start, och knapparna för att ge feedback på dem.
@@ -4011,5 +4011,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Starta om OpenTubeX?'
   Message: 'En nedladdning pågår fortfarande. Starta om OpenTubeX ändå? | Nedladdningar som fortfarande pågår: {count}. Starta om OpenTubeX ändå?'
-Video Hidden: Videon döljs i sökningar och rekommendationer
-Video Unhidden: Videon visas i sökningar och rekommendationer igen
+Video Hidden From Lists: Videon döljs i sökningar, rekommendationer och prenumerationer
+Video Shown In Lists Again: Videon visas i sökningar, rekommendationer och prenumerationer igen

@@ -3112,7 +3112,7 @@ Tooltips:
     Show Watch Dates: A videólistákban a megtekintett videók alatt megjeleníti, mikor nézted meg őket utoljára.
     Minimum Views in Search Results: "Elrejti a keresési találatok közül a kevesebb megtekintéssel rendelkező videókat. Az élő közvetítések, a közelgő premierek és a megtekintésszám nélküli videók láthatók maradnak."
     Hide Subscribed in Up Next: Elrejti a feliratkozott csatornák videóit a lejátszási oldal Következő részéből, a záróképernyős és a teljes képernyős ajánlásokat is beleértve. Az automatikus lejátszás is kihagyja őket.
-    Hide Videos: A menüjükből elrejtett videók nem jelennek meg a keresési találatok, a Felkapott, a Legnépszerűbb és az ajánlások között. Az előzmények, a lejátszási listái és a csatornaoldalak továbbra is megjelenítik őket.
+    Hidden Videos: A menüjükből elrejtett videók nem jelennek meg a keresési találatok, a Felkapott, a Legnépszerűbb, az ajánlások és a feliratkozások között. Az előzmények, a lejátszási listái és a csatornaoldalak továbbra is megjelenítik őket.
     Hide Playlist Actions: Elrejti az egész alkalmazásban a Hozzáadás a lejátszási listához és a gyors könyvjelző gombot és billentyűparancsaikat, valamint a lejátszási listák mentését és másolását. A Navigáció testreszabása megjeleníti vagy elrejti a Lejátszási listák oldalt.
     Hide Sharing Actions: Elrejti a Megosztás gombokat a lejátszási oldalon, a lejátszóban, valamint a csatornákon, lejátszási listákon és bejegyzéseken.
     Hide Recommendation Details: Elrejti, hogy a YouTube miért ajánl videókat a kezdőlapon, és a róluk szóló visszajelzés gombjait.
@@ -4012,5 +4012,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Újraindítja az OpenTubeX-et?'
   Message: 'Egy letöltés még folyamatban van. Mégis újraindítja az OpenTubeX-et? | Még folyamatban lévő letöltések: {count}. Mégis újraindítja az OpenTubeX-et?'
-Video Hidden: Videó elrejtve a keresésből és az ajánlásokból
-Video Unhidden: A videó újra megjelenik a keresésben és az ajánlásokban
+Video Hidden From Lists: Videó elrejtve a keresésből, az ajánlásokból és a feliratkozásokból
+Video Shown In Lists Again: A videó újra megjelenik a keresésben, az ajánlásokban és a feliratkozásokban

@@ -3150,7 +3150,7 @@ Tooltips:
     Show Watch Dates: Yn dangos o dan fideos sydd wedi'u gwylio mewn rhestrau fideo pryd y gwnaethoch eu gwylio ddiwethaf.
     Minimum Views in Search Results: "Yn cuddio fideos â llai o olygon o ganlyniadau chwilio. Mae ffrydiau byw, premières i ddod a fideos heb gyfrif golygon yn aros yn weladwy."
     Hide Subscribed in Up Next: Yn cuddio fideos o sianeli rydych wedi tanysgrifio iddynt yn Nesaf ar y dudalen wylio, gan gynnwys argymhellion y sgrin ddiwedd a’r sgrin lawn. Mae chwarae awtomatig yn eu hepgor hefyd.
-    Hide Videos: Nid yw fideos rydych yn eu cuddio o’u dewislen yn ymddangos mewn canlyniadau chwilio, Trendio, Poblogaidd nac argymhellion. Mae Hanes, eich rhestrau chwarae a thudalennau sianeli yn dal i’w dangos.
+    Hidden Videos: Nid yw fideos rydych yn eu cuddio o’u dewislen yn ymddangos mewn canlyniadau chwilio, Trendio, Poblogaidd, argymhellion na thanysgrifiadau. Mae Hanes, eich rhestrau chwarae a thudalennau sianeli yn dal i’w dangos.
     Hide Playlist Actions: Yn cuddio Ychwanegu at y rhestr chwarae, Nod tudalen cyflym a'u llwybrau byr, a chadw a chopïo rhestrau chwarae drwy'r ap i gyd. Mae Addasu'r llywio yn dangos neu'n cuddio'r dudalen Rhestrau chwarae.
     Hide Sharing Actions: Yn cuddio'r botymau Rhannu ar y dudalen wylio, yn y chwaraewr, ac ar sianeli, rhestrau chwarae a phostiadau.
     Hide Recommendation Details: Yn cuddio pam mae YouTube yn argymell fideos ar y Cartref, a'r botymau i roi adborth arnynt.
@@ -4051,5 +4051,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Ailgychwyn OpenTubeX?'
   Message: 'Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Mae llwytho i lawr yn dal i redeg. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag?'
-Video Hidden: Fideo wedi’i guddio o chwiliadau ac argymhellion
-Video Unhidden: Fideo i’w weld eto mewn chwiliadau ac argymhellion
+Video Hidden From Lists: Fideo wedi’i guddio o chwiliadau, argymhellion a thanysgrifiadau
+Video Shown In Lists Again: Fideo i’w weld eto mewn chwiliadau, argymhellion a thanysgrifiadau

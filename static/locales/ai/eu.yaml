@@ -3122,7 +3122,7 @@ Tooltips:
     Show Watch Dates: Bideo-zerrendetan ikusitako bideoen azpian azkenekoz noiz ikusi zenituen erakusten du.
     Minimum Views in Search Results: "Ikustaldi gutxiago dituzten bideoak ezkutatzen ditu bilaketa-emaitzetatik. Zuzeneko emanaldiak, datozen estreinaldiak eta ikustaldi-kopururik gabeko bideoak ikusgai geratzen dira."
     Hide Subscribed in Up Next: Harpidetuta zauden kanaletako bideoak ezkutatzen ditu ikusteko orriko Hurrengoa ataletik, amaierako pantailako eta pantaila osoko gomendioak barne. Erreprodukzio automatikoak ere saltatu egiten ditu.
-    Hide Videos: Menutik ezkutatzen dituzun bideoak ez dira agertzen bilaketa-emaitzetan, Joeretan, Ikusienetan eta gomendioetan. Historiak, zure erreprodukzio-zerrendek eta kanalen orriek erakusten jarraitzen dute.
+    Hidden Videos: Menutik ezkutatzen dituzun bideoak ez dira agertzen bilaketa-emaitzetan, Joeretan, Ikusienetan, gomendioetan eta harpidetzetan. Historiak, zure erreprodukzio-zerrendek eta kanalen orriek erakusten jarraitzen dute.
     Hide Playlist Actions: Aplikazio osoan ezkutatzen ditu Gehitu erreprodukzio-zerrendara, laster-marka azkarra eta haien lasterbideak, baita erreprodukzio-zerrendak gordetzea eta kopiatzea ere. Pertsonalizatu nabigazioa aukerak erreprodukzio-zerrenden orria erakutsi edo ezkutatzen du.
     Hide Sharing Actions: Partekatzeko botoiak ezkutatzen ditu ikusteko orrian, erreproduzitzailean eta kanaletan, erreprodukzio-zerrendetan eta argitalpenetan.
     Hide Recommendation Details: YouTubek hasierako bideoak zergatik gomendatzen dituen ezkutatzen du, baita haiei buruzko iritzia emateko botoiak ere.
@@ -4022,5 +4022,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'OpenTubeX berrabiarazi?'
   Message: 'Deskarga bat abian dago oraindik. OpenTubeX berrabiarazi hala ere? | Oraindik abian dauden deskargak: {count}. OpenTubeX berrabiarazi hala ere?'
-Video Hidden: Bideoa bilaketatik eta gomendioetatik ezkutatu da
-Video Unhidden: Bideoa berriro erakusten da bilaketan eta gomendioetan
+Video Hidden From Lists: Bideoa bilaketatik, gomendioetatik eta harpidetzetatik ezkutatu da
+Video Shown In Lists Again: Bideoa berriro erakusten da bilaketan, gomendioetan eta harpidetzetan
