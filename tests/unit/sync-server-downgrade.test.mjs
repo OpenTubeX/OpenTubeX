@@ -2541,6 +2541,59 @@ test('a sync cancelled by an IP block recovery run keeps what it applied as the 
   assert.deepEqual(Array.from(subscriptions(a), channel => channel.id).sort(), ['UC-here', 'private-channel'])
 })
 
+test('disconnecting while a cancelled sync saves its baselines leaves them cleared', async () => {
+  const { respond } = encryptedSyncServer()
+  let cancelUpload = null
+  const f = fixture({}, {
+    encrypted: true,
+    browser: true,
+    respond: (url, options) => {
+      if (cancelUpload && options.method === 'PUT') {
+        cancelUpload()
+        cancelUpload = null
+        throw new DOMException('Aborted', 'AbortError')
+      }
+      return respond(url, options)
+    },
+  })
+  // Installs the listeners without contacting the server
+  f.network.state = 'offline'
+  await f.actions.initializeSyncServer(f.context)
+  f.network.state = 'online'
+  await f.actions.syncWithSyncServer(f.context)
+  // Another device adds a subscription, which this sync downloads and applies.
+  const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond })
+  await b.actions.syncWithSyncServer(b.context)
+  b.context.rootState.profiles.profileList[0].subscriptions.push({ id: 'UC-elsewhere', name: 'Elsewhere' })
+  await b.actions.syncWithSyncServer(b.context)
+
+  let release
+  let disconnecting
+  const dispatch = f.context.dispatch
+  f.context.dispatch = async (action, value, options) => {
+    // The cancelled sync saves its baselines while the user disconnects.
+    if (action === 'updateSyncServerSnapshot' && value !== '{}' && !disconnecting) {
+      disconnecting = f.actions.disconnectSyncServer(f.context)
+      await new Promise(resolve => { release = resolve })
+    }
+    return dispatch(action, value, options)
+  }
+  f.context.rootState.profiles.profileList[0].subscriptions.push({ id: 'UC-here', name: 'Here' })
+  cancelUpload = () => {
+    f.network.ipBlockRecoveryRunning = true
+    f.ipBlockRecoveryRunEvents.dispatchEvent(new Event('change'))
+    f.network.ipBlockRecoveryRunning = false
+  }
+  const syncing = f.actions.syncWithSyncServer(f.context, { automatic: true })
+  for (let i = 0; i < 1000 && !release; i++) await new Promise(resolve => setImmediate(resolve))
+  assert.ok(release, 'the cancelled sync saves its baselines')
+  release()
+  assert.equal(await syncing, null)
+  await disconnecting
+  f.context.dispatch = dispatch
+  assert.equal(f.settings.syncServerSnapshot, '{}')
+})
+
 test('an encrypted sync whose second profile fails to save keeps the download the main profile saved in the baseline', async () => {
   const { collections, respond } = encryptedSyncServer()
   const a = fixture({ syncServerDeviceId: 'desktop' }, { encrypted: true, respond })

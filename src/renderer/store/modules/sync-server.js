@@ -2408,6 +2408,9 @@ const actions = {
 
   async disconnectSyncServer({ commit, dispatch }) {
     await dispatch('stopSyncServerAutoSync')
+    // A running sync must not save its baselines after they are cleared.
+    cancelActiveSyncClients()
+    await scheduler?.waitForActiveSync()
     await dispatch('updateSyncServerUsername', '', { root: true })
     await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
     await dispatch('updateSyncServerSnapshot', '{}', { root: true })
