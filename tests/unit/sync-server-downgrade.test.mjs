@@ -3032,9 +3032,9 @@ for (const savedToken of ['', 'other-window-token']) {
   })
 }
 
-test('deleting the account finishes when another window signed in meanwhile', async () => {
+test('deleting the account finishes when another window signed in to another account meanwhile', async () => {
   const f = fixture({}, {
-    settingsReader: settings => Object.entries({ ...settings, syncServerToken: 'other-window-token' })
+    settingsReader: settings => Object.entries({ ...settings, syncServerToken: 'other-window-token', syncServerUsername: 'carol' })
       .map(([_id, value]) => ({ _id, value })),
     respond: url => new URL(url).pathname === '/v1/account/delete' ? new Response(null, { status: 204 }) : undefined,
   })
