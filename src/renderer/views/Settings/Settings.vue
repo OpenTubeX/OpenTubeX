@@ -887,6 +887,10 @@ const settingsSearchMatches = computed(() => searchSettings(
 const settingsSearchResultCount = ref(SETTINGS_SEARCH_RESULT_PAGE_SIZE)
 watch(settingsSearchQuery, () => {
   settingsSearchResultCount.value = SETTINGS_SEARCH_RESULT_PAGE_SIZE
+  // A notification still queued from the end of the previous results would
+  // add a page to these. Observing again reports where the marker is now.
+  settingsSearchMoreObserver?.takeRecords()
+  nextTick(observeSettingsSearchMoreAgain)
 })
 const settingsSearchResults = computed(() => {
   const query = settingsSearchQuery.value
@@ -913,15 +917,17 @@ watch(settingsSearchMoreRef, (element) => {
     settingsSearchResultCount.value += SETTINGS_SEARCH_RESULT_PAGE_SIZE
     // Observing again reports whether the marker is still near the end, such
     // as when the added results don't fill the scroller.
-    nextTick(() => {
-      const marker = settingsSearchMoreRef.value
-      if (!marker) return
-      settingsSearchMoreObserver?.unobserve(marker)
-      settingsSearchMoreObserver?.observe(marker)
-    })
+    nextTick(observeSettingsSearchMoreAgain)
   }, { root: settingsContentRef.value, rootMargin: '0px 0px 50% 0px' })
   settingsSearchMoreObserver.observe(element)
 }, { flush: 'post' })
+
+function observeSettingsSearchMoreAgain() {
+  const marker = settingsSearchMoreRef.value
+  if (!marker) return
+  settingsSearchMoreObserver?.unobserve(marker)
+  settingsSearchMoreObserver?.observe(marker)
+}
 
 /**
  * The category, tab and subpage of a search result, leaving out the ones that
