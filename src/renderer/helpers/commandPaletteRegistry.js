@@ -330,6 +330,7 @@ function addSettingsSearchCommands(commands, context) {
     usingElectron: isElectron,
     isCapacitor,
     isIos: !!process.env.IS_IOS,
+    icons: process.env.SETTINGS_SEARCH_ICONS,
     phoneLayout,
     capacitorTabletLayout,
     supportsLocalApi,
@@ -348,7 +349,7 @@ function addSettingsSearchCommands(commands, context) {
       commands.push(command(`settings.search.${section.type}.${index}`, match.label, groups.settings, {
         detail: section.title,
         aliases: match.keywords ?? [],
-        icon: section.icon,
+        icon: match.icon ?? section.icon,
         run: () => openSettingsSearchResult(section.type, match),
         searchOnly: true,
       }))

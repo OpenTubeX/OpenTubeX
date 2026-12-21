@@ -139,19 +139,31 @@ const EXTRA_VALUE_TABS = {
  * command palette. Visibility follows the controls currently rendered by the
  * active settings state.
  * @param {object} options
- * @returns {Map<string, Array<{label: string, tab?: string, subpage?: string, subpageTab?: string, subpagePreviewMode?: string, targetsSubpageTab?: boolean, targetsSubpage?: boolean}>>}
+ * @param {Record<string, string[]>} [options.icons] the icon of each setting by the message key of its label
+ * @returns {Map<string, Array<{label: string, icon?: string[], tab?: string, subpage?: string, subpageTab?: string, subpagePreviewMode?: string, targetsSubpageTab?: boolean, targetsSubpage?: boolean}>>}
  */
 export function createSettingsSearchIndex(options) {
   const {
     sections,
     tm,
+    icons = {},
   } = options
-  /** @type {Map<string, ReturnType<typeof getSettingsSearchDetails>>} */
+  // The options of a select, which sit in a group with a label of the group's name, show the select's icon.
+  const iconOf = (key) => {
+    const group = key.slice(0, key.lastIndexOf('.'))
+    const groupLabel = `${group}.${group.slice(group.lastIndexOf('.') + 1)}`
+    const icon = Object.hasOwn(icons, key) ? icons[key] : Object.hasOwn(icons, groupLabel) ? icons[groupLabel] : undefined
+    return icon ? { icon } : {}
+  }
+  /** @type {Map<string, ReturnType<typeof getSettingsSearchDetails> & { icon?: string[] }>} */
   const extraDetails = new Map()
   const extraValues = {
     // Resolve this label individually so partially translated Channel groups
     // still use the same fallback as the subscription settings button.
-    subscriptions: flattenSettingsSearchMessageValues(tm('Channel.Subscription settings')),
+    subscriptions: flattenSettingsSearchMessageValues(tm('Channel.Subscription settings'), {}, [], (_path, value) => {
+      extraDetails.set(value, iconOf('Channel.Subscription settings'))
+      return true
+    }),
     privacy: flattenSettingsSearchMessageValues(
       tm('Settings.Password Settings'),
       {},
@@ -159,12 +171,17 @@ export function createSettingsSearchIndex(options) {
       (path, value) => {
         const included = isSearchableSettingsMessage('password', path, value, options)
         if (included) {
-          extraDetails.set(value, getSettingsSearchDetails(`Settings.Password Settings.${path.join('.')}`, tm))
+          const key = `Settings.Password Settings.${path.join('.')}`
+          extraDetails.set(value, { ...getSettingsSearchDetails(key, tm), ...iconOf(key) })
         }
         return included
       }
     ).concat(options.isCapacitor && !options.isIos
-      ? flattenSettingsSearchMessageValues(tm('App Lock'), {}, [], path => APP_LOCK_SEARCH_KEYS.has(path[0]))
+      ? flattenSettingsSearchMessageValues(tm('App Lock'), {}, [], (path, value) => {
+          const included = APP_LOCK_SEARCH_KEYS.has(path[0])
+          if (included) extraDetails.set(value, iconOf(`App Lock.${path.join('.')}`))
+          return included
+        })
       : [])
   }
 
@@ -177,6 +194,7 @@ export function createSettingsSearchIndex(options) {
         return getSettingsSearchSourceValues(source, options).map(({ label, path }) => ({
           label,
           ...getSettingsSearchDetails(`${source.key}.${path.join('.')}`, tm),
+          ...iconOf(`${source.key}.${path.join('.')}`),
           ...(source.tab === undefined ? {} : { tab: source.tab }),
           ...(source.subpage === undefined ? {} : { subpage: source.subpage }),
           ...(source.subpageTab === undefined ? {} : { subpageTab: source.subpageTab }),

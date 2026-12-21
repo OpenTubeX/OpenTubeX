@@ -450,7 +450,7 @@
                         class="settingsSearchResultIcon"
                         aria-hidden="true"
                       >
-                        <FtIcon :icon="result.section.icon" />
+                        <FtIcon :icon="result.match.icon ?? result.section.icon" />
                       </span>
                       <span class="settingsSearchResultText">
                         <span
@@ -846,6 +846,7 @@ const settingsSectionComponents = computed(() => getSettingsCategories({
 const settingsSearchableValues = computed(() => createSettingsSearchIndex({
   sections: settingsSectionComponents.value,
   tm: tmWithFallback,
+  icons: process.env.SETTINGS_SEARCH_ICONS,
   store,
   usingElectron: USING_ELECTRON,
   isCapacitor: IS_CAPACITOR,

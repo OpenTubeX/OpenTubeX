@@ -11,6 +11,7 @@ const postcssFontScale = require('./postcssFontScale')
 const postcssFontWeight = require('./postcssFontWeight')
 const postcssInputModality = require('./postcssInputModality')
 const getBuildCommit = require('./buildCommit')
+const getSettingsSearchIcons = require('./settingsSearchIcons')
 const {
   SHAKA_LOCALE_MAPPINGS,
   SHAKA_LOCALES_PREBUNDLED
@@ -215,7 +216,8 @@ module.exports = function createRendererConfig({
         'process.env.GEOLOCATION_NAMES': JSON.stringify(readdirSync(path.join(__dirname, '../..', 'static', 'geolocations')).map(filename => filename.replace('.json', ''))),
         'process.env.SWIPER_VERSION': `'${swiperVersion}'`,
         'process.env.SHAKA_LOCALE_MAPPINGS': JSON.stringify(SHAKA_LOCALE_MAPPINGS),
-        'process.env.SHAKA_LOCALES_PREBUNDLED': JSON.stringify(SHAKA_LOCALES_PREBUNDLED)
+        'process.env.SHAKA_LOCALES_PREBUNDLED': JSON.stringify(SHAKA_LOCALES_PREBUNDLED),
+        'process.env.SETTINGS_SEARCH_ICONS': JSON.stringify(getSettingsSearchIcons())
       }),
       new HtmlWebpackPlugin({
         ...html,
