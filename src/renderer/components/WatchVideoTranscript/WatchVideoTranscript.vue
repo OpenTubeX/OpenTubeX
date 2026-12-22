@@ -819,7 +819,7 @@ function parseTranscript(transcript) {
   parsedSegments.sort((a, b) => a.start - b.start)
   const segments = parsedSegments.some(segment => segment.hasInlineTimestamps)
     ? normalizeRollingCaptions(parsedSegments)
-    : parsedSegments.filter(segment => segment.text !== '')
+    : mergeRepeatedSegments(parsedSegments.filter(segment => segment.text !== ''))
 
   let activeUntil = Number.NEGATIVE_INFINITY
   return segments.map(({ start, end, text }, index) => {
@@ -827,6 +827,31 @@ function parseTranscript(transcript) {
     // Formatted once here instead of on every render of every row.
     return { index, start, end, text, activeUntil, timestamp: formatTimestamp(start) }
   })
+}
+
+/**
+ * Styled captions, such as YouTube's karaoke captions, repeat a line in a new
+ * cue for each change of its colors. A line that follows or overlaps the same
+ * line is one segment.
+ * @param {{ start: number, end: number, text: string }[]} segments sorted by their start
+ * @returns {{ start: number, end: number, text: string }[]}
+ */
+function mergeRepeatedSegments(segments) {
+  /** @type {Map<string, { start: number, end: number, text: string }>} */
+  const latest = new Map()
+  const merged = []
+  for (const segment of segments) {
+    const previous = latest.get(segment.text)
+    // Within a frame of each other, as cue times are rounded
+    if (previous && segment.start <= previous.end + 0.05) {
+      previous.end = Math.max(previous.end, segment.end)
+      continue
+    }
+    const copy = { ...segment }
+    latest.set(segment.text, copy)
+    merged.push(copy)
+  }
+  return merged
 }
 
 /**

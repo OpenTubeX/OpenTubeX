@@ -19,7 +19,7 @@ function loadParseTranscript() {
   const parsedMarkup = []
   const source = [
     sliceConstant('CUE_STYLE_TAG'),
-    ...['formatTimestamp', 'parseTranscript', 'normalizeRollingCaptions', 'removeOverlappingPrefix', 'parseTimestamp', 'cleanCaptionText']
+    ...['formatTimestamp', 'parseTranscript', 'mergeRepeatedSegments', 'normalizeRollingCaptions', 'removeOverlappingPrefix', 'parseTimestamp', 'cleanCaptionText']
       .map(sliceFunction),
   ].join('\n')
   const parseTranscript = vm.runInNewContext(`${source}\nparseTranscript`, {
@@ -40,6 +40,25 @@ test('transcript cues carry their formatted timestamp from parsing', () => {
   assert.deepEqual(Array.from(segments, ({ text, timestamp }) => ({ text, timestamp })), [
     { text: 'Hello', timestamp: 't1' },
     { text: 'World', timestamp: 't3723' },
+  ])
+})
+
+test('lines that styled captions repeat for each highlighted word are one segment', () => {
+  const { parseTranscript } = loadParseTranscript()
+  // Two lines shown at once, each repeated with the next word highlighted
+  const segments = parseTranscript([
+    'WEBVTT',
+    '00:00:01.000 --> 00:00:01.400\n<c.colorFF>You,</c><c.color80> you</c>',
+    '00:00:01.200 --> 00:00:01.500\n<c.colorFF>you\'re</c><c.color80> right</c>',
+    '00:00:01.400 --> 00:00:02.000\n<c.colorFF>You,</c><c.colorFF> you</c>',
+    '00:00:01.500 --> 00:00:02.000\n<c.colorFF>you\'re</c><c.colorFF> right</c>',
+    '00:00:05.000 --> 00:00:06.000\nYou, you',
+  ].join('\n\n'))
+
+  assert.deepEqual(Array.from(segments, ({ start, end, text }) => ({ start, end, text })), [
+    { start: 1, end: 2, text: 'You, you' },
+    { start: 1.2, end: 2, text: 'you\'re right' },
+    { start: 5, end: 6, text: 'You, you' },
   ])
 })
 

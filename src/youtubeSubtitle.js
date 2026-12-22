@@ -9,7 +9,7 @@ export function isYouTubeSubtitleUrl(value) {
     const url = new URL(value)
     return url.protocol === 'https:' && url.hostname === 'www.youtube.com' &&
       url.port === '' && url.username === '' && url.password === '' &&
-      url.pathname === '/api/timedtext' && ['vtt', 'srt'].includes(url.searchParams.get('fmt'))
+      url.pathname === '/api/timedtext' && ['vtt', 'srt', 'srv3'].includes(url.searchParams.get('fmt'))
   } catch {
     return false
   }

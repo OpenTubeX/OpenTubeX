@@ -31,7 +31,8 @@ final class YtDlpSubtitle {
                 String[] pair = parameter.split("=", 2);
                 if (!URLDecoder.decode(pair[0], "UTF-8").equals("fmt")) continue;
                 String format = pair.length == 2 ? URLDecoder.decode(pair[1], "UTF-8") : "";
-                if (format.equals("vtt") || format.equals("srt")) return format;
+                // srv3 is YouTube's format of styled captions
+                if (format.equals("vtt") || format.equals("srt") || format.equals("srv3")) return format;
                 break;
             }
         } catch (Exception error) {
@@ -48,6 +49,7 @@ final class YtDlpSubtitle {
 
     static String validateText(String format, String text) throws IOException {
         String prefix = format.equals("vtt") ? "^\\uFEFF?WEBVTT(?:[\\t \\r\\n]|$)"
+            : format.equals("srv3") ? "^\\uFEFF?\\s*(?:<\\?xml[^>]*\\?>\\s*)?<timedtext\\b"
             : "^\\uFEFF?\\s*\\d+\\s*\\r?\\n\\d{2,}:\\d{2}:\\d{2},\\d{3} --> \\d{2,}:\\d{2}:\\d{2},\\d{3}";
         if (!Pattern.compile(prefix).matcher(text).find()) throw new IOException("Invalid subtitle");
         return text;
