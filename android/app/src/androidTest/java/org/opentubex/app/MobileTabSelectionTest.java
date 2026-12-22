@@ -19,6 +19,11 @@ import org.junit.runner.RunWith;
 @RunWith(AndroidJUnit4.class)
 public class MobileTabSelectionTest {
     private static final String STORE = "document.querySelector('#app').__vue_app__.config.globalProperties.$store";
+    /**
+     * The swipe classes render before the next frame moves the swiping tabs into place, see
+     * applyPageSwipeTransform, so geometry checks wait for the incoming tab's transform too.
+     */
+    private static final String SWIPE_TARGET_MOVED = "!!document.querySelector('.pageSwipeTo')?.style.transform";
 
     @Test
     public void tabHistoryContextMenuRequiresAnotherNavigationEntry() throws Exception {
@@ -571,7 +576,7 @@ public class MobileTabSelectionTest {
                 evaluate(view, "document.querySelector('.app > .routerView').style.direction = 'rtl'");
                 long downTime = SystemClock.uptimeMillis();
                 touchDownAndMove(view, downTime, x * scale, (x + distance / 2) * scale, y * scale);
-                await(view, "!!document.querySelector('.pageSwipeTo') && " +
+                await(view, SWIPE_TARGET_MOVED + " && " +
                     STORE + ".getters.getPresentedTabId !== window.pageSwipeFirstId");
                 assertEquals("The neighboring page stays flush with the moving page", "true",
                     evaluate(view, "Math.abs(document.querySelector('.pageSwipeTo').getBoundingClientRect().right - document.querySelector('.pageSwipeFrom').getBoundingClientRect().left) <= 1"));
@@ -604,7 +609,8 @@ public class MobileTabSelectionTest {
                     "!!document.querySelector('.pageSwipePrewarm[data-tab-id=\"' + window.pageSwipeThirdId + '\"]')");
                 downTime = SystemClock.uptimeMillis();
                 touchDownAndMove(view, downTime, x * scale, (x + distance / 2) * scale, y * scale);
-                await(view, "document.querySelector('.pageSwipeTo')?.dataset.tabId === String(window.pageSwipeFirstId)");
+                await(view, SWIPE_TARGET_MOVED + " && " +
+                    "document.querySelector('.pageSwipeTo').dataset.tabId === String(window.pageSwipeFirstId)");
                 assertEquals("The previous tab paints above the other prewarmed tab", "true",
                     evaluate(view, """
                         (() => {
