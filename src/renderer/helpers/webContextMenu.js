@@ -15,6 +15,8 @@ import { getAppLinkUrl } from './youtube-link-context-menu'
 // Email and number inputs hide their selection from scripts, so they keep the browser's menu
 const TEXT_INPUT_TYPES = new Set(['text', 'search', 'url', 'tel', 'password'])
 const TIMESTAMP_PATTERN = /(\d{1,2}:)*\d{1,2}:\d{2}/
+// The app shows SVG images too, such as placeholders
+const IMAGE_EXTENSIONS = { ...THUMBNAIL_IMAGE_EXTENSIONS, 'image/svg+xml': 'svg' }
 
 /**
  * @param {Element} target
@@ -121,13 +123,14 @@ async function saveImage(url) {
 
   // Data and blob URLs, such as cached avatars, have no file name
   const urlName = (url.startsWith('http') && new URL(url).pathname.split('/').pop()) || 'image'
-  const extension = THUMBNAIL_IMAGE_EXTENSIONS[image.type] ?? urlName.match(/\.(\w+)$/)?.[1]?.toLowerCase() ?? 'jpg'
+  const mimeType = image.type.split(';')[0].trim().toLowerCase()
+  const extension = IMAGE_EXTENSIONS[mimeType] ?? urlName.match(/\.(\w+)$/)?.[1]?.toLowerCase() ?? 'jpg'
   try {
     await files.saveFile({
       fileName: `${urlName.replace(/\.\w+$/, '')}.${extension}`,
       content: image,
       description: extension.toUpperCase(),
-      mimeType: image.type || 'image/jpeg',
+      mimeType: mimeType || 'image/jpeg',
       extension: `.${extension}`,
       rememberDirectoryId: 'saved-images',
       startIn: 'pictures'
