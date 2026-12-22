@@ -85,7 +85,7 @@ const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js
   [sourceUrl('src/main/ytDlpAutomaticDownloads.js')]: {},
 }, {
   [sourceUrl('src/main/ytDlpBinaries.js')]: [
-    'downloadManagedFfmpeg', 'downloadManagedYtDlp', 'prependJsRuntimeArgument', 'pushProxyArgument',
+    'downloadManagedFfmpeg', 'downloadManagedYtDlp', 'prependCaptionTranslationArguments', 'prependJsRuntimeArgument', 'pushProxyArgument',
     'resolveExecutable', 'resolveFfprobeExecutable', 'ytDlpEnvironment',
   ],
   [sourceUrl('src/main/ytDlpPlayback.js')]: ['pushYtDlpPlaybackAuthenticationArguments'],

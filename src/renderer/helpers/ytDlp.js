@@ -54,6 +54,8 @@ function configuration() {
     bandwidth: store.getters.getYtDlpDownloadBandwidthLimit,
     folder: store.getters.getYtDlpDownloadFolderPath,
     channel: store.getters.getYtDlpChannel,
+    // Read when a download starts, as the post-processor's fallback sends caption text to YouTube
+    translateCaptions: store.getters.getTranslationService !== 'device',
     enabled: store.getters.getEnableDownloads,
     automaticRequireUnmetered: automaticDownloadConditions.includes('unmetered'),
     automaticRequireCharging: automaticDownloadConditions.includes('charging'),

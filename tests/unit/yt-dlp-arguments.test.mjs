@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { ALLOWED_PREFIXES, DENIED_CUSTOM_ARGS, DENIED_SHORT_ARGS, EMBEDDED_SUBTITLES_COMPAT_OPTION, SHORT_ARGS_WITH_VALUES, buildYtDlpDownloadArguments, isSafeDownloadFilenameTemplate, jsRuntimeArguments, ytDlpImpersonationArguments, splitDownloadArguments } from '../../src/ytDlpArguments.js'
+import { ALLOWED_PREFIXES, DENIED_CUSTOM_ARGS, DENIED_SHORT_ARGS, EMBEDDED_SUBTITLES_COMPAT_OPTION, SHORT_ARGS_WITH_VALUES, buildYtDlpDownloadArguments, captionTranslationArguments, isSafeDownloadFilenameTemplate, jsRuntimeArguments, ytDlpImpersonationArguments, splitDownloadArguments } from '../../src/ytDlpArguments.js'
 import { EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_OUTPUT_TEMPLATE, mapExternalPlaybackMetadata, mapPlaybackCaptions, mapPlaybackFormat } from '../../src/ytDlpMetadata.js'
 import { describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadVideo } from '../../src/renderer/helpers/downloadSize.js'
 
@@ -24,6 +24,21 @@ test('Electron runs as the JavaScript runtime only for yt-dlp builds that accept
   for (const version of ['2025.11.11', '2025.10.22', 'unknown', null]) {
     assert.deepEqual(jsRuntimeArguments(version, '/opt/OpenTubeX/opentubex'), [])
   }
+})
+
+test('only downloads that write subtitles load the caption translation plugin', () => {
+  // yt-dlp stops when a `--use-postprocessor` plugin fails to import
+  const plugin = ['--plugin-dirs', '/plugins', '--use-postprocessor', 'OpenTubeXCaptionTranslation:when=video']
+  const video = buildYtDlpDownloadArguments({ videoId, mode: 'video' }).args
+  assert.deepEqual(captionTranslationArguments('2026.12.12', '/plugins', video), [])
+  const subtitles = buildYtDlpDownloadArguments({ videoId, mode: 'video', includeSubtitles: true }).args
+  assert.deepEqual(captionTranslationArguments('2026.12.12', '/plugins', subtitles), plugin)
+  // Custom arguments can write them too, with abbreviated options
+  assert.deepEqual(captionTranslationArguments('2026.12.12', '/plugins', [...video, '--embed-sub']), plugin)
+  assert.deepEqual(captionTranslationArguments('2026.12.12', '/plugins', [...subtitles, '--no-plugin-dirs']), [])
+  // Older releases cannot load post-processors from a plugin folder
+  assert.deepEqual(captionTranslationArguments('2025.02.19', '/plugins', subtitles), [])
+  assert.deepEqual(captionTranslationArguments('2025.03.21', '/plugins', subtitles), plugin)
 })
 
 test('external media downloads use their web URL without treating it as a YouTube ID', () => {

@@ -123,8 +123,8 @@ test('translates the original track when YouTube would refuse a signed-out trans
   assert.equal(await getSubtitleRequestUrl(srtUrl, {}, null, translate), result)
   assert.equal(requested.length, 1)
 
-  // WebVTT requests, like yt-dlp's `de-en` translations, still read YouTube's SRT
-  const vttResult = await getSubtitleRequestUrl(url.replace('tlang=de', 'tlang=fr-en'), {}, null, fakeTranslate)
+  // WebVTT requests, like yt-dlp's translations of named uploaded tracks, still read YouTube's SRT
+  const vttResult = await getSubtitleRequestUrl(url.replace('tlang=de', 'tlang=fr-en-nAmEd-Track'), {}, null, fakeTranslate)
   assert.equal(requested[1].searchParams.get('fmt'), 'srt')
   assert.equal(await (await fetch(vttResult)).text(), [
     'WEBVTT', '',

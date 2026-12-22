@@ -30,6 +30,7 @@ final class YtDlpRuntime {
     private static String mp3ThumbnailBootstrap;
     private static String rumbleHttpBootstrap;
     private static String outputPathsBootstrap;
+    private static String captionTranslationBootstrap;
 
     private static final class RunningProcess {
         final Process process;
@@ -96,6 +97,10 @@ final class YtDlpRuntime {
         }
         try (InputStream input = context.getAssets().open("opentubex_output_paths.py")) {
             outputPathsBootstrap = new String(YtDlpFiles.read(input, 64 * 1024), StandardCharsets.UTF_8);
+        }
+        // Shared with the desktop and iOS apps, see src/ytDlpPlugins
+        try (InputStream input = context.getAssets().open("opentubex_caption_translation.py")) {
+            captionTranslationBootstrap = new String(YtDlpFiles.read(input, 64 * 1024), StandardCharsets.UTF_8);
         }
         initialized = true;
     }
@@ -166,7 +171,8 @@ final class YtDlpRuntime {
             String bootstrap = "import os,sys,runpy,signal\nsignal.signal(signal.SIGINT,signal.default_int_handler)\nos.setsid()\nprint('" + marker + "'+str(os.getpid()),flush=True)\nsys.argv=sys.argv[1:]\nsys.path.insert(0,sys.argv[0])\n"
                 + mp3ThumbnailBootstrap + "\ninstall_mp3_thumbnail_writer()\n"
                 + rumbleHttpBootstrap + "\ninstall_rumble_http()\n"
-                + outputPathsBootstrap + "\ninstall_output_containment()\nrunpy.run_path(sys.argv[0],run_name='__main__')";
+                + outputPathsBootstrap + "\ninstall_output_containment()\n"
+                + captionTranslationBootstrap + "\ninstall_caption_translation()\nrunpy.run_path(sys.argv[0],run_name='__main__')";
             List<String> command = new ArrayList<>(asList(nativeDir + "/libpython.so", "-u", "-c", bootstrap,
                 entryPoint.getAbsolutePath(),
                 "--ignore-config", "--no-plugin-dirs", "--no-cache-dir", "--js-runtimes", "quickjs:" + nativeDir + "/libqjs.so",

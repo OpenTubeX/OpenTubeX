@@ -635,6 +635,8 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func download(_ call: CAPPluginCall) {
         if onMain({ self.download(call) }) { return }
+        // The renderer sends its current settings, which can arrive before its separate configure call
+        if let current = call.getObject("configuration") as? [String: Any] { configuration = current }
         guard let payload = call.getObject("payload") as? [String: Any],
               let mode = payload["mode"] as? String, ["video", "audio", "subtitles", "custom"].contains(mode),
               let args = call.getArray("args") as? [String] else {
@@ -701,6 +703,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
         IOSYtDlpRuntime.run(["operation": "download", "payload": payload, "args": args,
                              "cookies": configuration["useCookies"] as? Bool == true ? configuration["cookies"] ?? "" : "",
                              "bandwidth": configuration["bandwidth"] ?? "",
+                             "translateCaptions": configuration["translateCaptions"] as? Bool ?? false,
                              "concurrency": limit, "parts": parts,
                              "staging": staging.path, "progressFile": progressFile(for: id).path,
                              "controlFile": controlFile(for: id).path, "logFile": logFile(for: id).path]) { [weak self] result in
@@ -919,6 +922,8 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func queue(_ call: CAPPluginCall) {
         if onMain({ self.queue(call) }) { return }
+        // The renderer sends its current settings, which can arrive before its separate configure call
+        if let current = call.getObject("configuration") as? [String: Any] { configuration = current }
         let action = call.getString("action") ?? ""
         for id in records.keys.sorted() {
             let status = records[id]?["status"] as? String ?? ""

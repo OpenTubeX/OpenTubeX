@@ -17,6 +17,8 @@ on:
       - '_scripts/github/install-ffmpeg.sh'
       - '_scripts/github/xcodebuild-*.sh'
       - 'tests/ios_*'
+      # yt-dlp helpers shared with Android and the desktop app
+      - 'src/ytDlpPlugins/**'
       # Agent instructions don't change what the tests run
       - '!**/AGENTS.md'
   schedule:
@@ -58,7 +60,7 @@ jobs:
     - run: bash _scripts/ios/setupYtDlp.sh
       env:
         GH_TOKEN: ${{ github.token }}
-    - run: PYTHONPATH=ios/App/python-packages:ios/App/App python3 -m unittest discover -s tests -p 'ios_*python_test.py'
+    - run: PYTHONPATH=ios/App/python-packages:ios/App/App:src/ytDlpPlugins python3 -m unittest discover -s tests -p 'ios_*python_test.py'
 
   simulator:
     if: github.repository == 'OpenTubeX/OpenTubeX' || github.event_name == 'workflow_dispatch'

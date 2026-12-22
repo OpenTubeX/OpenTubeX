@@ -386,6 +386,12 @@ final class YtDlpDownloads {
                     common.addAll(asList("--cookies", cookies.getAbsolutePath()));
                 }
                 if (bandwidth > 0) common.addAll(asList("--limit-rate", Math.max(1, bandwidth / concurrency) + "K"));
+                // Translating on the device promises to send no text anywhere, which the caption translation
+                // post-processor's fallback does, so it stays off until the renderer says otherwise. Last, so
+                // custom arguments cannot turn it back on.
+                if (!configuration.optBoolean("translateCaptions", false)) {
+                    common.addAll(asList("--extractor-args", "opentubex:caption_translation=off"));
+                }
                 long estimate = record.getJSONObject("retryPayload").optLong("estimatedSizeBytes");
                 record.put("availableSpaceBytes", root.getUsableSpace());
                 if (estimate > 0 && root.getUsableSpace() < estimate) throw new IOException("INSUFFICIENT_SPACE");

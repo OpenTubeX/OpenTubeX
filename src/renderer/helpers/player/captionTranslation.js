@@ -1,5 +1,8 @@
 import { isYouTubeSubtitleUrl } from '../../../youtubeSubtitle.js'
 
+// Downloads translate captions the same way in yt-dlp, see
+// src/ytDlpPlugins/opentubex_caption_translation.py; keep the two in sync.
+
 // A batch whose lines can't be mapped back is spread over its cues by length,
 // so its size bounds how far the text can drift from the speech.
 const MAX_BATCH_CHARACTERS = 1000
@@ -20,11 +23,9 @@ export function getCaptionTranslationLanguage(url) {
   const params = new URL(url).searchParams
   const targetLanguage = params.get('tlang')
   if (!targetLanguage) return null
-  // yt-dlp can name a translation after both languages, e.g. `de-en`
-  const sourceSuffix = `-${params.get('lang')}`
-  return targetLanguage.endsWith(sourceSuffix) && targetLanguage !== sourceSuffix.slice(1)
-    ? targetLanguage.slice(0, -sourceSuffix.length)
-    : targetLanguage
+  // yt-dlp names translations of uploaded tracks after both, e.g. `de-en` or `de-en-<track name>`
+  const source = params.get('lang')?.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return (source && targetLanguage.match(new RegExp(`^(.+?)-${source}(?:-.+)?$`))?.[1]) || targetLanguage
 }
 
 /**
