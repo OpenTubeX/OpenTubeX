@@ -373,8 +373,18 @@
 }
 
 @media only screen and (width <= 680px), only screen and (orientation: landscape) and (height <= 600px) {
+  /* Mid-feed, the header sticks with the rows above the tabs behind the top
+     bar, so only the tabs and groups come back while scrolling up. At the top
+     of the page it is laid out in full. `--subscriptions-header-collapse`
+     comes from `updateHeaderCollapse`. */
   .subscriptionsHeader {
+    inset-block-start: calc(var(--subscriptions-top-bar-block-size) - var(--subscriptions-header-collapse, 0px));
     transition: var(--mobile-nav-reveal-transition);
+  }
+
+  /* Keyboard focus in the rows above the tabs brings them back */
+  .subscriptionsHeader.expanded:not(.unpinned) {
+    inset-block-start: var(--subscriptions-top-bar-block-size);
   }
 
   .subscriptionsHeader.scrollHidden:not(:has(:focus-visible)) {
@@ -409,24 +419,21 @@
   }
 
   .pageTitle {
-    inline-size: 100%;
+    flex: 1 0 auto;
+    max-inline-size: 100%;
   }
 
-  /* Mark all as seen and a bare refresh button share the title's line while
-     they fit onto it */
-  .subscriptionsHeader:is(.markAllSeenBesideTitle, .refreshBesideTitle) .pageTitle {
-    flex: 1 1 0;
-    min-inline-size: 0;
-
-    /* Wrapping would shrink the width measured to decide whether both fit */
-    white-space: nowrap;
-  }
-
+  /* The actions share the title's line while they fit beside it, and take a
+     line of their own between it and the tabs otherwise, so the tabs sit right
+     above the groups (`updateActionsBesideTitle`) */
   .titleActions {
     display: flex;
+    flex: 1 1 auto;
     align-self: center;
     align-items: center;
+    justify-content: flex-end;
     gap: 8px;
+    min-inline-size: 0;
   }
 
   .tabsRow {
@@ -475,6 +482,7 @@
 
   .headerActions {
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 6px;
     inline-size: 100%;
   }
@@ -487,6 +495,12 @@
   .headerActions .headerRefreshWidget:has(> .lastRefreshTimestamp) {
     flex-basis: 100%;
     inline-size: 100%;
+  }
+
+  /* The refresh status shares its row with Mark all as seen */
+  .headerActions > .markAllSeenButton ~ .headerRefreshWidget {
+    flex: 1 1 0;
+    min-inline-size: 0;
   }
 
   /* The RSS feed manager button shares the refresh status row, unless the feed
@@ -547,17 +561,11 @@
 
   /* Matches the view toggle and sort select, instead of FtButton's 48px phone
      height. Outranks FtButton's phone rules. */
-  .headerActions > .markAllSeenButton.markAllSeenButton,
-  .titleActions > .markAllSeenButton.markAllSeenButton {
+  .headerActions > .markAllSeenButton.markAllSeenButton {
     --button-height: 36px;
 
     min-block-size: 36px;
     order: 2;
-  }
-
-  /* Before the refresh button, whose actions have order 2 */
-  .titleActions > .markAllSeenButton.markAllSeenButton {
-    order: 1;
   }
 
   .headerActions.hasAutoRefreshStatus:has(> .markAllSeenButton) .markAllSeenButton {
@@ -576,29 +584,40 @@
   }
 }
 
-/* Too narrow for the New feed's controls on one row, so Mark all as seen moves
-   to its own row and the sort control keeps room to show its value. The width
-   leaves room for longer translations. */
+/* Too narrow for Mark all as seen's label beside the other controls, so it
+   shows only its icon and the New feed's sort control takes the space left
+   beside the view toggle and the icon buttons. The width leaves room for
+   longer translations. */
 @media only screen and (width <= 600px) {
+  /* Only its icon, like the view and refresh buttons beside it, so it shares
+     their row instead of taking one of its own. Its name and tooltip stay. */
+  .headerActions > .markAllSeenButton.markAllSeenButton {
+    --button-padding-inline: 0;
+
+    justify-content: center;
+    inline-size: 36px;
+  }
+
+  .markAllSeenLabel {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .newFeedActions:has(> .markAllSeenButton) {
     display: grid;
-    grid-template-areas:
-      '. sort refresh'
-      'mark mark mark';
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: '. sort mark refresh';
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
-    row-gap: 12px;
-
-    /* Keyboard focus follows the rows, reaching Mark all as seen last. */
-    reading-flow: source-order;
   }
 
   /* The sort select and manage button sit in the group of header controls */
   .newFeedActions:has(> .markAllSeenButton):has(.headerManageFeeds) {
-    grid-template-areas:
-      '. . sort refresh'
-      'mark mark mark mark';
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: '. . sort mark refresh';
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
   }
 
   .newFeedActions:has(> .markAllSeenButton) .headerSortSelect {
@@ -608,12 +627,36 @@
 
   .newFeedActions > .markAllSeenButton {
     grid-area: mark;
-    justify-self: start;
-    reading-order: 1;
   }
 
   .newFeedActions:has(> .markAllSeenButton) :deep(.refreshActions) {
     grid-area: refresh;
+  }
+
+  /* The refresh status shares its row with Mark all as seen and the refresh
+     button, in their focus order */
+  .headerActions.statusOnly:has(> .markAllSeenButton) {
+    --refresh-button-column: 3;
+    --refresh-button-row-span: 2;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 6px 8px;
+  }
+
+  .headerActions.statusOnly:has(> .markAllSeenButton) .headerRefreshWidget {
+    display: contents;
+  }
+
+  .headerActions.statusOnly:has(> .markAllSeenButton) > .markAllSeenButton {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  /* Beside both lines of the status */
+  .headerActions.statusOnly.hasAutoRefreshStatus > .markAllSeenButton.markAllSeenButton {
+    grid-row: 1 / span 2;
   }
 }
 

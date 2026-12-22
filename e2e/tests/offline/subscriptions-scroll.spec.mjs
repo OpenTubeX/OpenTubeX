@@ -227,6 +227,14 @@ test('mobile header hides fully and returns on a deliberate upward scroll', { ta
   const headerTop = () => header.evaluate(element => element.getBoundingClientRect().top)
   // The header sticks right below the top chrome, whatever the tab bar adds to it.
   const stickyOffset = () => page.locator('.topNav').evaluate(element => element.getBoundingClientRect().bottom)
+  // Mid-feed, only the feed tabs and the rows below them come back, right below
+  // the top chrome, while the title stays behind it.
+  const revealedCollapsed = async () => {
+    const offset = await stickyOffset()
+    const titleBottom = await page.locator('.pageTitle').evaluate(element => element.getBoundingClientRect().bottom)
+    const tabsTop = await page.locator('.subscriptionsHeader .tabsRow').evaluate(element => element.getBoundingClientRect().top)
+    return titleBottom <= offset + 1 && tabsTop >= offset - 1 && tabsTop <= offset + 16
+  }
 
   await scrollFeedTo(page, 600)
   await expect.poll(headerBottom).toBeLessThanOrEqual(0)
@@ -236,13 +244,15 @@ test('mobile header hides fully and returns on a deliberate upward scroll', { ta
   await scrollFeedTo(page, 580)
   await expect.poll(headerBottom).toBeLessThanOrEqual(0)
   await scrollFeedTo(page, 530)
-  await expect.poll(async () => Math.abs(await headerTop() - await stickyOffset())).toBeLessThanOrEqual(1)
+  await expect.poll(revealedCollapsed).toBe(true)
   await attachScreenshot('mobile header revealed')
 
   await scrollFeedTo(page, 620)
   await expect.poll(headerBottom).toBeLessThanOrEqual(0)
+  // At the top of the feed, the whole header shows again.
   await scrollFeedTo(page, 0)
   await expect.poll(headerTop).toBeGreaterThanOrEqual(await stickyOffset() - 1)
+  await expect(page.locator('.pageTitle')).toBeInViewport({ ratio: 1 })
 
   await setWindowSize(app, page, { width: 640, height: 375 })
   await scrollFeedTo(page, 600)
@@ -250,7 +260,7 @@ test('mobile header hides fully and returns on a deliberate upward scroll', { ta
   await scrollFeedTo(page, 580)
   await expect.poll(headerBottom).toBeLessThanOrEqual(0)
   await scrollFeedTo(page, 530)
-  await expect.poll(async () => Math.abs(await headerTop() - await stickyOffset())).toBeLessThanOrEqual(1)
+  await expect.poll(revealedCollapsed).toBe(true)
 
   // A hidden phone header must become sticky again after resizing to desktop.
   await scrollFeedTo(page, 600)
@@ -284,6 +294,13 @@ test('mobile header keeps focused controls visible and hides the taller New feed
   await expect.poll(() => header.evaluate(element => element.getBoundingClientRect().bottom)).toBeLessThanOrEqual(0)
   await videosTab.focus()
   await expect(videosTab).toBeInViewport()
+  // The refresh status above the tabs comes back below the top bar with
+  // keyboard focus, although only the tabs come back mid-feed
+  await page.keyboard.press('Shift+Tab')
+  const refresh = page.locator('.subscriptionsHeader .refreshButton .iconButton')
+  await expect(refresh).toBeFocused()
+  const topBarBottom = await page.locator('.topNav').evaluate(element => element.getBoundingClientRect().bottom)
+  await expect.poll(() => refresh.evaluate(element => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(topBarBottom - 1)
 
   await page.locator('[data-subscription-feed-tab="all"]').click()
   await expect(page.locator('[data-new-feed-tab="videos"]')).toBeInViewport()

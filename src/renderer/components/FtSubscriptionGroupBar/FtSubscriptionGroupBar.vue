@@ -7,6 +7,7 @@
     :panel-id="panelId"
     can-pin
     :pinned="activeGroupPinned"
+    :single-line="singleLine"
     @select="selectGroup"
     @edit="openEditor"
     @toggle-pin="togglePinned"
@@ -35,6 +36,11 @@ defineProps({
   panelId: {
     type: String,
     default: null
+  },
+  /** Keeps the groups on one line, with a menu for the rest */
+  singleLine: {
+    type: Boolean,
+    default: false
   }
 })
 
