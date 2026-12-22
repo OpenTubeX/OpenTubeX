@@ -720,7 +720,7 @@
 .select-highlight {
   position: absolute;
   block-size: 60%;
-  inline-size: 100px;
+  inline-size: min(100px, 100%);
   inset-block-start: 25%;
   inset-inline-start: 0;
   pointer-events: none;
