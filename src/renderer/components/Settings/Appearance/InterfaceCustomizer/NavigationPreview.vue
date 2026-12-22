@@ -151,6 +151,7 @@ import FtProfileIcon from '../../../FtProfileIcon/FtProfileIcon.vue'
 
 import store from '../../../../store/index'
 import { youtubeImageUrlToInvidious } from '../../../../helpers/api/invidious'
+import { isValidPlaylistBookmark } from '../../../../helpers/playlist-bookmarks'
 import { getProfileTextColor } from '../../../../helpers/colors'
 import { getFirstCharacter } from '../../../../helpers/strings'
 import { translateProfileName } from '../../../../helpers/profileSwitching'
@@ -208,7 +209,7 @@ const hasPins = computed(() => {
   if (pinnedGroupIds.size > 0 && store.getters.getSubscriptionGroupList.some(group => pinnedGroupIds.has(group.id))) return true
   const pinnedIds = new Set(store.getters.getPinnedPlaylistIds)
   return pinnedIds.size > 0 && (store.getters.getAllPlaylists.some(playlist => pinnedIds.has(playlist._id)) ||
-    store.getters.getPlaylistBookmarks.some(bookmark => pinnedIds.has(bookmark?.playlist?.id)))
+    store.getters.getPlaylistBookmarks.some(bookmark => isValidPlaylistBookmark(bookmark) && pinnedIds.has(bookmark.playlist.id)))
 })
 const showMobileMore = computed(() => items.value.length > 5 || hasPins.value)
 const mobilePrimaryItems = computed(() => showMobileMore.value ? items.value.slice(0, 4) : items.value)

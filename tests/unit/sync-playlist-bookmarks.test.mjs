@@ -20,10 +20,13 @@ vm.runInContext(source
 
 function createStore(playlistBookmarks = []) {
   const state = reactive({ settings: { playlistBookmarks } })
+  const unpinned = []
   return {
     state,
+    unpinned,
     getters: { get getPlaylistBookmarks() { return state.settings.playlistBookmarks } },
     dispatch: async (action, value) => {
+      if (action === 'unpinRemovedPlaylistBookmarks') return unpinned.push(...value)
       assert.equal(action, 'updateActivePlaylistBookmarks')
       state.settings.playlistBookmarks = value(state.settings.playlistBookmarks)
       return true
@@ -68,6 +71,8 @@ test('syncs saved playlists from reactive state to another device with enhanced 
   await context.syncPlaylistBookmarks(adapter, secondDevice, secondSnapshot, { allowDataLoss: true })
   assert.deepEqual(await adapter.getPlaylistBookmarks(), [])
   assert.equal(secondDevice.state.settings.playlistBookmarks.length, 0)
+  // The removal also leaves the pins on the device that synced it
+  assert.deepEqual(secondDevice.unpinned, [saved.playlist.id])
 })
 
 test('keeps playlist bookmarks saved while the sync waits for the server', async () => {

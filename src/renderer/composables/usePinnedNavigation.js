@@ -45,7 +45,8 @@ export function usePinnedNavigation() {
       if (playlist != null) return [{ ...playlist, route: { path: `/playlist/${id}`, query: { playlistType: 'user' } } }]
       const bookmark = bookmarks.get(id)
       if (bookmark == null) return []
-      const thumbnail = bookmark.playlist.thumbnail_url || null
+      // Synced data can hold anything here, so only a string address counts.
+      const thumbnail = typeof bookmark.playlist.thumbnail_url === 'string' && bookmark.playlist.thumbnail_url !== '' ? bookmark.playlist.thumbnail_url : null
       const query = {
         ...(thumbnail ? { playlistThumbnail: thumbnail } : {}),
         ...(bookmark.isShow === true ? { show: '1' } : {}),
@@ -74,8 +75,9 @@ export function usePinnedNavigation() {
     if (playlist.customThumbnail) return playlist.customThumbnail
     // Saved playlists load their thumbnail through Invidious only when it is the backend, like on the Playlists page.
     if (playlist.bookmarkThumbnail !== undefined) {
+      // Invidious serves video thumbnails at the same path as YouTube.
       return playlist.bookmarkThumbnail && backendPreference.value === 'invidious'
-        ? youtubeImageUrlToInvidious(playlist.bookmarkThumbnail, currentInvidiousInstanceUrl.value)
+        ? playlist.bookmarkThumbnail.replace('https://i.ytimg.com', currentInvidiousInstanceUrl.value)
         : playlist.bookmarkThumbnail
     }
     const video = playlist.videos[0]
