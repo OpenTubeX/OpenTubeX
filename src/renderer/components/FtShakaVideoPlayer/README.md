@@ -17,4 +17,4 @@ When `shaka-player` changes version, including through an upstream merge, diff t
 - our CSS overrides against Shaka's new rules, including pseudo-elements (5.3 moved the submenu chevron to `::after`);
 - how often Shaka dispatches the events we react to, and where it moves focus (5.3 sends `submenuclose` on every seek bar input and focuses the player container);
 - which state Shaka now updates only on transitions or events, and whether our code changes that state without them (see Controls visibility);
-- that every hunk of `patches/shaka-player@<version>.patch` is ported to both the `ui/` source and the compiled `dist/shaka-player.ui-es2021.js` the app runs.
+- that every hunk of `patches/shaka-player@<version>.patch` is ported to both its `lib/` or `ui/` source file and the compiled `dist/shaka-player.ui-es2021.js` the app runs.
