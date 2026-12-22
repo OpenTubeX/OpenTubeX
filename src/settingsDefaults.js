@@ -115,7 +115,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     translationService: 'youtube',
     // When translating on the device downloads its engine and models: `always`, `manual` only for
     // translations the user starts, or `ask` before each download, which also skips their updates
-    translationModelDownloads: 'always',
+    translationModelDownloads: 'manual',
     // The directions of the downloaded on-device models, such as `de-en`, that load at startup and stay in memory
     translationModelsKeptLoaded: [],
     enableCaptionTranslations: false,
