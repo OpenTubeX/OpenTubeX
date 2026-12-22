@@ -294,6 +294,8 @@ export function createUrlOpener({ rootAppUrl, createWindow, confirmUrl }) {
     }
 
     let tab = options.reuseEmptyRootTab ? getReusableOpenUrlTab(tabManager) : null
+    // Without tabs, the shown tab opens the link
+    if (!TabManager.areTabsEnabled()) tab ??= tabManager.tabs.get(tabManager.activeTabId ?? tabManager.presentedTabId) ?? null
 
     if (!tab) {
       tab = await tabManager.createTabWithPreference({

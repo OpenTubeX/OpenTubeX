@@ -47,7 +47,7 @@ function applyTwitchLiveStreams({ live, channelIds }) {
  */
 function getLiveConfiguration() {
   // The desktop app plays their streams in background tabs, see main/twitchLiveAutoplay.js
-  const autoplayed = new Set(process.env.IS_ELECTRON ? store.getters.getTwitchAutoplayLiveChannels : [])
+  const autoplayed = new Set(process.env.IS_ELECTRON && store.getters.getTabsEnabled ? store.getters.getTwitchAutoplayLiveChannels : [])
   const channels = getFollowedChannels().flatMap((channel) => {
     const { platform, id, name, url } = channel
     const login = platform === 'twitch' ? parseTwitchChannelLogin(url) : null

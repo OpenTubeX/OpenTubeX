@@ -1432,6 +1432,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
           delete result.sessions
           break
         }
+        // Without tabs, the next sync after they are back merges the sessions again
+        if (sessions === null && !rootGetters.getTabsEnabled) skippedCollections.add(collection)
         if (sessions !== null) {
           next.sessionsV2 = sessions.document
           result.sessions = sessions.sessionsToApply.reduce(
@@ -2201,15 +2203,16 @@ const actions = {
     }
   },
 
-  async refreshSyncServerEvents({ commit, dispatch, rootState, state }, { background = false, fresh = false } = {}) {
+  async refreshSyncServerEvents({ commit, dispatch, rootGetters, rootState, state }, { background = false, fresh = false } = {}) {
     const settings = { ...rootState.settings }
     if (!settings.syncServerEnabled || !settings.syncServerToken || !settings.syncServerPrivacyKey) return
     const identity = JSON.stringify([settings.syncServerUrl, settings.syncServerToken,
       settings.syncServerPrivacyKey, settings.syncServerDeviceId])
     if (eventsRefresh?.identity === identity) {
-      const refreshed = await eventsRefresh.promise
+      // A fresh refresh also runs after one that failed
+      const refreshed = fresh ? await eventsRefresh.promise.catch(() => false) : await eventsRefresh.promise
       if (fresh || (!background && refreshed === false)) {
-        return actions.refreshSyncServerEvents({ commit, dispatch, rootState, state })
+        return actions.refreshSyncServerEvents({ commit, dispatch, rootGetters, rootState, state })
       }
       return
     }
@@ -2258,7 +2261,8 @@ const actions = {
           }
         } else if (event.recipient === settings.syncServerDeviceId &&
             process.env.IS_NATIVE &&
-            !(process.env.IS_CAPACITOR && (isAppHidden() || rootState.settings.enableMobileTabs === false))) {
+            rootGetters.getTabsEnabled &&
+            !(process.env.IS_CAPACITOR && isAppHidden())) {
           const receiptKey = `sync-received:${JSON.stringify([settings.syncServerUrl, settings.syncServerUsername, settings.syncServerDeviceId])}`
           let receipts = []
           try { receipts = JSON.parse(localStorage.getItem(receiptKey) ?? '[]') } catch {}
@@ -2277,7 +2281,11 @@ const actions = {
             } finally {
               if (!opened) localStorage.setItem(receiptKey, JSON.stringify(receipts))
             }
-            if (!opened) throw new Error('Unable to open the received video')
+            if (!opened) {
+              // Tabs turned off while it opened, so it waits for them as other requests do
+              if (!rootGetters.getTabsEnabled) continue
+              throw new Error('Unable to open the received video')
+            }
             showToastOnAllTabs(i18n.global.t('Settings.Sync Settings.Video Received', { title: value.title }), 6000, ['fas', 'devices'])
           }
           await client.acknowledgeDeviceRequest(event.id)

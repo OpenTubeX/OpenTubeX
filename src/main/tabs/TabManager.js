@@ -33,12 +33,15 @@ import {
   getStoredStartupProfileSettings,
   getStoredRememberTabNavigationHistory,
   getTabCloseFocus,
+  areTabsEnabled,
   normalizeNewTabPosition,
   refreshStoredSkipSilenceSettings,
   refreshStoredTabCloseFocus,
+  refreshStoredTabsEnabled,
   setEnableSkipSilenceByDefault,
   setShowSkipSilenceButton,
-  setTabCloseFocus
+  setTabCloseFocus,
+  setTabsSetting
 } from './tabPreferences.js'
 import {
   cloneRoute,
@@ -70,6 +73,8 @@ const SESSION_SAVE_DELAY_MS = 250
 const RAPID_TAB_CREATION_BATCH_DELAY_MS = 40
 const RAPID_TAB_CREATION_BATCH_MAX_DELAY_MS = 100
 const transferringTabIds = new Set()
+/** Sync replacements in progress, which a change of the tabs setting waits for */
+let syncApplyCount = 0
 const TAB_LOADING_SOURCE_MOUNT = 'mount'
 const TAB_LOADING_SOURCE_RENDERER = 'renderer'
 
@@ -123,6 +128,64 @@ export class TabManager {
   static setEnableSkipSilenceByDefault = setEnableSkipSilenceByDefault
   static setShowSkipSilenceButton = setShowSkipSilenceButton
   static refreshStoredSkipSilenceSettings = refreshStoredSkipSilenceSettings
+  static areTabsEnabled = areTabsEnabled
+  static refreshStoredTabsEnabled = refreshStoredTabsEnabled
+
+  /**
+   * Turning tabs off leaves every window with the tab it shows, and turning
+   * them on again in the same session brings back the others.
+   * @param {'enableMobileTabs' | 'tvLayout'} settingId
+   * @param {unknown} value
+   */
+  static setTabsSetting(settingId, value) {
+    setTabsSetting(settingId, value)
+    TabManager._applyTabsSetting()
+  }
+
+  /** Hides or shows the other tabs of each window as the setting asks. */
+  static _applyTabsSetting() {
+    // A sync replacement in progress finishes first, so it replaces every
+    // window's tabs or none, and the windows hide or show them after it
+    if (syncApplyCount > 0) return
+    const enabled = areTabsEnabled()
+    for (const manager of tabManagers.values()) {
+      if (enabled) manager.showHiddenTabs()
+      else if (!manager._hiddenTabs) manager.hideOtherTabs()
+    }
+  }
+
+  /**
+   * Replaces windows' tabs with synced sessions while a change of the tabs
+   * setting waits.
+   * @template T
+   * @param {() => Promise<T>} replace
+   * @returns {Promise<T>}
+   */
+  static async runSyncApply(replace) {
+    syncApplyCount += 1
+    try {
+      return await replace()
+    } finally {
+      syncApplyCount -= 1
+      TabManager._applyTabsSetting()
+    }
+  }
+
+  /**
+   * Hidden tabs save their navigation history only while it is remembered, as
+   * the renderer has the shown tabs do. They keep it for Back and Forward.
+   * @param {boolean} remembered
+   */
+  static setHiddenNavigationHistoriesSaved(remembered) {
+    for (const manager of tabManagers.values()) {
+      if (!manager._hiddenTabs) continue
+      for (const tab of manager._hiddenTabs.tabs.values()) {
+        tab.persistNavigationHistory = remembered && tab.navigationHistory != null
+      }
+      manager._scheduleSessionSave()
+    }
+  }
+
   // Called through the class so tests can replace the stored landing page.
   static getStoredLandingRoute = getStoredLandingRoute
 
@@ -304,7 +367,7 @@ export class TabManager {
    * @param {number} targetWindowId
    */
   static async moveTabToWindow(tabId, targetWindowId) {
-    if (transferringTabIds.has(tabId)) {
+    if (transferringTabIds.has(tabId) || !areTabsEnabled()) {
       return false
     }
 
@@ -333,6 +396,8 @@ export class TabManager {
 
       if (
         !mounted ||
+        // Without tabs, the destination would keep its shown tab out of reach
+        !areTabsEnabled() ||
         source.browserWindow.isDestroyed() ||
         target.browserWindow.isDestroyed() ||
         !source.tabs.has(tabId)
@@ -430,6 +495,11 @@ export class TabManager {
     this.contextMenuSubscriptionNewFeedTab = false
     this.contextMenuSubscriptionFeedHasNewContent = false
     this.contextMenuTabBarVertical = false
+    /**
+     * The tabs that turning tabs off hid, and the order of all tabs then.
+     * @type {{ order: string[], tabs: Map<string, TabInfo> } | null}
+     */
+    this._hiddenTabs = null
     this._sessionSaveTimer = null
     this._lastSessionSaveContent = null
     this._lastSyncSessionContent = null
@@ -800,13 +870,21 @@ export class TabManager {
     return TabManager.getStoredLandingRoute(this.profileSettings ?? await getStoredStartupProfileSettings())
   }
 
-  async createTabWithPreference(options = {}) {
+  /**
+   * @param {object} [options]
+   * @param {boolean} [options.newTabOnly] open nothing instead of the shown tab while tabs are off
+   */
+  async createTabWithPreference({ newTabOnly = false, ...options } = {}) {
+    const openWithoutTabs = () => newTabOnly ? null : this._openInShownTab(options)
+    if (!areTabsEnabled() && this.tabs.size > 0) return openWithoutTabs()
     const openPosition = options.openPosition == null
       ? await getStoredNewTabPosition()
       : normalizeNewTabPosition(options.openPosition)
     const tabOptions = options.url || options.route
       ? options
       : { ...options, route: await this.getLandingRoute() }
+    // Tabs may have turned off while the preferences loaded
+    if (!areTabsEnabled() && this.tabs.size > 0) return openWithoutTabs()
 
     const canBatchRapidCreation = this.activeTabId != null && tabOptions.makeActive === false
     const deferUpdates = canBatchRapidCreation && this._rapidTabCreationBatch != null
@@ -874,6 +952,107 @@ export class TabManager {
       return
     }
     this._broadcastStateUpdate()
+  }
+
+  /**
+   * Without tabs, a window opens pages in the tab it shows, as the mobile apps do.
+   * @param {{ url?: string, route?: string, query?: object, isIncognito?: boolean, makeActive?: boolean }} options
+   * @returns {TabInfo | null} the shown tab, or null for an incognito page,
+   *   which a regular tab would add to the history, and for a background page,
+   *   such as a video sent from another device, which waits for tabs instead
+   */
+  _openInShownTab({ url, route, query, isIncognito = false, makeActive = true }) {
+    const tab = this.tabs.get(this.activeTabId ?? this.presentedTabId)
+    if (!tab || makeActive === false || (isIncognito === true && !tab.isIncognito)) return null
+    if (url || route) {
+      const location = this._resolveTabLocation(url, route, query)
+      this.bridge.send(IpcChannels.CHANGE_VIEW, { tabId: tab.id, route: location.route.fullPath })
+    }
+    return tab
+  }
+
+  /**
+   * Keeps the selected tab and hides the others until tabs are turned on again.
+   * The window's session keeps them, so they also come back after a restart.
+   * The streams that Twitch live autoplay plays close, as it opens no tabs
+   * while they are off.
+   */
+  hideOtherTabs() {
+    const shownTabId = this.activeTabId ?? this.presentedTabId
+    if (!this.tabs.has(shownTabId)) return
+    // A window that restores a session while it hides tabs hides those too
+    const order = this._tabsWithHidden().map(tab => tab.id)
+    /** @type {Map<string, TabInfo>} */
+    const hidden = new Map(this._hiddenTabs?.tabs)
+    const closingTabIds = []
+    for (const tab of this.tabs.values()) {
+      if (tab.id === shownTabId || tab.isTransferStaged === true) continue
+      // Tabs waiting for their replacement to present are already closed for the user
+      if (this._deferredCloseTabIds.has(tab.id) || isLiveAutoplayTab(tab)) {
+        closingTabIds.push(tab.id)
+        continue
+      }
+      hidden.set(tab.id, tab)
+    }
+    this._hiddenTabs = { order, tabs: hidden }
+    if (this.activeTabId !== shownTabId) this.activateTab(shownTabId)
+
+    for (const tab of hidden.values()) {
+      this.previews.clearRefresh(tab)
+      this.tabs.delete(tab.id)
+      this.previews.forget(tab.id)
+      this._deferredUnloadTabIds.delete(tab.id)
+      this._deferredStartupTabIds.delete(tab.id)
+      this._startupMountQueue.delete(tab.id)
+      this._resolveTabMountWaiters(tab.id, Number.MAX_SAFE_INTEGER, false)
+      // Shown again unloaded, so they load once selected
+      tab.loadState = 'unloaded'
+      tab.automaticallyUnloaded = false
+      tab.mountDeferred = false
+      tab.preloadInBackground = false
+      tab.isPlaying = false
+      tab.loadingSources = new Set()
+      tab.isLoading = false
+      tab.refreshKey += 1
+      if (this.contextMenuTabId === tab.id) this.contextMenuTabId = null
+      // The selected tab replaces one still shown while it mounts
+      if (this.presentedTabId === tab.id) this.presentedTabId = null
+    }
+    this.selectedTabIds = this.selectedTabIds.filter(tabId => this.tabs.has(tabId))
+    for (const tabId of closingTabIds) this.closeTab(tabId)
+    this._broadcastStateUpdate()
+    this._scheduleSessionSave()
+  }
+
+  /**
+   * The window's tabs with those that turning tabs off hid, in their order
+   * @returns {TabInfo[]}
+   */
+  _tabsWithHidden() {
+    const hidden = this._hiddenTabs
+    if (!hidden) return Array.from(this.tabs.values())
+    const current = new Map(this.tabs)
+    const tabs = []
+    for (const tabId of hidden.order) {
+      const tab = current.get(tabId) ?? hidden.tabs.get(tabId)
+      if (!tab) continue
+      tabs.push(tab)
+      current.delete(tabId)
+    }
+    // Tabs opened since then, such as a landing page in place of a closed one
+    tabs.push(...current.values())
+    return tabs
+  }
+
+  /** Puts the tabs that turning tabs off hid back where they were. */
+  showHiddenTabs() {
+    if (!this._hiddenTabs) return
+    const tabs = this._tabsWithHidden()
+    this._hiddenTabs = null
+    this.tabs = new Map(tabs.map(tab => [tab.id, tab]))
+    this._normalizeTabGroups()
+    this._broadcastStateUpdate()
+    this._scheduleSessionSave()
   }
 
   /** Whether the shown tab is incognito, so a window opened from it starts with an incognito tab */
@@ -1527,7 +1706,7 @@ export class TabManager {
    */
   duplicateTab(tabId) {
     const tab = this.tabs.get(tabId)
-    if (!tab) return null
+    if (!tab || !areTabsEnabled()) return null
 
     return this.createTab({
       url: tab.url,
@@ -1548,6 +1727,7 @@ export class TabManager {
    * @returns {Promise<TabInfo|null>}
    */
   async restoreClosedTab(closedTabId = null) {
+    if (!areTabsEnabled()) return null
     const closingTabId = closedTabId == null ? this._getReopenableClosingTabId() : null
     if (closingTabId != null) {
       this._deferredCloseTabIds.delete(closingTabId)
@@ -1559,6 +1739,9 @@ export class TabManager {
       return this.tabs.get(closingTabId) ?? null
     }
 
+    const persistHistory = await getStoredRememberTabNavigationHistory()
+    // Tabs may have turned off meanwhile, and the closed tab stays reopenable
+    if (!areTabsEnabled()) return null
     const index = closedTabId == null
       ? this.closedTabs.length - 1
       : this.closedTabs.findIndex(tab => tab.id === closedTabId)
@@ -1576,7 +1759,7 @@ export class TabManager {
       groupId: closedTab.groupId,
       history: closedTab.history,
       historyIndex: closedTab.historyIndex,
-      persistHistory: await getStoredRememberTabNavigationHistory(),
+      persistHistory,
       _preferredIndex: restoreIndex,
       makeActive: true
     })
@@ -2695,7 +2878,8 @@ export class TabManager {
 
   getSessionData() {
     this._resolveSessionTimestamp()
-    const tabs = Array.from(this.tabs.values())
+    // With the tabs that turning tabs off hid, which come back with them
+    const tabs = this._tabsWithHidden()
       // A presented tab stays mounted until its replacement is ready, but a
       // shutdown during that handoff must not resurrect the already-closed tab.
       .filter(tab => (
@@ -2766,7 +2950,8 @@ export class TabManager {
 
   /** The synced session without its timestamp. */
   _buildSyncSession() {
-    const tabs = Array.from(this.tabs.values())
+    // With the hidden tabs, so a session read while tabs turn off or on is never missing them
+    const tabs = this._tabsWithHidden()
       .filter(tab => !tab.isIncognito && !isLiveAutoplayTab(tab) && !this._deferredCloseTabIds.has(tab.id))
       .map(tab => ({
         id: tab.id,
@@ -3019,7 +3204,7 @@ export class TabManager {
     clearTimeout(this._sessionSaveTimer)
     this._sessionSaveTimer = null
     this._sessionPersistenceDisabled = true
-    const clearedTabs = Array.from(this.tabs.values())
+    const clearedTabs = this._tabsWithHidden()
       .filter(tab => tab.isTransferStaged !== true)
     await Promise.all([
       ...clearedTabs.map(tab => tabPreviewStorage.remove(tab.previewFileName)),
@@ -3050,6 +3235,7 @@ export class TabManager {
 
     const preserveUpdatedAt = Number.isFinite(sessionData.updatedAt)
     const persistenceWasDisabled = this._sessionPersistenceDisabled
+    let stoppedSavingHistories = false
     if (preserveUpdatedAt) this._sessionPersistenceDisabled = true
 
     try {
@@ -3072,6 +3258,8 @@ export class TabManager {
       await Promise.all([...avatars].map(async ([fileName, data]) => {
         avatars.set(fileName, await data)
       }))
+      // Without tabs, the other tabs stay hidden, so none of them loads
+      const tabsEnabled = areTabsEnabled()
 
       await this.runBatched(() => {
         for (const tabData of sessionData.tabs) {
@@ -3081,11 +3269,11 @@ export class TabManager {
           const previewFileName = normalizeTabPreviewFileName(tabData.previewFileName)
           const avatarFileName = normalizeTabPreviewFileName(tabData.avatarFileName)
           const avatarDataUrl = avatars.get(avatarFileName) ?? null
-          const loadInBackground = !loadLandingPage && (loadInactiveTabs || (restoreTabLoadState && tabData.isUnloaded === false))
+          const loadInBackground = tabsEnabled && !loadLandingPage && (loadInactiveTabs || (restoreTabLoadState && tabData.isUnloaded === false))
           const deferForActiveWatchTab = prioritizeActiveWatchTab &&
             !makeActive &&
             loadInBackground
-          const restoreAsUnloaded = (loadLandingPage && !makeActive) || deferForActiveWatchTab || (!loadInactiveTabs && !makeActive && (
+          const restoreAsUnloaded = ((loadLandingPage || !tabsEnabled) && !makeActive) || deferForActiveWatchTab || (!loadInactiveTabs && !makeActive && (
             (restoreTabLoadState && tabData.isUnloaded === true) ||
             (!loadInBackground && hasSavedTitle)
           ))
@@ -3149,11 +3337,22 @@ export class TabManager {
           }
         }
       })
+      // Without tabs, the window shows only the tab it showed, as on mobile.
+      // Checked again, as tabs may have turned off while the avatars loaded.
+      if (!areTabsEnabled()) this.hideOtherTabs()
+      // Remembering the histories may have turned off while the avatars loaded,
+      // and unloaded tabs report none to save until they navigate
+      if (restoreNavigationHistory && !await getStoredRememberTabNavigationHistory()) {
+        for (const tab of this._tabsWithHidden()) tab.persistNavigationHistory = false
+        stoppedSavingHistories = true
+      }
 
       return this.tabs.size > 0
     } finally {
       if (preserveUpdatedAt) this._updateSessionTimestamp(true)
       this._sessionPersistenceDisabled = persistenceWasDisabled
+      // Saves were held while restoring
+      if (stoppedSavingHistories) this._scheduleSessionSave()
     }
   }
 

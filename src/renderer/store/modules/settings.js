@@ -490,6 +490,20 @@ const sideEffectHandlers = {
     }
   },
 
+  // Session sync skips the tabs while they are off, so it catches up once they
+  // are back on, after a sync that is still running and skipped them
+  enableMobileTabs: async ({ dispatch, rootGetters, rootState }) => {
+    // Side effects run before the new value is committed
+    await Promise.resolve()
+    if (!rootGetters.getTabsEnabled || !rootState.settings.syncServerEnabled) return
+    dispatch('scheduleSyncServer', 'sessions')
+    // Videos sent from other devices wait for tabs, also without session sync.
+    // A refresh still running may have skipped them, so this one runs after it.
+    dispatch('refreshSyncServerEvents', { fresh: true })
+      .catch(error => console.error('Failed to open the videos sent while tabs were off', error))
+  },
+  tvLayout: (context) => sideEffectHandlers.enableMobileTabs(context),
+
   rememberTabNavigationHistory: (_, value) => {
     // Sync (or clear) the histories of already-open tabs right away,
     // so toggling doesn't require a navigation in every tab first.

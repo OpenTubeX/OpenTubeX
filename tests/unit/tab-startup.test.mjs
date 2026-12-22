@@ -769,6 +769,23 @@ test('a window whose synced replacement never ran gets its own session back, or 
   assert.notEqual(manager.sessionId, 'remote')
 })
 
+test('turning tabs off during a synced replacement waits for it, then hides the synced tabs', async t => {
+  t.after(() => TabManager.setTabsSetting('enableMobileTabs', true))
+  const manager = createManager(t, 'local')
+  manager.createTab({ route: '/subscriptions' })
+  const synced = { ...session(3), sessionId: 'remote', activeTabId: 'tab-1' }
+  manager.claimSyncSession('remote')
+  const replacement = TabManager.runSyncApply(() => manager.replaceFromSyncData(synced))
+  TabManager.setTabsSetting('enableMobileTabs', false)
+  assert.equal(await replacement, true)
+  manager.releaseSyncSessionClaim()
+  assert.equal(manager.sessionId, 'remote')
+  assert.deepEqual([...manager.tabs.keys()], ['tab-1'])
+  // The session sync reads never misses the hidden tabs
+  assert.deepEqual(manager.getSyncSession().tabs.map(tab => tab.id), ['tab-0', 'tab-1', 'tab-2'])
+  assert.deepEqual(manager.getSessionData().tabs.map(tab => tab.id), ['tab-0', 'tab-1', 'tab-2'])
+})
+
 for (const initialization of ['creation', 'restore', 'sync replacement']) {
   test(`local session metadata preserves synchronized timestamps after ${initialization}`, async t => {
     t.mock.timers.enable({ apis: ['setTimeout'] })
@@ -1149,4 +1166,76 @@ test('repeated query parameters are collected without copying the accumulated va
   }
   assert.equal(route.query.q.length, count)
   assert.ok(copied < 10 * count, `${copied} values copied`)
+})
+
+test('turning tabs off keeps the selected tab, opens pages in it, and brings the others back in place', async t => {
+  t.after(() => TabManager.setTabsSetting('enableMobileTabs', true))
+  const manager = createManager(t)
+  const sent = []
+  manager.browserWindow.webContents.send = (channel, payload) => sent.push([channel, payload])
+  manager.markRendererReady()
+  const saved = session(3)
+  saved.activeTabId = 'tab-1'
+  await manager.restoreFromData(saved, { restoreTabLoadState: true })
+  presentActive(manager)
+
+  // Also tabs that were opening when tabs turned off stay out of reach, and a
+  // renderer request, such as the last tab of another device's session, leaves
+  // the shown page as it is
+  const opening = manager.createTabWithPreference({ route: '/history', makeActive: false })
+  sent.length = 0
+  const openingFromRenderer = manager.createTabWithPreference({ route: '/history', newTabOnly: true })
+  TabManager.setTabsSetting('enableMobileTabs', false)
+  assert.equal(await opening, null)
+  assert.equal(await openingFromRenderer, null)
+  assert.deepEqual(sent.filter(([channel]) => channel === IpcChannels.CHANGE_VIEW), [])
+  assert.deepEqual([...manager.tabs.keys()], ['tab-1'])
+  // The session keeps them for a restart
+  assert.deepEqual(manager.getSessionData().tabs.map(tab => tab.id), ['tab-0', 'tab-1', 'tab-2'])
+  assert.equal(manager.getSessionData().activeTabId, 'tab-1')
+
+  sent.length = 0
+  const opened = await manager.createTabWithPreference({ route: '/subscriptions', query: { tab: 'videos' } })
+  assert.equal(opened.id, 'tab-1')
+  assert.deepEqual(sent, [[IpcChannels.CHANGE_VIEW, { tabId: 'tab-1', route: '/subscriptions?tab=videos' }]])
+  // A page sent to the background, such as from another device, waits for tabs
+  assert.equal(await manager.createTabWithPreference({ route: '/history', makeActive: false }), null)
+  // And the renderer's requests, such as another device's session, open nothing
+  assert.equal(await manager.createTabWithPreference({ route: '/history', newTabOnly: true }), null)
+  // A regular tab would keep an incognito page in the history
+  assert.equal(await manager.createTabWithPreference({ route: '/history', isIncognito: true }), null)
+  assert.equal(sent.length, 1)
+  assert.equal(await manager.restoreClosedTab(), null)
+  assert.equal(manager.duplicateTab('tab-1'), null)
+  assert.equal(manager.tabs.size, 1)
+
+  // A hidden tab saves its history only while it is remembered, and keeps it
+  manager._hiddenTabs.tabs.get('tab-0').navigationHistory = [{ route: { path: '/history', query: {} }, title: 'History' }]
+  manager._hiddenTabs.tabs.get('tab-0').persistNavigationHistory = true
+  assert.ok(manager.getSessionData().tabs[0].history)
+  TabManager.setHiddenNavigationHistoriesSaved(false)
+  assert.equal(manager.getSessionData().tabs[0].history, undefined)
+  TabManager.setHiddenNavigationHistoriesSaved(true)
+  assert.ok(manager.getSessionData().tabs[0].history)
+
+  TabManager.setTabsSetting('enableMobileTabs', true)
+  assert.deepEqual([...manager.tabs.keys()], ['tab-0', 'tab-1', 'tab-2'])
+  assert.equal(manager.activeTabId, 'tab-1')
+  assert.deepEqual([...manager.tabs.values()].map(tab => tab.loadState), ['unloaded', 'loaded', 'unloaded'])
+})
+
+test('windows restore only their selected tab while tabs are off, and keep the others', async t => {
+  t.after(() => TabManager.setTabsSetting('tvLayout', false))
+  TabManager.setTabsSetting('tvLayout', true)
+  const manager = createManager(t)
+  const saved = session(3)
+  saved.activeTabId = 'tab-1'
+  await manager.restoreFromData(saved, { restoreTabLoadState: true })
+  assert.deepEqual([...manager.tabs.keys()], ['tab-1'])
+  assert.equal(manager.activeTabId, 'tab-1')
+  assert.deepEqual(manager.getSessionData().tabs.map(tab => tab.id), ['tab-0', 'tab-1', 'tab-2'])
+
+  TabManager.setTabsSetting('tvLayout', false)
+  assert.deepEqual([...manager.tabs.keys()], ['tab-0', 'tab-1', 'tab-2'])
+  assert.equal(manager.activeTabId, 'tab-1')
 })

@@ -298,6 +298,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     rootGetters: {
       getActiveDataScope: dataScope,
       get getPlaylistBookmarks() { return Array.isArray(settings.playlistBookmarks) ? settings.playlistBookmarks : [] },
+      get getTabsEnabled() { return !settings.tvLayout && settings.enableMobileTabs !== false },
     },
     state: store.exports.state,
     commit: (action, value) => {

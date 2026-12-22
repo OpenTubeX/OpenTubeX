@@ -106,6 +106,38 @@ export async function refreshStoredSkipSilenceSettings() {
   }
 }
 
+// Turning tabs off, or the TV layout, which has no tab bar, leaves each window
+// with the tab it shows. Cached like the close focus, as tab creation checks it.
+let enableTabs = true
+let tvLayout = false
+
+/**
+ * @param {'enableMobileTabs' | 'tvLayout'} settingId
+ * @param {unknown} value
+ */
+export function setTabsSetting(settingId, value) {
+  if (settingId === 'enableMobileTabs') enableTabs = value !== false
+  else tvLayout = value === true
+}
+
+/** Like the renderer's `getTabsEnabled` */
+export function areTabsEnabled() {
+  return enableTabs && !tvLayout
+}
+
+/**
+ * @returns {Promise<void>}
+ */
+export async function refreshStoredTabsEnabled() {
+  try {
+    const settings = await readSettings(['enableMobileTabs', 'tvLayout'])
+    setTabsSetting('enableMobileTabs', settings.enableMobileTabs)
+    setTabsSetting('tvLayout', settings.tvLayout)
+  } catch (error) {
+    console.error('Failed to load whether tabs are enabled:', error)
+  }
+}
+
 /**
  * @returns {Promise<'end' | 'afterCurrent' | 'afterCurrentInOrder'>}
  */

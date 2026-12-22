@@ -2146,7 +2146,7 @@ function getTabSyncAdapter() {
 }
 
 export async function syncSessions(client, store, previous = null, { accountClient = client, onRetryBaseline } = {}) {
-  if (process.env.IS_CAPACITOR && store.state.settings.enableMobileTabs === false) return null
+  if (!store.getters.getTabsEnabled) return null
 
   const tabs = getTabSyncAdapter()
   if (typeof tabs?.getSyncSessions !== 'function' ||
@@ -2163,7 +2163,7 @@ export async function syncSessions(client, store, previous = null, { accountClie
   // After a conflicting upload, merge against the downloaded document, so its
   // changes do not look like local ones. Without one, keep the previous baseline.
   onRetryBaseline?.(() => remote === null || (Array.isArray(remote) && remote.length === 0) ? previous : remote)
-  if (process.env.IS_CAPACITOR && store.state.settings.enableMobileTabs === false) return null
+  if (!store.getters.getTabsEnabled) return null
   const { deviceId, legacyDeviceIds } = getTabSessionDeviceIdentity(store.state.settings)
   const revokedLogins = getRevokedSyncSessionLogins(remote, deviceId)
   let reclaimDeviceSessions = false
@@ -2199,9 +2199,10 @@ export async function syncSessions(client, store, previous = null, { accountClie
 
   if (!metadataEquals(local, merged.sessionsToApply) && merged.sessionsToApply.length > 0) {
     const applied = await tabs.applySyncSessions(merged.sessionsToApply)
-    if (!applied) throw new Error('Failed to apply synced tab sessions')
+    // Desktop applies none once tabs are off, which pauses sync below
+    if (!applied && store.getters.getTabsEnabled) throw new Error('Failed to apply synced tab sessions')
   }
-  if (process.env.IS_CAPACITOR && store.state.settings.enableMobileTabs === false) return null
+  if (!store.getters.getTabsEnabled) return null
   if (!metadataEquals(remote, merged.document)) {
     await client.putSessions(merged.document)
   }

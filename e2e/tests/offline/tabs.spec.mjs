@@ -836,6 +836,30 @@ test.describe('tab bar', () => {
     await expect(page.locator(sel.tabs)).toHaveCount(1)
   })
 
+  test('turning tabs off hides the tab bar, opens links in place, and brings the tabs back', async ({ page }) => {
+    await page.evaluate(() => window.ftElectron.tabs.create({ route: '/history', title: 'History', makeActive: false, lazyLoad: true }))
+    await expect(page.locator(sel.tabs)).toHaveCount(2)
+    const topNavTop = () => page.locator('.topNav').evaluate(element => element.getBoundingClientRect().top)
+    expect(await topNavTop()).toBeGreaterThan(0)
+
+    await page.evaluate(() => window.$store.dispatch('updateEnableMobileTabs', false))
+    await expect(page.locator('.tabBar')).toHaveCount(0)
+    // The header takes the tab bar's place
+    await expect.poll(topNavTop).toBe(0)
+    const mainTabs = () => page.evaluate(async () => (await window.ftElectron.tabs.getState()).tabs.map(tab => tab.route.path))
+    await expect.poll(mainTabs).toEqual(['/subscriptions'])
+
+    await page.keyboard.press('Control+t')
+    await page.locator(sel.sideNavLink('history')).click({ button: 'middle' })
+    await expect(page).toHaveURL(/#\/history/)
+    expect(await mainTabs()).toEqual(['/history'])
+
+    await page.evaluate(() => window.$store.dispatch('updateEnableMobileTabs', true))
+    await expect(page.locator(sel.tabs)).toHaveCount(2)
+    await expect(page.locator(sel.activeTab)).toHaveAttribute('data-tab-id', await page.evaluate(() => window.$store.getters.getActiveTabId))
+    expect(await mainTabs()).toEqual(['/history', '/history'])
+  })
+
   test('each tab keeps its own route', async ({ page }) => {
     await goTo(page, 'history')
     await expect(page).toHaveURL(/#\/history/)

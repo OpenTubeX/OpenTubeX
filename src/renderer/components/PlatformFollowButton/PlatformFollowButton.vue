@@ -228,7 +228,8 @@ async function toggle() {
  * its own, see main/twitchLiveAutoplay.js, as the mobile apps don't run in the
  * background.
  */
-const autoplayShown = computed(() => !!process.env.IS_ELECTRON && props.platform === 'twitch' && !!followed.value)
+// The streams play in background tabs
+const autoplayShown = computed(() => !!process.env.IS_ELECTRON && store.getters.getTabsEnabled && props.platform === 'twitch' && !!followed.value)
 // Only Twitch announces live streams, and the others have no options yet
 const notificationsShown = computed(() => supportsNotificationHistory && props.platform === 'twitch' && !!followed.value &&
   store.getters.getNotificationMode !== 'off')

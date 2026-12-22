@@ -335,7 +335,7 @@ function runApp() {
         {
           label: contextMenuLabel('Open in a New Tab'),
           // Only show the option for in-app URLs and not external ones
-          visible: isInAppUrl,
+          visible: isInAppUrl && TabManager.areTabsEnabled(),
           // Resolves with the tab, which the link morphs into
           click: async () => {
             const manager = TabManager.getFromWebContents(webContents)
@@ -364,7 +364,7 @@ function runApp() {
         },
         {
           label: contextMenuLabel('Open in an Incognito Tab'),
-          visible: isInAppUrl,
+          visible: isInAppUrl && TabManager.areTabsEnabled(),
           click: () => {
             return TabManager.getFromWebContents(webContents)?.createTabWithPreference({
               url: parameters.linkURL,
@@ -472,6 +472,7 @@ function runApp() {
               ),
           enabled: textShortEnoughForSearch,
           visible: (
+            TabManager.areTabsEnabled() &&
             !isInAppUrl &&
             !parameters.isEditable &&
             (parameters.linkURL != null && !parameters.linkURL.includes(parameters.selectionText) && !(/(\d{1,2}:)*\d{1,2}:\d{2}/.test(parameters.linkText))) &&
@@ -667,7 +668,8 @@ function runApp() {
     tabs: {
       async open(login, streamId) {
         const route = getTwitchLiveAutoplayRoute(login, streamId)
-        if (!route || isQuitting) return null
+        // The streams play in background tabs, which the app has none of without tabs
+        if (!route || isQuitting || !TabManager.areTabsEnabled()) return null
         // A window hidden to the tray plays it too, and without one, the app
         // opens one there, as it runs in the background
         let window = mainWindow && !mainWindow.isDestroyed() ? mainWindow : TabManager.getWindows().find(item => !item.isDestroyed())
@@ -675,7 +677,8 @@ function runApp() {
         const manager = TabManager.getForWindow(window.id)
         if (!manager) return null
         await manager.initialTabsCreated
-        if (window.isDestroyed()) return null
+        // Tabs may have turned off while the window opened
+        if (window.isDestroyed() || !TabManager.areTabsEnabled()) return null
         // At the end, apart from the user's tabs
         const tab = await manager.createTabWithPreference({
           route: route.path, query: route.query, makeActive: false, openPosition: 'end', openerTabId: null
@@ -2371,6 +2374,16 @@ function runApp() {
       case 'tabCloseFocus':
         TabManager.setTabCloseFocus(data.value)
         break
+      case 'enableMobileTabs':
+      case 'tvLayout':
+        TabManager.setTabsSetting(data._id, data.value)
+        // The tab menu items
+        await setMenu()
+        break
+      case 'rememberTabNavigationHistory':
+        // The renderer does this for the tabs it shows
+        TabManager.setHiddenNavigationHistoriesSaved(data.value === true)
+        break
       case 'diagnosticLogging':
         setDiagnosticLogging(data.value === true)
         break
@@ -2757,6 +2770,9 @@ function runApp() {
       return undefined
     })
     const keyboardShortcuts = getConfiguredKeyboardShortcuts(keyboardShortcutsSetting)
+    // Without tabs, Close Tab closes the window and Reload Tab reloads the page.
+    // Hidden items would still take their shortcuts, so the others are left out.
+    const tabsEnabled = TabManager.areTabsEnabled()
     const reloadTabs = (_menuItem, browserWindow) => {
       if (browserWindow && !appShortcutBlockedWindows.has(browserWindow)) {
         const tabManager = TabManager.getForWindow(browserWindow.id)
@@ -3039,7 +3055,7 @@ function runApp() {
       {
         label: t('Settings.Theme Settings.Sections.Tabs'),
         submenu: [
-          {
+          tabsEnabled && {
             label: t('New Tab'),
             accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.NEW_TAB),
             click: (_menuItem, browserWindow) => {
@@ -3053,7 +3069,7 @@ function runApp() {
               }
             }
           },
-          {
+          tabsEnabled && {
             label: t('New Incognito Tab'),
             accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.NEW_INCOGNITO_TAB),
             click: (_menuItem, browserWindow) => {
@@ -3103,7 +3119,7 @@ function runApp() {
             click: reloadTabs,
             visible: false,
           },
-          {
+          tabsEnabled && {
             label: t('Context Menu.Reopen Closed Tab'),
             accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.RESTORE_CLOSED_TAB),
             click: (_menuItem, browserWindow) => {
@@ -3115,8 +3131,8 @@ function runApp() {
               }
             }
           },
-          { type: 'separator' },
-          {
+          tabsEnabled && { type: 'separator' },
+          tabsEnabled && {
             label: t('App Menu.Next Tab'),
             accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.NEXT_TAB),
             click: (_menuItem, browserWindow) => {
@@ -3131,7 +3147,7 @@ function runApp() {
               }
             }
           },
-          {
+          tabsEnabled && {
             label: t('App Menu.Previous Tab'),
             accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.PREV_TAB),
             click: (_menuItem, browserWindow) => {
@@ -3146,7 +3162,7 @@ function runApp() {
               }
             }
           }
-        ]
+        ].filter((v) => v !== false)
       },
       {
         role: 'window',

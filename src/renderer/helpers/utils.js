@@ -475,6 +475,11 @@ export function isUnloadedBackgroundTabClick(event) {
     event.ctrlKey && event.altKey && !event.shiftKey
 }
 
+function isPresentedTabIncognito() {
+  const navigation = getTabNavigationService()
+  return navigation.store.getters.getTabIncognito(navigation.getPresentedTabId()) === true
+}
+
 /**
  * Opens an internal path in the same window, a new tab, or a new window.
  * Optionally with query params and setting the contents of the search bar in the new window.
@@ -498,7 +503,8 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
   if (!doCreateNewWindow) rememberOpenedTabAvatar(path, query, avatar)
 
   if (process.env.IS_ELECTRON) {
-    if (doCreateNewTab) {
+    // Without tabs, the page opens here instead, as on mobile
+    if (doCreateNewTab && getTabNavigationService().store.getters.getTabsEnabled) {
       // Open in new tab
       let route = path
       if (route.startsWith('/')) {
@@ -552,8 +558,9 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
     } else if (doCreateNewWindow) {
       // Open in new window
       window.ftElectron.openInNewWindow(path, query, searchQueryText, incognito, title)
-    } else {
-      // Navigate in the presented logical tab.
+    } else if (!incognito || isPresentedTabIncognito()) {
+      // Navigate in the presented logical tab. Without tabs, an incognito page
+      // opens nowhere else, and a regular tab would keep it in its history.
       getTabNavigationService().pushPresented({
         path,
         query,
@@ -586,6 +593,7 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
       })
     }
 
+    if (incognito && !isPresentedTabIncognito()) return
     return getTabNavigationService().pushPresented({
       path,
       query,

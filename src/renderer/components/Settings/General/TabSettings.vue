@@ -5,7 +5,6 @@
   >
     <div class="settingsRows">
       <FtSettingSwitchRow
-        v-if="IS_CAPACITOR"
         setting="enableMobileTabs"
         :description="t('Tooltips.General Settings.Enable Tabs')"
         :title="t('Settings.General Settings.Enable Tabs')"
@@ -191,6 +190,7 @@
       <FtSettingsRow
         v-if="USING_ELECTRON && isVerticalTabBarPosition(tabBarPosition)"
         :title="t('Settings.Theme Settings.Vertical Tab Height')"
+        :description="tabsOffHint"
         :icon="['fas', 'grip-lines']"
       >
         <FtSlider
@@ -201,6 +201,7 @@
           :min-value="MIN_VERTICAL_TAB_HEIGHT"
           :max-value="MAX_VERTICAL_TAB_HEIGHT"
           :step="VERTICAL_TAB_HEIGHT_STEP"
+          :disabled="!store.getters.getTabsEnabled"
           value-extension="px"
           @input="previewVerticalTabHeight"
           @change="verticalTabHeight = $event"
@@ -244,12 +245,10 @@ import { getMissingTabAvatarTabs, loadMissingTabAvatars } from '../../../helpers
 import { getLocalizedShortcut, showToast } from '../../../helpers/utils'
 
 const USING_ELECTRON = !!process.env.IS_ELECTRON
-const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 
 const { t } = useI18n()
 
-// The TV layout turns tabs off everywhere, and the mobile apps can turn them
-// off with the switch above.
+// The TV layout turns tabs off, and so does the switch above.
 const tabsOffHint = computed(() => {
   if (store.getters.getTabsEnabled) return ''
   if (store.getters.getTvLayout) {

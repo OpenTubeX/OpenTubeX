@@ -270,13 +270,14 @@ const generalAppShortcuts = computed(() => getLocalizedShortcutNamesAndValues(
   ]
 ))
 
-// The mobile apps handle tab shortcuts only with mobile tabs, and have no
-// desktop tab organizer, tab bar orientations, or windows.
+// The apps handle tab shortcuts only with tabs, though desktop windows still
+// close and reload with them. The mobile apps have no desktop tab organizer,
+// tab bar orientations, or windows.
 const tabAppShortcuts = computed(() => getLocalizedShortcutNamesAndValues(
   configuredKeyboardShortcuts.value.APP.GENERAL,
   ['APP', 'GENERAL'],
-  process.env.IS_CAPACITOR && !store.getters.getTabsEnabled
-    ? []
+  !store.getters.getTabsEnabled
+    ? process.env.IS_ELECTRON ? ['CLOSE_TAB', 'RELOAD_TAB', 'RELOAD_TAB_ALT'] : []
     : [
         'NEW_TAB',
         'NEW_INCOGNITO_TAB',
@@ -337,9 +338,9 @@ const windowAndViewAppShortcuts = computed(() => getLocalizedShortcutNamesAndVal
 // Only while the setting is on, and only the actions this app has
 const vimShortcutCodes = computed(() => {
   if (!store.getters.getVimNavigation || store.getters.getTelevision) return []
-  const tabs = process.env.IS_ELECTRON || (process.env.IS_CAPACITOR && store.getters.getTabsEnabled)
+  const tabs = (process.env.IS_ELECTRON || process.env.IS_CAPACITOR) && store.getters.getTabsEnabled
   return Object.keys(DefaultKeyboardShortcuts.APP.VIM).filter(code =>
-    (code !== 'OPEN_LINK_IN_NEW_TAB' || process.env.IS_ELECTRON) &&
+    (code !== 'OPEN_LINK_IN_NEW_TAB' || (process.env.IS_ELECTRON && tabs)) &&
     (tabs || !['NEW_TAB', 'CLOSE_TAB', 'RESTORE_CLOSED_TAB', 'PREV_TAB', 'NEXT_TAB'].includes(code))
   )
 })

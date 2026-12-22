@@ -250,9 +250,7 @@ let progressToastPointerY = 0
 const toastPosition = computed(() => {
   return normalizeToastPosition(store.getters.getToastPosition)
 })
-const tabBarPosition = computed(() => process.env.IS_ELECTRON
-  ? store.getters.getTabBarPosition
-  : null)
+const tabBarPosition = computed(() => store.getters.getShownTabBarPosition)
 const hasHorizontalTabBar = computed(() => ['top', 'bottom'].includes(tabBarPosition.value))
 const tabBarToastClasses = computed(() => ({
   'horizontal-tabs': hasHorizontalTabBar.value,
