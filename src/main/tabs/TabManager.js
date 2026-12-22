@@ -3336,7 +3336,14 @@ export class TabManager {
       })
       // Without tabs, the window shows only the tab it showed, as on mobile.
       // Checked again, as tabs may have turned off while the avatars loaded.
-      if (!areTabsEnabled()) this.hideOtherTabs()
+      if (!areTabsEnabled()) {
+        this.hideOtherTabs()
+        // The renderer clears the histories of the tabs it shows, and remembering
+        // them may have turned off while the avatars loaded
+        if (restoreNavigationHistory && !await getStoredRememberTabNavigationHistory()) {
+          TabManager.forgetHiddenNavigationHistories()
+        }
+      }
 
       return this.tabs.size > 0
     } finally {
