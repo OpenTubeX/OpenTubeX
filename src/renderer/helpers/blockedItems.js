@@ -1,0 +1,58 @@
+import { reactive } from 'vue'
+
+import store from '../store/index'
+import { isVideoHiddenByPreferences } from './subscriptionFilters'
+
+/**
+ * Whether a list shows the entry blurred because a block list matches it.
+ * Lists that blur entries must remove them with the `...ToRemove` block list getters.
+ * The hidden videos apply where hidden channels do, and also in subscription feeds.
+ * @param {object} video
+ * @param {{ useChannelsHidden?: boolean, useVideosHidden?: boolean, hideChannelsBasedOnText?: boolean }} [options]
+ */
+export function isBlurredByBlockLists(video, { useChannelsHidden = true, useVideosHidden = useChannelsHidden, hideChannelsBasedOnText = true } = {}) {
+  return store.getters.getBlurBlockedItemsActive && isVideoHiddenByPreferences(video, {
+    hiddenChannelNames: useChannelsHidden ? store.getters.getActiveChannelsHiddenNames : undefined,
+    hiddenVideoIds: useVideosHidden ? store.getters.getActiveVideosHiddenIds : undefined,
+    forbiddenTitles: store.getters.getActiveForbiddenTitles,
+    hideChannelsBasedOnText,
+  })
+}
+
+/**
+ * Whether one of the texts, such as a title and its channel's name, contains
+ * forbidden text of the block list
+ * @param {(string | undefined | null)[]} texts
+ * @param {string[]} forbiddenTitles in lowercase
+ */
+export function containsForbiddenText(texts, forbiddenTitles) {
+  if (forbiddenTitles.length === 0) return false
+  return texts.some(text => {
+    const lowerCaseText = text?.toLowerCase()
+    return lowerCaseText != null && forbiddenTitles.some(forbidden => lowerCaseText.includes(forbidden))
+  })
+}
+
+/**
+ * Whether a list of items of other platforms or RSS feeds shows the item
+ * blurred, as the block list matches its title or channel
+ * @param {{ title?: string, author?: string }} item
+ */
+export function isFeedItemBlurred(item) {
+  return store.getters.getBlurBlockedItemsActive && containsForbiddenText([item.title, item.author], store.getters.getActiveForbiddenTitles)
+}
+
+/**
+ * Keys of blocked items revealed this session, shared so that windowed and cached lists
+ * keep them revealed when they remount the item.
+ * @type {Set<string>}
+ */
+export const revealedBlockedItems = reactive(new Set())
+
+// Showing a hidden video forgets its reveal, so hiding it again covers it even
+// in cards that weren't mounted to see the change.
+store.watch((_state, getters) => getters.getVideosHiddenIds, (ids, previous) => {
+  for (const videoId of previous) {
+    if (!ids.has(videoId)) revealedBlockedItems.delete(videoId)
+  }
+})

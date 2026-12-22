@@ -1,0 +1,428 @@
+{
+  "estimatedResults": "3",
+  "contents": {
+    "sectionListRenderer": {
+      "contents": [
+        {
+          "chipCloudRenderer": {
+            "chips": [
+              {
+                "chipCloudChipRenderer": {
+                  "text": {
+                    "simpleText": "All"
+                  },
+                  "isSelected": true
+                }
+              }
+            ]
+          }
+        },
+        {
+          "shelfRenderer": {
+            "headerRenderer": {
+              "shelfHeaderRenderer": {
+                "avatarLockup": {
+                  "avatarLockupRenderer": {
+                    "title": {
+                      "simpleText": "Search results for sample query"
+                    }
+                  }
+                }
+              }
+            },
+            "content": {
+              "horizontalListRenderer": {
+                "items": [
+                  {
+                    "adSlotRenderer": {
+                      "adSlotMetadata": {
+                        "slotId": "sample-slot",
+                        "slotType": "SLOT_TYPE_IN_FEED",
+                        "slotPhysicalPosition": 1
+                      }
+                    }
+                  },
+                  {
+                    "lockupViewModel": {
+                      "contentImage": {
+                        "thumbnailViewModel": {
+                          "image": {
+                            "sources": [
+                              {
+                                "url": "https://i.ytimg.com/vi/sampleVid01/hqdefault.jpg",
+                                "width": 320,
+                                "height": 180
+                              }
+                            ]
+                          },
+                          "overlays": [
+                            {
+                              "thumbnailBottomOverlayViewModel": {
+                                "badges": [
+                                  {
+                                    "thumbnailBadgeViewModel": {
+                                      "text": "12:34",
+                                      "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "metadata": {
+                        "lockupMetadataViewModel": {
+                          "title": {
+                            "content": "Sample restricted video"
+                          },
+                          "metadata": {
+                            "contentMetadataViewModel": {
+                              "metadataRows": [
+                                {
+                                  "metadataParts": [
+                                    {
+                                      "text": {
+                                        "content": "Sample Creator"
+                                      }
+                                    },
+                                    {
+                                      "text": {
+                                        "content": "1.2K"
+                                      },
+                                      "accessibilityLabel": "1.2 thousand views",
+                                      "leadingIcon": {
+                                        "name": "PLAY_ARROW_OUTLINED",
+                                        "height": 12,
+                                        "width": 12
+                                      }
+                                    },
+                                    {
+                                      "text": {
+                                        "content": "3d ago"
+                                      },
+                                      "accessibilityLabel": "3 days ago"
+                                    }
+                                  ],
+                                  "maxLines": 1
+                                }
+                              ],
+                              "delimiter": " "
+                            }
+                          }
+                        }
+                      },
+                      "contentId": "sampleVid01",
+                      "contentType": "LOCKUP_CONTENT_TYPE_MUSIC",
+                      "rendererContext": {
+                        "commandContext": {
+                          "onTap": {
+                            "innertubeCommand": {
+                              "watchEndpoint": {
+                                "videoId": "sampleVid01"
+                              }
+                            }
+                          },
+                          "onLongPress": {
+                            "innertubeCommand": {
+                              "showMenuCommand": {
+                                "contentId": "sampleVid01",
+                                "menu": {
+                                  "menuRenderer": {
+                                    "items": [
+                                      {
+                                        "menuNavigationItemRenderer": {
+                                          "text": {
+                                            "runs": [
+                                              {
+                                                "text": "Play"
+                                              }
+                                            ]
+                                          },
+                                          "navigationEndpoint": {
+                                            "watchEndpoint": {
+                                              "videoId": "sampleVid01"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "menuNavigationItemRenderer": {
+                                          "text": {
+                                            "runs": [
+                                              {
+                                                "text": "Go to channel"
+                                              }
+                                            ]
+                                          },
+                                          "navigationEndpoint": {
+                                            "browseEndpoint": {
+                                              "browseId": "UCsampleCreator00000000a"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "title": {
+                                  "simpleText": "Sample restricted video"
+                                },
+                                "subtitle": {
+                                  "simpleText": "Sample Creator"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "lockupViewModel": {
+                      "contentImage": {
+                        "thumbnailViewModel": {
+                          "image": {
+                            "sources": [
+                              {
+                                "url": "https://yt3.ggpht.com/sample-avatar=s88",
+                                "width": 88,
+                                "height": 88
+                              },
+                              {
+                                "url": "https://yt3.ggpht.com/sample-avatar=s176",
+                                "width": 176,
+                                "height": 176
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "metadata": {
+                        "lockupMetadataViewModel": {
+                          "title": {
+                            "content": "Sample Channel"
+                          },
+                          "metadata": {
+                            "contentMetadataViewModel": {
+                              "metadataRows": [
+                                {
+                                  "metadataParts": [
+                                    {
+                                      "text": {
+                                        "content": "@samplechannel"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "metadataParts": [
+                                    {
+                                      "text": {
+                                        "content": "15.8M subscribers"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ],
+                              "delimiter": " • "
+                            }
+                          }
+                        }
+                      },
+                      "contentId": "UCsampleChannel0000000ab",
+                      "contentType": "LOCKUP_CONTENT_TYPE_CHANNEL",
+                      "rendererContext": {
+                        "commandContext": {
+                          "onTap": {
+                            "innertubeCommand": {
+                              "browseEndpoint": {
+                                "browseId": "UCsampleChannel0000000ab"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "lockupViewModel": {
+                      "contentImage": {
+                        "collectionThumbnailViewModel": {
+                          "primaryThumbnail": {
+                            "thumbnailViewModel": {
+                              "image": {
+                                "sources": [
+                                  {
+                                    "url": "https://i.ytimg.com/vi/sampleVid01/hqdefault.jpg",
+                                    "width": 320,
+                                    "height": 180
+                                  }
+                                ]
+                              },
+                              "overlays": [
+                                {
+                                  "thumbnailOverlayBadgeViewModel": {
+                                    "thumbnailBadges": [
+                                      {
+                                        "thumbnailBadgeViewModel": {
+                                          "text": "12 videos",
+                                          "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      "metadata": {
+                        "lockupMetadataViewModel": {
+                          "title": {
+                            "content": "Sample playlist"
+                          },
+                          "metadata": {
+                            "contentMetadataViewModel": {
+                              "metadataRows": [
+                                {
+                                  "metadataParts": [
+                                    {
+                                      "text": {
+                                        "content": "Sample Curator",
+                                        "commandRuns": [
+                                          {
+                                            "startIndex": 0,
+                                            "length": 14,
+                                            "onTap": {
+                                              "innertubeCommand": {
+                                                "browseEndpoint": {
+                                                  "browseId": "UCsampleCurator00000000b"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "maxLines": 1
+                                }
+                              ],
+                              "delimiter": " "
+                            }
+                          }
+                        }
+                      },
+                      "contentId": "PLsamplePlaylist",
+                      "contentType": "LOCKUP_CONTENT_TYPE_PLAYLIST"
+                    }
+                  },
+                  {
+                    "lockupViewModel": {
+                      "contentImage": {
+                        "collectionThumbnailViewModel": {
+                          "primaryThumbnail": {
+                            "thumbnailViewModel": {
+                              "image": {
+                                "sources": [
+                                  {
+                                    "url": "https://i.ytimg.com/vi/sampleVid01/hqdefault.jpg",
+                                    "width": 320,
+                                    "height": 180
+                                  }
+                                ]
+                              },
+                              "overlays": [
+                                {
+                                  "thumbnailOverlayBadgeViewModel": {
+                                    "thumbnailBadges": [
+                                      {
+                                        "thumbnailBadgeViewModel": {
+                                          "text": "Mix",
+                                          "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      "metadata": {
+                        "lockupMetadataViewModel": {
+                          "title": {
+                            "content": "Mix • Sample"
+                          }
+                        }
+                      },
+                      "contentId": "RDsampleMix",
+                      "contentType": "LOCKUP_CONTENT_TYPE_PLAYLIST"
+                    }
+                  }
+                ],
+                "continuations": [
+                  {
+                    "nextContinuationData": {
+                      "continuation": "sample-continuation"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "shelfRenderer": {
+            "headerRenderer": {
+              "shelfHeaderRenderer": {
+                "avatarLockup": {
+                  "avatarLockupRenderer": {
+                    "title": {
+                      "simpleText": "Shorts"
+                    }
+                  }
+                }
+              }
+            },
+            "content": {
+              "horizontalListRenderer": {
+                "items": [
+                  {
+                    "lockupViewModel": {
+                      "contentImage": {
+                        "thumbnailViewModel": {
+                          "image": {
+                            "sources": [
+                              {
+                                "url": "https://i.ytimg.com/vi/sampleShrt1/hqdefault.jpg",
+                                "width": 320,
+                                "height": 180
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "metadata": {
+                        "lockupMetadataViewModel": {
+                          "title": {
+                            "content": "Sample related short"
+                          }
+                        }
+                      },
+                      "contentId": "sampleShrt1",
+                      "contentType": "LOCKUP_CONTENT_TYPE_SHORT"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

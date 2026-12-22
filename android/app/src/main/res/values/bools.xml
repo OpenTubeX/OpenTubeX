@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="disable_startup_preview">true</bool>
+    <!-- See TwitchChannelLinkActivity in the manifest. -->
+    <bool name="twitch_channel_links">false</bool>
+</resources>

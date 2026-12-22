@@ -1,38 +1,41 @@
 <template>
   <div
-    class="ft-playlist-selector grid"
-    :class="{ selected }"
+    class="ft-playlist-selector"
+    :class="[appearance, { selected }]"
+    role="checkbox"
+    tabindex="0"
+    :aria-checked="selected"
+    :aria-disabled="disabled"
     @click="toggleSelection"
     @keydown.enter.space.prevent="toggleSelection"
   >
     <div
       class="thumbnail"
     >
-      <FontAwesomeIcon
+      <FtIcon
         v-if="selected"
         class="selectedIcon"
         :icon="['fas', 'check']"
       />
-      <img
+      <FtRetryImage
         alt=""
         :src="thumbnail"
+        :sizes="appearance === 'list' ? '112px' : '245px'"
         class="thumbnailImage"
-      >
+        :class="{ blur: store.getters.getBlurThumbnails }"
+      />
       <div
         class="videoCountContainer"
       >
         <div class="background" />
         <div class="inner">
           <div>{{ playlist.videos.length }}</div>
-          <div><FontAwesomeIcon :icon="['fas', 'list']" /></div>
+          <div><FtIcon :icon="['fas', 'list']" /></div>
         </div>
       </div>
     </div>
     <div
-      v-observe-visibility="{
-        callback: onVisibilityChanged,
-        once: true,
-      }"
+      v-first-visible="showVideoPresenceCount"
       class="info"
     >
       <div
@@ -40,6 +43,12 @@
         dir="auto"
       >
         {{ titleForDisplay }}
+      </div>
+      <div
+        v-if="refusesSomeVideos"
+        class="videoPresenceCount"
+      >
+        {{ t('User Playlists.YouTube Playlists Only Take YouTube Videos') }}
       </div>
       <div
         v-if="videoPresenceCountInPlaylistTextVisible"
@@ -52,12 +61,15 @@
 </template>
 
 <script setup>
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { FtIcon } from '@opentubex/icons'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ObserveVisibility as vObserveVisibility } from 'vue-observe-visibility'
+import { vFirstVisible } from '../../helpers/firstVisible'
 
 import store from '../../store/index'
+import FtRetryImage from '../FtRetryImage.vue'
+import { getSavedVideoThumbnailUrl } from '../../helpers/utils'
+import { playlistTakesVideo } from '../../helpers/externalMediaHistory'
 
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 
@@ -69,6 +81,7 @@ const props = defineProps({
   appearance: {
     type: String,
     default: 'grid',
+    validator: (value) => ['grid', 'list'].includes(value),
   },
   selected: {
     type: Boolean,
@@ -98,6 +111,13 @@ const currentInvidiousInstanceUrl = computed(() => store.getters.getCurrentInvid
 
 /** @type {import('vue').ComputedRef<object[]>} */
 const toBeAddedToPlaylistVideoList = computed(() => store.getters.getToBeAddedToPlaylistVideoList)
+
+// Playlists synced with YouTube leave out media from other sites.
+/** @type {import('vue').ComputedRef<object[]>} */
+const takenVideoList = computed(() => props.playlist.youTube == null
+  ? toBeAddedToPlaylistVideoList.value
+  : toBeAddedToPlaylistVideoList.value.filter(video => playlistTakesVideo(props.playlist, video.videoId)))
+const refusesSomeVideos = computed(() => takenVideoList.value.length < toBeAddedToPlaylistVideoList.value.length)
 
 const titleForDisplay = computed(() => {
   const title = props.playlist.playlistName
@@ -139,8 +159,9 @@ const multiVideoPresenceCountInPlaylist = computed(() => {
   if (toBeAddedToPlaylistVideoList.value.length < 2) { return 0 }
 
   // Count of to be added videos already present in this playlist
-  return toBeAddedToPlaylistVideoList.value.reduce((accumulator, toBeAddedToVideo) => {
-    return props.playlist.videos.some((pv) => pv.videoId === toBeAddedToVideo.videoId)
+  const presentIds = new Set(props.playlist.videos.map(video => video.videoId))
+  return takenVideoList.value.reduce((accumulator, toBeAddedToVideo) => {
+    return presentIds.has(toBeAddedToVideo.videoId)
       ? accumulator + 1
       : accumulator
   }, 0)
@@ -151,7 +172,7 @@ const multiVideoPresenceCountInPlaylistText = computed(() => {
 
   if (
     props.addingDuplicateVideosEnabled ||
-    toBeAddedToPlaylistVideoList.value.length === multiVideoPresenceCountInPlaylist.value
+    takenVideoList.value.length === multiVideoPresenceCountInPlaylist.value
   ) {
     return t('User Playlists.AddVideoPrompt.{videoCount}/{totalVideoCount} Videos Already Added', {
       videoCount: multiVideoPresenceCountInPlaylist.value,
@@ -159,7 +180,7 @@ const multiVideoPresenceCountInPlaylistText = computed(() => {
     })
   } else {
     return t('User Playlists.AddVideoPrompt.{videoCount}/{totalVideoCount} Videos Will Be Added', {
-      videoCount: toBeAddedToPlaylistVideoList.value.length - multiVideoPresenceCountInPlaylist.value,
+      videoCount: takenVideoList.value.length - multiVideoPresenceCountInPlaylist.value,
       totalVideoCount: toBeAddedToPlaylistVideoList.value.length,
     })
   }
@@ -174,15 +195,13 @@ const videoPresenceCountInPlaylistTextVisible = computed(() => {
     videoPresenceCountInPlaylistText.value != null
 })
 
-const thumbnail = ref(thumbnailPlaceholder)
-
-if (props.playlist.videos.length > 0) {
-  const origin = backendPreference.value === 'invidious'
-    ? currentInvidiousInstanceUrl.value
-    : 'https://i.ytimg.com'
-
-  thumbnail.value = `${origin}/vi/${props.playlist.videos[0].videoId}/mqdefault.jpg`
-}
+const thumbnail = computed(() => {
+  if (store.getters.getThumbnailPreference === 'hidden') return thumbnailPlaceholder
+  if (props.playlist.customThumbnail) return props.playlist.customThumbnail
+  return props.playlist.videos.length > 0
+    ? getSavedVideoThumbnailUrl(props.playlist.videos[0], backendPreference.value, currentInvidiousInstanceUrl.value) ?? thumbnailPlaceholder
+    : thumbnailPlaceholder
+})
 
 function toggleSelection() {
   if (!props.disabled) {
@@ -190,13 +209,9 @@ function toggleSelection() {
   }
 }
 
-/**
- * @param {boolean} visible
- */
-function onVisibilityChanged(visible) {
-  if (visible) {
-    videoPresenceCountInPlaylistTextShouldBeVisible.value = true
-  }
+// Shows the count once the row first scrolls into view.
+function showVideoPresenceCount() {
+  videoPresenceCountInPlaylistTextShouldBeVisible.value = true
 }
 </script>
 
