@@ -673,7 +673,9 @@
 /* The platform names and icons explain the filter, so its label is only for
    screen readers, and the select fits its longest name */
 .headerControls .headerFilterSelect {
+  container: subscriptions-filter / inline-size;
   flex: 0 1 auto;
+  min-inline-size: 36px;
   inline-size: 190px;
 }
 
@@ -692,9 +694,7 @@
    platform or feed */
 @media only screen and (width <= 680px), only screen and (orientation: landscape) and (height <= 600px) {
   .headerControls .headerFilterSelect {
-    container: subscriptions-filter / inline-size;
     flex: 1 1 36px;
-    min-inline-size: 36px;
     max-inline-size: 190px;
   }
 
@@ -703,7 +703,7 @@
   }
 }
 
-/* Portrait phones always do, like the platform buttons of Channels and Search */
+/* Pages as narrow as a portrait phone always do, like the platform buttons of Channels and Search */
 @container route (inline-size <= 520px) {
   .headerControls .headerFilterSelect {
     max-inline-size: 36px;
