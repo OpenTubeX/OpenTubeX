@@ -57,7 +57,7 @@
         <router-link
           v-for="playlist in pinnedPlaylists"
           :key="playlist._id"
-          :to="{ path: `/playlist/${playlist._id}`, query: { playlistType: 'user' } }"
+          :to="playlist.route"
           :data-tab-title="playlist.playlistName"
           :data-pinned-id="playlist._id"
           class="navChannel channelLink"
@@ -547,8 +547,8 @@ const mobilePinnedItems = computed(() => [
     key: `playlist-${playlist._id}`,
     id: playlist._id,
     group: 'playlist',
-    path: `/playlist/${playlist._id}`,
-    query: { playlistType: 'user' },
+    path: playlist.route.path,
+    query: playlist.route.query,
     label: playlist.playlistName,
     thumbnail: pinnedPlaylistThumbnail(playlist),
     icon: ['fas', 'list'],

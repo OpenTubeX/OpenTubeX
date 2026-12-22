@@ -551,7 +551,7 @@ export const SYNC_SETTING_LABELS = {
   ],
   userPlaylistsPinnedIds: [
     'Playlists',
-    'User Playlists.Pin to Top'
+    'User Playlists.Pin to Top of Playlists'
   ],
   verticalTabHeight: 'Settings.Theme Settings.Vertical Tab Height',
   videoCardAiSummaries: 'Settings.Distraction Free Settings.Video Card AI Summaries.Video Card AI Summaries',

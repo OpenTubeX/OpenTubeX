@@ -193,19 +193,27 @@ test('saves a YouTube playlist as a read-only link and persists it', async ({ ap
   await goTo(page, 'userplaylists')
   await expect(page.getByRole('link', { name: 'Saved YouTube playlist' })).toBeVisible()
   await page.getByRole('link', { name: 'Saved YouTube playlist' }).click({ button: 'right' })
-  await page.getByRole('menuitem', { name: 'Pin to Top', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Pin to Top of Playlists', exact: true }).click()
   await expect.poll(() => page.evaluate(() => window.$store.getters.getUserPlaylistsPinnedIds)).toEqual([playlistId])
+  await page.getByRole('link', { name: 'Saved YouTube playlist' }).click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Pin to Navigation', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => window.$store.getters.getPinnedPlaylistIds)).toEqual([playlistId])
 
+  // The navigation pin opens the saved playlist.
   await mockPlaylist(page)
-  await page.getByRole('link', { name: 'Saved YouTube playlist' }).click()
+  const navigationPin = page.locator('.sideNav .pinnedPlaylists .navChannel[title="Saved YouTube playlist"]')
+  await navigationPin.click()
   await expect(page).toHaveURL(new RegExp(`#/playlist/${playlistId}(?:\\?|$)`))
+  await expect(page.locator('.playlistInfo')).toContainText('Saved YouTube playlist')
   await expect(page.getByTitle('Edit Playlist Info')).toHaveCount(0)
 
   await page.getByTitle('Remove Saved Playlist').click()
   await goTo(page, 'userplaylists')
   await expect(page.getByRole('link', { name: 'Saved YouTube playlist' })).toHaveCount(0)
-  // Saving it again should not restore the pin.
+  // Saving it again should not restore the pins.
   await expect.poll(() => page.evaluate(() => window.$store.getters.getUserPlaylistsPinnedIds)).toEqual([])
+  await expect.poll(() => page.evaluate(() => window.$store.getters.getPinnedPlaylistIds)).toEqual([])
+  await expect(navigationPin).toHaveCount(0)
 })
 
 test('keeps the search result thumbnail when saving a playlist', async ({ page }) => {

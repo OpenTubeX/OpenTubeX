@@ -1244,6 +1244,8 @@ export async function syncPlaylistBookmarks(client, store, previousIds = [], opt
       ]
     })
     if (!saved) throw new Error('Could not save synced playlist bookmarks')
+    // Like a removal here, one from another device leaves the pins.
+    if (removedIds.size > 0) await store.dispatch('unpinRemovedPlaylistBookmarks', Array.from(removedIds))
   }
 
   return Array.from(mergedIds)

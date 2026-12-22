@@ -70,7 +70,7 @@
           <FtIcon
             v-if="isPinnedToTop"
             class="pinnedIcon"
-            :icon="['fas', 'thumbtack']"
+            :icon="['fas', 'arrow-up-to-line']"
             role="img"
             :aria-label="t('User Playlists.Pinned to Top')"
             :title="t('User Playlists.Pinned to Top')"
@@ -214,6 +214,14 @@ function togglePinnedToTop() {
   const pin = !isPinnedToTop.value
   store.dispatch('updateUserPlaylistsPinnedIds', pinnedIds => [...pinnedIds.filter(pinnedId => pinnedId !== id), ...pin ? [id] : []])
 }
+// User playlists and saved ones can show in the navigation.
+const canPinToNavigation = computed(() => isUserPlaylist.value || isPlaylistBookmark.value)
+const isPinnedToNavigation = computed(() => canPinToNavigation.value && store.getters.getPinnedPlaylistIds.includes(playlistMetadata.value.playlistId))
+function togglePinnedToNavigation() {
+  const id = playlistMetadata.value.playlistId
+  const pin = !isPinnedToNavigation.value
+  store.dispatch('updatePinnedPlaylistIds', pinnedIds => [...pinnedIds.filter(pinnedId => pinnedId !== id), ...pin ? [id] : []])
+}
 // The Playlists page lets its cards add playlists to groups, and opens its group editor for new ones.
 const openPlaylistGroupEditor = inject('openPlaylistGroupEditor', null)
 function playlistGroupMenuItem() {
@@ -296,10 +304,17 @@ const playlistMenuItems = computed(() => {
       locale
     }))
   }
+  if (canPinToNavigation.value) {
+    items.push({
+      label: isPinnedToNavigation.value ? t('User Playlists.Unpin from Navigation') : t('User Playlists.Pin to Navigation'),
+      icon: ['fas', isPinnedToNavigation.value ? 'thumbtack-slash' : 'thumbtack'],
+      run: togglePinnedToNavigation,
+    })
+  }
   if (canPinPlaylistsToTop) {
     items.push({
-      label: isPinnedToTop.value ? t('User Playlists.Unpin from Top') : t('User Playlists.Pin to Top'),
-      icon: ['fas', isPinnedToTop.value ? 'thumbtack-slash' : 'thumbtack'],
+      label: isPinnedToTop.value ? t('User Playlists.Unpin from Top of Playlists') : t('User Playlists.Pin to Top of Playlists'),
+      icon: ['fas', 'arrow-up-to-line'],
       run: togglePinnedToTop,
     })
   }

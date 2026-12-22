@@ -47,6 +47,10 @@
     "ri": "arrow-left-up-line",
     "material": "north-west-rounded"
   },
+  "arrow-up-to-line": {
+    "ri": "align-top",
+    "material": "vertical-align-top-rounded"
+  },
   "arrow-up-right-from-square": {
     "ri": "external-link-line",
     "material": "open-in-new-rounded"
