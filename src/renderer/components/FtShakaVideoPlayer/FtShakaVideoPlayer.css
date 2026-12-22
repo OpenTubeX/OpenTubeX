@@ -146,6 +146,15 @@
     pointer-events 0s 0.3s allow-discrete;
 }
 
+/* A quick second tap in the center plays or pauses, so it must reach the surface
+   even where it lands on a center button that the first tap revealed, or that
+   still fades out after the first tap hid it. */
+/* stylelint-disable-next-line selector-max-compound-selectors */
+:global(.capacitorTabs .ftVideoPlayer[data-center-tap-pending] .shaka-controls-container .shaka-big-buttons-container > button) {
+  pointer-events: none;
+  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.6, 1);
+}
+
 .player {
   width: 100%;
 

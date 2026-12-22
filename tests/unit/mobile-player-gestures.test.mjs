@@ -28,6 +28,9 @@ function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = t
   const captures = new Set()
   const container = Object.assign(new EventTarget(), {
     style: { setProperty() {}, removeProperty() {} },
+    attributes: new Set(),
+    setAttribute(name) { this.attributes.add(name) },
+    removeAttribute(name) { this.attributes.delete(name) },
     querySelector: () => null,
     querySelectorAll: () => [],
     getBoundingClientRect: () => ({ left: 10, width, height }),
@@ -62,7 +65,7 @@ function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = t
           : target => target === surface,
         isScrollMiniPlayerActive: () => mini,
         isShortsPlayer: () => shorts,
-        toggleShortsPlayback: () => calls.push('toggle-playback'),
+        togglePlayback: () => calls.push('toggle-playback'),
         getSwipeAction: side => side === 'left' ? left : right,
         isTwoFingerTapEnabled: () => chapterTaps,
         onTwoFingerDoubleTap: direction => {
@@ -918,4 +921,38 @@ test('a horizontal seek swipe seeks a pending run first', t => {
   assert.deepEqual(calls, [['preview', 10], 'commit'])
   t.mock.timers.tick(600)
   assert.deepEqual(calls, [['preview', 10], 'commit'])
+})
+
+test('a center double tap plays or pauses with the controls shown, and a slower second tap hides them', t => {
+  let shown = false
+  const record = call => result.calls.push(call)
+  const controls = {
+    getControlsContainer: () => ({ hasAttribute: name => name === 'shown' && shown, getBoundingClientRect: () => ({ left: 10, width: 400, height: 200.5 }) }),
+    anySettingsMenusAreOpen: () => false,
+    getConfig: () => ({ tapSeekDistance: 10, fadeDelay: 1 }),
+    showUI: () => { shown = true; record('show') },
+    hideUI: () => { shown = false; record('hide') },
+  }
+  const result = fixture(t, { controls })
+  const { gestures: g, event, calls, container } = result
+  const tap = () => {
+    g.startMobileFullscreenGesture(event(210))
+    g.finishMobileFullscreenGesture(event(210))
+  }
+  let now = 1000
+  t.mock.method(performance, 'now', () => now)
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  // The first tap reveals the controls without waiting for a second one, and
+  // lets that one through the center buttons it revealed.
+  tap()
+  assert.deepEqual(calls, ['show'])
+  assert.equal(container.attributes.has('data-center-tap-pending'), true)
+  now += 300
+  tap()
+  assert.deepEqual(calls, ['show', 'show', 'toggle-playback'])
+  // The buttons the toggle shows take taps again right away.
+  assert.equal(container.attributes.has('data-center-tap-pending'), false)
+  now += 400
+  tap()
+  assert.deepEqual(calls, ['show', 'show', 'toggle-playback', 'hide'])
 })
