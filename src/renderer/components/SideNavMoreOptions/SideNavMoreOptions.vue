@@ -96,7 +96,7 @@
                     :to="item.path ? { path: item.path, query: item.query } : undefined"
                     :active-class="item.sharedPath ? '' : undefined"
                     :exact-active-class="item.sharedPath ? '' : undefined"
-                    :aria-current="item.sharedPath ? (item.current ? 'page' : null) : undefined"
+                    v-bind="item.sharedPath ? { 'aria-current': item.current ? 'page' : null } : {}"
                     :data-tab-title="item.label"
                     @click="closeMenu"
                   >
