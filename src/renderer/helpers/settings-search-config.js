@@ -477,7 +477,8 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'media-notification',
     key: 'Settings.Media Notification',
-    include: new Set(['Title', 'Customize', 'Add Button']),
+    // Its Add button shares the mini player's label, whose result search keeps.
+    include: new Set(['Title', 'Customize']),
     subpage: 'customize-player',
     subpageTab: 'mediaNotification',
     subpageTabKeys: new Set(['Title', 'Customize']),

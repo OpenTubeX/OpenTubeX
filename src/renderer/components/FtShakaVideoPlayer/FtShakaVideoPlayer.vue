@@ -5515,10 +5515,14 @@ const videoLoops = ref(false)
 const loopActive = computed(() => videoLoops.value || abRepeatEnabled.value)
 
 function toggleLoop() {
-  if (abRepeatAvailable.value) {
+  // Turning off ends both, since Loop Shorts can loop the video while an A-B range exists.
+  if (loopActive.value) {
+    if (abRepeatEnabled.value) toggleAbRepeat()
+    if (video.value) video.value.loop = false
+  } else if (abRepeatAvailable.value) {
     toggleAbRepeat()
   } else if (video.value) {
-    video.value.loop = !video.value.loop
+    video.value.loop = true
   }
 }
 
