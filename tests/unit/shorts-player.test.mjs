@@ -327,6 +327,7 @@ for (const engine of ['built-in', 'yt-dlp']) {
       console,
     })
     const watch = {
+      $store: { getters: {} },
       shortsPreloadGeneration: 0,
       shortsPlaybackWindow: { previous: ['p2', 'p1'], next: ['n1', 'n2', 'n3'] },
       videoId: 'current',

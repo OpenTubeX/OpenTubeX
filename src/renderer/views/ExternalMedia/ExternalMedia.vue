@@ -1147,7 +1147,7 @@ const upcomingRssPreloadUrls = computed(() => loading.value
 watch(upcomingRssPreloadUrls, (urls, previousUrls) => {
   // Feed refreshes and queue changes elsewhere often leave the episodes the same
   if (previousUrls !== undefined && urls.join('\n') === previousUrls.join('\n')) return
-  preloadRssEpisodes(urls, { persist: !isIncognitoTab.value })
+  preloadRssEpisodes(urls, { persist: !isIncognitoTab.value, isUpcoming: url => upcomingRssPreloadUrls.value.includes(url) })
 }, { immediate: true })
 // Like on the watch page, the playlist the media plays from lists its entries.
 const playlistPanelAvailable = computed(() => mediaPlaylist.playlist.value !== null && historyId.value !== null)

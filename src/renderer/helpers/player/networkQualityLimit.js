@@ -12,6 +12,16 @@ export const networkMetered = ref(false)
 export const networkRoaming = ref(false)
 
 /**
+ * Whether upcoming videos and RSS episodes wait with their preloads until the
+ * network is no longer metered. Computed properties that read it preload again
+ * once it is.
+ * @param {{ getPausePreloadingOnMeteredNetworks: boolean }} getters the store's
+ */
+export function arePreloadsPausedByNetwork(getters) {
+  return getters.getPausePreloadingOnMeteredNetworks === true && networkMetered.value
+}
+
+/**
  * Counts how often the network became metered or started roaming, so that state saved
  * during one limited connection doesn't carry over to a later one.
  */

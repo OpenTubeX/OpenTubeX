@@ -3,17 +3,18 @@ import { findExternalMediaDownload } from '../downloadPlayback'
 import { isRssFeedMediaUrl } from '../rssFeeds'
 import { supportsYtDlp } from '../ytDlpCapabilities'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
-import { networkMetered } from './networkQualityLimit'
+import { arePreloadsPausedByNetwork } from './networkQualityLimit'
 import { preloadExternalYtDlpPlaybackInfo } from './ytDlpPlayback'
 import { buildYtDlpPlaybackCacheKey, preloadYtDlpPlaybackSources, selectRssPreloadUrls } from './ytDlpPlaybackPreload'
 
 /**
- * Whether upcoming videos and RSS episodes wait with their preloads until the
- * network is no longer metered. Computed properties that read it preload again
- * once it is.
+ * Whether upcoming RSS episodes preload now
  */
-export function arePreloadsPausedByNetwork() {
-  return store.getters.getPausePreloadingOnMeteredNetworks === true && networkMetered.value
+function canPreloadRssEpisodes() {
+  const getters = store.getters
+  // iOS keeps no metadata of media from other sites, see cacheExternalPlaybackInfo
+  return supportsYtDlp && !process.env.IS_IOS && getters.getEnableRssFeeds && getters.getRssPreloadCount > 0 &&
+    !arePreloadsPausedByNetwork(getters)
 }
 
 /**
@@ -25,8 +26,7 @@ export function arePreloadsPausedByNetwork() {
  * @returns {string[]}
  */
 export function selectUpcomingRssEpisodes({ currentUrl, playlistVideos }) {
-  // iOS keeps no metadata of media from other sites, see cacheExternalPlaybackInfo
-  if (!supportsYtDlp || process.env.IS_IOS || !store.getters.getEnableRssFeeds || arePreloadsPausedByNetwork()) return []
+  if (!canPreloadRssEpisodes()) return []
 
   return selectRssPreloadUrls({
     currentUrl,
@@ -40,9 +40,10 @@ export function selectUpcomingRssEpisodes({ currentUrl, playlistVideos }) {
 /**
  * Caches yt-dlp's metadata of the episodes, so they open without waiting for it.
  * @param {string[]} urls
- * @param {{ persist: boolean }} options `persist` keeps the metadata for later app sessions
+ * @param {{ persist: boolean, isUpcoming: (url: string) => boolean }} options `persist` keeps the
+ *   metadata for later app sessions, and `isUpcoming` tells whether an episode still plays next
  */
-export function preloadRssEpisodes(urls, { persist }) {
+export function preloadRssEpisodes(urls, { persist, isUpcoming }) {
   const getters = store.getters
   // Downloaded episodes play from their files
   const downloads = getters.getEnableDownloads ? getters.getYtDlpDownloads : {}
@@ -52,8 +53,9 @@ export function preloadRssEpisodes(urls, { persist }) {
   preloadYtDlpPlaybackSources(pendingUrls, {
     concurrency: getters.getYtDlpPreloadConcurrency,
     loadSource: url => {
-      // The queued episodes wait while the network is metered, and preload again once it isn't
-      if (arePreloadsPausedByNetwork()) return null
+      // Episodes still waiting when preloading stops, such as while the network is metered, or that
+      // left the queue meanwhile, don't contact their hosts. They preload again once they can.
+      if (!canPreloadRssEpisodes() || !isUpcoming(url)) return null
       // Like opening the episode, so it finds the metadata, with the settings of when its turn comes
       const useAuthentication = usesYtDlpCookiesFor(getters.getYtDlpCookieUses, 'playback')
       return preloadExternalYtDlpPlaybackInfo(url, useAuthentication, { cacheKey: buildYtDlpPlaybackCacheKey(getters), persist, mediaFile: true })

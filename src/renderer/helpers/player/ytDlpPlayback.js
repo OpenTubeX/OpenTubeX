@@ -277,10 +277,12 @@ async function getCachedExternalPlaybackInfoEntry(id, cacheKey) {
   let entry = externalPlaybackInfoCache.get(id, cacheKey)
   if (entry === null) {
     const generation = externalPlaybackInfoCache.generation
+    const invalidation = externalPlaybackInfoInvalidations.get(id) ?? 0
     try {
       const stored = await ytDlp.ytDlpPlaybackCacheGet(id, cacheKey)
-      // An IP block recovery may have removed the stored metadata meanwhile
-      if (stored !== null && generation === externalPlaybackInfoCache.generation) {
+      // An IP block recovery may have removed the stored metadata meanwhile, or it failed to play
+      if (stored !== null && generation === externalPlaybackInfoCache.generation &&
+        invalidation === (externalPlaybackInfoInvalidations.get(id) ?? 0)) {
         const storedEntry = { info: stored.source, expiryDate: new Date(stored.expiryTime) }
         if (externalPlaybackInfoCache.set(id, cacheKey, storedEntry)) entry = storedEntry
       }
@@ -366,10 +368,17 @@ async function getExternalYtDlpPlaybackSourceFromYtDlp(url, useAuthentication, l
   if (cache?.refresh) {
     await invalidateExternalPlaybackInfo(id)
   } else if (cache !== null) {
-    // Media that a preload or another tab extracts opens from its metadata instead of running yt-dlp a second time
-    await pendingExternalExtractions.get(id)?.catch(() => {})
+    const pendingKey = getPendingExternalExtractionKey(id, cacheKey)
     try {
-      const cachedInfo = await getCachedExternalPlaybackInfo(id, cacheKey)
+      // Media that a preload or another tab extracts opens from its metadata instead of running yt-dlp a
+      // second time, also when the extraction started while the persistent cache was read
+      let pending = pendingExternalExtractions.get(pendingKey)
+      let cachedInfo
+      do {
+        await pending?.catch(() => {})
+        cachedInfo = await getCachedExternalPlaybackInfo(id, cacheKey)
+        pending = cachedInfo === null ? pendingExternalExtractions.get(pendingKey) : undefined
+      } while (pending)
       if (cachedInfo !== null) {
         return { ...await getExternalYtDlpPlaybackSourceFromInfo(cachedInfo, liveManifestRequest, vodManifestRequest), cached: true }
       }
@@ -383,10 +392,19 @@ async function getExternalYtDlpPlaybackSourceFromYtDlp(url, useAuthentication, l
 }
 
 /**
- * Extractions of external media whose metadata is cached, by the hash of its URL
+ * Extractions of external media whose metadata is cached, by getPendingExternalExtractionKey
  * @type {Map<string, Promise<{ info: YtDlpPlaybackInfo, source: YtDlpPlaybackSource | null }>>}
  */
 const pendingExternalExtractions = new Map()
+
+/**
+ * Extractions are shared only under the cache key they store their metadata under
+ * @param {string} id the hash of the media's URL
+ * @param {string} cacheKey
+ */
+function getPendingExternalExtractionKey(id, cacheKey) {
+  return `${id}\n${cacheKey}`
+}
 
 /**
  * @param {string} url
@@ -399,9 +417,10 @@ const pendingExternalExtractions = new Map()
 function extractExternalPlaybackSource(url, useAuthentication, liveManifestRequest, vodManifestRequest, cache) {
   const extraction = runExternalPlaybackExtraction(url, useAuthentication, liveManifestRequest, vodManifestRequest, cache)
   if (cache !== null) {
-    pendingExternalExtractions.set(cache.id, extraction)
+    const pendingKey = getPendingExternalExtractionKey(cache.id, cache.cacheKey)
+    pendingExternalExtractions.set(pendingKey, extraction)
     const forget = () => {
-      if (pendingExternalExtractions.get(cache.id) === extraction) pendingExternalExtractions.delete(cache.id)
+      if (pendingExternalExtractions.get(pendingKey) === extraction) pendingExternalExtractions.delete(pendingKey)
     }
     extraction.then(forget, forget)
   }
@@ -441,13 +460,14 @@ async function runExternalPlaybackExtraction(url, useAuthentication, liveManifes
 export async function preloadExternalYtDlpPlaybackInfo(url, useAuthentication, cache) {
   const id = await getExternalMediaCacheId(url)
   const cacheKey = effectivePlaybackSourceCacheKey(cache.cacheKey, useAuthentication)
+  const pendingKey = getPendingExternalExtractionKey(id, cacheKey)
   // Media that opens or preloads meanwhile shares its extraction
-  let extraction = pendingExternalExtractions.get(id)
+  let extraction = pendingExternalExtractions.get(pendingKey)
   if (!extraction) {
     const cached = await getCachedExternalPlaybackInfoEntry(id, cacheKey)
     if (cached !== null) return { expiryDate: cached.expiryDate, isLive: false, incomplete: false }
     // Another extraction may have started while the persistent cache was read
-    extraction = pendingExternalExtractions.get(id) ??
+    extraction = pendingExternalExtractions.get(pendingKey) ??
       extractExternalPlaybackSource(url, useAuthentication, null, null, { id, cacheKey, options: cache })
   }
   const { info, source } = await extraction
