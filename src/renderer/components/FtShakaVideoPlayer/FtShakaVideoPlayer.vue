@@ -5221,7 +5221,11 @@ function getPlayerConfig(format, useAutoQuality = false) {
       dontChooseCodecs: supportsSmoothCodecSwitching(),
       // Otherwise shaka-player downloads whole src= files (e.g. downloaded MP3s) through its
       // networking engine to read their ID3 tags, which fails for downloadmedia:// URLs
-      processSrcEqualMetadata: false
+      processSrcEqualMetadata: false,
+      // Shaka gives up on src= files without metadata after 30 seconds, but leaves the video
+      // element loading. On a slow connection the video then plays while the player never
+      // finishes loading. The element reports the sources that really fail, so wait for it.
+      loadTimeout: 24 * 60 * 60
     },
     manifest: {
       disableVideo: format === 'audio',
