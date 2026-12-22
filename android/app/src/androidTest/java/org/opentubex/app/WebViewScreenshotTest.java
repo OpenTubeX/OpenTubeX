@@ -115,10 +115,12 @@ public class WebViewScreenshotTest {
                 evaluate(webView, """
                     (() => {
                         const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store;
+                        // Refreshes keep cached uploads older than every one they return, so this
+                        // upload predates the seeded ones to leave it alone in the feed.
                         store.dispatch('updateSubscriptionVideosCacheByChannel', {
                             channelId: 'UCaaaaaaaaaaaaaaaaaaaaaa',
                             videos: [{videoId:'shortened01',title:'Shortened feed',author:'Test channel',authorId:'UCaaaaaaaaaaaaaaaaaaaaaa',
-                                published:Date.now(),viewCount:1,lengthSeconds:120,type:'video',isNewInSubscriptionFeed:true}]
+                                published:Date.now() - 100 * 3600000,viewCount:1,lengthSeconds:120,type:'video',isNewInSubscriptionFeed:true}]
                         });
                     })()
                     """);
