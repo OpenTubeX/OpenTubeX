@@ -4787,7 +4787,11 @@ test.describe('with a Twitch account', () => {
       : route.abort())
     const mediaUrl = 'https://www.twitch.tv/example'
     await prepareTwitchYtDlp(app, page, mediaUrl, true)
-    await page.evaluate(() => window.$store.dispatch('updateTranslationService', 'device'))
+    await page.evaluate(async () => {
+      await window.$store.dispatch('updateTranslationService', 'device')
+      // The preview while typing is an automatic translation, which only downloads models in this mode
+      await window.$store.dispatch('updateTranslationModelDownloads', 'always')
+    })
     await openLiveStream(page, mediaUrl)
     const chat = page.locator(`${activeTab} .twitchChat`)
     const composer = chat.getByRole('textbox', { name: 'Send a message as ExampleViewer' })
