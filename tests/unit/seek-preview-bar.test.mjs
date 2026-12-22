@@ -33,6 +33,7 @@ function fixture() {
         style: { background: '', setProperty: (name, value) => properties.set(name, value), getPropertyValue: name => properties.get(name) },
         querySelector: () => controls.timePreview,
         matches: selector => selector === ':hover' && controls.barHovered,
+        dispatchEvent() {},
       }
       this.bar = {
         min: '0',
