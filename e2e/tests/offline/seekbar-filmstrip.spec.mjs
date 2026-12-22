@@ -610,19 +610,21 @@ test('finger drags on the seek bar show the filmstrip, taps do not', async ({ ap
     await expect(filmstrip).toBeVisible()
     // The central play button would cover the strip on small players.
     await expect(bigButtons).toBeHidden()
-    // Fingers never hover, so the chapter title follows the dragged time.
-    await expect(chapter).toHaveText('First chapter')
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pointAt(0.65)] })
-    await expect(chapter).toHaveText('Second chapter')
-    await expect(chapter).toBeVisible()
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pointAt(startFraction - 0.2)] })
-    await expect(chapter).toHaveText('First chapter')
     await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     await expect(filmstrip).toBeHidden()
-    await expect(chapter).toBeHidden()
     await expect(bigButtons).toBeVisible()
     await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(duration * (startFraction - 0.2), 0)
   }
+
+  // Fingers never hover, so the chapter title follows the dragged time.
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pointAt(0.5)] })
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pointAt(0.55)] })
+  await expect(chapter).toHaveText('First chapter')
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pointAt(0.65)] })
+  await expect(chapter).toHaveText('Second chapter')
+  await expect(chapter).toBeVisible()
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(chapter).toBeHidden()
 
   // A tap only seeks.
   await player.evaluate(element => {

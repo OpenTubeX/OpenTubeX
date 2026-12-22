@@ -6804,7 +6804,7 @@ function getChapterPreview(timePreview) {
   timePreview.appendChild(chapterPreview)
   // The filmstrip, the thumbnail, and the player's size decide how much room is above the time.
   chapterPreviewObserver?.disconnect()
-  chapterPreviewObserver = new ResizeObserver(() => fitChapterPreview(timePreview, chapterPreview))
+  chapterPreviewObserver = new ResizeObserver(fitChapterPreview)
   chapterPreviewObserver.observe(timePreview)
   chapterPreviewObserver.observe(container.value)
   return chapterPreview
@@ -6813,12 +6813,11 @@ function getChapterPreview(timePreview) {
 /**
  * The player clips its overflow, so short players get fewer than three lines,
  * and the title overlaps the thumbnail when not even one line fits above it.
- * @param {HTMLElement} timePreview
- * @param {HTMLElement} chapterPreview
  */
-function fitChapterPreview(timePreview, chapterPreview) {
-  if (!container.value) return
-  const spaceAbove = timePreview.getBoundingClientRect().top - container.value.getBoundingClientRect().top - CHAPTER_PREVIEW_GAP - 4
+function fitChapterPreview() {
+  const chapterPreview = container.value?.querySelector('.ft-chapter-preview')
+  if (!chapterPreview) return
+  const spaceAbove = chapterPreview.parentElement.getBoundingClientRect().top - container.value.getBoundingClientRect().top - CHAPTER_PREVIEW_GAP - 4
   const oneLineHeight = CHAPTER_PREVIEW_PADDING_BLOCK + CHAPTER_PREVIEW_LINE_HEIGHT
   const lines = Math.max(1, Math.min(3, Math.floor((spaceAbove - CHAPTER_PREVIEW_PADDING_BLOCK) / CHAPTER_PREVIEW_LINE_HEIGHT)))
   chapterPreview.style.setProperty('--ft-chapter-preview-gap', `${CHAPTER_PREVIEW_GAP - Math.max(0, oneLineHeight - spaceAbove)}px`)
@@ -7038,6 +7037,8 @@ function refreshPopularityGraph() {
   } finally {
     // The graph moves the seek preview, which measures it again.
     seekBarContainer.dispatchEvent(new Event('ft-seek-bar-layout-change'))
+    // It moves without resizing, which the chapter title's observer misses.
+    fitChapterPreview()
   }
 }
 
