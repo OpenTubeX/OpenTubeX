@@ -14360,6 +14360,8 @@ function addVideoCaption(caption) {
 }
 
 async function unloadForFormatSwitch() {
+  // Drops a quality that still waits to replace a pending source
+  sourceLoadRequests++
   // The previous frame disappears when Shaka unloads. Keep the normal
   // player dimensions filled with the thumbnail until the new format has
   // produced a frame of its own.
