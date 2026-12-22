@@ -124,6 +124,23 @@ test('UI scale follows rotation and window resizing without reacting to keyboard
   assert.equal(changes.length, count)
 })
 
+test('fractional screen widths lay the page out on whole device pixels without exceeding the screen', () => {
+  const { scale, visualViewport, changes, window, properties } = fixture()
+  // A 1080px wide Android screen at 420dpi.
+  Object.assign(window, { outerWidth: 412, devicePixelRatio: 2.625 })
+  Object.assign(visualViewport, { width: 411.4285583496094, scale: 1 })
+  scale.setScale(110)
+  const count = changes.length
+  const pixels = Number(/width=([\d.]+)/.exec(changes.at(-1))[1]) * 2.625
+  assert.equal(Math.floor(pixels), Math.round(1080 * 100 / 110))
+  assert.ok(pixels % 1 < 0.01, 'no partial device pixel')
+  const zoom = Number(properties.get('--capacitor-ui-scale'))
+  Object.assign(visualViewport, { width: Math.fround(411.4285583496094 / zoom), scale: Math.fround(zoom) })
+  visualViewport.dispatchEvent(new Event('resize'))
+  assert.equal(changes.length, count, 'stays stable after its own resize')
+  scale.dispose()
+})
+
 test('safe-area CSS receives the actual fractional viewport scale', () => {
   const { scale, properties } = fixture()
   scale.setScale(150)

@@ -142,9 +142,11 @@ test('opting out immediately disables native gestures and rejects a pending refr
 
 test('accepts page content at the top, including fractional scroll offsets', () => {
   const { api, child, root } = setup()
+  const emptySpace = { closest: () => null, contains: element => element === root }
+  assert.equal(api.canPullToRefreshTarget(emptySpace, root, 0), true, 'below a short page')
   assert.equal(api.canPullToRefreshTarget(child, root, 0.4), true)
   assert.equal(api.canPullToRefreshTarget(child, root, 20), false)
-  assert.equal(api.canPullToRefreshTarget({}, root, 0), false)
+  assert.equal(api.canPullToRefreshTarget({ closest: () => null, contains: () => false }, root, 0), false)
   assert.equal(api.canPullToRefreshTarget(null, root, 0), false)
 })
 

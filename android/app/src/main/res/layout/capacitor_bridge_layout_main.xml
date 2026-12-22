@@ -10,11 +10,15 @@
         <!-- The page never scrolls sideways, but content can end a fraction of a
              pixel past the viewport at scaled sizes. Blink rounds that away, yet
              Android counts it as horizontal range and flashes a horizontal
-             scrollbar along the bottom edge while the page scrolls. -->
+             scrollbar along the bottom edge while the page scrolls.
+             WebView ignores the page's overscroll-behavior: none, so Android would
+             stretch the whole app, fixed bars included, at the ends of the page
+             and while pulling to refresh. -->
         <org.opentubex.app.SubscriptionRefreshWebView
             android:id="@+id/webview"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:overScrollMode="never"
             android:scrollbars="vertical" />
 
     </org.opentubex.app.PullToRefreshLayout>
