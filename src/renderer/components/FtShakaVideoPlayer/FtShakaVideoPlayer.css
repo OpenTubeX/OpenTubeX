@@ -248,6 +248,8 @@
 
 /* stylelint-disable-next-line selector-max-compound-selectors */
 :global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container:focus-visible:is(:fullscreen, .fullWindow):not(.bufferingSpinnerShown, .autoplayPending) .shaka-big-buttons-container > .shaka-play-button),
+/* Phones replace the center buttons with the end screen's replay button. */
+:global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container.endedScreenVisible:focus-visible:is(:fullscreen, .fullWindow) .endedReplayButton),
 /* Without the center button, or while the buffering spinner takes its place,
    the control bar's play button takes the ring. */
 /* stylelint-disable-next-line selector-max-compound-selectors */
