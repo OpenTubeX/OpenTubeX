@@ -10,6 +10,7 @@ public class YtDlpSubtitleTest {
     @Test public void acceptsOnlyTheYouTubeSubtitleEndpointAndSupportedFormats() {
         assertEquals("vtt", YtDlpSubtitle.format(URL));
         assertEquals("srt", YtDlpSubtitle.format(URL.replace("fmt=vtt", "fmt=srt")));
+        assertEquals("srv3", YtDlpSubtitle.format(URL.replace("fmt=vtt", "fmt=srv3")));
         assertEquals("vtt", YtDlpSubtitle.format(URL.replace("www.youtube.com", "www.youtube.com:443")));
         for (String invalid : new String[] { "", "invalid", "file:///tmp/cookies.txt",
             URL.replace("https:", "http:"), URL.replace("www.youtube.com", "www.youtube.com.evil.test"),
@@ -28,11 +29,14 @@ public class YtDlpSubtitleTest {
         assertFalse(info.has("url"));
     }
 
-    @Test public void rejectsErrorPagesAndPreservesVttAndSrtContent() throws Exception {
+    @Test public void rejectsErrorPagesAndPreservesVttSrtAndSrv3Content() throws Exception {
         String vtt = "\uFEFFWEBVTT\n\n00:00:00.000 --> 00:00:01.000\nÜbersetzung\n";
         String srt = "1\n00:00:00,000 --> 00:00:01,000\nÜbersetzung\n";
+        String srv3 = "<?xml version=\"1.0\" encoding=\"utf-8\" ?><timedtext format=\"3\">\n<body>\n<p t=\"0\" d=\"1000\">Übersetzung</p>\n</body>\n</timedtext>\n";
         assertEquals(vtt, YtDlpSubtitle.validateText("vtt", vtt));
         assertEquals(srt, YtDlpSubtitle.validateText("srt", srt));
+        assertEquals(srv3, YtDlpSubtitle.validateText("srv3", srv3));
+        assertThrows(IOException.class, () -> YtDlpSubtitle.validateText("srv3", "<html>Sign in</html>"));
         assertThrows(IOException.class, () -> YtDlpSubtitle.validateText("vtt", "<html>Sign in</html>"));
         assertThrows(IOException.class, () -> YtDlpSubtitle.validateText("vtt", "WEBVTTINVALID"));
         assertThrows(IOException.class, () -> YtDlpSubtitle.validateText("srt", vtt));

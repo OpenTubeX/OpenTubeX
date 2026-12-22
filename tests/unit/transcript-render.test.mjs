@@ -19,7 +19,7 @@ function loadParseTranscript() {
   const parsedMarkup = []
   const source = [
     sliceConstant('CUE_STYLE_TAG'),
-    ...['formatTimestamp', 'parseTranscript', 'normalizeRollingCaptions', 'removeOverlappingPrefix', 'parseTimestamp', 'cleanCaptionText']
+    ...['formatTimestamp', 'parseTranscript', 'mergeRepeatedSegments', 'normalizeRollingCaptions', 'removeOverlappingPrefix', 'parseTimestamp', 'cleanCaptionText']
       .map(sliceFunction),
   ].join('\n')
   const parseTranscript = vm.runInNewContext(`${source}\nparseTranscript`, {
@@ -41,6 +41,33 @@ test('transcript cues carry their formatted timestamp from parsing', () => {
     { text: 'Hello', timestamp: 't1' },
     { text: 'World', timestamp: 't3723' },
   ])
+})
+
+test('lines that styled captions repeat for each highlighted word are one segment', () => {
+  const { parseTranscript } = loadParseTranscript()
+  const cues = [
+    // Two lines shown at once, each repeated with the next word highlighted
+    '00:00:01.000 --> 00:00:01.400\n<c.colorFF>You,</c><c.color80> you</c>',
+    '00:00:01.200 --> 00:00:01.500\n<c.colorFF>you\'re</c><c.color80> right</c>',
+    '00:00:01.400 --> 00:00:02.000\n<c.colorFF>You,</c><c.colorFF> you</c>',
+    '00:00:01.500 --> 00:00:02.000\n<c.colorFF>you\'re</c><c.colorFF> right</c>',
+    // Repeated without a change of the colors, as when its size changes
+    '00:00:02.000 --> 00:00:02.500\n<c.colorFF>You,</c><c.colorFF> you</c>',
+    '00:00:05.000 --> 00:00:06.000\n<c.colorFF>You, you</c>',
+  ]
+  const styled = parseTranscript([
+    'WEBVTT\nKind: captions\nLanguage: en\nStyle:\n::cue(c.colorFF) { color: rgb(255,255,255);\n }\n##',
+    ...cues,
+  ].join('\n\n'))
+  assert.deepEqual(Array.from(styled, ({ start, end, text }) => ({ start, end, text })), [
+    { start: 1, end: 2.5, text: 'You, you' },
+    { start: 1.2, end: 2, text: 'you\'re right' },
+    { start: 5, end: 6, text: 'You, you' },
+  ])
+
+  // Other captions keep lines said twice
+  const other = parseTranscript(['WEBVTT', ...cues].join('\n\n'))
+  assert.equal(other.length, cues.length)
 })
 
 test('styled transcript cues skip the HTML parser, other markup does not', () => {

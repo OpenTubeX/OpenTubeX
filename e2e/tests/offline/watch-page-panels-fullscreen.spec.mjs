@@ -463,6 +463,8 @@ test.describe('fullscreen playlist dock', () => {
   test('keeps positioned captions centered across playlist videos', async ({ app, page }) => {
     test.setTimeout(120_000)
     await mockPlayableWatchPage(app, page, { captionCueSettings: 'position:63% align:start' })
+    // An anchor configured in the captions style, which must override the position of the cue
+    await page.evaluate(() => window.$store.dispatch('updateDefaultCaptionSettings', JSON.stringify({ positionArea: 'BOTTOM_CENTER' })))
     // The seeded watch progress, plus any playback before opening the
     // playlist, resumes the first entry near the end of the 30 second demo
     // media. It could then end and advance the playlist while the test acts

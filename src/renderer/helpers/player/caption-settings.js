@@ -81,8 +81,8 @@ const MAX_CAPTION_FONT_SIZE_RATIO = 0.1
 const CAPTION_FONT_SIZE = 20
 
 /**
- * Shaka's defaults, except for the position: YouTube positions some cues, for example with
- * position:63%, so the captions are kept at the bottom center unless the user picks the default.
+ * Shaka's defaults, which keep the positions of the cues, such as the ones of YouTube's styled
+ * captions (`youtubeTimedText.js`).
  */
 export const DEFAULT_CAPTION_SETTINGS = Object.freeze({
   fontFamily: 'DEFAULT',
@@ -92,7 +92,7 @@ export const DEFAULT_CAPTION_SETTINGS = Object.freeze({
   backgroundColor: '',
   backgroundOpacity: null,
   characterEdgeStyle: 'DEFAULT',
-  positionArea: 'BOTTOM_CENTER',
+  positionArea: 'DEFAULT',
 })
 
 /**
@@ -234,7 +234,8 @@ export function parseCaptionSettings(value) {
       DEFAULT_CAPTION_SETTINGS.characterEdgeStyle
     ),
     positionArea: normalizeName(
-      settings.positionArea ?? LEGACY_ANCHORS[settings.anchor],
+      // The earlier default anchor is the default again
+      settings.positionArea ?? (settings.anchor === 'bottom-center' ? DEFAULT_CAPTION_SETTINGS.positionArea : LEGACY_ANCHORS[settings.anchor]),
       CAPTION_POSITION_AREAS,
       DEFAULT_CAPTION_SETTINGS.positionArea
     ),

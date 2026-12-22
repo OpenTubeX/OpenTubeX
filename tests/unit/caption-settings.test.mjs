@@ -34,10 +34,9 @@ test('leaves the font size uncapped until the player has been measured', () => {
   assert.deepEqual(getCaptionPlayerVariables(0, 4), { '--caption-font-size': '20px' })
 })
 
-test('defaults to Shaka\'s style with the captions at the bottom center', () => {
+test('defaults to Shaka\'s style', () => {
   assert.deepEqual(parseCaptionSettings('{}'), DEFAULT_CAPTION_SETTINGS)
   assert.deepEqual(parseCaptionSettings('not json'), DEFAULT_CAPTION_SETTINGS)
-  assert.equal(DEFAULT_CAPTION_SETTINGS.positionArea, 'BOTTOM_CENTER')
 })
 
 test('keeps the options of Shaka\'s captions style', () => {
