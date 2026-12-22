@@ -1102,8 +1102,11 @@ const currentNewFeedRssTab = computed(() => {
     : enableRssFeeds.value && getEnabledSubscriptionFeedSources(store.getters).length === 0 &&
       followedChannels.value.length === 0
 })
+/** Whether the combined New feed holds subscription feeds, which groups filter, besides the RSS feeds and other platforms */
+const combinedNewFeedHasSubscriptions = computed(() => getNewSubscriptionFeedSources(store.getters).length > 0)
 const showsGroupBar = computed(() => hasSubscriptionGroups.value && currentTab.value !== 'feeds' &&
-  !currentPlatformsView.value && !currentNewFeedRssTab.value)
+  !currentPlatformsView.value && !currentNewFeedRssTab.value &&
+  (currentTab.value !== 'new' || newFeedView.value === 'tabbed' || combinedNewFeedHasSubscriptions.value))
 // The navigation marks the selected group's pin while the tab on screen shows it
 watchEffect(() => {
   if (!usesLogicalTabs || isTabPresented?.value === true) subscriptionFeedShowsGroup.value = showsGroupBar.value
@@ -1180,8 +1183,7 @@ function showGroupedFeed() {
   const groupedNewFeedTab = visibleNewFeedTabs.value.find(({ id }) => isGrouped(id))
   const showsGroups = tab => tab !== 'new'
     ? isGrouped(tab)
-    // The combined New feed can hold only the RSS feeds and other platforms
-    : (newFeedView.value === 'tabbed' ? groupedNewFeedTab !== undefined : getNewSubscriptionFeedSources(store.getters).length > 0)
+    : (newFeedView.value === 'tabbed' ? groupedNewFeedTab !== undefined : combinedNewFeedHasSubscriptions.value)
   // The selected tab can still be opening
   const tab = showsGroups(selectedTab.value) ? selectedTab.value : visibleTabs.value.find(showsGroups)
   if (tab == null) return
