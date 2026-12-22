@@ -94,7 +94,7 @@
 
           <FtIconButton
             v-if="canPin || isPinnedToNavigation"
-            class="pinButton"
+            class="pinToNavigation"
             :title="isPinnedToNavigation ? $t('User Playlists.Unpin from Navigation') : $t('User Playlists.Pin to Navigation')"
             :icon="['fas', isPinnedToNavigation ? 'thumbtack-slash' : 'thumbtack']"
             :aria-pressed="isPinnedToNavigation"

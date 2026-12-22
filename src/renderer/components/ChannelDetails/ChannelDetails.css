@@ -307,8 +307,9 @@
     gap: 8px;
   }
 
-  /* Lead with Subscribe; Search wraps last when the row is too narrow. */
-  .pinButton {
+  /* Lead with Subscribe; Search wraps last when the row is too narrow.
+     Ad blocker lists hide .pinButton, so the pin button avoids that name. */
+  .pinToNavigation {
     order: 1;
   }
 

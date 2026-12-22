@@ -20,7 +20,7 @@ test('compact share dialog moves focus through its rows and wraps long labels in
   await setWindowSize(app, page, { width: 480, height: 760 })
   await page.locator(`${activeTab} .watchVideoInfo .shareButton .iconButton`).visible().click()
   const dialog = page.locator('.prompt .promptCard')
-  const actions = dialog.locator('.shareAction')
+  const actions = dialog.locator('.linkAction')
   await expect(actions.first()).toBeFocused()
   await page.keyboard.press('ArrowRight')
   await expect(actions.nth(1)).toBeFocused()
@@ -30,7 +30,7 @@ test('compact share dialog moves focus through its rows and wraps long labels in
 
   const overflow = await dialog.evaluate(card => {
     const bounds = card.getBoundingClientRect()
-    return [...card.querySelectorAll('.shareAction, .shareAction > span')]
+    return [...card.querySelectorAll('.linkAction, .linkAction > span')]
       .filter(element => {
         const rect = element.getBoundingClientRect()
         return rect.left < bounds.left - 1 || rect.right > bounds.right + 1 || element.scrollWidth > element.clientWidth + 1
