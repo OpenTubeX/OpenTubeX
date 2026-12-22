@@ -10323,12 +10323,7 @@ async function loadLocalCaption(captionPlayer) {
       return false
     }
 
-    let text = normalizeLocalCaptionText(file.name, await file.text())
-    // Track elements read only WebVTT that the browser parses, while Shaka's parser also reads
-    // YouTube's srv3 captions and fixes YouTube's WebVTT, see `CaptionTextParser`
-    if (captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS && file.name.toLowerCase().endsWith('.vtt')) {
-      text = toNativeWebVtt(text)
-    }
+    const text = normalizeLocalCaptionText(file.name, await file.text())
     const caption = createLocalCaption(file.name, text, captionPlayer.getTextTracks().map(track => track.label))
     // Check the file now, Shaka would only parse it once the track is shown
     const cues = caption && shaka.text.TextEngine.findParser(caption.mimeType)().parseMedia(
@@ -10492,7 +10487,14 @@ async function addCaptionTrack(caption, captionPlayer = player) {
   const nativeTrack = captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS && (translated || styledUrl !== caption.url)
   const url = nativeTrack
     ? `data:text/vtt;charset=utf-8,WEBVTT%0A%0ANOTE%20${++nextNativeCaptionPlaceholder}%0A`
-    : translated ? caption.url : await getSubtitleRequestUrl(styledUrl, store.getters)
+    : translated
+      ? caption.url
+      // Track elements read only WebVTT that the browser parses, while Shaka's parser also reads
+      // YouTube's srv3 captions and fixes YouTube's WebVTT in local files, see `CaptionTextParser`.
+      // The caption keeps its text, as a later source can play with Shaka's parser again.
+      : captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS && caption.url.startsWith('data:text/vtt')
+        ? `data:text/vtt;charset=utf-8,${encodeURIComponent(toNativeWebVtt(decodeURIComponent(caption.url.slice(caption.url.indexOf(',') + 1))))}`
+        : await getSubtitleRequestUrl(styledUrl, store.getters)
   // A source that loaded while the request was authenticated adds its own captions
   if (generation !== loadGeneration || (loaded && !hasLoaded.value)) return null
   const track = await captionPlayer.addTextTrackAsync(
