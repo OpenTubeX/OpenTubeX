@@ -95,23 +95,25 @@ let labelsFit
 let resizeObserver
 let mutationObserver
 
+// Unlike clientWidth, this isn't rounded, which matters for a row exactly as wide as its tabs.
+const exactWidth = element => Number.parseFloat(getComputedStyle(element).width)
+
 /** @param {boolean} [resized] whether the row or its labels changed width, rather than which tabs it has */
 function measureLabelsFit(resized = false) {
   const container = root.value
   if (!container || !isRendered(container) || container.clientWidth === 0) return
   // Collapsed labels show again while they are measured, before anything paints
   if (props.collapseLabels) delete container.dataset.labelsFit
-  fittedWidth = container.clientWidth
-  fittedParentWidth = container.parentElement.clientWidth
+  fittedWidth = exactWidth(container)
+  fittedParentWidth = exactWidth(container.parentElement)
   // Labeled tabs keep at least their one-line width, so together they overflow when they don't fit.
   const width = [...container.children].reduce((sum, tab) => sum + tab.getBoundingClientRect().width, 0)
-  // Computed widths aren't rounded like clientWidth, which matters for a row exactly as wide as its tabs.
   const style = getComputedStyle(container)
-  const [rowWidth, borderStart, borderEnd, gap] = [style.width, style.borderInlineStartWidth, style.borderInlineEndWidth, style.columnGap]
+  const [borderStart, borderEnd, gap] = [style.borderInlineStartWidth, style.borderInlineEndWidth, style.columnGap]
     .map(value => Number.parseFloat(value) || 0)
   // Rects include transforms, like an opening window's scale, so the room inside the border and the gaps are scaled the same way.
-  const scale = container.getBoundingClientRect().width / rowWidth
-  const fit = width <= (rowWidth - borderStart - borderEnd - gap * (container.children.length - 1)) * scale + 0.5
+  const scale = container.getBoundingClientRect().width / fittedWidth
+  const fit = width <= (fittedWidth - borderStart - borderEnd - gap * (container.children.length - 1)) * scale + 0.5
   // Tells when the fit is known, such as to tests waiting for the owner's navigation
   container.dataset.labelsFit = String(fit)
   if (fit === labelsFit) return
@@ -138,8 +140,8 @@ onMounted(() => {
     // Tabs that mounted hidden get their first fit before they paint
     if (labelsFit === undefined) measureLabelsFit()
     else if (entries.some(({ target }) => {
-      if (target === root.value) return target.clientWidth !== fittedWidth
-      return target !== root.value.parentElement || target.clientWidth !== fittedParentWidth
+      if (target === root.value) return exactWidth(target) !== fittedWidth
+      return target !== root.value.parentElement || exactWidth(target) !== fittedParentWidth
     })) scheduleFit()
   })
   observeTabSizes()
