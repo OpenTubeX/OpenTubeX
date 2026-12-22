@@ -3438,7 +3438,7 @@ Tooltips:
     Show Watch Dates: Viser under sette videoar i videolister når du sist såg dei.
     Minimum Views in Search Results: "Gøymer videoar med færre visingar frå søkjeresultata. Direktesendingar, komande premierar og videoar utan visingstal er framleis synlege."
     Hide Subscribed in Up Next: Gøymer videoar frå kanalar du abonnerer på i Neste på avspelingssida, også tilrådingar på sluttskjermen og i fullskjerm. Automatisk avspeling hoppar òg over dei.
-    Hide Videos: Videoar du gøymer frå menyen deira, blir ikkje viste i søkjeresultat, På veg opp, Mest populært og tilrådingar. Historikk, spelelistene dine og kanalsider viser dei framleis.
+    Hidden Videos: Videoar du gøymer frå menyen deira, blir ikkje viste i søkjeresultat, På veg opp, Mest populært, tilrådingar og abonnement. Historikk, spelelistene dine og kanalsider viser dei framleis.
     Hide Playlist Actions: Skjuler Legg til i speleliste, hurtigbokmerket og snarvegane deira, og lagring og kopiering av spelelister i heile appen. Tilpass navigasjon viser eller skjuler Spelelister-sida.
     Hide Sharing Actions: Skjuler Del-knappane på avspelingssida, i avspelaren og på kanalar, spelelister og innlegg.
     Hide Recommendation Details: Skjuler kvifor YouTube tilrår videoar på Heim, og knappane for å gje tilbakemelding på dei.
@@ -4417,5 +4417,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Starte OpenTubeX på nytt?'
   Message: 'Ei nedlasting går framleis. Starte OpenTubeX på nytt likevel? | Nedlastingar som framleis går: {count}. Starte OpenTubeX på nytt likevel?'
-Video Hidden: Videoen er gøymd frå søk og tilrådingar
-Video Unhidden: Videoen blir vist igjen i søk og tilrådingar
+Video Hidden From Lists: Videoen er gøymd frå søk, tilrådingar og abonnement
+Video Shown In Lists Again: Videoen blir vist igjen i søk, tilrådingar og abonnement

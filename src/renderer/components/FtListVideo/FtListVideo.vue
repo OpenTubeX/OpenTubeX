@@ -3071,7 +3071,7 @@ async function hideVideo() {
   if (!saved) return
 
   showToast({
-    message: t('Video Hidden'),
+    message: t('Video Hidden From Lists'),
     time: 5000,
     icon: ['fas', 'eye-slash'],
     buttons: [{
@@ -3087,7 +3087,7 @@ async function hideVideo() {
 /** @param {string} videoId */
 async function unhideVideo(videoId) {
   if (!await store.dispatch('updateVideosHidden', saved => JSON.stringify(JSON.parse(saved).filter(item => item?.videoId !== videoId)))) return
-  showToast({ message: t('Video Unhidden'), icon: ['fas', 'eye'] })
+  showToast({ message: t('Video Shown In Lists Again'), icon: ['fas', 'eye'] })
 }
 
 /**

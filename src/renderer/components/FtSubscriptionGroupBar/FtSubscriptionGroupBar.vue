@@ -5,8 +5,11 @@
     :active-id="activeGroupId"
     :editable-group="activeGroup"
     :panel-id="panelId"
+    can-pin
+    :pinned="activeGroupPinned"
     @select="selectGroup"
     @edit="openEditor"
+    @toggle-pin="togglePinned"
   >
     <FtSubscriptionGroupEditor
       v-if="editorOpen"
@@ -47,6 +50,14 @@ const tabs = computed(() => [
   ...groups.value,
   { id: UNGROUPED_SUBSCRIPTION_GROUP_ID, name: t('Subscription Groups.Ungrouped') },
 ])
+
+const activeGroupPinned = computed(() => activeGroup.value !== null && store.getters.getPinnedSubscriptionGroupIds.includes(activeGroup.value.id))
+
+/** @param {import('../../helpers/subscription-groups').SubscriptionGroup} group */
+function togglePinned(group) {
+  const pin = !store.getters.getPinnedSubscriptionGroupIds.includes(group.id)
+  store.dispatch('updatePinnedSubscriptionGroupIds', ids => [...ids.filter(id => id !== group.id), ...pin ? [group.id] : []])
+}
 
 /** @param {string | null} groupId */
 function selectGroup(groupId) {

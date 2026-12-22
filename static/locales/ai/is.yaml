@@ -3138,7 +3138,7 @@ Tooltips:
     Show Watch Dates: Sýnir undir myndskeiðum sem búið er að horfa á í myndskeiðalistum hvenær þú horfðir síðast á þau.
     Minimum Views in Search Results: "Felur myndskeið með færri áhorfum úr leitarniðurstöðum. Beinar útsendingar, væntanlegar frumsýningar og myndskeið án áhorfsfjölda eru áfram sýnileg."
     Hide Subscribed in Up Next: Felur myndskeið frá rásum sem þú ert áskrifandi að í Næst í spilun á áhorfssíðunni, þar á meðal tillögur á lokaskjá og í fullum skjá. Sjálfvirk spilun sleppir þeim líka.
-    Hide Videos: Myndskeið sem þú felur úr valmynd þeirra birtast ekki í leitarniðurstöðum, Í umræðunni, Vinsælast og meðmælum. Ferill, spilunarlistarnir þínir og rásasíður sýna þau áfram.
+    Hidden Videos: Myndskeið sem þú felur úr valmynd þeirra birtast ekki í leitarniðurstöðum, Í umræðunni, Vinsælast, meðmælum og áskriftum. Ferill, spilunarlistarnir þínir og rásasíður sýna þau áfram.
     Hide Playlist Actions: Felur Bæta við spilunarlista, flýtibókamerki og flýtilykla þeirra, og vistun og afritun spilunarlista í öllu forritinu. Sérsníða leiðsögn sýnir eða felur síðuna Spilunarlistar.
     Hide Sharing Actions: Felur Deila-hnappana á áhorfssíðunni, í spilaranum og á rásum, spilunarlistum og færslum.
     Hide Recommendation Details: Felur hvers vegna YouTube mælir með myndskeiðum á forsíðunni og hnappana til að gefa endurgjöf um þau.
@@ -4039,5 +4039,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Endurræsa OpenTubeX?'
   Message: 'Niðurhöl enn í gangi: {count}. Endurræsa OpenTubeX samt? | Niðurhöl enn í gangi: {count}. Endurræsa OpenTubeX samt?'
-Video Hidden: Myndskeið falið í leit og meðmælum
-Video Unhidden: Myndskeið birtist aftur í leit og meðmælum
+Video Hidden From Lists: Myndskeið falið í leit, meðmælum og áskriftum
+Video Shown In Lists Again: Myndskeið birtist aftur í leit, meðmælum og áskriftum

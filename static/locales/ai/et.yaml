@@ -3039,7 +3039,7 @@ Tooltips:
     Show Watch Dates: Näitab videoloendites vaadatud videote all, millal sa neid viimati vaatasid.
     Minimum Views in Search Results: "Peidab otsingutulemustest vähemate vaatamistega videod. Otseülekanded, tulevased esilinastused ja vaatamiste arvuta videod jäävad nähtavaks."
     Hide Subscribed in Up Next: Peidab tellitud kanalite videod vaatamislehe jaotisest Järgmisena, sealhulgas lõpuekraani ja täisekraani soovitustest. Automaatesitus jätab need samuti vahele.
-    Hide Videos: Videod, mille peidad nende menüüst, ei ilmu otsingutulemustes, populaarsust koguvates videotes, populaarseimates ega soovitustes. Ajalugu, sinu esitusloendid ja kanalilehed näitavad neid endiselt.
+    Hidden Videos: Videod, mille peidad nende menüüst, ei ilmu otsingutulemustes, populaarsust koguvates videotes, populaarseimates, soovitustes ega tellimustes. Ajalugu, sinu esitusloendid ja kanalilehed näitavad neid endiselt.
     Hide Playlist Actions: Peidab kogu rakenduses toimingud Lisa esitusloendisse, kiirjärjehoidja ja nende kiirklahvid ning esitusloendite salvestamise ja kopeerimise. Kohanda navigeerimist näitab või peidab esitusloendite lehe.
     Hide Sharing Actions: Peidab jagamisnupud vaatamislehel, meediamängijas ning kanalitel, esitusloendites ja postitustes.
     Hide Recommendation Details: Peidab, miks YouTube avalehel videoid soovitab, ja nupud nende kohta tagasiside andmiseks.
@@ -3929,8 +3929,8 @@ Close Confirmation:
 Restart Confirmation:
   Title: 'Kas taaskäivitada OpenTubeX?'
   Message: 'Üks allalaadimine on veel pooleli. Kas taaskäivitada OpenTubeX ikkagi? | Pooleliolevaid allalaadimisi: {count}. Kas taaskäivitada OpenTubeX ikkagi?'
-Video Hidden: Video on otsingust ja soovitustest peidetud
-Video Unhidden: Video kuvatakse otsingus ja soovitustes taas
+Video Hidden From Lists: Video on otsingust, soovitustest ja tellimustest peidetud
+Video Shown In Lists Again: Video kuvatakse otsingus, soovitustes ja tellimustes taas
 Search Bar:
   Open in New Tabs: Ava uutel vahelehtedel
   Videos Added to Queue: '{count} video lisati järjekorda | {count} videot lisati järjekorda'

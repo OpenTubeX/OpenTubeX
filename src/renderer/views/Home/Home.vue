@@ -544,7 +544,7 @@
                   :key="item.entry.videoId ?? item.entry.postId"
                 >
                   <FtBlockedItem
-                    :blocked="isBlurredByBlockLists(item.entry, { useChannelsHidden: false })"
+                    :blocked="isBlurredByBlockLists(item.entry, { useChannelsHidden: false, useVideosHidden: true })"
                     :reveal-key="item.entry.videoId ?? item.entry.postId"
                   >
                     <RouterLink

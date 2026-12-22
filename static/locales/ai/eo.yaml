@@ -3218,7 +3218,7 @@ Tooltips:
     Show Watch Dates: Montras sub spektitaj videoj en videolistoj, kiam vi laste spektis ilin.
     Minimum Views in Search Results: "Kaŝas el la serĉrezultoj videaĵojn kun malpli da spektoj. Rektaj elsendoj, venontaj premieroj kaj videaĵoj sen nombro de spektoj restas videblaj."
     Hide Subscribed in Up Next: Kaŝas videaĵojn de kanaloj, kiujn vi abonas, el Sekve en la spekta paĝo, inkluzive de la rekomendoj en la finekrano kaj en plenekrana reĝimo. Aŭtomata ludado ankaŭ preterlasas ilin.
-    Hide Videos: Videaĵoj, kiujn vi kaŝas per ilia menuo, ne aperas en serĉrezultoj, tendencoj, plej popularaj kaj rekomendoj. Historio, viaj ludlistoj kaj kanalaj paĝoj ankoraŭ montras ilin.
+    Hidden Videos: Videaĵoj, kiujn vi kaŝas per ilia menuo, ne aperas en serĉrezultoj, tendencoj, plej popularaj, rekomendoj kaj abonoj. Historio, viaj ludlistoj kaj kanalaj paĝoj ankoraŭ montras ilin.
     Hide Playlist Actions: Kaŝas «Aldoni al ludlisto», rapidan legosignon kaj iliajn klavkombinojn, kaj konservadon kaj kopiadon de ludlistoj en la tuta aplikaĵo. «Personecigi navigadon» montras aŭ kaŝas la paĝon de ludlistoj.
     Hide Sharing Actions: Kaŝas la butonojn Kunhavigi en la spekta paĝo, en la ludilo kaj ĉe kanaloj, ludlistoj kaj afiŝoj.
     Hide Recommendation Details: Kaŝas, kial YouTube rekomendas videaĵojn en la Hejmo, kaj la butonojn por doni rimarkojn pri ili.
@@ -4021,5 +4021,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Ĉu restartigi OpenTubeX?'
   Message: 'Elŝuto ankoraŭ funkcias. Ĉu tamen restartigi OpenTubeX? | {count} elŝutoj ankoraŭ funkcias. Ĉu tamen restartigi OpenTubeX?'
-Video Hidden: Videaĵo kaŝita el serĉo kaj rekomendoj
-Video Unhidden: Videaĵo denove montrata en serĉo kaj rekomendoj
+Video Hidden From Lists: Videaĵo kaŝita el serĉo, rekomendoj kaj abonoj
+Video Shown In Lists Again: Videaĵo denove montrata en serĉo, rekomendoj kaj abonoj

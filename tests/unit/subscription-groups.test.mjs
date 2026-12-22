@@ -139,13 +139,22 @@ test('group edits apply to the saved groups, so edits from other windows and dev
   })
   let saved = []
   let saves = 0
+  let pinnedIds = ['news', 'other']
   const commits = []
   // Every window's store reads and writes the same saved groups
   const store = {
     state: {},
     getters: { get getSubscriptionGroupList() { return normalizeSubscriptionGroups(saved) } },
     commit: (mutation, value) => commits.push([mutation, value]),
-    dispatch: async (action, update) => { saves++; saved = update(saved); return true }
+    dispatch: async (action, update) => {
+      if (action === 'updatePinnedSubscriptionGroupIds') {
+        pinnedIds = update(pinnedIds)
+      } else {
+        saves++
+        saved = update(saved)
+      }
+      return true
+    }
   }
 
   const id = await actions.createSubscriptionGroup(store, { name: 'Music', channelIds: [] })
@@ -181,6 +190,8 @@ test('group edits apply to the saved groups, so edits from other windows and dev
   store.state.activeSubscriptionGroupId = UNGROUPED_SUBSCRIPTION_GROUP_ID
   await actions.deleteSubscriptionGroup(store, 'news')
   assert.deepEqual(commits.at(-1), ['setActiveSubscriptionGroupId', null])
+  // and unpins it from the navigation, keeping the other pins
+  assert.deepEqual(pinnedIds, ['other'])
 })
 
 test('imported CSV group columns add channels to existing groups and create missing ones', () => {

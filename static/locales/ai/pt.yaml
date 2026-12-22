@@ -3123,7 +3123,7 @@ Tooltips:
     Show Watch Dates: Mostra por baixo dos vídeos vistos nas listas de vídeos quando os viu pela última vez.
     Minimum Views in Search Results: "Oculta dos resultados de pesquisa os vídeos com menos visualizações. As transmissões em direto, as próximas estreias e os vídeos sem contagem de visualizações continuam visíveis."
     Hide Subscribed in Up Next: Oculta os vídeos dos canais em que está inscrito em Próximo na página de reprodução, incluindo as recomendações do ecrã final e em ecrã inteiro. A reprodução automática também os ignora.
-    Hide Videos: Os vídeos que oculta a partir do respetivo menu não aparecem nos resultados da pesquisa, em Em alta, em Mais populares nem nas recomendações. O histórico, as suas playlists e as páginas dos canais continuam a mostrá-los.
+    Hidden Videos: Os vídeos que oculta a partir do respetivo menu não aparecem nos resultados da pesquisa, em Em alta, em Mais populares, nas recomendações nem nas subscrições. O histórico, as suas playlists e as páginas dos canais continuam a mostrá-los.
     Hide Playlist Actions: Oculta Adicionar à playlist, o marcador rápido e seus atalhos, e salvar e copiar playlists em todo o aplicativo. Personalizar navegação mostra ou oculta a página de playlists.
     Hide Sharing Actions: Oculta os botões Compartilhar na página de exibição, no reprodutor e em canais, playlists e postagens.
     Hide Recommendation Details: Oculta por que o YouTube recomenda vídeos no Início e os botões para dar feedback sobre eles.
@@ -4023,5 +4023,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Reiniciar o OpenTubeX?'
   Message: 'Transferências ainda a decorrer: {count}. Reiniciar o OpenTubeX mesmo assim? | Transferências ainda a decorrer: {count}. Reiniciar o OpenTubeX mesmo assim? | Transferências ainda a decorrer: {count}. Reiniciar o OpenTubeX mesmo assim?'
-Video Hidden: Vídeo ocultado da pesquisa e das recomendações
-Video Unhidden: Vídeo novamente mostrado na pesquisa e nas recomendações
+Video Hidden From Lists: Vídeo ocultado da pesquisa, das recomendações e das subscrições
+Video Shown In Lists Again: Vídeo novamente mostrado na pesquisa, nas recomendações e nas subscrições

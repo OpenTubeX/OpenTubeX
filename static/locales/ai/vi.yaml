@@ -3139,7 +3139,7 @@ Tooltips:
     Show Watch Dates: Hiển thị bên dưới các video đã xem trong danh sách video thời điểm bạn xem chúng lần gần nhất.
     Minimum Views in Search Results: "Ẩn các video có ít lượt xem hơn khỏi kết quả tìm kiếm. Sự kiện phát trực tiếp, video sắp ra mắt và video không rõ số lượt xem vẫn hiển thị."
     Hide Subscribed in Up Next: Ẩn video từ các kênh bạn đã đăng ký trong mục Tiếp theo trên trang xem, kể cả đề xuất trên màn hình kết thúc và ở chế độ toàn màn hình. Tự động phát cũng bỏ qua chúng.
-    Hide Videos: Những video bạn ẩn từ menu của chúng sẽ không xuất hiện trong kết quả tìm kiếm, Xu hướng, Phổ biến nhất và đề xuất. Lịch sử, danh sách phát của bạn và trang kênh vẫn hiển thị chúng.
+    Hidden Videos: Những video bạn ẩn từ menu của chúng sẽ không xuất hiện trong kết quả tìm kiếm, Xu hướng, Phổ biến nhất, đề xuất và mục đăng ký. Lịch sử, danh sách phát của bạn và trang kênh vẫn hiển thị chúng.
     Hide Playlist Actions: Ẩn Thêm vào danh sách phát, dấu trang nhanh và phím tắt của chúng, cũng như lưu và sao chép danh sách phát trong toàn bộ ứng dụng. Tùy chỉnh điều hướng hiện hoặc ẩn trang Danh sách phát.
     Hide Sharing Actions: Ẩn các nút Chia sẻ trên trang xem, trong trình phát và trên kênh, danh sách phát và bài đăng.
     Hide Recommendation Details: Ẩn lý do YouTube đề xuất video trên Trang chủ và các nút gửi phản hồi về chúng.
@@ -4041,5 +4041,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Khởi động lại OpenTubeX?'
   Message: 'Còn {count} lượt tải xuống đang chạy. Vẫn khởi động lại OpenTubeX?'
-Video Hidden: Đã ẩn video khỏi tìm kiếm và đề xuất
-Video Unhidden: Video đã hiển thị lại trong tìm kiếm và đề xuất
+Video Hidden From Lists: Đã ẩn video khỏi tìm kiếm, đề xuất và mục đăng ký
+Video Shown In Lists Again: Video đã hiển thị lại trong tìm kiếm, đề xuất và mục đăng ký

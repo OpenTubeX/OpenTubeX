@@ -3122,7 +3122,7 @@ Tooltips:
     Show Watch Dates: Video listelerinde izlenen videoların altında onları en son ne zaman izlediğinizi gösterir.
     Minimum Views in Search Results: "Daha az görüntülemesi olan videoları arama sonuçlarından gizler. Canlı yayınlar, yaklaşan ilk gösterimler ve görüntüleme sayısı olmayan videolar görünür kalır."
     Hide Subscribed in Up Next: Abone olduğunuz kanalların videolarını, bitiş ekranı ve tam ekran önerileri dahil, izleme sayfasındaki Sonraki bölümünden gizler. Otomatik oynatma da bunları atlar.
-    Hide Videos: Menüsünden gizlediğiniz videolar arama sonuçlarında, Öne Çıkanlar’da, Popüler Olanlar’da ve önerilerde görünmez. Geçmiş, oynatma listeleriniz ve kanal sayfaları bunları göstermeye devam eder.
+    Hidden Videos: Menüsünden gizlediğiniz videolar arama sonuçlarında, Öne Çıkanlar’da, Popüler Olanlar’da, önerilerde ve aboneliklerde görünmez. Geçmiş, oynatma listeleriniz ve kanal sayfaları bunları göstermeye devam eder.
     Hide Playlist Actions: Uygulamanın tamamında Oynatma Listesine Ekle, Hızlı Yer İmi ve kısayollarını, ayrıca oynatma listelerini kaydetmeyi ve kopyalamayı gizler. Gezinmeyi özelleştir, Oynatma Listeleri sayfasını gösterir veya gizler.
     Hide Sharing Actions: İzleme sayfasında, oynatıcıda ve kanallarda, oynatma listelerinde ve gönderilerde Paylaş düğmelerini gizler.
     Hide Recommendation Details: YouTube'un Ana Sayfa'da videoları neden önerdiğini ve bunlar hakkında geri bildirim düğmelerini gizler.
@@ -4023,5 +4023,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'OpenTubeX yeniden başlatılsın mı?'
   Message: 'Bir indirme hâlâ sürüyor. OpenTubeX yine de yeniden başlatılsın mı? | Hâlâ süren indirmeler: {count}. OpenTubeX yine de yeniden başlatılsın mı?'
-Video Hidden: Video aramadan ve önerilerden gizlendi
-Video Unhidden: Video aramada ve önerilerde yeniden gösteriliyor
+Video Hidden From Lists: Video aramadan, önerilerden ve aboneliklerden gizlendi
+Video Shown In Lists Again: Video aramada, önerilerde ve aboneliklerde yeniden gösteriliyor

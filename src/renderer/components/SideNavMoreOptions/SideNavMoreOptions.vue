@@ -94,6 +94,9 @@
                     :class="{ disabledNavOption: !item.path }"
                     :title="item.label"
                     :to="item.path ? { path: item.path, query: item.query } : undefined"
+                    :active-class="item.sharedPath ? '' : undefined"
+                    :exact-active-class="item.sharedPath ? '' : undefined"
+                    v-bind="item.sharedPath ? { 'aria-current': item.current ? 'page' : null } : {}"
                     :data-tab-title="item.label"
                     @click="closeMenu"
                   >
@@ -217,10 +220,10 @@ function releaseMenu() {
   nextTick(() => previousFocus?.focus({ preventScroll: true }))
 }
 const overflowRouteActive = computed(() => props.items.some(item => route.path === `/${item.id}`) ||
-  props.pinnedItems.some(({ path }) => path != null && (route.path === path || route.path.startsWith(`${path}/`))))
+  props.pinnedItems.some(({ path, sharedPath }) => path != null && !sharedPath && (route.path === path || route.path.startsWith(`${path}/`))))
 
-// Pinned playlists and channels reorder separately, like in the side navigation.
-const pinnedGroups = computed(() => ['playlist', 'channel']
+// Pinned playlists, subscription groups and channels reorder separately, like in the side navigation.
+const pinnedGroups = computed(() => ['playlist', 'subscriptionGroup', 'channel']
   .map(id => ({ id, items: props.pinnedItems.filter(item => item.group === id) }))
   .filter(group => group.items.length > 0))
 

@@ -3979,7 +3979,7 @@ Tooltips:
     Hide Videos on Watch: Blendet bereits angesehene Videos aus den Tabs „Videos“, „Shorts“ und „Live“ der Abo- und Kanalseiten aus. Beeinflusst nicht den „Home“-Tab der Kanalseiten
     Hide Watched in Search and Recommendations: Blendet bereits angesehene Videos in Suchergebnissen, unter „Nächster Titel“ auf der Videoseite und in den YouTube-Empfehlungen auf der Startseite aus. Die automatische Wiedergabe überspringt sie ebenfalls.
     Hide Subscribed in Up Next: Blendet Videos von Kanälen, die du abonniert hast, unter „Nächster Titel“ auf der Videoseite aus, auch auf dem Endbildschirm und in den Vollbild-Empfehlungen. Die automatische Wiedergabe überspringt sie ebenfalls.
-    Hide Videos: Videos, die du über ihr Menü ausblendest, erscheinen nicht in Suchergebnissen, Trends, den beliebtesten Videos und Empfehlungen. Der Verlauf, deine Playlists und Kanalseiten zeigen sie weiterhin.
+    Hidden Videos: Videos, die du über ihr Menü ausblendest, erscheinen nicht in Suchergebnissen, Trends, den beliebtesten Videos, Empfehlungen und Abos. Der Verlauf, deine Playlists und Kanalseiten zeigen sie weiterhin.
     Hide Playlist Stats: Blendet die Anzahl der Videos, die Aufrufe, das Datum der letzten Aktualisierung und die Gesamtdauer auf Playlist-Seiten aus.
     Hide Playlist Actions: Blendet „Zur Playlist hinzufügen“, Schnell-Lesezeichen und ihre Tastenkürzel sowie das Speichern und Kopieren von Playlists in der ganzen App aus. Unter „Navigation anpassen“ blendest du die Playlist-Seite ein oder aus.
     Hide Sharing Actions: Blendet die Teilen-Schaltflächen auf der Videoseite, im Player sowie auf Kanälen, Playlists und Beiträgen aus.
@@ -4119,8 +4119,8 @@ Hashtag:
 Channel Hidden: '{channel} wurde zum Kanalfilter hinzugefügt'
 Go to page: Zu {page} gehen
 Channel Unhidden: '{channel} wurde aus dem Kanalfilter entfernt'
-Video Hidden: Video in Suche und Empfehlungen ausgeblendet
-Video Unhidden: Video wird in Suche und Empfehlungen wieder angezeigt
+Video Hidden From Lists: Video in Suche, Empfehlungen und Abos ausgeblendet
+Video Shown In Lists Again: Video wird in Suche, Empfehlungen und Abos wieder angezeigt
 Trimmed input must be at least N characters long: Gekürzte Eingaben müssen mindestens 1 Zeichen lang sein | Gekürzte Eingaben müssen mindestens {length} Zeichen lang sein
 Tag already exists: Das Schlagwort „{tagName}“ existiert bereits
 Close Banner: Banner schließen

@@ -3121,7 +3121,7 @@ Tooltips:
     Show Watch Dates: 在视频列表中已观看的视频下方显示你上次观看它们的时间。
     Minimum Views in Search Results: "从搜索结果中隐藏观看次数较少的视频。直播、即将到来的首映和观看次数未知的视频仍会显示。"
     Hide Subscribed in Up Next: 在播放页面的“接下来播放”中隐藏你已订阅频道的视频，包括片尾画面和全屏推荐。自动播放也会跳过这些视频。
-    Hide Videos: 通过菜单隐藏的视频不会出现在搜索结果、热门、最流行和推荐中。历史记录、你的播放列表和频道页面仍会显示它们。
+    Hidden Videos: 通过菜单隐藏的视频不会出现在搜索结果、热门、最流行、推荐和订阅中。历史记录、你的播放列表和频道页面仍会显示它们。
     Hide Playlist Actions: 在整个应用中隐藏“添加到播放列表”、快速书签及其快捷键，以及保存和复制播放列表。“自定义导航”用于显示或隐藏播放列表页面。
     Hide Sharing Actions: 隐藏观看页面、播放器以及频道、播放列表和帖子上的分享按钮。
     Hide Recommendation Details: 隐藏 YouTube 在首页推荐视频的原因，以及对其提供反馈的按钮。
@@ -4022,5 +4022,5 @@ Date Picker:
 Restart Confirmation:
   Title: '重启 OpenTubeX？'
   Message: '仍有 {count} 个下载正在进行。仍要重启 OpenTubeX 吗？'
-Video Hidden: 已在搜索和推荐中隐藏该视频
-Video Unhidden: 已在搜索和推荐中重新显示该视频
+Video Hidden From Lists: 已在搜索、推荐和订阅中隐藏该视频
+Video Shown In Lists Again: 已在搜索、推荐和订阅中重新显示该视频

@@ -4377,7 +4377,7 @@ Tooltips:
     Hide Videos on Watch: 'Hides watched videos from the Videos, Shorts, and Live tabs on the Subscription and Channel pages. This does not affect the Home tab on Channel pages'
     Hide Watched in Search and Recommendations: Hides watched videos from search results, Up Next on the watch page, and YouTube recommendations on Home. Autoplay skips them as well.
     Hide Subscribed in Up Next: Hides videos from channels you subscribe to in Up Next on the watch page, including the end screen and full screen recommendations. Autoplay skips them as well.
-    Hide Videos: Videos you hide from their menu don't appear in search results, trending, most popular, and recommendations. History, your playlists, and channel pages still show them.
+    Hidden Videos: Videos you hide from their menu don't appear in search results, trending, most popular, recommendations, and subscriptions. History, your playlists, and channel pages still show them.
     Hide Playlist Stats: Hides the video count, view count, last updated date and total duration on playlist pages.
     Hide Playlist Actions: Hides Add to Playlist, Quick Bookmark and their shortcuts, and saving and copying playlists throughout the app. Customize navigation shows or hides the Playlists page.
     Hide Sharing Actions: Hides the Share buttons on the watch page, in the player, and on channels, playlists and posts.
@@ -4496,8 +4496,8 @@ Automatic Thumbnail Save Failed: 'Could not save the thumbnail of "{title}"'
 Screenshot Clipboard Error: Screenshot copy to clipboard failed
 Channel Hidden: '{channel} added to channel filter'
 Channel Unhidden: '{channel} removed from channel filter'
-Video Hidden: Video hidden from search and recommendations
-Video Unhidden: Video shown in search and recommendations again
+Video Hidden From Lists: Video hidden from search, recommendations, and subscriptions
+Video Shown In Lists Again: Video shown in search, recommendations, and subscriptions again
 Trimmed input must be at least N characters long: Trimmed input must be at least 1 character long | Trimmed input must be at least {length} characters long
 Tag already exists: '"{tagName}" tag already exists'
 

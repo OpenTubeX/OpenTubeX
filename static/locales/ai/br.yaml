@@ -3133,7 +3133,7 @@ Tooltips:
     Show Watch Dates: Diskouez a ra dindan ar videoioù sellet er rolloù videoioù pegoulz ho peus sellet outo da ziwezhañ.
     Minimum Views in Search Results: "Kuzhat a ra ar videoioù gant nebeutoc'h a weladennoù diouzh an disoc'hoù klask. Ar skignadennoù war-eeun, ar c'hentañ skignadennoù da zont hag ar videoioù hep niver gweladennoù a chom gwelus."
     Hide Subscribed in Up Next: Kuzhat a ra videoioù ar chadennoù m’emaoc’h koumanantet dezho e Da-heul war ar bajenn sellet, en o zouez an erbedadennoù war ar skramm echuiñ hag e skramm leun. Ar lenn emgefre a lamm dreist dezho ivez.
-    Hide Videos: Ar videoioù a guzhit diouzh o lañser ne vezont ket diskouezet e disoc’hoù ar c’hlask, Diouzh ar c’hiz, Ar muiañ a verzh ganto hag an erbedadennoù. O diskouez a ra c’hoazh ar roll istor, ho rolloù videoioù ha pajennoù ar chadennoù.
+    Hidden Videos: Ar videoioù a guzhit diouzh o lañser ne vezont ket diskouezet e disoc’hoù ar c’hlask, Diouzh ar c’hiz, Ar muiañ a verzh ganto, an erbedadennoù hag ar c’houmanantoù. O diskouez a ra c’hoazh ar roll istor, ho rolloù videoioù ha pajennoù ar chadennoù.
     Hide Playlist Actions: Kuzhat a ra «Ouzhpennañ d'ar roll-videoioù», ar sined prim hag o berradennoù, hag enrollañ hag eilañ ar rolloù-videoioù e-barzh an arload a-bezh. «Personelaat ar merdeiñ» a ziskouez pe a guzh pajenn ar rolloù-videoioù.
     Hide Sharing Actions: Kuzhat a ra ar boutonoù Rannañ war ar bajenn sellet, el lenner, ha war ar chadennoù, rolloù-videoioù hag embannadennoù.
     Hide Recommendation Details: Kuzhat a ra perak e ali YouTube videoioù war an Degemer, hag ar boutonoù evit reiñ e soñj diwar o fenn.
@@ -4034,5 +4034,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Adloc''hañ OpenTubeX?'
   Message: 'Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra?'
-Video Hidden: Video kuzhet diouzh ar c’hlask hag an erbedadennoù
-Video Unhidden: Video diskouezet en-dro er c’hlask hag en erbedadennoù
+Video Hidden From Lists: Video kuzhet diouzh ar c’hlask, an erbedadennoù hag ar c’houmanantoù
+Video Shown In Lists Again: Video diskouezet en-dro er c’hlask, en erbedadennoù hag er c’houmanantoù

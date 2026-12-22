@@ -3153,7 +3153,7 @@ Tooltips:
     Show Watch Dates: Video siyahılarında izlənilmiş videoların altında onlara sonuncu dəfə nə vaxt baxdığınızı göstərir.
     Minimum Views in Search Results: "Daha az baxışı olan videoları axtarış nəticələrindən gizlədir. Canlı yayımlar, yaxınlaşan premyeralar və baxış sayı olmayan videolar görünən qalır."
     Hide Subscribed in Up Next: Baxış səhifəsindəki Növbəti bölməsində, o cümlədən son ekran və tam ekran tövsiyələrində abunə olduğunuz kanalların videolarını gizlədir. Avtomatik oxutma da onları ötürür.
-    Hide Videos: Menyusundan gizlətdiyiniz videolar axtarış nəticələrində, trendlərdə, ən məşhurlarda və tövsiyələrdə görünmür. Tarixçə, pleylistləriniz və kanal səhifələri onları göstərməyə davam edir.
+    Hidden Videos: Menyusundan gizlətdiyiniz videolar axtarış nəticələrində, trendlərdə, ən məşhurlarda, tövsiyələrdə və abunəliklərdə görünmür. Tarixçə, pleylistləriniz və kanal səhifələri onları göstərməyə davam edir.
     Hide Playlist Actions: Bütün tətbiqdə Pleylistə əlavə et, Cəld əlfəcin və onların qısayollarını, həmçinin pleylistlərin saxlanmasını və köçürülməsini gizlədir. Naviqasiyanı fərdiləşdir Pleylistlər səhifəsini göstərir və ya gizlədir.
     Hide Sharing Actions: İzləmə səhifəsində, oynadıcıda, həmçinin kanallarda, pleylistlərdə və paylaşımlarda Paylaş düymələrini gizlədir.
     Hide Recommendation Details: YouTube-un Ana səhifədə videoları niyə tövsiyə etdiyini və onlara rəy bildirmək düymələrini gizlədir.
@@ -4031,5 +4031,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'OpenTubeX yenidən başladılsın?'
   Message: 'Bir endirmə hələ davam edir. Yenə də OpenTubeX yenidən başladılsın? | Hələ davam edən endirmələr: {count}. Yenə də OpenTubeX yenidən başladılsın?'
-Video Hidden: Video axtarışdan və tövsiyələrdən gizlədildi
-Video Unhidden: Video yenidən axtarışda və tövsiyələrdə göstərilir
+Video Hidden From Lists: Video axtarışdan, tövsiyələrdən və abunəliklərdən gizlədildi
+Video Shown In Lists Again: Video yenidən axtarışda, tövsiyələrdə və abunəliklərdə göstərilir

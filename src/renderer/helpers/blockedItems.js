@@ -6,14 +6,14 @@ import { isVideoHiddenByPreferences } from './subscriptionFilters'
 /**
  * Whether a list shows the entry blurred because a block list matches it.
  * Lists that blur entries must remove them with the `...ToRemove` block list getters.
- * `useChannelsHidden` also covers the hidden videos, which apply where hidden channels do.
+ * The hidden videos apply where hidden channels do, and also in subscription feeds.
  * @param {object} video
- * @param {{ useChannelsHidden?: boolean, hideChannelsBasedOnText?: boolean }} [options]
+ * @param {{ useChannelsHidden?: boolean, useVideosHidden?: boolean, hideChannelsBasedOnText?: boolean }} [options]
  */
-export function isBlurredByBlockLists(video, { useChannelsHidden = true, hideChannelsBasedOnText = true } = {}) {
+export function isBlurredByBlockLists(video, { useChannelsHidden = true, useVideosHidden = useChannelsHidden, hideChannelsBasedOnText = true } = {}) {
   return store.getters.getBlurBlockedItemsActive && isVideoHiddenByPreferences(video, {
     hiddenChannelNames: useChannelsHidden ? store.getters.getActiveChannelsHiddenNames : undefined,
-    hiddenVideoIds: useChannelsHidden ? store.getters.getActiveVideosHiddenIds : undefined,
+    hiddenVideoIds: useVideosHidden ? store.getters.getActiveVideosHiddenIds : undefined,
     forbiddenTitles: store.getters.getActiveForbiddenTitles,
     hideChannelsBasedOnText,
   })

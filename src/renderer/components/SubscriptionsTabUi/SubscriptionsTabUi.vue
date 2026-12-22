@@ -60,6 +60,7 @@
         :data-overrides="dataOverrides"
         :subscription-feed-type="subscriptionFeedType ?? refreshTab"
         :use-channels-hidden-preference="false"
+        use-videos-hidden-preference
         :display="isCommunity ? 'list' : ''"
         :stable-item-keys="stableItemKeys"
         :render-all-items-lazily="isElectron"
@@ -344,6 +345,7 @@ const globalVideoLimit = computed(() => (
 const hideLiveStreams = computed(() => store.getters.getHideLiveStreams)
 const hideUpcomingPremieres = computed(() => store.getters.getHideUpcomingPremieres)
 const forbiddenTitles = computed(() => store.getters.getForbiddenTitlesToRemove)
+const hiddenVideoIds = computed(() => store.getters.getVideosHiddenIdsToRemove)
 const restrictedPlaybackConfigured = computed(() => (
   hasConfiguredRestrictedPlaybackAuthentication(store.getters)
 ))
@@ -364,15 +366,17 @@ const filteredVideoList = computed(() => {
     )
   }
 
-  // Subscription feeds intentionally ignore the general hidden-channel list.
+  // Subscription feeds intentionally ignore the general hidden-channel list,
+  // but not single hidden videos.
   // In-place edits of cached metadata, such as Shorts titles from the channel
   // page, bump `channelMetadataVersion`, so the filters track that instead of
   // wrapping every cached entry in a reactive proxy.
-  if (hideLiveStreams.value || hideUpcomingPremieres.value || forbiddenTitles.value.length > 0) {
+  if (hideLiveStreams.value || hideUpcomingPremieres.value || forbiddenTitles.value.length > 0 || hiddenVideoIds.value.size > 0) {
     store.state.subscriptionCache.channelMetadataVersion // eslint-disable-line no-unused-expressions
     const filterPreferences = {
       hideLiveStreams: hideLiveStreams.value,
       hideUpcomingPremieres: hideUpcomingPremieres.value,
+      hiddenVideoIds: hiddenVideoIds.value,
       forbiddenTitles: forbiddenTitles.value,
       now: Date.now()
     }

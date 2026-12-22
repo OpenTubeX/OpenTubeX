@@ -320,7 +320,7 @@
           </button>
         </FtTabs>
         <FtSubscriptionGroupBar
-          v-if="hasSubscriptionGroups && currentTab !== 'feeds' && !currentPlatformsView && !currentNewFeedRssTab"
+          v-if="showsGroupBar"
           ref="subscriptionGroupsRef"
           class="subscriptionGroups"
           panel-id="subscriptionsPanel"
@@ -433,13 +433,14 @@ import store from '../../store/index'
 import { filterFollowedFeedItems } from '../../helpers/subscriptionFilters'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
+import { subscriptionFeedShowsGroup } from '../../composables/usePinnedNavigation'
 import { useRefreshAllSubscriptionFeeds } from '../../composables/useRefreshAllSubscriptionFeeds'
 import { useVisibleSubscriptionTabs } from '../../composables/useVisibleSubscriptionTabs'
 import { SUBSCRIPTION_TAB_DEFINITIONS, SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY } from '../../helpers/subscriptionTabs'
 import { isSubscriptionRefreshReserved, takeSubscriptionFeedRefreshRequest } from '../../helpers/subscriptionFeedRefreshRequest'
 import { useSubscriptionPremiereUpdates } from '../../composables/useSubscriptionPremiereUpdates'
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
-import { getEnabledSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
+import { getEnabledSubscriptionFeedSources, getNewSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
 import {
   activeRssFeedFilter,
   getRssFeedsAutoRefreshInterval,
@@ -1101,6 +1102,18 @@ const currentNewFeedRssTab = computed(() => {
     : enableRssFeeds.value && getEnabledSubscriptionFeedSources(store.getters).length === 0 &&
       followedChannels.value.length === 0
 })
+/** Whether the combined New feed holds subscription feeds, which groups filter, besides the RSS feeds and other platforms */
+const combinedNewFeedHasSubscriptions = computed(() => getNewSubscriptionFeedSources(store.getters).length > 0)
+const showsGroupBar = computed(() => hasSubscriptionGroups.value && currentTab.value !== 'feeds' &&
+  !currentPlatformsView.value && !currentNewFeedRssTab.value &&
+  (currentTab.value !== 'new' || newFeedView.value === 'tabbed' || combinedNewFeedHasSubscriptions.value))
+// The navigation marks the selected group's pin while the tab on screen shows it
+watchEffect(() => {
+  if (!usesLogicalTabs || isTabPresented?.value === true) subscriptionFeedShowsGroup.value = showsGroupBar.value
+})
+onBeforeUnmount(() => {
+  if (!usesLogicalTabs || isTabPresented?.value === true) subscriptionFeedShowsGroup.value = false
+})
 /** @type {Map<string, HTMLElement>} */
 const newFeedTabRefs = new Map()
 
@@ -1151,6 +1164,35 @@ watch(() => route.query.tab, value => {
 watch(() => route.query.rssFeed, (url) => {
   if (typeof url === 'string' && followedRssFeeds.value.some(feed => feed.url === url)) setRssFeedFilter(url)
 }, { immediate: true })
+
+// Groups pinned to the navigation open their group
+watch(() => route.query.group, (groupId) => {
+  if (typeof groupId !== 'string') return
+  if (store.getters.getSubscriptionGroupList.some(group => group.id === groupId)) {
+    store.dispatch('selectSubscriptionGroup', groupId)
+    showGroupedFeed()
+  }
+  // Without the group in the address, its pin selects it again after another group was picked.
+  const { group: _, ...otherQuery } = route.query
+  router.replace({ query: otherQuery, state: { preserveScroll: true } })
+}, { immediate: true })
+
+/** Leaves the feeds that groups don't filter, the RSS feeds and other platforms */
+function showGroupedFeed() {
+  const isGrouped = id => id !== 'feeds' && id !== 'platforms'
+  const groupedNewFeedTab = visibleNewFeedTabs.value.find(({ id }) => isGrouped(id))
+  const showsGroups = tab => tab !== 'new'
+    ? isGrouped(tab)
+    : (newFeedView.value === 'tabbed' ? groupedNewFeedTab !== undefined : combinedNewFeedHasSubscriptions.value)
+  // The selected tab can still be opening
+  const tab = showsGroups(selectedTab.value) ? selectedTab.value : visibleTabs.value.find(showsGroups)
+  if (tab == null) return
+  if (tab !== selectedTab.value) changeTab(tab)
+  // The New feed can still show its RSS or platforms tab
+  if (tab === 'new' && newFeedView.value === 'tabbed' && !isGrouped(currentNewFeedTab.value)) {
+    changeNewFeedTab(groupedNewFeedTab.id)
+  }
+}
 
 /**
  * @param {'videos' | 'shorts' | 'live' | 'community' | 'new' | 'feeds' | 'platforms'} tab

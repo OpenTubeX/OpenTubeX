@@ -20,6 +20,7 @@
       :show-video-with-last-viewed-playlist="showVideoWithLastViewedPlaylist"
       :show-watched-style-in-history="showWatchedStyleInHistory"
       :use-channels-hidden-preference="useChannelsHiddenPreference"
+      :use-videos-hidden-preference="useVideosHiddenPreference"
       :use-hide-upcoming-premieres-preference="useHideUpcomingPremieresPreference"
       :hide-forbidden-titles="hideForbiddenTitles"
       :hide-members-only="hideMembersOnly"
@@ -103,6 +104,11 @@ const props = defineProps({
   useChannelsHiddenPreference: {
     type: Boolean,
     default: true,
+  },
+  /** Applies the hidden videos where the hidden channels don't apply */
+  useVideosHiddenPreference: {
+    type: Boolean,
+    default: false,
   },
   useHideUpcomingPremieresPreference: {
     type: Boolean,

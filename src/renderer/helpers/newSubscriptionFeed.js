@@ -97,6 +97,7 @@ export function getNewSubscriptionFeedSourcesKey(getters) {
  * @param {boolean} options.hideLiveStreams
  * @param {boolean} options.hideUpcomingPremieres
  * @param {string[]} options.forbiddenTitles
+ * @param {Set<string>} [options.hiddenVideoIds]
  * @param {boolean} options.onlyShowLatestFromChannel
  * @param {number} options.onlyShowLatestFromChannelNumber
  * @param {boolean} options.restrictedPlaybackConfigured
@@ -111,6 +112,7 @@ export function buildNewSubscriptionFeed({
   hideLiveStreams,
   hideUpcomingPremieres,
   forbiddenTitles,
+  hiddenVideoIds,
   onlyShowLatestFromChannel,
   onlyShowLatestFromChannelNumber,
   restrictedPlaybackConfigured,
@@ -190,6 +192,7 @@ export function buildNewSubscriptionFeed({
   mediaEntries = mediaEntries.filter(({ entry }) => !isVideoHiddenByPreferences(entry, {
     hideLiveStreams,
     hideUpcomingPremieres,
+    hiddenVideoIds,
     forbiddenTitles,
   }))
 

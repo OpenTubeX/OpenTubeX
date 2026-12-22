@@ -204,7 +204,7 @@
         setting-key="videosHidden"
         :label="t('Settings.Distraction Free Settings.Hide Videos')"
         :tag-list="videosHidden"
-        :tooltip="t('Tooltips.Distraction Free Settings.Hide Videos')"
+        :tooltip="t('Tooltips.Distraction Free Settings.Hidden Videos')"
         :are-channel-tags="true"
         :show-tags="showAddedVideosHidden"
         @change="handleVideosHidden"

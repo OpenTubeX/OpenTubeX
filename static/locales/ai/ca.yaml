@@ -3711,7 +3711,7 @@ Tooltips:
     Show Watch Dates: Mostra sota els vídeos visualitzats de les llistes de vídeos quan els vau veure per última vegada.
     Minimum Views in Search Results: "Amaga dels resultats de cerca els vídeos amb menys visualitzacions. Les emissions en directe, les properes estrenes i els vídeos sense recompte de visualitzacions continuen visibles."
     Hide Subscribed in Up Next: Oculta els vídeos dels canals als quals esteu subscrit a A continuació de la pàgina de reproducció, incloses les recomanacions de la pantalla final i de pantalla completa. La reproducció automàtica també se’ls salta.
-    Hide Videos: Els vídeos que oculteu des del seu menú no apareixen als resultats de la cerca, a Tendències, a Més populars ni a les recomanacions. L’historial, les vostres llistes de reproducció i les pàgines dels canals els continuen mostrant.
+    Hidden Videos: Els vídeos que oculteu des del seu menú no apareixen als resultats de la cerca, a Tendències, a Més populars, a les recomanacions ni a les subscripcions. L’historial, les vostres llistes de reproducció i les pàgines dels canals els continuen mostrant.
     Hide Playlist Actions: Amaga «Afegeix a una llista de reproducció», l'adreça d'interès ràpida i les seves dreceres, i desar i copiar llistes de reproducció a tota l'aplicació. «Personalitza la navegació» mostra o amaga la pàgina de llistes de reproducció.
     Hide Sharing Actions: Amaga els botons de compartir a la pàgina de reproducció, al reproductor i als canals, les llistes de reproducció i les publicacions.
     Hide Recommendation Details: Amaga per què YouTube recomana els vídeos de l'inici i els botons per donar-hi la teva opinió.
@@ -4668,5 +4668,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Voleu reiniciar OpenTubeX?'
   Message: 'Encara hi ha una baixada en curs. Voleu reiniciar OpenTubeX igualment? | Baixades encara en curs: {count}. Voleu reiniciar OpenTubeX igualment? | Baixades encara en curs: {count}. Voleu reiniciar OpenTubeX igualment?'
-Video Hidden: S’ha ocultat el vídeo de la cerca i les recomanacions
-Video Unhidden: El vídeo torna a aparèixer a la cerca i les recomanacions
+Video Hidden From Lists: S’ha ocultat el vídeo de la cerca, les recomanacions i les subscripcions
+Video Shown In Lists Again: El vídeo torna a aparèixer a la cerca, les recomanacions i les subscripcions

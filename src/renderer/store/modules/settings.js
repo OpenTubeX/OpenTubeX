@@ -1306,6 +1306,16 @@ function updateSavedPlaylistBookmarks(commit, update) {
   return runLockedSettingUpdate('playlistBookmarks', persist)
 }
 
+/**
+ * Whether the shared bookmarks or a separate profile's still save the playlist
+ * @param {string} playlistId
+ */
+async function isPlaylistBookmarkSavedAnywhere(playlistId) {
+  const saves = bookmarks => Array.isArray(bookmarks) && bookmarks.some(bookmark => bookmark?.playlist?.id === playlistId)
+  if (saves(await DBSettingHandlers.findValue('playlistBookmarks'))) return true
+  return (await DBProfileHandlers.find()).some(profile => profile.separate === true && saves(profile.playlistBookmarks))
+}
+
 const updateOptimisticSetting = createOptimisticSettingUpdater()
 
 function updateOrderedSetting(commit, settings, settingId, value) {
@@ -1524,6 +1534,7 @@ const customActions = {
   ),
 
   updatePinnedPlaylistIds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'pinnedPlaylistIds', update),
+  updatePinnedSubscriptionGroupIds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'pinnedSubscriptionGroupIds', update),
   updateUserPlaylistsPinnedIds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'userPlaylistsPinnedIds', update),
   // Takes the new groups or a function that derives them from the saved ones
   updatePlaylistGroups: ({ commit, state }, update) => updateSharedSetting(commit, state, 'playlistGroups', update),
@@ -1615,16 +1626,21 @@ const customActions = {
     bookmark,
   ]),
 
-  removePlaylistBookmark: async ({ commit, dispatch, state }, playlistId) => {
+  removePlaylistBookmark: async ({ dispatch }, playlistId) => {
     const removed = await dispatch(
       'updateActivePlaylistBookmarks',
       bookmarks => bookmarks.filter(bookmark => bookmark?.playlist?.id !== playlistId)
     )
     if (!removed) return false
-    // Saving the playlist again should not bring back an old pin.
-    if (state.userPlaylistsPinnedIds.includes(playlistId)) {
-      await updateSharedSetting(commit, state, 'userPlaylistsPinnedIds', ids => ids.filter(id => id !== playlistId))
-    }
+    // Saving the playlist again should not bring back an old pin. Every profile shares the pins,
+    // so one that still saves the playlist keeps it, as does one whose bookmarks can't be read.
+    const savedElsewhere = await isPlaylistBookmarkSavedAnywhere(playlistId).catch(error => {
+      console.error(error)
+      return true
+    })
+    if (savedElsewhere) return true
+    // Checks the saved pins, which can have one from another window that this one hasn't received yet.
+    await dispatch('updateUserPlaylistsPinnedIds', ids => ids.includes(playlistId) ? ids.filter(id => id !== playlistId) : ids)
     return true
   },
 

@@ -3075,7 +3075,7 @@ Tooltips:
     Show Watch Dates: Mostra abaixo dos vídeos assistidos nas listas de vídeos quando você os assistiu pela última vez.
     Minimum Views in Search Results: "Oculta dos resultados da pesquisa os vídeos com menos visualizações. Transmissões ao vivo, próximas estreias e vídeos sem contagem de visualizações continuam visíveis."
     Hide Subscribed in Up Next: Oculta vídeos dos canais em que você se inscreveu em Próximo na página de reprodução, incluindo as recomendações da tela final e em tela cheia. A reprodução automática também os ignora.
-    Hide Videos: Os vídeos que você oculta pelo menu deles não aparecem nos resultados da pesquisa, em Em alta, em Mais populares nem nas recomendações. O histórico, suas playlists e as páginas de canais continuam mostrando-os.
+    Hidden Videos: Os vídeos que você oculta pelo menu deles não aparecem nos resultados da pesquisa, em Em alta, em Mais populares, nas recomendações nem nas inscrições. O histórico, suas playlists e as páginas de canais continuam mostrando-os.
     Hide Playlist Actions: Oculta Adicionar à playlist, o marcador rápido e seus atalhos, e salvar e copiar playlists em todo o aplicativo. Personalizar navegação mostra ou oculta a página de playlists.
     Hide Sharing Actions: Oculta os botões Compartilhar na página de exibição, no reprodutor e em canais, playlists e postagens.
     Hide Recommendation Details: Oculta por que o YouTube recomenda vídeos no Início e os botões para dar feedback sobre eles.
@@ -3988,5 +3988,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Reiniciar o OpenTubeX?'
   Message: 'Downloads ainda em andamento: {count}. Reiniciar o OpenTubeX mesmo assim? | Downloads ainda em andamento: {count}. Reiniciar o OpenTubeX mesmo assim? | Downloads ainda em andamento: {count}. Reiniciar o OpenTubeX mesmo assim?'
-Video Hidden: Vídeo ocultado da pesquisa e das recomendações
-Video Unhidden: Vídeo exibido novamente na pesquisa e nas recomendações
+Video Hidden From Lists: Vídeo ocultado da pesquisa, das recomendações e das inscrições
+Video Shown In Lists Again: Vídeo exibido novamente na pesquisa, nas recomendações e nas inscrições

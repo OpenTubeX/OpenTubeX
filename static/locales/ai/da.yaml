@@ -3212,7 +3212,7 @@ Tooltips:
     Show Watch Dates: Viser under sete videoer i videolister, hvornår du sidst så dem.
     Minimum Views in Search Results: "Skjuler videoer med færre visninger fra søgeresultaterne. Livestreams, kommende premierer og videoer uden antal visninger forbliver synlige."
     Hide Subscribed in Up Next: Skjuler videoer fra kanaler, du abonnerer på, i Næste på afspilningssiden, også anbefalinger på slutskærmen og i fuld skærm. Automatisk afspilning springer dem også over.
-    Hide Videos: Videoer, du skjuler via deres menu, vises ikke i søgeresultater, Hot lige nu, Mest populære og anbefalinger. Historik, dine playlister og kanalsider viser dem stadig.
+    Hidden Videos: Videoer, du skjuler via deres menu, vises ikke i søgeresultater, Hot lige nu, Mest populære, anbefalinger og abonnementer. Historik, dine playlister og kanalsider viser dem stadig.
     Hide Playlist Actions: Skjuler Føj til playliste, hurtigt bogmærke og deres genveje samt gemning og kopiering af playlister i hele appen. Tilpas navigation viser eller skjuler siden Playlister.
     Hide Sharing Actions: Skjuler knapperne Del på afspilningssiden, i afspilleren og på kanaler, playlister og opslag.
     Hide Recommendation Details: Skjuler, hvorfor YouTube anbefaler videoer på Hjem, og knapperne til at give feedback på dem.
@@ -4120,5 +4120,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Genstart OpenTubeX?'
   Message: 'En download kører stadig. Genstart OpenTubeX alligevel? | Downloads, der stadig kører: {count}. Genstart OpenTubeX alligevel?'
-Video Hidden: Video skjult fra søgning og anbefalinger
-Video Unhidden: Video vises igen i søgning og anbefalinger
+Video Hidden From Lists: Video skjult fra søgning, anbefalinger og abonnementer
+Video Shown In Lists Again: Video vises igen i søgning, anbefalinger og abonnementer

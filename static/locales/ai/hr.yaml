@@ -3156,7 +3156,7 @@ Tooltips:
     Show Watch Dates: Ispod pogledanih videozapisa na popisima videozapisa prikazuje kada ste ih posljednji put gledali.
     Minimum Views in Search Results: "Skriva iz rezultata pretrage videozapise s manje pregleda. Prijenosi uživo, nadolazeće premijere i videozapisi bez broja pregleda ostaju vidljivi."
     Hide Subscribed in Up Next: Skriva videozapise s kanala na koje ste pretplaćeni iz odjeljka Sljedeći na stranici gledanja, uključujući preporuke na završnom zaslonu i u cijelom zaslonu. Automatska reprodukcija ih također preskače.
-    Hide Videos: Videozapisi koje sakrijete putem njihova izbornika ne pojavljuju se u rezultatima pretraživanja, trendovima, najpopularnijima ni preporukama. Povijest, vaše zbirke i stranice kanala i dalje ih prikazuju.
+    Hidden Videos: Videozapisi koje sakrijete putem njihova izbornika ne pojavljuju se u rezultatima pretraživanja, trendovima, najpopularnijima, preporukama ni pretplatama. Povijest, vaše zbirke i stranice kanala i dalje ih prikazuju.
     Hide Playlist Actions: Skriva Dodaj u zbirku, brze zabilješke i njihove prečace te spremanje i kopiranje zbirki u cijeloj aplikaciji. Prilagodi navigaciju prikazuje ili skriva stranicu sa zbirkama.
     Hide Sharing Actions: Skriva gumbe Dijeli na stranici gledanja, u playeru te na kanalima, zbirkama i objavama.
     Hide Recommendation Details: Skriva zašto YouTube preporučuje videa na početnoj stranici i gumbe za povratne informacije o njima.
@@ -4058,5 +4058,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Ponovno pokrenuti OpenTubeX?'
   Message: 'Preuzimanja koja su još u tijeku: {count}. Svejedno ponovno pokrenuti OpenTubeX? | Preuzimanja koja su još u tijeku: {count}. Svejedno ponovno pokrenuti OpenTubeX? | Preuzimanja koja su još u tijeku: {count}. Svejedno ponovno pokrenuti OpenTubeX?'
-Video Hidden: Video je skriven iz pretraživanja i preporuka
-Video Unhidden: Video se ponovno prikazuje u pretraživanju i preporukama
+Video Hidden From Lists: Video je skriven iz pretraživanja, preporuka i pretplata
+Video Shown In Lists Again: Video se ponovno prikazuje u pretraživanju, preporukama i pretplatama
