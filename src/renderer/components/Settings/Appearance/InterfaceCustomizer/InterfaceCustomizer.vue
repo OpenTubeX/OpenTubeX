@@ -68,6 +68,7 @@
             v-if="activeTab.previewModes.length > 1"
             class="previewModes"
             variant="segmented"
+            collapse-labels
             :aria-label="t('Settings.Interface Customizer.Preview')"
             @keydown="handleTabKeydown($event, activeTab.previewModes, activePreviewMode, selectPreviewMode)"
           >
@@ -88,7 +89,7 @@
                 :icon="mode.icon"
                 aria-hidden="true"
               />
-              <span>{{ mode.label }}</span>
+              <span class="materialTabLabel">{{ mode.label }}</span>
             </button>
           </FtTabs>
           <div
