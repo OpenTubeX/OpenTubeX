@@ -1087,6 +1087,7 @@ Settings:
       Dim Only: "Só escurecer"
     Click Scrollbar Track to Scroll: "Desprazar facendo clic na barra de desprazamento"
   Player Settings:
+    Autoplay Videos Opened in Background: "Iniciar os vídeos das lapelas en segundo plano ao cambiar a elas"
     Expanded Ambient Mode: "Modo ambiente ampliado"
     Ambient Mode Strength: "Intensidade do modo ambiente"
     Navigation Keys Follow Focus: "As teclas de navegación seguen o foco"

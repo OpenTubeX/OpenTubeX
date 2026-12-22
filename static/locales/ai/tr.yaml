@@ -1082,6 +1082,7 @@ Settings:
       Dim Only: "Yalnızca karart"
     Click Scrollbar Track to Scroll: "Kaydırma çubuğuna tıklayarak kaydır"
   Player Settings:
+    Autoplay Videos Opened in Background: "Arka plan sekmelerindeki videoları onlara geçtiğinizde başlat"
     Expanded Ambient Mode: "Genişletilmiş Ambiyans Modu"
     Ambient Mode Strength: "Ambiyans Modu gücü"
     Navigation Keys Follow Focus: "Gezinme tuşları odağı izler"

@@ -1096,6 +1096,7 @@ Settings:
       Dim Only: "இருட்டாக்கு மட்டும்"
     Click Scrollbar Track to Scroll: "உருட்டுப்பட்டையைக் கிளிக் செய்து உருட்டு"
   Player Settings:
+    Autoplay Videos Opened in Background: "பின்னணி தாவல்களில் உள்ள காணொளிகளை அவற்றுக்கு மாறும்போது தொடங்கு"
     Expanded Ambient Mode: "விரிவாக்கப்பட்ட சூழல் பயன்முறை"
     Ambient Mode Strength: "சூழல் பயன்முறையின் வலிமை"
     Navigation Keys Follow Focus: "வழிசெலுத்தல் விசைகள் கவனத்தைப் பின்தொடரும்"

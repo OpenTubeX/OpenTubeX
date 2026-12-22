@@ -1051,6 +1051,7 @@ Settings:
       Dim Only: "Dim only"
     Click Scrollbar Track to Scroll: "Click scrollbar track to scroll"
   Player Settings:
+    Autoplay Videos Opened in Background: "Start videos in background tabs when you switch to them"
     Expanded Ambient Mode: "Expanded Ambient Mode"
     Ambient Mode Strength: "Ambient Mode strength"
     Navigation Keys Follow Focus: "Navigation keys follow focus"

@@ -1266,6 +1266,7 @@ Settings:
       Dim Only: "Tik pritemdyti"
     Click Scrollbar Track to Scroll: "Slinkti spustelėjus slinkties juostą"
   Player Settings:
+    Autoplay Videos Opened in Background: "Paleisti fono skirtukų vaizdo įrašus, kai į juos persijungiate"
     Expanded Ambient Mode: "Išplėstas fono apšvietimo režimas"
     Ambient Mode Strength: "Fono apšvietimo stiprumas"
     Navigation Keys Follow Focus: "Naršymo klavišai seka fokusą"

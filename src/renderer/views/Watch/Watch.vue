@@ -199,6 +199,7 @@
               :autoplay-enabled="autoplayEnabled"
               :autoplay-toggle-enabled="autoplayToggleEnabled"
               :autoplay-requested="queuedPlaybackVideoId === videoId"
+              :opened-in-background="openedInBackground"
               :autoplay-countdown="autoplayCountdown"
               :up-next-video="upNextPromptVideo"
               :auto-open-chapters="autoOpenChapters"

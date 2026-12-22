@@ -1081,6 +1081,7 @@ Settings:
       Dim Only: "Iba stmaviť"
     Click Scrollbar Track to Scroll: "Posúvať kliknutím na posúvač"
   Player Settings:
+    Autoplay Videos Opened in Background: "Spúšťať videá na kartách na pozadí, keď sa na ne prepnete"
     Expanded Ambient Mode: "Rozšírený ambientný režim"
     Ambient Mode Strength: "Sila ambientného režimu"
     Navigation Keys Follow Focus: "Navigačné klávesy sledujú fokus"

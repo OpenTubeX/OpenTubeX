@@ -1096,6 +1096,7 @@ Settings:
       Dim Only: "Kun nedtonet"
     Click Scrollbar Track to Scroll: "Rul ved at klikke på rullepanelet"
   Player Settings:
+    Autoplay Videos Opened in Background: "Start videoer i baggrundsfaner, når du skifter til dem"
     Expanded Ambient Mode: "Udvidet omgivende tilstand"
     Ambient Mode Strength: "Styrke for omgivende tilstand"
     Navigation Keys Follow Focus: "Navigationstaster følger fokus"

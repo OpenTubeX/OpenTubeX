@@ -1054,6 +1054,7 @@ Settings:
       Dim Only: "Assombrir uniquement"
     Click Scrollbar Track to Scroll: "Faire défiler en cliquant sur la barre de défilement"
   Player Settings:
+    Autoplay Videos Opened in Background: "Lancer les vidéos des onglets en arrière-plan lorsque vous y passez"
     Expanded Ambient Mode: "Mode ambiant étendu"
     Ambient Mode Strength: "Intensité du mode ambiant"
     Navigation Keys Follow Focus: "Les touches de navigation suivent le focus"

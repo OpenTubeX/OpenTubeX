@@ -1081,6 +1081,7 @@ Settings:
       Dim Only: "Solo scurisci"
     Click Scrollbar Track to Scroll: "Scorri facendo clic sulla barra di scorrimento"
   Player Settings:
+    Autoplay Videos Opened in Background: "Avvia i video delle schede in background quando passi a esse"
     Expanded Ambient Mode: "Modalità ambiente estesa"
     Ambient Mode Strength: "Intensità della modalità ambiente"
     Navigation Keys Follow Focus: "I tasti di navigazione seguono il focus"

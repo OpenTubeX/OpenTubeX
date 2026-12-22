@@ -1082,6 +1082,7 @@ Settings:
       Dim Only: "Μόνο σκίαση"
     Click Scrollbar Track to Scroll: "Κύλιση με κλικ στη γραμμή κύλισης"
   Player Settings:
+    Autoplay Videos Opened in Background: "Έναρξη βίντεο σε καρτέλες παρασκηνίου όταν μεταβαίνετε σε αυτές"
     Expanded Ambient Mode: "Εκτεταμένη λειτουργία περιβάλλοντος"
     Ambient Mode Strength: "Ένταση λειτουργίας περιβάλλοντος"
     Navigation Keys Follow Focus: "Τα πλήκτρα πλοήγησης ακολουθούν την εστίαση"

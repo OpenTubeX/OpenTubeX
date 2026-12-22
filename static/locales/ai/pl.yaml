@@ -726,6 +726,7 @@ Settings:
       Dim Only: "Tylko przyciemnij"
     Click Scrollbar Track to Scroll: "Przewijaj kliknięciem paska przewijania"
   Player Settings:
+    Autoplay Videos Opened in Background: "Uruchamiaj filmy w kartach w tle po przełączeniu się na nie"
     Expanded Ambient Mode: "Rozszerzony tryb otoczenia"
     Ambient Mode Strength: "Siła trybu otoczenia"
     Navigation Keys Follow Focus: "Klawisze nawigacji podążają za fokusem"

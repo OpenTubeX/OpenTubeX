@@ -168,7 +168,7 @@
         preload="auto"
         crossorigin="anonymous"
         playsinline
-        :autoplay="autoplayVideos || (!suppressInitialAutoplay && shortsPlayer && isActiveTab) ? true : null"
+        :autoplay="autoplayMedia ? true : null"
         :loop="shortsPlayer && loopShorts && !autoplayEnabled"
         @play="handlePlay"
         @playing="handlePlaying"
@@ -2451,6 +2451,11 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  // The video started loading in a tab the user had not opened yet
+  openedInBackground: {
+    type: Boolean,
+    default: false
+  },
   autoplayCountdown: {
     type: Object,
     default: null
@@ -3759,10 +3764,36 @@ watch(() => props.autoplayRequested, requested => {
   if (requested) autoplayRequested.value = true
 })
 
+// Whether a video that started loading in a background tab may start once the
+// user opens the tab. Queue requests and autoplay advances start either way.
+const autoplayInOpenedTab = computed(() => !props.openedInBackground || autoplayRequested.value ||
+  store.getters.getAutoplayVideosOpenedInBackground)
+
 /** @type {import('vue').ComputedRef<boolean>} */
 const autoplayVideos = computed(() => {
   return (autoplayRequested.value || (!suppressInitialAutoplay && store.getters.getAutoplayVideos)) &&
-    (isActiveTab.value || presentedOutsideTab.value || props.playsSilentlyInBackground)
+    ((isActiveTab.value && autoplayInOpenedTab.value) || presentedOutsideTab.value || props.playsSilentlyInBackground)
+})
+
+/** Shorts autoplay even when videos don't. */
+const autoplayMedia = computed(() => autoplayVideos.value ||
+  (!suppressInitialAutoplay && props.shortsPlayer && isActiveTab.value && autoplayInOpenedTab.value))
+
+// The media element reads its autoplay attribute only until it has enough
+// data, so a video that loaded in a background tab starts here, the first time
+// the user opens the tab, unless something already played or paused it. One
+// that is still loading starts through the attribute.
+let startWhenTabOpens = !isActiveTab.value
+watch(isActiveTab, active => {
+  if (!active || !startWhenTabOpens) return
+  startWhenTabOpens = false
+  const mediaElement = video.value
+  if (!props.openedInBackground || !autoplayMedia.value || !mediaElement?.paused || mediaElement.ended ||
+    mediaElement.played.length > 0 || initialAutoplayCanceled ||
+    (!hasLoaded.value && mediaElement.readyState < HTMLMediaElement.HAVE_ENOUGH_DATA)) return
+  play().catch(error => {
+    if (error?.name !== 'AbortError') console.warn('Could not play the video', error)
+  })
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */

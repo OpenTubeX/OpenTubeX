@@ -1087,6 +1087,7 @@ Settings:
       Dim Only: "Alleen dimmen"
     Click Scrollbar Track to Scroll: "Scrollen door op de schuifbalk te klikken"
   Player Settings:
+    Autoplay Videos Opened in Background: "Video’s in achtergrondtabbladen starten wanneer je ernaar overschakelt"
     Expanded Ambient Mode: "Uitgebreide sfeermodus"
     Ambient Mode Strength: "Sterkte van sfeermodus"
     Navigation Keys Follow Focus: "Navigatietoetsen volgen de focus"

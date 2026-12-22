@@ -1245,6 +1245,7 @@ Settings:
       Dim Only: "어둡게만"
     Click Scrollbar Track to Scroll: "스크롤바를 클릭하여 스크롤"
   Player Settings:
+    Autoplay Videos Opened in Background: "백그라운드 탭의 동영상을 해당 탭으로 전환할 때 재생"
     Expanded Ambient Mode: "확장 앰비언트 모드"
     Ambient Mode Strength: "앰비언트 모드 강도"
     Navigation Keys Follow Focus: "탐색 키가 포커스를 따름"

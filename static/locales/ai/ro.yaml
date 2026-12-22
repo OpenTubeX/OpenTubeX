@@ -1081,6 +1081,7 @@ Settings:
       Dim Only: "Doar întunecare"
     Click Scrollbar Track to Scroll: "Derulare prin clic pe bara de derulare"
   Player Settings:
+    Autoplay Videos Opened in Background: "Pornește videoclipurile din filele de fundal când treci la ele"
     Expanded Ambient Mode: "Mod ambiental extins"
     Ambient Mode Strength: "Intensitatea modului ambiental"
     Navigation Keys Follow Focus: "Tastele de navigare urmează focalizarea"

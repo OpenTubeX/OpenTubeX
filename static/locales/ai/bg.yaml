@@ -1073,6 +1073,7 @@ Settings:
       Dim Only: "Само затъмняване"
     Click Scrollbar Track to Scroll: "Превъртане с щракване върху лентата за превъртане"
   Player Settings:
+    Autoplay Videos Opened in Background: "Пускане на видеоклиповете във фонови раздели, когато превключите към тях"
     Expanded Ambient Mode: "Разширен амбиентен режим"
     Ambient Mode Strength: "Сила на амбиентния режим"
     Navigation Keys Follow Focus: "Клавишите за навигация следват фокуса"

@@ -1087,6 +1087,7 @@ Settings:
       Dim Only: "הכהיה בלבד"
     Click Scrollbar Track to Scroll: "גלילה בלחיצה על פס הגלילה"
   Player Settings:
+    Autoplay Videos Opened in Background: "הפעלת סרטונים בכרטיסיות ברקע כשעוברים אליהן"
     Expanded Ambient Mode: "מצב אווירה מורחב"
     Ambient Mode Strength: "עוצמת מצב האווירה"
     Navigation Keys Follow Focus: "מקשי הניווט עוקבים אחר המיקוד"

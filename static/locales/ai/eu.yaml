@@ -1082,6 +1082,7 @@ Settings:
       Dim Only: "Ilundu soilik"
     Click Scrollbar Track to Scroll: "Korritu korritze-barran klik eginez"
   Player Settings:
+    Autoplay Videos Opened in Background: "Hasi atzeko planoko fitxetako bideoak haietara aldatzean"
     Expanded Ambient Mode: "Giro-modu hedatua"
     Ambient Mode Strength: "Giro-moduaren indarra"
     Navigation Keys Follow Focus: "Nabigazio-teklek fokuari jarraitzen diote"

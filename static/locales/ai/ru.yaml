@@ -1039,6 +1039,7 @@ Settings:
       Dim Only: "Только затемнять"
     Click Scrollbar Track to Scroll: "Прокрутка щелчком по полосе прокрутки"
   Player Settings:
+    Autoplay Videos Opened in Background: "Запускать видео в фоновых вкладках при переключении на них"
     Expanded Ambient Mode: "Расширенная амбиентная подсветка"
     Ambient Mode Strength: "Яркость амбиентной подсветки"
     Navigation Keys Follow Focus: "Клавиши навигации следуют за фокусом"

@@ -306,6 +306,11 @@
           :icon="['fas', 'play']"
         />
         <FtSettingSwitchRow
+          setting="autoplayVideosOpenedInBackground"
+          :title="t('Settings.Player Settings.Autoplay Videos Opened in Background')"
+          :icon="['fas', 'horizontal-tabs']"
+        />
+        <FtSettingSwitchRow
           setting="autoplayPlaylists"
           :title="t('Settings.Player Settings.Autoplay Playlists')"
           :icon="['fas', 'list']"

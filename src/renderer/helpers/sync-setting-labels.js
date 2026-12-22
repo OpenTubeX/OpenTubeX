@@ -28,6 +28,7 @@ export const SYNC_SETTING_LABELS = {
   skipUnavailablePlaylistVideos: 'Settings.Player Settings.Skip Unavailable Playlist Videos',
   showUpNextPrompt: 'Settings.Player Settings.Show Up Next Prompt',
   autoplayVideos: 'Settings.Player Settings.Autoplay Videos',
+  autoplayVideosOpenedInBackground: 'Settings.Player Settings.Autoplay Videos Opened in Background',
   avoidTranslation: 'Settings.General Settings.Avoid translation.Avoid translation',
   avoidTranslationLanguages: 'Settings.General Settings.Avoid translation.Untranslated Languages',
   materialSeedColor: 'Settings.Theme Settings.Material Accent Color',

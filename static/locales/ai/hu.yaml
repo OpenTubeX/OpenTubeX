@@ -1081,6 +1081,7 @@ Settings:
       Dim Only: "Csak sötétítés"
     Click Scrollbar Track to Scroll: "Görgetés a görgetősávra kattintva"
   Player Settings:
+    Autoplay Videos Opened in Background: "Háttérlapokon lévő videók indítása, amikor átváltasz rájuk"
     Expanded Ambient Mode: "Kiterjesztett hangulatvilágítás"
     Ambient Mode Strength: "Hangulatvilágítás erőssége"
     Navigation Keys Follow Focus: "A navigációs billentyűk követik a fókuszt"
