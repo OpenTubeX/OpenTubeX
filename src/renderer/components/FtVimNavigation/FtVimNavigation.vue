@@ -111,6 +111,11 @@ function handleKeydown(event) {
   // Keys the app sends itself, such as the gamepad's play/pause, go to their
   // target.
   if (!event.isTrusted) return
+  // Focus can move to a text field without a click, which would close them.
+  if (hints.value.length > 0 && (event.isComposing || isTextField(document.activeElement))) {
+    hideHints()
+    return
+  }
   if (hints.value.length > 0) {
     handleHintKeydown(event)
     return
@@ -122,40 +127,13 @@ function handleKeydown(event) {
     stopHeldScroll()
     return
   }
-  // App shortcuts set while this navigation was off may use its keys. They
-  // get the key first, and it comes back here if nothing takes it. Electron's
-  // menu takes the shortcuts that the page leaves alone, so they keep the key.
+  // App shortcuts set while this navigation was off may use its keys, and
+  // keep them. A started sequence tries to continue first.
   if (sequence.length === 0 && isAppShortcut(event)) {
-    if (process.env.IS_ELECTRON) stopHeldScroll()
-    else unhandledAppShortcut = event
-    return
-  }
-  handleVimKey(event)
-}
-
-/** @type {KeyboardEvent | null} */
-let unhandledAppShortcut = null
-// The held key whose first press an app shortcut took, which keeps its repeats
-let appHeldKey = ''
-
-/**
- * @param {KeyboardEvent} event
- */
-function handleUnhandledKeydown(event) {
-  if (event !== unhandledAppShortcut) return
-  unhandledAppShortcut = null
-  if (!event.repeat) appHeldKey = event.defaultPrevented ? event.code : ''
-  if (event.defaultPrevented || (event.repeat && appHeldKey === event.code)) {
     stopHeldScroll()
     return
   }
-  handleVimKey(event)
-}
 
-/**
- * @param {KeyboardEvent} event
- */
-function handleVimKey(event) {
   const events = [...sequence, event]
   /** @type {boolean | undefined} */
   let onPage
@@ -386,7 +364,6 @@ watch(() => props.paused, (paused) => {
 })
 
 window.addEventListener('keydown', handleKeydown, { capture: true })
-window.addEventListener('keydown', handleUnhandledKeydown)
 window.addEventListener('keyup', stopHeldScroll, { capture: true, passive: true })
 // A click can move the focus to a control that takes the keys, or open a dialog.
 window.addEventListener('focusin', stopHeldScroll, { capture: true, passive: true })
@@ -394,7 +371,6 @@ window.addEventListener('blur', stopHeldScroll)
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleKeydown, { capture: true })
-  window.removeEventListener('keydown', handleUnhandledKeydown)
   window.removeEventListener('keyup', stopHeldScroll, { capture: true })
   window.removeEventListener('focusin', stopHeldScroll, { capture: true })
   window.removeEventListener('blur', stopHeldScroll)

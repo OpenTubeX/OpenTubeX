@@ -591,11 +591,19 @@ function resolveShortcutConflict(reassign) {
   pendingShortcutConflict.value = null
 
   if (reassign && pendingConflict) {
-    applyKeyboardShortcut(
+    // Settings Sync can change the bindings while the prompt is open, so only
+    // the bindings that still conflict lose the key, and new ones ask again.
+    const conflicts = findShortcutConflicts(
       pendingConflict.binding,
       pendingConflict.shortcut,
-      pendingConflict.conflicts
+      pendingConflict.ignoreDefaultBindings
     )
+    const askedPaths = new Set(pendingConflict.conflicts.map(conflict => conflict.path))
+    if (conflicts.some(conflict => !askedPaths.has(conflict.path))) {
+      pendingShortcutConflict.value = { ...pendingConflict, conflicts }
+      return
+    }
+    applyKeyboardShortcut(pendingConflict.binding, pendingConflict.shortcut, conflicts)
   }
 
   if (pendingConflict) {
@@ -703,7 +711,7 @@ function resetKeyboardShortcut(binding) {
 
   recordingShortcutPath.value = ''
   if (conflicts.length > 0) {
-    pendingShortcutConflict.value = { binding, shortcut: defaultShortcut, conflicts }
+    pendingShortcutConflict.value = { binding, shortcut: defaultShortcut, conflicts, ignoreDefaultBindings: true }
     return
   }
 
