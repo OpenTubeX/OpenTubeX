@@ -2039,7 +2039,7 @@ import { voidWebmProjection } from '../../helpers/player/webmProjection'
 import { readVrLayout } from '../../helpers/player/vrLayout'
 import { renameYouTubeFmp4HlsSegments } from '../../helpers/player/youtubeHlsSegments'
 import { registerPluginOnce } from '../../helpers/capacitorPlugins'
-import { bindAndroidMediaErrors } from '../../helpers/player/androidMediaErrors'
+import { bindAndroidMediaErrors, interruptSourceLoad } from '../../helpers/player/androidMediaErrors'
 import { getUndecodablePacketSkip, isRejectedPacketError } from '../../helpers/player/undecodablePackets'
 import { androidRotationFullscreenHandoffs, bindAndroidFullscreen } from '../../helpers/player/androidFullscreen'
 import { bindIosFullscreen } from '../../helpers/player/iosFullscreen'
@@ -13909,6 +13909,20 @@ const loadedPlaybackSource = shallowRef(null)
 retainIosMediaSources(() => [loadedPlaybackSource.value])
 
 /**
+ * The source load in progress, which settles without an error once it loaded, failed, or was replaced.
+ * @type {Promise<void> | null}
+ */
+let pendingSourceLoad = null
+
+/** Ends a src= load that waits for its file, so that another source can replace it. */
+async function interruptPendingSourceLoad() {
+  if (pendingSourceLoad === null || player?.getLoadMode() !== shaka.Player.LoadMode.SRC_EQUALS) return
+  interruptSourceLoad(video.value)
+  // Shaka unloads the failed source, which would cancel a load that started meanwhile
+  await pendingSourceLoad
+}
+
+/**
  * @param {string} url
  * @param {number|null} startTime
  * @param {string} mimeType
@@ -13917,6 +13931,10 @@ async function loadPlaybackSource(url, startTime, mimeType) {
   foregroundLoadAbortController?.abort()
   const loadingPlayer = player
   const mediaElement = video.value
+  if (pendingSourceLoad !== null) {
+    await interruptPendingSourceLoad()
+    if (loadingPlayer !== player) return
+  }
   if (process.env.IS_ANDROID &&
     !props.localFilePlayback && mimeType === MANIFEST_TYPE_SABR &&
     mediaElement.autoplay && !initialAutoplayCanceled &&
@@ -13975,7 +13993,11 @@ async function loadPlaybackSource(url, startTime, mimeType) {
   loadingPlayer.configure({ streaming: bufferingConfig.value })
   loadedPlaybackSource.value = url
   try {
-    await loadingPlayer.load(url, startTime, mimeType)
+    const load = loadingPlayer.load(url, startTime, mimeType)
+    const settle = () => { if (pendingSourceLoad === settled) pendingSourceLoad = null }
+    const settled = load.then(settle, settle)
+    pendingSourceLoad = settled
+    await load
   } finally {
     loadingPlayer.removeEventListener('canupdatestarttime', prepareStartTime)
     mediaElement.removeEventListener('loadedmetadata', restoreNativeStart)
@@ -14351,6 +14373,7 @@ async function unloadForFormatSwitch() {
   // The next load's captions are restored or shown by default, not picked by the user yet
   captionsChosenByUser = false
   try {
+    await interruptPendingSourceLoad()
     await player.unload()
   } catch { } finally {
     playerUnloading = false

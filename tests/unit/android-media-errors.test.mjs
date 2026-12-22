@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { bindAndroidMediaErrors } from '../../src/renderer/helpers/player/androidMediaErrors.js'
+import { bindAndroidMediaErrors, interruptSourceLoad } from '../../src/renderer/helpers/player/androidMediaErrors.js'
 
 function fixture() {
   const video = new EventTarget()
@@ -21,6 +21,12 @@ test('a stale media error does not abort the replacement source load', () => {
   video.addEventListener('loadedmetadata', () => { loaded = true })
   video.dispatchEvent(new Event('loadedmetadata'))
   assert.equal(loaded, true)
+})
+
+test('another source can interrupt the pending source load', () => {
+  const { video, errors } = fixture()
+  interruptSourceLoad(video)
+  assert.deepEqual(errors, [null])
 })
 
 test('real media errors still reach the pending source load', () => {

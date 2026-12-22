@@ -70,6 +70,24 @@ test.describe('legacy resolution changes', () => {
     expect(await video.evaluate(element => element.autoplay)).toBe(true)
   })
 
+  test('replace a source that has not answered yet', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    await routeTwoLegacyFormats(page)
+    const pending = []
+    await page.route(/googlevideo\.com\/videoplayback/, route => {
+      if (route.request().url().includes('res=240')) return route.fallback()
+      pending.push(route)
+    })
+    await openMockedVideo(page, undefined, { waitForPlayback: false })
+    await expect.poll(() => pending.length).toBeGreaterThan(0)
+
+    await selectLowerResolution(page)
+
+    await waitForPlayback(page)
+    await expect(page.locator(`${activeTab} .errorMessage`)).toHaveCount(0)
+    await Promise.all(pending.map(route => route.abort().catch(() => {})))
+  })
+
   test('play a paused video that is played while the new resolution loads', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await routeTwoLegacyFormats(page)

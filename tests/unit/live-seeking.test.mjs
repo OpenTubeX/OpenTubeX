@@ -384,6 +384,7 @@ for (const manifestType of [null, 'DASH']) {
         video: { value: mediaElement },
         pendingMetadataSeek: null,
         foregroundLoadAbortController: null,
+        pendingSourceLoad: null,
         process: { env: {} },
         hasPlaybackPosition: { value: userSeek },
         progressivePlayback: { value: false },
