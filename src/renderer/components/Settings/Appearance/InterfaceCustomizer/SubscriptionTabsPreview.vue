@@ -9,7 +9,10 @@
         <FtIcon :icon="['fas', 'subscriptions']" />
         {{ t('Subscriptions.Subscriptions') }}
       </span>
-      <FtTabs class="previewTabs">
+      <FtTabs
+        class="previewTabs"
+        collapse-labels
+      >
         <button
           v-for="(tab, index) in tabs"
           :key="tab.id"
@@ -20,7 +23,7 @@
           :data-preview-subscription-tab="tab.id"
         >
           <FtIcon :icon="tab.icon" />
-          <span class="previewTabLabel">{{ tab.label }}</span>
+          <span class="materialTabLabel">{{ tab.label }}</span>
         </button>
       </FtTabs>
     </header>
@@ -90,21 +93,9 @@ const tabs = computed(() => visibleTabs.value.map(id => ({
 }
 
 .previewTabs {
-  flex-wrap: nowrap;
   justify-content: center;
 
   --material-tab-padding-inline: 12px;
-}
-
-.previewTabs [role='tab'] {
-  flex-shrink: 0;
-}
-
-/* Like the page's compact tabs, label only the selected tab when space runs out. */
-@container (inline-size < 640px) {
-  .previewTabs [role='tab'][aria-selected='false'] .previewTabLabel {
-    display: none;
-  }
 }
 
 .previewGrid {

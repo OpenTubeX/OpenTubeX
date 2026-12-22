@@ -4,7 +4,7 @@
   <div
     ref="root"
     class="materialTabs"
-    :class="{ segmented: props.variant === 'segmented', fitLabels: props.fitLabels }"
+    :class="{ segmented: props.variant === 'segmented', fitLabels: props.fitLabels, collapseLabels: props.collapseLabels }"
     role="tablist"
     @click.capture="markUserSelection"
     @keydown.capture="markUserSelection"
@@ -31,6 +31,15 @@ const props = defineProps({
    * so the owner can offer another navigation where they don't.
    */
   fitLabels: {
+    type: Boolean,
+    default: false
+  },
+  /**
+   * Shows only the selected tab's `.materialTabLabel` while the labels don't
+   * all fit the row, which has to take the full width it can get. The others
+   * stay available to assistive technology.
+   */
+  collapseLabels: {
     type: Boolean,
     default: false
   }
@@ -90,18 +99,21 @@ let mutationObserver
 function measureLabelsFit(resized = false) {
   const container = root.value
   if (!container || !isRendered(container) || container.clientWidth === 0) return
+  // Collapsed labels show again while they are measured, before anything paints
+  if (props.collapseLabels) delete container.dataset.labelsFit
   fittedWidth = container.clientWidth
   // Labeled tabs keep at least their one-line width, so together they overflow when they don't fit.
   const width = [...container.children].reduce((sum, tab) => sum + tab.getBoundingClientRect().width, 0)
-  // Rects include transforms, like an opening window's scale, so the room inside the border is scaled the same way.
-  const available = container.getBoundingClientRect().width * container.clientWidth / container.offsetWidth
-  const fit = width <= available + 0.5
+  // Rects include transforms, like an opening window's scale, so the room inside the border and the gaps are scaled the same way.
+  const scale = container.getBoundingClientRect().width / container.offsetWidth
+  const gaps = (Number.parseFloat(getComputedStyle(container).columnGap) || 0) * (container.children.length - 1)
+  const fit = width <= (container.clientWidth - gaps) * scale + 0.5
+  // Tells when the fit is known, such as to tests waiting for the owner's navigation
+  container.dataset.labelsFit = String(fit)
   if (fit === labelsFit) return
   // The first fit is the tabs' own, even where showing them resized the row
   emit('labels-fit', fit, resized && labelsFit !== undefined)
   labelsFit = fit
-  // Tells when the fit is known, such as to tests waiting for the owner's navigation
-  container.dataset.labelsFit = String(fit)
 }
 
 function scheduleFit() {
@@ -112,7 +124,7 @@ function scheduleFit() {
 onMounted(() => {
   updateSelection()
   document.addEventListener('keydown', markUserSelection, true)
-  if (!props.fitLabels) return
+  if (!props.fitLabels && !props.collapseLabels) return
   // A tab never gets narrower than its label, so it resizes when the label's
   // width does, such as when the app font changes or loads. The row's own
   // height changes leave the fit as it is. ResizeObserver delivers its initial

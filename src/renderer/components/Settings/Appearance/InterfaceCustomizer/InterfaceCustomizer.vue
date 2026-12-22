@@ -29,6 +29,7 @@
       >
         <FtTabs
           class="customizerTabs"
+          collapse-labels
           :aria-label="title"
           @keydown="handleTabKeydown($event, tabs, activeTabId, selectTab)"
         >
@@ -49,7 +50,7 @@
               :icon="tab.icon"
               aria-hidden="true"
             />
-            <span class="tabLabel">{{ tab.label }}</span>
+            <span class="materialTabLabel">{{ tab.label }}</span>
           </button>
         </FtTabs>
       </div>
@@ -87,7 +88,7 @@
                 :icon="mode.icon"
                 aria-hidden="true"
               />
-              <span class="tabLabel">{{ mode.label }}</span>
+              <span>{{ mode.label }}</span>
             </button>
           </FtTabs>
           <div

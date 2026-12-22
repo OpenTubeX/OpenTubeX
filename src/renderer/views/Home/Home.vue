@@ -86,6 +86,7 @@
       <FtTabs
         v-if="homeTabs.length > 1"
         class="homeTabs"
+        collapse-labels
         :aria-label="t('Home Page.Home')"
       >
         <button
@@ -106,7 +107,7 @@
             :icon="tab.icon"
             aria-hidden="true"
           />
-          <span class="homeTabLabel">{{ tab.label }}</span>
+          <span class="materialTabLabel">{{ tab.label }}</span>
         </button>
       </FtTabs>
     </FtCard>
