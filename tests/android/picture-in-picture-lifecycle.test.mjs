@@ -257,10 +257,31 @@ function decodeScreenshot(png) {
 }
 
 /**
+ * Reads every process's CPU time, and the total of all cores, in one shell.
+ * @returns {{ total: number, ticks: Map<string, { name: string, ticks: number }> }}
+ */
+function readProcessTicks() {
+  const lines = adb('shell', 'head -1 /proc/stat; cat /proc/[0-9]*/stat 2>/dev/null').split('\n')
+  const total = lines[0].trim().split(/\s+/).slice(1, 9).reduce((sum, value) => sum + Number(value), 0)
+  const ticks = new Map()
+  for (const line of lines.slice(1)) {
+    // The name is parenthesized and may contain spaces and parentheses.
+    const end = line.lastIndexOf(') ')
+    if (end < 0) continue
+    const fields = line.slice(end + 2).split(' ')
+    ticks.set(line.slice(0, line.indexOf(' ')), { name: line.slice(line.indexOf('(') + 1, end), ticks: Number(fields[11]) + Number(fields[12]) })
+  }
+  return { total, ticks }
+}
+
+/**
  * Samples the device's CPU every 200 ms for a failure's report: how busy all
- * cores were, and the share of the processes that decode, draw and record the
- * video. Shell builtins read the files, so a sample starts only `date` and
- * `sleep`. Times are milliseconds since `origin`, an epoch time.
+ * cores were, how much of that the host took from the emulator (steal), how
+ * long the cores waited for the disk (iowait), and the share of the processes
+ * that decode, draw and record the video. Shell builtins read the files, so a sample starts only
+ * `date` and `sleep`. Times are milliseconds since `origin`, an epoch time.
+ * The report also names the processes that used the most CPU between the
+ * sampler's start and stop, including those it doesn't sample.
  * @param {string} name a unique file name on the device
  * @param {number} origin
  */
@@ -278,6 +299,7 @@ function startCpuSampler(name, origin) {
     surfaceflinger: 'surfaceflinger',
   }
   const list = adb('shell', 'ps', '-A', '-o', 'PID,NAME').split('\n').slice(1).map(line => line.trim().split(/\s+/))
+  const startTicks = readProcessTicks()
   const pids = Object.fromEntries(Object.entries(processes)
     .map(([key, match]) => [key, list.find(([, process]) => process?.includes(match))?.[0]]).filter(([, pid]) => pid))
   const file = `/data/local/tmp/${name}`
@@ -291,6 +313,12 @@ function startCpuSampler(name, origin) {
   return () => (stopped ??= (async () => {
     adb('shell', 'rm', '-f', `${file}.run`)
     await exited
+    const endTicks = readProcessTicks()
+    const fullNames = new Map(list.map(([pid, process]) => [pid, process]))
+    const windowTotal = endTicks.total - startTicks.total
+    const top = [...endTicks.ticks].map(([pid, { name, ticks }]) => [fullNames.get(pid) ?? name, ticks - (startTicks.ticks.get(pid)?.ticks ?? 0)])
+      .sort((a, b) => b[1] - a[1]).slice(0, 10)
+      .map(([process, ticks]) => [process, windowTotal > 0 ? Math.round(ticks * 1000 / windowTotal) / 10 : null])
     const lines = adb('shell', 'cat', file, ';', 'rm', '-f', file).split('\n')
     const names = Object.keys(pids)
     const samples = []
@@ -301,18 +329,22 @@ function startCpuSampler(name, origin) {
       if (!cpu || cpu.length < 8) continue
       // utime and stime, after the parenthesized process name.
       const ticks = names.map((_, offset) => lines[index + 2 + offset]?.split(') ')[1]?.split(' ').slice(11, 13).reduce((sum, value) => sum + Number(value), 0) ?? NaN)
-      samples.push({ at, total: cpu.reduce((sum, value) => sum + value, 0), idle: cpu[3] + cpu[4], ticks })
+      samples.push({ at, total: cpu.reduce((sum, value) => sum + value, 0), idle: cpu[3] + cpu[4], iowait: cpu[4], steal: cpu[7], ticks })
     }
-    // Each row: the sample's end time, the busy percentage of all cores, and
-    // each process's percentage of all cores, over the preceding interval.
+    // Each row: the sample's end time, the busy percentage of all cores, which
+    // includes steal, the steal and iowait percentages, and each process's
+    // percentage of all cores, over the preceding interval.
     return {
-      processes: names,
+      columns: ['ms', 'busy', 'steal', 'iowait', ...names],
       samples: samples.slice(1).map((sample, index) => {
         const previous = samples[index]
         const total = sample.total - previous.total
-        return [Math.round(sample.at), ...[total - (sample.idle - previous.idle), ...sample.ticks.map((value, offset) => value - previous.ticks[offset])]
+        return [Math.round(sample.at), ...[total - (sample.idle - previous.idle), sample.steal - previous.steal, sample.iowait - previous.iowait,
+          ...sample.ticks.map((value, offset) => value - previous.ticks[offset])]
           .map(value => total > 0 ? Math.round(value * 100 / total) : null)]
       }),
+      // [process, percent of all cores] from the sampler's start to its stop
+      top,
     }
   })())
 }
@@ -737,8 +769,8 @@ for (const [scale, trigger, scroll] of [[100, 'home', 'pinned'], [100, 'button']
         videoGaps,
         // Native screenshots, which also load the device: [started, finished]
         screencaps,
-        // [time, all cores, ...processes] in percent of all cores
-        cpu: { processes: cpu.processes, samples: cpu.samples.filter(([at]) => at >= triggerAtMs - 2000 && at <= screencapStartedAtMs + 4000) },
+        // Rows of `columns`: the time, then percentages of all cores
+        cpu: { columns: cpu.columns, samples: cpu.samples.filter(([at]) => at >= triggerAtMs - 2000 && at <= screencapStartedAtMs + 4000), top: cpu.top },
       })
       const api = Number(adb('shell', 'getprop', 'ro.build.version.sdk').trim())
       if (api >= 31 && trigger === 'button') {
