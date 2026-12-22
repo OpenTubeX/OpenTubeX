@@ -130,7 +130,7 @@
           class="videoDuration"
           :class="{ live: data.isLive, upcoming: isUpcoming }"
         >
-          <!-- Like on YouTube videos, downloaded episodes show that they play from the device -->
+          <!-- Like on YouTube videos, downloaded episodes show that they are saved on the device. iOS plays them from Downloads. -->
           <FtIcon
             v-if="downloaded"
             :icon="['fas', 'circle-down']"
