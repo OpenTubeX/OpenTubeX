@@ -235,8 +235,9 @@ for (const [width, pinned] of [[375, true], [480, false]]) {
   })
 }
 test('phone header keeps the brand and replaces its row with balanced search', { tag: '@scale' }, async ({ app, page }) => {
-  // Wide enough at every UI scale for the brand beside the actions, including the notification bell.
-  await setWindowSize(app, page, { width: 480, height: 850 })
+  // Wide enough at every UI scale for the brand beside the actions, including
+  // the notification bell and the Settings button.
+  await setWindowSize(app, page, { width: 560, height: 850 })
   await enablePhoneHeader(page)
   const header = page.locator('.topNav')
   await expect(header.locator('.navBackButton')).toBeHidden()
