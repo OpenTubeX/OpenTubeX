@@ -1640,7 +1640,8 @@ const customActions = {
     })
     if (savedElsewhere) return true
     // Checks the saved pins, which can have one from another window that this one hasn't received yet.
-    await dispatch('updateUserPlaylistsPinnedIds', ids => ids.includes(playlistId) ? ids.filter(id => id !== playlistId) : ids)
+    const unpin = ids => ids.includes(playlistId) ? ids.filter(id => id !== playlistId) : ids
+    await Promise.all([dispatch('updateUserPlaylistsPinnedIds', unpin), dispatch('updatePinnedPlaylistIds', unpin)])
     return true
   },
 

@@ -207,7 +207,8 @@ const hasPins = computed(() => {
   const pinnedGroupIds = new Set(store.getters.getPinnedSubscriptionGroupIds)
   if (pinnedGroupIds.size > 0 && store.getters.getSubscriptionGroupList.some(group => pinnedGroupIds.has(group.id))) return true
   const pinnedIds = new Set(store.getters.getPinnedPlaylistIds)
-  return pinnedIds.size > 0 && store.getters.getAllPlaylists.some(playlist => pinnedIds.has(playlist._id))
+  return pinnedIds.size > 0 && (store.getters.getAllPlaylists.some(playlist => pinnedIds.has(playlist._id)) ||
+    store.getters.getPlaylistBookmarks.some(bookmark => pinnedIds.has(bookmark?.playlist?.id)))
 })
 const showMobileMore = computed(() => items.value.length > 5 || hasPins.value)
 const mobilePrimaryItems = computed(() => showMobileMore.value ? items.value.slice(0, 4) : items.value)

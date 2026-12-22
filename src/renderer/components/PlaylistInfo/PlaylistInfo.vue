@@ -830,6 +830,16 @@ function togglePinnedToNavigation() {
   store.dispatch('updatePinnedPlaylistIds', ids => [...ids.filter(id => id !== playlistId), ...pin ? [playlistId] : []])
 }
 
+// User playlists and saved ones can show in the navigation and at the top of the Playlists page.
+const canPin = computed(() => isUserPlaylist.value || props.isPlaylistBookmarked)
+const isPinnedToTop = computed(() => store.getters.getUserPlaylistsPinnedIds.includes(props.id))
+
+function togglePinnedToTop() {
+  const playlistId = props.id
+  const pin = !isPinnedToTop.value
+  store.dispatch('updateUserPlaylistsPinnedIds', ids => [...ids.filter(id => id !== playlistId), ...pin ? [playlistId] : []])
+}
+
 // Playlist downloads take YouTube videos. Media from other sites downloads from its own menu.
 const downloadableVideos = computed(() => isUserPlaylist.value ? props.videos.filter(video => !isExternalMediaHistoryId(video.videoId)) : props.videos)
 const downloadVideoCount = computed(() => isUserPlaylist.value ? downloadableVideos.value.length : props.videoCount)
@@ -899,18 +909,26 @@ const ownMenuItems = computed(() => {
   const items = []
   const hasVideos = props.videoCount > 0
 
-  if (isUserPlaylist.value) {
+  if (canPin.value) {
     items.push({
       label: isPinnedToNavigation.value ? t('User Playlists.Unpin from Navigation') : t('User Playlists.Pin to Navigation'),
       icon: ['fas', isPinnedToNavigation.value ? 'thumbtack-slash' : 'thumbtack'],
       run: togglePinnedToNavigation,
     }, {
+      label: isPinnedToTop.value ? t('User Playlists.Unpin from Top of Playlists') : t('User Playlists.Pin to Top of Playlists'),
+      icon: ['fas', 'arrow-up-to-line'],
+      run: togglePinnedToTop,
+    })
+  }
+  if (isUserPlaylist.value) {
+    items.push({
       label: markedAsQuickBookmarkTarget.value ? t('User Playlists.Quick Bookmark Enabled') : t('User Playlists.Enable Quick Bookmark With This Playlist'),
       icon: markedAsQuickBookmarkTarget.value ? quickBookmarkIcon.value : ['far', 'bookmark'],
       enabled: !markedAsQuickBookmarkTarget.value,
       run: enableQuickBookmarkForThisPlaylist,
-    }, SEPARATOR)
+    })
   }
+  items.push(SEPARATOR)
 
   if (hasVideos && showPlaylists.value) {
     items.push({ label: t('User Playlists.Copy Playlist'), icon: ['fas', 'copy'], run: copyPlaylist })

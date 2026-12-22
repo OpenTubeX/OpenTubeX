@@ -43,7 +43,7 @@
           v-for="playlist in pinnedPlaylists"
           :key="playlist._id"
           class="tvNavItem"
-          :to="{ path: `/playlist/${playlist._id}`, query: { playlistType: 'user' } }"
+          :to="playlist.route"
           :aria-label="playlist.playlistName"
           :data-tab-title="playlist.playlistName"
         >

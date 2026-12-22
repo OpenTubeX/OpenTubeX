@@ -1255,7 +1255,10 @@ test.describe('custom playlists overview order', () => {
 
     await expect(pinned).toHaveCount(0)
     await togglePin('A', 'Pin to Navigation')
-    await togglePin('B', 'Pin to Navigation')
+    // The Playlists page cards pin to the navigation too.
+    await goTo(page, 'userplaylists')
+    await page.locator('.playlistList .title').filter({ hasText: 'Overview B' }).click({ button: 'right' })
+    await page.getByRole('menu', { name: 'Context menu', exact: true }).getByRole('menuitem', { name: 'Pin to Navigation', exact: true }).click()
     await expect.poll(pinnedTitles).toEqual(['Overview A', 'Overview B'])
 
     // Pins move in the navigation, independent of the Playlists page order.
@@ -1324,11 +1327,13 @@ test.describe('playlists pinned to the top', () => {
     }
 
     await expect(titles).toHaveText(['Top pin C', 'Top pin B', 'Top pin A'])
-    await choose('A', 'Pin to Top')
+    await choose('A', 'Pin to Top of Playlists')
     await expect(titles).toHaveText(['Top pin A', 'Top pin C', 'Top pin B'])
     await expect(titles.first().getByRole('img', { name: 'Pinned to Top' })).toBeVisible()
-    // Pinned playlists follow the chosen sort among themselves.
-    await choose('B', 'Pin to Top')
+    // Pinned playlists follow the chosen sort among themselves. The playlist page pins them too.
+    await page.locator('.playlistList .title').filter({ hasText: 'Top pin B' }).click()
+    await (await openPlaylistMenuItem(page, 'Pin to Top of Playlists')).click()
+    await goTo(page, 'userplaylists')
     await expect(titles).toHaveText(['Top pin B', 'Top pin A', 'Top pin C'])
 
     ;({ page } = await app.relaunch())
@@ -1347,7 +1352,7 @@ test.describe('playlists pinned to the top', () => {
     await handleOf('A').focus()
     await page.keyboard.press('Home')
     await expect.poll(savedOrder).toEqual(['top-pin-a', 'top-pin-b', 'top-pin-c'])
-    await choose('B', 'Unpin from Top')
+    await choose('B', 'Unpin from Top of Playlists')
     await handleOf('C').focus()
     await page.keyboard.press('Home')
     await expect(titles).toHaveText(['Top pin A', 'Top pin C', 'Top pin B'])
