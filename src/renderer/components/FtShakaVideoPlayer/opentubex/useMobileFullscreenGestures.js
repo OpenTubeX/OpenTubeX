@@ -871,6 +871,7 @@ export function useMobileFullscreenGestures({
       // play button that the first tap only revealed.
       if (lastMobileSurfaceTap?.direction === 0 && now - lastMobileSurfaceTap.time <= doubleTapWindow) {
         lastMobileSurfaceTap = null
+        releaseMobileCenterTap()
         setShowUiOnPaused(true)
         showAllControls()
         controls?.showUI()
@@ -920,13 +921,15 @@ export function useMobileFullscreenGestures({
   // revealed, or that still fade out after a tap hid them, let it through to
   // the surface, see FtShakaVideoPlayer.css.
   function holdMobileCenterTap() {
-    const container = getContainer()
     clearTimeout(mobileCenterTapTimer)
-    container?.setAttribute('data-center-tap-pending', '')
-    mobileCenterTapTimer = window.setTimeout(() => {
-      mobileCenterTapTimer = null
-      container?.removeAttribute('data-center-tap-pending')
-    }, doubleTapWindow)
+    getContainer()?.setAttribute('data-center-tap-pending', '')
+    mobileCenterTapTimer = window.setTimeout(releaseMobileCenterTap, doubleTapWindow)
+  }
+
+  function releaseMobileCenterTap() {
+    clearTimeout(mobileCenterTapTimer)
+    mobileCenterTapTimer = null
+    getContainer()?.removeAttribute('data-center-tap-pending')
   }
 
   // Seeks to where the current run of double taps got to.

@@ -1580,6 +1580,17 @@ test('keeps mobile double-tap seek zones on the video beside the fullscreen queu
     expect(await page.evaluate(() => location.hash)).toBe(route)
     await page.waitForTimeout(400)
 
+    // So does one where the first tap hid the controls, while the skip button fades out.
+    const centerBounds = await surface.boundingBox()
+    await touch('touchStart', { x: centerBounds.x + centerBounds.width * 0.5, y: centerBounds.y + centerBounds.height * 0.3 })
+    await touch('touchEnd')
+    await touch('touchStart', skipPoint)
+    await touch('touchEnd')
+    await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
+    expect(await page.evaluate(() => location.hash)).toBe(route)
+    await video.evaluate(element => element.pause())
+    await page.waitForTimeout(400)
+
     // With double-tap skipping turned off, side taps only toggle the controls.
     await page.evaluate(() => window.$store.dispatch('updateEnableDoubleTapSeek', false))
     await video.evaluate(element => { element.currentTime = 10 })

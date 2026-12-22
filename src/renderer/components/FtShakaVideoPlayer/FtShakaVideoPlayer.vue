@@ -6459,7 +6459,8 @@ const {
   isFullscreenMetadataShown: () => dockedPanels.metadata.shown,
   isFullscreenSwipeEnabled: () => enableMobileFullscreenSwipe.value,
   isSeekSwipeEnabled: () => store.getters.getEnableMobileFullscreenSeek,
-  isPlaybackEnded: () => video.value?.ended === true,
+  // Seeking to the end while paused shows the end screen without an ended event.
+  isPlaybackEnded: () => playbackEnded.value || video.value?.ended === true,
   isPlayerSurfaceTarget,
   isScrollMiniPlayerActive: () => scrollMiniPlayerActive.value,
   isShortsPlayer: () => props.shortsPlayer,
@@ -10632,10 +10633,13 @@ function toggleCaptions() {
 function togglePlayback() {
   // A tap that waited for a double tap can land after navigation suspended this Short.
   if (shortsNavigationSuspended.value) return
-  if (video.value.paused) {
-    playMedia(video.value)
+  // Format switches pause the element while they load, and restore the state
+  // the viewer asked for once they finish.
+  if (isPlaybackIntended()) {
+    pause()
   } else {
-    video.value.pause()
+    setFormatSwitchPaused(false)
+    playMedia(video.value)
   }
 }
 

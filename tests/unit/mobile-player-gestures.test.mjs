@@ -950,7 +950,7 @@ test('a center double tap plays or pauses with the controls shown, and a slower 
   now += 300
   tap()
   assert.deepEqual(calls, ['show', 'show', 'toggle-playback'])
-  t.mock.timers.tick(350)
+  // The buttons the toggle shows take taps again right away.
   assert.equal(container.attributes.has('data-center-tap-pending'), false)
   now += 400
   tap()
