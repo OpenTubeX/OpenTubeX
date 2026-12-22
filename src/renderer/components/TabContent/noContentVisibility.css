@@ -1,0 +1,15 @@
+/* Pauses the animations of pages that TabContent.vue hides where
+   content-visibility is turned off (AVOIDS_CONTENT_VISIBILITY in rendered.js),
+   like its fallback for engines without content-visibility. Loaded only there:
+   the descendant selectors make Chromium restyle a whole page when
+   browsingBehindWatch or pageSwipePrewarm toggles, even where they never match. */
+.pageSwipePrewarm,
+.pageSwipePrewarm *,
+.pageSwipePrewarm *::before,
+.pageSwipePrewarm *::after,
+.tabContent:not(.hasWatchPreview) > .browsingBehindWatch,
+.tabContent:not(.hasWatchPreview) > .browsingBehindWatch *,
+.tabContent:not(.hasWatchPreview) > .browsingBehindWatch *::before,
+.tabContent:not(.hasWatchPreview) > .browsingBehindWatch *::after {
+  animation-play-state: paused !important;
+}
