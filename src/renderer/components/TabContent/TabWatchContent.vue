@@ -39,6 +39,8 @@ import { useRootClass } from '../../helpers/rootClasses'
 import { getWindowFieldPlacement } from '../../helpers/fixedBackground'
 import { withTabTitle } from '../../helpers/tabTitles'
 import { HIDES_WITH_CONTENT_VISIBILITY } from '../../helpers/rendered'
+import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { mountWindowedRowsOnScreen } from '../../helpers/windowedList'
 
 const props = defineProps({
   tabId: { type: String, required: true },
@@ -223,6 +225,18 @@ function beginMinimizePreview() {
     height: `${window.innerHeight - bounds.top}px`
   }
   window.addEventListener('scroll', updatePreviewPosition, { passive: true })
+  // The preview follows the scroll position, so it keeps the document tall
+  // enough for an offset past the end of a page that got shorter, such as once
+  // its removed rows left. The browser doesn't clamp the offset then.
+  const tabContent = previewHost.value.closest('.tabContent')
+  previewResizeObserver = new ResizeObserver(() => {
+    clampOverlayScrollTop(document.body, tabContent.closest('.app > .routerView'))
+    updatePreviewPosition()
+    // The drag holds windowed rows, also those that are on screen only now.
+    const browsingPage = tabContent.querySelector(':scope > .browsingBehindWatch')
+    if (browsingPage) mountWindowedRowsOnScreen(browsingPage)
+  })
+  previewResizeObserver.observe(tabContent)
   previewActive.value = true
   const scroll = previewScroll
   // Put browsing back in document flow before restoring its viewport. The

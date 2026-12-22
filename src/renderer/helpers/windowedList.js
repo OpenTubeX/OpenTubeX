@@ -63,6 +63,16 @@ export function holdWindowedLists() {
   }
 }
 
+/**
+ * Mounts the rows of a page that are on screen. Rows are otherwise kept as they
+ * are while held, which leaves empty shells where the held page's scroll
+ * position or content changed.
+ * @param {Element} page a page that is rendered
+ */
+export function mountWindowedRowsOnScreen(page) {
+  for (const list of windows) list.mountOnScreen(page)
+}
+
 export function createListWindow({ IntersectionObserver: Intersection, ResizeObserver: Resize, requestAnimationFrame: frame, cancelAnimationFrame: cancel } = globalThis, { nested = false, viewport = globalThis } = {}) {
   const items = new Map()
   const releases = new Set()
@@ -328,6 +338,18 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
         if (item.suspended) continue
         intersection.unobserve(item.element)
         intersection.observe(item.element)
+      }
+    },
+    mountOnScreen(page) {
+      // Read every row's position before mounting any.
+      const onScreen = [...items.values()].filter(item => {
+        if (item.isMounted() || !page.contains(item.element)) return false
+        const { top, bottom } = item.element.getBoundingClientRect()
+        return bottom > 0 && top < viewport.innerHeight
+      })
+      for (const item of onScreen) {
+        item.near = true
+        item.mount()
       }
     },
     // A tab shown again reports no resize for rows that kept their size.
