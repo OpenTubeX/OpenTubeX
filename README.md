@@ -237,12 +237,14 @@ Pull requests are welcome. Read the [contribution guidelines](https://github.com
 
 <a id="localization"></a>
 ## 🌍 Localization
-<a href="https://translate.opentubex.org">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://opentubex-badges.withered-flower-f0f2.workers.dev/translation-status.svg" />
-    <img alt="OpenTubeX translation status on Crowdin" src="https://opentubex-badges.withered-flower-f0f2.workers.dev/translation-status-light.svg" width="740" />
-  </picture>
-</a>
+<p align="center">
+  <a href="https://translate.opentubex.org">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://opentubex-badges.withered-flower-f0f2.workers.dev/translation-status.svg" />
+      <img alt="OpenTubeX translation status on Crowdin" src="https://opentubex-badges.withered-flower-f0f2.workers.dev/translation-status-light.svg" width="740" />
+    </picture>
+  </a>
+</p>
 
 You can help translate OpenTubeX on [Crowdin](https://translate.opentubex.org). Strings without a human translation are filled in with AI translations, and human translations always take precedence over them. The comment in the Flatpak desktop entry is translated in the [Flatpak repository](https://github.com/OpenTubeX/flatpak/blob/main/org.opentubex.OpenTubeX.desktop).
 
