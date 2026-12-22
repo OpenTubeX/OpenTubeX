@@ -274,6 +274,31 @@ test('Android ends a handed-off rotation fullscreen on portrait before the next 
   assert.deepEqual(next.calls, [], 'The next player must not adopt a released fullscreen')
 })
 
+test('Android keeps a portrait fullscreen chosen with Rotate Screen through the next video', () => {
+  const shared = {
+    androidFullscreenHost: createPopoverHost(),
+    androidRotationFullscreenHandoffs,
+    observeAndroidDisplayRotation: createRotationObserver(),
+    observeAndroidDeviceRotation: createRotationObserver(),
+    fullscreenRotationIgnoresSystemLock: { value: true },
+  }
+  const previous = androidRotationHarness(shared)
+  previous.handlers.handleAndroidRotation(true)
+  previous.context.chosenFullscreenOrientation.value = 'portrait'
+  previous.handlers.handOffAndroidRotationFullscreen()
+  previous.handlers.exitAndroidRotationFullscreen()
+  shared.observeAndroidDeviceRotation.emit(false)
+  assert.equal(previous.isPopoverOpen(), true, 'Portrait is the chosen orientation, not an exit')
+
+  const next = androidRotationHarness({
+    ...shared,
+    chosenFullscreenOrientation: { value: 'portrait' },
+    props: { format: 'legacy', shortsPlayer: false, startInFullwindow: true },
+  })
+  next.handlers.adoptAndroidRotationFullscreen()
+  assert.deepEqual(next.calls, ['orientation:portrait'], 'The next player requests the chosen orientation itself')
+})
+
 test('Android ends a handed-off rotation fullscreen when Watch closes', () => {
   const { previous, shared } = rotationReplacementHarness()
   releaseAndroidRotationFullscreenHandoff(shared.androidFullscreenHost)

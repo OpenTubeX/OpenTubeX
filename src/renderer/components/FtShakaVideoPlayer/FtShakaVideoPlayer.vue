@@ -8973,8 +8973,10 @@ function handOffAndroidRotationFullscreen() {
     },
   }
   androidRotationFullscreenHandoffs.set(host, handoff)
+  // Portrait that the Rotate Screen button chose keeps the fullscreen.
+  const portraitEndsFullscreen = !chosenFullscreenOrientation.value
   handoff.stopRotation = (fullscreenRotationIgnoresSystemLock.value ? observeAndroidDeviceRotation : observeAndroidDisplayRotation)(landscape => {
-    if (!landscape) handoff.release()
+    if (!landscape && portraitEndsFullscreen) handoff.release()
   })
 }
 
@@ -8994,6 +8996,8 @@ function adoptAndroidRotationFullscreen() {
   handoff.stopRotation()
   androidRotationFullscreen = androidRotationFullscreenShown.value = true
   androidRotationOrientationLocked = handoff.orientationLocked
+  // Request the chosen orientation again, so a lock that fails ends this fullscreen.
+  if (chosenFullscreenOrientation.value) lockAndroidRotationFullscreenOrientation()
   syncFullscreenButtonState()
   syncAndroidStatusBarVisibility()
 }
