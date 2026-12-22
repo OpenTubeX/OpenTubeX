@@ -55,10 +55,12 @@ export function preloadRssEpisodes(urls, { persist, isUpcoming }) {
     loadSource: url => {
       // Episodes still waiting when preloading stops, such as while the network is metered, or that
       // left the queue meanwhile, don't contact their hosts. They preload again once they can.
-      if (!canPreloadRssEpisodes() || !isUpcoming(url)) return null
+      // Extractions that already run finish.
+      const canPreload = () => canPreloadRssEpisodes() && isUpcoming(url)
+      if (!canPreload()) return null
       // Like opening the episode, so it finds the metadata, with the settings of when its turn comes
       const useAuthentication = usesYtDlpCookiesFor(getters.getYtDlpCookieUses, 'playback')
-      return preloadExternalYtDlpPlaybackInfo(url, useAuthentication, { cacheKey: buildYtDlpPlaybackCacheKey(getters), persist, mediaFile: true })
+      return preloadExternalYtDlpPlaybackInfo(url, useAuthentication, { cacheKey: buildYtDlpPlaybackCacheKey(getters), persist, mediaFile: true }, canPreload)
     },
   }).catch(error => {
     console.warn('Could not preload upcoming RSS episodes', error)

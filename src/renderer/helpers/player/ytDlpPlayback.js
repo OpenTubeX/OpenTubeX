@@ -456,10 +456,11 @@ async function runExternalPlaybackExtraction(url, useAuthentication, liveManifes
  * @param {string} url
  * @param {boolean} useAuthentication like opening the media uses
  * @param {ExternalYtDlpPlaybackCacheOptions} cache
- * @returns {Promise<{ expiryDate: Date | null, isLive: boolean, incomplete: boolean }>} what
- *   preloadYtDlpPlaybackSources needs to tell whether the metadata was cached
+ * @param {() => boolean} canExtract whether yt-dlp may still run once the cache was read
+ * @returns {Promise<{ expiryDate: Date | null, isLive: boolean, incomplete: boolean } | null>} what
+ *   preloadYtDlpPlaybackSources needs to tell whether the metadata was cached, null without extracting
  */
-export async function preloadExternalYtDlpPlaybackInfo(url, useAuthentication, cache) {
+export async function preloadExternalYtDlpPlaybackInfo(url, useAuthentication, cache, canExtract) {
   const id = await getExternalMediaCacheId(url)
   const cacheKey = effectivePlaybackSourceCacheKey(cache.cacheKey, useAuthentication)
   const pendingKey = getPendingExternalExtractionKey(id, cacheKey)
@@ -469,8 +470,11 @@ export async function preloadExternalYtDlpPlaybackInfo(url, useAuthentication, c
     const cached = await getCachedExternalPlaybackInfoEntry(id, cacheKey)
     if (cached !== null) return { expiryDate: cached.expiryDate, isLive: false, incomplete: false }
     // Another extraction may have started while the persistent cache was read
-    extraction = pendingExternalExtractions.get(pendingKey) ??
-      extractExternalPlaybackSource(url, useAuthentication, null, null, { id, cacheKey, options: cache })
+    extraction = pendingExternalExtractions.get(pendingKey)
+    if (!extraction) {
+      if (!canExtract()) return null
+      extraction = extractExternalPlaybackSource(url, useAuthentication, null, null, { id, cacheKey, options: cache })
+    }
   }
   const { info, source } = await extraction
   return {
