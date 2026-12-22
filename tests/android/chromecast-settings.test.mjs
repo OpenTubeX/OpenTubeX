@@ -5,7 +5,7 @@ import { expect } from '@playwright/test'
 import { goToSettingsSection } from '../../e2e/helpers/app.mjs'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
-import { replaceWatchVideo } from '../helpers/android-watch.mjs'
+import { openCastMenu, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run against a current debug APK on a locked emulator, with its WebView forwarded.
 test('Android enables Google Cast from settings and opens the native device menu', {
@@ -117,21 +117,23 @@ test('Android enables Google Cast from settings and opens the native device menu
       })
       window.__castTestObserver.observe(document.body, { childList: true, subtree: true })
     })
+    // Phones list Cast in the toolbar's More menu, which opens it through this hidden button.
     const button = page.locator('.chromecastControl > button')
-    await expect(button).toBeVisible()
+    await expect(button).toBeAttached()
     await expect(page.locator('.ftVideoPlayer video')).toBeVisible()
     await watch.evaluate(component => {
       component.proxy.legacyFormats = [...component.proxy.legacyFormats,
         { mimeType: 'video/mp4; codecs="avc1, mp4a.40.2"', url: 'https://cast-media.test/video.mp4', height: 720 }]
     })
-    await button.click()
+    await openCastMenu(page)
     // This uses the actual Android NSD backend; no Electron bridge is injected.
     await expect(page.getByRole('menuitem', { name: 'Loading…', exact: true })).toHaveCount(0, { timeout: 15_000 })
     await expect(page.getByRole('menuitem', { name: 'No compatible stream for Google Cast', exact: true })).toHaveCount(0)
     const refresh = page.getByRole('menuitem', { name: 'Refresh', exact: true })
     await expect(refresh).toBeVisible({ timeout: 15_000 })
     await expect(refresh).toBeEnabled({ timeout: 15_000 })
-    await button.press('Escape')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('[data-bottom-sheet]')).toHaveCount(0)
     await watch.evaluate(component => component.proxy.$store.commit('setCastProtocols', []))
     await expect(button).toHaveCount(0)
   } catch (error) {

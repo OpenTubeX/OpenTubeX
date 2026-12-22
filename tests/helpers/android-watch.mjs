@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+import { waitForBottomSheet } from '../../e2e/helpers/app.mjs'
 import { findWatchComponent } from '../../e2e/helpers/player.mjs'
 
 /**
@@ -43,4 +44,18 @@ export async function replaceWatchVideo(page, fields) {
     await expect.poll(() => video.evaluate(element => element.readyState), { timeout: 20_000 }).toBe(4)
   }).toPass({ timeout: 120_000 })
   return watch
+}
+
+/**
+ * Opens the Cast menu, which phones list in the video toolbar's More menu.
+ * Choosing an action closes its sheet, so each call opens it again.
+ * @param {import('@playwright/test').Page} page
+ */
+export async function openCastMenu(page) {
+  // The sheet of the previous choice can still slide out over the toolbar.
+  await expect(page.locator('[data-bottom-sheet]')).toHaveCount(0)
+  await page.locator('.videoOptions .moreActions > button').click()
+  // The sheet's actions move while it slides in.
+  await waitForBottomSheet(page)
+  await page.locator('.moreActionsList').getByRole('button', { name: 'Cast', exact: true }).click()
 }

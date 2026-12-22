@@ -6,7 +6,7 @@ import { createServer } from 'node:http'
 import { execFile, execFileSync } from 'node:child_process'
 import { promisify } from 'node:util'
 import { androidAppId, connectAndroidApp } from '../helpers/android-webview.mjs'
-import { replaceWatchVideo } from '../helpers/android-watch.mjs'
+import { openCastMenu, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run with _scripts/android/castReceiverTest.mjs, which builds a debug sender
 // that also trusts a temporary test root, gives unmodified openchromecast + mpv
@@ -117,8 +117,9 @@ test('Android casts MP4, DASH and HLS to the open source receiver', {
       author: 'Test channel',
       legacyFormats: [{ itag: 0, qualityLabel: 'Test', mimeType: 'video/webm', width: 640, height: 360, bitrate: 0, localFile: true, url: `data:video/webm;base64,${media}` }],
     })
+    // Phones list Cast in the toolbar's More menu, which opens it through this hidden button.
     const button = page.locator('.chromecastControl > button')
-    await expect(button).toBeVisible()
+    await expect(button).toBeAttached()
     await expect(page.locator('.ftVideoPlayer video')).toBeVisible()
     const state = () => watch.evaluate(c => ({ status: c.proxy.chromecastStatus ?? {}, active: c.proxy.chromecastActive }))
     for (const [file, type] of [['video.mp4', 'video/mp4'], ['manifest.mpd', 'application/dash+xml'], ['manifest.m3u8', 'application/x-mpegurl']]) {
@@ -126,7 +127,7 @@ test('Android casts MP4, DASH and HLS to the open source receiver', {
       await watch.evaluate((c, { file, type, upstream }) => { c.proxy.legacyFormats = [c.proxy.legacyFormats[0], ...(type === 'video/mp4' ? [{ mimeType: 'video/mp4; codecs="avc1, mp4a.40.2"', url: `${upstream}/${file}`, height: 720 }] : [])]; c.proxy.manifestSrc = type === 'video/mp4' ? null : `${upstream}/${file}`; c.proxy.manifestMimeType = type === 'video/mp4' ? null : type; c.proxy.$refs.player.setCurrentTime(1) }, { file, type, upstream })
       await watch.evaluate(c => c.proxy.$refs.player.play())
       await expect.poll(() => watch.evaluate(c => c.proxy.$refs.player.isPaused())).toBe(false)
-      await button.click()
+      await openCastMenu(page)
       await page.getByRole('menuitem', { name: 'OpenTubeX Test Receiver', exact: true }).click()
       await expect(button).toHaveAttribute('aria-pressed', 'true', { timeout: 20000 })
       await expect.poll(async () => (await state()).status, { timeout: 20000 }).toMatchObject({ paused: false })
@@ -138,23 +139,23 @@ test('Android casts MP4, DASH and HLS to the open source receiver', {
         : type === 'application/dash+xml' ? request.filename.startsWith('chunk-') : request.filename.endsWith('.ts')),
       { timeout: 20000, message: `The receiver fetches the ${type} media` }).toBe(true)
 
-      await button.click()
+      await openCastMenu(page)
       if (process.env.ANDROID_CAST_RECEIVER_SCREENSHOT && type === 'video/mp4') {
         await page.screenshot({ path: process.env.ANDROID_CAST_RECEIVER_SCREENSHOT })
       }
       await page.getByRole('menuitem', { name: 'Pause', exact: true }).click()
       await expect.poll(async () => (await state()).status.paused).toBe(true)
-      await button.click()
+      await openCastMenu(page)
       await page.getByRole('menuitem', { name: 'Play', exact: true }).click()
       await expect.poll(async () => (await state()).status.paused).toBe(false)
-      await button.click()
+      await openCastMenu(page)
       await page.getByRole('menuitem', { name: 'Forward 10 seconds', exact: true }).click()
       await expect.poll(async () => (await state()).status.currentTime).toBeGreaterThan(10)
       const previousVolume = (await state()).status.volume
-      await button.click()
+      await openCastMenu(page)
       await page.getByRole('menuitem', { name: 'Decrease volume', exact: true }).click()
       await expect.poll(async () => (await state()).status.volume).toBeLessThan(previousVolume - 0.05)
-      await button.click()
+      await openCastMenu(page)
       await page.getByRole('menuitem', { name: 'Return to local playback', exact: true }).click()
       await expect(button).toHaveAttribute('aria-pressed', 'false')
       console.log(`Verified Android ${type}: fetch, playback, pause/resume, seek, volume, stop`)
