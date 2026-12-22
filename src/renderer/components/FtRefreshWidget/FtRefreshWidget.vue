@@ -55,7 +55,10 @@
             </g>
           </svg>
         </span>
-        <p class="lastRefreshTimestamp">
+        <p
+          class="lastRefreshTimestamp"
+          :data-date="nextAutoRefreshTimestamp"
+        >
           {{ t('Feed.Next Auto Refresh', { date: nextAutoRefreshTimestamp }) }}
         </p>
       </div>

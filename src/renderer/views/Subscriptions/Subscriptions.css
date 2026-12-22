@@ -100,8 +100,8 @@
   max-inline-size: 100%;
 }
 
-/* The view toggle, manage buttons and selects, which are items of the actions
-   row like the others, apart from on phones */
+/* The view toggle, manage buttons and selects, which are items of the row
+   they are in like the others, apart from on phones */
 .headerControls {
   display: contents;
 }
@@ -130,7 +130,7 @@
   inline-size: auto;
 }
 
-.headerActions .headerSortSelect {
+.headerControls .headerSortSelect {
   flex: 1 1 220px;
   min-inline-size: 0;
   inline-size: 220px;
@@ -415,24 +415,38 @@
 
   .headerRow {
     align-items: flex-start;
-    row-gap: 8px;
+    gap: 8px;
   }
 
   .pageTitle {
-    flex: 1 0 auto;
+    flex: 0 0 auto;
     max-inline-size: 100%;
   }
 
-  /* The actions share the title's line while they fit beside it, and take a
-     line of their own between it and the tabs otherwise, so the tabs sit right
+  /* Leaves room for two buttons beside it */
+  .subscriptionsHeader.viewControlsBesideTitle .pageTitle {
+    max-inline-size: calc(100% - 86px);
+  }
+
+  .pageTitleText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .titleControls {
+    container: subscriptions-title-controls / inline-size;
+    display: flex;
+    flex: 1 1 0;
+    align-self: center;
+    justify-content: flex-end;
+    min-inline-size: 0;
+  }
+
+  /* A line of its own between the title and the tabs, so the tabs sit right
      above the groups (`updateActionsBesideTitle`) */
   .titleActions {
-    display: flex;
-    flex: 1 1 auto;
-    align-self: center;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
+    flex: 1 0 100%;
     min-inline-size: 0;
   }
 
@@ -480,71 +494,39 @@
     gap: 12px 8px;
   }
 
+  /* Room for the refresh status (`fitRefreshStatus`), also without one, so that
+     every feed keeps the tabs in the same place. The status is on the lines of
+     the first column, with the buttons beside both of them. */
   .headerActions {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-content: center;
+    align-items: center;
+    gap: 0 8px;
+    min-block-size: 44px;
+  }
+
+  .headerControls {
+    display: flex;
+    flex: 1 1 0;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-items: center;
     justify-content: flex-end;
     gap: 6px;
-    inline-size: 100%;
-  }
-
-  /* Empty once its actions moved beside the title */
-  .headerActions:empty {
-    display: none;
-  }
-
-  .headerActions .headerRefreshWidget:has(> .lastRefreshTimestamp) {
-    flex-basis: 100%;
-    inline-size: 100%;
-  }
-
-  /* The refresh status shares its row with Mark all as seen */
-  .headerActions > .markAllSeenButton ~ .headerRefreshWidget {
-    flex: 1 1 0;
     min-inline-size: 0;
   }
 
-  /* The RSS feed manager button shares the refresh status row, unless the feed
-     filter joins it in a row of their own */
-  .headerActions:has(.headerManageFeeds):not(:has(.headerFilterSelect)) .headerRefreshWidget {
+  .headerControls .headerSortSelect {
     flex: 1 1 0;
-    min-inline-size: 0;
-  }
-
-  .headerActions.hasAutoRefreshStatus:has(> .markAllSeenButton) {
-    --refresh-button-row-span: 3;
-
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px 12px;
-  }
-
-  .headerActions.hasAutoRefreshStatus:has(> .markAllSeenButton) .headerRefreshWidget {
-    display: contents;
-  }
-
-  .headerActions .headerSortSelect {
-    flex-basis: 0;
-  }
-
-  /* Below the refresh status, the controls share a row of their own rather
-     than taking a column of its grid each */
-  .headerActions.hasAutoRefreshStatus:has(> .markAllSeenButton) .headerControls {
-    display: flex;
-    grid-column: 1 / -1;
-    align-items: center;
-    gap: 6px;
-    min-inline-size: 0;
-  }
-
-  .headerActions.hasAutoRefreshStatus:has(> .markAllSeenButton) .headerSortSelect {
-    flex: 1 1 0;
+    inline-size: auto;
   }
 
   .headerSortSelect :deep(.select-text) {
     padding-inline-start: 36px;
   }
 
-  .headerActions .headerSortSelect :deep(.select-label) {
+  .headerControls .headerSortSelect :deep(.select-label) {
     max-inline-size: 16px;
   }
 
@@ -565,13 +547,8 @@
     --button-height: 36px;
 
     min-block-size: 36px;
-    order: 2;
-  }
-
-  .headerActions.hasAutoRefreshStatus:has(> .markAllSeenButton) .markAllSeenButton {
-    grid-column: 1;
-    grid-row: 3;
-    justify-self: start;
+    grid-column: 2;
+    grid-row: 1 / span 2;
   }
 
   .newFeedTabs {
@@ -584,13 +561,10 @@
   }
 }
 
-/* Too narrow for Mark all as seen's label beside the other controls, so it
-   shows only its icon and the New feed's sort control takes the space left
-   beside the view toggle and the icon buttons. The width leaves room for
-   longer translations. */
-@media only screen and (width <= 600px) {
-  /* Only its icon, like the view and refresh buttons beside it, so it shares
-     their row instead of taking one of its own. Its name and tooltip stay. */
+/* Too narrow for Mark all as seen's label beside the other actions, so it shows
+   only its icon, like the buttons beside it. Its name and tooltip stay. The
+   width leaves room for longer translations. */
+@media only screen and (width <= 600px), only screen and (width > 680px) and (orientation: landscape) and (height <= 600px) {
   .headerActions > .markAllSeenButton.markAllSeenButton {
     --button-padding-inline: 0;
 
@@ -606,57 +580,33 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+}
 
-  .newFeedActions:has(> .markAllSeenButton) {
-    display: grid;
-    grid-template-areas: '. sort mark refresh';
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    align-items: center;
+/* Landscape phones fit the actions of every feed beside the title, the
+   selects and the refresh status shrinking for it, so that switching feeds
+   doesn't move the tabs */
+@media only screen and (width > 680px) and (orientation: landscape) and (height <= 600px) {
+  .subscriptionsHeader:not(.singleRow) .titleActions {
+    container: subscriptions-title-actions / inline-size;
+    display: flex;
+    flex: 1 1 0;
+    justify-content: flex-end;
+    min-inline-size: 0;
   }
 
-  /* The sort select and manage button sit in the group of header controls */
-  .newFeedActions:has(> .markAllSeenButton):has(.headerManageFeeds) {
-    grid-template-areas: '. . sort mark refresh';
-    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  .subscriptionsHeader:not(.singleRow) .headerActions {
+    flex: 0 1 auto;
+    min-inline-size: 0;
   }
 
-  .newFeedActions:has(> .markAllSeenButton) .headerSortSelect {
-    grid-area: sort;
-    inline-size: auto;
+  .subscriptionsHeader .headerActions .headerRefreshWidget {
+    flex-shrink: 1;
+    min-inline-size: 0;
   }
 
-  .newFeedActions > .markAllSeenButton {
-    grid-area: mark;
-  }
-
-  .newFeedActions:has(> .markAllSeenButton) :deep(.refreshActions) {
-    grid-area: refresh;
-  }
-
-  /* The refresh status shares its row with Mark all as seen and the refresh
-     button, in their focus order */
-  .headerActions.statusOnly:has(> .markAllSeenButton) {
-    --refresh-button-column: 3;
-    --refresh-button-row-span: 2;
-
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    align-items: center;
-    gap: 6px 8px;
-  }
-
-  .headerActions.statusOnly:has(> .markAllSeenButton) .headerRefreshWidget {
-    display: contents;
-  }
-
-  .headerActions.statusOnly:has(> .markAllSeenButton) > .markAllSeenButton {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  /* Beside both lines of the status */
-  .headerActions.statusOnly.hasAutoRefreshStatus > .markAllSeenButton.markAllSeenButton {
-    grid-row: 1 / span 2;
+  .headerControls .headerSortSelect {
+    flex: 1 1 80px;
+    max-inline-size: 220px;
   }
 }
 
@@ -723,26 +673,56 @@
 
 /* The platform names and icons explain the filter, so its label is only for
    screen readers, and the select fits its longest name */
-.headerActions .headerFilterSelect {
+.headerControls .headerFilterSelect {
   flex: 0 1 auto;
   inline-size: 190px;
 }
 
-.headerActions .headerFilterSelect :deep(.select-label) {
+.headerControls .headerFilterSelect :deep(.select-label) {
   block-size: 1px;
   inline-size: 1px;
   clip-path: inset(50%);
   white-space: nowrap;
 }
 
-.headerActions .headerFilterSelect :deep(.select-text) {
+.headerControls .headerFilterSelect :deep(.select-text) {
   padding-inline-start: 12px;
 }
 
-/* Phones give the filter the rest of its row */
-@media only screen and (width <= 680px) {
-  .headerActions .headerFilterSelect {
-    flex: 1 1 0;
-    inline-size: auto;
+/* Phones fit it beside the title, showing only its icon once there is no room
+   for the name of the platform or feed */
+@media only screen and (width <= 680px), only screen and (orientation: landscape) and (height <= 600px) {
+  .headerControls .headerFilterSelect {
+    container: subscriptions-filter / inline-size;
+    flex: 1 1 36px;
+    min-inline-size: 36px;
+    max-inline-size: 190px;
+  }
+
+  .headerControls .headerFilterSelect :deep(.select-text) {
+    padding-inline-end: 32px;
+  }
+}
+
+@container subscriptions-title-controls (inline-size < 162px) {
+  .headerControls .headerFilterSelect {
+    max-inline-size: 36px;
+  }
+}
+
+@container subscriptions-title-actions (inline-size < 520px) {
+  .headerControls .headerFilterSelect {
+    max-inline-size: 36px;
+  }
+}
+
+@container subscriptions-filter (inline-size < 120px) {
+  .headerControls .headerFilterSelect :deep(:is(.selectValueBox, .iconSelect)) {
+    display: none;
+  }
+
+  .headerControls .headerFilterSelect :deep(.select-text) {
+    justify-content: center;
+    padding-inline: 0;
   }
 }

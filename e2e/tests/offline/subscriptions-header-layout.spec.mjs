@@ -1,4 +1,4 @@
-import { test, expect, goTo, setWindowSize, defaultThemeClass } from '../../helpers/app.mjs'
+import { abortUnmockedRequest, test, expect, goTo, setWindowSize, defaultThemeClass } from '../../helpers/app.mjs'
 import { expectTabHighlightAligned } from '../../helpers/tabs.mjs'
 
 const now = Date.now()
@@ -497,6 +497,51 @@ test.describe('subscriptions header layout', () => {
       await expect(page.locator('.subscriptionsHeader')).not.toHaveClass(/singleRow/)
       await attachScreenshot(`feed tabs at ${width}px`)
     }
+  })
+
+  test.describe('with feeds from other platforms', () => {
+    test.use({
+      seed: {
+        settings: {
+          fetchSubscriptionsAutomatically: false,
+          platformFeedAutoRefreshInterval: '1800000',
+          twitchLiveNotifications: false,
+          followedChannels: [
+            { platform: 'twitch', id: '1001', name: 'Streamer', url: 'https://www.twitch.tv/streamer' },
+            { platform: 'peertube', id: 'makers@peertube.example.test', name: 'Makers', url: 'https://peertube.example.test/video-channels/makers' }
+          ]
+        },
+        subscriptionCache: [{ _id: CHANNEL_ID, videos, videosTimestamp: new Date(now).toISOString() }]
+      }
+    })
+
+    test('keeps the feed tabs in place when switching between feeds on phones', async ({ app, page }) => {
+      await page.route(/^https?:\/\//, abortUnmockedRequest)
+      await goTo(page, 'subscriptions')
+      await page.evaluate(() => {
+        const store = window.$store
+        store.commit('setSubscriptionFeedAutoRefreshInterval', String(60 * 60 * 1000))
+        store.commit('setSubscriptionFeedNextAutoRefreshTimestamp', Date.now() + 60 * 60 * 1000)
+        localStorage.setItem('platformFeedLastRefresh', String(Date.now() - 600000))
+        window.dispatchEvent(new StorageEvent('storage', { key: 'platformFeedLastRefresh' }))
+      })
+
+      for (const size of [{ width: 360, height: 700 }, { width: 780, height: 375 }]) {
+        await setWindowSize(app, page, size)
+        const tops = []
+        // With a refresh status, never loaded, with a sort control, and with a
+        // refresh status and a filter
+        for (const tab of ['[data-subscription-feed-tab="videos"]', '[data-subscription-feed-tab="shorts"]', '[data-subscription-feed-tab="all"]', '[data-platforms-tab]']) {
+          await page.locator(tab).click()
+          await expect(page.locator(tab)).toHaveAttribute('aria-selected', 'true')
+          await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+          tops.push(await page.locator('.subscriptionsHeader .tabs').evaluate(element => element.getBoundingClientRect().top))
+        }
+        await expect(page.getByText(/Platforms feed last updated:/)).toBeVisible()
+        expect(Math.max(...tops) - Math.min(...tops), `at ${size.width}px: ${tops}`).toBeLessThanOrEqual(1)
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+      }
+    })
   })
 
   test('keeps the feed tabs usable on one row at 200% zoom', async ({ app, page }) => {

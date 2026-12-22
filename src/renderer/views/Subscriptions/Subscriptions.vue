@@ -16,6 +16,7 @@
           compactTabs,
           markAllSeenBesideTitle,
           actionsBesideTitle,
+          viewControlsBesideTitle,
           scrollHidden: headerScrollHidden,
           expanded: headerExpanded,
           unpinned: !pinHeader,
@@ -33,8 +34,13 @@
               :icon="['fas', 'subscriptions']"
               class="subscriptionIcon"
             />
-            {{ $t("Subscriptions.Subscriptions") }}
+            <span class="pageTitleText">{{ $t("Subscriptions.Subscriptions") }}</span>
           </h2>
+          <div
+            v-show="viewControlsBesideTitle"
+            ref="titleControlsRef"
+            class="titleControls"
+          />
           <div
             v-show="markAllSeenBesideTitle || actionsBesideTitle"
             ref="titleActionsRef"
@@ -107,78 +113,73 @@
               :to="titleActionsRef"
               :disabled="!actionsBesideTitle"
             >
-              <div
-                class="headerActions"
-                :class="{
-                  newFeedActions: currentTab === 'new',
-                  // Only the refresh status, Mark all as seen and the refresh button
-                  statusOnly: !['new', 'feeds', 'platforms'].includes(currentTab) && currentTabPanel.lastRefreshTimestamp,
-                  hasAutoRefreshStatus: currentTabPanel.lastRefreshTimestamp && currentTabPanel.nextAutoRefreshTimestamp
-                }"
-              >
-                <!-- One row on phones -->
-                <div
+              <div class="headerActions">
+                <!-- The refresh status takes the row of the actions on phones -->
+                <Teleport
                   v-if="currentTab === 'new' || currentTab === 'feeds' || currentTab === 'platforms'"
-                  class="headerControls"
+                  :to="titleControlsRef"
+                  :disabled="!viewControlsBesideTitle"
                 >
-                  <FtIconButton
-                    v-if="currentTab === 'new' || currentTab === 'platforms'"
-                    class="headerViewToggle"
-                    :title="currentTabView === 'tabbed'
-                      ? $t('Subscriptions.Show Combined View')
-                      : $t('Subscriptions.Show Tabbed View')"
-                    :icon="currentTabView === 'tabbed' ? ['fas', 'layer-group'] : ['fac', 'horizontal-tabs']"
-                    :aria-pressed="currentTabView === 'tabbed'"
-                    :padding="8"
-                    :size="20"
-                    theme="base-no-default"
-                    @click="currentTab === 'new' ? toggleNewFeedView() : togglePlatformFeedView()"
-                  />
-                  <FtIconButton
-                    v-if="currentTab === 'feeds' || currentNewFeedRssTab"
-                    class="headerViewToggle headerManageFeeds"
-                    :title="$t('Settings.Subscription Settings.Manage RSS Feeds')"
-                    :icon="['fas', 'pen-to-square']"
-                    :padding="8"
-                    :size="20"
-                    theme="base-no-default"
-                    @click="openRssFeedManager"
-                  />
-                  <FtSelect
-                    v-if="currentTab === 'new'"
-                    class="headerSortSelect"
-                    :placeholder="$t('Global.Sort By')"
-                    :value="newFeedSortBy"
-                    :select-names="newFeedSortByNames"
-                    :select-values="NEW_FEED_SORT_BY_VALUES"
-                    :icon="newFeedSortByIcon"
-                    @change="updateNewFeedSortBy"
-                  />
-                  <FtSelect
-                    v-if="currentTab === 'platforms' && followedPlatforms.length > 1"
-                    class="headerSortSelect headerFilterSelect"
-                    :placeholder="$t('Subscriptions.Platforms.Platform')"
-                    :value="activePlatformFeedFilter"
-                    :select-names="platformFilterOptions.map(option => option.label)"
-                    :select-values="platformFilterOptions.map(option => option.id)"
-                    :option-icons="platformFilterOptions.map(option => option.icon)"
-                    :icon="['fas', 'filter']"
-                    @change="setPlatformFeedFilter"
-                  />
-                  <FtSelect
-                    v-if="currentTab === 'feeds' && followedRssFeeds.length > 1"
-                    class="headerSortSelect headerFilterSelect"
-                    searchable
-                    :placeholder="$t('Subscriptions.RSS Feeds.Feed')"
-                    :value="activeRssFeedFilter"
-                    :select-names="rssFeedFilterOptions.map(option => option.label)"
-                    :select-values="rssFeedFilterOptions.map(option => option.url)"
-                    :option-icons="rssFeedFilterOptions.map(() => ['fas', 'rss'])"
-                    :option-images="rssFeedFilterOptions.map(option => option.avatar)"
-                    :icon="['fas', 'filter']"
-                    @change="setRssFeedFilter"
-                  />
-                </div>
+                  <div class="headerControls">
+                    <FtIconButton
+                      v-if="currentTab === 'new' || currentTab === 'platforms'"
+                      class="headerViewToggle"
+                      :title="currentTabView === 'tabbed'
+                        ? $t('Subscriptions.Show Combined View')
+                        : $t('Subscriptions.Show Tabbed View')"
+                      :icon="currentTabView === 'tabbed' ? ['fas', 'layer-group'] : ['fac', 'horizontal-tabs']"
+                      :aria-pressed="currentTabView === 'tabbed'"
+                      :padding="8"
+                      :size="20"
+                      theme="base-no-default"
+                      @click="currentTab === 'new' ? toggleNewFeedView() : togglePlatformFeedView()"
+                    />
+                    <FtIconButton
+                      v-if="currentTab === 'feeds' || currentNewFeedRssTab"
+                      class="headerViewToggle headerManageFeeds"
+                      :title="$t('Settings.Subscription Settings.Manage RSS Feeds')"
+                      :icon="['fas', 'pen-to-square']"
+                      :padding="8"
+                      :size="20"
+                      theme="base-no-default"
+                      @click="openRssFeedManager"
+                    />
+                    <FtSelect
+                      v-if="currentTab === 'new'"
+                      class="headerSortSelect"
+                      :placeholder="$t('Global.Sort By')"
+                      :value="newFeedSortBy"
+                      :select-names="newFeedSortByNames"
+                      :select-values="NEW_FEED_SORT_BY_VALUES"
+                      :icon="newFeedSortByIcon"
+                      @change="updateNewFeedSortBy"
+                    />
+                    <FtSelect
+                      v-if="currentTab === 'platforms' && followedPlatforms.length > 1"
+                      class="headerSortSelect headerFilterSelect"
+                      :placeholder="$t('Subscriptions.Platforms.Platform')"
+                      :value="activePlatformFeedFilter"
+                      :select-names="platformFilterOptions.map(option => option.label)"
+                      :select-values="platformFilterOptions.map(option => option.id)"
+                      :option-icons="platformFilterOptions.map(option => option.icon)"
+                      :icon="['fas', 'filter']"
+                      @change="setPlatformFeedFilter"
+                    />
+                    <FtSelect
+                      v-if="currentTab === 'feeds' && followedRssFeeds.length > 1"
+                      class="headerSortSelect headerFilterSelect"
+                      searchable
+                      :placeholder="$t('Subscriptions.RSS Feeds.Feed')"
+                      :value="activeRssFeedFilter"
+                      :select-names="rssFeedFilterOptions.map(option => option.label)"
+                      :select-values="rssFeedFilterOptions.map(option => option.url)"
+                      :option-icons="rssFeedFilterOptions.map(() => ['fas', 'rss'])"
+                      :option-images="rssFeedFilterOptions.map(option => option.avatar)"
+                      :icon="['fas', 'filter']"
+                      @change="setRssFeedFilter"
+                    />
+                  </div>
+                </Teleport>
                 <Teleport
                   v-if="currentTabHasNewContent"
                   :to="markAllSeenBesideTabs ? tabsRowRef : titleActionsRef"
@@ -643,16 +644,24 @@ function resetHeaderScrollVisibility() {
   anchorHeaderScroll(lastScrollPosition())
 }
 
+/**
+ * Whether an element is in the rows above the feed tabs on phones
+ * @param {Element | null} element
+ */
+function isAboveFeedTabs(element) {
+  return titleControlsRef.value?.contains(element) === true || titleActionsRef.value?.contains(element) === true
+}
+
 /** @param {FocusEvent} event */
 function handleHeaderFocusIn(event) {
   resetHeaderScrollVisibility()
-  if (event.target instanceof Element && event.target.matches(':focus-visible') && titleActionsRef.value?.contains(event.target)) {
+  if (event.target instanceof Element && event.target.matches(':focus-visible') && isAboveFeedTabs(event.target)) {
     headerExpanded.value = true
   }
 }
 
 function updateHeaderScrollVisibility() {
-  if (headerExpanded.value && !titleActionsRef.value?.contains(document.activeElement)) headerExpanded.value = false
+  if (headerExpanded.value && !isAboveFeedTabs(document.activeElement)) headerExpanded.value = false
   if (!pinHeader.value || !mobileHeaderLayout.matches || (isTabPresented && !isTabPresented.value)) return
   const header = headerRef.value
   const content = header?.nextElementSibling
@@ -1779,6 +1788,7 @@ async function handleFeedReloadRequest(payload) {
 const headerRowRef = useTemplateRef('headerRowRef')
 const feedTabsControlsRowRef = useTemplateRef('feedTabsControlsRowRef')
 const tabsRowRef = useTemplateRef('tabsRowRef')
+const titleControlsRef = useTemplateRef('titleControlsRef')
 const titleActionsRef = useTemplateRef('titleActionsRef')
 /** @type {import('vue').Ref<boolean>} */
 const headerFitsOneRow = ref(false)
@@ -1801,13 +1811,21 @@ watch([headerFitsOneRow, markAllSeenBesideTitle], ([fitsOneRow, besideTitle]) =>
 }, { flush: 'sync' })
 /**
  * Whether the actions share the title's line on wide screens, above the tabs,
- * when the header doesn't fit onto one line. Phones, in landscape too, always
- * put them there: beside the title while they fit, otherwise on a line of
- * their own below it, so the feed tabs sit right above the groups and stay the
- * first row that comes back mid-feed.
+ * when the header doesn't fit onto one line. Phones always put them above the
+ * tabs, so the feed tabs sit right above the groups and stay the first row that
+ * comes back mid-feed: beside the title in landscape, and on a line of their own
+ * below it otherwise. That line is there for every feed, at the same height, so
+ * switching feeds doesn't move the tabs.
  * @type {import('vue').Ref<boolean>}
  */
 const actionsBesideTitle = ref(false)
+const narrowHeader = usePhoneLayout('(max-width: 680px)')
+/**
+ * Whether the view toggle, manage button and filter of the RSS and platform
+ * feeds share the title's line, as the refresh status takes the line of the
+ * actions on phones. The New feed has no status, so its controls stay there.
+ */
+const viewControlsBesideTitle = computed(() => narrowHeader.value && (currentTab.value === 'feeds' || currentTab.value === 'platforms'))
 /**
  * Whether the tabs take the compact layout of phones below the title, as they
  * would wrap onto a second line at their full size.
@@ -1892,7 +1910,8 @@ function updateHeaderFitsOneRow() {
 
   // Fractional widths throughout, as rounding the available space up would let
   // the single row layout overflow, which puts the tabs onto a second line again
-  headerFitsOneRow.value = requiredWidth <= contentBoxWidth(row)
+  // Phones keep the tabs below the title, as only some feeds would fit there.
+  headerFitsOneRow.value = !mobileHeaderLayout.matches && requiredWidth <= contentBoxWidth(row)
   // Below the title, the tabs and their row get a line of their own. The phone
   // layout's tabs are compact already.
   compactTabs.value = window.matchMedia(WIDE_HEADER_QUERY).matches && !headerFitsOneRow.value &&
@@ -2033,6 +2052,24 @@ function fitTabLabels(tabs) {
   for (const mode of ['full', 'labels', 'icons']) {
     tabs.dataset.labelMode = mode
     if (mode === 'icons' || !labelsTruncated()) return
+  }
+}
+
+// The height of the title's line, which three lines of the refresh status fit
+const PHONE_HEADER_LINE_SIZE = 48
+
+/**
+ * On phones, the refresh status shows only the date of the next refresh once
+ * its whole text would make the header taller, which would move the tabs when
+ * switching between feeds.
+ */
+function fitRefreshStatus() {
+  const actions = headerRowRef.value?.querySelector('.headerActions')
+  if (!(actions instanceof HTMLElement)) return
+
+  actions.dataset.statusMode = 'full'
+  if (mobileHeaderLayout.matches && actions.getBoundingClientRect().height > PHONE_HEADER_LINE_SIZE) {
+    actions.dataset.statusMode = 'date'
   }
 }
 
@@ -2228,7 +2265,7 @@ function updateHeaderCollapse() {
   for (let element = tabsRow; element !== null && element !== header; element = element.offsetParent) {
     offset += element.offsetTop
   }
-  headerCollapse = headerFitsOneRow.value || !mobileHeaderLayout.matches
+  headerCollapse = !mobileHeaderLayout.matches
     ? 0
     : Math.max(0, offset - HEADER_COLLAPSED_PADDING)
   header.style.setProperty('--subscriptions-header-collapse', `${headerCollapse}px`)
@@ -2236,6 +2273,7 @@ function updateHeaderCollapse() {
 
 function updateHeaderLayout() {
   updateHeaderFitsOneRow()
+  fitRefreshStatus()
   updateGroupsBesideNewFeedTabs()
   for (const tabs of headerRef.value?.querySelectorAll('.tabs, .newFeedTabs') ?? []) {
     fitTabLabels(tabs)
@@ -2314,6 +2352,7 @@ watch([
   headerFitsOneRow,
   markAllSeenBesideTitle,
   actionsBesideTitle,
+  viewControlsBesideTitle,
   newFeedView,
   visibleNewFeedTabs,
   currentNewFeedRssTab,

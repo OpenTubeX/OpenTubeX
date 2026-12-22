@@ -177,16 +177,21 @@
   }
 }
 
+// Landscape phones fit it beside the title along with the header's controls
+@media only screen and (width > 680px) and (orientation: landscape) and (height <= 600px) {
+  .floatingRefreshSection.embedded.subscriptionsHeaderRefreshWidget .lastRefreshTimestamp {
+    font-size: 12px;
+    line-height: 1.2;
+    text-align: start;
+  }
+}
+
 @media only screen and (width <= 680px) {
   .floatingRefreshSection,
   .floatingRefreshSection.sideNavOpen,
   .floatingRefreshSection.hideLabelsSideBar {
     inline-size: 100%;
     border-inline-start: none;
-  }
-
-  .floatingRefreshSection.embedded.subscriptionsHeaderRefreshWidget:not(:has(> .lastRefreshTimestamp)) {
-    display: contents;
   }
 
   .floatingRefreshSection.embedded,
@@ -201,55 +206,63 @@
     text-align: start;
   }
 
-  .floatingRefreshSection.embedded.subscriptionsHeaderRefreshWidget .refreshActions {
-    flex: 1 1 150px;
-    min-inline-size: 0;
-    margin-inline-start: 0;
-    order: 2;
-  }
-
-  .floatingRefreshSection.embedded.subscriptionsHeaderRefreshWidget .refreshActions:not(:has(.nextAutoRefreshTimestamp)) {
-    flex: 0 0 auto;
-  }
-
-  .floatingRefreshSection.embedded.subscriptionsHeaderRefreshWidget .nextAutoRefreshTimestamp {
-    flex: 1 1 auto;
-    min-inline-size: 0;
-
-    .lastRefreshTimestamp {
-      text-align: start;
-    }
-  }
-
-  .floatingRefreshSection.embedded.subscriptionsHeaderRefreshWidget:has(> .lastRefreshTimestamp) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-
+  // Its items sit in the grid of the header's actions
+  .floatingRefreshSection.embedded.subscriptionsHeaderRefreshWidget {
+    &,
     .refreshActions {
       display: contents;
     }
 
+    .lastRefreshTimestamp {
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
     > .lastRefreshTimestamp {
       grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+
+    &:has(.nextAutoRefreshTimestamp) > .lastRefreshTimestamp {
       grid-row: 1;
-      text-align: start;
     }
 
     .nextAutoRefreshTimestamp {
       grid-column: 1;
       grid-row: 2;
+      min-inline-size: 0;
     }
 
-    // Pages that lay out the widget's items in their own grid can move it
+    .nextAutoRefreshCountdown {
+      flex-basis: 14px;
+      inline-size: 14px;
+      block-size: 14px;
+    }
+
     .refreshButton {
-      grid-column: var(--refresh-button-column, 2);
-      grid-row: 1;
+      grid-column: 3;
+      grid-row: 1 / span 2;
     }
+  }
+}
 
-    &:has(.nextAutoRefreshTimestamp) .refreshButton {
-      grid-row: 1 / span var(--refresh-button-row-span, 2);
-    }
+// Where the header has no room for the whole status, the last update takes at
+// most two lines, and only the date of the next refresh shows beside the
+// countdown. Screen readers still get all of it.
+[data-status-mode='date'] .floatingRefreshSection > .lastRefreshTimestamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+[data-status-mode='date'] .floatingRefreshSection .nextAutoRefreshTimestamp .lastRefreshTimestamp {
+  font-size: 0;
+  white-space: nowrap;
+
+  &::after {
+    content: attr(data-date);
+    font-size: 12px;
   }
 }
 
