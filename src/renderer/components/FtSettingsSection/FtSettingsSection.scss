@@ -389,10 +389,19 @@
   margin-inline: 0;
 }
 
+/* The gap holds the first field's icons; the second keeps room for its own. */
+:deep(.settingsFieldPair > .ft-input-component:last-child) {
+  margin-inline-end: var(--input-indicator-space, 0);
+}
+
 @container settings-content (inline-size <= 860px) {
   :deep(.settingsFieldPair) {
     grid-template-columns: minmax(0, 340px);
     padding-inline: 70px;
+  }
+
+  :deep(.settingsFieldPair > .ft-input-component:last-child) {
+    margin-inline-end: 0;
   }
 }
 
