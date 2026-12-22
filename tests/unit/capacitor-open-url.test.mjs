@@ -5,6 +5,7 @@ import vm from 'node:vm'
 import { getNotificationOpenFeedItem, getNotificationOpenUrl } from '../../src/notificationHistory.js'
 import { shouldOpenExternalMediaUrl } from '../../src/renderer/helpers/externalMediaUrl.js'
 import { isSyncServerOidcCallbackUrl } from '../../src/renderer/helpers/sync-server-oidc.js'
+import { isTwitchSitePage } from '../../src/twitchUrls.js'
 
 const source = readFileSync('src/renderer/composables/useCapacitorIntegrations.js', 'utf8')
 const start = source.indexOf('    const openUrl = async url => {', source.indexOf('async function registerCapacitorIntegrations('))
@@ -45,6 +46,7 @@ function urlOpener(supportsYtDlp = true, platform = 'android') {
     },
     handleExternalLink: url => externalLinks.push(url),
     shouldOpenExternalMediaUrl,
+    isTwitchSitePage,
     supportsYtDlp,
     store: {
       dispatch: async (...args) => { dispatched.push(args) },
@@ -133,6 +135,14 @@ test('Facebook watch landing URLs without a numeric video ID follow the external
   assert.deepEqual(externalLinks, urls.map(url => url.replace('opentubex://', '')))
   assert.deepEqual(externalMedia, [])
   assert.deepEqual(youtube, [])
+})
+
+test('Twitch pages that are no channel, video or clip follow the external link setting', async () => {
+  const { openUrl, externalMedia, externalLinks } = urlOpener()
+  await openUrl('https://www.twitch.tv/Directory')
+  await openUrl('https://www.twitch.tv/streamer')
+  assert.deepEqual(externalLinks, ['https://www.twitch.tv/Directory'])
+  assert.deepEqual(externalMedia, ['https://www.twitch.tv/streamer'])
 })
 
 test('Facebook watch links with numeric video IDs still open with yt-dlp', async () => {
