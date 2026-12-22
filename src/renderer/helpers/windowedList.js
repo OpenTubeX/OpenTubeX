@@ -63,6 +63,23 @@ export function holdWindowedLists() {
   }
 }
 
+/** @type {Element | null} */
+let revealedPage = null
+
+/**
+ * Lets the rows of a page mount as they come near the viewport while lists are
+ * held, for a page that a gesture reveals but does not move. Its rows would
+ * otherwise show as empty shells once its content or scroll position changes.
+ * @param {Element} page
+ * @returns {() => void} stop
+ */
+export function revealWindowedRows(page) {
+  revealedPage = page
+  return () => {
+    if (revealedPage === page) revealedPage = null
+  }
+}
+
 export function createListWindow({ IntersectionObserver: Intersection, ResizeObserver: Resize, requestAnimationFrame: frame, cancelAnimationFrame: cancel } = globalThis, { nested = false, viewport = globalThis } = {}) {
   const items = new Map()
   const releases = new Set()
@@ -182,6 +199,10 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
       }
       if (holds > 0 && !item.suspended) {
         heldItems.add(item)
+        if (entry.isIntersecting && !item.isMounted() && revealedPage?.contains(entry.target)) {
+          item.near = true
+          toMount.push(item)
+        }
         continue
       }
       item.near = entry.isIntersecting
