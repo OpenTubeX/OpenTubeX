@@ -36,8 +36,9 @@ test('only downloads that write subtitles load the caption translation plugin', 
   // Custom arguments can write them too, with abbreviated options
   assert.deepEqual(captionTranslationArguments('2026.12.12', '/plugins', [...video, '--embed-sub']), plugin)
   assert.deepEqual(captionTranslationArguments('2026.12.12', '/plugins', [...subtitles, '--no-plugin-dirs']), [])
-  // Older releases cannot load plugins from a folder
-  assert.deepEqual(captionTranslationArguments('2025.02.18', '/plugins', subtitles), [])
+  // Older releases cannot load post-processors from a plugin folder
+  assert.deepEqual(captionTranslationArguments('2025.02.19', '/plugins', subtitles), [])
+  assert.deepEqual(captionTranslationArguments('2025.03.21', '/plugins', subtitles), plugin)
 })
 
 test('external media downloads use their web URL without treating it as a YouTube ID', () => {

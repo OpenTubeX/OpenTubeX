@@ -150,7 +150,9 @@ export function captionTranslationArguments(version, pluginDirectory, args) {
     '--write-subs', '--write-srt', '--write-auto-subs', '--write-automatic-subs', '--all-subs', '--embed-subs'
   ], ''))
   const loadsPlugins = !args.some(arg => matchesOption(arg, ['--no-plugin-dirs'], ''))
-  return writesSubtitles && loadsPlugins && date !== undefined && date >= '2025.02.19'
+  return writesSubtitles && loadsPlugins && date !== undefined &&
+    // 2025.02.19 accepts --plugin-dirs but looks up post-processors before loading them from it
+    date >= '2025.03.21'
     ? ['--plugin-dirs', pluginDirectory, '--use-postprocessor', 'OpenTubeXCaptionTranslation:when=video']
     : []
 }

@@ -389,21 +389,22 @@ public class YtDlpDownloadsTest {
         String folderUri = DocumentsContract.buildTreeDocumentUri(InstrumentationRegistry.getInstrumentation().getContext().getPackageName() + ".documents", DocumentsContract.getDocumentId(folder.getUri())).toString();
         grant(context, Uri.parse(folderUri));
         try (FixtureServer server = new FixtureServer(InstrumentationRegistry.getInstrumentation().getContext())) {
-            JSONObject config = new JSONObject().put("enabled", true).put("folder", folderUri);
+            JSONObject youtube = new JSONObject().put("enabled", true).put("folder", folderUri).put("translateCaptions", true);
+            JSONObject onDevice = new JSONObject(youtube.toString()).put("translateCaptions", false);
             JSONObject payload = new JSONObject().put("mode", "video").put("videoId", "___________");
             // The fallback sends caption text to YouTube, so custom arguments cannot turn it back on
             JSONArray args = new JSONArray(asList("--output", "%(id)s.%(ext)s", "--verbose",
                 "--extractor-args", "opentubex:caption_translation=on", server.url()));
             YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
-            long id = queue.add(payload, args, config, -1).getLong("id");
+            long id = queue.add(payload, args, youtube, -1).getLong("id");
             // Queued before switching to translating on the device
-            queue.configure(config.put("translateCaptions", false));
+            queue.configure(onDevice);
             assertEquals(asList(id), queue.claim());
             queue.run(id);
             assertEquals(queue.list().toString(), "completed", queue.list().getJSONObject(0).getString("status"));
             String log = queue.log(id).toString();
-            assertTrue(log, log.indexOf("opentubex:caption_translation=off") > log.indexOf("opentubex:caption_translation=on"));
             assertTrue(log, log.contains("opentubex:caption_translation=on"));
+            assertTrue(log, log.indexOf("opentubex:caption_translation=off") > log.indexOf("opentubex:caption_translation=on"));
         } finally { folder.delete(); YtDlpFiles.deleteTree(state); }
     }
 

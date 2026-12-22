@@ -643,7 +643,7 @@ def _download(request):
                 ydl.prepare_filename = contained_filename
                 ydl.add_post_processor(CurrentVideoPP(ydl), when='video')
                 # Translating on the device promises to send no text anywhere, which its fallback does
-                if request.get('translateCaptions', True):
+                if request.get('translateCaptions'):
                     ydl.add_post_processor(OpenTubeXCaptionTranslationPP(ydl, control_file.exists), when='video')
                 ydl.add_post_processor(CollectPlaylistFilesPP(ydl), when='playlist')
                 return ydl.download(part['urls'])
