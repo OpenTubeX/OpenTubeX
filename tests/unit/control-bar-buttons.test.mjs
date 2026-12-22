@@ -10,8 +10,8 @@ import {
 } from '../../src/renderer/helpers/controlBarButtons.js'
 
 test('mobile only offers the buttons of its compact control bar', () => {
-  assert.deepEqual(getControlBarButtonDefinitions(true).map(({ id }) => id), ['chapters', 'timestampMarker', 'captions', 'menu', 'pictureInPicture', 'fullscreen'])
-  assert.deepEqual(getControlBarButtonDefinitions(false).map(({ id }) => id), CONTROL_BAR_BUTTON_DEFINITIONS.map(({ id }) => id))
+  assert.deepEqual(getControlBarButtonDefinitions(true).map(({ id }) => id), ['chapters', 'timestampMarker', 'captions', 'menu', 'pictureInPicture', 'rotateScreen', 'fullscreen'])
+  assert.deepEqual(getControlBarButtonDefinitions(false).map(({ id }) => id), CONTROL_BAR_BUTTON_DEFINITIONS.map(({ id }) => id).filter(id => id !== 'rotateScreen'))
   assert.deepEqual(normalizeControlBarButtons(['fullscreen', 'theatreMode', 'menu', 'autoplay'], true), ['fullscreen', 'menu'])
 })
 

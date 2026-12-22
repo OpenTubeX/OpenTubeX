@@ -1483,6 +1483,7 @@ Settings:
       DLNA Description: 네트워크의 스마트 TV 및 미디어 플레이어
       Cast To: 전송 대상
       Hide Video Description: 재생을 계속하면서 동영상을 검게 가립니다
+      Rotate Screen Description: 회전이 잠겨 있어도 전체 화면을 세로와 가로로 전환합니다
     Auto Select Dubs: 읽을 수 없는 언어의 동영상을 더빙으로 재생
     Data Saver:
       Data Saver: "데이터 절약"
@@ -3043,6 +3044,7 @@ Video:
       Note: 메모
     Hide Video: 동영상 숨기기
     Rotate to Landscape: '가로로 회전'
+    Rotate Screen: 화면 회전
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': '프리롤 광고 남은 시간: {remindingTimeSeconds}초'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'SABR 대기 남은 시간: {remindingTimeSeconds}초'

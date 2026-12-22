@@ -466,6 +466,7 @@ test('an inactive Short ignores fullscreen events and synchronizes when activate
     video: ref({}),
     rotateFullscreenToLandscape: ref(false),
     swipePortraitFullscreen: ref(false),
+    chosenFullscreenOrientation: ref(null),
     fullscreenButtonRotates: ref(false),
     fullscreenAspectRatio: ref(1),
     updateFullscreenOrientation() {},

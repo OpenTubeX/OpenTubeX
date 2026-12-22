@@ -1307,6 +1307,7 @@ Settings:
       DLNA Description: Setiau teledu clyfar a chwaraewyr cyfryngau ar eich rhwydwaith
       Cast To: Castio i
       Hide Video Description: Yn duo'r fideo wrth iddo barhau i chwarae
+      Rotate Screen Description: Yn newid sgrin lawn rhwng portread a thirlun, hyd yn oed pan fydd cylchdroi wedi'i gloi
     Auto Select Dubs: Chwarae fideos mewn ieithoedd nad ydych yn eu darllen wedi'u trosleisio
     Data Saver:
       Data Saver: "Arbed data"
@@ -2718,6 +2719,7 @@ Video:
       Note: Nodyn
     Hide Video: Cuddio'r fideo
     Rotate to Landscape: 'Cylchdroi i dirwedd'
+    Rotate Screen: Cylchdroi'r sgrin
   Station: Gorsaf
   Playlist:
     Unavailable videos are hidden: Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae 1 fideo nad yw ar gael wedi'i guddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio

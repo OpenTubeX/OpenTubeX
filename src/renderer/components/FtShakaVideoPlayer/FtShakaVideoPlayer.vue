@@ -2058,7 +2058,7 @@ import { createPopularityPath, isMostReplayed } from '../../helpers/player/video
 import store from '../../store/index'
 import { usesInvidiousInstance } from '../../../apiBackends'
 import { getAvailableFullscreenActions } from '../../helpers/fullscreenActions'
-import { DEFAULT_CONTROL_BAR_BUTTONS, getControlBarButtonDefinitions, getRemovedControlBarButtons } from '../../helpers/controlBarButtons'
+import { CONTROL_BAR_BUTTON_DEFINITIONS, DEFAULT_CONTROL_BAR_BUTTONS, getRemovedControlBarButtons } from '../../helpers/controlBarButtons'
 import { getSubtitleRequestUrl, isTranslatedCaptionUrl } from '../../helpers/player/subtitleCookies'
 import { TranslationDownloadNotConfirmedError } from '../../helpers/translation/downloadConfirmation'
 import { enableTwitchTsVideoGap } from '../../helpers/player/twitchTsVideoGap'
@@ -2117,7 +2117,7 @@ import {
   removeOverlayScrollbars,
   updateOverlayScrollbars,
 } from '../../helpers/overlayScrollbars'
-import { getFullscreenAspectRatio, isLandscapeLocked, lockCurrentOrientation, setFullscreenOrientation, setLandscapeOrientation, shouldRotateFullscreenToLandscape } from '../../helpers/capacitorUi'
+import { getFullscreenAspectRatio, isLandscapeLocked, lockCurrentOrientation, lockScreenOrientation, setFullscreenOrientation, setLandscapeOrientation, shouldRotateFullscreenToLandscape } from '../../helpers/capacitorUi'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { isRendered as isElementRendered } from '../../helpers/rendered'
 import { GAMEPAD_ACTION_EVENT, stopKeyExceptRemoteNavigation } from '../../helpers/gamepadNavigation'
@@ -2515,6 +2515,11 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  // The orientation that the previous player's Rotate Screen button chose for its fullscreen.
+  startFullscreenOrientation: {
+    type: String,
+    default: null
+  },
   startInFullwindow: {
     type: Boolean,
     default: false
@@ -2799,6 +2804,7 @@ const showMusicModeToggle = computed(() => store.getters.getShowMusicModeToggle)
 const showLightsOffToggle = computed(() => store.getters.getShowLightsOffToggle)
 // Mono audio needs Web Audio processing, which the player does not use on iOS.
 const showMonoAudioToggle = computed(() => !process.env.IS_IOS && store.getters.getShowMonoAudioToggle)
+const showRotateScreenButton = computed(() => !!process.env.IS_CAPACITOR && store.getters.getShowRotateScreenButton)
 const lightsOffVisible = computed(() => showLightsOffToggle.value && lightsOff.value &&
   (isTabPresented?.value ?? true))
 // Shorts request autoplay, so do not render their paused-only controls
@@ -3739,7 +3745,8 @@ const {
   },
   onUnlock(restoreInterface) {
     // The lock is already off here, so the fullscreen orientation request applies.
-    if (androidRotationFullscreen) setLandscapeOrientation(androidRotationOrientationLocked).catch(() => {})
+    if (androidRotationFullscreen && chosenFullscreenOrientation.value) lockAndroidRotationFullscreenOrientation()
+    else if (androidRotationFullscreen) setLandscapeOrientation(androidRotationOrientationLocked).catch(() => {})
     else if (isNativeFullscreenActive()) requestFullscreenOrientation(true)
     else setLandscapeOrientation(false).catch(() => {})
     if (!restoreInterface) return
@@ -4319,6 +4326,10 @@ const rotateFullscreenToLandscape = computed(() => {
   return fullscreenLandscapeRotation.value === 'always' ||
     (fullscreenLandscapeRotation.value === 'button' && !swipePortraitFullscreen.value)
 })
+// The Rotate Screen button's orientation replaces the automatic one, and
+// rotating the device no longer ends fullscreen, until fullscreen ends.
+/** @type {import('vue').Ref<'portrait' | 'landscape' | null>} */
+const chosenFullscreenOrientation = ref(props.startFullscreenOrientation)
 
 const fullscreenRotationIgnoresSystemLock = computed(() => store.getters.getFullscreenRotationIgnoresSystemLock)
 
@@ -4348,7 +4359,7 @@ watch(shakaFullscreenOnRotationEnabled, (newValue) => {
   configurePlayerControls(() => ui.configure({ enableFullscreenOnRotation: newValue }))
 }, { flush: 'sync' })
 
-watch([rotateFullscreenToLandscape, fullscreenAspectRatio], () => {
+watch([rotateFullscreenToLandscape, fullscreenAspectRatio, chosenFullscreenOrientation], () => {
   if (!isNativeFullscreenActive()) return
   requestFullscreenOrientation(true)
 })
@@ -5876,6 +5887,7 @@ const uiConfig = computed(() => {
     pictureInPicture: pictureInPictureElement,
     theatreMode: 'ft_theatre_mode',
     fullWindow: 'ft_full_window',
+    rotateScreen: 'ft_rotate_screen',
     fullscreen: 'fullscreen',
   }
   const hiddenMenuControls = new Set(store.getters.getHiddenPlayerMenuControls)
@@ -5914,11 +5926,12 @@ const uiConfig = computed(() => {
   // control layout.
   if (onlyUseOverFlowMenu.value || props.shortsPlayer) {
     // The overflow menu holds the other buttons.
-    const compactButtons = ['timestampMarker', 'captions', 'menu', 'fullscreen', ...(mobile && !props.shortsPlayer ? ['pictureInPicture'] : [])]
+    const compactButtons = ['timestampMarker', 'captions', 'menu', 'rotateScreen', 'fullscreen', ...(mobile && !props.shortsPlayer ? ['pictureInPicture'] : [])]
     // The compact controls of phones keep the chapters next to the time,
     // so the menu leaves them out. A narrow phone control bar hides its
-    // picture in picture and caption buttons (`useAdaptiveControlPanelLayout`),
-    // so the menu keeps those, as it keeps the marker button.
+    // picture in picture, caption, and Rotate Screen buttons
+    // (`useAdaptiveControlPanelLayout`), so the menu keeps those, as it keeps
+    // the marker button.
     const chaptersNextToTime = mobile && !props.shortsPlayer && controlBarButtons.includes('chapters')
     uiConfig.overflowMenuButtons = [
       ...(showVideoInfoMenuItem ? ['ft_video_info'] : []),
@@ -5948,7 +5961,7 @@ const uiConfig = computed(() => {
 
     // Buttons removed from the control bar join the overflow menu. The
     // caption menu stays with the caption toggle.
-    const controlBarIds = new Set(getControlBarButtonDefinitions(false).map(({ id }) => id))
+    const controlBarIds = new Set(CONTROL_BAR_BUTTON_DEFINITIONS.map(({ id }) => id))
     const removedButtons = new Set(getRemovedControlBarButtons(controlBarButtons))
     uiConfig.overflowMenuButtons.push(
       ...(showVideoInfoMenuItem ? ['ft_video_info'] : []),
@@ -6045,6 +6058,11 @@ const uiConfig = computed(() => {
   // Shorts swipe between videos instead of entering full screen.
   if (!process.env.IS_ANDROID || props.shortsPlayer) {
     removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_lock_controls')
+  }
+
+  if (!showRotateScreenButton.value || props.shortsPlayer) {
+    removeFromArrayIfExists(uiConfig.controlPanelElements, 'ft_rotate_screen')
+    removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_rotate_screen')
   }
 
   if (!showMusicModeToggle.value) {
@@ -6575,7 +6593,10 @@ const {
     if (!controls) return
     // Set before entering, so the entry already requests portrait.
     const entering = !isNativeFullscreenActive()
-    if (entering) swipePortraitFullscreen.value = fullscreenLandscapeRotation.value === 'button'
+    if (entering) {
+      swipePortraitFullscreen.value = fullscreenLandscapeRotation.value === 'button'
+      chosenFullscreenOrientation.value = null
+    }
     try {
       await controls.toggleFullScreen()
     } finally {
@@ -8853,6 +8874,7 @@ function exitAndroidRotationFullscreen() {
   if (!androidRotationFullscreen) return
   androidRotationFullscreen = androidRotationFullscreenShown.value = false
   swipePortraitFullscreen.value = false
+  chosenFullscreenOrientation.value = null
   syncFullscreenButtonState()
   if (androidRotationOrientationLocked) {
     androidRotationOrientationLocked = false
@@ -8872,6 +8894,8 @@ function handleAndroidRotationPopoverToggle(event) {
 function handleAndroidRotation(landscape) {
   if (!isActiveTab.value || !ui || !fullWindowListenerReady || touchControlsLocked.value) return
   if (pictureInPictureActive.value || androidFullscreenEntering) return
+  // The screen keeps the orientation that the Rotate Screen button chose.
+  if (chosenFullscreenOrientation.value && (androidRotationFullscreen || isNativeFullscreenActive())) return
   if (!landscape) {
     if (androidRotationFullscreen) exitAndroidRotationFullscreen()
     // A late portrait display event from the previous exit must not end
@@ -8885,6 +8909,7 @@ function handleAndroidRotation(landscape) {
   if (!mobileAdjustmentsVisible.value) return
   // Use display rotation by default; physical rotation is an explicit opt-in.
   if (!enterFullscreenOnDisplayRotate.value) return
+  chosenFullscreenOrientation.value = null
   enterAndroidRotationFullscreen(fullscreenRotationIgnoresSystemLock.value)
 }
 
@@ -8903,17 +8928,29 @@ function enterAndroidRotationFullscreen(lockLandscape) {
     return
   }
   syncFullscreenButtonState()
-  if (lockLandscape) lockAndroidRotationFullscreenLandscape()
+  if (lockLandscape || chosenFullscreenOrientation.value) lockAndroidRotationFullscreenOrientation()
   setAndroidNavigationBarVisible(false).catch(() => {})
   syncAndroidStatusBarVisibility()
 }
 
-function lockAndroidRotationFullscreenLandscape() {
+/** Locks landscape, or the orientation that the Rotate Screen button chose. */
+function lockAndroidRotationFullscreenOrientation() {
   androidRotationOrientationLocked = true
   const attempt = ++androidRotationLockAttempt
-  setLandscapeOrientation(true).catch(() => {
+  lockScreenOrientation(chosenFullscreenOrientation.value ?? 'landscape').catch(() => {
     if (attempt === androidRotationLockAttempt) exitAndroidRotationFullscreen()
   })
+}
+
+function rotateScreen() {
+  if (!isActiveTab.value || touchControlsLocked.value || !fullscreenOrFullWindow.value) return
+  // Repeated presses toggle the choice before the screen has turned.
+  const landscape = chosenFullscreenOrientation.value
+    ? chosenFullscreenOrientation.value === 'landscape'
+    : window.innerWidth > window.innerHeight
+  chosenFullscreenOrientation.value = landscape ? 'portrait' : 'landscape'
+  // The orientation watcher turns native fullscreen.
+  if (androidRotationFullscreen) lockAndroidRotationFullscreenOrientation()
 }
 
 // Keep rotation fullscreen while Watch loads the next video. Until another
@@ -8936,8 +8973,10 @@ function handOffAndroidRotationFullscreen() {
     },
   }
   androidRotationFullscreenHandoffs.set(host, handoff)
+  // Portrait that the Rotate Screen button chose keeps the fullscreen.
+  const portraitEndsFullscreen = !chosenFullscreenOrientation.value
   handoff.stopRotation = (fullscreenRotationIgnoresSystemLock.value ? observeAndroidDeviceRotation : observeAndroidDisplayRotation)(landscape => {
-    if (!landscape) handoff.release()
+    if (!landscape && portraitEndsFullscreen) handoff.release()
   })
 }
 
@@ -8957,6 +8996,8 @@ function adoptAndroidRotationFullscreen() {
   handoff.stopRotation()
   androidRotationFullscreen = androidRotationFullscreenShown.value = true
   androidRotationOrientationLocked = handoff.orientationLocked
+  // Request the chosen orientation again, so a lock that fails ends this fullscreen.
+  if (chosenFullscreenOrientation.value) lockAndroidRotationFullscreenOrientation()
   syncFullscreenButtonState()
   syncAndroidStatusBarVisibility()
 }
@@ -8998,7 +9039,8 @@ function syncFullscreenButtonState() {
 // The fullscreen button turns the portrait fullscreen that a swipe entered
 // to landscape for wide videos, instead of leaving it.
 const fullscreenButtonRotates = computed(() => fullscreenLandscapeRotation.value === 'button' &&
-  swipePortraitFullscreen.value && (isFullscreen.value || androidRotationFullscreenShown.value) && !touchControlsLocked.value &&
+  swipePortraitFullscreen.value && !chosenFullscreenOrientation.value &&
+  (isFullscreen.value || androidRotationFullscreenShown.value) && !touchControlsLocked.value &&
   shouldRotateFullscreenToLandscape(true, { videoWidth: videoIntrinsicSize.value.width, videoHeight: videoIntrinsicSize.value.height }, true, fullscreenAspectRatio.value))
 watch(fullscreenButtonRotates, syncFullscreenButtonState, { flush: 'sync' })
 
@@ -9010,12 +9052,15 @@ function handleFullscreenButtonClick(event) {
     // place. Rotation fullscreen, which a next video can continue the swipe's
     // fullscreen with, rotates here.
     swipePortraitFullscreen.value = false
-    if (androidRotationFullscreen) lockAndroidRotationFullscreenLandscape()
+    if (androidRotationFullscreen) lockAndroidRotationFullscreenOrientation()
     return
   }
   // Entering with the button rotates, also when the previous player's swipe
-  // fullscreen was still to continue.
-  if (!isFullscreen.value) swipePortraitFullscreen.value = false
+  // fullscreen or Rotate Screen choice was still to continue.
+  if (!isFullscreen.value) {
+    swipePortraitFullscreen.value = false
+    chosenFullscreenOrientation.value = null
+  }
   finishAndroidFullscreenExit(true)
   if (androidRotationFullscreen) {
     event.preventDefault()
@@ -10274,6 +10319,7 @@ function registerOwnControls() {
     })
     events.addEventListener('lockTouchControls', lockTouchControls)
   }
+  if (process.env.IS_CAPACITOR) events.addEventListener('rotateScreen', rotateScreen)
   events.addEventListener('toggleVideoInfo', () => {
     if (props.shortsPlayer) emit('toggle-shorts-metadata')
     else if (props.shortsPhonePanels) requestShortsPhonePanel('metadata')
@@ -10320,6 +10366,8 @@ function registerOwnControls() {
     isLive,
     isFullscreenOrFullWindow,
     isPlayerFullscreenOrFullWindow,
+    // Android's rotation fullscreen and iOS's fullscreen are full window.
+    rotateScreenAvailable: fullscreenOrFullWindow,
     findMatchingTextTrack,
     selectCaptionTranslation,
     isShownAsMainCaption,
@@ -12166,6 +12214,7 @@ const buttonWithTooltipClasses = [
   'screenshot-button',
   'timestamp-note-button',
   'timestamp-marker-button',
+  'rotate-screen-button',
 ]
 function blurTooltipButtons() {
   const element = document.activeElement
@@ -13173,6 +13222,10 @@ let androidFullscreenRotationRequested = false
 function requestFullscreenOrientation(fullscreen) {
   // Locked touch controls keep the orientation they locked, even when the video resizes.
   if (fullscreen && touchControlsLocked.value) return
+  if (fullscreen && chosenFullscreenOrientation.value) {
+    androidFullscreenRotationRequested ||= chosenFullscreenOrientation.value === 'landscape'
+    return lockScreenOrientation(chosenFullscreenOrientation.value).catch(() => {})
+  }
   // Keep this until exit finishes: unlocking after a preference/metadata
   // change can still have a rotation in flight when fullscreen closes.
   androidFullscreenRotationRequested ||= shouldRotateFullscreenToLandscape(fullscreen, video.value, rotateFullscreenToLandscape.value, fullscreenAspectRatio.value)
@@ -13285,7 +13338,10 @@ function fullscreenChangeHandler() {
   finishAndroidFullscreenExit(true)
   androidFullscreenHostActive.value = !!androidFullscreenHost && document.fullscreenElement === androidFullscreenHost
   handleVideoZoomFullscreenChange(fullscreen)
-  if (!fullscreen) swipePortraitFullscreen.value = false
+  if (!fullscreen) {
+    swipePortraitFullscreen.value = false
+    chosenFullscreenOrientation.value = null
+  }
   isFullscreen.value = fullscreen
   // Shaka's button updates on this event too, after this handler once Shaka
   // rebuilt its controls. The frame callback still runs before the next paint.
@@ -13652,8 +13708,13 @@ onMounted(async () => {
     iosCaptionsCleanup = bindIosNativeCaptions(videoElement)
     iosFullscreenCleanup = bindIosFullscreen(controls, {
       isEnabled: () => fullWindowEnabled.value,
-      setEnabled: enabled => events.dispatchEvent(new CustomEvent('setFullWindow', { detail: enabled })),
-      canRotate: () => isActiveTab.value && fullscreenOnRotationEnabled.value && videoElement.readyState > 0,
+      setEnabled: enabled => {
+        if (enabled && !fullWindowEnabled.value) chosenFullscreenOrientation.value = null
+        events.dispatchEvent(new CustomEvent('setFullWindow', { detail: enabled }))
+      },
+      // The screen keeps the orientation that the Rotate Screen button chose.
+      canRotate: () => isActiveTab.value && fullscreenOnRotationEnabled.value && videoElement.readyState > 0 &&
+        !(fullWindowEnabled.value && chosenFullscreenOrientation.value),
     })
   }
   player = controls.getPlayer()
@@ -15224,6 +15285,7 @@ let playerDestruction = null
  * @returns {Promise<{
  *   startNextVideoInFullscreen: boolean,
  *   startNextVideoInPortraitFullscreen: boolean,
+ *   startNextVideoInFullscreenOrientation: 'portrait' | 'landscape' | null,
  *   startNextVideoInFullwindow: boolean,
  *   startNextVideoInPip: boolean,
  *   autoPictureInPictureState: object | null,
@@ -15289,6 +15351,7 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
   let uiState = {
     startNextVideoInFullscreen: false,
     startNextVideoInPortraitFullscreen: false,
+    startNextVideoInFullscreenOrientation: null,
     startNextVideoInFullwindow: false,
     startNextVideoInPip: false,
     autoPictureInPictureState: null,
@@ -15305,6 +15368,9 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
         // Not controls.isFullScreenEnabled(), which no longer knows iOS's
         // full-window fullscreen once its cleanup above restored Shaka's methods.
         startNextVideoInPortraitFullscreen: swipePortraitFullscreen.value && (isFullscreen.value || androidRotationFullscreenShown.value),
+        startNextVideoInFullscreenOrientation: isFullscreen.value || androidRotationFullscreenShown.value
+          ? chosenFullscreenOrientation.value
+          : null,
         startNextVideoInFullwindow: fullWindowEnabled.value,
         startNextVideoInPip: isCurrentPlayerInPip,
         autoPictureInPictureState: isCurrentPlayerInPip

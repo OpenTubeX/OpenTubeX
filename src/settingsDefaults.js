@@ -597,6 +597,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     showMonoAudioToggle: false,
     showMirrorVideoToggle: false,
     showRotateVideoMenu: false,
+    showRotateScreenButton: false,
     showSkipSilenceButton: false,
     // Casting protocols that look for receivers: 'googleCast' | 'fcast' | 'dlna'
     castProtocols: [],

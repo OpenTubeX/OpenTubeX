@@ -1325,6 +1325,7 @@ Settings:
       DLNA Description: Şəbəkənizdəki smart televizorlar və media pleyerlər
       Cast To: Yayım hədəfi
       Hide Video Description: Video oynamağa davam edərkən onu qara edir
+      Rotate Screen Description: Tam ekranı portret və albom rejimləri arasında dəyişir, fırlanma kilidli olsa belə
     Auto Select Dubs: Oxumadığınız dillərdəki videoları dublyajla oynat
     Data Saver:
       Data Saver: "Verilənlərə qənaət"
@@ -2716,6 +2717,7 @@ Video:
       Note: Qeyd
     Hide Video: Videonu gizlət
     Rotate to Landscape: 'Albom rejiminə döndər'
+    Rotate Screen: Ekranı döndür
   External Media:
     Open Local Network Link: "{url} açılsın? Bu keçid bu kompüterə və ya yerli şəbəkənizə yönəlir."
     Dislikes: "Bəyənməmə | Bəyənməmə"

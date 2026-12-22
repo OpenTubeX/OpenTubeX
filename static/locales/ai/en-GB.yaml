@@ -1268,6 +1268,7 @@ Settings:
       DLNA Description: Smart TVs and media players on your network
       Cast To: "Cast to"
       Hide Video Description: Blacks out the video while it keeps playing
+      Rotate Screen Description: Switches fullscreen between portrait and landscape, even when rotation is locked
     Auto Select Dubs: "Dub videos in languages you don't read"
     Landscape Rotation Modes:
       Always: 'Always'
@@ -2561,6 +2562,7 @@ Video:
       Note: Note
     Hide Video: Hide Video
     Rotate to Landscape: 'Rotate to landscape'
+    Rotate Screen: Rotate Screen
   Station: Station
   Playlist:
     Unavailable videos are hidden: 1 unavailable video is hidden | {count} unavailable videos are hidden

@@ -255,16 +255,19 @@ const CONTROL_BAR_ICONS = {
 // Buttons that use the app's icon pack, like the player, in their off state.
 const CONTROL_BAR_FT_ICONS = {
   hideVideo: ['fas', 'video'],
+  rotateScreen: ['fas', 'screen-rotation'],
 }
 
 // The other buttons move into the compact controls' menu.
-const COMPACT_CONTROL_BAR_BUTTONS = ['timestampMarker', 'captions', 'menu', 'fullscreen', ...(IS_CAPACITOR ? ['pictureInPicture'] : [])]
+const COMPACT_CONTROL_BAR_BUTTONS = ['timestampMarker', 'captions', 'menu', 'rotateScreen', 'fullscreen', ...(IS_CAPACITOR ? ['pictureInPicture'] : [])]
 
 const controlBarButtons = computed(() => store.getters.getControlBarButtons
-  // The screenshot, Hide Video, timestamp note and marker buttons only show while their
-  // features are enabled, and the chapters button sits next to the time.
+  // The screenshot, Hide Video, timestamp note, marker, and Rotate Screen buttons only
+  // show while their features are enabled, the Rotate Screen button only in
+  // fullscreen, and the chapters button sits next to the time.
   .filter(id => (id !== 'screenshot' || enableScreenshot.value) &&
     (id !== 'hideVideo' || store.getters.getShowHideVideoToggle) &&
+    (id !== 'rotateScreen' || (store.getters.getShowRotateScreenButton && fullscreen.value)) &&
     ((id !== 'timestampNote' && id !== 'timestampMarker') || enableTimestampNotes.value) && id !== 'chapters')
   // Like the player, fullscreen hides the theatre mode and full window buttons.
   .filter(id => compact.value
@@ -359,6 +362,7 @@ const overflowItems = computed(() => {
     abRepeat: !store.getters.getDisableAbRepeat && { path: AB_REPEAT_PREVIEW_ICON.path, viewBox: AB_REPEAT_PREVIEW_ICON.viewBox, label: t('Video.Player.A-B Repeat.Set Repeat Start'), value: off },
     // The player offers it in full screen only.
     lockControls: IS_CAPACITOR && !process.env.IS_IOS && { icon: ['fas', 'lock'], label: t('Video.Player.Lock Controls.Lock Controls'), value: '' },
+    rotateScreen: IS_CAPACITOR && store.getters.getShowRotateScreenButton && { icon: ['fas', 'screen-rotation'], label: t('Video.Player.Rotate Screen'), value: '' },
     pictureInPicture: controlBarMenuItem('pictureInPicture'),
     // Like the player, the compact menu has no theatre mode, and Capacitor no full window.
     theatreMode: !compact.value && controlBarMenuItem('theatreMode'),

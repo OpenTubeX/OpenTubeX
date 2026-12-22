@@ -1401,6 +1401,7 @@ Settings:
       DLNA Description: Smart-TV-ar og mediespelarar på nettverket ditt
       Cast To: Kast til
       Hide Video Description: Gjer videoen svart medan han held fram med å spele
+      Rotate Screen Description: Byter fullskjerm mellom ståande og liggjande, også når rotasjon er låst
     Auto Select Dubs: Spel av videoar på språk du ikkje kan lese, med dubbing
     Data Saver:
       Data Saver: "Datasparing"
@@ -2966,6 +2967,7 @@ Video:
       Note: Notat
     Hide Video: Skjul video
     Rotate to Landscape: 'Roter til liggjande'
+    Rotate Screen: Roter skjermen
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Attverande tid for førehandsannonsen: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Attverande ventetid for SABR: {remindingTimeSeconds}s'

@@ -1327,6 +1327,7 @@ Settings:
       DLNA Description: Паметни телевизори и медија плејери на вашој мрежи
       Cast To: Емитуј на
       Hide Video Description: Чини видео црним док се репродукција наставља
+      Rotate Screen Description: Пребацује цео екран између усправног и положеног приказа, чак и када је ротација закључана
     Auto Select Dubs: Пуштај синхронизацију за видео-снимке на језицима које не разумете
     Data Saver:
       Data Saver: "Уштеда података"
@@ -2757,6 +2758,7 @@ Video:
       Note: Белешка
     Hide Video: Сакриј видео
     Rotate to Landscape: 'Ротирај у положени приказ'
+    Rotate Screen: Ротирај екран
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Преостало време уводног огласа: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Преостало време до поновног покушаја SABR-а: {remindingTimeSeconds}s'

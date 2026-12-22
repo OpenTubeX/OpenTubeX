@@ -713,6 +713,13 @@
           :description="t('Settings.Player Settings.Player Controls.Rotate Video Description')"
           :icon="['fas', 'rotate-right']"
         />
+        <FtSettingSwitchRow
+          v-if="IS_CAPACITOR"
+          setting="showRotateScreenButton"
+          :title="t('Video.Player.Rotate Screen')"
+          :description="t('Settings.Player Settings.Player Controls.Rotate Screen Description')"
+          :icon="['fas', 'screen-rotation']"
+        />
         <FtSettingsRow
           v-if="USING_ELECTRON || IS_CAPACITOR"
           :title="t('Settings.Player Settings.Player Controls.Cast To')"

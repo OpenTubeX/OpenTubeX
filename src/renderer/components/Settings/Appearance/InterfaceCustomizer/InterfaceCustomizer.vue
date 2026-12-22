@@ -336,7 +336,10 @@ const tabs = computed(() => {
       // Each device keeps its own control bar, so this tab offers no sync toggle.
       syncKey: null,
       // Buttons removed from the control bar move into the player menu.
-      previewModes: playingModes,
+      // The Rotate Screen button only shows in fullscreen.
+      previewModes: process.env.IS_CAPACITOR && store.getters.getShowRotateScreenButton
+        ? [...playingModes, fullscreenMode]
+        : playingModes,
     },
     {
       id: 'fullscreenActions',

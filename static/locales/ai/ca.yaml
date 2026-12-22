@@ -1577,6 +1577,7 @@ Settings:
       DLNA Description: Televisors intel·ligents i reproductors multimèdia a la xarxa
       Cast To: Transmet a
       Hide Video Description: Posa el vídeo en negre mentre continua reproduint-se
+      Rotate Screen Description: Canvia la pantalla completa entre vertical i horitzontal, fins i tot amb la rotació bloquejada
     Auto Select Dubs: Reprodueix doblats els vídeos en llengües que no llegiu
     Data Saver:
       Data Saver: "Estalvi de dades"
@@ -3206,6 +3207,7 @@ Video:
       Note: Nota
     Hide Video: Amaga el vídeo
     Rotate to Landscape: 'Gira a horitzontal'
+    Rotate Screen: Gira la pantalla
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Temps restant de l''anunci previ: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Temps d''espera de SABR restant: {remindingTimeSeconds}s'

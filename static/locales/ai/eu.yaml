@@ -1304,6 +1304,7 @@ Settings:
       DLNA Description: Zure sareko telebista adimendunak eta multimedia-erreproduzitzaileak
       Cast To: Igorri hona
       Hide Video Description: Bideoa beltz jartzen du erreproduzitzen jarraitzen duen bitartean
+      Rotate Screen Description: Pantaila osoa bertikal eta horizontal artean aldatzen du, biraketa blokeatuta egon arren
     Auto Select Dubs: Erreproduzitu bikoiztuta irakur ez ditzakezun hizkuntzetako bideoak
     Data Saver:
       Data Saver: "Datu-aurrezlea"
@@ -2696,6 +2697,7 @@ Video:
       Note: Oharra
     Hide Video: Ezkutatu bideoa
     Rotate to Landscape: 'Biratu horizontalera'
+    Rotate Screen: Biratu pantaila
   External Media:
     Open Local Network Link: "{url} ireki? Esteka honek ordenagailu honetara edo zure sare lokalera darama."
     Dislikes: "Desatsegitea | Desatsegiteak"

@@ -1315,6 +1315,7 @@ Settings:
       DLNA Description: أجهزة التلفاز الذكية ومشغلات الوسائط على شبكتك
       Cast To: البث إلى
       Hide Video Description: يجعل الفيديو أسود مع استمرار تشغيله
+      Rotate Screen Description: يبدّل ملء الشاشة بين الوضع الرأسي والأفقي، حتى عند قفل التدوير
     Auto Select Dubs: دبلجة الفيديوهات الناطقة بلغات لا تقرؤها
     Data Saver:
       Data Saver: "توفير البيانات"
@@ -2733,6 +2734,7 @@ Video:
       Note: ملاحظة
     Hide Video: إخفاء الفيديو
     Rotate to Landscape: 'التدوير إلى الوضع الأفقي'
+    Rotate Screen: تدوير الشاشة
   Station: محطة
   Playlist:
     Unavailable videos are hidden: تم إخفاء {count} من مقاطع الفيديو غير المتاحة | تم إخفاء فيديو واحد غير متاح | تم إخفاء {count} من مقاطع الفيديو غير المتاحة | تم إخفاء {count} من مقاطع الفيديو غير المتاحة | تم إخفاء {count} من مقاطع الفيديو غير المتاحة | تم إخفاء {count} من مقاطع الفيديو غير المتاحة

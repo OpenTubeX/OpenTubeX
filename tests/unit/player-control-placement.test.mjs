@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
-import { DEFAULT_CONTROL_BAR_BUTTONS, getControlBarButtonDefinitions, getRemovedControlBarButtons } from '../../src/renderer/helpers/controlBarButtons.js'
+import { CONTROL_BAR_BUTTON_DEFINITIONS, DEFAULT_CONTROL_BAR_BUTTONS, getRemovedControlBarButtons } from '../../src/renderer/helpers/controlBarButtons.js'
 import { getDefaultPlayerMenuControls, withoutControlBarButtons } from '../../src/renderer/helpers/playerMenuControls.js'
 
 const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
@@ -25,7 +25,7 @@ function controls({ props = {}, overflow = false, controlBarButtons = DEFAULT_CO
     isCapacitorMobilePlayer: () => mobile,
     store: { getters: { getControlBarButtons: controlBarButtons, getHiddenPlayerMenuControls: withoutControlBarButtons(hidden, controlBarButtons), getPlayerMenuControls: menuOrder } },
     DEFAULT_CONTROL_BAR_BUTTONS,
-    getControlBarButtonDefinitions,
+    CONTROL_BAR_BUTTON_DEFINITIONS,
     getRemovedControlBarButtons,
     getBigButtons: () => [],
     isDoubleClickForFullscreenEnabled: () => true,
@@ -41,7 +41,7 @@ function controls({ props = {}, overflow = false, controlBarButtons = DEFAULT_CO
   for (const name of [
     'displayVideoPlayButton', 'contextMenuElements', 'hasMultipleAudioTracks', 'useVrMode',
     'enableScreenshot', 'enableTimestampNotes', 'useSponsorBlock', 'audioOnlyMedia', 'audioPlayerMode', 'videoZoomPossible',
-    'showLightsOffToggle', 'showHideVideoToggle', 'showMonoAudioToggle', 'showMusicModeToggle', 'showSkipSilenceButton', 'mirrorVideoPossible', 'rotateVideoPossible',
+    'showLightsOffToggle', 'showHideVideoToggle', 'showMonoAudioToggle', 'showMusicModeToggle', 'showSkipSilenceButton', 'mirrorVideoPossible', 'rotateVideoPossible', 'showRotateScreenButton',
     'voiceOverTranslationAvailable', 'disableAbRepeat', 'seekHistoryAvailable',
   ]) state[name] = { value: false }
   state.enableScreenshot = { value: screenshot }

@@ -1326,6 +1326,7 @@ Settings:
       DLNA Description: உங்கள் நெட்வொர்க்கில் உள்ள ஸ்மார்ட் டிவிகள், மீடியா பிளேயர்கள்
       Cast To: இதற்கு ஒளிபரப்பு
       Hide Video Description: வீடியோ தொடர்ந்து இயங்கும்போது அதைக் கருப்பாக்குகிறது
+      Rotate Screen Description: சுழற்சி பூட்டப்பட்டிருந்தாலும், முழுத்திரையை நீளவாக்கு மற்றும் அகலவாக்கு இடையே மாற்றும்
     Auto Select Dubs: நீங்கள் படிக்காத மொழிகளிலுள்ள காணொளிகளை டப்பிங்கில் இயக்கு
     Data Saver:
       Data Saver: "தரவுச் சேமிப்பு"
@@ -2748,6 +2749,7 @@ Video:
       Note: குறிப்பு
     Hide Video: வீடியோவை மறை
     Rotate to Landscape: 'கிடைமட்டமாகச் சுழற்று'
+    Rotate Screen: திரையைச் சுழற்று
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'தொடக்க விளம்பரத்தில் மீதமுள்ள நேரம்: {remindingTimeSeconds}வி.'
   Station: நிலையம்

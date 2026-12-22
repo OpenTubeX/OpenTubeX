@@ -1510,6 +1510,7 @@ Settings:
       DLNA Description: Pametni televizorji in predvajalniki v vašem omrežju
       Cast To: Predvajaj v
       Hide Video Description: Počrni videoposnetek, medtem ko se še naprej predvaja
+      Rotate Screen Description: Preklaplja celozaslonski način med pokončno in ležečo usmerjenostjo, tudi ko je sukanje zaklenjeno
     Auto Select Dubs: Predvajaj sinhronizirane videoposnetke v jezikih, ki jih ne razumete
     Data Saver:
       Data Saver: "Varčevanje s podatki"
@@ -3149,6 +3150,7 @@ Video:
       Note: Opomba
     Hide Video: Skrij videoposnetek
     Rotate to Landscape: 'Zasukaj v ležeči položaj'
+    Rotate Screen: Zasukaj zaslon
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Preostali čas oglasa pred videoposnetkom: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Preostali čas zakasnitve SABR: {remindingTimeSeconds}s'
