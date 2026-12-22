@@ -126,8 +126,8 @@ function handleKeydown(event) {
   // get the key first, and it comes back here if nothing takes it. Electron's
   // menu takes the shortcuts that the page leaves alone, so they keep the key.
   if (sequence.length === 0 && isAppShortcut(event)) {
-    stopHeldScroll()
-    if (!process.env.IS_ELECTRON) unhandledAppShortcut = event
+    if (process.env.IS_ELECTRON) stopHeldScroll()
+    else unhandledAppShortcut = event
     return
   }
   handleVimKey(event)
@@ -135,6 +135,8 @@ function handleKeydown(event) {
 
 /** @type {KeyboardEvent | null} */
 let unhandledAppShortcut = null
+// The held key whose first press an app shortcut took, which keeps its repeats
+let appHeldKey = ''
 
 /**
  * @param {KeyboardEvent} event
@@ -142,7 +144,12 @@ let unhandledAppShortcut = null
 function handleUnhandledKeydown(event) {
   if (event !== unhandledAppShortcut) return
   unhandledAppShortcut = null
-  if (!event.defaultPrevented && !event.repeat) handleVimKey(event)
+  if (!event.repeat) appHeldKey = event.defaultPrevented ? event.code : ''
+  if (event.defaultPrevented || (event.repeat && appHeldKey === event.code)) {
+    stopHeldScroll()
+    return
+  }
+  handleVimKey(event)
 }
 
 /**
