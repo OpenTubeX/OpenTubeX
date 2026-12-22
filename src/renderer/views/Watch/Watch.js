@@ -1553,8 +1553,8 @@ export default defineComponent({
     },
     /** RSS episodes that the queue or the playlist play after this video, which open on the media page */
     upcomingRssPreloadUrls: function () {
-      // They wait until this video loaded, like on the media page
-      if (this.isLoading) return []
+      // They wait until this video's streams loaded, like on the media page
+      if (this.playerStreamsPending) return []
       return selectUpcomingRssEpisodes({
         currentUrl: null,
         playlistVideos: this.watchingPlaylist ? this.upcomingPlaylistVideos : null,
