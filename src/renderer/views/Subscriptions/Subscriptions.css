@@ -435,7 +435,6 @@
   }
 
   .titleControls {
-    container: subscriptions-title-controls / inline-size;
     display: flex;
     flex: 1 1 0;
     align-self: center;
@@ -674,7 +673,9 @@
 /* The platform names and icons explain the filter, so its label is only for
    screen readers, and the select fits its longest name */
 .headerControls .headerFilterSelect {
+  container: subscriptions-filter / inline-size;
   flex: 0 1 auto;
+  min-inline-size: 36px;
   inline-size: 190px;
 }
 
@@ -689,13 +690,11 @@
   padding-inline-start: 12px;
 }
 
-/* Phones fit it beside the title, showing only its icon once there is no room
-   for the name of the platform or feed */
+/* Landscape phones show only its icon once there is no room for the name of the
+   platform or feed */
 @media only screen and (width <= 680px), only screen and (orientation: landscape) and (height <= 600px) {
   .headerControls .headerFilterSelect {
-    container: subscriptions-filter / inline-size;
     flex: 1 1 36px;
-    min-inline-size: 36px;
     max-inline-size: 190px;
   }
 
@@ -704,7 +703,8 @@
   }
 }
 
-@container subscriptions-title-controls (inline-size < 162px) {
+/* Pages as narrow as a portrait phone always do, like the platform buttons of Channels and Search */
+@container route (inline-size <= 520px) {
   .headerControls .headerFilterSelect {
     max-inline-size: 36px;
   }
@@ -716,13 +716,52 @@
   }
 }
 
+/* Looks like FtIconButton's secondary theme. Outranks the outlined select's
+   focus rules, which can load later. */
 @container subscriptions-filter (inline-size < 120px) {
   .headerControls .headerFilterSelect :deep(:is(.selectValueBox, .iconSelect)) {
     display: none;
   }
 
-  .headerControls .headerFilterSelect :deep(.select-text) {
+  .headerControls .select.outlined.headerFilterSelect :deep(.selectOutline) {
+    border-style: none;
+  }
+
+  .headerControls .select.outlined.headerFilterSelect :deep(.select-text) {
+    --icon-button-rest: color-mix(in srgb, var(--accent-color) 16%, var(--card-bg-color));
+
     justify-content: center;
+    inline-size: 36px;
+    margin-inline-start: auto;
     padding-inline: 0;
+    border-radius: 50%;
+    background: var(--icon-button-rest);
+    backdrop-filter: var(--card-bg-blur, none);
+    cursor: pointer;
+    transition: background-color var(--motion-default-effects), border-radius var(--motion-fast-spatial);
+  }
+
+  .headerControls .select.outlined.headerFilterSelect :deep(.select-text:is(:hover, :focus-visible)) {
+    background-color: color-mix(in srgb, var(--primary-text-color) 8%, var(--icon-button-rest));
+  }
+
+  /* The app's focus ring, which selects replace with their outline */
+  :root:not(.hideOutlines) .headerFilterSelect :deep(.select-text:focus-visible) {
+    outline: 2px solid var(--primary-color);
+  }
+
+  .headerControls .select.outlined.headerFilterSelect :deep(.select-text:active) {
+    border-radius: var(--shape-corner-medium);
+  }
+
+  .headerControls .headerFilterSelect :deep(.optionIcon) {
+    flex-basis: 20px;
+    inline-size: 20px;
+    color: inherit;
+    font-size: 20px;
+  }
+
+  .headerControls .headerFilterSelect :deep(.optionImage) {
+    block-size: 20px;
   }
 }
