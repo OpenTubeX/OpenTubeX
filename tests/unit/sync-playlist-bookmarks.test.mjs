@@ -202,8 +202,13 @@ test('a bookmark saved in another window survives a save here before its broadca
 test('a separate profile saves and removes YouTube playlists in its own list, never in the shared one', async () => {
   const shared = [{ playlist: { id: 'PLshared' } }]
   let profile = { _id: 'kids', separate: true, playlistBookmarks: [{ playlist: { id: 'PLkids' } }] }
+  // The read after this many more reads fails
+  let readsUntilFailure = Infinity
   const { store, saved, pinEdits } = createSettingsStore(shared, shared, {
-    find: async () => [structuredClone(profile)],
+    async find() {
+      if (readsUntilFailure-- === 0) throw new Error('unreadable')
+      return [structuredClone(profile)]
+    },
     // A slow write, so edits from two windows would overlap without the lock
     async updatePlaylistBookmarks(id, playlistBookmarks) {
       await new Promise(resolve => setTimeout(resolve, 5))
@@ -226,6 +231,13 @@ test('a separate profile saves and removes YouTube playlists in its own list, ne
   await store.dispatch('savePlaylistBookmark', { playlist: { id: 'PLshared' } })
   await store.dispatch('removePlaylistBookmark', 'PLshared')
   assert.equal(pinEdits.length, 1)
+  // A removal whose other bookmarks can't be read still succeeds, and keeps the pin
+  await store.dispatch('savePlaylistBookmark', { playlist: { id: 'PLunread' } })
+  readsUntilFailure = 1
+  assert.equal(await store.dispatch('removePlaylistBookmark', 'PLunread'), true)
+  readsUntilFailure = Infinity
+  assert.equal(pinEdits.length, 1)
+  assert.deepEqual(profile.playlistBookmarks.map(bookmark => bookmark.playlist.id), ['PLfirst', 'PLsecond'])
 
   // Sync merges the profile's own list with its collection on the server.
   store.getters = { get getPlaylistBookmarks() { return profile.playlistBookmarks } }

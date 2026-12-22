@@ -1618,8 +1618,12 @@ const customActions = {
     )
     if (!removed) return false
     // Saving the playlist again should not bring back an old pin. Every profile shares the pins,
-    // so one that still saves the playlist keeps it.
-    if (await isPlaylistBookmarkSavedAnywhere(playlistId)) return true
+    // so one that still saves the playlist keeps it, as does one whose bookmarks can't be read.
+    const savedElsewhere = await isPlaylistBookmarkSavedAnywhere(playlistId).catch(error => {
+      console.error(error)
+      return true
+    })
+    if (savedElsewhere) return true
     // Checks the saved pins, which can have one from another window that this one hasn't received yet.
     await dispatch('updateUserPlaylistsPinnedIds', ids => ids.includes(playlistId) ? ids.filter(id => id !== playlistId) : ids)
     return true
