@@ -49,6 +49,7 @@ public class AndroidUiPlugin extends Plugin {
     private boolean alwaysShowScrollbars;
     private boolean pictureInPictureScrollbarsHidden;
     private boolean fullscreenScrollbarsHidden;
+    private int pageScrollbarInsetTop;
     private boolean pageScrollbarsHidden;
     private boolean restoreVerticalScrollBar;
     private boolean restoreHorizontalScrollBar;
@@ -139,12 +140,8 @@ public class AndroidUiPlugin extends Plugin {
     /** Amazon's WebView, which Fire TV and Fire tablets use. */
     @PluginMethod
     public void getAmazonWebView(PluginCall call) {
-        call.resolve(new JSObject().put("amazon", isAmazonWebView()));
-    }
-
-    private static boolean isAmazonWebView() {
         android.content.pm.PackageInfo provider = android.webkit.WebView.getCurrentWebViewPackage();
-        return provider != null && provider.packageName.startsWith("com.amazon.webview");
+        call.resolve(new JSObject().put("amazon", provider != null && provider.packageName.startsWith("com.amazon.webview")));
     }
 
     @PluginMethod
@@ -351,17 +348,26 @@ public class AndroidUiPlugin extends Plugin {
     }
 
     // Android draws the page scrollbar inside the WebView's padding, which the page ignores.
-    // Amazon's WebView (Fire TV) also lays out its video layer inside that padding, then
-    // moves it up to the video's place, so the picture lost the padding's height at the
-    // bottom of the screen. There the page scrollbar starts at the top instead.
     @PluginMethod
     public void setPageScrollbarInsetTop(PluginCall call) {
-        int inset = isAmazonWebView() ? 0 : Math.max(0, call.getInt("inset", 0));
+        int inset = Math.max(0, call.getInt("inset", 0));
         getActivity().runOnUiThread(() -> {
-            android.webkit.WebView view = getBridge().getWebView();
-            view.setPadding(view.getPaddingLeft(), inset, view.getPaddingRight(), view.getPaddingBottom());
+            pageScrollbarInsetTop = inset;
+            updatePageScrollbarInset();
             call.resolve();
         });
+    }
+
+    // Amazon's WebView (Fire TV) lays out its video layer inside that padding too, then
+    // moves it up to the video's place, so fullscreen video lost the padding's height at
+    // the bottom of the screen. The padding only places the scrollbar, so it goes away
+    // whenever the scrollbar is hidden, which covers fullscreen, full window and the TV layout.
+    private void updatePageScrollbarInset() {
+        android.webkit.WebView view = getBridge().getWebView();
+        int top = pageScrollbarsHidden ? 0 : pageScrollbarInsetTop;
+        if (view.getPaddingTop() != top) {
+            view.setPadding(view.getPaddingLeft(), top, view.getPaddingRight(), view.getPaddingBottom());
+        }
     }
 
     /** The device's language, which navigator.language stops reporting once the app has its own. */
@@ -753,6 +759,7 @@ public class AndroidUiPlugin extends Plugin {
             view.setHorizontalScrollBarEnabled(restoreHorizontalScrollBar);
             pageScrollbarsHidden = false;
         }
+        updatePageScrollbarInset();
     }
 
     void onPictureInPictureModeChanged(boolean active, Runnable notifyRenderer) {
