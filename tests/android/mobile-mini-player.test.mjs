@@ -1059,7 +1059,7 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
         await expect(player).not.toHaveClass(/scrollMiniPlayer/)
         await settle()
       }
-      await t.test('hidden navigation over an unscrollable browsing page can be restored with the player', async () => {
+      await t.test('hidden navigation returns after minimizing onto an unscrollable browsing page', async () => {
         await page.evaluate(async () => {
           const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
           store.commit('setUiScale', 100)
@@ -1084,7 +1084,8 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
           const root = document.scrollingElement
           return root.scrollHeight <= root.clientHeight
         })).toBe(true)
-        await expect(nav).toHaveClass(/scrollHidden/)
+        // The page can't scroll, so no scroll up could reveal the navigation again.
+        await expect(nav).not.toHaveClass(/scrollHidden/)
         await expect.poll(() => nav.evaluate(element => element.getAnimations().length)).toBe(0)
         await waitForClickWindow(released)
         await player.locator('.mobileMiniBarReturn').click()
