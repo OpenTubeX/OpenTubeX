@@ -63,14 +63,21 @@ export function holdWindowedLists() {
   }
 }
 
+/** @type {Element | null} */
+let revealedPage = null
+
 /**
- * Mounts the rows of a page that are on screen. Rows are otherwise kept as they
- * are while held, which leaves empty shells where the held page's scroll
- * position or content changed.
- * @param {Element} page a page that is rendered
+ * Lets the rows of a page mount as they come near the viewport while lists are
+ * held, for a page that a gesture reveals but does not move. Its rows would
+ * otherwise show as empty shells once its content or scroll position changes.
+ * @param {Element} page
+ * @returns {() => void} stop
  */
-export function mountWindowedRowsOnScreen(page) {
-  for (const list of windows) list.mountOnScreen(page)
+export function revealWindowedRows(page) {
+  revealedPage = page
+  return () => {
+    if (revealedPage === page) revealedPage = null
+  }
 }
 
 export function createListWindow({ IntersectionObserver: Intersection, ResizeObserver: Resize, requestAnimationFrame: frame, cancelAnimationFrame: cancel } = globalThis, { nested = false, viewport = globalThis } = {}) {
@@ -192,6 +199,10 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
       }
       if (holds > 0 && !item.suspended) {
         heldItems.add(item)
+        if (entry.isIntersecting && !item.isMounted() && revealedPage?.contains(entry.target)) {
+          item.near = true
+          toMount.push(item)
+        }
         continue
       }
       item.near = entry.isIntersecting
@@ -338,18 +349,6 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
         if (item.suspended) continue
         intersection.unobserve(item.element)
         intersection.observe(item.element)
-      }
-    },
-    mountOnScreen(page) {
-      // Read every row's position before mounting any.
-      const onScreen = [...items.values()].filter(item => {
-        if (item.isMounted() || !page.contains(item.element)) return false
-        const { top, bottom } = item.element.getBoundingClientRect()
-        return bottom > 0 && top < viewport.innerHeight
-      })
-      for (const item of onScreen) {
-        item.near = true
-        item.mount()
       }
     },
     // A tab shown again reports no resize for rows that kept their size.
