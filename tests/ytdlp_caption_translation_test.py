@@ -5,6 +5,7 @@ import unittest
 import unittest.mock
 import urllib.parse
 
+import yt_dlp
 from yt_dlp import YoutubeDL
 
 
@@ -206,6 +207,10 @@ class CaptionTranslationTest(unittest.TestCase):
         # Android's playback lookups list every subtitle with `--simulate`
         _, simulating = self.post_processor({'simulate': True})
         simulating.run(self.info(subtitles))
+        # Downloads while translating on the device
+        options = yt_dlp.parse_options(['--extractor-args', 'opentubex:caption_translation=off']).ydl_opts
+        _, on_device = self.post_processor({'extractor_args': options['extractor_args']})
+        on_device.run(self.info(subtitles))
         self.assertEqual(self.fetched, [])
         self.assertTrue(all('data' not in subtitle for subtitle in [*subtitles.values(), *others.values()]))
 

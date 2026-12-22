@@ -448,7 +448,7 @@ const DOT_LIKE_CHARACTERS = '.\\u2024\\u2025\\u2026\\ufe19\\ufe30\\ufe52\\uff0e'
  * so only a letter or digit among those counts.
  */
 export const DOT_FIELD_PATTERN = `^(?![\\s\\S]{0,49}[A-Za-z0-9])(?=[\\s\\S]*[${DOT_LIKE_CHARACTERS}])[\\s\\S]*\\Z`
-export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
+export function buildYtDlpDownloadArguments(payload, globalArguments = '', translationService = 'youtube') {
   if (!payload || !['video', 'audio', 'subtitles', 'custom'].includes(payload.mode)) throw new Error('invalid-download')
   const videoIds = payload.videoIds ?? []
   if (!Array.isArray(videoIds) || videoIds.some(id => !isVideoId(id))) throw new Error('invalid-video-ids')
@@ -489,6 +489,9 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
     // doing before and after the transfer. Custom arguments can still turn it back on.
     '--no-quiet',
     ...externalUrl === undefined ? ['--extractor-args', `youtube:${youTubeExtractorArguments.join(';')}`] : [],
+    // Translating on the device promises to send no text anywhere, so the caption translation
+    // post-processor leaves the subtitles to yt-dlp, which requests YouTube's translations.
+    ...includesSubtitles && translationService === 'device' ? ['--extractor-args', 'opentubex:caption_translation=off'] : [],
     ...globalCustomArgs
   ]
   if (!isRemotePlaylist) args.push('--no-playlist')
