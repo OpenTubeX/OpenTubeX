@@ -1095,12 +1095,11 @@ const currentPlatformsView = computed(() => currentTab.value === 'platforms' ||
 const currentNewFeedRssTab = computed(() => {
   if (currentTab.value !== 'new') return false
   // The same check as the New feed, which leaves out posts with YouTube's RSS feeds
-  return newFeedView.value === 'tabbed'
-    ? currentNewFeedTab.value === 'feeds'
-    // The header still refreshes every feed when the user leaves the others out of the New feed
-    : enableRssFeeds.value && getEnabledSubscriptionFeedSources(store.getters).length === 0 &&
-      followedChannels.value.length === 0
+  return newFeedView.value === 'tabbed' ? currentNewFeedTab.value === 'feeds' : combinedNewFeedHasOnlyRssFeeds.value
 })
+/** The header still refreshes every feed when the user leaves the others out of the combined New feed */
+const combinedNewFeedHasOnlyRssFeeds = computed(() => enableRssFeeds.value &&
+  getEnabledSubscriptionFeedSources(store.getters).length === 0 && followedChannels.value.length === 0)
 /** @type {Map<string, HTMLElement>} */
 const newFeedTabRefs = new Map()
 
@@ -1167,12 +1166,17 @@ watch(() => route.query.group, (groupId) => {
 /** Leaves the feeds that groups don't filter, the RSS feeds and other platforms */
 function showGroupedFeed() {
   const isGrouped = id => id !== 'feeds' && id !== 'platforms'
-  if (!isGrouped(currentTab.value)) {
-    const tab = visibleTabs.value.find(isGrouped)
-    if (tab !== undefined) changeTab(tab)
-  } else if (currentPlatformsView.value || currentNewFeedRssTab.value) {
-    const tab = visibleNewFeedTabs.value.find(({ id }) => isGrouped(id))
-    if (tab !== undefined) changeNewFeedTab(tab.id)
+  const groupedNewFeedTab = visibleNewFeedTabs.value.find(({ id }) => isGrouped(id))
+  const showsGroups = tab => tab !== 'new'
+    ? isGrouped(tab)
+    : (newFeedView.value === 'tabbed' ? groupedNewFeedTab !== undefined : !combinedNewFeedHasOnlyRssFeeds.value)
+  // The selected tab can still be opening
+  const tab = showsGroups(selectedTab.value) ? selectedTab.value : visibleTabs.value.find(showsGroups)
+  if (tab == null) return
+  if (tab !== selectedTab.value) changeTab(tab)
+  // The New feed can still show its RSS or platforms tab
+  if (tab === 'new' && newFeedView.value === 'tabbed' && !isGrouped(currentNewFeedTab.value)) {
+    changeNewFeedTab(groupedNewFeedTab.id)
   }
 }
 
