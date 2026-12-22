@@ -1526,6 +1526,9 @@ export default defineComponent({
     nextQueuedVideo: function () {
       return this.$store.getters.getNextQueuedVideo
     },
+    preloadsPausedByNetwork: function () {
+      return arePreloadsPausedByNetwork(this.$store.getters)
+    },
     upcomingYtDlpPreloadVideoIds: function () {
       if (
         !supportsYtDlp ||
@@ -1550,6 +1553,8 @@ export default defineComponent({
     },
     /** RSS episodes that the queue or the playlist play after this video, which open on the media page */
     upcomingRssPreloadUrls: function () {
+      // They wait until this video loaded, like on the media page
+      if (this.isLoading) return []
       return selectUpcomingRssEpisodes({
         currentUrl: null,
         playlistVideos: this.watchingPlaylist ? this.upcomingPlaylistVideos : null,
@@ -2058,6 +2063,10 @@ export default defineComponent({
       // This runs before the render that changes the layout, so the animator
       // measures the areas where they were drawn.
       if (!this.isLoading) this.layoutAnimator.animate(this.$refs.videoLayout)
+    },
+    preloadsPausedByNetwork(paused) {
+      // The pause may have discarded the next video's prefetch, so it prefetches again
+      if (!paused) this.nextVideoStreamsPreloaded = false
     },
     isLoading(loading) {
       this.deferSecondaryContent(loading)

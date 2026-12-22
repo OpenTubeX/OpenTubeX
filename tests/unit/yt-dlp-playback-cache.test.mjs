@@ -328,7 +328,7 @@ test('persistent cache entries of external media are stored under the hash of th
   assert.deepEqual(await restarted.handleYtDlpPlaybackCacheGet(event, id, 'key'), { expiryTime, source: info })
 })
 
-test('an IP block recovery refuses the sources of extractions that started before it', async t => {
+test('an IP block recovery, or removing a source, refuses the sources of extractions that started before it', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'opentubex-ytdlp-cache-'))
   t.after(() => rm(directory, { recursive: true, force: true }))
   const event = { senderFrame: { url: 'app://bundle/index.html' } }
@@ -345,6 +345,12 @@ test('an IP block recovery refuses the sources of extractions that started befor
   await clearing
   assert.equal(await cache.handleYtDlpPlaybackCacheGet(event, 'aaaaaaaaaaa', 'key'), null)
   assert.equal(await cache.handleYtDlpPlaybackCacheGet(event, 'bbbbbbbbbbb', 'key'), null)
+  assert.equal(await cache.handleYtDlpPlaybackCacheSet(event, 'bbbbbbbbbbb', 'key', expiryTime, playbackSource, Date.now()), true)
+
+  // Nor may another window's extraction that started before a source was removed, such as after it failed to play, restore it
+  const beforeRemoval = Date.now() - 1
+  assert.equal(await cache.handleYtDlpPlaybackCacheDelete(event, 'bbbbbbbbbbb'), true)
+  assert.equal(await cache.handleYtDlpPlaybackCacheSet(event, 'bbbbbbbbbbb', 'key', expiryTime, playbackSource, beforeRemoval), false)
   assert.equal(await cache.handleYtDlpPlaybackCacheSet(event, 'bbbbbbbbbbb', 'key', expiryTime, playbackSource, Date.now()), true)
 })
 

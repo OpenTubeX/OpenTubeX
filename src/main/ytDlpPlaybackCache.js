@@ -64,6 +64,10 @@ let pendingIndexWrite = null
 let cacheEnabled = true
 // Sources of extractions that started before this time are refused
 let earliestExtractionStart = -Infinity
+// Like earliestExtractionStart, by entry: when an entry was deleted, such as after
+// its source failed to play, so another window's earlier extraction doesn't restore it
+/** @type {Map<string, number>} */
+const entryDeletionTimes = new Map()
 let maxEntryLength = DEFAULT_YT_DLP_PLAYBACK_CACHE_MAX_ENTRY_SIZE_MB * BYTES_PER_MEGABYTE
 
 function cacheDirectory() {
@@ -404,7 +408,8 @@ export async function handleYtDlpPlaybackCacheSet(event, videoId, cacheKey, expi
   if (Date.now() >= entry.expiryTime - EXPIRY_MARGIN_MS) return false
 
   await loadEntries()
-  if (!cacheEnabled || !isValidEntry(entry, size) || extractionStartedAt < earliestExtractionStart) return false
+  if (!cacheEnabled || !isValidEntry(entry, size) || extractionStartedAt < earliestExtractionStart ||
+    extractionStartedAt < (entryDeletionTimes.get(videoId) ?? -Infinity)) return false
   records.delete(videoId)
   // Expired entries are otherwise only dropped when read, so they would stay
   // on disk until newer entries push them out.
@@ -501,6 +506,7 @@ export async function handleYtDlpPlaybackCacheUsableUntil(event, videoIds, cache
 export async function handleYtDlpPlaybackCacheDelete(event, videoId) {
   if (!isValidEntryId(videoId)) return false
 
+  entryDeletionTimes.set(videoId, Date.now())
   await loadEntries()
   const record = records.get(videoId)
   if (record !== undefined) await deleteRecord(record)
