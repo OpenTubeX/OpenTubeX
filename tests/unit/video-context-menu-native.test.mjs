@@ -7,16 +7,22 @@ import { getYoutubeVideoShareUrl } from '../../src/renderer/helpers/share.js'
 const source = await readFile(new URL('../../src/renderer/components/FtListVideo/FtListVideo.vue', import.meta.url), 'utf8')
 const start = source.indexOf('function openVideoContextMenu(event) {')
 const handler = source.slice(start, source.indexOf('\nfunction handleTileKeydown', start))
+const browserMenuHelper = (await readFile(new URL('../../src/renderer/helpers/browserContextMenu.js', import.meta.url), 'utf8'))
+  .replace(/^export /gm, '')
 
-function openMenu ({ electron = false, capacitor = false, media = false, selected = false, unrelatedSelection = false, touch = false } = {}) {
+/**
+ * @param {{ media?: false | 'img' | 'video', secure?: boolean, shift?: boolean } & Record<string, boolean>} [options]
+ */
+function openMenu ({ electron = false, capacitor = false, media = false, secure = true, shift = false, selected = false, unrelatedSelection = false, touch = false } = {}) {
   const dispatched = []
   const listeners = []
   const mobileMenus = []
   const haptics = []
-  const target = {
-    closest: selector => selector === 'img, video' && media ? target : null,
+  class Element {}
+  const target = Object.assign(new Element(), {
+    closest: selector => selector === media ? target : null,
     getBoundingClientRect: () => ({ left: 10, bottom: 30 })
-  }
+  })
   const selection = {
     isCollapsed: !selected && !unrelatedSelection,
     containsNode: node => selected && node === target
@@ -24,6 +30,7 @@ function openMenu ({ electron = false, capacitor = false, media = false, selecte
   const event = {
     target,
     type: touch ? 'pointerdown' : 'contextmenu',
+    shiftKey: shift,
     pointerType: touch ? 'touch' : 'mouse',
     clientX: 20,
     clientY: 40,
@@ -34,7 +41,9 @@ function openMenu ({ electron = false, capacitor = false, media = false, selecte
   }
   const context = {
     process: { env: { IS_ELECTRON: electron, IS_CAPACITOR: capacitor } },
+    Element,
     window: {
+      isSecureContext: secure,
       getSelection: () => selection,
       dispatchEvent: event => dispatched.push(event)
     },
@@ -55,24 +64,34 @@ function openMenu ({ electron = false, capacitor = false, media = false, selecte
     sheetVideoContextMenuItems: { value: [{ label: 'Play Next', icon: ['fas', 'forward-step'], quickAction: true }] },
     event
   }
-  vm.runInNewContext(handler + '\nopenVideoContextMenu(event)', context)
+  vm.runInNewContext(`${browserMenuHelper}\n${handler}\nopenVideoContextMenu(event)`, context)
   return { event, dispatched, listeners, mobileMenus, haptics }
 }
 
-test('web preserves native media actions on right click', () => {
-  const { event, dispatched, listeners } = openMenu({ media: true })
-  assert.equal(event.defaultPrevented, false)
-  assert.equal(event.propagationStopped, false)
-  assert.equal(dispatched.length, 0)
-  assert.equal(listeners.length, 0, 'native interactions must not suppress the release click')
+test('web keeps the browser menu for videos, Shift, and thumbnails or selections it cannot copy', () => {
+  for (const options of [
+    { media: 'video' },
+    { shift: true },
+    { media: 'img', secure: false },
+    { selected: true, secure: false },
+    { media: 'img', capacitor: true }
+  ]) {
+    const { event, dispatched, listeners } = openMenu(options)
+    assert.equal(event.defaultPrevented, false, JSON.stringify(options))
+    assert.equal(event.propagationStopped, false)
+    assert.equal(dispatched.length, 0)
+    assert.equal(listeners.length, 0, 'native interactions must not suppress the release click')
+  }
 })
 
-test('Electron continues merging media and selected-text actions into the video menu', () => {
-  for (const target of ['media', 'selected']) {
-    const { event, dispatched } = openMenu({ electron: true, [target]: true })
-    assert.equal(event.defaultPrevented, true)
-    assert.equal(dispatched[0].type, 'opentubex:context-menu')
-    assert.equal(dispatched[0].detail.contextEvent, event)
+test('Electron and secure web pages merge thumbnail and selected-text actions into the video menu', () => {
+  for (const electron of [true, false]) {
+    for (const options of [{ media: 'img' }, { selected: true }]) {
+      const { event, dispatched } = openMenu({ electron, ...options })
+      assert.equal(event.defaultPrevented, true)
+      assert.equal(dispatched[0].type, 'opentubex:context-menu')
+      assert.equal(dispatched[0].detail.contextEvent, event)
+    }
   }
 })
 
@@ -85,7 +104,7 @@ test('ordinary card targets retain the video menu, including with a selection el
 })
 
 test('touch hold uses the shared bottom menu for media on Capacitor', () => {
-  const { event, dispatched, mobileMenus, haptics } = openMenu({ capacitor: true, media: true, touch: true })
+  const { event, dispatched, mobileMenus, haptics } = openMenu({ capacitor: true, media: 'img', touch: true })
   assert.equal(event.defaultPrevented, true)
   assert.equal(event.propagationStopped, true)
   assert.equal(dispatched.length, 0)

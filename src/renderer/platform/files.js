@@ -207,7 +207,16 @@ function pickInBrowser(options) {
 const browser = {
   pickFiles: pickInBrowser,
   pickFile: pickOneWith(pickInBrowser),
-  saveFile: options => 'showSaveFilePicker' in window ? saveWithFileSystemAccess(options) : saveWithDownloadLink(options),
+  async saveFile(options) {
+    if (!('showSaveFilePicker' in window)) return saveWithDownloadLink(options)
+    try {
+      return await saveWithFileSystemAccess(options)
+    } catch (error) {
+      // The picker needs a recent click, which slow work before saving, such as a download, can outlast
+      if (error.name !== 'SecurityError') throw error
+      return saveWithDownloadLink(options)
+    }
+  },
 }
 
 export const files = process.env.IS_ELECTRON ? electron : process.env.IS_CAPACITOR ? capacitor : browser
