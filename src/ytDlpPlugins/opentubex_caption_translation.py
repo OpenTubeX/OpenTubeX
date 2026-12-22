@@ -307,6 +307,7 @@ class OpenTubeXCaptionTranslationPP(PostProcessor):
                     self.to_screen(f'Downloading the {"uploaded" if uploaded else "automatic"} track '
                                    f'to translate the {language} subtitles')
                     try:
+                        self._raise_if_stopped()
                         originals[source] = self._fetch(source, subtitle, info)
                     except Exception as error:
                         originals[source] = error
@@ -348,6 +349,7 @@ class OpenTubeXCaptionTranslationPP(PostProcessor):
             sanitized = '\n'.join(sanitize_translation_source(line) for line in text.split('\n'))
             if sanitized == text:
                 raise
+            self._raise_if_stopped()
             translated = self._request_translation(sanitized, target_language, video_id)
         # Keeping the original text, as playback does, would save a track partly in another language
         if not translated.strip():

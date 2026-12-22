@@ -152,6 +152,17 @@ class CaptionTranslationTest(unittest.TestCase):
         self.assertEqual(self.translated, [])
         self.assertIsNone(subtitles['de'].get('data'))
 
+        # Stopped while YouTube's translation is requested with cookies
+        def fetch(_url):
+            if len(self.fetched) == 1:
+                raise OSError('HTTP Error 429: Too Many Requests')
+            return ORIGINAL_SRT
+        _, pp = self.post_processor({'cookiefile': str(self.folder / 'cookies.txt')}, fetch=fetch)
+        pp._stopped = lambda: len(self.fetched) > 0
+        with self.assertRaisesRegex(Exception, 'Download interrupted'):
+            pp.run(self.info({'de': {'ext': 'srt', 'url': URL}}))
+        self.assertEqual(len(self.fetched), 1)
+
     def test_retries_without_the_symbols_the_service_rejects(self):
         def translate(text, language):
             if '♪' in text:
