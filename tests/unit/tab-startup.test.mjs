@@ -1209,11 +1209,11 @@ test('turning tabs off keeps the selected tab, opens pages in it, and brings the
   assert.equal(manager.duplicateTab('tab-1'), null)
   assert.equal(manager.tabs.size, 1)
 
-  // A hidden tab forgets its history once it is no longer remembered
+  // A hidden tab stops saving its history once it is no longer remembered
   manager._hiddenTabs.tabs.get('tab-0').navigationHistory = [{ route: { path: '/history', query: {} }, title: 'History' }]
   manager._hiddenTabs.tabs.get('tab-0').persistNavigationHistory = true
   assert.ok(manager.getSessionData().tabs[0].history)
-  TabManager.forgetHiddenNavigationHistories()
+  TabManager.stopSavingHiddenNavigationHistories()
   assert.equal(manager.getSessionData().tabs[0].history, undefined)
 
   TabManager.setTabsSetting('enableMobileTabs', true)

@@ -171,15 +171,14 @@ export class TabManager {
     }
   }
 
-  /** Hidden tabs forget their navigation history once it is no longer remembered. */
-  static forgetHiddenNavigationHistories() {
+  /**
+   * Hidden tabs stop saving their navigation history once it is no longer
+   * remembered. They keep it for Back and Forward, as the shown tabs do.
+   */
+  static stopSavingHiddenNavigationHistories() {
     for (const manager of tabManagers.values()) {
       if (!manager._hiddenTabs) continue
-      for (const tab of manager._hiddenTabs.tabs.values()) {
-        tab.navigationHistory = null
-        tab.navigationHistoryIndex = 0
-        tab.persistNavigationHistory = false
-      }
+      for (const tab of manager._hiddenTabs.tabs.values()) tab.persistNavigationHistory = false
       manager._scheduleSessionSave()
     }
   }
@@ -3233,6 +3232,7 @@ export class TabManager {
 
     const preserveUpdatedAt = Number.isFinite(sessionData.updatedAt)
     const persistenceWasDisabled = this._sessionPersistenceDisabled
+    let stoppedSavingHistories = false
     if (preserveUpdatedAt) this._sessionPersistenceDisabled = true
 
     try {
@@ -3336,19 +3336,20 @@ export class TabManager {
       })
       // Without tabs, the window shows only the tab it showed, as on mobile.
       // Checked again, as tabs may have turned off while the avatars loaded.
-      if (!areTabsEnabled()) {
-        this.hideOtherTabs()
-        // The renderer clears the histories of the tabs it shows, and remembering
-        // them may have turned off while the avatars loaded
-        if (restoreNavigationHistory && !await getStoredRememberTabNavigationHistory()) {
-          TabManager.forgetHiddenNavigationHistories()
-        }
+      if (!areTabsEnabled()) this.hideOtherTabs()
+      // Remembering the histories may have turned off while the avatars loaded,
+      // and unloaded tabs report none to save until they navigate
+      if (restoreNavigationHistory && !await getStoredRememberTabNavigationHistory()) {
+        for (const tab of this._tabsWithHidden()) tab.persistNavigationHistory = false
+        stoppedSavingHistories = true
       }
 
       return this.tabs.size > 0
     } finally {
       if (preserveUpdatedAt) this._updateSessionTimestamp(true)
       this._sessionPersistenceDisabled = persistenceWasDisabled
+      // Saves were held while restoring
+      if (stoppedSavingHistories) this._scheduleSessionSave()
     }
   }
 

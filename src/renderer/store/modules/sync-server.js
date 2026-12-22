@@ -2209,7 +2209,8 @@ const actions = {
     const identity = JSON.stringify([settings.syncServerUrl, settings.syncServerToken,
       settings.syncServerPrivacyKey, settings.syncServerDeviceId])
     if (eventsRefresh?.identity === identity) {
-      const refreshed = await eventsRefresh.promise
+      // A fresh refresh also runs after one that failed
+      const refreshed = fresh ? await eventsRefresh.promise.catch(() => false) : await eventsRefresh.promise
       if (fresh || (!background && refreshed === false)) {
         return actions.refreshSyncServerEvents({ commit, dispatch, rootGetters, rootState, state })
       }
