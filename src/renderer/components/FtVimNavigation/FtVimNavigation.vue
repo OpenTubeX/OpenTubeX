@@ -117,12 +117,38 @@ function handleKeydown(event) {
   }
   // Shift and the other modifiers alone are part of the next key.
   if (MODIFIER_KEYS.has(event.key)) return
-  if (props.paused || event.isComposing || !takesKeysFrom(event.target) || isAppShortcut(event)) {
+  if (props.paused || event.isComposing || !takesKeysFrom(event.target)) {
     resetSequence()
     stopHeldScroll()
     return
   }
+  // App shortcuts set while this navigation was off may use its keys. They
+  // get the key first, and it comes back here if nothing takes it. Electron's
+  // menu takes the shortcuts that the page leaves alone, so they keep the key.
+  if (sequence.length === 0 && isAppShortcut(event)) {
+    stopHeldScroll()
+    if (!process.env.IS_ELECTRON) unhandledAppShortcut = event
+    return
+  }
+  handleVimKey(event)
+}
 
+/** @type {KeyboardEvent | null} */
+let unhandledAppShortcut = null
+
+/**
+ * @param {KeyboardEvent} event
+ */
+function handleUnhandledKeydown(event) {
+  if (event !== unhandledAppShortcut) return
+  unhandledAppShortcut = null
+  if (!event.defaultPrevented && !event.repeat) handleVimKey(event)
+}
+
+/**
+ * @param {KeyboardEvent} event
+ */
+function handleVimKey(event) {
   const events = [...sequence, event]
   /** @type {boolean | undefined} */
   let onPage
@@ -158,8 +184,6 @@ function handleKeydown(event) {
 }
 
 /**
- * App shortcuts set while this navigation was off may use its keys, and keep
- * them.
  * @param {KeyboardEvent} event
  */
 function isAppShortcut(event) {
@@ -355,12 +379,17 @@ watch(() => props.paused, (paused) => {
 })
 
 window.addEventListener('keydown', handleKeydown, { capture: true })
+window.addEventListener('keydown', handleUnhandledKeydown)
 window.addEventListener('keyup', stopHeldScroll, { capture: true, passive: true })
+// A click can move the focus to a control that takes the keys, or open a dialog.
+window.addEventListener('focusin', stopHeldScroll, { capture: true, passive: true })
 window.addEventListener('blur', stopHeldScroll)
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleKeydown, { capture: true })
+  window.removeEventListener('keydown', handleUnhandledKeydown)
   window.removeEventListener('keyup', stopHeldScroll, { capture: true })
+  window.removeEventListener('focusin', stopHeldScroll, { capture: true })
   window.removeEventListener('blur', stopHeldScroll)
   resetSequence()
   stopHeldScroll()
