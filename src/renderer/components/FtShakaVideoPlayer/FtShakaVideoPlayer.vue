@@ -10323,7 +10323,12 @@ async function loadLocalCaption(captionPlayer) {
       return false
     }
 
-    const text = normalizeLocalCaptionText(file.name, await file.text())
+    let text = normalizeLocalCaptionText(file.name, await file.text())
+    // Track elements read only WebVTT that the browser parses, while Shaka's parser also reads
+    // YouTube's srv3 captions and fixes YouTube's WebVTT, see `CaptionTextParser`
+    if (captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS && file.name.toLowerCase().endsWith('.vtt')) {
+      text = toNativeWebVtt(text)
+    }
     const caption = createLocalCaption(file.name, text, captionPlayer.getTextTracks().map(track => track.label))
     // Check the file now, Shaka would only parse it once the track is shown
     const cues = caption && shaka.text.TextEngine.findParser(caption.mimeType)().parseMedia(
