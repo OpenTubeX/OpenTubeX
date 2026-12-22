@@ -2,7 +2,7 @@ import { test, expect, setPlayerFullscreen } from '../../helpers/app.mjs'
 import { routeDemoMedia } from '../../helpers/media.mjs'
 import { mockCapacitorPhoneLayout } from '../../helpers/mobile.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
 test.use({
   seed: {
@@ -18,6 +18,21 @@ test.use({
 const COLUMNS = 10
 const TILE_WIDTH = 160
 const TILE_HEIGHT = 90
+
+/**
+ * Splits the video into two chapters.
+ * @param {import('@playwright/test').Page} page
+ * @param {number} boundary
+ */
+async function setChapters(page, boundary) {
+  const watch = await watchViewHandle(page)
+  await watch.evaluate((vm, boundary) => {
+    vm.videoChapters = [
+      { title: 'First chapter', startSeconds: 0, endSeconds: boundary, source: 'description' },
+      { title: 'Second chapter', startSeconds: boundary, endSeconds: null, source: 'description' },
+    ]
+  }, boundary)
+}
 
 /** A storyboard with one distinctly coloured, numbered tile per second. */
 function storyboardSprite(frames) {
@@ -534,6 +549,7 @@ test('fullscreen swipe-to-seek shows the seek bar preview over paused controls',
   const { video } = await openVideoWithStoryboard(page)
   await video.evaluate(element => { element.currentTime = 15 })
   await expect.poll(() => video.evaluate(element => !element.seeking && element.currentTime === 15)).toBe(true)
+  await setChapters(page, 20)
   await mockCapacitorPhoneLayout(page)
   await setPlayerFullscreen(page, true)
   const player = page.locator('.ftVideoPlayer')
@@ -552,6 +568,7 @@ test('fullscreen swipe-to-seek shows the seek bar preview over paused controls',
   }
   await expect(player.locator('.ft-seek-filmstrip')).toBeVisible()
   await expect(player.locator('.shaka-player-ui-thumbnail-time')).toHaveText('0:21')
+  await expect(player.locator('.ft-chapter-preview')).toHaveText('Second chapter')
   // Seeking must not let Shaka fade out the paused controls, which hold the preview.
   await page.waitForTimeout(500)
   await expect(controls).toHaveAttribute('shown')
@@ -570,7 +587,9 @@ test('finger drags on the seek bar show the filmstrip, taps do not', async ({ ap
   const { video, duration } = await openVideoWithStoryboard(page)
   await video.evaluate(element => { element.currentTime = 15 })
   await expect.poll(() => video.evaluate(element => !element.seeking && element.currentTime === 15)).toBe(true)
+  await setChapters(page, duration * 0.6)
   const player = page.locator('.ftVideoPlayer')
+  const chapter = player.locator('.ft-chapter-preview')
   const bar = player.locator('.shaka-seek-bar')
   const filmstrip = player.locator('.ft-seek-filmstrip')
   await player.hover()
@@ -591,8 +610,16 @@ test('finger drags on the seek bar show the filmstrip, taps do not', async ({ ap
     await expect(filmstrip).toBeVisible()
     // The central play button would cover the strip on small players.
     await expect(bigButtons).toBeHidden()
+    // Fingers never hover, so the chapter title follows the dragged time.
+    await expect(chapter).toHaveText('First chapter')
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pointAt(0.65)] })
+    await expect(chapter).toHaveText('Second chapter')
+    await expect(chapter).toBeVisible()
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pointAt(startFraction - 0.2)] })
+    await expect(chapter).toHaveText('First chapter')
     await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     await expect(filmstrip).toBeHidden()
+    await expect(chapter).toBeHidden()
     await expect(bigButtons).toBeVisible()
     await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(duration * (startFraction - 0.2), 0)
   }
@@ -611,4 +638,5 @@ test('finger drags on the seek bar show the filmstrip, taps do not', async ({ ap
   expect(await player.evaluate(element => element.filmstripShown)).toBe(false)
   // Shaka shows the time at the finger and hides it again after the tap.
   await expect(player.locator('.shaka-player-ui-thumbnail-container')).toHaveCSS('visibility', 'hidden')
+  await expect(chapter).toBeHidden()
 })

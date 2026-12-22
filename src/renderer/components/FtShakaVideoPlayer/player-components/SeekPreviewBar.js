@@ -200,7 +200,7 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
       // The strip's scale is only known once it has rendered.
       this.filmstrip.show(this.getValue(), this.precise?.markerX).then(() => this.updateHint())
     }
-    this.controls.dispatchEvent(new shaka.util.FakeEvent('seekbarvaluechange', { time: this.getValue(), chapterX: this.precise?.markerX }))
+    this.dispatchValueChange()
     if (this.precise) {
       // Keep the time, now with any labels the event added, above the fixed marker.
       // Like Shaka, center and clamp it with a transform, whose percentages are
@@ -249,7 +249,7 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
     // Dragging back below the strip returns to Shaka's value from the pointer's x position.
     // Starting higher up than that leaves room to move without toggling back and forth.
     if (this.precise && this.pointer.y >= strip.bottom) {
-      this.exitPreciseSeek()
+      this.precise = null
       this.updateHint()
       return
     }
@@ -339,7 +339,19 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
       this.filmstripShown = true
       this.filmstrip.show(time)
     }
-    this.controls.dispatchEvent(new shaka.util.FakeEvent('seekbarvaluechange', { time }))
+    this.dispatchValueChange()
+  }
+
+  /**
+   * Passes the position along so that the listener doesn't measure the bar on every move.
+   * @private
+   */
+  dispatchValueChange() {
+    const time = this.getValue()
+    const { left, width } = this.getBarRect()
+    // Precise seeking keeps its time off the thumb's spot on the seek bar.
+    const x = this.precise?.markerX ?? this.getThumbClientX(time) - left
+    this.controls.dispatchEvent(new shaka.util.FakeEvent('seekbarvaluechange', { time, x, barWidth: width }))
   }
 
   /**
@@ -355,17 +367,8 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
   }
 
   /** @private */
-  exitPreciseSeek() {
-    if (!this.precise) return
-    this.precise = null
-    // The chapter title followed the precise time; the pointer may be far from the bar.
-    const chapter = this.container.querySelector('.ft-chapter-preview')
-    if (chapter) chapter.style.display = 'none'
-  }
-
-  /** @private */
   hideSeekPreview() {
-    this.exitPreciseSeek()
+    this.precise = null
     this.pointer = null
     this.clearLayoutCache()
     if (!this.filmstripShown) return

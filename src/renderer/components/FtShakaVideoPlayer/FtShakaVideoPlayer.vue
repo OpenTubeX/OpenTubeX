@@ -2230,7 +2230,6 @@ import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistD
 import WatchVideoChapters from '../WatchVideoChapters/WatchVideoChapters.vue'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 import { useRootClass } from '../../helpers/rootClasses'
-import { getViewportWidth } from '../../helpers/viewport'
 import { holdPageGesture } from '../../helpers/pageGestures'
 import { encodeJxl } from '../../helpers/jxl-encoder'
 
@@ -2729,6 +2728,7 @@ const USE_OVERFLOW_MENU_WIDTH_THRESHOLD = 634
 // Match the line-height and vertical padding of .ft-chapter-preview
 const CHAPTER_PREVIEW_LINE_HEIGHT = 17
 const CHAPTER_PREVIEW_PADDING_BLOCK = 12
+const CHAPTER_PREVIEW_GAP = 8
 const TEMPORARY_PLAYBACK_RATE_KEYBOARD_SOURCE = 'keyboard'
 const TEMPORARY_PLAYBACK_RATE_POINTER_SOURCE = 'pointer'
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
@@ -6787,25 +6787,42 @@ function handleVrSurfaceClick(event) {
   }
 }
 
+/** @type {ResizeObserver | null} */
+let chapterPreviewObserver = null
+
 /**
- * @param {HTMLElement} seekBarContainer
+ * The title sits inside Shaka's time preview, which moves, shows, and hides it.
+ * @param {HTMLElement} timePreview
  */
-function getChapterPreview(seekBarContainer) {
-  if (!container.value) return null
+function getChapterPreview(timePreview) {
+  let chapterPreview = timePreview.querySelector('.ft-chapter-preview')
+  if (chapterPreview) return chapterPreview
 
-  let chapterPreview = container.value.querySelector('.ft-chapter-preview')
-
-  if (!chapterPreview) {
-    chapterPreview = document.createElement('div')
-    chapterPreview.className = 'ft-chapter-preview'
-    chapterPreview.dir = 'auto'
-  }
-
-  if (chapterPreview.parentElement !== seekBarContainer) {
-    seekBarContainer.appendChild(chapterPreview)
-  }
-
+  chapterPreview = document.createElement('div')
+  chapterPreview.className = 'ft-chapter-preview'
+  chapterPreview.dir = 'auto'
+  timePreview.appendChild(chapterPreview)
+  // The filmstrip, the thumbnail, and the player's size decide how much room is above the time.
+  chapterPreviewObserver?.disconnect()
+  chapterPreviewObserver = new ResizeObserver(() => fitChapterPreview(timePreview, chapterPreview))
+  chapterPreviewObserver.observe(timePreview)
+  chapterPreviewObserver.observe(container.value)
   return chapterPreview
+}
+
+/**
+ * The player clips its overflow, so short players get fewer than three lines,
+ * and the title overlaps the thumbnail when not even one line fits above it.
+ * @param {HTMLElement} timePreview
+ * @param {HTMLElement} chapterPreview
+ */
+function fitChapterPreview(timePreview, chapterPreview) {
+  if (!container.value) return
+  const spaceAbove = timePreview.getBoundingClientRect().top - container.value.getBoundingClientRect().top - CHAPTER_PREVIEW_GAP - 4
+  const oneLineHeight = CHAPTER_PREVIEW_PADDING_BLOCK + CHAPTER_PREVIEW_LINE_HEIGHT
+  const lines = Math.max(1, Math.min(3, Math.floor((spaceAbove - CHAPTER_PREVIEW_PADDING_BLOCK) / CHAPTER_PREVIEW_LINE_HEIGHT)))
+  chapterPreview.style.setProperty('--ft-chapter-preview-gap', `${CHAPTER_PREVIEW_GAP - Math.max(0, oneLineHeight - spaceAbove)}px`)
+  chapterPreview.style.setProperty('--ft-chapter-preview-lines', `${lines}`)
 }
 
 /**
@@ -6815,127 +6832,46 @@ function handleSeekBarMouseMove(event) {
   // The listener is bound to the seek bar container itself, so there is no
   // need to look it up again on every one of these very frequent events.
   const seekBarContainer = event.currentTarget
-  if (!seekBarContainer || !player) return
+  // A drag shows the title for the seek bar's value instead.
+  if (!seekBarContainer || !player || seekBarMouseDown) return
 
   const rect = seekBarContainer.getBoundingClientRect()
+  if (rect.width === 0) return
   const { start, end } = player.seekRange()
   const offsetX = event.clientX - rect.left
-  showChapterPreview(seekBarContainer, start + (end - start) * Math.max(0, Math.min(1, offsetX / rect.width)), offsetX, rect)
+  showChapterPreview(seekBarContainer, start + (end - start) * Math.max(0, Math.min(1, offsetX / rect.width)), offsetX, rect.width)
 }
 
 /**
+ * Runs on every move of a drag, so it must not read the layout.
  * @param {HTMLElement} seekBarContainer
- * @param {number} hoverTime
- * @param {number} offsetX the preview's center within the seek bar container
- * @param {DOMRect} [seekBarRect]
+ * @param {number} time
+ * @param {number} x the preview's center within the seek bar
+ * @param {number} barWidth
  */
-function showChapterPreview(seekBarContainer, hoverTime, offsetX, seekBarRect = null) {
-  if (!container.value || !player) return
-
-  if (props.chapters.length === 0) {
-    const chapterPreview = container.value.querySelector('.ft-chapter-preview')
-    if (chapterPreview) {
-      chapterPreview.style.display = 'none'
-    }
-
-    return
-  }
-
-  const chapterPreview = getChapterPreview(seekBarContainer)
-  if (!chapterPreview) return
-
-  const rect = seekBarRect ?? seekBarContainer.getBoundingClientRect()
-  if (rect.width === 0) {
-    chapterPreview.style.display = 'none'
-    return
-  }
+function showChapterPreview(seekBarContainer, time, x, barWidth) {
+  const timePreview = seekBarContainer.querySelector('.shaka-player-ui-thumbnail-container')
+  if (!timePreview || !container.value) return
 
   const chapter = props.chapters.find((candidate, index) => {
-    return hoverTime >= candidate.startSeconds &&
+    return time >= candidate.startSeconds &&
       (candidate.endSeconds === null
-        ? (index === props.chapters.length - 1 || hoverTime < props.chapters[index + 1].startSeconds)
-        : hoverTime < candidate.endSeconds ||
-          (index === props.chapters.length - 1 && hoverTime === candidate.endSeconds))
+        ? (index === props.chapters.length - 1 || time < props.chapters[index + 1].startSeconds)
+        : time < candidate.endSeconds ||
+          (index === props.chapters.length - 1 && time === candidate.endSeconds))
   })
 
   if (!chapter) {
-    chapterPreview.style.display = 'none'
+    const chapterPreview = timePreview.querySelector('.ft-chapter-preview')
+    if (chapterPreview) chapterPreview.style.display = 'none'
     return
   }
 
-  // Batch geometry reads before mutating chapterPreview styles to avoid
-  // repeated forced synchronous layouts on every mousemove.
-  const playerRect = container.value.getBoundingClientRect()
-  const thumbContainer = seekBarContainer.querySelector('.shaka-player-ui-thumbnail-container')
-  let bottomPx
-  if (thumbContainer && window.getComputedStyle(thumbContainer).visibility === 'visible') {
-    const thumbRect = thumbContainer.getBoundingClientRect()
-    if (thumbRect.width > 0 && thumbRect.height > 0) {
-      bottomPx = rect.bottom - thumbRect.top + 8
-    }
-  }
-  if (bottomPx == null || !Number.isFinite(bottomPx)) {
-    bottomPx = seekBarContainer.offsetHeight + 8
-  }
-
-  const maxFromSeekBar = rect.width - 8
-  const maxFromPlayer = playerRect.width - 16
-  const maxW = Math.max(
-    Math.min(
-      maxFromSeekBar,
-      maxFromPlayer,
-      getViewportWidth() - 24
-    ),
-    0
-  )
-
-  // The player clips its overflow, so short players get fewer than three lines,
-  // and the title overlaps the thumbnail when not even one line fits above it.
-  // Compute space above the preview's bottom edge directly from the geometry
-  // already read instead of writing bottom and reading back getBoundingClientRect().
-  const spaceAbove = rect.bottom - bottomPx - playerRect.top - 4
-  const oneLineHeight = CHAPTER_PREVIEW_PADDING_BLOCK + CHAPTER_PREVIEW_LINE_HEIGHT
-  const finalBottomPx = spaceAbove < oneLineHeight
-    ? bottomPx - (oneLineHeight - spaceAbove)
-    : bottomPx
-  const lines = Math.max(1, Math.min(3, Math.floor((spaceAbove - CHAPTER_PREVIEW_PADDING_BLOCK) / CHAPTER_PREVIEW_LINE_HEIGHT)))
-
-  const maxWValue = `${maxW}px`
-  const bottomValue = `${finalBottomPx}px`
-  const linesValue = `${lines}`
-
-  if (chapterPreview.textContent !== chapter.title) {
-    chapterPreview.textContent = chapter.title
-  }
-  if (chapterPreview.style.display !== '') {
-    chapterPreview.style.display = ''
-  }
-  if (chapterPreview.style.getPropertyValue('--ft-chapter-preview-max-width') !== maxWValue) {
-    chapterPreview.style.setProperty('--ft-chapter-preview-max-width', maxWValue)
-  }
-  if (chapterPreview.style.bottom !== bottomValue) {
-    chapterPreview.style.bottom = bottomValue
-  }
-  if (chapterPreview.style.getPropertyValue('--ft-chapter-preview-lines') !== linesValue) {
-    chapterPreview.style.setProperty('--ft-chapter-preview-lines', linesValue)
-  }
-
-  const previewWidth = chapterPreview.offsetWidth
-  const minX = previewWidth / 2
-  const maxX = rect.width - (previewWidth / 2)
-  const clampedX = Math.max(minX, Math.min(maxX, offsetX))
-
-  chapterPreview.style.left = `${clampedX}px`
-}
-
-function handleSeekBarMouseLeave() {
-  if (!container.value) return
-
-  const chapterPreview = container.value.querySelector('.ft-chapter-preview')
-
-  if (chapterPreview) {
-    chapterPreview.style.display = 'none'
-  }
+  const chapterPreview = getChapterPreview(timePreview)
+  if (chapterPreview.textContent !== chapter.title) chapterPreview.textContent = chapter.title
+  if (chapterPreview.style.display !== '') chapterPreview.style.display = ''
+  chapterPreview.style.setProperty('--ft-chapter-preview-x', `${x}px`)
+  chapterPreview.style.setProperty('--ft-chapter-preview-bar-width', `${barWidth}px`)
 }
 
 /**
@@ -6963,11 +6899,11 @@ function handleSeekBarTooltipMouseMove(event) {
 function handleSeekBarValueChange(event) {
   const seekBarContainer = container.value?.querySelector('.shaka-seek-bar-container')
   if (!seekBarContainer || !player) return
-  const width = seekBarContainer.getBoundingClientRect().width
+  const { time, x, barWidth } = event
+  if (barWidth === 0) return
   const { start, end } = player.seekRange()
-  if (width > 0) updateSeekBarTooltip(seekBarContainer, event.time, (end - start) / width)
-  // Precise seeking keeps its time off the pointer's spot on the seek bar.
-  if (event.chapterX != null) showChapterPreview(seekBarContainer, event.time, event.chapterX)
+  updateSeekBarTooltip(seekBarContainer, time, (end - start) / barWidth)
+  showChapterPreview(seekBarContainer, time, x, barWidth)
 }
 
 /**
@@ -7075,9 +7011,7 @@ function setupChapterPreview() {
     document.addEventListener(event, handleSeekBarMouseChange)
   }
   seekBarContainer.removeEventListener('mousemove', handleSeekBarMouseMove)
-  seekBarContainer.removeEventListener('mouseleave', handleSeekBarMouseLeave)
   seekBarContainer.addEventListener('mousemove', handleSeekBarMouseMove)
-  seekBarContainer.addEventListener('mouseleave', handleSeekBarMouseLeave)
 }
 
 function setupSeekBarTooltip() {
@@ -14920,6 +14854,8 @@ onBeforeUnmount(() => {
     containerResizeObserver.disconnect()
     containerResizeObserver = null
   }
+  chapterPreviewObserver?.disconnect()
+  chapterPreviewObserver = null
 
   if (overflowMenuResizeObserver) {
     overflowMenuResizeObserver.disconnect()
