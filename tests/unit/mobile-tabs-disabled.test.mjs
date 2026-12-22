@@ -61,7 +61,11 @@ for (const newWindow of [true, false]) {
         tabsEnabled: false,
         createTab: () => assert.fail('Created a hidden tab')
       }),
-      getTabNavigationService: () => ({ pushPresented: route => calls.push(route) })
+      getTabNavigationService: () => ({
+        store: { getters: { getTabIncognito: () => false } },
+        getPresentedTabId: () => 'regular',
+        pushPresented: route => calls.push(route)
+      })
     })
     vm.runInContext(navigationSource, context)
     context.openInternalPath({
@@ -71,6 +75,8 @@ for (const newWindow of [true, false]) {
       doCreateNewWindow: newWindow,
       makeActive: false
     })
+    // A regular tab would keep an incognito page in its history
+    context.openInternalPath({ path: '/search/private', doCreateNewTab: !newWindow, doCreateNewWindow: newWindow, incognito: true })
     assert.deepEqual(structuredClone(calls), [{ path: '/history', query: { search: 'test' }, state: undefined }])
   })
 }

@@ -769,6 +769,19 @@ test('a window whose synced replacement never ran gets its own session back, or 
   assert.notEqual(manager.sessionId, 'remote')
 })
 
+test('a synced replacement that tabs turning off stops leaves the window its own session', async t => {
+  t.after(() => TabManager.setTabsSetting('enableMobileTabs', true))
+  const manager = createManager(t, 'local')
+  manager.createTab({ route: '/subscriptions' })
+  manager.claimSyncSession('remote')
+  const replacement = manager.replaceFromSyncData({ ...session(1), sessionId: 'remote' })
+  TabManager.setTabsSetting('enableMobileTabs', false)
+  assert.equal(await replacement, false)
+  manager.releaseSyncSessionClaim()
+  assert.equal(manager.sessionId, 'local')
+  assert.deepEqual(manager.getSessionData().tabs.map(tab => tab.url), ['app://bundle/index.html#/subscriptions'])
+})
+
 for (const initialization of ['creation', 'restore', 'sync replacement']) {
   test(`local session metadata preserves synchronized timestamps after ${initialization}`, async t => {
     t.mock.timers.enable({ apis: ['setTimeout'] })

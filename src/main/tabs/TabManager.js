@@ -2980,12 +2980,13 @@ export class TabManager {
       return false
     }
     this.claimSyncSession(sessionData.sessionId)
-    // The synced tabs may replace this window's from here on, so it keeps the synced session
-    this._sessionIdBeforeSyncClaim = null
     try {
       const restoreNavigationHistory = await getStoredRememberTabNavigationHistory()
-      // Sync pauses without tabs, and the hidden tabs stay as they were
+      // Sync pauses without tabs, and the window keeps its tabs and, once the
+      // claim is released, its own session
       if (!areTabsEnabled()) return false
+      // The synced tabs replace this window's from here on, so it keeps the synced session
+      this._sessionIdBeforeSyncClaim = null
       this._restoreTabGroups(sessionData.groups)
       const previousTabs = this.tabs
       const syncedTabs = new Map()
