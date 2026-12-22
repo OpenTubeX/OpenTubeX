@@ -569,6 +569,19 @@ Settings:
     Mobile Hint: "Húzza felfelé a minilejátszót a videóhoz való visszatéréshez, vagy oldalra a következő vagy az előző videó lejátszásához."
     Desktop Mini Player: "Asztali minilejátszó"
     Mobile Mini Player: "Mobilos minilejátszó"
+  Media Notification:
+    Title: "Médiaértesítés"
+    Customize: "Médiaértesítés testreszabása"
+    Add Button: "Gomb hozzáadása"
+    Empty: "Nincs kiválasztva további gomb"
+    Hint: "Az Android az első olyan gombokat jeleníti meg, amelyek elférnek az Előző, a Lejátszás és a Következő mellett. Ha egy videónak nincs előző vagy következő videója, az első gombok kerülnek a helyükre. A gombok csak azoknál a videóknál jelennek meg, amelyekre vonatkoznak."
+    Playlist: "Lejátszási lista"
+    Single Video: "Egyetlen videó"
+    Rewind: "Visszatekerés"
+    Fast Forward: "Előretekerés"
+    Previous Chapter: "Előző fejezet"
+    Next Chapter: "Következő fejezet"
+    Add Marker: "Jelölő hozzáadása"
   Quick Settings:
     Quick Settings: Gyorsbeállítások
     Customize Quick Settings: Gyorsbeállítások testreszabása

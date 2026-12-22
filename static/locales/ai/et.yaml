@@ -485,6 +485,19 @@ Settings:
     Mobile Hint: "Viipa minipleierit üles, et videosse naasta, või külgsuunas, et esitada järgmine või eelmine video."
     Desktop Mini Player: "Arvuti minipleier"
     Mobile Mini Player: "Mobiili minipleier"
+  Media Notification:
+    Title: "Meediateavitus"
+    Customize: "Kohanda meediateavitust"
+    Add Button: "Lisa nupp"
+    Empty: "Lisanuppe pole valitud"
+    Hint: "Android näitab esimesi nuppe, mis mahuvad nuppude Eelmine, Esita ja Järgmine kõrvale. Kui videol pole eelmist ega järgmist videot, võtavad nende koha esimesed nupud. Nupud kuvatakse ainult videotel, millele need kehtivad."
+    Playlist: "Esitusloend"
+    Single Video: "Üksik video"
+    Rewind: "Keri tagasi"
+    Fast Forward: "Keri edasi"
+    Previous Chapter: "Eelmine peatükk"
+    Next Chapter: "Järgmine peatükk"
+    Add Marker: "Lisa järjehoidja"
   Quick Settings:
     Quick Settings: Kiirseaded
     Customize Quick Settings: Kiirseadete kohandamine

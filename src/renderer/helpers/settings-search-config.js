@@ -475,6 +475,14 @@ export const SETTINGS_SEARCH_SOURCES = {
     subpageTabKeys: new Set(['Title', 'Customize']),
     tab: 'controls'
   }, {
+    type: 'media-notification',
+    key: 'Settings.Media Notification',
+    include: new Set(['Title', 'Customize', 'Add Button']),
+    subpage: 'customize-player',
+    subpageTab: 'mediaNotification',
+    subpageTabKeys: new Set(['Title', 'Customize']),
+    tab: 'controls'
+  }, {
     type: 'player',
     key: 'Settings.Player Settings',
     include: QUICK_PLAYBACK_SPEED_SUBPAGE_KEYS,

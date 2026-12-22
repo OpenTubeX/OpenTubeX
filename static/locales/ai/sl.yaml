@@ -684,6 +684,19 @@ Settings:
     Mobile Hint: "Povlecite mini predvajalnik navzgor, da se vrnete na videoposnetek, ali vstran, da predvajate naslednji ali prejšnji videoposnetek."
     Desktop Mini Player: "Mini predvajalnik na računalniku"
     Mobile Mini Player: "Mini predvajalnik na mobilnih napravah"
+  Media Notification:
+    Title: "Obvestilo predstavnosti"
+    Customize: "Prilagodi obvestilo predstavnosti"
+    Add Button: "Dodaj gumb"
+    Empty: "Ni izbranih dodatnih gumbov"
+    Hint: "Android prikaže prve gumbe, ki se prilegajo poleg gumbov Nazaj, Predvajaj in Naprej. Ko videoposnetek nima prejšnjega ali naslednjega videoposnetka, njihova mesta zasedejo prvi gumbi. Gumbi se prikažejo samo pri videoposnetkih, za katere veljajo."
+    Playlist: "Seznam predvajanja"
+    Single Video: "Posamezen videoposnetek"
+    Rewind: "Previj nazaj"
+    Fast Forward: "Previj naprej"
+    Previous Chapter: "Prejšnje poglavje"
+    Next Chapter: "Naslednje poglavje"
+    Add Marker: "Dodaj zaznamek"
   Quick Settings:
     Quick Settings: Hitre nastavitve
     Customize Quick Settings: Prilagodi hitre nastavitve

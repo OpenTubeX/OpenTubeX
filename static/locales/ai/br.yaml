@@ -569,6 +569,19 @@ Settings:
     Mobile Hint: "Riklit al lenner bihan war-laez evit distreiñ d’ar video, pe a-gostez evit lenn ar video war-lerc’h pe ar video kent."
     Desktop Mini Player: "Lenner bihan an urzhiataer"
     Mobile Mini Player: "Lenner bihan hezoug"
+  Media Notification:
+    Title: "Kemenn ar media"
+    Customize: "Personelaat kemenn ar media"
+    Add Button: "Ouzhpennañ ur bouton"
+    Empty: "Bouton ouzhpenn ebet dibabet"
+    Hint: "Diskouez a ra Android ar boutonoù kentañ a c’hell bezañ lakaet e-kichen A-raok, Lenn ha Goude. Pa n’eus video kent na video war-lerc’h ebet, e kemer ar boutonoù kentañ o lec’h. N’en em ziskouez ar boutonoù nemet war ar videoioù a sell outo."
+    Playlist: "Roll-videoioù"
+    Single Video: "Video unel"
+    Rewind: "Distreiñ war-gil"
+    Fast Forward: "Mont war-raok buan"
+    Previous Chapter: "Chabistr kent"
+    Next Chapter: "Chabistr da heul"
+    Add Marker: "Ouzhpennañ ur merker"
   Quick Settings:
     Quick Settings: "Arventennoù prim"
     Customize Quick Settings: Personelaat an arventennoù prim

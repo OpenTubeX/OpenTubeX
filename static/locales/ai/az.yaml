@@ -591,6 +591,19 @@ Settings:
     Mobile Hint: "Videoya qayıtmaq üçün kiçik oynadıcını yuxarı, növbəti və ya əvvəlki videonu oynatmaq üçün isə yana sürüşdürün."
     Desktop Mini Player: "Masaüstü kiçik oynadıcı"
     Mobile Mini Player: "Mobil kiçik oynadıcı"
+  Media Notification:
+    Title: "Media bildirişi"
+    Customize: "Media bildirişini fərdiləşdir"
+    Add Button: "Düymə əlavə et"
+    Empty: "Əlavə düymə seçilməyib"
+    Hint: "Android Əvvəlki, Oynat və Növbəti düymələrinin yanına sığan ilk düymələri göstərir. Videonun əvvəlki və ya növbəti videosu olmadıqda, onların yerini ilk düymələr tutur. Düymələr yalnız aid olduqları videolarda görünür."
+    Playlist: "Pleylist"
+    Single Video: "Tək video"
+    Rewind: "Geri çək"
+    Fast Forward: "İrəli çək"
+    Previous Chapter: "Əvvəlki bölüm"
+    Next Chapter: "Növbəti bölüm"
+    Add Marker: "Nişan əlavə et"
   Quick Settings:
     Quick Settings: Cəld tənzimləmələr
     Customize Quick Settings: Cəld tənzimləmələri fərdiləşdir

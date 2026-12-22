@@ -1,4 +1,5 @@
 import { registerPluginOnce } from './capacitorPlugins.js'
+import { DEFAULT_MEDIA_NOTIFICATION_BUTTONS, getMediaNotificationActions } from './mediaNotificationButtons.js'
 
 export const ANDROID_MEDIA_SESSION_ACTIONS = [
   'play',
@@ -9,6 +10,11 @@ export const ANDROID_MEDIA_SESSION_ACTIONS = [
   'seekto',
   'previoustrack',
   'nexttrack',
+  // Buttons that users can add to the notification, see mediaNotificationButtons.js
+  'previouschapter',
+  'nextchapter',
+  'enableloop',
+  'disableloop',
   // Saves a timestamp marker, offered by the notification and the system media controls
   'mark',
 ]
@@ -21,6 +27,8 @@ const AndroidMediaSession = process.env.IS_CAPACITOR
   : null
 let lastSentPayload = null
 let lastSentAt = 0
+let lastState = null
+let notificationButtons = DEFAULT_MEDIA_NOTIFICATION_BUTTONS
 
 function finiteOr(value, fallback) {
   const number = Number(value)
@@ -36,10 +44,13 @@ export function createAndroidMediaSessionState({
   metadata = null,
   positionState = null,
   actionHandlers = {},
-} = {}) {
+} = {}, buttons = DEFAULT_MEDIA_NOTIFICATION_BUTTONS) {
   const duration = Math.max(0, finiteOr(positionState?.duration, 0))
   const position = Math.min(duration, Math.max(0, finiteOr(positionState?.position, 0)))
   const playbackRate = Math.max(0, finiteOr(positionState?.playbackRate, 1))
+  const actions = Object.entries(actionHandlers)
+    .filter(([action, handler]) => SUPPORTED_ACTIONS.has(action) && typeof handler === 'function')
+    .map(([action]) => action)
 
   return {
     playbackState: ['playing', 'paused'].includes(playbackState) ? playbackState : 'none',
@@ -49,9 +60,9 @@ export function createAndroidMediaSessionState({
     duration,
     position,
     playbackRate,
-    actions: Object.entries(actionHandlers)
-      .filter(([action, handler]) => SUPPORTED_ACTIONS.has(action) && typeof handler === 'function')
-      .map(([action]) => action),
+    actions,
+    // The extra notification buttons in the user's order
+    customActions: getMediaNotificationActions(buttons, new Set(actions)),
   }
 }
 
@@ -77,7 +88,8 @@ export function shouldSendAndroidMediaSessionState(previous, next, elapsedMs) {
     previous.artwork !== next.artwork ||
     previous.duration !== next.duration ||
     previous.playbackRate !== next.playbackRate ||
-    !sameStringList(previous.actions, next.actions)
+    !sameStringList(previous.actions, next.actions) ||
+    !sameStringList(previous.customActions, next.customActions)
   ) return true
   // iOS restarts the position's clock when late artwork arrives. Its updates
   // stay in the app, so they keep correcting that every second.
@@ -90,7 +102,8 @@ export function shouldSendAndroidMediaSessionState(previous, next, elapsedMs) {
 export function updateAndroidMediaSession(state) {
   if (!AndroidMediaSession) return
 
-  const payload = createAndroidMediaSessionState(state)
+  lastState = state
+  const payload = createAndroidMediaSessionState(state, notificationButtons)
   const now = performance.now()
   if (!shouldSendAndroidMediaSessionState(lastSentPayload, payload, now - lastSentAt)) return
   lastSentPayload = payload
@@ -102,6 +115,16 @@ export function updateAndroidMediaSession(state) {
     if (lastSentPayload === payload) lastSentPayload = null
     console.error('Failed to update Android media controls', error)
   })
+}
+
+/**
+ * Sets the extra buttons of the media notification and updates a shown one.
+ * @param {string[]} buttons
+ */
+export function setAndroidMediaNotificationButtons(buttons) {
+  if (sameStringList(buttons, notificationButtons)) return
+  notificationButtons = buttons
+  if (lastState) updateAndroidMediaSession(lastState)
 }
 
 /** @param {boolean} ignored */

@@ -569,6 +569,19 @@ Settings:
     Mobile Hint: "Irristatu minierreproduzigailua gora bideora itzultzeko, edo alboetara hurrengo edo aurreko bideoa erreproduzitzeko."
     Desktop Mini Player: "Mahaigaineko minierreproduzigailua"
     Mobile Mini Player: "Mugikorreko minierreproduzigailua"
+  Media Notification:
+    Title: "Multimedia-jakinarazpena"
+    Customize: "Pertsonalizatu multimedia-jakinarazpena"
+    Add Button: "Gehitu botoia"
+    Empty: "Ez da botoi gehigarririk hautatu"
+    Hint: "Android-ek Aurrekoa, Erreproduzitu eta Hurrengoa botoien ondoan sartzen diren lehen botoiak erakusten ditu. Bideo batek aurreko edo hurrengo bideorik ez duenean, lehen botoiek hartzen dute haien lekua. Botoiak dagozkien bideoetan soilik agertzen dira."
+    Playlist: "Erreprodukzio-zerrenda"
+    Single Video: "Bideo bakarra"
+    Rewind: "Atzeratu"
+    Fast Forward: "Aurreratu"
+    Previous Chapter: "Aurreko atala"
+    Next Chapter: "Hurrengo atala"
+    Add Marker: "Gehitu marka"
   Quick Settings:
     Quick Settings: Ezarpen azkarrak
     Customize Quick Settings: Pertsonalizatu ezarpen azkarrak

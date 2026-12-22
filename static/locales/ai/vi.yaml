@@ -569,6 +569,19 @@ Settings:
     Mobile Hint: "Vuốt trình phát thu nhỏ lên để quay lại video, hoặc vuốt sang ngang để phát video tiếp theo hoặc trước đó."
     Desktop Mini Player: "Trình phát thu nhỏ trên máy tính"
     Mobile Mini Player: "Trình phát thu nhỏ trên di động"
+  Media Notification:
+    Title: "Thông báo nội dung nghe nhìn"
+    Customize: "Tùy chỉnh thông báo nội dung nghe nhìn"
+    Add Button: "Thêm nút"
+    Empty: "Chưa chọn nút bổ sung nào"
+    Hint: "Android hiển thị những nút đầu tiên vừa chỗ bên cạnh Trước, Phát và Tiếp theo. Khi video không có video trước đó hoặc tiếp theo, những nút đầu tiên sẽ thế chỗ. Các nút chỉ xuất hiện trên những video phù hợp."
+    Playlist: "Danh sách phát"
+    Single Video: "Video đơn lẻ"
+    Rewind: "Tua lại"
+    Fast Forward: "Tua đi"
+    Previous Chapter: "Chương trước"
+    Next Chapter: "Chương sau"
+    Add Marker: "Thêm điểm đánh dấu"
   Quick Settings:
     Quick Settings: Cài đặt nhanh
     Customize Quick Settings: Tùy chỉnh cài đặt nhanh

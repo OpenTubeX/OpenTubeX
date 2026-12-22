@@ -580,6 +580,19 @@ Settings:
     Mobile Hint: "Sveip minispelaren opp for å gå tilbake til videoen, eller til sida for å spele av neste eller førre video."
     Desktop Mini Player: "Minispelar på datamaskin"
     Mobile Mini Player: "Minispelar på mobil"
+  Media Notification:
+    Title: "Medievarsel"
+    Customize: "Tilpass medievarselet"
+    Add Button: "Legg til knapp"
+    Empty: "Ingen ekstra knappar valde"
+    Hint: "Android viser dei første knappane som får plass ved sida av Forrige, Spel av og Neste. Når ein video ikkje har nokon førre eller neste video, tek dei første knappane plassen deira. Knappar blir berre viste på videoar dei gjeld for."
+    Playlist: "Speleliste"
+    Single Video: "Enkeltvideo"
+    Rewind: "Spol tilbake"
+    Fast Forward: "Spol framover"
+    Previous Chapter: "Førre kapittel"
+    Next Chapter: "Neste kapittel"
+    Add Marker: "Legg til markør"
   Quick Settings:
     Quick Settings: Snøgginnstillingar
     Customize Quick Settings: Tilpass snøgginnstillingar

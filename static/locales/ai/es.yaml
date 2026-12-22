@@ -511,6 +511,19 @@ Settings:
     Mobile Hint: "Desliza el minirreproductor hacia arriba para volver al vídeo, o hacia los lados para reproducir el vídeo siguiente o el anterior."
     Desktop Mini Player: "Minirreproductor de escritorio"
     Mobile Mini Player: "Minirreproductor móvil"
+  Media Notification:
+    Title: "Notificación multimedia"
+    Customize: "Personalizar notificación multimedia"
+    Add Button: "Añadir botón"
+    Empty: "No hay botones adicionales seleccionados"
+    Hint: "Android muestra los primeros botones que caben junto a Anterior, Reproducir y Siguiente. Cuando un vídeo no tiene vídeo anterior o siguiente, los primeros botones ocupan su lugar. Los botones solo aparecen en los vídeos a los que se aplican."
+    Playlist: "Lista de reproducción"
+    Single Video: "Vídeo individual"
+    Rewind: "Retroceder"
+    Fast Forward: "Avanzar"
+    Previous Chapter: "Capítulo anterior"
+    Next Chapter: "Próximo capítulo"
+    Add Marker: "Añadir marcador"
   Quick Settings:
     Quick Settings: Ajustes rápidos
     Customize Quick Settings: Personalizar ajustes rápidos

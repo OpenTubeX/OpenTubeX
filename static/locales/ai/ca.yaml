@@ -727,6 +727,19 @@ Settings:
     Mobile Hint: "Llisca el minireproductor cap amunt per tornar al vídeo, o cap als costats per reproduir el vídeo següent o l’anterior."
     Desktop Mini Player: "Minireproductor d’escriptori"
     Mobile Mini Player: "Minireproductor mòbil"
+  Media Notification:
+    Title: "Notificació multimèdia"
+    Customize: "Personalitza la notificació multimèdia"
+    Add Button: "Afegeix un botó"
+    Empty: "No s’ha seleccionat cap botó addicional"
+    Hint: "Android mostra els primers botons que hi caben al costat d’Anterior, Reprodueix i Següent. Quan un vídeo no té vídeo anterior o següent, els primers botons n’ocupen el lloc. Els botons només apareixen als vídeos als quals s’apliquen."
+    Playlist: "Llista de reproducció"
+    Single Video: "Vídeo individual"
+    Rewind: "Retrocedeix"
+    Fast Forward: "Avança"
+    Previous Chapter: "Capítol anterior"
+    Next Chapter: "Capítol següent"
+    Add Marker: "Afegeix un marcador"
   Quick Settings:
     Quick Settings: Configuració ràpida
     Customize Quick Settings: Personalitza la configuració ràpida

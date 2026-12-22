@@ -715,6 +715,19 @@ Settings:
     Mobile Hint: "Wische den Mini-Player nach oben, um zum Video zurückzukehren, oder zur Seite, um das nächste oder vorherige Video abzuspielen."
     Desktop Mini Player: "Mini-Player auf dem Desktop"
     Mobile Mini Player: "Mini-Player auf Mobilgeräten"
+  Media Notification:
+    Title: "Medienbenachrichtigung"
+    Customize: "Medienbenachrichtigung anpassen"
+    Add Button: "Schaltfläche hinzufügen"
+    Empty: "Keine zusätzlichen Schaltflächen ausgewählt"
+    Hint: "Android zeigt neben Zurück, Wiedergabe und Weiter die ersten Schaltflächen, die Platz haben. Hat ein Video kein vorheriges oder nächstes Video, nehmen die ersten Schaltflächen deren Plätze ein. Schaltflächen erscheinen nur bei Videos, für die sie gelten."
+    Playlist: "Playlist"
+    Single Video: "Einzelnes Video"
+    Rewind: "Zurückspulen"
+    Fast Forward: "Vorspulen"
+    Previous Chapter: "Vorheriges Kapitel"
+    Next Chapter: "Nächstes Kapitel"
+    Add Marker: "Markierung hinzufügen"
   Subscription Tabs:
     Title: Abo-Registerkarten
     Customize: Abo-Registerkarten anpassen
