@@ -50,6 +50,32 @@ async function expectPlayerMenuScrollState(menu, atEnd = true) {
   }, atEnd)).toEqual({ scrollPositionValid: true, scrollbarMatchesOverflow: true })
 }
 
+test.describe('progressive video', () => {
+  test.use({ seed: { settings: { ...WATCH_PAGE_SEED, defaultVideoFormat: 'legacy' } } })
+
+  test('finishes loading when the connection takes over 30 seconds to answer', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    let answer
+    const answered = new Promise(resolve => { answer = resolve })
+    let requested
+    const mediaRequested = new Promise(resolve => { requested = resolve })
+    await page.route(/googlevideo\.com\/videoplayback/, async route => {
+      requested()
+      await answered
+      await route.fallback()
+    })
+    await page.clock.install()
+    await openMockedVideo(page, undefined, { waitForPlayback: false })
+    await mediaRequested
+    await page.clock.fastForward(31_000)
+    answer()
+
+    await waitForPlayback(page)
+    const view = await watchViewHandle(page)
+    await expect.poll(() => view.evaluate(view => view.$refs.player.hasLoaded)).toBe(true)
+  })
+})
+
 test('connection loss keeps the previous page covered while Watch is scrolled', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await openMockedVideo(page)

@@ -2039,7 +2039,7 @@ import { voidWebmProjection } from '../../helpers/player/webmProjection'
 import { readVrLayout } from '../../helpers/player/vrLayout'
 import { renameYouTubeFmp4HlsSegments } from '../../helpers/player/youtubeHlsSegments'
 import { registerPluginOnce } from '../../helpers/capacitorPlugins'
-import { bindAndroidMediaErrors } from '../../helpers/player/androidMediaErrors'
+import { bindAndroidMediaErrors, interruptSourceLoad } from '../../helpers/player/androidMediaErrors'
 import { getUndecodablePacketSkip, isRejectedPacketError } from '../../helpers/player/undecodablePackets'
 import { androidRotationFullscreenHandoffs, bindAndroidFullscreen } from '../../helpers/player/androidFullscreen'
 import { bindIosFullscreen } from '../../helpers/player/iosFullscreen'
@@ -5226,7 +5226,11 @@ function getPlayerConfig(format, useAutoQuality = false) {
       dontChooseCodecs: supportsSmoothCodecSwitching(),
       // Otherwise shaka-player downloads whole src= files (e.g. downloaded MP3s) through its
       // networking engine to read their ID3 tags, which fails for downloadmedia:// URLs
-      processSrcEqualMetadata: false
+      processSrcEqualMetadata: false,
+      // Shaka gives up on src= files without metadata after 30 seconds, but leaves the video
+      // element loading. On a slow connection the video then plays while the player never
+      // finishes loading. The element reports the sources that really fail, so wait for it.
+      loadTimeout: 24 * 60 * 60
     },
     manifest: {
       disableVideo: format === 'audio',
@@ -13997,6 +14001,21 @@ const loadedPlaybackSource = shallowRef(null)
 retainIosMediaSources(() => [loadedPlaybackSource.value])
 
 /**
+ * The source load in progress, which settles without an error once it loaded, failed, or was replaced.
+ * @type {Promise<void> | null}
+ */
+let pendingSourceLoad = null
+let sourceLoadRequests = 0
+
+/** Ends a src= load that waits for its file, so that another source can replace it. */
+async function interruptPendingSourceLoad() {
+  if (pendingSourceLoad === null || player?.getLoadMode() !== shaka.Player.LoadMode.SRC_EQUALS) return
+  interruptSourceLoad(video.value)
+  // Shaka unloads the failed source, which would cancel a load that started meanwhile
+  await pendingSourceLoad
+}
+
+/**
  * @param {string} url
  * @param {number|null} startTime
  * @param {string} mimeType
@@ -14005,6 +14024,12 @@ async function loadPlaybackSource(url, startTime, mimeType) {
   foregroundLoadAbortController?.abort()
   const loadingPlayer = player
   const mediaElement = video.value
+  const request = ++sourceLoadRequests
+  if (pendingSourceLoad !== null) {
+    await interruptPendingSourceLoad()
+    // A newer request doesn't wait while Shaka already unloads the pending source
+    if (loadingPlayer !== player || request !== sourceLoadRequests) return
+  }
   if (process.env.IS_ANDROID &&
     !props.localFilePlayback && mimeType === MANIFEST_TYPE_SABR &&
     mediaElement.autoplay && !initialAutoplayCanceled &&
@@ -14063,7 +14088,11 @@ async function loadPlaybackSource(url, startTime, mimeType) {
   loadingPlayer.configure({ streaming: bufferingConfig.value })
   loadedPlaybackSource.value = url
   try {
-    await loadingPlayer.load(url, startTime, mimeType)
+    const load = loadingPlayer.load(url, startTime, mimeType)
+    const settle = () => { if (pendingSourceLoad === settled) pendingSourceLoad = null }
+    const settled = load.then(settle, settle)
+    pendingSourceLoad = settled
+    await load
   } finally {
     loadingPlayer.removeEventListener('canupdatestarttime', prepareStartTime)
     mediaElement.removeEventListener('loadedmetadata', restoreNativeStart)
@@ -14423,6 +14452,8 @@ function addVideoCaption(caption) {
 }
 
 async function unloadForFormatSwitch() {
+  // Drops a quality that still waits to replace a pending source
+  sourceLoadRequests++
   // The previous frame disappears when Shaka unloads. Keep the normal
   // player dimensions filled with the thumbnail until the new format has
   // produced a frame of its own.
@@ -14439,6 +14470,7 @@ async function unloadForFormatSwitch() {
   // The next load's captions are restored or shown by default, not picked by the user yet
   captionsChosenByUser = false
   try {
+    await interruptPendingSourceLoad()
     await player.unload()
   } catch { } finally {
     playerUnloading = false

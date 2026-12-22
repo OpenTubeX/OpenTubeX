@@ -1,3 +1,17 @@
+/** @type {WeakSet<Event>} */
+const loadInterruptions = new WeakSet()
+
+/**
+ * Makes Shaka give up on a src= file that hasn't delivered its metadata yet.
+ * It otherwise holds back every other load and unload until that arrives.
+ * @param {HTMLVideoElement} video
+ */
+export function interruptSourceLoad(video) {
+  const event = new Event('error')
+  loadInterruptions.add(event)
+  video.dispatchEvent(event)
+}
+
 /**
  * Android WebView can deliver an error event while video.error is null.
  * Shaka rejects an in-flight load even without a MediaError.
@@ -7,7 +21,7 @@
  */
 export function bindAndroidMediaErrors(video) {
   const handleError = event => {
-    if (event.target === video && video.error === null) {
+    if (event.target === video && video.error === null && !loadInterruptions.has(event)) {
       event.stopImmediatePropagation()
     }
   }

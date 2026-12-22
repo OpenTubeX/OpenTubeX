@@ -387,6 +387,8 @@ for (const manifestType of [null, 'DASH']) {
         video: { value: mediaElement },
         pendingMetadataSeek: null,
         foregroundLoadAbortController: null,
+        pendingSourceLoad: null,
+        sourceLoadRequests: 0,
         process: { env: {} },
         hasPlaybackPosition: { value: userSeek },
         progressivePlayback: { value: false },
@@ -402,3 +404,75 @@ for (const manifestType of [null, 'DASH']) {
     })
   }
 }
+
+/** Loads a first source that doesn't answer, and a second one that waits to replace it. */
+function replacePendingSource () {
+  const functions = ['interruptPendingSourceLoad', 'loadPlaybackSource', 'unloadForFormatSwitch']
+    .map(name => source.match(new RegExp(`^async function ${name}\\([^]*?\\n}`, 'm'))[0])
+  const calls = []
+  let interruptions = 0
+  let mode = 'src'
+  let failFirst
+  const player = {
+    addEventListener () {},
+    removeEventListener () {},
+    configure () {},
+    getLoadMode: () => mode,
+    load (url) {
+      calls.push(url)
+      return url === 'first' ? new Promise((resolve, reject) => { failFirst = reject }) : Promise.resolve()
+    },
+    async unload () { calls.push('unload') },
+  }
+  const methods = vm.runInNewContext(`${functions.join('\n')}\n({ loadPlaybackSource, unloadForFormatSwitch })`, {
+    process: { env: {} },
+    console: { warn () {} },
+    foregroundLoadAbortController: null,
+    pendingSourceLoad: null,
+    sourceLoadRequests: 0,
+    player,
+    video: { value: { removeEventListener () {}, removeAttribute () {} } },
+    props: {},
+    sourceStartTime: null,
+    progressivePlayback: { value: true },
+    bufferingConfig: { value: {} },
+    loadedPlaybackSource: { value: null },
+    showPoster: { value: false },
+    cancelPlayerRequestFilters () {},
+    captionsChosenByUser: false,
+    playerUnloading: false,
+    shaka: { Player: { LoadMode: { SRC_EQUALS: 'src' } } },
+    interruptSourceLoad () { interruptions++ },
+  })
+  const first = methods.loadPlaybackSource('first', 0, 'video/mp4').catch(() => {})
+  const second = methods.loadPlaybackSource('second', 0, 'video/mp4')
+  return {
+    ...methods,
+    calls,
+    get interruptions () { return interruptions },
+    // Shaka already reports that nothing is loaded while it unloads the first source
+    startUnloadingFirst () { mode = 'none' },
+    async finishFirst () {
+      failFirst(new Error('interrupted'))
+      await Promise.all([first, second])
+    },
+  }
+}
+
+test('the latest of several sources replaces one that has not answered', async () => {
+  const replacement = replacePendingSource()
+  replacement.startUnloadingFirst()
+  await replacement.loadPlaybackSource('third', 0, 'video/mp4')
+  await replacement.finishFirst()
+  assert.deepEqual(replacement.calls, ['first', 'third'])
+})
+
+test('a format switch replaces a source that waits for one that has not answered', async () => {
+  const replacement = replacePendingSource()
+  assert.equal(replacement.interruptions, 1)
+  const switched = replacement.unloadForFormatSwitch()
+  assert.equal(replacement.interruptions, 2)
+  await replacement.finishFirst()
+  await switched
+  assert.deepEqual(replacement.calls, ['first', 'unload'])
+})
