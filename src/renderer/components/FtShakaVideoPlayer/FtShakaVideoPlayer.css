@@ -554,13 +554,20 @@
   z-index: 1000;
 }
 
-/* Chapter title while hovering the seek bar; bottom/left and the seek bar's width limit from JS */
+/*
+  Chapter title above the seek bar's time preview; its center, the seek bar's
+  width and the gap come from JS. The time preview is centered on the same spot
+  and clamped to the seek bar, so left undoes its offset (percentages are the
+  time preview's width) and transform centers and clamps the title's own width.
+*/
 :deep(.ft-chapter-preview) {
   position: absolute;
-  transform: translateX(-50%);
+  bottom: calc(100% + var(--ft-chapter-preview-gap, 8px));
+  left: calc(-1 * clamp(0px, calc(var(--ft-chapter-preview-x) - 50%), calc(var(--ft-chapter-preview-bar-width) - 100%)));
+  transform: translateX(clamp(0px, calc(var(--ft-chapter-preview-x) - 50%), calc(var(--ft-chapter-preview-bar-width) - 100%)));
   box-sizing: border-box;
   width: max-content;
-  max-width: min(320px, var(--ft-chapter-preview-max-width, 100%));
+  max-width: min(320px, calc(var(--ft-chapter-preview-bar-width) - 16px));
   padding: 6px 12px;
 
   /* Clip at the content box, or the top of a clamped fourth line shows in the bottom padding */
