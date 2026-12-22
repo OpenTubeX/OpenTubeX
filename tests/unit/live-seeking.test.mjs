@@ -407,6 +407,7 @@ function replacePendingSource () {
   const functions = ['interruptPendingSourceLoad', 'loadPlaybackSource', 'unloadForFormatSwitch']
     .map(name => source.match(new RegExp(`^async function ${name}\\([^]*?\\n}`, 'm'))[0])
   const calls = []
+  let interruptions = 0
   let mode = 'src'
   let failFirst
   const player = {
@@ -438,13 +439,14 @@ function replacePendingSource () {
     captionsChosenByUser: false,
     playerUnloading: false,
     shaka: { Player: { LoadMode: { SRC_EQUALS: 'src' } } },
-    interruptSourceLoad () {},
+    interruptSourceLoad () { interruptions++ },
   })
   const first = methods.loadPlaybackSource('first', 0, 'video/mp4').catch(() => {})
   const second = methods.loadPlaybackSource('second', 0, 'video/mp4')
   return {
     ...methods,
     calls,
+    get interruptions () { return interruptions },
     // Shaka already reports that nothing is loaded while it unloads the first source
     startUnloadingFirst () { mode = 'none' },
     async finishFirst () {
@@ -464,7 +466,9 @@ test('the latest of several sources replaces one that has not answered', async (
 
 test('a format switch replaces a source that waits for one that has not answered', async () => {
   const replacement = replacePendingSource()
+  assert.equal(replacement.interruptions, 1)
   const switched = replacement.unloadForFormatSwitch()
+  assert.equal(replacement.interruptions, 2)
   await replacement.finishFirst()
   await switched
   assert.deepEqual(replacement.calls, ['first', 'unload'])
