@@ -101,6 +101,22 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
     }
   }, { immediate: true })
 
+  /** The entries that play after the playing one, such as to preload them, in the order they play */
+  const upcomingItems = computed(() => {
+    const items = playingOrder.value
+    const index = findCurrentIndex(items)
+    // The playing entry can have left the playlist, see followingItem
+    const following = followingItem.value
+    const start = index !== -1
+      ? index + 1
+      : following ? items.findIndex(item => item.playlistItemId === following.playlistItemId) : -1
+    if (start === -1) return []
+    // A looping playlist continues from its start, up to the playing entry
+    return session.value?.loop === true
+      ? [...items.slice(start), ...items.slice(0, index !== -1 ? index : start)]
+      : items.slice(start)
+  })
+
   /** The next entry, in the shape of a queued item, whose route continues the playlist */
   const nextItem = computed(() => {
     const item = followingItem.value
@@ -193,5 +209,5 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
     })
   }
 
-  return { playlist, playlistItemId, nextItem, returnItem, autoplayChoice, interruptForQueue, takeReturnItem, removeIfWatched }
+  return { playlist, playlistItemId, nextItem, upcomingItems, returnItem, autoplayChoice, interruptForQueue, takeReturnItem, removeIfWatched }
 }

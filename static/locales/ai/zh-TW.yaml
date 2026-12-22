@@ -1249,6 +1249,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: '全螢幕時將寬幅影片旋轉為橫向'
     Swipe Up or Down to Enter or Exit Fullscreen: '向上或向下滑動以進入或離開全螢幕'
     Upcoming Videos to Preload: "要預先載入的影片數量"
+    Upcoming RSS Episodes to Preload: "要預先載入的 RSS 單集數量"
     Concurrent Preloads: "同時預先載入數量"
     Ignore System Rotation Lock for Fullscreen: 全螢幕時忽略系統旋轉鎖定
     Keep Status Bar Hidden in Fullscreen: "全螢幕時保持狀態列隱藏"
@@ -1273,6 +1274,7 @@ Settings:
       Legacy Formats: "傳統格式"
       Modern Formats: "現代格式"
     Ask Before Preloading Large Playlists: "預先載入大型播放清單前詢問"
+    Pause Preloading on Metered Networks: "在計量付費網路上暫停預先載入"
     Timestamp Notes:
       Enable: "啟用時間戳記筆記"
       Show Notes: '顯示筆記'
@@ -3098,10 +3100,12 @@ Tooltips:
       也可能使「自動」低估連線速度並選擇較低的畫質。
       限制為一次只能提出一項請求的串流會忽略此設定。
     Upcoming Videos to Preload: "為最多這麼多部可接著播放的影片取得並快取 yt-dlp 串流網址。觀看佇列優先於播放清單和推薦。"
-    Concurrent Preloads: "同時用於預先載入影片的 yt-dlp 處理程序數量上限。數值越高，使用的 CPU、記憶體和網路頻寬越多。"
+    Upcoming RSS Episodes to Preload: "為最多這麼多個可從觀看佇列或播放清單接著播放的 RSS 單集取得並快取 yt-dlp 串流網址，讓它們更快開始播放。Podcast 託管平台可能會將每個預先載入的單集計為一次下載。"
+    Concurrent Preloads: "同時用於預先載入影片和 RSS 單集的 yt-dlp 處理程序數量上限。數值越高，使用的 CPU、記憶體和網路頻寬越多。"
     Ignore System Rotation Lock for Fullscreen: 透過轉動裝置進入和退出全螢幕，即使 Android 的自動旋轉已關閉。
     Keep Status Bar Hidden in Fullscreen: "僅在從螢幕邊緣滑動時顯示狀態列，並在片刻後再次隱藏。輕觸播放器不再顯示狀態列。"
     Ask Before Preloading Large Playlists: "預先載入超過 {count} 部影片的播放清單中的所有影片前要求確認。"
+    Pause Preloading on Metered Networks: "使用行動數據或其他計量付費網路時，停止預先載入即將播放的影片和 RSS 單集，網路不再計量付費後繼續。"
     Enable Timestamp Notes: '新增播放器按鈕，可暫停影片並開啟一則連結至目前時間點的筆記，以及「新增標記」按鈕，可在不暫停的情況下儲存目前時間點，方便你稍後補充筆記。兩者也都有鍵盤快速鍵。「筆記」頁面會依影片彙整你的筆記，你可以在其中編輯、複製為 Markdown、儲存為檔案，或在桌面版中新增至 Obsidian。'
     Double-Tap the Sides to Skip: "在影片右側輕觸兩下可快轉，在左側輕觸兩下可倒帶，跳轉距離為快轉／倒帶間隔。在同一側繼續輕觸會再次跳轉。"
     Double-Tap With Two Fingers to Skip Chapters: "用雙指輕觸影片右側兩下可跳到下一個章節，輕觸左側兩下可回到目前章節的開頭。在章節開始後的3秒內，左側會改為跳到上一個章節，因此重複操作即可逐章倒退。"

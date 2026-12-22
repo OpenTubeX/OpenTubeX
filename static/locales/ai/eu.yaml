@@ -1249,6 +1249,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Biratu bideo zabalak horizontalera pantaila osoan'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Irristatu gora edo behera pantaila osoan sartzeko edo irteteko'
     Upcoming Videos to Preload: "Aurrekargatu beharreko bideo kopurua"
+    Upcoming RSS Episodes to Preload: "Aurrekargatu beharreko RSS atal kopurua"
     Concurrent Preloads: "Aldibereko aurrekargak"
     Ignore System Rotation Lock for Fullscreen: Ez ikusi sistemaren biraketa-blokeoa pantaila osorako
     Keep Status Bar Hidden in Fullscreen: "Mantendu egoera-barra ezkutatuta pantaila osoan"
@@ -1273,6 +1274,7 @@ Settings:
       Legacy Formats: "Formatu zaharrak"
       Modern Formats: "Formatu modernoak"
     Ask Before Preloading Large Playlists: "Galdetu erreprodukzio-zerrenda handiak aurrekargatu aurretik"
+    Pause Preloading on Metered Networks: "Pausatu aurrekarga sare neurtuetan"
     Timestamp Notes:
       Enable: "Gaitu denbora-zigiludun oharrak"
       Show Notes: "Erakutsi oharrak"
@@ -3105,10 +3107,12 @@ Tooltips:
       Baliteke Automatikoa aukerak konexioaren abiadura txikiagoa dela kalkulatzea eta kalitate txikiagoa hautatzea ere.
       Aldiko eskaera bakarrera mugatutako korronteek ezarpen hau baztertzen dute.
     Upcoming Videos to Preload: "Hurrengo erreproduzi daitezkeen gehienez horrenbeste bideoren yt-dlp korronte-URLak eskuratu eta cachean gordetzen ditu. Ikusteko ilarak lehentasuna du erreprodukzio-zerrenden eta gomendioen aurretik."
-    Concurrent Preloads: "Bideoak aldi berean aurrekargatzeko erabilitako yt-dlp prozesuen gehieneko kopurua. Balio handiagoek PUZ, memoria eta sareko banda-zabalera gehiago erabiltzen dute."
+    Upcoming RSS Episodes to Preload: "Ikusteko ilaratik edo erreprodukzio-zerrenda batetik hurrengo erreproduzi daitezkeen gehienez horrenbeste RSS atalen yt-dlp korronte-URLak eskuratu eta cachean gordetzen ditu, lehenago has daitezen. Podcast ostalariek aurrekargatutako atal bakoitza deskarga gisa zenbatu dezakete."
+    Concurrent Preloads: "Bideoak eta RSS atalak aldi berean aurrekargatzeko erabilitako yt-dlp prozesuen gehieneko kopurua. Balio handiagoek PUZ, memoria eta sareko banda-zabalera gehiago erabiltzen dute."
     Ignore System Rotation Lock for Fullscreen: Biratu gailua fisikoki pantaila osoan sartzeko eta irteteko, Androiden biraketa automatikoa desaktibatuta badago ere.
     Keep Status Bar Hidden in Fullscreen: "Erakutsi egoera-barra pantailaren ertzetik irristatzean soilik, eta ezkutatu berriro une baten ondoren. Erreproduzitzailea ukitzeak ez du gehiago erakusten."
     Ask Before Preloading Large Playlists: "Berrespena eskatzen du {count} bideo baino gehiagoko erreprodukzio-zerrenda baten bideo guztiak aurrekargatu aurretik."
+    Pause Preloading on Metered Networks: "Datu mugikorrak edo beste sare neurtu bat erabiltzen duzun bitartean, hurrengo bideoen eta RSS atalen aurrekarga gelditzen du, eta sarea neurtua izateari uzten dionean jarraitzen du."
     Enable Timestamp Notes: "Erreproduzigailuari botoi bat gehitzen dio, bideoa pausatu eta uneko momentura estekatzen duen ohar bat irekitzen duena, eta Gehitu marka botoi bat, unea pausatu gabe gordetzen duena, geroago ohar bat gehitu ahal izateko. Biek teklatuko lasterbideak ere badituzte. Oharrak orriak zure oharrak bideoka biltzen ditu, eta bertan editatu, Markdown gisa kopiatu, fitxategi batean gorde edo, mahaigainean, Obsidian-era gehi ditzakezu."
     Double-Tap the Sides to Skip: "Sakatu birritan bideoaren eskuineko aldea aurrera egiteko edo ezkerrekoa atzera egiteko, aurrera / atzera egiteko tartearen arabera. Alde berean egindako sakatze bakoitzak berriro saltatzen du."
     Double-Tap With Two Fingers to Skip Chapters: "Sakatu birritan bi hatzekin bideoaren eskuineko aldea hurrengo kapitulura joateko, edo ezkerreko aldea uneko kapituluaren hasierara itzultzeko. Kapitulu baten lehen 3 segundoetan, ezkerreko aldeak aurreko kapitulura eramaten zaitu horren ordez; beraz, errepikatuz gero, kapituluetan atzera egingo duzu."

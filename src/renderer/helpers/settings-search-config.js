@@ -241,8 +241,10 @@ const YT_DLP_STREAMING_KEYS = new Set([
   'yt-dlp Streaming',
   'Parallel Segment Loading',
   'Upcoming Videos to Preload',
+  'Upcoming RSS Episodes to Preload',
   'Concurrent Preloads',
-  'Ask Before Preloading Large Playlists'
+  'Ask Before Preloading Large Playlists',
+  'Pause Preloading on Metered Networks'
 ])
 
 export const SETTINGS_SEARCH_SOURCES = {

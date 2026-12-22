@@ -475,6 +475,18 @@ export function findRssFeedMediaItem(url) {
   return findRssFeedItem(url, true)
 }
 
+const rssFeedMediaUrls = computed(() => new Set(rssFeedItems.value.filter(item => item.enclosure === true).map(item => item.url)))
+
+/**
+ * Whether `url` is the media file of a cached feed item, such as a podcast
+ * episode, like {@link findRssFeedMediaItem} without searching every item.
+ * @param {string} url
+ */
+export function isRssFeedMediaUrl(url) {
+  const href = normalizeHttpUrl(url)
+  return href !== null && rssFeedMediaUrls.value.has(href)
+}
+
 /**
  * The cached item at `url`, a media file or a page with the media, and the
  * followed feed it belongs to.

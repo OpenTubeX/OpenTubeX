@@ -1234,6 +1234,7 @@ Settings:
     Loop Shorts: Qısa videoları təkrarla
     Autoplay Next Short: Növbəti qısa videonu avtomatik oynat
     Upcoming Videos to Preload: Əvvəlcədən yüklənəcək növbəti videolar
+    Upcoming RSS Episodes to Preload: "Əvvəlcədən yüklənəcək növbəti RSS epizodları"
     Concurrent Preloads: Eyni vaxtda əvvəlcədən yükləmələr
     Remember Volume: Səs səviyyəsini yadda saxla
     Skip Silence: Səssiz hissələri keç
@@ -1294,6 +1295,7 @@ Settings:
       Legacy Formats: "Köhnə formatlar"
       Modern Formats: "Müasir formatlar"
     Ask Before Preloading Large Playlists: "Böyük pleylistləri əvvəlcədən yükləməzdən əvvəl soruş"
+    Pause Preloading on Metered Networks: "Limitli şəbəkələrdə əvvəlcədən yükləməni dayandır"
     Timestamp Notes:
       Enable: "Zaman nişanlı qeydləri aktivləşdir"
       Show Notes: "Qeydləri göstər"
@@ -3126,10 +3128,12 @@ Tooltips:
       Onlar həmçinin Avtomatik rejimin bağlantı sürətini olduğundan aşağı qiymətləndirib daha aşağı keyfiyyət seçməsinə səbəb ola bilər.
       Eyni anda yalnız bir sorğuya icazə verən axınlar bu tənzimləməni nəzərə almır.
     Upcoming Videos to Preload: Növbəti oynadıla biləcək bu qədər videoya qədər yt-dlp axın URL-lərini alır və keşdə saxlayır. Baxış növbəsinə pleylistlər və tövsiyələrdən daha çox üstünlük verilir.
-    Concurrent Preloads: Videoları eyni anda öncədən yükləmək üçün istifadə olunan yt-dlp proseslərinin maksimum sayı. Yüksək dəyərlər daha çox prosessor, yaddaş və şəbəkə resursu istifadə edir.
+    Upcoming RSS Episodes to Preload: "Baxış növbəsindən və ya pleylistdən növbəti oynadıla biləcək bu qədər RSS epizoduna qədər yt-dlp axın URL-lərini alır və keşdə saxlayır ki, onlar daha tez başlasın. Podkast hostinqləri əvvəlcədən yüklənmiş hər epizodu bir yükləmə kimi saya bilər."
+    Concurrent Preloads: "Videoları və RSS epizodlarını eyni anda öncədən yükləmək üçün istifadə olunan yt-dlp proseslərinin maksimum sayı. Yüksək dəyərlər daha çox prosessor, yaddaş və şəbəkə resursu istifadə edir."
     Ignore System Rotation Lock for Fullscreen: Android-də avtomatik fırlanma söndürülsə belə, cihazı fiziki olaraq döndərərək tam ekrana keçin və çıxın.
     Keep Status Bar Hidden in Fullscreen: "Status panelini yalnız ekranın kənarından sürüşdürdükdə göstər və bir azdan yenidən gizlət. Pleyerə toxunmaq onu artıq göstərmir."
     Ask Before Preloading Large Playlists: "{count} videodan çox olan pleylistin bütün videolarını əvvəlcədən yükləməzdən əvvəl təsdiq istəyir."
+    Pause Preloading on Metered Networks: "Mobil internet və ya digər limitli şəbəkədən istifadə etdiyiniz müddətdə növbəti videoların və RSS epizodlarının əvvəlcədən yüklənməsini dayandırır və şəbəkə artıq limitli olmadıqda davam edir."
     Enable Timestamp Notes: "Videonu dayandıran və cari ana keçid verən qeyd açan pleyer düyməsi, həmçinin anı dayandırmadan saxlayan Nişan əlavə et düyməsi əlavə edir ki, qeydi sonra əlavə edə biləsiniz. Hər ikisinin klaviatura qısayolları da var. Qeydlər səhifəsi qeydlərinizi videolara görə toplayır; orada onları redaktə edə, Markdown kimi kopyalaya, fayla saxlaya və ya masaüstündə Obsidian-a əlavə edə bilərsiniz."
     Double-Tap the Sides to Skip: "Sürətli irəli çəkmək üçün videonun sağ tərəfinə, geri çəkmək üçün isə sol tərəfinə iki dəfə toxunun; keçid sürətli irəli / geri çevirmə intervalı qədər olur. Eyni tərəfə hər əlavə toxunuş yenidən keçir."
     Double-Tap With Two Fingers to Skip Chapters: "Növbəti fəslə keçmək üçün videonun sağ tərəfinə, cari fəslin əvvəlinə qayıtmaq üçün isə sol tərəfinə iki barmaqla iki dəfə toxunun. Fəslin ilk 3 saniyəsində sol tərəf bunun əvəzinə əvvəlki fəslə keçir, belə ki, təkrarladıqca fəsillər üzrə bir-bir geri qayıdırsınız."

@@ -1214,6 +1214,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Rotate wide videos to landscape in fullscreen'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Swipe up or down to enter or exit fullscreen'
     Upcoming Videos to Preload: "Upcoming videos to preload"
+    Upcoming RSS Episodes to Preload: "Upcoming RSS episodes to preload"
     Concurrent Preloads: "Concurrent preloads"
     Ignore System Rotation Lock for Fullscreen: Ignore system rotation lock for fullscreen
     Keep Status Bar Hidden in Fullscreen: "Keep status bar hidden in fullscreen"
@@ -1237,6 +1238,7 @@ Settings:
       Legacy Formats: "Legacy formats"
       Modern Formats: "Modern formats"
     Ask Before Preloading Large Playlists: "Ask before preloading large playlists"
+    Pause Preloading on Metered Networks: "Pause preloading on metered networks"
     Timestamp Notes:
       Enable: "Enable timestamp notes"
       Show Notes: "Show notes"
@@ -2971,10 +2973,12 @@ Tooltips:
       They may also make Auto underestimate the connection speed and select a lower quality.
       Streams limited to one request at a time ignore this setting.
     Upcoming Videos to Preload: "Fetches and caches yt-dlp stream URLs for up to this many videos that can play next. The watch queue takes priority over playlists and recommendations."
-    Concurrent Preloads: "The maximum number of yt-dlp processes used to preload videos at once. Higher values use more CPU, memory, and network bandwidth."
+    Upcoming RSS Episodes to Preload: "Fetches and caches yt-dlp stream URLs for up to this many RSS episodes that can play next from the watch queue or a playlist, so they start sooner. Podcast hosts may count each preloaded episode as a download."
+    Concurrent Preloads: "The maximum number of yt-dlp processes used to preload videos and RSS episodes at once. Higher values use more CPU, memory, and network bandwidth."
     Ignore System Rotation Lock for Fullscreen: Use physical device rotation to enter and exit fullscreen even when Android's auto-rotate is off.
     Keep Status Bar Hidden in Fullscreen: "Show the status bar only when you swipe from the screen edge, and hide it again after a moment. Tapping the player no longer shows it."
     Ask Before Preloading Large Playlists: "Asks for confirmation before preloading all videos of a playlist with more than {count} videos."
+    Pause Preloading on Metered Networks: "Stops preloading upcoming videos and RSS episodes while you use mobile data or another metered network, and continues once the network is no longer metered."
     Enable Timestamp Notes: "Adds a player button that pauses the video and opens a note linking to the current moment, and an Add Marker button that saves the moment without pausing, so you can add a note later. Both also have keyboard shortcuts. The Notes page collects your notes by video, where you can edit them, copy them as Markdown, save them to a file or, on desktop, add them to Obsidian."
     Double-Tap the Sides to Skip: "Double-tap the right side of the video to fast-forward or the left side to rewind by the fast-forward / rewind interval. Each further tap on the same side skips again."
     Double-Tap With Two Fingers to Skip Chapters: "Double-tap the right side of the video with two fingers to skip to the next chapter, or the left side to return to the start of the current chapter. In the first 3 seconds of a chapter, the left side goes to the previous chapter instead, so repeating it steps back through the chapters."

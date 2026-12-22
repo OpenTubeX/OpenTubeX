@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   buildYtDlpPlaybackCacheKey,
   preloadYtDlpPlaybackSources,
+  selectRssPreloadUrls,
   selectYtDlpPreloadVideoIds,
 } from '../../src/renderer/helpers/player/ytDlpPlaybackPreload.js'
 import { settleRunningTimers } from '../helpers/fake-timers.mjs'
@@ -109,6 +110,33 @@ test('does not fall back to recommendations at the end of a playlist', () => {
     playlistVideos: [],
     recommendedVideos: [video('recommend01')],
   }), [])
+})
+
+test('preloads the RSS episodes that the queue, or else the playlist, plays next', () => {
+  const episode = url => ({ videoId: url, route: { path: '/external-media', query: { url } } })
+  const isRssEpisode = url => url.startsWith('https://feed.example/')
+  assert.deepEqual(selectRssPreloadUrls({
+    currentUrl: 'https://feed.example/current.mp3',
+    limit: 2,
+    queuedVideos: [
+      video('queue000001'),
+      episode('https://feed.example/current.mp3'),
+      episode('https://other.example/video'),
+      episode('https://feed.example/1.mp3'),
+      episode('https://feed.example/1.mp3'),
+      episode('https://feed.example/2.mp3'),
+      episode('https://feed.example/3.mp3'),
+    ],
+    playlistVideos: [video('https://feed.example/list.mp3')],
+    isRssEpisode,
+  }), ['https://feed.example/1.mp3', 'https://feed.example/2.mp3'])
+  assert.deepEqual(selectRssPreloadUrls({
+    currentUrl: null,
+    limit: 2,
+    queuedVideos: [],
+    playlistVideos: [video('list0000001'), video('https://feed.example/list.mp3')],
+    isRssEpisode,
+  }), ['https://feed.example/list.mp3'], 'playlists save episodes by their address')
 })
 
 test('preloads unique videos with bounded concurrency and reports failures', async (t) => {

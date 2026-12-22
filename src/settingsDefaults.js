@@ -238,6 +238,10 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     ytDlpPreloadCount: 0,
     ytDlpPreloadConcurrency: DEFAULT_YT_DLP_PRELOAD_CONCURRENCY,
     confirmLargePlaylistPreload: true,
+    // 0 turns preloading upcoming RSS episodes off.
+    rssPreloadCount: 0,
+    // Only Android reports metered networks.
+    pausePreloadingOnMeteredNetworks: false,
     ytDlpFfmpegSource: 'system',
     ytDlpFfmpegPath: '',
     // F-Droid only allows downloading executable code after the user opts in.

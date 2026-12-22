@@ -1525,6 +1525,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Gira els vídeos amples al mode apaïsat en pantalla completa'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Llisca amunt o avall per entrar o sortir de la pantalla completa'
     Upcoming Videos to Preload: "Vídeos següents per precarregar"
+    Upcoming RSS Episodes to Preload: "Episodis RSS següents per precarregar"
     Concurrent Preloads: "Precàrregues simultànies"
     Ignore System Rotation Lock for Fullscreen: Ignora el bloqueig de rotació del sistema per a la pantalla completa
     Keep Status Bar Hidden in Fullscreen: "Mantén la barra d'estat amagada a pantalla completa"
@@ -1546,6 +1547,7 @@ Settings:
       Video and Audio: "Vídeo i àudio"
     Enable FCast: "Activa FCast"
     Ask Before Preloading Large Playlists: "Pregunta abans de precarregar llistes de reproducció grans"
+    Pause Preloading on Metered Networks: "Pausa la precàrrega en xarxes amb límit de dades"
     Timestamp Notes:
       Enable: "Activa les notes amb marca de temps"
       Show Notes: "Mostra les notes"
@@ -3673,10 +3675,12 @@ Tooltips:
       També poden fer que Automàtic subestimi la velocitat de connexió i seleccioni una qualitat inferior.
       Els fluxos limitats a una sol·licitud alhora ignoren aquesta opció.
     Upcoming Videos to Preload: "Obté i desa a la memòria cau els URL dels fluxos de yt-dlp de fins a aquest nombre de vídeos que es poden reproduir a continuació. La cua de visualització té prioritat sobre les llistes de reproducció i les recomanacions."
-    Concurrent Preloads: "El nombre màxim de processos yt-dlp que s'utilitzen per precàrregar vídeos alhora. Els valors més alts utilitzen més CPU, memòria i amplada de banda de xarxa."
+    Upcoming RSS Episodes to Preload: "Obté i desa a la memòria cau els URL dels fluxos de yt-dlp de fins a aquest nombre d'episodis RSS que es poden reproduir a continuació des de la cua de visualització o una llista de reproducció, perquè comencin abans. Els allotjaments de pòdcasts poden comptar cada episodi precarregat com una baixada."
+    Concurrent Preloads: "El nombre màxim de processos yt-dlp que s'utilitzen per precarregar vídeos i episodis RSS alhora. Els valors més alts utilitzen més CPU, memòria i amplada de banda de xarxa."
     Ignore System Rotation Lock for Fullscreen: Gira físicament el dispositiu per entrar i sortir de la pantalla completa encara que la rotació automàtica d'Android estigui desactivada.
     Keep Status Bar Hidden in Fullscreen: "Mostra la barra d'estat només quan llisques des de la vora de la pantalla i torna-la a amagar al cap d'un moment. Tocar el reproductor ja no la mostra."
     Ask Before Preloading Large Playlists: "Demana confirmació abans de precarregar tots els vídeos d’una llista de reproducció amb més de {count} vídeos."
+    Pause Preloading on Metered Networks: "Atura la precàrrega dels vídeos i episodis RSS següents mentre feu servir dades mòbils o una altra xarxa amb límit de dades, i la reprèn quan la xarxa deixa de tenir límit de dades."
     Enable Timestamp Notes: "Afegeix un botó al reproductor, que posa en pausa el vídeo i obre una nota que enllaça amb el moment actual, i un botó Afegeix un marcador, que desa el moment sense pausar, per poder afegir-hi una nota més tard. Tots dos també tenen dreceres de teclat. La pàgina Notes reuneix les notes per vídeo, on podeu editar-les, copiar-les com a Markdown, desar-les en un fitxer o, a l'escriptori, afegir-les a Obsidian."
     Double-Tap the Sides to Skip: "Feu un toc doble al costat dret del vídeo per avançar o al costat esquerre per retrocedir, segons l'interval d'avançament / retrocés ràpid. Cada toc addicional al mateix costat torna a saltar."
     Double-Tap With Two Fingers to Skip Chapters: "Feu doble toc amb dos dits al costat dret del vídeo per saltar al capítol següent, o al costat esquerre per tornar a l'inici del capítol actual. Durant els primers 3 segons d'un capítol, el costat esquerre us porta en canvi al capítol anterior, de manera que, si ho repetiu, aneu retrocedint pels capítols."

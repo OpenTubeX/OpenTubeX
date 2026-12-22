@@ -1248,6 +1248,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Otočiť široké videá na šírku v režime celej obrazovky'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Potiahnutím nahor alebo nadol otvoriť či opustiť celú obrazovku'
     Upcoming Videos to Preload: "Počet videí na prednačítanie"
+    Upcoming RSS Episodes to Preload: "Počet epizód RSS na prednačítanie"
     Concurrent Preloads: "Súbežné prednačítania"
     Ignore System Rotation Lock for Fullscreen: Ignorovať systémový zámok otáčania pre celú obrazovku
     Keep Status Bar Hidden in Fullscreen: "Ponechať stavový riadok skrytý na celej obrazovke"
@@ -1272,6 +1273,7 @@ Settings:
       Legacy Formats: "Staršie formáty"
       Modern Formats: "Moderné formáty"
     Ask Before Preloading Large Playlists: "Pýtať sa pred prednačítaním veľkých playlistov"
+    Pause Preloading on Metered Networks: "Pozastaviť prednačítanie v meraných sieťach"
     Timestamp Notes:
       Enable: "Povoliť poznámky s časovými pečiatkami"
       Show Notes: 'Zobraziť poznámky'
@@ -3094,10 +3096,12 @@ Tooltips:
       Môžu tiež spôsobiť, že automatický režim podhodnotí rýchlosť pripojenia a vyberie nižšiu kvalitu.
       Streamy obmedzené na jednu požiadavku naraz toto nastavenie ignorujú.
     Upcoming Videos to Preload: "Načíta a uloží do vyrovnávacej pamäte adresy streamov yt-dlp až pre tento počet videí, ktoré sa môžu prehrať ako ďalšie. Front pozerania má prednosť pred zoznamami skladieb a odporúčaniami."
-    Concurrent Preloads: "Maximálny počet procesov yt-dlp použitých na súbežné prednačítanie videí. Vyššie hodnoty využívajú viac procesora, pamäte a šírky pásma siete."
+    Upcoming RSS Episodes to Preload: "Načíta a uloží do vyrovnávacej pamäte adresy streamov yt-dlp až pre tento počet epizód RSS, ktoré sa môžu prehrať ako ďalšie z frontu pozerania alebo zoznamu skladieb, aby sa spustili rýchlejšie. Hostingy podcastov môžu každú prednačítanú epizódu započítať ako stiahnutie."
+    Concurrent Preloads: "Maximálny počet procesov yt-dlp použitých na súbežné prednačítanie videí a epizód RSS. Vyššie hodnoty využívajú viac procesora, pamäte a šírky pásma siete."
     Ignore System Rotation Lock for Fullscreen: Fyzickým otočením zariadenia zapnete a vypnete celú obrazovku, aj keď je automatické otáčanie v Androide vypnuté.
     Keep Status Bar Hidden in Fullscreen: "Zobraziť stavový riadok len pri potiahnutí od okraja obrazovky a po chvíli ho znova skryť. Ťuknutie na prehrávač ho už nezobrazí."
     Ask Before Preloading Large Playlists: "Pred prednačítaním všetkých videí playlistu s viac ako {count} videami požiada o potvrdenie."
+    Pause Preloading on Metered Networks: "Zastaví prednačítanie nadchádzajúcich videí a epizód RSS, kým používate mobilné dáta alebo inú meranú sieť, a pokračuje, keď sieť prestane byť meraná."
     Enable Timestamp Notes: 'Pridá do prehrávača tlačidlo, ktoré pozastaví video a otvorí poznámku s odkazom na aktuálny okamih, a tlačidlo Pridať značku, ktoré uloží okamih bez pozastavenia, aby ste poznámku mohli pridať neskôr. Obe majú aj klávesové skratky. Stránka Poznámky zhromažďuje vaše poznámky podľa videa, kde ich môžete upraviť, skopírovať ako Markdown, uložiť do súboru alebo na počítači pridať do Obsidianu.'
     Double-Tap the Sides to Skip: "Dvojitým ťuknutím na pravú stranu videa posuniete dopredu, na ľavú stranu dozadu, a to o interval rýchleho posunu dopredu / dozadu. Každé ďalšie ťuknutie na tú istú stranu posunie znova."
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým ťuknutím dvoma prstami na pravú stranu videa prejdete na ďalšiu kapitolu, na ľavú stranu sa vrátite na začiatok aktuálnej kapitoly. Počas prvých 3 sekúnd kapitoly vás ľavá strana namiesto toho presunie na predchádzajúcu kapitolu, takže opakovaním postupne prechádzate kapitolami späť."

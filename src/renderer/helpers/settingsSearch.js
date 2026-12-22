@@ -84,6 +84,7 @@ const DEPENDENT_SETTINGS = {
   'Settings.General Settings.Comment Translation.Download Language': getters => getters.getTranslationService === 'device',
   'Settings.General Settings.Comment Translation.Download Models': getters => getters.getTranslationService === 'device',
   'Settings.Download Settings.Remove Listened Episodes': getters => getters.getEnableRssFeeds,
+  'Settings.Player Settings.Upcoming RSS Episodes to Preload': getters => getters.getEnableRssFeeds,
   'Settings.Player Settings.Switch to Audio in Background': getters => getters.getContinuePlaybackWhenScreenIsLocked,
   'Settings.Player Settings.Ambient Mode Strength': ambientModeShown,
   'Settings.Player Settings.Expanded Ambient Mode': ambientModeShown,
@@ -806,6 +807,14 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     'Ignore Headphone Controls',
   ].includes(group)) {
     return isCapacitor && !isIos
+  }
+
+  // Only Android reports metered networks, and iOS keeps no metadata of RSS episodes.
+  if (sectionType === 'yt-dlp-streaming' && group === 'Pause Preloading on Metered Networks') {
+    return isCapacitor && !isIos
+  }
+  if (sectionType === 'yt-dlp-streaming' && group === 'Upcoming RSS Episodes to Preload') {
+    return !isIos
   }
 
   // Shaka offers side double taps wherever there is a touch screen.

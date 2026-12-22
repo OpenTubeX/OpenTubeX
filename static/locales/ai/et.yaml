@@ -1164,6 +1164,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Pööra laiad videod täisekraanil rõhtpaigutusse'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Täisekraanile minemiseks või sealt väljumiseks nipsa üles või alla'
     Upcoming Videos to Preload: "Eellaaditavate videote arv"
+    Upcoming RSS Episodes to Preload: "Eellaaditavate RSS-episoodide arv"
     Ignore System Rotation Lock for Fullscreen: Eira täisekraani jaoks süsteemi pööramislukku
     Keep Status Bar Hidden in Fullscreen: "Hoia olekuriba täisekraanil peidus"
     Swipe Left or Right to Seek in Fullscreen: Täisekraanil kerimiseks pühkige vasakule või paremale
@@ -1187,6 +1188,7 @@ Settings:
       Legacy Formats: "Vanemad vormingud"
       Modern Formats: "Kaasaegsed vormingud"
     Ask Before Preloading Large Playlists: "Küsi enne suurte esitusloendite eellaadimist"
+    Pause Preloading on Metered Networks: "Peata eellaadimine mahupiiranguga võrkudes"
     Timestamp Notes:
       Enable: "Luba ajatempliga märkmed"
       Show Notes: "Näita märkmeid"
@@ -3012,10 +3014,12 @@ Tooltips:
       Samuti võivad need panna automaatvaliku ühenduse kiirust alahindama ja madalamat kvaliteeti valima.
       Vood, mida saab laadida ainult ühe päringu kaupa, eiravad seda seadet.
     Upcoming Videos to Preload: "Hangib ja salvestab vahemällu yt-dlp voogedastusaadressid kuni nii paljudele videotele, mida saab järgmisena esitada. Vaatamisjärjekord on esitusloenditest ja soovitustest tähtsam."
-    Concurrent Preloads: "Suurim arv yt-dlp protsesse, mida kasutatakse videote samaaegseks eellaadimiseks. Suuremad väärtused kasutavad rohkem protsessorit, mälu ja võrgu läbilaskevõimet."
+    Upcoming RSS Episodes to Preload: "Hangib ja salvestab vahemällu yt-dlp voogedastusaadressid kuni nii paljudele RSS-episoodidele, mida saab järgmisena vaatamisjärjekorrast või esitusloendist esitada, et need algaksid kiiremini. Taskuhäälingu majutajad võivad iga eellaaditud episoodi lugeda allalaadimiseks."
+    Concurrent Preloads: "Suurim arv yt-dlp protsesse, mida kasutatakse videote ja RSS-episoodide samaaegseks eellaadimiseks. Suuremad väärtused kasutavad rohkem protsessorit, mälu ja võrgu läbilaskevõimet."
     Ignore System Rotation Lock for Fullscreen: Pööra seadet füüsiliselt täisekraani avamiseks ja sulgemiseks ka siis, kui Androidi automaatne pööramine on välja lülitatud.
     Keep Status Bar Hidden in Fullscreen: "Näita olekuriba ainult siis, kui pühid ekraani servast, ja peida see hetke pärast uuesti. Mängijale toksamine seda enam ei näita."
     Ask Before Preloading Large Playlists: "Küsib kinnitust enne, kui eellaaditakse kõik videod esitusloendist, milles on üle {count} video."
+    Pause Preloading on Metered Networks: "Peatab järgmiste videote ja RSS-episoodide eellaadimise mobiilse andmeside või muu mahupiiranguga võrgu kasutamise ajal ning jätkab, kui võrgul pole enam mahupiirangut."
     Enable Timestamp Notes: "Lisab mängijasse nupu, mis peatab video ja avab märkme, mis viitab praegusele hetkele, ning nupu Lisa järjehoidja, mis salvestab hetke peatamata, et saaksid märkme hiljem lisada. Mõlemal on ka kiirklahvid. Leht Märkmed koondab sinu märkmed videote kaupa, kus saad neid muuta, kopeerida Markdownina, salvestada faili või arvutis Obsidiani lisada."
     Double-Tap the Sides to Skip: "Topeltpuuduta video paremat külge edasi kerimiseks või vasakut külge tagasi kerimiseks kiirkerimise välba võrra. Iga järgmine puudutus samal küljel kerib uuesti."
     Double-Tap With Two Fingers to Skip Chapters: "Järgmisele peatükile liikumiseks topeltpuuduta kahe sõrmega video paremat poolt või praeguse peatüki algusesse naasmiseks vasakut poolt. Peatüki esimese 3 sekundi jooksul viib vasak pool hoopis eelmisele peatükile, nii et kordamisel liigud peatükkide kaupa tagasi."

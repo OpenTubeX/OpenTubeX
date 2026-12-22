@@ -13,6 +13,7 @@ import { isVideoId } from '../../src/sharedUtils.js'
 import {
   getEarliestYtDlpFormatExpiry,
   getExternalYtDlpPlaybackInfoExpiry,
+  MEDIA_FILE_CACHE_LIFETIME_MS,
   YtDlpPlaybackSourceCache
 } from '../../src/renderer/helpers/player/ytDlpPlaybackCache.js'
 import {
@@ -62,6 +63,21 @@ test('reads the expiry of external media from its stream URLs and Twitch access 
     hlsManifestUrl: null,
     formats: [{ url: 'https://cdn.example/video.mp4', manifestUrl: null }]
   }), null, 'media whose URLs do not expire is not cached, since it would never be refreshed')
+})
+
+test('reads the expiry of podcast episodes from signed links, or else reuses them for a while', () => {
+  const episode = url => ({ hlsManifestUrl: null, formats: [{ url, manifestUrl: null }] })
+  assert.deepEqual(getExternalYtDlpPlaybackInfoExpiry(episode('https://cdn.example/episode.mp3?key=abc&timetoken=2000_0123ABCD')), new Date(2000 * 1000))
+  assert.deepEqual(getExternalYtDlpPlaybackInfoExpiry(episode('https://cdn.example/episode.mp3?Expires=3000&Signature=abc')), new Date(3000 * 1000))
+  assert.deepEqual(
+    getExternalYtDlpPlaybackInfoExpiry(episode('https://cdn.example/episode.mp3'), { mediaFile: true, now: 1000 }),
+    new Date(1000 + MEDIA_FILE_CACHE_LIFETIME_MS)
+  )
+  assert.deepEqual(
+    getExternalYtDlpPlaybackInfoExpiry(episode('https://cdn.example/episode.mp3?Expires=3000'), { mediaFile: true, now: 1000 }),
+    new Date(3000 * 1000),
+    'a signed link keeps its own expiry'
+  )
 })
 
 test('reuses DASH sources until the early expiry margin', () => {

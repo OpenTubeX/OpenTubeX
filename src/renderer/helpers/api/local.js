@@ -47,7 +47,7 @@ import { anyRequestSignal, isRecoverableNetworkError, withoutNetworkRecovery } f
 import { waitUnlessAborted } from '../abortable.js'
 import { avoidUnreachableGoogleVideoHost } from '../player/googleVideoFallback.js'
 import { clearMediaPrefixCache, prefetchVisionOsMedia, setMediaIntentVideo } from '../player/mediaPrefixCache.js'
-import { getNetworkQualityLimit, limitQuality } from '../player/networkQualityLimit.js'
+import { arePreloadsPausedByNetwork, getNetworkQualityLimit, limitQuality } from '../player/networkQualityLimit.js'
 import { supportsYtDlp } from '../ytDlpCapabilities.js'
 import { getSavedChannelPreference } from '../channel-preferences.js'
 import { isSignedInToYouTube } from '../youtube-account-state.js'
@@ -1258,8 +1258,9 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
   const kind = options.kind ?? 'intent'
   // A late response for a video the viewer has since left must not replace the current one's prefetch
   if (kind === 'intent' && options.connectionOnly !== true && videoId !== mediaIntentVideoId) return
-  // Nor may one for a video that is no longer next replace the newer upcoming prefetch
-  if (kind === 'upcoming' && videoId !== mediaUpcomingVideoId) return
+  // Nor may one for a video that is no longer next replace the newer upcoming prefetch, or
+  // one that arrives once the network became metered load the upcoming video meanwhile
+  if (kind === 'upcoming' && (videoId !== mediaUpcomingVideoId || arePreloadsPausedByNetwork(store.getters))) return
   const hasByteRanges = formats.some(format => typeof format?.url === 'string' && Number(format?.indexRange?.end) > 0)
   if (hasByteRanges && options.connectionOnly !== true) {
     const historyEntry = videoId && store.getters.getRememberHistory && options.startTime === undefined

@@ -168,6 +168,8 @@ import {
   preloadYtDlpPlaybackSources,
   selectYtDlpPreloadVideoIds,
 } from '../../helpers/player/ytDlpPlaybackPreload'
+import { preloadRssEpisodes, selectUpcomingRssEpisodes } from '../../helpers/player/upcomingMediaPreload'
+import { arePreloadsPausedByNetwork } from '../../helpers/player/networkQualityLimit'
 import { getMusicTrackArtist, MUSIC_MEDIA_TYPE } from '../../helpers/player/musicMediaType'
 import { forgetPreviousIpAddress } from '../../helpers/ipBlockRecovery'
 import { getYatteeStoryboard, getYatteeStreamExpiry, isYatteeServerPlayableOnAndroid } from '../../helpers/api/yattee'
@@ -1272,6 +1274,8 @@ export default defineComponent({
         this.ytDlpPlaybackCacheKey,
         this.alwaysUseYtDlpPlaybackCookies,
         this.$store.getters.getBuiltInStreams,
+        // Nearby Shorts preload once the network is no longer metered
+        arePreloadsPausedByNetwork(this.$store.getters),
       ])
     },
     /**
@@ -1526,11 +1530,15 @@ export default defineComponent({
     nextQueuedVideo: function () {
       return this.$store.getters.getNextQueuedVideo
     },
+    preloadsPausedByNetwork: function () {
+      return arePreloadsPausedByNetwork(this.$store.getters)
+    },
     upcomingYtDlpPreloadVideoIds: function () {
       if (
         !supportsYtDlp ||
         this.videoPlaybackEngine !== 'yt-dlp' ||
-        this.customShortsPlayerActive
+        this.customShortsPlayerActive ||
+        arePreloadsPausedByNetwork(this.$store.getters)
       ) return []
 
       const recommendedVideos = this.hideRecommendedVideos
@@ -1545,6 +1553,15 @@ export default defineComponent({
         queuedVideos: this.$store.getters.getWatchQueue,
         playlistVideos: this.watchingPlaylist ? this.upcomingPlaylistVideos : null,
         recommendedVideos,
+      })
+    },
+    /** RSS episodes that the queue or the playlist play after this video, which open on the media page */
+    upcomingRssPreloadUrls: function () {
+      // They wait until this video's streams loaded, like on the media page
+      if (this.playerStreamsPending) return []
+      return selectUpcomingRssEpisodes({
+        currentUrl: null,
+        playlistVideos: this.watchingPlaylist ? this.upcomingPlaylistVideos : null,
       })
     },
     thumbnailPreference: function () {
@@ -2051,6 +2068,10 @@ export default defineComponent({
       // measures the areas where they were drawn.
       if (!this.isLoading) this.layoutAnimator.animate(this.$refs.videoLayout)
     },
+    preloadsPausedByNetwork(paused) {
+      // The pause may have discarded the next video's prefetch, so it prefetches again
+      if (!paused) this.nextVideoStreamsPreloaded = false
+    },
     isLoading(loading) {
       this.deferSecondaryContent(loading)
       if (loading) this.videoPlaying = false
@@ -2191,6 +2212,14 @@ export default defineComponent({
       immediate: true,
       handler(videoIds) {
         this.preloadUpcomingYtDlpPlaybackSources(videoIds)
+      }
+    },
+    upcomingRssPreloadUrls: {
+      immediate: true,
+      handler(urls, previousUrls) {
+        // Feed refreshes and queue changes elsewhere often leave the episodes the same
+        if (previousUrls !== undefined && urls.join('\n') === previousUrls.join('\n')) return
+        preloadRssEpisodes(urls, { persist: !this.isIncognitoTab, isUpcoming: url => this.upcomingRssPreloadUrls.includes(url) })
       }
     },
     shortsPreloadKey: {
@@ -2454,20 +2483,21 @@ export default defineComponent({
       }
     },
     preloadUpcomingYtDlpPlaybackSources(videoIds) {
-      if (videoIds.length === 0) return
+      if (videoIds.length === 0 || arePreloadsPausedByNetwork(this.$store.getters)) return
 
       preloadYtDlpPlaybackSources(videoIds, {
         concurrency: this.$store.getters.getYtDlpPreloadConcurrency,
-        loadSource: videoId => getYtDlpPlaybackSource(
-          videoId,
-          this.ytDlpPlaybackCacheKey,
-          this.alwaysUseYtDlpPlaybackCookies,
-          false,
-          true,
-          false,
-          false,
-          !this.isIncognitoTab
-        )
+        // Videos still waiting when the network becomes metered preload again once it isn't. The pause
+        // is checked again after the cache was read, before yt-dlp runs. Extractions that already run finish.
+        loadSource: async videoId => {
+          const load = cachedOnly => getYtDlpPlaybackSource(videoId, this.ytDlpPlaybackCacheKey,
+            this.alwaysUseYtDlpPlaybackCookies, cachedOnly, true, false, false, !this.isIncognitoTab)
+          if (arePreloadsPausedByNetwork(this.$store.getters)) return null
+          // Like loading it, a cached source without subtitles is extracted again
+          const cached = await load(true)
+          if (cached?.subtitlesIncluded) return cached
+          return arePreloadsPausedByNetwork(this.$store.getters) ? null : await load(false)
+        }
       }).catch(error => {
         console.warn('Could not preload upcoming yt-dlp playback sources', error)
       })
@@ -2549,7 +2579,7 @@ export default defineComponent({
         this.customShortsPlayerActive ? videoIds.map(id => this.getShortsExtractionKey(id)) : [],
         this.customShortsPlayerActive ? videoIds : []
       )
-      if (!this.customShortsPlayerActive || nearby.length === 0) return
+      if (!this.customShortsPlayerActive || nearby.length === 0 || arePreloadsPausedByNetwork(this.$store.getters)) return
 
       await initializeNetworkRecovery().ready
       if (generation !== this.shortsPreloadGeneration || getConnectionState() === 'offline') return
@@ -2558,7 +2588,7 @@ export default defineComponent({
       // keep the next Short close without flooding the local or Invidious API.
       let nextIndex = 0
       const worker = async () => {
-        while (nextIndex < nearby.length && generation === this.shortsPreloadGeneration) {
+        while (nextIndex < nearby.length && generation === this.shortsPreloadGeneration && !arePreloadsPausedByNetwork(this.$store.getters)) {
           const videoId = nearby[nextIndex++]
           try {
             await this.getShortsVideoInformation(videoId)
@@ -2577,7 +2607,7 @@ export default defineComponent({
         // plays, so they don't delay its start.
         const upcoming = next[0]
         this.getAfterPlaybackStarts()().then(() => {
-          if (generation === this.shortsPreloadGeneration) {
+          if (generation === this.shortsPreloadGeneration && !arePreloadsPausedByNetwork(this.$store.getters)) {
             prefetchLocalVideoStreams(upcoming, { warmConnection: false, startTime: this.getFeedShortStartTime(upcoming) })
           }
         })
@@ -4266,7 +4296,9 @@ export default defineComponent({
     preloadNextVideoStreams: function (currentSeconds) {
       if (this.nextVideoStreamsPreloaded || this.isLive || this.customShortsPlayerActive || this.videoLengthSeconds <= 0 ||
         this.videoLengthSeconds - currentSeconds > NEXT_VIDEO_STREAMS_PRELOAD_SECONDS ||
-        this.backendPreference !== 'local' || this.activePlaybackEngine !== 'built-in') return
+        this.backendPreference !== 'local' || this.activePlaybackEngine !== 'built-in' ||
+        // It preloads once the network is no longer metered, if this video still plays then
+        arePreloadsPausedByNetwork(this.$store.getters)) return
 
       const queued = this.nextQueuedVideo
       let nextVideoId = null

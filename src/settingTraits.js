@@ -350,6 +350,7 @@ export const SETTING_TRAITS = Object.freeze({
   segmentPrefetchLimit: { deviceLocal: true },
   ytDlpPreloadCount: { deviceLocal: true },
   ytDlpPreloadConcurrency: { deviceLocal: true },
+  rssPreloadCount: { deviceLocal: true },
   translationModelDownloads: { deviceLocal: true },
   // Help with the settings and performance of this device
   showPerformanceImpactIndicators: { deviceLocal: true },

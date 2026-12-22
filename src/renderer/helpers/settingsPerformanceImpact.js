@@ -70,6 +70,8 @@ const SETTING_PERFORMANCE_IMPACTS = new Map([
   ['videoPlaybackEngine', { level: 'moderate', resources: ['CPU'] }],
   // runs a yt-dlp extraction for each upcoming video
   ['ytDlpPreloadCount', { level: 'moderate', resources: ['CPU', 'Network'] }],
+  // and for each upcoming RSS episode
+  ['rssPreloadCount', { level: 'moderate', resources: ['CPU', 'Network'] }],
   // segments are downloaded ahead of playback and kept around until they are needed
   ['segmentPrefetchLimit', { level: 'moderate', resources: ['Network', 'Memory'] }],
   ['bufferAhead', { level: 'moderate', resources: ['Network', 'Memory'] }],
