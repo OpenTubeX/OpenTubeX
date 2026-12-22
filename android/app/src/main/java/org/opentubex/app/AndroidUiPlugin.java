@@ -49,6 +49,7 @@ public class AndroidUiPlugin extends Plugin {
     private boolean alwaysShowScrollbars;
     private boolean pictureInPictureScrollbarsHidden;
     private boolean fullscreenScrollbarsHidden;
+    private int pageScrollbarInsetTop;
     private boolean pageScrollbarsHidden;
     private boolean restoreVerticalScrollBar;
     private boolean restoreHorizontalScrollBar;
@@ -351,10 +352,22 @@ public class AndroidUiPlugin extends Plugin {
     public void setPageScrollbarInsetTop(PluginCall call) {
         int inset = Math.max(0, call.getInt("inset", 0));
         getActivity().runOnUiThread(() -> {
-            android.webkit.WebView view = getBridge().getWebView();
-            view.setPadding(view.getPaddingLeft(), inset, view.getPaddingRight(), view.getPaddingBottom());
+            pageScrollbarInsetTop = inset;
+            updatePageScrollbarInset();
             call.resolve();
         });
+    }
+
+    // Amazon's WebView (Fire TV) lays out its video layer inside that padding too, then
+    // moves it up to the video's place, so fullscreen video lost the padding's height at
+    // the bottom of the screen. The padding only places the scrollbar, so it goes away
+    // whenever the scrollbar is hidden, which covers fullscreen, full window and the TV layout.
+    private void updatePageScrollbarInset() {
+        android.webkit.WebView view = getBridge().getWebView();
+        int top = pageScrollbarsHidden ? 0 : pageScrollbarInsetTop;
+        if (view.getPaddingTop() != top) {
+            view.setPadding(view.getPaddingLeft(), top, view.getPaddingRight(), view.getPaddingBottom());
+        }
     }
 
     /** The device's language, which navigator.language stops reporting once the app has its own. */
@@ -746,6 +759,7 @@ public class AndroidUiPlugin extends Plugin {
             view.setHorizontalScrollBarEnabled(restoreHorizontalScrollBar);
             pageScrollbarsHidden = false;
         }
+        updatePageScrollbarInset();
     }
 
     void onPictureInPictureModeChanged(boolean active, Runnable notifyRenderer) {
