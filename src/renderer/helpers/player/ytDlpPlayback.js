@@ -289,6 +289,8 @@ async function getCachedExternalPlaybackInfoEntry(id, cacheKey) {
     } catch (error) {
       console.warn('Could not read the persistent yt-dlp playback cache', error)
     }
+    // An extraction, such as a preload's, may have finished during the read
+    entry ??= externalPlaybackInfoCache.get(id, cacheKey)
   }
   return entry
 }
