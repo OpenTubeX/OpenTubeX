@@ -67,14 +67,12 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
       this.previewTime = event.time
       // Reveal the controls before seeking starts: Shaka only keeps them up for
       // a paused video while it is not seeking, and the touch has not moved yet.
-      if (!wasPreviewing && this.previewTime !== null) {
-        controls.showUI()
-        this.cancelPreviewHiding()
-      }
+      if (!wasPreviewing && this.previewTime !== null) controls.showUI()
       controls.setSeeking(this.previewTime !== null)
       this.setValue(this.previewTime ?? this.video.currentTime)
       this.update()
       if (this.previewTime !== null && event.showPreview) {
+        if (!wasPreviewing) this.cancelPreviewHiding()
         this.showSeekPreview()
       } else {
         this.hideSeekPreview()
@@ -177,7 +175,7 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
 
   onChangeStart(fromTouchEvent) {
     this.clearLayoutCache()
-    this.cancelPreviewHiding()
+    if (fromTouchEvent) this.cancelPreviewHiding()
     this.cancelTime = this.video.currentTime
     super.onChangeStart(fromTouchEvent)
     this.dragStartValue = this.getValue()
@@ -385,7 +383,8 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
 
   /**
    * Shaka hides the time shortly after a touch ends, even when the next drag or
-   * swipe is already showing it again. Only leaving the bar clears that timer.
+   * swipe is already showing it again. Only leaving the bar clears that timer,
+   * which also makes Shaka forget a hovering mouse, so call this only for touches.
    * @private
    */
   cancelPreviewHiding() {
