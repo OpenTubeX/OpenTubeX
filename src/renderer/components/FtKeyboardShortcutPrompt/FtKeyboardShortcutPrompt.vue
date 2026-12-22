@@ -592,14 +592,15 @@ function resolveShortcutConflict(reassign) {
 
   if (reassign && pendingConflict) {
     // Settings Sync can change the bindings while the prompt is open, so only
-    // the bindings that still conflict lose the key, and new ones ask again.
+    // the bindings that still conflict lose the key, and changed ones ask again.
     const conflicts = findShortcutConflicts(
       pendingConflict.binding,
       pendingConflict.shortcut,
       pendingConflict.ignoreDefaultBindings
     )
-    const askedPaths = new Set(pendingConflict.conflicts.map(conflict => conflict.path))
-    if (conflicts.some(conflict => !askedPaths.has(conflict.path))) {
+    const conflictKey = conflict => `${conflict.path} ${conflict.shortcut}`
+    const askedBindings = new Set(pendingConflict.conflicts.map(conflictKey))
+    if (conflicts.some(conflict => !askedBindings.has(conflictKey(conflict)))) {
       pendingShortcutConflict.value = { ...pendingConflict, conflicts }
       return
     }
