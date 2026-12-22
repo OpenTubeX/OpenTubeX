@@ -28,8 +28,18 @@ test('builds a bounded Android media state for the presented player', () => {
     duration: 120,
     position: 25,
     playbackRate: 1.5,
-    actions: ['play', 'pause', 'seekbackward']
+    actions: ['play', 'pause', 'seekbackward'],
+    customActions: ['seekbackward'],
   })
+})
+
+test('lists the extra notification buttons in the user\'s order when the video offers them', () => {
+  const noop = () => {}
+  const state = createAndroidMediaSessionState({
+    playbackState: 'paused',
+    actionHandlers: { pause: noop, mark: noop, seekbackward: noop, disableloop: noop, nextchapter: null }
+  }, ['nextchapter', 'loop', 'mark', 'seekbackward'])
+  assert.deepEqual(state.customActions, ['disableloop', 'mark', 'seekbackward'])
 })
 
 test('media updates skip steady position ticks and retry rejected requests', async () => {

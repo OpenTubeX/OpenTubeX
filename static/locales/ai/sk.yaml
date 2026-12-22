@@ -569,6 +569,19 @@ Settings:
     Mobile Hint: "Potiahnutím miniprehrávača nahor sa vrátite k videu, potiahnutím do strany prehráte nasledujúce alebo predchádzajúce video."
     Desktop Mini Player: "Miniprehrávač na počítači"
     Mobile Mini Player: "Miniprehrávač na mobile"
+  Media Notification:
+    Title: "Oznámenie médií"
+    Customize: "Prispôsobiť oznámenie médií"
+    Add Button: "Pridať tlačidlo"
+    Empty: "Nie sú vybrané žiadne ďalšie tlačidlá"
+    Hint: "Android zobrazí prvé tlačidlá, ktoré sa zmestia vedľa tlačidiel Predchádzajúce, Prehrať a Ďalšie. Keď video nemá predchádzajúce ani nasledujúce video, ich miesto zaujmú prvé tlačidlá. Tlačidlá sa zobrazujú len pri videách, na ktoré sa vzťahujú."
+    Playlist: "Playlist"
+    Single Video: "Jednotlivé video"
+    Rewind: "Pretočiť späť"
+    Fast Forward: "Pretočiť dopredu"
+    Previous Chapter: "Predchádzajúca kapitola"
+    Next Chapter: "Ďalšia kapitola"
+    Add Marker: "Pridať značku"
   Quick Settings:
     Quick Settings: Rýchle nastavenia
     Customize Quick Settings: Prispôsobiť rýchle nastavenia

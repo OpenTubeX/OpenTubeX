@@ -569,6 +569,19 @@ Settings:
     Mobile Hint: "Scorri il mini player verso l’alto per tornare al video, oppure di lato per riprodurre il video successivo o precedente."
     Desktop Mini Player: "Mini player desktop"
     Mobile Mini Player: "Mini player mobile"
+  Media Notification:
+    Title: "Notifica multimediale"
+    Customize: "Personalizza notifica multimediale"
+    Add Button: "Aggiungi pulsante"
+    Empty: "Nessun pulsante aggiuntivo selezionato"
+    Hint: "Android mostra i primi pulsanti che entrano accanto a Precedente, Riproduci e Successivo. Quando un video non ha un video precedente o successivo, i primi pulsanti ne prendono il posto. I pulsanti compaiono solo nei video a cui si applicano."
+    Playlist: "Playlist"
+    Single Video: "Video singolo"
+    Rewind: "Riavvolgi"
+    Fast Forward: "Avanti veloce"
+    Previous Chapter: "Capitolo precedente"
+    Next Chapter: "Prossimo capitolo"
+    Add Marker: "Aggiungi indicatore"
   Quick Settings:
     Quick Settings: Impostazioni rapide
     Customize Quick Settings: Personalizza impostazioni rapide

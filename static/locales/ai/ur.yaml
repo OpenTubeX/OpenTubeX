@@ -666,6 +666,19 @@ Settings:
     Mobile Hint: ویڈیو پر واپس جانے کے لیے منی پلیئر کو اوپر سوائپ کریں، یا اگلی یا پچھلی ویڈیو چلانے کے لیے سائیڈ پر سوائپ کریں۔
     Desktop Mini Player: ڈیسک ٹاپ منی پلیئر
     Mobile Mini Player: موبائل منی پلیئر
+  Media Notification:
+    Title: "میڈیا اطلاع"
+    Customize: "میڈیا اطلاع حسب ضرورت بنائیں"
+    Add Button: "بٹن شامل کریں"
+    Empty: "کوئی اضافی بٹن منتخب نہیں کیا گیا"
+    Hint: "Android پچھلا، چلائیں اور اگلا کے ساتھ سما جانے والے پہلے بٹن دکھاتا ہے۔ جب کسی ویڈیو کی پچھلی یا اگلی ویڈیو نہ ہو تو پہلے بٹن ان کی جگہ لے لیتے ہیں۔ بٹن صرف ان ویڈیوز پر ظاہر ہوتے ہیں جن پر وہ لاگو ہوتے ہیں۔"
+    Playlist: "پلے لسٹ"
+    Single Video: "واحد ویڈیو"
+    Rewind: "پیچھے کریں"
+    Fast Forward: "آگے کریں"
+    Previous Chapter: "پچھلا چیپٹر"
+    Next Chapter: "اگلا چیپٹر"
+    Add Marker: "مارکر شامل کریں"
   Quick Settings:
     Quick Settings: فوری سیٹنگز
     Customize Quick Settings: فوری سیٹنگز کو حسب ضرورت بنائیں

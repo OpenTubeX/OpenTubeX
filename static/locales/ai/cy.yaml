@@ -570,6 +570,19 @@ Settings:
     Mobile Hint: "Sweipiwch y chwaraewr bach i fyny i ddychwelyd at y fideo, neu i’r ochr i chwarae’r fideo nesaf neu’r un blaenorol."
     Desktop Mini Player: "Chwaraewr bach bwrdd gwaith"
     Mobile Mini Player: "Chwaraewr bach symudol"
+  Media Notification:
+    Title: "Hysbysiad cyfryngau"
+    Customize: "Addasu’r hysbysiad cyfryngau"
+    Add Button: "Ychwanegu botwm"
+    Empty: "Dim botymau ychwanegol wedi’u dewis"
+    Hint: "Mae Android yn dangos y botymau cyntaf sy’n ffitio wrth ymyl Blaenorol, Chwarae a Nesaf. Pan nad oes gan fideo fideo blaenorol neu nesaf, mae’r botymau cyntaf yn cymryd eu lle. Dim ond ar fideos y maen nhw’n berthnasol iddyn nhw y mae botymau’n ymddangos."
+    Playlist: "Rhestr chwarae"
+    Single Video: "Fideo unigol"
+    Rewind: "Weindio’n ôl"
+    Fast Forward: "Mynd ymlaen yn gyflym"
+    Previous Chapter: "Pennod flaenorol"
+    Next Chapter: "Pennod nesaf"
+    Add Marker: "Ychwanegu marciwr"
   Quick Settings:
     Quick Settings: Gosodiadau cyflym
     Customize Quick Settings: Addasu gosodiadau cyflym

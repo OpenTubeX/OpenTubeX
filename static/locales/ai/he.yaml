@@ -574,6 +574,19 @@ Settings:
     Mobile Hint: "אפשר להחליק את הנגן הממוזער למעלה כדי לחזור לסרטון, או הצידה כדי להפעיל את הסרטון הבא או הקודם."
     Desktop Mini Player: "נגן ממוזער במחשב"
     Mobile Mini Player: "נגן ממוזער בנייד"
+  Media Notification:
+    Title: "התראת מדיה"
+    Customize: "התאמה אישית של התראת המדיה"
+    Add Button: "הוספת כפתור"
+    Empty: "לא נבחרו כפתורים נוספים"
+    Hint: "Android מציג את הכפתורים הראשונים שנכנסים לצד ״הקודם״, ״הפעלה״ ו״הבא״. כשאין לסרטון סרטון קודם או הבא, הכפתורים הראשונים תופסים את מקומם. כפתורים מופיעים רק בסרטונים שהם רלוונטיים אליהם."
+    Playlist: "רשימת נגינה"
+    Single Video: "סרטון בודד"
+    Rewind: "הרצה אחורה"
+    Fast Forward: "הרצה קדימה"
+    Previous Chapter: "הפרק הקודם"
+    Next Chapter: "הפרק הבא"
+    Add Marker: "הוספת סימון"
   Quick Settings:
     Quick Settings: הגדרות מהירות
     Customize Quick Settings: התאמה אישית של ההגדרות המהירות

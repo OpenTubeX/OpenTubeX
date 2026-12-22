@@ -42,6 +42,7 @@ import { emitCommentPinsChanged } from '../../helpers/sync-comment-pins.js'
 import { SYNC_OPTION_REASONS } from '../../helpers/sync-server-scheduling.js'
 import { normalizeQuickSettings } from '../../helpers/quickSettings.js'
 import { normalizeFullscreenActions } from '../../helpers/fullscreenActions.js'
+import { normalizeMediaNotificationButtons } from '../../helpers/mediaNotificationButtons.js'
 import { normalizeFloatingMiniPlayerControls, normalizePhoneMiniPlayerControls } from '../../helpers/miniPlayerControls.js'
 import { normalizeSubscriptionTabs } from '../../helpers/subscriptionTabs.js'
 import { normalizeControlBarButtons } from '../../helpers/controlBarButtons.js'
@@ -669,7 +670,7 @@ export function trackSettingWrite(settingId, write) {
 const PROFILE_ROUTED_CUSTOM_SETTINGS = new Set([
   'preferredCaptionLocale', 'baseTheme', 'systemLightTheme', 'systemDarkTheme', 'mainColor', 'secColor',
   'tabBarPosition', 'materialSeedColor', 'signalAccentColor', 'iconPack', 'moveDownloadsToAppHeader',
-  'fullscreenActions', 'floatingMiniPlayerControls', 'phoneMiniPlayerControls', 'subscriptionTabs', 'controlBarButtons', 'playerMenuControls', 'hiddenPlayerMenuControls',
+  'fullscreenActions', 'mediaNotificationButtons', 'floatingMiniPlayerControls', 'phoneMiniPlayerControls', 'subscriptionTabs', 'controlBarButtons', 'playerMenuControls', 'hiddenPlayerMenuControls',
   'quickSettings', 'quickPlaybackSpeedBarOptions', 'navigationItems', 'homeSectionLayout',
 ])
 
@@ -1023,6 +1024,7 @@ const customGetters = {
     (state.thumbnailDataSaverMode === 'metered' && networkMetered.value),
 
   getFullscreenActions: (state) => normalizeFullscreenActions(state.fullscreenActions),
+  getMediaNotificationButtons: (state) => normalizeMediaNotificationButtons(state.mediaNotificationButtons),
   getFloatingMiniPlayerControls: (state) => normalizeFloatingMiniPlayerControls(state.floatingMiniPlayerControls),
   getPhoneMiniPlayerControls: (state) => normalizePhoneMiniPlayerControls(state.phoneMiniPlayerControls),
   getSubscriptionTabs: (state) => normalizeSubscriptionTabs(state.subscriptionTabs),
@@ -1473,6 +1475,12 @@ const customActions = {
     state,
     'fullscreenActions',
     normalizeFullscreenActions(value)
+  ),
+  updateMediaNotificationButtons: ({ commit, state }, value) => updateOrderedSetting(
+    commit,
+    state,
+    'mediaNotificationButtons',
+    normalizeMediaNotificationButtons(value)
   ),
   updateFloatingMiniPlayerControls: ({ commit, state }, value) => updateOrderedSetting(
     commit,

@@ -159,6 +159,7 @@ for (const eventFirst of [false, true]) {
       addAndroidMediaSessionActionListener: async () => () => {},
       addAudioOutputLostListener: async () => () => {},
       setAndroidMediaButtonsIgnored: () => {},
+      setAndroidMediaNotificationButtons: () => {},
       AppShortcuts: { addListener: async () => ({ remove() {} }) },
       syncHomeWidgets: () => () => {},
       watch: () => () => {},

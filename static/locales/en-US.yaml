@@ -1002,6 +1002,19 @@ Settings:
     Mobile Hint: "Swipe the mini player up to return to the video, or sideways to play the next or previous video."
     Desktop Mini Player: "Desktop mini player"
     Mobile Mini Player: "Mobile mini player"
+  Media Notification:
+    Title: "Media notification"
+    Customize: "Customize media notification"
+    Add Button: "Add button"
+    Empty: "No extra buttons selected"
+    Hint: "Android shows the first buttons that fit next to Previous, Play, and Next. When a video has no previous or next video, the first buttons take their places. Buttons only appear on videos they apply to."
+    Playlist: "Playlist"
+    Single Video: "Single video"
+    Rewind: "Rewind"
+    Fast Forward: "Fast forward"
+    Previous Chapter: "Previous chapter"
+    Next Chapter: "Next chapter"
+    Add Marker: "Add marker"
   Subscription Tabs:
     Title: "Subscription tabs"
     Customize: Customize subscription tabs

@@ -17,6 +17,10 @@
     <string name="media_next">Next</string>
     <string name="media_rewind">Rewind</string>
     <string name="media_fast_forward">Fast forward</string>
+    <string name="media_previous_chapter">Previous chapter</string>
+    <string name="media_next_chapter">Next chapter</string>
+    <string name="media_enable_loop">Turn on loop</string>
+    <string name="media_disable_loop">Turn off loop</string>
     <string name="media_mark">Add marker</string>
     <string name="notification_channel_downloads_name">Downloads</string>
     <string name="notification_channel_downloads_description">Progress for video and audio downloads</string>

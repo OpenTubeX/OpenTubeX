@@ -300,6 +300,7 @@ export const SYNC_SETTING_LABELS = {
   sharePlaylistId: 'Settings.General Settings.Share Menu Playlist',
   quickPlaybackSpeedBarOptions: 'Settings.Player Settings.Quick Playback Speed Bar Manager',
   fullscreenActions: 'Settings.Fullscreen Actions.Title',
+  mediaNotificationButtons: 'Settings.Media Notification.Title',
   floatingMiniPlayerControls: 'Settings.Mini Player Controls.Desktop Mini Player',
   phoneMiniPlayerControls: 'Settings.Mini Player Controls.Mobile Mini Player',
   // Older devices still report edits of the switch that this list replaced.

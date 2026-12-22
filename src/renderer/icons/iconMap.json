@@ -351,6 +351,14 @@
     "ri": "forward-10-line",
     "material": "forward-10-rounded"
   },
+  "chapter-next": {
+    "ri": "skip-right-line",
+    "material": "last-page-rounded"
+  },
+  "chapter-previous": {
+    "ri": "skip-left-line",
+    "material": "first-page-rounded"
+  },
   "forward-fast": {
     "ri": "speed-line",
     "material": "fast-forward-outline"
@@ -674,6 +682,10 @@
   "speaker": {
     "ri": "speaker-line",
     "material": "speaker-outline-rounded"
+  },
+  "backward-fast": {
+    "ri": "rewind-line",
+    "material": "fast-rewind-outline-rounded"
   },
   "backward-step": {
     "ri": "skip-back-line",

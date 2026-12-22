@@ -773,6 +773,19 @@ Settings:
     Mobile Hint: Swiep die minispeler op om na die video terug te keer, of sywaarts om die volgende of vorige video te speel.
     Desktop Mini Player: Rekenaar-minispeler
     Mobile Mini Player: Mobiele minispeler
+  Media Notification:
+    Title: "Media-kennisgewing"
+    Customize: "Pas media-kennisgewing aan"
+    Add Button: "Voeg knoppie by"
+    Empty: "Geen ekstra knoppies gekies nie"
+    Hint: "Android wys die eerste knoppies wat langs Vorige, Speel en Volgende pas. As 'n video geen vorige of volgende video het nie, neem die eerste knoppies hul plek in. Knoppies verskyn net by video's waarop hulle van toepassing is."
+    Playlist: "Afspeellys"
+    Single Video: "Enkele video"
+    Rewind: "Spoel terug"
+    Fast Forward: "Spoel vorentoe"
+    Previous Chapter: "Vorige hoofstuk"
+    Next Chapter: "Volgende hoofstuk"
+    Add Marker: "Voeg merker by"
   Quick Settings:
     Quick Settings: Vinnige instellings
     Customize Quick Settings: Pas vinnige instellings aan

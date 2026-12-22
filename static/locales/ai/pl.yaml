@@ -359,6 +359,19 @@ Settings:
     Mobile Hint: "Przesuń mini odtwarzacz w górę, aby wrócić do filmu, lub w bok, aby odtworzyć następny lub poprzedni film."
     Desktop Mini Player: "Mini odtwarzacz na komputerze"
     Mobile Mini Player: "Mini odtwarzacz na telefonie"
+  Media Notification:
+    Title: "Powiadomienie multimedialne"
+    Customize: "Dostosuj powiadomienie multimedialne"
+    Add Button: "Dodaj przycisk"
+    Empty: "Nie wybrano dodatkowych przycisków"
+    Hint: "Android wyświetla pierwsze przyciski, które mieszczą się obok przycisków Poprzedni, Odtwarzaj i Dalej. Gdy film nie ma poprzedniego ani następnego filmu, ich miejsce zajmują pierwsze przyciski. Przyciski pojawiają się tylko przy filmach, których dotyczą."
+    Playlist: "Playlista"
+    Single Video: "Pojedynczy film"
+    Rewind: "Przewiń do tyłu"
+    Fast Forward: "Przewiń do przodu"
+    Previous Chapter: "Poprzedni rozdział"
+    Next Chapter: "Następny rozdział"
+    Add Marker: "Dodaj zakładkę"
   Quick Settings:
     Customize Quick Settings: Dostosuj szybkie ustawienia
     Add Setting: Dodaj ustawienie

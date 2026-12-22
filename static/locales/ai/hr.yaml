@@ -571,6 +571,19 @@ Settings:
     Mobile Hint: "Povucite mini reproduktor prema gore za povratak na videozapis ili u stranu za reprodukciju sljedećeg ili prethodnog videozapisa."
     Desktop Mini Player: "Mini reproduktor na računalu"
     Mobile Mini Player: "Mini reproduktor na mobitelu"
+  Media Notification:
+    Title: "Obavijest o medijima"
+    Customize: "Prilagodi obavijest o medijima"
+    Add Button: "Dodaj gumb"
+    Empty: "Nisu odabrani dodatni gumbi"
+    Hint: "Android prikazuje prve gumbe koji stanu pored gumba Prethodno, Reproduciraj i Dalje. Kad videozapis nema prethodni ili sljedeći videozapis, prvi gumbi zauzimaju njihova mjesta. Gumbi se prikazuju samo na videozapisima na koje se odnose."
+    Playlist: "Zbirka"
+    Single Video: "Pojedinačni videozapis"
+    Rewind: "Premotaj natrag"
+    Fast Forward: "Premotaj naprijed"
+    Previous Chapter: "Prethodno poglavlje"
+    Next Chapter: "Sljedeće poglavlje"
+    Add Marker: "Dodaj oznaku"
   Quick Settings:
     Quick Settings: Brze postavke
     Customize Quick Settings: Prilagodi brze postavke

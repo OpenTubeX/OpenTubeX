@@ -5125,12 +5125,6 @@ const seekingIsPossible = computed(() => {
   return props.playbackEngine === 'yt-dlp' && props.manifestSrc.includes('/playlist_type/DVR/')
 })
 
-// Native media controls offer seeking only while the player can seek, and
-// markers only while timestamp notes are on.
-watch(() => [seekingIsPossible.value, enableTimestampNotes.value && !isLive.value], () => {
-  if (ui && !shortsNavigationSuspended.value) registerMediaSessionHandlers()
-})
-
 /** @type {import('vue').ComputedRef<boolean>} */
 const isSabrPlayback = computed(() => {
   return !!process.env.SUPPORTS_LOCAL_API &&
@@ -5550,6 +5544,35 @@ const repeatStatsRange = computed(() => abRepeatEnabled.value
   : '')
 let repeatStatsTracker = null
 let repeatStatsLoopObserver = null
+// HTMLMediaElement.loop reflects the attribute, which the observer below watches.
+const videoLoops = ref(false)
+/** Whether the loop button shows as on, by looping or A-B repeat. */
+const loopActive = computed(() => videoLoops.value || abRepeatEnabled.value)
+
+function toggleLoop() {
+  // Turning off ends both, since Loop Shorts can loop the video while an A-B range exists.
+  if (loopActive.value) {
+    if (abRepeatEnabled.value) toggleAbRepeat()
+    if (video.value) video.value.loop = false
+  } else if (abRepeatAvailable.value && !disableAbRepeat.value) {
+    toggleAbRepeat()
+  } else if (video.value) {
+    video.value.loop = true
+  }
+}
+
+// Native media controls offer seeking and chapters only while the player can
+// seek, markers only while timestamp notes are on, and the loop button that
+// matches whether the video loops.
+watch(() => [
+  seekingIsPossible.value,
+  enableTimestampNotes.value,
+  isLive.value,
+  chaptersAvailable.value,
+  loopActive.value,
+], () => {
+  if (ui && !shortsNavigationSuspended.value) registerMediaSessionHandlers()
+})
 
 function syncRepeatStatsMode() {
   const mode = isLive.value
@@ -5568,11 +5591,16 @@ onMounted(() => {
   const restoredAbRepeat = props.playerHandoffState?.abRepeat
   abRepeatStart.value = Number.isFinite(restoredAbRepeat?.start) ? restoredAbRepeat.start : null
   abRepeatEnd.value = Number.isFinite(restoredAbRepeat?.end) ? restoredAbRepeat.end : null
-  abRepeatEnabled.value = restoredAbRepeat?.enabled === true
+  // A-B repeat may have been turned off while the player reloaded.
+  abRepeatEnabled.value = restoredAbRepeat?.enabled === true && !disableAbRepeat.value
   repeatStatsTracker = createRepeatStatsTracker(video.value, stats => Object.assign(repeatStats, stats))
   repeatStatsTracker.restore(props.playerHandoffState?.repeatStats)
-  repeatStatsLoopObserver = new MutationObserver(syncRepeatStatsMode)
+  repeatStatsLoopObserver = new MutationObserver(() => {
+    videoLoops.value = video.value?.loop === true
+    syncRepeatStatsMode()
+  })
   repeatStatsLoopObserver.observe(video.value, { attributes: true, attributeFilter: ['loop'] })
+  videoLoops.value = video.value.loop
   syncRepeatStatsMode()
 })
 onBeforeUnmount(() => {
@@ -7885,6 +7913,15 @@ function registerMediaSessionHandlers() {
           }
         }
       : { seekbackward: null, seekforward: null, seekto: null }),
+    // Buttons that users can add to the Android media notification
+    previouschapter: seekingIsPossible.value && chaptersAvailable.value
+      ? () => { navigateChapters('previous') }
+      : null,
+    nextchapter: seekingIsPossible.value && chaptersAvailable.value
+      ? () => { navigateChapters('next') }
+      : null,
+    enableloop: !isLive.value && !loopActive.value ? toggleLoop : null,
+    disableloop: !isLive.value && loopActive.value ? toggleLoop : null,
     enterpictureinpicture: () => {
       if (!audioOnlyMedia.value && ui?.getControls?.().isPiPAllowed()) {
         ui.getControls().togglePiP()
@@ -11580,19 +11617,13 @@ function provideAbRepeatContexts() {
     })
     removeLoopButtonContext?.()
     removeLoopButtonContext = setLoopButtonContext(controls, {
-      isEnabled: () => Boolean(video.value?.loop || abRepeatEnabled.value),
+      isEnabled: () => loopActive.value,
       // The A-B repeat entry replaces the loop entry in the menu while a
       // range exists, unless it is hidden.
       isVisible: location => location !== 'overflow' || !abRepeatAvailable.value ||
         store.getters.getHiddenPlayerMenuControls.includes('abRepeat'),
       subscribe: callback => watch([abRepeatAvailable, abRepeatEnabled], callback),
-      toggle: () => {
-        if (abRepeatAvailable.value) {
-          toggleAbRepeat()
-        } else if (video.value) {
-          video.value.loop = !video.value.loop
-        }
-      },
+      toggle: toggleLoop,
     })
   }
 }

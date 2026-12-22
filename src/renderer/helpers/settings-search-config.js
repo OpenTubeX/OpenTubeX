@@ -475,6 +475,15 @@ export const SETTINGS_SEARCH_SOURCES = {
     subpageTabKeys: new Set(['Title', 'Customize']),
     tab: 'controls'
   }, {
+    type: 'media-notification',
+    key: 'Settings.Media Notification',
+    // Its Add button shares the mini player's label, whose result search keeps.
+    include: new Set(['Title', 'Customize']),
+    subpage: 'customize-player',
+    subpageTab: 'mediaNotification',
+    subpageTabKeys: new Set(['Title', 'Customize']),
+    tab: 'controls'
+  }, {
     type: 'player',
     key: 'Settings.Player Settings',
     include: QUICK_PLAYBACK_SPEED_SUBPAGE_KEYS,

@@ -626,7 +626,7 @@
           subpage="customize-player"
           :title="t('Settings.Interface Customizer.Customize Player')"
           :icon="['fas', 'control-bar']"
-          :tab-ids="['controlBar', 'fullscreenActions', 'miniPlayer']"
+          :tab-ids="customizePlayerTabs"
         />
         <FtSettingSwitchRow
           setting="usePlayerMenuGrid"
@@ -1172,6 +1172,10 @@ const USING_ELECTRON = process.env.IS_ELECTRON
 const IS_CAPACITOR = process.env.IS_CAPACITOR
 const HAS_TOUCH_SCREEN = hasTouchScreen()
 const IS_IOS = process.env.IS_IOS
+// Only Android lets the app choose the buttons of its media notification.
+const customizePlayerTabs = IS_CAPACITOR && !IS_IOS
+  ? ['controlBar', 'fullscreenActions', 'miniPlayer', 'mediaNotification']
+  : ['controlBar', 'fullscreenActions', 'miniPlayer']
 
 const dataSaverPresets = getDataSaverPresets(DEFAULT_SETTINGS, {
   supportsMeteredNetworks: !!IS_CAPACITOR && !IS_IOS
