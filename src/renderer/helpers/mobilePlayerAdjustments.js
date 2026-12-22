@@ -7,10 +7,12 @@ const SYSTEM_BRIGHTNESS_SWIPE = 0.05
 
 // The slider sets speeds between steps. Rounding such a start to the nearest
 // step could move against the swipe, so keep it until the swipe reaches a step
-// on its side.
+// on its side. The tolerance treats a return to the start position, which
+// leaves floating-point noise, as no movement.
 function snapSwipedPlaybackRate(value, start, step) {
   const snapped = Math.round(value / step) * step
-  return (value > start && snapped < start) || (value < start && snapped > start) ? start : snapped
+  const direction = Math.abs(value - start) < 1e-6 ? 0 : Math.sign(value - start)
+  return Math.sign(snapped - start) === direction ? snapped : start
 }
 
 // Serialize native calls so a slow read or write cannot undo a newer swipe.

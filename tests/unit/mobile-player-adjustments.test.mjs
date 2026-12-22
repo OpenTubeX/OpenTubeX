@@ -196,6 +196,9 @@ test('speed swipes from a speed between steps never move against the swipe', asy
   // 1.05x + 0.06x is nearest to 1x, below the start.
   controls.update(0.03)
   await controls.settled()
+  // Returning to the start position keeps the start speed too.
+  controls.update(0)
+  await controls.settled()
   assert.deepEqual(writes, [])
   controls.update(0.05)
   await controls.settled()
