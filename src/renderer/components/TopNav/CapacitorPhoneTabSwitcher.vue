@@ -20,10 +20,6 @@
       aria-controls="capacitor-phone-tab-dialog"
       @click="handleEarlyClick"
     >
-      <FtIcon
-        :icon="['fas', 'layer-group']"
-        aria-hidden="true"
-      />
       <span
         class="capacitorPhoneTabCount"
         aria-hidden="true"
@@ -33,7 +29,6 @@
 </template>
 
 <script setup>
-import { FtIcon } from '@opentubex/icons'
 import { computed, nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 

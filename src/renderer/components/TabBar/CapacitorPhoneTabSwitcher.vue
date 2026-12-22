@@ -14,10 +14,6 @@
       aria-controls="capacitor-phone-tab-dialog"
       @click="openSwitcher"
     >
-      <FtIcon
-        :icon="['fas', 'layer-group']"
-        aria-hidden="true"
-      />
       <span
         class="capacitorPhoneTabCount"
         aria-hidden="true"
