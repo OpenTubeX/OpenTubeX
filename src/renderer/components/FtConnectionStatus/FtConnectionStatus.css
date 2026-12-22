@@ -1,6 +1,7 @@
-/* Material 3 Expressive status: a tonal pill on the navigation surface, with a
-   leading icon, or the loading indicator while it reconnects, and a Label
-   Large message. The bar spans the window, so pages reserve its full height. */
+/* Material 3 Expressive status: a tonal pill floating over the window's bottom
+   edge, with a leading icon, or the loading indicator while it reconnects, and
+   a Label Large message. It overlays the page like a toast, without reserving
+   space. */
 .connectionStatus {
   box-sizing: border-box;
   display: flex;
@@ -8,7 +9,6 @@
   inline-size: 100%;
   padding-block: 4px;
   padding-inline: 12px;
-  background-color: var(--side-nav-color);
   color: var(--primary-text-color);
   font-size: 14px;
   font-weight: 500;
@@ -31,6 +31,7 @@
   padding-inline: 10px 16px;
   background-color: var(--md-sys-color-surface-container-highest, color-mix(in srgb, var(--primary-text-color) 12%, var(--card-bg-color)));
   border-radius: var(--shape-corner-full);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 35%);
   transition: background-color var(--motion-default-effects);
 }
 
