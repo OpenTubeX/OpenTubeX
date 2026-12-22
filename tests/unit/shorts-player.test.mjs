@@ -322,6 +322,7 @@ for (const engine of ['built-in', 'yt-dlp']) {
     const { preloadShortsPlaybackWindow } = vm.runInNewContext(`({${preloadSource}})`, {
       initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
       getConnectionState: () => 'online',
+      arePreloadsPausedByNetwork: () => false,
       supportsYtDlp: true,
       console,
     })
