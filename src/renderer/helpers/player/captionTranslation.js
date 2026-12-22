@@ -23,11 +23,9 @@ export function getCaptionTranslationLanguage(url) {
   const params = new URL(url).searchParams
   const targetLanguage = params.get('tlang')
   if (!targetLanguage) return null
-  // yt-dlp can name a translation after both languages, e.g. `de-en`
-  const sourceSuffix = `-${params.get('lang')}`
-  return targetLanguage.endsWith(sourceSuffix) && targetLanguage !== sourceSuffix.slice(1)
-    ? targetLanguage.slice(0, -sourceSuffix.length)
-    : targetLanguage
+  // yt-dlp names translations of uploaded tracks after both, e.g. `de-en` or `de-en-<track name>`
+  const source = params.get('lang')?.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return (source && targetLanguage.match(new RegExp(`^(.+?)-${source}(?:-.+)?$`))?.[1]) || targetLanguage
 }
 
 /**

@@ -59,10 +59,10 @@ def translation_language(url):
     target = params.get('tlang', [''])[0]
     if not target:
         return None
-    # yt-dlp can name a translation after both languages, e.g. `de-en`
+    # yt-dlp names translations of uploaded tracks after both, e.g. `de-en` or `de-en-<track name>`
     source = params.get('lang', [''])[0]
-    suffix = f'-{source}'
-    return target[:-len(suffix)] if source and target.endswith(suffix) and target != source else target
+    named = re.fullmatch(f'(.+?)-{re.escape(source)}(?:-.+)?', target) if source else None
+    return named.group(1) if named else target
 
 
 def uploaded_track_url(subtitles, url):

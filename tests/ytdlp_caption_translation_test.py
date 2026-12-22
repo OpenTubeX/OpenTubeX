@@ -178,6 +178,12 @@ class CaptionTranslationTest(unittest.TestCase):
                                  (['en-GB'], [expected], None, ['de'] if params else None))
                 self.assertIn('de:First line continues here.', subtitles['de']['data'])
 
+    def test_reads_the_target_language_of_uploaded_track_translations(self):
+        for tlang, expected in [('de', 'de'), ('de-en', 'de'), ('de-en-nAmEd-Track', 'de'), ('zh-Hans', 'zh-Hans'),
+                                ('zh-Hans-en', 'zh-Hans')]:
+            with self.subTest(tlang=tlang):
+                self.assertEqual(translation.translation_language(URL.replace('tlang=de', f'tlang={tlang}')), expected)
+
     def test_ignores_other_sites_and_subtitles(self):
         _, pp = self.post_processor()
         subtitles = {'de': {'ext': 'srt', 'url': URL}}
