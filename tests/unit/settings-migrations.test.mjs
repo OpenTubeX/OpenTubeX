@@ -339,7 +339,7 @@ test('startup persists the new sync URL and sign-in ID, and retries after a fail
   }
   let failWrite = true
   let writes = 0
-  let otherWindowId = null
+  let otherWindowAccount = null
   const run = async () => {
     const loaded = {}
     await vm.runInNewContext(`(async () => { ${source.slice(start, end)} })()`, {
@@ -352,11 +352,10 @@ test('startup persists the new sync URL and sign-in ID, and retries after a fail
       shownSeenMarksSetting: seenMarkSettings.shownSeenMarksSetting,
       getDataScope: () => null,
       withLock,
-      sameSettingValue: (a, b) => JSON.stringify(a) === JSON.stringify(b),
       DBSettingHandlers: {
         findValue: async key => {
-          // Another window migrates the account first.
-          if (key === 'youTubeAccount' && otherWindowId) stored[key] = { ...stored[key], signInId: otherWindowId }
+          // Another window saved the account since: migrated, or with refreshed credentials.
+          if (key === 'youTubeAccount' && otherWindowAccount) stored[key] = otherWindowAccount(stored[key])
           return stored[key]
         },
         async upsert(key, value) {
@@ -387,9 +386,18 @@ test('startup persists the new sync URL and sign-in ID, and retries after a fail
 
   // A window that loaded the account before another one migrated it keeps that one's ID.
   delete stored.youTubeAccount.signInId
-  otherWindowId = 'other-window'
+  otherWindowAccount = account => ({ ...account, signInId: 'other-window' })
   assert.equal((await run()).youTubeAccount.signInId, 'other-window')
   assert.equal(writes, 4)
+
+  // Or migrates the credentials another window refreshed meanwhile.
+  delete stored.youTubeAccount.signInId
+  otherWindowAccount = ({ signInId: _signInId, ...account }) => ({ ...account, credentials: { refresh_token: 'refreshed' } })
+  const refreshed = (await run()).youTubeAccount
+  assert.equal(refreshed.credentials.refresh_token, 'refreshed')
+  assert.equal(typeof refreshed.signInId, 'string')
+  assert.equal(stored.youTubeAccount.signInId, refreshed.signInId)
+  assert.equal(writes, 5)
   assert.equal(stored.syncServerToken, 'existing-token')
   assert.equal(stored.syncServerPrivacyKey, 'existing-key')
   assert.equal(stored.syncServerDeviceId, 'existing-device')

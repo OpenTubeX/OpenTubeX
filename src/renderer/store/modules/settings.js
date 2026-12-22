@@ -1957,12 +1957,14 @@ const customActions = {
         if (migratedValue !== value) {
           try {
             resolvedValue = await withLock(`opentubex-setting-${_id}`, async () => {
-              // Another window may have migrated or replaced it since, so a
-              // new sign-in ID can't replace one already in use.
+              // Migrates what is saved now, as another window may have
+              // migrated or replaced it since, so a new sign-in ID can't
+              // replace one already in use.
               const saved = await DBSettingHandlers.findValue(_id)
-              if (!sameSettingValue(saved, value)) return saved === undefined ? value : saved
-              await DBSettingHandlers.upsert(_id, migratedValue)
-              return migratedValue
+              if (saved === undefined) return value
+              const migratedSaved = migrate(saved)
+              if (migratedSaved !== saved) await DBSettingHandlers.upsert(_id, migratedSaved)
+              return migratedSaved
             })
           } catch (error) {
             console.error(`Failed to migrate ${_id}`, error)
