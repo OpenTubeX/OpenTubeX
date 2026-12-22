@@ -5556,7 +5556,8 @@ onMounted(() => {
   const restoredAbRepeat = props.playerHandoffState?.abRepeat
   abRepeatStart.value = Number.isFinite(restoredAbRepeat?.start) ? restoredAbRepeat.start : null
   abRepeatEnd.value = Number.isFinite(restoredAbRepeat?.end) ? restoredAbRepeat.end : null
-  abRepeatEnabled.value = restoredAbRepeat?.enabled === true
+  // A-B repeat may have been turned off while the player reloaded.
+  abRepeatEnabled.value = restoredAbRepeat?.enabled === true && !disableAbRepeat.value
   repeatStatsTracker = createRepeatStatsTracker(video.value, stats => Object.assign(repeatStats, stats))
   repeatStatsTracker.restore(props.playerHandoffState?.repeatStats)
   repeatStatsLoopObserver = new MutationObserver(() => {
