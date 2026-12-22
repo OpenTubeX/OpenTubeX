@@ -1,6 +1,9 @@
+/* Class names must not match the generic rules of ad blocker lists, which hide
+   names such as .shareMenu, .shareLinks, and .shareAction on every site (#4672). */
+
 /* Labels keep one line while the menu fits, and wrap once the compact
    dialog caps its width. */
-.shareMenu {
+.linkMenu {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -10,7 +13,7 @@
   padding: 4px;
 }
 
-.shareTimestamp {
+.linkTimestamp {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -20,16 +23,16 @@
   border-block-end: 1px solid color-mix(in srgb, var(--border-color) 45%, transparent);
 }
 
-.shareTimestampIcon {
+.linkTimestampIcon {
   flex-shrink: 0;
   color: var(--secondary-text-color);
 }
 
-.shareLinks {
+.linkSections {
   display: flex;
 }
 
-.shareSection {
+.linkSection {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
@@ -37,7 +40,7 @@
   min-inline-size: 0;
 }
 
-.shareSectionHeader {
+.linkSectionHeader {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -48,7 +51,7 @@
   font-weight: 600;
 }
 
-.shareSectionDivider {
+.linkSectionDivider {
   flex: none;
   inline-size: 1px;
   margin-block: 8px;
@@ -56,14 +59,14 @@
   background-color: color-mix(in srgb, var(--border-color) 45%, transparent);
 }
 
-.shareActionDivider {
+.linkActionDivider {
   block-size: 1px;
   margin-block: 4px;
   margin-inline: 12px;
   background-color: color-mix(in srgb, var(--border-color) 45%, transparent);
 }
 
-.shareAction {
+.linkAction {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -81,23 +84,23 @@
   transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
 }
 
-.shareAction > .ft-icon {
+.linkAction > .ft-icon {
   flex: none;
   inline-size: 18px;
   color: var(--secondary-text-color);
   font-size: 16px;
 }
 
-.shareAction:is(:hover, :focus-visible) {
+.linkAction:is(:hover, :focus-visible) {
   background-color: var(--side-nav-hover-color);
   color: var(--side-nav-hover-text-color);
 }
 
-.shareAction:is(:hover, :focus-visible) > .ft-icon {
+.linkAction:is(:hover, :focus-visible) > .ft-icon {
   color: inherit;
 }
 
-.shareAction:active {
+.linkAction:active {
   border-radius: var(--shape-corner-extra-small);
 }
 
@@ -114,11 +117,11 @@
 }
 
 @media only screen and (width <= 450px) {
-  .shareLinks {
+  .linkSections {
     flex-direction: column;
   }
 
-  .shareSectionDivider {
+  .linkSectionDivider {
     inline-size: auto;
     block-size: 1px;
     margin-block: 4px;

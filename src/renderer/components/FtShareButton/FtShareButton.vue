@@ -13,13 +13,13 @@
     :dropdown-portal="dropdownPortal"
     :force-dropdown="true"
   >
-    <div class="shareMenu">
+    <div class="linkMenu">
       <div
         v-if="isVideo && (!externalUrl || getTimestamp)"
-        class="shareTimestamp"
+        class="linkTimestamp"
       >
         <FtIcon
-          class="shareTimestampIcon"
+          class="linkTimestampIcon"
           :icon="['fas', 'clock']"
           aria-hidden="true"
         />
@@ -31,22 +31,22 @@
           @change="updateIncludeTimestamp"
         />
       </div>
-      <div class="shareLinks">
+      <div class="linkSections">
         <template
           v-for="(section, sectionIndex) in shareSections"
           :key="section.id"
         >
           <div
             v-if="sectionIndex > 0"
-            class="shareSectionDivider"
+            class="linkSectionDivider"
           />
           <section
-            class="shareSection"
+            class="linkSection"
             :aria-labelledby="section.id"
           >
             <div
               :id="section.id"
-              class="shareSectionHeader"
+              class="linkSectionHeader"
             >
               <img
                 v-if="section.kind === 'youtube'"
@@ -69,11 +69,11 @@
             >
               <div
                 v-if="action.embedStart"
-                class="shareActionDivider"
+                class="linkActionDivider"
               />
               <button
                 type="button"
-                class="shareAction promptAction"
+                class="linkAction promptAction"
                 @click="action.run"
               >
                 <FtIcon

@@ -68,7 +68,7 @@ test('Shorts share menu is not clipped by the action rail', async ({ app, page }
   await setWindowSize(app, page, { width: 1500, height: 850 })
 
   const button = page.locator('.shortsActionRail').getByRole('button', { name: /^Share Video$/i })
-  const menu = page.locator('.shareMenu')
+  const menu = page.locator('.linkMenu')
   await button.click()
   await expect(menu).toBeVisible()
 
