@@ -207,8 +207,9 @@ class CaptionTranslationTest(unittest.TestCase):
         # Android's playback lookups list every subtitle with `--simulate`
         _, simulating = self.post_processor({'simulate': True})
         simulating.run(self.info(subtitles))
-        # Downloads while translating on the device
-        options = yt_dlp.parse_options(['--extractor-args', 'opentubex:caption_translation=off']).ydl_opts
+        # Downloads while translating on the device, where Android adds the opt-out after any custom arguments
+        options = yt_dlp.parse_options(['--extractor-args', 'opentubex:caption_translation=on',
+                                        '--extractor-args', 'opentubex:caption_translation=off']).ydl_opts
         _, on_device = self.post_processor({'extractor_args': options['extractor_args']})
         on_device.run(self.info(subtitles))
         self.assertEqual(self.fetched, [])
