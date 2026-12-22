@@ -3035,7 +3035,8 @@ const {
   isFullscreenOrFullWindow,
   isPlayerFullscreenOrFullWindow,
 } = usePlayerPresentation({ getUi: () => ui })
-useAmazonWebViewScrollHold(fullscreenOrFullWindow)
+// Kept-alive Shorts and players in background tabs keep their presentation state.
+useAmazonWebViewScrollHold(computed(() => playerIsPresented.value && fullscreenOrFullWindow.value))
 const pictureInPictureActive = ref(false)
 const mobileAdjustmentsVisible = ref(!isAppHidden())
 let androidFullscreenHost = null

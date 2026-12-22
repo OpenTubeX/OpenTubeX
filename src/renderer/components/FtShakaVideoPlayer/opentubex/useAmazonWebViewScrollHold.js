@@ -14,7 +14,7 @@ import { getAndroidAmazonWebView } from '../../../helpers/androidUi'
  * Android has full window only in the TV layout, which leaves it by leaving
  * the page, and fullscreen already scrolls the page to its top, so there is
  * no scroll position to restore afterwards.
- * @param {import('vue').Ref<boolean>} coversScreen Whether the player is fullscreen or full window
+ * @param {import('vue').Ref<boolean>} coversScreen Whether the presented player is fullscreen or full window
  */
 export function useAmazonWebViewScrollHold(coversScreen) {
   const amazonWebView = ref(false)
