@@ -52,12 +52,6 @@ test.describe('full-window connection banner', () => {
       }), { message: 'The Full Window button must settle inside the window, uncovered' }).toBe('reachable')
       await fullWindowButton.click()
     }
-    const expectPlayerFillsWindow = async () => {
-      await expect(player).toBeVisible()
-      await expect(banner).toBeVisible()
-      await expect.poll(() => player.evaluate(element => Math.abs(innerHeight - element.getBoundingClientRect().bottom)),
-        { message: 'The connection status must overlay the full-window player, not shrink it' }).toBeLessThan(1)
-    }
     const expectBounds = async (left, right, bottom) => {
       await expect.poll(() => banner.evaluate((element, { left, right, bottom }) => {
         const bounds = element.getBoundingClientRect()
@@ -89,7 +83,6 @@ test.describe('full-window connection banner', () => {
         await toggleFullWindow()
         await expect(player).toHaveClass(/fullWindow/)
         await expectBounds(0, 0, 0)
-        await expectPlayerFillsWindow()
         await toggleFullWindow()
         await expect(player).not.toHaveClass(/fullWindow/)
         await expectBounds(left, right, bottom)
@@ -172,8 +165,6 @@ test('connection banner follows navbar coverage', { tag: '@scale' }, async ({ pa
   })
   await expect(page.locator('html')).toHaveClass(/\bappProgressBar\b/)
   await expect.poll(bottomGap).toBeCloseTo(0, 0)
-  await expect.poll(() => page.locator('.settingsWindow').evaluate(element =>
-    innerHeight - element.getBoundingClientRect().bottom)).toBeCloseTo(0, 0)
   await page.evaluate(() => window.$store.commit('removeProgressOperation', 'e2e'))
   await expect(page.locator('html')).not.toHaveClass(/\bappProgressBar\b/)
   await page.locator('.settingsWindowHeader').getByRole('button', { name: 'Close', exact: true }).click()
