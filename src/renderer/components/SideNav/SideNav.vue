@@ -112,6 +112,7 @@
           exact-active-class=""
           class="navChannel channelLink"
           :class="{ 'router-link-active': shownSubscriptionGroupId === group.id }"
+          :aria-current="shownSubscriptionGroupId === group.id ? 'page' : null"
           :title="group.name"
           :aria-label="group.name"
           role="button"
@@ -345,10 +346,7 @@ const activeProfile = computed(() => {
   return store.getters.getActiveProfile
 })
 
-const { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail, pinnedSubscriptionGroups } = usePinnedNavigation()
-
-/** The group the subscriptions show, while they show */
-const shownSubscriptionGroupId = computed(() => route.path === '/subscriptions' ? store.getters.getActiveSubscriptionGroupId : null)
+const { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail, pinnedSubscriptionGroups, shownSubscriptionGroupId } = usePinnedNavigation()
 
 const subscriptionCollator = computed(() => (
   new Intl.Collator([locale.value, 'en'], { sensitivity: 'base', numeric: true })
@@ -567,6 +565,7 @@ const mobilePinnedItems = computed(() => [
     icon: group.icon,
     // Its path is the Subscriptions destination's, so it marks neither itself nor More active
     sharedPath: true,
+    current: shownSubscriptionGroupId.value === group.id,
   })),
   ...pinnedChannels.value.map(channel => ({
     key: `channel-${channel.id}`,

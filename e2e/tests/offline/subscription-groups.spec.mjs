@@ -376,8 +376,10 @@ test.describe('editing subscription groups', () => {
     await expect(pinned).toHaveAttribute('title', 'Music')
     // Every pinned group links to the subscriptions, so only the shown group's pin is active
     await expect(pinned).toHaveClass(/router-link-active/)
+    await expect(pinned).toHaveAttribute('aria-current', 'page')
     await groups(page).getByRole('tab', { name: 'All' }).click()
     await expect(pinned).not.toHaveClass(/router-link-active/)
+    await expect(pinned).not.toHaveAttribute('aria-current')
     await expect(feedVideo(page, 'Beta Channel upload')).toBeVisible()
 
     // The group leaves the address once selected, so its pin selects it again on the same page

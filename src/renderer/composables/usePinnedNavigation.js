@@ -1,4 +1,5 @@
 import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 
 import store from '../store/index'
 
@@ -61,5 +62,10 @@ export function usePinnedNavigation() {
     return getSavedVideoThumbnailUrl(video, backendPreference.value, currentInvidiousInstanceUrl.value, thumbnailPreference)
   }
 
-  return { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail, pinnedSubscriptionGroups }
+  // Every group's pin leads to the subscriptions, so the router would mark all of them active
+  const route = useRoute()
+  /** The group the subscriptions show, while they show */
+  const shownSubscriptionGroupId = computed(() => route.path === '/subscriptions' ? store.getters.getActiveSubscriptionGroupId : null)
+
+  return { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail, pinnedSubscriptionGroups, shownSubscriptionGroupId }
 }

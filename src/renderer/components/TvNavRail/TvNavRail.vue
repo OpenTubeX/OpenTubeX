@@ -73,6 +73,7 @@
           :key="group.id"
           class="tvNavItem"
           :to="group.route"
+          :aria-current="shownSubscriptionGroupId === group.id ? 'page' : null"
           :aria-label="group.name"
           :data-tab-title="group.name"
         >
@@ -190,7 +191,7 @@ import { translateProfileName } from '../../helpers/profileSwitching'
 
 const { t } = useI18n()
 const navigationItems = useNavigationItems()
-const { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail, pinnedSubscriptionGroups } = usePinnedNavigation()
+const { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail, pinnedSubscriptionGroups, shownSubscriptionGroupId } = usePinnedNavigation()
 // Without channel links, pinned channels lead nowhere.
 const shownPinnedChannels = computed(() => store.getters.getDisableChannelLinks ? [] : pinnedChannels.value)
 const route = useRoute()
