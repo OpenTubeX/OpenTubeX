@@ -328,8 +328,8 @@ User Playlists:
   This playlist is private or does not exist.: "Esta lista de reprodução é privada ou não existe."
   Pin to Navigation: "Afixar na navegação"
   Unpin from Navigation: "Desafixar da navegação"
-  Pin to Top: "Fixar no topo"
-  Unpin from Top: "Desafixar do topo"
+  Pin to Top of Playlists: "Fixar no topo das listas de reprodução"
+  Unpin from Top of Playlists: "Desafixar do topo das listas de reprodução"
   Pinned to Top: "Fixada no topo"
   Synced with YouTube: "Sincronizada com o YouTube"
   Delete YouTube Playlist Confirmation: "Eliminar esta lista de reprodução aqui e no YouTube? Esta ação não pode ser revertida."
@@ -1050,6 +1050,7 @@ Settings:
       Dim Only: "Apenas escurecer"
     Click Scrollbar Track to Scroll: "Deslocar ao clicar na barra de deslocamento"
   Player Settings:
+    Autoplay Videos Opened in Background: "Iniciar vídeos em separadores em segundo plano quando mudar para eles"
     Expanded Ambient Mode: "Modo ambiente expandido"
     Ambient Mode Strength: "Intensidade do modo ambiente"
     Navigation Keys Follow Focus: "As teclas de navegação seguem o foco"

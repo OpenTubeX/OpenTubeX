@@ -375,8 +375,8 @@ User Playlists:
   Edit: "Επεξεργασία"
   Pin to Navigation: "Καρφίτσωμα στην πλοήγηση"
   Unpin from Navigation: "Ξεκαρφίτσωμα από την πλοήγηση"
-  Pin to Top: "Καρφίτσωμα στην κορυφή"
-  Unpin from Top: "Ξεκαρφίτσωμα από την κορυφή"
+  Pin to Top of Playlists: "Καρφίτσωμα στην κορυφή των λιστών αναπαραγωγής"
+  Unpin from Top of Playlists: "Ξεκαρφίτσωμα από την κορυφή των λιστών αναπαραγωγής"
   Pinned to Top: "Καρφιτσωμένη στην κορυφή"
   Reorder Hint: Σύρετε ή χρησιμοποιήστε τα πλήκτρα βέλους για αναδιάταξη
   Add new videos to the top (custom order): "Προσθήκη νέων βίντεο στην κορυφή (προσαρμοσμένη σειρά)"
@@ -1095,6 +1095,7 @@ Settings:
       Dim Only: "Μόνο σκίαση"
     Click Scrollbar Track to Scroll: "Κύλιση με κλικ στη γραμμή κύλισης"
   Player Settings:
+    Autoplay Videos Opened in Background: "Έναρξη βίντεο σε καρτέλες παρασκηνίου όταν μεταβαίνετε σε αυτές"
     Expanded Ambient Mode: "Εκτεταμένη λειτουργία περιβάλλοντος"
     Ambient Mode Strength: "Ένταση λειτουργίας περιβάλλοντος"
     Navigation Keys Follow Focus: "Τα πλήκτρα πλοήγησης ακολουθούν την εστίαση"

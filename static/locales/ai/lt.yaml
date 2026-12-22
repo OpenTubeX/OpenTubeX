@@ -413,8 +413,8 @@ User Playlists:
   This playlist is private or does not exist.: "Šis grojaraštis yra privatus arba neegzistuoja."
   Pin to Navigation: "Prisegti prie naršymo"
   Unpin from Navigation: "Atsegti nuo naršymo"
-  Pin to Top: "Prisegti viršuje"
-  Unpin from Top: "Atsegti nuo viršaus"
+  Pin to Top of Playlists: "Prisegti grojaraščių viršuje"
+  Unpin from Top of Playlists: "Atsegti nuo grojaraščių viršaus"
   Pinned to Top: "Prisegta viršuje"
   Reorder Hint: Vilkite arba naudokite rodyklių klavišus, kad pakeistumėte tvarką
   Add new videos to the top (custom order): "Pridėti naujus vaizdo įrašus viršuje (pasirinktinė tvarka)"
@@ -1279,6 +1279,7 @@ Settings:
       Dim Only: "Tik pritemdyti"
     Click Scrollbar Track to Scroll: "Slinkti spustelėjus slinkties juostą"
   Player Settings:
+    Autoplay Videos Opened in Background: "Paleisti fono skirtukų vaizdo įrašus, kai į juos persijungiate"
     Expanded Ambient Mode: "Išplėstas fono apšvietimo režimas"
     Ambient Mode Strength: "Fono apšvietimo stiprumas"
     Navigation Keys Follow Focus: "Naršymo klavišai seka fokusą"

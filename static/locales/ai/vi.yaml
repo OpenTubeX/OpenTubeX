@@ -375,8 +375,8 @@ User Playlists:
   Edit: "Chỉnh sửa"
   Pin to Navigation: "Ghim vào thanh điều hướng"
   Unpin from Navigation: "Bỏ ghim khỏi thanh điều hướng"
-  Pin to Top: "Ghim lên đầu"
-  Unpin from Top: "Bỏ ghim khỏi đầu"
+  Pin to Top of Playlists: "Ghim lên đầu danh sách phát"
+  Unpin from Top of Playlists: "Bỏ ghim khỏi đầu danh sách phát"
   Pinned to Top: "Đã ghim lên đầu"
   Synced with YouTube: "Đã đồng bộ với YouTube"
   Delete YouTube Playlist Confirmation: "Xóa danh sách phát này ở đây và trên YouTube? Việc này sẽ không thể được hoàn tác."
@@ -1095,6 +1095,7 @@ Settings:
       Dim Only: "Chỉ làm tối"
     Click Scrollbar Track to Scroll: "Cuộn bằng cách nhấp vào thanh cuộn"
   Player Settings:
+    Autoplay Videos Opened in Background: "Bắt đầu video trong các thẻ nền khi bạn chuyển sang chúng"
     Expanded Ambient Mode: "Chế độ ánh sáng nền mở rộng"
     Ambient Mode Strength: "Cường độ ánh sáng nền"
     Navigation Keys Follow Focus: "Phím điều hướng theo tiêu điểm"

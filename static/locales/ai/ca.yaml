@@ -457,8 +457,8 @@ User Playlists:
   This playlist is private or does not exist.: "Aquesta llista de reproducció és privada o no existeix."
   Pin to Navigation: "Fixa a la navegació"
   Unpin from Navigation: "Deixa de fixar a la navegació"
-  Pin to Top: "Fixa a dalt"
-  Unpin from Top: "Deixa de fixar a dalt"
+  Pin to Top of Playlists: "Fixa a dalt de les llistes de reproducció"
+  Unpin from Top of Playlists: "Deixa de fixar a dalt de les llistes de reproducció"
   Pinned to Top: "Fixada a dalt"
   Reorder Hint: Arrossegueu o utilitzeu les tecles de fletxa per reordenar
   Add new videos to the top (custom order): "Afegeix els vídeos nous al principi (ordre personalitzat)"
@@ -1339,6 +1339,7 @@ Settings:
       Dim Only: "Només enfosqueix"
     Click Scrollbar Track to Scroll: "Desplaça fent clic a la barra de desplaçament"
   Player Settings:
+    Autoplay Videos Opened in Background: "Inicia els vídeos de les pestanyes en segon pla quan hi canviïs"
     Expanded Ambient Mode: "Mode ambiental ampliat"
     Ambient Mode Strength: "Intensitat del mode ambiental"
     Navigation Keys Follow Focus: "Les tecles de navegació segueixen el focus"

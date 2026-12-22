@@ -348,8 +348,8 @@ User Playlists:
   Edit: "Modifier"
   Pin to Navigation: "Épingler à la navigation"
   Unpin from Navigation: "Retirer de la navigation"
-  Pin to Top: "Épingler en haut"
-  Unpin from Top: "Désépingler du haut"
+  Pin to Top of Playlists: "Épingler en haut des playlists"
+  Unpin from Top of Playlists: "Désépingler du haut des playlists"
   Pinned to Top: "Épinglée en haut"
   Reorder Hint: Faites glisser ou utilisez les touches fléchées pour réorganiser
   Add new videos to the top (custom order): "Ajouter les nouvelles vidéos en haut (ordre personnalisé)"
@@ -1067,6 +1067,7 @@ Settings:
       Dim Only: "Assombrir uniquement"
     Click Scrollbar Track to Scroll: "Faire défiler en cliquant sur la barre de défilement"
   Player Settings:
+    Autoplay Videos Opened in Background: "Lancer les vidéos des onglets en arrière-plan lorsque vous y passez"
     Expanded Ambient Mode: "Mode ambiant étendu"
     Ambient Mode Strength: "Intensité du mode ambiant"
     Navigation Keys Follow Focus: "Les touches de navigation suivent le focus"

@@ -378,8 +378,8 @@ User Playlists:
   This playlist is private or does not exist.: "Deze afspeellijst is privé of bestaat niet."
   Pin to Navigation: "Vastmaken aan navigatie"
   Unpin from Navigation: "Losmaken van navigatie"
-  Pin to Top: "Bovenaan vastzetten"
-  Unpin from Top: "Bovenaan losmaken"
+  Pin to Top of Playlists: "Bovenaan afspeellijsten vastzetten"
+  Unpin from Top of Playlists: "Bovenaan afspeellijsten losmaken"
   Pinned to Top: "Bovenaan vastgezet"
   Reorder Hint: Sleep of gebruik de pijltjestoetsen om de volgorde te wijzigen
   Add new videos to the top (custom order): "Nieuwe video’s bovenaan toevoegen (aangepaste volgorde)"
@@ -1100,6 +1100,7 @@ Settings:
       Dim Only: "Alleen dimmen"
     Click Scrollbar Track to Scroll: "Scrollen door op de schuifbalk te klikken"
   Player Settings:
+    Autoplay Videos Opened in Background: "Video’s in achtergrondtabbladen starten wanneer je ernaar overschakelt"
     Expanded Ambient Mode: "Uitgebreide sfeermodus"
     Ambient Mode Strength: "Sterkte van sfeermodus"
     Navigation Keys Follow Focus: "Navigatietoetsen volgen de focus"

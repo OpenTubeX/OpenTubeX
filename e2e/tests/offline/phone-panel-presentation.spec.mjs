@@ -228,7 +228,14 @@ for (const mode of ['browser', 'pip']) {
       }, mode)
       await expect(sheet).toHaveCount(0)
       if (mode === 'pip') await setWindowSize(app, page, { width: 450, height: 270 })
-      if (shorten) await description.evaluate(el => { el.textContent = 'Short description' })
+      // The views and date above the description take half the panel at 125%
+      // UI scale, so hide them too for the content to fit.
+      if (shorten) {
+        await description.evaluate(el => {
+          el.textContent = 'Short description'
+          el.parentElement.querySelector('.descriptionStats').style.display = 'none'
+        })
+      }
       if (mode === 'pip') await setWindowSize(app, page, { width: 480, height: 800 })
       await player.evaluate((el, mode) => {
         if (mode === 'browser') return document.exitFullscreen()

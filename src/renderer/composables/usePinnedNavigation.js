@@ -6,6 +6,7 @@ import store from '../store/index'
 import { youtubeImageUrlToInvidious } from '../helpers/api/invidious-image-url'
 import { getSavedVideoThumbnailUrl } from '../helpers/utils'
 import { getGroupIconProp } from '../helpers/groups'
+import { isValidPlaylistBookmark } from '../helpers/playlist-bookmarks'
 import { isPlatformEnabled } from '../helpers/platformEnabled'
 import { getPlatformChannelRoute } from '../../platforms/routes'
 
@@ -33,11 +34,25 @@ export function usePinnedNavigation() {
     return [{ ...channel, thumbnail, route: { path: `/channel/${channel.id}` } }]
   }))
 
+  // User playlists, and playlists that the active profile saved
   const pinnedPlaylists = computed(() => {
     const pinnedIds = store.getters.getPinnedPlaylistIds
     if (pinnedIds.length === 0) return []
     const playlists = new Map(store.getters.getAllPlaylists.map(playlist => [playlist._id, playlist]))
-    return pinnedIds.map(id => playlists.get(id)).filter(playlist => playlist != null)
+    const bookmarks = new Map(store.getters.getPlaylistBookmarks.filter(isValidPlaylistBookmark).map(bookmark => [bookmark.playlist.id, bookmark]))
+    return pinnedIds.flatMap(id => {
+      const playlist = playlists.get(id)
+      if (playlist != null) return [{ ...playlist, route: { path: `/playlist/${id}`, query: { playlistType: 'user' } } }]
+      const bookmark = bookmarks.get(id)
+      if (bookmark == null) return []
+      // Synced data can hold anything here, so only a string address counts.
+      const thumbnail = typeof bookmark.playlist.thumbnail_url === 'string' && bookmark.playlist.thumbnail_url !== '' ? bookmark.playlist.thumbnail_url : null
+      const query = {
+        ...(thumbnail ? { playlistThumbnail: thumbnail } : {}),
+        ...(bookmark.isShow === true ? { show: '1' } : {}),
+      }
+      return [{ _id: id, playlistName: bookmark.playlist.title, bookmarkThumbnail: thumbnail, route: { path: `/playlist/${id}`, query } }]
+    })
   })
 
   // A pinned group opens the subscriptions with that group selected
@@ -53,11 +68,18 @@ export function usePinnedNavigation() {
     })
   })
 
-  /** @param {{ customThumbnail?: string, videos: { videoId: string, thumbnail?: string }[] }} playlist */
+  /** @param {{ customThumbnail?: string, bookmarkThumbnail?: string | null, videos?: { videoId: string, thumbnail?: string }[] }} playlist */
   function pinnedPlaylistThumbnail(playlist) {
     const thumbnailPreference = store.getters.getThumbnailPreference
     if (thumbnailPreference === 'hidden') return null
     if (playlist.customThumbnail) return playlist.customThumbnail
+    // Saved playlists load their thumbnail through Invidious only when it is the backend, like on the Playlists page.
+    if (playlist.bookmarkThumbnail !== undefined) {
+      // Invidious serves video thumbnails at the same path as YouTube.
+      return playlist.bookmarkThumbnail && backendPreference.value === 'invidious'
+        ? playlist.bookmarkThumbnail.replace('https://i.ytimg.com', currentInvidiousInstanceUrl.value)
+        : playlist.bookmarkThumbnail
+    }
     const video = playlist.videos[0]
     if (video?.videoId == null) return null
     // Media from other sites keeps the thumbnail saved with it, so its address

@@ -6,6 +6,10 @@
  *
  * - `ft-cue-structured`: the cues are flex containers (e.g. TTML)
  * - `ft-cue-inline`: the cues are inline, such as one span per word
+ * - `ft-cue-own-background`: the cues paint their own backgrounds, such as the styled captions of
+ *   YouTube (`youtubeTimedText.js`). Shaka gives the wrapper the background of its cue, unless the
+ *   background is customized in the captions settings.
+ * - `ft-cue-vertical`: the cue's text runs vertically
  *
  * Shaka styles a cue before adding it, so the marks are in place before the
  * captions render.
@@ -32,6 +36,9 @@ export function setupCaptionCueLayout(videoContainer) {
       const displays = Array.from(wrapper.children, child => child instanceof HTMLElement ? child.style.display : '')
       wrapper.classList.toggle('ft-cue-structured', displays.includes('flex'))
       wrapper.classList.toggle('ft-cue-inline', displays.includes('inline'))
+      wrapper.classList.toggle('ft-cue-own-background', wrapper instanceof HTMLElement && wrapper.style.backgroundColor !== '')
+      const writingMode = wrapper.parentElement?.style.writingMode ?? ''
+      wrapper.classList.toggle('ft-cue-vertical', writingMode !== '' && writingMode !== 'horizontal-tb')
     }
   }
 

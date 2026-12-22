@@ -18,7 +18,7 @@ import watchQueue, {
 } from '../../src/renderer/store/modules/watch-queue.js'
 
 const playerSource = await readFile(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
-const autoplayStart = playerSource.indexOf('const autoplayVideos = computed(')
+const autoplayStart = playerSource.indexOf('const autoplayInOpenedTab = computed(')
 const autoplayEnd = playerSource.indexOf('\n})', autoplayStart) + '\n})'.length
 const autoplaySource = playerSource.slice(autoplayStart, autoplayEnd)
 
@@ -347,16 +347,17 @@ test('queued downloads explicitly start after loading even when general autoplay
   }
   watch.playNextQueuedVideo()
   watch.videoId = 'saved'
-  const autoplay = (active, presentedOutsideTab = false) => runInNewContext(autoplaySource + '\nautoplayVideos.value', {
+  const autoplay = (active, presentedOutsideTab = false, openedInBackground = false) => runInNewContext(autoplaySource + '\nautoplayVideos.value', {
     computed,
     suppressInitialAutoplay: false,
     autoplayRequested: { value: watch.queuedPlaybackVideoId === watch.videoId },
     store: watch.$store,
     isActiveTab: { value: active },
     presentedOutsideTab: { value: presentedOutsideTab },
-    props: { playsSilentlyInBackground: false },
+    props: { playsSilentlyInBackground: false, openedInBackground },
   })
   assert.equal(autoplay(true), true, 'the next queued file starts without enabling general autoplay')
+  assert.equal(autoplay(true, false, true), true, 'a queued file that loaded in a background tab starts when the tab opens, whatever its setting')
   assert.equal(autoplay(false), false, 'a hidden tab must not start playing')
   assert.equal(autoplay(false, true), true, 'the mini player of a hidden Watch page starts the next queued file')
   await watch.handleVideoLoaded({ duration: 4 })
@@ -436,6 +437,7 @@ test('queued autoplay ends after playback starts so later source loads obey the 
     suppressInitialAutoplay: false,
     store: { getters: { getAutoplayVideos: false } },
     isActiveTab: { value: true },
+    props: {},
     shortsNavigationSuspended: { value: false },
     hasPlaybackPosition: { value: false },
     showPoster: { value: true },

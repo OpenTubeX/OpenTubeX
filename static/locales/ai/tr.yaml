@@ -375,8 +375,8 @@ User Playlists:
   Edit: "Düzenle"
   Pin to Navigation: "Gezinmeye sabitle"
   Unpin from Navigation: "Gezinmeden sabitlemeyi kaldır"
-  Pin to Top: "En üste sabitle"
-  Unpin from Top: "En üstten sabitlemeyi kaldır"
+  Pin to Top of Playlists: "Oynatma listelerinde en üste sabitle"
+  Unpin from Top of Playlists: "Oynatma listelerinde en üstten sabitlemeyi kaldır"
   Pinned to Top: "En üste sabitlendi"
   Synced with YouTube: "YouTube ile eşitlendi"
   Delete YouTube Playlist Confirmation: "Bu oynatma listesi burada ve YouTube'da silinsin mi? Bu işlem geri alınamaz."
@@ -1095,6 +1095,7 @@ Settings:
       Dim Only: "Yalnızca karart"
     Click Scrollbar Track to Scroll: "Kaydırma çubuğuna tıklayarak kaydır"
   Player Settings:
+    Autoplay Videos Opened in Background: "Arka plan sekmelerindeki videoları onlara geçtiğinizde başlat"
     Expanded Ambient Mode: "Genişletilmiş Ambiyans Modu"
     Ambient Mode Strength: "Ambiyans Modu gücü"
     Navigation Keys Follow Focus: "Gezinme tuşları odağı izler"

@@ -375,8 +375,8 @@ User Playlists:
   Edit: "編輯"
   Pin to Navigation: "釘選到導覽列"
   Unpin from Navigation: "從導覽列取消釘選"
-  Pin to Top: "置頂"
-  Unpin from Top: "取消置頂"
+  Pin to Top of Playlists: "在播放清單中置頂"
+  Unpin from Top of Playlists: "在播放清單中取消置頂"
   Pinned to Top: "已置頂"
   Synced with YouTube: "已與 YouTube 同步"
   Delete YouTube Playlist Confirmation: "要在這裡和 YouTube 上刪除這個播放清單嗎？這無法還原。"
@@ -1095,6 +1095,7 @@ Settings:
       Dim Only: "僅變暗"
     Click Scrollbar Track to Scroll: "點擊捲軸軌道來捲動"
   Player Settings:
+    Autoplay Videos Opened in Background: "切換到背景分頁時開始播放其中的影片"
     Expanded Ambient Mode: "延伸微光模式"
     Ambient Mode Strength: "微光模式強度"
     Navigation Keys Follow Focus: "導覽鍵跟隨焦點"

@@ -392,8 +392,8 @@ User Playlists:
   This playlist is private or does not exist.: "Гэты плэй-ліст прыватны або не існуе."
   Pin to Navigation: "Замацаваць у навігацыі"
   Unpin from Navigation: "Адмацаваць ад навігацыі"
-  Pin to Top: "Замацаваць уверсе"
-  Unpin from Top: "Адмацаваць зверху"
+  Pin to Top of Playlists: "Замацаваць уверсе плэй-лістоў"
+  Unpin from Top of Playlists: "Адмацаваць зверху плэй-лістоў"
   Pinned to Top: "Замацавана ўверсе"
   Reorder Hint: Перацягніце або выкарыстоўвайце клавішы са стрэлкамі, каб змяніць парадак
   Add new videos to the top (custom order): "Дадаваць новыя відэа ў пачатак (уласны парадак)"
@@ -1120,6 +1120,7 @@ Settings:
       Dim Only: "Толькі зацямняць"
     Click Scrollbar Track to Scroll: "Пракручваць пстрычкай па паласе пракруткі"
   Player Settings:
+    Autoplay Videos Opened in Background: "Запускаць відэа ў фонавых укладках, калі вы пераключаецеся на іх"
     Expanded Ambient Mode: "Пашыраная фонавая падсветка"
     Ambient Mode Strength: "Яркасць фонавай падсветкі"
     Navigation Keys Follow Focus: "Клавішы навігацыі ідуць за фокусам"

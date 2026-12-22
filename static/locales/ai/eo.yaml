@@ -487,8 +487,8 @@ User Playlists:
   No Unavailable Videos Found With Unchecked Videos: "Neniuj nedisponeblaj videaĵoj troviĝis. Ne kontroleblaj: {uncertain}."
   Pin to Navigation: Alpingli al navigado
   Unpin from Navigation: Malalpingli el navigado
-  Pin to Top: "Fiksi supre"
-  Unpin from Top: "Malfiksi de supre"
+  Pin to Top of Playlists: "Fiksi supre en Ludlistoj"
+  Unpin from Top of Playlists: "Malfiksi de supre en Ludlistoj"
   Pinned to Top: "Fiksita supre"
   Reorder Hint: Trenu aŭ uzu la sagoklavojn por reordigi
   SinglePlaylistView:
@@ -1177,6 +1177,7 @@ Settings:
       Dim Only: "Nur malheligi"
     Click Scrollbar Track to Scroll: "Rulumi per klako sur la rulumskalo"
   Player Settings:
+    Autoplay Videos Opened in Background: "Komenci videojn en fonaj langetoj kiam vi ŝanĝas al ili"
     Expanded Ambient Mode: "Etendita ĉirkaŭa reĝimo"
     Ambient Mode Strength: "Forto de ĉirkaŭa reĝimo"
     Navigation Keys Follow Focus: "Navigaj klavoj sekvas la fokuson"

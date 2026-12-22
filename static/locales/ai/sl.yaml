@@ -414,8 +414,8 @@ User Playlists:
   This playlist is private or does not exist.: "Ta seznam predvajanja je zaseben ali ne obstaja."
   Pin to Navigation: "Pripni v navigacijo"
   Unpin from Navigation: "Odpni iz navigacije"
-  Pin to Top: "Pripni na vrh"
-  Unpin from Top: "Odpni z vrha"
+  Pin to Top of Playlists: "Pripni na vrh seznamov predvajanja"
+  Unpin from Top of Playlists: "Odpni z vrha seznamov predvajanja"
   Pinned to Top: "Pripeto na vrh"
   Synced with YouTube: "Sinhronizirano s storitvijo YouTube"
   Reorder Hint: Povlecite ali uporabite smerne tipke za spreminjanje vrstnega reda
@@ -1280,6 +1280,7 @@ Settings:
       Dim Only: "Samo zatemni"
     Click Scrollbar Track to Scroll: "Drsenje s klikom na drsnik"
   Player Settings:
+    Autoplay Videos Opened in Background: "Zaženi videoposnetke v zavihkih v ozadju, ko preklopite nanje"
     Expanded Ambient Mode: "Razširjeni ambientalni način"
     Ambient Mode Strength: "Moč ambientalnega načina"
     Navigation Keys Follow Focus: "Navigacijske tipke sledijo fokusu"

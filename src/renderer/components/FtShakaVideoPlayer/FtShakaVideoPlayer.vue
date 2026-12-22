@@ -168,7 +168,7 @@
         preload="auto"
         crossorigin="anonymous"
         playsinline
-        :autoplay="autoplayVideos || (!suppressInitialAutoplay && shortsPlayer && isActiveTab) ? true : null"
+        :autoplay="autoplayMedia ? true : null"
         :loop="shortsPlayer && loopShorts && !autoplayEnabled"
         @play="handlePlay"
         @playing="handlePlaying"
@@ -2012,6 +2012,7 @@ import { getFocusedControlPath, restoreControlFocus } from '../../helpers/player
 import { isEnteringIosPictureInPicture } from '../../helpers/player/iosAutoPictureInPicture'
 import { keepControlsShown } from '../../helpers/player/keepControlsShown'
 import { setupCaptionCueLayout } from '../../helpers/player/captionCueLayout'
+import { toNativeWebVtt, toStyledYouTubeCaptionUrl } from '../../helpers/player/youtubeTimedText'
 import { files as platformFiles } from '../../platform/files'
 import { folders } from '../../platform/folders'
 import { isAppHidden, getAndroidAppActive, waitForAndroidAppState } from '../../helpers/appVisibility.js'
@@ -2190,6 +2191,7 @@ import { ambientBackdropDownloaded } from '../../helpers/ambientBackdrop'
 import { CHAPTERS_DOCK, DOCKED_PANEL_CLOSE_ORDER, DOCKED_PANELS } from './opentubex/dockedPanels'
 import { useDockedPanels } from './opentubex/useDockedPanels'
 import { usePlayerPresentation } from './opentubex/usePlayerPresentation'
+import { useAmazonWebViewScrollHold } from './opentubex/useAmazonWebViewScrollHold'
 import { NORMAL_PLAYBACK_RATE, normalizePlaybackRate, usePlaybackRate } from './opentubex/usePlaybackRate'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP, getPlaybackRatePresets } from '../../helpers/player/playbackRates'
 import { hasCoarsePointer, hasTouchScreen } from '../../helpers/touchScreen'
@@ -2447,6 +2449,11 @@ const props = defineProps({
    * as a live stream that the app plays on its own until the user opens its tab
    */
   playsSilentlyInBackground: {
+    type: Boolean,
+    default: false
+  },
+  // The video started loading in a tab the user had not opened yet
+  openedInBackground: {
     type: Boolean,
     default: false
   },
@@ -3034,6 +3041,8 @@ const {
   isFullscreenOrFullWindow,
   isPlayerFullscreenOrFullWindow,
 } = usePlayerPresentation({ getUi: () => ui })
+// Kept-alive Shorts and players in background tabs keep their presentation state.
+useAmazonWebViewScrollHold(computed(() => playerIsPresented.value && fullscreenOrFullWindow.value))
 const pictureInPictureActive = ref(false)
 const mobileAdjustmentsVisible = ref(!isAppHidden())
 let androidFullscreenHost = null
@@ -3756,10 +3765,36 @@ watch(() => props.autoplayRequested, requested => {
   if (requested) autoplayRequested.value = true
 })
 
+// Whether a video that started loading in a background tab may start once the
+// user opens the tab. Queue requests and autoplay advances start either way.
+const autoplayInOpenedTab = computed(() => !props.openedInBackground || autoplayRequested.value ||
+  store.getters.getAutoplayVideosOpenedInBackground)
+
 /** @type {import('vue').ComputedRef<boolean>} */
 const autoplayVideos = computed(() => {
   return (autoplayRequested.value || (!suppressInitialAutoplay && store.getters.getAutoplayVideos)) &&
-    (isActiveTab.value || presentedOutsideTab.value || props.playsSilentlyInBackground)
+    ((isActiveTab.value && autoplayInOpenedTab.value) || presentedOutsideTab.value || props.playsSilentlyInBackground)
+})
+
+/** Shorts autoplay even when videos don't. */
+const autoplayMedia = computed(() => autoplayVideos.value ||
+  (!suppressInitialAutoplay && props.shortsPlayer && isActiveTab.value && autoplayInOpenedTab.value))
+
+// The media element reads its autoplay attribute only until it has enough
+// data, so a video that loaded in a background tab starts here, the first time
+// the user opens the tab, unless something already played or paused it. One
+// that is still loading starts through the attribute.
+let startWhenTabOpens = !isActiveTab.value
+watch(isActiveTab, active => {
+  if (!active || !startWhenTabOpens) return
+  startWhenTabOpens = false
+  const mediaElement = video.value
+  if (!props.openedInBackground || !autoplayMedia.value || !mediaElement?.paused || mediaElement.ended ||
+    mediaElement.played.length > 0 || initialAutoplayCanceled ||
+    (!hasLoaded.value && mediaElement.readyState < HTMLMediaElement.HAVE_ENOUGH_DATA)) return
+  play().catch(error => {
+    if (error?.name !== 'AbortError') console.warn('Could not play the video', error)
+  })
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -10391,7 +10426,7 @@ let captionTranslationSelectionGeneration = 0
 // Whether the user picked the shown captions, rather than a default or a restored choice, which
 // decides whether translating them counts as automatic, see `translationModelDownloads`.
 let captionsChosenByUser = false
-let nextTranslatedCaptionPlaceholder = 0
+let nextNativeCaptionPlaceholder = 0
 
 /** A translated caption track that could not be translated, which playback goes on without. */
 class CaptionTranslationError extends Error {
@@ -10516,13 +10551,21 @@ async function addCaptionTrack(caption, captionPlayer = player) {
   const generation = loadGeneration
   const loaded = hasLoaded.value
   const translated = isTranslatedCaptionUrl(caption.url)
-  const nativeTrack = translated && captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS
-  // Shaka would load other formats of native tracks right away, so a translation starts as an empty WebVTT track.
-  const url = !translated
-    ? await getSubtitleRequestUrl(caption.url, store.getters)
-    : nativeTrack
-      ? `data:text/vtt;charset=utf-8,WEBVTT%0A%0ANOTE%20${++nextTranslatedCaptionPlaceholder}%0A`
-      : caption.url
+  // Shaka parses YouTube's styled format itself, while track elements only read WebVTT
+  const styledUrl = toStyledYouTubeCaptionUrl(caption.url)
+  // Shaka would load other formats of native tracks right away, so a translation or styled captions
+  // start as an empty WebVTT track, which they replace once they are shown.
+  const nativeTrack = captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS && (translated || styledUrl !== caption.url)
+  const url = nativeTrack
+    ? `data:text/vtt;charset=utf-8,WEBVTT%0A%0ANOTE%20${++nextNativeCaptionPlaceholder}%0A`
+    : translated
+      ? caption.url
+      // Track elements read only WebVTT that the browser parses, while Shaka's parser also reads
+      // YouTube's srv3 captions and fixes YouTube's WebVTT in local files, see `CaptionTextParser`.
+      // The caption keeps its text, as a later source can play with Shaka's parser again.
+      : captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS && caption.url.startsWith('data:text/vtt')
+        ? `data:text/vtt;charset=utf-8,${encodeURIComponent(toNativeWebVtt(decodeURIComponent(caption.url.slice(caption.url.indexOf(',') + 1))))}`
+        : await getSubtitleRequestUrl(styledUrl, store.getters)
   // A source that loaded while the request was authenticated adds its own captions
   if (generation !== loadGeneration || (loaded && !hasLoaded.value)) return null
   const track = await captionPlayer.addTextTrackAsync(
@@ -10535,7 +10578,16 @@ async function addCaptionTrack(caption, captionPlayer = player) {
   )
   if (nativeTrack) {
     const element = [...captionPlayer.getMediaElement()?.querySelectorAll('track') ?? []].find(element => element.src === url)
-    if (element) loadNativeTranslationWhenShown(element, caption.url)
+    if (element && translated) {
+      const nativeUrl = toNativeCaptionUrl(caption.url)
+      loadNativeTrackWhenShown(element, () => getTranslatedCaptionRequestUrl(nativeUrl, caption.url), 'Failed to translate the captions')
+    } else if (element) {
+      loadNativeTrackWhenShown(element, async () => {
+        const response = await fetch(await getSubtitleRequestUrl(styledUrl, store.getters))
+        if (!response.ok) throw new Error(`Captions request failed with HTTP ${response.status}`)
+        return `data:text/vtt;charset=utf-8,${encodeURIComponent(toNativeWebVtt(await response.text()))}`
+      }, 'Failed to load the captions')
+    }
   }
   if (!captionSources.has(captionPlayer)) captionSources.set(captionPlayer, new Map())
   captionSources.get(captionPlayer).set(track.id, caption)
@@ -10553,15 +10605,15 @@ function toNativeCaptionUrl(captionUrl) {
 }
 
 /**
- * Loads the translation of a native track once it is shown, again after an
+ * Loads the captions of a native track once it is shown, again after an
  * attempt failed, until the track is removed.
  * @param {HTMLTrackElement} element
- * @param {string} captionUrl
+ * @param {() => Promise<string>} getSource the URL of the captions
+ * @param {string} errorMessage
  */
-function loadNativeTranslationWhenShown(element, captionUrl) {
+function loadNativeTrackWhenShown(element, getSource, errorMessage) {
   const textTracks = element.parentElement?.textTracks
   if (!textTracks) return
-  const url = toNativeCaptionUrl(captionUrl)
   let loading = false
   // Captions turned off and on again while loading, which can now be the user's pick
   let changedWhileLoading = false
@@ -10578,11 +10630,11 @@ function loadNativeTranslationWhenShown(element, captionUrl) {
     loading = true
     changedWhileLoading = false
     try {
-      element.src = await getTranslatedCaptionRequestUrl(url, captionUrl)
+      element.src = await getSource()
       textTracks.removeEventListener('change', load)
       return
     } catch (error) {
-      if (!(error instanceof TranslationDownloadNotConfirmedError)) console.error('Failed to translate the captions', error)
+      if (!(error instanceof TranslationDownloadNotConfirmedError)) console.error(errorMessage, error)
     } finally {
       loading = false
     }

@@ -376,8 +376,8 @@ User Playlists:
   This playlist is private or does not exist.: "Mae'r rhestr chwarae hon yn breifat neu nid yw'n bodoli."
   Pin to Navigation: "Pinio i'r Llywio"
   Unpin from Navigation: "Dad-binio o'r Llywio"
-  Pin to Top: "Pinio i’r brig"
-  Unpin from Top: "Dadbinio o’r brig"
+  Pin to Top of Playlists: "Pinio i frig y Rhestrau"
+  Unpin from Top of Playlists: "Dadbinio o frig y Rhestrau"
   Pinned to Top: "Wedi’i binio i’r brig"
   Reorder Hint: Llusgwch neu defnyddiwch y bysellau saeth i aildrefnu
   Add new videos to the top (custom order): "Ychwanegu fideos newydd ar y brig (trefn bersonol)"
@@ -1096,6 +1096,7 @@ Settings:
       Dim Only: "Pylu yn unig"
     Click Scrollbar Track to Scroll: "Clicio'r bar sgrolio i sgrolio"
   Player Settings:
+    Autoplay Videos Opened in Background: "Dechrau fideos mewn tabiau cefndir pan fyddwch yn newid iddynt"
     Expanded Ambient Mode: "Modd amgylchynol estynedig"
     Ambient Mode Strength: "Cryfder y modd amgylchynol"
     Navigation Keys Follow Focus: "Bysellau llywio yn dilyn y ffocws"

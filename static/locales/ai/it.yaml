@@ -375,8 +375,8 @@ User Playlists:
   Edit: "Modifica"
   Pin to Navigation: "Fissa nella navigazione"
   Unpin from Navigation: "Rimuovi dalla navigazione"
-  Pin to Top: "Fissa in alto"
-  Unpin from Top: "Rimuovi dall’alto"
+  Pin to Top of Playlists: "Fissa in alto nelle playlist"
+  Unpin from Top of Playlists: "Rimuovi dall’alto delle playlist"
   Pinned to Top: "Fissata in alto"
   Reorder Hint: Trascina o usa i tasti freccia per riordinare
   Add new videos to the top (custom order): "Aggiungi i nuovi video in cima (ordine personalizzato)"
@@ -1094,6 +1094,7 @@ Settings:
       Dim Only: "Solo scurisci"
     Click Scrollbar Track to Scroll: "Scorri facendo clic sulla barra di scorrimento"
   Player Settings:
+    Autoplay Videos Opened in Background: "Avvia i video delle schede in background quando passi a esse"
     Expanded Ambient Mode: "Modalità ambiente estesa"
     Ambient Mode Strength: "Intensità della modalità ambiente"
     Navigation Keys Follow Focus: "I tasti di navigazione seguono il focus"

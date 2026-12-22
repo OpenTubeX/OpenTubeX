@@ -385,8 +385,10 @@ test.describe('native caption timing', () => {
   test('applies the offset when native captions finish loading while paused', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page, { captionVideoIds: ['jNQXAC9IVRw'] })
     let releaseCaptions
+    let captionsRequested = false
     const captionsReady = new Promise(resolve => { releaseCaptions = resolve })
     await page.route('https://www.youtube.com/api/timedtext**', async route => {
+      captionsRequested = true
       await captionsReady
       await route.fulfill({
         status: 200,
@@ -395,10 +397,9 @@ test.describe('native caption timing', () => {
       })
     })
     try {
-      // A loading native track holds back playback, so pause before it loads.
+      // Pause while the captions of the native track load.
       const video = await openMockedVideo(page, undefined, { waitForPlayback: false })
-      await expect.poll(() => video.evaluate(element => Array.from(element.querySelectorAll('track'))
-        .some(track => track.readyState === HTMLTrackElement.LOADING))).toBe(true)
+      await expect.poll(() => captionsRequested).toBe(true)
       await video.evaluate(element => {
         element.pause()
         element.currentTime = 4

@@ -375,8 +375,8 @@ User Playlists:
   Edit: "Breyta"
   Pin to Navigation: "Festa við valmynd"
   Unpin from Navigation: "Losa úr valmynd"
-  Pin to Top: "Festa efst"
-  Unpin from Top: "Losa efst"
+  Pin to Top of Playlists: "Festa efst í spilunarlistum"
+  Unpin from Top of Playlists: "Losa efst í spilunarlistum"
   Pinned to Top: "Fest efst"
   Reorder Hint: Dragðu eða notaðu örvalyklana til að endurraða
   Add new videos to the top (custom order): "Bæta nýjum myndskeiðum efst (sérsniðin röð)"
@@ -1095,6 +1095,7 @@ Settings:
       Dim Only: "Aðeins dekkja"
     Click Scrollbar Track to Scroll: "Fletta með því að smella á skrunstiku"
   Player Settings:
+    Autoplay Videos Opened in Background: "Ræsa myndskeið í bakgrunnsflipum þegar þú skiptir yfir á þá"
     Expanded Ambient Mode: "Útvíkkuð umhverfislýsing"
     Ambient Mode Strength: "Styrkur umhverfislýsingar"
     Navigation Keys Follow Focus: "Leiðsagnarlyklar fylgja fókus"

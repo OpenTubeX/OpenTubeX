@@ -380,8 +380,8 @@ User Playlists:
   This playlist is private or does not exist.: "Ова плејлиста је приватна или не постоји."
   Pin to Navigation: "Закачи у навигацију"
   Unpin from Navigation: "Откачи из навигације"
-  Pin to Top: "Закачи на врх"
-  Unpin from Top: "Откачи са врха"
+  Pin to Top of Playlists: "Закачи на врх плејлиста"
+  Unpin from Top of Playlists: "Откачи са врха плејлиста"
   Pinned to Top: "Закачено на врх"
   Synced with YouTube: "Синхронизовано са YouTube-ом"
   Delete YouTube Playlist Confirmation: "Желите ли да избришете ову плејлисту овде и на YouTube-у? Ово се не може поништити."
@@ -1108,6 +1108,7 @@ Settings:
       Dim Only: "Само затамни"
     Click Scrollbar Track to Scroll: "Померање кликом на траку за померање"
   Player Settings:
+    Autoplay Videos Opened in Background: "Покрени видео снимке у позадинским картицама када пређете на њих"
     Expanded Ambient Mode: "Проширени амбијентални режим"
     Ambient Mode Strength: "Јачина амбијенталног режима"
     Navigation Keys Follow Focus: "Тастери за навигацију прате фокус"

@@ -393,8 +393,8 @@ User Playlists:
   This playlist is private or does not exist.: "이 재생목록은 비공개이거나 존재하지 않습니다."
   Pin to Navigation: "탐색 메뉴에 고정"
   Unpin from Navigation: "탐색 메뉴에서 고정 해제"
-  Pin to Top: "맨 위에 고정"
-  Unpin from Top: "맨 위 고정 해제"
+  Pin to Top of Playlists: "재생 목록 맨 위에 고정"
+  Unpin from Top of Playlists: "재생 목록 맨 위 고정 해제"
   Pinned to Top: "맨 위에 고정됨"
   Reorder Hint: 드래그하거나 화살표 키를 사용해 순서 변경
   Add new videos to the top (custom order): "새 동영상을 맨 위에 추가 (사용자 지정 순서)"
@@ -1258,6 +1258,7 @@ Settings:
       Dim Only: "어둡게만"
     Click Scrollbar Track to Scroll: "스크롤바를 클릭하여 스크롤"
   Player Settings:
+    Autoplay Videos Opened in Background: "백그라운드 탭의 동영상을 해당 탭으로 전환할 때 재생"
     Expanded Ambient Mode: "확장 앰비언트 모드"
     Ambient Mode Strength: "앰비언트 모드 강도"
     Navigation Keys Follow Focus: "탐색 키가 포커스를 따름"

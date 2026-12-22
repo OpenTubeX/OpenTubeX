@@ -328,8 +328,8 @@ User Playlists:
   Edit: "Editar"
   Pin to Navigation: "Fixar na navegação"
   Unpin from Navigation: "Desafixar da navegação"
-  Pin to Top: "Fixar no topo"
-  Unpin from Top: "Desafixar do topo"
+  Pin to Top of Playlists: "Fixar no topo das playlists"
+  Unpin from Top of Playlists: "Desafixar do topo das playlists"
   Pinned to Top: "Fixada no topo"
   Synced with YouTube: "Sincronizada com o YouTube"
   Delete YouTube Playlist Confirmation: "Excluir esta playlist aqui e no YouTube? Isto não pode ser desfeito."
@@ -1047,6 +1047,7 @@ Settings:
       Dim Only: "Apenas escurecer"
     Click Scrollbar Track to Scroll: "Rolar ao clicar na barra de rolagem"
   Player Settings:
+    Autoplay Videos Opened in Background: "Iniciar vídeos em abas em segundo plano quando você mudar para elas"
     Expanded Ambient Mode: "Modo ambiente expandido"
     Ambient Mode Strength: "Intensidade do modo ambiente"
     Navigation Keys Follow Focus: "As teclas de navegação seguem o foco"

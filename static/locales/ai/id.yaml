@@ -375,8 +375,8 @@ User Playlists:
   Edit: "Sunting"
   Pin to Navigation: "Sematkan ke Navigasi"
   Unpin from Navigation: "Lepas Sematan dari Navigasi"
-  Pin to Top: "Sematkan di atas"
-  Unpin from Top: "Lepas sematan dari atas"
+  Pin to Top of Playlists: "Sematkan di atas Daftar Putar"
+  Unpin from Top of Playlists: "Lepas sematan dari atas Daftar Putar"
   Pinned to Top: "Disematkan di atas"
   Reorder Hint: Seret atau gunakan tombol panah untuk mengurutkan ulang
   Add new videos to the top (custom order): "Tambahkan video baru di bagian atas (urutan khusus)"
@@ -1095,6 +1095,7 @@ Settings:
       Dim Only: "Redupkan saja"
     Click Scrollbar Track to Scroll: "Gulir dengan mengeklik bilah gulir"
   Player Settings:
+    Autoplay Videos Opened in Background: "Mulai video di tab latar belakang saat Anda beralih ke tab tersebut"
     Expanded Ambient Mode: "Mode Ambien yang diperluas"
     Ambient Mode Strength: "Kekuatan Mode Ambien"
     Navigation Keys Follow Focus: "Tombol navigasi mengikuti fokus"

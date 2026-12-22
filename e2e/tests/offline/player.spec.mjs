@@ -283,8 +283,39 @@ test('a Short opened in a background tab never starts playback', async ({ app, p
   }))).toEqual({ paused: true, currentTime: 0 })
 })
 
+test('a video loaded in a background tab starts the first time its tab is shown', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  const firstTabId = await page.evaluate(() => window.ftElectron.tabs.getState()).then(state => state.activeTabId)
+  const backgroundTab = await page.evaluate(() => window.ftElectron.tabs.create({
+    route: '/watch/background-video',
+    title: 'Background video',
+    makeActive: false,
+    preloadInBackground: true
+  }))
+  const tabContent = page.locator(`.tabContent[data-tab-id="${backgroundTab.id}"]`)
+  const video = tabContent.locator('video')
+  await expect(video).toHaveCount(1, { timeout: 30_000 })
+  // Media that has enough data no longer reads its autoplay attribute.
+  await expect.poll(() => video.evaluate(element => element.readyState), { timeout: 30_000 }).toBe(4)
+  expect(await video.evaluate(element => element.played.length)).toBe(0)
+
+  await page.evaluate(id => window.ftElectron.tabs.activate(id), backgroundTab.id)
+  await waitForPlayback(page)
+
+  // Later visits leave a video the user paused alone.
+  await video.evaluate(element => element.pause())
+  await page.evaluate(id => window.ftElectron.tabs.activate(id), firstTabId)
+  await expect(tabContent).toHaveAttribute('aria-hidden', 'true')
+  await page.evaluate(id => window.ftElectron.tabs.activate(id), backgroundTab.id)
+  await expect(tabContent).toHaveAttribute('aria-hidden', 'false')
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  expect(await video.evaluate(element => element.paused)).toBe(true)
+})
+
 test('a video loaded in a background tab plays from its controls once shown', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
+  // Keeps the video paused when its tab is shown.
+  await page.evaluate(() => window.$store.dispatch('updateAutoplayVideosOpenedInBackground', false))
   const backgroundTab = await page.evaluate(() => window.ftElectron.tabs.create({
     route: '/watch/background-video',
     title: 'Background video',

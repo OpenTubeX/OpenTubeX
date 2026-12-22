@@ -375,8 +375,8 @@ User Playlists:
   Edit: "Змінити"
   Pin to Navigation: "Закріпити в навігації"
   Unpin from Navigation: "Відкріпити від навігації"
-  Pin to Top: "Закріпити вгорі"
-  Unpin from Top: "Відкріпити згори"
+  Pin to Top of Playlists: "Закріпити вгорі добірок"
+  Unpin from Top of Playlists: "Відкріпити згори добірок"
   Pinned to Top: "Закріплено вгорі"
   Synced with YouTube: "Синхронізовано з YouTube"
   Delete YouTube Playlist Confirmation: "Видалити цю добірку тут і на YouTube? Це неможливо скасувати."
@@ -1095,6 +1095,7 @@ Settings:
       Dim Only: "Лише затемнювати"
     Click Scrollbar Track to Scroll: "Прокручування клацанням по смузі прокручування"
   Player Settings:
+    Autoplay Videos Opened in Background: "Запускати відео у фонових вкладках, коли ви переходите до них"
     Expanded Ambient Mode: "Розширений фоновий режим"
     Ambient Mode Strength: "Яскравість фонового режиму"
     Navigation Keys Follow Focus: "Клавіші навігації йдуть за фокусом"

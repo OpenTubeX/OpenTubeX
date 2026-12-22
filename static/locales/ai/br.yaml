@@ -375,8 +375,8 @@ User Playlists:
   Edit: "Kemmañ"
   Pin to Navigation: "Spilhennañ er merdeiñ"
   Unpin from Navigation: "Dispilhennañ eus ar merdeiñ"
-  Pin to Top: "Spilhennañ e penn"
-  Unpin from Top: "Dispilhennañ eus ar penn"
+  Pin to Top of Playlists: "Spilhennañ e penn ar rolloù videoioù"
+  Unpin from Top of Playlists: "Dispilhennañ eus penn ar rolloù videoioù"
   Pinned to Top: "Spilhennet e penn"
   Reorder Hint: Riklit pe implijit an touchennoù biroù evit adkempenn
   Add new videos to the top (custom order): "Ouzhpennañ ar videoioù nevez e penn al listenn (urzh personelaet)"
@@ -1095,6 +1095,7 @@ Settings:
       Dim Only: "Teñvalaat hepken"
     Click Scrollbar Track to Scroll: "Klikañ war ar varrenn dibunañ evit dibunañ"
   Player Settings:
+    Autoplay Videos Opened in Background: "Loc’hañ ar videoioù en ivinelloù a-dreñv pa gemmit davete"
     Expanded Ambient Mode: "Mod endro astennet"
     Ambient Mode Strength: "Nerzh ar mod endro"
     Navigation Keys Follow Focus: "An alc'hwezioù merdeiñ a heuilh ar fokus"

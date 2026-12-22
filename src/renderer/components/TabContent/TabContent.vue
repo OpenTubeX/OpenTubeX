@@ -100,7 +100,11 @@ import { createAndroidBackSlidePreview } from '../../helpers/androidBackSlide'
 import { getFixedBackgroundContainment, getWindowFieldPlacement } from '../../helpers/fixedBackground'
 import { resumeWindowedListRemeasures } from '../../helpers/windowedList'
 import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
-import { HIDES_WITH_CONTENT_VISIBILITY } from '../../helpers/rendered'
+import { AVOIDS_CONTENT_VISIBILITY, HIDES_WITH_CONTENT_VISIBILITY } from '../../helpers/rendered'
+
+// Its descendant selectors restyle a whole page when it is hidden or shown,
+// even where they never match, so only the builds they are for load them.
+if (AVOIDS_CONTENT_VISIBILITY) import('./noContentVisibility.css')
 
 const TAB_LOADER_SELECTOR = '[data-tab-loading-indicator]'
 const TAB_LOADER_LOADING_SOURCE = 'loader'
@@ -836,7 +840,8 @@ function cancelLoaderSettle() {
 }
 
 /* The fallbacks above and below also apply where content-visibility is turned
-   off (AVOIDS_CONTENT_VISIBILITY in rendered.js). */
+   off (AVOIDS_CONTENT_VISIBILITY in rendered.js), and noContentVisibility.css
+   pauses the animations there. */
 :global(:root.noContentVisibility .backgroundTab) {
   display: none;
 }
@@ -849,19 +854,6 @@ function cancelLoaderSettle() {
 :global(:root.noContentVisibility .pageSwipePrewarm) {
   pointer-events: none;
 }
-
-/* stylelint-disable selector-max-compound-selectors -- the fallback's selectors below the root class */
-:global(:root.noContentVisibility .pageSwipePrewarm),
-:global(:root.noContentVisibility .pageSwipePrewarm *),
-:global(:root.noContentVisibility .pageSwipePrewarm *::before),
-:global(:root.noContentVisibility .pageSwipePrewarm *::after),
-:global(:root.noContentVisibility .tabContent:not(.hasWatchPreview) > .browsingBehindWatch),
-:global(:root.noContentVisibility .tabContent:not(.hasWatchPreview) > .browsingBehindWatch *),
-:global(:root.noContentVisibility .tabContent:not(.hasWatchPreview) > .browsingBehindWatch *::before),
-:global(:root.noContentVisibility .tabContent:not(.hasWatchPreview) > .browsingBehindWatch *::after) {
-  animation-play-state: paused !important;
-}
-/* stylelint-enable selector-max-compound-selectors */
 
 .browsingBehindWatch {
   position: absolute;

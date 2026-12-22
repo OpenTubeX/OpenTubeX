@@ -375,8 +375,8 @@ User Playlists:
   Edit: "Editatu"
   Pin to Navigation: "Ainguratu nabigazioan"
   Unpin from Navigation: "Desainguratu nabigaziotik"
-  Pin to Top: "Ainguratu goian"
-  Unpin from Top: "Desainguratu goitik"
+  Pin to Top of Playlists: "Ainguratu erreprodukzio-zerrenden goian"
+  Unpin from Top of Playlists: "Desainguratu erreprodukzio-zerrenden goitik"
   Pinned to Top: "Goian ainguratuta"
   Reorder Hint: Arrastatu edo erabili gezi-teklak berrordenatzeko
   Add new videos to the top (custom order): "Gehitu bideo berriak hasieran (ordena pertsonalizatua)"
@@ -1095,6 +1095,7 @@ Settings:
       Dim Only: "Ilundu soilik"
     Click Scrollbar Track to Scroll: "Korritu korritze-barran klik eginez"
   Player Settings:
+    Autoplay Videos Opened in Background: "Hasi atzeko planoko fitxetako bideoak haietara aldatzean"
     Expanded Ambient Mode: "Giro-modu hedatua"
     Ambient Mode Strength: "Giro-moduaren indarra"
     Navigation Keys Follow Focus: "Nabigazio-teklek fokuari jarraitzen diote"

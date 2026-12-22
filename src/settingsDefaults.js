@@ -46,6 +46,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     skipUnavailablePlaylistVideos: true,
     showUpNextPrompt: false,
     autoplayVideos: true,
+    // Start a video that loaded in a background tab when the user first switches to the tab
+    autoplayVideosOpenedInBackground: true,
     // Pause and keep stream-failure recovery errors visible instead of a toast
     pauseOnStreamRecovery: false,
     // Pause while the player or the device's media volume is muted, and resume once it isn't

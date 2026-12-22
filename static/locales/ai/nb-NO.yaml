@@ -375,8 +375,8 @@ User Playlists:
   Edit: "Rediger"
   Pin to Navigation: "Fest til navigasjonen"
   Unpin from Navigation: "Løsne fra navigasjonen"
-  Pin to Top: "Fest øverst"
-  Unpin from Top: "Løsne fra toppen"
+  Pin to Top of Playlists: "Fest øverst i spillelister"
+  Unpin from Top of Playlists: "Løsne fra toppen av spillelister"
   Pinned to Top: "Festet øverst"
   Reorder Hint: Dra eller bruk piltastene for å endre rekkefølgen
   Add new videos to the top (custom order): "Legg til nye videoer øverst (egendefinert rekkefølge)"
@@ -1095,6 +1095,7 @@ Settings:
       Dim Only: "Bare demp"
     Click Scrollbar Track to Scroll: "Rull ved å klikke på rullefeltet"
   Player Settings:
+    Autoplay Videos Opened in Background: "Start videoer i bakgrunnsfaner når du bytter til dem"
     Expanded Ambient Mode: "Utvidet stemningsmodus"
     Ambient Mode Strength: "Styrke på stemningsmodus"
     Navigation Keys Follow Focus: "Navigasjonstaster følger fokus"

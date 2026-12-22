@@ -375,8 +375,8 @@ User Playlists:
   Edit: "Muokkaa"
   Pin to Navigation: "Kiinnitä navigointiin"
   Unpin from Navigation: "Irrota navigoinnista"
-  Pin to Top: "Kiinnitä ylös"
-  Unpin from Top: "Irrota ylhäältä"
+  Pin to Top of Playlists: "Kiinnitä soittolistojen kärkeen"
+  Unpin from Top of Playlists: "Irrota soittolistojen kärjestä"
   Pinned to Top: "Kiinnitetty ylös"
   Reorder Hint: Järjestä uudelleen vetämällä tai nuolinäppäimillä
   Add new videos to the top (custom order): "Lisää uudet videot alkuun (oma järjestys)"
@@ -1095,6 +1095,7 @@ Settings:
       Dim Only: "Vain himmennä"
     Click Scrollbar Track to Scroll: "Vieritä napsauttamalla vierityspalkkia"
   Player Settings:
+    Autoplay Videos Opened in Background: "Aloita taustavälilehtien videot, kun siirryt niihin"
     Expanded Ambient Mode: "Laajennettu tunnelmavalaistus"
     Ambient Mode Strength: "Tunnelmavalaistuksen voimakkuus"
     Navigation Keys Follow Focus: "Siirtymisnäppäimet seuraavat kohdistusta"

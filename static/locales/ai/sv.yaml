@@ -375,8 +375,8 @@ User Playlists:
   Edit: "Redigera"
   Pin to Navigation: "Fäst i navigeringen"
   Unpin from Navigation: "Lossa från navigeringen"
-  Pin to Top: "Fäst överst"
-  Unpin from Top: "Lossa från toppen"
+  Pin to Top of Playlists: "Fäst överst i spellistor"
+  Unpin from Top of Playlists: "Lossa från toppen av spellistor"
   Pinned to Top: "Fäst överst"
   Synced with YouTube: "Synkroniserad med YouTube"
   Delete YouTube Playlist Confirmation: "Vill du ta bort den här spellistan här och på YouTube? Detta kan inte ångras."
@@ -1094,6 +1094,7 @@ Settings:
       Dim Only: "Tona endast ned"
     Click Scrollbar Track to Scroll: "Rulla genom att klicka på rullningslisten"
   Player Settings:
+    Autoplay Videos Opened in Background: "Starta videor i bakgrundsflikar när du byter till dem"
     Expanded Ambient Mode: "Utökad stämningsbelysning"
     Ambient Mode Strength: "Stämningsbelysningens styrka"
     Navigation Keys Follow Focus: "Navigeringstangenter följer fokus"
