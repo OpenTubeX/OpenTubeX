@@ -6358,8 +6358,8 @@ function isPlayerSurfaceTarget(target) {
 const mobileAdjustments = createMobilePlayerAdjustments({
   // iOS sets the device brightness, which has no override to hand back.
   systemBrightness: !process.env.IS_IOS,
-  // Swipes adjust the speed like the slider.
-  getPlaybackRateOptions: () => ({ maximum: maxVideoPlaybackRate.value, step: PLAYBACK_RATE_SLIDER_STEP }),
+  // Swipes move in Playback speed steps; the slider is there for finer speeds.
+  getPlaybackRateOptions: () => ({ maximum: maxVideoPlaybackRate.value, step: videoPlaybackRateInterval.value }),
   async read(action) {
     if (action === 'speed') {
       cancelTemporaryPlaybackRateHolds()

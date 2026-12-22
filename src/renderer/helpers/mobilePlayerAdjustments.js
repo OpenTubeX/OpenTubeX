@@ -1,3 +1,5 @@
+import { PLAYBACK_RATE_SLIDER_MIN } from './player/playbackRates.js'
+
 // Android's window brightness override that follows the system brightness.
 export const SYSTEM_BRIGHTNESS = -1
 // How far past 1% a brightness swipe must go to return to system brightness.
@@ -43,7 +45,9 @@ export function createMobilePlayerAdjustments({ read, write, onChange, onError, 
       const speed = current.action === 'speed'
       const brightness = current.action === 'brightness'
       const { maximum = 1, step = 0 } = speed ? getPlaybackRateOptions() : {}
-      const minimum = speed ? Math.max(0.1, step) : brightness ? 0.01 : 0
+      // Stop at the slider's minimum, like the speed menu's - button, rather than
+      // at the first step, which 0.5x and 1x steps would keep the swipe above.
+      const minimum = speed ? PLAYBACK_RATE_SLIDER_MIN : brightness ? 0.01 : 0
       // Swiping past 1% crosses a short range that ends in system brightness.
       // Leaving it takes the same distance back up, so jitter cannot flash 1%.
       const lowest = brightness && systemBrightness ? minimum - SYSTEM_BRIGHTNESS_SWIPE : minimum
