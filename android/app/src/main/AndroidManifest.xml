@@ -480,6 +480,8 @@
                 <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/downloads/" /></uri-relative-filter-group>
                 <uri-relative-filter-group android:allow="false"><data android:path="/drops" /></uri-relative-filter-group>
                 <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/drops/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/embed" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/embed/" /></uri-relative-filter-group>
                 <uri-relative-filter-group android:allow="false"><data android:path="/friends" /></uri-relative-filter-group>
                 <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/friends/" /></uri-relative-filter-group>
                 <uri-relative-filter-group android:allow="false"><data android:path="/inventory" /></uri-relative-filter-group>

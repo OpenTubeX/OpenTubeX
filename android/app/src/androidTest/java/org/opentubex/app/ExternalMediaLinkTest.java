@@ -134,6 +134,7 @@ public class ExternalMediaLinkTest {
         "https://www.twitch.tv/p/en/legal/terms-of-service/",
         "https://www.twitch.tv/login",
         "https://www.twitch.tv/u",
+        "https://www.twitch.tv/embed/example/chat?parent=example.org",
         "https://clips.twitch.tv/",
     };
 
