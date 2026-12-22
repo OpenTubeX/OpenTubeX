@@ -246,7 +246,11 @@
   box-shadow: none;
 }
 
-:global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container:focus-visible:is(:fullscreen, .fullWindow) .shaka-play-button) {
+/* stylelint-disable-next-line selector-max-compound-selectors */
+:global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container:focus-visible:is(:fullscreen, .fullWindow) .shaka-big-buttons-container > .shaka-play-button),
+/* Without the center button, the control bar's play button takes the ring. */
+/* stylelint-disable-next-line selector-max-compound-selectors */
+:global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container:focus-visible:is(:fullscreen, .fullWindow):not(:has(.shaka-big-buttons-container > .shaka-play-button)) .shaka-controls-button-panel > .shaka-play-button) {
   outline: 3px solid var(--primary-color);
   outline-offset: 3px;
 }
