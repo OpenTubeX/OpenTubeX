@@ -368,12 +368,15 @@ window.addEventListener('keyup', stopHeldScroll, { capture: true, passive: true 
 // A click can move the focus to a control that takes the keys, or open a dialog.
 window.addEventListener('focusin', stopHeldScroll, { capture: true, passive: true })
 window.addEventListener('blur', stopHeldScroll)
+// A click can switch the tab or page that a started sequence would act on.
+window.addEventListener('pointerdown', resetSequence, { capture: true, passive: true })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleKeydown, { capture: true })
   window.removeEventListener('keyup', stopHeldScroll, { capture: true })
   window.removeEventListener('focusin', stopHeldScroll, { capture: true })
   window.removeEventListener('blur', stopHeldScroll)
+  window.removeEventListener('pointerdown', resetSequence, { capture: true })
   resetSequence()
   stopHeldScroll()
   hideHints()
