@@ -26,7 +26,7 @@ test('Electron runs as the JavaScript runtime only for yt-dlp builds that accept
   }
 })
 
-test('only downloads that write subtitles load the caption translation plugin, unless translating on the device', () => {
+test('only downloads that write subtitles load the caption translation plugin', () => {
   // yt-dlp stops when a `--use-postprocessor` plugin fails to import
   const plugin = ['--plugin-dirs', '/plugins', '--use-postprocessor', 'OpenTubeXCaptionTranslation:when=video']
   const video = buildYtDlpDownloadArguments({ videoId, mode: 'video' }).args
@@ -38,11 +38,6 @@ test('only downloads that write subtitles load the caption translation plugin, u
   assert.deepEqual(captionTranslationArguments('2026.12.12', '/plugins', [...subtitles, '--no-plugin-dirs']), [])
   // Older releases cannot load plugins from a folder
   assert.deepEqual(captionTranslationArguments('2025.02.18', '/plugins', subtitles), [])
-  // Translating on the device sends no caption text to YouTube, so the plugin leaves the subtitles to yt-dlp
-  const onDevice = buildYtDlpDownloadArguments({ videoId, mode: 'video', includeSubtitles: true }, '', 'device').args
-  assert.equal(onDevice[onDevice.indexOf('opentubex:caption_translation=off') - 1], '--extractor-args')
-  assert.ok(!buildYtDlpDownloadArguments({ videoId, mode: 'video' }, '', 'device').args.includes('opentubex:caption_translation=off'))
-  assert.ok(!subtitles.includes('opentubex:caption_translation=off'))
 })
 
 test('external media downloads use their web URL without treating it as a YouTube ID', () => {

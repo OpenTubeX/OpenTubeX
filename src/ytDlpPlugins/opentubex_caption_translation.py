@@ -277,7 +277,7 @@ class OpenTubeXCaptionTranslationPP(PostProcessor):
 
     def run(self, info):
         # Playback lookups list the subtitles with `--simulate`, which still runs this
-        # Translating on the device promises to send no text anywhere
+        # Android turns it off for users translating on the device, which promises to send no text anywhere
         disabled = (self.get_param('extractor_args') or {}).get('opentubex', {}).get('caption_translation') == ['off']
         if (disabled or self.get_param('simulate')
                 or not (self.get_param('writesubtitles') or self.get_param('writeautomaticsub'))

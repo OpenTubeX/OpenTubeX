@@ -701,6 +701,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
         IOSYtDlpRuntime.run(["operation": "download", "payload": payload, "args": args,
                              "cookies": configuration["useCookies"] as? Bool == true ? configuration["cookies"] ?? "" : "",
                              "bandwidth": configuration["bandwidth"] ?? "",
+                             "translateCaptions": configuration["translateCaptions"] as? Bool ?? true,
                              "concurrency": limit, "parts": parts,
                              "staging": staging.path, "progressFile": progressFile(for: id).path,
                              "controlFile": controlFile(for: id).path, "logFile": logFile(for: id).path]) { [weak self] result in

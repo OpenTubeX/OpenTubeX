@@ -41,7 +41,7 @@ function configuration() {
       titleExcludes: rule.titleExcludes.split(',').map(term => term.trim()).filter(Boolean)
     }
     try {
-      rules[channelId] = { rule, payload, args: buildYtDlpDownloadArguments(payload, store.getters.getYtDlpDownloadCustomArgs, store.getters.getTranslationService).args }
+      rules[channelId] = { rule, payload, args: buildYtDlpDownloadArguments(payload, store.getters.getYtDlpDownloadCustomArgs).args }
     } catch (error) { console.warn('Invalid automatic download options', error) }
   }
   const conditions = store.getters.getYtDlpAutomaticDownloadConditions
@@ -54,6 +54,8 @@ function configuration() {
     bandwidth: store.getters.getYtDlpDownloadBandwidthLimit,
     folder: store.getters.getYtDlpDownloadFolderPath,
     channel: store.getters.getYtDlpChannel,
+    // Read when a download starts, as the post-processor's fallback sends caption text to YouTube
+    translateCaptions: store.getters.getTranslationService !== 'device',
     enabled: store.getters.getEnableDownloads,
     automaticRequireUnmetered: automaticDownloadConditions.includes('unmetered'),
     automaticRequireCharging: automaticDownloadConditions.includes('charging'),
@@ -107,7 +109,7 @@ const capacitor = {
         const permission = await LocalNotifications.checkPermissions()
         if (permission.display === 'prompt' || permission.display === 'prompt-with-rationale') await LocalNotifications.requestPermissions()
       }
-      const { args } = buildYtDlpDownloadArguments(payload, store.getters.getYtDlpDownloadCustomArgs, store.getters.getTranslationService)
+      const { args } = buildYtDlpDownloadArguments(payload, store.getters.getYtDlpDownloadCustomArgs)
       // The queue allows at most 10 concurrent downloads
       const partLimit = Math.min(10, playlistDownloadPartLimit(payload, args))
       return await native.download({
@@ -134,7 +136,7 @@ const capacitor = {
       for (const download of downloads) {
         if (!download.args && download.retryPayload && download.status !== 'completed') {
           try {
-            resumeArguments[download.id] = buildYtDlpDownloadArguments(download.retryPayload, store.getters.getYtDlpDownloadCustomArgs, store.getters.getTranslationService).args
+            resumeArguments[download.id] = buildYtDlpDownloadArguments(download.retryPayload, store.getters.getYtDlpDownloadCustomArgs).args
           } catch (error) {
             console.warn('Could not restore download arguments', error)
             if (['queued', 'paused'].includes(download.status)) failedResumeArguments[download.id] = error.message

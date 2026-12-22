@@ -53,6 +53,14 @@ class FakeYoutubeDL(bridge.yt_dlp.YoutubeDL):
         return 0
 
 
+class RecordingYoutubeDL(FakeYoutubeDL):
+    instance = None
+
+    def download(self, urls):
+        RecordingYoutubeDL.instance = self
+        return super().download(urls)
+
+
 class RateLimitedYoutubeDL(FakeYoutubeDL):
     def extract_info(self, _url, download=False):
         self.options['logger'].warning('[youtube] Unable to download API page: HTTP Error 429: Too Many Requests')
@@ -252,6 +260,22 @@ print(context.cert_store_stats()['x509_ca'])
         # The renderer retries with other clients only when it sees the 429
         with self.assertRaisesRegex(bridge.yt_dlp.utils.DownloadError, r'^HTTP Error 429: '):
             bridge._extract({'args': ['--ignore-no-formats-error', 'https://www.youtube.com/watch?v=abc']})
+
+    @patch.object(bridge.yt_dlp, 'YoutubeDL', RecordingYoutubeDL)
+    def test_downloads_translating_on_the_device_leave_out_caption_translation(self):
+        # Its fallback sends the caption text to YouTube
+        for translate in [True, False]:
+            with self.subTest(translate=translate), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                bridge._download({
+                    'payload': {'mode': 'video', 'videoId': 'abcdefghijk'},
+                    'args': ['--write-auto-subs', 'https://www.youtube.com/watch?v=abcdefghijk'],
+                    'staging': str(root), 'progressFile': str(root / 'progress.json'),
+                    'controlFile': str(root / 'control'), 'translateCaptions': translate,
+                })
+                post_processors = RecordingYoutubeDL.instance._pps['video']
+                self.assertEqual(any(isinstance(pp, bridge.OpenTubeXCaptionTranslationPP) for pp in post_processors),
+                                 translate)
 
     @patch.object(bridge.yt_dlp, 'YoutubeDL', FakeYoutubeDL)
     def test_download_reports_progress_and_saved_file(self):

@@ -909,8 +909,7 @@ async function startYtDlpDownload(
   const downloadFolder = await getDownloadFolder()
   // The global custom arguments lead these, so they can keep a playlist in one process.
   const { args: builtArgs, truncatesLongTitles, directoryFields } =
-    buildYtDlpDownloadArguments(payload, typeof globalCustomArgsSetting === 'string' ? globalCustomArgsSetting : '',
-      await readSetting('translationService'))
+    buildYtDlpDownloadArguments(payload, typeof globalCustomArgsSetting === 'string' ? globalCustomArgsSetting : '')
   const commandArgs = builtArgs.map(arg => arg === `video:${LIVE_PREFIX}%(is_live)s\t%(duration|)s`
     ? `video:${LIVE_LINE_PREFIX}%(is_live)s\t%(duration|)s`
     : arg)

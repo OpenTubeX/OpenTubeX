@@ -205,6 +205,8 @@ export async function prependCaptionTranslationArguments(executable, args) {
   ytDlpPluginInstalled ??= existsSync(
     join(ytDlpPluginDirectory, 'opentubex/yt_dlp_plugins/postprocessor/opentubex_caption_translation.py'))
   if (!ytDlpPluginInstalled) return
+  // Translating on the device promises to send no text anywhere, which the post-processor's fallback does
+  if (await readSetting('translationService') === 'device') return
   // Leading, so a custom argument missing its value cannot take one of these as its value.
   args.unshift(...captionTranslationArguments(await getYtDlpVersion(executable), ytDlpPluginDirectory, args))
 }
