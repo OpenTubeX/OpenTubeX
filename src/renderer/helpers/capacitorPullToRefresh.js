@@ -12,9 +12,11 @@ const EXCLUDED_TARGETS = '[data-playlist-drag-item] .grabBar, [data-playlist-dra
 const EXCLUDED_ROUTES = new Set(['stats'])
 
 export function canPullToRefreshTarget(target, root, pageScrollY) {
-  if (!target || !root?.contains(target) || root.closest('[inert]') || pageScrollY > 1 || target.closest(EXCLUDED_TARGETS)) {
+  if (!target || !root || root.closest('[inert]') || pageScrollY > 1 || target.closest(EXCLUDED_TARGETS)) {
     return false
   }
+  // Elements around the page are only hit on the empty space beside or below it.
+  if (!root.contains(target) && !target.contains(root)) return false
 
   // Nested scrollers own their gestures even when they happen to be at the top.
   // Check ancestors beyond the tab root too, in case a page acquires a wrapper.

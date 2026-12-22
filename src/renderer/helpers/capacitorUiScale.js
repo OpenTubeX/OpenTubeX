@@ -29,12 +29,23 @@ export function createCapacitorUiScale(window, document) {
     // WebKit can retain a stale visualViewport.scale after PiP returns while
     // reporting an unscaled width. The window width stays independent of zoom.
     const windowWidth = androidReturnWidth ?? window.outerWidth
-    const baseWidth = Math.round(Number.isFinite(windowWidth) && windowWidth > 0
+    const visualWidth = window.visualViewport.width * window.visualViewport.scale
+    // Android rounds outerWidth up, for example to 412 on a 411.43px wide screen.
+    // A page laid out for that is a little larger than the screen, so it scrolls
+    // by a pixel or two in both directions, which also blocks pull to refresh.
+    // iOS window widths are whole CSS pixels already.
+    const roundedWidth = !process.env.IS_IOS && Math.abs(windowWidth - visualWidth) <= 1
+    const exactWidth = Number.isFinite(windowWidth) && windowWidth > 0 && !roundedWidth
       ? windowWidth
-      : window.visualViewport.width * window.visualViewport.scale)
-    if (baseWidth <= 0) return
-    const width = Math.max(1, Math.round(baseWidth * 100 / scale))
-    const zoom = baseWidth / width
+      : visualWidth
+    // Android lays the page out in whole device pixels.
+    const pixelRatio = (!process.env.IS_IOS && window.devicePixelRatio) || 1
+    const basePixels = Math.round(exactWidth * pixelRatio)
+    if (!(basePixels > 0)) return
+    const pixels = Math.max(1, Math.round(basePixels * 100 / scale))
+    // Android rounds the layout width down, so never write less than the whole pixels.
+    const width = Math.ceil(pixels / pixelRatio * 1000) / 1000
+    const zoom = basePixels / pixels
     const content = `width=${width}, initial-scale=${zoom}, user-scalable=no, viewport-fit=cover`
     if (content === lastContent) return
     lastContent = content
