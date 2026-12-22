@@ -193,8 +193,6 @@ def translate_cues(texts, translate):
                   for part in distribute_text(line, [len(texts[index]) for index in sentence])]
                  if len(lines) == len(sources)
                  else distribute_text(' '.join(lines), [len(texts[index]) for index in indices]))
-        if all(part == '' for part in parts):
-            return
         for index, part in zip(indices, parts):
             translated[index] = part
 
@@ -267,6 +265,16 @@ def _is_subtitle(text, subtitle_format):
 
 
 class OpenTubeXCaptionTranslationPP(PostProcessor):
+    def __init__(self, downloader=None, stopped=None):
+        super().__init__(downloader)
+        # iOS stops a download by creating a file, which its progress hooks only check during downloads
+        self._stopped = stopped or (lambda: False)
+
+    def _raise_if_stopped(self):
+        if self._stopped():
+            from yt_dlp.utils import DownloadError
+            raise DownloadError('Download interrupted')
+
     def run(self, info):
         # Playback lookups list the subtitles with `--simulate`, which still runs this
         if (self.get_param('simulate') or not (self.get_param('writesubtitles') or self.get_param('writeautomaticsub'))
@@ -275,6 +283,7 @@ class OpenTubeXCaptionTranslationPP(PostProcessor):
         # Translations of one track share its download, or the error it failed with
         originals = {}
         for language, subtitle in (info.get('requested_subtitles') or {}).items():
+            self._raise_if_stopped()
             url = subtitle.get('url')
             subtitle_format = subtitle.get('ext')
             target = translation_language(url) if subtitle.get('data') is None else None
@@ -308,6 +317,7 @@ class OpenTubeXCaptionTranslationPP(PostProcessor):
                 subtitle['data'] = translate_subtitle(
                     originals[source], subtitle_format, lambda text: self._translate(text, target, info['id']))
             except Exception as error:
+                self._raise_if_stopped()
                 # Left to yt-dlp, which requests YouTube's translation as it would without this
                 self.report_warning(f'Unable to translate the {language} subtitles: {error}')
         return [], info
@@ -330,14 +340,19 @@ class OpenTubeXCaptionTranslationPP(PostProcessor):
             return response.read().decode('utf-8')
 
     def _translate(self, text, target_language, video_id):
+        self._raise_if_stopped()
         try:
-            return self._request_translation(text, target_language, video_id)
+            translated = self._request_translation(text, target_language, video_id)
         except Exception:
             # Music notes translate fine, so they are only dropped after a rejection
             sanitized = '\n'.join(sanitize_translation_source(line) for line in text.split('\n'))
             if sanitized == text:
                 raise
-            return self._request_translation(sanitized, target_language, video_id)
+            translated = self._request_translation(sanitized, target_language, video_id)
+        # Keeping the original text, as playback does, would save a track partly in another language
+        if not translated.strip():
+            raise ValueError('YouTube returned an empty translation')
+        return translated
 
     def _request_translation(self, text, target_language, video_id):
         youtube = self._downloader.get_info_extractor('Youtube')

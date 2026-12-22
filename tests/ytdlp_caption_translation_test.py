@@ -2,6 +2,7 @@ from pathlib import Path
 import tempfile
 import types
 import unittest
+import unittest.mock
 import urllib.parse
 
 from yt_dlp import YoutubeDL
@@ -132,6 +133,24 @@ class CaptionTranslationTest(unittest.TestCase):
         # The original track's failure is not requested again for each translation
         self.assertEqual(len(self.fetched), 1)
         self.assertEqual(len(self.warnings), 2)
+
+    def test_leaves_subtitles_with_an_empty_translation_to_yt_dlp(self):
+        _, pp = self.post_processor(translate=lambda text, _language: '' if 'Fish' in text else text)
+        subtitles = {'de': {'ext': 'srt', 'url': URL}}
+        with unittest.mock.patch.object(translation, 'MAX_BATCH_CHARACTERS', 1):
+            pp.run(self.info(subtitles))
+        self.assertIsNone(subtitles['de'].get('data'))
+        self.assertEqual(len(self.warnings), 1)
+
+    def test_stops_translating_when_the_download_stops(self):
+        _, pp = self.post_processor()
+        # Stopped while the original track downloads
+        pp._stopped = lambda: len(self.fetched) > 0
+        subtitles = {'de': {'ext': 'srt', 'url': URL}}
+        with self.assertRaisesRegex(Exception, 'Download interrupted'):
+            pp.run(self.info(subtitles))
+        self.assertEqual(self.translated, [])
+        self.assertIsNone(subtitles['de'].get('data'))
 
     def test_retries_without_the_symbols_the_service_rejects(self):
         def translate(text, language):
