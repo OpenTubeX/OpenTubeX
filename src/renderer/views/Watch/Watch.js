@@ -2293,7 +2293,7 @@ export default defineComponent({
     this.videoId = this.tabRoute.params.id
     this.takePlayedQueueVideo()
     this.isShort = this.tabRoute.query.short === 'true'
-    this.useCustomShortsPlayerForCurrentVideo = this.$store.getters.getUseCustomShortsPlayer
+    this.useCustomShortsPlayerForCurrentVideo = this.shortsPlayerEnabled()
     this.videoAspectRatio = this.isShort ? 9 / 16 : null
     // The queue moved on from media on another page.
     if (takeQueuedPlayback(this.tabId, this.tabRoute.fullPath)) this.queuedPlaybackVideoId = this.videoId
@@ -2415,6 +2415,13 @@ export default defineComponent({
     releaseAndroidRotationFullscreenHandoff(this.$el)
   },
   methods: {
+    /**
+     * The TV layout plays Shorts in its full-window player, whose controls the
+     * remote reaches and which hide while the video plays.
+     */
+    shortsPlayerEnabled() {
+      return this.$store.getters.getUseCustomShortsPlayer && !this.tvLayout
+    },
     openPhonePanel(panel) {
       this.mobilePanel = panel
       if (panel === 'chapters') this.showSidebarChapters = true
@@ -3315,7 +3322,7 @@ export default defineComponent({
         if (videoIdChanged) {
           this.takePlayedQueueVideo()
           this.watchedPlaylistVideoRemoval = null
-          this.useCustomShortsPlayerForCurrentVideo = this.$store.getters.getUseCustomShortsPlayer
+          this.useCustomShortsPlayerForCurrentVideo = this.shortsPlayerEnabled()
           this.youTubeAccountPlaybackVideoId = null
           this.playbackRecovery.resetForVideo()
           this.streamRecoveryNotice = null

@@ -206,6 +206,23 @@ test('a video plays on the whole screen, where Back shows what plays next and th
   await expect(card).toBeFocused()
 })
 
+test('a Short plays in the full-window player, whose seek bar the remote reaches', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await page.locator('.tvNavRail').getByRole('button', { name: 'Search', exact: true }).click()
+  const searchInput = page.locator('.topNav .searchInput input')
+  await searchInput.fill(`https://www.youtube.com/shorts/${watchHistoryEntry.videoId}`)
+  await searchInput.press('Enter')
+  await expect(page).toHaveURL(new RegExp(`#/watch/${watchHistoryEntry.videoId}\\?short=true`))
+
+  const player = page.locator(`${activeTab} .ftVideoPlayer`)
+  await expect(player).toHaveClass(/\bfullWindow\b/)
+  await expect(player).not.toHaveClass(/\bshortsPlayer\b/)
+  await waitForPlayback(page)
+  await expect(player).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(player.locator('.shaka-seek-bar')).toBeFocused()
+})
+
 test('the mini player docks in the corner after the video leaves the whole screen', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await goTo(page, 'home')

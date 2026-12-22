@@ -479,14 +479,14 @@
           :icon="['fas', 'smartphone']"
         />
         <FtSettingSwitchRow
-          v-if="useCustomShortsPlayer"
+          v-if="shortsPlayerSettingsShown"
           setting="loopShorts"
           :title="t('Settings.Player Settings.Loop Shorts')"
           :description="t('Tooltips.Player Settings.Loop Shorts')"
           :icon="['fas', 'replay']"
         />
         <FtSettingSwitchRow
-          v-if="useCustomShortsPlayer"
+          v-if="shortsPlayerSettingsShown"
           setting="autoplayNextShort"
           :title="t('Settings.Player Settings.Autoplay Next Short')"
           :tooltip="t('Tooltips.Player Settings.Autoplay Next Short')"
@@ -1273,6 +1273,8 @@ const hideRecommendedVideos = computed(() => store.getters.getHideRecommendedVid
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const useCustomShortsPlayer = computed(() => store.getters.getUseCustomShortsPlayer)
+// The TV layout plays Shorts in its full-window player, which neither loops them nor moves to the next one.
+const shortsPlayerSettingsShown = computed(() => useCustomShortsPlayer.value && !store.getters.getTvLayout)
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const enterFullscreenOnDisplayRotate = computed(() => store.getters.getEnterFullscreenOnDisplayRotate)

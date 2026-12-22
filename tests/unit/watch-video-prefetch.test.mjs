@@ -42,6 +42,7 @@ function watchFor(methods, { backendPreference = 'local', short = false } = {}) 
     backendPreference,
     tabRoute: { params: { id: 'nextVideo01' }, query: short ? { short: 'true' } : {} },
     saveShortsPlaybackPosition() {},
+    shortsPlayerEnabled: () => false,
     handleRouteChange: () => new Promise(resolve => { releaseRouteChange = resolve }),
     isCurrentVideoLoad: () => current,
     playbackRecovery: createPlaybackRecovery(),
