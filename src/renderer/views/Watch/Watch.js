@@ -2482,19 +2482,17 @@ export default defineComponent({
 
       preloadYtDlpPlaybackSources(videoIds, {
         concurrency: this.$store.getters.getYtDlpPreloadConcurrency,
-        // Videos still waiting when the network becomes metered preload again once it isn't
-        loadSource: videoId => arePreloadsPausedByNetwork(this.$store.getters)
-          ? null
-          : getYtDlpPlaybackSource(
-              videoId,
-              this.ytDlpPlaybackCacheKey,
-              this.alwaysUseYtDlpPlaybackCookies,
-              false,
-              true,
-              false,
-              false,
-              !this.isIncognitoTab
-            )
+        // Videos still waiting when the network becomes metered preload again once it isn't. The pause
+        // is checked again after the cache was read, before yt-dlp runs. Extractions that already run finish.
+        loadSource: async videoId => {
+          const load = cachedOnly => getYtDlpPlaybackSource(videoId, this.ytDlpPlaybackCacheKey,
+            this.alwaysUseYtDlpPlaybackCookies, cachedOnly, true, false, false, !this.isIncognitoTab)
+          if (arePreloadsPausedByNetwork(this.$store.getters)) return null
+          // Like loading it, a cached source without subtitles is extracted again
+          const cached = await load(true)
+          if (cached?.subtitlesIncluded) return cached
+          return arePreloadsPausedByNetwork(this.$store.getters) ? null : await load(false)
+        }
       }).catch(error => {
         console.warn('Could not preload upcoming yt-dlp playback sources', error)
       })
