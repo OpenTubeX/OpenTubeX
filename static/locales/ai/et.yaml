@@ -997,6 +997,7 @@ Settings:
       Dim Only: "Ainult tumenda"
     Click Scrollbar Track to Scroll: "Keri kerimisribal klõpsates"
   Player Settings:
+    Autoplay Videos Opened in Background: "Käivita taustakaartide videod, kui neile lülitud"
     Expanded Ambient Mode: "Laiendatud ümbrusrežiim"
     Ambient Mode Strength: "Ümbrusrežiimi tugevus"
     Navigation Keys Follow Focus: "Navigeerimisklahvid järgivad fookust"

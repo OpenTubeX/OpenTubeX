@@ -1082,6 +1082,7 @@ Settings:
       Dim Only: "Bare demp"
     Click Scrollbar Track to Scroll: "Rull ved å klikke på rullefeltet"
   Player Settings:
+    Autoplay Videos Opened in Background: "Start videoer i bakgrunnsfaner når du bytter til dem"
     Expanded Ambient Mode: "Utvidet stemningsmodus"
     Ambient Mode Strength: "Styrke på stemningsmodus"
     Navigation Keys Follow Focus: "Navigasjonstaster følger fokus"

@@ -1082,6 +1082,7 @@ Settings:
       Dim Only: "Redupkan saja"
     Click Scrollbar Track to Scroll: "Gulir dengan mengeklik bilah gulir"
   Player Settings:
+    Autoplay Videos Opened in Background: "Mulai video di tab latar belakang saat Anda beralih ke tab tersebut"
     Expanded Ambient Mode: "Mode Ambien yang diperluas"
     Ambient Mode Strength: "Kekuatan Mode Ambien"
     Navigation Keys Follow Focus: "Tombol navigasi mengikuti fokus"

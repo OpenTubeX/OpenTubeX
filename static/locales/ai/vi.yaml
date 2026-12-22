@@ -1082,6 +1082,7 @@ Settings:
       Dim Only: "Chỉ làm tối"
     Click Scrollbar Track to Scroll: "Cuộn bằng cách nhấp vào thanh cuộn"
   Player Settings:
+    Autoplay Videos Opened in Background: "Bắt đầu video trong các thẻ nền khi bạn chuyển sang chúng"
     Expanded Ambient Mode: "Chế độ ánh sáng nền mở rộng"
     Ambient Mode Strength: "Cường độ ánh sáng nền"
     Navigation Keys Follow Focus: "Phím điều hướng theo tiêu điểm"

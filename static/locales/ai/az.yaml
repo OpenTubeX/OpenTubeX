@@ -1103,6 +1103,7 @@ Settings:
       Dim Only: "Yalnız qaralt"
     Click Scrollbar Track to Scroll: "Sürüşdürmək üçün sürüşdürmə zolağına klikləyin"
   Player Settings:
+    Autoplay Videos Opened in Background: "Arxa fon tablarındakı videoları onlara keçdiyiniz zaman başlat"
     Expanded Ambient Mode: "Genişləndirilmiş mühit rejimi"
     Ambient Mode Strength: "Mühit rejiminin gücü"
     Navigation Keys Follow Focus: "Naviqasiya düymələri fokusu izləyir"

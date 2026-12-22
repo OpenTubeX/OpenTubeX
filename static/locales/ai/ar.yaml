@@ -1087,6 +1087,7 @@ Settings:
       Dim Only: "تعتيم فقط"
     Click Scrollbar Track to Scroll: "النقر على شريط التمرير للتمرير"
   Player Settings:
+    Autoplay Videos Opened in Background: "تشغيل الفيديوهات في علامات التبويب الخلفية عند الانتقال إليها"
     Expanded Ambient Mode: "الوضع المحيط الموسّع"
     Ambient Mode Strength: "شدة الوضع المحيط"
     Navigation Keys Follow Focus: "مفاتيح التنقل تتبع التركيز"

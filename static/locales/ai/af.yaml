@@ -1294,6 +1294,7 @@ Settings:
       Dim Only: "Slegs verdonker"
     Click Scrollbar Track to Scroll: "Klik op skuifbalk om te blaai"
   Player Settings:
+    Autoplay Videos Opened in Background: "Begin video’s in agtergrondoortjies wanneer jy na hulle oorskakel"
     Expanded Ambient Mode: "Uitgebreide omgewingsmodus"
     Ambient Mode Strength: "Sterkte van omgewingsmodus"
     Navigation Keys Follow Focus: "Navigasiesleutels volg die fokus"

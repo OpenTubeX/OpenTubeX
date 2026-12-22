@@ -1081,6 +1081,7 @@ Settings:
       Dim Only: "Tona endast ned"
     Click Scrollbar Track to Scroll: "Rulla genom att klicka på rullningslisten"
   Player Settings:
+    Autoplay Videos Opened in Background: "Starta videor i bakgrundsflikar när du byter till dem"
     Expanded Ambient Mode: "Utökad stämningsbelysning"
     Ambient Mode Strength: "Stämningsbelysningens styrka"
     Navigation Keys Follow Focus: "Navigeringstangenter följer fokus"

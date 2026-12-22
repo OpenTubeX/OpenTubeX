@@ -1082,6 +1082,7 @@ Settings:
       Dim Only: "Aðeins dekkja"
     Click Scrollbar Track to Scroll: "Fletta með því að smella á skrunstiku"
   Player Settings:
+    Autoplay Videos Opened in Background: "Ræsa myndskeið í bakgrunnsflipum þegar þú skiptir yfir á þá"
     Expanded Ambient Mode: "Útvíkkuð umhverfislýsing"
     Ambient Mode Strength: "Styrkur umhverfislýsingar"
     Navigation Keys Follow Focus: "Leiðsagnarlyklar fylgja fókus"

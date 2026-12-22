@@ -1110,6 +1110,7 @@ Settings:
       Dim Only: "فقط تیره"
     Click Scrollbar Track to Scroll: "پیمایش با کلیک روی نوار پیمایش"
   Player Settings:
+    Autoplay Videos Opened in Background: "پخش ویدیوهای زبانه‌های پس‌زمینه هنگام رفتن به آن‌ها"
     Expanded Ambient Mode: "حالت محیطی گسترده"
     Ambient Mode Strength: "شدت حالت محیطی"
     Navigation Keys Follow Focus: "کلیدهای پیمایش از فوکوس پیروی می‌کنند"

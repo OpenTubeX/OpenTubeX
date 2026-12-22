@@ -1326,6 +1326,7 @@ Settings:
       Dim Only: "Només enfosqueix"
     Click Scrollbar Track to Scroll: "Desplaça fent clic a la barra de desplaçament"
   Player Settings:
+    Autoplay Videos Opened in Background: "Inicia els vídeos de les pestanyes en segon pla quan hi canviïs"
     Expanded Ambient Mode: "Mode ambiental ampliat"
     Ambient Mode Strength: "Intensitat del mode ambiental"
     Navigation Keys Follow Focus: "Les tecles de navegació segueixen el focus"

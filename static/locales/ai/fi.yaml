@@ -1082,6 +1082,7 @@ Settings:
       Dim Only: "Vain himmennä"
     Click Scrollbar Track to Scroll: "Vieritä napsauttamalla vierityspalkkia"
   Player Settings:
+    Autoplay Videos Opened in Background: "Aloita taustavälilehtien videot, kun siirryt niihin"
     Expanded Ambient Mode: "Laajennettu tunnelmavalaistus"
     Ambient Mode Strength: "Tunnelmavalaistuksen voimakkuus"
     Navigation Keys Follow Focus: "Siirtymisnäppäimet seuraavat kohdistusta"

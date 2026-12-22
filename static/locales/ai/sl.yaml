@@ -1267,6 +1267,7 @@ Settings:
       Dim Only: "Samo zatemni"
     Click Scrollbar Track to Scroll: "Drsenje s klikom na drsnik"
   Player Settings:
+    Autoplay Videos Opened in Background: "Zaženi videoposnetke v zavihkih v ozadju, ko preklopite nanje"
     Expanded Ambient Mode: "Razširjeni ambientalni način"
     Ambient Mode Strength: "Moč ambientalnega načina"
     Navigation Keys Follow Focus: "Navigacijske tipke sledijo fokusu"

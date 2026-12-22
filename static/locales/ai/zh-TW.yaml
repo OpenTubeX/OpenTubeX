@@ -1082,6 +1082,7 @@ Settings:
       Dim Only: "僅變暗"
     Click Scrollbar Track to Scroll: "點擊捲軸軌道來捲動"
   Player Settings:
+    Autoplay Videos Opened in Background: "切換到背景分頁時開始播放其中的影片"
     Expanded Ambient Mode: "延伸微光模式"
     Ambient Mode Strength: "微光模式強度"
     Navigation Keys Follow Focus: "導覽鍵跟隨焦點"

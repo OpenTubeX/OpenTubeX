@@ -18,7 +18,7 @@ import watchQueue, {
 } from '../../src/renderer/store/modules/watch-queue.js'
 
 const playerSource = await readFile(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
-const autoplayStart = playerSource.indexOf('const autoplayVideos = computed(')
+const autoplayStart = playerSource.indexOf('const autoplayInOpenedTab = computed(')
 const autoplayEnd = playerSource.indexOf('\n})', autoplayStart) + '\n})'.length
 const autoplaySource = playerSource.slice(autoplayStart, autoplayEnd)
 
@@ -436,6 +436,7 @@ test('queued autoplay ends after playback starts so later source loads obey the 
     suppressInitialAutoplay: false,
     store: { getters: { getAutoplayVideos: false } },
     isActiveTab: { value: true },
+    props: {},
     shortsNavigationSuspended: { value: false },
     hasPlaybackPosition: { value: false },
     showPoster: { value: true },

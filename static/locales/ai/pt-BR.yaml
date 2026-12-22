@@ -1034,6 +1034,7 @@ Settings:
       Dim Only: "Apenas escurecer"
     Click Scrollbar Track to Scroll: "Rolar ao clicar na barra de rolagem"
   Player Settings:
+    Autoplay Videos Opened in Background: "Iniciar vídeos em abas em segundo plano quando você mudar para elas"
     Expanded Ambient Mode: "Modo ambiente expandido"
     Ambient Mode Strength: "Intensidade do modo ambiente"
     Navigation Keys Follow Focus: "As teclas de navegação seguem o foco"

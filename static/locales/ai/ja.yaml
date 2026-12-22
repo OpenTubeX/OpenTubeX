@@ -1081,6 +1081,7 @@ Settings:
       Dim Only: "暗くするだけ"
     Click Scrollbar Track to Scroll: "スクロールバーのクリックでスクロール"
   Player Settings:
+    Autoplay Videos Opened in Background: "バックグラウンドタブの動画を、そのタブに切り替えたときに再生する"
     Expanded Ambient Mode: "拡張アンビエントモード"
     Ambient Mode Strength: "アンビエントモードの強さ"
     Navigation Keys Follow Focus: "ナビゲーションキーをフォーカスに追従させる"

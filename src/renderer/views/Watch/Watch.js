@@ -442,6 +442,9 @@ export default defineComponent({
       // progress once the tab is presented, and re-evaluate this per video
       // because the instance is reused across same-tab navigation.
       hasBeenPresented: false,
+      // Whether the current video started loading in a tab the user had not
+      // opened yet, which starts it once they do, see `autoplayVideosOpenedInBackground`
+      openedInBackground: false,
       useTheatreMode: false,
       theatreModeToggledManually: false,
       // Same-tab navigation keeps the current layout while its skeleton loads.
@@ -2269,6 +2272,7 @@ export default defineComponent({
       // player. The smallest dockable height lets returning to it measure one.
       this.miniPlayerStartHeight = SCROLL_MINI_MIN_INLINE_LAYOUT_HEIGHT
     }
+    this.openedInBackground = !this.hasBeenPresented
     // So that the value for this session remains unchanged even if setting changed
     this.autoplayNextRecommendedVideo = this.autoplayNextRecommendedVideoByDefault
     this.autoplayNextPlaylistVideo = this.autoplayNextPlaylistVideoByDefault
@@ -3319,6 +3323,7 @@ export default defineComponent({
       // player that moves on to the next video keeps showing it, though.
       this.hasBeenPresented = this.isCurrentlyPresented() || this.miniPlayerStartHeight > 0
       this.applyBackgroundStart()
+      this.openedInBackground = !this.hasBeenPresented
       // A mini player or Play in Background shows the video without a player yet
       if (this.hasBeenPresented) this.loadingInBackground = false
 

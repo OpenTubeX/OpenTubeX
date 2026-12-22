@@ -1083,6 +1083,7 @@ Settings:
       Dim Only: "Pylu yn unig"
     Click Scrollbar Track to Scroll: "Clicio'r bar sgrolio i sgrolio"
   Player Settings:
+    Autoplay Videos Opened in Background: "Dechrau fideos mewn tabiau cefndir pan fyddwch yn newid iddynt"
     Expanded Ambient Mode: "Modd amgylchynol estynedig"
     Ambient Mode Strength: "Cryfder y modd amgylchynol"
     Navigation Keys Follow Focus: "Bysellau llywio yn dilyn y ffocws"
