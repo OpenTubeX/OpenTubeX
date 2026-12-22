@@ -82,7 +82,8 @@ export async function setupTabsIPC(options = {}) {
     for (const [liveManager, session] of assignments) liveManager.claimSyncSession(session.sessionId)
     try {
       for (const [liveManager, session] of assignments) {
-        await liveManager.replaceFromSyncData(session)
+        // Sync pauses when tabs turn off, which may happen between two windows
+        if (!await liveManager.replaceFromSyncData(session)) return false
       }
     } finally {
       // A failed replacement would otherwise keep holding the later windows' saves

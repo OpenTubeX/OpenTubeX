@@ -1162,16 +1162,24 @@ test('turning tabs off keeps the selected tab, opens pages in it, and brings the
   await manager.restoreFromData(saved, { restoreTabLoadState: true })
   presentActive(manager)
 
+  // Also a tab that was opening when tabs turned off stays out of reach
+  const opening = manager.createTabWithPreference({ route: '/history', makeActive: false })
   TabManager.setTabsSetting('enableMobileTabs', false)
+  assert.equal(await opening, null)
   assert.deepEqual([...manager.tabs.keys()], ['tab-1'])
-  assert.deepEqual(manager.getSessionData().tabs.map(tab => tab.id), ['tab-1'])
+  // The session keeps them for a restart
+  assert.deepEqual(manager.getSessionData().tabs.map(tab => tab.id), ['tab-0', 'tab-1', 'tab-2'])
+  assert.equal(manager.getSessionData().activeTabId, 'tab-1')
 
   sent.length = 0
-  const opened = await manager.createTabWithPreference({ route: '/subscriptions', query: { tab: 'videos' }, makeActive: false })
+  const opened = await manager.createTabWithPreference({ route: '/subscriptions', query: { tab: 'videos' } })
   assert.equal(opened.id, 'tab-1')
   assert.deepEqual(sent, [[IpcChannels.CHANGE_VIEW, { tabId: 'tab-1', route: '/subscriptions?tab=videos' }]])
+  // A page sent to the background, such as from another device, waits for tabs
+  assert.equal(await manager.createTabWithPreference({ route: '/history', makeActive: false }), null)
   // A regular tab would keep an incognito page in the history
   assert.equal(await manager.createTabWithPreference({ route: '/history', isIncognito: true }), null)
+  assert.equal(sent.length, 1)
   assert.equal(await manager.restoreClosedTab(), null)
   assert.equal(manager.duplicateTab('tab-1'), null)
   assert.equal(manager.tabs.size, 1)
@@ -1182,7 +1190,7 @@ test('turning tabs off keeps the selected tab, opens pages in it, and brings the
   assert.deepEqual([...manager.tabs.values()].map(tab => tab.loadState), ['unloaded', 'loaded', 'unloaded'])
 })
 
-test('windows restore only their selected tab while tabs are off', async t => {
+test('windows restore only their selected tab while tabs are off, and keep the others', async t => {
   t.after(() => TabManager.setTabsSetting('tvLayout', false))
   TabManager.setTabsSetting('tvLayout', true)
   const manager = createManager(t)
@@ -1190,5 +1198,10 @@ test('windows restore only their selected tab while tabs are off', async t => {
   saved.activeTabId = 'tab-1'
   await manager.restoreFromData(saved, { restoreTabLoadState: true })
   assert.deepEqual([...manager.tabs.keys()], ['tab-1'])
+  assert.equal(manager.activeTabId, 'tab-1')
+  assert.deepEqual(manager.getSessionData().tabs.map(tab => tab.id), ['tab-0', 'tab-1', 'tab-2'])
+
+  TabManager.setTabsSetting('tvLayout', false)
+  assert.deepEqual([...manager.tabs.keys()], ['tab-0', 'tab-1', 'tab-2'])
   assert.equal(manager.activeTabId, 'tab-1')
 })

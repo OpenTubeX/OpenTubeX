@@ -316,7 +316,8 @@ export class TabPreviewController {
       return
     }
 
-    const fileNames = Array.from(this.manager.tabs.values(), tab => {
+    // Also the tabs that turning tabs off hid
+    const fileNames = Array.from(this.manager._tabsWithHidden(), tab => {
       tab.previewDataUrl = null
       tab.previewCapturedAt = 0
       const fileName = tab.previewFileName
@@ -675,7 +676,7 @@ export class TabPreviewController {
 
     // Every tab has to let go of its avatar before the first file is released,
     // or a name shared by two tabs would still look referenced and survive.
-    const fileNames = Array.from(this.manager.tabs.values(), tab => {
+    const fileNames = Array.from(this.manager._tabsWithHidden(), tab => {
       tab.avatarDataUrl = null
       tab.avatarSourceUrl = null
       const fileName = tab.avatarFileName
@@ -695,7 +696,8 @@ export class TabPreviewController {
    */
   _isAvatarFileReferenced(fileName, ignoredTabs) {
     for (const manager of this._getManagers()) {
-      for (const tab of manager.tabs.values()) {
+      // Hidden tabs keep theirs for when tabs are turned on again
+      for (const tab of manager._tabsWithHidden()) {
         if (ignoredTabs?.has(tab)) continue
         if (normalizeTabPreviewFileName(tab.avatarFileName) === fileName) {
           return true

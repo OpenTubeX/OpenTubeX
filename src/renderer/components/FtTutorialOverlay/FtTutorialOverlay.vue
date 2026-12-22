@@ -464,6 +464,16 @@ const steps = computed(() => [
 ])
 
 const step = computed(() => steps.value[stepIndex.value])
+// Turning tabs off, also in another window, drops the tabs step, so the
+// tutorial keeps the step it shows, or shows the next one in place of it.
+watch(() => steps.value.map(item => item.id), (ids, previousIds) => {
+  const index = ids.indexOf(previousIds[stepIndex.value])
+  if (index !== -1) {
+    stepIndex.value = index
+  } else {
+    setTutorialStep(Math.min(stepIndex.value, ids.length - 1))
+  }
+}, { flush: 'sync' })
 const isLastStep = computed(() => stepIndex.value === steps.value.length - 1)
 const primaryButtonLabel = computed(() => {
   return isLastStep.value ? t('Tutorial.Finish') : t('Tutorial.Next')

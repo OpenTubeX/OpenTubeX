@@ -6,7 +6,8 @@ import { getRevokedSyncSessionLogins } from '../../src/renderer/helpers/sync-ses
 
 const utils = await readFile(new URL('../../src/renderer/helpers/utils.js', import.meta.url), 'utf8')
 const start = utils.indexOf('export function openInternalPath(')
-const navigationSource = `function rememberOpenedTabAvatar() {}\n${utils.slice(start, utils.indexOf('\n}\n', start) + 2).replace('export ', '')}`
+const helperStart = utils.indexOf('function isPresentedTabIncognito(')
+const navigationSource = `function rememberOpenedTabAvatar() {}\n${utils.slice(helperStart, utils.indexOf('\n}\n', helperStart) + 3)}${utils.slice(start, utils.indexOf('\n}\n', start) + 2).replace('export ', '')}`
 
 test('Android background tab confirmation waits for successful creation', async () => {
   let finishCreation
@@ -80,21 +81,36 @@ test('desktop Ctrl- and middle-clicks stay in the current page with tabs disable
     process: { env: { IS_ELECTRON: true } },
     window: { ftElectron: { tabs: { create: () => assert.fail('Created a hidden tab') } } },
     getTabNavigationService: () => ({
-      store: { getters: { getTabsEnabled: false } },
+      store: { getters: { getTabsEnabled: false, getTabIncognito: tabId => tabId === 'incognito' } },
+      getPresentedTabId: () => presentedTabId,
       pushPresented: route => calls.push(route)
     })
   })
+  let presentedTabId = 'regular'
   vm.runInContext(navigationSource, context)
   context.openInternalPath({ path: '/history', title: 'History', doCreateNewTab: true, makeActive: false })
-  assert.deepEqual(structuredClone(calls), [{ path: '/history', query: undefined, state: { tabTitle: 'History' } }])
+  // A regular tab would keep an incognito page in its history
+  context.openInternalPath({ path: '/search/private', doCreateNewTab: true, incognito: true })
+  presentedTabId = 'incognito'
+  context.openInternalPath({ path: '/search/private', doCreateNewTab: true, incognito: true })
+  assert.deepEqual(structuredClone(calls), [
+    { path: '/history', query: undefined, state: { tabTitle: 'History' } },
+    { path: '/search/private', query: undefined, state: undefined }
+  ])
 })
 
 const syncSource = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
 const syncStart = syncSource.indexOf('export async function syncSessions(')
 const syncFunction = syncSource.slice(syncStart, syncSource.indexOf('\n}\n', syncStart) + 2).replace('export ', '')
+/** A store whose tabs turn off with the setting, read when sync checks it */
+function syncStore(settings, extra = {}) {
+  const store = { state: { settings }, ...extra }
+  store.getters = { get getTabsEnabled() { return store.state.settings.enableMobileTabs !== false } }
+  return store
+}
 for (const disableWhileFetching of [false, true]) {
   test(`disabled mobile tabs skip session sync ${disableWhileFetching ? 'during a fetch' : 'before a fetch'}`, async () => {
-    const store = { state: { settings: { enableMobileTabs: disableWhileFetching } } }
+    const store = syncStore({ enableMobileTabs: disableWhileFetching })
     const context = vm.createContext({
       process: { env: { IS_CAPACITOR: true } },
       getTabSyncAdapter: () => {
@@ -123,10 +139,9 @@ for (const mobile of [true, false]) {
       const applied = new Promise(resolve => { finishApply = resolve })
       const writes = []
       const settingUpdates = []
-      const store = {
-        state: { settings: { enableMobileTabs: true, syncServerSharedTabs: false } },
+      const store = syncStore({ enableMobileTabs: true, syncServerSharedTabs: false }, {
         dispatch: (...args) => settingUpdates.push(args)
-      }
+      })
       const merged = { sessionsToApply: [{ id: 'remote' }], document: { mode: 'shared' }, mode: 'shared' }
       const context = vm.createContext({
         process: { env: { IS_CAPACITOR: mobile } },
@@ -146,8 +161,8 @@ for (const mobile of [true, false]) {
       }, store)
       await applying
       store.state.settings.enableMobileTabs = !disableDuringApply
-      finishApply(true)
-      // Desktop turns tabs off with the same setting
+      // Desktop's main process stops applying the sessions once tabs turn off
+      finishApply(mobile || !disableDuringApply)
       const skipped = disableDuringApply
       assert.equal(await sync, skipped ? null : merged)
       assert.deepEqual(writes, skipped ? [] : [merged.document])
@@ -157,7 +172,7 @@ for (const mobile of [true, false]) {
 }
 
 test('sessions with only incognito tabs stay unpublished', async () => {
-  const store = { state: { settings: { enableMobileTabs: true, syncServerSharedTabs: false } }, dispatch: () => {} }
+  const store = syncStore({ enableMobileTabs: true, syncServerSharedTabs: false }, { dispatch: () => {} })
   let localSessions = [{ sessionId: 'private', tabs: [] }]
   const merges = []
   const context = vm.createContext({
@@ -189,7 +204,7 @@ test('incoming video requests wait while tabs are disabled', async () => {
       const acceptsRequest = vm.runInNewContext(condition, {
         event: { recipient: 'device' },
         settings: { syncServerDeviceId: 'device' },
-        rootState: { settings: { enableMobileTabs: enabled } },
+        rootGetters: { getTabsEnabled: enabled },
         process: { env: { IS_CAPACITOR: mobile, IS_ELECTRON: !mobile, IS_NATIVE: true } },
         isAppHidden: () => false
       })

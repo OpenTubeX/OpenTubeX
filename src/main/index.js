@@ -677,7 +677,8 @@ function runApp() {
         const manager = TabManager.getForWindow(window.id)
         if (!manager) return null
         await manager.initialTabsCreated
-        if (window.isDestroyed()) return null
+        // Tabs may have turned off while the window opened
+        if (window.isDestroyed() || !TabManager.areTabsEnabled()) return null
         // At the end, apart from the user's tabs
         const tab = await manager.createTabWithPreference({
           route: route.path, query: route.query, makeActive: false, openPosition: 'end', openerTabId: null

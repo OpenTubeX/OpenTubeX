@@ -2201,7 +2201,7 @@ const actions = {
     }
   },
 
-  async refreshSyncServerEvents({ commit, dispatch, rootState, state }, { background = false, fresh = false } = {}) {
+  async refreshSyncServerEvents({ commit, dispatch, rootGetters, rootState, state }, { background = false, fresh = false } = {}) {
     const settings = { ...rootState.settings }
     if (!settings.syncServerEnabled || !settings.syncServerToken || !settings.syncServerPrivacyKey) return
     const identity = JSON.stringify([settings.syncServerUrl, settings.syncServerToken,
@@ -2209,7 +2209,7 @@ const actions = {
     if (eventsRefresh?.identity === identity) {
       const refreshed = await eventsRefresh.promise
       if (fresh || (!background && refreshed === false)) {
-        return actions.refreshSyncServerEvents({ commit, dispatch, rootState, state })
+        return actions.refreshSyncServerEvents({ commit, dispatch, rootGetters, rootState, state })
       }
       return
     }
@@ -2258,7 +2258,7 @@ const actions = {
           }
         } else if (event.recipient === settings.syncServerDeviceId &&
             process.env.IS_NATIVE &&
-            rootState.settings.enableMobileTabs !== false &&
+            rootGetters.getTabsEnabled &&
             !(process.env.IS_CAPACITOR && isAppHidden())) {
           const receiptKey = `sync-received:${JSON.stringify([settings.syncServerUrl, settings.syncServerUsername, settings.syncServerDeviceId])}`
           let receipts = []

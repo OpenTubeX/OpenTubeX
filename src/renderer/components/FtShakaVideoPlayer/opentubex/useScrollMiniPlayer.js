@@ -2054,11 +2054,14 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
 
   // The pinned player covers the top of the page, so the page scrollbar starts below it.
   let pinnedAreaObservers = []
+  /** @type {(() => void) | null} */
+  let updatePinnedArea = null
   /** @type {Element | null} */
   let pinnedLayout = null
   function releasePinnedArea() {
     for (const observer of pinnedAreaObservers) observer.disconnect()
     pinnedAreaObservers = []
+    updatePinnedArea = null
     if (pinnedLayout) markPinnedLayout(pinnedLayout, container, false)
     pinnedLayout = null
     if (pageScrollbarStartOwner !== container) return
@@ -2094,6 +2097,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     const layoutObserver = new MutationObserver(update)
     if (pinnedLayout) layoutObserver.observe(pinnedLayout, { attributes: true, attributeFilter: ['class'] })
     pinnedAreaObservers = [resizeObserver, layoutObserver]
+    updatePinnedArea = update
   }, { flush: 'post' })
   onBeforeUnmount(releasePinnedArea)
   watch(() => watchNavigation?.detached.value, detached => {
@@ -2121,7 +2125,13 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
   // TV screen margin changes the insets the player keeps clear of.
   watch(
     () => [store.getters.getShownTabBarPosition, store.getters.getVerticalTabBarWidth, store.getters.getFloatingNavigationBar, store.getters.getTvScreenMargin],
-    () => { nextTick(resnapScrollMiniPlayerToEdge) }
+    () => {
+      nextTick(() => {
+        resnapScrollMiniPlayerToEdge()
+        // The pinned player moves with the tab bar without changing its size
+        updatePinnedArea?.()
+      })
+    }
   )
 
   // The bar is as wide as the floating navigation pill, which changes width
