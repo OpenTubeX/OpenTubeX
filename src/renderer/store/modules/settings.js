@@ -55,7 +55,7 @@ import { RSS_FEED_SEEN_ITEM_MARKS } from '../../helpers/rssFeedSeenItems.js'
 import { filterAvailableNavigationItems } from '../../../navigationAvailability.js'
 import { normalizeNavigationItems } from '../../../navigationItems.js'
 import { splitOutSettingValues } from '../../../datastores/settingsMigrations.js'
-import { migrateSyncServerUrl } from '../../helpers/settings-migrations.js'
+import { migrateSyncServerUrl, migrateYouTubeAccount } from '../../helpers/settings-migrations.js'
 import { setDiagnosticLogging } from '../../helpers/diagnostics.js'
 import { setAlwaysUseGoogleVideoBackupServer } from '../../helpers/player/googleVideoFallback.js'
 import { networkMetered } from '../../helpers/player/networkQualityLimit.js'
@@ -1952,15 +1952,22 @@ const customActions = {
 
       for (const { _id, value } of userSettings) {
         let resolvedValue = value
-        if (_id === 'syncServerUrl') {
-          const migratedUrl = migrateSyncServerUrl(value)
-          if (migratedUrl !== value) {
-            try {
-              await DBSettingHandlers.upsert(_id, migratedUrl)
-              resolvedValue = migratedUrl
-            } catch (error) {
-              console.error('Failed to migrate sync server URL', error)
-            }
+        const migrate = _id === 'syncServerUrl' ? migrateSyncServerUrl : _id === 'youTubeAccount' ? migrateYouTubeAccount : null
+        const migratedValue = migrate ? migrate(value) : value
+        if (migratedValue !== value) {
+          try {
+            resolvedValue = await withLock(`opentubex-setting-${_id}`, async () => {
+              // Migrates what is saved now, as another window may have
+              // migrated or replaced it since, so a new sign-in ID can't
+              // replace one already in use.
+              const saved = await DBSettingHandlers.findValue(_id)
+              if (saved === undefined) return value
+              const migratedSaved = migrate(saved)
+              if (migratedSaved !== saved) await DBSettingHandlers.upsert(_id, migratedSaved)
+              return migratedSaved
+            })
+          } catch (error) {
+            console.error(`Failed to migrate ${_id}`, error)
           }
         }
         if (settingsWithSideEffects.includes(_id) && !Object.hasOwn(startupProfileSettings, _id)) {

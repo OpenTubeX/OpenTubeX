@@ -6,7 +6,7 @@ import vm from 'node:vm'
 import { migrateLegacySettings, migrateStoredSettings, splitOutSettingValues } from '../../src/datastores/settingsMigrations.js'
 import { DEFAULT_NAVIGATION_ITEMS } from '../../src/navigationItems.js'
 import { DEFAULT_QUICK_SETTINGS } from '../../src/renderer/helpers/quickSettings.js'
-import { migrateSyncServerUrl } from '../../src/renderer/helpers/settings-migrations.js'
+import { migrateSyncServerUrl, migrateYouTubeAccount } from '../../src/renderer/helpers/settings-migrations.js'
 import { migrateLegacySyncedSettings } from '../../src/renderer/helpers/sync-settings-conflict.js'
 import * as seenMarkSettings from '../../src/subscriptionSeenMarkSettings.js'
 import { withLock } from '../../src/renderer/helpers/locks.js'
@@ -324,7 +324,7 @@ test('migrates only the old public sync server URL', () => {
   }
 })
 
-test('startup persists the new sync URL and retries after a failed write without clearing the session', async () => {
+test('startup persists the new sync URL and sign-in ID, and retries after a failed write without clearing the session', async () => {
   const source = await readFile(new URL('../../src/renderer/store/modules/settings.js', import.meta.url), 'utf8')
   const start = source.indexOf('      for (const { _id, value } of userSettings)')
   const end = source.indexOf('      // Settings split out of one that is still a setting', start)
@@ -334,9 +334,12 @@ test('startup persists the new sync URL and retries after a failed write without
     syncServerToken: 'existing-token',
     syncServerPrivacyKey: 'existing-key',
     syncServerDeviceId: 'existing-device',
+    // Signed in before the sign-in ID existed
+    youTubeAccount: { credentials: { refresh_token: 'refresh' }, pageId: null },
   }
   let failWrite = true
   let writes = 0
+  let otherWindowAccount = null
   const run = async () => {
     const loaded = {}
     await vm.runInNewContext(`(async () => { ${source.slice(start, end)} })()`, {
@@ -345,9 +348,16 @@ test('startup persists the new sync URL and retries after a failed write without
       defaultMutationId: key => key,
       settingsWithSideEffects: [],
       migrateSyncServerUrl,
+      migrateYouTubeAccount,
       shownSeenMarksSetting: seenMarkSettings.shownSeenMarksSetting,
       getDataScope: () => null,
+      withLock,
       DBSettingHandlers: {
+        findValue: async key => {
+          // Another window saved the account since: migrated, or with refreshed credentials.
+          if (key === 'youTubeAccount' && otherWindowAccount) stored[key] = otherWindowAccount(stored[key])
+          return stored[key]
+        },
         async upsert(key, value) {
           writes++
           if (failWrite) throw new Error('write failed')
@@ -360,11 +370,34 @@ test('startup persists the new sync URL and retries after a failed write without
     assert.deepEqual(loaded, stored)
     return loaded
   }
-  assert.equal((await run()).syncServerUrl, 'https://sync.d3sox.me')
+  const first = await run()
+  assert.equal(first.syncServerUrl, 'https://sync.d3sox.me')
+  assert.equal(first.youTubeAccount.signInId, undefined)
   failWrite = false
+  const migrated = await run()
+  assert.equal(migrated.syncServerUrl, 'https://sync.opentubex.org')
+  assert.equal(typeof migrated.youTubeAccount.signInId, 'string')
+  assert.equal(migrated.youTubeAccount.credentials.refresh_token, 'refresh')
+  // Later starts keep it, so the ratings saved with it stay.
+  const signInId = migrated.youTubeAccount.signInId
   assert.equal((await run()).syncServerUrl, 'https://sync.opentubex.org')
-  assert.equal((await run()).syncServerUrl, 'https://sync.opentubex.org')
-  assert.equal(writes, 2)
+  assert.equal(stored.youTubeAccount.signInId, signInId)
+  assert.equal(writes, 4)
+
+  // A window that loaded the account before another one migrated it keeps that one's ID.
+  delete stored.youTubeAccount.signInId
+  otherWindowAccount = account => ({ ...account, signInId: 'other-window' })
+  assert.equal((await run()).youTubeAccount.signInId, 'other-window')
+  assert.equal(writes, 4)
+
+  // Or migrates the credentials another window refreshed meanwhile.
+  delete stored.youTubeAccount.signInId
+  otherWindowAccount = ({ signInId: _signInId, ...account }) => ({ ...account, credentials: { refresh_token: 'refreshed' } })
+  const refreshed = (await run()).youTubeAccount
+  assert.equal(refreshed.credentials.refresh_token, 'refreshed')
+  assert.equal(typeof refreshed.signInId, 'string')
+  assert.equal(stored.youTubeAccount.signInId, refreshed.signInId)
+  assert.equal(writes, 5)
   assert.equal(stored.syncServerToken, 'existing-token')
   assert.equal(stored.syncServerPrivacyKey, 'existing-key')
   assert.equal(stored.syncServerDeviceId, 'existing-device')
