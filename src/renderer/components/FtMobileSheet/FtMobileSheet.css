@@ -109,7 +109,7 @@
   flex: none;
 }
 
-.compactSheet .mobileSheetHeader {
+.compactSheet > .mobileSheetHeader {
   min-block-size: 0;
   padding-block: 12px 4px;
   padding-inline: 24px 8px;
@@ -124,7 +124,8 @@
   border: 0;
 }
 
-:is(.compactSheet, .bottomSheetHost) .mobileSheetHeader h2 {
+.compactSheet > .mobileSheetHeader h2,
+.bottomSheetHost .mobileSheetHeader h2 {
   font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -167,7 +168,7 @@
   will-change: transform;
 }
 
-.dockedSheet .mobileSheetHeader {
+.dockedSheet > .mobileSheetHeader {
   position: relative;
   padding-block-start: 16px;
   touch-action: none;
@@ -202,7 +203,7 @@
   animation: none;
 }
 
-.dockedSheet .mobileSheetHeader::before {
+.dockedSheet > .mobileSheetHeader::before {
   content: '';
   position: absolute;
   inline-size: 32px;
