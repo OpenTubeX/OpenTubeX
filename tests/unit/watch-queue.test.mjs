@@ -347,16 +347,17 @@ test('queued downloads explicitly start after loading even when general autoplay
   }
   watch.playNextQueuedVideo()
   watch.videoId = 'saved'
-  const autoplay = (active, presentedOutsideTab = false) => runInNewContext(autoplaySource + '\nautoplayVideos.value', {
+  const autoplay = (active, presentedOutsideTab = false, openedInBackground = false) => runInNewContext(autoplaySource + '\nautoplayVideos.value', {
     computed,
     suppressInitialAutoplay: false,
     autoplayRequested: { value: watch.queuedPlaybackVideoId === watch.videoId },
     store: watch.$store,
     isActiveTab: { value: active },
     presentedOutsideTab: { value: presentedOutsideTab },
-    props: { playsSilentlyInBackground: false },
+    props: { playsSilentlyInBackground: false, openedInBackground },
   })
   assert.equal(autoplay(true), true, 'the next queued file starts without enabling general autoplay')
+  assert.equal(autoplay(true, false, true), true, 'a queued file that loaded in a background tab starts when the tab opens, whatever its setting')
   assert.equal(autoplay(false), false, 'a hidden tab must not start playing')
   assert.equal(autoplay(false, true), true, 'the mini player of a hidden Watch page starts the next queued file')
   await watch.handleVideoLoaded({ duration: 4 })

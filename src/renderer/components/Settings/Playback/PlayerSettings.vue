@@ -306,7 +306,6 @@
           :icon="['fas', 'play']"
         />
         <FtSettingSwitchRow
-          v-if="autoplayVideos"
           setting="autoplayVideosOpenedInBackground"
           :title="t('Settings.Player Settings.Autoplay Videos Opened in Background')"
           :icon="['fas', 'horizontal-tabs']"
@@ -1263,7 +1262,6 @@ const hideRecommendedVideos = computed(() => store.getters.getHideRecommendedVid
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const useCustomShortsPlayer = computed(() => store.getters.getUseCustomShortsPlayer)
-const autoplayVideos = computed(() => store.getters.getAutoplayVideos)
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const enterFullscreenOnDisplayRotate = computed(() => store.getters.getEnterFullscreenOnDisplayRotate)

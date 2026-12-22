@@ -3761,8 +3761,10 @@ watch(() => props.autoplayRequested, requested => {
   if (requested) autoplayRequested.value = true
 })
 
-// Whether a video that started loading in a background tab may start once the user opens the tab
-const autoplayInOpenedTab = computed(() => !props.openedInBackground || store.getters.getAutoplayVideosOpenedInBackground)
+// Whether a video that started loading in a background tab may start once the
+// user opens the tab. Queue requests and autoplay advances start either way.
+const autoplayInOpenedTab = computed(() => !props.openedInBackground || autoplayRequested.value ||
+  store.getters.getAutoplayVideosOpenedInBackground)
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const autoplayVideos = computed(() => {
