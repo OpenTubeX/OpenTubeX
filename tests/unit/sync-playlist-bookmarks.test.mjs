@@ -129,6 +129,7 @@ function createSettingsStore(playlistBookmarks, savedBookmarks = playlistBookmar
   const heldWrite = new Promise(resolve => { releaseWrite = resolve })
   let writes = 0
   const state = { settings: { playlistBookmarks } }
+  const pinEdits = []
   const settingsContext = vm.createContext({
     navigator,
     withLock,
@@ -156,10 +157,10 @@ function createSettingsStore(playlistBookmarks, savedBookmarks = playlistBookmar
       assert.equal(mutation, 'setPlaylistBookmarks')
       state.settings.playlistBookmarks = value
     },
-    // Removing a bookmark also unpins it, which these tests don't cover
-    dispatch: (action, value) => action === 'updateUserPlaylistsPinnedIds' ? true : actions[action](store, value),
+    // Removing a bookmark also unpins it from the top of the Playlists page
+    dispatch: (action, value) => action === 'updateUserPlaylistsPinnedIds' ? pinEdits.push(value) > 0 : actions[action](store, value),
   }
-  return { store, releaseWrite, saved: () => saved }
+  return { store, releaseWrite, saved: () => saved, pinEdits }
 }
 
 test('a bookmark saved while sync applies its merge survives', async () => {
@@ -201,7 +202,7 @@ test('a bookmark saved in another window survives a save here before its broadca
 test('a separate profile saves and removes YouTube playlists in its own list, never in the shared one', async () => {
   const shared = [{ playlist: { id: 'PLshared' } }]
   let profile = { _id: 'kids', separate: true, playlistBookmarks: [{ playlist: { id: 'PLkids' } }] }
-  const { store, saved } = createSettingsStore(shared, shared, {
+  const { store, saved, pinEdits } = createSettingsStore(shared, shared, {
     find: async () => [structuredClone(profile)],
     // A slow write, so edits from two windows would overlap without the lock
     async updatePlaylistBookmarks(id, playlistBookmarks) {
@@ -219,6 +220,12 @@ test('a separate profile saves and removes YouTube playlists in its own list, ne
   assert.deepEqual(profile.playlistBookmarks.map(bookmark => bookmark.playlist.id), ['PLfirst', 'PLsecond'])
   assert.deepEqual(saved(), shared)
   assert.deepEqual(store.state.settings.playlistBookmarks, shared)
+  // No profile saves it anymore, so it leaves the shared pins
+  assert.deepEqual(pinEdits.map(edit => edit(['PLkids', 'PLshared'])), [['PLshared']])
+  // The shared bookmarks still save this one, so its pin stays
+  await store.dispatch('savePlaylistBookmark', { playlist: { id: 'PLshared' } })
+  await store.dispatch('removePlaylistBookmark', 'PLshared')
+  assert.equal(pinEdits.length, 1)
 
   // Sync merges the profile's own list with its collection on the server.
   store.getters = { get getPlaylistBookmarks() { return profile.playlistBookmarks } }
