@@ -1697,7 +1697,7 @@ onMounted(() => {
     removeActiveChangedListener = window.ftElectron.tabs.onActiveChanged((_isActive, activeTabId) => {
       dismissTabTooltips()
       clearTabSelection()
-      if (!wheelRequestedTabIds.has(activeTabId)) resetWheelSwitch()
+      handleWheelSwitchActiveChanged(activeTabId)
     })
     removeTitleBarMiddleClickListener = window.ftElectron.onTitleBarMiddleClick(handleTitleBarMiddleClick)
   }
@@ -1824,15 +1824,27 @@ let lastWheelSwitchEventTime = -Infinity
 // reports it active, and must continue from it.
 /** @type {string | null} */
 let wheelSwitchTabId = null
-// The tabs this wheel sequence asked main to activate. Main reporting any
-// other tab active means something else switched tabs.
-/** @type {Set<string>} */
-const wheelRequestedTabIds = new Set()
+// The wheel's activation requests main hasn't confirmed yet, in order. Main
+// reporting any other tab active means something else switched tabs.
+/** @type {string[]} */
+let wheelPendingTabIds = []
 
 function resetWheelSwitch() {
   wheelSwitchDelta = 0
   wheelSwitchTabId = null
-  wheelRequestedTabIds.clear()
+  wheelPendingTabIds = []
+}
+
+/**
+ * @param {string} activeTabId
+ */
+function handleWheelSwitchActiveChanged(activeTabId) {
+  const index = wheelPendingTabIds.indexOf(activeTabId)
+  if (index === -1) {
+    resetWheelSwitch()
+  } else {
+    wheelPendingTabIds = wheelPendingTabIds.slice(index + 1)
+  }
 }
 
 /**
@@ -1865,7 +1877,7 @@ function switchTabWithWheel(event) {
     if (tabGroupById.value.get(tab.groupId)?.isCollapsed) continue
 
     wheelSwitchTabId = tab.id
-    wheelRequestedTabIds.add(tab.id)
+    wheelPendingTabIds.push(tab.id)
     if (selectedTabIds.value.size > 0) clearTabSelection()
     selectionAnchorId = tab.id
     store.dispatch('activateTab', tab.id)
