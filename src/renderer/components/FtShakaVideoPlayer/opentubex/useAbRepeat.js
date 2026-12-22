@@ -336,6 +336,11 @@ export function useAbRepeat({
     }
 
     abRepeatPlaybackPosition = videoElement.currentTime
+    // shaka-player holds the rate at 0 while buffering, and its ratechange
+    // schedules again once the rate is back. Seeked events check the boundary
+    // when its trick play moves the playhead at rate 0.
+    if (!(videoElement.playbackRate > 0)) return
+
     const delay = getAbRepeatBoundaryDelay(
       videoElement.currentTime,
       abRepeatEnd.value,
