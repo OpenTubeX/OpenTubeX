@@ -156,7 +156,8 @@ function createSettingsStore(playlistBookmarks, savedBookmarks = playlistBookmar
       assert.equal(mutation, 'setPlaylistBookmarks')
       state.settings.playlistBookmarks = value
     },
-    dispatch: (action, value) => actions[action](store, value),
+    // Removing a bookmark also unpins it, which these tests don't cover
+    dispatch: (action, value) => action === 'updateUserPlaylistsPinnedIds' ? true : actions[action](store, value),
   }
   return { store, releaseWrite, saved: () => saved }
 }
@@ -210,7 +211,6 @@ test('a separate profile saves and removes YouTube playlists in its own list, ne
     },
   })
   store.rootGetters = { getActiveDataScope: 'kids' }
-  store.state.userPlaylistsPinnedIds = []
   await Promise.all([
     store.dispatch('savePlaylistBookmark', { playlist: { id: 'PLfirst' } }),
     store.dispatch('savePlaylistBookmark', { playlist: { id: 'PLsecond' } }),

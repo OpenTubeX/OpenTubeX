@@ -774,17 +774,16 @@ const actions = {
     }
   },
 
-  async unpinPlaylists({ dispatch, getters, rootGetters }, playlistIds) {
+  async unpinPlaylists({ dispatch, getters }, playlistIds) {
     // Protected playlists survive deletion requests, so only unpin removed ones.
     const remainingIds = new Set(getters.getAllPlaylists.map(playlist => playlist._id))
     const removedIds = new Set(playlistIds.filter(id => !remainingIds.has(id)))
-    const unpin = ids => ids.filter(id => !removedIds.has(id))
-    if (rootGetters.getPinnedPlaylistIds.some(id => removedIds.has(id))) {
-      await dispatch('updatePinnedPlaylistIds', unpin)
-    }
-    if (rootGetters.getUserPlaylistsPinnedIds.some(id => removedIds.has(id))) {
-      await dispatch('updateUserPlaylistsPinnedIds', unpin)
-    }
+    if (removedIds.size === 0) return
+    // Checks the saved pins, which can have one from another window that this one hasn't received yet.
+    // Leaving a list as it is skips its write.
+    const unpin = ids => ids.some(id => removedIds.has(id)) ? ids.filter(id => !removedIds.has(id)) : ids
+    await dispatch('updatePinnedPlaylistIds', unpin)
+    await dispatch('updateUserPlaylistsPinnedIds', unpin)
   },
 
   async removeAllVideos({ commit, dispatch, state }, _id) {

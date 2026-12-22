@@ -1601,16 +1601,15 @@ const customActions = {
     bookmark,
   ]),
 
-  removePlaylistBookmark: async ({ commit, dispatch, state }, playlistId) => {
+  removePlaylistBookmark: async ({ dispatch }, playlistId) => {
     const removed = await dispatch(
       'updateActivePlaylistBookmarks',
       bookmarks => bookmarks.filter(bookmark => bookmark?.playlist?.id !== playlistId)
     )
     if (!removed) return false
-    // Saving the playlist again should not bring back an old pin.
-    if (state.userPlaylistsPinnedIds.includes(playlistId)) {
-      await updateSharedSetting(commit, state, 'userPlaylistsPinnedIds', ids => ids.filter(id => id !== playlistId))
-    }
+    // Saving the playlist again should not bring back an old pin. Checks the saved pins,
+    // which can have one from another window that this one hasn't received yet.
+    await dispatch('updateUserPlaylistsPinnedIds', ids => ids.includes(playlistId) ? ids.filter(id => id !== playlistId) : ids)
     return true
   },
 

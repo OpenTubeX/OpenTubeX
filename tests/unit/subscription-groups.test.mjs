@@ -145,7 +145,6 @@ test('group edits apply to the saved groups, so edits from other windows and dev
   const store = {
     state: {},
     getters: { get getSubscriptionGroupList() { return normalizeSubscriptionGroups(saved) } },
-    rootGetters: { get getPinnedSubscriptionGroupIds() { return pinnedIds } },
     commit: (mutation, value) => commits.push([mutation, value]),
     dispatch: async (action, update) => {
       if (action === 'updatePinnedSubscriptionGroupIds') {
