@@ -1215,6 +1215,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Hald fram med avspeling når skjermen er låst'
     Switch to Audio in Background: 'Byt til lydformat i bakgrunnen'
     Ignore Headphone Controls: 'Ignorer hovudtelefonkontrollar'
+    Pause When Headphones Disconnect: 'Set på pause når hovudtelefonar vert kopla frå'
     Music Visualizer: Musikkvisualisering
     Automatically Open Chapters: Opne kapittel automatisk
     Caption Appearance:
@@ -3366,6 +3367,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Held fram med lydavspeling i bakgrunnen og viser Android-mediekontrollar. Slå av dette for å setje på pause når appen ikkje lenger er synleg.'
     Switch to Audio in Background: 'Spelar av lydformat medan appen køyrer i bakgrunnen eller skjermen er av, noko som sparar data og batteri. Bilete-i-bilete held på videoen. Videoen kjem tilbake når du opnar appen att. Krev at avspelinga held fram når skjermen er låst.'
     Ignore Headphone Controls: 'Ignorerer avspelings-, pause- og hoppekommandoar frå Bluetooth-einingar, kabla hovudtelefonar og medietastar på tastatur, slik at utilsikta trykk på øyreplugger ikkje avbryt avspelinga. Kontrollane i appen og i medievarselet fungerer framleis.'
+    Pause When Headphones Disconnect: 'Set avspelinga på pause når Bluetooth-eininga eller dei kabla hovudtelefonane som spelar av lyden, vert kopla frå, i staden for å halde fram i høgtalaren.'
     Auto-select Translated Captions: Når dette er slått på, vert eit automatisk omsett spor på det føretrekte tekstespråket prioritert når du slår på teksting, dersom videoen ikkje har eit samsvarande originalspor. Omsette spor er uansett tilgjengelege i tekstemenyen.
     Use Quick Playback Speed Bar: Viser ei snøgglinje for avspelingsfart til høgre i spelarkontrollane. Dersom manuell lagring av avspelingsfart for kvar kanal er slått på, har linja òg ein knapp for å lagre farten for den gjeldande kanalen.
     Multiply Seek Interval by Playback Rate: Når dette er slått på, vert hoppeintervalla multipliserte med den gjeldande avspelingsfarten, slik at hopp framover eller bakover dekkjer meir av videoen ved høgare fart. Når det er slått av, er dei dei same uansett fart.

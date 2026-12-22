@@ -1132,6 +1132,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Ekran kilitliyken oynatmaya devam et'
     Switch to Audio in Background: 'Arka planda ses biçimlerine geç'
     Ignore Headphone Controls: 'Kulaklık kontrollerini yok say'
+    Pause When Headphones Disconnect: 'Kulaklık bağlantısı kesildiğinde duraklat'
     Music Visualizer: Müzik görselleştirici
     Automatically Open Chapters: Bölümleri Otomatik Olarak Aç
     Caption Appearance:
@@ -3055,6 +3056,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Sesi arka planda çalmaya devam eder ve Android medya kontrolleri sağlar. Uygulama artık görünür olmadığında duraklatmak için bunu kapatın.'
     Switch to Audio in Background: 'Uygulama arka plandayken veya ekran kapalıyken ses biçimlerini oynatır; bu da veri ve pilden tasarruf sağlar. Resim içinde Resim videoyu korur. Uygulamayı yeniden açtığınızda video geri gelir. Ekran kilitliyken oynatmanın devam etmesini gerektirir.'
     Ignore Headphone Controls: 'Bluetooth cihazlarından, kablolu kulaklıklardan ve klavyelerdeki medya tuşlarından gelen oynatma, duraklatma ve atlama komutlarını yok sayar; böylece kulaklığa yanlışlıkla dokunmak oynatmayı kesmez. Uygulamadaki ve medya bildirimindeki kontroller çalışmaya devam eder.'
+    Pause When Headphones Disconnect: 'Sesi çalan Bluetooth cihazının veya kablolu kulaklığın bağlantısı kesildiğinde, hoparlörden devam etmek yerine oynatmayı duraklatır.'
     Auto-select Translated Captions: Etkinleştirildiğinde ve videoda eşleşen özgün bir parça olmadığında, alt yazıları açtığınızda tercih edilen alt yazı diline otomatik çevrilmiş parçaya öncelik verilir. Çevrilmiş parçalar her durumda alt yazı menüsünde kullanılabilir kalır.
     Use Quick Playback Speed Bar: Sağdaki oynatıcı denetimlerinde hızlı oynatma hızı çubuğunu gösterir. Kanal başına oynatma hızını elle kaydetme etkinse çubukta geçerli kanalın hızını kaydetme düğmesi de bulunur.
     Multiply Seek Interval by Playback Rate: Etkinleştirildiğinde atlama aralıkları geçerli oynatma hızıyla çarpılır; böylece yüksek hızlarda ileri veya geri atlamak videonun daha büyük bir kısmını kapsar. Devre dışı bırakıldığında aralıklar her hızda aynı kalır.

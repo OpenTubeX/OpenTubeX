@@ -115,6 +115,7 @@ function loadScreenshot({ directory = 'content://documents/tree/screenshots', ch
     process: { env: { IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true } },
     video: { value: video },
     timestampNote: { value: null },
+    automaticResumeCanceled: false,
     capturePlayerFrame: async source => source,
     playMedia: element => element?.play(),
     screenshotMode: { value: mode },

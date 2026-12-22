@@ -28,10 +28,16 @@ public class AndroidMediaSessionPlugin extends Plugin {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private AudioManager audioManager;
     private double lastMediaVolume = -1;
-    private boolean mediaVolumeReceiverRegistered = false;
-    private final BroadcastReceiver mediaVolumeReceiver = new BroadcastReceiver() {
+    private boolean audioReceiverRegistered = false;
+    private final BroadcastReceiver audioReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
+            // Sent when the headphones or Bluetooth device playing the audio disconnects,
+            // just before Android switches the audio to the speaker.
+            if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(intent.getAction())) {
+                notifyListeners("audioOutputLost", new JSObject());
+                return;
+            }
             double volume = getMediaVolume();
             if (volume == lastMediaVolume) return;
             lastMediaVolume = volume;
@@ -47,16 +53,17 @@ public class AndroidMediaSessionPlugin extends Plugin {
         IntentFilter filter = new IntentFilter(VOLUME_CHANGED_ACTION);
         // The media volume belongs to the output device, so switching devices changes it too.
         filter.addAction(STREAM_DEVICES_CHANGED_ACTION);
-        ContextCompat.registerReceiver(getContext(), mediaVolumeReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
-        mediaVolumeReceiverRegistered = true;
+        filter.addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
+        ContextCompat.registerReceiver(getContext(), audioReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
+        audioReceiverRegistered = true;
     }
 
     @Override
     protected void handleOnDestroy() {
         // Teardown can run more than once, and unregistering twice throws.
-        if (mediaVolumeReceiverRegistered) {
-            mediaVolumeReceiverRegistered = false;
-            getContext().unregisterReceiver(mediaVolumeReceiver);
+        if (audioReceiverRegistered) {
+            audioReceiverRegistered = false;
+            getContext().unregisterReceiver(audioReceiver);
         }
         if (activePlugin.get() == this) {
             activePlugin.clear();

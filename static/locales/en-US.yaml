@@ -1915,6 +1915,7 @@ Settings:
     Continue Playback When Screen Is Locked: Continue playback when the screen is locked
     Switch to Audio in Background: Switch to audio formats in the background
     Ignore Headphone Controls: Ignore headphone controls
+    Pause When Headphones Disconnect: Pause when headphones disconnect
     Voice-over Translation:
       Title: Voice-over translation
       Attribution: (powered by Yandex)
@@ -4298,6 +4299,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: Keeps audio playing in the background and provides Android media controls. Turn this off to pause when the app is no longer visible.
     Switch to Audio in Background: Plays audio formats while the app is in the background or the screen is off, which saves data and battery. Picture-in-Picture keeps the video. The video returns when you open the app again. Requires continuing playback when the screen is locked.
     Ignore Headphone Controls: Ignores play, pause, and skip commands from Bluetooth devices, wired headphones, and keyboard media keys, so accidental earbud taps don't interrupt playback. Controls in the app and in the media notification keep working.
+    Pause When Headphones Disconnect: Pauses playback when the Bluetooth device or wired headphones playing the audio disconnect, instead of continuing on the speaker.
     Voice-over Translation: "Sends the video ID, duration, and chosen language to the unofficial Yandex voice-over service when you request a translation."
     Hold to Speed Up: Press and hold the player, or hold the Spacebar, to temporarily multiply the current playback speed by the selected amount.
     Ambient Mode: Blends the video's colors into the area around the player.

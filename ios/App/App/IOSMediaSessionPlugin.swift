@@ -82,6 +82,7 @@ public class IOSMediaSessionPlugin: CAPPlugin, CAPBridgedPlugin {
                                 CAPPluginMethod(name: "getMediaVolume", returnType: CAPPluginReturnPromise)]
     private var handlers: [(command: MPRemoteCommand, token: Any, action: String)] = []
     private var volumeObservation: NSKeyValueObservation?
+    private var routeChangeObserver: NSObjectProtocol?
     private var artworkURL: String?
     private var artworkTask: URLSessionDataTask?
 
@@ -109,6 +110,14 @@ public class IOSMediaSessionPlugin: CAPPlugin, CAPBridgedPlugin {
         volumeObservation = AVAudioSession.sharedInstance().observe(\.outputVolume, options: [.new]) { [weak self] _, change in
             guard let volume = change.newValue else { return }
             self?.notifyListeners("mediaVolume", data: ["volume": Double(volume)])
+        }
+        // The headphones or Bluetooth device playing the audio disconnected.
+        routeChangeObserver = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main
+        ) { [weak self] notification in
+            guard let reason = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+                  AVAudioSession.RouteChangeReason(rawValue: reason) == .oldDeviceUnavailable else { return }
+            self?.notifyListeners("audioOutputLost", data: [:])
         }
     }
 
@@ -174,6 +183,7 @@ public class IOSMediaSessionPlugin: CAPPlugin, CAPBridgedPlugin {
 
     deinit {
         volumeObservation?.invalidate()
+        if let routeChangeObserver { NotificationCenter.default.removeObserver(routeChangeObserver) }
         artworkTask?.cancel()
         for handler in handlers { handler.command.removeTarget(handler.token) }
     }

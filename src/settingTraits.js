@@ -301,6 +301,7 @@ export const SETTING_TRAITS = Object.freeze({
   hapticFeedbackIgnoresSystemSetting: { deviceLocal: true },
   hiddenPlayerMenuControls: { deviceLocal: true },
   ignoreHeadphoneControls: { deviceLocal: true },
+  pauseWhenHeadphonesDisconnect: { deviceLocal: true },
   keepStatusBarHiddenInFullscreen: { deviceLocal: true },
   // TVs start without it, since it slows down their graphics.
   useFrostedGlassPlayerUi: { deviceLocal: true },

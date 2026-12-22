@@ -1131,6 +1131,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Pokračovat v přehrávání při zamčené obrazovce'
     Switch to Audio in Background: 'Na pozadí přepnout na zvukové formáty'
     Ignore Headphone Controls: 'Ignorovat ovládání ze sluchátek'
+    Pause When Headphones Disconnect: 'Pozastavit při odpojení sluchátek'
     Music Visualizer: Hudební vizualizér
     Automatically Open Chapters: Automaticky otevírat kapitoly
     Caption Appearance:
@@ -3054,6 +3055,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Ponechá zvuk přehrávaný na pozadí a zpřístupní ovládání médií systému Android. Vypnutím se přehrávání pozastaví, jakmile aplikace přestane být viditelná.'
     Switch to Audio in Background: 'Přehrává zvukové formáty, když aplikace běží na pozadí nebo je obrazovka vypnutá, což šetří data i baterii. Obraz v obraze video zachová. Video se vrátí, jakmile aplikaci znovu otevřete. Vyžaduje pokračování přehrávání při zamčené obrazovce.'
     Ignore Headphone Controls: 'Ignoruje příkazy k přehrávání, pozastavení a přeskočení z Bluetooth zařízení, kabelových sluchátek a multimediálních kláves na klávesnicích, aby náhodná klepnutí na sluchátka nepřerušila přehrávání. Ovládání v aplikaci a v oznámení médií funguje dál.'
+    Pause When Headphones Disconnect: 'Pozastaví přehrávání, když se odpojí zařízení Bluetooth nebo kabelová sluchátka, která přehrávají zvuk, místo aby pokračovalo v reproduktoru.'
     Auto-select Translated Captions: Pokud je funkce zapnutá a video neposkytuje odpovídající původní stopu, upřednostní se při zapnutí titulků automaticky přeložená stopa v preferovaném jazyce titulků. Přeložené stopy zůstávají v nabídce titulků dostupné v obou případech.
     Use Quick Playback Speed Bar: Zobrazí na pravé straně ovládacích prvků přehrávače panel rychlé volby rychlosti. Pokud je zapnuté ruční ukládání rychlosti přehrávání pro jednotlivé kanály, panel obsahuje také tlačítko pro uložení rychlosti aktuálního kanálu.
     Multiply Seek Interval by Playback Rate: Pokud je funkce zapnutá, intervaly přeskočení se násobí aktuální rychlostí přehrávání, takže přeskočení vpřed nebo zpět při vyšších rychlostech pokryje větší část videa. Pokud je vypnutá, zůstávají při každé rychlosti stejné.

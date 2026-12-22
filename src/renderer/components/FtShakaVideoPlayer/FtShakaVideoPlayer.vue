@@ -3391,6 +3391,9 @@ onBeforeUnmount(() => autoplayAttributeObserver?.disconnect())
 let rewindOnResumePausedAt = null
 // Pausing to save a screenshot or write a note resumes where it paused.
 let actionPausePending = false
+// Set by a pending pause, such as when the headphones disconnect, so that
+// screenshots, notes and reloads don't resume until playback starts again.
+let automaticResumeCanceled = false
 const videoLayoutReady = ref(false)
 // Only the active annotations reach the template, so timeupdate re-renders the
 // player only when an annotation appears or disappears.
@@ -7796,7 +7799,16 @@ function registerMediaSessionHandlers() {
       })
       return playPromise
     },
-    pause,
+    pause: (details = {}) => {
+      // Also when a screenshot or note has paused the element but its pause event is still queued.
+      automaticResumeCanceled = true
+      if (details.pending && !isPlaybackIntended()) {
+        // The device's media volume can rise with the new output, which would end Pause When Muted.
+        pauseWhenMuted.cancelResume()
+        return
+      }
+      pause()
+    },
     stop: () => {
       const videoElement = video.value
       if (!videoElement) return
@@ -7943,6 +7955,8 @@ function handleRateChange() {
 }
 
 function handlePlay() {
+  // A play event that was queued before a pause doesn't start playback.
+  if (!video.value?.paused) automaticResumeCanceled = false
   pauseWhenMuted.handlePlay()
   const allowBackgroundPlay = backgroundPlayRequested
   backgroundPlayRequested = false
@@ -9913,7 +9927,7 @@ async function takeScreenshot() {
   } finally {
     canvas.remove()
 
-    if (pauseForScreenshot && wasPlaying) {
+    if (pauseForScreenshot && wasPlaying && !automaticResumeCanceled) {
       // A note opened meanwhile resumes playback once it closes
       if (timestampNote.value !== null) {
         resumeAfterTimestampNote = true
@@ -10044,7 +10058,7 @@ async function addTimestampMarker() {
 
 function closeTimestampNote() {
   timestampNote.value = null
-  if (resumeAfterTimestampNote) playMedia(video.value)
+  if (resumeAfterTimestampNote && !automaticResumeCanceled) playMedia(video.value)
   resumeAfterTimestampNote = false
 }
 
@@ -14203,7 +14217,7 @@ async function handleLoaded() {
 
   applyPendingPresentationModes()
 
-  if (props.resumePlaybackAfterSabrReload && !props.pauseForStreamRecovery) {
+  if (props.resumePlaybackAfterSabrReload && !props.pauseForStreamRecovery && !automaticResumeCanceled) {
     playMedia(video.value)
   }
   if (props.resumePlaybackAfterSabrReload || suppressInitialAutoplay) {

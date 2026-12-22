@@ -97,6 +97,7 @@ test('retained startup clicks and running-app clicks navigate and update localiz
     initializeCapacitorLiveReminderActions: async () => () => {},
     showInAppNotification: () => {},
     addAndroidMediaSessionActionListener: async () => () => {},
+    addAudioOutputLostListener: async () => () => {},
     setAndroidMediaButtonsIgnored: () => {},
     setAndroidAppVisible() {},
     setAndroidAppActive() {},

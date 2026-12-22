@@ -814,6 +814,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     'Swipe Gestures',
     'Continue Playback When Screen Is Locked',
     'Switch to Audio in Background',
+    'Pause When Headphones Disconnect',
   ].includes(group)) {
     return false
   }

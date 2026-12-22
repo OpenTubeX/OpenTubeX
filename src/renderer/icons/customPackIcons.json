@@ -34,5 +34,11 @@
   },
   "material-symbols:creative-commons-outline": {
     "body": "<path fill=\"currentColor\" d=\"M9 8c1.104 0 2.105.448 2.829 1.173l-1.414 1.413a2 2 0 1 0 0 2.828l1.413 1.414A4.001 4.001 0 0 1 5 12c0-2.208 1.792-4 4-4m9.829 1.173A4.001 4.001 0 0 0 12 12a4.001 4.001 0 0 0 6.828 2.828l-1.414-1.414a2 2 0 1 1 0-2.828zM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12m10-8a8 8 0 1 0 0 16a8 8 0 0 0 0-16\"/>"
+  },
+  "material-symbols:headphones-off-outline-rounded": {
+    "body": "<mask id=\"headphones-slash-gap\"><rect width=\"24\" height=\"24\" fill=\"#fff\"/><path d=\"M2.5 2.5L21.5 21.5\" stroke=\"#000\" stroke-width=\"4\" stroke-linecap=\"round\"/></mask><path fill=\"currentColor\" mask=\"url(#headphones-slash-gap)\" d=\"M7 21H5q-.825 0-1.412-.587T3 19v-7q0-1.875.713-3.512t1.924-2.85t2.85-1.925T12 3t3.513.713t2.85 1.924t1.925 2.85T21 12v7q0 .825-.587 1.413T19 21h-2q-.825 0-1.412-.587T15 19v-4q0-.825.588-1.412T17 13h2v-1q0-2.925-2.037-4.962T12 5T7.038 7.038T5 12v1h2q.825 0 1.413.588T9 15v4q0 .825-.587 1.413T7 21m0-6H5v4h2zm10 0v4h2v-4zM7 15H5zm10 0h2z\"/><path d=\"M2.5 2.5L21.5 21.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>"
+  },
+  "ri:headphone-off-line": {
+    "body": "<mask id=\"headphone-slash-gap\"><rect width=\"24\" height=\"24\" fill=\"#fff\"/><path d=\"M1 1L23 23\" stroke=\"#000\" stroke-width=\"4\"/></mask><path fill=\"currentColor\" mask=\"url(#headphone-slash-gap)\" d=\"M12 4a8 8 0 0 0-8 8h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7C2 6.477 6.477 2 12 2s10 4.477 10 10v7a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h3a8 8 0 0 0-8-8M4 14v5h3v-5zm13 0v5h3v-5z\"/><path fill=\"currentColor\" d=\"M3.5 2.086L21.914 20.5l-1.414 1.414L2.086 3.5z\"/>"
   }
 }

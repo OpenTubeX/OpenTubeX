@@ -1131,6 +1131,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Pokračovať v prehrávaní pri zamknutej obrazovke'
     Switch to Audio in Background: 'Na pozadí prepnúť na zvukové formáty'
     Ignore Headphone Controls: 'Ignorovať ovládanie zo slúchadiel'
+    Pause When Headphones Disconnect: 'Pozastaviť pri odpojení slúchadiel'
     Music Visualizer: Hudobný vizualizér
     Automatically Open Chapters: Automaticky otvárať kapitoly
     Caption Appearance:
@@ -3054,6 +3055,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Ponechá zvuk prehrávať na pozadí a poskytne ovládanie médií systému Android. Vypnutím sa prehrávanie pozastaví, keď aplikácia prestane byť viditeľná.'
     Switch to Audio in Background: 'Prehráva zvukové formáty, keď aplikácia beží na pozadí alebo je obrazovka vypnutá, čo šetrí dáta aj batériu. Obraz v obraze video zachová. Video sa vráti, keď aplikáciu znova otvoríte. Vyžaduje pokračovanie prehrávania pri zamknutej obrazovke.'
     Ignore Headphone Controls: 'Ignoruje príkazy na prehrávanie, pozastavenie a preskočenie z Bluetooth zariadení, káblových slúchadiel a multimediálnych klávesov na klávesniciach, aby náhodné ťuknutia na slúchadlá neprerušili prehrávanie. Ovládanie v aplikácii a v mediálnom upozornení naďalej funguje.'
+    Pause When Headphones Disconnect: 'Pozastaví prehrávanie, keď sa odpojí zariadenie Bluetooth alebo káblové slúchadlá, ktoré prehrávajú zvuk, namiesto pokračovania v reproduktore.'
     Auto-select Translated Captions: Ak je zapnuté a video neposkytuje pôvodnú stopu v uprednostnenom jazyku titulkov, pri zapnutí titulkov sa uprednostní automaticky preložená stopa v tomto jazyku. Preložené stopy zostávajú v ponuke titulkov dostupné v oboch prípadoch.
     Use Quick Playback Speed Bar: V pravej časti ovládacích prvkov prehrávača zobrazí panel rýchlej zmeny rýchlosti prehrávania. Ak je zapnuté ručné ukladanie rýchlosti prehrávania pre jednotlivé kanály, panel obsahuje aj tlačidlo na uloženie rýchlosti aktuálneho kanála.
     Multiply Seek Interval by Playback Rate: Po zapnutí sa intervaly preskakovania násobia aktuálnou rýchlosťou prehrávania, takže pri vyšších rýchlostiach preskočíte dopredu alebo dozadu väčšiu časť videa. Po vypnutí zostávajú pri každej rýchlosti rovnaké.
