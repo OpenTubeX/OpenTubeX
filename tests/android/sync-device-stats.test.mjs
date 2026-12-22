@@ -112,6 +112,8 @@ test('Android repairs duplicate stats and reuses its identity when creating anot
         syncServerSyncSettings: false,
         syncServerSyncLiveReminders: false,
       })
+      // Syncs save their baselines only for the token in the datastore, as a sign-in leaves it.
+      await store.dispatch('updateSyncServerToken', 'test-token')
       await store.dispatch('syncWithSyncServer')
       location.hash = '#/stats'
     }, { key, salt, currentId })
@@ -167,10 +169,8 @@ test('Android repairs duplicate stats and reuses its identity when creating anot
       await expect(total.locator('strong')).toHaveText('1 min')
     }
 
-    await page.evaluate(() => {
-      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      store.commit('setSyncServerToken', '')
-    })
+    await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store
+      .dispatch('updateSyncServerToken', ''))
     await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('showSettingsWindow'))
     await expect(page.locator('.settingsWindow')).toBeVisible()
     if (!await page.locator('.settingsMenu').isVisible()) await page.locator('.settingsBackButton').click()
@@ -215,6 +215,7 @@ test('Android repairs duplicate stats and reuses its identity when creating anot
         Object.assign(store.state.settings, saved.settings)
         Object.assign(store.state.watchStats, saved.watchStats)
         await store.dispatch('updateSyncServerSnapshot', saved.settings.syncServerSnapshot)
+        await store.dispatch('updateSyncServerToken', saved.settings.syncServerToken)
         await store.dispatch('updateSyncServerLastSyncAt', saved.settings.syncServerLastSyncAt)
         await store.dispatch('updateSyncServerWatchStatsReset', saved.settings.syncServerWatchStatsReset)
         store.commit('setSettingsWindowOpen', false)
