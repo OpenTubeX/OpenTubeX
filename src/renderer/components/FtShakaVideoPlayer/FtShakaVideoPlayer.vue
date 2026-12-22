@@ -2190,6 +2190,7 @@ import { ambientBackdropDownloaded } from '../../helpers/ambientBackdrop'
 import { CHAPTERS_DOCK, DOCKED_PANEL_CLOSE_ORDER, DOCKED_PANELS } from './opentubex/dockedPanels'
 import { useDockedPanels } from './opentubex/useDockedPanels'
 import { usePlayerPresentation } from './opentubex/usePlayerPresentation'
+import { useAmazonWebViewScrollHold } from './opentubex/useAmazonWebViewScrollHold'
 import { NORMAL_PLAYBACK_RATE, normalizePlaybackRate, usePlaybackRate } from './opentubex/usePlaybackRate'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP, getPlaybackRatePresets } from '../../helpers/player/playbackRates'
 import { hasCoarsePointer, hasTouchScreen } from '../../helpers/touchScreen'
@@ -3034,6 +3035,8 @@ const {
   isFullscreenOrFullWindow,
   isPlayerFullscreenOrFullWindow,
 } = usePlayerPresentation({ getUi: () => ui })
+// Kept-alive Shorts and players in background tabs keep their presentation state.
+useAmazonWebViewScrollHold(computed(() => playerIsPresented.value && fullscreenOrFullWindow.value))
 const pictureInPictureActive = ref(false)
 const mobileAdjustmentsVisible = ref(!isAppHidden())
 let androidFullscreenHost = null
