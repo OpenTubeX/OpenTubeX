@@ -444,7 +444,8 @@ const steps = computed(() => [
     description: t('Tutorial.Search.Description'),
     target: '.searchContainer[data-tutorial="search"] .ft-input, .navSearchButton[data-tutorial="search"]'
   },
-  ...(IS_ELECTRON
+  // Its target is the tab bar
+  ...(IS_ELECTRON && store.getters.getTabsEnabled
     ? [{
         id: 'tabs',
         icon: ['fas', 'clone'],

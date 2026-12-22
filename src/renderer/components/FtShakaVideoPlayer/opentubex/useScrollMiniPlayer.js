@@ -2120,7 +2120,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
   // Turning the floating navigation bar on or off moves the bar too, and the
   // TV screen margin changes the insets the player keeps clear of.
   watch(
-    () => [store.getters.getTabBarPosition, store.getters.getVerticalTabBarWidth, store.getters.getFloatingNavigationBar, store.getters.getTvScreenMargin],
+    () => [store.getters.getShownTabBarPosition, store.getters.getVerticalTabBarWidth, store.getters.getFloatingNavigationBar, store.getters.getTvScreenMargin],
     () => { nextTick(resnapScrollMiniPlayerToEdge) }
   )
 

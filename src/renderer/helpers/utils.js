@@ -498,7 +498,8 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
   if (!doCreateNewWindow) rememberOpenedTabAvatar(path, query, avatar)
 
   if (process.env.IS_ELECTRON) {
-    if (doCreateNewTab) {
+    // Without tabs, the page opens here instead, as on mobile
+    if (doCreateNewTab && getTabNavigationService().store.getters.getTabsEnabled) {
       // Open in new tab
       let route = path
       if (route.startsWith('/')) {

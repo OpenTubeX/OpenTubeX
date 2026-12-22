@@ -831,7 +831,7 @@ function removeScrollSpeedHandler(instance) {
  */
 function updatePageScrollbarPosition(instance) {
   const { scrollbar } = instance.vertical
-  const position = store.getters.getTabBarPosition
+  const position = store.getters.getShownTabBarPosition
   const width = `${store.getters.getVerticalTabBarWidth}px`
 
   // Moving between layouts should be atomic so the page scrollbar never
@@ -889,7 +889,7 @@ export function initializeAppScrollbars({ useNativePageScrollbar = false } = {})
   )
 
   watch(
-    () => [store.getters.getTabBarPosition, store.getters.getVerticalTabBarWidth],
+    () => [store.getters.getShownTabBarPosition, store.getters.getVerticalTabBarWidth],
     () => {
       const instance = instances.get(document.body)
       if (instance) updatePageScrollbarPosition(instance)

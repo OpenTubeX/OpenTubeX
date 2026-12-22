@@ -1150,3 +1150,45 @@ test('repeated query parameters are collected without copying the accumulated va
   assert.equal(route.query.q.length, count)
   assert.ok(copied < 10 * count, `${copied} values copied`)
 })
+
+test('turning tabs off keeps the selected tab, opens pages in it, and brings the others back in place', async t => {
+  t.after(() => TabManager.setTabsSetting('enableMobileTabs', true))
+  const manager = createManager(t)
+  const sent = []
+  manager.browserWindow.webContents.send = (channel, payload) => sent.push([channel, payload])
+  manager.markRendererReady()
+  const saved = session(3)
+  saved.activeTabId = 'tab-1'
+  await manager.restoreFromData(saved, { restoreTabLoadState: true })
+  presentActive(manager)
+
+  TabManager.setTabsSetting('enableMobileTabs', false)
+  assert.deepEqual([...manager.tabs.keys()], ['tab-1'])
+  assert.deepEqual(manager.getSessionData().tabs.map(tab => tab.id), ['tab-1'])
+
+  sent.length = 0
+  const opened = await manager.createTabWithPreference({ route: '/subscriptions', query: { tab: 'videos' }, makeActive: false })
+  assert.equal(opened.id, 'tab-1')
+  assert.deepEqual(sent, [[IpcChannels.CHANGE_VIEW, { tabId: 'tab-1', route: '/subscriptions?tab=videos' }]])
+  // A regular tab would keep an incognito page in the history
+  assert.equal(await manager.createTabWithPreference({ route: '/history', isIncognito: true }), null)
+  assert.equal(await manager.restoreClosedTab(), null)
+  assert.equal(manager.duplicateTab('tab-1'), null)
+  assert.equal(manager.tabs.size, 1)
+
+  TabManager.setTabsSetting('enableMobileTabs', true)
+  assert.deepEqual([...manager.tabs.keys()], ['tab-0', 'tab-1', 'tab-2'])
+  assert.equal(manager.activeTabId, 'tab-1')
+  assert.deepEqual([...manager.tabs.values()].map(tab => tab.loadState), ['unloaded', 'loaded', 'unloaded'])
+})
+
+test('windows restore only their selected tab while tabs are off', async t => {
+  t.after(() => TabManager.setTabsSetting('tvLayout', false))
+  TabManager.setTabsSetting('tvLayout', true)
+  const manager = createManager(t)
+  const saved = session(3)
+  saved.activeTabId = 'tab-1'
+  await manager.restoreFromData(saved, { restoreTabLoadState: true })
+  assert.deepEqual([...manager.tabs.keys()], ['tab-1'])
+  assert.equal(manager.activeTabId, 'tab-1')
+})

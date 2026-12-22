@@ -1182,10 +1182,10 @@ export default defineComponent({
       // always keeps room for.
       let chromeHeight = 156
       if (this.isElectron) {
-        const position = this.$store.getters.getTabBarPosition
+        const position = this.$store.getters.getShownTabBarPosition
         // Matches --scrollbar-track-width
         const scrollbarTrackWidth = normalizeScrollbarThumbWidth(this.$store.getters.getScrollbarThumbWidth) + 4
-        chromeHeight = isVerticalTabBarPosition(position)
+        chromeHeight = position == null || isVerticalTabBarPosition(position)
           ? 124
           : 124 + (position === 'bottom' ? 34 : 32) + scrollbarTrackWidth
       }

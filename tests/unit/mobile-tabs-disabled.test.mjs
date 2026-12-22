@@ -74,6 +74,21 @@ for (const newWindow of [true, false]) {
   })
 }
 
+test('desktop Ctrl- and middle-clicks stay in the current page with tabs disabled', () => {
+  const calls = []
+  const context = vm.createContext({
+    process: { env: { IS_ELECTRON: true } },
+    window: { ftElectron: { tabs: { create: () => assert.fail('Created a hidden tab') } } },
+    getTabNavigationService: () => ({
+      store: { getters: { getTabsEnabled: false } },
+      pushPresented: route => calls.push(route)
+    })
+  })
+  vm.runInContext(navigationSource, context)
+  context.openInternalPath({ path: '/history', title: 'History', doCreateNewTab: true, makeActive: false })
+  assert.deepEqual(structuredClone(calls), [{ path: '/history', query: undefined, state: { tabTitle: 'History' } }])
+})
+
 const syncSource = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
 const syncStart = syncSource.indexOf('export async function syncSessions(')
 const syncFunction = syncSource.slice(syncStart, syncSource.indexOf('\n}\n', syncStart) + 2).replace('export ', '')
@@ -132,7 +147,8 @@ for (const mobile of [true, false]) {
       await applying
       store.state.settings.enableMobileTabs = !disableDuringApply
       finishApply(true)
-      const skipped = mobile && disableDuringApply
+      // Desktop turns tabs off with the same setting
+      const skipped = disableDuringApply
       assert.equal(await sync, skipped ? null : merged)
       assert.deepEqual(writes, skipped ? [] : [merged.document])
       assert.deepEqual(settingUpdates, skipped ? [] : [['updateSyncServerSharedTabs', true]])
@@ -165,7 +181,7 @@ test('sessions with only incognito tabs stay unpublished', async () => {
   assert.deepEqual(merges.map(sessions => sessions.map(session => session.sessionId)), [['regular']])
 })
 
-test('incoming video requests wait while mobile tabs are disabled', async () => {
+test('incoming video requests wait while tabs are disabled', async () => {
   const source = await readFile(new URL('../../src/renderer/store/modules/sync-server.js', import.meta.url), 'utf8')
   const condition = source.match(/else if \((event.recipient === settings.syncServerDeviceId[\s\S]*?)\) \{/)[1]
   for (const mobile of [true, false]) {
@@ -177,7 +193,7 @@ test('incoming video requests wait while mobile tabs are disabled', async () => 
         process: { env: { IS_CAPACITOR: mobile, IS_ELECTRON: !mobile, IS_NATIVE: true } },
         isAppHidden: () => false
       })
-      assert.equal(acceptsRequest, !mobile || enabled)
+      assert.equal(acceptsRequest, enabled)
     }
   }
 })

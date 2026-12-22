@@ -14,20 +14,20 @@
       capacitorPhoneLayout: isCapacitor && !capacitorTabletLayout && !tvLayout,
       capacitorTabletLayout: capacitorTabletLayout && !tvLayout,
       tvLayout,
-      verticalTabs: useVerticalTabBar && !tvLayout,
-      verticalTabsLeft: tabBarPosition === 'left' && !tvLayout,
-      verticalTabsRight: tabBarPosition === 'right' && !tvLayout,
-      bottomTabs: isElectron && tabBarPosition === 'bottom' && !tvLayout,
-      topTabs: ((isElectron && tabBarPosition === 'top') || showTabletTabStrip) && !tvLayout,
+      verticalTabs: useVerticalTabBar,
+      verticalTabsLeft: tabBarPosition === 'left',
+      verticalTabsRight: tabBarPosition === 'right',
+      bottomTabs: tabBarPosition === 'bottom',
+      topTabs: tabBarPosition === 'top' || showTabletTabStrip,
       customTitleBar: hasCustomTitleBar,
       watchSideNavOverlay: useWatchSideNavOverlay,
       watchSideNavTransitionDisabled
-    }, `tabBar-${tabBarPosition}`]"
+    }, tabBarPosition && `tabBar-${tabBarPosition}`]"
     :style="appStyle"
   >
     <AmbientBackdrop />
     <TabBar
-      v-if="isElectron && !tvLayout"
+      v-if="tabBarPosition"
       :inert="isAnyPromptOpen"
     />
     <WindowControls
@@ -361,7 +361,7 @@
       v-if="vimNavigation"
       :paused="vimNavigationPaused"
       :tabs="shortcutTabsAvailable"
-      :new-tab-links="isElectron"
+      :new-tab-links="isElectron && store.getters.getTabsEnabled"
       @open-command-palette="openCommandPalette"
       @copy-current-url="copyCurrentPageLink"
       @history="goHistoryFromCommandPalette"
@@ -461,8 +461,7 @@ import { getThumbnailListStyles } from './constants/thumbnailSize'
 import { getUiDensityScale } from './constants/uiDensity'
 import {
   getNextTabBarPosition,
-  isVerticalTabBarPosition,
-  normalizeTabBarPosition
+  isVerticalTabBarPosition
 } from './constants/tabBarPosition'
 import {
   getLastUsedVersion,
@@ -544,10 +543,9 @@ const hideLabelsSideBar = computed(() => store.getters.getHideLabelsSideBar)
 const compactNavigationLabels = computed(() => store.getters.getNavigationBarLabels === 'none')
 const floatingNavigation = computed(() => store.getters.getFloatingNavigationBar)
 
-const tabBarPosition = computed(() => isElectron
-  ? normalizeTabBarPosition(store.getters.getTabBarPosition)
-  : 'top')
-const useVerticalTabBar = computed(() => isElectron && isVerticalTabBarPosition(tabBarPosition.value))
+// Desktop's tab bar, which turning tabs off or the TV layout hides
+const tabBarPosition = computed(() => store.getters.getShownTabBarPosition)
+const useVerticalTabBar = computed(() => isVerticalTabBarPosition(tabBarPosition.value))
 // Fixed when the window is created, so a changed setting waits for a restart.
 const hasCustomTitleBar = isElectron && window.ftElectron.customTitleBar
 // Linux has no native window controls overlay, so the renderer draws them.
@@ -1706,11 +1704,11 @@ const {
 
 const vimNavigation = computed(() => store.getters.getVimNavigation && !television.value)
 const vimNavigationPaused = computed(() => showTutorial.value || commandPaletteOpen.value || tabOrganizerOpen.value)
-// Like the tab shortcuts, which the mobile apps only have with mobile tabs
-const shortcutTabsAvailable = computed(() => isElectron || (isCapacitor && store.getters.getTabsEnabled))
+// Like the tab shortcuts
+const shortcutTabsAvailable = computed(() => (isElectron || isCapacitor) && store.getters.getTabsEnabled)
 
 function openTabOrganizer() {
-  if (!isElectron || showTutorial.value || (!tabOrganizerOpen.value && isAnyPromptOpen.value)) return
+  if (!isElectron || !store.getters.getTabsEnabled || showTutorial.value || (!tabOrganizerOpen.value && isAnyPromptOpen.value)) return
   tabOrganizerOpen.value = true
 }
 
@@ -1881,9 +1879,11 @@ function handleKeyboardShortcuts(event) {
 
   // Tab keyboard shortcuts, also for hardware keyboards with mobile tabs.
   // The mobile tab switcher and sheets are modal, so tabs stay put behind them.
-  if (process.env.IS_ELECTRON || (isCapacitor && store.getters.getTabsEnabled && !isAnyPromptOpen.value)) {
+  // Without tabs, desktop windows still close and reload with them.
+  const tabsEnabled = store.getters.getTabsEnabled
+  if (process.env.IS_ELECTRON || (isCapacitor && tabsEnabled && !isAnyPromptOpen.value)) {
     // Ctrl+1..9: Switch to tab by number
-    if (matchesKeyboardShortcut(event, shortcuts.SWITCH_TO_TAB)) {
+    if (tabsEnabled && matchesKeyboardShortcut(event, shortcuts.SWITCH_TO_TAB)) {
       if (!isTypingTarget(event.target)) {
         const index = parseInt(event.key, 10) - 1
         const tabs = store.state.tabs.tabs
@@ -1896,20 +1896,20 @@ function handleKeyboardShortcuts(event) {
     }
 
     // F1: Toggle between horizontal and vertical tabs
-    if (process.env.IS_ELECTRON && matchesKeyboardShortcut(event, shortcuts.TOGGLE_TAB_ORIENTATION) && !isTypingTarget(event.target)) {
+    if (process.env.IS_ELECTRON && tabsEnabled && matchesKeyboardShortcut(event, shortcuts.TOGGLE_TAB_ORIENTATION) && !isTypingTarget(event.target)) {
       event.preventDefault()
       cycleTabLayout()
       return
     }
 
     // Ctrl+T: New tab
-    if (matchesKeyboardShortcut(event, shortcuts.NEW_TAB)) {
+    if (tabsEnabled && matchesKeyboardShortcut(event, shortcuts.NEW_TAB)) {
       event.preventDefault()
       store.dispatch('createTab', { makeActive: true })
       return
     }
 
-    if (matchesKeyboardShortcut(event, shortcuts.NEW_INCOGNITO_TAB)) {
+    if (tabsEnabled && matchesKeyboardShortcut(event, shortcuts.NEW_INCOGNITO_TAB)) {
       event.preventDefault()
       store.dispatch('createTab', { makeActive: true, isIncognito: true })
       return
@@ -1922,7 +1922,7 @@ function handleKeyboardShortcuts(event) {
     }
 
     // Ctrl+Shift+T: Restore closed tab
-    if (matchesKeyboardShortcut(event, shortcuts.RESTORE_CLOSED_TAB)) {
+    if (tabsEnabled && matchesKeyboardShortcut(event, shortcuts.RESTORE_CLOSED_TAB)) {
       event.preventDefault()
       store.dispatch('restoreClosedTab')
       return
@@ -1941,7 +1941,7 @@ function handleKeyboardShortcuts(event) {
 
     // Ctrl+Tab: Next tab. The mobile apps switch directly, without the
     // desktop switcher and its captured previews.
-    if (matchesKeyboardShortcut(event, shortcuts.NEXT_TAB)) {
+    if (tabsEnabled && matchesKeyboardShortcut(event, shortcuts.NEXT_TAB)) {
       event.preventDefault()
       if (isCapacitor) store.dispatch('nextTab')
       else tabSwitcher.value?.cycle(1)
@@ -1949,7 +1949,7 @@ function handleKeyboardShortcuts(event) {
     }
 
     // Ctrl+Shift+Tab: Previous tab
-    if (matchesKeyboardShortcut(event, shortcuts.PREV_TAB)) {
+    if (tabsEnabled && matchesKeyboardShortcut(event, shortcuts.PREV_TAB)) {
       event.preventDefault()
       if (isCapacitor) store.dispatch('prevTab')
       else tabSwitcher.value?.cycle(-1)

@@ -2258,7 +2258,8 @@ const actions = {
           }
         } else if (event.recipient === settings.syncServerDeviceId &&
             process.env.IS_NATIVE &&
-            !(process.env.IS_CAPACITOR && (isAppHidden() || rootState.settings.enableMobileTabs === false))) {
+            rootState.settings.enableMobileTabs !== false &&
+            !(process.env.IS_CAPACITOR && isAppHidden())) {
           const receiptKey = `sync-received:${JSON.stringify([settings.syncServerUrl, settings.syncServerUsername, settings.syncServerDeviceId])}`
           let receipts = []
           try { receipts = JSON.parse(localStorage.getItem(receiptKey) ?? '[]') } catch {}

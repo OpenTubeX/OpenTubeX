@@ -33,12 +33,15 @@ import {
   getStoredStartupProfileSettings,
   getStoredRememberTabNavigationHistory,
   getTabCloseFocus,
+  areTabsEnabled,
   normalizeNewTabPosition,
   refreshStoredSkipSilenceSettings,
   refreshStoredTabCloseFocus,
+  refreshStoredTabsEnabled,
   setEnableSkipSilenceByDefault,
   setShowSkipSilenceButton,
-  setTabCloseFocus
+  setTabCloseFocus,
+  setTabsSetting
 } from './tabPreferences.js'
 import {
   cloneRoute,
@@ -123,6 +126,25 @@ export class TabManager {
   static setEnableSkipSilenceByDefault = setEnableSkipSilenceByDefault
   static setShowSkipSilenceButton = setShowSkipSilenceButton
   static refreshStoredSkipSilenceSettings = refreshStoredSkipSilenceSettings
+  static areTabsEnabled = areTabsEnabled
+  static refreshStoredTabsEnabled = refreshStoredTabsEnabled
+
+  /**
+   * Turning tabs off leaves every window with the tab it shows, and turning
+   * them on again in the same session brings back the others.
+   * @param {'enableMobileTabs' | 'tvLayout'} settingId
+   * @param {unknown} value
+   */
+  static setTabsSetting(settingId, value) {
+    const wereEnabled = areTabsEnabled()
+    setTabsSetting(settingId, value)
+    if (areTabsEnabled() === wereEnabled) return
+    for (const manager of tabManagers.values()) {
+      if (wereEnabled) manager.hideOtherTabs()
+      else manager.showHiddenTabs()
+    }
+  }
+
   // Called through the class so tests can replace the stored landing page.
   static getStoredLandingRoute = getStoredLandingRoute
 
@@ -430,6 +452,11 @@ export class TabManager {
     this.contextMenuSubscriptionNewFeedTab = false
     this.contextMenuSubscriptionFeedHasNewContent = false
     this.contextMenuTabBarVertical = false
+    /**
+     * The tabs that turning tabs off hid, and the order of all tabs then.
+     * @type {{ order: string[], tabs: Map<string, TabInfo> } | null}
+     */
+    this._hiddenTabs = null
     this._sessionSaveTimer = null
     this._lastSessionSaveContent = null
     this._lastSyncSessionContent = null
@@ -801,6 +828,7 @@ export class TabManager {
   }
 
   async createTabWithPreference(options = {}) {
+    if (!areTabsEnabled() && this.tabs.size > 0) return this._openInShownTab(options)
     const openPosition = options.openPosition == null
       ? await getStoredNewTabPosition()
       : normalizeNewTabPosition(options.openPosition)
@@ -874,6 +902,95 @@ export class TabManager {
       return
     }
     this._broadcastStateUpdate()
+  }
+
+  /**
+   * Without tabs, a window opens pages in the tab it shows, as the mobile apps do.
+   * @param {{ url?: string, route?: string, query?: object, isIncognito?: boolean }} options
+   * @returns {TabInfo | null} the shown tab, or null for an incognito page,
+   *   which a regular tab would add to the history
+   */
+  _openInShownTab({ url, route, query, isIncognito = false }) {
+    const tab = this.tabs.get(this.activeTabId ?? this.presentedTabId)
+    if (!tab || (isIncognito === true && !tab.isIncognito)) return null
+    if (url || route) {
+      const location = this._resolveTabLocation(url, route, query)
+      this.bridge.send(IpcChannels.CHANGE_VIEW, { tabId: tab.id, route: location.route.fullPath })
+    }
+    return tab
+  }
+
+  /**
+   * Keeps the selected tab and hides the others until tabs are turned on again
+   * or the app quits. The streams that Twitch live autoplay plays close, as it
+   * opens no tabs while they are off.
+   */
+  hideOtherTabs() {
+    const shownTabId = this.activeTabId ?? this.presentedTabId
+    if (this._hiddenTabs || !this.tabs.has(shownTabId)) return
+    const order = Array.from(this.tabs.keys())
+    /** @type {Map<string, TabInfo>} */
+    const hidden = new Map()
+    const closingTabIds = []
+    for (const tab of this.tabs.values()) {
+      if (tab.id === shownTabId || tab.isTransferStaged === true) continue
+      // Tabs waiting for their replacement to present are already closed for the user
+      if (this._deferredCloseTabIds.has(tab.id) || isLiveAutoplayTab(tab)) {
+        closingTabIds.push(tab.id)
+        continue
+      }
+      hidden.set(tab.id, tab)
+    }
+    this._hiddenTabs = { order, tabs: hidden }
+    if (this.activeTabId !== shownTabId) this.activateTab(shownTabId)
+
+    for (const tab of hidden.values()) {
+      this.previews.clearRefresh(tab)
+      this.tabs.delete(tab.id)
+      this.previews.forget(tab.id)
+      this._deferredUnloadTabIds.delete(tab.id)
+      this._deferredStartupTabIds.delete(tab.id)
+      this._startupMountQueue.delete(tab.id)
+      this._resolveTabMountWaiters(tab.id, Number.MAX_SAFE_INTEGER, false)
+      // Shown again unloaded, so they load once selected
+      tab.loadState = 'unloaded'
+      tab.automaticallyUnloaded = false
+      tab.mountDeferred = false
+      tab.preloadInBackground = false
+      tab.isPlaying = false
+      tab.loadingSources = new Set()
+      tab.isLoading = false
+      tab.refreshKey += 1
+      if (this.contextMenuTabId === tab.id) this.contextMenuTabId = null
+      // The selected tab replaces one still shown while it mounts
+      if (this.presentedTabId === tab.id) this.presentedTabId = null
+    }
+    this.selectedTabIds = this.selectedTabIds.filter(tabId => this.tabs.has(tabId))
+    for (const tabId of closingTabIds) this.closeTab(tabId)
+    this._broadcastStateUpdate()
+    this._scheduleSessionSave()
+  }
+
+  /** Puts the tabs that turning tabs off hid back where they were. */
+  showHiddenTabs() {
+    const hidden = this._hiddenTabs
+    if (!hidden) return
+    this._hiddenTabs = null
+    const current = new Map(this.tabs)
+    /** @type {[string, TabInfo][]} */
+    const entries = []
+    for (const tabId of hidden.order) {
+      const tab = current.get(tabId) ?? hidden.tabs.get(tabId)
+      if (!tab) continue
+      entries.push([tabId, tab])
+      current.delete(tabId)
+    }
+    // Tabs opened since then, such as a landing page in place of a closed one
+    entries.push(...current)
+    this.tabs = new Map(entries)
+    this._normalizeTabGroups()
+    this._broadcastStateUpdate()
+    this._scheduleSessionSave()
   }
 
   /** Whether the shown tab is incognito, so a window opened from it starts with an incognito tab */
@@ -1527,7 +1644,7 @@ export class TabManager {
    */
   duplicateTab(tabId) {
     const tab = this.tabs.get(tabId)
-    if (!tab) return null
+    if (!tab || !areTabsEnabled()) return null
 
     return this.createTab({
       url: tab.url,
@@ -1548,6 +1665,7 @@ export class TabManager {
    * @returns {Promise<TabInfo|null>}
    */
   async restoreClosedTab(closedTabId = null) {
+    if (!areTabsEnabled()) return null
     const closingTabId = closedTabId == null ? this._getReopenableClosingTabId() : null
     if (closingTabId != null) {
       this._deferredCloseTabIds.delete(closingTabId)
@@ -3059,11 +3177,15 @@ export class TabManager {
       const activeTabData = loadLandingPage
         ? sessionData.tabs.find(tab => getRouteFromUrl(tab.url).path === landingRoute)
         : sessionData.tabs.find(tab => tab.id === sessionData.activeTabId)
+      // Without tabs, the window opens with the tab it showed, as on mobile
+      const restoredTabs = areTabsEnabled()
+        ? sessionData.tabs
+        : [activeTabData ?? (loadLandingPage ? null : sessionData.tabs[0])].filter(tabData => tabData != null)
       const prioritizeActiveWatchTab = activeTabData != null &&
         getRouteFromUrl(activeTabData.url).path.startsWith('/watch/')
       const deferredStartupTabIds = new Set()
       const avatars = new Map()
-      for (const tabData of sessionData.tabs) {
+      for (const tabData of restoredTabs) {
         const fileName = normalizeTabPreviewFileName(tabData.avatarFileName)
         if (fileName != null && !avatars.has(fileName)) {
           avatars.set(fileName, tabPreviewStorage.read(fileName))
@@ -3074,7 +3196,7 @@ export class TabManager {
       }))
 
       await this.runBatched(() => {
-        for (const tabData of sessionData.tabs) {
+        for (const tabData of restoredTabs) {
           const makeActive = tabData === activeTabData
           const savedTitle = normalizeLegacyTabTitle(tabData.title)
           const hasSavedTitle = savedTitle.trim().length > 0

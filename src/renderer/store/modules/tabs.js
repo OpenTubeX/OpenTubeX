@@ -6,6 +6,7 @@ import { DEFAULT_VOLUME_BOOST } from '../../helpers/player/volumeBoost'
 import { reconcilePendingTabOrder } from '../../tabs/pendingTabOrder'
 import { tabs as platformTabs } from '../../platform/tabs'
 import { cloneRoute, normalizeRoute } from '../../tabs/routes'
+import { normalizeTabBarPosition } from '../../constants/tabBarPosition'
 
 const MAX_LOGICAL_HISTORY_ENTRIES = 100
 const NAV_HISTORY_DISPLAY_LIMIT = 15
@@ -61,9 +62,13 @@ const state = {
 }
 
 const getters = {
-  // The TV layout has no tab bar to reach other tabs with.
-  getTabsEnabled: (_state, getters) => !getters.getTvLayout &&
-    (!process.env.IS_CAPACITOR || getters.getEnableMobileTabs !== false),
+  // The TV layout has no tab bar to reach other tabs with. The setting keeps
+  // its mobile name, but desktop turns tabs off with it too.
+  getTabsEnabled: (_state, getters) => !getters.getTvLayout && getters.getEnableMobileTabs !== false,
+  // Where desktop shows its tab bar, or null without one
+  getShownTabBarPosition: (_state, getters) => process.env.IS_ELECTRON && getters.getTabsEnabled
+    ? normalizeTabBarPosition(getters.getTabBarPosition)
+    : null,
   // The web build opens links in browser tabs, which cannot keep the history out
   // Like in browsers, desktop opens tabs from "Open in a New Tab" behind the
   // current one unless the user chose to switch to them.

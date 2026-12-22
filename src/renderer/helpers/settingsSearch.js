@@ -492,7 +492,8 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     // Other platforms play through yt-dlp
     if (group === 'Platforms You Use') return (usingElectron || isCapacitor) && !isLiteBuild
     if (['Stream Extraction Method', 'Automatically switch stream extraction methods'].includes(group)) return usingElectron || isCapacitor
-    if (['Enable Tabs', 'Mobile Layout', 'Swipe to refresh', 'Haptic Feedback', 'Ignore System Haptics Setting', 'Share Menu Playlist'].includes(group)) {
+    if (group === 'Enable Tabs') return usingElectron || isCapacitor
+    if (['Mobile Layout', 'Swipe to refresh', 'Haptic Feedback', 'Ignore System Haptics Setting', 'Share Menu Playlist'].includes(group)) {
       return isCapacitor
     }
     if (group === 'Vim Navigation') return !store.getters.getTelevision

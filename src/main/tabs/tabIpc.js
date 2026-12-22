@@ -23,7 +23,8 @@ export async function setupTabsIPC(options = {}) {
   // Load synchronous tab-lifecycle preferences before the first window exists.
   await Promise.all([
     TabManager.refreshStoredTabCloseFocus(),
-    TabManager.refreshStoredSkipSilenceSettings()
+    TabManager.refreshStoredSkipSilenceSettings(),
+    TabManager.refreshStoredTabsEnabled()
   ])
 
   // handleTrusted and onTrusted keep frames and documents that navigated
@@ -120,6 +121,7 @@ export async function setupTabsIPC(options = {}) {
     const tab = inheritFromOpener === true
       ? await manager.createTabWithPreferenceFromOpener(tabOptions, resolvedOpenerTabId)
       : await manager.createTabWithPreference({ ...tabOptions, openerTabId: resolvedOpenerTabId })
+    if (!tab) return null
 
     return {
       id: tab.id,
