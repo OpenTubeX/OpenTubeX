@@ -868,8 +868,13 @@ export class TabManager {
     return TabManager.getStoredLandingRoute(this.profileSettings ?? await getStoredStartupProfileSettings())
   }
 
-  async createTabWithPreference(options = {}) {
-    if (!areTabsEnabled() && this.tabs.size > 0) return this._openInShownTab(options)
+  /**
+   * @param {object} [options]
+   * @param {boolean} [options.newTabOnly] open nothing instead of the shown tab while tabs are off
+   */
+  async createTabWithPreference({ newTabOnly = false, ...options } = {}) {
+    const openWithoutTabs = () => newTabOnly ? null : this._openInShownTab(options)
+    if (!areTabsEnabled() && this.tabs.size > 0) return openWithoutTabs()
     const openPosition = options.openPosition == null
       ? await getStoredNewTabPosition()
       : normalizeNewTabPosition(options.openPosition)
@@ -877,7 +882,7 @@ export class TabManager {
       ? options
       : { ...options, route: await this.getLandingRoute() }
     // Tabs may have turned off while the preferences loaded
-    if (!areTabsEnabled() && this.tabs.size > 0) return this._openInShownTab(options)
+    if (!areTabsEnabled() && this.tabs.size > 0) return openWithoutTabs()
 
     const canBatchRapidCreation = this.activeTabId != null && tabOptions.makeActive === false
     const deferUpdates = canBatchRapidCreation && this._rapidTabCreationBatch != null

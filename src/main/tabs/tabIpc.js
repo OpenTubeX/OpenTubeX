@@ -118,6 +118,9 @@ export async function setupTabsIPC(options = {}) {
       _preferredIndex,
       ...tabOptions
     } = options != null && typeof options === 'object' ? options : {}
+    // The renderer opens pages in the current page itself while tabs are off,
+    // so its requests open nothing then, also once tabs turn off meanwhile
+    tabOptions.newTabOnly = true
 
     const resolvedOpenerTabId = typeof openerTabId === 'string'
       ? openerTabId

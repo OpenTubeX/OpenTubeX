@@ -1194,6 +1194,8 @@ test('turning tabs off keeps the selected tab, opens pages in it, and brings the
   assert.deepEqual(sent, [[IpcChannels.CHANGE_VIEW, { tabId: 'tab-1', route: '/subscriptions?tab=videos' }]])
   // A page sent to the background, such as from another device, waits for tabs
   assert.equal(await manager.createTabWithPreference({ route: '/history', makeActive: false }), null)
+  // And the renderer's requests, such as another device's session, open nothing
+  assert.equal(await manager.createTabWithPreference({ route: '/history', newTabOnly: true }), null)
   // A regular tab would keep an incognito page in the history
   assert.equal(await manager.createTabWithPreference({ route: '/history', isIncognito: true }), null)
   assert.equal(sent.length, 1)
