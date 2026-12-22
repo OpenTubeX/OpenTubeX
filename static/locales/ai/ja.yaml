@@ -1234,6 +1234,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: '全画面表示で横長の動画を横向きに回転する'
     Swipe Up or Down to Enter or Exit Fullscreen: '上下にスワイプして全画面表示を開始または終了する'
     Upcoming Videos to Preload: "先読みする動画数"
+    Upcoming RSS Episodes to Preload: "先読みする RSS エピソード数"
     Concurrent Preloads: "同時先読み数"
     Ignore System Rotation Lock for Fullscreen: 全画面表示ではシステムの回転ロックを無視する
     Keep Status Bar Hidden in Fullscreen: "全画面表示でステータスバーを非表示のままにする"
@@ -1258,6 +1259,7 @@ Settings:
       Legacy Formats: "従来の形式"
       Modern Formats: "新しい形式"
     Ask Before Preloading Large Playlists: "大きな再生リストを先読みする前に確認"
+    Pause Preloading on Metered Networks: "従量制ネットワークでは先読みを一時停止"
     Timestamp Notes:
       Enable: "タイムスタンプメモを有効にする"
       Show Notes: 'メモを表示'
@@ -3078,10 +3080,12 @@ Tooltips:
       また、「自動」が接続速度を実際より低く見積もり、低い品質を選ぶ場合があります。
       一度に1件の要求しか行えないストリームでは、この設定は無視されます。
     Upcoming Videos to Preload: "次に再生可能な動画のうち、この数までの yt-dlp ストリーム URL を取得してキャッシュします。視聴キューは再生リストやおすすめより優先されます。"
-    Concurrent Preloads: "動画の先読みに同時使用する yt-dlp プロセスの最大数です。値を大きくすると、CPU、メモリ、ネットワーク帯域をより多く使用します。"
+    Upcoming RSS Episodes to Preload: "視聴キューや再生リストから次に再生可能な RSS エピソードのうち、この数までの yt-dlp ストリーム URL を取得してキャッシュし、再生をすばやく開始できるようにします。ポッドキャストのホストは、先読みしたエピソードごとにダウンロードとしてカウントする場合があります。"
+    Concurrent Preloads: "動画や RSS エピソードの先読みに同時使用する yt-dlp プロセスの最大数です。値を大きくすると、CPU、メモリ、ネットワーク帯域をより多く使用します。"
     Ignore System Rotation Lock for Fullscreen: Androidの自動回転がオフでも、端末を実際に回転させることで全画面表示の開始と終了を切り替えます。
     Keep Status Bar Hidden in Fullscreen: "画面の端からスワイプしたときだけステータスバーを表示し、少し経つと再び非表示にします。プレーヤーをタップしても表示されなくなります。"
     Ask Before Preloading Large Playlists: "{count} 本を超える動画を含む再生リストのすべての動画を先読みする前に確認します。"
+    Pause Preloading on Metered Networks: "モバイルデータやその他の従量制ネットワークの使用中は、次の動画や RSS エピソードの先読みを停止し、ネットワークが従量制でなくなると再開します。"
     Enable Timestamp Notes: "動画を一時停止し、現在の位置へのリンクを含むメモを開くプレーヤーボタンと、一時停止せずに現在の位置を保存して後からメモを追加できる「マーカーを追加」ボタンを追加します。どちらもキーボードショートカットで操作できます。メモページでは動画ごとにメモがまとめられ、編集、Markdown としてのコピー、ファイルへの保存、デスクトップでの Obsidian への追加ができます。"
     Double-Tap the Sides to Skip: "動画の右側をダブルタップすると早送り、左側をダブルタップすると巻き戻しします。移動量は早送り/巻き戻し間隔です。同じ側をさらにタップするたびに再度スキップします。"
     Double-Tap With Two Fingers to Skip Chapters: "動画の右側を2本指でダブルタップすると次のチャプターへ、左側をダブルタップすると現在のチャプターの先頭へ移動します。チャプター開始から3秒以内は、左側で代わりに前のチャプターへ移動するため、繰り返すとチャプターを順にさかのぼれます。"

@@ -1234,6 +1234,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'A széles videók elforgatása fekvő helyzetbe teljes képernyőn'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Húzd felfelé vagy lefelé a teljes képernyő megnyitásához vagy bezárásához'
     Upcoming Videos to Preload: "Előtöltendő videók száma"
+    Upcoming RSS Episodes to Preload: "Előtöltendő RSS-epizódok száma"
     Concurrent Preloads: "Egyidejű előtöltések"
     Ignore System Rotation Lock for Fullscreen: Rendszerszintű forgatászár figyelmen kívül hagyása teljes képernyőhöz
     Keep Status Bar Hidden in Fullscreen: "Állapotsor rejtve tartása teljes képernyőn"
@@ -1258,6 +1259,7 @@ Settings:
       Legacy Formats: "Régebbi formátumok"
       Modern Formats: "Modern formátumok"
     Ask Before Preloading Large Playlists: "Kérdezzen nagy lejátszási listák előtöltése előtt"
+    Pause Preloading on Metered Networks: "Előtöltés szüneteltetése forgalomkorlátos hálózatokon"
     Timestamp Notes:
       Enable: "Időbélyeges jegyzetek engedélyezése"
       Show Notes: 'Jegyzetek megjelenítése'
@@ -3079,10 +3081,12 @@ Tooltips:
       Emiatt az Auto alábecsülheti a kapcsolat sebességét, és gyengébb minőséget választhat.
       Az egyszerre egy kérésre korlátozott adatfolyamok figyelmen kívül hagyják ezt a beállítást.
     Upcoming Videos to Preload: "Lekéri és gyorsítótárazza a yt-dlp adatfolyam-címeit legfeljebb ennyi következőként lejátszható videóhoz. A megtekintési várólista elsőbbséget élvez a lejátszási listákkal és ajánlásokkal szemben."
-    Concurrent Preloads: "A videók egyidejű előtöltésére használt yt-dlp-folyamatok legnagyobb száma. A magasabb értékek több processzort, memóriát és hálózati sávszélességet használnak."
+    Upcoming RSS Episodes to Preload: "Lekéri és gyorsítótárazza a yt-dlp adatfolyam-címeit legfeljebb ennyi, a megtekintési várólistából vagy egy lejátszási listából következőként lejátszható RSS-epizódhoz, hogy gyorsabban induljanak. A podcastszolgáltatók minden előtöltött epizódot letöltésnek számolhatnak."
+    Concurrent Preloads: "A videók és RSS-epizódok egyidejű előtöltésére használt yt-dlp-folyamatok legnagyobb száma. A magasabb értékek több processzort, memóriát és hálózati sávszélességet használnak."
     Ignore System Rotation Lock for Fullscreen: A készülék fizikai elforgatásával léphet teljes képernyőre és ki onnan akkor is, ha az Android automatikus forgatása ki van kapcsolva.
     Keep Status Bar Hidden in Fullscreen: "Az állapotsor csak a képernyő széléről való húzáskor jelenjen meg, és egy pillanat múlva ismét rejtőzzön el. A lejátszó megérintése már nem jeleníti meg."
     Ask Before Preloading Large Playlists: "Megerősítést kér, mielőtt egy {count} videónál többet tartalmazó lejátszási lista összes videóját előtöltené."
+    Pause Preloading on Metered Networks: "Leállítja a következő videók és RSS-epizódok előtöltését, amíg mobilinternetet vagy más forgalomkorlátos hálózatot használ, és folytatja, amint a hálózat már nem forgalomkorlátos."
     Enable Timestamp Notes: "Hozzáad a lejátszóhoz egy gombot, amely szünetelteti a videót, és megnyit egy jegyzetet, amely az aktuális pillanatra hivatkozik, valamint egy Jelölő hozzáadása gombot, amely szüneteltetés nélkül menti a pillanatot, így később fűzhetsz hozzá jegyzetet. Mindkettőhöz billentyűparancs is tartozik. A Jegyzetek oldal videók szerint gyűjti a jegyzeteket, ahol szerkesztheted őket, Markdownként másolhatod, fájlba mentheted, vagy asztali gépen hozzáadhatod az Obsidianhoz."
     Double-Tap the Sides to Skip: "Koppints duplán a videó jobb oldalára az előretekeréshez, vagy a bal oldalára a visszatekeréshez, a gyors előre- és visszatekerés időközével. Minden további koppintás ugyanazon az oldalon ismét teker."
     Double-Tap With Two Fingers to Skip Chapters: "Koppints duplán két ujjal a videó jobb oldalára a következő fejezetre ugráshoz, vagy a bal oldalára az aktuális fejezet elejére való visszatéréshez. Egy fejezet első 3 másodpercében a bal oldal ehelyett az előző fejezetre ugrik, így ismétléssel fejezetről fejezetre visszafelé haladhatsz."

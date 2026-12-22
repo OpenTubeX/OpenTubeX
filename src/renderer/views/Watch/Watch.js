@@ -168,6 +168,7 @@ import {
   preloadYtDlpPlaybackSources,
   selectYtDlpPreloadVideoIds,
 } from '../../helpers/player/ytDlpPlaybackPreload'
+import { arePreloadsPausedByNetwork, preloadRssEpisodes, selectUpcomingRssEpisodes } from '../../helpers/player/upcomingMediaPreload'
 import { getMusicTrackArtist, MUSIC_MEDIA_TYPE } from '../../helpers/player/musicMediaType'
 import { forgetPreviousIpAddress } from '../../helpers/ipBlockRecovery'
 import { getYatteeStoryboard, getYatteeStreamExpiry, isYatteeServerPlayableOnAndroid } from '../../helpers/api/yattee'
@@ -1526,7 +1527,8 @@ export default defineComponent({
       if (
         !supportsYtDlp ||
         this.videoPlaybackEngine !== 'yt-dlp' ||
-        this.customShortsPlayerActive
+        this.customShortsPlayerActive ||
+        arePreloadsPausedByNetwork()
       ) return []
 
       const recommendedVideos = this.hideRecommendedVideos
@@ -1541,6 +1543,13 @@ export default defineComponent({
         queuedVideos: this.$store.getters.getWatchQueue,
         playlistVideos: this.watchingPlaylist ? this.upcomingPlaylistVideos : null,
         recommendedVideos,
+      })
+    },
+    /** RSS episodes that the queue or the playlist play after this video, which open on the media page */
+    upcomingRssPreloadUrls: function () {
+      return selectUpcomingRssEpisodes({
+        currentUrl: null,
+        playlistVideos: this.watchingPlaylist ? this.upcomingPlaylistVideos : null,
       })
     },
     thumbnailPreference: function () {
@@ -2189,6 +2198,14 @@ export default defineComponent({
         this.preloadUpcomingYtDlpPlaybackSources(videoIds)
       }
     },
+    upcomingRssPreloadUrls: {
+      immediate: true,
+      handler(urls, previousUrls) {
+        // Feed refreshes and queue changes elsewhere often leave the episodes the same
+        if (previousUrls !== undefined && urls.join('\n') === previousUrls.join('\n')) return
+        preloadRssEpisodes(urls, { persist: !this.isIncognitoTab })
+      }
+    },
     shortsPreloadKey: {
       immediate: true,
       handler() {
@@ -2449,7 +2466,8 @@ export default defineComponent({
       }
     },
     preloadUpcomingYtDlpPlaybackSources(videoIds) {
-      if (videoIds.length === 0) return
+      // Also the nearby Shorts
+      if (videoIds.length === 0 || arePreloadsPausedByNetwork()) return
 
       preloadYtDlpPlaybackSources(videoIds, {
         concurrency: this.$store.getters.getYtDlpPreloadConcurrency,

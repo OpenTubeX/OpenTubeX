@@ -1238,6 +1238,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Cylchdroi fideos llydan i’r dirwedd yn y sgrin lawn'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Llithro i fyny neu i lawr i fynd i mewn neu allan o’r sgrin lawn'
     Upcoming Videos to Preload: "Nifer y fideos i’w rhaglwytho"
+    Upcoming RSS Episodes to Preload: "Nifer y penodau RSS i’w rhaglwytho"
     Concurrent Preloads: "Rhaglwythiadau cydamserol"
     Ignore System Rotation Lock for Fullscreen: Anwybyddu clo cylchdroi’r system ar gyfer sgrin lawn
     Keep Status Bar Hidden in Fullscreen: "Cadw'r bar statws yn gudd ar sgrin lawn"
@@ -1262,6 +1263,7 @@ Settings:
       Legacy Formats: "Fformatau hŷn"
       Modern Formats: "Fformatau modern"
     Ask Before Preloading Large Playlists: "Gofyn cyn rhaglwytho rhestrau chwarae mawr"
+    Pause Preloading on Metered Networks: "Oedi rhaglwytho ar rwydweithiau â mesurydd"
     Timestamp Notes:
       Enable: "Galluogi Nodiadau Stamp Amser"
       Show Notes: "Dangos nodiadau"
@@ -3117,10 +3119,12 @@ Tooltips:
       Gallant hefyd beri i Awtomatig danamcangyfrif cyflymder y cysylltiad a dewis ansawdd is.
       Mae ffrydiau sydd wedi'u cyfyngu i un cais ar y tro yn anwybyddu'r gosodiad hwn.
     Upcoming Videos to Preload: "Mae’n nôl ac yn storio URLau ffrydiau yt-dlp ar gyfer hyd at y nifer hwn o fideos a all chwarae nesaf. Mae’r ciw gwylio yn cael blaenoriaeth dros restrau chwarae ac argymhellion."
-    Concurrent Preloads: "Uchafswm nifer y prosesau yt-dlp a ddefnyddir i raglwytho fideos ar yr un pryd. Mae gwerthoedd uwch yn defnyddio mwy o CPU, cof a lled band rhwydwaith."
+    Upcoming RSS Episodes to Preload: "Mae’n nôl ac yn storio URLau ffrydiau yt-dlp ar gyfer hyd at y nifer hwn o benodau RSS a all chwarae nesaf o’r ciw gwylio neu restr chwarae, fel eu bod yn dechrau’n gynt. Gall gwesteiwyr podlediadau gyfrif pob pennod a raglwythwyd fel llwytho i lawr."
+    Concurrent Preloads: "Uchafswm nifer y prosesau yt-dlp a ddefnyddir i raglwytho fideos a phenodau RSS ar yr un pryd. Mae gwerthoedd uwch yn defnyddio mwy o CPU, cof a lled band rhwydwaith."
     Ignore System Rotation Lock for Fullscreen: Cylchdrowch y ddyfais yn gorfforol i agor a chau sgrin lawn hyd yn oed pan fydd cylchdroi awtomatig Android wedi’i ddiffodd.
     Keep Status Bar Hidden in Fullscreen: "Dangos y bar statws dim ond pan fyddwch yn llusgo o ymyl y sgrin, a'i guddio eto ar ôl ennyd. Nid yw tapio'r chwaraewr yn ei ddangos mwyach."
     Ask Before Preloading Large Playlists: "Yn gofyn am gadarnhad cyn rhaglwytho pob fideo mewn rhestr chwarae gyda mwy na {count} fideo."
+    Pause Preloading on Metered Networks: "Mae’n rhoi’r gorau i raglwytho fideos a phenodau RSS sydd i ddod tra byddwch yn defnyddio data symudol neu rwydwaith arall â mesurydd, ac yn parhau unwaith nad oes mesurydd ar y rhwydwaith mwyach."
     Enable Timestamp Notes: "Yn ychwanegu botwm chwaraewr sy'n oedi'r fideo ac yn agor nodyn sy'n cysylltu â'r eiliad bresennol, a botwm Ychwanegu Marciwr sy'n cadw'r eiliad heb oedi, fel y gallwch ychwanegu nodyn yn nes ymlaen. Mae gan y ddau lwybrau byr bysellfwrdd hefyd. Mae tudalen Nodiadau yn casglu eich nodiadau yn ôl fideo, lle gallwch eu golygu, eu copïo fel Markdown, eu cadw i ffeil neu, ar y bwrdd gwaith, eu hychwanegu at Obsidian."
     Double-Tap the Sides to Skip: "Tapiwch ochr dde'r fideo ddwywaith i fynd ymlaen neu'r ochr chwith i fynd nôl, yn ôl yr ysbaid ymlaen / nôl cyflym. Mae pob tap pellach ar yr un ochr yn neidio eto."
     Double-Tap With Two Fingers to Skip Chapters: "Tapiwch ochr dde'r fideo ddwywaith â dau fys i neidio i'r bennod nesaf, neu'r ochr chwith i ddychwelyd i ddechrau'r bennod gyfredol. Yn ystod 3 eiliad cyntaf pennod, mae'r ochr chwith yn mynd i'r bennod flaenorol yn lle hynny, felly mae ailadrodd yn camu'n ôl drwy'r penodau."

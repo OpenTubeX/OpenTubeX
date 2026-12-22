@@ -1237,6 +1237,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Zakreni široke videozapise vodoravno preko cijelog zaslona'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Povucite gore ili dolje za ulazak u prikaz preko cijelog zaslona ili izlazak iz njega'
     Upcoming Videos to Preload: "Broj videozapisa za predučitavanje"
+    Upcoming RSS Episodes to Preload: "Broj RSS epizoda za predučitavanje"
     Concurrent Preloads: "Istodobna predučitavanja"
     Ignore System Rotation Lock for Fullscreen: Zanemari zaključavanje rotacije sustava za cijeli zaslon
     Keep Status Bar Hidden in Fullscreen: "Zadrži traku stanja skrivenom na cijelom zaslonu"
@@ -1261,6 +1262,7 @@ Settings:
       Legacy Formats: "Stariji formati"
       Modern Formats: "Moderni formati"
     Ask Before Preloading Large Playlists: "Pitaj prije predučitavanja velikih popisa za reprodukciju"
+    Pause Preloading on Metered Networks: "Pauziraj predučitavanje na mrežama s ograničenjem podataka"
     Timestamp Notes:
       Enable: "Omogući bilješke s vremenskim oznakama"
       Show Notes: 'Prikaži bilješke'
@@ -3113,10 +3115,12 @@ Tooltips:
       Zbog njih Automatski odabir također može podcijeniti brzinu veze i odabrati nižu kvalitetu.
       Tokovi ograničeni na jedan zahtjev istodobno zanemaruju ovu postavku.
     Upcoming Videos to Preload: "Dohvaća i sprema yt-dlp adrese streamova za najviše ovoliko videozapisa koji se mogu reproducirati sljedeći. Red gledanja ima prednost pred popisima za reprodukciju i preporukama."
-    Concurrent Preloads: "Najveći broj yt-dlp procesa koji se koriste za istodobno predučitavanje videozapisa. Veće vrijednosti koriste više procesora, memorije i mrežne propusnosti."
+    Upcoming RSS Episodes to Preload: "Dohvaća i sprema yt-dlp adrese streamova za najviše ovoliko RSS epizoda koje se mogu reproducirati sljedeće iz reda gledanja ili popisa za reprodukciju, kako bi brže započele. Usluge za hosting podcasta mogu svaku predučitanu epizodu brojati kao preuzimanje."
+    Concurrent Preloads: "Najveći broj yt-dlp procesa koji se koriste za istodobno predučitavanje videozapisa i RSS epizoda. Veće vrijednosti koriste više procesora, memorije i mrežne propusnosti."
     Ignore System Rotation Lock for Fullscreen: Fizički okrenite uređaj za ulazak i izlazak iz cijelog zaslona, čak i kada je automatska rotacija u Androidu isključena.
     Keep Status Bar Hidden in Fullscreen: "Prikaži traku stanja samo kada povučeš od ruba zaslona i ponovno je sakrij nakon trenutka. Dodir playera je više ne prikazuje."
     Ask Before Preloading Large Playlists: "Traži potvrdu prije predučitavanja svih videozapisa s popisa za reprodukciju s više od {count} videozapisa."
+    Pause Preloading on Metered Networks: "Zaustavlja predučitavanje nadolazećih videozapisa i RSS epizoda dok koristite mobilne podatke ili drugu mrežu s ograničenjem podataka, a nastavlja kada mreža više nema ograničenje podataka."
     Enable Timestamp Notes: "Dodaje gumb u reproduktor koji pauzira videozapis i otvara bilješku s poveznicom na trenutačni trenutak te gumb Dodaj oznaku koji sprema trenutak bez pauziranja, pa bilješku možete dodati poslije. Oba imaju i tipkovne prečace. Stranica Bilješke skuplja vaše bilješke po videozapisu, a ondje ih možete uređivati, kopirati kao Markdown, spremiti u datoteku ili ih na računalu dodati u Obsidian."
     Double-Tap the Sides to Skip: "Dvaput dodirnite desnu stranu videozapisa za premotavanje naprijed ili lijevu za premotavanje natrag, za interval premotavanja naprijed/natrag. Svaki sljedeći dodir na istoj strani ponovno premotava."
     Double-Tap With Two Fingers to Skip Chapters: "Dvaput dodirnite s dva prsta desnu stranu videozapisa za prelazak na sljedeće poglavlje ili lijevu stranu za povratak na početak trenutnog poglavlja. Tijekom prve 3 sekunde poglavlja lijeva strana umjesto toga prelazi na prethodno poglavlje, pa ponavljanjem idete unatrag kroz poglavlja."

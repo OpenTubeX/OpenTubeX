@@ -48,6 +48,9 @@ function getYtDlpUrlExpiry(value) {
   if (Number.isFinite(queryExpiry)) return queryExpiry
   const pathExpiry = parseInt(url.pathname.match(/\/expire\/(\d+)(?:\/|$)/)?.[1])
   if (Number.isFinite(pathExpiry)) return pathExpiry
+  // Signed CloudFront links, such as Acast's podcast episodes, and Megaphone's `<expiry>_<signature>`
+  const signedExpiry = parseInt(url.searchParams.get('Expires') ?? url.searchParams.get('timetoken')?.match(/^(\d+)_/)?.[1])
+  if (Number.isFinite(signedExpiry)) return signedExpiry
 
   // Twitch's playlists carry a JSON access token
   const token = url.searchParams.get('token') ?? url.searchParams.get('nauth')
@@ -61,12 +64,22 @@ function getYtDlpUrlExpiry(value) {
 }
 
 /**
+ * How long yt-dlp's metadata of a feed's media file, such as a podcast
+ * episode, stays reusable when its URLs don't tell. Podcast hosts can link to
+ * a session of their own that stops working after a few hours, and playback
+ * runs yt-dlp again when the cached URLs fail.
+ */
+export const MEDIA_FILE_CACHE_LIFETIME_MS = 2 * 60 * 60 * 1000
+
+/**
  * When yt-dlp's playback metadata of external media stops being safely reusable
  * @param {import('./ytDlpPlayback').YtDlpPlaybackInfo} info
+ * @param {{ mediaFile?: boolean, now?: number }} [options] `mediaFile` reuses metadata
+ *   whose URLs don't expire for {@link MEDIA_FILE_CACHE_LIFETIME_MS}
  * @returns {Date | null}
  */
-export function getExternalYtDlpPlaybackInfoExpiry(info) {
-  return getEarliestYtDlpFormatExpiry([
+export function getExternalYtDlpPlaybackInfoExpiry(info, { mediaFile = false, now = Date.now() } = {}) {
+  const expiry = getEarliestYtDlpFormatExpiry([
     info.hlsManifestUrl,
     ...info.formats.flatMap(format => [format.url, format.manifestUrl]),
     ...[...info.captions ?? [], ...info.captionTranslations ?? []].map(caption => caption.url),
@@ -74,6 +87,7 @@ export function getExternalYtDlpPlaybackInfoExpiry(info) {
     ...(info.streamRequests ?? []).flatMap(request => (request.fragments ?? []).map(fragment => fragment.url))
   ].filter(url => typeof url === 'string')
     .map(url => ({ url })))
+  return expiry ?? (mediaFile ? new Date(now + MEDIA_FILE_CACHE_LIFETIME_MS) : null)
 }
 
 export class YtDlpPlaybackSourceCache {

@@ -1235,6 +1235,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Roter brede videoer til liggende format i fullskjerm'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Sveip opp eller ned for å åpne eller avslutte fullskjerm'
     Upcoming Videos to Preload: "Antall videoer som skal forhåndslastes"
+    Upcoming RSS Episodes to Preload: "Antall RSS-episoder som skal forhåndslastes"
     Concurrent Preloads: "Samtidige forhåndslastinger"
     Ignore System Rotation Lock for Fullscreen: Ignorer systemets rotasjonslås for fullskjerm
     Keep Status Bar Hidden in Fullscreen: "Hold statuslinjen skjult i fullskjerm"
@@ -1259,6 +1260,7 @@ Settings:
       Legacy Formats: "Eldre formater"
       Modern Formats: "Moderne formater"
     Ask Before Preloading Large Playlists: "Spør før forhåndslasting av store spillelister"
+    Pause Preloading on Metered Networks: "Sett forhåndslasting på pause på nettverk med datamåling"
     Timestamp Notes:
       Enable: "Slå på tidsstempelnotater"
       Show Notes: 'Vis notater'
@@ -3084,10 +3086,12 @@ Tooltips:
       De kan også føre til at Automatisk undervurderer tilkoblingshastigheten og velger lavere kvalitet.
       Strømmer som er begrenset til én forespørsel om gangen, ignorerer denne innstillingen.
     Upcoming Videos to Preload: "Henter og mellomlagrer yt-dlp-strømadresser for opptil så mange videoer som kan spilles av som neste. Visningskøen prioriteres foran spillelister og anbefalinger."
-    Concurrent Preloads: "Det høyeste antallet yt-dlp-prosesser som brukes til å forhåndslaste videoer samtidig. Høyere verdier bruker mer prosessorkraft, minne og nettverksbåndbredde."
+    Upcoming RSS Episodes to Preload: "Henter og mellomlagrer yt-dlp-strømadresser for opptil så mange RSS-episoder som kan spilles av som neste fra visningskøen eller en spilleliste, slik at de starter raskere. Podkastverter kan telle hver forhåndslastet episode som en nedlasting."
+    Concurrent Preloads: "Det høyeste antallet yt-dlp-prosesser som brukes til å forhåndslaste videoer og RSS-episoder samtidig. Høyere verdier bruker mer prosessorkraft, minne og nettverksbåndbredde."
     Ignore System Rotation Lock for Fullscreen: Roter enheten fysisk for å åpne og avslutte fullskjerm, selv når automatisk rotasjon er slått av i Android.
     Keep Status Bar Hidden in Fullscreen: "Vis statuslinjen bare når du sveiper fra skjermkanten, og skjul den igjen etter et øyeblikk. Å trykke på avspilleren viser den ikke lenger."
     Ask Before Preloading Large Playlists: "Ber om bekreftelse før alle videoene i en spilleliste med mer enn {count} videoer forhåndslastes."
+    Pause Preloading on Metered Networks: "Stopper forhåndslasting av kommende videoer og RSS-episoder mens du bruker mobildata eller et annet nettverk med datamåling, og fortsetter når nettverket ikke lenger har datamåling."
     Enable Timestamp Notes: 'Legger til en avspillerknapp som setter videoen på pause og åpner et notat som lenker til det nåværende øyeblikket, og en Legg til markør-knapp som lagrer øyeblikket uten å sette på pause, slik at du kan legge til et notat senere. Begge har også hurtigtaster. Notatsiden samler notatene dine per video, og der kan du redigere dem, kopiere dem som Markdown, lagre dem i en fil eller, på datamaskinen, legge dem til i Obsidian.'
     Double-Tap the Sides to Skip: "Dobbelttrykk på høyre side av videoen for å spole frem eller på venstre side for å spole tilbake med intervallet for spoling frem og tilbake. Hvert nytt trykk på samme side spoler igjen."
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingre på høyre side av videoen for å hoppe til neste kapittel, eller på venstre side for å gå tilbake til starten av gjeldende kapittel. I de første 3 sekundene av et kapittel går venstre side i stedet til forrige kapittel, så når du gjentar det, går du bakover gjennom kapitlene."

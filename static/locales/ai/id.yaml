@@ -1235,6 +1235,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Putar video lebar ke lanskap dalam layar penuh'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Geser ke atas atau bawah untuk masuk atau keluar dari layar penuh'
     Upcoming Videos to Preload: "Jumlah video yang dipramuat"
+    Upcoming RSS Episodes to Preload: "Jumlah episode RSS yang dipramuat"
     Concurrent Preloads: "Prapemuatan serentak"
     Ignore System Rotation Lock for Fullscreen: Abaikan kunci rotasi sistem untuk layar penuh
     Keep Status Bar Hidden in Fullscreen: "Tetap sembunyikan bilah status dalam layar penuh"
@@ -1259,6 +1260,7 @@ Settings:
       Legacy Formats: "Format lama"
       Modern Formats: "Format modern"
     Ask Before Preloading Large Playlists: "Tanyakan sebelum pramuat daftar putar besar"
+    Pause Preloading on Metered Networks: "Jeda pramuat di jaringan terukur"
     Timestamp Notes:
       Enable: "Aktifkan Catatan Stempel Waktu"
       Show Notes: 'Tampilkan catatan'
@@ -3095,10 +3097,12 @@ Tooltips:
       Nilai tersebut juga dapat membuat Otomatis memperkirakan kecepatan koneksi terlalu rendah dan memilih kualitas yang lebih rendah.
       Stream yang dibatasi satu permintaan pada satu waktu mengabaikan pengaturan ini.
     Upcoming Videos to Preload: "Mengambil dan menyimpan URL stream yt-dlp untuk paling banyak sejumlah ini video yang dapat diputar berikutnya. Antrean tontonan didahulukan dari daftar putar dan rekomendasi."
-    Concurrent Preloads: "Jumlah maksimum proses yt-dlp yang digunakan untuk pramuat video secara bersamaan. Nilai yang lebih tinggi menggunakan lebih banyak CPU, memori, dan bandwidth jaringan."
+    Upcoming RSS Episodes to Preload: "Mengambil dan menyimpan URL stream yt-dlp untuk paling banyak sejumlah ini episode RSS yang dapat diputar berikutnya dari antrean tontonan atau daftar putar, agar dapat dimulai lebih cepat. Penyedia hosting podcast mungkin menghitung setiap episode yang dipramuat sebagai satu unduhan."
+    Concurrent Preloads: "Jumlah maksimum proses yt-dlp yang digunakan untuk pramuat video dan episode RSS secara bersamaan. Nilai yang lebih tinggi menggunakan lebih banyak CPU, memori, dan bandwidth jaringan."
     Ignore System Rotation Lock for Fullscreen: Putar perangkat secara fisik untuk masuk dan keluar layar penuh meskipun rotasi otomatis Android dimatikan.
     Keep Status Bar Hidden in Fullscreen: "Tampilkan bilah status hanya saat Anda menggeser dari tepi layar, lalu sembunyikan lagi setelah beberapa saat. Mengetuk pemutar tidak lagi menampilkannya."
     Ask Before Preloading Large Playlists: "Meminta konfirmasi sebelum pramuat semua video dari daftar putar yang berisi lebih dari {count} video."
+    Pause Preloading on Metered Networks: "Menghentikan pramuat video dan episode RSS berikutnya saat Anda menggunakan data seluler atau jaringan terukur lainnya, dan melanjutkannya setelah jaringan tidak lagi terukur."
     Enable Timestamp Notes: "Menambahkan tombol pemutar yang menjeda video serta membuka catatan yang menautkan ke momen saat ini, serta tombol Tambah Penanda yang menyimpan momen tanpa menjeda, sehingga Anda dapat menambahkan catatan nanti. Keduanya juga memiliki pintasan papan ketik. Halaman Catatan mengumpulkan catatan Anda per video, tempat Anda dapat mengeditnya, menyalinnya sebagai Markdown, menyimpannya ke file, atau, di desktop, menambahkannya ke Obsidian."
     Double-Tap the Sides to Skip: "Ketuk dua kali sisi kanan video untuk maju cepat atau sisi kiri untuk mundur sesuai interval fast-forward / rewind. Setiap ketukan berikutnya di sisi yang sama melompat lagi."
     Double-Tap With Two Fingers to Skip Chapters: "Ketuk dua kali dengan dua jari di sisi kanan video untuk melompat ke bab berikutnya, atau di sisi kiri untuk kembali ke awal bab saat ini. Dalam 3 detik pertama sebuah bab, sisi kiri justru menuju bab sebelumnya, sehingga mengulanginya akan mundur melalui bab-bab satu per satu."

@@ -255,6 +255,8 @@ export function invalidateAllYtDlpPlaybackSources() {
  * @property {string} cacheKey identifies the yt-dlp executable and its configuration, see buildYtDlpPlaybackCacheKey
  * @property {boolean} persist whether a later app session may reuse the metadata, which incognito tabs leave alone
  * @property {boolean} [refresh] runs yt-dlp again instead of reusing cached metadata, such as after playback failed
+ * @property {boolean} [mediaFile] whether the media is a feed's media file, such as a podcast episode, whose
+ *   metadata is reused for a while even when its URLs don't expire, see MEDIA_FILE_CACHE_LIFETIME_MS
  */
 
 /**
@@ -269,9 +271,9 @@ async function getExternalMediaCacheId(url) {
 /**
  * @param {string} id
  * @param {string} cacheKey
- * @returns {Promise<YtDlpPlaybackInfo | null>}
+ * @returns {Promise<{ info: YtDlpPlaybackInfo, expiryDate: Date } | null>}
  */
-async function getCachedExternalPlaybackInfo(id, cacheKey) {
+async function getCachedExternalPlaybackInfoEntry(id, cacheKey) {
   let entry = externalPlaybackInfoCache.get(id, cacheKey)
   if (entry === null) {
     const generation = externalPlaybackInfoCache.generation
@@ -286,6 +288,16 @@ async function getCachedExternalPlaybackInfo(id, cacheKey) {
       console.warn('Could not read the persistent yt-dlp playback cache', error)
     }
   }
+  return entry
+}
+
+/**
+ * @param {string} id
+ * @param {string} cacheKey
+ * @returns {Promise<YtDlpPlaybackInfo | null>}
+ */
+async function getCachedExternalPlaybackInfo(id, cacheKey) {
+  const entry = await getCachedExternalPlaybackInfoEntry(id, cacheKey)
   if (entry === null) return null
 
   // The player's requests need the headers yt-dlp used, which an earlier app
@@ -298,15 +310,15 @@ async function getCachedExternalPlaybackInfo(id, cacheKey) {
  * @param {string} id
  * @param {string} cacheKey
  * @param {YtDlpPlaybackInfo} info
- * @param {boolean} persist
+ * @param {ExternalYtDlpPlaybackCacheOptions} cache
  * @param {{ generation: number, startedAt: number }} extraction
  */
-function cacheExternalPlaybackInfo(id, cacheKey, info, persist, extraction) {
+function cacheExternalPlaybackInfo(id, cacheKey, info, { persist, mediaFile }, extraction) {
   // Streams that need cookies have no stream requests, as do iOS's, which it registers for the session.
   // The cache was cleared since the extraction started.
   if (info.incomplete || !Array.isArray(info.streamRequests) || extraction.generation !== externalPlaybackInfoCache.generation) return
 
-  const expiryDate = getExternalYtDlpPlaybackInfoExpiry(info)
+  const expiryDate = getExternalYtDlpPlaybackInfoExpiry(info, { mediaFile, now: extraction.startedAt })
   if (expiryDate === null || !externalPlaybackInfoCache.set(id, cacheKey, { info, expiryDate }) || !persist) return
 
   ytDlp.ytDlpPlaybackCacheSet(id, cacheKey, expiryDate.getTime(), info, extraction.startedAt)
@@ -344,6 +356,8 @@ async function getExternalYtDlpPlaybackSourceFromYtDlp(url, useAuthentication, l
   if (cache?.refresh) {
     await invalidateExternalPlaybackInfo(id)
   } else if (cache !== null) {
+    // Media that a preload extracts opens from its metadata instead of running yt-dlp a second time
+    await pendingExternalPreloads.get(id)?.catch(() => {})
     try {
       const cachedInfo = await getCachedExternalPlaybackInfo(id, cacheKey)
       if (cachedInfo !== null) {
@@ -355,14 +369,68 @@ async function getExternalYtDlpPlaybackSourceFromYtDlp(url, useAuthentication, l
     }
   }
 
+  return await extractExternalPlaybackSource(url, useAuthentication, liveManifestRequest, vodManifestRequest, cache && { id, cacheKey, options: cache })
+}
+
+/**
+ * @param {string} url
+ * @param {boolean} useAuthentication
+ * @param {Promise<string | null> | null} liveManifestRequest
+ * @param {Promise<string | null> | null} vodManifestRequest
+ * @param {{ id: string, cacheKey: string, options: ExternalYtDlpPlaybackCacheOptions } | null} cache where the metadata is cached
+ * @returns {Promise<{ info: YtDlpPlaybackInfo, source: YtDlpPlaybackSource | null }>}
+ */
+async function extractExternalPlaybackSource(url, useAuthentication, liveManifestRequest, vodManifestRequest, cache) {
   const extraction = cache === null ? null : { generation: externalPlaybackInfoCache.generation, startedAt: Date.now() }
   const info = await ytDlp.ytDlpGetPlaybackInfo(url, useAuthentication)
   if (info === null) throw new Error('yt-dlp is not available')
   if ('error' in info) throw new Error(info.error === 'ENOENT' ? 'yt-dlp could not be found' : info.error)
 
   const result = await getExternalYtDlpPlaybackSourceFromInfo(info, liveManifestRequest, vodManifestRequest)
-  if (extraction !== null && result.source !== null) cacheExternalPlaybackInfo(id, cacheKey, info, cache.persist, extraction)
+  if (extraction !== null && result.source !== null) cacheExternalPlaybackInfo(cache.id, cache.cacheKey, info, cache.options, extraction)
   return result
+}
+
+/**
+ * Preloads of external media by the hash of its URL, see preloadExternalYtDlpPlaybackInfo
+ * @type {Map<string, Promise<{ info: YtDlpPlaybackInfo, source: YtDlpPlaybackSource | null }>>}
+ */
+const pendingExternalPreloads = new Map()
+
+/**
+ * Caches yt-dlp's metadata of external media that can play next, such as a
+ * queued podcast episode, so it opens without waiting for yt-dlp.
+ * @param {string} url
+ * @param {boolean} useAuthentication like opening the media uses
+ * @param {ExternalYtDlpPlaybackCacheOptions} cache
+ * @returns {Promise<{ expiryDate: Date | null, isLive: boolean, incomplete: boolean }>} what
+ *   preloadYtDlpPlaybackSources needs to tell whether the metadata was cached
+ */
+export async function preloadExternalYtDlpPlaybackInfo(url, useAuthentication, cache) {
+  const id = await getExternalMediaCacheId(url)
+  const cacheKey = effectivePlaybackSourceCacheKey(cache.cacheKey, useAuthentication)
+  let preload = pendingExternalPreloads.get(id)
+  if (!preload) {
+    const cached = await getCachedExternalPlaybackInfoEntry(id, cacheKey)
+    if (cached !== null) return { expiryDate: cached.expiryDate, isLive: false, incomplete: false }
+    // Another preload may have started while the persistent cache was read
+    preload = pendingExternalPreloads.get(id)
+  }
+  if (!preload) {
+    const started = extractExternalPlaybackSource(url, useAuthentication, null, null, { id, cacheKey, options: cache })
+    preload = started
+    pendingExternalPreloads.set(id, started)
+    const forget = () => {
+      if (pendingExternalPreloads.get(id) === started) pendingExternalPreloads.delete(id)
+    }
+    started.then(forget, forget)
+  }
+  const { info, source } = await preload
+  return {
+    expiryDate: externalPlaybackInfoCache.get(id, cacheKey)?.expiryDate ?? null,
+    isLive: source?.isLive ?? false,
+    incomplete: info.incomplete
+  }
 }
 
 /**

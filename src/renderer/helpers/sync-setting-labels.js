@@ -67,6 +67,7 @@ export const SYNC_SETTING_LABELS = {
   confirmCloseMultipleTabs: 'Settings.General Settings.Confirmation Options.Closing Tabs',
   confirmCloseWindowWithMultipleTabs: 'Settings.General Settings.Confirmation Options.Closing Window',
   confirmLargePlaylistPreload: 'Settings.Player Settings.Ask Before Preloading Large Playlists',
+  pausePreloadingOnMeteredNetworks: 'Settings.Player Settings.Pause Preloading on Metered Networks',
   confirmLoadMultipleTabs: 'Settings.General Settings.Confirmation Options.Loading Tabs',
   confirmQuitWithRunningDownloads: 'Settings.General Settings.Confirmation Options.Quitting With Running Downloads',
   confirmRefreshAllFeeds: 'Settings.General Settings.Confirmation Options.Refreshing All Feeds',
@@ -573,6 +574,7 @@ export const SYNC_SETTING_LABELS = {
   ytDlpMaxConcurrentDownloads: 'Settings.Download Settings.Concurrent Downloads',
   ytDlpPreloadConcurrency: 'Settings.Player Settings.Concurrent Preloads',
   ytDlpPreloadCount: 'Settings.Player Settings.Upcoming Videos to Preload',
+  rssPreloadCount: 'Settings.Player Settings.Upcoming RSS Episodes to Preload',
   ytDlpSelectedTemplate: 'Settings.Download Settings.Template Source'
 }
 

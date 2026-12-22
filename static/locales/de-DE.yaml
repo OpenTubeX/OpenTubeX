@@ -1571,8 +1571,10 @@ Settings:
     Show Playback Rate Adjusted Timestamp: "An Wiedergabegeschwindigkeit angepasste Zeiten anzeigen"
     Autoplay Interruption Timer: Abbruch-Timer für Automatische Wiedergabe
     Upcoming Videos to Preload: Anzahl vorzuladender Videos
+    Upcoming RSS Episodes to Preload: Anzahl vorzuladender RSS-Folgen
     Concurrent Preloads: Gleichzeitige Vorladungen
     Ask Before Preloading Large Playlists: Vor dem Vorladen großer Playlists fragen
+    Pause Preloading on Metered Networks: Vorladen in getakteten Netzwerken pausieren
     Default Viewing Mode:
       Theater: Kinomodus
       Picture in Picture: Bild im Bild
@@ -3930,8 +3932,10 @@ Tooltips:
 
       Streams, die auf jeweils eine Anfrage beschränkt sind, ignorieren diese Einstellung.
     Upcoming Videos to Preload: Ruft die yt-dlp-Stream-URLs von bis zu so vielen Videos ab, die als Nächstes abgespielt werden können, und speichert sie zwischen. Die Warteschlange hat Vorrang vor Playlists und Empfehlungen.
-    Concurrent Preloads: Die maximale Anzahl von yt-dlp-Prozessen, die gleichzeitig Videos vorladen. Höhere Werte benötigen mehr Prozessorleistung, Arbeitsspeicher und Netzwerkbandbreite.
+    Upcoming RSS Episodes to Preload: Ruft die yt-dlp-Stream-URLs von bis zu so vielen RSS-Folgen ab, die als Nächstes aus der Warteschlange oder einer Playlist abgespielt werden können, und speichert sie zwischen, damit sie schneller starten. Podcast-Anbieter zählen jede vorgeladene Folge möglicherweise als Download.
+    Concurrent Preloads: Die maximale Anzahl von yt-dlp-Prozessen, die gleichzeitig Videos und RSS-Folgen vorladen. Höhere Werte benötigen mehr Prozessorleistung, Arbeitsspeicher und Netzwerkbandbreite.
     Ask Before Preloading Large Playlists: Fragt nach einer Bestätigung, bevor alle Videos einer Playlist mit mehr als {count} Videos vorgeladen werden.
+    Pause Preloading on Metered Networks: Lädt anstehende Videos und RSS-Folgen nicht vor, solange du mobile Daten oder ein anderes getaktetes Netzwerk nutzt, und macht weiter, sobald das Netzwerk nicht mehr getaktet ist.
     Rotate Wide Videos to Landscape in Fullscreen: Mit „Nur mit Vollbild-Schaltfläche“ öffnet Wischen nach oben das Vollbild im Hochformat. Tippe dort auf die Vollbild-Schaltfläche, um ins Querformat zu drehen.
     Ignore System Rotation Lock for Fullscreen: Durch Drehen des Geräts zum Vollbild wechseln und es verlassen, auch wenn die automatische Drehung in Android ausgeschaltet ist.
     Keep Status Bar Hidden in Fullscreen: Die Statusleiste nur beim Wischen vom Bildschirmrand einblenden und nach kurzer Zeit wieder ausblenden. Tippen auf den Player blendet sie nicht mehr ein.

@@ -1237,6 +1237,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Snúa breiðum myndskeiðum lárétt á öllum skjánum'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Strjúktu upp eða niður til að opna eða loka öllum skjánum'
     Upcoming Videos to Preload: "Fjöldi myndskeiða til að forhlaða"
+    Upcoming RSS Episodes to Preload: "Fjöldi RSS-þátta til að forhlaða"
     Concurrent Preloads: "Samtímis forhleðslur"
     Ignore System Rotation Lock for Fullscreen: Hunsa snúningslæsingu kerfisins fyrir allan skjáinn
     Keep Status Bar Hidden in Fullscreen: "Halda stöðustikunni falinni á öllum skjánum"
@@ -1261,6 +1262,7 @@ Settings:
       Legacy Formats: "Eldri snið"
       Modern Formats: "Nútímaleg snið"
     Ask Before Preloading Large Playlists: "Spyrja áður en stórir spilunarlistar eru forhlaðnir"
+    Pause Preloading on Metered Networks: "Gera hlé á forhleðslu á mældum netum"
     Timestamp Notes:
       Enable: "Virkja tímamerktar glósur"
       Show Notes: 'Sýna glósur'
@@ -3095,10 +3097,12 @@ Tooltips:
       Þau geta einnig valdið því að Sjálfvirkt vanmeti tengingarhraðann og velji minni gæði.
       Streymi sem er takmarkað við eina beiðni í einu hunsar þessa stillingu.
     Upcoming Videos to Preload: "Sækir og vistar yt-dlp-streymisslóðir fyrir allt að þennan fjölda myndskeiða sem geta spilast næst. Áhorfsbiðröðin hefur forgang fram yfir spilunarlista og tillögur."
-    Concurrent Preloads: "Hámarksfjöldi yt-dlp-ferla sem eru notaðir til að forhlaða myndskeiðum samtímis. Hærri gildi nota meira örgjörvaafl, minni og netbandvídd."
+    Upcoming RSS Episodes to Preload: "Sækir og vistar yt-dlp-streymisslóðir fyrir allt að þennan fjölda RSS-þátta sem geta spilast næst úr áhorfsbiðröðinni eða spilunarlista, svo þeir byrji fyrr. Hlaðvarpshýslar kunna að telja hvern forhlaðinn þátt sem niðurhal."
+    Concurrent Preloads: "Hámarksfjöldi yt-dlp-ferla sem eru notaðir til að forhlaða myndskeiðum og RSS-þáttum samtímis. Hærri gildi nota meira örgjörvaafl, minni og netbandvídd."
     Ignore System Rotation Lock for Fullscreen: Snúðu tækinu til að opna og loka öllum skjánum, jafnvel þótt slökkt sé á sjálfvirkum snúningi í Android.
     Keep Status Bar Hidden in Fullscreen: "Sýna stöðustikuna aðeins þegar þú strýkur frá skjábrúninni og fela hana aftur eftir smástund. Að ýta á spilarann sýnir hana ekki lengur."
     Ask Before Preloading Large Playlists: "Biður um staðfestingu áður en öll myndskeið spilunarlista með fleiri en {count} myndskeið eru forhlaðin."
+    Pause Preloading on Metered Networks: "Hættir að forhlaða væntanleg myndskeið og RSS-þætti á meðan þú notar farsímagögn eða annað mælt net og heldur áfram þegar netið er ekki lengur mælt."
     Enable Timestamp Notes: "Bætir við hnappi í spilarann sem gerir hlé á myndskeiðinu og opnar glósu sem tengir á núverandi augnablik, auk hnappsins Bæta við merki sem vistar augnablikið án þess að gera hlé, svo þú getir bætt við glósu síðar. Báðir hnapparnir hafa einnig flýtilykla. Glósusíðan safnar glósunum þínum eftir myndskeiðum, þar sem þú getur breytt þeim, afritað þær sem Markdown, vistað þær í skrá eða, á tölvu, bætt þeim við Obsidian."
     Double-Tap the Sides to Skip: "Tvísmelltu á hægri hlið myndskeiðsins til að hraðspóla áfram eða á vinstri hliðina til að spóla til baka, um millibil hraðspólunar. Hver frekari snerting á sömu hlið spólar aftur."
     Double-Tap With Two Fingers to Skip Chapters: "Tvísmelltu með tveimur fingrum hægra megin á myndskeiðinu til að hoppa í næsta kafla, eða vinstra megin til að fara aftur í upphaf núverandi kafla. Fyrstu 3 sekúndur kafla fer vinstri hliðin í staðinn í fyrri kafla, svo með því að endurtaka það ferðu aftur á bak í gegnum kaflana."

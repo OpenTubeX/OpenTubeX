@@ -1398,6 +1398,7 @@ Settings:
     Loop Shorts: Herhaal kortvideo’s
     Autoplay Next Short: Speel volgende kortvideo outomaties
     Upcoming Videos to Preload: Komende video’s om vooraf te laai
+    Upcoming RSS Episodes to Preload: "Komende RSS-episodes om vooraf te laai"
     Concurrent Preloads: Gelyktydige voorlaaie
     Remember Volume: Onthou volume
     Mono Audio: Mono-oudio
@@ -1481,6 +1482,7 @@ Settings:
     Enable Google Cast: Aktiveer Google Cast
     Enable FCast: Aktiveer FCast
     Ask Before Preloading Large Playlists: "Vra voordat groot snitlyste vooraf gelaai word"
+    Pause Preloading on Metered Networks: "Staak vooraflaai op gemeterde netwerke"
     Timestamp Notes:
       Enable: "Aktiveer tydstempelnotas"
       Show Notes: "Wys notas"
@@ -3383,10 +3385,12 @@ Tooltips:
       Hulle kan ook veroorsaak dat Outomaties die verbindingspoed onderskat en ’n laer kwaliteit kies.
       Strome wat tot een versoek op ’n slag beperk is, ignoreer hierdie instelling.
     Upcoming Videos to Preload: Haal yt-dlp-stroom-URL’s op en kas dit vir tot soveel video’s wat volgende kan speel. Die kyktou kry voorrang bo afspeellyste en aanbevelings.
-    Concurrent Preloads: Die maksimum aantal yt-dlp-prosesse wat gelyktydig gebruik word om video’s vooraf te laai. Hoër waardes gebruik meer SVE, geheue en netwerkbandwydte.
+    Upcoming RSS Episodes to Preload: "Haal yt-dlp-stroom-URL’s op en kas dit vir tot soveel RSS-episodes wat volgende uit die kyktou of ’n afspeellys kan speel, sodat hulle gouer begin. Podsendinggashere kan elke vooraf gelaaide episode as ’n aflaai tel."
+    Concurrent Preloads: "Die maksimum aantal yt-dlp-prosesse wat gelyktydig gebruik word om video’s en RSS-episodes vooraf te laai. Hoër waardes gebruik meer SVE, geheue en netwerkbandwydte."
     Ignore System Rotation Lock for Fullscreen: Gebruik fisiese toesteldraaiing om volskerm te betree en te verlaat, selfs wanneer Android se outodraai af is.
     Keep Status Bar Hidden in Fullscreen: "Wys die statusbalk slegs wanneer jy van die skermrand af swiep, en versteek dit weer na 'n oomblik. Om op die speler te tik, wys dit nie meer nie."
     Ask Before Preloading Large Playlists: "Vra vir bevestiging voordat alle video’s van ’n snitlys met meer as {count} video’s vooraf gelaai word."
+    Pause Preloading on Metered Networks: "Hou op om komende video’s en RSS-episodes vooraf te laai terwyl u mobiele data of ’n ander gemeterde netwerk gebruik, en gaan voort sodra die netwerk nie meer gemeter is nie."
     Enable Timestamp Notes: "Voeg 'n spelerknoppie by wat die video laat wag en 'n nota oopmaak wat na die huidige oomblik skakel, en 'n Voeg merker by-knoppie wat die oomblik stoor sonder om te laat wag, sodat jy later 'n nota kan byvoeg. Albei het ook sleutelbordkortpaaie. Die Notas-bladsy versamel jou notas volgens video, waar jy hulle kan wysig, as Markdown kan kopieer, in 'n lêer kan stoor of, op die rekenaar, by Obsidian kan voeg."
     Double-Tap the Sides to Skip: "Dubbeltik die regterkant van die video om vorentoe te spoel of die linkerkant om terug te spoel, met die vorentoe-/terugspoelinterval. Elke verdere tik aan dieselfde kant slaan weer oor."
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers aan die regterkant van die video om na die volgende hoofstuk te spring, of aan die linkerkant om na die begin van die huidige hoofstuk terug te keer. In die eerste 3 sekondes van 'n hoofstuk gaan die linkerkant eerder na die vorige hoofstuk, sodat elke herhaling nog een hoofstuk verder terug gaan."

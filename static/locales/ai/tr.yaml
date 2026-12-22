@@ -1235,6 +1235,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Geniş videoları tam ekranda yatay konuma döndür'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Tam ekrana girmek veya çıkmak için yukarı ya da aşağı kaydır'
     Upcoming Videos to Preload: "Önceden yüklenecek video sayısı"
+    Upcoming RSS Episodes to Preload: "Önceden yüklenecek RSS bölümü sayısı"
     Concurrent Preloads: "Eş Zamanlı Ön Yüklemeler"
     Ignore System Rotation Lock for Fullscreen: Tam ekran için sistem döndürme kilidini yok say
     Keep Status Bar Hidden in Fullscreen: "Tam ekranda durum çubuğunu gizli tut"
@@ -1259,6 +1260,7 @@ Settings:
       Legacy Formats: "Eski biçimler"
       Modern Formats: "Modern biçimler"
     Ask Before Preloading Large Playlists: "Büyük oynatma listelerini önceden yüklemeden önce sor"
+    Pause Preloading on Metered Networks: "Sınırlı ağlarda önceden yüklemeyi duraklat"
     Timestamp Notes:
       Enable: "Zaman Damgalı Notları Etkinleştir"
       Show Notes: 'Notları göster'
@@ -3079,10 +3081,12 @@ Tooltips:
       Otomatik seçeneğinin bağlantı hızını düşük hesaplayıp daha düşük kalite seçmesine de neden olabilir.
       Aynı anda tek istekle sınırlı akışlar bu ayarı yok sayar.
     Upcoming Videos to Preload: "Sonra oynatılabilecek en fazla bu sayıda video için yt-dlp akış adreslerini alıp önbelleğe kaydeder. İzleme kuyruğu, oynatma listeleri ve önerilerden önce gelir."
-    Concurrent Preloads: "Videoları aynı anda önceden yüklemek için kullanılan en fazla yt-dlp işlemi sayısı. Daha yüksek değerler daha fazla CPU, bellek ve ağ bant genişliği kullanır."
+    Upcoming RSS Episodes to Preload: "İzleme kuyruğundan veya bir oynatma listesinden sonra oynatılabilecek en fazla bu sayıda RSS bölümü için yt-dlp akış adreslerini alıp önbelleğe kaydeder, böylece daha hızlı başlarlar. Podcast barındırma hizmetleri önceden yüklenen her bölümü bir indirme olarak sayabilir."
+    Concurrent Preloads: "Videoları ve RSS bölümlerini aynı anda önceden yüklemek için kullanılan en fazla yt-dlp işlemi sayısı. Daha yüksek değerler daha fazla CPU, bellek ve ağ bant genişliği kullanır."
     Ignore System Rotation Lock for Fullscreen: Android otomatik döndürmesi kapalı olsa bile tam ekrana girmek ve çıkmak için cihazı fiziksel olarak döndürün.
     Keep Status Bar Hidden in Fullscreen: "Durum çubuğunu yalnızca ekranın kenarından kaydırdığınızda göster ve kısa bir süre sonra yeniden gizle. Oynatıcıya dokunmak artık onu göstermez."
     Ask Before Preloading Large Playlists: "{count} videodan fazla içeren bir oynatma listesinin tüm videolarını önceden yüklemeden önce onay ister."
+    Pause Preloading on Metered Networks: "Mobil veri veya başka bir sınırlı ağ kullanırken sonraki videoların ve RSS bölümlerinin önceden yüklenmesini durdurur ve ağ artık sınırlı olmadığında devam eder."
     Enable Timestamp Notes: 'Videoyu duraklatan ve geçerli ana bağlantı veren bir not açan bir oynatıcı düğmesi ile videoyu duraklatmadan anı kaydeden bir İşaret Ekle düğmesi ekler; böylece notu sonra ekleyebilirsiniz. Her ikisinin de klavye kısayolları vardır. Notlar sayfası notlarınızı videoya göre toplar; buradan notları düzenleyebilir, Markdown olarak kopyalayabilir, dosyaya kaydedebilir veya masaüstünde Obsidian''a ekleyebilirsiniz.'
     Double-Tap the Sides to Skip: "Hızlı ileri sarmak için videonun sağ tarafına, geri sarmak için sol tarafına çift dokunun; atlama hızlı ileri / geri sarma aralığı kadardır. Aynı tarafa yapılan her ek dokunuş yeniden atlar."
     Double-Tap With Two Fingers to Skip Chapters: "Sonraki bölüme geçmek için videonun sağ tarafına, geçerli bölümün başına dönmek için sol tarafına iki parmakla çift dokunun. Bir bölümün ilk 3 saniyesinde sol taraf bunun yerine önceki bölüme gider, böylece tekrarladıkça bölümler arasında geriye doğru ilerlersiniz."

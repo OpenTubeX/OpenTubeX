@@ -118,6 +118,46 @@ export function selectYtDlpPreloadVideoIds({
 }
 
 /**
+ * Selects the RSS episodes that can play next, like
+ * {@link selectYtDlpPreloadVideoIds}: from the watch queue, or else the playlist.
+ * @param {object} options
+ * @param {string | null} options.currentUrl the media that plays
+ * @param {number} options.limit
+ * @param {{ videoId?: string, route?: { path?: string, query?: Record<string, unknown> } }[]} options.queuedVideos
+ * @param {{ videoId?: string }[] | null} options.playlistVideos null outside a playlist
+ * @param {(url: string) => boolean} options.isRssEpisode
+ * @returns {string[]} the addresses that the media page opens
+ */
+export function selectRssPreloadUrls({
+  currentUrl,
+  limit,
+  queuedVideos,
+  playlistVideos,
+  isRssEpisode,
+}) {
+  const normalizedLimit = normalizeYtDlpPreloadCount(limit)
+  if (normalizedLimit === 0) return []
+
+  const candidates = queuedVideos.length > 0 ? queuedVideos : playlistVideos ?? []
+  const urls = []
+  const seen = new Set([currentUrl])
+
+  for (const candidate of candidates) {
+    // The queue opens media from other sites by its route, while playlists save its address as the video ID.
+    const url = candidate?.route
+      ? candidate.route.path === '/external-media' ? candidate.route.query?.url : null
+      : candidate?.videoId
+    if (typeof url !== 'string' || seen.has(url) || !isRssEpisode(url)) continue
+
+    seen.add(url)
+    urls.push(url)
+    if (urls.length === normalizedLimit) break
+  }
+
+  return urls
+}
+
+/**
  * @param {string[]} videoIds
  * @param {object} options
  * @param {(videoId: string) => Promise<unknown>} options.loadSource

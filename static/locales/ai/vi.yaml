@@ -1235,6 +1235,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Xoay video rộng sang ngang khi ở chế độ toàn màn hình'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Vuốt lên hoặc xuống để vào hoặc thoát chế độ toàn màn hình'
     Upcoming Videos to Preload: "Số video cần tải trước"
+    Upcoming RSS Episodes to Preload: "Số tập RSS cần tải trước"
     Concurrent Preloads: "Số lượt tải trước đồng thời"
     Ignore System Rotation Lock for Fullscreen: Bỏ qua khóa xoay của hệ thống cho toàn màn hình
     Keep Status Bar Hidden in Fullscreen: "Giữ thanh trạng thái ẩn khi toàn màn hình"
@@ -1259,6 +1260,7 @@ Settings:
       Legacy Formats: "Định dạng cũ"
       Modern Formats: "Định dạng hiện đại"
     Ask Before Preloading Large Playlists: "Hỏi trước khi tải trước danh sách phát lớn"
+    Pause Preloading on Metered Networks: "Tạm dừng tải trước trên mạng đo lưu lượng"
     Timestamp Notes:
       Enable: "Bật ghi chú theo mốc thời gian"
       Show Notes: 'Hiện ghi chú'
@@ -3096,10 +3098,12 @@ Tooltips:
       Giá trị cao cũng có thể khiến chế độ Tự động đánh giá thấp tốc độ kết nối và chọn chất lượng thấp hơn.
       Luồng bị giới hạn ở một yêu cầu mỗi lần sẽ bỏ qua cài đặt này.
     Upcoming Videos to Preload: "Lấy và lưu đệm URL luồng yt-dlp cho tối đa số video này có thể phát tiếp theo. Hàng đợi xem được ưu tiên hơn danh sách phát và đề xuất."
-    Concurrent Preloads: "Số tiến trình yt-dlp tối đa được dùng để tải trước nhiều video cùng lúc. Giá trị cao hơn sử dụng nhiều CPU, bộ nhớ và băng thông mạng hơn."
+    Upcoming RSS Episodes to Preload: "Lấy và lưu đệm URL luồng yt-dlp cho tối đa số tập RSS này có thể phát tiếp theo từ hàng đợi xem hoặc danh sách phát, để chúng bắt đầu nhanh hơn. Dịch vụ lưu trữ podcast có thể tính mỗi tập được tải trước là một lượt tải xuống."
+    Concurrent Preloads: "Số tiến trình yt-dlp tối đa được dùng để tải trước nhiều video và tập RSS cùng lúc. Giá trị cao hơn sử dụng nhiều CPU, bộ nhớ và băng thông mạng hơn."
     Ignore System Rotation Lock for Fullscreen: Xoay thiết bị để vào và thoát toàn màn hình ngay cả khi tính năng tự động xoay của Android đang tắt.
     Keep Status Bar Hidden in Fullscreen: "Chỉ hiển thị thanh trạng thái khi bạn vuốt từ cạnh màn hình, rồi ẩn lại sau một lát. Chạm vào trình phát sẽ không còn hiển thị nó nữa."
     Ask Before Preloading Large Playlists: "Yêu cầu xác nhận trước khi tải trước tất cả video của danh sách phát có hơn {count} video."
+    Pause Preloading on Metered Networks: "Ngừng tải trước các video và tập RSS sắp tới khi bạn dùng dữ liệu di động hoặc mạng đo lưu lượng khác, và tiếp tục khi mạng không còn đo lưu lượng."
     Enable Timestamp Notes: 'Thêm một nút trình phát để tạm dừng video và mở một ghi chú liên kết đến thời điểm hiện tại, cùng nút Thêm điểm đánh dấu để lưu thời điểm mà không tạm dừng, để bạn thêm ghi chú sau. Cả hai đều có phím tắt. Trang Ghi chú gom ghi chú của bạn theo video, nơi bạn có thể sửa, sao chép dạng Markdown, lưu vào tệp hoặc, trên máy tính, thêm vào Obsidian.'
     Double-Tap the Sides to Skip: "Nhấn đúp vào bên phải video để tua đi hoặc bên trái để tua lại theo khoảng thời gian tua đi / tua lại. Mỗi lần nhấn thêm vào cùng bên sẽ tua tiếp."
     Double-Tap With Two Fingers to Skip Chapters: "Nhấn đúp bằng hai ngón tay vào bên phải video để chuyển sang chương tiếp theo, hoặc bên trái để quay lại đầu chương hiện tại. Trong 3 giây đầu của một chương, bên trái sẽ chuyển về chương trước thay vì đầu chương, vì vậy khi lặp lại bạn sẽ lùi dần qua từng chương."
