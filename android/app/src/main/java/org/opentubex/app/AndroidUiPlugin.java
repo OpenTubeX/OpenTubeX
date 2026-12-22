@@ -139,8 +139,12 @@ public class AndroidUiPlugin extends Plugin {
     /** Amazon's WebView, which Fire TV and Fire tablets use. */
     @PluginMethod
     public void getAmazonWebView(PluginCall call) {
+        call.resolve(new JSObject().put("amazon", isAmazonWebView()));
+    }
+
+    private static boolean isAmazonWebView() {
         android.content.pm.PackageInfo provider = android.webkit.WebView.getCurrentWebViewPackage();
-        call.resolve(new JSObject().put("amazon", provider != null && provider.packageName.startsWith("com.amazon.webview")));
+        return provider != null && provider.packageName.startsWith("com.amazon.webview");
     }
 
     @PluginMethod
@@ -347,9 +351,12 @@ public class AndroidUiPlugin extends Plugin {
     }
 
     // Android draws the page scrollbar inside the WebView's padding, which the page ignores.
+    // Amazon's WebView (Fire TV) also lays out its video layer inside that padding, then
+    // moves it up to the video's place, so the picture lost the padding's height at the
+    // bottom of the screen. There the page scrollbar starts at the top instead.
     @PluginMethod
     public void setPageScrollbarInsetTop(PluginCall call) {
-        int inset = Math.max(0, call.getInt("inset", 0));
+        int inset = isAmazonWebView() ? 0 : Math.max(0, call.getInt("inset", 0));
         getActivity().runOnUiThread(() -> {
             android.webkit.WebView view = getBridge().getWebView();
             view.setPadding(view.getPaddingLeft(), inset, view.getPaddingRight(), view.getPaddingBottom());
