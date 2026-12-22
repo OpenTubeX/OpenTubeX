@@ -496,8 +496,9 @@ const sideEffectHandlers = {
     await Promise.resolve()
     if (!rootGetters.getTabsEnabled || !rootState.settings.syncServerEnabled) return
     dispatch('scheduleSyncServer', 'sessions')
-    // Videos sent from other devices wait for tabs, also without session sync
-    dispatch('refreshSyncServerEvents')
+    // Videos sent from other devices wait for tabs, also without session sync.
+    // A refresh still running may have skipped them, so this one runs after it.
+    dispatch('refreshSyncServerEvents', { fresh: true })
       .catch(error => console.error('Failed to open the videos sent while tabs were off', error))
   },
   tvLayout: (context) => sideEffectHandlers.enableMobileTabs(context),
