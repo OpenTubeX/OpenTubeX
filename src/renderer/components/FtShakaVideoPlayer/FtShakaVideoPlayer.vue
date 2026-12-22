@@ -5554,7 +5554,7 @@ function toggleLoop() {
   if (loopActive.value) {
     if (abRepeatEnabled.value) toggleAbRepeat()
     if (video.value) video.value.loop = false
-  } else if (abRepeatAvailable.value) {
+  } else if (abRepeatAvailable.value && !disableAbRepeat.value) {
     toggleAbRepeat()
   } else if (video.value) {
     video.value.loop = true

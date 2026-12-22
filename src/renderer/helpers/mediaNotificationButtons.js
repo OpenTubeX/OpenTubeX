@@ -28,7 +28,7 @@ const BUTTON_ACTIONS = Object.freeze({
 /** Removes unknown and duplicate entries. */
 export function normalizeMediaNotificationButtons(value) {
   if (!Array.isArray(value)) return [...DEFAULT_MEDIA_NOTIFICATION_BUTTONS]
-  return [...new Set(value.filter(id => Object.hasOwn(BUTTON_ACTIONS, id)))]
+  return [...new Set(value.filter(id => typeof id === 'string' && Object.hasOwn(BUTTON_ACTIONS, id)))]
 }
 
 /**
