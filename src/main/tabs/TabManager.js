@@ -73,6 +73,8 @@ const SESSION_SAVE_DELAY_MS = 250
 const RAPID_TAB_CREATION_BATCH_DELAY_MS = 40
 const RAPID_TAB_CREATION_BATCH_MAX_DELAY_MS = 100
 const transferringTabIds = new Set()
+/** Sync replacements in progress, which a change of the tabs setting waits for */
+let syncApplyCount = 0
 const TAB_LOADING_SOURCE_MOUNT = 'mount'
 const TAB_LOADING_SOURCE_RENDERER = 'renderer'
 
@@ -136,12 +138,49 @@ export class TabManager {
    * @param {unknown} value
    */
   static setTabsSetting(settingId, value) {
-    const wereEnabled = areTabsEnabled()
     setTabsSetting(settingId, value)
-    if (areTabsEnabled() === wereEnabled) return
+    TabManager._applyTabsSetting()
+  }
+
+  /** Hides or shows the other tabs of each window as the setting asks. */
+  static _applyTabsSetting() {
+    // A sync replacement in progress finishes first, so it replaces every
+    // window's tabs or none, and the windows hide or show them after it
+    if (syncApplyCount > 0) return
+    const enabled = areTabsEnabled()
     for (const manager of tabManagers.values()) {
-      if (wereEnabled) manager.hideOtherTabs()
-      else manager.showHiddenTabs()
+      if (enabled) manager.showHiddenTabs()
+      else if (!manager._hiddenTabs) manager.hideOtherTabs()
+    }
+  }
+
+  /**
+   * Replaces windows' tabs with synced sessions while a change of the tabs
+   * setting waits.
+   * @template T
+   * @param {() => Promise<T>} replace
+   * @returns {Promise<T>}
+   */
+  static async runSyncApply(replace) {
+    syncApplyCount += 1
+    try {
+      return await replace()
+    } finally {
+      syncApplyCount -= 1
+      TabManager._applyTabsSetting()
+    }
+  }
+
+  /** Hidden tabs forget their navigation history once it is no longer remembered. */
+  static forgetHiddenNavigationHistories() {
+    for (const manager of tabManagers.values()) {
+      if (!manager._hiddenTabs) continue
+      for (const tab of manager._hiddenTabs.tabs.values()) {
+        tab.navigationHistory = null
+        tab.navigationHistoryIndex = 0
+        tab.persistNavigationHistory = false
+      }
+      manager._scheduleSessionSave()
     }
   }
 
@@ -2904,7 +2943,8 @@ export class TabManager {
 
   /** The synced session without its timestamp. */
   _buildSyncSession() {
-    const tabs = Array.from(this.tabs.values())
+    // With the hidden tabs, so a session read while tabs turn off or on is never missing them
+    const tabs = this._tabsWithHidden()
       .filter(tab => !tab.isIncognito && !isLiveAutoplayTab(tab) && !this._deferredCloseTabIds.has(tab.id))
       .map(tab => ({
         id: tab.id,
@@ -2980,13 +3020,10 @@ export class TabManager {
       return false
     }
     this.claimSyncSession(sessionData.sessionId)
+    // The synced tabs may replace this window's from here on, so it keeps the synced session
+    this._sessionIdBeforeSyncClaim = null
     try {
       const restoreNavigationHistory = await getStoredRememberTabNavigationHistory()
-      // Sync pauses without tabs, and the window keeps its tabs and, once the
-      // claim is released, its own session
-      if (!areTabsEnabled()) return false
-      // The synced tabs replace this window's from here on, so it keeps the synced session
-      this._sessionIdBeforeSyncClaim = null
       this._restoreTabGroups(sessionData.groups)
       const previousTabs = this.tabs
       const syncedTabs = new Map()

@@ -118,6 +118,8 @@ export async function openLinkedVideosInTabs(videoIds) {
   const ordered = store.getters.getNewTabPosition === 'afterCurrent' ? videoIds.toReversed() : videoIds
   let opened = 0
   for (const videoId of ordered) {
+    // The rest would replace the current page once tabs turn off
+    if (!store.getters.getTabsEnabled) break
     const path = `/watch/${videoId}`
     const tab = await openInternalPath({
       path,

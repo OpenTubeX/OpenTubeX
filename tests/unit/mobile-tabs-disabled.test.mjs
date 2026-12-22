@@ -167,8 +167,7 @@ for (const mobile of [true, false]) {
       }, store)
       await applying
       store.state.settings.enableMobileTabs = !disableDuringApply
-      // Desktop's main process stops applying the sessions once tabs turn off
-      finishApply(mobile || !disableDuringApply)
+      finishApply(true)
       const skipped = disableDuringApply
       assert.equal(await sync, skipped ? null : merged)
       assert.deepEqual(writes, skipped ? [] : [merged.document])

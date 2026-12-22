@@ -539,8 +539,9 @@ const defaultQuality = computed(() => {
   return value === 'auto' && !autoQualityAvailable.value ? getAutoQualityFallback() : value
 })
 
-// The tabs step highlights the tab bar, which moves when its layout changes
-watch(tabBarPosition, schedulePositionUpdate, { flush: 'post' })
+// The tabs step highlights the tab bar, which moves when its layout changes.
+// Hiding it moves the other steps' targets too.
+watch([tabBarPosition, () => store.getters.getShownTabBarPosition], schedulePositionUpdate, { flush: 'post' })
 
 const highlightStyle = computed(() => {
   if (targetRect.value === null) return {}

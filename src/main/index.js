@@ -2380,6 +2380,10 @@ function runApp() {
         // The tab menu items
         await setMenu()
         break
+      case 'rememberTabNavigationHistory':
+        // The renderer clears the histories of the tabs it shows
+        if (data.value !== true) TabManager.forgetHiddenNavigationHistories()
+        break
       case 'diagnosticLogging':
         setDiagnosticLogging(data.value === true)
         break

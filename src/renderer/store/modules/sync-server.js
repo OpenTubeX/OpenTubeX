@@ -1432,6 +1432,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
           delete result.sessions
           break
         }
+        // Without tabs, the next sync after they are back merges the sessions again
+        if (sessions === null && !rootGetters.getTabsEnabled) skippedCollections.add(collection)
         if (sessions !== null) {
           next.sessionsV2 = sessions.document
           result.sessions = sessions.sessionsToApply.reduce(
@@ -2278,7 +2280,11 @@ const actions = {
             } finally {
               if (!opened) localStorage.setItem(receiptKey, JSON.stringify(receipts))
             }
-            if (!opened) throw new Error('Unable to open the received video')
+            if (!opened) {
+              // Tabs turned off while it opened, so it waits for them as other requests do
+              if (!rootGetters.getTabsEnabled) continue
+              throw new Error('Unable to open the received video')
+            }
             showToastOnAllTabs(i18n.global.t('Settings.Sync Settings.Video Received', { title: value.title }), 6000, ['fas', 'devices'])
           }
           await client.acknowledgeDeviceRequest(event.id)

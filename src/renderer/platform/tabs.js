@@ -124,11 +124,12 @@ const electron = {
   setSkipSilence: (value, tabId) => window.ftElectron?.tabs?.setSkipSilence?.(value, tabId),
   async openSyncedSession(session) {
     for (const [index, tab] of session.tabs.entries()) {
-      await window.ftElectron.tabs.create({
+      // Without tabs, which may turn off meanwhile, the rest have nowhere to open
+      if (!await window.ftElectron.tabs.create({
         route: getSyncTabRoute(tab.url),
         title: tab.title ?? '',
         makeActive: index === session.tabs.length - 1,
-      })
+      })) return false
     }
     return true
   },

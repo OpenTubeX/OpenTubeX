@@ -489,6 +489,17 @@ const sideEffectHandlers = {
     }
   },
 
+  // Session sync skips the tabs while they are off, so it catches up once they are back on
+  enableMobileTabs: async ({ dispatch, rootGetters, rootState }) => {
+    // Side effects run before the new value is committed
+    await Promise.resolve()
+    const settings = rootState.settings
+    if (!rootGetters.getTabsEnabled || !settings.syncServerEnabled || !settings.syncServerAutoSync || !settings.syncServerSyncSessions) return
+    dispatch('syncWithSyncServer', { automatic: true })
+      .catch(error => console.error('Failed to sync the tabs once they were back on', error))
+  },
+  tvLayout: (context) => sideEffectHandlers.enableMobileTabs(context),
+
   rememberTabNavigationHistory: (_, value) => {
     // Sync (or clear) the histories of already-open tabs right away,
     // so toggling doesn't require a navigation in every tab first.

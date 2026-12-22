@@ -47,7 +47,8 @@ export async function setupTabsIPC(options = {}) {
 
   handleTrusted(IpcChannels.TABS_APPLY_SYNC_SESSIONS, async (event, sessions) => {
     const manager = getManager(event)
-    if (!manager || !Array.isArray(sessions) || sessions.length === 0) return false
+    // Sync pauses without tabs
+    if (!manager || !Array.isArray(sessions) || sessions.length === 0 || !TabManager.areTabsEnabled()) return false
 
     const validSessions = sessions.filter(session => (
       session &&
@@ -80,24 +81,26 @@ export async function setupTabsIPC(options = {}) {
     // that opens meanwhile, such as a reopened closed window, takes none of
     // them, and no window saves its current tabs to the session it now has.
     for (const [liveManager, session] of assignments) liveManager.claimSyncSession(session.sessionId)
-    try {
-      for (const [liveManager, session] of assignments) {
-        // Sync pauses when tabs turn off, which may happen between two windows
-        if (!await liveManager.replaceFromSyncData(session)) return false
+    // Turning tabs off or on meanwhile waits, so every window takes its session
+    return TabManager.runSyncApply(async () => {
+      try {
+        for (const [liveManager, session] of assignments) {
+          await liveManager.replaceFromSyncData(session)
+        }
+      } finally {
+        // A failed replacement would otherwise keep holding the later windows' saves
+        for (const liveManager of assignments.keys()) liveManager.releaseSyncSessionClaim()
       }
-    } finally {
-      // A failed replacement would otherwise keep holding the later windows' saves
-      for (const liveManager of assignments.keys()) liveManager.releaseSyncSessionClaim()
-    }
-    const localBounds = new Map(Array.from(assignments, ([liveManager, session]) => (
-      [session.sessionId, liveManager._getCurrentBounds()]
-    )))
-    return replaceAllTabSessions(validSessions.map(session => ({
-      ...session,
-      ...(localBounds.get(session.sessionId) && {
-        bounds: localBounds.get(session.sessionId)
-      })
-    })))
+      const localBounds = new Map(Array.from(assignments, ([liveManager, session]) => (
+        [session.sessionId, liveManager._getCurrentBounds()]
+      )))
+      return replaceAllTabSessions(validSessions.map(session => ({
+        ...session,
+        ...(localBounds.get(session.sessionId) && {
+          bounds: localBounds.get(session.sessionId)
+        })
+      })))
+    })
   }, false)
 
   handleTrusted(IpcChannels.TABS_CREATE, async (event, options) => {

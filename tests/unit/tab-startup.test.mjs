@@ -769,17 +769,21 @@ test('a window whose synced replacement never ran gets its own session back, or 
   assert.notEqual(manager.sessionId, 'remote')
 })
 
-test('a synced replacement that tabs turning off stops leaves the window its own session', async t => {
+test('turning tabs off during a synced replacement waits for it, then hides the synced tabs', async t => {
   t.after(() => TabManager.setTabsSetting('enableMobileTabs', true))
   const manager = createManager(t, 'local')
   manager.createTab({ route: '/subscriptions' })
+  const synced = { ...session(3), sessionId: 'remote', activeTabId: 'tab-1' }
   manager.claimSyncSession('remote')
-  const replacement = manager.replaceFromSyncData({ ...session(1), sessionId: 'remote' })
+  const replacement = TabManager.runSyncApply(() => manager.replaceFromSyncData(synced))
   TabManager.setTabsSetting('enableMobileTabs', false)
-  assert.equal(await replacement, false)
+  assert.equal(await replacement, true)
   manager.releaseSyncSessionClaim()
-  assert.equal(manager.sessionId, 'local')
-  assert.deepEqual(manager.getSessionData().tabs.map(tab => tab.url), ['app://bundle/index.html#/subscriptions'])
+  assert.equal(manager.sessionId, 'remote')
+  assert.deepEqual([...manager.tabs.keys()], ['tab-1'])
+  // The session sync reads never misses the hidden tabs
+  assert.deepEqual(manager.getSyncSession().tabs.map(tab => tab.id), ['tab-0', 'tab-1', 'tab-2'])
+  assert.deepEqual(manager.getSessionData().tabs.map(tab => tab.id), ['tab-0', 'tab-1', 'tab-2'])
 })
 
 for (const initialization of ['creation', 'restore', 'sync replacement']) {
@@ -1196,6 +1200,13 @@ test('turning tabs off keeps the selected tab, opens pages in it, and brings the
   assert.equal(await manager.restoreClosedTab(), null)
   assert.equal(manager.duplicateTab('tab-1'), null)
   assert.equal(manager.tabs.size, 1)
+
+  // A hidden tab forgets its history once it is no longer remembered
+  manager._hiddenTabs.tabs.get('tab-0').navigationHistory = [{ route: { path: '/history', query: {} }, title: 'History' }]
+  manager._hiddenTabs.tabs.get('tab-0').persistNavigationHistory = true
+  assert.ok(manager.getSessionData().tabs[0].history)
+  TabManager.forgetHiddenNavigationHistories()
+  assert.equal(manager.getSessionData().tabs[0].history, undefined)
 
   TabManager.setTabsSetting('enableMobileTabs', true)
   assert.deepEqual([...manager.tabs.keys()], ['tab-0', 'tab-1', 'tab-2'])
