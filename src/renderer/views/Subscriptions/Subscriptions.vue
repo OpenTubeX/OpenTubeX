@@ -320,7 +320,7 @@
           </button>
         </FtTabs>
         <FtSubscriptionGroupBar
-          v-if="hasSubscriptionGroups && currentTab !== 'feeds' && !currentPlatformsView && !currentNewFeedRssTab"
+          v-if="showsGroupBar"
           ref="subscriptionGroupsRef"
           class="subscriptionGroups"
           panel-id="subscriptionsPanel"
@@ -433,13 +433,14 @@ import store from '../../store/index'
 import { filterFollowedFeedItems } from '../../helpers/subscriptionFilters'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
+import { subscriptionFeedShowsGroup } from '../../composables/usePinnedNavigation'
 import { useRefreshAllSubscriptionFeeds } from '../../composables/useRefreshAllSubscriptionFeeds'
 import { useVisibleSubscriptionTabs } from '../../composables/useVisibleSubscriptionTabs'
 import { SUBSCRIPTION_TAB_DEFINITIONS, SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY } from '../../helpers/subscriptionTabs'
 import { isSubscriptionRefreshReserved, takeSubscriptionFeedRefreshRequest } from '../../helpers/subscriptionFeedRefreshRequest'
 import { useSubscriptionPremiereUpdates } from '../../composables/useSubscriptionPremiereUpdates'
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
-import { getEnabledSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
+import { getEnabledSubscriptionFeedSources, getNewSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
 import {
   activeRssFeedFilter,
   getRssFeedsAutoRefreshInterval,
@@ -1095,11 +1096,21 @@ const currentPlatformsView = computed(() => currentTab.value === 'platforms' ||
 const currentNewFeedRssTab = computed(() => {
   if (currentTab.value !== 'new') return false
   // The same check as the New feed, which leaves out posts with YouTube's RSS feeds
-  return newFeedView.value === 'tabbed' ? currentNewFeedTab.value === 'feeds' : combinedNewFeedHasOnlyRssFeeds.value
+  return newFeedView.value === 'tabbed'
+    ? currentNewFeedTab.value === 'feeds'
+    // The header still refreshes every feed when the user leaves the others out of the New feed
+    : enableRssFeeds.value && getEnabledSubscriptionFeedSources(store.getters).length === 0 &&
+      followedChannels.value.length === 0
 })
-/** The header still refreshes every feed when the user leaves the others out of the combined New feed */
-const combinedNewFeedHasOnlyRssFeeds = computed(() => enableRssFeeds.value &&
-  getEnabledSubscriptionFeedSources(store.getters).length === 0 && followedChannels.value.length === 0)
+const showsGroupBar = computed(() => hasSubscriptionGroups.value && currentTab.value !== 'feeds' &&
+  !currentPlatformsView.value && !currentNewFeedRssTab.value)
+// The navigation marks the selected group's pin while the tab on screen shows it
+watchEffect(() => {
+  if (!usesLogicalTabs || isTabPresented?.value === true) subscriptionFeedShowsGroup.value = showsGroupBar.value
+})
+onBeforeUnmount(() => {
+  if (!usesLogicalTabs || isTabPresented?.value === true) subscriptionFeedShowsGroup.value = false
+})
 /** @type {Map<string, HTMLElement>} */
 const newFeedTabRefs = new Map()
 
@@ -1169,7 +1180,8 @@ function showGroupedFeed() {
   const groupedNewFeedTab = visibleNewFeedTabs.value.find(({ id }) => isGrouped(id))
   const showsGroups = tab => tab !== 'new'
     ? isGrouped(tab)
-    : (newFeedView.value === 'tabbed' ? groupedNewFeedTab !== undefined : !combinedNewFeedHasOnlyRssFeeds.value)
+    // The combined New feed can hold only the RSS feeds and other platforms
+    : (newFeedView.value === 'tabbed' ? groupedNewFeedTab !== undefined : getNewSubscriptionFeedSources(store.getters).length > 0)
   // The selected tab can still be opening
   const tab = showsGroups(selectedTab.value) ? selectedTab.value : visibleTabs.value.find(showsGroups)
   if (tab == null) return

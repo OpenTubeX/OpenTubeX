@@ -1,4 +1,4 @@
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import store from '../store/index'
@@ -8,6 +8,9 @@ import { getSavedVideoThumbnailUrl } from '../helpers/utils'
 import { getGroupIconProp } from '../helpers/groups'
 import { isPlatformEnabled } from '../helpers/platformEnabled'
 import { getPlatformChannelRoute } from '../../platforms/routes'
+
+/** Whether the subscriptions page on screen shows a feed that its group filters, which that page sets */
+export const subscriptionFeedShowsGroup = ref(false)
 
 /**
  * The playlists, channels and subscription groups that the user pinned to the navigation.
@@ -64,8 +67,10 @@ export function usePinnedNavigation() {
 
   // Every group's pin leads to the subscriptions, so the router would mark all of them active
   const route = useRoute()
-  /** The group the subscriptions show, while they show */
-  const shownSubscriptionGroupId = computed(() => route.path === '/subscriptions' ? store.getters.getActiveSubscriptionGroupId : null)
+  /** The group the subscriptions show, while they show a feed that it filters */
+  const shownSubscriptionGroupId = computed(() => route.path === '/subscriptions' && subscriptionFeedShowsGroup.value
+    ? store.getters.getActiveSubscriptionGroupId
+    : null)
 
   return { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail, pinnedSubscriptionGroups, shownSubscriptionGroupId }
 }
