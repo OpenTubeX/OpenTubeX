@@ -869,6 +869,7 @@ Settings:
     TV Screen Margin: "Okraj obrazovky"
     Toggle Playback With Tab Icon: Prehrávať a pozastavovať ikonou karty
     Switch Tabs on Mouse Release: "Prepínať karty pri uvoľnení tlačidla myši"
+    Switch Tabs With Mouse Wheel: "Prepínať karty kolieskom myši"
     Show New Tab Button Next to Tabs: Zobraziť tlačidlo novej karty vedľa kariet
     Theme and Colors: "Téma a farby"
     Font Size: Veľkosť písma
@@ -3154,6 +3155,7 @@ Tooltips:
     TV Screen Margin: "Drží rozhranie ďalej od okrajov obrazovky, ktoré mnohé televízory orezávajú. Vypnite, ak váš televízor zobrazuje celý obraz."
     Toggle Playback With Tab Icon: Kliknutím na ikonu karty s prehrávaným alebo pozastaveným videom ho pozastavíte alebo obnovíte bez prepnutia na túto kartu.
     Switch Tabs on Mouse Release: "Kliknutím na kartu sa na ňu prepnete až po uvoľnení tlačidla myši, nie pri jeho stlačení, takže presunutie karty potiahnutím na ňu neprepne."
+    Switch Tabs With Mouse Wheel: "Otočenie kolieska myši nad lištou kariet prepne na predchádzajúcu alebo ďalšiu kartu. Podržaním {modifier} namiesto toho karty posuniete."
     Only Show Important Notifications: Skryje upozornenia v aplikácii, ktoré iba potvrdzujú akciu alebo hlásia stav, vrátane tých s možnosťou Vrátiť späť. Chyby, varovania, nastavené pripomienky a upozornenia vyžadujúce rozhodnutie, napríklad výzvy na aktualizáciu, sa zobrazujú aj naďalej. Priebeh operácií na pozadí, napríklad obnovovania odberov, sa namiesto upozornenia zobrazuje v globálnom ukazovateli priebehu. Systémové upozornenia nie sú ovplyvnené.
     Visible Search Suggestions: "Určuje, koľko položiek histórie vyhľadávania a návrhov zobrazí vyhľadávacie pole, kým sa jeho zoznam začne posúvať. Zoznam nikdy nepresiahne spodný okraj okna."
     Tab Width: Všetkým kartám na vodorovnom paneli priradí rovnakú šírku. Automaticky prispôsobí šírku každej karty jej názvu.

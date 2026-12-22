@@ -392,6 +392,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     toggleTabPlaybackWithIcon: false,
     // Like Sidebery: a drag never switches to the tab it moves.
     switchTabsOnMouseRelease: false,
+    // Like most browsers, the wheel scrolls the tab bar unless users opt in.
+    switchTabsWithMouseWheel: false,
     newTabButtonNextToTabs: true,
     tabLoadingIndicator: 'bar',
     tabBarPosition: 'top',

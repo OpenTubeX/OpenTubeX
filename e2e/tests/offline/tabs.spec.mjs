@@ -910,6 +910,46 @@ test.describe('tab bar', () => {
     expect(remainingTabIds).toEqual([tabIds[0], tabIds[2]])
   })
 
+  test('switches tabs with the mouse wheel when enabled', async ({ page }) => {
+    const tabIds = await page.evaluate(async () => {
+      await window.$store.dispatch('updateSwitchTabsWithMouseWheel', true)
+      for (let index = 0; index < 4; index++) {
+        await window.ftElectron.tabs.create({ route: '/history', title: `Wheel tab ${index}`, makeActive: false, lazyLoad: true })
+      }
+      const ids = (await window.ftElectron.tabs.getState()).tabs.map(tab => tab.id)
+      const group = await window.ftElectron.tabs.createGroup({ name: 'Wheel group', color: 'green' })
+      await window.ftElectron.tabs.setGroup(ids.slice(2, 4), group.id)
+      await window.ftElectron.tabs.updateGroup(group.id, { isCollapsed: true })
+      await window.ftElectron.tabs.activate(ids[0])
+      return ids
+    })
+    const activeTabId = () => page.evaluate(() => window.$store.getters.getActiveTabId)
+    await expect.poll(activeTabId).toBe(tabIds[0])
+    await expect(page.getByRole('button', { name: 'Expand Wheel group, 2 tabs', exact: true })).toBeVisible()
+
+    const box = await page.locator('.tabsContainer').boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    // Notches in quick succession arrive before main reports each switch, so
+    // each must continue from the tab the previous one switched to.
+    const wheel = async (...deltas) => {
+      for (const deltaY of deltas) await page.mouse.wheel(0, deltaY)
+    }
+
+    // The collapsed group's tabs are skipped, and the wheel stops at the end.
+    await wheel(100, 100, 100)
+    await expect.poll(activeTabId).toBe(tabIds[4])
+    // Touchpad deltas add up to one notch.
+    await wheel(-20, -20)
+    await expect.poll(activeTabId).toBe(tabIds[1])
+    // Shift+wheel scrolls the tabs instead; had it switched to the first tab,
+    // the next notch would only return to the second.
+    await page.keyboard.down('Shift')
+    await wheel(-100)
+    await page.keyboard.up('Shift')
+    await wheel(100)
+    await expect.poll(activeTabId).toBe(tabIds[4])
+  })
+
   test('applies close and reload shortcuts to the selected tabs', async ({ page }) => {
     await page.locator(sel.newTabButton).click()
     await page.locator(sel.newTabButton).click()

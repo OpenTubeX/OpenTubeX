@@ -869,6 +869,7 @@ Settings:
     TV Screen Margin: "Skjermmarg"
     Toggle Playback With Tab Icon: Spill av og sett på pause med faneikonet
     Switch Tabs on Mouse Release: "Bytt fane når museknappen slippes"
+    Switch Tabs With Mouse Wheel: "Bytt fane med musehjulet"
     Show New Tab Button Next to Tabs: Vis knappen for ny fane ved siden av fanene
     Theme and Colors: "Tema og farger"
     Font Size: Skriftstørrelse
@@ -3160,6 +3161,7 @@ Tooltips:
     TV Screen Margin: "Holder grensesnittet unna kantene av skjermen, som mange TV-er skjærer bort. Slå det av hvis TV-en din viser hele bildet."
     Toggle Playback With Tab Icon: Et klikk på ikonet til en fane med en video som spilles av eller er satt på pause, setter den på pause eller gjenopptar den uten å bytte til fanen.
     Switch Tabs on Mouse Release: "Et klikk på en fane bytter til den når du slipper museknappen i stedet for når du trykker den ned, så det å dra en fane for å flytte den bytter ikke til den."
+    Switch Tabs With Mouse Wheel: "Når du ruller musehjulet over fanelinjen, byttes det til forrige eller neste fane. Hold {modifier} nede for å rulle fanene i stedet."
     Only Show Important Notifications: Skjuler varsler i appen som bare bekrefter en handling eller melder en status, inkludert de som tilbyr Angre. Feil, advarsler, påminnelser du har satt opp, og varsler som ber deg ta et valg, som oppdateringsforespørsler, vises fortsatt. Fremdrift for bakgrunnsoperasjoner, som oppdatering av abonnementer, vises i den globale fremdriftslinjen i stedet for som et varsel. Systemvarsler påvirkes ikke.
     Visible Search Suggestions: "Angir hvor mange oppføringer fra søkeloggen og forslag søkefeltet viser før listen må rulles. Listen går aldri forbi nederkanten av vinduet."
     Tab Width: Gir alle faner i det vannrette fanefeltet samme bredde. Automatisk tilpasser bredden på hver fane etter tittelen.

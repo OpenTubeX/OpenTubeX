@@ -737,6 +737,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
       'Disable Smooth Scrolling',
       'Toggle Playback With Tab Icon',
       'Switch Tabs on Mouse Release',
+      'Switch Tabs With Mouse Wheel',
       'Show New Tab Button Next to Tabs',
       'Tab Layout',
       'Tab Loading Indicator',

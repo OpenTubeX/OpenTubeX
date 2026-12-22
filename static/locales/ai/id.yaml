@@ -869,6 +869,7 @@ Settings:
     TV Screen Margin: "Margin layar"
     Toggle Playback With Tab Icon: Putar dan jeda dengan ikon tab
     Switch Tabs on Mouse Release: "Beralih tab saat tombol mouse dilepas"
+    Switch Tabs With Mouse Wheel: "Beralih tab dengan roda mouse"
     Show New Tab Button Next to Tabs: Tampilkan Tombol Tab Baru di Samping Tab
     Theme and Colors: "Tema dan warna"
     Font Size: Ukuran Font
@@ -3171,6 +3172,7 @@ Tooltips:
     TV Screen Margin: "Menjauhkan antarmuka dari tepi layar, yang dipotong oleh banyak TV. Matikan jika TV Anda menampilkan seluruh gambar."
     Toggle Playback With Tab Icon: Mengklik ikon tab yang berisi video yang sedang diputar atau dijeda akan menjeda atau melanjutkannya tanpa beralih ke tab tersebut.
     Switch Tabs on Mouse Release: "Mengeklik tab akan beralih ke tab itu saat Anda melepas tombol mouse, bukan saat menekannya, sehingga menyeret tab untuk memindahkannya tidak beralih ke tab itu."
+    Switch Tabs With Mouse Wheel: "Memutar roda mouse di atas bilah tab akan beralih ke tab sebelumnya atau berikutnya. Tahan {modifier} untuk menggulir tab."
     Only Show Important Notifications: Menyembunyikan notifikasi dalam aplikasi yang hanya mengonfirmasi tindakan atau melaporkan status, termasuk yang menawarkan Urungkan. Kesalahan, peringatan, pengingat yang Anda atur, dan notifikasi yang meminta keputusan, seperti permintaan pembaruan, tetap muncul. Progres operasi latar belakang, seperti penyegaran langganan, ditampilkan di bilah progres global, bukan sebagai notifikasi. Notifikasi sistem tidak terpengaruh.
     Visible Search Suggestions: "Menentukan berapa banyak entri riwayat pencarian dan saran yang ditampilkan bilah pencarian sebelum daftarnya perlu digulir. Daftar tidak pernah melewati bagian bawah jendela."
     Tab Width: Memberi setiap tab pada bilah tab horizontal lebar yang sama. Otomatis menyesuaikan lebar setiap tab dengan judulnya.

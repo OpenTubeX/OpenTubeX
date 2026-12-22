@@ -991,6 +991,7 @@ Settings:
     TV Screen Margin: "Rob zaslona"
     Toggle Playback With Tab Icon: Predvajaj in začasno ustavi z ikono zavihka
     Switch Tabs on Mouse Release: "Preklapljaj zavihke ob sprostitvi miškinega gumba"
+    Switch Tabs With Mouse Wheel: "Preklapljaj zavihke s kolescem miške"
     Show New Tab Button Next to Tabs: Prikaži gumb za nov zavihek ob zavihkih
     Theme and Colors: "Tema in barve"
     Font Size: Velikost pisave
@@ -3669,6 +3670,7 @@ Tooltips:
     TV Screen Margin: "Drži vmesnik stran od robov zaslona, ki jih mnogi televizorji odrežejo. Izklopite, če vaš televizor prikazuje celotno sliko."
     Toggle Playback With Tab Icon: Klik ikone zavihka s predvajanim ali začasno ustavljenim videoposnetkom ga začasno ustavi ali nadaljuje, ne da bi preklopili na ta zavihek.
     Switch Tabs on Mouse Release: "Klik na zavihek preklopi nanj, ko sprostite miškin gumb, in ne, ko ga pritisnete, zato vlečenje zavihka za premikanje ne preklopi nanj."
+    Switch Tabs With Mouse Wheel: "Vrtenje kolesca miške nad vrstico z zavihki preklopi na prejšnji ali naslednji zavihek. Držite {modifier}, če želite namesto tega drseti po zavihkih."
     Only Show Important Notifications: Skrije obvestila v aplikaciji, ki le potrdijo dejanje ali sporočijo stanje, vključno s tistimi, ki ponujajo Razveljavi. Napake, opozorila, opomniki, ki ste jih nastavili, in obvestila, ki zahtevajo odločitev, na primer pozivi k posodobitvi, se še vedno prikažejo. Napredek opravil v ozadju, na primer osveževanja naročnin, je namesto v obvestilu prikazan v splošni vrstici napredka. Sistemska obvestila niso prizadeta.
     Visible Search Suggestions: "Določa, koliko vnosov zgodovine iskanja in predlogov prikaže iskalna vrstica, preden se njen seznam začne pomikati. Seznam nikoli ne sega čez spodnji rob okna."
     Tab Width: Vsi zavihki v vodoravni vrstici imajo enako širino. Samodejno prilagodi širino vsakega zavihka njegovemu naslovu.

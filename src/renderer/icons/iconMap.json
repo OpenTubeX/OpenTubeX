@@ -1115,6 +1115,10 @@
     "ri": "cursor-line",
     "material": "arrow-selector-tool-outline"
   },
+  "computer-mouse": {
+    "ri": "mouse-line",
+    "material": "mouse-outline"
+  },
   "battery-charging": {
     "ri": "battery-2-charge-line",
     "material": "battery-charging-full-outline"

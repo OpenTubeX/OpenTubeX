@@ -785,6 +785,7 @@ Settings:
     TV Screen Margin: "Ekraani veeris"
     Toggle Playback With Tab Icon: Esita ja peata vahekaardi ikooniga
     Switch Tabs on Mouse Release: "Vaheta vahekaarte hiirenupu vabastamisel"
+    Switch Tabs With Mouse Wheel: "Vaheta vahekaarte hiirerattaga"
     Show New Tab Button Next to Tabs: Kuva uue vahekaardi nupp vahekaartide kõrval
     Theme and Colors: "Kujundus ja värvid"
     Font Size: Fondi suurus
@@ -3072,6 +3073,7 @@ Tooltips:
     TV Screen Margin: "Hoiab liidese eemal ekraani servadest, mida paljud telerid ära lõikavad. Lülita see välja, kui sinu teler näitab kogu pilti."
     Toggle Playback With Tab Icon: Klõps esitatava või peatatud videoga vahekaardi ikoonil peatab või jätkab video, ilma et vahekaardile lülitutaks.
     Switch Tabs on Mouse Release: "Vahekaardil klõpsamine lülitub sellele hiirenupu vabastamisel, mitte vajutamisel, nii et vahekaardi lohistamine selle teisaldamiseks ei lülitu sellele."
+    Switch Tabs With Mouse Wheel: "Hiireratta keeramine vahekaardiriba kohal lülitub eelmisele või järgmisele vahekaardile. Hoia all {modifier}, et selle asemel vahekaarte kerida."
     Only Show Important Notifications: Peidab rakendusesisesed teavitused, mis ainult kinnitavad toimingut või teatavad olekust, sealhulgas need, mis pakuvad valikut Võta tagasi. Vead, hoiatused, teie seadistatud meeldetuletused ja otsust nõudvad teavitused, nagu värskendusviibad, kuvatakse endiselt. Taustatoimingute edenemine, näiteks tellimuste värskendamine, kuvatakse teavituse asemel üldisel edenemisribal. Süsteemiteavitusi see ei mõjuta.
     Visible Search Suggestions: "Määrab, mitu otsinguajaloo kirjet ja soovitust otsinguriba näitab, enne kui selle loendit tuleb kerida. Loend ei ulatu kunagi akna alumisest servast kaugemale."
     Tab Width: Annab horisontaalsel vaheleheribal igale vahelehele sama laiuse. Automaatne sobitab iga vahelehe laiuse selle pealkirjaga.

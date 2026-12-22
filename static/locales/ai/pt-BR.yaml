@@ -822,6 +822,7 @@ Settings:
     TV Screen Margin: "Margem da tela"
     Toggle Playback With Tab Icon: Reproduzir e pausar com o ícone da aba
     Switch Tabs on Mouse Release: "Trocar de aba ao soltar o botão do mouse"
+    Switch Tabs With Mouse Wheel: "Trocar de aba com a roda do mouse"
     Show New Tab Button Next to Tabs: Mostrar o botão de nova aba ao lado das abas
     Theme and Colors: "Tema e cores"
     Font Size: Tamanho da fonte
@@ -3108,6 +3109,7 @@ Tooltips:
     TV Screen Margin: "Mantém a interface longe das bordas da tela, que muitas TVs cortam. Desative se a sua TV mostra a imagem inteira."
     Toggle Playback With Tab Icon: Clicar no ícone de uma aba com um vídeo em reprodução ou pausado pausa ou retoma o vídeo sem mudar para essa aba.
     Switch Tabs on Mouse Release: "Clicar em uma aba muda para ela quando você solta o botão do mouse, e não quando o pressiona, então arrastar uma aba para movê-la não muda para ela."
+    Switch Tabs With Mouse Wheel: "Girar a roda do mouse sobre a barra de abas muda para a aba anterior ou a próxima. Segure {modifier} para rolar as abas em vez disso."
     Only Show Important Notifications: Oculta as notificações do app que apenas confirmam uma ação ou informam um status, incluindo as que oferecem Desfazer. Erros, avisos, lembretes que você configurou e notificações que pedem uma decisão, como as solicitações de atualização, continuam aparecendo. O progresso das operações em segundo plano, como a atualização das inscrições, é mostrado na barra de progresso global em vez de em uma notificação. As notificações do sistema não são afetadas.
     Visible Search Suggestions: "Define quantas entradas do histórico de pesquisa e sugestões a barra de pesquisa mostra antes de sua lista rolar. A lista nunca ultrapassa a parte inferior da janela."
     Tab Width: Atribui a mesma largura a todas as guias na barra horizontal. Automático ajusta cada guia ao respectivo título.

@@ -844,6 +844,7 @@ Settings:
     TV Screen Margin: "Screen margin"
     Toggle Playback With Tab Icon: "Play and pause with the tab icon"
     Switch Tabs on Mouse Release: "Switch tabs when the mouse button is released"
+    Switch Tabs With Mouse Wheel: "Switch tabs with the mouse wheel"
     Show New Tab Button Next to Tabs: "Show new tab button next to tabs"
     Theme and Colors: "Theme and colours"
     Font Size: "Font size"
@@ -3030,6 +3031,7 @@ Tooltips:
     TV Screen Margin: "Keeps the interface away from the edges of the screen, which many TVs cut off. Turn it off if your TV shows the whole picture."
     Toggle Playback With Tab Icon: Clicking the icon of a tab with a playing or paused video pauses or resumes it without switching to that tab.
     Switch Tabs on Mouse Release: "Clicking a tab switches to it when you release the mouse button instead of when you press it, so dragging a tab to move it doesn't switch to it."
+    Switch Tabs With Mouse Wheel: "Turning the mouse wheel over the tab bar switches to the previous or next tab. Hold {modifier} to scroll the tabs instead."
     Only Show Important Notifications: Hides in-app notifications that only confirm an action or report a status, including ones that offer Undo. Errors, warnings, reminders you set up, and notifications that ask for a decision, such as update prompts, still appear. Background progress, such as subscription refreshes, shows in the global progress bar instead of a notification. System notifications are not affected.
     Visible Search Suggestions: "Sets how many search history entries and suggestions the search bar shows before its list scrolls. The list never extends past the bottom of the window."
     Tab Width: Gives every tab in the horizontal tab bar the same width. Auto sizes each tab to its title.

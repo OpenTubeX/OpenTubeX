@@ -144,6 +144,7 @@ const GENERAL_TABS_TAB_THEME_KEYS = new Set([
   'Show Tab Icons',
   'Show Tab Previews',
   'Switch Tabs on Mouse Release',
+  'Switch Tabs With Mouse Wheel',
   'Tab Layout',
   'Tab Loading Indicator',
   'Tab Width',

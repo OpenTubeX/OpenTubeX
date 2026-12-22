@@ -326,6 +326,7 @@ const vertical = computed(() => isVerticalTabBarPosition(tabBarPosition.value))
 const showTabIcons = computed(() => store.getters.getShowTabIcons)
 const showTabPreviews = computed(() => store.getters.getShowTabPreviews)
 const newTabButtonNextToTabs = computed(() => store.getters.getNewTabButtonNextToTabs)
+const switchTabsWithMouseWheel = computed(() => store.getters.getSwitchTabsWithMouseWheel)
 /** @type {Map<string, string>} the route and remote avatar last cached for each tab */
 const cachingAvatarUrls = new Map()
 const attemptedAutomaticAvatarRoutes = new Map()
@@ -1509,6 +1510,7 @@ function handleActivate(event, tabId) {
 
   clearTabSelection()
   selectionAnchorId = tabId
+  resetWheelSwitch()
   store.dispatch('activateTab', tabId)
 }
 
@@ -1692,9 +1694,10 @@ onMounted(() => {
   if (isElectron) {
     document.addEventListener('pointerdown', handleContextMenuPointerDown, true)
     document.addEventListener('contextmenu', handleContextMenuEvent, true)
-    removeActiveChangedListener = window.ftElectron.tabs.onActiveChanged(() => {
+    removeActiveChangedListener = window.ftElectron.tabs.onActiveChanged((_isActive, activeTabId) => {
       dismissTabTooltips()
       clearTabSelection()
+      handleWheelSwitchActiveChanged(activeTabId)
     })
     removeTitleBarMiddleClickListener = window.ftElectron.onTitleBarMiddleClick(handleTitleBarMiddleClick)
   }
@@ -1808,10 +1811,100 @@ function getHorizontalScrollRange(container) {
   }
 }
 
+// A mouse wheel notch is at least this many CSS pixels at the largest UI
+// scale, see scrollSpeed.js. Touchpads and high-resolution wheels add up their
+// smaller deltas to the same step.
+const WHEEL_TAB_SWITCH_STEP = 40
+// A pause this long starts a new wheel sequence.
+const WHEEL_SEQUENCE_GAP_MS = 250
+
+let wheelSwitchDelta = 0
+let lastWheelSwitchEventTime = -Infinity
+// The tab the wheel last switched to. The next notch can arrive before main
+// reports it active, and must continue from it.
+/** @type {string | null} */
+let wheelSwitchTabId = null
+// The wheel's activation requests main hasn't confirmed yet, in order. Main
+// reporting any other tab active means something else switched tabs.
+/** @type {string[]} */
+let wheelPendingTabIds = []
+
+function resetWheelSwitch() {
+  wheelSwitchDelta = 0
+  wheelSwitchTabId = null
+  wheelPendingTabIds = []
+}
+
+/**
+ * @param {string} activeTabId
+ */
+function handleWheelSwitchActiveChanged(activeTabId) {
+  const index = wheelPendingTabIds.indexOf(activeTabId)
+  if (index === -1) {
+    resetWheelSwitch()
+  } else {
+    wheelPendingTabIds = wheelPendingTabIds.slice(index + 1)
+  }
+}
+
+/**
+ * Switches to the previous or next tab per wheel notch. It stops at either end
+ * of the strip and skips the tabs of collapsed groups, which it doesn't show.
+ * @param {WheelEvent} event
+ */
+function switchTabWithWheel(event) {
+  if (event.timeStamp - lastWheelSwitchEventTime > WHEEL_SEQUENCE_GAP_MS) resetWheelSwitch()
+  lastWheelSwitchEventTime = event.timeStamp
+
+  const delta = event.deltaMode === WheelEvent.DOM_DELTA_PIXEL
+    ? event.deltaY
+    : Math.sign(event.deltaY) * WHEEL_TAB_SWITCH_STEP
+  if (Math.sign(delta) !== Math.sign(wheelSwitchDelta)) wheelSwitchDelta = 0
+  wheelSwitchDelta += delta
+  if (Math.abs(wheelSwitchDelta) < WHEEL_TAB_SWITCH_STEP) return
+
+  // One tab per event, however far a fast spin moves.
+  const step = Math.sign(wheelSwitchDelta)
+  wheelSwitchDelta = 0
+
+  const currentTabs = tabs.value
+  let index = currentTabs.findIndex(tab => tab.id === (wheelSwitchTabId ?? store.getters.getActiveTabId))
+  if (index === -1) index = currentTabs.findIndex(tab => tab.id === store.getters.getActiveTabId)
+  if (index === -1) return
+
+  for (index += step; index >= 0 && index < currentTabs.length; index += step) {
+    const tab = currentTabs[index]
+    if (tabGroupById.value.get(tab.groupId)?.isCollapsed) continue
+
+    wheelSwitchTabId = tab.id
+    wheelPendingTabIds.push(tab.id)
+    if (selectedTabIds.value.size > 0) clearTabSelection()
+    selectionAnchorId = tab.id
+    store.dispatch('activateTab', tab.id)
+    return
+  }
+}
+
 /**
  * @param {WheelEvent} event
  */
 function handleWheel(event) {
+  if (switchTabsWithMouseWheel.value && !event.ctrlKey && !event.metaKey) {
+    if (!event.shiftKey && Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+      event.preventDefault()
+      switchTabWithWheel(event)
+      return
+    }
+
+    // Shift+wheel scrolls the tabs instead. Chromium turns it into a
+    // horizontal delta, which the vertical layout doesn't scroll natively.
+    if (vertical.value && event.shiftKey) {
+      event.preventDefault()
+      dropZoneRef.value?.scrollBy({ top: event.deltaX || event.deltaY })
+      return
+    }
+  }
+
   // The vertical layout relies on the container's native vertical scrolling.
   if (vertical.value) return
 

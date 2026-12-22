@@ -411,6 +411,7 @@ export const SYNC_SETTING_LABELS = {
   showTabPreviews: 'Settings.Theme Settings.Show Tab Previews',
   toggleTabPlaybackWithIcon: 'Settings.Theme Settings.Toggle Playback With Tab Icon',
   switchTabsOnMouseRelease: 'Settings.Theme Settings.Switch Tabs on Mouse Release',
+  switchTabsWithMouseWheel: 'Settings.Theme Settings.Switch Tabs With Mouse Wheel',
   newTabButtonNextToTabs: 'Settings.Theme Settings.Show New Tab Button Next to Tabs',
   tabLoadingIndicator: 'Settings.Theme Settings.Tab Loading Indicator.Tab Loading Indicator',
   // Older activity entries keep the original setting ID.

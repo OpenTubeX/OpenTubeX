@@ -870,6 +870,7 @@ Settings:
     TV Screen Margin: "Ymyl y sgrin"
     Toggle Playback With Tab Icon: Chwarae a seibio gydag eicon y tab
     Switch Tabs on Mouse Release: "Newid tabiau pan ryddheir botwm y llygoden"
+    Switch Tabs With Mouse Wheel: "Newid tabiau gydag olwyn y llygoden"
     Show New Tab Button Next to Tabs: Dangos y botwm tab newydd wrth ymyl y tabiau
     Theme and Colors: "Thema a lliwiau"
     Font Size: Maint y ffont
@@ -3193,6 +3194,7 @@ Tooltips:
     TV Screen Margin: "Yn cadw'r rhyngwyneb i ffwrdd o ymylon y sgrin, y mae llawer o setiau teledu yn eu torri i ffwrdd. Diffoddwch hyn os yw eich teledu'n dangos y llun cyfan."
     Toggle Playback With Tab Icon: Mae clicio eicon tab sydd â fideo yn chwarae neu wedi’i seibio yn ei seibio neu’n ei ailgychwyn heb newid i’r tab hwnnw.
     Switch Tabs on Mouse Release: "Mae clicio tab yn newid iddo pan fyddwch yn rhyddhau botwm y llygoden yn hytrach na phan fyddwch yn ei wasgu, felly nid yw llusgo tab i'w symud yn newid iddo."
+    Switch Tabs With Mouse Wheel: "Mae troi olwyn y llygoden dros y bar tabiau yn newid i'r tab blaenorol neu nesaf. Daliwch {modifier} i sgrolio'r tabiau yn lle hynny."
     Only Show Important Notifications: Yn cuddio hysbysiadau yn yr ap sydd ond yn cadarnhau gweithred neu'n adrodd statws, gan gynnwys rhai sy'n cynnig Dadwneud. Mae gwallau, rhybuddion, nodiadau atgoffa rydych wedi'u gosod, a hysbysiadau sy'n gofyn am benderfyniad, fel cynigion diweddaru, yn dal i ymddangos. Mae cynnydd yn y cefndir, fel adnewyddu tanysgrifiadau, yn cael ei ddangos yn y bar cynnydd cyffredinol yn lle hysbysiad. Nid yw hysbysiadau'r system yn cael eu heffeithio.
     Visible Search Suggestions: "Yn gosod faint o gofnodion hanes chwilio ac awgrymiadau y mae’r bar chwilio’n eu dangos cyn i’w restr sgrolio. Nid yw’r rhestr byth yn ymestyn heibio gwaelod y ffenestr."
     Tab Width: Mae'n rhoi'r un lled i bob tab yn y bar tabiau llorweddol. Mae Awtomatig yn meintio pob tab yn ôl ei deitl.
