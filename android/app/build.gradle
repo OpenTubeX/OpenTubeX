@@ -166,6 +166,7 @@ android {
         def minChromeVersion = (rootProject.file('../_scripts/rspack/minimizers.js').text =~ /MIN_CHROME_VERSION = (\d+)/)[0][1]
         buildConfigField "int", "MIN_WEBVIEW_VERSION", minChromeVersion
         manifestPlaceholders += [bundlesYtDlp: (!liteBuild).toString()]
+        resValue "bool", "bundles_yt_dlp", (!liteBuild).toString()
         ndk { abiFilters.addAll((project.findProperty('testAbi') ?: 'arm64-v8a,armeabi-v7a,x86_64,x86').split(',')) }
         testInstrumentationRunner(optimizedTestBuild
             ? "org.opentubex.app.OptimizedApkInstrumentation"

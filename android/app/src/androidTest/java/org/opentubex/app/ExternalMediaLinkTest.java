@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import androidx.test.platform.app.InstrumentationRegistry;
 import org.junit.Test;
 
@@ -24,9 +25,11 @@ public class ExternalMediaLinkTest {
         "https://www.dailymotion.com/video/x8abc12",
         "https://dai.ly/x8abc12",
         "https://www.twitch.tv/videos/1234567890",
+        "https://go.twitch.tv/videos/1234567890",
         "https://www.twitch.tv/example/clip/AwkwardSlug",
         "https://clips.twitch.tv/AwkwardSlug",
         "https://soundcloud.com/example/track-name",
+        "https://www.soundcloud.com/example/track-name",
         "https://www.bilibili.com/video/BV1xx411c7mD",
         "https://www.bilibili.com/bangumi/play/ep123456",
         "https://rumble.com/v123456-example.html",
@@ -112,6 +115,38 @@ public class ExternalMediaLinkTest {
         "https://youtu.be/",
         "https://music.youtube.com/watch?v=aaaaaaaaaaa",
     };
+
+    private static final String[] TWITCH_CHANNEL_LINKS = {
+        "https://www.twitch.tv/example",
+        "https://twitch.tv/example/",
+        "https://m.twitch.tv/example",
+        "https://www.twitch.tv/example/videos",
+        "https://www.twitch.tv/directoryfan",
+        "https://www.twitch.tv/u_example",
+    };
+
+    private static final String[] OTHER_TWITCH_LINKS = {
+        "https://www.twitch.tv/",
+        "https://www.twitch.tv/directory",
+        "https://www.twitch.tv/directory/category/example",
+        "https://www.twitch.tv/activate",
+        "https://www.twitch.tv/settings/profile",
+        "https://www.twitch.tv/p/en/legal/terms-of-service/",
+        "https://www.twitch.tv/login",
+        "https://www.twitch.tv/u",
+        "https://clips.twitch.tv/",
+    };
+
+    @Test public void twitchChannelLinksMatchOnlyChannelsFromAndroid15() {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        boolean supported = BuildConfig.BUNDLES_YT_DLP && Build.VERSION.SDK_INT >= 35;
+        for (String url : TWITCH_CHANNEL_LINKS) {
+            assertEquals(url, supported, matches(context, url, "org.opentubex.app.TwitchChannelLinkActivity"));
+        }
+        for (String url : OTHER_TWITCH_LINKS) {
+            assertEquals(url, false, matches(context, url, "org.opentubex.app.TwitchChannelLinkActivity"));
+        }
+    }
 
     @Test public void youtubeLinksMatchOnlyPagesTheAppOpens() {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();

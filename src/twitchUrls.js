@@ -30,10 +30,14 @@ export const TWITCH_LIVE_AUTOPLAY_QUERY = 'liveAutoplay'
 /** Twitch's category slugs, which name their pages */
 export const TWITCH_CATEGORY_PATTERN = /^[a-z0-9][a-z0-9-]{0,99}$/
 
-/** First path segments of Twitch pages that aren't channels */
+/**
+ * First path segments of Twitch pages that aren't channels. Android leaves the
+ * same paths to the browser, see TwitchChannelLinkActivity in AndroidManifest.xml.
+ */
 const RESERVED_PATHS = new Set([
-  'directory', 'downloads', 'drops', 'friends', 'inventory', 'jobs', 'login', 'messages', 'moderator',
-  'p', 'popout', 'search', 'settings', 'signup', 'subscriptions', 'turbo', 'u', 'videos', 'wallet'
+  'activate', 'bits', 'broadcast', 'collections', 'directory', 'downloads', 'drops', 'friends', 'inventory',
+  'jobs', 'login', 'messages', 'moderator', 'p', 'popout', 'prime', 'search', 'settings', 'signup',
+  'subscriptions', 'team', 'turbo', 'u', 'videos', 'wallet'
 ])
 
 /**
