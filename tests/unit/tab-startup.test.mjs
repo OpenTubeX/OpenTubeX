@@ -1179,10 +1179,16 @@ test('turning tabs off keeps the selected tab, opens pages in it, and brings the
   await manager.restoreFromData(saved, { restoreTabLoadState: true })
   presentActive(manager)
 
-  // Also a tab that was opening when tabs turned off stays out of reach
+  // Also tabs that were opening when tabs turned off stay out of reach, and a
+  // renderer request, such as the last tab of another device's session, leaves
+  // the shown page as it is
   const opening = manager.createTabWithPreference({ route: '/history', makeActive: false })
+  sent.length = 0
+  const openingFromRenderer = manager.createTabWithPreference({ route: '/history', newTabOnly: true })
   TabManager.setTabsSetting('enableMobileTabs', false)
   assert.equal(await opening, null)
+  assert.equal(await openingFromRenderer, null)
+  assert.deepEqual(sent.filter(([channel]) => channel === IpcChannels.CHANGE_VIEW), [])
   assert.deepEqual([...manager.tabs.keys()], ['tab-1'])
   // The session keeps them for a restart
   assert.deepEqual(manager.getSessionData().tabs.map(tab => tab.id), ['tab-0', 'tab-1', 'tab-2'])
