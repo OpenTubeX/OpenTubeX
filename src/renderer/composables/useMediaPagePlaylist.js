@@ -111,8 +111,9 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
       ? index + 1
       : following ? items.findIndex(item => item.playlistItemId === following.playlistItemId) : -1
     if (start === -1) return []
-    return session.value?.loop === true && index !== -1
-      ? [...items.slice(start), ...items.slice(0, index)]
+    // A looping playlist continues from its start, up to the playing entry
+    return session.value?.loop === true
+      ? [...items.slice(start), ...items.slice(0, index !== -1 ? index : start)]
       : items.slice(start)
   })
 

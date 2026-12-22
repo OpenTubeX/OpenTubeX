@@ -1269,6 +1269,8 @@ export default defineComponent({
         this.ytDlpPlaybackCacheKey,
         this.alwaysUseYtDlpPlaybackCookies,
         this.$store.getters.getBuiltInStreams,
+        // Nearby Shorts preload once the network is no longer metered
+        arePreloadsPausedByNetwork(),
       ])
     },
     /**
@@ -2466,21 +2468,23 @@ export default defineComponent({
       }
     },
     preloadUpcomingYtDlpPlaybackSources(videoIds) {
-      // Also the nearby Shorts
       if (videoIds.length === 0 || arePreloadsPausedByNetwork()) return
 
       preloadYtDlpPlaybackSources(videoIds, {
         concurrency: this.$store.getters.getYtDlpPreloadConcurrency,
-        loadSource: videoId => getYtDlpPlaybackSource(
-          videoId,
-          this.ytDlpPlaybackCacheKey,
-          this.alwaysUseYtDlpPlaybackCookies,
-          false,
-          true,
-          false,
-          false,
-          !this.isIncognitoTab
-        )
+        // Videos still waiting when the network becomes metered preload again once it isn't
+        loadSource: videoId => arePreloadsPausedByNetwork()
+          ? null
+          : getYtDlpPlaybackSource(
+              videoId,
+              this.ytDlpPlaybackCacheKey,
+              this.alwaysUseYtDlpPlaybackCookies,
+              false,
+              true,
+              false,
+              false,
+              !this.isIncognitoTab
+            )
       }).catch(error => {
         console.warn('Could not preload upcoming yt-dlp playback sources', error)
       })
@@ -2562,7 +2566,7 @@ export default defineComponent({
         this.customShortsPlayerActive ? videoIds.map(id => this.getShortsExtractionKey(id)) : [],
         this.customShortsPlayerActive ? videoIds : []
       )
-      if (!this.customShortsPlayerActive || nearby.length === 0) return
+      if (!this.customShortsPlayerActive || nearby.length === 0 || arePreloadsPausedByNetwork()) return
 
       await initializeNetworkRecovery().ready
       if (generation !== this.shortsPreloadGeneration || getConnectionState() === 'offline') return
@@ -2571,7 +2575,7 @@ export default defineComponent({
       // keep the next Short close without flooding the local or Invidious API.
       let nextIndex = 0
       const worker = async () => {
-        while (nextIndex < nearby.length && generation === this.shortsPreloadGeneration) {
+        while (nextIndex < nearby.length && generation === this.shortsPreloadGeneration && !arePreloadsPausedByNetwork()) {
           const videoId = nearby[nextIndex++]
           try {
             await this.getShortsVideoInformation(videoId)
@@ -2590,7 +2594,7 @@ export default defineComponent({
         // plays, so they don't delay its start.
         const upcoming = next[0]
         this.getAfterPlaybackStarts()().then(() => {
-          if (generation === this.shortsPreloadGeneration) {
+          if (generation === this.shortsPreloadGeneration && !arePreloadsPausedByNetwork()) {
             prefetchLocalVideoStreams(upcoming, { warmConnection: false, startTime: this.getFeedShortStartTime(upcoming) })
           }
         })

@@ -2679,8 +2679,9 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
       cacheKey: buildYtDlpPlaybackCacheKey(store.getters),
       persist: !isIncognitoTab.value,
       refresh: refreshCache,
-      // Like preloaded episodes, so opening one again soon doesn't wait for yt-dlp
-      mediaFile: isRssFeedMediaUrl(url)
+      // Like preloaded episodes, so opening one again soon doesn't wait for yt-dlp. Read
+      // once the metadata is cached, when a tab restored at startup has read the feeds.
+      get mediaFile() { return isRssFeedMediaUrl(url) }
     })
     await Promise.all([historyRead, rssRead])
     if (generation !== loadGeneration) {

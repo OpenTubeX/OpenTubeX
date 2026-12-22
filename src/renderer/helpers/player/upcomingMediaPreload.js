@@ -49,12 +49,15 @@ export function preloadRssEpisodes(urls, { persist }) {
   const pendingUrls = urls.filter(url => findExternalMediaDownload(downloads, url) === null)
   if (pendingUrls.length === 0) return
 
-  // Like opening the episode, so it finds the metadata
-  const useAuthentication = usesYtDlpCookiesFor(getters.getYtDlpCookieUses, 'playback')
-  const cacheKey = buildYtDlpPlaybackCacheKey(getters)
   preloadYtDlpPlaybackSources(pendingUrls, {
     concurrency: getters.getYtDlpPreloadConcurrency,
-    loadSource: url => preloadExternalYtDlpPlaybackInfo(url, useAuthentication, { cacheKey, persist, mediaFile: true }),
+    loadSource: url => {
+      // The queued episodes wait while the network is metered, and preload again once it isn't
+      if (arePreloadsPausedByNetwork()) return null
+      // Like opening the episode, so it finds the metadata, with the settings of when its turn comes
+      const useAuthentication = usesYtDlpCookiesFor(getters.getYtDlpCookieUses, 'playback')
+      return preloadExternalYtDlpPlaybackInfo(url, useAuthentication, { cacheKey: buildYtDlpPlaybackCacheKey(getters), persist, mediaFile: true })
+    },
   }).catch(error => {
     console.warn('Could not preload upcoming RSS episodes', error)
   })
