@@ -628,6 +628,9 @@ Settings:
       Disk: disco
     Label: Rendemento
   General Settings:
+    Vim Navigation:
+      Label: 'Navegación ao estilo Vim'
+      Description: 'De xeito predeterminado, J e K desprazan a páxina e F mostra etiquetas que abren unha ligazón ao escribilas, como con Vimium. Un reprodutor enfocado conserva os seus propios atallos.'
     Open Profile List First:
       Label: Abrir primeiro a lista de perfís
       Description: Preme co botón dereito na icona do perfil ou mantena premida para abrir os axustes rápidos.
@@ -3260,6 +3263,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplicación: Lapelas"
       Search and Page: "Aplicación: Busca e páxina"
       Window and View: "Aplicación: Xanela e vista"
+      Vim Navigation: 'Aplicación: Navegación ao estilo Vim'
   New Tab: Crear unha lapela nova
   Close Tab: Pechar a lapela actual
   Reload Tab: Recargar a lapela actual
@@ -3286,6 +3290,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Crear unha lapela de incógnito nova
   Shortcuts Label: Atallos
   Refresh Subscriptions: Actualizar o feed de subscricións
+  Sequence Hint: 'Estes atallos tamén poden ser dúas teclas premidas unha despois da outra, como G G. Un reprodutor enfocado conserva os seus propios atallos.'
+  Scroll Down: 'Desprazar cara abaixo'
+  Scroll Up: 'Desprazar cara arriba'
+  Scroll Half Page Down: 'Desprazar media páxina cara abaixo'
+  Scroll Half Page Up: 'Desprazar media páxina cara arriba'
+  Scroll to Top: 'Desprazar ata arriba'
+  Scroll to Bottom: 'Desprazar ata abaixo'
+  Open Link: 'Amosar etiquetas para abrir unha ligazón ou premer un botón'
+  Open Link in New Tab: 'Amosar etiquetas para abrir unha ligazón nunha lapela nova'
 CommandPalette:
   Title: Paleta de ordes
   Open: Abrir a paleta de ordes

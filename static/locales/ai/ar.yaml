@@ -628,6 +628,9 @@ Settings:
       Disk: القرص
     Label: الأداء
   General Settings:
+    Vim Navigation:
+      Label: 'التنقل بأسلوب Vim'
+      Description: 'افتراضيًا، يمرّر J وK الصفحة، ويعرض F تلميحات تفتح رابطًا عند كتابتها، كما في Vimium. يحتفظ المشغّل الذي عليه التركيز باختصاراته الخاصة.'
     Open Profile List First:
       Label: فتح قائمة الملفات الشخصية أولًا
       Description: انقر بزر الفأرة الأيمن على أيقونة الملف الشخصي أو اضغط عليها مطولًا لفتح الإعدادات السريعة.
@@ -3259,6 +3262,7 @@ KeyboardShortcutPrompt:
       Tabs: 'التطبيق: علامات التبويب'
       Search and Page: 'التطبيق: البحث والصفحة'
       Window and View: 'التطبيق: النافذة والعرض'
+      Vim Navigation: 'التطبيق: التنقل بأسلوب Vim'
   New Tab: أنشئ علامة تبويب جديدة
   Close Tab: أغلق علامة التبويب الحالية
   Reload Tab: أعد تحميل علامة التبويب الحالية
@@ -3285,6 +3289,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: أنشئ علامة تبويب جديدة للتصفح المتخفي
   Shortcuts Label: الاختصارات
   Refresh Subscriptions: تحديث موجز الاشتراكات
+  Sequence Hint: 'يمكن أن تكون هذه الاختصارات أيضًا مفتاحين يُضغط أحدهما بعد الآخر، مثل G G. يحتفظ المشغّل الذي عليه التركيز باختصاراته الخاصة.'
+  Scroll Down: 'مرّر لأسفل'
+  Scroll Up: 'مرّر لأعلى'
+  Scroll Half Page Down: 'مرّر لأسفل بمقدار نصف صفحة'
+  Scroll Half Page Up: 'مرّر لأعلى بمقدار نصف صفحة'
+  Scroll to Top: 'انتقل إلى الأعلى'
+  Scroll to Bottom: 'انتقل إلى الأسفل'
+  Open Link: 'اعرض التلميحات لفتح رابط أو الضغط على زر'
+  Open Link in New Tab: 'اعرض التلميحات لفتح رابط في علامة تبويب جديدة'
 CommandPalette:
   Title: لوحة الأوامر
   Open: افتح لوحة الأوامر

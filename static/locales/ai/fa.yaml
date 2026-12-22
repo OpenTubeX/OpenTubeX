@@ -648,6 +648,9 @@ Settings:
       Disk: دیسک
     Label: کارایی
   General Settings:
+    Vim Navigation:
+      Label: 'ناوبری به سبک Vim'
+      Description: 'به‌طور پیش‌فرض، J و K پیمایش می‌کنند و F راهنماهایی نشان می‌دهد که با تایپ کردنشان یک لینک باز می‌شود، مانند Vimium. پخش‌کننده‌ای که در فوکوس است میان‌برهای خودش را حفظ می‌کند.'
     Open Profile List First:
       Label: ابتدا فهرست نمایه‌ها باز شود
       Description: برای باز کردن تنظیمات سریع، روی نماد نمایه راست‌کلیک کنید یا آن را فشار دهید و نگه دارید.
@@ -3303,6 +3306,7 @@ KeyboardShortcutPrompt:
       Tabs: "برنامه: زبانه‌ها"
       Search and Page: "برنامه: جست‌وجو و صفحه"
       Window and View: "برنامه: پنجره و نما"
+      Vim Navigation: 'برنامه: ناوبری به سبک Vim'
   New Tab: ایجاد زبانه جدید
   Close Tab: بستن زبانه فعلی
   Reload Tab: بارگیری دوباره زبانه فعلی
@@ -3329,6 +3333,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: ایجاد زبانه ناشناس جدید
   Shortcuts Label: میان‌برها
   Refresh Subscriptions: تازه‌سازی فید اشتراک‌ها
+  Sequence Hint: 'این میان‌برها می‌توانند دو کلید هم باشند که پشت سر هم فشرده می‌شوند، مانند G G. پخش‌کننده‌ای که در فوکوس است میان‌برهای خودش را حفظ می‌کند.'
+  Scroll Down: 'پیمایش به پایین'
+  Scroll Up: 'پیمایش به بالا'
+  Scroll Half Page Down: 'پیمایش نیم صفحه به پایین'
+  Scroll Half Page Up: 'پیمایش نیم صفحه به بالا'
+  Scroll to Top: 'پیمایش تا بالای صفحه'
+  Scroll to Bottom: 'پیمایش تا پایین صفحه'
+  Open Link: 'نمایش راهنماها برای باز کردن لینک یا فشردن دکمه'
+  Open Link in New Tab: 'نمایش راهنماها برای باز کردن لینک در زبانه جدید'
 CommandPalette:
   Title: پالت فرمان
   Open: بازکردن پالت فرمان

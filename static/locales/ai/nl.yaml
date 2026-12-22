@@ -628,6 +628,9 @@ Settings:
       Disk: schijf
     Label: Prestaties
   General Settings:
+    Vim Navigation:
+      Label: 'Navigatie in Vim-stijl'
+      Description: 'Standaard scrollen J en K, en toont F hints die een koppeling openen wanneer je ze typt, zoals bij Vimium. Een speler met focus behoudt zijn eigen sneltoetsen.'
     Open Profile List First:
       Label: Eerst de profiellijst openen
       Description: Klik met de rechtermuisknop op het profielpictogram of houd het ingedrukt om de snelle instellingen te openen.
@@ -3268,6 +3271,7 @@ KeyboardShortcutPrompt:
       Tabs: "App: Tabbladen"
       Search and Page: "App: Zoeken en pagina"
       Window and View: "App: Venster en weergave"
+      Vim Navigation: 'App: Navigatie in Vim-stijl'
   New Tab: Nieuw tabblad maken
   Close Tab: Huidig tabblad sluiten
   Reload Tab: Huidig tabblad opnieuw laden
@@ -3294,6 +3298,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Nieuw incognitotabblad maken
   Shortcuts Label: Sneltoetsen
   Refresh Subscriptions: Abonnementenfeed vernieuwen
+  Sequence Hint: 'Deze sneltoetsen kunnen ook twee toetsen zijn die na elkaar worden ingedrukt, zoals G G. Een speler met focus behoudt zijn eigen sneltoetsen.'
+  Scroll Down: 'Omlaag scrollen'
+  Scroll Up: 'Omhoog scrollen'
+  Scroll Half Page Down: 'Een halve pagina omlaag scrollen'
+  Scroll Half Page Up: 'Een halve pagina omhoog scrollen'
+  Scroll to Top: 'Naar boven scrollen'
+  Scroll to Bottom: 'Naar beneden scrollen'
+  Open Link: 'Hints tonen om een koppeling te openen of op een knop te drukken'
+  Open Link in New Tab: 'Hints tonen om een koppeling in een nieuw tabblad te openen'
 CommandPalette:
   Title: Opdrachtpalet
   Open: Opdrachtpalet openen

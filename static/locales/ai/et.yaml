@@ -539,6 +539,9 @@ Settings:
       Disk: ketta
     Label: Jõudlus
   General Settings:
+    Vim Navigation:
+      Label: 'Vim-stiilis navigeerimine'
+      Description: 'Vaikimisi kerivad J ja K ning F kuvab vihjeid, mis avavad tippimisel lingi, nagu Vimiumis. Fookuses olev mängija säilitab oma otseteed.'
     Open Profile List First:
       Label: Ava esmalt profiilide loend
       Description: Kiirseadete avamiseks paremklõpsa profiiliikoonil või hoia seda all.
@@ -3113,6 +3116,7 @@ KeyboardShortcutPrompt:
       Tabs: "Rakendus: Vahelehed"
       Search and Page: "Rakendus: Otsing ja leht"
       Window and View: "Rakendus: Aken ja vaade"
+      Vim Navigation: 'Rakendus: Vim-stiilis navigeerimine'
   New Tab: Loo uus vaheleht
   Close Tab: Sulge aktiivne vaheleht
   Reload Tab: Laadi aktiivne vaheleht uuesti
@@ -3139,6 +3143,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Loo uus inkognito vahekaart
   Shortcuts Label: Otseteed
   Refresh Subscriptions: Värskenda tellimuste voogu
+  Sequence Hint: 'Need otseteed võivad olla ka kaks järjest vajutatavat klahvi, näiteks G G. Fookuses olev mängija säilitab oma otseteed.'
+  Scroll Down: 'Keri alla'
+  Scroll Up: 'Keri üles'
+  Scroll Half Page Down: 'Keri pool lehte alla'
+  Scroll Half Page Up: 'Keri pool lehte üles'
+  Scroll to Top: 'Keri algusesse'
+  Scroll to Bottom: 'Keri lõppu'
+  Open Link: 'Kuva vihjed lingi avamiseks või nupu vajutamiseks'
+  Open Link in New Tab: 'Kuva vihjed lingi avamiseks uuel vahelehel'
 CommandPalette:
   Title: Käsupalett
   Open: Ava käsupalett

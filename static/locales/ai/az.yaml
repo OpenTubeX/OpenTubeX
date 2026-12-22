@@ -645,6 +645,9 @@ Settings:
       Disk: disk
     Label: Performans
   General Settings:
+    Vim Navigation:
+      Label: 'Vim üslubunda naviqasiya'
+      Description: 'Defolt olaraq J və K sürüşdürür, F isə yazdığınız zaman linki açan ipuclarını göstərir, Vimium-da olduğu kimi. Fokuslanmış oynadıcı öz qısayollarını saxlayır.'
     Open Profile List First:
       Label: Əvvəlcə profil siyahısını aç
       Description: Sürətli ayarları açmaq üçün profil nişanına sağ klikləyin və ya onu basıb saxlayın.
@@ -3227,6 +3230,7 @@ KeyboardShortcutPrompt:
       Tabs: "Tətbiq: Vərəqlər"
       Search and Page: "Tətbiq: Axtarış və səhifə"
       Window and View: "Tətbiq: Pəncərə və görünüş"
+      Vim Navigation: 'Tətbiq: Vim üslubunda naviqasiya'
   New Tab: Yeni vərəq yarat
   Close Tab: Cari vərəqni bağla
   Reload Tab: Cari vərəqni yenidən yüklə
@@ -3253,6 +3257,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Yeni gizli vərəq yarat
   Shortcuts Label: Qısayollar
   Refresh Subscriptions: Abunəlik lentini yeniləyin
+  Sequence Hint: 'Bu qısayollar ardıcıl basılan iki düymə də ola bilər, məsələn, G G. Fokuslanmış oynadıcı öz qısayollarını saxlayır.'
+  Scroll Down: 'Aşağı sürüşdür'
+  Scroll Up: 'Yuxarı sürüşdür'
+  Scroll Half Page Down: 'Yarım səhifə aşağı sürüşdür'
+  Scroll Half Page Up: 'Yarım səhifə yuxarı sürüşdür'
+  Scroll to Top: 'Ən yuxarı sürüşdür'
+  Scroll to Bottom: 'Ən aşağı sürüşdür'
+  Open Link: 'Link açmaq və ya düyməyə basmaq üçün ipuclarını göstər'
+  Open Link in New Tab: 'Linki yeni vərəqdə açmaq üçün ipuclarını göstər'
 CommandPalette:
   Title: Əmr palitrası
   Open: Əmr palitrasını aç

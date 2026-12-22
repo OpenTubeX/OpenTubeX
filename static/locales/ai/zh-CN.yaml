@@ -623,6 +623,9 @@ Settings:
       Disk: 磁盘
     Label: 性能
   General Settings:
+    Vim Navigation:
+      Label: 'Vim 风格导航'
+      Description: '默认情况下，J 和 K 用于滚动，F 会显示提示，输入提示即可打开链接，就像 Vimium 一样。获得焦点的播放器会保留自己的快捷键。'
     Open Profile List First:
       Label: 优先打开个人资料列表
       Description: 右键点击或长按个人资料图标即可打开快捷设置。
@@ -3195,6 +3198,7 @@ KeyboardShortcutPrompt:
       Tabs: "应用： 标签页"
       Search and Page: "应用： 搜索与页面"
       Window and View: "应用： 窗口与视图"
+      Vim Navigation: '应用：Vim 风格导航'
   New Tab: 新建标签页
   Close Tab: 关闭当前标签页
   Reload Tab: 重新加载当前标签页
@@ -3221,6 +3225,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: 新建无痕标签页
   Shortcuts Label: 快捷键
   Refresh Subscriptions: 刷新订阅源
+  Sequence Hint: '这些快捷键也可以是先后按下的两个键，例如 G G。获得焦点的播放器会保留自己的快捷键。'
+  Scroll Down: '向下滚动'
+  Scroll Up: '向上滚动'
+  Scroll Half Page Down: '向下滚动半页'
+  Scroll Half Page Up: '向上滚动半页'
+  Scroll to Top: '滚动到顶部'
+  Scroll to Bottom: '滚动到底部'
+  Open Link: '显示提示以打开链接或按下按钮'
+  Open Link in New Tab: '显示提示以在新标签页中打开链接'
 CommandPalette:
   Title: 命令面板
   Open: 打开命令面板

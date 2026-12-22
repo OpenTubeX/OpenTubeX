@@ -623,6 +623,9 @@ Settings:
       Disk: disco
     Label: Prestazioni
   General Settings:
+    Vim Navigation:
+      Label: 'Navigazione in stile Vim'
+      Description: 'Per impostazione predefinita, J e K scorrono la pagina e F mostra etichette che aprono un link quando le digiti, come con Vimium. Un lettore con il focus mantiene le proprie scorciatoie.'
     Open Profile List First:
       Label: Apri prima l’elenco dei profili
       Description: Fai clic con il pulsante destro sull’icona del profilo o tienila premuta per aprire le impostazioni rapide.
@@ -3195,6 +3198,7 @@ KeyboardShortcutPrompt:
       Tabs: "App: Schede"
       Search and Page: "App: Ricerca e pagina"
       Window and View: "App: Finestra e visualizzazione"
+      Vim Navigation: 'App: Navigazione in stile Vim'
   New Tab: Crea una nuova scheda
   Close Tab: Chiudi la scheda corrente
   Reload Tab: Ricarica la scheda corrente
@@ -3221,6 +3225,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Crea una nuova scheda in incognito
   Shortcuts Label: Scorciatoie
   Refresh Subscriptions: Aggiorna il feed delle iscrizioni
+  Sequence Hint: 'Queste scorciatoie possono anche essere due tasti premuti uno dopo l''altro, come G G. Un lettore con il focus mantiene le proprie scorciatoie.'
+  Scroll Down: 'Scorri verso il basso'
+  Scroll Up: 'Scorri verso l''alto'
+  Scroll Half Page Down: 'Scorri di mezza pagina verso il basso'
+  Scroll Half Page Up: 'Scorri di mezza pagina verso l''alto'
+  Scroll to Top: 'Scorri fino in cima'
+  Scroll to Bottom: 'Scorri fino in fondo'
+  Open Link: 'Mostra le etichette per aprire un link o premere un pulsante'
+  Open Link in New Tab: 'Mostra le etichette per aprire un link in una nuova scheda'
 CommandPalette:
   Title: Tavolozza dei comandi
   Open: Apri tavolozza dei comandi

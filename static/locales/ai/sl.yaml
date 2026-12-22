@@ -740,6 +740,9 @@ Settings:
   Return to Settings Menu: Nazaj v meni z nastavitvami
   Restart Required: 'Potreben je ponovni zagon'
   General Settings:
+    Vim Navigation:
+      Label: 'Navigacija v slogu Vim'
+      Description: 'Privzeto J in K pomikata stran, F pa prikaže namige, ki odprejo povezavo, ko jih vtipkate, kot v razširitvi Vimium. Predvajalnik v fokusu ohrani svoje bližnjice.'
     Open Profile List First:
       Label: Najprej odpri seznam profilov
       Description: Za odpiranje hitrih nastavitev z desno tipko miške kliknite ikono profila ali jo pridržite.
@@ -3764,6 +3767,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplikacija: Zavihki"
       Search and Page: "Aplikacija: Iskanje in stran"
       Window and View: "Aplikacija: Okno in pogled"
+      Vim Navigation: 'Aplikacija: Navigacija v slogu Vim'
   Show Keyboard Shortcuts: Prikaži bližnjice na tipkovnici
   History Backward: Pojdi eno stran nazaj
   History Forward: Pojdi eno stran naprej
@@ -3827,6 +3831,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Ustvari nov zavihek brez beleženja zgodovine
   Shortcuts Label: Bližnjice
   Refresh Subscriptions: Osveži vir naročnin
+  Sequence Hint: 'Te bližnjice so lahko tudi dve tipki, pritisnjeni ena za drugo, na primer G G. Predvajalnik v fokusu ohrani svoje bližnjice.'
+  Scroll Down: 'Pomakni se navzdol'
+  Scroll Up: 'Pomakni se navzgor'
+  Scroll Half Page Down: 'Pomakni se za pol strani navzdol'
+  Scroll Half Page Up: 'Pomakni se za pol strani navzgor'
+  Scroll to Top: 'Pomakni se na vrh'
+  Scroll to Bottom: 'Pomakni se na dno'
+  Open Link: 'Prikaži namige za odpiranje povezave ali pritisk gumba'
+  Open Link in New Tab: 'Prikaži namige za odpiranje povezave v novem zavihku'
 CommandPalette:
   Title: Paleta ukazov
   Open: Odpri paleto ukazov

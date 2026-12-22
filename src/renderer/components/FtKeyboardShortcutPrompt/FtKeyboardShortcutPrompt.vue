@@ -59,6 +59,12 @@
             <h3 class="center">
               {{ shortcutSection.title }}
             </h3>
+            <p
+              v-if="shortcutSection.hint"
+              class="sectionHint"
+            >
+              {{ shortcutSection.hint }}
+            </p>
             <div class="labelsAndShortcuts">
               <div
                 v-for="shortcut in shortcutSection.shortcutDictionary"
@@ -85,6 +91,8 @@
                           recording: recordingShortcutPath === binding.path
                         }"
                         :data-shortcut-path="binding.path"
+                        :data-captures-keys="recordingShortcutPath === binding.path || undefined"
+                        :data-settings-escape-scope="recordingShortcutPath === binding.path || undefined"
                         :aria-label="$t('KeyboardShortcutPrompt.Change Shortcut', { action: shortcut.label })"
                         @click.stop="beginShortcutRecording(binding)"
                         @keydown="handleShortcutKeydown($event, binding)"
@@ -143,7 +151,9 @@ import {
 import { getKeyboardShortcutLabelMappings } from '../../helpers/keyboardShortcutLabels'
 import { getLocalizedShortcut } from '../../helpers/utils'
 import {
+  joinKeyboardShortcutSteps,
   keyboardShortcutFromEvent,
+  keyboardShortcutsEqual,
   keyboardShortcutsOverlap,
 } from '../../helpers/keyboardShortcuts'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
@@ -161,6 +171,14 @@ const isMac = process.platform === 'darwin'
 // Only one boundary action is available at a time, so they can share a binding.
 const sponsorBlockBoundaryShortcuts = new Set(['START_SPONSORBLOCK_SEGMENT', 'END_SPONSORBLOCK_SEGMENT'])
 const recordingShortcutPath = ref('')
+// The steps pressed so far of a Vim-style key sequence that is being recorded
+const recordedSequence = ref([])
+let recordedSequenceTimeout = 0
+// Vim-style shortcuts are sequences of up to two keys, such as `g g`
+const MAX_SEQUENCE_STEPS = 2
+// Like the Vim-style navigation's timeout for the next key of a sequence
+const SEQUENCE_TIMEOUT = 1000
+const VIM_PATH_PREFIX = 'APP.VIM.'
 const pendingShortcutConflict = ref(null)
 const searchQuery = ref('')
 const shortcutScroller = useTemplateRef('shortcutScroller')
@@ -172,6 +190,7 @@ onDeactivated(() => {
   if (store.getters.getSettingsWindowMinimized) return
   recordingShortcutPath.value = ''
   pendingShortcutConflict.value = null
+  clearRecordedSequence()
 })
 
 const configuredKeyboardShortcuts = computed(() => getConfiguredKeyboardShortcuts(
@@ -315,6 +334,25 @@ const windowAndViewAppShortcuts = computed(() => getLocalizedShortcutNamesAndVal
       ]
 ))
 
+// Only while the setting is on, and only the actions this app has
+const vimShortcutCodes = computed(() => {
+  if (!store.getters.getVimNavigation || store.getters.getTelevision) return []
+  const tabs = process.env.IS_ELECTRON || (process.env.IS_CAPACITOR && store.getters.getTabsEnabled)
+  return Object.keys(DefaultKeyboardShortcuts.APP.VIM).filter(code =>
+    (code !== 'OPEN_LINK_IN_NEW_TAB' || process.env.IS_ELECTRON) &&
+    (tabs || !['NEW_TAB', 'CLOSE_TAB', 'RESTORE_CLOSED_TAB', 'PREV_TAB', 'NEXT_TAB'].includes(code))
+  )
+})
+
+// In the order of the defaults, scrolling first, rather than with the app's shortcuts of the same names
+const vimShortcuts = computed(() => getLocalizedShortcutNamesAndValues(
+  configuredKeyboardShortcuts.value.APP.VIM,
+  ['APP', 'VIM'],
+  vimShortcutCodes.value
+).sort((first, second) =>
+  vimShortcutCodes.value.indexOf(first.bindings[0].code) - vimShortcutCodes.value.indexOf(second.bindings[0].code)
+))
+
 const shortcutColumns = computed(() => [
   [
     {
@@ -353,6 +391,12 @@ const shortcutColumns = computed(() => [
       title: t('KeyboardShortcutPrompt.Sections.App.Window and View'),
       shortcutDictionary: windowAndViewAppShortcuts.value,
       order: 6
+    },
+    {
+      title: t('KeyboardShortcutPrompt.Sections.App.Vim Navigation'),
+      hint: t('KeyboardShortcutPrompt.Sequence Hint'),
+      shortcutDictionary: vimShortcuts.value,
+      order: 8
     }
   ]
 ])
@@ -424,7 +468,9 @@ function getLocalizedShortcutNamesAndValues(dictionary, dictionaryPath, included
 
 function getShortcutButtonLabel(binding) {
   if (recordingShortcutPath.value === binding.path) {
-    return t('KeyboardShortcutPrompt.Press Shortcut')
+    return recordedSequence.value.length > 0
+      ? `${getLocalizedShortcut(joinKeyboardShortcutSteps(recordedSequence.value))} …`
+      : t('KeyboardShortcutPrompt.Press Shortcut')
   }
 
   return binding.shortcut
@@ -433,13 +479,48 @@ function getShortcutButtonLabel(binding) {
 }
 
 function beginShortcutRecording(binding) {
+  clearRecordedSequence()
   recordingShortcutPath.value = binding.path
 }
 
 function stopShortcutRecording(binding) {
-  if (recordingShortcutPath.value === binding.path) {
-    recordingShortcutPath.value = ''
+  if (recordingShortcutPath.value !== binding.path) return
+  // Leaving after the first key of a sequence keeps that key alone.
+  if (recordedSequence.value.length > 0) {
+    saveRecordedSequence(binding)
+    return
   }
+  recordingShortcutPath.value = ''
+}
+
+function clearRecordedSequence() {
+  recordedSequence.value = []
+  clearTimeout(recordedSequenceTimeout)
+}
+
+function saveRecordedSequence(binding) {
+  const shortcut = joinKeyboardShortcutSteps(recordedSequence.value)
+  clearRecordedSequence()
+  saveKeyboardShortcut(binding, shortcut)
+}
+
+/**
+ * Vim-style shortcuts may take another key, which follows within a second.
+ * @returns {boolean} whether the recording goes on
+ */
+function recordSequenceStep(binding, shortcut, button) {
+  recordedSequence.value = [...recordedSequence.value, shortcut]
+  clearTimeout(recordedSequenceTimeout)
+  if (recordedSequence.value.length >= MAX_SEQUENCE_STEPS) {
+    saveRecordedSequence(binding)
+    return false
+  }
+  recordedSequenceTimeout = window.setTimeout(() => {
+    if (recordingShortcutPath.value !== binding.path) return
+    saveRecordedSequence(binding)
+    button.blur()
+  }, SEQUENCE_TIMEOUT)
+  return true
 }
 
 function handleShortcutKeydown(event, binding) {
@@ -451,22 +532,34 @@ function handleShortcutKeydown(event, binding) {
   event.stopPropagation()
 
   if (event.key === 'Escape') {
+    clearRecordedSequence()
     recordingShortcutPath.value = ''
     event.currentTarget.blur()
     return
   }
 
   if (event.key === 'Backspace' || event.key === 'Delete') {
+    clearRecordedSequence()
     saveKeyboardShortcut(binding, '')
     event.currentTarget.blur()
     return
   }
 
-  const shortcut = keyboardShortcutFromEvent(event)
-  if (shortcut !== null) {
-    saveKeyboardShortcut(binding, shortcut)
+  // Enter ends a sequence after its first key.
+  if (event.key === 'Enter' && recordedSequence.value.length > 0) {
+    saveRecordedSequence(binding)
     event.currentTarget.blur()
+    return
   }
+
+  const shortcut = keyboardShortcutFromEvent(event)
+  if (shortcut === null || event.repeat) return
+  if (binding.path.startsWith(VIM_PATH_PREFIX)) {
+    if (recordSequenceStep(binding, shortcut, event.currentTarget)) return
+  } else {
+    saveKeyboardShortcut(binding, shortcut)
+  }
+  event.currentTarget.blur()
 }
 
 function saveKeyboardShortcut(binding, shortcut) {
@@ -474,7 +567,7 @@ function saveKeyboardShortcut(binding, shortcut) {
     DefaultKeyboardShortcuts,
     [...binding.dictionaryPath, binding.code]
   )
-  const normalizedShortcut = keyboardShortcutsOverlap(shortcut, defaultShortcut)
+  const normalizedShortcut = keyboardShortcutsEqual(shortcut, defaultShortcut)
     ? defaultShortcut
     : shortcut
 
@@ -498,11 +591,20 @@ function resolveShortcutConflict(reassign) {
   pendingShortcutConflict.value = null
 
   if (reassign && pendingConflict) {
-    applyKeyboardShortcut(
+    // Settings Sync can change the bindings while the prompt is open, so only
+    // the bindings that still conflict lose the key, and changed ones ask again.
+    const conflicts = findShortcutConflicts(
       pendingConflict.binding,
       pendingConflict.shortcut,
-      pendingConflict.conflicts
+      pendingConflict.ignoreDefaultBindings
     )
+    const conflictKey = conflict => `${conflict.path} ${conflict.shortcut}`
+    const askedBindings = new Set(pendingConflict.conflicts.map(conflictKey))
+    if (conflicts.some(conflict => !askedBindings.has(conflictKey(conflict)))) {
+      pendingShortcutConflict.value = { ...pendingConflict, conflicts }
+      return
+    }
+    applyKeyboardShortcut(pendingConflict.binding, pendingConflict.shortcut, conflicts)
   }
 
   if (pendingConflict) {
@@ -541,6 +643,7 @@ function findShortcutConflicts(binding, shortcut, ignoreDefaultBindings = false)
   return getAllKeyboardShortcutBindings(configuredKeyboardShortcuts.value)
     .filter(candidate =>
       candidate.path !== binding.path &&
+      shortcutsCanConflict(binding.path, candidate.path) &&
       !(sponsorBlockBoundaryShortcuts.has(binding.code) && sponsorBlockBoundaryShortcuts.has(candidate.code)) &&
       keyboardShortcutsOverlap(candidate.shortcut, shortcut) &&
       (!ignoreDefaultBindings || !keyboardShortcutsOverlap(
@@ -554,10 +657,25 @@ function findShortcutConflicts(binding, shortcut, ignoreDefaultBindings = false)
     }))
 }
 
+/**
+ * The Vim-style keys yield to a focused player, so they can share keys with
+ * the player's shortcuts. Vim-style keys that are off take no keys at all.
+ * @param {string} firstPath
+ * @param {string} secondPath
+ */
+function shortcutsCanConflict(firstPath, secondPath) {
+  const firstIsVim = firstPath.startsWith(VIM_PATH_PREFIX)
+  const secondIsVim = secondPath.startsWith(VIM_PATH_PREFIX)
+  if (firstIsVim === secondIsVim) return true
+  const otherPath = firstIsVim ? secondPath : firstPath
+  return !otherPath.startsWith('VIDEO_PLAYER.')
+}
+
 function getAllKeyboardShortcutBindings(dictionary, dictionaryPath = []) {
   return Object.entries(dictionary).flatMap(([code, value]) => {
     if (process.env.IS_CAPACITOR && code === 'FULLWINDOW') return []
     const path = [...dictionaryPath, code]
+    if (path.length === 3 && path[1] === 'VIM' && !vimShortcutCodes.value.includes(code)) return []
     if (typeof value === 'string') {
       return [{
         code,
@@ -579,6 +697,7 @@ function getShortcutActionLabel(code) {
 }
 
 function resetKeyboardShortcuts() {
+  clearRecordedSequence()
   recordingShortcutPath.value = ''
   pendingShortcutConflict.value = null
   store.dispatch('updateKeyboardShortcuts', '{}')
@@ -593,7 +712,7 @@ function resetKeyboardShortcut(binding) {
 
   recordingShortcutPath.value = ''
   if (conflicts.length > 0) {
-    pendingShortcutConflict.value = { binding, shortcut: defaultShortcut, conflicts }
+    pendingShortcutConflict.value = { binding, shortcut: defaultShortcut, conflicts, ignoreDefaultBindings: true }
     return
   }
 

@@ -1316,6 +1316,11 @@ function getMacIconForShortcut(shortcut) {
  * @returns {string} the localized and recombined shortcut
  */
 export function getLocalizedShortcut(shortcut) {
+  // The steps of a key sequence, such as `g g`
+  if (shortcut.includes(' ')) {
+    return shortcut.split(' ').map(getLocalizedShortcut).join(' ')
+  }
+
   const shortcuts = shortcut.split('+')
 
   if (process.platform === 'darwin') {

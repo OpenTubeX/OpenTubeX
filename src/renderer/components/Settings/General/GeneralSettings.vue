@@ -68,6 +68,14 @@
         :description="profileMenuDescription(store, t, { compact: true })"
         :icon="['fas', 'circle-user']"
       />
+      <!-- TV remotes have no letter keys -->
+      <FtSettingSwitchRow
+        v-if="!store.getters.getTelevision"
+        setting="vimNavigation"
+        :title="t('Settings.General Settings.Vim Navigation.Label')"
+        :description="t('Settings.General Settings.Vim Navigation.Description')"
+        :icon="['fas', 'keyboard']"
+      />
       <!-- Other platforms play through yt-dlp. With none, only YouTube is used. -->
       <FtSettingsRow
         v-if="supportsYtDlp"

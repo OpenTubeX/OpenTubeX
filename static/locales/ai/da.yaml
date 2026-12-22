@@ -634,6 +634,9 @@ Settings:
       Disk: diskplads
     Label: Ydeevne
   General Settings:
+    Vim Navigation:
+      Label: 'Navigation i Vim-stil'
+      Description: 'Som standard ruller J og K, og F viser etiketter, der åbner et link, når du skriver dem, ligesom i Vimium. En afspiller i fokus beholder sine egne genveje.'
     Open Profile List First:
       Label: Åbn profillisten først
       Description: Højreklik på profilikonet, eller hold det nede for at åbne hurtigindstillingerne.
@@ -3290,6 +3293,7 @@ KeyboardShortcutPrompt:
       Tabs: "App: Faner"
       Search and Page: "App: Søgning og side"
       Window and View: "App: Vindue og visning"
+      Vim Navigation: 'App: Navigation i Vim-stil'
   New Tab: Opret en ny fane
   Close Tab: Luk den aktuelle fane
   Reload Tab: Genindlæs den aktuelle fane
@@ -3318,6 +3322,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Opret en ny inkognitofane
   Shortcuts Label: Genveje
   Refresh Subscriptions: Opdater abonnementsfeedet
+  Sequence Hint: 'Disse genveje kan også være to taster, der trykkes efter hinanden, f.eks. G G. En afspiller i fokus beholder sine egne genveje.'
+  Scroll Down: 'Rul ned'
+  Scroll Up: 'Rul op'
+  Scroll Half Page Down: 'Rul en halv side ned'
+  Scroll Half Page Up: 'Rul en halv side op'
+  Scroll to Top: 'Rul til toppen'
+  Scroll to Bottom: 'Rul til bunden'
+  Open Link: 'Vis etiketter for at åbne et link eller trykke på en knap'
+  Open Link in New Tab: 'Vis etiketter for at åbne et link i en ny fane'
 CommandPalette:
   Title: Kommandopalet
   Open: Åbn kommandopalet

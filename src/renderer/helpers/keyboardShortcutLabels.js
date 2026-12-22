@@ -47,6 +47,15 @@ export function getKeyboardShortcutLabelMappings(t, isCapacitor = false) {
     [t('KeyboardShortcutPrompt.Refresh'), ['REFRESH']],
     [t('KeyboardShortcutPrompt.Mark Seen or Watched'), ['MARK_SEEN_OR_WATCHED']],
 
+    [t('KeyboardShortcutPrompt.Scroll Down'), ['SCROLL_DOWN']],
+    [t('KeyboardShortcutPrompt.Scroll Up'), ['SCROLL_UP']],
+    [t('KeyboardShortcutPrompt.Scroll Half Page Down'), ['SCROLL_HALF_PAGE_DOWN']],
+    [t('KeyboardShortcutPrompt.Scroll Half Page Up'), ['SCROLL_HALF_PAGE_UP']],
+    [t('KeyboardShortcutPrompt.Scroll to Top'), ['SCROLL_TO_TOP']],
+    [t('KeyboardShortcutPrompt.Scroll to Bottom'), ['SCROLL_TO_BOTTOM']],
+    [t('KeyboardShortcutPrompt.Open Link'), ['OPEN_LINK']],
+    [t('KeyboardShortcutPrompt.Open Link in New Tab'), ['OPEN_LINK_IN_NEW_TAB']],
+
     [t('KeyboardShortcutPrompt.Captions'), ['CAPTIONS']],
     [t('KeyboardShortcutPrompt.Theatre Mode'), ['THEATRE_MODE']],
     [t('KeyboardShortcutPrompt.Fullscreen'), ['FULLSCREEN']],

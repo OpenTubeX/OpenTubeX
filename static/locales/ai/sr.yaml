@@ -633,6 +633,9 @@ Settings:
       Disk: диск
     Label: Перформансе
   General Settings:
+    Vim Navigation:
+      Label: 'Навигација у стилу Vim'
+      Description: 'Подразумевано, J и K померају страницу, а F приказује ознаке које отварају линк када их откуцате, као у додатку Vimium. Плејер у фокусу задржава сопствене пречице.'
     Open Profile List First:
       Label: Прво отвори листу профила
       Description: Кликните десним тастером миша на икону профила или је притисните и задржите да бисте отворили брза подешавања.
@@ -3284,6 +3287,7 @@ KeyboardShortcutPrompt:
       Tabs: "Апликација: Картице"
       Search and Page: "Апликација: Претрага и страница"
       Window and View: "Апликација: Прозор и приказ"
+      Vim Navigation: 'Апликација: Навигација у стилу Vim'
   New Tab: Направи нову картицу
   Close Tab: Затвори тренутну картицу
   Reload Tab: Поново учитај тренутну картицу
@@ -3310,6 +3314,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Направи нову картицу без архивирања
   Shortcuts Label: Пречице
   Refresh Subscriptions: Освежи фид претплата
+  Sequence Hint: 'Ове пречице могу бити и два тастера притиснута један за другим, као G G. Плејер у фокусу задржава сопствене пречице.'
+  Scroll Down: 'Помери надоле'
+  Scroll Up: 'Помери нагоре'
+  Scroll Half Page Down: 'Помери пола странице надоле'
+  Scroll Half Page Up: 'Помери пола странице нагоре'
+  Scroll to Top: 'Помери на врх'
+  Scroll to Bottom: 'Помери на дно'
+  Open Link: 'Прикажи ознаке за отварање линка или притисак на дугме'
+  Open Link in New Tab: 'Прикажи ознаке за отварање линка у новој картици'
 CommandPalette:
   Title: Палета команди
   Open: Отвори палету команди

@@ -308,6 +308,7 @@ export const SYNC_SETTING_LABELS = {
   playerMenuControls: 'Settings.Interface Customizer.Player Menu',
   hiddenPlayerMenuControls: 'Settings.Control Bar.Hidden',
   openProfileListFirst: 'Settings.General Settings.Open Profile List First.Label',
+  vimNavigation: 'Settings.General Settings.Vim Navigation.Label',
   quickSettings: 'Settings.Quick Settings.Quick Settings',
   recommendationExploration: 'Home Page.Discovery',
   hideSavedRecommendations: 'Home Page.Hide saved videos',

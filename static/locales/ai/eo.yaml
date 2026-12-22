@@ -706,6 +706,9 @@ Settings:
       Disk: disko
     Label: Rendimento
   General Settings:
+    Vim Navigation:
+      Label: 'Vim-stila navigado'
+      Description: 'Defaŭlte J kaj K rulumas, kaj F montras etikedojn, kiuj malfermas ligilon, kiam vi tajpas ilin, kiel ĉe Vimium. Fokusita ludilo konservas siajn proprajn ŝparvojojn.'
     Open Profile List First:
       Label: Malfermi unue la liston de profiloj
       Description: Dekstre alklaku aŭ longe premu la profilan piktogramon por malfermi la rapidajn agordojn.
@@ -3304,6 +3307,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplikaĵo: Langetoj"
       Search and Page: "Aplikaĵo: Serĉo kaj paĝo"
       Window and View: "Aplikaĵo: Fenestro kaj vido"
+      Vim Navigation: 'Aplikaĵo: Vim-stila navigado'
   New Tab: Krei novan langeton
   Close Tab: Fermi la aktualan langeton
   Reload Tab: Reŝargi la aktualan langeton
@@ -3331,6 +3335,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Krei novan inkognitan langeton
   Shortcuts Label: Ŝparvojoj
   Refresh Subscriptions: Aktualigi la abonfluon
+  Sequence Hint: 'Ĉi tiuj ŝparvojoj ankaŭ povas esti du klavoj premataj unu post la alia, ekzemple G G. Fokusita ludilo konservas siajn proprajn ŝparvojojn.'
+  Scroll Down: 'Rulumi malsupren'
+  Scroll Up: 'Rulumi supren'
+  Scroll Half Page Down: 'Rulumi duonan paĝon malsupren'
+  Scroll Half Page Up: 'Rulumi duonan paĝon supren'
+  Scroll to Top: 'Rulumi al la supro'
+  Scroll to Bottom: 'Rulumi al la malsupro'
+  Open Link: 'Montri etikedojn por malfermi ligilon aŭ premi butonon'
+  Open Link in New Tab: 'Montri etikedojn por malfermi ligilon en nova langeto'
 CommandPalette:
   Title: Komanda paletro
   Open: Malfermi komandan paletron

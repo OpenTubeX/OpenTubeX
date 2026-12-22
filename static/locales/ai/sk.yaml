@@ -623,6 +623,9 @@ Settings:
       Disk: disk
     Label: Výkon
   General Settings:
+    Vim Navigation:
+      Label: 'Navigácia v štýle Vim'
+      Description: 'V predvolenom nastavení J a K posúvajú stránku a F zobrazí nápovedy, ktoré po napísaní otvoria odkaz, ako v rozšírení Vimium. Prehrávač s fokusom si ponecháva vlastné skratky.'
     Open Profile List First:
       Label: Najprv otvoriť zoznam profilov
       Description: Rýchle nastavenia otvoríte kliknutím pravým tlačidlom na ikonu profilu alebo jej podržaním.
@@ -3195,6 +3198,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplikácia: Karty"
       Search and Page: "Aplikácia: Hľadanie a stránka"
       Window and View: "Aplikácia: Okno a zobrazenie"
+      Vim Navigation: 'Aplikácia: Navigácia v štýle Vim'
   New Tab: Vytvoriť novú kartu
   Close Tab: Zavrieť aktuálnu kartu
   Reload Tab: Znova načítať aktuálnu kartu
@@ -3221,6 +3225,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Vytvoriť novú kartu inkognito
   Shortcuts Label: Skratky
   Refresh Subscriptions: Obnoviť kanál odberov
+  Sequence Hint: 'Tieto skratky môžu byť aj dva klávesy stlačené po sebe, napríklad G G. Prehrávač s fokusom si ponecháva vlastné skratky.'
+  Scroll Down: 'Posunúť nadol'
+  Scroll Up: 'Posunúť nahor'
+  Scroll Half Page Down: 'Posunúť o pol stránky nadol'
+  Scroll Half Page Up: 'Posunúť o pol stránky nahor'
+  Scroll to Top: 'Posunúť na začiatok'
+  Scroll to Bottom: 'Posunúť na koniec'
+  Open Link: 'Zobraziť nápovedy na otvorenie odkazu alebo stlačenie tlačidla'
+  Open Link in New Tab: 'Zobraziť nápovedy na otvorenie odkazu na novej karte'
 CommandPalette:
   Title: Paleta príkazov
   Open: Otvoriť paletu príkazov

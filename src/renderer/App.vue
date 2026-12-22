@@ -357,6 +357,20 @@
       :progress="getDisplayedProgressBarPercentage"
     />
     <FtFindBar ref="findBar" />
+    <FtVimNavigation
+      v-if="vimNavigation"
+      :paused="vimNavigationPaused"
+      :tabs="shortcutTabsAvailable"
+      :new-tab-links="isElectron"
+      @open-command-palette="openCommandPalette"
+      @copy-current-url="copyCurrentPageLink"
+      @history="goHistoryFromCommandPalette"
+      @new-tab="store.dispatch('createTab', { makeActive: true })"
+      @close-tab="closeVimNavigationTabs"
+      @restore-closed-tab="store.dispatch('restoreClosedTab')"
+      @next-tab="store.dispatch('nextTab')"
+      @previous-tab="store.dispatch('prevTab')"
+    />
     <TabSwitcherOverlay
       v-if="isElectron"
       ref="tabSwitcher"
@@ -476,6 +490,7 @@ const loadTabBar = () => import('./components/TabBar/TabBar.vue')
 const TabBar = defineAsyncComponent(loadTabBar)
 const TvNavRail = defineAsyncComponent(() => import('./components/TvNavRail/TvNavRail.vue'))
 const WindowControls = defineAsyncComponent(() => import('./components/WindowControls/WindowControls.vue'))
+const FtVimNavigation = defineAsyncComponent(() => import('./components/FtVimNavigation/FtVimNavigation.vue'))
 const CapacitorTabletTabBar = defineAsyncComponent(() => import('./components/TabBar/CapacitorTabletTabBar.vue'))
 const SharedYoutubeLinkPrompt = defineAsyncComponent(() => import('./components/SharedYoutubeLinkPrompt/SharedYoutubeLinkPrompt.vue'))
 const FtAddToPlaylistDropdown = defineAsyncComponent(() => import('./components/FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'))
@@ -1689,6 +1704,11 @@ const {
   prepareAndReloadTab,
 })
 
+const vimNavigation = computed(() => store.getters.getVimNavigation && !television.value)
+const vimNavigationPaused = computed(() => showTutorial.value || commandPaletteOpen.value || tabOrganizerOpen.value)
+// Like the tab shortcuts, which the mobile apps only have with mobile tabs
+const shortcutTabsAvailable = computed(() => isElectron || (isCapacitor && store.getters.getTabsEnabled))
+
 function openTabOrganizer() {
   if (!isElectron || showTutorial.value || (!tabOrganizerOpen.value && isAnyPromptOpen.value)) return
   tabOrganizerOpen.value = true
@@ -1806,17 +1826,7 @@ function handleKeyboardShortcuts(event) {
 
   if (matchesKeyboardShortcut(event, shortcuts.COPY_CURRENT_URL)) {
     event.preventDefault()
-    const hash = new URL(window.location.href).hash.slice(1)
-    const copyLink = link => {
-      if (link) {
-        copyToClipboard(link.url, link.isYouTube
-          ? { messageOnSuccess: t('Share.YouTube URL copied to clipboard') }
-          : undefined)
-      }
-    }
-    loadPlatformPageLinks()
-      .then(({ getTabLink }) => copyLink(getTabLink(hash)))
-      .catch(error => console.error('Failed to copy the page link', error))
+    copyCurrentPageLink()
     return
   }
 
@@ -1959,6 +1969,27 @@ function handleKeyboardShortcuts(event) {
         prepareAndReloadTab(tabId)
       }
     }
+  }
+}
+
+function copyCurrentPageLink() {
+  const hash = new URL(window.location.href).hash.slice(1)
+  const copyLink = link => {
+    if (link) {
+      copyToClipboard(link.url, link.isYouTube
+        ? { messageOnSuccess: t('Share.YouTube URL copied to clipboard') }
+        : undefined)
+    }
+  }
+  loadPlatformPageLinks()
+    .then(({ getTabLink }) => copyLink(getTabLink(hash)))
+    .catch(error => console.error('Failed to copy the page link', error))
+}
+
+async function closeVimNavigationTabs() {
+  const hasRemainingTabs = await closeShortcutTabs()
+  if (!hasRemainingTabs && process.env.IS_ELECTRON) {
+    window.close()
   }
 }
 

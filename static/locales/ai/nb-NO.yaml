@@ -623,6 +623,9 @@ Settings:
       Disk: disk
     Label: Ytelse
   General Settings:
+    Vim Navigation:
+      Label: 'Navigasjon i Vim-stil'
+      Description: 'Som standard ruller J og K, og F viser etiketter som åpner en lenke når du skriver dem inn, som i Vimium. En avspiller i fokus beholder sine egne snarveier.'
     Open Profile List First:
       Label: Åpne profillisten først
       Description: Høyreklikk på profilikonet eller hold det inne for å åpne hurtiginnstillingene.
@@ -3201,6 +3204,7 @@ KeyboardShortcutPrompt:
       Tabs: "App: Faner"
       Search and Page: "App: Søk og side"
       Window and View: "App: Vindu og visning"
+      Vim Navigation: 'App: Navigasjon i Vim-stil'
   New Tab: Opprett en ny fane
   Close Tab: Lukk den gjeldende fanen
   Reload Tab: Last inn den gjeldende fanen på nytt
@@ -3227,6 +3231,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Opprett en ny inkognitofane
   Shortcuts Label: Snarveier
   Refresh Subscriptions: Oppdater abonnementsstrømmen
+  Sequence Hint: 'Disse snarveiene kan også være to taster som trykkes etter hverandre, for eksempel G G. En avspiller i fokus beholder sine egne snarveier.'
+  Scroll Down: 'Rull ned'
+  Scroll Up: 'Rull opp'
+  Scroll Half Page Down: 'Rull en halv side ned'
+  Scroll Half Page Up: 'Rull en halv side opp'
+  Scroll to Top: 'Rull til toppen'
+  Scroll to Bottom: 'Rull til bunnen'
+  Open Link: 'Vis etiketter for å åpne en lenke eller trykke på en knapp'
+  Open Link in New Tab: 'Vis etiketter for å åpne en lenke i en ny fane'
 CommandPalette:
   Title: Kommandopalett
   Open: Åpne kommandopaletten

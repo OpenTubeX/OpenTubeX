@@ -783,6 +783,9 @@ Settings:
   Return to Settings Menu: Torna al menú de configuració
   Restart Required: 'Cal reiniciar'
   General Settings:
+    Vim Navigation:
+      Label: 'Navegació a l''estil Vim'
+      Description: 'Per defecte, J i K desplacen la pàgina i F mostra etiquetes que obren un enllaç quan les escriviu, com amb Vimium. Un reproductor enfocat conserva les seves pròpies dreceres.'
     Open Profile List First:
       Label: Obre primer la llista de perfils
       Description: Feu clic amb el botó dret a la icona del perfil o manteniu-la premuda per obrir la configuració ràpida.
@@ -3851,6 +3854,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplicació: Pestanyes"
       Search and Page: "Aplicació: Cerca i pàgina"
       Window and View: "Aplicació: Finestra i vista"
+      Vim Navigation: 'Aplicació: Navegació a l''estil Vim'
   Show Keyboard Shortcuts: Mostra les dreceres de teclat
   History Backward: Torna una pàgina enrere
   History Forward: Avança una pàgina
@@ -3914,6 +3918,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Crea una pestanya d’incògnit nova
   Shortcuts Label: Dreceres
   Refresh Subscriptions: Actualitza el feed de subscripcions
+  Sequence Hint: 'Aquestes dreceres també poden ser dues tecles premudes una després de l''altra, com ara G G. Un reproductor enfocat conserva les seves pròpies dreceres.'
+  Scroll Down: 'Desplaça cap avall'
+  Scroll Up: 'Desplaça cap amunt'
+  Scroll Half Page Down: 'Desplaça mitja pàgina cap avall'
+  Scroll Half Page Up: 'Desplaça mitja pàgina cap amunt'
+  Scroll to Top: 'Desplaça fins a dalt'
+  Scroll to Bottom: 'Desplaça fins a baix'
+  Open Link: 'Mostra etiquetes per obrir un enllaç o prémer un botó'
+  Open Link in New Tab: 'Mostra etiquetes per obrir un enllaç en una pestanya nova'
 CommandPalette:
   Title: Paleta d'ordres
   Open: Obre la paleta d'ordres

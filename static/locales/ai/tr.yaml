@@ -623,6 +623,9 @@ Settings:
       Disk: disk
     Label: Performans
   General Settings:
+    Vim Navigation:
+      Label: 'Vim tarzı gezinme'
+      Description: 'Varsayılan olarak J ve K kaydırır, F ise yazdığınızda bir bağlantıyı açan ipuçları gösterir, tıpkı Vimium''daki gibi. Odaktaki oynatıcı kendi kısayollarını korur.'
     Open Profile List First:
       Label: Önce profil listesini aç
       Description: Hızlı ayarları açmak için profil simgesine sağ tıklayın veya basılı tutun.
@@ -3196,6 +3199,7 @@ KeyboardShortcutPrompt:
       Tabs: "Uygulama: Sekmeler"
       Search and Page: "Uygulama: Arama ve Sayfa"
       Window and View: "Uygulama: Pencere ve Görünüm"
+      Vim Navigation: 'Uygulama: Vim tarzı gezinme'
   New Tab: Yeni bir sekme oluştur
   Close Tab: Geçerli sekmeyi kapat
   Reload Tab: Geçerli sekmeyi yeniden yükle
@@ -3222,6 +3226,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Yeni bir gizli sekme oluştur
   Shortcuts Label: Kısayollar
   Refresh Subscriptions: Abonelik akışını yenile
+  Sequence Hint: 'Bu kısayollar art arda basılan iki tuştan da oluşabilir, örneğin G G. Odaktaki oynatıcı kendi kısayollarını korur.'
+  Scroll Down: 'Aşağı kaydır'
+  Scroll Up: 'Yukarı kaydır'
+  Scroll Half Page Down: 'Yarım sayfa aşağı kaydır'
+  Scroll Half Page Up: 'Yarım sayfa yukarı kaydır'
+  Scroll to Top: 'En üste kaydır'
+  Scroll to Bottom: 'En alta kaydır'
+  Open Link: 'Bağlantı açmak veya düğmeye basmak için ipuçlarını göster'
+  Open Link in New Tab: 'Bağlantıyı yeni sekmede açmak için ipuçlarını göster'
 CommandPalette:
   Title: Komut paleti
   Open: Komut paletini aç

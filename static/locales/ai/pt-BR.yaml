@@ -576,6 +576,9 @@ Settings:
       Disk: disco
     Label: Desempenho
   General Settings:
+    Vim Navigation:
+      Label: 'Navegação no estilo Vim'
+      Description: 'Por padrão, J e K rolam a página e F mostra dicas que abrem um link quando você as digita, como no Vimium. Um player em foco mantém seus próprios atalhos.'
     Open Profile List First:
       Label: Abrir primeiro a lista de perfis
       Description: Clique com o botão direito no ícone do perfil ou mantenha-o pressionado para abrir as configurações rápidas.
@@ -3149,6 +3152,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplicativo: Guias"
       Search and Page: "Aplicativo: Pesquisa e página"
       Window and View: "Aplicativo: Janela e vista"
+      Vim Navigation: 'Aplicativo: Navegação no estilo Vim'
   New Tab: Criar uma nova guia
   Close Tab: Fechar a guia atual
   Reload Tab: Recarregar a guia atual
@@ -3175,6 +3179,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Criar uma nova guia anônima
   Shortcuts Label: Atalhos
   Refresh Subscriptions: Atualizar o feed de inscrições
+  Sequence Hint: 'Esses atalhos também podem ser duas teclas pressionadas uma após a outra, como G G. Um player em foco mantém seus próprios atalhos.'
+  Scroll Down: 'Rolar para baixo'
+  Scroll Up: 'Rolar para cima'
+  Scroll Half Page Down: 'Rolar meia página para baixo'
+  Scroll Half Page Up: 'Rolar meia página para cima'
+  Scroll to Top: 'Rolar até o topo'
+  Scroll to Bottom: 'Rolar até o final'
+  Open Link: 'Mostrar dicas para abrir um link ou pressionar um botão'
+  Open Link in New Tab: 'Mostrar dicas para abrir um link em uma nova guia'
 CommandPalette:
   Title: Paleta de comandos
   Open: Abrir paleta de comandos

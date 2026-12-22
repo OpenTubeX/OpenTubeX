@@ -623,6 +623,9 @@ Settings:
       Disk: disc
     Label: Performanță
   General Settings:
+    Vim Navigation:
+      Label: 'Navigare în stil Vim'
+      Description: 'Implicit, J și K derulează pagina, iar F afișează etichete care deschid un link când le tastați, ca în Vimium. Un player focalizat își păstrează propriile comenzi rapide.'
     Open Profile List First:
       Label: Deschide mai întâi lista de profiluri
       Description: Dă clic dreapta pe pictograma profilului sau ține-o apăsată pentru a deschide setările rapide.
@@ -3201,6 +3204,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplicație: File"
       Search and Page: "Aplicație: Căutare și pagină"
       Window and View: "Aplicație: Fereastră și vizualizare"
+      Vim Navigation: 'Aplicație: Navigare în stil Vim'
   New Tab: Creează o filă nouă
   Close Tab: Închide fila curentă
   Reload Tab: Reîncarcă fila curentă
@@ -3227,6 +3231,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Creează o filă incognito nouă
   Shortcuts Label: Comenzi rapide
   Refresh Subscriptions: Reîmprospătează fluxul de abonamente
+  Sequence Hint: 'Aceste comenzi rapide pot fi și două taste apăsate una după alta, cum ar fi G G. Un player focalizat își păstrează propriile comenzi rapide.'
+  Scroll Down: 'Derulează în jos'
+  Scroll Up: 'Derulează în sus'
+  Scroll Half Page Down: 'Derulează o jumătate de pagină în jos'
+  Scroll Half Page Up: 'Derulează o jumătate de pagină în sus'
+  Scroll to Top: 'Derulează până sus'
+  Scroll to Bottom: 'Derulează până jos'
+  Open Link: 'Afișează etichete pentru a deschide un link sau a apăsa un buton'
+  Open Link in New Tab: 'Afișează etichete pentru a deschide un link într-o filă nouă'
 CommandPalette:
   Title: Paletă de comenzi
   Open: Deschide paleta de comenzi

@@ -623,6 +623,9 @@ Settings:
       Disk: levytila
     Label: Suorituskyky
   General Settings:
+    Vim Navigation:
+      Label: 'Vim-tyylinen navigointi'
+      Description: 'Oletuksena J ja K vierittävät, ja F näyttää vihjeet, jotka avaavat linkin, kun kirjoitat ne, kuten Vimiumissa. Kohdistettu soitin säilyttää omat pikanäppäimensä.'
     Open Profile List First:
       Label: Avaa ensin profiililuettelo
       Description: Avaa pika-asetukset napsauttamalla profiilikuvaketta hiiren kakkospainikkeella tai painamalla sitä pitkään.
@@ -3205,6 +3208,7 @@ KeyboardShortcutPrompt:
       Tabs: "Sovellus: Välilehdet"
       Search and Page: "Sovellus: Haku ja sivu"
       Window and View: "Sovellus: Ikkuna ja näkymä"
+      Vim Navigation: 'Sovellus: Vim-tyylinen navigointi'
   New Tab: Luo uusi välilehti
   Close Tab: Sulje nykyinen välilehti
   Reload Tab: Lataa nykyinen välilehti uudelleen
@@ -3231,6 +3235,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Luo uusi incognito-välilehti
   Shortcuts Label: Pikanäppäimet
   Refresh Subscriptions: Päivitä tilaussyöte
+  Sequence Hint: 'Nämä pikanäppäimet voivat olla myös kaksi peräkkäin painettavaa näppäintä, kuten G G. Kohdistettu soitin säilyttää omat pikanäppäimensä.'
+  Scroll Down: 'Vieritä alas'
+  Scroll Up: 'Vieritä ylös'
+  Scroll Half Page Down: 'Vieritä puoli sivua alas'
+  Scroll Half Page Up: 'Vieritä puoli sivua ylös'
+  Scroll to Top: 'Vieritä alkuun'
+  Scroll to Bottom: 'Vieritä loppuun'
+  Open Link: 'Näytä vihjeet linkin avaamiseksi tai painikkeen painamiseksi'
+  Open Link in New Tab: 'Näytä vihjeet linkin avaamiseksi uudessa välilehdessä'
 CommandPalette:
   Title: Komentopaletti
   Open: Avaa komentopaletti

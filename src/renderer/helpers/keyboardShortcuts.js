@@ -1,4 +1,6 @@
 const MODIFIER_KEYS = new Set(['Alt', 'AltGraph', 'Control', 'Meta', 'Shift'])
+// Separates the steps of a key sequence, such as `g g`. The space key itself is `space`.
+const SEQUENCE_SEPARATOR = ' '
 const IMPLICIT_SHIFT_KEYS = new Set(['!', '"', '#', '$', '%', '&', "'", '(', ')', '*', '+', 'plus', ':', ';', '<', '>', '?', '@', '^', '_', '{', '|', '}'])
 
 /**
@@ -7,7 +9,8 @@ const IMPLICIT_SHIFT_KEYS = new Set(['!', '"', '#', '$', '%', '&', "'", '(', ')'
  * @returns {boolean}
  */
 export function matchesKeyboardShortcut(event, shortcut) {
-  if (!shortcut) {
+  // Key sequences take more than one event, see matchKeyboardShortcutSequence().
+  if (!shortcut || shortcut.includes(SEQUENCE_SEPARATOR)) {
     return false
   }
 
@@ -56,6 +59,38 @@ export function matchesKeyboardShortcut(event, shortcut) {
 }
 
 /**
+ * @param {string} shortcut
+ * @returns {string[]} the steps of a key sequence, or the shortcut alone
+ */
+export function getKeyboardShortcutSteps(shortcut) {
+  return shortcut ? shortcut.split(SEQUENCE_SEPARATOR) : []
+}
+
+/**
+ * @param {string[]} steps
+ * @returns {string}
+ */
+export function joinKeyboardShortcutSteps(steps) {
+  return steps.join(SEQUENCE_SEPARATOR)
+}
+
+/**
+ * Whether the events, the last one just pressed, complete the shortcut or
+ * begin its key sequence.
+ * @param {KeyboardEvent[]} events
+ * @param {string} shortcut
+ * @returns {'complete' | 'prefix' | null}
+ */
+export function matchKeyboardShortcutSequence(events, shortcut) {
+  const steps = getKeyboardShortcutSteps(shortcut)
+  if (events.length === 0 || events.length > steps.length ||
+    !events.every((event, index) => matchesKeyboardShortcut(event, steps[index]))) {
+    return null
+  }
+  return events.length === steps.length ? 'complete' : 'prefix'
+}
+
+/**
  * @param {KeyboardEvent} event
  * @returns {string | null}
  */
@@ -95,6 +130,14 @@ export function keyboardShortcutsOverlap(firstShortcut, secondShortcut) {
     return false
   }
 
+  // A sequence that starts with the other shortcut would never get past it.
+  const firstSteps = getKeyboardShortcutSteps(firstShortcut)
+  const secondSteps = getKeyboardShortcutSteps(secondShortcut)
+  if (firstSteps.length > 1 || secondSteps.length > 1) {
+    return firstSteps.slice(0, secondSteps.length)
+      .every((step, index) => keyboardShortcutsOverlap(step, secondSteps[index]))
+  }
+
   const first = getShortcutDescriptor(firstShortcut)
   const second = getShortcutDescriptor(secondShortcut)
 
@@ -119,6 +162,12 @@ export function keyboardShortcutsOverlap(firstShortcut, secondShortcut) {
  */
 export function keyboardShortcutsEqual(firstShortcut, secondShortcut) {
   if (!firstShortcut || !secondShortcut) return firstShortcut === secondShortcut
+  const firstSteps = getKeyboardShortcutSteps(firstShortcut)
+  const secondSteps = getKeyboardShortcutSteps(secondShortcut)
+  if (firstSteps.length > 1 || secondSteps.length > 1) {
+    return firstSteps.length === secondSteps.length &&
+      firstSteps.every((step, index) => keyboardShortcutsEqual(step, secondSteps[index]))
+  }
   const first = getShortcutDescriptor(firstShortcut)
   const second = getShortcutDescriptor(secondShortcut)
   if (first.modifiers !== second.modifiers) return false

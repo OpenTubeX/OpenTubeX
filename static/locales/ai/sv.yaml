@@ -623,6 +623,9 @@ Settings:
       Disk: diskutrymme
     Label: Prestanda
   General Settings:
+    Vim Navigation:
+      Label: 'Navigering i Vim-stil'
+      Description: 'Som standard rullar J och K, och F visar etiketter som öppnar en länk när du skriver dem, som i Vimium. En spelare i fokus behåller sina egna kortkommandon.'
     Open Profile List First:
       Label: Öppna profillistan först
       Description: Högerklicka på profilikonen eller håll den intryckt för att öppna snabbinställningarna.
@@ -3196,6 +3199,7 @@ KeyboardShortcutPrompt:
       Tabs: "App: Flikar"
       Search and Page: "App: Sökning och sida"
       Window and View: "App: Fönster och vy"
+      Vim Navigation: 'App: Navigering i Vim-stil'
   New Tab: Skapa en ny flik
   Close Tab: Stäng aktuell flik
   Reload Tab: Läs in aktuell flik igen
@@ -3222,6 +3226,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Skapa en ny inkognitoflik
   Shortcuts Label: Kortkommandon
   Refresh Subscriptions: Uppdatera prenumerationsflödet
+  Sequence Hint: 'Dessa kortkommandon kan också vara två tangenter som trycks efter varandra, till exempel G G. En spelare i fokus behåller sina egna kortkommandon.'
+  Scroll Down: 'Rulla nedåt'
+  Scroll Up: 'Rulla uppåt'
+  Scroll Half Page Down: 'Rulla en halv sida nedåt'
+  Scroll Half Page Up: 'Rulla en halv sida uppåt'
+  Scroll to Top: 'Rulla högst upp'
+  Scroll to Bottom: 'Rulla längst ned'
+  Open Link: 'Visa etiketter för att öppna en länk eller trycka på en knapp'
+  Open Link in New Tab: 'Visa etiketter för att öppna en länk i en ny flik'
 CommandPalette:
   Title: Kommandopalett
   Open: Öppna kommandopaletten

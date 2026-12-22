@@ -15,7 +15,8 @@ const GENERAL_BEHAVIOR_TAB_KEYS = new Set([
   'Startup Behavior',
   'Swipe to refresh',
   'System Tray',
-  'Taskbar Media Buttons'
+  'Taskbar Media Buttons',
+  'Vim Navigation'
 ])
 const GENERAL_TABS_TAB_KEYS = new Set([
   'Close Window With Last Tab',
