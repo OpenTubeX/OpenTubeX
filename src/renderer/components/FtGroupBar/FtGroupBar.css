@@ -49,8 +49,11 @@
   flex-wrap: nowrap;
 }
 
+/* A chip, the selected one above all, shortens its name rather than push the
+   menu button off the line. `updateOverflow` sets the button's space. */
 .ftGroupBar.singleLine .groupTabs[role='tablist'] .groupTab[role='tab'] {
   flex: none;
+  max-inline-size: min(16rem, calc(100% - var(--group-bar-menu-size, 0px)));
 }
 
 /* Out of the row and the accessibility tree, but still measured. Outweighs

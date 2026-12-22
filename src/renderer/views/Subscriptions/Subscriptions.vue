@@ -1801,9 +1801,10 @@ watch([headerFitsOneRow, markAllSeenBesideTitle], ([fitsOneRow, besideTitle]) =>
 }, { flush: 'sync' })
 /**
  * Whether the actions share the title's line on wide screens, above the tabs,
- * when the header doesn't fit onto one line. Phones always put them there:
- * beside the title while they fit, otherwise on a line of their own below it,
- * so the feed tabs sit right above the groups.
+ * when the header doesn't fit onto one line. Phones, in landscape too, always
+ * put them there: beside the title while they fit, otherwise on a line of
+ * their own below it, so the feed tabs sit right above the groups and stay the
+ * first row that comes back mid-feed.
  * @type {import('vue').Ref<boolean>}
  */
 const actionsBesideTitle = ref(false)
@@ -1932,7 +1933,7 @@ function updateActionsBesideTitle(row) {
     actionsBesideTitle.value = false
     return
   }
-  if (!window.matchMedia(WIDE_HEADER_QUERY).matches) {
+  if (mobileHeaderLayout.matches) {
     actionsBesideTitle.value = true
     return
   }

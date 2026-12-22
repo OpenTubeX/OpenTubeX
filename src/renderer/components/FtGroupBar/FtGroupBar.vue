@@ -215,8 +215,10 @@ function updateOverflow() {
 
   const style = getComputedStyle(container)
   const gap = px(style.columnGap)
+  const moreWidth = more.getBoundingClientRect().width
+  container.style.setProperty('--group-bar-menu-size', `${moreWidth + gap}px`)
   const available = container.getBoundingClientRect().width - px(style.paddingInlineStart) - px(style.paddingInlineEnd) -
-    more.getBoundingClientRect().width + 0.5
+    moreWidth + 0.5
   const tabs = props.tabs.map(tab => ({ id: tab.id, width: tabRefs.get(tab.id)?.getBoundingClientRect().width ?? 0 }))
   // Each chip with the gap after it, before the next chip or the menu button
   const rowWidth = items => items.reduce((sum, tab) => sum + tab.width + gap, 0)
@@ -256,7 +258,8 @@ watch(() => [props.singleLine, props.tabs], () => nextTick(observeOverflow))
 watch(() => props.activeId, updateOverflow, { flush: 'post' })
 
 const moreMenuItems = computed(() => {
-  const overflowTabs = props.tabs.filter(tab => overflowIds.value.includes(tab.id)).map(tab => ({
+  const overflow = new Set(overflowIds.value)
+  const overflowTabs = props.tabs.filter(tab => overflow.has(tab.id)).map(tab => ({
     type: 'radio',
     label: tab.name,
     icon: tab.icon ? getGroupIconProp(tab.icon) : undefined,

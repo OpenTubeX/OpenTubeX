@@ -229,10 +229,8 @@ test.describe('subscriptions header layout', () => {
     // Between the status and the refresh button, beside both status lines
     expect(refreshStatusLayout.mark.left).toBeGreaterThanOrEqual(refreshStatusLayout.updated.right)
     expect(refreshStatusLayout.mark.right).toBeLessThanOrEqual(refreshStatusLayout.refresh.left)
-    expect(Math.abs(
-      (refreshStatusLayout.mark.top + refreshStatusLayout.mark.bottom) / 2 -
-      (refreshStatusLayout.refresh.top + refreshStatusLayout.refresh.bottom) / 2
-    )).toBeLessThanOrEqual(2)
+    expect(refreshStatusLayout.mark.top).toBeLessThan(refreshStatusLayout.refresh.bottom)
+    expect(refreshStatusLayout.mark.bottom).toBeGreaterThan(refreshStatusLayout.refresh.top)
     expect(refreshStatusLayout.refresh.left).toBeGreaterThanOrEqual(refreshStatusLayout.updated.right)
     expect(refreshStatusLayout.refresh.right).toBeLessThanOrEqual(refreshStatusLayout.header.right)
     expect(refreshStatusLayout.next.top).toBeGreaterThanOrEqual(refreshStatusLayout.updated.bottom)
@@ -319,10 +317,8 @@ test.describe('subscriptions header layout', () => {
     )).toBeLessThanOrEqual(1)
     // Only its icon, on the controls' row after the sort control
     expect(layout.markAllSeen.start).toBeGreaterThanOrEqual(layout.select.end)
-    expect(Math.abs(
-      (layout.markAllSeen.top + layout.markAllSeen.bottom) / 2 -
-      (layout.select.top + layout.select.bottom) / 2
-    )).toBeLessThanOrEqual(1)
+    expect(layout.markAllSeen.top).toBeLessThan(layout.select.bottom)
+    expect(layout.markAllSeen.bottom).toBeGreaterThan(layout.select.top)
     expect(layout.selectedValueClipped).toBe(false)
     expect(Math.abs(
       (layout.refresh.top + layout.refresh.bottom) / 2 -

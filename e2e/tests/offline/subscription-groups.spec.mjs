@@ -825,10 +825,10 @@ test.describe('subscription group bar layout', () => {
     await expect(feedVideo(page, 'Alpha Channel upload')).toBeVisible()
 
     const bar = page.locator('.subscriptionGroups')
-    const expectOneLine = async () => {
+    const expectOneLine = async (minimum = 2) => {
       const barBox = await bar.boundingBox()
       const boxes = await groups(page).getByRole('tab').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().toJSON()))
-      expect(boxes.length).toBeGreaterThan(1)
+      expect(boxes.length).toBeGreaterThanOrEqual(minimum)
       expect(Math.max(...boxes.map(box => box.top)) - Math.min(...boxes.map(box => box.top))).toBeLessThan(1)
       for (const box of boxes) expect(box.right).toBeLessThanOrEqual(barBox.x + barBox.width + 0.5)
       return boxes.length
@@ -856,6 +856,20 @@ test.describe('subscription group bar layout', () => {
     await expect(ungrouped).toHaveAttribute('aria-selected', 'true')
     await expect(ungrouped).toBeFocused()
     await expectOneLine()
+
+    // A selected group too long for the line shortens its name, so the menu
+    // button stays on the line
+    await setWindowSize(app, page, { width: 320, height: 700 })
+    await page.evaluate(() => window.$store.dispatch('updateSubscriptionGroups', groups => [
+      ...groups,
+      { id: 'long', name: 'A group name far too long to fit beside the menu button', channelIds: [] }
+    ]))
+    await page.evaluate(() => window.$store.dispatch('selectSubscriptionGroup', 'long'))
+    await expect(groups(page).getByRole('tab', { name: /far too long/ })).toHaveAttribute('aria-selected', 'true')
+    await expectOneLine(1)
+    const menuEnd = await page.getByRole('button', { name: /more options/i }).evaluate(element => element.getBoundingClientRect().right)
+    const barBox = await bar.boundingBox()
+    expect(menuEnd).toBeLessThanOrEqual(barBox.x + barBox.width + 0.5)
   })
 })
 
