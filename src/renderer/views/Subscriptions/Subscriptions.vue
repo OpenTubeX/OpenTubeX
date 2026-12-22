@@ -15,14 +15,14 @@
           singleRow: headerFitsOneRow,
           compactTabs,
           markAllSeenBesideTitle,
-          refreshBesideTitle,
           actionsBesideTitle,
           scrollHidden: headerScrollHidden,
+          expanded: headerExpanded,
           unpinned: !pinHeader,
           tabbedNewFeed: (currentTab === 'new' && newFeedView === 'tabbed') || (currentTab === 'platforms' && platformFeedView === 'tabbed'),
           groupsBesideNewFeedTabs
         }"
-        @focusin="resetHeaderScrollVisibility"
+        @focusin="handleHeaderFocusIn"
       >
         <div
           ref="headerRowRef"
@@ -36,7 +36,7 @@
             {{ $t("Subscriptions.Subscriptions") }}
           </h2>
           <div
-            v-show="markAllSeenBesideTitle || refreshBesideTitle || actionsBesideTitle"
+            v-show="markAllSeenBesideTitle || actionsBesideTitle"
             ref="titleActionsRef"
             class="titleActions"
           />
@@ -111,6 +111,8 @@
                 class="headerActions"
                 :class="{
                   newFeedActions: currentTab === 'new',
+                  // Only the refresh status, Mark all as seen and the refresh button
+                  statusOnly: !['new', 'feeds', 'platforms'].includes(currentTab) && currentTabPanel.lastRefreshTimestamp,
                   hasAutoRefreshStatus: currentTabPanel.lastRefreshTimestamp && currentTabPanel.nextAutoRefreshTimestamp
                 }"
               >
@@ -194,6 +196,7 @@
                       theme="primary"
                       variant="outlined"
                       size="extra-small"
+                      :title="$t('Subscriptions.Mark All as Seen')"
                       :disabled="markingSeenTab !== null || currentTabRefreshing"
                       @click="markAllAsSeen(currentTab, undefined, true)"
                     >
@@ -207,25 +210,19 @@
                     </FtButton>
                   </Transition>
                 </Teleport>
-                <!-- A bare refresh button takes no row of its own on phones -->
-                <Teleport
-                  :to="titleActionsRef"
-                  :disabled="!refreshBesideTitle"
-                >
-                  <FtRefreshWidget
-                    embedded
-                    class="headerRefreshWidget subscriptionsHeaderRefreshWidget"
-                    :disable-refresh="refreshDisabled"
-                    :last-refresh-timestamp="currentTabPanel.lastRefreshTimestamp"
-                    :next-auto-refresh-timestamp="currentTabPanel.nextAutoRefreshTimestamp"
-                    :next-auto-refresh-at="currentAutoRefresh.timestamp"
-                    :auto-refresh-interval="currentAutoRefresh.interval"
-                    :title="currentTabPanel.refreshTitle"
-                    :refresh-in-progress="currentTabRefreshInProgress"
-                    @click="refreshCurrentTab"
-                    @cancel="cancelRefresh"
-                  />
-                </Teleport>
+                <FtRefreshWidget
+                  embedded
+                  class="headerRefreshWidget subscriptionsHeaderRefreshWidget"
+                  :disable-refresh="refreshDisabled"
+                  :last-refresh-timestamp="currentTabPanel.lastRefreshTimestamp"
+                  :next-auto-refresh-timestamp="currentTabPanel.nextAutoRefreshTimestamp"
+                  :next-auto-refresh-at="currentAutoRefresh.timestamp"
+                  :auto-refresh-interval="currentAutoRefresh.interval"
+                  :title="currentTabPanel.refreshTitle"
+                  :refresh-in-progress="currentTabRefreshInProgress"
+                  @click="refreshCurrentTab"
+                  @cancel="cancelRefresh"
+                />
               </div>
             </Teleport>
           </div>
@@ -324,6 +321,7 @@
           ref="subscriptionGroupsRef"
           class="subscriptionGroups"
           panel-id="subscriptionsPanel"
+          :single-line="mobileHeader"
         />
         <FtFixedBackground />
       </div>
@@ -433,6 +431,7 @@ import store from '../../store/index'
 import { filterFollowedFeedItems } from '../../helpers/subscriptionFilters'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
+import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { subscriptionFeedShowsGroup } from '../../composables/usePinnedNavigation'
 import { useRefreshAllSubscriptionFeeds } from '../../composables/useRefreshAllSubscriptionFeeds'
 import { useVisibleSubscriptionTabs } from '../../composables/useVisibleSubscriptionTabs'
@@ -620,8 +619,19 @@ const headerRef = useTemplateRef('headerRef')
 /** Whether the header stays at the top of the screen while the feed scrolls */
 const pinHeader = computed(() => store.getters.getPinSubscriptionsHeader)
 const headerScrollHidden = ref(false)
+/** How far the header sticks behind the top bar on phones, see `updateHeaderCollapse` */
+let headerCollapse = 0
+/**
+ * Whether the rows above the tabs show mid-feed, after keyboard focus moved
+ * into them. They stay until the next scroll, rather than until focus leaves
+ * them, so a click elsewhere in the header lands where it was aimed.
+ */
+const headerExpanded = ref(false)
 const headerScroll = createMobileNavigationScroll({ revealThreshold: 64 })
-const mobileHeaderLayout = window.matchMedia('(max-width: 680px), (orientation: landscape) and (max-height: 600px)')
+const MOBILE_HEADER_QUERY = '(max-width: 680px), (orientation: landscape) and (max-height: 600px)'
+const mobileHeaderLayout = window.matchMedia(MOBILE_HEADER_QUERY)
+/** Whether the header hides while scrolling down, and keeps its groups on one line */
+const mobileHeader = usePhoneLayout(MOBILE_HEADER_QUERY)
 
 /** @param {number} position */
 function anchorHeaderScroll(position) {
@@ -633,14 +643,24 @@ function resetHeaderScrollVisibility() {
   anchorHeaderScroll(lastScrollPosition())
 }
 
+/** @param {FocusEvent} event */
+function handleHeaderFocusIn(event) {
+  resetHeaderScrollVisibility()
+  if (event.target instanceof Element && event.target.matches(':focus-visible') && titleActionsRef.value?.contains(event.target)) {
+    headerExpanded.value = true
+  }
+}
+
 function updateHeaderScrollVisibility() {
+  if (headerExpanded.value && !titleActionsRef.value?.contains(document.activeElement)) headerExpanded.value = false
   if (!pinHeader.value || !mobileHeaderLayout.matches || (isTabPresented && !isTabPresented.value)) return
   const header = headerRef.value
   const content = header?.nextElementSibling
   // The translated sticky header keeps its space in the document. Wait until
   // that space scrolls behind the top bar so hiding cannot expose an empty gap.
+  // The collapsed header sticks partly behind the top bar.
   const position = readScrollPosition()
-  if (!content || content.getBoundingClientRect().top > Number.parseFloat(getComputedStyle(header).top) ||
+  if (!content || content.getBoundingClientRect().top > Number.parseFloat(getComputedStyle(header).top) + headerCollapse ||
       header.querySelector(':focus-visible, [aria-expanded="true"]')) {
     anchorHeaderScroll(position)
     return
@@ -1763,8 +1783,8 @@ const titleActionsRef = useTemplateRef('titleActionsRef')
 /** @type {import('vue').Ref<boolean>} */
 const headerFitsOneRow = ref(false)
 /**
- * Whether Mark all as seen sits beside the page title on phones, rather than
- * taking a row of its own below the controls.
+ * Whether Mark all as seen sits beside the page title on wide screens, rather
+ * than taking a row of its own below the controls.
  * @type {import('vue').Ref<boolean>}
  */
 const markAllSeenBesideTitle = ref(false)
@@ -1780,21 +1800,10 @@ watch([headerFitsOneRow, markAllSeenBesideTitle], ([fitsOneRow, besideTitle]) =>
   if (fitsOneRow || besideTitle) markAllSeenBesideTabs.value = fitsOneRow
 }, { flush: 'sync' })
 /**
- * Whether the refresh button fits beside the page title on phones too.
- * @type {import('vue').Ref<boolean>}
- */
-const refreshFitsBesideTitle = ref(false)
-/**
- * A refresh widget without a status or controls beside it is a single button,
- * which phones put beside the title instead of on a row of its own.
- */
-const refreshCanSitBesideTitle = computed(() => currentTabPanel.value !== null &&
-  !['new', 'feeds', 'platforms'].includes(currentTab.value) &&
-  !currentTabPanel.value.lastRefreshTimestamp && !currentTabPanel.value.nextAutoRefreshTimestamp)
-const refreshBesideTitle = computed(() => refreshCanSitBesideTitle.value && refreshFitsBesideTitle.value)
-/**
  * Whether the actions share the title's line on wide screens, above the tabs,
- * when the header doesn't fit onto one line.
+ * when the header doesn't fit onto one line. Phones always put them there:
+ * beside the title while they fit, otherwise on a line of their own below it,
+ * so the feed tabs sit right above the groups.
  * @type {import('vue').Ref<boolean>}
  */
 const actionsBesideTitle = ref(false)
@@ -1919,8 +1928,12 @@ function updateActionsBesideTitle(row) {
   const title = row.querySelector('.pageTitle')
   const actions = row.querySelector('.headerActions')
 
-  if (headerFitsOneRow.value || !window.matchMedia(WIDE_HEADER_QUERY).matches || title === null || actions === null) {
+  if (headerFitsOneRow.value || title === null || actions === null) {
     actionsBesideTitle.value = false
+    return
+  }
+  if (!window.matchMedia(WIDE_HEADER_QUERY).matches) {
+    actionsBesideTitle.value = true
     return
   }
 
@@ -1935,20 +1948,16 @@ function updateActionsBesideTitle(row) {
 
 /**
  * Mark all as seen moves beside the title when the actions don't fit there
- * together, on phones and wide screens. The title fills its line on phones, so
- * its content is measured instead of its box, which also keeps the measurement
- * the same while it shares the line.
+ * together on wide screens. The title's content is measured instead of its
+ * box, which keeps the measurement the same while it shares the line.
  * @param {HTMLElement} row
  */
 function updateMarkAllSeenBesideTitle(row) {
   const title = row.querySelector('.pageTitle')
   const button = row.querySelector('.markAllSeenButton')
-  // The bare widget itself is display: contents on phones, so its button is measured
-  const refresh = row.querySelector('.subscriptionsHeaderRefreshWidget .refreshButton')
 
   if (headerFitsOneRow.value || actionsBesideTitle.value || title === null) {
     markAllSeenBesideTitle.value = false
-    refreshFitsBesideTitle.value = false
     return
   }
 
@@ -1960,15 +1969,9 @@ function updateMarkAllSeenBesideTitle(row) {
   const titleWraps = titleBoxes.some(box => titleBoxes.some(other => other.top >= box.bottom))
   const columnGap = Number.parseFloat(getComputedStyle(row).columnGap) || 0
 
-  const titleActionsGap = Number.parseFloat(getComputedStyle(titleActionsRef.value).columnGap) || 0
-  let freeWidth = titleWraps ? -1 : contentBoxWidth(row) - titleContent.getBoundingClientRect().width - columnGap
+  const freeWidth = titleWraps ? -1 : contentBoxWidth(row) - titleContent.getBoundingClientRect().width - columnGap
 
   markAllSeenBesideTitle.value = button !== null && button.getBoundingClientRect().width <= freeWidth
-  if (markAllSeenBesideTitle.value) freeWidth -= button.getBoundingClientRect().width + titleActionsGap
-
-  // Wide screens show the refresh button with the other actions
-  refreshFitsBesideTitle.value = !window.matchMedia(WIDE_HEADER_QUERY).matches && refresh !== null &&
-    refresh.getBoundingClientRect().width <= freeWidth
 }
 
 const newFeedTabsRef = useTemplateRef('newFeedTabsRef')
@@ -2208,12 +2211,35 @@ function animateHeaderLayout() {
   headerLayoutSnapshot = { width, view, positions }
 }
 
+// The space kept above the tabs while the rows above them are collapsed
+const HEADER_COLLAPSED_PADDING = 8
+
+/**
+ * Mid-feed, only the tabs and the rows below them come back on phones. The
+ * offset is read from the layout, which ignores the header's transforms.
+ */
+function updateHeaderCollapse() {
+  const header = headerRef.value
+  const tabsRow = tabsRowRef.value
+  if (!(header instanceof HTMLElement) || !(tabsRow instanceof HTMLElement) || !isRendered(header)) return
+
+  let offset = 0
+  for (let element = tabsRow; element !== null && element !== header; element = element.offsetParent) {
+    offset += element.offsetTop
+  }
+  headerCollapse = headerFitsOneRow.value || !mobileHeaderLayout.matches
+    ? 0
+    : Math.max(0, offset - HEADER_COLLAPSED_PADDING)
+  header.style.setProperty('--subscriptions-header-collapse', `${headerCollapse}px`)
+}
+
 function updateHeaderLayout() {
   updateHeaderFitsOneRow()
   updateGroupsBesideNewFeedTabs()
   for (const tabs of headerRef.value?.querySelectorAll('.tabs, .newFeedTabs') ?? []) {
     fitTabLabels(tabs)
   }
+  updateHeaderCollapse()
 }
 
 // Labels can change without resizing tabs whose labels are shortened
@@ -2286,7 +2312,6 @@ watch([
   currentTabHasNewContent,
   headerFitsOneRow,
   markAllSeenBesideTitle,
-  refreshBesideTitle,
   actionsBesideTitle,
   newFeedView,
   visibleNewFeedTabs,

@@ -818,6 +818,45 @@ test.describe('subscription group bar layout', () => {
     }
     await expect(page.getByRole('button', { name: 'Edit Group' })).toBeVisible()
   })
+
+  test('keeps the Subscriptions groups on one line on phones, with the rest in a menu', { tag: '@scale' }, async ({ app, page }) => {
+    await setWindowSize(app, page, { width: 375, height: 800 })
+    await goTo(page, 'subscriptions')
+    await expect(feedVideo(page, 'Alpha Channel upload')).toBeVisible()
+
+    const bar = page.locator('.subscriptionGroups')
+    const expectOneLine = async () => {
+      const barBox = await bar.boundingBox()
+      const boxes = await groups(page).getByRole('tab').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().toJSON()))
+      expect(boxes.length).toBeGreaterThan(1)
+      expect(Math.max(...boxes.map(box => box.top)) - Math.min(...boxes.map(box => box.top))).toBeLessThan(1)
+      for (const box of boxes) expect(box.right).toBeLessThanOrEqual(barBox.x + barBox.width + 0.5)
+      return boxes.length
+    }
+    // All, the seven groups and Ungrouped don't fit beside each other
+    expect(await expectOneLine()).toBeLessThan(9)
+    await expect(groups(page).getByRole('tab', { name: 'History' })).toHaveCount(0)
+
+    // The groups that don't fit and the group actions open from the end of the line
+    await page.getByRole('button', { name: /more options/i }).click()
+    await expect(page.getByRole('menuitem', { name: 'New Group' })).toBeVisible()
+    await page.getByRole('menuitemradio', { name: 'History' }).click()
+    const history = groups(page).getByRole('tab', { name: 'History' })
+    await expect(history).toHaveAttribute('aria-selected', 'true')
+    await expect(history).toBeInViewport()
+    await expectOneLine()
+
+    // Keyboard selection reaches the groups that don't fit too. The closing
+    // sheet returns focus to its button first.
+    await expect(page.getByRole('menuitem', { name: 'New Group' })).toBeHidden()
+    await expect(page.getByRole('button', { name: /more options/i })).toBeFocused()
+    await history.focus()
+    await page.keyboard.press('End')
+    const ungrouped = groups(page).getByRole('tab', { name: 'Ungrouped' })
+    await expect(ungrouped).toHaveAttribute('aria-selected', 'true')
+    await expect(ungrouped).toBeFocused()
+    await expectOneLine()
+  })
 })
 
 test.describe('refresh errors in a group', () => {

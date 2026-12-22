@@ -1,5 +1,9 @@
 <template>
-  <div class="ftGroupBar">
+  <div
+    ref="bar"
+    class="ftGroupBar"
+    :class="{ singleLine }"
+  >
     <FtTabs
       class="groupTabs"
       role="tablist"
@@ -10,6 +14,7 @@
         :key="tab.id ?? ''"
         :ref="element => setTabRef(tab.id, element)"
         class="groupTab"
+        :class="{ overflowedTab: overflowIds.includes(tab.id) }"
         type="button"
         role="tab"
         :aria-selected="activeId === tab.id"
@@ -30,7 +35,32 @@
         >{{ tab.name }}</span>
       </button>
     </FtTabs>
-    <div class="groupActions">
+    <!-- On one line, the groups that don't fit and the group actions open from here -->
+    <button
+      v-if="singleLine"
+      ref="moreButton"
+      class="moreChip"
+      type="button"
+      aria-haspopup="menu"
+      :aria-label="overflowIds.length > 0
+        ? `${t('Channels.More Groups', { count: overflowIds.length })}, ${t('Video.More Options')}`
+        : t('Video.More Options')"
+      :title="t('Video.More Options')"
+      @click="openMoreMenu"
+    >
+      <template v-if="overflowIds.length > 0">
+        {{ t('Channels.More Groups', { count: overflowIds.length }) }}
+      </template>
+      <FtIcon
+        v-else
+        :icon="['fas', 'ellipsis']"
+        aria-hidden="true"
+      />
+    </button>
+    <div
+      v-else
+      class="groupActions"
+    >
       <FtIconButton
         v-if="canPin && editableGroup !== null"
         class="groupAction"
@@ -71,14 +101,16 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { nextTick } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtTabs from '../FtTabs/FtTabs.vue'
 
 import store from '../../store/index'
+import { openButtonMenu } from '../../helpers/buttonMenu'
 import { getGroupIconProp } from '../../helpers/groups'
+import { isRendered } from '../../helpers/rendered'
 
 const props = defineProps({
   /**
@@ -111,6 +143,15 @@ const props = defineProps({
   },
   /** Whether the selected group is pinned to the navigation */
   pinned: {
+    type: Boolean,
+    default: false
+  },
+  /**
+   * Keeps the groups on one line instead of wrapping them. The groups that
+   * don't fit, apart from the selected one, and the group actions move into
+   * a menu at the end of the line.
+   */
+  singleLine: {
     type: Boolean,
     default: false
   }
@@ -147,6 +188,103 @@ function focusTab(groupId) {
 }
 
 defineExpose({ focusTab })
+
+const bar = useTemplateRef('bar')
+const moreButton = useTemplateRef('moreButton')
+/**
+ * The groups that don't fit onto the line. They stay laid out, out of the
+ * row, so every width is known whichever groups are shown or selected.
+ * @type {import('vue').Ref<(string | null)[]>}
+ */
+const overflowIds = ref([])
+
+/** @param {string} value */
+function px(value) {
+  return Number.parseFloat(value) || 0
+}
+
+function updateOverflow() {
+  const container = bar.value
+  const more = moreButton.value
+  if (!props.singleLine || !container || !more) {
+    if (overflowIds.value.length > 0) overflowIds.value = []
+    return
+  }
+  // A background tab keeps its layout without rendering it.
+  if (!isRendered(container)) return
+
+  const style = getComputedStyle(container)
+  const gap = px(style.columnGap)
+  const available = container.getBoundingClientRect().width - px(style.paddingInlineStart) - px(style.paddingInlineEnd) -
+    more.getBoundingClientRect().width + 0.5
+  const tabs = props.tabs.map(tab => ({ id: tab.id, width: tabRefs.get(tab.id)?.getBoundingClientRect().width ?? 0 }))
+  // Each chip with the gap after it, before the next chip or the menu button
+  const rowWidth = items => items.reduce((sum, tab) => sum + tab.width + gap, 0)
+
+  let count = 0
+  while (count < tabs.length && rowWidth(tabs.slice(0, count + 1)) <= available) count++
+  // The selected group always keeps its chip, after the ones that fit beside it.
+  const selected = tabs.findIndex(tab => tab.id === props.activeId)
+  if (selected >= count) {
+    count = 0
+    while (count < selected && rowWidth([...tabs.slice(0, count + 1), tabs[selected]]) <= available) count++
+  }
+  const overflow = tabs.filter((tab, index) => index >= count && index !== selected).map(tab => tab.id)
+  if (overflow.join('\n') !== overflowIds.value.join('\n')) overflowIds.value = overflow
+}
+
+/** @type {ResizeObserver | null} */
+let resizeObserver = null
+
+function observeOverflow() {
+  resizeObserver?.disconnect()
+  if (!props.singleLine || !bar.value) {
+    updateOverflow()
+    return
+  }
+  resizeObserver ??= new ResizeObserver(updateOverflow)
+  // The chips change width without resizing the bar, such as with their names.
+  resizeObserver.observe(bar.value)
+  for (const tab of tabRefs.values()) resizeObserver.observe(tab)
+  if (moreButton.value) resizeObserver.observe(moreButton.value)
+}
+
+onMounted(observeOverflow)
+onBeforeUnmount(() => resizeObserver?.disconnect())
+watch(() => [props.singleLine, props.tabs], () => nextTick(observeOverflow))
+// The selected group swaps in before the page paints.
+watch(() => props.activeId, updateOverflow, { flush: 'post' })
+
+const moreMenuItems = computed(() => {
+  const overflowTabs = props.tabs.filter(tab => overflowIds.value.includes(tab.id)).map(tab => ({
+    type: 'radio',
+    label: tab.name,
+    icon: tab.icon ? getGroupIconProp(tab.icon) : undefined,
+    checked: false,
+    enabled: true,
+    run: () => selectGroup(tab.id)
+  }))
+  const group = props.editableGroup
+  const actions = [
+    ...group !== null
+      ? [{ label: t('Subscription Groups.Edit Group'), icon: ['fas', 'pencil'], enabled: true, run: () => emit('edit', group) }]
+      : [],
+    ...props.canPin && group !== null
+      ? [{
+          label: props.pinned ? t('User Playlists.Unpin from Navigation') : t('User Playlists.Pin to Navigation'),
+          icon: ['fas', props.pinned ? 'thumbtack-slash' : 'thumbtack'],
+          enabled: true,
+          run: () => emit('toggle-pin', group)
+        }]
+      : [],
+    { label: t('Subscription Groups.New Group'), icon: ['fas', 'plus'], enabled: true, run: () => emit('edit', null) }
+  ]
+  return overflowTabs.length > 0 ? [...overflowTabs, { type: 'separator' }, ...actions] : actions
+})
+
+function openMoreMenu() {
+  openButtonMenu(moreButton.value, moreMenuItems, t('Subscription Groups.Groups'))
+}
 
 /**
  * @param {KeyboardEvent} event
