@@ -662,6 +662,19 @@ Settings:
     Mobile Hint: "미니 플레이어를 위로 스와이프하면 동영상으로 돌아가고, 옆으로 스와이프하면 다음 또는 이전 동영상을 재생합니다."
     Desktop Mini Player: "데스크톱 미니 플레이어"
     Mobile Mini Player: "모바일 미니 플레이어"
+  Media Notification:
+    Title: "미디어 알림"
+    Customize: "미디어 알림 사용자 지정"
+    Add Button: "버튼 추가"
+    Empty: "선택된 추가 버튼 없음"
+    Hint: "Android는 이전, 재생, 다음 옆에 들어가는 첫 번째 버튼들을 표시합니다. 동영상에 이전 또는 다음 동영상이 없으면 첫 번째 버튼들이 그 자리를 대신합니다. 버튼은 해당되는 동영상에서만 표시됩니다."
+    Playlist: "재생 목록"
+    Single Video: "단일 동영상"
+    Rewind: "되감기"
+    Fast Forward: "빨리 감기"
+    Previous Chapter: "이전 챕터"
+    Next Chapter: "다음 챕터"
+    Add Marker: "마커 추가"
   Quick Settings:
     Quick Settings: 빠른 설정
     Customize Quick Settings: 빠른 설정 맞춤설정
@@ -1470,6 +1483,7 @@ Settings:
       DLNA Description: 네트워크의 스마트 TV 및 미디어 플레이어
       Cast To: 전송 대상
       Hide Video Description: 재생을 계속하면서 동영상을 검게 가립니다
+      Rotate Screen Description: 회전이 잠겨 있어도 전체 화면을 세로와 가로로 전환합니다
     Auto Select Dubs: 읽을 수 없는 언어의 동영상을 더빙으로 재생
     Data Saver:
       Data Saver: "데이터 절약"
@@ -3030,6 +3044,7 @@ Video:
       Note: 메모
     Hide Video: 동영상 숨기기
     Rotate to Landscape: '가로로 회전'
+    Rotate Screen: 화면 회전
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': '프리롤 광고 남은 시간: {remindingTimeSeconds}초'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'SABR 대기 남은 시간: {remindingTimeSeconds}초'

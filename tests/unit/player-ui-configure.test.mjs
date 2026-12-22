@@ -5,7 +5,7 @@ import vm from 'node:vm'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 
 import { getDefaultPlayerMenuControls } from '../../src/renderer/helpers/playerMenuControls.js'
-import { DEFAULT_CONTROL_BAR_BUTTONS, getControlBarButtonDefinitions, getRemovedControlBarButtons } from '../../src/renderer/helpers/controlBarButtons.js'
+import { CONTROL_BAR_BUTTON_DEFINITIONS, DEFAULT_CONTROL_BAR_BUTTONS, getRemovedControlBarButtons } from '../../src/renderer/helpers/controlBarButtons.js'
 
 const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
 
@@ -61,7 +61,7 @@ function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = {}) {
     hasTouchScreen: () => false,
     hasCoarsePointer: () => false,
     DEFAULT_CONTROL_BAR_BUTTONS,
-    getControlBarButtonDefinitions,
+    CONTROL_BAR_BUTTON_DEFINITIONS,
     getRemovedControlBarButtons,
     store: { getters: { getControlBarButtons: DEFAULT_CONTROL_BAR_BUTTONS, getHiddenPlayerMenuControls: [], getPlayerMenuControls: getDefaultPlayerMenuControls(false) } },
     isLive: ref(false),
@@ -84,6 +84,7 @@ function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = {}) {
     showHideVideoToggle: ref(false),
     mirrorVideoPossible: ref(false),
     rotateVideoPossible: ref(false),
+    showRotateScreenButton: ref(false),
     showMonoAudioToggle: ref(false),
     showMusicModeToggle: ref(false),
     showSkipSilenceButton: ref(false),

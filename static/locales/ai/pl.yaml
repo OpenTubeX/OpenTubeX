@@ -359,6 +359,19 @@ Settings:
     Mobile Hint: "Przesuń mini odtwarzacz w górę, aby wrócić do filmu, lub w bok, aby odtworzyć następny lub poprzedni film."
     Desktop Mini Player: "Mini odtwarzacz na komputerze"
     Mobile Mini Player: "Mini odtwarzacz na telefonie"
+  Media Notification:
+    Title: "Powiadomienie multimedialne"
+    Customize: "Dostosuj powiadomienie multimedialne"
+    Add Button: "Dodaj przycisk"
+    Empty: "Nie wybrano dodatkowych przycisków"
+    Hint: "Android wyświetla pierwsze przyciski, które mieszczą się obok przycisków Poprzedni, Odtwarzaj i Dalej. Gdy film nie ma poprzedniego ani następnego filmu, ich miejsce zajmują pierwsze przyciski. Przyciski pojawiają się tylko przy filmach, których dotyczą."
+    Playlist: "Playlista"
+    Single Video: "Pojedynczy film"
+    Rewind: "Przewiń do tyłu"
+    Fast Forward: "Przewiń do przodu"
+    Previous Chapter: "Poprzedni rozdział"
+    Next Chapter: "Następny rozdział"
+    Add Marker: "Dodaj zakładkę"
   Quick Settings:
     Customize Quick Settings: Dostosuj szybkie ustawienia
     Add Setting: Dodaj ustawienie
@@ -878,6 +891,7 @@ Settings:
       DLNA Description: Smart TV i odtwarzacze multimediów w Twojej sieci
       Cast To: Przesyłaj do
       Hide Video Description: Zaczernia wideo, które nadal jest odtwarzane
+      Rotate Screen Description: Przełącza pełny ekran między orientacją pionową a poziomą, nawet gdy obracanie jest zablokowane
     Autoplay Next Short: Automatycznie odtwarzaj następny film short
     Auto Select Dubs: Odtwarzaj z dubbingiem filmy w językach, których nie rozumiesz
     Data Saver:
@@ -1978,6 +1992,7 @@ Video:
       Note: Notatka
     Hide Video: Ukryj wideo
     Rotate to Landscape: 'Obróć do poziomu'
+    Rotate Screen: Obróć ekran
   External Media:
     Open Local Network Link: "Otworzyć {url}? Ten link prowadzi do tego komputera lub Twojej sieci lokalnej."
     Dislikes: "Niepolubienie | Niepolubienia | Niepolubień"

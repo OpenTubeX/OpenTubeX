@@ -569,6 +569,19 @@ Settings:
     Mobile Hint: "ミニプレーヤーを上にスワイプすると動画に戻り、左右にスワイプすると次または前の動画を再生します。"
     Desktop Mini Player: "デスクトップのミニプレーヤー"
     Mobile Mini Player: "モバイルのミニプレーヤー"
+  Media Notification:
+    Title: "メディア通知"
+    Customize: "メディア通知をカスタマイズ"
+    Add Button: "ボタンを追加"
+    Empty: "追加のボタンが選択されていません"
+    Hint: "Android では、「前へ」「再生」「次へ」の横に収まる最初のボタンが表示されます。前または次の動画がない場合は、最初のボタンがその位置に表示されます。ボタンは対象となる動画でのみ表示されます。"
+    Playlist: "再生リスト"
+    Single Video: "単一の動画"
+    Rewind: "巻き戻し"
+    Fast Forward: "早送り"
+    Previous Chapter: "前のチャプター"
+    Next Chapter: "次のチャプター"
+    Add Marker: "マーカーを追加"
   Quick Settings:
     Quick Settings: クイック設定
     Customize Quick Settings: クイック設定をカスタマイズ
@@ -1290,6 +1303,7 @@ Settings:
       DLNA Description: ネットワーク上のスマートテレビやメディアプレーヤー
       Cast To: キャスト先
       Hide Video Description: 再生を続けたまま動画を黒く表示します
+      Rotate Screen Description: 回転がロックされていても、全画面表示を縦向きと横向きで切り替えます
     Auto Select Dubs: 読めない言語の動画を吹き替えで再生
     Data Saver:
       Data Saver: "データセーバー"
@@ -2672,6 +2686,7 @@ Video:
       Note: メモ
     Hide Video: 動画を非表示
     Rotate to Landscape: '横向きに回転'
+    Rotate Screen: 画面を回転
   External Media:
     Open Local Network Link: "{url} を開きますか？このリンクはこのコンピューターまたはローカルネットワークを指しています。"
     Dislikes: "低評価"

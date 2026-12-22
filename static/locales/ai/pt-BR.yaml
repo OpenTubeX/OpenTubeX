@@ -522,6 +522,19 @@ Settings:
     Mobile Hint: "Deslize o miniplayer para cima para voltar ao vídeo, ou para os lados para reproduzir o vídeo seguinte ou anterior."
     Desktop Mini Player: "Miniplayer no computador"
     Mobile Mini Player: "Miniplayer no celular"
+  Media Notification:
+    Title: "Notificação de mídia"
+    Customize: "Personalizar notificação de mídia"
+    Add Button: "Adicionar botão"
+    Empty: "Nenhum botão extra selecionado"
+    Hint: "O Android mostra os primeiros botões que cabem ao lado de Anterior, Reproduzir e Próximo. Quando um vídeo não tem vídeo anterior ou próximo, os primeiros botões ocupam o lugar deles. Os botões só aparecem nos vídeos aos quais se aplicam."
+    Playlist: "Playlist"
+    Single Video: "Vídeo único"
+    Rewind: "Retroceder"
+    Fast Forward: "Avançar"
+    Previous Chapter: "Capítulo anterior"
+    Next Chapter: "Próximo capítulo"
+    Add Marker: "Adicionar marcador"
   Quick Settings:
     Quick Settings: Configurações rápidas
     Customize Quick Settings: Personalizar configurações rápidas
@@ -1243,6 +1256,7 @@ Settings:
       DLNA Description: Smart TVs e reprodutores de mídia na sua rede
       Cast To: Transmitir para
       Hide Video Description: Deixa o vídeo preto enquanto ele continua sendo reproduzido
+      Rotate Screen Description: Alterna a tela cheia entre retrato e paisagem, mesmo com a rotação bloqueada
     Auto Select Dubs: Reproduzir dublados os vídeos em idiomas que você não consegue ler
     Data Saver:
       Data Saver: "Economia de dados"
@@ -2626,6 +2640,7 @@ Video:
       Note: Nota
     Hide Video: Ocultar vídeo
     Rotate to Landscape: 'Girar para paisagem'
+    Rotate Screen: Girar tela
   External Media:
     Open Local Network Link: "Abrir {url}? Este link aponta para este computador ou para sua rede local."
     Dislikes: "Desgosto | Desgostos | Desgostos"

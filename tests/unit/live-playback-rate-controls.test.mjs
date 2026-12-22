@@ -4,7 +4,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 import { getDefaultPlayerMenuControls } from '../../src/renderer/helpers/playerMenuControls.js'
-import { DEFAULT_CONTROL_BAR_BUTTONS, getControlBarButtonDefinitions, getRemovedControlBarButtons } from '../../src/renderer/helpers/controlBarButtons.js'
+import { CONTROL_BAR_BUTTON_DEFINITIONS, DEFAULT_CONTROL_BAR_BUTTONS, getRemovedControlBarButtons } from '../../src/renderer/helpers/controlBarButtons.js'
 
 const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
 function computedSource(name) {
@@ -25,7 +25,7 @@ function controls(props, overflow = false, quickBar = true, playerIsLive = props
     isCapacitorMobilePlayer: () => false,
     store: { getters: { getControlBarButtons: DEFAULT_CONTROL_BAR_BUTTONS, getHiddenPlayerMenuControls: [], getPlayerMenuControls: getDefaultPlayerMenuControls(false) } },
     DEFAULT_CONTROL_BAR_BUTTONS,
-    getControlBarButtonDefinitions,
+    CONTROL_BAR_BUTTON_DEFINITIONS,
     getRemovedControlBarButtons,
     getBigButtons: () => [],
     isDoubleClickForFullscreenEnabled: () => true,
@@ -40,7 +40,7 @@ function controls(props, overflow = false, quickBar = true, playerIsLive = props
   for (const name of [
     'displayVideoPlayButton', 'contextMenuElements', 'hasMultipleAudioTracks', 'useVrMode',
     'enableScreenshot', 'enableTimestampNotes', 'useSponsorBlock', 'audioOnlyMedia', 'audioPlayerMode', 'videoZoomPossible',
-    'showLightsOffToggle', 'showHideVideoToggle', 'showMonoAudioToggle', 'showMusicModeToggle', 'showSkipSilenceButton', 'mirrorVideoPossible', 'rotateVideoPossible',
+    'showLightsOffToggle', 'showHideVideoToggle', 'showMonoAudioToggle', 'showMusicModeToggle', 'showSkipSilenceButton', 'mirrorVideoPossible', 'rotateVideoPossible', 'showRotateScreenButton',
     'voiceOverTranslationAvailable', 'disableAbRepeat', 'seekHistoryAvailable',
   ]) state[name] = { value: false }
   return vm.runInNewContext(`${computedSource('seekingIsPossible')}\n${computedSource('showPlaybackRateControls')}\n${computedSource('uiConfig')}\nuiConfig.value`, state)

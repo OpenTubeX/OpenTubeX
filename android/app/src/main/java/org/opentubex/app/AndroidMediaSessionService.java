@@ -38,7 +38,6 @@ public class AndroidMediaSessionService extends Service {
     private static final String ACTION_CONTROL_PREFIX = "org.opentubex.app.media.CONTROL.";
     private static final String CHANNEL_ID = OpenTubeXNotificationChannels.MEDIA_PLAYBACK_ID;
     private static final int NOTIFICATION_ID = 0x4d454449;
-    private static final double DEFAULT_SEEK_SECONDS = 10;
     private static final long PAUSED_WAKE_LOCK_GRACE_MS = 15_000;
 
     private PowerManager.WakeLock playbackWakeLock;
@@ -119,31 +118,22 @@ public class AndroidMediaSessionService extends Service {
                 );
             }
 
+            // Without an offset, the renderer seeks by the user's interval.
             @Override
             public void onRewind() {
-                AndroidMediaSessionPlugin.emitAction(
-                    AndroidMediaActions.SEEK_BACKWARD,
-                    null,
-                    DEFAULT_SEEK_SECONDS
-                );
+                AndroidMediaSessionPlugin.emitAction(AndroidMediaActions.SEEK_BACKWARD);
+            }
+
+            @Override
+            public void onFastForward() {
+                AndroidMediaSessionPlugin.emitAction(AndroidMediaActions.SEEK_FORWARD);
             }
 
             @Override
             public void onCustomAction(String action, Bundle extras) {
                 // Android 13+ shows custom actions in the system media controls,
                 // including on the lock screen.
-                if (AndroidMediaActions.MARK.equals(action)) {
-                    AndroidMediaSessionPlugin.emitAction(AndroidMediaActions.MARK);
-                }
-            }
-
-            @Override
-            public void onFastForward() {
-                AndroidMediaSessionPlugin.emitAction(
-                    AndroidMediaActions.SEEK_FORWARD,
-                    null,
-                    DEFAULT_SEEK_SECONDS
-                );
+                if (AndroidMediaActions.isCustom(action)) AndroidMediaSessionPlugin.emitAction(action);
             }
         });
         mediaSession.setActive(true);
@@ -192,6 +182,7 @@ public class AndroidMediaSessionService extends Service {
         }
 
         Set<String> actions = readActions(state.optJSONArray("actions"));
+        List<String> customActions = readCustomActions(state.optJSONArray("customActions"), actions);
         long durationMs = secondsToMillis(state.optDouble("duration", 0));
         float playbackRate = (float) Math.max(0, state.optDouble("playbackRate", 1));
         long positionMs = secondsToMillis(state.optDouble("position", 0));
@@ -237,11 +228,15 @@ public class AndroidMediaSessionService extends Service {
         PlaybackState.Builder playback = new PlaybackState.Builder()
             .setActions(toPlaybackActions(actions))
             .setState(nativeState, positionMs, playbackRate);
-        if (actions.contains(AndroidMediaActions.MARK)) {
+        // Android 13+ builds its media controls from the playback state and
+        // ignores the notification's buttons. Its controls skip the rewind and
+        // fast forward actions, so those are custom actions there too. Custom
+        // actions fill the places of previous and next when those are missing.
+        for (String action : customActions) {
             playback.addCustomAction(new PlaybackState.CustomAction.Builder(
-                AndroidMediaActions.MARK,
-                text(R.string.media_mark),
-                R.drawable.ic_media_mark
+                action,
+                text(customActionLabel(action)),
+                customActionIcon(action)
             ).build());
         }
         mediaSession.setPlaybackState(playback.build());
@@ -250,19 +245,20 @@ public class AndroidMediaSessionService extends Service {
         String nextNotificationSignature = AndroidMediaNotificationState.notificationSignature(
             nextMetadataSignature,
             playbackState,
-            actions
+            actions,
+            customActions
         );
         // Every startForegroundService request needs an acknowledgement, even
         // when Android demoted an existing service whose notification is unchanged.
         if ((startId != 0 || !nextNotificationSignature.equals(notificationSignature)) &&
-            enterForeground(state, actions)) {
+            enterForeground(state, actions, customActions)) {
             notificationSignature = nextNotificationSignature;
         }
     }
 
-    private boolean enterForeground(JSONObject state, Set<String> actions) {
+    private boolean enterForeground(JSONObject state, Set<String> actions, List<String> customActions) {
         try {
-            startForeground(NOTIFICATION_ID, buildNotification(state, actions));
+            startForeground(NOTIFICATION_ID, buildNotification(state, actions, customActions));
             return true;
         } catch (IllegalStateException error) {
             // Android 12+ refuses this in the background, including after it
@@ -306,7 +302,7 @@ public class AndroidMediaSessionService extends Service {
         mainHandler.post(runnable);
     }
 
-    private Notification buildNotification(JSONObject state, Set<String> actions) {
+    private Notification buildNotification(JSONObject state, Set<String> actions, List<String> customActions) {
         Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
             ? new Notification.Builder(this, CHANNEL_ID)
             : new Notification.Builder(this);
@@ -322,7 +318,11 @@ public class AndroidMediaSessionService extends Service {
             .setOngoing("playing".equals(state.optString("playbackState")));
         if (artwork != null) builder.setLargeIcon(artwork);
 
-        List<String> notificationActions = notificationActions(actions, state.optString("playbackState"));
+        List<String> notificationActions = AndroidMediaNotificationState.notificationActions(
+            actions,
+            customActions,
+            state.optString("playbackState")
+        );
         int[] compactIndices = compactActionIndices(notificationActions);
         for (int index = 0; index < notificationActions.size(); index++) {
             builder.addAction(buildNotificationAction(notificationActions.get(index), index));
@@ -349,28 +349,59 @@ public class AndroidMediaSessionService extends Service {
                 icon = android.R.drawable.ic_media_next;
                 label = R.string.media_next;
                 break;
-            case AndroidMediaActions.SEEK_BACKWARD:
-                icon = android.R.drawable.ic_media_rew;
-                label = R.string.media_rewind;
-                break;
-            case AndroidMediaActions.SEEK_FORWARD:
-                icon = android.R.drawable.ic_media_ff;
-                label = R.string.media_fast_forward;
-                break;
             case AndroidMediaActions.STOP:
                 icon = android.R.drawable.ic_menu_close_clear_cancel;
                 label = R.string.media_stop;
                 break;
-            case AndroidMediaActions.MARK:
-                icon = R.drawable.ic_media_mark;
-                label = R.string.media_mark;
-                break;
-            default:
+            case AndroidMediaActions.PLAY:
                 icon = android.R.drawable.ic_media_play;
                 label = R.string.media_play;
                 break;
+            default:
+                icon = customActionIcon(action);
+                label = customActionLabel(action);
+                break;
         }
         return new Notification.Action.Builder(icon, text(label), controlIntent(action, requestCode)).build();
+    }
+
+    private static int customActionIcon(String action) {
+        switch (action) {
+            case AndroidMediaActions.SEEK_BACKWARD:
+                return R.drawable.ic_media_rewind;
+            case AndroidMediaActions.SEEK_FORWARD:
+                return R.drawable.ic_media_fast_forward;
+            case AndroidMediaActions.PREVIOUS_CHAPTER:
+                return R.drawable.ic_media_previous_chapter;
+            case AndroidMediaActions.NEXT_CHAPTER:
+                return R.drawable.ic_media_next_chapter;
+            case AndroidMediaActions.ENABLE_LOOP:
+                return R.drawable.ic_media_loop;
+            // Shows that the video loops, like a switch that is on.
+            case AndroidMediaActions.DISABLE_LOOP:
+                return R.drawable.ic_media_loop_on;
+            default:
+                return R.drawable.ic_media_mark;
+        }
+    }
+
+    private static int customActionLabel(String action) {
+        switch (action) {
+            case AndroidMediaActions.SEEK_BACKWARD:
+                return R.string.media_rewind;
+            case AndroidMediaActions.SEEK_FORWARD:
+                return R.string.media_fast_forward;
+            case AndroidMediaActions.PREVIOUS_CHAPTER:
+                return R.string.media_previous_chapter;
+            case AndroidMediaActions.NEXT_CHAPTER:
+                return R.string.media_next_chapter;
+            case AndroidMediaActions.ENABLE_LOOP:
+                return R.string.media_enable_loop;
+            case AndroidMediaActions.DISABLE_LOOP:
+                return R.string.media_disable_loop;
+            default:
+                return R.string.media_mark;
+        }
     }
 
     private PendingIntent openAppIntent() {
@@ -398,9 +429,7 @@ public class AndroidMediaSessionService extends Service {
 
     private void dispatchNotificationAction(String action) {
         if (!AndroidMediaActions.isSupported(action)) return;
-        if (AndroidMediaActions.SEEK_BACKWARD.equals(action) || AndroidMediaActions.SEEK_FORWARD.equals(action)) {
-            AndroidMediaSessionPlugin.emitAction(action, null, DEFAULT_SEEK_SECONDS);
-        } else if (AndroidMediaActions.startsPlayback(action)) {
+        if (AndroidMediaActions.startsPlayback(action)) {
             startPlaybackAction(action);
         } else {
             AndroidMediaSessionPlugin.emitAction(action);
@@ -420,8 +449,10 @@ public class AndroidMediaSessionService extends Service {
      * reach its own playing update before that window ends.
      */
     private void promoteForPlayback() {
-        if (currentState == null ||
-            !enterForeground(currentState, readActions(currentState.optJSONArray("actions")))) return;
+        if (currentState == null) return;
+        Set<String> actions = readActions(currentState.optJSONArray("actions"));
+        List<String> customActions = readCustomActions(currentState.optJSONArray("customActions"), actions);
+        if (!enterForeground(currentState, actions, customActions)) return;
         // Keep the CPU awake until the renderer reports playback.
         mainHandler.removeCallbacks(releasePlaybackWakeLock);
         if (!playbackWakeLock.isHeld()) playbackWakeLock.acquire();
@@ -456,12 +487,13 @@ public class AndroidMediaSessionService extends Service {
                 icon = R.drawable.ic_pip_next;
                 label = R.string.media_next;
                 break;
+            // They seek by the user's interval, which an icon showing 10 seconds would misstate.
             case AndroidMediaActions.SEEK_BACKWARD:
-                icon = R.drawable.ic_pip_rewind;
+                icon = R.drawable.ic_media_rewind;
                 label = R.string.media_rewind;
                 break;
             case AndroidMediaActions.SEEK_FORWARD:
-                icon = R.drawable.ic_pip_forward;
+                icon = R.drawable.ic_media_fast_forward;
                 label = R.string.media_fast_forward;
                 break;
             default:
@@ -471,14 +503,6 @@ public class AndroidMediaSessionService extends Service {
         }
         String title = text(label);
         return new RemoteAction(Icon.createWithResource(this, icon), title, title, controlIntent(action, requestCode));
-    }
-
-    private List<String> notificationActions(Set<String> actions, String playbackState) {
-        List<String> result = transportActions(actions, playbackState);
-        // Before Android 13, the expanded notification offers the custom action.
-        if (actions.contains(AndroidMediaActions.MARK)) result.add(AndroidMediaActions.MARK);
-        if (actions.contains(AndroidMediaActions.STOP)) result.add(AndroidMediaActions.STOP);
-        return result;
     }
 
     private List<String> transportActions(Set<String> actions, String playbackState) {
@@ -509,6 +533,19 @@ public class AndroidMediaSessionService extends Service {
             if (AndroidMediaActions.isSupported(action)) actions.add(action);
         }
         return actions;
+    }
+
+    /** The user's extra buttons in their order, for the actions the video offers. */
+    private List<String> readCustomActions(JSONArray values, Set<String> actions) {
+        List<String> result = new ArrayList<>();
+        if (values == null) return result;
+        for (int index = 0; index < values.length(); index++) {
+            String action = values.optString(index);
+            if (AndroidMediaActions.isCustom(action) && actions.contains(action) && !result.contains(action)) {
+                result.add(action);
+            }
+        }
+        return result;
     }
 
     private long toPlaybackActions(Set<String> actions) {

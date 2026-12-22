@@ -26,6 +26,7 @@ import { LoopButton } from '../player-components/LoopButton'
 import { PictureInPictureButton } from '../player-components/PictureInPictureButton'
 import { QualitySelection } from '../player-components/QualitySelection'
 import { QuickPlaybackRateBar } from '../player-components/QuickPlaybackRateBar'
+import { RotateScreenButton } from '../player-components/RotateScreenButton'
 import { SeekHistoryMenu } from '../player-components/SeekHistoryMenu'
 import { SleepTimer } from '../player-components/SleepTimer'
 import { SponsorBlockControlButton } from '../player-components/SponsorBlockControlButton'
@@ -49,6 +50,7 @@ const { t } = i18n.global
  * @property {import('vue').Ref<boolean>} isLive
  * @property {() => boolean} isFullscreenOrFullWindow
  * @property {() => boolean} isPlayerFullscreenOrFullWindow
+ * @property {import('vue').Ref<boolean>} rotateScreenAvailable
  * @property {(textTracks: shaka.extern.Track[], caption: object) => shaka.extern.Track | null} findMatchingTextTrack
  * @property {(caption: object, player: shaka.Player) => Promise<boolean>} selectCaptionTranslation
  * @property {(caption: object, activeTrack: shaka.extern.Track | undefined) => boolean} isShownAsMainCaption
@@ -456,6 +458,12 @@ export const OWN_ELEMENTS = [
     registries: ['overflow'],
     available: isAndroid,
     create: (ctx, rootElement, controls) => new LockControlsButton(ctx.events, rootElement, controls, ctx.isPlayerFullscreenOrFullWindow),
+  },
+  {
+    name: 'ft_rotate_screen',
+    registries: ['controls', 'overflow'],
+    available: () => process.env.IS_CAPACITOR,
+    create: (ctx, rootElement, controls) => new RotateScreenButton(ctx.events, rootElement, controls, ctx.rotateScreenAvailable),
   },
   copyVideoUrlButton('youtube', false),
   copyVideoUrlButton('youtube', true),

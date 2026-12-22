@@ -331,6 +331,8 @@ export const SETTING_TRAITS = Object.freeze({
   switchTabsWithMouseWheel: { deviceLocal: true },
   enterFullscreenOnDisplayRotate: { deviceLocal: true },
   fullscreenActions: { deviceLocal: true },
+  // How many buttons fit depends on the device's Android version.
+  mediaNotificationButtons: { deviceLocal: true },
   alwaysShowScrollbars: { deviceLocal: true },
   scrollSpeed: { deviceLocal: true },
   scrollbarThumbWidth: { deviceLocal: true },

@@ -569,6 +569,19 @@ Settings:
     Mobile Hint: "Geser pemutar mini ke atas untuk kembali ke video, atau ke samping untuk memutar video berikutnya atau sebelumnya."
     Desktop Mini Player: "Pemutar mini desktop"
     Mobile Mini Player: "Pemutar mini seluler"
+  Media Notification:
+    Title: "Notifikasi media"
+    Customize: "Sesuaikan notifikasi media"
+    Add Button: "Tambahkan tombol"
+    Empty: "Tidak ada tombol tambahan yang dipilih"
+    Hint: "Android menampilkan tombol pertama yang muat di samping Sebelumnya, Putar, dan Berikutnya. Jika video tidak memiliki video sebelumnya atau berikutnya, tombol pertama akan menggantikan posisinya. Tombol hanya muncul di video yang relevan."
+    Playlist: "Daftar putar"
+    Single Video: "Video tunggal"
+    Rewind: "Mundur"
+    Fast Forward: "Maju cepat"
+    Previous Chapter: "Bab sebelumnya"
+    Next Chapter: "Bab berikutnya"
+    Add Marker: "Tambah penanda"
   Quick Settings:
     Quick Settings: Pengaturan cepat
     Customize Quick Settings: Sesuaikan pengaturan cepat
@@ -1291,6 +1304,7 @@ Settings:
       DLNA Description: Smart TV dan pemutar media di jaringan Anda
       Cast To: Transmisikan ke
       Hide Video Description: Menghitamkan video sementara video tetap diputar
+      Rotate Screen Description: Mengganti layar penuh antara potret dan lanskap, meskipun rotasi dikunci
     Auto Select Dubs: Putar Video dalam Bahasa yang Tidak Anda Baca dengan Sulih Suara
     Data Saver:
       Data Saver: "Penghemat data"
@@ -2685,6 +2699,7 @@ Video:
       Note: Catatan
     Hide Video: Sembunyikan Video
     Rotate to Landscape: 'Putar ke lanskap'
+    Rotate Screen: Putar layar
   Station: Stasiun
   Playlist:
     Unavailable videos are hidden: '{count} video yang tidak tersedia disembunyikan'

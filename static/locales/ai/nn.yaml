@@ -580,6 +580,19 @@ Settings:
     Mobile Hint: "Sveip minispelaren opp for å gå tilbake til videoen, eller til sida for å spele av neste eller førre video."
     Desktop Mini Player: "Minispelar på datamaskin"
     Mobile Mini Player: "Minispelar på mobil"
+  Media Notification:
+    Title: "Medievarsel"
+    Customize: "Tilpass medievarselet"
+    Add Button: "Legg til knapp"
+    Empty: "Ingen ekstra knappar valde"
+    Hint: "Android viser dei første knappane som får plass ved sida av Forrige, Spel av og Neste. Når ein video ikkje har nokon førre eller neste video, tek dei første knappane plassen deira. Knappar blir berre viste på videoar dei gjeld for."
+    Playlist: "Speleliste"
+    Single Video: "Enkeltvideo"
+    Rewind: "Spol tilbake"
+    Fast Forward: "Spol framover"
+    Previous Chapter: "Førre kapittel"
+    Next Chapter: "Neste kapittel"
+    Add Marker: "Legg til markør"
   Quick Settings:
     Quick Settings: Snøgginnstillingar
     Customize Quick Settings: Tilpass snøgginnstillingar
@@ -1388,6 +1401,7 @@ Settings:
       DLNA Description: Smart-TV-ar og mediespelarar på nettverket ditt
       Cast To: Kast til
       Hide Video Description: Gjer videoen svart medan han held fram med å spele
+      Rotate Screen Description: Byter fullskjerm mellom ståande og liggjande, også når rotasjon er låst
     Auto Select Dubs: Spel av videoar på språk du ikkje kan lese, med dubbing
     Data Saver:
       Data Saver: "Datasparing"
@@ -2953,6 +2967,7 @@ Video:
       Note: Notat
     Hide Video: Skjul video
     Rotate to Landscape: 'Roter til liggjande'
+    Rotate Screen: Roter skjermen
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Attverande tid for førehandsannonsen: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Attverande ventetid for SABR: {remindingTimeSeconds}s'

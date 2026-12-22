@@ -569,6 +569,19 @@ Settings:
     Mobile Hint: "Palaa videoon pyyhkäisemällä pienoissoitinta ylöspäin, tai toista seuraava tai edellinen video pyyhkäisemällä sivulle."
     Desktop Mini Player: "Tietokoneen pienoissoitin"
     Mobile Mini Player: "Mobiilin pienoissoitin"
+  Media Notification:
+    Title: "Mediailmoitus"
+    Customize: "Muokkaa mediailmoitusta"
+    Add Button: "Lisää painike"
+    Empty: "Lisäpainikkeita ei ole valittu"
+    Hint: "Android näyttää ensimmäiset painikkeet, jotka mahtuvat Edellinen-, Toista- ja Seuraava-painikkeiden viereen. Kun videolla ei ole edellistä tai seuraavaa videota, ensimmäiset painikkeet tulevat niiden paikalle. Painikkeet näkyvät vain videoissa, joihin ne soveltuvat."
+    Playlist: "Soittolista"
+    Single Video: "Yksittäinen video"
+    Rewind: "Kelaa taaksepäin"
+    Fast Forward: "Kelaa eteenpäin"
+    Previous Chapter: "Edellinen osio"
+    Next Chapter: "Seuraava osio"
+    Add Marker: "Lisää merkki"
   Quick Settings:
     Quick Settings: Pika-asetukset
     Customize Quick Settings: Mukauta pika-asetuksia
@@ -1291,6 +1304,7 @@ Settings:
       DLNA Description: Älytelevisiot ja mediasoittimet verkossasi
       Cast To: Suoratoista kohteeseen
       Hide Video Description: Muuttaa videon mustaksi sen toiston jatkuessa
+      Rotate Screen Description: Vaihtaa koko näytön pysty- ja vaakasuunnan välillä, vaikka kierto olisi lukittu
     Auto Select Dubs: Toista jälkiäänitettyinä videot kielillä, joita et osaa lukea
     Data Saver:
       Data Saver: "Datansäästö"
@@ -2681,6 +2695,7 @@ Video:
       Note: Muistiinpano
     Hide Video: Piilota video
     Rotate to Landscape: 'Käännä vaakasuuntaan'
+    Rotate Screen: Käännä näyttö
   Station: Asema
   External Media:
     Open Local Network Link: "Avataanko {url}? Tämä linkki osoittaa tähän tietokoneeseen tai lähiverkkoosi."

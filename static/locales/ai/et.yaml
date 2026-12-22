@@ -485,6 +485,19 @@ Settings:
     Mobile Hint: "Viipa minipleierit üles, et videosse naasta, või külgsuunas, et esitada järgmine või eelmine video."
     Desktop Mini Player: "Arvuti minipleier"
     Mobile Mini Player: "Mobiili minipleier"
+  Media Notification:
+    Title: "Meediateavitus"
+    Customize: "Kohanda meediateavitust"
+    Add Button: "Lisa nupp"
+    Empty: "Lisanuppe pole valitud"
+    Hint: "Android näitab esimesi nuppe, mis mahuvad nuppude Eelmine, Esita ja Järgmine kõrvale. Kui videol pole eelmist ega järgmist videot, võtavad nende koha esimesed nupud. Nupud kuvatakse ainult videotel, millele need kehtivad."
+    Playlist: "Esitusloend"
+    Single Video: "Üksik video"
+    Rewind: "Keri tagasi"
+    Fast Forward: "Keri edasi"
+    Previous Chapter: "Eelmine peatükk"
+    Next Chapter: "Järgmine peatükk"
+    Add Marker: "Lisa järjehoidja"
   Quick Settings:
     Quick Settings: Kiirseaded
     Customize Quick Settings: Kiirseadete kohandamine
@@ -1205,6 +1218,7 @@ Settings:
       DLNA Description: Nutitelerid ja meediamängijad sinu võrgus
       Cast To: Edasta seadmesse
       Hide Video Description: Muudab video mustaks, kuni see edasi mängib
+      Rotate Screen Description: Vahetab täisekraani püst- ja rõhtpaigutuse vahel, isegi kui pööramine on lukus
     Auto Select Dubs: Esita videod, mille keelt te ei loe, dubleeritult
     Data Saver:
       Data Saver: "Andmesääst"
@@ -2589,6 +2603,7 @@ Video:
       Note: Märge
     Hide Video: Peida video
     Rotate to Landscape: 'Pööra rõhtpaigutusse'
+    Rotate Screen: Pööra ekraani
   External Media:
     Open Local Network Link: "Kas avada {url}? See link viitab sellele arvutile või sinu kohtvõrku."
     Dislikes: "Ei meeldi | Ei meeldi"

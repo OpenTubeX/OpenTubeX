@@ -569,6 +569,19 @@ Settings:
     Mobile Hint: "Sveip minispilleren opp for å gå tilbake til videoen, eller til siden for å spille av neste eller forrige video."
     Desktop Mini Player: "Minispiller på datamaskin"
     Mobile Mini Player: "Minispiller på mobil"
+  Media Notification:
+    Title: "Medievarsel"
+    Customize: "Tilpass medievarselet"
+    Add Button: "Legg til knapp"
+    Empty: "Ingen ekstra knapper valgt"
+    Hint: "Android viser de første knappene som får plass ved siden av Forrige, Spill av og Neste. Når en video ikke har en forrige eller neste video, tar de første knappene plassen deres. Knapper vises bare på videoer de gjelder for."
+    Playlist: "Spilleliste"
+    Single Video: "Enkeltvideo"
+    Rewind: "Spol tilbake"
+    Fast Forward: "Spol fremover"
+    Previous Chapter: "Forrige kapittel"
+    Next Chapter: "Neste kapittel"
+    Add Marker: "Legg til markør"
   Quick Settings:
     Quick Settings: Hurtiginnstillinger
     Customize Quick Settings: Tilpass hurtiginnstillinger
@@ -1291,6 +1304,7 @@ Settings:
       DLNA Description: Smart-TV-er og mediespillere på nettverket ditt
       Cast To: Cast til
       Hide Video Description: Gjør videoen svart mens den fortsetter å spille
+      Rotate Screen Description: Bytter fullskjerm mellom stående og liggende, også når rotasjon er låst
     Auto Select Dubs: Spill av videoer på språk du ikke kan lese, med dubbing
     Data Saver:
       Data Saver: "Datasparing"
@@ -2678,6 +2692,7 @@ Video:
       Note: Notat
     Hide Video: Skjul video
     Rotate to Landscape: 'Roter til liggende'
+    Rotate Screen: Roter skjermen
   External Media:
     Open Local Network Link: "Åpne {url}? Denne lenken peker til denne datamaskinen eller ditt lokale nettverk."
     Dislikes: "Misliking | Mislikinger"

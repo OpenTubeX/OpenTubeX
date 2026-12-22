@@ -593,6 +593,19 @@ Settings:
     Mobile Hint: "Правядзіце міні-прайгравальнік уверх, каб вярнуцца да відэа, або ўбок, каб прайграць наступнае ці папярэдняе відэа."
     Desktop Mini Player: "Міні-прайгравальнік на камп’ютары"
     Mobile Mini Player: "Міні-прайгравальнік на тэлефоне"
+  Media Notification:
+    Title: "Апавяшчэнне мультымедыя"
+    Customize: "Наладзіць апавяшчэнне мультымедыя"
+    Add Button: "Дадаць кнопку"
+    Empty: "Дадатковыя кнопкі не выбраны"
+    Hint: "Android паказвае першыя кнопкі, якія змяшчаюцца побач з «Папярэдняе», «Прайграць» і «Наступнае». Калі ў відэа няма папярэдняга ці наступнага відэа, іх месца займаюць першыя кнопкі. Кнопкі з’яўляюцца толькі ў тых відэа, да якіх яны адносяцца."
+    Playlist: "Плэй-ліст"
+    Single Video: "Асобнае відэа"
+    Rewind: "Перамотка назад"
+    Fast Forward: "Перамотка наперад"
+    Previous Chapter: "Папярэдні раздзел"
+    Next Chapter: "Наступны раздзел"
+    Add Marker: "Дадаць маркер"
   Quick Settings:
     Quick Settings: Хуткія налады
     Customize Quick Settings: Наладзіць хуткія налады
@@ -1326,6 +1339,7 @@ Settings:
       DLNA Description: Смарт-тэлевізары і медыяплееры ў вашай сетцы
       Cast To: Трансляваць на
       Hide Video Description: Робіць відэа чорным, пакуль яно працягвае прайграванне
+      Rotate Screen Description: Пераключае поўнаэкранны рэжым паміж кніжнай і альбомнай арыентацыяй, нават калі паварот заблакаваны
     Auto Select Dubs: Уключаць дубляж відэа на мовах, якіх вы не чытаеце
     Data Saver:
       Data Saver: "Эканомія трафіку"
@@ -2764,6 +2778,7 @@ Video:
       Note: Нататка
     Hide Video: Схаваць відэа
     Rotate to Landscape: 'Павярнуць у альбомную арыентацыю'
+    Rotate Screen: Павярнуць экран
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Да канца рэкламы перад відэа: {remindingTimeSeconds} с'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Да паўторнай спробы SABR: {remindingTimeSeconds} с'

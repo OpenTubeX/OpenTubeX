@@ -232,6 +232,7 @@ function getSettingsSearchSourceValues(source, options) {
   if (isLiteBuild && ['external-software', 'download', 'yt-dlp-streaming', 'twitch-account'].includes(source.type)) return []
   if (source.type === 'twitch-account' && normalizeDisabledPlatforms(options.store.getters.getDisabledPlatforms).includes('twitch')) return []
   if (source.subpage === 'quick-playback-speed' && !options.store.getters.getUseQuickPlaybackSpeedBar) return []
+  if (source.type === 'media-notification' && !(options.isCapacitor && !options.isIos)) return []
   if (source.electronOnly && !options.usingElectron && !(options.isCapacitor && (source.capacitorSupported || ['external-software', 'download', 'yt-dlp-streaming'].includes(source.type)))) return []
   /** @type {{ label: string, path: string[] }[]} */
   const values = []
@@ -753,6 +754,11 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
 
   // Player controls that iOS lacks, and casting, which needs the app.
   if (sectionType === 'player-control-labels' && isIos && group === 'Volume Boost') {
+    return false
+  }
+
+  // Screen orientation only changes in the mobile apps.
+  if (sectionType === 'player-control-labels' && !isCapacitor && group === 'Rotate Screen') {
     return false
   }
 

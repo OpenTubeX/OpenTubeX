@@ -683,6 +683,19 @@ Settings:
     Mobile Hint: "Perbraukite mini leistuvą aukštyn, kad grįžtumėte prie vaizdo įrašo, arba į šoną, kad paleistumėte kitą ar ankstesnį vaizdo įrašą."
     Desktop Mini Player: "Kompiuterio mini leistuvas"
     Mobile Mini Player: "Mobiliojo įrenginio mini leistuvas"
+  Media Notification:
+    Title: "Medijos pranešimas"
+    Customize: "Tinkinti medijos pranešimą"
+    Add Button: "Pridėti mygtuką"
+    Empty: "Nepasirinkta jokių papildomų mygtukų"
+    Hint: "Android rodo pirmuosius mygtukus, kurie telpa šalia „Ankstesnis“, „Leisti“ ir „Kitas“. Kai vaizdo įrašas neturi ankstesnio ar kito vaizdo įrašo, jų vietas užima pirmieji mygtukai. Mygtukai rodomi tik tiems vaizdo įrašams, kuriems jie taikomi."
+    Playlist: "Grojaraštis"
+    Single Video: "Pavienis vaizdo įrašas"
+    Rewind: "Atsukti atgal"
+    Fast Forward: "Prasukti pirmyn"
+    Previous Chapter: "Ankstesnis skyrius"
+    Next Chapter: "Kitas skyrius"
+    Add Marker: "Pridėti žymę"
   Quick Settings:
     Quick Settings: Spartieji nustatymai
     Customize Quick Settings: Tinkinti sparčiuosius nustatymus
@@ -1491,6 +1504,7 @@ Settings:
       DLNA Description: Išmanieji televizoriai ir medijos leistuvai jūsų tinkle
       Cast To: Transliuoti į
       Hide Video Description: Pajuodina vaizdo įrašą, kol jis toliau leidžiamas
+      Rotate Screen Description: Perjungia viso ekrano režimą tarp stačios ir gulsčios padėties, net kai pasukimas užrakintas
     Auto Select Dubs: Leisti įgarsintus vaizdo įrašus kalbomis, kurių nesuprantate
     Data Saver:
       Data Saver: "Duomenų taupymas"
@@ -3064,6 +3078,7 @@ Video:
       Note: Pastaba
     Hide Video: Slėpti vaizdo įrašą
     Rotate to Landscape: 'Pasukti horizontaliai'
+    Rotate Screen: Pasukti ekraną
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Reklamos prieš vaizdo įrašą likęs laikas: {remindingTimeSeconds} s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Likęs SABR delsos laikas: {remindingTimeSeconds} s'

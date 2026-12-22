@@ -570,6 +570,19 @@ Settings:
     Mobile Hint: "Sweipiwch y chwaraewr bach i fyny i ddychwelyd at y fideo, neu i’r ochr i chwarae’r fideo nesaf neu’r un blaenorol."
     Desktop Mini Player: "Chwaraewr bach bwrdd gwaith"
     Mobile Mini Player: "Chwaraewr bach symudol"
+  Media Notification:
+    Title: "Hysbysiad cyfryngau"
+    Customize: "Addasu’r hysbysiad cyfryngau"
+    Add Button: "Ychwanegu botwm"
+    Empty: "Dim botymau ychwanegol wedi’u dewis"
+    Hint: "Mae Android yn dangos y botymau cyntaf sy’n ffitio wrth ymyl Blaenorol, Chwarae a Nesaf. Pan nad oes gan fideo fideo blaenorol neu nesaf, mae’r botymau cyntaf yn cymryd eu lle. Dim ond ar fideos y maen nhw’n berthnasol iddyn nhw y mae botymau’n ymddangos."
+    Playlist: "Rhestr chwarae"
+    Single Video: "Fideo unigol"
+    Rewind: "Weindio’n ôl"
+    Fast Forward: "Mynd ymlaen yn gyflym"
+    Previous Chapter: "Pennod flaenorol"
+    Next Chapter: "Pennod nesaf"
+    Add Marker: "Ychwanegu marciwr"
   Quick Settings:
     Quick Settings: Gosodiadau cyflym
     Customize Quick Settings: Addasu gosodiadau cyflym
@@ -1294,6 +1307,7 @@ Settings:
       DLNA Description: Setiau teledu clyfar a chwaraewyr cyfryngau ar eich rhwydwaith
       Cast To: Castio i
       Hide Video Description: Yn duo'r fideo wrth iddo barhau i chwarae
+      Rotate Screen Description: Yn newid sgrin lawn rhwng portread a thirlun, hyd yn oed pan fydd cylchdroi wedi'i gloi
     Auto Select Dubs: Chwarae fideos mewn ieithoedd nad ydych yn eu darllen wedi'u trosleisio
     Data Saver:
       Data Saver: "Arbed data"
@@ -2705,6 +2719,7 @@ Video:
       Note: Nodyn
     Hide Video: Cuddio'r fideo
     Rotate to Landscape: 'Cylchdroi i dirwedd'
+    Rotate Screen: Cylchdroi'r sgrin
   Station: Gorsaf
   Playlist:
     Unavailable videos are hidden: Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae 1 fideo nad yw ar gael wedi'i guddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio

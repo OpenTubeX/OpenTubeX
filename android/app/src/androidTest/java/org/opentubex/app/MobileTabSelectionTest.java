@@ -952,10 +952,16 @@ public class MobileTabSelectionTest {
                 assertEquals("The preference survives restarting the renderer", "true", evaluate(view,
                     STORE + ".getters.getEnableMobileTabs === false && " + STORE + ".getters.getTabs.length === 1 && " +
                     "!document.querySelector('.capacitorPhoneTabSwitcher, .capacitorTabletTabBar')"));
+                recordTabSwitcherEvents(view);
                 evaluate(view, STORE + ".dispatch('updateEnableMobileTabs', true);" + STORE + ".commit('setCapacitorLayoutMode', 'phone')");
                 await(view, "!!document.querySelector('.capacitorPhoneTabSwitcherButton')");
-                evaluate(view, "document.querySelector('.capacitorPhoneTabSwitcherButton').click()");
-                await(view, "!!document.querySelector('.capacitorPhoneTabDialog')");
+                evaluate(view, "tabSwitcherEvents.push(`${Math.round(performance.now())} tapping, button found: ${!!document.querySelector('.capacitorPhoneTabSwitcherButton')}`);" +
+                    "document.querySelector('.capacitorPhoneTabSwitcherButton').click()");
+                try {
+                    await(view, "!!document.querySelector('.capacitorPhoneTabDialog')");
+                } catch (AssertionError error) {
+                    throw new AssertionError(error.getMessage() + " Tab switcher events: " + evaluate(view, "tabSwitcherEvents"), error);
+                }
                 evaluate(view, "[...document.querySelectorAll('.capacitorPhoneTabDialog button')].find(button => button.title === document.querySelector('#app').__vue_app__.config.globalProperties.$t('New Tab')).click()");
                 await(view, STORE + ".getters.getTabs.length === 2");
             } finally {
@@ -968,6 +974,42 @@ public class MobileTabSelectionTest {
                 await(view, "window.disableTabsRestored === true");
             }
         }
+    }
+
+    /** Records what happens to the phone tab switcher, to explain a tap that doesn't open it. */
+    private static void recordTabSwitcherEvents(WebView view) throws Exception {
+        evaluate(view, """
+            (() => {
+                const events = window.tabSwitcherEvents = [];
+                const note = text => events.push(`${Math.round(performance.now())} ${text}`);
+                const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store;
+                note(`start, splash: ${!!document.querySelector('#startup-splash')}, prompt: ${store.getters.isAnyPromptOpen}, ` +
+                    `active: ${store.getters.getActiveTabId}, presented: ${store.getters.getPresentedTabId}`);
+                store.subscribe(({ type, payload }) => {
+                    if (/Tab|Prompt|LayoutMode|TvLayout/.test(type)) note(`${type} ${JSON.stringify(payload)?.slice(0, 80)}`);
+                });
+                document.addEventListener('startup-splash-hidden', () => note('splash hidden'));
+                document.addEventListener('visibilitychange', () => note(document.visibilityState));
+                document.addEventListener('click', event => note(`click on ${event.target.className}`), true);
+                window.addEventListener('resize', () => note(`resize ${innerWidth}x${innerHeight}`));
+                window.addEventListener('error', event => note(`error ${event.message}`));
+                window.addEventListener('unhandledrejection', event => note(`rejection ${event.reason?.stack ?? event.reason}`));
+                const watched = '.capacitorPhoneTabSwitcher, .capacitorPhoneTabOverlay, .topNav, .routerView';
+                new MutationObserver(records => {
+                    for (const { type, target, addedNodes, removedNodes } of records) {
+                        if (type === 'attributes') {
+                            if (target.matches('.capacitorPhoneTabSwitcherButton')) note(`expanded ${target.ariaExpanded}`);
+                            continue;
+                        }
+                        for (const [change, nodes] of [['added', addedNodes], ['removed', removedNodes]]) {
+                            for (const node of nodes) {
+                                if (node.matches?.(watched) || node.querySelector?.(watched)) note(`${change} ${node.className}`);
+                            }
+                        }
+                    }
+                }).observe(document.body, { childList: true, subtree: true, attributeFilter: ['aria-expanded'] });
+            })()
+            """);
     }
 
     private static void openPhoneTabHistory(WebView view) throws Exception {

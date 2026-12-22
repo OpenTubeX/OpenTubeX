@@ -580,6 +580,19 @@ Settings:
     Mobile Hint: "Stryg miniafspilleren op for at vende tilbage til videoen eller til siden for at afspille den næste eller forrige video."
     Desktop Mini Player: "Miniafspiller på computer"
     Mobile Mini Player: "Miniafspiller på mobil"
+  Media Notification:
+    Title: "Medienotifikation"
+    Customize: "Tilpas medienotifikationen"
+    Add Button: "Tilføj knap"
+    Empty: "Ingen ekstra knapper valgt"
+    Hint: "Android viser de første knapper, der er plads til ved siden af Forrige, Afspil og Næste. Når en video ikke har en forrige eller næste video, tager de første knapper deres plads. Knapper vises kun på videoer, de gælder for."
+    Playlist: "Playliste"
+    Single Video: "Enkelt video"
+    Rewind: "Spol tilbage"
+    Fast Forward: "Spol frem"
+    Previous Chapter: "Forrige kapitel"
+    Next Chapter: "Næste kapitel"
+    Add Marker: "Tilføj markør"
   Quick Settings:
     Quick Settings: Hurtigindstillinger
     Customize Quick Settings: Tilpas hurtigindstillinger
@@ -1315,6 +1328,7 @@ Settings:
       DLNA Description: Smart-tv’er og medieafspillere på dit netværk
       Cast To: Cast til
       Hide Video Description: Gør videoen sort, mens den fortsætter med at spille
+      Rotate Screen Description: Skifter fuld skærm mellem stående og liggende, også når rotation er låst
     Auto Select Dubs: Afspil videoer på sprog, du ikke læser, eftersynkroniseret
     Data Saver:
       Data Saver: "Datasparer"
@@ -2749,6 +2763,7 @@ Video:
       Note: Note
     Hide Video: Skjul video
     Rotate to Landscape: 'Rotér til liggende'
+    Rotate Screen: Rotér skærm
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Resterende tid for preroll-annonce: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Resterende SABR-ventetid: {remindingTimeSeconds}s'

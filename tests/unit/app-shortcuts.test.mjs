@@ -99,6 +99,7 @@ test('retained startup clicks and running-app clicks navigate and update localiz
     addAndroidMediaSessionActionListener: async () => () => {},
     addAudioOutputLostListener: async () => () => {},
     setAndroidMediaButtonsIgnored: () => {},
+    setAndroidMediaNotificationButtons: () => {},
     setAndroidAppVisible() {},
     setAndroidAppActive() {},
     clearTimeout,

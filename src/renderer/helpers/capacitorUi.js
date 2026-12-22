@@ -36,6 +36,15 @@ export function setLandscapeOrientation(landscape) {
     : ScreenOrientation.unlock()
 }
 
+/**
+ * Turns the screen to the orientation, also while the system locks rotation.
+ * @param {'portrait' | 'landscape'} orientation
+ */
+export function lockScreenOrientation(orientation) {
+  landscapeLocked = orientation === 'landscape'
+  return ScreenOrientation.lock({ type: landscapeLocked ? OrientationType.LANDSCAPE : OrientationType.PORTRAIT })
+}
+
 /** @param {() => boolean} stillWanted Checked once the orientation is known. */
 export async function lockCurrentOrientation(stillWanted) {
   const { type } = await ScreenOrientation.getCurrentOrientation()

@@ -594,6 +594,19 @@ Settings:
     Mobile Hint: "برای بازگشت به ویدیو، پخش‌کنندهٔ کوچک را به بالا بکشید، یا برای پخش ویدیوی بعدی یا قبلی آن را به کنار بکشید."
     Desktop Mini Player: "پخش‌کنندهٔ کوچک رایانه"
     Mobile Mini Player: "پخش‌کنندهٔ کوچک موبایل"
+  Media Notification:
+    Title: "اعلان رسانه"
+    Customize: "سفارشی‌سازی اعلان رسانه"
+    Add Button: "افزودن دکمه"
+    Empty: "هیچ دکمهٔ اضافه‌ای انتخاب نشده است"
+    Hint: "Android نخستین دکمه‌هایی را که کنار «قبلی»، «پخش» و «بعدی» جا می‌شوند نشان می‌دهد. وقتی ویدیو ویدیوی قبلی یا بعدی نداشته باشد، نخستین دکمه‌ها جای آن‌ها را می‌گیرند. دکمه‌ها فقط در ویدیوهایی نمایش داده می‌شوند که به آن‌ها مربوط باشند."
+    Playlist: "فهرست پخش"
+    Single Video: "ویدیوی تکی"
+    Rewind: "عقب بردن"
+    Fast Forward: "جلو بردن"
+    Previous Chapter: "بخش قبلی"
+    Next Chapter: "بخش بعدی"
+    Add Marker: "افزودن نشانه"
   Quick Settings:
     Quick Settings: تنظیمات سریع
     Customize Quick Settings: سفارشی‌سازی تنظیمات سریع
@@ -1329,6 +1342,7 @@ Settings:
       DLNA Description: تلویزیون‌های هوشمند و پخش‌کننده‌های رسانه در شبکهٔ شما
       Cast To: پخش روی
       Hide Video Description: ویدیو را سیاه می‌کند در حالی که پخش آن ادامه دارد
+      Rotate Screen Description: تمام‌صفحه را بین حالت عمودی و افقی جابه‌جا می‌کند، حتی وقتی چرخش قفل است
     Auto Select Dubs: پخش دوبلهٔ ویدیوهای زبان‌هایی که نمی‌خوانید
     Data Saver:
       Data Saver: "صرفه‌جویی در داده"
@@ -2763,6 +2777,7 @@ Video:
       Note: یادداشت
     Hide Video: پنهان کردن ویدیو
     Rotate to Landscape: 'چرخش به حالت افقی'
+    Rotate Screen: چرخاندن صفحه
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'زمان باقی‌ماندهٔ تبلیغ پیش از پخش: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'زمان باقی‌ماندهٔ وقفهٔ SABR: {remindingTimeSeconds}s'

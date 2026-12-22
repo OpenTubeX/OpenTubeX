@@ -1591,18 +1591,39 @@ async function openQuickSettings(page) {
 }
 
 /**
+ * Clicks a shortcut in the header, or its Quick Settings entry where the header
+ * has no room for it. The header measures its room a few frames after a resize,
+ * so the button can disappear while it is being clicked.
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} headerButton
+ * @param {import('@playwright/test').Locator} menuEntry
+ */
+async function clickHeaderShortcut(page, headerButton, menuEntry) {
+  const [button] = await headerButton.filter({ visible: true }).elementHandles()
+  if (button) {
+    try {
+      // Unlike a locator, a handle fails as soon as its element is removed.
+      await button.click()
+      return
+    } catch (error) {
+      if (await button.evaluate(element => element.isConnected)) throw error
+    }
+  }
+  await openQuickSettings(page)
+  await menuEntry.click()
+}
+
+/**
  * Navigates via the side nav. Some routes appear twice in the side nav
  * (regular entry + "more options" flyout), so this clicks the first one.
  */
 export async function goTo(page, route) {
   if (route === 'downloads') {
-    const headerButton = page.locator('.topNav .downloadsButton')
-    if (await headerButton.isVisible()) {
-      await headerButton.click()
-    } else {
-      await openQuickSettings(page)
-      await page.getByRole('dialog', { name: 'Quick settings', exact: true }).getByRole('button', { name: 'Downloads', exact: true }).click()
-    }
+    await clickHeaderShortcut(
+      page,
+      page.locator('.topNav .downloadsButton'),
+      page.getByRole('dialog', { name: 'Quick settings', exact: true }).getByRole('button', { name: 'Downloads', exact: true })
+    )
     await expect(page.getByRole('dialog', { name: 'Downloads', exact: true })).toBeVisible()
     await expectSettingsWindowSettled(page)
     return
@@ -1610,14 +1631,11 @@ export async function goTo(page, route) {
 
   if (route === 'settings') {
     // The TV layout's rail replaces the header's Settings button.
-    const headerButton = page.locator('.topNav .settingsButton, .tvNavRail [data-settings-window-icon="settings"]')
-      .filter({ visible: true }).first()
-    if (await headerButton.isVisible()) {
-      await headerButton.click()
-    } else {
-      await openQuickSettings(page)
-      await page.locator('.allSettingsShortcut').click()
-    }
+    await clickHeaderShortcut(
+      page,
+      page.locator('.topNav .settingsButton, .tvNavRail [data-settings-window-icon="settings"]'),
+      page.locator('.allSettingsShortcut')
+    )
     await expect(page.locator('.settingsWindow')).toBeVisible()
     await expect(page.locator('.quickSettingsMenu')).toBeHidden()
     await expectSettingsWindowSettled(page)

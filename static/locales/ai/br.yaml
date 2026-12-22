@@ -569,6 +569,19 @@ Settings:
     Mobile Hint: "Riklit al lenner bihan war-laez evit distreiñ d’ar video, pe a-gostez evit lenn ar video war-lerc’h pe ar video kent."
     Desktop Mini Player: "Lenner bihan an urzhiataer"
     Mobile Mini Player: "Lenner bihan hezoug"
+  Media Notification:
+    Title: "Kemenn ar media"
+    Customize: "Personelaat kemenn ar media"
+    Add Button: "Ouzhpennañ ur bouton"
+    Empty: "Bouton ouzhpenn ebet dibabet"
+    Hint: "Diskouez a ra Android ar boutonoù kentañ a c’hell bezañ lakaet e-kichen A-raok, Lenn ha Goude. Pa n’eus video kent na video war-lerc’h ebet, e kemer ar boutonoù kentañ o lec’h. N’en em ziskouez ar boutonoù nemet war ar videoioù a sell outo."
+    Playlist: "Roll-videoioù"
+    Single Video: "Video unel"
+    Rewind: "Distreiñ war-gil"
+    Fast Forward: "Mont war-raok buan"
+    Previous Chapter: "Chabistr kent"
+    Next Chapter: "Chabistr da heul"
+    Add Marker: "Ouzhpennañ ur merker"
   Quick Settings:
     Quick Settings: "Arventennoù prim"
     Customize Quick Settings: Personelaat an arventennoù prim
@@ -1291,6 +1304,7 @@ Settings:
       DLNA Description: Skinweleoù speredek ha lennerioù media war ho rouedad
       Cast To: Skignañ war-zu
       Hide Video Description: Lakaat a ra ar video e du e-pad ma kendalc'h da c'hoari
+      Rotate Screen Description: Cheñch ar skramm a-bezh etre poltred ha gweledva, ha pa vefe prennet an treiñ zoken
     Auto Select Dubs: Advouezhiañ ar videoioù e yezhoù na lennit ket
     Data Saver:
       Data Saver: "Espern roadennoù"
@@ -2684,6 +2698,7 @@ Video:
       Note: Notenn
     Hide Video: Kuzhat ar video
     Rotate to Landscape: 'Treiñ a-led'
+    Rotate Screen: Treiñ ar skramm
   External Media:
     Open Local Network Link: "Digeriñ {url}? Al liamm-mañ a gas d’an urzhiataer-mañ pe d’ho rouedad lec’hel."
     Dislikes: "Displijadenn | Displijadennoù | Displijadennoù | Displijadennoù | Displijadennoù"

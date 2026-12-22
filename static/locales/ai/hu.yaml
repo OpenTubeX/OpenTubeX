@@ -569,6 +569,19 @@ Settings:
     Mobile Hint: "Húzza felfelé a minilejátszót a videóhoz való visszatéréshez, vagy oldalra a következő vagy az előző videó lejátszásához."
     Desktop Mini Player: "Asztali minilejátszó"
     Mobile Mini Player: "Mobilos minilejátszó"
+  Media Notification:
+    Title: "Médiaértesítés"
+    Customize: "Médiaértesítés testreszabása"
+    Add Button: "Gomb hozzáadása"
+    Empty: "Nincs kiválasztva további gomb"
+    Hint: "Az Android az első olyan gombokat jeleníti meg, amelyek elférnek az Előző, a Lejátszás és a Következő mellett. Ha egy videónak nincs előző vagy következő videója, az első gombok kerülnek a helyükre. A gombok csak azoknál a videóknál jelennek meg, amelyekre vonatkoznak."
+    Playlist: "Lejátszási lista"
+    Single Video: "Egyetlen videó"
+    Rewind: "Visszatekerés"
+    Fast Forward: "Előretekerés"
+    Previous Chapter: "Előző fejezet"
+    Next Chapter: "Következő fejezet"
+    Add Marker: "Jelölő hozzáadása"
   Quick Settings:
     Quick Settings: Gyorsbeállítások
     Customize Quick Settings: Gyorsbeállítások testreszabása
@@ -1290,6 +1303,7 @@ Settings:
       DLNA Description: Okostévék és médialejátszók a hálózaton
       Cast To: Átküldés ide
       Hide Video Description: Feketére váltja a videót, miközben a lejátszás folytatódik
+      Rotate Screen Description: Teljes képernyőn vált álló és fekvő tájolás között, akkor is, ha a forgatás zárolva van
     Auto Select Dubs: Szinkron lejátszása olyan nyelvű videóknál, amelyeken nem olvas
     Data Saver:
       Data Saver: "Adattakarékos mód"
@@ -2672,6 +2686,7 @@ Video:
       Note: Jegyzet
     Hide Video: Videó elrejtése
     Rotate to Landscape: 'Elforgatás fekvő tájolásba'
+    Rotate Screen: Képernyő elforgatása
   External Media:
     Open Local Network Link: "Megnyitod a(z) {url} címet? Ez a hivatkozás erre a számítógépre vagy a helyi hálózatodra mutat."
     Dislikes: "Nemtetszés | Nemtetszés"

@@ -1,6 +1,7 @@
-// Buttons at the end of the player's control bar. Mobile players always use
-// the compact layout, which never shows the desktop-only buttons. The chapters
-// button stays next to the time, wherever it is in the order.
+// Buttons at the end of the player's control bar. Phones always use the
+// compact layout, which never shows the desktop-only buttons. Capacitor tablets
+// and TVs use the full control bar, which also shows the mobile-only buttons.
+// The chapters button stays next to the time, wherever it is in the order.
 export const CONTROL_BAR_BUTTON_DEFINITIONS = Object.freeze([
   { id: 'chapters', labelKey: 'Chapters.Chapters', icon: ['fas', 'list'] },
   { id: 'quality', labelKey: 'Settings.Interface Customizer.Resolution', icon: ['fas', 'sliders'], desktopOnly: true },
@@ -18,6 +19,8 @@ export const CONTROL_BAR_BUTTON_DEFINITIONS = Object.freeze([
   { id: 'pictureInPicture', labelKey: 'Settings.Player Settings.Default Viewing Mode.Picture in Picture', icon: ['fas', 'picture-in-picture'] },
   { id: 'theatreMode', labelKey: 'Video.Player.Theatre Mode', icon: ['fas', 'theatre-mode'], desktopOnly: true },
   { id: 'fullWindow', labelKey: 'Video.Player.Full Window', icon: ['fas', 'full-window'], desktopOnly: true },
+  // Only in fullscreen, while its Player Controls setting is on
+  { id: 'rotateScreen', labelKey: 'Video.Player.Rotate Screen', icon: ['fas', 'screen-rotation'], mobileOnly: true },
   { id: 'fullscreen', labelKey: 'Settings.Interface Customizer.Fullscreen', icon: ['fas', 'fullscreen'] },
 ])
 
@@ -25,7 +28,7 @@ const IS_MOBILE = !!process.env.IS_CAPACITOR
 
 /** @param {boolean} mobile */
 export function getControlBarButtonDefinitions(mobile = IS_MOBILE) {
-  return CONTROL_BAR_BUTTON_DEFINITIONS.filter(button => !mobile || !button.desktopOnly)
+  return CONTROL_BAR_BUTTON_DEFINITIONS.filter(button => mobile ? !button.desktopOnly : !button.mobileOnly)
 }
 
 /**
@@ -34,7 +37,7 @@ export function getControlBarButtonDefinitions(mobile = IS_MOBILE) {
  */
 export function getDefaultControlBarButtons(mobile = IS_MOBILE) {
   return mobile
-    ? ['chapters', 'captions', 'pictureInPicture', 'menu', 'fullscreen']
+    ? ['chapters', 'captions', 'pictureInPicture', 'menu', 'rotateScreen', 'fullscreen']
     : ['chapters', 'screenshot', 'autoplay', 'captions', 'menu', 'pictureInPicture', 'theatreMode', 'fullWindow', 'fullscreen']
 }
 
@@ -49,9 +52,9 @@ export const DEFAULT_CONTROL_BAR_BUTTONS = Object.freeze(getDefaultControlBarBut
  * @param {boolean} capacitor
  */
 export function getRemovedControlBarButtons(controlBarButtons, capacitor = IS_MOBILE) {
-  return getControlBarButtonDefinitions(false)
+  return CONTROL_BAR_BUTTON_DEFINITIONS
+    .filter(({ id, mobileOnly }) => !controlBarButtons.includes(id) && (capacitor ? id !== 'fullWindow' : !mobileOnly))
     .map(({ id }) => id)
-    .filter(id => !controlBarButtons.includes(id) && !(capacitor && id === 'fullWindow'))
 }
 
 /**

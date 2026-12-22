@@ -666,6 +666,19 @@ Settings:
     Mobile Hint: ویڈیو پر واپس جانے کے لیے منی پلیئر کو اوپر سوائپ کریں، یا اگلی یا پچھلی ویڈیو چلانے کے لیے سائیڈ پر سوائپ کریں۔
     Desktop Mini Player: ڈیسک ٹاپ منی پلیئر
     Mobile Mini Player: موبائل منی پلیئر
+  Media Notification:
+    Title: "میڈیا اطلاع"
+    Customize: "میڈیا اطلاع حسب ضرورت بنائیں"
+    Add Button: "بٹن شامل کریں"
+    Empty: "کوئی اضافی بٹن منتخب نہیں کیا گیا"
+    Hint: "Android پچھلا، چلائیں اور اگلا کے ساتھ سما جانے والے پہلے بٹن دکھاتا ہے۔ جب کسی ویڈیو کی پچھلی یا اگلی ویڈیو نہ ہو تو پہلے بٹن ان کی جگہ لے لیتے ہیں۔ بٹن صرف ان ویڈیوز پر ظاہر ہوتے ہیں جن پر وہ لاگو ہوتے ہیں۔"
+    Playlist: "پلے لسٹ"
+    Single Video: "واحد ویڈیو"
+    Rewind: "پیچھے کریں"
+    Fast Forward: "آگے کریں"
+    Previous Chapter: "پچھلا چیپٹر"
+    Next Chapter: "اگلا چیپٹر"
+    Add Marker: "مارکر شامل کریں"
   Quick Settings:
     Quick Settings: فوری سیٹنگز
     Customize Quick Settings: فوری سیٹنگز کو حسب ضرورت بنائیں
@@ -1398,6 +1411,7 @@ Settings:
       DLNA Description: آپ کے نیٹ ورک پر اسمارٹ ٹی وی اور میڈیا پلیئرز
       Cast To: اس پر کاسٹ کریں
       Hide Video Description: ویڈیو چلتی رہنے کے دوران اسے سیاہ کر دیتا ہے
+      Rotate Screen Description: گھماؤ مقفل ہونے پر بھی فل اسکرین کو عمودی اور افقی کے درمیان تبدیل کرتا ہے
     Auto Select Dubs: جو زبانیں آپ نہیں پڑھتے ان کی ویڈیوز ڈب کے ساتھ چلائیں
     Data Saver:
       Data Saver: "ڈیٹا سیور"
@@ -2860,6 +2874,7 @@ Video:
       Note: نوٹ
     Hide Video: ویڈیو چھپائیں
     Rotate to Landscape: 'لینڈ اسکیپ میں گھمائیں'
+    Rotate Screen: اسکرین گھمائیں
   Playlist:
     Unavailable videos are hidden: 1 غیر دستیاب ویڈیو پوشیدہ ہے | {count} غیر دستیاب ویڈیوز پوشیدہ ہیں
   How this was made: یہ کیسے بنایا گیا

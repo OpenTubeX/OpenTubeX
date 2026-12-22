@@ -574,6 +574,19 @@ Settings:
     Mobile Hint: "Veeg de minispeler omhoog om terug te gaan naar de video, of opzij om de volgende of vorige video af te spelen."
     Desktop Mini Player: "Minispeler op desktop"
     Mobile Mini Player: "Minispeler op mobiel"
+  Media Notification:
+    Title: "Mediamelding"
+    Customize: "Mediamelding aanpassen"
+    Add Button: "Knop toevoegen"
+    Empty: "Geen extra knoppen geselecteerd"
+    Hint: "Android toont de eerste knoppen die passen naast Vorige, Afspelen en Volgende. Als een video geen vorige of volgende video heeft, nemen de eerste knoppen hun plaats in. Knoppen verschijnen alleen bij video's waarvoor ze gelden."
+    Playlist: "Afspeellijst"
+    Single Video: "Losse video"
+    Rewind: "Terugspoelen"
+    Fast Forward: "Vooruitspoelen"
+    Previous Chapter: "Vorig hoofdstuk"
+    Next Chapter: "Volgend hoofdstuk"
+    Add Marker: "Markering toevoegen"
   Quick Settings:
     Quick Settings: Snelle instellingen
     Customize Quick Settings: Snelle instellingen aanpassen
@@ -1306,6 +1319,7 @@ Settings:
       DLNA Description: Smart-tv's en mediaspelers in je netwerk
       Cast To: Casten naar
       Hide Video Description: Maakt de video zwart terwijl hij blijft afspelen
+      Rotate Screen Description: Wisselt volledig scherm tussen staand en liggend, ook als draaien is vergrendeld
     Auto Select Dubs: Video's in talen die je niet kunt lezen nagesynchroniseerd afspelen
     Data Saver:
       Data Saver: "Databesparing"
@@ -2732,6 +2746,7 @@ Video:
       Note: Notitie
     Hide Video: Video verbergen
     Rotate to Landscape: 'Naar liggend draaien'
+    Rotate Screen: Scherm draaien
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Resterende tijd van preroll-advertentie: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Resterende SABR-wachttijd: {remindingTimeSeconds}s'

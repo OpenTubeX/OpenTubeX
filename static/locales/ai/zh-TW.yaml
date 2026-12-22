@@ -569,6 +569,19 @@ Settings:
     Mobile Hint: "向上滑動迷你播放器可返回影片，向左右滑動可播放下一部或上一部影片。"
     Desktop Mini Player: "桌面版迷你播放器"
     Mobile Mini Player: "行動版迷你播放器"
+  Media Notification:
+    Title: "媒體通知"
+    Customize: "自訂媒體通知"
+    Add Button: "新增按鈕"
+    Empty: "未選取額外按鈕"
+    Hint: "Android 會在「上一部」、「播放」和「下一個」旁邊顯示放得下的前幾個按鈕。如果影片沒有上一部或下一部影片，前幾個按鈕會取代它們的位置。按鈕只會在適用的影片上顯示。"
+    Playlist: "播放清單"
+    Single Video: "單一影片"
+    Rewind: "倒帶"
+    Fast Forward: "快轉"
+    Previous Chapter: "上一章"
+    Next Chapter: "下一章"
+    Add Marker: "新增標記"
   Quick Settings:
     Quick Settings: 快速設定
     Customize Quick Settings: 自訂快速設定
@@ -1291,6 +1304,7 @@ Settings:
       DLNA Description: 網路上的智慧電視與媒體播放器
       Cast To: 投放到
       Hide Video Description: 在影片繼續播放時將畫面變黑
+      Rotate Screen Description: 即使已鎖定螢幕旋轉，也能在全螢幕時切換直向和橫向
     Auto Select Dubs: 以配音播放您看不懂的語言的影片
     Data Saver:
       Data Saver: "數據節省模式"
@@ -2676,6 +2690,7 @@ Video:
       Note: 筆記
     Hide Video: 隱藏影片
     Rotate to Landscape: '旋轉為橫向'
+    Rotate Screen: 旋轉螢幕
   External Media:
     Open Local Network Link: "要開啟 {url} 嗎？此連結指向這台電腦或你的區域網路。"
     Dislikes: "倒讚"

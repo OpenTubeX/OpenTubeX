@@ -574,6 +574,19 @@ Settings:
     Mobile Hint: "אפשר להחליק את הנגן הממוזער למעלה כדי לחזור לסרטון, או הצידה כדי להפעיל את הסרטון הבא או הקודם."
     Desktop Mini Player: "נגן ממוזער במחשב"
     Mobile Mini Player: "נגן ממוזער בנייד"
+  Media Notification:
+    Title: "התראת מדיה"
+    Customize: "התאמה אישית של התראת המדיה"
+    Add Button: "הוספת כפתור"
+    Empty: "לא נבחרו כפתורים נוספים"
+    Hint: "Android מציג את הכפתורים הראשונים שנכנסים לצד ״הקודם״, ״הפעלה״ ו״הבא״. כשאין לסרטון סרטון קודם או הבא, הכפתורים הראשונים תופסים את מקומם. כפתורים מופיעים רק בסרטונים שהם רלוונטיים אליהם."
+    Playlist: "רשימת נגינה"
+    Single Video: "סרטון בודד"
+    Rewind: "הרצה אחורה"
+    Fast Forward: "הרצה קדימה"
+    Previous Chapter: "הפרק הקודם"
+    Next Chapter: "הפרק הבא"
+    Add Marker: "הוספת סימון"
   Quick Settings:
     Quick Settings: הגדרות מהירות
     Customize Quick Settings: התאמה אישית של ההגדרות המהירות
@@ -1306,6 +1319,7 @@ Settings:
       DLNA Description: טלוויזיות חכמות ונגני מדיה ברשת שלך
       Cast To: שידור אל
       Hide Video Description: הופך את הסרטון לשחור בזמן שהוא ממשיך להתנגן
+      Rotate Screen Description: מחליף את המסך המלא בין לאורך לרוחב, גם כשהסיבוב נעול
     Auto Select Dubs: השמעה מדובבת של סרטונים בשפות שאין ביכולתך לקרוא
     Data Saver:
       Data Saver: "חיסכון בנתונים"
@@ -2726,6 +2740,7 @@ Video:
       Note: הערה
     Hide Video: הסתרת הסרטון
     Rotate to Landscape: 'סיבוב לרוחב'
+    Rotate Screen: סיבוב מסך
   Station: תחנה
   Playlist:
     Unavailable videos are hidden: סרטון אחד שאינו זמין מוסתר | {count} סרטונים לא זמינים מוסתרים | {count} סרטונים לא זמינים מוסתרים

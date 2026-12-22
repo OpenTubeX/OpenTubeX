@@ -14,6 +14,7 @@ import { DEFAULT_YT_DLP_PRELOAD_CONCURRENCY } from './renderer/helpers/player/yt
 import { DEFAULT_HOME_SECTION_LAYOUT } from './renderer/helpers/homeSections.js'
 import { DEFAULT_QUICK_SETTINGS } from './renderer/helpers/quickSettings.js'
 import { DEFAULT_FULLSCREEN_ACTIONS } from './renderer/helpers/fullscreenActions.js'
+import { DEFAULT_MEDIA_NOTIFICATION_BUTTONS } from './renderer/helpers/mediaNotificationButtons.js'
 import { DEFAULT_FLOATING_MINI_PLAYER_CONTROLS, DEFAULT_PHONE_MINI_PLAYER_CONTROLS } from './renderer/helpers/miniPlayerControls.js'
 import { DEFAULT_SUBSCRIPTION_TABS } from './renderer/helpers/subscriptionTabs.js'
 import { DEFAULT_CONTROL_BAR_BUTTONS } from './renderer/helpers/controlBarButtons.js'
@@ -416,6 +417,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     vimNavigation: false,
     quickSettings: [...DEFAULT_QUICK_SETTINGS],
     fullscreenActions: [...DEFAULT_FULLSCREEN_ACTIONS],
+    // The Android media notification's buttons besides previous, play or pause, and next
+    mediaNotificationButtons: [...DEFAULT_MEDIA_NOTIFICATION_BUTTONS],
     // 0 keeps the dock column's automatic width.
     fullscreenDockWidth: 0,
     controlBarButtons: [...DEFAULT_CONTROL_BAR_BUTTONS],
@@ -594,6 +597,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     showMonoAudioToggle: false,
     showMirrorVideoToggle: false,
     showRotateVideoMenu: false,
+    showRotateScreenButton: false,
     showSkipSilenceButton: false,
     // Casting protocols that look for receivers: 'googleCast' | 'fcast' | 'dlna'
     castProtocols: [],

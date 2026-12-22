@@ -39,6 +39,7 @@ import { useRootClass } from '../../helpers/rootClasses'
 import { getWindowFieldPlacement } from '../../helpers/fixedBackground'
 import { withTabTitle } from '../../helpers/tabTitles'
 import { HIDES_WITH_CONTENT_VISIBILITY } from '../../helpers/rendered'
+import { revealWindowedRows } from '../../helpers/windowedList'
 
 const props = defineProps({
   tabId: { type: String, required: true },
@@ -58,6 +59,8 @@ let previewScroll = null
 let previewOrigin = null
 let previewViewport = null
 let previewResizeObserver = null
+/** @type {(() => void) | null} */
+let stopRevealingRows = null
 const previewRestoring = ref(false)
 const restorePreviewShown = computed(() => Boolean(previewStyle.value) && previewRestoring.value)
 // App lifts the route above the sidebar while the preview covers it.
@@ -223,6 +226,17 @@ function beginMinimizePreview() {
     height: `${window.innerHeight - bounds.top}px`
   }
   window.addEventListener('scroll', updatePreviewPosition, { passive: true })
+  // The preview follows the scroll position, so it keeps the document tall
+  // enough for an offset past the end of a page that got shorter, such as once
+  // its removed rows left. Move it above the document, so that reading the
+  // offset lays the page out without it and the browser clamps the offset.
+  const tabContent = previewHost.value.closest('.tabContent')
+  previewResizeObserver = new ResizeObserver(() => {
+    watchRoot.value.style.top = `${-watchRoot.value.offsetHeight}px`
+    updatePreviewPosition()
+  })
+  previewResizeObserver.observe(tabContent)
+  stopRevealingRows = revealWindowedRows(tabContent)
   previewActive.value = true
   const scroll = previewScroll
   // Put browsing back in document flow before restoring its viewport. The
@@ -397,6 +411,8 @@ function clearMinimizePreview() {
   window.removeEventListener('scroll', updatePreviewPosition)
   previewResizeObserver?.disconnect()
   previewResizeObserver = null
+  stopRevealingRows?.()
+  stopRevealingRows = null
   if (watchScroll) {
     return nextTick(() => {
       if (!disposed && isWatchRoute.value && props.presented && !previewActive.value) window.scrollTo({ ...watchScroll, behavior: 'instant' })

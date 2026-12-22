@@ -574,6 +574,19 @@ Settings:
     Mobile Hint: "اسحب المشغّل المصغّر للأعلى للعودة إلى الفيديو، أو إلى الجانب لتشغيل الفيديو التالي أو السابق."
     Desktop Mini Player: "المشغّل المصغّر على سطح المكتب"
     Mobile Mini Player: "المشغّل المصغّر على الهاتف"
+  Media Notification:
+    Title: "إشعار الوسائط"
+    Customize: "تخصيص إشعار الوسائط"
+    Add Button: "إضافة زر"
+    Empty: "لم يتم تحديد أزرار إضافية"
+    Hint: "يعرض Android الأزرار الأولى التي تتسع بجانب «السابق» و«تشغيل» و«التالي». عندما لا يكون للفيديو فيديو سابق أو تالٍ، تحل الأزرار الأولى محلها. لا تظهر الأزرار إلا في مقاطع الفيديو التي تنطبق عليها."
+    Playlist: "قائمة التشغيل"
+    Single Video: "فيديو منفرد"
+    Rewind: "ترجيع"
+    Fast Forward: "تقديم سريع"
+    Previous Chapter: "الفصل السابق"
+    Next Chapter: "الفصل التالي"
+    Add Marker: "إضافة علامة"
   Quick Settings:
     Quick Settings: إعدادات سريعة
     Customize Quick Settings: تخصيص الإعدادات السريعة
@@ -1302,6 +1315,7 @@ Settings:
       DLNA Description: أجهزة التلفاز الذكية ومشغلات الوسائط على شبكتك
       Cast To: البث إلى
       Hide Video Description: يجعل الفيديو أسود مع استمرار تشغيله
+      Rotate Screen Description: يبدّل ملء الشاشة بين الوضع الرأسي والأفقي، حتى عند قفل التدوير
     Auto Select Dubs: دبلجة الفيديوهات الناطقة بلغات لا تقرؤها
     Data Saver:
       Data Saver: "توفير البيانات"
@@ -2720,6 +2734,7 @@ Video:
       Note: ملاحظة
     Hide Video: إخفاء الفيديو
     Rotate to Landscape: 'التدوير إلى الوضع الأفقي'
+    Rotate Screen: تدوير الشاشة
   Station: محطة
   Playlist:
     Unavailable videos are hidden: تم إخفاء {count} من مقاطع الفيديو غير المتاحة | تم إخفاء فيديو واحد غير متاح | تم إخفاء {count} من مقاطع الفيديو غير المتاحة | تم إخفاء {count} من مقاطع الفيديو غير المتاحة | تم إخفاء {count} من مقاطع الفيديو غير المتاحة | تم إخفاء {count} من مقاطع الفيديو غير المتاحة

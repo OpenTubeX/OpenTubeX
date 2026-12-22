@@ -569,6 +569,19 @@ Settings:
     Mobile Hint: "Glisează miniplayerul în sus pentru a reveni la videoclip sau lateral pentru a reda videoclipul următor sau anterior."
     Desktop Mini Player: "Miniplayer pe desktop"
     Mobile Mini Player: "Miniplayer pe mobil"
+  Media Notification:
+    Title: "Notificare media"
+    Customize: "Personalizează notificarea media"
+    Add Button: "Adaugă buton"
+    Empty: "Niciun buton suplimentar selectat"
+    Hint: "Android afișează primele butoane care încap lângă Înapoi, Redă și Înainte. Când un videoclip nu are videoclip anterior sau următor, primele butoane le iau locul. Butoanele apar doar la videoclipurile cărora li se aplică."
+    Playlist: "Listă de redare"
+    Single Video: "Videoclip individual"
+    Rewind: "Derulează înapoi"
+    Fast Forward: "Derulează înainte"
+    Previous Chapter: "Capitolul anterior"
+    Next Chapter: "Capitolul următor"
+    Add Marker: "Adaugă marcaj"
   Quick Settings:
     Quick Settings: Setări rapide
     Customize Quick Settings: Personalizează setările rapide
@@ -1290,6 +1303,7 @@ Settings:
       DLNA Description: Televizoare inteligente și playere media din rețeaua locală
       Cast To: Transmite către
       Hide Video Description: Înnegrește videoclipul în timp ce acesta continuă să ruleze
+      Rotate Screen Description: Comută ecranul complet între portret și peisaj, chiar și când rotirea este blocată
     Auto Select Dubs: Redă dublate videoclipurile în limbi pe care nu le citiți
     Data Saver:
       Data Saver: "Economizor de date"
@@ -2677,6 +2691,7 @@ Video:
       Note: Notă
     Hide Video: Ascunde videoclipul
     Rotate to Landscape: 'Rotește în modul peisaj'
+    Rotate Screen: Rotește ecranul
   External Media:
     Open Local Network Link: "Deschizi {url}? Acest link indică spre acest computer sau spre rețeaua ta locală."
     Dislikes: "Apreciere negativă | Aprecieri negative | Aprecieri negative"

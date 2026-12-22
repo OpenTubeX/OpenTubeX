@@ -818,6 +818,59 @@ test.describe('subscription group bar layout', () => {
     }
     await expect(page.getByRole('button', { name: 'Edit Group' })).toBeVisible()
   })
+
+  test('keeps the Subscriptions groups on one line on phones, with the rest in a menu', { tag: '@scale' }, async ({ app, page }) => {
+    await setWindowSize(app, page, { width: 375, height: 800 })
+    await goTo(page, 'subscriptions')
+    await expect(feedVideo(page, 'Alpha Channel upload')).toBeVisible()
+
+    const bar = page.locator('.subscriptionGroups')
+    const expectOneLine = async (minimum = 2) => {
+      const barBox = await bar.boundingBox()
+      const boxes = await groups(page).getByRole('tab').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().toJSON()))
+      expect(boxes.length).toBeGreaterThanOrEqual(minimum)
+      expect(Math.max(...boxes.map(box => box.top)) - Math.min(...boxes.map(box => box.top))).toBeLessThan(1)
+      for (const box of boxes) expect(box.right).toBeLessThanOrEqual(barBox.x + barBox.width + 0.5)
+      return boxes.length
+    }
+    // All, the seven groups and Ungrouped don't fit beside each other
+    expect(await expectOneLine()).toBeLessThan(9)
+    await expect(groups(page).getByRole('tab', { name: 'History' })).toHaveCount(0)
+
+    // The groups that don't fit and the group actions open from the end of the line
+    await page.getByRole('button', { name: /more options/i }).click()
+    await expect(page.getByRole('menuitem', { name: 'New Group' })).toBeVisible()
+    await page.getByRole('menuitemradio', { name: 'History' }).click()
+    const history = groups(page).getByRole('tab', { name: 'History' })
+    await expect(history).toHaveAttribute('aria-selected', 'true')
+    await expect(history).toBeInViewport()
+    await expectOneLine()
+
+    // Keyboard selection reaches the groups that don't fit too. The closing
+    // sheet returns focus to its button first.
+    await expect(page.getByRole('menuitem', { name: 'New Group' })).toBeHidden()
+    await expect(page.getByRole('button', { name: /more options/i })).toBeFocused()
+    await history.focus()
+    await page.keyboard.press('End')
+    const ungrouped = groups(page).getByRole('tab', { name: 'Ungrouped' })
+    await expect(ungrouped).toHaveAttribute('aria-selected', 'true')
+    await expect(ungrouped).toBeFocused()
+    await expectOneLine()
+
+    // A selected group too long for the line shortens its name, so the menu
+    // button stays on the line
+    await setWindowSize(app, page, { width: 320, height: 700 })
+    await page.evaluate(() => window.$store.dispatch('updateSubscriptionGroups', groups => [
+      ...groups,
+      { id: 'long', name: 'A group name far too long to fit beside the menu button', channelIds: [] }
+    ]))
+    await page.evaluate(() => window.$store.dispatch('selectSubscriptionGroup', 'long'))
+    await expect(groups(page).getByRole('tab', { name: /far too long/ })).toHaveAttribute('aria-selected', 'true')
+    await expectOneLine(1)
+    const menuEnd = await page.getByRole('button', { name: /more options/i }).evaluate(element => element.getBoundingClientRect().right)
+    const barBox = await bar.boundingBox()
+    expect(menuEnd).toBeLessThanOrEqual(barBox.x + barBox.width + 0.5)
+  })
 })
 
 test.describe('refresh errors in a group', () => {

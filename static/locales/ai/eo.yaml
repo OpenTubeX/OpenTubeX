@@ -652,6 +652,19 @@ Settings:
     Mobile Hint: Ŝovu la ludileton supren por reveni al la video, aŭ flanken por ludi la sekvan aŭ antaŭan videon.
     Desktop Mini Player: Labortabla ludileto
     Mobile Mini Player: Poŝaparata ludileto
+  Media Notification:
+    Title: "Aŭdvidaĵa sciigo"
+    Customize: "Adapti aŭdvidaĵan sciigon"
+    Add Button: "Aldoni butonon"
+    Empty: "Neniuj aldonaj butonoj elektitaj"
+    Hint: "Android montras la unuajn butonojn, kiuj trovas lokon apud Malsekva, Ludi kaj Sekva. Kiam video ne havas antaŭan aŭ sekvan videon, la unuaj butonoj prenas ilian lokon. Butonoj aperas nur ĉe videoj, al kiuj ili rilatas."
+    Playlist: "Ludlisto"
+    Single Video: "Unuopa video"
+    Rewind: "Revolvi"
+    Fast Forward: "Rapidpluigi"
+    Previous Chapter: "Antaŭa ĉapitro"
+    Next Chapter: "Sekva ĉapitro"
+    Add Marker: "Aldoni markon"
   Quick Settings:
     Quick Settings: Rapidaj agordoj
     Customize Quick Settings: Personecigi rapidajn agordojn
@@ -1373,6 +1386,7 @@ Settings:
       DLNA Description: Inteligentaj televidiloj kaj aŭdvidaj ludiloj en via reto
       Cast To: Elsendi al
       Hide Video Description: Nigrigas la videon dum ĝi daŭre ludas
+      Rotate Screen Description: Ŝanĝas plenekranon inter vertikala kaj horizontala, eĉ kiam turnado estas ŝlosita
     Auto Select Dubs: Ludi dublaĵon de videaĵoj en lingvoj, kiujn vi ne legas
     Data Saver:
       Data Saver: "Datumŝparo"
@@ -2796,6 +2810,7 @@ Video:
       Note: Noto
     Hide Video: Kaŝi videon
     Rotate to Landscape: 'Turni al horizontala'
+    Rotate Screen: Turni ekranon
   Info panel source: 'Fonto: {source}'
   External Player:
     LaunchFailedTemplate: Ne eblis lanĉi {externalPlayer}. Kontrolu, ke ĝi estas instalita, aŭ agordu la vojon al ĝia plenumebla dosiero en la agordoj de ekstera ludilo.

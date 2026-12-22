@@ -569,6 +569,19 @@ Settings:
     Mobile Hint: "Potažením minipřehrávače nahoru se vrátíte k videu, potažením do strany přehrajete další nebo předchozí video."
     Desktop Mini Player: "Minipřehrávač na počítači"
     Mobile Mini Player: "Minipřehrávač na mobilu"
+  Media Notification:
+    Title: "Oznámení médií"
+    Customize: "Přizpůsobit oznámení médií"
+    Add Button: "Přidat tlačítko"
+    Empty: "Nejsou vybrána žádná další tlačítka"
+    Hint: "Android zobrazí první tlačítka, která se vejdou vedle tlačítek Předchozí, Přehrát a Další. Když video nemá předchozí nebo další video, zaujmou jejich místo první tlačítka. Tlačítka se zobrazují jen u videí, na která se vztahují."
+    Playlist: "Playlist"
+    Single Video: "Jednotlivé video"
+    Rewind: "Přetočit zpět"
+    Fast Forward: "Přetočit vpřed"
+    Previous Chapter: "Předchozí kapitola"
+    Next Chapter: "Další kapitola"
+    Add Marker: "Přidat záložku"
   Quick Settings:
     Quick Settings: Rychlé nastavení
     Customize Quick Settings: Přizpůsobit rychlé nastavení
@@ -1290,6 +1303,7 @@ Settings:
       DLNA Description: Chytré televizory a přehrávače médií ve vaší síti
       Cast To: Vysílat do
       Hide Video Description: Začerní video, zatímco se dál přehrává
+      Rotate Screen Description: Přepíná celou obrazovku mezi orientací na výšku a na šířku, i když je otáčení uzamčeno
     Auto Select Dubs: Přehrávat dabing u videí v jazycích, které nečtete
     Data Saver:
       Data Saver: "Úspora dat"
@@ -2672,6 +2686,7 @@ Video:
       Note: Poznámka
     Hide Video: Skrýt video
     Rotate to Landscape: 'Otočit na šířku'
+    Rotate Screen: Otočit obrazovku
   External Media:
     Open Local Network Link: "Otevřít {url}? Tento odkaz vede na tento počítač nebo do vaší místní sítě."
     Dislikes: "Dislajk | Dislajky | Dislajků"

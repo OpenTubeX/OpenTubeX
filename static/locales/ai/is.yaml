@@ -569,6 +569,19 @@ Settings:
     Mobile Hint: "Strjúktu smáspilaranum upp til að fara aftur í myndskeiðið, eða til hliðar til að spila næsta eða fyrra myndskeið."
     Desktop Mini Player: "Smáspilari í tölvu"
     Mobile Mini Player: "Smáspilari í farsíma"
+  Media Notification:
+    Title: "Margmiðlunartilkynning"
+    Customize: "Sérsníða margmiðlunartilkynningu"
+    Add Button: "Bæta við hnappi"
+    Empty: "Engir aukahnappar valdir"
+    Hint: "Android sýnir fyrstu hnappana sem komast fyrir við hliðina á Fyrra, Spila og Næsta. Þegar myndskeið hefur ekkert fyrra eða næsta myndskeið taka fyrstu hnapparnir sæti þeirra. Hnappar birtast aðeins á myndskeiðum sem þeir eiga við."
+    Playlist: "Spilunarlisti"
+    Single Video: "Stakt myndskeið"
+    Rewind: "Spóla til baka"
+    Fast Forward: "Spóla áfram"
+    Previous Chapter: "Fyrri kafli"
+    Next Chapter: "Næsti kafli"
+    Add Marker: "Bæta við merki"
   Quick Settings:
     Quick Settings: Flýtistillingar
     Customize Quick Settings: Sérsníða flýtistillingar
@@ -1293,6 +1306,7 @@ Settings:
       DLNA Description: Snjallsjónvörp og margmiðlunarspilarar á netinu þínu
       Cast To: Streyma í
       Hide Video Description: Gerir myndskeiðið svart á meðan það heldur áfram að spilast
+      Rotate Screen Description: Skiptir öllum skjánum milli lóðréttrar og láréttrar stöðu, jafnvel þegar snúningur er læstur
     Auto Select Dubs: Spila myndbönd á tungumálum sem þú lest ekki með talsetningu
     Data Saver:
       Data Saver: "Gagnasparnaður"
@@ -2689,6 +2703,7 @@ Video:
       Note: Glósa
     Hide Video: Fela myndskeið
     Rotate to Landscape: 'Snúa í lárétta stöðu'
+    Rotate Screen: Snúa skjá
   External Media:
     Open Local Network Link: "Opna {url}? Þessi tengill vísar á þessa tölvu eða staðarnetið þitt."
     Dislikes: "Neikvætt atkvæði | Neikvæð atkvæði"

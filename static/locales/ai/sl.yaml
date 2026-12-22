@@ -684,6 +684,19 @@ Settings:
     Mobile Hint: "Povlecite mini predvajalnik navzgor, da se vrnete na videoposnetek, ali vstran, da predvajate naslednji ali prejšnji videoposnetek."
     Desktop Mini Player: "Mini predvajalnik na računalniku"
     Mobile Mini Player: "Mini predvajalnik na mobilnih napravah"
+  Media Notification:
+    Title: "Obvestilo predstavnosti"
+    Customize: "Prilagodi obvestilo predstavnosti"
+    Add Button: "Dodaj gumb"
+    Empty: "Ni izbranih dodatnih gumbov"
+    Hint: "Android prikaže prve gumbe, ki se prilegajo poleg gumbov Nazaj, Predvajaj in Naprej. Ko videoposnetek nima prejšnjega ali naslednjega videoposnetka, njihova mesta zasedejo prvi gumbi. Gumbi se prikažejo samo pri videoposnetkih, za katere veljajo."
+    Playlist: "Seznam predvajanja"
+    Single Video: "Posamezen videoposnetek"
+    Rewind: "Previj nazaj"
+    Fast Forward: "Previj naprej"
+    Previous Chapter: "Prejšnje poglavje"
+    Next Chapter: "Naslednje poglavje"
+    Add Marker: "Dodaj zaznamek"
   Quick Settings:
     Quick Settings: Hitre nastavitve
     Customize Quick Settings: Prilagodi hitre nastavitve
@@ -1497,6 +1510,7 @@ Settings:
       DLNA Description: Pametni televizorji in predvajalniki v vašem omrežju
       Cast To: Predvajaj v
       Hide Video Description: Počrni videoposnetek, medtem ko se še naprej predvaja
+      Rotate Screen Description: Preklaplja celozaslonski način med pokončno in ležečo usmerjenostjo, tudi ko je sukanje zaklenjeno
     Auto Select Dubs: Predvajaj sinhronizirane videoposnetke v jezikih, ki jih ne razumete
     Data Saver:
       Data Saver: "Varčevanje s podatki"
@@ -3136,6 +3150,7 @@ Video:
       Note: Opomba
     Hide Video: Skrij videoposnetek
     Rotate to Landscape: 'Zasukaj v ležeči položaj'
+    Rotate Screen: Zasukaj zaslon
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Preostali čas oglasa pred videoposnetkom: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Preostali čas zakasnitve SABR: {remindingTimeSeconds}s'

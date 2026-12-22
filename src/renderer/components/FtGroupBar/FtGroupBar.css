@@ -43,6 +43,29 @@
   background: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
 }
 
+/* One line, with a menu for the groups that don't fit */
+.ftGroupBar.singleLine {
+  position: relative;
+  flex-wrap: nowrap;
+}
+
+/* A chip, the selected one above all, shortens its name rather than push the
+   menu button off the line. `updateOverflow` sets the button's space. */
+.ftGroupBar.singleLine .groupTabs[role='tablist'] .groupTab[role='tab'] {
+  flex: none;
+  max-inline-size: min(16rem, calc(100% - var(--group-bar-menu-size, 0px)));
+}
+
+/* Out of the row and the accessibility tree, but still measured. Outweighs
+   FtTabs' tab layout. */
+.groupTabs[role='tablist'] .groupTab[role='tab'].overflowedTab {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .groupName {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -56,7 +79,8 @@
 }
 
 /* Sized like the group chips, with a dashed outline to set it apart from them */
-.newGroupChip {
+.newGroupChip,
+.moreChip {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -81,18 +105,30 @@
     border-radius var(--motion-fast-spatial);
 }
 
-.newGroupChip:is(:hover, :focus-visible) {
+/* At least square, with a solid outline like the chips it stands in for */
+.moreChip {
+  flex: none;
+  justify-content: center;
+  min-inline-size: var(--material-tab-min-height);
+  padding-inline: 10px;
+  border-style: solid;
+}
+
+.newGroupChip:is(:hover, :focus-visible),
+.moreChip:is(:hover, :focus-visible) {
   border-color: var(--primary-color);
   background-color: var(--side-nav-hover-color);
   color: var(--side-nav-hover-text-color);
 }
 
-.newGroupChip:focus-visible {
+.newGroupChip:focus-visible,
+.moreChip:focus-visible {
   outline: 2px solid var(--primary-color);
   outline-offset: 1px;
 }
 
-.newGroupChip:active {
+.newGroupChip:active,
+.moreChip:active {
   border-radius: var(--shape-corner-extra-small);
 }
 

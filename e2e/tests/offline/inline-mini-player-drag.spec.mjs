@@ -440,7 +440,7 @@ test.describe('browsing scroll during mobile minimize', () => {
     }
   })
 
-  for (const trigger of ['remove', 'replace', 'search locale change', 'resize', 'responsive']) {
+  for (const trigger of ['remove', 'remove during the drag', 'replace', 'search locale change', 'resize', 'responsive']) {
     test(`minimize clamps history after ${trigger} reduces its scroll range`, { tag: '@scale' }, async ({ app, page }) => {
       await mockPlayableWatchPage(app, page)
       await setWindowSize(app, page, { width: 480, height: 850 })
@@ -482,7 +482,7 @@ test.describe('browsing scroll during mobile minimize', () => {
           await store.dispatch('updateCurrentLocale', 'tr')
         })
         await expect(history.locator('.historySearchLoader')).toHaveCount(0)
-      } else {
+      } else if (trigger !== 'remove during the drag') {
         // Narrower History controls can grow taller, so the viewport must grow enough to shorten the range.
         await setWindowSize(app, page, { width: trigger === 'resize' ? 481 : 400, height: 1200 })
       }
@@ -495,13 +495,30 @@ test.describe('browsing scroll during mobile minimize', () => {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + 140 }] })
         await expect(player).toHaveAttribute('data-inline-mini-drag', '')
-        const held = await history.evaluate(element => ({ top: element.getBoundingClientRect().top, end: element.querySelector('.card').getBoundingClientRect().bottom, viewport: innerHeight }))
+        if (trigger === 'remove during the drag') {
+          expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(savedScroll, 0)
+          await page.evaluate(() => {
+            const store = window.$store
+            store.commit('setHistoryCacheSorted', store.getters.getHistoryCacheSorted.slice(0, 8))
+          })
+        }
+        // Removed rows stay in the page for two more frames, and the offset is clamped once they are gone.
+        if (trigger.startsWith('remove')) await expect(history.locator('[data-feed-item-key]')).toHaveCount(8)
+        const measureHeld = () => history.evaluate(element => ({ top: element.getBoundingClientRect().top, end: element.querySelector('.card').getBoundingClientRect().bottom, viewport: innerHeight }))
         if (trigger === 'replace') {
           await expect(history.locator('.statusMessage')).toBeVisible()
           await expect(history.locator('.ft-list-video')).toHaveCount(0)
         } else {
-          expect(held.end, 'the shortened page must not leave an empty preview').toBeGreaterThan(held.viewport - 200)
+          await expect.poll(async () => {
+            const { end, viewport } = await measureHeld()
+            return end - viewport
+          }, 'the shortened page must not leave an empty preview').toBeGreaterThan(-200)
         }
+        await expect.poll(() => history.evaluate(element => [...element.querySelectorAll('[data-feed-item-key]')].filter(row => {
+          const { top, bottom } = row.getBoundingClientRect()
+          return bottom > 0 && top < innerHeight && !row.querySelector('.ft-list-video')
+        }).length), 'the rows on screen must not stay empty while the drag is held').toBe(0)
+        const held = await measureHeld()
         const frames = sampleBrowsingPreviewTops(history)
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
         await expect(player).not.toHaveAttribute('data-inline-mini-drag')

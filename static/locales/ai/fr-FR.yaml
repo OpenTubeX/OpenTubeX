@@ -542,6 +542,19 @@ Settings:
     Mobile Hint: "Balayez le mini-lecteur vers le haut pour revenir à la vidéo, ou sur le côté pour lire la vidéo suivante ou précédente."
     Desktop Mini Player: "Mini-lecteur sur ordinateur"
     Mobile Mini Player: "Mini-lecteur sur mobile"
+  Media Notification:
+    Title: "Notification multimédia"
+    Customize: "Personnaliser la notification multimédia"
+    Add Button: "Ajouter un bouton"
+    Empty: "Aucun bouton supplémentaire sélectionné"
+    Hint: "Android affiche les premiers boutons qui tiennent à côté de Précédente, Lire et Suivante. Quand une vidéo n’a pas de vidéo précédente ou suivante, les premiers boutons prennent leur place. Les boutons n’apparaissent que sur les vidéos auxquelles ils s’appliquent."
+    Playlist: "Playlist"
+    Single Video: "Vidéo seule"
+    Rewind: "Reculer"
+    Fast Forward: "Avancer"
+    Previous Chapter: "Chapitre précédent"
+    Next Chapter: "Chapitre suivant"
+    Add Marker: "Ajouter un repère"
   Quick Settings:
     Quick Settings: Paramètres rapides
     Customize Quick Settings: Personnaliser les paramètres rapides
@@ -1263,6 +1276,7 @@ Settings:
       DLNA Description: Téléviseurs connectés et lecteurs multimédias sur votre réseau
       Cast To: Diffuser vers
       Hide Video Description: Masque l’image de la vidéo pendant que la lecture continue
+      Rotate Screen Description: Bascule le plein écran entre portrait et paysage, même lorsque la rotation est verrouillée
     Auto Select Dubs: Lire en version doublée les vidéos en langues que vous ne comprenez pas
     Data Saver:
       Data Saver: "Économiseur de données"
@@ -2644,6 +2658,7 @@ Video:
       Note: Note
     Hide Video: Masquer la vidéo
     Rotate to Landscape: 'Pivoter en paysage'
+    Rotate Screen: Pivoter l’écran
   External Media:
     Open Local Network Link: "Ouvrir {url} ? Ce lien pointe vers cet ordinateur ou votre réseau local."
     Dislikes: "Vote négatif | Votes négatifs | Votes négatifs"
