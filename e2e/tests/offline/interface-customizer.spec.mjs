@@ -142,7 +142,7 @@ test.describe('interface customizer', () => {
   test('reorders the subscription tabs and keeps hidden tabs in place', async ({ page }) => {
     const customizer = await openInterfaceCustomizer(page, 'subscription tabs')
     const previewTabs = customizer.locator('[data-preview-subscription-tab]')
-    const previewLabels = () => previewTabs.locator('.previewTabLabel').allTextContents()
+    const previewLabels = () => previewTabs.locator('.materialTabLabel').allTextContents()
     const row = id => customizer.locator(`[data-subscription-tab-id="${id}"]`)
 
     await page.evaluate(() => window.$store.dispatch('updateHideSubscriptionsShorts', true))

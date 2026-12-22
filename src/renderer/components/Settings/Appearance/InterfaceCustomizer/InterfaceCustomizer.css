@@ -14,7 +14,6 @@
 }
 
 .customizerTabs {
-  flex-wrap: wrap;
   justify-content: center;
 }
 
@@ -115,22 +114,8 @@
   }
 }
 
-/* Narrow layouts keep one row of tabs by labelling only the selected ones. */
 @container (inline-size <= 560px) {
-  .customizerTabs,
-  .previewModes {
+  .customizerTabs {
     --material-tab-padding-inline: 12px;
-
-    flex-wrap: nowrap;
-  }
-
-  /* Hide the label visually but keep it as the tab's accessible name. */
-  [role='tab'][aria-selected='false'] .tabLabel {
-    block-size: 1px;
-    clip-path: inset(50%);
-    inline-size: 1px;
-    overflow: hidden;
-    position: absolute;
-    white-space: nowrap;
   }
 }
