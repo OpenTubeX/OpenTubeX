@@ -2286,6 +2286,12 @@ watch(() => [...pageTabs.value, ...visibleNewFeedTabs.value, ...platformFeedTabs
   nextTick(updateHeaderLayout)
 })
 
+// A shortened status keeps the row's size when its text changes, which would
+// leave it shortened once the whole text fits again
+watch(() => [currentTabPanel.value?.lastRefreshTimestamp, currentTabPanel.value?.nextAutoRefreshTimestamp], () => {
+  nextTick(fitRefreshStatus)
+})
+
 function observeHeaderRow() {
   const row = headerRowRef.value
 
