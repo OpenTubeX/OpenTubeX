@@ -1,6 +1,6 @@
-// Playback speed sliders and swipes move in fine steps regardless of the
-// interval setting, which only sets the step of the - and + buttons and the
-// keyboard shortcuts. The minimum lies on every interval's grid.
+// Playback speed sliders move in fine steps regardless of the interval
+// setting, which sets the step of the - and + buttons, the keyboard shortcuts,
+// and swipes. The minimum is a floor that can lie between an interval's steps.
 export const PLAYBACK_RATE_SLIDER_MIN = 0.1
 export const PLAYBACK_RATE_SLIDER_STEP = 0.05
 

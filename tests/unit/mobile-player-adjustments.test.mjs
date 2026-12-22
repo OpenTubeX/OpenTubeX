@@ -190,7 +190,26 @@ test('speed swipes accumulate small moves into configured steps without redundan
   assert.equal(levels.speed, 1.5)
 })
 
-test('speed swipes respect the configured maximum and respond to reversal at both limits', async () => {
+test('speed swipes from a speed between steps never move against the swipe', async () => {
+  const { controls, levels, writes } = speedFixture(1.05)
+  controls.begin('speed')
+  // 1.05x + 0.06x is nearest to 1x, below the start.
+  controls.update(0.03)
+  await controls.settled()
+  // Returning to the start position keeps the start speed too.
+  controls.update(0)
+  await controls.settled()
+  assert.deepEqual(writes, [])
+  controls.update(0.05)
+  await controls.settled()
+  assert.equal(levels.speed, 1.25)
+  // Back past the start, the nearest step lies below it again.
+  controls.update(-0.02)
+  await controls.settled()
+  assert.equal(levels.speed, 1)
+})
+
+test('speed swipes stop at the configured maximum and the slider minimum, and respond to reversal at both limits', async () => {
   const { controls, levels } = speedFixture(2.5, { maximum: 4, step: 0.5 })
   controls.begin('speed')
   controls.update(2)
@@ -201,10 +220,10 @@ test('speed swipes respect the configured maximum and respond to reversal at bot
   assert.equal(levels.speed, 3.5)
   controls.update(-2)
   await controls.settled()
-  assert.equal(levels.speed, 0.5)
+  assert.equal(levels.speed, 0.1)
   controls.update(-1.75)
   await controls.settled()
-  assert.equal(levels.speed, 1)
+  assert.equal(levels.speed, 0.5)
 })
 
 test('speed with fine steps stays in the playable range and avoids floating point artifacts', async () => {
