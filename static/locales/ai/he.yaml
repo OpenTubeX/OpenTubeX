@@ -1319,6 +1319,7 @@ Settings:
       DLNA Description: טלוויזיות חכמות ונגני מדיה ברשת שלך
       Cast To: שידור אל
       Hide Video Description: הופך את הסרטון לשחור בזמן שהוא ממשיך להתנגן
+      Rotate Screen Description: מחליף את המסך המלא בין לאורך לרוחב, גם כשהסיבוב נעול
     Auto Select Dubs: השמעה מדובבת של סרטונים בשפות שאין ביכולתך לקרוא
     Data Saver:
       Data Saver: "חיסכון בנתונים"
@@ -2739,6 +2740,7 @@ Video:
       Note: הערה
     Hide Video: הסתרת הסרטון
     Rotate to Landscape: 'סיבוב לרוחב'
+    Rotate Screen: סיבוב מסך
   Station: תחנה
   Playlist:
     Unavailable videos are hidden: סרטון אחד שאינו זמין מוסתר | {count} סרטונים לא זמינים מוסתרים | {count} סרטונים לא זמינים מוסתרים

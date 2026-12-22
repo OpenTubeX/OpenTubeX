@@ -757,6 +757,11 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     return false
   }
 
+  // Screen orientation only changes in the mobile apps.
+  if (sectionType === 'player-control-labels' && !isCapacitor && group === 'Rotate Screen') {
+    return false
+  }
+
   if (sectionType === 'player' && isIos && [
     'Normalize Loudness',
     'Mono Audio',

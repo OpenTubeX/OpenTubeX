@@ -1303,6 +1303,7 @@ Settings:
       DLNA Description: Okostévék és médialejátszók a hálózaton
       Cast To: Átküldés ide
       Hide Video Description: Feketére váltja a videót, miközben a lejátszás folytatódik
+      Rotate Screen Description: Teljes képernyőn vált álló és fekvő tájolás között, akkor is, ha a forgatás zárolva van
     Auto Select Dubs: Szinkron lejátszása olyan nyelvű videóknál, amelyeken nem olvas
     Data Saver:
       Data Saver: "Adattakarékos mód"
@@ -2685,6 +2686,7 @@ Video:
       Note: Jegyzet
     Hide Video: Videó elrejtése
     Rotate to Landscape: 'Elforgatás fekvő tájolásba'
+    Rotate Screen: Képernyő elforgatása
   External Media:
     Open Local Network Link: "Megnyitod a(z) {url} címet? Ez a hivatkozás erre a számítógépre vagy a helyi hálózatodra mutat."
     Dislikes: "Nemtetszés | Nemtetszés"

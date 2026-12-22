@@ -1339,6 +1339,7 @@ Settings:
       DLNA Description: Смарт-тэлевізары і медыяплееры ў вашай сетцы
       Cast To: Трансляваць на
       Hide Video Description: Робіць відэа чорным, пакуль яно працягвае прайграванне
+      Rotate Screen Description: Пераключае поўнаэкранны рэжым паміж кніжнай і альбомнай арыентацыяй, нават калі паварот заблакаваны
     Auto Select Dubs: Уключаць дубляж відэа на мовах, якіх вы не чытаеце
     Data Saver:
       Data Saver: "Эканомія трафіку"
@@ -2777,6 +2778,7 @@ Video:
       Note: Нататка
     Hide Video: Схаваць відэа
     Rotate to Landscape: 'Павярнуць у альбомную арыентацыю'
+    Rotate Screen: Павярнуць экран
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Да канца рэкламы перад відэа: {remindingTimeSeconds} с'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Да паўторнай спробы SABR: {remindingTimeSeconds} с'

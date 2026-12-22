@@ -420,6 +420,7 @@ export default defineComponent({
       mobilePanel: null,
       startNextVideoInFullscreen: false,
       startNextVideoInPortraitFullscreen: false,
+      startNextVideoInFullscreenOrientation: null,
       startNextVideoInFullwindow: false,
       startNextVideoInPip: false,
       miniPlayerStartHeight: 0,
@@ -8236,6 +8237,7 @@ export default defineComponent({
         const uiState = await player.destroyPlayer(options)
         this.startNextVideoInFullscreen = uiState.startNextVideoInFullscreen
         this.startNextVideoInPortraitFullscreen = uiState.startNextVideoInPortraitFullscreen
+        this.startNextVideoInFullscreenOrientation = uiState.startNextVideoInFullscreenOrientation
         this.startNextVideoInFullwindow = uiState.startNextVideoInFullwindow
         this.startNextVideoInPip = uiState.startNextVideoInPip
         this.miniPlayerStartHeight = miniPlayerStartHeight

@@ -1304,6 +1304,7 @@ Settings:
       DLNA Description: Smart TV dan pemutar media di jaringan Anda
       Cast To: Transmisikan ke
       Hide Video Description: Menghitamkan video sementara video tetap diputar
+      Rotate Screen Description: Mengganti layar penuh antara potret dan lanskap, meskipun rotasi dikunci
     Auto Select Dubs: Putar Video dalam Bahasa yang Tidak Anda Baca dengan Sulih Suara
     Data Saver:
       Data Saver: "Penghemat data"
@@ -2698,6 +2699,7 @@ Video:
       Note: Catatan
     Hide Video: Sembunyikan Video
     Rotate to Landscape: 'Putar ke lanskap'
+    Rotate Screen: Putar layar
   Station: Stasiun
   Playlist:
     Unavailable videos are hidden: '{count} video yang tidak tersedia disembunyikan'

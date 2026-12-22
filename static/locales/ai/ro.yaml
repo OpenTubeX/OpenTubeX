@@ -1303,6 +1303,7 @@ Settings:
       DLNA Description: Televizoare inteligente și playere media din rețeaua locală
       Cast To: Transmite către
       Hide Video Description: Înnegrește videoclipul în timp ce acesta continuă să ruleze
+      Rotate Screen Description: Comută ecranul complet între portret și peisaj, chiar și când rotirea este blocată
     Auto Select Dubs: Redă dublate videoclipurile în limbi pe care nu le citiți
     Data Saver:
       Data Saver: "Economizor de date"
@@ -2690,6 +2691,7 @@ Video:
       Note: Notă
     Hide Video: Ascunde videoclipul
     Rotate to Landscape: 'Rotește în modul peisaj'
+    Rotate Screen: Rotește ecranul
   External Media:
     Open Local Network Link: "Deschizi {url}? Acest link indică spre acest computer sau spre rețeaua ta locală."
     Dislikes: "Apreciere negativă | Aprecieri negative | Aprecieri negative"

@@ -1342,6 +1342,7 @@ Settings:
       DLNA Description: تلویزیون‌های هوشمند و پخش‌کننده‌های رسانه در شبکهٔ شما
       Cast To: پخش روی
       Hide Video Description: ویدیو را سیاه می‌کند در حالی که پخش آن ادامه دارد
+      Rotate Screen Description: تمام‌صفحه را بین حالت عمودی و افقی جابه‌جا می‌کند، حتی وقتی چرخش قفل است
     Auto Select Dubs: پخش دوبلهٔ ویدیوهای زبان‌هایی که نمی‌خوانید
     Data Saver:
       Data Saver: "صرفه‌جویی در داده"
@@ -2776,6 +2777,7 @@ Video:
       Note: یادداشت
     Hide Video: پنهان کردن ویدیو
     Rotate to Landscape: 'چرخش به حالت افقی'
+    Rotate Screen: چرخاندن صفحه
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'زمان باقی‌ماندهٔ تبلیغ پیش از پخش: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'زمان باقی‌ماندهٔ وقفهٔ SABR: {remindingTimeSeconds}s'

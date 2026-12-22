@@ -1411,6 +1411,7 @@ Settings:
       DLNA Description: آپ کے نیٹ ورک پر اسمارٹ ٹی وی اور میڈیا پلیئرز
       Cast To: اس پر کاسٹ کریں
       Hide Video Description: ویڈیو چلتی رہنے کے دوران اسے سیاہ کر دیتا ہے
+      Rotate Screen Description: گھماؤ مقفل ہونے پر بھی فل اسکرین کو عمودی اور افقی کے درمیان تبدیل کرتا ہے
     Auto Select Dubs: جو زبانیں آپ نہیں پڑھتے ان کی ویڈیوز ڈب کے ساتھ چلائیں
     Data Saver:
       Data Saver: "ڈیٹا سیور"
@@ -2873,6 +2874,7 @@ Video:
       Note: نوٹ
     Hide Video: ویڈیو چھپائیں
     Rotate to Landscape: 'لینڈ اسکیپ میں گھمائیں'
+    Rotate Screen: اسکرین گھمائیں
   Playlist:
     Unavailable videos are hidden: 1 غیر دستیاب ویڈیو پوشیدہ ہے | {count} غیر دستیاب ویڈیوز پوشیدہ ہیں
   How this was made: یہ کیسے بنایا گیا

@@ -1303,6 +1303,7 @@ Settings:
       DLNA Description: Smart TV a prehrávače médií vo vašej sieti
       Cast To: Vysielať do
       Hide Video Description: Začierni video, kým sa ďalej prehráva
+      Rotate Screen Description: Prepína celú obrazovku medzi orientáciou na výšku a na šírku, aj keď je otáčanie uzamknuté
     Auto Select Dubs: Prehrávať dabing pri videách v jazykoch, ktorým nerozumiete
     Data Saver:
       Data Saver: "Šetrič dát"
@@ -2685,6 +2686,7 @@ Video:
       Note: Poznámka
     Hide Video: Skryť video
     Rotate to Landscape: 'Otočiť na šírku'
+    Rotate Screen: Otočiť obrazovku
   External Media:
     Open Local Network Link: "Otvoriť {url}? Tento odkaz smeruje na tento počítač alebo do vašej miestnej siete."
     Dislikes: "Negatívne hodnotenie | Negatívne hodnotenia | Negatívnych hodnotení"

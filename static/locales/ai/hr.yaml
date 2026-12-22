@@ -1306,6 +1306,7 @@ Settings:
       DLNA Description: Pametni televizori i medijski reproduktori na vašoj mreži
       Cast To: Emitiraj na
       Hide Video Description: Zacrnjuje videozapis dok se nastavlja reproducirati
+      Rotate Screen Description: Prebacuje cijeli zaslon između okomitog i vodoravnog prikaza, čak i kad je zakretanje zaključano
     Auto Select Dubs: Reproduciraj sinkronizirano videozapise na jezicima koje ne razumijete
     Data Saver:
       Data Saver: "Ušteda podataka"
@@ -2714,6 +2715,7 @@ Video:
       Note: Bilješka
     Hide Video: Sakrij videozapis
     Rotate to Landscape: 'Zakreni u pejzažni prikaz'
+    Rotate Screen: Zakreni zaslon
   Station: Postaja
   Playlist:
     Unavailable videos are hidden: '{count} nedostupan videozapis je skriven | {count} nedostupna videozapisa su skrivena | {count} nedostupnih videozapisa je skriveno'

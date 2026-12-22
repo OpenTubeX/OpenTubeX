@@ -1526,6 +1526,7 @@ Settings:
       DLNA Description: Slim-TV’s en mediaspelers op u netwerk
       Cast To: Saai uit na
       Hide Video Description: Maak die video swart terwyl dit aanhou speel
+      Rotate Screen Description: Wissel volskerm tussen portret en landskap, selfs wanneer rotasie gesluit is
     Auto Select Dubs: Speel video's in tale wat u nie lees nie met oorklanking
     Data Saver:
       Data Saver: "Databespaarder"
@@ -3010,6 +3011,7 @@ Video:
       Note: Nota
     Hide Video: Versteek video
     Rotate to Landscape: 'Draai na landskap'
+    Rotate Screen: Draai skerm
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Oorblywende tyd van voorafadvertensie: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Oorblywende SABR-wagtyd: {remindingTimeSeconds}s'

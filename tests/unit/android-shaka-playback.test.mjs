@@ -38,6 +38,7 @@ function androidRotationHarness(overrides = {}) {
     ref: value => ({ value }),
     fullWindowEnabled,
     swipePortraitFullscreen: { value: false },
+    chosenFullscreenOrientation: { value: null },
     isActiveTab: { value: true },
     video: { value: { readyState: 4 } },
     ui: { getControls: () => ({}) },
@@ -70,8 +71,11 @@ function androidRotationHarness(overrides = {}) {
     props: { format: 'legacy', shortsPlayer: false, startInFullwindow: false },
     ...overrides,
   }
+  context.lockScreenOrientation ??= orientation => orientation === 'landscape'
+    ? context.setLandscapeOrientation(true)
+    : Promise.resolve(calls.push('orientation:portrait'))
   const handlers = vm.runInNewContext(`${source.slice(start, end)}
-({ handleAndroidRotation, exitAndroidRotationFullscreen, handOffAndroidRotationFullscreen, adoptAndroidRotationFullscreen })`, context)
+({ handleAndroidRotation, exitAndroidRotationFullscreen, handOffAndroidRotationFullscreen, adoptAndroidRotationFullscreen, rotateScreen })`, context)
   return { calls, context, handlers, isPopoverOpen: () => context.androidFullscreenHost.open }
 }
 
@@ -127,6 +131,24 @@ test('Android keeps rotation fullscreen in portrait while the touch controls are
   context.touchControlsLocked.value = false
   handlers.handleAndroidRotation(false)
   assert.equal(isPopoverOpen(), false)
+})
+
+test('Android keeps the orientation that Rotate Screen chose until rotation fullscreen ends', () => {
+  const { calls, context, handlers, isPopoverOpen } = androidRotationHarness({
+    fullscreenRotationIgnoresSystemLock: { value: true },
+    window: { innerWidth: 800, innerHeight: 400 },
+  })
+  context.fullscreenOrFullWindow = context.fullWindowEnabled
+  handlers.handleAndroidRotation(true)
+  handlers.rotateScreen()
+  // Holding the device upright must not end the portrait fullscreen it chose.
+  handlers.handleAndroidRotation(false)
+  assert.equal(isPopoverOpen(), true)
+  handlers.rotateScreen()
+  handlers.exitAndroidRotationFullscreen()
+  assert.deepEqual(calls.filter(call => String(call).startsWith('orientation:')),
+    ['orientation:true', 'orientation:portrait', 'orientation:true', 'orientation:false'])
+  assert.equal(context.chosenFullscreenOrientation.value, null)
 })
 
 test('Android restores the system orientation policy when rotation fullscreen is dismissed', () => {
@@ -435,6 +457,7 @@ test('Android tracks landscape requests including metadata changes during fullsc
     rotateFullscreenToLandscape: { value: false },
     fullscreenAspectRatio: { value: 16 / 9 },
     touchControlsLocked: { value: false },
+    chosenFullscreenOrientation: { value: null },
     orientationRequests: 0,
     setFullscreenOrientation: async () => { context.orientationRequests++ },
   }
@@ -461,7 +484,7 @@ test('Android tracks landscape requests including metadata changes during fullsc
 })
 
 test('Android rechecks fullscreen orientation when metadata aspect ratio arrives', async () => {
-  const start = source.indexOf('watch([rotateFullscreenToLandscape, fullscreenAspectRatio],')
+  const start = source.indexOf('watch([rotateFullscreenToLandscape, fullscreenAspectRatio, chosenFullscreenOrientation],')
   const end = source.indexOf('\n/** @type', start)
   assert.ok(start !== -1 && end !== -1)
   const calls = []
@@ -470,6 +493,7 @@ test('Android rechecks fullscreen orientation when metadata aspect ratio arrives
     watch: (_sources, callback) => { onChange = callback },
     rotateFullscreenToLandscape: { value: true },
     fullscreenAspectRatio: { value: 16 / 9 },
+    chosenFullscreenOrientation: { value: null },
     isNativeFullscreenActive: () => true,
     video: { value: { videoWidth: 0, videoHeight: 0 } },
     requestFullscreenOrientation: fullscreen => { calls.push(fullscreen) },

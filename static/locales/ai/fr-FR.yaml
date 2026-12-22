@@ -1276,6 +1276,7 @@ Settings:
       DLNA Description: Téléviseurs connectés et lecteurs multimédias sur votre réseau
       Cast To: Diffuser vers
       Hide Video Description: Masque l’image de la vidéo pendant que la lecture continue
+      Rotate Screen Description: Bascule le plein écran entre portrait et paysage, même lorsque la rotation est verrouillée
     Auto Select Dubs: Lire en version doublée les vidéos en langues que vous ne comprenez pas
     Data Saver:
       Data Saver: "Économiseur de données"
@@ -2657,6 +2658,7 @@ Video:
       Note: Note
     Hide Video: Masquer la vidéo
     Rotate to Landscape: 'Pivoter en paysage'
+    Rotate Screen: Pivoter l’écran
   External Media:
     Open Local Network Link: "Ouvrir {url} ? Ce lien pointe vers cet ordinateur ou votre réseau local."
     Dislikes: "Vote négatif | Votes négatifs | Votes négatifs"

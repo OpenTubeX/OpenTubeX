@@ -647,6 +647,10 @@
     "ri": "scissors-cut-line",
     "material": "content-cut-rounded"
   },
+  "screen-rotation": {
+    "ri": "screen-rotation-line",
+    "material": "mobile-rotate-outline-rounded"
+  },
   "server": {
     "ri": "server-line",
     "material": "dns-outline"

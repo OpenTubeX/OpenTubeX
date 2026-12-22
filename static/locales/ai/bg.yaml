@@ -1297,6 +1297,7 @@ Settings:
       DLNA Description: Смарт телевизори и мултимедийни плейъри във вашата мрежа
       Cast To: Предаване към
       Hide Video Description: Прави видеото черно, докато то продължава да се възпроизвежда
+      Rotate Screen Description: Превключва цял екран между портретна и пейзажна ориентация, дори когато завъртането е заключено
     Auto Select Dubs: Пускай дублаж на видеоклипове на езици, които не четете
     Data Saver:
       Data Saver: "Пестене на данни"
@@ -2702,6 +2703,7 @@ Video:
       Note: Бележка
     Hide Video: Скриване на видеото
     Rotate to Landscape: 'Завъртане в хоризонтален режим'
+    Rotate Screen: Завъртане на екрана
   Station: Станция
   Playlist:
     Unavailable videos are hidden: 1 недостъпен видеоклип е скрит | {count} недостъпни видеоклипа са скрити

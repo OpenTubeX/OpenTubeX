@@ -1504,6 +1504,7 @@ Settings:
       DLNA Description: Išmanieji televizoriai ir medijos leistuvai jūsų tinkle
       Cast To: Transliuoti į
       Hide Video Description: Pajuodina vaizdo įrašą, kol jis toliau leidžiamas
+      Rotate Screen Description: Perjungia viso ekrano režimą tarp stačios ir gulsčios padėties, net kai pasukimas užrakintas
     Auto Select Dubs: Leisti įgarsintus vaizdo įrašus kalbomis, kurių nesuprantate
     Data Saver:
       Data Saver: "Duomenų taupymas"
@@ -3077,6 +3078,7 @@ Video:
       Note: Pastaba
     Hide Video: Slėpti vaizdo įrašą
     Rotate to Landscape: 'Pasukti horizontaliai'
+    Rotate Screen: Pasukti ekraną
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Reklamos prieš vaizdo įrašą likęs laikas: {remindingTimeSeconds} s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Likęs SABR delsos laikas: {remindingTimeSeconds} s'

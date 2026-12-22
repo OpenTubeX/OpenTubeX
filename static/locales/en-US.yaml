@@ -1791,6 +1791,7 @@ Settings:
       Hide Video Description: Blacks out the video while it keeps playing
       Mirror Video Description: Flips the video horizontally
       Rotate Video Description: Turns videos recorded sideways or upside down
+      Rotate Screen Description: Switches fullscreen between portrait and landscape, even when rotation is locked
       Seek Bar Filmstrip: "Seek bar filmstrip"
       Seek Bar Filmstrip Description: Shows frames around the knob while you drag it
       Center Play Button: "Center play button"
@@ -3603,6 +3604,7 @@ Video:
     Precise seeking, drag down to exit: Precise seeking · Drag down to exit
     Playing in Picture-in-Picture: Playing in Picture-in-Picture
     Rotate to Landscape: Rotate to landscape
+    Rotate Screen: Rotate Screen
     Music Mode: Music Mode
     DLNA:
       Cast: Cast to a DLNA device

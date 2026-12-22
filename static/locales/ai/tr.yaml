@@ -1304,6 +1304,7 @@ Settings:
       DLNA Description: Ağınızdaki akıllı TV'ler ve medya oynatıcılar
       Cast To: Yayınlama hedefi
       Hide Video Description: Video oynatılmaya devam ederken görüntüyü siyaha çevirir
+      Rotate Screen Description: Döndürme kilitliyken bile tam ekranı dikey ve yatay arasında değiştirir
     Auto Select Dubs: Okuyamadığınız dillerdeki videoları dublajlı oynat
     Data Saver:
       Data Saver: "Veri tasarrufu"
@@ -2686,6 +2687,7 @@ Video:
       Note: Not
     Hide Video: Videoyu gizle
     Rotate to Landscape: 'Yataya döndür'
+    Rotate Screen: Ekranı döndür
   External Media:
     Open Local Network Link: "{url} açılsın mı? Bu bağlantı bu bilgisayarı veya yerel ağınızı gösteriyor."
     Dislikes: "Beğenmeme | Beğenmeme"

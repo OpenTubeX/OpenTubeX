@@ -1315,6 +1315,7 @@ Settings:
       DLNA Description: Smart TV e reprodutores multimedia na túa rede
       Cast To: Transmitir a
       Hide Video Description: Pon o vídeo en negro mentres segue reproducíndose
+      Rotate Screen Description: Cambia a pantalla completa entre vertical e horizontal, mesmo coa rotación bloqueada
     Auto Select Dubs: Reproducir dobrados os vídeos en idiomas que non sabes ler
     Data Saver:
       Data Saver: "Aforro de datos"
@@ -2742,6 +2743,7 @@ Video:
       Note: Nota
     Hide Video: Ocultar o vídeo
     Rotate to Landscape: 'Xirar a horizontal'
+    Rotate Screen: Xirar a pantalla
   Station: Estación
   Playlist:
     Unavailable videos are hidden: 1 vídeo non dispoñible está oculto | {count} vídeos non dispoñibles están ocultos

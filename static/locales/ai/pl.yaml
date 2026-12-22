@@ -891,6 +891,7 @@ Settings:
       DLNA Description: Smart TV i odtwarzacze multimediów w Twojej sieci
       Cast To: Przesyłaj do
       Hide Video Description: Zaczernia wideo, które nadal jest odtwarzane
+      Rotate Screen Description: Przełącza pełny ekran między orientacją pionową a poziomą, nawet gdy obracanie jest zablokowane
     Autoplay Next Short: Automatycznie odtwarzaj następny film short
     Auto Select Dubs: Odtwarzaj z dubbingiem filmy w językach, których nie rozumiesz
     Data Saver:
@@ -1991,6 +1992,7 @@ Video:
       Note: Notatka
     Hide Video: Ukryj wideo
     Rotate to Landscape: 'Obróć do poziomu'
+    Rotate Screen: Obróć ekran
   External Media:
     Open Local Network Link: "Otworzyć {url}? Ten link prowadzi do tego komputera lub Twojej sieci lokalnej."
     Dislikes: "Niepolubienie | Niepolubienia | Niepolubień"

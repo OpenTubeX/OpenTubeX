@@ -1394,6 +1394,7 @@ Settings:
       Hide Video Description: Schwärzt das Video ab, während es weiterläuft
       Mirror Video Description: Spiegelt das Video horizontal
       Rotate Video Description: Dreht seitlich oder kopfüber aufgenommene Videos
+      Rotate Screen Description: Wechselt im Vollbild zwischen Hoch- und Querformat, auch bei gesperrter Drehung
       Seek Bar Filmstrip: Filmstreifen der Zeitleiste
       Seek Bar Filmstrip Description: Zeigt beim Ziehen des Reglers Bilder rund um die Zielstelle
       Center Play Button: Wiedergabetaste in der Mitte
@@ -3124,6 +3125,7 @@ Video:
     Precise seeking, drag down to exit: Genaues Spulen · Zum Beenden nach unten ziehen
     Playing in Picture-in-Picture: Wird im Bild-im-Bild-Modus wiedergegeben
     Rotate to Landscape: Ins Querformat drehen
+    Rotate Screen: Bildschirm drehen
     Music Mode: Musikmodus
     DLNA:
       Cast: Auf ein DLNA-Gerät übertragen

@@ -393,6 +393,10 @@ export const SYNC_SETTING_LABELS = {
     'Settings.Player Settings.Sections.Player Controls',
     'Video.Player.Rotate Video.Rotate Video'
   ],
+  showRotateScreenButton: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Video.Player.Rotate Screen'
+  ],
   showLiveChatTimestamps: 'Video.Show Live Chat Timestamps',
   showTwitchChatEmotes: 'Video.Chat Emotes.Twitch',
   showBttvChatEmotes: 'Video.Chat Emotes.BetterTTV',

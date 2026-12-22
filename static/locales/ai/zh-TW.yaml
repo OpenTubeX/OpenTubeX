@@ -1304,6 +1304,7 @@ Settings:
       DLNA Description: 網路上的智慧電視與媒體播放器
       Cast To: 投放到
       Hide Video Description: 在影片繼續播放時將畫面變黑
+      Rotate Screen Description: 即使已鎖定螢幕旋轉，也能在全螢幕時切換直向和橫向
     Auto Select Dubs: 以配音播放您看不懂的語言的影片
     Data Saver:
       Data Saver: "數據節省模式"
@@ -2689,6 +2690,7 @@ Video:
       Note: 筆記
     Hide Video: 隱藏影片
     Rotate to Landscape: '旋轉為橫向'
+    Rotate Screen: 旋轉螢幕
   External Media:
     Open Local Network Link: "要開啟 {url} 嗎？此連結指向這台電腦或你的區域網路。"
     Dislikes: "倒讚"

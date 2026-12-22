@@ -51,6 +51,7 @@ export function useAdaptiveControlPanelLayout({
     'ft-controls-stack-times',
     'ft-controls-overflow-pip',
     'ft-controls-overflow-captions',
+    'ft-controls-overflow-rotate',
     'ft-controls-overflow-marker'
   ]
 
@@ -124,6 +125,8 @@ export function useAdaptiveControlPanelLayout({
         return Boolean(process.env.IS_CAPACITOR) && panel.querySelector(':scope > .shaka-pip-button:not(.shaka-hidden)') !== null
       case 'ft-controls-overflow-captions':
         return Boolean(process.env.IS_CAPACITOR) && panel.querySelector(':scope > .caption-toggle-button:not(.shaka-hidden)') !== null
+      case 'ft-controls-overflow-rotate':
+        return Boolean(process.env.IS_CAPACITOR) && panel.querySelector(':scope > .rotate-screen-button:not(.shaka-hidden)') !== null
       case 'ft-controls-overflow-marker':
         return Boolean(process.env.IS_CAPACITOR) && panel.querySelector(':scope > .timestamp-marker-button:not(.shaka-hidden)') !== null
       default:

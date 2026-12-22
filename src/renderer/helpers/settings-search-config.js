@@ -436,7 +436,7 @@ export const SETTINGS_SEARCH_SOURCES = {
     // Player Controls switches that use their player control's own label
     type: 'player-control-labels',
     key: 'Video.Player',
-    include: new Set(['Volume Boost', 'Music Mode', 'Hide Video', 'Rotate Video']),
+    include: new Set(['Volume Boost', 'Music Mode', 'Hide Video', 'Rotate Video', 'Rotate Screen']),
     tab: 'controls'
   }, {
     type: 'theme',
@@ -719,7 +719,8 @@ export const SETTINGS_SEARCH_SETTING_KEYS = {
     'Video.Player.Volume Boost.Volume Boost': 'showVolumeBoostToggle',
     'Video.Player.Music Mode': 'showMusicModeToggle',
     'Video.Player.Hide Video': 'showHideVideoToggle',
-    'Video.Player.Rotate Video.Rotate Video': 'showRotateVideoMenu'
+    'Video.Player.Rotate Video.Rotate Video': 'showRotateVideoMenu',
+    'Video.Player.Rotate Screen': 'showRotateScreenButton'
   },
   'player-controls': {
     'Settings.Player Settings.Player Controls.Seek Bar Filmstrip': 'showSeekBarFilmstrip',

@@ -1319,6 +1319,7 @@ Settings:
       DLNA Description: Smart-tv's en mediaspelers in je netwerk
       Cast To: Casten naar
       Hide Video Description: Maakt de video zwart terwijl hij blijft afspelen
+      Rotate Screen Description: Wisselt volledig scherm tussen staand en liggend, ook als draaien is vergrendeld
     Auto Select Dubs: Video's in talen die je niet kunt lezen nagesynchroniseerd afspelen
     Data Saver:
       Data Saver: "Databesparing"
@@ -2745,6 +2746,7 @@ Video:
       Note: Notitie
     Hide Video: Video verbergen
     Rotate to Landscape: 'Naar liggend draaien'
+    Rotate Screen: Scherm draaien
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Resterende tijd van preroll-advertentie: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Resterende SABR-wachttijd: {remindingTimeSeconds}s'

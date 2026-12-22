@@ -28,6 +28,7 @@ export const PLAYER_MENU_CONTROL_DEFINITIONS = Object.freeze([
   { id: 'timestampNote', labelKey: 'Video.Player.Timestamp Notes.Take Note', icon: ['fas', 'note-sticky'], settingKey: 'enableTimestampNotes' },
   { id: 'timestampMarker', labelKey: 'Video.Player.Timestamp Notes.Add Marker', icon: ['fas', 'flag'], settingKey: 'enableTimestampNotes' },
   { id: 'lockControls', labelKey: 'Video.Player.Lock Controls.Lock Controls', icon: ['fas', 'lock'], mobileOnly: true, unavailableOnIos: true },
+  { id: 'rotateScreen', labelKey: 'Video.Player.Rotate Screen', icon: ['fas', 'screen-rotation'], settingKey: 'showRotateScreenButton', mobileOnly: true },
   { id: 'pictureInPicture', labelKey: 'Settings.Player Settings.Default Viewing Mode.Picture in Picture', icon: ['fas', 'picture-in-picture'] },
   { id: 'theatreMode', labelKey: 'Video.Player.Theatre Mode', icon: ['fas', 'theatre-mode'], desktopOnly: true },
   { id: 'fullWindow', labelKey: 'Video.Player.Full Window', icon: ['fas', 'full-window'], desktopOnly: true },
