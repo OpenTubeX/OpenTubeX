@@ -514,6 +514,13 @@ function startDrag(event, header = event.currentTarget) {
   window.addEventListener('pointermove', moveDrag, true)
   window.addEventListener('pointerup', endDrag, true)
   window.addEventListener('pointercancel', cancelDrag, true)
+  window.addEventListener('dragstart', preventDragStart, true)
+}
+// Chromium can start dragging a link scrolled behind the header, such as a
+// queued video's title, which cancels the pointer and leaves the sheet in place.
+// Drags that another pointer starts outside the sheet go ahead.
+function preventDragStart(event) {
+  if (dialog.value?.contains(event.target)) event.preventDefault()
 }
 // Resolves a top edge in CSS to pixels through the transform, which needs no layout.
 function resolveTop(element, top) {
@@ -669,6 +676,7 @@ function clearDrag() {
   window.removeEventListener('pointermove', moveDrag, true)
   window.removeEventListener('pointerup', endDrag, true)
   window.removeEventListener('pointercancel', cancelDrag, true)
+  window.removeEventListener('dragstart', preventDragStart, true)
 }
 function cancelDrag(event) {
   if (event && drag?.id !== event.pointerId) return
