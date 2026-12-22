@@ -2,7 +2,7 @@
 category: feature
 ---
 
-Translating on the device now downloads language models only for translations you start. Under "Download language models" in the translation settings, you can download them automatically again, or be asked before each download.
+Translating on the device now downloads missing language models only for translations you start, while downloaded ones keep updating. Under "Download language models" in the translation settings, you can download them automatically again, or be asked before each download.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/821de4cf-9af5-4f94-bd43-146902027bcf">
