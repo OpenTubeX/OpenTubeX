@@ -1,10 +1,11 @@
 import { toRaw } from 'vue'
-import { isDownloadPlaybackSupported, localPlaybackDownloadIds } from '../../helpers/downloadPlayback.js'
+import { isDownloadPlaybackSupported, localEpisodeDownloadIds, localPlaybackDownloadIds } from '../../helpers/downloadPlayback.js'
 
-/** The fields of a download that decide which download plays a video locally. */
+/** The fields of a download that decide which download plays a video or RSS episode locally. */
 function playbackSignature(download) {
   if (!download || !isDownloadPlaybackSupported(download)) return ''
-  return JSON.stringify([download.mode, (download.files ?? []).map(file => [
+  // Episodes play only completed downloads, also on Android, where failed ones play videos.
+  return JSON.stringify([download.mode, download.status, (download.files ?? []).map(file => [
     file.videoId, file.extension, file.path, file.available
   ])])
 }
@@ -30,6 +31,12 @@ const getters = {
     // changing which files play locally.
     state.localPlaybackRevision // eslint-disable-line no-unused-expressions
     return localPlaybackDownloadIds(toRaw(state.ytDlpDownloads))
+  },
+
+  /** The download that plays each RSS episode, by the episode's history ID */
+  getLocalEpisodeDownloadIds(state) {
+    state.localPlaybackRevision // eslint-disable-line no-unused-expressions
+    return localEpisodeDownloadIds(toRaw(state.ytDlpDownloads))
   }
 }
 

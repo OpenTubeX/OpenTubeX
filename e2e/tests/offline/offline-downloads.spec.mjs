@@ -758,6 +758,8 @@ test.describe('downloaded podcast episode', () => {
       await page.evaluate(() => window.$store.commit('setThumbnailLeftSwipeAction', 'history'))
       const card = await loadFeedOffline(page)
       await expect(card.locator('.chaptersButton .chapterCount')).toHaveText('2')
+      // Like YouTube videos, the card shows that the episode plays from its download
+      await expect(card.locator('.videoDuration').getByRole('img', { name: 'Downloaded', exact: true })).toBeVisible()
       // Resting the pointer on the card shows the show notes
       await card.locator('.videoThumbnail').hover()
       const popover = page.locator('.cardHoverPopover')
