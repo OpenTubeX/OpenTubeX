@@ -231,19 +231,31 @@
 }
 
 /* Gamepads and TV remotes play, pause and seek from the focused video, but
-   Shaka hides its container's focus. Fullscreen video only shows it with the
-   controls, which it moves to and from, instead of framing the whole video. */
-:global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container:focus-visible:is(:not(:fullscreen, .fullWindow), :has(> .shaka-controls-container[shown]))) {
+   Shaka hides its container's focus. */
+:global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container:focus-visible:not(:fullscreen, .fullWindow)) {
   outline: 3px solid var(--primary-color);
   outline-offset: -3px;
 }
 
-/* Without its controls, fullscreen video also drops the app's fallback ring,
-   whose inset line Shaka's focus style leaves around the whole screen. */
+/* Fullscreen video rings the play button that shows with its controls, which
+   is what selecting it does, instead of framing the whole screen. That also
+   drops the app's fallback ring, whose inset line Shaka's focus style leaves. */
 /* stylelint-disable-next-line a11y/no-outline-none */
-:global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container:focus-visible:is(:fullscreen, .fullWindow):not(:has(> .shaka-controls-container[shown]))) {
+:global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container:focus-visible:is(:fullscreen, .fullWindow)) {
   outline: none;
   box-shadow: none;
+}
+
+/* stylelint-disable-next-line selector-max-compound-selectors */
+:global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container:focus-visible:is(:fullscreen, .fullWindow):not(.bufferingSpinnerShown, .autoplayPending) .shaka-big-buttons-container > .shaka-play-button),
+/* Phones replace the center buttons with the end screen's replay button. */
+:global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container.endedScreenVisible:focus-visible:is(:fullscreen, .fullWindow) .endedReplayButton),
+/* Without the center button, or while the buffering spinner takes its place,
+   the control bar's play button takes the ring. */
+/* stylelint-disable-next-line selector-max-compound-selectors */
+:global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container:focus-visible:is(:fullscreen, .fullWindow):is(:not(:has(.shaka-big-buttons-container > .shaka-play-button)), .bufferingSpinnerShown, .autoplayPending) .shaka-controls-button-panel > .shaka-play-button) {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 3px;
 }
 
 .ftVideoPlayer.presentationModeChanging > .paidPromotionOverlay {
