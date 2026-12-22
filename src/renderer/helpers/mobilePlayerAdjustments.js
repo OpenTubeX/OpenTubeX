@@ -5,6 +5,14 @@ export const SYSTEM_BRIGHTNESS = -1
 // How far past 1% a brightness swipe must go to return to system brightness.
 const SYSTEM_BRIGHTNESS_SWIPE = 0.05
 
+// The slider sets speeds between steps. Rounding such a start to the nearest
+// step could move against the swipe, so keep it until the swipe reaches a step
+// on its side.
+function snapSwipedPlaybackRate(value, start, step) {
+  const snapped = Math.round(value / step) * step
+  return (value > start && snapped < start) || (value < start && snapped > start) ? start : snapped
+}
+
 // Serialize native calls so a slow read or write cannot undo a newer swipe.
 // `systemBrightness` lets swipes below 1% return to the system brightness,
 // which only Android's per-window override supports.
@@ -21,7 +29,7 @@ export function createMobilePlayerAdjustments({ read, write, onChange, onError, 
   }
 
   function begin(action) {
-    const current = { action, generation, cancelled: false, revision: 0, initial: null, delta: 0, lastValue: null, system: false }
+    const current = { action, generation, cancelled: false, revision: 0, start: null, initial: null, delta: 0, lastValue: null, system: false }
     gesture = current
     enqueue(async () => {
       if (current.cancelled || current.generation !== generation) return
@@ -32,6 +40,7 @@ export function createMobilePlayerAdjustments({ read, write, onChange, onError, 
       // Android reports -1 while following the system brightness. The plugin
       // does not expose that system level, so start the app override halfway.
       current.initial = value < 0 ? 0.5 : value
+      current.start = value
       current.lastValue = value
     })
   }
@@ -62,7 +71,7 @@ export function createMobilePlayerAdjustments({ read, write, onChange, onError, 
       current.system = value < minimum && (value <= lowest || current.system)
       if (revision !== current.revision) return
       const output = speed
-        ? Number(Math.max(minimum, Math.min(maximum, Math.round(value / step) * step)).toFixed(2))
+        ? Number(Math.max(minimum, Math.min(maximum, snapSwipedPlaybackRate(value, current.start, step))).toFixed(2))
         : current.system ? SYSTEM_BRIGHTNESS : Math.max(minimum, value)
       if (speed && output === current.lastValue) return
       await write(current.action, output)
