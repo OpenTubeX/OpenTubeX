@@ -4,6 +4,7 @@ import { parseMp4SegmentIndex } from './Mp4SegmentIndexParser'
 import { decodeSabrLiveHead, onSabrLiveHead, onSabrLiveSegment } from './sabrProtocol'
 import { getSabrFormatId } from './formatIds'
 import { SABR_LIVE_CAPTION_MIME_TYPE } from './SabrLiveCaptionParser'
+import { toStyledYouTubeCaptionUrl } from './youtubeTimedText'
 
 /**
  * @typedef {{
@@ -568,7 +569,8 @@ function createTextStreams(captions, presentationTimeline, currentId) {
         stream.segmentIndex = shaka.media.SegmentIndex.forSingleSegment(
           0,
           presentationTimeline.getDuration(),
-          [caption.url]
+          // Shaka parses YouTube's styled format itself, see `addCaptionTrack`
+          [toStyledYouTubeCaptionUrl(caption.url)]
         )
 
         stream.segmentIndex.get(0).mimeType = caption.mimeType

@@ -812,7 +812,9 @@ function parseTranscript(transcript) {
       start: parseTimestamp(timestamps[1]),
       end: parseTimestamp(timestamps[2]),
       text: cleanCaptionText(cueText),
-      hasInlineTimestamps: /<(?:\d+:)?\d{2}:\d{2}[.,]\d{3}>/.test(cueText)
+      hasInlineTimestamps: /<(?:\d+:)?\d{2}:\d{2}[.,]\d{3}>/.test(cueText),
+      // Colored by classes or font tags, such as YouTube's styled captions
+      colored: /<(?:c\.|font\b)/i.test(cueText)
     })
   }
 
@@ -831,16 +833,20 @@ function parseTranscript(transcript) {
 
 /**
  * Styled captions, such as YouTube's karaoke captions, repeat a line in a new
- * cue for each change of its colors. A line that follows or overlaps the same
- * line is one segment.
- * @param {{ start: number, end: number, text: string }[]} segments sorted by their start
- * @returns {{ start: number, end: number, text: string }[]}
+ * cue for each change of its colors. A colored line that follows or overlaps
+ * the same colored line is one segment, while plain lines said twice stay two.
+ * @param {{ start: number, end: number, text: string, colored: boolean }[]} segments sorted by their start
+ * @returns {{ start: number, end: number, text: string, colored: boolean }[]}
  */
 function mergeRepeatedSegments(segments) {
-  /** @type {Map<string, { start: number, end: number, text: string }>} */
+  /** @type {Map<string, { start: number, end: number, text: string, colored: boolean }>} */
   const latest = new Map()
   const merged = []
   for (const segment of segments) {
+    if (!segment.colored) {
+      merged.push(segment)
+      continue
+    }
     const previous = latest.get(segment.text)
     // Within a frame of each other, as cue times are rounded
     if (previous && segment.start <= previous.end + 0.05) {

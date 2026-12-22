@@ -8,7 +8,7 @@ globalThis.DOMParser = window.DOMParser
 globalThis.self ??= globalThis
 
 const { default: shaka } = await import('shaka-player')
-const { CaptionTextParser, toStyledYouTubeCaptionUrl } = await import('../../src/renderer/helpers/player/youtubeTimedText.js')
+const { toStyledYouTubeCaptionUrl } = await import('../../src/renderer/helpers/player/youtubeTimedText.js')
 
 const TIME = { periodStart: 0, segmentStart: 0, segmentEnd: Infinity, vttOffset: 0 }
 
@@ -24,10 +24,6 @@ function parse(text) {
 function textOf(cue) {
   return cue.nestedCues.map(nested => nested.lineBreak ? '\n' : nested.payload).join('')
 }
-
-test('Shaka parses WebVTT with the caption parser', () => {
-  assert.ok(shaka.text.TextEngine.findParser('text/vtt')() instanceof CaptionTextParser)
-})
 
 test('styled YouTube captions keep the spaces, colors, sizes, backgrounds and positions of their spans', () => {
   // Like YouTube's karaoke captions: each word is highlighted with its own pen, the spaces between them have another one

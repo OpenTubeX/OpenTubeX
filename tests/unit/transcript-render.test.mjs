@@ -52,13 +52,18 @@ test('lines that styled captions repeat for each highlighted word are one segmen
     '00:00:01.200 --> 00:00:01.500\n<c.colorFF>you\'re</c><c.color80> right</c>',
     '00:00:01.400 --> 00:00:02.000\n<c.colorFF>You,</c><c.colorFF> you</c>',
     '00:00:01.500 --> 00:00:02.000\n<c.colorFF>you\'re</c><c.colorFF> right</c>',
-    '00:00:05.000 --> 00:00:06.000\nYou, you',
+    '00:00:05.000 --> 00:00:06.000\n<c.colorFF>You, you</c>',
+    // Plain lines said twice
+    '00:00:08.000 --> 00:00:09.000\nYes.',
+    '00:00:09.000 --> 00:00:10.000\nYes.',
   ].join('\n\n'))
 
   assert.deepEqual(Array.from(segments, ({ start, end, text }) => ({ start, end, text })), [
     { start: 1, end: 2, text: 'You, you' },
     { start: 1.2, end: 2, text: 'you\'re right' },
     { start: 5, end: 6, text: 'You, you' },
+    { start: 8, end: 9, text: 'Yes.' },
+    { start: 9, end: 10, text: 'Yes.' },
   ])
 })
 
