@@ -30,10 +30,14 @@ export const TWITCH_LIVE_AUTOPLAY_QUERY = 'liveAutoplay'
 /** Twitch's category slugs, which name their pages */
 export const TWITCH_CATEGORY_PATTERN = /^[a-z0-9][a-z0-9-]{0,99}$/
 
-/** First path segments of Twitch pages that aren't channels */
+/**
+ * First path segments of Twitch pages that aren't channels. Android leaves the
+ * same paths to the browser, see TwitchChannelLinkActivity in AndroidManifest.xml.
+ */
 const RESERVED_PATHS = new Set([
-  'directory', 'downloads', 'drops', 'friends', 'inventory', 'jobs', 'login', 'messages', 'moderator',
-  'p', 'popout', 'search', 'settings', 'signup', 'subscriptions', 'turbo', 'u', 'videos', 'wallet'
+  'activate', 'bits', 'broadcast', 'collections', 'directory', 'downloads', 'drops', 'embed', 'friends',
+  'inventory', 'jobs', 'login', 'messages', 'moderator', 'p', 'popout', 'prime', 'search', 'settings', 'signup',
+  'subscriptions', 'team', 'turbo', 'u', 'videos', 'wallet'
 ])
 
 /**
@@ -55,6 +59,16 @@ export function parseTwitchChannelLogin(input) {
   if (isTwitchLogin(text)) return text.toLowerCase()
   const login = siteUrl(text, TWITCH_HOSTS, { bareHost: true })?.pathname.split('/')[1] ?? ''
   return isTwitchLogin(login) && !RESERVED_PATHS.has(login.toLowerCase()) ? login.toLowerCase() : null
+}
+
+/**
+ * Whether an address on Twitch's site names neither a channel nor a video or
+ * clip, such as one of Twitch's own pages.
+ * @param {unknown} value
+ */
+export function isTwitchSitePage(value) {
+  const url = siteUrl(value, TWITCH_HOSTS)
+  return !!url && !parseTwitchChannelLogin(url.href) && !/^\/videos\/[^/]+\/?$/.test(url.pathname)
 }
 
 /**

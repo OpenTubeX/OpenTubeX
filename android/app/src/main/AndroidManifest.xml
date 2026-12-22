@@ -316,6 +316,7 @@
                 <data android:host="twitch.tv" />
                 <data android:host="www.twitch.tv" />
                 <data android:host="m.twitch.tv" />
+                <data android:host="go.twitch.tv" />
                 <data android:pathPattern="/videos/..*" />
                 <data android:pathPattern="/.*/clip/..*" />
             </intent-filter>
@@ -335,6 +336,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" />
                 <data android:host="soundcloud.com" />
+                <data android:host="www.soundcloud.com" />
                 <data android:host="m.soundcloud.com" />
                 <data android:pathPattern="/.*/..*" />
             </intent-filter>
@@ -440,6 +442,83 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="https" />
                 <data android:scheme="http" />
+            </intent-filter>
+
+        </activity-alias>
+
+        <!-- Live Twitch channels, whose addresses look like Twitch's other pages.
+             Android 15 added the groups that leave those pages in the browser,
+             so older versions and Lite builds disable this alias. Keep the
+             excluded paths in sync with RESERVED_PATHS in src/twitchUrls.js. -->
+        <activity-alias
+            android:name=".TwitchChannelLinkActivity"
+            android:targetActivity=".MainActivity"
+            android:enabled="@bool/twitch_channel_links"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="twitch.tv" />
+                <data android:host="www.twitch.tv" />
+                <data android:host="m.twitch.tv" />
+                <data android:host="go.twitch.tv" />
+                <!-- Groups apply in order, and paths outside them would skip them. -->
+                <uri-relative-filter-group android:allow="false"><data android:path="/activate" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/activate/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/bits" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/bits/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/broadcast" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/broadcast/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/collections" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/collections/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/directory" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/directory/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/downloads" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/downloads/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/drops" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/drops/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/embed" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/embed/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/friends" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/friends/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/inventory" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/inventory/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/jobs" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/jobs/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/login" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/login/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/messages" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/messages/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/moderator" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/moderator/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/p" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/p/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/popout" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/popout/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/prime" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/prime/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/search" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/search/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/settings" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/settings/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/signup" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/signup/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/subscriptions" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/subscriptions/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/team" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/team/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/turbo" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/turbo/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/u" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/u/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/videos" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/videos/" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/wallet" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:pathPrefix="/wallet/" /></uri-relative-filter-group>
+                <uri-relative-filter-group><data android:pathPattern="/..*" /></uri-relative-filter-group>
             </intent-filter>
 
         </activity-alias>

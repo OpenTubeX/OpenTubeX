@@ -18,6 +18,7 @@ import { createAppShortcuts, getAppShortcutPath } from '../helpers/appShortcuts'
 import { capacitorNotificationHistory } from '../helpers/capacitorNotificationHistory'
 import { initializeCapacitorPullToRefresh } from '../helpers/capacitorPullToRefresh'
 import { shouldOpenExternalMediaUrl } from '../helpers/externalMediaUrlChecks'
+import { isTwitchSitePage } from '../../twitchUrls'
 import { getHomeWidgetPage } from '../helpers/homeWidgetData'
 import { syncHomeWidgets } from '../helpers/homeWidgets'
 import { initializeCapacitorLiveReminderActions } from '../helpers/liveReminders'
@@ -166,9 +167,11 @@ export function useCapacitorIntegrations({
       const target = url.replace(/^opentubex(?:-nightly)?:(?:\/\/)?/, '').replace(/^(https?)\/\//, '$1://')
       if (supportsYtDlp && shouldOpenExternalMediaUrl(target, store.getters.getCurrentInvidiousInstanceUrl)) {
         const mediaUrl = new URL(target)
-        // Android intent filters cannot require Facebook's video ID query parameter.
-        if ((mediaUrl.hostname === 'facebook.com' || mediaUrl.hostname.endsWith('.facebook.com')) &&
-          /^\/watch\/?$/.test(mediaUrl.pathname) && !/^\d+$/.test(mediaUrl.searchParams.get('v') ?? '')) {
+        // Android intent filters cannot require Facebook's video ID query parameter,
+        // or tell Twitch's own pages from channels by case or by the shape of a login.
+        if (((mediaUrl.hostname === 'facebook.com' || mediaUrl.hostname.endsWith('.facebook.com')) &&
+          /^\/watch\/?$/.test(mediaUrl.pathname) && !/^\d+$/.test(mediaUrl.searchParams.get('v') ?? '')) ||
+          isTwitchSitePage(target)) {
           return handleExternalLink(target)
         }
         await store.dispatch('hideSettingsWindow')

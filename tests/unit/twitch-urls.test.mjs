@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { getTwitchChatTarget, parseTwitchChannelLogin, parseTwitchVodId } from '../../src/twitchUrls.js'
+import { getTwitchChatTarget, isTwitchSitePage, parseTwitchChannelLogin, parseTwitchVodId } from '../../src/twitchUrls.js'
 
 test('reads channel logins from names and channel addresses only', () => {
   assert.equal(parseTwitchChannelLogin(' @Streamer_1 '), 'streamer_1')
@@ -17,6 +17,18 @@ test('reads channel logins from names and channel addresses only', () => {
   assert.equal(parseTwitchChannelLogin('https://user:pass@www.twitch.tv/streamer'), null)
   assert.equal(parseTwitchChannelLogin('twitch.tv:8443/streamer'), null)
   assert.equal(parseTwitchChannelLogin('not a channel'), null)
+})
+
+// Android hands these to the browser, since its link filters can't tell them from channels
+test('tells Twitch pages from channels, videos and clips', () => {
+  assert.equal(isTwitchSitePage('https://www.twitch.tv/Directory/category/example'), true)
+  assert.equal(isTwitchSitePage('https://www.twitch.tv/embed/example/chat?parent=example.org'), true)
+  assert.equal(isTwitchSitePage('https://www.twitch.tv/not.a.login'), true)
+  assert.equal(isTwitchSitePage('https://www.twitch.tv/example'), false)
+  assert.equal(isTwitchSitePage('https://www.twitch.tv/videos/12345'), false)
+  assert.equal(isTwitchSitePage('https://www.twitch.tv/example/clip/AwkwardSlug'), false)
+  assert.equal(isTwitchSitePage('https://clips.twitch.tv/AwkwardSlug'), false)
+  assert.equal(isTwitchSitePage('https://soundcloud.com/example'), false)
 })
 
 test('reads the IDs of video pages only', () => {
