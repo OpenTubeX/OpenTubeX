@@ -28,6 +28,7 @@ function fixture() {
     AbortController,
     foregroundLoadAbortController: null,
     pendingSourceLoad: null,
+    sourceLoadRequests: 0,
     formatSwitchGeneration: 0,
     initialAutoplayCanceled: false,
     hasPlaybackPosition: { value: false },

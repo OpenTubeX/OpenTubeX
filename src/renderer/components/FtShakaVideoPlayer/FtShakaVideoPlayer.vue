@@ -13913,6 +13913,7 @@ retainIosMediaSources(() => [loadedPlaybackSource.value])
  * @type {Promise<void> | null}
  */
 let pendingSourceLoad = null
+let sourceLoadRequests = 0
 
 /** Ends a src= load that waits for its file, so that another source can replace it. */
 async function interruptPendingSourceLoad() {
@@ -13931,9 +13932,11 @@ async function loadPlaybackSource(url, startTime, mimeType) {
   foregroundLoadAbortController?.abort()
   const loadingPlayer = player
   const mediaElement = video.value
+  const request = ++sourceLoadRequests
   if (pendingSourceLoad !== null) {
     await interruptPendingSourceLoad()
-    if (loadingPlayer !== player) return
+    // A newer request doesn't wait while Shaka already unloads the pending source
+    if (loadingPlayer !== player || request !== sourceLoadRequests) return
   }
   if (process.env.IS_ANDROID &&
     !props.localFilePlayback && mimeType === MANIFEST_TYPE_SABR &&
