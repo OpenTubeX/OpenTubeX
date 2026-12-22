@@ -1510,6 +1510,7 @@ function handleActivate(event, tabId) {
 
   clearTabSelection()
   selectionAnchorId = tabId
+  resetWheelSwitch()
   store.dispatch('activateTab', tabId)
 }
 
@@ -1693,9 +1694,10 @@ onMounted(() => {
   if (isElectron) {
     document.addEventListener('pointerdown', handleContextMenuPointerDown, true)
     document.addEventListener('contextmenu', handleContextMenuEvent, true)
-    removeActiveChangedListener = window.ftElectron.tabs.onActiveChanged(() => {
+    removeActiveChangedListener = window.ftElectron.tabs.onActiveChanged((_isActive, activeTabId) => {
       dismissTabTooltips()
       clearTabSelection()
+      if (!wheelRequestedTabIds.has(activeTabId)) resetWheelSwitch()
     })
     removeTitleBarMiddleClickListener = window.ftElectron.onTitleBarMiddleClick(handleTitleBarMiddleClick)
   }
@@ -1822,6 +1824,16 @@ let lastWheelSwitchEventTime = -Infinity
 // reports it active, and must continue from it.
 /** @type {string | null} */
 let wheelSwitchTabId = null
+// The tabs this wheel sequence asked main to activate. Main reporting any
+// other tab active means something else switched tabs.
+/** @type {Set<string>} */
+const wheelRequestedTabIds = new Set()
+
+function resetWheelSwitch() {
+  wheelSwitchDelta = 0
+  wheelSwitchTabId = null
+  wheelRequestedTabIds.clear()
+}
 
 /**
  * Switches to the previous or next tab per wheel notch. It stops at either end
@@ -1829,10 +1841,7 @@ let wheelSwitchTabId = null
  * @param {WheelEvent} event
  */
 function switchTabWithWheel(event) {
-  if (event.timeStamp - lastWheelSwitchEventTime > WHEEL_SEQUENCE_GAP_MS) {
-    wheelSwitchDelta = 0
-    wheelSwitchTabId = null
-  }
+  if (event.timeStamp - lastWheelSwitchEventTime > WHEEL_SEQUENCE_GAP_MS) resetWheelSwitch()
   lastWheelSwitchEventTime = event.timeStamp
 
   const delta = event.deltaMode === WheelEvent.DOM_DELTA_PIXEL
@@ -1856,6 +1865,7 @@ function switchTabWithWheel(event) {
     if (tabGroupById.value.get(tab.groupId)?.isCollapsed) continue
 
     wheelSwitchTabId = tab.id
+    wheelRequestedTabIds.add(tab.id)
     if (selectedTabIds.value.size > 0) clearTabSelection()
     selectionAnchorId = tab.id
     store.dispatch('activateTab', tab.id)
