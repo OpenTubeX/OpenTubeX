@@ -158,6 +158,10 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
+}
+
+/* The last resort before buttons move into the menu. */
+:deep(.ft-controls-tighten-times > .ft-time-display-group) {
   padding-inline: 0;
 }
 
