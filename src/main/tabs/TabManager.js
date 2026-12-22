@@ -172,13 +172,16 @@ export class TabManager {
   }
 
   /**
-   * Hidden tabs stop saving their navigation history once it is no longer
-   * remembered. They keep it for Back and Forward, as the shown tabs do.
+   * Hidden tabs save their navigation history only while it is remembered, as
+   * the renderer has the shown tabs do. They keep it for Back and Forward.
+   * @param {boolean} remembered
    */
-  static stopSavingHiddenNavigationHistories() {
+  static setHiddenNavigationHistoriesSaved(remembered) {
     for (const manager of tabManagers.values()) {
       if (!manager._hiddenTabs) continue
-      for (const tab of manager._hiddenTabs.tabs.values()) tab.persistNavigationHistory = false
+      for (const tab of manager._hiddenTabs.tabs.values()) {
+        tab.persistNavigationHistory = remembered && tab.navigationHistory != null
+      }
       manager._scheduleSessionSave()
     }
   }
