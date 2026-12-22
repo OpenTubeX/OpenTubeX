@@ -927,23 +927,26 @@ test.describe('tab bar', () => {
     await expect.poll(activeTabId).toBe(tabIds[0])
     await expect(page.getByRole('button', { name: 'Expand Wheel group, 2 tabs', exact: true })).toBeVisible()
 
-    // Notches dispatched together arrive before main reports each switch, so
+    const box = await page.locator('.tabsContainer').boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    // Notches in quick succession arrive before main reports each switch, so
     // each must continue from the tab the previous one switched to.
-    const wheel = (...events) => page.locator('.tabsContainer').evaluate((element, events) => {
-      for (const init of events) {
-        element.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, ...init }))
-      }
-    }, events)
+    const wheel = async (...deltas) => {
+      for (const deltaY of deltas) await page.mouse.wheel(0, deltaY)
+    }
 
     // The collapsed group's tabs are skipped, and the wheel stops at the end.
-    await wheel({ deltaY: 100 }, { deltaY: 100 }, { deltaY: 100 })
+    await wheel(100, 100, 100)
     await expect.poll(activeTabId).toBe(tabIds[4])
     // Touchpad deltas add up to one notch.
-    await wheel({ deltaY: -20 }, { deltaY: -20 })
+    await wheel(-20, -20)
     await expect.poll(activeTabId).toBe(tabIds[1])
     // Shift+wheel scrolls the tabs instead; had it switched to the first tab,
     // the next notch would only return to the second.
-    await wheel({ deltaX: -100, shiftKey: true }, { deltaY: 100 })
+    await page.keyboard.down('Shift')
+    await wheel(-100)
+    await page.keyboard.up('Shift')
+    await wheel(100)
     await expect.poll(activeTabId).toBe(tabIds[4])
   })
 
