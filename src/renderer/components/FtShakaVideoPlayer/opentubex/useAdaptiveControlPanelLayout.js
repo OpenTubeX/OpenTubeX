@@ -49,6 +49,7 @@ export function useAdaptiveControlPanelLayout({
     'ft-controls-hide-highlight-label',
     'ft-controls-compact-chapters',
     'ft-controls-stack-times',
+    'ft-controls-tighten-times',
     'ft-controls-overflow-pip',
     'ft-controls-overflow-captions',
     'ft-controls-overflow-rotate',
@@ -56,11 +57,45 @@ export function useAdaptiveControlPanelLayout({
   ]
 
   /**
+   * How much wider the time display gets once the position has as many digits
+   * as the duration, in visual pixels. Counting it from the start keeps the
+   * layout from changing when playback reaches 10:00 or 1:00:00.
+   * @param {HTMLElement} controlPanel
+   */
+  function measureTimeGrowth(controlPanel) {
+    const range = document.createRange()
+    const widths = []
+    const fullWidths = []
+
+    for (const time of controlPanel.querySelectorAll('.ft-time-display-group > .shaka-current-time:not(.shaka-hidden)')) {
+      const width = time.getBoundingClientRect().width
+      let growth = 0
+      const text = time.firstChild
+      const match = text instanceof Text ? /([\d:]+) \/ ([\d:]+)/.exec(text.data) : null
+      if (match && match[1].length < match[2].length) {
+        const [position, duration] = [match.index, match.index + match[0].length - match[2].length].map((start, index) => {
+          range.setStart(text, start)
+          range.setEnd(text, start + match[index + 1].length)
+          return range.getBoundingClientRect().width
+        })
+        growth = Math.max(0, duration - position)
+      }
+      widths.push(width)
+      fullWidths.push(width + growth)
+    }
+
+    const total = controlPanel.classList.contains('ft-controls-stack-times')
+      ? values => Math.max(0, ...values)
+      : values => values.reduce((sum, value) => sum + value, 0)
+    return total(fullWidths) - total(widths)
+  }
+
+  /**
    * @param {HTMLElement} controlPanel
    * @returns {{ overflows: boolean, contentWidth: number }}
    */
   function measurePanelOverflow(controlPanel) {
-    let contentWidth = 0
+    let contentWidth = measureTimeGrowth(controlPanel)
     let crossesPanelEdge = false
     const controlPanelBounds = controlPanel.getBoundingClientRect()
     // Full-window transitions scale the player container. Keep margins in
@@ -87,7 +122,12 @@ export function useAdaptiveControlPanelLayout({
       crossesPanelEdge ||= childBounds.left < controlPanelBounds.left - 1 ||
         childBounds.right > controlPanelBounds.right + 1
 
-      contentWidth += childBounds.width +
+      // The spacer fills the free space, which the other controls can use.
+      const childWidth = child.classList.contains('shaka-spacer')
+        ? ((Number.parseFloat(style.paddingLeft) || 0) + (Number.parseFloat(style.paddingRight) || 0)) * inlineScale
+        : childBounds.width
+
+      contentWidth += childWidth +
         ((Number.parseFloat(style.marginLeft) || 0) * inlineScale) +
         ((Number.parseFloat(style.marginRight) || 0) * inlineScale)
     }
@@ -229,7 +269,7 @@ export function useAdaptiveControlPanelLayout({
   }
 
   /**
-   * Whether `ft-controls-stack-times` is the only compact class that can affect
+   * Whether the compact time display is the only compact mode that can affect
    * any currently visible control (no highlight, chapters, preset strip, or
    * Capacitor overflow buttons). In that common case we can toggle compact
    * modes directly without deep-cloning 100+ control bar nodes into the DOM.
@@ -240,6 +280,25 @@ export function useAdaptiveControlPanelLayout({
       panel.querySelector(':scope > .ft-quick-playback-rate-bar:not(.shaka-hidden)') === null &&
       !compactClassAffectsVisibleControl(panel, 'ft-controls-hide-highlight-label') &&
       !compactClassAffectsVisibleControl(panel, 'ft-controls-compact-chapters')
+  }
+
+  /**
+   * Compact a panel for which `onlyStackTimesApplies`, tightening the time
+   * display only if stacking it doesn't free enough space.
+   * @param {HTMLElement} controlPanel
+   * @param {boolean} compact
+   */
+  function toggleStackedTimes(controlPanel, compact) {
+    for (const compactClass of controlPanelCompactClasses) {
+      controlPanel.classList.toggle(compactClass, compact && (
+        compactClass === 'ft-controls-hide-highlight-label' ||
+        compactClass === 'ft-controls-compact-chapters' ||
+        compactClass === 'ft-controls-stack-times'
+      ))
+    }
+    if (compact) {
+      controlPanel.classList.toggle('ft-controls-tighten-times', controlPanelOverflows(controlPanel))
+    }
   }
 
   /**
@@ -254,24 +313,11 @@ export function useAdaptiveControlPanelLayout({
       if (!isCompact) {
         const { overflows, contentWidth } = premeasuredUncompacted ?? measurePanelOverflow(controlPanel)
         uncompactedContentWidth = contentWidth
-        for (const compactClass of controlPanelCompactClasses) {
-          controlPanel.classList.toggle(compactClass, overflows && (
-            compactClass === 'ft-controls-hide-highlight-label' ||
-            compactClass === 'ft-controls-compact-chapters' ||
-            compactClass === 'ft-controls-stack-times'
-          ))
-        }
+        toggleStackedTimes(controlPanel, overflows)
         return
       }
       if (uncompactedContentWidth > 0) {
-        const needsCompact = controlPanel.clientWidth <= uncompactedContentWidth + 1
-        for (const compactClass of controlPanelCompactClasses) {
-          controlPanel.classList.toggle(compactClass, needsCompact && (
-            compactClass === 'ft-controls-hide-highlight-label' ||
-            compactClass === 'ft-controls-compact-chapters' ||
-            compactClass === 'ft-controls-stack-times'
-          ))
-        }
+        toggleStackedTimes(controlPanel, controlPanel.clientWidth <= uncompactedContentWidth + 1)
         return
       }
     }
@@ -305,6 +351,13 @@ export function useAdaptiveControlPanelLayout({
       if (compactClassAffectsVisibleControl(measurementPanel, compactClass)) {
         overflows = controlPanelOverflows(measurementPanel)
       }
+    }
+
+    // Moving buttons into the menu can free enough space to give the time
+    // display its padding back.
+    if (measurementPanel.classList.contains('ft-controls-overflow-pip')) {
+      measurementPanel.classList.remove('ft-controls-tighten-times')
+      measurementPanel.classList.toggle('ft-controls-tighten-times', controlPanelOverflows(measurementPanel))
     }
 
     for (const compactClass of controlPanelCompactClasses) {
