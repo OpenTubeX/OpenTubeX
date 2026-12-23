@@ -12,6 +12,7 @@ function getVideoInformation (response) {
     isYatteeBackend: () => false,
     invidiousAPICall: async () => structuredClone(response),
     classifyInvidiousMusicMediaType: () => null,
+    normalizeInvidiousRecommendedVideos: () => {},
   })
   return fn('jNQXAC9IVRw')
 }

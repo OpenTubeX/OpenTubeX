@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { createInvidiousFeedParsers } from '../../src/renderer/helpers/api/invidious-feed-parsers.js'
+import { withYouTubeTextLanguage } from '../../src/renderer/helpers/youtube-text.js'
 import {
   getSubscriptionVideoSortTimestamp,
   reconcileFetchedSubscriptionEntries
@@ -14,7 +15,7 @@ const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const firstFetch = Date.now()
 const scheduledTime = firstFetch + 90 * DAY
 
-const { normalizeInvidiousSubscriptionFeed } = createInvidiousFeedParsers(() => 'https://invidious.example')
+const { normalizeInvidiousRecommendedVideos, normalizeInvidiousSubscriptionFeed } = createInvidiousFeedParsers(() => 'https://invidious.example')
 
 test('preserves unknown Invidious post comment counts without losing known zero and one counts', () => {
   const posts = normalizeInvidiousSubscriptionFeed('posts', {
@@ -86,4 +87,29 @@ test('keeps an upcoming Invidious entry at its first-seen position across refres
       .map(video => video.videoId)
     assert.deepEqual(order.slice(0, 2), [`uploaded-${days}`, 'upcoming'])
   }
+})
+
+test('reads the views and dates of recommended videos, which Invidious and Yattee format differently', () => {
+  const published = Date.UTC(2026, 10, 23, 11, 33)
+  const videos = [
+    // Invidious
+    { viewCountText: '524K', published: '2026-11-23T11:33:00Z', lengthSeconds: 1248 },
+    { viewCountText: '1.2B', published: '2026-11-23T11:33:00Z', lengthSeconds: 1248 },
+    // Unknown views and date
+    { viewCountText: '0', published: '', lengthSeconds: 1248 },
+    // A live stream, whose count is its viewers
+    { viewCountText: '1.1K', published: '', lengthSeconds: 0 },
+    // Yattee
+    { viewCount: 524000, viewCountText: '524K views', published: published / 1000, lengthSeconds: 1248 },
+  ]
+  // Turkish abbreviates thousands as "B", but the servers' counts are always English
+  withYouTubeTextLanguage('tr', () => normalizeInvidiousRecommendedVideos(videos))
+
+  assert.deepEqual(videos.map(video => [video.viewCount, video.published]), [
+    [524_000, published],
+    [1_200_000_000, published],
+    [undefined, undefined],
+    [undefined, undefined],
+    [524_000, published],
+  ])
 })
