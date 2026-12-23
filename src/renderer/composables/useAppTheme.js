@@ -166,7 +166,9 @@ export function useAppTheme({ store }) {
       // The main process does this before it answers.
       await settingWritesSettled()
     } else if (isCapacitor && Capacitor.getPlatform() === 'android' && appearanceSettingsReady) {
+      // The theme still has to apply if this fails.
       await setAndroidSystemBarsBackground(getComputedStyle(document.body).getPropertyValue('--bg-color').trim(), true)
+        .catch(error => console.error('Failed to release the color scheme:', error))
       // A changed scheme applies the theme by itself, but nothing tells that it stays.
       await new Promise(resolve => setTimeout(resolve, 150))
     }
