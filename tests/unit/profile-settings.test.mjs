@@ -108,7 +108,8 @@ const context = vm.createContext({
   getSyncableSettingKeys: () => ['hideComments'],
   isSettingSyncEnabled: (settings, settingKey) => !settings.syncServerSettingsExcluded.includes(settingKey),
   settingWritesSettled: () => null,
-  syncedProfileSettings: profileSettings.syncedProfileSettingsOf,
+  // Objects the sync context creates have another prototype.
+  syncedProfileSettings: (settings, isSynced) => profileSettings.syncedProfileSettingsOf(structuredClone(settings), isSynced),
   withSharedSettings: operation => operation(),
   deepCopy: structuredClone,
 })
@@ -137,8 +138,15 @@ function createDevice(overrides) {
     async dispatch(action, payload) {
       assert.equal(action, 'saveSyncedProfileSettings')
       saved.push(payload)
-      if (payload.settings === null) delete overrides[payload.profileId]
-      else overrides[payload.profileId] = payload.settings
+      const { profileId, isSynced } = payload
+      if (payload.settings === null) delete overrides[profileId]
+      else {
+        // Settings this device doesn't sync keep their own value.
+        overrides[profileId] = {
+          ...profileSettings.profileSettingsOf(overrides[profileId], key => !isSynced(key)),
+          ...context.syncedProfileSettings(payload.settings, isSynced),
+        }
+      }
       return true
     },
   }
@@ -284,6 +292,61 @@ test('a profile setting this device starts syncing keeps the value other devices
   await context.syncSettings(client, device, snapshot)
   assert.deepEqual(json(client.entries.find(entry => entry.key === car).value), { hideLiveChat: true })
   assert.deepEqual(json(device.state.settings.profileSettingsState.overrides.car), { hideLiveChat: true })
+})
+
+test('a profile setting this device stopped syncing keeps newer values of other devices once it syncs again', async () => {
+  const car = profileSettingsId('car')
+  const json = value => JSON.parse(JSON.stringify(value))
+  // Released versions drop the baseline of settings they don't know.
+  for (const keepsBaseline of [true, false]) {
+    // This device got all three values through sync and never edited them.
+    const client = createClient([{
+      key: car,
+      value: { hideComments: false, changed: 'old', removed: 'old' },
+      updatedAt: 10,
+      settingsUpdatedAt: { hideComments: 10, changed: 10, removed: 10 },
+    }])
+    const device = createDevice({})
+    const { settings } = device.state
+    let snapshot = json(await context.syncSettings(client, device))
+
+    // It goes back to a version that doesn't know two of them, and the car
+    // profile hides comments there. Meanwhile, another device edits both.
+    settings.syncServerSettingsExcluded.push('changed', 'removed')
+    settings.profileSettingsState.overrides.car = { hideComments: true, changed: 'old', removed: 'old' }
+    Object.assign(settings.syncServerSettingUpdatedAt, { [car]: 30, [profileSettingEditTimeId(car, 'hideComments')]: 30 })
+    client.entries = client.entries.map(entry => entry.key !== car
+      ? entry
+      : { ...entry, value: { hideComments: false, changed: 'new' }, updatedAt: 20, settingsUpdatedAt: { hideComments: 10, changed: 20, removed: 20 } })
+    snapshot = json(await context.syncSettings(client, device, snapshot))
+    snapshot = json(await context.syncSettings(client, device, snapshot))
+    if (!keepsBaseline) {
+      delete snapshot[car].value.changed
+      delete snapshot[car].value.removed
+    }
+
+    settings.syncServerSettingsExcluded.splice(-2)
+    await context.syncSettings(client, device, snapshot)
+    assert.deepEqual(json(client.entries.find(entry => entry.key === car).value), { changed: 'new', hideComments: true })
+    assert.deepEqual(json(settings.profileSettingsState.overrides.car), { changed: 'new', hideComments: true })
+  }
+})
+
+test('going back to the shared value of a setting isn\'t undone by the former setting on the server', async () => {
+  const car = profileSettingsId('car')
+  const json = value => JSON.parse(JSON.stringify(value))
+  const client = createClient([{ key: car, value: { compactMobileMiniPlayer: true, uiScale: 150 }, updatedAt: 10 }])
+  const device = createDevice({})
+  const { settings } = device.state
+  settings.syncServerSettingsExcluded.push('compactMobileMiniPlayer')
+  const snapshot = json(await context.syncSettings(client, device))
+
+  settings.profileSettingsState.overrides.car = {}
+  Object.assign(settings.syncServerSettingUpdatedAt, { [car]: 20, [profileSettingEditTimeId(car, 'phoneMiniPlayerControls')]: 20 })
+  device.saved.length = 0
+  await context.syncSettings(client, device, snapshot)
+  assert.deepEqual(json(client.entries.find(entry => entry.key === car).value), { uiScale: 150 })
+  assert.deepEqual(json(device.saved), [])
 })
 
 test('a retry after a rejected upload keeps the profile settings edits the server never received', async () => {
@@ -525,7 +588,7 @@ test('sync saves a profile\'s own settings only if none was edited since it read
   const { saveSyncedProfileSettings } = vm.runInNewContext(`({${between('  saveSyncedProfileSettings: (', '  resetSettingToDefault:')}})`, {
     ...profileSettings,
     isPlainObject,
-    sanitizeProfileSettings: settings => profileSettings.profileSettingsOf(settings, () => true),
+    isProfileSpecificSetting: () => true,
     syncedProfileSettings: profileSettings.syncedProfileSettingsOf,
     settingWrites: { track: (_id, run) => run() },
     runLockedSettingUpdate: (_id, run) => run().then(() => true),
@@ -547,6 +610,51 @@ test('sync saves a profile\'s own settings only if none was edited since it read
 
   assert.equal(await save({ [id]: 40, [hideLiveChat]: 40 }), true)
   assert.deepEqual(JSON.parse(JSON.stringify(saved.get(id))), { hideLiveChat: true })
+})
+
+test('sync and restored backups keep a profile\'s saved settings that only a newer version knows', async () => {
+  const id = profileSettingsId('car')
+  const original = { hideComments: false, uiScale: 150, newerSetting: 'car' }
+  const saved = new Map([[id, original]])
+  const committed = []
+  const isProfileSpecificSetting = key => key !== 'newerSetting'
+  const isSynced = key => key === 'hideComments'
+  const actions = vm.runInNewContext(`({${between('  restoreProfileSettings: (', '  resetSettingToDefault:')}})`, {
+    ...profileSettings,
+    isPlainObject,
+    isProfileSpecificSetting,
+    sanitizeProfileSettings: settings => profileSettings.profileSettingsOf(settings, isProfileSpecificSetting),
+    syncedProfileSettings: (settings, isSynced) => (
+      profileSettings.syncedProfileSettingsOf(settings, key => isProfileSpecificSetting(key) && isSynced(key))
+    ),
+    settingWrites: { track: (_id, run) => run() },
+    runLockedSettingUpdate: (_id, run) => run().then(() => true),
+    profileExists: async () => true,
+    readSavedSettingEditTimes: async () => ({}),
+    saveSettingEdit: (_commit, _id, save) => save(),
+    DBSettingHandlers: {
+      findValue: async key => structuredClone(saved.get(key)),
+      upsert: async (key, value) => { saved.set(key, structuredClone(value)) },
+    },
+  })
+  const commit = (_type, { settings }) => committed.push(settings)
+
+  // The synced settings also hold settings this device doesn't sync.
+  assert.equal(await actions.saveSyncedProfileSettings({ commit }, {
+    profileId: 'car', settings: { hideComments: true, uiScale: 80, newerSetting: 'synced' }, previous: { hideComments: false }, updatedAt: {}, isSynced,
+  }), true)
+  assert.deepEqual(JSON.parse(JSON.stringify(saved.get(id))), { hideComments: true, uiScale: 150, newerSetting: 'car' })
+
+  // A backup replaces every setting this version knows.
+  assert.equal(await actions.restoreProfileSettings({ commit }, { profileId: 'car', settings: { hideLiveChat: true, newerSetting: 'backup' } }), true)
+  assert.deepEqual(JSON.parse(JSON.stringify(saved.get(id))), { hideLiveChat: true, newerSetting: 'car' })
+  assert.deepEqual(JSON.parse(JSON.stringify(committed.at(-1))), { hideLiveChat: true, newerSetting: 'car' })
+
+  // Turning the profile's own settings off on another device drops them all.
+  assert.equal(await actions.saveSyncedProfileSettings({ commit }, {
+    profileId: 'car', settings: null, previous: {}, updatedAt: {}, isSynced,
+  }), true)
+  assert.equal(saved.get(id), null)
 })
 
 test('a failed shared write of a setting the active profile replaces keeps the previous shared value', async () => {

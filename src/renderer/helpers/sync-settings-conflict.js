@@ -270,6 +270,10 @@ export function mergeProfileSettingsEntry(options) {
     const baseEditedAt = Object.hasOwn(baseTimes, settingId) ? baseTimes[settingId] : old.updatedAt
     const localSettingEditedAt = localSettingUpdatedAt(settingId)
     if (areJsonValuesEqual(local, synced) && !(localSettingEditedAt > baseEditedAt)) continue
+    // Edits here save their time, so without one or a synced value, sync set
+    // this value before a version that didn't know the setting dropped the
+    // synced one. What the server has now is newer.
+    if (localSettingEditedAt === undefined && synced === undefined && Object.hasOwn(times, settingId)) continue
     const editedAt = localSettingEditedAt ?? localUpdatedAt ?? now
     const remoteEditedAt = Object.hasOwn(times, settingId) ? times[settingId] : remoteEntry.updatedAt
     const remoteChanged = !areJsonValuesEqual(remote, synced) || remoteSettingTimes[settingId] > baseEditedAt

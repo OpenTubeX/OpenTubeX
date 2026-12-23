@@ -1890,7 +1890,8 @@ const customActions = {
 
   /**
    * Replaces the own settings of a profile with restored ones, such as those
-   * of a backup. They count as a new edit, so sync keeps them.
+   * of a backup. They count as a new edit, so sync keeps them. Saved settings
+   * that only a newer version knows stay, as this one can't restore them.
    * @param {{ profileId: string, settings: unknown }} payload
    * @returns {Promise<boolean>} whether they were saved
    */
@@ -1901,18 +1902,20 @@ const customActions = {
     return settingWrites.track(id, () => runLockedSettingUpdate(id, async () => {
       const saved = await DBSettingHandlers.findValue(id)
       if (!isPlainObject(saved) && !await profileExists(profileId)) throw new Error('The profile no longer exists')
+      const next = { ...profileSettingsOf(saved, key => !isProfileSpecificSetting(key)), ...restored }
       if (!isPlainObject(saved) || !sameSettingValue(sanitizeProfileSettings(saved), restored)) {
-        await saveSettingEdit(commit, id, () => DBSettingHandlers.upsert(id, restored), Date.now(),
+        await saveSettingEdit(commit, id, () => DBSettingHandlers.upsert(id, next), Date.now(),
           changedProfileSettingEditTimeIds(id, sanitizeProfileSettings(saved), restored))
       }
-      commit('setProfileOwnSettings', { profileId, settings: restored })
+      commit('setProfileOwnSettings', { profileId, settings: next })
     }))
   },
 
   /**
    * Saves the own settings of a profile from sync, unless they were edited
    * since sync read them, also back to the same value. Settings this device
-   * doesn't sync keep their own value.
+   * doesn't sync keep their own value, also those only a newer version knows,
+   * which this one can hold after going back to an older version.
    * @param {{ profileId: string, settings: Record<string, unknown> | null, previous: Record<string, unknown> | null, updatedAt: Record<string, unknown>, isSynced: (settingId: string) => boolean }} payload
    *   `previous` holds the synced settings as sync read them, null if the profile used the shared settings,
    *   and `updatedAt` the edit times sync read with them, see `syncServerSettingUpdatedAt`
@@ -1930,8 +1933,8 @@ const customActions = {
       if (!isPlainObject(current) && !await profileExists(profileId)) return
       const next = isPlainObject(settings)
         ? {
-            ...Object.fromEntries(Object.entries(sanitizeProfileSettings(current)).filter(([key]) => !isSynced(key))),
-            ...Object.fromEntries(Object.entries(sanitizeProfileSettings(settings)).filter(([key]) => isSynced(key))),
+            ...profileSettingsOf(current, key => !isProfileSpecificSetting(key) || !isSynced(key)),
+            ...syncedProfileSettings(settings, isSynced),
           }
         : null
       await DBSettingHandlers.upsert(id, next)
