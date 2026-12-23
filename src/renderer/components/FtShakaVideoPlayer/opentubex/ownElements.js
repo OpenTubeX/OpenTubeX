@@ -141,7 +141,7 @@ function copyVideoUrlButton(backend, includeTimestamp) {
 
 /**
  * OpenTubeX's own Shaka controls, in registration order. FreeTube's controls
- * stay registered in FtShakaVideoPlayer.vue.
+ * stay registered in usePlayerControls.js or with their feature.
  * @type {OwnElement[]}
  */
 export const OWN_ELEMENTS = [

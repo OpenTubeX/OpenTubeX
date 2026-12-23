@@ -5,6 +5,7 @@ import test from 'node:test'
 import { compile, computed, createSSRApp, h, nextTick, ref, watch } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { normalizeSystemAccentColor } from '../../src/materialTheme.js'
+import { connectPlayerScope, playerSource } from '../helpers/player-source.mjs'
 
 async function helper(name, exports, ios = true) {
   const registrations = []
@@ -65,7 +66,7 @@ test('unsupported iOS proxy configuration rejects instead of pretending it appli
 })
 
 test('iOS pauses on app hiding when background playback is disabled', async () => {
-  const source = await readFile(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
+  const source = playerSource
   const handler = source.match(/function handleMobileAdjustmentsVisibility\(\) \{[\s\S]*?\n\}/)?.[0]
   assert.ok(handler)
   for (const [ios, hidden, continuePlaying, expectedPauses] of [
@@ -88,7 +89,7 @@ test('iOS pauses on app hiding when background playback is disabled', async () =
 })
 
 test('iOS ignores imported silence skipping preferences while other platforms retain them', async () => {
-  const source = await readFile(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
+  const source = playerSource
   const settings = await readFile(new URL('../../src/renderer/components/Settings/Playback/PlayerSettings.vue', import.meta.url), 'utf8')
   for (const ios of [true, false]) {
     for (const enabled of [true, false]) {
@@ -133,7 +134,7 @@ test('iOS ignores imported silence skipping preferences while other platforms re
 })
 
 test('iOS rotation fullscreen stays off during PiP and background transitions', async () => {
-  const source = await readFile(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
+  const source = playerSource
   const declaration = source.match(/const fullscreenOnRotationEnabled = computed\(\(\) => \{[\s\S]*?\n\}\)/)?.[0] ?? ''
   const shakaDeclaration = source.match(/const shakaFullscreenOnRotationEnabled = computed\([\s\S]*?\)(?=\n)/)?.[0] ?? ''
   const rotationWatch = source.match(/watch\(shakaFullscreenOnRotationEnabled, \(newValue\) => \{[\s\S]*?\n\}(?:, \{ flush: 'sync' \})?\)/)?.[0]
@@ -146,7 +147,7 @@ test('iOS rotation fullscreen stays off during PiP and background transitions', 
     const pip = ref(false)
     const visible = ref(true)
     let enabled
-    const context = vm.createContext({
+    const context = vm.createContext(connectPlayerScope({
       process: { env: { IS_IOS: platform === 'ios', IS_CAPACITOR: platform !== 'desktop', IS_ANDROID: platform === 'android' } },
       enterFullscreenOnDisplayRotate: preference,
       pictureInPictureActive: pip,
@@ -155,9 +156,9 @@ test('iOS rotation fullscreen stays off during PiP and background transitions', 
       watch,
       configurePlayerControls: configure => configure(),
       ui: { configure: options => { enabled = options.enableFullscreenOnRotation } },
-    })
+    }))
     vm.runInContext(`${declaration}\n${shakaDeclaration}`, context)
-    enabled = vm.runInContext(initialConfig, context)
+    enabled = vm.runInContext(initialConfig.replace(/^\w+\./, ''), context)
     const stop = vm.runInContext(rotationWatch, context)
     // iOS rotates the app's full window itself; Shaka's handler would request WebKit fullscreen.
     const rotates = () => {
@@ -183,7 +184,7 @@ test('iOS rotation fullscreen stays off during PiP and background transitions', 
       preference.value = true
       await nextTick()
       assert.equal(rotates(), platform === 'desktop', `${platform}: changing preference during PiP`)
-      assert.equal(vm.runInContext(initialConfig, context), platform === 'desktop', `${platform}: initial configuration during PiP`)
+      assert.equal(vm.runInContext(initialConfig.replace(/^\w+\./, ''), context), platform === 'desktop', `${platform}: initial configuration during PiP`)
     } finally {
       stop()
     }

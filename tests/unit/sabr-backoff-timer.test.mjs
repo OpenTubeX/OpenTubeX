@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 
-const source = await readFile(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
-const loadStart = source.indexOf('\nasync function performFirstLoad(') + 1
-const loadSource = source.slice(loadStart, source.indexOf('\n/**', loadStart))
+import { connectPlayerScope, playerSource as source, playerStatement } from '../helpers/player-source.mjs'
+
+const loadSource = playerStatement('async function performFirstLoad(')
 const playbackLoadSource = source.match(/^async function loadPlaybackSource\([^]*?\n}/m)[0]
 function extract(name) {
   const start = source.indexOf(`\nfunction ${name}(`) + 1
@@ -85,7 +84,7 @@ function fixture() {
     bufferingConfig: { value: {} },
     loadedPlaybackSource: { value: null },
   }
-  const methods = vm.runInNewContext(playbackLoadSource + '\n' + ['clearSabrBackoffTimer', 'startSabrBackoffTimer', 'handleEnded', 'pause', 'setFormatSwitchPaused', 'registerMediaSessionHandlers'].map(extract).join('\n') + '\n({ loadPlaybackSource, startSabrBackoffTimer, handleEnded, pause, registerMediaSessionHandlers })', context)
+  const methods = vm.runInNewContext(playbackLoadSource + '\n' + ['clearSabrBackoffTimer', 'startSabrBackoffTimer', 'handleEnded', 'pause', 'setFormatSwitchPaused', 'registerMediaSessionHandlers'].map(extract).join('\n') + '\n({ loadPlaybackSource, startSabrBackoffTimer, handleEnded, pause, registerMediaSessionHandlers })', connectPlayerScope(context))
   return { ...methods, context, playbackStates, props: context.props, video, remaining, duration, intervals }
 }
 
@@ -335,8 +334,7 @@ test('late SABR callbacks cannot start a countdown after playback ends', () => {
 })
 
 test('destroying the player aborts SABR backoff before waiting for Shaka', async () => {
-  const start = source.indexOf('\nlet playerDestruction = null') + 1
-  const destroySource = source.slice(start, source.indexOf('\ndefineExpose({', start))
+  const destroySource = ['let playerDestruction = null', 'function destroyPlayer(', 'async function destroyPlayerRuntime('].map(playerStatement).join('\n')
   const calls = []
   const noop = () => {}
   const context = {
@@ -345,15 +343,7 @@ test('destroying the player aborts SABR backoff before waiting for Shaka', async
     cancelPlayerRequestFilters: noop,
     repeatStatsTracker: null,
     repeatStatsLoopObserver: null,
-    screenWakeBinding: null,
-    androidFullscreenCleanup: null,
-    macFullscreenCleanup: null,
-    iosFullscreenCleanup: null,
-    iosCaptionsCleanup: null,
-    captionCueLayoutCleanup: null,
-    nativeCaptionTiming: null,
-    captionTextDisplayer: null,
-    applyCaptionTiming() {},
+    releaseVideoBindings: noop,
     ignoreErrors: false,
     cancelPendingVolumeUserSet: noop,
     cancelSponsorBlockSkipSchedule: noop,
@@ -375,7 +365,7 @@ test('destroying the player aborts SABR backoff before waiting for Shaka', async
     sabrAbortController: { abort: () => calls.push('abort') },
     container: { value: null },
   }
-  const destroyPlayer = vm.runInNewContext(`${destroySource}\ndestroyPlayer`, context)
+  const destroyPlayer = vm.runInNewContext(`${destroySource}\ndestroyPlayer`, connectPlayerScope(context))
   await destroyPlayer()
   assert.deepEqual(calls, ['foreground', 'sabr', 'abort', 'shaka'])
 })
@@ -384,7 +374,7 @@ for (const [format, localFilePlayback] of [['legacy', false], ['audio', true]]) 
   test(`${localFilePlayback ? 'downloaded' : 'online'} ${format} ${localFilePlayback ? 'skips' : 'honors'} the metadata preroll delay`, async () => {
     const delays = []
     const loads = []
-    const load = vm.runInNewContext(`${loadSource}\nperformFirstLoad`, {
+    const load = vm.runInNewContext(`${loadSource}\nperformFirstLoad`, connectPlayerScope({
       props: { format, localFilePlayback, delayLoadUntilUnix: Date.now() + 10000, manifestMimeType: 'audio/mp4', manifestSrc: 'local-file', startTime: 0 },
       MANIFEST_TYPE_SABR: 'sabr',
       process: { env: { SUPPORTS_LOCAL_API: true } },
@@ -400,7 +390,7 @@ for (const [format, localFilePlayback] of [['legacy', false], ['audio', true]]) 
       twitchLiveRewind: { manifestSrc: { value: 'local-file' } },
       setLegacyQuality: () => loads.push('local-file'),
       formatSwitchGeneration: 0,
-    })
+    }))
     await load()
     assert.equal(loads.length, 1)
     assert.equal(delays.length, localFilePlayback ? 0 : 1, 'a downloaded file must not display or wait for an online preroll countdown')
@@ -439,7 +429,7 @@ function prerollLoadFixture() {
     loadPlaybackSource: url => loads.push(url),
     twitchLiveRewind: { manifestSrc: { value: 'file' } },
   }
-  const load = vm.runInNewContext(`${extract('clearPreRollTimer')}\n${extract('startPreRollTimer')}\n${loadSource}\nperformFirstLoad`, context)
+  const load = vm.runInNewContext(`${extract('clearPreRollTimer')}\n${extract('startPreRollTimer')}\n${loadSource}\nperformFirstLoad`, connectPlayerScope(context))
   return { context, load, loads, waiters, intervals }
 }
 

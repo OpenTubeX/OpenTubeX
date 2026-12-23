@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 import { createRenderer, nextTick } from 'vue'
 import { useMobileFullscreenGestures } from '../../src/renderer/components/FtShakaVideoPlayer/opentubex/useMobileFullscreenGestures.js'
 import { TWO_FINGER_TAP_SLOP } from '../../src/renderer/helpers/player/twoFingerTap.js'
-
-const playerSource = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
+import { connectPlayerScope, playerSource, playerStatement } from '../helpers/player-source.mjs'
 
 class ElementStub {
   constructor(selector = '') { this.selector = selector }
@@ -222,14 +220,14 @@ for (const fullscreenSwipe of [true, false]) {
 test('a swipe exits rotation fullscreen without entering native fullscreen', async t => {
   let rotationFullscreen = true
   let nativeToggles = 0
-  const optionsSource = playerSource.split('} = useMobileFullscreenGestures({')[1]
-  const context = vm.createContext({
+  const optionsSource = playerStatement('const fullscreenGestures = useMobileFullscreenGestures(')
+  const context = vm.createContext(connectPlayerScope({
     isNativeFullscreenActive: () => false,
     get androidRotationFullscreen() { return rotationFullscreen },
     exitAndroidRotationFullscreen: () => { rotationFullscreen = false },
     finishAndroidFullscreenExit() {},
     ui: { getControls: () => ({ toggleFullScreen: () => { nativeToggles++ } }) },
-  })
+  }))
   const fullscreen = vm.runInContext(`(${optionsSource.match(/isFullscreenActive: ([^\n]+),/)[1]})`, context)
   const toggleFullscreen = vm.runInContext(`(${optionsSource.match(/togglePlayerFullScreen: ([\s\S]*?\n {2}\}),/)[1]})`, context)
   const { gestures: g, event, paint } = fixture(t, { fullscreen, toggleFullscreen })
@@ -441,13 +439,11 @@ for (const [distance, dragDistance, restores] of [[24, 400, false], [120, 400, t
 }
 
 test('revealing Watch preserves a drag and completed dismissal survives visibility changes, but changing video cancels', () => {
-  const start = playerSource.indexOf('watch([isActiveTab, scrollMiniPlayerActive, mobileAdjustmentsVisible, () => props.videoId]')
-  const end = playerSource.indexOf('\nwatch(', start + 10)
   let changed
   const resets = []
   const dragging = { value: {} }
   const dismissing = { value: false }
-  vm.runInNewContext(playerSource.slice(start, end), {
+  vm.runInNewContext(playerStatement('watch([isActiveTab, scrollMiniPlayer.scrollMiniPlayerActive, mobileAdjustmentsVisible, () => props.videoId]'), connectPlayerScope({
     watch: (_sources, callback) => { changed = callback },
     isActiveTab: {},
     scrollMiniPlayerActive: {},
@@ -457,7 +453,7 @@ test('revealing Watch preserves a drag and completed dismissal survives visibili
     mobileMiniPlayerDismissSettling: dismissing,
     mobileFullscreenBrightnessActive: { value: false },
     resetMobileAdjustments: preserve => resets.push(preserve),
-  })
+  }))
   changed([true, true, true, 'video'], [false, true, true, 'video'])
   changed([false, true, true, 'video'], [true, true, true, 'video'])
   changed([true, true, false, 'video'], [true, true, true, 'video'])
@@ -752,7 +748,7 @@ for (const [name, dynamic, time, duration, end, expected] of [
     const seekToTimeSource = playerSource.match(/ {2}seekToTime: (time => \{[^]*?\n {2}\}),/)[1]
     const seekSource = ['seekBySeconds', 'applySeek'].map(name => playerSource.match(new RegExp(`\\nfunction ${name}\\([^]*?\\n}`))[0]).join('\n')
     const remembered = []
-    const seekToTime = vm.runInNewContext(`${seekSource}\n(${seekToTimeSource})`, {
+    const seekToTime = vm.runInNewContext(`${seekSource}\n(${seekToTimeSource})`, connectPlayerScope({
       pendingSeek: { value: { time: 5, live: false } },
       video,
       player: { isDynamic: () => dynamic, seekRange: () => ({ start: 0, end }) },
@@ -760,7 +756,7 @@ for (const [name, dynamic, time, duration, end, expected] of [
       canSeek: () => true,
       rememberSeekPosition: time => remembered.push(time),
       accumulatedSeekSeconds: 0,
-    })
+    }))
     seekToTime(time)
     assert.equal(video.value.currentTime, expected)
     assert.deepEqual(remembered, [expected])

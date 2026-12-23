@@ -19,15 +19,6 @@
   inset-block-end: 70%;
 }
 
-/* The fullscreen title already labels the compact audio surface above a sheet. */
-.ftVideoPlayer.portraitFullscreenDocks.fullscreenDockLayoutOpen .musicAudioMetadata {
-  display: none;
-}
-
-.ftVideoPlayer.portraitFullscreenDocks.fullscreenDockLayoutOpen .musicAudioContent {
-  margin-block-end: 0;
-}
-
 .ftVideoPlayer.portraitFullscreenDocks :deep(.fullscreenDockSheet) > :is(aside, .chapterOverlay) {
   position: relative;
   inset: auto;

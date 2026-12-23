@@ -1,5 +1,17 @@
 # Shaka player customizations
 
+## Structure
+
+`FtShakaVideoPlayer.vue` creates the player, connects its features, and tears it down. The features live next to it:
+
+- `opentubex/use*.js`: one composable per feature, which owns its state, watchers, and cleanup. It takes `...playerContext` (see `playerContext.js`) and the composables it works with, such as `seeking` or `sponsorBlock`, and returns only what others use.
+- `opentubex/playbackState.js`: state of the current playback that several features change and nothing renders.
+- `overlays/`: the parts of the template that cover the video, each with its own stylesheet. They take the composables' objects as props.
+- `opentubex/*.css`: styles for Shaka's elements, and rules that apply to several overlays.
+- `player-components/`: controls that extend Shaka's UI elements.
+
+Overlay styles load before the player's own. Vue scopes a selector like `.a :is(.b, .c)` on `.a`, so it only works in the component that renders `.a`.
+
 ## Overflow-menu controls
 
 Custom overflow-menu controls must hide while a submenu is open: override `checkAvailability()` and toggle `shaka-hidden` from `isSubMenuOpened`, which `shaka.ui.Element` updates on `submenuopen` / `submenuclose`.

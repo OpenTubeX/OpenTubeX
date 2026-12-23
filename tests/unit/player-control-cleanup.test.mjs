@@ -1,62 +1,53 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import vm from 'node:vm'
 import test from 'node:test'
 
-const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
-const start = source.indexOf('\nfunction cleanUpCustomPlayerControls() {')
-assert.notEqual(start, -1, 'Update the cleanup harness after renaming cleanUpCustomPlayerControls')
-const end = source.indexOf('\n}', start)
-assert.notEqual(end, -1, 'Update the cleanup harness after changing the function boundary')
-const cleanup = source.slice(start + 1, end + 2)
+import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
 
-for (const players of [1, 2]) {
-  test(`control factory cleanup with ${players} mounted player(s)`, () => {
-    const factory = { create() {} }
-    const survivingFactory = { create() {} }
-    const entries = new Map([['ft_lights_off', factory], ['ft_chapters', factory]])
-    const bigEntries = new Map([['ft_skip_previous', factory], ['ft_skip_next', factory]])
-    const registry = {
-      registerElement: (name, value) => entries.set(name, value),
-      registerBigElement: (name, value) => bigEntries.set(name, value)
-    }
-    const reRegisterOwnElements = () => { throw new Error('Disposed factories must not be registered again') }
-    const restoreSurvivor = () => {
-      registry.registerElement('ft_lights_off', survivingFactory)
-      registry.registerElement('ft_chapters', survivingFactory)
-      registry.registerBigElement('ft_skip_previous', survivingFactory)
-      registry.registerBigElement('ft_skip_next', survivingFactory)
-    }
-    const liveCustomControlPlayers = new Set([reRegisterOwnElements])
-    if (players === 2) liveCustomControlPlayers.add(restoreSurvivor)
-    const defaultShakaElementFactories = new Map([['captions', { create() {} }], ['quality', { create() {} }]])
-    const context = vm.createContext({
-      removeAbRepeatContext: null,
-      removeLoopButtonContext: null,
-      removeCopyVideoUrlContext: null,
-      removeQuickPlaybackRateBarContext: null,
-      registeredCustomControls: true,
-      liveCustomControlPlayers,
-      reRegisterOwnElements,
-      defaultShakaElementFactories,
-      ownElementRegistrations: ['captions', 'quality', 'ft_lights_off', 'ft_chapters'].map(name => [registry, name, factory]),
-      ownBigElementRegistrations: ['ft_skip_previous', 'ft_skip_next'].map(name => [name, factory]),
-      shakaControls: registry,
-      shakaOverflowMenu: registry,
-      shakaContextMenu: registry,
-    })
-    vm.runInContext(`${cleanup}\ncleanUpCustomPlayerControls()`, context)
-    assert.equal(entries.get('ft_lights_off'), players === 1 ? null : survivingFactory)
-    assert.equal(entries.get('ft_chapters'), players === 1 ? null : survivingFactory)
-    assert.equal(bigEntries.get('ft_skip_previous'), players === 1 ? null : survivingFactory)
-    assert.equal(bigEntries.get('ft_skip_next'), players === 1 ? null : survivingFactory)
-    assert.equal(liveCustomControlPlayers.size, players - 1)
-    if (players === 1) {
-      // Shaka's default layout includes these, so they get Shaka's own controls back
-      assert.equal(entries.get('captions'), defaultShakaElementFactories.get('captions'))
-      assert.equal(entries.get('quality'), defaultShakaElementFactories.get('quality'))
-    }
-    vm.runInContext('cleanUpCustomPlayerControls()', context)
-    assert.equal(liveCustomControlPlayers.size, players - 1, 'repeated teardown must preserve survivors')
-  })
+const elements = new Map()
+const bigElements = new Map()
+// Shaka's registries are shared by every player.
+const registry = {
+  registerElement: (name, factory) => elements.set(name, factory),
+  registerBigElement: (name, factory) => bigElements.set(name, factory),
 }
+const [{ createCustomControlRegistry }] = await importWithStubs(
+  [sourceUrl('src/renderer/components/FtShakaVideoPlayer/opentubex/customControlRegistry.js')],
+  { 'shaka-player': { default: { ui: { Controls: registry } } } }
+)
+
+function mountPlayer() {
+  const controls = createCustomControlRegistry()
+  const factory = { create() {} }
+  for (const name of ['captions', 'quality', 'ft_lights_off', 'ft_chapters']) controls.registerOwnElement(registry, name, factory)
+  for (const name of ['ft_skip_previous', 'ft_skip_next']) controls.registerOwnBigElement(name, factory)
+  controls.activateOwnControls()
+  return { controls, factory }
+}
+
+test('the last player to unmount leaves no factories behind', () => {
+  const { controls, factory } = mountPlayer()
+  controls.releaseOwnControls()
+
+  for (const name of ['ft_lights_off', 'ft_chapters']) assert.equal(elements.get(name), null)
+  for (const name of ['ft_skip_previous', 'ft_skip_next']) assert.equal(bigElements.get(name), null)
+  // Shaka's default layout includes these, so they get Shaka's own controls back
+  for (const name of ['captions', 'quality']) {
+    assert.equal(typeof elements.get(name)?.create, 'function')
+    assert.notEqual(elements.get(name), factory)
+  }
+})
+
+test('a surviving player gets its factories back when another one unmounts', () => {
+  const survivor = mountPlayer()
+  const closing = mountPlayer()
+  const isSurvivors = () => ['captions', 'quality', 'ft_lights_off', 'ft_chapters'].every(name => elements.get(name) === survivor.factory) &&
+    ['ft_skip_previous', 'ft_skip_next'].every(name => bigElements.get(name) === survivor.factory)
+  assert.equal(isSurvivors(), false)
+
+  closing.controls.releaseOwnControls()
+  assert.equal(isSurvivors(), true)
+
+  closing.controls.releaseOwnControls()
+  assert.equal(isSurvivors(), true, 'repeated teardown must preserve survivors')
+  survivor.controls.releaseOwnControls()
+})

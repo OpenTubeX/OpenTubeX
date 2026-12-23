@@ -1,0 +1,212 @@
+.fullscreenActions {
+  --fullscreen-actions-inline-end: 24px;
+  --fullscreen-actions-min-inline-size: 50px;
+  --fullscreen-actions-inset: min(
+    var(--fullscreen-actions-inline-end),
+    calc(100% - var(--fullscreen-actions-min-inline-size) - 4px)
+  );
+
+  display: none;
+  position: absolute;
+  z-index: 4;
+  inset-inline-end: var(--fullscreen-actions-inset);
+  inset-block-end: 82px;
+  box-sizing: border-box;
+  min-inline-size: var(--fullscreen-actions-min-inline-size);
+  max-inline-size: calc(100% - var(--fullscreen-actions-inset) - 4px);
+  min-block-size: 50px;
+  max-block-size: calc(100% - var(--mobile-fullscreen-actions-block-end, 82px) - max(52px, var(--sponsorblock-notice-block-size, 0px) + 16px));
+  align-items: flex-start;
+  padding: 4px;
+  overflow: hidden auto;
+  color: #fff;
+  background-color: rgb(0 0 0 / 25%);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: calc(24px * var(--ui-roundness));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 35%);
+  opacity: 0;
+  pointer-events: none;
+
+  /* Dock pushes move it with a compositor animation; see useFullscreenDocks.js. */
+  transition: opacity 600ms cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+.fullscreenActionsContent {
+  display: flex;
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.fullscreenActionsContent > :is(.fullscreenAction, .fullscreenShareAction, .fullscreenPlaylistAction) {
+  flex: 0 0 40px;
+}
+
+.fullscreenAction,
+.fullscreenActions :deep(.fullscreenShareAction > .iconButton),
+.fullscreenActions :deep(.fullscreenPlaylistAction > .iconButton) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 40px;
+  block-size: 40px;
+  padding: 0 !important;
+  color: #fff;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  cursor: pointer;
+  font-size: 20px !important;
+  transition: background-color 150ms ease;
+}
+
+.fullscreenAction:hover,
+.fullscreenAction:focus-visible,
+.fullscreenActions :deep(.fullscreenShareAction > .iconButton:hover),
+.fullscreenActions :deep(.fullscreenShareAction > .iconButton:focus-visible),
+.fullscreenActions :deep(.fullscreenShareAction > .iconButton.pressed),
+.fullscreenActions :deep(.fullscreenPlaylistAction > .iconButton:hover),
+.fullscreenActions :deep(.fullscreenPlaylistAction > .iconButton:focus-visible),
+.fullscreenActions :deep(.fullscreenPlaylistAction > .iconButton.pressed) {
+  color: #fff;
+  background-color: rgb(255 255 255 / 18%);
+}
+
+/* An open panel's toggle stays brighter than a hovered or focused one. */
+.fullscreenAction.open,
+.fullscreenActions :deep(.fullscreenPlaylistAction.open > .iconButton) {
+  color: #fff;
+  background-color: rgb(255 255 255 / 34%);
+}
+
+.fullscreenAction.open:is(:hover, :focus-visible),
+.fullscreenActions :deep(.fullscreenPlaylistAction.open > .iconButton:is(:hover, :focus-visible)) {
+  background-color: rgb(255 255 255 / 42%);
+}
+
+.fullscreenAction.fullscreenQuickBookmarkAction.open {
+  color: var(--favorite-icon-color);
+}
+
+.fullscreenAction.fullscreenQuickBookmarkAction.open :deep(.ft-custom-icon) {
+  filter: var(--favorite-icon-filter);
+}
+
+.fullscreenActions:has(:focus-visible) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Reserve the scrollbar gutter only while the dock actually scrolls. */
+.fullscreenActions:has(> .os-scrollbar-vertical:not(.os-scrollbar-unusable)) {
+  --fullscreen-actions-min-inline-size: calc(54px + var(--scrollbar-track-width));
+
+  padding-inline-end: calc(var(--scrollbar-track-width) + 8px);
+}
+
+/* Suppressed during presentation mode switches; see videoLayout.css. */
+.ftVideoPlayer.presentationModeChanging .fullscreenActions {
+  transition: none !important;
+}
+
+.ftVideoPlayer:fullscreen .fullscreenActions,
+.ftVideoPlayer.fullWindow .fullscreenActions {
+  display: flex;
+}
+
+.ftVideoPlayer[data-control-tooltip-shown] .fullscreenActions {
+  z-index: 0;
+}
+
+/* Touch drags never hover, and the filmstrip spans the pill's corner. */
+.ftVideoPlayer[data-seek-filmstrip-active] .fullscreenActions {
+  visibility: hidden;
+}
+
+.ftVideoPlayer.classicPlayerControls .fullscreenActions {
+  background-color: rgb(0 0 0 / 55%);
+}
+
+/* Opacity also hides descendants that make themselves visible again. */
+.ftVideoPlayer.touchControlsLocked .fullscreenActions {
+  visibility: hidden;
+  opacity: 0 !important;
+}
+
+.ftVideoPlayer:fullscreen[data-shaka-controls-shown='true'] .fullscreenActions,
+.ftVideoPlayer.fullWindow[data-shaka-controls-shown='true'] .fullscreenActions,
+.ftVideoPlayer.shortsPlayer:fullscreen .fullscreenActions,
+.ftVideoPlayer.shortsPlayer.fullWindow .fullscreenActions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Shaka's full-surface tap layers must stay below the app's fullscreen
+   metadata trigger and action dock on touch devices. */
+:global(.appMobilePlayer .ftVideoPlayer:is(:fullscreen, .fullWindow) div.fullscreenActions) {
+  z-index: 7;
+  touch-action: manipulation;
+}
+
+/* Nested Shaka menus occupy the same corner as the phone action dock. */
+:global(.appMobilePlayer .ftVideoPlayer:is(:fullscreen, .fullWindow)[data-nested-menu-open] .fullscreenActions) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+:global(.appMobilePlayer .ftVideoPlayer:is(:fullscreen, .fullWindow) > .fullscreenActions) {
+  inset-block-end: var(--mobile-fullscreen-actions-block-end);
+}
+
+/* stylelint-disable liberty/use-logical-spec */
+
+/*
+  Keep the floating fullscreen actions next to the video instead of under the
+  panel. They follow the layout class so they move in the same frame as the video.
+*/
+.ftVideoPlayer:is(:fullscreen, .fullWindow).fullscreenDockLayoutOpen .fullscreenActions {
+  --fullscreen-actions-inline-end: calc(var(--side-panel-width) + 24px);
+}
+
+/* At high UI scales a dock can fill the viewport; keep actions below its content. */
+@media (width <= 260px) {
+  .ftVideoPlayer:is(:fullscreen, .fullWindow):is(.fullscreenQueueOpen, .fullscreenRecommendationsOpen) .fullscreenActions {
+    --fullscreen-actions-inset: 12px;
+
+    inset-block-end: var(--mobile-fullscreen-actions-block-end);
+    max-block-size: 50px;
+  }
+}
+
+.ftVideoPlayer.portraitFullscreenDocks.fullscreenDockLayoutOpen:is(:fullscreen, .fullWindow) > .fullscreenActions {
+  inset-block-end: calc(70% + var(--mobile-fullscreen-actions-block-end, 82px));
+  max-block-size: calc(30% - var(--mobile-fullscreen-actions-block-end, 82px) - max(52px, var(--sponsorblock-notice-block-size, 0px) + 16px));
+}
+
+/* Short portrait video areas cannot fit both playback controls and panel actions. */
+@media (height <= 700px) {
+  .ftVideoPlayer.portraitFullscreenDocks.fullscreenDockLayoutOpen:is(:fullscreen, .fullWindow) > .fullscreenActions {
+    inset-block-end: max(12px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+    max-block-size: 50px;
+    z-index: 9;
+  }
+}
+
+.ftVideoPlayer:is(:fullscreen, .fullWindow).playerPaused.hideFullscreenActionsWhenPaused
+.fullscreenActions {
+  transition-duration: 150ms, 250ms;
+}
+
+.ftVideoPlayer:is(:fullscreen, .fullWindow).playerPaused:not(.pausedInterfaceRevealed).hideFullscreenActionsWhenPaused
+.fullscreenActions {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* stylelint-enable liberty/use-logical-spec */
+:root.appTvLayout .ftVideoPlayer.fullWindow.tvUpNextShown:not(.fullscreenDockLayoutOpen) > .fullscreenActions {
+  inset-block-end: calc(82px + var(--tv-up-next-block-size) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+}

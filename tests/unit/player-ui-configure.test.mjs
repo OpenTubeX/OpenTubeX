@@ -1,30 +1,23 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 
 import { getDefaultPlayerMenuControls } from '../../src/renderer/helpers/playerMenuControls.js'
 import { CONTROL_BAR_BUTTON_DEFINITIONS, DEFAULT_CONTROL_BAR_BUTTONS, getRemovedControlBarButtons } from '../../src/renderer/helpers/controlBarButtons.js'
+import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
 
-const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
-
-function slice(startMarker, endMarker) {
-  const start = source.indexOf(startMarker)
-  const end = source.indexOf(endMarker, start)
-  assert.ok(start !== -1 && end !== -1, `missing ${startMarker}`)
-  return source.slice(start, end)
-}
-
-function sliceWatcher(startMarker) {
-  const start = source.indexOf(startMarker)
-  assert.ok(start !== -1, `missing ${startMarker}`)
-  return source.slice(start, source.indexOf('\n})\n', start) + '\n})'.length)
-}
-
-const configureSource = slice('function getBigButtons(', 'function closeChaptersOverlay() {')
-const uiConfigWatcherSource = sliceWatcher('watch(uiConfig, ')
-const loadedWatcherSource = sliceWatcher('watch(hasLoaded, (loaded) => {')
+const configureSource = [
+  'const OVERFLOW_MENU_BUTTON_SELECTOR =',
+  'function getBigButtons(',
+  'function isDoubleClickForFullscreenEnabled(',
+  'const uiConfig = computed(',
+  'function configureUI(',
+  'function configurePlayerControls(',
+  'function applyUIConfiguration(',
+  'watch(uiConfig, ',
+  'watch(hasLoaded, (loaded) => {',
+].map(playerStatement).join('\n')
 
 function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = {}) {
   const configureCalls = []
@@ -41,7 +34,7 @@ function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = {}) {
     canSkipNext: false,
     playbackEngine: 'built-in',
   })
-  const context = vm.createContext({
+  const context = vm.createContext(connectPlayerScope({
     props,
     emit() {},
     onActivated() {},
@@ -102,23 +95,24 @@ function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = {}) {
     hasLoaded: ref(false),
     pendingUiReconfigure: false,
     appliedUiConfigKey: '',
-    configuringCustomPlayerControls: false,
     // The player has registered its controls, as it has before its first configureUI(true)
-    registeredCustomControls: true,
+    hasOwnControls: () => true,
+    isRebuildingControls: () => false,
+    rebuildOwnControls: rebuild => rebuild(),
+    showPlaybackRateControls: ref(true),
     ui: {
       configure(config) { configureCalls.push(config) },
       getControls: () => ({ dispatchEvent() {} }),
     },
     player: {},
-    reRegisterOwnElements() {},
     getFocusedControlPath: () => null,
     restoreControlFocus() {},
     registerMediaSessionHandlers() {},
     syncPlayPauseControlIcons() {},
     syncMuteControlIcons() {},
     syncPipToggleState() {},
-  })
-  vm.runInContext(`${configureSource}\n${uiConfigWatcherSource}\n${loadedWatcherSource}`, context)
+  }))
+  vm.runInContext(configureSource, context)
   context.configureUI(true)
   return { context, props, configureCalls }
 }
