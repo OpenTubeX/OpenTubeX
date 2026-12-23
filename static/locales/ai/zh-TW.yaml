@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim 風格導覽'
       Description: '預設情況下，J 和 K 用於捲動，F 會顯示提示，輸入提示即可開啟連結，就像 Vimium 一樣。取得焦點的播放器會保留自己的快捷鍵。'
+      Scroll Step: 'Vim 風格捲動距離'
+      Scroll Step Description: '每按一次 J 或 K（預設按鍵）捲動的距離。距離越大，按住按鍵時的捲動速度也越快。'
     Open Profile List First:
       Label: 優先開啟個人檔案清單
       Description: 在個人檔案圖示上按右鍵或長按即可開啟快速設定。

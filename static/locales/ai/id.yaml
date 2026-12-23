@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Navigasi gaya Vim'
       Description: 'Secara default, J dan K menggulir, dan F menampilkan petunjuk yang membuka tautan saat Anda mengetiknya, seperti di Vimium. Pemutar yang sedang difokuskan tetap memakai pintasannya sendiri.'
+      Scroll Step: 'Langkah gulir gaya Vim'
+      Scroll Step Description: 'Seberapa jauh satu tekanan J atau K (tombol default) menggulir. Dengan langkah yang lebih besar, menahan tombol juga menggulir lebih cepat.'
     Open Profile List First:
       Label: Buka daftar profil terlebih dahulu
       Description: Klik kanan atau tekan dan tahan ikon profil untuk membuka setelan cepat.

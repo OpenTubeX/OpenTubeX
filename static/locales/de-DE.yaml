@@ -766,6 +766,8 @@ Settings:
     Vim Navigation:
       Label: 'Navigation im Vim-Stil'
       Description: 'Standardmäßig scrollen J und K, und F blendet Hinweise ein, die einen Link öffnen, wenn du sie eintippst, wie mit Vimium. Ein fokussierter Player behält seine eigenen Tastenkürzel.'
+      Scroll Step: 'Scrollweite im Vim-Stil'
+      Scroll Step Description: 'Wie weit ein Druck auf J oder K (die Standardtasten) scrollt. Bei einer größeren Scrollweite scrollt auch das Gedrückthalten der Taste schneller.'
     Open Profile List First:
       Label: Zuerst die Profilliste öffnen
       Description: Klicke mit der rechten Maustaste auf das Profilsymbol oder halte es gedrückt, um die Schnelleinstellungen zu öffnen.

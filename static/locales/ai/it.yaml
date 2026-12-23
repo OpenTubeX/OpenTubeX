@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Navigazione in stile Vim'
       Description: 'Per impostazione predefinita, J e K scorrono la pagina e F mostra etichette che aprono un link quando le digiti, come con Vimium. Un lettore con il focus mantiene le proprie scorciatoie.'
+      Scroll Step: 'Passo di scorrimento in stile Vim'
+      Scroll Step Description: 'Di quanto scorre la pagina a ogni pressione di J o K (i tasti predefiniti). Con un passo maggiore, anche tenendo premuto il tasto lo scorrimento è più veloce.'
     Open Profile List First:
       Label: Apri prima l’elenco dei profili
       Description: Fai clic con il pulsante destro sull’icona del profilo o tienila premuta per aprire le impostazioni rapide.

@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim 風のナビゲーション'
       Description: 'デフォルトでは、J と K でスクロールし、F で表示されるヒントを入力するとリンクが開きます（Vimium と同様）。フォーカスされたプレーヤーでは、プレーヤー自身のショートカットが優先されます。'
+      Scroll Step: 'Vim 風のスクロール量'
+      Scroll Step Description: 'J または K（デフォルトのキー）を 1 回押したときのスクロール量です。値を大きくすると、キーを押し続けたときのスクロールも速くなります。'
     Open Profile List First:
       Label: 先にプロフィール一覧を開く
       Description: プロフィールアイコンを右クリックまたは長押しすると、クイック設定が開きます。

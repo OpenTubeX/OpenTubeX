@@ -846,6 +846,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim-styl navigasie'
       Description: 'By verstek rol J en K, en F wys wenke wat ''n skakel oopmaak wanneer jy dit tik, soos met Vimium. ''n Gefokusde speler behou sy eie kortpaaie.'
+      Scroll Step: 'Vim-styl rolstap'
+      Scroll Step Description: 'Hoe ver een druk op J of K (die verstektoetse) rol. Met ’n groter stap rol dit ook vinniger wanneer jy die toets inhou.'
     Open Profile List First:
       Label: Maak eers die profiellys oop
       Description: Regsklik op die profielikoon of hou dit ingedruk om die vinnige instellings oop te maak.

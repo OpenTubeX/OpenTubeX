@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim-stílusú navigáció'
       Description: 'Alapértelmezés szerint a J és a K görget, az F pedig címkéket jelenít meg, amelyek begépelésével megnyithat egy hivatkozást, ahogy a Vimiumban. A fókuszban lévő lejátszó megtartja a saját billentyűparancsait.'
+      Scroll Step: 'Vim-stílusú görgetési lépés'
+      Scroll Step Description: 'Milyen messzire görget a J vagy a K (az alapértelmezett billentyűk) egyszeri lenyomása. Nagyobb lépés esetén a billentyű nyomva tartása is gyorsabban görget.'
     Open Profile List First:
       Label: Először a profilok listája nyíljon meg
       Description: A gyorsbeállítások megnyitásához kattints jobb gombbal a profilikonra, vagy tartsd lenyomva.

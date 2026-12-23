@@ -755,6 +755,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim stiliaus naršymas'
       Description: 'Pagal numatytuosius nustatymus J ir K slenka puslapį, o F parodo užuominas, kurias surinkus atidaroma nuoroda, kaip Vimium. Fokusuotas grotuvas išlaiko savo sparčiuosius klavišus.'
+      Scroll Step: 'Vim stiliaus slinkimo žingsnis'
+      Scroll Step Description: 'Kiek paslenka vienas J arba K (numatytųjų klavišų) paspaudimas. Pasirinkus didesnį žingsnį, laikant klavišą nuspaustą taip pat slenkama greičiau.'
     Open Profile List First:
       Label: Pirmiausia atverti profilių sąrašą
       Description: Norėdami atverti sparčiąsias nuostatas, dešiniuoju pelės mygtuku spustelėkite profilio piktogramą arba ją palaikykite nuspaudę.

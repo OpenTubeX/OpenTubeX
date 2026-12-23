@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Leiðsögn í Vim-stíl'
       Description: 'Sjálfgefið skruna J og K, og F sýnir vísbendingar sem opna tengil þegar þú slærð þær inn, eins og í Vimium. Spilari sem er í fókus heldur sínum eigin flýtileiðum.'
+      Scroll Step: 'Skrunskref í Vim-stíl'
+      Scroll Step Description: 'Hversu langt er skrunað þegar ýtt er einu sinni á J eða K (sjálfgefnu lyklana). Með stærra skrefi er einnig skrunað hraðar þegar lyklinum er haldið inni.'
     Open Profile List First:
       Label: Opna prófílalistann fyrst
       Description: Hægrismelltu á prófíltáknið eða haltu því inni til að opna flýtistillingar.

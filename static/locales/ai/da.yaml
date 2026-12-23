@@ -650,6 +650,8 @@ Settings:
     Vim Navigation:
       Label: 'Navigation i Vim-stil'
       Description: 'Som standard ruller J og K, og F viser etiketter, der åbner et link, når du skriver dem, ligesom i Vimium. En afspiller i fokus beholder sine egne genveje.'
+      Scroll Step: 'Rulletrin i Vim-stil'
+      Scroll Step Description: 'Hvor langt et enkelt tryk på J eller K (standardtasterne) ruller. Med et større trin ruller siden også hurtigere, når tasten holdes nede.'
     Open Profile List First:
       Label: Åbn profillisten først
       Description: Højreklik på profilikonet, eller hold det nede for at åbne hurtigindstillingerne.

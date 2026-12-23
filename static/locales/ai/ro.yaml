@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Navigare în stil Vim'
       Description: 'Implicit, J și K derulează pagina, iar F afișează etichete care deschid un link când le tastați, ca în Vimium. Un player focalizat își păstrează propriile comenzi rapide.'
+      Scroll Step: 'Pas de derulare în stil Vim'
+      Scroll Step Description: 'Cât de mult derulează o apăsare a tastei J sau K (tastele implicite). Cu un pas mai mare, menținerea apăsată a tastei derulează și ea mai repede.'
     Open Profile List First:
       Label: Deschide mai întâi lista de profiluri
       Description: Dă clic dreapta pe pictograma profilului sau ține-o apăsată pentru a deschide setările rapide.

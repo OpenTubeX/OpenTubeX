@@ -611,6 +611,8 @@ Settings:
     Vim Navigation:
       Label: 'Navigation de style Vim'
       Description: 'Par défaut, J et K font défiler la page, et F affiche des étiquettes qui ouvrent un lien lorsque vous les tapez, comme avec Vimium. Un lecteur ayant le focus conserve ses propres raccourcis.'
+      Scroll Step: 'Pas de défilement de style Vim'
+      Scroll Step Description: 'Distance de défilement à chaque pression sur J ou K (les touches par défaut). Avec un pas plus grand, maintenir la touche enfoncée fait aussi défiler plus vite.'
     Open Profile List First:
       Label: Ouvrir d’abord la liste des profils
       Description: Faites un clic droit ou un appui long sur l’icône du profil pour ouvrir les réglages rapides.

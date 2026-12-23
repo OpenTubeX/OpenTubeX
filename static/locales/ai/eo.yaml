@@ -722,6 +722,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim-stila navigado'
       Description: 'Defaŭlte J kaj K rulumas, kaj F montras etikedojn, kiuj malfermas ligilon, kiam vi tajpas ilin, kiel ĉe Vimium. Fokusita ludilo konservas siajn proprajn ŝparvojojn.'
+      Scroll Step: 'Vim-stila ruluma paŝo'
+      Scroll Step Description: 'Kiom malproksimen rulumas unu premo de J aŭ K (la defaŭltaj klavoj). Kun pli granda paŝo, ankaŭ teni la klavon premita rulumas pli rapide.'
     Open Profile List First:
       Label: Malfermi unue la liston de profiloj
       Description: Dekstre alklaku aŭ longe premu la profilan piktogramon por malfermi la rapidajn agordojn.

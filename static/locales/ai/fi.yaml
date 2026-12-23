@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim-tyylinen navigointi'
       Description: 'Oletuksena J ja K vierittävät, ja F näyttää vihjeet, jotka avaavat linkin, kun kirjoitat ne, kuten Vimiumissa. Kohdistettu soitin säilyttää omat pikanäppäimensä.'
+      Scroll Step: 'Vim-tyylinen vieritysaskel'
+      Scroll Step Description: 'Kuinka pitkälle yksi J- tai K-näppäimen (oletusnäppäimet) painallus vierittää. Suuremmalla askeleella myös näppäimen pitäminen painettuna vierittää nopeammin.'
     Open Profile List First:
       Label: Avaa ensin profiililuettelo
       Description: Avaa pika-asetukset napsauttamalla profiilikuvaketta hiiren kakkospainikkeella tai painamalla sitä pitkään.

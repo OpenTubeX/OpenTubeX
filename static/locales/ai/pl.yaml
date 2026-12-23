@@ -408,6 +408,8 @@ Settings:
     Vim Navigation:
       Label: 'Nawigacja w stylu Vim'
       Description: 'Domyślnie klawisze J i K przewijają stronę, a F wyświetla podpowiedzi, których wpisanie otwiera odnośnik, jak w Vimium. Odtwarzacz z fokusem zachowuje własne skróty.'
+      Scroll Step: 'Krok przewijania w stylu Vim'
+      Scroll Step Description: 'Jak daleko przewija jedno naciśnięcie klawisza J lub K (klawisze domyślne). Przy większym kroku przytrzymanie klawisza również przewija szybciej.'
     Open Profile List First:
       Label: Najpierw otwieraj listę profili
       Description: Kliknij ikonę profilu prawym przyciskiem myszy lub przytrzymaj ją, aby otworzyć szybkie ustawienia.

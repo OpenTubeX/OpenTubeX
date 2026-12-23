@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim estiloko nabigazioa'
       Description: 'Modu lehenetsian, J eta K teklek korritzen dute, eta F-k etiketak erakusten ditu, idazten dituzunean esteka bat irekitzen dutenak, Vimium-en bezala. Fokuratutako erreproduzigailuak bere lasterbideak gordetzen ditu.'
+      Scroll Step: 'Vim estiloko korritze-urratsa'
+      Scroll Step Description: 'J edo K (tekla lehenetsiak) behin sakatzeak zenbat korritzen duen. Urrats handiagoarekin, tekla sakatuta edukitzeak ere azkarrago korritzen du.'
     Open Profile List First:
       Label: Ireki profilen zerrenda lehenik
       Description: Egin eskuineko klik profilaren ikonoan edo eduki sakatuta ezarpen azkarrak irekitzeko.
