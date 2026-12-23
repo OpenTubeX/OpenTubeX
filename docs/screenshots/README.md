@@ -117,3 +117,39 @@ The command also copies the dark captures to
 [OpenTubeX F-Droid repository](https://github.com/OpenTubeX/fdroid) downloads
 them from `development` each time it publishes. Pushing new images publishes a
 nightly, which triggers that.
+
+## Website homepage
+
+The website's homepage plays a film over pictures of the app. Refresh them before
+a release when the app's look has changed. Check out
+[opentubex.github.io](https://github.com/OpenTubeX/opentubex.github.io) next to
+this repository, run `bun install` there, and then run this here:
+
+```sh
+pnpm run screenshots:homepage
+```
+
+If the website is somewhere else, add its path. The command needs the same setup
+on Linux as the first one on this page, but not yt-dlp. It can't run on GitHub,
+because YouTube blocks its runners.
+
+It packs the app and opens it with a fixed profile, in the desktop, phone and TV
+layouts. The feed, view counts and SponsorBlock segments in the pictures are made
+up or fixed, so they look the same in every run. Then it writes to
+`src/assets/home` in the website:
+
+- the pictures that look different from the ones there, as WebP
+- `positions.json`, which says where the video is in the pictures, so the film
+  still fits after a layout change
+
+If a picture fails, nothing is replaced. Review the changes in the website and
+open a pull request there.
+
+The website draws the player, its menu, the SponsorBlock notice, the mini player
+and the command palette itself, so they work. The command can't update those.
+Compare them with the pictures in `e2e/results/homepage/` that it names at the
+end, and adjust `src/components/HomePlayer.astro`, `HomeMenu.astro` and
+`HomePalette.astro` if they differ.
+
+The scenes are in `e2e/screenshots/homepage.spec.mjs`. `poster.webp` is a frame of
+the film, not a picture of the app.

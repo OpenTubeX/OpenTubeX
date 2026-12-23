@@ -38,6 +38,7 @@
     "release-note-promo": "node _scripts/release/releaseNotePromo.mjs",
     "screenshots": "pnpm run test:e2e:pack && node _scripts/generate/screenshots.mjs",
     "screenshots:android": "node _scripts/android/screenshots.mjs",
+    "screenshots:homepage": "pnpm run test:e2e:pack && node _scripts/generate/homepageScreenshots.mjs",
     "lint": "pnpm run \"/^(eslint-lint|lint-style|lint-release-notes|lint-json|lint-yml|typecheck)$/\"",
     "lint-fix": "pnpm run \"/^(eslint-lint|lint-style)-fix$/\"",
     "eslint-lint": "eslint --config eslint.config.mjs --max-warnings 0 --concurrency=auto --cache --cache-location node_modules/.cache/eslint/ \"*.mjs\" \"src/**/*.js\" \"src/renderer/**/*.vue\" \"static/*.js\" \"browser-extension/*.js\" \"_scripts/**/*.js\" \"_scripts/**/*.mjs\" \"e2e/**/*.mjs\" \"tests/**/*.mjs\"",
