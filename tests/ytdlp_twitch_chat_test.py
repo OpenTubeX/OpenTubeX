@@ -71,6 +71,8 @@ class TwitchChatTest(unittest.TestCase):
         (self.folder / 'tmp').mkdir(exist_ok=True)
         (self.folder / 'v123.mp4').write_bytes(b'video')
         ydl = YoutubeDL({'quiet': True, 'extractor_args': args, 'fixup': 'never', 'outtmpl': {'default': '%(id)s.%(ext)s'},
+                         # Otherwise a section needs ffmpeg, even though its media file already exists
+                         'compat_opts': {'no-direct-merge'},
                          'paths': {'home': str(self.folder), 'temp': str(self.folder / 'tmp')},
                          'postprocessor_hooks': [lambda status: self.progress.append((status['postprocessor'], status['status'], status.get('percent')))]})
         original_wait = chat.OpenTubeXTwitchChatPP._wait
