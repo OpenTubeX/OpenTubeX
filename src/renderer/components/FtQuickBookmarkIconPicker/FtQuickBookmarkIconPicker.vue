@@ -13,7 +13,7 @@
         :title="iconLabels[icon]"
         @click="emit('update:modelValue', icon)"
       >
-        <FtIcon :icon="['far', icon]" />
+        <FtIcon :icon="getQuickBookmarkGlyph(icon)" />
       </button>
     </div>
     <div
@@ -137,7 +137,7 @@ import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtSlider from '../FtSlider/FtSlider.vue'
 
-import { QUICK_BOOKMARK_ICONS } from '../../helpers/quickBookmarkIcons'
+import { getQuickBookmarkGlyph, QUICK_BOOKMARK_ICONS } from '../../helpers/quickBookmarkIcons'
 import { pickEmoji } from '../../helpers/strings'
 import { showToast } from '../../helpers/utils'
 

@@ -1084,7 +1084,9 @@ const quickBookmarkThumbnail = computed(() => {
 })
 
 const isQuickBookmarkEnabled = computed(() => showPlaylists.value && quickBookmarkPlaylist.value != null)
-const quickBookmarkIcon = computed(() => store.getters.getQuickBookmarkIcon)
+const quickBookmarkIcon = computed(() => isInQuickBookmarkPlaylist.value
+  ? store.getters.getQuickBookmarkSavedIcon
+  : store.getters.getQuickBookmarkIcon)
 
 const isInQuickBookmarkPlaylist = computed(() => {
   if (!isQuickBookmarkEnabled.value) { return false }

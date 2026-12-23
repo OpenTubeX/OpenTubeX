@@ -2333,7 +2333,9 @@ const quickBookmarkPlaylist = computed(() => store.getters.getQuickBookmarkPlayl
 const isInAnyPlaylist = computed(() => store.getters.getPlaylistVideoCounts.has(id.value))
 
 const isQuickBookmarkEnabled = computed(() => showPlaylists.value && quickBookmarkPlaylist.value != null)
-const quickBookmarkIcon = computed(() => store.getters.getQuickBookmarkIcon)
+const quickBookmarkIcon = computed(() => isInQuickBookmarkPlaylist.value
+  ? store.getters.getQuickBookmarkSavedIcon
+  : store.getters.getQuickBookmarkIcon)
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const isInQuickBookmarkPlaylist = computed(() => {

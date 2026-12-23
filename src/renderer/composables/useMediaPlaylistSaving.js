@@ -25,7 +25,9 @@ export function useMediaPlaylistSaving(getEntry, getThumbnail) {
   const quickBookmarkEnabled = computed(() => hasQuickBookmarkPlaylist.value &&
     (isQuickBookmarked.value || playlistTakesVideo(quickBookmarkPlaylist.value, entry.value.videoId)))
   const quickBookmarkRefused = computed(() => hasQuickBookmarkPlaylist.value && !quickBookmarkEnabled.value)
-  const quickBookmarkIcon = computed(() => store.getters.getQuickBookmarkIcon)
+  const quickBookmarkIcon = computed(() => isQuickBookmarked.value
+    ? store.getters.getQuickBookmarkSavedIcon
+    : store.getters.getQuickBookmarkIcon)
   const quickBookmarkLabel = computed(() => {
     if (!hasQuickBookmarkPlaylist.value) return ''
     const properties = { playlistName: quickBookmarkPlaylist.value.playlistName }
