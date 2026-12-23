@@ -12570,8 +12570,9 @@ async function keyboardShortcutHandler(event) {
       break
     }
     case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TOGGLE_HIDE_VIDEO): {
-      if (!showHideVideoToggle.value || useVrMode.value) break
+      if (!showHideVideoToggle.value || useVrMode.value || store.getters.isAnyPromptOpen) break
       event.preventDefault()
+      if (event.repeat) break
       const hidden = !hideVideo.value
       updateHideVideo(hidden)
       showValueChange(ui.getControls().getLocalization().resolve(hidden ? 'ON' : 'OFF'), hidden ? 'video-slash' : 'video')
@@ -12579,8 +12580,9 @@ async function keyboardShortcutHandler(event) {
       break
     }
     case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TOGGLE_LIGHTS_OFF): {
-      if (!showLightsOffToggle.value) break
+      if (!showLightsOffToggle.value || store.getters.isAnyPromptOpen) break
       event.preventDefault()
+      if (event.repeat) break
       const enabled = !lightsOff.value
       store.commit('setTabLightsOff', { tabId: mediaTabId, value: enabled })
       showValueChange(ui.getControls().getLocalization().resolve(enabled ? 'ON' : 'OFF'), 'moon')
@@ -12588,8 +12590,9 @@ async function keyboardShortcutHandler(event) {
       break
     }
     case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.TOGGLE_SKIP_SILENCE): {
-      if (process.env.IS_IOS) break
+      if (process.env.IS_IOS || store.getters.isAnyPromptOpen) break
       event.preventDefault()
+      if (event.repeat) break
       const enabled = !skipSilence.value
       updateSkipSilence(enabled)
 
