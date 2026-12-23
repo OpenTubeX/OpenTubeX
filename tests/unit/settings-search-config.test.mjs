@@ -67,6 +67,7 @@ test('settings search results open categories, tabs and subpages that exist', ()
     supportsDownloads: true,
     supportsYouTubeAccount: true,
     showTwitchAccount: true,
+    showOdyseeAccount: true,
     supportsExternalSoftware: true,
     supportsTabs: true,
   })

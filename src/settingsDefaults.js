@@ -228,6 +228,9 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     twitchAccountSyncFollows: false,
     twitchAccountEarnChannelPoints: false,
     twitchAccountSyncState: null,
+    // The Odysee account signed in through the TV device-code flow, or null.
+    odyseeAccount: null,
+    odyseeAccountSyncState: null,
     ytDlpPlaybackAuthMode: 'none',
     ytDlpPlaybackCookiesPath: '',
     ytDlpPlaybackCookiesBrowser: '',

@@ -533,6 +533,7 @@ function getPaletteSettingsCategories(supportsDownloads, { isElectron, isCapacit
     supportsDownloads,
     supportsYouTubeAccount,
     showTwitchAccount: false,
+    showOdyseeAccount: false,
     supportsExternalSoftware: false,
     // Only names General's Tabs tab in its aliases
     supportsTabs: isElectron || isCapacitor,

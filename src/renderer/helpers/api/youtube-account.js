@@ -32,6 +32,7 @@ import {
   postRatingParams
 } from './youtube-account-parsers.js'
 import { sleep } from '../../../sharedUtils.js'
+import { DeviceSignInError } from '../../../deviceSignIn.js'
 
 // The account signs in like a YouTube TV app does: the user approves a code
 // on Google's device page, and the app polls for the tokens. Those tokens only
@@ -87,15 +88,6 @@ const PLAYLIST_WRITE_CLIENT = Object.freeze({
  * @property {number} interval
  * @property {{ client_id: string, client_secret: string }} client
  */
-
-export class YouTubeSignInError extends Error {
-  /** @param {'denied' | 'expired'} reason */
-  constructor(reason) {
-    super(`YouTube sign-in ${reason}`)
-    this.name = 'YouTubeSignInError'
-    this.reason = reason
-  }
-}
 
 /**
  * @param {RequestInit | undefined} init
@@ -422,8 +414,8 @@ export async function completeYouTubeSignIn(code, signal) {
       interval += 5000
       continue
     }
-    if (data.error === 'access_denied') throw new YouTubeSignInError('denied')
-    if (data.error === 'expired_token') throw new YouTubeSignInError('expired')
+    if (data.error === 'access_denied') throw new DeviceSignInError('denied')
+    if (data.error === 'expired_token') throw new DeviceSignInError('expired')
     if (!response.ok || typeof data.refresh_token !== 'string') {
       throw new Error(`YouTube sign-in failed: ${data.error ?? response.status}`)
     }
@@ -474,7 +466,7 @@ export async function completeYouTubeSignIn(code, signal) {
     return
   }
 
-  throw new YouTubeSignInError('expired')
+  throw new DeviceSignInError('expired')
 }
 
 /**

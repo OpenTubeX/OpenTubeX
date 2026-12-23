@@ -2147,6 +2147,21 @@ Settings:
     Earn Channel Points: "賺取頻道點數和觀看連續紀錄"
     Synced: 已與 Twitch 同步
     Sync Failed: 無法與 Twitch 同步：{error}
+  Odysee Account Settings:
+    Odysee Account Settings: "Odysee 帳戶"
+    Sync Description: "您在 Odysee 上追隨或取消追隨的頻道也會在 OpenTubeX 中變更。您在此處的追隨不會變更您的 Odysee 帳戶。"
+    Unofficial App Warning: "OpenTubeX 不是 Odysee 官方應用程式。Odysee 沒有為其他應用程式提供受限登入，因此此登入可以存取您的整個帳戶，包括其錢包。OpenTubeX 只會讀取您的電子郵件地址和您追隨的頻道。"
+    Sign In Explanation: "OpenTubeX 會像 Odysee 的電視應用程式一樣登入：您在 Odysee 網站上核准登入，OpenTubeX 永遠不會看到您的密碼。登入資訊只會保留在這部裝置上，不會同步或備份。"
+    Sign In Instructions: "開啟登入頁面，使用密碼登入 Odysee，然後核准下方的代碼。如果您的帳戶還沒有密碼，請先在 Odysee 設定中設定一個。"
+    Sign In: "登入"
+    Sign Out: "登出"
+    Signed In As: "已用 {name} 的身分登入 Odysee"
+    Signed Out: "已登出 Odysee"
+    Revoke Failed: "已登出 Odysee，但 Odysee 未確認登入已結束。登入會在 30 天後自動結束。"
+    Signed out by Odysee: "Odysee 已結束登入。請在設定中重新登入，以繼續使用您的帳戶。"
+    Synced: "已與 Odysee 同步"
+    Sync Failed: "無法與 Odysee 同步：{error}"
+    Follows Synced: "已從 Odysee 同步追隨的頻道：新增 {added} 個，移除 {removed} 個"
   Advanced Options: "進階選項"
   Related Settings: "相關設定"
   Turn Off Elsewhere: "在{location}中關閉「{setting}」即可變更此項目。"

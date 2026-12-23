@@ -1,4 +1,5 @@
 // @ts-check
+import { DeviceSignInError } from './deviceSignIn.js'
 import { parseChannel } from './twitchFollows.js'
 import { TWITCH_TV_CLIENT_ID, twitchGql, TwitchUnauthorizedError } from './twitchGql.js'
 import { TWITCH_ID_PATTERN, TWITCH_STREAM_ID_PATTERN } from './twitchUrls.js'
@@ -49,16 +50,6 @@ const MAX_FOLLOW_PAGES = 200
  * @typedef {TwitchEmoteChoice & { modifications: (TwitchEmoteChoice & { modifier: string })[] }} TwitchUnlockableEmote
  * `modifier` is Twitch's, such as `MOD_BW` for black and white.
  */
-
-/** The user denied the sign-in, or let its code expire. */
-export class TwitchSignInError extends Error {
-  /** @param {'denied' | 'expired'} reason */
-  constructor(reason) {
-    super(reason === 'denied' ? 'The Twitch sign-in was denied' : 'The Twitch sign-in code expired')
-    this.name = 'TwitchSignInError'
-    this.reason = reason
-  }
-}
 
 /**
  * Whether a value looks like a Twitch access token, which main process
@@ -124,7 +115,7 @@ export async function requestTwitchSignInCode(fetcher) {
  * @param {AbortSignal} [signal]
  * @returns {Promise<{ accessToken: string } | 'pending' | 'slow_down'>} pending also
  * while Twitch cannot be reached, as the connection can drop while the user approves
- * @throws {TwitchSignInError} when the user denied it or the code expired
+ * @throws {DeviceSignInError} when the user denied it or the code expired
  */
 export async function pollTwitchSignIn(fetcher, deviceCode, signal) {
   let response
@@ -145,9 +136,9 @@ export async function pollTwitchSignIn(fetcher, deviceCode, signal) {
   const message = typeof data?.message === 'string' ? data.message : ''
   if (message === 'authorization_pending') return 'pending'
   if (message === 'slow_down') return 'slow_down'
-  if (message === 'access_denied') throw new TwitchSignInError('denied')
+  if (message === 'access_denied') throw new DeviceSignInError('denied')
   // Twitch answers "invalid device code" once the code expired
-  if (response.status === 400) throw new TwitchSignInError('expired')
+  if (response.status === 400) throw new DeviceSignInError('expired')
   throw new Error(`Twitch returned HTTP ${response.status}`)
 }
 

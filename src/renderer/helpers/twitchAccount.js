@@ -10,14 +10,11 @@ import {
   pollTwitchSignIn,
   requestTwitchSignInCode,
   revokeTwitchToken,
-  TwitchSignInError,
   validateTwitchToken
 } from '../../twitchAccount.js'
 import { TwitchUnauthorizedError } from '../../twitchGql.js'
 import { fetchTwitchChannelEmotes } from '../../twitchChannelEmotes.js'
-import { sleep } from '../../sharedUtils.js'
-
-export { TwitchSignInError }
+import { waitForDeviceSignIn } from '../../deviceSignIn.js'
 
 /**
  * @typedef {object} TwitchAccount
@@ -66,43 +63,30 @@ export function requestTwitchAccountSignInCode() {
  * @param {AbortSignal} signal stops polling when the user cancels
  */
 export async function completeTwitchSignIn(code, signal) {
-  let interval = Math.max(code.interval, 1) * 1000
-  while (Date.now() < code.expiresAt) {
-    await sleep(interval, signal)
-    const result = await pollTwitchSignIn(appFetch, code.deviceCode, signal)
-    if (result === 'pending') continue
-    if (result === 'slow_down') {
-      interval += 5000
-      continue
-    }
-
-    const { accessToken } = result
-    let saved = false
-    try {
-      const user = await fetchTwitchAccountUser(appFetch, accessToken, signal)
-      // Each sign-in asks again before changing the account's follows.
-      saved = !signal.aborted &&
-        await store.dispatch('updateTwitchAccountSyncFollows', false) &&
-        !signal.aborted &&
-        await store.dispatch('updateTwitchAccount', { accessToken, ...user, signInId: crypto.randomUUID() })
-    } finally {
-      // Cancelled, failed, or not saved, so Twitch can forget this sign-in too.
-      if (!saved) await revokeTwitchToken(appFetch, accessToken).catch(error => console.warn(error))
-    }
-    if (!saved) {
-      signal.throwIfAborted()
-      throw new Error('Could not save the Twitch account on this device')
-    }
-    // Cancelled while the account saved, so undo the sign-in.
-    if (signal.aborted && store.getters.getTwitchAccount?.accessToken === accessToken) {
-      await signOutOfTwitchAccount().catch(error => console.error(error))
-    }
-    signal.throwIfAborted()
-    // Signed in again, so the request to do so is over.
-    removeOverNotifications(entry => entry.kind === 'twitch-signed-out')
-    return
+  const { accessToken } = await waitForDeviceSignIn(code, () => pollTwitchSignIn(appFetch, code.deviceCode, signal), signal)
+  let saved = false
+  try {
+    const user = await fetchTwitchAccountUser(appFetch, accessToken, signal)
+    // Each sign-in asks again before changing the account's follows.
+    saved = !signal.aborted &&
+      await store.dispatch('updateTwitchAccountSyncFollows', false) &&
+      !signal.aborted &&
+      await store.dispatch('updateTwitchAccount', { accessToken, ...user, signInId: crypto.randomUUID() })
+  } finally {
+    // Cancelled, failed, or not saved, so Twitch can forget this sign-in too.
+    if (!saved) await revokeTwitchToken(appFetch, accessToken).catch(error => console.warn(error))
   }
-  throw new TwitchSignInError('expired')
+  if (!saved) {
+    signal.throwIfAborted()
+    throw new Error('Could not save the Twitch account on this device')
+  }
+  // Cancelled while the account saved, so undo the sign-in.
+  if (signal.aborted && store.getters.getTwitchAccount?.accessToken === accessToken) {
+    await signOutOfTwitchAccount().catch(error => console.error(error))
+  }
+  signal.throwIfAborted()
+  // Signed in again, so the request to do so is over.
+  removeOverNotifications(entry => entry.kind === 'twitch-signed-out')
 }
 
 /**

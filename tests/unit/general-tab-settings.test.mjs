@@ -33,6 +33,7 @@ for (const [platform, USING_ELECTRON, IS_CAPACITOR] of [
       supportsDownloads: true,
       supportsYouTubeAccount: false,
       showTwitchAccount: false,
+      showOdyseeAccount: false,
       supportsExternalSoftware: false,
       supportsTabs: USING_ELECTRON || IS_CAPACITOR,
     }).find(({ type }) => type === 'general').tabs.map(({ id }) => id)

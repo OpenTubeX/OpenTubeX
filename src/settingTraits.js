@@ -30,6 +30,7 @@ export const SETTING_TRAITS = Object.freeze({
   yatteePassword: { secret: true },
   invidiousInstanceCredentials: { secret: true },
   twitchAccount: { secret: true },
+  odyseeAccount: { secret: true },
 
   // Which profile's own settings show and the shared values they replace,
   // see `profileSettingsState` in the settings store.
@@ -98,10 +99,11 @@ export const SETTING_TRAITS = Object.freeze({
   youTubeAccountLoadRatings: { transferable: false },
   youTubeAccountReplyNotifications: { transferable: false },
   youTubeAccountPlayback: { transferable: false },
-  // So is the Twitch account.
+  // So are the Twitch and Odysee accounts.
   twitchAccountSyncFollows: { transferable: false },
   twitchAccountEarnChannelPoints: { transferable: false },
   twitchAccountSyncState: { transferable: false },
+  odyseeAccountSyncState: { transferable: false },
   // Scrolling, the tray and the app icon depend on this device.
   disableSmoothScrolling: { transferable: false },
   useTrayIcon: { transferable: false },

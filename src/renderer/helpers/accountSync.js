@@ -3,7 +3,7 @@ import { DBSettingHandlers } from '../../datastores/handlers/index'
 import { withLock } from './locks.js'
 import { ERROR_TOAST_ICON, showToast } from './utils'
 
-// What the syncs with the YouTube and Twitch accounts share.
+// What the syncs with the YouTube, Twitch and Odysee accounts share.
 
 export const STARTUP_SYNC_INTERVAL_MS = 5 * 60_000
 // Feed refreshes, settings changes, and every window ask for a sync.
@@ -93,6 +93,23 @@ export function createAccountSyncState({ setting, getter, action, lockName, init
   }
 
   return { get, update, withSyncLock }
+}
+
+/**
+ * Follows and unfollows channels here as the account did on its platform.
+ * @param {string} platform
+ * @param {import('./platformFeed').FollowedChannel[]} added
+ * @param {string[]} removedIds
+ */
+export async function saveAccountFollows(platform, added, removedIds) {
+  const removed = new Set(removedIds)
+  // The channels may have changed while the platform answered.
+  const saved = await store.dispatch('updateFollowedChannels', followed => {
+    const kept = followed.filter(channel => !(channel.platform === platform && removed.has(channel.id)))
+    const keptIds = new Set(kept.filter(channel => channel.platform === platform).map(channel => channel.id))
+    return [...kept, ...added.filter(channel => !keptIds.has(channel.id))]
+  })
+  if (saved === false) throw new Error('Could not save the followed channels')
 }
 
 /**

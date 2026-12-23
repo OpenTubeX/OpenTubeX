@@ -73,7 +73,6 @@
       :instructions="t('Settings.Twitch Account Settings.Sign In Instructions')"
       :request-code="requestTwitchAccountSignInCode"
       :complete="completeTwitchSignIn"
-      :describe-error="describeError"
       @signed-in="showSignedIn"
       @close="signInOpen = false"
     />
@@ -98,8 +97,7 @@ import {
   completeTwitchSignIn,
   getTwitchAccount,
   requestTwitchAccountSignInCode,
-  signOutOfTwitchAccountWithFeedback,
-  TwitchSignInError
+  signOutOfTwitchAccountWithFeedback
 } from '../../../helpers/twitchAccount'
 import { syncWithTwitch } from '../../../helpers/twitchFollowSync'
 
@@ -109,16 +107,6 @@ const account = computed(() => getTwitchAccount())
 const syncFollows = computed(() => store.getters.getTwitchAccountSyncFollows)
 const signInOpen = ref(false)
 const syncing = ref(false)
-
-/** @param {any} error */
-function describeError(error) {
-  if (error instanceof TwitchSignInError) {
-    return error.reason === 'denied'
-      ? t('Settings.YouTube Account Settings.Sign-In Denied')
-      : t('Settings.YouTube Account Settings.Sign-In Code Expired')
-  }
-  return t('Settings.YouTube Account Settings.Sign-In Failed', { error: error?.message ?? String(error) })
-}
 
 function showSignedIn() {
   showToast({

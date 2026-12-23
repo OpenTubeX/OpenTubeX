@@ -19,6 +19,8 @@ const SEARCH_URL = 'https://lighthouse.odysee.tv/search'
 const WEB_URL = 'https://odysee.com'
 const WEB_HOSTS = ['odysee.com', 'www.odysee.com']
 const PAGE_SIZE = 20
+/** How many claims a claim_search returns at most */
+const MAX_CLAIMS = 50
 /** Pages of a channel the feed looks through for uploads it can play */
 const MAX_LATEST_PAGES = 3
 
@@ -251,6 +253,22 @@ async function claimsById(fetch, ids, params, signal) {
   const { items } = await claimSearch(fetch, { ...params, claim_ids: ids, page_size: ids.length, no_totals: true }, signal)
   const byId = new Map(items.map(claim => [claim?.claim_id, claim]))
   return ids.map(id => byId.get(id)).filter(Boolean)
+}
+
+/**
+ * Looks up channels by claim ID, and leaves out those that don't exist anymore.
+ * @param {PlatformFetch} fetch
+ * @param {string[]} ids
+ * @returns {Promise<PlatformChannel[]>}
+ */
+export async function getOdyseeChannels(fetch, ids) {
+  /** @type {PlatformChannel[]} */
+  const channels = []
+  for (let start = 0; start < ids.length; start += MAX_CLAIMS) {
+    const claims = await claimsById(fetch, ids.slice(start, start + MAX_CLAIMS), { claim_type: ['channel'] })
+    channels.push(...claims.flatMap(claim => parseChannel(claim) ?? []))
+  }
+  return channels
 }
 
 /**

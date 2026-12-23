@@ -27,6 +27,7 @@
  * @property {boolean} supportsDownloads whether the build saves media or thumbnails
  * @property {boolean} supportsYouTubeAccount
  * @property {boolean} showTwitchAccount whether Twitch accounts are supported and Twitch is used
+ * @property {boolean} showOdyseeAccount whether Odysee accounts are supported and Odysee is used
  * @property {boolean} supportsExternalSoftware whether the build runs external players or tools
  * @property {boolean} supportsTabs whether the build has app tabs, unlike the web build, which uses the browser's
  */
@@ -39,6 +40,7 @@ export function getSettingsCategories({
   supportsDownloads,
   supportsYouTubeAccount,
   showTwitchAccount,
+  showOdyseeAccount,
   supportsExternalSoftware,
   supportsTabs,
 }) {
@@ -169,13 +171,16 @@ export function getSettingsCategories({
       icon: ['fas', 'arrows-rotate'],
       hue: 170,
       group: 3,
-      aliases: supportsYouTubeAccount ? ['account', 'server', 'youtube', 'twitch'] : ['account', 'server'],
+      aliases: supportsYouTubeAccount ? ['account', 'server', 'youtube', 'twitch', 'odysee'] : ['account', 'server'],
       ...(supportsYouTubeAccount && {
         tabs: [
           { id: 'sync', labelKey: 'Settings.Sync Settings.Sync Settings', icon: ['fas', 'arrows-rotate'] },
           { id: 'youtube-account', labelKey: 'Settings.YouTube Account Settings.YouTube Account Settings', icon: ['fab', 'youtube'] },
           ...(showTwitchAccount
             ? [{ id: 'twitch-account', labelKey: 'Settings.Twitch Account Settings.Twitch Account Settings', icon: ['fab', 'twitch'] }]
+            : []),
+          ...(showOdyseeAccount
+            ? [{ id: 'odysee-account', labelKey: 'Settings.Odysee Account Settings.Odysee Account Settings', icon: ['fab', 'odysee'] }]
             : []),
         ],
       }),
@@ -236,6 +241,7 @@ const SECTION_LOCATIONS = {
   sync: ['sync', 'sync'],
   'youtube-account': ['sync', 'youtube-account'],
   'twitch-account': ['sync', 'twitch-account'],
+  'odysee-account': ['sync', 'odysee-account'],
 }
 
 /**
