@@ -3130,7 +3130,7 @@ Tooltips:
       Ŝanĝoj validas por la sekva videaĵo. Se la preferata kodeko ne disponeblas, alia estas uzata.
     Yattee Server: La yattee-server-servilo, el kiu OpenTubeX ŝargas videaĵojn, kanalojn, ludlistojn kaj serĉrezultojn. La uzantnomo kaj pasvorto estas konservataj nur en ĉi tiu aparato.
     Proxy Videos Through Yattee Server: Plusendas video- kaj sonfluojn tra la servilo. Lasu ĉi tion ŝaltita krom se la servilo kunhavas vian interretan konekton, ĉar YouTube servas fluojn nur al la adreso, kiu petis ilin. Bildetoj ĉiam ŝargiĝas rekte de YouTube.
-    Enable Tabs: Tenas la aktualan paĝon malfermita. Aliaj langetoj estas konservataj ĝis la aplikaĵo restartas; reŝaltu langetojn por restarigi ilin.
+    Enable Tabs: Tenas la aktualan paĝon malfermita. Aliaj langetoj estas konservataj eĉ post kiam la aplikaĵo restartas; reŝaltu langetojn por restarigi ilin.
     Data Saver Thumbnails: Uzi bildetojn kun pli malalta distingivo por malpliigi datumuzon.
     Use AI Translation Completions: Plenigi mankojn en homaj tradukoj per teksto generita de AI. Homaj tradukoj ĉiam havas prioritaton.
     Automatically switch stream extraction methods: Provi yt-dlp se la integrita ludado malsukcesas, aŭ la integritan ludadon se yt-dlp malsukcesas.

@@ -1239,3 +1239,26 @@ test('windows restore only their selected tab while tabs are off, and keep the o
   assert.deepEqual([...manager.tabs.keys()], ['tab-0', 'tab-1', 'tab-2'])
   assert.equal(manager.activeTabId, 'tab-1')
 })
+
+test('landing-page startups while tabs are off open it in the shown tab instead of adding hidden tabs', async t => {
+  t.after(() => TabManager.setTabsSetting('enableMobileTabs', true))
+  TabManager.setTabsSetting('enableMobileTabs', false)
+  t.mock.method(TabManager, 'getStoredLandingRoute', async () => '/subscriptions')
+  let saved = session(3)
+  saved.activeTabId = 'tab-1'
+  saved.tabs[1].isPinned = true
+  for (let start = 0; start < 2; start++) {
+    const manager = createManager(t)
+    await manager.restoreFromData(saved, { loadLandingPage: true })
+    const shown = [...manager.tabs.values()]
+    assert.deepEqual(shown.map(tab => [tab.id, tab.route.path, tab.loadState]), [['tab-1', '/subscriptions', 'mounting']])
+    assert.notEqual(shown[0].title, saved.tabs.find(tab => tab.id === 'tab-1').title)
+    assert.equal(manager.activeTabId, 'tab-1')
+    // Another page is open when the app closes
+    manager.updateTabRoute('tab-1', { path: '/watch/video' })
+    shown[0].title = 'Video'
+    saved = structuredClone(manager.getSessionData())
+    assert.deepEqual(saved.tabs.map(tab => tab.id).sort(), ['tab-0', 'tab-1', 'tab-2'])
+    assert.equal(saved.tabs.find(tab => tab.id === 'tab-1').isPinned, true)
+  }
+})

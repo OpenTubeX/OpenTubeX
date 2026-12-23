@@ -3459,7 +3459,7 @@ Tooltips:
       Pakeitimai taikomi kitam vaizdo įrašui. Jei pageidaujamas kodekas nepasiekiamas, naudojamas kitas.
     Always Use Backup Media Server: "Transliuoja vaizdo įrašus iš YouTube nurodyto atsarginio serverio vietoje priskirto, pavyzdžiui, kai jūsų interneto tiekėjo podėlis dažnai būna lėtas. Kitu atveju OpenTubeX persijungia tik tada, kai priskirtas serveris neatsako."
     Automatically switch stream extraction methods: "Bandyti yt-dlp, jei integruotas atkūrimas nepavyksta, arba integruotą atkūrimą, jei yt-dlp nepavyksta."
-    Enable Tabs: "Dabartinis puslapis lieka atvertas. Kitos kortelės išsaugomos iki programos paleidimo iš naujo; vėl įjunkite korteles, kad jas atkurtumėte."
+    Enable Tabs: "Dabartinis puslapis lieka atvertas. Kitos kortelės išsaugomos net ir paleidus programą iš naujo; vėl įjunkite korteles, kad jas atkurtumėte."
     Data Saver Thumbnails: "Naudoti mažesnės raiškos miniatiūras, kad sumažėtų duomenų naudojimas."
     Use AI Translation Completions: Užpildyti žmonių vertimų spragas DI sugeneruotu tekstu. Žmonių vertimams visada teikiama pirmenybė.
     Stream Extraction Method: |

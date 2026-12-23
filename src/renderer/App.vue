@@ -2994,6 +2994,7 @@ const { enableCapacitorIntegrations, startDeferredCapacitorIntegrations } = isCa
       dataReady,
       isAnyPromptOpen,
       navigation,
+      getHiddenTabs: () => capacitorTabService.hiddenTabs,
       pageSwipe,
       organizerSwipeActive,
       organizerPrewarming,

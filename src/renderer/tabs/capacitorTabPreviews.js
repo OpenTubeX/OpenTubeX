@@ -51,9 +51,10 @@ export function prepareForTabOrganizer() {
   cache.invalidate()
 }
 
-export function initializeCapacitorTabPreviews(store, pageSwipe, tabsReady = Promise.resolve(), isTabLoading = () => false) {
+export function initializeCapacitorTabPreviews(store, pageSwipe, tabsReady = Promise.resolve(), isTabLoading = () => false, getHiddenTabs = () => []) {
   if (!process.env.IS_CAPACITOR || !Capacitor.isPluginAvailable('Screenshot')) return () => {}
   let disposed = false
+  const getOpenTabs = () => [...store.getters.getTabs, ...getHiddenTabs()]
   const canCapture = () => !pageSwipe.value && canCaptureCapacitorTab(store.getters, !isAppHidden()) && !hasVisibleOverlay()
   const captureCurrent = async () => {
     clearTimeout(timer)
@@ -90,13 +91,13 @@ export function initializeCapacitorTabPreviews(store, pageSwipe, tabsReady = Pro
     store.getters.getPresentedTabId,
     ...store.getters.getTabs.map(tab => `${tab.id}:${tab.route.fullPath}:${tab.isLoading}:${tab.refreshKey}:${tab.loadState}`)
   ], () => {
-    cache.prune(store.getters.getTabs)
+    cache.prune(getOpenTabs())
     schedule()
   }, { immediate: true, flush: 'sync' })
   const restoreRevision = discardRevision
   Promise.all([readStoredTabImages(PREVIEW_PREFIX), tabsReady]).then(([stored]) => {
     if (disposed || restoreRevision !== discardRevision || !store.getters.getShowTabPreviews) return
-    cache.restore(new Map([...stored].map(([name, entry]) => [name.slice(PREVIEW_PREFIX.length), entry])), store.getters.getTabs)
+    cache.restore(new Map([...stored].map(([name, entry]) => [name.slice(PREVIEW_PREFIX.length), entry])), getOpenTabs())
   }).catch(error => console.warn('Failed to restore mobile tab previews:', error))
   // Images and video can become ready after the route's initial screenshot.
   // Keep the last-seen image current without capturing when the organizer opens.
@@ -149,14 +150,16 @@ export function initializeCapacitorTabPreviews(store, pageSwipe, tabsReady = Pro
  * @param {import('vue').Ref<boolean>} gestures.organizerPrewarming
  * @param {Promise<void>} tabsReady
  * @param {{ isTabLoading: (tabId: string) => boolean }} navigation
+ * @param {() => object[]} [getHiddenTabs] tabs that turning tabs off hid, which keep their previews
  * @returns {() => void} stops the previews
  */
-export function initializeAppTabPreviews(store, { pageSwipe, organizerSwipeActive, organizerPrewarming }, tabsReady, navigation) {
+export function initializeAppTabPreviews(store, { pageSwipe, organizerSwipeActive, organizerPrewarming }, tabsReady, navigation, getHiddenTabs) {
   return initializeCapacitorTabPreviews(
     store,
     computed(() => pageSwipe.value || organizerSwipeActive.value || organizerPrewarming.value),
     tabsReady,
-    tabId => navigation.isTabLoading(tabId)
+    tabId => navigation.isTabLoading(tabId),
+    getHiddenTabs
   )
 }
 

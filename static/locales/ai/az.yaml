@@ -3067,7 +3067,7 @@ Tooltips:
       Dəyişikliklər növbəti videoya tətbiq olunur. Üstün tutulan kodek mövcud deyilsə, başqası istifadə olunur.
     Always Use Backup Media Server: "Videoları təyin edilmiş server əvəzinə YouTube-un göstərdiyi ehtiyat serverdən yayımlayır, məsələn, internet provayderinizin keşi tez-tez yavaş olduqda. Əks halda OpenTubeX yalnız təyin edilmiş server cavab vermədikdə keçid edir."
     Automatically switch stream extraction methods: "Daxili oxutma uğursuz olarsa yt-dlp-ni, yt-dlp uğursuz olarsa daxili oxutmanı sınayın."
-    Enable Tabs: "Cari səhifə açıq qalır. Digər vərəqlər tətbiq yenidən başladılana qədər saxlanılır; onları bərpa etmək üçün vərəqləri yenidən aktivləşdirin."
+    Enable Tabs: "Cari səhifə açıq qalır. Digər vərəqlər tətbiq yenidən başladıldıqdan sonra da saxlanılır; onları bərpa etmək üçün vərəqləri yenidən aktivləşdirin."
     Data Saver Thumbnails: "Verilən istifadəsini azaltmaq üçün daha aşağı keyfiyyətli miniatürlərdən istifadə edin."
     Use AI Translation Completions: İnsan tərcümələrindəki boşluqları süni intellektin yaratdığı mətnlə doldur. İnsan tərcümələrinə həmişə üstünlük verilir.
     Stream Extraction Method: |

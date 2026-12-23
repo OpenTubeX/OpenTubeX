@@ -2917,7 +2917,7 @@ Tooltips:
       Changes apply to the next video. If the preferred codec is unavailable, another one is used.
     Always Use Backup Media Server: "Streams videos from the backup server YouTube names instead of the assigned one, for example when your internet provider's cache is often slow. Otherwise OpenTubeX switches only when the assigned server doesn't respond."
     Automatically switch stream extraction methods: "Try yt-dlp if built-in playback fails, or built-in playback if yt-dlp fails."
-    Enable Tabs: "Keeps the current page open. Other tabs are kept until the app restarts; enable tabs again to restore them."
+    Enable Tabs: "Keeps the current page open. Other tabs are kept, even after the app restarts; enable tabs again to restore them."
     Data Saver Thumbnails: "Use lower-resolution thumbnails to reduce data usage."
     Use AI Translation Completions: Fill gaps in human translations with AI-generated text. Human translations always take priority.
     Stream Extraction Method: |

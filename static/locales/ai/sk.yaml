@@ -3035,7 +3035,7 @@ Tooltips:
       Zmeny sa prejavia pri ďalšom videu. Ak preferovaný kodek nie je dostupný, použije sa iný.
     Always Use Backup Media Server: "Streamuje videá zo záložného servera, ktorý uvádza YouTube, namiesto prideleného, napríklad keď je vyrovnávacia pamäť vášho poskytovateľa internetu často pomalá. Inak OpenTubeX prepne len vtedy, keď pridelený server neodpovedá."
     Automatically switch stream extraction methods: "Vyskúšať yt-dlp, ak zlyhá vstavané prehrávanie, alebo vstavané prehrávanie, ak zlyhá yt-dlp."
-    Enable Tabs: "Aktuálna stránka zostane otvorená. Ostatné karty sa uchovajú do reštartovania aplikácie; opäť povoľte karty, aby ste ich obnovili."
+    Enable Tabs: "Aktuálna stránka zostane otvorená. Ostatné karty sa uchovajú aj po reštartovaní aplikácie; opäť povoľte karty, aby ste ich obnovili."
     Data Saver Thumbnails: "Používať náhľady s nižším rozlíšením na zníženie spotreby dát."
     Use AI Translation Completions: Doplní medzery v ľudských prekladoch textom vytvoreným umelou inteligenciou. Ľudské preklady majú vždy prednosť.
     Stream Extraction Method: |

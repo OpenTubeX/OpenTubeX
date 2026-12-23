@@ -46,6 +46,7 @@ import { getLocalNotificationTarget, getNotificationOpenFeedItem, getNotificatio
  * @param {import('vue').Ref<boolean>} options.dataReady
  * @param {import('vue').Ref<boolean>} options.isAnyPromptOpen
  * @param {{ isTabLoading: (tabId: string) => boolean }} options.navigation
+ * @param {() => object[]} options.getHiddenTabs tabs that turning tabs off hid
  * @param {import('vue').Ref<object | null>} options.pageSwipe
  * @param {import('vue').Ref<boolean>} options.organizerSwipeActive
  * @param {import('vue').Ref<boolean>} options.organizerPrewarming
@@ -63,6 +64,7 @@ export function useCapacitorIntegrations({
   dataReady,
   isAnyPromptOpen,
   navigation,
+  getHiddenTabs,
   pageSwipe,
   organizerSwipeActive,
   organizerPrewarming,
@@ -394,8 +396,8 @@ export function useCapacitorIntegrations({
       import('../tabs/capacitorTabAvatars')
     ]).then(([{ initializeAppTabPreviews }, { initializeCapacitorTabAvatars }]) => {
       if (disposed) return
-      removeCapacitorTabPreviews = initializeAppTabPreviews(store, { pageSwipe, organizerSwipeActive, organizerPrewarming }, tabsReady, navigation)
-      removeCapacitorTabAvatars = initializeCapacitorTabAvatars(store, tabsReady)
+      removeCapacitorTabPreviews = initializeAppTabPreviews(store, { pageSwipe, organizerSwipeActive, organizerPrewarming }, tabsReady, navigation, getHiddenTabs)
+      removeCapacitorTabAvatars = initializeCapacitorTabAvatars(store, tabsReady, getHiddenTabs)
     }).catch(error => console.error('Failed to initialize mobile tab previews', error))
     initializeHapticFeedback(store)
     capacitorPullToRefreshSetup = initializeCapacitorPullToRefresh()

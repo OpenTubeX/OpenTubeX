@@ -81,9 +81,10 @@ async function shrinkAvatar(dataUrl) {
  * desktop tab image cache, and drop the ones no open tab uses.
  * @param {import('vuex').Store} store
  * @param {Promise<unknown>} tabsReady
+ * @param {() => object[]} [getHiddenTabs] tabs that turning tabs off hid, which keep their avatars
  * @param {(source: string, getters: object) => Promise<string | null>} [fetchAvatar]
  */
-export function initializeCapacitorTabAvatars(store, tabsReady, fetchAvatar = fetchAvatarDataUrl) {
+export function initializeCapacitorTabAvatars(store, tabsReady, getHiddenTabs = () => [], fetchAvatar = fetchAvatarDataUrl) {
   if (!process.env.IS_CAPACITOR) return () => {}
   let disposed = false
   let restored = false
@@ -123,12 +124,14 @@ export function initializeCapacitorTabAvatars(store, tabsReady, fetchAvatar = fe
 
   function sync() {
     if (!restored) return
-    const keys = new Set(store.getters.getTabs.map(tab => getAvatarKey(tab.route?.path)).filter(Boolean))
+    const getKeys = tabs => new Set(tabs.map(tab => getAvatarKey(tab.route?.path)).filter(Boolean))
+    const keys = getKeys(store.getters.getTabs)
+    const hiddenKeys = getKeys(getHiddenTabs())
     for (const key of attempted.keys()) {
       if (!keys.has(key)) attempted.delete(key)
     }
     for (const key of avatars.keys()) {
-      if (keys.has(key)) continue
+      if (keys.has(key) || hiddenKeys.has(key)) continue
       avatars.delete(key)
       removeStoredTabImage(AVATAR_PREFIX + key)
     }

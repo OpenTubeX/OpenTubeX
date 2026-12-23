@@ -2909,7 +2909,7 @@ Tooltips:
       Muudatused rakenduvad järgmisele videole. Kui eelistatud koodek pole saadaval, kasutatakse teist.
     Always Use Backup Media Server: "Voogedastab videoid YouTube'i nimetatud varuserverist määratud serveri asemel, näiteks kui sinu internetiteenuse pakkuja vahemälu on sageli aeglane. Muidu vahetab OpenTubeX serverit ainult siis, kui määratud server ei vasta."
     Automatically switch stream extraction methods: "Proovi yt-dlp-d, kui sisseehitatud taasesitus ebaõnnestub, või sisseehitatud taasesitust, kui yt-dlp ebaõnnestub."
-    Enable Tabs: "Praegune leht jääb avatuks. Muud kaardid säilitatakse rakenduse taaskäivitamiseni; nende taastamiseks luba kaardid uuesti."
+    Enable Tabs: "Praegune leht jääb avatuks. Muud kaardid säilitatakse ka pärast rakenduse taaskäivitamist; nende taastamiseks luba kaardid uuesti."
     Data Saver Thumbnails: "Kasuta väiksema eraldusvõimega pisipilte, et vähendada andmekasutust."
     Use AI Translation Completions: Täida inimeste tehtud tõlgete lüngad tehisaru loodud tekstiga. Inimeste tehtud tõlkeid eelistatakse alati.
     Stream Extraction Method: |

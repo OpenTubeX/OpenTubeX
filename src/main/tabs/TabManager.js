@@ -3327,7 +3327,16 @@ export class TabManager {
         restoreTabPlacementOpeners(this.tabs, sessionData.tabs)
 
         if (loadLandingPage && !activeTabData) {
-          this.createTab({ route: landingRoute, makeActive: true, openPosition: 'end' })
+          if (tabsEnabled) {
+            this.createTab({ route: landingRoute, makeActive: true, openPosition: 'end' })
+          } else {
+            // Hidden tabs would pile up if every start added one, so it opens in the shown tab
+            const shownTab = this.tabs.get(sessionData.activeTabId) ?? this.tabs.values().next().value
+            this.updateTabRoute(shownTab.id, { path: landingRoute })
+            this.updateTabNavigationHistory(shownTab.id, null, null, false)
+            shownTab.title = formatDefaultTabTitle(shownTab.url)
+            this.activateTab(shownTab.id)
+          }
         }
 
         if (!this.activeTabId) {

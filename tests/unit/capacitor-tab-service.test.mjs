@@ -650,11 +650,13 @@ test('mobile session writes coalesce across tasks and skip transient tab state',
 })
 
 for (const behavior of ['loadLastActiveTab', 'loadLandingPage']) {
-  test(`disabled mobile tabs restore a single page with ${behavior}`, async t => {
-    const persisted = createThreeTabSession()
-    persisted.closedTabs = [createCapacitorTab(WATCH_ROUTE, 'Closed video', 'closed')]
+  test(`disabled mobile tabs show a single page with ${behavior} and keep the others across restarts`, async t => {
+    let saved = createThreeTabSession()
+    saved.closedTabs = [createCapacitorTab(WATCH_ROUTE, 'Closed video', 'closed')]
+    const ids = saved.tabs.map(tab => tab.id)
+    const activeId = saved.activeTabId
+    let shownPath = saved.tabs.find(tab => tab.id === activeId).route.fullPath
     const storage = globalThis.localStorage
-    let saved = persisted
     globalThis.localStorage = {
       getItem: () => JSON.stringify(saved),
       setItem: (_key, value) => { saved = JSON.parse(value) }
@@ -669,15 +671,28 @@ for (const behavior of ['loadLastActiveTab', 'loadLandingPage']) {
     const navigation = createNavigation(store, true)
     navigation.projectRoute = async route => { router.currentRoute.value = route }
     navigation.restoreScroll = () => {}
-    const service = new CapacitorTabService(router, store, navigation)
+    let service
+    for (let start = 0; start < 2; start++) {
+      service = new CapacitorTabService(router, store, navigation)
+      await service.initialize({ path: '/', fullPath: '/' })
+      assert.deepEqual(store.getters.getTabs.map(tab => tab.id), [activeId])
+      assert.equal(store.getters.getActiveTab.route.fullPath, behavior === 'loadLandingPage' ? '/subscriptions' : shownPath)
+      assert.equal(store.getters.getClosedTabs.length, 0)
+      // The saved session keeps the hidden tabs, and a landing page adds none
+      assert.deepEqual(saved.tabs.map(tab => tab.id), ids)
+      assert.equal(saved.activeTabId, activeId)
+      assert.deepEqual(saved.closedTabs.map(tab => tab.id), ['closed'])
+      assert.deepEqual(service.hiddenTabs.map(tab => tab.id), ids.filter(id => id !== activeId))
+      if (start === 1) break
+      // Another page is open when the app closes
+      const current = service.currentSession()
+      shownPath = '/stats'
+      current.tabs[0].route = router.resolve(shownPath)
+      service.commitSession(current)
+      service.schedulePersistence()
+      service.dispose()
+    }
     t.after(() => service.dispose())
-    await service.initialize({ path: '/', fullPath: '/' })
-    assert.equal(store.getters.getTabs.length, 1)
-    assert.equal(saved.tabs.length, 1)
-    assert.equal(store.getters.getActiveTab.route.fullPath,
-      ['loadLandingPage', 'emptySession'].includes(behavior) ? '/subscriptions' : persisted.tabs[1].route.fullPath)
-    assert.equal(store.getters.getClosedTabs.length, 0)
-    assert.equal(saved.closedTabs.length, 0)
     assert.equal(await service.createTab(WATCH_ROUTE), null)
     assert.equal(await service.createTab(WATCH_ROUTE, 'Background video', false), null)
     assert.equal(await service.duplicateTab(store.getters.getActiveTabId), null)
@@ -687,12 +702,17 @@ for (const behavior of ['loadLastActiveTab', 'loadLandingPage']) {
     assert.equal(await service.openSyncedSession(synced), false)
     assert.equal(store.getters.getTabs.length, 1)
     store.commit('setEnableMobileTabs', true)
+    assert.deepEqual(store.getters.getTabs.map(tab => tab.id), ids)
+    assert.deepEqual(service.hiddenTabs, [])
+    assert.equal(store.getters.getActiveTabId, activeId)
+    assert.ok(store.getters.getTabs.filter(tab => tab.id !== activeId).every(tab => tab.loadState === 'unloaded'))
+    assert.deepEqual(store.getters.getClosedTabs.map(tab => tab.id), ['closed'])
     assert.ok(await service.createTab(WATCH_ROUTE, '', false))
-    assert.equal(store.getters.getTabs.length, 2)
+    assert.equal(store.getters.getTabs.length, ids.length + 1)
   })
 }
 
-test('re-enabling mobile tabs restores the previous tabs within the same app session', async t => {
+test('re-enabling mobile tabs restores the previous tabs', async t => {
   const storage = globalThis.localStorage
   let saved = createThreeTabSession()
   saved.tabs[1].isPinned = true
@@ -719,8 +739,8 @@ test('re-enabling mobile tabs restores the previous tabs within the same app ses
   for (let cycle = 0; cycle < 2; cycle++) {
     store.commit('setEnableMobileTabs', false)
     assert.deepEqual(store.getters.getTabs.map(tab => tab.id), [activeId])
-    assert.deepEqual(saved.tabs.map(tab => tab.id), [activeId])
-    assert.equal(saved.closedTabs.length, 0)
+    assert.deepEqual(saved.tabs.map(tab => tab.id), ids)
+    assert.deepEqual(saved.closedTabs.map(tab => tab.id), ['closed'])
     const current = service.currentSession()
     const tab = current.tabs[0]
     const route = router.resolve(cycle === 0 ? '/stats' : '/history')
@@ -740,14 +760,20 @@ test('re-enabling mobile tabs restores the previous tabs within the same app ses
     assert.deepEqual(saved.tabs.map(tab => tab.id), ids)
   }
 
+  // Also after a restart, with the page and history the shown tab had then
   store.commit('setEnableMobileTabs', false)
+  const visited = () => store.getters.getActiveTab.history.map(({ route, scroll }) => [route.fullPath, scroll.top])
+  const history = visited()
   service.dispose()
   const restarted = new CapacitorTabService(router, store, navigation)
   t.after(() => restarted.dispose())
   await restarted.initialize(HOME_ROUTE)
-  store.commit('setEnableMobileTabs', true)
   assert.deepEqual(store.getters.getTabs.map(tab => tab.id), [activeId])
-  assert.equal(store.getters.getClosedTabs.length, 0)
+  store.commit('setEnableMobileTabs', true)
+  assert.deepEqual(store.getters.getTabs.map(tab => tab.id), ids)
+  assert.deepEqual(visited(), history)
+  assert.equal(store.getters.getActiveTab.isPinned, true)
+  assert.deepEqual(store.getters.getClosedTabs.map(tab => tab.id), ['closed'])
 })
 
 test('disabling mobile tabs preserves the presented page and history during a pending activation', async t => {
