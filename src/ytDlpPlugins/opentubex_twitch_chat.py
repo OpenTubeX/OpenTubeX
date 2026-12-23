@@ -30,6 +30,8 @@ from yt_dlp.postprocessor.common import PostProcessor
 EXTRACTOR_ARGS_KEY = 'opentubextwitchchat'
 CHAT_SUFFIX = '.chat.json'
 _CHAT_PATH_KEY = '__opentubex_twitch_chat'
+# Where the chat ended up, which the desktop app prints with `--print after_video`
+SAVED_CHAT_KEY = 'opentubex_chat_file'
 
 GQL_URL = 'https://gql.twitch.tv/gql'
 # Twitch's TV app, like TWITCH_TV_CLIENT_ID in src/twitchGql.js. Twitch lets the client of its
@@ -43,8 +45,8 @@ MAX_ATTEMPTS = 5
 # Twitch answers about 100 chat requests in 10 seconds, and further ones with an empty page
 RATE_LIMIT_SECONDS = 10.5
 MAX_RATE_LIMIT_WAITS = 6
-# A chat without messages looks the same as the rate limit
-MAX_EMPTY_CHAT_WAITS = 1
+# A chat without messages looks the same as the rate limit, and is much rarer
+MAX_EMPTY_CHAT_WAITS = 3
 PROGRESS_INTERVAL = 0.5
 # The messages take most of the time, and the images the rest
 MESSAGES_PERCENT = 90
@@ -204,16 +206,30 @@ class OpenTubeXTwitchChatPP(PostProcessor):
             base = os.path.splitext(info['filepath'])[0]
             target = base + CHAT_SUFFIX
             if os.path.abspath(target) != os.path.abspath(path):
-                # Another download of the VOD, such as of its audio or of a part of it, keeps its chat
-                number = 2
-                while os.path.lexists(target):
-                    target = f'{base} ({number}){CHAT_SUFFIX}'
-                    number += 1
-                # Not a rename, which fails between file systems
-                shutil.move(path, target)
+                target = self._reserve(base)
+                try:
+                    # Not a rename, which fails between file systems
+                    shutil.move(path, target)
+                except OSError:
+                    os.remove(target)
+                    raise
+            info[SAVED_CHAT_KEY] = target
             self.to_screen(f'Saved the chat replay to: {target}')
         except OSError as error:
             self.report_warning(f'Unable to save the chat replay: {error}')
+
+    @staticmethod
+    def _reserve(base):
+        """Creates the first free file. Another download of the VOD, such as of its audio or of a
+        part of it, keeps its chat, also when both finish at the same time."""
+        number = 1
+        while True:
+            target = f'{base} ({number}){CHAT_SUFFIX}' if number > 1 else base + CHAT_SUFFIX
+            try:
+                open(target, 'xb').close()
+                return target
+            except FileExistsError:
+                number += 1
 
     def _write_chat(self, info, images, path):
         video_id = re.sub(r'^v', '', str(info['id']))
@@ -333,11 +349,8 @@ class OpenTubeXTwitchChatPP(PostProcessor):
                 page_info = page['comments'].get('pageInfo') or {}
                 if not edges and not page_info.get('hasNextPage'):
                     if waits >= (MAX_RATE_LIMIT_WAITS if received else MAX_EMPTY_CHAT_WAITS):
-                        if received:
-                            raise ChatUnavailableError('Twitch keeps limiting the requests')
-                        # Also a chat without messages is saved, unlike one that failed
-                        file.write(_dump({'cursor': None, 'channel': page['channel'], 'comments': []}) + b'\n')
-                        return
+                        # An empty file would hide that a chat got lost
+                        raise ChatUnavailableError('Twitch keeps limiting the requests' if received else 'Twitch returned no messages')
                     waits += 1
                     self._wait(RATE_LIMIT_SECONDS)
                     continue

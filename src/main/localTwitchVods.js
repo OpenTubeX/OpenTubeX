@@ -14,23 +14,33 @@ import { addLocalTwitchVod } from './ytDlpDownloads'
 
 /** The names chat files have next to their video. TwitchDownloader names both the same. */
 const CHAT_SUFFIXES = ['.chat.json', '.chat.json.gz', '.json', '.json.gz']
-const MAX_PICKED_FILES = 20
 
-/** @type {Map<string, { path: string, kind: 'media' | 'chat' }>} */
+/**
+ * The files the prompt can still add, by the window and what they are to it:
+ * the video, the chat next to it, or the chat the user picked. A window's next
+ * pick replaces its last one of the same role.
+ * @type {Map<string, { token: string, path: string }>}
+ */
 const pickedFiles = new Map()
 
 /**
+ * @param {import('electron').IpcMainInvokeEvent} event
+ * @param {'media' | 'chat' | 'companion'} role
  * @param {string} path
- * @param {'media' | 'chat'} kind
  */
-function rememberPickedFile(path, kind) {
+function rememberPickedFile(event, role, path) {
   const token = randomUUID()
-  pickedFiles.set(token, { path, kind })
-  for (const oldest of pickedFiles.keys()) {
-    if (pickedFiles.size <= MAX_PICKED_FILES) break
-    pickedFiles.delete(oldest)
-  }
+  pickedFiles.set(`${event.sender.id}:${role}`, { token, path })
   return { token, name: basename(path), url: `downloadmedia://picked/${token}` }
+}
+
+/**
+ * @param {import('electron').IpcMainInvokeEvent} event
+ * @param {('media' | 'chat' | 'companion')[]} roles
+ * @param {unknown} token
+ */
+function findPickedFile(event, roles, token) {
+  return roles.map(role => pickedFiles.get(`${event.sender.id}:${role}`)).find(file => file?.token === token)
 }
 
 /**
@@ -40,7 +50,7 @@ function rememberPickedFile(path, kind) {
  * @returns {string | null}
  */
 export function getPickedFilePath(token) {
-  return pickedFiles.get(token ?? '')?.path ?? null
+  return [...pickedFiles.values()].find(file => file.token === token)?.path ?? null
 }
 
 /**
@@ -66,11 +76,11 @@ export async function handleChooseLocalTwitchVodFile(event, kind) {
   if (result.canceled || result.filePaths.length === 0) return null
 
   const path = result.filePaths[0]
-  const file = rememberPickedFile(path, kind)
+  const file = rememberPickedFile(event, kind, path)
   if (kind === 'chat') return file
   const base = path.replace(/\.[^./\\]+$/, '')
   const chatPath = CHAT_SUFFIXES.map(suffix => base + suffix).find(existsSync)
-  return chatPath === undefined ? file : { ...file, chat: rememberPickedFile(chatPath, 'chat') }
+  return chatPath === undefined ? file : { ...file, chat: rememberPickedFile(event, 'companion', chatPath) }
 }
 
 /**
@@ -78,10 +88,13 @@ export async function handleChooseLocalTwitchVodFile(event, kind) {
  * @param {any} vod the tokens of its files, and what its chat and the player know about it
  */
 export async function handleAddLocalTwitchVod(event, vod) {
-  const media = pickedFiles.get(vod?.media)
-  const chat = pickedFiles.get(vod?.chat)
-  if (media?.kind !== 'media' || chat?.kind !== 'chat' || !existsSync(media.path) || !existsSync(chat.path)) {
+  const media = findPickedFile(event, ['media'], vod?.media)
+  const chat = findPickedFile(event, ['chat', 'companion'], vod?.chat)
+  if (media === undefined || chat === undefined || !existsSync(media.path) || !existsSync(chat.path)) {
     return { error: 'ENOENT' }
   }
-  return await addLocalTwitchVod({ path: media.path, chatFile: chat.path }, vod)
+  const result = await addLocalTwitchVod({ path: media.path, chatFile: chat.path }, vod)
+  // The download names its files from here on
+  if ('id' in result) for (const role of ['media', 'chat', 'companion']) pickedFiles.delete(`${event.sender.id}:${role}`)
+  return result
 }

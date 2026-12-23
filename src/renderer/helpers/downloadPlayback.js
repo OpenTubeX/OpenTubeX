@@ -4,7 +4,7 @@ import { isYouTubeMediaUrl } from './externalMediaUrlChecks.js'
 import { getExternalMediaHistoryId } from './externalMediaHistory.js'
 import { withTabTitle } from './tabTitles.js'
 
-const IOS_PLAYABLE_EXTENSIONS = new Set(['mp4', 'm4a', 'mp3', 'mov', 'aac'])
+const IOS_PLAYABLE_EXTENSIONS = new Set(['mp4', 'm4v', 'm4a', 'mp3', 'mov', 'aac'])
 
 /**
  * Whether the download is of media from another site than YouTube, such as a

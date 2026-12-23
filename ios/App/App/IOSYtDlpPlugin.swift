@@ -997,15 +997,22 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
                     guard accessed || FileManager.default.isWritableFile(atPath: target.path) else {
                         throw NSError(domain: "IOSYtDlp", code: 7, userInfo: [NSLocalizedDescriptionKey: "The download folder is unavailable"])
                     }
-                    let exported = try IOSYtDlpExporter.copy(names, from: staging, to: target, videoId: videoId)
+                    let chatName = value["chatFile"] as? String
+                    var exported = try IOSYtDlpExporter.copy(names.filter { $0 != chatName }, from: staging, to: target, videoId: videoId)
+                    let destination = exported.destinations.last
+                    // The video downloads also without its chat, so it comes last and may fail
+                    if let chatName = chatName,
+                       let chat = try? IOSYtDlpExporter.copy([chatName], from: staging, to: target, videoId: videoId) {
+                        exported.destinations += chat.destinations
+                        exported.files += chat.files.map { $0.merging(["chat": true]) { $1 } }
+                        exported.sizeBytes += chat.sizeBytes
+                        exported.createdDirectories += chat.createdDirectories
+                    }
                     DispatchQueue.main.sync {
                         guard self.records[id]?["status"] as? String == "processing" else { return }
-                        self.records[id]?["destination"] = exported.destinations.last
+                        self.records[id]?["destination"] = destination
                         self.records[id]?["destinations"] = exported.destinations
-                        var files = exported.files
-                        // The export keeps the order of the names
-                        if let chat = value["chatFile"] as? String, let index = names.firstIndex(of: chat) { files[index]["chat"] = true }
-                        self.records[id]?["files"] = files
+                        self.records[id]?["files"] = exported.files
                         self.records[id]?["sizeBytes"] = exported.sizeBytes
                         self.records[id]?["percent"] = 100
                         self.records[id]?["status"] = "completed"
@@ -1262,7 +1269,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
                   guard let path = entry["path"] as? String else { return false }
                   return (requestedPath.isEmpty || requestedPath == path) &&
                       entry["available"] as? Bool != false &&
-                      ["mp4", "m4a", "mp3", "mov", "aac"].contains(URL(fileURLWithPath: path).pathExtension.lowercased())
+                      ["mp4", "m4v", "m4a", "mp3", "mov", "aac"].contains(URL(fileURLWithPath: path).pathExtension.lowercased())
               }),
               let controller = bridge?.viewController, controller.presentedViewController == nil,
               let opened = reachFiles(record) else {

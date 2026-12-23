@@ -121,4 +121,6 @@ test('tells a part of a VOD from a whole VOD with a cut chat', () => {
   assert.deepEqual(getLocalVodSection(clip, 30), { startTime: '0:10:05.500', endTime: '0:10:35.500' })
   // Only the chat was cut
   assert.deepEqual(getLocalVodSection({ start: 600, end: 1200, length: 3600 }, 3600), { startTime: '', endTime: '' })
+  assert.deepEqual(getLocalVodSection({ start: 10, end: 3600, length: 3600 }, 3600), { startTime: '', endTime: '' })
+  assert.deepEqual(getLocalVodSection({ start: 10, end: 3600, length: 3600 }, 3591), { startTime: '0:00:10', endTime: '1:00:00' })
 })

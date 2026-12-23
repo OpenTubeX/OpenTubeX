@@ -164,8 +164,6 @@ const LIVE_PREFIX = '__OPENTUBEX_LIVE__:'
 const FFMPEG_PROGRESS_REGEX = /^(out_time_us|total_size|speed|progress)=\s*(\S+)$/
 // Every key of FFmpeg's `-progress` output, which only the progress handling reads
 const FFMPEG_PROGRESS_LINE_REGEX = /^[a-z0-9_]+=/
-// The name src/ytDlpPlugins/opentubex_twitch_chat.py saves a chat under, instead of the media file's extension
-const CHAT_FILE_SUFFIX = '.chat.json'
 // yt-dlp starts each video's extraction, also the next one of a playlist, with this line
 const EXTRACTION_START_REGEX = /^\[[^\]]+\] Extracting URL: /
 const POSTPROCESSOR_NAME_REGEX = /^[A-Za-z0-9]{1,40}$/
@@ -859,6 +857,7 @@ async function startYtDlpDownload(
   const FINAL_PATH_PREFIX = `__OPENTUBEX_FILE_${lineToken}__:`
   const FINAL_METADATA_PREFIX = `__OPENTUBEX_METADATA_${lineToken}__:`
   const FINAL_SUBTITLES_PREFIX = `__OPENTUBEX_SUBTITLES_${lineToken}__:`
+  const FINAL_CHAT_PREFIX = `__OPENTUBEX_CHAT_${lineToken}__:`
   const LIVE_LINE_PREFIX = `__OPENTUBEX_LIVE_${lineToken}__:`
   // yt-dlp would otherwise load a yt-dlp.conf from the download folder, which
   // anything that saves there can write, and run its `--exec` commands.
@@ -875,6 +874,9 @@ async function startYtDlpDownload(
     // The paths of the subtitle files yt-dlp wrote, in the temporary folder. Only the
     // paths, as the subtitles themselves can also be in `requested_subtitles`.
     ...subtitlesOnly ? [] : ['--print', `after_move:${FINAL_SUBTITLES_PREFIX}%(filepath)j\t%(requested_subtitles.:.filepath)j`],
+    // Where opentubex_twitch_chat.py saved the chat, after the `after_move` prints. Another
+    // download of the VOD can save one under the same name at the same time.
+    ...savesTwitchChat(payload) ? ['--print', `after_video:${FINAL_CHAT_PREFIX}%(requested_downloads.:.opentubex_chat_file)j`] : [],
     // yt-dlp records live streams with FFmpeg, which reports no progress to yt-dlp.
     // Outside quiet mode, FFmpeg would also print its statistics, which end in carriage
     // returns instead of line breaks, and stream details among yt-dlp's errors.
@@ -1220,36 +1222,6 @@ async function startYtDlpDownload(
   const downloadFolders = [downloadFolder, temporaryDownloadFolder]
 
   /**
-   * Whether this download wrote the file, instead of an older one of the same name.
-   * @param {string} path
-   */
-  function isWrittenByDownload(path) {
-    try {
-      // File systems such as FAT round times down by up to two seconds. A file
-      // written right at the start is left behind then, but no older file is taken.
-      return statSync(path).ctimeMs >= downloadStartedAt
-    } catch {
-      return false
-    }
-  }
-
-  /**
-   * The chat that this download saved next to its media. Its name is numbered
-   * when another download of the VOD, such as of its audio, saved one before.
-   * @returns {string | undefined}
-   */
-  function findSavedChat() {
-    for (const file of status.files) {
-      const base = file.path.replace(/\.[^./\\]+$/, '')
-      for (let number = 1, path = base + CHAT_FILE_SUFFIX; existsSync(path); path = `${base} (${++number})${CHAT_FILE_SUFFIX}`) {
-        // Also one that runs at the same time
-        if (isWrittenByDownload(path) && ![...downloadRecords.values()].some(record => record.chatFile === path)) return path
-      }
-    }
-    return undefined
-  }
-
-  /**
    * Keeps what yt-dlp prints for the log, without the progress reports that the row shows.
    * @param {number} partIndex
    * @param {string} line
@@ -1580,9 +1552,21 @@ async function startYtDlpDownload(
         if (name === '' || name === '.' || name === '..') continue
         const path = join(dirname(destination), name)
         if (status.subtitleFiles.includes(path) || status.destinations.includes(path)) continue
-        // Embedded subtitles leave no file
-        if (isWrittenByDownload(path)) status.subtitleFiles.push(path)
+        try {
+          // File systems such as FAT round times down by up to two seconds. A file
+          // written right at the start is left behind then, but no older file is taken.
+          if (statSync(path).ctimeMs >= downloadStartedAt) status.subtitleFiles.push(path)
+        } catch {
+          // Embedded subtitles leave no file
+        }
       }
+      return
+    }
+
+    if (line.startsWith(FINAL_CHAT_PREFIX)) {
+      const chatFiles = parseYtDlpPrintedField(line.slice(FINAL_CHAT_PREFIX.length))
+      const chatFile = Array.isArray(chatFiles) ? chatFiles[0] : undefined
+      if (typeof chatFile === 'string' && isPathInsideFolders(chatFile, downloadFolders)) status.chatFile = chatFile
       return
     }
 
@@ -1628,7 +1612,7 @@ async function startYtDlpDownload(
     // `--print` writes the file and metadata sentinels to stdout. Extractor and
     // server text can reach stderr, so sentinels found there are ignored.
     if (!line.startsWith(FINAL_PATH_PREFIX) && !line.startsWith(FINAL_METADATA_PREFIX) &&
-      !line.startsWith(FINAL_SUBTITLES_PREFIX)) {
+      !line.startsWith(FINAL_SUBTITLES_PREFIX) && !line.startsWith(FINAL_CHAT_PREFIX)) {
       handleStdoutLine(part, line)
     }
     // Progress sentinels would hide the actual error, and yt-dlp prints none
@@ -1672,8 +1656,6 @@ async function startYtDlpDownload(
         ))
         status.destination = convertedSubtitleDestinations.get(status.destination) ?? status.destination
       }
-      const chatFile = savesTwitchChat(payload) ? findSavedChat() : undefined
-      if (chatFile !== undefined) status.chatFile = chatFile
       // yt-dlp skips playlist entries it cannot download, such as members-only
       // videos, but still exits with an error after downloading the others.
       const skippedPlaylistVideos = !succeeded && payload.isPlaylist === true &&

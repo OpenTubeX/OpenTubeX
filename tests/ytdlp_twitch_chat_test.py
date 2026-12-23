@@ -132,12 +132,14 @@ class TwitchChatTest(unittest.TestCase):
         self.assertEqual(self.warnings, ['Unable to save the chat replay: offline'])
         self.assertTrue((self.folder / 'v123.mp4').exists())
 
-        # Twitch never stops limiting
+        # A chat without messages looks the same as one that Twitch keeps back
         self.warnings.clear()
         self.limited = 1000
-        self.nodes = self.nodes[:1]
-        self.assertEqual(self.download()['comments'], [])
-        self.assertEqual(self.warnings, [])
+        self.assertIsNone(self.download())
+        self.assertEqual(self.warnings, ['Unable to save the chat replay: Twitch returned no messages'])
+        # The next download tries again
+        self.limited = 0
+        self.assertEqual(len(self.download()['comments']), 7)
 
     def test_continues_the_pages_of_a_stopped_download(self):
         stop = {'now': False}

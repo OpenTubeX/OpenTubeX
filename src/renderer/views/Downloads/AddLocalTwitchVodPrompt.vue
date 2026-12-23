@@ -85,6 +85,8 @@ const chat = shallowReactive({ file: null, info: null, error: false })
 const pending = ref(0)
 const busy = computed(() => pending.value > 0)
 const ready = computed(() => media.info !== null && chat.info !== null)
+/** Whether the chat came with the video, instead of from the user, so that it goes with it too */
+let chatIsCompanion = false
 let closed = false
 onBeforeUnmount(() => { closed = true })
 
@@ -121,10 +123,16 @@ async function chooseFile(kind) {
   try {
     const file = await ytDlp.chooseLocalTwitchVodFile(kind)
     if (!file || closed) return
+    if (kind === 'chat') {
+      chatIsCompanion = false
+      await readFile(chat, file, readLocalChat)
+      return
+    }
+    if (chatIsCompanion) Object.assign(chat, { file: null, info: null, error: false })
+    chatIsCompanion = Boolean(file.chat) && chat.file === null
     await Promise.all([
-      kind === 'media' ? readFile(media, file, readLocalMedia) : readFile(chat, file, readLocalChat),
-      // The chat next to the video, unless the user picked one
-      file.chat && chat.file === null ? readFile(chat, file.chat, readLocalChat) : null
+      readFile(media, file, readLocalMedia),
+      chatIsCompanion ? readFile(chat, file.chat, readLocalChat) : null
     ])
   } catch (error) {
     console.error('Could not open the picked file', error)

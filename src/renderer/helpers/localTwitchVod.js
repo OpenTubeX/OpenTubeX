@@ -1,5 +1,6 @@
 import { DOWNLOADED_MEDIA_MIME_TYPES } from '../../constants.js'
 import { withTimeoutFallback } from '../../sharedUtils.js'
+import { isPlayableDownloadFile } from './downloadPlayback.js'
 import { openTwitchChatFile } from './twitchChatFile.js'
 
 /**
@@ -34,7 +35,10 @@ const CUT_TOLERANCE_SECONDS = 30
  */
 export async function readLocalMedia({ name, url }) {
   // Downloads play by the extension of their file
-  if (!Object.hasOwn(DOWNLOADED_MEDIA_MIME_TYPES, name.split('.').at(-1).toLowerCase())) throw new Error('The file is not a video')
+  const extension = name.split('.').at(-1).toLowerCase()
+  if (!Object.hasOwn(DOWNLOADED_MEDIA_MIME_TYPES, extension) || !isPlayableDownloadFile({ extension })) {
+    throw new Error('The file is not a video')
+  }
   const video = document.createElement('video')
   video.preload = 'metadata'
   video.muted = true
@@ -80,13 +84,16 @@ function toDownloadTime(seconds) {
 
 /**
  * The part of the VOD that a file has, such as a clip, whose chat file starts
- * at the same second. A chat that was cut on its own belongs to a longer file.
+ * at the same second. A chat that was cut on its own belongs to a longer file,
+ * which the whole VOD's length tells apart when only a few seconds were cut.
  * @param {import('./twitchChatFileFormat.js').ChatVideo} video
  * @param {number | null} duration the media file's
  */
 export function getLocalVodSection(video, duration) {
   const span = video.end === null ? null : video.end - video.start
-  if (video.start > 0 && (duration === null || span === null || duration <= span + CUT_TOLERANCE_SECONDS)) {
+  const whole = duration !== null && span !== null && video.length !== null &&
+    Math.abs(duration - video.length) < Math.abs(duration - span)
+  if (video.start > 0 && !whole && (duration === null || span === null || duration <= span + CUT_TOLERANCE_SECONDS)) {
     return { startTime: toDownloadTime(video.start), endTime: video.end === null ? '' : toDownloadTime(video.end) }
   }
   const cut = video.length !== null && duration !== null && duration < video.length - CUT_TOLERANCE_SECONDS

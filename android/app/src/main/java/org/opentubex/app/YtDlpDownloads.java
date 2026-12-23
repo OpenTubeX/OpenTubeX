@@ -463,8 +463,13 @@ final class YtDlpDownloads {
                 JSONObject item = parseCompletedFile(line, fileLine);
                 if (item != null) metadata.put(item.getString("path"), item);
             }
-            for (File completed : YtDlpFiles.completedFiles(root)) {
+            List<File> completedFiles = YtDlpFiles.completedFiles(root);
+            // The chat of a Twitch VOD last, so that it can't take the space the video needs
+            boolean savesChat = savesTwitchChat(record.getJSONArray("args"));
+            completedFiles.sort(Comparator.comparing(file -> file.getName().endsWith(CHAT_FILE_SUFFIX)));
+            for (File completed : completedFiles) {
                 if (!isExecuting(id)) return;
+                boolean isChat = savesChat && completed.getName().endsWith(CHAT_FILE_SUFFIX);
                 String source = completed.getAbsolutePath();
                 // A playlist can fail after other entries finish. Export those entries,
                 // but leave unfinished format fragments and sidecars for the retry.
@@ -499,16 +504,24 @@ final class YtDlpDownloads {
                     }
                 }
                 JSONObject destinationRecord = exported;
-                Uri destination = YtDlpFiles.export(context, root, completed, record.getString("folder"), exported.optString("uri"), uri -> {
-                    synchronized (this) {
-                        try { destinationRecord.put("uri", uri.toString()); save(); }
-                        catch (Exception error) { throw new IllegalStateException(error); }
-                    }
-                });
+                Uri destination;
+                try {
+                    destination = YtDlpFiles.export(context, root, completed, record.getString("folder"), exported.optString("uri"), uri -> {
+                        synchronized (this) {
+                            try { destinationRecord.put("uri", uri.toString()); save(); }
+                            catch (Exception error) { throw new IllegalStateException(error); }
+                        }
+                    });
+                } catch (IOException error) {
+                    // The video downloads also without its chat
+                    if (!isChat || error instanceof InterruptedIOException) throw error;
+                    appendLog(id, "", "WARNING: The chat replay could not be saved to the download folder: " + error.getCause());
+                    continue;
+                }
                 synchronized (this) {
                     exported.put("completed", true).put("sizeBytes", completed.length());
                     record.getJSONArray("destinations").put(destination.toString());
-                    if (completed.getName().endsWith(CHAT_FILE_SUFFIX) && savesTwitchChat(record.getJSONArray("args"))) {
+                    if (isChat) {
                         // Removing the download also deletes it, like its other files
                         record.put("chatFile", destination.toString());
                     } else {
@@ -571,7 +584,7 @@ final class YtDlpDownloads {
     /**
      * Lists a Twitch VOD that the user has on the device already, with its chat, as a
      * completed download, like addLocalTwitchVod in src/main/ytDlpDownloads.js. Its files stay
-     * where they are, and the caller holds the permission to read them.
+     * where they are, and the caller took the permissions to read them, which end with the entry.
      */
     synchronized long addLocalTwitchVod(Uri media, String extension, long sizeBytes, Uri chat, JSONObject vod) throws Exception {
         String videoId = vod.optString("videoId");
@@ -602,6 +615,7 @@ final class YtDlpDownloads {
             .put("files", new JSONArray().put(file)).put("chatFile", chat.toString()).put("errorMessage", JSONObject.NULL);
         for (String key : asList("videoId", "playlistId", "playlistKey", "thumbnail", "template")) record.put(key, "");
         records.put(id, record);
+        if (previous != null) releaseImportedFiles(importedFiles(previous));
         save();
         publish(record);
         return id;
@@ -613,8 +627,9 @@ final class YtDlpDownloads {
     }
 
     /** Gives up the permissions for the added files that no remaining record uses. */
-    private void releaseImportedFiles(List<String> paths) {
-        for (JSONObject record : records.values()) paths.removeAll(importedFiles(record));
+    synchronized void releaseImportedFiles(List<String> files) {
+        Set<String> paths = new HashSet<>(files);
+        for (JSONObject record : records.values()) importedFiles(record).forEach(paths::remove);
         for (String path : paths) {
             try { context.getContentResolver().releasePersistableUriPermission(Uri.parse(path), android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION); }
             catch (SecurityException ignored) { /* It was revoked already. */ }

@@ -24,6 +24,7 @@ function createHandler(status, { isExternalMedia = false, payload = {}, files = 
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA_token__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE_token__:',
     FINAL_SUBTITLES_PREFIX: '__OPENTUBEX_SUBTITLES_token__:',
+    FINAL_CHAT_PREFIX: '__OPENTUBEX_CHAT_token__:',
     LIVE_LINE_PREFIX: '__OPENTUBEX_LIVE_token__:',
     PROCESSING_PREFIX: '__OPENTUBEX_PROCESSING__:',
     isVideoId,
@@ -41,7 +42,11 @@ function createHandler(status, { isExternalMedia = false, payload = {}, files = 
     dirname,
     join,
     // Files by path, with the time they last changed
-    isWrittenByDownload: path => files.get(path) >= 1_000_000,
+    statSync: (path) => {
+      if (!files.has(path)) throw new Error('ENOENT')
+      return { ctimeMs: files.get(path) }
+    },
+    downloadStartedAt: 1_000_000,
   })
 }
 
