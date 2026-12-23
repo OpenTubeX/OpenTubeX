@@ -3092,6 +3092,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'Com "Apenas com o botão de tela cheia", deslizar para cima abre a tela cheia no modo retrato. Toque no botão de tela cheia ali para girar para paisagem.'
   Download Settings:
     Download Folder: Os vídeos são salvos nesta pasta. Deixe em branco para usar a pasta Downloads do sistema.
+    Download Folder iOS: Os vídeos são salvos nesta pasta. Deixe em branco para usar a pasta do app em Arquivos, que é apagada junto com o app.
     Global Additional yt-dlp Arguments: Argumentos adicionais da linha de comandos passados ao yt-dlp em cada download, por exemplo --cookies-from-browser firefox.
     Concurrent Downloads: O número máximo de tarefas do yt-dlp que podem ser executadas em simultâneo.
     Bandwidth Limit: Limita a velocidade de download combinada da fila ao dividir este limite pelas tarefas simultâneas. Insira 0 para não aplicar qualquer limite.
@@ -3376,6 +3377,7 @@ Downloads:
   Select Folder: Escolher pasta
   Folder Required: Escolha uma pasta de downloads para ativar as downloads.
   System Downloads Folder: Pasta Downloads do sistema
+  App Folder: Pasta do app em Arquivos
   Processing: Processando…
   Activity:
     Saving Chat: 'Salvando a repetição do chat…'

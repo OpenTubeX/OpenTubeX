@@ -3566,6 +3566,7 @@ Tooltips:
     Ignore Default Arguments: Išoriniam leistuvui nesiųsti jokių numatytųjų argumentų, išskyrus vaizdo įrašo URL (pvz., atkūrimo greitį, grojaraščio URL ir kt.). Pasirinktiniai argumentai vis tiek bus perduoti.
   Download Settings:
     Download Folder: Vaizdo įrašai išsaugomi šiame aplanke. Palikite tuščią, jei norite naudoti sistemos atsisiuntimų aplanką.
+    Download Folder iOS: Vaizdo įrašai išsaugomi šiame aplanke. Palikite tuščią, jei norite naudoti programėlės aplanką programoje „Failai“, kuris ištrinamas kartu su programėle.
     Global Additional yt-dlp Arguments: Papildomi komandų eilutės argumentai, perduodami yt-dlp kiekvienam atsisiuntimui, pavyzdžiui, --cookies-from-browser firefox.
     Concurrent Downloads: Didžiausias vienu metu vykdomų yt-dlp užduočių skaičius.
     Bandwidth Limit: Apriboja bendrą eilės perdavimo spartą, paskirstant šį limitą vienu metu vykdomoms užduotims. Jei apribojimo nereikia, įveskite 0.
@@ -3935,6 +3936,7 @@ Downloads:
   Select Folder: Pasirinkti aplanką
   Folder Required: Pasirinkite atsisiuntimų aplanką, kad įjungtumėte atsisiuntimus.
   System Downloads Folder: Sistemos atsisiuntimų aplankas
+  App Folder: Programėlės aplankas programoje „Failai“
   Processing: Apdorojama…
   Activity:
     Saving Chat: 'Įrašomas pokalbio pakartojimas…'

@@ -3452,6 +3452,7 @@ Tooltips:
     Ignore Default Arguments: Ikkje send andre standardargument enn URL-en til videoen til den eksterne spelaren, til dømes avspelingsfart eller URL til spelelista. Eigne argument vert framleis sende vidare.
   Download Settings:
     Download Folder: Videoar vert lagra i denne mappa. La feltet stå tomt for å bruke Nedlastingar-mappa på systemet.
+    Download Folder iOS: Videoar blir lagra i denne mappa. La feltet stå tomt for å bruke appmappa i Filer, som blir sletta saman med appen.
     Global Additional yt-dlp Arguments: Ekstra kommandolinjeargument som vert sende til yt-dlp for kvar nedlasting, til dømes --cookies-from-browser firefox.
     Concurrent Downloads: Det høgaste talet på yt-dlp-jobbar som kan køyre samstundes.
     Bandwidth Limit: Avgrensar den samla overføringsfarten til køen ved å dele grensa mellom jobbar som køyrer samstundes. Skriv inn 0 for inga grense.
@@ -3819,6 +3820,7 @@ Downloads:
   Select Folder: Vel mappe
   Folder Required: Vel ei nedlastingsmappe for å kunne laste ned.
   System Downloads Folder: Systemmappa for nedlastingar
+  App Folder: Appmappa i Filer
   Processing: Handsamar…
   Activity:
     Saving Chat: 'Lagrar reprisen av praten…'

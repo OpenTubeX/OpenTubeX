@@ -2337,6 +2337,7 @@ Tooltips:
     Remove Listened Episodes To Trash: Przenosi pobrany odcinek RSS lub podcastu do kosza, gdy historia oglądania uzna go za obejrzany – po odsłuchaniu wystarczająco dużej części lub oznaczeniu go jako obejrzany. Historię oglądania i wymaganą długość słuchania ustawia się w ustawieniach prywatności. Jeśli nadal jest odtwarzany, zostanie przeniesiony po opuszczeniu jego strony. Pozostałe pobrane pliki zostają zachowane.
     Remove Watched Videos: Usuwa pobrany plik wideo lub audio, w tym multimedia z innych witryn, gdy historia oglądania uzna go za obejrzany – po obejrzeniu wystarczająco dużej części lub oznaczeniu go jako obejrzany. Historię oglądania i wymaganą długość oglądania ustawia się w ustawieniach prywatności. Jeśli nadal jest odtwarzany, zostanie usunięty po opuszczeniu jego strony. Pobrane playlisty, fragmenty filmów i odcinki RSS zostają zachowane.
     Remove Watched Videos To Trash: Przenosi pobrany plik wideo lub audio, w tym multimedia z innych witryn, do kosza, gdy historia oglądania uzna go za obejrzany – po obejrzeniu wystarczająco dużej części lub oznaczeniu go jako obejrzany. Historię oglądania i wymaganą długość oglądania ustawia się w ustawieniach prywatności. Jeśli nadal jest odtwarzany, zostanie przeniesiony po opuszczeniu jego strony. Pobrane playlisty, fragmenty filmów i odcinki RSS zostają zachowane.
+    Download Folder iOS: Filmy są zapisywane w tym folderze. Pozostaw puste, aby używać folderu aplikacji w Plikach, który jest usuwany razem z aplikacją.
   External Software Settings:
     Managed Tool Updates: Wybierz, czy zarządzane narzędzia mają aktualizować się automatycznie, pytać przed aktualizacją czy korzystać tylko z przycisków aktualizacji ręcznej. Brakujące narzędzia nadal będą pobierane, gdy okażą się potrzebne.
     Cookie Source: Wybierz, czy yt-dlp ma odczytywać plik ciasteczek w formacie Netscape, czy ciasteczka z zainstalowanej przeglądarki na potrzeby uwierzytelnionego odtwarzania.
@@ -2630,6 +2631,7 @@ Downloads:
   Remove File Failed: Nie można usunąć pobranego pliku.
   Removed Listened Episode: Usunięto pobrany odcinek „{title}” po wysłuchaniu
   Removed Watched Video: Usunięto pobrany plik „{title}” po obejrzeniu
+  App Folder: Folder aplikacji w Plikach
 Playlist:
   Jump to Current Video: "Przejdź do bieżącego filmu"
   Sort Loading Progress: "Wczytywanie filmów do sortowania: {loaded} z {total}"

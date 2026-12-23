@@ -3138,6 +3138,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: '「全画面ボタンを使ったときのみ」では、上にスワイプすると縦向きの全画面になります。そこで全画面ボタンをタップすると横向きに回転します。'
   Download Settings:
     Download Folder: 動画をこのフォルダーに保存します。空欄にすると、システムのダウンロードフォルダーを使用します。
+    Download Folder iOS: 動画はこのフォルダーに保存されます。空欄の場合は「ファイル」のアプリフォルダーを使用します。このフォルダーはアプリと一緒に削除されます。
     Global Additional yt-dlp Arguments: 'すべてのダウンロードでyt-dlpに渡す追加のコマンドライン引数です。例: --cookies-from-browser firefox'
     Concurrent Downloads: 同時に実行できるyt-dlpジョブの最大数です。
     Bandwidth Limit: この上限を同時実行中のジョブで分け、キュー全体の転送速度を制限します。無制限にするには0を入力してください。
@@ -3422,6 +3423,7 @@ Downloads:
   Select Folder: フォルダーを選択
   Folder Required: ダウンロードを有効にするにはダウンロードフォルダーを選択してください。
   System Downloads Folder: システムのダウンロードフォルダー
+  App Folder: 「ファイル」のアプリフォルダー
   Processing: 処理中…
   Activity:
     Saving Chat: 'チャットリプレイを保存しています…'

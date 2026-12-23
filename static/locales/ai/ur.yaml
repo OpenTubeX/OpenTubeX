@@ -3304,6 +3304,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: '"صرف فل اسکرین بٹن سے" کے ساتھ، اوپر سوائپ کرنے سے فل اسکرین پورٹریٹ میں کھلتی ہے۔ لینڈ اسکیپ میں گھمانے کے لیے وہاں فل اسکرین بٹن پر ٹیپ کریں۔'
   Download Settings:
     Download Folder: ویڈیوز اس فولڈر میں محفوظ ہوتی ہیں۔ اپنے سسٹم کا ڈاؤن لوڈز فولڈر استعمال کرنے کے لیے خالی چھوڑیں۔
+    Download Folder iOS: ویڈیوز اس فولڈر میں محفوظ ہوتی ہیں۔ Files میں ایپ کا فولڈر استعمال کرنے کے لیے خالی چھوڑیں، جو ایپ کے ساتھ ہی حذف ہو جاتا ہے۔
     Global Additional yt-dlp Arguments: ہر ڈاؤن لوڈ کے لیے yt-dlp کو دیے جانے والے اضافی کمانڈ لائن آرگیومینٹس، مثلاً --cookies-from-browser firefox۔
     Concurrent Downloads: yt-dlp جابز کی زیادہ سے زیادہ تعداد جو ایک ساتھ چل سکتی ہیں۔
     Bandwidth Limit: اس حد کو بیک وقت جابز میں تقسیم کر کے قطار کی مجموعی منتقلی کی شرح محدود کرتا ہے۔ کوئی حد نہ رکھنے کے لیے 0 درج کریں۔
@@ -3605,6 +3606,7 @@ Downloads:
   Select Folder: فولڈر منتخب کریں
   Folder Required: ڈاؤن لوڈز فعال کرنے کے لیے ڈاؤن لوڈ فولڈر منتخب کریں۔
   System Downloads Folder: سسٹم کا ڈاؤن لوڈز فولڈر
+  App Folder: Files میں ایپ کا فولڈر
   Processing: پروسیسنگ ہو رہی ہے…
   Activity:
     Saving Chat: 'چیٹ ری پلے محفوظ کیا جا رہا ہے…'

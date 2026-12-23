@@ -3156,6 +3156,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'Với "Chỉ khi dùng nút toàn màn hình", vuốt lên sẽ mở toàn màn hình ở chế độ dọc. Nhấn nút toàn màn hình ở đó để xoay sang ngang.'
   Download Settings:
     Download Folder: Video được lưu vào thư mục này. Để trống để dùng thư mục Tải xuống của hệ thống.
+    Download Folder iOS: Video được lưu vào thư mục này. Để trống để dùng thư mục ứng dụng trong Tệp, thư mục này sẽ bị xóa cùng với ứng dụng.
     Global Additional yt-dlp Arguments: Đối số dòng lệnh bổ sung được chuyển cho yt-dlp trong mọi lượt tải, ví dụ --cookies-from-browser firefox.
     Concurrent Downloads: Số tác vụ yt-dlp tối đa có thể chạy cùng lúc.
     Bandwidth Limit: Giới hạn tổng tốc độ truyền của hàng đợi bằng cách chia giới hạn này cho các tác vụ đồng thời. Nhập 0 để không giới hạn.
@@ -3442,6 +3443,7 @@ Downloads:
   Select Folder: Chọn thư mục
   Folder Required: Chọn thư mục tải xuống để bật tính năng tải.
   System Downloads Folder: Thư mục Tải xuống của hệ thống
+  App Folder: Thư mục ứng dụng trong Tệp
   Processing: Đang xử lý…
   Activity:
     Saving Chat: 'Đang lưu bản phát lại trò chuyện…'

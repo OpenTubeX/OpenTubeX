@@ -3649,6 +3649,7 @@ Tooltips:
     DefaultCustomArgumentsTemplate: '(Privzeto: ''{defaultCustomArguments}'')'
   Download Settings:
     Download Folder: Videoposnetki se shranijo v to mapo. Če želite uporabiti sistemsko mapo Prenosi, pustite prazno.
+    Download Folder iOS: Videoposnetki se shranijo v to mapo. Pustite prazno, če želite uporabiti mapo aplikacije v Datotekah, ki se izbriše skupaj z aplikacijo.
     Global Additional yt-dlp Arguments: Dodatni argumenti ukazne vrstice, posredovani yt-dlp pri vsakem prenosu, na primer --cookies-from-browser firefox.
     Concurrent Downloads: Največje število opravil yt-dlp, ki se lahko izvajajo hkrati.
     Bandwidth Limit: Omeji skupno hitrost prenosa čakalne vrste tako, da omejitev razdeli med sočasna opravila. Za neomejeno hitrost vnesite 0.
@@ -4028,6 +4029,7 @@ Downloads:
   Select Folder: Izberi mapo
   Folder Required: Za omogočanje prenosov izberite mapo za prenose.
   System Downloads Folder: Sistemska mapa za prenose
+  App Folder: Mapa aplikacije v Datotekah
   Processing: Obdelava …
   Activity:
     Saving Chat: 'Shranjevanje ponovitve klepeta…'

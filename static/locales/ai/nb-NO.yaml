@@ -3144,6 +3144,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'Med «Bare med fullskjermknappen» åpner et sveip oppover fullskjerm i stående retning. Trykk på fullskjermknappen der for å rotere til liggende.'
   Download Settings:
     Download Folder: Videoer lagres i denne mappen. La feltet stå tomt for å bruke systemets nedlastingsmappe.
+    Download Folder iOS: Videoer lagres i denne mappen. La feltet stå tomt for å bruke appens mappe i Filer, som slettes sammen med appen.
     Global Additional yt-dlp Arguments: Ekstra kommandolinjeargumenter som sendes til yt-dlp for hver nedlasting, for eksempel --cookies-from-browser firefox.
     Concurrent Downloads: Det høyeste antallet yt-dlp-jobber som kan kjøre samtidig.
     Bandwidth Limit: Begrenser den samlede overføringshastigheten til køen ved å fordele grensen mellom samtidige jobber. Skriv inn 0 for ingen grense.
@@ -3428,6 +3429,7 @@ Downloads:
   Select Folder: Velg mappe
   Folder Required: Velg en nedlastingsmappe for å slå på nedlastinger.
   System Downloads Folder: Systemets nedlastingsmappe
+  App Folder: Appens mappe i Filer
   Processing: Behandler…
   Activity:
     Saving Chat: 'Lagrer reprisen av chatten…'

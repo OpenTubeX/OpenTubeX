@@ -8,7 +8,7 @@ import AVKit
 @testable import App
 
 extension AppTests {
-    func testStorageUsageDoesNotDoubleCountCache() async throws {
+    func testStorageUsageKeepsCacheAndAppFolderOutOfAppData() async throws {
         try await openApplication()
         func usage() async throws -> [String: Any] {
             let value = try await webView.callPageScript("return await Capacitor.Plugins.IOSStorage.getUsage()")
@@ -18,14 +18,20 @@ extension AppTests {
             try XCTUnwrap((usage[key] as? NSNumber)?.doubleValue, key)
         }
         let before = try await usage()
-        let directory = try XCTUnwrap(FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first)
-        let file = directory.appendingPathComponent(UUID().uuidString)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: file) }
         let size = 8 * 1024 * 1024
-        try Data(repeating: 42, count: size).write(to: file)
+        var files: [URL] = []
+        defer { for file in files { try? FileManager.default.removeItem(at: file) } }
+        // The app's folder in Files holds the downloads
+        for search in [FileManager.SearchPathDirectory.cachesDirectory, .documentDirectory] {
+            let directory = try XCTUnwrap(FileManager.default.urls(for: search, in: .userDomainMask).first)
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let file = directory.appendingPathComponent(UUID().uuidString)
+            files.append(file)
+            try Data(repeating: 42, count: size).write(to: file)
+        }
         let after = try await usage()
         XCTAssertEqual(try bytes(after, "cacheBytes") - bytes(before, "cacheBytes"), Double(size), accuracy: 1024 * 1024)
+        XCTAssertEqual(try bytes(after, "appFolderBytes") - bytes(before, "appFolderBytes"), Double(size), accuracy: 1024)
         XCTAssertEqual(try bytes(after, "appDataBytes") - bytes(before, "appDataBytes"), 0, accuracy: 1024 * 1024)
         let libraryFiles = try XCTUnwrap(after["libraryFiles"] as? [String: Any])
         XCTAssertNotNil(libraryFiles["library-settings.sqlite"])
@@ -108,8 +114,8 @@ extension AppTests {
         XCTAssertEqual(result, #"{"rolledBack":true,"summary":[[5,1.5],[1700000000000,null],["\u0001{\"id\":null}",null],["text",null]],"largeRow":true}"#)
     }
 
-    /// Watch history, subscriptions and WebView data stay out of iCloud backups, as on Android.
-    func testLibraryAndWebViewDataAreExcludedFromBackups() async throws {
+    /// Watch history, subscriptions, WebView data and downloads stay out of iCloud backups, as on Android.
+    func testLibraryWebViewDataAndDownloadsAreExcludedFromBackups() async throws {
         try await openApplication()
         let manager = FileManager.default
         let library = manager.urls(for: .libraryDirectory, in: .userDomainMask)[0]
@@ -117,6 +123,7 @@ extension AppTests {
             try LibraryDatabase.directory(),
             manager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("yt-dlp-downloads"),
             library.appendingPathComponent("WebKit"),
+            manager.urls(for: .documentDirectory, in: .userDomainMask)[0],
         ]
         if let widgets = HomeWidgetStore.directory { directories.append(widgets) }
         // The simulator's own folders outside the app's containers are excluded too

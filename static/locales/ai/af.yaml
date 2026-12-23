@@ -3443,6 +3443,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'Met "Slegs met die volskermknoppie" open ’n veeg na bo volskerm in portret. Tik daar op die volskermknoppie om na landskap te draai.'
   Download Settings:
     Download Folder: Video’s word in hierdie vouer gestoor. Laat leeg om u stelsel se Aflaaie-vouer te gebruik.
+    Download Folder iOS: Video’s word in hierdie vouer gestoor. Laat leeg om die toepassing se vouer in Files te gebruik, wat saam met die toepassing uitgevee word.
     Global Additional yt-dlp Arguments: Bykomende opdragreëlargumente wat vir elke aflaai aan yt-dlp deurgegee word, byvoorbeeld --cookies-from-browser firefox.
     Concurrent Downloads: Die maksimum aantal yt-dlp-take wat gelyktydig mag loop.
     Bandwidth Limit: Beperk die tou se gekombineerde oordragtempo deur hierdie limiet tussen gelyktydige take te verdeel. Voer 0 in vir geen limiet.
@@ -3744,6 +3745,7 @@ Downloads:
   Select Folder: Kies vouer
   Folder Required: Kies ’n aflaaivouer om aflaaie te aktiveer.
   System Downloads Folder: Stelsel se Aflaaie-vouer
+  App Folder: Toepassingsvouer in Files
   Processing: Verwerk…
   Activity:
     Saving Chat: 'Stoor tans die kletsherspeel…'

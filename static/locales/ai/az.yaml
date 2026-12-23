@@ -3170,6 +3170,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: '"Yalnız tam ekran düyməsi ilə" seçildikdə yuxarı sürüşdürmək tam ekranı portret rejimində açır. Albom rejiminə döndərmək üçün orada tam ekran düyməsinə toxunun.'
   Download Settings:
     Download Folder: Videolar bu qovluqda saxlanır. Sistemin Yükləmələr qovluğunu istifadə etmək üçün boş buraxın.
+    Download Folder iOS: Videolar bu qovluqda saxlanılır. Fayllar tətbiqindəki tətbiq qovluğundan istifadə etmək üçün boş buraxın; həmin qovluq tətbiqlə birlikdə silinir.
     Global Additional yt-dlp Arguments: Hər endirmədə yt-dlp-yə ötürülən əlavə əmr sətri arqumentləri, məsələn --cookies-from-browser firefox.
     Concurrent Downloads: Eyni anda icra edilə bilən yt-dlp tapşırıqlarının maksimum sayı.
     Bandwidth Limit: Bu həddi eyni vaxtda işləyən tapşırıqlar arasında bölərək növbənin ümumi ötürmə sürətini məhdudlaşdırır. Məhdudiyyət qoymamaq üçün 0 daxil edin.
@@ -3454,6 +3455,7 @@ Downloads:
   Select Folder: Qovluq seç
   Folder Required: Endirmələri aktivləşdirmək üçün endirmə qovluğu seçin.
   System Downloads Folder: Sistemin Yükləmələr qovluğu
+  App Folder: Fayllar tətbiqindəki tətbiq qovluğu
   Processing: Emal edilir…
   Activity:
     Saving Chat: 'Söhbət təkrarı saxlanılır…'

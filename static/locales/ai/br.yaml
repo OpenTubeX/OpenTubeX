@@ -3150,6 +3150,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'Gant "Gant an afell skramm leun hepken", riklañ war-laez a zigor ar skramm leun a-sav. Stokit an afell skramm leun eno evit treiñ a-led.'
   Download Settings:
     Download Folder: "Enrollet e vez ar videoioù en teuliad-mañ. Laoskit goullo evit implijout teuliad Pellgargadennoù ho reizhiad."
+    Download Folder iOS: Enrollet e vez ar videoioù en teuliad-mañ. Lezit goullo evit ober gant teuliad an arload e Restroù, a vez dilamet gant an arload.
     Global Additional yt-dlp Arguments: "Arventennoù arc'had ouzhpenn tremenet da yt-dlp evit pep pellgargadenn, da skouer --cookies-from-browser firefox."
     Concurrent Downloads: "Niver brasañ a labourioù yt-dlp a c'hall bezañ erounit war un dro."
     Bandwidth Limit: "Bevenniñ a ra fonnder treuzkas bodaet al lost en ur rannañ ar vevenn-mañ etre al labourioù war un dro. Lakait 0 evit chom hep bevenn."
@@ -3434,6 +3435,7 @@ Downloads:
   Select Folder: "Dibab un teuliad"
   Folder Required: "Dibabit un teuliad pellgargañ evit gweredekaat ar pellgargadennoù."
   System Downloads Folder: "Teuliad Pellgargadennoù ar reizhiad"
+  App Folder: Teuliad an arload e Restroù
   Processing: "O tretañ…"
   Activity:
     Saving Chat: 'Oc''h enrollañ adlenn ar flapañ…'

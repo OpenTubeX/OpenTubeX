@@ -30,10 +30,10 @@
     >
       <FtPathPicker
         :label="t('Settings.Download Settings.Download Folder')"
-        :placeholder="downloadFolderRequired ? '' : t('Downloads.System Downloads Folder')"
+        :placeholder="defaultDownloadFolder"
         :supporting-text="downloadFolderRequired ? t('Downloads.Folder Required') : ''"
         :value="displayAndroidPath(ytDlpDownloadFolderPath)"
-        :tooltip="t('Tooltips.Download Settings.Download Folder')"
+        :tooltip="downloadFolderTooltip"
         @browse="chooseDownloadFolder"
         @clear="store.dispatch('updateYtDlpDownloadFolderPath', '')"
       />
@@ -103,7 +103,7 @@
 <script setup>
 import { displayAndroidPath } from '../../../helpers/androidStorage'
 import { showToast } from '../../../helpers/utils'
-import { folders } from '../../../platform/folders'
+import { DOWNLOADS_NEED_FOLDER, folders } from '../../../platform/folders'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -132,7 +132,16 @@ const enableRssFeeds = computed(() => store.getters.getEnableRssFeeds)
 
 /** @type {import('vue').ComputedRef<string>} */
 const ytDlpDownloadFolderPath = computed(() => store.getters.getYtDlpDownloadFolderPath)
-const downloadFolderRequired = computed(() => isCapacitor && ytDlpDownloadFolderPath.value === '')
+const downloadFolderRequired = computed(() => DOWNLOADS_NEED_FOLDER && ytDlpDownloadFolderPath.value === '')
+// Android has no default folder
+const defaultDownloadFolder = computed(() => {
+  if (DOWNLOADS_NEED_FOLDER) return ''
+  return isIos ? t('Downloads.App Folder') : t('Downloads.System Downloads Folder')
+})
+const downloadFolderTooltip = computed(() => {
+  if (DOWNLOADS_NEED_FOLDER) return ''
+  return isIos ? t('Tooltips.Download Settings.Download Folder iOS') : t('Tooltips.Download Settings.Download Folder')
+})
 
 const ytDlpDownloadCustomArgs = useSetting('ytDlpDownloadCustomArgs')
 const ytDlpMaxConcurrentDownloads = computed(() => store.getters.getYtDlpMaxConcurrentDownloads)

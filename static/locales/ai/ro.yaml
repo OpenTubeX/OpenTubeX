@@ -3144,6 +3144,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'Cu „Doar cu butonul de ecran complet”, glisarea în sus deschide ecranul complet în modul portret. Atinge acolo butonul de ecran complet pentru a roti în modul peisaj.'
   Download Settings:
     Download Folder: Videoclipurile sunt salvate în acest folder. Lăsați necompletat pentru a folosi folderul Descărcări al sistemului.
+    Download Folder iOS: Videoclipurile sunt salvate în acest folder. Lăsați necompletat pentru a folosi folderul aplicației din Fișiere, care este șters odată cu aplicația.
     Global Additional yt-dlp Arguments: Argumente suplimentare de linie de comandă transmise către yt-dlp pentru fiecare descărcare, de exemplu --cookies-from-browser firefox.
     Concurrent Downloads: Numărul maxim de activități yt-dlp care pot rula simultan.
     Bandwidth Limit: Limitează rata de transfer combinată a cozii împărțind această limită între activitățile simultane. Introduceți 0 pentru eliminarea limitei.
@@ -3428,6 +3429,7 @@ Downloads:
   Select Folder: Alege folderul
   Folder Required: Alegeți un folder de descărcare pentru a activa descărcările.
   System Downloads Folder: Folderul Descărcări al sistemului
+  App Folder: Folderul aplicației în Fișiere
   Processing: Se procesează…
   Activity:
     Saving Chat: 'Se salvează reluarea chatului…'

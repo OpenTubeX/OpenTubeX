@@ -582,6 +582,14 @@ const MOBILE_APP_DATA_KEYS = [
 const MOBILE_CATEGORIZED_KEYS = [...MOBILE_APP_CACHE_KEYS, ...MOBILE_APP_DATA_KEYS, 'unfinishedDownloads', 'downloadTools', 'webViewData']
 const chartCategories = computed(() => IS_CAPACITOR
   ? [
+      ...(process.env.IS_IOS
+        ? [{
+            key: 'app-folder',
+            label: t('Downloads.App Folder'),
+            ...chartUsage(['appFolder']),
+            color: 'var(--storage-chart-app-folder)'
+          }]
+        : []),
       {
         key: 'downloads',
         label: t('Settings.Storage Settings.Unfinished Downloads'),

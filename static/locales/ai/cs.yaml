@@ -3138,6 +3138,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'S volbou „Pouze tlačítkem celé obrazovky“ otevře přejetí nahoru celou obrazovku na výšku. Klepnutím na tlačítko celé obrazovky ji pak otočíte na šířku.'
   Download Settings:
     Download Folder: Videa se ukládají do této složky. Chcete-li použít systémovou složku Stažené, ponechte pole prázdné.
+    Download Folder iOS: Videa se ukládají do této složky. Ponechte prázdné, chcete-li použít složku aplikace v Souborech, která se smaže spolu s aplikací.
     Global Additional yt-dlp Arguments: Další argumenty příkazového řádku předávané nástroji yt-dlp při každém stahování, například --cookies-from-browser firefox.
     Concurrent Downloads: Maximální počet úloh yt-dlp, které mohou běžet současně.
     Bandwidth Limit: Omezí celkovou přenosovou rychlost fronty rozdělením limitu mezi souběžné úlohy. Hodnota 0 znamená bez omezení.
@@ -3422,6 +3423,7 @@ Downloads:
   Select Folder: Vybrat složku
   Folder Required: Chcete-li povolit stahování, vyberte složku pro stahování.
   System Downloads Folder: Systémová složka Stažené
+  App Folder: Složka aplikace v Souborech
   Processing: Zpracování…
   Activity:
     Saving Chat: 'Ukládání záznamu chatu…'

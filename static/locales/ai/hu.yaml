@@ -3139,6 +3139,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'A „Csak a teljes képernyő gombbal” beállítással a felfelé húzás álló tájolásban nyitja meg a teljes képernyőt. Koppints ott a teljes képernyő gombra a fekvő tájolásba forgatáshoz.'
   Download Settings:
     Download Folder: A videók ebbe a mappába kerülnek. Hagyja üresen a rendszer Letöltések mappájának használatához.
+    Download Folder iOS: A videók ebbe a mappába kerülnek. Hagyja üresen az app Fájlokban lévő mappájának használatához, amely az appal együtt törlődik.
     Global Additional yt-dlp Arguments: Minden letöltésnél a yt-dlp számára átadott további parancssori argumentumok, például --cookies-from-browser firefox.
     Concurrent Downloads: Az egyszerre futtatható yt-dlp-feladatok legnagyobb száma.
     Bandwidth Limit: A várólista összesített átviteli sebességének korlátozása az érték egyidejű feladatok közötti elosztásával. A 0 korlátlan sebességet jelent.
@@ -3423,6 +3424,7 @@ Downloads:
   Select Folder: Mappa kiválasztása
   Folder Required: A letöltések engedélyezéséhez válasszon letöltési mappát.
   System Downloads Folder: A rendszer Letöltések mappája
+  App Folder: Az app mappája a Fájlokban
   Processing: Feldolgozás…
   Activity:
     Saving Chat: 'A csevegés visszajátszásának mentése…'
