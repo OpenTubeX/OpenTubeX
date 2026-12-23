@@ -37,14 +37,14 @@ const SETTLE_DISTANCE = 0.5
 const SETTLE_VELOCITY = 10
 
 /**
- * Animates wheel scrolling of one element. It moves the element by relative
- * steps each frame, so scroll anchoring, which shifts the offset when content
+ * Animates wheel or key scrolling of one element. It moves the element by
+ * relative steps each frame, so scroll anchoring, which shifts the offset when content
  * above the viewport changes size, as in windowed feeds, shifts the remaining
  * scroll along with it. Chromium does not adjust its smooth scrolls for that.
  *
  * @param {HTMLElement} element
  */
-function createWheelAnimation(element) {
+export function createScrollAnimation(element) {
   const axes = {
     x: { remaining: 0, velocity: 0, carry: 0 },
     y: { remaining: 0, velocity: 0, carry: 0 }
@@ -150,7 +150,7 @@ function createWheelAnimation(element) {
  * @returns {() => void} removes the listener
  */
 export function addScrollSpeedHandler(element, getScrollSpeed, { smoothScrolling = () => true } = {}) {
-  const animation = createWheelAnimation(element)
+  const animation = createScrollAnimation(element)
   // Scroll offsets snap to device pixels, so slow speeds carry the rest of
   // each instant scroll over to the next.
   const carry = { x: 0, y: 0 }

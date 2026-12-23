@@ -756,6 +756,8 @@ Settings:
     Vim Navigation:
       Label: 'Navigacija v slogu Vim'
       Description: 'Privzeto J in K pomikata stran, F pa prikaže namige, ki odprejo povezavo, ko jih vtipkate, kot v razširitvi Vimium. Predvajalnik v fokusu ohrani svoje bližnjice.'
+      Scroll Step: 'Korak pomikanja v slogu Vim'
+      Scroll Step Description: 'Kako daleč pomakne stran en pritisk tipke J ali K (privzeti tipki). Z večjim korakom se stran hitreje pomika tudi, ko tipko držite.'
     Open Profile List First:
       Label: Najprej odpri seznam profilov
       Description: Za odpiranje hitrih nastavitev z desno tipko miške kliknite ikono profila ali jo pridržite.

@@ -799,6 +799,8 @@ Settings:
     Vim Navigation:
       Label: 'Navegació a l''estil Vim'
       Description: 'Per defecte, J i K desplacen la pàgina i F mostra etiquetes que obren un enllaç quan les escriviu, com amb Vimium. Un reproductor enfocat conserva les seves pròpies dreceres.'
+      Scroll Step: 'Pas de desplaçament a l’estil Vim'
+      Scroll Step Description: 'Fins on es desplaça la pàgina en prémer una vegada J o K (les tecles per defecte). Amb un pas més gran, mantenir premuda la tecla també desplaça més de pressa.'
     Open Profile List First:
       Label: Obre primer la llista de perfils
       Description: Feu clic amb el botó dret a la icona del perfil o manteniu-la premuda per obrir la configuració ràpida.

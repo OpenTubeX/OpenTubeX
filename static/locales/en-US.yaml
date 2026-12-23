@@ -1155,6 +1155,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim-style navigation'
       Description: 'By default, J and K scroll, and F shows hints that open a link when you type them, like with Vimium. A focused player keeps its own shortcuts.'
+      Scroll Step: 'Vim-style scroll step'
+      Scroll Step Description: 'How far one press of J or K (the default keys) scrolls. With a larger step, holding the key also scrolls faster.'
     Open Profile List First:
       Label: Open the profile list first
       Description: Right-click or press and hold the profile icon to open quick settings.

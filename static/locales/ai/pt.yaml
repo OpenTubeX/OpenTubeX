@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Navegação ao estilo Vim'
       Description: 'Por predefinição, J e K deslocam a página e F mostra rótulos que abrem um link quando os escreve, como no Vimium. Um leitor focado mantém os seus próprios atalhos.'
+      Scroll Step: 'Passo de deslocamento ao estilo Vim'
+      Scroll Step Description: 'Até onde se desloca a página ao premir uma vez J ou K (as teclas predefinidas). Com um passo maior, manter a tecla premida também desloca mais depressa.'
     Open Profile List First:
       Label: Abrir primeiro a lista de perfis
       Description: Clique com o botão direito do rato no ícone do perfil ou mantenha-o premido para abrir as definições rápidas.

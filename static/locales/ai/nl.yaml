@@ -644,6 +644,8 @@ Settings:
     Vim Navigation:
       Label: 'Navigatie in Vim-stijl'
       Description: 'Standaard scrollen J en K, en toont F hints die een koppeling openen wanneer je ze typt, zoals bij Vimium. Een speler met focus behoudt zijn eigen sneltoetsen.'
+      Scroll Step: 'Scrollstap in Vim-stijl'
+      Scroll Step Description: 'Hoe ver één druk op J of K (de standaardtoetsen) scrolt. Met een grotere stap scrolt ook het ingedrukt houden van de toets sneller.'
     Open Profile List First:
       Label: Eerst de profiellijst openen
       Description: Klik met de rechtermuisknop op het profielpictogram of houd het ingedrukt om de snelle instellingen te openen.

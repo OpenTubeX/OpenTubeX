@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Merdeiñ e doare Vim'
       Description: 'Dre ziouer e tibun J ha K, hag e tiskouez F tikedennoù a zigor un ere pa vezont skrivet ganeoc''h, evel gant Vimium. Ul lenner gant ar fokus a vir e verradennoù dezhañ.'
+      Scroll Step: 'Paz dibunañ e doare Vim'
+      Scroll Step Description: 'Pegen pell e tibun ur pouezadenn war J pe K (an touchennoù dre ziouer). Gant ur paz brasoc’h e tibun buanoc’h ivez pa zalc’her an douchenn pouezet.'
     Open Profile List First:
       Label: Digeriñ roll ar profiloù da gentañ
       Description: Klikit gant ar bouton dehou war arlun ar profil pe pouezit warnañ ha dalc'hit da bouezañ evit digeriñ an arventennoù prim.

@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Navigace ve stylu Vim'
       Description: 'Ve výchozím nastavení J a K posouvají stránku a F zobrazí nápovědy, které po napsání otevřou odkaz, jako v rozšíření Vimium. Přehrávač s fokusem si ponechává vlastní zkratky.'
+      Scroll Step: 'Krok posouvání ve stylu Vim'
+      Scroll Step Description: 'Jak daleko posune stránku jedno stisknutí J nebo K (výchozí klávesy). S větším krokem se stránka posouvá rychleji i při podržení klávesy.'
     Open Profile List First:
       Label: Nejprve otevřít seznam profilů
       Description: Rychlá nastavení otevřete kliknutím pravým tlačítkem na ikonu profilu nebo jejím podržením.

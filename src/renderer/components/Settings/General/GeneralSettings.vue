@@ -76,6 +76,24 @@
         :description="t('Settings.General Settings.Vim Navigation.Description')"
         :icon="['fas', 'keyboard']"
       />
+      <FtSettingsRow
+        v-if="!store.getters.getTelevision && store.getters.getVimNavigation"
+        :title="t('Settings.General Settings.Vim Navigation.Scroll Step')"
+        :description="t('Settings.General Settings.Vim Navigation.Scroll Step Description')"
+        :icon="['fas', 'gauge']"
+      >
+        <FtSlider
+          hide-label
+          :label="t('Settings.General Settings.Vim Navigation.Scroll Step')"
+          :default-value="vimScrollStep"
+          setting-key="vimNavigationScrollStep"
+          :min-value="MIN_VIM_SCROLL_STEP"
+          :max-value="MAX_VIM_SCROLL_STEP"
+          :step="VIM_SCROLL_STEP_INCREMENT"
+          value-extension="px"
+          @change="store.dispatch('updateVimNavigationScrollStep', $event)"
+        />
+      </FtSettingsRow>
       <!-- Other platforms play through yt-dlp. With none, only YouTube is used. -->
       <FtSettingsRow
         v-if="supportsYtDlp"
@@ -321,6 +339,7 @@ import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
+import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtCheckboxList from '../../FtCheckboxList/FtCheckboxList.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 
@@ -337,6 +356,12 @@ import { getSharePlaylistId } from '../../../helpers/sharePlaylist'
 import { useLandingPageOptions } from '../../../composables/useLandingPageOptions'
 import { enabledPlatforms, setEnabledPlatforms } from '../../../helpers/enabledPlatforms'
 import { PLATFORM_ICONS, PLATFORM_METADATA } from '../../../../platforms/routes'
+import {
+  MAX_VIM_SCROLL_STEP,
+  MIN_VIM_SCROLL_STEP,
+  normalizeVimScrollStep,
+  VIM_SCROLL_STEP_INCREMENT
+} from '../../../constants/vimScrollStep'
 import {
   DATE_FORMAT_OPTIONS,
   TIME_FORMAT_OPTIONS,
@@ -505,6 +530,8 @@ const backendPreference = computed(() => store.getters.getBackendPreference)
 const { landingPageNames: defaultPageNames, landingPageValues: defaultPageValues, landingPageIcons: defaultPageIcons } = useLandingPageOptions()
 
 const landingPage = useSetting('landingPage')
+
+const vimScrollStep = computed(() => normalizeVimScrollStep(store.getters.getVimNavigationScrollStep))
 
 const STARTUP_BEHAVIOR_VALUES = ['loadAllTabs', 'restoreTabLoadState', 'loadLastActiveTab', 'loadLandingPage', 'emptySession']
 

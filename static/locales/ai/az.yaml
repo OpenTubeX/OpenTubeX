@@ -661,6 +661,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim üslubunda naviqasiya'
       Description: 'Defolt olaraq J və K sürüşdürür, F isə yazdığınız zaman linki açan ipuclarını göstərir, Vimium-da olduğu kimi. Fokuslanmış oynadıcı öz qısayollarını saxlayır.'
+      Scroll Step: 'Vim üslubunda sürüşdürmə addımı'
+      Scroll Step Description: 'J və ya K düyməsinə (defolt düymələr) bir dəfə basmağın nə qədər sürüşdürdüyü. Daha böyük addımda düyməni basılı saxlamaq da daha sürətli sürüşdürür.'
     Open Profile List First:
       Label: Əvvəlcə profil siyahısını aç
       Description: Sürətli ayarları açmaq üçün profil nişanına sağ klikləyin və ya onu basıb saxlayın.

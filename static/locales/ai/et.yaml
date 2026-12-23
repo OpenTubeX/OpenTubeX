@@ -511,6 +511,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim-stiilis navigeerimine'
       Description: 'Vaikimisi kerivad J ja K ning F kuvab vihjeid, mis avavad tippimisel lingi, nagu Vimiumis. Fookuses olev mängija säilitab oma otseteed.'
+      Scroll Step: 'Vim-stiilis kerimissamm'
+      Scroll Step Description: 'Kui kaugele üks J- või K-klahvi (vaikeklahvid) vajutus kerib. Suurema sammu korral kerib ka klahvi all hoidmine kiiremini.'
     Open Profile List First:
       Label: Ava esmalt profiilide loend
       Description: Kiirseadete avamiseks paremklõpsa profiiliikoonil või hoia seda all.

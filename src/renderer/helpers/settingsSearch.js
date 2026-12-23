@@ -78,6 +78,7 @@ const DEPENDENT_SETTINGS = {
   'Settings.General Settings.Tab Close Focus': tabsShown,
   'Settings.General Settings.Switch to New Tabs': tabsShown,
   'Settings.General Settings.Ignore System Haptics Setting': getters => getters.getHapticFeedback,
+  'Settings.General Settings.Vim Navigation.Scroll Step': getters => getters.getVimNavigation,
   'Settings.General Settings.Avoid translation.Untranslated Languages': getters => getters.getAvoidTranslation !== 'disabled',
   // The web build without the local API translates on the device only.
   'Settings.General Settings.Comment Translation.Translation Service': () => !!process.env.SUPPORTS_LOCAL_API,

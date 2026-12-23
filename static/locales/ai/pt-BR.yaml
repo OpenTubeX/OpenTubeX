@@ -592,6 +592,8 @@ Settings:
     Vim Navigation:
       Label: 'Navegação no estilo Vim'
       Description: 'Por padrão, J e K rolam a página e F mostra dicas que abrem um link quando você as digita, como no Vimium. Um player em foco mantém seus próprios atalhos.'
+      Scroll Step: 'Passo de rolagem no estilo Vim'
+      Scroll Step Description: 'Quanto a página rola a cada vez que você pressiona J ou K (as teclas padrão). Com um passo maior, manter a tecla pressionada também rola mais rápido.'
     Open Profile List First:
       Label: Abrir primeiro a lista de perfis
       Description: Clique com o botão direito no ícone do perfil ou mantenha-o pressionado para abrir as configurações rápidas.

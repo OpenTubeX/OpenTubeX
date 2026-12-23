@@ -640,6 +640,8 @@ Settings:
     Vim Navigation:
       Label: 'Llywio yn null Vim'
       Description: 'Yn ddiofyn, mae J a K yn sgrolio, ac mae F yn dangos awgrymiadau sy''n agor dolen pan fyddwch chi''n eu teipio, fel gyda Vimium. Mae chwaraewr dan sylw yn cadw ei lwybrau byr ei hun.'
+      Scroll Step: 'Cam sgrolio yn null Vim'
+      Scroll Step Description: 'Pa mor bell mae un gwasgiad ar J neu K (y bysellau diofyn) yn sgrolio. Gyda cham mwy, mae dal y fysell i lawr hefyd yn sgrolio’n gyflymach.'
     Open Profile List First:
       Label: Agor y rhestr proffiliau yn gyntaf
       Description: De-gliciwch eicon y proffil neu pwyswch arno a'i ddal i agor y gosodiadau cyflym.

@@ -19,6 +19,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { isKeyboardShortcutEditable, KeyboardShortcuts } from '../../../constants'
+import { DEFAULT_VIM_SCROLL_STEP, normalizeVimScrollStep } from '../../constants/vimScrollStep'
 import store from '../../store/index'
 import { isTextField } from '../../helpers/focusWithRemote'
 import { getNavigationRoot, getStickScrollTarget } from '../../helpers/gamepadNavigation'
@@ -30,6 +31,7 @@ import {
   LINK_HINT_CHARACTERS,
 } from '../../helpers/linkHints'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
+import { createScrollAnimation } from '../../helpers/scrollSpeed'
 
 const props = defineProps({
   /** While another layer, such as the command palette, takes the keys */
@@ -61,9 +63,7 @@ const emit = defineEmits([
 ])
 
 const MODIFIER_KEYS = new Set(['Alt', 'AltGraph', 'CapsLock', 'Control', 'Fn', 'Meta', 'Shift'])
-// Vimium's step for a single press
-const SCROLL_STEP = 60
-// Pixels per second while a scroll key is held
+// Pixels per second while a key that scrolls by the default step is held
 const HELD_SCROLL_SPEED = 1000
 // Like Vim's timeoutlen, after which a started key sequence is dropped
 const SEQUENCE_TIMEOUT = 1000
@@ -73,7 +73,8 @@ const KEY_CONSUMER_SELECTOR = 'select, [role="combobox"], [role="menu"], [role="
 /**
  * @typedef {object} VimAction
  * @property {(event: KeyboardEvent) => void} run
- * @property {boolean} [repeats] Whether holding the key repeats the action
+ * @property {boolean} [scrolls] Whether it scrolls by a distance, which holding
+ *   the key continues
  * @property {boolean} [pageOnly] Whether it acts on the page or its tab, which
  *   an open dialog, sheet or menu covers. Scrolling and hints work in those.
  * @property {() => boolean} [available]
@@ -81,10 +82,10 @@ const KEY_CONSUMER_SELECTOR = 'select, [role="combobox"], [role="menu"], [role="
 
 /** @type {Record<string, VimAction>} */
 const ACTIONS = {
-  SCROLL_DOWN: { run: event => scrollByStep(1, event), repeats: true },
-  SCROLL_UP: { run: event => scrollByStep(-1, event), repeats: true },
-  SCROLL_HALF_PAGE_DOWN: { run: () => scrollByHalfPage(1), repeats: true },
-  SCROLL_HALF_PAGE_UP: { run: () => scrollByHalfPage(-1), repeats: true },
+  SCROLL_DOWN: { run: event => scrollByDistance(1, getScrollStep, event), scrolls: true },
+  SCROLL_UP: { run: event => scrollByDistance(-1, getScrollStep, event), scrolls: true },
+  SCROLL_HALF_PAGE_DOWN: { run: event => scrollByDistance(1, getHalfPage, event), scrolls: true },
+  SCROLL_HALF_PAGE_UP: { run: event => scrollByDistance(-1, getHalfPage, event), scrolls: true },
   SCROLL_TO_TOP: { run: () => scrollToEdge(false) },
   SCROLL_TO_BOTTOM: { run: () => scrollToEdge(true) },
   OPEN_LINK: { run: () => showHints(false) },
@@ -124,13 +125,13 @@ function handleKeydown(event) {
   if (MODIFIER_KEYS.has(event.key)) return
   if (props.paused || event.isComposing || !takesKeysFrom(event.target)) {
     resetSequence()
-    stopHeldScroll()
+    stopScroll()
     return
   }
   // App shortcuts set while this navigation was off may use its keys, and
   // keep them. A started sequence tries to continue first.
   if (sequence.length === 0 && isAppShortcut(event)) {
-    stopHeldScroll()
+    stopScroll()
     return
   }
 
@@ -147,7 +148,8 @@ function handleKeydown(event) {
     if (match === 'complete') {
       consume(event)
       resetSequence()
-      if (!event.repeat || action.repeats) action.run(event)
+      if (!action.scrolls) stopScroll()
+      if (!event.repeat || action.scrolls) action.run(event)
       return
     }
     startsSequence ||= match === 'prefix'
@@ -165,7 +167,10 @@ function handleKeydown(event) {
   if (sequence.length > 0) {
     resetSequence()
     handleKeydown(event)
+    return
   }
+  // The page or a focused control takes the key, which may open another page.
+  stopScroll()
 }
 
 /**
@@ -208,36 +213,64 @@ function takesKeysFrom(target) {
 
 // Scrolling
 
-function getScrollBehavior() {
-  return store.getters.getDisableSmoothScrolling || isReducedMotionEnabled() ? 'instant' : 'smooth'
+function isSmoothScrollingEnabled() {
+  return !store.getters.getDisableSmoothScrolling && !isReducedMotionEnabled()
 }
 
+function getScrollStep() {
+  return normalizeVimScrollStep(store.getters.getVimNavigationScrollStep)
+}
+
+/** @param {Element} scroller */
+function getHalfPage(scroller) {
+  return scroller.clientHeight / 2
+}
+
+/** @type {{ scroller: Element, animation: ReturnType<typeof createScrollAnimation> } | null} */
+let pressScroll = null
 /** @type {{ code: string, frame: number } | null} */
 let heldScroll = null
 
 /**
  * @param {1 | -1} direction
+ * @param {(scroller: Element) => number} getDistance
  * @param {KeyboardEvent} event
  */
-function scrollByStep(direction, event) {
+function scrollByDistance(direction, getDistance, event) {
   const scroller = getStickScrollTarget()
   if (scroller === null) return
+  const distance = getDistance(scroller)
   if (!event.repeat) {
-    scroller.scrollBy({ top: direction * SCROLL_STEP, behavior: getScrollBehavior() })
+    stopHeldScroll()
+    if (!isSmoothScrollingEnabled()) {
+      scroller.scrollBy({ top: direction * distance, behavior: 'instant' })
+      return
+    }
+    if (pressScroll?.scroller !== scroller) {
+      pressScroll?.animation.stop()
+      pressScroll = { scroller, animation: createScrollAnimation(scroller) }
+    }
+    // Quick presses add up, while each native smooth scroll would drop the
+    // rest of the one before.
+    const { animation } = pressScroll
+    animation.setRemaining('y', animation.remaining('y') + direction * distance)
     return
   }
 
   // Key repeats come too far apart for a smooth scroll, so a held key scrolls
   // on every frame until it is released.
   if (heldScroll?.code === event.code) return
-  stopHeldScroll()
+  stopScroll()
+  // Like in Vimium, the speed grows much slower than the distance, so the page
+  // stays readable.
+  const speed = HELD_SCROLL_SPEED * Math.cbrt(distance / DEFAULT_VIM_SCROLL_STEP)
   let previousTime = performance.now()
   /** @param {number} time */
   const scrollFrame = (time) => {
     // Frames after a stall would jump.
     const elapsed = Math.min(time - previousTime, 50)
     previousTime = time
-    scroller.scrollBy({ top: direction * HELD_SCROLL_SPEED * elapsed / 1000, behavior: 'instant' })
+    scroller.scrollBy({ top: direction * speed * elapsed / 1000, behavior: 'instant' })
     if (heldScroll !== null) heldScroll.frame = requestAnimationFrame(scrollFrame)
   }
   heldScroll = { code: event.code, frame: requestAnimationFrame(scrollFrame) }
@@ -249,12 +282,9 @@ function stopHeldScroll() {
   heldScroll = null
 }
 
-/**
- * @param {1 | -1} direction
- */
-function scrollByHalfPage(direction) {
-  const scroller = getStickScrollTarget()
-  scroller?.scrollBy({ top: direction * scroller.clientHeight / 2, behavior: getScrollBehavior() })
+function stopScroll() {
+  stopHeldScroll()
+  pressScroll?.animation.stop()
 }
 
 /**
@@ -262,7 +292,7 @@ function scrollByHalfPage(direction) {
  */
 function scrollToEdge(bottom) {
   const scroller = getStickScrollTarget()
-  scroller?.scrollTo({ top: bottom ? scroller.scrollHeight : 0, behavior: getScrollBehavior() })
+  scroller?.scrollTo({ top: bottom ? scroller.scrollHeight : 0, behavior: isSmoothScrollingEnabled() ? 'smooth' : 'instant' })
 }
 
 // Link hints
@@ -356,29 +386,34 @@ function handleHintKeydown(event) {
   typedHint.value = typed
 }
 
+function handlePointerdown() {
+  resetSequence()
+  stopScroll()
+}
+
 watch(() => props.paused, (paused) => {
   if (!paused) return
   resetSequence()
-  stopHeldScroll()
+  stopScroll()
   hideHints()
 })
 
 window.addEventListener('keydown', handleKeydown, { capture: true })
 window.addEventListener('keyup', stopHeldScroll, { capture: true, passive: true })
 // A click can move the focus to a control that takes the keys, or open a dialog.
-window.addEventListener('focusin', stopHeldScroll, { capture: true, passive: true })
-window.addEventListener('blur', stopHeldScroll)
-// A click can switch the tab or page that a started sequence would act on.
-window.addEventListener('pointerdown', resetSequence, { capture: true, passive: true })
+window.addEventListener('focusin', stopScroll, { capture: true, passive: true })
+window.addEventListener('blur', stopScroll)
+// A click can switch the tab or page that a started sequence or scroll would act on.
+window.addEventListener('pointerdown', handlePointerdown, { capture: true, passive: true })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleKeydown, { capture: true })
   window.removeEventListener('keyup', stopHeldScroll, { capture: true })
-  window.removeEventListener('focusin', stopHeldScroll, { capture: true })
-  window.removeEventListener('blur', stopHeldScroll)
-  window.removeEventListener('pointerdown', resetSequence, { capture: true })
+  window.removeEventListener('focusin', stopScroll, { capture: true })
+  window.removeEventListener('blur', stopScroll)
+  window.removeEventListener('pointerdown', handlePointerdown, { capture: true })
   resetSequence()
-  stopHeldScroll()
+  stopScroll()
   hideHints()
 })
 </script>
