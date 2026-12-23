@@ -336,7 +336,7 @@ Subscriptions:
     Platform: Platform
     All Platforms: Alle platforme
     Followed Channels: Fulgte kanaler på andre platforme
-    Description: Følg kanaler på Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili og media.ccc.de for at se deres uploads under fanen Platforme i dine abonnementer. Find kanaler med søgningen, eller tilføj dem med adressen på deres side. Deres medier afspilles med yt-dlp.
+    Description: Følg kanaler på Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili, Kick og media.ccc.de for at se deres uploads under fanen Platforme i dine abonnementer. Find kanaler med søgningen, eller tilføj dem med adressen på deres side. Deres medier afspilles med yt-dlp.
     Platform Description: Følg kanaler på {platform} for at se deres uploads under fanen Platforme i dine abonnementer. Find kanaler med søgningen, eller tilføj dem med adressen på deres side. Deres medier afspilles med yt-dlp.
     Add Channel: Tilføj kanal
     Search Or Paste Channel: Søg, eller indsæt en kanaladresse
@@ -1673,7 +1673,7 @@ Settings:
     Platforms:
       Other Platforms: Andre platforme
       Enable Twitch Page: Aktivér Twitch-siden
-      Notify When Live: Giv besked, når fulgte Twitch-kanaler går live
+      Notify When Live: Giv besked, når fulgte Twitch- og Kick-kanaler går live
       PeerTube Search Server: PeerTube-søgeserver
       Invalid PeerTube Search Server: Angiv adressen på en PeerTube-instans eller et søgeindeks.
       Auto Refresh Interval: Interval for automatisk opdatering af andre platforme
@@ -3282,7 +3282,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Hvor ofte OpenTubeX automatisk opdaterer de kanaler, du følger på andre platforme, mens appen er åben.
     Enable Twitch Page: "Tilføjer en Twitch-side til navigationen og kommandopaletten, hvor du kan gennemse kategorier og live kanaler og søge på Twitch."
     PeerTube Search Server: Den PeerTube-instans eller det søgeindeks, der søger i PeerTube for dig, f.eks. den instans, du bruger. Lad feltet være tomt for at søge med SepiaSearch, søgeindekset på tværs af instanser.
-    Twitch Notify When Live: "Giver dig besked, når en fulgt Twitch-kanal går live. Tjekker hvert par minutter, mens den er åben, og også mens den er lukket, hvis baggrundsopdateringer er slået til."
+    Notify When Live: "Giver dig besked, når en fulgt Twitch- eller Kick-kanal går live. Tjekker hvert par minutter, mens den er åben, og også mens den er lukket, hvis baggrundsopdateringer er slået til."
     Track Removed Videos: Når en video forsvinder fra de seneste uploads fra en kanal, du abonnerer på, tjekker OpenTubeX den to gange og viser den under Fjernede videoer, hvis den er slettet, gjort privat, gjort ikke-noteret eller ikke længere er tilgængelig. Den kan kun opdage videoer, som feedene har vist før, og tjekker de ældre fra tid til anden. Du kan slå det fra for en kanal i dens abonnementsindstillinger. Kræver metadatahistorikken, som slås til sammen med den. Historikken gemmer deres titler og miniaturebilleder, og når den ryddes, ryddes de fjernede videoer også.
     Check Older Videos: Hvor ofte OpenTubeX tjekker nogle af de videoer, der ikke længere er blandt de seneste uploads fra sporede kanaler, og det samlede antal visninger for nogle kanaler. Når en kanals antal visninger falder, tjekkes dens videoer tidligere, men kun tjekket af hver video afgør, om den er fjernet.
     Save Channel Data: "Gemmer de YouTube-kanaler, playlister og feeds, som OpenTubeX indlæser, så kanalsider kan åbnes offline, og kommandopaletten kan søge i videoerne fra dine abonnementer."

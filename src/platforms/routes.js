@@ -8,6 +8,7 @@ export const PLATFORM_ICONS = Object.freeze({
   rumble: ['fab', 'rumble'],
   dailymotion: ['fab', 'dailymotion'],
   bilibili: ['fab', 'bilibili'],
+  kick: ['fab', 'kick'],
   mediaccc: ['fab', 'ccc'],
   peertube: ['fab', 'peertube']
 })
@@ -18,7 +19,15 @@ export const PLATFORM_ICONS = Object.freeze({
  * @type {readonly import('./types.js').PlatformMetadata[]}
  */
 export const PLATFORM_METADATA = Object.freeze(/** @type {import('./types.js').PlatformMetadata[]} */ ([
-  { id: 'twitch', name: 'Twitch', liveStreams: true, channelTabs: ['videos', 'clips'], domains: ['twitch.tv'] },
+  {
+    id: 'twitch',
+    name: 'Twitch',
+    liveStreams: true,
+    liveNotifications: true,
+    channelTabs: ['videos', 'clips'],
+    feedClips: true,
+    domains: ['twitch.tv']
+  },
   { id: 'soundcloud', name: 'SoundCloud', liveStreams: false, channelTabs: ['tracks', 'playlists'], domains: ['soundcloud.com'] },
   { id: 'odysee', name: 'Odysee', liveStreams: false, channelTabs: ['videos', 'playlists'], domains: ['odysee.com'] },
   {
@@ -34,6 +43,7 @@ export const PLATFORM_METADATA = Object.freeze(/** @type {import('./types.js').P
   },
   { id: 'dailymotion', name: 'Dailymotion', liveStreams: true, channelTabs: ['videos', 'playlists'], domains: ['dailymotion.com'] },
   { id: 'bilibili', name: 'Bilibili', liveStreams: true, channelTabs: ['videos', 'playlists'], domains: ['bilibili.com', 'b23.tv'] },
+  { id: 'kick', name: 'Kick', liveStreams: true, liveNotifications: true, channelTabs: ['videos', 'clips'], domains: ['kick.com'] },
   { id: 'mediaccc', name: 'media.ccc.de', liveStreams: false, channelTabs: ['videos'], domains: ['media.ccc.de'] },
   { id: 'peertube', name: 'PeerTube', liveStreams: true, channelTabs: ['videos', 'playlists'], caseInsensitiveIds: true },
 ]).map(platform => Object.freeze(platform)))

@@ -183,6 +183,7 @@ import { getViewportWidth } from '../../helpers/viewport'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useTabContext } from '../../tabs/TabContext'
+import { findPlatformMetadata } from '../../../platforms/routes'
 
 const props = defineProps({
   platform: {
@@ -230,8 +231,9 @@ async function toggle() {
  */
 // The streams play in background tabs
 const autoplayShown = computed(() => !!process.env.IS_ELECTRON && store.getters.getTabsEnabled && props.platform === 'twitch' && !!followed.value)
-// Only Twitch announces live streams, and the others have no options yet
-const notificationsShown = computed(() => supportsNotificationHistory && props.platform === 'twitch' && !!followed.value &&
+const platformMetadata = computed(() => findPlatformMetadata(props.platform))
+// The platforms whose live streams aren't announced have no options yet
+const notificationsShown = computed(() => supportsNotificationHistory && platformMetadata.value?.liveNotifications === true && !!followed.value &&
   store.getters.getNotificationMode !== 'off')
 const hasOptions = computed(() => autoplayShown.value || notificationsShown.value)
 
@@ -240,7 +242,9 @@ const notificationsOn = computed(() => notifications.value.length > 0)
 const NOTIFICATION_ICONS = { live: ['fas', 'tower-broadcast'], videos: ['fas', 'video'], clips: ['fas', 'film'] }
 const notificationTypes = computed(() => {
   const labels = { live: t('Global.Live'), videos: t('Global.Videos'), clips: t('Subscriptions.Platforms.Clips') }
-  return PLATFORM_NOTIFICATION_TYPES.map(type => ({ id: type, label: labels[type], icon: NOTIFICATION_ICONS[type] }))
+  return PLATFORM_NOTIFICATION_TYPES
+    .filter(type => type !== 'clips' || platformMetadata.value?.feedClips === true)
+    .map(type => ({ id: type, label: labels[type], icon: NOTIFICATION_ICONS[type] }))
 })
 
 let latestBellClick = 0

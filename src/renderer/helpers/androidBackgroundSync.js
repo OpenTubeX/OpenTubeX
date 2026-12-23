@@ -9,7 +9,11 @@ const BackgroundSync = process.env.IS_ANDROID
   ? registerPluginOnce('BackgroundSync')
   : null
 
-/** @typedef {'sync' | 'commentReplies' | 'twitchLive'} PeriodicBackgroundTask */
+/**
+ * @typedef {'sync' | 'commentReplies' | 'twitchLive'} PeriodicBackgroundTask
+ * `twitchLive` checks the live streams of every platform. Android keeps the
+ * names of the enabled tasks, so it keeps the name from when Twitch was the only one.
+ */
 
 /** @type {Map<PeriodicBackgroundTask, boolean>} */
 const enabledTasks = new Map()

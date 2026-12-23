@@ -2,8 +2,7 @@ import { LocalNotifications } from '@capacitor/local-notifications'
 import { REMINDER_EARLY_MS, parseNotificationKey } from '../../notificationHistory.js'
 import { isAndroidBackgroundRenderer, suppressAndroidNotifications } from './androidBackgroundSync.js'
 import { cancelAndroidUploadNotifications } from './androidSubscriptionRefresh.js'
-import { getTwitchNotificationId } from '../../twitchFollows.js'
-import { parseTwitchChannelLogin } from '../../twitchUrls.js'
+import { getAndroidLiveNotification, parseLiveChannel } from '../../liveNotificationTargets.js'
 
 const UPLOAD_FEED_TYPES = { video: 'videos', live: 'live', short: 'shorts', post: 'posts' }
 
@@ -14,13 +13,14 @@ const UPLOAD_FEED_TYPES = { video: 'videos', live: 'live', short: 'shorts', post
 const isCommentKind = kind => kind === 'comment-reply' || kind === 'comment-heart' || kind === 'comment-like'
 
 /**
- * The ID of the system notification for a Twitch broadcast on iOS, where the
- * app announces streams itself.
+ * The ID of the system notification for a live stream of another platform on
+ * iOS, where the app announces streams itself.
+ * @param {string} platform
  * @param {string} streamId
  */
-export function getTwitchLocalNotificationId(streamId) {
+export function getLiveStreamLocalNotificationId(platform, streamId) {
   let hash = 0x811c9dc5
-  for (const character of `twitch:${streamId}`) {
+  for (const character of `${platform}:${streamId}`) {
     hash ^= character.codePointAt(0)
     hash = Math.imul(hash, 0x01000193)
   }
@@ -81,7 +81,7 @@ async function closeReminders(dueTimes) {
 
 /**
  * The notification Android shows for a target, which announces uploads,
- * Twitch broadcasts, replies, hearts, likes, and RSS feed items alike, or null
+ * live streams of other platforms, replies, hearts, likes, and RSS feed items alike, or null
  * for other news.
  * @param {{ kind: string, path: string, query?: Record<string, string> }} target
  * @returns {{ feedType: string, id: string } | null}
@@ -90,8 +90,8 @@ function getAndroidNotification({ kind, path, query }) {
   const id = path.split('/').at(-1)
   const commentId = isCommentKind(kind) ? query?.commentId : undefined
   if (commentId) return { feedType: kind, id: kind === 'comment-like' ? `${id}/${commentId}/${query?.likes}` : `${id}/${commentId}` }
-  const twitchLogin = path === '/external-media' ? parseTwitchChannelLogin(query?.url) : null
-  if (twitchLogin && query?.stream) return { feedType: 'twitch', id: getTwitchNotificationId(twitchLogin, query.stream) }
+  const liveChannel = path === '/external-media' ? parseLiveChannel(query?.url) : null
+  if (liveChannel && query?.stream) return getAndroidLiveNotification(liveChannel.platform, liveChannel.login, query.stream)
   if (kind === 'feed-item' && query?.url) return { feedType: 'rss', id: query.url }
   return kind in UPLOAD_FEED_TYPES ? { feedType: UPLOAD_FEED_TYPES[kind], id } : null
 }
@@ -160,15 +160,15 @@ export async function closeCapacitorSystemNotifications(entries) {
   /** @type {Map<string, number>} */
   const reminders = new Map()
   const uploads = []
-  /** @type {number[]} replies, hearts, likes, Twitch broadcasts, and feed items that iOS announced itself */
+  /** @type {number[]} replies, hearts, likes, live streams of other platforms, and feed items that iOS announced itself */
   const localIds = []
   for (const entry of entries) {
     const { kind, path, query, createdAt } = entry
     const commentId = isCommentKind(kind) ? query?.commentId : undefined
-    const twitchLogin = path === '/external-media' ? parseTwitchChannelLogin(query?.url) : null
+    const liveChannel = path === '/external-media' ? parseLiveChannel(query?.url) : null
     if (kind === 'live-reminder') reminders.set(path.split('/').at(-1), createdAt)
     else if (commentId && process.env.IS_IOS) localIds.push(getCommentLocalNotificationId(kind, commentId, query?.likes))
-    else if (twitchLogin && query?.stream && process.env.IS_IOS) localIds.push(getTwitchLocalNotificationId(query.stream))
+    else if (liveChannel && query?.stream && process.env.IS_IOS) localIds.push(getLiveStreamLocalNotificationId(liveChannel.platform, query.stream))
     else if (kind === 'feed-item' && query?.url && process.env.IS_IOS) localIds.push(getFeedItemLocalNotificationId(query.url))
     else {
       const notification = getAndroidNotification(entry)

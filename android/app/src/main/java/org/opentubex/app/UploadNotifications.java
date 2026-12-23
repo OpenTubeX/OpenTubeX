@@ -178,7 +178,7 @@ final class UploadNotifications {
     /**
      * Shows a notification, or leaves it to the visible app. With a history, it
      * is queued until the app adds it to its notification history. Also used for
-     * Twitch streams, whose `feedType` is `twitch` and whose ID is `login/streamId`,
+     * live streams of other platforms, whose `feedType` is `twitch` or `kick` and whose ID is `login/streamId`,
      * and for comment replies and hearts, whose `feedType` is `comment-reply` or
      * `comment-heart` and whose ID is `videoId/commentId`, or `postId/commentId`,
      * and like milestones, whose `feedType` is `comment-like` and whose ID is
@@ -638,21 +638,29 @@ final class UploadNotifications {
     }
 
     /**
-     * Each upload and each Twitch broadcast has its own notification, although
-     * the broadcasts of a channel share its address.
+     * Each upload and each broadcast on another platform has its own notification,
+     * although the broadcasts of a channel share its address.
      */
     static int notificationId(String feedType, String id) {
         // A heart, a reply, and like milestones could lead to the same comment,
         // and an RSS feed item to an upload.
-        return (feedType.equals("twitch") || feedType.equals(HEART_FEED_TYPE) || feedType.equals(LIKE_FEED_TYPE) ||
+        return (isLiveFeedType(feedType) || feedType.equals(HEART_FEED_TYPE) || feedType.equals(LIKE_FEED_TYPE) ||
             feedType.equals(FEED_ITEM_FEED_TYPE) ? feedType + ":" + id : url(feedType, id)).hashCode();
+    }
+
+    /** Whether a feed type announces the live streams of another platform, see liveNotificationTargets.js. */
+    private static boolean isLiveFeedType(String feedType) {
+        return feedType.equals("twitch") || feedType.equals("kick");
     }
 
     static String url(String feedType, String id) {
         // RSS feed items lead to their own link
         if (feedType.equals(FEED_ITEM_FEED_TYPE)) return id;
-        // Twitch notifications lead to the live stream of the channel
-        if (feedType.equals("twitch")) return "https://www.twitch.tv/" + Uri.encode(id.substring(0, Math.max(0, id.indexOf('/'))));
+        // Notifications of other platforms lead to the live stream of the channel
+        if (isLiveFeedType(feedType)) {
+            return (feedType.equals("kick") ? "https://kick.com/" : "https://www.twitch.tv/") +
+                Uri.encode(id.substring(0, Math.max(0, id.indexOf('/'))));
+        }
         // Replies and hearts lead to their video or post with the comment highlighted, and their ID is
         // `videoId/commentId`, or `postId/commentId`. Post IDs start with Ug and are longer than the
         // 11 characters of video IDs, like getCommentNotificationTarget tells them apart. Like

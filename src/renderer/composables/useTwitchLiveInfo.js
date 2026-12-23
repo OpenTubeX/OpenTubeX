@@ -2,7 +2,6 @@ import { computed, shallowRef, watch } from 'vue'
 
 import { appFetch } from '../helpers/appFetch'
 import { isPlatformEnabled } from '../helpers/platformEnabled'
-import { markTwitchLiveNotificationsRead } from '../helpers/notificationHistory'
 import { createTwitchWatchTimeReporter } from '../helpers/twitchWatchTime'
 import { getPlatformCategoryRoute } from '../../platforms/routes'
 import { fetchTwitchStreamInfo } from '../../twitchFollows'
@@ -72,10 +71,5 @@ export function useTwitchLiveInfo({ mediaUrl, isLive, isPresented, watchedLogin 
 
   const watchTime = createTwitchWatchTimeReporter(watchedLogin)
 
-  /** Sees the notifications about the stream's channel going live */
-  function markNotificationsRead() {
-    if (login.value) markTwitchLiveNotificationsRead(login.value)
-  }
-
-  return { login, info, category, watchTime, markNotificationsRead }
+  return { login, info, category, watchTime }
 }

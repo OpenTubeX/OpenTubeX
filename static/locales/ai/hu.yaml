@@ -332,7 +332,7 @@ Subscriptions:
     Platform: Platform
     All Platforms: Összes platform
     Followed Channels: Követett csatornák más platformokon
-    Description: Kövessen csatornákat a Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili és media.ccc.de platformon, hogy feltöltéseiket a feliratkozásai Platformok lapján lássa. Keressen csatornákat a keresővel, vagy adja hozzá őket az oldaluk címével. Médiatartalmaik a yt-dlp segítségével játszhatók le.
+    Description: Kövessen csatornákat a Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili, Kick és media.ccc.de platformon, hogy feltöltéseiket a feliratkozásai Platformok lapján lássa. Keressen csatornákat a keresővel, vagy adja hozzá őket az oldaluk címével. Médiatartalmaik a yt-dlp segítségével játszhatók le.
     Platform Description: Kövessen csatornákat a {platform} platformon, hogy feltöltéseiket a feliratkozásai Platformok lapján lássa. Keressen csatornákat a keresővel, vagy adja hozzá őket az oldaluk címével. Médiatartalmaik a yt-dlp segítségével játszhatók le.
     Add Channel: Csatorna hozzáadása
     Search Or Paste Channel: Keressen, vagy illesszen be egy csatornacímet
@@ -1647,7 +1647,7 @@ Settings:
     Platforms:
       Other Platforms: Más platformok
       Enable Twitch Page: Twitch-oldal engedélyezése
-      Notify When Live: Értesítés, amikor a követett Twitch-csatornák élő adást indítanak
+      Notify When Live: Értesítés, amikor a követett Twitch- és Kick-csatornák élő adást indítanak
       PeerTube Search Server: PeerTube keresőszerver
       Invalid PeerTube Search Server: Adja meg egy PeerTube-példány vagy keresőindex címét.
       Auto Refresh Interval: Más platformok automatikus frissítésének időköze
@@ -3192,7 +3192,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Milyen gyakran frissíti automatikusan az OpenTubeX a más platformokon követett csatornáidat, amíg az alkalmazás nyitva van.
     Enable Twitch Page: "Twitch-oldalt ad a navigációhoz és a parancspalettához a kategóriák és élő csatornák böngészéséhez, valamint a Twitchen való kereséshez."
     PeerTube Search Server: Az a PeerTube-példány vagy keresőindex, amely Ön helyett keres a PeerTube-on, például az Ön által használt példány. Hagyja üresen, ha a SepiaSearch-csel, a példányokon átívelő keresőindexszel szeretne keresni.
-    Twitch Notify When Live: "Értesít, amikor egy követett Twitch-csatornád adást indít. Néhány percenként ellenőriz, amíg az alkalmazás nyitva van, és bezárt alkalmazásnál is, ha a háttérfrissítés be van kapcsolva."
+    Notify When Live: "Értesít, amikor egy követett Twitch- vagy Kick-csatornád adást indít. Néhány percenként ellenőriz, amíg az alkalmazás nyitva van, és bezárt alkalmazásnál is, ha a háttérfrissítés be van kapcsolva."
     Track Removed Videos: Ha egy videó eltűnik egy feliratkozott csatorna legújabb feltöltései közül, az OpenTubeX kétszer ellenőrzi, és felveszi az Eltávolított videók közé, ha törölték, priváttá vagy listázatlanná tették, vagy már nem érhető el. Csak olyan videókat vehet észre, amelyeket a hírfolyamok korábban listáztak, a régebbieket pedig időnként ellenőrzi. Egy csatornánál kikapcsolhatod a feliratkozási beállításaiban. A metaadatok előzményeit igényli, amely vele együtt bekapcsol. Ez megőrzi a videók címét és bélyegképét, törlése pedig az eltávolított videókat is törli.
     Check Older Videos: Milyen gyakran ellenőrzi az OpenTubeX azon videók egy részét, amelyek már nincsenek a követett csatornák legújabb feltöltései között, valamint néhány csatorna összes megtekintésének számát. Ha egy csatorna megtekintéseinek száma csökken, a videóit hamarabb ellenőrzi, de csak az egyes videók ellenőrzése dönti el, hogy eltávolították-e őket.
     Save Channel Data: "Menti az OpenTubeX által betöltött YouTube-csatornákat, lejátszási listákat és hírcsatornákat, hogy a csatornaoldalak offline is megnyíljanak, és a parancspaletta kereshessen a feliratkozásaid videóiban."

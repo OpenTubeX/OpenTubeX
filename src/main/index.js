@@ -45,8 +45,10 @@ import { FcastManager } from './fcast'
 import { handleTwitchAdFreeLivePlaylist, handleTwitchChatReplayPage, handleTwitchLiveVod, handleTwitchSubOnlyVod } from './twitchChat'
 import { applyTwitchPlaylistOrigin } from '../twitchPlaylistOrigin'
 import { removeBilibiliApiOrigin } from '../bilibiliApiOrigin'
+import { PLATFORM_METADATA } from '../platforms/routes'
+import { parseLiveStreamChannel } from '../liveNotificationTargets'
 import { createTwitchLiveAutoplay } from './twitchLiveAutoplay'
-import { createTwitchLiveNotifier, normalizeTwitchLiveConfiguration } from './twitchLiveNotifications'
+import { createPlatformLiveNotifier, normalizeLiveConfiguration } from './platformLiveNotifications'
 import { getTwitchLiveAutoplayRoute } from '../twitchFollows'
 import { parseTwitchChannelLogin } from '../twitchUrls'
 import { isLiveAutoplayTab } from './tabs/tabRoutes'
@@ -621,6 +623,8 @@ function runApp() {
       autoplayManager.activateTab(autoplayTabId)
       return
     }
+    // Live notifications lead to the stream, while the channel's address leads to its page everywhere else
+    if (parseLiveStreamChannel(url)) url = createAppRouteUrl(ROOT_APP_URL, '/external-media', { url })
     if (!mainWindow || mainWindow.isDestroyed()) {
       createWindowForOpenUrl(url, {
         reuseEmptyRootTab: true
@@ -647,7 +651,7 @@ function runApp() {
   }
 
   /**
-   * @param {import('./twitchLiveNotifications').TwitchLiveConfiguration} configuration
+   * @param {import('./platformLiveNotifications').PlatformLiveConfiguration} configuration
    */
   const getAutoplayChannels = configuration => configuration.channels.filter(channel => channel.autoplay)
   /** @type {Map<string, BrowserWindow>} The window of each tab that plays a stream on its own */
@@ -724,22 +728,27 @@ function runApp() {
       }
     }
   })
-  // Runs without windows too, for example while the app refreshes subscriptions from the tray.
-  const twitchLiveNotifier = createTwitchLiveNotifier({
-    file: path.join(userDataPath, 'twitch-live-notifications.json'),
+  // Run without windows too, for example while the app refreshes subscriptions from the tray.
+  const liveNotifiers = new Map(PLATFORM_METADATA.filter(platform => platform.liveNotifications).map(({ id: platform }) => [platform, createPlatformLiveNotifier({
+    platform,
+    file: path.join(userDataPath, `${platform}-live-notifications.json`),
     // Uses the session's proxy settings, like the background refresh requests.
     fetch: (url, options) => net.fetch(url, options),
     show: showUrlNotification,
     onLive: (live, configuration, channelIds) => {
-      sendToAppWindows(IpcChannels.TWITCH_LIVE_UPDATED, { live, channelIds })
-      twitchLiveAutoplay.update(live, getAutoplayChannels(configuration)).catch(() => {})
+      sendToAppWindows(IpcChannels.PLATFORM_LIVE_UPDATED, { platform, live, channelIds })
+      if (platform === 'twitch') twitchLiveAutoplay.update(live, getAutoplayChannels(configuration)).catch(() => {})
     }
-  })
-  handleTrusted(IpcChannels.TWITCH_LIVE_CONFIGURE, async (_event, configuration) => {
+  })]))
+  handleTrusted(IpcChannels.PLATFORM_LIVE_CONFIGURE, async (_event, platform, configuration) => {
+    const notifier = liveNotifiers.get(platform)
+    if (!notifier) return
     // Without these channels, the checks may stop, so their streams stop now.
     // Before the notifier's update, so overlapping ones apply in order.
-    twitchLiveAutoplay.setChannels(getAutoplayChannels(normalizeTwitchLiveConfiguration(configuration))).catch(() => {})
-    await twitchLiveNotifier.configure(configuration)
+    if (platform === 'twitch') {
+      twitchLiveAutoplay.setChannels(getAutoplayChannels(normalizeLiveConfiguration(platform, configuration))).catch(() => {})
+    }
+    await notifier.configure(configuration)
   })
   handleTrusted(IpcChannels.RUMBLE_FETCH, (_event, url) => fetchRumblePage(net, url))
   handleTrusted(IpcChannels.RUMBLE_PASS_CHALLENGE, (event, url) => passRumbleChallenge({
@@ -2455,7 +2464,7 @@ function runApp() {
     chromecast.stop().catch(error => console.error('Failed to stop Google Cast', error))
     fcast.stop().catch(error => console.error('Failed to stop FCast', error))
     backgroundSubscriptions.stop()
-    twitchLiveNotifier.stop()
+    for (const notifier of liveNotifiers.values()) notifier.stop()
     // Before the windows close, which closes the streams' tabs too
     twitchLiveAutoplay.stop()
     tray.remove()

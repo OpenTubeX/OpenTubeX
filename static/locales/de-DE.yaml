@@ -306,7 +306,7 @@ Subscriptions:
     Platform: Plattform
     All Platforms: Alle Plattformen
     Followed Channels: Gefolgte Kanäle auf anderen Plattformen
-    Description: Folge Kanälen auf Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili und media.ccc.de, um ihre Uploads im Plattformen-Tab deiner Abos zu sehen. Finde Kanäle über die Suche oder füge sie über die Adresse ihrer Seite hinzu. Ihre Medien werden mit yt-dlp abgespielt.
+    Description: Folge Kanälen auf Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili, Kick und media.ccc.de, um ihre Uploads im Plattformen-Tab deiner Abos zu sehen. Finde Kanäle über die Suche oder füge sie über die Adresse ihrer Seite hinzu. Ihre Medien werden mit yt-dlp abgespielt.
     Platform Description: Folge Kanälen auf {platform}, um ihre Uploads im Plattformen-Tab deiner Abos zu sehen. Finde Kanäle über die Suche oder füge sie über die Adresse ihrer Seite hinzu. Ihre Medien werden mit yt-dlp abgespielt.
     Add Channel: Kanal hinzufügen
     Search Or Paste Channel: Suchen oder Kanaladresse einfügen
@@ -1698,7 +1698,7 @@ Settings:
     Platforms:
       Other Platforms: Andere Plattformen
       Enable Twitch Page: Twitch-Seite aktivieren
-      Notify When Live: Benachrichtigen, wenn gefolgte Twitch-Kanäle live gehen
+      Notify When Live: Benachrichtigen, wenn gefolgte Twitch- und Kick-Kanäle live gehen
       PeerTube Search Server: PeerTube-Suchserver
       Invalid PeerTube Search Server: Gib die Adresse einer PeerTube-Instanz oder eines Suchindex ein.
       Auto Refresh Interval: Automatisches Aktualisierungsintervall für andere Plattformen
@@ -3904,7 +3904,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Wie oft OpenTubeX die Kanäle, denen du auf anderen Plattformen folgst, automatisch aktualisiert, während die App geöffnet ist.
     Enable Twitch Page: "Fügt der Navigation und der Befehlspalette eine Twitch-Seite hinzu, um Kategorien und Livekanäle zu durchstöbern und Twitch zu durchsuchen."
     PeerTube Search Server: "Die PeerTube-Instanz oder der Suchindex, der PeerTube für dich durchsucht, etwa die Instanz, die du nutzt. Lass das Feld leer, um mit SepiaSearch zu suchen, dem instanzübergreifenden Suchindex."
-    Twitch Notify When Live: "Benachrichtigt dich, wenn ein gefolgter Twitch-Kanal live geht. Prüft alle paar Minuten, solange die App offen ist, und bei geschlossener App, wenn Hintergrund-Aktualisierungen aktiv sind."
+    Notify When Live: "Benachrichtigt dich, wenn ein gefolgter Twitch- oder Kick-Kanal live geht. Prüft alle paar Minuten, solange die App offen ist, und bei geschlossener App, wenn Hintergrund-Aktualisierungen aktiv sind."
     Refresh Subscriptions While App Is Closed: "Aktualisiert Feeds im Hintergrund. Am Desktop bleibt OpenTubeX bis zum Beenden im Infobereich; auf Android entscheidet das System, wann."
     Notify About New Uploads: "Zeigt auf diesem Gerät Benachrichtigungen für Kanäle, deren Benachrichtigungen du in ihren Abo-Einstellungen aktiviert hast. OpenTubeX sucht beim Aktualisieren der Abos nach neuen Inhalten, wähle daher ein automatisches Aktualisierungsintervall. Um auch bei geschlossener App benachrichtigt zu werden, aktiviere zusätzlich die Aktualisierung bei geschlossener App."
     Track Removed Videos: "Verschwindet ein Video aus den neuesten Uploads eines abonnierten Kanals, prüft OpenTubeX es zweimal und führt es unter Entfernte Videos auf, wenn es gelöscht, privat gestellt, nicht gelistet oder nicht mehr verfügbar ist. Es kann nur Videos bemerken, die die Feeds zuvor aufgeführt haben, und prüft die älteren von Zeit zu Zeit. In den Abo-Einstellungen eines Kanals kannst du es für ihn ausschalten. Benötigt den Metadatenverlauf, der damit eingeschaltet wird. Er speichert ihre Titel und Vorschaubilder, und wenn du ihn löschst, werden auch die entfernten Videos gelöscht."

@@ -1,6 +1,7 @@
 // @ts-check
 import bilibili from './bilibili.js'
 import dailymotion from './dailymotion.js'
+import kick from './kick.js'
 import mediaccc from './mediaccc.js'
 import odysee from './odysee.js'
 import peertube from './peertube.js'
@@ -28,7 +29,7 @@ import {
  * PeerTube comes last, as it recognizes channel paths on any host.
  * @type {Platform[]}
  */
-export const PLATFORMS = [twitch, soundcloud, odysee, rumble, dailymotion, bilibili, mediaccc, peertube]
+export const PLATFORMS = [twitch, soundcloud, odysee, rumble, dailymotion, bilibili, kick, mediaccc, peertube]
 
 /**
  * @param {unknown} id

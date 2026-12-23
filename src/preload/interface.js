@@ -943,10 +943,11 @@ export default {
    */
   twitchAdFreeLivePlaylist: (login, allowAds, accessToken) => ipcRenderer.invoke(IpcChannels.TWITCH_AD_FREE_LIVE_PLAYLIST, login, allowAds, accessToken),
   /**
-   * Which followed Twitch channels the main process checks for live streams.
+   * Which followed channels of a platform the main process checks for live streams.
+   * @param {string} platform
    * @param {{ enabled: boolean, channels: { id: string, login: string, name: string, notify?: true, autoplay?: true }[], title: string }} configuration
    */
-  configureTwitchLiveNotifications: configuration => ipcRenderer.invoke(IpcChannels.TWITCH_LIVE_CONFIGURE, configuration),
+  configurePlatformLiveNotifications: (platform, configuration) => ipcRenderer.invoke(IpcChannels.PLATFORM_LIVE_CONFIGURE, platform, configuration),
   /**
    * Loads a Rumble page with the cookies of the app's session.
    * @param {string} url
@@ -961,11 +962,11 @@ export default {
    */
   passRumbleChallenge: url => ipcRenderer.invoke(IpcChannels.RUMBLE_PASS_CHALLENGE, url),
   /**
-   * @param {(update: { live: import('../twitchFollows').TwitchFeedItem[], channelIds: string[] }) => void} handler
-   * gets the live streams of the channels it checked
+   * @param {(update: { platform: string, live: import('../platforms/types').PlatformItem[], channelIds: string[] }) => void} handler
+   * gets the live streams of the channels it checked on a platform
    * @returns {() => void} removes the listener
    */
-  onTwitchLiveUpdated: handler => subscribe(IpcChannels.TWITCH_LIVE_UPDATED, handler),
+  onPlatformLiveUpdated: handler => subscribe(IpcChannels.PLATFORM_LIVE_UPDATED, handler),
 
   /**
    * @param {string} currentVideoId

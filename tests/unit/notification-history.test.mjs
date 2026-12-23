@@ -23,6 +23,7 @@ import {
   isNotificationAboutRoute,
   parseRecordedNotification,
   isThumbnailUrl,
+  getLocalNotificationTarget,
   markNotificationHistoryRead,
   normalizeNotificationHistory,
   removeNotificationHistoryEntry
@@ -427,6 +428,7 @@ test('dismissals match notifications about the same item on every device, except
   assert.equal(getNotificationKey({ kind: 'sync-blocked', path: '/settings', query: { section: 'sync' } }), null)
   // Android leaves out notifications by the targets that synced dismissals name.
   for (const target of [getUploadTarget('comment-reply', 'abcdefghijk/Ugxthread.reply'), getUploadTarget('twitch', 'some_login/123'),
+    getUploadTarget('kick', 'some-slug/123'),
     getUploadTarget('rss', 'https://example.com/feed?item=1&b=2')]) {
     assert.deepEqual(parseNotificationKey(getNotificationKey(target)), target)
   }
@@ -723,4 +725,22 @@ test('only dismissals mark entries read, which Linux cannot tell from expired no
     notification.emit('close', {})
     assert.deepEqual(read, expected, platform)
   }
+})
+
+test('live stream notifications of other platforms lead to their stream, which sees them', () => {
+  const twitch = getUploadTarget('twitch', 'streamer/123')
+  const kick = getUploadTarget('kick', 'streamer/123')
+  assert.deepEqual(kick, { kind: 'live', path: '/external-media', query: { url: 'https://kick.com/streamer', stream: '123' } })
+  assert.equal(getUploadTarget('kick', '../settings/123'), null)
+  assert.equal(getUploadTarget('kick', 'streamer/x'), null)
+
+  // iOS notifications of earlier versions named Twitch's target differently
+  assert.deepEqual(getLocalNotificationTarget({ liveStreamTarget: kick }), kick)
+  assert.deepEqual(getLocalNotificationTarget({ twitchLiveTarget: twitch }), twitch)
+
+  const entry = { ...kick, id: '1', title: 'Streamer is live', body: 'Stream', createdAt: 1, read: false }
+  assert.equal(isNotificationAboutRoute(entry, '/external-media', { url: 'https://kick.com/Streamer' }), true)
+  // The same name on another platform, or a video of the channel
+  assert.equal(isNotificationAboutRoute(entry, '/external-media', { url: 'https://www.twitch.tv/streamer' }), false)
+  assert.equal(isNotificationAboutRoute(entry, '/external-media', { url: 'https://kick.com/streamer/videos/01234567-89ab-4def-8123-456789abcdef' }), false)
 })

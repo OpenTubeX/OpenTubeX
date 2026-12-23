@@ -332,7 +332,7 @@ Subscriptions:
     Platform: Nền tảng
     All Platforms: Tất cả nền tảng
     Followed Channels: Kênh đang theo dõi trên các nền tảng khác
-    Description: Theo dõi các kênh trên Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili và media.ccc.de để xem nội dung họ tải lên trong thẻ Nền tảng của mục đăng ký. Tìm kênh bằng tính năng tìm kiếm hoặc thêm kênh bằng địa chỉ trang của kênh. Nội dung của các kênh được phát bằng yt-dlp.
+    Description: Theo dõi các kênh trên Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili, Kick và media.ccc.de để xem nội dung họ tải lên trong thẻ Nền tảng của mục đăng ký. Tìm kênh bằng tính năng tìm kiếm hoặc thêm kênh bằng địa chỉ trang của kênh. Nội dung của các kênh được phát bằng yt-dlp.
     Platform Description: Theo dõi các kênh trên {platform} để xem nội dung họ tải lên trong thẻ Nền tảng của mục đăng ký. Tìm kênh bằng tính năng tìm kiếm hoặc thêm kênh bằng địa chỉ trang của kênh. Nội dung của các kênh được phát bằng yt-dlp.
     Add Channel: Thêm kênh
     Search Or Paste Channel: Tìm kiếm hoặc dán địa chỉ kênh
@@ -1648,7 +1648,7 @@ Settings:
     Platforms:
       Other Platforms: Nền tảng khác
       Enable Twitch Page: Bật trang Twitch
-      Notify When Live: Thông báo khi các kênh Twitch đang theo dõi bắt đầu phát trực tiếp
+      Notify When Live: Thông báo khi các kênh Twitch và Kick đang theo dõi bắt đầu phát trực tiếp
       PeerTube Search Server: Máy chủ tìm kiếm PeerTube
       Invalid PeerTube Search Server: Nhập địa chỉ của một máy chủ PeerTube hoặc chỉ mục tìm kiếm.
       Auto Refresh Interval: Khoảng tự động làm mới nền tảng khác
@@ -3209,7 +3209,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Tần suất OpenTubeX tự động làm mới các kênh bạn theo dõi trên các nền tảng khác khi ứng dụng đang mở.
     Enable Twitch Page: "Thêm trang Twitch vào thanh điều hướng và bảng lệnh để duyệt danh mục, kênh đang phát trực tiếp và tìm kiếm trên Twitch."
     PeerTube Search Server: Máy chủ PeerTube hoặc chỉ mục tìm kiếm thay bạn tìm trên PeerTube, chẳng hạn máy chủ bạn đang dùng. Để trống để tìm bằng SepiaSearch, chỉ mục tìm kiếm trên nhiều máy chủ.
-    Twitch Notify When Live: "Thông báo khi một kênh Twitch bạn theo dõi bắt đầu phát trực tiếp. Kiểm tra vài phút một lần khi ứng dụng đang mở, và cả khi đã đóng nếu bật làm mới trong nền."
+    Notify When Live: "Thông báo khi một kênh Twitch hoặc Kick bạn theo dõi bắt đầu phát trực tiếp. Kiểm tra vài phút một lần khi ứng dụng đang mở, và cả khi đã đóng nếu bật làm mới trong nền."
     Track Removed Videos: Khi một video biến mất khỏi nội dung tải lên mới nhất của kênh bạn đăng ký, OpenTubeX sẽ kiểm tra hai lần và liệt kê video đó trong Video đã bị gỡ nếu video đã bị xóa, chuyển sang riêng tư, không liệt kê hoặc không còn khả dụng. Tính năng này chỉ nhận ra được các video mà nguồn cấp đã liệt kê trước đó, và thỉnh thoảng kiểm tra các video cũ hơn. Bạn có thể tắt tính năng này cho một kênh trong phần cài đặt đăng ký của kênh đó. Cần có lịch sử siêu dữ liệu, tính năng này sẽ được bật cùng. Lịch sử này lưu tiêu đề và hình thu nhỏ của video, và khi xóa lịch sử thì các video đã bị gỡ cũng bị xóa.
     Check Older Videos: Tần suất OpenTubeX kiểm tra một số video không còn nằm trong nội dung tải lên mới nhất của các kênh được theo dõi, cùng tổng lượt xem của một số kênh. Khi lượt xem của một kênh giảm, video của kênh đó sẽ được kiểm tra sớm hơn, nhưng chỉ lần kiểm tra từng video mới quyết định video đó có bị gỡ hay không.
     Save Channel Data: "Lưu các kênh YouTube, danh sách phát và nguồn cấp mà OpenTubeX tải, để trang kênh mở được khi ngoại tuyến và bảng lệnh có thể tìm kiếm video của các kênh đã đăng ký."

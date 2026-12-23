@@ -332,7 +332,7 @@ Subscriptions:
     Platform: Platform
     All Platforms: Tüm platformlar
     Followed Channels: Diğer platformlarda takip edilen kanallar
-    Description: Aboneliklerinizin Platformlar sekmesinde yüklemelerini görmek için Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili ve media.ccc.de'deki kanalları takip edin. Kanalları aramayla bulun veya sayfalarının adresiyle ekleyin. Medyaları yt-dlp ile oynatılır.
+    Description: Aboneliklerinizin Platformlar sekmesinde yüklemelerini görmek için Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili, Kick ve media.ccc.de'deki kanalları takip edin. Kanalları aramayla bulun veya sayfalarının adresiyle ekleyin. Medyaları yt-dlp ile oynatılır.
     Platform Description: Aboneliklerinizin Platformlar sekmesinde yüklemelerini görmek için {platform} platformundaki kanalları takip edin. Kanalları aramayla bulun veya sayfalarının adresiyle ekleyin. Medyaları yt-dlp ile oynatılır.
     Add Channel: Kanal Ekle
     Search Or Paste Channel: Arayın veya bir kanal adresi yapıştırın
@@ -1648,7 +1648,7 @@ Settings:
     Platforms:
       Other Platforms: Diğer Platformlar
       Enable Twitch Page: Twitch Sayfasını Etkinleştir
-      Notify When Live: Takip Edilen Twitch Kanalları Canlı Yayına Başladığında Bildir
+      Notify When Live: Takip Edilen Twitch ve Kick Kanalları Canlı Yayına Başladığında Bildir
       PeerTube Search Server: PeerTube arama sunucusu
       Invalid PeerTube Search Server: Bir PeerTube örneğinin veya arama dizininin adresini girin.
       Auto Refresh Interval: Diğer Platformların Otomatik Yenileme Aralığı
@@ -3192,7 +3192,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Uygulama açıkken OpenTubeX'in diğer platformlarda takip ettiğiniz kanalları ne sıklıkla otomatik olarak yenilediği.
     Enable Twitch Page: "Kategorilere ve canlı kanallara göz atmak ve Twitch'te arama yapmak için gezinmeye ve komut paletine bir Twitch sayfası ekler."
     PeerTube Search Server: Sizin için PeerTube’da arama yapan PeerTube örneği veya arama dizini; örneğin kullandığınız örnek. Birçok örnekteki arama dizini olan SepiaSearch ile aramak için boş bırakın.
-    Twitch Notify When Live: "Takip ettiğiniz bir Twitch kanalı yayına başladığında size bildirir. Uygulama açıkken birkaç dakikada bir kontrol eder; arka plan yenilemeleri açıksa uygulama kapalıyken de."
+    Notify When Live: "Takip ettiğiniz bir Twitch veya Kick kanalı yayına başladığında size bildirir. Uygulama açıkken birkaç dakikada bir kontrol eder; arka plan yenilemeleri açıksa uygulama kapalıyken de."
     Track Removed Videos: Abone olunan bir kanalın son yüklemelerinden bir video kaybolduğunda OpenTubeX onu iki kez denetler ve silinmiş, özel yapılmış, listelenmemiş yapılmış ya da artık kullanılamıyorsa Kaldırılan Videolar altında listeler. Yalnızca akışların daha önce listelediği videoları fark edebilir ve eski olanları zaman zaman denetler. Bir kanal için bunu kanalın abonelik ayarlarından kapatabilirsiniz. Bununla birlikte açılan meta veri geçmişini gerektirir. Meta veri geçmişi videoların başlıklarını ve küçük resimlerini saklar; temizlenmesi kaldırılan videoları da temizler.
     Check Older Videos: OpenTubeX'in izlenen kanalların son yüklemeleri arasında artık bulunmayan videoların bir kısmını ve bazı kanalların toplam görüntülenme sayısını ne sıklıkla denetleyeceği. Bir kanalın görüntülenme sayısı düştüğünde videoları daha erken denetlenir, ancak bir videonun kaldırılıp kaldırılmadığına yalnızca o videonun denetimi karar verir.
     Save Channel Data: "OpenTubeX'in yüklediği YouTube kanallarını, oynatma listelerini ve akışları kaydeder; böylece kanal sayfaları çevrim dışı açılabilir ve komut paleti abone olunan kanalların videolarında arama yapabilir."

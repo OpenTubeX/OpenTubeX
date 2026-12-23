@@ -332,7 +332,7 @@ Subscriptions:
     Platform: Alusta
     All Platforms: Kaikki alustat
     Followed Channels: Seuratut kanavat muilla alustoilla
-    Description: Seuraa kanavia palveluissa Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili ja media.ccc.de, niin näet niiden lataukset tilaustesi Alustat-välilehdellä. Etsi kanavia haulla tai lisää ne niiden sivun osoitteella. Niiden media toistetaan yt-dlp:llä.
+    Description: Seuraa kanavia palveluissa Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili, Kick ja media.ccc.de, niin näet niiden lataukset tilaustesi Alustat-välilehdellä. Etsi kanavia haulla tai lisää ne niiden sivun osoitteella. Niiden media toistetaan yt-dlp:llä.
     Platform Description: Seuraa kanavia palvelussa {platform}, niin näet niiden lataukset tilaustesi Alustat-välilehdellä. Etsi kanavia haulla tai lisää ne niiden sivun osoitteella. Niiden media toistetaan yt-dlp:llä.
     Add Channel: Lisää kanava
     Search Or Paste Channel: Hae tai liitä kanavan osoite
@@ -1648,7 +1648,7 @@ Settings:
     Platforms:
       Other Platforms: Muut alustat
       Enable Twitch Page: Ota Twitch-sivu käyttöön
-      Notify When Live: Ilmoita, kun seuratut Twitch-kanavat aloittavat suoratoiston
+      Notify When Live: Ilmoita, kun seuratut Twitch- ja Kick-kanavat aloittavat suoratoiston
       PeerTube Search Server: PeerTube-hakupalvelin
       Invalid PeerTube Search Server: Anna PeerTube-instanssin tai hakuindeksin osoite.
       Auto Refresh Interval: Muiden alustojen automaattisen päivityksen aikaväli
@@ -3201,7 +3201,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Kuinka usein OpenTubeX päivittää muilla alustoilla seuraamasi kanavat automaattisesti, kun sovellus on auki.
     Enable Twitch Page: "Lisää navigointiin ja komentopalettiin Twitch-sivun, jolla voit selata luokkia ja suoria kanavia sekä hakea Twitchistä."
     PeerTube Search Server: PeerTube-instanssi tai hakuindeksi, joka hakee PeerTubesta puolestasi, kuten käyttämäsi instanssi. Jätä tyhjäksi, jos haluat hakea SepiaSearchilla, joka on useiden instanssien hakuindeksi.
-    Twitch Notify When Live: "Ilmoittaa, kun seuraamasi Twitch-kanava aloittaa lähetyksen. Tarkistaa muutaman minuutin välein sovelluksen ollessa auki, ja suljettuna, jos taustapäivitykset ovat käytössä."
+    Notify When Live: "Ilmoittaa, kun seuraamasi Twitch- tai Kick-kanava aloittaa lähetyksen. Tarkistaa muutaman minuutin välein sovelluksen ollessa auki, ja suljettuna, jos taustapäivitykset ovat käytössä."
     Track Removed Videos: Kun video katoaa tilatun kanavan uusimmista latauksista, OpenTubeX tarkistaa sen kahdesti ja lisää sen Kadonneet videot -luetteloon, jos se on poistettu, muutettu yksityiseksi tai listaamattomaksi tai se ei ole enää saatavilla. Se huomaa vain videot, jotka syötteet ovat aiemmin listanneet, ja tarkistaa vanhemmat ajoittain. Voit poistaa sen käytöstä kanavalta sen tilausasetuksissa. Vaatii metatietohistorian, joka otetaan käyttöön samalla. Historia säilyttää videoiden otsikot ja pikkukuvat, ja sen tyhjentäminen tyhjentää myös kadonneet videot.
     Check Older Videos: Kuinka usein OpenTubeX tarkistaa osan videoista, jotka eivät enää ole seurattujen kanavien uusimpien latausten joukossa, sekä joidenkin kanavien katselukertojen kokonaismäärän. Kun kanavan katselukerrat vähenevät, sen videot tarkistetaan aiemmin, mutta vain kunkin videon oma tarkistus ratkaisee, onko se poistettu.
     Save Channel Data: "Tallentaa OpenTubeXin lataamat YouTube-kanavat, soittolistat ja syötteet, jotta kanavasivut aukeavat ilman verkkoyhteyttä ja komentopaletti voi hakea tilaustesi videoista."

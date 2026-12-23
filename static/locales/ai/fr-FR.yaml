@@ -304,7 +304,7 @@ Subscriptions:
     Platform: Plateforme
     All Platforms: Toutes les plateformes
     Followed Channels: Chaînes suivies sur d’autres plateformes
-    Description: Suivez des chaînes sur Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili et media.ccc.de pour voir leurs mises en ligne dans l’onglet Plateformes de vos abonnements. Trouvez des chaînes avec la recherche ou ajoutez-les par l’adresse de leur page. Leurs médias sont lus avec yt-dlp.
+    Description: Suivez des chaînes sur Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili, Kick et media.ccc.de pour voir leurs mises en ligne dans l’onglet Plateformes de vos abonnements. Trouvez des chaînes avec la recherche ou ajoutez-les par l’adresse de leur page. Leurs médias sont lus avec yt-dlp.
     Platform Description: Suivez des chaînes sur {platform} pour voir leurs mises en ligne dans l’onglet Plateformes de vos abonnements. Trouvez des chaînes avec la recherche ou ajoutez-les par l’adresse de leur page. Leurs médias sont lus avec yt-dlp.
     Add Channel: Ajouter une chaîne
     Search Or Paste Channel: Recherchez ou collez l'adresse d'une chaîne
@@ -1619,7 +1619,7 @@ Settings:
     Platforms:
       Other Platforms: Autres plateformes
       Enable Twitch Page: Activer la page Twitch
-      Notify When Live: Notifier quand les chaînes Twitch suivies passent en direct
+      Notify When Live: Notifier quand les chaînes Twitch et Kick suivies passent en direct
       PeerTube Search Server: Serveur de recherche PeerTube
       Invalid PeerTube Search Server: Saisissez l’adresse d’une instance PeerTube ou d’un index de recherche.
       Auto Refresh Interval: Intervalle d’actualisation automatique des autres plateformes
@@ -3161,7 +3161,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Fréquence à laquelle OpenTubeX actualise automatiquement les chaînes que vous suivez sur d’autres plateformes lorsque l’application est ouverte.
     Enable Twitch Page: "Ajoute une page Twitch à la navigation et à la palette de commandes pour parcourir les catégories et les chaînes en direct et faire des recherches sur Twitch."
     PeerTube Search Server: L’instance PeerTube ou l’index de recherche qui effectue vos recherches sur PeerTube, comme l’instance que vous utilisez. Laissez vide pour rechercher avec SepiaSearch, l’index de recherche couvrant de nombreuses instances.
-    Twitch Notify When Live: "Vous avertit lorsqu’une chaîne Twitch suivie commence un stream. Vérifie toutes les quelques minutes lorsque l’application est ouverte, et aussi une fois fermée si les actualisations en arrière-plan sont activées."
+    Notify When Live: "Vous avertit lorsqu’une chaîne Twitch ou Kick suivie commence un stream. Vérifie toutes les quelques minutes lorsque l’application est ouverte, et aussi une fois fermée si les actualisations en arrière-plan sont activées."
     Track Removed Videos: Lorsqu'une vidéo disparaît des dernières mises en ligne d'une chaîne suivie, OpenTubeX la vérifie deux fois et l'ajoute aux Vidéos retirées si elle a été supprimée, rendue privée ou non répertoriée, ou si elle n'est plus disponible. Il ne peut repérer que les vidéos déjà listées dans les flux, et vérifie les plus anciennes de temps en temps. Vous pouvez le désactiver pour une chaîne dans ses paramètres d'abonnement. Nécessite l'historique des métadonnées, qui s'active en même temps. Celui-ci conserve leurs titres et miniatures, et l'effacer efface aussi les vidéos retirées.
     Check Older Videos: Fréquence à laquelle OpenTubeX vérifie une partie des vidéos qui ne figurent plus parmi les dernières mises en ligne des chaînes suivies, ainsi que le nombre total de vues de certaines chaînes. Lorsque le nombre de vues d'une chaîne baisse, ses vidéos sont vérifiées plus tôt, mais seule la vérification de chaque vidéo détermine si elle a été retirée.
     Save Channel Data: "Enregistre les chaînes YouTube, playlists et flux que charge OpenTubeX, afin que les pages des chaînes s’ouvrent hors ligne et que la palette de commandes puisse rechercher dans les vidéos de vos abonnements."

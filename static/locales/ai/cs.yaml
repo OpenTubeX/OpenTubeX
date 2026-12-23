@@ -332,7 +332,7 @@ Subscriptions:
     Platform: Platforma
     All Platforms: Všechny platformy
     Followed Channels: Sledované kanály na jiných platformách
-    Description: Sledujte kanály na platformách Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili a media.ccc.de a jejich nově nahraný obsah uvidíte na kartě Platformy ve svých odběrech. Kanály najdete pomocí vyhledávání, nebo je přidejte podle adresy jejich stránky. Jejich média se přehrávají pomocí yt-dlp.
+    Description: Sledujte kanály na platformách Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili, Kick a media.ccc.de a jejich nově nahraný obsah uvidíte na kartě Platformy ve svých odběrech. Kanály najdete pomocí vyhledávání, nebo je přidejte podle adresy jejich stránky. Jejich média se přehrávají pomocí yt-dlp.
     Platform Description: Sledujte kanály na platformě {platform} a jejich nově nahraný obsah uvidíte na kartě Platformy ve svých odběrech. Kanály najdete pomocí vyhledávání, nebo je přidejte podle adresy jejich stránky. Jejich média se přehrávají pomocí yt-dlp.
     Add Channel: Přidat kanál
     Search Or Paste Channel: Hledejte nebo vložte adresu kanálu
@@ -1647,7 +1647,7 @@ Settings:
     Platforms:
       Other Platforms: Jiné platformy
       Enable Twitch Page: Povolit stránku Twitch
-      Notify When Live: Upozornit, když sledované kanály na Twitchi začnou vysílat
+      Notify When Live: Upozornit, když sledované kanály na Twitchi a Kicku začnou vysílat
       PeerTube Search Server: Vyhledávací server PeerTube
       Invalid PeerTube Search Server: Zadejte adresu instance PeerTube nebo vyhledávacího indexu.
       Auto Refresh Interval: Interval automatického obnovení jiných platforem
@@ -3191,7 +3191,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Jak často OpenTubeX automaticky obnovuje kanály, které sledujete na jiných platformách, když je aplikace otevřená.
     Enable Twitch Page: "Přidá stránku Twitch do navigace a palety příkazů pro procházení kategorií a živých kanálů a vyhledávání na Twitchi."
     PeerTube Search Server: Instance PeerTube nebo vyhledávací index, který za vás prohledává PeerTube, například instance, kterou používáte. Ponechte prázdné, chcete-li hledat pomocí SepiaSearch, vyhledávacího indexu napříč instancemi.
-    Twitch Notify When Live: "Upozorní vás, když sledovaný kanál na Twitchi začne vysílat. Kontroluje každých několik minut, dokud je otevřený, a když je zavřený, pokud jsou zapnuté aktualizace na pozadí."
+    Notify When Live: "Upozorní vás, když sledovaný kanál na Twitchi nebo Kicku začne vysílat. Kontroluje každých několik minut, dokud je otevřený, a když je zavřený, pokud jsou zapnuté aktualizace na pozadí."
     Track Removed Videos: Když video zmizí z nejnovějších nahrávek odebíraného kanálu, OpenTubeX ho dvakrát zkontroluje a zařadí do Odstraněných videí, pokud bylo smazáno, nastaveno jako soukromé nebo neveřejné, nebo již není dostupné. Všimne si jen videí, která se dříve objevila v přehledech odběrů, a ta starší čas od času zkontroluje. Pro kanál to můžete vypnout v jeho nastavení odběru. Vyžaduje historii metadat, která se zapne spolu s touto funkcí. Historie uchovává jejich názvy a náhledy a její vymazání vymaže i odstraněná videa.
     Check Older Videos: Jak často OpenTubeX kontroluje část videí, která už nepatří mezi nejnovější nahrávky sledovaných kanálů, a celkový počet zhlédnutí některých kanálů. Když počet zhlédnutí kanálu klesne, jeho videa se zkontrolují dříve, ale o tom, zda bylo video odstraněno, rozhoduje jen kontrola každého videa.
     Save Channel Data: "Ukládá kanály YouTube, playlisty a zdroje, které OpenTubeX načte, aby se stránky kanálů otevíraly bez připojení a paleta příkazů mohla vyhledávat ve videích vašich odběrů."
