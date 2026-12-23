@@ -651,7 +651,7 @@ test.describe('manual comment loading', () => {
     await ownerReplyThreadElement.dispose()
   })
 
-  test('activates the view, hide, and load more buttons with the keyboard without toggling playback', async ({ app, page }) => {
+  test('activates the view and load more buttons with the keyboard without toggling playback', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     const video = await waitForPlayback(page)
@@ -663,10 +663,6 @@ test.describe('manual comment loading', () => {
     )
     await viewComments.press('Space')
     const firstPage = await (await firstPageResponse).json()
-    await expect(page.locator('.commentsTitle')).toBeVisible()
-    await page.locator('.commentTitleAction').press('Space')
-    await expect(comments).toHaveCount(0)
-    await viewComments.press('Enter')
     await expect(comments.first()).toBeVisible()
 
     const secondPageComment = firstPage.onResponseReceivedEndpoints[1].reloadContinuationItemsCommand.continuationItems

@@ -18,7 +18,8 @@ test('phone sheet header controls preserve taps and allow touch drags', { tag: '
   await setWindowSize(app, page, { width: 480, height: 800 })
   const watch = await watchViewHandle(page)
   const sheet = page.locator('.dockedSheet[open]')
-  const hide = sheet.locator('.mobileSheetHeader').getByRole('button', { name: 'Hide Comments', exact: true })
+  const filter = sheet.locator('.mobileSheetHeader').getByRole('button', { name: 'Filter loaded comments', exact: true })
+  const filters = page.getByRole('dialog', { name: 'Comment filters', exact: true })
   const session = await page.context().newCDPSession(page)
   await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
   async function gesture(target, distance = 0) {
@@ -38,17 +39,17 @@ test('phone sheet header controls preserve taps and allow touch drags', { tag: '
   }
   await watch.evaluate(vm => vm.openPhonePanel('comments'))
   await expect(sheet.locator('.comment').first()).toBeVisible()
-  await gesture(hide, 2)
-  await expect(sheet.getByText('Click to View Comments', { exact: true })).toBeVisible()
-  await gesture(sheet.getByText('Click to View Comments', { exact: true }))
-  await expect(sheet.locator('.comment').first()).toBeVisible()
+  await gesture(filter, 2)
+  await expect(filters).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(filters).toHaveCount(0)
 
   const top = (await sheet.boundingBox()).y
-  await gesture(hide, 30)
-  await expect(sheet.locator('.comment').first()).toBeVisible()
+  await gesture(filter, 30)
   await expect.poll(async () => (await sheet.boundingBox()).y).toBeCloseTo(top, 0)
+  await expect(filters).toHaveCount(0)
 
-  for (const target of [sheet.locator('.mobileSheetHeader h3'), hide, sheet.locator('.mobileSheetHeader > button').last()]) {
+  for (const target of [sheet.locator('.mobileSheetHeader h3'), filter, sheet.locator('.mobileSheetHeader > button').last()]) {
     await gesture(target, 110)
     await expect(sheet).toHaveCount(0)
     await watch.evaluate(vm => vm.openPhonePanel('comments'))

@@ -267,10 +267,6 @@
   margin: 0;
   padding-block: 0;
   letter-spacing: -0.01em;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
   flex: 0 0 auto;
   max-inline-size: 100%;
 }
@@ -513,10 +509,6 @@
 .commentThreadLineToggle:focus-visible {
   outline: 2px solid currentcolor;
   outline-offset: 2px;
-}
-
-.btn.commentTitleAction {
-  margin: 0;
 }
 
 .commentThumbnail {

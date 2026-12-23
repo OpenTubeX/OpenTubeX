@@ -16,7 +16,7 @@ test.describe('comment header spacing', { tag: '@scale' }, () => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setMinimumSize(0, 0))
-    await resizeViewport(app, page, 300, uiScale)
+    await resizeViewport(app, page, 250, uiScale)
     await (await watchViewHandle(page)).evaluate(view => view.openPhonePanel('comments'))
     const sheet = page.locator('.mobileSheet[open]')
     const header = sheet.locator('.mobileSheetHeader')
@@ -49,7 +49,7 @@ test.describe('comment header spacing', { tag: '@scale' }, () => {
     await expect(page.getByRole('menuitem', { name: 'Reload Comments' })).toHaveCount(0)
 
     // Hiding the icon alone makes room for every action.
-    await resizeViewport(app, page, 340, uiScale)
+    await resizeViewport(app, page, 300, uiScale)
     await expect(header.getByRole('button', { name: 'Reload Comments' })).toBeVisible()
     await expect(header.getByRole('button', { name: 'More', exact: true })).toBeHidden()
     await expect(icon).toBeHidden()
