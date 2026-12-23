@@ -885,7 +885,9 @@ function chooseVideoFormat(formats, decodingInfos, selectedAudio, prefs) {
   if (!chosen) return { video: null, unanswered: [] }
 
   decidingWidths.add(chosen.video.width)
-  const rivals = allowedCandidates.filter(variant => decidingWidths.has(variant.video.width))
+  // The fallback codec only plays resolutions above the highest candidate
+  if (fallbackPrefixes.length > 0) decidingWidths.add(Math.max(...candidates.map(variant => variant.video.width)))
+  const rivals = candidates.filter(variant => decidingWidths.has(variant.video.width))
   return {
     video: chosen.format,
     unanswered: [...new Set([chosen, ...rivals].map(variant => variant.format))]

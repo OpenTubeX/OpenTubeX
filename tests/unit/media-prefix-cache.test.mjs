@@ -573,6 +573,8 @@ test('prefetches the codec that the player will choose, unless the video was lef
     // The fallback only plays resolutions above all of the preferred codec's
     const vp9WithGap = [video(243, 'vp9', 640, 360, 400_000), video(313, 'vp9', 3840, 2160, 15_000_000)]
     assert.equal(await pick([...vp9WithGap, formats[2]], '1080', 'av1'), 243)
+    const unsupportedVp9 = video(337, 'vp09.02.51.10', 3840, 2160, 16_000_000)
+    assert.equal(await pick([video(243, 'vp09.00.21.08', 640, 360, 400_000), unsupportedVp9, formats[2]], '1080', 'av1'), 399)
     // Ultrawide videos count as the quality of their 16:9 equivalent
     assert.equal(await pick([video(271, 'vp9', 2560, 1080, 6_000_000), video(247, 'vp9', 1280, 720, 1_400_000)], '1080', 'auto'), 247)
 
