@@ -66,6 +66,7 @@ const SETTING_PERFORMANCE_IMPACTS = new Map([
   ['defaultQuality', { level: 'moderate', resources: ['Network', 'CPU'] }],
   // AV1 is decoded in software on hardware that lacks an AV1 decoder
   ['preferredVideoCodec', { level: 'moderate', resources: ['CPU'] }],
+  ['fallbackVideoCodec', { level: 'moderate', resources: ['CPU'] }],
   // yt-dlp starts an extraction process for every video
   ['videoPlaybackEngine', { level: 'moderate', resources: ['CPU'] }],
   // runs a yt-dlp extraction for each upcoming video

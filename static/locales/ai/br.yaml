@@ -671,6 +671,7 @@ Settings:
     Switch to New Tabs: "Mont d’an ivinelloù nevez"
     Close Window With Last Tab: 'Serriñ ar prenestr pa vez serret an ivinell ziwezhañ'
     Preferred Video Codec: Kodek video gwellañ karet
+    Fallback Video Codec: Kodek video erlec'hiañ
     Always Use Backup Media Server: "Implijout atav ar servijer media a-gein"
     Automatically switch stream extraction methods: "Cheñch hentennadoù eztennañ al lanvioù ent emgefre"
     Enable Tabs: "Gweredekaat an ivinelloù"
@@ -3065,6 +3066,9 @@ Tooltips:
       VP9: ur c'hempouez etre efedusted ha kenglotadusted, hegerz peurliesañ betek an diarunusted uhelañ.
       H.264: an aesañ da zigodañ war kazi pep trevnad, met implijout a ra muioc'h a roadennoù hag a-wechoù n'a ket pelloc'h eget 1080p.
       Arloet e vo ar c'hemmoù d'ar video da-heul. Ma n'eo ket hegerz ar c'hodek dibabet, e vo implijet unan all.
+    Fallback Video Codec: |
+      Implijet pa n'eo ket hegerz ur video er c'hodek dibabet, hag evit diarunustedoù uheloc'h eget re ar c'hodek dibabet ma c'hall ho trevnad o digodañ gant periant.
+      Ar mod emgefreek ne ra nemet erlec'hiañ ur c'hodek dibabet a vank, hag a zibab, mar gall, unan a c'hall bezañ digodet gant periant ho trevnad.
     Always Use Backup Media Server: "Kas a ra ar videoioù diwar ar servijer a-gein meneget gant YouTube e-lec'h an hini roet, da skouer pa vez gorrek alies krubuilh ho pourchaser kenrouedad. A-hend-all ne cheñch OpenTubeX nemet pa ne respont ket ar servijer roet."
     Automatically switch stream extraction methods: "Klask yt-dlp ma c’hwit al lenn enkorfet, pe al lenn enkorfet ma c’hwit yt-dlp."
     Enable Tabs: "Chom a ra ar bajenn vremanel digor. Miret e vez an ivinelloù all, zoken goude adlocʼhañ an arload; gweredekait an ivinelloù en-dro evit o adsevel."

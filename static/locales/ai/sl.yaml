@@ -788,6 +788,7 @@ Settings:
     Switch to New Tabs: "Preklopi na nove zavihke"
     Close Window With Last Tab: 'Zapri okno ob zaprtju zadnjega zavihka'
     Preferred Video Codec: Prednostni video kodek
+    Fallback Video Codec: Nadomestni video kodek
     Always Use Backup Media Server: "Vedno uporabi rezervni predstavnostni strežnik"
     Automatically switch stream extraction methods: "Samodejno preklapljaj metode pridobivanja tokov"
     Enable Tabs: "Omogoči zavihke"
@@ -3546,6 +3547,9 @@ Tooltips:
       VP9: ravnovesje med učinkovitostjo in združljivostjo, običajno na voljo do najvišje ločljivosti.
       H.264: najlažji za dekodiranje na skoraj vsaki napravi, vendar porabi več podatkov in se običajno konča pri 1080p.
       Spremembe veljajo od naslednjega videoposnetka. Če želeni kodek ni na voljo, se uporabi drug.
+    Fallback Video Codec: |
+      Uporabi se, kadar videoposnetek ni na voljo v želenem kodeku, in za višje ločljivosti, kot jih ponuja želeni kodek, če jih vaša naprava lahko dekodira strojno.
+      Samodejni način nadomesti le manjkajoči želeni kodek in po možnosti izbere takega, ki ga vaša naprava lahko dekodira strojno.
     Always Use Backup Media Server: "Predvaja videoposnetke z rezervnega strežnika, ki ga navede YouTube, namesto z dodeljenega, na primer kadar je predpomnilnik vašega ponudnika interneta pogosto počasen. Sicer OpenTubeX preklopi le, ko dodeljeni strežnik ne odgovarja."
     Automatically switch stream extraction methods: "Poskusi yt-dlp, če vgrajeno predvajanje ne uspe, ali vgrajeno predvajanje, če yt-dlp ne uspe."
     Enable Tabs: "Trenutna stran ostane odprta. Drugi zavihki se ohranijo tudi po ponovnem zagonu aplikacije; znova omogočite zavihke, da jih obnovite."

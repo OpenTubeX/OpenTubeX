@@ -82,11 +82,28 @@
         <FtSelect
           hide-label
           :placeholder="t('Settings.General Settings.Preferred Video Codec')"
-          :value="store.getters.getPreferredVideoCodec"
+          :value="preferredVideoCodec"
           setting-key="preferredVideoCodec"
-          :select-names="[t('Settings.Player Settings.Default Quality.Auto'), 'AV1', 'VP9', 'H.264']"
-          :select-values="['auto', 'av1', 'vp9', 'h264']"
-          @change="store.dispatch('updatePreferredVideoCodec', $event)"
+          :select-names="codecNames"
+          :select-values="CODEC_VALUES"
+          @change="preferredVideoCodec = $event"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        v-if="preferredVideoCodec !== 'auto'"
+        :title="t('Settings.General Settings.Fallback Video Codec')"
+        :tooltip="t('Tooltips.General Settings.Fallback Video Codec')"
+        :icon="['fas', 'right-left']"
+        performance-impact-key="fallbackVideoCodec"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Fallback Video Codec')"
+          :value="fallbackVideoCodec === preferredVideoCodec ? 'auto' : fallbackVideoCodec"
+          setting-key="fallbackVideoCodec"
+          :select-names="codecNames.filter((_, index) => CODEC_VALUES[index] !== preferredVideoCodec)"
+          :select-values="CODEC_VALUES.filter(codec => codec !== preferredVideoCodec)"
+          @change="fallbackVideoCodec = $event"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -285,6 +302,7 @@ const SELF_HOSTED_INVIDIOUS = !!process.env.SELF_HOSTED_INVIDIOUS
 const SHOW_LOCAL_API_EXTENSION_HINT = !process.env.IS_ELECTRON && !IS_CAPACITOR && !SUPPORTS_LOCAL_API
 const PLAYBACK_ENGINE_VALUES = ['built-in', 'yt-dlp']
 const BUILT_IN_STREAMS_VALUES = ['auto', 'sabr']
+const CODEC_VALUES = ['auto', 'av1', 'vp9', 'h264']
 
 const { t } = useI18n()
 
@@ -299,6 +317,15 @@ const builtInStreamsNames = computed(() => [
 ])
 
 const videoPlaybackEngine = useSetting('videoPlaybackEngine')
+
+const codecNames = computed(() => [t('Settings.Player Settings.Default Quality.Auto'), 'AV1', 'VP9', 'H.264'])
+const preferredVideoCodec = useSetting('preferredVideoCodec')
+const fallbackVideoCodec = useSetting('fallbackVideoCodec')
+
+// The fallback then shows Auto, so it must not return once another codec is preferred
+watch(preferredVideoCodec, (codec) => {
+  if (fallbackVideoCodec.value === codec) fallbackVideoCodec.value = 'auto'
+})
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const backendFallback = computed(() => store.getters.getBackendFallback)

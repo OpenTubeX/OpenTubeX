@@ -671,6 +671,7 @@ Settings:
     Switch to New Tabs: "Växla till nya flikar"
     Close Window With Last Tab: 'Stäng fönstret när den sista fliken stängs'
     Preferred Video Codec: Föredragen videokodek
+    Fallback Video Codec: Reservvideokodek
     Always Use Backup Media Server: "Använd alltid reservmedieservern"
     Automatically switch stream extraction methods: "Byt automatiskt mellan metoder för strömutvinning"
     Enable Tabs: "Aktivera flikar"
@@ -3054,6 +3055,9 @@ Tooltips:
       VP9: en balans mellan effektivitet och kompatibilitet, oftast tillgänglig upp till högsta upplösningen.
       H.264: lättast att avkoda på nästan alla enheter, men använder mer data och slutar oftast vid 1080p.
       Ändringar gäller från nästa video. Om den föredragna kodeken inte är tillgänglig används en annan.
+    Fallback Video Codec: |
+      Används när en video inte är tillgänglig i den föredragna kodeken, och för högre upplösningar än den föredragna kodeken erbjuder om din enhet kan avkoda dem med hårdvara.
+      Automatiskt ersätter bara en föredragen kodek som saknas, och väljer om möjligt en som din enhet kan avkoda med hårdvara.
     Always Use Backup Media Server: "Strömmar videor från den reservserver som YouTube anger i stället för den tilldelade, till exempel när din internetleverantörs cache ofta är långsam. Annars byter OpenTubeX bara när den tilldelade servern inte svarar."
     Automatically switch stream extraction methods: "Prova yt-dlp om den inbyggda uppspelningen misslyckas, eller inbyggd uppspelning om yt-dlp misslyckas."
     Enable Tabs: "Håller den aktuella sidan öppen. Andra flikar behålls även efter att appen startats om; aktivera flikar igen för att återställa dem."

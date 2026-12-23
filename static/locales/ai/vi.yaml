@@ -671,6 +671,7 @@ Settings:
     Switch to New Tabs: "Chuyển sang thẻ mới"
     Close Window With Last Tab: 'Đóng cửa sổ khi đóng thẻ cuối cùng'
     Preferred Video Codec: Codec video ưu tiên
+    Fallback Video Codec: Codec video dự phòng
     Always Use Backup Media Server: "Luôn dùng máy chủ phương tiện dự phòng"
     Automatically switch stream extraction methods: "Tự động chuyển đổi phương thức trích xuất luồng"
     Enable Tabs: "Bật thẻ"
@@ -3071,6 +3072,9 @@ Tooltips:
       VP9: cân bằng giữa hiệu quả và khả năng tương thích, thường có đến độ phân giải cao nhất.
       H.264: dễ giải mã nhất trên hầu hết mọi thiết bị, nhưng tốn nhiều dữ liệu hơn và thường chỉ đến 1080p.
       Thay đổi áp dụng cho video tiếp theo. Nếu codec ưu tiên không khả dụng, một codec khác sẽ được dùng.
+    Fallback Video Codec: |
+      Được dùng khi video không có sẵn ở codec ưu tiên, và cho độ phân giải cao hơn mức codec ưu tiên cung cấp nếu thiết bị của bạn có thể giải mã bằng phần cứng.
+      Chế độ tự động chỉ thay thế codec ưu tiên bị thiếu và, nếu có thể, chọn codec mà thiết bị của bạn có thể giải mã bằng phần cứng.
     Always Use Backup Media Server: "Phát video từ máy chủ dự phòng mà YouTube chỉ định thay vì máy chủ được gán, ví dụ khi bộ nhớ đệm của nhà cung cấp internet của bạn thường chậm. Nếu không, OpenTubeX chỉ chuyển khi máy chủ được gán không phản hồi."
     Automatically switch stream extraction methods: "Thử yt-dlp nếu trình phát tích hợp bị lỗi, hoặc trình phát tích hợp nếu yt-dlp bị lỗi."
     Enable Tabs: "Giữ trang hiện tại mở. Các thẻ khác vẫn được giữ ngay cả sau khi khởi động lại ứng dụng; bật lại thẻ để khôi phục chúng."

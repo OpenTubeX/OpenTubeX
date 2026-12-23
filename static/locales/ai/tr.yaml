@@ -671,6 +671,7 @@ Settings:
     Switch to New Tabs: "Yeni sekmelere geç"
     Close Window With Last Tab: 'Son sekme kapatılınca pencereyi kapat'
     Preferred Video Codec: Tercih edilen video codec'i
+    Fallback Video Codec: Yedek video codec'i
     Always Use Backup Media Server: "Her zaman yedek medya sunucusunu kullan"
     Automatically switch stream extraction methods: "Akış çıkarma yöntemlerini otomatik değiştir"
     Enable Tabs: "Sekmeleri Etkinleştir"
@@ -3054,6 +3055,9 @@ Tooltips:
       VP9: verimlilik ile uyumluluk arasında bir denge, genellikle en yüksek çözünürlüğe kadar kullanılabilir.
       H.264: neredeyse her cihazda çözmesi en kolay olan, ancak daha fazla veri kullanır ve genellikle 1080p ile sınırlıdır.
       Değişiklikler sonraki videodan itibaren geçerli olur. Tercih edilen kodek kullanılamıyorsa başka biri kullanılır.
+    Fallback Video Codec: |
+      Bir video tercih edilen kodekte bulunmadığında ve cihazınız donanımla çözebiliyorsa tercih edilen kodeğin sunduğundan daha yüksek çözünürlükler için kullanılır.
+      Otomatik mod yalnızca bulunmayan tercih edilen kodeğin yerini alır ve mümkünse cihazınızın donanımla çözebildiği bir kodek seçer.
     Always Use Backup Media Server: "Videoları atanan sunucu yerine YouTube'un belirttiği yedek sunucudan oynatır; örneğin internet sağlayıcınızın önbelleği sık sık yavaş olduğunda. Aksi halde OpenTubeX yalnızca atanan sunucu yanıt vermediğinde geçiş yapar."
     Automatically switch stream extraction methods: "Yerleşik oynatma başarısız olursa yt-dlp’yi, yt-dlp başarısız olursa yerleşik oynatmayı dene."
     Enable Tabs: "Geçerli sayfa açık kalır. Diğer sekmeler uygulama yeniden başlatıldıktan sonra da saklanır; onları geri yüklemek için sekmeleri yeniden etkinleştirin."

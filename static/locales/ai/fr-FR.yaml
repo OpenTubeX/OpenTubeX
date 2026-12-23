@@ -643,6 +643,7 @@ Settings:
     Switch to New Tabs: "Basculer vers les nouveaux onglets"
     Close Window With Last Tab: 'Fermer la fenêtre à la fermeture du dernier onglet'
     Preferred Video Codec: Codec vidéo préféré
+    Fallback Video Codec: Codec vidéo de secours
     Always Use Backup Media Server: "Toujours utiliser le serveur multimédia de secours"
     Automatically switch stream extraction methods: "Changer automatiquement de méthode d’extraction des flux"
     Enable Tabs: "Activer les onglets"
@@ -3023,6 +3024,9 @@ Tooltips:
       VP9 : un équilibre entre efficacité et compatibilité, généralement disponible jusqu'à la plus haute résolution.
       H.264 : le plus facile à décoder sur presque tous les appareils, mais il consomme plus de données et s'arrête généralement à 1080p.
       Les modifications s'appliquent à la vidéo suivante. Si le codec préféré n'est pas disponible, un autre est utilisé.
+    Fallback Video Codec: |
+      Utilisé lorsqu'une vidéo n'est pas disponible dans le codec préféré, et pour des résolutions supérieures à celles du codec préféré si votre appareil peut les décoder matériellement.
+      Le mode automatique remplace seulement un codec préféré manquant et choisit si possible un codec que votre appareil peut décoder matériellement.
     Always Use Backup Media Server: "Diffuse les vidéos depuis le serveur de secours indiqué par YouTube au lieu du serveur attribué, par exemple lorsque le cache de votre fournisseur d'accès est souvent lent. Sinon, OpenTubeX ne bascule que lorsque le serveur attribué ne répond pas."
     Automatically switch stream extraction methods: "Essayer yt-dlp si la lecture intégrée échoue, ou la lecture intégrée si yt-dlp échoue."
     Enable Tabs: "Garde la page actuelle ouverte. Les autres onglets sont conservés même après le redémarrage de l’application ; réactivez les onglets pour les restaurer."

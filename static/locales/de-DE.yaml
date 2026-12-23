@@ -801,6 +801,7 @@ Settings:
     Watched Comments: "Beobachtete Kommentare"
     Reply Notifications: "Benachrichtigungen bei Antworten aktivieren"
     Preferred Video Codec: Bevorzugter Videocodec
+    Fallback Video Codec: Ersatz-Videocodec
     Enable Tabs: "Tabs aktivieren"
     Thumbnail Swipe Gestures:
       Left: Auf Vorschaubildern nach links wischen
@@ -3840,6 +3841,9 @@ Tooltips:
       VP9: ein Kompromiss aus Effizienz und Kompatibilität, meist bis zur höchsten Auflösung verfügbar.
       H.264: auf fast jedem Gerät am leichtesten zu decodieren, braucht aber mehr Daten und endet meist bei 1080p.
       Änderungen gelten ab dem nächsten Video. Ist der bevorzugte Codec nicht verfügbar, wird ein anderer verwendet.
+    Fallback Video Codec: |
+      Wird verwendet, wenn ein Video nicht im bevorzugten Codec verfügbar ist, und für höhere Auflösungen, als der bevorzugte Codec bietet, sofern dein Gerät sie per Hardware decodieren kann.
+      Auto ersetzt nur einen fehlenden bevorzugten Codec und wählt möglichst einen, den dein Gerät per Hardware decodieren kann.
     Yattee Server: "Die yattee-server-Instanz, von der OpenTubeX Videos, Kanäle, Wiedergabelisten und Suchergebnisse lädt. Benutzername und Passwort werden nur auf diesem Gerät gespeichert."
     Proxy Videos Through Yattee Server: "Leitet Video- und Audiostreams über den Server. Lass dies aktiviert, außer der Server nutzt deine Internetverbindung, denn YouTube liefert Streams nur an die Adresse aus, die sie angefordert hat. Vorschaubilder werden immer direkt von YouTube geladen."
     Enable Tabs: "Die aktuelle Seite bleibt geöffnet. Andere Tabs bleiben auch nach einem Neustart der App erhalten; aktiviere Tabs erneut, um sie wiederherzustellen."

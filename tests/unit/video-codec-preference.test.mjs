@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
-import { chooseAutoVariants, chooseAutoVariantsWithDisabled, getVideoCodecPreferences, preferredVideoDecodingAttributes } from '../../src/renderer/helpers/player/videoCodecPreference.js'
+import { chooseAutoVariants, chooseAutoVariantsWithDisabled, getCodecPrefixes, getFallbackCodecPrefixes, getVideoCodecPreferences, preferredVideoDecodingAttributes } from '../../src/renderer/helpers/player/videoCodecPreference.js'
 
 // Exercise the installed player's filtering, including its fallback semantics.
 const shaka = { util: {}, media: {}, device: { DeviceFactory: { getDevice: () => ({ getHdrLevel: () => 'SDR' }) } } }
@@ -14,7 +14,7 @@ const variants = ['av01.0.09M.08', 'vp9', 'avc1.64002a'].map(codecs => ({ video:
 
 test('Shaka selects the requested codec and falls back when it is absent', () => {
   const choose = (available, preference) => shaka.util.StreamUtils.choosePreferredCodecs(
-    available, getVideoCodecPreferences(preference).map(entry => entry.codec).filter(Boolean), []
+    available, getCodecPrefixes(preference), []
   )
   assert.deepEqual(choose(variants, 'vp9'), [variants[1]])
   assert.deepEqual(choose(variants, 'h264'), [variants[2]])
@@ -32,7 +32,7 @@ test('full codec identifiers retain HDR filtering after manifest codec selection
     ['SDR', 'PQ'].map(hdr => ({ video: { codecs, hdr } }))
   )
   for (const preference of ['auto', 'vp9']) {
-    const preferences = getVideoCodecPreferences(preference)
+    const preferences = getVideoCodecPreferences(getCodecPrefixes(preference))
     const codecs = preferences.map(entry => entry.codec).filter(Boolean)
     const filtered = shaka.util.StreamUtils.choosePreferredCodecs(available, codecs, [])
     const selected = shaka.media.PreferenceBasedCriteria.applyVideoPreferences_(filtered, preferences)
@@ -117,7 +117,7 @@ test('Auto chooses the same variants as Shaka would keep in the manifest', () =>
     }))
     for (const preference of ['auto', 'av1', 'vp9', 'h264']) {
       for (const decodingAttributes of [preferredVideoDecodingAttributes, []]) {
-        const codecs = getVideoCodecPreferences(preference).map(entry => entry.codec).filter(Boolean)
+        const codecs = getCodecPrefixes(preference)
         const manifest = { variants, textStreams: [] }
         shaka.util.StreamUtils.chooseCodecsAndFilterManifest(manifest, codecs, [], decodingAttributes, [])
         assert.deepEqual(
@@ -147,7 +147,7 @@ test('Auto keeps the chosen codec at lower resolutions when Shaka disables its s
     disabledUntilTime: 0,
   }))
   const choose = () => chooseAutoVariantsWithDisabled(
-    variants.filter(variant => variant.disabledUntilTime === 0), variants, [], preferredVideoDecodingAttributes
+    variants.filter(variant => variant.disabledUntilTime === 0), variants, [], [], preferredVideoDecodingAttributes
   ).map(variant => variant.video.codecs + '@' + variant.video.height)
 
   assert.deepEqual(choose(), ['vp9@480', 'vp9@1080', 'vp9@2160'])
@@ -164,8 +164,53 @@ test('Auto keeps the chosen codec at lower resolutions when Shaka disables its s
   for (const variant of variants) variant.disabledUntilTime = 0
   variants[7].allowedByApplication = false
   assert.deepEqual(chooseAutoVariantsWithDisabled(
-    variants.filter(variant => variant.allowedByApplication), variants, [], preferredVideoDecodingAttributes
+    variants.filter(variant => variant.allowedByApplication), variants, [], [], preferredVideoDecodingAttributes
   ).map(variant => variant.video.codecs + '@' + variant.video.height), ['vp9@480', 'vp9@1080', 'av01.0.13M.08@2160'])
+})
+
+test('the fallback codec replaces a missing preferred codec and adds higher resolutions with hardware decoding', () => {
+  const createVariants = (formats, softwareCodec) => formats.map(([codecs, width, height, bandwidth], id) => ({
+    id,
+    video: { id, codecs, width, height, frameRate: 30, bandwidth, hdr: 'SDR', roles: [] },
+    decodingInfos: [{ supported: true, smooth: true, powerEfficient: !codecs.startsWith(softwareCodec) }],
+    allowedByApplication: true,
+    allowedByKeySystem: true,
+    disabledUntilTime: 0,
+  }))
+  const choose = (variants, preference, fallback) => chooseAutoVariantsWithDisabled(
+    variants.filter(variant => variant.disabledUntilTime === 0), variants,
+    getCodecPrefixes(preference), getFallbackCodecPrefixes(preference, fallback), preferredVideoDecodingAttributes
+  ).map(variant => variant.video.codecs + '@' + variant.video.height)
+
+  const withoutAv1 = createVariants([
+    ['vp9', 1920, 1080, 650e3], ['avc1.64002A', 1920, 1080, 1.5e6], ['vp9', 3840, 2160, 3.5e6]
+  ], 'vp9')
+  assert.deepEqual(choose(withoutAv1, 'av1', 'auto'), ['avc1.64002A@1080', 'vp9@2160'])
+  assert.deepEqual(choose(withoutAv1, 'av1', 'vp9'), ['vp9@1080', 'vp9@2160'])
+
+  // Some old videos only have VP9 at 360p, which must not take away the other resolutions
+  const partialVp9 = createVariants([
+    ['avc1.4D400C', 256, 144, 50e3], ['vp9', 640, 360, 150e3], ['avc1.4D401E', 640, 360, 250e3], ['avc1.640028', 1920, 1080, 1.5e6]
+  ], 'none')
+  assert.deepEqual(choose(partialVp9, 'av1', 'vp9'), ['avc1.4D400C@144', 'vp9@360', 'avc1.640028@1080'])
+
+  const formats = [
+    ['av01.0.04M.08', 854, 480, 120e3], ['vp9', 854, 480, 180e3], ['avc1.4D401F', 854, 480, 300e3],
+    ['av01.0.08M.08', 1920, 1080, 500e3], ['vp9', 1920, 1080, 650e3], ['avc1.640028', 1920, 1080, 1.5e6],
+    ['av01.0.12M.08', 2560, 1440, 1.2e6], ['av01.0.12M.08', 3840, 2160, 2.5e6],
+  ]
+  assert.deepEqual(choose(createVariants(formats, 'av01'), 'vp9', 'av1'), ['vp9@480', 'vp9@1080'])
+  const variants = createVariants(formats, 'none')
+  assert.deepEqual(choose(variants, 'vp9', 'auto'), ['vp9@480', 'vp9@1080'])
+  assert.deepEqual(choose(variants, 'vp9', 'av1'), ['vp9@480', 'vp9@1080', 'av01.0.12M.08@1440', 'av01.0.12M.08@2160'])
+  assert.deepEqual(choose(variants, 'auto', 'h264'), choose(variants, 'auto', 'auto'))
+
+  // Streams that drop frames give way to lower resolutions
+  variants[7].disabledUntilTime = 1
+  assert.deepEqual(choose(variants, 'vp9', 'av1'), ['vp9@480', 'vp9@1080', 'av01.0.12M.08@1440'])
+  // Failed requests can disable every VP9 stream, which must not leave only the high resolutions
+  variants[1].disabledUntilTime = variants[4].disabledUntilTime = 1
+  assert.deepEqual(choose(variants, 'vp9', 'av1'), ['av01.0.04M.08@480', 'av01.0.08M.08@1080', 'av01.0.12M.08@1440'])
 })
 
 test('Auto retries disabled streams within the ABR restrictions instead of exceeding them', () => {
@@ -191,7 +236,7 @@ test('Auto retries disabled streams within the ABR restrictions instead of excee
     shaka.util.StreamUtils.meetsRestrictions(variant, restrictions, { width: Infinity, height: Infinity })
   const choose = () => chooseAutoVariantsWithDisabled(
     variants.filter(variant => variant.disabledUntilTime === 0 && variant.audio.language === 'en'),
-    variants, [], preferredVideoDecodingAttributes, meetsRestrictions
+    variants, [], [], preferredVideoDecodingAttributes, meetsRestrictions
   ).map(variant => `${variant.video.height}/${variant.audio.id}`)
 
   // A failed request disables a video stream with every audio stream

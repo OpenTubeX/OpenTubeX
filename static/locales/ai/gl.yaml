@@ -676,6 +676,7 @@ Settings:
     Switch to New Tabs: "Cambiar ás lapelas novas"
     Close Window With Last Tab: 'Pechar a xanela ao pechar a última lapela'
     Preferred Video Codec: Códec de vídeo preferido
+    Fallback Video Codec: Códec de vídeo alternativo
     Always Use Backup Media Server: "Usar sempre o servidor multimedia de reserva"
     Automatically switch stream extraction methods: "Cambiar automaticamente os métodos de extracción de fluxos"
     Enable Tabs: "Activar as lapelas"
@@ -3116,6 +3117,9 @@ Tooltips:
       VP9: un equilibrio entre eficiencia e compatibilidade, normalmente dispoñible ata a resolución máis alta.
       H.264: o máis fácil de descodificar en case calquera dispositivo, pero usa máis datos e normalmente chega só a 1080p.
       Os cambios aplícanse ao seguinte vídeo. Se o códec preferido non está dispoñible, úsase outro.
+    Fallback Video Codec: |
+      Úsase cando un vídeo non está dispoñible no códec preferido, e para resolucións máis altas que as que ofrece o códec preferido se o teu dispositivo pode descodificalas por hardware.
+      O modo automático só substitúe un códec preferido que falta e, se é posible, escolle un que o teu dispositivo poida descodificar por hardware.
     Always Use Backup Media Server: "Reproduce os vídeos desde o servidor de reserva que indica YouTube en lugar do asignado, por exemplo cando a caché do teu provedor de internet adoita ser lenta. Se non, OpenTubeX só cambia cando o servidor asignado non responde."
     Automatically switch stream extraction methods: "Probar yt-dlp se falla a reprodución integrada, ou a reprodución integrada se falla yt-dlp."
     Enable Tabs: "Mantén aberta a páxina actual. As outras lapelas consérvanse mesmo despois de reiniciar a aplicación; activa de novo as lapelas para restauralas."

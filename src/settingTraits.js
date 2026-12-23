@@ -347,6 +347,7 @@ export const SETTING_TRAITS = Object.freeze({
   ambientMode: { deviceLocal: true },
   expandedAmbientMode: { deviceLocal: true },
   preferredVideoCodec: { deviceLocal: true },
+  fallbackVideoCodec: { deviceLocal: true },
   bufferAhead: { deviceLocal: true },
   bufferBehind: { deviceLocal: true },
   bufferBeforePlaying: { deviceLocal: true },

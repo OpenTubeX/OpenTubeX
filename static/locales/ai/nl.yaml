@@ -676,6 +676,7 @@ Settings:
     Switch to New Tabs: "Naar nieuwe tabbladen overschakelen"
     Close Window With Last Tab: 'Venster sluiten bij het sluiten van het laatste tabblad'
     Preferred Video Codec: Voorkeursvideocodec
+    Fallback Video Codec: Reservevideocodec
     Always Use Backup Media Server: "Altijd de back-upmediaserver gebruiken"
     Automatically switch stream extraction methods: "Automatisch wisselen van streamextractiemethode"
     Enable Tabs: "Tabbladen inschakelen"
@@ -3122,6 +3123,9 @@ Tooltips:
       VP9: een balans tussen efficiëntie en compatibiliteit, meestal beschikbaar tot de hoogste resolutie.
       H.264: het makkelijkst te decoderen op bijna elk apparaat, maar gebruikt meer data en stopt meestal bij 1080p.
       Wijzigingen gelden vanaf de volgende video. Als de voorkeurscodec niet beschikbaar is, wordt een andere gebruikt.
+    Fallback Video Codec: |
+      Wordt gebruikt als een video niet beschikbaar is in de voorkeurscodec, en voor hogere resoluties dan de voorkeurscodec biedt als je apparaat die met hardware kan decoderen.
+      Automatisch vervangt alleen een ontbrekende voorkeurscodec, en kiest zo mogelijk een codec die je apparaat met hardware kan decoderen.
     Always Use Backup Media Server: "Streamt video's vanaf de back-upserver die YouTube opgeeft in plaats van de toegewezen server, bijvoorbeeld wanneer de cache van je internetprovider vaak traag is. Anders schakelt OpenTubeX alleen over wanneer de toegewezen server niet reageert."
     Automatically switch stream extraction methods: "Probeer yt-dlp als de ingebouwde afspeelengine faalt, of de ingebouwde afspeelengine als yt-dlp faalt."
     Enable Tabs: "Houdt de huidige pagina open. Andere tabbladen blijven bewaard, ook nadat de app opnieuw is gestart; schakel tabbladen weer in om ze te herstellen."

@@ -787,6 +787,7 @@ Settings:
     Switch to New Tabs: "Pereiti į naujas korteles"
     Close Window With Last Tab: 'Uždaryti langą uždarius paskutinį skirtuką'
     Preferred Video Codec: Pageidaujamas vaizdo kodekas
+    Fallback Video Codec: Atsarginis vaizdo kodekas
     Always Use Backup Media Server: "Visada naudoti atsarginį medijos serverį"
     Automatically switch stream extraction methods: "Automatiškai keisti srauto išgavimo metodus"
     Enable Tabs: "Įjungti skirtukus"
@@ -3477,6 +3478,9 @@ Tooltips:
       VP9: efektyvumo ir suderinamumo pusiausvyra, paprastai prieinamas iki didžiausios raiškos.
       H.264: lengviausiai dekoduojamas beveik bet kuriame įrenginyje, bet naudoja daugiau duomenų ir paprastai baigiasi ties 1080p.
       Pakeitimai taikomi kitam vaizdo įrašui. Jei pageidaujamas kodekas nepasiekiamas, naudojamas kitas.
+    Fallback Video Codec: |
+      Naudojamas, kai vaizdo įrašas nepasiekiamas pageidaujamu kodeku, taip pat didesnei raiškai, nei siūlo pageidaujamas kodekas, jei jūsų įrenginys gali ją dekoduoti aparatiškai.
+      Automatinis režimas tik pakeičia trūkstamą pageidaujamą kodeką ir, jei įmanoma, parenka tokį, kurį jūsų įrenginys gali dekoduoti aparatiškai.
     Always Use Backup Media Server: "Transliuoja vaizdo įrašus iš YouTube nurodyto atsarginio serverio vietoje priskirto, pavyzdžiui, kai jūsų interneto tiekėjo podėlis dažnai būna lėtas. Kitu atveju OpenTubeX persijungia tik tada, kai priskirtas serveris neatsako."
     Automatically switch stream extraction methods: "Bandyti yt-dlp, jei integruotas atkūrimas nepavyksta, arba integruotą atkūrimą, jei yt-dlp nepavyksta."
     Enable Tabs: "Dabartinis puslapis lieka atvertas. Kitos kortelės išsaugomos net ir paleidus programą iš naujo; vėl įjunkite korteles, kad jas atkurtumėte."

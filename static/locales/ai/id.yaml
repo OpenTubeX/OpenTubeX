@@ -671,6 +671,7 @@ Settings:
     Switch to New Tabs: "Beralih ke tab baru"
     Close Window With Last Tab: 'Tutup jendela saat menutup tab terakhir'
     Preferred Video Codec: Codec video pilihan
+    Fallback Video Codec: Codec video cadangan
     Always Use Backup Media Server: "Selalu gunakan server media cadangan"
     Automatically switch stream extraction methods: "Ganti metode ekstraksi stream secara otomatis"
     Enable Tabs: "Aktifkan Tab"
@@ -3070,6 +3071,9 @@ Tooltips:
       VP9: keseimbangan antara efisiensi dan kompatibilitas, biasanya tersedia hingga resolusi tertinggi.
       H.264: paling mudah didekode di hampir semua perangkat, tetapi menggunakan lebih banyak data dan biasanya hanya sampai 1080p.
       Perubahan berlaku untuk video berikutnya. Jika codec pilihan tidak tersedia, codec lain akan digunakan.
+    Fallback Video Codec: |
+      Digunakan saat video tidak tersedia dalam codec pilihan, dan untuk resolusi yang lebih tinggi daripada yang ditawarkan codec pilihan jika perangkat Anda dapat mendekodenya secara hardware.
+      Mode otomatis hanya menggantikan codec pilihan yang tidak tersedia, dan jika memungkinkan memilih codec yang dapat didekode perangkat Anda secara hardware.
     Always Use Backup Media Server: "Memutar video dari server cadangan yang disebutkan YouTube alih-alih server yang ditetapkan, misalnya saat cache penyedia internet Anda sering lambat. Jika tidak, OpenTubeX hanya beralih saat server yang ditetapkan tidak merespons."
     Automatically switch stream extraction methods: "Coba yt-dlp jika pemutaran bawaan gagal, atau pemutaran bawaan jika yt-dlp gagal."
     Enable Tabs: "Halaman saat ini tetap terbuka. Tab lain tetap disimpan, bahkan setelah aplikasi dimulai ulang; aktifkan tab lagi untuk memulihkannya."

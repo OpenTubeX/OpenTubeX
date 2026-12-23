@@ -543,6 +543,7 @@ Settings:
     Switch to New Tabs: "Lülitu uutele vahekaartidele"
     Close Window With Last Tab: 'Sulge aken viimase vahekaardi sulgemisel'
     Preferred Video Codec: Eelistatud videokoodek
+    Fallback Video Codec: Varuvideokoodek
     Always Use Backup Media Server: "Kasuta alati varumeediaserverit"
     Automatically switch stream extraction methods: "Vaheta voo eraldamise meetodeid automaatselt"
     Enable Tabs: "Luba vahekaardid"
@@ -2927,6 +2928,9 @@ Tooltips:
       VP9: tõhususe ja ühilduvuse tasakaal, tavaliselt saadaval kuni kõrgeima eraldusvõimeni.
       H.264: peaaegu igas seadmes kõige kergemini dekodeeritav, kuid kasutab rohkem andmeid ja piirdub tavaliselt 1080p-ga.
       Muudatused rakenduvad järgmisele videole. Kui eelistatud koodek pole saadaval, kasutatakse teist.
+    Fallback Video Codec: |
+      Kasutatakse siis, kui video pole eelistatud koodekis saadaval, ning eelistatud koodeki pakutavast suuremate eraldusvõimete jaoks, kui teie seade saab neid riistvaraliselt dekodeerida.
+      Automaatrežiim asendab ainult puuduva eelistatud koodeki ja valib võimaluse korral sellise, mida teie seade saab riistvaraliselt dekodeerida.
     Always Use Backup Media Server: "Voogedastab videoid YouTube'i nimetatud varuserverist määratud serveri asemel, näiteks kui sinu internetiteenuse pakkuja vahemälu on sageli aeglane. Muidu vahetab OpenTubeX serverit ainult siis, kui määratud server ei vasta."
     Automatically switch stream extraction methods: "Proovi yt-dlp-d, kui sisseehitatud taasesitus ebaõnnestub, või sisseehitatud taasesitust, kui yt-dlp ebaõnnestub."
     Enable Tabs: "Praegune leht jääb avatuks. Muud kaardid säilitatakse ka pärast rakenduse taaskäivitamist; nende taastamiseks luba kaardid uuesti."

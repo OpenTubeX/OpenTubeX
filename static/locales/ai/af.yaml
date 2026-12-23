@@ -876,6 +876,7 @@ Settings:
       Title Lines: "Titelreëls"
       Unlimited: "Onbeperk"
     Preferred Video Codec: Voorkeur-videokodek
+    Fallback Video Codec: Terugval-videokodek
     Enable Tabs: Aktiveer oortjies
     Thumbnail Swipe Gestures:
       Left: Swiep links op duimnaels
@@ -3356,6 +3357,9 @@ Tooltips:
       VP9: ’n balans tussen doeltreffendheid en versoenbaarheid, gewoonlik beskikbaar tot by die hoogste resolusie.
       H.264: die maklikste om op byna enige toestel te dekodeer, maar dit gebruik meer data en stop gewoonlik by 1080p.
       Veranderinge geld vir die volgende video. As die voorkeurkodek nie beskikbaar is nie, word ’n ander een gebruik.
+    Fallback Video Codec: |
+      Word gebruik wanneer ’n video nie in die voorkeurkodek beskikbaar is nie, en vir hoër resolusies as wat die voorkeurkodek bied, mits u toestel dit in hardeware kan dekodeer.
+      Outomaties vervang slegs ’n ontbrekende voorkeurkodek, en kies waar moontlik een wat u toestel in hardeware kan dekodeer.
     Yattee Server: Die yattee-server-instansie waarvandaan OpenTubeX video’s, kanale, afspeellyste en soekresultate laai. Die gebruikersnaam en wagwoord word slegs op hierdie toestel gestoor.
     Proxy Videos Through Yattee Server: Stuur video- en oudiostrome deur die bediener. Laat dit aan tensy die bediener u internetverbinding deel, want YouTube bedien strome slegs aan die adres wat hulle versoek het. Duimnaels laai altyd direk van YouTube.
     Enable Tabs: Hou die huidige blad oop. Ander oortjies word behou, selfs nadat die toep herbegin; aktiveer oortjies weer om hulle te herstel.

@@ -671,6 +671,7 @@ Settings:
     Switch to New Tabs: "Passa alle nuove schede"
     Close Window With Last Tab: 'Chiudi la finestra alla chiusura dell’ultima scheda'
     Preferred Video Codec: Codec video preferito
+    Fallback Video Codec: Codec video alternativo
     Always Use Backup Media Server: "Usa sempre il server multimediale di riserva"
     Automatically switch stream extraction methods: "Cambia automaticamente i metodi di estrazione dei flussi"
     Enable Tabs: "Abilita schede"
@@ -3053,6 +3054,9 @@ Tooltips:
       VP9: un equilibrio tra efficienza e compatibilità, di solito disponibile fino alla risoluzione più alta.
       H.264: il più facile da decodificare su quasi ogni dispositivo, ma usa più dati e di solito si ferma a 1080p.
       Le modifiche si applicano al video successivo. Se il codec preferito non è disponibile, ne viene usato un altro.
+    Fallback Video Codec: |
+      Usato quando un video non è disponibile nel codec preferito e per risoluzioni superiori a quelle offerte dal codec preferito, se il dispositivo può decodificarle via hardware.
+      La modalità automatica sostituisce solo un codec preferito mancante e, se possibile, ne sceglie uno che il dispositivo può decodificare via hardware.
     Always Use Backup Media Server: "Riproduce i video dal server di riserva indicato da YouTube invece di quello assegnato, ad esempio quando la cache del tuo provider Internet è spesso lenta. Altrimenti OpenTubeX cambia server solo quando quello assegnato non risponde."
     Automatically switch stream extraction methods: "Prova yt-dlp se la riproduzione integrata non riesce, o la riproduzione integrata se yt-dlp non riesce."
     Enable Tabs: "Mantiene aperta la pagina attuale. Le altre schede vengono conservate anche dopo il riavvio dell’app; riattiva le schede per ripristinarle."

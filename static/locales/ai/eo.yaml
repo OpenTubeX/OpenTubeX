@@ -752,6 +752,7 @@ Settings:
       Title Lines: "Linioj de titolo"
       Unlimited: "Senlima"
     Preferred Video Codec: Preferata videokodeko
+    Fallback Video Codec: Anstataŭa videokodeko
     Enable Tabs: Ŝalti langetojn
     Thumbnail Swipe Gestures:
       Left: Ŝovi maldekstren sur bildetoj
@@ -3148,6 +3149,9 @@ Tooltips:
       VP9: ekvilibro inter efikeco kaj kongrueco, kutime disponebla ĝis la plej alta distingivo.
       H.264: la plej facile malkodebla en preskaŭ ĉiu aparato, sed ĝi uzas pli da datumoj kaj kutime ĉesas je 1080p.
       Ŝanĝoj validas por la sekva videaĵo. Se la preferata kodeko ne disponeblas, alia estas uzata.
+    Fallback Video Codec: |
+      Uzata kiam videaĵo ne disponeblas en la preferata kodeko, kaj por pli altaj distingivoj ol la preferata kodeko ofertas, se via aparato povas malkodi ilin per aparataro.
+      Aŭtomata nur anstataŭigas mankantan preferatan kodekon, kaj laŭeble elektas tian, kiun via aparato povas malkodi per aparataro.
     Yattee Server: La yattee-server-servilo, el kiu OpenTubeX ŝargas videaĵojn, kanalojn, ludlistojn kaj serĉrezultojn. La uzantnomo kaj pasvorto estas konservataj nur en ĉi tiu aparato.
     Proxy Videos Through Yattee Server: Plusendas video- kaj sonfluojn tra la servilo. Lasu ĉi tion ŝaltita krom se la servilo kunhavas vian interretan konekton, ĉar YouTube servas fluojn nur al la adreso, kiu petis ilin. Bildetoj ĉiam ŝargiĝas rekte de YouTube.
     Enable Tabs: Tenas la aktualan paĝon malfermita. Aliaj langetoj estas konservataj eĉ post kiam la aplikaĵo restartas; reŝaltu langetojn por restarigi ilin.

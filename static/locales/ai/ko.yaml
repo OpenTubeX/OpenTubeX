@@ -766,6 +766,7 @@ Settings:
     Switch to New Tabs: "새 탭으로 전환"
     Close Window With Last Tab: '마지막 탭을 닫으면 창 닫기'
     Preferred Video Codec: 선호하는 동영상 코덱
+    Fallback Video Codec: 대체 동영상 코덱
     Always Use Backup Media Server: "항상 백업 미디어 서버 사용"
     Automatically switch stream extraction methods: "스트림 추출 방식 자동 전환"
     Enable Tabs: "탭 활성화"
@@ -3441,6 +3442,9 @@ Tooltips:
       VP9: 효율과 호환성의 균형을 갖추었으며, 보통 최고 해상도까지 제공됩니다.
       H.264: 거의 모든 기기에서 가장 가볍게 디코딩되지만 데이터를 더 많이 사용하며 보통 1080p까지만 제공됩니다.
       변경 사항은 다음 동영상에 적용됩니다. 선호 코덱을 사용할 수 없으면 다른 코덱을 사용합니다.
+    Fallback Video Codec: |
+      동영상에 선호 코덱이 없을 때 사용합니다. 또한 기기에서 하드웨어로 디코딩할 수 있으면 선호 코덱이 제공하는 것보다 높은 해상도에도 사용합니다.
+      자동 모드는 선호 코덱이 없을 때만 대체하며, 가능하면 기기에서 하드웨어로 디코딩할 수 있는 코덱을 선택합니다.
     Always Use Backup Media Server: "할당된 서버 대신 YouTube가 지정한 백업 서버에서 동영상을 스트리밍합니다. 인터넷 제공업체의 캐시가 자주 느릴 때 유용합니다. 그렇지 않으면 OpenTubeX는 할당된 서버가 응답하지 않을 때만 전환합니다."
     Automatically switch stream extraction methods: "내장 엔진의 재생이 실패하면 yt-dlp를 시도하고, yt-dlp가 실패하면 내장 엔진의 재생을 시도합니다."
     Enable Tabs: "현재 페이지는 열린 상태로 유지됩니다. 다른 탭은 앱을 다시 시작해도 보관되며, 탭을 다시 활성화하면 복원됩니다."

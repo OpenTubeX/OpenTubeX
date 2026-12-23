@@ -831,6 +831,7 @@ Settings:
     Switch to New Tabs: "Canvia a les pestanyes noves"
     Close Window With Last Tab: 'Tanca la finestra en tancar l’última pestanya'
     Preferred Video Codec: Còdec de vídeo preferit
+    Fallback Video Codec: Còdec de vídeo alternatiu
     Always Use Backup Media Server: "Utilitza sempre el servidor multimèdia de reserva"
     Automatically switch stream extraction methods: "Canvia automàticament els mètodes d’extracció de fluxos"
     Enable Tabs: "Activa les pestanyes"
@@ -3619,6 +3620,9 @@ Tooltips:
       VP9: un equilibri entre eficiència i compatibilitat, normalment disponible fins a la resolució més alta.
       H.264: el més fàcil de descodificar en gairebé qualsevol dispositiu, però fa servir més dades i normalment arriba només a 1080p.
       Els canvis s'apliquen al vídeo següent. Si el còdec preferit no està disponible, se'n fa servir un altre.
+    Fallback Video Codec: |
+      S'utilitza quan un vídeo no està disponible en el còdec preferit, i per a resolucions més altes que les que ofereix el còdec preferit si el dispositiu les pot descodificar per maquinari.
+      El mode automàtic només substitueix un còdec preferit que falta i, si és possible, en tria un que el dispositiu pugui descodificar per maquinari.
     Always Use Backup Media Server: "Reprodueix els vídeos des del servidor de reserva que indica YouTube en lloc de l'assignat, per exemple quan la memòria cau del vostre proveïdor d'Internet sovint és lenta. Altrament, OpenTubeX només canvia quan el servidor assignat no respon."
     Automatically switch stream extraction methods: "Prova yt-dlp si falla la reproducció integrada, o la reproducció integrada si falla yt-dlp."
     Enable Tabs: "Manté oberta la pàgina actual. Les altres pestanyes es conserven fins i tot després de reiniciar l’aplicació; torneu a activar les pestanyes per restaurar-les."

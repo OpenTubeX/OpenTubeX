@@ -130,6 +130,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     defaultPlayback: 1,
     defaultProfile: MAIN_PROFILE_ID,
     preferredVideoCodec: 'auto',
+    // Used for videos, and higher resolutions, that the preferred codec isn't available in
+    fallbackVideoCodec: 'auto',
     defaultQuality: '1080',
     meteredNetworkQualityLimit: 'none',
     roamingQualityLimit: 'none',

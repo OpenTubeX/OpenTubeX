@@ -9,7 +9,14 @@ import {
   queryDecodingInfoCached,
 } from './decodingInfoCache.js'
 import { chooseStartVariant, loadBandwidthEstimate } from './startQuality.js'
-import { getCodecFamily, getCodecPrefixes, preferredVideoDecodingAttributes } from './videoCodecPreference.js'
+import {
+  chooseAutoVariants,
+  getCodecCandidates,
+  getCodecPrefixes,
+  getFallbackCodecPrefixes,
+  getHigherFallbackVariants,
+  preferredVideoDecodingAttributes,
+} from './videoCodecPreference.js'
 import { getAutoQualityMaxPixels } from './networkQualityLimit.js'
 import { DESKTOP_USER_AGENT } from '../api/capacitor-http.js'
 
@@ -758,20 +765,39 @@ function isDrcAudioFormat(format) {
 }
 
 /**
- * Synchronously narrows audio and video candidates to the small set matching
- * the user's codec & quality preferences.
- * @param {any[]} adaptiveFormats
- * @param {object} prefs
- * @param {string} prefs.defaultQuality
- * @param {string} prefs.defaultVideoFormat
- * @param {string} prefs.preferredVideoCodec
- * @param {string} prefs.networkQualityLimit
+ * The parts of a `shaka.extern.Variant` that choosing one needs
+ * @param {any} format
+ * @param {any} audio
+ * @param {MediaCapabilitiesDecodingInfo | null} info
+ * @returns {any}
  */
-function preparePrefetchCandidates(adaptiveFormats, prefs) {
+function createPseudoVariant(format, audio, info) {
+  const bandwidth = Number(format.bitrate) || 0
+  const audioBandwidth = Number(audio?.bitrate) || 0
+  return {
+    format,
+    video: {
+      codecs: extractCodecs(format.mimeType),
+      width: Number(format.width) || 0,
+      height: Number(format.height) || 0,
+      frameRate: Number(format.fps) || 0,
+      bandwidth,
+    },
+    audio: { bandwidth: audioBandwidth },
+    bandwidth: bandwidth + audioBandwidth,
+    decodingInfos: [info],
+  }
+}
+
+/**
+ * @param {any[]} adaptiveFormats
+ * @param {string} defaultVideoFormat
+ */
+function preparePrefetchCandidates(adaptiveFormats, defaultVideoFormat) {
   const audioFormats = adaptiveFormats.filter(f =>
     typeof f?.url === 'string' && typeof f?.mimeType === 'string' && f.mimeType.startsWith('audio/')
   )
-  const videoFormats = prefs.defaultVideoFormat === 'audio'
+  const videoFormats = defaultVideoFormat === 'audio'
     ? []
     : adaptiveFormats.filter(f =>
         typeof f?.url === 'string' && typeof f?.mimeType === 'string' && f.mimeType.startsWith('video/')
@@ -794,127 +820,91 @@ function preparePrefetchCandidates(adaptiveFormats, prefs) {
       ]
     : [...mainAudio].sort((a, b) => (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0))
 
-  const preferredPrefixes = getCodecPrefixes(prefs.preferredVideoCodec)
-  let videoPool = videoFormats
-  for (const prefix of preferredPrefixes) {
-    const matching = videoPool.filter(f => extractCodecs(f.mimeType).startsWith(prefix))
-    if (matching.length > 0) {
-      videoPool = matching
-      break
-    }
-  }
+  return { orderedAudio, videoFormats }
+}
 
+/** What a format that wasn't asked about yet is taken for, so that the best one is asked about first */
+const ASSUMED_DECODING_INFO = { supported: true, smooth: true, powerEfficient: true, keySystemAccess: null }
+
+/**
+ * Chooses the video format like the player, assuming that every format without
+ * an answer from MediaCapabilities decodes well. That way only the few formats
+ * that decide the choice need a query, not all ~22 of a cold video.
+ * @param {any[]} formats
+ * @param {Map<any, MediaCapabilitiesDecodingInfo | null>} decodingInfos the answers so far
+ * @param {any} selectedAudio
+ * @param {object} prefs see `selectPrefetchFormats`
+ * @param {string} prefs.defaultQuality
+ * @param {string} prefs.preferredVideoCodec
+ * @param {string} prefs.fallbackVideoCodec
+ * @param {string} prefs.networkQualityLimit
+ * @returns {{ video: any | null, unanswered: any[] }} the choice, which is final once
+ *   no format that it depends on is `unanswered`
+ */
+function chooseVideoFormat(formats, decodingInfos, selectedAudio, prefs) {
+  const preferredPrefixes = getCodecPrefixes(prefs.preferredVideoCodec)
+  const fallbackPrefixes = getFallbackCodecPrefixes(prefs.preferredVideoCodec, prefs.fallbackVideoCodec)
   const numericQuality = Number(prefs.defaultQuality)
   const isFixedQuality = Number.isFinite(numericQuality) && numericQuality > 0
+  const maxPixels = isFixedQuality ? Infinity : getAutoQualityMaxPixels(prefs.networkQualityLimit)
+  const pixelsOf = (/** @type {any} */ variant) => variant.video.width * variant.video.height
 
-  if (videoPool.length > 0) {
-    if (isFixedQuality) {
-      // Narrow to the target resolution BEFORE querying MediaCapabilities so we
-      // only check 1-3 formats instead of all ~22 resolutions on a cold video!
-      const first = videoPool[0]
-      const isPortrait = (Number(first?.height) || 0) > (Number(first?.width) || 0)
-      const sizeOf = (/** @type {any} */ f) => isPortrait ? (Number(f.width) || 0) : (Number(f.height) || 0)
-      const exactOrLower = videoPool.filter(f => sizeOf(f) > 0 && sizeOf(f) <= numericQuality)
-      const targetPool = exactOrLower.length > 0 ? exactOrLower : videoPool
-      const targetSize = exactOrLower.length > 0
-        ? Math.max(...targetPool.map(sizeOf))
-        : Math.min(...targetPool.map(sizeOf).filter(s => s > 0))
-      const narrowed = targetPool.filter(f => sizeOf(f) === targetSize)
-      if (narrowed.length > 0) videoPool = narrowed
-    } else {
-      const maxPixels = getAutoQualityMaxPixels(prefs.networkQualityLimit)
-      if (Number.isFinite(maxPixels)) {
-        const pixelsOf = (/** @type {any} */ f) => (Number(f.width) || 0) * (Number(f.height) || 0)
-        const capped = videoPool.filter(f => pixelsOf(f) <= maxPixels)
-        if (capped.length > 0) {
-          videoPool = capped
-        } else {
-          // Like Shaka, which plays the lowest bandwidth when no variant meets the ABR restrictions
-          const lowestPixels = Math.min(...videoPool.map(pixelsOf))
-          videoPool = videoPool.filter(f => pixelsOf(f) === lowestPixels)
-        }
-      }
+  const variants = formats
+    .map(format => createPseudoVariant(format, selectedAudio,
+      decodingInfos.has(format) ? decodingInfos.get(format) ?? null : ASSUMED_DECODING_INFO))
+    .filter(variant => variant.decodingInfos[0]?.supported !== false)
+
+  const candidates = getCodecCandidates(variants, preferredPrefixes, fallbackPrefixes)
+  let allowedCandidates = candidates.filter(variant => pixelsOf(variant) <= maxPixels)
+  if (allowedCandidates.length === 0) {
+    // Like Shaka, which plays the lowest bandwidth when no variant meets the ABR restrictions
+    const lowestPixels = Math.min(...candidates.map(pixelsOf))
+    allowedCandidates = candidates.filter(variant => pixelsOf(variant) === lowestPixels)
+  }
+  const chosenVariants = [
+    ...chooseAutoVariants(allowedCandidates, [], preferredVideoDecodingAttributes),
+    ...getHigherFallbackVariants(candidates, variants, fallbackPrefixes, preferredVideoDecodingAttributes)
+      .filter(variant => pixelsOf(variant) <= maxPixels),
+  ]
+
+  // The widths whose codec decides the choice, which depends on how the device decodes each of them
+  const decidingWidths = new Set()
+  let chosen
+  if (isFixedQuality) {
+    chosen = chooseStartVariant(chosenVariants, numericQuality)
+  } else {
+    // Auto quality: mirror Shaka SimpleAbrManager's bandwidth estimate pick (85% of estimate)
+    const budget = (loadBandwidthEstimate() ?? 1_000_000) * 0.85
+    const byBandwidth = chosenVariants.sort((a, b) => a.bandwidth - b.bandwidth)
+    chosen = byBandwidth.findLast(variant => variant.bandwidth <= budget) ?? byBandwidth[0]
+    // Another codec of a different resolution could make better use of the bandwidth
+    for (const variant of allowedCandidates) {
+      if (variant.bandwidth > chosen.bandwidth && variant.bandwidth <= budget) decidingWidths.add(variant.video.width)
     }
   }
+  if (!chosen) return { video: null, unanswered: [] }
 
-  return { orderedAudio, videoPool, numericQuality, isFixedQuality }
+  decidingWidths.add(chosen.video.width)
+  // The fallback codec only plays resolutions above the highest candidate
+  if (fallbackPrefixes.length > 0) decidingWidths.add(Math.max(...candidates.map(variant => variant.video.width)))
+  const rivals = candidates.filter(variant => decidingWidths.has(variant.video.width))
+  return {
+    video: chosen.format,
+    unanswered: [...new Set([chosen, ...rivals].map(variant => variant.format))]
+      .filter(format => !decodingInfos.has(format)),
+  }
 }
 
 /**
- * Selects the final video format once decodingInfo results are available.
- * @param {Array<{ format: any, info: MediaCapabilitiesDecodingInfo | null }>} videoWithInfo
- * @param {any} selectedAudio
- * @param {number} numericQuality
- * @param {boolean} isFixedQuality
- */
-function pickVideoFromScored(videoWithInfo, selectedAudio, numericQuality, isFixedQuality) {
-  let supportedVideos = videoWithInfo.filter(v => v.info ? v.info.supported : true)
-  if (supportedVideos.length === 0) supportedVideos = videoWithInfo
-
-  // Score by preferredVideoDecodingAttributes per width (matching chooseAutoVariants)
-  const scoreOf = (/** @type {MediaCapabilitiesDecodingInfo | null} */ info) =>
-    preferredVideoDecodingAttributes.filter(attr => info?.[attr]).length
-  /** @type {Map<number, number>} */
-  const bestScoreByWidth = new Map()
-  for (const item of supportedVideos) {
-    const width = Number(item.format.width) || 0
-    bestScoreByWidth.set(width, Math.max(bestScoreByWidth.get(width) ?? 0, scoreOf(item.info)))
-  }
-  const scoredVideos = supportedVideos
-    .filter(item => scoreOf(item.info) === bestScoreByWidth.get(Number(item.format.width) || 0))
-    .map(item => item.format)
-
-  // Per (width, height, fps) pick lowest-bitrate codec family (matching chooseAutoVariants)
-  const CODEC_EFFICIENCY = { avc1: 1, vp8: 1, vp09: 0.9, hvc1: 0.85, av01: 0.7 }
-  const sortedByBitrate = [...scoredVideos].sort((a, b) => {
-    const ba = Number(a.bitrate) || 0
-    const bb = Number(b.bitrate) || 0
-    if (ba && bb && ba !== bb) return ba - bb
-    if ((Number(a.width) || 0) !== (Number(b.width) || 0)) return (Number(a.width) || 0) - (Number(b.width) || 0)
-    const ea = CODEC_EFFICIENCY[/** @type {keyof typeof CODEC_EFFICIENCY} */ (getCodecFamily(extractCodecs(a.mimeType)))] ?? 1
-    const eb = CODEC_EFFICIENCY[/** @type {keyof typeof CODEC_EFFICIENCY} */ (getCodecFamily(extractCodecs(b.mimeType)))] ?? 1
-    return ea - eb
-  })
-  /** @type {Map<string, string>} */
-  const groupCodec = new Map()
-  const autoVideos = []
-  for (const f of sortedByBitrate) {
-    const group = `${f.width};${f.height};${Math.round(Number(f.fps) || 0)}`
-    const family = getCodecFamily(extractCodecs(f.mimeType))
-    if (!groupCodec.has(group)) groupCodec.set(group, family)
-    if (groupCodec.get(group) === family) autoVideos.push(f)
-  }
-
-  const pseudoVariants = autoVideos.map(f => ({
-    format: f,
-    video: { width: Number(f.width) || 0, height: Number(f.height) || 0 },
-    audio: { bandwidth: Number(selectedAudio?.bitrate) || 0 },
-    bandwidth: (Number(f.bitrate) || 0) + (Number(selectedAudio?.bitrate) || 0),
-  }))
-
-  if (isFixedQuality) {
-    return chooseStartVariant(pseudoVariants, numericQuality)?.format ?? null
-  }
-  // Auto quality: mirror Shaka SimpleAbrManager's bandwidth estimate pick (85% of estimate)
-  const estimate = loadBandwidthEstimate() ?? 1_000_000
-  const budget = estimate * 0.85
-  const fitting = pseudoVariants
-    .filter(v => v.bandwidth <= budget)
-    .sort((a, b) => b.bandwidth - a.bandwidth)
-  return fitting[0]?.format ??
-    [...pseudoVariants].sort((a, b) => a.bandwidth - b.bandwidth)[0]?.format ??
-    null
-}
-
-/**
- * Synchronous zero-await fast-path for `selectPrefetchFormats` when every
- * narrowed candidate already has a resolved entry in `decodingInfoCache`.
- * Returns `null` if any candidate still needs an async MediaCapabilities query.
+ * Synchronous zero-await fast-path for `selectPrefetchFormats` when every format
+ * that decides the choice already has a resolved entry in `decodingInfoCache`.
+ * Returns `null` if one still needs an async MediaCapabilities query.
  * @param {any[]} adaptiveFormats
  * @param {object} prefs
  * @param {string} prefs.defaultQuality
  * @param {string} prefs.defaultVideoFormat
  * @param {string} prefs.preferredVideoCodec
+ * @param {string} prefs.fallbackVideoCodec
  * @param {string} prefs.networkQualityLimit
  * @returns {{ video: any | null, audio: any | null } | null}
  */
@@ -922,7 +912,7 @@ function selectPrefetchFormatsSync(adaptiveFormats, prefs) {
   if (!Array.isArray(adaptiveFormats) || adaptiveFormats.length === 0) {
     return { video: null, audio: null }
   }
-  const { orderedAudio, videoPool, numericQuality, isFixedQuality } = preparePrefetchCandidates(adaptiveFormats, prefs)
+  const { orderedAudio, videoFormats } = preparePrefetchCandidates(adaptiveFormats, prefs.defaultVideoFormat)
 
   /** @type {any} */
   let selectedAudio = null
@@ -940,26 +930,17 @@ function selectPrefetchFormatsSync(adaptiveFormats, prefs) {
     }
   }
 
-  if (videoPool.length === 0) {
-    return { video: null, audio: selectedAudio }
-  }
-
-  /** @type {Array<{ format: any, info: MediaCapabilitiesDecodingInfo | null }>} */
-  const videoWithInfo = []
-  for (const f of videoPool) {
-    const cfg = getAdaptiveFormatDecodingConfig(f)
-    if (!cfg) {
-      videoWithInfo.push({ format: f, info: null })
-      continue
+  /** @type {Map<any, MediaCapabilitiesDecodingInfo | null>} */
+  const decodingInfos = new Map()
+  for (;;) {
+    const { video, unanswered } = chooseVideoFormat(videoFormats, decodingInfos, selectedAudio, prefs)
+    if (unanswered.length === 0) return { video, audio: selectedAudio }
+    for (const format of unanswered) {
+      const cfg = getAdaptiveFormatDecodingConfig(format)
+      const info = cfg ? getCachedDecodingInfoSync(cfg) : null
+      if (info === undefined) return null
+      decodingInfos.set(format, info)
     }
-    const info = getCachedDecodingInfoSync(cfg)
-    if (!info) return null
-    videoWithInfo.push({ format: f, info })
-  }
-
-  return {
-    video: pickVideoFromScored(videoWithInfo, selectedAudio, numericQuality, isFixedQuality),
-    audio: selectedAudio,
   }
 }
 
@@ -971,6 +952,7 @@ function selectPrefetchFormatsSync(adaptiveFormats, prefs) {
  * @param {string} prefs.defaultQuality e.g. `'1080'`, `'720'`, `'auto'`
  * @param {string} prefs.defaultVideoFormat `'dash'` | `'audio'` | `'legacy'`
  * @param {string} prefs.preferredVideoCodec `'auto'` | `'av1'` | `'vp9'` | `'h264'`
+ * @param {string} prefs.fallbackVideoCodec the same values
  * @param {string} prefs.networkQualityLimit
  * @returns {Promise<{ video: any | null, audio: any | null }>}
  */
@@ -981,7 +963,7 @@ export async function selectPrefetchFormats(adaptiveFormats, prefs) {
   const syncResult = selectPrefetchFormatsSync(adaptiveFormats, prefs)
   if (syncResult) return syncResult
 
-  const { orderedAudio, videoPool, numericQuality, isFixedQuality } = preparePrefetchCandidates(adaptiveFormats, prefs)
+  const { orderedAudio, videoFormats } = preparePrefetchCandidates(adaptiveFormats, prefs.defaultVideoFormat)
 
   /** @type {any} */
   let selectedAudio = null
@@ -994,19 +976,15 @@ export async function selectPrefetchFormats(adaptiveFormats, prefs) {
     }
   }
 
-  if (videoPool.length === 0) {
-    return { video: null, audio: selectedAudio }
-  }
-
-  const videoWithInfo = await Promise.all(videoPool.map(async f => {
-    const cfg = getAdaptiveFormatDecodingConfig(f)
-    const info = cfg ? await queryDecodingInfoCached(cfg) : null
-    return { format: f, info }
-  }))
-
-  return {
-    video: pickVideoFromScored(videoWithInfo, selectedAudio, numericQuality, isFixedQuality),
-    audio: selectedAudio,
+  /** @type {Map<any, MediaCapabilitiesDecodingInfo | null>} */
+  const decodingInfos = new Map()
+  for (;;) {
+    const { video, unanswered } = chooseVideoFormat(videoFormats, decodingInfos, selectedAudio, prefs)
+    if (unanswered.length === 0) return { video, audio: selectedAudio }
+    await Promise.all(unanswered.map(async format => {
+      const cfg = getAdaptiveFormatDecodingConfig(format)
+      decodingInfos.set(format, cfg ? await queryDecodingInfoCached(cfg) : null)
+    }))
   }
 }
 
@@ -1050,6 +1028,7 @@ function computePrefixEnd(format, isAudio, indexOnly) {
  * @param {string} options.defaultQuality
  * @param {string} options.defaultVideoFormat
  * @param {string} options.preferredVideoCodec
+ * @param {string} options.fallbackVideoCodec
  * @param {string} options.networkQualityLimit
  */
 export async function prefetchVisionOsMedia(videoId, data, options) {
@@ -1084,12 +1063,14 @@ export async function prefetchVisionOsMedia(videoId, data, options) {
   const { controllers } = group
   const generation = ++prefetchGenerations[kind]
 
-  // Pick the 1-3 narrowed target formats FIRST. Use the zero-await sync fast-path
+  // Pick the target formats FIRST, which takes 1-3 queries. Use the zero-await sync fast-path
   // whenever MediaCapabilities answers are already cached (the normal case after
   // startup idle prewarm), so our range fetches go onto the wire BEFORE YT.VideoInfo,
   // toDash(), Vue mount, and Shaka mount run synchronously on this tick!
   const { video, audio } = selectPrefetchFormatsSync(formats, options) ?? await selectPrefetchFormats(formats, options)
-  if (generation !== prefetchGenerations[kind]) return
+  // The video may have been left meanwhile, also after it was opened as the upcoming one
+  if (generation !== prefetchGenerations[kind] ||
+    (activeIntentPrefetch !== group && activeUpcomingPrefetch !== group)) return
   const indexOnly = Boolean(options.indexOnly) || startTime > 0
 
   /** @type {Array<{ format: any, isAudio: boolean }>} */

@@ -671,6 +671,7 @@ Settings:
     Switch to New Tabs: "Bytt til nye faner"
     Close Window With Last Tab: 'Lukk vinduet når den siste fanen lukkes'
     Preferred Video Codec: Foretrukket videokodek
+    Fallback Video Codec: Reservevideokodek
     Always Use Backup Media Server: "Bruk alltid reservemedieserveren"
     Automatically switch stream extraction methods: "Bytt automatisk mellom metoder for strømuttrekk"
     Enable Tabs: "Aktiver faner"
@@ -3059,6 +3060,9 @@ Tooltips:
       VP9: en balanse mellom effektivitet og kompatibilitet, vanligvis tilgjengelig opp til høyeste oppløsning.
       H.264: den enkleste å dekode på nesten alle enheter, men bruker mer data og stopper vanligvis ved 1080p.
       Endringer gjelder fra neste video. Hvis den foretrukne kodeken ikke er tilgjengelig, brukes en annen.
+    Fallback Video Codec: |
+      Brukes når en video ikke er tilgjengelig i den foretrukne kodeken, og for høyere oppløsninger enn den foretrukne kodeken tilbyr, hvis enheten din kan dekode dem med maskinvare.
+      Automatisk erstatter bare en manglende foretrukket kodek, og velger om mulig en som enheten din kan dekode med maskinvare.
     Always Use Backup Media Server: "Strømmer videoer fra reserveserveren YouTube oppgir i stedet for den tildelte, for eksempel når hurtigbufferen hos internettleverandøren din ofte er treg. Ellers bytter OpenTubeX bare når den tildelte serveren ikke svarer."
     Automatically switch stream extraction methods: "Prøv yt-dlp hvis innebygd avspilling mislykkes, eller innebygd avspilling hvis yt-dlp mislykkes."
     Enable Tabs: "Holder den gjeldende siden åpen. Andre faner beholdes også etter at appen startes på nytt; aktiver faner igjen for å gjenopprette dem."
