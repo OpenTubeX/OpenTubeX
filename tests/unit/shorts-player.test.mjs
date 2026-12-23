@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { watchSource } from '../helpers/watch-source.mjs'
 import { usesInvidiousApi } from '../../src/apiBackends.js'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
@@ -61,7 +62,6 @@ test('failed Shorts extraction is retried on the next request', async () => {
   assert.equal(await cache.get('local:one', () => Promise.resolve('ready')), 'ready')
 })
 
-const watchSource = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const extractionSource = watchSource.slice(
   watchSource.indexOf('    getShortsExtractionKey('),
   watchSource.indexOf('    async preloadShortsPlaybackWindow()')
