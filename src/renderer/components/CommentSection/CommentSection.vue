@@ -125,7 +125,7 @@
       </header>
     </Teleport>
     <div
-      v-if="!fullscreenOverlay && !phonePanelHeader && showComments && !isLoading && commentEntries.length > 0"
+      v-if="!fullscreenOverlay && !phonePanelHeader && canUseCommentTools"
       class="commentHeader"
     >
       <h3 class="commentsTitle">
@@ -135,7 +135,6 @@
         class="commentHeaderActions"
       >
         <CommentFilterMenu
-          v-if="canUseCommentTools"
           ref="commentFilterMenu"
           :open="commentFilterMenuOpen"
           :channel-thumbnail="channelThumbnail"
@@ -243,7 +242,7 @@
         class="topCommentComposer"
       />
       <div
-        v-if="commentEntries.length > 0 && (showComments || initialLoadFailed)"
+        v-if="commentListShown"
         ref="commentsList"
       >
         <p
@@ -1234,9 +1233,12 @@ const matchingCommentCount = computed(() => {
   return commentEntries.value.reduce((count, { comment }) => count + countMatchingComments(comment), 0)
 })
 
-const canUseCommentTools = computed(() => {
-  return commentEntries.value.length > 0 && showComments.value && !isLoading.value
+// A failed load still lists the pinned comments, which are saved here.
+const commentListShown = computed(() => {
+  return commentEntries.value.length > 0 && (showComments.value || initialLoadFailed.value)
 })
+
+const canUseCommentTools = computed(() => commentListShown.value && !isLoading.value)
 
 function clampCommentsScrollAfterRender() {
   nextTick(() => {
@@ -1674,7 +1676,6 @@ watch(timedCommentCutoff, (cutoff, previousCutoff) => {
 // A failed load brings back the Load comments button and, with it, the
 // auto-load sentinel, which reports itself visible again at once. Without this
 // flag, a failing first load would retry in a loop instead of waiting for a click.
-// It also shows the pinned comments, which are saved here, below that button.
 const initialLoadFailed = ref(false)
 // A failed page brings back the sentinel the same way, so automatic loading
 // stops until the user asks for the next page again.
