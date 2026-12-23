@@ -200,6 +200,10 @@ test('announces only the channels with notifications, and checks the others only
   assert.equal(state.timers.size, 0)
 })
 
+// Kick's requests are paced, also across tests, and ones that wait can start in any order.
+// A clock that jumps past the pacing before each check lets its requests start right away.
+let kickClock = Date.now()
+
 test('announces Kick streams, and keeps the known streams of channels it could not check', async t => {
   const recording = '01234567-89ab-4def-8123-456789abcdef'
   /** Stream IDs by slug, null while offline, undefined while Kick fails, and false while it sends something else */
@@ -220,8 +224,10 @@ test('announces Kick streams, and keeps the known streams of channels it could n
   ]
   const notifier = create()
   t.after(() => notifier.stop())
+  t.mock.timers.enable({ apis: ['Date'], now: kickClock })
   // Another title is another configuration, which checks again right away
   const check = async (title) => {
+    t.mock.timers.setTime(kickClock += 10_000)
     const done = checked()
     notifier.configure({ enabled: true, title, channels })
     await done
@@ -258,6 +264,7 @@ test('announces Kick streams, and keeps the known streams of channels it could n
 })
 
 test('ends the requests of a check once its channels are outdated', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: kickClock += 10_000 })
   const requested = []
   const { state, create, checked } = await setup(t, 'kick', async (url, { signal }) => {
     const slug = new URL(url).pathname.split('/')[4]
