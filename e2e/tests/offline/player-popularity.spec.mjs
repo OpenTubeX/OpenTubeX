@@ -95,6 +95,8 @@ test('popularity aligns with the seek bar across layouts, themes and UI scales',
   for (const colorScheme of ['dark', 'light']) {
     await page.emulateMedia({ colorScheme })
     await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
+    // The page ignores the pointer while it reveals the theme.
+    await expect(page.locator('html')).not.toHaveClass(/themeRevealActive/)
     const seekBounds = await bar.boundingBox()
     expect(seekBounds).not.toBeNull()
     await page.mouse.move(seekBounds.x + seekBounds.width * 0.755, seekBounds.y + seekBounds.height / 2)
