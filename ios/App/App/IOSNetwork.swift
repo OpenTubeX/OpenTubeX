@@ -7,14 +7,18 @@ import CryptoKit
 // handler instead of being copied through the Capacitor JSON bridge.
 final class IOSNetwork: NSObject, URLSessionDataDelegate {
     static let shared = IOSNetwork()
-    // Twitch's live playlists and recordings reject WebKit's origin. Keep in sync with isIOSNativeMediaUrl.
+    // Twitch's live playlists and recordings and Kick's main playlists reject WebKit's origin.
+    // Keep in sync with isIOSNativeMediaUrl.
     static func isMediaURL(_ url: URL) -> Bool {
         guard url.scheme == "https", let host = url.host?.lowercased(), url.user == nil, url.password == nil,
               url.port == nil else { return false }
         return host == "googlevideo.com" || host.hasSuffix(".googlevideo.com") ||
             ((host == "playlist.ttvnw.net" || host.hasSuffix(".playlist.ttvnw.net")) && url.path.hasPrefix("/v1/playlist/")) ||
             (host.range(of: #"^(?:[a-z0-9-]+\.)+(?:cloudfront\.net|jtvnw\.net|ttvnw\.net|twitch\.tv)$"#, options: .regularExpression) != nil &&
-                url.path.range(of: twitchRecordingPath, options: .regularExpression) != nil)
+                url.path.range(of: twitchRecordingPath, options: .regularExpression) != nil) ||
+            (host.range(of: #"^(?:[a-z0-9-]+\.)+playback\.live-video\.net$"#, options: .regularExpression) != nil &&
+                url.path.range(of: #"^/api/video/v1/[a-zA-Z0-9._-]+\.m3u8$"#, options: .regularExpression) != nil) ||
+            (host == "web.kick.com" && url.path == "/api/v1/stream/manifest.m3u8")
     }
     // The playlists and segments of a Twitch recording, in one of its quality folders
     private static let twitchRecordingPath =

@@ -29,6 +29,14 @@ export function isKickSlug(value) {
 }
 
 /**
+ * @param {unknown} input
+ * @returns {boolean} whether it is the address of a page on Kick
+ */
+export function isKickUrl(input) {
+  return siteUrl(input, KICK_HOSTS) !== null
+}
+
+/**
  * The slug of the channel a page belongs to, for the channel's own pages and
  * not for its videos and clips.
  * @param {unknown} input

@@ -270,11 +270,15 @@ async function loadVideos(fetch, data, channel, options) {
   if (number === null) throw new Error('Kick returned a channel without its number')
   const videos = (await request(fetch, `${WEB_CHANNELS_URL}/${number}/videos`, options))?.data
   if (!Array.isArray(videos)) throw new Error('Kick returned no videos')
-  const archiveId = videos.find(video => video?.is_live === true && VIDEO_ID_PATTERN.test(video.id))?.id
-  const live = parseLiveStream(data.livestream, channel, {
-    thumbnail: `${WEB_CHANNELS_URL}/${number}/thumbnail.jpeg?height=720`,
-    archiveId
-  })
+  const startedAt = timestamp(data.livestream?.start_time)
+  const recording = videos.find(video => video?.is_live === true || (startedAt && timestamp(video?.start_time) === startedAt))
+  // A stream that ended since the request for the channel is only its recording by now
+  const live = recording?.is_live === false
+    ? null
+    : parseLiveStream(data.livestream, channel, {
+        thumbnail: `${WEB_CHANNELS_URL}/${number}/thumbnail.jpeg?height=720`,
+        archiveId: VIDEO_ID_PATTERN.test(recording?.id) ? recording.id : undefined
+      })
   return [...(live ? [live] : []), ...videos.flatMap(video => parseVideo(video, channel))]
 }
 
@@ -293,7 +297,7 @@ async function loadClips(fetch, number, channel, cursor, options) {
   if (cursor) url.searchParams.set('cursor', cursor)
   const data = (await request(fetch, url.href, options))?.data
   if (!Array.isArray(data?.clips)) throw new Error('Kick returned no clips')
-  const continuation = `${number}:${data.cursor}`
+  const continuation = typeof data.cursor === 'string' ? `${number}:${data.cursor}` : ''
   return itemPage(
     data.clips.flatMap(clip => parseClip(clip, channel)),
     data.clips.length > 0 && CLIPS_CONTINUATION_PATTERN.test(continuation) ? continuation : null
@@ -364,10 +368,12 @@ export async function fetchKickLiveStreams(fetch, channels, signal) {
   await Promise.all(Array.from({ length: LIVE_CHECK_CONCURRENCY }, async () => {
     for (let channel = pending.shift(); channel !== undefined; channel = pending.shift()) {
       try {
-        // Unknown channels stream nothing
-        const stream = (await request(fetch, `${CHANNELS_URL}/${channel.id}/livestream`, options))?.data
+        const response = await request(fetch, `${CHANNELS_URL}/${channel.id}/livestream`, options)
+        // Unknown channels stream nothing, like offline ones
+        if (response === null || response.data === null) continue
+        const stream = response.data
         const streamId = numericId(stream?.id)
-        if (streamId === null) continue
+        if (streamId === null) throw new Error('Kick returned neither a stream nor that there is none')
         const archiveId = await findArchiveId(fetch, channel.id, streamId, options)
         const item = parseLiveStream(stream, channel, { thumbnail: stream.thumbnail?.src, archiveId })
         if (item) live.push(item)

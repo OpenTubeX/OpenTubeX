@@ -113,6 +113,8 @@ export function createPlatformLiveNotifier({
   let timer = null
   /** @type {Promise<void> | null} */
   let checking = null
+  /** Ends the requests of a check whose channels or settings are outdated */
+  let requests = new AbortController()
   let stopped = false
   /** @type {Record<string, string[]> | null} */
   let known = null
@@ -153,9 +155,11 @@ export function createPlatformLiveNotifier({
 
   async function check() {
     const checked = configuration
+    requests = new AbortController()
+    const { signal } = requests
     try {
       const channels = getCheckedChannels(checked)
-      const { live, failed } = await fetchPlatformLiveStreams(platform, fetch, channels)
+      const { live, failed } = await fetchPlatformLiveStreams(platform, fetch, channels, signal)
       // Channels or notifications may have changed meanwhile, and the next
       // check, which comes soon, covers the new channels
       if (stopped || checked !== configuration) return
@@ -190,7 +194,7 @@ export function createPlatformLiveNotifier({
         }
       }
     } catch (error) {
-      console.error(`Failed to check the live ${platform} channels`, error)
+      if (!signal.aborted) console.error(`Failed to check the live ${platform} channels`, error)
     } finally {
       schedule(checked === configuration ? intervalMs : configureDelayMs)
     }
@@ -206,6 +210,7 @@ export function createPlatformLiveNotifier({
       if (key === configurationKey) return
       configurationKey = key
       configuration = next
+      requests.abort()
       try {
         if (!next.enabled) {
           // Turning notifications on again starts from the streams that are live then
@@ -223,6 +228,7 @@ export function createPlatformLiveNotifier({
     },
     stop() {
       stopped = true
+      requests.abort()
       if (timer) timers.clearTimeout(timer)
       timer = null
     }

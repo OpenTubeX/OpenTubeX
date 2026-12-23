@@ -39,7 +39,7 @@ async function setup(t, platform = 'twitch', respond = null) {
       }
     },
     fetch: async (url, options) => {
-      if (respond) return respond(url)
+      if (respond) return respond(url, options)
       const { query, variables } = JSON.parse(options.body)
       state.requested = variables.ids
       const users = variables.ids.map(id => user(id === CHANNEL.id ? CHANNEL : OTHER, state.streams[id]))
@@ -202,12 +202,13 @@ test('announces only the channels with notifications, and checks the others only
 
 test('announces Kick streams, and keeps the known streams of channels it could not check', async t => {
   const recording = '01234567-89ab-4def-8123-456789abcdef'
-  /** Stream IDs by slug, null while offline and undefined while Kick fails */
+  /** Stream IDs by slug, null while offline, undefined while Kick fails, and false while it sends something else */
   let streams = { streamer: 1, other: null }
   const { state, create, checked, readKnown } = await setup(t, 'kick', (url) => {
     const [, slug, list] = new URL(url).pathname.match(/^\/api\/v2\/channels\/([^/]+)\/(livestream|videos)$/)
     const id = streams[slug]
     if (id === undefined) return new Response('', { status: 503 })
+    if (id === false) return Response.json({ data: {} })
     if (list === 'videos') return Response.json([{ id, is_live: true, video: { uuid: recording } }])
     return Response.json({ data: id && { id, session_title: `Stream ${id}`, created_at: '2026-01-31T12:00:00.000000Z', viewers: 5, thumbnail: { src: 'https://images.example.test/live.jpg' } } })
   })
@@ -248,9 +249,32 @@ test('announces Kick streams, and keeps the known streams of channels it could n
   streams = { streamer: 1, other: 2 }
   await check('{channel} is live!!')
   assert.equal(state.shown.length, 1)
-  streams = { other: 2 }
+  streams = { streamer: false, other: 2 }
   await check('{channel} is live')
+  assert.deepEqual(state.checkedIds, ['other'])
   streams = { streamer: 3, other: 2 }
   await check('{channel} is live!')
   assert.deepEqual(state.shown.map(notification => notification.body), ['Stream 2', 'Stream 3'])
+})
+
+test('ends the requests of a check once its channels are outdated', async t => {
+  const requested = []
+  const { state, create, checked } = await setup(t, 'kick', async (url, { signal }) => {
+    const slug = new URL(url).pathname.split('/')[4]
+    requested.push(slug)
+    if (slug === 'other') return Response.json({ data: null })
+    // Kick never answers
+    return new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason)))
+  })
+  const notifier = create()
+  t.after(() => notifier.stop())
+  const channel = id => ({ id, login: id, name: id, notify: true })
+  // More than run at the same time, so some requests are still to come
+  notifier.configure({ enabled: true, title: '{channel}', channels: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'].map(channel) })
+  await until(() => requested.length === 4)
+  const done = checked()
+  notifier.configure({ enabled: true, title: '{channel}', channels: [channel('other')] })
+  await done
+  assert.deepEqual(requested, ['a1', 'a2', 'a3', 'a4', 'other'])
+  assert.deepEqual(state.checkedIds, ['other'])
 })

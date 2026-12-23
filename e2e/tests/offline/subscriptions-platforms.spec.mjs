@@ -1186,8 +1186,8 @@ test.describe('Channels on other platforms', () => {
     const dropdown = page.locator('.profileDropdown')
     await expectProfileDropdownSettled(dropdown)
     // The feed has no clips of Kick, so there are none to notify about
-    await expect(dropdown.getByRole('checkbox')).toHaveText(['Live', 'Videos'])
-    await expect(dropdown.getByRole('checkbox', { name: 'Live' })).toBeChecked()
+    await expect(dropdown.getByRole('checkbox', { name: 'Videos' })).toBeVisible()
+    await expect(dropdown.getByRole('checkbox', { name: 'Clips' })).toHaveCount(0)
     await page.keyboard.press('Escape')
 
     await goTo(page, 'subscriptions')

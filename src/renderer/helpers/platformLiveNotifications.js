@@ -99,8 +99,9 @@ async function announceStream(platform, configuration, stream) {
  * use. Android also checks while the app is hidden or closed, and desktop apps
  * check in the main process.
  * @param {string} platform
+ * @param {AbortSignal} [signal] ends the requests once the channels or settings are outdated
  */
-async function checkPlatformLiveStreams(platform) {
+async function checkPlatformLiveStreams(platform, signal) {
   const configuration = getLiveConfiguration(platform)
   if (!configuration.enabled) return
   // Only the channels with notifications, so the platform learns of no others
@@ -108,7 +109,7 @@ async function checkPlatformLiveStreams(platform) {
   const channelIds = channels.map(channel => channel.id)
   const generation = knownStreamsGenerations[platform]
   try {
-    const { live, failed } = await fetchPlatformLiveStreams(platform, getPlatformFetch(platform), channels)
+    const { live, failed } = await fetchPlatformLiveStreams(platform, getPlatformFetch(platform), channels, signal)
     await applyPlatformLiveStreams(platform, live, channelIds.filter(id => !failed.includes(id)))
     if (generation !== knownStreamsGenerations[platform]) return
     const storageKey = knownStreamsStorageKey(platform)
@@ -125,13 +126,8 @@ async function checkPlatformLiveStreams(platform) {
       await announceStream(platform, current, stream).catch(error => console.error(`Failed to announce a ${platform} stream`, error))
     }
   } catch (error) {
-    console.error(`Failed to check the live ${platform} channels`, error)
+    if (!signal?.aborted) console.error(`Failed to check the live ${platform} channels`, error)
   }
-}
-
-/** Checks the platforms side by side, so that a slow one doesn't hold up the others */
-async function checkLiveStreams() {
-  await Promise.all(LIVE_PLATFORMS.map(checkPlatformLiveStreams))
 }
 
 /** Whether any platform's streams are announced */
@@ -156,23 +152,24 @@ export async function checkLiveStreamsInBackground() {
     setPeriodicBackgroundTask('twitchLive', false)
     return
   }
-  await checkLiveStreams()
+  await Promise.all(LIVE_PLATFORMS.map(platform => checkPlatformLiveStreams(platform)))
 }
 
 /**
- * Keeps the live stream checks configured, and checks while the app is in use
- * on mobile. Android's periodic job checks while the app is hidden, also
- * after it was closed, if it may refresh subscriptions then.
- * @returns {() => void} stops the checks
+ * Keeps the checks of one platform configured, and checks while the app is in
+ * use on mobile. Each platform has its own schedule, so that a slow one doesn't
+ * hold up the others.
+ * @param {string} platform
  */
-export function startPlatformLiveNotifications() {
-  if (!supportsPlatformFollows) return () => {}
+function startPlatformChecks(platform) {
   let stopped = false
   let timer = null
   let lastCheck = 0
   /** @type {Promise<void> | null} */
   let running = null
   let checkAgain = false
+  let requests = new AbortController()
+  const isEnabled = () => getLiveConfiguration(platform).enabled
 
   // One check at a time. A check requested during another, such as after a
   // change of the channels, runs once that ends, with the configuration then.
@@ -186,47 +183,64 @@ export function startPlatformLiveNotifications() {
     running = (async () => {
       do {
         checkAgain = false
-        if (!stopped && announcesStreams() && !isAppHidden()) {
+        if (!stopped && isEnabled() && !isAppHidden()) {
           lastCheck = Date.now()
-          await checkLiveStreams()
+          requests = new AbortController()
+          await checkPlatformLiveStreams(platform, requests.signal)
         }
       } while (checkAgain)
     })().finally(() => { running = null })
     await running
     // Turning notifications on again checks right away, see the watcher below
-    if (!stopped && announcesStreams()) timer = setTimeout(check, LIVE_CHECK_INTERVAL_MS)
-  }
-  // The platforms change together, such as at the start, and one check covers them all
-  let checkRequested = false
-  const requestCheck = () => {
-    if (checkRequested) return
-    checkRequested = true
-    queueMicrotask(() => {
-      checkRequested = false
-      if (!stopped) check()
-    })
-  }
-  // The checks pause while the app is hidden, and catch up when it returns
-  const checkWhenVisible = () => {
-    if (!isAppHidden() && timer !== null && Date.now() - lastCheck >= LIVE_CHECK_INTERVAL_MS) check()
+    if (!stopped && isEnabled()) timer = setTimeout(check, LIVE_CHECK_INTERVAL_MS)
   }
 
-  const stopConfiguring = LIVE_PLATFORMS.map(platform => store.watch(() => JSON.stringify(getLiveConfiguration(platform)), (value) => {
+  const stopConfiguring = store.watch(() => JSON.stringify(getLiveConfiguration(platform)), (value) => {
     const configuration = JSON.parse(value)
     if (process.env.IS_ELECTRON) {
       window.ftElectron.configurePlatformLiveNotifications(platform, configuration)
         .catch(error => console.error(`Failed to configure the ${platform} live checks`, error))
-    } else if (!configuration.enabled) {
-      // Turning notifications on again starts from the streams that are live then
-      knownStreamsGenerations[platform]++
-      localStorage.removeItem(knownStreamsStorageKey(platform))
-      if (!announcesStreams()) {
-        clearTimeout(timer)
-        timer = null
-      }
+      return
     }
-    if (process.env.IS_CAPACITOR && configuration.enabled) requestCheck()
-  }, { immediate: true }))
+    requests.abort()
+    if (configuration.enabled) {
+      if (process.env.IS_CAPACITOR) check()
+      return
+    }
+    // Turning notifications on again starts from the streams that are live then
+    knownStreamsGenerations[platform]++
+    localStorage.removeItem(knownStreamsStorageKey(platform))
+    clearTimeout(timer)
+    timer = null
+  }, { immediate: true })
+
+  return {
+    // The checks pause while the app is hidden, and catch up when it returns
+    checkWhenVisible() {
+      if (!isAppHidden() && timer !== null && Date.now() - lastCheck >= LIVE_CHECK_INTERVAL_MS) check()
+    },
+    // A check that started before the app was hidden keeps the app awake until it ends.
+    checkWhileHidden: () => running ?? checkPlatformLiveStreams(platform),
+    stop() {
+      stopped = true
+      requests.abort()
+      clearTimeout(timer)
+      stopConfiguring()
+    }
+  }
+}
+
+/**
+ * Keeps the live stream checks configured, and checks while the app is in use
+ * on mobile. Android's periodic job checks while the app is hidden, also
+ * after it was closed, if it may refresh subscriptions then.
+ * @returns {() => void} stops the checks
+ */
+export function startPlatformLiveNotifications() {
+  if (!supportsPlatformFollows) return () => {}
+  let stopped = false
+  const checks = LIVE_PLATFORMS.map(startPlatformChecks)
+  const checkWhenVisible = () => checks.forEach(platformChecks => platformChecks.checkWhenVisible())
 
   let removeLiveListener = null
   let stopBackgroundChecks = null
@@ -235,9 +249,7 @@ export function startPlatformLiveNotifications() {
     // While the app is hidden, but not yet closed
     onPeriodicBackgroundTask(async () => {
       if (stopped || !checksWhileClosed()) return
-      // A check that started before the app was hidden keeps the app awake until it ends.
-      if (running) await running
-      else await checkLiveStreams()
+      await Promise.all(checks.map(platformChecks => platformChecks.checkWhileHidden()))
     })
   }
   if (process.env.IS_ELECTRON) {
@@ -249,8 +261,7 @@ export function startPlatformLiveNotifications() {
 
   return () => {
     stopped = true
-    clearTimeout(timer)
-    stopConfiguring.forEach(stop => stop())
+    checks.forEach(platformChecks => platformChecks.stop())
     stopBackgroundChecks?.()
     removeLiveListener?.()
     document.removeEventListener('visibilitychange', checkWhenVisible)

@@ -442,7 +442,9 @@ store.subscribe(({ type, payload }) => {
   const seen = new Set(parseRssFeedSeenItems(payload.changes?.upserts).map(({ key }) => key).filter(key => marks.get(key) === true))
   if (seen.size === 0) return
   markFeedNotificationsRead({
-    liveStreamIds: [...seen].filter(key => findPlatformMetadata(key.slice(0, key.indexOf(':')))?.liveNotifications).map(key => key.slice(key.indexOf('\n') + 1))
+    liveStreams: [...seen]
+      .map(key => ({ platform: key.slice(0, key.indexOf(':')), id: key.slice(key.indexOf('\n') + 1) }))
+      .filter(({ platform }) => findPlatformMetadata(platform)?.liveNotifications)
   })
   // And the news of the videos and clips announced, also when they left the feed since
   const announcedUrls = readAnnouncedRssFeedItems(ANNOUNCED_PLATFORM_ITEMS_KEY).filter(({ key }) => seen.has(key)).map(({ url }) => url)

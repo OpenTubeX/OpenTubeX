@@ -166,16 +166,18 @@ export function markAnnouncedFeedItemNotificationsRead(urls) {
 
 /**
  * Marking feed entries as seen sees their news.
- * @param {{ videoIds?: string[], postIds?: string[], liveStreamIds?: string[] }} seen
- * `liveStreamIds` are those of streams on other platforms
+ * @param {{ videoIds?: string[], postIds?: string[], liveStreams?: { platform: string, id: string }[] }} seen
+ * `liveStreams` are those on other platforms
  */
-export function markFeedNotificationsRead({ videoIds = [], postIds = [], liveStreamIds = [] }) {
+export function markFeedNotificationsRead({ videoIds = [], postIds = [], liveStreams = [] }) {
   const paths = new Set([...videoIds.map(id => `/watch/${id}`), ...postIds.map(id => `/post/${id}`)])
-  const streamIds = new Set(liveStreamIds)
-  if (paths.size === 0 && streamIds.size === 0) return Promise.resolve()
+  // Streams on different platforms can have the same ID
+  const streams = new Set(liveStreams.map(({ platform, id }) => `${platform}:${id}`))
+  if (paths.size === 0 && streams.size === 0) return Promise.resolve()
   return markSeenNotificationsRead(entry => paths.has(entry.path)
     ? isNotificationAboutRoute(entry, entry.path)
-    : entry.kind === 'live' && entry.path === '/external-media' && streamIds.has(entry.query?.stream ?? ''))
+    : entry.kind === 'live' && entry.path === '/external-media' &&
+      streams.has(`${parseLiveChannel(entry.query?.url)?.platform}:${entry.query?.stream}`))
 }
 
 /**

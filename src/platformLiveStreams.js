@@ -10,11 +10,11 @@ import { fetchTwitchChannels } from './twitchFollows.js'
  * @typedef {import('./platforms/types.js').PlatformFetch} PlatformFetch
  */
 
-/** @type {Record<string, (fetch: PlatformFetch, channels: { id: string, name: string }[]) => Promise<{ live: PlatformItem[], failed: string[] }>>} */
+/** @type {Record<string, (fetch: PlatformFetch, channels: { id: string, name: string }[], signal?: AbortSignal) => Promise<{ live: PlatformItem[], failed: string[] }>>} */
 const LIVE_CHECKS = {
-  async twitch(fetch, channels) {
+  async twitch(fetch, channels, signal) {
     // The feed shows these streams, with the channels they stream together with
-    const { feed } = await fetchTwitchChannels(fetch, channels.map(channel => channel.id), { liveOnly: true, collaborations: true })
+    const { feed } = await fetchTwitchChannels(fetch, channels.map(channel => channel.id), { liveOnly: true, collaborations: true, signal })
     return { live: feed.live, failed: [] }
   },
   kick: fetchKickLiveStreams
@@ -25,10 +25,11 @@ const LIVE_CHECKS = {
  * @param {string} platform
  * @param {PlatformFetch} fetch
  * @param {{ id: string, name: string }[]} channels
+ * @param {AbortSignal} [signal]
  * @returns {Promise<{ live: PlatformItem[], failed: string[] }>} `failed` lists the IDs of the channels it couldn't check
  */
-export function fetchPlatformLiveStreams(platform, fetch, channels) {
-  return LIVE_CHECKS[platform](fetch, channels)
+export function fetchPlatformLiveStreams(platform, fetch, channels, signal) {
+  return LIVE_CHECKS[platform](fetch, channels, signal)
 }
 
 /** Stream IDs kept per channel, so that a stream is announced once */

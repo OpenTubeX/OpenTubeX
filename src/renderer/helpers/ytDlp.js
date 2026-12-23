@@ -14,6 +14,7 @@ import { isLiteBuild } from './ytDlpCapabilities'
 import { usesYtDlpCookiesFor } from '../../ytDlpCookieUses'
 import { removeDownloadNotifications } from './notificationHistory'
 import { registerPluginOnce } from './capacitorPlugins'
+import { isKickUrl } from '../../kickUrls'
 import { isVideoId } from '../../sharedUtils'
 import { getDownloadHistoryId, holdMedia } from './watchedDownloads'
 
@@ -275,7 +276,10 @@ const capacitor = {
       if (process.env.IS_IOS) {
         // WebKit cannot fetch yt-dlp's media URLs through CORS, including
         // YouTube's googlevideo streams. Use the native scheme for HTTP media.
-        if (!isYouTubeVideo) formats = formats.filter(format => format.protocol === 'https' && format.url)
+        // Kick only has HLS, which allows WebKit's origin, except for the main
+        // playlists that isIOSNativeMediaUrl covers.
+        const playsHls = !isYouTubeVideo && isKickUrl(videoId)
+        if (!isYouTubeVideo) formats = formats.filter(format => format.url && (format.protocol === 'https' || (playsHls && format.protocol === 'm3u8_native')))
         const httpFormats = formats.filter(format => format.protocol === 'https' && format.url)
         // Register the mapped captions, which can rebuild YouTube translation URLs,
         // with the headers of the subtitle yt-dlp requested for the same URL
@@ -299,7 +303,7 @@ const capacitor = {
         for (const caption of [...playbackCaptions.captions, ...playbackCaptions.captionTranslations]) {
           caption.url = registeredUrls.get(caption.url) ?? caption.url
         }
-        if (!isYouTubeVideo) {
+        if (!isYouTubeVideo && !playsHls) {
           // External HLS segments may reject WebKit CORS requests, and this
           // native proxy only covers registered progressive formats.
           info.manifest_url = null

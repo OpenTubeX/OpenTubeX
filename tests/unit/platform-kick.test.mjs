@@ -131,11 +131,20 @@ test('loads a channel with its live stream first, and leaves out its recording a
   await assert.rejects(kick.getLatestItems(fetch, { ...loaded, id: 'missing' }))
 })
 
+test('lists a stream that ended between the requests only as its recording', async () => {
+  const { fetch } = fakeFetch({
+    'kick.com/api/v2/channels/example-user': channel({ livestream: STREAM }),
+    'web.kick.com/api/v1/channels/1001/videos': { data: [video(RECORDING, { start_time: '2026-01-31T12:00:00Z' }), video(VIDEO)] }
+  })
+  const items = await kick.getLatestItems(fetch, { platform: 'kick', id: 'example-user', name: 'Example_User' })
+  assert.deepEqual(items.map(({ id, isLive }) => [id, isLive]), [[RECORDING, undefined], [VIDEO, undefined]])
+})
+
 test('continues clips with the number of the channel', async () => {
   const clip = id => ({ id, title: 'A clip', thumbnail_url: 'https://images.example.test/clip.webp', created_at: '2026-01-30T12:00:00Z', duration: 30, views_count: 9 })
   const { fetch, requests } = fakeFetch({
     'kick.com/api/v2/channels/example-user': channel(),
-    'web.kick.com/api/v1/channels/1001/clips': () => Response.json({ data: { clips: [clip('clip_01ABC')], cursor: requests.length < 3 ? 'eyJ2IjoxfQ==' : '' } })
+    'web.kick.com/api/v1/channels/1001/clips': () => Response.json({ data: { clips: [clip('clip_01ABC')], cursor: requests.length < 3 ? 'eyJ2IjoxfQ==' : null } })
   })
   const { channel: loaded, page } = await kick.getChannelWithPage(fetch, 'example-user', 'clips')
   const { results, continuation } = await page

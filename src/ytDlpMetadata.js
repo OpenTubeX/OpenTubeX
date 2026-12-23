@@ -116,6 +116,8 @@ export function parseYtDlpPlaybackInfo(stdout, stderr = '') {
   if (timeoutWarnings.some(warning => !/\bRetrying \(\d+\/\d+\)/i.test(warning))) {
     media.incomplete = true
   }
+  // yt-dlp adds the current time to the titles of live streams
+  if (media.is_live && typeof media.title === 'string') media.title = media.title.replace(/ \d{4}-\d{2}-\d{2} \d{2}:\d{2}$/, '')
   const singleFormat = media.single_format
   delete media.single_format
   if ((!Array.isArray(media.formats) || media.formats.length === 0) && typeof singleFormat?.url === 'string') {
