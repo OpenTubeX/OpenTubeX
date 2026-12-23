@@ -42,7 +42,12 @@
             class="titleControls"
           />
           <div
-            v-show="markAllSeenBesideTitle || actionsBesideTitle"
+            v-show="markAllSeenBesideTitle"
+            ref="titleMarkAllSeenRef"
+            class="titleMarkAllSeen"
+          />
+          <div
+            v-show="actionsBesideTitle"
             ref="titleActionsRef"
             class="titleActions"
           />
@@ -182,7 +187,7 @@
                 </Teleport>
                 <Teleport
                   v-if="currentTabHasNewContent"
-                  :to="markAllSeenBesideTabs ? tabsRowRef : titleActionsRef"
+                  :to="markAllSeenBesideTabs ? tabsRowRef : titleMarkAllSeenRef"
                   :disabled="!headerFitsOneRow && !markAllSeenBesideTitle"
                 >
                   <!-- Leaves with the entries it dismisses instead of waiting disabled until they are saved -->
@@ -649,7 +654,7 @@ function resetHeaderScrollVisibility() {
  * @param {Element | null} element
  */
 function isAboveFeedTabs(element) {
-  return titleControlsRef.value?.contains(element) === true || titleActionsRef.value?.contains(element) === true
+  return [titleControlsRef, titleMarkAllSeenRef, titleActionsRef].some(({ value }) => value?.contains(element) === true)
 }
 
 /** @param {FocusEvent} event */
@@ -1789,12 +1794,13 @@ const headerRowRef = useTemplateRef('headerRowRef')
 const feedTabsControlsRowRef = useTemplateRef('feedTabsControlsRowRef')
 const tabsRowRef = useTemplateRef('tabsRowRef')
 const titleControlsRef = useTemplateRef('titleControlsRef')
+const titleMarkAllSeenRef = useTemplateRef('titleMarkAllSeenRef')
 const titleActionsRef = useTemplateRef('titleActionsRef')
 /** @type {import('vue').Ref<boolean>} */
 const headerFitsOneRow = ref(false)
 /**
- * Whether Mark all as seen sits beside the page title on wide screens, rather
- * than taking a row of its own below the controls.
+ * Whether Mark all as seen sits at the end of the page title's line, rather
+ * than with the other actions below it.
  * @type {import('vue').Ref<boolean>}
  */
 const markAllSeenBesideTitle = ref(false)
@@ -1889,6 +1895,9 @@ function updateHeaderFitsOneRow() {
     return
   }
 
+  // Phones only show the icon of Mark all as seen, unless its label fits beside the title
+  row.dataset.markAllSeenLabel = mobileHeaderLayout.matches ? 'hidden' : 'shown'
+
   if (!compactTabs.value) {
     // At their full size, with icons and labels
     tabs.dataset.labelMode = 'full'
@@ -1968,15 +1977,17 @@ function updateActionsBesideTitle(row) {
 
 /**
  * Mark all as seen moves beside the title when the actions don't fit there
- * together on wide screens. The title's content is measured instead of its
- * box, which keeps the measurement the same while it shares the line.
+ * together on wide screens, and whenever it fits there on portrait phones, with
+ * its label if there is room for it too. The title's content is measured
+ * instead of its box, which keeps the measurement the same while it shares the
+ * line.
  * @param {HTMLElement} row
  */
 function updateMarkAllSeenBesideTitle(row) {
   const title = row.querySelector('.pageTitle')
   const button = row.querySelector('.markAllSeenButton')
 
-  if (headerFitsOneRow.value || actionsBesideTitle.value || title === null) {
+  if (headerFitsOneRow.value || (actionsBesideTitle.value && !narrowHeader.value) || title === null || button === null) {
     markAllSeenBesideTitle.value = false
     return
   }
@@ -1989,9 +2000,17 @@ function updateMarkAllSeenBesideTitle(row) {
   const titleWraps = titleBoxes.some(box => titleBoxes.some(other => other.top >= box.bottom))
   const columnGap = Number.parseFloat(getComputedStyle(row).columnGap) || 0
 
-  const freeWidth = titleWraps ? -1 : contentBoxWidth(row) - titleContent.getBoundingClientRect().width - columnGap
+  let freeWidth = titleWraps ? -1 : contentBoxWidth(row) - titleContent.getBoundingClientRect().width - columnGap
+  // The view controls of phones, whose filter can shrink to its icon
+  const controls = row.querySelector('.titleControls > .headerControls')
+  if (controls !== null) freeWidth -= actionsNaturalWidth(controls) + columnGap
 
-  markAllSeenBesideTitle.value = button !== null && button.getBoundingClientRect().width <= freeWidth
+  const fits = () => button.getBoundingClientRect().width <= freeWidth
+  markAllSeenBesideTitle.value = fits()
+  if (markAllSeenBesideTitle.value && narrowHeader.value) {
+    row.dataset.markAllSeenLabel = 'shown'
+    if (!fits()) row.dataset.markAllSeenLabel = 'hidden'
+  }
 }
 
 const newFeedTabsRef = useTemplateRef('newFeedTabsRef')

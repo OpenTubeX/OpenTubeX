@@ -75,15 +75,13 @@ test.describe('subscriptions header layout', () => {
     await expect(page.locator('.headerSortSelect')).toBeVisible()
 
     const markAllSeen = page.locator('.markAllSeenButton')
-    // Phones keep Mark all as seen with the other actions, between the title
-    // and the feed tabs
-    const placements = { 375: /headerActions/, 640: /headerActions/, 1600: /tabsRow/ }
+    const placements = { 375: /titleMarkAllSeen/, 640: /titleMarkAllSeen/, 1600: /tabsRow/ }
     for (const width of [375, 1600, 640, 1600]) {
       await markAllSeen.focus()
       await setWindowWidth(app, page, width)
       await expect(markAllSeen.locator('xpath=..')).toHaveClass(placements[width])
       await expect(markAllSeen).toBeFocused()
-      let controls = [
+      const controls = [
         '.headerViewToggle .iconButton',
         '.headerSortSelect .select-text',
         '.refreshButton .iconButton'
@@ -95,15 +93,9 @@ test.describe('subscriptions header layout', () => {
         const markEnd = await markAllSeen.evaluate(element => element.getBoundingClientRect().right)
         const headerEnd = await page.locator('.subscriptionsHeader').evaluate(element => element.getBoundingClientRect().right)
         expect(markEnd).toBeLessThanOrEqual(headerEnd)
-        // On phones, the controls come before the feed tabs, Mark all as seen
-        // before the refresh button beside it
-        await page.locator('.headerViewToggle .iconButton').focus()
-        controls = [
-          '.headerSortSelect .select-text',
-          '.markAllSeenButton',
-          '.refreshButton .iconButton',
-          '[data-subscription-feed-tab="all"]'
-        ]
+        // On phones, Mark all as seen is beside the title, above the controls
+        // and the feed tabs
+        controls.push('[data-subscription-feed-tab="all"]')
       }
 
       for (const selector of controls) {
@@ -160,23 +152,24 @@ test.describe('subscriptions header layout', () => {
 
     const markAllSeen = page.getByRole('button', { name: 'Mark all as seen' })
     await expect(markAllSeen).toBeVisible()
-    await expect(markAllSeen.locator('xpath=..')).toHaveClass(/headerActions/)
+    // Only its icon fits beside the title
+    await expect(markAllSeen.locator('xpath=..')).toHaveClass(/titleMarkAllSeen/)
+    await expect(markAllSeen.locator('.markAllSeenLabel')).toHaveCSS('position', 'absolute')
 
-    // Only its icon shows, so it shares the sort control's row while the sort
-    // value stays readable
     const sortLayout = await page.evaluate(() => {
       const markRect = document.querySelector('.markAllSeenButton').getBoundingClientRect()
+      const titleRect = document.querySelector('.pageTitle').getBoundingClientRect()
       const select = document.querySelector('.headerSortSelect .select-text')
       const selectRect = select.getBoundingClientRect()
       const refreshRect = document.querySelector('.refreshButton').getBoundingClientRect()
       const value = select.querySelector('.selectedValue')
       return {
-        markBesideSelect: markRect.top < selectRect.bottom && markRect.bottom > selectRect.top && markRect.left >= selectRect.right,
+        markBesideTitle: markRect.top >= titleRect.top && markRect.bottom <= titleRect.bottom && markRect.left >= titleRect.right,
         refreshBesideSelect: refreshRect.top < selectRect.bottom && refreshRect.bottom > selectRect.top,
         valueClipped: value.scrollWidth > value.clientWidth
       }
     })
-    expect(sortLayout).toEqual({ markBesideSelect: true, refreshBesideSelect: true, valueClipped: false })
+    expect(sortLayout).toEqual({ markBesideTitle: true, refreshBesideSelect: true, valueClipped: false })
     await expect(page.locator('.headerRefreshWidget .lastRefreshTimestamp')).toHaveCount(0)
     await expect(page.locator('.headerRefreshWidget .nextAutoRefreshTimestamp')).toHaveCount(0)
     await attachScreenshot('portrait mobile New feed action')
@@ -218,19 +211,13 @@ test.describe('subscriptions header layout', () => {
       const updated = document.querySelector('.headerRefreshWidget > .lastRefreshTimestamp').getBoundingClientRect()
       const refresh = document.querySelector('.headerRefreshWidget .refreshButton').getBoundingClientRect()
       const next = document.querySelector('.headerRefreshWidget .nextAutoRefreshTimestamp').getBoundingClientRect()
-      const mark = document.querySelector('.markAllSeenButton').getBoundingClientRect()
       const header = document.querySelector('.subscriptionsHeader').getBoundingClientRect()
-      return { updated, refresh, next, mark, header }
+      return { updated, refresh, next, header }
     })
     expect(Math.abs(
       (refreshStatusLayout.refresh.top + refreshStatusLayout.refresh.bottom) / 2 -
       (refreshStatusLayout.updated.top + refreshStatusLayout.next.bottom) / 2
     )).toBeLessThanOrEqual(2)
-    // Between the status and the refresh button, beside both status lines
-    expect(refreshStatusLayout.mark.left).toBeGreaterThanOrEqual(refreshStatusLayout.updated.right)
-    expect(refreshStatusLayout.mark.right).toBeLessThanOrEqual(refreshStatusLayout.refresh.left)
-    expect(refreshStatusLayout.mark.top).toBeLessThan(refreshStatusLayout.refresh.bottom)
-    expect(refreshStatusLayout.mark.bottom).toBeGreaterThan(refreshStatusLayout.refresh.top)
     expect(refreshStatusLayout.refresh.left).toBeGreaterThanOrEqual(refreshStatusLayout.updated.right)
     expect(refreshStatusLayout.refresh.right).toBeLessThanOrEqual(refreshStatusLayout.header.right)
     expect(refreshStatusLayout.next.top).toBeGreaterThanOrEqual(refreshStatusLayout.updated.bottom)
@@ -239,8 +226,10 @@ test.describe('subscriptions header layout', () => {
     })).toBeLessThanOrEqual(2)
     await attachScreenshot('portrait mobile subscription refresh status')
 
+    // Room for its label too
     await setWindowSize(app, page, { width: 640, height: 375 })
-    await expect(markAllSeen.locator('.markAllSeenLabel')).toBeVisible()
+    await expect(markAllSeen.locator('xpath=..')).toHaveClass(/titleMarkAllSeen/)
+    await expect(markAllSeen.locator('.markAllSeenLabel')).not.toHaveCSS('position', 'absolute')
     await expect(page.getByText(/Videos feed last updated:/)).toBeVisible()
     await expect(page.getByText(/Next auto refresh:/)).toBeVisible()
     await expect.poll(() => page.evaluate(() => {
@@ -253,7 +242,6 @@ test.describe('subscriptions header layout', () => {
       await store.dispatch('updateBaseTheme', 'black')
     })
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(0, 0, 0)')
-    await expect(markAllSeen.locator('.markAllSeenLabel')).toBeVisible()
     await expect(page.getByText(/Next auto refresh:/)).toBeVisible()
     await attachScreenshot('dark landscape mobile subscription refresh status')
 
@@ -315,10 +303,8 @@ test.describe('subscriptions header layout', () => {
       (layout.viewToggle.top + layout.viewToggle.bottom) / 2 -
       (layout.select.top + layout.select.bottom) / 2
     )).toBeLessThanOrEqual(1)
-    // Only its icon, on the controls' row after the sort control
-    expect(layout.markAllSeen.start).toBeGreaterThanOrEqual(layout.select.end)
-    expect(layout.markAllSeen.top).toBeLessThan(layout.select.bottom)
-    expect(layout.markAllSeen.bottom).toBeGreaterThan(layout.select.top)
+    // Beside the title, above the controls
+    expect(layout.markAllSeen.bottom).toBeLessThanOrEqual(layout.select.top)
     expect(layout.selectedValueClipped).toBe(false)
     expect(Math.abs(
       (layout.refresh.top + layout.refresh.bottom) / 2 -

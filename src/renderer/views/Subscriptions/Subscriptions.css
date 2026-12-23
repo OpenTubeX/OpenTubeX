@@ -82,6 +82,35 @@
   min-inline-size: 0;
 }
 
+/* `updateMarkAllSeenBesideTitle` measures it with and without its label, which
+   FtButton's transition of its padding would distort */
+.markAllSeenButton.markAllSeenButton:not(.mark-all-seen-leave-active) {
+  transition-property: background-color, border-color, box-shadow, border-radius;
+}
+
+/* Too narrow for its label, so it shows only its icon, like the buttons beside
+   it. Its name and tooltip stay. */
+.headerRow[data-mark-all-seen-label='hidden'] .markAllSeenButton.markAllSeenButton {
+  --button-padding-inline: 0;
+
+  justify-content: center;
+  inline-size: 36px;
+}
+
+.headerRow[data-mark-all-seen-label='hidden'] .markAllSeenLabel {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.titleMarkAllSeen {
+  display: flex;
+  flex: 0 0 auto;
+}
+
 .mark-all-seen-leave-active {
   pointer-events: none;
   transition: opacity 200ms ease-in;
@@ -331,7 +360,7 @@
     flex-shrink: 0;
   }
 
-  .subscriptionsHeader:is(.actionsBesideTitle, .markAllSeenBesideTitle) .titleActions {
+  .subscriptionsHeader.actionsBesideTitle .titleActions {
     display: flex;
     flex-shrink: 0;
   }
@@ -396,6 +425,14 @@
     transition: transform 220ms cubic-bezier(0.4, 0, 1, 1);
     pointer-events: none;
   }
+
+  /* Matches the view toggle and sort select, instead of FtButton's 48px phone
+     height. Outranks FtButton's phone rules. */
+  .headerRow .markAllSeenButton.markAllSeenButton {
+    --button-height: 36px;
+
+    min-block-size: 36px;
+  }
 }
 
 @media only screen and (680px < width <= 1280px) {
@@ -435,11 +472,17 @@
   }
 
   .titleControls {
+    container: subscriptions-title-controls / inline-size;
     display: flex;
     flex: 1 1 0;
     align-self: center;
     justify-content: flex-end;
     min-inline-size: 0;
+  }
+
+  .titleMarkAllSeen {
+    align-self: center;
+    margin-inline-start: auto;
   }
 
   /* A line of its own between the title and the tabs, so the tabs sit right
@@ -498,11 +541,15 @@
      the first column, with the buttons beside both of them. */
   .headerActions {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-content: center;
     align-items: center;
     gap: 0 8px;
     min-block-size: 44px;
+  }
+
+  .headerActions:has(> .markAllSeenButton) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
   }
 
   .headerControls {
@@ -540,12 +587,8 @@
     white-space: nowrap;
   }
 
-  /* Matches the view toggle and sort select, instead of FtButton's 48px phone
-     height. Outranks FtButton's phone rules. */
-  .headerActions > .markAllSeenButton.markAllSeenButton {
-    --button-height: 36px;
-
-    min-block-size: 36px;
+  /* Without room beside the title */
+  .headerActions > .markAllSeenButton {
     grid-column: 2;
     grid-row: 1 / span 2;
   }
@@ -557,27 +600,6 @@
 
     flex-wrap: nowrap;
     gap: 0;
-  }
-}
-
-/* Too narrow for Mark all as seen's label beside the other actions, so it shows
-   only its icon, like the buttons beside it. Its name and tooltip stay. The
-   width leaves room for longer translations. */
-@media only screen and (width <= 600px), only screen and (width > 680px) and (orientation: landscape) and (height <= 600px) {
-  .headerActions > .markAllSeenButton.markAllSeenButton {
-    --button-padding-inline: 0;
-
-    justify-content: center;
-    inline-size: 36px;
-  }
-
-  .markAllSeenLabel {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 }
 
@@ -705,6 +727,13 @@
 
 /* Pages as narrow as a portrait phone always do, like the platform buttons of Channels and Search */
 @container route (inline-size <= 520px) {
+  .headerControls .headerFilterSelect {
+    max-inline-size: 36px;
+  }
+}
+
+/* Beside another button, Mark all as seen can leave less than its name needs */
+@container subscriptions-title-controls (inline-size < 162px) {
   .headerControls .headerFilterSelect {
     max-inline-size: 36px;
   }
