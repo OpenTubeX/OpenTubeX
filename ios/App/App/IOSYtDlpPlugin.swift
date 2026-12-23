@@ -748,8 +748,10 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func refreshProgress() {
         for id in running {
-            if ["pausing", "paused", "cancelled"].contains(records[id]?["status"] as? String ?? "") { continue }
-            guard let data = try? Data(contentsOf: progressFile(for: id)),
+            // A download that just failed keeps its progress file and is still listed as
+            // running until finish() cleans up, but must not go back to preparing.
+            guard ["preparing", "downloading", "processing"].contains(records[id]?["status"] as? String ?? ""),
+                  let data = try? Data(contentsOf: progressFile(for: id)),
                   let progress = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { continue }
             let previous = records[id]?["percent"] as? Double ?? 0
             let percent = progress["percent"] as? Double ?? 0
