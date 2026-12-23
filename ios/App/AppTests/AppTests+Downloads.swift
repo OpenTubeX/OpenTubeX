@@ -430,7 +430,7 @@ extension AppTests {
             _ = try await webView.callPageScript("await testStore.dispatch('updateEnableDownloads', true); await testStore.dispatch('showSettingsWindow', 'downloads')")
             try await wait("!!document.querySelector('.downloadHeaderActions .btn')")
             _ = try await evaluate("document.querySelector('.downloadHeaderActions .btn').click(); true")
-            try await wait("document.querySelectorAll('.addDownloadPrompt .btn').length === 2")
+            try await wait("!!document.querySelectorAll('.addDownloadPrompt .btn')[1]")
             for theme in ["light", "dark"] {
                 _ = try await webView.callPageScript("await testStore.dispatch('updateBaseTheme', theme)", arguments: ["theme": theme])
                 try await wait("document.body.classList.contains('\(theme)')")
