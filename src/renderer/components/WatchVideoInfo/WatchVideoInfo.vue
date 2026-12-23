@@ -199,8 +199,13 @@
                 @click="handleChannelLinkClick"
                 @auxclick="handleChannelLinkClick"
               >
+                <!-- Phones cut a long name off, which must not reach the badge -->
+                <span
+                  v-if="phone"
+                  class="channelNameText"
+                >{{ channelName }}</span>
                 <FtVerifiedBadge
-                  :name="channelName"
+                  :name="phone ? '' : channelName"
                   :verified="channelVerified"
                   :artist="channelVerifiedArtist"
                 />

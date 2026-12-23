@@ -399,11 +399,20 @@
   min-inline-size: 0;
 }
 
+/* As wide as its content, so a name in the other direction stays beside the avatar */
 /* stylelint-disable-next-line no-descending-specificity */
 .phoneVideoInfo .channelName:not(.collaboratorSummaryName) {
-  overflow: hidden;
+  display: flex;
+  align-items: baseline;
+  inline-size: fit-content;
+  max-inline-size: 100%;
   margin: 0;
   inset-block-start: 0;
+}
+
+.phoneVideoInfo .channelNameText {
+  min-inline-size: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
