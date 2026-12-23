@@ -395,18 +395,18 @@
 }
 
 /* The player owns vertical touch movement on mobile so a short drag can enter
-   or leave fullscreen without fighting page scrolling. The layout class lives
-   on this component while the player is inside a child component. */
-.app.capacitorTabs :deep(.ftVideoPlayer:not(.scrollMiniPlayer)),
-.app.capacitorTabs :deep(.ftVideoPlayer:not(.scrollMiniPlayer) .ft-quick-playback-rate-bar) {
+   or leave fullscreen without fighting page scrolling. */
+/* stylelint-disable selector-max-compound-selectors */
+.appMobilePlayer .app :deep(.ftVideoPlayer:not(.scrollMiniPlayer)),
+.appMobilePlayer .app :deep(.ftVideoPlayer:not(.scrollMiniPlayer) .ft-quick-playback-rate-bar) {
   touch-action: pan-x;
 }
 
 /* Downward drags still dock the player when fullscreen swipes are disabled.
    Leave upward gestures to page scrolling unless another player gesture owns
    them. A pinned player stays put, so the page must not scroll beneath it. */
-.app.capacitorTabs :deep(.ftVideoPlayer:not(.scrollMiniPlayer, .scrollPinnedPlayer, .mobileFullscreenSwipeEnabled, .videoZoomTouchEnabled)),
-.app.capacitorTabs :deep(.ftVideoPlayer:not(.scrollMiniPlayer, .scrollPinnedPlayer, .mobileFullscreenSwipeEnabled, .videoZoomTouchEnabled) .ft-quick-playback-rate-bar) {
+.appMobilePlayer .app :deep(.ftVideoPlayer:not(.scrollMiniPlayer, .scrollPinnedPlayer, .mobileFullscreenSwipeEnabled, .videoZoomTouchEnabled)),
+.appMobilePlayer .app :deep(.ftVideoPlayer:not(.scrollMiniPlayer, .scrollPinnedPlayer, .mobileFullscreenSwipeEnabled, .videoZoomTouchEnabled) .ft-quick-playback-rate-bar) {
   touch-action: pan-x pan-down;
 }
 
@@ -415,30 +415,42 @@
    pinned player owns all movement as well. Android WebView cancels a touch
    whose events a busy phone handles late, unless its touch-action is none,
    and a docking swipe would stop halfway. */
-.app.capacitorTabs :deep(.ftVideoPlayer.videoZoomTouchEnabled),
-.app.capacitorTabs :deep(.ftVideoPlayer.scrollPinnedPlayer),
-.app.capacitorTabs :deep(.ftVideoPlayer:is(:fullscreen, .fullWindow)) {
+.appMobilePlayer .app :deep(.ftVideoPlayer.videoZoomTouchEnabled),
+.appMobilePlayer .app :deep(.ftVideoPlayer.scrollPinnedPlayer),
+.appMobilePlayer .app :deep(.ftVideoPlayer:is(:fullscreen, .fullWindow)) {
   touch-action: none;
 }
 
-.app.capacitorTabs :deep(.ftVideoPlayer.mobileFullscreenSwiping > :is(.player, .countdownPoster, .musicAudioSurface)),
-.app.capacitorTabs :deep(.ftVideoPlayer.mobileFullscreenSwipeSettling > :is(.player, .countdownPoster, .musicAudioSurface)) {
+/* The web app cannot dock the player, so dragging it down scrolls the page back
+   up instead. Upward drags scroll too, except where they enter fullscreen. */
+.appMobilePlayer:not(.appCapacitorTabs) .app :deep(.ftVideoPlayer:not(.scrollMiniPlayer, .scrollPinnedPlayer, .videoZoomPannable, :fullscreen, .fullWindow)) {
+  touch-action: pan-x pan-up;
+}
+
+.appMobilePlayer:not(.appCapacitorTabs) .app :deep(.ftVideoPlayer:not(.scrollMiniPlayer, .scrollPinnedPlayer, .videoZoomPannable, .mobileFullscreenSwipeEnabled, :fullscreen, .fullWindow)),
+.appMobilePlayer:not(.appCapacitorTabs) .app :deep(.ftVideoPlayer:not(.scrollMiniPlayer) .ft-quick-playback-rate-bar) {
+  touch-action: pan-x pan-y;
+}
+
+.appMobilePlayer .app :deep(.ftVideoPlayer.mobileFullscreenSwiping > :is(.player, .countdownPoster, .musicAudioSurface)),
+.appMobilePlayer .app :deep(.ftVideoPlayer.mobileFullscreenSwipeSettling > :is(.player, .countdownPoster, .musicAudioSurface)) {
   translate: 0 var(--mobile-fullscreen-swipe-offset, 0);
   scale: var(--mobile-fullscreen-swipe-scale, 1);
   will-change: translate, scale;
 }
 
-.app.capacitorTabs :deep(.ftVideoPlayer.mobileFullscreenSwiping > :is(.player, .countdownPoster, .musicAudioSurface)) {
+.appMobilePlayer .app :deep(.ftVideoPlayer.mobileFullscreenSwiping > :is(.player, .countdownPoster, .musicAudioSurface)) {
   transition: none;
 }
 
 /* A cancelled swipe returns on a critically damped spring (stiffness 400), without
    overshoot. MOBILE_FULLSCREEN_SWIPE_SETTLE_MS matches its duration. */
-.app.capacitorTabs :deep(.ftVideoPlayer.mobileFullscreenSwipeSettling > :is(.player, .countdownPoster, .musicAudioSurface)) {
+.appMobilePlayer .app :deep(.ftVideoPlayer.mobileFullscreenSwipeSettling > :is(.player, .countdownPoster, .musicAudioSurface)) {
   --mobile-fullscreen-swipe-settle: 400ms linear(0, 0.062, 0.191, 0.337, 0.475, 0.594, 0.692, 0.769, 0.829, 0.874, 0.908, 0.934, 0.952, 0.966, 0.976, 0.983, 0.988, 0.991, 0.994, 0.996, 1);
 
   transition: translate var(--mobile-fullscreen-swipe-settle), scale var(--mobile-fullscreen-swipe-settle);
 }
+/* stylelint-enable selector-max-compound-selectors */
 
 .crossTabMiniPlayerLayer {
   position: relative;
@@ -962,7 +974,7 @@
 /* Match the native Android player: the center owns play/pause, while the
    toolbar retains replay when recommendations cover the center at the end. */
 /* stylelint-disable-next-line selector-max-compound-selectors */
-.app.capacitorTabs :deep(.ftVideoPlayer:not(.endedScreenShown) .shaka-controls-button-panel > .shaka-play-button) {
+.appMobilePlayer .app :deep(.ftVideoPlayer:not(.endedScreenShown) .shaka-controls-button-panel > .shaka-play-button) {
   display: none !important;
 }
 

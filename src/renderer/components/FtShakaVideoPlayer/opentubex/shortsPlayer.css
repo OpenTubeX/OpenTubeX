@@ -79,7 +79,7 @@
 }
 
 /* Touch has no hover to bring the controls back, so keep them in view. */
-:global(.capacitorTabs .ftVideoPlayer.shortsPlayer > .shortsTopControls) {
+:global(.appMobilePlayer .ftVideoPlayer.shortsPlayer > .shortsTopControls) {
   --ft-controls-fade: 1;
 
   visibility: visible;
@@ -213,12 +213,12 @@
   opacity: 1;
 }
 
-:global(.capacitorTabs .ftVideoPlayer.shortsPlayer .shortsVolumeControl) {
+:global(.appMobilePlayer .ftVideoPlayer.shortsPlayer .shortsVolumeControl) {
   display: none;
 }
 
-:global(.capacitorTabs .ftVideoPlayer.shortsPlayer .shaka-big-buttons-container),
-:global(.capacitorTabs .ftVideoPlayer.shortsPlayer .shaka-play-button-container) {
+:global(.appMobilePlayer .ftVideoPlayer.shortsPlayer .shaka-big-buttons-container),
+:global(.appMobilePlayer .ftVideoPlayer.shortsPlayer .shaka-play-button-container) {
   display: none;
 }
 
@@ -255,19 +255,27 @@
   opacity: 1;
 }
 
-/* stylelint-disable-next-line selector-max-compound-selectors */
-:global(.capacitorPhoneLayout .ftVideoPlayer.shortsPlayer .shaka-controls-button-panel:has(> .ft-quick-playback-rate-bar)) {
+/* stylelint-disable selector-max-compound-selectors */
+:global(.capacitorPhoneLayout .ftVideoPlayer.shortsPlayer .shaka-controls-button-panel:has(> .ft-quick-playback-rate-bar)),
+:global(.appMobilePlayer:not(.appCapacitorTabs) .ftVideoPlayer.shortsPlayer .shaka-controls-button-panel:has(> .ft-quick-playback-rate-bar)) {
   opacity: 1;
 }
 
 /* The Watch page's action rail overlays the player's end edge here; landscape
    phones move it beside the player. */
 @media not ((orientation: landscape) and (height <= 600px)) {
-  /* stylelint-disable-next-line selector-max-compound-selectors */
   :global(.capacitorPhoneLayout .ftVideoPlayer.shortsPlayer:not(:fullscreen, .fullWindow) .shaka-controls-button-panel:has(> .ft-quick-playback-rate-bar)) {
     inset-inline-end: 58px;
   }
 }
+
+/* In a browser, the rail overlays the player wherever the Watch page is this narrow. */
+@container route (inline-size <= 900px) {
+  :global(.appMobilePlayer:not(.appCapacitorTabs) .ftVideoPlayer.shortsPlayer:not(:fullscreen, .fullWindow) .shaka-controls-button-panel:has(> .ft-quick-playback-rate-bar)) {
+    inset-inline-end: 58px;
+  }
+}
+/* stylelint-enable selector-max-compound-selectors */
 
 .ftVideoPlayer.shortsPlayer :deep(
   .shaka-controls-button-panel > :not(.ft-quick-playback-rate-bar)

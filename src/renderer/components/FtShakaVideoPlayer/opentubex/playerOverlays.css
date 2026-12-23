@@ -89,14 +89,14 @@
 }
 
 /* Phones use a lighter scrim without a blur, with bold, shadowed text. */
-:global(.capacitorTabs .ftVideoPlayer .valueChangePopup) {
+:global(.appMobilePlayer .ftVideoPlayer .valueChangePopup) {
   background-color: rgb(0 0 0 / 60%);
   box-shadow: none;
   backdrop-filter: none;
   font-weight: 700;
 }
 
-:global(.capacitorTabs .ftVideoPlayer .valueChangeText) {
+:global(.appMobilePlayer .ftVideoPlayer .valueChangeText) {
   text-shadow: 0 0 2px rgb(0 0 0 / 80%), 0 1px 6px rgb(0 0 0 / 50%);
 }
 

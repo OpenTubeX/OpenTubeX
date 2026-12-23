@@ -55,6 +55,7 @@ import {
   getSavedChannelPreference,
   removeChannelPreference
 } from '../../helpers/channel-preferences'
+import { usesMobilePlayer } from '../../helpers/mobilePlayer'
 
 /** @typedef {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} ChannelPreferenceType */
 
@@ -115,7 +116,7 @@ const actions = computed(() => {
     // Settings that save on their own need no button, and phones keep the system volume
     .filter(({ type, autoUpdateKey }) => props.types.includes(type) &&
       !store.getters[`get${autoUpdateKey[0].toUpperCase()}${autoUpdateKey.slice(1)}`] &&
-      (type !== 'volume' || !process.env.IS_CAPACITOR))
+      (type !== 'volume' || !usesMobilePlayer))
     .map(({ type }) => {
       const { label, settingLabel, icon, current } = actionDetails.value[type]
       const savedValue = getSavedChannelPreference(store, props.channelId, type)

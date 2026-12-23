@@ -1,5 +1,6 @@
 import { computed, nextTick, onUnmounted, ref } from 'vue'
 import { lightHaptic } from '../../../helpers/mobileHaptics.js'
+import { isMobileWeb, usesMobilePlayer } from '../../../helpers/mobilePlayer.js'
 import { getTwoFingerTapPoint, isTwoFingerDoubleTap, TWO_FINGER_DOUBLE_TAP_GAP } from '../../../helpers/player/twoFingerTap.js'
 
 // A vertical swipe of this distance commits on release, even without a fling.
@@ -27,8 +28,12 @@ function getMobileFullscreenSwipeScale(offset) {
   return 1 - offset / MOBILE_FULLSCREEN_SWIPE_MAX_OFFSET * MOBILE_FULLSCREEN_SWIPE_MAX_SCALE
 }
 
-export function isCapacitorMobilePlayer() {
-  return document.querySelector('.app')?.classList.contains('capacitorTabs') === true
+/**
+ * Whether the player uses the phone apps' controls and gestures. E2E tests get
+ * them in Electron by adding the apps' class.
+ */
+export function isMobilePlayer() {
+  return usesMobilePlayer || document.querySelector('.app')?.classList.contains('capacitorTabs') === true
 }
 
 export function useMobileFullscreenGestures({
@@ -238,7 +243,9 @@ export function useMobileFullscreenGestures({
       return
     }
     if (
-      !isCapacitorMobilePlayer() ||
+      !isMobilePlayer() ||
+      // The web app's mini player floats and handles its own drags.
+      (isMobileWeb && isScrollMiniPlayerActive()) ||
       event.pointerType !== 'touch' ||
       event.button !== 0 ||
       !event.isPrimary
@@ -1000,7 +1007,7 @@ export function useMobileFullscreenGestures({
     // Compare the input time so a busy main thread cannot let the touchend of
     // an already handled tap reach Shaka's own surface toggle.
     if (
-      !isCapacitorMobilePlayer() ||
+      !isMobilePlayer() ||
       (!mobileGestureTouchCancelled && event.timeStamp >= mobileSurfaceSuppressTouchEndUntil)
     ) {
       return
@@ -1040,13 +1047,13 @@ export function useMobileFullscreenGestures({
   }
 
   function handleMobilePlayerSurfaceClick(event) {
-    if (isCapacitorMobilePlayer() && isSwipeControlTarget(event.target) && performance.now() < mobileControlSuppressClickUntil) {
+    if (isMobilePlayer() && isSwipeControlTarget(event.target) && performance.now() < mobileControlSuppressClickUntil) {
       mobileControlSuppressClickUntil = 0
       event.preventDefault()
       event.stopImmediatePropagation()
       return true
     }
-    if (!isCapacitorMobilePlayer() || !isPlayerSurfaceTarget(event.target)) return false
+    if (!isMobilePlayer() || !isPlayerSurfaceTarget(event.target)) return false
 
     event.preventDefault()
     event.stopPropagation()
@@ -1060,7 +1067,7 @@ export function useMobileFullscreenGestures({
   }
 
   function consumeMobileTitleClickSuppression() {
-    if (!isCapacitorMobilePlayer() || performance.now() >= mobileTitleSuppressClickUntil) {
+    if (!isMobilePlayer() || performance.now() >= mobileTitleSuppressClickUntil) {
       return false
     }
 
@@ -1106,7 +1113,7 @@ export function useMobileFullscreenGestures({
       if (event.isPrimary) {
         clearTimeout(mobileTwoFingerTapTimer)
         mobileTwoFingerTapTimer = null
-        if (!isCapacitorMobilePlayer() || isScrollMiniPlayerActive() || isShortsPlayer() || !isTwoFingerTapEnabled()) {
+        if (!isMobilePlayer() || isScrollMiniPlayerActive() || isShortsPlayer() || !isTwoFingerTapEnabled()) {
           clearMobileTwoFingerTaps()
           return
         }

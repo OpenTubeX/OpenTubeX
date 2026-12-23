@@ -57,7 +57,7 @@ function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = {}) {
       const index = array.indexOf(element)
       if (index !== -1) array.splice(index, 1)
     },
-    isCapacitorMobilePlayer: () => false,
+    isMobilePlayer: () => false,
     hasTouchScreen: () => false,
     hasCoarsePointer: () => false,
     DEFAULT_CONTROL_BAR_BUTTONS,

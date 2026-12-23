@@ -1,6 +1,8 @@
+import { isMobileWeb, usesMobilePlayer } from './mobilePlayer.js'
+
 // Buttons at the end of the player's control bar. Phones always use the
 // compact layout, which never shows the desktop-only buttons. Capacitor tablets
-// and TVs use the full control bar, which also shows the mobile-only buttons.
+// and TVs use the full control bar, which also shows the app-only buttons.
 // The chapters button stays next to the time, wherever it is in the order.
 export const CONTROL_BAR_BUTTON_DEFINITIONS = Object.freeze([
   { id: 'chapters', labelKey: 'Chapters.Chapters', icon: ['fas', 'list'] },
@@ -20,28 +22,34 @@ export const CONTROL_BAR_BUTTON_DEFINITIONS = Object.freeze([
   { id: 'theatreMode', labelKey: 'Video.Player.Theatre Mode', icon: ['fas', 'theatre-mode'], desktopOnly: true },
   { id: 'fullWindow', labelKey: 'Video.Player.Full Window', icon: ['fas', 'full-window'], desktopOnly: true },
   // Only in fullscreen, while its Player Controls setting is on
-  { id: 'rotateScreen', labelKey: 'Video.Player.Rotate Screen', icon: ['fas', 'screen-rotation'], mobileOnly: true },
+  { id: 'rotateScreen', labelKey: 'Video.Player.Rotate Screen', icon: ['fas', 'screen-rotation'], appOnly: true },
   { id: 'fullscreen', labelKey: 'Settings.Interface Customizer.Fullscreen', icon: ['fas', 'fullscreen'] },
 ])
 
-const IS_MOBILE = !!process.env.IS_CAPACITOR
+const IS_APP = !!process.env.IS_CAPACITOR
 
-/** @param {boolean} mobile */
-export function getControlBarButtonDefinitions(mobile = IS_MOBILE) {
-  return CONTROL_BAR_BUTTON_DEFINITIONS.filter(button => mobile ? !button.desktopOnly : !button.mobileOnly)
+/**
+ * @param {boolean} mobile
+ * @param {boolean} web whether the mobile player runs in a browser
+ */
+export function getControlBarButtonDefinitions(mobile = usesMobilePlayer, web = isMobileWeb) {
+  return CONTROL_BAR_BUTTON_DEFINITIONS.filter(({ desktopOnly, appOnly }) => mobile ? !desktopOnly && !(web && appOnly) : !appOnly)
 }
 
 /**
  * Matches the layout each platform had before the buttons were customizable.
- * @param {boolean} mobile
+ * Mobile browsers show the apps' order, see getShownControlBarButtons().
+ * @param {boolean} app
+ * @param {boolean} mobileWeb
  */
-export function getDefaultControlBarButtons(mobile = IS_MOBILE) {
-  return mobile
+export function getDefaultControlBarButtons(app = IS_APP, mobileWeb = isMobileWeb) {
+  return app
     ? ['chapters', 'captions', 'pictureInPicture', 'menu', 'rotateScreen', 'fullscreen']
-    : ['chapters', 'screenshot', 'autoplay', 'captions', 'menu', 'pictureInPicture', 'theatreMode', 'fullWindow', 'fullscreen']
+    : ['chapters', 'screenshot', 'autoplay', 'captions', ...(mobileWeb ? ['pictureInPicture', 'menu'] : ['menu', 'pictureInPicture']), 'theatreMode', 'fullWindow', 'fullscreen']
 }
 
 export const DEFAULT_CONTROL_BAR_BUTTONS = Object.freeze(getDefaultControlBarButtons())
+const SHOWN_CONTROL_BAR_BUTTONS = getControlBarButtonDefinitions().map(({ id }) => id)
 
 /**
  * Buttons of the full control bar that are not on it, which the player menu
@@ -51,9 +59,9 @@ export const DEFAULT_CONTROL_BAR_BUTTONS = Object.freeze(getDefaultControlBarBut
  * @param {string[]} controlBarButtons
  * @param {boolean} capacitor
  */
-export function getRemovedControlBarButtons(controlBarButtons, capacitor = IS_MOBILE) {
+export function getRemovedControlBarButtons(controlBarButtons, capacitor = IS_APP) {
   return CONTROL_BAR_BUTTON_DEFINITIONS
-    .filter(({ id, mobileOnly }) => !controlBarButtons.includes(id) && (capacitor ? id !== 'fullWindow' : !mobileOnly))
+    .filter(({ id, appOnly }) => !controlBarButtons.includes(id) && (capacitor ? id !== 'fullWindow' : !appOnly))
     .map(({ id }) => id)
 }
 
@@ -66,7 +74,7 @@ export function getRemovedControlBarButtons(controlBarButtons, capacitor = IS_MO
  * @param {string[]} controlBarButtons
  * @param {boolean} capacitor
  */
-export function getPreviewMenuControlBarButtons(controlBarButtons, capacitor = IS_MOBILE) {
+export function getPreviewMenuControlBarButtons(controlBarButtons, capacitor = IS_APP) {
   return getRemovedControlBarButtons(controlBarButtons, capacitor)
     .filter(id => id !== 'captions' && id !== 'fullscreen' && !(capacitor && id === 'theatreMode'))
 }
@@ -74,12 +82,37 @@ export function getPreviewMenuControlBarButtons(controlBarButtons, capacitor = I
 /**
  * Removes unknown and duplicate buttons while preserving the selected order.
  * The player menu holds every other control, so it is always kept.
+ * Mobile browsers can request the desktop site, which shares their settings,
+ * so they keep the buttons that only the desktop player shows.
  * @param {unknown} value
- * @param {boolean} mobile
+ * @param {boolean} app
  */
-export function normalizeControlBarButtons(value, mobile = IS_MOBILE) {
-  if (!Array.isArray(value)) return getDefaultControlBarButtons(mobile)
-  const ids = new Set(getControlBarButtonDefinitions(mobile).map(({ id }) => id))
+export function normalizeControlBarButtons(value, app = IS_APP) {
+  if (!Array.isArray(value)) return getDefaultControlBarButtons(app)
+  const ids = new Set(getControlBarButtonDefinitions(app, false).map(({ id }) => id))
   const buttons = [...new Set(value.filter(id => ids.has(id)))]
   return buttons.includes('menu') ? buttons : [...buttons, 'menu']
+}
+
+/**
+ * The saved buttons that this player can show.
+ * @param {unknown} saved
+ * @param {string[]} definitions
+ */
+export function getShownControlBarButtons(saved, definitions = SHOWN_CONTROL_BAR_BUTTONS) {
+  return normalizeControlBarButtons(saved).filter(id => definitions.includes(id))
+}
+
+/**
+ * Saves an edit of the shown buttons without moving or losing the others.
+ * @param {unknown} saved
+ * @param {string[]} shown
+ * @param {string[]} definitions
+ */
+export function replaceShownControlBarButtons(saved, shown, definitions = SHOWN_CONTROL_BAR_BUTTONS) {
+  const remaining = [...shown]
+  const buttons = normalizeControlBarButtons(saved)
+    .filter(id => !definitions.includes(id) || shown.includes(id))
+    .map(id => definitions.includes(id) ? remaining.shift() : id)
+  return [...buttons, ...remaining]
 }

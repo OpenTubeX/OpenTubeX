@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import {
   getDefaultPlayerMenuControls,
+  getPlayerMenuControlDefinitions,
   normalizeHiddenPlayerMenuControls,
   normalizePlayerMenuControls,
 } from '../../src/renderer/helpers/playerMenuControls.js'
@@ -20,4 +21,12 @@ test('keeps a custom order and adds missing controls after their default neighbo
 test('hides only known controls, including ones with a setting of their own', () => {
   assert.deepEqual(normalizeHiddenPlayerMenuControls(null), [])
   assert.deepEqual(normalizeHiddenPlayerMenuControls(['ambientMode', 'unknown', 'lightsOff', 'ambientMode', 'sleepTimer']), ['ambientMode', 'lightsOff', 'sleepTimer'])
+})
+
+test('phone browsers keep Full Window, which the apps lack, but not the controls that need the apps', () => {
+  const platformControls = ['lockControls', 'rotateScreen', 'theatreMode', 'fullWindow']
+  const offered = (mobile, web) => getPlayerMenuControlDefinitions(mobile, false, web).map(({ id }) => id).filter(id => platformControls.includes(id))
+  assert.deepEqual(offered(true, false), ['lockControls', 'rotateScreen'])
+  assert.deepEqual(offered(true, true), ['fullWindow'])
+  assert.deepEqual(offered(false, false), ['theatreMode', 'fullWindow'])
 })

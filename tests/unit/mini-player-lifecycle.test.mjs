@@ -157,7 +157,7 @@ test('the ended event keeps an eligible detached mini player and reveals replay'
     playbackEnded: ref(false),
     autoplayCanceled: ref(false),
     syncPlayPauseControlIcons: noop,
-    isCapacitorMobilePlayer: () => false,
+    isMobilePlayer: () => false,
     sleepTimer: { pauseCountdown: noop, consumeEndOfVideo: () => false },
     pauseSponsorBlockHighlightLabelCountdown: noop,
     cancelSponsorBlockSkipSchedule: noop,

@@ -39,7 +39,7 @@ for (const [classic, scale] of [[false, 1.25], [true, 1]]) {
         :root { --ui-roundness:1; --app-font-family:Arial; }
         body { margin:0; }
         ${styles}
-      </style><body class="capacitorTabs">
+      </style><body class="appMobilePlayer">
         <div class="ftVideoPlayer shaka-video-container ${classic ? 'classicPlayerControls' : ''}" shaka-controls="true" data-v-controls-test style="width:100%;height:240px;zoom:${scale}">
           <div class="shaka-controls-container" shown="true">
             <div class="shaka-bottom-controls">
@@ -69,8 +69,8 @@ for (const [classic, scale] of [[false, 1.25], [true, 1]]) {
         const panel = document.querySelector('.shaka-controls-button-panel')
         // Exercise the component's actual layout function in this frame. The
         // frame has no OverlayScrollbars, so the speed preset scroll clamp is a
-        // no-op, and no build that defines process.env for the mobile app.
-        const updateRightControlGlass = new Function(`const clampOverlayScrollLeft = () => {}\nconst process = { env: { IS_CAPACITOR: true } }\n${layoutSource}\nupdateControlPanelLayout(arguments[0])\nreturn updateRightControlGlass`)(panel)
+        // no-op, and no import that turns on the mobile player.
+        const updateRightControlGlass = new Function(`const clampOverlayScrollLeft = () => {}\nconst usesMobilePlayer = true\n${layoutSource}\nupdateControlPanelLayout(arguments[0])\nreturn updateRightControlGlass`)(panel)
         // Measure the layout users end up with. The chapter button animates
         // into its compact size where interpolate-size is supported (Chromium
         // 129 and later), and the right pill follows the buttons afterwards.

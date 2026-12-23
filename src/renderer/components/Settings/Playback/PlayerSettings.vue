@@ -169,7 +169,7 @@
       :icon="['fas', 'volume-high']"
     >
       <div class="settingsRows">
-        <template v-if="!IS_CAPACITOR">
+        <template v-if="!usesMobilePlayer">
           <FtSettingSwitchRow
             setting="rememberVolume"
             :title="t('Settings.Player Settings.Remember Volume')"
@@ -750,7 +750,7 @@
           :icon="['fas', 'film']"
         />
         <FtSettingSwitchRow
-          v-if="!IS_CAPACITOR"
+          v-if="!usesMobilePlayer"
           setting="displayVideoPlayButton"
           :title="t('Settings.Player Settings.Player Controls.Center Play Button')"
           :description="t('Settings.Player Settings.Player Controls.Center Play Button Description')"
@@ -764,7 +764,7 @@
     >
       <div class="settingsRows">
         <FtSettingSwitchRow
-          v-if="!IS_CAPACITOR"
+          v-if="!usesMobilePlayer"
           setting="videoVolumeMouseScroll"
           :title="t('Settings.Player Settings.Scroll Volume Over Video Player')"
           :icon="['fas', 'volume-high']"
@@ -796,7 +796,7 @@
           :description="t('Tooltips.Player Settings.Enable Video Zoom')"
           :icon="['fas', 'magnifying-glass']"
         />
-        <template v-if="IS_CAPACITOR">
+        <template v-if="usesMobilePlayer">
           <FtSettingSwitchRow
             setting="enableMobileFullscreenSwipe"
             :title="t('Settings.Player Settings.Swipe Up or Down to Enter or Exit Fullscreen')"
@@ -821,13 +821,14 @@
           :tooltip="t('Tooltips.Player Settings.Double-Tap the Sides to Skip')"
           :icon="['fas', 'hand-pointer']"
         />
+        <FtSettingSwitchRow
+          v-if="usesMobilePlayer"
+          setting="enableMobileChapterTaps"
+          :title="t('Settings.Player Settings.Double-Tap With Two Fingers to Skip Chapters')"
+          :tooltip="t('Tooltips.Player Settings.Double-Tap With Two Fingers to Skip Chapters')"
+          :icon="['fas', 'forward-step']"
+        />
         <template v-if="IS_CAPACITOR">
-          <FtSettingSwitchRow
-            setting="enableMobileChapterTaps"
-            :title="t('Settings.Player Settings.Double-Tap With Two Fingers to Skip Chapters')"
-            :tooltip="t('Tooltips.Player Settings.Double-Tap With Two Fingers to Skip Chapters')"
-            :icon="['fas', 'forward-step']"
-          />
           <FtSettingSwitchRow
             setting="mobileFullscreenBrightness"
             :title="t('Settings.Player Settings.Swipe Gestures.Fullscreen Brightness')"
@@ -1158,6 +1159,7 @@ import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../..
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../helpers/player/playbackRates'
 import { createFrameWrite } from '../../../helpers/frameWrite'
 import { hasTouchScreen } from '../../../helpers/touchScreen'
+import { usesMobilePlayer } from '../../../helpers/mobilePlayer'
 
 defineProps({
   // Which tab of the Player settings to show
@@ -1215,7 +1217,8 @@ const mobileSwipeActionNames = computed(() => [
 ])
 
 /** @type {import('vue').ComputedRef<boolean>} */
-const videoVolumeMouseScroll = computed(() => store.getters.getVideoVolumeMouseScroll)
+// The mobile player has no volume to scroll.
+const videoVolumeMouseScroll = computed(() => !usesMobilePlayer && store.getters.getVideoVolumeMouseScroll)
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const rememberVolume = computed(() => store.getters.getRememberVolume)

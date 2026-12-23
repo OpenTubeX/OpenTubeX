@@ -182,7 +182,7 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
   ['loopShorts', 'Settings.Player Settings.Loop Shorts', 'playback', ['fas', 'replay'], { disabledWhen: settings => !settings.useCustomShortsPlayer }],
   ['autoplayNextShort', 'Settings.Player Settings.Autoplay Next Short', 'playback', ['fas', 'autoplay'], { disabledWhen: settings => !settings.useCustomShortsPlayer }],
   ['keepPlayerVisibleOnScroll', 'Settings.Player Settings.Keep Player Visible When Scrolling', 'playback', ['fas', 'compress']],
-  ['rememberVolume', 'Settings.Player Settings.Remember Volume', 'playback', ['fas', 'volume-high'], { capacitorUnsupported: true }],
+  ['rememberVolume', 'Settings.Player Settings.Remember Volume', 'playback', ['fas', 'volume-high'], { mobilePlayerUnsupported: true }],
   ['pauseWhenMuted', 'Settings.Player Settings.Pause When Muted', 'playback', ['fas', 'volume-xmark']],
   ['enableSkipSilenceByDefault', 'Settings.Player Settings.Enable Skip Silence by Default', 'playback', ['fas', 'volume-xmark'], { iosUnsupported: true, disabledWhen: settings => !settings.showSkipSilenceButton }],
   {
@@ -316,11 +316,11 @@ const SECTION_DEFINITIONS = Object.freeze({
   }),
 })
 
-export function createQuickSettingCatalog(t, usingElectron, isCapacitor = false, isIos = false) {
+export function createQuickSettingCatalog(t, usingElectron, isCapacitor = false, isIos = false, mobilePlayer = isCapacitor) {
   return QUICK_SETTING_DEFINITIONS
     .filter(definition => (!definition.electronOnly || usingElectron || (isCapacitor && definition.capacitorSupported)) &&
       (!definition.iosUnsupported || !isIos) &&
-      (!definition.capacitorUnsupported || !isCapacitor))
+      (!definition.mobilePlayerUnsupported || !mobilePlayer))
     .map(definition => ({
       ...definition,
       ...(!isCapacitor || isIos ? definition.withoutMeteredDetection : undefined),

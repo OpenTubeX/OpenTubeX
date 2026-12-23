@@ -36,7 +36,7 @@ function fixture(t, { time = 50, live = false, capacitor = false } = {}) {
     emit() {},
     setTimeout,
     clearTimeout,
-    process: { env: { IS_CAPACITOR: capacitor } },
+    usesMobilePlayer: capacitor,
   }
   const names = ['seekBySeconds', 'applySeek', 'commitPendingSeek', 'formatSeekOffset', 'rememberSeekPosition', 'showValueChange', 'handleMobileMiniBarSeekInput']
   const functions = names.map(name => {

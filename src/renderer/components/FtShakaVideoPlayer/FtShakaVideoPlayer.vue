@@ -2193,12 +2193,13 @@ import { useDockedPanels } from './opentubex/useDockedPanels'
 import { usePlayerPresentation } from './opentubex/usePlayerPresentation'
 import { NORMAL_PLAYBACK_RATE, normalizePlaybackRate, usePlaybackRate } from './opentubex/usePlaybackRate'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP, getPlaybackRatePresets } from '../../helpers/player/playbackRates'
+import { usesMobilePlayer } from '../../helpers/mobilePlayer'
 import { hasCoarsePointer, hasTouchScreen } from '../../helpers/touchScreen'
 import { useAutoPictureInPicture } from './opentubex/useAutoPictureInPicture'
 import { FULLSCREEN_DOCK_ANCHOR_SELECTOR, FULLSCREEN_DOCK_HEADER_SELECTOR, useFullscreenDocks } from './opentubex/useFullscreenDocks'
 import { createMobilePlayerAdjustments, SYSTEM_BRIGHTNESS } from '../../helpers/mobilePlayerAdjustments'
 import {
-  isCapacitorMobilePlayer,
+  isMobilePlayer,
   useMobileFullscreenGestures,
 } from './opentubex/useMobileFullscreenGestures'
 import { HOLD_TO_UNLOCK_MS, useTouchControlsLock } from './opentubex/useTouchControlsLock'
@@ -3104,7 +3105,7 @@ const controlsRebuilds = ref(0)
 watch([endedScreenElement, fullscreenActionsElement, controlsRebuilds], ([element, actions], _previous, onCleanup) => {
   endedScreenInsets.value = null
   const controls = container.value?.querySelector('.shaka-controls-container')
-  if (!element || !controls || !isCapacitorMobilePlayer()) return
+  if (!element || !controls || !isMobilePlayer()) return
 
   const title = controls.querySelector(':scope > .playerFullscreenTitleOverlay')
   const bottomControls = controls.querySelector(':scope > .shaka-bottom-controls')
@@ -3287,7 +3288,7 @@ function navigateChapters(action) {
 // Two-finger taps belong to chapter navigation even without chapters, so
 // they never reach Shaka's per-touch tap handling and seek instead.
 function mobileChapterTapsEnabled() {
-  return isCapacitorMobilePlayer() && store.getters.getEnableMobileChapterTaps
+  return isMobilePlayer() && store.getters.getEnableMobileChapterTaps
 }
 // Chapter thumbnails download storyboard sheets, so they are only loaded
 // once a chapter list has been opened for the current video.
@@ -4495,7 +4496,7 @@ const screenshotQuality = computed(() => {
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const videoVolumeMouseScroll = computed(() => {
-  return !process.env.IS_CAPACITOR && store.getters.getVideoVolumeMouseScroll
+  return !usesMobilePlayer && store.getters.getVideoVolumeMouseScroll
 })
 
 /**
@@ -5816,7 +5817,7 @@ watch(showPlaybackRateControls, shown => emit('playback-rate-controls-change', s
 onActivated(() => emit('playback-rate-controls-change', showPlaybackRateControls.value))
 
 const uiConfig = computed(() => {
-  const mobile = isCapacitorMobilePlayer()
+  const mobile = isMobilePlayer()
   // Shorts keep their own top controls, which rely on the default buttons.
   const controlBarButtons = props.shortsPlayer ? DEFAULT_CONTROL_BAR_BUTTONS : store.getters.getControlBarButtons
   const controlPanelElements = [
@@ -5849,7 +5850,7 @@ const uiConfig = computed(() => {
     // surface. Do not let Shaka interpret rapid control clicks as a
     // request to enter fullscreen.
     doubleClickForFullscreen: isDoubleClickForFullscreenEnabled(mobile),
-    // Side double taps on touch screens. In the phone apps,
+    // Side double taps on touch screens. In the mobile player,
     // useMobileFullscreenGestures.js handles the taps and reuses Shaka's
     // seek indicators.
     seekOnTaps: store.getters.getEnableDoubleTapSeek && hasTouchScreen(),
@@ -6390,7 +6391,7 @@ function handlePlayerControlDoubleClick(event) {
     '.fullscreenCommentsOverlay, .fullscreenPlaylistOverlay, .fullscreenQueueOverlay, .fullscreenRecommendationsOverlay, .chapterOverlay, .shortsTopControls, ' +
     '.shaka-controls-button-panel, .shaka-settings-menu, .shaka-context-menu'
   )
-  if (!interactiveTarget && isCapacitorMobilePlayer()) {
+  if (!interactiveTarget && isMobilePlayer()) {
     // Keep side double-tap seeking, but replace center double-tap
     // fullscreen with the vertical phone gesture. A center double tap plays
     // or pauses instead (useMobileFullscreenGestures.js).
@@ -6715,7 +6716,7 @@ function handlePlayerTouchEnd(event) {
   // hidden as a tap that only reveals them and cancels the button's click.
   if (
     !event.defaultPrevented &&
-    isCapacitorMobilePlayer() &&
+    isMobilePlayer() &&
     event.target instanceof Element &&
     event.target.closest('.shaka-big-buttons-container > button, .timestampNoteMarker') &&
     !ui?.getControls()?.isOpaque()
@@ -6726,7 +6727,7 @@ function handlePlayerTouchEnd(event) {
 
 /** @param {MouseEvent} event */
 function handlePlayerContextMenu(event) {
-  if (isCapacitorMobilePlayer() && isPlayerSurfaceTarget(event.target)) {
+  if (isMobilePlayer() && isPlayerSurfaceTarget(event.target)) {
     event.preventDefault()
     event.stopImmediatePropagation()
   }
@@ -7624,7 +7625,7 @@ function handleSubMenuClose() {
 function syncAndroidStatusBarVisibility() {
   const controlsContainer = ui?.getControls().getControlsContainer()
   if (
-    isCapacitorMobilePlayer() &&
+    isMobilePlayer() &&
     video.value?.ended &&
     controlsContainer?.hasAttribute('shown') === false
   ) {
@@ -8151,7 +8152,7 @@ function handleEnded() {
   playbackEnded.value = true
   syncPlayPauseControlIcons()
 
-  if (isCapacitorMobilePlayer()) {
+  if (isMobilePlayer()) {
     showOverlayControls()
   }
 
@@ -8371,7 +8372,7 @@ function updateVolume() {
     initialVolumeState = null
   }
 
-  if (isCapacitorMobilePlayer()) return
+  if (isMobilePlayer()) return
 
   const volume = video_.muted ? 0 : video_.volume
   emit('volume-updated', volume)
@@ -8397,7 +8398,7 @@ function updateVolume() {
  * @param {HTMLVideoElement} videoElement
  */
 function applyInitialVolume(videoElement) {
-  if (isCapacitorMobilePlayer()) {
+  if (isMobilePlayer()) {
     videoElement.volume = 1
     videoElement.muted = false
     emit('volume-updated', 1)
@@ -10890,7 +10891,7 @@ function updateShortsQuickPlaybackRateBarProximity(event) {
 function handlePlayerMouseMove(event) {
   // Android sends a synthetic mouse move when a long press opens the
   // context menu, before the speed hold activates. Touch gestures own UI visibility.
-  if (isCapacitorMobilePlayer() && event.sourceCapabilities?.firesTouchEvents && isPlayerSurfaceTarget(event.target)) {
+  if (isMobilePlayer() && event.sourceCapabilities?.firesTouchEvents && isPlayerSurfaceTarget(event.target)) {
     event.stopImmediatePropagation()
     return
   }
@@ -11960,7 +11961,7 @@ function seekBySeconds(seconds, canSeekResult = false, showPopUp = false, reveal
     // the requested seconds would count seconds that were never skipped.
     const target = Math.min(Math.max(accumulatedSeekOrigin + accumulatedSeekSeconds + seconds, seekRange.start), seekRange.end)
     const totalSeconds = target - accumulatedSeekOrigin
-    if (process.env.IS_CAPACITOR) {
+    if (usesMobilePlayer) {
       // Like the double-tap feedback, phones show only the signed offset.
       showValueChange(formatSeekOffset(totalSeconds, true), [], { seekSeconds: totalSeconds, revealControls })
     } else {

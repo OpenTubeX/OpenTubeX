@@ -270,7 +270,7 @@
   }
 }
 
-:global(.capacitorTabs :is(.shaka-controls-button-panel, .shaka-controls-top-button-panel) > button:not(:disabled)) {
+:global(.appMobilePlayer :is(.shaka-controls-button-panel, .shaka-controls-top-button-panel) > button:not(:disabled)) {
   min-inline-size: 56px;
   min-block-size: 56px;
   flex-shrink: 0;

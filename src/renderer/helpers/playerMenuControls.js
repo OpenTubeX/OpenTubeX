@@ -1,3 +1,5 @@
+import { isMobileWeb, usesMobilePlayer } from './mobilePlayer.js'
+
 // Controls of the player menu. Controls with a setting key only exist while
 // that setting turns their feature on. Control bar buttons that are not on the
 // control bar join the menu.
@@ -27,23 +29,24 @@ export const PLAYER_MENU_CONTROL_DEFINITIONS = Object.freeze([
   { id: 'screenshot', labelKey: 'Video.Player.Take Screenshot', icon: ['fas', 'camera'], settingKey: 'enableScreenshot' },
   { id: 'timestampNote', labelKey: 'Video.Player.Timestamp Notes.Take Note', icon: ['fas', 'note-sticky'], settingKey: 'enableTimestampNotes' },
   { id: 'timestampMarker', labelKey: 'Video.Player.Timestamp Notes.Add Marker', icon: ['fas', 'flag'], settingKey: 'enableTimestampNotes' },
-  { id: 'lockControls', labelKey: 'Video.Player.Lock Controls.Lock Controls', icon: ['fas', 'lock'], mobileOnly: true, unavailableOnIos: true },
-  { id: 'rotateScreen', labelKey: 'Video.Player.Rotate Screen', icon: ['fas', 'screen-rotation'], settingKey: 'showRotateScreenButton', mobileOnly: true },
+  { id: 'lockControls', labelKey: 'Video.Player.Lock Controls.Lock Controls', icon: ['fas', 'lock'], appOnly: true, unavailableOnIos: true },
+  { id: 'rotateScreen', labelKey: 'Video.Player.Rotate Screen', icon: ['fas', 'screen-rotation'], settingKey: 'showRotateScreenButton', appOnly: true },
   { id: 'pictureInPicture', labelKey: 'Settings.Player Settings.Default Viewing Mode.Picture in Picture', icon: ['fas', 'picture-in-picture'] },
   { id: 'theatreMode', labelKey: 'Video.Player.Theatre Mode', icon: ['fas', 'theatre-mode'], desktopOnly: true },
-  { id: 'fullWindow', labelKey: 'Video.Player.Full Window', icon: ['fas', 'full-window'], desktopOnly: true },
+  { id: 'fullWindow', labelKey: 'Video.Player.Full Window', icon: ['fas', 'full-window'], unavailableInApp: true },
 ])
 
-const IS_MOBILE = !!process.env.IS_CAPACITOR
 const IS_IOS = !!process.env.IS_IOS
 
 /**
  * @param {boolean} mobile
  * @param {boolean} ios
+ * @param {boolean} web whether the mobile player runs in a browser
  */
-export function getPlayerMenuControlDefinitions(mobile = IS_MOBILE, ios = IS_IOS) {
+export function getPlayerMenuControlDefinitions(mobile = usesMobilePlayer, ios = IS_IOS, web = isMobileWeb) {
+  const app = mobile && !web
   return PLAYER_MENU_CONTROL_DEFINITIONS.filter(control => (
-    (mobile ? !control.desktopOnly : !control.mobileOnly) && (!ios || !control.unavailableOnIos)
+    !(mobile && control.desktopOnly) && !(app ? control.unavailableInApp : control.appOnly) && (!ios || !control.unavailableOnIos)
   ))
 }
 
@@ -52,7 +55,7 @@ export function getPlayerMenuControlDefinitions(mobile = IS_MOBILE, ios = IS_IOS
  * menu of phones starts with the playback settings.
  * @param {boolean} mobile
  */
-export function getDefaultPlayerMenuControls(mobile = IS_MOBILE) {
+export function getDefaultPlayerMenuControls(mobile = usesMobilePlayer) {
   const ids = PLAYER_MENU_CONTROL_DEFINITIONS.map(({ id }) => id)
   if (!mobile) return ids
   const first = ['quality', 'playbackRate', 'captions', 'audioTracks', 'sleepTimer', 'seekHistory', 'autoplay', 'chapters']
@@ -66,7 +69,7 @@ export function getDefaultPlayerMenuControls(mobile = IS_MOBILE) {
  * @param {unknown} value
  * @param {boolean} mobile
  */
-export function normalizePlayerMenuControls(value, mobile = IS_MOBILE) {
+export function normalizePlayerMenuControls(value, mobile = usesMobilePlayer) {
   const defaults = getDefaultPlayerMenuControls(mobile)
   if (!Array.isArray(value)) return defaults
   const order = [...new Set(value.filter(id => defaults.includes(id)))]
