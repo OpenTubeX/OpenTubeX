@@ -43,6 +43,18 @@
   inherits: false;
 }
 
+/* The edges of a list that updateScrollFade() fades. Only the list's mask reads
+   them; inherited, reaching either end would restyle every row in it. */
+@property --scroll-fade-top {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --scroll-fade-bottom {
+  syntax: '*';
+  inherits: false;
+}
+
 /* How much of a card's color covers the ambient glow behind it. Expanded
    Ambient Mode sets it on the cards themselves (App.css), which read it in
    their ambient rules; inherited, it would restyle all of their content. */

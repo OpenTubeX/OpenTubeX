@@ -143,44 +143,10 @@
 }
 
 .transcriptSegments {
-  --transcript-fade-size: 16px;
-  --transcript-scrollbar-reserve: 14px;
-  --transcript-fade-top: #000;
-  --transcript-fade-bottom: #000;
-
   position: relative;
   max-block-size: var(--panel-resize-size, 420px);
   overflow-y: auto;
   overscroll-behavior: contain;
-
-  /* Fade clipped transcript text while keeping the overlay scrollbar sharp. */
-  mask-image:
-    linear-gradient(
-      to bottom,
-      var(--transcript-fade-top),
-      #000 var(--transcript-fade-size),
-      #000 calc(100% - var(--transcript-fade-size)),
-      var(--transcript-fade-bottom)
-    ),
-    linear-gradient(#000 0 0);
-  mask-size:
-    calc(100% - var(--transcript-scrollbar-reserve)) 100%,
-    var(--transcript-scrollbar-reserve) 100%;
-  mask-position: 0 0, 100% 0;
-  mask-repeat: no-repeat;
-  mask-composite: add;
-}
-
-.transcriptSegments.transcriptFadeTop {
-  --transcript-fade-top: transparent;
-}
-
-.transcriptSegments.transcriptFadeBottom {
-  --transcript-fade-bottom: transparent;
-}
-
-.transcriptSegments:dir(rtl) {
-  mask-position: 100% 0, 0 0;
 }
 
 .transcriptCard:not(.transcriptCardFullscreen) .transcriptSegments {

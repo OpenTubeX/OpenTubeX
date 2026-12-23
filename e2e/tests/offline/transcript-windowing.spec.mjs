@@ -96,8 +96,15 @@ test('mounts only transcript segments near the viewport', { tag: '@performance' 
   await expect.poll(() => mountedBeyondWindow(list)).toBeLessThanOrEqual(0)
   await list.evaluate(element => { element.scrollTop = element.scrollHeight })
   await expect(list.locator(`[data-segment-index="${SEGMENT_COUNT - 1}"]`)).toBeAttached()
+  // The chunks around the active segment stay mounted.
   await expect(list.locator('[data-segment-index="4500"]')).toBeAttached()
-  await expect.poll(() => mountedBeyondWindow(list)).toBeLessThanOrEqual(CHUNK_SIZE)
+  await expect.poll(() => mountedBeyondWindow(list)).toBeLessThanOrEqual(2 * CHUNK_SIZE)
+  // The mask that fades the list's edges must not keep nearby chunks from mounting.
+  await expect.poll(() => list.evaluate(element => {
+    const viewportTop = element.getBoundingClientRect().top
+    const lastShell = [...element.querySelectorAll('.windowedListShell')].at(-1)
+    return viewportTop - lastShell.getBoundingClientRect().bottom
+  })).toBeGreaterThanOrEqual(WINDOWED_LIST_OVERSCAN_PX - 1)
   await view.dispose()
 })
 
