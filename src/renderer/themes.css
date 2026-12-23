@@ -3683,7 +3683,8 @@ a:any-link {
     --button-foreground: var(--md-sys-color-primary);
   }
 
-  .mobileLinkQuickActions {
+  /* The light palette's container would be too bright on a fullscreen dock's dark glass. */
+  .mobileLinkActions:not(.fullscreenDockTheme) .mobileLinkQuickActions {
     --quick-action-container: var(--md-sys-color-secondary-container);
     --quick-action-foreground: var(--md-sys-color-on-secondary-container);
   }
@@ -3818,4 +3819,5 @@ a:any-link {
   --selected-container-color: color-mix(in srgb, var(--primary-tint) 24%, var(--card-bg-color));
   --selected-container-hover-color: color-mix(in srgb, var(--primary-tint) 20%, var(--card-bg-color));
   --on-selected-container-color: var(--primary-text-color);
+  --menu-selected-text-color: color-mix(in srgb, var(--primary-color) 30%, #fff);
 }

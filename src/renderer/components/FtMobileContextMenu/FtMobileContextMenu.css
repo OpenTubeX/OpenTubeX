@@ -137,9 +137,14 @@
   border-end-end-radius: var(--quick-action-outer-radius);
 }
 
+/* Filled, because the usual selected tint is hard to tell from the tint these
+   buttons rest on. The fill has the main color's hue, but is always light in
+   dark themes and dark in light ones. light-dark() follows the color scheme. */
 .mobileLinkQuickActionRow > button[aria-checked='true'] {
-  --quick-action-container: var(--selected-container-color);
-  --quick-action-foreground: var(--on-selected-container-color);
+  --quick-action-container: var(--menu-selected-text-color);
+  --quick-action-foreground: light-dark(#fff, #111);
+
+  color-scheme: var(--native-color-scheme);
 }
 
 /* Touch WebViews emulate hover at a held touch point beneath the opening sheet. */
