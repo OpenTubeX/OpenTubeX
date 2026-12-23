@@ -82,16 +82,17 @@ test('fullscreen swipe controls respect the idle delay and subsequent surface ta
       }
       await touch('touchEnd')
     }
-    // Shaka's idle timer starts at the last touchend with the hide delay of
-    // the player's data-playing-interface-hide-delay. Record the timers that
-    // touchend schedules, since on a slow device the fullscreen change settles
-    // seconds later and the time until the hide says little.
+    // Shaka's idle timer starts once the swipe has entered fullscreen, with the
+    // hide delay of the player's data-playing-interface-hide-delay. Record the
+    // timers with either delay from the touchend on, since on a slow device the
+    // fullscreen change settles seconds later and the time until the hide says
+    // little.
     await page.evaluate(() => {
       const timing = { delays: [], setTimeout: window.setTimeout, abort: new AbortController() }
       window.__fullscreenControlsTiming = timing
       window.addEventListener('touchend', () => { timing.delays = [] }, { capture: true, signal: timing.abort.signal })
       window.setTimeout = function (handler, delay, ...args) {
-        if (window.event?.type === 'touchend') timing.delays.push(delay)
+        if (delay === 3000 || delay === 5000) timing.delays.push(delay)
         return timing.setTimeout.call(this, handler, delay, ...args)
       }
     })
@@ -106,10 +107,9 @@ test('fullscreen swipe controls respect the idle delay and subsequent surface ta
       delete window.__fullscreenControlsTiming
       return timing.delays
     })
-    // The inline default is three seconds, so the swipe's touchend must start
-    // the five second fullscreen delay rather than merely restart a timer.
-    assert.ok(delays.includes(5000) && !delays.includes(3000),
-      `The swipe's touchend must schedule the 5 s hide, not the 3 s default: ${JSON.stringify(delays)}`)
+    // The inline default is three seconds, so the swipe must end with the five
+    // second fullscreen delay rather than merely restart a timer.
+    assert.equal(delays.at(-1), 5000, `The swipe must schedule the 5 s hide last, not the 3 s default: ${JSON.stringify(delays)}`)
     await expect(controls).not.toHaveAttribute('shown', { timeout: 15000 })
     await expect(controls.locator('.shaka-controls-button-panel')).toBeHidden()
     await expect(controls.locator('.shaka-seek-bar-container')).toHaveCSS('opacity', '0')

@@ -14,7 +14,7 @@
 .ftVideoPlayer.portraitFullscreenDocks.fullscreenDockLayoutOpen :is(
   .endedPoster, .endedScreen, .countdownPoster, .countdownOverlay,
   :deep(.shaka-spinner-container), :deep(.videoAnnotations),
-  :deep(.shaka-text-container), :deep(.shaka-speech-to-text-container)
+  :deep(.shaka-text-container)
 ) {
   inset-block-end: 70%;
 }

@@ -683,7 +683,10 @@ test('a timeline selection at the End backoff position cancels replay', async ({
   await player.locator('.shaka-seek-bar').evaluate((input, target) => {
     // Shorts hide Shaka's regular controls; exercise its actual range handlers.
     input.disabled = false
-    input.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    const controls = input.closest('.ftVideoPlayer').querySelector('video').ui.getControls()
+    controls.showUI()
+    input.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'mouse' }))
+    if (!controls.isSeeking()) throw new Error('The press did not start a drag')
     input.value = String(target)
     input.dispatchEvent(new Event('input', { bubbles: true }))
     input.blur()

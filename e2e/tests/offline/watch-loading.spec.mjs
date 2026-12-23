@@ -1168,7 +1168,7 @@ test.describe('local player request concurrency', () => {
       await openPlayerOptions(player)
       await openCaptionLanguages(player)
       await player.locator('.shaka-text-languages').getByRole('button', { name: 'Auto-translate' }).click()
-      await player.locator('.ft-caption-translation-options').getByRole('button', { name: 'German' }).click()
+      await player.locator('.ft-caption-translation-options').getByRole('menuitemradio', { name: 'German' }).click()
       await expect.poll(playbackState).toEqual({ height: 360, subtitles: 'de' })
       await page.keyboard.press('Escape')
       await controls.evaluate(element => element.removeAttribute('casting'))

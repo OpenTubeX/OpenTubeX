@@ -76,14 +76,12 @@ export function useControlsSetup({
     controlsContainer.removeEventListener('pointerdown', pointerGestures.handleTemporaryPlaybackRatePointerDown, true)
     controlsContainer.removeEventListener('pointerleave', pointerGestures.handleTemporaryPlaybackRatePointerLeave)
     controlsContainer.removeEventListener('click', pointerGestures.handleTemporaryPlaybackRateClick, true)
-    controlsContainer.removeEventListener('click', pointerGestures.handleVrSurfaceClick, true)
     controlsContainer.removeEventListener('mousedown', containerClicks.handleFullscreenTitleMouseDown, true)
     controlsContainer.removeEventListener('dblclick', containerClicks.handleControlsContainerDoubleClick, true)
 
     controlsContainer.addEventListener('pointerdown', pointerGestures.handleTemporaryPlaybackRatePointerDown, true)
     controlsContainer.addEventListener('pointerleave', pointerGestures.handleTemporaryPlaybackRatePointerLeave)
     controlsContainer.addEventListener('click', pointerGestures.handleTemporaryPlaybackRateClick, true)
-    controlsContainer.addEventListener('click', pointerGestures.handleVrSurfaceClick, true)
     controlsContainer.addEventListener('mousedown', containerClicks.handleFullscreenTitleMouseDown, true)
     controlsContainer.addEventListener('dblclick', containerClicks.handleControlsContainerDoubleClick, true)
 

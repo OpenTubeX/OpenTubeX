@@ -1,16 +1,16 @@
 import { onBeforeUnmount } from 'vue'
 import { isMobilePlayer } from './useMobileFullscreenGestures'
-import { playMedia } from './playMedia'
 
 const TEMPORARY_PLAYBACK_RATE_POINTER_SOURCE = 'pointer'
 
 /**
- * Pointer input on the video: zooming and panning, touch gestures, clicks on the VR surface, and holding to play faster.
+ * Pointer input on the video: zooming and panning, touch gestures, holding to play faster, and which pointers Shaka must leave alone.
  * @param {import('./playerContext').PlayerContext & {
  *   containerClicks: import('./useControlsContainerClicks').ControlsContainerClicks,
  *   gestures: import('./useMobileGestures').MobileGestures,
  *   playbackSpeed: import('./usePlayerPlaybackRate').PlayerPlaybackRate,
  *   playerConfig: import('./usePlayerConfig').PlayerConfig,
+ *   presentation: ReturnType<typeof import('./usePlayerPresentation').usePlayerPresentation>,
  *   scrollMiniPlayer: ReturnType<typeof import('./useScrollMiniPlayer').useScrollMiniPlayer>,
  *   shortsControls: import('./useShortsControls').ShortsControls,
  *   videoZoomGestures: ReturnType<typeof import('./useVideoZoom').useVideoZoom>,
@@ -20,12 +20,14 @@ const TEMPORARY_PLAYBACK_RATE_POINTER_SOURCE = 'pointer'
  */
 export function useVideoPointerGestures({
   props,
+  container,
   video,
   getUi,
   containerClicks,
   gestures,
   playbackSpeed,
   playerConfig,
+  presentation,
   scrollMiniPlayer,
   shortsControls,
   videoZoomGestures,
@@ -35,9 +37,6 @@ export function useVideoPointerGestures({
   // Teleporting the player releases Chromium's pointer capture. Keep the
   // active stream on window so a fast swipe can finish outside the player.
   const playerPointerIds = new Set()
-  let vrClickPointerId = null
-  let vrClickStart = { x: 0, y: 0 }
-  let vrClickDragged = false
   function trackPlayerPointer(event) {
     playerPointerIds.add(event.pointerId)
     window.addEventListener('pointermove', handlePlayerPointerMove, true)
@@ -45,21 +44,14 @@ export function useVideoPointerGestures({
     window.addEventListener('pointercancel', handlePlayerPointerEnd, true)
   }
   function handlePlayerPointerMove(event) {
-    if (playerPointerIds.has(event.pointerId)) gestures.trackMobileTwoFingerTap(event)
-    if (event.pointerId === vrClickPointerId &&
-      Math.hypot(event.clientX - vrClickStart.x, event.clientY - vrClickStart.y) > 8) {
-      vrClickDragged = true
-    }
-    if (playerPointerIds.has(event.pointerId)) handleVideoZoomPointerMove(event)
+    if (!playerPointerIds.has(event.pointerId)) return
+    gestures.trackMobileTwoFingerTap(event)
+    handleVideoZoomPointerMove(event)
   }
   function handlePlayerPointerEnd(event) {
     if (!playerPointerIds.has(event.pointerId)) return
     gestures.trackMobileTwoFingerTap(event)
     playerPointerIds.delete(event.pointerId)
-    if (event.type === 'pointercancel' && event.pointerId === vrClickPointerId) {
-      vrClickPointerId = null
-      vrClickDragged = false
-    }
     if (!playerPointerIds.size) clearPlayerPointers()
     if (event.type === 'pointercancel') handleVideoZoomPointerCancel(event)
     else handleVideoZoomPointerUp(event)
@@ -76,11 +68,6 @@ export function useVideoPointerGestures({
   function handleVideoZoomPointerDown(event) {
     trackPlayerPointer(event)
     gestures.trackMobileTwoFingerTap(event)
-    if (playerConfig.useVrMode.value && event.button === 0 && event.isPrimary && containerClicks.isPlayerSurfaceTarget(event.target)) {
-      vrClickPointerId = event.pointerId
-      vrClickStart = { x: event.clientX, y: event.clientY }
-      vrClickDragged = false
-    }
     if (event.pointerType === 'touch' && !event.isPrimary && temporaryPlaybackRatePointerId !== null) {
       temporaryPlaybackRatePointerCancelled = true
       playbackSpeed.finishTemporaryPlaybackRateHold(TEMPORARY_PLAYBACK_RATE_POINTER_SOURCE)
@@ -185,9 +172,7 @@ export function useVideoPointerGestures({
 
   /** @param {TouchEvent} event */
   function handlePlayerTouchEnd(event) {
-    // Fullscreen gestures send a synthetic container touchend to restart
-    // Shaka's idle timer. Only suppress the real post-hold touch event.
-    if (suppressTemporaryPlaybackRateClick && event.isTrusted) {
+    if (suppressTemporaryPlaybackRateClick) {
       event.preventDefault()
       event.stopImmediatePropagation()
       // A drag that canceled the hold showed the controls
@@ -195,20 +180,54 @@ export function useVideoPointerGestures({
       return
     }
     gestures.handleMobilePlayerTouchEnd(event)
+  }
 
-    // Center buttons stay tappable while they start fading out (see
-    // FtShakaVideoPlayer.css), and Shorts keep the seek bar with its note
-    // markers visible. Shaka treats a touch that ends while its controls are
-    // hidden as a tap that only reveals them and cancels the button's click.
-    if (
-      !event.defaultPrevented &&
-      isMobilePlayer() &&
-      event.target instanceof Element &&
-      event.target.closest('.shaka-big-buttons-container > button, .timestampNoteMarker') &&
-      !getUi()?.getControls()?.isOpaque()
-    ) {
-      event.stopPropagation()
+  /**
+   * Center buttons stay tappable while they start fading out (see
+   * FtShakaVideoPlayer.css), and Shorts keep the seek bar with its note markers
+   * visible. Shaka takes a tap while its controls are hidden only for revealing
+   * them and cancels the button's click. The end of the touch still reveals
+   * them, which Shaka's play button needs to act on its click.
+   * @param {EventTarget | null} target
+   */
+  function allowsTapWhileControlsHidden(target) {
+    return isMobilePlayer() && target instanceof Element &&
+      target.closest('.shaka-big-buttons-container > button, .timestampNoteMarker') !== null
+  }
+
+  /**
+   * In fullscreen Shaka's controls surface fills the viewport, so mouse
+   * movement over the empty space beside a playing Short would keep the
+   * controls visible. Treat the explicit video-space column like the inline
+   * player's hover area.
+   * @param {MouseEvent} event
+   */
+  function isOutsideShortsVideoSpace(event) {
+    if (!props.shortsPlayer || !presentation.isFullscreen.value || video.value.paused) return false
+    const bounds = container.value?.querySelector('.shortsFullscreenVideoSpace')?.getBoundingClientRect()
+    return bounds !== undefined && (event.clientX < bounds.left || event.clientX > bounds.right ||
+      event.clientY < bounds.top || event.clientY > bounds.bottom)
+  }
+
+  /**
+   * Shaka reveals its controls for any pointer that moves over the player, and
+   * for the end of a touch.
+   * @param {PointerEvent} event
+   * @returns {boolean} whether Shaka must leave the pointer alone
+   */
+  function ignoresShakaPointer(event) {
+    // Reading, scrolling or rearranging the side docks leaves the player controls
+    // hidden: only activity over the video reveals them. Notices keep their own
+    // interactions without revealing them too.
+    if (event.target instanceof Element && event.target.closest('.fullscreenDockSheet, .skippedSegmentsWrapper')) return true
+    if (event.pointerType !== 'touch') {
+      if (isOutsideShortsVideoSpace(event)) return true
+      // Shaka reveals the controls for mouse movement, so reveal all of them.
+      if (gestures.seekOnlyControls.value) gestures.showAllControls()
+      return false
     }
+    if (event.type !== 'pointermove' && suppressTemporaryPlaybackRateClick) return true
+    return gestures.ignoresMobilePointer(event)
   }
 
   /** @param {MouseEvent} event */
@@ -239,6 +258,13 @@ export function useVideoPointerGestures({
       return
     }
 
+    // Like the end of a hold, its cancellation doesn't show the controls
+    suppressTemporaryPlaybackRateClick = playbackSpeed.isTemporaryPlaybackRateSourceActive(TEMPORARY_PLAYBACK_RATE_POINTER_SOURCE)
+    if (suppressTemporaryPlaybackRateClick) {
+      setTimeout(() => {
+        suppressTemporaryPlaybackRateClick = false
+      })
+    }
     playbackSpeed.finishTemporaryPlaybackRateHold(TEMPORARY_PLAYBACK_RATE_POINTER_SOURCE)
     temporaryPlaybackRatePointerId = null
     temporaryPlaybackRatePointerCancelled = false
@@ -255,23 +281,6 @@ export function useVideoPointerGestures({
     suppressTemporaryPlaybackRateClick = false
     event.preventDefault()
     event.stopImmediatePropagation()
-  }
-
-  /** @param {MouseEvent} event */
-  function handleVrSurfaceClick(event) {
-    if (!playerConfig.useVrMode.value || !containerClicks.isPlayerSurfaceTarget(event.target)) return
-
-    const dragged = vrClickDragged
-    vrClickPointerId = null
-    vrClickDragged = false
-    if (dragged) return
-
-    // Shaka skips its usual surface play/pause handler while VR is active.
-    if (video.value.paused) {
-      playMedia(video.value)
-    } else {
-      video.value.pause()
-    }
   }
 
   function handlePlayerMouseLeave(event) {
@@ -293,11 +302,13 @@ export function useVideoPointerGestures({
     handleTemporaryPlaybackRatePointerDown,
     handleTemporaryPlaybackRatePointerUp,
     handlePlayerTouchEnd,
+    allowsTapWhileControlsHidden,
+    isOutsideShortsVideoSpace,
+    ignoresShakaPointer,
     handlePlayerContextMenu,
     handleTemporaryPlaybackRatePointerLeave,
     handleTemporaryPlaybackRatePointerCancel,
     handleTemporaryPlaybackRateClick,
-    handleVrSurfaceClick,
     handlePlayerMouseLeave,
   }
 }

@@ -402,7 +402,7 @@ test('a hidden full window title leaves the video information in the player menu
   await page.evaluate(() => window.$store.dispatch('updateHideFullscreenVideoTitle', true))
   const player = page.locator(`${activeTab} .ftVideoPlayer`)
   const title = player.locator('.playerFullscreenTitleOverlay')
-  const menuItem = player.locator('.shaka-overflow-menu').getByRole('button', { name: 'Video information' })
+  const menuItem = player.locator('.shaka-overflow-menu').getByRole('menuitem', { name: 'Video information' })
 
   // The watch page shows the information below the player.
   await player.hover()
@@ -1135,12 +1135,12 @@ test('mono audio plays every channel in both ears', async ({ app, page, attachSc
   await expect(player.locator('.shaka-overflow-menu')).toBeHidden()
   await player.hover()
   await openPlayerOptions(player)
-  await expect(monoButton).toHaveAttribute('aria-pressed', 'false')
+  await expect(monoButton).toHaveAttribute('aria-checked', 'false')
   // The player only routes its audio through Web Audio once mono is on.
   expect(await leftOnlyOutput()).toBeNull()
 
   await monoButton.click()
-  await expect(monoButton).toHaveAttribute('aria-pressed', 'true')
+  await expect(monoButton).toHaveAttribute('aria-checked', 'true')
   await attachScreenshot('mono audio toggle')
   await expect.poll(leftOnlyOutput).toEqual([0.5, 0.5])
 
@@ -1157,7 +1157,7 @@ test('mono audio plays every channel in both ears', async ({ app, page, attachSc
   await nextPlayer.hover()
   await openPlayerOptions(nextPlayer)
   const nextMonoButton = nextPlayer.locator('.shaka-overflow-menu .mono-audio-button')
-  await expect(nextMonoButton).toHaveAttribute('aria-pressed', 'false')
+  await expect(nextMonoButton).toHaveAttribute('aria-checked', 'false')
   expect(await page.evaluate(() => window.__playerSources.length)).toBe(2)
 
   // Hiding the toggle also returns the background tab to stereo, and showing
@@ -1168,7 +1168,7 @@ test('mono audio plays every channel in both ears', async ({ app, page, attachSc
   await page.evaluate(() => window.$store.dispatch('updateShowMonoAudioToggle', true))
   await nextPlayer.hover()
   await openPlayerOptions(nextPlayer)
-  await expect(nextMonoButton).toHaveAttribute('aria-pressed', 'false')
+  await expect(nextMonoButton).toHaveAttribute('aria-checked', 'false')
   expect(await leftOnlyOutput(1)).toEqual([1, 0])
 })
 
@@ -1195,7 +1195,7 @@ test.describe('mobile player menus', { tag: '@scale' }, () => {
     await attachScreenshot('mobile options menu above center play button')
     await expectOverlayAbovePlayer(centerButton, menu)
 
-    await menu.getByRole('button', { name: 'Zoom' }).click()
+    await menu.getByRole('menuitem', { name: 'Zoom' }).click()
     const submenu = player.locator('.video-zoom-menu')
     await expectOverlayAbovePlayer(centerButton, submenu)
     await submenu.getByRole('menuitemradio', { name: 'Off', exact: true }).click()
@@ -1219,7 +1219,7 @@ test('mobile fullscreen keeps menus and SponsorBlock notices above the action do
   await expect(actions).toBeVisible()
 
   await openPlayerOptions(player)
-  await player.locator('.shaka-overflow-menu').getByRole('button', { name: 'Zoom' }).click()
+  await player.locator('.shaka-overflow-menu').getByRole('menuitem', { name: 'Zoom' }).click()
   await expect(player.locator('.video-zoom-menu')).toBeVisible()
   await expect(actions).toHaveCSS('opacity', '0')
   await expect(actions).toHaveCSS('pointer-events', 'none')
@@ -1288,8 +1288,8 @@ test('auto-translates captions into an arbitrary language', async ({ app, page, 
     if (isTranslationInto(request, 'fr')) await frenchHeld
     await route.fallback()
   })
-  await translations.getByRole('button', { name: 'French' }).click()
-  await translations.getByRole('button', { name: 'German' }).click()
+  await translations.getByRole('menuitemradio', { name: 'French' }).click()
+  await translations.getByRole('menuitemradio', { name: 'German' }).click()
   await germanResponse
   await expect(player.locator('.shaka-text-languages')).toBeVisible()
   expect(await overflowMenu.evaluate(element => element.scrollTop)).toBe(0)
@@ -1312,14 +1312,14 @@ test('auto-translates captions into an arbitrary language', async ({ app, page, 
   await openCaptionLanguages(player)
   await player.locator('.shaka-text-languages').getByRole('button', { name: 'Auto-translate' }).click()
   await expect(translations).not.toHaveClass(/ft-menu-grid/)
-  const selectedTranslation = translations.getByRole('button', { name: 'German' })
-  await expect(selectedTranslation).toHaveAttribute('aria-selected', 'true')
+  const selectedTranslation = translations.getByRole('menuitemradio', { name: 'German' })
+  await expect(selectedTranslation).toHaveAttribute('aria-checked', 'true')
   await expect(selectedTranslation.locator('.shaka-chosen-item')).toHaveCount(2)
 
   await settleMenuZoom(player)
   const [listBounds, languageBounds] = await Promise.all([
     translations.boundingBox(),
-    translations.getByRole('button', { name: 'Afrikaans' }).boundingBox(),
+    translations.getByRole('menuitemradio', { name: 'Afrikaans' }).boundingBox(),
   ])
   expect(Math.abs(languageBounds.x - listBounds.x)).toBeLessThanOrEqual(1)
   expect(Math.abs(languageBounds.width - listBounds.width)).toBeLessThanOrEqual(1)
@@ -1329,14 +1329,14 @@ test('auto-translates captions into an arbitrary language', async ({ app, page, 
   await captionsMenu.getByRole('button', { name: 'Off' }).click()
   await openCaptionLanguages(player)
   await captionsMenu.getByRole('button', { name: 'Auto-translate' }).click()
-  await expect(selectedTranslation).toHaveAttribute('aria-selected', 'false')
+  await expect(selectedTranslation).toHaveAttribute('aria-checked', 'false')
   await expect(selectedTranslation.locator('.shaka-chosen-item')).toHaveCount(0)
 
   await header.click()
   await captionsMenu.getByRole('menuitemradio', { name: 'English (auto-generated)', exact: true }).click()
   await openCaptionLanguages(player)
   await captionsMenu.getByRole('button', { name: 'Auto-translate' }).click()
-  await expect(selectedTranslation).toHaveAttribute('aria-selected', 'false')
+  await expect(selectedTranslation).toHaveAttribute('aria-checked', 'false')
   await expect(selectedTranslation.locator('.shaka-chosen-item')).toHaveCount(0)
 
   const nextVideoId = 'aqz-KE-bpKQ'
@@ -1353,7 +1353,7 @@ test('auto-translates captions into an arbitrary language', async ({ app, page, 
       !url.searchParams.has('tlang')
   })
   const nextVideoTranslationRequest = page.waitForRequest(request => isTranslationInto(request, 'de'))
-  await translations.getByRole('button', { name: 'German' }).click()
+  await translations.getByRole('menuitemradio', { name: 'German' }).click()
   await nextVideoOriginalRequest
   await nextVideoTranslationRequest
   await expect.poll(() => player.evaluate(element => element.ui.getControls().getPlayer().getTextTracks()

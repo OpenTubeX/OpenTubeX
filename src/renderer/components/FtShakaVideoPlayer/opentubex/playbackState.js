@@ -49,7 +49,11 @@ export function createPlaybackState() {
     accumulatedSeekSeconds: 0,
     /** The playback position where the accumulated seek started. */
     accumulatedSeekOrigin: 0,
-    seekBarMouseDown: false,
+    /**
+     * The pointer that drags the seek bar.
+     * @type {number | null}
+     */
+    seekBarPointerId: null,
     resumeAutoplayAfterSeek: false,
 
     initialAutoplayCanceled: false,

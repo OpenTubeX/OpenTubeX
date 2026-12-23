@@ -2,6 +2,7 @@ import { computed, watch } from 'vue'
 import shaka from 'shaka-player'
 import store from '../../../store/index'
 import { shouldRotateFullscreenToLandscape } from '../../../helpers/capacitorUi'
+import { setPressed } from '../../../helpers/player/toggleState'
 
 /**
  * Shaka's full screen button only knows native full screen. Keeps it in sync with rotation full screen, and turns portrait full screen to landscape for wide videos.
@@ -42,7 +43,7 @@ export function useFullscreenButton({
     button.ariaLabel = rotates
       ? t('Video.Player.Rotate to Landscape')
       : controls.getLocalization().resolve(enabled ? 'EXIT_FULL_SCREEN' : 'FULL_SCREEN')
-    button.ariaPressed = rotates ? null : String(enabled)
+    setPressed(button, rotates ? null : enabled)
   }
 
   // The fullscreen button turns the portrait fullscreen that a swipe entered

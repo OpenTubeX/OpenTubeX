@@ -1,6 +1,5 @@
 <!-- The chapters, comments, transcript and other panels that dock next to the video in full screen and full window. -->
 <template>
-  <!-- Scrolling the docks by touch must not reveal the player controls either. -->
   <FtMobileSheet
     class="fullscreenDockSheet fullscreenDockTheme"
     :enabled="portraitFullscreenDocks"
@@ -9,8 +8,7 @@
     :header-selector="fullscreenDockHeaderSelector"
     :anchor-selector="fullscreenDockAnchorSelector"
     fullscreen
-    @mousemove="handleFullscreenDockMouseMove"
-    @touchmove.passive.stop
+    @mousemove="showFullscreenDockCursor"
     @close="closePortraitFullscreenDock"
   >
     <button
@@ -237,7 +235,7 @@ const {
   closeDockedPanel,
 } = props.fullscreenPanels
 
-const { handleFullscreenDockMouseMove } = props.keptControls
+const { showFullscreenDockCursor } = props.keptControls
 
 const { fullscreenOrFullWindow } = props.presentation
 

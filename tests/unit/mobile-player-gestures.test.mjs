@@ -6,6 +6,16 @@ import { useMobileFullscreenGestures } from '../../src/renderer/components/FtSha
 import { TWO_FINGER_TAP_SLOP } from '../../src/renderer/helpers/player/twoFingerTap.js'
 import { connectPlayerScope, playerSource, playerStatement } from '../helpers/player-source.mjs'
 
+/**
+ * Ends the touch of a gesture.
+ * @returns {string[]} what it did to the controls: showing them restarts Shaka's idle timer
+ */
+function endTouch(gestures, calls, touchEnd) {
+  const { length } = calls
+  gestures.handleMobilePlayerTouchEnd(touchEnd)
+  return calls.splice(length)
+}
+
 class ElementStub {
   constructor(selector = '') { this.selector = selector }
   closest(selectors) { return this.selector && selectors.includes(this.selector) ? this : null }
@@ -175,47 +185,65 @@ test('a tap that hides the controls keeps its touchend from showing them again',
     anySettingsMenusAreOpen: () => false,
     getConfig: () => config,
     hideUI: () => calls.push(['hide', config.fadeDelay]),
+    showUI: () => calls.push('show'),
   }
-  const { gestures: g, event, container } = fixture(t, { controls, fullscreen: () => true })
-  let touchEnds = 0
-  container.addEventListener('touchend', () => touchEnds++)
+  const { gestures: g, event } = fixture(t, { controls, fullscreen: () => true })
   g.startMobileFullscreenGesture(event(210))
   g.finishMobileFullscreenGesture(event(210))
   assert.deepEqual(calls, [['hide', 0]])
-  // Shaka shows the controls for any touchend on the player, which would cancel their fade
+  // Restarting Shaka's idle timer would show them, which would cancel their fade
   const touchEnd = event(210, 150, { timeStamp: performance.now() })
-  g.handleMobilePlayerTouchEnd(touchEnd)
+  assert.deepEqual(endTouch(g, calls, touchEnd), [])
   assert.equal(touchEnd.prevented, true)
-  assert.equal(touchEnds, 0)
 })
 
 for (const fullscreenSwipe of [true, false]) {
-  test(`a drag whose touchend the player stops still lets the controls hide (fullscreen swipe ${fullscreenSwipe})`, t => {
-    const { gestures: g, event, container } = fixture(t, { fullscreenSwipe, fullscreen: () => true })
-    let touchEnds = 0
-    container.addEventListener('touchend', () => touchEnds++)
+  test(`a drag whose end Shaka does not see still lets the controls hide (fullscreen swipe ${fullscreenSwipe})`, t => {
+    const { gestures: g, event, calls } = fixture(t, { fullscreenSwipe, fullscreen: () => true })
+    const move = () => event(210, 190, { type: 'pointermove' })
     // A hold without movement never showed the controls, also after a canceled moving touch
     g.startMobileFullscreenGesture(event(210))
-    g.handleMobilePlayerTouchMove(event(210, 190))
+    assert.equal(g.ignoresMobilePointer(move()), false)
     g.cancelMobileFullscreenGesture(event(210, 190))
     g.startMobileFullscreenGesture(event(210))
     g.handleStoppedPlayerTouchEnd()
-    assert.equal(touchEnds, 0)
-    // A short drag reaches Shaka, which shows the controls until a touchend
+    assert.deepEqual(calls, [])
+    // A short drag reaches Shaka, which shows the controls until the touch ends
     g.startMobileFullscreenGesture(event(210))
     g.moveMobileFullscreenGesture(event(210, 190))
-    g.handleMobilePlayerTouchMove(event(210, 190))
+    assert.equal(g.ignoresMobilePointer(move()), false)
     g.finishMobileFullscreenGesture(event(210, 190))
     g.handleStoppedPlayerTouchEnd()
-    assert.equal(touchEnds, 1)
-    // The synthetic touchend passes the player's own touchend handling on its way to Shaka
-    const synthetic = event(210, 190, { timeStamp: performance.now() })
-    g.handleMobilePlayerTouchEnd(synthetic)
-    assert.equal(synthetic.prevented, undefined)
+    assert.deepEqual(calls, ['show'])
     g.handleStoppedPlayerTouchEnd()
-    assert.equal(touchEnds, 1)
+    assert.deepEqual(calls, ['show'])
+    // Shaka restarts its timer itself when it sees the end
+    g.startMobileFullscreenGesture(event(210))
+    g.ignoresMobilePointer(move())
+    assert.equal(g.ignoresMobilePointer(event(210, 190, { type: 'pointerup', timeStamp: performance.now() })), false)
+    g.handleMobilePlayerTouchEnd(event(210, 190, { timeStamp: performance.now() }))
+    assert.deepEqual(calls, ['show'])
   })
 }
+
+test('a long tap that Shaka showed the controls for does not hide them again', t => {
+  let shown = false
+  const calls = []
+  const controls = {
+    getControlsContainer: () => ({ hasAttribute: name => name === 'shown' && shown, getBoundingClientRect: () => ({ left: 10, width: 400, height: 200.5 }) }),
+    anySettingsMenusAreOpen: () => false,
+    getConfig: () => ({ tapSeekDistance: 0 }),
+    hideUI: () => calls.push('hide'),
+    showUI: () => calls.push('show'),
+  }
+  const { gestures: g, event } = fixture(t, { controls })
+  g.startMobileFullscreenGesture(event(210, 150, { timeStamp: 0 }))
+  assert.equal(g.finishMobileFullscreenGesture(event(210, 150, { timeStamp: 480 })), false)
+  // Shaka handles the end of the touch before its click
+  shown = true
+  g.handleMobilePlayerSurfaceClick(event(210, 150))
+  assert.deepEqual(calls, ['show'])
+})
 
 test('a swipe exits rotation fullscreen without entering native fullscreen', async t => {
   let rotationFullscreen = true
@@ -632,7 +660,7 @@ for (const [direction, x, endX, time] of [[1, 50, 150, 90], [-1, 370, 270, 30]])
     assert.equal(g.mobileSeekPreview.value, null)
     assert.equal(captures.size, 0)
     const touchEnd = event(endX, 250, { timeStamp: performance.now() })
-    g.handleMobilePlayerTouchEnd(touchEnd)
+    assert.deepEqual(endTouch(g, calls, touchEnd), ['show'])
     assert.equal(touchEnd.prevented, true)
     g.handleMobilePlayerSurfaceClick(event(endX, 250))
     assert.deepEqual(calls, [['seek', time]], 'Release must not toggle controls or seek again')
@@ -766,7 +794,7 @@ for (const [name, dynamic, time, duration, end, expected] of [
 
 // Sends both fingers of a two-finger tap through the gesture handlers as the
 // player routes them. Each finger moves by `drift` before lifting.
-function twoFingerTap(g, event, { x = 370, start = 0, duration = 120, drift = 0, gap = 40 } = {}) {
+function twoFingerTap(g, event, calls, { x = 370, start = 0, duration = 120, drift = 0, gap = 40 } = {}) {
   const fingers = [{ pointerId: 1, isPrimary: true, x: x - 30 }, { pointerId: 2, isPrimary: false, x: x + 30 }]
   const touchEnds = []
   fingers.forEach((finger, index) => {
@@ -784,7 +812,7 @@ function twoFingerTap(g, event, { x = 370, start = 0, duration = 120, drift = 0,
     g.trackMobileTwoFingerTap(up)
     g.finishMobileFullscreenGesture(up)
     const touchEnd = event(finger.x + drift, 100, { timeStamp: performance.now(), touches: [] })
-    g.handleMobilePlayerTouchEnd(touchEnd)
+    endTouch(g, calls, touchEnd)
     touchEnds.push(touchEnd.prevented === true)
   })
   return touchEnds
@@ -794,8 +822,8 @@ for (const [x, direction] of [[370, 1], [50, -1]]) {
   test(`a two-finger double tap on the ${direction > 0 ? 'right' : 'left'} skips chapters without toggling controls`, t => {
     const { gestures: g, event, calls } = fixture(t, { chapterTaps: true })
     t.mock.timers.enable({ apis: ['setTimeout'] })
-    assert.deepEqual(twoFingerTap(g, event, { x }), [true, true])
-    assert.deepEqual(twoFingerTap(g, event, { x, start: 300 }), [true, true])
+    assert.deepEqual(twoFingerTap(g, event, calls, { x }), [true, true])
+    assert.deepEqual(twoFingerTap(g, event, calls, { x, start: 300 }), [true, true])
     assert.deepEqual(calls, [['chapter', direction]])
     t.mock.timers.tick(1000)
     assert.deepEqual(calls, [['chapter', direction]])
@@ -812,9 +840,9 @@ for (const [name, tap, secondStart, shows] of [
   test(`${name} does not skip chapters`, t => {
     const { gestures: g, event, calls } = fixture(t, { chapterTaps: true })
     t.mock.timers.enable({ apis: ['setTimeout'] })
-    twoFingerTap(g, event, tap)
+    twoFingerTap(g, event, calls, tap)
     t.mock.timers.tick(secondStart - 120)
-    twoFingerTap(g, event, { ...tap, start: secondStart })
+    twoFingerTap(g, event, calls, { ...tap, start: secondStart })
     t.mock.timers.tick(1000)
     assert.deepEqual(calls, Array(shows).fill('show'))
   })
@@ -823,8 +851,8 @@ for (const [name, tap, secondStart, shows] of [
 test('two-finger taps keep their previous handling when chapter taps are unavailable', t => {
   const { gestures: g, event, calls } = fixture(t)
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  assert.deepEqual(twoFingerTap(g, event), [false, false])
-  assert.deepEqual(twoFingerTap(g, event, { start: 300 }), [false, false])
+  assert.deepEqual(twoFingerTap(g, event, calls), [false, false])
+  assert.deepEqual(twoFingerTap(g, event, calls, { start: 300 }), [false, false])
   t.mock.timers.tick(1000)
   assert.deepEqual(calls, [])
 })
@@ -832,15 +860,15 @@ test('two-finger taps keep their previous handling when chapter taps are unavail
 test('a second tap that came in time still pairs after a busy main thread ran the lone-tap timer', t => {
   const { gestures: g, event, calls } = fixture(t, { chapterTaps: true })
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  twoFingerTap(g, event)
+  twoFingerTap(g, event, calls)
   t.mock.timers.tick(400)
-  twoFingerTap(g, event, { start: 300 })
+  twoFingerTap(g, event, calls, { start: 300 })
   assert.deepEqual(calls, ['show', ['chapter', 1]])
 })
 
 test('a third finger cancels a two-finger double tap', t => {
   const { gestures: g, event, calls } = fixture(t, { chapterTaps: true })
-  twoFingerTap(g, event)
+  twoFingerTap(g, event, calls)
   g.trackMobileTwoFingerTap(event(340, 100, { pointerId: 1, type: 'pointerdown', timeStamp: 300 }))
   g.trackMobileTwoFingerTap(event(400, 100, { pointerId: 2, isPrimary: false, type: 'pointerdown', timeStamp: 310 }))
   // Video zoom defers its pinch only while the fingers can still form a tap.

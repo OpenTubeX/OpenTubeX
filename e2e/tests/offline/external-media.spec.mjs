@@ -1242,7 +1242,7 @@ test('external media can stop at the end of its current chapter', async ({ app, 
   const player = page.locator(`${activeTab} .videoPlayer`)
   await openPlayerOptions(player)
   await player.locator('.sleep-timer-button').click()
-  await player.locator('.sleep-timer-menu').getByRole('button', { name: 'End of current chapter' }).click()
+  await player.locator('.sleep-timer-menu').getByRole('menuitemradio', { name: 'End of current chapter' }).click()
   await video.evaluate(element => element.play())
 
   await expect.poll(() => video.evaluate(element => element.paused), { timeout: 10_000 }).toBe(true)

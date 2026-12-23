@@ -1,6 +1,7 @@
 import shaka from 'shaka-player'
 
 import { scheduleOverflowMenuScrollClamp } from './overflowMenu'
+import { setPressed } from '../../../helpers/player/toggleState'
 import { appendMenuSwitch } from './menuSwitch'
 
 /**
@@ -168,7 +169,7 @@ export class LoopButton extends shaka.ui.Element {
       ? shaka.ui.Enums.MaterialDesignSVGIcons.LOOP
       : shaka.ui.Enums.MaterialDesignSVGIcons.UNLOOP)
     this.button_.ariaLabel = this.localization.resolve(this.loopEnabled_ ? 'EXIT_LOOP_MODE' : 'ENTER_LOOP_MODE')
-    this.button_.ariaPressed = this.loopEnabled_ ? 'true' : 'false'
+    setPressed(this.button_, this.loopEnabled_)
   }
 
   /** @private */

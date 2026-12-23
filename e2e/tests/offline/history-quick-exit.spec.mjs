@@ -386,12 +386,13 @@ for (const action of ['chapter', 'timeline', 'first timeline', 'mouse timeline',
             if (action.includes('mouse timeline')) {
               const rect = range.getBoundingClientRect()
               const point = seconds => rect.left + 6 + (rect.width - 12) * seconds / 30
-              range.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, clientX: point(15) }))
+              const mouse = { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse' }
+              range.dispatchEvent(new PointerEvent('pointerdown', { ...mouse, clientX: point(15) }))
               if (action.startsWith('blurred')) {
                 // Window focus loss need not blur its focused range input.
                 window.dispatchEvent(new Event('blur'))
               } else {
-                range.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: point(5) }))
+                range.dispatchEvent(new PointerEvent('pointerup', { ...mouse, clientX: point(5) }))
               }
               window.mouseTimelineTarget = Number(range.value)
             } else {

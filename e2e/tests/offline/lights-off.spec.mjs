@@ -30,9 +30,9 @@ test.describe('lights off', { tag: '@scale' }, () => {
     await player.hover()
     await openPlayerOptions(player)
     const toggle = player.locator('.lights-off-button')
-    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await expect(toggle).toHaveAttribute('aria-checked', 'false')
     await toggle.click()
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await expect(toggle).toHaveAttribute('aria-checked', 'true')
     await expect(overlay).toBeVisible()
 
     for (const [pack, id] of [
@@ -122,7 +122,7 @@ test.describe('lights off', { tag: '@scale' }, () => {
     await expect(overlay).toBeVisible()
     await player.hover()
     await openPlayerOptions(player)
-    await expect(player.locator('.lights-off-button')).toHaveAttribute('aria-pressed', 'true')
+    await expect(player.locator('.lights-off-button')).toHaveAttribute('aria-checked', 'true')
     await player.locator('.lights-off-button').click()
     await expect(overlay).toHaveCount(0)
     expect(await page.evaluate(tabId => {

@@ -240,7 +240,7 @@ test.describe('quality in the grid menu', { tag: '@scale' }, () => {
     await expect(codecs.getByRole('button')).toHaveText(['AV1', 'VP9', 'H.264'])
     await expect(codecs.getByRole('button', { name: 'H.264' })).toHaveAttribute('aria-pressed', 'true')
     await expect(tiles.locator('> span')).toHaveText(['1080p60', '720p60', '360p'])
-    await expect(tiles.first()).toHaveAttribute('aria-selected', 'true')
+    await expect(tiles.first()).toHaveAttribute('aria-checked', 'true')
     await menu.screenshot({ path: testInfo.outputPath('h264.png') })
     const title = await menu.locator('.shaka-back-to-overflow-button > span').boundingBox()
     const switcher = await codecs.boundingBox()
@@ -251,7 +251,7 @@ test.describe('quality in the grid menu', { tag: '@scale' }, () => {
     await expect(codecs.getByRole('button', { name: 'VP9' })).toHaveAttribute('aria-pressed', 'true')
     await expect(tiles.locator('> span')).toHaveText(['2160p60', '1080p60 (9 Mbps)', '1080p60 (5 Mbps)', '720p60'])
     await expect(tiles.locator('> .shaka-quality-mark')).toHaveText(['4K', 'HD', 'HD'])
-    await expect(tiles.locator('[aria-selected="true"]')).toHaveCount(0)
+    await expect(menu.locator('.explicit-resolution[aria-checked="true"]')).toHaveCount(0)
     await menu.screenshot({ path: testInfo.outputPath('vp9.png') })
 
     // Playback events rebuild the open menu
@@ -266,7 +266,7 @@ test.describe('quality in the grid menu', { tag: '@scale' }, () => {
     await page.keyboard.press('Escape')
     await openMenu()
     await expect(codecs.getByRole('button', { name: 'VP9' })).toHaveAttribute('aria-pressed', 'true')
-    await expect(tiles.filter({ hasText: '1080p60 (5 Mbps)' })).toHaveAttribute('aria-selected', 'true')
+    await expect(tiles.filter({ hasText: '1080p60 (5 Mbps)' })).toHaveAttribute('aria-checked', 'true')
 
     // The phone layout shows the header above the menu, with the codecs
     // beside its title while they fit

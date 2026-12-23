@@ -97,7 +97,7 @@ test('uses cookies for player translations and transcripts', async ({ app, page 
   await openPlayerOptions(player)
   await openCaptionLanguages(player)
   await player.locator('.shaka-text-languages').getByRole('button', { name: 'Auto-translate' }).click()
-  await player.locator('.ft-caption-translation-options').getByRole('button', { name: 'German', exact: true }).click()
+  await player.locator('.ft-caption-translation-options').getByRole('menuitemradio', { name: 'German', exact: true }).click()
   await expect.poll(() => app.electronApp.evaluate(() => globalThis.subtitleCookieRequests.some(url => new URL(url).searchParams.get('tlang') === 'de'))).toBe(true)
   await expect.poll(() => player.evaluate(element => element.ui.getControls().getPlayer().getTextTracks().some(track => track.active && track.language === 'de'))).toBe(true)
   await page.keyboard.press('Escape')

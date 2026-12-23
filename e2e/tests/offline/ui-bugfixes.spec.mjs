@@ -975,7 +975,7 @@ test('keeps Android player notices and end cards clear of visible controls', asy
   const moreOptions = player.getByRole('button', { name: 'More settings' })
   const overflowMenu = player.locator('.shaka-overflow-menu')
   await openPlayerOptions(player)
-  const zoomMenuButton = overflowMenu.getByRole('button', { name: 'Zoom' })
+  const zoomMenuButton = overflowMenu.getByRole('menuitem', { name: 'Zoom' })
   await expect(controls).toHaveCSS('z-index', '9')
   await endCard.evaluate((element) => {
     const playerBounds = element.closest('.ftVideoPlayer').getBoundingClientRect()
@@ -1062,7 +1062,7 @@ test('keeps Android player notices and end cards clear of visible controls', asy
   await expect(controls).toHaveCSS('z-index', '1')
   await expect(bottomControls).toHaveCSS('z-index', '1')
   await openPlayerOptions(player)
-  await overflowMenu.getByRole('button', { name: 'Zoom' }).click()
+  await overflowMenu.getByRole('menuitem', { name: 'Zoom' }).click()
   await expect(player).toHaveAttribute('data-submenu-opened', 'true')
   await expect(actionDock).toHaveCSS('opacity', '1')
   await expect(actionDock).toHaveCSS('pointer-events', 'auto')

@@ -300,7 +300,7 @@ test('shows the restricted playback setup hint and loads yt-dlp subtitles after 
   await expect(player).toBeVisible()
   await expect(player.locator('.dlnaCastControl')).toHaveCount(0)
   await player.locator('.shaka-text-languages').getByRole('button', { name: 'Auto-translate' }).click()
-  await player.locator('.ft-caption-translation-options').getByRole('button', { name: 'German' }).click()
+  await player.locator('.ft-caption-translation-options').getByRole('menuitemradio', { name: 'German' }).click()
   await expect.poll(() => player.evaluate(element => {
     return element.ui.getControls().getPlayer().getTextTracks().map(track => ({
       language: track.language,

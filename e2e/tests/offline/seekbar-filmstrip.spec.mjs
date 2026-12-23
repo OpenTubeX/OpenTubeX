@@ -488,7 +488,6 @@ test.describe('with the filmstrip turned off', () => {
 })
 
 test('rebuilding the controls mid-drag ends the drag so play and pause keep working', async ({ app, page }) => {
-  // A finger does not focus the bar, so no blur ends its drag when the bar is replaced.
   const touch = await page.context().newCDPSession(page)
   await touch.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
   await mockPlayableWatchPage(app, page)

@@ -454,6 +454,7 @@ export function useAdaptiveControlPanelLayout({
         }
         focusedByPointer = false
       }
+      // Captured, since the volume slider stops the events of its own pointer
       volumeGroup.addEventListener('pointerdown', () => {
         focusedByPointer = true
         volumePointerListeners?.abort()
@@ -466,13 +467,13 @@ export function useAdaptiveControlPanelLayout({
           }
           volumePointerListeners?.abort()
           volumePointerListeners = null
-        }, { signal: volumePointerListeners.signal })
+        }, { capture: true, signal: volumePointerListeners.signal })
         window.addEventListener('pointercancel', () => {
           blurPointerFocus()
           volumePointerListeners?.abort()
           volumePointerListeners = null
-        }, { signal: volumePointerListeners.signal })
-      })
+        }, { capture: true, signal: volumePointerListeners.signal })
+      }, true)
       volumeGroup.addEventListener('pointerleave', (event) => {
         if (event.buttons === 0) blurPointerFocus()
       })

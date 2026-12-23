@@ -58,10 +58,6 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
     /** @private @type {DOMRect | null} */
     this.stripRect = null
 
-    // Shaka 5.3 seeks by a second per wheel tick over the bar and cancels the
-    // scroll. Let the wheel scroll the page as it did before.
-    this.eventManager.unlisten(this.container, 'wheel')
-
     this.eventManager.listen(controls, 'seekpreviewchange', event => {
       const wasPreviewing = this.previewTime !== null
       this.previewTime = event.time
@@ -100,14 +96,13 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
       // Another seek can start before Shaka's delayed one, which seeks to the bar's value.
       this.setValue(this.video.currentTime)
     })
-    this.eventManager.listen(this.container, 'mousedown', () => {
-      this.mousePressed = true
+    this.eventManager.listen(this.container, 'pointerdown', event => {
+      this.mousePressed = event.pointerType !== 'touch'
     }, true)
     // Shaka reads the pointer only for its x position, so track it before Shaka does.
-    for (const type of ['mousemove', 'mouseup', 'touchmove', 'touchend']) {
+    for (const type of ['pointermove', 'pointerup']) {
       this.eventManager.listen(window, type, event => {
-        const point = event.changedTouches?.[0] ?? event
-        this.pointer = { x: point.clientX, y: point.clientY }
+        this.pointer = { x: event.clientX, y: event.clientY }
       }, true)
     }
     // Like YouTube's "Exit precise seeking", Escape returns to where the drag started.
@@ -331,10 +326,10 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
   showSeekPreview() {
     const time = this.getValue()
     // Shaka only exposes its time preview through hovering, so hover the thumb.
-    // MouseEvent truncates clientX to whole pixels, which can be seconds apart.
+    // Events can truncate clientX to whole pixels, which can be seconds apart.
     // Aim a millisecond late: converting back from pixels can land just below
     // a whole second, which Shaka's label would round down.
-    const hover = new MouseEvent('mousemove')
+    const hover = new PointerEvent('pointermove', { pointerId: -1, pointerType: 'mouse' })
     Object.defineProperty(hover, 'clientX', { value: this.getThumbClientX(time + 0.001) })
     this.bar.dispatchEvent(hover)
     if (store.getters.getShowSeekBarFilmstrip) {
@@ -388,7 +383,7 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
    * @private
    */
   cancelPreviewHiding() {
-    this.container.dispatchEvent(new MouseEvent('mouseleave'))
+    this.container.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
   }
 
   /** @private */

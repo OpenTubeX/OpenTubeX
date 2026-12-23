@@ -2,16 +2,18 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import { expect, repoRoot, sel, test } from '../../helpers/app.mjs'
-import { activeTab } from '../../helpers/player.mjs'
+import { activeTab, openPlayerOptions } from '../../helpers/player.mjs'
 import { mapExternalPlaybackMetadata } from '../../../src/ytDlpMetadata.js'
 
 /**
  * Plays an HLS stream with Twitch's qualities for Twitch media.
  * @param {import('../../helpers/app.mjs').App} app
  * @param {import('@playwright/test').Page} page
+ * @param {number} [segments] how many segments of 2 seconds it has
  */
-async function mockTwitchHls(app, page) {
+async function mockTwitchHls(app, page, segments = 1) {
   const masterUrl = 'https://quality.example.test/master.m3u8'
+  const initUrl = 'https://quality.example.test/init.mp4'
   const segmentUrl = 'https://quality.example.test/segment.mp4'
   // Like Twitch's, which names each quality and only marks the source
   // quality as not the default
@@ -35,16 +37,15 @@ async function mockTwitchHls(app, page) {
 #EXT-X-VERSION:7
 #EXT-X-MEDIA-SEQUENCE:0
 #EXT-X-PLAYLIST-TYPE:VOD
-#EXT-X-MAP:URI="${segmentUrl}"
-#EXTINF:2,
-${segmentUrl}
-#EXT-X-ENDLIST
+#EXT-X-MAP:URI="${initUrl}"
+${`#EXTINF:2,\n${segmentUrl}\n`.repeat(segments)}#EXT-X-ENDLIST
 `
   }))
-  await page.route(segmentUrl, async route => route.fulfill({
-    contentType: 'video/mp4',
-    body: await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
-  }))
+  const media = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
+  const segmentStart = media.indexOf('moof') - 4
+  for (const [url, body] of [[initUrl, media.subarray(0, segmentStart)], [segmentUrl, media.subarray(segmentStart)]]) {
+    await page.route(url, route => route.fulfill({ contentType: 'video/mp4', body }))
+  }
   await app.electronApp.evaluate(({ ipcMain }, info) => {
     ipcMain.removeHandler('yt-dlp-get-playback-info')
     ipcMain.handle('yt-dlp-get-playback-info', () => info)
@@ -54,7 +55,7 @@ ${segmentUrl}
     liveStatus: 'was_live',
     hlsManifestUrl: masterUrl,
     formats: [],
-    duration: 2,
+    duration: 2 * segments,
     storyboardVtt: null,
     captions: [],
     captionTranslations: [],
@@ -95,6 +96,35 @@ for (const quality of ['1080', '480', 'auto']) {
 
 test.describe('external HLS that plays on its own with 1080 default quality', () => {
   test.use({ seed: { settings: { defaultQuality: '1080' } } })
+
+  test('picking another quality keeps the position', async ({ app, page }) => {
+    await mockTwitchHls(app, page, 3)
+    await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
+    await page.locator(sel.searchInput).press('Enter')
+    const player = page.locator(`${activeTab} .ftVideoPlayer`)
+    const video = player.locator('video')
+    const buffered = () => video.evaluate(({ buffered }) => Array.from({ length: buffered.length }, (_, index) => [buffered.start(index), buffered.end(index)].map(Math.round)))
+    await expect.poll(buffered).toEqual([[0, 6]])
+    const position = await video.evaluate(element => {
+      element.pause()
+      return element.currentTime
+    })
+    await player.hover()
+    await openPlayerOptions(player)
+    await player.locator('.shaka-resolution-button').click()
+    await player.evaluate(element => {
+      window.newQualityAppended = new Promise(resolve => {
+        element.ui.getControls().getPlayer().addEventListener('segmentappended', () => resolve(true), { once: true })
+      })
+    })
+    await player.locator('.shaka-resolutions').getByRole('menuitemradio', { name: '360p' }).click()
+    await expect.poll(() => playedQuality(player)).toEqual({ auto: false, height: 360 })
+    expect(await page.evaluate(() => window.newQualityAppended)).toBe(true)
+    // The new quality starts with the segment at the position. Appended after
+    // the old quality, it would pull the playback along.
+    await expect.poll(buffered).toEqual([[Math.floor(position / 2) * 2, 6]])
+    expect(await video.evaluate(element => element.currentTime)).toBeCloseTo(position, 1)
+  })
 
   test('plays media that the app plays on its own in a background tab at its lowest quality until its tab shows', async ({ app, page }) => {
     await mockTwitchHls(app, page)

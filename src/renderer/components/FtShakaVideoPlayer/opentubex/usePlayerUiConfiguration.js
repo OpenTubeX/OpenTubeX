@@ -10,6 +10,7 @@ import {
   getRemovedControlBarButtons,
 } from '../../../helpers/controlBarButtons'
 import { removeFromArrayIfExists } from '../../../helpers/utils'
+import { CAPTION_FONT_FAMILIES } from '../../../helpers/player/caption-settings'
 import {
   PLAYBACK_RATE_SLIDER_MIN,
   PLAYBACK_RATE_SLIDER_STEP,
@@ -190,7 +191,26 @@ export function usePlayerUiConfiguration({
       // VR180 streams show a half sphere. Their initialization segments tell whether the eyes
       // are side by side and give the mesh, see applyVrLayout, which replaces this default.
       defaultVrProjectionMode: props.vrProjection === 'VR180' ? 'halfequirectangular' : 'equirectangular',
-      vrSideBySide: props.vrProjection === 'VR180',
+      defaultVrStereoLayout: props.vrProjection === 'VR180' ? 'left-right' : 'mono',
+      enableVrPad: false,
+
+      // The player has its own ones, see usePlaybackRate.js and useUpNextPrompt.js.
+      holdToSpeedUpRate: 0,
+      showUpNext: false,
+
+      // Only the options that the caption settings can save, see caption-settings.js.
+      captionsFontStyles: Object.values(CAPTION_FONT_FAMILIES).map(fontFamily => ({ fontFamily })),
+      captionsStyleElements: [
+        'captions-font-family',
+        'captions-font-color',
+        'captions-size',
+        'captions-background-color',
+        'captions-background-opacity',
+        'captions-character-edge-style',
+        'captions-font-opacity',
+        'captions-position',
+        'captions-style-reset',
+      ],
     }
 
     const pictureInPictureElement = process.env.IS_ANDROID
