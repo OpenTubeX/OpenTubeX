@@ -1322,6 +1322,7 @@ final class YtDlpDownloads {
         return files;
     }
 
+    /** The files that other apps get, without the chat of a Twitch VOD, which most of them can't open. */
     private Set<String> paths(long id) {
         Set<String> paths = new LinkedHashSet<>();
         synchronized (this) {
@@ -1333,6 +1334,7 @@ final class YtDlpDownloads {
             }
             JSONArray destinations = record.optJSONArray("destinations");
             for (int i = 0; destinations != null && i < destinations.length(); i++) paths.add(destinations.optString(i));
+            paths.remove(record.optString("chatFile"));
         }
         return paths;
     }

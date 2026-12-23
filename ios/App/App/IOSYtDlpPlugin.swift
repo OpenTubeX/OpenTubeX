@@ -1237,10 +1237,16 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
             call.resolve(["ok": false]); return
         }
         guard let opened = reachFiles(record) else { call.resolve(["ok": false]); return }
-        let media = opened.urls.map(\.path)
-        let destinations = record["destinations"] as? [String] ?? [record["destination"] as? String].compactMap { $0 }
+        // Most apps can't open the chat of a Twitch VOD
+        let files = record["files"] as? [[String: Any]] ?? []
+        let chats = files.filter { $0["chat"] as? Bool == true }.compactMap { $0["path"] as? String }
+        let media = zip(files, opened.urls).filter { $0.0["chat"] as? Bool != true }.map { $0.1.path }
+        // An added VOD can have moved, so only what its bookmark finds counts
+        let destinations = record["imported"] as? Bool == true ? []
+            : record["destinations"] as? [String] ?? [record["destination"] as? String].compactMap { $0 }
         var paths: [String] = []
-        for path in media + destinations where !paths.contains(path) && FileManager.default.fileExists(atPath: path) {
+        for path in media + destinations
+        where !paths.contains(path) && !chats.contains(path) && FileManager.default.fileExists(atPath: path) {
             paths.append(path)
         }
         guard !paths.isEmpty else {
