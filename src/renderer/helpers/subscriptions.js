@@ -907,6 +907,7 @@ async function keepUnchangedSubscriptionFeed(feed, channel, backend, t) {
     if (dated.some((video, index) => video !== videos[index])) {
       videos = dated
       await store.dispatch(UPLOAD_CACHE_ACTIONS[feed], { channelId: channel.id, videos, timestamp: unchanged.cacheEntry.timestamp })
+      notifySubscriptionChannelRefreshed(feed)
     }
   }
   await startAutomaticDownloadsForChannel(channel, videos, feed, t, electronRefreshOwnerTabId)

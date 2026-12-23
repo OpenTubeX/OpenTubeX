@@ -73,6 +73,8 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     getLiveCache: {},
     getPostsCache: {},
   }
+  const updatedFeeds = []
+  window.addEventListener('opentubex-subscription-refresh-channel', ({ detail }) => updatedFeeds.push(detail.tab))
   for (const event of ['completed', 'finished']) {
     window.addEventListener(`opentubex-subscription-refresh-${event}`, () => events.push(event))
   }
@@ -238,6 +240,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     copied,
     writes,
     events,
+    updatedFeeds,
     reports,
     getters,
     recovery: sharedRecovery,
@@ -339,6 +342,7 @@ test('with Faster Subscription Refresh, a kept feed gets the exact dates that it
     { channelId: 'UC0', videos: [{ videoId: 'known0', published: exact, isPublishedExact: true }], timestamp: timestamp.toISOString() }
   ])
   assert.equal(app.requests.includes('UC0'), false, 'the Videos tab is not loaded')
+  assert.deepEqual(app.updatedFeeds, ['videos'], 'open lists show the dates')
 
   app.getters.getVideoCache = { UC0: { timestamp, videos: writes[0].value.videos } }
   await app.refresh({ t: key => key })
