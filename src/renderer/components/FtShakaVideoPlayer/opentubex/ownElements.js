@@ -341,7 +341,11 @@ export const OWN_ELEMENTS = [
       events: ctx.events,
       className: 'lights-off-button',
       mappedIcon: 'moon',
-      getLabel: () => t('Settings.Player Settings.Lights Off'),
+      getLabel: () => {
+        const label = t('Settings.Player Settings.Lights Off')
+        const shortcut = KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TOGGLE_LIGHTS_OFF
+        return shortcut ? addKeyboardShortcutToActionTitle(label, shortcut) : label
+      },
     }, rootElement, controls),
   },
   {

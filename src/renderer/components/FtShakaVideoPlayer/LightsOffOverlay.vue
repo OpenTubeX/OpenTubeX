@@ -106,11 +106,30 @@ function updateHole() {
         else right = Math.min(right, bounds.left)
       }
     }
+    // Round the corners like the player's, except where a clipped edge cuts
+    // straight through it. Dragging and resizing the mini player scales the
+    // player and divides that scale out of its radii.
+    const playerStyle = getComputedStyle(player)
+    const scaleX = player.offsetWidth > 0 ? rect.width / player.offsetWidth : 1
+    const scaleY = player.offsetHeight > 0 ? rect.height / player.offsetHeight : 1
+    const getRadius = (corner, clipped) => {
+      if (clipped) return '0px'
+      const [x, y = x] = playerStyle[corner].split(' ').map(Number.parseFloat)
+      return `${x * scaleX}px ${y * scaleY}px`
+    }
+    const clippedLeft = left - rect.left >= 1
+    const clippedTop = top - rect.top >= 1
+    const clippedRight = rect.right - right >= 1
+    const clippedBottom = rect.bottom - bottom >= 1
     const nextStyle = {
       left: `${left}px`,
       top: `${top}px`,
       width: `${Math.max(0, right - left)}px`,
       height: `${Math.max(0, bottom - top)}px`,
+      borderTopLeftRadius: getRadius('borderTopLeftRadius', clippedTop || clippedLeft),
+      borderTopRightRadius: getRadius('borderTopRightRadius', clippedTop || clippedRight),
+      borderBottomRightRadius: getRadius('borderBottomRightRadius', clippedBottom || clippedRight),
+      borderBottomLeftRadius: getRadius('borderBottomLeftRadius', clippedBottom || clippedLeft),
     }
     if (Object.keys(nextStyle).some(key => nextStyle[key] !== holeStyle.value[key])) {
       holeStyle.value = nextStyle

@@ -485,6 +485,7 @@ const DefaultKeyboardShortcuts = {
       TAKE_TIMESTAMP_NOTE: 'n',
       ADD_TIMESTAMP_MARKER: 'shift+m',
       TOGGLE_HIDE_VIDEO: '',
+      TOGGLE_LIGHTS_OFF: '',
     },
     PLAYBACK: {
       PLAY: 'k',

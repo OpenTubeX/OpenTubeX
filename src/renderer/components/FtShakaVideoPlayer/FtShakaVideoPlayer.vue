@@ -12571,16 +12571,31 @@ async function keyboardShortcutHandler(event) {
     }
     case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TOGGLE_HIDE_VIDEO): {
       if (!showHideVideoToggle.value || useVrMode.value) break
+      if (store.getters.isAnyPromptOpen) return
       event.preventDefault()
+      if (event.repeat) break
       const hidden = !hideVideo.value
       updateHideVideo(hidden)
       showValueChange(ui.getControls().getLocalization().resolve(hidden ? 'ON' : 'OFF'), hidden ? 'video-slash' : 'video')
       blurTooltipButtons()
       break
     }
+    case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TOGGLE_LIGHTS_OFF): {
+      if (!showLightsOffToggle.value) break
+      if (store.getters.isAnyPromptOpen) return
+      event.preventDefault()
+      if (event.repeat) break
+      const enabled = !lightsOff.value
+      store.commit('setTabLightsOff', { tabId: mediaTabId, value: enabled })
+      showValueChange(ui.getControls().getLocalization().resolve(enabled ? 'ON' : 'OFF'), 'moon')
+      blurTooltipButtons()
+      break
+    }
     case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.TOGGLE_SKIP_SILENCE): {
       if (process.env.IS_IOS) break
+      if (store.getters.isAnyPromptOpen) return
       event.preventDefault()
+      if (event.repeat) break
       const enabled = !skipSilence.value
       updateSkipSilence(enabled)
 
