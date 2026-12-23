@@ -12570,7 +12570,8 @@ async function keyboardShortcutHandler(event) {
       break
     }
     case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TOGGLE_HIDE_VIDEO): {
-      if (!showHideVideoToggle.value || useVrMode.value || store.getters.isAnyPromptOpen) break
+      if (!showHideVideoToggle.value || useVrMode.value) break
+      if (store.getters.isAnyPromptOpen) return
       event.preventDefault()
       if (event.repeat) break
       const hidden = !hideVideo.value
@@ -12580,7 +12581,8 @@ async function keyboardShortcutHandler(event) {
       break
     }
     case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TOGGLE_LIGHTS_OFF): {
-      if (!showLightsOffToggle.value || store.getters.isAnyPromptOpen) break
+      if (!showLightsOffToggle.value) break
+      if (store.getters.isAnyPromptOpen) return
       event.preventDefault()
       if (event.repeat) break
       const enabled = !lightsOff.value
@@ -12590,7 +12592,8 @@ async function keyboardShortcutHandler(event) {
       break
     }
     case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.TOGGLE_SKIP_SILENCE): {
-      if (process.env.IS_IOS || store.getters.isAnyPromptOpen) break
+      if (process.env.IS_IOS) break
+      if (store.getters.isAnyPromptOpen) return
       event.preventDefault()
       if (event.repeat) break
       const enabled = !skipSilence.value
