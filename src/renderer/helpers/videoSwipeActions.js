@@ -55,7 +55,8 @@ export function findSwipeDownload(downloads, videoId, externalUrl) {
 export function downloadSwipeAction(download, { t, cancel, remove }) {
   if (!download) return null
   const active = UNFINISHED_DOWNLOAD_STATUSES.has(download.status)
-  if (!active && !(download.destination && download.availability !== 'missing')) return null
+  // Files that the app didn't download can't be removed here
+  if (!active && (download.imported === true || !download.destination || download.availability === 'missing')) return null
   return {
     label: active ? t('Downloads.Cancel Download') : t('Downloads.Remove File'),
     icon: ['fas', active ? 'xmark' : 'trash'],

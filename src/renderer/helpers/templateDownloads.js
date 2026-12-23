@@ -60,6 +60,22 @@ export function findActiveDownload(downloads, target) {
   }).at(-1)
 }
 
+/**
+ * Whose emote and badge images the saved chat of a Twitch VOD keeps, for
+ * watching offline: Twitch's, which the download asks anyway, and those of
+ * the services that the chat shows.
+ * @returns {{ chatImages: string[] }}
+ */
+export function getTwitchChatDownloadFields() {
+  const { getters } = store
+  return {
+    chatImages: ['twitch', 'badges',
+      ...(getters.getShowBttvChatEmotes ? ['bttv'] : []),
+      ...(getters.getShowFfzChatEmotes ? ['ffz'] : []),
+      ...(getters.getShow7tvChatEmotes ? ['7tv'] : [])]
+  }
+}
+
 /** @type {Set<string>} keys of the targets whose template downloads are starting */
 const startingTargets = new Set()
 
@@ -174,7 +190,7 @@ export async function downloadWithTemplate(templateValue, target, locale, { reme
     result = await ytDlp.ytDlpDownload({
       ...options,
       videoId: target.videoId ?? '',
-      ...(target.externalUrl ? { externalUrl: target.externalUrl, ...await getRssEpisodeDownloadFields(target.externalUrl) } : {}),
+      ...(target.externalUrl ? { externalUrl: target.externalUrl, ...getTwitchChatDownloadFields(), ...await getRssEpisodeDownloadFields(target.externalUrl) } : {}),
       videoIds: [...(target.videoIds ?? [])],
       playlistId: target.playlistId ?? '',
       playlistKey: target.playlistKey ?? '',

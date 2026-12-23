@@ -3311,6 +3311,16 @@ CommandPalette:
     Active Profile: 現在のプロフィールです
     Video: 先に動画を開いてください
 Downloads:
+  Save Chat Replay: 'Twitch VODのチャットリプレイを保存'
+  Chat Not Saved: 'チャットリプレイは保存されませんでした。'
+  Saved Twitch VOD:
+    Add: '保存済みのTwitch VODを追加'
+    Description: 'このデバイスにあるTwitch VODと、TwitchDownloaderでJSONとして保存したチャットを選択すると、一緒に再生できます。ファイルは元の場所に残ります。'
+    Video File: '動画ファイル'
+    Chat File: 'チャットファイル'
+    Invalid Chat: 'このファイルはTwitch VODのチャットではありません。TwitchDownloaderのJSONチャットファイルを選択してください。'
+    Invalid Video: 'このファイルは再生できません。'
+    Added: '「{title}」をダウンロードに追加しました'
   Unsupported yt-dlp Option: 'この yt-dlp オプションは使用できません: {option}'
   Customize Download: 'カスタマイズ…'
   Download Started: '「{title}」のダウンロードを開始しました'
@@ -3409,6 +3419,7 @@ Downloads:
   System Downloads Folder: システムのダウンロードフォルダー
   Processing: 処理中…
   Activity:
+    Saving Chat: 'チャットリプレイを保存しています…'
     Setting Up Tools: 'yt-dlp と FFmpeg をセットアップしています…'
     Fetching Info: '動画情報を取得しています…'
     Solving Challenge: 'YouTube のチャレンジを解決しています…'

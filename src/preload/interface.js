@@ -834,6 +834,22 @@ export default {
   },
 
   /**
+   * Picks a file of a Twitch VOD that is on the disk already.
+   * @param {'media' | 'chat'} kind
+   */
+  chooseLocalTwitchVodFile: (kind) => {
+    return ipcRenderer.invoke(IpcChannels.CHOOSE_LOCAL_TWITCH_VOD_FILE, kind)
+  },
+
+  /**
+   * Lists the VOD of the picked files as a download.
+   * @param {import('../renderer/helpers/localTwitchVod').LocalTwitchVod} vod
+   */
+  addLocalTwitchVod: (vod) => {
+    return ipcRenderer.invoke(IpcChannels.ADD_LOCAL_TWITCH_VOD, vod)
+  },
+
+  /**
    * @param {number[]} ids
    */
   ytDlpClearDownloads: (ids) => {

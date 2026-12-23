@@ -3352,6 +3352,16 @@ CommandPalette:
     Active Profile: Dyma'r proffil gweithredol
     Video: Agorwch fideo yn gyntaf
 Downloads:
+  Save Chat Replay: 'Cadw ailchwarae sgwrs VODs Twitch'
+  Chat Not Saved: 'Ni chadwyd ailchwarae''r sgwrs.'
+  Saved Twitch VOD:
+    Add: 'Ychwanegu VOD Twitch a gadwyd'
+    Description: 'Dewiswch VOD Twitch ar y ddyfais hon a''i sgwrs, wedi''i chadw fel JSON gyda TwitchDownloader, i''w chwarae gyda''i gilydd. Mae''r ffeiliau''n aros lle maen nhw.'
+    Video File: 'Ffeil fideo'
+    Chat File: 'Ffeil sgwrs'
+    Invalid Chat: 'Nid sgwrs VOD Twitch yw''r ffeil hon. Dewiswch ffeil sgwrs JSON o TwitchDownloader.'
+    Invalid Video: 'Nid oes modd chwarae''r ffeil hon.'
+    Added: 'Ychwanegwyd "{title}" at eich lawrlwythiadau'
   Unsupported yt-dlp Option: 'Nid yw''r opsiwn yt-dlp hwn yn cael ei ganiatáu: {option}'
   Customize Download: 'Addasu…'
   Download Started: 'Wedi dechrau llwytho "{title}" i lawr'
@@ -3450,6 +3460,7 @@ Downloads:
   System Downloads Folder: Ffolder Lawrlwythiadau'r system
   Processing: Wrthi'n prosesu…
   Activity:
+    Saving Chat: 'Wrthi''n cadw ailchwarae''r sgwrs…'
     Setting Up Tools: 'Wrthi''n gosod yt-dlp a FFmpeg…'
     Fetching Info: 'Wrthi''n nôl gwybodaeth y fideo…'
     Solving Challenge: 'Wrthi''n datrys her YouTube…'

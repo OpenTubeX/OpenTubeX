@@ -3419,6 +3419,16 @@ CommandPalette:
     Active Profile: این نمایه فعال است
     Video: ابتدا ویدیویی باز کنید
 Downloads:
+  Save Chat Replay: 'ذخیرهٔ بازپخش گفت‌وگوی VODهای Twitch'
+  Chat Not Saved: 'بازپخش گفت‌وگو ذخیره نشد.'
+  Saved Twitch VOD:
+    Add: 'افزودن Twitch VOD ذخیره‌شده'
+    Description: 'یک Twitch VOD در این دستگاه و گفت‌وگوی آن را که با TwitchDownloader به‌صورت JSON ذخیره شده انتخاب کنید تا با هم پخش شوند. فایل‌ها سر جای خود می‌مانند.'
+    Video File: 'فایل ویدیو'
+    Chat File: 'فایل گفت‌وگو'
+    Invalid Chat: 'این فایل گفت‌وگوی یک Twitch VOD نیست. یک فایل گفت‌وگوی JSON از TwitchDownloader انتخاب کنید.'
+    Invalid Video: 'این فایل قابل پخش نیست.'
+    Added: '«{title}» به بارگیری‌های شما افزوده شد'
   Unsupported yt-dlp Option: 'این گزینه yt-dlp مجاز نیست: {option}'
   Customize Download: 'سفارشی‌سازی…'
   Download Started: 'بارگیری «{title}» آغاز شد'
@@ -3517,6 +3527,7 @@ Downloads:
   System Downloads Folder: پوشه بارگیری‌های سیستم
   Processing: در حال پردازش…
   Activity:
+    Saving Chat: 'در حال ذخیرهٔ بازپخش گفت‌وگو…'
     Setting Up Tools: 'در حال راه‌اندازی yt-dlp و FFmpeg…'
     Fetching Info: 'در حال دریافت اطلاعات ویدیو…'
     Solving Challenge: 'در حال حل چالش YouTube…'

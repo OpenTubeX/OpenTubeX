@@ -61,7 +61,7 @@ const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js
   [sourceUrl('src/main/ipc.js')]: { isTrustedSender: () => true, sendToAppWindows: (...args) => broadcasts.push(args) },
   [sourceUrl('src/main/trashPlatform.js')]: { shouldUseGioTrash: () => false },
   [sourceUrl('src/main/ytDlpBinaries.js')]: {
-    prependCaptionTranslationArguments: async () => {},
+    prependPluginArguments: async () => {},
     prependJsRuntimeArgument: async () => {},
     pushProxyArgument: async () => {},
     resolveExecutable: async (sourceKey) => {

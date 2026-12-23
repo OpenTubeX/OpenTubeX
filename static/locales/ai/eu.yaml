@@ -3322,6 +3322,16 @@ CommandPalette:
     Active Profile: Hau da profil aktiboa
     Video: Ireki bideo bat lehenik
 Downloads:
+  Save Chat Replay: 'Gorde Twitch VODen txataren errepikapena'
+  Chat Not Saved: 'Txataren errepikapena ez da gorde.'
+  Saved Twitch VOD:
+    Add: 'Gehitu gordetako Twitch VOD bat'
+    Description: 'Aukeratu gailu honetako Twitch VOD bat eta haren txata, TwitchDownloader-ekin JSON gisa gordea, elkarrekin erreproduzitzeko. Fitxategiak dauden lekuan geratzen dira.'
+    Video File: 'Bideo-fitxategia'
+    Chat File: 'Txat-fitxategia'
+    Invalid Chat: 'Fitxategi hau ez da Twitch VOD baten txata. Aukeratu TwitchDownloader-en JSON txat-fitxategi bat.'
+    Invalid Video: 'Ezin da fitxategi hau erreproduzitu.'
+    Added: '"{title}" zure deskargetara gehitu da'
   Unsupported yt-dlp Option: 'yt-dlp aukera hau ez dago baimenduta: {option}'
   Customize Download: 'Pertsonalizatu…'
   Download Started: '"{title}" deskargatzen hasi da'
@@ -3420,6 +3430,7 @@ Downloads:
   System Downloads Folder: Sistemako Deskargak karpeta
   Processing: Prozesatzen…
   Activity:
+    Saving Chat: 'Txataren errepikapena gordetzen…'
     Setting Up Tools: 'yt-dlp eta FFmpeg konfiguratzen…'
     Fetching Info: 'Bideoaren informazioa eskuratzen…'
     Solving Challenge: 'YouTuberen erronka ebazten…'

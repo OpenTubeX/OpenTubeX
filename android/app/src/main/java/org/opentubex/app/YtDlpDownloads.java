@@ -3,6 +3,7 @@ package org.opentubex.app;
 import static java.util.Arrays.asList;
 
 import android.content.Context;
+import android.content.Intent;
 import android.net.Uri;
 import android.util.AtomicFile;
 import android.util.Log;
@@ -46,6 +47,8 @@ final class YtDlpDownloads {
     private static final Pattern POSTPROCESSOR_NAME = Pattern.compile("^[A-Za-z0-9]{1,40}$");
     private static final Pattern CONTROL_SEQUENCES = Pattern.compile("\u001b\\[[0-9;?]*[A-Za-z]|[\u0000-\u0008\u000b-\u001f\u007f]");
     private static final String PROCESSING_PREFIX = "__OPENTUBEX_PROCESSING__:";
+    /** The name src/ytDlpPlugins/opentubex_twitch_chat.py saves the chat of a Twitch VOD under, instead of the media file's extension */
+    private static final String CHAT_FILE_SUFFIX = ".chat.json";
     static final int MAX_OUTPUT_LINE_LENGTH = 300;
     static final int MAX_LOG_LINE_LENGTH = 2000;
     static final int MAX_LOG_LINES = 1000;
@@ -461,8 +464,13 @@ final class YtDlpDownloads {
                 JSONObject item = parseCompletedFile(line, fileLine);
                 if (item != null) metadata.put(item.getString("path"), item);
             }
-            for (File completed : YtDlpFiles.completedFiles(root)) {
+            List<File> completedFiles = YtDlpFiles.completedFiles(root);
+            // The chat of a Twitch VOD last, so that it can't take the space the video needs
+            boolean savesChat = savesTwitchChat(record.getJSONArray("args"));
+            completedFiles.sort(Comparator.comparing(file -> file.getName().endsWith(CHAT_FILE_SUFFIX)));
+            for (File completed : completedFiles) {
                 if (!isExecuting(id)) return;
+                boolean isChat = savesChat && completed.getName().endsWith(CHAT_FILE_SUFFIX);
                 String source = completed.getAbsolutePath();
                 // A playlist can fail after other entries finish. Export those entries,
                 // but leave unfinished format fragments and sidecars for the retry.
@@ -488,28 +496,42 @@ final class YtDlpDownloads {
                             if (missing.equals(files.getJSONObject(i).optString("path"))) files.remove(i);
                         }
                         record.put("sizeBytes", record.optLong("sizeBytes") - exported.getLong("sizeBytes"));
+                        if (missing.equals(record.optString("chatFile"))) record.remove("chatFile");
                         if (missing.equals(record.optString("destination"))) {
                             record.put("destination", destinations.length() == 0 ? JSONObject.NULL : destinations.getString(destinations.length() - 1));
                         }
                         exported.put("completed", false);
-                        save();
+                        saveExport(isChat);
                     }
                 }
                 JSONObject destinationRecord = exported;
-                Uri destination = YtDlpFiles.export(context, root, completed, record.getString("folder"), exported.optString("uri"), uri -> {
-                    synchronized (this) {
-                        try { destinationRecord.put("uri", uri.toString()); save(); }
-                        catch (Exception error) { throw new IllegalStateException(error); }
-                    }
-                });
+                Uri destination;
+                try {
+                    destination = YtDlpFiles.export(context, root, completed, record.getString("folder"), exported.optString("uri"), uri -> {
+                        synchronized (this) {
+                            try { destinationRecord.put("uri", uri.toString()); saveExport(isChat); }
+                            catch (Exception error) { throw new IllegalStateException(error); }
+                        }
+                    });
+                } catch (IOException error) {
+                    // The video downloads also without its chat
+                    if (!isChat || error instanceof InterruptedIOException) throw error;
+                    appendLog(id, "", "WARNING: The chat replay could not be saved to the download folder: " + error.getCause());
+                    continue;
+                }
                 synchronized (this) {
                     exported.put("completed", true).put("sizeBytes", completed.length());
                     record.getJSONArray("destinations").put(destination.toString());
-                    record.put("destination", destination.toString());
+                    if (isChat) {
+                        // Removing the download also deletes it, like its other files
+                        record.put("chatFile", destination.toString());
+                    } else {
+                        record.put("destination", destination.toString());
+                    }
                     record.put("sizeBytes", record.optLong("sizeBytes") + completed.length());
                     JSONObject item = metadata.get(completed.getAbsolutePath());
                     if (item != null) record.getJSONArray("files").put(item.put("path", destination.toString()).put("extension", completed.getName().substring(completed.getName().lastIndexOf('.') + 1)).put("available", true));
-                    save();
+                    saveExport(isChat);
                 }
             }
             boolean finished;
@@ -551,6 +573,86 @@ final class YtDlpDownloads {
                 notifyAll();
             }
             if (discarded != null) YtDlpFiles.deleteTree(discarded);
+        }
+    }
+
+    /** Saves how far an export is. A chat comes last, and the download is saved again when it completes. */
+    private void saveExport(boolean isChat) {
+        try { save(); }
+        catch (IllegalStateException error) {
+            if (!isChat) throw error;
+            Log.w("YtDlpDownloads", "Unable to save the export of a chat", error);
+        }
+    }
+
+    /** Whether src/ytDlpArguments.js asked for the chat of a Twitch VOD */
+    private static boolean savesTwitchChat(JSONArray args) {
+        for (int i = 0; i < args.length(); i++) if (args.optString(i).startsWith("opentubextwitchchat:")) return true;
+        return false;
+    }
+
+    /**
+     * Lists a Twitch VOD that the user has on the device already, with its chat, as a
+     * completed download, like addLocalTwitchVod in src/main/ytDlpDownloads.js. Its files stay
+     * where they are, and the app keeps the permissions to read them as long as the entry.
+     */
+    synchronized long addLocalTwitchVod(Uri media, String extension, long sizeBytes, Uri chat, JSONObject vod) throws Exception {
+        String videoId = vod.optString("videoId");
+        if (!videoId.matches("\\d{1,20}")) throw new IllegalArgumentException("invalid-media-url");
+        // Adding the same file again updates it, such as with another chat
+        JSONObject previous = null;
+        for (JSONObject record : records.values()) {
+            if (record.optBoolean("imported") && record.optString("destination").equals(media.toString())) previous = record;
+        }
+        long id = previous == null ? ++counter : previous.getLong("id");
+        String title = vod.optString("title");
+        String mode = vod.optBoolean("audioOnly") ? "audio" : "video";
+        JSONObject payload = new JSONObject().put("videoId", "").put("externalUrl", "https://www.twitch.tv/videos/" + videoId)
+            .put("title", title).put("mode", mode);
+        // A part of the video, such as a clip, whose chat starts later
+        for (String key : asList("startTime", "endTime")) {
+            payload.put(key, parseDownloadTimestamp(vod.optString(key)) == null ? "" : vod.optString(key));
+        }
+        JSONObject file = new JSONObject().put("videoId", videoId).put("path", media.toString()).put("title", title)
+            .put("author", vod.optString("author")).put("extension", extension).put("available", true);
+        for (String key : asList("duration", "width", "height")) {
+            if (vod.optDouble(key) > 0) file.put(key, vod.get(key));
+        }
+        JSONObject record = new JSONObject().put("id", id).put("imported", true).put("retryPayload", payload)
+            .put("title", title).put("mode", mode).put("status", "completed").put("started", true).put("percent", 100)
+            .put("queuePosition", id).put("completedAt", System.currentTimeMillis()).put("sizeBytes", sizeBytes)
+            .put("destination", media.toString()).put("destinations", new JSONArray().put(media.toString()))
+            .put("files", new JSONArray().put(file)).put("chatFile", chat.toString()).put("errorMessage", JSONObject.NULL);
+        for (String key : asList("videoId", "playlistId", "playlistKey", "thumbnail", "template")) record.put(key, "");
+        try {
+            for (String path : importedFiles(record)) {
+                context.getContentResolver().takePersistableUriPermission(Uri.parse(path), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            }
+            records.put(id, record);
+            save();
+        } catch (Exception error) {
+            if (previous == null) records.remove(id);
+            else records.put(id, previous);
+            releaseImportedFiles(importedFiles(record));
+            throw error;
+        }
+        if (previous != null) releaseImportedFiles(importedFiles(previous));
+        publish(record);
+        return id;
+    }
+
+    /** The files of a record that the user added, which the app keeps a permission for. */
+    private static List<String> importedFiles(JSONObject record) {
+        return record.optBoolean("imported") ? asList(record.optString("destination"), record.optString("chatFile")) : List.of();
+    }
+
+    /** Gives up the permissions for the added files that no record uses, once the saved list doesn't either. */
+    private void releaseImportedFiles(List<String> files) {
+        Set<String> paths = new HashSet<>(files);
+        for (JSONObject record : records.values()) importedFiles(record).forEach(paths::remove);
+        for (String path : paths) {
+            try { context.getContentResolver().releasePersistableUriPermission(Uri.parse(path), Intent.FLAG_GRANT_READ_URI_PERMISSION); }
+            catch (SecurityException ignored) { /* It was revoked already. */ }
         }
     }
 
@@ -951,9 +1053,14 @@ final class YtDlpDownloads {
         // Downloads queued before an update keep the arguments without the post-processor's name
         boolean processing = line.startsWith(PROCESSING_PREFIX) || line.equals("__OPENTUBEX_PROCESSING__");
         if (line.startsWith("__OPENTUBEX_PREPARING__:") || processing || line.startsWith("__OPENTUBEX_DOWNLOAD__:finished")) {
+            String[] fields = line.startsWith(PROCESSING_PREFIX) ? line.substring(PROCESSING_PREFIX.length()).split("\t") : new String[] {""};
+            String postprocessor = fields[0];
+            // Only saving the chat of a Twitch VOD says how far it is
+            double percent = 0;
+            try { if (fields.length > 2) percent = Math.min(100, Math.max(0, Double.parseDouble(fields[2]))); }
+            catch (NumberFormatException ignored) { }
             record.put("status", line.startsWith("__OPENTUBEX_PREPARING__:") ? "preparing" : "processing")
-                .put("percent", 0).put("speed", JSONObject.NULL).put("eta", JSONObject.NULL);
-            String postprocessor = line.startsWith(PROCESSING_PREFIX) ? line.substring(PROCESSING_PREFIX.length()).split("\t", 2)[0] : "";
+                .put("percent", percent).put("speed", JSONObject.NULL).put("eta", JSONObject.NULL);
             if (POSTPROCESSOR_NAME.matcher(postprocessor).matches()) record.put("step", postprocessor);
             else record.remove("step");
             record.remove("output");
@@ -1178,18 +1285,29 @@ final class YtDlpDownloads {
     }
 
     synchronized JSONArray clear(JSONArray ids) throws Exception {
-        JSONArray removed = new JSONArray();
+        Map<Long, JSONObject> previous = new LinkedHashMap<>(records);
         for (int i = 0; i < ids.length(); i++) {
             long id = ids.getLong(i);
             JSONObject record = records.get(id);
-            if (record == null || ACTIVE.contains(record.optString("status")) || running.contains(id)) continue;
-            records.remove(id);
+            if (record != null && !ACTIVE.contains(record.optString("status")) && !running.contains(id)) records.remove(id);
+        }
+        try { save(); }
+        catch (IllegalStateException error) {
+            records.putAll(previous);
+            throw error;
+        }
+        previous.keySet().removeAll(records.keySet());
+        JSONArray removed = new JSONArray();
+        List<String> releasedFiles = new ArrayList<>();
+        for (Map.Entry<Long, JSONObject> entry : previous.entrySet()) {
+            long id = entry.getKey();
+            releasedFiles.addAll(importedFiles(entry.getValue()));
             synchronized (logs) { logs.remove(id); }
             File discarded = moveStagingAside(id);
             if (discarded != null) STAGING_CLEANUP.execute(() -> YtDlpFiles.deleteTree(discarded));
             removed.put(id);
         }
-        save();
+        releaseImportedFiles(releasedFiles);
         return removed;
     }
 
@@ -1204,6 +1322,7 @@ final class YtDlpDownloads {
         return files;
     }
 
+    /** The files that other apps get, without the chat of a Twitch VOD, which most of them can't open. */
     private Set<String> paths(long id) {
         Set<String> paths = new LinkedHashSet<>();
         synchronized (this) {
@@ -1215,13 +1334,15 @@ final class YtDlpDownloads {
             }
             JSONArray destinations = record.optJSONArray("destinations");
             for (int i = 0; destinations != null && i < destinations.length(); i++) paths.add(destinations.optString(i));
+            paths.remove(record.optString("chatFile"));
         }
         return paths;
     }
 
     synchronized boolean remove(long id) throws Exception {
         JSONObject record = records.get(id);
-        if (record == null || ACTIVE.contains(record.optString("status")) || running.contains(id)) return false;
+        // The files the user added are theirs, so the list only forgets them
+        if (record == null || record.optBoolean("imported") || ACTIVE.contains(record.optString("status")) || running.contains(id)) return false;
         JSONArray paths = record.getJSONArray("destinations");
         for (int i = 0; i < paths.length(); i++) {
             DocumentFile document = DocumentFile.fromSingleUri(context, Uri.parse(paths.getString(i)));

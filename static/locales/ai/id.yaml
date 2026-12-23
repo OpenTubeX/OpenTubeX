@@ -3328,6 +3328,16 @@ CommandPalette:
     Active Profile: Ini profil aktif
     Video: Buka video terlebih dahulu
 Downloads:
+  Save Chat Replay: 'Simpan pemutaran ulang chat VOD Twitch'
+  Chat Not Saved: 'Pemutaran ulang chat tidak disimpan.'
+  Saved Twitch VOD:
+    Add: 'Tambah VOD Twitch tersimpan'
+    Description: 'Pilih VOD Twitch di perangkat ini dan chatnya, yang disimpan sebagai JSON dengan TwitchDownloader, untuk memutarnya bersama. Berkas tetap di tempatnya.'
+    Video File: 'Berkas video'
+    Chat File: 'Berkas chat'
+    Invalid Chat: 'Berkas ini bukan chat dari VOD Twitch. Pilih berkas chat JSON dari TwitchDownloader.'
+    Invalid Video: 'Berkas ini tidak dapat diputar.'
+    Added: '"{title}" ditambahkan ke unduhan Anda'
   Unsupported yt-dlp Option: 'Opsi yt-dlp ini tidak diizinkan: {option}'
   Customize Download: 'Sesuaikan…'
   Download Started: 'Mulai mengunduh "{title}"'
@@ -3426,6 +3436,7 @@ Downloads:
   System Downloads Folder: Folder Unduhan Sistem
   Processing: Memproses…
   Activity:
+    Saving Chat: 'Menyimpan pemutaran ulang chat…'
     Setting Up Tools: 'Menyiapkan yt-dlp dan FFmpeg…'
     Fetching Info: 'Mengambil info video…'
     Solving Challenge: 'Menyelesaikan tantangan YouTube…'

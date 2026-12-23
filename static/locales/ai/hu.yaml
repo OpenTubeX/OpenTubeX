@@ -3312,6 +3312,16 @@ CommandPalette:
     Active Profile: Ez az aktív profil
     Video: Előbb nyisson meg egy videót
 Downloads:
+  Save Chat Replay: 'A Twitch VOD-ok csevegés-visszajátszásának mentése'
+  Chat Not Saved: 'A csevegés visszajátszása nem lett elmentve.'
+  Saved Twitch VOD:
+    Add: 'Mentett Twitch VOD hozzáadása'
+    Description: 'Válasszon egy Twitch VOD-ot ezen az eszközön és a TwitchDownloaderrel JSON-ként mentett csevegését, hogy együtt játssza le őket. A fájlok a helyükön maradnak.'
+    Video File: 'Videófájl'
+    Chat File: 'Csevegésfájl'
+    Invalid Chat: 'Ez a fájl nem egy Twitch VOD csevegése. Válasszon egy JSON csevegésfájlt a TwitchDownloaderből.'
+    Invalid Video: 'Ez a fájl nem játszható le.'
+    Added: '„{title}” hozzáadva a letöltésekhez'
   Unsupported yt-dlp Option: 'Ez a yt-dlp-beállítás nem engedélyezett: {option}'
   Customize Download: 'Testreszabás…'
   Download Started: 'A(z) „{title}” letöltése elkezdődött'
@@ -3410,6 +3420,7 @@ Downloads:
   System Downloads Folder: A rendszer Letöltések mappája
   Processing: Feldolgozás…
   Activity:
+    Saving Chat: 'A csevegés visszajátszásának mentése…'
     Setting Up Tools: 'A yt-dlp és az FFmpeg beállítása…'
     Fetching Info: 'Videóadatok lekérése…'
     Solving Challenge: 'A YouTube kihívásának megoldása…'

@@ -37,6 +37,16 @@ public class YtDlpDownloadProgressTest {
         assertTrue(record.isNull("eta"));
     }
 
+    @Test public void savingAChatShowsHowFarItIs() throws Exception {
+        JSONObject record = new JSONObject().put("status", "preparing");
+        YtDlpDownloads.updateProgress(record, "__OPENTUBEX_PROCESSING__:OpenTubeXTwitchChat\tprocessing\t42.5");
+        assertEquals("processing", record.getString("status"));
+        assertEquals("OpenTubeXTwitchChat", record.getString("step"));
+        assertEquals(42.5, record.getDouble("percent"), 0);
+        YtDlpDownloads.updateProgress(record, "__OPENTUBEX_PROCESSING__:Merger\tstarted\t");
+        assertEquals(0, record.getDouble("percent"), 0);
+    }
+
     @Test public void liveRecordingsShowTheLengthAndSizeThatFfmpegReports() throws Exception {
         JSONObject part = new JSONObject().put("status", "preparing").put("percent", 0);
         // A media address can print a live line, but not one with the download's token

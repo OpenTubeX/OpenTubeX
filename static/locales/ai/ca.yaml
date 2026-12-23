@@ -4004,6 +4004,16 @@ CommandPalette:
     Active Profile: Aquest és el perfil actiu
     Video: Obriu primer un vídeo
 Downloads:
+  Save Chat Replay: 'Desa la repetició del xat dels VOD de Twitch'
+  Chat Not Saved: 'La repetició del xat no s''ha desat.'
+  Saved Twitch VOD:
+    Add: 'Afegeix un VOD de Twitch desat'
+    Description: 'Trieu un VOD de Twitch d''aquest dispositiu i el seu xat, desat com a JSON amb TwitchDownloader, per reproduir-los junts. Els fitxers es queden on són.'
+    Video File: 'Fitxer de vídeo'
+    Chat File: 'Fitxer de xat'
+    Invalid Chat: 'Aquest fitxer no és el xat d''un VOD de Twitch. Trieu un fitxer de xat JSON de TwitchDownloader.'
+    Invalid Video: 'Aquest fitxer no es pot reproduir.'
+    Added: 'S''ha afegit «{title}» a les vostres baixades'
   Unsupported yt-dlp Option: 'Aquesta opció de yt-dlp no està permesa: {option}'
   Customize Download: 'Personalitza…'
   Download Started: 'S’ha començat a baixar «{title}»'
@@ -4102,6 +4112,7 @@ Downloads:
   System Downloads Folder: Carpeta Baixades del sistema
   Processing: S'està processant…
   Activity:
+    Saving Chat: 'S''està desant la repetició del xat…'
     Setting Up Tools: 'S''estan configurant yt-dlp i FFmpeg…'
     Fetching Info: 'S''està obtenint la informació del vídeo…'
     Solving Challenge: 'S''està resolent el repte de YouTube…'

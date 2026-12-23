@@ -105,7 +105,7 @@
             v-if="showsProgress"
             class="downloadRowProgress"
             :value="progressPercentage"
-            :indeterminate="download.status !== 'downloading' || download.live"
+            :indeterminate="!hasDownloadPercent(download)"
             :aria-label="download.title || t('Downloads.Downloading')"
             :aria-valuetext="progressText"
           />
@@ -132,6 +132,16 @@
                 aria-hidden="true"
               />
               {{ t('Downloads.Some Videos Not Downloaded') }}
+            </p>
+            <p
+              v-if="chatMissing"
+              class="downloadWarning"
+            >
+              <FtIcon
+                :icon="['fas', 'triangle-exclamation']"
+                aria-hidden="true"
+              />
+              {{ t('Downloads.Chat Not Saved') }}
             </p>
             <p
               v-if="errorText"
@@ -305,7 +315,7 @@
             @click="emit('open')"
           />
           <FtIconButton
-            v-if="canAccessFiles"
+            v-if="canRemoveFiles"
             :title="t('Downloads.Remove File')"
             :icon="['fas', 'trash']"
             theme="destructive"
@@ -446,8 +456,9 @@ import { formatBytes } from '../../helpers/fileSize'
 import { downloadErrorMessage, suggestsYtDlpUpdate } from '../../helpers/downloadErrors'
 import { isDownloadPlaybackSupported, downloadQueueVideos, playsDownloadFile } from '../../helpers/downloadPlayback'
 import { openButtonMenu } from '../../helpers/buttonMenu'
+import { savesTwitchChat } from '../../../ytDlpArguments'
 import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
-import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine, hasDownloadLog } from '../../helpers/downloadActivity'
+import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine, hasDownloadLog, hasDownloadPercent } from '../../helpers/downloadActivity'
 
 // keeps a playlist download from filling the page with one line per video
 const MAX_VISIBLE_DESTINATIONS = 3
@@ -491,7 +502,7 @@ const menuItems = computed(() => {
       // Android hands the file to another app instead of revealing its folder;
       // iOS can only share files with other apps
       if (!IS_IOS) items.push({ label: t('Downloads.Open With'), icon: ['fas', 'arrow-up-right-from-square'], run: () => emit('open') })
-      items.push({ label: t('Downloads.Remove File'), icon: ['fas', 'trash'], run: () => emit('remove') })
+      if (canRemoveFiles.value) items.push({ label: t('Downloads.Remove File'), icon: ['fas', 'trash'], run: () => emit('remove') })
     }
     if (hasLog.value) items.push({ label: t('Downloads.Log.Show'), icon: ['fas', 'terminal'], run: () => { showLog.value = true } })
     items.push({ label: t('Downloads.Clear From List'), icon: ['fas', 'xmark'], run: () => emit('clear') })
@@ -674,6 +685,10 @@ const canAccessFiles = computed(() => (
   props.download.destination &&
   props.download.availability !== 'missing'
 ))
+// Files that the app didn't download are the user's own, so the list only forgets them
+const canRemoveFiles = computed(() => canAccessFiles.value && props.download.imported !== true)
+const chatMissing = computed(() => props.download.status === 'completed' && props.download.availability !== 'missing' &&
+  !props.download.chatFile && savesTwitchChat(props.download.retryPayload))
 const canPlay = computed(() => (
   isDownloadPlaybackSupported(props.download) &&
   Array.isArray(props.download.files) &&

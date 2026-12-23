@@ -1,3 +1,5 @@
+import { TWITCH_CHAT_POSTPROCESSOR } from '../../ytDlpArguments.js'
+
 /**
  * Whether the app still has yt-dlp's log of a download. The apps keep logs in memory, so
  * downloads from before they started have none.
@@ -35,6 +37,7 @@ const POSTPROCESSOR_TEXT = {
   ThumbnailsConvertor: t => t('Downloads.Activity.Converting Cover Art'),
   Concat: t => t('Downloads.Activity.Joining Files'),
   MoveFiles: t => t('Downloads.Activity.Moving Files'),
+  [TWITCH_CHAT_POSTPROCESSOR]: t => t('Downloads.Activity.Saving Chat'),
   // Android and iOS copy the finished files into the chosen folder
   Save: t => t('Downloads.Activity.Saving'),
 }
@@ -92,6 +95,17 @@ export function hasDownloadDetailLine(download) {
   return ['preparing', 'downloading', 'processing'].includes(download.status) && !isRecording(download)
 }
 
+/**
+ * Whether a running download reports how far it is, which besides its
+ * transfers only saving the chat of a Twitch VOD does.
+ * @param {{ status: string, step?: string, percent?: number, live?: boolean }} download
+ */
+export function hasDownloadPercent(download) {
+  if (download.live) return false
+  return download.status === 'downloading' ||
+    (download.status === 'processing' && download.step === TWITCH_CHAT_POSTPROCESSOR && download.percent > 0)
+}
+
 /** @type {Map<string, Intl.NumberFormat>} */
 const percentFormats = new Map()
 
@@ -113,13 +127,13 @@ export function formatDownloadPercent(percent, locale) {
  * A transfer's progress, speed, and remaining time. They take the line of yt-dlp's output,
  * which shows nothing while yt-dlp reports progress, so that a download keeps its layout through
  * all phases and the changing numbers cannot rewrap its status.
- * @param {{ status: string, percent?: number, speed?: string | null, eta?: string | null, live?: boolean }} download
+ * @param {{ status: string, step?: string, percent?: number, speed?: string | null, eta?: string | null, live?: boolean }} download
  * @param {(key: string, values?: Record<string, unknown>) => string} t
  * @param {string} locale the app's locale, for the percentage
  * @returns {string}
  */
 export function downloadTransferText(download, t, locale) {
-  if (download.status !== 'downloading' || download.live) return ''
+  if (!hasDownloadPercent(download)) return ''
   const percent = Number.isFinite(download.percent) ? Math.min(100, Math.max(0, download.percent)) : 0
   return [formatDownloadPercent(percent, locale), download.speed, download.eta ? t('Downloads.Activity.Time Left', { time: download.eta }) : null]
     .filter(Boolean).join(' • ')

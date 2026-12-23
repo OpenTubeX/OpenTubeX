@@ -3331,6 +3331,16 @@ CommandPalette:
     Active Profile: Đây là hồ sơ đang hoạt động
     Video: Hãy mở một video trước
 Downloads:
+  Save Chat Replay: 'Lưu bản phát lại trò chuyện của VOD Twitch'
+  Chat Not Saved: 'Bản phát lại trò chuyện chưa được lưu.'
+  Saved Twitch VOD:
+    Add: 'Thêm VOD Twitch đã lưu'
+    Description: 'Chọn một VOD Twitch trên thiết bị này và cuộc trò chuyện của nó, được lưu dưới dạng JSON bằng TwitchDownloader, để phát cùng nhau. Các tệp vẫn ở nguyên vị trí.'
+    Video File: 'Tệp video'
+    Chat File: 'Tệp trò chuyện'
+    Invalid Chat: 'Tệp này không phải là cuộc trò chuyện của VOD Twitch. Hãy chọn tệp trò chuyện JSON từ TwitchDownloader.'
+    Invalid Video: 'Không thể phát tệp này.'
+    Added: 'Đã thêm "{title}" vào mục tải xuống của bạn'
   Unsupported yt-dlp Option: 'Tùy chọn yt-dlp này không được phép: {option}'
   Customize Download: 'Tùy chỉnh…'
   Download Started: 'Đã bắt đầu tải xuống "{title}"'
@@ -3429,6 +3439,7 @@ Downloads:
   System Downloads Folder: Thư mục Tải xuống của hệ thống
   Processing: Đang xử lý…
   Activity:
+    Saving Chat: 'Đang lưu bản phát lại trò chuyện…'
     Setting Up Tools: 'Đang thiết lập yt-dlp và FFmpeg…'
     Fetching Info: 'Đang lấy thông tin video…'
     Solving Challenge: 'Đang giải thử thách của YouTube…'

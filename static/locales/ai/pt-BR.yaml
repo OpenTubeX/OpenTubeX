@@ -3265,6 +3265,16 @@ CommandPalette:
     Active Profile: Este é o perfil ativo
     Video: Abra primeiro um vídeo
 Downloads:
+  Save Chat Replay: 'Salvar a repetição do chat dos VODs da Twitch'
+  Chat Not Saved: 'A repetição do chat não foi salva.'
+  Saved Twitch VOD:
+    Add: 'Adicionar um VOD da Twitch salvo'
+    Description: 'Escolha um VOD da Twitch neste dispositivo e o chat dele, salvo como JSON com o TwitchDownloader, para reproduzi-los juntos. Os arquivos ficam onde estão.'
+    Video File: 'Arquivo de vídeo'
+    Chat File: 'Arquivo do chat'
+    Invalid Chat: 'Este arquivo não é o chat de um VOD da Twitch. Escolha um arquivo de chat JSON do TwitchDownloader.'
+    Invalid Video: 'Não é possível reproduzir este arquivo.'
+    Added: '"{title}" foi adicionado aos seus downloads'
   Unsupported yt-dlp Option: 'Esta opção do yt-dlp não é permitida: {option}'
   Customize Download: 'Personalizar…'
   Download Started: 'Download de "{title}" iniciado'
@@ -3363,6 +3373,7 @@ Downloads:
   System Downloads Folder: Pasta Downloads do sistema
   Processing: Processando…
   Activity:
+    Saving Chat: 'Salvando a repetição do chat…'
     Setting Up Tools: 'Configurando yt-dlp e FFmpeg…'
     Fetching Info: 'Obtendo informações do vídeo…'
     Solving Challenge: 'Resolvendo o desafio do YouTube…'

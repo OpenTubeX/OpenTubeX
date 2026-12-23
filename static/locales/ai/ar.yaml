@@ -3321,6 +3321,16 @@ CommandPalette:
     Active Profile: هذا هو الملف الشخصي النشط
     Video: افتح الفيديو أولاً
 Downloads:
+  Save Chat Replay: 'حفظ إعادة الدردشة لمقاطع Twitch VOD'
+  Chat Not Saved: 'لم تُحفظ إعادة الدردشة.'
+  Saved Twitch VOD:
+    Add: 'إضافة Twitch VOD محفوظ'
+    Description: 'اختر Twitch VOD على هذا الجهاز ودردشته المحفوظة بتنسيق JSON باستخدام TwitchDownloader لتشغيلهما معًا. تبقى الملفات في مكانها.'
+    Video File: 'ملف الفيديو'
+    Chat File: 'ملف الدردشة'
+    Invalid Chat: 'هذا الملف ليس دردشة Twitch VOD. اختر ملف دردشة JSON من TwitchDownloader.'
+    Invalid Video: 'لا يمكن تشغيل هذا الملف.'
+    Added: 'تمت إضافة "{title}" إلى تنزيلاتك'
   Unsupported yt-dlp Option: 'خيار yt-dlp هذا غير مسموح به: {option}'
   Customize Download: 'تخصيص…'
   Download Started: 'بدأ تنزيل "{title}"'
@@ -3419,6 +3429,7 @@ Downloads:
   System Downloads Folder: مجلد تنزيلات النظام
   Processing: يعالج…
   Activity:
+    Saving Chat: 'جارٍ حفظ إعادة الدردشة…'
     Setting Up Tools: 'جارٍ إعداد yt-dlp وFFmpeg…'
     Fetching Info: 'جارٍ جلب معلومات الفيديو…'
     Solving Challenge: 'جارٍ حل تحدي YouTube…'

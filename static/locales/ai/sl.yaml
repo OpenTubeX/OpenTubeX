@@ -3917,6 +3917,16 @@ CommandPalette:
     Active Profile: To je dejavni profil
     Video: Najprej odprite videoposnetek
 Downloads:
+  Save Chat Replay: 'Shrani ponovitev klepeta Twitchevih VOD-ov'
+  Chat Not Saved: 'Ponovitev klepeta ni bila shranjena.'
+  Saved Twitch VOD:
+    Add: 'Dodaj shranjen Twitchev VOD'
+    Description: 'Izberite Twitchev VOD v tej napravi in njegov klepet, shranjen kot JSON s programom TwitchDownloader, da ju predvajate skupaj. Datoteke ostanejo na svojem mestu.'
+    Video File: 'Videodatoteka'
+    Chat File: 'Datoteka klepeta'
+    Invalid Chat: 'Ta datoteka ni klepet Twitchevega VOD-a. Izberite datoteko klepeta JSON iz programa TwitchDownloader.'
+    Invalid Video: 'Te datoteke ni mogoče predvajati.'
+    Added: '»{title}« je dodano med vaše prenose'
   Unsupported yt-dlp Option: 'Ta možnost yt-dlp ni dovoljena: {option}'
   Customize Download: 'Prilagodi…'
   Download Started: 'Začel se je prenos »{title}«'
@@ -4015,6 +4025,7 @@ Downloads:
   System Downloads Folder: Sistemska mapa za prenose
   Processing: Obdelava …
   Activity:
+    Saving Chat: 'Shranjevanje ponovitve klepeta…'
     Setting Up Tools: 'Nastavljanje yt-dlp in FFmpeg…'
     Fetching Info: 'Pridobivanje podatkov o videu…'
     Solving Challenge: 'Reševanje izziva YouTube…'

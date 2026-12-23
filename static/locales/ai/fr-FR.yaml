@@ -3281,6 +3281,16 @@ CommandPalette:
     Active Profile: Ce profil est actif
     Video: Ouvrez d’abord une vidéo
 Downloads:
+  Save Chat Replay: 'Enregistrer la rediffusion du chat des VOD Twitch'
+  Chat Not Saved: 'La rediffusion du chat n’a pas été enregistrée.'
+  Saved Twitch VOD:
+    Add: 'Ajouter une VOD Twitch enregistrée'
+    Description: 'Choisissez une VOD Twitch sur cet appareil et son chat, enregistré en JSON avec TwitchDownloader, pour les lire ensemble. Les fichiers restent où ils sont.'
+    Video File: 'Fichier vidéo'
+    Chat File: 'Fichier de chat'
+    Invalid Chat: 'Ce fichier n’est pas le chat d’une VOD Twitch. Choisissez un fichier de chat JSON de TwitchDownloader.'
+    Invalid Video: 'Ce fichier ne peut pas être lu.'
+    Added: '« {title} » a été ajouté à vos téléchargements'
   Unsupported yt-dlp Option: 'Cette option de yt-dlp n''est pas autorisée : {option}'
   Customize Download: 'Personnaliser…'
   Download Started: 'Téléchargement de « {title} » lancé'
@@ -3379,6 +3389,7 @@ Downloads:
   System Downloads Folder: Dossier Téléchargements du système
   Processing: Traitement en cours…
   Activity:
+    Saving Chat: 'Enregistrement de la rediffusion du chat…'
     Setting Up Tools: 'Configuration de yt-dlp et FFmpeg…'
     Fetching Info: 'Récupération des informations de la vidéo…'
     Solving Challenge: 'Résolution du défi de YouTube…'

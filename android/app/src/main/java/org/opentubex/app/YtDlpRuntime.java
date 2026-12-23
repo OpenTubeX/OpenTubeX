@@ -31,6 +31,7 @@ final class YtDlpRuntime {
     private static String rumbleHttpBootstrap;
     private static String outputPathsBootstrap;
     private static String captionTranslationBootstrap;
+    private static String twitchChatBootstrap;
 
     private static final class RunningProcess {
         final Process process;
@@ -102,6 +103,9 @@ final class YtDlpRuntime {
         try (InputStream input = context.getAssets().open("opentubex_caption_translation.py")) {
             captionTranslationBootstrap = new String(YtDlpFiles.read(input, 64 * 1024), StandardCharsets.UTF_8);
         }
+        try (InputStream input = context.getAssets().open("opentubex_twitch_chat.py")) {
+            twitchChatBootstrap = new String(YtDlpFiles.read(input, 64 * 1024), StandardCharsets.UTF_8);
+        }
         initialized = true;
     }
 
@@ -172,7 +176,8 @@ final class YtDlpRuntime {
                 + mp3ThumbnailBootstrap + "\ninstall_mp3_thumbnail_writer()\n"
                 + rumbleHttpBootstrap + "\ninstall_rumble_http()\n"
                 + outputPathsBootstrap + "\ninstall_output_containment()\n"
-                + captionTranslationBootstrap + "\ninstall_caption_translation()\nrunpy.run_path(sys.argv[0],run_name='__main__')";
+                + captionTranslationBootstrap + "\ninstall_caption_translation()\n"
+                + twitchChatBootstrap + "\ninstall_twitch_chat()\nrunpy.run_path(sys.argv[0],run_name='__main__')";
             List<String> command = new ArrayList<>(asList(nativeDir + "/libpython.so", "-u", "-c", bootstrap,
                 entryPoint.getAbsolutePath(),
                 "--ignore-config", "--no-plugin-dirs", "--no-cache-dir", "--js-runtimes", "quickjs:" + nativeDir + "/libqjs.so",

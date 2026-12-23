@@ -3336,6 +3336,16 @@ CommandPalette:
     Active Profile: Това е активният профил
     Video: Първо отворете видеоклип
 Downloads:
+  Save Chat Replay: 'Запазване на повторението на чата на Twitch VOD'
+  Chat Not Saved: 'Повторението на чата не бе запазено.'
+  Saved Twitch VOD:
+    Add: 'Добавяне на запазен Twitch VOD'
+    Description: 'Изберете Twitch VOD на това устройство и чата му, запазен като JSON с TwitchDownloader, за да ги възпроизведете заедно. Файловете остават на мястото си.'
+    Video File: 'Видеофайл'
+    Chat File: 'Файл с чат'
+    Invalid Chat: 'Този файл не е чат на Twitch VOD. Изберете JSON файл с чат от TwitchDownloader.'
+    Invalid Video: 'Този файл не може да се възпроизведе.'
+    Added: '„{title}“ е добавено към изтеглянията ви'
   Unsupported yt-dlp Option: 'Тази опция на yt-dlp не е разрешена: {option}'
   Customize Download: 'Персонализиране…'
   Download Started: 'Започна изтеглянето на „{title}“'
@@ -3434,6 +3444,7 @@ Downloads:
   System Downloads Folder: Системна папка за изтегляния
   Processing: Обработване…
   Activity:
+    Saving Chat: 'Запазване на повторението на чата…'
     Setting Up Tools: 'Настройване на yt-dlp и FFmpeg…'
     Fetching Info: 'Извличане на информация за видеото…'
     Solving Challenge: 'Решаване на предизвикателството на YouTube…'

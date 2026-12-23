@@ -3323,6 +3323,16 @@ CommandPalette:
     Active Profile: "Ar profil oberiant eo hemañ"
     Video: "Digerit ur video da gentañ"
 Downloads:
+  Save Chat Replay: 'Enrollañ adlenn flapañ VODoù Twitch'
+  Chat Not Saved: 'N''eo ket bet enrollet adlenn ar flapañ.'
+  Saved Twitch VOD:
+    Add: 'Ouzhpennañ ur VOD Twitch enrollet'
+    Description: 'Dibabit ur VOD Twitch war an trevnad-mañ hag e flapañ, enrollet e JSON gant TwitchDownloader, evit o lenn a-gevret. Chom a ra ar restroù e-lec''h m''emaint.'
+    Video File: 'Restr video'
+    Chat File: 'Restr flapañ'
+    Invalid Chat: 'N''eo ket ar restr-mañ flapañ ur VOD Twitch. Dibabit ur restr flapañ JSON eus TwitchDownloader.'
+    Invalid Video: 'N''haller ket lenn ar restr-mañ.'
+    Added: 'Ouzhpennet eo bet "{title}" d''ho pellgargadennoù'
   Unsupported yt-dlp Option: 'N''eo ket aotreet an dibarzh yt-dlp-mañ: {option}'
   Customize Download: 'Personelaat…'
   Download Started: 'Kroget eo bet pellgargañ "{title}"'
@@ -3421,6 +3431,7 @@ Downloads:
   System Downloads Folder: "Teuliad Pellgargadennoù ar reizhiad"
   Processing: "O tretañ…"
   Activity:
+    Saving Chat: 'Oc''h enrollañ adlenn ar flapañ…'
     Setting Up Tools: 'O kefluniañ yt-dlp ha FFmpeg…'
     Fetching Info: 'O tapout titouroù ar video…'
     Solving Challenge: 'O treuzkas daeadenn YouTube…'

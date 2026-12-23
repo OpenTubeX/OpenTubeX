@@ -108,11 +108,13 @@ export function getDownloadHistoryId(download) {
 
 /**
  * Whether the cleanup removes the download once its media was watched. Videos
- * only count as a whole: sections and playlists stay.
+ * only count as a whole: sections and playlists stay, and so do files that the
+ * app didn't download.
  * @param {any} download
  * @param {CleanupKinds} kinds
  */
 function isCleanedDownload(download, kinds) {
+  if (download?.imported === true) return false
   if (isRssEpisodeDownload(download)) return kinds.episodes
   return kinds.videos && ['video', 'audio'].includes(download?.mode) && !isSectionDownload(download) &&
     getDownloadHistoryId(download) !== null

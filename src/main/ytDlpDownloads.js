@@ -3,7 +3,7 @@ import {
   SUBTITLE_FORMATS, MAX_LOCAL_PLAYLIST_VIDEOS, isDeniedCustomArgument, splitArguments, isYtDlpMediaUrl,
   isSafeDownloadFilenameTemplate, DOT_FIELD_PATTERN, playlistDownloadPartLimit, splitDownloadArguments,
   expectedDownloadDuration, YT_DLP_UTF8_OUTPUT_ARGUMENTS, PROCESSING_PREFIX, withGlobalSectionsFlag,
-  parseYtDlpPrintedField, ytDlpImpersonationArguments
+  parseDownloadTimestamp, parseYtDlpPrintedField, savesTwitchChat, ytDlpImpersonationArguments
 } from '../ytDlpArguments'
 import { execFile, spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
@@ -34,8 +34,8 @@ import {
 import {
   downloadManagedFfmpeg,
   downloadManagedYtDlp,
-  prependCaptionTranslationArguments,
   prependJsRuntimeArgument,
+  prependPluginArguments,
   pushProxyArgument,
   resolveExecutable,
   resolveFfprobeExecutable,
@@ -47,6 +47,7 @@ import { usesYtDlpCookiesFor } from '../ytDlpCookieUses'
 import { authorizeAutomaticDownload, showAutomaticDownloadNotification } from './ytDlpAutomaticDownloads'
 import { isVideoId } from '../sharedUtils'
 import { isYouTubeHostname } from '../youTubeHostname'
+import { TWITCH_ID_PATTERN } from '../twitchUrls.js'
 
 const execFileAsync = promisify(execFile)
 
@@ -81,6 +82,8 @@ const execFileAsync = promisify(execFile)
  * @property {boolean} [embedThumbnail]
  * @property {boolean} [embedMetadata]
  * @property {string} [customArgs] additional yt-dlp command line arguments
+ * @property {boolean} [saveChat] whether to save the chat replay of a Twitch VOD next to it
+ * @property {string[]} [chatImages] whose emote and badge images the saved chat holds, see TWITCH_CHAT_IMAGES
  * @property {boolean} [globalSections] whether the global custom arguments saved
  *   sections when the download started
  * @property {number} [estimatedSizeBytes] estimated output size when the caller has format metadata
@@ -134,6 +137,8 @@ const execFileAsync = promisify(execFile)
  * @property {string | null} destination
  * @property {string[]} destinations
  * @property {string[]} [subtitleFiles] subtitle files saved next to the media files, which removing the download also deletes
+ * @property {string} [chatFile] the saved chat replay of a Twitch VOD, which removing the download also deletes
+ * @property {boolean} [imported] whether the user added files that the app didn't download, which it never deletes
  * @property {{ videoId: string, path: string, title?: string, author?: string, authorId?: string, duration?: number, width?: number, height?: number, available?: boolean }[]} [files]
  * @property {'available' | 'partial' | 'missing'} [availability]
  * @property {number} [availableDestinationCount]
@@ -852,6 +857,7 @@ async function startYtDlpDownload(
   const FINAL_PATH_PREFIX = `__OPENTUBEX_FILE_${lineToken}__:`
   const FINAL_METADATA_PREFIX = `__OPENTUBEX_METADATA_${lineToken}__:`
   const FINAL_SUBTITLES_PREFIX = `__OPENTUBEX_SUBTITLES_${lineToken}__:`
+  const FINAL_CHAT_PREFIX = `__OPENTUBEX_CHAT_${lineToken}__:`
   const LIVE_LINE_PREFIX = `__OPENTUBEX_LIVE_${lineToken}__:`
   // yt-dlp would otherwise load a yt-dlp.conf from the download folder, which
   // anything that saves there can write, and run its `--exec` commands.
@@ -868,6 +874,9 @@ async function startYtDlpDownload(
     // The paths of the subtitle files yt-dlp wrote, in the temporary folder. Only the
     // paths, as the subtitles themselves can also be in `requested_subtitles`.
     ...subtitlesOnly ? [] : ['--print', `after_move:${FINAL_SUBTITLES_PREFIX}%(filepath)j\t%(requested_subtitles.:.filepath)j`],
+    // Where opentubex_twitch_chat.py saved the chat, after the `after_move` prints. Another
+    // download of the VOD can save one under the same name at the same time.
+    ...savesTwitchChat(payload) ? ['--print', `after_video:${FINAL_CHAT_PREFIX}%(requested_downloads.:.opentubex_chat_file)j`] : [],
     // yt-dlp records live streams with FFmpeg, which reports no progress to yt-dlp.
     // Outside quiet mode, FFmpeg would also print its statistics, which end in carriage
     // returns instead of line breaks, and stream details among yt-dlp's errors.
@@ -1168,7 +1177,7 @@ async function startYtDlpDownload(
 
   try {
     await prependJsRuntimeArgument(executable, args)
-    await prependCaptionTranslationArguments(executable, args)
+    await prependPluginArguments(executable, args)
     const bandwidthLimit = normalizeDownloadBandwidth(
       await readSetting('ytDlpDownloadBandwidthLimit')
     )
@@ -1436,11 +1445,11 @@ async function startYtDlpDownload(
     }
     if (line.startsWith('__OPENTUBEX_PREPARING__:') || line.startsWith(PROCESSING_PREFIX) || line.startsWith('__OPENTUBEX_DOWNLOAD__:finished')) {
       part.phase = line.startsWith('__OPENTUBEX_PREPARING__:') ? 'preparing' : 'processing'
-      const postprocessor = line.startsWith(PROCESSING_PREFIX) ? line.slice(PROCESSING_PREFIX.length).split('\t')[0] : ''
+      const [postprocessor, , percent] = line.startsWith(PROCESSING_PREFIX) ? line.slice(PROCESSING_PREFIX.length).split('\t') : ['']
       if (POSTPROCESSOR_NAME_REGEX.test(postprocessor)) part.step = postprocessor
       else delete part.step
       delete part.output
-      part.percent = 0
+      part.percent = Math.min(100, Math.max(0, Number.parseFloat(percent) || 0))
       part.speed = null
       part.eta = null
       showProgress()
@@ -1554,6 +1563,13 @@ async function startYtDlpDownload(
       return
     }
 
+    if (line.startsWith(FINAL_CHAT_PREFIX)) {
+      const chatFiles = parseYtDlpPrintedField(line.slice(FINAL_CHAT_PREFIX.length))
+      const chatFile = Array.isArray(chatFiles) ? chatFiles[0] : undefined
+      if (typeof chatFile === 'string' && isPathInsideFolders(chatFile, downloadFolders)) status.chatFile = chatFile
+      return
+    }
+
     // Other downloads can embed and delete their subtitle files, so they only record
     // what their `after_move` lines name.
     const subtitleMatch = subtitlesOnly ? SUBTITLE_DESTINATION_REGEX.exec(line) : null
@@ -1596,7 +1612,7 @@ async function startYtDlpDownload(
     // `--print` writes the file and metadata sentinels to stdout. Extractor and
     // server text can reach stderr, so sentinels found there are ignored.
     if (!line.startsWith(FINAL_PATH_PREFIX) && !line.startsWith(FINAL_METADATA_PREFIX) &&
-      !line.startsWith(FINAL_SUBTITLES_PREFIX)) {
+      !line.startsWith(FINAL_SUBTITLES_PREFIX) && !line.startsWith(FINAL_CHAT_PREFIX)) {
       handleStdoutLine(part, line)
     }
     // Progress sentinels would hide the actual error, and yt-dlp prints none
@@ -2216,14 +2232,16 @@ export async function handleYtDlpRemoveDownload(event, id, permanent = false) {
   const destinations = Array.isArray(record?.destinations) && record.destinations.length > 0
     ? record.destinations
     : [record?.destination].filter(destination => typeof destination === 'string')
-  if (record?.status !== 'completed' || destinations.length === 0 || !destinations.some(existsSync)) {
+  // The files the user added are theirs, so the list only forgets them
+  if (record?.status !== 'completed' || record.imported === true || destinations.length === 0 || !destinations.some(existsSync)) {
     return false
   }
 
   const subtitleFiles = Array.isArray(record.subtitleFiles)
     ? record.subtitleFiles.filter(path => typeof path === 'string')
     : []
-  for (const destination of [...destinations, ...subtitleFiles]) {
+  const chatFiles = typeof record.chatFile === 'string' ? [record.chatFile] : []
+  for (const destination of [...destinations, ...subtitleFiles, ...chatFiles]) {
     if (!existsSync(destination)) continue
     try {
       // A download saves files, so a folder that took a recorded path since, or a
@@ -2287,6 +2305,9 @@ export async function handleYtDlpListDownloads(event) {
       destinationCount: destinations.length,
       sizeBytes,
       completedAt: record.completedAt ?? (legacyCompletedAt || undefined),
+      chatFile: typeof record.chatFile === 'string' && await stat(record.chatFile).then(() => true, () => false)
+        ? record.chatFile
+        : undefined,
       // Asynchronous, as the list can hold thousands of files.
       files: await Promise.all(getDownloadFiles(record).map(async file => ({
         ...file,
@@ -2347,6 +2368,91 @@ export async function getYtDlpDownloadFile(id, videoId, filePath = null) {
   const file = getDownloadFiles(record).find(file => (external || file.videoId === videoId) &&
     (filePath === null || file.path === filePath) && existsSync(file.path))
   return file === undefined ? null : { path: file.path, mode: record.mode }
+}
+
+/**
+ * The saved chat replay of a download, by the download alone, so that the
+ * renderer can't name another file.
+ * @param {number} id
+ * @returns {Promise<string | null>}
+ */
+export async function getYtDlpDownloadChatFile(id) {
+  await loadDownloadRecords()
+  const record = downloadRecords.get(id)
+  return record?.status === 'completed' && typeof record.chatFile === 'string' ? record.chatFile : null
+}
+
+/**
+ * Lists a Twitch VOD that the user has on the disk already, with its chat, as
+ * a completed download. Its files stay where they are.
+ * @param {{ path: string, chatFile: string }} files which the user picked
+ * @param {any} details what the chat file and the player know about the video
+ * @returns {Promise<{ id: number } | { error: string }>}
+ */
+export async function addLocalTwitchVod({ path, chatFile }, details) {
+  if (typeof details?.videoId !== 'string' || !TWITCH_ID_PATTERN.test(details.videoId)) return { error: 'invalid-media-url' }
+  await loadDownloadRecords()
+  const text = (value, length) => typeof value === 'string' ? value.slice(0, length) : ''
+  const time = value => parseDownloadTimestamp(value) === null ? '' : value
+  const positive = (key, valid) => valid(details[key]) && details[key] > 0 ? { [key]: details[key] } : {}
+  const title = text(details.title, 255) || basename(path).replace(/\.[^.]+$/, '')
+  const mode = details.audioOnly === true ? 'audio' : 'video'
+  // Adding the same file again updates it, such as with another chat
+  const previous = [...downloadRecords.values()].find(record => record.imported === true && record.destination === path)
+  /** @type {YtDlpDownloadStatus} */
+  const record = {
+    id: previous?.id ?? ++downloadCounter,
+    videoId: '',
+    playlistId: '',
+    playlistKey: '',
+    title,
+    thumbnail: '',
+    mode,
+    template: '',
+    automatic: false,
+    imported: true,
+    retryPayload: {
+      videoId: '',
+      externalUrl: `https://www.twitch.tv/videos/${details.videoId}`,
+      title,
+      mode,
+      // A part of the video, such as a clip, whose chat starts later
+      startTime: time(details.startTime),
+      endTime: time(details.endTime),
+    },
+    status: 'completed',
+    started: true,
+    queuePosition: previous?.queuePosition ?? ++downloadQueuePositionCounter,
+    percent: 100,
+    speed: null,
+    eta: null,
+    destination: path,
+    destinations: [path],
+    files: [{
+      videoId: details.videoId,
+      path,
+      title,
+      author: text(details.author, 255),
+      ...positive('duration', Number.isFinite),
+      ...positive('width', Number.isInteger),
+      ...positive('height', Number.isInteger),
+    }],
+    chatFile,
+    completedAt: Date.now(),
+    errorMessage: null,
+  }
+  downloadRecords.set(record.id, record)
+  await saveDownloadRecords()
+  const { size } = await stat(path).catch(() => ({ size: 0 }))
+  sendToAppWindows(IpcChannels.YT_DLP_DOWNLOAD_STATUS, {
+    ...record,
+    availability: 'available',
+    availableDestinationCount: 1,
+    destinationCount: 1,
+    sizeBytes: size,
+    files: record.files.map(file => ({ ...file, available: true })),
+  })
+  return { id: record.id }
 }
 
 /**

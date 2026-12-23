@@ -3328,6 +3328,16 @@ CommandPalette:
     Active Profile: Αυτό είναι το ενεργό προφίλ
     Video: Ανοίξτε πρώτα ένα βίντεο
 Downloads:
+  Save Chat Replay: 'Αποθήκευση της επανάληψης συνομιλίας των Twitch VOD'
+  Chat Not Saved: 'Η επανάληψη συνομιλίας δεν αποθηκεύτηκε.'
+  Saved Twitch VOD:
+    Add: 'Προσθήκη αποθηκευμένου Twitch VOD'
+    Description: 'Επιλέξτε ένα Twitch VOD σε αυτήν τη συσκευή και τη συνομιλία του, αποθηκευμένη ως JSON με το TwitchDownloader, για να τα αναπαραγάγετε μαζί. Τα αρχεία μένουν στη θέση τους.'
+    Video File: 'Αρχείο βίντεο'
+    Chat File: 'Αρχείο συνομιλίας'
+    Invalid Chat: 'Αυτό το αρχείο δεν είναι η συνομιλία ενός Twitch VOD. Επιλέξτε ένα αρχείο συνομιλίας JSON από το TwitchDownloader.'
+    Invalid Video: 'Δεν είναι δυνατή η αναπαραγωγή αυτού του αρχείου.'
+    Added: 'Το «{title}» προστέθηκε στις λήψεις σας'
   Unsupported yt-dlp Option: 'Αυτή η επιλογή του yt-dlp δεν επιτρέπεται: {option}'
   Customize Download: 'Προσαρμογή…'
   Download Started: 'Ξεκίνησε η λήψη του «{title}»'
@@ -3426,6 +3436,7 @@ Downloads:
   System Downloads Folder: Φάκελος λήψεων συστήματος
   Processing: Επεξεργασία…
   Activity:
+    Saving Chat: 'Αποθήκευση της επανάληψης συνομιλίας…'
     Setting Up Tools: 'Ρύθμιση των yt-dlp και FFmpeg…'
     Fetching Info: 'Λήψη πληροφοριών βίντεο…'
     Solving Challenge: 'Επίλυση της πρόκλησης του YouTube…'

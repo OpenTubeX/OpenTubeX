@@ -3,8 +3,9 @@ import { createLocalSearch, defineSearchFields, matchesLocalSearch } from './loc
 export function downloadFormats(download) {
   const paths = download.destinations?.length ? download.destinations : [download.destination]
   const fileFormats = download.files?.map(file => file.extension).filter(Boolean) ?? []
+  // Android and iOS list the saved chat of a Twitch VOD with the media, also once the file is gone
   return [...new Set([...fileFormats, ...paths.map(path => path?.match(/\.([a-z0-9]+)(?:[?#]|$)/i)?.[1])]
-    .filter(Boolean).map(format => format.toLowerCase()))]
+    .filter(Boolean).map(format => format.toLowerCase()))].filter(format => format !== 'json')
 }
 
 const DOWNLOAD_SEARCH_FIELDS = defineSearchFields(['title', download => download.files?.flatMap(file => [file.title, file.author])])

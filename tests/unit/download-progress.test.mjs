@@ -39,6 +39,7 @@ function replay(lines, initialStatus = 'downloading', overrides = {}) {
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
     FINAL_SUBTITLES_PREFIX: '__OPENTUBEX_SUBTITLES__:',
+    FINAL_CHAT_PREFIX: '__OPENTUBEX_CHAT__:',
     LIVE_LINE_PREFIX: '__OPENTUBEX_LIVE__:',
     SUBTITLE_DESTINATION_REGEX: /^never$/,
     PROGRESS_REGEX: /^\[download\]\s+(\d+(?:\.\d+)?)%(?:.*?\bat\s+(\S+))?(?:.*?\bETA\s+(\S+))?/,
@@ -265,6 +266,7 @@ test('stderr progress is decoded across chunks and keeps diagnostic history boun
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
     FINAL_SUBTITLES_PREFIX: '__OPENTUBEX_SUBTITLES__:',
+    FINAL_CHAT_PREFIX: '__OPENTUBEX_CHAT__:',
     LIVE_LINE_PREFIX: '__OPENTUBEX_LIVE__:',
   })
   listeners['stdout:data']('__OPENTUBEX_PREPARING__:aaaaaaaaaaa\n')
@@ -272,7 +274,7 @@ test('stderr progress is decoded across chunks and keeps diagnostic history boun
   assert.equal(lines.length, 1)
   listeners['stderr:data']('LOAD__:finished\t97.3%\t2MiB/s\t00:00\r\n__OPENTUBEX_PROCESSING__\n')
   // only `--print` on stdout may report the files that get served and trashed
-  listeners['stderr:data']('__OPENTUBEX_FILE__:"aaaaaaaaaaa"\tNA\tNA\tNA\t"/home/user/.ssh/id_ed25519"\n__OPENTUBEX_METADATA__:"aaaaaaaaaaa"\t"Title"\n__OPENTUBEX_SUBTITLES__:"/home/user/.ssh/a.mp4"\t["/tmp/id_ed25519"]\n')
+  listeners['stderr:data']('__OPENTUBEX_FILE__:"aaaaaaaaaaa"\tNA\tNA\tNA\t"/home/user/.ssh/id_ed25519"\n__OPENTUBEX_METADATA__:"aaaaaaaaaaa"\t"Title"\n__OPENTUBEX_SUBTITLES__:"/home/user/.ssh/a.mp4"\t["/tmp/id_ed25519"]\n__OPENTUBEX_CHAT__:["/home/user/.ssh/id_ed25519"]\n')
   assert.deepEqual(lines, [
     '__OPENTUBEX_PREPARING__:aaaaaaaaaaa',
     '__OPENTUBEX_DOWNLOAD__:finished\t97.3%\t2MiB/s\t00:00',
@@ -306,10 +308,10 @@ test('storage history includes only terminal downloads that the backend can clea
   assert.deepEqual(Array.from(result, record => record.status), ['completed', 'failed', 'cancelled', 'skipped'])
 })
 
-function finishDownload({ code, payload, destinations, stderr, subtitleFormat = '', existingFiles = [] }) {
+function finishDownload({ code, payload, destinations, stderr, subtitleFormat = '', existingFiles = [], files = [] }) {
   const finishStart = source.indexOf('  function finishDownload() {')
   const finish = source.slice(finishStart, source.indexOf('\n  }\n', finishStart) + 4)
-  const status = { status: 'downloading', percent: 40, destinations, destination: destinations.at(-1) ?? null, errorMessage: null }
+  const status = { status: 'downloading', percent: 40, files, destinations, destination: destinations.at(-1) ?? null, errorMessage: null }
   const notifications = []
   vm.runInNewContext(`${stderrHandler}${finish}
     for (const line of stderr) handleStderrLine(parts[0], line)
@@ -334,6 +336,7 @@ function finishDownload({ code, payload, destinations, stderr, subtitleFormat = 
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
     FINAL_SUBTITLES_PREFIX: '__OPENTUBEX_SUBTITLES__:',
+    FINAL_CHAT_PREFIX: '__OPENTUBEX_CHAT__:',
     LIVE_LINE_PREFIX: '__OPENTUBEX_LIVE__:',
     DOWNLOAD_STOPPED_ERROR,
     Date,
@@ -388,6 +391,21 @@ test('a playlist keeps the original subtitle when converting a skipped entry fai
   })
   assert.equal(status.status, 'completed')
   assert.deepEqual(status.destinations, ['/downloads/First.en.srt', '/downloads/Second.en.vtt'])
+})
+
+test('a Twitch VOD records the chat that its own download saved', () => {
+  const isPathInsideFolders = path => path.startsWith('/downloads/')
+  const chatFile = value => replay([`__OPENTUBEX_CHAT__:${value}`], 'processing', { isPathInsideFolders }).status.chatFile
+  // Numbered, as another download of the VOD saved one under the same name
+  assert.equal(chatFile('["/downloads/Stream [v123] (2).chat.json"]'), '/downloads/Stream [v123] (2).chat.json')
+  // The video downloads also without its chat
+  for (const value of ['NA', '[]', '["/home/user/.ssh/id_ed25519"]']) assert.equal(chatFile(value), undefined)
+})
+
+test('saving a chat shows how far it is', () => {
+  const { status } = replay(['__OPENTUBEX_PROCESSING__:OpenTubeXTwitchChat\tprocessing\t42.5'], 'preparing')
+  assert.deepEqual([status.status, status.step, status.percent], ['processing', 'OpenTubeXTwitchChat', 42.5])
+  assert.equal(replay(['__OPENTUBEX_PROCESSING__:Merger\tstarted\t']).status.percent, 0)
 })
 
 test('a download that starts while FFmpeg is being validated waits for that installation', async () => {

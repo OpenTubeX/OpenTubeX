@@ -3328,6 +3328,16 @@ CommandPalette:
     Active Profile: Þetta er virka sniðið
     Video: Opnaðu myndband fyrst
 Downloads:
+  Save Chat Replay: 'Vista endurspilun spjalls Twitch VOD-a'
+  Chat Not Saved: 'Endurspilun spjallsins var ekki vistuð.'
+  Saved Twitch VOD:
+    Add: 'Bæta við vistuðu Twitch VOD-i'
+    Description: 'Veldu Twitch VOD á þessu tæki og spjall þess, vistað sem JSON með TwitchDownloader, til að spila þau saman. Skrárnar verða áfram á sínum stað.'
+    Video File: 'Myndskeiðsskrá'
+    Chat File: 'Spjallskrá'
+    Invalid Chat: 'Þessi skrá er ekki spjall Twitch VOD-s. Veldu JSON-spjallskrá úr TwitchDownloader.'
+    Invalid Video: 'Ekki er hægt að spila þessa skrá.'
+    Added: '„{title}“ var bætt við niðurhalið þitt'
   Unsupported yt-dlp Option: 'Þessi yt-dlp valkostur er ekki leyfður: {option}'
   Customize Download: 'Sérsníða…'
   Download Started: 'Byrjað að sækja „{title}“'
@@ -3426,6 +3436,7 @@ Downloads:
   System Downloads Folder: Niðurhalsmappa kerfisins
   Processing: Vinn úr…
   Activity:
+    Saving Chat: 'Vistar endurspilun spjallsins…'
     Setting Up Tools: 'Set upp yt-dlp og FFmpeg…'
     Fetching Info: 'Sæki upplýsingar um myndskeið…'
     Solving Challenge: 'Leysi áskorun YouTube…'

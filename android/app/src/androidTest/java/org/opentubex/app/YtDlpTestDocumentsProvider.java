@@ -25,7 +25,8 @@ public final class YtDlpTestDocumentsProvider extends DocumentsProvider {
             android.net.Uri uri = android.net.Uri.parse(intent.getStringExtra("uri"));
             if (!(context.getPackageName() + ".documents").equals(uri.getAuthority())) return;
             context.grantUriPermission(intent.getStringExtra("targetPackage"), uri,
-                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION | android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION | android.content.Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION | android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION | android.content.Intent.FLAG_GRANT_PREFIX_URI_PERMISSION |
+                android.content.Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
         }
     }
     private File file(String id) throws FileNotFoundException {

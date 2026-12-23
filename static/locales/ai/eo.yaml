@@ -3421,6 +3421,16 @@ CommandPalette:
     Active Profile: Ĉi tiu estas la aktiva profilo
     Video: Unue malfermu videaĵon
 Downloads:
+  Save Chat Replay: 'Konservi la reludon de babilejo de Twitch-VOD-oj'
+  Chat Not Saved: 'La babileja reludo ne konserviĝis.'
+  Saved Twitch VOD:
+    Add: 'Aldoni konservitan Twitch-VOD-on'
+    Description: 'Elektu Twitch-VOD-on en ĉi tiu aparato kaj ĝian babilejon, konservitan kiel JSON per TwitchDownloader, por ludi ilin kune. La dosieroj restas en sia loko.'
+    Video File: 'Videodosiero'
+    Chat File: 'Babileja dosiero'
+    Invalid Chat: 'Ĉi tiu dosiero ne estas la babilejo de Twitch-VOD. Elektu JSON-dosieron de babilejo el TwitchDownloader.'
+    Invalid Video: 'Ne eblas ludi ĉi tiun dosieron.'
+    Added: '“{title}” aldoniĝis al viaj elŝutoj'
   Unsupported yt-dlp Option: 'Ĉi tiu yt-dlp-opcio ne estas permesata: {option}'
   Customize Download: 'Agordi…'
   Download Started: 'Komencis elŝuti «{title}»'
@@ -3519,6 +3529,7 @@ Downloads:
   System Downloads Folder: Sistema elŝuta dosierujo
   Processing: Prilaborado…
   Activity:
+    Saving Chat: 'Konservado de la babileja reludo…'
     Setting Up Tools: 'Pretigado de yt-dlp kaj FFmpeg…'
     Fetching Info: 'Akirado de videaj informoj…'
     Solving Challenge: 'Solvado de la defio de YouTube…'

@@ -3384,6 +3384,16 @@ CommandPalette:
     Active Profile: Dit is het actieve profiel
     Video: Open eerst een video
 Downloads:
+  Save Chat Replay: 'Chatherhaling van Twitch-VOD''s opslaan'
+  Chat Not Saved: 'De chatherhaling is niet opgeslagen.'
+  Saved Twitch VOD:
+    Add: 'Een opgeslagen Twitch-VOD toevoegen'
+    Description: 'Kies een Twitch-VOD op dit apparaat en de bijbehorende chat, met TwitchDownloader opgeslagen als JSON, om ze samen af te spelen. De bestanden blijven waar ze zijn.'
+    Video File: 'Videobestand'
+    Chat File: 'Chatbestand'
+    Invalid Chat: 'Dit bestand is niet de chat van een Twitch-VOD. Kies een JSON-chatbestand van TwitchDownloader.'
+    Invalid Video: 'Dit bestand kan niet worden afgespeeld.'
+    Added: '''{title}'' is aan je downloads toegevoegd'
   Unsupported yt-dlp Option: 'Deze yt-dlp-optie is niet toegestaan: {option}'
   Customize Download: 'Aanpassen…'
   Download Started: 'Downloaden van ‘{title}’ gestart'
@@ -3482,6 +3492,7 @@ Downloads:
   System Downloads Folder: Downloadmap van systeem
   Processing: Verwerken…
   Activity:
+    Saving Chat: 'Chatherhaling opslaan…'
     Setting Up Tools: 'yt-dlp en FFmpeg instellen…'
     Fetching Info: 'Video-informatie ophalen…'
     Solving Challenge: 'De uitdaging van YouTube oplossen…'

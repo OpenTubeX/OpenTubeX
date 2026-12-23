@@ -3312,6 +3312,16 @@ CommandPalette:
     Active Profile: Bu etkin profil
     Video: Önce bir video açın
 Downloads:
+  Save Chat Replay: 'Twitch VOD''larının sohbet tekrarını kaydet'
+  Chat Not Saved: 'Sohbet tekrarı kaydedilmedi.'
+  Saved Twitch VOD:
+    Add: 'Kayıtlı bir Twitch VOD''u ekle'
+    Description: 'Birlikte oynatmak için bu cihazdaki bir Twitch VOD''unu ve TwitchDownloader ile JSON olarak kaydedilmiş sohbetini seçin. Dosyalar bulundukları yerde kalır.'
+    Video File: 'Video dosyası'
+    Chat File: 'Sohbet dosyası'
+    Invalid Chat: 'Bu dosya bir Twitch VOD''unun sohbeti değil. TwitchDownloader''dan bir JSON sohbet dosyası seçin.'
+    Invalid Video: 'Bu dosya oynatılamıyor.'
+    Added: '"{title}" indirmelerinize eklendi'
   Unsupported yt-dlp Option: 'Bu yt-dlp seçeneğine izin verilmiyor: {option}'
   Customize Download: 'Özelleştir…'
   Download Started: '"{title}" indirilmeye başlandı'
@@ -3410,6 +3420,7 @@ Downloads:
   System Downloads Folder: Sistem İndirilenler Klasörü
   Processing: İşleniyor…
   Activity:
+    Saving Chat: 'Sohbet tekrarı kaydediliyor…'
     Setting Up Tools: 'yt-dlp ve FFmpeg kuruluyor…'
     Fetching Info: 'Video bilgileri alınıyor…'
     Solving Challenge: 'YouTube’un doğrulama sınavı çözülüyor…'

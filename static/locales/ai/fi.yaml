@@ -3321,6 +3321,16 @@ CommandPalette:
     Active Profile: Tämä on aktiivinen profiili
     Video: Avaa ensin video
 Downloads:
+  Save Chat Replay: 'Tallenna Twitch-VODien chat-tallenne'
+  Chat Not Saved: 'Chat-tallennetta ei tallennettu.'
+  Saved Twitch VOD:
+    Add: 'Lisää tallennettu Twitch-VOD'
+    Description: 'Valitse tältä laitteelta Twitch-VOD ja sen TwitchDownloaderilla JSON-muodossa tallennettu chat toistaaksesi ne yhdessä. Tiedostot pysyvät paikoillaan.'
+    Video File: 'Videotiedosto'
+    Chat File: 'Chat-tiedosto'
+    Invalid Chat: 'Tämä tiedosto ei ole Twitch-VODin chat. Valitse TwitchDownloaderin JSON-chat-tiedosto.'
+    Invalid Video: 'Tätä tiedostoa ei voi toistaa.'
+    Added: '"{title}" lisättiin latauksiisi'
   Unsupported yt-dlp Option: 'Tämä yt-dlp-valinta ei ole sallittu: {option}'
   Customize Download: 'Mukauta…'
   Download Started: 'Kohteen ”{title}” lataus aloitettiin'
@@ -3419,6 +3429,7 @@ Downloads:
   System Downloads Folder: Järjestelmän Lataukset-kansio
   Processing: Käsitellään…
   Activity:
+    Saving Chat: 'Tallennetaan chat-tallennetta…'
     Setting Up Tools: 'Otetaan käyttöön yt-dlp ja FFmpeg…'
     Fetching Info: 'Haetaan videon tietoja…'
     Solving Challenge: 'Ratkaistaan YouTuben haastetta…'

@@ -90,6 +90,8 @@ test('removes the downloads of the kinds whose setting is on', () => {
     // Global arguments that saved sections, which were changed since
     14: videoDownload(14, { retryPayload: withGlobalSectionsFlag({}, '--download-sections "*1:00-2:00"') }),
     15: videoDownload(15, { retryPayload: withGlobalSectionsFlag({ globalSections: true }, '') }),
+    // The user's own file, which the app didn't download
+    16: { id: 16, status: 'completed', imported: true, mode: 'video', videoId: '', retryPayload: { externalUrl: TRACK_URL }, files: [{ videoId: 'track', path: '/videos/16.mp4' }] },
   }
   const watched = new Set([EPISODE_URL, VIDEO_ID, `https://www.youtube.com/watch?v=${VIDEO_ID}`, TRACK_URL])
   assert.deepEqual(findWatchedDownloadIds(downloads, watched, EPISODES), [1, 3, 7])

@@ -3376,6 +3376,16 @@ CommandPalette:
     Active Profile: Este é o perfil activo
     Video: Abre primeiro un vídeo
 Downloads:
+  Save Chat Replay: 'Gardar a repetición da conversa dos VOD de Twitch'
+  Chat Not Saved: 'A repetición da conversa non se gardou.'
+  Saved Twitch VOD:
+    Add: 'Engadir un VOD de Twitch gardado'
+    Description: 'Escolle un VOD de Twitch deste dispositivo e a súa conversa, gardada como JSON con TwitchDownloader, para reproducilos xuntos. Os ficheiros quedan onde están.'
+    Video File: 'Ficheiro de vídeo'
+    Chat File: 'Ficheiro de conversa'
+    Invalid Chat: 'Este ficheiro non é a conversa dun VOD de Twitch. Escolle un ficheiro de conversa JSON de TwitchDownloader.'
+    Invalid Video: 'Non se pode reproducir este ficheiro.'
+    Added: 'Engadiuse «{title}» ás túas descargas'
   Unsupported yt-dlp Option: 'Esta opción de yt-dlp non está permitida: {option}'
   Customize Download: 'Personalizar…'
   Download Started: 'Comezou a descarga de «{title}»'
@@ -3474,6 +3484,7 @@ Downloads:
   System Downloads Folder: Cartafol Descargas do sistema
   Processing: Procesando…
   Activity:
+    Saving Chat: 'Gardando a repetición da conversa…'
     Setting Up Tools: 'Configurando yt-dlp e FFmpeg…'
     Fetching Info: 'Obtendo a información do vídeo…'
     Solving Challenge: 'Resolvendo o desafío de YouTube…'

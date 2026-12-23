@@ -652,6 +652,8 @@
               :key="`${twitchChatTarget.type}:${twitchChatTarget.id}`"
               class="watchVideoSideBar phoneLiveChat"
               :target="twitchChatTarget"
+              :saved-chat="savedChat"
+              :time-offset="chatTimeOffset"
               :channel-name="creatorName"
               :current-time="getCurrentTime"
               :seek-count="seekCount"
@@ -732,7 +734,6 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Capacitor } from '@capacitor/core'
 import { FtIcon } from '@opentubex/icons'
 import ExternalMediaLiveUptime from './ExternalMediaLiveUptime.vue'
 
@@ -766,7 +767,7 @@ import FtPhonePanel from '../../components/FtPhonePanel/FtPhonePanel.vue'
 import TwitchChat from './TwitchChat.vue'
 import PlatformFollowButton from '../../components/PlatformFollowButton/PlatformFollowButton.vue'
 import WatchChannelSettingsButton from '../../components/WatchChannelSettingsButton/WatchChannelSettingsButton.vue'
-import { getTwitchChatTarget, parseTwitchChannelLogin, TWITCH_LIVE_AUTOPLAY_QUERY } from '../../../twitchUrls'
+import { getTwitchChannelUrl, getTwitchChatTarget, parseTwitchChannelLogin, TWITCH_LIVE_AUTOPLAY_QUERY } from '../../../twitchUrls'
 import { getStreamTogetherRows } from '../../helpers/streamTogether'
 import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
@@ -817,8 +818,11 @@ import { createWatchTimeTracker } from '../../helpers/watchTimeTracker'
 import { useTwitchLiveInfo } from '../../composables/useTwitchLiveInfo'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
+import { openDownloadFiles } from '../../helpers/downloadFiles'
 import { downloadedFileMimeType, downloadFileTitle, findExternalMediaDownload, isSectionDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
 import { holdMedia } from '../../helpers/watchedDownloads'
+import { useSavedTwitchChat } from '../../composables/useSavedTwitchChat'
+import { parseDownloadTimestamp } from '../../../ytDlpArguments'
 import { mapExternalPlaybackMetadata } from '../../../ytDlpMetadata'
 import { withTabTitle } from '../../helpers/tabTitles'
 import { openButtonMenu } from '../../helpers/buttonMenu'
@@ -839,6 +843,13 @@ const { tabId, isTabPresented } = useTabContext()
 const isIncognitoTab = useIncognitoTab()
 /** Whether the media plays from a download of only a section of it, whose timeline isn't the media's */
 const playsSection = ref(false)
+/** The second of the media that such a section starts at */
+const sectionStart = ref(0)
+/** The downloaded files the page plays, which iOS only opens for as long as it does */
+let openedFiles = null
+const { savedChat, openChat, closeChat: closeSavedChat } = useSavedTwitchChat()
+// Custom arguments can also cut the download, which only its saved chat knows the start of
+const chatTimeOffset = computed(() => playsSection.value ? savedChat.value?.file.value?.video.start ?? sectionStart.value : 0)
 // Incognito tabs still resume from saved progress, but save nothing. A
 // section's end doesn't mean the whole media was watched.
 const savesHistory = computed(() => store.getters.getRememberHistory && !isIncognitoTab.value && !playsSection.value)
@@ -2473,8 +2484,8 @@ function loadFeedChapters(url, generation) {
  */
 function downloadRecordsLoaded() {
   const settled = state => state.downloads?.ytDlpDownloadsLoaded || state.downloads?.ytDlpDownloadsLoadFailed
-  // Builds without yt-dlp never read any
-  if (process.env.IS_IOS || !supportsYtDlp || !enableDownloads.value || settled(store.state)) return Promise.resolve()
+  // Builds without yt-dlp never read any, and iOS plays only the downloads that Downloads opens here
+  if ((process.env.IS_IOS && route.query.downloadId === undefined) || !supportsYtDlp || !enableDownloads.value || settled(store.state)) return Promise.resolve()
   return new Promise((resolve) => {
     const done = () => {
       clearTimeout(timer)
@@ -2491,27 +2502,31 @@ function downloadRecordsLoaded() {
  * listening offline, with what its feed, the history and the download know
  * about it.
  * @param {string} url
- * @returns {{ info: import('../../../main/ytDlpPlayback').YtDlpPlaybackInfo, source: object, downloadId: number, section: boolean } | null}
+ * @param {boolean} [unavailable] whether the site doesn't have the media anymore, so any download of it plays
+ * @returns {Promise<{ info: import('../../../main/ytDlpPlayback').YtDlpPlaybackInfo, source: object, downloadId: number, section: boolean, sectionStart: number, files: import('../../helpers/downloadFiles').OpenDownloadFiles } | null>}
  */
-function getDownloadedPlayback(url) {
-  // iOS plays downloads in its own player, from the Downloads page
-  if (process.env.IS_IOS || !enableDownloads.value || streamedUrl === url) return null
+async function getDownloadedPlayback(url, unavailable = false) {
+  if (!enableDownloads.value || streamedUrl === url) return null
   const local = findExternalMediaDownload(store.getters.getYtDlpDownloads, url, {
     downloadId: route.query.downloadId,
-    filePath: route.query.downloadFilePath
+    filePath: route.query.downloadFilePath,
+    unavailable
   })
-  if (!local) return null
+  // iOS plays other downloads in its own player, from the Downloads page
+  if (!local || (process.env.IS_IOS && !local.download.chatFile)) return null
   const { download, file } = local
+  const files = await openDownloadFiles(download, file)
+  if (files === null) return null
+  const fileUrl = files.url
   const mimeType = downloadedFileMimeType(download, file)
-  const fileUrl = process.env.IS_CAPACITOR
-    ? Capacitor.convertFileSrc(file.path)
-    : `downloadmedia://file/${download.id}/media?path=${encodeURIComponent(file.path)}`
   const duration = Number.isFinite(file.duration) && file.duration > 0 ? file.duration : null
   const audioOnly = download.mode === 'audio' || mimeType.startsWith('audio/')
   const hasDimensions = Number.isInteger(file.width) && Number.isInteger(file.height)
   return {
     downloadId: download.id,
     section: isSectionDownload(download),
+    sectionStart: parseDownloadTimestamp(download.retryPayload.startTime) ?? 0,
+    files,
     info: {
       version: null,
       rateLimitFallback: false,
@@ -2569,6 +2584,43 @@ function getDownloadedPlayback(url) {
   }
 }
 
+function releaseDownloadedFiles() {
+  closeSavedChat()
+  openedFiles?.release()
+  openedFiles = null
+}
+
+/**
+ * Fills in what the saved chat of a downloaded VOD knows about it, which
+ * Twitch may have deleted.
+ * @param {import('../../helpers/twitchChatFile').OpenChatFile | null} file null when it can't be read
+ * @param {number} generation
+ */
+function applySavedChatVideo(file, generation) {
+  if (!file || generation !== loadGeneration || !info.value) return
+  const { video } = file
+  const { duration } = info.value
+  const channel = info.value.channel ?? video.channelName ?? video.channelLogin
+  info.value = {
+    ...info.value,
+    title: info.value.title || video.title,
+    description: info.value.description ?? video.description,
+    channel,
+    channelUrl: info.value.channelUrl ?? (channel && video.channelLogin ? getTwitchChannelUrl(video.channelLogin) : null),
+    liveStatus: 'was_live',
+    externalMetadata: {
+      ...info.value.externalMetadata,
+      ...mapExternalPlaybackMetadata({
+        duration,
+        timestamp: video.createdAt === null ? null : video.createdAt / 1000,
+        // Those of a part of the video would be off
+        chapters: playsSection.value ? [] : video.chapters
+      })
+    }
+  }
+  setTabTitle(info.value.title || hostname.value)
+}
+
 /**
  * @param {unknown} url
  * @param {boolean} [useCookies]
@@ -2587,6 +2639,7 @@ function retryMedia(url, useCookies) {
 async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback'), retriedPlayback = null, refreshCache = false) {
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
+  releaseDownloadedFiles()
   feedChaptersController?.abort()
   feedChaptersController = null
   feedChapters.value = []
@@ -2616,6 +2669,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   info.value = null
   source.value = null
   playsSection.value = false
+  sectionStart.value = 0
   sourceFromCache = false
   mediaPlaying = false
   mediaStarted = false
@@ -2674,7 +2728,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     // The cleanup may be removing the file, so it streams instead
     await mediaHold?.ready
     if (generation !== loadGeneration) return
-    const downloaded = mediaHold?.held !== false ? getDownloadedPlayback(url) : null
+    let downloaded = mediaHold?.held !== false ? await getDownloadedPlayback(url) : null
     const result = downloaded ?? await getExternalYtDlpPlaybackSource(url, useCookies, {
       cacheKey: buildYtDlpPlaybackCacheKey(store.getters),
       persist: !isIncognitoTab.value,
@@ -2682,13 +2736,21 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
       // Like preloaded episodes, so opening one again soon doesn't wait for yt-dlp. Read
       // once the metadata is cached, when a tab restored at startup has read the feeds.
       get mediaFile() { return isRssFeedMediaUrl(url) }
+    }).catch(async error => {
+      // Such as a Twitch VOD, which Twitch deletes after a few weeks
+      if (generation === loadGeneration) downloaded = await getDownloadedPlayback(url, true)
+      if (downloaded === null) throw error
+      return downloaded
     })
     await Promise.all([historyRead, rssRead])
     if (generation !== loadGeneration) {
+      downloaded?.files.release()
       releaseTwitchVodRegistration(result.source)
       return
     }
     playsSection.value = downloaded?.section === true
+    sectionStart.value = downloaded?.sectionStart ?? 0
+    openedFiles = downloaded?.files ?? null
     if (downloaded) {
       const { downloadTitle, ...downloadedInfo } = downloaded.info
       const fileInfo = withMediaFileMetadataFor(url, downloadedInfo)
@@ -2701,6 +2763,8 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
       setTabTitle(info.value.title || hostname.value)
       return
     }
+    // Before the player loads, which doesn't wait for it, so the panel never asks Twitch
+    if (downloaded?.files.chatUrl) openChat(downloaded.files.chatUrl).then(file => applySavedChatVideo(file, generation))
     loadFeedChapters(url, generation)
     applyChannelPreferences()
     if (!result.source?.isLive) {
@@ -2775,6 +2839,7 @@ onBeforeUnmount(() => {
   tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', {})
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
+  releaseDownloadedFiles()
   mediaHold?.release()
   feedChaptersController?.abort()
   layoutAnimator.cancel()

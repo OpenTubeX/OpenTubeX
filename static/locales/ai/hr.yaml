@@ -3348,6 +3348,16 @@ CommandPalette:
     Active Profile: Ovo je aktivni profil
     Video: Najprije otvorite videozapis
 Downloads:
+  Save Chat Replay: 'Spremi reprodukciju razgovora Twitch VOD-ova'
+  Chat Not Saved: 'Reprodukcija razgovora nije spremljena.'
+  Saved Twitch VOD:
+    Add: 'Dodaj spremljeni Twitch VOD'
+    Description: 'Odaberi Twitch VOD na ovom uređaju i njegov razgovor, spremljen kao JSON pomoću TwitchDownloadera, za zajedničku reprodukciju. Datoteke ostaju gdje jesu.'
+    Video File: 'Videodatoteka'
+    Chat File: 'Datoteka razgovora'
+    Invalid Chat: 'Ova datoteka nije razgovor Twitch VOD-a. Odaberi JSON datoteku razgovora iz TwitchDownloadera.'
+    Invalid Video: 'Ova se datoteka ne može reproducirati.'
+    Added: '„{title}” dodano u tvoja preuzimanja'
   Unsupported yt-dlp Option: 'Ova yt-dlp opcija nije dopuštena: {option}'
   Customize Download: 'Prilagodi…'
   Download Started: 'Započelo je preuzimanje „{title}”'
@@ -3446,6 +3456,7 @@ Downloads:
   System Downloads Folder: Sustavska mapa Preuzimanja
   Processing: Obrada…
   Activity:
+    Saving Chat: 'Spremanje reprodukcije razgovora…'
     Setting Up Tools: 'Postavljanje yt-dlp-a i FFmpeg-a…'
     Fetching Info: 'Dohvaćanje informacija o videu…'
     Solving Challenge: 'Rješavanje YouTubeova izazova…'

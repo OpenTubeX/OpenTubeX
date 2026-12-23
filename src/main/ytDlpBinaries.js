@@ -1,4 +1,4 @@
-import { captionTranslationArguments, jsRuntimeArguments } from '../ytDlpArguments'
+import { jsRuntimeArguments, pluginArguments } from '../ytDlpArguments'
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { chmod, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
@@ -190,25 +190,26 @@ export async function prependJsRuntimeArgument(executable, args) {
   args.unshift(...jsRuntimeArguments(await getYtDlpVersion(executable), process.execPath))
 }
 
-// yt-dlp runs outside the app archive, so the build unpacks the plugin from it.
+// yt-dlp runs outside the app archive, so the build unpacks the plugins from it.
 const ytDlpPluginDirectory = join(__dirname, process.env.NODE_ENV === 'development' ? '../../dist/ytDlpPlugins' : 'ytDlpPlugins')
   .replace(/\.asar([\\/])/, '.asar.unpacked$1')
 /** @type {boolean | undefined} */
-let ytDlpPluginInstalled
+let ytDlpPluginsInstalled
 
 /**
  * @param {string} executable
  * @param {string[]} args
  */
-export async function prependCaptionTranslationArguments(executable, args) {
-  // yt-dlp stops when the post-processor is missing, as in builds that leave the plugin out
-  ytDlpPluginInstalled ??= existsSync(
-    join(ytDlpPluginDirectory, 'opentubex/yt_dlp_plugins/postprocessor/opentubex_caption_translation.py'))
-  if (!ytDlpPluginInstalled) return
-  // Translating on the device promises to send no text anywhere, which the post-processor's fallback does
-  if (await readSetting('translationService') === 'device') return
+export async function prependPluginArguments(executable, args) {
+  // yt-dlp stops when a post-processor is missing, as in builds that leave the plugins out
+  ytDlpPluginsInstalled ??= ['opentubex_caption_translation.py', 'opentubex_twitch_chat.py']
+    .every(name => existsSync(join(ytDlpPluginDirectory, 'opentubex/yt_dlp_plugins/postprocessor', name)))
+  if (!ytDlpPluginsInstalled) return
   // Leading, so a custom argument missing its value cannot take one of these as its value.
-  args.unshift(...captionTranslationArguments(await getYtDlpVersion(executable), ytDlpPluginDirectory, args))
+  args.unshift(...pluginArguments(await getYtDlpVersion(executable), ytDlpPluginDirectory, args, {
+    // Translating on the device promises to send no text anywhere, which the post-processor's fallback does
+    translateCaptions: await readSetting('translationService') !== 'device'
+  }))
 }
 
 /** Makes `--js-runtimes node:<execPath>` start Electron as plain Node.js. */

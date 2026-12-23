@@ -2466,6 +2466,16 @@ CommandPalette:
     Active Profile: To jest aktywny profil
     Video: Najpierw otwórz film
 Downloads:
+  Save Chat Replay: 'Zapisuj powtórkę czatu VOD-ów z Twitcha'
+  Chat Not Saved: 'Powtórka czatu nie została zapisana.'
+  Saved Twitch VOD:
+    Add: 'Dodaj zapisany VOD z Twitcha'
+    Description: 'Wybierz VOD z Twitcha na tym urządzeniu i jego czat, zapisany jako JSON w TwitchDownloaderze, aby odtworzyć je razem. Pliki pozostają na swoim miejscu.'
+    Video File: 'Plik wideo'
+    Chat File: 'Plik czatu'
+    Invalid Chat: 'Ten plik nie jest czatem VOD-a z Twitcha. Wybierz plik czatu JSON z TwitchDownloadera.'
+    Invalid Video: 'Nie można odtworzyć tego pliku.'
+    Added: 'Dodano „{title}” do pobranych'
   Unsupported yt-dlp Option: 'Ta opcja yt-dlp jest niedozwolona: {option}'
   Customize Download: 'Dostosuj…'
   Download Started: 'Rozpoczęto pobieranie „{title}”'
@@ -2554,6 +2564,7 @@ Downloads:
   Additional yt-dlp Arguments: Dodatkowe argumenty yt-dlp
   Template Name Exists: Szablon pobierania o nazwie „{name}” już istnieje.
   Activity:
+    Saving Chat: 'Zapisywanie powtórki czatu…'
     Setting Up Tools: 'Konfigurowanie yt-dlp i FFmpeg…'
     Fetching Info: 'Pobieranie informacji o filmie…'
     Solving Challenge: 'Rozwiązywanie wyzwania YouTube…'

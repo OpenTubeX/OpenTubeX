@@ -243,8 +243,21 @@
             @click="showUrlPrompt = false"
           />
         </FtFlexBox>
+        <FtFlexBox>
+          <FtButton
+            variant="text"
+            :label="t('Downloads.Saved Twitch VOD.Add')"
+            :icon="['fas', 'folder-open']"
+            @click="openLocalVodPrompt"
+          />
+        </FtFlexBox>
       </div>
     </FtPrompt>
+    <AddLocalTwitchVodPrompt
+      v-if="showLocalVodPrompt && enableDownloads"
+      @added="handleLocalVodAdded"
+      @close="showLocalVodPrompt = false"
+    />
     <WatchVideoDownloadPrompt
       v-if="enableDownloads && selectedDownloadUrl"
       :key="selectedDownloadUrl"
@@ -265,6 +278,7 @@ import { ytDlp } from '../../helpers/ytDlp'
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import AddLocalTwitchVodPrompt from './AddLocalTwitchVodPrompt.vue'
 import DownloadRow from './DownloadRow.vue'
 import DownloadRemovePrompt from '../../components/DownloadRemovePrompt/DownloadRemovePrompt.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
@@ -293,6 +307,7 @@ const { locale, t } = useI18n()
 const router = useRouter()
 const pendingRemoval = ref(null)
 const showUrlPrompt = ref(false)
+const showLocalVodPrompt = ref(false)
 const downloadUrl = ref('')
 const selectedDownloadUrl = ref('')
 const enableDownloads = computed(() => store.getters.getEnableDownloads)
@@ -394,9 +409,20 @@ function openDownloadOptions() {
   downloadUrl.value = ''
 }
 
+function openLocalVodPrompt() {
+  showUrlPrompt.value = false
+  showLocalVodPrompt.value = true
+}
+
+function handleLocalVodAdded() {
+  showLocalVodPrompt.value = false
+  refreshDownloads().catch(error => console.warn('Could not refresh download history', error))
+}
+
 watch(enableDownloads, enabled => {
   if (!enabled) {
     showUrlPrompt.value = false
+    showLocalVodPrompt.value = false
     selectedDownloadUrl.value = ''
   }
 })
@@ -412,6 +438,7 @@ watch(() => store.getters.getSettingsWindowOpen, open => {
     refreshDownloads().catch(error => console.warn('Could not refresh download history', error))
   } else if (!store.getters.getSettingsWindowMinimized) {
     showUrlPrompt.value = false
+    showLocalVodPrompt.value = false
     selectedDownloadUrl.value = ''
     pendingRemoval.value = null
   }

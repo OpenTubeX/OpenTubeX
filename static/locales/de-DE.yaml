@@ -4676,6 +4676,7 @@ Downloads:
     Converting Subtitles: Untertitel werden umgewandelt…
     Converting Cover Art: Cover wird umgewandelt…
     Joining Files: Dateien werden zusammengefügt…
+    Saving Chat: 'Chat-Wiederholung wird gespeichert…'
     Moving Files: Dateien werden verschoben…
     Saving: Wird im Downloadordner gespeichert…
     Fixing File: Mediendatei wird repariert…
@@ -4793,6 +4794,16 @@ Downloads:
     Original: '{language} (Original)'
     Dubbed: '{language} (synchronisiert)'
     Descriptive: '{language} (Audiodeskription)'
+  Save Chat Replay: 'Chat-Wiederholung von Twitch-VODs speichern'
+  Chat Not Saved: 'Die Chat-Wiederholung wurde nicht gespeichert.'
+  Saved Twitch VOD:
+    Add: 'Gespeichertes Twitch-VOD hinzufügen'
+    Description: 'Wähle ein Twitch-VOD auf diesem Gerät und den dazugehörigen Chat, der mit TwitchDownloader als JSON gespeichert wurde, um beides zusammen abzuspielen. Die Dateien bleiben, wo sie sind.'
+    Video File: 'Videodatei'
+    Chat File: 'Chatdatei'
+    Invalid Chat: 'Diese Datei ist nicht der Chat eines Twitch-VODs. Wähle eine JSON-Chatdatei von TwitchDownloader.'
+    Invalid Video: 'Diese Datei kann nicht abgespielt werden.'
+    Added: '„{title}“ wurde zu deinen Downloads hinzugefügt'
   Embed Cover Art: Vorschaubild als Cover einbetten
   Embed Metadata: Titel, Autor, Beschreibung und Kapitel einbetten
   Additional yt-dlp Arguments: Zusätzliche yt-dlp-Argumente

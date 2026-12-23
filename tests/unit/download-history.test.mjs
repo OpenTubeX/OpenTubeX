@@ -85,7 +85,7 @@ const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js
   [sourceUrl('src/main/ytDlpAutomaticDownloads.js')]: {},
 }, {
   [sourceUrl('src/main/ytDlpBinaries.js')]: [
-    'downloadManagedFfmpeg', 'downloadManagedYtDlp', 'prependCaptionTranslationArguments', 'prependJsRuntimeArgument', 'pushProxyArgument',
+    'downloadManagedFfmpeg', 'downloadManagedYtDlp', 'prependPluginArguments', 'prependJsRuntimeArgument', 'pushProxyArgument',
     'resolveExecutable', 'resolveFfprobeExecutable', 'ytDlpEnvironment',
   ],
   [sourceUrl('src/main/ytDlpPlayback.js')]: ['pushYtDlpPlaybackAuthenticationArguments'],
@@ -121,6 +121,30 @@ test('moves files and links to the trash, but not a folder at a recorded path', 
   assert.deepEqual(trashedPaths, [replacedVideo, linkedVideo])
   assert.equal(existsSync(linkTarget), true)
   assert.equal(existsSync(join(replacedSubtitles, 'unrelated.txt')), true)
+})
+
+test('a Twitch VOD the user added stays on the disk, and its chat is served by the download alone', async () => {
+  const path = join(userData, 'stream.mp4')
+  const chatFile = join(userData, 'stream.json')
+  await writeFile(path, 'video')
+  await writeFile(chatFile, '{}')
+  assert.deepEqual(await downloads.addLocalTwitchVod({ path, chatFile }, { videoId: '../1' }), { error: 'invalid-media-url' })
+
+  const vod = { videoId: '123', title: 'A stream', author: 'Streamer', duration: 30, width: 0, startTime: '0:10:00', endTime: 'never' }
+  const { id } = await downloads.addLocalTwitchVod({ path, chatFile }, vod)
+  // Adding the file again keeps one entry
+  assert.equal((await downloads.addLocalTwitchVod({ path, chatFile }, vod)).id, id)
+  const record = (await downloads.handleYtDlpListDownloads(event)).find(record => record.id === id)
+  assert.deepEqual([record.status, record.availability, record.imported, record.chatFile], ['completed', 'available', true, chatFile])
+  assert.deepEqual([record.retryPayload.externalUrl, record.retryPayload.startTime, record.retryPayload.endTime], ['https://www.twitch.tv/videos/123', '0:10:00', ''])
+  assert.deepEqual(record.files, [{ videoId: '123', path, title: 'A stream', author: 'Streamer', duration: 30, available: true }])
+  assert.equal((await downloads.getYtDlpDownloadFile(id, '123', path))?.path, path)
+  assert.equal(await downloads.getYtDlpDownloadChatFile(id), chatFile)
+  assert.equal(await downloads.getYtDlpDownloadChatFile(403), null)
+
+  assert.equal(await downloads.handleYtDlpRemoveDownload(event, id, true), false)
+  await downloads.handleYtDlpClearDownloads(event, [id])
+  assert.equal(existsSync(path) && existsSync(chatFile), true)
 })
 
 test('trims only the oldest failed, canceled, and skipped records from the saved history', async () => {
