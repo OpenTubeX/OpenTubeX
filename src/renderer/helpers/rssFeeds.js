@@ -514,6 +514,16 @@ export async function refreshRssFeedsIfNeeded() {
 }
 
 /**
+ * Whether followed feeds without cached items wait for the check that loads
+ * them. Until then, they can't tell whether they are empty.
+ */
+export const rssFeedsLoadPending = computed(() => {
+  if (!crossWindowRefresh.checkPending.value) return false
+  const cachedUrls = getCachedRssFeedUrls()
+  return store.getters.getFollowedRssFeeds.some((/** @type {RssFeed} */ feed) => !cachedUrls.has(feed.url))
+})
+
+/**
  * The cached item whose media file is at `url`, such as a podcast episode, and
  * the followed feed it belongs to.
  * @param {string} url

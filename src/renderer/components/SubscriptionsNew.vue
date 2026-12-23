@@ -232,8 +232,7 @@ import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
 import {
   getFollowedChannels,
   platformFeed,
-  platformFeedCacheReady,
-  platformFeedRefreshing,
+  platformFeedLoading,
   platformSeenMarks,
   refreshPlatformFeed,
   refreshPlatformFeedIfNeeded
@@ -492,11 +491,8 @@ const hasAdditionalContent = computed(() => {
   return newShorts.value.length > 0 || newLive.value.length > 0 || newPosts.value.length > 0
 })
 
-// The feeds that their caches lack start loading once they loaded, so they don't show them empty before
+// The feeds that the cache lacks start loading once it loaded, so it doesn't show them empty before
 const rssFeedsLoading = computed(() => rssFeedsRefreshing.value || rssCacheLoading.value)
-const platformFeedLoading = computed(() => (
-  platformFeedRefreshing.value || (platformChannels.value.length > 0 && !platformFeedCacheReady.value)
-))
 
 const isLoading = computed(() => {
   if (props.activeCategory === 'platforms') {

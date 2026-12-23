@@ -95,9 +95,8 @@ import {
   platformFeed,
   platformFeedNextAutoRefresh,
   platformFeedFailedChannels,
-  platformFeedCacheReady,
   platformFeedLastRefresh,
-  platformFeedRefreshing,
+  platformFeedLoading,
   platformSeenMarks,
   refreshPlatformFeed,
   refreshPlatformFeedIfNeeded
@@ -156,8 +155,7 @@ const hasNewContentByCategory = computed(() => Object.fromEntries(allSections.va
 /** The new items that the panel shows, which Mark all as seen marks */
 const shownNewItems = computed(() => sections.value.flatMap(section => section.id === 'clips' ? [] : section.items.filter(item => item.isNew === true)))
 const hasNewContent = computed(() => shownNewItems.value.length > 0)
-// The channels that the cache lacks start loading once it loaded, so it doesn't show them empty before
-const isLoading = computed(() => platformFeedRefreshing.value || (channels.value.length > 0 && !platformFeedCacheReady.value))
+const isLoading = platformFeedLoading
 
 const failedChannels = computed(() => {
   const keys = new Set(channels.value.map(getPlatformChannelKey))

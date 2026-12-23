@@ -269,8 +269,8 @@ export function createCrossWindowRefresh(name) {
     })
   }
 
-  /** @type {Promise<void> | null} */
-  let pendingCheck = null
+  /** The check of `checkWhenIdle` that didn't run yet */
+  const pendingCheck = shallowRef(/** @type {Promise<void> | null} */ (null))
 
   /**
    * Runs `check` once no window refreshes. The windows run their checks one at
@@ -328,6 +328,12 @@ export function createCrossWindowRefresh(name) {
     refreshing,
 
     /**
+     * Whether a check of `checkWhenIdle` still has to run. It also waits for
+     * the checks of other windows, so what it would load doesn't load yet.
+     */
+    checkPending: computed(() => pendingCheck.value !== null),
+
+    /**
      * Checks whether the window needs a refresh once the running refreshes of
      * every window end, as they may not cover what changed since they started.
      * Calls made while the check waits share it.
@@ -337,14 +343,14 @@ export function createCrossWindowRefresh(name) {
      * another refresh.
      */
     checkWhenIdle(check) {
-      if (pendingCheck) return pendingCheck
+      if (pendingCheck.value) return pendingCheck.value
       const pending = startCheck((attempted) => {
         // Calls from now on need another check, as this one doesn't see what changed for them
-        pendingCheck = null
+        pendingCheck.value = null
         check(attempted)
       }, new Set(), null, null)
-        .finally(() => { if (pendingCheck === pending) pendingCheck = null })
-      pendingCheck = pending
+        .finally(() => { if (pendingCheck.value === pending) pendingCheck.value = null })
+      pendingCheck.value = pending
       return pending
     },
 
