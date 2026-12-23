@@ -45,6 +45,7 @@ export const GROUP_WEIGHT = 6
 // Search-only commands, such as local videos, rank after direct actions
 export const SEARCH_ONLY_PENALTY = 20
 // Broad queries match much of a large library; the palette lists the best ones
+// of each group, so a large history doesn't crowd out subscribed channels
 export const MAX_VIDEO_MATCHES = 50
 
 /**
@@ -122,16 +123,22 @@ export function filterCommandPaletteCommands(commands, query, locale) {
   const tokens = queryTokens(normalizedQuery)
   const shared = createSharedTextScorer(locale)
   const scored = []
-  const videos = []
+  /** @type {Map<string, { command: object, index: number, score: number }[]>} */
+  const videosByGroup = new Map()
   let index = 0
   for (const command of commands) {
     const score = scoreCommand(normalizedQuery, tokens, command, shared)
     const match = { command, index: index++, score }
     if (!Number.isFinite(score)) continue
-    if (command.localVideo) insertMatch(videos, match, MAX_VIDEO_MATCHES)
-    else scored.push(match)
+    if (command.localVideo) {
+      let videos = videosByGroup.get(command.group)
+      if (!videos) videosByGroup.set(command.group, videos = [])
+      insertMatch(videos, match, MAX_VIDEO_MATCHES)
+    } else {
+      scored.push(match)
+    }
   }
-  return scored.concat(videos)
+  return scored.concat(...videosByGroup.values())
     .sort(compareMatches)
     .map(({ command }) => command)
 }

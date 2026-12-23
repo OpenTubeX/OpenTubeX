@@ -303,10 +303,11 @@ function announceIndexedChannel(channelId) {
 /**
  * @param {string} channelId
  * @param {boolean} failed
+ * @param {boolean} videosOnly whether it only went through the video tabs
  */
-export async function setIndexedChannelCrawled(channelId, failed) {
+export async function setIndexedChannelCrawled(channelId, failed, videosOnly) {
   try {
-    await DBChannelIndexHandlers.setCrawled(channelId, failed)
+    await DBChannelIndexHandlers.setCrawled(channelId, failed, videosOnly)
   } catch (error) {
     logFailure(error)
     return

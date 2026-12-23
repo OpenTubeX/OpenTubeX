@@ -70,7 +70,7 @@
               class="commandPaletteResultsContent"
               role="listbox"
               :aria-label="t('CommandPalette.Results')"
-              :aria-busy="searchPending"
+              :aria-busy="resultsPending"
             >
               <template v-if="displayedCommands.length > 0">
                 <div
@@ -153,13 +153,13 @@
                 />
               </template>
               <p
-                v-else-if="!searchPending"
+                v-else-if="!resultsPending"
                 class="commandPaletteEmpty"
               >
                 {{ t('CommandPalette.No Results') }}
               </p>
               <FtLoader
-                v-if="searchPending"
+                v-if="resultsPending"
                 :tab-loading-indicator="false"
                 aria-hidden="true"
               />
@@ -244,17 +244,24 @@ const searchPending = ref(false)
 const videoRevision = ref(0)
 /** The saved videos of the subscribed channels, read once a search starts */
 const subscriptionVideos = shallowRef([])
+// Large libraries take seconds to read
+const subscriptionVideosPending = ref(false)
+const resultsPending = computed(() => searchPending.value || (subscriptionVideosPending.value && query.value.trim() !== ''))
 // Reading them parses every saved item of every subscription, which running a
 // command or switching tabs doesn't need.
 let subscriptionVideosRequested = false
 watch(() => query.value.trim() !== '', (searching) => {
   if (!searching || subscriptionVideosRequested) return
   subscriptionVideosRequested = true
+  subscriptionVideosPending.value = true
   findIndexedVideos(store.getters.getActiveProfile.subscriptions.map(channel => channel.id))
     .then(videos => {
       subscriptionVideos.value = videos
     })
     .catch(error => console.error(error))
+    .finally(() => {
+      subscriptionVideosPending.value = false
+    })
 }, { immediate: true })
 const downloadsById = new Map(Object.values(props.videoSources.downloads).map(download => [download.id, download]))
 const unsubscribeVideos = store.subscribe(mutation => {
@@ -422,11 +429,14 @@ const activeOptionId = computed(() => (
     ? optionId(selectedCommand.value)
     : undefined
 ))
-const resultStatus = computed(() => t(
-  'CommandPalette.Result Count',
-  { count: displayedCommands.value.length },
-  displayedCommands.value.length
-))
+// Not announced as no results while there may still be some
+const resultStatus = computed(() => resultsPending.value && displayedCommands.value.length === 0
+  ? ''
+  : t(
+      'CommandPalette.Result Count',
+      { count: displayedCommands.value.length },
+      displayedCommands.value.length
+    ))
 
 onBeforeMount(lockBodyScroll)
 

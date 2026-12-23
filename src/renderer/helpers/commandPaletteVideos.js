@@ -1,4 +1,4 @@
-import { ALIAS_WEIGHT, GROUP_WEIGHT, MAX_VIDEO_MATCHES, SEARCH_ONLY_PENALTY, createSharedTextScorer, insertMatch, normalizeCommandText, queryTokens, scoreQuery } from './commandPalette.js'
+import { ALIAS_WEIGHT, GROUP_WEIGHT, MAX_VIDEO_MATCHES, SEARCH_ONLY_PENALTY, compareMatches, createSharedTextScorer, insertMatch, normalizeCommandText, queryTokens, scoreQuery } from './commandPalette.js'
 import { runCooperatively, runSynchronously } from './cooperativeTask.js'
 import { downloadFileTitle, isDownloadPlaybackSupported, isExternalMediaDownload, playsDownloadFile } from './downloadPlayback.js'
 import { getExternalMediaHistoryId, isExternalMediaHistoryId } from './externalMediaHistory.js'
@@ -12,7 +12,7 @@ import { fuzzyTextScore, textCharacterMask } from './textSearch.js'
  * @returns {LocalVideoIndex}
  */
 export function createLibraryVideoIndex(context) {
-  return createLocalVideoIndex(() => iterateLibraryVideos(context))
+  return createLocalVideoIndex(() => iterateLibraryVideos(context), context.createShownTitleLookup)
 }
 
 /**
@@ -22,7 +22,7 @@ export function createLibraryVideoIndex(context) {
  * @returns {LocalVideoIndex}
  */
 export function createSubscriptionVideoIndex(context, videos) {
-  return createLocalVideoIndex(() => iterateSubscriptionVideos(context, videos))
+  return createLocalVideoIndex(() => iterateSubscriptionVideos(context, videos), context.createShownTitleLookup)
 }
 
 /**
@@ -31,19 +31,23 @@ export function createSubscriptionVideoIndex(context, videos) {
  * @property {string} group
  * @property {string[]} icon
  * @property {(video: object) => unknown} run
+ * @property {boolean} [fileTitles] whether the titles name files, which cards don't replace
  */
 
 /**
  * @typedef {object} LocalVideoIndex
  * @property {() => Generator<[object, LocalVideoSection, string]>} iterate
+ * @property {(() => ((video: object) => string | null) | null)} [createShownTitleLookup] see `original-text.js`
  * @property {Generator<[object, LocalVideoSection, string]> | null} pending what the index has yet to read
  * @property {boolean} complete whether it read every video
  * @property {string | null} locale
  * @property {object[]} videos
  * @property {LocalVideoSection[]} sections
  * @property {string[]} keys identify each entry across scans, as its position doesn't
- * @property {string[]} labels normalized titles
+ * @property {string[]} labels normalized titles, as cards show them
  * @property {number[]} labelMasks the `textCharacterMask` of each label
+ * @property {Map<number, { title: string, ownLabel: string }>} shownTitles the entries that cards show under
+ *   another title, with it and their normalized own one
  * @property {string[]} authors normalized channel names
  * @property {string[]} identifiers normalized video IDs
  * @property {Map<string, string>} normalizedAuthors channels repeat across videos, so they share their normalized names
@@ -54,16 +58,17 @@ export function createSubscriptionVideoIndex(context, videos) {
  * Searches read the library into an index as they go, so typing reads and
  * normalizes each title only once, and opening the palette reads nothing.
  * @param {() => Generator<[object, LocalVideoSection, string]>} iterate
+ * @param {LocalVideoIndex['createShownTitleLookup']} createShownTitleLookup
  * @returns {LocalVideoIndex}
  */
-function createLocalVideoIndex(iterate) {
-  const index = { iterate, locale: null }
+function createLocalVideoIndex(iterate, createShownTitleLookup) {
+  const index = { iterate, createShownTitleLookup, locale: null }
   resetLocalVideoIndex(index)
   return /** @type {LocalVideoIndex} */ (index)
 }
 
 /**
- * The best matching videos of the indexes, as palette commands, in the order
+ * The best matching videos of each index, as palette commands, in the order
  * `filterCommandPaletteCommands` ranks them.
  * @param {LocalVideoIndex[]} indexes
  * @param {string} query
@@ -97,13 +102,15 @@ function * searchSteps(indexes, query, locale) {
   const shared = createSharedTextScorer(locale)
   const normalize = text => normalizeCommandText(text, locale)
   /** @type {{ index: number, score: number, part: number, position: number }[]} */
-  const best = []
+  const matches = []
   for (let part = 0; part < indexes.length; part++) {
     const index = indexes[part]
+    const best = []
     if (index.locale !== locale) {
       resetLocalVideoIndex(index)
       index.locale = locale
     }
+    const shownTitle = index.createShownTitleLookup?.() ?? null
     let position = 0
     // Mirrors the fields of `localVideoCommand` that `scoreCommand` compares
     const bestFieldScore = token => {
@@ -116,19 +123,23 @@ function * searchSteps(indexes, query, locale) {
         shared.score(token, index.authors[position]) + ALIAS_WEIGHT,
         fuzzyTextScore(token, index.identifiers[position]) + ALIAS_WEIGHT
       )
+      const shown = index.shownTitles.get(position)
+      if (shown) score = Math.min(score, fuzzyTextScore(token, shown.ownLabel) + ALIAS_WEIGHT)
       return score <= GROUP_WEIGHT ? score : Math.min(score, shared.score(token, section.group) + GROUP_WEIGHT)
     }
     for (; ; position++) {
       if (position % VIDEOS_PER_STEP === 0) yield
       if (position === index.videos.length && (index.complete || !readLocalVideo(index, normalize))) break
+      if (shownTitle !== null) updateShownTitle(index, position, shownTitle, normalize)
       const score = scoreQuery(normalizedQuery, tokens, bestFieldScore)
       if (Number.isFinite(score)) {
         // Earlier indexes and videos win ties, as in the order they were listed
         insertMatch(best, { score: score + SEARCH_ONLY_PENALTY, index: part * 2 ** 32 + position, part, position }, MAX_VIDEO_MATCHES)
       }
     }
+    matches.push(...best)
   }
-  return best.map(({ part, position }) => (
+  return matches.sort(compareMatches).map(({ part, position }) => (
     localVideoCommand(indexes[part], position, `videos.local.${part}.${position}`)
   ))
 }
@@ -174,6 +185,25 @@ function readLocalVideo(index, normalize) {
   return true
 }
 
+/**
+ * Lists a video under the title its card shows. Cards load those on their
+ * own, so each search looks for ones that arrived since.
+ * @param {LocalVideoIndex} index
+ * @param {number} position
+ * @param {(video: object) => string | null} shownTitle
+ * @param {(text: string) => string} normalize
+ */
+function updateShownTitle(index, position, shownTitle, normalize) {
+  if (index.sections[position].fileTitles) return
+  const video = index.videos[position]
+  const title = shownTitle(video)
+  const previous = index.shownTitles.get(position)
+  if (!title || title === (previous?.title ?? video.title)) return
+  index.shownTitles.set(position, { title, ownLabel: previous?.ownLabel ?? index.labels[position] })
+  index.labels[position] = normalize(title)
+  index.labelMasks[position] = textCharacterMask(index.labels[position])
+}
+
 /** @param {LocalVideoIndex} index */
 function resetLocalVideoIndex(index) {
   index.pending = null
@@ -183,6 +213,7 @@ function resetLocalVideoIndex(index) {
   index.keys = []
   index.labels = []
   index.labelMasks = []
+  index.shownTitles = new Map()
   index.authors = []
   index.identifiers = []
   index.normalizedAuthors = new Map()
@@ -209,12 +240,13 @@ function localVideoCommand(index, position, id) {
   const video = index.videos[position]
   const section = index.sections[position]
   const author = videoAuthor(video)
+  const shownTitle = index.shownTitles.get(position)?.title
   return {
     id,
-    label: videoLabel(video),
+    label: shownTitle ?? videoLabel(video),
     group: section.group,
     detail: [section.source, author].filter(Boolean).join(' · '),
-    aliases: [section.source, author, video.videoId],
+    aliases: [section.source, author, video.videoId, ...(shownTitle === undefined ? [] : [videoLabel(video)])],
     icon: section.icon,
     searchOnly: true,
     localVideo: true,
@@ -271,6 +303,7 @@ function * iterateLibraryVideos(context) {
         source: sources.downloads,
         group,
         icon: ['fas', 'download'],
+        fileTitles: true,
         run: () => playDownloadedVideo(download.id, file),
       }, `download:${download.id}:${file.path ?? videoId}`]
     }

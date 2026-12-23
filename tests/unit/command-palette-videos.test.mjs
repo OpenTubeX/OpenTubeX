@@ -278,6 +278,41 @@ test('saved subscription videos rank after library videos that match as well', (
   ])
 })
 
+test('a large history leaves room for subscription videos that match as well', () => {
+  const videos = (prefix, count) => Array.from({ length: count }, (_, index) => ({ videoId: `${prefix}${index}`, title: `Mountain journey ${index}` }))
+  const videoContext = context({ history: videos('watched', 60), subscriptionGroup: 'Subscriptions' })
+  const matches = filterCommandPaletteCommands(searchLocalVideos([
+    createLibraryVideoIndex(videoContext),
+    createSubscriptionVideoIndex(videoContext, videos('saved', 60)),
+  ], 'mountain journey', 'en-US'), 'mountain journey', 'en-US')
+  const countGroup = name => matches.filter(({ group }) => group === name).length
+  assert.equal(countGroup('Local videos'), 50)
+  assert.equal(countGroup('Subscriptions'), 50)
+})
+
+test('videos are found by the title their cards show and by the one YouTube sent', () => {
+  const played = []
+  const shownTitles = new Map()
+  const videoContext = context({
+    subscriptionGroup: 'Subscriptions',
+    createShownTitleLookup: () => ({ videoId }) => shownTitles.get(videoId) ?? null,
+    playLibraryVideo: video => played.push(video.title),
+  })
+  const index = createSubscriptionVideoIndex(videoContext, [
+    { videoId: 'other', title: 'Valley walk' },
+    { videoId: 'translated', title: 'Autumn mountain hike' },
+  ])
+  assert.equal(searchLocalVideos([index], 'bergwanderung im herbst', 'en-US').length, 0)
+  // Cards can load their titles after the first search
+  shownTitles.set('translated', 'Bergwanderung im Herbst')
+  for (const query of ['bergwanderung im herbst', 'autumn mountain hike']) {
+    const matches = filterCommandPaletteCommands(searchLocalVideos([index], query, 'en-US'), query, 'en-US')
+    assert.deepEqual(matches.map(({ label }) => label), ['Bergwanderung im Herbst'], query)
+    matches[0].run()
+  }
+  assert.deepEqual(played, ['Autumn mountain hike', 'Autumn mountain hike'])
+})
+
 test('cooperative search preserves ranking and allows a newer query to cancel old work', async () => {
   const history = Array.from({ length: 2000 }, (_, index) => ({
     videoId: `video${index}`, title: `Journey through the mountains ${index}`, author: 'North Channel',

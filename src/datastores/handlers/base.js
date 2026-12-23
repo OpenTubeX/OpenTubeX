@@ -2310,12 +2310,13 @@ class ChannelIndex {
    * Records when the background indexer last went through a channel.
    * @param {string} channelId
    * @param {boolean} failed
+   * @param {boolean} videosOnly whether it only went through the video tabs
    */
-  static setCrawled(channelId, failed) {
+  static setCrawled(channelId, failed, videosOnly) {
     return this.queue(async () => {
       const _id = channelDocumentId(channelId)
       const channel = await db.channelIndex.findOneAsync({ _id })
-      await this._replace([{ complete: {}, savedAt: Date.now(), ...channel, _id, kind: 'channel', channelId, crawledAt: Date.now(), crawlFailed: failed }])
+      await this._replace([{ complete: {}, savedAt: Date.now(), ...channel, _id, kind: 'channel', channelId, crawledAt: Date.now(), crawlFailed: failed, crawledVideosOnly: videosOnly }])
     })
   }
 

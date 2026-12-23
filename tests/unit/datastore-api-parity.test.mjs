@@ -579,8 +579,8 @@ const recorded = {
     saveTab: [{ name: 'refuses a tab without items', args: [{ channelId, tab: 'videos' }], rejects: /^invalid channel index tab$/ }],
     savePlaylist: [{ name: 'refuses a playlist without videos', args: [{ playlistId: 'PL' }], rejects: /^invalid channel index playlist$/ }],
     setCrawled: [
-      { name: 'refuses a missing outcome', args: [channelId], rejects: /^invalid channel index channel$/ },
-      { name: 'saves the outcome', args: [channelId, false], result: 1, calls: [['setCrawled', [channelId, false]]], reply: 1 },
+      { name: 'refuses a missing outcome', args: [channelId, false], rejects: /^invalid channel index channel$/ },
+      { name: 'saves the outcome', args: [channelId, false, true], result: 1, calls: [['setCrawled', [channelId, false, true]]], reply: 1 },
     ],
     getChannel: [
       { name: 'refuses an ID that is no string', args: [5], rejects: /^invalid channel ID$/ },

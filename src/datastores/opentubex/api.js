@@ -390,7 +390,7 @@ export const channelIndex = defineDatastoreApi('channel index', {
   saveTab: { validate: ([write]) => check(isChannelIndexTabWrite(write), 'invalid channel index tab') },
   savePlaylist: { validate: ([write]) => check(isChannelIndexPlaylistWrite(write), 'invalid channel index playlist') },
   setCrawled: {
-    validate: ([channelId, failed]) => check(isChannelIndexId(channelId) && typeof failed === 'boolean', 'invalid channel index channel'),
+    validate: ([channelId, failed, videosOnly]) => check(isChannelIndexId(channelId) && typeof failed === 'boolean' && typeof videosOnly === 'boolean', 'invalid channel index channel'),
   },
   getChannel: { validate: ([channelId]) => check(isChannelIndexId(channelId), 'invalid channel ID') },
   getChannels: { validate: idList('invalid channel IDs') },
