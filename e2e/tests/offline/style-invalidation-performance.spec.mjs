@@ -125,9 +125,6 @@ test('scroller state changes restyle only the scroller', async ({ page }) => {
   await expectLocalRestyle(page, 'scrollbar state', viewport, { scrollbarState: true }, 30)
 })
 
-// The first Watch page of a session loads the player's styles. Custom
-// properties they declared on the root would restyle every element of the
-// page that Watch opens from, twice.
 test('a theme change restyles the page once', async ({ page }) => {
   // Dracula differs from the default themes in both color schemes.
   await goToSettingsSection(page, 'theme')
@@ -153,6 +150,9 @@ test('a theme change restyles the page once', async ({ page }) => {
   expect(countRestyled(events)).toBeLessThan(size * 2)
 })
 
+// The first Watch page of a session loads the player's styles. Custom
+// properties they declared on the root would restyle every element of the
+// page that Watch opens from, twice.
 test('loading the player styles does not restyle the page', async ({ page }) => {
   await openSettings(page)
   const { result: documentSize, events } = await traceBetweenStamps(page, 'player styles', () => page.evaluate(async () => {
