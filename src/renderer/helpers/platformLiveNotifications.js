@@ -220,7 +220,16 @@ function startPlatformChecks(platform) {
       if (!isAppHidden() && timer !== null && Date.now() - lastCheck >= LIVE_CHECK_INTERVAL_MS) check()
     },
     // A check that started before the app was hidden keeps the app awake until it ends.
-    checkWhileHidden: () => running ?? checkPlatformLiveStreams(platform),
+    checkWhileHidden() {
+      if (running) return running
+      requests = new AbortController()
+      running = checkPlatformLiveStreams(platform, requests.signal).finally(() => {
+        running = null
+        // Requested meanwhile, such as after a change of the channels
+        if (checkAgain) check()
+      })
+      return running
+    },
     stop() {
       stopped = true
       requests.abort()

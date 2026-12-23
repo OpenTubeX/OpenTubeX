@@ -27,7 +27,9 @@ class FakeYoutubeDL(bridge.yt_dlp.YoutubeDL):
 
     def extract_info(self, _url, download=False):
         return {
-            'title': 'Fixture',
+            # As for livestreams
+            'title': 'Fixture 2026-12-23 19:19',
+            'fulltitle': 'Fixture',
             'formats': [
                 {'format_id': '18', 'url': 'https://media.example/video',
                  'protocol': 'https', 'ext': 'mp4', 'fragments': [{'url': 'secret-fragment'}]},

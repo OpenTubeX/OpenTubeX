@@ -271,7 +271,7 @@ async function loadVideos(fetch, data, channel, options) {
   const videos = (await request(fetch, `${WEB_CHANNELS_URL}/${number}/videos`, options))?.data
   if (!Array.isArray(videos)) throw new Error('Kick returned no videos')
   const startedAt = timestamp(data.livestream?.start_time)
-  const recording = videos.find(video => video?.is_live === true || (startedAt && timestamp(video?.start_time) === startedAt))
+  const recording = videos.find(video => startedAt && timestamp(video?.start_time) === startedAt) ?? videos.find(video => video?.is_live === true)
   // A stream that ended since the request for the channel is only its recording by now
   const live = recording?.is_live === false
     ? null

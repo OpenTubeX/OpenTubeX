@@ -337,6 +337,8 @@ def _extract(request):
     if info is None:
         raise ValueError('yt-dlp returned no media')
     if not options['extract_flat']:
+        # yt-dlp appends the extraction's date and time to the title of a livestream, unlike to its fulltitle.
+        info['title'] = info.get('fulltitle') or info.get('title')
         formats = info.get('formats') or []
         info['formats'] = [{key: value for key, value in entry.items()
                             if key in ('format_id', 'url', 'manifest_url', 'http_headers',

@@ -138,9 +138,3 @@ test('skips storyboard fragment URLs that could add WebVTT cues', () => {
   // a rejected fragment that reaches the end of the video leaves no storyboard
   assert.equal(buildYtDlpStoryboardVtt([{ ...format, fragments: [fragments[1], { url: 'https://example.com/d.jpg', duration: 2 }] }], 2), null)
 })
-
-test('leaves out the time that yt-dlp adds to the titles of live streams', () => {
-  const title = info => parseYtDlpPlaybackInfo(`${JSON.stringify({ ...info, formats: [] })}\n`).title
-  assert.equal(title({ title: 'Going live 2026-12-23 19:19', is_live: true }), 'Going live')
-  assert.equal(title({ title: 'Recorded 2026-12-23 19:19', is_live: false }), 'Recorded 2026-12-23 19:19')
-})
