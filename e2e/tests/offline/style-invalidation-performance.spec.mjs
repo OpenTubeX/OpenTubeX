@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, openThemeGallery } from '../../helpers/app.mjs'
 import { mockCapacitorPhoneLayout } from '../../helpers/mobile.mjs'
 import { openMockedVideo, openPlayerOptions } from '../../helpers/player.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
@@ -128,6 +128,31 @@ test('scroller state changes restyle only the scroller', async ({ page }) => {
 // The first Watch page of a session loads the player's styles. Custom
 // properties they declared on the root would restyle every element of the
 // page that Watch opens from, twice.
+test('a theme change restyles the page once', async ({ page }) => {
+  // Dracula differs from the default themes in both color schemes.
+  await goToSettingsSection(page, 'theme')
+  await openThemeGallery(page)
+  const { result: size, events } = await traceBetweenStamps(page, 'theme change', () => page.evaluate(async () => {
+    const reveal = Promise.withResolvers()
+    const startViewTransition = document.startViewTransition.bind(document)
+    document.startViewTransition = update => {
+      const transition = startViewTransition(update)
+      reveal.resolve(transition.finished)
+      return transition
+    }
+    console.timeStamp('theme change start')
+    window.$store.dispatch('updateBaseTheme', 'dracula')
+    await reveal.promise
+    // The transition's end restyles in the next frame.
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    console.timeStamp('theme change end')
+    return document.querySelectorAll('*').length
+  }))
+  await expect(page.locator('body')).toHaveClass(/\bdracula\b/)
+  // The view transition itself, or elements fading their colors by themselves, would restyle the page again.
+  expect(countRestyled(events)).toBeLessThan(size * 2)
+})
+
 test('loading the player styles does not restyle the page', async ({ page }) => {
   await openSettings(page)
   const { result: documentSize, events } = await traceBetweenStamps(page, 'player styles', () => page.evaluate(async () => {

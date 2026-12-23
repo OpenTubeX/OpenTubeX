@@ -432,7 +432,9 @@ body,
   --switch-touch-height: var(--phone-touch-target, 48px);
 }
 
-::selection {
+/* Only the body, see helpers/highlightInheritance.js. */
+body::selection,
+:root.noHighlightInheritance body *::selection {
   color: var(--selection-text-color);
   background-color: var(--selection-background-color);
 }
@@ -2924,6 +2926,19 @@ a:any-link {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 200ms;
+}
+
+/* A theme change grows the new theme over the old one, see helpers/themeReveal.js. */
+:root.themeRevealActive::view-transition-group(root),
+:root.themeRevealActive::view-transition-old(root),
+:root.themeRevealActive::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+/* Captured by itself, the detached mini player would cover open dialogs. */
+:root.themeRevealActive .crossTabMiniPlayerLayer > .ftVideoPlayer {
+  view-transition-name: none;
 }
 
 /* Electron builds whose Chromium crashes on style updates in content-visibility

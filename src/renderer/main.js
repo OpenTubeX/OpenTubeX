@@ -1,6 +1,7 @@
 import './helpers/polyfills'
 import './helpers/relativeColorPolyfill'
 import './helpers/oklchLightnessScale'
+import './helpers/highlightInheritance'
 import './helpers/popoverPolyfill'
 import './i18n/startupLocales'
 import { supportsYtDlp } from './helpers/ytDlpCapabilities'

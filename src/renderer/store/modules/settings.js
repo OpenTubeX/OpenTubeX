@@ -1760,32 +1760,37 @@ const customActions = {
     commit, state, 'signalAccentColor', normalizeSignalAccentColor(value)
   ),
 
-  updateBaseTheme: ({ commit, rootGetters }, value) => updateValidatedSetting(
+  updateBaseTheme: ({ commit, rootGetters, state }, value) => updateOrderedSetting(
     commit,
+    state,
     'baseTheme',
     resolveBaseTheme(value, 'system', rootGetters.getCustomThemes)
   ),
 
-  updateSystemLightTheme: ({ commit, rootGetters }, value) => updateValidatedSetting(
+  updateSystemLightTheme: ({ commit, rootGetters, state }, value) => updateOrderedSetting(
     commit,
+    state,
     'systemLightTheme',
     resolveSystemTheme(value, 'light', rootGetters.getCustomThemes)
   ),
 
-  updateSystemDarkTheme: ({ commit, rootGetters }, value) => updateValidatedSetting(
+  updateSystemDarkTheme: ({ commit, rootGetters, state }, value) => updateOrderedSetting(
     commit,
+    state,
     'systemDarkTheme',
     resolveSystemTheme(value, 'dark', rootGetters.getCustomThemes)
   ),
 
-  updateMainColor: ({ commit }, value) => updateValidatedSetting(
+  updateMainColor: ({ commit, state }, value) => updateOrderedSetting(
     commit,
+    state,
     'mainColor',
     resolveColor(value, 'Red')
   ),
 
-  updateSecColor: ({ commit }, value) => updateValidatedSetting(
+  updateSecColor: ({ commit, state }, value) => updateOrderedSetting(
     commit,
+    state,
     'secColor',
     resolveColor(value, 'Blue')
   ),

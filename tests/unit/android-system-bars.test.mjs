@@ -16,6 +16,7 @@ test('status bar contrast uses the theme color while native video makes the WebV
     Capacitor: { isNativePlatform: () => true, isPluginAvailable: () => true },
     document: { body: {} },
     baseTheme,
+    followsSystemScheme: theme => theme === 'system' || theme === 'dynamic',
     getComputedStyle: () => ({ backgroundColor: 'rgba(0, 0, 0, 0)', getPropertyValue: name => name === '--bg-color' ? theme : '' }),
     calculateColorLuminance: color => color === '#f1f1f1' ? '#000000' : '#FFFFFF',
     setAndroidSystemBarsBackground: (color, followSystem) => { backgrounds.push([color, followSystem]); return Promise.resolve() },

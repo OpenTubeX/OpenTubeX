@@ -176,9 +176,11 @@ import { BUILTIN_BASE_THEME_VALUES } from '../../../constants'
 import {
   applyThemeToDocument,
   deleteCustomTheme,
+  isThemeApplied,
   loadCustomThemes,
   saveCustomTheme,
 } from '../../helpers/customTheme'
+import { revealTheme } from '../../helpers/themeReveal'
 import { colors } from '../../helpers/colors'
 import { openExternalLink, readFileWithPicker, showToast, writeFileWithPicker } from '../../helpers/utils'
 import { clipboard } from '../../platform/clipboard'
@@ -345,14 +347,16 @@ function closeEditor() {
   store.commit('setCustomThemeEditorOpen', false)
   cancelPendingColorPreviews()
   const selectedTheme = resolveSelectedTheme(store.getters.getBaseTheme)
-  applyThemeToDocument(
+  const theme = /** @type {const} */ ([
     selectedTheme,
     store.getters.getMainColor,
     store.getters.getSecColor,
     store.getters.getCustomThemes.find(({ id }) => id === customThemeIdFromValue(selectedTheme)) ?? null,
     store.getters.getMaterialSeedColor,
     store.getters.getSignalAccentColor
-  )
+  ])
+  // A saved theme already shows as the preview.
+  if (!isThemeApplied(...theme)) revealTheme(() => applyThemeToDocument(...theme))
   emit('close')
 }
 

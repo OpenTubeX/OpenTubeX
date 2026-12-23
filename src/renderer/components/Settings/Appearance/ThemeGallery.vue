@@ -369,13 +369,13 @@ async function switchTab() {
   document.getElementById(`theme-tab-${editing.value}`)?.focus()
 }
 
-async function selectTheme(section, value) {
-  if (value === 'dynamic') {
-    await store.dispatch('updateBaseTheme', value)
-    return
+/** Saves the settings at once, so they show as one theme change. */
+function selectTheme(section, value) {
+  if (value !== 'dynamic') {
+    store.dispatch(section === 'light' ? 'updateSystemLightTheme' : 'updateSystemDarkTheme', value)
+    if (mode.value === 'system') value = 'system'
   }
-  await store.dispatch(section === 'light' ? 'updateSystemLightTheme' : 'updateSystemDarkTheme', value)
-  await store.dispatch('updateBaseTheme', mode.value === 'system' ? 'system' : value)
+  store.dispatch('updateBaseTheme', value)
 }
 
 const activeThemes = computed(() => baseTheme.value === 'system'
@@ -780,6 +780,11 @@ watch(open, async (isOpen) => {
   border-radius: 50%;
   background-color: var(--primary-color);
   color: var(--text-with-main-color);
+  animation: selected-badge-in var(--motion-fast-spatial);
+}
+
+@keyframes selected-badge-in {
+  from { scale: 0; }
 }
 
 .optionNameRow {

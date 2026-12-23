@@ -32,15 +32,19 @@ test('Android fixed Material variants use the selectable accent with readable te
       await expect(gallery.getByRole('radio', { name: label, exact: true })).toBeChecked()
       await expect(section.getByRole('button', { name: 'Material accent color' })).toBeVisible()
       await expect(page.locator('body')).toHaveClass(/dynamicColors/)
-      const primaryFor = seed => page.evaluate(async seed => {
-        await document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('updateMaterialSeedColor', seed)
-        return getComputedStyle(document.body).getPropertyValue('--primary-color').trim()
-      }, seed)
+      // The colors apply as their reveal starts.
+      const revealed = () => expect(page.locator('html')).not.toHaveClass(/themeRevealActive/)
+      const primaryFor = async seed => {
+        await page.evaluate(seed => document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('updateMaterialSeedColor', seed), seed)
+        await revealed()
+        return page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--primary-color').trim())
+      }
       const seeded = [await primaryFor('#006a6a'), await primaryFor('#b3261e')]
       assert.notEqual(seeded[0], seeded[1], `${theme}: accent follows the seed`)
       const wallpaper = section.getByRole('button', { name: 'Wallpaper colors' })
       await wallpaper.click()
       await expect(wallpaper).toHaveAttribute('aria-pressed', 'true')
+      await revealed()
       const systemPrimary = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--md-sys-color-primary').trim())
       assert.equal(await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getMaterialSeedColor), 'system')
       // The swatch previews the light scheme.
