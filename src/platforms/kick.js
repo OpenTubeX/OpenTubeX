@@ -16,7 +16,7 @@ import { getPlatformMetadata } from './routes.js'
  * @typedef {import('./types.js').PlatformFetch} PlatformFetch
  * @typedef {import('./types.js').PlatformItem} PlatformItem
  * @typedef {import('./types.js').PlatformPage} PlatformPage
- * @typedef {{ signal?: AbortSignal, background?: boolean }} RequestOptions `background` requests wait for their turn
+ * @typedef {{ signal?: AbortSignal, perWindow?: number }} RequestOptions requests in the background have a `perWindow`, and wait until fewer started in the last window
  */
 
 const PLATFORM = 'kick'
@@ -30,13 +30,17 @@ const CLIPS_CONTINUATION_PATTERN = /^(\d{1,20}):([\w=+/-]{1,500})$/
 const MIN_SEARCH_LENGTH = 3
 
 /**
- * Kick answers about 50 requests of an address within 10 seconds, and then
- * none for about 5. Requests in the background stay below that, so that the
- * pages the user opens meanwhile still load.
+ * Kick answers some clients only about 100 requests of an address per minute,
+ * and refuses the rest until the minute is over. It answers Chromium more, but
+ * the mobile apps load natively. So requests in the background are spread out,
+ * and wait for the next minute once Kick refuses one. The pages the user opens
+ * don't wait. On desktop, the feed and the live checks run in different
+ * processes, which don't see each other's requests, so each has its own share.
  */
 const RATE_WINDOW_MS = 10_000
-const BACKGROUND_REQUESTS_PER_WINDOW = 35
-const RATE_LIMIT_PAUSE_MS = 6000
+const FEED_REQUESTS_PER_WINDOW = 35
+const LIVE_CHECK_REQUESTS_PER_WINDOW = 12
+const RATE_LIMIT_PAUSE_MS = 60_000
 const LIVE_CHECK_CONCURRENCY = 4
 /** When the requests of the last window started, the oldest first */
 let requestTimes = /** @type {number[]} */ ([])
@@ -64,18 +68,20 @@ function delay(ms, signal) {
 }
 
 /**
- * Waits until Kick takes another request.
+ * Waits until a request in the background may start.
  * @param {RequestOptions} options
  */
-async function takeTurn({ signal, background = false }) {
+async function takeTurn({ signal, perWindow }) {
   for (;;) {
     signal?.throwIfAborted()
     const now = Date.now()
     requestTimes = requestTimes.filter(time => now - time < RATE_WINDOW_MS)
-    const wait = Math.max(
-      keepsRejecting ? 0 : pausedUntil - now,
-      background && requestTimes.length >= BACKGROUND_REQUESTS_PER_WINDOW ? requestTimes[0] + RATE_WINDOW_MS - now : 0
-    )
+    const wait = perWindow === undefined
+      ? 0
+      : Math.max(
+          keepsRejecting ? 0 : pausedUntil - now,
+          requestTimes.length >= perWindow ? requestTimes[requestTimes.length - perWindow] + RATE_WINDOW_MS - now : 0
+        )
     if (wait <= 0) {
       requestTimes.push(now)
       return
@@ -85,7 +91,7 @@ async function takeTurn({ signal, background = false }) {
 }
 
 /**
- * Loads JSON from Kick, again once when it took too many requests before.
+ * Loads JSON from Kick, in the background again once when it took too many requests before.
  * @param {PlatformFetch} fetch
  * @param {string} url
  * @param {RequestOptions} [options]
@@ -100,9 +106,9 @@ async function request(fetch, url, options = {}) {
       return readPlatformResponse(response, 'Kick')
     }
     if (repeated) keepsRejecting = true
-    if (keepsRejecting) return readPlatformResponse(response, 'Kick')
-    await response.body?.cancel()
     pausedUntil = Date.now() + RATE_LIMIT_PAUSE_MS
+    if (keepsRejecting || options.perWindow === undefined) return readPlatformResponse(response, 'Kick')
+    await response.body?.cancel()
   }
 }
 
@@ -356,7 +362,7 @@ async function findArchiveId(fetch, slug, streamId, options) {
  * @throws when it could check none of them
  */
 export async function fetchKickLiveStreams(fetch, channels, signal) {
-  const options = { signal, background: true }
+  const options = { signal, perWindow: LIVE_CHECK_REQUESTS_PER_WINDOW }
   const pending = channels.filter(channel => isKickSlug(channel.id))
   const total = pending.length
   /** @type {PlatformItem[]} */
@@ -420,7 +426,7 @@ const kick = {
   },
 
   async getLatestItems(fetch, channel, signal) {
-    const options = { signal, background: true }
+    const options = { signal, perWindow: FEED_REQUESTS_PER_WINDOW }
     const data = await requestChannel(fetch, channel.id, options)
     // Such as a renamed channel, which keeps the items it had
     if (!data) throw new Error('Kick returned no channel')

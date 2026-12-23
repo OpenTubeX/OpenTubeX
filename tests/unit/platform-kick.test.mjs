@@ -184,36 +184,40 @@ test('stays below the rate limit of Kick in the background, and waits it out onc
     requests++
     return limited ? new Response('', { status: 429 }) : Response.json({ data: null })
   }
-  const channels = Array.from({ length: 60 }, (_, index) => ({ id: `user${index}`, name: `User ${index}` }))
+  const channels = Array.from({ length: 20 }, (_, index) => ({ id: `user${index}`, name: `User ${index}` }))
   const checking = fetchKickLiveStreams(fetch, channels)
   await settle()
-  assert.equal(requests, 35)
+  // Leaves room for the feed, which the desktop app loads in another process
+  assert.equal(requests, 12)
   t.mock.timers.tick(10_000)
   await settle()
-  assert.equal(requests, 60)
+  assert.equal(requests, 20)
   assert.deepEqual(await checking, { live: [], failed: [] })
 
-  // Another app on the connection used up the limit
+  // Another app on the connection used up the limit. The pages the user opens don't wait
   t.mock.timers.tick(10_000)
   limited = true
+  await assert.rejects(kick.getChannel(fetch, 'example-user'), /429/)
+  // and the background does, until Kick answers again
   requests = 0
-  const loading = kick.getChannel(async (url, init) => {
-    const response = await fetch(url, init)
-    return response.ok ? Response.json(channel()) : response
-  }, 'example-user')
+  const waiting = fetchKickLiveStreams(fetch, channels.slice(0, 1))
+  await settle()
+  assert.equal(requests, 0)
+  t.mock.timers.tick(60_000)
   await settle()
   assert.equal(requests, 1)
   limited = false
-  t.mock.timers.tick(6000)
-  assert.equal((await loading).id, 'example-user')
+  t.mock.timers.tick(60_000)
+  assert.deepEqual(await waiting, { live: [], failed: [] })
 
   // While Kick keeps rejecting requests, the others fail without waiting
+  t.mock.timers.tick(10_000)
   limited = true
   requests = 0
-  const failing = assert.rejects(fetchKickLiveStreams(fetch, channels.slice(0, 20)), /429/)
+  const failing = assert.rejects(fetchKickLiveStreams(fetch, channels.slice(0, 8)), /429/)
   await settle()
-  t.mock.timers.tick(6000)
+  t.mock.timers.tick(60_000)
   await settle()
   await failing
-  assert.ok(requests <= 24, `${requests} requests`)
+  assert.ok(requests <= 12, `${requests} requests`)
 })
