@@ -1,6 +1,4 @@
-Highlights
-• Comments, descriptions, posts, captions, and live chat can now be translated on your device with Mozilla's language models, so no text leaves it. Live chat messages get a Translate button and can translate automatically, and your own Twitch messages can be sent in the stream's language.
-
 New features
-• Up Next can leave out videos saved in your playlists. A menu beside its title switches this and hiding subscribed channels.
+• Translating on the device now downloads missing language models only for translations you start, while downloaded ones keep updating. Under "Download language models" in the translation settings, you can download them automatically again, or be asked before each download.
+• Android, iOS, Desktop: Video and audio downloads, including those from other sites, can now be removed once you have watched them: turn on "Remove downloads after watching" in the download settings.
 …and more
