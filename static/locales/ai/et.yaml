@@ -1,20 +1,14 @@
 # Optional AI-generated translations for keys missing from ../et.yaml.
-Color Picker:
-  Hex Color: HEX-värv
-Maximize: Maksimeeri
 App Menu:
   Enter Inspect Element Mode: Elemendi uurimise režiim
   Navigate: Navigeeri
 Confirmations:
-  Never Ask Again: Ära enam küsi
   Settings Hint: Selle kinnituse saab uuesti sisse lülitada jaotises Seaded → Üldine → Küsi kinnitust enne…
 Tabs Unloaded To Free Memory: Mälu vabastamiseks laaditi välja {count} vahekaart, mida te pole hiljuti kasutanud | Mälu vabastamiseks laaditi välja {count} vahekaarti, mida te pole hiljuti kasutanud
 Resize Tab Bar: Muuda vahekaardiriba suurust
 Resize Panel: Muuda paneeli suurust
 Global:
   Ambient Mode: Ümbrusrežiim
-  Loading More: Laaditakse juurde
-  Show Blocked Item: Näita blokeeritud üksust
 Stats:
   Left of daily limit: "Sinu päevalimiidist ({limit}) on jäänud {duration}"
   Daily limit reached: "Päevalimiit ({limit}) on täis"
@@ -72,27 +66,15 @@ Stats:
   Channel speed note: Võimaluse korral kasutatakse selle asemel kanalite salvestatud esituskiirusi.
   Apply playback speed: Rakenda esituskiirus
   Imported watch time adjusted: Imporditud vaatamisaega on kohandatud
-  Reset statistics: Lähtesta statistika
-  Reset: Lähtesta
-  Reset confirmation: Kas soovite kindlasti kogu vaatamisstatistika lähtestada? Seda ei saa tagasi võtta.
-  Reset success: Vaatamisstatistika on lähtestatud
-  Less than a minute: < 1 min
-  Minutes: '{minutes} min'
-  Hours: '{hours} t'
-  Hours and minutes: '{hours} t {minutes} min'
 Home Page:
   Show in full on the overview: 'Näita ülevaates täielikult'
   Show in full on the overview description: 'Näitab kogu voogu siin ühe rea asemel, ilma eraldi vahekaardita.'
   Show in full on the overview only section description: 'Avaleht näitab ainult seda jaotist, seega näitab see alati kogu voogu.'
-  Overview: Ülevaade
   Keep disabled and hide this section: "Jäta keelatuks ja peida see jaotis"
   Familiar description: "Eelista vaatamata videoid kanalitelt, mis sulle juba meeldivad."
   Balanced description: "Sega tuttavaid kanaleid uutega, mis vastavad sinu huvidele."
   Explore description: "Anna rohkem ruumi uutele kanalitele, mis on seotud sinu huvidega."
-  Turn off recommendations: Lülita soovitused välja
-  Recommended for you: "Sulle soovitatud"
   Recommendations description: "Järjesta videoid oma seadmes vaatamisajaloo põhjal. Kanalite ID-d ja teemaotsingud saadetakse videote leidmiseks sinu valitud taustateenusele."
-  Enable recommendations: "Luba soovitused"
   Recommendations need history: "Soovituste saamiseks vaata mõnda videot, kui ajalugu on lubatud."
   No recommendations: "Soovitusi ei leitud. Proovi värskendada pärast rohkemate videote vaatamist."
   Recommendations unavailable: "Soovituste laadimine nurjus. Proovi hiljem uuesti."
@@ -105,30 +87,15 @@ Home Page:
   Familiar: "Tuttav"
   Balanced: "Tasakaalustatud"
   Explore: "Avasta"
-  Hide saved videos: Peida salvestatud videod
   Hide saved off: Väljas
   Hide saved favorites and Watch Later: Lemmikud ja Vaata hiljem
-  Hide saved all playlists: Kõik esitusloendid
-  Hide saved videos description: Salvestatud videod mõjutavad endiselt sinu soovitusi.
-  Hide music: "Peida muusika"
   Hide music description: "Peidab laulud ja muusikavideod, sealhulgas need, mida YouTube soovitab sinu YouTube Musicus kuulamise põhjal."
   Hide music in recommendations description: "Peidab laulud ja muusikavideod. Muusika, mida oled vaadanud või salvestanud, ei mõjuta enam sinu soovitusi."
   Related to: "Seotud videoga {title}"
   More from: "Rohkem kanalilt {channel}"
   Matches interest: "Vastab sinu huvile teema {topic} vastu"
   Related discovery privacy: "Seotud videote leidmiseks saadetakse ka videote identifikaatoreid."
-  Home: Avaleht
-  Customize: Kohanda avalehte
-  Done: Valmis
   Customize description: Vali kuvatavad jaotised ja järjesta need soovitud viisil.
-  Continue watching: Jätka vaatamist
-  New since last visit: Uus pärast viimast külastust
-  Watch queue: Vaatamisjärjekord
-  Recent playlists: Hiljutised esitusloendid
-  Recent downloads: Hiljutised allalaadimised
-  Upcoming reminders: Tulevased meeldetuletused
-  Watch statistics: Vaatamisstatistika
-  View all: Kuva kõik
   Previous shelf page: Eelmine jaotise {section} leht
   Next shelf page: Järgmine jaotise {section} leht
   Shelf page status: '{section}, leht {page}/{total}.'
@@ -148,11 +115,8 @@ Subscriptions:
   Channel Errors:
     Summary: "1 kanalit ei õnnestunud värskendada. | {count} kanalit ei õnnestunud värskendada."
     Toast: "Mõnda tellitud kanalit ei õnnestunud värskendada. Klõpsa nende vaatamiseks."
-    Hide Errors: "Peida vead"
-    Channel Hidden: "Kanali {channel} vead on peidetud. Saad need kanali tellimuse seadetes uuesti kuvada. Klõpsa tagasivõtmiseks."
   Cache Load Error: Salvestatud tellimuste vooge ei õnnestunud laadida.
   '{channel} is live': "{channel} on otse-eetris"
-  Mark As Unseen: Märgi mittenähtuks
   Copy Error Details: "Kopeeri tehnilised üksikasjad"
   Never show {type} from this channel in feeds again: Ära enam näita selle kanali sisu tüübiga {type} voogudes
   Refreshing Subscription Videos: Tellimuste videote värskendamine
@@ -169,16 +133,11 @@ Subscriptions:
   New Content Tabs: Uue sisu vahekaardid
   Show Tabbed View: Kuva vahekaartidega vaade
   Show Combined View: Kuva koondvaade
-  Newest First: Uuemad ees
-  Oldest First: Vanemad ees
   RSS Feeds:
     Feed: Voog
     All Feeds: Kõik vood
     Empty Feed Items: Selles voos pole praegu ühtegi üksust.
     Load More Items: Laadi rohkem kirjeid
-    Refreshing: RSS-voogude värskendamine
-    Tab: RSS
-    Followed Feeds: Jälgitavad RSS-vood
     Add Feed: Lisa voog
     Feed URL: RSS- või Atom-voo URL
     Remove Feed: Eemalda {feed}
@@ -195,9 +154,6 @@ Subscriptions:
       Title: Lisa voog RSSHubist
       Description: Vali RSSHubi eksemplar, teenus ja see, mida jälgida. Voo aadress koostatakse sinu eest.
       Instance: RSSHubi eksemplar
-      Service: Teenus
-      Search Services: Otsi teenuseid
-      Loading Services: Teenuste laadimine…
       Services Could Not Be Loaded: See eksemplar ei tagastanud oma teenuseid. Kontrolli aadressi või vali teine eksemplar.
       Feed Type: Voo tüüp
       Requires Configuration: See voog vajab eksemplaril lisaseadistust, seega ei pruugi see avalikel eksemplaridel töötada.
@@ -3599,24 +3555,12 @@ Yattee Server:
     Unreachable: Yattee serveriga ({instance}) ei saadud ühendust. Kontrolli URL-i ja kas server töötab jaotises Seaded → Täpsemad.
     Invalid response: Yattee server ({instance}) saatis soovitud andmete asemel veebilehe või muu loetamatu vastuse. Kontrolli URL-i jaotises Seadistused → Täpsemad seaded ja seda, kas serveri ees olev puhverserver blokeerib päringu.
 Yattee Fallback Warning: See päring läheb sinu seadistatud Yattee serverist mööda ja ühendub otse YouTube'iga, avaldades sinu IP-aadressi.
-Update With Package Manager: 'Uuenda {packageManager} abil:'
-Update Command Copied: 'Uuenduskäsk kopeeriti'
 App Update:
-  Update: Uuenda
-  Downloading: Uuenduse allalaadimine… {percent}%
-  Installing: Uuenduse paigaldamine. OpenTubeX suletakse, kuni Android selle paigaldab.
-  Updated By App: '{app} hoiab OpenTubeX-i ajakohasena.'
-  Open App: Ava {app}
   Permission Denied: Uuenduse paigaldamiseks luba OpenTubeX-il tundmatuid rakendusi installida.
-  Not Enough Storage: Uuenduse allalaadimiseks pole piisavalt vaba salvestusruumi.
-  Download Failed: Uuendust ei õnnestunud alla laadida.
-  Verification Failed: Allalaaditud uuendus ei läbinud kontrolli, seega seda ei paigaldatud.
   Install Failed: 'Android ei saanud uuendust paigaldada: {error}'
 Intel Build on Apple Silicon: 'Kasutad Apple silicon’iga Macis Inteli versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Apple siliconi versioon.'
 x64 Build on Windows on Arm: 'Kasutad Arm-protsessoriga Windowsi arvutis x64 versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Arm64 versioon.'
-Download for Arm64: 'Laadi alla Arm64 jaoks'
 Outdated WebView: 'Android System WebView {version} on OpenTubeX jaoks liiga vana, seega võivad rakenduse osad paista katkised või mitte töötada. Värskendage Android System WebView versioonile {minimum} või uuemale või valige arendaja valikutes uuem WebView rakendus.'
-Update WebView: Uuenda
 Digital Wellbeing:
   Watch time limit almost reached: "Sinu päevase vaatamisaja limiidini on jäänud {duration}"
   Shorts limit almost reached: "Sinu päevase Shorts-videote limiidini on jäänud {duration}"
@@ -3948,14 +3892,6 @@ Emote Picker:
   Frequently Used: 'Sageli kasutatud'
 Hashtag:
   Load Error: Selle teemaviite videoid ei õnnestunud laadida.
-Date Picker:
-  Choose Month: Vali kuu ja aasta
-  Previous Month: Eelmine kuu
-  Next Month: Järgmine kuu
-  Previous Year: Eelmine aasta
-  Next Year: Järgmine aasta
-  Today: Täna
-  Clear: Tühjenda
 Close Confirmation:
   Running Downloads Message: 'Üks allalaadimine on veel pooleli. Kas soovid kindlasti OpenTubeX-ist väljuda? | Pooleliolevaid allalaadimisi: {count}. Kas soovid kindlasti OpenTubeX-ist väljuda?'
   Downloads Continue Later: 'Allalaadimised jätkuvad sealt, kus need peatusid, kui OpenTubeX uuesti avatakse. Otseülekannete salvestamine peatub ja seni salvestatu jääb alles.'
@@ -3965,7 +3901,6 @@ Restart Confirmation:
 Video Hidden From Lists: Video on otsingust, soovitustest ja tellimustest peidetud
 Video Shown In Lists Again: Video kuvatakse otsingus, soovitustes ja tellimustes taas
 Search Bar:
-  Open in New Tabs: Ava uutel vahelehtedel
   Videos Added to Queue: '{count} video lisati järjekorda | {count} videot lisati järjekorda'
   Videos Failed to Load: '{count} videot ei õnnestunud laadida ja see jäeti välja | {count} videot ei õnnestunud laadida ja need jäeti välja'
   Opened Videos in Background Tabs: '{count} video avati taustal vahelehel | {count} videot avati taustal vahelehtedel'

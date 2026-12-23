@@ -1,52 +1,5 @@
 # Optional AI-generated translations for keys missing from ../ar.yaml.
-Color Picker:
-  Hue: 'درجة اللون'
-  Opacity: العتامة
-  Backdrop Blur: طمس الخلفية
-  Hex Color: اللون السداسي
-  Apply Color: 'تطبيق'
-  Reset Color: إعادة ضبط
-  Copy Color: 'نسخ'
-  Copy From Another Color: نسخ من لون آخر
-  Color Copied: اللون منسوخ
-  Invalid Color: أدخل لونًا سداسيًا صالحًا
-  Clipboard Unavailable: الحافظة غير متاحة
-  Saturation and Brightness: التشبع والسطوع
-New Tab: علامة تبويب جديدة
-Maximize: 'تكبير'
-Restore: 'استعادة'
-Close Tab: إغلاق علامة التبويب
-App Menu:
-  About App: حول {appName}
-  Services: الخدمات
-  Hide App: إخفاء {appName}
-  Hide Others: إخفاء الآخرين
-  Show All: إظهار الكل
-  Quit App: إنهاء {appName}
-  Reopen Closed Window: إعادة فتح النافذة المغلقة
-  Paste and Match Style: لصق ومطابقة النمط
-  View: عرض
-  Enter Inspect Element Mode: الدخول إلى وضع فحص العناصر
-  GPU Internals: معلومات GPU الداخلية (chrome://gpu)
-  Navigate: التنقل
-  Next Tab: علامة التبويب التالية
-  Previous Tab: علامة التبويب السابقة
-  Help: مساعدة
-Close Confirmation:
-  Background Sync Warning: سيؤدي إنهاء التطبيق إلى إيقاف تحديث الاشتراكات في الخلفية.
-  Hide Window: إخفاء النافذة
-  Title: هل تريد إنهاء برنامج OpenTubeX؟
-  Message: هل أنت متأكد أنك تريد إنهاء OpenTubeX؟
-  Quit: 'إنهاء'
-  Never Ask Again: لا تسأل مرة أخرى
-  Running Downloads Message: 'التنزيلات التي لا تزال قيد التشغيل: {count}. هل أنت متأكد من أنك تريد إنهاء OpenTubeX؟ | لا يزال أحد التنزيلات قيد التشغيل. هل أنت متأكد من أنك تريد إنهاء OpenTubeX؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل أنت متأكد من أنك تريد إنهاء OpenTubeX؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل أنت متأكد من أنك تريد إنهاء OpenTubeX؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل أنت متأكد من أنك تريد إنهاء OpenTubeX؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل أنت متأكد من أنك تريد إنهاء OpenTubeX؟'
-  Downloads Continue Later: 'تستأنف التنزيلات من حيث توقفت عند فتح OpenTubeX مرة أخرى. تتوقف التسجيلات المباشرة وتحتفظ بما سجلته.'
-Close Window Confirmation:
-  Title: إغلاق النافذة؟
-  Message: 'تحتوي هذه النافذة على علامتي تبويب ({count}). هل تريد إغلاقها؟ | تحتوي هذه النافذة على {count} علامات تبويب. هل تريد إغلاقها؟ | تحتوي هذه النافذة على {count} علامة تبويب. هل تريد إغلاقها؟ | تحتوي هذه النافذة على {count} علامة تبويب. هل تريد إغلاقها؟'
-  Close Window: إغلاق النافذة
 Confirmations:
-  Never Ask Again: لا تسأل مرة أخرى
   Settings Hint: يمكنك إعادة تمكين هذا التأكيد في الإعدادات → عام → التأكيد قبل...
 Close Multiple Tabs Confirmation:
   Title: هل تريد إغلاق علامات تبويب متعددة؟
@@ -64,14 +17,7 @@ Tabs Unloaded To Free Memory: تم تفريغ {count} علامة تبويب لم
 Resize Tab Bar: تغيير حجم شريط علامات التبويب
 Resize Panel: تغيير حجم اللوحة
 Find in page: البحث في الصفحة
-Previous match: 'النتيجة السابقة'
-Next match: 'النتيجة التالية'
-Close find bar: إغلاق شريط البحث
-No matches: 'لا توجد نتائج'
-Version {versionNumber} is now available.: الإصدار {versionNumber} متاح الآن.
-See changes and update: انظر التغييرات والتحديث
 Dismiss: 'تجاهل'
-Update to {version}: التحديث إلى {version}
 Global:
   Ambient Mode: الوضع المحيط
   Loading More: جارٍ تحميل المزيد
@@ -3691,13 +3637,7 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: إنشاء اختصار على سطح المكتب
-Older Version Changes:
-  Title: "تغييرات من إصدار أقدم"
-  Message: "طُبّقت على مكتبتك التغييرات التي أجريتها في إصدار أقدم من OpenTubeX."
-  Backup: "أُنشئت أولًا نسخة احتياطية من كل جزء تغيّر من مكتبتك في مجلد ملفك الشخصي."
 Library Format Changed:
-  Title: "نُقلت المكتبة إلى تنسيق جديد"
-  Message: "تستخدم مكتبتك الآن تنسيق تخزين جديدًا."
   Older Versions: "يمكن للإصدارات الأقدم من OpenTubeX فتح مكتبتك كما كانت قبل هذا التحديث إلى أن تشغّل هذا الإصدار مرة أخرى. بعد ذلك تُحذف نسختها لتوفير المساحة."
 Invidious Fallback Warning: "يتجاوز هذا الطلب خادم Invidious الذي أعددته ويتصل مباشرةً بـ YouTube، مما يكشف عنوان IP الخاص بك."
 Automatically unloaded to free memory: "أُلغي تحميلها تلقائيًا لتحرير الذاكرة"
@@ -3757,8 +3697,6 @@ Yattee Server:
     Unreachable: تعذر الوصول إلى خادم Yattee ({instance}). تحقق من عنوان URL وما إذا كان الخادم يعمل من الإعدادات ← متقدم.
     Invalid response: أرسل خادم Yattee ({instance}) صفحة ويب أو استجابة أخرى غير مقروءة بدلًا من البيانات المطلوبة. تحقق من عنوان URL في الإعدادات ← متقدم، ومما إذا كان وكيل (proxy) أمام الخادم يحظر الطلب.
 Yattee Fallback Warning: يتجاوز هذا الطلب خادم Yattee الذي أعددته ويتصل مباشرةً بـ YouTube، مما يكشف عنوان IP الخاص بك.
-Update With Package Manager: 'التحديث باستخدام {packageManager}:'
-Update Command Copied: 'تم نسخ أمر التحديث'
 App Update:
   Update: تحديث
   Downloading: جارٍ تنزيل التحديث… {percent}%
@@ -3885,8 +3823,6 @@ Twitch Page:
   Offline: "غير متصل"
   No Followed Channels: "لا تتابع أي قنوات على Twitch بعد."
   No Followed Channels Live: "لا توجد قناة من القنوات التي تتابعها تبث مباشرةً الآن."
-New Incognito Tab: علامة تبويب جديدة للتصفح المتخفي
-Incognito Tab: علامة تبويب للتصفح المتخفي
 Text Translation:
   Translating, please wait: جارٍ الترجمة، يرجى الانتظار
   Translation failed: فشلت الترجمة
@@ -4109,16 +4045,5 @@ Emote Picker:
   Frequently Used: 'الأكثر استخدامًا'
 Hashtag:
   Load Error: تعذّر تحميل فيديوهات هذا الوسم.
-Date Picker:
-  Choose Month: اختر الشهر والسنة
-  Previous Month: الشهر السابق
-  Next Month: الشهر التالي
-  Previous Year: السنة السابقة
-  Next Year: السنة التالية
-  Today: اليوم
-  Clear: مسح
-Restart Confirmation:
-  Title: 'إعادة تشغيل OpenTubeX؟'
-  Message: 'التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | لا يزال أحد التنزيلات قيد التشغيل. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟'
 Video Hidden From Lists: تم إخفاء الفيديو من البحث والتوصيات والاشتراكات
 Video Shown In Lists Again: عاد الفيديو للظهور في البحث والتوصيات والاشتراكات

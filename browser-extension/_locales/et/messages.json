@@ -1,0 +1,44 @@
+{
+  "language": {
+    "message": "et",
+    "description": "Language code of this translation. Filled in automatically from the locale's folder name, don't translate."
+  },
+  "direction": {
+    "message": "ltr",
+    "description": "Writing direction of this translation. Filled in automatically from the locale's folder name, don't translate."
+  },
+  "extensionName": {
+    "message": "OpenTubeX-i kohalik API",
+    "description": "Name of the extension in the browser and the add-on stores. At most 75 characters. Local API is the name of a backend in the OpenTubeX app's settings."
+  },
+  "extensionDescription": {
+    "message": "Võimaldab OpenTubeX-i veebirakendusel kasutada kohalikku API-t ja seega sellega teha otsepäringuid YouTube'i.",
+    "description": "Short description in the browser and the add-on stores. At most 132 characters."
+  },
+  "optionsIntro": {
+    "message": "See lisamoodul (laiendus) toimib saidiga opentubex.org. Kui tahad kohalikku API-t kasutada ka oma OpenTubeX-i serveriga, siis lisa loendisse ka see."
+  },
+  "optionsScopeNote": {
+    "message": "Veebibrauserid ei saa laiendust ühe pordiga piirata ega alamdomeene välja jätta. Iga lisatud aadressi puhul muutuvad ka teiste veebirakenduste YouTube'i päringud selle serveri teistel portidel ja alamdomeenidel, näiteks app.tube.example.com.",
+    "description": "tube.example.com is the example server address in the field below."
+  },
+  "serverAddressLabel": {
+    "message": "Serveri aadress",
+    "description": "Label of the field for the address of a self-hosted OpenTubeX server."
+  },
+  "addButton": {
+    "message": "Lisa",
+    "description": "Button that adds the entered server address."
+  },
+  "removeButton": {
+    "message": "Eemalda",
+    "description": "Button next to an added server address that removes it."
+  },
+  "invalidAddressError": {
+    "message": "Sisesta https:// aadress või kohalikus arvutis toimiva serveri jaoks http://localhost ."
+  },
+  "permissionDeniedError": {
+    "message": "Seal toimimiseks vajab lisamoodul (laiendus) ligipääsu serverile.",
+    "description": "Shown when the user declines the browser's permission prompt for an added server."
+  }
+}
