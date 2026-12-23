@@ -2152,6 +2152,8 @@ Settings:
     Sync Failed: "Nem sikerült szinkronizálni a Twitch-csel: {error}"
   Odysee Account Settings:
     Odysee Account Settings: "Odysee-fiók"
+    Sign In Description: "Jelentkezzen be az Odysee-n követett csatornák szinkronizálásához."
+    Sync Follows: "Követett csatornák szinkronizálása az Odysee-ről"
     Sync Description: "Az Odysee-n követett vagy már nem követett csatornák az OpenTubeX-ben is megváltoznak. Amit itt követ, az nem módosítja Odysee-fiókját."
     Unofficial App Warning: "Az OpenTubeX nem hivatalos Odysee-alkalmazás. Az Odysee nem kínál korlátozott bejelentkezést más alkalmazásoknak, ezért ez a bejelentkezés a teljes fiókjához hozzáfér, beleértve a tárcáját is. Az OpenTubeX csak az e-mail-címét és a követett csatornáit használja."
     Sign In Explanation: "Az OpenTubeX úgy jelentkezik be, mint az Odysee tévéalkalmazása: a bejelentkezést az Odysee webhelyén hagyja jóvá, és az OpenTubeX soha nem látja a jelszavát. A bejelentkezés ezen az eszközön marad, és nem kerül szinkronizálásra vagy biztonsági mentésre."

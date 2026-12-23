@@ -77,7 +77,11 @@ export async function completeOdyseeSignIn(code, signal) {
   let saved = false
   try {
     const email = await fetchOdyseeAccountEmail(appFetch, tokens.accessToken, signal)
-    saved = !signal.aborted && await store.dispatch('updateOdyseeAccount', { ...tokens, email, signInId })
+    // Each sign-in asks again before following the account's channels here.
+    saved = !signal.aborted &&
+      await store.dispatch('updateOdyseeAccountSyncFollows', false) &&
+      !signal.aborted &&
+      await store.dispatch('updateOdyseeAccount', { ...tokens, email, signInId })
   } finally {
     // Cancelled, failed, or not saved, so Odysee can forget this sign-in too.
     if (!saved) await revokeOdyseeSignIn(appFetch, tokens.refreshToken).catch(error => console.warn(error))

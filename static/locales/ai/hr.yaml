@@ -2164,6 +2164,8 @@ Settings:
     Sync Failed: "Sinkronizacija s Twitchom nije uspjela: {error}"
   Odysee Account Settings:
     Odysee Account Settings: "Odysee račun"
+    Sign In Description: "Prijavi se za sinkronizaciju kanala koje pratiš na Odyseeju."
+    Sync Follows: "Sinkroniziraj praćene kanale s Odyseeja"
     Sync Description: "Kanali koje počneš ili prestaneš pratiti na Odyseeju mijenjaju se i u OpenTubeX-u. Ono što pratiš ovdje ne mijenja tvoj Odysee račun."
     Unofficial App Warning: "OpenTubeX nije službena Odysee aplikacija. Odysee drugim aplikacijama ne nudi ograničenu prijavu, pa ova prijava ima pristup cijelom tvom računu, uključujući novčanik. OpenTubeX koristi samo tvoju adresu e-pošte i kanale koje pratiš."
     Sign In Explanation: "OpenTubeX se prijavljuje kao Odyseejeva TV aplikacija: prijavu odobravaš na Odyseejevoj web-stranici, a OpenTubeX nikad ne vidi tvoju lozinku. Prijava ostaje na ovom uređaju i ne sinkronizira se niti sprema u sigurnosne kopije."

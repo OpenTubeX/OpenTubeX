@@ -2155,6 +2155,8 @@ Settings:
     Sync Failed: "N'haller ket goubredañ gant Twitch: {error}"
   Odysee Account Settings:
     Odysee Account Settings: "Kont Odysee"
+    Sign In Description: "Kevreit evit goubredañ ar chadennoù a heuilhit war Odysee."
+    Sync Follows: "Goubredañ ar chadennoù heuliet adalek Odysee"
     Sync Description: "Ar chadennoù a heuilhit pe a baouezit da heuliañ war Odysee a cheñch en OpenTubeX ivez. Ar pezh a heuilhit amañ ne cheñch ket ho kont Odysee."
     Unofficial App Warning: "OpenTubeX n'eo ket un arload ofisiel Odysee. Odysee ne ginnig kennask bevennet ebet d'an arloadoù all, setu e c'hall ar c'hennaskañ-mañ tizhout ho kont a-bezh, en o zouez ho yalc'h. OpenTubeX ne implij nemet ho chomlec'h postel hag ar chadennoù a heuilhit."
     Sign In Explanation: "OpenTubeX a gennask evel arload skinwel Odysee: aprouiñ a rit anezhañ war lec'hienn Odysee, ha ne wel morse OpenTubeX ho ker-tremen. Ar c'hennaskañ a chom war an trobarzhell-mañ ha n'eo ket goubredet nag enrollet en un enrolladenn gwarez."

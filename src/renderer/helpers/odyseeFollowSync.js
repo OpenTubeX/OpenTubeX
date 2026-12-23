@@ -18,9 +18,10 @@ import {
 } from './accountSync.js'
 
 // Brings the follows and unfollows of the signed-in Odysee account in, when
-// the app starts, when the feed refreshes, and after signing in. It only reads
-// from Odysee: a follow there is a change to one document with all settings
-// and playlists of the account, which could undo a change from elsewhere.
+// the app starts, when the feed refreshes, and when the sync is turned on. It
+// only reads from Odysee: a follow there is a change to one document with all
+// settings and playlists of the account, which could undo a change from
+// elsewhere.
 
 /**
  * @typedef {object} OdyseeSyncState
@@ -67,7 +68,7 @@ async function syncFollows(account) {
   const { getOdyseeChannels } = await import('../../platforms/odysee')
   const channels = new Map((await getOdyseeChannels(appFetch, missingIds)).map(channel => [channel.id, channel]))
   if (getOdyseeAccount()?.signInId !== account.signInId) throw new AccountChangedError('Signed out of Odysee during the sync')
-  if (isOdyseeUnused()) return false
+  if (!store.getters.getOdyseeAccountSyncFollows || isOdyseeUnused()) return false
 
   const { added, removedIds, nextIds } = diff()
   const newChannels = added.flatMap(({ id }) => channels.has(id) ? [toFollowedChannel(channels.get(id))] : [])
@@ -91,7 +92,7 @@ async function syncFollows(account) {
 }
 
 /**
- * Brings the follows and unfollows on Odysee in.
+ * Brings the follows and unfollows on Odysee in, while follow sync is on.
  * @param {object} [options]
  * @param {number} [options.ifOlderThan] skips the sync when it ran more recently, in milliseconds
  * @param {boolean} [options.manual] started by the user, who sees failures
@@ -108,8 +109,14 @@ export async function syncWithOdysee({ ifOlderThan = 0, manual = false, waitForO
       succeeded = false
       return
     }
-    if (Date.now() - getSyncState(account.signInId).syncedAt < ifOlderThan) return
     succeeded = await runAccountSyncPart(async () => {
+      const { syncedAt } = getSyncState(account.signInId)
+      if (!store.getters.getOdyseeAccountSyncFollows) {
+        // Turning the sync on again starts over, without the changes from meanwhile.
+        if (syncedAt !== 0) await updateSyncState(account.signInId, { follows: null, syncedAt: 0 })
+        return
+      }
+      if (Date.now() - syncedAt < ifOlderThan) return
       addedChannels = await syncFollows(account)
     }, manual, error => i18n.global.t('Settings.Odysee Account Settings.Sync Failed', { error }))
   }, !waitForOtherWork)
@@ -118,12 +125,13 @@ export async function syncWithOdysee({ ifOlderThan = 0, manual = false, waitForO
 }
 
 /**
- * Syncs once settings have loaded, and again after signing in or using Odysee again.
+ * Syncs once settings have loaded, and again whenever the sign-in or the sync
+ * setting change, or the user uses Odysee again.
  */
 export function startOdyseeFollowSync() {
   if (!supportsOdyseeAccount) return
   store.watch(
-    () => [getOdyseeAccount()?.signInId ?? '', isOdyseeUnused()].join('\n'),
+    () => [getOdyseeAccount()?.signInId ?? '', store.getters.getOdyseeAccountSyncFollows, isOdyseeUnused()].join('\n'),
     () => syncWithOdysee({ ifOlderThan: MIN_SYNC_INTERVAL_MS })
   )
   syncWithOdysee({ ifOlderThan: STARTUP_SYNC_INTERVAL_MS })
@@ -135,8 +143,8 @@ export function startOdyseeFollowSync() {
  * @type {import('./platformFeed').PlatformFeedHooks}
  */
 export const odyseePlatformFeedHooks = {
-  // Null without an account, so the refresh need not wait
-  beforeRefresh: () => getOdyseeAccount()
+  // Null without follow sync, so the refresh need not wait
+  beforeRefresh: () => store.getters.getOdyseeAccountSyncFollows && getOdyseeAccount()
     ? syncWithOdysee({ ifOlderThan: MIN_SYNC_INTERVAL_MS, waitForOtherWork: false, refreshFeed: false })
     : null
 }

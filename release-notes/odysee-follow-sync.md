@@ -3,4 +3,4 @@ category: feature
 platforms: [android, ios, desktop]
 ---
 
-You can sign in to Odysee in the Accounts & sync settings. The channels you follow on Odysee are then followed in OpenTubeX too, and later changes there come in on their own.
+You can sign in to Odysee in the Accounts & sync settings and sync the channels you follow there. OpenTubeX then follows them too, and later changes on Odysee come in on their own.

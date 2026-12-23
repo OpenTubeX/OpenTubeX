@@ -2124,6 +2124,8 @@ Settings:
     Sync Failed: "Impossible de synchroniser avec Twitch : {error}"
   Odysee Account Settings:
     Odysee Account Settings: "Compte Odysee"
+    Sign In Description: "Connectez-vous pour synchroniser les chaînes que vous suivez sur Odysee."
+    Sync Follows: "Synchroniser les chaînes suivies depuis Odysee"
     Sync Description: "Les chaînes que vous suivez ou ne suivez plus sur Odysee changent aussi dans OpenTubeX. Ce que vous suivez ici ne modifie pas votre compte Odysee."
     Unofficial App Warning: "OpenTubeX n’est pas une application officielle d’Odysee. Odysee ne propose pas de connexion limitée aux autres applications : cette connexion a donc accès à tout votre compte, y compris à son portefeuille. OpenTubeX n’utilise que votre adresse e-mail et les chaînes que vous suivez."
     Sign In Explanation: "OpenTubeX se connecte comme l’application TV d’Odysee : vous autorisez la connexion sur le site d’Odysee, et OpenTubeX ne voit jamais votre mot de passe. La connexion reste sur cet appareil et n’est ni synchronisée ni sauvegardée."
