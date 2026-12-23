@@ -940,6 +940,9 @@ Settings:
     Exact Publish Dates:
       Label: Montri precizajn publikigajn datojn
       Description: Montri datojn anstataŭ tempojn kiel “antaŭ 2 semajnoj”. Listoj, por kiuj YouTube ne donas precizan daton, ekzemple serĉrezultoj, konservas la relativan tempon. En abonfluoj, la plej novaj videoj ricevas datojn ĉe la sekva aktualigo.
+    Days in Durations:
+      Label: Montri tagojn en longaj daŭroj
+      Description: Montri tempojn de 24 horoj aŭ pli kiel “1:10:04:50”, kun la tagoj unue, anstataŭ “34:04:50”.
     Haptic Feedback: Haptika reago
     Ignore System Haptics Setting: Ignori la sisteman agordon pri haptiko
     Share Menu Playlist: Ludlisto por kunhavigitaj videaĵoj

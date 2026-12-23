@@ -979,6 +979,9 @@ Settings:
     Exact Publish Dates:
       Label: Prikaži točne datume objave
       Description: Prikaži datume namesto časov, kot je »pred 2 tednoma«. Seznami, za katere YouTube ne navede točnega datuma, na primer rezultati iskanja, ohranijo relativni čas. V virih naročnin dobijo najnovejši videoposnetki datume ob naslednji osvežitvi.
+    Days in Durations:
+      Label: Prikaži dneve pri dolgih trajanjih
+      Description: Prikaži čase, dolge 24 ur ali več, kot »1:10:04:50«, z dnevi na začetku, namesto »34:04:50«.
     Haptic Feedback: Haptični odziv
     Ignore System Haptics Setting: Prezri sistemsko nastavitev haptike
     Share Menu Playlist: Seznam predvajanja za deljene videoposnetke

@@ -332,6 +332,12 @@
         :title="t('Settings.General Settings.Exact Publish Dates.Label')"
         :icon="['fas', 'calendar-day']"
       />
+      <FtSettingSwitchRow
+        setting="showDaysInDurations"
+        :description="t('Settings.General Settings.Days in Durations.Description')"
+        :title="t('Settings.General Settings.Days in Durations.Label')"
+        :icon="['fas', 'hourglass-end']"
+      />
     </div>
   </FtSettingsSection>
 </template>

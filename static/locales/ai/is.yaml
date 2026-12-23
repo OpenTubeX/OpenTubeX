@@ -857,6 +857,9 @@ Settings:
     Exact Publish Dates:
       Label: Sýna nákvæmar útgáfudagsetningar
       Description: Sýna dagsetningar í stað tíma eins og „fyrir 2 vikum“. Listar þar sem YouTube gefur ekki upp nákvæma dagsetningu, svo sem leitarniðurstöður, halda afstæða tímanum. Í áskriftarstreymum fá nýjustu myndböndin dagsetningar við næstu uppfærslu.
+    Days in Durations:
+      Label: Sýna daga í löngum tímalengdum
+      Description: Sýna tíma sem er 24 klukkustundir eða lengri sem „1:10:04:50“, með dögum fremst, í stað „34:04:50“.
     Haptic Feedback: Snertisvörun
     Ignore System Haptics Setting: Hunsa kerfisstillingu snertisvörunar
     Share Menu Playlist: Spilunarlisti fyrir samnýtt myndskeið

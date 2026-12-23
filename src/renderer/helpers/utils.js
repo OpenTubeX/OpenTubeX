@@ -15,6 +15,7 @@ import { externalLinks } from '../platform/externalLinks'
 import { files } from '../platform/files'
 import { getAndroidSystemLocale } from './androidUi'
 export { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX }
+export { formatDurationAsTimestamp } from './durationFormat'
 
 // allowed characters in channel handle: A-Z, a-z, 0-9, -, _, .
 // https://support.google.com/youtube/answer/11585688#change_handle
@@ -701,35 +702,6 @@ export function createWebURL(path) {
 export function createStaticDataURL(path) {
   const url = createWebURL(path)
   return process.env.STATIC_DATA_VERSION ? `${url}?v=${process.env.STATIC_DATA_VERSION}` : url
-}
-
-/**
- * This formats the duration of a video in seconds into a user friendly timestamp.
- * It will return strings like LIVE or UPCOMING, without making any changes
- * @param {string|number} lengthSeconds the video duration in seconds or the strings LIVE or UPCOMING
- * @returns {string} timestamp or LIVE or UPCOMING
- */
-export function formatDurationAsTimestamp(lengthSeconds) {
-  if (typeof lengthSeconds === 'string') {
-    return lengthSeconds
-  }
-
-  // Media durations can include milliseconds; timestamps display whole seconds.
-  lengthSeconds = Math.floor(lengthSeconds)
-
-  // Match the player, which shows days past 24 hours (d:hh:mm:ss).
-  const parts = [
-    Math.floor(lengthSeconds / 86400),
-    Math.floor(lengthSeconds / 3600) % 24,
-    Math.floor(lengthSeconds / 60) % 60,
-    lengthSeconds % 60
-  ]
-  // Drop leading zero units but always keep minutes and seconds.
-  while (parts.length > 2 && parts[0] === 0) {
-    parts.shift()
-  }
-
-  return parts.map((part, index) => index === 0 ? part : String(part).padStart(2, '0')).join(':')
 }
 
 /**

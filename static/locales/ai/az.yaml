@@ -879,6 +879,9 @@ Settings:
     Exact Publish Dates:
       Label: Dəqiq dərc tarixlərini göstər
       Description: "“2 həftə əvvəl” kimi vaxtların əvəzinə tarixləri göstər. YouTube-un dəqiq tarix vermədiyi siyahılar, məsələn, axtarış nəticələri nisbi vaxtı saxlayır. Abunəlik lentlərində ən yeni videolar tarixləri növbəti yenilənmədə alır."
+    Days in Durations:
+      Label: Uzun müddətlərdə günləri göstər
+      Description: 24 saat və daha uzun müddətləri “34:04:50” əvəzinə günlər öndə olmaqla “1:10:04:50” kimi göstər.
     Haptic Feedback: Haptik rəy
     Ignore System Haptics Setting: Sistemin haptik ayarına məhəl qoyma
     Share Menu Playlist: Paylaşılan videolar üçün pleylist

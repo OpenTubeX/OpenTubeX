@@ -58,6 +58,7 @@ import { normalizeNavigationItems } from '../../../navigationItems.js'
 import { splitOutSettingValues } from '../../../datastores/settingsMigrations.js'
 import { migrateSyncServerUrl, migrateYouTubeAccount } from '../../helpers/settings-migrations.js'
 import { setDiagnosticLogging } from '../../helpers/diagnostics.js'
+import { setShowDaysInDurations } from '../../helpers/durationFormat.js'
 import { setAlwaysUseGoogleVideoBackupServer } from '../../helpers/player/googleVideoFallback.js'
 import { networkMetered } from '../../helpers/player/networkQualityLimit.js'
 import {
@@ -310,6 +311,10 @@ const sideEffectHandlers = {
 
   alwaysUseBackupMediaServer: (_store, value) => {
     setAlwaysUseGoogleVideoBackupServer(value === true)
+  },
+
+  showDaysInDurations: (_store, value) => {
+    setShowDaysInDurations(value === true)
   },
 
   useAiSlopList: ({ dispatch, getters }, value) => {

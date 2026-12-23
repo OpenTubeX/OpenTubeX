@@ -857,6 +857,9 @@ Settings:
     Exact Publish Dates:
       Label: Näytä tarkat julkaisupäivät
       Description: Näytä päivämäärät ”2 viikkoa sitten” -tyyppisten aikojen sijaan. Luettelot, joille YouTube ei anna tarkkaa päivämäärää, kuten hakutulokset, säilyttävät suhteellisen ajan. Tilaussyötteissä uusimmat videot saavat päivämäärät seuraavan päivityksen yhteydessä.
+    Days in Durations:
+      Label: Näytä päivät pitkissä kestoissa
+      Description: Näytä vähintään 24 tunnin ajat muodossa ”1:10:04:50”, päivät ensin, eikä muodossa ”34:04:50”.
     Haptic Feedback: Haptinen palaute
     Ignore System Haptics Setting: Ohita järjestelmän haptiikka-asetus
     Share Menu Playlist: Soittolista jaetuille videoille

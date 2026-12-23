@@ -857,6 +857,9 @@ Settings:
     Exact Publish Dates:
       Label: Zobrazovať presné dátumy publikovania
       Description: Zobrazovať dátumy namiesto údajov ako „pred 2 týždňami“. Zoznamy, pri ktorých YouTube neuvádza presný dátum, napríklad výsledky vyhľadávania, si ponechajú relatívny čas. V kanáloch odberov získajú najnovšie videá dátumy pri ďalšom obnovení.
+    Days in Durations:
+      Label: Zobrazovať dni pri dlhom trvaní
+      Description: Zobrazovať časy od 24 hodín ako „1:10:04:50“, s dňami na začiatku, namiesto „34:04:50“.
     Haptic Feedback: Haptická odozva
     Ignore System Haptics Setting: Ignorovať systémové nastavenie haptiky
     Share Menu Playlist: Playlist pre zdieľané videá

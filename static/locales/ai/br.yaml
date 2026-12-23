@@ -857,6 +857,9 @@ Settings:
     Exact Publish Dates:
       Label: Diskouez deiziadoù embann resis
       Description: Diskouez deiziadoù e-lec’h amzerioù evel “2 sizhun zo”. Al listennoù ma ne ro ket YouTube un deiziad resis evito, evel disoc’hoù ar c’hlask, a vir an amzer relativel. E gwazhioù ar c’houmanantoù e resevo ar videoioù nevesañ deiziadoù pa vint freskaet ar wech a zeu.
+    Days in Durations:
+      Label: Diskouez an deizioù er padoù hir
+      Description: Diskouez an amzerioù a 24 eur pe muioc’h evel “1:10:04:50”, an deizioù da gentañ, e-lec’h “34:04:50”.
     Haptic Feedback: Adstumm haptek
     Ignore System Haptics Setting: Na deurvout arventenn haptek ar reizhiad
     Share Menu Playlist: Roll-videoioù evit ar videoioù rannet

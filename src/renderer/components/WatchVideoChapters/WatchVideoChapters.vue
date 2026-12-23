@@ -50,7 +50,7 @@
                 {{ chapter.title }}
               </span>
               <span class="chapterTimestamp">
-                {{ chapter.timestamp }}
+                {{ formatDurationAsTimestamp(chapter.startSeconds) }}
               </span>
             </span>
           </button>
@@ -69,8 +69,8 @@
           <button
             class="chapterAction copyTimestamp"
             type="button"
-            :aria-label="$t('Chapters.Copy Timestamp Link', { timestamp: chapter.timestamp })"
-            :title="$t('Chapters.Copy Timestamp Link', { timestamp: chapter.timestamp })"
+            :aria-label="$t('Chapters.Copy Timestamp Link', { timestamp: formatDurationAsTimestamp(chapter.startSeconds) })"
+            :title="$t('Chapters.Copy Timestamp Link', { timestamp: formatDurationAsTimestamp(chapter.startSeconds) })"
             @click="copyTimestamp(index)"
           >
             <FtIcon :icon="['fas', 'share-nodes']" />
@@ -95,6 +95,7 @@ import { vVisibility } from '../../directives/vVisibility.js'
 import WatchPanelSyncButton from '../WatchPanelSyncButton/WatchPanelSyncButton.vue'
 import { getCenteredChapterScrollTop } from './chapterScroll'
 import { usePlaybackFollow } from '../../composables/usePlaybackFollow'
+import { formatDurationAsTimestamp } from '../../helpers/durationFormat'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { useTabContext } from '../../tabs/TabContext'
 import { isRendered } from '../../helpers/rendered'

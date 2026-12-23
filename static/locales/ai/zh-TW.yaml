@@ -857,6 +857,9 @@ Settings:
     Exact Publish Dates:
       Label: 顯示準確的發布日期
       Description: 顯示日期，而不是「2 週前」這類時間。對於 YouTube 未提供準確日期的清單（例如搜尋結果），仍會顯示相對時間。在訂閱動態中，最新的影片會在下次重新整理時取得日期。
+    Days in Durations:
+      Label: 在較長的時間長度中顯示天數
+      Description: 將 24 小時以上的時間顯示為「1:10:04:50」（天數在前），而不是「34:04:50」。
     Haptic Feedback: 觸覺回饋
     Ignore System Haptics Setting: 忽略系統觸覺設定
     Share Menu Playlist: 用於分享影片的播放清單

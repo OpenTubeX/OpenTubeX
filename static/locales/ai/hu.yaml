@@ -857,6 +857,9 @@ Settings:
     Exact Publish Dates:
       Label: Pontos közzétételi dátumok megjelenítése
       Description: Dátumok megjelenítése az olyan időpontok helyett, mint a „2 hete”. Azok a listák, amelyekhez a YouTube nem ad pontos dátumot, például a keresési találatok, megtartják a relatív időt. A feliratkozások hírfolyamaiban a legújabb videók a következő frissítéskor kapnak dátumot.
+    Days in Durations:
+      Label: Napok megjelenítése a hosszú időtartamoknál
+      Description: A legalább 24 órás idők megjelenítése „1:10:04:50” formában, elöl a napokkal, a „34:04:50” helyett.
     Haptic Feedback: Haptikus visszajelzés
     Ignore System Haptics Setting: Rendszer haptikus beállításának figyelmen kívül hagyása
     Share Menu Playlist: Lejátszási lista a megosztott videókhoz

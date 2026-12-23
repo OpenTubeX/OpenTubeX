@@ -785,7 +785,7 @@ import { usePanelSize } from '../../composables/usePanelSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { mayBeBlockedProxy } from '../../helpers/proxyBlockHint'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
-import { buildChaptersVttFile, formatDurationAsTimestamp, formatViewCount, getRelativeTimeFromDate, openInExternalPlayer as openInExternalPlayerHelper, showToast } from '../../helpers/utils'
+import { buildChaptersVttFile, formatViewCount, getRelativeTimeFromDate, openInExternalPlayer as openInExternalPlayerHelper, showToast } from '../../helpers/utils'
 import {
   autoSaveChannelPreference,
   CHANNEL_PREFERENCE_TYPES,
@@ -1436,10 +1436,7 @@ const ageRestricted = computed(() => store.getters.getShowFamilyFriendlyOnly && 
 const feedChapters = shallowRef([])
 const chapters = computed(() => store.getters.getHideChapters
   ? []
-  : (metadata.value.chapters?.length ? metadata.value.chapters : feedChapters.value).map(chapter => ({
-      ...chapter,
-      timestamp: formatDurationAsTimestamp(Math.floor(chapter.startSeconds))
-    })))
+  : metadata.value.chapters?.length ? metadata.value.chapters : feedChapters.value)
 /** @type {import('vue').Ref<number | null>} */
 const loopedChapterIndex = ref(null)
 const chapterThumbnails = shallowRef([])

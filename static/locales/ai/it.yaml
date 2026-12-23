@@ -857,6 +857,9 @@ Settings:
     Exact Publish Dates:
       Label: Mostra le date di pubblicazione esatte
       Description: Mostra le date invece di tempi come “2 settimane fa”. Gli elenchi per cui YouTube non fornisce una data esatta, come i risultati di ricerca, mantengono il tempo relativo. Nei feed delle iscrizioni, i video più recenti ricevono le date al prossimo aggiornamento.
+    Days in Durations:
+      Label: Mostra i giorni nelle durate lunghe
+      Description: Mostra i tempi di 24 ore o più come “1:10:04:50”, con i giorni all’inizio, invece di “34:04:50”.
     Haptic Feedback: Feedback aptico
     Ignore System Haptics Setting: Ignora l’impostazione aptica di sistema
     Share Menu Playlist: Playlist per i video condivisi

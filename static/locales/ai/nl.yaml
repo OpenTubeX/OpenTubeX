@@ -862,6 +862,9 @@ Settings:
     Exact Publish Dates:
       Label: Exacte publicatiedatums weergeven
       Description: Datums weergeven in plaats van tijden als ‘2 weken geleden’. Lijsten waarvoor YouTube geen exacte datum geeft, zoals zoekresultaten, houden de relatieve tijd. In abonnementenfeeds krijgen de nieuwste video’s datums bij de volgende vernieuwing.
+    Days in Durations:
+      Label: Dagen weergeven bij lange tijdsduren
+      Description: Tijden van 24 uur of meer weergeven als ‘1:10:04:50’, met de dagen voorop, in plaats van ‘34:04:50’.
     Haptic Feedback: Haptische feedback
     Ignore System Haptics Setting: Haptische systeeminstelling negeren
     Share Menu Playlist: Afspeellijst voor gedeelde video’s

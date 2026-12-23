@@ -1,4 +1,3 @@
-import { formatDurationAsTimestamp } from '../../helpers/utils'
 import { sponsorBlockSkipSegments } from '../../helpers/sponsorblock'
 
 /** Chapters that SponsorBlock users wrote, for videos without their own, and the last steps for every chapter list. */
@@ -15,7 +14,7 @@ export const videoChaptersMethods = {
 
   /**
    * @param {number} videoLengthSeconds
-   * @returns {Promise<{title: string, timestamp: string, startSeconds: number, endSeconds: number}[]>}
+   * @returns {Promise<{title: string, startSeconds: number, endSeconds: number}[]>}
    */
   async getSponsorBlockCommunityChapters(videoLengthSeconds) {
     if (!this.useSponsorBlock || this.isLive || this.isPostLiveDvr || !Number.isFinite(videoLengthSeconds) || videoLengthSeconds <= 0) {
@@ -42,14 +41,13 @@ export const videoChaptersMethods = {
         .map(({ description, segment: [startSeconds, endSeconds] }) => {
           return {
             title: description.trim(),
-            timestamp: formatDurationAsTimestamp(Math.round(startSeconds)),
             startSeconds,
             endSeconds
           }
         })
         .sort((chapterA, chapterB) => chapterA.startSeconds - chapterB.startSeconds)
 
-      /** @type {{title: string, timestamp: string, startSeconds: number, endSeconds: number}[]} */
+      /** @type {{title: string, startSeconds: number, endSeconds: number}[]} */
       const deduplicatedChapters = []
 
       for (const chapter of chapters) {
