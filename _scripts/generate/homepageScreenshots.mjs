@@ -109,4 +109,4 @@ await writeFile(path.join(destination, 'positions.json'), `{\n${sorted.join(',\n
 console.log(changed.size === 0
   ? 'The pictures on the homepage are up to date.'
   : `Replaced these pictures in ${destination}:\n${[...changed.keys()].sort().map(name => `  ${name}`).join('\n')}`)
-console.log(`The homepage draws the player, its menu, the SponsorBlock notice, the mini player and the command palette itself.\nCompare them with watch, player-menu, sponsorblock, mini, phone-watch and reference-palette in ${results}.`)
+console.log(`The homepage draws the player, its menu, the SponsorBlock notice, the mini player and the command palette itself.\nCompare them with watch, player-menu, sponsorblock, phone-player-menu, phone-sponsorblock, reference-mini and reference-palette in ${results}.`)

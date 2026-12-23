@@ -1,7 +1,7 @@
 // Takes the pictures of the website's homepage. See docs/screenshots/README.md.
 import { writeFile } from 'node:fs/promises'
 
-import { test as base, expect, defaultThemeClass, goTo, goToSettingsSection } from '../helpers/app.mjs'
+import { test as base, expect, defaultThemeClass, goTo, goToSettingsSection, openInterfaceCustomizer } from '../helpers/app.mjs'
 import { mockCapacitorPhoneLayout } from '../helpers/mobile.mjs'
 import { expectVisibleImagesLoaded, waitForUiSettled } from '../helpers/screenshots.mjs'
 
@@ -138,6 +138,8 @@ const test = base.extend({
         await page.evaluate(() => document.activeElement?.blur())
         await expectVisibleImagesLoaded(page)
         await waitForUiSettled(page)
+        // When the header renders again, it may lose the button.
+        if (name.startsWith('phone-')) await expect(tabButton(page)).toBeVisible()
         await page.evaluate(counts => {
           for (const root of document.querySelectorAll('.watchVideoInfo, .watchVideoDescription')) {
             const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
@@ -183,6 +185,8 @@ const video = page => visible(page, '.ftVideoPlayer video')
 /** The player's cover while it loads or replaces a stream */
 const thumbnail = page => page.locator('.countdownPoster').filter({ visible: true })
 const player = page => visible(page, '.ftVideoPlayer')
+/** Shows how many tabs are open in the Android app */
+const tabButton = page => page.locator('.capacitorPhoneTabSwitcherButton')
 
 async function waitForPlayback(page) {
   // Until it has played, the player shows the thumbnail.
@@ -227,6 +231,16 @@ async function pauseAt(page, time) {
   }, time + 40)
 }
 
+async function takeThemes(page, camera, prefix, scale) {
+  for (const [theme, name] of [
+    ['nordic', 'nordic'], ['rosePineDawn', 'rose-pine-dawn'], ['catppuccinMocha', 'catppuccin-mocha'], ['solarizedLight', 'solarized-light'], ['everforestDarkMedium', 'everforest-dark'],
+  ]) {
+    await page.evaluate(theme => window.$store.dispatch('updateBaseTheme', theme), theme)
+    await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`))
+    await camera.take(`${prefix}-${name}`, { scale })
+  }
+}
+
 test('desktop window', async ({ page, camera }) => {
   await camera.resize(1440, 900)
   await goTo(page, 'subscriptions')
@@ -244,29 +258,61 @@ test('desktop window', async ({ page, camera }) => {
   }
   await camera.measure('watch', player(page))
 
-  for (const [theme, name] of [
-    ['nordic', 'nordic'], ['rosePineDawn', 'rose-pine-dawn'], ['catppuccinMocha', 'catppuccin-mocha'], ['solarizedLight', 'solarized-light'], ['everforestDarkMedium', 'everforest-dark'],
-  ]) {
-    await page.evaluate(theme => window.$store.dispatch('updateBaseTheme', theme), theme)
-    await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`))
-    await camera.take(`theme-${name}`, { scale: 1.25 })
-  }
+  await takeThemes(page, camera, 'theme', 1.25)
   await camera.measure('theme', player(page))
 })
 
+// The website draws the mini player itself, so this one is only for comparing.
 test('mini player', async ({ page, camera }) => {
   await camera.resize(1440, 900)
+  await camera.theme('dark')
   await openSpring(page)
   // The watch page hides the navigation.
   await page.locator('.sideNav a[href="#/subscriptions"]').first().evaluate(link => link.click())
-  const miniPlayer = visible(page, '.scrollMiniPlayer')
-  await expect(miniPlayer).toBeVisible()
+  await expect(visible(page, '.scrollMiniPlayer')).toBeVisible()
   await pauseAt(page, 392)
-  for (const theme of ['light', 'dark']) {
-    await camera.theme(theme)
-    await camera.take(`mini-${theme}`)
+  await camera.take('reference-mini')
+})
+
+/** An entry for the Downloads window. It only exists on the page, so its file doesn't have to. */
+const download = (id, videoId, values) => {
+  const { title, author } = VIDEOS.find(video => video.videoId === videoId)
+  const file = `Videos/${title.split(' - ')[0]}.webm`
+  return {
+    id,
+    videoId,
+    title,
+    mode: 'video',
+    status: 'completed',
+    percent: 100,
+    thumbnail: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`,
+    destination: file,
+    destinations: [file],
+    files: [{ videoId, author, path: file, extension: 'webm' }],
+    ...values,
   }
-  await camera.measure('mini', miniPlayer)
+}
+const running = { status: 'downloading', destination: '', destinations: [], files: [] }
+const DOWNLOADS = [
+  download(1, SPRITE_FRIGHT, { sizeBytes: 187_000_000 }), download(2, 'mN0zPOpADL4', { sizeBytes: 74_000_000 }),
+  download(3, 'Y-rmzh0PI3c', { ...running, percent: 72.4, speed: '11.8MiB/s', eta: '00:09' }),
+]
+
+test.describe('Downloads', () => {
+  test.use({ seed: seed({ enableDownloads: true }) })
+  test('downloads', async ({ page, camera }) => {
+    await camera.resize(900, 830)
+    await goTo(page, 'subscriptions')
+    await page.keyboard.press('Control+j')
+    const dialog = page.getByRole('dialog', { name: 'Downloads' })
+    await expect(dialog).toBeVisible()
+    await page.evaluate(downloads => downloads.forEach(item => window.$store.commit('upsertYtDlpDownload', item)), DOWNLOADS)
+    await expect(dialog.locator('.downloadRow')).toHaveCount(DOWNLOADS.length)
+    for (const theme of ['light', 'dark']) {
+      await camera.theme(theme)
+      await camera.take(`downloads-${theme}`, { element: dialog })
+    }
+  })
 })
 
 test.describe('SponsorBlock and player menu', () => {
@@ -291,18 +337,42 @@ test.describe('SponsorBlock and player menu', () => {
     await expect(player(page).locator('.shaka-overflow-menu')).toBeVisible()
     await camera.take('player-menu', { scale: 1.25 })
   })
+
+  test('phone player', async ({ page, camera }) => {
+    await camera.theme('dark')
+    await openPhone(page, camera)
+    // Paused for the picture, the player would show its play button on top of the notice.
+    await page.addStyleTag({ content: '.shaka-big-buttons-container { visibility: hidden !important; }' })
+    await openVideo(page, SPRING)
+    await play(page, 94.5, 96)
+    const notice = page.locator('.skippedSegment')
+    await expect(notice).toBeVisible()
+    await pauseAt(page, 141.5)
+    await camera.take('phone-sponsorblock')
+    await notice.locator('.closeSkippedSegmentButton').click({ timeout: 1000 })
+    await expect(notice).toHaveCount(0)
+
+    await pauseAt(page, 392)
+    await player(page).hover()
+    await player(page).locator('.shaka-overflow-menu-button').click()
+    await expect(player(page).locator('.shaka-overflow-menu')).toBeVisible()
+    await camera.take('phone-player-menu')
+  })
 })
+
+/** Opens five more tabs. */
+const openTabs = page => page.evaluate(async tabs => {
+  for (const [route, title] of tabs) await window.ftElectron.tabs.create({ route, title, makeActive: false, lazyLoad: true })
+}, [
+  ['/watch/UXqq0ZvbOnk', 'CHARGE - Blender Open Movie'], ['/watch/SkVqJ1SGeL0', 'Caminandes 3: Llamigos'],
+  [`/channel/${BLENDER_STUDIO.id}`, BLENDER_STUDIO.name], ['/subscriptions', 'Subscriptions'], ['/history', 'History'],
+])
 
 test('tabs', async ({ page, camera }) => {
   await camera.resize(1440, 900)
   await openSpring(page)
   await pauseAt(page, 392)
-  await page.evaluate(async tabs => {
-    for (const [route, title] of tabs) await window.ftElectron.tabs.create({ route, title, makeActive: false, lazyLoad: true })
-  }, [
-    ['/watch/UXqq0ZvbOnk', 'CHARGE - Blender Open Movie'], ['/watch/SkVqJ1SGeL0', 'Caminandes 3: Llamigos'],
-    [`/channel/${BLENDER_STUDIO.id}`, BLENDER_STUDIO.name], ['/subscriptions', 'Subscriptions'], ['/history', 'History'],
-  ])
+  await openTabs(page)
   await expect(page.locator('.tabBar .tab')).toHaveCount(6)
   for (const theme of ['light', 'dark']) {
     await camera.theme(theme)
@@ -313,6 +383,21 @@ test('tabs', async ({ page, camera }) => {
   await page.keyboard.press('Control+k')
   await camera.take('reference-palette', { element: visible(page, '.commandPalette') })
 })
+
+/**
+ * The website draws the glow itself, behind a picture of only the interface. The command
+ * calculates that picture's transparency from captures on black and on white.
+ */
+async function takeInterface(page, camera, picture) {
+  const style = await page.addStyleTag({ content: ':root {}' })
+  for (const [name, color] of [['black', '#000'], ['white', '#fff']]) {
+    await style.evaluate((element, color) => {
+      element.textContent = `.ambientBackdropCanvas, .ambientCanvas, .ambientLayoutCanvas, .ftVideoPlayer, .ftVideoPlayer * { visibility: hidden !important; }
+        .ambientBackdrop { background: ${color} !important; }`
+    }, color)
+    await camera.take(`${picture}.${name}`)
+  }
+}
 
 test.describe('Ambient Mode', () => {
   test.use({ seed: seed({ ambientMode: true, expandedAmbientMode: true, ambientModeStrength: 100 }) })
@@ -326,16 +411,18 @@ test.describe('Ambient Mode', () => {
     await camera.take('ambient', { scale: 1.5 })
     await camera.measure('ambient', player(page))
 
-    // The website draws the glow itself, behind a picture of only the interface. The command
-    // calculates that picture's transparency from captures on black and on white.
-    const style = await page.addStyleTag({ content: ':root {}' })
-    for (const [name, color] of [['black', '#000'], ['white', '#fff']]) {
-      await style.evaluate((element, color) => {
-        element.textContent = `.ambientBackdropCanvas, .ambientCanvas, .ambientLayoutCanvas, .ftVideoPlayer, .ftVideoPlayer * { visibility: hidden !important; }
-          .ambientBackdrop { background: ${color} !important; }`
-      }, color)
-      await camera.take(`ambient-ui.${name}`)
-    }
+    await takeInterface(page, camera, 'ambient-ui')
+  })
+
+  test('phone with Ambient Mode', async ({ page, camera }) => {
+    await camera.theme('dark')
+    await openPhone(page, camera)
+    await openVideo(page, SPRING)
+    await play(page, 230, 232)
+    await pauseAt(page, 232.3)
+    await camera.take('phone-ambient')
+    await camera.measure('phone-ambient', player(page))
+    await takeInterface(page, camera, 'phone-ambient-ui')
   })
 })
 
@@ -363,7 +450,8 @@ test.describe('TV layout', () => {
   })
 })
 
-test('phone', async ({ page, camera }) => {
+/** Shows the subscriptions in the Android app. */
+async function openPhone(page, camera) {
   await camera.resize(412, 892)
   await page.addStyleTag({
     // The Android app has no tab bar at the top. The film is wider than most videos: 16:9 shows the player as people know it.
@@ -375,15 +463,74 @@ test('phone', async ({ page, camera }) => {
     for (const element of [document.documentElement, document.querySelector('.app')]) {
       for (const property of ['--tab-bar-height', '--tabs-height']) element.style.setProperty(property, '0px')
     }
+    // The desktop app leaves out the button for the tabs.
+    const enable = vnode => {
+      if (!vnode || typeof vnode !== 'object') return
+      const { component } = vnode
+      if (component?.type.__name === 'CapacitorPhoneTabSwitcher') component.props.enabled = true
+      if (component) enable(component.subTree)
+      if (Array.isArray(vnode.children)) vnode.children.forEach(enable)
+    }
+    enable(document.querySelector('#app')._vnode)
   })
   await goTo(page, 'subscriptions')
-  await openVideo(page, SPRING)
-  await pauseAt(page, 392)
-  for (const theme of ['light', 'dark']) {
-    await camera.theme(theme)
-    await camera.take(`phone-watch-${theme}`)
-  }
-  await camera.measure('phone-watch', player(page))
+}
+
+test.describe('phone', () => {
+  test.use({ seed: seed({ enableDownloads: true }) })
+
+  test('phone', async ({ page, camera }) => {
+    await openPhone(page, camera)
+    const card = visible(page, `.ft-list-video:has(a[href*="${SPRING}"])`)
+    await card.evaluate(element => { element.scrollIntoView({ block: 'start' }); scrollBy(0, -76) })
+    for (const theme of ['light', 'dark']) {
+      await camera.theme(theme)
+      await camera.take(`phone-feed-${theme}`)
+    }
+    await camera.measure('phone-feed', card.locator('img.thumbnailImage').first())
+
+    await openVideo(page, SPRING)
+    await pauseAt(page, 392)
+    for (const theme of ['light', 'dark']) {
+      await camera.theme(theme)
+      await camera.take(`phone-watch-${theme}`)
+    }
+    await camera.measure('phone-watch', player(page))
+
+    await page.getByRole('button', { name: /^Download/ }).filter({ visible: true }).first().click()
+    const sheet = visible(page, '.bottomSheet')
+    await expect(sheet).toBeVisible()
+    // Without the second entry for each size, the sheet ends below the player.
+    await sheet.getByRole('menuitemradio', { name: '(MP4)' }).evaluateAll(entries => entries.forEach(entry => { entry.style.display = 'none' }))
+    await expect.poll(async () => (await sheet.boundingBox()).y).toBeGreaterThan(292)
+    for (const theme of ['light', 'dark']) {
+      await camera.theme(theme)
+      await camera.take(`phone-download-${theme}`)
+    }
+    await camera.measure('phone-download', player(page))
+  })
+
+  test('phone themes', async ({ page, camera }) => {
+    await openPhone(page, camera)
+    await openVideo(page, SPRING)
+    await pauseAt(page, 392)
+    await takeThemes(page, camera, 'phone-theme', 2)
+    await camera.measure('phone-theme', player(page))
+  })
+
+  test('phone tabs', async ({ page, camera }) => {
+    await openPhone(page, camera)
+    await openVideo(page, SPRING)
+    await pauseAt(page, 392)
+    await openTabs(page)
+    await tabButton(page).click()
+    await expect(page.locator('.capacitorPhoneTabTarget')).toHaveCount(6)
+    for (const theme of ['light', 'dark']) {
+      await camera.theme(theme)
+      await camera.take(`phone-tabs-${theme}`)
+    }
+    await camera.measure('phone-tabs', page.locator('.capacitorPhoneTabTarget', { hasText: 'Spring' }).locator('.capacitorTabPreview'))
+  })
 })
 
 /** Hides the children of an element whose text doesn't match, so the rest makes a small card. */
@@ -437,6 +584,9 @@ test.describe('feature cards', () => {
     }
 
     await camera.resize(1440, 900)
+    await openInterfaceCustomizer(page, 'navigation')
+    await take('navigation', visible(page, '.interfaceCustomizer .selectedItems'), 760, '8px')
+
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Show Keyboard Shortcuts' }).click()
     await camera.resize(760, 1500)
@@ -445,7 +595,7 @@ test.describe('feature cards', () => {
     await take('keys', shortcuts, 1200, '18px 22px')
   })
 
-  test('transcript and downloads', async ({ page, camera }) => {
+  test('transcript', async ({ page, camera }) => {
     await camera.resize(1440, 900)
     await goTo(page, 'subscriptions')
     await openVideo(page, SPRITE_FRIGHT)
@@ -459,13 +609,6 @@ test.describe('feature cards', () => {
     for (const theme of ['light', 'dark']) {
       await camera.theme(theme)
       await camera.take(`wall-transcript-${theme}`, { element: transcript, width: 1000 })
-    }
-
-    await page.getByRole('button', { name: /^Download/ }).filter({ visible: true }).first().click()
-    const downloads = visible(page, '.contextMenu, .iconDropdown')
-    for (const theme of ['light', 'dark']) {
-      await camera.theme(theme)
-      await camera.take(`wall-download-${theme}`, { element: downloads, width: 708 })
     }
   })
 })
