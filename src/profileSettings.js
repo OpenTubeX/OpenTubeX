@@ -187,6 +187,20 @@ export function withReplacedSettings(settings) {
 }
 
 /**
+ * Whether `settingId` is a former setting whose replacement went back to the
+ * shared value from `before` to `after`. Keeping the former setting would
+ * bring that value back, see `withReplacedSettings`.
+ * @param {string} settingId
+ * @param {Record<string, unknown>} before
+ * @param {Record<string, unknown>} after
+ */
+export function isFormerSettingOfReset(settingId, before, after) {
+  return PROFILE_SETTING_REPLACEMENTS.some(([from, to]) => (
+    from === settingId && Object.hasOwn(before, to) && !Object.hasOwn(after, to)
+  ))
+}
+
+/**
  * The edit times of a profile's own settings, see `profileSettingTimesOf`,
  * where a setting that `withReplacedSettings` converts, or that a device
  * reset, also edited the setting that replaced it, unless the profile has

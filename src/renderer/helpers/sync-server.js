@@ -46,7 +46,7 @@ import {
   syncServerResponseErrorMessage,
 } from './sync-server-errors'
 import { DEFAULT_SETTINGS, getSyncableSettingKeys, isSettingSyncEnabled, settingWritesSettled, sharedSettingValue, syncedProfileSettings, withSharedSettings } from '../store/modules/settings'
-import { canHaveOwnSettings, isProfileSettingsId, ownSettingsOf, profileSettingEditTimeId, profileSettingsId, settingEditedBetween, withReplacedSettingTimes } from '../../profileSettings.js'
+import { canHaveOwnSettings, isFormerSettingOfReset, isProfileSettingsId, ownSettingsOf, profileSettingEditTimeId, profileSettingsId, settingEditedBetween, withReplacedSettingTimes } from '../../profileSettings.js'
 import { deepCopy } from './utils'
 import { replaceCustomThemes } from './customTheme'
 import { repairSystemThemeSettings } from './customThemeSync'
@@ -2039,20 +2039,31 @@ async function mergeSeparateProfiles(client, store, previous, options) {
 }
 
 /**
- * A profile's own settings as merged on this device, with the settings of
- * `remoteEntry` that this device doesn't sync, and when they were edited, so
- * that its upload keeps them. Turning the profile's own settings off drops them all.
- * @param {{ key: string, value: any, updatedAt: number, settingsUpdatedAt?: Record<string, number> }} entry the merged settings this device syncs
- * @param {{ value: any, updatedAt: number } | undefined} remoteEntry
- * @param {Record<string, unknown> | null | undefined} syncedRemote the settings of `remoteEntry` this device syncs
+ * A profile's own settings as this device syncs them, with the settings of
+ * `source` that it doesn't sync, and when they were edited. An upload keeps
+ * those of the server's entry, and a baseline those of the last baseline.
+ * Turning the profile's own settings off drops them all.
+ * @param {{ key: string, value: any, updatedAt: number, settingsUpdatedAt?: Record<string, number> }} entry the settings this device syncs
+ * @param {{ value: any, updatedAt: number } | undefined} source
+ * @param {Record<string, unknown> | null | undefined} syncedSource the settings of `source` this device syncs
  */
-function withSettingsSyncedElsewhere(entry, remoteEntry, syncedRemote) {
-  if (entry.value === null || !remoteEntry || !syncedRemote) return entry
-  const elsewhere = Object.entries(remoteEntry.value).filter(([key]) => !Object.hasOwn(syncedRemote, key))
-  if (elsewhere.length === 0) return entry
-  const value = Object.fromEntries([...elsewhere, ...Object.entries(entry.value)].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
-  // An entry that replaced all settings has no times yet; its settings count as edited with it.
-  return { ...entry, value, settingsUpdatedAt: { ...profileSettingTimesOf(remoteEntry), ...profileSettingTimesOf(entry) } }
+function withUnsyncedSettings(entry, source, syncedSource) {
+  if (entry.value === null || !source || !syncedSource) return entry
+  const unsynced = Object.entries(source.value)
+    .filter(([key]) => !Object.hasOwn(syncedSource, key) && !isFormerSettingOfReset(key, syncedSource, entry.value))
+  if (unsynced.length === 0) return entry
+  const value = Object.fromEntries([...unsynced, ...Object.entries(entry.value)].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
+  const times = profileSettingTimesOf(source)
+  return {
+    ...entry,
+    value,
+    settingsUpdatedAt: {
+      ...times,
+      // An entry that replaced all settings has no times yet; its settings count as edited with it.
+      ...profileSettingTimesOf(entry),
+      ...Object.fromEntries(unsynced.map(([key]) => [key, times[key]])),
+    },
+  }
 }
 
 function settingUpdater(key) {
@@ -2352,10 +2363,14 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
       ? { settingsUpdatedAt: withReplacedSettingTimes(entry.value, entry.settingsUpdatedAt) }
       : {}),
   }
-  // A profile's synced settings keep only those this device syncs, so a
-  // setting it starts syncing later has no baseline here, and its value on the
-  // server doesn't look removed.
-  const baselineOf = (key, entry) => profileSettingsProfiles.has(key) ? syncedEntry(entry) : entry
+  // The baseline of a profile's own settings has no server value of a setting
+  // this device never synced, so once it syncs, that value doesn't look
+  // removed here. One it no longer syncs, also as it went back to a version
+  // that doesn't know it, keeps the baseline of its last merge, so its value
+  // here later only replaces the server's when edited since.
+  const baselineOf = (key, entry) => profileSettingsProfiles.has(key)
+    ? withUnsyncedSettings(syncedEntry(entry), previousLists[key], syncedEntry(previousLists[key])?.value)
+    : entry
   // Lists and failed saves this sync didn't apply, which keep their previous baseline
   const skippedSettings = new Set()
   // Untouched defaults this sync kept off the server, with their baseline
@@ -2406,7 +2421,7 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
       if (profileSettingsKey) {
         entry = remoteEntry && metadataEquals(entry, syncedEntry(remoteEntry))
           ? remoteEntry
-          : withSettingsSyncedElsewhere(entry, remoteEntry, syncedEntry(remoteEntry)?.value)
+          : withUnsyncedSettings(entry, remoteEntry, syncedEntry(remoteEntry)?.value)
       }
 
       entry = resolveMergedThemeEntry(
