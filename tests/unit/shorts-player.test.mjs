@@ -385,7 +385,7 @@ const suspension = playerModule('useShortsNavigation').replace(/^let suspendedSh
 
 for (const wasPlaying of [false, true]) {
   test(`an inactive Short defers SABR reload and preserves ${wasPlaying ? 'playing' : 'paused'} intent`, () => {
-    const sabrSource = `${playerStatement('function ensureSabrStream(')}\nensureSabrStream()`
+    const sabrSource = `${playerStatement('function ensureSabrStream(')}\n${playerStatement('ensureSabrStream()')}`
     let requestReload
     let activate
     let aborted = false

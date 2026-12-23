@@ -60,7 +60,6 @@ export function resetCaptionSettings() {
  * How captions look and when they show: the caption style, the timing offset, and the layout of the caption lines.
  * @param {import('./playerContext').PlayerContext & {
  *   videoGeometry: import('./useVideoGeometry').VideoGeometry,
- *   handleTextTrackChanged: () => void,
  *   updateSecondaryCaptionText: () => void,
  *   wrapTextTrackSelection: () => void,
  * }} options
@@ -71,7 +70,6 @@ export function useCaptionDisplay({
   container,
   getPlayer,
   videoGeometry,
-  handleTextTrackChanged,
   updateSecondaryCaptionText,
   wrapTextTrackSelection,
 }) {
@@ -161,7 +159,6 @@ export function useCaptionDisplay({
     const captionPlayer = getPlayer()
     getPlayer().addEventListener('configurationchanged', () => saveCaptionSettings(captionPlayer))
     wrapTextTrackSelection()
-    getPlayer().addEventListener('textchanged', handleTextTrackChanged)
   }
 
   function releaseCaptions() {

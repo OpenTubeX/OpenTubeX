@@ -1462,7 +1462,6 @@ const videoGeometry = useVideoGeometry({
 const captionDisplay = useCaptionDisplay({
   ...playerContext,
   videoGeometry,
-  handleTextTrackChanged: (...args) => captionTracks.handleTextTrackChanged(...args),
   updateSecondaryCaptionText: (...args) => secondaryCaptions.updateSecondaryCaptionText(...args),
   wrapTextTrackSelection: (...args) => captionTracks.wrapTextTrackSelection(...args),
 })
@@ -2596,6 +2595,7 @@ onMounted(async () => {
     textDisplayFactory: captionDisplay.rememberTextDisplayer(player.getConfiguration().textDisplayFactory),
   })
   captionDisplay.bindCaptions(videoElement)
+  player.addEventListener('textchanged', captionTracks.handleTextTrackChanged)
 
   player.addEventListener('buffering', event => {
     bufferingSpinner.isBuffering.value = event.buffering
@@ -2900,7 +2900,6 @@ onBeforeUnmount(() => {
   controlPanelLayout.destroyAdaptiveControlPanelLayout()
 
   const controls = ui?.getControls()
-  controls?.removeEventListener('timeandseekrangeupdated', scrollMiniPlayer.updateMobileMiniBarProgress)
   controls?.removeEventListener('submenuopen', systemBars.handleSubMenuOpen)
   controls?.removeEventListener('submenuclose', systemBars.handleSubMenuClose)
 

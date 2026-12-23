@@ -325,7 +325,7 @@ test('Android selects physical sensing only for the opt-in and releases subscrip
     calls.push(name)
     return () => calls.push(`stop:${name}`)
   }
-  vm.runInNewContext(`let stopAndroidRotation = () => {}\n${playerStatement('watch([() => store.getters.getEnterFullscreenOnDisplayRotate, isActiveTab,')}`, connectPlayerScope({
+  vm.runInNewContext(`${playerStatement('let stopAndroidRotation =')}\n${playerStatement('watch([() => store.getters.getEnterFullscreenOnDisplayRotate, isActiveTab,')}`, connectPlayerScope({
     watch: (_sources, callback) => { change = callback },
     enterFullscreenOnDisplayRotate: {},
     isActiveTab: {},
@@ -381,7 +381,7 @@ test('Android retains the exit surface only for a requested rotation', async () 
     },
   }
   const retain = vm.runInNewContext(`${playerStatement('let finishAndroidFullscreenExit =')}
-    onBeforeUnmount(() => finishAndroidFullscreenExit())
+    ${playerStatement('onBeforeUnmount(() => finishAndroidFullscreenExit())')}
     ${playerStatement('function retainAndroidFullscreenDuringRotation(')};
     (requested = true, unlocked) => { androidFullscreenRotationRequested = requested; retainAndroidFullscreenDuringRotation(unlocked) }`, connectPlayerScope(context))
   const settle = () => new Promise(resolve => setImmediate(resolve))
