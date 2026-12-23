@@ -1,0 +1,30 @@
+# Advisories without a fixed release we can use. Each package is only used by build or lint tooling and never ships in OpenTubeX.
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+reason = "minimatch: only fixed in 11, a breaking major that electron-builder, ESLint and their dependencies do not support yet. The bug needs optimizationLevel >= 2, which only glob sets, and glob now uses minimatch 11."
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+reason = "minimatch: only fixed in 11, which electron-builder does not support yet. Only minimatch.escape() is affected, and neither electron-builder nor @electron/universal calls it."
+
+[[PackageOverrides]]
+name = "tar"
+version = "7.5.24"
+ecosystem = "npm"
+vulnerability.ignore = true
+reason = "tar: only fixed in 8, which replaces the whole API that node-gyp, electron-builder and the Capacitor CLI use. They only extract the checksum-verified Electron and Node.js header downloads and Capacitor's bundled templates, never untrusted archives."
+
+[[PackageOverrides]]
+name = "glob"
+version = "7.2.3"
+ecosystem = "npm"
+vulnerability.ignore = true
+reason = "glob: only fixed in 14, which replaces the callback API that @electron/asar 3 (pinned by electron-builder) and rimraf 2 use. They only crawl OpenTubeX's own build output and temp directories, without absolute ignore patterns."
+
+[[PackageOverrides]]
+name = "css-what"
+version = "6.2.2"
+ecosystem = "npm"
+vulnerability.ignore = true
+reason = "css-what: only fixed in 8, which css-select 4 does not support. Only renderkid uses it, through html-webpack-plugin's error formatter, to parse its own built-in style selectors, never untrusted input."

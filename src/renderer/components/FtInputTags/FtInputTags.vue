@@ -1,7 +1,15 @@
 <template>
   <div
     class="ft-input-tags-component"
+    role="group"
+    :aria-labelledby="`${id}-heading`"
   >
+    <h3
+      :id="`${id}-heading`"
+      class="tagInputHeading"
+    >
+      {{ label }}
+    </h3>
     <div
       v-if="disabled"
       class="disabledMsg"
@@ -9,10 +17,13 @@
       {{ disabledMsg }}
     </div>
     <FtInput
+      v-if="addable"
       ref="tagNameInput"
       :disabled="disabled || isUpdating"
       :placeholder="tagNamePlaceholder"
-      :label="label"
+      :icon="areChannelTags ? ['fas', 'users'] : ['fas', 'hashtag']"
+      :label="entryLabel || (areChannelTags ? t('Form Inputs.Enter Channels') : t('Form Inputs.Enter Text'))"
+      :setting-key="settingKey"
       :min-input-length="minInputLength"
       :show-label="true"
       :tooltip="tooltip"
@@ -22,43 +33,44 @@
       :force-action-button-icon-name="['fas', 'arrow-right']"
       @click="updateTags"
     />
-    <div
-      v-if="tagList.length >= 1"
-      class="checkbox-container"
+    <p
+      v-else
+      class="tagListDescription"
     >
-      <input
-        :id="id"
-        type="checkbox"
-        :checked="showTags"
-        @change="toggleShowTags"
-      >
-      <label :for="id">
-        {{ t('Settings.Distraction Free Settings.Show Added Items') }}
-      </label>
-    </div>
+      {{ tooltip }}
+    </p>
+    <FtCheckboxList
+      v-if="tagList.length >= 1"
+      :labels="[t('Settings.Distraction Free Settings.Show Added Items')]"
+      :values="['show']"
+      :model-value="showTags ? ['show'] : []"
+      @update:model-value="toggleShowTags"
+    />
     <div
       v-if="showTags"
       class="ft-tag-box"
     >
       <ul>
         <li
-          v-for="tag in displayedTagList"
+          v-for="tag in tagList"
           :key="areChannelTags ? tag.name : tag"
         >
           <template v-if="areChannelTags">
             <RouterLink
               v-if="tag.icon"
               :to="tag.iconHref ?? ''"
+              :data-tab-title="tag.preferredName || tag.name"
               class="tag-icon-link"
             >
-              <img
+              <FtRetryImage
+                :fallback-icon="['fas', 'circle-user']"
                 :src="tag.icon"
                 alt=""
                 class="tag-icon"
                 height="24"
                 width="24"
                 loading="lazy"
-              >
+              />
             </RouterLink>
             <bdi
               class="name"
@@ -79,19 +91,10 @@
             :aria-label="t('Settings.Distraction Free Settings.Remove')"
             @click="removeTag(tag)"
           >
-            <FontAwesomeIcon
-              :icon="['fas', 'fa-times']"
+            <FtIcon
+              :icon="['fas', 'xmark']"
             />
           </button>
-        </li>
-        <li
-          v-if="hiddenTagCount > 0"
-        >
-          <span class="name">
-            {{ t('Settings.Distraction Free Settings.More Items Count', {
-              count: hiddenTagCount
-            }) }}
-          </span>
         </li>
       </ul>
     </div>
@@ -99,8 +102,10 @@
 </template>
 
 <script setup>
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { useId, useTemplateRef, ref, computed } from 'vue'
+import FtCheckboxList from '../FtCheckboxList/FtCheckboxList.vue'
+import FtRetryImage from '../FtRetryImage.vue'
+import { FtIcon } from '@opentubex/icons'
+import { useId, useTemplateRef, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtInput from '../FtInput/FtInput.vue'
@@ -120,13 +125,22 @@ const props = defineProps({
     type: String,
     default: ''
   },
+  // Lists filled elsewhere, such as from a video's menu, only show and remove their items.
+  addable: {
+    type: Boolean,
+    default: true
+  },
   tagNamePlaceholder: {
     type: String,
-    required: true
+    default: ''
   },
   label: {
     type: String,
     required: true
+  },
+  entryLabel: {
+    type: String,
+    default: ''
   },
   minInputLength: {
     type: Number,
@@ -151,6 +165,20 @@ const props = defineProps({
   findTagInfo: {
     type: Function,
     default: (_) => ({ preferredName: '', icon: '' }),
+  },
+  /**
+   * For channel tags, the tag of an address that the list takes whole, such
+   * as that of a channel on another site, and how to find its details like
+   * `findTagInfo`, or null for other text
+   * @type {import('vue').PropType<((text: string) => { name: string, findTagInfo: () => Promise<{ name?: string, preferredName?: string, icon?: string, iconHref?: string, err?: unknown }> } | null) | null>}
+   */
+  resolveTagAddress: {
+    type: Function,
+    default: null,
+  },
+  settingKey: {
+    type: String,
+    default: ''
   }
 })
 
@@ -159,15 +187,6 @@ const emit = defineEmits(['already-exists', 'change', 'error-find-tag-info', 'in
 const { t } = useI18n()
 
 const id = useId()
-
-const DISPLAY_LIMIT = 150
-
-const displayedTagList = computed(() => {
-  const list = props.tagList
-  return list.length > DISPLAY_LIMIT ? list.slice(0, DISPLAY_LIMIT) : list
-})
-
-const hiddenTagCount = computed(() => props.tagList.length - displayedTagList.value.length)
 
 const tagNameInput = useTemplateRef('tagNameInput')
 
@@ -191,12 +210,15 @@ async function updateTags(text) {
     const trimmedText = text.trim()
 
     if (props.minInputLength > trimmedText.length) {
-      showToast(t('Trimmed input must be at least N characters long', { length: props.minInputLength }, props.minInputLength))
+      showToast({
+        message: t('Trimmed input must be at least N characters long', { length: props.minInputLength }, props.minInputLength),
+        icon: ['fas', 'circle-exclamation'],
+      })
       return
     }
 
     if (props.tagList.includes(trimmedText)) {
-      showToast(t('Tag already exists', { tagName: trimmedText }))
+      showToast({ message: t('Tag already exists', { tagName: trimmedText }), icon: ['fas', 'circle-exclamation'] })
       return
     }
 
@@ -214,25 +236,31 @@ async function updateTags(text) {
  * @param {string} text
  */
 async function updateChannelTags(text) {
+  const address = props.resolveTagAddress?.(text.trim()) ?? null
   // get text without spaces after last '/' in url, if any
-  const name = text.split('/').at(-1).trim()
+  const name = address?.name ?? text.split('/').at(-1).trim()
 
-  if (!props.validateTagName(name)) {
+  if (address === null && !props.validateTagName(name)) {
     emit('invalid-name')
     return
   }
 
   if (!props.tagList.some((tag) => tag.name === name)) {
     // tag info searching allow api calls to be used
-    const { preferredName, icon, iconHref, err } = await props.findTagInfo(name)
+    const { name: foundName, preferredName, icon, iconHref, err } = await (address ? address.findTagInfo() : props.findTagInfo(name))
 
     if (err) {
       emit('error-find-tag-info')
       return
     }
 
-    const newTag = { name, preferredName, icon, iconHref }
-    emit('change', [...props.tagList, newTag])
+    // The address can name the channel with another of its IDs
+    const newTag = { name: foundName ?? name, preferredName, icon, iconHref }
+    if (props.tagList.some((tag) => tag.name === newTag.name)) {
+      emit('already-exists')
+    } else {
+      emit('change', [...props.tagList, newTag])
+    }
   } else {
     emit('already-exists')
   }

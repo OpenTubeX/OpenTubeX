@@ -1,0 +1,44 @@
+{
+  "language": {
+    "message": "fr",
+    "description": "Language code of this translation. Filled in automatically from the locale's folder name, don't translate."
+  },
+  "direction": {
+    "message": "ltr",
+    "description": "Writing direction of this translation. Filled in automatically from the locale's folder name, don't translate."
+  },
+  "extensionName": {
+    "message": "API locale OpenTubeX",
+    "description": "Name of the extension in the browser and the add-on stores. At most 75 characters. Local API is the name of a backend in the OpenTubeX app's settings."
+  },
+  "extensionDescription": {
+    "message": "Permet à l'application web OpenTubeX d'utiliser l'API locale en lui permettant de demander directement à YouTube.",
+    "description": "Short description in the browser and the add-on stores. At most 132 characters."
+  },
+  "optionsIntro": {
+    "message": "L'extension fonctionne sur opentubex.org. Ajoutez l'adresse de votre propre serveur OpenTubeX pour y utiliser l'API locale."
+  },
+  "optionsScopeNote": {
+    "message": "Les navigateurs ne peuvent pas limiter l'extension à un port ou supprimer les sous-domaines. Pour chaque adresse que vous ajoutez, elle modifie également les requêtes YouTube d'autres applications web sur les autres ports de ce serveur et sur ses sous-domaines, comme app.tube.example.com.",
+    "description": "tube.example.com is the example server address in the field below."
+  },
+  "serverAddressLabel": {
+    "message": "Adresse du serveur",
+    "description": "Label of the field for the address of a self-hosted OpenTubeX server."
+  },
+  "addButton": {
+    "message": "Ajouter",
+    "description": "Button that adds the entered server address."
+  },
+  "removeButton": {
+    "message": "Retirer",
+    "description": "Button next to an added server address that removes it."
+  },
+  "invalidAddressError": {
+    "message": "Saisissez une adresse https:// ou http://localhost pour un serveur sur cet ordinateur."
+  },
+  "permissionDeniedError": {
+    "message": "L'extension a besoin d'un accès au serveur pour y fonctionner.",
+    "description": "Shown when the user declines the browser's permission prompt for an added server."
+  }
+}

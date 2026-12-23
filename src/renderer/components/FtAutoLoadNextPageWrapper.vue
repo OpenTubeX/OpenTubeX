@@ -1,32 +1,62 @@
 <template>
   <div
+    ref="root"
     class="ft-auto-load-next-page-wrapper"
   >
     <div
-      v-observe-visibility="observeVisibilityOptions"
+      v-visibility="observeVisibilityOptions"
     >
       <!--
         Dummy element to be observed by Intersection Observer
       -->
     </div>
-    <slot />
+    <FtLoader
+      v-if="loading || (generalAutoLoadMorePaginatedItemsEnabled && !paused)"
+      :label="$t('Global.Loading More')"
+      compact
+      :tab-loading-indicator="false"
+    />
+    <slot v-else />
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import { ObserveVisibility as vObserveVisibility } from 'vue-observe-visibility'
+import { computed, nextTick, useTemplateRef, watch } from 'vue'
+import { vVisibility } from '../directives/vVisibility.js'
 
+import FtLoader from './FtLoader/FtLoader.vue'
 import store from '../store/index'
 
 const props = defineProps({
-  enabled: {
+  loading: {
     type: Boolean,
-    default: true,
+    default: false
+  },
+  /** Shows the slot and waits for it to request the next page, even with automatic loading enabled */
+  paused: {
+    type: Boolean,
+    default: false
   }
 })
 
 const emit = defineEmits(['load-next-page'])
+
+const root = useTemplateRef('root')
+/** Whether the slot had the focus when the loader replaced it */
+let hadFocus = false
+
+// Runs before the loader replaces the slot, and gives the focus back to the slot once it is back
+watch(() => props.loading, async (loading) => {
+  if (loading) {
+    hadFocus = root.value?.contains(document.activeElement) ?? false
+    return
+  }
+  if (!hadFocus) return
+  hadFocus = false
+  await nextTick()
+  if (document.activeElement && document.activeElement !== document.body) return
+  root.value?.querySelector('button, [href], [tabindex]:not([tabindex="-1"])')?.focus()
+})
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const generalAutoLoadMorePaginatedItemsEnabled = computed(() => {
@@ -34,7 +64,7 @@ const generalAutoLoadMorePaginatedItemsEnabled = computed(() => {
 })
 
 const observeVisibilityOptions = computed(() => {
-  if (generalAutoLoadMorePaginatedItemsEnabled.value && props.enabled) {
+  if (generalAutoLoadMorePaginatedItemsEnabled.value && !props.paused) {
     return {
       callback: (isVisible, _entry) => {
         // This is also fired when **hidden**
@@ -47,8 +77,6 @@ const observeVisibilityOptions = computed(() => {
         // Only when it intersects with N% above bottom
         rootMargin: '0% 0% 0% 0%',
       },
-      // Callback responsible for loading multiple pages
-      once: false,
     }
   } else {
     return false

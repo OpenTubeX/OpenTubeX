@@ -1,0 +1,160 @@
+/* Collapsed to its icons, the rail widens over the page while it has the focus,
+   like the navigation of Android TV's own apps. */
+.tvNavRail {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 8;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  inline-size: var(--tv-nav-rail-width);
+  padding-block: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 8px) calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 8px);
+  padding-inline: calc(var(--safe-area-inset-inline-start) + 12px) 12px;
+  overflow: hidden;
+
+  /* Fixed over the page, so its width moves nothing else. */
+  /* stylelint-disable-next-line plugin/no-low-performance-animation-properties */
+  transition: inline-size var(--motion-default-effects), background-color var(--motion-default-effects), box-shadow var(--motion-default-effects);
+}
+
+.tvNavRail:is(:focus-within, :hover) {
+  inline-size: calc(var(--tv-nav-rail-width) + 176px);
+  background-color: var(--side-nav-color);
+  box-shadow: 0 0 48px 24px rgb(0 0 0 / 45%);
+}
+
+.tvNavRailItems {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+}
+
+/* The page's destinations scroll when they don't fit, such as at a larger UI
+   Scale, and Settings and the profile stay inside the TV's margin. */
+.tvNavRailDestinations {
+  position: relative;
+  flex: 0 1 auto;
+  min-block-size: 0;
+}
+
+.tvNavItem {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  inline-size: 100%;
+  min-block-size: 42px;
+  padding-block: 0;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: var(--shape-corner-full, 24px);
+  background: none;
+  color: var(--secondary-text-color);
+  font: inherit;
+  font-size: 1.05rem;
+  text-align: start;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--motion-fast-effects), color var(--motion-fast-effects);
+}
+
+.tvNavIcon {
+  flex-shrink: 0;
+  inline-size: 24px;
+  block-size: 24px;
+  font-size: 24px;
+}
+
+.tvNavThumbnail {
+  flex-shrink: 0;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: var(--shape-corner-extra-small);
+  object-fit: cover;
+}
+
+.tvNavChannelThumbnail {
+  border-radius: 50%;
+}
+
+.tvNavDivider {
+  inline-size: 100%;
+  margin-block: 6px;
+  border: 0;
+  border-block-start: 1px solid var(--side-nav-hover-color);
+}
+
+.tvNavLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity var(--motion-fast-effects);
+}
+
+.tvNavRail:is(:focus-within, :hover) .tvNavLabel {
+  opacity: 1;
+}
+
+.tvNavItem:is(.tvNavCurrent, .active, [aria-current='page']) {
+  color: var(--primary-text-color);
+}
+
+.tvNavItem:is(.tvNavCurrent, .active, [aria-current='page']) .tvNavIcon {
+  color: var(--primary-color);
+}
+
+/* The focus fills the item instead of an outline, which the rail would clip. */
+/* stylelint-disable-next-line a11y/no-outline-none -- the filled background shows the focus */
+.tvNavItem:focus-visible:not(.tvProfileItem) {
+  outline: none;
+  box-shadow: none;
+  background-color: var(--primary-color);
+  color: var(--text-with-main-color);
+}
+
+.tvNavItem:focus-visible:not(.tvProfileItem) .tvNavIcon {
+  color: inherit;
+}
+
+.tvNavItem:hover:not(.tvProfileItem, :focus-visible) {
+  background-color: var(--side-nav-hover-color);
+  color: var(--side-nav-hover-text-color, var(--primary-text-color));
+}
+
+/* The profile's own button opens the quick settings, and its name follows. */
+.tvProfileItem {
+  gap: 8px;
+  padding-inline: 4px;
+  cursor: default;
+}
+
+.tvProfileItem :deep(.profileTrigger) {
+  flex-shrink: 0;
+  inline-size: 40px;
+  block-size: 40px;
+}
+
+.tvProfileItem:has(:focus-visible) {
+  background-color: var(--primary-color);
+  color: var(--text-with-main-color);
+}
+
+.tvProfileItem :deep(.profileTrigger:focus-visible) {
+  outline: 3px solid var(--text-with-main-color);
+  outline-offset: 0;
+}
+
+:root[data-reduced-motion='reduce'] .tvNavRail,
+:root[data-reduced-motion='reduce'] .tvNavLabel {
+  transition: none;
+}
+
+/* The list scrolls along with the remote's focus, and its scrollbar would
+   cover the icons of the closed rail. */
+.tvNavRailDestinations > :deep(.os-scrollbar) {
+  display: none;
+}

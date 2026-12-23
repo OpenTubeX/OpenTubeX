@@ -1,7 +1,14 @@
-# See following doc for details
-# https://github.com/evilmartians/lefthook/blob/master/docs/configuration.md#rc
+# Copy this file to lefthook-local.yml, which Git ignores, to change the hooks
+# in lefthook.yml for your checkout only. See https://lefthook.dev/configuration/
 
-# You can choose whatever name/path you want for `~/.lefthookrc`.
-# You can share it between projects where you use lefthook.
-# Make sure the path is absolute.
-rc: ~/.lefthookrc
+# Skip a pre-commit command, for example the typecheck of the whole project:
+# pre-commit:
+#   commands:
+#     typecheck:
+#       skip: true
+
+# Run every linter before each push:
+# pre-push:
+#   commands:
+#     lint:
+#       run: pnpm run lint

@@ -1,0 +1,4 @@
+New features
+• Translating on the device now downloads missing language models only for translations you start, while downloaded ones keep updating. Under "Download language models" in the translation settings, you can download them automatically again, or be asked before each download.
+• Android, iOS, Desktop: Video and audio downloads, including those from other sites, can now be removed once you have watched them: turn on "Remove downloads after watching" in the download settings.
+…and more

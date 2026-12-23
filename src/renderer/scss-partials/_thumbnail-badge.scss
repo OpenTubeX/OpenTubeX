@@ -1,0 +1,19 @@
+// The duration badge in the corner of video thumbnails: FtListVideo's, and
+// Home's compact cards, which show the same badge at the watch playlist size.
+@mixin badge {
+  background-color: var(--thumbnail-badge-bg-color);
+  backdrop-filter: var(--thumbnail-badge-blur);
+  border-radius: var(--shape-corner-small);
+  color: var(--primary-text-color);
+  font-size: 15px;
+  line-height: 1.2;
+  padding-block: 3px;
+  padding-inline: 4px;
+  pointer-events: none;
+}
+
+@mixin live {
+  background-color: #f22;
+  color: #fff;
+  text-transform: uppercase;
+}
