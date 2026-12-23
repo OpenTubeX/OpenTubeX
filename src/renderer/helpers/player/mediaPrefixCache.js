@@ -12,6 +12,7 @@ import { chooseStartVariant, loadBandwidthEstimate } from './startQuality.js'
 import {
   chooseAutoVariants,
   getCodecCandidates,
+  getCodecFamily,
   getCodecPrefixes,
   getFallbackCodecPrefixes,
   getHigherFallbackVariants,
@@ -830,59 +831,75 @@ function preparePrefetchCandidates(adaptiveFormats, prefs) {
 
   const preferredPrefixes = getCodecPrefixes(prefs.preferredVideoCodec)
   const fallbackPrefixes = getFallbackCodecPrefixes(prefs.preferredVideoCodec, prefs.fallbackVideoCodec)
-  let videoPool = getCodecCandidates(
-    videoFormats.map(format => createPseudoVariant(format, null, null)), preferredPrefixes, fallbackPrefixes
-  ).map(variant => variant.format)
-
   const numericQuality = Number(prefs.defaultQuality)
   const isFixedQuality = Number.isFinite(numericQuality) && numericQuality > 0
+  const maxPixels = getAutoQualityMaxPixels(prefs.networkQualityLimit)
 
-  // Higher resolutions than the preferred codec offers, see getHigherFallbackVariants
-  const qualityOf = (/** @type {any} */ f) => getDashQualityFromDimensions(Number(f.width) || 0, Number(f.height) || 0) ?? 0
-  const highestQuality = Math.max(0, ...videoPool.map(qualityOf))
-  let higherFallbackPool = videoFormats.filter(f => qualityOf(f) > highestQuality &&
-    (!isFixedQuality || qualityOf(f) <= numericQuality) &&
-    fallbackPrefixes.some(prefix => extractCodecs(f.mimeType).startsWith(prefix)))
+  // Narrow each codec to the target resolution BEFORE querying MediaCapabilities, so we only
+  // check a few formats instead of all ~22 resolutions on a cold video! The codec is chosen
+  // afterwards, as the player only chooses from the ones that the device supports.
+  /** @type {Map<string, any[]>} */
+  const formatsByCodec = new Map()
+  for (const f of videoFormats) {
+    const family = getCodecFamily(extractCodecs(f.mimeType))
+    formatsByCodec.set(family, [...(formatsByCodec.get(family) ?? []), f])
+  }
+  const videoPool = new Set([...formatsByCodec.values()].flatMap(formats => isFixedQuality
+    ? narrowToQuality(formats, numericQuality)
+    : narrowToMaxPixels(formats, maxPixels)))
 
-  if (videoPool.length > 0) {
-    if (isFixedQuality) {
-      // Narrow to the target resolution BEFORE querying MediaCapabilities so we
-      // only check 1-3 formats instead of all ~22 resolutions on a cold video!
-      const first = videoPool[0]
-      const isPortrait = (Number(first?.height) || 0) > (Number(first?.width) || 0)
-      const sizeOf = (/** @type {any} */ f) => isPortrait ? (Number(f.width) || 0) : (Number(f.height) || 0)
-      const exactOrLower = videoPool.filter(f => sizeOf(f) > 0 && sizeOf(f) <= numericQuality)
-      const targetPool = exactOrLower.length > 0 ? exactOrLower : videoPool
-      const targetSize = exactOrLower.length > 0
-        ? Math.max(...targetPool.map(sizeOf))
-        : Math.min(...targetPool.map(sizeOf).filter(s => s > 0))
-      const narrowed = targetPool.filter(f => sizeOf(f) === targetSize)
-      if (narrowed.length > 0) videoPool = narrowed
-    } else {
-      const maxPixels = getAutoQualityMaxPixels(prefs.networkQualityLimit)
-      if (Number.isFinite(maxPixels)) {
-        const pixelsOf = (/** @type {any} */ f) => (Number(f.width) || 0) * (Number(f.height) || 0)
-        higherFallbackPool = higherFallbackPool.filter(f => pixelsOf(f) <= maxPixels)
-        const capped = videoPool.filter(f => pixelsOf(f) <= maxPixels)
-        if (capped.length > 0) {
-          videoPool = capped
-        } else {
-          // Like Shaka, which plays the lowest bandwidth when no variant meets the ABR restrictions
-          const lowestPixels = Math.min(...videoPool.map(pixelsOf))
-          videoPool = videoPool.filter(f => pixelsOf(f) === lowestPixels)
-        }
-      }
+  if (isFixedQuality && fallbackPrefixes.length > 0) {
+    // Every resolution above the preferred codec's, as only some may have hardware decoding
+    const isInCodec = (/** @type {any} */ f, /** @type {string[]} */ prefixes) =>
+      prefixes.some(prefix => extractCodecs(f.mimeType).startsWith(prefix))
+    const qualityOf = (/** @type {any} */ f) =>
+      getDashQualityFromDimensions(Number(f.width) || 0, Number(f.height) || 0) ?? 0
+    const preferredQuality = Math.max(0, ...videoFormats.filter(f => isInCodec(f, preferredPrefixes)).map(qualityOf))
+    for (const f of videoFormats) {
+      const quality = qualityOf(f)
+      if (quality > preferredQuality && quality <= numericQuality && isInCodec(f, fallbackPrefixes)) videoPool.add(f)
     }
   }
 
   return {
     orderedAudio,
-    videoPool: [...videoPool, ...higherFallbackPool],
+    videoPool: [...videoPool],
     preferredPrefixes,
     fallbackPrefixes,
     numericQuality,
     isFixedQuality,
+    maxPixels,
   }
+}
+
+/**
+ * The formats of the chosen quality, else of the closest one below it, else of the lowest.
+ * @param {any[]} formats
+ * @param {number} quality
+ */
+function narrowToQuality(formats, quality) {
+  const isPortrait = (Number(formats[0].height) || 0) > (Number(formats[0].width) || 0)
+  const sizeOf = (/** @type {any} */ f) => isPortrait ? (Number(f.width) || 0) : (Number(f.height) || 0)
+  const exactOrLower = formats.filter(f => sizeOf(f) > 0 && sizeOf(f) <= quality)
+  const targetSize = exactOrLower.length > 0
+    ? Math.max(...exactOrLower.map(sizeOf))
+    : Math.min(...formats.map(sizeOf).filter(s => s > 0))
+  const narrowed = formats.filter(f => sizeOf(f) === targetSize)
+  return narrowed.length > 0 ? narrowed : formats
+}
+
+/**
+ * The formats within the network quality limit, else of the lowest resolution,
+ * like Shaka, which plays the lowest bandwidth when no variant meets the ABR restrictions.
+ * @param {any[]} formats
+ * @param {number} maxPixels
+ */
+function narrowToMaxPixels(formats, maxPixels) {
+  const pixelsOf = (/** @type {any} */ f) => (Number(f.width) || 0) * (Number(f.height) || 0)
+  const capped = formats.filter(f => pixelsOf(f) <= maxPixels)
+  if (capped.length > 0) return capped
+  const lowestPixels = Math.min(...formats.map(pixelsOf))
+  return formats.filter(f => pixelsOf(f) === lowestPixels)
 }
 
 /**
@@ -891,7 +908,7 @@ function preparePrefetchCandidates(adaptiveFormats, prefs) {
  * @param {any} selectedAudio
  * @param {ReturnType<typeof preparePrefetchCandidates>} candidates
  */
-function pickVideoFromScored(videoWithInfo, selectedAudio, { preferredPrefixes, fallbackPrefixes, numericQuality, isFixedQuality }) {
+function pickVideoFromScored(videoWithInfo, selectedAudio, { preferredPrefixes, fallbackPrefixes, numericQuality, isFixedQuality, maxPixels }) {
   let supportedVideos = videoWithInfo.filter(v => v.info ? v.info.supported : true)
   if (supportedVideos.length === 0) supportedVideos = videoWithInfo
 
@@ -910,11 +927,13 @@ function pickVideoFromScored(videoWithInfo, selectedAudio, { preferredPrefixes, 
   // Auto quality: mirror Shaka SimpleAbrManager's bandwidth estimate pick (85% of estimate)
   const estimate = loadBandwidthEstimate() ?? 1_000_000
   const budget = estimate * 0.85
-  const fitting = pseudoVariants
+  const withinLimit = new Set(narrowToMaxPixels(pseudoVariants.map(v => v.format), maxPixels))
+  const allowedVariants = pseudoVariants.filter(v => withinLimit.has(v.format))
+  const fitting = allowedVariants
     .filter(v => v.bandwidth <= budget)
     .sort((a, b) => b.bandwidth - a.bandwidth)
   return fitting[0]?.format ??
-    [...pseudoVariants].sort((a, b) => a.bandwidth - b.bandwidth)[0]?.format ??
+    allowedVariants.sort((a, b) => a.bandwidth - b.bandwidth)[0]?.format ??
     null
 }
 
@@ -1106,7 +1125,9 @@ export async function prefetchVisionOsMedia(videoId, data, options) {
   // startup idle prewarm), so our range fetches go onto the wire BEFORE YT.VideoInfo,
   // toDash(), Vue mount, and Shaka mount run synchronously on this tick!
   const { video, audio } = selectPrefetchFormatsSync(formats, options) ?? await selectPrefetchFormats(formats, options)
-  if (generation !== prefetchGenerations[kind]) return
+  // The video may have been left meanwhile, also after it was opened as the upcoming one
+  if (generation !== prefetchGenerations[kind] ||
+    (activeIntentPrefetch !== group && activeUpcomingPrefetch !== group)) return
   const indexOnly = Boolean(options.indexOnly) || startTime > 0
 
   /** @type {Array<{ format: any, isAudio: boolean }>} */

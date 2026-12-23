@@ -514,11 +514,22 @@ test('createCachedMediaTransport falls back when a resumed segment arrives witho
   }
 })
 
-test('selectPrefetchFormats prefetches higher resolutions in the fallback codec only with hardware decoding, like the player', async () => {
-  // A GPU that decodes AV1 up to 1440p
+test('prefetches the codec that the player will choose, unless the video was left meanwhile', async () => {
+  // A GPU that decodes AV1 up to 1440p, on a device without 10-bit AV1. Queries for the last video wait.
+  let answerQueries = () => {}
+  const queriesAnswered = new Promise(resolve => { answerQueries = resolve })
   Object.defineProperty(globalThis.navigator, 'mediaCapabilities', {
     configurable: true,
-    value: { decodingInfo: async config => ({ supported: true, smooth: true, powerEfficient: !(config.video?.height > 1440) }) }
+    value: {
+      decodingInfo: async config => {
+        if (config.video?.framerate === 24) await queriesAnswered
+        return {
+          supported: !config.video?.contentType.includes('.10'),
+          smooth: true,
+          powerEfficient: !(config.video?.height > 1440)
+        }
+      }
+    }
   })
   const video = (itag, codecs, width, height, bitrate) => ({
     itag,
@@ -552,6 +563,39 @@ test('selectPrefetchFormats prefetches higher resolutions in the fallback codec 
     assert.equal(await pick(formats, '1080', 'h264'), 137)
     // Without the preferred codec, resolutions that the fallback lacks stay available in the others
     assert.equal(await pick(formats, '360', 'av1'), 134)
+    // The player drops codecs that the device can't decode before it chooses one
+    const av1Unsupported = [video(699, 'av01.0.09M.10', 1920, 1080, 1_900_000), formats[3]]
+    assert.equal(await pick(av1Unsupported, '1080', 'av1'), 137)
+    assert.equal(await pick(av1Unsupported, 'auto', 'av1'), 137)
+
+    // Leaving a video while its queries are pending keeps its prefetch from starting
+    const requests = []
+    const origWindow = globalThis.window
+    globalThis.window = /** @type {any} */ ({
+      fetch: async url => {
+        requests.push(new URL(url).searchParams.get('id'))
+        return new Response(new Uint8Array(1), { status: 200 })
+      }
+    })
+    try {
+      const prefetch = (id, kind) => prefetchVisionOsMedia(id, {
+        streamingData: {
+          adaptiveFormats: [{
+            ...video(399, 'av01.0.08M.08', 1920, 1080, 1_700_000),
+            url: `https://rr1---sn-a.googlevideo.com/videoplayback?id=${id}&itag=399&lmt=1`,
+            fps: id === 'left' ? 24 : 30,
+            indexRange: { start: 100, end: 200 },
+          }]
+        }
+      }, { kind, defaultQuality: '1080', defaultVideoFormat: 'dash', preferredVideoCodec: 'auto', fallbackVideoCodec: 'auto', networkQualityLimit: 'none' })
+      const pending = [prefetch('left', 'upcoming'), prefetch('left', 'intent')]
+      await prefetch('opened', 'intent')
+      answerQueries()
+      await Promise.all(pending)
+      assert.deepEqual([...new Set(requests)], ['opened'])
+    } finally {
+      globalThis.window = origWindow
+    }
   } finally {
     delete globalThis.navigator.mediaCapabilities
   }

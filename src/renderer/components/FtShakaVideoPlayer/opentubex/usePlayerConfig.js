@@ -193,8 +193,10 @@ export function usePlayerConfig({
         subtitleDelay: captionDisplay.usesNativeCaptionTracks() ? 0 : captionDisplay.getCaptionTimingOffset(),
       },
 
-      // Shaka only passes the first of these codecs on to automatic quality, which
-      // needs both to play higher resolutions in the fallback codec
+      // Shaka limits automatic quality to the first of these codecs that the video has.
+      // With a fallback, AutoQualityAbrManager chooses from all of them instead, to play higher
+      // resolutions in the fallback. Without smooth codec switching, the fallback only replaces
+      // a missing preferred codec.
       preferredVideo: getVideoCodecPreferences(
         dontChooseCodecs && fallbackCodecs.length > 0 ? [] : [...preferredCodecs, ...fallbackCodecs]
       )
