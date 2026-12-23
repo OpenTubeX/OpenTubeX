@@ -1,5 +1,5 @@
 import { sel } from '../../helpers/app.mjs'
-import { test, expect } from '../../helpers/innertube.mjs'
+import { test, expect, YOUTUBE_RESPONSE_TIMEOUT } from '../../helpers/innertube.mjs'
 import { activeTab, waitForPlaybackOrSkip } from '../../helpers/player.mjs'
 
 const VIDEO_ONE = 'https://www.youtube.com/watch?v=jNQXAC9IVRw' // Me at the zoo
@@ -9,7 +9,7 @@ async function openVideoInActiveTab(page, url) {
   await page.locator(sel.searchInput).fill(url)
   await page.locator(sel.searchInput).press('Enter')
   await expect(page).toHaveURL(/#\/watch\//)
-  await expect(page.locator(`${activeTab} .videoTitle`)).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator(`${activeTab} .videoTitle`)).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
   return waitForPlaybackOrSkip(test, page)
 }
 

@@ -1,5 +1,5 @@
 import { goTo, sel } from '../../helpers/app.mjs'
-import { test, expect } from '../../helpers/innertube.mjs'
+import { test, expect, YOUTUBE_RESPONSE_TIMEOUT } from '../../helpers/innertube.mjs'
 import { demoPlayerResponse } from '../../helpers/media.mjs'
 
 test.describe('search', () => {
@@ -60,7 +60,7 @@ test.describe('search', () => {
       await page.locator(sel.searchInput).press('Enter')
 
       await expect(page).toHaveURL(/#\/search\//)
-      await expect(video).toBeVisible({ timeout: 30_000 })
+      await expect(video).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
       expect(await page.locator('.ft-list-video').count()).toBeGreaterThan(3)
 
       const href = await thumbnail.getAttribute('href')
@@ -166,7 +166,7 @@ test.describe('search', () => {
   test('opening a search result loads the watch page', async ({ page, innertube }) => {
     await page.locator(sel.searchInput).fill('big buck bunny')
     await page.locator(sel.searchInput).press('Enter')
-    await expect(page.locator('.ft-list-video').first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('.ft-list-video').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
 
     await page.evaluate(async () => {
       const store = window.$store
@@ -233,7 +233,7 @@ test.describe('search', () => {
     await expect(page).toHaveURL(/#\/watch\//)
     if (!innertube.replay) {
       // Full watch page hydration needs the real API.
-      await expect(page.locator('.tabContent[aria-hidden="false"] .videoTitle')).toBeVisible({ timeout: 30_000 })
+      await expect(page.locator('.tabContent[aria-hidden="false"] .videoTitle')).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
     }
   })
 
@@ -254,7 +254,7 @@ test.describe('search', () => {
     const topicVideo = page.locator('.ft-list-video')
       .filter({ has: page.locator('.channelNameText', { hasText: / - Topic$/ }) })
       .first()
-    await expect(topicVideo).toBeVisible({ timeout: 30_000 })
+    await expect(topicVideo).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
     await expect(topicVideo.locator('.uploadedTime')).toBeVisible({ timeout: 30_000 })
   })
 })

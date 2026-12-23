@@ -1,11 +1,11 @@
 import { sel } from '../../helpers/app.mjs'
-import { test, expect } from '../../helpers/innertube.mjs'
+import { test, expect, YOUTUBE_RESPONSE_TIMEOUT } from '../../helpers/innertube.mjs'
 
 test.describe('search filters', () => {
   test('filtering by type returns channel results', async ({ page }) => {
     await page.locator(sel.searchInput).fill('blender')
     await page.locator(sel.searchInput).press('Enter')
-    await expect(page.locator('.ft-list-video').first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('.ft-list-video').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
 
     await page.locator('.navFilterButton').click()
     await page.locator('.searchFilterGroup', { hasText: 'Type' }).getByText('Channels', { exact: true }).click()
@@ -15,7 +15,7 @@ test.describe('search filters', () => {
     await page.locator(sel.searchInput).fill('blender')
     await page.locator(sel.searchInput).press('Enter')
 
-    await expect(page.locator('.ft-list-channel').first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('.ft-list-channel').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
     await expect(page.locator('.ft-list-video')).toHaveCount(0)
   })
 })

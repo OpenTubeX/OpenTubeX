@@ -21,6 +21,13 @@ const VOLATILE_BODY_KEYS = new Set([
   'botguardResponse'
 ])
 
+/**
+ * How long to wait for content from YouTube itself, which has taken over 30 s
+ * to send a CI runner its search results. The rest of the test still has to
+ * fit into the network project's 120 s.
+ */
+export const YOUTUBE_RESPONSE_TIMEOUT = 60_000
+
 /** The recorded player script, used whenever its id doesn't match. */
 export const SHARED_PLAYER_SCRIPT = 'shared-99c4a5c04897'
 

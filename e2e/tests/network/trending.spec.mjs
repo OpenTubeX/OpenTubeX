@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 
 import { goTo } from '../../helpers/app.mjs'
-import { test, expect } from '../../helpers/innertube.mjs'
+import { test, expect, YOUTUBE_RESPONSE_TIMEOUT } from '../../helpers/innertube.mjs'
 
 const fixture = JSON.parse(gunzipSync(readFileSync(new URL(
   '../../fixtures/innertube/trending/shows-trending-videos-and-switches-categories/browse-2cd8b157f6ed.0.json.gz',
@@ -92,7 +92,7 @@ test.describe('trending page', () => {
   test('shows trending videos and switches categories', async ({ page }) => {
     await goTo(page, 'trending')
 
-    await expect(page.locator('.ft-list-video').first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('.ft-list-video').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
 
     await page.evaluate(() => {
       window.$store.commit('setUiRoundness', 200)
@@ -103,7 +103,7 @@ test.describe('trending page', () => {
     const sportsTab = page.getByRole('tab', { name: 'Sports' })
     await sportsTab.click()
     await expect(sportsTab).toHaveAttribute('aria-selected', 'true')
-    await expect(page.locator('.ft-list-video').first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('.ft-list-video').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
 
     // The category's results fade in together: their grid animates instead of
     // each card, and that animation can finish before a polling assertion sees it.
@@ -121,7 +121,7 @@ test.describe('trending page', () => {
     await expect.poll(() => page.evaluate(() => window.__trendingGridAnimated)).toBe(true)
 
     await expect(gamingTab).toHaveAttribute('aria-selected', 'true')
-    await expect(page.locator('.ft-list-video').first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('.ft-list-video').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
   })
 
   test('shows the music chart for the selected region', async ({ page }) => {
@@ -142,7 +142,7 @@ test.describe('trending page', () => {
 
     await expect(musicTab).toHaveAttribute('aria-selected', 'true')
     const videos = page.locator('#trendingPanel .ft-list-video')
-    await expect(videos.first()).toBeVisible({ timeout: 30_000 })
+    await expect(videos.first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
     await expect(videos.first().locator('.videoDuration')).toBeVisible()
 
     const cache = await trendingCache(page)

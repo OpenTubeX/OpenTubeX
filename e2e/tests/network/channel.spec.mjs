@@ -1,6 +1,6 @@
 import { sel, readDatastore } from '../../helpers/app.mjs'
 import { expectTabHighlightAligned, expectTabHighlightStyle } from '../../helpers/tabs.mjs'
-import { test, expect, fixtureKey } from '../../helpers/innertube.mjs'
+import { test, expect, fixtureKey, YOUTUBE_RESPONSE_TIMEOUT } from '../../helpers/innertube.mjs'
 
 // The official Blender channel.
 const CHANNEL_URL = 'https://www.youtube.com/channel/UCSMOQeBJ2RAnuFungnQOxLg'
@@ -14,9 +14,9 @@ test.describe('channel page', () => {
     await page.locator(sel.searchInput).fill(GLITCH_CHANNEL_URL)
     await page.locator(sel.searchInput).press('Enter')
 
-    await expect(page.getByText('GLITCH').first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByText('GLITCH').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
     await page.getByRole('tab', { name: 'Home' }).click()
-    await expect(page.locator('#homePanel .ft-list-video').first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('#homePanel .ft-list-video').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
     await expectTabHighlightAligned(page.locator('.channelDetails [role="tab"][aria-selected="true"]'))
 
     await app.electronApp.evaluate(({ BrowserWindow }) => {
@@ -33,7 +33,7 @@ test.describe('channel page', () => {
 
     await page.getByRole('tab', { name: 'Playlists' }).click()
     await expectTabHighlightStyle(page.locator('.channelDetails [role="tab"][aria-selected="true"]'), 'transitionProperty', 'opacity, scale')
-    await expect(page.locator('#playlistPanel .ft-list-video').first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('#playlistPanel .ft-list-video').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
     const show = page.locator('#playlistPanel .ft-list-video')
       .filter({ has: page.getByRole('heading', { name: 'Meta Runner', exact: true }) })
       .filter({ has: page.locator('a.title[href^="#/playlist/PLTqcR5ouTGRU?"]') })
@@ -73,7 +73,7 @@ test.describe('channel page', () => {
     await page.locator(sel.searchInput).press('Enter')
 
     await expect(page).toHaveURL(/#\/channel\/UCSMOQeBJ2RAnuFungnQOxLg/)
-    await expect(page.getByText('Blender').first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByText('Blender').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
     try {
       // The channel opens on its Home tab and loads other tabs when they are
       // first opened, so opening Videos starts the held request.
@@ -90,7 +90,7 @@ test.describe('channel page', () => {
     } finally {
       releaseVideos()
     }
-    await expect(page.locator('#videoPanel .ft-list-video').first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('#videoPanel .ft-list-video').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
     await expect(page.locator('body')).toHaveCSS('--ui-roundness', '2')
     await expect(page.locator('.channelDetails .bannerContainer')).toHaveCSS('border-top-left-radius', '32px')
     await expect(page.locator('.channelDetails .bannerContainer')).toHaveCSS('border-top-right-radius', '32px')
@@ -298,7 +298,7 @@ test.describe('channel page', () => {
   test('subscribing writes the channel to the profile and back out again', async ({ app, page }) => {
     await page.locator(sel.searchInput).fill(CHANNEL_URL)
     await page.locator(sel.searchInput).press('Enter')
-    await expect(page.getByText('Blender').first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByText('Blender').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
 
     const readSubscriptions = async () => {
       const contents = readDatastore(app.userDataDir, 'profiles')
