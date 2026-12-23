@@ -322,6 +322,11 @@ const codecNames = computed(() => [t('Settings.Player Settings.Default Quality.A
 const preferredVideoCodec = useSetting('preferredVideoCodec')
 const fallbackVideoCodec = useSetting('fallbackVideoCodec')
 
+// The fallback then shows Auto, so it must not return once another codec is preferred
+watch(preferredVideoCodec, (codec) => {
+  if (fallbackVideoCodec.value === codec) fallbackVideoCodec.value = 'auto'
+})
+
 /** @type {import('vue').ComputedRef<boolean>} */
 const backendFallback = computed(() => store.getters.getBackendFallback)
 

@@ -534,6 +534,7 @@ test('selectPrefetchFormats prefetches higher resolutions in the fallback codec 
     video(400, 'av01.0.12M.08', 2560, 1440, 5_000_000),
     video(399, 'av01.0.08M.08', 1920, 1080, 1_700_000),
     video(137, 'avc1.640028', 1920, 1080, 4_000_000),
+    video(134, 'avc1.4d401e', 640, 360, 500_000),
   ]
   const vp9 = video(248, 'vp9', 1920, 1080, 2_500_000)
   const pick = async (available, defaultQuality, fallbackVideoCodec) => (await selectPrefetchFormats(available, {
@@ -549,6 +550,8 @@ test('selectPrefetchFormats prefetches higher resolutions in the fallback codec 
     assert.equal(await pick([...formats, vp9], '2160', 'av1'), 400)
     assert.equal(await pick([...formats, vp9], '1080', 'av1'), 248)
     assert.equal(await pick(formats, '1080', 'h264'), 137)
+    // Without the preferred codec, resolutions that the fallback lacks stay available in the others
+    assert.equal(await pick(formats, '360', 'av1'), 134)
   } finally {
     delete globalThis.navigator.mediaCapabilities
   }

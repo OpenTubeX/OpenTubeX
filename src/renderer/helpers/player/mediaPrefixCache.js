@@ -11,6 +11,7 @@ import {
 import { chooseStartVariant, loadBandwidthEstimate } from './startQuality.js'
 import {
   chooseAutoVariants,
+  getCodecCandidates,
   getCodecPrefixes,
   getFallbackCodecPrefixes,
   getHigherFallbackVariants,
@@ -765,6 +766,31 @@ function isDrcAudioFormat(format) {
 }
 
 /**
+ * The parts of a `shaka.extern.Variant` that choosing one needs
+ * @param {any} format
+ * @param {any} audio
+ * @param {MediaCapabilitiesDecodingInfo | null} info
+ * @returns {any}
+ */
+function createPseudoVariant(format, audio, info) {
+  const bandwidth = Number(format.bitrate) || 0
+  const audioBandwidth = Number(audio?.bitrate) || 0
+  return {
+    format,
+    video: {
+      codecs: extractCodecs(format.mimeType),
+      width: Number(format.width) || 0,
+      height: Number(format.height) || 0,
+      frameRate: Number(format.fps) || 0,
+      bandwidth,
+    },
+    audio: { bandwidth: audioBandwidth },
+    bandwidth: bandwidth + audioBandwidth,
+    decodingInfos: [info],
+  }
+}
+
+/**
  * Synchronously narrows audio and video candidates to the small set matching
  * the user's codec & quality preferences.
  * @param {any[]} adaptiveFormats
@@ -802,16 +828,11 @@ function preparePrefetchCandidates(adaptiveFormats, prefs) {
       ]
     : [...mainAudio].sort((a, b) => (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0))
 
+  const preferredPrefixes = getCodecPrefixes(prefs.preferredVideoCodec)
   const fallbackPrefixes = getFallbackCodecPrefixes(prefs.preferredVideoCodec, prefs.fallbackVideoCodec)
-  const codecPrefixes = [...getCodecPrefixes(prefs.preferredVideoCodec), ...fallbackPrefixes]
-  let videoPool = videoFormats
-  for (const prefix of codecPrefixes) {
-    const matching = videoPool.filter(f => extractCodecs(f.mimeType).startsWith(prefix))
-    if (matching.length > 0) {
-      videoPool = matching
-      break
-    }
-  }
+  let videoPool = getCodecCandidates(
+    videoFormats.map(format => createPseudoVariant(format, null, null)), preferredPrefixes, fallbackPrefixes
+  ).map(variant => variant.format)
 
   const numericQuality = Number(prefs.defaultQuality)
   const isFixedQuality = Number.isFinite(numericQuality) && numericQuality > 0
@@ -857,7 +878,7 @@ function preparePrefetchCandidates(adaptiveFormats, prefs) {
   return {
     orderedAudio,
     videoPool: [...videoPool, ...higherFallbackPool],
-    codecPrefixes,
+    preferredPrefixes,
     fallbackPrefixes,
     numericQuality,
     isFixedQuality,
@@ -870,28 +891,14 @@ function preparePrefetchCandidates(adaptiveFormats, prefs) {
  * @param {any} selectedAudio
  * @param {ReturnType<typeof preparePrefetchCandidates>} candidates
  */
-function pickVideoFromScored(videoWithInfo, selectedAudio, { codecPrefixes, fallbackPrefixes, numericQuality, isFixedQuality }) {
+function pickVideoFromScored(videoWithInfo, selectedAudio, { preferredPrefixes, fallbackPrefixes, numericQuality, isFixedQuality }) {
   let supportedVideos = videoWithInfo.filter(v => v.info ? v.info.supported : true)
   if (supportedVideos.length === 0) supportedVideos = videoWithInfo
 
-  const audioBandwidth = Number(selectedAudio?.bitrate) || 0
-  const variants = supportedVideos.map(({ format, info }) => {
-    const bandwidth = Number(format.bitrate) || 0
-    return /** @type {any} */ ({
-      format,
-      video: {
-        codecs: extractCodecs(format.mimeType),
-        width: Number(format.width) || 0,
-        height: Number(format.height) || 0,
-        frameRate: Number(format.fps) || 0,
-        bandwidth,
-      },
-      audio: { bandwidth: audioBandwidth },
-      bandwidth: bandwidth + audioBandwidth,
-      decodingInfos: [info],
-    })
-  })
-  const chosenVariants = chooseAutoVariants(variants, codecPrefixes, preferredVideoDecodingAttributes)
+  const variants = supportedVideos.map(({ format, info }) => createPseudoVariant(format, selectedAudio, info))
+  const chosenVariants = chooseAutoVariants(
+    getCodecCandidates(variants, preferredPrefixes, fallbackPrefixes), [], preferredVideoDecodingAttributes
+  )
   const pseudoVariants = [
     ...chosenVariants,
     ...getHigherFallbackVariants(chosenVariants, variants, fallbackPrefixes, preferredVideoDecodingAttributes),

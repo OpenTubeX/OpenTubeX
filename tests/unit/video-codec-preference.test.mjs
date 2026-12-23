@@ -188,6 +188,12 @@ test('the fallback codec replaces a missing preferred codec and adds higher reso
   assert.deepEqual(choose(withoutAv1, 'av1', 'auto'), ['avc1.64002A@1080', 'vp9@2160'])
   assert.deepEqual(choose(withoutAv1, 'av1', 'vp9'), ['vp9@1080', 'vp9@2160'])
 
+  // Some old videos only have VP9 at 360p, which must not take away the other resolutions
+  const partialVp9 = createVariants([
+    ['avc1.4D400C', 256, 144, 50e3], ['vp9', 640, 360, 150e3], ['avc1.4D401E', 640, 360, 250e3], ['avc1.640028', 1920, 1080, 1.5e6]
+  ], 'none')
+  assert.deepEqual(choose(partialVp9, 'av1', 'vp9'), ['avc1.4D400C@144', 'vp9@360', 'avc1.640028@1080'])
+
   const formats = [
     ['av01.0.04M.08', 854, 480, 120e3], ['vp9', 854, 480, 180e3], ['avc1.4D401F', 854, 480, 300e3],
     ['av01.0.08M.08', 1920, 1080, 500e3], ['vp9', 1920, 1080, 650e3], ['avc1.640028', 1920, 1080, 1.5e6],

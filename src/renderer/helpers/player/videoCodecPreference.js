@@ -52,6 +52,43 @@ export function getCodecFamily(codecs) {
   return CODEC_ALIASES[prefix] ?? prefix
 }
 
+/** @param {shaka.extern.Variant} variant */
+function getQuality(variant) {
+  return getDashQualityFromDimensions(variant.video?.width, variant.video?.height) ?? 0
+}
+
+/**
+ * @template {shaka.extern.Variant} T
+ * @param {T[]} variants
+ * @param {string[]} codecs
+ * @returns {T[]} the variants in the first of the codecs that is available
+ */
+function filterByFirstCodec(variants, codecs) {
+  for (const codec of codecs) {
+    const matching = variants.filter(variant => variant.video?.codecs.startsWith(codec))
+    if (matching.length > 0) return matching
+  }
+  return []
+}
+
+/**
+ * The variants in the preferred codec. Without any, the fallback codec replaces
+ * the others, but only at the resolutions it has. Some videos have a codec at a
+ * single resolution, which would otherwise take away the rest of them.
+ * @template {shaka.extern.Variant} T
+ * @param {T[]} variants
+ * @param {string[]} preferredCodecs
+ * @param {string[]} fallbackCodecs
+ * @returns {T[]}
+ */
+export function getCodecCandidates(variants, preferredCodecs, fallbackCodecs) {
+  const preferred = filterByFirstCodec(variants, preferredCodecs)
+  if (preferred.length > 0) return preferred
+  const fallback = new Set(filterByFirstCodec(variants, fallbackCodecs))
+  const fallbackQualities = new Set([...fallback].map(getQuality))
+  return variants.filter(variant => fallback.has(variant) || !fallbackQualities.has(getQuality(variant)))
+}
+
 /** Lower is better, as in Shaka */
 const CODEC_EFFICIENCY = { avc1: 1, vp8: 1, vp09: 0.9, hvc1: 0.85, av01: 0.7 }
 
@@ -70,14 +107,8 @@ const CODEC_EFFICIENCY = { avc1: 1, vp8: 1, vp09: 0.9, hvc1: 0.85, av01: 0.7 }
  * @returns {shaka.extern.Variant[]}
  */
 export function chooseAutoVariants(variants, preferredCodecs, preferredDecodingAttributes) {
-  let candidates = variants
-  for (const codec of preferredCodecs) {
-    const matching = candidates.filter(variant => variant.video?.codecs.startsWith(codec))
-    if (matching.length > 0) {
-      candidates = matching
-      break
-    }
-  }
+  let candidates = filterByFirstCodec(variants, preferredCodecs)
+  if (candidates.length === 0) candidates = variants
 
   if (preferredDecodingAttributes.length > 0) {
     const getScore = variant => preferredDecodingAttributes.filter(attribute => variant.decodingInfos[0]?.[attribute]).length
@@ -123,11 +154,6 @@ export function chooseAutoVariants(variants, preferredCodecs, preferredDecodingA
   }
 
   return candidates.filter(variant => !variant.video || chosenStreams.has(variant.video))
-}
-
-/** @param {shaka.extern.Variant} variant */
-function getQuality(variant) {
-  return getDashQualityFromDimensions(variant.video?.width, variant.video?.height) ?? 0
 }
 
 /**
@@ -181,16 +207,19 @@ export function chooseAutoVariantsWithDisabled(
   playableVariants, knownVariants, preferredCodecs, fallbackCodecs, preferredDecodingAttributes,
   meetsRestrictions = () => true
 ) {
-  const codecs = [...preferredCodecs, ...fallbackCodecs]
   const playable = new Set(playableVariants)
   const candidates = [...knownVariants].filter(variant => playable.has(variant) ||
     (variant.disabledUntilTime > 0 && variant.allowedByApplication && variant.allowedByKeySystem))
-  const chosenCandidates = chooseAutoVariants(candidates, codecs, preferredDecodingAttributes)
+  const chosenCandidates = chooseAutoVariants(
+    getCodecCandidates(candidates, preferredCodecs, fallbackCodecs), [], preferredDecodingAttributes
+  )
   const chosenVideoIds = new Set(chosenCandidates.map(variant => variant.video?.id))
   const chosen = playableVariants.filter(variant => !variant.video || chosenVideoIds.has(variant.video.id))
   const autoVariants = chosen.some(variant => variant.video)
     ? [...chosen, ...getHigherFallbackVariants(chosenCandidates, playableVariants, fallbackCodecs, preferredDecodingAttributes)]
-    : chooseAutoVariants(playableVariants, [...codecs, ...FALLBACK_CODECS], preferredDecodingAttributes)
+    : chooseAutoVariants(
+        playableVariants, [...preferredCodecs, ...fallbackCodecs, ...FALLBACK_CODECS], preferredDecodingAttributes
+      )
 
   const videoVariants = autoVariants.filter(variant => variant.video)
   if (videoVariants.length === 0 || videoVariants.some(meetsRestrictions)) {
