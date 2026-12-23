@@ -254,12 +254,12 @@ export async function fillYatteeShortDates(shorts, cachedShorts, getVideo) {
 
     const cachedShort = cached.get(short.videoId)
     if (cachedShort && !cachedShort.isYatteePublicationDateMissing) {
-      return Number.isFinite(cachedShort.published) ? { ...short, published: cachedShort.published } : short
+      return Number.isFinite(cachedShort.published) ? { ...short, published: cachedShort.published, isPublishedExact: true } : short
     }
 
     try {
       const seconds = (await getVideo(short.videoId)).published
-      if (Number.isFinite(seconds)) return { ...short, published: seconds * 1000 }
+      if (Number.isFinite(seconds)) return { ...short, published: seconds * 1000, isPublishedExact: true }
     } catch { }
     return { ...short, isYatteePublicationDateMissing: true }
   })

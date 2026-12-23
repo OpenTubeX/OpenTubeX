@@ -65,7 +65,7 @@ export function getLocalSubscriptionPremiereUpdate(html, videoId) {
     const update = stateUpdate(liveNow, isUpcoming)
     if (!liveNow && !isUpcoming && typeof microformat?.publishDate === 'string') {
       const published = Date.parse(microformat.publishDate)
-      if (Number.isFinite(published) && published > 0) update.published = published
+      if (Number.isFinite(published) && published > 0) Object.assign(update, { published, isPublishedExact: true })
     }
     if ((liveNow || isUpcoming) && typeof details.isLiveContent === 'boolean') {
       update.isPremiere = !details.isLiveContent
@@ -94,7 +94,7 @@ export function getInvidiousSubscriptionPremiereUpdate(video, videoId) {
     const published = typeof video.published === 'number' && Number.isFinite(video.published)
       ? video.published * 1000
       : undefined
-    if (Number.isFinite(published) && published > 0) update.published = published
+    if (Number.isFinite(published) && published > 0) Object.assign(update, { published, isPublishedExact: true })
   }
   const viewCount = numericCount(video.viewCount)
   const lengthSeconds = numericCount(video.lengthSeconds)

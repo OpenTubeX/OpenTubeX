@@ -974,6 +974,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Automatiškai leisti GIF komentaruose
       Tooltip: Leisti animuotus vaizdus komentaruose ir atsakymuose neužvedus ant jų žymeklio. Įjungus „Mažiau animacijos“ jie lieka nejudantys.
+    Exact Publish Dates:
+      Label: Rodyti tikslias paskelbimo datas
+      Description: Rodyti datas vietoj laiko, pvz., „prieš 2 savaites“. Sąrašuose, kuriems „YouTube“ nepateikia tikslios datos, pvz., paieškos rezultatuose, lieka santykinis laikas. Prenumeratų srautuose naujausi vaizdo įrašai gaus datas per kitą atnaujinimą.
     Haptic Feedback: Haptinis atsakas
     Ignore System Haptics Setting: Nepaisyti sistemos haptikos nustatymo
     Share Menu Playlist: Grojaraštis bendrinamiems vaizdo įrašams

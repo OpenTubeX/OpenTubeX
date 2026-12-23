@@ -355,6 +355,7 @@ export const SYNC_SETTING_LABELS = {
   seekIntervalMultiplyByPlaybackRate: 'Settings.Player Settings.Multiply Seek Interval by Playback Rate',
   segmentPrefetchLimit: 'Settings.Player Settings.Parallel Segment Loading',
   shortenViewCounts: 'Settings.Distraction Free Settings.Shorten View Counts',
+  showExactPublishDates: 'Settings.General Settings.Exact Publish Dates.Label',
   showWatchDates: 'Settings.Distraction Free Settings.Show Watch Dates',
   showAddedChannelsHidden: [
     'Settings.Distraction Free Settings.Hide Channels',

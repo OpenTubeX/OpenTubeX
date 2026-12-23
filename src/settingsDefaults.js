@@ -709,6 +709,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     showTaskbarMediaButtons: true,
     dateFormat: 'locale',
     timeFormat: 'locale',
+    // Dates instead of relative times like "2 weeks ago", where they are known
+    showExactPublishDates: false,
 
     // The settings below have side effects
     useAITranslationCompletions: true,

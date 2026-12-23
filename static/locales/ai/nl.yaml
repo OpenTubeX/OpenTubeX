@@ -858,6 +858,9 @@ Settings:
     Autoplay Comment Animations:
       Label: GIF's in reacties automatisch afspelen
       Tooltip: Geanimeerde afbeeldingen in reacties en antwoorden afspelen zonder eroverheen te hoeven bewegen. Met Minder beweging blijven ze stilstaan.
+    Exact Publish Dates:
+      Label: Exacte publicatiedatums weergeven
+      Description: Datums weergeven in plaats van tijden als ‘2 weken geleden’. Lijsten waarvoor YouTube geen exacte datum geeft, zoals zoekresultaten, houden de relatieve tijd. In abonnementenfeeds krijgen de nieuwste video’s datums bij de volgende vernieuwing.
     Haptic Feedback: Haptische feedback
     Ignore System Haptics Setting: Haptische systeeminstelling negeren
     Share Menu Playlist: Afspeellijst voor gedeelde video’s

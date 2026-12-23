@@ -53,6 +53,8 @@ import { filterSubscriptionsForFeed } from './subscription-groups'
 import {
   applyRssPremiereVerdict,
   collectResolvedNonPremiereVideoIds,
+  lacksExactPublicationDates,
+  mergeExactPublicationDates,
   mergeSubscriptionShortThumbnails,
   mergeUpcomingSubscriptionFeedPublished,
   reconcileFetchedSubscriptionEntries
@@ -142,6 +144,11 @@ const SUBSCRIPTION_FETCH_BATCH_DELAY_MS = 2000
 // concurrent fetches keep touch input and tab animations smooth.
 const SUBSCRIPTION_FETCH_CONCURRENCY = process.env.IS_CAPACITOR ? 4 : 8
 const RSS_ENRICHMENT_CONCURRENCY = 3
+const UPLOAD_CACHE_ACTIONS = {
+  videos: 'updateSubscriptionVideosCacheByChannel',
+  shorts: 'updateSubscriptionShortsCacheByChannel',
+  live: 'updateSubscriptionLiveCacheByChannel'
+}
 const RSS_ENRICHMENT_TIMEOUT_MS = 15_000
 const COLLABORATION_CHECK_CONCURRENCY = 2
 const COLLABORATION_CHECK_TIMEOUT_MS = 30_000
@@ -740,34 +747,43 @@ export async function withSharedChannelRequests(refresh) {
  * Loads the newest uploads of all types from the channel's RSS feed.
  * Resolves to null when the feed is unavailable.
  * @param {string} channelId
+ * @param {boolean} [invidious] whether to load Invidious' copy of the feed, which doesn't tell Shorts apart
  */
-function getChannelUploads(channelId) {
+function getChannelUploads(channelId, invidious = false) {
   const shared = sharedChannelUploads
-  const existing = shared?.get(channelId)
+  const key = invidious ? `invidious:${channelId}` : channelId
+  const existing = shared?.get(key)
   if (existing) return existing
 
   const promise = (async () => {
-    const response = await fetchYouTubeFeed(`channel_id=${channelId}`)
-    if (response?.status !== 200) return null
+    if (invidious && !hasInvidiousRssFeeds()) return null
+    const signal = AbortSignal.any([
+      AbortSignal.timeout(RSS_ENRICHMENT_TIMEOUT_MS),
+      ...(activeRefresh ? [activeRefresh.controller.signal] : [])
+    ])
+    const response = invidious
+      ? await invidiousFetch(`${store.getters.getCurrentInvidiousInstanceUrl}/feed/channel/${channelId}`, signal)
+      : await fetchYouTubeFeed(`channel_id=${channelId}`, { signal, nativeTimeoutMs: RSS_ENRICHMENT_TIMEOUT_MS })
+    if (!response?.ok) return null
     const text = await response.text()
     const parsed = await parseRssFeedOffThread(text, channelId)
     return parsed.videos
   })().catch(() => null)
 
   if (shared) {
-    shared.set(channelId, promise)
+    shared.set(key, promise)
     // Let the next feed retry a failed check
     promise.then(uploads => {
-      if (uploads === null && shared.get(channelId) === promise) shared.delete(channelId)
+      if (uploads === null && shared.get(key) === promise) shared.delete(key)
     })
   }
   return promise
 }
 
 /**
- * With Faster Subscription Refresh, returns the cached entries when they can
- * be kept because the channel's upload feed lists nothing new for them,
- * otherwise null. A failed check
+ * With Faster Subscription Refresh, returns the cache entry and the channel's
+ * uploads when the entry can be kept because its upload feed lists nothing new
+ * for it, otherwise null. A failed check
  * falls through to the full fetch, which handles the errors.
  * @param {'videos' | 'shorts' | 'live'} feed
  * @param {string} channelId
@@ -798,7 +814,7 @@ async function getUnchangedSubscriptionFeed(feed, channelId, backend) {
     .map(video => video.videoId))
   return canKeepSubscriptionFeedWithoutNewUploads(cacheEntry, Date.now()) &&
     hasNoNewSubscriptionUploads(feed, cacheEntry, uploads, knownVideoIds)
-    ? cacheEntry.videos
+    ? { cacheEntry, uploads }
     : null
 }
 
@@ -882,8 +898,18 @@ function startSubscriptionCollaborationChecks(channels) {
  * @returns {Promise<boolean>} Whether the cached feed was kept
  */
 async function keepUnchangedSubscriptionFeed(feed, channel, backend, t) {
-  const videos = await getUnchangedSubscriptionFeed(feed, channel.id, backend)
-  if (videos === null) return false
+  const unchanged = await getUnchangedSubscriptionFeed(feed, channel.id, backend)
+  if (unchanged === null) return false
+  let { videos } = unchanged.cacheEntry
+  if (store.getters.getShowExactPublishDates) {
+    // Entries cached before the setting was on lack exact dates
+    const dated = mergeExactPublicationDates(videos, unchanged.uploads)
+    if (dated.some((video, index) => video !== videos[index])) {
+      videos = dated
+      await store.dispatch(UPLOAD_CACHE_ACTIONS[feed], { channelId: channel.id, videos, timestamp: unchanged.cacheEntry.timestamp })
+      notifySubscriptionChannelRefreshed(feed)
+    }
+  }
   await startAutomaticDownloadsForChannel(channel, videos, feed, t, electronRefreshOwnerTabId)
   reportSubscriptionUploads(channel.id, feed, videos)
   return true
@@ -1240,56 +1266,34 @@ export async function parseYouTubeRSSFeed(rssString, channelId) {
 }
 
 /**
- * Parses only the exact publication metadata needed to position scraped
- * upcoming entries. Unlike the full RSS parser, this performs no watch-page
- * enrichment.
- * @param {string} rssString
- */
-function parseYouTubeRSSPublicationDates(rssString) {
-  try {
-    const xmlDom = new DOMParser().parseFromString(rssString, 'application/xml')
-
-    return Array.from(xmlDom.querySelectorAll('entry'), entry => ({
-      videoId: entry.getElementsByTagName('yt:videoId')[0]?.textContent,
-      published: Date.parse(entry.querySelector('published')?.textContent)
-    }))
-  } catch {
-    return []
-  }
-}
-
-/**
- * Only needed when scheduled entries stay at their announcement position.
+ * YouTube's pages and Invidious only tell how long ago a video came out, so
+ * exact dates come from the channel's upload feed. They are looked up when the
+ * cards show them, or when scheduled entries stay at their announcement position.
+ * @param {'videos' | 'live'} feed
  * @param {string} channelId
  * @param {object[]} videos
+ * @param {boolean} [invidious] whether to ask Invidious instead of YouTube
  */
-async function enrichScrapedUpcomingPublicationDates(channelId, videos) {
-  if (
-    store.getters.getShowScheduledLiveStreamsFirst ||
-    !videos.some(video => video.isUpcoming === true || video.premiere === true)
-  ) {
-    return videos
-  }
+export async function enrichScrapedPublicationDates(
+  feed,
+  channelId,
+  videos,
+  invidious = !process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(store.getters.getBackendPreference)
+) {
+  const { getShowExactPublishDates, getShowScheduledLiveStreamsFirst, getLiveCache, getVideoCache } = store.getters
+  const needsAnnouncements = !invidious && !getShowScheduledLiveStreamsFirst &&
+    videos.some(video => video.isUpcoming === true || video.premiere === true)
+  const needsExactDates = getShowExactPublishDates &&
+    lacksExactPublicationDates(videos, (feed === 'live' ? getLiveCache : getVideoCache)[channelId]?.videos)
+  if (!needsAnnouncements && !needsExactDates) return videos
 
-  try {
-    const response = await fetchYouTubeFeed(`channel_id=${channelId}`, {
-      // Cancelling the refresh must not wait for this optional lookup.
-      signal: AbortSignal.any([
-        AbortSignal.timeout(RSS_ENRICHMENT_TIMEOUT_MS),
-        ...(activeRefresh ? [activeRefresh.controller.signal] : [])
-      ]),
-      nativeTimeoutMs: RSS_ENRICHMENT_TIMEOUT_MS,
-    })
+  const lookup = getChannelUploads(channelId, invidious)
+  // Cancelling the refresh must not wait for this optional lookup, not even for its parsing.
+  const uploads = activeRefresh ? await waitUnlessAborted(lookup, activeRefresh.controller.signal) : await lookup
+  if (uploads == null) return videos
 
-    if (!response?.ok) {
-      return videos
-    }
-
-    const rssVideos = parseYouTubeRSSPublicationDates(await response.text())
-    return mergeUpcomingSubscriptionFeedPublished(videos, rssVideos)
-  } catch {
-    return videos
-  }
+  const positioned = needsAnnouncements ? mergeUpcomingSubscriptionFeedPublished(videos, uploads) : videos
+  return getShowExactPublishDates ? mergeExactPublicationDates(positioned, uploads) : positioned
 }
 
 /**
@@ -1796,7 +1800,7 @@ async function getChannelVideosLocalScraper(channel, t, failedAttempts = 0) {
 
     return {
       ...result,
-      videos: await enrichScrapedUpcomingPublicationDates(channel.id, result.videos)
+      videos: await enrichScrapedPublicationDates('videos', channel.id, result.videos, false)
     }
   } catch (err) {
     // Other backends can't load a removed channel either
@@ -1888,7 +1892,7 @@ async function getChannelVideosInvidiousScraper(channel, t, failedAttempts = 0) 
 
     return {
       name,
-      videos: result.videos
+      videos: await enrichScrapedPublicationDates('videos', channel.id, result.videos, true)
     }
   } catch (err) {
     handleSubscriptionFetchError(channel, err, getInvidiousApiErrorMessage(store.getters.getBackendPreference), {
@@ -2149,7 +2153,7 @@ async function getChannelLiveLocal(channel, t, failedAttempts = 0) {
 
     return {
       ...result,
-      videos: await enrichScrapedUpcomingPublicationDates(channel.id, result.videos)
+      videos: await enrichScrapedPublicationDates('live', channel.id, result.videos, false)
     }
   } catch (err) {
     // Other backends can't load a removed channel either
@@ -2226,7 +2230,7 @@ async function getChannelLiveInvidious(channel, t, failedAttempts = 0) {
 
     return {
       name,
-      videos: result.videos
+      videos: await enrichScrapedPublicationDates('live', channel.id, result.videos, true)
     }
   } catch (err) {
     handleSubscriptionFetchError(channel, err, getInvidiousApiErrorMessage(store.getters.getBackendPreference), {

@@ -55,7 +55,8 @@ export async function enrichShortPublicationDates(entries, fetchHtml, cachedEntr
         throw error
       }
     }
-    return { ...entry, published }
+    // Shorts have no relative texts, so cached dates also come from RSS or a watch page
+    return { ...entry, published, isPublishedExact: true }
   })
   return dated.filter(entry => entry !== null)
 }

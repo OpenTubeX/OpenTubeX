@@ -854,6 +854,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Chwarae GIFs mewn sylwadau yn awtomatig
       Tooltip: Chwarae delweddau wedi'u hanimeiddio mewn sylwadau ac atebion heb hofran drostynt. Mae Llai o symudiad yn eu cadw'n llonydd.
+    Exact Publish Dates:
+      Label: Dangos union ddyddiadau cyhoeddi
+      Description: Dangos dyddiadau yn lle amseroedd fel “2 wythnos yn ôl”. Mae rhestrau lle nad yw YouTube yn rhoi union ddyddiad, fel canlyniadau chwilio, yn cadw’r amser cymharol. Mewn ffrydiau tanysgrifiadau, bydd y fideos diweddaraf yn cael dyddiadau ar yr adnewyddiad nesaf.
     Haptic Feedback: Adborth haptig
     Ignore System Haptics Setting: Anwybyddu gosodiad haptig y system
     Share Menu Playlist: Rhestr chwarae ar gyfer fideos a rannwyd

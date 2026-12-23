@@ -28,7 +28,7 @@
         aria-hidden="true"
       />{{ t('Video.Premiere started', { timeAgo: publishedTimeAgo }) }}</span>
       <span
-        v-else-if="publishedTimeAgo"
+        v-else-if="publishedTimeAgo && !showExactPublishDates"
         class="publishedTimeAgo"
         :title="publishedDateText || null"
       ><FtIcon
@@ -36,7 +36,7 @@
         class="statIcon"
         aria-hidden="true"
       />{{ publishedTimeAgo }}</span>
-      <!-- Upcoming videos have a date, but no time ago yet -->
+      <!-- Also for upcoming videos, which have no time ago yet -->
       <span
         v-else-if="dateString"
         class="publishedDate"
@@ -117,7 +117,7 @@ const props = defineProps({
   isLiveContent: { type: Boolean, default: false },
   /** The watch-next data that holds the date is still loading */
   pending: { type: Boolean, default: false },
-  /** One line of views and how long ago, as on the phone description card */
+  /** One line of views and when it was published, as on the phone description card */
   compact: { type: Boolean, default: false }
 })
 
@@ -125,6 +125,9 @@ const { locale, t } = useI18n()
 const relativeTimeNow = useRelativeTimeClock()
 
 const dateFormat = computed(() => store.getters.getDateFormat)
+
+/** @type {import('vue').ComputedRef<boolean>} */
+const showExactPublishDates = computed(() => store.getters.getShowExactPublishDates)
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideVideoViews = computed(() => store.getters.getHideVideoViews)

@@ -32,6 +32,7 @@ const GENERAL_LANGUAGE_TAB_KEYS = new Set([
   'Comment Translation',
   'Content Language',
   'Date Format',
+  'Exact Publish Dates',
   'Time Format',
   'Locale Preference',
   'Region for Trending',

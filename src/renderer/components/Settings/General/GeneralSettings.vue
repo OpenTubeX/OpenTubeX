@@ -326,6 +326,12 @@
           @change="store.dispatch('updateTimeFormat', $event)"
         />
       </FtSettingsRow>
+      <FtSettingSwitchRow
+        setting="showExactPublishDates"
+        :description="t('Settings.General Settings.Exact Publish Dates.Description')"
+        :title="t('Settings.General Settings.Exact Publish Dates.Label')"
+        :icon="['fas', 'calendar-day']"
+      />
     </div>
   </FtSettingsSection>
 </template>

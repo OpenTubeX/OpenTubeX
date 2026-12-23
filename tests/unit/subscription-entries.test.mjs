@@ -10,6 +10,8 @@ import {
   getUpcomingPremiereTimestamp,
   keepCachedSubscriptionCollaborations,
   mergeSubscriptionShortThumbnails,
+  lacksExactPublicationDates,
+  mergeExactPublicationDates,
   mergeUpcomingSubscriptionFeedPublished,
   reconcileFetchedSubscriptionEntries,
   updateUpcomingPremiereState
@@ -237,6 +239,41 @@ test('prefers the exact date of an RSS entry over a cached estimate', () => {
   assert.equal(reconciled[0].published, now - 24 * HOUR)
 })
 
+test('keeps an exact date and its marker when a later refresh only estimates it', () => {
+  const exact = now - 25 * HOUR
+  const [dated, live] = mergeExactPublicationDates(
+    [video('a', now - 24 * HOUR), video('live', now, { liveNow: true })],
+    [video('a', exact, { isRSS: true }), video('live', exact, { isRSS: true })]
+  )
+  assert.deepEqual([dated.published, dated.isPublishedExact], [exact, true])
+  assert.deepEqual([live.published, live.isPublishedExact], [now, undefined])
+
+  for (const previous of [dated, video('a', exact, { isRSS: true })]) {
+    const [entry] = reconcileFetchedSubscriptionEntries([video('a', now - 24 * HOUR)], [previous], 'videoId', now - HOUR)
+    assert.deepEqual([entry.published, entry.isPublishedExact], [exact, true])
+  }
+  // An estimate that is kept stays one
+  const [estimated] = reconcileFetchedSubscriptionEntries([video('a', now - 24 * HOUR)], [video('a', now - 25 * HOUR)], 'videoId', now - HOUR)
+  assert.equal(estimated.isPublishedExact, undefined)
+
+  assert.equal(lacksExactPublicationDates([live, video('a', now)], [dated]), false)
+  assert.equal(lacksExactPublicationDates([video('new', now), video('a', now)], [dated]), true)
+})
+
+test('keeps videos with an estimated date below newer ones with an exact date', () => {
+  // All listed as "1 day ago", but only the newest two are in the RSS feed
+  const reconciled = reconcileFetchedSubscriptionEntries([
+    video('newest', now - 26 * HOUR, { isPublishedExact: true }),
+    video('newer', now - 30 * HOUR, { isPublishedExact: true }),
+    video('older', now - 24 * HOUR),
+    video('oldest', now - 48 * HOUR),
+    // Follow the uploads, whatever their date
+    video('collaboration', now - 2 * HOUR, { isCollaboration: true })
+  ], [video('older', now - 24 * HOUR)], 'videoId', now - HOUR)
+
+  assert.deepEqual(reconciled.map(entry => entry.published), [now - 26 * HOUR, now - 30 * HOUR, now - 30 * HOUR, now - 48 * HOUR, now - 2 * HOUR])
+})
+
 test('prefers enriched Invidious metadata over a cached fallback date', () => {
   const exactPublished = Date.parse('2025-12-30T21:00:06Z')
   const reconciled = reconcileFetchedSubscriptionEntries(
@@ -273,6 +310,7 @@ test('keeps enriched Invidious metadata after a later detail request fails', () 
     viewCount: 620_420,
     viewCountText: '620K views',
     isInvidiousPublicationDateEnriched: true,
+    isPublishedExact: true,
     isNewInSubscriptionFeed: false
   }))
 })

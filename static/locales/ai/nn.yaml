@@ -871,6 +871,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Spel av GIF-ar i kommentarar automatisk
       Tooltip: Spel av animerte bilete i kommentarar og svar utan å halde peikaren over dei. Redusert rørsle held dei stille.
+    Exact Publish Dates:
+      Label: Vis nøyaktige publiseringsdatoar
+      Description: Vis datoar i staden for tider som «for 2 veker sidan». Lister der YouTube ikkje gjev ein nøyaktig dato, til dømes søkjeresultat, held på den relative tida. I abonnementsstraumar får dei nyaste videoane datoar ved neste oppdatering.
     Haptic Feedback: Haptisk tilbakemelding
     Ignore System Haptics Setting: Ignorer systeminnstillinga for haptisk tilbakemelding
     Share Menu Playlist: Speleliste for delte videoar
