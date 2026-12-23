@@ -1217,7 +1217,8 @@ const mobileSwipeActionNames = computed(() => [
 ])
 
 /** @type {import('vue').ComputedRef<boolean>} */
-const videoVolumeMouseScroll = computed(() => store.getters.getVideoVolumeMouseScroll)
+// The mobile player has no volume to scroll.
+const videoVolumeMouseScroll = computed(() => !usesMobilePlayer && store.getters.getVideoVolumeMouseScroll)
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const rememberVolume = computed(() => store.getters.getRememberVolume)

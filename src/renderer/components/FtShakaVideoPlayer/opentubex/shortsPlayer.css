@@ -264,7 +264,13 @@
 /* The Watch page's action rail overlays the player's end edge here; landscape
    phones move it beside the player. */
 @media not ((orientation: landscape) and (height <= 600px)) {
-  :global(.capacitorPhoneLayout .ftVideoPlayer.shortsPlayer:not(:fullscreen, .fullWindow) .shaka-controls-button-panel:has(> .ft-quick-playback-rate-bar)),
+  :global(.capacitorPhoneLayout .ftVideoPlayer.shortsPlayer:not(:fullscreen, .fullWindow) .shaka-controls-button-panel:has(> .ft-quick-playback-rate-bar)) {
+    inset-inline-end: 58px;
+  }
+}
+
+/* In a browser, the rail overlays the player wherever the Watch page is this narrow. */
+@container route (inline-size <= 900px) {
   :global(.appMobilePlayer:not(.appCapacitorTabs) .ftVideoPlayer.shortsPlayer:not(:fullscreen, .fullWindow) .shaka-controls-button-panel:has(> .ft-quick-playback-rate-bar)) {
     inset-inline-end: 58px;
   }

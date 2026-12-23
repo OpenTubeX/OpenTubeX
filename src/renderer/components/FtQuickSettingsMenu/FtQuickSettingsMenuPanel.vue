@@ -534,6 +534,7 @@ import {
 import { defaultUpdaterId } from '../../store/modules/settings'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../helpers/player/playbackRates'
 import { gamepadInputLast } from '../../helpers/gamepadInput'
+import { usesMobilePlayer } from '../../helpers/mobilePlayer'
 import { switchActiveProfile, translateProfileName } from '../../helpers/profileSwitching'
 import { getThemeClassification, hasFixedThemeColors } from '../../../appearanceSettings'
 
@@ -673,7 +674,7 @@ const showSettingsShortcut = computed(() => (
 ))
 
 const quickSettings = computed(() => store.getters.getQuickSettings)
-const quickSettingCatalog = computed(() => createQuickSettingCatalog(t, USING_ELECTRON, process.env.IS_CAPACITOR, process.env.IS_IOS))
+const quickSettingCatalog = computed(() => createQuickSettingCatalog(t, USING_ELECTRON, process.env.IS_CAPACITOR, process.env.IS_IOS, usesMobilePlayer))
 const quickSettingSectionDefinitions = computed(() => new Map(
   createQuickSettingSections(t, USING_ELECTRON, process.env.IS_CAPACITOR, process.env.IS_IOS).map(section => [section.id, section])
 ))

@@ -45,7 +45,7 @@ import { normalizeFullscreenActions } from '../../helpers/fullscreenActions.js'
 import { normalizeMediaNotificationButtons } from '../../helpers/mediaNotificationButtons.js'
 import { normalizeFloatingMiniPlayerControls, normalizePhoneMiniPlayerControls } from '../../helpers/miniPlayerControls.js'
 import { normalizeSubscriptionTabs } from '../../helpers/subscriptionTabs.js'
-import { normalizeControlBarButtons } from '../../helpers/controlBarButtons.js'
+import { getShownControlBarButtons, normalizeControlBarButtons } from '../../helpers/controlBarButtons.js'
 import { normalizeHiddenPlayerMenuControls, normalizePlayerMenuControls, withoutControlBarButtons } from '../../helpers/playerMenuControls.js'
 import { createOptimisticSettingUpdater, createSavedSettingEditor, createSettingUpdateQueue, createSettingWriteTracker } from '../../helpers/settingUpdateQueue.js'
 import { seenMarksState, withSeenMarkChanges } from '../../helpers/seenMarksState.js'
@@ -1042,11 +1042,11 @@ const customGetters = {
   getFloatingMiniPlayerControls: (state) => normalizeFloatingMiniPlayerControls(state.floatingMiniPlayerControls),
   getPhoneMiniPlayerControls: (state) => normalizePhoneMiniPlayerControls(state.phoneMiniPlayerControls),
   getSubscriptionTabs: (state) => normalizeSubscriptionTabs(state.subscriptionTabs),
-  getControlBarButtons: (state) => normalizeControlBarButtons(state.controlBarButtons),
+  getControlBarButtons: (state) => getShownControlBarButtons(state.controlBarButtons),
   getPlayerMenuControls: (state) => normalizePlayerMenuControls(state.playerMenuControls),
   getHiddenPlayerMenuControls: (state) => withoutControlBarButtons(
     normalizeHiddenPlayerMenuControls(state.hiddenPlayerMenuControls),
-    normalizeControlBarButtons(state.controlBarButtons)
+    getShownControlBarButtons(state.controlBarButtons)
   ),
   getQuickSettings: (state) => normalizeQuickSettings(state.quickSettings),
 

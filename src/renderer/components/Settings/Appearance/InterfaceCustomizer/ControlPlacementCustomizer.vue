@@ -123,7 +123,7 @@ import FtStatusMessage from '../../../FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../../../store/index'
 import { DEFAULT_SETTINGS } from '../../../../store/modules/settings'
-import { getControlBarButtonDefinitions } from '../../../../helpers/controlBarButtons'
+import { getControlBarButtonDefinitions, replaceShownControlBarButtons } from '../../../../helpers/controlBarButtons'
 import { getPlayerMenuControlDefinitions, normalizeHiddenPlayerMenuControls } from '../../../../helpers/playerMenuControls'
 import { useOrderedItemReorder } from '../../../../composables/useOrderedItemReorder'
 import { moveItemByVisibleOffset } from '../../../../../orderedItems'
@@ -190,6 +190,11 @@ const menuControls = computed(() => menuOrder.value.filter(id => isInMenu(id) &&
 
 const reorderStatus = ref('')
 
+/** @param {string[]} items */
+function updateBarButtons(items) {
+  return store.dispatch('updateControlBarButtons', replaceShownControlBarButtons(store.state.settings.controlBarButtons, items))
+}
+
 /** @param {'bar' | 'menu'} sectionId */
 function announcer(sectionId) {
   return (id, position) => {
@@ -214,7 +219,7 @@ const barReorder = useOrderedItemReorder({
   items: barButtons,
   rowSelector: '.placementItem',
   itemIdAttribute: 'data-control-bar-button-id',
-  updateItems: items => store.dispatch('updateControlBarButtons', items),
+  updateItems: updateBarButtons,
   announceMoved: announcer('bar'),
 })
 
@@ -239,7 +244,7 @@ const sections = computed(() => {
         { id: 'ordered', items: barItems.filter(item => item.id !== 'chapters'), reorder: barReorder },
       ],
       order: barButtons.value,
-      update: items => store.dispatch('updateControlBarButtons', items),
+      update: updateBarButtons,
     },
     {
       id: 'menu',
@@ -281,9 +286,9 @@ function setShownInMenu(id, shown) {
 async function place({ id }, placement) {
   const onBar = barButtons.value.includes(id)
   if (placement === 'bar') {
-    await store.dispatch('updateControlBarButtons', [...barButtons.value, id])
+    await updateBarButtons([...barButtons.value, id])
   } else if (onBar) {
-    await store.dispatch('updateControlBarButtons', barButtons.value.filter(barId => barId !== id))
+    await updateBarButtons(barButtons.value.filter(barId => barId !== id))
   }
   // A control leaving the control bar returns to the menu.
   const shown = placement !== 'hidden'

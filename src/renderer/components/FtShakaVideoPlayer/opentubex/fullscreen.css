@@ -302,6 +302,12 @@
   transform: translateX(calc(-100% - 24px));
 }
 
+/* Inline Shorts don't clip what lies beside them, so a closed dock there would
+   widen the page on phones. It only opens in fullscreen and full window. */
+.ftVideoPlayer.shortsPlayer:not(:fullscreen, .fullWindow) .fullscreenDockTheme:not(.open) {
+  transform: none;
+}
+
 /*
   Dragging the dock column's edge changes these widths every frame. Custom
   properties inherit, so each change would restyle every element in the player.

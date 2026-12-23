@@ -5,7 +5,6 @@ import {
   HOLD_PLAYBACK_RATE_MULTIPLIERS,
   normalizeHoldPlaybackRateMultiplier,
 } from './holdPlaybackRate.js'
-import { isMobileWeb } from './mobilePlayer.js'
 import { BLOCKED_ITEMS_MODE_ICONS, MEDIA_FORMAT_ICONS, VISIBILITY_MODE_ICONS } from './settingOptionIcons.js'
 import { THUMBNAIL_PREVIEW_LABELS } from './thumbnailPreview.js'
 
@@ -317,7 +316,7 @@ const SECTION_DEFINITIONS = Object.freeze({
   }),
 })
 
-export function createQuickSettingCatalog(t, usingElectron, isCapacitor = false, isIos = false, mobilePlayer = isCapacitor || isMobileWeb) {
+export function createQuickSettingCatalog(t, usingElectron, isCapacitor = false, isIos = false, mobilePlayer = isCapacitor) {
   return QUICK_SETTING_DEFINITIONS
     .filter(definition => (!definition.electronOnly || usingElectron || (isCapacitor && definition.capacitorSupported)) &&
       (!definition.iosUnsupported || !isIos) &&

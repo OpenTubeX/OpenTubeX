@@ -38,16 +38,18 @@ export function getControlBarButtonDefinitions(mobile = usesMobilePlayer, web = 
 
 /**
  * Matches the layout each platform had before the buttons were customizable.
- * @param {boolean} mobile
- * @param {boolean} web whether the mobile player runs in a browser
+ * Mobile browsers show the apps' order, see getShownControlBarButtons().
+ * @param {boolean} app
+ * @param {boolean} mobileWeb
  */
-export function getDefaultControlBarButtons(mobile = usesMobilePlayer, web = isMobileWeb) {
-  return mobile
-    ? ['chapters', 'captions', 'pictureInPicture', 'menu', ...(web ? [] : ['rotateScreen']), 'fullscreen']
-    : ['chapters', 'screenshot', 'autoplay', 'captions', 'menu', 'pictureInPicture', 'theatreMode', 'fullWindow', 'fullscreen']
+export function getDefaultControlBarButtons(app = IS_APP, mobileWeb = isMobileWeb) {
+  return app
+    ? ['chapters', 'captions', 'pictureInPicture', 'menu', 'rotateScreen', 'fullscreen']
+    : ['chapters', 'screenshot', 'autoplay', 'captions', ...(mobileWeb ? ['pictureInPicture', 'menu'] : ['menu', 'pictureInPicture']), 'theatreMode', 'fullWindow', 'fullscreen']
 }
 
 export const DEFAULT_CONTROL_BAR_BUTTONS = Object.freeze(getDefaultControlBarButtons())
+const SHOWN_CONTROL_BAR_BUTTONS = getControlBarButtonDefinitions().map(({ id }) => id)
 
 /**
  * Buttons of the full control bar that are not on it, which the player menu
@@ -80,13 +82,37 @@ export function getPreviewMenuControlBarButtons(controlBarButtons, capacitor = I
 /**
  * Removes unknown and duplicate buttons while preserving the selected order.
  * The player menu holds every other control, so it is always kept.
+ * Mobile browsers can request the desktop site, which shares their settings,
+ * so they keep the buttons that only the desktop player shows.
  * @param {unknown} value
- * @param {boolean} mobile
- * @param {boolean} web whether the mobile player runs in a browser
+ * @param {boolean} app
  */
-export function normalizeControlBarButtons(value, mobile = usesMobilePlayer, web = isMobileWeb) {
-  if (!Array.isArray(value)) return getDefaultControlBarButtons(mobile, web)
-  const ids = new Set(getControlBarButtonDefinitions(mobile, web).map(({ id }) => id))
+export function normalizeControlBarButtons(value, app = IS_APP) {
+  if (!Array.isArray(value)) return getDefaultControlBarButtons(app)
+  const ids = new Set(getControlBarButtonDefinitions(app, false).map(({ id }) => id))
   const buttons = [...new Set(value.filter(id => ids.has(id)))]
   return buttons.includes('menu') ? buttons : [...buttons, 'menu']
+}
+
+/**
+ * The saved buttons that this player can show.
+ * @param {unknown} saved
+ * @param {string[]} definitions
+ */
+export function getShownControlBarButtons(saved, definitions = SHOWN_CONTROL_BAR_BUTTONS) {
+  return normalizeControlBarButtons(saved).filter(id => definitions.includes(id))
+}
+
+/**
+ * Saves an edit of the shown buttons without moving or losing the others.
+ * @param {unknown} saved
+ * @param {string[]} shown
+ * @param {string[]} definitions
+ */
+export function replaceShownControlBarButtons(saved, shown, definitions = SHOWN_CONTROL_BAR_BUTTONS) {
+  const remaining = [...shown]
+  const buttons = normalizeControlBarButtons(saved)
+    .filter(id => !definitions.includes(id) || shown.includes(id))
+    .map(id => definitions.includes(id) ? remaining.shift() : id)
+  return [...buttons, ...remaining]
 }

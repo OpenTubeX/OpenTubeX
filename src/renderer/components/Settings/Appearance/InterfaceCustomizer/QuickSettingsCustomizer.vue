@@ -185,6 +185,7 @@ import { moveItemByVisibleOffset } from '../../../../../orderedItems'
 import { useOrderedItemReorder } from '../../../../composables/useOrderedItemReorder'
 import { useSettingsOverlay } from '../../../../composables/useSettingsOverlay'
 import { listenForOutsidePress } from '../../../../helpers/outsidePress'
+import { usesMobilePlayer } from '../../../../helpers/mobilePlayer'
 import {
   createQuickSettingCatalog,
   createQuickSettingSections,
@@ -200,7 +201,7 @@ const settingPickerAnchorRef = useTemplateRef('settingPickerAnchorRef')
 const settingPickerRef = useTemplateRef('settingPickerRef')
 const settingsOverlayActive = useSettingsOverlay(closeSettingPicker)
 
-const catalog = computed(() => createQuickSettingCatalog(t, process.env.IS_ELECTRON, process.env.IS_CAPACITOR, process.env.IS_IOS))
+const catalog = computed(() => createQuickSettingCatalog(t, process.env.IS_ELECTRON, process.env.IS_CAPACITOR, process.env.IS_IOS, usesMobilePlayer))
 const catalogById = computed(() => new Map(catalog.value.map(setting => [setting.id, setting])))
 const quickSettings = computed(() => store.getters.getQuickSettings)
 const isDefaultQuickSettings = computed(() => (

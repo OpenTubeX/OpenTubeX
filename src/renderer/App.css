@@ -427,7 +427,8 @@
   touch-action: pan-x pan-up;
 }
 
-.appMobilePlayer:not(.appCapacitorTabs) .app :deep(.ftVideoPlayer:not(.scrollMiniPlayer, .scrollPinnedPlayer, .videoZoomPannable, .mobileFullscreenSwipeEnabled, :fullscreen, .fullWindow)) {
+.appMobilePlayer:not(.appCapacitorTabs) .app :deep(.ftVideoPlayer:not(.scrollMiniPlayer, .scrollPinnedPlayer, .videoZoomPannable, .mobileFullscreenSwipeEnabled, :fullscreen, .fullWindow)),
+.appMobilePlayer:not(.appCapacitorTabs) .app :deep(.ftVideoPlayer:not(.scrollMiniPlayer) .ft-quick-playback-rate-bar) {
   touch-action: pan-x pan-y;
 }
 
