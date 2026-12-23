@@ -176,9 +176,11 @@ import { BUILTIN_BASE_THEME_VALUES } from '../../../constants'
 import {
   applyThemeToDocument,
   deleteCustomTheme,
+  isThemeApplied,
   loadCustomThemes,
   saveCustomTheme,
 } from '../../helpers/customTheme'
+import { revealTheme } from '../../helpers/themeReveal'
 import { colors } from '../../helpers/colors'
 import { openExternalLink, readFileWithPicker, showToast, writeFileWithPicker } from '../../helpers/utils'
 import { clipboard } from '../../platform/clipboard'
@@ -338,21 +340,30 @@ function previewTheme() {
   applyThemeToDocument(customThemeValue(draft.id), store.getters.getMainColor, store.getters.getSecColor, draft)
 }
 
-function closeEditor() {
-  editorLoadId++
-  previewing = false
-  showDeletePrompt.value = false
-  store.commit('setCustomThemeEditorOpen', false)
-  cancelPendingColorPreviews()
+/** The arguments that apply the selected theme, instead of the preview, to the document. */
+function getSelectedThemeArguments() {
   const selectedTheme = resolveSelectedTheme(store.getters.getBaseTheme)
-  applyThemeToDocument(
+  return /** @type {const} */ ([
     selectedTheme,
     store.getters.getMainColor,
     store.getters.getSecColor,
     store.getters.getCustomThemes.find(({ id }) => id === customThemeIdFromValue(selectedTheme)) ?? null,
     store.getters.getMaterialSeedColor,
     store.getters.getSignalAccentColor
-  )
+  ])
+}
+
+function closeEditor() {
+  editorLoadId++
+  previewing = false
+  showDeletePrompt.value = false
+  store.commit('setCustomThemeEditorOpen', false)
+  cancelPendingColorPreviews()
+  // A saved theme already shows as the preview.
+  if (!isThemeApplied(...getSelectedThemeArguments())) {
+    // The system scheme can change before the reveal applies the theme.
+    revealTheme(() => applyThemeToDocument(...getSelectedThemeArguments()))
+  }
   emit('close')
 }
 

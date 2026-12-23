@@ -1171,6 +1171,31 @@ test('returns from the theme editor to the gallery where it was left @scale', as
   await expectGalleryRestored()
 })
 
+test('shows the last of quick theme choices, also when they interrupt a reveal', async ({ page }) => {
+  await goToSettingsSection(page, 'theme')
+  const themes = (await openThemeGallery(page)).getByRole('tabpanel')
+  await page.evaluate(() => {
+    for (const theme of ['dracula', 'openTubeXLight', 'catppuccinFrappe']) window.$store.dispatch('updateBaseTheme', theme)
+  })
+  await expect(page.locator('body')).toHaveClass(/\bcatppuccinFrappe\b/)
+
+  await themes.getByRole('radio', { name: 'Catppuccin Frappe', exact: true }).focus()
+  await page.keyboard.press('ArrowRight')
+  // Hold the reveal while it still shows the old theme.
+  await page.waitForFunction(() => {
+    const reveal = document.getAnimations().find(animation => animation.effect.pseudoElement === '::view-transition-new(root)')
+    if (reveal?.playState === 'paused') return true
+    reveal?.pause()
+    return false
+  })
+  await expect(page.locator('body')).toHaveClass(/\bcatppuccinMacchiato\b/)
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('body')).toHaveClass(/\bcatppuccinMocha\b/)
+  await expect(page.locator('html')).not.toHaveClass(/themeRevealActive/)
+  await themes.getByRole('radio', { name: 'Dracula', exact: true }).click()
+  await expect(page.locator('body')).toHaveClass(/\bdracula\b/)
+})
+
 test.describe('Tally themes', () => {
   test('selects, persists, and follows the system with the Tally palettes', async ({ app, page, attachScreenshot }) => {
     await goToSettingsSection(page, 'theme')

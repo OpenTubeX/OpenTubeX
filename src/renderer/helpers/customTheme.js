@@ -106,6 +106,18 @@ const THEME_STYLE_PROPERTIES = [
   '--signal-accent',
 ]
 
+/** Whether the document already shows a theme, also as previewed by the custom theme editor. */
+export function isThemeApplied(baseTheme, mainColor, secColor, customTheme, seed, signalAccent) {
+  const { classes, customTheme: customThemeMode, style } = getThemeAppearance(
+    baseTheme, mainColor, secColor, customTheme, seed, signalAccent
+  )
+  const { body } = document
+  return classes.length === appliedBodyThemeClasses.length &&
+    classes.every(name => appliedBodyThemeClasses.includes(name)) &&
+    (body.dataset.customTheme ?? null) === customThemeMode &&
+    THEME_STYLE_PROPERTIES.every(property => body.style.getPropertyValue(property) === (style[property] ?? ''))
+}
+
 export function applyThemeToDocument(baseTheme, mainColor, secColor, customTheme, seed, signalAccent) {
   const dark = window.matchMedia('(prefers-color-scheme: dark)').matches
   const { classes, customTheme: customThemeMode, style } = getThemeAppearance(

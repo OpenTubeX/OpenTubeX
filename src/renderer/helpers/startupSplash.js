@@ -1,13 +1,11 @@
+import { COOKIE_INNER_RADIUS, parseShape, readMotion } from './expressiveMotion.js'
+
 // Matches --motion-fast-spatial, which the reveal uses when it is available.
 export const STARTUP_REVEAL_DURATION_MS = 350
 
-// The 9-sided cookie's innermost points lie 42% of its size from its center;
-// the margin covers the edges between them.
-const COOKIE_INNER_RADIUS = 0.4
-
 // After first reaching its target, the spring swings back to just below it
-// before it settles. The margin above keeps the window uncovered meanwhile, so
-// a frame that comes late still finds the reveal done.
+// before it settles. The margin in COOKIE_INNER_RADIUS keeps the window
+// uncovered meanwhile, so a frame that comes late still finds the reveal done.
 const UNCOVERED_PROGRESS = 0.99
 
 // The settings load after the splash's first paint. Cache only its appearance
@@ -104,18 +102,12 @@ export function revealStartupSplash() {
   try {
     const shape = splash.querySelector('.startupShape')
     const bounds = splash.getBoundingClientRect()
-    // The app's spring, as a duration followed by a linear() easing.
-    const motion = getComputedStyle(document.body).getPropertyValue('--motion-fast-spatial').trim()
-    // The production CSS minifier writes 350ms as .35s.
-    const time = motion.split(' ', 1)[0]
-    const duration = Number.parseFloat(time) * (time.endsWith('ms') ? 1 : 1000) || STARTUP_REVEAL_DURATION_MS
-    const easing = motion.slice(motion.indexOf(' ') + 1) || 'ease-out'
+    const { duration, easing } = readMotion('--motion-fast-spatial', STARTUP_REVEAL_DURATION_MS)
     const progress = splash.querySelector('.startupProgress')
     progress.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' })
 
     let reveal
-    const cookie = [...getComputedStyle(splash).getPropertyValue('--splash-cookie')
-      .matchAll(/(-?[\d.]+)%\s+(-?[\d.]+)%/g)].map(([, x, y]) => [x / 100 - 0.5, y / 100 - 0.5])
+    const cookie = parseShape(getComputedStyle(splash).getPropertyValue('--splash-cookie'))
     if (cookie.length > 2 && CSS.supports('clip-path', 'path(evenodd, "M0 0")')) {
       // The hole and the logo share the splash's center. Grow the hole until
       // even its innermost points pass the corners.

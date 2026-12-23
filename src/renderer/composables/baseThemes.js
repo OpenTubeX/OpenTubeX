@@ -74,19 +74,16 @@ export function useThemeMode() {
     { mode: 'dark', name: themeName('dark'), preview: { theme: darkTheme.value, dark: true } },
   ])
 
-  async function rememberSingleTheme() {
-    if (mode.value === 'light' && store.getters.getSystemLightTheme !== baseTheme.value) {
-      await store.dispatch('updateSystemLightTheme', baseTheme.value)
-    } else if (mode.value === 'dark' && store.getters.getSystemDarkTheme !== baseTheme.value) {
-      await store.dispatch('updateSystemDarkTheme', baseTheme.value)
-    }
-  }
-
-  async function selectMode(next) {
+  /** Saves the settings at once, so they show as one theme change. */
+  function selectMode(next) {
     if (next === mode.value) return
     const theme = next === 'system' ? 'system' : next === 'light' ? lightTheme.value : darkTheme.value
-    await rememberSingleTheme()
-    await store.dispatch('updateBaseTheme', theme)
+    if (mode.value === 'light' && store.getters.getSystemLightTheme !== baseTheme.value) {
+      store.dispatch('updateSystemLightTheme', baseTheme.value)
+    } else if (mode.value === 'dark' && store.getters.getSystemDarkTheme !== baseTheme.value) {
+      store.dispatch('updateSystemDarkTheme', baseTheme.value)
+    }
+    store.dispatch('updateBaseTheme', theme)
   }
 
   return {

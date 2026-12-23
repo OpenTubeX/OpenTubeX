@@ -19,6 +19,8 @@ export async function waitForUiSettled(page) {
       Promise.all(running().map(animation => animation.finished.catch(() => {}))),
       new Promise(resolve => setTimeout(resolve, 1000)),
     ])
+    // A theme change applies shortly before its reveal starts to animate.
+    if (document.documentElement.classList.contains('themeRevealActive')) return ['theme reveal']
     // Query again, since finishing one animation can start another. Naming
     // what still runs lets a timeout report the stuck animation.
     return running().map(animation => {

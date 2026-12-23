@@ -19,11 +19,14 @@ import {
   getThemeBackground,
   getThemePrimaryColor,
   handleCustomThemeUpdated,
+  isThemeApplied,
 } from '../helpers/customTheme'
 import { repairSystemThemeSettings } from '../helpers/customThemeSync'
 import { updateAppIcon, updateTrayIcon } from '../helpers/desktopIcons'
 import { calculateColorLuminance, resolveColor } from '../helpers/colors'
-import { cacheStartupAppearance, whenStartupSplashHidden } from '../helpers/startupSplash'
+import { cacheStartupAppearance, isStartupRevealPending, whenStartupSplashHidden } from '../helpers/startupSplash'
+import { revealTheme } from '../helpers/themeReveal'
+import { settingWritesSettled } from '../store/modules/settings'
 
 /**
  * Applies the app theme to the document and follows the theme settings, the
@@ -51,9 +54,7 @@ export function useAppTheme({ store }) {
     const receiveColors = (colors) => {
       if (disposed) return
       androidDynamicColors.value = colors
-      const theme = baseTheme.value === 'system'
-        ? (systemUsesDarkTheme.value ? store.getters.getSystemDarkTheme : store.getters.getSystemLightTheme)
-        : baseTheme.value
+      const theme = getShownTheme()
       if (MATERIAL_THEME_VALUES.includes(theme) ||
         (SIGNAL_THEME_VALUES.includes(theme) && store.getters.getSignalAccentColor === MATERIAL_SYSTEM_SEED)) updateTheme()
     }
@@ -99,16 +100,24 @@ export function useAppTheme({ store }) {
     })
   }
 
-  watch(baseTheme, updateTheme)
-  watch(() => store.getters.getMaterialSeedColor, updateTheme)
-  watch(() => store.getters.getSignalAccentColor, updateTheme)
-  watch(() => store.getters.getSystemLightTheme, updateTheme)
-  watch(() => store.getters.getSystemDarkTheme, updateTheme)
-
   /** @type {import('vue').ComputedRef<string>} */
   const mainColor = computed(() => store.getters.getMainColor)
+  /** @type {import('vue').ComputedRef<string>} */
+  const secColor = computed(() => store.getters.getSecColor)
 
-  watch(mainColor, updateTheme)
+  // Settings that change together, such as those of another profile, are one theme change.
+  watch([
+    baseTheme,
+    mainColor,
+    secColor,
+    () => store.getters.getMaterialSeedColor,
+    () => store.getters.getSignalAccentColor,
+    () => store.getters.getSystemLightTheme,
+    () => store.getters.getSystemDarkTheme,
+  ], async ([theme], [previousTheme]) => {
+    if (followsSystemScheme(theme) && !followsSystemScheme(previousTheme)) await releaseColorScheme()
+    updateTheme()
+  })
   watch(() => store.getters.getHideStartupSplash, cacheNextStartupAppearance)
   watch(() => store.getters.getCustomThemes, cacheNextStartupAppearance)
   // The own settings of the profile switched to, or those sync or a restore
@@ -126,11 +135,6 @@ export function useAppTheme({ store }) {
     sanitizeAppearanceSettings(store.getters.getCustomThemes, true).catch(error => console.error(error))
   })
 
-  /** @type {import('vue').ComputedRef<string>} */
-  const secColor = computed(() => store.getters.getSecColor)
-
-  watch(secColor, updateTheme)
-
   let appearanceSettingsReady = false
   watch(() => store.getters.getTrayIconPreset, refreshTrayIcon)
   watch(() => store.getters.getAppIconPreset, refreshAppIcon)
@@ -147,22 +151,75 @@ export function useAppTheme({ store }) {
     }
   }
 
-  function updateTheme({ cacheAppearance = true } = {}) {
+  /** @param {string} theme */
+  function followsSystemScheme(theme) {
+    return theme === 'system' || theme === 'dynamic'
+  }
+
+  /**
+   * A fixed theme forces its color scheme on Electron's windows and on Android's
+   * WebView, which then report it as the system's. Waits until they follow the
+   * system again, so its other theme does not show first.
+   */
+  async function releaseColorScheme() {
+    if (isElectron) {
+      // The main process does this before it answers.
+      await settingWritesSettled()
+    } else if (isCapacitor && Capacitor.getPlatform() === 'android' && appearanceSettingsReady) {
+      // The theme still has to apply if this fails.
+      await setAndroidSystemBarsBackground(getComputedStyle(document.body).getPropertyValue('--bg-color').trim(), true)
+        .catch(error => console.error('Failed to release the color scheme:', error))
+      // A changed scheme applies the theme by itself, but nothing tells that it stays.
+      await new Promise(resolve => setTimeout(resolve, 150))
+    }
+    // The change event only follows with the next frame.
+    systemUsesDarkTheme.value = systemColorScheme.matches
+  }
+
+  /** The theme that the base theme setting stands for in the current color scheme. */
+  function getShownTheme() {
+    if (baseTheme.value !== 'system') return baseTheme.value
+    return systemUsesDarkTheme.value ? store.getters.getSystemDarkTheme : store.getters.getSystemLightTheme
+  }
+
+  /** The arguments that apply the shown theme to the document. */
+  function getThemeArguments() {
+    const theme = getShownTheme()
+    return /** @type {const} */ ([
+      theme, mainColor.value, secColor.value, findCustomTheme(theme),
+      store.getters.getMaterialSeedColor, store.getters.getSignalAccentColor
+    ])
+  }
+
+  let themeChangePending = false
+
+  /** @param {{ startup?: boolean }} [options] whether this shows the saved theme on startup, rather than a change */
+  async function updateTheme({ startup = false } = {}) {
     // Keep Android's cached native background until the saved theme is known.
     // Applying the store's temporary system default can otherwise flash white.
     if (isCapacitor && Capacitor.getPlatform() === 'android' && !appearanceSettingsReady) return
-    const effectiveTheme = baseTheme.value === 'system'
-      ? (systemUsesDarkTheme.value ? store.getters.getSystemDarkTheme : store.getters.getSystemLightTheme)
-      : baseTheme.value
-    if (MATERIAL_THEME_VALUES.includes(effectiveTheme) && !isMaterialThemeLoaded()) {
-      ensureMaterialThemeLoaded().then(() => updateTheme({ cacheAppearance }))
+    if (MATERIAL_THEME_VALUES.includes(getShownTheme()) && !isMaterialThemeLoaded()) {
+      ensureMaterialThemeLoaded().then(() => updateTheme({ startup }))
       return
     }
-    applyThemeToDocument(
-      effectiveTheme, mainColor.value, secColor.value, findCustomTheme(effectiveTheme),
-      store.getters.getMaterialSeedColor, store.getters.getSignalAccentColor
-    )
-    if (cacheAppearance) cacheNextStartupAppearance()
+    // The pending change applies the latest theme.
+    if (themeChangePending) return
+    if (!isThemeApplied(...getThemeArguments())) {
+      // The color picker previews colors while they are dragged, which a reveal would lag behind.
+      const showsAtOnce = startup || !appearanceSettingsReady || isStartupRevealPending() ||
+        document.querySelector('.colorPickerPopover') !== null
+      if (showsAtOnce) {
+        applyThemeToDocument(...getThemeArguments())
+      } else {
+        themeChangePending = true
+        await revealTheme(() => {
+          themeChangePending = false
+          // Otherwise a Material theme chosen meanwhile applies once it has loaded.
+          if (!MATERIAL_THEME_VALUES.includes(getShownTheme()) || isMaterialThemeLoaded()) applyThemeToDocument(...getThemeArguments())
+        })
+      }
+    }
+    if (!startup) cacheNextStartupAppearance()
     if (store.getters.getTrayIconPreset === 'theme') refreshTrayIcon()
     if (store.getters.getAppIconPreset === 'theme') refreshAppIcon()
     updateSystemBarsStyle()
@@ -211,7 +268,7 @@ export function useAppTheme({ store }) {
     const backgroundColor = bodyStyle.getPropertyValue('--bg-color').trim() || bodyStyle.backgroundColor
     const usesDarkIcons = calculateColorLuminance(backgroundColor) === '#000000'
     Promise.all([
-      setAndroidSystemBarsBackground(backgroundColor, ['system', 'dynamic'].includes(baseTheme.value)),
+      setAndroidSystemBarsBackground(backgroundColor, followsSystemScheme(baseTheme.value)),
       SystemBars.setStyle({
         style: usesDarkIcons ? SystemBarsStyle.Light : SystemBarsStyle.Dark
       })
@@ -248,7 +305,7 @@ export function useAppTheme({ store }) {
 
   function handleSystemColorSchemeChange(event) {
     systemUsesDarkTheme.value = event.matches
-    if (['system', 'dynamic'].includes(baseTheme.value)) updateTheme()
+    if (followsSystemScheme(baseTheme.value)) updateTheme()
   }
 
   /**
@@ -281,9 +338,7 @@ export function useAppTheme({ store }) {
       updateTheme()
     })
     appearanceSettingsReady = true
-    const initialTheme = baseTheme.value === 'system'
-      ? (systemUsesDarkTheme.value ? store.getters.getSystemDarkTheme : store.getters.getSystemLightTheme)
-      : baseTheme.value
+    const initialTheme = getShownTheme()
     const needsDynamicColors = isCapacitor && !process.env.IS_IOS && (
       initialTheme === 'dynamic' ||
       (MATERIAL_THEME_VALUES.includes(initialTheme) && store.getters.getMaterialSeedColor === MATERIAL_SYSTEM_SEED) ||
@@ -297,7 +352,7 @@ export function useAppTheme({ store }) {
     if (MATERIAL_THEME_VALUES.includes(initialTheme)) {
       await ensureMaterialThemeLoaded()
     }
-    updateTheme({ cacheAppearance: false })
+    updateTheme({ startup: true })
     if (store.getters.getTrayIconPreset !== 'theme') refreshTrayIcon()
     if (store.getters.getAppIconPreset !== 'theme') refreshAppIcon()
   }
