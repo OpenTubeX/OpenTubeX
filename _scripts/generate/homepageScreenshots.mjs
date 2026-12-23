@@ -75,21 +75,22 @@ async function looksTheSame(before, after) {
   return sum / a.data.length < 1
 }
 
-const pictures = []
+const pictures = new Map()
 const positions = {}
-for (const directory of await readdir(results)) {
+// The directory of a second attempt ends with "-retry1", so its pictures replace those of the failed one.
+for (const directory of (await readdir(results)).sort()) {
   const file = path.join(results, directory, 'pictures.json')
-  // A failed first attempt leaves a directory without it.
   if (!existsSync(file)) continue
   const run = JSON.parse(await readFile(file, 'utf8'))
   Object.assign(positions, run.positions)
   for (const [name, { radius }] of Object.entries(run.pictures)) {
-    pictures.push({ name, radius, source: path.join(results, directory, name) })
+    pictures.set(name, { radius, source: path.join(results, directory, name) })
   }
 }
 
-const changed = []
-await Promise.all(pictures.map(async ({ name, radius, source }) => {
+// Everything is converted before the first file is written, so a failure replaces nothing.
+const changed = new Map()
+await Promise.all([...pictures].map(async ([name, { radius, source }]) => {
   // Only for comparing with the parts the website draws itself.
   if (name.startsWith('reference-') || name.endsWith('.white')) return
   const [picture] = name.split('.')
@@ -98,16 +99,14 @@ await Promise.all(pictures.map(async ({ name, radius, source }) => {
     : radius ? await round(`${source}.png`, radius) : sharp(`${source}.png`).removeAlpha()
   const webp = await image.webp({ quality: 88, effort: 6 }).toBuffer()
   const file = path.join(destination, `${picture}.webp`)
-  if (existsSync(file) && await looksTheSame(file, webp)) return
-  await writeFile(file, webp)
-  changed.push(picture)
+  if (!existsSync(file) || !await looksTheSame(file, webp)) changed.set(picture, webp)
 }))
 
-const positionsFile = path.join(destination, 'positions.json')
+for (const [picture, webp] of changed) await writeFile(path.join(destination, `${picture}.webp`), webp)
 const sorted = Object.keys(positions).sort().map(name => `  ${JSON.stringify(name)}: ${JSON.stringify(positions[name])}`)
-await writeFile(positionsFile, `{\n${sorted.join(',\n')}\n}\n`)
+await writeFile(path.join(destination, 'positions.json'), `{\n${sorted.join(',\n')}\n}\n`)
 
-console.log(changed.length === 0
+console.log(changed.size === 0
   ? 'The pictures on the homepage are up to date.'
-  : `Replaced these pictures in ${destination}:\n${changed.sort().map(name => `  ${name}`).join('\n')}`)
+  : `Replaced these pictures in ${destination}:\n${[...changed.keys()].sort().map(name => `  ${name}`).join('\n')}`)
 console.log(`The homepage draws the player, its menu, the SponsorBlock notice, the mini player and the command palette itself.\nCompare them with watch, player-menu, sponsorblock, mini, phone-watch and reference-palette in ${results}.`)

@@ -93,10 +93,8 @@ const COUNTS = [
   [/^\s*[\d,]+ views\s*$/, '11,079,598 views'],
   [/^\s*[\d.]+M views\s*$/, '11M views'],
   [/^\s*\d+ years ago\s*$/, '7 years ago'],
-  [/^\s*38\d,\d{3}\s*$/, '382,146'],
-  [/^\s*38\dK\s*$/, '382K'],
-  [/\d+K subscribers\s*$/, '579K subscribers'],
-  [/subscribe \d+K\s*$/, 'subscribe 579K'],
+  [/[\d.]+[KM] subscribers\s*$/, '579K subscribers'],
+  [/subscribe [\d.]+[KM]\s*$/, 'subscribe 579K'],
 ]
 
 /** The visible element of a selector. Earlier pages stay mounted but hidden. */
@@ -147,6 +145,9 @@ const test = base.extend({
               for (const [source, text] of counts) texts.currentNode.data = texts.currentNode.data.replace(new RegExp(source), text)
             }
           }
+          for (const likes of document.querySelectorAll('.likeCount .countValue')) {
+            likes.textContent = /[KM]/.test(likes.textContent) ? '382K' : '382,146'
+          }
         }, COUNTS.map(([pattern, text]) => [pattern.source, text]))
         const clip = await (element ?? page.locator('html')).evaluate((target, whole) => {
           const { x, y, width, height } = target.getBoundingClientRect()
@@ -158,6 +159,7 @@ const test = base.extend({
         if (width) scale = width / area.width
         // Electron ignores the device scale factor in captures, so the clip scales the page instead.
         const { data } = await session.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, clip: { ...area, scale } })
+        await expect(thumbnail(page), 'The thumbnail must not cover the film').toHaveCount(0, { timeout: 1000 })
         await writeFile(testInfo.outputPath(`${name}.png`), Buffer.from(data, 'base64'))
         pictures[name] = radius ? { radius: radius * scale } : {}
       },
@@ -172,13 +174,14 @@ const test = base.extend({
       },
     }
     await use(camera)
-    // A failed attempt is repeated, so its pictures don't count.
-    if (testInfo.status === testInfo.expectedStatus) await writeFile(testInfo.outputPath('pictures.json'), JSON.stringify({ pictures, positions }))
+    await writeFile(testInfo.outputPath('pictures.json'), JSON.stringify({ pictures, positions }))
   },
 })
 test.use({ launchArgs: ['--lang=en-US'], systemLocale: 'en_US', seed: seed() })
 
 const video = page => visible(page, '.ftVideoPlayer video')
+/** The player's cover while it loads or replaces a stream */
+const thumbnail = page => page.locator('.countdownPoster').filter({ visible: true })
 const player = page => visible(page, '.ftVideoPlayer')
 
 async function waitForPlayback(page) {
@@ -206,13 +209,17 @@ async function play(page, start, end) {
 }
 
 async function pauseAt(page, time) {
-  await video(page).evaluate((element, time) => {
-    delete element.buffered
-    element.pause()
-    element.currentTime = time
-  }, time)
-  await expect.poll(() => video(page).evaluate(({ paused, seeking, readyState, currentTime }) => ({ paused, seeking, ready: readyState >= 2, currentTime })))
-    .toEqual({ paused: true, seeking: false, ready: true, currentTime: time })
+  // When the player replaces its stream meanwhile, the thumbnail stays until the next seek.
+  await expect(async () => {
+    await video(page).evaluate((element, time) => {
+      delete element.buffered
+      element.pause()
+      element.currentTime = time
+    }, time)
+    await expect.poll(() => video(page).evaluate(({ paused, seeking, readyState, currentTime }) => ({ paused, seeking, ready: readyState >= 2, currentTime })), { timeout: 10_000 })
+      .toEqual({ paused: true, seeking: false, ready: true, currentTime: time })
+    await expect(thumbnail(page)).toHaveCount(0, { timeout: 1000 })
+  }).toPass()
   // How much has loaded differs in every run, and the seek bar shows it.
   await video(page).evaluate((element, end) => {
     Object.defineProperty(element, 'buffered', { configurable: true, value: { length: 1, start: () => 0, end: () => end } })
@@ -263,19 +270,22 @@ test('mini player', async ({ page, camera }) => {
 })
 
 test.describe('SponsorBlock and player menu', () => {
-  test.use({ exampleSegments: true })
+  // The longest time the app allows for the notice
+  test.use({ exampleSegments: true, seed: seed({ sponsorBlockSkippedToastDuration: 15 }) })
   test('player', async ({ page, camera }) => {
     await camera.resize(1440, 900)
     await camera.theme('dark')
     await openSpring(page)
     await play(page, 94.5, 96)
-    await expect(visible(page, '.skippedSegment')).toBeVisible()
+    const notice = page.locator('.skippedSegment')
+    await expect(notice).toBeVisible()
     await pauseAt(page, 141.5)
     await camera.take('sponsorblock', { scale: 1.25 })
+    // It closes by itself, so this fails if the picture came too late.
+    await notice.locator('.closeSkippedSegmentButton').click({ timeout: 1000 })
+    await expect(notice).toHaveCount(0)
 
     await pauseAt(page, 392)
-    // The notice closes by itself.
-    await expect(page.locator('.skippedSegment')).toHaveCount(0)
     await player(page).hover()
     await player(page).locator('.shaka-overflow-menu-button').click()
     await expect(player(page).locator('.shaka-overflow-menu')).toBeVisible()
