@@ -134,15 +134,22 @@ test('of the windows that wait for a refresh, one starts the next and the others
     assert.equal(window.checkWhenIdle(check), pending)
     return pending
   })
+  // What the checks would load counts as loading until they ran
+  const pendingChecks = () => windows.map(window => window.checkPending.value)
+  const pendingWhileRefreshing = pendingChecks()
   refresh.end()
   await until(() => started.length > 0)
   await new Promise(resolve => setTimeout(resolve, 50))
   assert.equal(started.length, 1)
+  const pendingWhileStarted = pendingChecks()
 
   needed = false
   started[0].refresh.end()
   await Promise.all(checks)
   assert.equal(started.length, 1)
+  assert.deepEqual(pendingWhileRefreshing, [true, true])
+  assert.deepEqual(pendingWhileStarted, windows.map((_, index) => index !== started[0].index))
+  assert.deepEqual(pendingChecks(), [false, false])
 })
 
 test('a call that arrives once the check ran checks again', async () => {
