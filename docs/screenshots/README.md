@@ -134,9 +134,10 @@ on Linux as the first one on this page, but not yt-dlp. It can't run on GitHub,
 because YouTube blocks its runners.
 
 It packs the app and opens it with a fixed profile, in the desktop, phone and TV
-layouts. The feed, view counts and SponsorBlock segments in the pictures are made
-up or fixed, so they look the same in every run. Then it writes to
-`src/assets/home` in the website:
+layouts. The videos in the feed, view counts, downloads and SponsorBlock segments
+are made up or fixed, so they are the same in every run. Thumbnails and channel
+icons come from YouTube and can change. Then it writes to `src/assets/home` in
+the website:
 
 - the pictures that look different from the ones there, as WebP
 - `positions.json`, which says where the video is in the pictures, so the film
