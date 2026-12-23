@@ -188,21 +188,26 @@ async function pause(ms, signal) {
  */
 
 /**
- * When a channel is due, and whether for its video tabs only: until those are
- * saved, a channel is indexed without its other tabs and playlists.
+ * When a channel is due, and whether for its video tabs only: a channel is
+ * first indexed without its other tabs and playlists, which then follow in
+ * the order the videos were saved. Failed channels take turns with those, so
+ * neither can hold up the other.
  * @param {CrawlState | undefined} state
  */
 function nextCrawl(state) {
-  if (typeof state?.crawledAt !== 'number') return { due: 0, videosOnly: !hasCompleteChannelIndexVideos(state) }
+  if (typeof state?.crawledAt !== 'number') {
+    const videosOnly = !hasCompleteChannelIndexVideos(state)
+    return { due: videosOnly ? 0 : 1, videosOnly }
+  }
   if (state.crawlFailed) {
     return { due: state.crawledAt + FAILED_RETRY_MS, videosOnly: state.crawledVideosOnly ?? !hasCompleteChannelIndexVideos(state) }
   }
-  return { due: state.crawledVideosOnly ? 0 : state.crawledAt + RECRAWL_INTERVAL_MS, videosOnly: false }
+  return { due: state.crawledAt + (state.crawledVideosOnly ? 0 : RECRAWL_INTERVAL_MS), videosOnly: false }
 }
 
 /**
- * The channel that is due next: one whose videos aren't saved yet, then the
- * one that has been due the longest, such as one never indexed in full.
+ * The channel that is due next: one never indexed, then the one that has been
+ * due the longest.
  * @param {string[]} channelIds
  * @param {Map<string, CrawlState>} states
  * @param {number} now
@@ -211,9 +216,8 @@ function nextCrawl(state) {
 export function nextChannelToIndex(channelIds, states, now) {
   let next = { channelId: null, videosOnly: false, due: now + MAX_IDLE_MS }
   for (const channelId of channelIds) {
-    const { due, videosOnly } = nextCrawl(states.get(channelId))
-    const videosFirst = videosOnly && due <= now
-    if (videosFirst === next.videosOnly ? due < next.due : videosFirst) next = { channelId, videosOnly: videosFirst, due }
+    const crawl = nextCrawl(states.get(channelId))
+    if (crawl.due < next.due) next = { channelId, ...crawl }
   }
   return next.due <= now
     ? { channelId: next.channelId, videosOnly: next.videosOnly, waitMs: 0 }

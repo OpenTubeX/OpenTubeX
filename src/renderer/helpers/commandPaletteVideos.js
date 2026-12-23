@@ -12,7 +12,7 @@ import { fuzzyTextScore, textCharacterMask } from './textSearch.js'
  * @returns {LocalVideoIndex}
  */
 export function createLibraryVideoIndex(context) {
-  return createLocalVideoIndex(() => iterateLibraryVideos(context))
+  return createLocalVideoIndex(() => iterateLibraryVideos(context), context.createShownTitleLookup)
 }
 
 /**
@@ -22,7 +22,7 @@ export function createLibraryVideoIndex(context) {
  * @returns {LocalVideoIndex}
  */
 export function createSubscriptionVideoIndex(context, videos) {
-  return createLocalVideoIndex(() => iterateSubscriptionVideos(context, videos))
+  return createLocalVideoIndex(() => iterateSubscriptionVideos(context, videos), context.createShownTitleLookup)
 }
 
 /**
@@ -31,12 +31,13 @@ export function createSubscriptionVideoIndex(context, videos) {
  * @property {string} group
  * @property {string[]} icon
  * @property {(video: object) => unknown} run
- * @property {(video: object) => string | null} [shownTitle] the title cards show instead of the video's own, if any
+ * @property {boolean} [fileTitles] whether the titles name files, which cards don't replace
  */
 
 /**
  * @typedef {object} LocalVideoIndex
  * @property {() => Generator<[object, LocalVideoSection, string]>} iterate
+ * @property {(() => ((video: object) => string | null) | null)} [createShownTitleLookup] see `original-text.js`
  * @property {Generator<[object, LocalVideoSection, string]> | null} pending what the index has yet to read
  * @property {boolean} complete whether it read every video
  * @property {string | null} locale
@@ -57,10 +58,11 @@ export function createSubscriptionVideoIndex(context, videos) {
  * Searches read the library into an index as they go, so typing reads and
  * normalizes each title only once, and opening the palette reads nothing.
  * @param {() => Generator<[object, LocalVideoSection, string]>} iterate
+ * @param {LocalVideoIndex['createShownTitleLookup']} createShownTitleLookup
  * @returns {LocalVideoIndex}
  */
-function createLocalVideoIndex(iterate) {
-  const index = { iterate, locale: null }
+function createLocalVideoIndex(iterate, createShownTitleLookup) {
+  const index = { iterate, createShownTitleLookup, locale: null }
   resetLocalVideoIndex(index)
   return /** @type {LocalVideoIndex} */ (index)
 }
@@ -108,6 +110,7 @@ function * searchSteps(indexes, query, locale) {
       resetLocalVideoIndex(index)
       index.locale = locale
     }
+    const shownTitle = index.createShownTitleLookup?.() ?? null
     let position = 0
     // Mirrors the fields of `localVideoCommand` that `scoreCommand` compares
     const bestFieldScore = token => {
@@ -127,6 +130,7 @@ function * searchSteps(indexes, query, locale) {
     for (; ; position++) {
       if (position % VIDEOS_PER_STEP === 0) yield
       if (position === index.videos.length && (index.complete || !readLocalVideo(index, normalize))) break
+      if (shownTitle !== null) updateShownTitle(index, position, shownTitle, normalize)
       const score = scoreQuery(normalizedQuery, tokens, bestFieldScore)
       if (Number.isFinite(score)) {
         // Earlier indexes and videos win ties, as in the order they were listed
@@ -164,12 +168,7 @@ function readLocalVideo(index, normalize) {
   index.videos.push(video)
   index.sections.push(section)
   index.keys.push(key)
-  let label = normalize(videoLabel(video))
-  const shownTitle = section.shownTitle?.(video)
-  if (shownTitle && shownTitle !== video.title) {
-    index.shownTitles.set(index.labels.length, { title: shownTitle, ownLabel: label })
-    label = normalize(shownTitle)
-  }
+  const label = normalize(videoLabel(video))
   index.labels.push(label)
   index.labelMasks.push(textCharacterMask(label))
   const author = videoAuthor(video)
@@ -184,6 +183,25 @@ function readLocalVideo(index, normalize) {
     index.normalizedSections.set(section, { source: normalize(section.source), group: normalize(section.group) })
   }
   return true
+}
+
+/**
+ * Lists a video under the title its card shows. Cards load those on their
+ * own, so each search looks for ones that arrived since.
+ * @param {LocalVideoIndex} index
+ * @param {number} position
+ * @param {(video: object) => string | null} shownTitle
+ * @param {(text: string) => string} normalize
+ */
+function updateShownTitle(index, position, shownTitle, normalize) {
+  if (index.sections[position].fileTitles) return
+  const video = index.videos[position]
+  const title = shownTitle(video)
+  const previous = index.shownTitles.get(position)
+  if (!title || title === (previous?.title ?? video.title)) return
+  index.shownTitles.set(position, { title, ownLabel: previous?.ownLabel ?? index.labels[position] })
+  index.labels[position] = normalize(title)
+  index.labelMasks[position] = textCharacterMask(index.labels[position])
 }
 
 /** @param {LocalVideoIndex} index */
@@ -238,13 +256,12 @@ function localVideoCommand(index, position, id) {
 }
 
 function * iterateLibraryVideos(context) {
-  const { history, playlists, downloads, queue, group, sources, shownTitle, playLibraryVideo, playDownloadedVideo, playQueuedVideo, removeQueuedVideo } = context
+  const { history, playlists, downloads, queue, group, sources, playLibraryVideo, playDownloadedVideo, playQueuedVideo, removeQueuedVideo } = context
 
   const historySection = {
     source: sources.history,
     group,
     icon: ['fas', 'clock-rotate-left'],
-    shownTitle,
     run: video => playLibraryVideo(video, videoRoute(video,
       context.saveVideoHistoryWithLastViewedPlaylist && video.lastViewedPlaylistId
         ? {
@@ -263,7 +280,6 @@ function * iterateLibraryVideos(context) {
       source: `${sources.playlists}: ${playlist.playlistName}`,
       group,
       icon: ['far', 'bookmark'],
-      shownTitle,
       run: video => playLibraryVideo(video, videoRoute(video, {
         playlistId: playlist._id,
         playlistType: 'user',
@@ -287,6 +303,7 @@ function * iterateLibraryVideos(context) {
         source: sources.downloads,
         group,
         icon: ['fas', 'download'],
+        fileTitles: true,
         run: () => playDownloadedVideo(download.id, file),
       }, `download:${download.id}:${file.path ?? videoId}`]
     }
@@ -295,7 +312,6 @@ function * iterateLibraryVideos(context) {
     source: sources.queue,
     group,
     icon: ['fas', 'queue'],
-    shownTitle,
     run: video => {
       removeQueuedVideo(video.queueItemId)
       return playQueuedVideo(video.route ?? videoRoute(video))
@@ -307,9 +323,9 @@ function * iterateLibraryVideos(context) {
 }
 
 function * iterateSubscriptionVideos(context, videos) {
-  const { subscriptionGroup, sources, shownTitle, playLibraryVideo } = context
+  const { subscriptionGroup, sources, playLibraryVideo } = context
   const run = video => playLibraryVideo(video, videoRoute(video))
-  const listed = { source: '', group: subscriptionGroup, icon: ['fas', 'subscriptions'], shownTitle, run }
+  const listed = { source: '', group: subscriptionGroup, icon: ['fas', 'subscriptions'], run }
   const unlisted = { ...listed, source: sources.unlisted }
   for (const video of videos) {
     if (video?.videoId) yield [video, video.unlisted ? unlisted : listed, `subscription:${video.videoId}`]

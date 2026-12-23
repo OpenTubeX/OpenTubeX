@@ -5,7 +5,7 @@ import { keyboardEventInitFromShortcut } from '../helpers/commandPalette'
 import { isExternalMediaHistoryId } from '../helpers/externalMediaHistory'
 import { openExternalMediaInExternalPlayer } from '../helpers/externalMediaPlayer'
 import { canMarkHistoryEntryAsWatched } from '../helpers/history'
-import { getCachedShownTitle } from '../helpers/original-text'
+import { createShownTitleLookup } from '../helpers/original-text'
 import { isLinuxWayland, supportsAutoPictureInPictureMinimize } from '../helpers/platform'
 import { openInExternalPlayer, openInternalPath, showToast } from '../helpers/utils'
 import { tabMediaCoordinator } from '../tabs/TabMediaCoordinator'
@@ -86,7 +86,7 @@ export function useCommandPalette({
       queue: t('Video.Queue'),
       unlisted: t('Video.Unlisted'),
     },
-    shownTitle: getCachedShownTitle,
+    createShownTitleLookup,
     playLibraryVideo: playLibraryVideoFromCommandPalette,
     playDownloadedVideo: playDownloadedVideoFromCommandPalette,
     playQueuedVideo: playQueuedVideoFromCommandPalette,

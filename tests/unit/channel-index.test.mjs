@@ -304,16 +304,17 @@ test('the background indexer saves the videos of every channel before it goes th
   const saved = { tabs: ['videos', 'playlists'], complete: { videos: 1 } }
   const unsaved = { tabs: ['videos', 'playlists'], complete: {} }
 
-  states.set('videosDone', { ...saved, crawledAt: now - 1, crawlFailed: false, crawledVideosOnly: true })
-  assert.deepEqual(next(['videosDone', 'new']), ['new', true, 0])
-  // Interrupted ones retry their videos before others continue with the rest,
-  // also when an older version, which didn't separate the two, started them
+  states.set('visited', saved)
+  states.set('videosDone', { ...saved, crawledAt: now - 2 * HOUR, crawlFailed: false, crawledVideosOnly: true })
+  assert.deepEqual(next(['videosDone', 'visited', 'new']), ['new', true, 0])
+  assert.deepEqual(next(['videosDone', 'visited']), ['visited', false, 0])
+  // Failed ones, also from an older version that didn't separate the videos,
+  // take turns with the ones whose videos are saved
   states.set('failed', { ...unsaved, crawledAt: now - 7 * HOUR, crawlFailed: true, crawledVideosOnly: true })
-  states.set('failedBefore', { ...unsaved, crawledAt: now - 8 * HOUR, crawlFailed: true })
-  assert.deepEqual(next(['videosDone', 'failed', 'failedBefore']), ['failedBefore', true, 0])
-  assert.deepEqual(next(['videosDone', 'failed']), ['failed', true, 0])
-  states.set('failed', { ...unsaved, crawledAt: now - HOUR, crawlFailed: true, crawledVideosOnly: true })
-  assert.deepEqual(next(['videosDone', 'failed']), ['videosDone', false, 0])
+  states.set('failedBefore', { ...unsaved, crawledAt: now - 9 * HOUR, crawlFailed: true })
+  assert.deepEqual(next(['failed', 'videosDone', 'failedBefore']), ['failedBefore', true, 0])
+  assert.deepEqual(next(['failed', 'videosDone']), ['videosDone', false, 0])
+  assert.deepEqual(next(['failed']), ['failed', true, 0])
   // Even when a tab can't be saved completely, the rest follows
   states.set('videosDone', { ...unsaved, crawledAt: now - 1, crawlFailed: false, crawledVideosOnly: true })
   assert.deepEqual(next(['videosDone']), ['videosDone', false, 0])

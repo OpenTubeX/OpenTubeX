@@ -429,11 +429,14 @@ const activeOptionId = computed(() => (
     ? optionId(selectedCommand.value)
     : undefined
 ))
-const resultStatus = computed(() => t(
-  'CommandPalette.Result Count',
-  { count: displayedCommands.value.length },
-  displayedCommands.value.length
-))
+// Not announced as no results while there may still be some
+const resultStatus = computed(() => resultsPending.value && displayedCommands.value.length === 0
+  ? ''
+  : t(
+      'CommandPalette.Result Count',
+      { count: displayedCommands.value.length },
+      displayedCommands.value.length
+    ))
 
 onBeforeMount(lockBodyScroll)
 

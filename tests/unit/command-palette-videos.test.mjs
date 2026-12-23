@@ -292,15 +292,19 @@ test('a large history leaves room for subscription videos that match as well', (
 
 test('videos are found by the title their cards show and by the one YouTube sent', () => {
   const played = []
+  const shownTitles = new Map()
   const videoContext = context({
     subscriptionGroup: 'Subscriptions',
-    shownTitle: ({ videoId }) => videoId === 'translated' ? 'Bergwanderung im Herbst' : null,
+    createShownTitleLookup: () => ({ videoId }) => shownTitles.get(videoId) ?? null,
     playLibraryVideo: video => played.push(video.title),
   })
   const index = createSubscriptionVideoIndex(videoContext, [
     { videoId: 'other', title: 'Valley walk' },
     { videoId: 'translated', title: 'Autumn mountain hike' },
   ])
+  assert.equal(searchLocalVideos([index], 'bergwanderung im herbst', 'en-US').length, 0)
+  // Cards can load their titles after the first search
+  shownTitles.set('translated', 'Bergwanderung im Herbst')
   for (const query of ['bergwanderung im herbst', 'autumn mountain hike']) {
     const matches = filterCommandPaletteCommands(searchLocalVideos([index], query, 'en-US'), query, 'en-US')
     assert.deepEqual(matches.map(({ label }) => label), ['Bergwanderung im Herbst'], query)
