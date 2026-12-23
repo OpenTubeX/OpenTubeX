@@ -21,7 +21,7 @@ index a0f862a606f91a77e0503dc91cfe77497a67a163..23391f3bb76634a36a6897d19da1fa10
  // Generated from /home/runner/work/shaka-player/shaka-player/ui/externs/ui.js
  declare namespace shaka.extern {
 diff --git a/dist/shaka-player.ui-es2021.js b/dist/shaka-player.ui-es2021.js
-index c4c23c8bbadf8b2aa06f5a67e75027f4e527aafb..c2b4fcfa2a68e03a99cc5b971a5bbe9974b5667b 100644
+index c4c23c8bbadf8b2aa06f5a67e75027f4e527aafb..a01f0a398451125e5397c8ac25f99a24d6e56207 100644
 --- a/dist/shaka-player.ui-es2021.js
 +++ b/dist/shaka-player.ui-es2021.js
 @@ -20,7 +20,7 @@ function y(a,b){a=a.split(".");var c=ha;a[0]in c||typeof c.execScript=="undefine
@@ -88,7 +88,7 @@ index c4c23c8bbadf8b2aa06f5a67e75027f4e527aafb..c2b4fcfa2a68e03a99cc5b971a5bbe99
 +b.type,f,e,d,k,c,h,g);Jg(a.m);ftRecordAppendedSegment(a,b,e);return d}
 +function ftBufferedBytes(a,b,c){var d=nm(a.h.ha,b.type)??0,e=0;for(let f of b.appendedSegments)f.endTime>c&&f.startTime<d&&(e+=f.bytes);return e}
 +function ftRecordAppendedSegment(a,b,c){var {startTime:d,endTime:e}=c,f=mm(a.h.ha,b.type)??0,g=[];for(let h of b.appendedSegments)h.endTime<=f||(h.endTime<d+.01||h.startTime>e-.01?g.push(h):h.startTime<d-.01&&g.push({startTime:h.startTime,endTime:d,bytes:h.bytes*(d-h.startTime)/(h.endTime-h.startTime)}));g.push({startTime:d,endTime:e,bytes:b.lastAppendBytes});b.appendedSegments=g}
-+async function ip(a,b,c,ftRef){if(!a.l.avoidEvictionOnQuotaExceededError){let ftRate=a.h.Ma();if(ftRate>=0){let t=a.h.nc(),r=ftRef.endTime-ftRef.startTime,k=pm(a.h.ha,b.type,t);b.type=="video"&&!a.i.has("audio")&&a.h.ha.l.has("audio")&&(k=Math.min(k,pm(a.h.ha,"audio",t)));let f=ftBufferedBytes(a,b,t),g=b.quotaExceededAt!=t||k>=Math.max(1,a.l.rebufferingGoal);b.quotaExceededAt=t;if(k>r&&g&&f){if(b.fittingBytes==null||f+b.lastAppendBytes<=b.fittingBytes)b.fittingBytes=f;b.Qh=!0;await lp(a,b,t,0);Ao(a,b,r/Math.max(1,ftRate));return}}}var d=!1;for(let e of a.i.values())if(e!=b&&e.Qh){d=!0;break}if(!d){if(a.l.avoidEvictionOnQuotaExceededError){if(a.h.disableStream(b.stream,$o(a,c)))return;Ao(a,b,4);return}d=Math.round(100*a.D);if(d>20)a.D-=.2;else if(d>4)a.D-=.04;else{a.h.disableStream(b.stream,$o(a,c))?(a.D=1,c=a.h.nc(),await lp(a,b,c)):(b.pd=!0,a.G=!0,a.h.onError(c));return}b.Qh=!0;c=a.h.nc();await lp(a,b,c)}Ao(a,b,4)}
++async function ip(a,b,c,ftRef){if(!a.l.avoidEvictionOnQuotaExceededError){let ftRate=a.h.Ma();if(ftRate>=0){let t=a.h.nc(),r=ftRef.endTime-ftRef.startTime,k=pm(a.h.ha,b.type,t);b.type=="video"&&!a.i.has("audio")&&a.h.ha.l.has("audio")&&(k=Math.min(k,pm(a.h.ha,"audio",t)));let f=ftBufferedBytes(a,b,t),g=b.quotaExceededAt!=t||k>=Math.max(1,a.l.rebufferingGoal);b.quotaExceededAt=t;if(k>r&&g&&f){if(b.fittingBytes==null||f+b.lastAppendBytes<=b.fittingBytes)b.fittingBytes=f;await lp(a,b,t,0);Ao(a,b,r/Math.max(1,ftRate));return}}}var d=!1;for(let e of a.i.values())if(e!=b&&e.Qh){d=!0;break}if(!d){if(a.l.avoidEvictionOnQuotaExceededError){if(a.h.disableStream(b.stream,$o(a,c)))return;Ao(a,b,4);return}d=Math.round(100*a.D);if(d>20)a.D-=.2;else if(d>4)a.D-=.04;else{a.h.disableStream(b.stream,$o(a,c))?(a.D=1,c=a.h.nc(),await lp(a,b,c)):(b.pd=!0,a.G=!0,a.h.onError(c));return}b.Qh=!0;c=a.h.nc();await lp(a,b,c)}Ao(a,b,4)}
  function $o(a,b){return a.l.maxDisabledTime===0&&b.code==1011?1:b.code==3014||b.code==3015?Infinity:a.l.maxDisabledTime}
 -async function lp(a,b,c){a.I==b&&(a.I=null);var d=b.stream.segmentIndex;if(d instanceof Cn){d.gb(a.j.presentationTimeline.Jb());var e=[];An(d,n=>{e.push(n.A())})}d=Math.max(a.l.bufferBehind*a.D,a.j.presentationTimeline.i);var f=mm(a.h.ha,b.type);if(f!=null){var g=c-f,h=a.l.evictionGoal,k=a.j.presentationTimeline.Ib(),l=a.j.presentationTimeline.Hb()-k,m=g-d;l>h&&(m=Math.max(g-d,k-h-f));m<=h||(await a.h.ha.remove(b.type,f,f+m,e),Jg(a.m),a.I&&(await lp(a,a.I,c),Jg(a.m)))}}
 +async function lp(a,b,c,ftBehind=a.l.bufferBehind*a.D){a.I==b&&(a.I=null);var d=b.stream.segmentIndex;if(d instanceof Cn){d.gb(a.j.presentationTimeline.Jb());var e=[];An(d,n=>{e.push(n.A())})}d=Math.max(ftBehind,a.j.presentationTimeline.i);var f=mm(a.h.ha,b.type);if(f!=null){var g=c-f,h=a.l.evictionGoal,k=a.j.presentationTimeline.Ib(),l=a.j.presentationTimeline.Hb()-k,m=g-d;l>h&&(m=Math.max(g-d,k-h-f));m<=h||(await a.h.ha.remove(b.type,f,f+m,e),Jg(a.m),a.I&&(await lp(a,a.I,c),Jg(a.m)))}}
@@ -392,7 +392,7 @@ index c4a79ab7c178d940922355dea8577505b7edfb40..be93bf67598986a8e92d8bb769a14c33
    getPresentationSeconds() {
      return this.mediaElement_.currentTime;
 diff --git a/lib/media/streaming_engine.js b/lib/media/streaming_engine.js
-index 8c8c1c7c49e960cc56c962e5236d9e7a723cae79..212298e6efe12e862e1f779cecdf7a8638723d1a 100644
+index 8c8c1c7c49e960cc56c962e5236d9e7a723cae79..be60d29fc19a8ff20ec11c4d08924af8dc16c4a3 100644
 --- a/lib/media/streaming_engine.js
 +++ b/lib/media/streaming_engine.js
 @@ -24,6 +24,7 @@ goog.require('shaka.media.SegmentPrefetch');
@@ -491,7 +491,7 @@ index 8c8c1c7c49e960cc56c962e5236d9e7a723cae79..212298e6efe12e862e1f779cecdf7a86
        } else {
          shaka.log.error(logPrefix, 'failed fetch and append: code=' +
              error.code);
-@@ -2654,12 +2689,26 @@ shaka.media.StreamingEngine = class {
+@@ -2654,12 +2689,27 @@ shaka.media.StreamingEngine = class {
     *
     * @param {shaka.media.StreamingEngine.MediaState_} mediaState
     * @param {!shaka.util.Error} error
@@ -506,7 +506,8 @@ index 8c8c1c7c49e960cc56c962e5236d9e7a723cae79..212298e6efe12e862e1f779cecdf7a86
  
 +    if (!this.config_.avoidEvictionOnQuotaExceededError) {
 +      // The limit is per stream, so it doesn't matter whether another stream is
-+      // recovering.
++      // recovering. It doesn't mark this one as recovering either, or two
++      // limited streams could keep each other from reducing the goal below.
 +      const retryDelay = this.limitBufferedBytes_(mediaState, reference);
 +      if (retryDelay != null) {
 +        const presentationTime = this.playerInterface_.getPresentationTime();
@@ -519,7 +520,7 @@ index 8c8c1c7c49e960cc56c962e5236d9e7a723cae79..212298e6efe12e862e1f779cecdf7a86
      // The segment cannot fit into the SourceBuffer. Ideally, MediaSource would
      // have evicted old data to accommodate the segment; however, it may have
      // failed to do this if the segment is very large, or if it could not find
-@@ -2699,6 +2748,8 @@ shaka.media.StreamingEngine = class {
+@@ -2699,6 +2749,8 @@ shaka.media.StreamingEngine = class {
          this.scheduleUpdate_(mediaState, 4);
          return;
        }
@@ -528,7 +529,7 @@ index 8c8c1c7c49e960cc56c962e5236d9e7a723cae79..212298e6efe12e862e1f779cecdf7a86
        // Reduction schedule: 80%, 60%, 40%, 20%, 16%, 12%, 8%, 4%, fail.
        // Note: percentages are used for comparisons to avoid rounding errors.
        const percentBefore = Math.round(100 * this.bufferingScale_);
-@@ -2751,6 +2802,128 @@ shaka.media.StreamingEngine = class {
+@@ -2751,6 +2803,127 @@ shaka.media.StreamingEngine = class {
      this.scheduleUpdate_(mediaState, 4);
    }
  
@@ -591,7 +592,6 @@ index 8c8c1c7c49e960cc56c962e5236d9e7a723cae79..212298e6efe12e862e1f779cecdf7a86
 +        shaka.media.StreamingEngine.logPrefix_(mediaState),
 +        'MediaSource threw QuotaExceededError:',
 +        'limiting the buffer to ' + mediaState.fittingBytes + ' bytes');
-+    mediaState.recovering = true;
 +
 +    // It takes about one segment of playback to make room.
 +    return segmentDuration / Math.max(1, playbackRate);
