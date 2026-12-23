@@ -182,17 +182,18 @@ test('a channel opened in an incognito tab or while saving channel data is off i
   await expect(page.locator(`.tab[data-tab-id="${later.id}"]`)).toHaveClass(/\bactive\b/)
   await expect(titles).toHaveText(VIDEOS.map(item => item.title))
   await page.evaluate(() => window.$store.dispatch('updateSaveChannelData', true))
-  // The channel index's methods, see src/datastores/opentubex/api.js
-  const savedChannels = () => page.evaluate(ids => window.ftElectron.dbChannelIndex('getChannels', [ids]), [incognitoId, offId, laterId])
+  // The channel index's methods, see src/datastores/opentubex/api.js, which reply with text
+  const read = async (method, argument) => JSON.parse(await page.evaluate(request => window.ftElectron.dbChannelIndex(...request), [method, [argument]]))
+  const savedChannels = () => read('getChannels', [incognitoId, offId, laterId])
   await expect.poll(async () => (await savedChannels()).map(doc => [doc.channelId, doc.name])).toContainEqual([laterId, 'Garden Channel'])
   await expect.poll(async () => {
-    const { items } = await page.evaluate(id => window.ftElectron.dbChannelIndex('getChannel', [id]), laterId)
+    const { items } = await read('getChannel', laterId)
     return items.length
   }).toBe(VIDEOS.length)
 
   expect((await savedChannels()).map(doc => doc.channelId)).toEqual([laterId])
   for (const channelId of [incognitoId, offId]) {
-    const { items } = await page.evaluate(id => window.ftElectron.dbChannelIndex('getChannel', [id]), channelId)
+    const { items } = await read('getChannel', channelId)
     expect(items).toEqual([])
   }
 })
