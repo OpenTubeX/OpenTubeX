@@ -106,9 +106,10 @@ test.describe('Signing in to Odysee', () => {
     await expect(section.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible()
     expect(await account(page)).toBeNull()
     await expect.poll(() => odysee.revoked).toEqual([refreshToken])
-    const renewed = page.waitForResponse(`${SSO}/token`)
+    // The tokens the sync gets now end too
+    const renewedToken = `refresh-${odysee.tokens + 1}`
     renew()
-    await renewed
+    await expect.poll(() => odysee.revoked).toEqual([refreshToken, renewedToken])
     await page.evaluate(() => navigator.locks.request('opentubex-odysee-sync', () => {}))
     expect(await account(page)).toBeNull()
     expect(await followedIds(page)).toEqual([LOCAL, LATER])

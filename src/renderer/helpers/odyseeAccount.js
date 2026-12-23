@@ -27,16 +27,27 @@ export const supportsOdyseeAccount = supportsYtDlp
 /** Renews the access token a minute early, so it cannot expire on its way. */
 const TOKEN_EXPIRY_MARGIN_MS = 60_000
 
-/**
- * The sign-in this window signs out of. Its removal takes a moment to save,
- * and a sync that renews its tokens meanwhile must not save it again.
- * @type {string | null}
- */
-let signedOutId = null
-
 /** @returns {OdyseeAccount | null} */
 export function getOdyseeAccount() {
   return supportsOdyseeAccount ? store.getters.getOdyseeAccount : null
+}
+
+/**
+ * Changes the saved account, unless its sign-in ended or was replaced
+ * meanwhile, also in another window.
+ * @param {OdyseeAccount} account
+ * @param {(saved: OdyseeAccount) => OdyseeAccount | null} edit
+ * @returns {Promise<boolean>} whether the sign-in was still the saved one
+ */
+async function editOdyseeAccount(account, edit) {
+  let isSaved = false
+  // Runs for the account this window shows, and then for the saved one
+  const updated = await store.dispatch('updateOdyseeAccount', current => {
+    isSaved = current?.signInId === account.signInId
+    return isSaved ? edit(current) : current
+  })
+  if (!updated) throw new Error('Could not save the Odysee account on this device')
+  return isSaved
 }
 
 /**
@@ -82,11 +93,7 @@ export async function completeOdyseeSignIn(code, signal) {
 async function signOutOfOdyseeAccount() {
   const account = getOdyseeAccount()
   if (!account) return true
-  signedOutId = account.signInId
-  if (!await store.dispatch('updateOdyseeAccount', null)) {
-    signedOutId = null
-    throw new Error('Could not remove the Odysee account from this device')
-  }
+  await editOdyseeAccount(account, () => null)
   try {
     await revokeOdyseeSignIn(appFetch, account.refreshToken)
     return true
@@ -122,9 +129,8 @@ export async function signOutOfOdyseeAccountWithFeedback() {
  * @param {OdyseeAccount} account the sign-in Odysee refused
  */
 async function handleEndedOdyseeSignIn(account) {
-  if (getOdyseeAccount()?.signInId !== account.signInId) return
-  // Not removed, the next sync finds out again.
-  if (!await store.dispatch('updateOdyseeAccount', null)) return
+  // The user signed out meanwhile, so there is no news.
+  if (!await editOdyseeAccount(account, () => null)) return
   const message = i18n.global.t('Settings.Odysee Account Settings.Signed out by Odysee')
   showToast({ message, icon: ERROR_TOAST_ICON })
   recordNotification({
@@ -147,13 +153,12 @@ async function renewSignIn(account) {
     if (error instanceof OdyseeUnauthorizedError) await handleEndedOdyseeSignIn(account)
     throw error
   }
-  // Renewed tokens must not sign back in.
-  if (signedOutId === account.signInId || getOdyseeAccount()?.signInId !== account.signInId) {
+  if (!await editOdyseeAccount(account, saved => ({ ...saved, ...tokens }))) {
+    // The sign-out only knew the previous tokens.
+    await revokeOdyseeSignIn(appFetch, tokens.refreshToken).catch(error => console.warn(error))
     throw new AccountChangedError('Signed out of Odysee meanwhile')
   }
-  const renewed = { ...account, ...tokens }
-  if (!await store.dispatch('updateOdyseeAccount', renewed)) throw new Error('Could not save the Odysee sign-in')
-  return renewed
+  return { ...account, ...tokens }
 }
 
 /**
@@ -166,9 +171,10 @@ async function renewSignIn(account) {
  * @returns {Promise<T>}
  */
 export async function withOdyseeAccessToken(account, request) {
-  // Another window can have renewed the tokens or signed out before its save reached this one.
-  let current = await DBSettingHandlers.findValue('odyseeAccount')
-  if (current?.signInId !== account.signInId) throw new AccountChangedError('Signed out of Odysee meanwhile')
+  // Another window can have renewed the tokens before its save reached this one.
+  // Right after signing in, the account itself may still be on its way there.
+  const saved = await DBSettingHandlers.findValue('odyseeAccount')
+  let current = saved?.signInId === account.signInId ? saved : account
   if (current.expiresAt - TOKEN_EXPIRY_MARGIN_MS < Date.now()) current = await renewSignIn(current)
   try {
     return await request(current.accessToken)
