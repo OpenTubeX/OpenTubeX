@@ -351,7 +351,6 @@ body,
   --activity-slowing-color: var(--notice-icon-color);
   --activity-inactive-color: oklch(from var(--primary-text-color) clamp(0.5 * var(--oklch-l), l, 0.82 * var(--oklch-l)) 0.17 29deg);
   --members-only-color: #1b7331;
-  --favorite-icon-filter: grayscale(1) sepia(1) saturate(2.2) hue-rotate(68deg) brightness(0.9);
 
   /* For the 'About' page, show the logo with the primary text color by default */
   --logo-primary-color: var(--primary-text-color);

@@ -1778,9 +1778,8 @@ test.describe('list video actions', () => {
       await expect(video.locator('.quickBookmarkVideoIcon [data-icon="clock"]')).toBeVisible()
       await video.locator('.quickBookmarkVideoIcon').click()
 
-      // Once saved, the button keeps the configured icon and indicates state with color.
+      // Once saved, the button switches to the favorite color.
       await expect(video.locator('.quickBookmarkVideoIcon.bookmarked')).toBeVisible()
-      await expect(video.locator('.quickBookmarkVideoIcon [data-icon="clock"]')).toBeVisible()
       await expect(video.locator('.quickBookmarkVideoIcon .overlayIcon')).toHaveCount(0)
       await expect.poll(() => video.locator('.quickBookmarkVideoIcon .iconButton').evaluate(button => {
         const favorite = document.createElement('span')

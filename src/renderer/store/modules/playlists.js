@@ -8,7 +8,7 @@ import {
   resetPlaylistVideoCounts
 } from '../../helpers/playlist-video-counts'
 import { generateRandomUniqueId, processToBeAddedPlaylistVideo } from '../../helpers/playlists'
-import { getQuickBookmarkIconValue } from '../../helpers/quickBookmarkIcons'
+import { getQuickBookmarkGlyph, getQuickBookmarkIconValue } from '../../helpers/quickBookmarkIcons'
 import { stampPlaylistPreferenceEdits } from '../../helpers/playlist-preferences-sync'
 import { deepCopy } from '../../helpers/utils'
 import { reportYouTubePlaylistChange } from '../../helpers/youtube-playlist-changes'
@@ -284,8 +284,11 @@ const getters = {
     return entry.counts
   },
   getQuickBookmarkIcon(state, getters) {
-    const icon = getQuickBookmarkIconValue(getters.getQuickBookmarkPlaylist)
-    return typeof icon === 'string' ? ['far', icon] : icon
+    return getQuickBookmarkGlyph(getQuickBookmarkIconValue(getters.getQuickBookmarkPlaylist))
+  },
+  /** The icon for videos that are in the quick bookmark playlist */
+  getQuickBookmarkSavedIcon(state, getters) {
+    return getQuickBookmarkGlyph(getQuickBookmarkIconValue(getters.getQuickBookmarkPlaylist), true)
   }
 }
 

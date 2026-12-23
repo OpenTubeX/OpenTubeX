@@ -47,7 +47,7 @@ export default defineComponent({
             // Keyed apart from the glyph span, which has no children of its
             // own, so switching between them replaces the element.
             key: 'emoji',
-            class: ['ft-custom-icon', attrs.class],
+            class: ['ft-custom-icon', { 'ft-custom-icon--checked': icon.checked }, attrs.class],
             style: buildIconStyle(attrs.style, props.size, props.color),
             dir: 'auto'
           }
@@ -60,6 +60,7 @@ export default defineComponent({
         if (customImageSource) {
           return h(FtCustomImageIcon, {
             ...attrs,
+            class: [{ 'ft-custom-icon--checked': icon.checked }, attrs.class],
             src: customImageSource,
             size: props.size,
             color: props.color
@@ -116,6 +117,26 @@ export default defineComponent({
   overflow: hidden;
   position: relative;
   vertical-align: -0.125em;
+}
+
+/* A check badge in the surrounding text color. The masks cut a gap around it
+   and its check mark out, so both show any background. */
+.ft-custom-icon--checked {
+  overflow: visible;
+}
+
+.ft-custom-icon--checked > * {
+  mask: radial-gradient(circle at 80% 80%, transparent 0.39em, #000 0.41em);
+}
+
+.ft-custom-icon--checked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  translate: 30% 30%;
+  scale: 0.64;
+  background-color: currentcolor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 0a8 8 0 1 0 0 16A8 8 0 1 0 8 0M3.2 8.4 4.8 6.8 6.8 8.8 11.2 4.4 12.8 6 6.8 12z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .ft-custom-icon--image {

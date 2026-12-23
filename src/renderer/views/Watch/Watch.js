@@ -728,7 +728,9 @@ export default defineComponent({
       return this.$store.getters.getQuickBookmarkPlaylist
     },
     quickBookmarkIcon: function () {
-      return this.$store.getters.getQuickBookmarkIcon
+      return this.isCurrentVideoQuickBookmarked
+        ? this.$store.getters.getQuickBookmarkSavedIcon
+        : this.$store.getters.getQuickBookmarkIcon
     },
     isQuickBookmarkEnabled: function () {
       return this.showPlaylists && this.quickBookmarkPlaylist != null

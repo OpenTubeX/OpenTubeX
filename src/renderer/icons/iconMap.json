@@ -167,6 +167,10 @@
     "ri": "time-line",
     "material": "schedule-outline"
   },
+  "clock-filled": {
+    "ri": "time-fill",
+    "material": "schedule"
+  },
   "clock-rotate-left": {
     "ri": "history-line",
     "material": "history-rounded"
@@ -302,6 +306,10 @@
   "film": {
     "ri": "film-line",
     "material": "theaters-outline"
+  },
+  "film-filled": {
+    "ri": "film-fill",
+    "material": "theaters"
   },
   "filter": {
     "ri": "filter-3-line",
@@ -471,6 +479,10 @@
     "ri": "list-unordered",
     "material": "list-rounded"
   },
+  "list-filled": {
+    "ri": "list-box-fill",
+    "material": "list-alt-rounded"
+  },
   "list-ol": {
     "ri": "list-ordered",
     "material": "format-list-numbered-rounded"
@@ -550,6 +562,14 @@
   "play": {
     "ri": "play-line",
     "material": "play-arrow-rounded"
+  },
+  "play-filled": {
+    "ri": "play-fill",
+    "material": "play-arrow-rounded"
+  },
+  "play-outline": {
+    "ri": "play-line",
+    "material": "play-arrow-outline-rounded"
   },
   "play-next": {
     "ri": "order-play-line",
