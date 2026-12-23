@@ -2215,6 +2215,8 @@ Settings:
     Sync Failed: "همگام‌سازی با Twitch ممکن نشد: {error}"
   Odysee Account Settings:
     Odysee Account Settings: "حساب Odysee"
+    Sign In Description: "برای همگام‌سازی کانال‌هایی که در Odysee دنبال می‌کنید وارد شوید."
+    Sync Follows: "همگام‌سازی کانال‌های دنبال‌شده از Odysee"
     Sync Description: "کانال‌هایی که در Odysee دنبال می‌کنید یا دیگر دنبال نمی‌کنید، در OpenTubeX هم تغییر می‌کنند. آنچه اینجا دنبال می‌کنید حساب Odysee شما را تغییر نمی‌دهد."
     Unofficial App Warning: "OpenTubeX برنامهٔ رسمی Odysee نیست. Odysee ورود محدودی برای برنامه‌های دیگر ندارد، بنابراین این ورود به کل حساب شما، از جمله کیف پول آن، دسترسی دارد. OpenTubeX فقط از نشانی ایمیل شما و کانال‌هایی که دنبال می‌کنید استفاده می‌کند."
     Sign In Explanation: "OpenTubeX مانند برنامهٔ تلویزیون Odysee وارد می‌شود: شما ورود را در وب‌سایت Odysee تأیید می‌کنید و OpenTubeX هرگز گذرواژهٔ شما را نمی‌بیند. این ورود فقط روی همین دستگاه می‌ماند و همگام‌سازی یا پشتیبان‌گیری نمی‌شود."

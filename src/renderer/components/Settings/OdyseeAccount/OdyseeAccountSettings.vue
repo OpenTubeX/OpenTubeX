@@ -3,9 +3,6 @@
     :title="t('Settings.Odysee Account Settings.Odysee Account Settings')"
     :icon="['fab', 'odysee']"
   >
-    <p class="syncDescription">
-      {{ t('Settings.Odysee Account Settings.Sync Description') }}
-    </p>
     <template v-if="account">
       <div class="profileList">
         <div class="profileOption">
@@ -19,11 +16,19 @@
           </span>
         </div>
       </div>
+      <div class="settingsRows">
+        <FtSettingSwitchRow
+          setting="odyseeAccountSyncFollows"
+          :description="t('Settings.Odysee Account Settings.Sync Description')"
+          :title="t('Settings.Odysee Account Settings.Sync Follows')"
+          :icon="['fas', 'subscriptions']"
+        />
+      </div>
       <FtFlexBox>
         <FtButton
           :label="t('Settings.YouTube Account Settings.Sync Now')"
           :icon="['fas', 'arrows-rotate']"
-          :disabled="syncing"
+          :disabled="syncing || !syncFollows"
           @click="syncNow"
         />
         <FtButton
@@ -33,13 +38,18 @@
         />
       </FtFlexBox>
     </template>
-    <FtFlexBox v-else>
-      <FtButton
-        :label="t('Settings.Odysee Account Settings.Sign In')"
-        :icon="['fas', 'right-to-bracket']"
-        @click="signInOpen = true"
-      />
-    </FtFlexBox>
+    <template v-else>
+      <p class="signInDescription">
+        {{ t('Settings.Odysee Account Settings.Sign In Description') }}
+      </p>
+      <FtFlexBox>
+        <FtButton
+          :label="t('Settings.Odysee Account Settings.Sign In')"
+          :icon="['fas', 'right-to-bracket']"
+          @click="signInOpen = true"
+        />
+      </FtFlexBox>
+    </template>
     <DeviceSignInPrompt
       v-if="signInOpen"
       :label="t('Settings.Odysee Account Settings.Sign In')"
@@ -63,8 +73,10 @@ import { FtIcon } from '@opentubex/icons'
 import DeviceSignInPrompt from '../Accounts/DeviceSignInPrompt.vue'
 import FtButton from '../../FtButton/FtButton.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 
+import store from '../../../store/index'
 import { showToast } from '../../../helpers/utils'
 import {
   completeOdyseeSignIn,
@@ -77,6 +89,7 @@ import { syncWithOdysee } from '../../../helpers/odyseeFollowSync'
 const { t } = useI18n()
 
 const account = computed(() => getOdyseeAccount())
+const syncFollows = computed(() => store.getters.getOdyseeAccountSyncFollows)
 const signInOpen = ref(false)
 const syncing = ref(false)
 
@@ -108,7 +121,7 @@ async function syncNow() {
   margin-inline: auto;
 }
 
-.syncDescription {
+.signInDescription {
   color: var(--secondary-text-color);
   margin-block: 0 1em;
   margin-inline: auto;

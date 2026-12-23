@@ -648,7 +648,7 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'odysee-account',
     key: 'Settings.Odysee Account Settings',
-    include: new Set(['Odysee Account Settings', 'Sign In', 'Sign Out']),
+    include: new Set(['Odysee Account Settings', 'Sign In', 'Sign Out', 'Sync Follows']),
     electronOnly: true,
     capacitorSupported: true,
     tab: 'odysee-account'

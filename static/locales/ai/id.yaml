@@ -2151,6 +2151,8 @@ Settings:
     Sync Failed: "Tidak dapat menyelaraskan dengan Twitch: {error}"
   Odysee Account Settings:
     Odysee Account Settings: "Akun Odysee"
+    Sign In Description: "Masuk untuk menyelaraskan kanal yang Anda ikuti di Odysee."
+    Sync Follows: "Selaraskan kanal yang diikuti dari Odysee"
     Sync Description: "Kanal yang Anda ikuti atau berhenti ikuti di Odysee juga berubah di OpenTubeX. Kanal yang Anda ikuti di sini tidak mengubah akun Odysee Anda."
     Unofficial App Warning: "OpenTubeX bukan aplikasi resmi Odysee. Odysee tidak menyediakan akses masuk terbatas untuk aplikasi lain, sehingga sesi masuk ini dapat mengakses seluruh akun Anda, termasuk dompetnya. OpenTubeX hanya menggunakan alamat email Anda dan kanal yang Anda ikuti."
     Sign In Explanation: "OpenTubeX masuk seperti aplikasi TV Odysee: Anda menyetujuinya di situs web Odysee, dan OpenTubeX tidak pernah melihat kata sandi Anda. Sesi masuk tetap berada di perangkat ini dan tidak disinkronkan atau dicadangkan."

@@ -2150,6 +2150,8 @@ Settings:
     Sync Failed: 無法與 Twitch 同步：{error}
   Odysee Account Settings:
     Odysee Account Settings: "Odysee 帳戶"
+    Sign In Description: "登入以同步您在 Odysee 上追隨的頻道。"
+    Sync Follows: "從 Odysee 同步追隨的頻道"
     Sync Description: "您在 Odysee 上追隨或取消追隨的頻道也會在 OpenTubeX 中變更。您在此處的追隨不會變更您的 Odysee 帳戶。"
     Unofficial App Warning: "OpenTubeX 不是 Odysee 官方應用程式。Odysee 沒有為其他應用程式提供受限登入，因此此登入可以存取您的整個帳戶，包括其錢包。OpenTubeX 只會使用您的電子郵件地址和您追隨的頻道。"
     Sign In Explanation: "OpenTubeX 會像 Odysee 的電視應用程式一樣登入：您在 Odysee 網站上核准登入，OpenTubeX 永遠不會看到您的密碼。登入資訊只會保留在這部裝置上，不會同步或備份。"

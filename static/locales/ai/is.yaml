@@ -2156,6 +2156,8 @@ Settings:
     Sync Failed: "Ekki tókst að samstilla við Twitch: {error}"
   Odysee Account Settings:
     Odysee Account Settings: "Odysee-reikningur"
+    Sign In Description: "Skráðu þig inn til að samstilla rásirnar sem þú fylgir á Odysee."
+    Sync Follows: "Samstilla rásir sem þú fylgir frá Odysee"
     Sync Description: "Rásir sem þú fylgir eða hættir að fylgja á Odysee breytast líka í OpenTubeX. Það sem þú fylgir hér breytir ekki Odysee-reikningnum þínum."
     Unofficial App Warning: "OpenTubeX er ekki opinbert Odysee-forrit. Odysee býður öðrum forritum ekki takmarkaða innskráningu, svo þessi innskráning hefur aðgang að öllum reikningnum þínum, þar á meðal veskinu. OpenTubeX notar aðeins netfangið þitt og rásirnar sem þú fylgir."
     Sign In Explanation: "OpenTubeX skráir sig inn eins og sjónvarpsforrit Odysee: þú samþykkir innskráninguna á vefsvæði Odysee og OpenTubeX sér aldrei lykilorðið þitt. Innskráningin helst á þessu tæki og er hvorki samstillt né afrituð."

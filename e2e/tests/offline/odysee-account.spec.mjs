@@ -13,7 +13,7 @@ const account = page => page.evaluate(() => window.$store.getters.getOdyseeAccou
  * @param {import('@playwright/test').Page} page
  */
 async function mockOdysee(page) {
-  const odysee = { follows: [], ended: false, tokens: 0, tokenRequests: [], revoked: [], renewal: Promise.resolve() }
+  const odysee = { follows: [], reads: 0, ended: false, tokens: 0, tokenRequests: [], revoked: [], renewal: Promise.resolve() }
   const issueToken = () => ({
     access_token: `access-${++odysee.tokens}`,
     refresh_token: `refresh-${odysee.tokens}`,
@@ -43,6 +43,7 @@ async function mockOdysee(page) {
   await page.route(url => url.href.startsWith('https://api.na-backend.odysee.com/api/v1/proxy'), route => {
     const { method, params } = route.request().postDataJSON()
     if (method === 'preference_get') {
+      odysee.reads++
       if (route.request().headers().authorization !== `Bearer access-${odysee.tokens}`) {
         return route.fulfill({ json: { error: { code: -32080, message: 'authentication token missing' } } })
       }
@@ -63,9 +64,10 @@ async function mockOdysee(page) {
 }
 
 test.describe('Signing in to Odysee', () => {
-  test.use({ seed: { settings: { followedChannels: [followed(LOCAL)] } } })
+  // An earlier sign-in left the sync on, which must not carry over
+  test.use({ seed: { settings: { followedChannels: [followed(LOCAL)], odyseeAccountSyncFollows: true } } })
 
-  test('follows the channels of the account here, and syncs later changes from it', async ({ page }) => {
+  test('follows the channels of the account here once sync is on, and syncs later changes from it', async ({ page }) => {
     const odysee = await mockOdysee(page)
     odysee.follows = [KEPT, DROPPED, DELETED]
 
@@ -76,13 +78,21 @@ test.describe('Signing in to Odysee', () => {
     await expect(dialog.getByText('ABCD-EFGH', { exact: true })).toBeVisible()
     await expect(dialog).toBeHidden()
     await expect(section.getByText('viewer@example.test', { exact: true })).toBeVisible()
+
+    // Signing in alone follows nothing, and doesn't even read the follows
+    const syncNow = section.getByRole('button', { name: 'Sync now', exact: true })
+    await expect(syncNow).toBeDisabled()
+    await page.evaluate(() => navigator.locks.request('opentubex-odysee-sync', () => {}))
+    expect(odysee.reads).toBe(0)
+    expect(await followedIds(page)).toEqual([LOCAL])
+
+    await section.locator('label.switch-label').filter({ hasText: 'Sync followed channels from Odysee' }).click()
     // The deleted channel stays on Odysee's list, and the one followed only here stays too
     await expect.poll(() => followedIds(page)).toEqual([LOCAL, KEPT, DROPPED])
 
     // Unfollowed here only, which the next sync must not undo
     await page.evaluate(id => window.$store.dispatch('updateFollowedChannels', channels => channels.filter(channel => channel.id !== id)), KEPT)
     odysee.follows = [KEPT, DELETED, LATER]
-    const syncNow = section.getByRole('button', { name: 'Sync now', exact: true })
     await syncNow.click()
     await expect.poll(() => followedIds(page)).toEqual([LOCAL, LATER])
 
@@ -122,6 +132,7 @@ test.describe('An Odysee sign-in that ended', () => {
       settings: {
         followedChannels: [followed(KEPT)],
         odyseeAccount: { accessToken: 'old', refreshToken: 'old', expiresAt: 0, email: 'viewer@example.test', signInId: 'test-sign-in' },
+        odyseeAccountSyncFollows: true,
         // Synced a moment ago, so the start of the app doesn't sync
         odyseeAccountSyncState: { key: 'test-sign-in', follows: [KEPT], syncedAt: Date.now() }
       }

@@ -2128,6 +2128,8 @@ Settings:
     Sync Failed: "تعذّرت المزامنة مع Twitch: {error}"
   Odysee Account Settings:
     Odysee Account Settings: "حساب Odysee"
+    Sign In Description: "سجّل الدخول لمزامنة القنوات التي تتابعها على Odysee."
+    Sync Follows: "مزامنة القنوات المتابَعة من Odysee"
     Sync Description: "القنوات التي تتابعها أو تلغي متابعتها على Odysee تتغيّر في OpenTubeX أيضًا. ما تتابعه هنا لا يغيّر حسابك على Odysee."
     Unofficial App Warning: "OpenTubeX ليس تطبيقًا رسميًا من Odysee. لا توفّر Odysee تسجيل دخول محدود الصلاحيات للتطبيقات الأخرى، لذا يمكن لتسجيل الدخول هذا الوصول إلى حسابك بالكامل، بما في ذلك محفظته. لا يستخدم OpenTubeX سوى عنوان بريدك الإلكتروني والقنوات التي تتابعها."
     Sign In Explanation: "يسجّل OpenTubeX الدخول كما يفعل تطبيق Odysee للتلفاز: توافق على ذلك في موقع Odysee، ولا يرى OpenTubeX كلمة مرورك أبدًا. يبقى تسجيل الدخول على هذا الجهاز ولا تتم مزامنته أو نسخه احتياطيًا."
