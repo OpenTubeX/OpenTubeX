@@ -655,7 +655,7 @@ for (const behavior of ['loadLastActiveTab', 'loadLandingPage']) {
     saved.closedTabs = [createCapacitorTab(WATCH_ROUTE, 'Closed video', 'closed')]
     const ids = saved.tabs.map(tab => tab.id)
     const activeId = saved.activeTabId
-    const activePath = saved.tabs.find(tab => tab.id === activeId).route.fullPath
+    let shownPath = saved.tabs.find(tab => tab.id === activeId).route.fullPath
     const storage = globalThis.localStorage
     globalThis.localStorage = {
       getItem: () => JSON.stringify(saved),
@@ -676,7 +676,7 @@ for (const behavior of ['loadLastActiveTab', 'loadLandingPage']) {
       service = new CapacitorTabService(router, store, navigation)
       await service.initialize({ path: '/', fullPath: '/' })
       assert.deepEqual(store.getters.getTabs.map(tab => tab.id), [activeId])
-      assert.equal(store.getters.getActiveTab.route.fullPath, behavior === 'loadLandingPage' ? '/subscriptions' : activePath)
+      assert.equal(store.getters.getActiveTab.route.fullPath, behavior === 'loadLandingPage' ? '/subscriptions' : shownPath)
       assert.equal(store.getters.getClosedTabs.length, 0)
       // The saved session keeps the hidden tabs, and a landing page adds none
       assert.deepEqual(saved.tabs.map(tab => tab.id), ids)
@@ -686,7 +686,8 @@ for (const behavior of ['loadLastActiveTab', 'loadLandingPage']) {
       if (start === 1) break
       // Another page is open when the app closes
       const current = service.currentSession()
-      current.tabs[0].route = behavior === 'loadLandingPage' ? WATCH_ROUTE : router.resolve(activePath)
+      shownPath = '/stats'
+      current.tabs[0].route = router.resolve(shownPath)
       service.commitSession(current)
       service.schedulePersistence()
       service.dispose()
