@@ -20,17 +20,20 @@ Toggle fullscreen: 'Lülita täisekraan sisse/välja'
 Window: 'Aken'
 Minimize: 'Vähenda'
 Close: 'Sulge'
+Maximize: Maksimeeri
 Back: 'Tagasi'
 Forward: 'Edasi'
 
 # Global
 # Anything shared among components / views should be put here
 Global:
+  Loading More: Laadin lisaks
   Videos: 'Videod'
   Shorts: Lühivideod
   Live: Otse
   Posts: Postitused
   Sort By: 'Järjestus'
+  Show Blocked Item: Näita blokeeritud objekti
 
   Counts:
     Video Count: 1 video | {count} videot
@@ -46,6 +49,17 @@ Global:
   None: Puudub
 Version {versionNumber} is now available!  Click for more details: 'Versioon {versionNumber} in nüüd saadaval! Lisateavet leiad siit'
 Download From Site: 'Laadi veebisaidist alla'
+Update With Package Manager: "Kasuta uuendamiseks paketihaldurit: {packageManager}"
+Update Command Copied: Uuenduskäsk on kopeeritud
+App Update:
+  Update: Uuenda
+  Downloading: Laadin uuendust alla… {percent}%
+  Installing: Paigaldan uuendust. OpenTubeX on lülitatud seniks välja, kuni Android uuendust paigaldab.
+  Updated By App: "{app} jälgib, et OpenTubeX oleks uuendatud."
+  Open App: "Ava rakendus: {app}"
+  Not Enough Storage: Uuenduse allalaadimiseks pole piisavalt vaba andmeruumi.
+  Download Failed: Uuenduse allalaadimine ei õnnestunud.
+  Verification Failed: Allalaaditud paketi õigsuse kontrollimine ei õnnestunud ja seega ta jäi paigaldamata.
 
 # Search Bar
 Search / Go to URL: 'Otsi aadressi või ava see'
@@ -98,10 +112,13 @@ Search Filters:
   Possible Age Restriction Hint: YouTube võib olla sellele otsingupäringule kehtestanud vanusepiirangu.
 Subscriptions:
     # On Subscriptions Page
+  Mark As Unseen: Märgi mittevaadatuks
   Channel Errors:
     Retry All: Proovi kõiki uuesti
     Show All: Kuva kõik
     Show Fewer: Näita vähem
+    Hide Errors: Peida vead
+    Channel Hidden: „{channel}“ kanali vead on peidetud. Saad neid uuesti kuvada kanali tellimuste seadistusest. Tegevuse tagasipööramiseks klõpsa.
   Subscriptions: 'Tellimused'
   'Your Subscription list is currently empty. Start adding subscriptions to see them here.': 'Sinu tellimuste loend on hetkel tühi. Kui sa soovid importida oma tellimusi, siis ava seadistustest „Andmehaldus“ ja vali „Impordi tellimused“, aga samuti võid kanaleid lihtsalt otsida ning seejärel tellida.'
   Load More Videos: Laadi veel videosid
@@ -111,10 +128,20 @@ Subscriptions:
   Empty Channels: Sinu tellitud kanalites hetkel pole ühtegi videot.
   Subscriptions Tabs: Tellimuste vahekaardid
   All Subscription Tabs Hidden: Kõik tellimuse vahekaardid on peidetud. Siinse sisu nägemiseks palun eemalda kaartide peitmine jaotises „{subsection}“ / „{settingsSection}“.
+  Newest First: Esmalt uuemad
+  Oldest First: Esmalt vanemad
   Load More Posts: Lisa järgmised postitused
   Empty Posts: Sinu tellitud kanalites hetkel pole ühtegi postitust.
   Posts:
     RSS Message: YouTube'is ei leidu postituste RSS-vooge. Postituste vaatamiseks lülita välja seadistus „{rssSetting}“ või vahekaardi peitmiseks lülita sisse „{hideSetting}“ seadistus.
+  RSS Feeds:
+    Refreshing: Laadin RSS-vood uuesti
+    Tab: RSS-vood
+    Followed Feeds: Sinu jälgitavad RSS-vood
+    RSSHub:
+      Service: Teenus
+      Search Services: Otsi teenuseid
+      Loading Services: Laadin teenuseid…
 Trending:
   Trending: 'Populaarsust koguvad videod'
   Trending Tabs: Populaarsust koguvad kaardid
@@ -1059,6 +1086,7 @@ Search Bar:
   Use Suggestion: Kasuta soovitust
   Video Link: 'Video: {title}'
   Channel Link: 'Kanal: {title}'
+  Open in New Tabs: Ava uuel vahekaardil
 External link opening has been disabled in the general settings: Väliste linkide avamine on üldistes seadistustes keelatud
 Are you sure you want to open this link?: Oled kindel, et soovid seda linki avada?
 New Window: Uus aken
@@ -1193,6 +1221,7 @@ Color Picker:
   Opacity: Läbipaistmatus
   Hue: Toon
   Backdrop Blur: Tausta hägustamine
+  Hex Color: Värv kuueteistkümnendsüsteemis
   Apply Color: Rakenda
   Reset Color: Lähtesta
   Copy Color: Kopeeri
@@ -1201,6 +1230,14 @@ Color Picker:
   Clipboard Unavailable: Lõikelaud pole saadaval
   Invalid Color: Sisesta sobiv värv HEX-vormingus
   Saturation and Brightness: Küllastus ja heledus
+Date Picker:
+  Choose Month: Vali kuu ja aasta
+  Previous Month: Eelmine kuu
+  Next Month: Järgmine kuu
+  Previous Year: Eelmine aasta
+  Next Year: Järgmine aasta
+  Today: Täna
+  Clear: Tühjenda
 New Tab: Uus vahekaart
 Restore: Taasta
 Close Tab: Sulge vahekaart
@@ -1251,10 +1288,14 @@ See changes and update: Vaata muudatusi ja uuenda
 Dismiss: Loobu
 Update to {version}: Uuenda versioonini {version}
 Download for Apple Silicon: Laadi alla Apple siliconi jaoks
+Download for Arm64: Laadi alla Arm64 jaoks
+Update WebView: Uuenda
 Close Window Confirmation:
   Title: Kas sulged akna?
   Message: Selles aknas on {count} vahekaarti. Kas soovid selle kindlasti sulgeda?
   Close Window: Sulge aken
+Confirmations:
+  Never Ask Again: Ära iialgi enam küsi seda
 Stats:
   Replace old device: Asenda vana seade
   Stats: Statistika
@@ -1267,5 +1308,32 @@ Stats:
   So far today: Seni tänasel päeval
   Since: Alates {day}
   All recorded time: Läbi kogutud ajaloo
+  Reset statistics: Lähtesta statistika
+  Reset: Lähtesta
+  Reset confirmation: Kas sa oled kindel, et soovid vaatamiste statistika lähtestada? Seda tegevust ei saa tagasi pöörata.
+  Reset success: Vaatamiste statistika on lähtestatud
+  Less than a minute: < 1 min
+  Minutes: "{minutes} min"
+  Hours: "{hours} t"
+  Hours and minutes: "{hours} t {minutes} min"
 Home Page:
+  Turn off recommendations: Lülita soovitamine välja
+  Recommended for you: Sulle soovitatud
+  Enable recommendations: Lülita soovitamine sisse
+  Hide saved videos: Peida salvestatud videod
+  Hide saved all playlists: Kõik esitusloendid
+  Hide saved videos description: Siiski mõjutavad salvestatud videod sulle kuvatavaid soovitusi.
+  Hide music: Peida muusika
+  Home: Avaleht
+  Customize: Kohenda avalehte
+  Done: Valmis
+  Continue watching: Jätka vaatamist
+  New since last visit: Uus sisu peale eelmist külastust
+  Watch queue: Vaatamiste esitusjärjekord
+  Recent playlists: Hiljutised esitusloendid
+  Recent downloads: Hiljutised allalaadimised
+  Upcoming reminders: Järgnevalt kuvatavad meeldetuletused
+  Watch statistics: Vaatamiste statistika
+  View all: Vaata kõiki
+  Overview: Ülevaade
   Nothing here yet: Siin pole veel midagi

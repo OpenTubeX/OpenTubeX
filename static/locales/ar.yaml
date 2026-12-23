@@ -1,5 +1,26 @@
 # Put the name of your locale in the same language
 Locale Name: 'العربية'
+Color Picker:
+  Hue: تدرج اللون
+  Opacity: الشفافية
+  Backdrop Blur: ضبابية الخلفية
+  Hex Color: لون Hex
+  Apply Color: تطبيق
+  Reset Color: أعد التعيين
+  Copy Color: نسخ
+  Copy From Another Color: نسخ من لون آخر
+  Color Copied: تم نسخ اللون
+  Invalid Color: أدخل لون hex صالح
+  Clipboard Unavailable: الحافظة غير متوفرة
+  Saturation and Brightness: التشبع والسطوع
+Date Picker:
+  Choose Month: اختيار الشهر والسنة
+  Previous Month: الشهر السابق
+  Next Month: الشهر القادم
+  Previous Year: السنة الماضية
+  Next Year: السنة القادمة
+  Today: اليوم
+  Clear: مسح
 
 # Webkit Menu Bar
 File: 'ملف'
@@ -20,6 +41,50 @@ Toggle fullscreen: 'تفعيل وضع الشاشة الكاملة'
 Window: 'نافذة'
 Minimize: 'تصغير'
 Close: 'إغلاق'
+Maximize: تكبير
+Restore: استعادة
+Close Tab: إغلاق علامة التبويب
+App Menu:
+  About App: حول {appName}
+  Services: الخدمات
+  Hide App: إخفاء {appName}
+  Hide Others: إخفاء الباقي
+  Show All: عرض الكل
+  Quit App: الخروج من {appName}
+  Reopen Closed Window: إعادة فتح نافذة مغلقة
+  Paste and Match Style: لصق ومطابقة النمط
+  View: عرض
+  Enter Inspect Element Mode: الدخول إلى وضع فحص العناصر
+  GPU Internals: التفاصيل الداخلية لمعالج الرسوميات (chrome://gpu)
+  Navigate: التنقل
+  Next Tab: علامة التبويب التالية
+  Previous Tab: علامة التبويب السابقة
+  Help: المساعدة
+Close Confirmation:
+  Title: الخروج من OpenTubeX؟
+  Message: هل أنت متأكد من أنك تريد الخروج من OpenTubeX؟
+  Background Sync Warning: سيؤدي الإغلاق عن العمل إلى إيقاف تحديثات الاشتراك في الخلفية.
+  Hide Window: إخفاء النافذة
+  Quit: خروج
+  Never Ask Again: لا تسأل مرة أخرى
+  Running Downloads Message: "التنزيلات التي لا تزال قيد التشغيل: {count}. هل أنت متأكد من أنك تريد إنهاء OpenTubeX؟ | لا يزال أحد التنزيلات قيد التشغيل. هل أنت متأكد من أنك تريد إنهاء OpenTubeX؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل أنت متأكد من أنك تريد إنهاء OpenTubeX؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل أنت متأكد من أنك تريد إنهاء OpenTubeX؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل أنت متأكد من أنك تريد إنهاء OpenTubeX؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل أنت متأكد من أنك تريد إنهاء OpenTubeX؟"
+  Downloads Continue Later: يستمر التنزيلات حيث توقفت عندما يفتح OpenTubeX مرة أخرى. تتوقف التسجيلات المباشرة وتحافظ على ما تم تسجيله.
+Restart Confirmation:
+  Title: إعادة تشغيل OpenTubeX؟
+  Message: "التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | لا يزال أحد التنزيلات قيد التشغيل. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟"
+Older Version Changes:
+  Title: التغييرات من الإصدار القديم
+  Message: تم تطبيق التغييرات التي قمت بها في الإصدار القديم من OpenTubeX على مكتبتك.
+  Backup: كل جزء من مكتبتك تم تغييره تم النسخ الاحتياطي إلى مجلد الملف الشخصي الخاص بك أولاً.
+Library Format Changed:
+  Title: تم نقل المكتبة إلى تنسيق جديد
+  Message: تستخدم مكتبتك الآن تنسيق تخزين جديد.
+Close Window Confirmation:
+  Title: إغلاق النافذة؟
+  Message: تحتوي هذه النافذة على علامات تبويب {count} . هل أنت متأكد من أنك تريد إغلاقها؟
+  Close Window: إغلاق النافذة
+Confirmations:
+  Never Ask Again: لا تسأل مرة أخرى
 Back: 'رجوع'
 Forward: 'إلى الأمام'
 
@@ -947,6 +1012,8 @@ Yes: 'نعم'
 No: 'لا'
 The playlist has been reversed: تم عكس قائمة التشغيل
 Download From Site: تنزيل من الموقع
+Update With Package Manager: "التحديث باستخدام {packageManager}:"
+Update Command Copied: تم نسخ الأمر
 Version {versionNumber} is now available!  Click for more details: 'الإصدار {versionNumber} متاح الآن!  انقر لمزيد من التفاصيل'
 Tooltips:
   General Settings:
@@ -996,6 +1063,9 @@ Are you sure you want to open this link?: هل أنت متأكد أنك تريد
 Screenshot Success: تم حفظ لقطة الشاشة
 Screenshot Error: فشل أخذ لقطة للشاشة. {error}
 New Window: نافذة جديدة
+New Tab: علامة تبويب جديدة
+New Incognito Tab: علامة تبويب تخفي جديدة
+Incognito Tab: علامة تبويب التصفح المتخفي
 Channels:
   Count: تم العثور على قناة (قنوات) {number}.
   Channels: القنوات
@@ -1023,6 +1093,13 @@ Age Restricted:
   This channel is age restricted: هذه القناة مقيدة بالعمر
   This video is age restricted: هذا الفيديو مقيد بالفئة العمرية
 Close Banner: إغلاق الشعار
+Previous match: المطابقة السابقة
+Next match: المطابقة التالية
+Close find bar: غادر شريط البحث
+No matches: لا تطابق
+Version {versionNumber} is now available.: الإصدار رقم {versionNumber} متوفر الان
+See changes and update: شاهد التغيرات والتحديثات
+Update to {version}: التحديث إلى {version}
 checkmark: ✓
 Display Label: '{label}: {value}'
 Moments Ago: منذ لحظات
