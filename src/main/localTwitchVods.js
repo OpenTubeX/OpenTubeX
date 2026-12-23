@@ -95,6 +95,6 @@ export async function handleAddLocalTwitchVod(event, vod) {
   }
   const result = await addLocalTwitchVod({ path: media.path, chatFile: chat.path }, vod)
   // The download names its files from here on
-  if ('id' in result) for (const role of ['media', 'chat', 'companion']) pickedFiles.delete(`${event.sender.id}:${role}`)
+  if ('id' in result) for (const [key, file] of pickedFiles) if (file === media || file === chat) pickedFiles.delete(key)
   return result
 }

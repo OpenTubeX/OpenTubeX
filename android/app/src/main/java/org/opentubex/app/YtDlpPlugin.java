@@ -251,18 +251,10 @@ public final class YtDlpPlugin extends Plugin {
             String media = call.getString("media", "");
             String chat = call.getString("chat", "");
             if (!pickedFiles.contains(media) || !pickedFiles.contains(chat)) throw new IllegalArgumentException("ENOENT");
-            try {
-                for (String file : asList(media, chat)) {
-                    getContext().getContentResolver().takePersistableUriPermission(Uri.parse(file), Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                }
-                DocumentFile document = document(Uri.parse(media));
-                String name = document.getName() == null ? "" : document.getName();
-                String extension = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
-                return new JSONObject().put("id", downloads().addLocalTwitchVod(Uri.parse(media), extension, document.length(), Uri.parse(chat), call.getData()));
-            } catch (Exception error) {
-                downloads().releaseImportedFiles(asList(media, chat));
-                throw error;
-            }
+            DocumentFile document = document(Uri.parse(media));
+            String name = document.getName() == null ? "" : document.getName();
+            String extension = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+            return new JSONObject().put("id", downloads().addLocalTwitchVod(Uri.parse(media), extension, document.length(), Uri.parse(chat), call.getData()));
         });
     }
     private DocumentFile document(Uri uri) throws IOException {

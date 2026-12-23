@@ -3,6 +3,7 @@ package org.opentubex.app;
 import static java.util.Arrays.asList;
 
 import android.content.Context;
+import android.content.Intent;
 import android.net.Uri;
 import android.util.AtomicFile;
 import android.util.Log;
@@ -512,7 +513,7 @@ final class YtDlpDownloads {
                             catch (Exception error) { throw new IllegalStateException(error); }
                         }
                     });
-                } catch (IOException error) {
+                } catch (IOException | IllegalStateException error) {
                     // The video downloads also without its chat
                     if (!isChat || error instanceof InterruptedIOException) throw error;
                     appendLog(id, "", "WARNING: The chat replay could not be saved to the download folder: " + error.getCause());
@@ -584,7 +585,7 @@ final class YtDlpDownloads {
     /**
      * Lists a Twitch VOD that the user has on the device already, with its chat, as a
      * completed download, like addLocalTwitchVod in src/main/ytDlpDownloads.js. Its files stay
-     * where they are, and the caller took the permissions to read them, which end with the entry.
+     * where they are, and the app keeps the permissions to read them as long as the entry.
      */
     synchronized long addLocalTwitchVod(Uri media, String extension, long sizeBytes, Uri chat, JSONObject vod) throws Exception {
         String videoId = vod.optString("videoId");
@@ -614,9 +615,19 @@ final class YtDlpDownloads {
             .put("destination", media.toString()).put("destinations", new JSONArray().put(media.toString()))
             .put("files", new JSONArray().put(file)).put("chatFile", chat.toString()).put("errorMessage", JSONObject.NULL);
         for (String key : asList("videoId", "playlistId", "playlistKey", "thumbnail", "template")) record.put(key, "");
-        records.put(id, record);
+        try {
+            for (String path : importedFiles(record)) {
+                context.getContentResolver().takePersistableUriPermission(Uri.parse(path), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            }
+            records.put(id, record);
+            save();
+        } catch (Exception error) {
+            if (previous == null) records.remove(id);
+            else records.put(id, previous);
+            releaseImportedFiles(importedFiles(record));
+            throw error;
+        }
         if (previous != null) releaseImportedFiles(importedFiles(previous));
-        save();
         publish(record);
         return id;
     }
@@ -626,12 +637,12 @@ final class YtDlpDownloads {
         return record.optBoolean("imported") ? asList(record.optString("destination"), record.optString("chatFile")) : List.of();
     }
 
-    /** Gives up the permissions for the added files that no remaining record uses. */
-    synchronized void releaseImportedFiles(List<String> files) {
+    /** Gives up the permissions for the added files that no record uses, once the saved list doesn't either. */
+    private void releaseImportedFiles(List<String> files) {
         Set<String> paths = new HashSet<>(files);
         for (JSONObject record : records.values()) importedFiles(record).forEach(paths::remove);
         for (String path : paths) {
-            try { context.getContentResolver().releasePersistableUriPermission(Uri.parse(path), android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION); }
+            try { context.getContentResolver().releasePersistableUriPermission(Uri.parse(path), Intent.FLAG_GRANT_READ_URI_PERMISSION); }
             catch (SecurityException ignored) { /* It was revoked already. */ }
         }
     }
@@ -1278,8 +1289,8 @@ final class YtDlpDownloads {
             if (discarded != null) STAGING_CLEANUP.execute(() -> YtDlpFiles.deleteTree(discarded));
             removed.put(id);
         }
-        releaseImportedFiles(releasedFiles);
         save();
+        releaseImportedFiles(releasedFiles);
         return removed;
     }
 

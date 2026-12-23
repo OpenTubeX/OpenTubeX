@@ -119,6 +119,7 @@ test('tells a part of a VOD from a whole VOD with a cut chat', () => {
   // A clip, whose own length TwitchDownloader saves as the video's
   const clip = { start: 605.5, end: 635.5, length: 30 }
   assert.deepEqual(getLocalVodSection(clip, 30), { startTime: '0:10:05.500', endTime: '0:10:35.500' })
+  assert.deepEqual(getLocalVodSection({ start: 605.5, end: 635, length: 30 }, 30), { startTime: '0:10:05.500', endTime: '0:10:35' })
   // Only the chat was cut
   assert.deepEqual(getLocalVodSection({ start: 600, end: 1200, length: 3600 }, 3600), { startTime: '', endTime: '' })
   assert.deepEqual(getLocalVodSection({ start: 10, end: 3600, length: 3600 }, 3600), { startTime: '', endTime: '' })

@@ -14,7 +14,9 @@ import org.junit.Test;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.Assert.*;
@@ -415,8 +417,9 @@ public class YtDlpDownloadsTest {
         DocumentFile folder = tree(context).createDirectory(UUID.randomUUID().toString());
         assertNotNull(folder);
         try {
-            Uri media = folder.createFile("video/mp4", "stream.mp4").getUri();
-            Uri chat = folder.createFile("application/json", "stream.json").getUri();
+            Uri media = pick(context, folder.createFile("video/mp4", "stream.mp4"));
+            Uri chat = pick(context, folder.createFile("application/json", "stream.json"));
+            Uri otherChat = pick(context, folder.createFile("application/json", "other.json"));
             YtDlpDownloads downloads = new YtDlpDownloads(context, state, () -> {});
             JSONObject vod = new JSONObject().put("videoId", "2000000001").put("title", "An example stream").put("author", "ExampleStreamer")
                 .put("duration", 30).put("width", 0).put("startTime", "0:10:00").put("endTime", "never");
@@ -424,12 +427,22 @@ public class YtDlpDownloadsTest {
             long id = downloads.addLocalTwitchVod(media, "mp4", 5, chat, vod);
             // Adding the file again keeps one entry
             assertEquals(id, downloads.addLocalTwitchVod(media, "mp4", 5, chat, vod));
+            // The app keeps its access only to the files that the saved list uses
+            assertEquals(Set.of(media, chat), persistedUris(context));
+            File blocked = new File(state, "yt-dlp-downloads.json.new");
+            assertTrue(blocked.mkdir());
+            assertThrows(IllegalStateException.class, () -> downloads.addLocalTwitchVod(media, "mp4", 5, otherChat, vod));
+            assertEquals(chat.toString(), downloads.list().getJSONObject(0).getString("chatFile"));
+            assertEquals(Set.of(media, chat), persistedUris(context));
+            assertTrue(blocked.delete());
+            assertEquals(id, downloads.addLocalTwitchVod(media, "mp4", 5, otherChat, vod));
+            assertEquals(Set.of(media, otherChat), persistedUris(context));
             YtDlpDownloads persisted = new YtDlpDownloads(context, state, () -> {});
             assertEquals(1, persisted.list().length());
             JSONObject record = persisted.list().getJSONObject(0);
             assertEquals("completed", record.getString("status"));
             assertEquals("available", record.getString("availability"));
-            assertEquals(chat.toString(), record.getString("chatFile"));
+            assertEquals(otherChat.toString(), record.getString("chatFile"));
             JSONObject payload = record.getJSONObject("retryPayload");
             assertEquals("https://www.twitch.tv/videos/2000000001", payload.getString("externalUrl"));
             assertEquals("0:10:00", payload.getString("startTime"));
@@ -441,7 +454,8 @@ public class YtDlpDownloadsTest {
             assertFalse(persisted.remove(id));
             persisted.clear(new JSONArray().put(id));
             assertEquals(0, persisted.list().length());
-            assertTrue(YtDlpFiles.exists(context, media.toString()) && YtDlpFiles.exists(context, chat.toString()));
+            assertEquals(Set.of(), persistedUris(context));
+            assertTrue(folder.findFile("stream.mp4").exists() && folder.findFile("other.json").exists());
         } finally { folder.delete(); YtDlpFiles.deleteTree(state); }
     }
 
@@ -593,6 +607,21 @@ public class YtDlpDownloadsTest {
         Uri uri = DocumentsContract.buildTreeDocumentUri(InstrumentationRegistry.getInstrumentation().getContext().getPackageName() + ".documents", "root");
         grant(context, uri);
         return DocumentFile.fromTreeUri(context, uri);
+    }
+
+    /** The address and access that the file picker gives the app for a file. */
+    private static Uri pick(Context context, DocumentFile file) throws Exception {
+        Uri uri = DocumentsContract.buildDocumentUri(file.getUri().getAuthority(), DocumentsContract.getDocumentId(file.getUri()));
+        grant(context, uri);
+        return uri;
+    }
+
+    private static Set<Uri> persistedUris(Context context) {
+        Set<Uri> uris = new HashSet<>();
+        for (android.content.UriPermission permission : context.getContentResolver().getPersistedUriPermissions()) {
+            if (permission.getUri().getAuthority().equals(InstrumentationRegistry.getInstrumentation().getContext().getPackageName() + ".documents")) uris.add(permission.getUri());
+        }
+        return uris;
     }
 
     static void grant(Context context, Uri uri) throws Exception {

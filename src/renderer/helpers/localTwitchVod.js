@@ -91,7 +91,8 @@ function toDownloadTime(seconds) {
  */
 export function getLocalVodSection(video, duration) {
   const span = video.end === null ? null : video.end - video.start
-  const whole = duration !== null && span !== null && video.length !== null &&
+  // The chat of a clip ends after the length, which is the clip's own
+  const whole = duration !== null && span !== null && video.length !== null && video.length >= video.end - 1 &&
     Math.abs(duration - video.length) < Math.abs(duration - span)
   if (video.start > 0 && !whole && (duration === null || span === null || duration <= span + CUT_TOLERANCE_SECONDS)) {
     return { startTime: toDownloadTime(video.start), endTime: video.end === null ? '' : toDownloadTime(video.end) }
