@@ -132,6 +132,9 @@ try {
   const captures = []
   async function capture(number, theme) {
     const view = { 1: 'subscriptions', 2: 'watch', 3: 'settings' }[number]
+    // Playwright's clicks leave a mouse pointer hovering, which opens tooltips a phone does not show.
+    await page.mouse.move(0, 0)
+    await expect(page.locator('.ftTitleTooltip')).toBeHidden()
     await prepareAppScreenshot(page, view)
     const name = `OpenTubeX${number}-mobile-${theme}.png`
     await writeFile(path.join(output, name), await stableScreencap())
