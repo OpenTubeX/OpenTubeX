@@ -1,24 +1,9 @@
 /* stylelint-disable liberty/use-logical-spec */
 
-/*
-  Keep the floating fullscreen actions next to the video instead of under the
-  panel. They follow the layout class so they move in the same frame as the video.
-*/
-.ftVideoPlayer:is(:fullscreen, .fullWindow).fullscreenDockLayoutOpen .fullscreenActions {
-  --fullscreen-actions-inline-end: calc(var(--side-panel-width) + 24px);
-}
-
 /* At high UI scales a dock can fill the viewport; keep actions below its content. */
 @media (width <= 260px) {
   .ftVideoPlayer:is(:fullscreen, .fullWindow):is(.fullscreenQueueOpen, .fullscreenRecommendationsOpen) {
     --mobile-fullscreen-actions-block-end: calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 12px);
-  }
-
-  .ftVideoPlayer:is(:fullscreen, .fullWindow):is(.fullscreenQueueOpen, .fullscreenRecommendationsOpen) .fullscreenActions {
-    --fullscreen-actions-inset: 12px;
-
-    inset-block-end: var(--mobile-fullscreen-actions-block-end);
-    max-block-size: 50px;
   }
 
   .ftVideoPlayer:is(:fullscreen, .fullWindow):is(.fullscreenQueueOpen, .fullscreenRecommendationsOpen)[data-action-dock-visible='true'] {
@@ -26,26 +11,8 @@
   }
 }
 
-.ftVideoPlayer.portraitFullscreenDocks.fullscreenDockLayoutOpen:is(:fullscreen, .fullWindow) > .fullscreenActions {
-  inset-block-end: calc(70% + var(--mobile-fullscreen-actions-block-end, 82px));
-  max-block-size: calc(30% - var(--mobile-fullscreen-actions-block-end, 82px) - max(52px, var(--sponsorblock-notice-block-size, 0px) + 16px));
-}
-
-.ftVideoPlayer.portraitFullscreenDocks.fullscreenDockLayoutOpen .skippedSegmentsWrapper {
-  bottom: min(
-    calc(70% + var(--sponsorblock-notice-bottom)),
-    calc(100% - var(--sponsorblock-notice-block-size, 0px) - 8px)
-  );
-}
-
 /* Short portrait video areas cannot fit both playback controls and panel actions. */
 @media (height <= 700px) {
-  .ftVideoPlayer.portraitFullscreenDocks.fullscreenDockLayoutOpen:is(:fullscreen, .fullWindow) > .fullscreenActions {
-    inset-block-end: max(12px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
-    max-block-size: 50px;
-    z-index: 9;
-  }
-
   .ftVideoPlayer.portraitFullscreenDocks.fullscreenDockLayoutOpen[data-action-dock-visible='true'] {
     /* The shared sheet reserves the footer for every panel, including the queue. */
     /* stylelint-disable-next-line length-zero-no-unit */
@@ -55,27 +22,6 @@
   .ftVideoPlayer.portraitFullscreenDocks.fullscreenDockLayoutOpen[data-action-dock-visible='true'] :deep(.fullscreenDockSheet) {
     padding-block-end: calc(62px + max(12px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))));
   }
-
-  .ftVideoPlayer.portraitFullscreenDocks.fullscreenDockLayoutOpen .skippedSegmentsWrapper {
-    z-index: 9;
-  }
-}
-
-/*
-  Keep SponsorBlock notices and the submission menu inside the video area when a
-  dock is open. Like the action dock, they follow the layout class, so they move
-  in the same frame as the video and useFullscreenDocks.js can slide them on the
-  compositor.
-*/
-.ftVideoPlayer:is(:fullscreen, .fullWindow).fullscreenDockLayoutOpen .sponsorBlockSubmissionWrapper {
-  inset-inline-end: calc(var(--side-panel-width) + 2%);
-}
-
-.ftVideoPlayer:is(:fullscreen, .fullWindow).fullscreenDockLayoutOpen .skippedSegmentsWrapper {
-  inset-inline-end: min(
-    calc(var(--side-panel-width) + 2%),
-    calc(100% - var(--sponsorblock-notice-inline-size, 0px) - 8px)
-  );
 }
 
 /*
@@ -126,11 +72,6 @@
   transition-delay: 0s, 0s;
 }
 
-.ftVideoPlayer:is(:fullscreen, .fullWindow).playerPaused.hideFullscreenActionsWhenPaused
-.fullscreenActions {
-  transition-duration: 150ms, 250ms;
-}
-
 .ftVideoPlayer:is(:fullscreen, .fullWindow).playerPaused.hidePlayerControlsWhenPaused :is(
   :deep(.shaka-scrim-container),
   :deep(.shaka-controls-button-panel),
@@ -148,8 +89,6 @@
 
 .ftVideoPlayer:is(:fullscreen, .fullWindow).playerPaused:not(.pausedInterfaceRevealed).hideVideoTitleWhenPaused
 :deep(.playerFullscreenTitleOverlay),
-.ftVideoPlayer:is(:fullscreen, .fullWindow).playerPaused:not(.pausedInterfaceRevealed).hideFullscreenActionsWhenPaused
-.fullscreenActions,
 .ftVideoPlayer:is(:fullscreen, .fullWindow).playerPaused:not(.pausedInterfaceRevealed).hidePlayerControlsWhenPaused
 :deep(.shaka-scrim-container),
 .ftVideoPlayer:is(:fullscreen, .fullWindow).playerPaused:not(.pausedInterfaceRevealed).hidePlayerControlsWhenPaused

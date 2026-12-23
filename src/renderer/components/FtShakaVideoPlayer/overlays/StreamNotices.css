@@ -1,0 +1,81 @@
+/* stylelint-disable liberty/use-logical-spec */
+.streamRecoveryNotice {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: 12px;
+  inset-inline: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px;
+  border-radius: var(--shape-corner-large);
+  color: #fff;
+  background: var(--player-notice-surface);
+  box-shadow: var(--player-notice-shadow);
+  backdrop-filter: blur(12px) saturate(1.15);
+  font-size: 14px;
+  line-height: 20px;
+  cursor: auto;
+}
+
+.streamRecoveryNoticeIcon {
+  flex: 0 0 auto;
+  padding: 6px;
+  font-size: 20px;
+  background-color: rgb(255 255 255 / 12%);
+  border-radius: 50%;
+}
+
+/* Material's dark-scheme error container, as the notice always sits on video. */
+.streamRecoveryNoticeErrorIcon {
+  color: #ffdad6;
+  background-color: #93000a;
+}
+
+.streamRecoveryNoticeMessage {
+  /* Keep Copy and Dismiss inside small players; Copy and the tooltip keep the full text. */
+  display: -webkit-box;
+  flex: 1 1 16em;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* Tonal buttons */
+.streamRecoveryNoticeButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 36px;
+  padding-block: 8px;
+  padding-inline: 12px 16px;
+  color: #fff;
+  background-color: rgb(255 255 255 / 14%);
+  border: 0;
+  border-radius: var(--shape-corner-full);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  transition: background-color var(--motion-fast-effects);
+}
+
+.streamRecoveryNoticeButton:hover {
+  background-color: rgb(255 255 255 / 22%);
+}
+
+.streamRecoveryNoticeButton:active {
+  background-color: rgb(255 255 255 / 26%);
+}
+
+.streamRecoveryNoticeButton:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.streamRecoveryNoticeButton[aria-disabled='true'] {
+  cursor: progress;
+}

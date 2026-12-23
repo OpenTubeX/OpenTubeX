@@ -98,7 +98,6 @@ function markPinnedLayout(layout, player, pinned) {
  *
  * @param {{
  *   container: import('vue').Ref<HTMLDivElement | null>,
- *   mobileMiniBarOverlay: import('vue').Ref<HTMLDivElement | null>,
  *   fullWindowEnabled: import('vue').Ref<boolean>,
  *   isFullscreenOrFullWindow: () => boolean,
  *   inlineSixteenByNine: import('vue').ComputedRef<boolean>,
@@ -113,7 +112,7 @@ function markPinnedLayout(layout, player, pinned) {
  *   video: import('vue').Ref<HTMLVideoElement | null>
  * }} options
  */
-export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindowEnabled, isFullscreenOrFullWindow, inlineSixteenByNine, getUi, getSeekRange, isActiveTab, isPlayerSuspended = null, miniPlayerStartPending = null, pictureInPictureActive, props, tabId = null, video }) {
+export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreenOrFullWindow, inlineSixteenByNine, getUi, getSeekRange, isActiveTab, isPlayerSuspended = null, miniPlayerStartPending = null, pictureInPictureActive, props, tabId = null, video }) {
   const watchNavigation = inject(watchNavigationKey, null)
   const playerSuspended = computed(() => isPlayerSuspended?.value === true)
   const scrollMiniVideoAspectRatio = ref(DEFAULT_ASPECT_RATIO)
@@ -143,6 +142,8 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
   const scrollMiniResizeCorner = ref('bottom-right')
   const scrollMiniAnchor = ref(null)
   const scrollMiniPlaceholder = ref(null)
+  /** @type {import('vue').Ref<HTMLDivElement | null>} */
+  const mobileMiniBarOverlay = ref(null)
   const scrollMiniVolumeTrack = ref(null)
   const scrollMiniPlayerDismissed = ref(false)
   const scrollMiniPlayerStashedSide = ref(null)
@@ -2173,6 +2174,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     phoneMiniPlayerControls,
     mobileMiniBarSingleRow,
     mobileMiniBarCanDismiss,
+    mobileMiniBarOverlay,
     mobileMiniBarOverlayStyle,
     mobileMiniBarProgress,
     mobileMiniBarHasSeekRange,

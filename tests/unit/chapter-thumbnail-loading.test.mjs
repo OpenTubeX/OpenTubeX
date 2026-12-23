@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { compileFunction } from 'node:vm'
 import { nextTick, reactive, ref, watch } from 'vue'
 
-const source = await readFile(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
-const watcherStart = source.indexOf('\nwatch(() => props.chapters,') + 1
-const watcherEnd = source.indexOf('\nwatch(sponsorBlockSubmissionVisibleButtons,', watcherStart)
-const loaderStart = source.indexOf('\nwatch(chapterThumbnails,') + 1
-const loaderEnd = source.indexOf('\n/**', loaderStart)
+import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
+
+const statements = [
+  'watch(chapterThumbnails,',
+  'let chapterThumbnailLoadGeneration =',
+  'async function loadChapterThumbnails(',
+  'watch(() => props.chapters,',
+  'watch(() => chaptersOverlay.showChaptersOverlay.value || props.sidebarChaptersOpen,',
+].map(playerStatement).join('\n')
 
 function deferred() {
   let resolve
@@ -33,7 +36,7 @@ function setup({ chapterThumbnailsWanted = true } = {}) {
       return pending.promise
     }
   }
-  const dependencies = {
+  const dependencies = connectPlayerScope({
     props,
     chapterThumbnails,
     player,
@@ -45,8 +48,8 @@ function setup({ chapterThumbnailsWanted = true } = {}) {
     refreshChapterMarkers() {},
     emit() {},
     loadImageDimensions: () => assert.fail('Unexpected sprite image'),
-  }
-  const compiled = compileFunction(`${source.slice(loaderStart, loaderEnd)}\n${source.slice(watcherStart, watcherEnd)}`, Object.keys(dependencies))
+  })
+  const compiled = compileFunction(statements, Object.keys(dependencies))
   compiled(...Object.values(dependencies))
   return { props, chapterThumbnails, requests, player, showChaptersOverlay }
 }

@@ -1,0 +1,177 @@
+/* stylelint-disable liberty/use-logical-spec */
+
+/* Material 3 Expressive OSD: a pill on a dark, blurred surface, the icon in a
+   filled badge and, for levels such as the volume, a linear indicator. */
+.valueChangePopup {
+  position: absolute;
+  top: clamp(16px, 5%, 32px);
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  min-height: 48px;
+  padding-block: 6px;
+  padding-inline: 6px 20px;
+  border-radius: var(--shape-corner-full);
+  color: #fff;
+  background-color: rgb(24 24 27 / 78%);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 28%);
+  backdrop-filter: blur(16px) saturate(1.4);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  translate: -50% 0;
+  pointer-events: none;
+
+  /* Stays on the layer it scales in on, see FtPrompt's card. */
+  will-change: scale;
+}
+
+/* Phones use a lighter scrim without a blur, with bold, shadowed text. */
+:global(.appMobilePlayer .ftVideoPlayer .valueChangePopup) {
+  background-color: rgb(0 0 0 / 60%);
+  box-shadow: none;
+  backdrop-filter: none;
+  font-weight: 700;
+}
+
+:global(.appMobilePlayer .ftVideoPlayer .valueChangeText) {
+  text-shadow: 0 0 2px rgb(0 0 0 / 80%), 0 1px 6px rgb(0 0 0 / 50%);
+}
+
+.valueChangePopup.invert-content-order {
+  flex-direction: row-reverse;
+  padding-inline: 20px 6px;
+}
+
+.valueChangePopup:not(:has(> .valueChangeIcons)) {
+  padding-inline: 20px;
+}
+
+.valueChangePopup-enter-active {
+  transition: opacity var(--motion-fast-effects), scale var(--motion-fast-spatial);
+}
+
+.valueChangePopup-leave-active {
+  transition: opacity var(--motion-default-effects), scale var(--motion-default-effects);
+}
+
+.valueChangePopup-enter-from {
+  opacity: 0;
+  scale: 0.8;
+}
+
+.valueChangePopup-leave-to {
+  opacity: 0;
+  scale: 0.92;
+}
+
+.ftVideoPlayer:is(:fullscreen, .fullWindow) .valueChangePopup {
+  /* Leave room for the fullscreen title and the display cutout. */
+  top: calc(56px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+}
+
+/* Keyed by the message, so every change pops the badge again. */
+.valueChangeIcons {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  min-width: 36px;
+  height: 36px;
+  padding-inline: 9px;
+  border-radius: var(--shape-corner-full);
+  color: var(--text-with-main-color);
+  background-color: var(--primary-color);
+  font-size: 17px;
+  animation: value-change-icon-pop var(--motion-fast-spatial);
+}
+
+.valueChangeCustomIcon {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  fill: currentcolor;
+}
+
+.valueChangeText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Material 3 linear indicator: active part, gap, track and stop indicator. */
+.valueChangeLevel {
+  position: relative;
+  flex: 0 1 auto;
+
+  /* A width, unlike a flex basis, counts towards the max-content popup width. */
+  width: 112px;
+  min-width: 40px;
+  height: 6px;
+}
+
+.valueChangeLevelActive,
+.valueChangeLevelTrack,
+.valueChangeLevelTrack::after {
+  position: absolute;
+  inset-block: 0;
+  border-radius: var(--shape-corner-full);
+}
+
+.valueChangeLevelActive {
+  inset-inline: 0;
+  background-color: var(--primary-color);
+  clip-path: inset(0 calc((1 - var(--value-change-level)) * 100%) 0 0 round var(--shape-corner-full));
+  transition: clip-path var(--motion-default-effects);
+}
+
+.valueChangeLevelActive:dir(rtl) {
+  clip-path: inset(0 0 0 calc((1 - var(--value-change-level)) * 100%) round var(--shape-corner-full));
+}
+
+.valueChangeLevelTrack {
+  inset-inline: 0;
+  background-color: color-mix(in srgb, var(--primary-color) 38%, rgb(255 255 255 / 14%));
+  clip-path: inset(0 0 0 calc(var(--value-change-level) * 100% + 4px) round var(--shape-corner-full));
+  transition: clip-path var(--motion-default-effects);
+}
+
+.valueChangeLevelTrack:dir(rtl) {
+  clip-path: inset(0 calc(var(--value-change-level) * 100% + 4px) 0 0 round var(--shape-corner-full));
+}
+
+.valueChangeLevelTrack::after {
+  inset-inline-end: 0;
+  aspect-ratio: 1;
+  background-color: var(--primary-color);
+  content: '';
+}
+
+/* Percentages keep their width, so the indicator does not shift while they change. */
+.hasValueChangeLevel .valueChangeText {
+  min-width: 4ch;
+  text-align: end;
+}
+
+@keyframes value-change-icon-pop {
+  from {
+    scale: 0.7;
+  }
+}
+
+/* Center gesture and value change feedback on the pushed video. */
+.ftVideoPlayer:is(:fullscreen, .fullWindow).fullscreenDockLayoutOpen .valueChangePopup {
+  left: calc(50% - var(--side-panel-width) / 2);
+  max-width: calc(100% - var(--side-panel-width) - 32px);
+}
+
+.ftVideoPlayer:is(:fullscreen, .fullWindow).fullscreenDockLayoutOpen:dir(rtl) .valueChangePopup {
+  left: calc(50% + var(--side-panel-width) / 2);
+}

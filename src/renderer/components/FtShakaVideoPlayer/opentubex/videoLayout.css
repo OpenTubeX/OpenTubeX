@@ -10,9 +10,7 @@
 .ftVideoPlayer.presentationModeChanging .player,
 .ftVideoPlayer.presentationModeChanging :deep(.shaka-controls-container),
 .ftVideoPlayer.presentationModeChanging :deep(.shaka-spinner-container),
-.ftVideoPlayer.presentationModeChanging .endedScreen,
 .ftVideoPlayer.presentationModeChanging .countdownPoster,
-.ftVideoPlayer.presentationModeChanging .countdownOverlay,
 .ftVideoPlayer.presentationModeChanging :deep(.videoAnnotations),
 .ftVideoPlayer.presentationModeChanging :deep(.shaka-text-container),
 .ftVideoPlayer.presentationModeChanging :deep(.shaka-speech-to-text-container) {
@@ -61,16 +59,6 @@
   inset-inline-end: var(--side-panel-width);
 }
 
-/* Center gesture and value change feedback on the pushed video. */
-.ftVideoPlayer:is(:fullscreen, .fullWindow).fullscreenDockLayoutOpen .valueChangePopup {
-  left: calc(50% - var(--side-panel-width) / 2);
-  max-width: calc(100% - var(--side-panel-width) - 32px);
-}
-
-.ftVideoPlayer:is(:fullscreen, .fullWindow).fullscreenDockLayoutOpen:dir(rtl) .valueChangePopup {
-  left: calc(50% + var(--side-panel-width) / 2);
-}
-
 /* Dock pushes reflow once; only the video image and panel slide animate. */
 .ftVideoPlayer:is(:fullscreen, .fullWindow) > .player {
   transition: transform 200ms ease-out;
@@ -86,10 +74,6 @@
   :deep(.shaka-speech-to-text-container)
 ) {
   transition: none;
-}
-
-.ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow) .shortsTopControls {
-  transition: var(--shorts-controls-fade-property, opacity) 600ms cubic-bezier(0.4, 0, 0.6, 1), visibility 0s linear 600ms;
 }
 
 .ftVideoPlayer:is(:fullscreen, .fullWindow) :deep(.shaka-text-container) {
@@ -167,24 +151,6 @@
   object-fit: cover;
 }
 
-.ftVideoPlayer.mobileMiniBar:not([data-mobile-mini-morph]) .musicAudioContent {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  max-block-size: none;
-  margin: 0;
-}
-
-.ftVideoPlayer.mobileMiniBar:not([data-mobile-mini-morph]) .musicAudioArtwork {
-  inline-size: 100%;
-  block-size: 100%;
-  max-inline-size: none;
-  max-block-size: none;
-  border-radius: 0;
-  object-fit: cover;
-}
-
 .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar.mobileMiniBarSingleRow > :is(.player, .countdownPoster, .musicAudioSurface) {
   inset: 14px auto auto 8px !important;
   inline-size: 64px !important;
@@ -221,7 +187,6 @@
 /* stylelint-disable no-descending-specificity */
 .ftVideoPlayer[data-mobile-mini-morph] > .player,
 .ftVideoPlayer[data-mobile-mini-morph] > .countdownPoster,
-.ftVideoPlayer[data-mobile-mini-morph] > .musicAudioSurface,
 :global(.app .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar[data-mobile-mini-morph] > :is(.player, .countdownPoster, .musicAudioSurface)) {
   position: absolute !important;
   inset: var(--mobile-mini-video-base-top) auto auto var(--mobile-mini-video-base-left) !important;
@@ -250,45 +215,6 @@
     object-fit: contain !important;
   }
 
-  :global(.capacitorTabs .ftVideoPlayer.shortsPlayer:not(:fullscreen, .fullWindow) .shortsTopControls) {
-    padding-block: 4px;
-    padding-inline: 4px;
-    flex-wrap: wrap;
-  }
-
-  :global(.capacitorTabs .ftVideoPlayer.shortsPlayer:not(:fullscreen, .fullWindow) .shortsTopControlsGroup) {
-    gap: 2px;
-  }
-
-  :global(.capacitorTabs .ftVideoPlayer.shortsPlayer:not(:fullscreen, .fullWindow) .shortsTopControlsGroup:last-child) {
-    flex: none;
-  }
-
-  :global(.capacitorTabs .ftVideoPlayer.shortsPlayer:not(:fullscreen, .fullWindow) .shortsTopControl) {
-    inline-size: 42px;
-    block-size: 42px;
-  }
-
-}
-
-@container shorts-landscape-player (width < 180px) {
-  :global(.shortsTopControls .shortsCaptionsControl) {
-    display: none;
-  }
-}
-
-@container shorts-landscape-player (width < 100px) {
-  :global(.shortsTopControls) {
-    align-items: center;
-    flex-direction: column;
-    justify-content: flex-start;
-    padding: 2px;
-  }
-
-  :global(.shortsTopControlsGroup) {
-    flex-direction: column;
-    gap: 0;
-  }
 }
 
 @media (orientation: landscape) and (height <= 600px) {
@@ -315,11 +241,6 @@
 
 .ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow) > .player {
   object-fit: contain;
-}
-
-/* Android draws fullscreen content behind the system bars. */
-:global(.appMobilePlayer .ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow) .shortsTopControls) {
-  padding-block-start: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 16px);
 }
 
 /* On a phone the dock already contains the metadata. Reserving another

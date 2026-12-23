@@ -1,16 +1,19 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
 import { test } from 'node:test'
 import { computed, effectScope, nextTick, reactive, ref, watch } from 'vue'
 import { isAppHidden, setAndroidAppVisible } from '../../src/renderer/helpers/appVisibility.js'
 import { createMobilePlayerAdjustments } from '../../src/renderer/helpers/mobilePlayerAdjustments.js'
+import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
 
-const source = await readFile(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
-const visibilityState = source.match(/const mobileAdjustmentsVisible = ref\([^\n]+/)?.[0]
-assert.ok(visibilityState)
-const start = source.indexOf('const mobileFullscreenBrightnessActive =')
-const lifecycle = `${visibilityState}\n${source.slice(start, source.indexOf('\nwatch(scrollMiniPlayerDetached', start))}`
+const lifecycle = [
+  'const mobileFullscreenBrightnessActive =',
+  'watch(mobileFullscreenBrightnessActive,',
+  'watch([isActiveTab, scrollMiniPlayer.scrollMiniPlayerActive, mobileAdjustmentsVisible, () => props.videoId]',
+  'function handleMobileAdjustmentsVisibility(',
+  "onMounted(() => document.addEventListener('visibilitychange', handleMobileAdjustmentsVisibility))",
+  "onBeforeUnmount(() => {\n  document.removeEventListener('visibilitychange', handleMobileAdjustmentsVisibility)",
+].map(playerStatement).join('\n')
 
 test('fullscreen brightness follows Android visibility when Chromium remains visible', async t => {
   const previousDocument = globalThis.document
@@ -37,7 +40,7 @@ test('fullscreen brightness follows Android visibility when Chromium remains vis
   const dismissing = ref(false)
   const props = reactive({ videoId: 'test' })
   const resets = []
-  scope.run(() => vm.runInNewContext(lifecycle, {
+  scope.run(() => vm.runInNewContext(lifecycle, connectPlayerScope({
     ref,
     computed,
     watch,
@@ -45,6 +48,7 @@ test('fullscreen brightness follows Android visibility when Chromium remains vis
     isAppHidden,
     process: { env: { IS_CAPACITOR: true } },
     isActiveTab: ref(true),
+    mobileAdjustmentsVisible: ref(!isAppHidden()),
     scrollMiniPlayerActive: miniPlayerActive,
     scrollMiniPlayerDragStyle: ref(null),
     isFullscreen,
@@ -57,7 +61,7 @@ test('fullscreen brightness follows Android visibility when Chromium remains vis
     applyPendingPresentationModes() {},
     onMounted: callback => callback(),
     onBeforeUnmount: callback => unmount.push(callback),
-  }))
+  })))
   isFullscreen.value = true
   await nextTick()
   await mobileAdjustments.settled()

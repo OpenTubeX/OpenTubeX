@@ -3,8 +3,7 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 import { androidRotationFullscreenHandoffs, releaseAndroidRotationFullscreenHandoff } from '../../src/renderer/helpers/player/androidFullscreen.js'
-
-const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
+import { connectPlayerScope, playerSource as source, playerStatement } from '../helpers/player-source.mjs'
 
 function createPopoverHost() {
   return {
@@ -75,7 +74,7 @@ function androidRotationHarness(overrides = {}) {
     ? context.setLandscapeOrientation(true)
     : Promise.resolve(calls.push('orientation:portrait'))
   const handlers = vm.runInNewContext(`${source.slice(start, end)}
-({ handleAndroidRotation, exitAndroidRotationFullscreen, handOffAndroidRotationFullscreen, adoptAndroidRotationFullscreen, rotateScreen })`, context)
+({ handleAndroidRotation, exitAndroidRotationFullscreen, handOffAndroidRotationFullscreen, adoptAndroidRotationFullscreen, rotateScreen })`, connectPlayerScope(context))
   return { calls, context, handlers, isPopoverOpen: () => context.androidFullscreenHost.open }
 }
 
@@ -320,16 +319,13 @@ for (const [state, overrides] of [
 }
 
 test('Android selects physical sensing only for the opt-in and releases subscriptions on preference or tab changes', () => {
-  const start = source.indexOf('let stopAndroidRotation')
-  const end = source.indexOf('\nonBeforeUnmount(', start)
-  assert.ok(start !== -1 && end !== -1)
   let change
   const calls = []
   const subscribe = name => () => {
     calls.push(name)
     return () => calls.push(`stop:${name}`)
   }
-  vm.runInNewContext(source.slice(start, end), {
+  vm.runInNewContext(`let stopAndroidRotation = () => {}\n${playerStatement('watch([() => store.getters.getEnterFullscreenOnDisplayRotate, isActiveTab,')}`, connectPlayerScope({
     watch: (_sources, callback) => { change = callback },
     enterFullscreenOnDisplayRotate: {},
     isActiveTab: {},
@@ -339,7 +335,7 @@ test('Android selects physical sensing only for the opt-in and releases subscrip
     observeAndroidDisplayRotation: subscribe('display'),
     observeAndroidDeviceRotation: subscribe('device'),
     process: { env: { IS_CAPACITOR: true, IS_IOS: false, IS_ANDROID: true } },
-  })
+  }))
   change([true, true, false])
   change([true, true, true])
   change([true, false, true])
@@ -348,8 +344,6 @@ test('Android selects physical sensing only for the opt-in and releases subscrip
 })
 
 test('Android retains the exit surface only for a requested rotation', async () => {
-  const start = source.indexOf('let androidFullscreenRotationRequested = false')
-  const end = source.indexOf('function fullscreenChangeHandler()', start)
   const listeners = new Map()
   const timers = new Map()
   const frames = new Map()
@@ -365,6 +359,7 @@ test('Android retains the exit surface only for a requested rotation', async () 
     matches() { return open },
   }
   const context = {
+    androidFullscreenRotationRequested: false,
     androidFullscreenHost: host,
     androidFullscreenHostActive: { value: false },
     document: { fullscreenElement: null },
@@ -385,8 +380,10 @@ test('Android retains the exit surface only for a requested rotation', async () 
       setTimeout: (callback, delay) => { exitTimeout = delay; timers.set(1, callback); return 1 },
     },
   }
-  const retain = vm.runInNewContext(`${source.slice(start, end)}
-    (requested = true, unlocked) => { androidFullscreenRotationRequested = requested; retainAndroidFullscreenDuringRotation(unlocked) }`, context)
+  const retain = vm.runInNewContext(`${playerStatement('let finishAndroidFullscreenExit =')}
+    onBeforeUnmount(() => finishAndroidFullscreenExit())
+    ${playerStatement('function retainAndroidFullscreenDuringRotation(')};
+    (requested = true, unlocked) => { androidFullscreenRotationRequested = requested; retainAndroidFullscreenDuringRotation(unlocked) }`, connectPlayerScope(context))
   const settle = () => new Promise(resolve => setImmediate(resolve))
   retain(false)
   assert.equal(open, false, 'An exit without a rotation request must remain immediate')
@@ -469,13 +466,12 @@ test('Android retains the exit surface only for a requested rotation', async () 
 })
 
 test('Android tracks landscape requests including metadata changes during fullscreen', () => {
-  const start = source.indexOf('let androidFullscreenRotationRequested = false')
-  const end = source.indexOf('function retainAndroidFullscreenDuringRotation', start)
   const orientationSource = readFileSync(new URL('../../src/renderer/helpers/capacitorUi.js', import.meta.url), 'utf8')
   const predicate = orientationSource.slice(orientationSource.indexOf('export function shouldRotateFullscreenToLandscape'), orientationSource.indexOf('export function setLandscapeOrientation')).replace('export ', '')
   let activeChanged
   const context = {
-    onBeforeUnmount() {},
+    androidFullscreenRotationRequested: false,
+    finishAndroidFullscreenExit() {},
     watch: (_source, callback) => { activeChanged = callback },
     isActiveTab: { value: true },
     video: { value: {} },
@@ -486,8 +482,9 @@ test('Android tracks landscape requests including metadata changes during fullsc
     orientationRequests: 0,
     setFullscreenOrientation: async () => { context.orientationRequests++ },
   }
-  const request = vm.runInNewContext(`${predicate}\n${source.slice(start, end)}
-    fullscreen => { requestFullscreenOrientation(fullscreen); return androidFullscreenRotationRequested }`, context)
+  const request = vm.runInNewContext(`${predicate}\n${playerStatement('function requestFullscreenOrientation(')}
+    ${playerStatement('watch(isActiveTab, active => {\n  if (!active) {\n    finishAndroidFullscreenExit()')};
+    fullscreen => { requestFullscreenOrientation(fullscreen); return androidFullscreenRotationRequested }`, connectPlayerScope(context))
   assert.equal(request(true), false, 'Disabled rotation must not retain the exit')
   context.rotateFullscreenToLandscape.value = true
   context.fullscreenAspectRatio.value = 9 / 16
@@ -509,12 +506,9 @@ test('Android tracks landscape requests including metadata changes during fullsc
 })
 
 test('Android rechecks fullscreen orientation when metadata aspect ratio arrives', async () => {
-  const start = source.indexOf('watch([rotateFullscreenToLandscape, fullscreenAspectRatio, chosenFullscreenOrientation],')
-  const end = source.indexOf('\n/** @type', start)
-  assert.ok(start !== -1 && end !== -1)
   const calls = []
   let onChange
-  vm.runInNewContext(source.slice(start, end), {
+  vm.runInNewContext(playerStatement('watch([rotateFullscreenToLandscape, fullscreenAspectRatio, chosenFullscreenOrientation],'), connectPlayerScope({
     watch: (_sources, callback) => { onChange = callback },
     rotateFullscreenToLandscape: { value: true },
     fullscreenAspectRatio: { value: 16 / 9 },
@@ -522,22 +516,20 @@ test('Android rechecks fullscreen orientation when metadata aspect ratio arrives
     isNativeFullscreenActive: () => true,
     video: { value: { videoWidth: 0, videoHeight: 0 } },
     requestFullscreenOrientation: fullscreen => { calls.push(fullscreen) },
-  })
+  }))
   await onChange([true, 16 / 9])
   assert.deepEqual(calls, [true])
 })
 
 test('fullscreen gesture completion restarts controls while the real post-hold touch is suppressed', () => {
-  const start = source.indexOf('function handlePlayerTouchEnd(event) {')
-  const end = source.indexOf('\n/**', start)
   const calls = []
-  const handler = vm.runInNewContext(`${source.slice(start, end)}\nhandlePlayerTouchEnd`, {
+  const handler = vm.runInNewContext(`${playerStatement('function handlePlayerTouchEnd(')}\nhandlePlayerTouchEnd`, connectPlayerScope({
     suppressTemporaryPlaybackRateClick: true,
     handleMobilePlayerTouchEnd: () => calls.push('restart-idle'),
     // A drag that canceled the hold still lets Shaka's controls hide
     handleStoppedPlayerTouchEnd: () => calls.push('stopped-touch-end'),
     isMobilePlayer: () => false,
-  })
+  }))
   const event = trusted => ({
     isTrusted: trusted,
     preventDefault: () => calls.push('prevent'),

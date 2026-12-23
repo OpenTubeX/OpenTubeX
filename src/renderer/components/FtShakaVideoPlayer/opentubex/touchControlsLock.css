@@ -1,6 +1,5 @@
 /* Opacity also hides descendants that make themselves visible again. */
-.ftVideoPlayer.touchControlsLocked :deep(.shaka-controls-container),
-.ftVideoPlayer.touchControlsLocked .fullscreenActions {
+.ftVideoPlayer.touchControlsLocked :deep(.shaka-controls-container) {
   visibility: hidden;
   opacity: 0 !important;
 }

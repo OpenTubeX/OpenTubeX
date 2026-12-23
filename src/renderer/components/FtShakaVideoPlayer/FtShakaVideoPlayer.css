@@ -247,10 +247,7 @@
 }
 
 /* stylelint-disable-next-line selector-max-compound-selectors */
-:global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container:focus-visible:is(:fullscreen, .fullWindow):not(.bufferingSpinnerShown, .autoplayPending) .shaka-big-buttons-container > .shaka-play-button),
-/* Phones replace the center buttons with the end screen's replay button. */
-:global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container.endedScreenVisible:focus-visible:is(:fullscreen, .fullWindow) .endedReplayButton),
-/* Without the center button, or while the buffering spinner takes its place,
+:global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container:focus-visible:is(:fullscreen, .fullWindow):not(.bufferingSpinnerShown, .autoplayPending) .shaka-big-buttons-container > .shaka-play-button), /* Without the center button, or while the buffering spinner takes its place,
    the control bar's play button takes the ring. */
 /* stylelint-disable-next-line selector-max-compound-selectors */
 :global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container:focus-visible:is(:fullscreen, .fullWindow):is(:not(:has(.shaka-big-buttons-container > .shaka-play-button)), .bufferingSpinnerShown, .autoplayPending) .shaka-controls-button-panel > .shaka-play-button) {
@@ -289,25 +286,6 @@
 
 .sixteenByNine {
   aspect-ratio: 16 / 9;
-}
-
-.stats {
-  position: absolute;
-  left: 5px;
-  top: 5px;
-  padding: 10px;
-  border-radius: calc(5px * var(--ui-roundness));
-  line-height: 1.4em;
-  background-color: rgb(0 0 0 / 70%);
-  color: #fff;
-  z-index: 2;
-
-  /*
-    shaka-player sets `user-select: none` on the container element,
-    so we need to explicitly set `user-select: text` here to allow
-    the stats to be selected and copied.
-  */
-  user-select: text;
 }
 
 .fade-enter-active,
@@ -364,68 +342,6 @@
   color: rgb(255 255 255 / 72%);
   font-size: 14px;
   line-height: 20px;
-}
-
-.skippedSegmentsWrapper {
-  position: absolute;
-  inset-inline-end: 2%;
-
-  --sponsorblock-notice-default-bottom: max(15%, calc(46px + 2.5% + 3%)); /* 46px + 2.5% is the height of the controls */
-  --sponsorblock-notice-bottom: var(--sponsorblock-notice-default-bottom);
-
-  bottom: var(--sponsorblock-notice-bottom);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  align-items: flex-end;
-  pointer-events: none;
-  z-index: 3;
-}
-
-.skippedSegment {
-  --skipped-segment-background: rgb(33 37 43 / 96%);
-
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  margin-block: 0;
-  min-width: min(320px, calc(100vw - 32px));
-  padding: 10px 12px;
-  border: 1px solid rgb(255 255 255 / 14%);
-  border-radius: calc(10px * var(--ui-roundness));
-  background-color: var(--skipped-segment-background);
-  box-shadow: 0 10px 28px rgb(0 0 0 / 35%);
-  color: #fff;
-  pointer-events: auto;
-  cursor: default;
-}
-
-/* Long titles wrap instead of widening the card over the end screen. */
-.upNextPrompt {
-  max-inline-size: min(320px, calc(100vw - 32px));
-}
-
-.upNextPromptTitle {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  font-size: 13px;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.sponsorBlockSubmissionWrapper {
-  position: absolute;
-  inset-inline-end: 2%;
-  bottom: max(16%, calc(50px + 2.5% + 3%));
-  z-index: 4;
-  width: max-content;
-  min-width: min(420px, calc(100% - 16px));
-  max-width: calc(100% - 16px);
-  pointer-events: auto;
 }
 
 :deep(.markerContainer) {
@@ -624,17 +540,6 @@
   display: none;
 }
 
-@media only screen and (width <=400px) {
-  /*
-    Captions don't need a rule here: --caption-font-size already scales them
-    with the small player that a narrow window results in.
-  */
-  .sponsorBlockSubmissionWrapper {
-    inset-inline: 8px;
-    width: auto;
-  }
-}
-
 @media only screen and (width <=1000px) {
   :deep(.playerFullscreenTitleOverlay) {
     font-size: large;
@@ -648,13 +553,8 @@
 }
 
 :root[data-reduced-transparency] .ftVideoPlayer :deep(.ft-chapter-preview),
-:root[data-reduced-transparency] .ftVideoPlayer :deep(.playerFullscreenTitleOverlay),
-:root[data-reduced-transparency] .stats {
+:root[data-reduced-transparency] .ftVideoPlayer :deep(.playerFullscreenTitleOverlay) {
   background-color: rgb(0 0 0 / 90%);
-}
-
-:root[data-reduced-transparency] .skippedSegment:not(.editing) {
-  --skipped-segment-background: rgb(0 0 0);
 }
 
 /* stylelint-enable liberty/use-logical-spec */

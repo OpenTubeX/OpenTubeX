@@ -75,10 +75,6 @@
   backdrop-filter: none !important;
 }
 
-.ftVideoPlayer.classicPlayerControls .fullscreenActions {
-  background-color: rgb(0 0 0 / 55%);
-}
-
 .ftVideoPlayer.classicPlayerControls :is(
   .fullscreenMetadataOverlay,
   .fullscreenTranscriptOverlay,
@@ -92,7 +88,6 @@
   background-color: rgb(0 0 0 / 55%);
 }
 
-.ftVideoPlayer.classicPlayerControls .chapterOverlay,
 .ftVideoPlayer.classicPlayerControls :deep(:is(.shaka-context-menu, .panelMenu)) {
   background-color: rgb(12 12 12 / 88%);
 }

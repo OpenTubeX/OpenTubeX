@@ -16,6 +16,7 @@ import {
   setChannelShortsNavigationContext,
   ShortsPlaybackCache,
 } from '../../src/renderer/helpers/player/shorts.js'
+import { connectPlayerScope, playerModule, playerStatement } from '../helpers/player-source.mjs'
 
 test('Shorts extraction window follows the current video and stays bounded', () => {
   const feed = Array.from({ length: 9 }, (_, index) => ({ videoId: String(index) }))
@@ -379,14 +380,12 @@ test('Shorts navigation resumes a previous position and saves the current one', 
   assert.equal(cache.getPosition('current'), 0)
 })
 
-const playerSource = await readFile(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
+// The tests set and read the pending error and reload, so those stay in the scope.
+const suspension = playerModule('useShortsNavigation').replace(/^let suspendedShorts\w+ = null$/gm, '')
 
 for (const wasPlaying of [false, true]) {
   test(`an inactive Short defers SABR reload and preserves ${wasPlaying ? 'playing' : 'paused'} intent`, () => {
-    const sabrStart = playerSource.indexOf('function ensureSabrStream() {')
-    const sabrSource = playerSource.slice(sabrStart, playerSource.indexOf('// #endregion SABR', sabrStart))
-    const lifecycleStart = playerSource.indexOf('let resumeShortsAfterActivation = false')
-    const lifecycle = playerSource.slice(lifecycleStart, playerSource.indexOf('function isPaused()', lifecycleStart))
+    const sabrSource = `${playerStatement('function ensureSabrStream(')}\nensureSabrStream()`
     let requestReload
     let activate
     let aborted = false
@@ -422,7 +421,7 @@ for (const wasPlaying of [false, true]) {
       onDeactivated() {},
       onActivated: callback => { activate = callback },
     }
-    const suspend = vm.runInNewContext(`${sabrSource}\n${lifecycle}\nsuspendForShortsNavigation`, context)
+    const suspend = vm.runInNewContext(`${sabrSource}\n${suspension}\nsuspendForShortsNavigation`, connectPlayerScope(context))
     suspend()
     const reloadPlaybackContext = { reloadPlaybackParams: { token: 'reload-token' } }
     requestReload(reloadPlaybackContext, { mediaWithheld: true })
@@ -440,8 +439,7 @@ for (const wasPlaying of [false, true]) {
 }
 
 test('an inactive Short ignores fullscreen events and synchronizes when activated', () => {
-  const start = playerSource.indexOf('function fullscreenChangeHandler() {')
-  const source = playerSource.slice(start, playerSource.indexOf('async function exitPresentationModes()', start))
+  const source = playerStatement('function fullscreenChangeHandler(')
   const closed = []
   let fullscreen = true
   let activate
@@ -485,7 +483,7 @@ test('an inactive Short ignores fullscreen events and synchronizes when activate
     playbackEnded: ref(false),
     rewindOnResumePausedAt: null,
   }
-  const handler = vm.runInNewContext(`${source}\nfullscreenChangeHandler`, context)
+  const handler = vm.runInNewContext(`${source}\nfullscreenChangeHandler`, connectPlayerScope(context))
   handler()
   assert.equal(context.isFullscreen.value, false, 'another player entering fullscreen must not update a retained Short')
   context.isFullscreen.value = true
@@ -493,20 +491,17 @@ test('an inactive Short ignores fullscreen events and synchronizes when activate
   handler()
   assert.deepEqual(closed, [], 'a retained Short must not close the current fullwindow player panels')
   context.isActiveTab.value = true
-  const lifecycleStart = playerSource.indexOf('let resumeShortsAfterActivation = false')
-  const lifecycle = playerSource.slice(lifecycleStart, playerSource.indexOf('function isPaused()', lifecycleStart))
-  vm.runInNewContext(lifecycle, { ...context, fullscreenChangeHandler: handler })
+  vm.runInNewContext(suspension, connectPlayerScope(Object.assign(context, { fullscreenChangeHandler: handler })))
   activate()
   assert.equal(context.isFullscreen.value, false)
   assert.equal(closed.length, 1, 'the returning player must synchronize its own presentation state')
 })
 
 test('a Short left during a connection wait replays its error when presented again', () => {
-  const start = playerSource.indexOf('function handleError(')
-  const source = playerSource.slice(start, playerSource.indexOf('// #region seek bar markers', start))
+  const source = playerStatement('function handleError(')
   const emitted = []
   let activate
-  const context = vm.createContext({
+  const context = vm.createContext(connectPlayerScope({
     ignoreErrors: false,
     shortsNavigationSuspended: ref(false),
     pauseWhenMuted: { cancelResume() {} },
@@ -539,11 +534,10 @@ test('a Short left during a connection wait replays its error when presented aga
     mediaSessionSource: 'player',
     fullscreenSyncs: 0,
     fullscreenChangeHandler() { context.fullscreenSyncs++ },
-  })
+  }))
   context.props.shortsPlayer = true
   vm.runInContext(source, context)
-  const lifecycleStart = playerSource.indexOf('let resumeShortsAfterActivation = false')
-  vm.runInContext(playerSource.slice(lifecycleStart, playerSource.indexOf('function isPaused()', lifecycleStart)), context)
+  vm.runInContext(suspension, context)
   const error = { code: 1002, severity: 2, category: 1, data: ['sabr://video', new TypeError('network error'), 1] }
   context.handleError(error, 'shaka error handler')
   assert.equal(emitted.length, 1)
@@ -560,8 +554,7 @@ test('a Short left during a connection wait replays its error when presented aga
 })
 
 test('an inactive Short defers player errors without changing current playback', () => {
-  const start = playerSource.indexOf('function handleError(')
-  const source = playerSource.slice(start, playerSource.indexOf('// #region seek bar markers', start))
+  const source = playerStatement('function handleError(')
   const emitted = []
   const playbackStates = []
   const context = {
@@ -581,7 +574,7 @@ test('an inactive Short defers player errors without changing current playback',
     tabMediaCoordinator: { setPlaybackState: (...args) => playbackStates.push(args) },
     process: { env: { IS_ELECTRON: false } },
   }
-  const handleError = vm.runInNewContext(`${source}; handleError`, context)
+  const handleError = vm.runInNewContext(`${source}; handleError`, connectPlayerScope(context))
   const error = { code: 9000, severity: 2, category: 1, data: [] }
   handleError(error, 'shaka error handler')
   assert.deepEqual(emitted, [])
@@ -589,17 +582,14 @@ test('an inactive Short defers player errors without changing current playback',
   assert.equal(context.suspendedShortsError.error, error)
 
   let activate
-  const lifecycleStart = playerSource.indexOf('let resumeShortsAfterActivation = false')
-  const lifecycle = playerSource.slice(lifecycleStart, playerSource.indexOf('function isPaused()', lifecycleStart))
-  vm.runInNewContext(lifecycle, {
-    ...context,
+  vm.runInNewContext(suspension, connectPlayerScope(Object.assign(context, {
     musicMode: ref(false),
     handleError,
     fullscreenChangeHandler() {},
     registerMediaSessionHandlers() {},
     onDeactivated() {},
     onActivated: callback => { activate = callback },
-  })
+  })))
   activate()
   assert.equal(context.shortsNavigationSuspended.value, false)
   assert.deepEqual(emitted, [['error', error]])
@@ -613,24 +603,14 @@ test('an inactive Short defers player errors without changing current playback',
 })
 
 test('evicting an inactive Short does not close the current player panels', () => {
-  const start = playerSource.indexOf('onBeforeUnmount(() => {', playerSource.indexOf('// #region tear down'))
-  const source = playerSource.slice(start, playerSource.indexOf("  document.removeEventListener('keydown'", start))
+  const teardown = playerStatement('onBeforeUnmount(() => {\n  sponsorBlock.cancelSponsorBlockRequests()')
+  const source = teardown.slice(0, teardown.indexOf("  document.removeEventListener('keydown'"))
   const closed = []
   const context = {
     onBeforeUnmount: callback => callback(),
-    sponsorBlockRequestGeneration: 0,
-    screenWakeBinding: null,
-    androidFullscreenCleanup: null,
-    macFullscreenCleanup: null,
-    iosFullscreenCleanup: null,
-    iosCaptionsCleanup: null,
-    captionCueLayoutCleanup: null,
-    nativeCaptionTiming: null,
-    captionTextDisplayer: null,
-    applyCaptionTiming() {},
-    player: null,
-    clearTimeout() {},
-    paidPromotionTimer: null,
+    cancelSponsorBlockRequests() {},
+    releaseVideoBindings() {},
+    cancelPaidPromotionTimer() {},
     disableTwitchTsVideoGap: null,
     cancelPendingVolumeUserSet() {},
     fullWindowAnimation: null,
@@ -643,23 +623,21 @@ test('evicting an inactive Short does not close the current player panels', () =
   for (const panel of ['Metadata', 'Transcript', 'SponsorBlock', 'LiveChat', 'Comments', 'Playlist']) {
     context[`closeFullscreen${panel}`] = () => closed.push(panel)
   }
-  vm.runInNewContext(`${source}})`, context)
+  vm.runInNewContext(`${source}})`, connectPlayerScope(context))
   assert.deepEqual(closed, [])
 })
 
 // Includes coalesceTracksChanged, which only handleLoaded uses
-const handleLoadedSource = playerSource.slice(
-  playerSource.indexOf('const tracksChangedBatches = new WeakMap()'),
-  playerSource.indexOf('async function unloadForFormatSwitch() {')
-)
+const handleLoadedSource = ['const tracksChangedBatches =', 'async function coalesceTracksChanged(', 'function addVideoCaption(', 'async function handleLoaded(']
+  .map(playerStatement).join('\n')
 const pausedByUserSource = ['isAwaitingAutoplay', 'isPausedByUser']
-  .map(name => playerSource.match(new RegExp(`^function ${name}\\([\\s\\S]*?^}`, 'm'))[0])
+  .map(name => playerStatement(`function ${name}(`))
   .join('\n')
 for (const autoplay of [false, true]) {
   test(`Shorts controls show ${autoplay ? 'playing while autoplay is pending' : 'paused'} after loading without a playback event`, async () => {
     const shortsPaused = ref(false)
     const video = ref({ paused: true, autoplay, played: { length: 0 }, readyState: 1, duration: 30, videoWidth: 1080, videoHeight: 1920 })
-    const handleLoaded = vm.runInNewContext(`${pausedByUserSource}\n${handleLoadedSource}\nhandleLoaded`, {
+    const handleLoaded = vm.runInNewContext(`${pausedByUserSource}\n${handleLoadedSource}\nhandleLoaded`, connectPlayerScope({
       HTMLMediaElement: { HAVE_ENOUGH_DATA: 4 },
       initialAutoplayCanceled: false,
       shortsPaused,
@@ -690,7 +668,7 @@ for (const autoplay of [false, true]) {
       refreshAbRepeatMarkers() {},
       refreshTimestampNoteMarkers() {},
       applyPendingPresentationModes() {},
-    })
+    }))
 
     await handleLoaded()
     assert.equal(shortsPaused.value, !autoplay, 'the play/pause control must match the loaded media')

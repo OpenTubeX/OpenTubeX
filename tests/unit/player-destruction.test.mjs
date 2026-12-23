@@ -4,12 +4,12 @@ import test from 'node:test'
 import vm from 'node:vm'
 import { nextTick, ref } from 'vue'
 
-const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
-const start = source.indexOf('let playerDestruction = null')
-const destruction = source.slice(start, source.indexOf('\ndefineExpose({', start))
+import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
+
+const destruction = ['let playerDestruction = null', 'function destroyPlayer(', 'async function destroyPlayerRuntime('].map(playerStatement).join('\n')
 const castSource = readFileSync(new URL('../../node_modules/shaka-player/lib/cast/cast_proxy.js', import.meta.url), 'utf8')
 const shaka = { cast: {}, util: { FakeEventTarget: class { release() {} } }, ads: { AbstractAd: class {} } }
-vm.runInNewContext(castSource, { shaka, goog: { provide() {}, require() {} } })
+vm.runInNewContext(castSource, connectPlayerScope({ shaka, goog: { provide() {}, require() {} } }))
 
 function createPlayer() {
   let finishPlayer
@@ -40,7 +40,7 @@ function createPlayer() {
       await pending
     }
   }
-  const context = vm.createContext({
+  const context = vm.createContext(connectPlayerScope({
     player,
     ui,
     video,
@@ -49,14 +49,7 @@ function createPlayer() {
     foregroundLoadAbortController: null,
     repeatStatsTracker: null,
     repeatStatsLoopObserver: null,
-    screenWakeBinding: null,
-    androidFullscreenCleanup: null,
-    macFullscreenCleanup: null,
-    iosFullscreenCleanup: null,
-    iosCaptionsCleanup: null,
-    captionCueLayoutCleanup: null,
-    nativeCaptionTiming: null,
-    captionTextDisplayer: null,
+    releaseVideoBindings() {},
     process: { env: {} },
     document: { pictureInPictureElement: null },
     hasLoaded: ref(true),
@@ -72,7 +65,7 @@ function createPlayer() {
     applyCaptionTiming() {},
     cancelPendingVolumeUserSet() {},
     cancelSponsorBlockSkipSchedule() {},
-  })
+  }))
   const destroy = vm.runInContext(`${destruction}\ndestroyPlayer`, context)
   return { destroy, destroying, finish: () => finishPlayer(), calls, context, video, container }
 }
