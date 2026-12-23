@@ -248,6 +248,37 @@ function getId(account, kind, itemId) {
 }
 
 /**
+ * The IDs of an item's ratings by the channels of the sign-in in use, the
+ * channel in use first.
+ * @param {AccountRatingKind} kind
+ * @param {string} itemId
+ * @returns {string[]}
+ */
+function getChannelIds(kind, itemId) {
+  const account = store.getters.getYouTubeAccount
+  const id = getId(account, kind, itemId)
+  if (id === null) return []
+  const ids = new Set([id])
+  for (const profile of account.profiles ?? []) ids.add(accountRatingId(account.signInId, profile.pageId ?? '', kind, itemId))
+  return [...ids]
+}
+
+/**
+ * The count with the ratings each channel of the sign-in made here, which the
+ * loaded count lacks, unless it loaded since.
+ * @param {string[]} ids see `getChannelIds`
+ * @param {number | null} count as loaded
+ * @param {(id: string) => import('./accountActionState').ShownCount | null | undefined} getCount the count the rating was made with
+ * @param {(id: string) => boolean} hasOwn whether the rating adds to the count
+ */
+function countWithChannels(ids, count, getCount, hasOwn) {
+  if (count == null || ids.length === 0) return count
+  let shown = count
+  for (const id of ids) shown += countWithOwn(getCount(id), count, hasOwn(id)) - count
+  return Math.max(0, shown)
+}
+
+/**
  * The rating of the channel in use, as made here or read from YouTube.
  * @param {AccountRatingKind} kind
  * @param {string} itemId
@@ -259,16 +290,14 @@ export function getAccountRating(kind, itemId) {
 }
 
 /**
- * The count with the rating the channel in use made here: the like count, or
- * the vote count for polls.
+ * The count with the ratings the channels of the sign-in made here: the like
+ * count, or the vote count for polls.
  * @param {AccountRatingKind} kind
  * @param {string} itemId
  * @param {number | null} count as loaded
  */
 export function getShownAccountCount(kind, itemId, count) {
-  const id = getId(store.getters.getYouTubeAccount, kind, itemId)
-  if (id === null) return count
-  return countWithOwn(getKnownCount(id), count, addsToCount(kind, ratings.get(id)))
+  return countWithChannels(getChannelIds(kind, itemId), count, getKnownCount, id => addsToCount(kind, ratings.get(id)))
 }
 
 /**
@@ -473,6 +502,7 @@ export function getCommentRating(commentId) {
 }
 
 /**
+ * The like count with the likes the channels of the sign-in made here.
  * @param {string} commentId
  * @param {number} likeCount as loaded
  */
@@ -501,14 +531,12 @@ export function getVideoRating(videoId) {
 }
 
 /**
- * The dislike count with the dislike the channel in use made here.
+ * The dislike count with the dislikes the channels of the sign-in made here.
  * @param {string} videoId
  * @param {number | null} dislikeCount as loaded
  */
 export function getShownVideoDislikeCount(videoId, dislikeCount) {
-  const id = getId(store.getters.getYouTubeAccount, 'video', videoId)
-  if (id === null) return dislikeCount
-  return countWithOwn(secondaryCounts.get(id), dislikeCount, ratings.get(id) === 'DISLIKE')
+  return countWithChannels(getChannelIds('video', videoId), dislikeCount, id => secondaryCounts.get(id), id => ratings.get(id) === 'DISLIKE')
 }
 
 /**

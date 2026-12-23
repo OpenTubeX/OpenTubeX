@@ -6,7 +6,7 @@
       :aria-pressed="rating === 'LIKE'"
       :aria-label="hideCount
         ? t('YouTube Account.Like')
-        : t('Display Label', { label: t('YouTube Account.Like'), value: formatViewCount(likeCount, shortenViewCounts) })"
+        : t('Display Label', { label: t('YouTube Account.Like'), value: formattedLikeCount })"
       :title="t('YouTube Account.Like')"
       @click="rate('LIKE')"
     >
@@ -14,7 +14,7 @@
         :icon="['fas', rating === 'LIKE' ? 'thumbs-up-filled' : 'thumbs-up']"
         aria-hidden="true"
       />
-      <span v-if="!hideCount">{{ formatViewCount(likeCount, shortenViewCounts) }}</span>
+      <span v-if="!hideCount">{{ formattedLikeCount }}</span>
     </button>
     <button
       type="button"
@@ -90,7 +90,8 @@ import { FtIcon } from '@opentubex/icons'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 
 import store from '../../store/index'
-import { ERROR_TOAST_ICON, formatViewCount, showToast } from '../../helpers/utils'
+import { ERROR_TOAST_ICON, formatNumber, showToast } from '../../helpers/utils'
+import { isRoundedNumber } from '../../helpers/viewCounts'
 import { performYouTubeCommentAction } from '../../helpers/api/youtube-account'
 import { getYouTubeChannelKey } from '../../helpers/youtube-account-state'
 import { getCommentRating, getShownCommentLikeCount, rateComment } from '../../helpers/accountRatings'
@@ -106,6 +107,9 @@ const comments = inject(youTubeCommentsKey)
 
 const rating = computed(() => getCommentRating(props.comment.id) ?? 'INDIFFERENT')
 const likeCount = computed(() => getShownCommentLikeCount(props.comment.id, props.comment.likes ?? 0))
+// A count YouTube rounded stays rounded with the likes made here, like on YouTube.
+const formattedLikeCount = computed(() => formatNumber(likeCount.value,
+  props.shortenViewCounts && isRoundedNumber(props.comment.likes ?? 0) ? { notation: 'compact' } : undefined))
 const isOwnComment = computed(() => (comments.channelId.value !== null && props.comment.authorId === comments.channelId.value) ||
   (comments.postedBy.has(props.comment.id) && comments.postedBy.get(props.comment.id) === getYouTubeChannelKey(store.getters.getYouTubeAccount)))
 
