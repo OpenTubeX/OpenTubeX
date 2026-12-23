@@ -567,6 +567,14 @@ test('prefetches the codec that the player will choose, unless the video was lef
     const av1Unsupported = [video(699, 'av01.0.09M.10', 1920, 1080, 1_900_000), formats[3]]
     assert.equal(await pick(av1Unsupported, '1080', 'av1'), 137)
     assert.equal(await pick(av1Unsupported, 'auto', 'av1'), 137)
+    // It then plays a lower resolution of the preferred codec
+    const vp9Hdr = video(335, 'vp09.02.41.10', 1920, 1080, 3_000_000)
+    assert.equal(await pick([vp9Hdr, video(334, 'vp09.02.31.08', 1280, 720, 1_500_000), formats[3]], '1080', 'auto'), 334)
+    // The fallback only plays resolutions above all of the preferred codec's
+    const vp9WithGap = [video(243, 'vp9', 640, 360, 400_000), video(313, 'vp9', 3840, 2160, 15_000_000)]
+    assert.equal(await pick([...vp9WithGap, formats[2]], '1080', 'av1'), 243)
+    // Ultrawide videos count as the quality of their 16:9 equivalent
+    assert.equal(await pick([video(271, 'vp9', 2560, 1080, 6_000_000), video(247, 'vp9', 1280, 720, 1_400_000)], '1080', 'auto'), 247)
 
     // Leaving a video while its queries are pending keeps its prefetch from starting
     const requests = []
