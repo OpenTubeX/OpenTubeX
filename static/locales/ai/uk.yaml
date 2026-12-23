@@ -1335,6 +1335,7 @@ Settings:
     Auto Save Changes: Автоматично зберігати зміни
     Auto Save Playback Speed: Автоматично зберігати зміни швидкості відтворення
     Auto Save Video Quality: Автоматично зберігати зміни якості відео
+    Auto Save Audio Track: Автоматично зберігати зміни аудіотрека
     Auto Save Subtitles State: Автоматично зберігати зміни стану субтитрів
     Auto Save Volume: Автоматично зберігати зміни гучності
     Manage Saved Channels: Керувати збереженими каналами ({channelCount})
@@ -1349,6 +1350,8 @@ Settings:
     Add Setting: Запам’ятати ще одне налаштування цього каналу
     Add Subscribed Channel: Додати канал із підписок
     Video Quality: Якість відео
+    Audio Track: Аудіотрек
+    Original Audio: Оригінальний
     Subtitles Enabled: Субтитри ввімкнено
     Volume: Гучність
     Sections:
@@ -2446,6 +2449,8 @@ Video:
   Channel Playback Speed Saved: Швидкість відтворення для каналу збережено
   Save Channel Video Quality: Зберегти якість відео для каналу
   Channel Video Quality Saved: Якість відео для каналу збережено
+  Save Channel Audio Track: Зберегти аудіотрек для каналу
+  Channel Audio Track Saved: Аудіотрек для каналу збережено
   Save Channel Subtitles State: Зберегти стан субтитрів для каналу
   Channel Subtitles State Saved: Стан субтитрів для каналу збережено
   Save Channel Volume: Зберегти гучність для каналу

@@ -1,10 +1,7 @@
 import { getIOSMediaElementUrl } from '../../../helpers/player/iosMediaTransport'
 import { registerIOSMedia } from '../../../helpers/ytDlp'
-import store from '../../../store/index'
 import { LegacyQualitySelection } from '../player-components/LegacyQualitySelection'
-import { deduplicateAudioTracks, findMostSimilarAudioBandwidth } from '../../../helpers/player/utils'
-import { getDefaultAudioVariants } from '../../../helpers/player/defaultAudioTrack'
-import { getReadableLanguagesFromSettings } from '../../../helpers/original-text'
+import { findMostSimilarAudioBandwidth } from '../../../helpers/player/utils'
 import { avoidUnreachableGoogleVideoHost } from '../../../helpers/player/googleVideoFallback'
 import { findLegacyFormatForQuality } from '../../../helpers/player/legacyFormats'
 import { waitForYtDlpFormatAvailability } from '../../../helpers/player/ytDlpFormatAvailability'
@@ -25,17 +22,10 @@ function getQualityFromDimensions(width, height) {
 }
 
 /**
- * The languages the user reads, when dubs replace original audio in other languages.
- * @returns {string[] | null}
- */
-export function getAutoDubLanguages() {
-  return store.getters.getAutoSelectDubs ? getReadableLanguagesFromSettings() : null
-}
-
-/**
  * Changes the quality and audio track of adaptive streams, and switches between the legacy formats.
  * @param {import('./playerContext').PlayerContext & {
  *   playbackState: import('./playbackState').PlaybackState,
+ *   audioTracks: import('./useAudioTracks').AudioTracks,
  *   networkQuality: import('./useNetworkQualityLimit').NetworkQualityLimit,
  *   playbackIntent: import('./usePlaybackIntent').PlaybackIntent,
  *   playbackSpeed: import('./usePlayerPlaybackRate').PlayerPlaybackRate,
@@ -54,8 +44,10 @@ export function useQualitySelection({
   emit,
   events,
   video,
+  shortsNavigationSuspended,
   getPlayer,
   playbackState,
+  audioTracks,
   networkQuality,
   playbackIntent,
   playbackSpeed,
@@ -83,23 +75,6 @@ export function useQualitySelection({
   }
 
   /**
-   * Automatic quality starts with the main audio, so switch it to a dub in a
-   * readable language when the original audio is in none.
-   */
-  function selectReadableDubAudioTrack() {
-    const dubLanguages = getAutoDubLanguages()
-    if (!dubLanguages || !hasMultipleAudioTracks.value) return
-
-    const variants = getDefaultAudioVariants(getPlayer().getVariantTracks(), dubLanguages)
-    if (variants.length === 0 || variants.some(variant => variant.active)) return
-
-    const { language, label } = variants[0]
-    const track = [...deduplicateAudioTracks(getPlayer().getAudioTracks()).values()]
-      .find(audioTrack => audioTrack.language === language && audioTrack.label === label)
-    if (track) getPlayer().selectAudioTrack(track)
-  }
-
-  /**
    * @param {number} quality
    * @param {number | undefined} audioBandwidth
    * @param {string | undefined} label
@@ -118,7 +93,7 @@ export function useQualitySelection({
     } else if (language && variants.some(variant => variant.language === language)) {
       variants = variants.filter(variant => variant.language === language)
     } else if (hasMultipleAudioTracks.value) {
-      variants = getDefaultAudioVariants(variants, getAutoDubLanguages())
+      variants = audioTracks.chooseAudioVariants(variants)
     }
 
     // In the codecs that automatic quality would play, so the preferred codec
@@ -165,7 +140,7 @@ export function useQualitySelection({
 
     if (keepActiveQuality) {
       const active = getPlayer().getVariantTracks().find(track => track.active)
-      // Playback starts with the main audio, which a readable dub may replace
+      // Playback can start with another audio track than the chosen one
       if (active && active.language === chosenVariant.language && active.label === chosenVariant.label &&
         getDashQualityFromDimensions(active.width, active.height) ===
         getDashQualityFromDimensions(chosenVariant.width, chosenVariant.height)) return
@@ -370,6 +345,8 @@ export function useQualitySelection({
   }
 
   function emitChosenQuality() {
+    // A retained Short that is hidden must not change the quality of the one that is shown
+    if (shortsNavigationSuspended.value) return
     if (props.format === 'legacy' || getPlayer().getConfiguration().abr.enabled) {
       return
     }
@@ -387,7 +364,6 @@ export function useQualitySelection({
 
   return {
     getActiveVariantQuality,
-    selectReadableDubAudioTrack,
     setDashQuality,
     setLegacyQuality,
     getLegacyFormatSelection: () => legacyFormatSelection,

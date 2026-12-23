@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { getDefaultAudioVariants } from '../../src/renderer/helpers/player/defaultAudioTrack.js'
+import { getAudioTrackLanguage, getDefaultAudioVariants } from '../../src/renderer/helpers/player/defaultAudioTrack.js'
 import { preferOriginalHlsAudio } from '../../src/renderer/helpers/player/hlsAudioTracks.js'
 import { getReadableLanguages } from '../../src/renderer/helpers/readable-languages.js'
 
@@ -51,10 +51,53 @@ test('plays a dub in the most preferred readable language when the original audi
   const englishDub360p = { ...englishDub }
   const variants = [original, descriptive, germanDub, englishDub, englishDub360p]
 
-  assert.deepEqual(getDefaultAudioVariants(variants, readableLanguages), [englishDub, englishDub360p])
-  assert.deepEqual(getDefaultAudioVariants(variants, ['de']), [germanDub])
+  assert.deepEqual(getDefaultAudioVariants(variants, { dubLanguages: readableLanguages }), [englishDub, englishDub360p])
+  assert.deepEqual(getDefaultAudioVariants(variants, { dubLanguages: ['de'] }), [germanDub])
   // Without a setting, a readable original or a readable dub, the original audio plays
   assert.deepEqual(getDefaultAudioVariants(variants), [original])
-  assert.deepEqual(getDefaultAudioVariants(variants, ['it', 'en']), [original])
-  assert.deepEqual(getDefaultAudioVariants(variants, ['fr']), [original])
+  assert.deepEqual(getDefaultAudioVariants(variants, { dubLanguages: ['it', 'en'] }), [original])
+  assert.deepEqual(getDefaultAudioVariants(variants, { dubLanguages: ['fr'] }), [original])
+})
+
+test('plays the picked track, else the channel language, else what the video would play without them', () => {
+  const original = { language: 'en-US', label: 'English original', audioRoles: ['main'] }
+  const stableVolume = { language: 'en-US', label: 'English original (Stable Volume)', audioRoles: ['drc'] }
+  const descriptive = { language: 'fr', label: 'French descriptive', audioRoles: ['descriptive'] }
+  const spanishDub = { language: 'es-US', label: 'Spanish (United States)', audioRoles: ['dubbed'] }
+  const germanDub = { language: 'de-DE', label: 'German', audioRoles: ['dubbed-auto'] }
+  const variants = [stableVolume, descriptive, spanishDub, original, germanDub]
+  const choose = choice => getDefaultAudioVariants(variants, choice)
+
+  assert.deepEqual(choose({ channelLanguage: 'de-DE' }), [germanDub])
+  // Videos can have another variant of the language
+  assert.deepEqual(choose({ channelLanguage: 'es-419' }), [spanishDub])
+  // Never the audio description, and what plays anyway when the video lacks the language
+  assert.deepEqual(choose({ channelLanguage: 'fr' }), [original])
+  assert.deepEqual(choose({ channelLanguage: 'ja', dubLanguages: ['de'] }), [germanDub])
+  // Keeps automatic dubs off for the channel
+  assert.deepEqual(choose({ channelLanguage: 'original', dubLanguages: ['de'] }), [original])
+
+  assert.deepEqual(choose({ picked: { label: 'English original (Stable Volume)', language: 'original' }, channelLanguage: 'de-DE' }), [stableVolume])
+  // Another source of the video can label its tracks differently
+  assert.deepEqual(choose({ picked: { label: 'Deutsch - dubbed-auto', language: 'de' }, channelLanguage: 'es' }), [germanDub])
+  assert.deepEqual(choose({ picked: { label: 'Englisch - original', language: 'original' }, channelLanguage: 'es' }), [original])
+
+  // or lack the picked track, which leaves the channel's
+  assert.deepEqual(choose({ picked: { label: 'Japanese', language: 'ja' }, channelLanguage: 'es', dubLanguages: ['de'] }), [spanishDub])
+
+  // HLS tracks have no roles, and some players mark none as the original
+  const hls = [{ language: 'en', label: 'English', primary: true }, { language: 'de', label: 'German', primary: false }]
+  assert.deepEqual(getDefaultAudioVariants(hls, { channelLanguage: 'de' }), [hls[1]])
+  const unmarked = hls.map(variant => ({ ...variant, primary: false }))
+  assert.deepEqual(getDefaultAudioVariants(unmarked, { channelLanguage: 'de' }), [unmarked[1]])
+})
+
+test('saves the original audio or a language only for videos with several languages', () => {
+  const original = { language: 'en-US', audioRoles: ['main'] }
+  const stableVolume = { language: 'en-US', audioRoles: ['drc'] }
+  const dub = { language: 'de-DE', audioRoles: ['dubbed'] }
+  assert.equal(getAudioTrackLanguage([original, stableVolume, dub], 'en-US'), 'original')
+  assert.equal(getAudioTrackLanguage([original, stableVolume, dub], 'de-DE'), 'de-DE')
+  assert.equal(getAudioTrackLanguage([original, stableVolume], 'en-US'), null)
+  assert.equal(getAudioTrackLanguage([], undefined), null)
 })

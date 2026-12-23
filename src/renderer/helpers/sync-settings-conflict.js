@@ -59,6 +59,11 @@ const LIST_SETTINGS = {
   followedRssFeeds: { json: false, id: item => item?.url },
 }
 
+// JSON objects with a value for each channel
+const CHANNEL_VALUE_SETTINGS = new Set([
+  'channelPlaybackSpeeds', 'channelVideoQualities', 'channelAudioTracks', 'channelSubtitlesStates',
+])
+
 // Groups that devices create, edit and fill one at a time, by the field that
 // lists their members
 const GROUP_SETTINGS = {
@@ -67,7 +72,7 @@ const GROUP_SETTINGS = {
 }
 
 export function isListSetting(key) {
-  return Object.hasOwn(LIST_SETTINGS, key) || Object.hasOwn(GROUP_SETTINGS, key)
+  return Object.hasOwn(LIST_SETTINGS, key) || Object.hasOwn(GROUP_SETTINGS, key) || CHANNEL_VALUE_SETTINGS.has(key)
 }
 
 function parseListSetting(key, value) {
@@ -75,6 +80,15 @@ function parseListSetting(key, value) {
   try {
     const list = JSON.parse(value)
     return Array.isArray(list) ? list : null
+  } catch {
+    return null
+  }
+}
+
+function parseChannelValues(value) {
+  try {
+    const values = JSON.parse(value)
+    return isRecord(values) ? values : null
   } catch {
     return null
   }
@@ -114,6 +128,7 @@ function mergeEditedFields(local, base, remote) {
 export function mergeSettingListEntry(options) {
   const { key, value, old, remoteEntry, localUpdatedAt, now } = options
   if (Object.hasOwn(GROUP_SETTINGS, key)) return mergeGroupsEntry(options)
+  if (CHANNEL_VALUE_SETTINGS.has(key)) return mergeChannelValuesEntry(options)
   const local = parseListSetting(key, value)
   const remote = remoteEntry && parseListSetting(key, remoteEntry.value)
   const base = old ? parseListSetting(key, old.value) : []
@@ -152,6 +167,32 @@ export function mergeSettingListEntry(options) {
     value: json ? JSON.stringify(list) : list,
     updatedAt: Math.max(localUpdatedAt ?? now, remoteEntry.updatedAt),
   }
+}
+
+/**
+ * Merges the values saved per channel, such as playback speeds, by channel
+ * against the last synced ones, so values saved or forgotten for different
+ * channels on two devices before they synced are all kept. When both devices
+ * changed the same channel, the later edit wins.
+ */
+function mergeChannelValuesEntry(options) {
+  const { key, value, old, remoteEntry, localUpdatedAt, now } = options
+  const local = parseChannelValues(value)
+  const remote = remoteEntry && parseChannelValues(remoteEntry.value)
+  const base = old ? parseChannelValues(old.value) : {}
+  if (!local || !remote || !base) return mergeSettingEntry(options)
+
+  // Without synced values, only an edit here can be newer than the server's
+  const editedAt = localUpdatedAt ?? (old ? now : 0)
+  const merged = { ...remote }
+  for (const channelId of new Set([...Object.keys(base), ...Object.keys(local)])) {
+    if (areJsonValuesEqual(local[channelId], base[channelId])) continue
+    if (!areJsonValuesEqual(remote[channelId], base[channelId]) && editedAt < remoteEntry.updatedAt) continue
+    if (Object.hasOwn(local, channelId)) merged[channelId] = local[channelId]
+    else delete merged[channelId]
+  }
+  if (areJsonValuesEqual(merged, remote)) return remoteEntry
+  return { key, value: JSON.stringify(merged), updatedAt: Math.max(editedAt, remoteEntry.updatedAt) }
 }
 
 const membersOf = (group, membersKey) => Array.isArray(group?.[membersKey]) ? group[membersKey] : []

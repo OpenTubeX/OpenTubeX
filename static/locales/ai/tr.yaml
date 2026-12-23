@@ -1335,6 +1335,7 @@ Settings:
     Auto Save Changes: Değişiklikleri otomatik kaydet
     Auto Save Playback Speed: Oynatma hızı değişikliklerini otomatik kaydet
     Auto Save Video Quality: Video kalitesi değişikliklerini otomatik kaydet
+    Auto Save Audio Track: Ses parçası değişikliklerini otomatik kaydet
     Auto Save Subtitles State: Alt yazı durumu değişikliklerini otomatik kaydet
     Auto Save Volume: Ses düzeyi değişikliklerini otomatik kaydet
     Manage Saved Channels: 'Kayıtlı Kanalları Yönet ({channelCount})'
@@ -1349,6 +1350,8 @@ Settings:
     Add Setting: Bu kanal için başka bir ayarı hatırla
     Add Subscribed Channel: Abone olunan kanalı ekle
     Video Quality: Video Kalitesi
+    Audio Track: Ses parçası
+    Original Audio: Orijinal
     Subtitles Enabled: Alt Yazılar Etkin
     Volume: Ses Düzeyi
     Sections:
@@ -2444,6 +2447,8 @@ Video:
   Channel Playback Speed Saved: Kanal Oynatma Hızı Kaydedildi
   Save Channel Video Quality: Kanal Video Kalitesini Kaydet
   Channel Video Quality Saved: Kanal Video Kalitesi Kaydedildi
+  Save Channel Audio Track: Kanal Ses Parçasını Kaydet
+  Channel Audio Track Saved: Kanal Ses Parçası Kaydedildi
   Save Channel Subtitles State: Kanal Alt Yazı Durumunu Kaydet
   Channel Subtitles State Saved: Kanal Alt Yazı Durumu Kaydedildi
   Save Channel Volume: Kanal Ses Düzeyini Kaydet

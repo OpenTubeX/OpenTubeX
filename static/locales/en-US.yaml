@@ -2081,6 +2081,7 @@ Settings:
     Auto Save Changes: "Automatically save changes"
     Auto Save Playback Speed: Automatically save playback speed changes
     Auto Save Video Quality: Automatically save video quality changes
+    Auto Save Audio Track: Automatically save audio track changes
     Auto Save Subtitles State: Automatically save subtitle state changes
     Auto Save Volume: Automatically save volume changes
     Manage Saved Channels: "Manage saved channels ({channelCount})"
@@ -2095,6 +2096,8 @@ Settings:
     Add Setting: Remember another setting for this channel
     Add Subscribed Channel: Add subscribed channel
     Video Quality: "Video quality"
+    Audio Track: Audio track
+    Original Audio: Original
     Subtitles Enabled: "Subtitles enabled"
     Volume: Volume
     Sections:
@@ -3463,6 +3466,8 @@ Video:
   Channel Playback Speed Saved: Channel Playback Speed Saved
   Save Channel Video Quality: Save Channel Video Quality
   Channel Video Quality Saved: Channel Video Quality Saved
+  Save Channel Audio Track: Save Channel Audio Track
+  Channel Audio Track Saved: Channel Audio Track Saved
   Save Channel Subtitles State: Save Channel Subtitles State
   Channel Subtitles State Saved: Channel Subtitles State Saved
   Save Channel Volume: Save Channel Volume

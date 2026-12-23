@@ -1334,6 +1334,7 @@ Settings:
     Auto Save Changes: 自动保存更改
     Auto Save Playback Speed: 自动保存播放速度更改
     Auto Save Video Quality: 自动保存视频画质更改
+    Auto Save Audio Track: 自动保存音轨更改
     Auto Save Subtitles State: 自动保存字幕开关状态更改
     Auto Save Volume: 自动保存音量更改
     Manage Saved Channels: 管理已保存的频道（{channelCount}）
@@ -1348,6 +1349,8 @@ Settings:
     Add Setting: 为该频道记住其他设置
     Add Subscribed Channel: 添加已订阅的频道
     Video Quality: 视频画质
+    Audio Track: 音轨
+    Original Audio: 原声
     Subtitles Enabled: 字幕已启用
     Volume: 音量
     Sections:
@@ -2443,6 +2446,8 @@ Video:
   Channel Playback Speed Saved: 频道播放速度已保存
   Save Channel Video Quality: 保存频道视频画质
   Channel Video Quality Saved: 频道视频画质已保存
+  Save Channel Audio Track: 保存频道音轨
+  Channel Audio Track Saved: 频道音轨已保存
   Save Channel Subtitles State: 保存频道字幕状态
   Channel Subtitles State Saved: 频道字幕状态已保存
   Save Channel Volume: 保存频道音量

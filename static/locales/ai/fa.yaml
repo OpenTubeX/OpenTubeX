@@ -1373,6 +1373,7 @@ Settings:
     Auto Save Changes: ذخیرهٔ خودکار تغییرات
     Auto Save Playback Speed: ذخیرهٔ خودکار تغییرات سرعت پخش
     Auto Save Video Quality: ذخیرهٔ خودکار تغییرات کیفیت ویدیو
+    Auto Save Audio Track: ذخیرهٔ خودکار تغییرات تراک صوتی
     Auto Save Subtitles State: ذخیرهٔ خودکار تغییرات وضعیت زیرنویس
     Auto Save Volume: ذخیرهٔ خودکار تغییرات بلندی صدا
     Manage Saved Channels: مدیریت کانال‌های ذخیره‌شده ({channelCount})
@@ -1387,6 +1388,8 @@ Settings:
     Add Setting: به‌خاطر سپردن تنظیمی دیگر برای این کانال
     Add Subscribed Channel: افزودن کانال مشترک‌شده
     Video Quality: کیفیت ویدیو
+    Audio Track: تراک صوتی
+    Original Audio: اصلی
     Subtitles Enabled: زیرنویس فعال است
     Volume: بلندی صدا
     Sections:
@@ -2524,6 +2527,8 @@ Video:
   Channel Playback Speed Saved: سرعت پخش کانال ذخیره شد
   Save Channel Video Quality: ذخیرهٔ کیفیت ویدیوی کانال
   Channel Video Quality Saved: کیفیت ویدیوی کانال ذخیره شد
+  Save Channel Audio Track: ذخیرهٔ تراک صوتی کانال
+  Channel Audio Track Saved: تراک صوتی کانال ذخیره شد
   Save Channel Subtitles State: ذخیرهٔ وضعیت زیرنویس کانال
   Channel Subtitles State Saved: وضعیت زیرنویس کانال ذخیره شد
   Save Channel Volume: ذخیرهٔ صدای کانال

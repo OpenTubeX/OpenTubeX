@@ -37,7 +37,7 @@ test('activity describes only changed settings with stable keys and omits initia
     version: 1, type: 'activity', deviceId: 'device', deviceName: 'Laptop', changes: [{ key: 'baseTheme', value: 'light' }],
   })
   assert.equal(createSyncActivity('settings', before, [{ key: 'baseTheme', value: 'x'.repeat(10000) }], 'device', 'Laptop').changes[0].value, null)
-  for (const key of ['channelPlaybackSpeeds', 'channelVolumes', 'channelSubtitlesStates', 'channelVideoQualities', 'playlistReverseStates', 'sponsorBlockDraftSegmentsByVideoId']) {
+  for (const key of ['channelPlaybackSpeeds', 'channelVolumes', 'channelSubtitlesStates', 'channelVideoQualities', 'channelAudioTracks', 'playlistReverseStates', 'sponsorBlockDraftSegmentsByVideoId']) {
     assert.equal(createSyncActivity('settings', [{ key, value: '{}' }], [{ key, value: '{"video":2}' }], 'device', 'Laptop'), null)
   }
   for (const collection of ['history', 'seenVideos', 'seenPosts', 'seenRssItems', 'sessions', 'sessionsV2']) {

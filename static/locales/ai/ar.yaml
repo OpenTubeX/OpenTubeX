@@ -1292,6 +1292,7 @@ Settings:
     Auto Save Changes: حفظ التغييرات تلقائيًا
     Auto Save Playback Speed: حفظ تغييرات سرعة التشغيل تلقائيًا
     Auto Save Video Quality: حفظ تغييرات جودة الفيديو تلقائيًا
+    Auto Save Audio Track: حفظ تغييرات المسار الصوتي تلقائيًا
     Auto Save Subtitles State: حفظ تغييرات حالة الترجمة تلقائيًا
     Auto Save Volume: حفظ تغييرات مستوى الصوت تلقائيًا
     Manage Saved Channels: إدارة القنوات المحفوظة ({channelCount})
@@ -1306,6 +1307,8 @@ Settings:
     Add Setting: تذكر إعدادًا آخر لهذه القناة
     Add Subscribed Channel: إضافة قناة مشترك بها
     Video Quality: جودة الفيديو
+    Audio Track: المسار الصوتي
+    Original Audio: الأصلي
     Subtitles Enabled: تم تمكين الترجمات
     Volume: مستوى الصوت
     Sections:
@@ -2434,6 +2437,8 @@ Video:
   Channel Playback Speed Saved: تم حفظ سرعة تشغيل القناة
   Save Channel Video Quality: حفظ جودة فيديو القناة
   Channel Video Quality Saved: تم حفظ جودة فيديو القناة
+  Save Channel Audio Track: حفظ المسار الصوتي للقناة
+  Channel Audio Track Saved: تم حفظ المسار الصوتي للقناة
   Save Channel Subtitles State: حفظ حالة ترجمة القناة
   Channel Subtitles State Saved: تم حفظ حالة ترجمات القناة
   Save Channel Volume: حفظ حجم القناة

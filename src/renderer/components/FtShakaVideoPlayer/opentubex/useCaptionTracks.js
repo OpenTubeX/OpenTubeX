@@ -1,6 +1,6 @@
 import { toNativeWebVtt, toStyledYouTubeCaptionUrl } from '../../../helpers/player/youtubeTimedText'
 import { files as platformFiles } from '../../../platform/files'
-import { computed, shallowRef } from 'vue'
+import { computed, onActivated, shallowRef } from 'vue'
 import shaka from 'shaka-player'
 import store from '../../../store/index'
 import { getSubtitleRequestUrl, isTranslatedCaptionUrl } from '../../../helpers/player/subtitleCookies'
@@ -110,6 +110,11 @@ export function useCaptionTracks({
   setRestoreCaptionIndex,
   showOverlayControls,
 }) {
+  // Retained Shorts players share the page's value with the other players
+  onActivated(() => {
+    if (hasLoaded.value) emit('subtitles-state-updated', getPlayer().getTextTracks().some(track => track.active))
+  })
+
   const preferredCaptionLocale = computed(() => {
     return store.getters.getPreferredCaptionLocale || locale.value
   })

@@ -1335,6 +1335,7 @@ Settings:
     Auto Save Changes: Enrollañ ar c’hemmoù ent emgefre
     Auto Save Playback Speed: "Enrollañ ent emgefreek ar c'hemmoù d'an tizh lenn"
     Auto Save Video Quality: "Enrollañ ent emgefreek ar c'hemmoù d'ar perzhded video"
+    Auto Save Audio Track: "Enrollañ ent emgefreek ar c'hemmoù roudenn aodio"
     Auto Save Subtitles State: "Enrollañ ent emgefreek ar c'hemmoù da stad an istitloù"
     Auto Save Volume: "Enrollañ ent emgefreek ar c'hemmoù da live ar son"
     Manage Saved Channels: "Merañ ar chadennoù enrollet ({channelCount})"
@@ -1349,6 +1350,8 @@ Settings:
     Add Setting: "Derc'hel soñj eus un arventenn all evit ar chadenn-mañ"
     Add Subscribed Channel: Ouzhpennañ ur chadenn koumanantet
     Video Quality: "Perzhded ar video"
+    Audio Track: Roudenn aodio
+    Original Audio: Orin
     Subtitles Enabled: "Istitloù gweredekaet"
     Volume: "Live ar son"
     Sections:
@@ -2446,6 +2449,8 @@ Video:
   Channel Playback Speed Saved: "Enrollet eo bet tizh lenn ar chadenn"
   Save Channel Video Quality: "Enrollañ perzhded video ar chadenn"
   Channel Video Quality Saved: "Enrollet eo bet perzhded video ar chadenn"
+  Save Channel Audio Track: Enrollañ roudenn aodio ar chadenn
+  Channel Audio Track Saved: Enrollet eo bet roudenn aodio ar chadenn
   Save Channel Subtitles State: "Enrollañ stad istitloù ar chadenn"
   Channel Subtitles State Saved: "Enrollet eo bet stad istitloù ar chadenn"
   Save Channel Volume: "Enrollañ live son ar chadenn"

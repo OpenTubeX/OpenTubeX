@@ -1350,6 +1350,7 @@ Settings:
     Auto Save Changes: Wijzigingen automatisch opslaan
     Auto Save Playback Speed: Wijzigingen in afspeelsnelheid automatisch opslaan
     Auto Save Video Quality: Wijzigingen in videokwaliteit automatisch opslaan
+    Auto Save Audio Track: Wijzigingen in audiospoor automatisch opslaan
     Auto Save Subtitles State: Wijzigingen in ondertitelingsstatus automatisch opslaan
     Auto Save Volume: Wijzigingen in volume automatisch opslaan
     Manage Saved Channels: Opgeslagen kanalen beheren ({channelCount})
@@ -1364,6 +1365,8 @@ Settings:
     Add Setting: Nog een instelling voor dit kanaal onthouden
     Add Subscribed Channel: Geabonneerd kanaal toevoegen
     Video Quality: Videokwaliteit
+    Audio Track: Audiospoor
+    Original Audio: Origineel
     Subtitles Enabled: Ondertiteling ingeschakeld
     Volume: Volume
     Sections:
@@ -2495,6 +2498,8 @@ Video:
   Channel Playback Speed Saved: Afspeelsnelheid voor kanaal opgeslagen
   Save Channel Video Quality: Videokwaliteit voor kanaal opslaan
   Channel Video Quality Saved: Videokwaliteit voor kanaal opgeslagen
+  Save Channel Audio Track: Audiospoor voor kanaal opslaan
+  Channel Audio Track Saved: Audiospoor voor kanaal opgeslagen
   Save Channel Subtitles State: Ondertitelingsstatus voor kanaal opslaan
   Channel Subtitles State Saved: Ondertitelingsstatus voor kanaal opgeslagen
   Save Channel Volume: Volume voor kanaal opslaan

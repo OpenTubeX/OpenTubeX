@@ -750,6 +750,7 @@ export const SETTINGS_SEARCH_SETTING_KEYS = {
   channel: {
     'Settings.Channel Settings.Auto Save Playback Speed': 'autoUpdateChannelPlaybackSpeeds',
     'Settings.Channel Settings.Auto Save Video Quality': 'autoUpdateChannelVideoQualities',
+    'Settings.Channel Settings.Auto Save Audio Track': 'autoUpdateChannelAudioTracks',
     'Settings.Channel Settings.Auto Save Subtitles State': 'autoUpdateChannelSubtitlesStates',
     'Settings.Channel Settings.Auto Save Volume': 'autoUpdateChannelVolumes'
   }
@@ -880,6 +881,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
       'Auto Save Changes',
       'Auto Save Playback Speed',
       'Auto Save Video Quality',
+      'Auto Save Audio Track',
       'Auto Save Subtitles State',
       'Auto Save Volume'
     ]

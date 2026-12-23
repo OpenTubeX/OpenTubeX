@@ -1608,6 +1608,7 @@ Settings:
     Auto Save Changes: Desa els canvis automàticament
     Auto Save Playback Speed: Desa automàticament els canvis de velocitat de reproducció
     Auto Save Video Quality: Desa automàticament els canvis de qualitat del vídeo
+    Auto Save Audio Track: "Desa automàticament els canvis de pista d'àudio"
     Auto Save Subtitles State: "Desa automàticament els canvis d'estat dels subtítols"
     Auto Save Volume: Desa automàticament els canvis de volum
     Manage Saved Channels: Gestiona els canals desats ({channelCount})
@@ -1622,6 +1623,8 @@ Settings:
     Add Setting: Recorda una altra opció per a aquest canal
     Add Subscribed Channel: Afegeix un canal subscrit
     Video Quality: Qualitat del vídeo
+    Audio Track: "Pista d'àudio"
+    Original Audio: Original
     Subtitles Enabled: Subtítols activats
     Volume: Volum
     Sections:
@@ -2895,6 +2898,8 @@ Video:
   Channel Playback Speed Saved: S'ha desat la velocitat de reproducció del canal
   Save Channel Video Quality: Desa la qualitat de vídeo del canal
   Channel Video Quality Saved: S'ha desat la qualitat de vídeo del canal
+  Save Channel Audio Track: "Desa la pista d'àudio del canal"
+  Channel Audio Track Saved: "S'ha desat la pista d'àudio del canal"
   Save Channel Subtitles State: Desa l'estat dels subtítols del canal
   Channel Subtitles State Saved: S'ha desat l'estat dels subtítols del canal
   Save Channel Volume: Desa el volum del canal

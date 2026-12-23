@@ -1541,6 +1541,7 @@ Settings:
     Auto Save Changes: Samodejno shrani spremembe
     Auto Save Playback Speed: Samodejno shrani spremembe hitrosti predvajanja
     Auto Save Video Quality: Samodejno shrani spremembe kakovosti videa
+    Auto Save Audio Track: Samodejno shrani spremembe zvočnega posnetka
     Auto Save Subtitles State: Samodejno shrani spremembe stanja podnapisov
     Auto Save Volume: Samodejno shrani spremembe glasnosti
     Manage Saved Channels: Upravljaj shranjene kanale ({channelCount})
@@ -1555,6 +1556,8 @@ Settings:
     Add Setting: Zapomni si še eno nastavitev za ta kanal
     Add Subscribed Channel: Dodaj naročen kanal
     Video Quality: Kakovost videoposnetka
+    Audio Track: Zvočni posnetek
+    Original Audio: Izvirnik
     Subtitles Enabled: Podnapisi so omogočeni
     Volume: Glasnost
     Sections:
@@ -2827,6 +2830,8 @@ Video:
   Channel Playback Speed Saved: Hitrost predvajanja za kanal je shranjena
   Save Channel Video Quality: Shrani kakovost videoposnetkov za kanal
   Channel Video Quality Saved: Kakovost videoposnetkov za kanal je shranjena
+  Save Channel Audio Track: Shrani zvočni posnetek za kanal
+  Channel Audio Track Saved: Zvočni posnetek za kanal je shranjen
   Save Channel Subtitles State: Shrani stanje podnapisov za kanal
   Channel Subtitles State Saved: Stanje podnapisov za kanal je shranjeno
   Save Channel Volume: Shrani glasnost za kanal

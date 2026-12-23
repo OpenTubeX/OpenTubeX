@@ -1,7 +1,17 @@
+import { findCaptionByLocale } from '../../../captionLanguages.js'
 import { selectReadableDub } from '../readable-languages.js'
 
+/** Saved instead of a language for the audio that each video was made with */
+export const ORIGINAL_AUDIO = 'original'
+
+/**
+ * An audio track the user picked, to find it again in another source of the video.
+ * @typedef {{ label: string | null, language: string | null }} PickedAudioTrack
+ *   `language` is `ORIGINAL_AUDIO` or a language, `null` when the video has only one
+ */
+
 // DASH manifests mark dubs `dub`, SABR ones `dubbed` or `dubbed-auto`
-const DUB_ROLES = new Set(['dub', 'dubbed', 'dubbed-auto'])
+export const DUB_ROLES = ['dub', 'dubbed', 'dubbed-auto']
 
 /**
  * DASH/SABR use the main role; HLS uses the primary flag from DEFAULT=YES.
@@ -18,22 +28,54 @@ function getOriginalAudioVariants(variants) {
 }
 
 /**
- * The variants of the audio track to play when the user hasn't picked one: the
- * original audio, or a dub in a readable language when the original audio is in none.
+ * The value to save for a track of the video: its language, or `ORIGINAL_AUDIO`.
  * @param {shaka.extern.Track[]} variants
- * @param {string[] | null} [dubLanguages] the readable languages, when dubs replace other languages
+ * @param {string | undefined} language the track's language
+ * @returns {string | null} `null` when the video has audio in one language only
+ */
+export function getAudioTrackLanguage(variants, language) {
+  const languages = new Set(variants.map(variant => variant.language).filter(tag => tag && tag !== 'und'))
+  if (languages.size < 2 || !language || !languages.has(language)) return null
+
+  const original = getOriginalAudioVariants(variants)
+  return original !== variants && original.some(variant => variant.language === language) ? ORIGINAL_AUDIO : language
+}
+
+/**
+ * The variants of the audio track to play: the one the user picked for the video, else the
+ * one in the channel's language, else a dub in a readable language when the original audio is
+ * in none, else the original audio.
+ * @param {shaka.extern.Track[]} variants
+ * @param {object} [choice]
+ * @param {PickedAudioTrack | null} [choice.picked]
+ * @param {string | null} [choice.channelLanguage] `ORIGINAL_AUDIO` or a language
+ * @param {string[] | null} [choice.dubLanguages] the readable languages, when dubs replace other languages
  * @returns {shaka.extern.Track[]}
  */
-export function getDefaultAudioVariants(variants, dubLanguages = null) {
-  const original = getOriginalAudioVariants(variants)
-  if (!dubLanguages || original === variants) return original
+export function getDefaultAudioVariants(variants, { picked = null, channelLanguage = null, dubLanguages = null } = {}) {
+  if (picked?.label) {
+    const labeled = variants.filter(variant => variant.label === picked.label)
+    if (labeled.length > 0) return labeled
+  }
 
+  const original = getOriginalAudioVariants(variants)
   const originalSet = new Set(original)
   // HLS dubs have no roles, unlike its descriptive tracks
   const dubs = variants.filter(variant => !originalSet.has(variant) &&
-    (variant.audioRoles?.length ? variant.audioRoles.some(role => DUB_ROLES.has(role)) : variant.primary === false))
-  const dub = selectReadableDub(original, dubs, dubLanguages)
-  if (!dub) return original
+    (variant.audioRoles?.length ? variant.audioRoles.some(role => DUB_ROLES.includes(role)) : variant.primary === false))
+  const candidates = [...original, ...dubs]
+  /** @param {shaka.extern.Track} track */
+  const getTrackVariants = track => candidates
+    .filter(variant => variant.language === track.language && variant.label === track.label)
 
-  return dubs.filter(variant => variant.language === dub.language && variant.label === dub.label)
+  // Another source of the video can label its tracks differently, or lack the picked one
+  for (const language of [picked?.language, channelLanguage]) {
+    if (language === ORIGINAL_AUDIO) return original
+    const track = language && findCaptionByLocale(candidates, language)
+    if (track) return getTrackVariants(track)
+  }
+
+  if (!dubLanguages || original === variants) return original
+  const dub = selectReadableDub(original, dubs, dubLanguages)
+  return dub ? getTrackVariants(dub) : original
 }

@@ -1338,6 +1338,7 @@ Settings:
     Auto Save Changes: Cadw newidiadau’n awtomatig
     Auto Save Playback Speed: "Cadw newidiadau i'r cyflymder chwarae'n awtomatig"
     Auto Save Video Quality: "Cadw newidiadau i ansawdd y fideo'n awtomatig"
+    Auto Save Audio Track: "Cadw newidiadau i'r trac sain yn awtomatig"
     Auto Save Subtitles State: "Cadw newidiadau i gyflwr yr isdeitlau'n awtomatig"
     Auto Save Volume: Cadw newidiadau i lefel y sain yn awtomatig
     Manage Saved Channels: Rheoli sianeli a gadwyd ({channelCount})
@@ -1352,6 +1353,8 @@ Settings:
     Add Setting: Cofio gosodiad arall ar gyfer y sianel hon
     Add Subscribed Channel: Ychwanegu sianel rydych wedi tanysgrifio iddi
     Video Quality: Ansawdd fideo
+    Audio Track: Trac sain
+    Original Audio: Gwreiddiol
     Subtitles Enabled: Isdeitlau wedi'u galluogi
     Volume: Lefel y sain
     Sections:
@@ -2464,6 +2467,8 @@ Video:
   Channel Playback Speed Saved: Mae cyflymder chwarae'r sianel wedi'i gadw
   Save Channel Video Quality: Cadw ansawdd fideo'r sianel
   Channel Video Quality Saved: Mae ansawdd fideo'r sianel wedi'i gadw
+  Save Channel Audio Track: Cadw trac sain y sianel
+  Channel Audio Track Saved: "Mae trac sain y sianel wedi'i gadw"
   Save Channel Subtitles State: Cadw cyflwr isdeitlau'r sianel
   Channel Subtitles State Saved: Mae cyflwr isdeitlau'r sianel wedi'i gadw
   Save Channel Volume: Cadw lefel sain y sianel

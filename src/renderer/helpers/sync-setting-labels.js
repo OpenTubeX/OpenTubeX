@@ -19,6 +19,7 @@ export const SYNC_SETTING_LABELS = {
   autoplayCommentAnimations: 'Settings.General Settings.Autoplay Comment Animations.Label',
   autoOpenChapters: 'Settings.Player Settings.Automatically Open Chapters',
   autoPictureInPictureTriggers: 'Settings.Player Settings.Auto Picture in Picture.Auto Picture in Picture',
+  autoUpdateChannelAudioTracks: 'Settings.Channel Settings.Auto Save Audio Track',
   autoUpdateChannelPlaybackSpeeds: 'Settings.Channel Settings.Auto Save Playback Speed',
   autoUpdateChannelSubtitlesStates: 'Settings.Channel Settings.Auto Save Subtitles State',
   autoUpdateChannelVideoQualities: 'Settings.Channel Settings.Auto Save Video Quality',
@@ -39,6 +40,10 @@ export const SYNC_SETTING_LABELS = {
   bufferAhead: 'Settings.Player Settings.Buffering.Buffer Ahead',
   bufferBeforePlaying: 'Settings.Player Settings.Buffering.Buffer Before Playing',
   bufferBehind: 'Settings.Player Settings.Buffering.Rewind Buffer',
+  channelAudioTracks: [
+    'Settings.Channel Settings.Saved Channels',
+    'Settings.Channel Settings.Audio Track'
+  ],
   channelPlaybackSpeeds: [
     'Settings.Channel Settings.Saved Channels',
     'Settings.Player Settings.Playback Speed'

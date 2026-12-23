@@ -1356,6 +1356,7 @@ Settings:
     Auto Save Changes: Dəyişiklikləri avtomatik saxla
     Auto Save Playback Speed: Oynatma sürəti dəyişikliklərini avtomatik yadda saxla
     Auto Save Video Quality: Video keyfiyyəti dəyişikliklərini avtomatik yadda saxla
+    Auto Save Audio Track: Səs parçası dəyişikliklərini avtomatik yadda saxla
     Auto Save Subtitles State: Titr vəziyyəti dəyişikliklərini avtomatik yadda saxla
     Auto Save Volume: Səs səviyyəsi dəyişikliklərini avtomatik yadda saxla
     Manage Saved Channels: Saxlanılmış kanalları idarə et ({channelCount})
@@ -1370,6 +1371,8 @@ Settings:
     Add Setting: Bu kanal üçün başqa tənzimləməni yadda saxla
     Add Subscribed Channel: Abunə olunan kanal əlavə et
     Video Quality: Video keyfiyyəti
+    Audio Track: Səs parçası
+    Original Audio: Orijinal
     Subtitles Enabled: Titrlər aktivdir
     Volume: Səs səviyyəsi
     Sections:
@@ -2465,6 +2468,8 @@ Video:
   Channel Playback Speed Saved: Kanalın oxutma sürəti yadda saxlandı
   Save Channel Video Quality: Kanalın video keyfiyyətini yadda saxla
   Channel Video Quality Saved: Kanalın video keyfiyyəti yadda saxlandı
+  Save Channel Audio Track: Kanalın səs parçasını yadda saxla
+  Channel Audio Track Saved: Kanalın səs parçası yadda saxlandı
   Save Channel Subtitles State: Kanalın titr vəziyyətini yadda saxla
   Channel Subtitles State Saved: Kanalın titr vəziyyəti yadda saxlandı
   Save Channel Volume: Kanalın səs səviyyəsini yadda saxla

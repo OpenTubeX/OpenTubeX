@@ -1335,6 +1335,7 @@ Settings:
     Auto Save Changes: Simpan perubahan secara otomatis
     Auto Save Playback Speed: Simpan perubahan kecepatan pemutaran secara otomatis
     Auto Save Video Quality: Simpan perubahan kualitas video secara otomatis
+    Auto Save Audio Track: Simpan perubahan trek audio secara otomatis
     Auto Save Subtitles State: Simpan perubahan status takarir secara otomatis
     Auto Save Volume: Simpan perubahan volume secara otomatis
     Manage Saved Channels: Kelola Saluran Tersimpan ({channelCount})
@@ -1349,6 +1350,8 @@ Settings:
     Add Setting: Ingat pengaturan lain untuk saluran ini
     Add Subscribed Channel: Tambahkan channel langganan
     Video Quality: Kualitas Video
+    Audio Track: Trek audio
+    Original Audio: Asli
     Subtitles Enabled: Takarir Diaktifkan
     Volume: Volume
     Sections:
@@ -2451,6 +2454,8 @@ Video:
   Channel Playback Speed Saved: Kecepatan Pemutaran Saluran Disimpan
   Save Channel Video Quality: Simpan Kualitas Video Saluran
   Channel Video Quality Saved: Kualitas Video Saluran Disimpan
+  Save Channel Audio Track: Simpan Trek Audio Saluran
+  Channel Audio Track Saved: Trek Audio Saluran Disimpan
   Save Channel Subtitles State: Simpan Status Takarir Saluran
   Channel Subtitles State Saved: Status Takarir Saluran Disimpan
   Save Channel Volume: Simpan Volume Saluran

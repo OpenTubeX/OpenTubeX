@@ -1557,6 +1557,7 @@ Settings:
     Auto Save Changes: Stoor veranderinge outomaties
     Auto Save Playback Speed: Stoor veranderinge aan afspeelspoed outomaties
     Auto Save Video Quality: Stoor veranderinge aan videokwaliteit outomaties
+    Auto Save Audio Track: Stoor oudiosnitveranderinge outomaties
     Auto Save Subtitles State: Stoor veranderinge aan onderskrifstatus outomaties
     Auto Save Volume: Stoor volumeveranderinge outomaties
     Manage Saved Channels: Bestuur gestoorde kanale ({channelCount})
@@ -1571,6 +1572,8 @@ Settings:
     Add Setting: Onthou nog ’n instelling vir hierdie kanaal
     Add Subscribed Channel: Voeg ingetekende kanaal by
     Video Quality: Videokwaliteit
+    Audio Track: Oudiosnit
+    Original Audio: Oorspronklik
     Subtitles Enabled: Onderskrifte geaktiveer
     Volume: Volume
     Sections:
@@ -2751,6 +2754,8 @@ Video:
   Channel Playback Speed Saved: Afspeelspoed vir kanaal gestoor
   Save Channel Video Quality: Stoor videokwaliteit vir kanaal
   Channel Video Quality Saved: Videokwaliteit vir kanaal gestoor
+  Save Channel Audio Track: Stoor oudiosnit vir kanaal
+  Channel Audio Track Saved: Oudiosnit vir kanaal gestoor
   Save Channel Subtitles State: Stoor onderskrifstatus vir kanaal
   Channel Subtitles State Saved: Onderskrifstatus vir kanaal gestoor
   Save Channel Volume: Stoor volume vir kanaal

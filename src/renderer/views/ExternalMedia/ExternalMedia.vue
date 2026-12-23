@@ -114,6 +114,7 @@
                 :current-playback-rate="currentPlaybackRate"
                 :current-video-quality="currentVideoQuality"
                 :channel-id="channelPreferenceKey"
+                :picked-audio-track="pickedAudioTrack"
                 :storyboard-src="source.storyboardSrc"
                 :chapters="chapters"
                 :current-chapter-index="currentChapterIndex"
@@ -158,6 +159,8 @@
                 @save-channel-playback-speed="saveChannelPreferenceManually('playbackSpeed')"
                 @video-quality-updated="value => currentVideoQuality = String(value)"
                 @video-quality-user-set="value => handleChannelPreferenceUserSet('videoQuality', String(value))"
+                @audio-track-updated="value => currentAudioTrack = value"
+                @audio-track-user-set="handleAudioTrackUserSet"
                 @subtitles-state-updated="value => currentSubtitlesState = value"
                 @subtitles-state-user-set="handleSubtitlesStateUserSet"
                 @timeupdate="updateCurrentTime"
@@ -461,6 +464,7 @@
                     :channel-id="channelPreferenceKey"
                     :current-playback-rate="currentPlaybackRate"
                     :current-video-quality="currentVideoQuality"
+                    :current-audio-track="currentAudioTrack"
                     :current-subtitles-state="currentSubtitlesState"
                     :current-volume="currentVolume"
                     :types="channelPreferenceTypes"
@@ -997,6 +1001,10 @@ const currentPlaybackRate = ref(defaultPlaybackRate.value)
 const playbackRateControlsShown = ref(null)
 /** @type {import('vue').Ref<string | null>} */
 const currentVideoQuality = ref(null)
+/** @type {import('vue').ShallowRef<import('../../helpers/player/defaultAudioTrack').PickedAudioTrack | null>} the user's choice for this media, which retries keep */
+const pickedAudioTrack = shallowRef(null)
+/** @type {import('vue').Ref<string | null>} the language to save for the playing audio track, null without a choice */
+const currentAudioTrack = ref(null)
 /** @type {import('vue').Ref<boolean | null>} the player reports these once it has loaded */
 const currentSubtitlesState = ref(null)
 /** @type {import('vue').Ref<number | null>} */
@@ -1463,7 +1471,7 @@ const creatorAvatarUrl = usePlatformChannelAvatar(() => ({
 }), { inList: false })
 // Like YouTube channels, the creator's channel remembers the playback settings picked for its media
 const channelPreferenceKey = computed(() => creatorChannel.value ? getPlatformChannelPreferenceKey(creatorChannel.value) : '')
-/** @type {import('vue').ComputedRef<('playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume')[]>} */
+/** @type {import('vue').ComputedRef<import('../../helpers/channel-preferences').ChannelPreferenceType[]>} */
 const channelPreferenceTypes = computed(() => CHANNEL_PREFERENCE_TYPES
   .map(({ type }) => type)
   // Live streams without a rewind window play at normal speed, and some media has no video or captions
@@ -2069,7 +2077,7 @@ function updateVolume(volume) {
   if (companionAudio.value) companionAudio.value.volume = volume
 }
 
-/** The player applies the channel's subtitles state and volume on its own. */
+/** The player applies the channel's audio track, subtitles state and volume on its own. */
 function applyChannelPreferences() {
   if (channelPreferencesApplied) return
   channelPreferencesApplied = true
@@ -2089,17 +2097,24 @@ function handleChannelPreferenceUserSet(type, value) {
   autoSaveChannelPreference(store, channelPreferenceKey.value, type, value)
 }
 
+/** @param {import('../../helpers/player/defaultAudioTrack').PickedAudioTrack} track */
+function handleAudioTrackUserSet(track) {
+  pickedAudioTrack.value = track
+  if (track.language !== null) handleChannelPreferenceUserSet('audioTrack', track.language)
+}
+
 /** @param {boolean} enabled */
 function handleSubtitlesStateUserSet(enabled) {
   currentSubtitlesState.value = enabled
   handleChannelPreferenceUserSet('subtitlesState', enabled)
 }
 
-/** @param {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} type */
+/** @param {import('../../helpers/channel-preferences').ChannelPreferenceType} type */
 function saveChannelPreferenceManually(type) {
   const value = {
     playbackSpeed: currentPlaybackRate.value,
     videoQuality: currentVideoQuality.value,
+    audioTrack: currentAudioTrack.value,
     subtitlesState: currentSubtitlesState.value,
     volume: currentVolume.value
   }[type]
@@ -2646,10 +2661,12 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   if (url !== mediaUrl.value) {
     currentPlaybackRate.value = defaultPlaybackRate.value
     currentVideoQuality.value = null
+    pickedAudioTrack.value = null
     channelPreferencesApplied = false
     // Letting media finish covers only the playback the limit interrupted, not a retry of it
     wellbeingFinishing = false
   }
+  currentAudioTrack.value = null
   currentSubtitlesState.value = null
   currentVolume.value = null
   playbackRateControlsShown.value = null

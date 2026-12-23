@@ -293,6 +293,7 @@
             :channel-id="channelId"
             :current-playback-rate="currentPlaybackRate"
             :current-video-quality="currentVideoQuality"
+            :current-audio-track="currentAudioTrack"
             :current-subtitles-state="currentSubtitlesState"
             :current-volume="currentVolume"
             :types="channelPreferenceTypes"
@@ -499,6 +500,11 @@ const props = defineProps({
     default: null
   },
   currentVideoQuality: {
+    type: String,
+    default: null
+  },
+  /** The language to save for the playing audio track, null without a choice */
+  currentAudioTrack: {
     type: String,
     default: null
   },

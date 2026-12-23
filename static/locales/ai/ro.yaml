@@ -1334,6 +1334,7 @@ Settings:
     Auto Save Changes: Salvează automat modificările
     Auto Save Playback Speed: Salvează automat modificările vitezei de redare
     Auto Save Video Quality: Salvează automat modificările calității video
+    Auto Save Audio Track: Salvează automat modificările pistei audio
     Auto Save Subtitles State: Salvează automat modificările stării subtitrărilor
     Auto Save Volume: Salvează automat modificările volumului
     Manage Saved Channels: Gestionează canalele salvate ({channelCount})
@@ -1348,6 +1349,8 @@ Settings:
     Add Setting: Reține altă setare pentru acest canal
     Add Subscribed Channel: Adaugă canal abonat
     Video Quality: Calitate video
+    Audio Track: Pistă audio
+    Original Audio: Originală
     Subtitles Enabled: Subtitrări activate
     Volume: Volum
     Sections:
@@ -2447,6 +2450,8 @@ Video:
   Channel Playback Speed Saved: Viteza de redare pentru canal a fost salvată
   Save Channel Video Quality: Salvează calitatea video pentru canal
   Channel Video Quality Saved: Calitatea video pentru canal a fost salvată
+  Save Channel Audio Track: Salvează pista audio pentru canal
+  Channel Audio Track Saved: Pista audio pentru canal a fost salvată
   Save Channel Subtitles State: Salvează starea subtitrărilor pentru canal
   Channel Subtitles State Saved: Starea subtitrărilor pentru canal a fost salvată
   Save Channel Volume: Salvează volumul pentru canal

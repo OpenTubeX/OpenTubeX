@@ -1337,6 +1337,7 @@ Settings:
     Auto Save Changes: Vista breytingar sjálfkrafa
     Auto Save Playback Speed: Vista breytingar á spilunarhraða sjálfkrafa
     Auto Save Video Quality: Vista breytingar á myndgæðum sjálfkrafa
+    Auto Save Audio Track: Vista breytingar á hljóðrás sjálfkrafa
     Auto Save Subtitles State: Vista breytingar á stöðu skjátexta sjálfkrafa
     Auto Save Volume: Vista breytingar á hljóðstyrk sjálfkrafa
     Manage Saved Channels: Stjórna vistuðum rásum ({channelCount})
@@ -1351,6 +1352,8 @@ Settings:
     Add Setting: Muna aðra stillingu fyrir þessa rás
     Add Subscribed Channel: Bæta við áskriftarrás
     Video Quality: Myndgæði
+    Audio Track: Hljóðrás
+    Original Audio: Upprunaleg
     Subtitles Enabled: Skjátextar virkir
     Volume: Hljóðstyrkur
     Sections:
@@ -2450,6 +2453,8 @@ Video:
   Channel Playback Speed Saved: Spilunarhraði rásar vistaður
   Save Channel Video Quality: Vista myndgæði rásar
   Channel Video Quality Saved: Myndgæði rásar vistuð
+  Save Channel Audio Track: Vista hljóðrás fyrir rásina
+  Channel Audio Track Saved: Hljóðrás fyrir rásina vistuð
   Save Channel Subtitles State: Vista stöðu skjátexta fyrir rás
   Channel Subtitles State Saved: Staða skjátexta fyrir rás vistuð
   Save Channel Volume: Vista hljóðstyrk rásar

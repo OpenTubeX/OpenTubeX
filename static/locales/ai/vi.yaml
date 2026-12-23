@@ -1335,6 +1335,7 @@ Settings:
     Auto Save Changes: Tự động lưu thay đổi
     Auto Save Playback Speed: Tự động lưu thay đổi tốc độ phát
     Auto Save Video Quality: Tự động lưu thay đổi chất lượng video
+    Auto Save Audio Track: Tự động lưu thay đổi rãnh âm thanh
     Auto Save Subtitles State: Tự động lưu thay đổi trạng thái phụ đề
     Auto Save Volume: Tự động lưu thay đổi âm lượng
     Manage Saved Channels: Quản lý kênh đã lưu ({channelCount})
@@ -1349,6 +1350,8 @@ Settings:
     Add Setting: Ghi nhớ thêm một cài đặt cho kênh này
     Add Subscribed Channel: Thêm kênh đã đăng ký
     Video Quality: Chất lượng video
+    Audio Track: Rãnh âm thanh
+    Original Audio: Gốc
     Subtitles Enabled: Đã bật phụ đề
     Volume: Âm lượng
     Sections:
@@ -2455,6 +2458,8 @@ Video:
   Channel Playback Speed Saved: Đã lưu tốc độ phát cho kênh
   Save Channel Video Quality: Lưu chất lượng video cho kênh
   Channel Video Quality Saved: Đã lưu chất lượng video cho kênh
+  Save Channel Audio Track: Lưu rãnh âm thanh cho kênh
+  Channel Audio Track Saved: Đã lưu rãnh âm thanh cho kênh
   Save Channel Subtitles State: Lưu trạng thái phụ đề cho kênh
   Channel Subtitles State Saved: Đã lưu trạng thái phụ đề cho kênh
   Save Channel Volume: Lưu âm lượng cho kênh

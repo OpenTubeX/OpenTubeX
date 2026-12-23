@@ -1334,6 +1334,7 @@ Settings:
     Auto Save Changes: Módosítások automatikus mentése
     Auto Save Playback Speed: Lejátszási sebesség módosításainak automatikus mentése
     Auto Save Video Quality: Videóminőség módosításainak automatikus mentése
+    Auto Save Audio Track: Hangsáv módosításainak automatikus mentése
     Auto Save Subtitles State: Feliratállapot módosításainak automatikus mentése
     Auto Save Volume: Hangerő módosításainak automatikus mentése
     Manage Saved Channels: Mentett csatornák kezelése ({channelCount})
@@ -1348,6 +1349,8 @@ Settings:
     Add Setting: További beállítás megjegyzése ennél a csatornánál
     Add Subscribed Channel: Feliratkozott csatorna hozzáadása
     Video Quality: Videóminőség
+    Audio Track: Hangsáv
+    Original Audio: Eredeti
     Subtitles Enabled: Feliratok engedélyezve
     Volume: Hangerő
     Sections:
@@ -2443,6 +2446,8 @@ Video:
   Channel Playback Speed Saved: A csatorna lejátszási sebessége mentve
   Save Channel Video Quality: Csatorna videóminőségének mentése
   Channel Video Quality Saved: A csatorna videóminősége mentve
+  Save Channel Audio Track: Csatorna hangsávjának mentése
+  Channel Audio Track Saved: A csatorna hangsávja mentve
   Save Channel Subtitles State: Csatorna feliratállapotának mentése
   Channel Subtitles State Saved: A csatorna feliratállapota mentve
   Save Channel Volume: Csatorna hangerejének mentése

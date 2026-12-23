@@ -2525,6 +2525,7 @@ Settings:
     Auto Save Changes: Änderungen automatisch speichern
     Auto Save Playback Speed: Änderungen der Wiedergabegeschwindigkeit automatisch speichern
     Auto Save Video Quality: Änderungen der Videoqualität automatisch speichern
+    Auto Save Audio Track: Änderungen der Audiospur automatisch speichern
     Auto Save Subtitles State: Änderungen des Untertitelstatus automatisch speichern
     Auto Save Volume: Lautstärkeänderungen automatisch speichern
     Manage Saved Channels: Gespeicherte Kanäle verwalten ({channelCount})
@@ -2539,6 +2540,8 @@ Settings:
     Add Setting: Eine weitere Einstellung für diesen Kanal speichern
     Add Subscribed Channel: Abonnierten Kanal hinzufügen
     Video Quality: Videoqualität
+    Audio Track: Audiospur
+    Original Audio: Original
     Subtitles Enabled: Untertitel aktiviert
     Volume: Lautstärke
     Sections:
@@ -3473,6 +3476,8 @@ Video:
   Waiting For Connection: Der Server ist nicht erreichbar. Es wird automatisch erneut versucht…
   Retry Now: Jetzt erneut versuchen
   Reloading video after streaming URL error: Video wird nach einem Fehler der Streaming-URL neu geladen
+  Save Channel Audio Track: Audiospur für den Kanal speichern
+  Channel Audio Track Saved: Audiospur für den Kanal gespeichert
   Save Channel Subtitles State: Untertitelstatus für den Kanal speichern
   Channel Subtitles State Saved: Untertitelstatus für den Kanal gespeichert
   Save Channel Volume: Lautstärke für den Kanal speichern

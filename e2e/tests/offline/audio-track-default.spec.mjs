@@ -1,6 +1,6 @@
 import { test, expect, sel } from '../../helpers/app.mjs'
 import { activeTab, findWatchComponent, openPlayerOptions } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { POST_LIVE_AUDIO_URL, POST_LIVE_VIDEO_URL, routePostLiveMedia } from '../../helpers/media.mjs'
 
 /**
@@ -132,6 +132,78 @@ for (const [format, quality] of [['dash', '180'], ['dash', 'auto'], ['audio', 'a
 #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="it",NAME="Italiano - original",YT-EXT-AUDIO-CONTENT-ID="it.4",DEFAULT=NO,AUTOSELECT=YES,URI="it.m3u8"
 #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="en-US",NAME="American English - dubbed-auto",YT-EXT-AUDIO-CONTENT-ID="en-US.10",DEFAULT=NO,AUTOSELECT=YES,URI="en.m3u8"`)
       await expect.poll(() => getActiveAudioLanguage(player)).toBe('en-US')
+    })
+  })
+}
+
+const ARABIC_DUB = 'العربية - dubbed-auto'
+const TRACKS_WITH_DUB = `#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="ar",NAME="${ARABIC_DUB}",YT-EXT-AUDIO-CONTENT-ID="ar.10",DEFAULT=NO,AUTOSELECT=YES,URI="ar.m3u8"
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="en-US",NAME="American English - original",YT-EXT-AUDIO-CONTENT-ID="en-US.4",DEFAULT=NO,AUTOSELECT=YES,URI="en.m3u8"`
+
+async function pickAudioTrack(player, name) {
+  await openPlayerOptions(player)
+  await player.locator('.shaka-overflow-menu').getByRole('button', { name: 'Audio Tracks' }).click()
+  await player.locator('.audio-tracks').getByRole('menuitemradio', { name }).click()
+}
+
+for (const [format, quality] of [['dash', '180'], ['dash', 'auto'], ['audio', 'auto']]) {
+  test.describe(`${format} with ${quality} quality and a channel audio track`, () => {
+    test.use({
+      seed: {
+        settings: {
+          videoPlaybackEngine: 'yt-dlp',
+          ytDlpPlaybackEngineDefaultMigration: true,
+          defaultQuality: quality,
+          defaultVideoFormat: format,
+        }
+      }
+    })
+
+    test('keeps a picked track after the player is replaced, and starts the channel\'s videos with the saved one', async ({ app, page }) => {
+      const requestedPlaylists = []
+      page.on('request', request => {
+        const { hostname, pathname } = new URL(request.url())
+        if (hostname === 'audio-default.test') requestedPlaylists.push(pathname)
+      })
+      const player = await openHlsWatchPage(app, page, TRACKS_WITH_DUB)
+      await expect.poll(() => getActiveAudioLanguage(player)).toBe('en-US')
+      await pickAudioTrack(player, ARABIC_DUB)
+      await expect.poll(() => getActiveAudioLanguage(player)).toBe('ar')
+
+      const view = await watchViewHandle(page)
+      const replacePlayer = async () => {
+        await player.evaluate(element => { element.dataset.replaced = 'false' })
+        requestedPlaylists.length = 0
+        await view.evaluate(view => {
+          view.playbackRecovery.streamErrorReload.reset()
+          return view.reloadYtDlpPlayerAfterStreamErrorOnce('test')
+        })
+        await expect(page.locator(`${activeTab} .ftVideoPlayer[data-replaced]`)).toHaveCount(0)
+        await expect.poll(() => view.evaluate(view => view.$refs.player?.hasLoaded)).toBe(true)
+      }
+      await replacePlayer()
+      await expect.poll(() => getActiveAudioLanguage(player)).toBe('ar')
+
+      const savedTracks = () => page.evaluate(() => Object.values(JSON.parse(window.$store.getters.getChannelAudioTracks)))
+      // Saves only on request until auto-save is on
+      expect(await savedTracks()).toEqual([])
+      const saveMenu = page.locator(`${activeTab} .watchVideoInfo`).getByRole('button', { name: 'Save channel setting…', exact: true })
+      await saveMenu.click()
+      await page.locator('.channelSettingRow').getByRole('button', { name: 'Save Channel Audio Track', exact: true }).click()
+      await expect.poll(savedTracks).toEqual(['ar'])
+
+      // Another video of the channel plays the saved language from the start, without loading the original audio first
+      await view.evaluate(view => { view.pickedAudioTracks.clear() })
+      await replacePlayer()
+      await expect.poll(() => getActiveAudioLanguage(player)).toBe('ar')
+      expect(requestedPlaylists).toContain('/ar.m3u8')
+      expect(requestedPlaylists).not.toContain('/en.m3u8')
+
+      await page.evaluate(() => window.$store.dispatch('updateAutoUpdateChannelAudioTracks', true))
+      await pickAudioTrack(player, 'American English - original')
+      await expect.poll(() => getActiveAudioLanguage(player)).toBe('en-US')
+      await expect.poll(savedTracks).toEqual(['original'])
+      await view.dispose()
     })
   })
 }

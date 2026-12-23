@@ -503,6 +503,7 @@ import { useAdaptiveControlPanelLayout } from './opentubex/useAdaptiveControlPan
 import { DOCKED_PANEL_CLOSE_ORDER } from './opentubex/dockedPanels'
 import { usePlayerPresentation } from './opentubex/usePlayerPresentation'
 import { usesMobilePlayer } from '../../helpers/mobilePlayer'
+import { useAudioTracks } from './opentubex/useAudioTracks'
 import { useAutoPictureInPicture } from './opentubex/useAutoPictureInPicture'
 import { isMobilePlayer } from './opentubex/useMobileFullscreenGestures'
 import { HOLD_TO_UNLOCK_MS, useTouchControlsLock } from './opentubex/useTouchControlsLock'
@@ -1028,6 +1029,12 @@ const props = defineProps({
     type: Object,
     default: null
   },
+  /** The audio track the user picked for this video, which players that replace this one keep playing */
+  pickedAudioTrack: {
+    /** @type {import('vue').PropType<import('../../helpers/player/defaultAudioTrack').PickedAudioTrack>} */
+    type: Object,
+    default: null
+  },
   streamRecoveryNotice: {
     type: String,
     default: null
@@ -1066,6 +1073,8 @@ const emit = defineEmits([
   'video-quality-updated',
   'video-quality-user-set',
   'legacy-format-selected',
+  'audio-track-updated',
+  'audio-track-user-set',
   'subtitles-state-updated',
   'subtitles-state-user-set',
   'volume-updated',
@@ -1641,8 +1650,11 @@ const networkQuality = useNetworkQualityLimit({
 })
 const { autoQualitySupported } = networkQuality
 
+const audioTracks = useAudioTracks({ ...playerContext, hasMultipleAudioTracks })
+
 const playerConfig = usePlayerConfig({
   ...playerContext,
+  audioTracks,
   captionDisplay,
   captionTracks,
   networkQuality,
@@ -2083,6 +2095,7 @@ const playerControls = usePlayerControls({
   ...playerContext,
   abRepeat,
   audioGains,
+  audioTracks,
   captionDisplay,
   captionTracks,
   chaptersOverlay,
@@ -2290,6 +2303,7 @@ const { fullWindowPlaceholderHeight } = fullWindow
 const qualitySelection = useQualitySelection({
   ...playerContext,
   playbackState,
+  audioTracks,
   networkQuality,
   playbackIntent,
   playbackSpeed,
@@ -2646,6 +2660,8 @@ onMounted(async () => {
   player.addEventListener('adaptation', audioGains.updateActiveAudioId)
   player.addEventListener('loaded', () => releasePlaybackStartup())
   player.addEventListener('variantchanged', qualitySelection.emitChosenQuality)
+  player.addEventListener('loaded', audioTracks.handleAudioTrackChanged)
+  player.addEventListener('variantchanged', audioTracks.handleAudioTrackChanged)
 
   // shaka-player doesn't start with the cursor hidden, so hide it here for instances in which the
   // cursor is in the video player area when the video first loads
@@ -2806,6 +2822,7 @@ const playbackSource = usePlaybackSource({
   ...playerContext,
   playbackState,
   abRepeat,
+  audioTracks,
   autoplay,
   captionTracks,
   errors,
