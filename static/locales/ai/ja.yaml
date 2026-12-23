@@ -1334,6 +1334,7 @@ Settings:
     Auto Save Changes: 変更を自動的に保存
     Auto Save Playback Speed: 再生速度の変更を自動的に保存
     Auto Save Video Quality: 画質の変更を自動的に保存
+    Auto Save Audio Track: 音声トラックの変更を自動的に保存
     Auto Save Subtitles State: 字幕の状態の変更を自動的に保存
     Auto Save Volume: 音量の変更を自動的に保存
     Manage Saved Channels: 保存済みチャンネルを管理（{channelCount}件）
@@ -1348,6 +1349,8 @@ Settings:
     Add Setting: このチャンネルで別の設定を記憶
     Add Subscribed Channel: 登録チャンネルを追加
     Video Quality: 動画品質
+    Audio Track: 音声トラック
+    Original Audio: オリジナル
     Subtitles Enabled: 字幕を有効化
     Volume: 音量
     Sections:
@@ -2443,6 +2446,8 @@ Video:
   Channel Playback Speed Saved: チャンネルの再生速度を保存しました
   Save Channel Video Quality: チャンネルの動画品質を保存
   Channel Video Quality Saved: チャンネルの動画品質を保存しました
+  Save Channel Audio Track: チャンネルの音声トラックを保存
+  Channel Audio Track Saved: チャンネルの音声トラックを保存しました
   Save Channel Subtitles State: チャンネルの字幕状態を保存
   Channel Subtitles State Saved: チャンネルの字幕状態を保存しました
   Save Channel Volume: チャンネルの音量を保存

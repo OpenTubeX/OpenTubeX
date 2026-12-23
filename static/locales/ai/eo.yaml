@@ -1417,6 +1417,7 @@ Settings:
     Auto Save Changes: Aŭtomate konservi ŝanĝojn
     Auto Save Playback Speed: Aŭtomate konservi ŝanĝojn de ludrapido
     Auto Save Video Quality: Aŭtomate konservi ŝanĝojn de videokvalito
+    Auto Save Audio Track: Aŭtomate konservi ŝanĝojn de aŭdiofluo
     Auto Save Subtitles State: Aŭtomate konservi ŝanĝojn de subteksta stato
     Auto Save Volume: Aŭtomate konservi ŝanĝojn de laŭteco
     Manage Saved Channels: Administri konservitajn kanalojn ({channelCount})
@@ -1431,6 +1432,8 @@ Settings:
     Add Setting: Memori alian agordon por ĉi tiu kanalo
     Add Subscribed Channel: Aldoni abonitan kanalon
     Video Quality: Videokvalito
+    Audio Track: Aŭdiofluo
+    Original Audio: Originala
     Subtitles Enabled: Subtekstoj ŝaltitaj
     Volume: Laŭteco
     Sections:
@@ -2556,6 +2559,8 @@ Video:
   Channel Playback Speed Saved: Kanala ludrapido konservita
   Save Channel Video Quality: Konservi kanalan videokvaliton
   Channel Video Quality Saved: Kanala videokvalito konservita
+  Save Channel Audio Track: Konservi kanalan aŭdiofluon
+  Channel Audio Track Saved: Kanala aŭdiofluo konservita
   Save Channel Subtitles State: Konservi kanalan subtekstan staton
   Channel Subtitles State Saved: Kanala subteksta stato konservita
   Save Channel Volume: Konservi kanalan laŭtecon

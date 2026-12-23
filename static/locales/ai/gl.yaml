@@ -1346,6 +1346,7 @@ Settings:
     Auto Save Changes: Gardar os cambios automaticamente
     Auto Save Playback Speed: Gardar automaticamente os cambios de velocidade de reprodución
     Auto Save Video Quality: Gardar automaticamente os cambios de calidade do vídeo
+    Auto Save Audio Track: Gardar automaticamente os cambios de pista de son
     Auto Save Subtitles State: Gardar automaticamente os cambios de estado dos subtítulos
     Auto Save Volume: Gardar automaticamente os cambios de volume
     Manage Saved Channels: Xestionar as canles gardadas ({channelCount})
@@ -1360,6 +1361,8 @@ Settings:
     Add Setting: Lembrar outro axuste para esta canle
     Add Subscribed Channel: Engadir unha canle subscrita
     Video Quality: Calidade do vídeo
+    Audio Track: Pista de son
+    Original Audio: Orixinal
     Subtitles Enabled: Subtítulos activados
     Volume: Volume
     Sections:
@@ -2488,6 +2491,8 @@ Video:
   Channel Playback Speed Saved: Gardouse a velocidade de reprodución da canle
   Save Channel Video Quality: Gardar a calidade de vídeo da canle
   Channel Video Quality Saved: Gardouse a calidade de vídeo da canle
+  Save Channel Audio Track: Gardar a pista de son da canle
+  Channel Audio Track Saved: Gardouse a pista de son da canle
   Save Channel Subtitles State: Gardar o estado dos subtítulos da canle
   Channel Subtitles State Saved: Gardouse o estado dos subtítulos da canle
   Save Channel Volume: Gardar o volume da canle

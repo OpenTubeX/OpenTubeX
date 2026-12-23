@@ -1335,6 +1335,7 @@ Settings:
     Auto Save Changes: Αυτόματη αποθήκευση αλλαγών
     Auto Save Playback Speed: Αυτόματη αποθήκευση αλλαγών ταχύτητας αναπαραγωγής
     Auto Save Video Quality: Αυτόματη αποθήκευση αλλαγών ποιότητας βίντεο
+    Auto Save Audio Track: Αυτόματη αποθήκευση αλλαγών κομματιού ήχου
     Auto Save Subtitles State: Αυτόματη αποθήκευση αλλαγών κατάστασης υποτίτλων
     Auto Save Volume: Αυτόματη αποθήκευση αλλαγών έντασης ήχου
     Manage Saved Channels: Διαχείριση αποθηκευμένων καναλιών ({channelCount})
@@ -1349,6 +1350,8 @@ Settings:
     Add Setting: Απομνημόνευση άλλης ρύθμισης για αυτό το κανάλι
     Add Subscribed Channel: Προσθήκη εγγεγραμμένου καναλιού
     Video Quality: Ποιότητα βίντεο
+    Audio Track: Κομμάτι ήχου
+    Original Audio: Πρωτότυπο
     Subtitles Enabled: Υπότιτλοι ενεργοποιημένοι
     Volume: Ένταση ήχου
     Sections:
@@ -2458,6 +2461,8 @@ Video:
   Channel Playback Speed Saved: Η ταχύτητα αναπαραγωγής καναλιού αποθηκεύτηκε
   Save Channel Video Quality: Αποθήκευση ποιότητας βίντεο καναλιού
   Channel Video Quality Saved: Η ποιότητα βίντεο καναλιού αποθηκεύτηκε
+  Save Channel Audio Track: Αποθήκευση κομματιού ήχου καναλιού
+  Channel Audio Track Saved: Το κομμάτι ήχου καναλιού αποθηκεύτηκε
   Save Channel Subtitles State: Αποθήκευση κατάστασης υποτίτλων καναλιού
   Channel Subtitles State Saved: Η κατάσταση υποτίτλων καναλιού αποθηκεύτηκε
   Save Channel Volume: Αποθήκευση έντασης ήχου καναλιού

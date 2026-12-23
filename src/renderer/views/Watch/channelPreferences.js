@@ -5,7 +5,7 @@ import {
 } from '../../helpers/channel-preferences'
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../helpers/player/autoQuality'
 
-/** Applies and saves the channel's playback settings: rate, quality, volume, subtitles and SponsorBlock. */
+/** Applies and saves the channel's playback settings: rate, quality, audio track, volume, subtitles and SponsorBlock. */
 export const channelPreferencesComputed = {
   sponsorBlockChannelWhitelist: function () {
     const whitelist = this.$store.getters.getSponsorBlockChannelWhitelist
@@ -22,12 +22,13 @@ export const channelPreferencesComputed = {
 export const channelPreferencesMethods = {
   /**
    * Called by manual actions, which check the settings in the UI
-   * @param {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} type
+   * @param {import('../../helpers/channel-preferences').ChannelPreferenceType} type
    */
   saveChannelPreferenceManually(type) {
     const value = {
       playbackSpeed: this.currentPlaybackRate,
       videoQuality: this.normalizeVideoQuality(this.currentVideoQuality),
+      audioTrack: this.currentAudioTrack,
       subtitlesState: this.currentSubtitlesState,
       volume: this.currentVolume
     }[type]
@@ -67,7 +68,7 @@ export const channelPreferencesMethods = {
 
   /**
    * Saves a setting the user changed for the video's channel, when that setting saves automatically.
-   * @param {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} type
+   * @param {import('../../helpers/channel-preferences').ChannelPreferenceType} type
    * @param {unknown} value
    */
   handleChannelPreferenceUserSet(type, value) {
@@ -81,6 +82,16 @@ export const channelPreferencesMethods = {
     const quality = this.normalizeVideoQuality(newQuality)
     if (quality.length > 0) {
       this.handleChannelPreferenceUserSet('videoQuality', quality)
+    }
+  },
+
+  /**
+   * @param {import('../../helpers/player/defaultAudioTrack').PickedAudioTrack} track
+   */
+  handleAudioTrackUserSet(track) {
+    this.pickedAudioTrack = track
+    if (track.language !== null) {
+      this.handleChannelPreferenceUserSet('audioTrack', track.language)
     }
   },
 

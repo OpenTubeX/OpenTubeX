@@ -1205,6 +1205,7 @@ Settings:
     Auto Save Changes: Salvesta muudatused automaatselt
     Auto Save Playback Speed: Salvesta esituskiiruse muudatused automaatselt
     Auto Save Video Quality: Salvesta videokvaliteedi muudatused automaatselt
+    Auto Save Audio Track: Salvesta heliriba muudatused automaatselt
     Auto Save Subtitles State: Salvesta subtiitrite oleku muudatused automaatselt
     Auto Save Volume: Salvesta helitugevuse muudatused automaatselt
     Manage Saved Channels: Halda salvestatud kanaleid ({channelCount})
@@ -1219,6 +1220,8 @@ Settings:
     Add Setting: Jäta selle kanali jaoks meelde veel üks seade
     Add Subscribed Channel: Lisa tellitud kanal
     Video Quality: Video kvaliteet
+    Audio Track: Heliriba
+    Original Audio: Originaal
     Subtitles Enabled: Subtiitrid lubatud
     Volume: Helitugevus
     Sections:
@@ -2314,6 +2317,8 @@ Video:
   Channel Playback Speed Saved: Kanali esituskiirus salvestati
   Save Channel Video Quality: Salvesta kanali videokvaliteet
   Channel Video Quality Saved: Kanali videokvaliteet salvestati
+  Save Channel Audio Track: Salvesta kanali heliriba
+  Channel Audio Track Saved: Kanali heliriba salvestati
   Save Channel Subtitles State: Salvesta kanali subtiitrite olek
   Channel Subtitles State Saved: Kanali subtiitrite olek salvestati
   Save Channel Volume: Salvesta kanali helitugevus

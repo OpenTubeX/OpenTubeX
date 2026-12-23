@@ -613,6 +613,10 @@ export default defineComponent({
       /** @type {boolean | null} null until the player reports it */
       playbackRateAdjustable: null,
       currentVideoQuality: null,
+      /** @type {string|null} the language to save for the playing audio track, null without a choice */
+      currentAudioTrack: null,
+      /** @type {import('../../helpers/player/defaultAudioTrack').PickedAudioTrack | null} the user's choice for this video */
+      pickedAudioTrack: null,
       /** @type {boolean|null} */
       currentSubtitlesState: null,
       /** @type {number|null} */
@@ -1813,11 +1817,13 @@ export default defineComponent({
       this.ipBlockDetectedInCurrentChain = false
       // Cleared until the new player reports its ready state; otherwise the
       // manual save actions could persist the previous video's values.
+      this.currentAudioTrack = null
       this.currentSubtitlesState = null
       this.currentVolume = null
       this.playbackRateAdjustable = null
       if (!preserveTitle) {
         this.forgetPlayerHandoffState()
+        this.pickedAudioTrack = null
         this.updateTitle()
       }
     },

@@ -1335,6 +1335,7 @@ Settings:
     Auto Save Changes: Gorde aldaketak automatikoki
     Auto Save Playback Speed: Gorde automatikoki erreprodukzio-abiaduraren aldaketak
     Auto Save Video Quality: Gorde automatikoki bideo-kalitatearen aldaketak
+    Auto Save Audio Track: Gorde automatikoki audio-pistaren aldaketak
     Auto Save Subtitles State: Gorde automatikoki azpitituluen egoeraren aldaketak
     Auto Save Volume: Gorde automatikoki bolumenaren aldaketak
     Manage Saved Channels: Kudeatu gordetako kanalak ({channelCount})
@@ -1349,6 +1350,8 @@ Settings:
     Add Setting: Gogoratu beste ezarpen bat kanal honetarako
     Add Subscribed Channel: Gehitu harpidetutako kanal bat
     Video Quality: Bideo-kalitatea
+    Audio Track: Audio-pista
+    Original Audio: Jatorrizkoa
     Subtitles Enabled: Azpitituluak gaituta
     Volume: Bolumena
     Sections:
@@ -2444,6 +2447,8 @@ Video:
   Channel Playback Speed Saved: Kanalaren erreprodukzio-abiadura gorde da
   Save Channel Video Quality: Gorde kanalaren bideo-kalitatea
   Channel Video Quality Saved: Kanalaren bideo-kalitatea gorde da
+  Save Channel Audio Track: Gorde kanalaren audio-pista
+  Channel Audio Track Saved: Kanalaren audio-pista gorde da
   Save Channel Subtitles State: Gorde kanalaren azpitituluen egoera
   Channel Subtitles State Saved: Kanalaren azpitituluen egoera gorde da
   Save Channel Volume: Gorde kanalaren bolumena

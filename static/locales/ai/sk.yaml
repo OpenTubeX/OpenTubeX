@@ -1334,6 +1334,7 @@ Settings:
     Auto Save Changes: Automaticky ukladať zmeny
     Auto Save Playback Speed: Automaticky ukladať zmeny rýchlosti prehrávania
     Auto Save Video Quality: Automaticky ukladať zmeny kvality videa
+    Auto Save Audio Track: Automaticky ukladať zmeny zvukovej stopy
     Auto Save Subtitles State: Automaticky ukladať zmeny stavu titulkov
     Auto Save Volume: Automaticky ukladať zmeny hlasitosti
     Manage Saved Channels: Spravovať uložené kanály ({channelCount})
@@ -1348,6 +1349,8 @@ Settings:
     Add Setting: Zapamätať si ďalšie nastavenie tohto kanála
     Add Subscribed Channel: Pridať odoberaný kanál
     Video Quality: Kvalita videa
+    Audio Track: Zvuková stopa
+    Original Audio: Pôvodná
     Subtitles Enabled: Titulky zapnuté
     Volume: Hlasitosť
     Sections:
@@ -2443,6 +2446,8 @@ Video:
   Channel Playback Speed Saved: Rýchlosť prehrávania kanála bola uložená
   Save Channel Video Quality: Uložiť kvalitu videa kanála
   Channel Video Quality Saved: Kvalita videa kanála bola uložená
+  Save Channel Audio Track: Uložiť zvukovú stopu kanála
+  Channel Audio Track Saved: Zvuková stopa kanála bola uložená
   Save Channel Subtitles State: Uložiť stav titulkov kanála
   Channel Subtitles State Saved: Stav titulkov kanála bol uložený
   Save Channel Volume: Uložiť hlasitosť kanála

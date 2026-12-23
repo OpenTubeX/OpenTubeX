@@ -1335,6 +1335,7 @@ Settings:
     Auto Save Changes: Tallenna muutokset automaattisesti
     Auto Save Playback Speed: Tallenna toistonopeuden muutokset automaattisesti
     Auto Save Video Quality: Tallenna videon laadun muutokset automaattisesti
+    Auto Save Audio Track: Tallenna ääniraidan muutokset automaattisesti
     Auto Save Subtitles State: Tallenna tekstityksen tilan muutokset automaattisesti
     Auto Save Volume: Tallenna äänenvoimakkuuden muutokset automaattisesti
     Manage Saved Channels: Hallitse tallennettuja kanavia ({channelCount})
@@ -1349,6 +1350,8 @@ Settings:
     Add Setting: Muista toinen asetus tälle kanavalle
     Add Subscribed Channel: Lisää tilattu kanava
     Video Quality: Videon laatu
+    Audio Track: Ääniraita
+    Original Audio: Alkuperäinen
     Subtitles Enabled: Tekstitys käytössä
     Volume: Äänenvoimakkuus
     Sections:
@@ -2450,6 +2453,8 @@ Video:
   Channel Playback Speed Saved: Kanavan toistonopeus tallennettiin
   Save Channel Video Quality: Tallenna kanavan videolaatu
   Channel Video Quality Saved: Kanavan videolaatu tallennettiin
+  Save Channel Audio Track: Tallenna kanavan ääniraita
+  Channel Audio Track Saved: Kanavan ääniraita tallennettiin
   Save Channel Subtitles State: Tallenna kanavan tekstityksen tila
   Channel Subtitles State Saved: Kanavan tekstityksen tila tallennettiin
   Save Channel Volume: Tallenna kanavan äänenvoimakkuus

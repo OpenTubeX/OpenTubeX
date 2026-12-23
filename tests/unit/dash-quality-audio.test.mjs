@@ -20,8 +20,7 @@ test('a quality change keeps an unlabeled audio language instead of the default 
     },
     hasMultipleAudioTracks: { value: true },
     // The original audio, which playback starts with
-    getDefaultAudioVariants: tracks => tracks.filter(track => track.language === 'en'),
-    getAutoDubLanguages: () => null,
+    chooseAudioVariants: tracks => tracks.filter(track => track.language === 'en'),
     autoQualityVideoIds: new Set(),
     getDashQualityFromDimensions: (width, height) => Math.min(width, height),
     findMostSimilarAudioBandwidth: tracks => tracks[0],

@@ -8,8 +8,9 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
   /**
    * @param {!HTMLElement} parent
    * @param {!shaka.ui.Controls} controls
+   * @param {(track: shaka.extern.AudioTrack) => void} onPicked
    */
-  constructor(parent, controls) {
+  constructor(parent, controls, onPicked) {
     super(parent, controls, PlayerIcons.RECORD_VOICE_OVER_FILLED)
 
     this.button.classList.add('audio-track-button', 'shaka-tooltip-status')
@@ -22,6 +23,9 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
 
     /** @private */
     this._checkmarkIcon = checkmarkIcon
+
+    /** @private */
+    this.onPicked_ = onPicked
 
     /** @private */
     this.audioTrackCount_ = 0
@@ -152,6 +156,7 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
     }
 
     this.player.configure(config)
+    this.onPicked_(track)
   }
 
   /** @override */

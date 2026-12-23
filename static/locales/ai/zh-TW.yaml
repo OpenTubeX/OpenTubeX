@@ -1335,6 +1335,7 @@ Settings:
     Auto Save Changes: 自動儲存變更
     Auto Save Playback Speed: 自動儲存播放速度變更
     Auto Save Video Quality: 自動儲存影片畫質變更
+    Auto Save Audio Track: 自動儲存音訊軌變更
     Auto Save Subtitles State: 自動儲存字幕狀態變更
     Auto Save Volume: 自動儲存音量變更
     Manage Saved Channels: 管理已儲存的頻道（{channelCount}）
@@ -1349,6 +1350,8 @@ Settings:
     Add Setting: 為這個頻道記住另一項設定
     Add Subscribed Channel: 新增已訂閱的頻道
     Video Quality: 影片畫質
+    Audio Track: 音訊軌
+    Original Audio: 原音
     Subtitles Enabled: 字幕已啟用
     Volume: 音量
     Sections:
@@ -2444,6 +2447,8 @@ Video:
   Channel Playback Speed Saved: 頻道播放速度已儲存
   Save Channel Video Quality: 儲存頻道影片畫質
   Channel Video Quality Saved: 頻道影片畫質已儲存
+  Save Channel Audio Track: 儲存頻道音訊軌
+  Channel Audio Track Saved: 頻道音訊軌已儲存
   Save Channel Subtitles State: 儲存頻道字幕狀態
   Channel Subtitles State Saved: 頻道字幕狀態已儲存
   Save Channel Volume: 儲存頻道音量

@@ -36,6 +36,7 @@ const BANDWIDTH_ESTIMATE_SAVE_INTERVAL_MS = 15_000
 /**
  * Shaka's configuration for each format: buffering, the automatic quality, the starting variant and the bandwidth estimate that the next videos reuse.
  * @param {import('./playerContext').PlayerContext & {
+ *   audioTracks: import('./useAudioTracks').AudioTracks,
  *   captionDisplay: import('./useCaptionDisplay').CaptionDisplay,
  *   captionTracks: import('./useCaptionTracks').CaptionTracks,
  *   networkQuality: import('./useNetworkQualityLimit').NetworkQualityLimit,
@@ -47,6 +48,7 @@ export function usePlayerConfig({
   props,
   playerPaused,
   getPlayer,
+  audioTracks,
   captionDisplay,
   captionTracks,
   networkQuality,
@@ -173,9 +175,9 @@ export function usePlayerConfig({
         }
       },
 
-      // Prefer the main audio before codec/channel preferences. If there is
+      // Prefer this audio before codec/channel preferences. If there is
       // no main role, Shaka falls back to the manifest's primary track.
-      preferredAudio: [{ role: 'main' }],
+      preferredAudio: audioTracks.getPreferredAudio(),
 
       // Shaka automatically shows a matching preferred text track on load.
       // Only give it a preference when captions should be enabled or restored.

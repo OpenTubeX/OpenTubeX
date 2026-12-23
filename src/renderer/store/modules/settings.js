@@ -1596,6 +1596,7 @@ const customActions = {
   // The settings saved per channel, as JSON strings
   updateChannelPlaybackSpeeds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'channelPlaybackSpeeds', update),
   updateChannelVideoQualities: ({ commit, state }, update) => updateSharedSetting(commit, state, 'channelVideoQualities', update),
+  updateChannelAudioTracks: ({ commit, state }, update) => updateSharedSetting(commit, state, 'channelAudioTracks', update),
   updateChannelSubtitlesStates: ({ commit, state }, update) => updateSharedSetting(commit, state, 'channelSubtitlesStates', update),
   updateChannelVolumes: ({ commit, state }, update) => updateSharedSetting(commit, state, 'channelVolumes', update),
   updatePinnedChannels: async ({ commit, state }, update) => {

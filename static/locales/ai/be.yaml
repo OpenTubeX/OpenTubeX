@@ -1370,6 +1370,7 @@ Settings:
     Auto Save Changes: Аўтаматычна захоўваць змены
     Auto Save Playback Speed: Аўтаматычна захоўваць змены хуткасці прайгравання
     Auto Save Video Quality: Аўтаматычна захоўваць змены якасці відэа
+    Auto Save Audio Track: Аўтаматычна захоўваць змены гукавой дарожкі
     Auto Save Subtitles State: Аўтаматычна захоўваць змены стану субцітраў
     Auto Save Volume: Аўтаматычна захоўваць змены гучнасці
     Manage Saved Channels: Кіраванне захаванымі каналамі ({channelCount})
@@ -1384,6 +1385,8 @@ Settings:
     Add Setting: Запомніць яшчэ адну наладу для гэтага канала
     Add Subscribed Channel: Дадаць канал з падпісак
     Video Quality: Якасць відэа
+    Audio Track: Гукавая дарожка
+    Original Audio: Арыгінальная
     Subtitles Enabled: Субцітры ўключаныя
     Volume: Гучнасць
     Sections:
@@ -2522,6 +2525,8 @@ Video:
   Channel Playback Speed Saved: Хуткасць прайгравання для канала захавана
   Save Channel Video Quality: Захаваць якасць відэа для канала
   Channel Video Quality Saved: Якасць відэа для канала захавана
+  Save Channel Audio Track: Захаваць гукавую дарожку для канала
+  Channel Audio Track Saved: Гукавая дарожка для канала захавана
   Save Channel Subtitles State: Захаваць стан субцітраў для канала
   Channel Subtitles State Saved: Стан субцітраў для канала захаваны
   Save Channel Volume: Захаваць гучнасць для канала

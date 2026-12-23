@@ -1292,6 +1292,7 @@ Settings:
     Auto Save Changes: Автоматически сохранять изменения
     Auto Save Playback Speed: Автоматически сохранять изменения скорости воспроизведения
     Auto Save Video Quality: Автоматически сохранять изменения качества видео
+    Auto Save Audio Track: Автоматически сохранять изменения аудиодорожки
     Auto Save Subtitles State: Автоматически сохранять изменения состояния субтитров
     Auto Save Volume: Автоматически сохранять изменения громкости
     Manage Saved Channels: Управление сохранёнными каналами ({channelCount})
@@ -1306,6 +1307,8 @@ Settings:
     Add Setting: Запомнить ещё одну настройку для этого канала
     Add Subscribed Channel: Добавить канал из подписок
     Video Quality: Качество видео
+    Audio Track: Аудиодорожка
+    Original Audio: Оригинальная
     Subtitles Enabled: Субтитры включены
     Volume: Громкость
     Sections:
@@ -2409,6 +2412,8 @@ Video:
   Channel Playback Speed Saved: Скорость воспроизведения для канала сохранена
   Save Channel Video Quality: Сохранить качество видео для канала
   Channel Video Quality Saved: Качество видео для канала сохранено
+  Save Channel Audio Track: Сохранить аудиодорожку для канала
+  Channel Audio Track Saved: Аудиодорожка для канала сохранена
   Save Channel Subtitles State: Сохранить состояние субтитров для канала
   Channel Subtitles State Saved: Состояние субтитров для канала сохранено
   Save Channel Volume: Сохранить громкость для канала

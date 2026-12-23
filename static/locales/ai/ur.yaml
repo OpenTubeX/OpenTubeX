@@ -1442,6 +1442,7 @@ Settings:
     Auto Save Changes: تبدیلیاں خودکار طور پر محفوظ کریں
     Auto Save Playback Speed: پلے بیک اسپیڈ کی تبدیلیاں خود بخود محفوظ کریں
     Auto Save Video Quality: ویڈیو کوالٹی کی تبدیلیاں خود بخود محفوظ کریں
+    Auto Save Audio Track: آڈیو ٹریک کی تبدیلیاں خود بخود محفوظ کریں
     Auto Save Subtitles State: سب ٹائٹلز کی حالت کی تبدیلیاں خود بخود محفوظ کریں
     Auto Save Volume: والیوم کی تبدیلیاں خود بخود محفوظ کریں
     Manage Saved Channels: محفوظ شدہ چینلز کا انتظام کریں ({channelCount})
@@ -1456,6 +1457,8 @@ Settings:
     Add Setting: اس چینل کے لیے ایک اور سیٹنگ یاد رکھیں
     Add Subscribed Channel: سبسکرائب شدہ چینل شامل کریں
     Video Quality: ویڈیو کوالٹی
+    Audio Track: آڈیو ٹریک
+    Original Audio: اصل
     Subtitles Enabled: سب ٹائٹلز فعال
     Volume: والیوم
     Sections:
@@ -2615,6 +2618,8 @@ Video:
   Channel Playback Speed Saved: چینل کی پلے بیک اسپیڈ محفوظ ہو گئی
   Save Channel Video Quality: چینل کی ویڈیو کوالٹی محفوظ کریں
   Channel Video Quality Saved: چینل کی ویڈیو کوالٹی محفوظ ہو گئی
+  Save Channel Audio Track: چینل کا آڈیو ٹریک محفوظ کریں
+  Channel Audio Track Saved: چینل کا آڈیو ٹریک محفوظ ہو گیا
   Save Channel Subtitles State: چینل کے سب ٹائٹلز کی حالت محفوظ کریں
   Channel Subtitles State Saved: چینل کے سب ٹائٹلز کی حالت محفوظ ہو گئی
   Save Channel Volume: چینل کا والیوم محفوظ کریں

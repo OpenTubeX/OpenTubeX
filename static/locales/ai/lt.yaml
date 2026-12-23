@@ -1535,6 +1535,7 @@ Settings:
     Auto Save Changes: Automatiškai išsaugoti pakeitimus
     Auto Save Playback Speed: Automatiškai išsaugoti atkūrimo greičio pakeitimus
     Auto Save Video Quality: Automatiškai išsaugoti vaizdo kokybės pakeitimus
+    Auto Save Audio Track: Automatiškai išsaugoti garso takelio pakeitimus
     Auto Save Subtitles State: Automatiškai išsaugoti subtitrų būsenos pakeitimus
     Auto Save Volume: Automatiškai išsaugoti garsumo pakeitimus
     Manage Saved Channels: Tvarkyti išsaugotus kanalus ({channelCount})
@@ -1549,6 +1550,8 @@ Settings:
     Add Setting: Įsiminti kitą šio kanalo nustatymą
     Add Subscribed Channel: Pridėti prenumeruojamą kanalą
     Video Quality: Vaizdo kokybė
+    Audio Track: Garso takelis
+    Original Audio: Originalus
     Subtitles Enabled: Subtitrai įjungti
     Volume: Garsumas
     Sections:
@@ -2784,6 +2787,8 @@ Video:
   Channel Playback Speed Saved: Kanalo atkūrimo greitis išsaugotas
   Save Channel Video Quality: Išsaugoti kanalo vaizdo kokybę
   Channel Video Quality Saved: Kanalo vaizdo kokybė išsaugota
+  Save Channel Audio Track: Išsaugoti kanalo garso takelį
+  Channel Audio Track Saved: Kanalo garso takelis išsaugotas
   Save Channel Subtitles State: Išsaugoti kanalo subtitrų būseną
   Channel Subtitles State Saved: Kanalo subtitrų būsena išsaugota
   Save Channel Volume: Išsaugoti kanalo garsumą

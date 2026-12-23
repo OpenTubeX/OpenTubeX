@@ -1,4 +1,5 @@
 // @ts-check
+import { findCaptionByLocale } from '../../../captionLanguages.js'
 import { withoutNetworkRecovery } from '../networkRecovery.js'
 import { avoidUnreachableGoogleVideoHost } from './googleVideoFallback.js'
 import {
@@ -8,6 +9,7 @@ import {
   prewarmDecodingInfo,
   queryDecodingInfoCached,
 } from './decodingInfoCache.js'
+import { ORIGINAL_AUDIO } from './defaultAudioTrack.js'
 import { chooseStartVariant, loadBandwidthEstimate } from './startQuality.js'
 import {
   chooseAutoVariants,
@@ -790,10 +792,28 @@ function createPseudoVariant(format, audio, info) {
 }
 
 /**
+ * The original audio or dub in a language, as the player chooses it for a channel.
+ * @param {any[]} audioFormats
+ * @param {string | null} language
+ * @returns {any[]}
+ */
+function getAudioInLanguage(audioFormats, language) {
+  if (!language || language === ORIGINAL_AUDIO) return []
+  const tracks = audioFormats.flatMap(format => {
+    // YouTube's track IDs end in 4 for the original audio, and in 3 or 10 for dubs
+    const trackLanguage = /^(.+)\.(?:3|4|10)$/.exec(format.audioTrack?.id ?? '')?.[1]
+    return trackLanguage ? [{ format, language: trackLanguage }] : []
+  })
+  const track = findCaptionByLocale(tracks, language)
+  return track ? tracks.filter(other => other.language === track.language).map(({ format }) => format) : []
+}
+
+/**
  * @param {any[]} adaptiveFormats
  * @param {string} defaultVideoFormat
+ * @param {string | null} [audioLanguage] see `selectPrefetchFormats`
  */
-function preparePrefetchCandidates(adaptiveFormats, defaultVideoFormat) {
+function preparePrefetchCandidates(adaptiveFormats, defaultVideoFormat, audioLanguage = null) {
   const audioFormats = adaptiveFormats.filter(f =>
     typeof f?.url === 'string' && typeof f?.mimeType === 'string' && f.mimeType.startsWith('audio/')
   )
@@ -803,12 +823,15 @@ function preparePrefetchCandidates(adaptiveFormats, defaultVideoFormat) {
         typeof f?.url === 'string' && typeof f?.mimeType === 'string' && f.mimeType.startsWith('video/')
       )
 
-  // Pick default audio: main/original non-DRC track, preferring Opus (like Shaka's
+  // Pick the original audio, or the channel's language, without DRC, preferring Opus (like Shaka's
   // codec efficiency ranking) and highest bitrate within the chosen codec family.
   const nonDrcAudio = audioFormats.filter(f => !isDrcAudioFormat(f))
   const audioPool = nonDrcAudio.length > 0 ? nonDrcAudio : audioFormats
   const defaultTrackAudio = audioPool.filter(f => f.audioTrack?.audioIsDefault === true)
-  const mainAudio = defaultTrackAudio.length > 0 ? defaultTrackAudio : audioPool
+  const channelTrackAudio = getAudioInLanguage(audioPool, audioLanguage)
+  const mainAudio = channelTrackAudio.length > 0
+    ? channelTrackAudio
+    : defaultTrackAudio.length > 0 ? defaultTrackAudio : audioPool
 
   const opusAudio = mainAudio.filter(f => extractCodecs(f.mimeType).toLowerCase() === 'opus')
   const orderedAudio = opusAudio.length > 0
@@ -838,6 +861,7 @@ const ASSUMED_DECODING_INFO = { supported: true, smooth: true, powerEfficient: t
  * @param {string} prefs.preferredVideoCodec
  * @param {string} prefs.fallbackVideoCodec
  * @param {string} prefs.networkQualityLimit
+ * @param {string | null} [prefs.audioLanguage] the language saved for the channel, or `original`
  * @returns {{ video: any | null, unanswered: any[] }} the choice, which is final once
  *   no format that it depends on is `unanswered`
  */
@@ -906,13 +930,14 @@ function chooseVideoFormat(formats, decodingInfos, selectedAudio, prefs) {
  * @param {string} prefs.preferredVideoCodec
  * @param {string} prefs.fallbackVideoCodec
  * @param {string} prefs.networkQualityLimit
+ * @param {string | null} [prefs.audioLanguage] the language saved for the channel, or `original`
  * @returns {{ video: any | null, audio: any | null } | null}
  */
 function selectPrefetchFormatsSync(adaptiveFormats, prefs) {
   if (!Array.isArray(adaptiveFormats) || adaptiveFormats.length === 0) {
     return { video: null, audio: null }
   }
-  const { orderedAudio, videoFormats } = preparePrefetchCandidates(adaptiveFormats, prefs.defaultVideoFormat)
+  const { orderedAudio, videoFormats } = preparePrefetchCandidates(adaptiveFormats, prefs.defaultVideoFormat, prefs.audioLanguage)
 
   /** @type {any} */
   let selectedAudio = null
@@ -954,6 +979,7 @@ function selectPrefetchFormatsSync(adaptiveFormats, prefs) {
  * @param {string} prefs.preferredVideoCodec `'auto'` | `'av1'` | `'vp9'` | `'h264'`
  * @param {string} prefs.fallbackVideoCodec the same values
  * @param {string} prefs.networkQualityLimit
+ * @param {string | null} [prefs.audioLanguage] the language saved for the channel, or `original`
  * @returns {Promise<{ video: any | null, audio: any | null }>}
  */
 export async function selectPrefetchFormats(adaptiveFormats, prefs) {
@@ -963,7 +989,7 @@ export async function selectPrefetchFormats(adaptiveFormats, prefs) {
   const syncResult = selectPrefetchFormatsSync(adaptiveFormats, prefs)
   if (syncResult) return syncResult
 
-  const { orderedAudio, videoFormats } = preparePrefetchCandidates(adaptiveFormats, prefs.defaultVideoFormat)
+  const { orderedAudio, videoFormats } = preparePrefetchCandidates(adaptiveFormats, prefs.defaultVideoFormat, prefs.audioLanguage)
 
   /** @type {any} */
   let selectedAudio = null
@@ -1030,6 +1056,7 @@ function computePrefixEnd(format, isAudio, indexOnly) {
  * @param {string} options.preferredVideoCodec
  * @param {string} options.fallbackVideoCodec
  * @param {string} options.networkQualityLimit
+ * @param {string | null} [options.audioLanguage] the language saved for the channel, or `original`
  */
 export async function prefetchVisionOsMedia(videoId, data, options) {
   const formats = data?.streamingData?.adaptiveFormats

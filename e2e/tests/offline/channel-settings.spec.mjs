@@ -85,6 +85,7 @@ test.describe('channel settings', () => {
     const channelSettingKeys = [
       'channelPlaybackSpeeds',
       'channelVideoQualities',
+      'channelAudioTracks',
       'channelSubtitlesStates'
     ]
     await expect.poll(() => page.evaluate(() => {

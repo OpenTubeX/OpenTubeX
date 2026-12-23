@@ -1350,6 +1350,7 @@ Settings:
     Auto Save Changes: שמירה אוטומטית של שינויים
     Auto Save Playback Speed: שמירה אוטומטית של שינויים במהירות ההפעלה
     Auto Save Video Quality: שמירה אוטומטית של שינויים באיכות הווידאו
+    Auto Save Audio Track: שמירה אוטומטית של שינויים במסלול השמע
     Auto Save Subtitles State: שמירה אוטומטית של שינויים במצב הכתוביות
     Auto Save Volume: שמירה אוטומטית של שינויים בעוצמת הקול
     Manage Saved Channels: ניהול ערוצים שמורים ({channelCount})
@@ -1364,6 +1365,8 @@ Settings:
     Add Setting: שמירת הגדרה נוספת לערוץ זה
     Add Subscribed Channel: הוספת ערוץ שנרשמת אליו
     Video Quality: איכות וידאו
+    Audio Track: מסלול שמע
+    Original Audio: מקורי
     Subtitles Enabled: הכתוביות מופעלות
     Volume: עוצמת קול
     Sections:
@@ -2492,6 +2495,8 @@ Video:
   Channel Playback Speed Saved: מהירות ההפעלה לערוץ נשמרה
   Save Channel Video Quality: שמירת איכות הסרטונים לערוץ
   Channel Video Quality Saved: איכות הסרטונים לערוץ נשמרה
+  Save Channel Audio Track: שמירת מסלול השמע לערוץ
+  Channel Audio Track Saved: מסלול השמע לערוץ נשמר
   Save Channel Subtitles State: שמירת מצב הכתוביות לערוץ
   Channel Subtitles State Saved: מצב הכתוביות לערוץ נשמר
   Save Channel Volume: שמירת עוצמת הקול לערוץ

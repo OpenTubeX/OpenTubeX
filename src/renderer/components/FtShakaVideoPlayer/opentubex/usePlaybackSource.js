@@ -8,10 +8,8 @@ import store from '../../../store/index'
 import { tabMediaCoordinator } from '../../../tabs/TabMediaCoordinator'
 import { deduplicateAudioTracks, findMostSimilarAudioBandwidth, logShakaError } from '../../../helpers/player/utils'
 import { MANIFEST_TYPE_SABR } from '../../../helpers/player/SabrManifestParser'
-import { getDefaultAudioVariants } from '../../../helpers/player/defaultAudioTrack'
 import { getSavedChannelPreference } from '../../../helpers/channel-preferences'
 import { getDashQualityFromDimensions } from '../../../helpers/player/videoQuality'
-import { getAutoDubLanguages } from './useQualitySelection'
 import { findMatchingTextTrack } from './useCaptionTracks'
 import { playMedia } from './playMedia'
 import { ErrorCategory, ErrorCode, ErrorSeverity } from './shakaEnums'
@@ -21,6 +19,7 @@ import { ErrorCategory, ErrorCode, ErrorSeverity } from './shakaEnums'
  * @param {import('./playerContext').PlayerContext & {
  *   playbackState: import('./playbackState').PlaybackState,
  *   abRepeat: ReturnType<typeof import('./useAbRepeat').useAbRepeat>,
+ *   audioTracks: import('./useAudioTracks').AudioTracks,
  *   autoplay: import('./useAutoplay').Autoplay,
  *   captionTracks: import('./useCaptionTracks').CaptionTracks,
  *   errors: import('./usePlayerErrors').PlayerErrors,
@@ -64,6 +63,7 @@ export function usePlaybackSource({
   getUi,
   playbackState,
   abRepeat,
+  audioTracks,
   autoplay,
   captionTracks,
   errors,
@@ -258,14 +258,14 @@ export function usePlaybackSource({
           } else {
             // Media that played silently in a background tab while it loaded started without it
             if (!getPlayer().getConfiguration().abr.enabled) getPlayer().configure({ abr: { enabled: true } })
-            qualitySelection.selectReadableDubAudioTrack()
+            audioTracks.selectAudioTrack()
           }
           networkQuality.setRestoresQualityAfterLoad(false)
         } else {
           let variants = getPlayer().getVariantTracks()
 
           if (hasMultipleAudioTracks.value) {
-            variants = getDefaultAudioVariants(variants, getAutoDubLanguages())
+            variants = audioTracks.chooseAudioVariants(variants)
           }
 
           if (variants.length > 0) {
@@ -785,16 +785,14 @@ export function usePlaybackSource({
 
           if (useAutoQuality) {
             if (label) {
-              const audioTracks = deduplicateAudioTracks(getPlayer().getAudioTracks()).values()
-
-              for (const track of audioTracks) {
+              for (const track of deduplicateAudioTracks(getPlayer().getAudioTracks()).values()) {
                 if (label === track.label) {
                   getPlayer().selectAudioTrack(track)
                   break
                 }
               }
             } else {
-              qualitySelection.selectReadableDubAudioTrack()
+              audioTracks.selectAudioTrack()
             }
           } else {
             if (dimension) {
@@ -806,7 +804,7 @@ export function usePlaybackSource({
               if (label) {
                 variants = variants.filter(variant => variant.label === label)
               } else if (variants.length > 1) {
-                variants = getDefaultAudioVariants(variants, getAutoDubLanguages())
+                variants = audioTracks.chooseAudioVariants(variants)
               }
 
               let chosenVariant

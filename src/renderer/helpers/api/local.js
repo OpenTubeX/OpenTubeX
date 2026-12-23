@@ -1274,6 +1274,7 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
     const saveData = store.getters.getBufferAhead <= 15 || Boolean(globalThis.navigator?.connection?.saveData)
     // Start with the quality the player will, as in the watch view's initializeVideoQuality
     const quality = String(getSavedChannelPreference(store, data?.videoDetails?.channelId, 'videoQuality') ?? store.getters.getDefaultQuality)
+    const audioLanguage = getSavedChannelPreference(store, data?.videoDetails?.channelId, 'audioTrack')
     const networkQualityLimit = getNetworkQualityLimit(store.getters.getMeteredNetworkQualityLimit, store.getters.getRoamingQualityLimit)
     prefetchVisionOsMedia(videoId, data, {
       kind,
@@ -1285,6 +1286,7 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
       preferredVideoCodec: store.getters.getPreferredVideoCodec,
       fallbackVideoCodec: store.getters.getFallbackVideoCodec,
       networkQualityLimit,
+      audioLanguage: typeof audioLanguage === 'string' ? audioLanguage : null,
     }).catch(() => {})
     return
   }

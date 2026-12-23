@@ -1337,6 +1337,7 @@ Settings:
     Auto Save Changes: Automatski spremaj promjene
     Auto Save Playback Speed: Automatski spremi promjene brzine reprodukcije
     Auto Save Video Quality: Automatski spremi promjene kvalitete videa
+    Auto Save Audio Track: Automatski spremi promjene audiozapisa
     Auto Save Subtitles State: Automatski spremi promjene stanja titlova
     Auto Save Volume: Automatski spremi promjene glasnoće
     Manage Saved Channels: Upravljaj spremljenim kanalima ({channelCount})
@@ -1351,6 +1352,8 @@ Settings:
     Add Setting: Zapamti još jednu postavku za ovaj kanal
     Add Subscribed Channel: Dodaj kanal na koji ste pretplaćeni
     Video Quality: Kvaliteta videozapisa
+    Audio Track: Audiozapis
+    Original Audio: Izvornik
     Subtitles Enabled: Titlovi su omogućeni
     Volume: Glasnoća
     Sections:
@@ -2465,6 +2468,8 @@ Video:
   Channel Playback Speed Saved: Brzina reprodukcije kanala spremljena je
   Save Channel Video Quality: Spremi kvalitetu videozapisa za kanal
   Channel Video Quality Saved: Kvaliteta videozapisa za kanal spremljena je
+  Save Channel Audio Track: Spremi audiozapis za kanal
+  Channel Audio Track Saved: Audiozapis za kanal spremljen je
   Save Channel Subtitles State: Spremi stanje titlova za kanal
   Channel Subtitles State Saved: Stanje titlova za kanal spremljeno je
   Save Channel Volume: Spremi glasnoću za kanal

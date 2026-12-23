@@ -57,13 +57,15 @@ import {
 } from '../../helpers/channel-preferences'
 import { usesMobilePlayer } from '../../helpers/mobilePlayer'
 
-/** @typedef {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} ChannelPreferenceType */
+/** @typedef {import('../../helpers/channel-preferences').ChannelPreferenceType} ChannelPreferenceType */
 
 const props = defineProps({
   /** The key the settings are saved under, empty when the channel is unknown */
   channelId: { type: String, required: true },
   currentPlaybackRate: { type: Number, default: null },
   currentVideoQuality: { type: String, default: null },
+  /** `null` while the media has audio in one language only, so there is no choice to save */
+  currentAudioTrack: { type: String, default: null },
   currentSubtitlesState: { type: Boolean, default: null },
   currentVolume: { type: Number, default: null },
   /**
@@ -93,6 +95,12 @@ const actionDetails = computed(() => ({
     icon: ['fas', 'photo-film'],
     current: props.currentVideoQuality
   },
+  audioTrack: {
+    label: t('Video.Save Channel Audio Track'),
+    settingLabel: t('Settings.Channel Settings.Audio Track'),
+    icon: ['fas', 'headphones'],
+    current: props.currentAudioTrack
+  },
   subtitlesState: {
     label: t('Video.Save Channel Subtitles State'),
     settingLabel: t('Search Listing.Label.Subtitles'),
@@ -116,7 +124,8 @@ const actions = computed(() => {
     // Settings that save on their own need no button, and phones keep the system volume
     .filter(({ type, autoUpdateKey }) => props.types.includes(type) &&
       !store.getters[`get${autoUpdateKey[0].toUpperCase()}${autoUpdateKey.slice(1)}`] &&
-      (type !== 'volume' || !usesMobilePlayer))
+      (type !== 'volume' || !usesMobilePlayer) &&
+      (type !== 'audioTrack' || props.currentAudioTrack !== null))
     .map(({ type }) => {
       const { label, settingLabel, icon, current } = actionDetails.value[type]
       const savedValue = getSavedChannelPreference(store, props.channelId, type)

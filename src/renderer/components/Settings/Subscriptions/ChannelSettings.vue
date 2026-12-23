@@ -228,6 +228,16 @@
                     :show-icon="false"
                     @change="value => setPreference(channel.id, preference.type, value)"
                   />
+                  <FtSelect
+                    v-else-if="preference.type === 'audioTrack'"
+                    :placeholder="t('Settings.Channel Settings.Audio Track')"
+                    :value="preference.value"
+                    :select-names="audioTrackOptions.names"
+                    :select-values="audioTrackOptions.values"
+                    :icon="preference.icon"
+                    :show-icon="false"
+                    @change="value => setPreference(channel.id, preference.type, value)"
+                  />
                   <FtToggleSwitch
                     v-else-if="preference.type === 'subtitlesState'"
                     :label="t('Settings.Channel Settings.Subtitles Enabled')"
@@ -422,6 +432,7 @@ import store from '../../../store/index'
 import {
   CHANNEL_PREFERENCE_TYPES,
   fetchChannelInfo,
+  getAudioTrackName,
   getCachedChannelInfo,
   parseChannelPreferences,
   parsePlatformChannelPreferenceKey,
@@ -440,6 +451,8 @@ import { parseSpeedByChannelValues, resolveSpeedByChannelValues } from '../../..
 import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../../helpers/localSearch'
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../../helpers/player/autoQuality'
 import { usesMobilePlayer } from '../../../helpers/mobilePlayer'
+import { ORIGINAL_AUDIO } from '../../../helpers/player/defaultAudioTrack'
+import { YOUTUBE_CONTENT_LANGUAGES } from '../../../helpers/content-language'
 
 const { locale, t } = useI18n()
 
@@ -479,10 +492,27 @@ const qualityNames = computed(() => [
 
 const qualityNamesWithAuto = computed(() => [...qualityNames.value, t('Settings.Player Settings.Default Quality.Auto')])
 
+/**
+ * The original audio, then YouTube's languages and the saved ones, such as `de-DE`, by name
+ * @type {import('vue').ComputedRef<{ names: string[], values: string[] }>}
+ */
+const audioTrackOptions = computed(() => {
+  const saved = Object.values(parseChannelPreferences(settings.value.channelAudioTracks, 'channelAudioTracks')).map(String)
+  const languages = Array.from(
+    new Set([...YOUTUBE_CONTENT_LANGUAGES, ...saved.filter(value => value !== ORIGINAL_AUDIO)]),
+    value => ({ value, name: getAudioTrackName(value, t) })
+  ).sort((a, b) => collator.value.compare(a.name, b.name))
+  return {
+    names: [getAudioTrackName(ORIGINAL_AUDIO, t), ...languages.map(({ name }) => name)],
+    values: [ORIGINAL_AUDIO, ...languages.map(({ value }) => value)]
+  }
+})
+
 /** Shared between the rows in a channel's card and the menu for adding one */
 const PREFERENCE_ICONS = Object.freeze({
   playbackSpeed: ['fas', 'gauge'],
   videoQuality: ['fas', 'photo-film'],
+  audioTrack: ['fas', 'headphones'],
   subtitlesState: ['fas', 'closed-captioning'],
   volume: ['fas', 'volume-high']
 })
@@ -490,6 +520,7 @@ const PREFERENCE_ICONS = Object.freeze({
 const preferenceLabels = computed(() => ({
   playbackSpeed: t('Settings.Player Settings.Playback Speed'),
   videoQuality: t('Settings.Channel Settings.Video Quality'),
+  audioTrack: t('Settings.Channel Settings.Audio Track'),
   subtitlesState: t('Settings.Channel Settings.Subtitles Enabled'),
   volume: t('Settings.Channel Settings.Volume')
 }))
@@ -809,7 +840,7 @@ onBeforeUnmount(() => {
 
 /**
  * @param {string} channelId
- * @param {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} type
+ * @param {import('../../../helpers/channel-preferences').ChannelPreferenceType} type
  * @param {number | string | boolean} value
  * @param {symbol} [initializationToken]
  */
@@ -828,7 +859,7 @@ function setPreference(channelId, type, value, initializationToken) {
  * Starts remembering a setting for a channel that doesn't have one yet,
  * beginning at whatever the global default is.
  * @param {string} channelId
- * @param {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} type
+ * @param {import('../../../helpers/channel-preferences').ChannelPreferenceType} type
  */
 function addPreference(channelId, type) {
   return setPreference(channelId, type, defaultPreferenceValue(channelId, type))
@@ -836,7 +867,7 @@ function addPreference(channelId, type) {
 
 /**
  * @param {string} channelId
- * @param {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} type
+ * @param {import('../../../helpers/channel-preferences').ChannelPreferenceType} type
  */
 function defaultPreferenceValue(channelId, type) {
   switch (type) {
@@ -844,6 +875,8 @@ function defaultPreferenceValue(channelId, type) {
       return store.getters.getDefaultPlayback
     case 'videoQuality':
       return getDefaultQuality(channelId)
+    case 'audioTrack':
+      return ORIGINAL_AUDIO
     case 'subtitlesState':
       return store.getters.getEnableSubtitlesByDefault
     case 'volume':
@@ -853,7 +886,8 @@ function defaultPreferenceValue(channelId, type) {
 
 /**
  * Creates a saved channel entry with the global defaults for every
- * per-channel preference.
+ * per-channel preference that has one. Which audio track plays by default
+ * depends on the video while automatic dubs are on.
  * @param {string} channelId
  */
 async function addSubscribedChannel(channelId) {
@@ -861,7 +895,7 @@ async function addSubscribedChannel(channelId) {
     return
   }
 
-  const preferencesToAdd = PREFERENCES.map(({ type }) => ({
+  const preferencesToAdd = PREFERENCES.filter(({ type }) => type !== 'audioTrack').map(({ type }) => ({
     type,
     initialValue: defaultPreferenceValue(channelId, type)
   }))
@@ -918,7 +952,7 @@ function closeAddChannelPrompt() {
 /**
  * Removes an initialized value unless it has since been edited.
  * @param {string} channelId
- * @param {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} type
+ * @param {import('../../../helpers/channel-preferences').ChannelPreferenceType} type
  * @param {number | string | boolean} initialValue
  * @param {symbol} initializationToken
  */
@@ -934,7 +968,7 @@ function rollbackPreference(channelId, type, initialValue, initializationToken) 
 
 /**
  * @param {string} channelId
- * @param {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} type
+ * @param {import('../../../helpers/channel-preferences').ChannelPreferenceType} type
  */
 function deletePreference(channelId, type) {
   return removeChannelPreference(store, channelId, type)

@@ -1334,6 +1334,7 @@ Settings:
     Auto Save Changes: Spara ändringar automatiskt
     Auto Save Playback Speed: Spara ändringar av uppspelningshastigheten automatiskt
     Auto Save Video Quality: Spara ändringar av videokvaliteten automatiskt
+    Auto Save Audio Track: Spara ändringar av ljudspåret automatiskt
     Auto Save Subtitles State: Spara ändringar av undertextläget automatiskt
     Auto Save Volume: Spara ändringar av volymen automatiskt
     Manage Saved Channels: Hantera sparade kanaler ({channelCount})
@@ -1348,6 +1349,8 @@ Settings:
     Add Setting: Kom ihåg en annan inställning för den här kanalen
     Add Subscribed Channel: Lägg till kanal du prenumererar på
     Video Quality: Videokvalitet
+    Audio Track: Ljudspår
+    Original Audio: Original
     Subtitles Enabled: Undertexter aktiverade
     Volume: Volym
     Sections:
@@ -2443,6 +2446,8 @@ Video:
   Channel Playback Speed Saved: Uppspelningshastigheten för kanalen har sparats
   Save Channel Video Quality: Spara videokvalitet för kanalen
   Channel Video Quality Saved: Videokvaliteten för kanalen har sparats
+  Save Channel Audio Track: Spara ljudspår för kanalen
+  Channel Audio Track Saved: Ljudspåret för kanalen har sparats
   Save Channel Subtitles State: Spara undertextläge för kanalen
   Channel Subtitles State Saved: Undertextläget för kanalen har sparats
   Save Channel Volume: Spara volym för kanalen

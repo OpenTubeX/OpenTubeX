@@ -628,6 +628,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     quickPlaybackSpeedBarOptions: JSON.stringify(DEFAULT_QUICK_PLAYBACK_SPEED_BAR_OPTIONS),
     autoUpdateChannelVideoQualities: false,
     channelVideoQualities: '{}',
+    autoUpdateChannelAudioTracks: false,
+    channelAudioTracks: '{}',
     autoUpdateChannelSubtitlesStates: false,
     channelSubtitlesStates: '{}',
     autoUpdateChannelVolumes: false,

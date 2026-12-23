@@ -1,4 +1,7 @@
+import i18n from '../i18n/index'
+import { getContentLanguageTag } from './content-language'
 import { getPlatformFetch } from './platformFetch'
+import { ORIGINAL_AUDIO } from './player/defaultAudioTrack'
 import { showToast } from './utils'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import { isKnownPlatform } from '../../platforms/routes'
@@ -7,13 +10,15 @@ const checkYoutubeChannelId = id => /^UC[\w-]{22}$/.test(id)
 const findChannelTagInfo = (id, backendOptions) =>
   import('./channels').then(module => module.findChannelTagInfo(id, backendOptions))
 
+/** @typedef {'playbackSpeed' | 'videoQuality' | 'audioTrack' | 'subtitlesState' | 'volume'} ChannelPreferenceType */
+
 /**
  * The settings that can be remembered per channel. They are keyed by YouTube
  * channel ID, or for channels of other platforms by `platform:id`, see
  * `getPlatformChannelPreferenceKey` in platformChannelPreferenceKey.js.
  * The values are the keys of the settings that store them.
  * @type {readonly {
- *   type: 'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume',
+ *   type: ChannelPreferenceType,
  *   valuesKey: string,
  *   autoUpdateKey: string
  * }[]}
@@ -28,6 +33,12 @@ export const CHANNEL_PREFERENCE_TYPES = Object.freeze([
     type: 'videoQuality',
     valuesKey: 'channelVideoQualities',
     autoUpdateKey: 'autoUpdateChannelVideoQualities'
+  },
+  {
+    // `original` or a language
+    type: 'audioTrack',
+    valuesKey: 'channelAudioTracks',
+    autoUpdateKey: 'autoUpdateChannelAudioTracks'
   },
   {
     type: 'subtitlesState',
@@ -67,7 +78,7 @@ const getterName = key => `get${key[0].toUpperCase()}${key.slice(1)}`
  * The value saved for a channel, while channel settings are enabled.
  * @param {import('vuex').Store} store
  * @param {string} channelKey see `CHANNEL_PREFERENCE_TYPES`
- * @param {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} type
+ * @param {ChannelPreferenceType} type
  * @returns {unknown} `undefined` without a saved value
  */
 export function getSavedChannelPreference(store, channelKey, type) {
@@ -80,7 +91,7 @@ export function getSavedChannelPreference(store, channelKey, type) {
  * Saves a setting the user changed for a channel, when that setting saves automatically.
  * @param {import('vuex').Store} store
  * @param {string} channelKey see `CHANNEL_PREFERENCE_TYPES`
- * @param {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} type
+ * @param {ChannelPreferenceType} type
  * @param {unknown} value
  */
 export function autoSaveChannelPreference(store, channelKey, type, value) {
@@ -104,6 +115,21 @@ export function parsePlatformChannelPreferenceKey(key) {
 }
 
 /**
+ * @param {string} value `original` or a language
+ * @param {(key: string) => string} t
+ * @returns {string}
+ */
+export function getAudioTrackName(value, t) {
+  if (value === ORIGINAL_AUDIO) return t('Settings.Channel Settings.Original Audio')
+  try {
+    return new Intl.DisplayNames([i18n.global.locale.value, 'en'], { type: 'language' }).of(getContentLanguageTag(value)) ?? value
+  } catch {
+    // Not a valid language tag
+    return value
+  }
+}
+
+/**
  * @param {string} type
  * @param {unknown} value
  * @param {(key: string) => string} t
@@ -115,6 +141,8 @@ export function formatChannelPreferenceValue(type, value, t) {
       return `${value}×`
     case 'videoQuality':
       return String(value) === 'auto' ? t('Settings.Player Settings.Default Quality.Auto') : `${value}p`
+    case 'audioTrack':
+      return getAudioTrackName(String(value), t)
     case 'subtitlesState':
       return value ? '✓' : '✕'
     default:
@@ -126,6 +154,7 @@ export function formatChannelPreferenceValue(type, value, t) {
 const SAVED_TOASTS = Object.freeze({
   playbackSpeed: { message: t => t('Video.Channel Playback Speed Saved'), icon: ['fas', 'gauge'] },
   videoQuality: { message: t => t('Video.Channel Video Quality Saved'), icon: ['fas', 'film'] },
+  audioTrack: { message: t => t('Video.Channel Audio Track Saved'), icon: ['fas', 'headphones'] },
   subtitlesState: { message: t => t('Video.Channel Subtitles State Saved'), icon: ['fas', 'closed-captioning'] },
   volume: { message: t => t('Video.Channel Volume Saved'), icon: ['fas', 'volume-high'] }
 })
@@ -134,7 +163,7 @@ const SAVED_TOASTS = Object.freeze({
  * Saves a setting that the user chose to remember for a channel, and confirms it.
  * @param {import('vuex').Store} store
  * @param {string} channelId
- * @param {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} type
+ * @param {ChannelPreferenceType} type
  * @param {unknown} value
  * @param {(key: string) => string} t
  */

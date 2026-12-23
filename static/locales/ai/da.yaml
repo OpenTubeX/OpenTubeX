@@ -1359,6 +1359,7 @@ Settings:
     Auto Save Changes: Gem ændringer automatisk
     Auto Save Playback Speed: Gem automatisk ændringer af afspilningshastigheden
     Auto Save Video Quality: Gem automatisk ændringer af videokvaliteten
+    Auto Save Audio Track: Gem automatisk ændringer af lydsporet
     Auto Save Subtitles State: Gem automatisk ændringer af underteksternes tilstand
     Auto Save Volume: Gem automatisk ændringer af lydstyrken
     Manage Saved Channels: Administrer gemte kanaler ({channelCount})
@@ -1373,6 +1374,8 @@ Settings:
     Add Setting: Husk endnu en indstilling for denne kanal
     Add Subscribed Channel: Tilføj kanal, du abonnerer på
     Video Quality: Videokvalitet
+    Audio Track: Lydspor
+    Original Audio: Original
     Subtitles Enabled: Undertekster slået til
     Volume: Lydstyrke
     Sections:
@@ -2514,6 +2517,8 @@ Video:
   Channel Playback Speed Saved: Afspilningshastigheden for kanalen er gemt
   Save Channel Video Quality: Gem videokvalitet for kanalen
   Channel Video Quality Saved: Videokvaliteten for kanalen er gemt
+  Save Channel Audio Track: Gem lydspor for kanalen
+  Channel Audio Track Saved: Lydsporet for kanalen er gemt
   Save Channel Subtitles State: Gem underteksternes tilstand for kanalen
   Channel Subtitles State Saved: Underteksternes tilstand for kanalen er gemt
   Save Channel Volume: Gem lydstyrke for kanalen

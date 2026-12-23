@@ -1357,6 +1357,7 @@ Settings:
     Auto Save Changes: மாற்றங்களைத் தானாகச் சேமி
     Auto Save Playback Speed: இயக்க வேக மாற்றங்களைத் தானாகச் சேமி
     Auto Save Video Quality: வீடியோ தர மாற்றங்களைத் தானாகச் சேமி
+    Auto Save Audio Track: ஆடியோ தட மாற்றங்களைத் தானாகச் சேமி
     Auto Save Subtitles State: துணைத்தலைப்பு நிலை மாற்றங்களைத் தானாகச் சேமி
     Auto Save Volume: ஒலியளவு மாற்றங்களைத் தானாகச் சேமி
     Manage Saved Channels: சேமித்த சேனல்களை நிர்வகி ({channelCount})
@@ -1371,6 +1372,8 @@ Settings:
     Add Setting: இந்தச் சேனலுக்கான மற்றொரு அமைப்பை நினைவில் கொள்
     Add Subscribed Channel: குழுசேர்ந்த சேனலைச் சேர்
     Video Quality: காணொளித் தரம்
+    Audio Track: ஆடியோ தடம்
+    Original Audio: அசல்
     Subtitles Enabled: துணைத்தலைப்புகள் இயக்கப்பட்டுள்ளன
     Volume: ஒலியளவு
     Sections:
@@ -2499,6 +2502,8 @@ Video:
   Channel Playback Speed Saved: சேனல் இயக்க வேகம் சேமிக்கப்பட்டது
   Save Channel Video Quality: சேனல் காணொளித் தரத்தைச் சேமி
   Channel Video Quality Saved: சேனல் காணொளித் தரம் சேமிக்கப்பட்டது
+  Save Channel Audio Track: சேனல் ஆடியோ தடத்தைச் சேமி
+  Channel Audio Track Saved: சேனல் ஆடியோ தடம் சேமிக்கப்பட்டது
   Save Channel Subtitles State: சேனல் துணைத்தலைப்பு நிலையைச் சேமி
   Channel Subtitles State Saved: சேனல் துணைத்தலைப்பு நிலை சேமிக்கப்பட்டது
   Save Channel Volume: சேனல் ஒலியளவைச் சேமி

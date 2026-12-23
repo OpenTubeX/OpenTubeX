@@ -1514,6 +1514,7 @@ Settings:
     Auto Save Changes: 변경 사항 자동 저장
     Auto Save Playback Speed: 재생 속도 변경 사항 자동 저장
     Auto Save Video Quality: 동영상 화질 변경 사항 자동 저장
+    Auto Save Audio Track: 오디오 트랙 변경 사항 자동 저장
     Auto Save Subtitles State: 자막 상태 변경 사항 자동 저장
     Auto Save Volume: 음량 변경 사항 자동 저장
     Manage Saved Channels: '저장된 채널 관리 ({channelCount})'
@@ -1528,6 +1529,8 @@ Settings:
     Add Setting: 이 채널에 다른 설정 저장
     Add Subscribed Channel: 구독 채널 추가
     Video Quality: 동영상 화질
+    Audio Track: 오디오 트랙
+    Original Audio: 원본
     Subtitles Enabled: 자막 활성화됨
     Volume: 음량
     Sections:
@@ -2762,6 +2765,8 @@ Video:
   Channel Playback Speed Saved: 채널 재생 속도를 저장했습니다
   Save Channel Video Quality: 채널 동영상 화질 저장
   Channel Video Quality Saved: 채널 동영상 화질을 저장했습니다
+  Save Channel Audio Track: 채널 오디오 트랙 저장
+  Channel Audio Track Saved: 채널 오디오 트랙을 저장했습니다
   Save Channel Subtitles State: 채널 자막 상태 저장
   Channel Subtitles State Saved: 채널 자막 상태를 저장했습니다
   Save Channel Volume: 채널 음량 저장

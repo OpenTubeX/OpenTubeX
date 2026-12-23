@@ -1287,6 +1287,7 @@ Settings:
     Auto Save Changes: Salvar alterações automaticamente
     Auto Save Playback Speed: Salvar automaticamente as alterações de velocidade de reprodução
     Auto Save Video Quality: Salvar automaticamente as alterações de qualidade do vídeo
+    Auto Save Audio Track: Salvar automaticamente as alterações de faixa de áudio
     Auto Save Subtitles State: Salvar automaticamente as alterações do estado das legendas
     Auto Save Volume: Salvar automaticamente as alterações de volume
     Manage Saved Channels: Gerenciar canais salvos ({channelCount})
@@ -1301,6 +1302,8 @@ Settings:
     Add Setting: Memorizar outra configuração para este canal
     Add Subscribed Channel: Adicionar canal inscrito
     Video Quality: Qualidade do vídeo
+    Audio Track: Faixa de áudio
+    Original Audio: Original
     Subtitles Enabled: Legendas ativadas
     Volume: Volume
     Sections:
@@ -2396,6 +2399,8 @@ Video:
   Channel Playback Speed Saved: Velocidade de reprodução do canal salva
   Save Channel Video Quality: Salvar qualidade de vídeo do canal
   Channel Video Quality Saved: Qualidade de vídeo do canal salva
+  Save Channel Audio Track: Salvar faixa de áudio do canal
+  Channel Audio Track Saved: Faixa de áudio do canal salva
   Save Channel Subtitles State: Salvar estado das legendas do canal
   Channel Subtitles State Saved: Estado das legendas do canal salvo
   Save Channel Volume: Salvar volume do canal
