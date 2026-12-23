@@ -3052,7 +3052,7 @@ Tooltips:
       Breytingar gilda frá næsta myndskeiði. Ef valinn kóðari er ekki í boði er annar notaður.
     Always Use Backup Media Server: "Streymir myndböndum frá varaþjóninum sem YouTube tilgreinir í stað úthlutaða þjónsins, til dæmis þegar skyndiminni netþjónustunnar þinnar er oft hægt. Annars skiptir OpenTubeX aðeins þegar úthlutaði þjónninn svarar ekki."
     Automatically switch stream extraction methods: "Prófa yt-dlp ef innbyggð spilun bregst, eða innbyggða spilun ef yt-dlp bregst."
-    Enable Tabs: "Heldur núverandi síðu opinni. Aðrir flipar eru geymdir þar til forritið er endurræst; virkjaðu flipa aftur til að endurheimta þá."
+    Enable Tabs: "Heldur núverandi síðu opinni. Aðrir flipar eru geymdir, jafnvel eftir að forritið er endurræst; virkjaðu flipa aftur til að endurheimta þá."
     Data Saver Thumbnails: "Nota smámyndir í lægri upplausn til að draga úr gagnanotkun."
     Use AI Translation Completions: Fylla í eyður í þýðingum fólks með texta sem gerður er með gervigreind. Þýðingar fólks ganga alltaf fyrir.
     Stream Extraction Method: |

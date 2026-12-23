@@ -3036,7 +3036,7 @@ Tooltips:
       Ändringar gäller från nästa video. Om den föredragna kodeken inte är tillgänglig används en annan.
     Always Use Backup Media Server: "Strömmar videor från den reservserver som YouTube anger i stället för den tilldelade, till exempel när din internetleverantörs cache ofta är långsam. Annars byter OpenTubeX bara när den tilldelade servern inte svarar."
     Automatically switch stream extraction methods: "Prova yt-dlp om den inbyggda uppspelningen misslyckas, eller inbyggd uppspelning om yt-dlp misslyckas."
-    Enable Tabs: "Håller den aktuella sidan öppen. Andra flikar behålls tills appen startas om; aktivera flikar igen för att återställa dem."
+    Enable Tabs: "Håller den aktuella sidan öppen. Andra flikar behålls även efter att appen startats om; aktivera flikar igen för att återställa dem."
     Data Saver Thumbnails: "Använd miniatyrbilder med lägre upplösning för att minska dataförbrukningen."
     Use AI Translation Completions: Fyll luckor i mänskliga översättningar med AI-genererad text. Mänskliga översättningar har alltid företräde.
     Stream Extraction Method: |

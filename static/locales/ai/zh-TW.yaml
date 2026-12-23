@@ -3039,7 +3039,7 @@ Tooltips:
       變更從下一部影片生效。如果偏好的編解碼器無法使用，會改用其他編解碼器。
     Always Use Backup Media Server: "從 YouTube 指定的備用伺服器而非指派的伺服器播放影片，例如當你的網路服務供應商的快取經常很慢時。否則，OpenTubeX 只會在指派的伺服器沒有回應時才切換。"
     Automatically switch stream extraction methods: "內建播放失敗時嘗試 yt-dlp，yt-dlp 失敗時嘗試內建播放。"
-    Enable Tabs: "保持目前頁面開啟。其他分頁會保留到應用程式重新啟動，再次啟用分頁即可還原。"
+    Enable Tabs: "保持目前頁面開啟。其他分頁在應用程式重新啟動後仍會保留，再次啟用分頁即可還原。"
     Data Saver Thumbnails: "使用較低解析度的縮圖以減少數據用量。"
     Use AI Translation Completions: 使用 AI 產生的文字補齊人工翻譯的缺漏。人工翻譯一律優先採用。
     Stream Extraction Method: |

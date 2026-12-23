@@ -3041,7 +3041,7 @@ Tooltips:
       Modificările se aplică de la următorul videoclip. Dacă codecul preferat nu este disponibil, se folosește altul.
     Always Use Backup Media Server: "Redă videoclipurile de pe serverul de rezervă indicat de YouTube în locul celui atribuit, de exemplu când memoria cache a furnizorului de internet este adesea lentă. Altfel, OpenTubeX comută doar când serverul atribuit nu răspunde."
     Automatically switch stream extraction methods: "Încearcă yt-dlp dacă redarea integrată eșuează, sau redarea integrată dacă yt-dlp eșuează."
-    Enable Tabs: "Păstrează pagina curentă deschisă. Celelalte file sunt păstrate până la repornirea aplicației; activați din nou filele pentru a le restaura."
+    Enable Tabs: "Păstrează pagina curentă deschisă. Celelalte file sunt păstrate chiar și după repornirea aplicației; activați din nou filele pentru a le restaura."
     Data Saver Thumbnails: "Folosește miniaturi cu rezoluție mai mică pentru a reduce consumul de date."
     Use AI Translation Completions: Completează golurile din traducerile umane cu text generat de IA. Traducerile umane au întotdeauna prioritate.
     Stream Extraction Method: |

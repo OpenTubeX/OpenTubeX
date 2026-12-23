@@ -3070,7 +3070,7 @@ Tooltips:
       Promjene se primjenjuju na sljedeći videozapis. Ako željeni kodek nije dostupan, koristi se drugi.
     Always Use Backup Media Server: "Reproducira videozapise s pričuvnog poslužitelja koji navodi YouTube umjesto s dodijeljenog, na primjer kad je predmemorija vašeg pružatelja interneta često spora. Inače OpenTubeX prebacuje samo kad dodijeljeni poslužitelj ne odgovara."
     Automatically switch stream extraction methods: "Pokušaj s yt-dlp ako ugrađena reprodukcija ne uspije ili s ugrađenom reprodukcijom ako yt-dlp ne uspije."
-    Enable Tabs: "Trenutačna stranica ostaje otvorena. Ostale kartice čuvaju se do ponovnog pokretanja aplikacije; ponovno omogućite kartice da biste ih vratili."
+    Enable Tabs: "Trenutačna stranica ostaje otvorena. Ostale kartice čuvaju se i nakon ponovnog pokretanja aplikacije; ponovno omogućite kartice da biste ih vratili."
     Data Saver Thumbnails: "Koristite sličice niže razlučivosti kako biste smanjili potrošnju podataka."
     Use AI Translation Completions: Popunjava praznine u ljudskim prijevodima tekstom koji generira umjetna inteligencija. Ljudski prijevodi uvijek imaju prednost.
     Stream Extraction Method: |

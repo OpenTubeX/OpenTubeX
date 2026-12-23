@@ -3035,7 +3035,7 @@ Tooltips:
       Le modifiche si applicano al video successivo. Se il codec preferito non è disponibile, ne viene usato un altro.
     Always Use Backup Media Server: "Riproduce i video dal server di riserva indicato da YouTube invece di quello assegnato, ad esempio quando la cache del tuo provider Internet è spesso lenta. Altrimenti OpenTubeX cambia server solo quando quello assegnato non risponde."
     Automatically switch stream extraction methods: "Prova yt-dlp se la riproduzione integrata non riesce, o la riproduzione integrata se yt-dlp non riesce."
-    Enable Tabs: "Mantiene aperta la pagina attuale. Le altre schede vengono conservate fino al riavvio dell’app; riattiva le schede per ripristinarle."
+    Enable Tabs: "Mantiene aperta la pagina attuale. Le altre schede vengono conservate anche dopo il riavvio dell’app; riattiva le schede per ripristinarle."
     Data Saver Thumbnails: "Usa miniature a risoluzione inferiore per ridurre il consumo di dati."
     Use AI Translation Completions: Completa le parti mancanti delle traduzioni umane con testo generato dall'IA. Le traduzioni umane hanno sempre la precedenza.
     Stream Extraction Method: |

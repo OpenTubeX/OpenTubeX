@@ -4231,7 +4231,7 @@ Tooltips:
       Changes apply to the next video. If the preferred codec is unavailable, another one is used.
     Yattee Server: "The yattee-server instance that OpenTubeX loads videos, channels, playlists and search results from. The username and password are only stored on this device."
     Proxy Videos Through Yattee Server: "Relays video and audio streams through the server. Leave this on unless the server shares your internet connection, because YouTube only serves streams to the address that requested them. Thumbnails always load directly from YouTube."
-    Enable Tabs: "Keeps the current page open. Other tabs are kept until the app restarts; enable tabs again to restore them."
+    Enable Tabs: "Keeps the current page open. Other tabs are kept, even after the app restarts; enable tabs again to restore them."
     Data Saver Thumbnails: "Use lower-resolution thumbnails to reduce data usage."
     Title Lines: Shortens video and playlist titles in lists and grids to the chosen number of lines with an ellipsis, for more uniform cards. Hover over a title with a mouse, or press and hold the video or playlist on a touch screen, to see it in full.
     Ignore System Haptics Setting: Vibrate on long presses and gestures even when touch feedback is turned off in Android's settings.

@@ -3528,7 +3528,7 @@ Tooltips:
       Spremembe veljajo od naslednjega videoposnetka. Če želeni kodek ni na voljo, se uporabi drug.
     Always Use Backup Media Server: "Predvaja videoposnetke z rezervnega strežnika, ki ga navede YouTube, namesto z dodeljenega, na primer kadar je predpomnilnik vašega ponudnika interneta pogosto počasen. Sicer OpenTubeX preklopi le, ko dodeljeni strežnik ne odgovarja."
     Automatically switch stream extraction methods: "Poskusi yt-dlp, če vgrajeno predvajanje ne uspe, ali vgrajeno predvajanje, če yt-dlp ne uspe."
-    Enable Tabs: "Trenutna stran ostane odprta. Drugi zavihki se ohranijo do ponovnega zagona aplikacije; znova omogočite zavihke, da jih obnovite."
+    Enable Tabs: "Trenutna stran ostane odprta. Drugi zavihki se ohranijo tudi po ponovnem zagonu aplikacije; znova omogočite zavihke, da jih obnovite."
     Data Saver Thumbnails: "Uporabite sličice z nižjo ločljivostjo za zmanjšanje porabe podatkov."
     Use AI Translation Completions: Zapolni vrzeli v človeških prevodih z besedilom, ki ga ustvari umetna inteligenca. Človeški prevodi imajo vedno prednost.
     Stream Extraction Method: |
