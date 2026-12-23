@@ -27,6 +27,13 @@ export const supportsOdyseeAccount = supportsYtDlp
 /** Renews the access token a minute early, so it cannot expire on its way. */
 const TOKEN_EXPIRY_MARGIN_MS = 60_000
 
+/**
+ * The sign-in this window signs out of. Its removal takes a moment to save,
+ * and a sync that renews its tokens meanwhile must not save it again.
+ * @type {string | null}
+ */
+let signedOutId = null
+
 /** @returns {OdyseeAccount | null} */
 export function getOdyseeAccount() {
   return supportsOdyseeAccount ? store.getters.getOdyseeAccount : null
@@ -75,7 +82,9 @@ export async function completeOdyseeSignIn(code, signal) {
 async function signOutOfOdyseeAccount() {
   const account = getOdyseeAccount()
   if (!account) return true
+  signedOutId = account.signInId
   if (!await store.dispatch('updateOdyseeAccount', null)) {
+    signedOutId = null
     throw new Error('Could not remove the Odysee account from this device')
   }
   try {
@@ -139,7 +148,9 @@ async function renewSignIn(account) {
     throw error
   }
   // Renewed tokens must not sign back in.
-  if (getOdyseeAccount()?.signInId !== account.signInId) throw new AccountChangedError('Signed out of Odysee meanwhile')
+  if (signedOutId === account.signInId || getOdyseeAccount()?.signInId !== account.signInId) {
+    throw new AccountChangedError('Signed out of Odysee meanwhile')
+  }
   const renewed = { ...account, ...tokens }
   if (!await store.dispatch('updateOdyseeAccount', renewed)) throw new Error('Could not save the Odysee sign-in')
   return renewed
@@ -155,9 +166,9 @@ async function renewSignIn(account) {
  * @returns {Promise<T>}
  */
 export async function withOdyseeAccessToken(account, request) {
-  // Another window can have renewed the tokens before its save reached this one.
-  const saved = await DBSettingHandlers.findValue('odyseeAccount')
-  let current = saved?.signInId === account.signInId ? saved : account
+  // Another window can have renewed the tokens or signed out before its save reached this one.
+  let current = await DBSettingHandlers.findValue('odyseeAccount')
+  if (current?.signInId !== account.signInId) throw new AccountChangedError('Signed out of Odysee meanwhile')
   if (current.expiresAt - TOKEN_EXPIRY_MARGIN_MS < Date.now()) current = await renewSignIn(current)
   try {
     return await request(current.accessToken)

@@ -13,7 +13,7 @@ const account = page => page.evaluate(() => window.$store.getters.getOdyseeAccou
  * @param {import('@playwright/test').Page} page
  */
 async function mockOdysee(page) {
-  const odysee = { follows: [], ended: false, tokens: 0, tokenRequests: [], revoked: [] }
+  const odysee = { follows: [], ended: false, tokens: 0, tokenRequests: [], revoked: [], renewal: Promise.resolve() }
   const issueToken = () => ({
     access_token: `access-${++odysee.tokens}`,
     refresh_token: `refresh-${odysee.tokens}`,
@@ -23,7 +23,7 @@ async function mockOdysee(page) {
   await page.route(`${SSO}/auth/device`, route => route.fulfill({
     json: { device_code: 'device', user_code: 'ABCD-EFGH', expires_in: 600, interval: 1 }
   }))
-  await page.route(`${SSO}/token`, route => {
+  await page.route(`${SSO}/token`, async route => {
     const form = Object.fromEntries(new URLSearchParams(route.request().postData()))
     odysee.tokenRequests.push(form)
     if (form.device_code) {
@@ -32,6 +32,7 @@ async function mockOdysee(page) {
         ? { status: 400, json: { error: 'authorization_pending' } }
         : { json: issueToken() })
     }
+    await odysee.renewal
     return route.fulfill(odysee.ended ? { status: 400, json: { error: 'invalid_grant' } } : { json: issueToken() })
   })
   await page.route(`${SSO}/userinfo`, route => route.fulfill({ json: { email: 'viewer@example.test' } }))
@@ -94,11 +95,22 @@ test.describe('Signing in to Odysee', () => {
     await expect(syncNow).toBeEnabled()
     expect(await followedIds(page)).toEqual([LOCAL, LATER])
 
+    // Signing out while a sync renews the tokens, which must not sign back in
+    let renew
+    odysee.renewal = new Promise(resolve => { renew = resolve })
+    const renewals = odysee.tokenRequests.length
+    await syncNow.click()
+    await expect.poll(() => odysee.tokenRequests.length).toBeGreaterThan(renewals)
     const { refreshToken } = await account(page)
     await section.getByRole('button', { name: 'Sign out', exact: true }).click()
     await expect(section.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible()
     expect(await account(page)).toBeNull()
     await expect.poll(() => odysee.revoked).toEqual([refreshToken])
+    const renewed = page.waitForResponse(`${SSO}/token`)
+    renew()
+    await renewed
+    await page.evaluate(() => navigator.locks.request('opentubex-odysee-sync', () => {}))
+    expect(await account(page)).toBeNull()
     expect(await followedIds(page)).toEqual([LOCAL, LATER])
   })
 })
