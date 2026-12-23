@@ -6,17 +6,18 @@ import vm from 'node:vm'
 const source = await readFile(new URL('../../src/renderer/composables/useAppTheme.js', import.meta.url), 'utf8')
 const start = source.indexOf('function updateSystemBarsStyle() {')
 const updateSource = source.slice(start, source.indexOf('\n\n  /**\n   * Replaces theme settings', start))
+const schemeStart = source.indexOf('function followsSystemScheme(theme) {')
+const schemeSource = source.slice(schemeStart, source.indexOf('\n  }\n', schemeStart) + 4)
 
 test('status bar contrast uses the theme color while native video makes the WebView transparent', () => {
   const calls = []
   const backgrounds = []
   const baseTheme = { value: 'system' }
   let theme = '#f1f1f1'
-  const update = vm.runInNewContext(`${updateSource}\nupdateSystemBarsStyle`, {
+  const update = vm.runInNewContext(`${schemeSource}\n${updateSource}\nupdateSystemBarsStyle`, {
     Capacitor: { isNativePlatform: () => true, isPluginAvailable: () => true },
     document: { body: {} },
     baseTheme,
-    followsSystemScheme: theme => theme === 'system' || theme === 'dynamic',
     getComputedStyle: () => ({ backgroundColor: 'rgba(0, 0, 0, 0)', getPropertyValue: name => name === '--bg-color' ? theme : '' }),
     calculateColorLuminance: color => color === '#f1f1f1' ? '#000000' : '#FFFFFF',
     setAndroidSystemBarsBackground: (color, followSystem) => { backgrounds.push([color, followSystem]); return Promise.resolve() },

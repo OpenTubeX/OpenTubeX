@@ -340,14 +340,10 @@ function previewTheme() {
   applyThemeToDocument(customThemeValue(draft.id), store.getters.getMainColor, store.getters.getSecColor, draft)
 }
 
-function closeEditor() {
-  editorLoadId++
-  previewing = false
-  showDeletePrompt.value = false
-  store.commit('setCustomThemeEditorOpen', false)
-  cancelPendingColorPreviews()
+/** The arguments that apply the selected theme, instead of the preview, to the document. */
+function getSelectedThemeArguments() {
   const selectedTheme = resolveSelectedTheme(store.getters.getBaseTheme)
-  const theme = /** @type {const} */ ([
+  return /** @type {const} */ ([
     selectedTheme,
     store.getters.getMainColor,
     store.getters.getSecColor,
@@ -355,8 +351,19 @@ function closeEditor() {
     store.getters.getMaterialSeedColor,
     store.getters.getSignalAccentColor
   ])
+}
+
+function closeEditor() {
+  editorLoadId++
+  previewing = false
+  showDeletePrompt.value = false
+  store.commit('setCustomThemeEditorOpen', false)
+  cancelPendingColorPreviews()
   // A saved theme already shows as the preview.
-  if (!isThemeApplied(...theme)) revealTheme(() => applyThemeToDocument(...theme))
+  if (!isThemeApplied(...getSelectedThemeArguments())) {
+    // The system scheme can change before the reveal applies the theme.
+    revealTheme(() => applyThemeToDocument(...getSelectedThemeArguments()))
+  }
   emit('close')
 }
 

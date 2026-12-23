@@ -170,6 +170,8 @@ export function useAppTheme({ store }) {
       // A changed scheme applies the theme by itself, but nothing tells that it stays.
       await new Promise(resolve => setTimeout(resolve, 150))
     }
+    // The change event only follows with the next frame.
+    systemUsesDarkTheme.value = systemColorScheme.matches
   }
 
   /** The theme that the base theme setting stands for in the current color scheme. */
