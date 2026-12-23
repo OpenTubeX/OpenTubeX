@@ -106,11 +106,22 @@ function updateHole() {
         else right = Math.min(right, bounds.left)
       }
     }
+    // Round the corners like the player's, except where a clipped edge cuts
+    // straight through it.
+    const playerStyle = getComputedStyle(player)
+    const clippedLeft = left - rect.left >= 1
+    const clippedTop = top - rect.top >= 1
+    const clippedRight = rect.right - right >= 1
+    const clippedBottom = rect.bottom - bottom >= 1
     const nextStyle = {
       left: `${left}px`,
       top: `${top}px`,
       width: `${Math.max(0, right - left)}px`,
       height: `${Math.max(0, bottom - top)}px`,
+      borderTopLeftRadius: clippedTop || clippedLeft ? '0px' : playerStyle.borderTopLeftRadius,
+      borderTopRightRadius: clippedTop || clippedRight ? '0px' : playerStyle.borderTopRightRadius,
+      borderBottomRightRadius: clippedBottom || clippedRight ? '0px' : playerStyle.borderBottomRightRadius,
+      borderBottomLeftRadius: clippedBottom || clippedLeft ? '0px' : playerStyle.borderBottomLeftRadius,
     }
     if (Object.keys(nextStyle).some(key => nextStyle[key] !== holeStyle.value[key])) {
       holeStyle.value = nextStyle

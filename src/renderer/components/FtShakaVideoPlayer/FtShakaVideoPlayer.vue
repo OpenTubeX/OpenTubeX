@@ -12578,6 +12578,15 @@ async function keyboardShortcutHandler(event) {
       blurTooltipButtons()
       break
     }
+    case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TOGGLE_LIGHTS_OFF): {
+      if (!showLightsOffToggle.value) break
+      event.preventDefault()
+      const enabled = !lightsOff.value
+      store.commit('setTabLightsOff', { tabId: mediaTabId, value: enabled })
+      showValueChange(ui.getControls().getLocalization().resolve(enabled ? 'ON' : 'OFF'), 'moon')
+      blurTooltipButtons()
+      break
+    }
     case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.TOGGLE_SKIP_SILENCE): {
       if (process.env.IS_IOS) break
       event.preventDefault()

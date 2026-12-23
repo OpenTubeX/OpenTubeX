@@ -75,6 +75,7 @@ export function getKeyboardShortcutLabelMappings(t, isCapacitor = false) {
     [t('Video.Player.Timestamp Notes.Take Note'), ['TAKE_TIMESTAMP_NOTE']],
     [t('Video.Player.Timestamp Notes.Add Marker'), ['ADD_TIMESTAMP_MARKER']],
     [t('Video.Player.Hide Video'), ['TOGGLE_HIDE_VIDEO']],
+    [t('Settings.Player Settings.Lights Off'), ['TOGGLE_LIGHTS_OFF']],
 
     [t('KeyboardShortcutPrompt.Play'), ['PLAY', 'PLAY_ALT']],
     [t('KeyboardShortcutPrompt.Large Rewind'), ['LARGE_REWIND']],
