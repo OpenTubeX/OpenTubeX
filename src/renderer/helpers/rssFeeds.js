@@ -506,7 +506,7 @@ function refreshUncachedRssFeeds(attempted) {
  */
 export async function refreshRssFeedsIfNeeded() {
   await rssFeedCacheLoaded
-  crossWindowRefresh.checkWhenIdle((attempted) => {
+  return crossWindowRefresh.checkWhenIdle((attempted) => {
     refreshUncachedRssFeeds(attempted)
     // Only now, as the window of the refresh can close before it settles
     if (attempted.size > 0) startupRefreshStarted = true
@@ -664,9 +664,11 @@ export async function retryRssFeed(feed) {
 
 const AUTO_REFRESH_TOAST_DURATION = 5000
 
+const followedFeedUrls = computed(() => new Set(store.getters.getFollowedRssFeeds.map(feed => feed.url)))
+
 /** @param {RssFeed} feed */
 function feedServer(feed) {
-  return URL.parse(feed.url)?.host ?? ''
+  return URL.parse(feed.url)?.origin ?? ''
 }
 
 /**
@@ -699,23 +701,27 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
     let settledCount = 0
     /** @type {Map<string, Awaited<ReturnType<typeof fetchRssFeed>>>} the feeds that loaded, by URL */
     const results = new Map()
-    /** @type {Map<string, boolean>} whether each server answered, or its first requests timed out */
-    const serverResponds = new Map()
-    await forEachConcurrently(fetchedFeeds, signal, async (feed) => {
-      const server = feedServer(feed)
-      // The other feeds of a server that never answered would hold up the refresh for more timeouts
-      if (serverResponds.get(server) !== false) {
-        try {
-          results.set(feed.url, await fetchRssFeed(feed.url, signal))
-          serverResponds.set(server, true)
-        } catch (error) {
-          // The feeds without a result are shown as failed. Chromium can report a timeout as an abort.
-          const timedOut = ['TimeoutError', 'AbortError'].includes(error?.name)
-          serverResponds.set(server, !timedOut || serverResponds.get(server) === true)
-        }
+    const slowServers = new Set()
+    const load = async (/** @type {RssFeed} */ feed) => {
+      try {
+        results.set(feed.url, await fetchRssFeed(feed.url, signal))
+      } catch (error) {
+        // The feeds without a result are shown as failed. Chromium can report a timeout as an abort.
+        if (['TimeoutError', 'AbortError'].includes(error?.name)) slowServers.add(feedServer(feed))
       }
       if (!signal.aborted) progress.update({ percentage: (++settledCount / fetchedFeeds.length) * 100 })
+    }
+    /** @type {Promise<void>[]} */
+    const unlimited = []
+    await forEachConcurrently(fetchedFeeds, signal, async (feed) => {
+      // Feeds removed while they waited for their turn
+      if (!followedFeedUrls.value.has(feed.url)) return
+      // Once a request to a server timed out, its other feeds load at once, as
+      // each turn could take as long and hold up the feeds of the other servers
+      if (slowServers.has(feedServer(feed))) unlimited.push(load(feed))
+      else await load(feed)
     }, { limit: FEED_CONCURRENCY, perGroup: SERVER_CONCURRENCY, group: feedServer })
+    await Promise.all(unlimited)
     await rssFeedCacheLoaded
     // Publishing the items during a tab swipe would make it stutter
     await new Promise(resolve => afterPageGestures(resolve))
@@ -724,7 +730,8 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
     // Feeds added or retried while this refresh ran keep their own, newer result,
     // and cached feeds and feeds that fail keep their previous items
     const loadedUrls = loadedDuringRefresh
-    const failedUrls = new Set(fetchedFeeds.map(feed => feed.url).filter(url => !results.has(url) && !loadedUrls.has(url)))
+    const failedUrls = new Set(fetchedFeeds.map(feed => feed.url)
+      .filter(url => !results.has(url) && !loadedUrls.has(url) && followedFeedUrls.value.has(url)))
     // In the order of the feeds, not the one they loaded in
     const loaded = fetchedFeeds.flatMap(({ url }) => results.has(url) && !loadedUrls.has(url) ? [[url, results.get(url)]] : [])
     // Items can be marked on another device before they load here
