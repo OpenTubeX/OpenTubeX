@@ -145,6 +145,23 @@ test('of the windows that wait for a refresh, one starts the next and the others
   assert.equal(started.length, 1)
 })
 
+test('a call that arrives once the check ran checks again', async () => {
+  const window = await openWindow('checking-again')
+  let needed = ['followed first']
+  const loaded = []
+  let later
+  await window.checkWhenIdle(() => {
+    const refresh = window.start()
+    loaded.push(...needed)
+    // Followed right after the refresh took its channels
+    needed = ['followed later']
+    later = window.checkWhenIdle(() => { loaded.push(...needed) })
+    refresh.end(true)
+  })
+  await later
+  assert.deepEqual(loaded, ['followed first', 'followed later'])
+})
+
 test('a channel that failed in the refresh the windows waited for doesn\'t refresh them again', async () => {
   const refreshing = await openWindow('failing-refreshing')
   const refresh = refreshing.start()

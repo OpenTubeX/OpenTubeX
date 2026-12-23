@@ -293,8 +293,8 @@ export const rssFeedsLastRefresh = lastRefresh.ref
 /** Whether this window refreshed every feed */
 let refreshedAllHere = false
 /**
- * Whether the refresh on startup ran, here or in another window, even if it was
- * canceled. Opening another feed then doesn't start it again.
+ * Whether the refresh on startup started here or settled in another window,
+ * even if it was canceled. Opening another feed then doesn't start it again.
  */
 let startupRefreshStarted = false
 /** Whether this or another window refreshes the feeds */
@@ -488,30 +488,29 @@ function getCachedRssFeedUrls() {
 /**
  * Loads the followed feeds without cached items. Feeds that never loaded, for
  * example because they failed, don't reload the cached ones.
- * @param {ReadonlySet<string>} [attempted] feeds that don't load again either
+ * @param {ReadonlySet<string>} attempted feeds that don't load again either
  */
-function refreshUncachedRssFeeds(attempted = new Set()) {
+function refreshUncachedRssFeeds(attempted) {
+  // The user can turn the feeds off while a check waits
   /** @type {RssFeed[]} */
-  const feeds = store.getters.getFollowedRssFeeds
+  const feeds = store.getters.getEnableRssFeeds ? store.getters.getFollowedRssFeeds : []
   const cachedUrls = new Set([...getCachedRssFeedUrls(), ...attempted])
   if (feeds.some(feed => !cachedUrls.has(feed.url))) refreshRssFeeds(feeds, { cachedUrls })
 }
 
 /**
  * Loads the feeds when the cached items don't cover the followed ones, such as
- * when the first feed opens or after feeds were added.
+ * when the first feed opens or after feeds were added. Waits for the refreshes
+ * of every window, as starting another one would abort this window's. Feeds that
+ * failed in them don't load again.
  */
 export async function refreshRssFeedsIfNeeded() {
   await rssFeedCacheLoaded
-  if (!rssFeedsRefreshing.value) {
-    refreshUncachedRssFeeds()
-    return
-  }
-  // Starting another refresh would abort the running one, also one of another
-  // window. It loads the feeds that were followed when it started, so this
-  // checks again once it ends, without the feeds that failed in it.
-  startupRefreshStarted = true
-  crossWindowRefresh.checkWhenIdle(refreshUncachedRssFeeds)
+  crossWindowRefresh.checkWhenIdle((attempted) => {
+    refreshUncachedRssFeeds(attempted)
+    // Only now, as the window of the refresh can close before it settles
+    if (attempted.size > 0) startupRefreshStarted = true
+  })
 }
 
 /**
@@ -680,7 +679,6 @@ function feedServer(feed) {
 export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = new Set() } = {}) {
   const refresh = crossWindowRefresh.start()
   const { signal } = refresh
-  startupRefreshStarted = true
   loadedDuringRefresh = new Set()
   // Shown as a notification or in the progress bar, like subscription refreshes
   const message = i18n.global.t('Subscriptions.RSS Feeds.Refreshing')
@@ -696,15 +694,25 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
   try {
     const cachedFeedUrls = new Set(feeds.filter(feed => cachedUrls.has(feed.url)).map(feed => feed.url))
     const fetchedFeeds = feeds.filter(feed => !cachedFeedUrls.has(feed.url))
+    if (cachedFeedUrls.size === 0) startupRefreshStarted = true
     refresh.attempt(fetchedFeeds.map(feed => feed.url))
     let settledCount = 0
     /** @type {Map<string, Awaited<ReturnType<typeof fetchRssFeed>>>} the feeds that loaded, by URL */
     const results = new Map()
-    await forEachConcurrently(fetchedFeeds, signal, async ({ url }) => {
-      try {
-        results.set(url, await fetchRssFeed(url, signal))
-      } catch {
-        // The feeds without a result are shown as failed
+    /** @type {Map<string, boolean>} whether each server answered, or its first requests timed out */
+    const serverResponds = new Map()
+    await forEachConcurrently(fetchedFeeds, signal, async (feed) => {
+      const server = feedServer(feed)
+      // The other feeds of a server that never answered would hold up the refresh for more timeouts
+      if (serverResponds.get(server) !== false) {
+        try {
+          results.set(feed.url, await fetchRssFeed(feed.url, signal))
+          serverResponds.set(server, true)
+        } catch (error) {
+          // The feeds without a result are shown as failed. Chromium can report a timeout as an abort.
+          const timedOut = ['TimeoutError', 'AbortError'].includes(error?.name)
+          serverResponds.set(server, !timedOut || serverResponds.get(server) === true)
+        }
       }
       if (!signal.aborted) progress.update({ percentage: (++settledCount / fetchedFeeds.length) * 100 })
     }, { limit: FEED_CONCURRENCY, perGroup: SERVER_CONCURRENCY, group: feedServer })

@@ -338,9 +338,14 @@ export function createCrossWindowRefresh(name) {
      */
     checkWhenIdle(check) {
       if (pendingCheck) return pendingCheck
-      pendingCheck = startCheck(check, new Set(), null, null)
-        .finally(() => { pendingCheck = null })
-      return pendingCheck
+      const pending = startCheck((attempted) => {
+        // Calls from now on need another check, as this one doesn't see what changed for them
+        pendingCheck = null
+        check(attempted)
+      }, new Set(), null, null)
+        .finally(() => { if (pendingCheck === pending) pendingCheck = null })
+      pendingCheck = pending
+      return pending
     },
 
     /**

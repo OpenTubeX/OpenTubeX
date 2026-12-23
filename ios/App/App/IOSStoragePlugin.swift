@@ -62,18 +62,17 @@ public class IOSStoragePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDele
     private static func writeNewFile(_ data: Data, named name: String, in directory: URL) throws {
         let stem = (name as NSString).deletingPathExtension
         let pathExtension = (name as NSString).pathExtension
+        // Moved to its name once complete, so an interrupted save leaves no partial file there
+        let partial = directory.appendingPathComponent(".\(UUID().uuidString).partial")
+        defer { try? FileManager.default.removeItem(at: partial) }
+        try data.write(to: partial)
         for suffix in 0...999 {
             let fileName = suffix == 0 ? name : "\(stem) (\(suffix))" + (pathExtension.isEmpty ? "" : ".\(pathExtension)")
-            let file = directory.appendingPathComponent(fileName)
             do {
-                try data.write(to: file, options: .withoutOverwriting)
+                try FileManager.default.moveItem(at: partial, to: directory.appendingPathComponent(fileName))
                 return
             } catch CocoaError.fileWriteFileExists {
                 continue
-            } catch {
-                // Don't leave a partial file that a retry would save beside
-                try? FileManager.default.removeItem(at: file)
-                throw error
             }
         }
         throw CocoaError(.fileWriteFileExists)

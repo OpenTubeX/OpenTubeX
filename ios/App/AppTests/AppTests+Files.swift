@@ -444,6 +444,7 @@ extension AppTests {
         for (name, content) in [("shot.png", "first"), ("shot (1).png", "second"), ("shot (2).png", "third")] {
             XCTAssertEqual(try String(contentsOf: directory.appendingPathComponent(name), encoding: .utf8), content)
         }
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path).count, 3)
     }
 
     func testFileValidationAndConcurrentPicker() async throws {
