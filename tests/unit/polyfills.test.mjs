@@ -7,7 +7,7 @@ const source = await readFile(new URL('../../src/renderer/helpers/polyfills.js',
 
 // Runs the polyfills as on a WebView without AbortSignal.any, such as Chromium 114.
 function polyfilledAbortSignal() {
-  const context = vm.createContext({ AbortSignal: {}, AbortController, Promise, URL })
+  const context = vm.createContext({ AbortSignal: {}, AbortController, Promise, URL, URLSearchParams })
   vm.runInContext(source, context)
   return context.AbortSignal
 }

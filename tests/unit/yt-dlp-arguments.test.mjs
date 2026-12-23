@@ -194,7 +194,8 @@ test('local playlist titles cannot expand into home or environment paths', () =>
 test('invalid IDs and custom executable overrides cannot reach either runtime', () => {
   assert.throws(() => buildYtDlpDownloadArguments({ videoId: 'bad', mode: 'audio' }), /invalid-video-id/)
   assert.throws(() => buildYtDlpDownloadArguments({ videoIds: Array(501).fill(videoId), mode: 'video' }), /too-many-videos/)
-  for (const customArgs of ['--exec "touch /tmp/pwned"', '--ffmpeg-location=/tmp/ffmpeg', '--remote-components ejs:github',
+  for (const customArgs of ['--exec "touch /tmp/pwned"', '--ffmpeg-location=/tmp/ffmpeg', '--avconv-location=/tmp/ffmpeg',
+    '--remote-components ejs:github',
     "--exec-befor 'touch /tmp/pwned'", '--use-postprocessor Exec:exec_cmd=id', '--netrc-cmd id', '--js-runtimes=node:/tmp/node']) {
     assert.throws(() => buildYtDlpDownloadArguments({ videoId, mode: 'custom', customArgs }), /unsupported-custom-argument/)
     assert.throws(() => buildYtDlpDownloadArguments({ videoId, mode: 'video' }, customArgs), /unsupported-custom-argument/)

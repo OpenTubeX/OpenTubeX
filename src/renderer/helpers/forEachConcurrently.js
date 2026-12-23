@@ -15,7 +15,9 @@ export async function forEachConcurrently(values, signal, task, { limit, perGrou
   const groups = new Map()
   for (const value of values) {
     const key = group(value)
-    groups.set(key, [...groups.get(key) ?? [], value])
+    const members = groups.get(key)
+    if (members) members.push(value)
+    else groups.set(key, [value])
   }
 
   let active = 0

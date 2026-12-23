@@ -385,7 +385,6 @@ public final class AppUpdatePlugin extends Plugin {
         else call.reject(message, code);
     }
 
-    /** Deletes downloads that are installed, outdated or incomplete. */
     /**
      * Abandons the sessions of an earlier instance that ended before Android
      * reported them, so a new attempt does not compete with them. Android keeps
@@ -397,6 +396,7 @@ public final class AppUpdatePlugin extends Plugin {
         }
     }
 
+    /** Deletes downloads that are installed, outdated or incomplete. */
     private void deleteStaleDownloads() {
         File[] files = downloads().listFiles();
         if (files == null) return;

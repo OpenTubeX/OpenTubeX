@@ -19,7 +19,7 @@ import {
 } from './utils'
 import { share } from '../platform/share'
 import { supportsYtDlp } from './ytDlpCapabilities'
-import { isVideoId } from '../../sharedUtils.js'
+import { getLinkedCommentQuery, isVideoId } from '../../sharedUtils.js'
 
 // The YouTube addresses that the app opens itself when clicked, see `handleLinkClick` in `App.vue`
 const YOUTUBE_URL_PATTERN = /^https?:\/\/(?:(?:www\.|m\.)?youtube\.com|youtu\.be)\/(?!.*live_chat)/
@@ -64,13 +64,13 @@ function getAppLinkRoute(href) {
     url.pathname.match(/^\/(?:channel\/(UC[\w-]{22})|(@[^/]+)|(?:c|user)\/([^/]+))(?:\/([^/]+))?\/?$/) ?? []
   // Community links with `lb` link a post, and other sections aren't channel tabs
   const channelTab = channelSection && !url.searchParams.has('lb') ? CHANNEL_TABS.get(channelSection) : undefined
-  const hashtag = url.pathname.match(/^\/hashtag\/([^#&/?]+)$/)?.[1]
+  const hashtag = url.pathname.match(/^\/hashtag\/([^#&/?]+)\/?$/)?.[1]
   const postId = url.pathname.match(/^\/post\/([\w-]+)$/)?.[1]
-  const playlistId = url.pathname.match(/^\/show\/VL([\w-]+)$/)?.[1] ??
-    // Watch links with only a playlist play it, those with a video are video links
-    (/^\/(?:playlist|watch|embed\/videoseries)\/?$/.test(url.pathname) && !getVideoParamsFromUrl(href).videoId
-      ? url.searchParams.get('list')
-      : null)
+  const showId = url.pathname.match(/^\/show\/VL([\w-]+)$/)?.[1]
+  // Watch links with only a playlist play it, those with a video are video links
+  const playlistId = /^\/(?:playlist|watch|embed\/videoseries)\/?$/.test(url.pathname) && !getVideoParamsFromUrl(href).videoId
+    ? url.searchParams.get('list')
+    : null
   const searchQuery = url.pathname === '/results' ? url.searchParams.get('search_query') : null
   if ((channelId || handle || name) && (!channelSection || channelTab)) {
     const tabPath = channelTab ? `/${channelTab}` : ''
@@ -78,13 +78,18 @@ function getAppLinkRoute(href) {
     // Handles and custom names resolve to the channel's ID when the page opens, like `handleYoutubeLink` opens them
     const youTubeUrl = `https://www.youtube.com${url.pathname.replace(/\/$/, '')}`
     return `/channel/${handle ?? name}${tabPath}?${new URLSearchParams({ url: youTubeUrl })}`
+  } else if (showId) {
+    // The playlist page lists a show's seasons, and opens the season a link names
+    const season = url.searchParams.get('season')
+    return `/playlist/${showId}?${new URLSearchParams({ show: '1', ...(season ? { season } : {}) })}`
   } else if (playlistId && /^[\w-]+$/.test(playlistId)) {
     return `/playlist/${playlistId}`
   } else if (hashtag) {
     return `/hashtag/${hashtag}`
   } else if (postId) {
     const authorId = url.searchParams.get('ucid')
-    return `/post/${postId}${authorId ? `?authorId=${encodeURIComponent(authorId)}` : ''}`
+    const query = new URLSearchParams({ ...(authorId ? { authorId } : {}), ...getLinkedCommentQuery(url) }).toString()
+    return `/post/${postId}${query ? `?${query}` : ''}`
   } else if (searchQuery?.trim()) {
     // They search YouTube, whichever platform the search page last searched
     return `/search/${encodeURIComponent(searchQuery)}?platform=youtube`

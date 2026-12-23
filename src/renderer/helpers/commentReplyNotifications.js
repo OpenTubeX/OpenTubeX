@@ -66,8 +66,10 @@ function getWatchedCommentPage(target) {
  */
 export const watchedComments = ref([])
 
-/** @returns {TrackedCommentThread[]} */
-/** @param {number} [now] when the watches must still run */
+/**
+ * @param {number} [now] when the watches must still run
+ * @returns {TrackedCommentThread[]}
+ */
 function loadThreads(now = Date.now()) {
   try {
     return normalizeTrackedCommentThreads(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]'), now)

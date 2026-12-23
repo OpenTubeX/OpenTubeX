@@ -17,6 +17,16 @@ export function isVideoId(value) {
 }
 
 /**
+ * The comment a YouTube post link highlights, as the post page's query.
+ * @param {URL} url
+ * @returns {{ commentId?: string }}
+ */
+export function getLinkedCommentQuery(url) {
+  const commentId = url.searchParams.get('lc')
+  return commentId && /^[\w.-]+$/.test(commentId) ? { commentId } : {}
+}
+
+/**
  * An object that isn't an array, such as parsed JSON.
  * @param {unknown} value
  * @returns {value is Record<string, any>}

@@ -67,7 +67,6 @@ final class ThumbnailFileName {
             literalStart = matcher.end();
         }
         // Windows drops trailing dots and spaces
-        // Windows drops trailing dots and spaces
         String fileName = truncate(result.toString(), MAX_STEM_BYTES).replaceAll("[. ]+$", "");
         // Checked on the final name, and with room for the underscore
         if (WINDOWS_RESERVED_NAME.matcher(fileName).find()) {

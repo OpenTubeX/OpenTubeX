@@ -167,6 +167,8 @@ export const MAX_LOCAL_PLAYLIST_VIDEOS = 500
 // file names can cut a checked folder name down to `..`.
 export const DENIED_CUSTOM_ARGS = [
   '--alias',
+  // yt-dlp before 2025.09.23 accepts it for --ffmpeg-location
+  '--avconv-location',
   '--batch-file',
   '--cache-dir',
   '--compat-options',

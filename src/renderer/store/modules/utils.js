@@ -19,6 +19,7 @@ import {
 import { getSettingsWindowIconButton, morphUtilityWindow } from '../../helpers/utilityWindowMorph'
 import { startsOnTelevision } from '../../helpers/television'
 import { getSearchFilterTabId } from '../../../search-history'
+import { getLinkedCommentQuery } from '../../../sharedUtils.js'
 import { isYouTubeHostname } from '../../../youTubeHostname.js'
 import {
   mergeYouTubeCaptionLanguageCodes,
@@ -33,16 +34,6 @@ const VIDEO_AVATAR_CACHE_LIMIT = 200
 const DE_ARROW_CACHE_LIMIT = 5000
 
 let settingsWindowMorph = Promise.resolve()
-
-/**
- * The comment a post link highlights, as the post page's query.
- * @param {URL} url
- * @returns {{ commentId?: string }}
- */
-function getLinkedCommentQuery(url) {
-  const commentId = url.searchParams.get('lc')
-  return commentId && /^[\w.-]+$/.test(commentId) ? { commentId } : {}
-}
 
 /**
  * Throws if the videos lack the details the add to playlist prompt needs.
@@ -690,7 +681,7 @@ const actions = {
     const channelPattern =
       /^\/(?:(?<prefix>channel|user|c)\/)?(?<channelId>[^/]+)(?:\/(?<tab>join|featured|videos|shorts|live|streams|podcasts|releases|courses|shows|playlists|about|community|channels))?\/?$/
 
-    const hashtagPattern = /^\/hashtag\/(?<tag>[^#&/?]+)$/
+    const hashtagPattern = /^\/hashtag\/(?<tag>[^#&/?]+)\/?$/
     const postPattern = /^\/post\/(?<postId>.+)/
     const showPattern = /^\/show\/VL(?<playlistId>.+)/
     const feedPattern = /^\/feed\/(?<type>trending|subscriptions|history|playlists|you|library)/
@@ -698,7 +689,7 @@ const actions = {
       // /watch reaches here only without a video ID
       ['playlist', /^(\/playlist\/?|\/watch|\/embed(\/?videoseries)?)$/],
       ['show', showPattern],
-      ['search', /^\/results|search\/?$/],
+      ['search', /^\/(?:results|search)\/?$/],
       ['hashtag', hashtagPattern],
       ['post', postPattern],
       ['feed', feedPattern],

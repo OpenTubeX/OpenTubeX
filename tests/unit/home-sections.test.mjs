@@ -37,6 +37,13 @@ test('adds recommendations without resetting existing Home order or visibility',
   ])
 })
 
+test('leaves out sections of newer versions and duplicates without resetting the Home layout', () => {
+  const customized = DEFAULT_HOME_SECTION_LAYOUT.toReversed().map(section => ({ ...section, visible: false }))
+  const [first, ...rest] = customized
+
+  assert.deepEqual(normalizeHomeSectionLayout([first, { id: 'futureSection', visible: true }, null, ...rest, { ...first, visible: true }]), customized)
+})
+
 test('continue watching includes only started, unfinished videos', () => {
   const entries = [
     { videoId: 'unfinished', watchProgress: 20, lengthSeconds: 100 },

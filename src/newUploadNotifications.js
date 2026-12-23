@@ -205,10 +205,6 @@ export function takeVisibleUploads(state, channelId, feedType, entries, showMemb
 }
 
 /**
- * @param {string} feedType
- * @param {string} id
- */
-/**
  * The thumbnail of an uploaded video, if the configuration has one. Posts have none.
  * @param {{ thumbnailUrl?: string } | null | undefined} configuration
  * @param {string} feedType
@@ -220,6 +216,10 @@ export function getUploadThumbnailUrl(configuration, feedType, id) {
     : undefined
 }
 
+/**
+ * @param {string} feedType
+ * @param {string} id
+ */
 export function getUploadUrl(feedType, id) {
   if (feedType === 'posts') return `https://www.youtube.com/post/${encodeURIComponent(id)}`
   if (feedType === 'shorts') return `https://www.youtube.com/shorts/${encodeURIComponent(id)}`

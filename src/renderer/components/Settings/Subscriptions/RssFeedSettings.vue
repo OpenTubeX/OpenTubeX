@@ -276,11 +276,9 @@ import { moveItemToRenderedOrder } from '../../../../orderedItems'
 import { AUTO_REFRESH_INTERVAL_VALUES, getAutoRefreshIntervalNames } from '../../../helpers/autoRefreshIntervals'
 import { defineSearchFields, filterBySearch } from '../../../helpers/localSearch'
 import {
-  getCachedRssFeedUrls,
   normalizeHttpUrl,
-  refreshRssFeeds,
+  refreshRssFeedsIfNeeded,
   retryRssFeed,
-  rssFeedCacheLoaded,
   rssFeedErrors
 } from '../../../helpers/rssFeeds'
 import { followRssFeed, removeRssFeeds, showRssFeedError } from '../../../helpers/rssFeedActions'
@@ -722,10 +720,7 @@ async function importOpml() {
     important: youTubeChannelCount > 0,
   })
   // Loads the new feeds, which also finds their covers
-  if (addedCount > 0) {
-    await rssFeedCacheLoaded
-    refreshRssFeeds(store.getters.getFollowedRssFeeds, { cachedUrls: getCachedRssFeedUrls() })
-  }
+  if (addedCount > 0) refreshRssFeedsIfNeeded()
 }
 
 /** Writes the followed feeds as OPML, for example to move podcasts to a podcast app */

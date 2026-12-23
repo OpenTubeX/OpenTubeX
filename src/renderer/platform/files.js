@@ -159,7 +159,7 @@ async function saveWithDownloadLink({ fileName, content, mimeType }) {
   const url = URL.createObjectURL(content)
 
   const downloadLink = document.createElement('a')
-  downloadLink.download = encodeURIComponent(fileName)
+  downloadLink.download = fileName
   downloadLink.href = url
   downloadLink.click()
 

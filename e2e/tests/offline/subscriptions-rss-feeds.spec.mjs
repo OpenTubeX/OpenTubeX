@@ -771,6 +771,42 @@ test.describe('with followed feeds', () => {
       await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
     })
 
+    test('keeps the startup refresh running, and canceled once canceled, when another feed opens', async ({ page }) => {
+      await mockFeeds(page)
+      await goTo(page, 'subscriptions')
+      await page.locator('[data-rss-feeds-tab]').click()
+      const titles = page.locator('#subscriptionsPanel .ft-list-item .h3Title')
+      await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
+
+      // The feed never answers, so only cancelling ends the refresh
+      let requested = 0
+      let aborted = 0
+      await page.route(RSS_URL, () => { requested++ })
+      await page.reload()
+      page.on('requestfailed', (request) => {
+        if (request.url() === RSS_URL) aborted++
+      })
+      await goTo(page, 'subscriptions')
+      const newTab = page.locator('[data-subscription-feed-tab="all"]')
+      const rssTab = page.locator('[data-rss-feeds-tab]')
+      const loading = rssTab.locator('.tabLoadingIndicator')
+      await newTab.click()
+      await expect.poll(() => requested).toBe(1)
+      await rssTab.click()
+      await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
+      await expect(loading).toBeVisible()
+      expect({ requested, aborted }).toEqual({ requested: 1, aborted: 0 })
+
+      await page.locator('.subscriptionsHeader').getByRole('button', { name: 'Cancel Refresh' }).click()
+      await expect.poll(() => aborted).toBe(1)
+      await newTab.click()
+      await expect(newTab).toHaveAttribute('aria-selected', 'true')
+      await rssTab.click()
+      await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
+      await expect(loading).toHaveCount(0)
+      expect(requested).toBe(1)
+    })
+
     test('keeps the items of a feed added before the RSS tab was opened after a restart', async ({ page }) => {
       await mockFeeds(page)
       const manager = await openFeedManager(page)

@@ -57,3 +57,13 @@ if (typeof URL.canParse !== 'function') {
     }
   }
 }
+
+if (!('size' in URLSearchParams.prototype)) {
+  Object.defineProperty(URLSearchParams.prototype, 'size', {
+    configurable: true,
+    enumerable: true,
+    get() {
+      return Array.from(this).length
+    }
+  })
+}

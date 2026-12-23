@@ -1,3 +1,5 @@
+import { UNFINISHED_DOWNLOAD_STATUSES } from './downloadStatuses.js'
+
 export const HOME_SECTION_IDS = Object.freeze([
   'continueWatching',
   'recommendations',
@@ -19,6 +21,8 @@ export const HOME_FEED_SECTION_IDS = Object.freeze(['recommendations', 'youtubeR
 
 /**
  * Preserves existing Home customization and appends newly available sections.
+ * Sections this version doesn't know, which a newer one can sync, and
+ * duplicates are left out.
  * `full` marks a feed shown in full on the overview instead of in its own tab.
  *
  * @param {unknown} layout
@@ -29,31 +33,23 @@ export function normalizeHomeSectionLayout(layout) {
     return DEFAULT_HOME_SECTION_LAYOUT.map(section => ({ ...section }))
   }
 
-  const ids = layout.map(entry => entry?.id)
-  if (new Set(ids).size !== ids.length ||
-      ids.some(id => !HOME_SECTION_IDS.includes(id))) {
-    return DEFAULT_HOME_SECTION_LAYOUT.map(section => ({ ...section }))
-  }
-
-  return [
-    ...layout.map(entry => ({
+  /** @type {Map<string, { id: string, visible: boolean, full?: true }>} */
+  const sections = new Map()
+  for (const entry of layout) {
+    if (!HOME_SECTION_IDS.includes(entry?.id) || sections.has(entry.id)) continue
+    sections.set(entry.id, {
       id: entry.id,
       visible: entry.visible !== false,
       ...(entry.full === true && HOME_FEED_SECTION_IDS.includes(entry.id) ? { full: true } : {}),
-    })),
-    ...DEFAULT_HOME_SECTION_LAYOUT.filter(section => !ids.includes(section.id))
+    })
+  }
+
+  return [
+    ...sections.values(),
+    ...DEFAULT_HOME_SECTION_LAYOUT.filter(section => !sections.has(section.id))
       .map(section => ({ ...section })),
   ]
 }
-
-const RECENT_DOWNLOAD_STATUSES = new Set([
-  'queued',
-  'downloading',
-  'processing',
-  'pausing',
-  'paused',
-  'completed',
-])
 
 /**
  * @param {object[] | Record<string, object>} downloads
@@ -62,7 +58,7 @@ const RECENT_DOWNLOAD_STATUSES = new Set([
 export function getRecentDownloads(downloads) {
   const entries = Array.isArray(downloads) ? downloads : Object.values(downloads)
   return entries
-    .filter(download => RECENT_DOWNLOAD_STATUSES.has(download.status))
+    .filter(download => download.status === 'completed' || UNFINISHED_DOWNLOAD_STATUSES.has(download.status))
     .toSorted((a, b) => b.id - a.id)
 }
 

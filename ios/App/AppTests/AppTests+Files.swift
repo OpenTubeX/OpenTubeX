@@ -426,6 +426,27 @@ extension AppTests {
         XCTAssertFalse(FileManager.default.fileExists(atPath: exported.path))
     }
 
+    func testFilesOfTheSameNameAreKeptInTheChosenFolder() async throws {
+        try await openApplication()
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let bookmark = try directory.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
+        let reference = try JSONSerialization.data(withJSONObject: ["name": "Screenshots", "bookmark": bookmark.base64EncodedString()])
+        let saved = try await webView.callPageScript("""
+        const results = [];
+        for (const content of ['first', 'second', 'third']) {
+            results.push((await Capacitor.Plugins.IOSStorage.saveFile({ fileName: 'shot.png', data: btoa(content), directory })).saved);
+        }
+        return results;
+        """, arguments: ["directory": String(decoding: reference, as: UTF8.self)]) as? [Bool]
+        XCTAssertEqual(saved, [true, true, true])
+        for (name, content) in [("shot.png", "first"), ("shot (1).png", "second"), ("shot (2).png", "third")] {
+            XCTAssertEqual(try String(contentsOf: directory.appendingPathComponent(name), encoding: .utf8), content)
+        }
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path).count, 3)
+    }
+
     func testFileValidationAndConcurrentPicker() async throws {
         try await openApplication()
         let errors = try await webView.callPageScript("""

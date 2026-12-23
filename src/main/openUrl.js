@@ -1,6 +1,7 @@
 import { BrowserWindow } from 'electron'
 
 import { IpcChannels } from '../constants'
+import { getLinkedCommentQuery } from '../sharedUtils'
 import { isYouTubeHostname } from '../youTubeHostname'
 import { TabManager } from './tabs/TabManager'
 import { isOpenTubeXUrl } from './utils'
@@ -48,7 +49,11 @@ export function getDirectOpenUrl(url, rootAppUrl) {
 
   const searchQuery = getDirectSearchQuery(parsed)
   if (searchQuery) {
-    return createAppRouteUrl(rootAppUrl, `/search/${encodeURIComponent(searchQuery)}`, getRemainingUrlQuery(parsed, ['q', 'search_query']))
+    return createAppRouteUrl(rootAppUrl, `/search/${encodeURIComponent(searchQuery)}`, {
+      ...getRemainingUrlQuery(parsed, ['q', 'search_query']),
+      // They search YouTube, whichever platform the search page last searched
+      platform: 'youtube'
+    })
   }
 
   const hashtag = parsed.pathname.match(/^\/hashtag\/(?<tag>[^#&/?]+)\/?$/)?.groups?.tag
@@ -59,7 +64,8 @@ export function getDirectOpenUrl(url, rootAppUrl) {
   const postId = parsed.pathname.match(/^\/post\/(?<postId>.+)/)?.groups?.postId
   if (postId) {
     return createAppRouteUrl(rootAppUrl, `/post/${encodeURIComponent(postId)}`, {
-      authorId: parsed.searchParams.get('ucid')
+      authorId: parsed.searchParams.get('ucid'),
+      ...getLinkedCommentQuery(parsed)
     })
   }
 
