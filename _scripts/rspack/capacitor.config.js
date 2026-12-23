@@ -39,8 +39,7 @@ if (process.env.CAPACITOR_PLATFORM === 'ios') {
 } else {
   config.entry.web = [config.entry.web, path.join(__dirname, '../../src/renderer/helpers/androidTelevision.css')]
   config.plugins.push(new rspack.CopyRspackPlugin({
-    patterns: ['android-television.js', 'android-bold-text.js']
-      .map(file => ({ from: path.join(__dirname, '../../src/renderer/startup', file), to: file }))
+    patterns: [{ from: path.join(__dirname, '../../src/renderer/startup/android-television.js'), to: 'android-television.js' }]
   }))
 }
 // The apps load and run this entry before they show anything, so code that

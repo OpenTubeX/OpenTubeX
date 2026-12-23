@@ -32,6 +32,8 @@ import android.view.OrientationEventListener;
 import android.view.Surface;
 
 import androidx.annotation.RequiresApi;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -39,8 +41,12 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import java.util.Collections;
+
 @CapacitorPlugin(name = "AndroidUi")
 public class AndroidUiPlugin extends Plugin {
+    private static final int VIVO_DEFAULT_FONT_WEIGHT = 550;
+
     private boolean autoPictureInPictureEnabled = false;
     private Rational pictureInPictureAspectRatio = new Rational(16, 9);
     private PictureInPictureSurface pictureInPictureSurface;
@@ -76,11 +82,15 @@ public class AndroidUiPlugin extends Plugin {
         // know before its scripts run. Plugins load before the bridge loads the
         // page, and the bridge adds the script to its own, which every WebView runs first.
         if (Television.isTelevision(getContext())) getBridge().injectScriptBeforeLoad("android-television.js");
-        // WebView ignores the Bold Text setting, so the page applies it itself. Changing it
+        // WebView ignores the system's font weight, so boot.js applies it to the page. Changing it
         // recreates the activity (it is not in configChanges), which loads the page again.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-            && getContext().getResources().getConfiguration().fontWeightAdjustment > 0) {
-            getBridge().injectScriptBeforeLoad("android-bold-text.js");
+        int fontWeightAdjustment = fontWeightAdjustment(getContext().getResources().getConfiguration());
+        if (fontWeightAdjustment > 0 && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            WebViewCompat.addDocumentStartJavaScript(
+                getBridge().getWebView(),
+                "globalThis.opentubexFontWeightAdjustment = " + fontWeightAdjustment,
+                Collections.singleton(getBridge().getLocalUrl())
+            );
         }
 
         // Capability updates repeat for signal changes, so only report metered and roaming changes.
@@ -122,6 +132,32 @@ public class AndroidUiPlugin extends Plugin {
             .registerInputDeviceListener(gamepadListener, new Handler(Looper.getMainLooper()));
         // Read the state after registering, so no change falls between the two.
         gamepadConnected = hasGamepad();
+    }
+
+    /**
+     * How much the system adds to the weight of normal text: 300 with Android's
+     * Bold Text setting. OriginOS and Funtouch OS (vivo and iQOO) keep that at 0
+     * for their own font weight setting, and scale weights by a property instead.
+     */
+    private static int fontWeightAdjustment(Configuration configuration) {
+        int adjustment = 0;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            && configuration.fontWeightAdjustment != Configuration.FONT_WEIGHT_ADJUSTMENT_UNDEFINED) {
+            adjustment = configuration.fontWeightAdjustment;
+        }
+        return Math.max(adjustment, 400 * vivoFontWeight() / VIVO_DEFAULT_FONT_WEIGHT - 400);
+    }
+
+    /** vivo's Typeface reads this in every app. Other systems don't have the property. */
+    private static int vivoFontWeight() {
+        try {
+            Object weight = Class.forName("android.os.SystemProperties")
+                .getMethod("getInt", String.class, int.class)
+                .invoke(null, "persist.system.vivo.fontsize", VIVO_DEFAULT_FONT_WEIGHT);
+            return (int) weight;
+        } catch (ReflectiveOperationException | RuntimeException error) {
+            return VIVO_DEFAULT_FONT_WEIGHT;
+        }
     }
 
     private void updateGamepadConnected() {
