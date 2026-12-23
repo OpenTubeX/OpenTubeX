@@ -60,7 +60,7 @@ function setup(t, filesystem = createFilesystem()) {
     }),
   }
   const fetchAvatar = t.mock.fn(async source => `data:image/jpeg;base64,${source}`)
-  const start = () => initializeCapacitorTabAvatars(store, Promise.resolve(), fetchAvatar)
+  const start = () => initializeCapacitorTabAvatars(store, Promise.resolve(), undefined, fetchAvatar)
   return { filesystem, store, thumbnails, fetchAvatar, drawImage, start }
 }
 

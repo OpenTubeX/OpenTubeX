@@ -88,11 +88,21 @@ export class CapacitorTabService {
     if (startupBehavior === 'loadLandingPage') {
       const landingRoute = this.router.resolve(`/${this.store.getters.getLandingPage}`)
       const landingTab = session.tabs.find(tab => tab.route.path === landingRoute.path)
-      session = landingTab
-        ? activateCapacitorTab(session, landingTab.id)
-        : addCapacitorTab(session, createCapacitorTab(landingRoute))
+      if (landingTab) {
+        session = activateCapacitorTab(session, landingTab.id)
+      } else if (this.tabsEnabled) {
+        session = addCapacitorTab(session, createCapacitorTab(landingRoute))
+      } else {
+        // Hidden tabs would pile up if every start added one
+        session = {
+          ...session,
+          tabs: session.tabs.map(tab => tab.id === session.activeTabId
+            ? { ...createCapacitorTab(landingRoute, '', tab.id), isPinned: tab.isPinned, placementOpenerTabId: tab.placementOpenerTabId }
+            : tab)
+        }
+      }
     }
-    if (!this.tabsEnabled) session = singleTabSession(session)
+    if (!this.tabsEnabled) session = this.hideOtherTabs(session)
     for (const tab of session.tabs) {
       if (tab.id === session.activeTabId || startupBehavior === 'loadAllTabs') {
         session = loadCapacitorTab(session, tab.id)
@@ -500,16 +510,7 @@ export class CapacitorTabService {
   async disableTabs() {
     if (this.disabledSession) return
     // Keep the page actually on screen, even if another tab is still mounting.
-    const previous = this.currentSession()
-    const session = singleTabSession(previous, this.store.getters.getPresentedTabId)
-    // Other tab components unmount while disabled. Retain their navigation in
-    // memory, but reload them on demand if tabs are enabled again this session.
-    this.disabledSession = { ...previous, activationHistory: [...this.activationHistory] }
-    for (const tab of previous.tabs) {
-      if (tab.id !== session.activeTabId) {
-        this.disabledSession = unloadCapacitorTab(this.disabledSession, tab.id)
-      }
-    }
+    const session = this.hideOtherTabs(this.currentSession(), this.store.getters.getPresentedTabId)
     this.commitSession(session, session.activeTabId)
     this.persist()
     await this.navigation.requestPresentation(session.activeTabId, session.selectionRevision)
@@ -517,19 +518,48 @@ export class CapacitorTabService {
 
   enableTabs() {
     if (!this.disabledSession) return
-    const current = this.currentSession()
-    const previous = this.disabledSession
+    const session = this.sessionWithHiddenTabs()
+    this.activationHistory = this.disabledSession.activationHistory
     this.disabledSession = null
-    this.activationHistory = previous.activationHistory
-    this.commitSession({
+    this.commitSession({ ...session, selectionRevision: session.selectionRevision + 1 })
+    this.persist()
+  }
+
+  /**
+   * Keeps one tab of a session and holds the others until tabs are turned on
+   * again. The saved session includes them, so they also come back after a restart.
+   * Their pages unmount, so they load again once selected.
+   * @param {object} session
+   * @param {string} [shownTabId]
+   * @returns {object} the session with only the shown tab
+   */
+  hideOtherTabs(session, shownTabId) {
+    const single = singleTabSession(session, shownTabId)
+    this.disabledSession = { ...session, activationHistory: [...this.activationHistory] }
+    for (const tab of session.tabs) {
+      if (tab.id !== single.activeTabId) {
+        this.disabledSession = unloadCapacitorTab(this.disabledSession, tab.id)
+      }
+    }
+    return single
+  }
+
+  /** The current session with the tabs that turning tabs off hid back in place. */
+  sessionWithHiddenTabs() {
+    const current = this.currentSession()
+    if (!this.disabledSession) return current
+    return {
       ...current,
-      tabs: previous.tabs.map(tab => tab.id === current.activeTabId
+      tabs: this.disabledSession.tabs.map(tab => tab.id === current.activeTabId
         ? { ...current.tabs[0], isPinned: tab.isPinned, placementOpenerTabId: tab.placementOpenerTabId }
         : tab),
-      closedTabs: previous.closedTabs,
-      selectionRevision: current.selectionRevision + 1
-    })
-    this.persist()
+      closedTabs: this.disabledSession.closedTabs
+    }
+  }
+
+  /** The tabs that turning tabs off hid */
+  get hiddenTabs() {
+    return this.disabledSession?.tabs.filter(tab => !this.store.getters.getTabById(tab.id)) ?? []
   }
 
   commitSession(session, presentedTabId = this.store.getters.getPresentedTabId ?? session.activeTabId) {
@@ -633,7 +663,7 @@ export class CapacitorTabService {
     }
     try {
       const session = toPersistedSession(
-        this.currentSession(),
+        this.sessionWithHiddenTabs(),
         this.store.getters.getRememberTabNavigationHistory === true
       )
       // Runtime updates (mount acknowledgement, playback, presentation) often

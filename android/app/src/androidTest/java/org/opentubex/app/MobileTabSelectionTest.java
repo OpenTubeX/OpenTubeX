@@ -900,6 +900,8 @@ public class MobileTabSelectionTest {
                 await(view, STORE + ".getters.getActiveTab?.route.path === '/history' && " +
                     STORE + ".getters.getActiveTab?.loadState === 'loaded' && " + STORE + ".getters.getTabs.length > 1");
                 String currentId = evaluate(view, STORE + ".getters.getPresentedTabId");
+                String openTabIds = "JSON.stringify(" + STORE + ".getters.getTabs.map(tab => tab.id))";
+                String previousTabs = evaluate(view, openTabIds);
                 evaluate(view, STORE + ".dispatch('showSettingsWindow')");
                 await(view, "!!document.querySelector('.settingsMenu [data-section=general]')");
                 evaluate(view, "document.querySelector('.settingsMenu [data-section=general]').click()");
@@ -955,6 +957,7 @@ public class MobileTabSelectionTest {
                 recordTabSwitcherEvents(view);
                 evaluate(view, STORE + ".dispatch('updateEnableMobileTabs', true);" + STORE + ".commit('setCapacitorLayoutMode', 'phone')");
                 await(view, "!!document.querySelector('.capacitorPhoneTabSwitcherButton')");
+                assertEquals("The hidden tabs come back after restarting the renderer", previousTabs, evaluate(view, openTabIds));
                 evaluate(view, "tabSwitcherEvents.push(`${Math.round(performance.now())} tapping, button found: ${!!document.querySelector('.capacitorPhoneTabSwitcherButton')}`);" +
                     "document.querySelector('.capacitorPhoneTabSwitcherButton').click()");
                 try {
@@ -963,7 +966,7 @@ public class MobileTabSelectionTest {
                     throw new AssertionError(error.getMessage() + " Tab switcher events: " + evaluate(view, "tabSwitcherEvents"), error);
                 }
                 evaluate(view, "[...document.querySelectorAll('.capacitorPhoneTabDialog button')].find(button => button.title === document.querySelector('#app').__vue_app__.config.globalProperties.$t('New Tab')).click()");
-                await(view, STORE + ".getters.getTabs.length === 2");
+                await(view, STORE + ".getters.getTabs.length === JSON.parse(" + previousTabs + ").length + 1");
             } finally {
                 evaluate(view, "document.querySelector('#disable-tabs-link')?.remove();" +
                     "(async () => { const saved = JSON.parse(" + saved + "); const store = " + STORE + ";" +
