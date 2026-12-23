@@ -63,7 +63,8 @@ const PLATFORM_CONCURRENCY = 12
  * @type {Record<string, () => Promise<PlatformFeedHooks>>}
  */
 const PLATFORM_FEED_HOOKS = {
-  twitch: async () => (await import('./twitchFollowSync')).twitchPlatformFeedHooks
+  twitch: async () => (await import('./twitchFollowSync')).twitchPlatformFeedHooks,
+  odysee: async () => (await import('./odyseeFollowSync')).odyseePlatformFeedHooks
 }
 
 /**
@@ -618,7 +619,7 @@ async function updateChannelDetails(channels, forgottenBefore) {
  * @param {PlatformChannel} channel
  * @returns {FollowedChannel}
  */
-function toFollowedChannel({ platform, id, name, url, avatar }) {
+export function toFollowedChannel({ platform, id, name, url, avatar }) {
   return { platform, id, name, url, ...(avatar ? { avatar } : {}) }
 }
 

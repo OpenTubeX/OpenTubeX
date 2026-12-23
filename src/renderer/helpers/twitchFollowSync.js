@@ -16,6 +16,7 @@ import {
   createAccountSyncState,
   errorMessage,
   runAccountSyncPart,
+  saveAccountFollows,
 } from './accountSync.js'
 
 // Keeps the followed Twitch channels in step with the signed-in Twitch
@@ -68,8 +69,7 @@ const { get: getSyncState, update: updateSyncState, withSyncLock } = createAccou
  *   the error that stopped sending the pending changes, if any
  */
 async function syncFollows(account) {
-  const isTwitch = channel => channel.platform === 'twitch'
-  const twitchIds = () => new Set(getFollowedChannels().filter(isTwitch).map(channel => channel.id))
+  const twitchIds = () => new Set(getFollowedChannels().filter(channel => channel.platform === 'twitch').map(channel => channel.id))
   // Otherwise the comparison below takes a change that never reached Twitch
   // as one made there, and the two would stay apart.
   const pendingError = await sendPendingFollows(account, twitchIds)
@@ -84,18 +84,11 @@ async function syncFollows(account) {
   const { added, removedIds, nextIds } = diffAccountChannels(previousIds, remote, twitchIds(), localIdsAtRead, { emptyMeansNone: true, pending: pendingFollows })
 
   if (added.length > 0 || removedIds.length > 0) {
-    const removed = new Set(removedIds)
-    // The channels may have changed while Twitch answered.
-    const saved = await store.dispatch('updateFollowedChannels', followed => {
-      const kept = followed.filter(channel => !(isTwitch(channel) && removed.has(channel.id)))
-      const keptIds = new Set(kept.filter(isTwitch).map(channel => channel.id))
-      return [
-        ...kept,
-        ...added.filter(channel => !keptIds.has(channel.id))
-          .map(channel => ({ platform: 'twitch', id: channel.id, name: channel.name, url: getTwitchChannelUrl(channel.login) }))
-      ]
-    })
-    if (saved === false) throw new Error('Could not save the channels followed on Twitch')
+    await saveAccountFollows(
+      'twitch',
+      added.map(channel => ({ platform: 'twitch', id: channel.id, name: channel.name, url: getTwitchChannelUrl(channel.login) })),
+      removedIds
+    )
   }
   await updateSyncState(account.signInId, { follows: nextIds, syncedAt: Date.now() })
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { DeviceSignInError } from '../../src/deviceSignIn.js'
 import {
   claimTwitchChannelPoints,
   fetchTwitchChannelRewards,
@@ -10,8 +11,7 @@ import {
   redeemTwitchReward,
   sendTwitchMinuteWatched,
   setTwitchFollow,
-  TwitchRewardError,
-  TwitchSignInError
+  TwitchRewardError
 } from '../../src/twitchAccount.js'
 import { TwitchUnauthorizedError } from '../../src/twitchGql.js'
 
@@ -42,8 +42,8 @@ test('a sign-in waits for approval, slows down when asked, and ends when denied 
   assert.equal(await pollTwitchSignIn(fetcher, 'device'), 'pending')
   assert.equal(await pollTwitchSignIn(fetcher, 'device'), 'slow_down')
   assert.deepEqual(await pollTwitchSignIn(fetcher, 'device'), { accessToken: TOKEN })
-  await assert.rejects(pollTwitchSignIn(fetcher, 'device'), error => error instanceof TwitchSignInError && error.reason === 'denied')
-  await assert.rejects(pollTwitchSignIn(fetcher, 'device'), error => error instanceof TwitchSignInError && error.reason === 'expired')
+  await assert.rejects(pollTwitchSignIn(fetcher, 'device'), error => error instanceof DeviceSignInError && error.reason === 'denied')
+  await assert.rejects(pollTwitchSignIn(fetcher, 'device'), error => error instanceof DeviceSignInError && error.reason === 'expired')
   assert.equal(await pollTwitchSignIn(fetcher, 'device'), 'pending')
   assert.equal(await pollTwitchSignIn(fetcher, 'device'), 'pending')
   assert.equal(await pollTwitchSignIn(fetcher, 'device'), 'slow_down')

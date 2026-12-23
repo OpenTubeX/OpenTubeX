@@ -232,8 +232,9 @@ function getSettingsSearchSettingKeys(source, tm) {
 function getSettingsSearchSourceValues(source, options) {
   if (options.isIos && ['external-software', 'proxy', 'tab-unloading'].includes(source.type)) return []
   if (options.isCapacitor && source.type === 'context-menu-search') return []
-  if (isLiteBuild && ['external-software', 'download', 'yt-dlp-streaming', 'twitch-account'].includes(source.type)) return []
-  if (source.type === 'twitch-account' && normalizeDisabledPlatforms(options.store.getters.getDisabledPlatforms).includes('twitch')) return []
+  if (isLiteBuild && ['external-software', 'download', 'yt-dlp-streaming', 'twitch-account', 'odysee-account'].includes(source.type)) return []
+  const accountPlatform = { 'twitch-account': 'twitch', 'odysee-account': 'odysee' }[source.type]
+  if (accountPlatform && normalizeDisabledPlatforms(options.store.getters.getDisabledPlatforms).includes(accountPlatform)) return []
   if (source.subpage === 'quick-playback-speed' && !options.store.getters.getUseQuickPlaybackSpeedBar) return []
   if (source.type === 'media-notification' && !(options.isCapacitor && !options.isIos)) return []
   if (source.electronOnly && !options.usingElectron && !(options.isCapacitor && (source.capacitorSupported || ['external-software', 'download', 'yt-dlp-streaming'].includes(source.type)))) return []
@@ -360,6 +361,9 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
   }
   if (sectionType === 'twitch-account' && group !== 'Twitch Account Settings') {
     return (group === 'Sign In') !== (typeof store.getters.getTwitchAccount?.accessToken === 'string')
+  }
+  if (sectionType === 'odysee-account' && group !== 'Odysee Account Settings') {
+    return (group === 'Sign In') !== (typeof store.getters.getOdyseeAccount?.accessToken === 'string')
   }
 
   // These need the desktop main process or the Android background worker.

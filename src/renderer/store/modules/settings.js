@@ -1578,6 +1578,9 @@ const customActions = {
   ),
   updateFollowedRssFeeds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'followedRssFeeds', update),
   updateFollowedChannels: ({ commit, state }, update) => updateSharedSetting(commit, state, 'followedChannels', update),
+  // Takes the new account, or a function that edits the saved one, so that
+  // renewed tokens can't bring back a sign-in that another window ended.
+  updateOdyseeAccount: ({ commit, state }, update) => updateSharedSetting(commit, state, 'odyseeAccount', update),
   updateTwitchAutoplayLiveChannels: ({ commit, state }, update) => updateSharedSetting(commit, state, 'twitchAutoplayLiveChannels', update),
   updateChannelsHidden: ({ commit, state }, update) => updateSharedSetting(commit, state, 'channelsHidden', update),
   updateVideosHidden: ({ commit, state }, update) => updateSharedSetting(commit, state, 'videosHidden', update),

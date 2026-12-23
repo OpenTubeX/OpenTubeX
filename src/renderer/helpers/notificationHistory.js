@@ -36,6 +36,8 @@ export const NOTIFICATION_KIND_ICONS = {
   'youtube-subscriptions': ['fas', 'subscriptions'],
   'twitch-signed-out': ['fab', 'twitch'],
   'twitch-follows': ['fab', 'twitch'],
+  'odysee-signed-out': ['fab', 'odysee'],
+  'odysee-follows': ['fab', 'odysee'],
   'tool-update-failed': ['fas', 'circle-exclamation'],
   'tool-outdated': ['fas', 'triangle-exclamation'],
   'channels-inactive': ['fas', 'clock'],

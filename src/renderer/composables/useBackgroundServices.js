@@ -36,6 +36,9 @@ export function useBackgroundServices({ store, dataReady, t }) {
       import('../helpers/twitchFollowSync')
         .then(({ startTwitchFollowSync }) => { if (!disposed) startTwitchFollowSync() })
         .catch(error => console.error('Failed to start Twitch sync', error))
+      import('../helpers/odyseeFollowSync')
+        .then(({ startOdyseeFollowSync }) => { if (!disposed) startOdyseeFollowSync() })
+        .catch(error => console.error('Failed to start Odysee sync', error))
     }
   }
 

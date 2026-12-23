@@ -534,6 +534,7 @@ import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { supportsYouTubeAccount } from '../../helpers/youtube-account-state'
 import { supportsTwitchAccount } from '../../helpers/twitchAccount'
+import { supportsOdyseeAccount } from '../../helpers/odyseeAccount'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
 import { getSettingsCategories, resolveSettingsSection } from '../../helpers/settingsCategories'
 import { useRootClass } from '../../helpers/rootClasses'
@@ -825,8 +826,9 @@ const settingsSectionComponents = computed(() => getSettingsCategories({
   // Builds without yt-dlp still save thumbnails
   supportsDownloads: supportsThumbnailSaving,
   supportsYouTubeAccount,
-  // Shown while the user uses Twitch, like the rest of its settings
+  // Shown while the user uses the platform, like the rest of its settings
   showTwitchAccount: supportsTwitchAccount && isPlatformEnabled('twitch'),
+  showOdyseeAccount: supportsOdyseeAccount && isPlatformEnabled('odysee'),
   // Builds without a desktop or Android app have no external tools.
   supportsExternalSoftware: USING_ELECTRON || (IS_CAPACITOR && !process.env.IS_IOS && supportsYtDlp),
   supportsTabs: USING_ELECTRON || IS_CAPACITOR

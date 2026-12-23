@@ -644,6 +644,13 @@ export const SETTINGS_SEARCH_SOURCES = {
     electronOnly: true,
     capacitorSupported: true,
     tab: 'twitch-account'
+  }, {
+    type: 'odysee-account',
+    key: 'Settings.Odysee Account Settings',
+    include: new Set(['Odysee Account Settings', 'Sign In', 'Sign Out']),
+    electronOnly: true,
+    capacitorSupported: true,
+    tab: 'odysee-account'
   }],
   advanced: [{
     type: 'general',

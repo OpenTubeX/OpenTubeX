@@ -99,6 +99,7 @@ import FtLoader from '../../FtLoader/FtLoader.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 
 import { copyToClipboard, openExternalLink } from '../../../helpers/utils'
+import { DeviceSignInError } from '../../../../deviceSignIn'
 
 /**
  * A code the user enters at `verificationUrl`, like a TV app signs in.
@@ -116,9 +117,7 @@ const props = defineProps({
   /** @type {import('vue').PropType<() => Promise<DeviceSignInCode>>} */
   requestCode: { type: Function, required: true },
   /** @type {import('vue').PropType<(code: DeviceSignInCode, signal: AbortSignal) => Promise<void>>} */
-  complete: { type: Function, required: true },
-  /** @type {import('vue').PropType<(error: unknown) => string>} */
-  describeError: { type: Function, required: true }
+  complete: { type: Function, required: true }
 })
 
 const emit = defineEmits(['close', 'signed-in'])
@@ -152,9 +151,19 @@ async function start() {
   } catch (err) {
     if (controller.signal.aborted) return
     console.error(err)
-    error.value = props.describeError(err)
+    error.value = describeError(err)
     stage.value = 'error'
   }
+}
+
+/** @param {any} error */
+function describeError(error) {
+  if (error instanceof DeviceSignInError) {
+    return error.reason === 'denied'
+      ? t('Settings.YouTube Account Settings.Sign-In Denied')
+      : t('Settings.YouTube Account Settings.Sign-In Code Expired')
+  }
+  return t('Settings.YouTube Account Settings.Sign-In Failed', { error: error?.message ?? String(error) })
 }
 
 function copyCode() {
