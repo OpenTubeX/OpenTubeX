@@ -3315,6 +3315,16 @@ CommandPalette:
     Active Profile: 這是目前使用中的設定檔
     Video: 請先開啟影片
 Downloads:
+  Save Chat Replay: '儲存 Twitch VOD 的聊天重播'
+  Chat Not Saved: '聊天重播未儲存。'
+  Saved Twitch VOD:
+    Add: '新增已儲存的 Twitch VOD'
+    Description: '選擇此裝置上的 Twitch VOD 及其聊天記錄（以 TwitchDownloader 儲存為 JSON），即可一起播放。檔案會留在原處。'
+    Video File: '影片檔案'
+    Chat File: '聊天檔案'
+    Invalid Chat: '此檔案不是 Twitch VOD 的聊天記錄。請選擇 TwitchDownloader 的 JSON 聊天檔案。'
+    Invalid Video: '無法播放此檔案。'
+    Added: '已將「{title}」新增至您的下載'
   Unsupported yt-dlp Option: '不允許使用此 yt-dlp 選項：{option}'
   Customize Download: '自訂…'
   Download Started: '已開始下載「{title}」'
@@ -3413,6 +3423,7 @@ Downloads:
   System Downloads Folder: 系統下載資料夾
   Processing: 處理中…
   Activity:
+    Saving Chat: '正在儲存聊天重播…'
     Setting Up Tools: '正在設定 yt-dlp 和 FFmpeg…'
     Fetching Info: '正在取得影片資訊…'
     Solving Challenge: '正在解決 YouTube 驗證挑戰…'

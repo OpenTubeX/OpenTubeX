@@ -5,7 +5,7 @@ import vm from 'node:vm'
 
 import { downloadErrorMessage } from '../../src/renderer/helpers/downloadErrors.js'
 import { downloadActivityText } from '../../src/renderer/helpers/downloadActivity.js'
-import { expectedDownloadDuration, parseYtDlpPrintedField } from '../../src/ytDlpArguments.js'
+import { expectedDownloadDuration, parseYtDlpPrintedField, savesTwitchChat } from '../../src/ytDlpArguments.js'
 import { cleanOutputLine, downloadedStream, formatDownloadEta } from '../../src/main/downloadQueue.js'
 import { isVideoId } from '../../src/sharedUtils.js'
 
@@ -306,12 +306,14 @@ test('storage history includes only terminal downloads that the backend can clea
   assert.deepEqual(Array.from(result, record => record.status), ['completed', 'failed', 'cancelled', 'skipped'])
 })
 
-function finishDownload({ code, payload, destinations, stderr, subtitleFormat = '', existingFiles = [] }) {
+function finishDownload({ code, payload, destinations, stderr, subtitleFormat = '', existingFiles = [], files = [], otherChats = [] }) {
   const finishStart = source.indexOf('  function finishDownload() {')
   const finish = source.slice(finishStart, source.indexOf('\n  }\n', finishStart) + 4)
-  const status = { status: 'downloading', percent: 40, destinations, destination: destinations.at(-1) ?? null, errorMessage: null }
+  const findChatStart = source.indexOf('  function findSavedChat() {')
+  const findChat = source.slice(findChatStart, source.indexOf('\n  }\n', findChatStart) + 4)
+  const status = { status: 'downloading', percent: 40, files, destinations, destination: destinations.at(-1) ?? null, errorMessage: null }
   const notifications = []
-  vm.runInNewContext(`${stderrHandler}${finish}
+  vm.runInNewContext(`${stderrHandler}${findChat}${finish}
     for (const line of stderr) handleStderrLine(parts[0], line)
     finishDownload()`, {
     id: 1,
@@ -324,6 +326,10 @@ function finishDownload({ code, payload, destinations, stderr, subtitleFormat = 
     parts: [{ done: true, code, error: null }],
     subtitleDestinations: new Set(destinations),
     existsSync: file => existingFiles.includes(file),
+    isWrittenByDownload: file => existingFiles.includes(file),
+    savesTwitchChat,
+    downloadRecords: new Map(otherChats.map((chatFile, id) => [id, { chatFile }])),
+    CHAT_FILE_SUFFIX: '.chat.json',
     entry: { cancelled: false, restarting: false },
     activeDownloads: new Map(),
     handleStdoutLine() {},
@@ -388,6 +394,34 @@ test('a playlist keeps the original subtitle when converting a skipped entry fai
   })
   assert.equal(status.status, 'completed')
   assert.deepEqual(status.destinations, ['/downloads/First.en.srt', '/downloads/Second.en.vtt'])
+})
+
+test('a Twitch VOD records the chat saved next to it, only when it saved one', () => {
+  const vod = { externalUrl: 'https://www.twitch.tv/videos/123', mode: 'video', saveChat: true }
+  const finish = (payload, existingFiles, otherChats) => finishDownload({
+    otherChats,
+    code: 0,
+    payload,
+    destinations: ['/downloads/Stream v1.5 [v123].mp4'],
+    files: [{ path: '/downloads/Stream v1.5 [v123].mp4' }],
+    stderr: [],
+    existingFiles
+  }).status
+  const chat = '/downloads/Stream v1.5 [v123].chat.json'
+  assert.equal(finish(vod, [chat]).chatFile, chat)
+  assert.equal(finish({ ...vod, saveChat: false }, [chat]).chatFile, undefined)
+  // The first one is of another download, such as of the audio, which finished meanwhile
+  const second = '/downloads/Stream v1.5 [v123] (2).chat.json'
+  assert.equal(finish(vod, [chat, second], [chat]).chatFile, second)
+  // The download keeps its video without the chat
+  const without = finish(vod, [])
+  assert.deepEqual([without.status, without.chatFile], ['completed', undefined])
+})
+
+test('saving a chat shows how far it is', () => {
+  const { status } = replay(['__OPENTUBEX_PROCESSING__:OpenTubeXTwitchChat\tprocessing\t42.5'], 'preparing')
+  assert.deepEqual([status.status, status.step, status.percent], ['processing', 'OpenTubeXTwitchChat', 42.5])
+  assert.equal(replay(['__OPENTUBEX_PROCESSING__:Merger\tstarted\t']).status.percent, 0)
 })
 
 test('a download that starts while FFmpeg is being validated waits for that installation', async () => {

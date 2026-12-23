@@ -52,7 +52,7 @@ export function startYtDlpDownloads(store, i18n) {
     }
     releaseAutomaticDownloadSchedule(download)
 
-    if ((download.status === 'completed' || download.status === 'failed') && download.automatic !== true) {
+    if ((download.status === 'completed' || download.status === 'failed') && download.automatic !== true && download.imported !== true) {
       const completed = download.status === 'completed'
       const message = completed
         ? i18n.global.t('Downloads.Download Complete Template', { title: download.title })

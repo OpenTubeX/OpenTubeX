@@ -3778,6 +3778,16 @@ CommandPalette:
     Active Profile: 현재 활성 프로필입니다
     Video: 먼저 동영상을 여세요
 Downloads:
+  Save Chat Replay: 'Twitch VOD의 채팅 다시보기 저장'
+  Chat Not Saved: '채팅 다시보기가 저장되지 않았습니다.'
+  Saved Twitch VOD:
+    Add: '저장된 Twitch VOD 추가'
+    Description: '이 기기에 있는 Twitch VOD와 TwitchDownloader로 JSON 형식으로 저장한 채팅을 선택하면 함께 재생할 수 있습니다. 파일은 원래 위치에 그대로 있습니다.'
+    Video File: '동영상 파일'
+    Chat File: '채팅 파일'
+    Invalid Chat: '이 파일은 Twitch VOD의 채팅이 아닙니다. TwitchDownloader의 JSON 채팅 파일을 선택하세요.'
+    Invalid Video: '이 파일은 재생할 수 없습니다.'
+    Added: '"{title}"을(를) 다운로드에 추가했습니다'
   Unsupported yt-dlp Option: '이 yt-dlp 옵션은 허용되지 않습니다: {option}'
   Customize Download: '사용자 지정…'
   Download Started: '"{title}" 다운로드를 시작했습니다'
@@ -3876,6 +3886,7 @@ Downloads:
   System Downloads Folder: 시스템 다운로드 폴더
   Processing: 처리 중…
   Activity:
+    Saving Chat: '채팅 다시보기 저장 중…'
     Setting Up Tools: 'yt-dlp 및 FFmpeg 설정 중…'
     Fetching Info: '동영상 정보를 가져오는 중…'
     Solving Challenge: 'YouTube 챌린지를 해결하는 중…'

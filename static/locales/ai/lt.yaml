@@ -3824,6 +3824,16 @@ CommandPalette:
     Active Profile: Tai aktyvus profilis
     Video: Pirmiausia atverkite vaizdo įrašą
 Downloads:
+  Save Chat Replay: 'Įrašyti „Twitch“ VOD pokalbio pakartojimą'
+  Chat Not Saved: 'Pokalbio pakartojimas neįrašytas.'
+  Saved Twitch VOD:
+    Add: 'Pridėti įrašytą „Twitch“ VOD'
+    Description: 'Pasirinkite šiame įrenginyje esantį „Twitch“ VOD ir jo pokalbį, su „TwitchDownloader“ įrašytą kaip JSON, kad leistumėte juos kartu. Failai lieka savo vietoje.'
+    Video File: 'Vaizdo įrašo failas'
+    Chat File: 'Pokalbio failas'
+    Invalid Chat: 'Šis failas nėra „Twitch“ VOD pokalbis. Pasirinkite „TwitchDownloader“ JSON pokalbio failą.'
+    Invalid Video: 'Šio failo paleisti negalima.'
+    Added: '„{title}“ pridėta prie jūsų atsisiuntimų'
   Unsupported yt-dlp Option: 'Ši yt-dlp parinktis neleidžiama: {option}'
   Customize Download: 'Tinkinti…'
   Download Started: 'Pradėtas „{title}“ atsisiuntimas'
@@ -3922,6 +3932,7 @@ Downloads:
   System Downloads Folder: Sistemos atsisiuntimų aplankas
   Processing: Apdorojama…
   Activity:
+    Saving Chat: 'Įrašomas pokalbio pakartojimas…'
     Setting Up Tools: 'Nustatomi yt-dlp ir FFmpeg…'
     Fetching Info: 'Gaunama vaizdo įrašo informacija…'
     Solving Challenge: 'Sprendžiamas YouTube iššūkis…'

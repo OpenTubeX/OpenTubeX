@@ -12,6 +12,7 @@ import time
 
 from opentubex_caption_translation import OpenTubeXCaptionTranslationPP
 from opentubex_ios_ffmpeg import set_control_file
+from opentubex_twitch_chat import CHAT_SUFFIX, add_twitch_chat
 
 import yt_dlp
 from yt_dlp.downloader.common import FileDownloader
@@ -578,7 +579,9 @@ def _download(request):
                 # The transfer or step that follows a line shows that yt-dlp moved on
                 part['output'] = None
                 # Formatted later like the _speed_str and _eta_str fields that desktop and Android show.
-                part.update({'percent': 0 if processing or not total else min(100, value * 100 / total),
+                # Only saving the chat of a Twitch VOD says how far its step is
+                part.update({'percent': progress.get('percent') or 0 if processing
+                             else min(100, value * 100 / total) if total else 0,
                              'speed': None if processing else progress.get('speed'),
                              'eta': None if processing else progress.get('eta')})
                 write_progress()
@@ -590,7 +593,7 @@ def _download(request):
             with progress_lock:
                 set_stage(part, 'processing', name if isinstance(name, str) and _POSTPROCESSOR_NAME.match(name) else None)
                 part['output'] = None
-            report({'status': 'finished', 'postprocessor': name})
+            report({'status': 'finished', 'postprocessor': name, 'percent': progress.get('percent')})
             if progress['status'] == 'finished' and progress['postprocessor'] == 'MoveFiles':
                 collect(progress['info_dict'])
 
@@ -646,6 +649,7 @@ def _download(request):
                 # Translating on the device promises to send no text anywhere, which its fallback does
                 if request.get('translateCaptions'):
                     ydl.add_post_processor(OpenTubeXCaptionTranslationPP(ydl, control_file.exists), when='video')
+                add_twitch_chat(ydl, control_file.exists)
                 ydl.add_post_processor(CollectPlaylistFilesPP(ydl), when='playlist')
                 return ydl.download(part['urls'])
         finally:
@@ -663,6 +667,10 @@ def _download(request):
             if pending_write[0] is not None:
                 pending_write[0].cancel()
                 pending_write[0] = None
+    chat_files = {Path(os.path.splitext(path)[0] + CHAT_SUFFIX) for path in saved_files}
+    chat_file = next((path for path in sorted(chat_files) if path.is_file()), None)
+    if chat_file is not None:
+        saved_files.add(chat_file)
     files = []
     for path in sorted(saved_files):
         if not path.is_file():
@@ -676,7 +684,7 @@ def _download(request):
         if payload.get('isPlaylist') is True and files:
             return {'files': files, 'skippedError': _redact('\n'.join(logger.errors), 2000)}
         raise ValueError(logger.last_error or 'yt-dlp could not download this media')
-    return {'files': files}
+    return {'files': files, **({} if chat_file is None else {'chatFile': str(chat_file.relative_to(folder))})}
 
 
 def _run_parts(parts, run_part, control_file, logger):

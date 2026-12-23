@@ -10,6 +10,7 @@ import { EXECUTABLE_PATH_SETTINGS } from './settingWriteGuard'
 import { getSubscriptionAutoRefreshOwner } from './subscriptionAutoRefresh'
 import { handleTrusted, onTrusted } from './ipc'
 import {
+  getYtDlpDownloadChatFile,
   getYtDlpDownloadFile,
   handleYtDlpCancelDownload,
   handleYtDlpCancelHistoryRepair,
@@ -31,6 +32,7 @@ import {
   handleYtDlpRemoveDownload,
   handleYtDlpSearch,
 } from './ytDlp'
+import { getPickedFilePath, handleAddLocalTwitchVod, handleChooseLocalTwitchVodFile } from './localTwitchVods'
 import {
   handleYtDlpPlaybackCacheClear,
   handleYtDlpPlaybackCacheDelete,
@@ -38,6 +40,24 @@ import {
   handleYtDlpPlaybackCacheSet,
   handleYtDlpPlaybackCacheUsableUntil,
 } from './ytDlpPlaybackCache'
+
+/**
+ * The file a downloadmedia:// address names: media or the saved chat of a
+ * completed download, or a file that the user picked to add to the downloads.
+ * @param {URL} url
+ * @returns {Promise<{ path: string, mode?: string } | null | undefined>} undefined for an invalid address
+ */
+async function getRequestedFile(url) {
+  const [, name, videoId] = url.pathname.split('/')
+  if (url.host === 'picked') {
+    const path = getPickedFilePath(name)
+    return path === null ? null : { path }
+  }
+  if (!['file', 'chat'].includes(url.host) || !/^\d+$/.test(name ?? '')) return undefined
+  if (url.host === 'file') return await getYtDlpDownloadFile(Number(name), videoId ?? '', url.searchParams.get('path'))
+  const path = await getYtDlpDownloadChatFile(Number(name))
+  return path === null ? null : { path }
+}
 
 /**
  * Serves completed downloads to the player through downloadmedia://, with
@@ -50,13 +70,8 @@ export async function handleDownloadMediaRequest(request) {
     return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } })
   }
 
-  const url = new URL(request.url)
-  const [, rawId, videoId] = url.pathname.split('/')
-  if (url.host !== 'file' || !/^\d+$/.test(rawId ?? '')) {
-    return new Response(null, { status: 400 })
-  }
-
-  const file = await getYtDlpDownloadFile(Number(rawId), videoId ?? '', url.searchParams.get('path'))
+  const file = await getRequestedFile(new URL(request.url))
+  if (file === undefined) return new Response(null, { status: 400 })
   if (file === null) return new Response(null, { status: 404 })
 
   let fileSize
@@ -145,6 +160,8 @@ export function setupYtDlpIpc({ updateSettingFromMain }) {
     [IpcChannels.YT_DLP_CONTROL_DOWNLOAD, handleYtDlpControlDownload, false, true],
     [IpcChannels.YT_DLP_QUEUE_ACTION, handleYtDlpQueueAction, false, true],
     [IpcChannels.YT_DLP_LIST_DOWNLOADS, handleYtDlpListDownloads, []],
+    [IpcChannels.CHOOSE_LOCAL_TWITCH_VOD_FILE, handleChooseLocalTwitchVodFile, null, true],
+    [IpcChannels.ADD_LOCAL_TWITCH_VOD, handleAddLocalTwitchVod, null, true],
     [IpcChannels.YT_DLP_CLEAR_DOWNLOADS, handleYtDlpClearDownloads, false, true],
     [IpcChannels.YT_DLP_GET_DOWNLOAD_LOG, handleYtDlpGetDownloadLog, null],
     [IpcChannels.YT_DLP_OPEN_DOWNLOAD, handleYtDlpOpenDownload, false, true],

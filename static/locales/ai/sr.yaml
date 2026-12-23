@@ -3400,6 +3400,16 @@ CommandPalette:
     Active Profile: Ово је активни профил
     Video: Прво отворите видео-снимак
 Downloads:
+  Save Chat Replay: 'Сачувај снимак ћаскања за Twitch VOD-ове'
+  Chat Not Saved: 'Снимак ћаскања није сачуван.'
+  Saved Twitch VOD:
+    Add: 'Додај сачувани Twitch VOD'
+    Description: 'Изаберите Twitch VOD на овом уређају и његово ћаскање, сачувано као JSON помоћу TwitchDownloader-а, да бисте их пуштали заједно. Датотеке остају где јесу.'
+    Video File: 'Видео датотека'
+    Chat File: 'Датотека ћаскања'
+    Invalid Chat: 'Ова датотека није ћаскање Twitch VOD-а. Изаберите JSON датотеку ћаскања из TwitchDownloader-а.'
+    Invalid Video: 'Ова датотека не може да се пусти.'
+    Added: '„{title}“ је додато у ваша преузимања'
   Unsupported yt-dlp Option: 'Ова yt-dlp опција није дозвољена: {option}'
   Customize Download: 'Прилагоди…'
   Download Started: 'Започето преузимање „{title}”'
@@ -3498,6 +3508,7 @@ Downloads:
   System Downloads Folder: Системска фасцикла за преузимања
   Processing: Обрада…
   Activity:
+    Saving Chat: 'Чување снимка ћаскања…'
     Setting Up Tools: 'Подешавање yt-dlp и FFmpeg…'
     Fetching Info: 'Преузимање података о видеу…'
     Solving Challenge: 'Решавање YouTube изазова…'

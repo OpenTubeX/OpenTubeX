@@ -3311,6 +3311,16 @@ CommandPalette:
     Active Profile: Toto je aktívny profil
     Video: Najprv otvorte video
 Downloads:
+  Save Chat Replay: 'Ukladať záznam četu Twitch VOD'
+  Chat Not Saved: 'Záznam četu nebol uložený.'
+  Saved Twitch VOD:
+    Add: 'Pridať uložené Twitch VOD'
+    Description: 'Vyberte Twitch VOD v tomto zariadení a jeho čet uložený ako JSON pomocou TwitchDownloadera, aby ste ich prehrali spolu. Súbory zostanú na svojom mieste.'
+    Video File: 'Súbor videa'
+    Chat File: 'Súbor četu'
+    Invalid Chat: 'Tento súbor nie je čet Twitch VOD. Vyberte súbor četu JSON z TwitchDownloadera.'
+    Invalid Video: 'Tento súbor sa nedá prehrať.'
+    Added: '„{title}“ bolo pridané do stiahnutí'
   Unsupported yt-dlp Option: 'Táto možnosť yt-dlp nie je povolená: {option}'
   Customize Download: 'Prispôsobiť…'
   Download Started: 'Začalo sa sťahovanie „{title}“'
@@ -3409,6 +3419,7 @@ Downloads:
   System Downloads Folder: Systémový priečinok Stiahnuté súbory
   Processing: Spracúva sa…
   Activity:
+    Saving Chat: 'Ukladá sa záznam četu…'
     Setting Up Tools: 'Nastavuje sa yt-dlp a FFmpeg…'
     Fetching Info: 'Načítavajú sa informácie o videu…'
     Solving Challenge: 'Rieši sa výzva YouTube…'

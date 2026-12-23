@@ -57,13 +57,15 @@ export function downloadedFileMimeType(download, file) {
  * The download that plays the external media at `url` from this device: the
  * one the route names, or else the newest completed download of the whole RSS
  * episode. Other media opened without a download streams, since its page
- * knows more than its file.
+ * knows more than its file, unless its site doesn't have it anymore.
  * @param {Record<string, object>} downloads
  * @param {string} url
- * @param {{ downloadId?: unknown, filePath?: unknown }} [route]
+ * @param {{ downloadId?: unknown, filePath?: unknown, unavailable?: boolean }} [options] the
+ *   download and file the route names, and whether the site doesn't have the media anymore, so
+ *   that any download of the whole media plays, preferably a video
  * @returns {{ download: object, file: object } | null}
  */
-export function findExternalMediaDownload(downloads, url, { downloadId, filePath } = {}) {
+export function findExternalMediaDownload(downloads, url, { downloadId, filePath, unavailable = false } = {}) {
   const historyId = getExternalMediaHistoryId(url)
   if (historyId === null) return null
   // Like on the watch page, Android plays what a failed download saved when Downloads opens it
@@ -78,10 +80,10 @@ export function findExternalMediaDownload(downloads, url, { downloadId, filePath
     const file = playableFile(downloads[routeId], true)
     if (file) return { download: downloads[routeId], file }
   }
-  const episode = Object.values(downloads)
-    .filter(download => playsWholeEpisode(download) && playableFile(download))
-    .sort((a, b) => b.id - a.id)[0]
-  return episode ? { download: episode, file: playableFile(episode) } : null
+  const newest = Object.values(downloads)
+    .filter(download => (unavailable ? !isSectionDownload(download) : playsWholeEpisode(download)) && playableFile(download))
+    .sort((a, b) => (unavailable ? Number(b.mode === 'video') - Number(a.mode === 'video') : 0) || b.id - a.id)[0]
+  return newest ? { download: newest, file: playableFile(newest) } : null
 }
 
 /** Whether the download can stand in for its whole RSS episode when the episode opens without a chosen download. */
@@ -124,7 +126,8 @@ export async function playDownloadedFile(downloadId, selectedFile, { refreshDown
     fileNotFound()
     return
   }
-  if (process.env.IS_IOS) {
+  // The page shows the chat replay, which the native player can't
+  if (process.env.IS_IOS && !(download.chatFile && isExternalMediaDownload(download))) {
     if (!await playNative(download.id, file.path).catch(() => false)) fileNotFound()
     return
   }
@@ -217,7 +220,9 @@ export function watchRouteForVideo(getters, video) {
 
 export function downloadFileTitle(download, file) {
   // yt-dlp names media files after their file, while the feed or page that started the download knows their title
-  if (isExternalMediaDownload(download) && download.files?.length === 1 && download.title) return download.title
+  // On iOS, the files include those saved with the media, such as its chat
+  if (isExternalMediaDownload(download) && download.title &&
+    download.files?.filter(file => downloadedFileMimeType(download, file) !== undefined).length === 1) return download.title
   return file.title || (download.videoId && download.videoId === file.videoId ? download.title : '') ||
     file.path?.split(/[/\\]/).at(-1)?.replace(/\.[^.]+$/, '') || file.videoId
 }

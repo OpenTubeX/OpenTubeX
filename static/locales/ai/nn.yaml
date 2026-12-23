@@ -3708,6 +3708,16 @@ CommandPalette:
     Active Profile: Dette er den aktive profilen
     Video: Opne ein video først
 Downloads:
+  Save Chat Replay: 'Lagre reprisen av praten for Twitch-VOD-ar'
+  Chat Not Saved: 'Reprisen av praten vart ikkje lagra.'
+  Saved Twitch VOD:
+    Add: 'Legg til ein lagra Twitch-VOD'
+    Description: 'Vel ein Twitch-VOD på denne eininga og praten hans, lagra som JSON med TwitchDownloader, for å spele dei av saman. Filene blir der dei er.'
+    Video File: 'Videofil'
+    Chat File: 'Pratefil'
+    Invalid Chat: 'Denne fila er ikkje praten til ein Twitch-VOD. Vel ei JSON-pratefil frå TwitchDownloader.'
+    Invalid Video: 'Denne fila kan ikkje spelast av.'
+    Added: '«{title}» vart lagt til i nedlastingane dine'
   Unsupported yt-dlp Option: 'Dette yt-dlp-valet er ikkje tillate: {option}'
   Customize Download: 'Tilpass…'
   Download Started: 'Byrja å lasta ned «{title}»'
@@ -3806,6 +3816,7 @@ Downloads:
   System Downloads Folder: Systemmappa for nedlastingar
   Processing: Handsamar…
   Activity:
+    Saving Chat: 'Lagrar reprisen av praten…'
     Setting Up Tools: 'Set opp yt-dlp og FFmpeg…'
     Fetching Info: 'Hentar videoinformasjon…'
     Solving Challenge: 'Løyser utfordringa frå YouTube…'

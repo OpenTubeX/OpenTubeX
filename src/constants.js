@@ -249,6 +249,8 @@ const IpcChannels = {
   YT_DLP_DOWNLOAD_STATUS: 'yt-dlp-download-status',
   YT_DLP_DOWNLOADS_REMOVED: 'yt-dlp-downloads-removed',
   YT_DLP_LIST_DOWNLOADS: 'yt-dlp-list-downloads',
+  CHOOSE_LOCAL_TWITCH_VOD_FILE: 'choose-local-twitch-vod-file',
+  ADD_LOCAL_TWITCH_VOD: 'add-local-twitch-vod',
   YT_DLP_CHOOSE_BROWSER_PROFILE: 'yt-dlp-choose-browser-profile',
   YT_DLP_CHOOSE_COOKIES: 'yt-dlp-choose-cookies',
   YT_DLP_CLEAR_DOWNLOADS: 'yt-dlp-clear-downloads',

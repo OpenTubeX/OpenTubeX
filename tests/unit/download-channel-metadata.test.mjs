@@ -41,11 +41,7 @@ function createHandler(status, { isExternalMedia = false, payload = {}, files = 
     dirname,
     join,
     // Files by path, with the time they last changed
-    statSync: (path) => {
-      if (!files.has(path)) throw new Error('ENOENT')
-      return { ctimeMs: files.get(path) }
-    },
-    downloadStartedAt: 1_000_000,
+    isWrittenByDownload: path => files.get(path) >= 1_000_000,
   })
 }
 

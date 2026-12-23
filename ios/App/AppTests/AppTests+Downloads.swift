@@ -195,6 +195,73 @@ extension AppTests {
         XCTAssertEqual(availableAfterDeletion, false)
     }
 
+    func testAddedTwitchVodPlaysWithItsSavedChat() async throws {
+        try await openApplication()
+        XCTAssertEqual(IOSNetwork.fileRange(nil, size: 10), 0...9)
+        XCTAssertEqual(IOSNetwork.fileRange("bytes=2-", size: 10), 2...9)
+        XCTAssertEqual(IOSNetwork.fileRange("bytes=2-99", size: 10), 2...9)
+        XCTAssertEqual(IOSNetwork.fileRange("bytes=-3", size: 10), 7...9)
+        for invalid in ["bytes=10-", "bytes=5-2", "bytes=0-1,4-5", "items=0-1", "bytes=-"] {
+            XCTAssertNil(IOSNetwork.fileRange(invalid, size: 10), invalid)
+        }
+
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("local-vod-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let media = folder.appendingPathComponent("Example stream.mp4")
+        let chat = folder.appendingPathComponent("Example stream.json")
+        try FileManager.default.copyItem(at: XCTUnwrap(Bundle(for: Self.self).url(forResource: "fixture", withExtension: "mp4")), to: media)
+        let comment: [String: Any] = ["_id": "m1", "content_offset_seconds": 0,
+                                      "commenter": ["name": "viewer", "display_name": "Viewer"],
+                                      "message": ["fragments": [["text": "saved on this device"]]]]
+        let saved: [String: Any] = [
+            "streamer": ["name": "ExampleStreamer", "login": "examplestreamer", "id": 42] as [String: Any],
+            "video": ["id": "2000000001", "title": "An example stream", "start": 0, "end": 60, "length": 60] as [String: Any],
+            "comments": [comment]
+        ]
+        try JSONSerialization.data(withJSONObject: saved).write(to: chat)
+        let bridge = try XCTUnwrap((try rootController as? CAPBridgeViewController)?.bridge)
+        let plugin = try XCTUnwrap(bridge.plugin(withName: "YtDlp") as? IOSYtDlpPlugin)
+        let pickedMedia = try XCTUnwrap(plugin.rememberPickedFile(media, kind: "media"))
+        let pickedChat = try XCTUnwrap(plugin.rememberPickedFile(chat, kind: "chat"))
+        // The page reads a picked file in ranges, like the player
+        let range = try await webView.callPageScript(
+            "const response = await fetch(url, {headers:{Range:'bytes=4-7'}}); return [response.status, response.headers.get('content-range'), await response.text()]",
+            arguments: ["url": XCTUnwrap(pickedMedia["url"])]) as? [Any]
+        let size = try XCTUnwrap(media.resourceValues(forKeys: [.fileSizeKey]).fileSize)
+        XCTAssertEqual(range?[0] as? Int, 206)
+        XCTAssertEqual(range?[1] as? String, "bytes 4-7/\(size)")
+        XCTAssertEqual(range?[2] as? String, "ftyp")
+
+        let vod: [String: Any] = ["media": pickedMedia["token"] ?? "", "chat": pickedChat["token"] ?? "", "videoId": "2000000001",
+                                  "title": "An example stream", "author": "ExampleStreamer", "audioOnly": false]
+        let added = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.addLocalTwitchVod(vod)", arguments: ["vod": vod]) as? [String: Any]
+        let id = try XCTUnwrap(added?["id"] as? Int)
+        addTeardownBlock { @MainActor [weak self] in
+            _ = try? await self?.webView.callPageScript("await Capacitor.Plugins.YtDlp.clear({ids:[id]}); testStore.commit('removeYtDlpDownload', id)", arguments: ["id": id])
+        }
+        let listed = try await webView.callPageScript("return (await Capacitor.Plugins.YtDlp.list()).downloads.find(record=>record.id===id)", arguments: ["id": id])
+        let record = try XCTUnwrap(listed as? [String: Any])
+        XCTAssertEqual(record["availability"] as? String, "available")
+        XCTAssertEqual(record["imported"] as? Bool, true)
+        XCTAssertNotNil(record["chatFile"])
+        // The files are the user's own
+        let removed = try await webView.callPageScript("return (await Capacitor.Plugins.YtDlp.remove({id})).ok", arguments: ["id": id]) as? Bool
+        XCTAssertEqual(removed, false)
+
+        _ = try await webView.callPageScript("""
+            await testStore.dispatch('updateEnableDownloads', true);
+            testStore.commit('upsertYtDlpDownload', record);
+            await testRouter.push({path:'/external-media', query:{url:'https://www.twitch.tv/videos/2000000001', downloadId:String(record.id)}});
+            """, arguments: ["record": record])
+        try await wait("document.querySelector('.externalMedia video')?.currentSrc.startsWith('capacitor://localhost/_opentubex_media/')")
+        try await wait("document.querySelector('.externalMedia video').readyState >= 2")
+        // Phones show the chat in a sheet
+        _ = try await evaluate("Array.from(document.querySelectorAll('.externalMedia button')).find(button=>[button.title, button.getAttribute('aria-label')].includes('Show Live Chat Replay'))?.click(); true")
+        try await wait("document.querySelector('.twitchChat .comment')?.textContent.includes('saved on this device')")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: media.path))
+    }
+
     func testYtDlpRuntimeLoadsBundledCertificates() async throws {
         try await openApplication()
         let available = try await webView.callPageScript("return (await Capacitor.Plugins.YtDlp.info()).ytDlp.available",

@@ -4808,6 +4808,16 @@ Downloads:
     Original: '{language} (original)'
     Dubbed: '{language} (dubbed)'
     Descriptive: '{language} (audio description)'
+  Save Chat Replay: 'Save the chat replay of Twitch VODs'
+  Chat Not Saved: 'The chat replay was not saved.'
+  Saved Twitch VOD:
+    Add: 'Add a saved Twitch VOD'
+    Description: 'Choose a Twitch VOD on this device and its chat, saved as JSON with TwitchDownloader, to play them together. The files stay where they are.'
+    Video File: 'Video file'
+    Chat File: 'Chat file'
+    Invalid Chat: 'This file is not the chat of a Twitch VOD. Choose a JSON chat file from TwitchDownloader.'
+    Invalid Video: 'This file can''t be played.'
+    Added: 'Added "{title}" to your downloads'
   Embed Cover Art: Embed thumbnail as cover art
   Embed Metadata: Embed title, author, description, and chapters
   Additional yt-dlp Arguments: Additional yt-dlp Arguments
@@ -4841,6 +4851,7 @@ Downloads:
     Converting Subtitles: Converting subtitles…
     Converting Cover Art: Converting cover art…
     Joining Files: Joining files…
+    Saving Chat: 'Saving the chat replay…'
     Moving Files: Moving files…
     Saving: Saving to the download folder…
     Fixing File: Fixing the media file…

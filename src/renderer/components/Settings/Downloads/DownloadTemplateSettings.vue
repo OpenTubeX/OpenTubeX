@@ -181,6 +181,13 @@
             :disabled="subtitlesOnly || !options.includeSubtitles"
             @change="setOption('embedSubtitles', $event)"
           />
+          <FtToggleSwitch
+            compact
+            :label="t('Downloads.Save Chat Replay')"
+            :default-value="!subtitlesOnly && options.saveChat"
+            :disabled="subtitlesOnly"
+            @change="setOption('saveChat', $event)"
+          />
         </div>
         <FtInput
           class="subtitleLanguages"

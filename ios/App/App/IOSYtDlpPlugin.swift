@@ -6,6 +6,7 @@ import AVKit
 import CryptoKit
 import Foundation
 import UIKit
+import UniformTypeIdentifiers
 
 @_silgen_name("Py_Initialize") private func pyInitialize()
 @_silgen_name("PyEval_SaveThread") private func pySaveThread() -> UnsafeMutableRawPointer?
@@ -389,11 +390,11 @@ private final class IOSScopedPlayerController: AVPlayerViewController {
 }
 
 @objc(IOSYtDlpPlugin)
-public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
+public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegate, UIAdaptivePresentationControllerDelegate {
     public let identifier = "IOSYtDlpPlugin"
     public let jsName = "YtDlp"
     public let pluginMethods: [CAPPluginMethod] = [
-        "info", "extract", "registerMedia", "download", "list", "log", "configure", "control", "queue", "clear", "deletePartialFiles", "remove", "share", "play", "cache", "checkUpdate", "update", "fetchRumblePage", "passRumbleChallenge"
+        "info", "extract", "registerMedia", "download", "list", "log", "configure", "control", "queue", "clear", "deletePartialFiles", "remove", "share", "play", "openFiles", "closeFiles", "chooseLocalTwitchVodFile", "addLocalTwitchVod", "cache", "checkUpdate", "update", "fetchRumblePage", "passRumbleChallenge"
     ].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
 
     private let exports = DispatchQueue(label: "org.opentubex.ytdlp.export", qos: .userInitiated)
@@ -407,6 +408,11 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
     private let storageKey = "iosYtDlpDownloads"
     /// What a running download does, which saved and ended records drop
     private static let activityKeys = ["step", "output", "stepStartedAt"]
+    /// The files that the page plays or reads, by the token that closes them
+    private var openedFiles: [String: OpenedFiles] = [:]
+    /// The last video and the last chat picked for `addLocalTwitchVod`, which stay open for the page to read them
+    private var pickedFiles: [String: (token: String, opened: OpenedFiles)] = [:]
+    private var pickerCall: CAPPluginCall?
     /// Downloads whose yt-dlp log this app session kept, oldest first
     private var loggedIDs: [Int] = []
     private static let maxLoggedDownloads = 50
@@ -478,7 +484,185 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
     private func sharedRecord(_ id: Int) -> [String: Any]? {
         guard var record = records[id] else { return nil }
         if loggedIDs.contains(id) { record["hasLog"] = true }
+        let files = record["files"] as? [[String: Any]] ?? []
+        // The chat of a Twitch VOD is one of its files, whose paths change with the folder's
+        record["chatFile"] = files.first { $0["chat"] as? Bool == true && $0["available"] as? Bool != false }?["path"]
+        if record["imported"] as? Bool == true {
+            record["files"] = files.filter { $0["chat"] as? Bool != true }.map { file in file.filter { $0.key != "bookmark" } }
+        }
         return record
+    }
+
+    /// Files outside the app, which it can only reach until `release`
+    private struct OpenedFiles {
+        let urls: [URL]
+        /// Their IDs in the app's media scheme
+        private var served: [String] = []
+        private let stopAccess: () -> Void
+
+        init(urls: [URL], stopAccess: @escaping () -> Void) {
+            self.urls = urls
+            self.stopAccess = stopAccess
+        }
+
+        /// The address that the page loads the file from
+        mutating func serve(_ url: URL) -> String {
+            let file = IOSNetwork.shared.prepareFile(url)
+            served.append(file.id)
+            return file.url
+        }
+
+        func release() {
+            for id in served { IOSNetwork.shared.releaseFile(id) }
+            stopAccess()
+        }
+    }
+
+    /// Reaches the files of a record: those of a download through the folder the user chose for
+    /// downloads, and those of an added VOD each on its own.
+    private func reachFiles(_ record: [String: Any]) -> OpenedFiles? {
+        let files = record["files"] as? [[String: Any]] ?? []
+        guard record["imported"] as? Bool == true else {
+            guard let target = try? directory(record["folder"] as? String ?? "") else { return nil }
+            let accessed = target.startAccessingSecurityScopedResource()
+            guard accessed || FileManager.default.isReadableFile(atPath: target.path) else { return nil }
+            return OpenedFiles(urls: files.map { URL(fileURLWithPath: $0["path"] as? String ?? "") },
+                               stopAccess: { if accessed { target.stopAccessingSecurityScopedResource() } })
+        }
+        var accessed: [URL] = []
+        let urls = files.map { file -> URL in
+            var stale = false
+            guard let encoded = file["bookmark"] as? String, let bytes = Data(base64Encoded: encoded),
+                  let url = try? URL(resolvingBookmarkData: bytes, options: [], bookmarkDataIsStale: &stale) else {
+                return URL(fileURLWithPath: file["path"] as? String ?? "")
+            }
+            if url.startAccessingSecurityScopedResource() { accessed.append(url) }
+            return url
+        }
+        return OpenedFiles(urls: urls, stopAccess: { for url in accessed { url.stopAccessingSecurityScopedResource() } })
+    }
+
+    /// Opens a downloaded file and its saved chat for the page that plays it, until `closeFiles`.
+    @objc func openFiles(_ call: CAPPluginCall) {
+        if onMain({ self.openFiles(call) }) { return }
+        guard let record = records[call.getInt("id") ?? -1], record["status"] as? String == "completed",
+              let files = record["files"] as? [[String: Any]],
+              let index = files.firstIndex(where: { $0["path"] as? String == call.getString("path") }),
+              var opened = reachFiles(record) else { call.resolve([:]); return }
+        guard FileManager.default.isReadableFile(atPath: opened.urls[index].path) else {
+            opened.release()
+            call.resolve([:])
+            return
+        }
+        let token = UUID().uuidString
+        var result = ["token": token, "url": opened.serve(opened.urls[index])]
+        if let chat = files.firstIndex(where: { $0["chat"] as? Bool == true }),
+           FileManager.default.isReadableFile(atPath: opened.urls[chat].path) {
+            result["chatUrl"] = opened.serve(opened.urls[chat])
+        }
+        openedFiles[token] = opened
+        call.resolve(result)
+    }
+
+    @objc func closeFiles(_ call: CAPPluginCall) {
+        if onMain({ self.closeFiles(call) }) { return }
+        openedFiles.removeValue(forKey: call.getString("token") ?? "")?.release()
+        call.resolve()
+    }
+
+    @objc func chooseLocalTwitchVodFile(_ call: CAPPluginCall) {
+        if onMain({ self.chooseLocalTwitchVodFile(call) }) { return }
+        guard pickerCall == nil, let controller = bridge?.viewController, controller.presentedViewController == nil else {
+            call.reject("Another dialog is already open")
+            return
+        }
+        // Files doesn't know the type of every chat file, such as compressed ones
+        let types: [UTType] = call.getString("kind") == "media" ? [.movie, .audio] : [.json, .gzip, .data]
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: types)
+        picker.delegate = self
+        picker.presentationController?.delegate = self
+        picker.allowsMultipleSelection = false
+        pickerCall = call
+        controller.present(picker, animated: true)
+    }
+
+    public func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        guard let call = pickerCall else { return }
+        pickerCall = nil
+        guard let url = urls.first else { call.resolve([:]); return }
+        guard let picked = rememberPickedFile(url, kind: call.getString("kind") ?? "") else {
+            call.reject("The file can't be read")
+            return
+        }
+        call.resolve(picked)
+    }
+
+    /// What the page gets of a picked file, or nil when the app can't read it.
+    func rememberPickedFile(_ url: URL, kind: String) -> [String: String]? {
+        let accessed = url.startAccessingSecurityScopedResource()
+        var opened = OpenedFiles(urls: [url], stopAccess: { if accessed { url.stopAccessingSecurityScopedResource() } })
+        guard FileManager.default.isReadableFile(atPath: url.path) else {
+            opened.release()
+            return nil
+        }
+        let token = UUID().uuidString
+        let address = opened.serve(url)
+        pickedFiles[kind]?.opened.release()
+        pickedFiles[kind] = (token, opened)
+        return ["token": token, "name": url.lastPathComponent, "url": address]
+    }
+
+    public func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        pickerCall?.resolve([:])
+        pickerCall = nil
+    }
+
+    public func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        pickerCall?.resolve([:])
+        pickerCall = nil
+    }
+
+    /// Lists a Twitch VOD that the user has on the device already, with its chat, as a completed
+    /// download, like addLocalTwitchVod in src/main/ytDlpDownloads.js. Its files stay where they are.
+    @objc func addLocalTwitchVod(_ call: CAPPluginCall) {
+        if onMain({ self.addLocalTwitchVod(call) }) { return }
+        let videoId = call.getString("videoId") ?? ""
+        guard videoId.range(of: "^[0-9]{1,20}$", options: .regularExpression) != nil,
+              let pickedMedia = pickedFiles["media"], pickedMedia.token == call.getString("media"),
+              let pickedChat = pickedFiles["chat"], pickedChat.token == call.getString("chat"),
+              let media = pickedMedia.opened.urls.first, let chat = pickedChat.opened.urls.first else {
+            call.resolve(["error": "ENOENT"])
+            return
+        }
+        do {
+            let title = call.getString("title") ?? media.deletingPathExtension().lastPathComponent
+            let mode = call.getBool("audioOnly") == true ? "audio" : "video"
+            var file: [String: Any] = ["path": media.path, "videoId": videoId, "title": title, "author": call.getString("author") ?? "",
+                                       "extension": media.pathExtension, "available": true,
+                                       "bookmark": try media.bookmarkData(options: .minimalBookmark).base64EncodedString()]
+            for key in ["duration", "width", "height"] {
+                if let value = call.getDouble(key), value > 0 { file[key] = value }
+            }
+            let chatFile: [String: Any] = ["path": chat.path, "videoId": videoId, "extension": chat.pathExtension, "chat": true, "available": true,
+                                           "bookmark": try chat.bookmarkData(options: .minimalBookmark).base64EncodedString()]
+            // Adding the same file again updates it, such as with another chat
+            let previous = records.first { $0.value["imported"] as? Bool == true && $0.value["destination"] as? String == media.path }?.key
+            let id = previous ?? { nextId += 1; return nextId }()
+            records[id] = [
+                "id": id, "imported": true, "status": "completed", "percent": 100, "started": true, "mode": mode, "title": title,
+                "retryPayload": ["videoId": "", "externalUrl": "https://www.twitch.tv/videos/\(videoId)", "title": title, "mode": mode,
+                                 // A part of the video, such as a clip, whose chat starts later
+                                 "startTime": call.getString("startTime") ?? "", "endTime": call.getString("endTime") ?? ""],
+                "thumbnail": "", "videoId": "", "playlistId": "", "playlistKey": "", "template": "", "queuePosition": id,
+                "destination": media.path, "destinations": [media.path], "files": [file, chatFile],
+                "sizeBytes": (try? media.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0,
+                "completedAt": Int(Date().timeIntervalSince1970 * 1000), "errorMessage": NSNull()
+            ]
+            publish(id)
+            for picked in pickedFiles.values { picked.opened.release() }
+            pickedFiles = [:]
+            call.resolve(["id": id])
+        } catch { call.reject(error.localizedDescription) }
     }
 
     private func directory(_ reference: String) throws -> URL {
@@ -818,7 +1002,10 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
                         guard self.records[id]?["status"] as? String == "processing" else { return }
                         self.records[id]?["destination"] = exported.destinations.last
                         self.records[id]?["destinations"] = exported.destinations
-                        self.records[id]?["files"] = exported.files
+                        var files = exported.files
+                        // The export keeps the order of the names
+                        if let chat = value["chatFile"] as? String, let index = names.firstIndex(of: chat) { files[index]["chat"] = true }
+                        self.records[id]?["files"] = files
                         self.records[id]?["sizeBytes"] = exported.sizeBytes
                         self.records[id]?["percent"] = 100
                         self.records[id]?["status"] = "completed"
@@ -865,22 +1052,28 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func list(_ call: CAPPluginCall) {
         if onMain({ self.list(call) }) { return }
         for id in records.keys where records[id]?["status"] as? String == "completed" {
-            guard var files = records[id]?["files"] as? [[String: Any]] else { continue }
-            let target = try? directory(records[id]?["folder"] as? String ?? "")
-            let accessed = target?.startAccessingSecurityScopedResource() == true
-            defer { if accessed { target?.stopAccessingSecurityScopedResource() } }
-            let accessible = accessed || (target.map { FileManager.default.isReadableFile(atPath: $0.path) } ?? false)
-            var available = 0
+            guard let record = records[id], var files = record["files"] as? [[String: Any]] else { continue }
+            let imported = record["imported"] as? Bool == true
+            let opened = reachFiles(record)
+            defer { opened?.release() }
             for index in files.indices {
-                let path = files[index]["path"] as? String ?? ""
-                let exists = accessible && FileManager.default.fileExists(atPath: path)
-                files[index]["available"] = exists
-                if exists { available += 1 }
+                files[index]["available"] = opened.map { FileManager.default.fileExists(atPath: $0.urls[index].path) } ?? false
+                // The files of an added VOD can move, which their bookmarks follow
+                if imported, let path = opened?.urls[index].path {
+                    files[index]["path"] = path
+                    if index == 0 {
+                        records[id]?["destination"] = path
+                        records[id]?["destinations"] = [path]
+                    }
+                }
             }
             records[id]?["files"] = files
-            records[id]?["destinationCount"] = files.count
+            // An added VOD lists only its media
+            let counted = imported ? files.filter { $0["chat"] as? Bool != true } : files
+            let available = counted.filter { $0["available"] as? Bool == true }.count
+            records[id]?["destinationCount"] = counted.count
             records[id]?["availableDestinationCount"] = available
-            records[id]?["availability"] = available == files.count ? "available" : available == 0 ? "missing" : "partial"
+            records[id]?["availability"] = available == counted.count ? "available" : available == 0 ? "missing" : "partial"
         }
         call.resolve(["downloads": records.keys.sorted().compactMap { sharedRecord($0) }])
     }
@@ -1009,7 +1202,8 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func remove(_ call: CAPPluginCall) {
         if onMain({ self.remove(call) }) { return }
         let id = call.getInt("id") ?? -1
-        guard let record = records[id], !running.contains(id) else { call.resolve(["ok": false]); return }
+        // The files the user added are theirs, so the list only forgets them
+        guard let record = records[id], !running.contains(id), record["imported"] as? Bool != true else { call.resolve(["ok": false]); return }
         do {
             let target = try directory(record["folder"] as? String ?? "")
             let accessed = target.startAccessingSecurityScopedResource()
@@ -1035,25 +1229,19 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
         guard let record = records[id], let controller = bridge?.viewController else {
             call.resolve(["ok": false]); return
         }
-        guard let target = try? directory(record["folder"] as? String ?? "") else {
-            call.resolve(["ok": false]); return
-        }
-        let accessed = target.startAccessingSecurityScopedResource()
-        guard accessed || FileManager.default.isReadableFile(atPath: target.path) else {
-            call.resolve(["ok": false]); return
-        }
-        let media = (record["files"] as? [[String: Any]] ?? []).compactMap { $0["path"] as? String }
+        guard let opened = reachFiles(record) else { call.resolve(["ok": false]); return }
+        let media = opened.urls.map(\.path)
         let destinations = record["destinations"] as? [String] ?? [record["destination"] as? String].compactMap { $0 }
         var paths: [String] = []
         for path in media + destinations where !paths.contains(path) && FileManager.default.fileExists(atPath: path) {
             paths.append(path)
         }
         guard !paths.isEmpty else {
-            if accessed { target.stopAccessingSecurityScopedResource() }
+            opened.release()
             call.resolve(["ok": false]); return
         }
         let activity = UIActivityViewController(activityItems: paths.map { URL(fileURLWithPath: $0) }, applicationActivities: nil)
-        activity.completionWithItemsHandler = { _, _, _, _ in if accessed { target.stopAccessingSecurityScopedResource() } }
+        activity.completionWithItemsHandler = { _, _, _, _ in opened.release() }
         // Without a source rectangle, iPad pins the popover to the view's top-left corner.
         if let popover = activity.popoverPresentationController {
             popover.sourceView = controller.view
@@ -1070,28 +1258,23 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
         let requestedPath = call.getString("path") ?? ""
         guard let record = records[id], record["status"] as? String == "completed",
               let files = record["files"] as? [[String: Any]],
-              let file = files.first(where: { entry in
+              let index = files.firstIndex(where: { entry in
                   guard let path = entry["path"] as? String else { return false }
                   return (requestedPath.isEmpty || requestedPath == path) &&
                       entry["available"] as? Bool != false &&
                       ["mp4", "m4a", "mp3", "mov", "aac"].contains(URL(fileURLWithPath: path).pathExtension.lowercased())
               }),
-              let path = file["path"] as? String,
               let controller = bridge?.viewController, controller.presentedViewController == nil,
-              let target = try? directory(record["folder"] as? String ?? "") else {
+              let opened = reachFiles(record) else {
             call.resolve(["ok": false]); return
         }
-        let accessed = target.startAccessingSecurityScopedResource()
-        guard accessed || FileManager.default.isReadableFile(atPath: target.path) else {
-            call.resolve(["ok": false]); return
-        }
-        guard FileManager.default.fileExists(atPath: path) else {
-            if accessed { target.stopAccessingSecurityScopedResource() }
+        guard FileManager.default.fileExists(atPath: opened.urls[index].path) else {
+            opened.release()
             call.resolve(["ok": false]); return
         }
         let player = IOSScopedPlayerController()
-        player.releaseFile = { if accessed { target.stopAccessingSecurityScopedResource() } }
-        player.player = AVPlayer(url: URL(fileURLWithPath: path))
+        player.releaseFile = opened.release
+        player.player = AVPlayer(url: opened.urls[index])
         controller.present(player, animated: true) { player.player?.play() }
         call.resolve(["ok": true])
     }

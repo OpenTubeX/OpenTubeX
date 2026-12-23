@@ -408,6 +408,43 @@ public class YtDlpDownloadsTest {
         } finally { folder.delete(); YtDlpFiles.deleteTree(state); }
     }
 
+    @Test public void anAddedTwitchVodKeepsTheUsersFiles() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        File state = new File(context.getCacheDir(), "yt-dlp-local-vod-" + UUID.randomUUID());
+        state.mkdirs();
+        DocumentFile folder = tree(context).createDirectory(UUID.randomUUID().toString());
+        assertNotNull(folder);
+        try {
+            Uri media = folder.createFile("video/mp4", "stream.mp4").getUri();
+            Uri chat = folder.createFile("application/json", "stream.json").getUri();
+            YtDlpDownloads downloads = new YtDlpDownloads(context, state, () -> {});
+            JSONObject vod = new JSONObject().put("videoId", "2000000001").put("title", "An example stream").put("author", "ExampleStreamer")
+                .put("duration", 30).put("width", 0).put("startTime", "0:10:00").put("endTime", "never");
+            assertThrows(IllegalArgumentException.class, () -> downloads.addLocalTwitchVod(media, "mp4", 5, chat, new JSONObject().put("videoId", "../1")));
+            long id = downloads.addLocalTwitchVod(media, "mp4", 5, chat, vod);
+            // Adding the file again keeps one entry
+            assertEquals(id, downloads.addLocalTwitchVod(media, "mp4", 5, chat, vod));
+            YtDlpDownloads persisted = new YtDlpDownloads(context, state, () -> {});
+            assertEquals(1, persisted.list().length());
+            JSONObject record = persisted.list().getJSONObject(0);
+            assertEquals("completed", record.getString("status"));
+            assertEquals("available", record.getString("availability"));
+            assertEquals(chat.toString(), record.getString("chatFile"));
+            JSONObject payload = record.getJSONObject("retryPayload");
+            assertEquals("https://www.twitch.tv/videos/2000000001", payload.getString("externalUrl"));
+            assertEquals("0:10:00", payload.getString("startTime"));
+            assertEquals("", payload.getString("endTime"));
+            JSONObject file = record.getJSONArray("files").getJSONObject(0);
+            assertEquals(30, file.getInt("duration"));
+            assertFalse(file.has("width"));
+
+            assertFalse(persisted.remove(id));
+            persisted.clear(new JSONArray().put(id));
+            assertEquals(0, persisted.list().length());
+            assertTrue(YtDlpFiles.exists(context, media.toString()) && YtDlpFiles.exists(context, chat.toString()));
+        } finally { folder.delete(); YtDlpFiles.deleteTree(state); }
+    }
+
     @Test public void automaticDownloadsWaitForChargingAndUnmeteredNetwork() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         File state = new File(context.getCacheDir(), "yt-dlp-conditions-" + UUID.randomUUID());

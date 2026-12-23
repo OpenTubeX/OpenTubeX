@@ -53,6 +53,8 @@ export function baseDownloadOptions(locale) {
     subtitleFormat: '',
     embedThumbnail: false,
     embedMetadata: false,
+    // Twitch deletes its VODs with their chat, so it is saved unless turned off
+    saveChat: true,
     customArgs: ''
   }
 }

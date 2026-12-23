@@ -3317,6 +3317,16 @@ CommandPalette:
     Active Profile: Acesta este profilul activ
     Video: Deschideți mai întâi un videoclip
 Downloads:
+  Save Chat Replay: 'Salvează reluarea chatului pentru VOD-urile Twitch'
+  Chat Not Saved: 'Reluarea chatului nu a fost salvată.'
+  Saved Twitch VOD:
+    Add: 'Adaugă un VOD Twitch salvat'
+    Description: 'Alege un VOD Twitch de pe acest dispozitiv și chatul lui, salvat ca JSON cu TwitchDownloader, pentru a le reda împreună. Fișierele rămân unde sunt.'
+    Video File: 'Fișier video'
+    Chat File: 'Fișier de chat'
+    Invalid Chat: 'Acest fișier nu este chatul unui VOD Twitch. Alege un fișier de chat JSON din TwitchDownloader.'
+    Invalid Video: 'Acest fișier nu poate fi redat.'
+    Added: '„{title}” a fost adăugat la descărcările tale'
   Unsupported yt-dlp Option: 'Această opțiune yt-dlp nu este permisă: {option}'
   Customize Download: 'Personalizează…'
   Download Started: 'A început descărcarea „{title}”'
@@ -3415,6 +3425,7 @@ Downloads:
   System Downloads Folder: Folderul Descărcări al sistemului
   Processing: Se procesează…
   Activity:
+    Saving Chat: 'Se salvează reluarea chatului…'
     Setting Up Tools: 'Se configurează yt-dlp și FFmpeg…'
     Fetching Info: 'Se preiau informațiile despre videoclip…'
     Solving Challenge: 'Se rezolvă provocarea YouTube…'

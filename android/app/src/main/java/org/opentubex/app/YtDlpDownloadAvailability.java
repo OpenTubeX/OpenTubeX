@@ -19,6 +19,7 @@ final class YtDlpDownloadAvailability {
             for (int i = 0; i < destinations.length(); i++) {
                 availability.computeIfAbsent(destinations.getString(i), exists::test);
             }
+            if (record.has("chatFile")) availability.computeIfAbsent(record.getString("chatFile"), exists::test);
             JSONArray files = record.getJSONArray("files");
             for (int i = 0; i < files.length(); i++) {
                 availability.computeIfAbsent(files.getJSONObject(i).getString("path"), exists::test);
@@ -44,6 +45,8 @@ final class YtDlpDownloadAvailability {
                 record.put("availableDestinationCount", available).put("destinationCount", destinations.length());
                 record.put("availability", available == 0 ? "missing" : available == destinations.length() ? "available" : "partial");
             }
+            // The renderer replays Twitch's chat without the file
+            if (Boolean.FALSE.equals(availability.get(record.optString("chatFile")))) record.remove("chatFile");
             JSONArray files = record.getJSONArray("files");
             for (int i = 0; i < files.length(); i++) {
                 JSONObject item = files.getJSONObject(i);

@@ -91,9 +91,11 @@ export function getTwitchEmote(id, name, dark) {
  * @param {TwitchEmoteRange[] | undefined} twitchEmotes undefined to leave Twitch's emotes as text
  * @param {Map<string, Emote>} emotes the other services' emotes by name
  * @param {boolean} dark
+ * @param {Map<string, { src: string, srcset: string }> | null} [savedImages] the images of Twitch's
+ *   emotes that a saved chat holds, by emote ID
  * @returns {MessagePart[] | null} null for a message without emotes
  */
-export function splitTwitchMessage(text, twitchEmotes, emotes, dark) {
+export function splitTwitchMessage(text, twitchEmotes, emotes, dark, savedImages = null) {
   if (!twitchEmotes?.length && emotes.size === 0) return null
   /** @type {MessagePart[]} */
   const parts = []
@@ -143,7 +145,9 @@ export function splitTwitchMessage(text, twitchEmotes, emotes, dark) {
   for (const range of twitchEmotes) {
     if (range.start < position || range.end >= characters.length) continue
     addWords(characters.slice(position, range.start).join(''))
-    addEmote(getTwitchEmote(range.id, characters.slice(range.start, range.end + 1).join(''), dark))
+    const name = characters.slice(range.start, range.end + 1).join('')
+    const savedImage = savedImages?.get(range.id)
+    addEmote(savedImage ? { name, ...savedImage } : getTwitchEmote(range.id, name, dark))
     position = range.end + 1
   }
   addWords(characters.slice(position).join(''))

@@ -1,4 +1,5 @@
 import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../../historyRepair'
+import { Capacitor } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { normalizeYtDlpPlaybackCacheMaxEntrySize } from '../../ytDlpPlaybackCacheSettings'
 import store from '../store/index'
@@ -175,6 +176,16 @@ const capacitor = {
     }
   },
   ytDlpRemoveDownload: id => native.remove({ id }).then(result => result.ok),
+  // null when the user picked none
+  async chooseLocalTwitchVodFile(kind) {
+    const { token, name, url } = await native.chooseLocalTwitchVodFile({ kind })
+    // Android names a file by its content URI, which its WebView loads through Capacitor
+    return token ? { token, name, url: url ?? Capacitor.convertFileSrc(token) } : null
+  },
+  addLocalTwitchVod: vod => native.addLocalTwitchVod(vod),
+  // Only iOS limits the access to them, see downloadFiles.js
+  openDownloadFiles: (id, path) => native.openFiles({ id, path }),
+  closeDownloadFiles: token => native.closeFiles({ token }),
   handleYtDlpDownloadStatus: callback => listen('downloadStatus', callback),
   handleYtDlpDownloadsRemoved: callback => listen('downloadsRemoved', result => callback(result.ids)),
   async ytDlpChooseCookies() {

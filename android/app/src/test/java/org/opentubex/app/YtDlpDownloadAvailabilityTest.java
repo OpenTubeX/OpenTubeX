@@ -39,6 +39,17 @@ public class YtDlpDownloadAvailabilityTest {
         assertFalse(record.getJSONArray("files").getJSONObject(1).getBoolean("available"));
     }
 
+    @Test public void aDeletedChatFileLeavesTheDownloadPlayable() throws Exception {
+        JSONObject record = new JSONObject().put("destinations", new JSONArray().put("video"))
+            .put("files", new JSONArray().put(new JSONObject().put("path", "video"))).put("chatFile", "chat");
+        JSONArray records = new JSONArray().put(record);
+        YtDlpDownloadAvailability.annotate(records, YtDlpDownloadAvailability.inspect(records, path -> true));
+        assertEquals("chat", record.getString("chatFile"));
+        YtDlpDownloadAvailability.annotate(records, YtDlpDownloadAvailability.inspect(records, path -> path.equals("video")));
+        assertFalse(record.has("chatFile"));
+        assertEquals("available", record.getString("availability"));
+    }
+
     @Test public void newExportsKeepTheirMetadataUntilTheyHaveBeenInspected() throws Exception {
         JSONObject record = new JSONObject().put("status", "completed")
             .put("destinations", new JSONArray().put("new-file"))

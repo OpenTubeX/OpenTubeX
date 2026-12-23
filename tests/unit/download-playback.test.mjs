@@ -126,6 +126,18 @@ test('finds the download that plays external media offline', () => {
   assert.equal(findExternalMediaDownload(downloads, episodeUrl, { downloadId: '1', filePath: '/downloads/1.mp3' })?.download.id, 1)
   assert.equal(findExternalMediaDownload(downloads, 'https://video.example.test/watch/1', { downloadId: '6' })?.download.id, 6)
   assert.equal(findExternalMediaDownload(downloads, 'https://video.example.test/watch/1'), null)
+  // Unless its site doesn't have the media anymore, such as Twitch's VODs after some weeks
+  assert.equal(findExternalMediaDownload(downloads, 'https://video.example.test/watch/1', { unavailable: true })?.download.id, 6)
+  const vodUrl = 'https://www.twitch.tv/videos/123'
+  const vod = (id, overrides) => episode(id, { mode: 'video', files: [{ videoId: 'v123', path: `/downloads/${id}.mp4`, available: true }], ...overrides, retryPayload: { externalUrl: vodUrl, ...overrides?.retryPayload } })
+  const vods = {
+    1: vod(1),
+    // Only a clip of it, and a newer download of its audio
+    2: vod(2, { retryPayload: { startTime: '0:10:00', endTime: '0:10:30' } }),
+    3: vod(3, { mode: 'audio', files: [{ videoId: 'v123', path: '/downloads/3.m4a', available: true }] })
+  }
+  assert.equal(findExternalMediaDownload(vods, vodUrl, { unavailable: true })?.download.id, 1)
+  assert.equal(findExternalMediaDownload({ 2: vods[2] }, vodUrl, { unavailable: true }), null)
   // A download of other media or a missing file falls back to the episode's other downloads
   assert.equal(findExternalMediaDownload(downloads, episodeUrl, { downloadId: '6' })?.download.id, 2)
   assert.equal(findExternalMediaDownload(downloads, episodeUrl, { downloadId: '3' })?.download.id, 2)
@@ -194,6 +206,24 @@ test('iOS opens the selected external file through the native player and reports
     })
   }
   assert.deepEqual(nativeCalls, [[42, '/native.mp4'], [42, '/native.mp4']])
+
+  // The media page shows the saved chat of a Twitch VOD, which the native player can't
+  const routes = []
+  await playDownloadedFile(42, selected, {
+    refreshDownloads: async () => [{
+      id: 42,
+      status: 'completed',
+      mode: 'video',
+      title: 'A stream',
+      chatFile: '/native.chat.json',
+      retryPayload: { externalUrl: 'https://www.twitch.tv/videos/123' },
+      files: [selected, { videoId: 'external', path: '/native.chat.json', extension: 'json', available: true }]
+    }],
+    playNative: async () => { throw new Error('The native player has no chat') },
+    navigate: route => routes.push(route),
+    fileNotFound: () => { throw new Error('The selected file exists') },
+  })
+  assert.deepEqual(routes, [{ path: '/external-media', query: { url: 'https://www.twitch.tv/videos/123', downloadId: '42', downloadFilePath: '/native.mp4' }, state: { tabTitle: 'A stream' } }])
   assert.equal(missing, 1)
 })
 

@@ -77,6 +77,23 @@ class WritingYoutubeDL(FakeYoutubeDL):
         return 0
 
 
+class ChatYoutubeDL(FakeYoutubeDL):
+    """Saves the chat of a Twitch VOD, like the post-processors that the wrapper adds."""
+    progress = None
+
+    def download(self, _urls):
+        folder = Path(self.options['paths']['home'])
+        folder.joinpath('Stream [v1].mp4').write_bytes(b'media')
+        folder.joinpath('Stream [v1].chat.json').write_text('{}')
+        processed = self.options['postprocessor_hooks'][0]
+        processed({'status': 'processing', 'postprocessor': 'OpenTubeXTwitchChat', 'percent': 42.5, 'info_dict': {}})
+        ChatYoutubeDL.progress = json.loads(folder.joinpath('progress.json').read_text())
+        processed({'status': 'finished', 'postprocessor': 'MoveFiles', 'info_dict': {'filepath': str(folder / 'Stream [v1].mp4')}})
+        ChatYoutubeDL.stages = [stage for stage, processors in self._pps.items()
+                                for processor in processors if processor.pp_key() == 'OpenTubeXTwitchChat']
+        return 0
+
+
 class SelectingYoutubeDL(FakeYoutubeDL):
     selected = None
 
@@ -296,6 +313,22 @@ print(context.cert_store_stats()['x509_ca'])
             self.assertEqual(FakeYoutubeDL.last_options['format_sort'], ['codec:av1', 'res:2160'])
             progress = json.loads(Path(request['progressFile']).read_text())
             self.assertEqual(progress['status'], 'processing')
+
+    @patch.object(bridge.yt_dlp, 'YoutubeDL', ChatYoutubeDL)
+    def test_a_twitch_vod_returns_its_saved_chat(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            request = {
+                'payload': {'mode': 'video', 'externalUrl': 'https://www.twitch.tv/videos/1'},
+                'args': ['--extractor-args', 'opentubextwitchchat:images=twitch', '--output', '%(title)s [%(id)s].%(ext)s',
+                         'https://www.twitch.tv/videos/1'],
+                'staging': str(root / 'stage'), 'progressFile': str(root / 'stage' / 'progress.json'),
+                'controlFile': str(root / 'stage' / 'control'),
+            }
+            result = bridge._download(request)
+        self.assertEqual(result, {'files': ['Stream [v1].chat.json', 'Stream [v1].mp4'], 'chatFile': 'Stream [v1].chat.json'})
+        self.assertEqual((ChatYoutubeDL.progress['step'], ChatYoutubeDL.progress['percent']), ('OpenTubeXTwitchChat', 42.5))
+        self.assertEqual(ChatYoutubeDL.stages, ['before_dl', 'after_move'])
 
     @patch.object(bridge.yt_dlp, 'YoutubeDL', FakeYoutubeDL)
     def test_cancel_before_worker_starts_is_preserved(self):

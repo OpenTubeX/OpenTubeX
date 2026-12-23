@@ -32,6 +32,7 @@ export {
 export {
   flushYtDlpDownloadRecords,
   getRunningYtDlpDownloadCount,
+  getYtDlpDownloadChatFile,
   getYtDlpDownloadFile,
   handleYtDlpCancelDownload,
   handleYtDlpClearDownloads,

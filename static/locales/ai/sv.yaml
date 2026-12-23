@@ -3312,6 +3312,16 @@ CommandPalette:
     Active Profile: Detta är den aktiva profilen
     Video: Öppna en video först
 Downloads:
+  Save Chat Replay: 'Spara chattreprisen för Twitch-VOD:ar'
+  Chat Not Saved: 'Chattreprisen sparades inte.'
+  Saved Twitch VOD:
+    Add: 'Lägg till en sparad Twitch-VOD'
+    Description: 'Välj en Twitch-VOD på den här enheten och dess chatt, sparad som JSON med TwitchDownloader, för att spela upp dem tillsammans. Filerna ligger kvar där de är.'
+    Video File: 'Videofil'
+    Chat File: 'Chattfil'
+    Invalid Chat: 'Den här filen är inte chatten från en Twitch-VOD. Välj en JSON-chattfil från TwitchDownloader.'
+    Invalid Video: 'Den här filen kan inte spelas upp.'
+    Added: '"{title}" har lagts till i dina nedladdningar'
   Unsupported yt-dlp Option: 'Det här yt-dlp-alternativet är inte tillåtet: {option}'
   Customize Download: 'Anpassa…'
   Download Started: 'Började ladda ned ”{title}”'
@@ -3410,6 +3420,7 @@ Downloads:
   System Downloads Folder: Systemets nedladdningsmapp
   Processing: Bearbetar…
   Activity:
+    Saving Chat: 'Sparar chattreprisen…'
     Setting Up Tools: 'Konfigurerar yt-dlp och FFmpeg…'
     Fetching Info: 'Hämtar videoinformation…'
     Solving Challenge: 'Löser YouTubes utmaning…'

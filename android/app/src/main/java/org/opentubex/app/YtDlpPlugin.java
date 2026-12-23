@@ -9,6 +9,7 @@ import android.content.Context;
 import android.net.Uri;
 import android.os.SystemClock;
 import androidx.activity.result.ActivityResult;
+import androidx.documentfile.provider.DocumentFile;
 import com.getcapacitor.*;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
@@ -225,6 +226,44 @@ public final class YtDlpPlugin extends Plugin {
             }
             return new JSONObject().put("path", cookies.getAbsolutePath());
         });
+    }
+    /** The files picked for addLocalTwitchVod. Their permissions become permanent once a VOD uses them. */
+    private final Set<String> pickedFiles = Collections.synchronizedSet(new HashSet<>());
+
+    @PluginMethod public void chooseLocalTwitchVodFile(PluginCall call) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        // Providers don't know the type of most chat files
+        if ("media".equals(call.getString("kind"))) intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"video/*", "audio/*"});
+        startActivityForResult(call, intent, "localTwitchVodFileChosen");
+    }
+    @ActivityCallback private void localTwitchVodFileChosen(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        run(call, () -> {
+            Uri uri = result.getResultCode() != Activity.RESULT_OK || result.getData() == null ? null : result.getData().getData();
+            if (uri == null || !"content".equals(uri.getScheme())) return new JSONObject();
+            pickedFiles.add(uri.toString());
+            return new JSONObject().put("token", uri.toString()).put("name", document(uri).getName());
+        });
+    }
+    @PluginMethod public void addLocalTwitchVod(PluginCall call) {
+        run(call, () -> {
+            String media = call.getString("media", "");
+            String chat = call.getString("chat", "");
+            if (!pickedFiles.contains(media) || !pickedFiles.contains(chat)) throw new IllegalArgumentException("ENOENT");
+            for (String file : asList(media, chat)) {
+                getContext().getContentResolver().takePersistableUriPermission(Uri.parse(file), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            }
+            DocumentFile document = document(Uri.parse(media));
+            String name = document.getName() == null ? "" : document.getName();
+            String extension = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+            return new JSONObject().put("id", downloads().addLocalTwitchVod(Uri.parse(media), extension, document.length(), Uri.parse(chat), call.getData()));
+        });
+    }
+    private DocumentFile document(Uri uri) throws IOException {
+        DocumentFile document = DocumentFile.fromSingleUri(getContext(), uri);
+        if (document == null || !document.exists()) throw new FileNotFoundException("ENOENT");
+        return document;
     }
     @PluginMethod public void extract(PluginCall call) {
         Integer timeoutMs = call.getInt("timeoutMs");

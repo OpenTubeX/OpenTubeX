@@ -683,7 +683,7 @@ import { isComposingKey } from '../../helpers/imeComposition'
 import { formatTime } from '../../helpers/dateFormat'
 import { formatDurationAsTimestamp, formatNumber } from '../../helpers/utils'
 import store from '../../store/index'
-import { fetchTwitchBlockedUsers, fetchTwitchBroadcasterLanguage, fetchTwitchRecentMessages, fetchTwitchSharedChat, fetchTwitchVerifiedAccountsOnly, getReplyMentionLength, mentionsTwitchAccount, parseTwitchAction, parseTwitchChatColor, parseTwitchChatNotice, parseTwitchChatRemoval, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchReplayPage, parseTwitchRoomId, parseTwitchRoomState, parseTwitchUserNotice, setTwitchChatColor } from './twitchChat'
+import { fetchTwitchBlockedUsers, fetchTwitchBroadcasterLanguage, fetchTwitchRecentMessages, fetchTwitchSharedChat, fetchTwitchVerifiedAccountsOnly, getReplyMentionLength, mentionsTwitchAccount, parseTwitchAction, parseTwitchChatColor, parseTwitchChatNotice, parseTwitchChatRemoval, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchRoomId, parseTwitchRoomState, parseTwitchUserNotice, setTwitchChatColor } from './twitchChat'
 import { getTwitchNameColor, loadTwitchCheermotes, splitTwitchMessageText } from './twitchMessageParts'
 import { getFrequentTwitchEmotes, recordTwitchEmoteUses, STORAGE_KEY as FREQUENT_EMOTES_KEY } from './twitchFrequentEmotes'
 import TwitchUserCard from './TwitchUserCard.vue'
@@ -718,6 +718,13 @@ const phonePanelHeader = inject('phonePanelHeader', null)
 const isTabPresented = inject(tabPresentedKey, null)
 const props = defineProps({
   target: { type: Object, required: true },
+  /**
+   * The chat that was saved with a downloaded VOD, which replays instead of Twitch's
+   * @type {import('vue').PropType<import('../../composables/useSavedTwitchChat').SavedTwitchChat | null>}
+   */
+  savedChat: { type: Object, default: null },
+  /** The second of the VOD that the media starts at, above 0 when it plays a part of it */
+  timeOffset: { type: Number, default: 0 },
   /** The streamer's display name, as they can be mentioned before they write */
   channelName: { type: String, default: '' },
   fullscreenOverlay: { type: Boolean, default: false },
@@ -728,8 +735,12 @@ const props = defineProps({
 
 const replaySecond = computed(() => {
   if (props.target.type !== 'replay') return 0
-  return Math.floor(typeof props.currentTime === 'function' ? props.currentTime() : props.currentTime)
+  return Math.floor((typeof props.currentTime === 'function' ? props.currentTime() : props.currentTime) + props.timeOffset)
 })
+/** The images in the file of a saved chat, which show without asking anyone for them */
+const savedImages = computed(() => props.savedChat?.file.value?.images ?? null)
+/** Until the file is read, nothing loads that it may hold */
+const savedChatLoading = computed(() => props.savedChat?.loading.value === true)
 
 const { t, locale } = useI18n()
 const chatCard = useTemplateRef('chatCard')
@@ -943,11 +954,13 @@ let ownColor = ''
 let retryTimer = null
 let stopped = false
 let replayGeneration = 0
-let nextOffset = null
+/** @type {number | { index: number } | null} where the next page of the replay starts */
+let nextPosition = null
 let fetchedUntil = 0
 let fetching = false
 let exhausted = false
 const MAX_REPLAY_BUFFER_MESSAGES = 1000
+const REPLAY_AHEAD_SECONDS = 20
 
 /** Each emote service is opt-in, as it learns the channel and the user's IP address. */
 const emoteSettings = computed(() => [
@@ -965,15 +978,23 @@ const channelId = ref(null)
 /** The other services' emotes by name */
 const emotes = shallowRef(new Map())
 let emoteGeneration = 0
-watch([() => emoteProviders.value.join(), channelId], async () => {
+watch([() => emoteProviders.value.join(), channelId, savedImages, savedChatLoading], async () => {
   const generation = ++emoteGeneration
   const providers = emoteProviders.value
+  // The emotes that other tools saved don't name their service, so they show with any of them.
+  const shows = emote => emote.provider === undefined ? providers.length > 0 : providers.includes(emote.provider)
   // A service turned off stops showing its emotes while the others load.
-  if ([...emotes.value.values()].some(emote => !providers.includes(emote.provider))) {
-    emotes.value = new Map([...emotes.value].filter(([, emote]) => providers.includes(emote.provider)))
+  if ([...emotes.value.values()].some(emote => !shows(emote))) {
+    emotes.value = new Map([...emotes.value].filter(([, emote]) => shows(emote)))
   }
-  const loaded = providers.length === 0 ? new Map() : await loadEmoteMap(appFetch, providers, channelId.value)
-  if (generation === emoteGeneration && !stopped) emotes.value = loaded
+  if (savedChatLoading.value) return
+  const online = providers.filter(provider => !savedImages.value?.services.has(provider))
+  const loaded = online.length === 0 ? new Map() : await loadEmoteMap(appFetch, online, channelId.value)
+  if (generation !== emoteGeneration || stopped) return
+  for (const [name, emote] of savedImages.value?.thirdParty ?? []) {
+    if (shows(emote)) loaded.set(name, emote)
+  }
+  emotes.value = loaded
 }, { immediate: true })
 
 /** Like the emotes, the badges are opt-in, as their images tell Twitch's image servers the user's IP address. */
@@ -981,10 +1002,15 @@ const showBadges = computed(() => store.getters.getShowTwitchChatBadges)
 /** @type {import('vue').ShallowRef<import('./twitchBadges').TwitchBadgeMap>} */
 const badgeMap = shallowRef(new Map())
 let badgeGeneration = 0
-watch([showBadges, channelId], async () => {
+watch([showBadges, channelId, savedImages, savedChatLoading], async () => {
   const generation = ++badgeGeneration
   if (!showBadges.value) {
     badgeMap.value = new Map()
+    return
+  }
+  if (savedChatLoading.value) return
+  if (savedImages.value?.services.has('badges')) {
+    badgeMap.value = savedImages.value.badges
     return
   }
   try {
@@ -1122,7 +1148,7 @@ const accountLogin = computed(() => getTwitchAccount()?.login ?? '')
 const REPLYABLE_ID = /^[\w-]{1,64}$/
 
 const NO_ASSETS = new Map()
-let partsCache = { key: '', emotes: null, ownEmotes: null, badges: null, otherEmotes: null, otherBadges: null, shared: null, cheermotes: null, rewardTitles: null, rendered: new WeakMap() }
+let partsCache = { key: '', savedImages: null, emotes: null, ownEmotes: null, badges: null, otherEmotes: null, otherBadges: null, shared: null, cheermotes: null, rewardTitles: null, rendered: new WeakMap() }
 
 /**
  * The cheermotes of the channels whose chat this is, by channel ID, which load
@@ -1265,11 +1291,12 @@ function getMessageRenderer() {
   const currentTimeFormat = showTimestamps ? timeFormat.value : ''
   const channelCheermotes = cheermotes.value
   const titles = rewardTitles.value
-  const cacheKey = `${twitch}|${dark}|${showTimestamps}|${currentLocale}|${currentTimeFormat}|${login}|${ownRoom}`
-  if (partsCache.key !== cacheKey || partsCache.emotes !== thirdParty || partsCache.ownEmotes !== own || partsCache.badges !== badges ||
+  const saved = savedImages.value
+  const cacheKey = `${twitch}|${dark}|${showTimestamps}|${currentLocale}|${currentTimeFormat}|${login}|${ownRoom}|${props.timeOffset}`
+  if (partsCache.key !== cacheKey || partsCache.savedImages !== saved || partsCache.emotes !== thirdParty || partsCache.ownEmotes !== own || partsCache.badges !== badges ||
     partsCache.otherEmotes !== otherEmotes || partsCache.otherBadges !== otherBadges || partsCache.shared !== shared ||
     partsCache.cheermotes !== channelCheermotes || partsCache.rewardTitles !== titles) {
-    partsCache = { key: cacheKey, emotes: thirdParty, ownEmotes: own, badges, otherEmotes, otherBadges, shared, cheermotes: channelCheermotes, rewardTitles: titles, rendered: new WeakMap() }
+    partsCache = { key: cacheKey, savedImages: saved, emotes: thirdParty, ownEmotes: own, badges, otherEmotes, otherBadges, shared, cheermotes: channelCheermotes, rewardTitles: titles, rendered: new WeakMap() }
   }
   const cache = partsCache.rendered
   return message => {
@@ -1283,7 +1310,7 @@ function getMessageRenderer() {
     const messageBadges = room === null ? badges : otherBadges.get(room) ?? NO_ASSETS
     // The account's own messages find their emotes by name, once the account's emotes load.
     const twitchEmotes = message.own ? findTwitchEmotesByName(message.text, own) : message.emotes
-    const rawParts = splitTwitchMessage(message.text, twitch ? twitchEmotes : undefined, messageEmotes, dark)
+    const rawParts = splitTwitchMessage(message.text, twitch ? twitchEmotes : undefined, messageEmotes, dark, saved?.twitch)
     // A reply shows whom it answers, so it leaves out the mention that starts it.
     const mentionLength = message.reply ? getReplyMentionLength(message.text, message.reply) : 0
     if (rawParts !== null && mentionLength > 0 && rawParts[0]?.type === 'text' && rawParts[0].text.length >= mentionLength) {
@@ -2240,7 +2267,7 @@ function handleComposerKeydown(event) {
 }
 
 function formatMessageTime(message) {
-  if (props.target.type === 'replay') return message.offset == null ? '' : formatDurationAsTimestamp(message.offset)
+  if (props.target.type === 'replay') return message.offset == null ? '' : formatDurationAsTimestamp(Math.max(0, message.offset - props.timeOffset))
   return message.timestamp == null ? '' : formatTime(message.timestamp, locale.value, timeFormat.value, { timeStyle: 'short' })
 }
 
@@ -2784,22 +2811,40 @@ async function changeColor(value, typed) {
   }
 }
 
+/**
+ * A page of the saved chat, or of Twitch's replay without one, or when its file can't be read.
+ * @param {number | { index: number }} position
+ */
+async function getReplayPage(position) {
+  const file = await props.savedChat?.opened
+  return file
+    ? { ...await file.getPage(position), channelId: file.video.channelId }
+    : await getTwitchReplayPage(props.target.id, position)
+}
+
+/**
+ * Whether enough messages wait for the player to reach them. Where the chat is
+ * fast, fewer seconds do, as the buffer would drop messages before they show.
+ */
+function isReplayAhead() {
+  return fetchedUntil >= replaySecond.value + REPLAY_AHEAD_SECONDS ||
+    messages.value.at(-MAX_REPLAY_BUFFER_MESSAGES / 2)?.offset > replaySecond.value
+}
+
 async function fetchReplay() {
   const currentTime = replaySecond.value
-  if (props.seeking || fetching || retryTimer || exhausted || stopped || fetchedUntil >= currentTime + 20) return
+  if (props.seeking || fetching || retryTimer || exhausted || stopped || isReplayAhead()) return
   fetching = true
   const generation = replayGeneration
   let failed = false
   try {
-    const position = nextOffset ?? currentTime
-    const payload = await getTwitchReplayPage(props.target.id, position)
+    const page = await getReplayPage(nextPosition ?? currentTime)
     if (generation !== replayGeneration || stopped || props.seeking) return
-    const page = parseTwitchReplayPage(payload)
     if (page.channelId !== null) channelId.value = page.channelId
     addMessages(page.messages)
     fetchedUntil = page.messages.at(-1)?.offset ?? currentTime
-    nextOffset = page.cursor ? Math.max(position + 1, Math.floor(fetchedUntil)) : null
-    exhausted = !page.cursor
+    nextPosition = page.next
+    exhausted = page.next === null
     errorMessage.value = ''
   } catch (error) {
     if (generation === replayGeneration) {
@@ -2815,7 +2860,7 @@ async function fetchReplay() {
         retryTimer = null
         fetchReplay()
       }, 5000)
-    } else if (nextOffset !== null && !stopped && fetchedUntil < replaySecond.value + 20) fetchReplay()
+    } else if (nextPosition !== null) fetchReplay()
   }
 }
 
@@ -2830,7 +2875,7 @@ function resetReplay() {
     restoreOverlayScrollTop(scrollport.value, 0)
     clampOverlayScrollTop(scrollport.value, commentList.value)
   })
-  nextOffset = null
+  nextPosition = null
   fetchedUntil = 0
   exhausted = false
   fetchReplay()
@@ -2851,7 +2896,7 @@ if (isTabPresented !== null) {
     if (presented && sharedChatRefreshSkipped) loadSharedChat()
   }, { flush: 'post' })
 }
-watch(() => props.seekCount, () => { if (props.target.type === 'replay') resetReplay() })
+watch([() => props.seekCount, () => props.timeOffset], () => { if (props.target.type === 'replay') resetReplay() })
 // Signing in or out reconnects, so chat continues as the account in use.
 watch(() => account.value?.accessToken ?? null, () => {
   if (props.target.type !== 'live' || stopped) return

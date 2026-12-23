@@ -3187,6 +3187,16 @@ CommandPalette:
     Active Profile: This is the active profile
     Video: Open a video first
 Downloads:
+  Save Chat Replay: 'Save the chat replay of Twitch VODs'
+  Chat Not Saved: 'The chat replay was not saved.'
+  Saved Twitch VOD:
+    Add: 'Add a saved Twitch VOD'
+    Description: 'Choose a Twitch VOD on this device and its chat, saved as JSON with TwitchDownloader, to play them together. The files stay where they are.'
+    Video File: 'Video file'
+    Chat File: 'Chat file'
+    Invalid Chat: 'This file is not the chat of a Twitch VOD. Choose a JSON chat file from TwitchDownloader.'
+    Invalid Video: 'This file can''t be played.'
+    Added: 'Added "{title}" to your downloads'
   Unsupported yt-dlp Option: 'This yt-dlp option is not allowed: {option}'
   Customize Download: 'Customise…'
   Download Started: 'Started downloading "{title}"'
@@ -3285,6 +3295,7 @@ Downloads:
   System Downloads Folder: System Downloads Folder
   Processing: Processing…
   Activity:
+    Saving Chat: 'Saving the chat replay…'
     Setting Up Tools: 'Setting up yt-dlp and FFmpeg…'
     Fetching Info: 'Fetching video info…'
     Solving Challenge: 'Solving YouTube''s challenge…'

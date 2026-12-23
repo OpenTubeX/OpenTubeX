@@ -3375,6 +3375,16 @@ CommandPalette:
     Active Profile: זה הפרופיל הפעיל
     Video: יש לפתוח תחילה סרטון
 Downloads:
+  Save Chat Replay: 'שמירת השידור החוזר של הצ׳אט ב-VOD של Twitch'
+  Chat Not Saved: 'השידור החוזר של הצ׳אט לא נשמר.'
+  Saved Twitch VOD:
+    Add: 'הוספת VOD שמור של Twitch'
+    Description: 'בחרו VOD של Twitch במכשיר הזה ואת הצ׳אט שלו, שנשמר כ-JSON עם TwitchDownloader, כדי לנגן אותם יחד. הקבצים נשארים במקומם.'
+    Video File: 'קובץ וידאו'
+    Chat File: 'קובץ צ׳אט'
+    Invalid Chat: 'הקובץ הזה אינו צ׳אט של VOD ב-Twitch. בחרו קובץ צ׳אט JSON של TwitchDownloader.'
+    Invalid Video: 'אי אפשר לנגן את הקובץ הזה.'
+    Added: '"{title}" נוסף להורדות שלך'
   Unsupported yt-dlp Option: 'אפשרות yt-dlp זו אינה מותרת: {option}'
   Customize Download: 'התאמה אישית…'
   Download Started: 'ההורדה של "{title}" התחילה'
@@ -3473,6 +3483,7 @@ Downloads:
   System Downloads Folder: תיקיית ההורדות של המערכת
   Processing: מתבצע עיבוד…
   Activity:
+    Saving Chat: 'השידור החוזר של הצ׳אט נשמר…'
     Setting Up Tools: 'מגדיר את yt-dlp ו-FFmpeg…'
     Fetching Info: 'מאחזר פרטי סרטון…'
     Solving Challenge: 'פותר את האתגר של YouTube…'

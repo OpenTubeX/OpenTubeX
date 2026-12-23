@@ -2,6 +2,7 @@ import UIKit
 import Capacitor
 import WebKit
 import CryptoKit
+import UniformTypeIdentifiers
 
 // URLSession owns media transfers. Response bytes stream into WebKit's scheme
 // handler instead of being copied through the Capacitor JSON bridge.
@@ -25,6 +26,12 @@ final class IOSNetwork: NSObject, URLSessionDataDelegate {
     private var expiredExternal = Set<String>()
     // Counts each request's registrations, so only the latest one's timer expires it
     private var externalRegistrations: [String: Int] = [:]
+    // Files on the device that the page plays or reads, while it does. Capacitor's own handler
+    // reads each requested range at once, which for a long video doesn't fit the memory.
+    private var files: [String: URL] = [:]
+    private var fileTransfers = Set<ObjectIdentifier>()
+    private static let fileChunkBytes = 1024 * 1024
+    private let fileReads = DispatchQueue(label: "org.opentubex.files", qos: .userInitiated, attributes: .concurrent)
     private var transfers: [ObjectIdentifier: WKURLSchemeTask] = [:]
     private var tasks: [ObjectIdentifier: URLSessionDataTask] = [:]
     private lazy var session: URLSession = {
@@ -73,6 +80,85 @@ final class IOSNetwork: NSObject, URLSessionDataDelegate {
         return id
     }
 
+    /// Serves a file until `releaseFile`. The caller keeps the access to it meanwhile.
+    func prepareFile(_ file: URL) -> (id: String, url: String) {
+        let id = UUID().uuidString
+        files[id] = file
+        return (id, "capacitor://localhost/_opentubex_media/\(id)")
+    }
+
+    func releaseFile(_ id: String) { files.removeValue(forKey: id) }
+
+    /// The range that a request for a file asks for, or nil when the file doesn't have it.
+    static func fileRange(_ header: String?, size: Int64) -> ClosedRange<Int64>? {
+        guard size > 0 else { return nil }
+        guard let header = header else { return 0...(size - 1) }
+        guard header.hasPrefix("bytes="), !header.contains(",") else { return nil }
+        let bounds = header.dropFirst("bytes=".count).split(separator: "-", maxSplits: 1, omittingEmptySubsequences: false)
+        guard bounds.count == 2 else { return nil }
+        if bounds[0].isEmpty {
+            guard let suffix = Int64(bounds[1]), suffix > 0 else { return nil }
+            return max(0, size - suffix)...(size - 1)
+        }
+        guard let start = Int64(bounds[0]), start < size,
+              let end = bounds[1].isEmpty ? size - 1 : Int64(bounds[1]), end >= start else { return nil }
+        return start...min(end, size - 1)
+    }
+
+    private func startFile(_ target: WKURLSchemeTask, file: URL, url: URL) {
+        let requested = target.request.value(forHTTPHeaderField: "Range")
+        guard let handle = try? FileHandle(forReadingFrom: file), let size = try? handle.seekToEnd() else {
+            target.didFailWithError(URLError(.fileDoesNotExist))
+            return
+        }
+        let range = Self.fileRange(requested, size: Int64(size))
+        var headers = ["Accept-Ranges": "bytes", "Cache-Control": "no-store",
+                       "Content-Type": UTType(filenameExtension: file.pathExtension)?.preferredMIMEType ?? "application/octet-stream",
+                       "Content-Length": String(range.map { $0.upperBound - $0.lowerBound + 1 } ?? 0)]
+        if requested != nil {
+            headers["Content-Range"] = range.map { "bytes \($0.lowerBound)-\($0.upperBound)/\(size)" } ?? "bytes */\(size)"
+        }
+        let status = requested == nil ? 200 : range == nil ? 416 : 206
+        guard let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: headers) else {
+            target.didFailWithError(URLError(.badServerResponse))
+            return
+        }
+        target.didReceive(response)
+        guard let range = range else { target.didFinish(); return }
+        fileTransfers.insert(ObjectIdentifier(target))
+        sendFile(target, handle: handle, offset: range.lowerBound, end: range.upperBound)
+    }
+
+    // Sends one part after another, so that a page that has enough of a long video can stop it.
+    private func sendFile(_ target: WKURLSchemeTask, handle: FileHandle, offset: Int64, end: Int64) {
+        fileReads.async {
+            let result = Result<Data, Error> {
+                try handle.seek(toOffset: UInt64(offset))
+                return try handle.read(upToCount: Int(min(Int64(Self.fileChunkBytes), end - offset + 1))) ?? Data()
+            }
+            DispatchQueue.main.async {
+                guard self.fileTransfers.contains(ObjectIdentifier(target)) else { return }
+                switch result {
+                case .success(let data) where !data.isEmpty:
+                    target.didReceive(data)
+                    let next = offset + Int64(data.count)
+                    if next <= end {
+                        self.sendFile(target, handle: handle, offset: next, end: end)
+                    } else {
+                        self.fileTransfers.remove(ObjectIdentifier(target))
+                        target.didFinish()
+                    }
+                case .success:
+                    self.fileTransfers.remove(ObjectIdentifier(target))
+                    target.didFailWithError(URLError(.networkConnectionLost))
+                case .failure(let error):
+                    self.fileTransfers.remove(ObjectIdentifier(target))
+                    target.didFailWithError(error)
+                }
+            }
+        }
+    }
+
     func expireExternal(_ id: String) {
         guard external[id] != nil else { return }
         expiredExternal.insert(id)
@@ -117,6 +203,10 @@ final class IOSNetwork: NSObject, URLSessionDataDelegate {
     }
 
     func start(_ target: WKURLSchemeTask) {
+        if let url = target.request.url, let file = files[url.lastPathComponent] {
+            startFile(target, file: file, url: url)
+            return
+        }
         guard let id = target.request.url?.lastPathComponent,
               var request = prepared.removeValue(forKey: id) ?? external[id] else {
             target.didFailWithError(URLError(.resourceUnavailable))
@@ -133,6 +223,7 @@ final class IOSNetwork: NSObject, URLSessionDataDelegate {
     }
 
     func stop(_ target: WKURLSchemeTask) {
+        if fileTransfers.remove(ObjectIdentifier(target)) != nil { return }
         guard let task = tasks.removeValue(forKey: ObjectIdentifier(target)) else { return }
         transfers.removeValue(forKey: ObjectIdentifier(task))
         task.cancel()

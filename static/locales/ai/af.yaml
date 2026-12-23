@@ -3633,6 +3633,16 @@ CommandPalette:
     Active Profile: Dit is die aktiewe profiel
     Video: Maak eers ’n video oop
 Downloads:
+  Save Chat Replay: 'Stoor die kletsherspeel van Twitch-VOD''s'
+  Chat Not Saved: 'Die kletsherspeel is nie gestoor nie.'
+  Saved Twitch VOD:
+    Add: 'Voeg ''n gestoorde Twitch-VOD by'
+    Description: 'Kies ''n Twitch-VOD op hierdie toestel en sy klets, met TwitchDownloader as JSON gestoor, om hulle saam te speel. Die lêers bly waar hulle is.'
+    Video File: 'Videolêer'
+    Chat File: 'Kletslêer'
+    Invalid Chat: 'Hierdie lêer is nie die klets van ''n Twitch-VOD nie. Kies ''n JSON-kletslêer van TwitchDownloader.'
+    Invalid Video: 'Hierdie lêer kan nie gespeel word nie.'
+    Added: '"{title}" is by jou aflaaie gevoeg'
   Unsupported yt-dlp Option: 'Hierdie yt-dlp-opsie word nie toegelaat nie: {option}'
   Customize Download: 'Pas aan…'
   Download Started: 'Begin om "{title}" af te laai'
@@ -3731,6 +3741,7 @@ Downloads:
   System Downloads Folder: Stelsel se Aflaaie-vouer
   Processing: Verwerk…
   Activity:
+    Saving Chat: 'Stoor tans die kletsherspeel…'
     Setting Up Tools: 'Stel yt-dlp en FFmpeg op…'
     Fetching Info: 'Video-inligting word gehaal…'
     Solving Challenge: 'YouTube se uitdaging word opgelos…'

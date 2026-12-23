@@ -3386,6 +3386,16 @@ CommandPalette:
     Active Profile: இது செயலிலுள்ள சுயவிவரம்
     Video: முதலில் ஒரு காணொளியைத் திறக்கவும்
 Downloads:
+  Save Chat Replay: 'Twitch VODகளின் அரட்டை மறுஇயக்கத்தைச் சேமி'
+  Chat Not Saved: 'அரட்டை மறுஇயக்கம் சேமிக்கப்படவில்லை.'
+  Saved Twitch VOD:
+    Add: 'சேமித்த Twitch VODஐச் சேர்'
+    Description: 'இந்தச் சாதனத்தில் உள்ள Twitch VODஐயும், TwitchDownloader மூலம் JSON ஆகச் சேமித்த அதன் அரட்டையையும் தேர்ந்தெடுத்து ஒன்றாக இயக்கவும். கோப்புகள் இருக்கும் இடத்திலேயே இருக்கும்.'
+    Video File: 'காணொளிக் கோப்பு'
+    Chat File: 'அரட்டைக் கோப்பு'
+    Invalid Chat: 'இந்தக் கோப்பு Twitch VODஇன் அரட்டை அல்ல. TwitchDownloader இலிருந்து JSON அரட்டைக் கோப்பைத் தேர்ந்தெடுக்கவும்.'
+    Invalid Video: 'இந்தக் கோப்பை இயக்க முடியாது.'
+    Added: '"{title}" உங்கள் பதிவிறக்கங்களில் சேர்க்கப்பட்டது'
   Unsupported yt-dlp Option: 'இந்த yt-dlp விருப்பம் அனுமதிக்கப்படவில்லை: {option}'
   Customize Download: 'தனிப்பயனாக்கு…'
   Download Started: '"{title}" பதிவிறக்கம் தொடங்கியது'
@@ -3484,6 +3494,7 @@ Downloads:
   System Downloads Folder: கணினிப் பதிவிறக்கங்கள் கோப்புறை
   Processing: செயலாக்கப்படுகிறது…
   Activity:
+    Saving Chat: 'அரட்டை மறுஇயக்கம் சேமிக்கப்படுகிறது…'
     Setting Up Tools: 'yt-dlp மற்றும் FFmpeg அமைக்கப்படுகிறது…'
     Fetching Info: 'காணொளித் தகவல் பெறப்படுகிறது…'
     Solving Challenge: 'YouTube சவால் தீர்க்கப்படுகிறது…'

@@ -99,9 +99,9 @@ const config = {
     new rspack.CopyRspackPlugin({
       patterns: [{
         // yt-dlp looks for post-processor plugins in <plugin dir>/<package>/yt_dlp_plugins/postprocessor
-        from: path.join(__dirname, '../../src/ytDlpPlugins/opentubex_caption_translation.py'),
-        to: 'ytDlpPlugins/opentubex/yt_dlp_plugins/postprocessor/opentubex_caption_translation.py',
-        toType: 'file'
+        context: path.join(__dirname, '../../src/ytDlpPlugins'),
+        from: '*.py',
+        to: 'ytDlpPlugins/opentubex/yt_dlp_plugins/postprocessor/[name][ext]'
       }]
     }),
     new rspack.DefinePlugin({

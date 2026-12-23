@@ -3,14 +3,20 @@ import { peerTubeYtDlpUrl } from './platforms/peertube.js'
 import { findPlatformByHost } from './platforms/routes.js'
 import { isYtDlpMediaUrl } from './ytDlpMediaUrl.js'
 import { isVideoId } from './sharedUtils.js'
+import { parseTwitchVodId } from './twitchUrls.js'
 import parseArgsStringToArgv from 'string-argv'
 
 export { isYtDlpMediaUrl }
 
 export const PLAYLIST_ID_REGEX = /^[\w-]{10,128}$/
 export const DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT = 200
-// Names the post-processor, such as Merger or EmbedThumbnail, and its state
+// Names the post-processor, such as Merger or EmbedThumbnail, its state, and how far it is, if it says so
 export const PROCESSING_PREFIX = '__OPENTUBEX_PROCESSING__:'
+/** The post-processor that saves the chat of Twitch VODs, see src/ytDlpPlugins/opentubex_twitch_chat.py */
+export const TWITCH_CHAT_POSTPROCESSOR = 'OpenTubeXTwitchChat'
+const TWITCH_CHAT_EXTRACTOR_ARGS = 'opentubextwitchchat'
+/** Whose emote and badge images a saved chat can hold */
+export const TWITCH_CHAT_IMAGES = Object.freeze(['twitch', 'badges', 'bttv', 'ffz', '7tv'])
 const QUALITY_REGEX = /^\d{3,4}$/
 const VIDEO_FORMATS = ['mp4', 'mkv', 'webm']
 const VIDEO_CODECS = ['h264', 'h265', 'vp9', 'av1']
@@ -135,26 +141,38 @@ export function jsRuntimeArguments(version, nodePath) {
   return date !== undefined && date >= '2025.11.12' ? ['--js-runtimes', `node:${nodePath}`] : []
 }
 /**
- * Loads OpenTubeX's yt-dlp plugin that translates YouTube's machine-translated subtitles
- * itself (see src/ytDlpPlugins), from a release that supports `--plugin-dirs`. yt-dlp
- * stops when a `--use-postprocessor` plugin fails to load, so only downloads that write
- * subtitles load it, and none whose custom arguments turn plugin folders off.
+ * Whether a download saves the chat replay of its Twitch VOD.
+ * @param {{ externalUrl?: string, saveChat?: boolean, mode?: string } | null | undefined} payload
+ */
+export function savesTwitchChat(payload) {
+  return payload?.saveChat === true && payload.mode !== 'subtitles' && parseTwitchVodId(payload.externalUrl) !== null
+}
+/**
+ * Loads OpenTubeX's yt-dlp plugins (see src/ytDlpPlugins), from a release that supports
+ * `--plugin-dirs`: the one that translates YouTube's machine-translated subtitles itself, and
+ * the one that saves the chat of Twitch VODs. yt-dlp stops when a `--use-postprocessor` plugin
+ * fails to load, so only downloads that need one load it, and none whose custom arguments turn
+ * plugin folders off.
  * @param {string | null} version
  * @param {string} pluginDirectory
  * @param {string[]} args
+ * @param {{ translateCaptions?: boolean }} [options]
  * @returns {string[]}
  */
-export function captionTranslationArguments(version, pluginDirectory, args) {
+export function pluginArguments(version, pluginDirectory, args, { translateCaptions = true } = {}) {
   const date = /^\d{4}\.\d{2}\.\d{2}/.exec(version ?? '')?.[0]
-  const writesSubtitles = args.some(arg => matchesOption(arg, [
+  // 2025.02.19 accepts --plugin-dirs but looks up post-processors before loading them from it
+  if (date === undefined || date < '2025.03.21' || args.some(arg => matchesOption(arg, ['--no-plugin-dirs'], ''))) return []
+  const postprocessors = []
+  if (translateCaptions && args.some(arg => matchesOption(arg, [
     '--write-subs', '--write-srt', '--write-auto-subs', '--write-automatic-subs', '--all-subs', '--embed-subs'
-  ], ''))
-  const loadsPlugins = !args.some(arg => matchesOption(arg, ['--no-plugin-dirs'], ''))
-  return writesSubtitles && loadsPlugins && date !== undefined &&
-    // 2025.02.19 accepts --plugin-dirs but looks up post-processors before loading them from it
-    date >= '2025.03.21'
-    ? ['--plugin-dirs', pluginDirectory, '--use-postprocessor', 'OpenTubeXCaptionTranslation:when=video']
-    : []
+  ], ''))) postprocessors.push('OpenTubeXCaptionTranslation:when=video')
+  if (args.some(arg => arg.startsWith(`${TWITCH_CHAT_EXTRACTOR_ARGS}:`))) {
+    postprocessors.push(`${TWITCH_CHAT_POSTPROCESSOR}:when=before_dl;stage=save`, `${TWITCH_CHAT_POSTPROCESSOR}:when=after_move;stage=move`)
+  }
+  return postprocessors.length === 0
+    ? []
+    : ['--plugin-dirs', pluginDirectory, ...postprocessors.flatMap(name => ['--use-postprocessor', name])]
 }
 const SPONSORBLOCK_CATEGORIES = ['sponsor', 'intro', 'outro', 'selfpromo', 'interaction', 'music_offtopic', 'preview', 'filler']
 // Keeps local-playlist URLs comfortably below Windows' process command-line limit.
@@ -495,6 +513,10 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
     ...externalUrl === undefined ? ['--extractor-args', `youtube:${youTubeExtractorArguments.join(';')}`] : [],
     ...globalCustomArgs
   ]
+  if (savesTwitchChat(payload)) {
+    const images = Array.isArray(payload.chatImages) ? payload.chatImages.filter(image => TWITCH_CHAT_IMAGES.includes(image)) : []
+    args.push('--extractor-args', `${TWITCH_CHAT_EXTRACTOR_ARGS}:images=${images.join(',')}`)
+  }
   if (!isRemotePlaylist) args.push('--no-playlist')
   let outputTemplate = typeof payload.filenameTemplate === 'string' && payload.filenameTemplate.trim() !== ''
     ? payload.filenameTemplate.trim()
@@ -664,7 +686,8 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
     '--print', 'video:__OPENTUBEX_LIVE__:%(is_live)s\t%(duration|)s',
     // The codecs tell the video and audio streams of a merged format apart
     '--progress-template', 'download:__OPENTUBEX_DOWNLOAD__:%(progress.status)s\t%(progress._percent_str)s\t%(progress._speed_str)s\t%(progress._eta_str)s\t%(info.vcodec|)s\t%(info.acodec|)s',
-    '--progress-template', `postprocess:${PROCESSING_PREFIX}%(progress.postprocessor)s\t%(progress.status)s`
+    // Only the chat of Twitch VODs reports how far it is
+    '--progress-template', `postprocess:${PROCESSING_PREFIX}%(progress.postprocessor)s\t%(progress.status)s\t%(progress.percent|)s`
   )
 
   if (externalUrl !== undefined) {
