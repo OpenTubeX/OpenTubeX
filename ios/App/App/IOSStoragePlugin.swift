@@ -40,7 +40,7 @@ public class IOSStoragePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDele
                     guard accessed || FileManager.default.isWritableFile(atPath: directory.path) else {
                         throw URLError(.noPermissionsToReadFile)
                     }
-                    try data.write(to: directory.appendingPathComponent(name), options: .atomic)
+                    try Self.writeNewFile(data, named: name, in: directory)
                     call.resolve(["saved": true])
                     return
                 }
@@ -55,6 +55,28 @@ public class IOSStoragePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDele
                 call.reject(error.localizedDescription)
             }
         }
+    }
+
+    /// Writes a file beside those that share its name, as screenshots taken within
+    /// the same second do by default. Numbers them like src/main/writeNewFile.js.
+    private static func writeNewFile(_ data: Data, named name: String, in directory: URL) throws {
+        let stem = (name as NSString).deletingPathExtension
+        let pathExtension = (name as NSString).pathExtension
+        for suffix in 0...999 {
+            let fileName = suffix == 0 ? name : "\(stem) (\(suffix))" + (pathExtension.isEmpty ? "" : ".\(pathExtension)")
+            let file = directory.appendingPathComponent(fileName)
+            do {
+                try data.write(to: file, options: .withoutOverwriting)
+                return
+            } catch CocoaError.fileWriteFileExists {
+                continue
+            } catch {
+                // Don't leave a partial file that a retry would save beside
+                try? FileManager.default.removeItem(at: file)
+                throw error
+            }
+        }
+        throw CocoaError(.fileWriteFileExists)
     }
 
     private func present(_ picker: UIDocumentPickerViewController, call: CAPPluginCall) {

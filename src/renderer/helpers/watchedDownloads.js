@@ -3,6 +3,7 @@
 import { isHistoryEntryWatched } from '../../history.js'
 import { isVideoId } from '../../sharedUtils.js'
 import { downloadedFileMimeType, isExternalMediaDownload, isRssEpisodeDownload, isSectionDownload } from './downloadPlayback.js'
+import { UNFINISHED_DOWNLOAD_STATUSES } from './downloadStatuses.js'
 import { getExternalMediaHistoryId } from './externalMediaHistory.js'
 import { hasDownloadSectionsArgument } from '../../ytDlpArguments.js'
 
@@ -134,9 +135,6 @@ export function newlyWatchedHistoryIds(videoIds, before, after) {
   return new Set(videoIds.filter(videoId => !isHistoryEntryWatched(before[videoId]) && isHistoryEntryWatched(after[videoId])))
 }
 
-/** Downloads that can still complete */
-const UNFINISHED_STATUSES = new Set(['queued', 'preparing', 'downloading', 'processing', 'pausing', 'paused'])
-
 /**
  * The downloads that the cleanup removes of the media with the given history
  * IDs, completed or still downloading.
@@ -148,7 +146,7 @@ const UNFINISHED_STATUSES = new Set(['queued', 'preparing', 'downloading', 'proc
 export function findWatchedDownloadIds(downloads, historyIds, kinds) {
   if (historyIds.size === 0) return []
   return Object.values(downloads)
-    .filter(download => (download.status === 'completed' || UNFINISHED_STATUSES.has(download.status)) &&
+    .filter(download => (download.status === 'completed' || UNFINISHED_DOWNLOAD_STATUSES.has(download.status)) &&
       isCleanedDownload(download, kinds) &&
       historyIds.has(/** @type {string} */ (getDownloadHistoryId(download))))
     .map(download => download.id)
@@ -170,5 +168,5 @@ export function watchedDownloadAction(download, historyEntry, kinds) {
   if (download.status === 'completed') {
     return download.files?.some(file => downloadedFileMimeType(download, file) !== undefined) ? 'remove' : 'keep'
   }
-  return UNFINISHED_STATUSES.has(download.status) ? 'wait' : 'keep'
+  return UNFINISHED_DOWNLOAD_STATUSES.has(download.status) ? 'wait' : 'keep'
 }

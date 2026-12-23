@@ -69,16 +69,16 @@ function isMistypedRecoveryPhrase(passphrase) {
  * Derives the privacy key from a passphrase or recovery phrase. An existing
  * passphrase made of word-list words may differ from its canonical phrase in
  * case or spacing, so it is tried as typed when the canonical phrase fails.
- * A new key comes from the passphrase as given: it may be a custom passphrase
- * that only resembles a recovery phrase.
+ * A new key comes from the canonical phrase too, or from any other passphrase as
+ * typed.
  * @param {string | null | undefined} payload Encrypted data the key must decrypt, if the account has any
  * @param {string} passphrase
  * @param {string} [context] What the payload holds, required with a payload
  */
 export async function preparePrivacyKeyFromPassphrase(payload, passphrase, context) {
   const phrase = normalizeRecoveryPhrase(passphrase)
-  // New keys come from the passphrase as typed, which older versions also
-  // derive, so they can still read the data.
+  // Other passphrases aren't normalized for new keys, as older versions derive
+  // the key from them as typed and must still read the data.
   if (!payload) return preparePrivacyKey(payload, phrase ?? passphrase)
 
   let lastError

@@ -167,8 +167,10 @@ const actions = {
 
 const mutations = {
   mergeLoadedSearchHistoryEntries(state, searchHistoryEntries) {
-    state.searchHistoryEntries = mergeSearchHistoryEntries(searchHistoryEntries, state.searchHistoryEntries)
-    sortSearchHistoryByLastUpdatedAt(state.searchHistoryEntries)
+    // Sorted before it is published, instead of through the reactive proxy
+    const entries = mergeSearchHistoryEntries(searchHistoryEntries, toRaw(state.searchHistoryEntries))
+    sortSearchHistoryByLastUpdatedAt(entries)
+    state.searchHistoryEntries = entries
   },
 
   setSearchHistoryEntries(state, searchHistoryEntries) {
@@ -190,7 +192,7 @@ const mutations = {
   },
 
   removeSearchHistoryEntryFromList(state, _id) {
-    state.searchHistoryEntries = state.searchHistoryEntries.filter((searchHistoryEntry) => searchHistoryEntry._id !== _id)
+    state.searchHistoryEntries = toRaw(state.searchHistoryEntries).filter((searchHistoryEntry) => searchHistoryEntry._id !== _id)
   }
 }
 

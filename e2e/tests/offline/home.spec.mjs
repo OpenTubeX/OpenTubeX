@@ -392,6 +392,12 @@ test('shows recent active and completed downloads', async ({ page }) => {
         percent: 50
       },
       {
+        id: 5,
+        title: 'Starting video download',
+        status: 'preparing',
+        mode: 'video'
+      },
+      {
         id: 1,
         title: 'Failed offline video',
         status: 'failed',
@@ -405,6 +411,7 @@ test('shows recent active and completed downloads', async ({ page }) => {
   await expect(section).toContainText('Recent downloads')
   await expect(section).toContainText('Active video download')
   await expect(section).toContainText('Downloading')
+  await expect(section).toContainText('Starting video download')
   await expect(section).toContainText('Available offline video')
   await expect(section).toContainText('Completed missing video')
   await expect(section).not.toContainText('Failed offline video')

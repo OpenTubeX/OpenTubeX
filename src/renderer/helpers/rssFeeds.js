@@ -21,12 +21,20 @@ import { afterPageGestures } from './pageGestures'
 import { compareFeedItems, decodeRssFeed, normalizeHttpUrl, parseRssFeed } from './rssFeedParser.js'
 import { createFeedCacheMirror, loadMigratedFeedCache } from './feedCacheStore.js'
 import { createCrossWindowRefresh, storedTimestamp } from './feedRefreshState.js'
+import { forEachConcurrently } from './forEachConcurrently.js'
 import { RSS_FEED_CACHE_PREFIX } from '../../feedCache.js'
 import { withRequestTimeout } from '../../sharedUtils.js'
 import { isBrowserCheckResponse, PlatformBrowserCheckError } from '../../platforms/browserCheck.js'
 import { findAnnouncedRssFeedItems, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
 
 const FETCH_TIMEOUT_MS = 15_000
+/**
+ * Feeds that load at once from one server, such as an RSSHub instance, and
+ * from all servers. The browser queues further requests to a server, which
+ * would count towards their timeout.
+ */
+const SERVER_CONCURRENCY = 4
+const FEED_CONCURRENCY = 12
 
 /**
  * @typedef {{ url: string, title: string, avatar?: string, notifications?: boolean }} RssFeed
@@ -195,15 +203,27 @@ export const rssFeedCacheLoaded = {
   }
 }
 
+/**
+ * @param {RssFeedItem[]} items
+ * @returns {Map<string, RssFeedItem[]>} by feed URL
+ */
+function groupByFeed(items) {
+  /** @type {Map<string, RssFeedItem[]>} */
+  const byFeed = new Map()
+  for (const item of items) {
+    const feedItems = byFeed.get(item.feedUrl)
+    if (feedItems) feedItems.push(item)
+    else byFeed.set(item.feedUrl, [item])
+  }
+  return byFeed
+}
+
 /** Writes the documents of the feeds that changed */
 function saveRssFeedCache() {
   return feedCache.save(() => {
     /** @type {Map<string, RssFeedCacheDocument>} */
     const documents = new Map()
-    for (const item of rssFeedItems.value) {
-      if (!documents.has(item.feedUrl)) documents.set(item.feedUrl, { items: [] })
-      documents.get(item.feedUrl).items.push(item)
-    }
+    for (const [url, items] of groupByFeed(rssFeedItems.value)) documents.set(url, { items })
     for (const [url, seen] of seenHistory) documents.set(url, { items: documents.get(url)?.items ?? [], seen })
     return documents
   })
@@ -272,6 +292,11 @@ export const rssFeedErrorsDismissed = shallowRef(false)
 export const rssFeedsLastRefresh = lastRefresh.ref
 /** Whether this window refreshed every feed */
 let refreshedAllHere = false
+/**
+ * Whether the refresh on startup ran, here or in another window, even if it was
+ * canceled. Opening another feed then doesn't start it again.
+ */
+let startupRefreshStarted = false
 /** Whether this or another window refreshes the feeds */
 export const rssFeedsRefreshing = crossWindowRefresh.refreshing
 export const rssFeedsNextAutoRefresh = nextAutoRefresh.ref
@@ -317,10 +342,7 @@ export function getRssFeedItemKey(item) {
  * @param {RssFeedItem[]} previousItems the cached items of the same feed
  */
 function reconcileNewItems(feedUrl, items, previousItems) {
-  // Items can be marked on another device before they load here
-  const entries = parseRssFeedSeenItems(store.getters.getRssFeedSeenItems)
-  unwatchItemsMarkedUnseen(items, entries)
-  const marks = toRssFeedSeenMarks(entries)
+  const marks = loadRssFeedSeenMarks()
   const seenIds = seenHistory.get(feedUrl)
   if (seenIds === undefined && previousItems.length === 0) return applyItemSeenMarks(items, marks)
   const previousById = new Map(previousItems.map(item => [item.id, item]))
@@ -341,19 +363,16 @@ function reconcileNewItems(feedUrl, items, previousItems) {
 /**
  * The new items of a freshly loaded feed to announce, if the user turned on
  * its notifications. Runs before the load updates the seen history.
- * @param {string} feedUrl
+ * @param {RssFeed | undefined} feed the feed as followed now, as its bell can change during a refresh
  * @param {RssFeedItem[]} items the loaded items, after `reconcileNewItems`
  * @param {RssFeedItem[]} previousItems the cached items of the same feed
  * @returns {RssFeedAnnouncement[]}
  */
-function getAnnouncements(feedUrl, items, previousItems) {
+function getAnnouncements(feed, items, previousItems) {
   if (!(process.env.IS_ELECTRON || process.env.IS_CAPACITOR) || store.getters.getNotificationMode === 'off') return []
-  // The current feeds, as the bell can change during a refresh
-  /** @type {RssFeed | undefined} */
-  const feed = store.getters.getFollowedRssFeeds.find(followed => followed.url === feedUrl)
   if (feed?.notifications !== true) return []
   const marks = loadRssFeedSeenMarks()
-  return findAnnouncedRssFeedItems(items, previousItems, seenHistory.get(feedUrl), item => marks.get(getRssFeedItemKey(item)) !== undefined)
+  return findAnnouncedRssFeedItems(items, previousItems, seenHistory.get(feed.url), item => marks.get(getRssFeedItemKey(item)) !== undefined)
     .map(item => ({ feed, item, key: getRssFeedItemKey(item) }))
 }
 
@@ -444,9 +463,9 @@ store.subscribe(({ type, payload }) => {
 
 /**
  * @param {RssFeedItem[]} items
- * @param {import('./rssFeedSeenItems').RssFeedSeenItem[]} entries
+ * @param {import('./rssFeedSeenItems').RssFeedSeenItem[]} [entries]
  */
-function unwatchItemsMarkedUnseen(items, entries) {
+function unwatchItemsMarkedUnseen(items, entries = parseRssFeedSeenItems(store.getters.getRssFeedSeenItems)) {
   unwatchMarkedUnseen(items, entries, getRssFeedItemKey, (url, unseenAt) => unwatchExternalMediaMarkedUnseen(store, url, unseenAt))
 }
 
@@ -456,13 +475,43 @@ onRssFeedSeenItemsSynced(entries => unwatchItemsMarkedUnseen(rssFeedItems.value,
  * The feeds whose cached items don't need a refresh. Removed feeds are filtered
  * out of the cached items, added ones need a refresh. Before the first refresh
  * in a window, the items cached by earlier sessions cover the feeds that loaded
- * before (those with a seen history), unless feeds are fetched on startup.
+ * before (those with a seen history), unless feeds are fetched on startup and
+ * that refresh didn't start yet.
  * @returns {Set<string>}
  */
-export function getCachedRssFeedUrls() {
+function getCachedRssFeedUrls() {
   if (refreshedAllHere) return new Set(refreshedFeedUrls)
-  if (store.getters.getFetchSubscriptionsAutomatically) return new Set()
+  if (!startupRefreshStarted && store.getters.getFetchSubscriptionsAutomatically) return new Set()
   return new Set([...seenHistory.keys(), ...refreshedFeedUrls])
+}
+
+/**
+ * Loads the followed feeds without cached items. Feeds that never loaded, for
+ * example because they failed, don't reload the cached ones.
+ * @param {ReadonlySet<string>} [attempted] feeds that don't load again either
+ */
+function refreshUncachedRssFeeds(attempted = new Set()) {
+  /** @type {RssFeed[]} */
+  const feeds = store.getters.getFollowedRssFeeds
+  const cachedUrls = new Set([...getCachedRssFeedUrls(), ...attempted])
+  if (feeds.some(feed => !cachedUrls.has(feed.url))) refreshRssFeeds(feeds, { cachedUrls })
+}
+
+/**
+ * Loads the feeds when the cached items don't cover the followed ones, such as
+ * when the first feed opens or after feeds were added.
+ */
+export async function refreshRssFeedsIfNeeded() {
+  await rssFeedCacheLoaded
+  if (!rssFeedsRefreshing.value) {
+    refreshUncachedRssFeeds()
+    return
+  }
+  // Starting another refresh would abort the running one, also one of another
+  // window. It loads the feeds that were followed when it started, so this
+  // checks again once it ends, without the feeds that failed in it.
+  startupRefreshStarted = true
+  crossWindowRefresh.checkWhenIdle(refreshUncachedRssFeeds)
 }
 
 /**
@@ -573,8 +622,10 @@ export async function updateMissingRssFeedAvatars(results) {
 export async function addLoadedRssFeed(feed, result) {
   await rssFeedCacheLoaded
   const previousItems = rssFeedItems.value.filter(item => item.feedUrl === feed.url)
+  // Items can be marked on another device before they load here
+  unwatchItemsMarkedUnseen(result.items)
   const items = reconcileNewItems(feed.url, result.items, previousItems)
-  const announcements = getAnnouncements(feed.url, items, previousItems)
+  const announcements = getAnnouncements(store.getters.getFollowedRssFeeds.find(followed => followed.url === feed.url), items, previousItems)
   setRssFeedItems([...rssFeedItems.value.filter(item => item.feedUrl !== feed.url), ...items].sort(compareFeedItems))
   const history = new Map(seenHistory)
   recordSeenHistory(history, feed.url, items, previousItems)
@@ -614,6 +665,11 @@ export async function retryRssFeed(feed) {
 
 const AUTO_REFRESH_TOAST_DURATION = 5000
 
+/** @param {RssFeed} feed */
+function feedServer(feed) {
+  return URL.parse(feed.url)?.host ?? ''
+}
+
 /**
  * @param {RssFeed[]} feeds
  * @param {{ automatic?: boolean, cachedUrls?: Set<string> }} [options] `cachedUrls`
@@ -624,6 +680,7 @@ const AUTO_REFRESH_TOAST_DURATION = 5000
 export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = new Set() } = {}) {
   const refresh = crossWindowRefresh.start()
   const { signal } = refresh
+  startupRefreshStarted = true
   loadedDuringRefresh = new Set()
   // Shown as a notification or in the progress bar, like subscription refreshes
   const message = i18n.global.t('Subscriptions.RSS Feeds.Refreshing')
@@ -635,13 +692,22 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
   // Keep a hidden Android app running until the refresh ends. Subscription
   // refresh batches must not wait for RSS feeds, so this holds on its own.
   const releaseBackgroundHold = holdAndroidBackgroundWork()
+  let finished = false
   try {
     const cachedFeedUrls = new Set(feeds.filter(feed => cachedUrls.has(feed.url)).map(feed => feed.url))
     const fetchedFeeds = feeds.filter(feed => !cachedFeedUrls.has(feed.url))
+    refresh.attempt(fetchedFeeds.map(feed => feed.url))
     let settledCount = 0
-    const results = await Promise.allSettled(fetchedFeeds.map(feed => fetchRssFeed(feed.url, signal).finally(() => {
+    /** @type {Map<string, Awaited<ReturnType<typeof fetchRssFeed>>>} the feeds that loaded, by URL */
+    const results = new Map()
+    await forEachConcurrently(fetchedFeeds, signal, async ({ url }) => {
+      try {
+        results.set(url, await fetchRssFeed(url, signal))
+      } catch {
+        // The feeds without a result are shown as failed
+      }
       if (!signal.aborted) progress.update({ percentage: (++settledCount / fetchedFeeds.length) * 100 })
-    })))
+    }, { limit: FEED_CONCURRENCY, perGroup: SERVER_CONCURRENCY, group: feedServer })
     await rssFeedCacheLoaded
     // Publishing the items during a tab swipe would make it stutter
     await new Promise(resolve => afterPageGestures(resolve))
@@ -650,17 +716,18 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
     // Feeds added or retried while this refresh ran keep their own, newer result,
     // and cached feeds and feeds that fail keep their previous items
     const loadedUrls = loadedDuringRefresh
-    const failedUrls = new Set(fetchedFeeds.filter((feed, index) => results[index].status === 'rejected' && !loadedUrls.has(feed.url))
-      .map(feed => feed.url))
-    const previousItems = rssFeedItems.value
+    const failedUrls = new Set(fetchedFeeds.map(feed => feed.url).filter(url => !results.has(url) && !loadedUrls.has(url)))
+    // In the order of the feeds, not the one they loaded in
+    const loaded = fetchedFeeds.flatMap(({ url }) => results.has(url) && !loadedUrls.has(url) ? [[url, results.get(url)]] : [])
+    // Items can be marked on another device before they load here
+    unwatchItemsMarkedUnseen(loaded.flatMap(([, { items }]) => items))
+    const previousItems = groupByFeed(rssFeedItems.value)
     /** @type {Map<string, RssFeedItem[]>} */
-    const refreshedItems = new Map(results.flatMap((result, index) => (
-      result.status === 'fulfilled' && !loadedUrls.has(fetchedFeeds[index].url)
-        ? [[fetchedFeeds[index].url, reconcileNewItems(fetchedFeeds[index].url, result.value.items, previousItems.filter(item => item.feedUrl === fetchedFeeds[index].url))]]
-        : []
-    )))
+    const refreshedItems = new Map(loaded.map(([url, { items }]) => [url, reconcileNewItems(url, items, previousItems.get(url) ?? [])]))
+    /** @type {Map<string, RssFeed>} */
+    const followedFeeds = new Map(store.getters.getFollowedRssFeeds.map(feed => [feed.url, feed]))
     const announcements = [...refreshedItems].flatMap(([url, items]) => (
-      getAnnouncements(url, items, previousItems.filter(item => item.feedUrl === url))
+      getAnnouncements(followedFeeds.get(url), items, previousItems.get(url) ?? [])
     ))
     setRssFeedItems([
       ...rssFeedItems.value.filter(item => cachedFeedUrls.has(item.feedUrl) || loadedUrls.has(item.feedUrl) || failedUrls.has(item.feedUrl)),
@@ -677,19 +744,17 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
     // Removed feeds start over when they are added again
     const feedUrls = new Set(feeds.map(feed => feed.url))
     const history = new Map([...seenHistory].filter(([url]) => feedUrls.has(url) || loadedUrls.has(url)))
-    for (const [url, items] of refreshedItems) recordSeenHistory(history, url, items, previousItems.filter(item => item.feedUrl === url))
+    for (const [url, items] of refreshedItems) recordSeenHistory(history, url, items, previousItems.get(url) ?? [])
     const saved = setSeenHistory(history)
-    updateMissingRssFeedAvatars(fetchedFeeds.flatMap((feed, index) => {
-      const result = results[index]
-      return result.status === 'fulfilled' ? [[feed, result.value]] : []
-    }))
-    // A hidden Android app keeps running until the items are written
-    await saved
+    updateMissingRssFeedAvatars(fetchedFeeds.flatMap(feed => results.has(feed.url) ? [[feed, results.get(feed.url)]] : []))
+    // A hidden Android app keeps running until the items are written. The
+    // windows that wait for the refresh load what it couldn't cache.
+    finished = await saved
     announce(announcements)
   } finally {
     releaseBackgroundHold()
     progress.finish()
-    refresh.end()
+    refresh.end(finished)
   }
 }
 

@@ -12,8 +12,9 @@ final class YtDlpArguments {
     // options in custom arguments. Check them again here, as a compromised WebView could
     // skip that. tests/unit/yt-dlp-arguments.test.mjs keeps these lists in sync with it.
     private static final List<String> DENIED_CUSTOM_ARGS = asList(
-        "--alias", "--batch-file", "--cache-dir", "--compat-options", "--config-location", "--config-locations",
-        "--cookies", "--download-archive", "--downloader", "--downloader-args", "--enable-file-urls", "--exec",
+        "--alias", "--avconv-location", "--batch-file", "--cache-dir", "--compat-options", "--config-location",
+        "--config-locations", "--cookies", "--download-archive", "--downloader", "--downloader-args",
+        "--enable-file-urls", "--exec",
         "--exec-before-download", "--external-downloader", "--external-downloader-args", "--ffmpeg-location",
         "--js-runtimes", "--load-info-json", "--load-pages", "--metadata-from-title", "--netrc-cmd", "--output",
         "--output-na-placeholder", "--parse-metadata", "--paths", "--plugin-dirs", "--postprocessor-args", "--ppa",

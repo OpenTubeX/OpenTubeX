@@ -385,8 +385,6 @@ export const SECRET_SETTINGS = settingsWhere(traits => traits.secret === true)
 export const NON_TRANSFERABLE_SETTINGS = settingsWhere(traits => !isTransferable(traits))
 /** The same in every profile */
 export const SHARED_ONLY_SETTINGS = settingsWhere(traits => !isTransferable(traits) || traits.sharedOnly === true)
-/** Each device keeps its own value. */
-export const DEVICE_LOCAL_SETTING_KEYS = settingsWhere(traits => traits.deviceLocal === true)
 /** Left out of settings sync */
 export const NON_SYNCABLE_SETTINGS = settingsWhere(traits => (
   !isTransferable(traits) || traits.deviceLocal === true || traits.sync === false

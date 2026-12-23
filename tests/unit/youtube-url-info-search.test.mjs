@@ -123,6 +123,14 @@ test('show URLs open their playlist as a show, at the season they name', async (
   })
 })
 
+test('channels whose name ends in search are not search pages', async () => {
+  const context = createContext({}, 'tab-1')
+
+  for (const url of ['@MarineResearch', 'https://www.youtube.com/@MarineResearch', 'https://www.youtube.com/c/MarineResearch/']) {
+    assert.equal((await getYoutubeUrlInfo(context, url)).urlType, 'channel', url)
+  }
+})
+
 test('paths without a channel prefix are channels only on YouTube', async () => {
   const context = createContext({}, 'tab-1')
 

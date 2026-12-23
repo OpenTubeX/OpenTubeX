@@ -329,6 +329,7 @@ import {
   copyToClipboard,
   formatDurationAsTimestamp,
   getMediumVideoThumbnailUrl,
+  getTodayDateStrLocalTimezone,
   showToast,
   writeFileWithPicker,
 } from '../../helpers/utils'
@@ -574,7 +575,7 @@ async function saveSelected() {
   const exported = selectedGroups()
   const fileName = exported.length === 1
     ? `${getObsidianNoteName(exported[0], notes.value)}.md`
-    : `opentubex-notes-${new Date().toISOString().slice(0, 10)}.md`
+    : `opentubex-notes-${getTodayDateStrLocalTimezone()}.md`
   try {
     const saved = await writeFileWithPicker(
       fileName,

@@ -3,6 +3,7 @@ import { ytDlp } from './ytDlp'
 import { folders } from '../platform/folders'
 import { showToast } from './utils'
 import { downloadStartFailedMessage } from './downloadErrors'
+import { UNFINISHED_DOWNLOAD_STATUSES } from './downloadStatuses'
 import { withTimeoutFallback } from '../../sharedUtils.js'
 import {
   baseDownloadOptions,
@@ -31,8 +32,6 @@ export function getRssEpisodeDownloadFields(externalUrl) {
   return withTimeoutFallback(lookup, RSS_EPISODE_LOOKUP_MS, {})
 }
 
-const ACTIVE_DOWNLOAD_STATUSES = new Set(['queued', 'preparing', 'downloading', 'processing', 'pausing', 'paused'])
-
 /**
  * What to download, described like the download prompt's props.
  * @typedef DownloadTarget
@@ -54,7 +53,7 @@ const ACTIVE_DOWNLOAD_STATUSES = new Set(['queued', 'preparing', 'downloading', 
  */
 export function findActiveDownload(downloads, target) {
   return Object.values(downloads).filter(download => {
-    if (!ACTIVE_DOWNLOAD_STATUSES.has(download.status)) return false
+    if (!UNFINISHED_DOWNLOAD_STATUSES.has(download.status)) return false
     if (target.externalUrl) return download.retryPayload?.externalUrl === target.externalUrl
     if (!target.isPlaylist) return download.videoId === target.videoId
     return !!target.playlistKey && download.playlistKey === target.playlistKey

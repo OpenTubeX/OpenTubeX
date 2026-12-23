@@ -1,4 +1,4 @@
-const ACTIVE_DOWNLOAD_STATUSES = new Set(['queued', 'preparing', 'downloading', 'processing', 'pausing', 'paused'])
+import { UNFINISHED_DOWNLOAD_STATUSES } from './downloadStatuses.js'
 
 /** Resolve queue shortcuts against current state without changing menu/button behavior. */
 export function queueSwipeAction(actionId, videos, queue, { t, commit, add }) {
@@ -47,14 +47,14 @@ export function findSwipeDownload(downloads, videoId, externalUrl) {
   return Object.values(downloads)
     .filter(download => download.videoId === videoId && !download.playlistId &&
       (externalUrl === undefined || download.retryPayload?.externalUrl === externalUrl) &&
-      (ACTIVE_DOWNLOAD_STATUSES.has(download.status) ||
+      (UNFINISHED_DOWNLOAD_STATUSES.has(download.status) ||
         (download.status === 'completed' && download.destination && download.availability !== 'missing')))
-    .sort((a, b) => Number(ACTIVE_DOWNLOAD_STATUSES.has(b.status)) - Number(ACTIVE_DOWNLOAD_STATUSES.has(a.status)) || b.id - a.id)[0]
+    .sort((a, b) => Number(UNFINISHED_DOWNLOAD_STATUSES.has(b.status)) - Number(UNFINISHED_DOWNLOAD_STATUSES.has(a.status)) || b.id - a.id)[0]
 }
 
 export function downloadSwipeAction(download, { t, cancel, remove }) {
   if (!download) return null
-  const active = ACTIVE_DOWNLOAD_STATUSES.has(download.status)
+  const active = UNFINISHED_DOWNLOAD_STATUSES.has(download.status)
   if (!active && !(download.destination && download.availability !== 'missing')) return null
   return {
     label: active ? t('Downloads.Cancel Download') : t('Downloads.Remove File'),

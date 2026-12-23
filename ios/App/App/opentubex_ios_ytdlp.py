@@ -73,8 +73,9 @@ class _ExtractionLogger(_QuietLogger):
 # arguments again, as a compromised WebView could skip that check.
 # tests/unit/yt-dlp-arguments.test.mjs keeps these lists in sync with it.
 _DENIED_CUSTOM_ARGS = (
-    '--alias', '--batch-file', '--cache-dir', '--compat-options', '--config-location', '--config-locations',
-    '--cookies', '--download-archive', '--downloader', '--downloader-args', '--enable-file-urls', '--exec',
+    '--alias', '--avconv-location', '--batch-file', '--cache-dir', '--compat-options', '--config-location',
+    '--config-locations', '--cookies', '--download-archive', '--downloader', '--downloader-args',
+    '--enable-file-urls', '--exec',
     '--exec-before-download', '--external-downloader', '--external-downloader-args', '--ffmpeg-location',
     '--js-runtimes', '--load-info-json', '--load-pages', '--metadata-from-title', '--netrc-cmd', '--output',
     '--output-na-placeholder', '--parse-metadata', '--paths', '--plugin-dirs', '--postprocessor-args', '--ppa',
