@@ -615,8 +615,8 @@ export default defineComponent({
       currentVideoQuality: null,
       /** @type {string|null} the language to save for the playing audio track, null without a choice */
       currentAudioTrack: null,
-      /** @type {import('../../helpers/player/defaultAudioTrack').PickedAudioTrack | null} the user's choice for this video */
-      pickedAudioTrack: null,
+      /** @type {Map<string, import('../../helpers/player/defaultAudioTrack').PickedAudioTrack>} the user's choices, by video ID */
+      pickedAudioTracks: new Map(),
       /** @type {boolean|null} */
       currentSubtitlesState: null,
       /** @type {number|null} */
@@ -1823,7 +1823,6 @@ export default defineComponent({
       this.playbackRateAdjustable = null
       if (!preserveTitle) {
         this.forgetPlayerHandoffState()
-        this.pickedAudioTrack = null
         this.updateTitle()
       }
     },

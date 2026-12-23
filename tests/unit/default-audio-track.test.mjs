@@ -82,6 +82,9 @@ test('plays the picked track, else the channel language, else what the video wou
   assert.deepEqual(choose({ picked: { label: 'Deutsch - dubbed-auto', language: 'de' }, channelLanguage: 'es' }), [germanDub])
   assert.deepEqual(choose({ picked: { label: 'Englisch - original', language: 'original' }, channelLanguage: 'es' }), [original])
 
+  // or lack the picked track, which leaves the channel's
+  assert.deepEqual(choose({ picked: { label: 'Japanese', language: 'ja' }, channelLanguage: 'es', dubLanguages: ['de'] }), [spanishDub])
+
   // HLS tracks have no roles, and some players mark none as the original
   const hls = [{ language: 'en', label: 'English', primary: true }, { language: 'de', label: 'German', primary: false }]
   assert.deepEqual(getDefaultAudioVariants(hls, { channelLanguage: 'de' }), [hls[1]])

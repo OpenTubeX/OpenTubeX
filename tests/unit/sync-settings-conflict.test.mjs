@@ -519,6 +519,23 @@ test('hidden channels added and removed on two devices before they sync are all 
   assert.deepEqual(JSON.parse(firstSync.value), ['remote', 'local'], 'A first sync must keep both devices\' items')
 })
 
+test('settings saved for different channels on two devices before they sync are all kept', () => {
+  for (const [key, first, second] of [
+    ['channelPlaybackSpeeds', 1.5, 2], ['channelVideoQualities', '720', '1080'],
+    ['channelAudioTracks', 'original', 'de-DE'], ['channelSubtitlesStates', true, false],
+  ]) {
+    const old = { key, value: JSON.stringify({ 'UC-a': first, 'UC-b': first, 'UC-c': first }), updatedAt: 10 }
+    // The other device saved D, forgot B, and changed C. This one saved E and changed A.
+    const remoteEntry = { key, value: JSON.stringify({ 'UC-a': first, 'UC-c': second, 'UC-d': second }), updatedAt: 30 }
+    const value = JSON.stringify({ 'UC-a': second, 'UC-b': first, 'UC-c': first, 'twitch:e': second })
+    const entry = mergeSettingListEntry({ key, value, old, remoteEntry, localUpdatedAt: 20, now: 40 })
+    assert.deepEqual(JSON.parse(entry.value), { 'UC-a': second, 'UC-c': second, 'UC-d': second, 'twitch:e': second })
+    assert.ok(entry.updatedAt >= remoteEntry.updatedAt)
+
+    assert.equal(mergeSettingListEntry({ key, value: old.value, old, remoteEntry, now: 40 }), remoteEntry)
+  }
+})
+
 test('a feed\'s notification bell turned on before syncing survives a feed followed on another device', () => {
   const feed = (url, notifications) => ({ url, title: url, ...(notifications ? { notifications } : {}) })
   const old = { key: 'followedRssFeeds', value: [feed('https://a.example/rss')], updatedAt: 10 }

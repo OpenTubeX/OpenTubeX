@@ -89,7 +89,7 @@ export const channelPreferencesMethods = {
    * @param {import('../../helpers/player/defaultAudioTrack').PickedAudioTrack} track
    */
   handleAudioTrackUserSet(track) {
-    this.pickedAudioTrack = track
+    this.pickedAudioTracks.set(this.videoId, track)
     if (track.language !== null) {
       this.handleChannelPreferenceUserSet('audioTrack', track.language)
     }

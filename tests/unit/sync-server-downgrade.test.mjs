@@ -345,7 +345,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
         assert.equal(value.scope, dataScope)
         local.searchHistory = value.entries.map(entry => ({ _id: entry.query, ...entry }))
       }
-      if (action === 'updateChannelPlaybackSpeeds') settings.channelPlaybackSpeeds = value
+      if (action === 'updateChannelPlaybackSpeeds') settings.channelPlaybackSpeeds = typeof value === 'function' ? value(settings.channelPlaybackSpeeds) : value
       if (action === 'updateAutoplayVideos') settings.autoplayVideos = value
       if (action === 'updateBaseTheme') settings.baseTheme = value
       if (action === 'updateChannelsHidden') settings.channelsHidden = typeof value === 'function' ? value(settings.channelsHidden) : value

@@ -492,16 +492,22 @@ const qualityNames = computed(() => [
 
 const qualityNamesWithAuto = computed(() => [...qualityNames.value, t('Settings.Player Settings.Default Quality.Auto')])
 
+/** Saved languages that YouTube's list lacks, such as `de-DE`. As a string, it only changes with its content. */
+const otherAudioLanguages = computed(() => {
+  const saved = Object.values(parseChannelPreferences(settings.value.channelAudioTracks, 'channelAudioTracks')).map(String)
+  return JSON.stringify([...new Set(saved)]
+    .filter(value => value !== ORIGINAL_AUDIO && !YOUTUBE_CONTENT_LANGUAGES.includes(value))
+    .sort())
+})
+
 /**
- * The original audio, then YouTube's languages and the saved ones, such as `de-DE`, by name
+ * The original audio, then YouTube's languages and the other saved ones by name
  * @type {import('vue').ComputedRef<{ names: string[], values: string[] }>}
  */
 const audioTrackOptions = computed(() => {
-  const saved = Object.values(parseChannelPreferences(settings.value.channelAudioTracks, 'channelAudioTracks')).map(String)
-  const languages = Array.from(
-    new Set([...YOUTUBE_CONTENT_LANGUAGES, ...saved.filter(value => value !== ORIGINAL_AUDIO)]),
-    value => ({ value, name: getAudioTrackName(value, t) })
-  ).sort((a, b) => collator.value.compare(a.name, b.name))
+  const languages = [...YOUTUBE_CONTENT_LANGUAGES, ...JSON.parse(otherAudioLanguages.value)]
+    .map(value => ({ value, name: getAudioTrackName(value, t) }))
+    .sort((a, b) => collator.value.compare(a.name, b.name))
   return {
     names: [getAudioTrackName(ORIGINAL_AUDIO, t), ...languages.map(({ name }) => name)],
     values: [ORIGINAL_AUDIO, ...languages.map(({ value }) => value)]

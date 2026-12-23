@@ -1,4 +1,4 @@
-import { computed } from 'vue'
+import { computed, onActivated } from 'vue'
 import store from '../../../store/index'
 import { getRememberedPlayerVolume, setRememberedPlayerVolume } from '../../../helpers/player/volume-storage'
 import { getSavedChannelPreference } from '../../../helpers/channel-preferences'
@@ -20,6 +20,7 @@ export function usePlayerVolume({
   props,
   emit,
   video,
+  hasLoaded,
   controlIcons,
   playerStats,
   scrollMiniPlayer,
@@ -158,6 +159,11 @@ export function usePlayerVolume({
     initialVolumeState = { volume: videoElement.volume, muted: videoElement.muted }
     emit('volume-updated', videoElement.muted ? 0 : videoElement.volume)
   }
+
+  // Retained Shorts players share the page's value with the other players
+  onActivated(() => {
+    if (hasLoaded.value) emit('volume-updated', video.value.muted ? 0 : video.value.volume)
+  })
 
   /**
    * Changes the volume by the Volume Steps setting.

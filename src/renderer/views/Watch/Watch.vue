@@ -247,7 +247,7 @@
               :resume-playback-after-sabr-reload="resumePlaybackAfterSabrReload"
               :suppress-autoplay-after-sabr-reload="suppressAutoplayAfterSabrReload"
               :player-handoff-state="playerHandoffState"
-              :picked-audio-track="pickedAudioTrack"
+              :picked-audio-track="pickedAudioTracks.get(videoId) ?? null"
               :stream-recovery-notice="streamRecoveryNotice"
               :waiting-for-connection="waitingForPlaybackConnection"
               :pause-for-stream-recovery="streamRecoveryNotice !== null && streamRecoveryPausesPlayback"

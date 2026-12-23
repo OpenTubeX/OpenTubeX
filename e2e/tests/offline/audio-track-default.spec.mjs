@@ -193,7 +193,7 @@ for (const [format, quality] of [['dash', '180'], ['dash', 'auto'], ['audio', 'a
       await expect.poll(savedTracks).toEqual(['ar'])
 
       // Another video of the channel plays the saved language from the start, without loading the original audio first
-      await view.evaluate(view => { view.pickedAudioTrack = null })
+      await view.evaluate(view => { view.pickedAudioTracks.clear() })
       await replacePlayer()
       await expect.poll(() => getActiveAudioLanguage(player)).toBe('ar')
       expect(requestedPlaylists).toContain('/ar.m3u8')

@@ -63,15 +63,17 @@ export function getDefaultAudioVariants(variants, { picked = null, channelLangua
   // HLS dubs have no roles, unlike its descriptive tracks
   const dubs = variants.filter(variant => !originalSet.has(variant) &&
     (variant.audioRoles?.length ? variant.audioRoles.some(role => DUB_ROLES.includes(role)) : variant.primary === false))
+  const candidates = [...original, ...dubs]
   /** @param {shaka.extern.Track} track */
-  const getTrackVariants = track => [...original, ...dubs]
+  const getTrackVariants = track => candidates
     .filter(variant => variant.language === track.language && variant.label === track.label)
 
-  // Another source of the video can label its tracks differently
-  const language = picked?.language ?? channelLanguage
-  if (language === ORIGINAL_AUDIO) return original
-  const track = language && findCaptionByLocale([...original, ...dubs], language)
-  if (track) return getTrackVariants(track)
+  // Another source of the video can label its tracks differently, or lack the picked one
+  for (const language of [picked?.language, channelLanguage]) {
+    if (language === ORIGINAL_AUDIO) return original
+    const track = language && findCaptionByLocale(candidates, language)
+    if (track) return getTrackVariants(track)
+  }
 
   if (!dubLanguages || original === variants) return original
   const dub = selectReadableDub(original, dubs, dubLanguages)

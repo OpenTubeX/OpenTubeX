@@ -1,3 +1,4 @@
+import { onActivated } from 'vue'
 import store from '../../../store/index'
 import { getSavedChannelPreference } from '../../../helpers/channel-preferences'
 import { getReadableLanguagesFromSettings } from '../../../helpers/original-text'
@@ -10,7 +11,7 @@ import { deduplicateAudioTracks } from '../../../helpers/player/utils'
  *   hasMultipleAudioTracks: import('vue').Ref<boolean>,
  * }} options
  */
-export function useAudioTracks({ props, emit, getPlayer, hasMultipleAudioTracks }) {
+export function useAudioTracks({ props, emit, getPlayer, hasLoaded, hasMultipleAudioTracks }) {
   /** @returns {string | null} the language saved for this video's channel, or `ORIGINAL_AUDIO` */
   function getChannelAudioLanguage() {
     const value = getSavedChannelPreference(store, props.channelId, 'audioTrack')
@@ -37,17 +38,16 @@ export function useAudioTracks({ props, emit, getPlayer, hasMultipleAudioTracks 
    * @returns {shaka.extern.AudioPreference[]}
    */
   function getPreferredAudio() {
-    const main = { role: 'main' }
-    const label = props.pickedAudioTrack?.label
-    const language = props.pickedAudioTrack?.language ?? getChannelAudioLanguage()
-    return [
-      ...label ? [{ label }] : [],
-      ...language && language !== ORIGINAL_AUDIO
-        // HLS tracks have no roles
-        ? [...['main', ...DUB_ROLES].map(role => ({ language, role })), { language }]
-        : [],
-      main
-    ]
+    const { label = null, language: pickedLanguage = null } = props.pickedAudioTrack ?? {}
+    const preferences = label ? [{ label }] : []
+    for (const language of [pickedLanguage, getChannelAudioLanguage()]) {
+      if (language === ORIGINAL_AUDIO) break
+      if (language === null) continue
+      preferences.push(...['main', ...DUB_ROLES].map(role => ({ language, role })))
+      // Dubs in HLS have no roles. Elsewhere this would also match audio descriptions.
+      if (props.manifestMimeType === 'application/x-mpegurl') preferences.push({ language })
+    }
+    return [...preferences, { role: 'main' }]
   }
 
   /** Automatic quality keeps the audio it started with, so switch it when another track should play. */
@@ -67,6 +67,11 @@ export function useAudioTracks({ props, emit, getPlayer, hasMultipleAudioTracks 
     const variants = getPlayer()?.getVariantTracks() ?? []
     emit('audio-track-updated', getAudioTrackLanguage(variants, variants.find(variant => variant.active)?.language))
   }
+
+  // Retained Shorts players share the page's value with the other players
+  onActivated(() => {
+    if (hasLoaded.value) emitAudioTrack()
+  })
 
   /** @param {shaka.extern.AudioTrack} track */
   function handleAudioTrackPicked({ label, language }) {

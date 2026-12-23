@@ -57,6 +57,11 @@ const LIST_SETTINGS = {
   userPlaylistsPinnedIds: { json: false, id: item => item },
   followedChannels: { json: false, id: item => `${item?.platform}:${item?.id}` },
   followedRssFeeds: { json: false, id: item => item?.url },
+  // Values by channel, stored as a JSON object
+  channelPlaybackSpeeds: { map: true, id: item => item.id },
+  channelVideoQualities: { map: true, id: item => item.id },
+  channelAudioTracks: { map: true, id: item => item.id },
+  channelSubtitlesStates: { map: true, id: item => item.id },
 }
 
 // Groups that devices create, edit and fill one at a time, by the field that
@@ -71,13 +76,21 @@ export function isListSetting(key) {
 }
 
 function parseListSetting(key, value) {
-  if (!LIST_SETTINGS[key].json) return Array.isArray(value) ? value : null
+  const { json, map } = LIST_SETTINGS[key]
+  if (!json && !map) return Array.isArray(value) ? value : null
   try {
-    const list = JSON.parse(value)
-    return Array.isArray(list) ? list : null
+    const parsed = JSON.parse(value)
+    if (map) return isRecord(parsed) ? Object.entries(parsed).map(([id, value]) => ({ id, value })) : null
+    return Array.isArray(parsed) ? parsed : null
   } catch {
     return null
   }
+}
+
+function stringifyListSetting(key, list) {
+  const { json, map } = LIST_SETTINGS[key]
+  if (map) return JSON.stringify(Object.fromEntries(list.map(({ id, value }) => [id, value])))
+  return json ? JSON.stringify(list) : list
 }
 
 // Whether the items that both lists hold are in the same order
@@ -106,7 +119,7 @@ function mergeEditedFields(local, base, remote) {
 }
 
 /**
- * Merges a list setting, such as Hide Channels, by item against the last
+ * Merges a list setting, such as Hide Channels or the values saved per channel, by item against the last
  * synced list, so items added or removed on two devices before they synced are
  * all kept. Without a synced list, both devices' items are kept. A device's
  * reorder, such as of pins, is kept when the other device kept the order.
@@ -119,7 +132,7 @@ export function mergeSettingListEntry(options) {
   const base = old ? parseListSetting(key, old.value) : []
   if (!local || !remote || !base) return mergeSettingEntry(options)
 
-  const { id, json, editedAt } = LIST_SETTINGS[key]
+  const { id, editedAt } = LIST_SETTINGS[key]
   const baseItems = new Map(base.map(item => [id(item), item]))
   const localItems = new Map(local.map(item => [id(item), item]))
   const merged = new Map(remote.map(item => [id(item), item]))
@@ -149,7 +162,7 @@ export function mergeSettingListEntry(options) {
   if (areJsonValuesEqual(list, remote)) return remoteEntry
   return {
     key,
-    value: json ? JSON.stringify(list) : list,
+    value: stringifyListSetting(key, list),
     updatedAt: Math.max(localUpdatedAt ?? now, remoteEntry.updatedAt),
   }
 }

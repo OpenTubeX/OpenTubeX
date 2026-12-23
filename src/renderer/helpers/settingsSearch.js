@@ -705,6 +705,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
       'Auto Save Changes',
       'Auto Save Playback Speed',
       'Auto Save Video Quality',
+      'Auto Save Audio Track',
       'Auto Save Subtitles State',
       'Auto Save Volume'
     ].includes(group)
