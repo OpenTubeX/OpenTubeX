@@ -33,6 +33,7 @@ const {
   parseInvidiousCommunityData,
   youtubeImageUrlToInvidious,
   getCurrentInstanceUrl,
+  normalizeInvidiousRecommendedVideos,
   normalizeManyInvidiousVideosAttributes,
   normalizeOneInvidiousVideoAttributes,
   setMultiplePublishedTimestamps,
@@ -648,8 +649,7 @@ async function yatteeGetPlaylistInfo(playlistId, page, signal) {
 export async function getInvidiousRelatedVideos(videoId, signal) {
   const response = await invidiousAPICall({ resource: 'videos', id: videoId, params: { fields: 'recommendedVideos' }, signal })
   const videos = response.recommendedVideos ?? []
-  normalizeManyInvidiousVideosAttributes(videos)
-  setMultiplePublishedTimestamps(videos)
+  normalizeInvidiousRecommendedVideos(videos)
   return videos.map(video => ({ ...video, type: 'video' }))
 }
 
@@ -783,6 +783,7 @@ export async function invidiousGetVideoInformation(videoId, signal = undefined) 
       signal,
     })
     const video = normalizeYatteeVideo(response, getCurrentInstanceUrl(), proxyVideos)
+    normalizeInvidiousRecommendedVideos(video.recommendedVideos)
     video.musicMediaType = classifyInvidiousMusicMediaType(video)
     return video
   }
@@ -799,6 +800,7 @@ export async function invidiousGetVideoInformation(videoId, signal = undefined) 
     video.isFamilyFriendly = null
   }
 
+  normalizeInvidiousRecommendedVideos(video.recommendedVideos ?? [])
   video.musicMediaType = classifyInvidiousMusicMediaType(video)
   return video
 }

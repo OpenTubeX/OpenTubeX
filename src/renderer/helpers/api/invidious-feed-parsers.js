@@ -1,4 +1,5 @@
-import { calculatePublishedDate } from '../feed-metadata.js'
+import { calculatePublishedDate, parseViewCountText } from '../feed-metadata.js'
+import { withYouTubeTextLanguage } from '../youtube-text.js'
 
 /**
  * @param {() => string} instanceUrl
@@ -234,11 +235,44 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     }
   }
 
+  /**
+   * Normalizes the recommendations of a video, whose format differs from the
+   * other lists: Invidious sends ISO 8601 dates and the view count only as text,
+   * while Yattee servers send timestamps in seconds and a numeric view count.
+   * @param {{
+   *  published?: string | number | null,
+   *  viewCount?: number | null,
+   *  viewCountText?: string | null,
+   *  lengthSeconds?: number
+   * }[]} videos
+   */
+  function normalizeInvidiousRecommendedVideos(videos) {
+    normalizeManyInvidiousVideosAttributes(videos)
+
+    videos.forEach((video) => {
+      if (typeof video.published === 'string') {
+        // Empty when the date is unknown
+        const published = Date.parse(video.published)
+        video.published = isNaN(published) ? undefined : published
+      } else {
+        setPublishedTimestamp(video)
+      }
+
+      // Invidious sends "0" when it can't read the count. It doesn't mark live
+      // streams and premieres, which have no length and count viewers instead.
+      if (video.viewCount == null && video.viewCountText && video.viewCountText !== '0' && video.lengthSeconds > 0) {
+        const viewCount = withYouTubeTextLanguage('en', () => parseViewCountText(video.viewCountText))
+        if (!isNaN(viewCount)) video.viewCount = viewCount
+      }
+    })
+  }
+
   return {
     normalizeInvidiousSubscriptionFeed,
     parseInvidiousCommunityData,
     youtubeImageUrlToInvidious,
     getCurrentInstanceUrl,
+    normalizeInvidiousRecommendedVideos,
     normalizeManyInvidiousVideosAttributes,
     normalizeOneInvidiousVideoAttributes,
     setMultiplePublishedTimestamps,
