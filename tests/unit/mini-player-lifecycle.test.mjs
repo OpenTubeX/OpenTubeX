@@ -6,6 +6,7 @@ import * as coordinator from '../../src/renderer/helpers/crossTabMiniPlayer.js'
 import { computed, effectScope, reactive, ref, watch } from 'vue'
 import { scrollMiniPlayerRectToStyle } from '../../src/renderer/helpers/scrollMiniPlayer.js'
 import { DEFAULT_PHONE_MINI_PLAYER_CONTROLS, phoneMiniPlayerFitsOneRow } from '../../src/renderer/helpers/miniPlayerControls.js'
+import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
 
 // Execute the entire composable and its sibling modules. Stub its platform/layout
 // dependencies, while retaining Vue watchers, pointer events, and the real volume
@@ -144,10 +145,9 @@ test('the ended event keeps an eligible detached mini player and reveals replay'
   video.value.ended = true
   video.value.paused = true
   player.scrollMiniPlayPauseVisible.value = false
-  const playerSource = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
-  const handler = playerSource.slice(playerSource.indexOf('function handleEnded() {'), playerSource.indexOf('function handleSeeking() {'))
+  const handler = playerStatement('function handleEnded(')
   const noop = () => {}
-  vm.runInNewContext(`${handler}; handleEnded()`, {
+  vm.runInNewContext(`${handler}; handleEnded()`, connectPlayerScope({
     ...player,
     clearSabrBackoffTimer: noop,
     abRepeatEnabled: ref(false),
@@ -168,7 +168,7 @@ test('the ended event keeps an eligible detached mini player and reveals replay'
     process: { env: { IS_ELECTRON: false } },
     updateAutoPip: noop,
     emit: noop,
-  })
+  }))
   assert.equal(player.scrollMiniPlayerActive.value, true)
   assert.equal(player.scrollMiniPlayPauseVisible.value, true)
 })

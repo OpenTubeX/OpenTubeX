@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFileSync } from 'node:fs'
 import { FormatUtils, Misc } from 'youtubei.js'
 import { getCompatibleAdaptiveFormats } from '../../src/renderer/helpers/player/compatibleAdaptiveFormats.js'
+import { watchSource } from '../helpers/watch-source.mjs'
 
 function format(itag, duration, codec = 'avc1.4d401f') {
   const audio = codec === 'mp4a.40.2'
@@ -43,7 +43,7 @@ test('retains encoder padding differences and matching AV1 streams', () => {
 })
 
 test('the built-in DASH path excludes stale video using youtubei.js filter semantics', async () => {
-  const source = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
+  const source = watchSource
   const method = source.match(/createLocalDashManifest: (async function \(videoInfo, includeThumbnails = false\) \{[\s\S]*?\n {4}\}),/)[1]
   const createManifest = new Function('getCompatibleAdaptiveFormats', `return (${method})`)(getCompatibleAdaptiveFormats)
   const streamingData = {

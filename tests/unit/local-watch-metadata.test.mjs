@@ -16,10 +16,10 @@ import { getAudioFormatLoudness } from '../../src/renderer/helpers/player/loudne
 import { MUSIC_MEDIA_TYPE } from '../../src/renderer/helpers/player/musicMediaType.js'
 import { withTimeoutFallback } from '../../src/sharedUtils.js'
 import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
+import { watchSource as source } from '../helpers/watch-source.mjs'
 
 const { parseLocalSubscriberCount, parseLocalTextRuns } = createLocalFeedParsers(() => false)
 
-const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const start = source.indexOf('    getVideoInformationLocal:')
 const end = source.indexOf('\n    },', start)
 const chapterStart = source.indexOf('    extractChaptersFromDescription:')

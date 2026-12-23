@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 import { isRecoverableNetworkError } from '../../src/renderer/helpers/networkRecovery.js'
@@ -7,8 +6,7 @@ import { getGoogleVideoProbeUrl } from '../../src/renderer/helpers/player/google
 import { captureLoad } from '../helpers/watch-capture-load.mjs'
 import { loadPlayerErrorRecoveryMethods } from '../helpers/watch-player-error-recovery.mjs'
 import { createPlaybackRecovery } from '../../src/renderer/views/Watch/playbackRecovery.js'
-
-const playerSource = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
+import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
 
 test('offline HTTP failure preserves the stream for Failed to fetch', async () => {
   const handle = loadPlayerErrorRecoveryMethods({
@@ -196,8 +194,7 @@ test('playback errors that need fresh streaming data do not wait for the network
 })
 
 test('offline errors do not suppress later failures from the retained player', () => {
-  const start = playerSource.indexOf('function handleError(error, context, details) {')
-  const source = playerSource.slice(start, playerSource.indexOf('// #region seek bar markers', start))
+  const source = playerStatement('function handleError(')
   const Code = { HTTP_ERROR: 1002, BAD_HTTP_STATUS: 1001 }
   const Category = { NETWORK: 1, TEXT: 2 }
   const emitted = []
@@ -216,7 +213,7 @@ test('offline errors do not suppress later failures from the retained player', (
     mediaTabId: 'test',
     process: { env: {} }
   }
-  const handle = vm.runInNewContext(`${source}\nhandleError`, context)
+  const handle = vm.runInNewContext(`${source}\nhandleError`, connectPlayerScope(context))
   const error = { code: 1002, severity: 2, category: 1, data: ['https://example.invalid/segment', new TypeError('Load failed')] }
   handle(error, 'shaka error handler')
   assert.equal(emitted.length, 0, 'offline failure must not trigger watch-page fallback')
@@ -417,10 +414,8 @@ test('non-visionOS DASH reloads only the player on network errors but falls back
 })
 
 test('resuming a stream via retryStreaming resets the segment timeout recovery window', () => {
-  const handleStart = playerSource.indexOf('let ignoreErrors = false')
-  const handleSource = playerSource.slice(handleStart, playerSource.indexOf('// #region seek bar markers', handleStart))
-  const retryStart = playerSource.indexOf('function retryStreaming() {')
-  const retrySource = playerSource.slice(retryStart, playerSource.indexOf('\n\nlet playerDestruction', retryStart))
+  const handleSource = playerStatement('function handleError(')
+  const retrySource = playerStatement('function retryStreaming(')
   let now = 1_000
   let retries = 0
   const emitted = []
@@ -429,6 +424,9 @@ test('resuming a stream via retryStreaming resets the segment timeout recovery w
   const context = {
     Date: { now: () => now },
     navigator: { onLine: true },
+    ignoreErrors: false,
+    segmentTimeoutsStartedAt: null,
+    SEGMENT_TIMEOUT_RECOVERY_MS: 60_000,
     shortsNavigationSuspended: { value: false },
     isSabrPlayback: { value: false },
     RequestType: { SEGMENT: 1 },
@@ -444,7 +442,7 @@ test('resuming a stream via retryStreaming resets the segment timeout recovery w
     mediaTabId: 'test',
     process: { env: {} }
   }
-  const { handleError, retryStreaming } = vm.runInNewContext(`${handleSource}\n${retrySource}\n({ handleError, retryStreaming })`, context)
+  const { handleError, retryStreaming } = vm.runInNewContext(`${handleSource}\n${retrySource}\n({ handleError, retryStreaming })`, connectPlayerScope(context))
   const timeout = { code: 1003, severity: 2, category: 1, data: ['https://example.invalid/segment', 1] }
 
   handleError(timeout, 'shaka error handler')

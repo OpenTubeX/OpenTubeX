@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { compileFunction } from 'node:vm'
 
-const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
+import { watchSource as source } from '../helpers/watch-source.mjs'
+
 const start = source.indexOf('    addToYouTubeWatchHistory() {')
 const end = source.indexOf('\n    },', start)
 const methods = compileFunction(

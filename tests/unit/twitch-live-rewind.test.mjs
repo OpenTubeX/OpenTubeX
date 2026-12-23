@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { useTwitchLiveRewind } from '../../src/renderer/components/FtShakaVideoPlayer/opentubex/useTwitchLiveRewind.js'
+import { connectPlayerScope, playerSource } from '../helpers/player-source.mjs'
 
 class FakeMediaElement {
   time = 0
@@ -46,9 +47,8 @@ test('a forward nudge behind the live playlist stays live, while a seek back loa
 
 for (const pauseDuringLoad of [false, true]) {
   test(`a source replacement before autoplay starts ${pauseDuringLoad ? 'stays paused after a pause during the load' : 'keeps playing it'}`, async () => {
-    const { readFile } = await import('node:fs/promises')
     const { runInNewContext } = await import('node:vm')
-    const source = await readFile(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
+    const source = playerSource
     const helper = ['isAwaitingAutoplay', 'isPausedByUser', 'hasLostMediaPosition', 'getCurrentTime', 'formatSwitchEndsPaused']
       .map(name => source.match(new RegExp(`^function ${name}\\([\\s\\S]*?^}`, 'm'))[0])
       .join('\n')
@@ -102,7 +102,7 @@ for (const pauseDuringLoad of [false, true]) {
         if (pauseDuringLoad) context.initialAutoplayCanceled = true
       },
     }
-    const switchSource = runInNewContext(`${helper}\n(${watcher})`, context)
+    const switchSource = runInNewContext(`${helper}\n(${watcher})`, connectPlayerScope(context))
     await switchSource(['legacy', 1], ['legacy', 0])
     assert.deepEqual(calls, ['pause', 'load', pauseDuringLoad ? 'pause' : 'play'])
   })

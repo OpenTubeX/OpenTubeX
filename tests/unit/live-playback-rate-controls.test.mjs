@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
 import { getDefaultPlayerMenuControls } from '../../src/renderer/helpers/playerMenuControls.js'
 import { CONTROL_BAR_BUTTON_DEFINITIONS, DEFAULT_CONTROL_BAR_BUTTONS, getRemovedControlBarButtons } from '../../src/renderer/helpers/controlBarButtons.js'
+import { connectPlayerScope, playerSource as source } from '../helpers/player-source.mjs'
 
-const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
 function computedSource(name) {
   const start = source.indexOf(`const ${name} = computed(() => {`)
   assert.notEqual(start, -1)
-  return source.slice(start, source.indexOf('\n})', start) + '\n})'.length)
+  // A var, so that the composables' objects find it in the scope
+  return source.slice(start, source.indexOf('\n})', start) + '\n})'.length).replace('const ', 'var ')
 }
 
 function controls(props, overflow = false, quickBar = true, playerIsLive = props.isLive) {
@@ -43,7 +43,7 @@ function controls(props, overflow = false, quickBar = true, playerIsLive = props
     'showLightsOffToggle', 'showHideVideoToggle', 'showMonoAudioToggle', 'showMusicModeToggle', 'showSkipSilenceButton', 'mirrorVideoPossible', 'rotateVideoPossible', 'showRotateScreenButton',
     'voiceOverTranslationAvailable', 'disableAbRepeat', 'seekHistoryAvailable',
   ]) state[name] = { value: false }
-  return vm.runInNewContext(`${computedSource('seekingIsPossible')}\n${computedSource('showPlaybackRateControls')}\n${computedSource('uiConfig')}\nuiConfig.value`, state)
+  return vm.runInNewContext(`${computedSource('seekingIsPossible')}\n${computedSource('showPlaybackRateControls')}\n${computedSource('uiConfig')}\nuiConfig.value`, connectPlayerScope(state))
 }
 
 for (const [label, props, expected, overflow] of [

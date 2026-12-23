@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
-const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
+import { connectPlayerScope, playerSource as source } from '../helpers/player-source.mjs'
+
 const handler = source.match(/^function updateSeekBarTooltip\(seekBarContainer, hoverTime, secondsPerPixel\) \{[\s\S]*?\n\}/m)[0]
 
 function createTooltip() {
@@ -19,7 +19,7 @@ function createTooltip() {
     mostReplayed: true,
     sponsorBlockLabel: '',
   }
-  const update = vm.runInNewContext(`(${handler})`, state)
+  const update = vm.runInNewContext(`(${handler})`, connectPlayerScope(state))
   return {
     state,
     thumbnailTime,

@@ -4,6 +4,7 @@ import test from 'node:test'
 import { createContext, runInContext, runInNewContext } from 'node:vm'
 import { effectScope, nextTick, reactive, toRaw, watch } from 'vue'
 import * as replayHelpers from '../../src/renderer/components/WatchVideoLiveChat/liveChatReplay.js'
+import { watchMembers } from '../helpers/watch-source.mjs'
 
 const source = readFileSync(new URL('../../src/renderer/components/WatchVideoLiveChat/WatchVideoLiveChat.vue', import.meta.url), 'utf8')
 const clearChat = source.slice(source.indexOf('function clearChat()'), source.indexOf('/**', source.indexOf('function clearChat()')))
@@ -94,10 +95,9 @@ test('live chat ignores playback updates and seeks', async t => {
 })
 
 test('the Watch seeking handler forwards the player position even before loading completes', async t => {
-  const watchSource = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
-  const handler = watchSource.slice(watchSource.indexOf('    handlePlayerSeeking() {'), watchSource.indexOf('    trackRecommendationWatch(time) {'))
+  const handler = watchMembers('handlePlayerSeeking')
   const handlePlayerSeeking = runInNewContext(`({${handler}}).handlePlayerSeeking`)
-  const progress = watchSource.slice(watchSource.indexOf('    getWatchedProgress: function () {'), watchSource.indexOf('    getTimestamp: function () {'))
+  const progress = watchMembers('getWatchedProgress')
   const getWatchedProgress = runInNewContext(`({${progress}}).getWatchedProgress`)
   const chat = setup(t)
   const watchState = {

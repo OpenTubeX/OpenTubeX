@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { createPlaybackRecovery } from '../../src/renderer/views/Watch/playbackRecovery.js'
 import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
+import { watchMembers, watchSource as source } from '../helpers/watch-source.mjs'
 
-const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
-const connectionHandler = source.slice(source.indexOf('    handleDownloadConnectionChange('), source.indexOf('    handleUpcomingPlaylistVideosChange('))
+const connectionHandler = watchMembers('handleDownloadConnectionChange')
 
 for (const expression of ['createLocalDashManifest(result, true)', 'createLocalDashManifest(result)', 'createInvidiousDashManifest(result)']) {
   test(`late ${expression} does not replace downloaded audio after connection loss`, async () => {
@@ -114,7 +113,7 @@ test('finishing an IP recovery script cannot reload a superseded offline downloa
   let reloads = 0
   let forgotten = 0
   const { runIpBlockRecoveryScriptAndReload } = runInNewContext(`({
-    ${source.slice(source.indexOf('    async runIpBlockRecoveryScriptAndReload()'), source.indexOf('    extractExpiryDateFromStreamingUrl:'))}
+    ${watchMembers('runIpBlockRecoveryScriptAndReload')}
   })`, {
     process: { env: { IS_ELECTRON: true } },
     window: {

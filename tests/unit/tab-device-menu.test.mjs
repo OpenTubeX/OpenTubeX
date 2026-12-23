@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 
+import { watchMembers } from '../helpers/watch-source.mjs'
+
 const source = (await readFile(new URL('../../src/renderer/helpers/tab-device-menu.js', import.meta.url), 'utf8'))
   .replace(/^import .*\n/gm, '').replace('export function', 'function')
 
@@ -73,10 +75,7 @@ test('device handoff reads each tab playback position when sending, independentl
 
 for (const sameVideo of [false, true]) {
   test(`sending during ${sameVideo ? 'a reload keeps its position' : 'same-tab navigation drops the previous video position'}`, async () => {
-    const watchSource = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
-    const start = watchSource.indexOf('    async reloadView(')
-    const end = watchSource.indexOf('\n    getPendingVideoTitle:', start)
-    const reload = vm.runInNewContext(`({ ${watchSource.slice(start, end)} }).reloadView`)
+    const reload = vm.runInNewContext(`({ ${watchMembers('reloadView')} }).reloadView`)
     const timestamps = { first: 125 }
     const { menu, calls } = setup({ timestamps })
     const nextId = sameVideo ? 'jNQXAC9IVRw' : 'aqz-KE-bpKQ'
@@ -112,10 +111,7 @@ for (const sameVideo of [false, true]) {
 }
 
 test('late time updates from the outgoing video cannot restore its handoff position', async () => {
-  const watchSource = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
-  const start = watchSource.indexOf('    handleTimeUpdate: function (')
-  const end = watchSource.indexOf('\n    addToHistory:', start)
-  const update = vm.runInNewContext(`({ ${watchSource.slice(start, end)} }).handleTimeUpdate`, {
+  const update = vm.runInNewContext(`({ ${watchMembers('handleTimeUpdate')} }).handleTimeUpdate`, {
     getShortsCompletionState: () => ({}),
   })
   const timestamps = {}

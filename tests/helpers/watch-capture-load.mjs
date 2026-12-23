@@ -1,7 +1,7 @@
-import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 
-const source = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
+import { watchSource as source } from './watch-source.mjs'
+
 const start = source.indexOf('    captureLoad: function (')
 
 /** The watch view's `captureLoad` method, for the views that tests build. */

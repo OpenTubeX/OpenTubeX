@@ -4,6 +4,8 @@ import vm from 'node:vm'
 import test from 'node:test'
 import { ref } from 'vue'
 
+import { watchSource } from '../helpers/watch-source.mjs'
+
 test('offline reloadCommentData preserves loaded comments without starting a request', async () => {
   const source = await readFile(new URL('../../src/renderer/components/CommentSection/CommentSection.vue', import.meta.url), 'utf8')
   const start = source.indexOf('function reloadCommentData(')
@@ -29,7 +31,7 @@ test('offline reloadCommentData preserves loaded comments without starting a req
 })
 
 test('changing videos clears the previous video SponsorBlock segments', async () => {
-  const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
+  const source = watchSource
   const start = source.indexOf('    resetVideoState: function (')
   const end = source.indexOf('\n    },', start)
   const reset = vm.runInNewContext(`({ ${source.slice(start, end)}\n} }).resetVideoState`, {

@@ -5,6 +5,7 @@ import { compileFunction } from 'node:vm'
 import { selectCastSource } from '../../src/renderer/helpers/player/castSource.js'
 import { castSourceAvailable } from '../../src/main/chromecast.js'
 import { YtDlpPlaybackSourceCache } from '../../src/renderer/helpers/player/ytDlpPlaybackCache.js'
+import { watchMembers } from '../helpers/watch-source.mjs'
 
 test('selects a complete H.264 MP4 rather than an adaptive track or an unsupported codec', () => {
   const formats = [
@@ -66,8 +67,7 @@ for (const type of ['application/x-mpegurl', 'application/vnd.apple.mpegurl']) {
   }
 }
 
-const watchCode = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
-const methodCode = watchCode.slice(watchCode.indexOf('    async getChromecastSource() {'), watchCode.indexOf('    handleVideoPlay() {'))
+const methodCode = watchMembers('getChromecastSource')
 
 test('Cast refreshes reuse normal yt-dlp playback cache entries without subtitle extraction', async () => {
   const code = await readFile(new URL('../../src/renderer/helpers/player/ytDlpPlayback.js', import.meta.url), 'utf8')

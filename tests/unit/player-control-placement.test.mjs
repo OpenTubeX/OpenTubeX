@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
 import { CONTROL_BAR_BUTTON_DEFINITIONS, DEFAULT_CONTROL_BAR_BUTTONS, getRemovedControlBarButtons } from '../../src/renderer/helpers/controlBarButtons.js'
 import { getDefaultPlayerMenuControls, withoutControlBarButtons } from '../../src/renderer/helpers/playerMenuControls.js'
+import { connectPlayerScope, playerSource as source } from '../helpers/player-source.mjs'
 
-const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
 function computedSource(name) {
   const start = source.indexOf(`const ${name} = computed(() => {`)
   assert.notEqual(start, -1)
-  return source.slice(start, source.indexOf('\n})', start) + '\n})'.length)
+  // A var, so that the composables' objects find it in the scope
+  return source.slice(start, source.indexOf('\n})', start) + '\n})'.length).replace('const ', 'var ')
 }
 
 function controls({ props = {}, overflow = false, controlBarButtons = DEFAULT_CONTROL_BAR_BUTTONS, hidden = [], menuOrder = getDefaultPlayerMenuControls(false), screenshot = false, mobile = false } = {}) {
@@ -45,7 +45,7 @@ function controls({ props = {}, overflow = false, controlBarButtons = DEFAULT_CO
     'voiceOverTranslationAvailable', 'disableAbRepeat', 'seekHistoryAvailable',
   ]) state[name] = { value: false }
   state.enableScreenshot = { value: screenshot }
-  return vm.runInNewContext(`${computedSource('seekingIsPossible')}\n${computedSource('showPlaybackRateControls')}\n${computedSource('uiConfig')}\nuiConfig.value`, state)
+  return vm.runInNewContext(`${computedSource('seekingIsPossible')}\n${computedSource('showPlaybackRateControls')}\n${computedSource('uiConfig')}\nuiConfig.value`, connectPlayerScope(state))
 }
 
 const BAR_WITH_MENU_CONTROLS = ['quality', 'playbackRate', 'audioTracks', 'loop', ...DEFAULT_CONTROL_BAR_BUTTONS]

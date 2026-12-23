@@ -1,21 +1,14 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 import { usesInvidiousApi } from '../../src/apiBackends.js'
 import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
-
-const readSource = path => readFileSync(new URL(`../../src/renderer/${path}`, import.meta.url), 'utf8')
-  .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-  .replace(/^export /gm, '')
+import { watchMembers } from '../helpers/watch-source.mjs'
 
 for (const metadataOnly of [false, true]) {
   test(`watch fallback warns once before a direct ${metadataOnly ? 'downloaded metadata' : 'playback'} request`, async () => {
-    const source = readSource('views/Watch/Watch.js')
-    const start = source.indexOf('    getVideoInformationInvidious:')
-    const end = source.indexOf('\n    async runIpBlockRecoveryScriptAndReload()', start)
     const events = []
-    const methods = vm.runInNewContext(`({${source.slice(start, end)}})`, {
+    const methods = vm.runInNewContext(`({${watchMembers('getVideoInformationInvidious')}})`, {
       initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
       getConnectionState: () => 'online',
       invidiousGetVideoInformation: async () => { throw new Error('Invidious failed') },
@@ -46,11 +39,8 @@ for (const metadataOnly of [false, true]) {
 
 for (const [kind, message] of [['private', 'This video is private'], ['restricted', 'Sign in to confirm your age']]) {
   test(`a ${kind} video error from Invidious does not replace playback that yt-dlp already started`, async () => {
-    const source = readSource('views/Watch/Watch.js')
-    const start = source.indexOf('    getVideoInformationInvidious:')
-    const end = source.indexOf('\n    async runIpBlockRecoveryScriptAndReload()', start)
     const errors = []
-    const methods = vm.runInNewContext(`({${source.slice(start, end)}})`, {
+    const methods = vm.runInNewContext(`({${watchMembers('getVideoInformationInvidious')}})`, {
       initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
       getConnectionState: () => 'online',
       invidiousGetVideoInformation: async () => { throw new Error(message) },

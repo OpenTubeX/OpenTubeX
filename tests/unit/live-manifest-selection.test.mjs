@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 import { getLiveDvrWindowSeconds } from '../../src/renderer/helpers/player/liveManifest.js'
+import { watchSource as source } from '../helpers/watch-source.mjs'
 
-const source = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const start = source.indexOf('          if (useRemoteManifest) {')
 const end = source.indexOf('          this.streamingDataExpiryDate', start)
 const selectManifest = vm.runInNewContext(`(function (result, androidLiveHlsManifestUrl, androidLiveDashManifestUrl) {

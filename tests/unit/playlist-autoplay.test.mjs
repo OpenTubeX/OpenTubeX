@@ -15,9 +15,9 @@ import {
 import { parseInRequestLanguage } from '../../src/renderer/helpers/youtube-text.js'
 import { isExternalMediaHistoryId, savedVideoRoute } from '../../src/renderer/helpers/externalMediaHistory.js'
 import { shuffleItems } from '../../src/renderer/helpers/playlistSession.js'
+import { watchSource } from '../helpers/watch-source.mjs'
 
 const playlistSource = readFileSync(new URL('../../src/renderer/components/WatchVideoPlaylist/WatchVideoPlaylist.vue', import.meta.url), 'utf8')
-const watchSource = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 function extractSourceBetweenMarkers(source, start, end) {
   const from = source.indexOf(start)
   const to = source.indexOf(end, from)

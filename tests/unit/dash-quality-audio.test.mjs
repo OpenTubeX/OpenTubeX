@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 
+import { connectPlayerScope, playerSource } from '../helpers/player-source.mjs'
+
 test('a quality change keeps an unlabeled audio language instead of the default audio', async () => {
-  const source = await readFile(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
+  const source = playerSource
   const setDashQualitySource = source.match(/^function setDashQuality\([\s\S]*?^}/m)[0]
   const variant = (id, language, height) => ({ id, language, label: null, width: height * 16 / 9, height, active: id === 'de-1080' })
   const variants = [
@@ -25,7 +26,7 @@ test('a quality change keeps an unlabeled audio language instead of the default 
     getDashQualityFromDimensions: (width, height) => Math.min(width, height),
     findMostSimilarAudioBandwidth: tracks => tracks[0],
   }
-  const setDashQuality = runInNewContext(`(${setDashQualitySource})`, context)
+  const setDashQuality = runInNewContext(`(${setDashQualitySource})`, connectPlayerScope(context))
 
   setDashQuality(360, undefined, undefined, { language: 'de' })
   assert.equal(selected, 'de-360')

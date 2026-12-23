@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 import { channelPreferences } from '../helpers/channel-preferences.mjs'
+import { watchSource as source } from '../helpers/watch-source.mjs'
 
-const source = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 function watchMethod(name, globals = {}) {
   const start = source.indexOf(`    ${name}`)
   const end = source.indexOf('\n    },', start)

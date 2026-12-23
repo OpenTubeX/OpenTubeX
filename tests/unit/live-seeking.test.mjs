@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
-const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
+import { connectPlayerScope, playerSource as source } from '../helpers/player-source.mjs'
+
 const start = source.indexOf('\nconst seekingIsPossible = computed(() => {') + 1
 const end = source.indexOf('\n})', start) + '\n})'.length
 
 function canSeekLive(props) {
-  return vm.runInNewContext(`${source.slice(start, end)}\nseekingIsPossible.value`, {
+  return vm.runInNewContext(`${source.slice(start, end)}\nseekingIsPossible.value`, connectPlayerScope({
     computed: getter => ({ value: getter() }),
     props: { isLive: true, playbackEngine: 'built-in', ...props }
-  })
+  }))
 }
 
 for (const playbackEngine of ['yt-dlp']) {
@@ -85,6 +85,7 @@ function absoluteSeekFixture(props) {
     handleVideoResize() {},
     handlePause() {},
     noteSeekHistoryJump() {},
+    seekHistoryJump: null,
     emit() {},
     canSeek: () => seekingAllowed,
     accumulatedSeekSeconds: 5,
@@ -103,7 +104,7 @@ function absoluteSeekFixture(props) {
     assert.ok(match, `missing ${name}`)
     return match[0]
   }).join('\n')
-  const api = vm.runInNewContext(`${functions}\nregisterMediaSessionHandlers();\n({ pause, setCurrentTime, handleSeekBarInput, handleSeekBarMouseChange, handleCanPlay })`, state)
+  const api = vm.runInNewContext(`${functions}\nregisterMediaSessionHandlers();\n({ pause, setCurrentTime, handleSeekBarInput, handleSeekBarMouseChange, handleCanPlay })`, connectPlayerScope(state))
   return { state, ...api }
 }
 
@@ -222,7 +223,7 @@ for (const manifestType of [null, 'DASH']) {
         getManifest: () => { manifestReads++; return manifestType === null ? null : {} }
       }
     })
-    vm.runInNewContext(`${source.slice(loadedStart, loadedEnd)}\n}\nhandleLoaded()`, state)
+    vm.runInNewContext(`${source.slice(loadedStart, loadedEnd)}\n}\nhandleLoaded()`, connectPlayerScope(state))
     assert.equal(manifestReads, 0, 'playback detection must not use the deprecated manifest getter')
     assert.equal(state.pendingMetadataSeek, manifestType === null ? null : 5)
     if (manifestType !== null) return
@@ -382,7 +383,7 @@ for (const manifestType of [null, 'DASH']) {
       }
       const match = source.match(/^async function loadPlaybackSource\([^]*?\n}/m)
       assert.ok(match)
-      const loadPlaybackSource = vm.runInNewContext(`${match[0]}\nloadPlaybackSource`, {
+      const loadPlaybackSource = vm.runInNewContext(`${match[0]}\nloadPlaybackSource`, connectPlayerScope({
         player,
         video: { value: mediaElement },
         pendingMetadataSeek: null,
@@ -396,7 +397,7 @@ for (const manifestType of [null, 'DASH']) {
         loadedPlaybackSource: { value: null },
         props: { videoId: 'video', playbackEngine: 'built-in', format: 'legacy' },
         console: { warn() {} }
-      })
+      }))
       await loadPlaybackSource('https://example.com/video', 15, 'video/webm')
       assert.equal(manifestReads, 0, 'playback detection must not use the deprecated manifest getter')
       assert.deepEqual(startTimeUpdates, manifestType === null ? [null] : [])
@@ -424,7 +425,7 @@ function replacePendingSource () {
     },
     async unload () { calls.push('unload') },
   }
-  const methods = vm.runInNewContext(`${functions.join('\n')}\n({ loadPlaybackSource, unloadForFormatSwitch })`, {
+  const methods = vm.runInNewContext(`${functions.join('\n')}\n({ loadPlaybackSource, unloadForFormatSwitch })`, connectPlayerScope({
     process: { env: {} },
     console: { warn () {} },
     foregroundLoadAbortController: null,
@@ -443,7 +444,7 @@ function replacePendingSource () {
     playerUnloading: false,
     shaka: { Player: { LoadMode: { SRC_EQUALS: 'src' } } },
     interruptSourceLoad () { interruptions++ },
-  })
+  }))
   const first = methods.loadPlaybackSource('first', 0, 'video/mp4').catch(() => {})
   const second = methods.loadPlaybackSource('second', 0, 'video/mp4')
   return {

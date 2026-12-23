@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { compileFunction } from 'node:vm'
 import { sampleRecommendationPlayback } from '../../src/recommendation-learning.js'
+import { watchSource as source } from '../helpers/watch-source.mjs'
 
-const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const playbackMethod = source.slice(source.indexOf('    isPlaybackPaused() {'), source.indexOf('    handleChromecastState(state)'))
 const method = source.slice(source.indexOf('    trackRecommendationWatch(time) {'), source.indexOf('    async flushRecommendationWatch()'))
 

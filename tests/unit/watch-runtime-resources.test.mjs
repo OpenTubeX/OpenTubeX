@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 
-const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
+import { watchSource as source } from '../helpers/watch-source.mjs'
+
 const lifecycle = source.slice(source.indexOf('    activateWatchRuntime()'), source.indexOf('\n    async cleanupWatchRuntime()'))
 const reset = source.slice(source.indexOf('    resetAutoplayInterruptionTimeout() {'), source.indexOf('\n    updatePlaybackRate('))
 

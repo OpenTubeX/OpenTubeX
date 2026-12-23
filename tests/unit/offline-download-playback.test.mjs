@@ -8,13 +8,10 @@ import { isYouTubeHostname } from '../../src/youTubeHostname.js'
 import { applySource } from '../../src/renderer/helpers/player/playbackSource.js'
 import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
 import { downloadedFileMimeType, isSectionDownload } from '../../src/renderer/helpers/downloadPlayback.js'
+import { watchMembers } from '../helpers/watch-source.mjs'
 
-const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
-function method(name, next) {
-  return source.slice(source.indexOf(`    ${name}:`), source.indexOf(`    ${next}`))
-}
 // The computed download that applyDownloadedPlaybackSource plays by default.
-const { preferredDownload } = runInNewContext(`({ ${method('preferredDownload', 'localPlaybackDownloads')} })`, {
+const { preferredDownload } = runInNewContext(`({ ${watchMembers('preferredDownload')} })`, {
   process: { env: {} },
 })
 
@@ -23,10 +20,10 @@ for (const [android, backend, mode] of [[false, 'Local', 'video'], [true, 'Invid
     let requests = 0
     const pendingMetadata = () => { requests++; return new Promise(() => {}) }
     const methods = runInNewContext(`({
-      ${method('applyDownloadedPlaybackSource', 'cacheOnlinePlaybackSource')}
-      ${method('finishDownloadedPlaybackWithoutMetadata', 'onMountedDependOnLocalStateLoading()')}
-      ${method('getVideoInformationLocal', 'getVideoInformationInvidious')}
-      ${method('getVideoInformationInvidious', 'async runIpBlockRecoveryScriptAndReload()')}
+      ${watchMembers('applyDownloadedPlaybackSource')}
+      ${watchMembers('finishDownloadedPlaybackWithoutMetadata', 'scheduleDownloadedPlaybackFallback', 'finishMetadataLoad', 'settleDownloadedPlaybackFallback')}
+      ${watchMembers('getVideoInformationLocal', 'applyLateWatchNext')}
+      ${watchMembers('getVideoInformationInvidious', 'getIpBlockMessage')}
     })`, {
       process: { env: { IS_CAPACITOR: android } },
       Capacitor: { convertFileSrc: path => path.replace('content:/', 'https://localhost/_capacitor_content_') },
@@ -91,9 +88,9 @@ for (const backend of ['Local', 'Invidious']) {
     let requests = 0
     const pendingMetadata = () => { requests++; metadataStarted(); return new Promise(resolve => { resolveMetadata = resolve }) }
     const methods = runInNewContext(`({
-      ${method('getVideoInformationLocal', 'getVideoInformationInvidious')}
-      ${method('getVideoInformationInvidious', 'async runIpBlockRecoveryScriptAndReload()')}
-      ${source.slice(source.indexOf('    handleDownloadConnectionChange('), source.indexOf('    handleUpcomingPlaylistVideosChange('))}
+      ${watchMembers('getVideoInformationLocal', 'applyLateWatchNext')}
+      ${watchMembers('getVideoInformationInvidious', 'getIpBlockMessage')}
+      ${watchMembers('handleDownloadConnectionChange')}
     })`, {
       getConnectionState: () => 'online',
       initializeNetworkRecovery: () => ({ ready: Promise.resolve(true) }),
@@ -142,9 +139,9 @@ for (const backend of ['Local', 'Invidious']) {
     const pendingMetadata = () => { metadataStarted(); return new Promise((resolve, reject) => { rejectMetadata = reject }) }
     const timers = new Map()
     const methods = runInNewContext(`({
-      ${method('getVideoInformationLocal', 'getVideoInformationInvidious')}
-      ${method('getVideoInformationInvidious', 'async runIpBlockRecoveryScriptAndReload()')}
-      ${method('scheduleDownloadedPlaybackFallback', 'onMountedDependOnLocalStateLoading()')}
+      ${watchMembers('getVideoInformationLocal', 'applyLateWatchNext')}
+      ${watchMembers('getVideoInformationInvidious', 'getIpBlockMessage')}
+      ${watchMembers('scheduleDownloadedPlaybackFallback', 'finishMetadataLoad', 'settleDownloadedPlaybackFallback')}
     })`, {
       DOWNLOADED_PLAYBACK_METADATA_TIMEOUT_MS: 3000,
       setTimeout: (callback, delay) => { const id = timers.size + 1; timers.set(id, { callback, delay }); return id },
@@ -201,7 +198,7 @@ for (const backend of ['Local', 'Invidious']) {
 
 test('a download waits for its metadata while only family friendly videos are allowed', () => {
   const timers = []
-  const methods = runInNewContext(`({ ${method('scheduleDownloadedPlaybackFallback', 'onMountedDependOnLocalStateLoading()')} })`, {
+  const methods = runInNewContext(`({ ${watchMembers('scheduleDownloadedPlaybackFallback', 'finishMetadataLoad', 'settleDownloadedPlaybackFallback')} })`, {
     DOWNLOADED_PLAYBACK_METADATA_TIMEOUT_MS: 3000,
     setTimeout: callback => timers.push(callback),
     clearTimeout() {},
@@ -215,7 +212,7 @@ test('a download waits for its metadata while only family friendly videos are al
 
 test('a download waits for its metadata while the download records are still loading', () => {
   const timers = []
-  const methods = runInNewContext(`({ ${method('scheduleDownloadedPlaybackFallback', 'onMountedDependOnLocalStateLoading()')} })`, {
+  const methods = runInNewContext(`({ ${watchMembers('scheduleDownloadedPlaybackFallback', 'finishMetadataLoad', 'settleDownloadedPlaybackFallback')} })`, {
     DOWNLOADED_PLAYBACK_METADATA_TIMEOUT_MS: 3000,
     setTimeout: callback => timers.push(callback),
     clearTimeout() {},
@@ -235,7 +232,7 @@ test('a download waits for its metadata while the download records are still loa
 
 test('only a download opened from the downloads plays without metadata while only family friendly videos are allowed', () => {
   const { finishDownloadedPlaybackWithoutMetadata } = runInNewContext(
-    `({ ${method('finishDownloadedPlaybackWithoutMetadata', 'scheduleDownloadedPlaybackFallback')} })`
+    `({ ${watchMembers('finishDownloadedPlaybackWithoutMetadata')} })`
   )
   const applied = []
   const play = query => finishDownloadedPlaybackWithoutMetadata.call({
@@ -253,7 +250,7 @@ test('only a download opened from the downloads plays without metadata while onl
 test('a download keeps waiting when family friendly mode is turned on during the timeout', () => {
   let fallback
   let played = false
-  const methods = runInNewContext(`({ ${method('scheduleDownloadedPlaybackFallback', 'onMountedDependOnLocalStateLoading()')} })`, {
+  const methods = runInNewContext(`({ ${watchMembers('scheduleDownloadedPlaybackFallback', 'finishMetadataLoad', 'settleDownloadedPlaybackFallback')} })`, {
     DOWNLOADED_PLAYBACK_METADATA_TIMEOUT_MS: 3000,
     setTimeout: callback => { fallback = callback },
     clearTimeout() {},
@@ -274,7 +271,7 @@ test('a download keeps waiting when family friendly mode is turned on during the
 })
 
 test('metadata that arrives after a download started playing is cached', () => {
-  const methods = runInNewContext(`({ ${method('finishMetadataLoad', 'settleDownloadedPlaybackFallback')} })`)
+  const methods = runInNewContext(`({ ${watchMembers('finishMetadataLoad')} })`)
   for (const [downloadedPlaybackWithoutMetadata, isLoading, expected] of [[true, false, 1], [false, true, 0]]) {
     let cached = 0
     const watch = { ...methods, downloadedPlaybackWithoutMetadata, isLoading, updateVideoMetadataCache() { cached++ } }
@@ -285,7 +282,7 @@ test('metadata that arrives after a download started playing is cached', () => {
 
 test('history keeps its stored metadata while a download plays without metadata', () => {
   const saved = []
-  const methods = runInNewContext(`({ ${method('addToHistory', 'keepHistoryEntryAlive(')} })`, { Date, trackAppExitWrite: write => write })
+  const methods = runInNewContext(`({ ${watchMembers('addToHistory', 'writeHistory', 'engageHistory', 'startPlaybackHistory')} })`, { Date, trackAppExitWrite: write => write })
   const watch = {
     ...methods,
     localFilePlayback: true,
@@ -305,7 +302,7 @@ test('history keeps its stored metadata while a download plays without metadata'
 
 for (const android of [false]) {
   test(`${android ? 'Android' : 'Electron'} selects the requested path among duplicate downloaded video IDs`, () => {
-    const methods = runInNewContext(`({ ${method('applyDownloadedPlaybackSource', 'cacheOnlinePlaybackSource')} })`, {
+    const methods = runInNewContext(`({ ${watchMembers('applyDownloadedPlaybackSource')} })`, {
       process: { env: { IS_CAPACITOR: android } },
       Capacitor: { convertFileSrc: path => `native:${path}` },
       downloadedFileMimeType,

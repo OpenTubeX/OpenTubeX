@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
-const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
+import { connectPlayerScope, playerSource as source } from '../helpers/player-source.mjs'
 
 function fixture(t, { time = 50, live = false, capacitor = false } = {}) {
   t.mock.timers.enable({ apis: ['setTimeout'] })
@@ -44,7 +43,7 @@ function fixture(t, { time = 50, live = false, capacitor = false } = {}) {
     assert.ok(match, `missing ${name}`)
     return match[0]
   }).join('\n')
-  const api = vm.runInNewContext(`${functions}\n({ ${names.join(', ')} })`, state)
+  const api = vm.runInNewContext(`${functions}\n({ ${names.join(', ')} })`, connectPlayerScope(state))
   return { state, writes, ...api }
 }
 

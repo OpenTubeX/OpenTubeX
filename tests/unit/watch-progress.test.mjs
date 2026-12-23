@@ -1,25 +1,25 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { isHistoryEntryWatched } from '../../src/history.js'
 import { addAppExitTask, removeAppExitTask, runAppExitTasks, trackAppExitWrite } from '../../src/renderer/helpers/appExit.js'
 import { createWatchTimeTracker } from '../../src/renderer/helpers/watchTimeTracker.js'
+import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
+import { watchMembers } from '../helpers/watch-source.mjs'
 
-const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const { _saveWatchProgress, addToHistory, writeHistory } = runInNewContext(`({
-  ${source.slice(source.indexOf('    _saveWatchProgress('), source.indexOf('    fetchVideoDislikes:'))}
-  ${source.slice(source.indexOf('    addToHistory:'), source.indexOf('    keepHistoryEntryAlive('))}
+  ${watchMembers('_saveWatchProgress')}
+  ${watchMembers('addToHistory', 'writeHistory', 'engageHistory', 'startPlaybackHistory')}
 })`, { isHistoryEntryWatched, trackAppExitWrite: write => write })
 
 const timestampMethods = runInNewContext(`({
-  ${source.slice(source.indexOf('    getWatchedProgress:'), source.indexOf('    getPlaylistState:'))}
+  ${watchMembers('getWatchedProgress', 'getTimestamp')}
 })`)
 
 test('receiver buffering resets watched-time accounting without changing pause state', () => {
   let now = Date.now()
   const { isPlaybackPaused } = runInNewContext(`({
-    ${source.slice(source.indexOf('    isPlaybackPaused()'), source.indexOf('    handleChromecastState('))}
+    ${watchMembers('isPlaybackPaused')}
   })`)
   const view = { isPlaybackPaused, chromecastStatus: { paused: false, buffering: false } }
   const tracker = createWatchTimeTracker(
@@ -131,15 +131,18 @@ test('timestamp actions use the active receiver position and return to local pla
   assert.equal(view.getTimestamp(), 0)
 })
 
-const playerSource = await readFile(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
-const seekingHandler = playerSource.slice(playerSource.indexOf('function isEndSeekPosition()'), playerSource.indexOf('function handleSeeked()'))
+const seekingHandler = ['function isEndSeekPosition(', 'function handleSeeking('].map(playerStatement).join('\n')
 
 function fixture(existing = true) {
   const element = Object.assign(new EventTarget(), {
     currentTime: 11 * 3600,
   })
   const hasPlaybackPosition = { value: false }
-  const handleSeeking = runInNewContext(`${seekingHandler}; handleSeeking`, {
+  const handleSeeking = runInNewContext(`${seekingHandler}; handleSeeking`, connectPlayerScope({
+    mediaFrameLoaded: false,
+    startPositionSeekPending: false,
+    seekRevealsFrame: false,
+    rewindOnResumePausedAt: null,
     hasPlaybackPosition,
     playbackEnded: { value: false },
     shortsNavigationSuspended: { value: false },
@@ -150,7 +153,7 @@ function fixture(existing = true) {
     sleepTimer: { checkChapterBoundary() {} },
     syncPlayPauseControlIcons() {},
     emit() {},
-  })
+  }))
   const player = {
     hasLoaded: false,
     get hasPlaybackPosition() { return hasPlaybackPosition.value },
@@ -247,7 +250,7 @@ test('a save before the first history write lands keeps a watched mark that is s
 
 test('late /next metadata replaces the /player metadata once the pending history write lands', async () => {
   const { refreshHistoryMetadata } = runInNewContext(`({
-    ${source.slice(source.indexOf('    refreshHistoryMetadata:'), source.indexOf('    addToHistory:'))}
+    ${watchMembers('refreshHistoryMetadata')}
   })`)
   const history = new Map()
   let finishFirstWrite
@@ -374,9 +377,9 @@ test('a save while the startup history read failed keeps the stored record once 
 })
 
 test('joining the history with progress saving off keeps the stored progress the startup read missed, and saves the playlist after it', async () => {
-  const playlistSource = source.slice(source.indexOf('    lastViewedPlaylistUpdate:'), source.indexOf('    sortWatchedVideosLast:'))
+  const playlistSource = watchMembers('lastViewedPlaylistUpdate')
   const { startPlaybackHistory, lastViewedPlaylistUpdate } = runInNewContext(`({
-    ${source.slice(source.indexOf('    startPlaybackHistory()'), source.indexOf('    keepHistoryEntryAlive('))}
+    ${watchMembers('startPlaybackHistory')}
     ${playlistSource.slice(0, playlistSource.lastIndexOf('    /**'))}
   })`, { isHistoryEntryWatched, process: { env: {} } })
   const stored = { videoId: 'aaaaaaaaaaa', watchProgress: 30, isWatched: false }
@@ -424,9 +427,9 @@ test('joining the history with progress saving off keeps the stored progress the
 })
 
 test('while history is deferred, the playlist is saved after the next record write that succeeds, also for a cached entry', async () => {
-  const playlistSource = source.slice(source.indexOf('    lastViewedPlaylistUpdate:'), source.indexOf('    sortWatchedVideosLast:'))
+  const playlistSource = watchMembers('lastViewedPlaylistUpdate')
   const { startPlaybackHistory, lastViewedPlaylistUpdate } = runInNewContext(`({
-    ${source.slice(source.indexOf('    startPlaybackHistory()'), source.indexOf('    keepHistoryEntryAlive('))}
+    ${watchMembers('startPlaybackHistory')}
     ${playlistSource.slice(0, playlistSource.lastIndexOf('    /**'))}
   })`, { isHistoryEntryWatched, process: { env: {} } })
   const writes = []

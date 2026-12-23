@@ -14,6 +14,7 @@ import {
   stepSeekHistoryBack,
   stepSeekHistoryForward,
 } from '../../src/renderer/helpers/player/seekHistory.js'
+import { connectPlayerScope, playerSource } from '../helpers/player-source.mjs'
 
 /** @param {import('../../src/renderer/helpers/player/seekHistory.js').SeekHistory} history */
 const positionsOf = history => history.entries.map(({ position }) => position)
@@ -74,8 +75,6 @@ test('shares a video\'s history between the players showing it', () => {
   assert.equal(second.value, EMPTY_SEEK_HISTORY)
 })
 
-const playerSource = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
-
 function recorder() {
   const state = {
     now: 0,
@@ -98,7 +97,7 @@ function recorder() {
     assert.ok(match, `missing ${name}`)
     return match[0]
   }).join('\n')
-  const { noteSeekHistoryJump } = vm.runInNewContext(`${functions}\n({ noteSeekHistoryJump })`, state)
+  const { noteSeekHistoryJump } = vm.runInNewContext(`${functions}\n({ noteSeekHistoryJump })`, connectPlayerScope(state))
   const seek = (target, after = 0) => {
     state.now += after
     noteSeekHistoryJump(target)

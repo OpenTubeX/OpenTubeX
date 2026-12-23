@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 import { loadPlayerErrorRecoveryMethods } from '../helpers/watch-player-error-recovery.mjs'
 import { createPlaybackRecovery } from '../../src/renderer/views/Watch/playbackRecovery.js'
+import { watchSource } from '../helpers/watch-source.mjs'
 
-const watchSource = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const start = watchSource.indexOf('    isSabrVideoStream() {')
 const end = watchSource.indexOf('\n    /**', watchSource.indexOf('    isSabrAudioStream() {'))
 const MANIFEST_TYPE_SABR = 'application/sabr+json'

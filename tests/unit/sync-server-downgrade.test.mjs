@@ -57,6 +57,7 @@ import { syncSubscriptionSeenVideos, syncSubscriptionSeenPosts } from '../../src
 import { mergeRssFeedSeenItems, syncRssFeedSeenItems } from '../../src/renderer/helpers/rssFeedSeenItems.js'
 import * as profileSettings from '../../src/profileSettings.js'
 import { settleRunningTimers } from '../helpers/fake-timers.mjs'
+import { watchMembers } from '../helpers/watch-source.mjs'
 
 const collectionContext = privacy.syncCollectionContext
 
@@ -4342,15 +4343,8 @@ for (const rememberHistory of [false, true]) {
       await f.actions.refreshSyncServerEvents(f.context)
       assert.equal(opened.length, 1)
 
-      const watchSource = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
-      const checkTimestamp = vm.runInNewContext(`(${watchSource.slice(
-      watchSource.indexOf('    checkIfTimestamp: function () {') + '    checkIfTimestamp: '.length,
-      watchSource.indexOf('\n\n    consumeTimestamp:')
-    ).trim().replace(/,$/, '')})`)
-      const startTime = vm.runInNewContext(`(${watchSource.slice(
-      watchSource.indexOf('    startTimeSeconds: function () {') + '    startTimeSeconds: '.length,
-      watchSource.indexOf('\n\n    /**', watchSource.indexOf('    startTimeSeconds: function () {'))
-    ).trim().replace(/,$/, '')})`)
+      const checkTimestamp = vm.runInNewContext(`({ ${watchMembers('checkIfTimestamp')} }).checkIfTimestamp`)
+      const startTime = vm.runInNewContext(`({ ${watchMembers('startTimeSeconds')} }).startTimeSeconds`)
       const watch = {
         tabRoute: { query: Object.fromEntries(new URL(opened[0], 'https://localhost').searchParams) },
         isLoading: false,
@@ -4364,18 +4358,9 @@ for (const rememberHistory of [false, true]) {
       }
       checkTimestamp.call(watch)
       assert.equal(startTime.call(watch), Math.floor(position))
-      const consumeTimestamp = vm.runInNewContext(`(${watchSource.slice(
-      watchSource.indexOf('    consumeTimestamp: async function () {') + '    consumeTimestamp: '.length,
-      watchSource.indexOf('\n\n    handleFormatChange:')
-    ).trim().replace(/,$/, '')})`)
-      const loaded = vm.runInNewContext(`(${watchSource.slice(
-      watchSource.indexOf('    handleVideoLoaded: function (mediaMetadata) {') + '    handleVideoLoaded: '.length,
-      watchSource.indexOf('\n\n    checkIfPlaylist:')
-    ).trim().replace(/,$/, '')})`)
-      const startPlaybackHistory = vm.runInNewContext(`(function ${watchSource.slice(
-      watchSource.indexOf('    startPlaybackHistory() {') + '    '.length,
-      watchSource.indexOf('\n\n    keepHistoryEntryAlive(currentSeconds) {')
-    ).trim().replace(/,$/, '')})`, { process: { env: { IS_CAPACITOR: true, IS_ELECTRON: false, IS_ANDROID: true, IS_NATIVE: true } } })
+      const consumeTimestamp = vm.runInNewContext(`({ ${watchMembers('consumeTimestamp')} }).consumeTimestamp`)
+      const loaded = vm.runInNewContext(`({ ${watchMembers('handleVideoLoaded')} }).handleVideoLoaded`)
+      const startPlaybackHistory = vm.runInNewContext(`({ ${watchMembers('startPlaybackHistory')} }).startPlaybackHistory`, { process: { env: { IS_CAPACITOR: true, IS_ELECTRON: false, IS_ANDROID: true, IS_NATIVE: true } } })
       const savedPositions = []
       Object.assign(watch, {
         preparingVideoLoadGeneration: null,

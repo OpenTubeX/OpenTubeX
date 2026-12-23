@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
-const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
+import { connectPlayerScope, playerSource as source } from '../helpers/player-source.mjs'
+
 const handler = source.match(/^function handleControlsContainerWheel\(event\) \{[\s\S]*?\n\}/m)[0]
 
 class ElementStub {
@@ -30,7 +30,7 @@ function wheel (target, settings, modifiers = {}) {
     mouseScrollVolumeHandler: () => calls.push('volume'),
     mouseScrollSkipHandler: () => calls.push('seek'),
   }
-  const handle = vm.runInNewContext(`(${handler})`, state)
+  const handle = vm.runInNewContext(`(${handler})`, connectPlayerScope(state))
   handle({ target, ...modifiers })
   return calls
 }

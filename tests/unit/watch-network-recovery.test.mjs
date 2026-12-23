@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict'
 import { usesInvidiousApi } from '../../src/apiBackends.js'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 import { createNetworkRecovery } from '../../src/renderer/helpers/networkRecovery.js'
 import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
+import { watchSource as source } from '../helpers/watch-source.mjs'
 
-const source = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const start = source.indexOf('    getVideoInformationLocal: async function (')
 const end = source.indexOf('\n    async runIpBlockRecoveryScriptAndReload()', start)
 const methodsSource = source.slice(start, end)

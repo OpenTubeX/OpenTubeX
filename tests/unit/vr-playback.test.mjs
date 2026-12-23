@@ -5,6 +5,7 @@ import { compileFunction } from 'node:vm'
 import { captureLoad } from '../helpers/watch-capture-load.mjs'
 import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
 import { applySource, snapshotSource } from '../../src/renderer/helpers/player/playbackSource.js'
+import { watchSource as watchCode } from '../helpers/watch-source.mjs'
 
 const code = await readFile(new URL('../../src/renderer/helpers/player/ytDlpPlayback.js', import.meta.url), 'utf8')
 const loaderCode = code.slice(code.indexOf('async function loadYtDlpPlaybackSource('))
@@ -164,7 +165,6 @@ test('ordinary videos keep the first playable DASH source', async () => {
   assert.deepEqual(attempts, [0])
 })
 
-const watchCode = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const { resolveVrProjection } = loadVideoInfoLoadMethods()
 const LOCAL_VR_START = '            vrHlsManifestUrl = await this.resolveVrProjection({'
 const INVIDIOUS_VR_START = '              const vrHlsManifestUrl = await this.resolveVrProjection({'

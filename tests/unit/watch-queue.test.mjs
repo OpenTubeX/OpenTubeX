@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { createStore } from 'vuex'
@@ -16,11 +15,10 @@ import watchQueue, {
   watchQueueMutations,
   persistWatchQueue,
 } from '../../src/renderer/store/modules/watch-queue.js'
+import { connectPlayerScope, playerSource, playerStatement } from '../helpers/player-source.mjs'
+import { watchSource } from '../helpers/watch-source.mjs'
 
-const playerSource = await readFile(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
-const autoplayStart = playerSource.indexOf('const autoplayInOpenedTab = computed(')
-const autoplayEnd = playerSource.indexOf('\n})', autoplayStart) + '\n})'.length
-const autoplaySource = playerSource.slice(autoplayStart, autoplayEnd)
+const autoplaySource = ['const autoplayInOpenedTab = computed(', 'const autoplayVideos = computed('].map(playerStatement).join('\n')
 
 function video (videoId) {
   return { videoId, title: `Video ${videoId}` }
@@ -179,7 +177,7 @@ for (const [name, route, expected] of [
   ['opens a queued video from its download', undefined, { path: '/watch/local', query: { downloadId: '7' } }],
 ]) {
   test(`queue advancement ${name}`, async () => {
-    const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
+    const source = watchSource
     const { playNextQueuedVideo: playNext, queuedRoutePath, watchRouteWithoutTimestamp, watchRouteForVideo } = watchMethods(source, ['playNextQueuedVideo', 'queuedRoutePath', 'watchRouteWithoutTimestamp', 'watchRouteForVideo'])
     const navigations = []
     const removed = []
@@ -216,7 +214,7 @@ function watchMethods(source, names) {
 }
 
 test('bedtime and the daily limit stop autoplay only after the queued videos', async () => {
-  const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
+  const source = watchSource
   const { continueAfterVideoEnded, showWellbeingPromptAtEnd } = watchMethods(source, ['continueAfterVideoEnded', 'showWellbeingPromptAtEnd'])
   const prompts = []
   const watch = {
@@ -242,7 +240,7 @@ test('bedtime and the daily limit stop autoplay only after the queued videos', a
 })
 
 test('the playlist a queue interrupted continues once, and starts when autoplay advanced or a skip left a playing video', async () => {
-  const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
+  const source = watchSource
   const route = { path: '/watch/next', query: { playlistId: 'playlist', playlistItemId: 'item' } }
   const pushes = []
   const watch = {
@@ -295,7 +293,7 @@ test('the playlist a queue interrupted continues once, and starts when autoplay 
 })
 
 test('a queued video from another playlist keeps the interrupted playlist to continue with', async () => {
-  const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
+  const source = watchSource
   const original = { path: '/watch/a2', query: { playlistId: 'a' } }
   const queue = [
     { videoId: 'b1', queueItemId: 1, route: { path: '/watch/b1', query: { playlistId: 'b' } } },
@@ -327,7 +325,7 @@ test('a queued video from another playlist keeps the interrupted playlist to con
 })
 
 test('queued downloads explicitly start after loading even when general autoplay is disabled', async () => {
-  const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
+  const source = watchSource
   const methods = watchMethods(source, ['playNextQueuedVideo', 'queuedRoutePath', 'handleVideoLoaded', 'watchRouteWithoutTimestamp'])
   const watch = {
     ...methods,
@@ -365,7 +363,7 @@ test('queued downloads explicitly start after loading even when general autoplay
 })
 
 test('playlist and recommendation autoplay start the next video even when general autoplay is disabled', async () => {
-  const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
+  const source = watchSource
   const methods = watchMethods(source, ['playNextVideoNow', 'handleUnavailablePlaylistVideoSkipped', 'restartCurrentVideo', 'watchRouteForVideo'])
   const actions = []
   const watch = {
@@ -408,7 +406,7 @@ test('playlist and recommendation autoplay start the next video even when genera
 // A reload after a stream error adds oneTimeTimestamp to the current route
 for (const timestamp of ['', '&timestamp=0.25', '&oneTimeTimestamp=12']) {
   test(`a queued duplicate of the current download replays${timestamp ? ` from a route with ${timestamp.slice(1)}` : ' without a route change'}`, async () => {
-    const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
+    const source = watchSource
     const methods = watchMethods(source, ['playNextQueuedVideo', 'queuedRoutePath', 'restartCurrentVideo', 'watchRouteWithoutTimestamp'])
     const route = { path: '/watch/saved', query: { downloadId: '42' } }
     const actions = []
@@ -429,9 +427,9 @@ for (const timestamp of ['', '&timestamp=0.25', '&oneTimeTimestamp=12']) {
 }
 
 test('queued autoplay ends after playback starts so later source loads obey the preference', async () => {
-  const playing = playerSource.slice(playerSource.indexOf('function handlePlaying() {'), playerSource.indexOf('function handleWaiting() {'))
+  const playing = playerStatement('function handlePlaying(')
   const autoplayRequested = ref(true)
-  const autoplay = runInNewContext(`${autoplaySource}\n${playing}\nautoplayVideos.value; handlePlaying(); autoplayVideos.value`, {
+  const autoplay = runInNewContext(`${autoplaySource}\n${playing}\nautoplayVideos.value; handlePlaying(); autoplayVideos.value`, connectPlayerScope({
     autoplayRequested,
     computed,
     suppressInitialAutoplay: false,
@@ -445,14 +443,14 @@ test('queued autoplay ends after playback starts so later source loads obey the 
     startPaidPromotionTimer() {},
     emit() {},
     process: { env: {} },
-  })
+  }))
   assert.equal(autoplay, false, 'a consumed queue request must not leave autoplay enabled for later source loads')
 })
 
 test('an explicit queue request starts a SABR replacement without re-enabling preference autoplay', () => {
   const autoplayRequested = ref(false)
   const isActiveTab = ref(true)
-  const autoplay = runInNewContext(autoplaySource + '\nautoplayVideos', {
+  const autoplay = runInNewContext(autoplaySource + '\nautoplayVideos', connectPlayerScope({
     autoplayRequested,
     isActiveTab,
     presentedOutsideTab: { value: false },
@@ -460,7 +458,7 @@ test('an explicit queue request starts a SABR replacement without re-enabling pr
     computed,
     suppressInitialAutoplay: true,
     store: { getters: { getAutoplayVideos: true } },
-  })
+  }))
   assert.equal(autoplay.value, false, 'a paused SABR replacement must stay paused')
   autoplayRequested.value = true
   assert.equal(autoplay.value, true, 'a later explicit queue request must start')
@@ -484,7 +482,7 @@ for (const format of ['dash', 'legacy']) {
     for (const [loadCase, [switchArgs, restartsSource]] of Object.entries(initialLoadCases)) {
       const restart = queued && restartsSource
       test(`${queued ? 'queued' : 'manual'} ${format} ${loadCase} ${restart ? 'start at zero' : 'preserve the requested start'}`, async () => {
-        const firstLoad = playerSource.slice(playerSource.indexOf('async function performFirstLoad('), playerSource.indexOf('\n/**', playerSource.indexOf('async function performFirstLoad(')))
+        const firstLoad = playerStatement('async function performFirstLoad(')
         const switchStart = playerSource.indexOf('  async ([newFormat, newSourceKey], [oldFormat, oldSourceKey]) => {')
         const initialSwitch = playerSource.slice(switchStart, playerSource.indexOf('    const video_ = video.value', switchStart)) + '\n}'
         const starts = []
@@ -518,7 +516,7 @@ for (const format of ['dash', 'legacy']) {
           process: { env: {} },
           Date,
         }
-        await runInNewContext(`(async () => { ${firstLoad}\nconst initialSwitch = ${initialSwitch}; await ${switchArgs ? `initialSwitch(${switchArgs})` : 'performFirstLoad()'} })()`, context)
+        await runInNewContext(`(async () => { ${firstLoad}\nconst initialSwitch = ${initialSwitch}; await ${switchArgs ? `initialSwitch(${switchArgs})` : 'performFirstLoad()'} })()`, connectPlayerScope(context))
         assert.deepEqual(starts, starts.map(() => restart ? 0 : 2))
         assert.ok(starts.length > 0)
       })

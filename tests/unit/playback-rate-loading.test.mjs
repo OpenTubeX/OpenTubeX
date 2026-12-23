@@ -4,8 +4,8 @@ import test from 'node:test'
 import vm from 'node:vm'
 import { nextTick, reactive, ref } from 'vue'
 import { normalizePlaybackRate, usePlaybackRate } from '../../src/renderer/components/FtShakaVideoPlayer/opentubex/usePlaybackRate.js'
+import { connectPlayerScope, playerSource as source } from '../helpers/player-source.mjs'
 
-const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
 const barSource = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/player-components/QuickPlaybackRateBar.js', import.meta.url), 'utf8')
 
 /**
@@ -77,12 +77,12 @@ function fixture(music, controllerReady = false, { musicMode = false, playerHand
     assert.ok(match, `missing ${name}`)
     return match[0]
   }).join('\n')
-  const playerFunctions = vm.runInNewContext(`${functions}\n;({ ${names.join(', ')} })`, state)
+  const playerFunctions = vm.runInNewContext(`${functions}\n;({ ${names.join(', ')} })`, connectPlayerScope(state))
   playerFunctions.setUpQuickPlaybackRateBar()
 
   const select = vm.runInNewContext(
     `(${barSource.match(/ {2}setPlaybackRate_\(rate\) \{[^]*?\n {2}}/)[0].replace('setPlaybackRate_(rate)', 'function (rate)')})`,
-    { quickPlaybackRateBarContexts: new Map([[state.ui.getControls, { events: state.events }]]), CustomEvent },
+    connectPlayerScope({ quickPlaybackRateBarContexts: new Map([[state.ui.getControls, { events: state.events }]]), CustomEvent }),
   )
   const bar = { controls: state.ui.getControls, player, updateButtonStates_() {} }
   return {

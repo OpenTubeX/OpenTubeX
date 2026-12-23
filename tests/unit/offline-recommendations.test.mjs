@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile, isSectionDownload } from '../../src/renderer/helpers/downloadPlayback.js'
+import { watchSource as source } from '../helpers/watch-source.mjs'
 
-const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const computed = runInNewContext(`({${source.slice(source.indexOf('    offlineDownloadSuggestions:'), source.indexOf('    hasScheduledPremiereStarted:'))}})`, {
   downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile, isSectionDownload, isVideoHiddenByPreferences: () => false,
 })

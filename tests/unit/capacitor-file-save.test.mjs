@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 import { loadPlatformFiles, loadPlatformFolders } from '../helpers/platform-files.mjs'
+import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
 
 const source = await readFile(new URL('../../src/renderer/helpers/utils.js', import.meta.url), 'utf8')
 const saveSource = source.match(/export async function writeFileWithPicker\([\s\S]*?^\}/m)[0].replace('export ', '')
@@ -94,8 +95,7 @@ for (const [name, mimeType, content] of [
   })
 }
 
-const playerSource = await readFile(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
-const screenshotSource = playerSource.split('// #region screenshots')[1].split('// #endregion screenshots')[0]
+const screenshotSource = playerStatement('async function takeScreenshot(')
 
 function loadScreenshot({ directory = 'content://documents/tree/screenshots', chosenDirectory, mode = 'default_folder', image = new Blob(['frame'], { type: 'image/png' }) } = {}) {
   const saved = []
@@ -111,7 +111,7 @@ function loadScreenshot({ directory = 'content://documents/tree/screenshots', ch
     },
   }
   const chooseAndroidDirectory = async () => chosenDirectory
-  const takeScreenshot = vm.runInNewContext(`${screenshotSource}\ntakeScreenshot`, {
+  const takeScreenshot = vm.runInNewContext(`${screenshotSource}\ntakeScreenshot`, connectPlayerScope({
     process: { env: { IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true } },
     video: { value: video },
     timestampNote: { value: null },
@@ -130,7 +130,7 @@ function loadScreenshot({ directory = 'content://documents/tree/screenshots', ch
     t: key => key,
     console,
     document: { createElement: () => ({ getContext: () => ({ drawImage() {} }), toBlob: callback => callback(image), remove() {} }) },
-  })
+  }))
   return { takeScreenshot, saved, copied, settings, video, toasts }
 }
 

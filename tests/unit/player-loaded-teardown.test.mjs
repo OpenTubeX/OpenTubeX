@@ -1,20 +1,15 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 import { nextTick, ref } from 'vue'
 
-const playerSource = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
-// Includes coalesceTracksChanged, which only handleLoaded uses
-const handleLoadedSource = playerSource.slice(
-  playerSource.indexOf('const tracksChangedBatches = new WeakMap()'),
-  playerSource.indexOf('async function unloadForFormatSwitch() {')
-)
+import { connectPlayerScope, playerStatement } from '../helpers/player-source.mjs'
 
-const wrapSelectionSource = playerSource.slice(
-  playerSource.indexOf('function wrapTextTrackSelection() {'),
-  playerSource.indexOf('const playerWidth = computed(')
-)
+// Includes coalesceTracksChanged, which only handleLoaded uses
+const handleLoadedSource = ['const tracksChangedBatches =', 'async function coalesceTracksChanged(', 'function addVideoCaption(', 'async function handleLoaded(']
+  .map(playerStatement).join('\n')
+
+const wrapSelectionSource = playerStatement('function wrapTextTrackSelection(')
 
 function createLoad () {
   let releaseCaption
@@ -25,7 +20,7 @@ function createLoad () {
     getTextTracks: () => { calls.push('getTextTracks'); return [] },
   }
   const releases = []
-  const context = vm.createContext({
+  const context = vm.createContext(connectPlayerScope({
     shortsPaused: ref(false),
     isPausedByUser: element => element.paused,
     video: ref({ paused: true, duration: 30, videoWidth: 0, videoHeight: 0 }),
@@ -57,7 +52,7 @@ function createLoad () {
     refreshAbRepeatMarkers() {},
     refreshTimestampNoteMarkers() {},
     applyPendingPresentationModes() {},
-  })
+  }))
   const handleLoaded = vm.runInContext(`${handleLoadedSource}\nhandleLoaded`, context)
   return { context, player, calls, start: () => handleLoaded(), releaseCaption: () => releaseCaption(), releases }
 }

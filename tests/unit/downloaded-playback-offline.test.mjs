@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
 import test from 'node:test'
 
-const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
+import { watchSource as source } from '../helpers/watch-source.mjs'
+
 for (const method of ['getVideoInformationLocal', 'getVideoInformationInvidious']) {
   test(`${method} opens a downloaded file offline without waiting for metadata`, async () => {
     const start = source.indexOf(`    ${method}:`)

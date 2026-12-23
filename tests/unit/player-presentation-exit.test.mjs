@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
-const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
+import { connectPlayerScope, playerSource as source } from '../helpers/player-source.mjs'
+
 const start = source.indexOf('async function exitPresentationModes() {')
 const exitSource = source.slice(start, source.indexOf('\n/**', start))
 
@@ -16,7 +16,7 @@ function createExit({ native = true, active = true, eventBeforePromise = false }
     isFullscreen.value = false
     calls.push('close docks')
   })
-  const exit = vm.runInNewContext(`${exitSource}\nexitPresentationModes`, {
+  const exit = vm.runInNewContext(`${exitSource}\nexitPresentationModes`, connectPlayerScope({
     document,
     isFullscreen,
     fullWindowEnabled,
@@ -34,7 +34,7 @@ function createExit({ native = true, active = true, eventBeforePromise = false }
     nextTick: async () => { calls.push('render') },
     fullWindowAnimation: { cancel: () => calls.push('cancel animation') },
     console,
-  })
+  }))
   return { exit, document, calls }
 }
 
