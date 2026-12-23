@@ -584,13 +584,13 @@ const recorded = {
     ],
     getChannel: [
       { name: 'refuses an ID that is no string', args: [5], rejects: /^invalid channel ID$/ },
-      { name: 'reads the channel', args: [channelId], result: { channelId }, reply: { channelId } },
+      { name: 'replies with the channel as text', args: [channelId], result: { channelId }, reply: JSON.stringify({ channelId }) },
     ],
     getChannels: [{ name: 'refuses IDs that are no list', args: [channelId], rejects: /^invalid channel IDs$/ }],
     getPlaylistCounts: [{ name: 'refuses IDs that are no list', args: ['PL'], rejects: /^invalid playlist IDs$/ }],
     findVideos: [
       { name: 'refuses IDs that are no list', args: [{}], rejects: /^invalid channel IDs$/ },
-      { name: 'reads the videos', args: [[channelId]], result: [], calls: [['findVideos', [[channelId]]]], reply: [] },
+      { name: 'replies with the videos as text', args: [[channelId]], result: [{ videoId: 'a' }], calls: [['findVideos', [[channelId]]]], reply: '[{"videoId":"a"}]' },
     ],
     getStats: [{ name: 'sends nothing', result: { channels: 1 }, reply: { channels: 1 } }],
     deleteAll: [{ name: 'sends nothing', result: 3, reply: 3 }],
