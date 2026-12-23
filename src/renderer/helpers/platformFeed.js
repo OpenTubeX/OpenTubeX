@@ -230,11 +230,8 @@ function toCacheDocuments(feed, historyByChannel) {
  * module does not open the feed-cache datastore when no channels are followed.
  */
 let platformFeedCacheLoadPromise = null
-/**
- * Whether the cache loaded, also when that failed. Until then, the feed can't
- * tell whether it is empty or still has to load.
- */
-export const platformFeedCacheReady = shallowRef(false)
+/** Whether the cache loaded, also when that failed */
+const platformFeedCacheReady = shallowRef(false)
 function loadPlatformFeedCache() {
   platformFeedCacheLoadPromise ??= loadMigratedFeedCache(feedCache, {
     localStorageKeys: ['platformFeed', 'platformFeedHistory'],
@@ -561,6 +558,16 @@ function platformFeedMissesChannels(skipped = new Set()) {
     return !cached.has(key) && !skipped.has(key)
   })
 }
+
+/**
+ * Whether the feed loads or is about to, as its cache loads first and channels
+ * followed during a refresh load after it. Until then, it can't tell whether
+ * it is empty.
+ */
+export const platformFeedLoading = computed(() => platformFeedRefreshing.value || (
+  getFollowedChannels().length > 0 &&
+  (!platformFeedCacheReady.value || (crossWindowRefresh.checkPending.value && platformFeedMissesChannels()))
+))
 
 /**
  * Loads the feed when its cached items don't cover the followed channels.
