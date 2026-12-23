@@ -243,7 +243,7 @@ async function loadModule(path, names, context) {
   return vm.runInNewContext(`${moduleSource}\n({ ${names.join(', ')} })`, context)
 }
 
-const crawler = () => loadModule('../../src/renderer/helpers/channelIndexCrawler.js', ['walkChannelIndexTab', 'channelRequests'], {
+const crawler = () => loadModule('../../src/renderer/helpers/channelIndexCrawler.js', ['walkChannelIndexTab', 'channelRequests', 'nextChannelToIndex'], {
   ...channelIndex,
   AbortController,
   setTimeout: (...args) => setTimeout(...args),
@@ -290,6 +290,38 @@ test('the background indexer saves a tab while it loads it, so an interrupted wa
   assert.equal((await walk(null)).complete, true)
   assert.deepEqual(await tabOrder(Index), ids)
   assert.equal(typeof (await Index.getChannel('UCchannel')).channel.complete.videos, 'number')
+})
+
+test('the background indexer saves the videos of every channel before it goes through any in full', async () => {
+  const { nextChannelToIndex } = await crawler()
+  const HOUR = 60 * 60 * 1000
+  const now = 1000 * HOUR
+  const states = new Map()
+  const next = (ids) => {
+    const { channelId, videosOnly, waitMs } = nextChannelToIndex(ids, states, now)
+    return [channelId, videosOnly, waitMs]
+  }
+  const saved = { tabs: ['videos', 'playlists'], complete: { videos: 1 } }
+  const unsaved = { tabs: ['videos', 'playlists'], complete: {} }
+
+  states.set('videosDone', { ...saved, crawledAt: now - 1, crawlFailed: false, crawledVideosOnly: true })
+  assert.deepEqual(next(['videosDone', 'new']), ['new', true, 0])
+  // Interrupted ones retry their videos before others continue with the rest,
+  // also when an older version, which didn't separate the two, started them
+  states.set('failed', { ...unsaved, crawledAt: now - 7 * HOUR, crawlFailed: true, crawledVideosOnly: true })
+  states.set('failedBefore', { ...unsaved, crawledAt: now - 8 * HOUR, crawlFailed: true })
+  assert.deepEqual(next(['videosDone', 'failed', 'failedBefore']), ['failedBefore', true, 0])
+  assert.deepEqual(next(['videosDone', 'failed']), ['failed', true, 0])
+  states.set('failed', { ...unsaved, crawledAt: now - HOUR, crawlFailed: true, crawledVideosOnly: true })
+  assert.deepEqual(next(['videosDone', 'failed']), ['videosDone', false, 0])
+  // Even when a tab can't be saved completely, the rest follows
+  states.set('videosDone', { ...unsaved, crawledAt: now - 1, crawlFailed: false, crawledVideosOnly: true })
+  assert.deepEqual(next(['videosDone']), ['videosDone', false, 0])
+  // Indexed in full, a channel waits for its daily check
+  states.set('videosDone', { ...saved, crawledAt: now - 23.5 * HOUR, crawlFailed: false, crawledVideosOnly: false })
+  assert.deepEqual(next(['videosDone']), [null, false, HOUR / 2])
+  states.set('videosDone', { ...saved, crawledAt: now - 25 * HOUR, crawlFailed: false })
+  assert.deepEqual(next(['videosDone']), ['videosDone', false, 0])
 })
 
 test('a background indexer request that never answers fails the channel, and pages that only repeat end a tab', async t => {

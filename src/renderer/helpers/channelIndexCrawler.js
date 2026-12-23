@@ -1,7 +1,7 @@
 import { watch } from 'vue'
 
 import { usesInvidiousApi } from '../../apiBackends'
-import { channelIndexItemId } from '../../channelIndex'
+import { CHANNEL_INDEX_VIDEO_TABS, channelIndexItemId, hasCompleteChannelIndexVideos } from '../../channelIndex'
 import {
   createIndexedTabWriter,
   getIndexedChannels,
@@ -39,10 +39,11 @@ import { isPageGestureActive } from './pageGestures'
 
 /**
  * Indexes the subscribed channels in the background when the user turns it
- * on, see src/channelIndex.js: every page of each channel's tabs and the
- * videos of its playlists once, then the new items and changed playlists about
- * once a day. Requests go out one at a time with pauses, and only from one
- * window.
+ * on, see src/channelIndex.js: every page of each channel's video tabs, so
+ * that searches find the videos of all channels soon, then its other tabs and
+ * the videos of its playlists, and after that the new items and changed
+ * playlists about once a day. Requests go out one at a time with pauses, and
+ * only from one window.
  */
 
 const LOCK_NAME = 'opentubex-channel-index-crawler'
@@ -178,29 +179,45 @@ async function pause(ms, signal) {
 }
 
 /**
- * The channel that is due next: one never indexed, then the one indexed longest ago.
+ * @typedef {object} CrawlState the parts of a channel's saved details that tell when to index it
+ * @property {number} [crawledAt]
+ * @property {boolean} [crawlFailed]
+ * @property {boolean} [crawledVideosOnly] missing for channels that older versions indexed
+ * @property {string[]} [tabs]
+ * @property {Record<string, number | null>} [complete]
+ */
+
+/**
+ * When a channel is due, and whether for its video tabs only: until those are
+ * saved, a channel is indexed without its other tabs and playlists.
+ * @param {CrawlState | undefined} state
+ */
+function nextCrawl(state) {
+  if (typeof state?.crawledAt !== 'number') return { due: 0, videosOnly: !hasCompleteChannelIndexVideos(state) }
+  if (state.crawlFailed) {
+    return { due: state.crawledAt + FAILED_RETRY_MS, videosOnly: state.crawledVideosOnly ?? !hasCompleteChannelIndexVideos(state) }
+  }
+  return { due: state.crawledVideosOnly ? 0 : state.crawledAt + RECRAWL_INTERVAL_MS, videosOnly: false }
+}
+
+/**
+ * The channel that is due next: one whose videos aren't saved yet, then the
+ * one that has been due the longest, such as one never indexed in full.
  * @param {string[]} channelIds
- * @param {Map<string, { crawledAt?: number, crawlFailed?: boolean }>} states
+ * @param {Map<string, CrawlState>} states
  * @param {number} now
- * @returns {{ channelId: string | null, waitMs: number }}
+ * @returns {{ channelId: string | null, videosOnly: boolean, waitMs: number }}
  */
 export function nextChannelToIndex(channelIds, states, now) {
-  let next = null
-  let nextDue = Infinity
+  let next = { channelId: null, videosOnly: false, due: now + MAX_IDLE_MS }
   for (const channelId of channelIds) {
-    const state = states.get(channelId)
-    const due = typeof state?.crawledAt === 'number'
-      ? state.crawledAt + (state.crawlFailed ? FAILED_RETRY_MS : RECRAWL_INTERVAL_MS)
-      : 0
-    if (due < nextDue) {
-      next = channelId
-      nextDue = due
-    }
+    const { due, videosOnly } = nextCrawl(states.get(channelId))
+    const videosFirst = videosOnly && due <= now
+    if (videosFirst === next.videosOnly ? due < next.due : videosFirst) next = { channelId, videosOnly: videosFirst, due }
   }
-  if (next === null) return { channelId: null, waitMs: MAX_IDLE_MS }
-  return nextDue <= now
-    ? { channelId: next, waitMs: 0 }
-    : { channelId: null, waitMs: Math.min(nextDue - now, MAX_IDLE_MS) }
+  return next.due <= now
+    ? { channelId: next.channelId, videosOnly: next.videosOnly, waitMs: 0 }
+    : { channelId: null, videosOnly: false, waitMs: next.due - now }
 }
 
 /**
@@ -399,8 +416,9 @@ function invidiousApi() {
  * @param {object} api see `localApi`
  * @param {() => Promise<void>} wait
  * @param {AbortSignal} signal
+ * @param {boolean} videosOnly whether to index only its video tabs
  */
-async function indexChannel(channelId, api, wait, signal) {
+async function indexChannel(channelId, api, wait, signal, videosOnly) {
   // Responses that arrive after the indexer stopped are dropped
   const checkStopped = () => {
     if (signal.aborted) throw new Stopped()
@@ -413,7 +431,7 @@ async function indexChannel(channelId, api, wait, signal) {
     await saveIndexedChannel({ channelId, ...channel.details })
 
     let playlists = []
-    for (const tab of TABS) {
+    for (const tab of videosOnly ? CHANNEL_INDEX_VIDEO_TABS : TABS) {
       if (!channel.details.tabs.includes(tab)) continue
       await wait()
       const known = new Set((indexed?.tabs[tab] ?? []).map(doc => doc.itemId))
@@ -466,7 +484,7 @@ export function startChannelIndexCrawler(store) {
       await pause(START_DELAY_MS, signal)
       // When each channel was indexed. Only this indexer records that, so the
       // states stay current without reading every channel's again for each one.
-      /** @type {Map<string, { crawledAt?: number, crawlFailed?: boolean }>} */
+      /** @type {Map<string, CrawlState>} */
       let states = new Map()
       const read = new Set()
       const stopWatchingClears = onChannelIndexCleared(() => {
@@ -481,7 +499,7 @@ export function startChannelIndexCrawler(store) {
             for (const doc of await getIndexedChannels(unread)) states.set(doc.channelId, doc)
             for (const channelId of unread) read.add(channelId)
           }
-          const { channelId, waitMs } = nextChannelToIndex(channelIds, states, Date.now())
+          const { channelId, videosOnly, waitMs } = nextChannelToIndex(channelIds, states, Date.now())
           if (channelId === null) {
             await pause(waitMs, signal)
             // Read them again, such as after another indexer changed them
@@ -493,19 +511,19 @@ export function startChannelIndexCrawler(store) {
           const api = process.env.SUPPORTS_LOCAL_API && !usesInvidiousApi(backend) ? localApi() : invidiousApi()
           // Until it finishes, the channel counts as failed, so that after the
           // app closed during it, the others go first instead of it starting over
-          await setIndexedChannelCrawled(channelId, true)
-          states.set(channelId, { ...states.get(channelId), crawledAt: Date.now(), crawlFailed: true })
+          await setIndexedChannelCrawled(channelId, true, videosOnly)
+          states.set(channelId, { ...states.get(channelId), crawledAt: Date.now(), crawlFailed: true, crawledVideosOnly: videosOnly })
           let failed = false
           try {
-            await indexChannel(channelId, api, () => pause(REQUEST_PAUSE_MS, signal), signal)
+            await indexChannel(channelId, api, () => pause(REQUEST_PAUSE_MS, signal), signal, videosOnly)
           } catch (error) {
             if (error instanceof Stopped || signal.aborted) throw new Stopped()
             console.warn(`Unable to index channel ${channelId}`, error)
             failed = true
           }
           if (signal.aborted) throw new Stopped()
-          await setIndexedChannelCrawled(channelId, failed)
-          states.set(channelId, { ...states.get(channelId), crawledAt: Date.now(), crawlFailed: failed })
+          await setIndexedChannelCrawled(channelId, failed, videosOnly)
+          states.set(channelId, { ...states.get(channelId), crawledAt: Date.now(), crawlFailed: failed, crawledVideosOnly: videosOnly })
           await pause(CHANNEL_PAUSE_MS, signal)
         }
       } finally {

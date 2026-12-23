@@ -1,3 +1,5 @@
+import { toRaw } from 'vue'
+
 import i18n from '../i18n/index'
 import store from '../store/index'
 import { isTextInUnreadableLanguage } from './comment-translations'
@@ -81,6 +83,18 @@ export function getCachedPreferredVideoTitle(videoId, translatedTitle) {
   const showsOriginal = showsOriginalText(original, translatedTitle)
   if (showsOriginal instanceof Promise) return null
   return showsOriginal ? original : translatedTitle
+}
+
+/**
+ * The title that cards show for a video instead of the one YouTube sent: the
+ * one from DeArrow, or the untranslated one, as far as the caches hold them.
+ * @param {{ videoId: string, title?: string | null }} video
+ * @returns {string | null}
+ */
+export function getCachedShownTitle({ videoId, title }) {
+  const deArrowTitle = store.getters.getUseDeArrowTitles ? toRaw(store.getters.getDeArrowCache)[videoId]?.title : null
+  if (deArrowTitle) return deArrowTitle
+  return store.getters.getAvoidTranslation === 'entire_app' ? getCachedPreferredVideoTitle(videoId, title) : null
 }
 
 /**

@@ -1,4 +1,4 @@
-import { ALIAS_WEIGHT, GROUP_WEIGHT, MAX_VIDEO_MATCHES, SEARCH_ONLY_PENALTY, createSharedTextScorer, insertMatch, normalizeCommandText, queryTokens, scoreQuery } from './commandPalette.js'
+import { ALIAS_WEIGHT, GROUP_WEIGHT, MAX_VIDEO_MATCHES, SEARCH_ONLY_PENALTY, compareMatches, createSharedTextScorer, insertMatch, normalizeCommandText, queryTokens, scoreQuery } from './commandPalette.js'
 import { runCooperatively, runSynchronously } from './cooperativeTask.js'
 import { downloadFileTitle, isDownloadPlaybackSupported, isExternalMediaDownload, playsDownloadFile } from './downloadPlayback.js'
 import { getExternalMediaHistoryId, isExternalMediaHistoryId } from './externalMediaHistory.js'
@@ -31,6 +31,7 @@ export function createSubscriptionVideoIndex(context, videos) {
  * @property {string} group
  * @property {string[]} icon
  * @property {(video: object) => unknown} run
+ * @property {(video: object) => string | null} [shownTitle] the title cards show instead of the video's own, if any
  */
 
 /**
@@ -42,8 +43,10 @@ export function createSubscriptionVideoIndex(context, videos) {
  * @property {object[]} videos
  * @property {LocalVideoSection[]} sections
  * @property {string[]} keys identify each entry across scans, as its position doesn't
- * @property {string[]} labels normalized titles
+ * @property {string[]} labels normalized titles, as cards show them
  * @property {number[]} labelMasks the `textCharacterMask` of each label
+ * @property {Map<number, { title: string, ownLabel: string }>} shownTitles the entries that cards show under
+ *   another title, with it and their normalized own one
  * @property {string[]} authors normalized channel names
  * @property {string[]} identifiers normalized video IDs
  * @property {Map<string, string>} normalizedAuthors channels repeat across videos, so they share their normalized names
@@ -63,7 +66,7 @@ function createLocalVideoIndex(iterate) {
 }
 
 /**
- * The best matching videos of the indexes, as palette commands, in the order
+ * The best matching videos of each index, as palette commands, in the order
  * `filterCommandPaletteCommands` ranks them.
  * @param {LocalVideoIndex[]} indexes
  * @param {string} query
@@ -97,9 +100,10 @@ function * searchSteps(indexes, query, locale) {
   const shared = createSharedTextScorer(locale)
   const normalize = text => normalizeCommandText(text, locale)
   /** @type {{ index: number, score: number, part: number, position: number }[]} */
-  const best = []
+  const matches = []
   for (let part = 0; part < indexes.length; part++) {
     const index = indexes[part]
+    const best = []
     if (index.locale !== locale) {
       resetLocalVideoIndex(index)
       index.locale = locale
@@ -116,6 +120,8 @@ function * searchSteps(indexes, query, locale) {
         shared.score(token, index.authors[position]) + ALIAS_WEIGHT,
         fuzzyTextScore(token, index.identifiers[position]) + ALIAS_WEIGHT
       )
+      const shown = index.shownTitles.get(position)
+      if (shown) score = Math.min(score, fuzzyTextScore(token, shown.ownLabel) + ALIAS_WEIGHT)
       return score <= GROUP_WEIGHT ? score : Math.min(score, shared.score(token, section.group) + GROUP_WEIGHT)
     }
     for (; ; position++) {
@@ -127,8 +133,9 @@ function * searchSteps(indexes, query, locale) {
         insertMatch(best, { score: score + SEARCH_ONLY_PENALTY, index: part * 2 ** 32 + position, part, position }, MAX_VIDEO_MATCHES)
       }
     }
+    matches.push(...best)
   }
-  return best.map(({ part, position }) => (
+  return matches.sort(compareMatches).map(({ part, position }) => (
     localVideoCommand(indexes[part], position, `videos.local.${part}.${position}`)
   ))
 }
@@ -157,7 +164,12 @@ function readLocalVideo(index, normalize) {
   index.videos.push(video)
   index.sections.push(section)
   index.keys.push(key)
-  const label = normalize(videoLabel(video))
+  let label = normalize(videoLabel(video))
+  const shownTitle = section.shownTitle?.(video)
+  if (shownTitle && shownTitle !== video.title) {
+    index.shownTitles.set(index.labels.length, { title: shownTitle, ownLabel: label })
+    label = normalize(shownTitle)
+  }
   index.labels.push(label)
   index.labelMasks.push(textCharacterMask(label))
   const author = videoAuthor(video)
@@ -183,6 +195,7 @@ function resetLocalVideoIndex(index) {
   index.keys = []
   index.labels = []
   index.labelMasks = []
+  index.shownTitles = new Map()
   index.authors = []
   index.identifiers = []
   index.normalizedAuthors = new Map()
@@ -209,12 +222,13 @@ function localVideoCommand(index, position, id) {
   const video = index.videos[position]
   const section = index.sections[position]
   const author = videoAuthor(video)
+  const shownTitle = index.shownTitles.get(position)?.title
   return {
     id,
-    label: videoLabel(video),
+    label: shownTitle ?? videoLabel(video),
     group: section.group,
     detail: [section.source, author].filter(Boolean).join(' · '),
-    aliases: [section.source, author, video.videoId],
+    aliases: [section.source, author, video.videoId, ...(shownTitle === undefined ? [] : [videoLabel(video)])],
     icon: section.icon,
     searchOnly: true,
     localVideo: true,
@@ -224,12 +238,13 @@ function localVideoCommand(index, position, id) {
 }
 
 function * iterateLibraryVideos(context) {
-  const { history, playlists, downloads, queue, group, sources, playLibraryVideo, playDownloadedVideo, playQueuedVideo, removeQueuedVideo } = context
+  const { history, playlists, downloads, queue, group, sources, shownTitle, playLibraryVideo, playDownloadedVideo, playQueuedVideo, removeQueuedVideo } = context
 
   const historySection = {
     source: sources.history,
     group,
     icon: ['fas', 'clock-rotate-left'],
+    shownTitle,
     run: video => playLibraryVideo(video, videoRoute(video,
       context.saveVideoHistoryWithLastViewedPlaylist && video.lastViewedPlaylistId
         ? {
@@ -248,6 +263,7 @@ function * iterateLibraryVideos(context) {
       source: `${sources.playlists}: ${playlist.playlistName}`,
       group,
       icon: ['far', 'bookmark'],
+      shownTitle,
       run: video => playLibraryVideo(video, videoRoute(video, {
         playlistId: playlist._id,
         playlistType: 'user',
@@ -279,6 +295,7 @@ function * iterateLibraryVideos(context) {
     source: sources.queue,
     group,
     icon: ['fas', 'queue'],
+    shownTitle,
     run: video => {
       removeQueuedVideo(video.queueItemId)
       return playQueuedVideo(video.route ?? videoRoute(video))
@@ -290,9 +307,9 @@ function * iterateLibraryVideos(context) {
 }
 
 function * iterateSubscriptionVideos(context, videos) {
-  const { subscriptionGroup, sources, playLibraryVideo } = context
+  const { subscriptionGroup, sources, shownTitle, playLibraryVideo } = context
   const run = video => playLibraryVideo(video, videoRoute(video))
-  const listed = { source: '', group: subscriptionGroup, icon: ['fas', 'subscriptions'], run }
+  const listed = { source: '', group: subscriptionGroup, icon: ['fas', 'subscriptions'], shownTitle, run }
   const unlisted = { ...listed, source: sources.unlisted }
   for (const video of videos) {
     if (video?.videoId) yield [video, video.unlisted ? unlisted : listed, `subscription:${video.videoId}`]
