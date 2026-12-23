@@ -853,6 +853,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Spela upp GIF:ar i kommentarer automatiskt
       Tooltip: Spela upp animerade bilder i kommentarer och svar utan att hålla pekaren över dem. Minskade rörelser håller dem stilla.
+    Exact Publish Dates:
+      Label: Visa exakta publiceringsdatum
+      Description: Visa datum i stället för tider som ”för 2 veckor sedan”. Listor där YouTube inte anger något exakt datum, till exempel sökresultat, behåller den relativa tiden. Prenumerationsflöden får datumen vid nästa uppdatering.
     Haptic Feedback: Haptisk återkoppling
     Ignore System Haptics Setting: Ignorera systemets inställning för haptik
     Share Menu Playlist: Spellista för delade videor

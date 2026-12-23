@@ -855,6 +855,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Automatski reproduciraj GIF-ove u komentarima
       Tooltip: Reproduciraj animirane slike u komentarima i odgovorima bez prelaska pokazivačem preko njih. Smanjeno kretanje ostavlja ih nepomičnima.
+    Exact Publish Dates:
+      Label: Prikaži točne datume objave
+      Description: Prikaži datume umjesto vremena poput „prije 2 tjedna”. Popisi za koje YouTube ne daje točan datum, primjerice rezultati pretraživanja, zadržavaju relativno vrijeme. Feedovi pretplata dobivaju datume pri sljedećem osvježavanju.
     Haptic Feedback: Haptička povratna informacija
     Ignore System Haptics Setting: Zanemari postavku haptike sustava
     Share Menu Playlist: Zbirka za dijeljene videozapise

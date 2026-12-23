@@ -825,6 +825,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Lire automatiquement les GIF des commentaires
       Tooltip: Lire les images animées des commentaires et des réponses sans avoir à les survoler. La réduction des animations les garde immobiles.
+    Exact Publish Dates:
+      Label: Afficher les dates de publication exactes
+      Description: Afficher des dates au lieu de durées comme « il y a 2 semaines ». Les listes pour lesquelles YouTube ne donne pas de date exacte, comme les résultats de recherche, gardent la durée relative. Les flux d’abonnements obtiennent les dates à leur prochaine actualisation.
     Haptic Feedback: Retour haptique
     Ignore System Haptics Setting: Ignorer le réglage haptique du système
     Share Menu Playlist: Playlist pour les vidéos partagées

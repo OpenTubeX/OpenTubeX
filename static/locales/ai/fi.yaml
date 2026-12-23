@@ -853,6 +853,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Toista kommenttien GIFit automaattisesti
       Tooltip: Toista kommenttien ja vastausten animoidut kuvat ilman, että osoitinta tarvitsee viedä niiden päälle. Vähennetty liike pitää ne paikallaan.
+    Exact Publish Dates:
+      Label: Näytä tarkat julkaisupäivät
+      Description: Näytä päivämäärät ”2 viikkoa sitten” -tyyppisten aikojen sijaan. Luettelot, joille YouTube ei anna tarkkaa päivämäärää, kuten hakutulokset, säilyttävät suhteellisen ajan. Tilaussyötteet saavat päivämäärät seuraavan päivityksen yhteydessä.
     Haptic Feedback: Haptinen palaute
     Ignore System Haptics Setting: Ohita järjestelmän haptiikka-asetus
     Share Menu Playlist: Soittolista jaetuille videoille

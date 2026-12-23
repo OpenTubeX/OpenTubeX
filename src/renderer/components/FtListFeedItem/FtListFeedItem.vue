@@ -682,7 +682,8 @@ const showChannelAvatar = computed(() => !hideChannelAvatars.value && Boolean(ch
 // Live streams show their viewers instead of their start
 const publishedText = computed(() => {
   if (props.data.published === null || props.data.isLive) return ''
-  return props.exactDates
+  // Scheduled items keep showing how long until they start
+  return props.exactDates || (store.getters.getShowExactPublishDates && props.data.published <= now.value)
     ? formatDate(props.data.published, locale.value, store.getters.getDateFormat, { year: 'numeric', month: 'numeric', day: 'numeric' })
     : getRelativeTimeFromDate(props.data.published, false, true, now.value)
 })

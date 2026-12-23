@@ -1018,6 +1018,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Reprodueix automàticament els GIF als comentaris
       Tooltip: Reprodueix les imatges animades dels comentaris i les respostes sense haver de passar-hi el ratolí per sobre. Amb «Moviment reduït» es mantenen quietes.
+    Exact Publish Dates:
+      Label: Mostra les dates de publicació exactes
+      Description: Mostra dates en lloc de temps com ara «fa 2 setmanes». Les llistes en què YouTube no dona cap data exacta, com els resultats de la cerca, mantenen el temps relatiu. Els canals de subscripcions obtenen les dates en la propera actualització.
     Haptic Feedback: Resposta hàptica
     Ignore System Haptics Setting: Ignora la configuració hàptica del sistema
     Share Menu Playlist: Llista de reproducció per als vídeos compartits

@@ -1,4 +1,5 @@
 import { isHistoryEntryWatched } from '../../history.js'
+import { hasExactPublicationDate } from './feed-metadata.js'
 
 // Scraped relative publication dates are approximate, so allow a small amount
 // of rounding around the previous fetch without admitting genuinely old items.
@@ -132,6 +133,40 @@ export function mergeUpcomingSubscriptionFeedPublished(videos, rssVideos) {
   })
 }
 
+/** @param {object} entry */
+function isLiveOrUpcoming(entry) {
+  return entry.liveNow === true || entry.isLive === true || entry.isUpcoming === true || entry.premiere === true
+}
+
+/**
+ * Whether the channel's upload feed can add exact dates. Merging it dates
+ * every entry it lists, so the newest one tells whether that happened before.
+ * @param {object[]} videos newest first
+ * @param {object[] | null | undefined} cachedVideos
+ */
+export function lacksExactPublicationDates(videos, cachedVideos) {
+  const newest = videos.find(video => !isLiveOrUpcoming(video))
+  return newest !== undefined && !hasExactPublicationDate(newest) &&
+    !hasExactPublicationDate(cachedVideos?.find(video => video.videoId === newest.videoId))
+}
+
+/**
+ * Replaces the publication dates that were estimated from relative texts with
+ * the exact ones supplied by RSS.
+ * @param {object[]} videos
+ * @param {object[]} rssVideos
+ */
+export function mergeExactPublicationDates(videos, rssVideos) {
+  const publishedByVideoId = new Map(rssVideos.map(video => [video.videoId, video.published]))
+
+  return videos.map(video => {
+    const published = publishedByVideoId.get(video.videoId)
+    return Number.isFinite(published) && !isLiveOrUpcoming(video)
+      ? { ...video, published, isPublishedExact: true }
+      : video
+  })
+}
+
 /**
  * Returns the announcement position used for an upcoming subscription entry.
  * Exact publication dates are preferred; scraper entries fall back to the time
@@ -193,11 +228,25 @@ function keepPreviousPublicationDate(entry, previousEntry, key) {
     Number.isFinite(Number(entry[key])) &&
     !hasVolatilePublicationDate(entry) &&
     !hasVolatilePublicationDate(previousEntry) &&
-    // Exact video metadata must replace Invidious' cached current-time fallback.
-    !(entry.isInvidiousPublicationDateEnriched === true &&
-      previousEntry.isInvidiousPublicationDateEnriched !== true) &&
-    // RSS feeds report exact dates, so they may replace a scraped estimate
-    !(entry.isRSS === true && previousEntry.isRSS !== true)
+    // Exact dates may replace a scraped estimate or Invidious' cached current-time fallback
+    !(hasExactPublicationDate(entry) && !hasExactPublicationDate(previousEntry))
+}
+
+/**
+ * Relative texts round ages down, so estimates can be up to a unit too new and
+ * would sort older videos above newer ones with an exact date. A video can't
+ * be newer than the one listed before it.
+ * @template {Record<string, any>} T
+ * @param {T[]} entries newest first
+ * @returns {T[]}
+ */
+function limitEstimatesToExactDates(entries) {
+  let latest = Infinity
+  return entries.map(entry => {
+    if (isLiveOrUpcoming(entry) || !Number.isFinite(entry.published)) return entry
+    if (hasExactPublicationDate(entry)) latest = entry.published
+    return entry.published > latest ? { ...entry, published: latest } : entry
+  })
 }
 
 /**
@@ -208,7 +257,7 @@ function keepPreviousPublicationDate(entry, previousEntry, key) {
  *
  * Publication dates of entries which were already cached are kept, so that
  * refetching a channel doesn't reorder the feed.
- * @param {object[]} entries
+ * @param {object[]} entries newest first
  * @param {object[] | null | undefined} previousEntries
  * @param {'videoId' | 'postId'} idKey
  * @param {Date | number | string | null | undefined} previousFetchTimestamp
@@ -239,7 +288,7 @@ export function reconcileFetchedSubscriptionEntries(
     ? previousEntries.find(entry => typeof entry?.subscriptionFeedScope === 'string')?.subscriptionFeedScope
     : undefined
 
-  return entries.map((entry, index) => {
+  const reconciledEntries = entries.map((entry, index) => {
     const publishedTime = Number(entry.published ?? entry.publishedTime)
     const isPlausiblyRecent = Number.isFinite(previousFetchTime) &&
       Number.isFinite(publishedTime) &&
@@ -288,6 +337,7 @@ export function reconcileFetchedSubscriptionEntries(
     // A public release replaces the members-only upload date
     if (previousEntry != null && !becamePublic && keepPreviousPublicationDate(entry, previousEntry, publicationDateKey)) {
       reconciledEntry[publicationDateKey] = previousEntry[publicationDateKey]
+      if (hasExactPublicationDate(previousEntry)) reconciledEntry.isPublishedExact = true
     }
 
     if (
@@ -303,6 +353,7 @@ export function reconcileFetchedSubscriptionEntries(
 
     return reconciledEntry
   })
+  return idKey === 'videoId' ? limitEstimatesToExactDates(reconciledEntries) : reconciledEntries
 }
 
 /**

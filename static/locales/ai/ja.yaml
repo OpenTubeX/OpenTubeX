@@ -853,6 +853,9 @@ Settings:
     Autoplay Comment Animations:
       Label: コメントのGIFを自動再生
       Tooltip: コメントや返信のアニメーション画像を、カーソルを合わせなくても再生します。「視覚効果を減らす」がオンの場合は静止したままです。
+    Exact Publish Dates:
+      Label: 正確な公開日を表示
+      Description: 「2 週間前」のような表示の代わりに日付を表示します。検索結果など、YouTube が正確な日付を提供しないリストでは相対的な時間のままです。登録チャンネルのフィードには、次回の更新時に日付が反映されます。
     Haptic Feedback: 触覚フィードバック
     Ignore System Haptics Setting: システムの触覚フィードバック設定を無視
     Share Menu Playlist: 共有された動画の保存先再生リスト

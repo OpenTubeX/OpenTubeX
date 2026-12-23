@@ -660,6 +660,7 @@ import { useListType, useViewType } from '../../composables/useListType'
 import { useHideSubscriptionFeedType } from '../../composables/useHideSubscriptionFeedType'
 import { getKnownResultChannelThumbnail, useResultChannelAvatar } from '../../composables/useResultChannelAvatar.js'
 import { formatDate, formatDateTime } from '../../helpers/dateFormat.js'
+import { hasExactPublicationDate } from '../../helpers/feed-metadata.js'
 import { getYoutubeVideoShareUrl } from '../../helpers/share'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
 import { keepsBrowserContextMenu } from '../../helpers/browserContextMenu'
@@ -797,6 +798,9 @@ const cardLabels = sharedVideoCardLabels
 const route = useRoute()
 const router = useRouter()
 const dateFormat = computed(() => store.getters.getDateFormat)
+
+/** @type {import('vue').ComputedRef<boolean>} */
+const showExactPublishDates = computed(() => store.getters.getShowExactPublishDates)
 const timeFormat = computed(() => store.getters.getTimeFormat)
 
 const subscriptionHiddenVideoCount = computed(() => (
@@ -2802,7 +2806,7 @@ function updateUploadedTime() {
   } else if (typeof props.data.published === 'number' && props.data.published > 0 && !isLive.value && !isStation.value) {
     published.value = props.data.published
 
-    if (inHistory.value) {
+    if (inHistory.value || (showExactPublishDates.value && hasExactPublicationDate(props.data))) {
       uploadedTime.value = formatDate(
         props.data.published,
         locale.value,
@@ -3198,7 +3202,7 @@ watch(() => props.data, parseVideoData, { immediate: true })
 if (getCurrentInstance()?.vnode.props?.onDisplayTitleChange) {
   watch(displayTitle, title => emit('display-title-change', title), { immediate: true })
 }
-watch([locale, dateFormat, timeFormat], updateUploadedTime)
+watch([locale, dateFormat, timeFormat, showExactPublishDates], updateUploadedTime)
 
 watch([useDeArrowTitles, useDeArrowThumbnails], ([titles, thumbnails]) => {
   if (!titles && !thumbnails) deArrowTogglePinned.value = false

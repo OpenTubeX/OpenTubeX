@@ -50,6 +50,7 @@ import { cancelRssFeedsRefresh } from '../helpers/rssFeeds'
 import { clearSubscriptionChannelErrors, setSubscriptionChannelError } from '../helpers/subscriptionRefreshErrors'
 import {
   enrichSubscriptionRssEntries,
+  enrichScrapedPublicationDates,
   enrichSubscriptionShortDates,
   cancelSubscriptionRefresh,
   holdsSubscriptionRefreshLock,
@@ -1262,6 +1263,9 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
           })
     }
     entries = await enrichSubscriptionRssEntries(entries)
+    if (feedType === 'videos' || feedType === 'live') {
+      entries = await enrichScrapedPublicationDates(feedType, result.channelId, entries)
+    }
     const reconciledEntries = reconcileFetchedSubscriptionEntries(
       entries,
       previousCache?.[config.entriesKey],

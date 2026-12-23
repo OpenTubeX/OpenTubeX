@@ -853,6 +853,9 @@ Settings:
     Autoplay Comment Animations:
       Label: 自动播放评论中的 GIF
       Tooltip: 无需将鼠标悬停在上面，即可播放评论和回复中的动图。开启“减少动态效果”时，它们保持静止。
+    Exact Publish Dates:
+      Label: 显示准确的发布日期
+      Description: 显示日期，而不是“2 周前”这样的时间。对于 YouTube 不提供准确日期的列表（例如搜索结果），仍显示相对时间。订阅源会在下次刷新时获取日期。
     Haptic Feedback: 触感反馈
     Ignore System Haptics Setting: 忽略系统触感设置
     Share Menu Playlist: 用于分享视频的播放列表

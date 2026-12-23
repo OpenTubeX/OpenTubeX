@@ -30,6 +30,7 @@ function resetHooks() {
     notifyNewSubscriptionChannelErrors: () => {},
     refresh: async () => [],
     enrichSubscriptionRssEntries: async entries => entries,
+    enrichScrapedPublicationDates: async (feed, channelId, entries) => entries,
     enrichSubscriptionShortDates: async entries => entries,
     reconcileFetchedSubscriptionEntries: entries => entries,
     shouldHideMembersOnlyContent: () => false,
@@ -169,6 +170,7 @@ export async function loadSubscriptionAutoRefresh(env) {
     },
     [sourceUrl('src/renderer/helpers/subscriptions.js')]: {
       enrichSubscriptionRssEntries: call('enrichSubscriptionRssEntries'),
+      enrichScrapedPublicationDates: call('enrichScrapedPublicationDates'),
       enrichSubscriptionShortDates: call('enrichSubscriptionShortDates'),
       cancelSubscriptionRefresh: call('cancelSubscriptionRefresh'),
       holdsSubscriptionRefreshLock: call('holdsSubscriptionRefreshLock'),

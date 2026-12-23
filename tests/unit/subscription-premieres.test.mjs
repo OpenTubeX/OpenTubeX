@@ -30,6 +30,7 @@ for (const backend of ['local', 'invidious']) {
       isLive: { value: false },
       isStation: { value: false },
       inHistory: { value: false },
+      showExactPublishDates: { value: false },
       formatDate,
       formatDateTime,
       getRelativeTimeFromDate(timestamp) {

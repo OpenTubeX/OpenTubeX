@@ -853,6 +853,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Spila GIF-myndir í athugasemdum sjálfkrafa
       Tooltip: Spila hreyfimyndir í athugasemdum og svörum án þess að færa bendilinn yfir þær. Minni hreyfing heldur þeim kyrrum.
+    Exact Publish Dates:
+      Label: Sýna nákvæmar útgáfudagsetningar
+      Description: Sýna dagsetningar í stað tíma eins og „fyrir 2 vikum“. Listar þar sem YouTube gefur ekki upp nákvæma dagsetningu, svo sem leitarniðurstöður, halda afstæða tímanum. Áskriftarstreymi fá dagsetningarnar við næstu uppfærslu.
     Haptic Feedback: Snertisvörun
     Ignore System Haptics Setting: Hunsa kerfisstillingu snertisvörunar
     Share Menu Playlist: Spilunarlisti fyrir samnýtt myndskeið

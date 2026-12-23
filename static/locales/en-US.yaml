@@ -1289,6 +1289,9 @@ Settings:
     Locale Preference: "App language"
     Date Format: "Date format"
     Time Format: "Time format"
+    Exact Publish Dates:
+      Label: Show exact publish dates
+      Description: Show dates instead of times like “2 weeks ago”. Lists where YouTube gives no exact date, such as search results, keep the relative time. Subscription feeds get the dates on their next refresh.
     Language Default: Language default
     Use AI Translation Completions: Fill missing translations with AI-generated ones
     Reduced Motion:

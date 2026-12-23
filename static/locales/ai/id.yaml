@@ -853,6 +853,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Putar otomatis GIF di komentar
       Tooltip: Putar gambar animasi di komentar dan balasan tanpa perlu mengarahkan kursor ke atasnya. Kurangi Gerakan membuatnya tetap diam.
+    Exact Publish Dates:
+      Label: Tampilkan tanggal publikasi yang tepat
+      Description: Tampilkan tanggal, bukan waktu seperti “2 minggu yang lalu”. Daftar yang tidak diberi tanggal tepat oleh YouTube, seperti hasil pencarian, tetap menampilkan waktu relatif. Feed langganan mendapatkan tanggalnya pada penyegaran berikutnya.
     Haptic Feedback: Umpan balik haptik
     Ignore System Haptics Setting: Abaikan setelan haptik sistem
     Share Menu Playlist: Daftar putar untuk video yang dibagikan

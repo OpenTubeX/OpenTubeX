@@ -853,6 +853,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Yorumlardaki GIF'leri otomatik oynat
       Tooltip: Yorumlardaki ve yanıtlardaki hareketli görselleri üzerlerine gelmeden oynatır. Azaltılmış Hareket açıkken hareketsiz kalırlar.
+    Exact Publish Dates:
+      Label: Kesin yayımlanma tarihlerini göster
+      Description: "“2 hafta önce” gibi süreler yerine tarihleri gösterir. Arama sonuçları gibi YouTube’un kesin tarih vermediği listelerde göreli süre kalır. Abonelik akışları tarihleri bir sonraki yenilemede alır."
     Haptic Feedback: Dokunsal geri bildirim
     Ignore System Haptics Setting: Sistemin dokunsal ayarını yok say
     Share Menu Playlist: Paylaşılan videolar için oynatma listesi

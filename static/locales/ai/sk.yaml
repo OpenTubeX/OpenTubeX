@@ -853,6 +853,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Automaticky prehrávať GIFy v komentároch
       Tooltip: Prehrávať animované obrázky v komentároch a odpovediach bez toho, aby ste na ne museli prejsť myšou. Pri obmedzení pohybu zostanú nehybné.
+    Exact Publish Dates:
+      Label: Zobrazovať presné dátumy publikovania
+      Description: Zobrazovať dátumy namiesto údajov ako „pred 2 týždňami“. Zoznamy, pri ktorých YouTube neuvádza presný dátum, napríklad výsledky vyhľadávania, si ponechajú relatívny čas. Kanály odberov získajú dátumy pri ďalšom obnovení.
     Haptic Feedback: Haptická odozva
     Ignore System Haptics Setting: Ignorovať systémové nastavenie haptiky
     Share Menu Playlist: Playlist pre zdieľané videá

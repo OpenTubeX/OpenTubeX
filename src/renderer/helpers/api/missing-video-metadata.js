@@ -131,6 +131,8 @@ export function applyVideoMetadata(entries, metadataByVideo) {
     if (entry.type !== 'video' || !metadata) return entry
     const missing = getMissingFields(entry)
     const applied = pickMissing(metadata, missing)
+    // From the video's own page, unlike the relative texts of the results
+    if (applied.published !== undefined) applied.isPublishedExact = true
     // Keep the name the result already shows.
     if (entry.author) delete applied.author
     return Object.keys(applied).length > 0 ? { ...entry, ...applied } : entry

@@ -14,6 +14,7 @@ import { createNetworkRecovery } from '../../src/renderer/helpers/networkRecover
 import { createAbortError } from '../../src/renderer/helpers/api/requestErrors.js'
 import { createSubscriptionNetworkRecovery, SubscriptionNetworkError } from '../../src/renderer/helpers/subscriptionNetworkRecovery.js'
 import { mapConcurrently } from '../../src/renderer/helpers/concurrent-map.js'
+import { hasExactPublicationDate } from '../../src/renderer/helpers/feed-metadata.js'
 import { waitForPlaybackStartup } from '../../src/renderer/helpers/playbackStartup.js'
 import { waitUnlessAborted } from '../../src/renderer/helpers/abortable.js'
 import { buildRequestDiagnostic, classifyRequestFailure, formatRequestDiagnostic } from '../../src/renderer/helpers/api/requestDiagnostics.js'
@@ -136,6 +137,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     },
     createSubscriptionNetworkRecovery,
     SubscriptionNetworkError,
+    hasExactPublicationDate,
     mapConcurrently,
     waitForPlaybackStartup,
     waitForPageGestures: async () => {},

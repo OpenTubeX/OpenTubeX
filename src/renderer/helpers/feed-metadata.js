@@ -88,6 +88,15 @@ export function calculatePublishedDate(publishedText, isLive = false, isUpcoming
   return timeSpan === null ? undefined : now - timeSpan
 }
 
+/**
+ * Whether the entry's `published` is the actual publication date instead of
+ * an estimate from a relative text, see `calculatePublishedDate`.
+ * @param {{ isRSS?: boolean, isPublishedExact?: boolean, isInvidiousPublicationDateEnriched?: boolean } | null | undefined} entry
+ */
+export function hasExactPublicationDate(entry) {
+  return entry?.isPublishedExact === true || entry?.isRSS === true || entry?.isInvidiousPublicationDateEnriched === true
+}
+
 export function extractNumberFromString(str) {
   if (typeof str === 'string') {
     return parseInt(normalizeYouTubeText(str).replaceAll(/\D+/g, ''))

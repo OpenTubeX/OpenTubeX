@@ -63,7 +63,8 @@ test('fills the views and channel of cookie search results whose layout yt-dlp c
     author: 'Original Creator',
     authorId: CHANNEL_ID,
     viewCount: 2139100,
-    published: Date.parse('2019-04-12T09:12:04-07:00')
+    published: Date.parse('2019-04-12T09:12:04-07:00'),
+    isPublishedExact: true
   }])
 })
 
