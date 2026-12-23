@@ -44,6 +44,7 @@ export function useQualitySelection({
   emit,
   events,
   video,
+  shortsNavigationSuspended,
   getPlayer,
   playbackState,
   audioTracks,
@@ -344,6 +345,8 @@ export function useQualitySelection({
   }
 
   function emitChosenQuality() {
+    // A retained Short that is hidden must not change the quality of the one that is shown
+    if (shortsNavigationSuspended.value) return
     if (props.format === 'legacy' || getPlayer().getConfiguration().abr.enabled) {
       return
     }

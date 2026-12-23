@@ -57,12 +57,12 @@ const LIST_SETTINGS = {
   userPlaylistsPinnedIds: { json: false, id: item => item },
   followedChannels: { json: false, id: item => `${item?.platform}:${item?.id}` },
   followedRssFeeds: { json: false, id: item => item?.url },
-  // Values by channel, stored as a JSON object
-  channelPlaybackSpeeds: { map: true, id: item => item.id },
-  channelVideoQualities: { map: true, id: item => item.id },
-  channelAudioTracks: { map: true, id: item => item.id },
-  channelSubtitlesStates: { map: true, id: item => item.id },
 }
+
+// JSON objects with a value for each channel
+const CHANNEL_VALUE_SETTINGS = new Set([
+  'channelPlaybackSpeeds', 'channelVideoQualities', 'channelAudioTracks', 'channelSubtitlesStates',
+])
 
 // Groups that devices create, edit and fill one at a time, by the field that
 // lists their members
@@ -72,25 +72,26 @@ const GROUP_SETTINGS = {
 }
 
 export function isListSetting(key) {
-  return Object.hasOwn(LIST_SETTINGS, key) || Object.hasOwn(GROUP_SETTINGS, key)
+  return Object.hasOwn(LIST_SETTINGS, key) || Object.hasOwn(GROUP_SETTINGS, key) || CHANNEL_VALUE_SETTINGS.has(key)
 }
 
 function parseListSetting(key, value) {
-  const { json, map } = LIST_SETTINGS[key]
-  if (!json && !map) return Array.isArray(value) ? value : null
+  if (!LIST_SETTINGS[key].json) return Array.isArray(value) ? value : null
   try {
-    const parsed = JSON.parse(value)
-    if (map) return isRecord(parsed) ? Object.entries(parsed).map(([id, value]) => ({ id, value })) : null
-    return Array.isArray(parsed) ? parsed : null
+    const list = JSON.parse(value)
+    return Array.isArray(list) ? list : null
   } catch {
     return null
   }
 }
 
-function stringifyListSetting(key, list) {
-  const { json, map } = LIST_SETTINGS[key]
-  if (map) return JSON.stringify(Object.fromEntries(list.map(({ id, value }) => [id, value])))
-  return json ? JSON.stringify(list) : list
+function parseChannelValues(value) {
+  try {
+    const values = JSON.parse(value)
+    return isRecord(values) ? values : null
+  } catch {
+    return null
+  }
 }
 
 // Whether the items that both lists hold are in the same order
@@ -119,7 +120,7 @@ function mergeEditedFields(local, base, remote) {
 }
 
 /**
- * Merges a list setting, such as Hide Channels or the values saved per channel, by item against the last
+ * Merges a list setting, such as Hide Channels, by item against the last
  * synced list, so items added or removed on two devices before they synced are
  * all kept. Without a synced list, both devices' items are kept. A device's
  * reorder, such as of pins, is kept when the other device kept the order.
@@ -127,12 +128,13 @@ function mergeEditedFields(local, base, remote) {
 export function mergeSettingListEntry(options) {
   const { key, value, old, remoteEntry, localUpdatedAt, now } = options
   if (Object.hasOwn(GROUP_SETTINGS, key)) return mergeGroupsEntry(options)
+  if (CHANNEL_VALUE_SETTINGS.has(key)) return mergeChannelValuesEntry(options)
   const local = parseListSetting(key, value)
   const remote = remoteEntry && parseListSetting(key, remoteEntry.value)
   const base = old ? parseListSetting(key, old.value) : []
   if (!local || !remote || !base) return mergeSettingEntry(options)
 
-  const { id, editedAt } = LIST_SETTINGS[key]
+  const { id, json, editedAt } = LIST_SETTINGS[key]
   const baseItems = new Map(base.map(item => [id(item), item]))
   const localItems = new Map(local.map(item => [id(item), item]))
   const merged = new Map(remote.map(item => [id(item), item]))
@@ -162,9 +164,35 @@ export function mergeSettingListEntry(options) {
   if (areJsonValuesEqual(list, remote)) return remoteEntry
   return {
     key,
-    value: stringifyListSetting(key, list),
+    value: json ? JSON.stringify(list) : list,
     updatedAt: Math.max(localUpdatedAt ?? now, remoteEntry.updatedAt),
   }
+}
+
+/**
+ * Merges the values saved per channel, such as playback speeds, by channel
+ * against the last synced ones, so values saved or forgotten for different
+ * channels on two devices before they synced are all kept. When both devices
+ * changed the same channel, the later edit wins.
+ */
+function mergeChannelValuesEntry(options) {
+  const { key, value, old, remoteEntry, localUpdatedAt, now } = options
+  const local = parseChannelValues(value)
+  const remote = remoteEntry && parseChannelValues(remoteEntry.value)
+  const base = old ? parseChannelValues(old.value) : {}
+  if (!local || !remote || !base) return mergeSettingEntry(options)
+
+  // Without synced values, only an edit here can be newer than the server's
+  const editedAt = localUpdatedAt ?? (old ? now : 0)
+  const merged = { ...remote }
+  for (const channelId of new Set([...Object.keys(base), ...Object.keys(local)])) {
+    if (areJsonValuesEqual(local[channelId], base[channelId])) continue
+    if (!areJsonValuesEqual(remote[channelId], base[channelId]) && editedAt < remoteEntry.updatedAt) continue
+    if (Object.hasOwn(local, channelId)) merged[channelId] = local[channelId]
+    else delete merged[channelId]
+  }
+  if (areJsonValuesEqual(merged, remote)) return remoteEntry
+  return { key, value: JSON.stringify(merged), updatedAt: Math.max(editedAt, remoteEntry.updatedAt) }
 }
 
 const membersOf = (group, membersKey) => Array.isArray(group?.[membersKey]) ? group[membersKey] : []

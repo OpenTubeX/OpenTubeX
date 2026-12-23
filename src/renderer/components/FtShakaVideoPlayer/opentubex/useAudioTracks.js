@@ -11,7 +11,7 @@ import { deduplicateAudioTracks } from '../../../helpers/player/utils'
  *   hasMultipleAudioTracks: import('vue').Ref<boolean>,
  * }} options
  */
-export function useAudioTracks({ props, emit, getPlayer, hasLoaded, hasMultipleAudioTracks }) {
+export function useAudioTracks({ props, emit, getPlayer, hasLoaded, shortsNavigationSuspended, hasMultipleAudioTracks }) {
   /** @returns {string | null} the language saved for this video's channel, or `ORIGINAL_AUDIO` */
   function getChannelAudioLanguage() {
     const value = getSavedChannelPreference(store, props.channelId, 'audioTrack')
@@ -68,7 +68,12 @@ export function useAudioTracks({ props, emit, getPlayer, hasLoaded, hasMultipleA
     emit('audio-track-updated', getAudioTrackLanguage(variants, variants.find(variant => variant.active)?.language))
   }
 
-  // Retained Shorts players share the page's value with the other players
+  // Retained Shorts players share the page's value with the one that is shown, so a
+  // hidden one keeps its changes to itself and reports its track once it returns
+  function handleAudioTrackChanged() {
+    if (!shortsNavigationSuspended.value) emitAudioTrack()
+  }
+
   onActivated(() => {
     if (hasLoaded.value) emitAudioTrack()
   })
@@ -85,7 +90,7 @@ export function useAudioTracks({ props, emit, getPlayer, hasLoaded, hasMultipleA
     chooseAudioVariants,
     getPreferredAudio,
     selectAudioTrack,
-    emitAudioTrack,
+    handleAudioTrackChanged,
     handleAudioTrackPicked,
   }
 }

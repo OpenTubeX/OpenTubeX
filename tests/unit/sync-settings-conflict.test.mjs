@@ -519,20 +519,29 @@ test('hidden channels added and removed on two devices before they sync are all 
   assert.deepEqual(JSON.parse(firstSync.value), ['remote', 'local'], 'A first sync must keep both devices\' items')
 })
 
-test('settings saved for different channels on two devices before they sync are all kept', () => {
-  for (const [key, first, second] of [
-    ['channelPlaybackSpeeds', 1.5, 2], ['channelVideoQualities', '720', '1080'],
-    ['channelAudioTracks', 'original', 'de-DE'], ['channelSubtitlesStates', true, false],
+test('settings saved for different channels on two devices before they sync are all kept, and the later edit of one channel wins', () => {
+  for (const [key, first, second, third] of [
+    ['channelPlaybackSpeeds', 1.5, 2, 1], ['channelVideoQualities', '720', '1080', '360'],
+    ['channelAudioTracks', 'original', 'de-DE', 'es-US'], ['channelSubtitlesStates', true, false, null],
   ]) {
-    const old = { key, value: JSON.stringify({ 'UC-a': first, 'UC-b': first, 'UC-c': first }), updatedAt: 10 }
+    const merge = (value, old, localUpdatedAt) => mergeSettingListEntry({ key, value: JSON.stringify(value), old, remoteEntry, localUpdatedAt, now: 50 })
+    const synced = { 'UC-a': first, 'UC-b': first, 'UC-c': first, 'UC-both': first, 'UC-forgotten': first }
+    const old = { key, value: JSON.stringify(synced), updatedAt: 10 }
     // The other device saved D, forgot B, and changed C. This one saved E and changed A.
-    const remoteEntry = { key, value: JSON.stringify({ 'UC-a': first, 'UC-c': second, 'UC-d': second }), updatedAt: 30 }
-    const value = JSON.stringify({ 'UC-a': second, 'UC-b': first, 'UC-c': first, 'twitch:e': second })
-    const entry = mergeSettingListEntry({ key, value, old, remoteEntry, localUpdatedAt: 20, now: 40 })
-    assert.deepEqual(JSON.parse(entry.value), { 'UC-a': second, 'UC-c': second, 'UC-d': second, 'twitch:e': second })
-    assert.ok(entry.updatedAt >= remoteEntry.updatedAt)
+    // Both changed the same channel, and one that this device forgot.
+    const remote = { 'UC-a': first, 'UC-c': second, 'UC-d': second, 'UC-both': second, 'UC-forgotten': second }
+    const remoteEntry = { key, value: JSON.stringify(remote), updatedAt: 30 }
+    const local = { 'UC-a': second, 'UC-b': first, 'UC-c': first, 'UC-both': third, 'twitch:e': second }
+    const kept = { 'UC-a': second, 'UC-c': second, 'UC-d': second, 'twitch:e': second }
 
-    assert.equal(mergeSettingListEntry({ key, value: old.value, old, remoteEntry, now: 40 }), remoteEntry)
+    const earlier = merge(local, old, 20)
+    assert.deepEqual(JSON.parse(earlier.value), { ...kept, 'UC-both': second, 'UC-forgotten': second })
+    assert.ok(earlier.updatedAt >= remoteEntry.updatedAt, 'The merged values must replace the server values on other devices')
+    assert.deepEqual(JSON.parse(merge(local, old, 40).value), { ...kept, 'UC-both': third })
+    assert.equal(merge(synced, old), remoteEntry, 'Unedited values must take the server values')
+
+    // A first sync keeps the channels of both devices, and the server's value of a shared one
+    assert.deepEqual(JSON.parse(merge({ 'UC-a': third, 'UC-e': first }).value), { ...remote, 'UC-e': first })
   }
 })
 

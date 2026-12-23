@@ -2660,8 +2660,8 @@ onMounted(async () => {
   player.addEventListener('adaptation', audioGains.updateActiveAudioId)
   player.addEventListener('loaded', () => releasePlaybackStartup())
   player.addEventListener('variantchanged', qualitySelection.emitChosenQuality)
-  player.addEventListener('loaded', audioTracks.emitAudioTrack)
-  player.addEventListener('variantchanged', audioTracks.emitAudioTrack)
+  player.addEventListener('loaded', audioTracks.handleAudioTrackChanged)
+  player.addEventListener('variantchanged', audioTracks.handleAudioTrackChanged)
 
   // shaka-player doesn't start with the cursor hidden, so hide it here for instances in which the
   // cursor is in the video player area when the video first loads
