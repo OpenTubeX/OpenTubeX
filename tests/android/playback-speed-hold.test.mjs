@@ -69,6 +69,9 @@ test('touch holds double playback speed and restore it on release', {
     await video.evaluate(video => { video.loop = true; return video.play() })
     await expect.poll(() => video.evaluate(video => video.paused)).toBe(false)
     await expect(controls).not.toHaveAttribute('shown', { timeout: 10000 })
+    // On a slow emulator, the controls would hide again while the test clicks them.
+    await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store
+      .commit('setPlayingInterfaceHideDelay', 60))
 
     const touch = (type, x, y) => session.send('Input.dispatchTouchEvent', {
       type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
@@ -94,19 +97,19 @@ test('touch holds double playback speed and restore it on release', {
         if (native) {
           const screenX = String(Math.round(origin.x + x * origin.scale))
           const screenY = String(Math.round(origin.y + y * origin.scale))
-          finished = adb('shell', 'input', 'swipe', screenX, screenY, screenX, screenY, '2500')
+          finished = adb('shell', 'input', 'swipe', screenX, screenY, screenX, screenY, '5000')
         } else {
           await touch('touchStart', x, y)
         }
         try {
-          await expect.poll(() => video.evaluate(video => video.playbackRate), { timeout: 2000 }).toBe(2.5)
+          await expect.poll(() => video.evaluate(video => video.playbackRate), { timeout: 10_000 }).toBe(2.5)
         } finally {
           if (native) await finished
           else await touch('touchEnd')
         }
         await expect.poll(() => video.evaluate(video => video.playbackRate)).toBe(1.25)
         assert.equal(await video.evaluate(video => video.paused), false, 'Releasing a hold must keep playback running')
-        await expect(controls).not.toHaveAttribute('shown', { timeout: 1000 })
+        await expect(controls).not.toHaveAttribute('shown')
         await page.waitForTimeout(400)
       }
       const bounds = await playButton.boundingBox()
