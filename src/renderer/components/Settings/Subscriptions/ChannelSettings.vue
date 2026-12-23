@@ -439,12 +439,12 @@ import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../he
 import { parseSpeedByChannelValues, resolveSpeedByChannelValues } from '../../../helpers/speed-by-channel-import'
 import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../../helpers/localSearch'
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../../helpers/player/autoQuality'
+import { usesMobilePlayer } from '../../../helpers/mobilePlayer'
 
 const { locale, t } = useI18n()
 
-const IS_CAPACITOR = Boolean(process.env.IS_CAPACITOR)
 const PREFERENCES = CHANNEL_PREFERENCE_TYPES.filter(preference => (
-  !IS_CAPACITOR || preference.type !== 'volume'
+  !usesMobilePlayer || preference.type !== 'volume'
 ))
 const channelPreferenceSettingKeys = PREFERENCES.map(preference => preference.valuesKey)
 const disableChannelLinks = computed(() => store.getters.getDisableChannelLinks)

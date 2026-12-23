@@ -1,4 +1,5 @@
 import { onScopeDispose, watch } from 'vue'
+import { usesMobilePlayer } from './mobilePlayer.js'
 
 // App state that page-wide and teleported styles depend on, as classes on
 // <html>. Selecting it with :has() on <html>, <body> or .app made Blink
@@ -80,6 +81,8 @@ export function mirrorAppState(app) {
   const root = document.documentElement.classList
   const updateApp = () => {
     for (const [name, rootName] of Object.entries(APP_CLASSES)) root.toggle(rootName, app.classList.contains(name))
+    // Browsers on phones and tablets show the apps' player without their layout.
+    root.toggle('appMobilePlayer', usesMobilePlayer || app.classList.contains('capacitorTabs'))
     root.toggle('appProgressBar', app.querySelector(':scope > .progressBar') !== null)
     updateModalBackdrop()
   }
@@ -100,6 +103,6 @@ export function mirrorAppState(app) {
     appObserver.disconnect()
     bodyObserver.disconnect()
     sheetObserver.disconnect()
-    for (const name of [...Object.values(APP_CLASSES), 'appProgressBar', 'appModalBackdrop', 'appMobileSheetOpen']) root.remove(name)
+    for (const name of [...Object.values(APP_CLASSES), 'appMobilePlayer', 'appProgressBar', 'appModalBackdrop', 'appMobileSheetOpen']) root.remove(name)
   }
 }

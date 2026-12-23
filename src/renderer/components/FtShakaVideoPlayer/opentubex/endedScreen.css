@@ -121,11 +121,11 @@
 /* Phones: the large controls stay usable and visible, so the end screen
    fills only the space between them, measured into --ended-screen-top and
    --ended-screen-bottom. Its replay button replaces the center buttons. */
-:global(.capacitorTabs .ftVideoPlayer.endedScreenVisible .shaka-big-buttons-container) {
+:global(.appMobilePlayer .ftVideoPlayer.endedScreenVisible .shaka-big-buttons-container) {
   visibility: hidden;
 }
 
-:global(.capacitorTabs .ftVideoPlayer .endedScreenLayout) {
+:global(.appMobilePlayer .ftVideoPlayer .endedScreenLayout) {
   --ended-band-padding: 10px;
   --ended-gap: 12px;
   --ended-replay-size: 32px;
@@ -138,17 +138,17 @@
   color: #fff;
 }
 
-:global(.capacitorTabs .ftVideoPlayer .endedRecommendations) {
+:global(.appMobilePlayer .ftVideoPlayer .endedRecommendations) {
   position: static;
   display: block;
 }
 
-:global(.capacitorTabs .ftVideoPlayer .endedRecommendation) {
+:global(.appMobilePlayer .ftVideoPlayer .endedRecommendation) {
   overflow: visible;
   background: none;
 }
 
-:global(.capacitorTabs .ftVideoPlayer .endedRecommendationThumbnail) {
+:global(.appMobilePlayer .ftVideoPlayer .endedRecommendationThumbnail) {
   overflow: hidden;
   aspect-ratio: 16 / 9;
   block-size: auto;
@@ -156,7 +156,7 @@
   border-radius: calc(6px * var(--ui-roundness));
 }
 
-:global(.capacitorTabs .ftVideoPlayer .endedRecommendationDuration) {
+:global(.appMobilePlayer .ftVideoPlayer .endedRecommendationDuration) {
   position: absolute;
   inset-inline-end: 4px;
   inset-block-end: 4px;
@@ -169,7 +169,7 @@
   line-height: 1.2;
 }
 
-:global(.capacitorTabs .ftVideoPlayer .endedRecommendationTitle) {
+:global(.appMobilePlayer .ftVideoPlayer .endedRecommendationTitle) {
   position: static;
   display: block;
   padding: 0;
@@ -179,7 +179,7 @@
   overflow-wrap: anywhere;
 }
 
-:global(.capacitorTabs .ftVideoPlayer .endedRecommendationAuthor) {
+:global(.appMobilePlayer .ftVideoPlayer .endedRecommendationAuthor) {
   display: block;
   margin-block-start: 2px;
   overflow: hidden;
@@ -190,14 +190,14 @@
   white-space: nowrap;
 }
 
-:global(.capacitorTabs .ftVideoPlayer .endedScreenHeading) {
+:global(.appMobilePlayer .ftVideoPlayer .endedScreenHeading) {
   color: rgb(255 255 255 / 75%);
   font-size: 12px;
   line-height: 1.5;
   text-shadow: 0 1px 2px #000;
 }
 
-:global(.capacitorTabs .ftVideoPlayer .endedReplayButton) {
+:global(.appMobilePlayer .ftVideoPlayer .endedReplayButton) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -214,14 +214,14 @@
   cursor: pointer;
 }
 
-:global(.capacitorTabs .ftVideoPlayer .endedReplayButton:focus-visible) {
+:global(.appMobilePlayer .ftVideoPlayer .endedReplayButton:focus-visible) {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
 
 /* Portrait and short players: the first recommendation beside its title, with Replay under the title. */
 @container (width < 560px) or (height < 380px) {
-  :global(.capacitorTabs .ftVideoPlayer .endedScreenLayout) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedScreenLayout) {
     --ended-heading-size: 18px;
     --ended-thumbnail-size: min(45cqw, var(--ended-available-block-size) * 16 / 9);
     --ended-text-start: calc(var(--ended-thumbnail-size) + var(--ended-gap));
@@ -241,29 +241,29 @@
     block-size: var(--ended-layout-size);
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedScreenHeader) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedScreenHeader) {
     display: contents;
   }
 
-  :global(.capacitorTabs .ftVideoPlayer :is(.endedScreenHeading, .endedReplayButton)) {
+  :global(.appMobilePlayer .ftVideoPlayer :is(.endedScreenHeading, .endedReplayButton)) {
     position: absolute;
     z-index: 1;
     inset-inline-start: var(--ended-text-start);
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedScreenHeading) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedScreenHeading) {
     inset-block-start: 0;
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedReplayButton) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedReplayButton) {
     inset-block-end: 0;
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedRecommendations) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedRecommendations) {
     block-size: 100%;
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedRecommendation) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedRecommendation) {
     display: grid;
     grid-template-columns: var(--ended-thumbnail-size) minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr);
@@ -272,20 +272,20 @@
     block-size: 100%;
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedRecommendation:not(:first-child)) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedRecommendation:not(:first-child)) {
     display: none;
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedRecommendationThumbnail) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedRecommendationThumbnail) {
     grid-row: 1 / -1;
     align-self: center;
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedRecommendationTitle) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedRecommendationTitle) {
     margin-block-start: var(--ended-heading-size);
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedRecommendationAuthor) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedRecommendationAuthor) {
     grid-column: 2;
     margin-block-start: 0;
   }
@@ -296,37 +296,37 @@
   so drop the channel, the heading, the second title line, and then the title.
 */
 @container (height < 200px) {
-  :global(.capacitorTabs .ftVideoPlayer .endedRecommendationAuthor) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedRecommendationAuthor) {
     display: none;
   }
 }
 
 @container (height < 190px) {
-  :global(.capacitorTabs .ftVideoPlayer .endedScreenHeading) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedScreenHeading) {
     display: none;
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedRecommendationTitle) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedRecommendationTitle) {
     margin-block-start: 0;
   }
 }
 
 @container (height < 170px) {
-  :global(.capacitorTabs .ftVideoPlayer .endedRecommendationTitleText) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedRecommendationTitleText) {
     -webkit-line-clamp: 1;
   }
 }
 
 @container (height < 152px) {
-  :global(.capacitorTabs .ftVideoPlayer .endedScreenLayout) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedScreenLayout) {
     --ended-band-padding: 4px;
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedRecommendationTitle) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedRecommendationTitle) {
     display: none;
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedReplayButton) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedReplayButton) {
     inset-block-start: 0;
     margin-block: auto;
   }
@@ -334,7 +334,7 @@
 
 /* Landscape fullscreen and tablets: a row of cards below a heading with Replay, when they fit. */
 @container (width >= 560px) and (height >= 380px) {
-  :global(.capacitorTabs .ftVideoPlayer .endedScreenLayout) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedScreenLayout) {
     --ended-columns: 3;
     --ended-header-size: var(--ended-replay-size);
     --ended-card-text-size: 64px;
@@ -353,58 +353,58 @@
   /* Center the content in the player, unless that would put it under the controls:
      the spacer on the side of the larger inset starts larger by the difference
      between the insets, and gives up that difference first when space runs out. */
-  :global(.capacitorTabs .ftVideoPlayer .endedScreenLayout::before),
-  :global(.capacitorTabs .ftVideoPlayer .endedScreenLayout::after) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedScreenLayout::before),
+  :global(.appMobilePlayer .ftVideoPlayer .endedScreenLayout::after) {
     content: '';
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedScreenLayout::before) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedScreenLayout::before) {
     flex: 1 1 max(0px, var(--ended-screen-bottom, 76px) - var(--ended-screen-top, 0px));
     margin-block-end: calc(-1 * var(--ended-gap));
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedScreenLayout::after) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedScreenLayout::after) {
     flex: 1 1 max(0px, var(--ended-screen-top, 0px) - var(--ended-screen-bottom, 76px));
     margin-block-start: calc(-1 * var(--ended-gap));
   }
 
-  :global(.capacitorTabs .ftVideoPlayer :is(.endedScreenHeader, .endedRecommendations)) {
+  :global(.appMobilePlayer .ftVideoPlayer :is(.endedScreenHeader, .endedRecommendations)) {
     inline-size: calc(var(--ended-columns) * var(--ended-card-size) + (var(--ended-columns) - 1) * var(--ended-gap));
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedScreenHeader) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedScreenHeader) {
     display: flex;
     align-items: center;
     justify-content: space-between;
     block-size: var(--ended-header-size);
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedRecommendations) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedRecommendations) {
     display: grid;
     grid-template-columns: repeat(var(--ended-columns), minmax(0, 1fr));
     grid-template-rows: none;
     gap: var(--ended-gap);
   }
 
-  :global(.capacitorTabs .endedRecommendation:nth-child(n + 4)) {
+  :global(.appMobilePlayer .endedRecommendation:nth-child(n + 4)) {
     display: none;
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedRecommendationTitle) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedRecommendationTitle) {
     margin-block-start: 10px;
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedRecommendationAuthor) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedRecommendationAuthor) {
     margin-block-start: 4px;
   }
 }
 
 @container (width >= 760px) and (height >= 380px) {
-  :global(.capacitorTabs .ftVideoPlayer .endedScreenLayout) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedScreenLayout) {
     --ended-columns: 4;
   }
 
-  :global(.capacitorTabs .ftVideoPlayer .endedRecommendation:nth-child(4)) {
+  :global(.appMobilePlayer .ftVideoPlayer .endedRecommendation:nth-child(4)) {
     display: block;
   }
 }

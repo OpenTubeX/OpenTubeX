@@ -1686,7 +1686,7 @@
 }
 
 :global(.capacitorPhoneLayout .videoLayout.shortsPlayerActive .shortsAction:not(.shortsActionSkeleton) > span),
-:global(.capacitorPhoneLayout .videoLayout.shortsPlayerActive .shortsSkeletonVolume) {
+:global(.appMobilePlayer .videoLayout.shortsPlayerActive .shortsSkeletonVolume) {
   display: none;
 }
 

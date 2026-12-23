@@ -1,3 +1,4 @@
+import { usesMobilePlayer } from '../../../helpers/mobilePlayer'
 import { clampOverlayScrollLeft } from '../../../helpers/overlayScrollbars'
 import { isRendered } from '../../../helpers/rendered'
 
@@ -162,13 +163,13 @@ export function useAdaptiveControlPanelLayout({
       case 'ft-controls-stack-times':
         return true
       case 'ft-controls-overflow-pip':
-        return Boolean(process.env.IS_CAPACITOR) && panel.querySelector(':scope > .shaka-pip-button:not(.shaka-hidden)') !== null
+        return usesMobilePlayer && panel.querySelector(':scope > .shaka-pip-button:not(.shaka-hidden)') !== null
       case 'ft-controls-overflow-captions':
-        return Boolean(process.env.IS_CAPACITOR) && panel.querySelector(':scope > .caption-toggle-button:not(.shaka-hidden)') !== null
+        return usesMobilePlayer && panel.querySelector(':scope > .caption-toggle-button:not(.shaka-hidden)') !== null
       case 'ft-controls-overflow-rotate':
-        return Boolean(process.env.IS_CAPACITOR) && panel.querySelector(':scope > .rotate-screen-button:not(.shaka-hidden)') !== null
+        return usesMobilePlayer && panel.querySelector(':scope > .rotate-screen-button:not(.shaka-hidden)') !== null
       case 'ft-controls-overflow-marker':
-        return Boolean(process.env.IS_CAPACITOR) && panel.querySelector(':scope > .timestamp-marker-button:not(.shaka-hidden)') !== null
+        return usesMobilePlayer && panel.querySelector(':scope > .timestamp-marker-button:not(.shaka-hidden)') !== null
       default:
         return true
     }
@@ -271,12 +272,12 @@ export function useAdaptiveControlPanelLayout({
   /**
    * Whether the compact time display is the only compact mode that can affect
    * any currently visible control (no highlight, chapters, preset strip, or
-   * Capacitor overflow buttons). In that common case we can toggle compact
+   * mobile overflow buttons). In that common case we can toggle compact
    * modes directly without deep-cloning 100+ control bar nodes into the DOM.
    * @param {HTMLElement} panel
    */
   function onlyStackTimesApplies(panel) {
-    return !process.env.IS_CAPACITOR &&
+    return !usesMobilePlayer &&
       panel.querySelector(':scope > .ft-quick-playback-rate-bar:not(.shaka-hidden)') === null &&
       !compactClassAffectsVisibleControl(panel, 'ft-controls-hide-highlight-label') &&
       !compactClassAffectsVisibleControl(panel, 'ft-controls-compact-chapters')

@@ -161,31 +161,31 @@
 
 /* Shaka's full-surface tap layers must stay below the app's fullscreen
    metadata trigger and action dock on touch devices. */
-:global(.capacitorTabs .ftVideoPlayer:is(:fullscreen, .fullWindow) .playerFullscreenTitleOverlay),
-:global(.capacitorTabs .ftVideoPlayer:is(:fullscreen, .fullWindow) .fullscreenActions) {
+:global(.appMobilePlayer .ftVideoPlayer:is(:fullscreen, .fullWindow) .playerFullscreenTitleOverlay),
+:global(.appMobilePlayer .ftVideoPlayer:is(:fullscreen, .fullWindow) .fullscreenActions) {
   z-index: 7;
   touch-action: manipulation;
 }
 
 /* Nested Shaka menus occupy the same corner as the phone action dock. */
-:global(.capacitorTabs .ftVideoPlayer:is(:fullscreen, .fullWindow)[data-nested-menu-open] .fullscreenActions) {
+:global(.appMobilePlayer .ftVideoPlayer:is(:fullscreen, .fullWindow)[data-nested-menu-open] .fullscreenActions) {
   opacity: 0;
   pointer-events: none;
 }
 
 /* SponsorBlock notices remain actionable above the mobile action dock. */
-:global(.capacitorTabs .ftVideoPlayer:is(:fullscreen, .fullWindow) .skippedSegmentsWrapper) {
+:global(.appMobilePlayer .ftVideoPlayer:is(:fullscreen, .fullWindow) .skippedSegmentsWrapper) {
   z-index: 8;
 }
 
-:global(.capacitorTabs .ftVideoPlayer:is(:fullscreen, .fullWindow)) {
+:global(.appMobilePlayer .ftVideoPlayer:is(:fullscreen, .fullWindow)) {
   --mobile-fullscreen-actions-block-end: calc(
     82px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))
   );
   --mobile-fullscreen-overlay-gap: 8px;
 }
 
-:global(.capacitorTabs .ftVideoPlayer:is(:fullscreen, .fullWindow) > .fullscreenActions) {
+:global(.appMobilePlayer .ftVideoPlayer:is(:fullscreen, .fullWindow) > .fullscreenActions) {
   inset-block-end: var(--mobile-fullscreen-actions-block-end);
 }
 
@@ -216,11 +216,11 @@
 }
 
 /* End cards keep their layer and remain tappable away from the controls. */
-:global(.capacitorTabs .ftVideoPlayer .shaka-controls-container) {
+:global(.appMobilePlayer .ftVideoPlayer .shaka-controls-container) {
   z-index: auto;
 }
 
-:global(.capacitorTabs .ftVideoPlayer[data-player-controls-shown='true'] :is(
+:global(.appMobilePlayer .ftVideoPlayer[data-player-controls-shown='true'] :is(
   .shaka-top-controls,
   .shaka-bottom-controls,
   .shaka-big-buttons-container
@@ -229,7 +229,7 @@
 }
 
 /* Menus must also clear the raised controls inside the same container. */
-:global(.capacitorTabs :is(
+:global(.appMobilePlayer :is(
   .shaka-overflow-menu,
   .shaka-settings-menu,
   .shaka-sub-menu,
@@ -238,7 +238,7 @@
   z-index: 4;
 }
 
-:global(.capacitorTabs .ftVideoPlayer .shaka-controls-container:has(
+:global(.appMobilePlayer .ftVideoPlayer .shaka-controls-container:has(
   .shaka-overflow-menu:not(.shaka-hidden),
   .shaka-settings-menu:not(.shaka-hidden),
   .shaka-sub-menu:not(.shaka-hidden),

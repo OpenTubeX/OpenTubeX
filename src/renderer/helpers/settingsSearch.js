@@ -18,6 +18,7 @@ import { normalizeRemoveWatchedVideosThreshold } from './playlist-preferences-sy
 import { PLATFORM_METADATA } from '../../platforms/routes.js'
 import { normalizeDisabledPlatforms } from '../../disabledPlatforms.js'
 import { hasTouchScreen } from './touchScreen.js'
+import { isMobileWeb } from './mobilePlayer.js'
 
 // The Android app lock settings in the Privacy category; the rest of the group is the lock screen.
 const APP_LOCK_SEARCH_KEYS = new Set(['Title', 'Enable', 'Lock After'])
@@ -343,6 +344,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     isLinuxWayland,
     supportsAutoPictureInPictureMinimize = !isLinuxWayland,
     touchScreen = hasTouchScreen(),
+    mobilePlayer = isCapacitor || isMobileWeb,
   } = options
   const [group, item] = path
 
@@ -685,7 +687,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
   }
 
   if (sectionType === 'channel') {
-    if (isCapacitor && group === 'Auto Save Volume') {
+    if (mobilePlayer && group === 'Auto Save Volume') {
       return false
     }
     if (['Channel Settings', 'Enable Channel Playback Settings'].includes(group)) {
@@ -783,7 +785,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     return false
   }
 
-  if (sectionType === 'player-controls' && isCapacitor && group === 'Center Play Button') {
+  if (sectionType === 'player-controls' && mobilePlayer && group === 'Center Play Button') {
     return false
   }
 
@@ -791,7 +793,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     return false
   }
 
-  if (sectionType === 'player' && isCapacitor && [
+  if (sectionType === 'player' && mobilePlayer && [
     'Default Volume',
     'Remember Volume',
     'Scroll Volume Over Video Player',
@@ -823,12 +825,17 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     return isCapacitor || touchScreen
   }
 
-  if (sectionType === 'player' && !isCapacitor && [
-    'Rotate Wide Videos to Landscape in Fullscreen',
+  if (sectionType === 'player' && !mobilePlayer && [
     'Swipe Up or Down to Enter or Exit Fullscreen',
     'Swipe Left or Right to Seek in Fullscreen',
     'Show Swipe to Seek Preview',
     'Double-Tap With Two Fingers to Skip Chapters',
+  ].includes(group)) {
+    return false
+  }
+
+  if (sectionType === 'player' && !isCapacitor && [
+    'Rotate Wide Videos to Landscape in Fullscreen',
     'Swipe Gestures',
     'Continue Playback When Screen Is Locked',
     'Switch to Audio in Background',

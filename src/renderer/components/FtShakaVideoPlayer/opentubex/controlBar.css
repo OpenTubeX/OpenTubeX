@@ -179,7 +179,7 @@
   isolation: isolate;
 }
 
-:global(.capacitorTabs .ftVideoPlayer .shaka-controls-button-panel) {
+:global(.appMobilePlayer .ftVideoPlayer .shaka-controls-button-panel) {
   --ft-control-pill-size: 40px;
 }
 

@@ -170,10 +170,10 @@
   line-height: 1.2;
 }
 
-:global(.capacitorTabs .ft-controls-overflow-pip > .shaka-pip-button),
-:global(.capacitorTabs .ft-controls-overflow-captions > .caption-toggle-button),
-:global(.capacitorTabs .ft-controls-overflow-rotate > .rotate-screen-button),
-:global(.capacitorTabs .ft-controls-overflow-marker > .timestamp-marker-button) {
+:global(.appMobilePlayer .ft-controls-overflow-pip > .shaka-pip-button),
+:global(.appMobilePlayer .ft-controls-overflow-captions > .caption-toggle-button),
+:global(.appMobilePlayer .ft-controls-overflow-rotate > .rotate-screen-button),
+:global(.appMobilePlayer .ft-controls-overflow-marker > .timestamp-marker-button) {
   display: none;
 }
 

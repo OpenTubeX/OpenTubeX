@@ -22,7 +22,7 @@ function controls({ props = {}, overflow = false, controlBarButtons = DEFAULT_CO
     localCaptions: { value: [] },
     onlyUseOverFlowMenu: { value: overflow },
     useQuickPlaybackSpeedBar: { value: false },
-    isCapacitorMobilePlayer: () => mobile,
+    isMobilePlayer: () => mobile,
     store: { getters: { getControlBarButtons: controlBarButtons, getHiddenPlayerMenuControls: withoutControlBarButtons(hidden, controlBarButtons), getPlayerMenuControls: menuOrder } },
     DEFAULT_CONTROL_BAR_BUTTONS,
     CONTROL_BAR_BUTTON_DEFINITIONS,

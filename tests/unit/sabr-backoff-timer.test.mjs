@@ -49,7 +49,7 @@ function fixture() {
     playbackEnded: {},
     autoplayCanceled: {},
     syncPlayPauseControlIcons: noop,
-    isCapacitorMobilePlayer: () => false,
+    isMobilePlayer: () => false,
     sleepTimer: { pauseCountdown: noop, consumeEndOfVideo: noop },
     pauseSponsorBlockHighlightLabelCountdown: noop,
     cancelSponsorBlockSkipSchedule: noop,

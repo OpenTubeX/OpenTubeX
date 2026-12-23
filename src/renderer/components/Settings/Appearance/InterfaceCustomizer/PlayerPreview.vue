@@ -97,7 +97,7 @@
           <span class="previewSeekBarThumb" />
         </div>
         <div class="previewButtonPanel">
-          <template v-if="!IS_CAPACITOR">
+          <template v-if="!usesMobilePlayer">
             <span class="previewPill previewIconPill">
               <PreviewIcon :path="SHAKA_PREVIEW_ICONS.PAUSE" />
             </span>
@@ -173,6 +173,7 @@ import { useI18n } from 'vue-i18n'
 import store from '../../../../store/index'
 import { PlayerIcons, ZOOM_IN_ICON_VIEWBOX } from '../../../../../constants'
 import { CONTROL_BAR_BUTTON_DEFINITIONS, getPreviewMenuControlBarButtons } from '../../../../helpers/controlBarButtons'
+import { usesMobilePlayer } from '../../../../helpers/mobilePlayer'
 import { clampOverlayScrollTop } from '../../../../helpers/overlayScrollbars'
 import { usePhoneLayout } from '../../../../composables/usePhoneLayout'
 import { FULLSCREEN_ACTION_DEFINITIONS, getDisabledFullscreenActions } from '../../../../helpers/fullscreenActions'
@@ -211,14 +212,14 @@ const menuOpen = computed(() => props.state === 'menu' || (props.menu && props.s
 const usePlayerMenuGrid = computed(() => store.getters.getUsePlayerMenuGrid)
 const hideFullscreenVideoTitle = computed(() => store.getters.getHideFullscreenVideoTitle)
 // The mobile player always shows its center button.
-const displayVideoPlayButton = computed(() => IS_CAPACITOR || store.getters.getDisplayVideoPlayButton)
+const displayVideoPlayButton = computed(() => usesMobilePlayer || store.getters.getDisplayVideoPlayButton)
 const enableScreenshot = computed(() => store.getters.getEnableScreenshot)
 const enableTimestampNotes = computed(() => store.getters.getEnableTimestampNotes)
 
 // Parse and label the options like the player's quick playback speed bar.
 const quickPlaybackRates = computed(() => {
   // The compact desktop controls leave the speed bar out.
-  if (!store.getters.getUseQuickPlaybackSpeedBar || (compact.value && !IS_CAPACITOR)) return []
+  if (!store.getters.getUseQuickPlaybackSpeedBar || (compact.value && !usesMobilePlayer)) return []
   let options = []
   try {
     const parsed = JSON.parse(store.getters.getQuickPlaybackSpeedBarOptions || '[]')
@@ -259,7 +260,7 @@ const CONTROL_BAR_FT_ICONS = {
 }
 
 // The other buttons move into the compact controls' menu.
-const COMPACT_CONTROL_BAR_BUTTONS = ['timestampMarker', 'captions', 'menu', 'rotateScreen', 'fullscreen', ...(IS_CAPACITOR ? ['pictureInPicture'] : [])]
+const COMPACT_CONTROL_BAR_BUTTONS = ['timestampMarker', 'captions', 'menu', 'rotateScreen', 'fullscreen', ...(usesMobilePlayer ? ['pictureInPicture'] : [])]
 
 const controlBarButtons = computed(() => store.getters.getControlBarButtons
   // The screenshot, Hide Video, timestamp note, marker, and Rotate Screen buttons only
@@ -312,7 +313,7 @@ const fullscreenActions = computed(() => {
 
 // Like the player, the chapters button on the control bar sits next to the
 // time, which the compact desktop controls leave out.
-const showChaptersPill = computed(() => store.getters.getControlBarButtons.includes('chapters') && (!compact.value || IS_CAPACITOR))
+const showChaptersPill = computed(() => store.getters.getControlBarButtons.includes('chapters') && (!compact.value || usesMobilePlayer))
 
 // The audio track of the example video is in the app's language.
 const audioTrackLanguage = computed(() => {
@@ -377,7 +378,7 @@ const overflowItems = computed(() => {
         // the caption toggle, which keeps the caption menu. The compact
         // controls of phones keep the chapters next to the time.
         (compact.value
-          ? !(IS_CAPACITOR && id === 'chapters' && store.getters.getControlBarButtons.includes(id))
+          ? !(usesMobilePlayer && id === 'chapters' && store.getters.getControlBarButtons.includes(id))
           : id === 'captions' || !CONTROL_BAR_BUTTON_IDS.has(id) || removedControlBarButtons.value.has(id)))
     .map(id => ({ ...items[id], id }))
 })

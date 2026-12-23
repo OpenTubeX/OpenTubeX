@@ -22,7 +22,7 @@ function controls(props, overflow = false, quickBar = true, playerIsLive = props
     localCaptions: { value: [] },
     onlyUseOverFlowMenu: { value: overflow },
     useQuickPlaybackSpeedBar: { value: quickBar },
-    isCapacitorMobilePlayer: () => false,
+    isMobilePlayer: () => false,
     store: { getters: { getControlBarButtons: DEFAULT_CONTROL_BAR_BUTTONS, getHiddenPlayerMenuControls: [], getPlayerMenuControls: getDefaultPlayerMenuControls(false) } },
     DEFAULT_CONTROL_BAR_BUTTONS,
     CONTROL_BAR_BUTTON_DEFINITIONS,

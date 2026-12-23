@@ -536,7 +536,7 @@ test('fullscreen gesture completion restarts controls while the real post-hold t
     handleMobilePlayerTouchEnd: () => calls.push('restart-idle'),
     // A drag that canceled the hold still lets Shaka's controls hide
     handleStoppedPlayerTouchEnd: () => calls.push('stopped-touch-end'),
-    isCapacitorMobilePlayer: () => false,
+    isMobilePlayer: () => false,
   })
   const event = trusted => ({
     isTrusted: trusted,

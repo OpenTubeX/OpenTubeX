@@ -109,7 +109,8 @@
 /* Fullscreen swipes move these with translate and scale (App.css). Keep them
    promoted while a swipe is possible, since promoting them only when a swipe
    starts flickers on Android. */
-:global(.app.capacitorTabs .ftVideoPlayer.mobileFullscreenSwipeEnabled:not(.shortsPlayer) > :is(.player, .countdownPoster, .musicAudioSurface)) {
+/* stylelint-disable-next-line selector-max-compound-selectors */
+:global(.appMobilePlayer .app .ftVideoPlayer.mobileFullscreenSwipeEnabled:not(.shortsPlayer) > :is(.player, .countdownPoster, .musicAudioSurface)) {
   will-change: translate, scale;
 }
 
@@ -317,14 +318,14 @@
 }
 
 /* Android draws fullscreen content behind the system bars. */
-:global(.capacitorTabs .ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow) .shortsTopControls) {
+:global(.appMobilePlayer .ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow) .shortsTopControls) {
   padding-block-start: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 16px);
 }
 
 /* On a phone the dock already contains the metadata. Reserving another
    metadata column squeezes the Shorts title into a one-character strip. */
 @media only screen and (width <= 680px) {
-  :global(.capacitorTabs .ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow):is(
+  :global(.appMobilePlayer .ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow):is(
     .fullscreenDockLayoutOpen,
     .fullscreenMetadataOpen,
     .fullscreenTranscriptOpen,
@@ -337,7 +338,7 @@
     --shorts-metadata-min-width: 0;
   }
 
-  :global(.capacitorTabs .ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow):is(
+  :global(.appMobilePlayer .ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow):is(
     .fullscreenDockLayoutOpen,
     .fullscreenMetadataOpen,
     .fullscreenTranscriptOpen,

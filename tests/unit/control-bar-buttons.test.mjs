@@ -13,6 +13,9 @@ test('mobile only offers the buttons of its compact control bar', () => {
   assert.deepEqual(getControlBarButtonDefinitions(true).map(({ id }) => id), ['chapters', 'timestampMarker', 'captions', 'menu', 'pictureInPicture', 'rotateScreen', 'fullscreen'])
   assert.deepEqual(getControlBarButtonDefinitions(false).map(({ id }) => id), CONTROL_BAR_BUTTON_DEFINITIONS.map(({ id }) => id).filter(id => id !== 'rotateScreen'))
   assert.deepEqual(normalizeControlBarButtons(['fullscreen', 'theatreMode', 'menu', 'autoplay'], true), ['fullscreen', 'menu'])
+  // Only the apps can rotate the screen.
+  assert.deepEqual(normalizeControlBarButtons(['rotateScreen', 'menu', 'theatreMode'], true, true), ['menu'])
+  assert.equal(getDefaultControlBarButtons(true, true).includes('rotateScreen'), false)
 })
 
 test('the player menu offers the buttons that are not on the full control bar', () => {
