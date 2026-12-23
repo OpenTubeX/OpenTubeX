@@ -2020,7 +2020,7 @@ Settings:
   Odysee Account Settings:
     Odysee Account Settings: "Odysee konto"
     Sync Description: "Kanalid, mida hakkad Odysees jälgima või mille jälgimise lõpetad, muutuvad ka OpenTubeXis. Siin jälgitavad kanalid sinu Odysee kontot ei muuda."
-    Unofficial App Warning: "OpenTubeX ei ole Odysee ametlik rakendus. Odysee ei paku teistele rakendustele piiratud sisselogimist, seega on sellel sisselogimisel juurdepääs kogu sinu kontole, sealhulgas rahakotile. OpenTubeX loeb ainult sinu e-posti aadressi ja kanaleid, mida jälgid."
+    Unofficial App Warning: "OpenTubeX ei ole Odysee ametlik rakendus. Odysee ei paku teistele rakendustele piiratud sisselogimist, seega on sellel sisselogimisel juurdepääs kogu sinu kontole, sealhulgas rahakotile. OpenTubeX kasutab ainult sinu e-posti aadressi ja kanaleid, mida jälgid."
     Sign In Explanation: "OpenTubeX logib sisse nagu Odysee teleri rakendus: kinnitad selle Odysee veebisaidil ja OpenTubeX ei näe kunagi sinu parooli. Sisselogimine jääb sellesse seadmesse ning seda ei sünkroonita ega varundata."
     Sign In Instructions: "Ava sisselogimisleht, logi oma parooliga Odyseesse sisse ja kinnita allolev kood. Kui sinu kontol veel parooli pole, määra see esmalt Odysee seadetes."
     Sign In: "Logi sisse"

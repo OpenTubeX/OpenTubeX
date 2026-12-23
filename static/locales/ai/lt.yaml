@@ -2428,7 +2428,7 @@ Settings:
   Odysee Account Settings:
     Odysee Account Settings: "Odysee paskyra"
     Sync Description: "Kanalai, kuriuos pradedate ar nustojate sekti Odysee, pasikeičia ir OpenTubeX. Tai, ką sekate čia, nekeičia jūsų Odysee paskyros."
-    Unofficial App Warning: "OpenTubeX nėra oficiali Odysee programa. Odysee nesiūlo riboto prisijungimo kitoms programoms, todėl šis prisijungimas gali pasiekti visą jūsų paskyrą, įskaitant piniginę. OpenTubeX skaito tik jūsų el. pašto adresą ir sekamus kanalus."
+    Unofficial App Warning: "OpenTubeX nėra oficiali Odysee programa. Odysee nesiūlo riboto prisijungimo kitoms programoms, todėl šis prisijungimas gali pasiekti visą jūsų paskyrą, įskaitant piniginę. OpenTubeX naudoja tik jūsų el. pašto adresą ir sekamus kanalus."
     Sign In Explanation: "OpenTubeX prisijungia kaip Odysee TV programėlė: prisijungimą patvirtinate Odysee svetainėje, o OpenTubeX niekada nemato jūsų slaptažodžio. Prisijungimas lieka šiame įrenginyje ir nėra sinchronizuojamas ar įtraukiamas į atsargines kopijas."
     Sign In Instructions: "Atverkite prisijungimo puslapį, prisijunkite prie Odysee su savo slaptažodžiu ir patvirtinkite žemiau esantį kodą. Jei jūsų paskyra dar neturi slaptažodžio, pirmiausia nustatykite jį Odysee nustatymuose."
     Sign In: "Prisijungti"

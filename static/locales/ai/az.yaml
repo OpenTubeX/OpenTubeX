@@ -2171,7 +2171,7 @@ Settings:
   Odysee Account Settings:
     Odysee Account Settings: "Odysee hesabı"
     Sync Description: "Odysee-də izlədiyiniz və ya izləməyi dayandırdığınız kanallar OpenTubeX-də də dəyişir. Burada izlədikləriniz Odysee hesabınızı dəyişmir."
-    Unofficial App Warning: "OpenTubeX rəsmi Odysee tətbiqi deyil. Odysee digər tətbiqlər üçün məhdud giriş təklif etmir, ona görə də bu giriş pul kisəsi daxil olmaqla bütün hesabınıza çata bilir. OpenTubeX yalnız e-poçt ünvanınızı və izlədiyiniz kanalları oxuyur."
+    Unofficial App Warning: "OpenTubeX rəsmi Odysee tətbiqi deyil. Odysee digər tətbiqlər üçün məhdud giriş təklif etmir, ona görə də bu giriş pul kisəsi daxil olmaqla bütün hesabınıza çata bilir. OpenTubeX yalnız e-poçt ünvanınızdan və izlədiyiniz kanallardan istifadə edir."
     Sign In Explanation: "OpenTubeX Odysee-nin TV tətbiqi kimi daxil olur: girişi Odysee-nin saytında təsdiqləyirsiniz və OpenTubeX parolunuzu heç vaxt görmür. Giriş bu cihazda qalır, sinxronlaşdırılmır və ehtiyat nüsxəyə daxil edilmir."
     Sign In Instructions: "Giriş səhifəsini açın, parolunuzla Odysee-yə daxil olun və aşağıdakı kodu təsdiqləyin. Hesabınızın hələ parolu yoxdursa, əvvəlcə Odysee ayarlarınızda parol təyin edin."
     Sign In: "Daxil ol"

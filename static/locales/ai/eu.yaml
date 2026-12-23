@@ -2150,7 +2150,7 @@ Settings:
   Odysee Account Settings:
     Odysee Account Settings: "Odysee kontua"
     Sync Description: "Odysee-n jarraitzen dituzun edo jarraitzeari uzten diozun kanalak OpenTubeX-en ere aldatzen dira. Hemen jarraitzen duzunak ez du zure Odysee kontua aldatzen."
-    Unofficial App Warning: "OpenTubeX ez da Odysee-ren aplikazio ofiziala. Odysee-k ez du saio-hasiera mugaturik eskaintzen beste aplikazioentzat; beraz, honek zure kontu osora sar daiteke, zorroa barne. OpenTubeX-ek zure helbide elektronikoa eta jarraitzen dituzun kanalak baino ez ditu irakurtzen."
+    Unofficial App Warning: "OpenTubeX ez da Odysee-ren aplikazio ofiziala. Odysee-k ez du saio-hasiera mugaturik eskaintzen beste aplikazioentzat; beraz, honek zure kontu osora sar daiteke, zorroa barne. OpenTubeX-ek zure helbide elektronikoa eta jarraitzen dituzun kanalak baino ez ditu erabiltzen."
     Sign In Explanation: "OpenTubeX-ek Odysee-ren telebista-aplikazioak bezala hasten du saioa: Odysee-ren webgunean onartzen duzu, eta OpenTubeX-ek ez du inoiz zure pasahitza ikusten. Saioa gailu honetan geratzen da, eta ez da sinkronizatzen ez babeskopietan gordetzen."
     Sign In Instructions: "Ireki saioa hasteko orria, hasi saioa Odysee-n zure pasahitzarekin eta onartu beheko kodea. Zure kontuak oraindik pasahitzik ez badu, ezarri bat lehenik Odysee-ren ezarpenetan."
     Sign In: "Hasi saioa"

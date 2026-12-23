@@ -2150,7 +2150,7 @@ Settings:
   Odysee Account Settings:
     Odysee Account Settings: "Odysee-konto"
     Sync Description: "Kanaler du følger eller slutter å følge på Odysee, endres også i OpenTubeX. Det du følger her, endrer ikke Odysee-kontoen din."
-    Unofficial App Warning: "OpenTubeX er ikke en offisiell Odysee-app. Odysee tilbyr ingen begrenset innlogging for andre apper, så denne innloggingen har tilgang til hele kontoen din, også lommeboken. OpenTubeX leser bare e-postadressen din og kanalene du følger."
+    Unofficial App Warning: "OpenTubeX er ikke en offisiell Odysee-app. Odysee tilbyr ingen begrenset innlogging for andre apper, så denne innloggingen har tilgang til hele kontoen din, også lommeboken. OpenTubeX bruker bare e-postadressen din og kanalene du følger."
     Sign In Explanation: "OpenTubeX logger inn som Odysees TV-app: du godkjenner innloggingen på Odysees nettsted, og OpenTubeX ser aldri passordet ditt. Innloggingen blir værende på denne enheten og blir verken synkronisert eller sikkerhetskopiert."
     Sign In Instructions: "Åpne innloggingssiden, logg inn på Odysee med passordet ditt, og godkjenn koden nedenfor. Hvis kontoen din ikke har et passord ennå, må du først angi et i Odysee-innstillingene."
     Sign In: "Logg inn"

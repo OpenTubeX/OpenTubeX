@@ -2156,7 +2156,7 @@ Settings:
   Odysee Account Settings:
     Odysee Account Settings: "Tài khoản Odysee"
     Sync Description: "Các kênh bạn theo dõi hoặc bỏ theo dõi trên Odysee cũng thay đổi trong OpenTubeX. Những kênh bạn theo dõi ở đây không làm thay đổi tài khoản Odysee của bạn."
-    Unofficial App Warning: "OpenTubeX không phải là ứng dụng Odysee chính thức. Odysee không có kiểu đăng nhập giới hạn cho ứng dụng khác, nên lần đăng nhập này có thể truy cập toàn bộ tài khoản của bạn, kể cả ví. OpenTubeX chỉ đọc địa chỉ email và các kênh bạn theo dõi."
+    Unofficial App Warning: "OpenTubeX không phải là ứng dụng Odysee chính thức. Odysee không có kiểu đăng nhập giới hạn cho ứng dụng khác, nên lần đăng nhập này có thể truy cập toàn bộ tài khoản của bạn, kể cả ví. OpenTubeX chỉ dùng địa chỉ email và các kênh bạn theo dõi."
     Sign In Explanation: "OpenTubeX đăng nhập giống như ứng dụng TV của Odysee: bạn phê duyệt trên trang web của Odysee và OpenTubeX không bao giờ thấy mật khẩu của bạn. Thông tin đăng nhập chỉ lưu trên thiết bị này và không được đồng bộ hay sao lưu."
     Sign In Instructions: "Mở trang đăng nhập, đăng nhập Odysee bằng mật khẩu của bạn và phê duyệt mã bên dưới. Nếu tài khoản của bạn chưa có mật khẩu, trước tiên hãy đặt mật khẩu trong phần cài đặt Odysee."
     Sign In: "Đăng nhập"

@@ -2149,7 +2149,7 @@ Settings:
   Odysee Account Settings:
     Odysee Account Settings: "Odysee 账号"
     Sync Description: "你在 Odysee 上关注或取消关注的频道也会在 OpenTubeX 中更改。你在此处的关注不会更改你的 Odysee 账号。"
-    Unofficial App Warning: "OpenTubeX 不是 Odysee 官方应用。Odysee 没有为其他应用提供受限登录，因此此登录可以访问你的整个账号，包括其钱包。OpenTubeX 只会读取你的邮箱地址和你关注的频道。"
+    Unofficial App Warning: "OpenTubeX 不是 Odysee 官方应用。Odysee 没有为其他应用提供受限登录，因此此登录可以访问你的整个账号，包括其钱包。OpenTubeX 只会使用你的邮箱地址和你关注的频道。"
     Sign In Explanation: "OpenTubeX 像 Odysee 的电视应用一样登录：你在 Odysee 网站上批准登录，OpenTubeX 永远不会看到你的密码。登录信息仅保存在此设备上，不会同步或备份。"
     Sign In Instructions: "打开登录页面，使用密码登录 Odysee，然后批准下方的代码。如果你的账号还没有密码，请先在 Odysee 设置中设置一个。"
     Sign In: "登录"

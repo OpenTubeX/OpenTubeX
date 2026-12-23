@@ -2151,7 +2151,7 @@ Settings:
   Odysee Account Settings:
     Odysee Account Settings: "Cont Odysee"
     Sync Description: "Canalele pe care le urmăriți sau nu le mai urmăriți pe Odysee se schimbă și în OpenTubeX. Ce urmăriți aici nu vă modifică contul Odysee."
-    Unofficial App Warning: "OpenTubeX nu este o aplicație oficială Odysee. Odysee nu oferă altor aplicații o conectare limitată, așa că aceasta vă poate accesa întregul cont, inclusiv portofelul. OpenTubeX citește doar adresa dvs. de e-mail și canalele pe care le urmăriți."
+    Unofficial App Warning: "OpenTubeX nu este o aplicație oficială Odysee. Odysee nu oferă altor aplicații o conectare limitată, așa că aceasta vă poate accesa întregul cont, inclusiv portofelul. OpenTubeX folosește doar adresa dvs. de e-mail și canalele pe care le urmăriți."
     Sign In Explanation: "OpenTubeX se conectează ca aplicația TV a Odysee: aprobați conectarea pe site-ul Odysee, iar OpenTubeX nu vă vede niciodată parola. Conectarea rămâne pe acest dispozitiv și nu este sincronizată sau inclusă în copiile de rezervă."
     Sign In Instructions: "Deschideți pagina de conectare, conectați-vă la Odysee cu parola dvs. și aprobați codul de mai jos. Dacă contul dvs. nu are încă o parolă, setați mai întâi una în setările Odysee."
     Sign In: "Conectați-vă"

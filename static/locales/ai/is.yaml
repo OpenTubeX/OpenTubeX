@@ -2156,7 +2156,7 @@ Settings:
   Odysee Account Settings:
     Odysee Account Settings: "Odysee-reikningur"
     Sync Description: "Rásir sem þú fylgir eða hættir að fylgja á Odysee breytast líka í OpenTubeX. Það sem þú fylgir hér breytir ekki Odysee-reikningnum þínum."
-    Unofficial App Warning: "OpenTubeX er ekki opinbert Odysee-forrit. Odysee býður öðrum forritum ekki takmarkaða innskráningu, svo þessi innskráning hefur aðgang að öllum reikningnum þínum, þar á meðal veskinu. OpenTubeX les aðeins netfangið þitt og rásirnar sem þú fylgir."
+    Unofficial App Warning: "OpenTubeX er ekki opinbert Odysee-forrit. Odysee býður öðrum forritum ekki takmarkaða innskráningu, svo þessi innskráning hefur aðgang að öllum reikningnum þínum, þar á meðal veskinu. OpenTubeX notar aðeins netfangið þitt og rásirnar sem þú fylgir."
     Sign In Explanation: "OpenTubeX skráir sig inn eins og sjónvarpsforrit Odysee: þú samþykkir innskráninguna á vefsvæði Odysee og OpenTubeX sér aldrei lykilorðið þitt. Innskráningin helst á þessu tæki og er hvorki samstillt né afrituð."
     Sign In Instructions: "Opnaðu innskráningarsíðuna, skráðu þig inn á Odysee með lykilorðinu þínu og samþykktu kóðann hér að neðan. Ef reikningurinn þinn er ekki enn með lykilorð skaltu fyrst stilla það í stillingum Odysee."
     Sign In: "Skrá inn"

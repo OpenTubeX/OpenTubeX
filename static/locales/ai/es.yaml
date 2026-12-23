@@ -2099,7 +2099,7 @@ Settings:
   Odysee Account Settings:
     Odysee Account Settings: "Cuenta de Odysee"
     Sync Description: "Los canales que sigues o dejas de seguir en Odysee también cambian en OpenTubeX. Lo que sigues aquí no cambia tu cuenta de Odysee."
-    Unofficial App Warning: "OpenTubeX no es una aplicación oficial de Odysee. Odysee no ofrece un inicio de sesión limitado para otras aplicaciones, así que este puede acceder a toda tu cuenta, incluida su cartera. OpenTubeX solo lee tu dirección de correo electrónico y los canales que sigues."
+    Unofficial App Warning: "OpenTubeX no es una aplicación oficial de Odysee. Odysee no ofrece un inicio de sesión limitado para otras aplicaciones, así que este puede acceder a toda tu cuenta, incluida su cartera. OpenTubeX solo usa tu dirección de correo electrónico y los canales que sigues."
     Sign In Explanation: "OpenTubeX inicia sesión como la aplicación de TV de Odysee: lo apruebas en el sitio web de Odysee y OpenTubeX nunca ve tu contraseña. La sesión se queda en este dispositivo y no se sincroniza ni se incluye en las copias de seguridad."
     Sign In Instructions: "Abre la página de inicio de sesión, inicia sesión en Odysee con tu contraseña y aprueba el código de abajo. Si tu cuenta aún no tiene contraseña, primero crea una en los ajustes de Odysee."
     Sign In: "Iniciar sesión"

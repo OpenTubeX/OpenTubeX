@@ -2160,7 +2160,7 @@ Settings:
   Odysee Account Settings:
     Odysee Account Settings: "Cyfrif Odysee"
     Sync Description: "Mae'r sianeli rydych chi'n eu dilyn neu'n rhoi'r gorau i'w dilyn ar Odysee yn newid yn OpenTubeX hefyd. Dydy'r hyn rydych chi'n ei ddilyn yma ddim yn newid eich cyfrif Odysee."
-    Unofficial App Warning: "Nid yw OpenTubeX yn ap Odysee swyddogol. Dydy Odysee ddim yn cynnig mewngofnodi cyfyngedig i apiau eraill, felly gall hwn gael mynediad i'ch cyfrif cyfan, gan gynnwys ei waled. Dim ond eich cyfeiriad e-bost a'r sianeli rydych chi'n eu dilyn mae OpenTubeX yn eu darllen."
+    Unofficial App Warning: "Nid yw OpenTubeX yn ap Odysee swyddogol. Dydy Odysee ddim yn cynnig mewngofnodi cyfyngedig i apiau eraill, felly gall hwn gael mynediad i'ch cyfrif cyfan, gan gynnwys ei waled. Dim ond eich cyfeiriad e-bost a'r sianeli rydych chi'n eu dilyn mae OpenTubeX yn eu defnyddio."
     Sign In Explanation: "Mae OpenTubeX yn mewngofnodi fel ap teledu Odysee: rydych chi'n ei gymeradwyo ar wefan Odysee, a dydy OpenTubeX byth yn gweld eich cyfrinair. Mae'r mewngofnodi'n aros ar y ddyfais hon ac nid yw'n cael ei gysoni na'i gadw wrth gefn."
     Sign In Instructions: "Agorwch y dudalen fewngofnodi, mewngofnodwch i Odysee gyda'ch cyfrinair, a chymeradwywch y cod isod. Os nad oes gan eich cyfrif gyfrinair eto, gosodwch un yn eich gosodiadau Odysee yn gyntaf."
     Sign In: "Mewngofnodi"

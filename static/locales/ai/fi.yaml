@@ -2153,7 +2153,7 @@ Settings:
   Odysee Account Settings:
     Odysee Account Settings: "Odysee-tili"
     Sync Description: "Kanavat, joita alat seurata tai joiden seuraamisen lopetat Odyseessä, muuttuvat myös OpenTubeX:ssä. Täällä seuraamasi kanavat eivät muuta Odysee-tiliäsi."
-    Unofficial App Warning: "OpenTubeX ei ole Odyseen virallinen sovellus. Odysee ei tarjoa muille sovelluksille rajoitettua kirjautumista, joten tällä kirjautumisella on pääsy koko tiliisi, myös sen lompakkoon. OpenTubeX lukee vain sähköpostiosoitteesi ja seuraamasi kanavat."
+    Unofficial App Warning: "OpenTubeX ei ole Odyseen virallinen sovellus. Odysee ei tarjoa muille sovelluksille rajoitettua kirjautumista, joten tällä kirjautumisella on pääsy koko tiliisi, myös sen lompakkoon. OpenTubeX käyttää vain sähköpostiosoitettasi ja seuraamiasi kanavia."
     Sign In Explanation: "OpenTubeX kirjautuu sisään kuten Odyseen TV-sovellus: hyväksyt kirjautumisen Odyseen verkkosivustolla, eikä OpenTubeX koskaan näe salasanaasi. Kirjautuminen säilyy tällä laitteella, eikä sitä synkronoida tai varmuuskopioida."
     Sign In Instructions: "Avaa kirjautumissivu, kirjaudu Odyseehen salasanallasi ja hyväksy alla oleva koodi. Jos tililläsi ei ole vielä salasanaa, aseta se ensin Odyseen asetuksissa."
     Sign In: "Kirjaudu sisään"

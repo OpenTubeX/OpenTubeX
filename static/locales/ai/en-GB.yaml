@@ -2085,7 +2085,7 @@ Settings:
   Odysee Account Settings:
     Odysee Account Settings: "Odysee account"
     Sync Description: "Channels you follow or unfollow on Odysee change in OpenTubeX too. What you follow here does not change your Odysee account."
-    Unofficial App Warning: "OpenTubeX is not an official Odysee app. Odysee has no limited sign-in for other apps, so this sign-in can access your whole account, including its wallet. OpenTubeX only reads your email address and the channels you follow."
+    Unofficial App Warning: "OpenTubeX is not an official Odysee app. Odysee has no limited sign-in for other apps, so this sign-in can access your whole account, including its wallet. OpenTubeX only uses your email address and the channels you follow."
     Sign In Explanation: "OpenTubeX signs in like Odysee's TV app: you approve it on Odysee's website, and OpenTubeX never sees your password. The sign-in stays on this device and is not synced or backed up."
     Sign In Instructions: "Open the sign-in page, sign in to Odysee with your password, and approve the code below. If your account has no password yet, set one in your Odysee settings first."
     Sign In: "Sign in"

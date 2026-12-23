@@ -2149,7 +2149,7 @@ Settings:
   Odysee Account Settings:
     Odysee Account Settings: "Odysee-fiók"
     Sync Description: "Az Odysee-n követett vagy már nem követett csatornák az OpenTubeX-ben is megváltoznak. Amit itt követ, az nem módosítja Odysee-fiókját."
-    Unofficial App Warning: "Az OpenTubeX nem hivatalos Odysee-alkalmazás. Az Odysee nem kínál korlátozott bejelentkezést más alkalmazásoknak, ezért ez a bejelentkezés a teljes fiókjához hozzáfér, beleértve a tárcáját is. Az OpenTubeX csak az e-mail-címét és a követett csatornáit olvassa."
+    Unofficial App Warning: "Az OpenTubeX nem hivatalos Odysee-alkalmazás. Az Odysee nem kínál korlátozott bejelentkezést más alkalmazásoknak, ezért ez a bejelentkezés a teljes fiókjához hozzáfér, beleértve a tárcáját is. Az OpenTubeX csak az e-mail-címét és a követett csatornáit használja."
     Sign In Explanation: "Az OpenTubeX úgy jelentkezik be, mint az Odysee tévéalkalmazása: a bejelentkezést az Odysee webhelyén hagyja jóvá, és az OpenTubeX soha nem látja a jelszavát. A bejelentkezés ezen az eszközön marad, és nem kerül szinkronizálásra vagy biztonsági mentésre."
     Sign In Instructions: "Nyissa meg a bejelentkezési oldalt, jelentkezzen be az Odysee-re a jelszavával, és hagyja jóvá az alábbi kódot. Ha a fiókjának még nincs jelszava, először állítson be egyet az Odysee beállításaiban."
     Sign In: "Bejelentkezés"

@@ -2472,7 +2472,7 @@ Settings:
   Odysee Account Settings:
     Odysee Account Settings: "Račun Odysee"
     Sync Description: "Kanali, ki jim v storitvi Odysee začnete ali prenehate slediti, se spremenijo tudi v OpenTubeX. Kar spremljate tukaj, ne spremeni vašega računa Odysee."
-    Unofficial App Warning: "OpenTubeX ni uradna aplikacija storitve Odysee. Odysee drugim aplikacijam ne ponuja omejene prijave, zato ima ta prijava dostop do celotnega računa, vključno z denarnico. OpenTubeX bere samo vaš e-poštni naslov in kanale, ki jih spremljate."
+    Unofficial App Warning: "OpenTubeX ni uradna aplikacija storitve Odysee. Odysee drugim aplikacijam ne ponuja omejene prijave, zato ima ta prijava dostop do celotnega računa, vključno z denarnico. OpenTubeX uporablja samo vaš e-poštni naslov in kanale, ki jih spremljate."
     Sign In Explanation: "OpenTubeX se prijavi kot aplikacija Odysee za televizor: prijavo odobrite na spletnem mestu Odysee, OpenTubeX pa nikoli ne vidi vašega gesla. Prijava ostane v tej napravi in se ne sinhronizira ali varnostno kopira."
     Sign In Instructions: "Odprite stran za prijavo, prijavite se v Odysee s svojim geslom in odobrite spodnjo kodo. Če vaš račun še nima gesla, ga najprej nastavite v nastavitvah storitve Odysee."
     Sign In: "Prijava"

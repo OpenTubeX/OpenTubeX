@@ -2150,7 +2150,7 @@ Settings:
   Odysee Account Settings:
     Odysee Account Settings: "Odysee Hesabı"
     Sync Description: "Odysee'de takip ettiğiniz veya takibi bıraktığınız kanallar OpenTubeX'te de değişir. Burada takip ettikleriniz Odysee hesabınızı değiştirmez."
-    Unofficial App Warning: "OpenTubeX resmi bir Odysee uygulaması değildir. Odysee diğer uygulamalara sınırlı bir oturum açma seçeneği sunmaz, bu yüzden bu oturum cüzdan dahil tüm hesabınıza erişebilir. OpenTubeX yalnızca e-posta adresinizi ve takip ettiğiniz kanalları okur."
+    Unofficial App Warning: "OpenTubeX resmi bir Odysee uygulaması değildir. Odysee diğer uygulamalara sınırlı bir oturum açma seçeneği sunmaz, bu yüzden bu oturum cüzdan dahil tüm hesabınıza erişebilir. OpenTubeX yalnızca e-posta adresinizi ve takip ettiğiniz kanalları kullanır."
     Sign In Explanation: "OpenTubeX, Odysee'nin TV uygulaması gibi oturum açar: oturum açmayı Odysee'nin web sitesinde onaylarsınız ve OpenTubeX şifrenizi hiçbir zaman görmez. Oturum bu cihazda kalır; eşitlenmez ve yedeklenmez."
     Sign In Instructions: "Oturum açma sayfasını açın, şifrenizle Odysee'de oturum açın ve aşağıdaki kodu onaylayın. Hesabınızın henüz bir şifresi yoksa önce Odysee ayarlarınızdan bir şifre belirleyin."
     Sign In: "Oturum aç"
