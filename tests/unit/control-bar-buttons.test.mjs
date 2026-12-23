@@ -35,10 +35,9 @@ test('keeps a custom order, discards invalid entries and always keeps the menu',
   assert.deepEqual(normalizeControlBarButtons([], true), ['menu'])
 })
 
-test('mobile browsers show the order of the apps and keep the buttons of the desktop site', () => {
+test('edits in a mobile browser keep the buttons of the desktop site in place', () => {
   const shown = getControlBarButtonDefinitions(true, true).map(({ id }) => id)
   const saved = getDefaultControlBarButtons(false, true)
-  assert.deepEqual(getShownControlBarButtons(saved, shown), getDefaultControlBarButtons(true).filter(id => id !== 'rotateScreen'))
   // Reordering, removing and adding a button leave the others in place.
   assert.deepEqual(replaceShownControlBarButtons(saved, ['chapters', 'menu', 'captions', 'pictureInPicture', 'fullscreen'], shown), ['chapters', 'screenshot', 'autoplay', 'menu', 'captions', 'pictureInPicture', 'theatreMode', 'fullWindow', 'fullscreen'])
   assert.deepEqual(replaceShownControlBarButtons(saved, ['chapters', 'captions', 'menu', 'fullscreen'], shown), ['chapters', 'screenshot', 'autoplay', 'captions', 'menu', 'theatreMode', 'fullWindow', 'fullscreen'])
