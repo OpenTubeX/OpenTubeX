@@ -251,9 +251,15 @@ function scrollByDistance(direction, getDistance, event) {
       pressScroll = { scroller, animation: createScrollAnimation(scroller) }
     }
     // Quick presses add up, while each native smooth scroll would drop the
-    // rest of the one before.
+    // rest of the one before. They stop at the ends of the page, so a press in
+    // the other direction scrolls its whole distance from there.
     const { animation } = pressScroll
-    animation.setRemaining('y', animation.remaining('y') + direction * distance)
+    const { scrollTop } = scroller
+    const maximum = scroller.scrollHeight - scroller.clientHeight
+    /** @param {number} top */
+    const withinRange = top => Math.min(Math.max(top, 0), maximum)
+    const destination = withinRange(withinRange(scrollTop + animation.remaining('y')) + direction * distance)
+    animation.setRemaining('y', destination - scrollTop)
     return
   }
 

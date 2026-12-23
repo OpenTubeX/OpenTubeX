@@ -9,9 +9,7 @@ export const VIM_SCROLL_STEP_INCREMENT = 10
  * @returns {number}
  */
 export function normalizeVimScrollStep(value) {
-  const step = Number(value)
-
-  return Number.isFinite(step) && step > 0
-    ? Math.max(MIN_VIM_SCROLL_STEP, Math.min(MAX_VIM_SCROLL_STEP, step))
+  return Number.isFinite(value)
+    ? Math.max(MIN_VIM_SCROLL_STEP, Math.min(MAX_VIM_SCROLL_STEP, /** @type {number} */ (value)))
     : DEFAULT_VIM_SCROLL_STEP
 }
