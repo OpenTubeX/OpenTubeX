@@ -501,7 +501,7 @@ final class YtDlpDownloads {
                             record.put("destination", destinations.length() == 0 ? JSONObject.NULL : destinations.getString(destinations.length() - 1));
                         }
                         exported.put("completed", false);
-                        save();
+                        saveExport(isChat);
                     }
                 }
                 JSONObject destinationRecord = exported;
@@ -509,11 +509,11 @@ final class YtDlpDownloads {
                 try {
                     destination = YtDlpFiles.export(context, root, completed, record.getString("folder"), exported.optString("uri"), uri -> {
                         synchronized (this) {
-                            try { destinationRecord.put("uri", uri.toString()); save(); }
+                            try { destinationRecord.put("uri", uri.toString()); saveExport(isChat); }
                             catch (Exception error) { throw new IllegalStateException(error); }
                         }
                     });
-                } catch (IOException | IllegalStateException error) {
+                } catch (IOException error) {
                     // The video downloads also without its chat
                     if (!isChat || error instanceof InterruptedIOException) throw error;
                     appendLog(id, "", "WARNING: The chat replay could not be saved to the download folder: " + error.getCause());
@@ -531,7 +531,7 @@ final class YtDlpDownloads {
                     record.put("sizeBytes", record.optLong("sizeBytes") + completed.length());
                     JSONObject item = metadata.get(completed.getAbsolutePath());
                     if (item != null) record.getJSONArray("files").put(item.put("path", destination.toString()).put("extension", completed.getName().substring(completed.getName().lastIndexOf('.') + 1)).put("available", true));
-                    save();
+                    saveExport(isChat);
                 }
             }
             boolean finished;
@@ -573,6 +573,15 @@ final class YtDlpDownloads {
                 notifyAll();
             }
             if (discarded != null) YtDlpFiles.deleteTree(discarded);
+        }
+    }
+
+    /** Saves how far an export is. A chat comes last, and the download is saved again when it completes. */
+    private void saveExport(boolean isChat) {
+        try { save(); }
+        catch (IllegalStateException error) {
+            if (!isChat) throw error;
+            Log.w("YtDlpDownloads", "Unable to save the export of a chat", error);
         }
     }
 
@@ -1276,20 +1285,28 @@ final class YtDlpDownloads {
     }
 
     synchronized JSONArray clear(JSONArray ids) throws Exception {
-        JSONArray removed = new JSONArray();
-        List<String> releasedFiles = new ArrayList<>();
+        Map<Long, JSONObject> previous = new LinkedHashMap<>(records);
         for (int i = 0; i < ids.length(); i++) {
             long id = ids.getLong(i);
             JSONObject record = records.get(id);
-            if (record == null || ACTIVE.contains(record.optString("status")) || running.contains(id)) continue;
-            records.remove(id);
-            releasedFiles.addAll(importedFiles(record));
+            if (record != null && !ACTIVE.contains(record.optString("status")) && !running.contains(id)) records.remove(id);
+        }
+        try { save(); }
+        catch (IllegalStateException error) {
+            records.putAll(previous);
+            throw error;
+        }
+        previous.keySet().removeAll(records.keySet());
+        JSONArray removed = new JSONArray();
+        List<String> releasedFiles = new ArrayList<>();
+        for (Map.Entry<Long, JSONObject> entry : previous.entrySet()) {
+            long id = entry.getKey();
+            releasedFiles.addAll(importedFiles(entry.getValue()));
             synchronized (logs) { logs.remove(id); }
             File discarded = moveStagingAside(id);
             if (discarded != null) STAGING_CLEANUP.execute(() -> YtDlpFiles.deleteTree(discarded));
             removed.put(id);
         }
-        save();
         releaseImportedFiles(releasedFiles);
         return removed;
     }
