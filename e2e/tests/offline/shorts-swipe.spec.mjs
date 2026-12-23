@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
-import { defaultThemeClass, test, expect, setWindowSize, setPlayerFullscreen, sel } from '../../helpers/app.mjs'
+import { defaultThemeClass, expectThemeRevealed, test, expect, setWindowSize, setPlayerFullscreen, sel } from '../../helpers/app.mjs'
 import { findWatchComponent } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { demoPlayerResponse, routeDemoMedia } from '../../helpers/media.mjs'
@@ -268,6 +268,7 @@ for (const mode of ['fullwindow', 'fullscreen']) {
     const theme = mode === 'fullwindow' ? 'dark' : 'light'
     await page.emulateMedia({ colorScheme: theme })
     await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
+    await expectThemeRevealed(page)
     const player = page.locator('.ftVideoPlayer.shortsPlayer')
     if (mode === 'fullscreen') await setPlayerFullscreen(page, true)
     else await player.locator('.full-window-button').evaluate(button => button.click())
@@ -366,6 +367,7 @@ for (const [stage, theme, direction] of [['metadata', 'dark', -1], ['streams', '
     const { watch, touch, cdp } = await openShorts({ app, page })
     await page.emulateMedia({ colorScheme: theme })
     await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
+    await expectThemeRevealed(page)
     await watch.evaluate((component, stage) => {
       if (stage === 'metadata') component.proxy.isLoading = true
       else component.proxy.ytDlpStreamsPending = true

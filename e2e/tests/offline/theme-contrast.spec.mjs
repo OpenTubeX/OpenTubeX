@@ -27,6 +27,28 @@ function tintedSelectionCombos() {
   })
 }
 
+// Reduced Motion shows each theme on the next tick, without a reveal.
+const SWEEP_SETTINGS = { currentLocale: 'en-US', reducedMotion: 'on' }
+
+/**
+ * Adds `showTheme()` to the page, which skips persistence and resolves once the
+ * theme shows, so a sweep cannot measure the previous one.
+ * @param {import('@playwright/test').Page} page
+ */
+function addShowTheme(page) {
+  return page.evaluate(() => {
+    window.showTheme = async ({ theme, mutation, color }) => {
+      window.$store.commit('setBaseTheme', theme)
+      if (mutation) window.$store.commit(mutation, color)
+      const shows = () => document.body.classList.contains(/^(material|dynamic)/.test(theme) ? 'dynamicColors' : theme)
+      // The first Material theme loads its code.
+      const deadline = performance.now() + 5000
+      do await new Promise(resolve => setTimeout(resolve)); while (!shows() && performance.now() < deadline)
+      if (!shows()) throw new Error(`${theme} does not show`)
+    }
+  })
+}
+
 test.describe('desktop phone-panel fallbacks', () => {
   test.use({ seed: { settings: { baseTheme: 'openTubeXDark', currentLocale: 'en-US' } } })
 
@@ -121,12 +143,13 @@ test.describe('main color text contrast', () => {
 })
 
 test.describe('selected tab label contrast', () => {
-  test.use({ seed: { settings: { currentLocale: 'en-US' } } })
+  test.use({ seed: { settings: SWEEP_SETTINGS } })
 
   test('selected labels stay readable on their tint in every theme and accent', async ({ page }) => {
     test.slow()
     const combos = tintedSelectionCombos()
 
+    await addShowTheme(page)
     await goToSettingsSection(page, 'data')
     const tab = page.locator('.settingsWindow [data-settings-tab="data"]')
     await expect(tab).toHaveAttribute('aria-selected', 'true')
@@ -156,11 +179,8 @@ test.describe('selected tab label contrast', () => {
         const ancestors = []
         for (let node = tab.parentElement; node; node = node.parentElement) ancestors.unshift(node)
         const results = []
-        // Skip persistence: the theme watcher applies committed values on the next tick.
         for (const { theme, mutation, color } of combos) {
-          window.$store.commit('setBaseTheme', theme)
-          if (mutation) window.$store.commit(mutation, color)
-          await new Promise(resolve => setTimeout(resolve))
+          await window.showTheme({ theme, mutation, color })
           document.getAnimations().forEach(animation => animation.effect?.getComputedTiming().endTime !== Infinity && animation.finish())
           const highlight = getComputedStyle(tab, '::before')
           // The highlight sits below the tab's own hover fill.
@@ -184,6 +204,7 @@ test.describe('selected tab label contrast', () => {
   test('selected settings categories keep their title readable in every theme and accent', async ({ page }) => {
     test.slow()
     const combos = tintedSelectionCombos()
+    await addShowTheme(page)
     await goToSettingsSection(page, 'theme')
     const category = page.locator('.settingsMenu .title.active')
     const failures = []
@@ -205,11 +226,8 @@ test.describe('selected tab label contrast', () => {
         const layers = []
         for (let node = category; node; node = node.parentElement) layers.unshift(node)
         const results = []
-        // Skip persistence: the theme watcher applies committed values on the next tick.
         for (const { theme, mutation, color } of combos) {
-          window.$store.commit('setBaseTheme', theme)
-          if (mutation) window.$store.commit(mutation, color)
-          await new Promise(resolve => setTimeout(resolve))
+          await window.showTheme({ theme, mutation, color })
           document.getAnimations().forEach(animation => animation.effect?.getComputedTiming().endTime !== Infinity && animation.finish())
           const background = paint(layers.map(node => getComputedStyle(node).backgroundColor))
           results.push({ theme, color, part: 'titleText', foreground: paint([getComputedStyle(category.querySelector('.titleText')).color]), background })
@@ -241,11 +259,8 @@ function menuItemColors(item, combos) {
       return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
     }
     const results = []
-    // Skip persistence: the theme watcher applies committed values on the next tick.
     for (const { theme, mutation, color } of combos) {
-      window.$store.commit('setBaseTheme', theme)
-      if (mutation) window.$store.commit(mutation, color)
-      await new Promise(resolve => setTimeout(resolve))
+      await window.showTheme({ theme, mutation, color })
       document.getAnimations().forEach(animation => animation.effect?.getComputedTiming().endTime !== Infinity && animation.finish())
       const layers = []
       for (let node = item; node; node = node.parentElement) {
@@ -265,9 +280,10 @@ function menuItemColors(item, combos) {
 }
 
 test.describe('context menu item contrast', () => {
-  test.use({ seed: { settings: { currentLocale: 'en-US' } } })
+  test.use({ seed: { settings: SWEEP_SETTINGS } })
 
   async function openTabMenu(page) {
+    await addShowTheme(page)
     const tab = page.locator('.tabBar .tab.active')
     const tabBox = await tab.boundingBox()
     await page.mouse.click(tabBox.x + 24, tabBox.y + tabBox.height / 2, { button: 'right' })
@@ -319,10 +335,11 @@ test.describe('context menu item contrast', () => {
 })
 
 test.describe('hover surface contrast', () => {
-  test.use({ seed: { settings: { currentLocale: 'en-US' } } })
+  test.use({ seed: { settings: SWEEP_SETTINGS } })
 
   // Side navigation entries and pressed phone cards put the hover text color on the hover color.
   test('hover text stays readable on the hover color in every theme', async ({ page }) => {
+    await addShowTheme(page)
     const results = await page.evaluate(async themes => {
       const context = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })
       const paint = color => {
@@ -338,8 +355,7 @@ test.describe('hover surface contrast', () => {
       document.body.append(probe)
       const results = []
       for (const theme of themes) {
-        window.$store.commit('setBaseTheme', theme)
-        await new Promise(resolve => setTimeout(resolve))
+        await window.showTheme({ theme })
         const style = getComputedStyle(probe)
         results.push({ theme, foreground: paint(style.color), background: paint(style.backgroundColor) })
       }

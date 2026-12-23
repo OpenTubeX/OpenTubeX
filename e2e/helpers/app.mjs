@@ -1746,6 +1746,16 @@ export function defaultThemeClass(colorScheme) {
   return new RegExp(`\\b${colorScheme === 'dark' ? 'openTubeXDark' : 'openTubeXLight'}\\b`)
 }
 
+/**
+ * Waits until a theme change has been revealed. Meanwhile the page takes no
+ * pointer input, so raw mouse and touch events would hit the root element.
+ * Playwright's own clicks and hovers wait by themselves.
+ * @param {import('@playwright/test').Page} page
+ */
+export function expectThemeRevealed(page) {
+  return expect(page.locator('html')).not.toHaveClass(/themeRevealActive/)
+}
+
 /** The Appearance settings button that opens the theme gallery. */
 export function themeGalleryButton(page) {
   return page.locator('.settingsWindow:visible .themePickerButton')
