@@ -19,7 +19,6 @@
   --menu-state-layer: color-mix(in srgb, var(--menu-accent) 8%, transparent);
   --menu-pressed-layer: color-mix(in srgb, var(--menu-accent) 12%, transparent);
 
-  color-scheme: var(--native-color-scheme);
   position: fixed;
   z-index: 20000;
   display: flex;

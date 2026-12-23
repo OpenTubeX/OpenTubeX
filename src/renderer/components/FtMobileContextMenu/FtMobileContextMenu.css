@@ -144,8 +144,6 @@
   --quick-action-container: var(--menu-selected-text-color);
   --quick-action-foreground: light-dark(#fff, #111);
 
-  color-scheme: var(--native-color-scheme);
-
   /* The focus ring's main color would be too close to the fill. */
   outline-color: currentcolor;
 }

@@ -16,7 +16,6 @@
 
   /* The tiles sit on the window's tint, like the settings beside them. */
   background: transparent;
-  color-scheme: var(--native-color-scheme);
 }
 
 .titleItem {

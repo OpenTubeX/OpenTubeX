@@ -214,7 +214,6 @@
   block-size: 36px;
   border-radius: var(--shape-corner-medium);
   background: color-mix(in srgb, currentcolor 12%, transparent);
-  color-scheme: var(--native-color-scheme);
 
   > :deep(svg) {
     inline-size: 20px;
