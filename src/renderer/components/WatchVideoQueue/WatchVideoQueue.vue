@@ -82,6 +82,7 @@
       class="queueItems"
       :style="{ '--panel-resize-size': listSize ? `${listSize}px` : null }"
       data-scrollbar-keep-end
+      @scroll.passive="updateScrollFade(queueItems)"
     >
       <TransitionGroup
         ref="queueContent"
@@ -231,6 +232,7 @@ import FtRetryImage from '../FtRetryImage.vue'
 import FtWindowedListItem from '../FtWindowedListItem/FtWindowedListItem.vue'
 import store from '../../store/index'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { updateScrollFade } from '../../helpers/scrollFade'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { useCardContextMenu } from '../../composables/useCardContextMenu'
 import {
@@ -264,7 +266,7 @@ const queueItems = useTemplateRef('queueItems')
 const listSize = usePanelSize('opentubex-queue-panel-height')
 const queueContent = useTemplateRef('queueContent')
 const contentElement = computed(() => queueContent.value?.$el ?? null)
-const clampScroll = useScrollClamp(queueItems, contentElement)
+const clampScroll = useScrollClamp(queueItems, contentElement, { onResize: () => updateScrollFade(queueItems.value) })
 const reorderInstructionsId = useId()
 const queueReorderStatus = ref('')
 const queueDragHandles = new Map()

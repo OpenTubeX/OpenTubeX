@@ -179,11 +179,10 @@
         ref="segmentList"
         v-overlay-scrollbars
         class="transcriptSegments"
-        :class="{ transcriptFadeTop, transcriptFadeBottom }"
         :style="{ '--panel-resize-size': listSize ? `${listSize}px` : null }"
         role="list"
         :aria-label="t('Video.Transcript.Title')"
-        @scroll="updateTranscriptFadeState"
+        @scroll.passive="updateScrollFade(segmentList)"
         @scrollend="continueToEnd"
         @wheel.passive="handleWheel"
         @pointerdown="handlePointerDown"
@@ -271,6 +270,7 @@ import {
   writeFileWithPicker
 } from '../../helpers/utils'
 import { isRendered } from '../../helpers/rendered'
+import { updateScrollFade } from '../../helpers/scrollFade'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 
@@ -341,8 +341,6 @@ const segmentContent = useTemplateRef('segmentContent')
 // Mounting chunks changes the content height without resizing the list.
 useScrollClamp(segmentList, segmentContent)
 const searchInput = useTemplateRef('searchInput')
-const transcriptFadeTop = ref(false)
-const transcriptFadeBottom = ref(false)
 
 /** @type {AbortController|null} */
 let loadController = null
@@ -545,11 +543,11 @@ watch(segmentList, (list) => {
     segmentResizeObserver = new ResizeObserver(handleSegmentListResize)
     segmentResizeObserver.observe(list)
     segmentResizeObserver.observe(segmentContent.value)
-    nextTick(updateTranscriptFadeState)
+    nextTick(() => updateScrollFade(segmentList.value))
   }
 }, { flush: 'post' })
 
-watch(filteredSegments, () => nextTick(updateTranscriptFadeState))
+watch(filteredSegments, () => nextTick(() => updateScrollFade(segmentList.value)))
 
 watch(activeSegmentIndex, async () => {
   await nextTick()
@@ -604,7 +602,7 @@ function playSegment(start) {
 }
 
 function handleSegmentListResize() {
-  updateTranscriptFadeState()
+  updateScrollFade(segmentList.value)
   // Nothing is left to scroll away from, so there is nothing to sync back to.
   if (!following.value && segmentList.value && isRendered(segmentList.value) && !canScroll()) {
     following.value = true
@@ -716,19 +714,6 @@ async function toggleTranscriptSearch() {
     await nextTick()
     searchInput.value?.focus()
   }
-}
-
-function updateTranscriptFadeState() {
-  const list = segmentList.value
-  if (!list) {
-    transcriptFadeTop.value = false
-    transcriptFadeBottom.value = false
-    return
-  }
-  if (!isRendered(list)) return
-
-  transcriptFadeTop.value = list.scrollTop > 1
-  transcriptFadeBottom.value = list.scrollTop + list.clientHeight < list.scrollHeight - 1
 }
 
 function selectCaptionLanguage(index) {

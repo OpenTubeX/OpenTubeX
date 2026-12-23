@@ -294,6 +294,7 @@
         />
         <p
           v-if="playlistUnavailableVideoCount > 0"
+          class="unavailableVideos"
         >
           {{ t('Video.Playlist.Unavailable videos are hidden', { count: playlistUnavailableVideoCount }, playlistUnavailableVideoCount) }}
         </p>
@@ -349,6 +350,7 @@ import { useTabContext } from '../../tabs/TabContext'
 import { useGridReorder } from '../../composables/useGridReorder'
 import { removeWatchedVideos, usePlaylistItemEditing } from '../../composables/usePlaylistItemEditing'
 import { isRendered } from '../../helpers/rendered'
+import { updateScrollFade } from '../../helpers/scrollFade'
 import { usePlaybackFollow } from '../../composables/usePlaybackFollow'
 import { usePanelSize } from '../../composables/usePanelSize'
 
@@ -1779,11 +1781,13 @@ watch(playlistItemsWrapper, (wrapper) => {
       if (needsInitialCenter.value && isRendered(container) && container.clientHeight > 0) {
         centerCurrentVideo()
       }
+      updateScrollFade(container)
       updatePlaylistPanelNearEnd()
     })
   }
   playlistItemsScrollListener = new AbortController()
   container.addEventListener('scroll', updatePlaylistPanelNearEnd, { passive: true, signal: playlistItemsScrollListener.signal })
+  container.addEventListener('scroll', () => updateScrollFade(container), { passive: true, signal: playlistItemsScrollListener.signal })
   container.addEventListener('scroll', rememberScrollPosition, { passive: true, signal: playlistItemsScrollListener.signal })
   // Windowed rows shrink to measured shells after layout changes without any
   // child list mutation, so watch each row's size as well as the viewport.

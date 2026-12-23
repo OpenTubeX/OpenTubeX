@@ -27,6 +27,7 @@ import { setNetworkState } from './helpers/player/networkQualityLimit'
 import { androidBackgroundRendererReason, isAndroidBackgroundRenderer } from './helpers/androidBackgroundSync'
 // import the styles
 import './helpers/overlayScrollbars.css'
+import './helpers/scrollFade.css'
 import './helpers/anchoredPosition.css'
 import './helpers/titleTooltips.css'
 import './helpers/gridReorder.css'

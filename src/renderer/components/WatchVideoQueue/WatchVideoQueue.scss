@@ -1,5 +1,8 @@
+/* The list reaches the card's bottom edge, so a row that is cut off there
+   visibly continues instead of looking like the last one. The list's content
+   brings the space below the last row. */
 .watchQueue {
-  padding-block-start: 16px;
+  padding-block: 16px 0;
 }
 
 // Positions the resize handle in the card's corner.
@@ -98,7 +101,7 @@
 }
 
 .queueItems {
-  max-block-size: var(--panel-resize-size, 480px);
+  max-block-size: var(--panel-resize-size, 496px);
   overflow-anchor: none;
   margin: 0;
   padding: 0;
@@ -359,6 +362,10 @@
 .watchQueue:not(.fullscreenQueue) .queueItems {
   margin-inline-end: calc(-1 * var(--card-padding-inline));
   padding-inline-end: max(var(--card-padding-inline), var(--scrollbar-track-width));
+}
+
+.watchQueue:not(.fullscreenQueue) .queueItemsContent {
+  padding-block-end: calc(16px * var(--ui-density));
 }
 
 @media (pointer: coarse) {

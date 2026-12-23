@@ -223,7 +223,7 @@
   overflow-y: auto;
   overflow-anchor: none;
   overscroll-behavior: contain;
-  block-size: var(--panel-resize-size, 360px);
+  block-size: var(--panel-resize-size, 400px);
   min-block-size: 180px;
 }
 
@@ -246,7 +246,7 @@
   flex-direction: column;
   min-block-size: 0;
   box-sizing: border-box;
-  padding-block: 8px 16px;
+  padding-block: 8px 0;
   padding-inline: 16px;
 
   /* The playlist items provide the dock's scroll viewport. Keep this wrapper
@@ -321,6 +321,9 @@
   block-size: 0;
   min-block-size: 0;
   overflow: hidden auto;
+
+  /* The rows reach below the scrollbar here, so they fade over the full width. */
+  mask-size: 100% 100%, 0 0;
 }
 
 .phonePlaylist,
@@ -340,6 +343,13 @@
 /* Positions the resize handle in the card's corner. */
 .ft-card:not(.fullscreenPlaylist) {
   position: relative;
+}
+
+/* The list reaches the card's bottom edge, so a row that is cut off there
+   visibly continues instead of looking like the last one. The last row brings
+   the space below it. */
+.ft-card:not(.isCollapsed) {
+  padding-block-end: 0;
 }
 
 .ft-card:not(.fullscreenPlaylist) .playlistItemsWrapper {
@@ -414,8 +424,14 @@
 
 /* The overlay scrollbars follow the rows inside the scroller. */
 .playlistItem:nth-last-child(1 of .playlistItem) {
+  margin-block-end: calc(16px * var(--ui-density));
   border-end-start-radius: var(--shape-corner-large-increased);
   border-end-end-radius: var(--shape-corner-large-increased);
+}
+
+.unavailableVideos {
+  margin-block-end: 0;
+  padding-block-end: calc(16px * var(--ui-density));
 }
 
 /* The current video is the only row with the play icon in its index area. */
@@ -489,7 +505,7 @@
 
 @media (orientation: landscape) and (height <= 600px) {
   .fullscreenPlaylistContent {
-    padding-block: 4px 8px;
+    padding-block: 4px 0;
     padding-inline: 8px;
   }
 
