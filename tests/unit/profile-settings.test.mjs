@@ -297,32 +297,39 @@ test('a profile setting this device starts syncing keeps the value other devices
 test('a profile setting this device stopped syncing keeps newer values of other devices once it syncs again', async () => {
   const car = profileSettingsId('car')
   const json = value => JSON.parse(JSON.stringify(value))
-  // This device got all three values through sync and never edited them.
-  const client = createClient([{
-    key: car,
-    value: { hideComments: false, changed: 'old', removed: 'old' },
-    updatedAt: 10,
-    settingsUpdatedAt: { hideComments: 10, changed: 10, removed: 10 },
-  }])
-  const device = createDevice({})
-  const { settings } = device.state
-  let snapshot = json(await context.syncSettings(client, device))
+  // Released versions drop the baseline of settings they don't know.
+  for (const keepsBaseline of [true, false]) {
+    // This device got all three values through sync and never edited them.
+    const client = createClient([{
+      key: car,
+      value: { hideComments: false, changed: 'old', removed: 'old' },
+      updatedAt: 10,
+      settingsUpdatedAt: { hideComments: 10, changed: 10, removed: 10 },
+    }])
+    const device = createDevice({})
+    const { settings } = device.state
+    let snapshot = json(await context.syncSettings(client, device))
 
-  // It goes back to a version that doesn't know two of them, and the car
-  // profile hides comments there. Meanwhile, another device edits both.
-  settings.syncServerSettingsExcluded.push('changed', 'removed')
-  settings.profileSettingsState.overrides.car = { hideComments: true, changed: 'old', removed: 'old' }
-  Object.assign(settings.syncServerSettingUpdatedAt, { [car]: 30, [profileSettingEditTimeId(car, 'hideComments')]: 30 })
-  client.entries = client.entries.map(entry => entry.key !== car
-    ? entry
-    : { ...entry, value: { hideComments: false, changed: 'new' }, updatedAt: 20, settingsUpdatedAt: { hideComments: 10, changed: 20, removed: 20 } })
-  snapshot = json(await context.syncSettings(client, device, snapshot))
-  snapshot = json(await context.syncSettings(client, device, snapshot))
+    // It goes back to a version that doesn't know two of them, and the car
+    // profile hides comments there. Meanwhile, another device edits both.
+    settings.syncServerSettingsExcluded.push('changed', 'removed')
+    settings.profileSettingsState.overrides.car = { hideComments: true, changed: 'old', removed: 'old' }
+    Object.assign(settings.syncServerSettingUpdatedAt, { [car]: 30, [profileSettingEditTimeId(car, 'hideComments')]: 30 })
+    client.entries = client.entries.map(entry => entry.key !== car
+      ? entry
+      : { ...entry, value: { hideComments: false, changed: 'new' }, updatedAt: 20, settingsUpdatedAt: { hideComments: 10, changed: 20, removed: 20 } })
+    snapshot = json(await context.syncSettings(client, device, snapshot))
+    snapshot = json(await context.syncSettings(client, device, snapshot))
+    if (!keepsBaseline) {
+      delete snapshot[car].value.changed
+      delete snapshot[car].value.removed
+    }
 
-  settings.syncServerSettingsExcluded.splice(-2)
-  await context.syncSettings(client, device, snapshot)
-  assert.deepEqual(json(client.entries.find(entry => entry.key === car).value), { changed: 'new', hideComments: true })
-  assert.deepEqual(json(settings.profileSettingsState.overrides.car), { changed: 'new', hideComments: true })
+    settings.syncServerSettingsExcluded.splice(-2)
+    await context.syncSettings(client, device, snapshot)
+    assert.deepEqual(json(client.entries.find(entry => entry.key === car).value), { changed: 'new', hideComments: true })
+    assert.deepEqual(json(settings.profileSettingsState.overrides.car), { changed: 'new', hideComments: true })
+  }
 })
 
 test('going back to the shared value of a setting isn\'t undone by the former setting on the server', async () => {
