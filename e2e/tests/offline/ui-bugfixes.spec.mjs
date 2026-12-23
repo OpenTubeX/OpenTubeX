@@ -803,7 +803,6 @@ test('keeps Android player notices and end cards clear of visible controls', asy
     const player = document.querySelector('.ftVideoPlayer')
     const controls = player.querySelector('.shaka-controls-container')
     const seekBar = controls.querySelector('.shaka-seek-bar-container')
-    const actionDock = player.querySelector('.fullscreenActions')
     const notice = document.createElement('div')
     const noticeAction = document.createElement('button')
     const annotations = document.createElement('div')
@@ -820,12 +819,11 @@ test('keeps Android player notices and end cards clear of visible controls', asy
     })
 
     notice.className = 'skippedSegmentsWrapper'
-    for (const { name } of actionDock.attributes) {
-      if (name.startsWith('data-v-')) {
-        notice.setAttribute(name, '')
-        noticeAction.setAttribute(name, '')
-      }
-    }
+    // The styles of the real notices only apply to elements of their component.
+    const noticeScope = [...document.styleSheets].flatMap(sheet => [...sheet.cssRules])
+      .map(rule => /\.skippedSegmentsWrapper\[(data-v-\w+)\]/.exec(rule.selectorText)?.[1]).find(Boolean)
+    notice.setAttribute(noticeScope, '')
+    noticeAction.setAttribute(noticeScope, '')
     noticeAction.className = 'skippedSegment'
     noticeAction.textContent = 'SponsorBlock action'
     noticeAction.addEventListener('click', (event) => {
