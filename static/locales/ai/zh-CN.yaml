@@ -332,7 +332,7 @@ Subscriptions:
     Platform: 平台
     All Platforms: 所有平台
     Followed Channels: 在其他平台上关注的频道
-    Description: 关注 Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion、Bilibili 和 media.ccc.de 上的频道，即可在订阅的“平台”标签页中查看其上传内容。可通过搜索查找频道，也可通过频道页面的地址添加。其媒体使用 yt-dlp 播放。
+    Description: 关注 Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion、Bilibili、Kick 和 media.ccc.de 上的频道，即可在订阅的“平台”标签页中查看其上传内容。可通过搜索查找频道，也可通过频道页面的地址添加。其媒体使用 yt-dlp 播放。
     Platform Description: 关注 {platform} 上的频道，即可在订阅的“平台”标签页中查看其上传内容。可通过搜索查找频道，也可通过频道页面的地址添加。其媒体使用 yt-dlp 播放。
     Add Channel: 添加频道
     Search Or Paste Channel: 搜索或粘贴频道地址
@@ -1647,7 +1647,7 @@ Settings:
     Platforms:
       Other Platforms: 其他平台
       Enable Twitch Page: 启用 Twitch 页面
-      Notify When Live: 关注的 Twitch 频道开播时通知
+      Notify When Live: 关注的 Twitch 和 Kick 频道开播时通知
       PeerTube Search Server: PeerTube 搜索服务器
       Invalid PeerTube Search Server: 请输入 PeerTube 实例或搜索索引的地址。
       Auto Refresh Interval: 其他平台自动刷新间隔
@@ -3191,7 +3191,7 @@ Tooltips:
     Platforms Auto Refresh Interval: 应用打开时 OpenTubeX 自动刷新你在其他平台上关注的频道的频率。
     Enable Twitch Page: "在导航和命令面板中添加 Twitch 页面，用于浏览分类和直播频道以及搜索 Twitch。"
     PeerTube Search Server: 代你搜索 PeerTube 的 PeerTube 实例或搜索索引,例如你使用的实例。留空则使用 SepiaSearch(跨实例的搜索索引)进行搜索。
-    Twitch Notify When Live: "你关注的 Twitch 频道开播时通知你。应用打开时每隔几分钟检查一次；如果开启了后台刷新，关闭时也会检查。"
+    Notify When Live: "你关注的 Twitch 或 Kick 频道开播时通知你。应用打开时每隔几分钟检查一次；如果开启了后台刷新，关闭时也会检查。"
     Track Removed Videos: 当某个视频从已订阅频道的最新上传中消失时，OpenTubeX 会检查两次；如果该视频已被删除、设为私密、设为不公开列出或已不可用，就会将其列入“已移除的视频”。它只能发现之前在订阅源中出现过的视频，并会不时检查较早的视频。你可以在频道的订阅设置中为该频道关闭此功能。需要元数据历史记录，开启此选项时会一并开启。元数据历史记录会保留视频的标题和缩略图，清除它也会清除已移除的视频。
     Check Older Videos: OpenTubeX 检查部分已不在所跟踪频道最新上传之列的视频以及部分频道总观看次数的频率。当某个频道的观看次数下降时，会更早检查其视频，但视频是否已被移除只由对每个视频的检查来决定。
     Save Channel Data: "保存 OpenTubeX 加载的 YouTube 频道、播放列表和订阅源，以便离线打开频道页面，并且命令面板可以搜索已订阅频道的视频。"

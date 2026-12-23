@@ -770,7 +770,7 @@ import { getTwitchChatTarget, parseTwitchChannelLogin, TWITCH_LIVE_AUTOPLAY_QUER
 import { getStreamTogetherRows } from '../../helpers/streamTogether'
 import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
-import { markFeedItemNotificationsRead } from '../../helpers/notificationHistory'
+import { markFeedItemNotificationsRead, markLiveStreamNotificationsRead } from '../../helpers/notificationHistory'
 import { getExternalYtDlpPlaybackSource, releaseTwitchVodRegistration } from '../../helpers/player/ytDlpPlayback'
 import { buildYtDlpPlaybackCacheKey } from '../../helpers/player/ytDlpPlaybackPreload'
 import { preloadRssEpisodes, selectUpcomingRssEpisodes } from '../../helpers/player/upcomingMediaPreload'
@@ -1988,7 +1988,7 @@ function markMediaNotificationsRead() {
   // Like on the watch page, a background tab's brief autoplay attempt is not watching.
   if (!(isTabPresented?.value ?? true) && player.value?.presentedOutsideTab !== true) return
   if (isIncognitoTab.value || !source.value) return
-  twitchLive.markNotificationsRead()
+  if (source.value.isLive === true) markLiveStreamNotificationsRead(mediaUrl.value)
   // An RSS item can link to a live stream too
   if (mediaUrl.value) markFeedItemNotificationsRead([mediaUrl.value])
 }

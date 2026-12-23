@@ -23,7 +23,7 @@ const [{ runAndroidBackgroundTasks }] = await importWithStubs([sourceUrl('src/re
     syncsOnlyBeforeAndroidNotifications: false,
   },
   [sourceUrl('src/renderer/helpers/commentReplyNotifications.js')]: { checkCommentRepliesInBackground: () => checkReplies() },
-  [sourceUrl('src/renderer/helpers/twitchLiveNotifications.js')]: { checkTwitchLiveInBackground: async () => calls.push('twitch') },
+  [sourceUrl('src/renderer/helpers/platformLiveNotifications.js')]: { checkLiveStreamsInBackground: async () => calls.push('live') },
   [sourceUrl('src/renderer/helpers/androidStorage.js')]: { handleRestoredAndroidAppData: async () => calls.push('restore check') },
   [sourceUrl('src/renderer/helpers/androidNotificationSuppressions.js')]: {
     suppressWatchedAndroidNotifications: async () => calls.push('suppress watched'),
@@ -158,7 +158,7 @@ test('the hidden renderer turns the sync task off once automatic sync is off', a
   assert.ok(calls.includes('periodic sync false'))
   assert.equal(calls.some(call => call.startsWith('initializeSyncServer')), false)
   // The other tasks still run.
-  assert.ok(calls.includes('replies') && calls.includes('twitch'))
+  assert.ok(calls.includes('replies') && calls.includes('live'))
   assert.equal(calls.at(-1), 'finish')
 })
 
@@ -315,7 +315,7 @@ test('a renderer loaded for the share menu runs only its actions', async () => {
   sharedActions = [{ id: '1', action: 'queue', text: 'https://youtu.be/abcdefghijk' }]
   await runAndroidBackgroundTasks(createStore(), 'share')
   assert.ok(calls.includes('share queue'))
-  for (const task of [SYNC, 'replies', 'twitch']) assert.equal(calls.includes(task), false, task)
+  for (const task of [SYNC, 'replies', 'live']) assert.equal(calls.includes(task), false, task)
   assert.equal(calls.at(-1), 'finish')
 })
 

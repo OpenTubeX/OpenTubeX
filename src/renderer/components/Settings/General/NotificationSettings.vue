@@ -92,9 +92,9 @@
       />
       <FtSettingsRow
         v-if="liveNotificationsShown"
-        :description="t('Tooltips.Subscription Settings.Twitch Notify When Live')"
+        :description="t('Tooltips.Subscription Settings.Notify When Live')"
         :title="t('Settings.Subscription Settings.Platforms.Notify When Live')"
-        :icon="['fab', 'twitch']"
+        :icon="['fas', 'tower-broadcast']"
       >
         <FtToggleSwitch
           :label="t('Settings.Subscription Settings.Platforms.Notify When Live')"
@@ -169,6 +169,7 @@ import WatchedCommentsPrompt from './WatchedCommentsPrompt.vue'
 
 import store from '../../../store/index'
 import { NOTIFICATION_MODES } from '../../../../notificationModes'
+import { findPlatformMetadata } from '../../../../platforms/routes'
 import { normalizeToastPosition, TOAST_POSITION_ICONS, TOAST_POSITION_VALUES } from '../../../constants/toastPosition'
 import { enabledPlatforms } from '../../../helpers/enabledPlatforms'
 import { formatInactivityPeriod, INACTIVITY_PERIODS } from '../../../helpers/lastUploads'
@@ -227,16 +228,16 @@ async function showTestToast() {
 const uploadNotificationsShown = computed(() => ((IS_CAPACITOR && !IS_IOS) || USING_ELECTRON) && !notificationsOff.value)
 
 // Like the other upload notifications, hidden while notifications are off
-const liveNotificationsShown = computed(() => enabledPlatforms.value.some(platform => platform.id === 'twitch') && !notificationsOff.value)
+const liveNotificationsShown = computed(() => enabledPlatforms.value.some(platform => platform.liveNotifications) && !notificationsOff.value)
 
 /**
- * Like following a Twitch channel with notifications on, turning them on for
+ * Like following a channel with notifications on, turning them on for
  * followed channels asks for the permission to show them.
  * @param {boolean} value
  */
 function updateLiveNotifications(value) {
   store.dispatch('updateTwitchLiveNotifications', value)
-  if (IS_CAPACITOR && value && getFollowedChannels().some(channel => channel.platform === 'twitch')) {
+  if (IS_CAPACITOR && value && getFollowedChannels().some(channel => findPlatformMetadata(channel.platform)?.liveNotifications)) {
     requestCapacitorNotificationPermission()
   }
 }

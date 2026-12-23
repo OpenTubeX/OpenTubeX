@@ -5,6 +5,7 @@ import vm from 'node:vm'
 
 import { getOriginalAudioLanguage, mapDownloadSubtitleLanguages, mapPlaybackCaptions } from '../../src/ytDlpMetadata.js'
 import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, ytDlpMediaInput } from '../../src/ytDlpArguments.js'
+import { isKickUrl } from '../../src/kickUrls.js'
 import { isVideoId } from '../../src/sharedUtils.js'
 
 const read = path => readFile(new URL(`../../${path}`, import.meta.url), 'utf8')
@@ -148,6 +149,7 @@ test('iOS excludes external HLS manifests whose segments cannot use native trans
   const end = source.indexOf('  async ytDlpGetRecommendations(', start)
   const manifest = 'https://external.test/master.m3u8'
   const context = vm.createContext({
+    isKickUrl,
     isVideoId,
     process: { env: { IS_IOS: true } },
     URL,
@@ -185,6 +187,10 @@ test('iOS excludes external HLS manifests whose segments cannot use native trans
   assert.equal(result.error, undefined, result.error)
   assert.equal(result.hlsManifestUrl, null)
   assert.equal(result.formats.length, 0)
+  // Kick's segments allow WebKit's origin, and its main playlists load natively
+  const kick = await context.load('https://kick.com/example')
+  assert.equal(kick.hlsManifestUrl, manifest)
+  assert.equal(kick.formats.length, 1)
 })
 
 test('iOS native subtitle registration retains translated and authored track identities', async () => {
@@ -196,6 +202,7 @@ test('iOS native subtitle registration retains translated and authored track ide
   const headers = { Referer: 'https://example.test/' }
   const registered = []
   const context = vm.createContext({
+    isKickUrl,
     isVideoId,
     process: { env: { IS_IOS: true } },
     URL,

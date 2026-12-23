@@ -113,7 +113,9 @@
  *   id: string,
  *   name: string,
  *   liveStreams: boolean,
+ *   liveNotifications?: true,
  *   channelTabs: readonly PlatformChannelTab[],
+ *   feedClips?: true,
  *   domains?: readonly string[],
  *   heavyChannels?: true,
  *   sessionFetch?: true,
@@ -122,6 +124,9 @@
  *   caseInsensitiveIds?: true
  * }} PlatformMetadata What `routes.js` knows about a platform without its module.
  * - `liveStreams` tells whether its channels stream live.
+ * - `liveNotifications` tells that the app checks its followed channels for
+ *   live streams and announces them, see `platformLiveStreams.js`.
+ * - `feedClips` tells that `getFeed` loads clips for the subscription feed.
  * - `domains` are the domains of its site, with their subdomains.
  * - `heavyChannels` marks platforms whose channels load as whole web pages,
  *   which lists don't load just for the avatars of their items' channels.

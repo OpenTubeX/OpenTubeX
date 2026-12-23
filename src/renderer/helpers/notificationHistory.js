@@ -1,6 +1,6 @@
-import { getFeedItemNotificationTarget, getUploadTarget, isNotificationAboutRoute } from '../../notificationHistory'
+import { getFeedItemNotificationTarget, getUploadTarget, isLiveNotificationAbout, isNotificationAboutRoute } from '../../notificationHistory'
+import { parseLiveChannel } from '../../liveNotificationTargets'
 import { showsInAppNotifications } from '../../notificationModes'
-import { parseTwitchChannelLogin } from '../../twitchUrls'
 import { isAndroidBackgroundRenderer } from './androidBackgroundSync'
 import { takeAndroidUploadNotifications } from './androidSubscriptionRefresh'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory'
@@ -138,10 +138,10 @@ export function markPostNotificationsRead(postId) {
   return markSeenNotificationsRead(entry => isNotificationAboutRoute(entry, `/post/${postId}`))
 }
 
-/** @param {string} login the Twitch channel whose live stream opened */
-export function markTwitchLiveNotificationsRead(login) {
-  return markSeenNotificationsRead(entry => entry.kind === 'live' && entry.path === '/external-media' &&
-    parseTwitchChannelLogin(entry.query?.url) === login)
+/** @param {string} url the page of the live stream that opened, on another platform */
+export function markLiveStreamNotificationsRead(url) {
+  const channel = parseLiveChannel(url)
+  return channel ? markSeenNotificationsRead(entry => isLiveNotificationAbout(entry, channel)) : Promise.resolve()
 }
 
 /**
@@ -166,15 +166,18 @@ export function markAnnouncedFeedItemNotificationsRead(urls) {
 
 /**
  * Marking feed entries as seen sees their news.
- * @param {{ videoIds?: string[], postIds?: string[], twitchStreamIds?: string[] }} seen
+ * @param {{ videoIds?: string[], postIds?: string[], liveStreams?: { platform: string, id: string }[] }} seen
+ * `liveStreams` are those on other platforms
  */
-export function markFeedNotificationsRead({ videoIds = [], postIds = [], twitchStreamIds = [] }) {
+export function markFeedNotificationsRead({ videoIds = [], postIds = [], liveStreams = [] }) {
   const paths = new Set([...videoIds.map(id => `/watch/${id}`), ...postIds.map(id => `/post/${id}`)])
-  const streamIds = new Set(twitchStreamIds)
-  if (paths.size === 0 && streamIds.size === 0) return Promise.resolve()
+  // Streams on different platforms can have the same ID
+  const streams = new Set(liveStreams.map(({ platform, id }) => `${platform}:${id}`))
+  if (paths.size === 0 && streams.size === 0) return Promise.resolve()
   return markSeenNotificationsRead(entry => paths.has(entry.path)
     ? isNotificationAboutRoute(entry, entry.path)
-    : entry.kind === 'live' && entry.path === '/external-media' && streamIds.has(entry.query?.stream ?? ''))
+    : entry.kind === 'live' && entry.path === '/external-media' &&
+      streams.has(`${parseLiveChannel(entry.query?.url)?.platform}:${entry.query?.stream}`))
 }
 
 /**

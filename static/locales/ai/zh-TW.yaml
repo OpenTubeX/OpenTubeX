@@ -332,7 +332,7 @@ Subscriptions:
     Platform: 平台
     All Platforms: 所有平台
     Followed Channels: 在其他平台上追隨的頻道
-    Description: 追隨 Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion、Bilibili 和 media.ccc.de 上的頻道，即可在訂閱內容的「平台」分頁中查看其上傳內容。您可以透過搜尋尋找頻道，或以頻道頁面的網址新增。其媒體會使用 yt-dlp 播放。
+    Description: 追隨 Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion、Bilibili、Kick 和 media.ccc.de 上的頻道，即可在訂閱內容的「平台」分頁中查看其上傳內容。您可以透過搜尋尋找頻道，或以頻道頁面的網址新增。其媒體會使用 yt-dlp 播放。
     Platform Description: 追隨 {platform} 上的頻道，即可在訂閱內容的「平台」分頁中查看其上傳內容。您可以透過搜尋尋找頻道，或以頻道頁面的網址新增。其媒體會使用 yt-dlp 播放。
     Add Channel: 新增頻道
     Search Or Paste Channel: 搜尋或貼上頻道網址
@@ -1648,7 +1648,7 @@ Settings:
     Platforms:
       Other Platforms: 其他平台
       Enable Twitch Page: 啟用 Twitch 頁面
-      Notify When Live: 追隨的 Twitch 頻道開始直播時通知
+      Notify When Live: 追隨的 Twitch 和 Kick 頻道開始直播時通知
       PeerTube Search Server: PeerTube 搜尋伺服器
       Invalid PeerTube Search Server: 請輸入 PeerTube 執行個體或搜尋索引的位址。
       Auto Refresh Interval: 其他平台自動重新整理間隔
@@ -3195,7 +3195,7 @@ Tooltips:
     Platforms Auto Refresh Interval: 應用程式開啟時 OpenTubeX 自動重新整理您在其他平台上追隨的頻道的頻率。
     Enable Twitch Page: "在導覽和命令選擇區中新增 Twitch 頁面，用於瀏覽分類和直播頻道以及搜尋 Twitch。"
     PeerTube Search Server: 替你搜尋 PeerTube 的 PeerTube 執行個體或搜尋索引,例如你使用的執行個體。留空則使用 SepiaSearch(跨執行個體的搜尋索引)進行搜尋。
-    Twitch Notify When Live: "你追隨的 Twitch 頻道開始直播時通知你。應用程式開啟時每隔幾分鐘檢查一次；若已開啟背景重新整理，關閉時也會檢查。"
+    Notify When Live: "你追隨的 Twitch 或 Kick 頻道開始直播時通知你。應用程式開啟時每隔幾分鐘檢查一次；若已開啟背景重新整理，關閉時也會檢查。"
     Track Removed Videos: 當某部影片從已訂閱頻道的最新上傳中消失時，OpenTubeX 會檢查兩次；如果該影片已被刪除、設為私人、設為未公開或已無法觀看，就會將其列入「已移除的影片」。它只能發現先前在訂閱內容中出現過的影片，並會不時檢查較舊的影片。你可以在頻道的訂閱設定中為該頻道關閉此功能。需要中繼資料歷程，開啟此選項時會一併開啟。中繼資料歷程會保留影片的標題和縮圖，清除它也會清除已移除的影片。
     Check Older Videos: OpenTubeX 檢查部分已不在所追蹤頻道最新上傳之列的影片，以及部分頻道總觀看次數的頻率。當某個頻道的觀看次數下降時，會更早檢查其影片，但影片是否已被移除只由對每部影片的檢查來決定。
     Save Channel Data: "儲存 OpenTubeX 載入的 YouTube 頻道、播放清單和摘要，讓頻道頁面可以離線開啟，且命令選擇區可以搜尋已訂閱頻道的影片。"

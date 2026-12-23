@@ -376,7 +376,7 @@ Subscriptions:
     Platform: Platformo
     All Platforms: Ĉiuj platformoj
     Followed Channels: Sekvataj kanaloj en aliaj platformoj
-    Description: Sekvu kanalojn en Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili kaj media.ccc.de por vidi iliajn alŝutaĵojn en la langeto Platformoj de viaj abonoj. Trovu kanalojn per la serĉo, aŭ aldonu ilin per la adreso de ilia paĝo. Iliaj aŭdvidaĵoj ludiĝas per yt-dlp.
+    Description: Sekvu kanalojn en Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili, Kick kaj media.ccc.de por vidi iliajn alŝutaĵojn en la langeto Platformoj de viaj abonoj. Trovu kanalojn per la serĉo, aŭ aldonu ilin per la adreso de ilia paĝo. Iliaj aŭdvidaĵoj ludiĝas per yt-dlp.
     Platform Description: Sekvu kanalojn en {platform} por vidi iliajn alŝutaĵojn en la langeto Platformoj de viaj abonoj. Trovu kanalojn per la serĉo, aŭ aldonu ilin per la adreso de ilia paĝo. Iliaj aŭdvidaĵoj ludiĝas per yt-dlp.
     Add Channel: Aldoni kanalon
     Search Or Paste Channel: Serĉu aŭ algluu adreson de kanalo
@@ -1730,7 +1730,7 @@ Settings:
     Platforms:
       Other Platforms: Aliaj platformoj
       Enable Twitch Page: Ŝalti la Twitch-paĝon
-      Notify When Live: Sciigi kiam sekvataj Twitch-kanaloj komencas rektan elsendon
+      Notify When Live: Sciigi kiam sekvataj Twitch- kaj Kick-kanaloj komencas rektan elsendon
       PeerTube Search Server: Serĉservilo de PeerTube
       Invalid PeerTube Search Server: Enigu la adreson de PeerTube-nodo aŭ serĉindekso.
       Auto Refresh Interval: Intervalo de aŭtomata aktualigo de aliaj platformoj
@@ -3288,7 +3288,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Kiom ofte OpenTubeX aŭtomate aktualigas la kanalojn, kiujn vi sekvas en aliaj platformoj, dum la aplikaĵo estas malfermita.
     Enable Twitch Page: "Aldonas Twitch-paĝon al la navigado kaj la komanda paletro por foliumi kategoriojn kaj rektajn kanalojn kaj serĉi en Twitch."
     PeerTube Search Server: La PeerTube-nodo aŭ serĉindekso, kiu serĉas en PeerTube por vi, ekzemple la nodo, kiun vi uzas. Lasu ĝin malplena por serĉi per SepiaSearch, la serĉindekso tra multaj nodoj.
-    Twitch Notify When Live: "Sciigas vin kiam sekvata Twitch-kanalo komencas elsendi. Kontrolas ĉiujn kelkajn minutojn dum malfermita, kaj dum fermita, se fonaj aktualigoj estas ŝaltitaj."
+    Notify When Live: "Sciigas vin kiam sekvata Twitch- aŭ Kick-kanalo komencas elsendi. Kontrolas ĉiujn kelkajn minutojn dum malfermita, kaj dum fermita, se fonaj aktualigoj estas ŝaltitaj."
     Track Removed Videos: Kiam videaĵo malaperas el la plej novaj alŝutoj de abonita kanalo, OpenTubeX kontrolas ĝin dufoje kaj listigas ĝin sub Forigitaj videaĵoj, se ĝi estis forviŝita, privatigita, nelistigita aŭ ne plu disponeblas. Ĝi povas rimarki nur videaĵojn, kiujn la fluoj antaŭe listigis, kaj de tempo al tempo kontrolas la pli malnovajn. Vi povas malŝalti ĝin por kanalo en ĝiaj abonaj agordoj. Postulas la historion de metadatumoj, kiu ŝaltiĝas kune. La historio konservas iliajn titolojn kaj bildetojn, kaj vakigi ĝin ankaŭ vakigas la forigitajn videaĵojn.
     Check Older Videos: Kiom ofte OpenTubeX kontrolas kelkajn el la videaĵoj, kiuj ne plu estas inter la plej novaj alŝutoj de spurataj kanaloj, kaj la tutan nombron de spektoj de kelkaj kanaloj. Kiam la nombro de spektoj de kanalo malpliiĝas, ĝiaj videaĵoj estas kontrolataj pli frue, sed nur la kontrolo de ĉiu videaĵo decidas, ĉu ĝi estis forigita.
     Save Channel Data: "Konservas la YouTube-kanalojn, ludlistojn kaj fluojn, kiujn OpenTubeX ŝargas, por ke kanalaj paĝoj malfermiĝu senkonekte kaj la komanda paletro povu serĉi en la videaĵoj de viaj abonoj."

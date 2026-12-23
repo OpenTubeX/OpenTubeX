@@ -65,7 +65,7 @@ export function useBackgroundServices({ store, dataReady, t }) {
   let platformFeedAutoRefresh = null
   let platformFeedAutoRefreshScope = null
   // Starts once the followed channels and the notification settings have loaded
-  let stopTwitchLiveNotifications = null
+  let stopPlatformLiveNotifications = null
   let stopCommentReplyNotifications = null
   let commentReplyNotificationsLoading = false
   let stopAndroidNotificationSuppressions = null
@@ -105,13 +105,13 @@ export function useBackgroundServices({ store, dataReady, t }) {
         })
         .catch(error => console.error('Failed to start inactive channel notifications', error))
     }
-    if (stopTwitchLiveNotifications === null) {
-      stopTwitchLiveNotifications = () => {}
-      import('../helpers/twitchLiveNotifications')
-        .then(({ startTwitchLiveNotifications }) => {
-          if (!disposed) stopTwitchLiveNotifications = startTwitchLiveNotifications()
+    if (stopPlatformLiveNotifications === null) {
+      stopPlatformLiveNotifications = () => {}
+      import('../helpers/platformLiveNotifications')
+        .then(({ startPlatformLiveNotifications }) => {
+          if (!disposed) stopPlatformLiveNotifications = startPlatformLiveNotifications()
         })
-        .catch(error => console.error('Failed to start Twitch live notifications', error))
+        .catch(error => console.error('Failed to start live notifications', error))
     }
     if (stopChannelIndexCrawler === null) {
       // Indexes the subscribed channels while the setting is on, see helpers/channelIndexCrawler.js
@@ -156,7 +156,7 @@ export function useBackgroundServices({ store, dataReady, t }) {
     rssFeedAutoRefreshScope?.stop()
     platformFeedAutoRefresh?.stop()
     platformFeedAutoRefreshScope?.stop()
-    stopTwitchLiveNotifications?.()
+    stopPlatformLiveNotifications?.()
     stopRemovedVideoChecks?.()
     stopChannelIndexCrawler?.()
     stopInactiveChannelNotifications?.()

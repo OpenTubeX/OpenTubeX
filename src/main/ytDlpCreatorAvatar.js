@@ -1,17 +1,19 @@
 import bilibili from '../platforms/bilibili.js'
 import dailymotion from '../platforms/dailymotion.js'
+import kick from '../platforms/kick.js'
 import twitch from '../platforms/twitch.js'
 import { httpsUrl } from '../platforms/normalize.js'
 import { readLimitedText } from '../platforms/request.js'
 import { findPlatformByHost } from '../platforms/routes.js'
 import { withRequestTimeout } from '../sharedUtils.js'
+import { getKickChannelUrl, isKickSlug } from '../kickUrls.js'
 import { TWITCH_GQL_URL } from '../twitchGql.js'
 import { isTwitchLogin, TWITCH_EMBED_HOSTS, TWITCH_HOSTS } from '../twitchUrls.js'
 
 const MAX_RESPONSE_BYTES = 1_000_000
 const REQUEST_TIMEOUT_MS = 3000
 /** The only hosts that the platforms' channel lookups may request */
-const PLATFORM_API_HOSTS = { twitch: new URL(TWITCH_GQL_URL).host, dailymotion: 'api.dailymotion.com', bilibili: 'app.bilibili.com', bilibiliLive: 'api.live.bilibili.com' }
+const PLATFORM_API_HOSTS = { twitch: new URL(TWITCH_GQL_URL).host, dailymotion: 'api.dailymotion.com', bilibili: 'app.bilibili.com', bilibiliLive: 'api.live.bilibili.com', kick: 'kick.com' }
 
 /**
  * @typedef {(url: string, options: RequestInit) => Promise<Response>} Fetcher
@@ -123,6 +125,13 @@ export async function resolveYtDlpCreatorAvatarUrl(info, fetchPage) {
       const channel = await bilibili.getChannel(boundedPlatformFetch(fetchPage, PLATFORM_API_HOSTS.bilibili), new URL(bilibiliCreatorUrl).pathname.slice(1))
       return channel?.avatar || null
     }
+    const kickCreatorUrl = getKickCreatorUrl(info)
+    if (kickCreatorUrl) {
+      // Playback waits for the avatar, so it doesn't wait for Kick's rate limit
+      const channel = await kick.getChannel(boundedPlatformFetch(fetchPage, PLATFORM_API_HOSTS.kick), new URL(kickCreatorUrl).pathname.slice(1),
+        AbortSignal.timeout(REQUEST_TIMEOUT_MS))
+      return channel?.avatar || null
+    }
     return await scrapeCreatorAvatar(pageUrl, httpsUrl(info.uploader_url), fetchPage)
   } catch {
     return null
@@ -213,9 +222,24 @@ export function getBilibiliCreatorUrl(info) {
 }
 
 /**
+ * Kick media name their channel's slug.
+ * @param {Record<string, unknown>} info
+ */
+export function getKickCreatorUrl(info) {
+  try {
+    const pageUrl = new URL(info.webpage_url)
+    if (pageUrl.protocol !== 'https:' || findPlatformByHost(pageUrl.hostname)?.id !== 'kick') return null
+    const slug = typeof info.uploader_id === 'string' ? info.uploader_id.toLowerCase() : null
+    return isKickSlug(slug) ? getKickChannelUrl(slug) : null
+  } catch {
+    return null
+  }
+}
+
+/**
  * The creator's page on platforms whose metadata from yt-dlp doesn't link it.
  * @param {Record<string, unknown>} info
  */
 export function getCreatorUrl(info) {
-  return getTwitchCreatorUrl(info) ?? getDailymotionCreatorUrl(info) ?? getBilibiliCreatorUrl(info)
+  return getTwitchCreatorUrl(info) ?? getDailymotionCreatorUrl(info) ?? getBilibiliCreatorUrl(info) ?? getKickCreatorUrl(info)
 }

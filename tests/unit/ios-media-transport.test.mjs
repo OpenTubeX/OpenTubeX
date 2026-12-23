@@ -80,12 +80,14 @@ test('unrelated hosts, HTTP and non-GET media requests keep the standard transpo
   for (const url of ['https://example.org/video', 'https://googlevideo.com.attacker.invalid/video', 'http://rr1.googlevideo.com/video', 'https://user:password@rr1.googlevideo.com/video',
     'https://euc1.playlist.ttvnw.net.attacker.invalid/v1/playlist/session.m3u8', 'https://euc1.playlist.ttvnw.net/v1/segment/session.ts',
     'https://d1example.cloudfront.net.attacker.invalid/key_channel_1/chunked/index-dvr.m3u8', 'https://d1example.cloudfront.net/key_channel_1/other/index-dvr.m3u8',
-    'https://d1example.cloudfront.net/key_channel_1/chunked/../../other.m3u8']) {
+    'https://d1example.cloudfront.net/key_channel_1/chunked/../../other.m3u8',
+    'https://playback.live-video.net.attacker.invalid/api/video/v1/example.m3u8', 'https://a1b2.us-west-2.playback.live-video.net/other/example.m3u8',
+    'https://web.kick.com.attacker.invalid/api/v1/stream/manifest.m3u8', 'https://web.kick.com/api/v1/channels/1/videos']) {
     await f.request(url, get, 0).promise
   }
   await f.request(manifest, { ...get, method: 'POST' }, 0).promise
   assert.equal(f.prepared.length, 0)
-  assert.equal(f.fetched.length, 10)
+  assert.equal(f.fetched.length, 14)
 })
 
 test('Twitch live playlists and recordings, which reject WebKit\'s origin, use the native transport', async () => {
@@ -95,6 +97,13 @@ test('Twitch live playlists and recordings, which reject WebKit\'s origin, use t
   for (const url of urls) await f.request(url, get, 0).promise
   await f.request('https://euc1.playlist.ttvnw.net:443/v1/playlist/session.m3u8', get, 0).promise
   assert.deepEqual(f.prepared.map(request => request.url), [...urls, urls[0]])
+})
+
+test('the main playlists of Kick, which reject WebKit\'s origin, use the native transport', async () => {
+  const f = fixture()
+  const urls = ['https://a1b2.us-west-2.playback.live-video.net/api/video/v1/us-west-2.1234.channel.example.m3u8?token=a.b', 'https://web.kick.com/api/v1/stream/manifest.m3u8?token=a.b']
+  for (const url of urls) await f.request(url, get, 0).promise
+  assert.deepEqual(f.prepared.map(request => request.url), urls)
 })
 
 test('failed native requests report the stream URL instead of the local one', async () => {

@@ -332,7 +332,7 @@ Subscriptions:
     Platform: Plataforma
     All Platforms: Plataforma guztiak
     Followed Channels: Beste plataformetan jarraitutako kanalak
-    Description: Jarraitu Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili eta media.ccc.de plataformetako kanalei, haien igoerak zure harpidetzetako Plataformak fitxan ikusteko. Bilatu kanalak bilaketarekin, edo gehitu haien orriaren helbidearekin. Haien multimedia yt-dlp bidez erreproduzitzen da.
+    Description: Jarraitu Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili, Kick eta media.ccc.de plataformetako kanalei, haien igoerak zure harpidetzetako Plataformak fitxan ikusteko. Bilatu kanalak bilaketarekin, edo gehitu haien orriaren helbidearekin. Haien multimedia yt-dlp bidez erreproduzitzen da.
     Platform Description: Jarraitu {platform} plataformako kanalei, haien igoerak zure harpidetzetako Plataformak fitxan ikusteko. Bilatu kanalak bilaketarekin, edo gehitu haien orriaren helbidearekin. Haien multimedia yt-dlp bidez erreproduzitzen da.
     Add Channel: Gehitu kanala
     Search Or Paste Channel: Bilatu edo itsatsi kanal baten helbidea
@@ -1648,7 +1648,7 @@ Settings:
     Platforms:
       Other Platforms: Beste plataformak
       Enable Twitch Page: Gaitu Twitch orria
-      Notify When Live: Jakinarazi jarraitutako Twitch kanalak zuzenean hasten direnean
+      Notify When Live: Jakinarazi jarraitutako Twitch eta Kick kanalak zuzenean hasten direnean
       PeerTube Search Server: PeerTube bilaketa-zerbitzaria
       Invalid PeerTube Search Server: Idatzi PeerTube instantzia baten edo bilaketa-indize baten helbidea.
       Auto Refresh Interval: Beste plataformen freskatze automatikoaren tartea
@@ -3202,7 +3202,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Aplikazioa irekita dagoen bitartean OpenTubeX-ek beste plataformetan jarraitzen dituzun kanalak zenbatero freskatzen dituen automatikoki.
     Enable Twitch Page: "Twitch orri bat gehitzen die nabigazioari eta komando-paletari, kategoriak eta zuzeneko kanalak arakatzeko eta Twitch-en bilatzeko."
     PeerTube Search Server: Zure ordez PeerTube-n bilatzen duen PeerTube instantzia edo bilaketa-indizea, adibidez erabiltzen duzun instantzia. Utzi hutsik SepiaSearch-ekin bilatzeko, instantzia askotako bilaketa-indizearekin.
-    Twitch Notify When Live: "Jakinarazi egiten dizu jarraitzen duzun Twitch kanal batek emanaldia hasten duenean. Irekita dagoenean minutu gutxitik behin egiaztatzen du, baita itxita dagoenean ere, atzeko planoko freskatzeak aktibatuta badaude."
+    Notify When Live: "Jakinarazi egiten dizu jarraitzen duzun Twitch edo Kick kanal batek emanaldia hasten duenean. Irekita dagoenean minutu gutxitik behin egiaztatzen du, baita itxita dagoenean ere, atzeko planoko freskatzeak aktibatuta badaude."
     Track Removed Videos: Harpidetutako kanal baten azken igoeretatik bideo bat desagertzen denean, OpenTubeX-ek bi aldiz egiaztatzen du eta Kendutako bideoak atalean zerrendatzen du ezabatu bada, pribatu bihurtu bada, zerrendatik kendu bada edo jada erabilgarri ez badago. Jarioek lehenago zerrendatu dituzten bideoak soilik antzeman ditzake, eta zaharragoak noizean behin egiaztatzen ditu. Kanal baterako desaktiba dezakezu haren harpidetza-ezarpenetan. Metadatuen historia behar du, eta harekin batera aktibatzen da. Historiak bideoen izenburuak eta miniaturak gordetzen ditu, eta hura garbitzeak kendutako bideoak ere garbitzen ditu.
     Check Older Videos: Zenbatetan egiaztatzen dituen OpenTubeX-ek jarraitutako kanalen azken igoeren artean jada ez dauden bideoetako batzuk, eta zenbait kanalen ikustaldi kopuru osoa. Kanal baten ikustaldi kopurua jaisten denean, haren bideoak lehenago egiaztatzen dira, baina bideo bakoitzaren egiaztapenak soilik erabakitzen du kendu den ala ez.
     Save Channel Data: "OpenTubeX-ek kargatzen dituen YouTube kanalak, erreprodukzio-zerrendak eta jarioak gordetzen ditu, kanal-orriak lineaz kanpo irekitzeko eta komando-paletak zure harpidetzen bideoetan bilatu ahal izateko."

@@ -6,7 +6,7 @@ import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
 import { showsInAppNotifications, showsSystemNotifications } from '../../src/notificationModes.js'
 
 const systemNotifications = { calls: [], all: [] }
-const [{ closeCapacitorSystemNotifications, closeDeferredReminders, getCommentLocalNotificationId, getTwitchLocalNotificationId }] = await importWithStubs([sourceUrl('src/renderer/helpers/capacitorSystemNotifications.js')], {
+const [{ closeCapacitorSystemNotifications, closeDeferredReminders, getCommentLocalNotificationId, getLiveStreamLocalNotificationId }] = await importWithStubs([sourceUrl('src/renderer/helpers/capacitorSystemNotifications.js')], {
   '@capacitor/local-notifications': {
     LocalNotifications: {
       getAll: async () => ({ notifications: systemNotifications.all }),
@@ -81,20 +81,21 @@ test('reminders read or removed while the app was closed close once it opens', a
   }
 })
 
-test('closing Twitch live entries on iOS and comment reply entries removes the notifications the app showed', async () => {
+test('closing live stream entries on iOS and comment reply entries removes the notifications the app showed', async () => {
   process.env.IS_CAPACITOR = 'true'
   process.env.IS_IOS = 'true'
   systemNotifications.calls = []
   try {
     await closeCapacitorSystemNotifications([
       { kind: 'live', path: '/external-media', query: { url: 'https://www.twitch.tv/streamer', stream: '12345' }, createdAt: Date.now() },
+      { kind: 'live', path: '/external-media', query: { url: 'https://kick.com/streamer', stream: '12345' }, createdAt: Date.now() },
       { kind: 'comment-reply', path: '/watch/video1', query: { commentId: 'thread1.reply1' }, createdAt: Date.now() }
     ])
   } finally {
     delete process.env.IS_CAPACITOR
     delete process.env.IS_IOS
   }
-  assert.deepEqual(systemNotifications.calls, [['removeDelivered', [getTwitchLocalNotificationId('12345'), getCommentLocalNotificationId('comment-reply', 'thread1.reply1')]]])
+  assert.deepEqual(systemNotifications.calls, [['removeDelivered', [getLiveStreamLocalNotificationId('twitch', '12345'), getLiveStreamLocalNotificationId('kick', '12345'), getCommentLocalNotificationId('comment-reply', 'thread1.reply1')]]])
 })
 
 async function loadCapacitorReminder(notifications, context = {}) {

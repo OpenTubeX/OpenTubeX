@@ -254,13 +254,16 @@ extension AppTests {
 
     func testMediaRequestOrigins() throws {
         for address in ["https://rr1.googlevideo.com/videoplayback", "https://euc1.playlist.ttvnw.net/v1/playlist/session.m3u8",
-                        "https://d1example.cloudfront.net/key_channel_1/chunked/index-dvr.m3u8", "https://d1example.cloudfront.net/channel/123/key_channel_1/720p60/12-muted.ts"] {
+                        "https://d1example.cloudfront.net/key_channel_1/chunked/index-dvr.m3u8", "https://d1example.cloudfront.net/channel/123/key_channel_1/720p60/12-muted.ts",
+                        "https://a1b2.us-west-2.playback.live-video.net/api/video/v1/us-west-2.1234.channel.example.m3u8", "https://web.kick.com/api/v1/stream/manifest.m3u8"] {
             XCTAssertTrue(IOSNetwork.isMediaURL(try XCTUnwrap(URL(string: address))), address)
         }
         for address in ["http://rr1.googlevideo.com/videoplayback", "https://googlevideo.com.attacker.invalid/", "https://notgooglevideo.com/", "https://user:password@rr1.googlevideo.com/",
                         "https://euc1.playlist.ttvnw.net.attacker.invalid/v1/playlist/session.m3u8", "https://euc1.playlist.ttvnw.net/v1/segment/session.ts",
                         "https://euc1.playlist.ttvnw.net:8443/v1/playlist/session.m3u8", "https://usher.ttvnw.net/api/channel/hls/example.m3u8",
-                        "https://d1example.cloudfront.net.attacker.invalid/key_channel_1/chunked/index-dvr.m3u8", "https://d1example.cloudfront.net/key_channel_1/other/index-dvr.m3u8"] {
+                        "https://d1example.cloudfront.net.attacker.invalid/key_channel_1/chunked/index-dvr.m3u8", "https://d1example.cloudfront.net/key_channel_1/other/index-dvr.m3u8",
+                        "https://playback.live-video.net.attacker.invalid/api/video/v1/example.m3u8", "https://a1b2.us-west-2.playback.live-video.net/other/example.m3u8",
+                        "https://web.kick.com/api/v1/channels/1/videos", "https://web.kick.com.attacker.invalid/api/v1/stream/manifest.m3u8"] {
             XCTAssertFalse(IOSNetwork.isMediaURL(try XCTUnwrap(URL(string: address))), address)
         }
     }

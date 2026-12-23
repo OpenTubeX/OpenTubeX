@@ -367,7 +367,7 @@ Subscriptions:
     Platform: Platforma
     All Platforms: Visos platformos
     Followed Channels: Sekami kanalai kitose platformose
-    Description: Sekite kanalus Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili ir media.ccc.de platformose, kad jų įkeltą turinį matytumėte savo prenumeratų skirtuke „Platformos“. Raskite kanalus paieška arba pridėkite juos pagal jų puslapio adresą. Jų medija atkuriama naudojant yt-dlp.
+    Description: Sekite kanalus Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili, Kick ir media.ccc.de platformose, kad jų įkeltą turinį matytumėte savo prenumeratų skirtuke „Platformos“. Raskite kanalus paieška arba pridėkite juos pagal jų puslapio adresą. Jų medija atkuriama naudojant yt-dlp.
     Platform Description: Sekite kanalus {platform} platformoje, kad jų įkeltą turinį matytumėte savo prenumeratų skirtuke „Platformos“. Raskite kanalus paieška arba pridėkite juos pagal jų puslapio adresą. Jų medija atkuriama naudojant yt-dlp.
     Add Channel: Pridėti kanalą
     Search Or Paste Channel: Ieškokite arba įklijuokite kanalo adresą
@@ -1866,7 +1866,7 @@ Settings:
     Platforms:
       Other Platforms: Kitos platformos
       Enable Twitch Page: Įjungti Twitch puslapį
-      Notify When Live: Pranešti, kai sekami Twitch kanalai pradeda tiesioginę transliaciją
+      Notify When Live: Pranešti, kai sekami Twitch ir Kick kanalai pradeda tiesioginę transliaciją
       PeerTube Search Server: PeerTube paieškos serveris
       Invalid PeerTube Search Server: Įveskite PeerTube egzemplioriaus arba paieškos indekso adresą.
       Auto Refresh Interval: Kitų platformų automatinio atnaujinimo intervalas
@@ -3623,7 +3623,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Kaip dažnai OpenTubeX automatiškai atnaujina kanalus, kuriuos sekate kitose platformose, kol programa atidaryta.
     Enable Twitch Page: "Prideda Twitch puslapį prie naršymo ir komandų paletės, kad galėtumėte naršyti kategorijas ir tiesioginius kanalus bei ieškoti Twitch."
     PeerTube Search Server: PeerTube egzempliorius arba paieškos indeksas, kuris už jus ieško PeerTube, pavyzdžiui, jūsų naudojamas egzempliorius. Palikite tuščią, kad ieškotumėte su SepiaSearch – daugelio egzempliorių paieškos indeksu.
-    Twitch Notify When Live: "Praneša, kai sekamas Twitch kanalas pradeda transliaciją. Tikrina kas kelias minutes, kol programa atidaryta, o kai ji uždaryta – jei įjungti foniniai atnaujinimai."
+    Notify When Live: "Praneša, kai sekamas Twitch ar Kick kanalas pradeda transliaciją. Tikrina kas kelias minutes, kol programa atidaryta, o kai ji uždaryta – jei įjungti foniniai atnaujinimai."
     Track Removed Videos: Kai vaizdo įrašas dingsta iš prenumeruojamo kanalo naujausių įkėlimų, OpenTubeX jį patikrina du kartus ir įtraukia į sąrašą Pašalinti vaizdo įrašai, jei jis buvo ištrintas, padarytas privačiu ar neviešu arba nebepasiekiamas. Galima pastebėti tik tuos vaizdo įrašus, kuriuos sklaidos kanalai rodė anksčiau, o senesni retkarčiais patikrinami. Kanalui tai galite išjungti jo prenumeratos nustatymuose. Reikalinga metaduomenų istorija, kuri įjungiama kartu. Joje saugomi jų pavadinimai ir miniatiūros, o ją išvalius išvalomi ir pašalinti vaizdo įrašai.
     Check Older Videos: Kaip dažnai OpenTubeX tikrina dalį vaizdo įrašų, kurie nebėra tarp naujausių stebimų kanalų įkėlimų, ir kai kurių kanalų bendrą peržiūrų skaičių. Kai kanalo peržiūrų skaičius sumažėja, jo vaizdo įrašai patikrinami anksčiau, tačiau ar vaizdo įrašas pašalintas, nusprendžia tik kiekvieno vaizdo įrašo patikra.
     Save Channel Data: "Išsaugo OpenTubeX įkeliamus YouTube kanalus, grojaraščius ir sklaidos kanalus, kad kanalų puslapiai atsidarytų neprisijungus, o komandų paletė galėtų ieškoti prenumeruojamų kanalų vaizdo įrašuose."

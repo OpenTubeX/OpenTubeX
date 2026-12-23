@@ -12,7 +12,7 @@ import { suppressWatchedAndroidNotifications } from '../helpers/androidNotificat
 import { handleRestoredAndroidAppData } from '../helpers/androidStorage.js'
 import { checkCommentRepliesInBackground } from '../helpers/commentReplyNotifications.js'
 import { loadCustomThemes } from '../helpers/customTheme.js'
-import { checkTwitchLiveInBackground } from '../helpers/twitchLiveNotifications.js'
+import { checkLiveStreamsInBackground } from '../helpers/platformLiveNotifications.js'
 import { isSyncReasonEnabled } from '../helpers/sync-server-scheduling.js'
 import { drainShareActions, pendingShareActions } from '../helpers/shareActionQueue.js'
 import { runShareAction, shareActionScope } from '../helpers/shareActions.js'
@@ -64,7 +64,7 @@ export async function runAndroidBackgroundTasks(store, reason) {
     })
     await Promise.all([
       synced,
-      ...reason === 'notifications' ? [] : [checkCommentRepliesInBackground(), checkTwitchLiveInBackground()],
+      ...reason === 'notifications' ? [] : [checkCommentRepliesInBackground(), checkLiveStreamsInBackground()],
     ].map(task => task.catch(error => console.error('Android background task failed', error))))
     if (reason === 'notifications') finishedSync = await synced.catch(() => false)
   } catch (error) {

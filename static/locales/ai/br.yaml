@@ -332,7 +332,7 @@ Subscriptions:
     Platform: Savenn
     All Platforms: An holl savennoù
     Followed Channels: Chadennoù heuliet war savennoù all
-    Description: Heuliit chadennoù war Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili ha media.ccc.de evit gwelet ar pezh a embannont en ivinell Savennoù ho koumanantoù. Kavit chadennoù gant an enklask, pe ouzhpennit anezho gant chomlec'h o fajenn. Lennet e vez o mediaoù gant yt-dlp.
+    Description: Heuliit chadennoù war Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili, Kick ha media.ccc.de evit gwelet ar pezh a embannont en ivinell Savennoù ho koumanantoù. Kavit chadennoù gant an enklask, pe ouzhpennit anezho gant chomlec'h o fajenn. Lennet e vez o mediaoù gant yt-dlp.
     Platform Description: Heuliit chadennoù war {platform} evit gwelet ar pezh a embannont en ivinell Savennoù ho koumanantoù. Kavit chadennoù gant an enklask, pe ouzhpennit anezho gant chomlec'h o fajenn. Lennet e vez o mediaoù gant yt-dlp.
     Add Channel: Ouzhpennañ ur chadenn
     Search Or Paste Channel: Klaskit pe pegit chomlec'h ur chadenn
@@ -1648,7 +1648,7 @@ Settings:
     Platforms:
       Other Platforms: Savennoù all
       Enable Twitch Page: Gweredekaat pajenn Twitch
-      Notify When Live: Kemenn pa grog ar chadennoù Twitch heuliet da skignañ war-eeun
+      Notify When Live: Kemenn pa grog ar chadennoù Twitch ha Kick heuliet da skignañ war-eeun
       PeerTube Search Server: Servijer klask PeerTube
       Invalid PeerTube Search Server: Skrivit chomlec’h un istañs PeerTube pe ur meneger klask.
       Auto Refresh Interval: Etrevez adkargañ emgefreek ar savennoù all
@@ -3203,7 +3203,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Pegen alies e vez adkarget ar chadennoù a heuliit war savennoù all ent emgefreek gant OpenTubeX e-pad ma vez digor an arload.
     Enable Twitch Page: "Ouzhpennañ a ra ur bajenn Twitch d'ar merdeiñ ha d'ar paled arc'hadoù evit furchal er rummadoù hag er chadennoù war-eeun ha klask war Twitch."
     PeerTube Search Server: An istañs PeerTube pe ar meneger klask a glask war PeerTube evidoc’h, evel an istañs a implijit. Lezit goullo evit klask gant SepiaSearch, ar meneger klask a-dreuz an istañsoù.
-    Twitch Notify When Live: "Ho kemenn a ra pa grog ur chadenn Twitch heuliet da skignañ. Gwiriañ a ra bep un nebeud munutennoù e-keit ha ma vez digor, ha pa vez serret ma vez gweredekaet an hizivadurioù en drekleur."
+    Notify When Live: "Ho kemenn a ra pa grog ur chadenn Twitch pe Kick heuliet da skignañ. Gwiriañ a ra bep un nebeud munutennoù e-keit ha ma vez digor, ha pa vez serret ma vez gweredekaet an hizivadurioù en drekleur."
     Track Removed Videos: Pa steuz ur video eus pellgasadennoù nevesañ ur chadenn m'emaoc'h koumanantet dezhi, e wir OpenTubeX anezhañ div wech hag e laka anezhañ e-touez ar Videoioù dilamet m'eo bet diverket, lakaet prevez, anlistennet pe ma n'eo ket hegerz ken. N'hall merzout nemet ar videoioù a oa bet diskouezet gant ar gwazhioù a-raok, hag e wir ar re goshañ a-wechoù. Gallout a rit e lazhañ evit ur chadenn en he arventennoù koumanant. Ret eo kaout istor ar metaroadennoù, a vez gweredekaet gant an arc'hweladur-mañ. Mirout a ra o titloù hag o skeudennigoù, ha skarzhañ anezhañ a skarzh ivez ar videoioù dilamet.
     Check Older Videos: Pegen alies e wir OpenTubeX lod eus ar videoioù n'emaint ket ken e-touez pellgasadennoù nevesañ ar chadennoù heuliet, hag an niver a wellerezhioù en holl evit chadennoù zo. Pa zigresk niver a wellerezhioù ur chadenn, e vez gwiriet he videoioù abretoc'h, met gwiriadur pep video hepken a zivizo hag-eñ eo bet dilamet.
     Save Channel Data: "Enrollañ a ra ar chadennoù YouTube, ar rolloù-videoioù hag ar gwazhioù a garg OpenTubeX, evit ma vefe digoret pajennoù ar chadennoù ezlinenn ha ma c'hallfe ar paled arc'hadoù klask e videoioù ho koumanantoù."

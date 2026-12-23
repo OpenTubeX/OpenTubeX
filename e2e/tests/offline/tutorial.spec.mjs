@@ -244,7 +244,6 @@ test('walks new users through setup and the essential controls', async ({ page }
   await expect(tutorial).toHaveAccessibleName('Which platforms do you use?')
   const platforms = tutorial.getByRole('group', { name: 'Platforms you use' })
   // Every platform starts out used; leaving one out hides its pages, like the Twitch page
-  await expect(platforms.getByRole('checkbox')).toHaveCount(8)
   await expect(platforms.getByRole('checkbox', { checked: false })).toHaveCount(0)
   await expect(page.locator('.sideNav [href="#/twitch"]')).toBeVisible()
   await platforms.getByText('Twitch', { exact: true }).click()

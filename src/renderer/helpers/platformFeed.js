@@ -123,7 +123,7 @@ export const platformFeedCategories = computed(() => {
   return [
     'videos',
     ...(platforms.some(platform => platform.liveStreams) ? /** @type {const} */ (['live']) : []),
-    ...(platforms.some(platform => platform.channelTabs.includes('clips')) ? /** @type {const} */ (['clips']) : [])
+    ...(platforms.some(platform => platform.feedClips) ? /** @type {const} */ (['clips']) : [])
   ]
 })
 
@@ -324,7 +324,8 @@ export const PLATFORM_NOTIFICATION_TYPES = /** @type {const} */ (['live', 'video
 const DEFAULT_NOTIFICATIONS = /** @type {PlatformNotificationType[]} */ (['live'])
 
 /**
- * What a followed channel notifies about. Only Twitch announces live streams.
+ * What a followed channel notifies about. Only platforms with
+ * `liveNotifications` announce live streams.
  * @param {FollowedChannel} channel
  * @returns {readonly PlatformNotificationType[]}
  */
@@ -431,7 +432,7 @@ store.watch((_, getters) => getters.getRssFeedSeenItems, (value) => {
   if (feed !== platformFeed.value) setFeed(feed)
 })
 
-// Seeing Twitch streams sees their news, also when a device without it saw
+// Seeing live streams sees their news, also when a device without it saw
 // them. Marks from this window, other windows, and syncs all arrive as
 // changes, whose keys name the streams, which may have ended since.
 store.subscribe(({ type, payload }) => {
@@ -441,7 +442,9 @@ store.subscribe(({ type, payload }) => {
   const seen = new Set(parseRssFeedSeenItems(payload.changes?.upserts).map(({ key }) => key).filter(key => marks.get(key) === true))
   if (seen.size === 0) return
   markFeedNotificationsRead({
-    twitchStreamIds: [...seen].filter(key => key.startsWith('twitch:')).map(key => key.slice(key.indexOf('\n') + 1))
+    liveStreams: [...seen]
+      .map(key => ({ platform: key.slice(0, key.indexOf(':')), id: key.slice(key.indexOf('\n') + 1) }))
+      .filter(({ platform }) => findPlatformMetadata(platform)?.liveNotifications)
   })
   // And the news of the videos and clips announced, also when they left the feed since
   const announcedUrls = readAnnouncedRssFeedItems(ANNOUNCED_PLATFORM_ITEMS_KEY).filter(({ key }) => seen.has(key)).map(({ url }) => url)
@@ -507,7 +510,7 @@ function splitLoadedItems(items, channelKeys) {
 
 /**
  * Updates the live streams of some of a platform's channels, which the app can
- * check more often than the rest, as it does for Twitch.
+ * check more often than the rest, as it does for the live notifications.
  * @param {string} platformId
  * @param {PlatformItem[]} live the live streams of the checked channels
  * @param {string[]} channelIds the checked channels. The others keep their
@@ -799,14 +802,14 @@ export async function refreshPlatformFeed() {
     const failed = new Set(followed.filter(channel => !getPlatform(channel.platform)).map(getPlatformChannelKey))
     /** Channels whose other items loaded, but not their clips */
     const failedClips = new Set()
-    /** Channels of platforms that list clips */
+    /** Channels of platforms whose feed has clips */
     const clipChannels = new Set()
     await Promise.all([...byPlatform].map(async ([platformId, channels]) => {
       const platform = /** @type {Platform} */ (getPlatform(platformId))
       if (platform.getFeed) {
         try {
           const result = await platform.getFeed(getPlatformFetch(platform.id), channels, signal)
-          if (findPlatformMetadata(platform.id)?.channelTabs?.includes('clips')) {
+          if (findPlatformMetadata(platform.id)?.feedClips) {
             channels.forEach(channel => clipChannels.add(getPlatformChannelKey(channel)))
           }
           items.push(...result.items)
@@ -964,6 +967,10 @@ export async function followPlatformChannel(platformId, id) {
     releaseBackgroundHold()
   }
   hooks.onFollow?.(followedChannel)
+  // The streams of followed channels are announced
+  if (process.env.IS_CAPACITOR && findPlatformMetadata(platformId)?.liveNotifications && store.getters.getTwitchLiveNotifications) {
+    requestCapacitorNotificationPermission()
+  }
   return { channel: followedChannel, followed: true }
 }
 

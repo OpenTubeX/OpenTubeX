@@ -4,7 +4,7 @@ import { ERROR_TOAST_ICON, showToast } from './utils'
 import { recordNotification } from './notificationHistory'
 import { appFetch } from './appFetch'
 import { diffAccountChannels, pendingAccountChannelChanges, updatePendingAccountChannelChanges } from './youtube-sync-merge'
-import { getFollowedChannels, refreshPlatformFeed, requestCapacitorNotificationPermission } from './platformFeed'
+import { getFollowedChannels, refreshPlatformFeed } from './platformFeed'
 import { isPlatformEnabled } from './platformEnabled'
 import { getTwitchAccount, startTwitchAccountChecks, supportsTwitchAccount, withTwitchAccount } from './twitchAccount'
 import { fetchTwitchFollowedChannels, setTwitchFollow } from '../../twitchAccount.js'
@@ -286,8 +286,6 @@ export const twitchPlatformFeedHooks = {
   beforeRefresh: syncTwitchFollowsBeforeRefresh,
   onFollow(channel) {
     mirrorTwitchFollow(channel.id, true, channel.name)
-    // The streams of followed channels are announced
-    if (process.env.IS_CAPACITOR && store.getters.getTwitchLiveNotifications) requestCapacitorNotificationPermission()
   },
   onUnfollow(channel) {
     mirrorTwitchFollow(channel.id, false, channel.name)

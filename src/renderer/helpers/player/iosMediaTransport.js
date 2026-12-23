@@ -4,8 +4,13 @@ import { DESKTOP_USER_AGENT } from '../api/capacitor-http.js'
 const TWITCH_RECORDING_HOST = /^(?:[a-z0-9-]+\.)+(?:cloudfront\.net|jtvnw\.net|ttvnw\.net|twitch\.tv)$/
 const TWITCH_RECORDING_PATH = /^\/(?:[a-zA-Z0-9_]+\/\d{1,20}\/)?[a-zA-Z0-9_-]+\/(?:chunked|1440p60|1080p60|720p60|480p30|360p30|160p30)\/[a-zA-Z0-9_-]+\.(?:m3u8|mp4|ts)$/
 
+// The main playlists of Kick's live streams and broadcasts, which list their qualities
+const KICK_LIVE_HOST = /^(?:[a-z0-9-]+\.)+playback\.live-video\.net$/
+const KICK_LIVE_PATH = /^\/api\/video\/v1\/[a-zA-Z0-9._-]+\.m3u8$/
+const KICK_BROADCAST_PATH = '/api/v1/stream/manifest.m3u8'
+
 /**
- * Twitch's live playlists and recordings reject WebKit's origin, so they load
+ * Twitch's live playlists and recordings and Kick's main playlists reject WebKit's origin, so they load
  * natively, like YouTube's streams. Keep in sync with `IOSNetwork.isMediaURL`.
  * @param {URL} url
  * @returns {boolean} whether iOS playback transports this URL natively
@@ -15,7 +20,9 @@ export function isIOSNativeMediaUrl(url) {
   const host = url.hostname
   return host === 'googlevideo.com' || host.endsWith('.googlevideo.com') ||
     ((host === 'playlist.ttvnw.net' || host.endsWith('.playlist.ttvnw.net')) && url.pathname.startsWith('/v1/playlist/')) ||
-    (TWITCH_RECORDING_HOST.test(host) && TWITCH_RECORDING_PATH.test(url.pathname))
+    (TWITCH_RECORDING_HOST.test(host) && TWITCH_RECORDING_PATH.test(url.pathname)) ||
+    (KICK_LIVE_HOST.test(host) && KICK_LIVE_PATH.test(url.pathname)) ||
+    (host === 'web.kick.com' && url.pathname === KICK_BROADCAST_PATH)
 }
 
 /**

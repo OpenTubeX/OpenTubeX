@@ -332,7 +332,7 @@ Subscriptions:
     Platform: Platform
     All Platforms: Semua platform
     Followed Channels: Kanal yang diikuti di platform lain
-    Description: Ikuti kanal di Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili, dan media.ccc.de untuk melihat unggahan mereka di tab Platform pada langganan Anda. Temukan kanal melalui pencarian, atau tambahkan menggunakan alamat halamannya. Media mereka diputar dengan yt-dlp.
+    Description: Ikuti kanal di Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili, Kick, dan media.ccc.de untuk melihat unggahan mereka di tab Platform pada langganan Anda. Temukan kanal melalui pencarian, atau tambahkan menggunakan alamat halamannya. Media mereka diputar dengan yt-dlp.
     Platform Description: Ikuti kanal di {platform} untuk melihat unggahan mereka di tab Platform pada langganan Anda. Temukan kanal melalui pencarian, atau tambahkan menggunakan alamat halamannya. Media mereka diputar dengan yt-dlp.
     Add Channel: Tambah Kanal
     Search Or Paste Channel: Cari atau tempel alamat kanal
@@ -1648,7 +1648,7 @@ Settings:
     Platforms:
       Other Platforms: Platform Lain
       Enable Twitch Page: Aktifkan Halaman Twitch
-      Notify When Live: Beri Tahu Saat Kanal Twitch yang Diikuti Mulai Siaran Langsung
+      Notify When Live: Beri Tahu Saat Kanal Twitch dan Kick yang Diikuti Mulai Siaran Langsung
       PeerTube Search Server: Server pencarian PeerTube
       Invalid PeerTube Search Server: Masukkan alamat instans PeerTube atau indeks pencarian.
       Auto Refresh Interval: Interval Pembaruan Otomatis Platform Lain
@@ -3208,7 +3208,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Seberapa sering OpenTubeX memperbarui kanal yang Anda ikuti di platform lain secara otomatis saat aplikasi terbuka.
     Enable Twitch Page: "Menambahkan halaman Twitch ke navigasi dan palet perintah untuk menjelajahi kategori dan kanal langsung serta mencari di Twitch."
     PeerTube Search Server: Instans PeerTube atau indeks pencarian yang menelusuri PeerTube untuk Anda, seperti instans yang Anda gunakan. Biarkan kosong untuk mencari dengan SepiaSearch, indeks pencarian lintas instans.
-    Twitch Notify When Live: "Memberi tahu Anda saat kanal Twitch yang Anda ikuti mulai bersiaran. Memeriksa setiap beberapa menit saat aplikasi terbuka, dan juga saat ditutup jika penyegaran latar belakang aktif."
+    Notify When Live: "Memberi tahu Anda saat kanal Twitch atau Kick yang Anda ikuti mulai bersiaran. Memeriksa setiap beberapa menit saat aplikasi terbuka, dan juga saat ditutup jika penyegaran latar belakang aktif."
     Track Removed Videos: Saat sebuah video hilang dari unggahan terbaru kanal yang Anda langgani, OpenTubeX memeriksanya dua kali dan mencantumkannya di Video yang Hilang jika video tersebut dihapus, dijadikan pribadi, dijadikan tidak terdaftar, atau tidak tersedia lagi. Fitur ini hanya dapat mendeteksi video yang sebelumnya tercantum di feed, dan sesekali memeriksa video yang lebih lama. Anda dapat menonaktifkannya untuk suatu kanal di pengaturan langganannya. Memerlukan riwayat metadata, yang ikut diaktifkan bersamanya. Riwayat ini menyimpan judul dan thumbnail video, dan menghapusnya juga akan menghapus video yang hilang.
     Check Older Videos: Seberapa sering OpenTubeX memeriksa sebagian video yang tidak lagi termasuk unggahan terbaru kanal yang dilacak, serta total penayangan sebagian kanal. Saat jumlah penayangan suatu kanal turun, videonya diperiksa lebih cepat, tetapi hanya pemeriksaan tiap video yang menentukan apakah video tersebut hilang.
     Save Channel Data: "Menyimpan kanal YouTube, daftar putar, dan umpan yang dimuat OpenTubeX, sehingga halaman kanal dapat dibuka secara luring dan palet perintah dapat mencari video dari langganan Anda."

@@ -1,7 +1,6 @@
 // @ts-check
 import { getCommentNotificationTarget } from './commentReplyTracking.js'
-import { getTwitchLiveNotificationTarget, parseTwitchNotificationId } from './twitchFollows.js'
-import { parseTwitchChannelLogin } from './twitchUrls.js'
+import { getLiveNotificationTarget, isLiveNotificationFeedType, isSameLiveChannel, parseAndroidLiveNotification, parseLiveChannel, parseLiveStreamChannel } from './liveNotificationTargets.js'
 
 /** Older entries are dropped once the history holds this many. */
 export const NOTIFICATION_HISTORY_LIMIT = 100
@@ -191,17 +190,12 @@ export function getFeedItemNotificationTarget(url) {
 }
 
 /**
- * The Twitch channel whose live stream a URL shows: only the channel's own
- * address does, unlike its clips and videos.
- * @param {unknown} url
+ * Whether an entry announced a live stream of a channel on another platform.
+ * @param {NotificationHistoryEntry} entry
+ * @param {ReturnType<typeof parseLiveChannel>} channel
  */
-function getTwitchLiveLogin(url) {
-  const login = parseTwitchChannelLogin(url)
-  try {
-    return login && new URL(String(url)).pathname.replace(/\/$/, '').toLowerCase() === `/${login}` ? login : null
-  } catch {
-    return null
-  }
+export function isLiveNotificationAbout(entry, channel) {
+  return entry.kind === 'live' && entry.path === '/external-media' && isSameLiveChannel(parseLiveChannel(entry.query?.url), channel)
 }
 
 /**
@@ -214,9 +208,7 @@ export function isNotificationAboutRoute(entry, path, query) {
   if (path.startsWith('/watch/')) return WATCH_KINDS.includes(entry.kind) && entry.path === path
   if (path.startsWith('/post/')) return entry.kind === 'post' && entry.path === path
   if (path === '/external-media' && entry.kind === 'feed-item') return entry.query?.url === query?.url
-  const login = path === '/external-media' ? getTwitchLiveLogin(query?.url) : null
-  return login !== null && entry.kind === 'live' && entry.path === '/external-media' &&
-    parseTwitchChannelLogin(entry.query?.url) === login
+  return path === '/external-media' && isLiveNotificationAbout(entry, parseLiveStreamChannel(query?.url))
 }
 
 /**
@@ -236,8 +228,8 @@ export function getLiveReminderTarget(videoId) {
  * @returns {NotificationHistoryTarget | null}
  */
 export function getUploadTarget(feedType, id, live = false) {
-  // Android announces Twitch streams like uploads
-  if (feedType === 'twitch') return parseTwitchNotificationId(id)
+  // Android announces the streams of other platforms like uploads
+  if (isLiveNotificationFeedType(feedType)) return parseAndroidLiveNotification(feedType, id)
   // and new items of RSS feeds, whose ID is their link
   if (feedType === 'rss') return getFeedItemNotificationTarget(id)
   // and replies to watched comments and hearts on the account's, whose ID is `videoId/commentId`,
@@ -267,15 +259,31 @@ export function getNotificationOpenUrl(url) {
 }
 
 /**
- * Where a notification that iOS shows for the app leads: one about a Twitch
- * broadcast, a reply, heart, or like on a comment, or a new RSS feed item.
+ * The page an Android notification about a live stream of another platform
+ * opens. Its link is the channel's address, which leads to the channel's page
+ * everywhere else.
+ * @param {string} url
+ * @returns {{ path: string, query: { url: string } } | null}
+ */
+export function getNotificationOpenLiveStream(url) {
+  const link = getNotificationOpenUrl(url)
+  return link && parseLiveStreamChannel(link) ? { path: '/external-media', query: { url: link } } : null
+}
+
+/**
+ * Where a notification that iOS shows for the app leads: one about a live
+ * stream of another platform, a reply, heart, or like on a comment, or a new RSS feed item.
  * Checked, as the notification keeps its target in `extra`.
  * @param {any} extra the notification's extra data
  * @returns {NotificationHistoryTarget | null}
  */
 export function getLocalNotificationTarget(extra) {
-  const twitch = extra?.twitchLiveTarget
-  if (twitch) return getTwitchLiveNotificationTarget(parseTwitchChannelLogin(twitch.query?.url), twitch.query?.stream)
+  // Earlier versions only announced Twitch streams
+  const live = extra?.liveStreamTarget ?? extra?.twitchLiveTarget
+  if (live) {
+    const channel = parseLiveChannel(live.query?.url)
+    return channel && getLiveNotificationTarget(channel.platform, channel.login, live.query?.stream)
+  }
   const comment = extra?.commentReplyTarget
   if (comment) {
     return getCommentNotificationTarget(comment.kind, typeof comment.path === 'string' ? comment.path.split('/')[2] : undefined,

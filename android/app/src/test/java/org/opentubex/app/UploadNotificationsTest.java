@@ -261,6 +261,14 @@ public class UploadNotificationsTest {
         assertTrue(UploadNotifications.notificationId(UploadNotifications.FEED_ITEM_FEED_TYPE, link) != link.hashCode());
     }
 
+    @Test
+    public void broadcastsOfAChannelKeepTheirOwnNotifications() {
+        for (String platform : Arrays.asList("twitch", "kick")) {
+            assertTrue(UploadNotifications.notificationId(platform, "streamer/1") != UploadNotifications.notificationId(platform, "streamer/2"));
+        }
+        assertTrue(UploadNotifications.notificationId("twitch", "streamer/1") != UploadNotifications.notificationId("kick", "streamer/1"));
+    }
+
     @Test(timeout = 2000)
     public void stripsTagsInLinearTimeAndKeepsUnclosedText() {
         assertEquals("a b<c", UploadNotifications.htmlToText("<p>a</p> <<i>b</i><c"));

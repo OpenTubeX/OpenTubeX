@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
-import { getNotificationOpenFeedItem, getNotificationOpenUrl } from '../../src/notificationHistory.js'
+import { getNotificationOpenFeedItem, getNotificationOpenLiveStream, getNotificationOpenUrl } from '../../src/notificationHistory.js'
 import { shouldOpenExternalMediaUrl } from '../../src/renderer/helpers/externalMediaUrl.js'
 import { isSyncServerOidcCallbackUrl } from '../../src/renderer/helpers/sync-server-oidc.js'
 import { isTwitchSitePage } from '../../src/twitchUrls.js'
@@ -28,6 +28,7 @@ function urlOpener(supportsYtDlp = true, platform = 'android') {
     getHomeWidgetPage: () => null,
     getNotificationOpenUrl,
     getNotificationOpenFeedItem,
+    getNotificationOpenLiveStream,
     openInternalPath: (route) => {
       internalPaths.push(route)
       // On a cold start, a new tab is presented only after the app's setup, which awaits the launch link.
@@ -80,17 +81,19 @@ for (const [input, expected] of [
 }
 
 test('Android notification links open in a new tab, and other links in the current one', async () => {
-  const { openUrl, youtube, externalMedia, newTabs } = urlOpener()
+  const { openUrl, youtube, externalMedia, internalPaths, newTabs } = urlOpener()
   await openUrl('opentubex://notification?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Dabcdefghijk')
   // Settles without waiting for the new tab, which a cold start presents only after setup.
   let settled = false
-  openUrl('opentubex://notification?url=https%3A%2F%2Fwww.twitch.tv%2Fstreamer').then(() => { settled = true })
+  openUrl('opentubex://notification?url=https%3A%2F%2Fkick.com%2Fstreamer').then(() => { settled = true })
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(settled, true)
   await openUrl('https://www.youtube.com/watch?v=bcdefghijkl')
   assert.deepEqual(youtube, ['https://www.youtube.com/watch?v=abcdefghijk', 'https://www.youtube.com/watch?v=bcdefghijkl'])
-  assert.deepEqual(externalMedia, ['https://www.twitch.tv/streamer'])
-  assert.deepEqual(newTabs, ['https://www.youtube.com/watch?v=abcdefghijk', 'https://www.twitch.tv/streamer'])
+  // The channel's stream, not its page. The route was created in the fragment's context.
+  assert.deepEqual(JSON.parse(JSON.stringify(internalPaths)), [{ path: '/external-media', query: { url: 'https://kick.com/streamer' }, doCreateNewTab: true }])
+  assert.deepEqual(externalMedia, [])
+  assert.deepEqual(newTabs, ['https://www.youtube.com/watch?v=abcdefghijk'])
 })
 
 test('Android notifications about RSS feed items open the item\'s media page in a new tab, whatever its link', async () => {

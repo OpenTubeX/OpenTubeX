@@ -32,7 +32,7 @@ import { whenStartupSplashHidden } from '../helpers/startupSplash'
 import { openInternalPath, showToast } from '../helpers/utils'
 import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
 import { tabMediaCoordinator } from '../tabs/TabMediaCoordinator'
-import { getLocalNotificationTarget, getNotificationOpenFeedItem, getNotificationOpenUrl } from '../../notificationHistory'
+import { getLocalNotificationTarget, getNotificationOpenFeedItem, getNotificationOpenLiveStream, getNotificationOpenUrl } from '../../notificationHistory'
 
 /**
  * The mobile apps' native integrations: opened app URLs, notification and home
@@ -108,13 +108,13 @@ export function useCapacitorIntegrations({
     const openUrl = async url => {
       if (!url) return
       await startupTabsReady
-      // RSS feed items open their media page, like in the feed
-      const feedItem = getNotificationOpenFeedItem(url)
-      if (feedItem) {
+      // RSS feed items and live streams open their media page, like in the feeds
+      const media = getNotificationOpenFeedItem(url) ?? getNotificationOpenLiveStream(url)
+      if (media) {
         if (!supportsYtDlp) return
         await store.dispatch('hideSettingsWindow')
         // A cold start presents the new tab only after this setup returns, so do not wait for it
-        Promise.resolve(openInternalPath({ path: feedItem.path, query: feedItem.query, doCreateNewTab: true }))
+        Promise.resolve(openInternalPath({ path: media.path, query: media.query, doCreateNewTab: true }))
           .catch(error => console.error('Failed to open a notification link', error))
         return
       }

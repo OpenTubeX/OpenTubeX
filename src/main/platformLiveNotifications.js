@@ -3,7 +3,9 @@ import { rm } from 'node:fs/promises'
 
 import { readJsonState } from './readJsonState.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
-import { fetchTwitchChannels, getTwitchLiveNotificationTarget, takeNewTwitchStreams } from '../twitchFollows.js'
+import { isKickSlug } from '../kickUrls.js'
+import { getLiveNotificationTarget } from '../liveNotificationTargets.js'
+import { fetchPlatformLiveStreams, takeNewLiveStreams } from '../platformLiveStreams.js'
 import { isTwitchLogin, TWITCH_ID_PATTERN } from '../twitchUrls.js'
 import { isWithinQuietHours } from '../newUploadNotifications.js'
 
@@ -11,6 +13,11 @@ const CHECK_INTERVAL_MS = 3 * 60_000
 /** Windows configure the checks one after another when they open */
 const CONFIGURE_DELAY_MS = 1000
 const MAX_CHANNELS = 2000
+/** @type {Record<string, (channel: { id: unknown, login: unknown }) => boolean>} */
+const CHANNEL_CHECKS = {
+  twitch: ({ id, login }) => typeof id === 'string' && TWITCH_ID_PATTERN.test(id) && isTwitchLogin(login),
+  kick: ({ id, login }) => isKickSlug(id) && id === login
+}
 
 /**
  * @typedef {{
@@ -18,21 +25,22 @@ const MAX_CHANNELS = 2000
  *   channels: { id: string, login: string, name: string, notify?: true, autoplay?: true }[],
  *   title: string,
  *   quietHours?: { start: number, end: number }
- * }} TwitchLiveConfiguration `enabled` turns the notifications on, `notify`
- *   announces the channel's streams, `autoplay` plays them, see
- *   twitchLiveAutoplay.js, and `quietHours` silences the notifications, in
- *   minutes of the day
- * @typedef {import('../twitchFollows.js').TwitchFeedItem} TwitchFeedItem
+ * }} PlatformLiveConfiguration what to check on one platform. `enabled` turns
+ *   the notifications on, `notify` announces the channel's streams, `autoplay`
+ *   plays them, which only Twitch has, see twitchLiveAutoplay.js, and
+ *   `quietHours` silences the notifications, in minutes of the day
+ * @typedef {import('../platforms/types.js').PlatformItem} PlatformItem
  */
 
 /**
+ * @param {string} platform
  * @param {any} value
- * @returns {TwitchLiveConfiguration}
+ * @returns {PlatformLiveConfiguration}
  */
-export function normalizeTwitchLiveConfiguration(value) {
+export function normalizeLiveConfiguration(platform, value) {
   const channels = Array.isArray(value?.channels)
     ? value.channels.slice(0, MAX_CHANNELS).flatMap(channel => (
-        typeof channel?.id === 'string' && TWITCH_ID_PATTERN.test(channel.id) && isTwitchLogin(channel.login)
+        channel && CHANNEL_CHECKS[platform](channel)
           ? [{
               id: channel.id,
               login: channel.login.toLowerCase(),
@@ -53,21 +61,20 @@ export function normalizeTwitchLiveConfiguration(value) {
 
 /**
  * The channels the checks are for: those whose streams are announced, and
- * those whose streams play on their own. Twitch learns of no others.
- * @param {TwitchLiveConfiguration} configuration
- * @returns {string[]}
+ * those whose streams play on their own. The platform learns of no others.
+ * @param {PlatformLiveConfiguration} configuration
  */
-export function getCheckedTwitchChannelIds(configuration) {
-  return configuration.channels.filter(channel => (configuration.enabled && channel.notify) || channel.autoplay).map(channel => channel.id)
+export function getCheckedChannels(configuration) {
+  return configuration.channels.filter(channel => (configuration.enabled && channel.notify) || channel.autoplay)
 }
 
 /**
  * Whether the checks run: for the notifications, or for the channels whose
  * streams play on their own.
- * @param {TwitchLiveConfiguration} configuration
+ * @param {PlatformLiveConfiguration} configuration
  */
-export function checksTwitchLive(configuration) {
-  return getCheckedTwitchChannelIds(configuration).length > 0
+export function checksLiveStreams(configuration) {
+  return getCheckedChannels(configuration).length > 0
 }
 
 /**
@@ -80,31 +87,34 @@ function hasKnownStreams(value) {
 }
 
 /**
- * Checks whether followed Twitch channels went live while the app runs, also
- * while it has no windows, and announces each broadcast once. `onLive` gets
+ * Checks whether followed channels of a platform went live while the app runs,
+ * also while it has no windows, and announces each broadcast once. `onLive` gets
  * the live streams of the checked channels, also of those whose streams play
  * on their own.
  * @param {{
+ *   platform: string,
  *   file: string,
  *   fetch: (url: string, options: RequestInit) => Promise<Response>,
  *   show: (notification: { title: string, body: string, url: string, thumbnail?: string, silent: boolean, target: import('../notificationHistory.js').NotificationHistoryTarget }) => Promise<unknown> | unknown,
- *   onLive?: (live: TwitchFeedItem[], configuration: TwitchLiveConfiguration, channelIds: string[]) => void,
+ *   onLive?: (live: PlatformItem[], configuration: PlatformLiveConfiguration, channelIds: string[]) => void,
  *   intervalMs?: number,
  *   configureDelayMs?: number,
  *   timers?: { setTimeout: typeof setTimeout, clearTimeout: typeof clearTimeout }
  * }} options
  */
-export function createTwitchLiveNotifier({
-  file, fetch, show, onLive, intervalMs = CHECK_INTERVAL_MS, configureDelayMs = CONFIGURE_DELAY_MS,
+export function createPlatformLiveNotifier({
+  platform, file, fetch, show, onLive, intervalMs = CHECK_INTERVAL_MS, configureDelayMs = CONFIGURE_DELAY_MS,
   timers = { setTimeout, clearTimeout }
 }) {
-  /** @type {TwitchLiveConfiguration} */
-  let configuration = normalizeTwitchLiveConfiguration(null)
+  /** @type {PlatformLiveConfiguration} */
+  let configuration = normalizeLiveConfiguration(platform, null)
   let configurationKey = ''
   /** @type {ReturnType<typeof setTimeout> | null} */
   let timer = null
   /** @type {Promise<void> | null} */
   let checking = null
+  /** Ends the requests of a check whose channels or settings are outdated */
+  let requests = new AbortController()
   let stopped = false
   /** @type {Record<string, string[]> | null} */
   let known = null
@@ -114,7 +124,7 @@ export function createTwitchLiveNotifier({
     // Other read errors propagate, so a later save cannot replace the streams
     // already announced and announce them all again.
     const saved = /** @type {{ known: Record<string, string[]> } | undefined} */ (
-      await readJsonState(file, 'Twitch live notification state', hasKnownStreams))
+      await readJsonState(file, `${platform} live notification state`, hasKnownStreams))
     known = saved?.known ?? {}
     return /** @type {Record<string, string[]>} */ (known)
   }
@@ -135,7 +145,7 @@ export function createTwitchLiveNotifier({
   function schedule(delay) {
     if (timer) timers.clearTimeout(timer)
     timer = null
-    if (stopped || !checksTwitchLive(configuration)) return
+    if (stopped || !checksLiveStreams(configuration)) return
     timer = timers.setTimeout(() => {
       timer = null
       // A check that runs schedules the next one when it ends
@@ -145,28 +155,29 @@ export function createTwitchLiveNotifier({
 
   async function check() {
     const checked = configuration
+    requests = new AbortController()
+    const { signal } = requests
     try {
-      const channelIds = getCheckedTwitchChannelIds(checked)
-      // The feed shows these streams, with the channels they stream together with
-      const { feed } = await fetchTwitchChannels(fetch, channelIds, { liveOnly: true, collaborations: true })
+      const channels = getCheckedChannels(checked)
+      const { live, failed } = await fetchPlatformLiveStreams(platform, fetch, channels, signal)
       // Channels or notifications may have changed meanwhile, and the next
       // check, which comes soon, covers the new channels
       if (stopped || checked !== configuration) return
-      onLive?.(feed.live, checked, channelIds)
+      onLive?.(live, checked, channels.map(channel => channel.id).filter(id => !failed.includes(id)))
       // The checks may only run for the streams that play on their own
       if (!configuration.enabled) return
       const state = await loadKnown()
       // Notifications turned off meanwhile stay off, without recreating the state
       if (!configuration.enabled) return
       // Turning a channel's notifications on again starts from the streams that are live then
-      const fresh = takeNewTwitchStreams(state, checked.channels.filter(channel => channel.notify).map(channel => channel.id), feed.live)
+      const fresh = takeNewLiveStreams(state, checked.channels.filter(channel => channel.notify).map(channel => channel.id), live, failed)
       await saveKnown()
       for (const stream of fresh) {
         // Nothing is announced once notifications are off, nor for channels unfollowed meanwhile
         const current = configuration
         if (!current.enabled) return
         const channel = current.channels.find(({ id, notify }) => id === stream.channelId && notify)
-        const target = channel && getTwitchLiveNotificationTarget(channel.login, stream.id)
+        const target = channel && getLiveNotificationTarget(platform, channel.login, stream.id)
         if (!target) continue
         try {
           await show({
@@ -179,11 +190,11 @@ export function createTwitchLiveNotifier({
           })
         } catch (error) {
           // One failed notification must not skip the others
-          console.error('Failed to announce a Twitch stream', error)
+          console.error(`Failed to announce a ${platform} stream`, error)
         }
       }
     } catch (error) {
-      console.error('Failed to check the live Twitch channels', error)
+      if (!signal.aborted) console.error(`Failed to check the live ${platform} channels`, error)
     } finally {
       schedule(checked === configuration ? intervalMs : configureDelayMs)
     }
@@ -194,11 +205,12 @@ export function createTwitchLiveNotifier({
      * @param {unknown} value
      */
     async configure(value) {
-      const next = normalizeTwitchLiveConfiguration(value)
+      const next = normalizeLiveConfiguration(platform, value)
       const key = JSON.stringify(next)
       if (key === configurationKey) return
       configurationKey = key
       configuration = next
+      requests.abort()
       try {
         if (!next.enabled) {
           // Turning notifications on again starts from the streams that are live then
@@ -216,6 +228,7 @@ export function createTwitchLiveNotifier({
     },
     stop() {
       stopped = true
+      requests.abort()
       if (timer) timers.clearTimeout(timer)
       timer = null
     }
