@@ -3133,6 +3133,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: '选择“仅限全屏按钮”时，向上滑动会以竖屏进入全屏。在那里点按全屏按钮即可旋转为横屏。'
   Download Settings:
     Download Folder: 视频将保存到此文件夹。留空则使用系统的“下载”文件夹。
+    Download Folder iOS: 视频会保存到此文件夹。留空则使用“文件”中的应用文件夹，该文件夹会随应用一起删除。
     Global Additional yt-dlp Arguments: 每次下载时传递给 yt-dlp 的额外命令行参数，例如 --cookies-from-browser firefox。
     Concurrent Downloads: 可同时运行的 yt-dlp 任务数上限。
     Bandwidth Limit: 限制队列的总传输速率，此限制会在并发任务之间分配。输入 0 表示不限制。
@@ -3407,6 +3408,7 @@ Downloads:
   Select Folder: 选择文件夹
   Folder Required: 请选择下载文件夹以启用下载。
   System Downloads Folder: 系统“下载”文件夹
+  App Folder: “文件”中的应用文件夹
   Processing: 正在处理…
   Activity:
     Setting Up Tools: '正在设置 yt-dlp 和 FFmpeg…'

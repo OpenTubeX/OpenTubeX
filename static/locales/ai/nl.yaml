@@ -3202,6 +3202,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'Met ‘Alleen met de knop voor volledig scherm’ opent omhoog vegen het volledige scherm in staande stand. Tik daar op de knop voor volledig scherm om naar liggend te draaien.'
   Download Settings:
     Download Folder: Video's worden in deze map opgeslagen. Laat dit leeg om de downloadmap van je systeem te gebruiken.
+    Download Folder iOS: Video’s worden in deze map opgeslagen. Laat leeg om de appmap in Bestanden te gebruiken, die samen met de app wordt verwijderd.
     Global Additional yt-dlp Arguments: Aanvullende opdrachtregelargumenten die bij elke download aan yt-dlp worden doorgegeven, bijvoorbeeld --cookies-from-browser firefox.
     Concurrent Downloads: Het maximale aantal yt-dlp-taken dat tegelijk mag worden uitgevoerd.
     Bandwidth Limit: Beperkt de totale overdrachtssnelheid van de wachtrij door deze limiet over gelijktijdige taken te verdelen. Voer 0 in voor geen limiet.
@@ -3480,6 +3481,7 @@ Downloads:
   Select Folder: Map kiezen
   Folder Required: Kies een downloadmap om downloads in te schakelen.
   System Downloads Folder: Downloadmap van systeem
+  App Folder: Appmap in Bestanden
   Processing: Verwerken…
   Activity:
     Setting Up Tools: 'yt-dlp en FFmpeg instellen…'

@@ -3007,6 +3007,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'Valikuga „Ainult täisekraaninupuga“ avab üles pühkimine täisekraani püstpaigutuses. Rõhtpaigutusse pööramiseks puuduta seal täisekraaninuppu.'
   Download Settings:
     Download Folder: Videod salvestatakse sellesse kausta. Süsteemi allalaadimiste kausta kasutamiseks jäta väli tühjaks.
+    Download Folder iOS: Videod salvestatakse sellesse kausta. Jäta tühjaks, et kasutada rakenduse kausta failirakenduses, mis kustutatakse koos rakendusega.
     Global Additional yt-dlp Arguments: Täiendavad käsureaargumendid, mis edastatakse iga allalaadimise puhul yt-dlp-le, näiteks --cookies-from-browser firefox.
     Concurrent Downloads: Korraga töötavate yt-dlp tööde suurim arv.
     Bandwidth Limit: Piirab järjekorra kogu edastuskiirust, jagades selle piirangu samaaegsete tööde vahel. Piirangu eemaldamiseks sisesta 0.
@@ -3281,6 +3282,7 @@ Downloads:
   Select Folder: Vali kaust
   Folder Required: Allalaadimiste lubamiseks vali allalaadimiskaust.
   System Downloads Folder: Süsteemi allalaadimiste kaust
+  App Folder: Rakenduse kaust failirakenduses
   Processing: Töötlemine…
   Activity:
     Setting Up Tools: 'yt-dlp ja FFmpeg seadistamine…'

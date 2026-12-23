@@ -1,5 +1,6 @@
 .storageSettings {
   --storage-chart-downloads: var(--primary-color);
+  --storage-chart-app-folder: color-mix(in srgb, var(--primary-color) 55%, var(--card-bg-color));
   --storage-chart-app-caches: var(--accent-color);
   --storage-chart-browser-caches: color-mix(in srgb, var(--primary-color) 48%, var(--accent-color));
   --storage-chart-app-data: color-mix(in srgb, var(--primary-color) 42%, var(--primary-text-color));

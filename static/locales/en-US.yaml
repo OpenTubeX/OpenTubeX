@@ -4380,6 +4380,7 @@ Tooltips:
     DefaultCustomArgumentsTemplate: "(Default: '{defaultCustomArguments}')"
   Download Settings:
     Download Folder: Videos are saved to this folder. Leave blank to use your system's Downloads folder.
+    Download Folder iOS: Videos are saved to this folder. Leave blank to use the app folder in Files, which is deleted together with the app.
     Global Additional yt-dlp Arguments: Additional command line arguments passed to yt-dlp for every download, for example --cookies-from-browser firefox.
     Concurrent Downloads: The maximum number of yt-dlp jobs that may run at once.
     Bandwidth Limit: Caps the queue's combined transfer rate by dividing this limit between concurrent jobs. Enter 0 for no limit.
@@ -4820,6 +4821,7 @@ Downloads:
   Select Folder: Choose Folder
   Folder Required: Choose a download folder to enable downloads.
   System Downloads Folder: System Downloads Folder
+  App Folder: App folder in Files
   Processing: Processing…
   Activity:
     Setting Up Tools: Setting up yt-dlp and FFmpeg…

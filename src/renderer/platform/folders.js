@@ -45,4 +45,10 @@ const browser = {
   choose: async () => null,
 }
 
+/**
+ * Whether downloads need a folder that the user chose. Desktop saves to the
+ * system's Downloads folder by default, and iOS to the app's folder in Files.
+ */
+export const DOWNLOADS_NEED_FOLDER = !!process.env.IS_CAPACITOR && !process.env.IS_IOS
+
 export const folders = process.env.IS_ELECTRON ? electron : process.env.IS_CAPACITOR ? capacitor : browser

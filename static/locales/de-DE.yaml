@@ -3988,6 +3988,7 @@ Tooltips:
     Ignore Default Arguments: Schicke keine Standardargumente an den externen Video-Player außer der Video-URL (z.B. Abspiel-Geschwindigkeit, Playlist-URL etc.). Besondere Argumente werden weiterhin weitergeleitet.
   Download Settings:
     Download Folder: Videos werden in diesem Ordner gespeichert. Leer lassen, um den Downloads-Ordner deines Systems zu verwenden.
+    Download Folder iOS: Videos werden in diesem Ordner gespeichert. Leer lassen, um den App-Ordner in „Dateien“ zu verwenden, der zusammen mit der App gelöscht wird.
     Global Additional yt-dlp Arguments: Zusätzliche Befehlszeilenargumente, die bei jedem Download an yt-dlp übergeben werden, zum Beispiel --cookies-from-browser firefox.
     Concurrent Downloads: Die maximale Anzahl von yt-dlp-Downloads, die gleichzeitig ausgeführt werden dürfen.
     Bandwidth Limit: Begrenzt die gesamte Übertragungsrate der Warteschlange, indem das Limit auf parallele Downloads verteilt wird. Gib 0 für kein Limit ein.
@@ -4655,6 +4656,7 @@ Downloads:
   Template Saved: Download-Vorlage „{name}“ gespeichert
   Choose Folder: Ändern
   System Downloads Folder: Downloads-Ordner des Systems
+  App Folder: App-Ordner in „Dateien“
   Processing: Verarbeitung läuft…
   Activity:
     Setting Up Tools: yt-dlp und FFmpeg werden eingerichtet…

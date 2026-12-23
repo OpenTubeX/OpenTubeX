@@ -3524,6 +3524,7 @@ Tooltips:
     Ignore Default Arguments: 동영상 URL 외의 기본 인수를 외부 플레이어에 보내지 않습니다. 예를 들어 재생 속도와 재생목록 URL이 해당됩니다. 사용자 지정 인수는 계속 전달됩니다.
   Download Settings:
     Download Folder: 동영상을 이 폴더에 저장합니다. 시스템의 다운로드 폴더를 사용하려면 비워 두세요.
+    Download Folder iOS: 동영상이 이 폴더에 저장됩니다. 비워 두면 파일 앱의 앱 폴더를 사용하며, 이 폴더는 앱과 함께 삭제됩니다.
     Global Additional yt-dlp Arguments: 모든 다운로드에서 yt-dlp에 전달할 추가 명령줄 인수입니다. 예를 들면 --cookies-from-browser firefox입니다.
     Concurrent Downloads: 동시에 실행할 수 있는 yt-dlp 작업의 최대 개수입니다.
     Bandwidth Limit: 이 제한을 동시 작업 간에 나누어 대기열의 총 전송 속도를 제한합니다. 제한하지 않으려면 0을 입력하세요.
@@ -3874,6 +3875,7 @@ Downloads:
   Select Folder: 폴더 선택
   Folder Required: 다운로드를 활성화하려면 다운로드 폴더를 선택하세요.
   System Downloads Folder: 시스템 다운로드 폴더
+  App Folder: 파일 앱의 앱 폴더
   Processing: 처리 중…
   Activity:
     Setting Up Tools: 'yt-dlp 및 FFmpeg 설정 중…'

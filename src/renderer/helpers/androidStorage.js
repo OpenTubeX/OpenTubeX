@@ -199,6 +199,8 @@ export async function getAndroidStorageUsage() {
   return {
     androidAppData: storageBytes(result.appDataBytes),
     androidCache: storageBytes(result.cacheBytes),
+    // Only on iOS
+    appFolder: storageBytes(result.appFolderBytes),
     unfinishedDownloads: storageBytes(result.unfinishedDownloadBytes),
     downloadTools: storageBytes(result.downloadToolsBytes),
     webViewData: storageBytes(result.webViewDataBytes),

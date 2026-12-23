@@ -3137,6 +3137,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: '選擇「僅限全螢幕按鈕」時，向上滑動會以直向進入全螢幕。在該處輕觸全螢幕按鈕即可旋轉為橫向。'
   Download Settings:
     Download Folder: 影片會儲存至此資料夾。留白可使用系統的「下載」資料夾。
+    Download Folder iOS: 影片會儲存到此資料夾。留空則使用「檔案」中的應用程式資料夾，該資料夾會隨應用程式一併刪除。
     Global Additional yt-dlp Arguments: 每次下載時傳遞給 yt-dlp 的額外命令列引數，例如 --cookies-from-browser firefox。
     Concurrent Downloads: 可同時執行的 yt-dlp 工作數量上限。
     Bandwidth Limit: 將此上限分配給同時執行的工作，以限制佇列的總傳輸速率。輸入 0 表示不設限。
@@ -3411,6 +3412,7 @@ Downloads:
   Select Folder: 選擇資料夾
   Folder Required: 選擇下載資料夾以啟用下載功能。
   System Downloads Folder: 系統下載資料夾
+  App Folder: 「檔案」中的應用程式資料夾
   Processing: 處理中…
   Activity:
     Setting Up Tools: '正在設定 yt-dlp 和 FFmpeg…'

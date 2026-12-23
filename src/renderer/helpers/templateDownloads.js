@@ -1,6 +1,6 @@
 import store from '../store/index'
 import { ytDlp } from './ytDlp'
-import { folders } from '../platform/folders'
+import { DOWNLOADS_NEED_FOLDER, folders } from '../platform/folders'
 import { showToast } from './utils'
 import { downloadStartFailedMessage } from './downloadErrors'
 import { UNFINISHED_DOWNLOAD_STATUSES } from './downloadStatuses'
@@ -124,9 +124,7 @@ export async function startTemplateDownload(templateValue, target, { t, locale }
  * @param {{ t: Function, locale: string }} i18n
  */
 async function requestTemplateDownload(templateValue, target, { t, locale }) {
-  const folderRequired = process.env.IS_CAPACITOR &&
-    store.getters.getYtDlpDownloadFolderPath === ''
-  if (folderRequired) {
+  if (DOWNLOADS_NEED_FOLDER && store.getters.getYtDlpDownloadFolderPath === '') {
     let folder = null
     try {
       folder = await folders.choose('ytDlpDownloadFolderPath')

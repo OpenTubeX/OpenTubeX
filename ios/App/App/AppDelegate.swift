@@ -34,9 +34,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 }
 
-/// Keeps the library, WebView data and widget data out of iCloud and computer
-/// backups, like Android keeps them out of cloud backups. iOS can't tell those
-/// from a transfer to a new device, so sync or a backup file moves the library.
+/// Keeps the library, WebView data, widget data and downloads out of iCloud and
+/// computer backups, like Android keeps them out of cloud backups. iOS can't tell
+/// those from a transfer to a new device, so sync or a backup file moves the library.
 enum BackupExclusion {
     static func apply() {
         let manager = FileManager.default
@@ -47,6 +47,8 @@ enum BackupExclusion {
             // Created before the WebView first stores data, so its first data is excluded too
             library.appendingPathComponent("WebKit", isDirectory: true),
             library.appendingPathComponent("Cookies", isDirectory: true),
+            // The app's folder in Files, which holds the downloads
+            manager.urls(for: .documentDirectory, in: .userDomainMask)[0],
         ]
         if let group = HomeWidgetStore.groupContainer {
             directories.append(group.appendingPathComponent("HomeWidgets", isDirectory: true))

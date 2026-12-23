@@ -152,7 +152,9 @@ public class IOSStoragePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDele
                     if values?.isRegularFile == true { libraryFiles[file.lastPathComponent] = values?.fileSize ?? 0 }
                 }
             }
-            call.resolve(["appDataBytes": max(0, library - cache) + documents,
+            call.resolve(["appDataBytes": max(0, library - cache),
+                          // The app's folder in Files, where downloads go by default
+                          "appFolderBytes": documents,
                           "cacheBytes": cache,
                           "unfinishedDownloadBytes": bytes(staging),
                           // Python and yt-dlp ship inside the app rather than its data.

@@ -3144,6 +3144,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: '«Pantaila osoko botoiarekin soilik» aukerarekin, gora irristatzean pantaila osoa bertikalean irekitzen da. Sakatu han pantaila osoko botoia horizontalera biratzeko.'
   Download Settings:
     Download Folder: Bideoak karpeta honetan gordetzen dira. Utzi hutsik sistemako Deskargak karpeta erabiltzeko.
+    Download Folder iOS: Bideoak karpeta honetan gordetzen dira. Utzi hutsik Fitxategiak aplikazioko aplikazioaren karpeta erabiltzeko; karpeta hori aplikazioarekin batera ezabatzen da.
     Global Additional yt-dlp Arguments: Deskarga bakoitzean yt-dlp-ri emandako komando-lerroko argumentu gehigarriak; adibidez, --cookies-from-browser firefox.
     Concurrent Downloads: Aldi berean exekuta daitezkeen yt-dlp lanen gehieneko kopurua.
     Bandwidth Limit: Ilararen transferentzia-tasa bateratua mugatzen du balio hau aldibereko lanen artean zatituta. Idatzi 0 mugarik ez ezartzeko.
@@ -3418,6 +3419,7 @@ Downloads:
   Select Folder: Aukeratu karpeta
   Folder Required: Aukeratu deskarga-karpeta bat deskargak gaitzeko.
   System Downloads Folder: Sistemako Deskargak karpeta
+  App Folder: Aplikazioaren karpeta Fitxategiak aplikazioan
   Processing: Prozesatzen…
   Activity:
     Setting Up Tools: 'yt-dlp eta FFmpeg konfiguratzen…'

@@ -3237,6 +3237,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'با «فقط با دکمهٔ تمام‌صفحه»، کشیدن به بالا حالت تمام‌صفحه را به‌صورت عمودی باز می‌کند. برای چرخش به حالت افقی، در آنجا روی دکمهٔ تمام‌صفحه ضربه بزنید.'
   Download Settings:
     Download Folder: ویدیوها در این پوشه ذخیره می‌شوند. برای استفاده از پوشه «بارگیری‌ها»ی سیستم، خالی بگذارید.
+    Download Folder iOS: ویدیوها در این پوشه ذخیره می‌شوند. برای استفاده از پوشهٔ برنامه در «فایل‌ها»، که همراه با برنامه حذف می‌شود، خالی بگذارید.
     Global Additional yt-dlp Arguments: آرگومان‌های اضافی خط فرمان که برای هر بارگیری به yt-dlp فرستاده می‌شوند؛ برای مثال --cookies-from-browser firefox.
     Concurrent Downloads: بیشترین تعداد کارهای yt-dlp که می‌توانند هم‌زمان اجرا شوند.
     Bandwidth Limit: با تقسیم این حد میان کارهای هم‌زمان، نرخ انتقال مجموع صف را محدود می‌کند. برای نامحدودبودن، 0 وارد کنید.
@@ -3515,6 +3516,7 @@ Downloads:
   Select Folder: انتخاب پوشه
   Folder Required: برای فعال‌کردن بارگیری‌ها، پوشه‌ای برای بارگیری انتخاب کنید.
   System Downloads Folder: پوشه بارگیری‌های سیستم
+  App Folder: پوشهٔ برنامه در «فایل‌ها»
   Processing: در حال پردازش…
   Activity:
     Setting Up Tools: 'در حال راه‌اندازی yt-dlp و FFmpeg…'

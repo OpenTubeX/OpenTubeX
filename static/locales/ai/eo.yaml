@@ -3230,6 +3230,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'Kun «Nur per la tutekrana butono», ŝovumo supren malfermas tutekranon vertikale. Tuŝetu la tutekranan butonon tie por turni al horizontala.'
   Download Settings:
     Download Folder: Videaĵoj estas konservataj en ĉi tiu dosierujo. Lasu malplena por uzi la elŝutan dosierujon de via sistemo.
+    Download Folder iOS: Videoj estas konservataj en ĉi tiu dosierujo. Lasu malplena por uzi la dosierujon de la aplikaĵo en Dosieroj, kiu estas forigata kune kun la aplikaĵo.
     Global Additional yt-dlp Arguments: Aldonaj komandliniaj argumentoj donataj al yt-dlp por ĉiu elŝuto, ekzemple --cookies-from-browser firefox.
     Concurrent Downloads: La maksimuma nombro de yt-dlp-taskoj, kiuj povas ruliĝi samtempe.
     Bandwidth Limit: Limigas la kunigitan transigan rapidon de la vico dividante ĉi tiun limon inter samtempaj taskoj. Enigu 0 por neniu limo.
@@ -3517,6 +3518,7 @@ Downloads:
   Select Folder: Elekti dosierujon
   Folder Required: Elektu elŝutan dosierujon por ŝalti elŝutojn.
   System Downloads Folder: Sistema elŝuta dosierujo
+  App Folder: Dosierujo de la aplikaĵo en Dosieroj
   Processing: Prilaborado…
   Activity:
     Setting Up Tools: 'Pretigado de yt-dlp kaj FFmpeg…'

@@ -527,7 +527,7 @@
 <script setup>
 import { displayAndroidPath } from '../../helpers/androidStorage'
 import { ytDlp } from '../../helpers/ytDlp'
-import { folders } from '../../platform/folders'
+import { DOWNLOADS_NEED_FOLDER, folders } from '../../platform/folders'
 import { FtIcon } from '@opentubex/icons'
 import { computed, nextTick, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -958,10 +958,12 @@ const subtitleLanguagesEmptyLabel = computed(() => {
 })
 
 const downloadFolderPath = computed(() => store.getters.getYtDlpDownloadFolderPath)
-const downloadFolderRequired = computed(() => process.env.IS_CAPACITOR && downloadFolderPath.value === '')
-const downloadFolderDisplay = computed(() => displayAndroidPath(downloadFolderPath.value) || (downloadFolderRequired.value
-  ? t('Downloads.Folder Required')
-  : t('Downloads.System Downloads Folder')))
+const downloadFolderRequired = computed(() => DOWNLOADS_NEED_FOLDER && downloadFolderPath.value === '')
+const downloadFolderDisplay = computed(() => {
+  if (downloadFolderPath.value !== '') return displayAndroidPath(downloadFolderPath.value)
+  if (downloadFolderRequired.value) return t('Downloads.Folder Required')
+  return process.env.IS_IOS ? t('Downloads.App Folder') : t('Downloads.System Downloads Folder')
+})
 
 async function chooseDownloadFolder() {
   try {

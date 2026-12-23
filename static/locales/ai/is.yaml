@@ -3150,6 +3150,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'Með „Aðeins með skjáfyllihnappnum“ opnar strok upp skjáfylli í lóðréttri stöðu. Ýttu þar á skjáfyllihnappinn til að snúa í lárétta stöðu.'
   Download Settings:
     Download Folder: Myndbönd vistast í þessa möppu. Skildu reitinn eftir auðan til að nota niðurhalsmöppu kerfisins.
+    Download Folder iOS: Myndbönd eru vistuð í þessa möppu. Skildu eftir autt til að nota möppu forritsins í Files, sem er eytt ásamt forritinu.
     Global Additional yt-dlp Arguments: Viðbótarviðföng skipanalínu sem eru send til yt-dlp við hvert niðurhal, til dæmis --cookies-from-browser firefox.
     Concurrent Downloads: Hámarksfjöldi yt-dlp-verka sem mega keyra samtímis.
     Bandwidth Limit: Takmarkar samanlagðan flutningshraða biðraðarinnar með því að skipta þessum mörkum milli verka sem keyra samtímis. Sláðu inn 0 fyrir engin mörk.
@@ -3424,6 +3425,7 @@ Downloads:
   Select Folder: Velja möppu
   Folder Required: Veldu niðurhalsmöppu til að virkja niðurhal.
   System Downloads Folder: Niðurhalsmappa kerfisins
+  App Folder: Mappa forritsins í Files
   Processing: Vinn úr…
   Activity:
     Setting Up Tools: 'Set upp yt-dlp og FFmpeg…'

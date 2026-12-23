@@ -3196,6 +3196,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'Con «Só co botón de pantalla completa», pasar o dedo cara arriba abre a pantalla completa en vertical. Toca alí o botón de pantalla completa para xirar a horizontal.'
   Download Settings:
     Download Folder: Os vídeos gárdanse neste cartafol. Déixao en branco para usar o cartafol Descargas do sistema.
+    Download Folder iOS: Os vídeos gárdanse neste cartafol. Déixao baleiro para usar o cartafol da aplicación en Ficheiros, que se elimina xunto coa aplicación.
     Global Additional yt-dlp Arguments: Argumentos adicionais da liña de ordes que se pasan a yt-dlp en todas as descargas, por exemplo --cookies-from-browser firefox.
     Concurrent Downloads: Número máximo de tarefas de yt-dlp que se poden executar á vez.
     Bandwidth Limit: Limita a velocidade de transferencia combinada da cola repartindo o límite entre as tarefas simultáneas. Introduce 0 para non establecer ningún límite.
@@ -3472,6 +3473,7 @@ Downloads:
   Select Folder: Escolle un cartafol
   Folder Required: Escolle un cartafol de descarga para activar as descargas.
   System Downloads Folder: Cartafol Descargas do sistema
+  App Folder: Cartafol da aplicación en Ficheiros
   Processing: Procesando…
   Activity:
     Setting Up Tools: 'Configurando yt-dlp e FFmpeg…'

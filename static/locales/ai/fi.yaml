@@ -3143,6 +3143,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'Kun valintana on ”Vain koko näytön painikkeella”, ylöspäin pyyhkäisy avaa koko näytön pystysuunnassa. Käännä vaakasuuntaan napauttamalla siellä koko näytön painiketta.'
   Download Settings:
     Download Folder: Videot tallennetaan tähän kansioon. Jos kenttä jätetään tyhjäksi, käytetään järjestelmän Lataukset-kansiota.
+    Download Folder iOS: Videot tallennetaan tähän kansioon. Jätä tyhjäksi, jos haluat käyttää sovelluksen kansiota Tiedostot-apissa. Se poistetaan sovelluksen mukana.
     Global Additional yt-dlp Arguments: Kaikissa latauksissa yt-dlp:lle välitettävät komentorivin lisäargumentit, esimerkiksi --cookies-from-browser firefox.
     Concurrent Downloads: Samanaikaisesti suoritettavien yt-dlp-töiden enimmäismäärä.
     Bandwidth Limit: Rajoittaa jonon yhteenlaskettua siirtonopeutta jakamalla tämän rajan samanaikaisten töiden kesken. Arvo 0 poistaa rajoituksen.
@@ -3417,6 +3418,7 @@ Downloads:
   Select Folder: Valitse kansio
   Folder Required: Ota lataukset käyttöön valitsemalla latauskansio.
   System Downloads Folder: Järjestelmän Lataukset-kansio
+  App Folder: Sovelluksen kansio Tiedostot-apissa
   Processing: Käsitellään…
   Activity:
     Setting Up Tools: 'Otetaan käyttöön yt-dlp ja FFmpeg…'

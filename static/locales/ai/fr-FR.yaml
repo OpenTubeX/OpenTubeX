@@ -3103,6 +3103,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'Avec « Uniquement avec le bouton plein écran », balayer vers le haut ouvre le plein écran en portrait. Appuyez alors sur le bouton plein écran pour pivoter en paysage.'
   Download Settings:
     Download Folder: Les vidéos sont enregistrées dans ce dossier. Laissez ce champ vide pour utiliser le dossier Téléchargements de votre système.
+    Download Folder iOS: Les vidéos sont enregistrées dans ce dossier. Laissez ce champ vide pour utiliser le dossier de l’application dans Fichiers, qui est supprimé en même temps que l’application.
     Global Additional yt-dlp Arguments: Arguments de ligne de commande supplémentaires transmis à yt-dlp pour chaque téléchargement, par exemple --cookies-from-browser firefox.
     Concurrent Downloads: Nombre maximal de tâches yt-dlp pouvant s’exécuter simultanément.
     Bandwidth Limit: Limite le débit de transfert total de la file d’attente en répartissant cette valeur entre les tâches simultanées. Saisissez 0 pour ne définir aucune limite.
@@ -3377,6 +3378,7 @@ Downloads:
   Select Folder: Choisir un dossier
   Folder Required: Choisissez un dossier de téléchargement pour activer les téléchargements.
   System Downloads Folder: Dossier Téléchargements du système
+  App Folder: Dossier de l’application dans Fichiers
   Processing: Traitement en cours…
   Activity:
     Setting Up Tools: 'Configuration de yt-dlp et FFmpeg…'

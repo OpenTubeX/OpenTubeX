@@ -3150,6 +3150,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'Dengan "Hanya dengan tombol layar penuh", menggeser ke atas membuka layar penuh dalam mode potret. Ketuk tombol layar penuh di sana untuk memutar ke lanskap.'
   Download Settings:
     Download Folder: Video disimpan ke folder ini. Biarkan kosong untuk menggunakan folder Unduhan sistem.
+    Download Folder iOS: Video disimpan ke folder ini. Kosongkan untuk menggunakan folder aplikasi di File, yang ikut dihapus bersama aplikasi.
     Global Additional yt-dlp Arguments: Argumen baris perintah tambahan yang diteruskan ke yt-dlp untuk setiap unduhan, misalnya --cookies-from-browser firefox.
     Concurrent Downloads: Jumlah maksimum tugas yt-dlp yang dapat berjalan sekaligus.
     Bandwidth Limit: Membatasi total laju transfer antrean dengan membagi batas ini di antara tugas yang berjalan serentak. Masukkan 0 untuk tanpa batas.
@@ -3424,6 +3425,7 @@ Downloads:
   Select Folder: Pilih Folder
   Folder Required: Pilih folder unduhan untuk mengaktifkan unduhan.
   System Downloads Folder: Folder Unduhan Sistem
+  App Folder: Folder aplikasi di File
   Processing: Memproses…
   Activity:
     Setting Up Tools: 'Menyiapkan yt-dlp dan FFmpeg…'

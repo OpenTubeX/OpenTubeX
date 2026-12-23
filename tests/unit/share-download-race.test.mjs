@@ -31,7 +31,7 @@ const [{ startTemplateDownload }, { runShareAction }] = await importWithStubs([
   [sourceUrl('src/renderer/helpers/videoMetadata.js')]: { loadVideoMetadata: async videoId => ({ videoId, title: 'Shared video' }) },
   [sourceUrl('src/renderer/helpers/ytDlpCapabilities.js')]: { supportsYtDlp: true },
   [sourceUrl('src/renderer/helpers/androidBackgroundSync.js')]: { isAndroidBackgroundRenderer: false },
-  [sourceUrl('src/renderer/platform/folders.js')]: { folders: { choose: async () => null } },
+  [sourceUrl('src/renderer/platform/folders.js')]: { DOWNLOADS_NEED_FOLDER: false, folders: { choose: async () => null } },
   [sourceUrl('src/renderer/helpers/ytDlp.js')]: {
     ytDlp: {
       // The download menu's request waits at the notification permission prompt.

@@ -482,6 +482,8 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     private func directory(_ reference: String) throws -> URL {
+        // The app's folder in Files, until the user chooses another one
+        if reference.isEmpty { return FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
         guard let data = reference.data(using: .utf8),
               let object = try JSONSerialization.jsonObject(with: data) as? [String: String],
               let encoded = object["bookmark"], let bytes = Data(base64Encoded: encoded) else {

@@ -793,15 +793,8 @@ extension AppTests {
         let info = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(stdout.utf8)) as? [String: Any])
         XCTAssertTrue((info["formats"] as? [[String: Any]])?.contains(where: { $0["ext"] as? String == "mp4" }) == true)
 
-        let folder = try XCTUnwrap(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first)
-            .appendingPathComponent("yt-dlp-fixture", isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
-        let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
-                                                                     "bookmark": bookmark.base64EncodedString()])
-        let configuration: [String: Any] = ["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1]
-        try await configureYtDlp(configuration)
+        // Without a chosen folder, downloads go to the app's folder in Files
+        try await configureYtDlp(["enabled": true, "folder": "", "concurrency": 1])
         let started = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.download({args: ['--no-playlist',url], payload: {mode: 'video', externalUrl: url, title: 'Fixture'}})",
             arguments: ["url": url]) as? [String: Any]
@@ -822,6 +815,10 @@ extension AppTests {
             arguments: ["id": id]) as? [String]
         XCTAssertTrue(log?.contains(where: { $0.contains("Extracting URL: \(url)") }) == true, String(describing: log))
         let destination = try XCTUnwrap(record["destination"] as? String)
+        defer { try? FileManager.default.removeItem(atPath: destination) }
+        let appFolder = try XCTUnwrap(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first)
+        XCTAssertEqual(URL(fileURLWithPath: destination).deletingLastPathComponent().resolvingSymlinksInPath().path,
+                       appFolder.resolvingSymlinksInPath().path)
         XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: destination)), media)
         XCTAssertNotNil(UserDefaults.standard.data(forKey: "iosYtDlpDownloads"))
         listener.cancel()

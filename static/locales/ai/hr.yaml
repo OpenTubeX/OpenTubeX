@@ -3168,6 +3168,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'Uz „Samo gumbom za cijeli zaslon” povlačenje prema gore otvara cijeli zaslon u portretnom prikazu. Ondje dodirnite gumb za cijeli zaslon za zakretanje u pejzažni prikaz.'
   Download Settings:
     Download Folder: Videozapisi se spremaju u ovu mapu. Ostavite prazno za upotrebu sustavske mape Preuzimanja.
+    Download Folder iOS: Videozapisi se spremaju u ovu mapu. Ostavite prazno za korištenje mape aplikacije u Datotekama, koja se briše zajedno s aplikacijom.
     Global Additional yt-dlp Arguments: Dodatni argumenti naredbenog retka koji se prosljeđuju alatu yt-dlp pri svakom preuzimanju, primjerice --cookies-from-browser firefox.
     Concurrent Downloads: Najveći broj yt-dlp zadataka koji se mogu istodobno izvoditi.
     Bandwidth Limit: Ograničava ukupnu brzinu prijenosa reda čekanja dijeljenjem ovog ograničenja među istodobnim zadacima. Unesite 0 za neograničenu brzinu.
@@ -3444,6 +3445,7 @@ Downloads:
   Select Folder: Odaberi mapu
   Folder Required: Odaberite mapu za preuzimanja kako biste omogućili preuzimanje.
   System Downloads Folder: Sustavska mapa Preuzimanja
+  App Folder: Mapa aplikacije u Datotekama
   Processing: Obrada…
   Activity:
     Setting Up Tools: 'Postavljanje yt-dlp-a i FFmpeg-a…'

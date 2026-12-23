@@ -3719,6 +3719,7 @@ Tooltips:
     DefaultCustomArgumentsTemplate: '(Predeterminat: ''{defaultCustomArguments}'')'
   Download Settings:
     Download Folder: Els vídeos es desen en aquesta carpeta. Deixeu-ho en blanc per utilitzar la carpeta Baixades del sistema.
+    Download Folder iOS: Els vídeos es desen en aquesta carpeta. Deixeu-ho en blanc per utilitzar la carpeta de l’aplicació a Fitxers, que se suprimeix juntament amb l’aplicació.
     Global Additional yt-dlp Arguments: Arguments addicionals de la línia d'ordres que es passen a yt-dlp per a cada baixada, per exemple --cookies-from-browser firefox.
     Concurrent Downloads: Nombre màxim de tasques de yt-dlp que es poden executar alhora.
     Bandwidth Limit: Limita la velocitat de transferència combinada de la cua dividint aquest límit entre les tasques simultànies. Introduïu 0 per no limitar-la.
@@ -4100,6 +4101,7 @@ Downloads:
   Select Folder: Tria una carpeta
   Folder Required: Trieu una carpeta de baixades per activar-les.
   System Downloads Folder: Carpeta Baixades del sistema
+  App Folder: Carpeta de l’aplicació a Fitxers
   Processing: S'està processant…
   Activity:
     Setting Up Tools: 'S''estan configurant yt-dlp i FFmpeg…'

@@ -3193,6 +3193,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'עם "רק עם כפתור המסך המלא", החלקה למעלה פותחת מסך מלא לאורך. יש להקיש שם על כפתור המסך המלא כדי לסובב לרוחב.'
   Download Settings:
     Download Folder: הסרטונים נשמרים בתיקייה זו. השאירו ריק כדי להשתמש בתיקיית ההורדות של המערכת.
+    Download Folder iOS: הסרטונים נשמרים בתיקייה הזו. יש להשאיר ריק כדי להשתמש בתיקיית היישום ב״קבצים״, שנמחקת יחד עם היישום.
     Global Additional yt-dlp Arguments: ארגומנטים נוספים לשורת הפקודה שיועברו אל yt-dlp בכל הורדה, לדוגמה --cookies-from-browser firefox.
     Concurrent Downloads: המספר המרבי של משימות yt-dlp שיכולות לפעול במקביל.
     Bandwidth Limit: מגביל את קצב ההעברה הכולל של התור ומחלק את המכסה בין משימות מקבילות. הזינו 0 ללא הגבלה.
@@ -3471,6 +3472,7 @@ Downloads:
   Select Folder: בחירת תיקייה
   Folder Required: בחרו תיקיית הורדה כדי לאפשר הורדות.
   System Downloads Folder: תיקיית ההורדות של המערכת
+  App Folder: תיקיית היישום ב״קבצים״
   Processing: מתבצע עיבוד…
   Activity:
     Setting Up Tools: 'מגדיר את yt-dlp ו-FFmpeg…'
