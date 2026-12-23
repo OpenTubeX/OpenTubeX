@@ -120,7 +120,7 @@ test('a merged stream that stalls after its first output reports failure and clo
   })
 })
 
-test('renderers that disconnect while paused free their merge slots', { skip: !available, timeout: 30_000 }, async t => {
+test('renderers that disconnect while paused free their merge slots', { skip: !available }, async t => {
   // More output than the pipe and stream buffers hold
   const { video, audio } = await createTracks(t, '1280x720')
   const upstream = createServer((request, response) => { response.end(request.url === '/video' ? video : audio) })
@@ -141,7 +141,8 @@ test('renderers that disconnect while paused free their merge slots', { skip: !a
   // Two disconnected renderers would otherwise fill both slots.
   for (let attempt = 0; attempt < 3; attempt++) {
     const controller = new AbortController()
-    const response = await fetch(url, { signal: controller.signal })
+    // Limits the request instead of the test, as encoding the tracks can take long on a busy machine.
+    const response = await fetch(url, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30_000)]) })
     assert.equal(response.status, 200)
     controller.abort()
     await response.body.cancel().catch(() => {})
