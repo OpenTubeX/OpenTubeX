@@ -34,6 +34,7 @@ function createComments() {
     sortOrder: { value: 'top' },
     commentData: { value: [] },
     nextPageToken: { value: null },
+    initialLoadFailed: { value: false },
     moreCommentsLoadFailed: { value: false },
     commentsRefused: { value: false },
     isLoading: { value: false },
@@ -79,7 +80,6 @@ function createComments() {
   }
   const api = vm.runInNewContext(`
     let commentListGeneration = 0
-    let automaticInitialLoadFailed = false
     let localCommentsInstance
     ${handlers}
     ;({ getCommentData, getMoreComments, handleSortChange })

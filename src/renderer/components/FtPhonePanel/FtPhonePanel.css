@@ -130,8 +130,7 @@
   margin-inline-end: 9px;
 }
 
-.phonePanelHeaderContent :deep(:is(button, a):not(.panelMenuItem, .fullscreenCommentAction)),
-.phonePanelHeaderContent :deep(.commentTitleAction) {
+.phonePanelHeaderContent :deep(:is(button, a):not(.panelMenuItem, .fullscreenCommentAction)) {
   display: inline-flex;
   align-items: center;
   justify-content: center;

@@ -86,13 +86,13 @@
             />
           </button>
           <button
-            v-if="!phonePanelHeader || (!commentsDisabled && !headerOverflow)"
+            v-if="!phonePanelHeader"
             type="button"
             class="fullscreenCommentAction"
-            :aria-label="phonePanelHeader && !showComments ? $t('Comments.Click to View Comments') : $t('Comments.Hide Comments')"
-            @click="phonePanelHeader ? toggleCommentVisibility() : emit('close-comments')"
+            :aria-label="$t('Comments.Hide Comments')"
+            @click="emit('close-comments')"
           >
-            <FtIcon :icon="['fas', phonePanelHeader ? (showComments ? 'eye-slash' : 'eye') : 'xmark']" />
+            <FtIcon :icon="['fas', 'xmark']" />
           </button>
           <div
             v-if="sortMenuOpen"
@@ -125,31 +125,16 @@
       </header>
     </Teleport>
     <div
-      v-if="!fullscreenOverlay && !phonePanelHeader && showComments && !isLoading && commentEntries.length > 0"
+      v-if="!fullscreenOverlay && !phonePanelHeader && canUseCommentTools"
       class="commentHeader"
     >
-      <h3
-        v-if="!phonePanelHeader"
-        class="commentsTitle"
-      >
-        <span>{{ commentsTitle }}</span>
-        <FtButton
-          class="commentTitleAction"
-          type="button"
-          variant="text"
-          size="extra-small"
-          :icon="['fas', 'eye-slash']"
-          :label="$t('Comments.Hide Comments')"
-          @click="showComments = false"
-          @keydown.space.enter.stop
-          @keyup.space.stop
-        />
+      <h3 class="commentsTitle">
+        {{ commentsTitle }}
       </h3>
       <div
         class="commentHeaderActions"
       >
         <CommentFilterMenu
-          v-if="canUseCommentTools"
           ref="commentFilterMenu"
           :open="commentFilterMenuOpen"
           :channel-thumbnail="channelThumbnail"
@@ -252,23 +237,12 @@
         @keydown.space.enter.stop
         @keyup.space.stop
       />
-      <FtButton
-        v-if="commentEntries.length > 0 && !isLoading && !showComments"
-        class="getCommentsTitle"
-        type="button"
-        variant="tonal"
-        :icon="['fas', 'comment']"
-        :label="$t('Comments.Click to View Comments')"
-        @click="showComments = true"
-        @keydown.space.enter.stop
-        @keyup.space.stop
-      />
       <CommentComposer
         v-if="canUseYouTubeComments && showComments && !isLoading"
         class="topCommentComposer"
       />
       <div
-        v-if="commentEntries.length > 0 && showComments"
+        v-if="commentListShown"
         ref="commentsList"
       >
         <p
@@ -989,13 +963,6 @@ watch(() => props.fullscreenOverlay, (fullscreenOverlay) => {
  * changes that replace the whole list. The old offset points at comments that
  * are gone and would leave the dock parked past the end of the shorter list.
  */
-function toggleCommentVisibility() {
-  if (canPerformInitialCommentLoading.value) getCommentData()
-  else showComments.value = !showComments.value
-  closeCommentMenus()
-  nextTick(resetCommentsScroll)
-}
-
 function resetCommentsScroll() {
   fullscreenScrollTop = 0
 
@@ -1266,9 +1233,12 @@ const matchingCommentCount = computed(() => {
   return commentEntries.value.reduce((count, { comment }) => count + countMatchingComments(comment), 0)
 })
 
-const canUseCommentTools = computed(() => {
-  return commentEntries.value.length > 0 && showComments.value && !isLoading.value
+// A failed load still lists the pinned comments, which are saved here.
+const commentListShown = computed(() => {
+  return commentEntries.value.length > 0 && (showComments.value || initialLoadFailed.value)
 })
+
+const canUseCommentTools = computed(() => commentListShown.value && !isLoading.value)
 
 function clampCommentsScrollAfterRender() {
   nextTick(() => {
@@ -1706,7 +1676,7 @@ watch(timedCommentCutoff, (cutoff, previousCutoff) => {
 // A failed load brings back the Load comments button and, with it, the
 // auto-load sentinel, which reports itself visible again at once. Without this
 // flag, a failing first load would retry in a loop instead of waiting for a click.
-let automaticInitialLoadFailed = false
+const initialLoadFailed = ref(false)
 // A failed page brings back the sentinel the same way, so automatic loading
 // stops until the user asks for the next page again.
 const moreCommentsLoadFailed = ref(false)
@@ -1737,7 +1707,7 @@ watch(() => props.commentsDisabled, (disabled) => {
   commentListGeneration++
   commentLoadController.abort()
   commentLoadController = new AbortController()
-  automaticInitialLoadFailed = false
+  initialLoadFailed.value = false
   moreCommentsLoadFailed.value = false
   commentsRefused.value = false
   isLoading.value = false
@@ -1756,7 +1726,7 @@ watch(() => props.highlightedCommentId, (commentId, previousCommentId) => {
   const targetChanged = previousCommentId !== undefined && previousCommentId !== commentId
   if (targetChanged) {
     commentListGeneration++
-    automaticInitialLoadFailed = false
+    initialLoadFailed.value = false
     moreCommentsLoadFailed.value = false
     commentsRefused.value = false
     isLoading.value = false
@@ -1776,7 +1746,7 @@ watch(() => props.highlightedCommentId, (commentId, previousCommentId) => {
 }, { immediate: true })
 
 watch(autoLoadComments, (autoLoadEnabled) => {
-  automaticInitialLoadFailed = false
+  initialLoadFailed.value = false
   if (autoLoadEnabled && canPerformInitialCommentLoading.value) {
     loadInitialCommentsAutomatically()
   }
@@ -1902,16 +1872,7 @@ const headerOverflowActions = computed(() => [
     icon: ['fas', 'arrows-rotate'],
     enabled: !props.offline,
     run: reloadCommentData
-  },
-  // Docks keep their close button in the header.
-  ...phonePanelHeader?.value
-    ? [{
-        label: showComments.value ? t('Comments.Hide Comments') : t('Comments.Click to View Comments'),
-        icon: ['fas', showComments.value ? 'eye-slash' : 'eye'],
-        enabled: true,
-        run: toggleCommentVisibility
-      }]
-    : []
+  }
 ])
 
 /** @param {HTMLElement} button */
@@ -2035,8 +1996,8 @@ const commentsTitle = computed(() => {
 })
 
 // Docks and phone sheets keep the header in one row. When the title and every
-// action do not fit, the title icon hides, then Reload (and Hide on phones)
-// move into a More menu (level 1), then Sort too (level 2).
+// action do not fit, the title icon hides, then Reload moves into a More menu
+// (level 1), then Sort too (level 2).
 const commentHeader = useTemplateRef('commentHeader')
 const oneRowHeader = computed(() => props.fullscreenOverlay || !!phonePanelHeader?.value)
 const headerIconHidden = ref(false)
@@ -2052,8 +2013,8 @@ function headerActionCount(level) {
   return Number(canUseCommentTools.value) +
     Number(headerSortable.value && level < 2) +
     Number(enabled && level < 1) +
-    // Hide on phones; docks always keep Close.
-    Number(phonePanelHeader?.value ? enabled && level < 1 : true) +
+    // Phone sheets have their own Close button.
+    Number(!phonePanelHeader?.value) +
     Number(level > 0)
 }
 
@@ -2186,12 +2147,12 @@ async function getCommentData() {
     }
     return isTimedSort.value ? await getTimedCommentDataLocal() : await getCommentDataLocal()
   } finally {
-    automaticInitialLoadFailed = canPerformInitialCommentLoading.value
+    initialLoadFailed.value = canPerformInitialCommentLoading.value
   }
 }
 
 async function loadInitialCommentsAutomatically() {
-  if (automaticInitialLoadFailed) return
+  if (initialLoadFailed.value) return
   await getCommentData()
 }
 
