@@ -1,6 +1,5 @@
 import store from '../store/index'
 import i18n from '../i18n/index'
-import { DBSettingHandlers } from '../../datastores/handlers/index'
 import { ERROR_TOAST_ICON, showToast } from './utils'
 import { getSettingsNotificationTarget, recordNotification, removeOverNotifications } from './notificationHistory'
 import { appFetch } from './appFetch'
@@ -27,9 +26,18 @@ export const supportsOdyseeAccount = supportsYtDlp
 /** Renews the access token a minute early, so it cannot expire on its way. */
 const TOKEN_EXPIRY_MARGIN_MS = 60_000
 
+/**
+ * The sign-in Odysee ended. When its removal can't be saved, it stays unused
+ * until the next start, instead of each sync asking Odysee again.
+ * @type {string | null}
+ */
+let endedSignInId = null
+
 /** @returns {OdyseeAccount | null} */
 export function getOdyseeAccount() {
-  return supportsOdyseeAccount ? store.getters.getOdyseeAccount : null
+  if (!supportsOdyseeAccount) return null
+  const account = store.getters.getOdyseeAccount
+  return account && account.signInId !== endedSignInId ? account : null
 }
 
 /**
@@ -37,17 +45,18 @@ export function getOdyseeAccount() {
  * meanwhile, also in another window.
  * @param {OdyseeAccount} account
  * @param {(saved: OdyseeAccount) => OdyseeAccount | null} edit
- * @returns {Promise<boolean>} whether the sign-in was still the saved one
+ * @returns {Promise<OdyseeAccount | null>} the saved account before the edit,
+ * or null when its sign-in was no longer the saved one
  */
 async function editOdyseeAccount(account, edit) {
-  let isSaved = false
+  let saved = null
   // Runs for the account this window shows, and then for the saved one
   const updated = await store.dispatch('updateOdyseeAccount', current => {
-    isSaved = current?.signInId === account.signInId
-    return isSaved ? edit(current) : current
+    saved = current?.signInId === account.signInId ? current : null
+    return saved ? edit(saved) : current
   })
   if (!updated) throw new Error('Could not save the Odysee account on this device')
-  return isSaved
+  return saved
 }
 
 /**
@@ -92,10 +101,11 @@ export async function completeOdyseeSignIn(code, signal) {
  */
 async function signOutOfOdyseeAccount() {
   const account = getOdyseeAccount()
-  if (!account) return true
-  await editOdyseeAccount(account, () => null)
+  // Another window can have renewed the tokens, or signed out and ended them.
+  const saved = account && await editOdyseeAccount(account, () => null)
+  if (!saved) return true
   try {
-    await revokeOdyseeSignIn(appFetch, account.refreshToken)
+    await revokeOdyseeSignIn(appFetch, saved.refreshToken)
     return true
   } catch (error) {
     console.warn('Could not end the Odysee sign-in', error)
@@ -129,6 +139,7 @@ export async function signOutOfOdyseeAccountWithFeedback() {
  * @param {OdyseeAccount} account the sign-in Odysee refused
  */
 async function handleEndedOdyseeSignIn(account) {
+  endedSignInId = account.signInId
   // The user signed out meanwhile, so there is no news.
   if (!await editOdyseeAccount(account, () => null)) return
   const message = i18n.global.t('Settings.Odysee Account Settings.Signed out by Odysee')
@@ -171,10 +182,10 @@ async function renewSignIn(account) {
  * @returns {Promise<T>}
  */
 export async function withOdyseeAccessToken(account, request) {
-  // Another window can have renewed the tokens before its save reached this one.
-  // Right after signing in, the account itself may still be on its way there.
-  const saved = await DBSettingHandlers.findValue('odyseeAccount')
-  let current = saved?.signInId === account.signInId ? saved : account
+  // Another window can have renewed the tokens or signed out. The edit reads
+  // what it saved, after a sign-in that this window still saves.
+  let current = await editOdyseeAccount(account, saved => saved)
+  if (!current) throw new AccountChangedError('Signed out of Odysee meanwhile')
   if (current.expiresAt - TOKEN_EXPIRY_MARGIN_MS < Date.now()) current = await renewSignIn(current)
   try {
     return await request(current.accessToken)
