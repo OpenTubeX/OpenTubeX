@@ -671,6 +671,7 @@ Settings:
     Switch to New Tabs: "Skipta yfir í nýja flipa"
     Close Window With Last Tab: 'Loka glugga þegar síðasta flipanum er lokað'
     Preferred Video Codec: Valinn myndmerkjakóði
+    Fallback Video Codec: Varamyndmerkjakóði
     Always Use Backup Media Server: "Nota alltaf vara-miðlaþjón"
     Automatically switch stream extraction methods: "Skipta sjálfkrafa um aðferðir til að sækja streymi"
     Enable Tabs: "Virkja flipa"
@@ -3055,6 +3056,9 @@ Tooltips:
       VP9: jafnvægi milli skilvirkni og samhæfni, yfirleitt í boði upp í hæstu upplausn.
       H.264: auðveldast að afkóða á nánast hvaða tæki sem er, en notar meira gagnamagn og nær yfirleitt aðeins upp í 1080p.
       Breytingar gilda frá næsta myndskeiði. Ef valinn kóðari er ekki í boði er annar notaður.
+    Fallback Video Codec: |
+      Notaður þegar myndskeið er ekki í boði með völdum kóðara, og fyrir hærri upplausn en valinn kóðari býður upp á ef tækið þitt getur afkóðað hana með vélbúnaði.
+      Sjálfvirk stilling kemur aðeins í stað valins kóðara sem vantar og velur ef hægt er kóðara sem tækið þitt getur afkóðað með vélbúnaði.
     Always Use Backup Media Server: "Streymir myndböndum frá varaþjóninum sem YouTube tilgreinir í stað úthlutaða þjónsins, til dæmis þegar skyndiminni netþjónustunnar þinnar er oft hægt. Annars skiptir OpenTubeX aðeins þegar úthlutaði þjónninn svarar ekki."
     Automatically switch stream extraction methods: "Prófa yt-dlp ef innbyggð spilun bregst, eða innbyggða spilun ef yt-dlp bregst."
     Enable Tabs: "Heldur núverandi síðu opinni. Aðrir flipar eru geymdir, jafnvel eftir að forritið er endurræst; virkjaðu flipa aftur til að endurheimta þá."

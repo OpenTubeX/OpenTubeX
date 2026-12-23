@@ -443,6 +443,7 @@ Settings:
     Switch to New Tabs: "Przełączaj na nowe karty"
     Close Window With Last Tab: 'Zamykaj okno po zamknięciu ostatniej karty'
     Preferred Video Codec: Preferowany kodek wideo
+    Fallback Video Codec: Zastępczy kodek wideo
     Always Use Backup Media Server: "Zawsze używaj zapasowego serwera multimediów"
     Automatically switch stream extraction methods: "Automatycznie przełączaj metody wyodrębniania strumieni"
     Enable Tabs: "Włącz karty"
@@ -2251,6 +2252,9 @@ Tooltips:
       VP9: równowaga między wydajnością a zgodnością, zwykle dostępny aż do najwyższej rozdzielczości.
       H.264: najłatwiejszy do dekodowania na niemal każdym urządzeniu, ale zużywa więcej danych i zwykle kończy się na 1080p.
       Zmiany obowiązują od następnego filmu. Jeśli preferowany kodek jest niedostępny, używany jest inny.
+    Fallback Video Codec: |
+      Używany, gdy film nie jest dostępny w preferowanym kodeku, oraz do rozdzielczości wyższych niż oferowane przez preferowany kodek, jeśli urządzenie może je dekodować sprzętowo.
+      Tryb automatyczny zastępuje tylko brakujący preferowany kodek i w miarę możliwości wybiera taki, który urządzenie może dekodować sprzętowo.
     Always Use Backup Media Server: "Odtwarza filmy z zapasowego serwera wskazanego przez YouTube zamiast z przydzielonego, na przykład gdy pamięć podręczna Twojego dostawcy internetu często działa wolno. W przeciwnym razie OpenTubeX przełącza się tylko wtedy, gdy przydzielony serwer nie odpowiada."
     Automatically switch stream extraction methods: "Wypróbuj yt-dlp, jeśli wbudowane odtwarzanie się nie powiedzie, lub wbudowane odtwarzanie, jeśli yt-dlp się nie powiedzie."
     Enable Tabs: "Bieżąca strona pozostaje otwarta. Pozostałe karty są zachowywane nawet po ponownym uruchomieniu aplikacji; włącz karty ponownie, aby je przywrócić."

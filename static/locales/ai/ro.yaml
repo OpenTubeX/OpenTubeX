@@ -671,6 +671,7 @@ Settings:
     Switch to New Tabs: "Comută la filele noi"
     Close Window With Last Tab: 'Închide fereastra la închiderea ultimei file'
     Preferred Video Codec: Codec video preferat
+    Fallback Video Codec: Codec video de rezervă
     Always Use Backup Media Server: "Folosește mereu serverul media de rezervă"
     Automatically switch stream extraction methods: "Schimbă automat metodele de extragere a fluxurilor"
     Enable Tabs: "Activează filele"
@@ -3044,6 +3045,9 @@ Tooltips:
       VP9: un echilibru între eficiență și compatibilitate, de obicei disponibil până la cea mai mare rezoluție.
       H.264: cel mai ușor de decodat pe aproape orice dispozitiv, dar folosește mai multe date și de obicei se oprește la 1080p.
       Modificările se aplică de la următorul videoclip. Dacă codecul preferat nu este disponibil, se folosește altul.
+    Fallback Video Codec: |
+      Se folosește când un videoclip nu este disponibil în codecul preferat și pentru rezoluții mai mari decât cele oferite de codecul preferat, dacă dispozitivul le poate decoda hardware.
+      Modul automat înlocuiește doar un codec preferat care lipsește și alege, dacă este posibil, unul pe care dispozitivul îl poate decoda hardware.
     Always Use Backup Media Server: "Redă videoclipurile de pe serverul de rezervă indicat de YouTube în locul celui atribuit, de exemplu când memoria cache a furnizorului de internet este adesea lentă. Altfel, OpenTubeX comută doar când serverul atribuit nu răspunde."
     Automatically switch stream extraction methods: "Încearcă yt-dlp dacă redarea integrată eșuează, sau redarea integrată dacă yt-dlp eșuează."
     Enable Tabs: "Păstrează pagina curentă deschisă. Celelalte file sunt păstrate chiar și după repornirea aplicației; activați din nou filele pentru a le restaura."

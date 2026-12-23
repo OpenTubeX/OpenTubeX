@@ -158,6 +158,7 @@ test.describe('settings search placement', () => {
           enableVideoMetadataCache: true,
           externalPlayer: 'mpv',
           onlyShowLatestFromChannel: true,
+          preferredVideoCodec: 'vp9',
           rememberVolume: false,
           rewindOnResume: 5,
           saveChannelData: true,

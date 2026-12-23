@@ -1,6 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import {
   getCodecPrefixes,
+  getFallbackCodecPrefixes,
   getVideoCodecPreferences,
   preferredVideoDecodingAttributes,
 } from '../../../helpers/player/videoCodecPreference'
@@ -111,13 +112,15 @@ export function usePlayerConfig({
     // otherwise let a software-decoded codec win on bandwidth.
     const decodingAttributes = format === 'dash' ? preferredVideoDecodingAttributes : []
     const preferredCodecs = getCodecPrefixes(store.getters.getPreferredVideoCodec)
+    const fallbackCodecs = getFallbackCodecPrefixes(store.getters.getPreferredVideoCodec, store.getters.getFallbackVideoCodec)
+    // Keep every codec selectable, automatic quality chooses them itself
+    const dontChooseCodecs = supportsSmoothCodecSwitching()
 
     return {
       streaming: {
         ...bufferingConfig.value,
         segmentPrefetchLimit: segmentPrefetchLimit.value,
-        // Keep every codec selectable, automatic quality chooses them itself
-        dontChooseCodecs: supportsSmoothCodecSwitching(),
+        dontChooseCodecs,
         // Otherwise shaka-player downloads whole src= files (e.g. downloaded MP3s) through its
         // networking engine to read their ID3 tags, which fails for downloadmedia:// URLs
         processSrcEqualMetadata: false,
@@ -145,7 +148,7 @@ export function usePlayerConfig({
         },
       },
       abrFactory: () => {
-        abrManager = new AutoQualityAbrManager(preferredCodecs, decodingAttributes, (videoIds) => {
+        abrManager = new AutoQualityAbrManager(preferredCodecs, fallbackCodecs, decodingAttributes, (videoIds) => {
           autoQualityVideoIds = videoIds
         }, variants => props.format === 'dash' && !networkQuality.preferAutoQuality.value
           ? chooseStartVariant(variants, networkQuality.preferredVideoQuality.value)
@@ -190,7 +193,11 @@ export function usePlayerConfig({
         subtitleDelay: captionDisplay.usesNativeCaptionTracks() ? 0 : captionDisplay.getCaptionTimingOffset(),
       },
 
-      preferredVideo: getVideoCodecPreferences(store.getters.getPreferredVideoCodec)
+      // Shaka only passes the first of these codecs on to automatic quality, which
+      // needs both to play higher resolutions in the fallback codec
+      preferredVideo: getVideoCodecPreferences(
+        dontChooseCodecs && fallbackCodecs.length > 0 ? [] : [...preferredCodecs, ...fallbackCodecs]
+      )
     }
   }
 

@@ -671,6 +671,7 @@ Settings:
     Switch to New Tabs: "Aldatu fitxa berrietara"
     Close Window With Last Tab: 'Itxi leihoa azken fitxa ixtean'
     Preferred Video Codec: Hobetsitako bideo-kodeka
+    Fallback Video Codec: Ordezko bideo-kodeka
     Always Use Backup Media Server: "Erabili beti babeskopia-multimedia zerbitzaria"
     Automatically switch stream extraction methods: "Aldatu automatikoki korronteak erauzteko metodoak"
     Enable Tabs: "Gaitu fitxak"
@@ -3049,6 +3050,9 @@ Tooltips:
       VP9: eraginkortasunaren eta bateragarritasunaren arteko oreka, normalean bereizmen handieneraino erabilgarri.
       H.264: ia edozein gailutan deskodetzeko errazena, baina datu gehiago erabiltzen ditu eta normalean 1080p-n gelditzen da.
       Aldaketak hurrengo bideoan aplikatzen dira. Hobetsitako kodeka erabilgarri ez badago, beste bat erabiltzen da.
+    Fallback Video Codec: |
+      Bideo bat hobetsitako kodekean erabilgarri ez dagoenean erabiltzen da, baita hobetsitako kodekak eskaintzen dituenak baino bereizmen handiagoetarako ere, zure gailuak hardware bidez deskodetu baditzake.
+      Modu automatikoak falta den hobetsitako kodeka soilik ordezten du, eta ahal bada zure gailuak hardware bidez deskodetu dezakeen bat aukeratzen du.
     Always Use Backup Media Server: "YouTubek adierazten duen ordezko zerbitzaritik erreproduzitzen ditu bideoak esleitutakotik beharrean, adibidez zure Interneteko hornitzailearen cachea sarritan motela denean. Bestela, esleitutako zerbitzariak erantzuten ez duenean soilik aldatzen du OpenTubeXek."
     Automatically switch stream extraction methods: "Probatu yt-dlp erreprodukzio integratuak huts egiten badu, edo erreprodukzio integratua yt-dlp-k huts egiten badu."
     Enable Tabs: "Uneko orria irekita mantentzen du. Beste fitxak aplikazioa berrabiarazi ondoren ere gordetzen dira; gaitu fitxak berriro berreskuratzeko."

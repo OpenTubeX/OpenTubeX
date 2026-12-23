@@ -21,6 +21,7 @@ const REPORTED_SETTINGS = [
   'defaultVideoFormat',
   'defaultQuality',
   'preferredVideoCodec',
+  'fallbackVideoCodec',
   'proxyVideos',
   'alwaysUseBackupMediaServer',
   'useProxy',

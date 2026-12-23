@@ -513,3 +513,43 @@ test('createCachedMediaTransport falls back when a resumed segment arrives witho
     clearMediaPrefixCache()
   }
 })
+
+test('selectPrefetchFormats prefetches higher resolutions in the fallback codec only with hardware decoding, like the player', async () => {
+  // A GPU that decodes AV1 up to 1440p
+  Object.defineProperty(globalThis.navigator, 'mediaCapabilities', {
+    configurable: true,
+    value: { decodingInfo: async config => ({ supported: true, smooth: true, powerEfficient: !(config.video?.height > 1440) }) }
+  })
+  const video = (itag, codecs, width, height, bitrate) => ({
+    itag,
+    url: `https://rr1---sn-a.googlevideo.com/videoplayback?id=v1&itag=${itag}&lmt=1`,
+    mimeType: `video/mp4; codecs="${codecs}"`,
+    bitrate,
+    width,
+    height,
+    fps: 30,
+  })
+  const formats = [
+    video(401, 'av01.0.12M.08', 3840, 2160, 9_000_000),
+    video(400, 'av01.0.12M.08', 2560, 1440, 5_000_000),
+    video(399, 'av01.0.08M.08', 1920, 1080, 1_700_000),
+    video(137, 'avc1.640028', 1920, 1080, 4_000_000),
+  ]
+  const vp9 = video(248, 'vp9', 1920, 1080, 2_500_000)
+  const pick = async (available, defaultQuality, fallbackVideoCodec) => (await selectPrefetchFormats(available, {
+    defaultQuality,
+    defaultVideoFormat: 'dash',
+    preferredVideoCodec: 'vp9',
+    fallbackVideoCodec,
+    networkQualityLimit: 'none',
+  })).video?.itag
+
+  try {
+    assert.equal(await pick([...formats, vp9], '2160', 'auto'), 248)
+    assert.equal(await pick([...formats, vp9], '2160', 'av1'), 400)
+    assert.equal(await pick([...formats, vp9], '1080', 'av1'), 248)
+    assert.equal(await pick(formats, '1080', 'h264'), 137)
+  } finally {
+    delete globalThis.navigator.mediaCapabilities
+  }
+})

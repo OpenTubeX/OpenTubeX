@@ -10,15 +10,17 @@ import { chooseAutoVariantsWithDisabled } from './videoCodecPreference'
 export class AutoQualityAbrManager extends shaka.abr.SimpleAbrManager {
   /**
    * @param {string[]} preferredCodecs
+   * @param {string[]} fallbackCodecs
    * @param {string[]} preferredDecodingAttributes
-   * @param {(videoIds: Set<number>) => void} onVariantsChosen
+   * @param {(videoIds: Set<number>) => void} onVariantsChosen receives the video streams that
+   *   automatic quality chooses from, also after a chosen quality limited Shaka to its codec
    * @param {(variants: shaka.extern.Variant[]) => shaka.extern.Variant | null} [chooseStartVariant]
    *   picks the variant that playback starts with, `null` leaves it to Shaka
    * @param {(variants: shaka.extern.Variant[]) => void} [onDisabledVariantsRetried]
    *   receives the disabled variants that are offered again
    */
   constructor(
-    preferredCodecs, preferredDecodingAttributes, onVariantsChosen, chooseStartVariant = () => null,
+    preferredCodecs, fallbackCodecs, preferredDecodingAttributes, onVariantsChosen, chooseStartVariant = () => null,
     onDisabledVariantsRetried = () => {}
   ) {
     super()
@@ -36,6 +38,8 @@ export class AutoQualityAbrManager extends shaka.abr.SimpleAbrManager {
 
     /** @private */
     this.preferredCodecs_ = preferredCodecs
+    /** @private */
+    this.fallbackCodecs_ = fallbackCodecs
     /** @private */
     this.preferredDecodingAttributes_ = preferredDecodingAttributes
     /** @private */
@@ -93,7 +97,7 @@ export class AutoQualityAbrManager extends shaka.abr.SimpleAbrManager {
     for (const variant of variants) this.knownVariants_.add(variant)
     const restrictions = this.restrictions_
     const autoVariants = chooseAutoVariantsWithDisabled(
-      variants, this.knownVariants_, this.preferredCodecs_, this.preferredDecodingAttributes_,
+      variants, this.knownVariants_, this.preferredCodecs_, this.fallbackCodecs_, this.preferredDecodingAttributes_,
       variant => !restrictions ||
         shaka.util.StreamUtils.meetsRestrictions(variant, restrictions, { width: Infinity, height: Infinity })
     )
@@ -105,7 +109,11 @@ export class AutoQualityAbrManager extends shaka.abr.SimpleAbrManager {
     // variants Shaka passed
     this.playableVariants_ = { variants: [...variants, ...retriedVariants], isLowLatency }
     if (retriedVariants.length > 0) this.onDisabledVariantsRetried_(retriedVariants)
-    this.onVariantsChosen_(new Set(autoVariants.map(variant => variant.video?.id)))
+    const knownVariants = [...this.knownVariants_]
+    const knownAutoVariants = chooseAutoVariantsWithDisabled(
+      knownVariants, knownVariants, this.preferredCodecs_, this.fallbackCodecs_, this.preferredDecodingAttributes_
+    )
+    this.onVariantsChosen_(new Set([...autoVariants, ...knownAutoVariants].map(variant => variant.video?.id)))
     this.autoVariants_ = autoVariants
     return super.setVariants(autoVariants, isLowLatency)
   }

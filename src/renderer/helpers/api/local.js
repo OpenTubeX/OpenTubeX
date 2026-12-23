@@ -1283,6 +1283,7 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
       defaultQuality: limitQuality(quality, networkQualityLimit),
       defaultVideoFormat: store.getters.getDefaultVideoFormat,
       preferredVideoCodec: store.getters.getPreferredVideoCodec,
+      fallbackVideoCodec: store.getters.getFallbackVideoCodec,
       networkQualityLimit,
     }).catch(() => {})
     return

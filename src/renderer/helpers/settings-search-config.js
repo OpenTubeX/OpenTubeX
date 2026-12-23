@@ -78,6 +78,7 @@ const GENERAL_PROVIDER_KEYS = new Set([
   'Current instance will be randomized on startup',
   'Current Invidious Instance',
   'Fallback to Non-Preferred Backend on Failure',
+  'Fallback Video Codec',
   'Invidious Instance Password',
   'Invidious Instance Username',
   'No default instance has been set',

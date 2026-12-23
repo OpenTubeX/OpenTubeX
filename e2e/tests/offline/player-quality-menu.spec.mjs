@@ -477,6 +477,41 @@ test.describe('default quality with a preferred codec', () => {
   })
 })
 
+test.describe('default quality with a fallback codec', () => {
+  test.use({
+    seed: {
+      settings: {
+        videoPlaybackEngine: 'yt-dlp',
+        ytDlpPlaybackEngineDefaultMigration: true,
+        defaultVideoFormat: 'dash',
+        defaultQuality: '360',
+        preferredVideoCodec: 'vp9',
+        fallbackVideoCodec: 'h264',
+        useSponsorBlock: false,
+        playNextVideo: false,
+        fetchSubscriptionsAutomatically: false,
+      }
+    }
+  })
+
+  test('plays resolutions the preferred codec lacks in the fallback codec', async ({ app, page }) => {
+    await page.evaluate(() => {
+      const capabilities = navigator.mediaCapabilities
+      const decodingInfo = capabilities.decodingInfo.bind(capabilities)
+      capabilities.decodingInfo = async configuration => {
+        const info = await decodingInfo(configuration)
+        return { supported: info.supported, smooth: true, powerEfficient: true, keySystemAccess: info.keySystemAccess }
+      }
+    })
+    // YouTube names VP9 without its profile, which Shaka matches exactly
+    await openAdaptiveVideo(app, page, ['vp9', ['avc1.42c00d', '640x360']])
+    const player = page.locator(`${activeTab} .ftVideoPlayer`)
+    const getTracks = () => player.evaluate(element => element.ui.getControls().getPlayer().getVariantTracks()
+      .map(track => `${track.videoCodec} ${track.height}p${track.active ? ' active' : ''}`))
+    await expect.poll(getTracks).toEqual(['vp9 180p', 'avc1.42c00d 360p active'])
+  })
+})
+
 test.describe('automatic quality after a stream is disabled', () => {
   test.use({
     seed: {

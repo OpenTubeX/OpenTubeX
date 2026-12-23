@@ -693,6 +693,7 @@ Settings:
     Switch to New Tabs: "Yeni vərəqlərə keç"
     Close Window With Last Tab: 'Son tab bağlananda pəncərəni bağla'
     Preferred Video Codec: Üstünlük verilən video kodeki
+    Fallback Video Codec: Ehtiyat video kodeki
     Always Use Backup Media Server: "Həmişə ehtiyat media serverindən istifadə et"
     Automatically switch stream extraction methods: "Axın çıxarma üsullarını avtomatik dəyiş"
     Enable Tabs: "Vərəqləri aktivləşdir"
@@ -3070,6 +3071,9 @@ Tooltips:
       VP9: səmərəlilik və uyğunluq arasında balans, adətən ən yüksək ölçüyədək mövcuddur.
       H.264: demək olar ki, hər cihazda ən asan deşifrə olunur, lakin daha çox data işlədir və adətən 1080p-də dayanır.
       Dəyişikliklər növbəti videoya tətbiq olunur. Üstün tutulan kodek mövcud deyilsə, başqası istifadə olunur.
+    Fallback Video Codec: |
+      Video üstün tutulan kodekdə mövcud olmadıqda, həmçinin cihazınız aparat səviyyəsində deşifrə edə bilirsə, üstün tutulan kodekin təklif etdiyindən yüksək keyfiyyətlər üçün istifadə olunur.
+      Avtomatik rejim yalnız mövcud olmayan üstün tutulan kodeki əvəz edir və mümkün olduqda cihazınızın aparat səviyyəsində deşifrə edə bildiyi kodeki seçir.
     Always Use Backup Media Server: "Videoları təyin edilmiş server əvəzinə YouTube-un göstərdiyi ehtiyat serverdən yayımlayır, məsələn, internet provayderinizin keşi tez-tez yavaş olduqda. Əks halda OpenTubeX yalnız təyin edilmiş server cavab vermədikdə keçid edir."
     Automatically switch stream extraction methods: "Daxili oxutma uğursuz olarsa yt-dlp-ni, yt-dlp uğursuz olarsa daxili oxutmanı sınayın."
     Enable Tabs: "Cari səhifə açıq qalır. Digər vərəqlər tətbiq yenidən başladıldıqdan sonra da saxlanılır; onları bərpa etmək üçün vərəqləri yenidən aktivləşdirin."

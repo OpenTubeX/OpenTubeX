@@ -74,6 +74,7 @@ const DEPENDENT_SETTINGS = {
     (getters.getShowVideoTitleWhenPaused || getters.getHideFullscreenVideoTitle) &&
     getters.getShowFullscreenActionsWhenPaused
   ),
+  'Settings.General Settings.Fallback Video Codec': getters => getters.getPreferredVideoCodec !== 'auto',
   'Settings.General Settings.New Tab Position': tabsShown,
   'Settings.General Settings.Tab Close Focus': tabsShown,
   'Settings.General Settings.Switch to New Tabs': tabsShown,

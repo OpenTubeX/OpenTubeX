@@ -672,6 +672,7 @@ Settings:
     Switch to New Tabs: "Newid i dabiau newydd"
     Close Window With Last Tab: 'Cau’r ffenestr wrth gau’r tab olaf'
     Preferred Video Codec: Codec fideo dewisol
+    Fallback Video Codec: Codec fideo wrth gefn
     Always Use Backup Media Server: "Defnyddio'r gweinydd cyfryngau wrth gefn bob amser"
     Automatically switch stream extraction methods: "Newid dulliau echdynnu ffrydiau yn awtomatig"
     Enable Tabs: "Galluogi tabiau"
@@ -3077,6 +3078,9 @@ Tooltips:
       VP9: cydbwysedd rhwng effeithlonrwydd a chydnawsedd, ar gael fel arfer hyd at y cydraniad uchaf.
       H.264: yr hawsaf i'w ddatgodio ar bron unrhyw ddyfais, ond mae'n defnyddio mwy o ddata ac fel arfer yn stopio ar 1080p.
       Mae newidiadau'n berthnasol i'r fideo nesaf. Os nad yw'r codec a ffefrir ar gael, defnyddir un arall.
+    Fallback Video Codec: |
+      Fe'i defnyddir pan nad yw fideo ar gael yn y codec a ffefrir, ac ar gyfer cydraniadau uwch nag y mae'r codec a ffefrir yn eu cynnig os gall eich dyfais eu datgodio â chaledwedd.
+      Dim ond disodli codec a ffefrir sydd ar goll y mae'r modd awtomatig, gan ddewis un y gall eich dyfais ei ddatgodio â chaledwedd os yw'n bosibl.
     Always Use Backup Media Server: "Yn ffrydio fideos o'r gweinydd wrth gefn y mae YouTube yn ei enwi yn lle'r un a neilltuwyd, er enghraifft pan fo storfa eich darparwr rhyngrwyd yn aml yn araf. Fel arall, dim ond pan nad yw'r gweinydd a neilltuwyd yn ymateb y mae OpenTubeX yn newid."
     Automatically switch stream extraction methods: "Rhoi cynnig ar yt-dlp os bydd y chwarae mewnol yn methu, neu ar y chwarae mewnol os bydd yt-dlp yn methu."
     Enable Tabs: "Mae’r dudalen bresennol yn aros ar agor. Cedwir tabiau eraill hyd yn oed ar ôl i’r ap ailgychwyn; galluogwch dabiau eto i’w hadfer."

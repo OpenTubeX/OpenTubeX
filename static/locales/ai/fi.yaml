@@ -671,6 +671,7 @@ Settings:
     Switch to New Tabs: "Siirry uusiin välilehtiin"
     Close Window With Last Tab: 'Sulje ikkuna, kun viimeinen välilehti suljetaan'
     Preferred Video Codec: Ensisijainen videokoodekki
+    Fallback Video Codec: Varavideokoodekki
     Always Use Backup Media Server: "Käytä aina varamediapalvelinta"
     Automatically switch stream extraction methods: "Vaihda suoratoiston poimintamenetelmiä automaattisesti"
     Enable Tabs: "Ota välilehdet käyttöön"
@@ -3048,6 +3049,9 @@ Tooltips:
       VP9: tasapaino tehokkuuden ja yhteensopivuuden välillä, yleensä saatavilla korkeimpaan resoluutioon asti.
       H.264: helpoin purkaa lähes millä tahansa laitteella, mutta kuluttaa enemmän dataa ja jää yleensä 1080p:hen.
       Muutokset koskevat seuraavaa videota. Jos ensisijainen koodekki ei ole saatavilla, käytetään toista.
+    Fallback Video Codec: |
+      Käytetään, kun video ei ole saatavilla ensisijaisella koodekilla, sekä tarkkuuksille, jotka ylittävät ensisijaisen koodekin tarjonnan, jos laitteesi voi purkaa ne laitteistolla.
+      Automaattinen tila korvaa vain puuttuvan ensisijaisen koodekin ja valitsee mahdollisuuksien mukaan sellaisen, jonka laitteesi voi purkaa laitteistolla.
     Always Use Backup Media Server: "Toistaa videot YouTuben ilmoittamalta varapalvelimelta määritetyn palvelimen sijaan, esimerkiksi kun internetpalveluntarjoajasi välimuisti on usein hidas. Muuten OpenTubeX vaihtaa palvelinta vain, kun määritetty palvelin ei vastaa."
     Automatically switch stream extraction methods: "Kokeile yt-dlp:tä, jos sisäänrakennettu toisto epäonnistuu, tai sisäänrakennettua toistoa, jos yt-dlp epäonnistuu."
     Enable Tabs: "Pitää nykyisen sivun auki. Muut välilehdet säilyvät myös sovelluksen uudelleenkäynnistyksen jälkeen; ota välilehdet uudelleen käyttöön palauttaaksesi ne."

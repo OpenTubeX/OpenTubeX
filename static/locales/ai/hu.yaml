@@ -671,6 +671,7 @@ Settings:
     Switch to New Tabs: "Váltás az új lapokra"
     Close Window With Last Tab: 'Ablak bezárása az utolsó lap bezárásakor'
     Preferred Video Codec: Előnyben részesített videokodek
+    Fallback Video Codec: Tartalék videokodek
     Always Use Backup Media Server: "Mindig a tartalék médiaszerver használata"
     Automatically switch stream extraction methods: "Adatfolyam-kinyerési módszerek automatikus váltása"
     Enable Tabs: "Lapok engedélyezése"
@@ -3039,6 +3040,9 @@ Tooltips:
       VP9: egyensúly a hatékonyság és a kompatibilitás között, általában a legnagyobb felbontásig elérhető.
       H.264: szinte minden eszközön a legkönnyebben dekódolható, de több adatot használ, és általában 1080p-nél véget ér.
       A módosítások a következő videótól érvényesek. Ha az előnyben részesített kodek nem érhető el, egy másikat használ.
+    Fallback Video Codec: |
+      Akkor használatos, ha egy videó nem érhető el az előnyben részesített kodekkel, valamint az előnyben részesített kodek által kínáltnál nagyobb felbontásokhoz, ha az eszköz hardveresen tudja dekódolni őket.
+      Az automatikus mód csak a hiányzó előnyben részesített kodeket helyettesíti, és lehetőség szerint olyat választ, amelyet az eszköz hardveresen tud dekódolni.
     Always Use Backup Media Server: "A videókat a YouTube által megadott tartalék szerverről játssza le a kijelölt helyett, például ha az internetszolgáltató gyorsítótára gyakran lassú. Egyébként az OpenTubeX csak akkor vált, ha a kijelölt szerver nem válaszol."
     Automatically switch stream extraction methods: "A yt-dlp kipróbálása, ha a beépített lejátszás sikertelen, vagy a beépített lejátszás kipróbálása, ha a yt-dlp sikertelen."
     Enable Tabs: "Nyitva tartja az aktuális oldalt. A többi lap az alkalmazás újraindítása után is megmarad; visszaállításukhoz engedélyezd újra a lapokat."

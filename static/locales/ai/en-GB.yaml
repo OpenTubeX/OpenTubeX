@@ -666,6 +666,7 @@ Settings:
     Switch to New Tabs: "Switch to new tabs"
     Close Window With Last Tab: 'Close window when closing the last tab'
     Preferred Video Codec: Preferred video codec
+    Fallback Video Codec: Fallback video codec
     Always Use Backup Media Server: "Always use backup media server"
     Automatically switch stream extraction methods: "Automatically switch stream extraction methods"
     Enable Tabs: "Enable tabs"
@@ -2920,6 +2921,9 @@ Tooltips:
       VP9: a balance of efficiency and compatibility, usually available up to the highest resolution.
       H.264: the easiest to decode on almost any device, but it uses more data and usually stops at 1080p.
       Changes apply to the next video. If the preferred codec is unavailable, another one is used.
+    Fallback Video Codec: |
+      Used when a video isn't available in the preferred codec, and for higher resolutions than the preferred codec offers if your device can decode them in hardware.
+      Auto only replaces a missing preferred codec, and chooses one that your device can decode in hardware if possible.
     Always Use Backup Media Server: "Streams videos from the backup server YouTube names instead of the assigned one, for example when your internet provider's cache is often slow. Otherwise OpenTubeX switches only when the assigned server doesn't respond."
     Automatically switch stream extraction methods: "Try yt-dlp if built-in playback fails, or built-in playback if yt-dlp fails."
     Enable Tabs: "Keeps the current page open. Other tabs are kept, even after the app restarts; enable tabs again to restore them."

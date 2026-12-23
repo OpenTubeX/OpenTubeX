@@ -671,6 +671,7 @@ Settings:
     Switch to New Tabs: "Prepnúť na nové karty"
     Close Window With Last Tab: 'Zavrieť okno pri zatvorení poslednej karty'
     Preferred Video Codec: Preferovaný videokodek
+    Fallback Video Codec: Záložný videokodek
     Always Use Backup Media Server: "Vždy používať záložný mediálny server"
     Automatically switch stream extraction methods: "Automaticky prepínať metódy extrakcie streamov"
     Enable Tabs: "Povoliť karty"
@@ -3038,6 +3039,9 @@ Tooltips:
       VP9: rovnováha medzi efektivitou a kompatibilitou, zvyčajne dostupný až do najvyššieho rozlíšenia.
       H.264: najľahšie dekódovateľný takmer na akomkoľvek zariadení, ale spotrebuje viac dát a zvyčajne končí pri 1080p.
       Zmeny sa prejavia pri ďalšom videu. Ak preferovaný kodek nie je dostupný, použije sa iný.
+    Fallback Video Codec: |
+      Použije sa, keď video nie je dostupné v preferovanom kodeku, a pre vyššie rozlíšenia, než preferovaný kodek ponúka, ak ich vaše zariadenie dokáže dekódovať hardvérovo.
+      Automatický režim iba nahrádza chýbajúci preferovaný kodek a podľa možnosti vyberie taký, ktorý vaše zariadenie dokáže dekódovať hardvérovo.
     Always Use Backup Media Server: "Streamuje videá zo záložného servera, ktorý uvádza YouTube, namiesto prideleného, napríklad keď je vyrovnávacia pamäť vášho poskytovateľa internetu často pomalá. Inak OpenTubeX prepne len vtedy, keď pridelený server neodpovedá."
     Automatically switch stream extraction methods: "Vyskúšať yt-dlp, ak zlyhá vstavané prehrávanie, alebo vstavané prehrávanie, ak zlyhá yt-dlp."
     Enable Tabs: "Aktuálna stránka zostane otvorená. Ostatné karty sa uchovajú aj po reštartovaní aplikácie; opäť povoľte karty, aby ste ich obnovili."

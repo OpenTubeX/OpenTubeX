@@ -671,6 +671,7 @@ Settings:
     Switch to New Tabs: "新しいタブに切り替える"
     Close Window With Last Tab: '最後のタブを閉じたときにウィンドウを閉じる'
     Preferred Video Codec: 優先する動画コーデック
+    Fallback Video Codec: 代替動画コーデック
     Always Use Backup Media Server: "常にバックアップのメディアサーバーを使用"
     Automatically switch stream extraction methods: "ストリーム抽出方式を自動的に切り替える"
     Enable Tabs: "タブを有効にする"
@@ -3038,6 +3039,9 @@ Tooltips:
       VP9：効率と互換性のバランスが良く、通常は最高解像度まで利用できます。
       H.264：ほぼすべてのデバイスで最も軽くデコードできますが、データ量が多く、通常は1080pまでです。
       変更は次の動画に適用されます。優先コーデックが利用できない場合は、別のコーデックを使用します。
+    Fallback Video Codec: |
+      動画が優先コーデックで利用できない場合に使用します。また、デバイスがハードウェアでデコードできれば、優先コーデックにない高い解像度にも使用します。
+      自動では、優先コーデックがない場合にのみ、可能であればデバイスがハードウェアでデコードできるコーデックで代替します。
     Always Use Backup Media Server: "割り当てられたサーバーの代わりに、YouTube が指定するバックアップサーバーから動画を再生します。インターネットプロバイダーのキャッシュが頻繁に遅い場合などに有効です。オフの場合、OpenTubeX は割り当てられたサーバーが応答しないときにのみ切り替えます。"
     Automatically switch stream extraction methods: "内蔵エンジンで再生できない場合はyt-dlpを、yt-dlpで再生できない場合は内蔵エンジンを試します。"
     Enable Tabs: "現在のページは開いたままになります。他のタブはアプリを再起動しても保持されます。タブを再度有効にすると復元できます。"
