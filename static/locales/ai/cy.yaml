@@ -3172,7 +3172,7 @@ Tooltips:
     Rotate Wide Videos to Landscape in Fullscreen: 'Gyda "Dim ond gyda’r botwm sgrin lawn", mae llithro i fyny yn agor sgrin lawn mewn portread. Tapiwch y botwm sgrin lawn yno i gylchdroi i dirwedd.'
   Download Settings:
     Download Folder: Caiff fideos eu cadw yn y ffolder hon. Gadewch yn wag i ddefnyddio ffolder Lawrlwythiadau eich system.
-    Download Folder iOS: Caiff fideos eu cadw yn y ffolder hwn. Gadewch yn wag i ddefnyddio ffolder yr ap yn Files, sy’n cael ei ddileu ynghyd â’r ap.
+    Download Folder iOS: Caiff fideos eu cadw yn y ffolder hon. Gadewch yn wag i ddefnyddio ffolder yr ap yn Files, sy’n cael ei dileu ynghyd â’r ap.
     Global Additional yt-dlp Arguments: Ymresymiadau llinell orchymyn ychwanegol a drosglwyddir i yt-dlp ar gyfer pob lawrlwythiad, er enghraifft --cookies-from-browser firefox.
     Concurrent Downloads: Uchafswm nifer y tasgau yt-dlp a all redeg ar unwaith.
     Bandwidth Limit: Mae'n cyfyngu cyfradd drosglwyddo gyfun y ciw drwy rannu'r terfyn hwn rhwng tasgau cydamserol. Rhowch 0 am ddim terfyn.
