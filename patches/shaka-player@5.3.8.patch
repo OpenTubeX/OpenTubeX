@@ -21,7 +21,7 @@ index a0f862a606f91a77e0503dc91cfe77497a67a163..23391f3bb76634a36a6897d19da1fa10
  // Generated from /home/runner/work/shaka-player/shaka-player/ui/externs/ui.js
  declare namespace shaka.extern {
 diff --git a/dist/shaka-player.ui-es2021.js b/dist/shaka-player.ui-es2021.js
-index c4c23c8bbadf8b2aa06f5a67e75027f4e527aafb..a01f0a398451125e5397c8ac25f99a24d6e56207 100644
+index c4c23c8bbadf8b2aa06f5a67e75027f4e527aafb..f0a3efac3d6850661d96a91cd978a16933685332 100644
 --- a/dist/shaka-player.ui-es2021.js
 +++ b/dist/shaka-player.ui-es2021.js
 @@ -20,7 +20,7 @@ function y(a,b){a=a.split(".");var c=ha;a[0]in c||typeof c.execScript=="undefine
@@ -95,15 +95,17 @@ index c4c23c8bbadf8b2aa06f5a67e75027f4e527aafb..a01f0a398451125e5397c8ac25f99a24
  async function jp(a,b,c,d,e,f,g,h){var k=Fo(a);try{b.Hc=d;b.Gc=e;g&&(b.wh=g);h&&(b.xh=h);b.If=c;let l=a.j.sequenceMode||a.j.type=="HLS",m=null;b.type==="video"?m=a.i.get("audio"):b.type==="audio"&&(m=a.i.get("video"));m&&m.stream&&m.stream.isAudioMuxedInVideo&&await Pm(a.h.ha,m.type,c,d,e,l,m.stream.mimeType,m.stream.codecs,k);await Pm(a.h.ha,b.type,c,d,e,l,f.mimeType||b.stream.mimeType,f.codecs||b.stream.codecs,k,()=>mp(a,m))}catch(l){throw b.Hc=null,b.Gc=null,b.wh=null,b.xh=null,b.If=null,l;}}
  function kp(a,b){if(a.U.projection!=b.projection||a.U.hfov!=b.hfov){if(b.projection!=null||b.hfov!=null){var c=(new Map).set("detail",b);c=new D("spatialvideoinfo",c)}else c=new D("nospatialvideoinfo");c.cancelable=!0;a.h.onEvent(c);a.U=b}}async function mp(a,b){b&&(await vo(b).catch(()=>{}),b.zb=null,b.Hc=null,b.Gc=null,Lo(a,b))}function Zo(a){var b=Date.now()/1E3;return a.l.allowMediaSourceRecoveries&&b-a.T>=a.l.minTimeBetweenRecoveries}
  function Wo(a){var b=a.l.crossBoundaryStrategy;return b==="reset_to_encrypted"&&a.X?"keep":b}
-@@ -1707,7 +1710,7 @@ TOGGLE_STEREOSCOPIC:"M830-720H128C102-720 80-697 80-669v378c0 28 22 51 48 51h194
+@@ -1707,8 +1710,8 @@ TOGGLE_STEREOSCOPIC:"M830-720H128C102-720 80-697 80-669v378c0 28 22 51 48 51h194
  CHAPTER:"m400-200-182 91q-20 10-39-2T160-145v-495q0-33 24-56T240-720h320q33 0 56 24T640-640v495q0 23-19 34t-39 2l-182-91Zm360-40q-17 0-28-12T720-280v-520H320q-17 0-28-12T280-840q0-17 12-28T320-880h400q33 0 56 24T800-800v520q0 17-12 28T760-240Z",VIDEO_TYPE:"m460-380 280-180-280-180v360ZM320-240q-33 0-56-24T240-320v-480q0-33 24-56T320-880h480q33 0 56 24T880-800v480q0 33-24 56T800-240H320Zm0-80h480v-480H320v480ZM160-80q-33 0-56-24T80-160v-560h80v560h560v80H160Zm160-720v480-480Z",COPY:"M360-240q-33 0-56-24T280-320v-480q0-33 24-56T360-880h360q33 0 56 24T800-800v480q0 33-24 56T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56-24T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z",
  QUEUE:"M120-320v-80h320v80H120Zm0-160v-80h480v80H120Zm0-160v-80h480v80H120Zm520 520v-320l240 160-240 160Z"};y("shaka.ui.Enums.MaterialDesignSVGIcons",sO);function tO(a,b,c){a.h.style.setProperty("background-color","transparent");a.h.style.setProperty("mask-image","");a.h.setAttribute("viewBox",c||"0 -960 960 960");if(Array.isArray(b))for(let d=0,e=b.length;d<e;d++)uO(a,b[d]);else b&&uO(a,b)}function uO(a,b){var c=Ll("path");c.setAttribute("d",b);a.h.appendChild(c)}
  var vO=class{constructor(a,b){this.parent=a;this.h=Ll("svg");this.h.classList.add("shaka-ui-icon");this.h.ariaHidden="true";this.h.setAttribute("viewBox","0 -960 960 960");b&&this.use(b);this.parent&&a.appendChild(this.h)}use(a){if(a){var b=this.h.childNodes;for(let c=0,d=b.length,e;c<d;c++)e=b[c],e instanceof SVGPathElement&&e.remove();if(typeof a=="string")this.h.style.setProperty("font-size",""),tO(this,a,null);else if(typeof a=="object"){b=a.url;let c=a.path,d=a.viewBox;a=a.size;this.h.style.setProperty("font-size",
 -a?a+"px":"");b?(this.h.style.setProperty("background-color","currentColor"),this.h.style.setProperty("mask-image",`url("${b}")`)):c&&tO(this,c,d)}}}El(){return this.h}al(){var a=(new XMLSerializer).serializeToString(this.h);return`url("data:image/svg+xml;base64,${window.btoa(a)}")`}};y("shaka.ui.Icon",vO);vO.prototype.getDataUrl=vO.prototype.al;vO.prototype.getSvgElement=vO.prototype.El;vO.prototype.use=vO.prototype.use;function wO(a,b){a=a.getElementsByClassName(b);return a.length?a[0]:null}function xO(a){if(a){var b=Array.from(a.getElementsByClassName("shaka-chosen-item")).find(c=>{for(;c&&c!=a;c=c.parentElement)if(c.classList.contains("shaka-hidden"))return!1;return!0});(b=b?b.closest("button"):a.querySelector(".shaka-back-to-overflow-button"))&&b.focus()}}function yO(a){var b=wO(a,"shaka-back-to-overflow-button");Ql(a);a.appendChild(b)}
+-function zO(){var a=(new vO(null,sO.CHECKMARK)).h;a.classList.add("shaka-chosen-item");return a}function Y(a,b){a&&(b?a.classList.remove("shaka-hidden"):a.classList.add("shaka-hidden"))}function AO(a,b,c,d){a.B(b,"mouseenter",c);a.B(b,"mouseleave",d);a.B(b,"focus",c);a.B(b,"blur",d)}function BO(a,b){var c=Math.floor(a/86400),d=Math.floor(a%86400/3600),e=Math.floor(a/60%60);a=Math.floor(a%60);a<10&&(a="0"+a);a=e+":"+a;b&&(e<10&&(a="0"+a),a=d+":"+a,c>0&&(d<10&&(a="0"+a),a=c+":"+a));return a}
 +a?a+"px":"");b?(this.h.style.setProperty("background-color","currentColor"),this.h.style.setProperty("mask-image",`url("${b}")`)):c&&tO(this,c,d)}}}El(){return this.h}al(){var a=(new XMLSerializer).serializeToString(this.h);return`url("data:image/svg+xml;base64,${window.btoa(a)}")`}};y("shaka.ui.Icon",vO);vO.prototype.getDataUrl=vO.prototype.al;vO.prototype.getSvgElement=vO.prototype.El;vO.prototype.use=vO.prototype.use;function wO(a,b){a=a.getElementsByClassName(b);return a.length?a[0]:null}function xO(a){if(a&&!a.closest(".shaka-hidden")){var b=Array.from(a.getElementsByClassName("shaka-chosen-item")).find(c=>{for(;c&&c!=a;c=c.parentElement)if(c.classList.contains("shaka-hidden"))return!1;return!0});(b=b?b.closest("button"):a.querySelector(".shaka-back-to-overflow-button"))&&b.focus()}}function yO(a){var b=wO(a,"shaka-back-to-overflow-button");Ql(a);a.appendChild(b)}
- function zO(){var a=(new vO(null,sO.CHECKMARK)).h;a.classList.add("shaka-chosen-item");return a}function Y(a,b){a&&(b?a.classList.remove("shaka-hidden"):a.classList.add("shaka-hidden"))}function AO(a,b,c,d){a.B(b,"mouseenter",c);a.B(b,"mouseleave",d);a.B(b,"focus",c);a.B(b,"blur",d)}function BO(a,b){var c=Math.floor(a/86400),d=Math.floor(a%86400/3600),e=Math.floor(a/60%60);a=Math.floor(a%60);a<10&&(a="0"+a);a=e+":"+a;b&&(e<10&&(a="0"+a),a=d+":"+a,c>0&&(d<10&&(a="0"+a),a=c+":"+a));return a}
++function zO(){var a=(new vO(null,sO.CHECKMARK)).h;a.classList.add("shaka-chosen-item");return a}function Y(a,b){a&&(b?a.classList.remove("shaka-hidden"):a.classList.add("shaka-hidden"))}function AO(a,b,c,d){a.B(b,"mouseenter",c);a.B(b,"mouseleave",d);a.B(b,"focus",c);a.B(b,"blur",d)}function BO(a,b){var c=vR.ftShowDays?Math.floor(a/86400):0,d=Math.floor((a-c*86400)/3600),e=Math.floor(a/60%60);a=Math.floor(a%60);a<10&&(a="0"+a);a=e+":"+a;b&&(e<10&&(a="0"+a),a=d+":"+a,c>0&&(d<10&&(a="0"+a),a=c+":"+a));return a}
  function CO(a,b,c=!0){a.setAttribute("aria-checked",c?"true":"false");b.classList.toggle("shaka-chosen-item",c)}function DO(a,b){var c="";a.codecs=="mjpg"?(new $g).box("mdat",Xg(d=>{c=URL.createObjectURL(new Blob([d],{type:"image/jpeg"}))},!0)).parse(b.data,!1):c=URL.createObjectURL(new Blob([b.data],{type:a.mimeType||"image/jpeg"}));return c};var EO=class extends rO{constructor(a,b){super(a,b);this.h=Ml();this.h.classList.add("shaka-ad-info");this.h.disabled=!0;this.parent.appendChild(this.h);this.i=new N(()=>{if(this.ad.isLinear()){var c="",d=this.ad.getSequenceLength();d>1&&(c=this.ad.getPositionInSequence(),c=this.localization.resolve("AD_PROGRESS").replace("[AD_ON]",String(c)).replace("[NUM_ADS]",String(d)));var e=Math.round(this.ad.getRemainingTime()),f=this.ad.getDuration();e!=-1&&f!=-1&&isFinite(e)&&isFinite(f)?e>0?(e=BO(f-e,!1)+
  " / "+BO(f,!1),c=d>1?c+("\u00a0\u00a0"+e):this.localization.resolve("AD_TIME").replace("[AD_TIME]",e),this.h.textContent=c,this.h.ariaLabel=c,Y(this.h,c!="")):(this.i.stop(),this.h.textContent=""):(this.h.textContent=c,this.h.ariaLabel=c,Y(this.h,c!=""))}});this.eventManager.B(this.adManager,iw,()=>{this.i.Ja();this.i.Ia(.5)});this.eventManager.B(this.adManager,ow,()=>{this.i.stop();this.h.textContent=""});this.ad&&(this.i.Ja(),this.i.Ia(.5))}release(){this.i.stop();this.i=null;super.release()}};
+ y("shaka.ui.AdInfo",EO);function FO(a,b){GO.set(a,b)}function HO(a){for(let b of a.l.contextMenuElements){let c=GO.get(b);c?a.j.push(c.create(a.h,a.controls)):la("Unrecognized context menu element:",b)}}
 @@ -1732,11 +1735,11 @@ null||!isFinite(a.seekTime))break;b&&b.isLinear()||(c=a.fastSeek||!1,b=this.h,a=
  y("shaka.ui.MediaSession",ZO);ZO.prototype.commonActionHandler=ZO.prototype.Qi;ZO.prototype.addMediaSessionHandler=ZO.prototype.ib;ZO.prototype.setupChapters=ZO.prototype.Tj;ZO.prototype.setupPoster=ZO.prototype.dg;ZO.prototype.setupAlbum=ZO.prototype.Rj;ZO.prototype.setupArtist=ZO.prototype.Sj;ZO.prototype.setupTitle=ZO.prototype.Me;ZO.prototype.release=ZO.prototype.release;ZO.prototype.configure=ZO.prototype.configure;function $O(a,b){a.bar.value=a.I(b.clientX)}function aP(a,b){b.preventDefault();a.bar.value=a.I(b.changedTouches[0].clientX)}
  var bP=class extends rO{constructor(a,b,c,d,e=!1){super(a,b);this.container=U("div");this.container.classList.add("shaka-range-container");this.container.classList.add(...c);this.C=this.D=this.i=!1;this.bar=document.createElement("input");this.u=new N(()=>{this.C=!1;this.onChangeEnd();this.i=!1});this.bar.classList.add("shaka-range-element");this.bar.classList.add(...d);this.bar.type="range";this.bar.step="any";this.bar.min="0";this.bar.max="1";this.bar.value="0";this.bar.disabled=!this.controls.Fa();
@@ -1163,7 +1165,7 @@ index 736e4a5405830038f935752ddf48684ca6f65f6d..f49fa6bd8793412fe69eb8efdb73a195
        showAudioCodec: true,
        showVideoCodec: true,
 diff --git a/ui/ui_utils.js b/ui/ui_utils.js
-index 2952b5ccfd5c05905df12b6a5edd489b24dbc2a4..3f77d96d9e4a9e18149ee7efedc12f57e53d0318 100644
+index 2952b5ccfd5c05905df12b6a5edd489b24dbc2a4..eebd54486ca781007fd3c0b45ba177dad9144256 100644
 --- a/ui/ui_utils.js
 +++ b/ui/ui_utils.js
 @@ -53,7 +53,9 @@ shaka.ui.Utils = class {
@@ -1177,6 +1179,18 @@ index 2952b5ccfd5c05905df12b6a5edd489b24dbc2a4..3f77d96d9e4a9e18149ee7efedc12f57
        return;
      }
      // Skip the items of hidden nested submenus, e.g. those inside a
+@@ -153,8 +155,9 @@ shaka.ui.Utils = class {
+    * @return {string}
+    */
+   static buildTimeString(displayTime, showHour) {
+-    const d = Math.floor(displayTime / 86400);
+-    const h = Math.floor((displayTime % 86400) / 3600);
++    // Hours count past 24, unless the app asks for days, like 1:10:04:50.
++    const d = shaka.ui.Overlay.ftShowDays ? Math.floor(displayTime / 86400) : 0;
++    const h = Math.floor((displayTime - d * 86400) / 3600);
+     const m = Math.floor((displayTime / 60) % 60);
+     let s = Math.floor(displayTime % 60);
+     if (s < 10) {
 diff --git a/ui/vr_manager.js b/ui/vr_manager.js
 index 3eb8c97e01d54e029fc995d8d128f24a09ab7836..d238cf22426c498f4232501caedb21e34c60b3d3 100644
 --- a/ui/vr_manager.js

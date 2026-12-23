@@ -729,6 +729,9 @@ Settings:
     Exact Publish Dates:
       Label: Näita täpseid avaldamiskuupäevi
       Description: Näita kuupäevi aegade asemel, nagu „2 nädalat tagasi“. Loendid, mille puhul YouTube täpset kuupäeva ei anna, näiteks otsingutulemused, säilitavad suhtelise aja. Tellimuste voogudes saavad uusimad videod kuupäevad järgmisel värskendamisel.
+    Days in Durations:
+      Label: Näita pikkades kestustes päevi
+      Description: Näita vähemalt 24-tunniseid aegu kujul „1:10:04:50“, päevad ees, mitte kujul „34:04:50“.
     Haptic Feedback: Haptiline tagasiside
     Ignore System Haptics Setting: Eira süsteemi haptika seadet
     Share Menu Playlist: Esitusloend jagatud videote jaoks

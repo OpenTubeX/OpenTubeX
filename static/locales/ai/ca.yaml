@@ -1022,6 +1022,9 @@ Settings:
     Exact Publish Dates:
       Label: Mostra les dates de publicació exactes
       Description: Mostra dates en lloc de temps com ara «fa 2 setmanes». Les llistes en què YouTube no dona cap data exacta, com els resultats de la cerca, mantenen el temps relatiu. Als canals de subscripcions, els vídeos més recents obtenen les dates en la propera actualització.
+    Days in Durations:
+      Label: Mostra els dies en les durades llargues
+      Description: Mostra els temps de 24 hores o més com a «1:10:04:50», amb els dies al davant, en lloc de «34:04:50».
     Haptic Feedback: Resposta hàptica
     Ignore System Haptics Setting: Ignora la configuració hàptica del sistema
     Share Menu Playlist: Llista de reproducció per als vídeos compartits

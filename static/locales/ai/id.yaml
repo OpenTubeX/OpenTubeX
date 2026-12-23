@@ -857,6 +857,9 @@ Settings:
     Exact Publish Dates:
       Label: Tampilkan tanggal publikasi yang tepat
       Description: Tampilkan tanggal, bukan waktu seperti “2 minggu yang lalu”. Daftar yang tidak diberi tanggal tepat oleh YouTube, seperti hasil pencarian, tetap menampilkan waktu relatif. Di feed langganan, video terbaru mendapatkan tanggal pada penyegaran berikutnya.
+    Days in Durations:
+      Label: Tampilkan hari pada durasi panjang
+      Description: Tampilkan waktu 24 jam atau lebih sebagai “1:10:04:50”, dengan hari di depan, bukan “34:04:50”.
     Haptic Feedback: Umpan balik haptik
     Ignore System Haptics Setting: Abaikan setelan haptik sistem
     Share Menu Playlist: Daftar putar untuk video yang dibagikan

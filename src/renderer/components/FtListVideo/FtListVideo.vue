@@ -820,7 +820,7 @@ const relativeTimeNow = useRelativeTimeClock()
 let relativeTimeDataLoadedAt = Date.now()
 let relativeTimeClockAtLoad = relativeTimeNow.value
 const lengthSeconds = ref(0)
-const duration = ref('')
+const duration = computed(() => formatDurationAsTimestamp(lengthSeconds.value))
 const published = ref(undefined)
 const displayedUploadedTime = computed(() => {
   if (uploadedTimeIsRelative.value && published.value) {
@@ -2918,10 +2918,8 @@ function lacksOwnDuration() {
 function resolveDuration() {
   if (lacksOwnDuration() && historyEntryExists.value) {
     lengthSeconds.value = historyEntry.value.lengthSeconds
-    duration.value = formatDurationAsTimestamp(historyEntry.value.lengthSeconds)
   } else {
     lengthSeconds.value = props.data.lengthSeconds
-    duration.value = formatDurationAsTimestamp(props.data.lengthSeconds)
   }
 }
 

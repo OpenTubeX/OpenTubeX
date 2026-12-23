@@ -829,6 +829,9 @@ Settings:
     Exact Publish Dates:
       Label: Afficher les dates de publication exactes
       Description: Afficher des dates au lieu de durées comme « il y a 2 semaines ». Les listes pour lesquelles YouTube ne donne pas de date exacte, comme les résultats de recherche, gardent la durée relative. Dans les flux d’abonnements, les vidéos les plus récentes obtiennent leur date à la prochaine actualisation.
+    Days in Durations:
+      Label: Afficher les jours dans les longues durées
+      Description: Afficher les durées de 24 heures ou plus sous la forme « 1:10:04:50 », avec les jours en premier, au lieu de « 34:04:50 ».
     Haptic Feedback: Retour haptique
     Ignore System Haptics Setting: Ignorer le réglage haptique du système
     Share Menu Playlist: Playlist pour les vidéos partagées

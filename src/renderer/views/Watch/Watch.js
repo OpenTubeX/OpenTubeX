@@ -82,7 +82,6 @@ import { parseLocalVideoMusicTracks, parseVideoMusicTracks } from '../../helpers
 import {
   buildChaptersVttFile,
   buildVTTFileLocally,
-  formatDurationAsTimestamp,
   formatNumber,
   formatSubscriberCount,
   getOembedTitle,
@@ -2414,7 +2413,6 @@ export default defineComponent({
 
               chapters.push({
                 title: chapter.title.text,
-                timestamp: formatDurationAsTimestamp(start),
                 startSeconds: start,
                 endSeconds: 0,
                 thumbnail: chapter.thumbnail[0]
@@ -2430,7 +2428,6 @@ export default defineComponent({
                 if (item instanceof YTNodes.MacroMarkersListItem) {
                   chapters.push({
                     title: item.title.text,
-                    timestamp: item.time_description.text,
                     startSeconds: Utils.timeToSeconds(item.time_description.text),
                     endSeconds: 0,
                     thumbnail: item.thumbnail[0]
@@ -3219,7 +3216,7 @@ export default defineComponent({
     extractChaptersFromDescription: function (description) {
       if (description == null) { return [] }
 
-      /** @type {{title: string, timestamp: string, startSeconds: number, endSeconds: number}[]} */
+      /** @type {{title: string, startSeconds: number, endSeconds: number}[]} */
       const chapters = []
 
       // HH:MM:SS Text
@@ -3230,7 +3227,7 @@ export default defineComponent({
       // MM:SS - Text
       // HH:MM:SS - HH:MM:SS - Text // end timestamp is ignored, separator is one of '-', '–', '—'
       // HH:MM - HH:MM - Text // end timestamp is ignored
-      const chapterMatches = description.matchAll(/^(?<timestamp>((?<hours>\d+):)?(?<minutes>\d+):(?<seconds>\d+))(?!:\d)(\s*[–—-]\s*(?:\d+:){1,2}\d+)?(?:\s*:\s*|\s+([–—•-]\s*)?)(?<title>.+)$/gm)
+      const chapterMatches = description.matchAll(/^((?<hours>\d+):)?(?<minutes>\d+):(?<seconds>\d+)(?!:\d)(\s*[–—-]\s*(?:\d+:){1,2}\d+)?(?:\s*:\s*|\s+([–—•-]\s*)?)(?<title>.+)$/gm)
 
       for (const { groups } of chapterMatches) {
         let start = 60 * Number(groups.minutes) + Number(groups.seconds)
@@ -3246,7 +3243,6 @@ export default defineComponent({
 
         chapters.push({
           title: groups.title.trim(),
-          timestamp: groups.timestamp,
           startSeconds: start,
           endSeconds: 0
         })

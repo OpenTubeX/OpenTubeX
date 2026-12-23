@@ -490,9 +490,6 @@
   flex-direction: column;
   gap: 2px;
   list-style: none;
-
-  /* The category icons pick their colors with light-dark(). */
-  color-scheme: var(--native-color-scheme);
 }
 
 .settingsSearchResult {

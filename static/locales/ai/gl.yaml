@@ -862,6 +862,9 @@ Settings:
     Exact Publish Dates:
       Label: Amosar as datas de publicación exactas
       Description: Amosa datas en lugar de tempos como «hai 2 semanas». As listas nas que YouTube non dá unha data exacta, como os resultados de busca, conservan o tempo relativo. Nos fluxos de subscricións, os vídeos máis recentes obteñen as datas na próxima actualización.
+    Days in Durations:
+      Label: Amosar os días nas duracións longas
+      Description: Amosar os tempos de 24 horas ou máis como «1:10:04:50», cos días diante, en lugar de «34:04:50».
     Haptic Feedback: Resposta háptica
     Ignore System Haptics Setting: Ignorar a configuración háptica do sistema
     Share Menu Playlist: Lista de reprodución para vídeos compartidos

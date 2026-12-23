@@ -978,6 +978,9 @@ Settings:
     Exact Publish Dates:
       Label: Rodyti tikslias paskelbimo datas
       Description: Rodyti datas vietoj laiko, pvz., „prieš 2 savaites“. Sąrašuose, kuriems „YouTube“ nepateikia tikslios datos, pvz., paieškos rezultatuose, lieka santykinis laikas. Prenumeratų srautuose naujausi vaizdo įrašai gaus datas per kitą atnaujinimą.
+    Days in Durations:
+      Label: Rodyti dienas ilgose trukmėse
+      Description: Rodyti 24 valandų ar ilgesnį laiką kaip „1:10:04:50“, su dienomis pradžioje, o ne „34:04:50“.
     Haptic Feedback: Haptinis atsakas
     Ignore System Haptics Setting: Nepaisyti sistemos haptikos nustatymo
     Share Menu Playlist: Grojaraštis bendrinamiems vaizdo įrašams

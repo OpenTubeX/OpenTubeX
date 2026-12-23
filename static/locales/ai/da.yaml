@@ -868,6 +868,9 @@ Settings:
     Exact Publish Dates:
       Label: Vis præcise udgivelsesdatoer
       Description: Vis datoer i stedet for tider som “for 2 uger siden”. Lister, hvor YouTube ikke angiver en præcis dato, f.eks. søgeresultater, beholder den relative tid. I abonnementsfeeds får de nyeste videoer datoer ved næste opdatering.
+    Days in Durations:
+      Label: Vis dage i lange varigheder
+      Description: Vis tider på 24 timer eller mere som “1:10:04:50”, med dage først, i stedet for “34:04:50”.
     Haptic Feedback: Haptisk feedback
     Ignore System Haptics Setting: Ignorer systemets indstilling for haptisk feedback
     Share Menu Playlist: Playliste til delte videoer

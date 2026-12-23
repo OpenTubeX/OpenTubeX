@@ -669,7 +669,6 @@
   padding-inline: 1em;
   border-inline-start: 0.25em solid;
   border-inline-start-color: var(--change-log-alert-color);
-  color-scheme: var(--native-color-scheme);
 }
 
 /* Like GitHub, a title row with the type's icon and name */

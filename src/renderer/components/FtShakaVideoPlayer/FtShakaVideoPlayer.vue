@@ -1495,6 +1495,11 @@ watch(showPlaybackRateAdjustedTimestamp, () => {
   events.dispatchEvent(new CustomEvent('timeDisplaySettingsChanged'))
 })
 
+// Read by every time Shaka formats (see the shaka-player patch)
+watch(() => store.getters.getShowDaysInDurations, showDays => {
+  shaka.ui.Overlay.ftShowDays = showDays
+}, { immediate: true })
+
 const fullscreenOrientation = useFullscreenOrientation({
   ...playerContext,
   musicAudio,

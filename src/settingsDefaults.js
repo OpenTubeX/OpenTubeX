@@ -718,6 +718,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     showExactPublishDates: false,
 
     // The settings below have side effects
+    // Times past 24 hours as 1:10:04:50 instead of 34:04:50
+    showDaysInDurations: false,
     useAITranslationCompletions: true,
     currentLocale: 'system',
     reducedMotion: 'system',

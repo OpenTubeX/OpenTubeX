@@ -880,6 +880,9 @@ Settings:
     Exact Publish Dates:
       Label: Genaues Veröffentlichungsdatum anzeigen
       Description: Datum statt Angaben wie „vor 2 Wochen“ anzeigen. Listen, für die YouTube kein genaues Datum liefert, etwa Suchergebnisse, behalten die relative Angabe. In Abo-Feeds zeigen die neuesten Videos das Datum nach der nächsten Aktualisierung.
+    Days in Durations:
+      Label: Tage in langen Zeitangaben anzeigen
+      Description: Zeiten ab 24 Stunden als „1:10:04:50“ mit vorangestellten Tagen statt als „34:04:50“ anzeigen.
     Language Default: Sprachvorgabe
     Use AI Translation Completions: Fehlende Übersetzungen durch KI-generierte ergänzen
     Preferred API Backend:

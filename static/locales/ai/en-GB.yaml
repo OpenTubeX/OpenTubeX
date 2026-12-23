@@ -836,6 +836,9 @@ Settings:
     Exact Publish Dates:
       Label: Show exact publish dates
       Description: Show dates instead of times like ‘2 weeks ago’. Lists where YouTube gives no exact date, such as search results, keep the relative time. In subscription feeds, the newest videos get dates on the next refresh.
+    Days in Durations:
+      Label: Show days in long durations
+      Description: Show times of 24 hours or more as ‘1:10:04:50’, with days first, instead of ‘34:04:50’.
     Haptic Feedback: Haptic feedback
     Ignore System Haptics Setting: Ignore system haptics setting
     Share Menu Playlist: Playlist for shared videos

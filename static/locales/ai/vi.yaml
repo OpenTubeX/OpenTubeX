@@ -857,6 +857,9 @@ Settings:
     Exact Publish Dates:
       Label: Hiển thị ngày phát hành chính xác
       Description: Hiển thị ngày thay cho thời gian như “2 tuần trước”. Những danh sách mà YouTube không cung cấp ngày chính xác, chẳng hạn như kết quả tìm kiếm, vẫn giữ thời gian tương đối. Trong bảng tin đăng ký, các video mới nhất sẽ có ngày trong lần làm mới tiếp theo.
+    Days in Durations:
+      Label: Hiển thị số ngày trong thời lượng dài
+      Description: Hiển thị thời gian từ 24 giờ trở lên dưới dạng “1:10:04:50”, với số ngày ở đầu, thay vì “34:04:50”.
     Haptic Feedback: Phản hồi xúc giác
     Ignore System Haptics Setting: Bỏ qua cài đặt xúc giác của hệ thống
     Share Menu Playlist: Danh sách phát cho video được chia sẻ

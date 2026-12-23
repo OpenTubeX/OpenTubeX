@@ -957,6 +957,9 @@ Settings:
     Exact Publish Dates:
       Label: 정확한 게시일 표시
       Description: "“2주 전”과 같은 시간 대신 날짜를 표시합니다. 검색 결과처럼 YouTube가 정확한 날짜를 제공하지 않는 목록에는 상대적인 시간이 그대로 표시됩니다. 구독 피드에서는 다음 새로 고침 때 최신 동영상에 날짜가 표시됩니다."
+    Days in Durations:
+      Label: 긴 시간에 일수 표시
+      Description: 24시간 이상의 시간을 ‘34:04:50’ 대신 일수를 앞에 붙여 ‘1:10:04:50’으로 표시합니다.
     Haptic Feedback: 햅틱 피드백
     Ignore System Haptics Setting: 시스템 햅틱 설정 무시
     Share Menu Playlist: 공유한 동영상을 저장할 재생목록

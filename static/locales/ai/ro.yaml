@@ -857,6 +857,9 @@ Settings:
     Exact Publish Dates:
       Label: Afișează datele exacte ale publicării
       Description: Afișează date în locul unor intervale precum „acum 2 săptămâni”. Listele pentru care YouTube nu oferă o dată exactă, cum ar fi rezultatele căutării, păstrează timpul relativ. În fluxurile de abonamente, cele mai noi videoclipuri primesc datele la următoarea reîmprospătare.
+    Days in Durations:
+      Label: Afișează zilele la duratele lungi
+      Description: Afișează timpii de 24 de ore sau mai mult ca „1:10:04:50”, cu zilele la început, în loc de „34:04:50”.
     Haptic Feedback: Feedback haptic
     Ignore System Haptics Setting: Ignoră setarea haptică a sistemului
     Share Menu Playlist: Listă de redare pentru videoclipurile distribuite

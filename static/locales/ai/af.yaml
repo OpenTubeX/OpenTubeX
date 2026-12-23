@@ -1066,6 +1066,9 @@ Settings:
     Exact Publish Dates:
       Label: Wys presiese publikasiedatums
       Description: Wys datums in plaas van tye soos “2 weke gelede”. Lyste waarvoor YouTube geen presiese datum gee nie, soos soekresultate, behou die relatiewe tyd. In intekeningvoere kry die nuutste video’s datums by die volgende verversing.
+    Days in Durations:
+      Label: Wys dae in lang tydsduur
+      Description: Wys tye van 24 uur of meer as “1:10:04:50”, met dae eerste, in plaas van “34:04:50”.
     Haptic Feedback: Haptiese terugvoer
     Ignore System Haptics Setting: Ignoreer stelsel se haptiese instelling
     Share Menu Playlist: Afspeellys vir gedeelde video’s
