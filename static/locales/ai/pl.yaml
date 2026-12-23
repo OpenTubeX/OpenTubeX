@@ -583,7 +583,7 @@ Settings:
       Tooltip: Odtwarzaj animowane obrazy w komentarzach i odpowiedziach bez najeżdżania na nie kursorem. Opcja „Ogranicz animacje” zatrzymuje je w miejscu.
     Exact Publish Dates:
       Label: Pokazuj dokładne daty publikacji
-      Description: Pokazuj daty zamiast czasu w rodzaju „2 tygodnie temu”. Listy, dla których YouTube nie podaje dokładnej daty, np. wyniki wyszukiwania, zachowują czas względny. Kanały subskrypcji otrzymają daty przy następnym odświeżeniu.
+      Description: Pokazuj daty zamiast czasu w rodzaju „2 tygodnie temu”. Listy, dla których YouTube nie podaje dokładnej daty, np. wyniki wyszukiwania, zachowują czas względny. W kanałach subskrypcji najnowsze filmy otrzymają daty przy następnym odświeżeniu.
     Haptic Feedback: Reakcja haptyczna
     Ignore System Haptics Setting: Ignoruj systemowe ustawienie haptyki
     Share Menu Playlist: Playlista dla udostępnionych filmów

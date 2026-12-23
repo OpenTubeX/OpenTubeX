@@ -810,7 +810,7 @@ Settings:
       Tooltip: Reproduz as imagens animadas dos comentários e das respostas sem ter de passar o cursor por cima. Com Movimento reduzido ficam paradas.
     Exact Publish Dates:
       Label: Mostrar datas de publicação exatas
-      Description: Mostra datas em vez de tempos como «há 2 semanas». As listas em que o YouTube não fornece uma data exata, como os resultados da pesquisa, mantêm o tempo relativo. Os feeds de subscrições recebem as datas na próxima atualização.
+      Description: Mostra datas em vez de tempos como «há 2 semanas». As listas em que o YouTube não fornece uma data exata, como os resultados da pesquisa, mantêm o tempo relativo. Nos feeds de subscrições, os vídeos mais recentes recebem as datas na próxima atualização.
     Haptic Feedback: Feedback háptico
     Ignore System Haptics Setting: Ignorar a definição háptica do sistema
     Share Menu Playlist: Lista de reprodução para vídeos partilhados

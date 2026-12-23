@@ -855,7 +855,7 @@ Settings:
       Tooltip: Redă imaginile animate din comentarii și răspunsuri fără a trece cu cursorul peste ele. Mișcarea redusă le păstrează nemișcate.
     Exact Publish Dates:
       Label: Afișează datele exacte ale publicării
-      Description: Afișează date în locul unor intervale precum „acum 2 săptămâni”. Listele pentru care YouTube nu oferă o dată exactă, cum ar fi rezultatele căutării, păstrează timpul relativ. Fluxurile de abonamente primesc datele la următoarea reîmprospătare.
+      Description: Afișează date în locul unor intervale precum „acum 2 săptămâni”. Listele pentru care YouTube nu oferă o dată exactă, cum ar fi rezultatele căutării, păstrează timpul relativ. În fluxurile de abonamente, cele mai noi videoclipuri primesc datele la următoarea reîmprospătare.
     Haptic Feedback: Feedback haptic
     Ignore System Haptics Setting: Ignoră setarea haptică a sistemului
     Share Menu Playlist: Listă de redare pentru videoclipurile distribuite

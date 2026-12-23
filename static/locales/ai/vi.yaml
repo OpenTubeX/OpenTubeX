@@ -855,7 +855,7 @@ Settings:
       Tooltip: Phát ảnh động trong bình luận và câu trả lời mà không cần di chuột lên. Giảm chuyển động sẽ giữ chúng đứng yên.
     Exact Publish Dates:
       Label: Hiển thị ngày phát hành chính xác
-      Description: Hiển thị ngày thay cho thời gian như “2 tuần trước”. Những danh sách mà YouTube không cung cấp ngày chính xác, chẳng hạn như kết quả tìm kiếm, vẫn giữ thời gian tương đối. Bảng tin đăng ký sẽ có ngày trong lần làm mới tiếp theo.
+      Description: Hiển thị ngày thay cho thời gian như “2 tuần trước”. Những danh sách mà YouTube không cung cấp ngày chính xác, chẳng hạn như kết quả tìm kiếm, vẫn giữ thời gian tương đối. Trong bảng tin đăng ký, các video mới nhất sẽ có ngày trong lần làm mới tiếp theo.
     Haptic Feedback: Phản hồi xúc giác
     Ignore System Haptics Setting: Bỏ qua cài đặt xúc giác của hệ thống
     Share Menu Playlist: Danh sách phát cho video được chia sẻ

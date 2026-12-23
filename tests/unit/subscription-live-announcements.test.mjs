@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 
+import { waitUnlessAborted } from '../../src/renderer/helpers/abortable.js'
 import {
   lacksExactPublicationDates,
   mergeExactPublicationDates,
@@ -31,7 +32,7 @@ const announcementTime = Date.parse('2026-10-20T12:00:00Z')
 const estimatedTime = Date.parse('2026-10-19T12:00:00Z')
 const exactTime = Date.parse('2026-10-18T20:00:00Z')
 
-function fetchLiveTab(showScheduledLiveStreamsFirst, { activeRefresh = null, showExactPublishDates = false, cachedVideos = [] } = {}) {
+function fetchLiveTab(showScheduledLiveStreamsFirst, { activeRefresh = null, showExactPublishDates = false, cachedVideos = [], beforeParse = async () => {} } = {}) {
   const requests = []
   const getChannelLiveLocal = vm.runInNewContext(`${harnessSource}; getChannelLiveLocal`, {
     AbortSignal,
@@ -62,9 +63,11 @@ function fetchLiveTab(showScheduledLiveStreamsFirst, { activeRefresh = null, sho
       signal.throwIfAborted()
       return { ok: true, text: async () => '' }
     },
-    parseRssFeedOffThread: async () => ({
-      videos: [{ videoId: 'scheduled', published: announcementTime }, { videoId: 'past', published: exactTime }]
-    })
+    parseRssFeedOffThread: async () => {
+      await beforeParse()
+      return { videos: [{ videoId: 'scheduled', published: announcementTime }, { videoId: 'past', published: exactTime }] }
+    },
+    waitUnlessAborted
   })
 
   return { requests, result: getChannelLiveLocal({ id: CHANNEL_ID }, key => key, []) }
@@ -88,6 +91,17 @@ test('stops the RSS lookup when the refresh is cancelled', async () => {
 
   assert.equal(videos[0].subscriptionFeedPublished, undefined)
   assert.equal(requests.length, 1)
+})
+
+test('stops waiting for a stalled RSS parser when the refresh is cancelled', async () => {
+  const controller = new AbortController()
+  const { result } = fetchLiveTab(false, {
+    activeRefresh: { controller },
+    beforeParse: () => { controller.abort(); return new Promise(() => {}) }
+  })
+  const { videos } = await result
+
+  assert.equal(videos[0].subscriptionFeedPublished, undefined)
 })
 
 test('looks up exact dates only when the cards show them and the newest video lacks one', async () => {

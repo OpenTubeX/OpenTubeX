@@ -242,7 +242,7 @@ export function fillYatteeVideoAuthors(videos, channelId, channelName = '') {
  * that appeared since then are looked up, because each lookup makes the server
  * extract the whole video. Failed lookups are marked, so the next refresh retries them.
  * @param {{ videoId: string, published?: number, isYatteePublicationDateMissing?: boolean }[]} shorts
- * @param {{ videoId: string, published?: number, isPublishedExact?: boolean, isYatteePublicationDateMissing?: boolean }[] | undefined} cachedShorts the channel's Shorts from the previous refresh
+ * @param {{ videoId: string, published?: number, isYatteePublicationDateMissing?: boolean }[] | undefined} cachedShorts the channel's Shorts from the previous refresh
  * @param {(videoId: string) => Promise<{ published?: number }>} getVideo
  */
 export async function fillYatteeShortDates(shorts, cachedShorts, getVideo) {
@@ -254,9 +254,7 @@ export async function fillYatteeShortDates(shorts, cachedShorts, getVideo) {
 
     const cachedShort = cached.get(short.videoId)
     if (cachedShort && !cachedShort.isYatteePublicationDateMissing) {
-      return Number.isFinite(cachedShort.published)
-        ? { ...short, published: cachedShort.published, ...(cachedShort.isPublishedExact === true ? { isPublishedExact: true } : {}) }
-        : short
+      return Number.isFinite(cachedShort.published) ? { ...short, published: cachedShort.published, isPublishedExact: true } : short
     }
 
     try {

@@ -1064,7 +1064,7 @@ Settings:
       Tooltip: Speel geanimeerde prente in kommentaar en antwoorde sonder om daaroor te beweeg. Verminderde beweging hou hulle stil.
     Exact Publish Dates:
       Label: Wys presiese publikasiedatums
-      Description: Wys datums in plaas van tye soos “2 weke gelede”. Lyste waarvoor YouTube geen presiese datum gee nie, soos soekresultate, behou die relatiewe tyd. Intekeningvoere kry die datums by hul volgende verversing.
+      Description: Wys datums in plaas van tye soos “2 weke gelede”. Lyste waarvoor YouTube geen presiese datum gee nie, soos soekresultate, behou die relatiewe tyd. In intekeningvoere kry die nuutste video’s datums by die volgende verversing.
     Haptic Feedback: Haptiese terugvoer
     Ignore System Haptics Setting: Ignoreer stelsel se haptiese instelling
     Share Menu Playlist: Afspeellys vir gedeelde video’s

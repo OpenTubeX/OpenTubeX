@@ -977,7 +977,7 @@ Settings:
       Tooltip: Predvajaj animirane slike v komentarjih in odgovorih, ne da bi se z miško pomaknili nadnje. Zmanjšano gibanje jih ohrani pri miru.
     Exact Publish Dates:
       Label: Prikaži točne datume objave
-      Description: Prikaži datume namesto časov, kot je »pred 2 tednoma«. Seznami, za katere YouTube ne navede točnega datuma, na primer rezultati iskanja, ohranijo relativni čas. Viri naročnin dobijo datume ob naslednji osvežitvi.
+      Description: Prikaži datume namesto časov, kot je »pred 2 tednoma«. Seznami, za katere YouTube ne navede točnega datuma, na primer rezultati iskanja, ohranijo relativni čas. V virih naročnin dobijo najnovejši videoposnetki datume ob naslednji osvežitvi.
     Haptic Feedback: Haptični odziv
     Ignore System Haptics Setting: Prezri sistemsko nastavitev haptike
     Share Menu Playlist: Seznam predvajanja za deljene videoposnetke

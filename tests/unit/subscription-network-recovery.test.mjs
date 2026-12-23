@@ -14,14 +14,13 @@ import { createNetworkRecovery } from '../../src/renderer/helpers/networkRecover
 import { createAbortError } from '../../src/renderer/helpers/api/requestErrors.js'
 import { createSubscriptionNetworkRecovery, SubscriptionNetworkError } from '../../src/renderer/helpers/subscriptionNetworkRecovery.js'
 import { mapConcurrently } from '../../src/renderer/helpers/concurrent-map.js'
-import { hasExactPublicationDate } from '../../src/renderer/helpers/feed-metadata.js'
 import { waitForPlaybackStartup } from '../../src/renderer/helpers/playbackStartup.js'
 import { waitUnlessAborted } from '../../src/renderer/helpers/abortable.js'
 import { buildRequestDiagnostic, classifyRequestFailure, formatRequestDiagnostic } from '../../src/renderer/helpers/api/requestDiagnostics.js'
 import { getSubscriptionsForFeed, listsSubscriptionChannelError } from '../../src/renderer/helpers/subscription-channels.js'
 import { filterSubscriptionsForFeed } from '../../src/renderer/helpers/subscription-groups.js'
 import { extractAssignedJsonObject } from '../../src/renderer/helpers/assigned-json.js'
-import { getSubscriptionVideoSortTimestamp, updateUpcomingPremiereState, reconcileFetchedSubscriptionEntries } from '../../src/renderer/helpers/subscription-entries.js'
+import { getSubscriptionVideoSortTimestamp, mergeExactPublicationDates, updateUpcomingPremiereState, reconcileFetchedSubscriptionEntries } from '../../src/renderer/helpers/subscription-entries.js'
 import { usesInvidiousApi } from '../../src/apiBackends.js'
 import { canKeepSubscriptionFeedWithoutNewUploads, hasNoNewSubscriptionUploads, isSubscriptionFeedRecentlyFetched } from '../../src/renderer/helpers/subscriptionUploadCheck.js'
 import { selectSubscriptionCollaborationChecks } from '../../src/renderer/helpers/subscriptionCollaborationChecks.js'
@@ -137,7 +136,6 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     },
     createSubscriptionNetworkRecovery,
     SubscriptionNetworkError,
-    hasExactPublicationDate,
     mapConcurrently,
     waitForPlaybackStartup,
     waitForPageGestures: async () => {},
@@ -149,6 +147,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     getSubscriptionsForFeed,
     listsSubscriptionChannelError,
     filterSubscriptionsForFeed,
+    mergeExactPublicationDates,
     reconcileFetchedSubscriptionEntries,
     canKeepSubscriptionFeedWithoutNewUploads,
     hasNoNewSubscriptionUploads,
@@ -316,6 +315,34 @@ test('with Faster Subscription Refresh, a scraper refresh keeps cached feeds who
   assert.equal(app.writes.some(write => write.value?.channelId === 'UC0'), false)
   assert.ok(app.reports.includes('UC0:videos'), 'kept feeds still give upload notifications their baseline')
   assert.deepEqual(app.events, ['completed', 'finished'])
+})
+
+test('with Faster Subscription Refresh, a kept feed gets the exact dates that its upload feed lists', async () => {
+  const now = Date.now()
+  const exact = Math.floor(now / 1000) * 1000 - 5_400_000
+  const app = createRefresh({
+    feed: 'Videos',
+    useRssFeeds: false,
+    channelFeeds: { UC0: `<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015"><author><name>Channel</name></author><entry><yt:videoId>known0</yt:videoId><title>Upload</title><link rel="alternate" href="https://www.youtube.com/watch?v=known0"/><published>${new Date(exact).toISOString()}</published></entry></feed>` }
+  })
+  const timestamp = new Date(now - 1_800_000)
+  app.getters.getActiveProfile.subscriptions = [{ id: 'UC0' }]
+  app.getters.getVideoCache = { UC0: { timestamp, videos: [{ videoId: 'known0', published: now - 3_600_000 }] } }
+  app.getters.getFastSubscriptionRefresh = true
+  app.getters.getShowExactPublishDates = true
+  app.reconnect()
+  await app.refresh({ t: key => key })
+
+  // Still counts as fetched when it was, so the next full fetch isn't delayed
+  const writes = app.writes.filter(write => write.key === 'updateSubscriptionVideosCacheByChannel')
+  assert.deepEqual(JSON.parse(JSON.stringify(writes.map(write => write.value))), [
+    { channelId: 'UC0', videos: [{ videoId: 'known0', published: exact, isPublishedExact: true }], timestamp: timestamp.toISOString() }
+  ])
+  assert.equal(app.requests.includes('UC0'), false, 'the Videos tab is not loaded')
+
+  app.getters.getVideoCache = { UC0: { timestamp, videos: writes[0].value.videos } }
+  await app.refresh({ t: key => key })
+  assert.equal(app.writes.filter(write => write.key === 'updateSubscriptionVideosCacheByChannel').length, 1, 'dated feeds are not written again')
 })
 
 test('with collaborations included, the refresh keeps unchanged feeds and checks due Home tabs after it finished', async () => {

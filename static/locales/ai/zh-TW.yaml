@@ -855,7 +855,7 @@ Settings:
       Tooltip: 不需將滑鼠停在上面，即可播放留言和回覆中的動畫圖片。開啟「減少動態效果」時，它們會保持靜止。
     Exact Publish Dates:
       Label: 顯示準確的發布日期
-      Description: 顯示日期，而不是「2 週前」這類時間。對於 YouTube 未提供準確日期的清單（例如搜尋結果），仍會顯示相對時間。訂閱動態會在下次重新整理時取得日期。
+      Description: 顯示日期，而不是「2 週前」這類時間。對於 YouTube 未提供準確日期的清單（例如搜尋結果），仍會顯示相對時間。在訂閱動態中，最新的影片會在下次重新整理時取得日期。
     Haptic Feedback: 觸覺回饋
     Ignore System Haptics Setting: 忽略系統觸覺設定
     Share Menu Playlist: 用於分享影片的播放清單

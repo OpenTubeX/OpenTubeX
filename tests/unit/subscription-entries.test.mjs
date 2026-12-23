@@ -266,10 +266,12 @@ test('keeps videos with an estimated date below newer ones with an exact date', 
     video('newest', now - 26 * HOUR, { isPublishedExact: true }),
     video('newer', now - 30 * HOUR, { isPublishedExact: true }),
     video('older', now - 24 * HOUR),
-    video('oldest', now - 48 * HOUR)
+    video('oldest', now - 48 * HOUR),
+    // Follow the uploads, whatever their date
+    video('collaboration', now - 2 * HOUR, { isCollaboration: true })
   ], [video('older', now - 24 * HOUR)], 'videoId', now - HOUR)
 
-  assert.deepEqual(reconciled.map(entry => entry.published), [now - 26 * HOUR, now - 30 * HOUR, now - 30 * HOUR, now - 48 * HOUR])
+  assert.deepEqual(reconciled.map(entry => entry.published), [now - 26 * HOUR, now - 30 * HOUR, now - 30 * HOUR, now - 48 * HOUR, now - 2 * HOUR])
 })
 
 test('prefers enriched Invidious metadata over a cached fallback date', () => {

@@ -855,7 +855,7 @@ Settings:
       Tooltip: Spill av animerte bilder i kommentarer og svar uten å holde pekeren over dem. Redusert bevegelse holder dem stille.
     Exact Publish Dates:
       Label: Vis nøyaktige publiseringsdatoer
-      Description: Vis datoer i stedet for tider som «for 2 uker siden». Lister der YouTube ikke oppgir en nøyaktig dato, for eksempel søkeresultater, beholder den relative tiden. Abonnementsfeeder får datoene ved neste oppdatering.
+      Description: Vis datoer i stedet for tider som «for 2 uker siden». Lister der YouTube ikke oppgir en nøyaktig dato, for eksempel søkeresultater, beholder den relative tiden. I abonnementsfeeder får de nyeste videoene datoer ved neste oppdatering.
     Haptic Feedback: Haptisk tilbakemelding
     Ignore System Haptics Setting: Ignorer systemets innstilling for haptisk tilbakemelding
     Share Menu Playlist: Spilleliste for delte videoer

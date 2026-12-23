@@ -144,6 +144,11 @@ const SUBSCRIPTION_FETCH_BATCH_DELAY_MS = 2000
 // concurrent fetches keep touch input and tab animations smooth.
 const SUBSCRIPTION_FETCH_CONCURRENCY = process.env.IS_CAPACITOR ? 4 : 8
 const RSS_ENRICHMENT_CONCURRENCY = 3
+const UPLOAD_CACHE_ACTIONS = {
+  videos: 'updateSubscriptionVideosCacheByChannel',
+  shorts: 'updateSubscriptionShortsCacheByChannel',
+  live: 'updateSubscriptionLiveCacheByChannel'
+}
 const RSS_ENRICHMENT_TIMEOUT_MS = 15_000
 const COLLABORATION_CHECK_CONCURRENCY = 2
 const COLLABORATION_CHECK_TIMEOUT_MS = 30_000
@@ -752,7 +757,6 @@ function getChannelUploads(channelId, invidious = false) {
 
   const promise = (async () => {
     if (invidious && !hasInvidiousRssFeeds()) return null
-    // Cancelling the refresh must not wait for this optional lookup.
     const signal = AbortSignal.any([
       AbortSignal.timeout(RSS_ENRICHMENT_TIMEOUT_MS),
       ...(activeRefresh ? [activeRefresh.controller.signal] : [])
@@ -777,9 +781,9 @@ function getChannelUploads(channelId, invidious = false) {
 }
 
 /**
- * With Faster Subscription Refresh, returns the cached entries when they can
- * be kept because the channel's upload feed lists nothing new for them,
- * otherwise null. A failed check
+ * With Faster Subscription Refresh, returns the cache entry and the channel's
+ * uploads when the entry can be kept because its upload feed lists nothing new
+ * for it, otherwise null. A failed check
  * falls through to the full fetch, which handles the errors.
  * @param {'videos' | 'shorts' | 'live'} feed
  * @param {string} channelId
@@ -810,7 +814,7 @@ async function getUnchangedSubscriptionFeed(feed, channelId, backend) {
     .map(video => video.videoId))
   return canKeepSubscriptionFeedWithoutNewUploads(cacheEntry, Date.now()) &&
     hasNoNewSubscriptionUploads(feed, cacheEntry, uploads, knownVideoIds)
-    ? cacheEntry.videos
+    ? { cacheEntry, uploads }
     : null
 }
 
@@ -894,8 +898,17 @@ function startSubscriptionCollaborationChecks(channels) {
  * @returns {Promise<boolean>} Whether the cached feed was kept
  */
 async function keepUnchangedSubscriptionFeed(feed, channel, backend, t) {
-  const videos = await getUnchangedSubscriptionFeed(feed, channel.id, backend)
-  if (videos === null) return false
+  const unchanged = await getUnchangedSubscriptionFeed(feed, channel.id, backend)
+  if (unchanged === null) return false
+  let { videos } = unchanged.cacheEntry
+  if (store.getters.getShowExactPublishDates) {
+    // Entries cached before the setting was on lack exact dates
+    const dated = mergeExactPublicationDates(videos, unchanged.uploads)
+    if (dated.some((video, index) => video !== videos[index])) {
+      videos = dated
+      await store.dispatch(UPLOAD_CACHE_ACTIONS[feed], { channelId: channel.id, videos, timestamp: unchanged.cacheEntry.timestamp })
+    }
+  }
   await startAutomaticDownloadsForChannel(channel, videos, feed, t, electronRefreshOwnerTabId)
   reportSubscriptionUploads(channel.id, feed, videos)
   return true
@@ -1273,8 +1286,10 @@ export async function enrichScrapedPublicationDates(
     lacksExactPublicationDates(videos, (feed === 'live' ? getLiveCache : getVideoCache)[channelId]?.videos)
   if (!needsAnnouncements && !needsExactDates) return videos
 
-  const uploads = await getChannelUploads(channelId, invidious)
-  if (uploads === null) return videos
+  const lookup = getChannelUploads(channelId, invidious)
+  // Cancelling the refresh must not wait for this optional lookup, not even for its parsing.
+  const uploads = activeRefresh ? await waitUnlessAborted(lookup, activeRefresh.controller.signal) : await lookup
+  if (uploads == null) return videos
 
   const positioned = needsAnnouncements ? mergeUpcomingSubscriptionFeedPublished(videos, uploads) : videos
   return getShowExactPublishDates ? mergeExactPublicationDates(positioned, uploads) : positioned

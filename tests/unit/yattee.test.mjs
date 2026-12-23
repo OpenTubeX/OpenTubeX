@@ -330,7 +330,7 @@ test('Shorts dates come from earlier refreshes and lookups of new Shorts only', 
   assert.deepEqual(await fillYatteeShortDates(shorts, undefined, getVideo), shorts)
   assert.deepEqual(lookups, [])
 
-  const cached = [{ videoId: 'known', published: 1_600_000_000_000, isPublishedExact: true }, { videoId: 'undated' }]
+  const cached = [{ videoId: 'known', published: 1_600_000_000_000 }, { videoId: 'undated' }]
   assert.deepEqual(await fillYatteeShortDates(shorts, cached, getVideo), [
     { videoId: 'new', published: 1_700_000_000_000, isPublishedExact: true },
     { videoId: 'known', published: 1_600_000_000_000, isPublishedExact: true },

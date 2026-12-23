@@ -727,7 +727,7 @@ Settings:
       Tooltip: Esita kommentaaride ja vastuste animeeritud pilte ilma kursorit nende kohale viimata. Vähendatud liikumine hoiab need paigal.
     Exact Publish Dates:
       Label: Näita täpseid avaldamiskuupäevi
-      Description: Näita kuupäevi aegade asemel, nagu „2 nädalat tagasi“. Loendid, mille puhul YouTube täpset kuupäeva ei anna, näiteks otsingutulemused, säilitavad suhtelise aja. Tellimuste vood saavad kuupäevad järgmisel värskendamisel.
+      Description: Näita kuupäevi aegade asemel, nagu „2 nädalat tagasi“. Loendid, mille puhul YouTube täpset kuupäeva ei anna, näiteks otsingutulemused, säilitavad suhtelise aja. Tellimuste voogudes saavad uusimad videod kuupäevad järgmisel värskendamisel.
     Haptic Feedback: Haptiline tagasiside
     Ignore System Haptics Setting: Eira süsteemi haptika seadet
     Share Menu Playlist: Esitusloend jagatud videote jaoks

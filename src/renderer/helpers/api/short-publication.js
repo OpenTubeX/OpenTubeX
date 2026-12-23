@@ -1,6 +1,5 @@
 import { extractAssignedJsonObject } from '../assigned-json.js'
 import { mapConcurrently } from '../concurrent-map.js'
-import { hasExactPublicationDate } from '../feed-metadata.js'
 
 // YouTube's RSS feeds list a channel's 15 newest uploads
 const RSS_FEED_ENTRY_COUNT = 15
@@ -19,14 +18,14 @@ let watchPagesPausedUntil = 0
  * @param {any[]} entries newest first
  * @param {(videoId: string, signal: AbortSignal) => Promise<string>} fetchHtml
  *  rejects with an error whose `status` is the HTTP status of a failed response
- * @param {{ videoId: string, published?: number, isPublishedExact?: boolean, isRSS?: boolean }[]} [cachedEntries]
+ * @param {{ videoId: string, published?: number }[]} [cachedEntries]
  * @param {{ newOnly?: boolean }} [options]
  * @returns {Promise<any[]>} The dated entries
  */
 export async function enrichShortPublicationDates(entries, fetchHtml, cachedEntries = [], { newOnly = false } = {}) {
   const cached = new Map(cachedEntries
     .filter(entry => Number.isFinite(entry.published))
-    .map(entry => [entry.videoId, entry]))
+    .map(entry => [entry.videoId, entry.published]))
   let fetchLimit = entries.length
   if (newOnly) {
     const firstCachedIndex = entries.findIndex(entry => cached.has(entry.videoId))
@@ -36,8 +35,7 @@ export async function enrichShortPublicationDates(entries, fetchHtml, cachedEntr
   const lookups = new AbortController()
   const dated = await mapConcurrently(entries, 3, async (entry, index) => {
     if (Number.isFinite(entry.published)) return entry
-    const cachedEntry = cached.get(entry.videoId)
-    let published = cachedEntry?.published
+    let published = cached.get(entry.videoId)
     if (published === undefined) {
       if (index >= fetchLimit) return null
       if (Date.now() < watchPagesPausedUntil) {
@@ -57,11 +55,8 @@ export async function enrichShortPublicationDates(entries, fetchHtml, cachedEntr
         throw error
       }
     }
-    return {
-      ...entry,
-      published,
-      ...(cachedEntry === undefined || hasExactPublicationDate(cachedEntry) ? { isPublishedExact: true } : {})
-    }
+    // Shorts have no relative texts, so cached dates also come from RSS or a watch page
+    return { ...entry, published, isPublishedExact: true }
   })
   return dated.filter(entry => entry !== null)
 }

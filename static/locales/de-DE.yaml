@@ -863,7 +863,7 @@ Settings:
     Time Format: Zeitformat
     Exact Publish Dates:
       Label: Genaues Veröffentlichungsdatum anzeigen
-      Description: Datum statt Angaben wie „vor 2 Wochen“ anzeigen. Listen, für die YouTube kein genaues Datum liefert, etwa Suchergebnisse, behalten die relative Angabe. Abo-Feeds zeigen das Datum nach der nächsten Aktualisierung.
+      Description: Datum statt Angaben wie „vor 2 Wochen“ anzeigen. Listen, für die YouTube kein genaues Datum liefert, etwa Suchergebnisse, behalten die relative Angabe. In Abo-Feeds zeigen die neuesten Videos das Datum nach der nächsten Aktualisierung.
     Language Default: Sprachvorgabe
     Use AI Translation Completions: Fehlende Übersetzungen durch KI-generierte ergänzen
     Preferred API Backend:

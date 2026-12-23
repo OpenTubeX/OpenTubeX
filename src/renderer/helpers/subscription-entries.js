@@ -152,19 +152,19 @@ export function lacksExactPublicationDates(videos, cachedVideos) {
 
 /**
  * Replaces the publication dates that were estimated from relative texts with
- * the exact ones supplied by RSS.
- * @param {object[]} videos
+ * the exact ones supplied by RSS. Entries that need no change stay the same objects.
+ * @param {object[]} videos newest first
  * @param {object[]} rssVideos
  */
 export function mergeExactPublicationDates(videos, rssVideos) {
   const publishedByVideoId = new Map(rssVideos.map(video => [video.videoId, video.published]))
 
-  return videos.map(video => {
+  return limitEstimatesToExactDates(videos.map(video => {
     const published = publishedByVideoId.get(video.videoId)
-    return Number.isFinite(published) && !isLiveOrUpcoming(video)
+    return Number.isFinite(published) && !isLiveOrUpcoming(video) && !hasExactPublicationDate(video)
       ? { ...video, published, isPublishedExact: true }
       : video
-  })
+  }))
 }
 
 /**
@@ -237,13 +237,13 @@ function keepPreviousPublicationDate(entry, previousEntry, key) {
  * would sort older videos above newer ones with an exact date. A video can't
  * be newer than the one listed before it.
  * @template {Record<string, any>} T
- * @param {T[]} entries newest first
+ * @param {T[]} entries newest first, except for the collaborations that follow the uploads
  * @returns {T[]}
  */
 function limitEstimatesToExactDates(entries) {
   let latest = Infinity
   return entries.map(entry => {
-    if (isLiveOrUpcoming(entry) || !Number.isFinite(entry.published)) return entry
+    if (isLiveOrUpcoming(entry) || entry.isCollaboration === true || !Number.isFinite(entry.published)) return entry
     if (hasExactPublicationDate(entry)) latest = entry.published
     return entry.published > latest ? { ...entry, published: latest } : entry
   })

@@ -855,7 +855,7 @@ Settings:
       Tooltip: Erreproduzitu iruzkinetako eta erantzunetako irudi animatuak gainetik pasatu beharrik gabe. Mugimendu murriztuarekin geldi geratzen dira.
     Exact Publish Dates:
       Label: Erakutsi argitaratze-data zehatzak
-      Description: Erakutsi datak “duela 2 aste” bezalako denboren ordez. YouTubek data zehatzik ematen ez duen zerrendek, hala nola bilaketa-emaitzek, denbora erlatiboa mantentzen dute. Harpidetzen jarioek hurrengo eguneratzean jasoko dituzte datak.
+      Description: Erakutsi datak “duela 2 aste” bezalako denboren ordez. YouTubek data zehatzik ematen ez duen zerrendek, hala nola bilaketa-emaitzek, denbora erlatiboa mantentzen dute. Harpidetzen jarioetan, bideo berrienek hurrengo eguneratzean jasoko dituzte datak.
     Haptic Feedback: Erantzun haptikoa
     Ignore System Haptics Setting: Ez ikusi egin sistemaren ezarpen haptikoari
     Share Menu Playlist: Partekatutako bideoetarako erreprodukzio-zerrenda
