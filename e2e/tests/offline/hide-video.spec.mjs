@@ -82,8 +82,6 @@ test('a hidden video streams its lowest quality without changing the audio or th
         <Representation id="${id}" ${attributes}>
           <SegmentList duration="2"><Initialization sourceURL="${url}"/><SegmentURL media="${url}"/></SegmentList>
         </Representation>`).join('')
-  const video = POST_LIVE_VIDEO_URL.replace('&', '&amp;')
-  const audio = POST_LIVE_AUDIO_URL.replace('&', '&amp;')
   const manifestUrl = 'https://hide-video.test/manifest.mpd'
   await mockPlayableWatchPage(app, page)
   await routePostLiveMedia(page)
@@ -93,13 +91,13 @@ test('a hidden video streams its lowest quality without changing the audio or th
     body: `<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT2S" minBufferTime="PT0.1S">
       <Period>
         <AdaptationSet mimeType="video/mp4" codecs="avc1.42c00d">${representations([
-    ['high', 'bandwidth="900000" width="1280" height="720"', video],
-    ['low', 'bandwidth="90000" width="256" height="144"', video],
+    ['high', 'bandwidth="900000" width="1280" height="720"', POST_LIVE_VIDEO_URL],
+    ['low', 'bandwidth="90000" width="256" height="144"', POST_LIVE_VIDEO_URL],
   ])}
         </AdaptationSet>
         <AdaptationSet mimeType="audio/mp4" codecs="mp4a.40.2">${representations([
-    ['worse', 'bandwidth="48000"', audio],
-    ['best', 'bandwidth="128000"', audio],
+    ['worse', 'bandwidth="48000"', POST_LIVE_AUDIO_URL],
+    ['best', 'bandwidth="128000"', POST_LIVE_AUDIO_URL],
   ])}
         </AdaptationSet>
       </Period>
