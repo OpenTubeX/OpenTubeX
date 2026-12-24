@@ -3608,6 +3608,8 @@ Search Bar:
   Videos Added to Queue: '{count} video aan de wachtrij toegevoegd | {count} video''s aan de wachtrij toegevoegd'
   Videos Failed to Load: '{count} video kon niet worden geladen en is weggelaten | {count} video''s konden niet worden geladen en zijn weggelaten'
   Opened Videos in Background Tabs: '{count} video geopend in een achtergrondtabblad | {count} video''s geopend in achtergrondtabbladen'
+  Search Platform: Zoeken op {platform} / Ga naar URL
+  Search All Platforms: Zoeken op alle platforms / Ga naar URL
 Theme Discovery:
   Discover Themes: "Thema's ontdekken"
   Refresh: "Vernieuwen"
@@ -3702,6 +3704,10 @@ Search Filters:
   Including results for: "Inclusief resultaten voor {query}"
   Search only for: "Alleen zoeken naar {query}"
   Did you mean: "Bedoelde je {query}?"
+  Included Platforms: Inbegrepen platforms
+  Still Searching: "Nog aan het zoeken: {platforms}"
+  Prioritize:
+    Newest: Nieuwste
 
 Storage Startup Error:
   Title: "Appgegevens konden niet worden geladen"

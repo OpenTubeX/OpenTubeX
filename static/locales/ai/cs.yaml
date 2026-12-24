@@ -3619,6 +3619,10 @@ Search Filters:
   Including results for: "Včetně výsledků pro {query}"
   Search only for: "Hledat pouze {query}"
   Did you mean: "Měli jste na mysli {query}?"
+  Included Platforms: Zahrnuté platformy
+  Still Searching: "Stále se hledá: {platforms}"
+  Prioritize:
+    Newest: Nejnovější
 
 Storage Startup Error:
   Title: "Data aplikace se nepodařilo načíst"
@@ -3639,6 +3643,8 @@ Search Bar:
   Videos Added to Queue: '{count} video přidáno do fronty | {count} videa přidána do fronty | {count} videí přidáno do fronty'
   Videos Failed to Load: '{count} video se nepodařilo načíst a bylo vynecháno | {count} videa se nepodařilo načíst a byla vynechána | {count} videí se nepodařilo načíst a bylo vynecháno'
   Opened Videos in Background Tabs: '{count} video otevřeno na kartě na pozadí | {count} videa otevřena na kartách na pozadí | {count} videí otevřeno na kartách na pozadí'
+  Search Platform: Hledat na {platform} / Přejít na URL
+  Search All Platforms: Hledat na všech platformách / Přejít na URL
 
 Native Permissions:
   Local Network Denied: "Oprávnění k zařízením v okolí bylo zamítnuto."

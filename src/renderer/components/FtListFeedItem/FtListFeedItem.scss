@@ -21,12 +21,6 @@
   filter: blur(20px) var(--content-filter,);
 }
 
-.platformIcon {
-  color: var(--tertiary-text-color);
-  flex: none;
-  font-size: 0.85em;
-}
-
 // Like the byline of YouTube collaborations, it opens the list of the channels
 .channelName.streamTogetherButton {
   background: none;

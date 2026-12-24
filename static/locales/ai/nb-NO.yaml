@@ -3539,6 +3539,8 @@ Search Bar:
   Videos Added to Queue: '{count} video lagt til i køen | {count} videoer lagt til i køen'
   Videos Failed to Load: '{count} video kunne ikke lastes inn og ble utelatt | {count} videoer kunne ikke lastes inn og ble utelatt'
   Opened Videos in Background Tabs: '{count} video åpnet i en bakgrunnsfane | {count} videoer åpnet i bakgrunnsfaner'
+  Search Platform: Søk på {platform} / gå til nettadresse
+  Search All Platforms: Søk på alle plattformer / gå til nettadresse
 Theme Discovery:
   Discover Themes: "Finn temaer"
   Refresh: "Last inn på nytt"
@@ -3633,6 +3635,10 @@ Search Filters:
   Including results for: "Inkluderer resultater for {query}"
   Search only for: "Søk bare etter {query}"
   Did you mean: "Mente du {query}?"
+  Included Platforms: Inkluderte plattformer
+  Still Searching: "Søker fortsatt: {platforms}"
+  Prioritize:
+    Newest: Nyeste
 
 Storage Startup Error:
   Title: "Kunne ikke laste appdata"

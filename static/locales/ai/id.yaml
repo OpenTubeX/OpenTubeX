@@ -3636,6 +3636,10 @@ Search Filters:
   Including results for: "Termasuk hasil untuk {query}"
   Search only for: "Hanya telusuri {query}"
   Did you mean: "Mungkin maksud Anda {query}?"
+  Included Platforms: Platform yang disertakan
+  Still Searching: "Masih mencari: {platforms}"
+  Prioritize:
+    Newest: Terbaru
 
 Storage Startup Error:
   Title: "Data aplikasi tidak dapat dimuat"
@@ -3656,6 +3660,8 @@ Search Bar:
   Videos Added to Queue: '{count} video ditambahkan ke antrean'
   Videos Failed to Load: '{count} video tidak dapat dimuat dan dilewati'
   Opened Videos in Background Tabs: '{count} video dibuka di tab latar belakang'
+  Search Platform: Cari di {platform} / Pergi ke URL
+  Search All Platforms: Cari di semua platform / Pergi ke URL
 
 Native Permissions:
   Local Network Denied: "Izin perangkat di sekitar ditolak."

@@ -27,7 +27,7 @@ test('searching selected text in a new tab uses the default filters', async ({ p
   await filterButton.click()
 
   await expect(page.locator('input[type="radio"][value="relevance"]')).toBeChecked()
-  await expect(page.locator('input[type="radio"][value="all"]')).toBeChecked()
+  await expect(page.locator('.searchFilterGroup', { hasText: 'Type' }).locator('input[value="all"]')).toBeChecked()
   await expect(page.locator('.searchFilterGroup', { hasText: 'Time' }).locator('input[value=""]')).toBeChecked()
   await expect(page.locator('.searchFilterGroup', { hasText: 'Duration' }).locator('input[value=""]')).toBeChecked()
 })

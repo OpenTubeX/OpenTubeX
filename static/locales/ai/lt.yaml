@@ -102,6 +102,7 @@ Search Filters:
   Prioritize:
     Prioritize: Teikti pirmenybę
     Popularity: Populiarumui
+    Newest: Naujausi
   Features:
     Features: Funkcijos
     HD: HD
@@ -114,6 +115,8 @@ Search Filters:
     Location: Vieta
     HDR: HDR
     VR180: VR180
+  Included Platforms: Įtrauktos platformos
+  Still Searching: "Vis dar ieškoma: {platforms}"
 Stats:
   Left of daily limit: "Iš jūsų {limit} dienos limito liko {duration}"
   Daily limit reached: "Pasiektas {limit} dienos limitas"
@@ -4048,6 +4051,8 @@ Search Bar:
   Videos Added to Queue: '{count} vaizdo įrašas įtrauktas į eilę | {count} vaizdo įrašai įtraukti į eilę | {count} vaizdo įrašų įtraukta į eilę'
   Videos Failed to Load: 'Nepavyko įkelti {count} vaizdo įrašo, jis praleistas | Nepavyko įkelti {count} vaizdo įrašų, jie praleisti | Nepavyko įkelti {count} vaizdo įrašų, jie praleisti'
   Opened Videos in Background Tabs: '{count} vaizdo įrašas atidarytas fono kortelėje | {count} vaizdo įrašai atidaryti fono kortelėse | {count} vaizdo įrašų atidaryta fono kortelėse'
+  Search Platform: Ieškoti „{platform}“ / Eiti į URL
+  Search All Platforms: Ieškoti visose platformose / Eiti į URL
 Theme Discovery:
   Discover Themes: "Atrasti apipavidalinimus"
   Refresh: "Įkelti iš naujo"

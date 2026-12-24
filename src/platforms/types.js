@@ -104,8 +104,20 @@
  * @typedef {'videos' | 'tracks' | 'channels' | 'playlists' | 'categories'} PlatformSearchType
  *
  * @typedef {{ kind: 'item', item: PlatformItem } | { kind: 'channel', channel: PlatformChannel } | { kind: 'playlist', playlist: PlatformPlaylist } | { kind: 'category', category: PlatformCategory }} PlatformResult
- * @typedef {{ server?: string }} PlatformSearchOptions `server` is the server
- * that searches, for platforms whose users can choose it.
+ * @typedef {PlatformResult
+ *   | { kind: 'youtube', data: Record<string, any> }
+ *   | { kind: 'podcast', podcast: import('../renderer/helpers/podcasts.js').PodcastSearchResult }
+ *   | { kind: 'item', item: import('../renderer/helpers/rssFeeds.js').RssFeedItem & { platform?: undefined, feedAvatar?: string } }} MixedSearchResult
+ * A result of a search of all platforms, which finds YouTube's results and
+ * podcasts, and items of RSS feeds, besides those of the platforms.
+ * @typedef {'relevance' | 'popularity' | 'date'} PlatformSearchSort
+ * @typedef {'today' | 'week' | 'month' | 'year'} PlatformSearchTime
+ * @typedef {{ sorts?: readonly PlatformSearchSort[], times?: true, durations?: readonly string[] }} PlatformSearchFilters
+ * The orders a search takes, whether it filters by upload date, and the lengths
+ * it filters by, see `searchDurationMinutes`.
+ * @typedef {{ server?: string, sort?: string, time?: string, duration?: string }} PlatformSearchOptions
+ * `server` is the server that searches, for platforms whose users can choose
+ * it. The others are the filters, and empty or missing for none.
  * @typedef {{ results: PlatformResult[], continuation: string | null }} PlatformPage
  * `continuation` loads the next page, null at the end.
  *
@@ -115,6 +127,8 @@
  *   liveStreams: boolean,
  *   liveNotifications?: true,
  *   channelTabs: readonly PlatformChannelTab[],
+ *   searchTypes: readonly PlatformSearchType[],
+ *   searchFilters?: Partial<Record<PlatformSearchType, PlatformSearchFilters>>,
  *   feedClips?: true,
  *   domains?: readonly string[],
  *   heavyChannels?: true,
@@ -124,6 +138,8 @@
  *   caseInsensitiveIds?: true
  * }} PlatformMetadata What `routes.js` knows about a platform without its module.
  * - `liveStreams` tells whether its channels stream live.
+ * - `searchTypes` are the results it searches for, the default first, and
+ *   `searchFilters` the filters it takes for them.
  * - `liveNotifications` tells that the app checks its followed channels for
  *   live streams and announces them, see `platformLiveStreams.js`.
  * - `feedClips` tells that `getFeed` loads clips for the subscription feed.
@@ -141,7 +157,6 @@
  * - `caseInsensitiveIds` tells that it finds channels regardless of the case of their IDs.
  *
  * @typedef {PlatformMetadata & {
- *   searchTypes: PlatformSearchType[],
  *   searchOptions?: (getters: Record<string, any>) => PlatformSearchOptions,
  *   parseChannelUrl: (url: string) => string | null,
  *   getChannel: (fetch: PlatformFetch, id: string, signal?: AbortSignal) => Promise<PlatformChannel | null>,

@@ -3574,6 +3574,8 @@ Search Bar:
   Videos Added to Queue: '{count} o fideos wedi''u hychwanegu at y ciw | {count} fideo wedi''i ychwanegu at y ciw | {count} fideo wedi''u hychwanegu at y ciw | {count} fideo wedi''u hychwanegu at y ciw | {count} fideo wedi''u hychwanegu at y ciw | {count} o fideos wedi''u hychwanegu at y ciw'
   Videos Failed to Load: 'Methu llwytho {count} o fideos, felly cawsant eu hepgor | Methu llwytho {count} fideo, felly cafodd ei hepgor | Methu llwytho {count} fideo, felly cawsant eu hepgor | Methu llwytho {count} fideo, felly cawsant eu hepgor | Methu llwytho {count} fideo, felly cawsant eu hepgor | Methu llwytho {count} o fideos, felly cawsant eu hepgor'
   Opened Videos in Background Tabs: '{count} o fideos wedi''u hagor mewn tabiau cefndir | {count} fideo wedi''i agor mewn tab cefndir | {count} fideo wedi''u hagor mewn tabiau cefndir | {count} fideo wedi''u hagor mewn tabiau cefndir | {count} fideo wedi''u hagor mewn tabiau cefndir | {count} o fideos wedi''u hagor mewn tabiau cefndir'
+  Search Platform: Chwilio {platform} / Mynd i URL
+  Search All Platforms: Chwilio pob llwyfan / Mynd i URL
 Theme Discovery:
   Discover Themes: "Darganfod themâu"
   Refresh: "Adnewyddu"
@@ -3668,6 +3670,10 @@ Search Filters:
   Including results for: "Yn cynnwys canlyniadau ar gyfer {query}"
   Search only for: "Chwilio am {query} yn unig"
   Did you mean: "Oeddech chi'n golygu {query}?"
+  Included Platforms: Llwyfannau wedi'u cynnwys
+  Still Searching: "Yn dal i chwilio: {platforms}"
+  Prioritize:
+    Newest: Diweddaraf
 
 Storage Startup Error:
   Title: "Methu llwytho data'r ap"

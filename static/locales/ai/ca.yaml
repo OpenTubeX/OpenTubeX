@@ -95,6 +95,8 @@ Search Bar:
   Videos Added to Queue: 'S''ha afegit {count} vídeo a la cua | S''han afegit {count} de vídeos a la cua | S''han afegit {count} vídeos a la cua'
   Videos Failed to Load: 'No s''ha pogut carregar {count} vídeo i s''ha omès | No s''han pogut carregar {count} de vídeos i s''han omès | No s''han pogut carregar {count} vídeos i s''han omès'
   Opened Videos in Background Tabs: 'S''ha obert {count} vídeo en una pestanya en segon pla | S''han obert {count} de vídeos en pestanyes en segon pla | S''han obert {count} vídeos en pestanyes en segon pla'
+  Search Platform: Cerca a {platform} / Ves a l'URL
+  Search All Platforms: Cerca a totes les plataformes / Ves a l'URL
 Search character limit: La consulta supera el límit de {searchCharacterLimit} caràcters
 Search Listing:
   Label:
@@ -117,6 +119,7 @@ Search Filters:
   Prioritize:
     Prioritize: Prioritza
     Popularity: Popularitat
+    Newest: Més recents
   Features:
     Features: Funcions
     HD: HD
@@ -129,6 +132,8 @@ Search Filters:
     HDR: HDR
     VR180: VR180
   Clear Filters: Restableix els filtres
+  Included Platforms: Plataformes incloses
+  Still Searching: "Encara s'està cercant: {platforms}"
 Stats:
   Left of daily limit: "Queden {duration} del vostre límit diari de {limit}"
   Daily limit reached: "S'ha arribat al límit diari de {limit}"

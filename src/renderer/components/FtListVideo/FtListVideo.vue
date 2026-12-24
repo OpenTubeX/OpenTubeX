@@ -337,6 +337,14 @@
               :name="channelName"
               :subscribed="channelSubscribed"
             /><template v-else>{{ channelName }}</template></span>
+            <FtIcon
+              v-if="showPlatformBadge"
+              class="platformIcon"
+              :icon="['fab', 'youtube']"
+              role="img"
+              aria-label="YouTube"
+              title="YouTube"
+            />
           </button>
           <component
             :is="disableChannelLinks ? 'span' : 'a'"
@@ -360,6 +368,14 @@
               :artist="data.authorVerifiedArtist"
               :subscribed="channelSubscribed"
             /><template v-else>{{ channelName }}</template></span>
+            <FtIcon
+              v-if="showPlatformBadge"
+              class="platformIcon"
+              :icon="['fab', 'youtube']"
+              role="img"
+              aria-label="YouTube"
+              title="YouTube"
+            />
           </component>
           <bdi
             v-else-if="channelName !== null"
@@ -376,6 +392,14 @@
               :artist="data.authorVerifiedArtist"
               :subscribed="channelSubscribed"
             /><template v-else>{{ channelName }}</template></span>
+            <FtIcon
+              v-if="showPlatformBadge"
+              class="platformIcon"
+              :icon="['fab', 'youtube']"
+              role="img"
+              aria-label="YouTube"
+              title="YouTube"
+            />
           </bdi>
           <span
             class="ftInlineMetadata iconLabels videoInfo"
@@ -610,7 +634,7 @@ import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtDeArrowLogo from '../FtDeArrowLogo/FtDeArrowLogo.vue'
 import FtNewContentDot from '../FtNewContentDot/FtNewContentDot.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
-import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
+import { platformBadgesKey, subscribedBadgesKey } from '../../helpers/subscribedBadges'
 import { vSaferHtml } from '../../directives/vSaferHtml.js'
 import { isCollaborativeVideoAuthor } from '../../helpers/video-collaborators'
 
@@ -966,6 +990,7 @@ const playInBackground = inject(playInBackgroundKey, null)
 // Videos listed on a Watch page would replace the video that the page plays.
 const listedOnWatchPage = inject(watchNavigationKey, null) !== null
 const showSubscribedBadge = inject(subscribedBadgesKey, false)
+const showPlatformBadge = inject(platformBadgesKey, false)
 // Any subscribed channel of a collaboration marks its byline.
 const channelSubscribed = computed(() => {
   if (!showSubscribedBadge) return false

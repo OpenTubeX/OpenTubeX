@@ -275,10 +275,12 @@
               class="streamTogetherCount"
             >{{ t('Video.Stream Together.More Channels', { count: formatNumber(collaborators.length) }) }}</span>
             <FtIcon
-              v-if="platform"
+              v-if="platformBadge"
               class="platformIcon"
-              :icon="platformIcon"
-              :title="platform.name"
+              :icon="platformBadge.icon"
+              role="img"
+              :aria-label="platformBadge.name"
+              :title="platformBadge.name"
             />
           </component>
           <FtInlineMetadata
@@ -445,7 +447,7 @@ import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistD
 
 import store from '../../store/index'
 import { followsItemChannel } from '../../helpers/platformFeed'
-import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
+import { platformBadgesKey, subscribedBadgesKey } from '../../helpers/subscribedBadges'
 import { useCardContextMenu } from '../../composables/useCardContextMenu'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
@@ -653,6 +655,14 @@ const to = computed(() => ({
 // Items from other platforms link to the page of their channel
 const platform = computed(() => findPlatformMetadata(props.data.platform))
 const platformIcon = computed(() => platform.value ? PLATFORM_ICONS[platform.value.id] : null)
+const showPlatformBadge = inject(platformBadgesKey, false)
+const platformBadge = computed(() => {
+  if (platform.value) return { name: platform.value.name, icon: platformIcon.value }
+  if (!showPlatformBadge) return null
+  return props.data.enclosure
+    ? { name: t('Channel.Podcasts.Podcasts'), icon: ['fas', 'podcast'] }
+    : { name: t('Settings.Subscription Settings.RSS Feeds'), icon: ['fas', 'rss'] }
+})
 const showSubscribedBadge = inject(subscribedBadgesKey, false)
 const channelFollowed = computed(() => showSubscribedBadge && followsItemChannel(props.data))
 // Like on YouTube videos, the setting turns the channel's link into text

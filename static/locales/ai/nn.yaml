@@ -4016,6 +4016,10 @@ Search Filters:
   Including results for: "Inkluderer resultat for {query}"
   Search only for: "Søk berre etter {query}"
   Did you mean: "Meinte du {query}?"
+  Included Platforms: Inkluderte plattformer
+  Still Searching: "Søkjer framleis: {platforms}"
+  Prioritize:
+    Newest: Nyaste
 
 Storage Startup Error:
   Title: "Kunne ikkje laste appdata"
@@ -4036,6 +4040,8 @@ Search Bar:
   Videos Added to Queue: '{count} video lagd til i køen | {count} videoar lagde til i køen'
   Videos Failed to Load: '{count} video kunne ikkje lastast inn og vart utelaten | {count} videoar kunne ikkje lastast inn og vart utelatne'
   Opened Videos in Background Tabs: '{count} video opna i ei bakgrunnsfane | {count} videoar opna i bakgrunnsfaner'
+  Search Platform: Søk på {platform} / gå til nettadresse
+  Search All Platforms: Søk på alle plattformer / gå til nettadresse
 
 Native Permissions:
   Local Network Denied: "Løyve til einingar i nærleiken vart avvist."

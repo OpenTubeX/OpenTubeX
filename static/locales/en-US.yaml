@@ -183,6 +183,8 @@ Search Bar:
   Remove: Remove
   Open Search Container: Open Search Container
   Search: Search
+  Search Platform: "Search {platform} / Go to URL"
+  Search All Platforms: "Search all platforms / Go to URL"
   Video Link: "Video: {title}"
   Channel Link: "Channel: {title}"
   Open in New Tabs: Open in New Tabs
@@ -214,10 +216,13 @@ Search Filters:
   Search only for: "Search only for {query}"
   Did you mean: "Did you mean {query}?"
   Search Filters: Search Filters
+  Included Platforms: "Included platforms"
+  Still Searching: "Still searching {platforms}"
   Prioritize:
     Prioritize: Prioritize
     Most Relevant: Most Relevant
     Popularity: Popularity
+    Newest: Newest
   Time:
     Time: Time
     Any Time: Any Time

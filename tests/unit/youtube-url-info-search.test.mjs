@@ -4,6 +4,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 import { getSearchFilterTabId } from '../../src/search-history.js'
+import { fitSearchSettings, getSearchRouteQuery, YOUTUBE } from '../../src/searchSettings.js'
 import { isYouTubeHostname } from '../../src/youTubeHostname.js'
 
 const source = readFileSync(new URL('../../src/renderer/store/modules/utils.js', import.meta.url), 'utf8')
@@ -20,8 +21,11 @@ const getYoutubeUrlInfo = vm.runInNewContext(`({
   CHANNEL_HANDLE_REGEX: /^@[\w.-]+$/,
   getVideoParamsFromUrl: () => ({}),
   checkYoutubeChannelId: () => false,
+  fitSearchSettings,
   getSearchFilterTabId,
+  getSearchRouteQuery,
   isYouTubeHostname,
+  YOUTUBE,
 })
 
 function createContext(searchSettingsByTabId, presentedTabId) {

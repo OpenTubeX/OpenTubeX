@@ -1,4 +1,5 @@
 // @ts-check
+import { SEARCH_DURATIONS, SEARCH_SORTS } from './searchFilters.js'
 
 /** @type {Record<string, string[]>} */
 export const PLATFORM_ICONS = Object.freeze({
@@ -13,6 +14,9 @@ export const PLATFORM_ICONS = Object.freeze({
   peertube: ['fab', 'peertube']
 })
 
+/** For platforms that sort their videos and filter them by any length */
+const VIDEO_SEARCH_FILTERS = Object.freeze({ videos: { sorts: SEARCH_SORTS, times: /** @type {const} */ (true), durations: SEARCH_DURATIONS } })
+
 /**
  * What the app knows about each platform without loading its scraper module,
  * in the usual order. Each platform module spreads its entry.
@@ -25,27 +29,71 @@ export const PLATFORM_METADATA = Object.freeze(/** @type {import('./types.js').P
     liveStreams: true,
     liveNotifications: true,
     channelTabs: ['videos', 'clips'],
+    searchTypes: ['videos', 'channels', 'categories'],
     feedClips: true,
     domains: ['twitch.tv']
   },
-  { id: 'soundcloud', name: 'SoundCloud', liveStreams: false, channelTabs: ['tracks', 'playlists'], domains: ['soundcloud.com'] },
-  { id: 'odysee', name: 'Odysee', liveStreams: false, channelTabs: ['videos', 'playlists'], domains: ['odysee.com'] },
+  {
+    id: 'soundcloud',
+    name: 'SoundCloud',
+    liveStreams: false,
+    channelTabs: ['tracks', 'playlists'],
+    searchTypes: ['tracks', 'channels', 'playlists'],
+    searchFilters: { tracks: { times: true, durations: ['-2', '2-10', '10-30', '30-'] } },
+    domains: ['soundcloud.com']
+  },
+  {
+    id: 'odysee',
+    name: 'Odysee',
+    liveStreams: false,
+    channelTabs: ['videos', 'playlists'],
+    searchTypes: ['videos', 'channels'],
+    searchFilters: VIDEO_SEARCH_FILTERS,
+    domains: ['odysee.com']
+  },
   {
     id: 'rumble',
     name: 'Rumble',
     liveStreams: true,
     channelTabs: ['videos'],
+    searchTypes: ['videos', 'channels'],
+    searchFilters: { videos: { sorts: SEARCH_SORTS, times: true, durations: ['-4', '20-'] } },
     domains: ['rumble.com'],
     heavyChannels: true,
     sessionFetch: true,
     browserCheck: true,
     ytDlpImpersonate: 'chrome'
   },
-  { id: 'dailymotion', name: 'Dailymotion', liveStreams: true, channelTabs: ['videos', 'playlists'], domains: ['dailymotion.com'] },
-  { id: 'bilibili', name: 'Bilibili', liveStreams: true, channelTabs: ['videos', 'playlists'], domains: ['bilibili.com', 'b23.tv'] },
-  { id: 'kick', name: 'Kick', liveStreams: true, liveNotifications: true, channelTabs: ['videos', 'clips'], domains: ['kick.com'] },
-  { id: 'mediaccc', name: 'media.ccc.de', liveStreams: false, channelTabs: ['videos'], domains: ['media.ccc.de'] },
-  { id: 'peertube', name: 'PeerTube', liveStreams: true, channelTabs: ['videos', 'playlists'], caseInsensitiveIds: true },
+  {
+    id: 'dailymotion',
+    name: 'Dailymotion',
+    liveStreams: true,
+    channelTabs: ['videos', 'playlists'],
+    searchTypes: ['videos', 'channels'],
+    searchFilters: VIDEO_SEARCH_FILTERS,
+    domains: ['dailymotion.com']
+  },
+  {
+    id: 'bilibili',
+    name: 'Bilibili',
+    liveStreams: true,
+    channelTabs: ['videos', 'playlists'],
+    searchTypes: ['videos', 'channels'],
+    searchFilters: { videos: { sorts: SEARCH_SORTS, times: true, durations: ['-10', '10-30', '30-60', '60-'] } },
+    domains: ['bilibili.com', 'b23.tv']
+  },
+  // Kick has no search for videos
+  { id: 'kick', name: 'Kick', liveStreams: true, liveNotifications: true, channelTabs: ['videos', 'clips'], searchTypes: ['channels'], domains: ['kick.com'] },
+  { id: 'mediaccc', name: 'media.ccc.de', liveStreams: false, channelTabs: ['videos'], searchTypes: ['videos', 'channels'], domains: ['media.ccc.de'] },
+  {
+    id: 'peertube',
+    name: 'PeerTube',
+    liveStreams: true,
+    channelTabs: ['videos', 'playlists'],
+    searchTypes: ['videos', 'channels', 'playlists'],
+    searchFilters: VIDEO_SEARCH_FILTERS,
+    caseInsensitiveIds: true
+  },
 ]).map(platform => Object.freeze(platform)))
 
 /**

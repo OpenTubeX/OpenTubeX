@@ -3,6 +3,7 @@ import { loadChannelWithPage } from './channelWithPage.js'
 import { count, dateTimestamp, emptyPage, httpsUrl, siteUrl, text } from './normalize.js'
 import { platformRequest } from './request.js'
 import { getPlatformMetadata, PLATFORM_METADATA } from './routes.js'
+import { searchDurationMinutes, searchTimeStart } from './searchFilters.js'
 
 /**
  * PeerTube instances and SepiaSearch, the search index across them. Channels
@@ -495,6 +496,21 @@ async function getLatestItems(fetch, channel, signal) {
 }
 
 /**
+ * @param {PlatformSearchOptions} [options]
+ * @returns {Record<string, string | number>}
+ */
+function searchFilterParams({ sort, time, duration } = {}) {
+  const start = searchTimeStart(time)
+  const minutes = searchDurationMinutes(duration)
+  return {
+    ...(sort === 'date' ? { sort: '-publishedAt' } : sort === 'popularity' ? { sort: '-views' } : {}),
+    ...(start === null ? {} : { startDate: new Date(start).toISOString() }),
+    ...(minutes?.min ? { durationMin: minutes.min * 60 } : {}),
+    ...(minutes?.max ? { durationMax: minutes.max * 60 } : {})
+  }
+}
+
+/**
  * Results link to their own instances, which serve their images.
  * @param {PlatformFetch} fetch
  * @param {string} query
@@ -510,7 +526,13 @@ async function search(fetch, query, type, continuation, signal, options) {
   if (!endpoint || !terms) return emptyPage()
   const start = offset(continuation)
   const server = peerTubeSearchServer(options?.server) ?? DEFAULT_SEARCH_SERVER
-  const data = await request(fetch, withParams(`https://${server}/api/v1/search/${endpoint}`, { search: terms, start, count: PAGE_SIZE, nsfw: 'false' }), signal)
+  const data = await request(fetch, withParams(`https://${server}/api/v1/search/${endpoint}`, {
+    search: terms,
+    start,
+    count: PAGE_SIZE,
+    nsfw: 'false',
+    ...(type === 'videos' ? searchFilterParams(options) : {})
+  }), signal)
   return listPage(data, start, entry => {
     if (type === 'channels') return channelResult(entry, peerTubeHost(entry?.host))
     if (type === 'playlists') return playlistResult(entry, peerTubeHost(entry?.ownerAccount?.host) ?? peerTubeHost(entry?.videoChannel?.host))
@@ -546,7 +568,6 @@ async function getPlaylist(fetch, id, continuation, signal) {
 /** @type {Platform} */
 const peertube = {
   ...getPlatformMetadata(PLATFORM),
-  searchTypes: ['videos', 'channels', 'playlists'],
   searchOptions: getters => ({ server: getters.getPeerTubeSearchServer }),
   parseChannelUrl,
   getChannel,

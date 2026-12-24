@@ -98,7 +98,10 @@ Search Filters:
   Prioritize:
     Prioritize: 우선순위
     Popularity: 인기순
+    Newest: 최신순
   Clear Filters: 필터 초기화
+  Included Platforms: 포함할 플랫폼
+  Still Searching: "아직 검색 중: {platforms}"
 Stats:
   Left of daily limit: "일일 한도 {limit} 중 {duration} 남음"
   Daily limit reached: "일일 한도 {limit}에 도달함"
@@ -4002,6 +4005,8 @@ Search Bar:
   Videos Added to Queue: '동영상 {count}개를 대기열에 추가했습니다'
   Videos Failed to Load: '동영상 {count}개를 불러올 수 없어 제외했습니다'
   Opened Videos in Background Tabs: '동영상 {count}개를 백그라운드 탭에서 열었습니다'
+  Search Platform: "{platform}에서 검색 / URL로 이동"
+  Search All Platforms: 모든 플랫폼에서 검색 / URL로 이동
 Theme Discovery:
   Discover Themes: "테마 둘러보기"
   Refresh: "새로고침"

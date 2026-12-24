@@ -362,7 +362,6 @@ async function tabPage(fetch, user, field, signal) {
 /** @type {Platform} */
 const twitch = {
   ...getPlatformMetadata('twitch'),
-  searchTypes: ['videos', 'channels', 'categories'],
 
   parseChannelUrl(url) {
     // Names alone are logins too, but here only addresses identify the platform

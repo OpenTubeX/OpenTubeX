@@ -18,7 +18,9 @@ import {
 } from '../../helpers/channelThumbnailStorage'
 import { getSettingsWindowIconButton, morphUtilityWindow } from '../../helpers/utilityWindowMorph'
 import { startsOnTelevision } from '../../helpers/television'
+import { getAvailableSearchSettings, loadLastSearchPlatform, saveLastSearchPlatform } from '../../helpers/searchPlatforms'
 import { getSearchFilterTabId } from '../../../search-history'
+import { fitSearchSettings, getSearchRouteQuery, YOUTUBE } from '../../../searchSettings.js'
 import { getLinkedCommentQuery } from '../../../sharedUtils.js'
 import { isYouTubeHostname } from '../../../youTubeHostname.js'
 import {
@@ -91,17 +93,6 @@ function getMinimizedSettingsWindowButton() {
   return document.querySelector('.minimizedUtilityButton')
 }
 
-function getOrCreateSearchSettings(state, tabId) {
-  state.searchSettingsByTabId[tabId] ??= {
-    prioritize: 'relevance',
-    time: '',
-    type: 'all',
-    duration: '',
-    features: [],
-  }
-  return state.searchSettingsByTabId[tabId]
-}
-
 // Each search keeps every loaded page of results, so a session only keeps the
 // most recently loaded ones to return to.
 const MAX_SESSION_SEARCHES = 30
@@ -166,7 +157,6 @@ const state = {
   customThemeEditorOpen: false,
   customThemes: [],
   showSearchFilters: false,
-  searchFilterValueChangedByTabId: {},
   toBeAddedToPlaylistVideoList: [],
   /** Videos the add to playlist prompt is waiting for, see `showAddToPlaylistPromptForManyVideos` */
   toBeAddedToPlaylistPendingVideos: null,
@@ -176,6 +166,8 @@ const state = {
   regionValues: [],
   youtubeCaptionLanguageCodes: [...YOUTUBE_CAPTION_LANGUAGE_CODES],
   searchSettingsByTabId: {},
+  /** The platform the user last chose, which the searches of new tabs start with */
+  lastSearchPlatform: loadLastSearchPlatform(),
   /** Search bar text by tab, since one search bar is shared by every tab. */
   searchTextByTabId: {},
   externalPlayerNames: [],
@@ -250,23 +242,21 @@ const getters = {
     return key !== null && choice?.key === key ? choice.autoplay : undefined
   },
 
-  getSearchSettings: (state) => (tabId = 'web') => {
-    return state.searchSettingsByTabId[tabId] ?? {
-      prioritize: 'relevance',
-      time: '',
-      type: 'all',
-      duration: '',
-      features: [],
-    }
+  getLastSearchPlatform(state) {
+    return state.lastSearchPlatform
+  },
+
+  /** @returns {(tabId?: string) => import('../../../searchSettings.js').SearchSettings} */
+  getSearchSettings: (state, _getters, _rootState, rootGetters) => (tabId = 'web') => {
+    return getAvailableSearchSettings(
+      state.searchSettingsByTabId[tabId] ?? { platform: state.lastSearchPlatform },
+      rootGetters.getDisabledPlatforms
+    )
   },
 
   /** @returns {string | undefined} `undefined` until the tab's text is first set */
   getSearchText: (state) => (tabId = 'web') => {
     return state.searchTextByTabId[tabId]
-  },
-
-  getSearchFilterValueChanged: (state) => (tabId = 'web') => {
-    return state.searchFilterValueChangedByTabId[tabId] ?? false
   },
 
   getIsKeyboardShortcutPromptShown(state) {
@@ -754,20 +744,13 @@ const actions = {
           return { urlType: 'unknown' }
         }
 
-        const searchSettings = getters.getSearchSettings(getSearchFilterTabId(tabId))
-        const query = {
-          prioritize: searchSettings.prioritize,
-          time: searchSettings.time,
-          type: searchSettings.type,
-          duration: searchSettings.duration,
-          features: searchSettings.features
-        }
+        const query = getSearchRouteQuery(fitSearchSettings(getters.getSearchSettings(getSearchFilterTabId(tabId)), YOUTUBE))
 
         for (const [param, value] of url.searchParams) {
           query[param] = value
         }
-        // They search YouTube, whichever platform the search page last searched
-        query.platform = 'youtube'
+        // They search YouTube, whichever platform the tab searches
+        query.platform = YOUTUBE
 
         return {
           urlType: 'search',
@@ -1210,7 +1193,7 @@ const mutations = {
 
   // Drops the caches of tabs that no longer exist.
   pruneTabCaches(state, tabIds) {
-    for (const cache of [state.cachedPlaylists, state.playlistSessionsByTabId, state.playlistAfterQueueByTabId, state.playlistAutoplayByTabId, state.searchSettingsByTabId, state.searchFilterValueChangedByTabId, state.searchTextByTabId]) {
+    for (const cache of [state.cachedPlaylists, state.playlistSessionsByTabId, state.playlistAfterQueueByTabId, state.playlistAutoplayByTabId, state.searchSettingsByTabId, state.searchTextByTabId]) {
       for (const tabId of Object.keys(cache)) {
         if (tabId !== 'web' && !tabIds.has(tabId)) {
           delete cache[tabId]
@@ -1261,28 +1244,13 @@ const mutations = {
     state.searchTextByTabId[tabId] = value
   },
 
-  setSearchFilterValueChanged (state, { tabId = 'web', value }) {
-    state.searchFilterValueChangedByTabId[tabId] = value
+  setSearchSettings (state, { tabId = 'web', value }) {
+    state.searchSettingsByTabId[tabId] = value
   },
 
-  setSearchPrioritize (state, { tabId = 'web', value }) {
-    getOrCreateSearchSettings(state, tabId).prioritize = value
-  },
-
-  setSearchTime (state, { tabId = 'web', value }) {
-    getOrCreateSearchSettings(state, tabId).time = value
-  },
-
-  setSearchType (state, { tabId = 'web', value }) {
-    getOrCreateSearchSettings(state, tabId).type = value
-  },
-
-  setSearchDuration (state, { tabId = 'web', value }) {
-    getOrCreateSearchSettings(state, tabId).duration = value
-  },
-
-  setSearchFeatures (state, { tabId = 'web', value }) {
-    getOrCreateSearchSettings(state, tabId).features = value
+  setLastSearchPlatform (state, platform) {
+    state.lastSearchPlatform = platform
+    saveLastSearchPlatform(platform)
   },
 
   setRegionNames (state, value) {

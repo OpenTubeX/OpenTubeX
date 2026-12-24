@@ -115,6 +115,8 @@ Search Bar:
   Videos Added to Queue: '{count} video aldoniĝis al la vico | {count} videoj aldoniĝis al la vico'
   Videos Failed to Load: '{count} video ne ŝargeblis kaj estis preterlasita | {count} videoj ne ŝargeblis kaj estis preterlasitaj'
   Opened Videos in Background Tabs: '{count} video malfermiĝis en fona langeto | {count} videoj malfermiĝis en fonaj langetoj'
+  Search Platform: Serĉi en {platform} / Iri al URL
+  Search All Platforms: Serĉi en ĉiuj platformoj / Iri al URL
 Search Listing:
   Label:
     Members Only: Nur por membroj
@@ -128,6 +130,10 @@ Search Filters:
   Including results for: Inkluzivante rezultojn por {query}
   Search only for: Serĉi nur {query}
   Did you mean: Ĉu vi celis {query}?
+  Included Platforms: Inkluzivitaj platformoj
+  Still Searching: "Ankoraŭ serĉas: {platforms}"
+  Prioritize:
+    Newest: Plej novaj
 Stats:
   Left of daily limit: 'Restas {duration} el via ĉiutaga limo de {limit}'
   Daily limit reached: Ĉiutaga limo de {limit} atingita

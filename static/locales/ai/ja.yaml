@@ -3619,6 +3619,10 @@ Search Filters:
   Including results for: "{query} の検索結果を含みます"
   Search only for: "{query} のみを検索"
   Did you mean: "もしかして: {query}"
+  Included Platforms: 含めるプラットフォーム
+  Still Searching: "検索中: {platforms}"
+  Prioritize:
+    Newest: 新しい順
 
 Storage Startup Error:
   Title: "アプリのデータを読み込めませんでした"
@@ -3639,6 +3643,8 @@ Search Bar:
   Videos Added to Queue: '{count} 本の動画をキューに追加しました'
   Videos Failed to Load: '{count} 本の動画を読み込めなかったため、除外しました'
   Opened Videos in Background Tabs: '{count} 本の動画をバックグラウンドのタブで開きました'
+  Search Platform: "{platform} を検索 / URL に移動"
+  Search All Platforms: すべてのプラットフォームを検索 / URL に移動
 
 Native Permissions:
   Local Network Denied: "付近のデバイスへのアクセス権限が拒否されました。"

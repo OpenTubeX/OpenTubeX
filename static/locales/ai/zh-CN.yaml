@@ -3619,6 +3619,10 @@ Search Filters:
   Including results for: "包含“{query}”的搜索结果"
   Search only for: "仅搜索：{query}"
   Did you mean: "您是不是要找：{query}"
+  Included Platforms: 包含的平台
+  Still Searching: 仍在搜索：{platforms}
+  Prioritize:
+    Newest: 最新
 
 Storage Startup Error:
   Title: "无法加载应用数据"
@@ -3639,6 +3643,8 @@ Search Bar:
   Videos Added to Queue: '已将 {count} 个视频加入队列'
   Videos Failed to Load: '{count} 个视频无法加载，已略过'
   Opened Videos in Background Tabs: '已在后台标签页中打开 {count} 个视频'
+  Search Platform: 搜索 {platform} / 前往URL
+  Search All Platforms: 搜索所有平台 / 前往URL
 
 Native Permissions:
   Local Network Denied: "附近设备权限已被拒绝。"

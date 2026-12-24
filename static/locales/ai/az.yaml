@@ -3628,6 +3628,10 @@ Search Filters:
   Including results for: "{query} üçün nəticələr daxil edilir"
   Search only for: "Yalnız {query} axtarın"
   Did you mean: "{query} nəzərdə tutursunuz?"
+  Included Platforms: Daxil edilən platformalar
+  Still Searching: "Hələ axtarılır: {platforms}"
+  Prioritize:
+    Newest: Ən yeni
 
 Storage Startup Error:
   Title: "Tətbiq məlumatları yüklənmədi"
@@ -3648,6 +3652,8 @@ Search Bar:
   Videos Added to Queue: '{count} video növbəyə əlavə edildi | {count} video növbəyə əlavə edildi'
   Videos Failed to Load: '{count} video yüklənə bilmədi və buraxıldı | {count} video yüklənə bilmədi və buraxıldı'
   Opened Videos in Background Tabs: '{count} video arxa fon tabında açıldı | {count} video arxa fon tablarında açıldı'
+  Search Platform: "{platform} üzrə axtarın / URL-ə keçin"
+  Search All Platforms: Bütün platformalarda axtarın / URL-ə keçin
 
 Native Permissions:
   Local Network Denied: "Yaxınlıqdakı cihazlara giriş icazəsi rədd edildi."

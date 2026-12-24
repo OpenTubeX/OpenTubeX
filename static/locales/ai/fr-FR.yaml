@@ -3589,6 +3589,10 @@ Search Filters:
   Including results for: "Y compris les résultats pour {query}"
   Search only for: "Rechercher uniquement {query}"
   Did you mean: "Vouliez-vous dire {query} ?"
+  Included Platforms: Plateformes incluses
+  Still Searching: "Recherche toujours en cours : {platforms}"
+  Prioritize:
+    Newest: Plus récents
 
 Storage Startup Error:
   Title: "Impossible de charger les données de l’application"
@@ -3609,6 +3613,8 @@ Search Bar:
   Videos Added to Queue: '{count} vidéo ajoutée à la file d’attente | {count} de vidéos ajoutées à la file d’attente | {count} vidéos ajoutées à la file d’attente'
   Videos Failed to Load: '{count} vidéo n’a pas pu être chargée et a été ignorée | {count} de vidéos n’ont pas pu être chargées et ont été ignorées | {count} vidéos n’ont pas pu être chargées et ont été ignorées'
   Opened Videos in Background Tabs: '{count} vidéo ouverte dans un onglet en arrière-plan | {count} de vidéos ouvertes dans des onglets en arrière-plan | {count} vidéos ouvertes dans des onglets en arrière-plan'
+  Search Platform: Rechercher sur {platform} / ouvrir l'URL
+  Search All Platforms: Rechercher sur toutes les plateformes / ouvrir l'URL
 
 Native Permissions:
   Local Network Denied: "L’autorisation d’accès aux appareils à proximité a été refusée."

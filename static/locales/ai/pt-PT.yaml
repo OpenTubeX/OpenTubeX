@@ -3537,6 +3537,8 @@ Search Bar:
   Videos Added to Queue: '{count} vídeo adicionado à fila | {count} de vídeos adicionados à fila | {count} vídeos adicionados à fila'
   Videos Failed to Load: 'Não foi possível carregar {count} vídeo, que foi omitido | Não foi possível carregar {count} de vídeos, que foram omitidos | Não foi possível carregar {count} vídeos, que foram omitidos'
   Opened Videos in Background Tabs: '{count} vídeo aberto num separador em segundo plano | {count} de vídeos abertos em separadores em segundo plano | {count} vídeos abertos em separadores em segundo plano'
+  Search Platform: Pesquisar em {platform}/Ir para o URL
+  Search All Platforms: Pesquisar em todas as plataformas/Ir para o URL
 Theme Discovery:
   Discover Themes: "Descobrir temas"
   Refresh: "Recarregar"
@@ -3629,6 +3631,10 @@ Search Filters:
   Showing results for: "A mostrar resultados para {query}"
   Search instead for: "Em alternativa, pesquisar {query}"
   Including results for: "Inclui resultados para {query}"
+  Included Platforms: Plataformas incluídas
+  Still Searching: "A pesquisa continua: {platforms}"
+  Prioritize:
+    Newest: Mais recentes
 
 Storage Startup Error:
   Title: "Não foi possível carregar os dados da aplicação"

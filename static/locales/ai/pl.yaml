@@ -2866,6 +2866,10 @@ Search Filters:
   Including results for: "Uwzględniono wyniki dla {query}"
   Search only for: "Szukaj tylko {query}"
   Did you mean: "Czy chodziło Ci o {query}?"
+  Included Platforms: Uwzględnione platformy
+  Still Searching: "Nadal trwa wyszukiwanie: {platforms}"
+  Prioritize:
+    Newest: Najnowsze
 
 Storage Startup Error:
   Title: "Nie udało się wczytać danych aplikacji"
@@ -2886,6 +2890,8 @@ Search Bar:
   Videos Added to Queue: 'Dodano {count} film do kolejki | Dodano {count} filmy do kolejki | Dodano {count} filmów do kolejki'
   Videos Failed to Load: 'Nie udało się wczytać {count} filmu, więc został pominięty | Nie udało się wczytać {count} filmów, więc zostały pominięte | Nie udało się wczytać {count} filmów, więc zostały pominięte'
   Opened Videos in Background Tabs: 'Otwarto {count} film w karcie w tle | Otwarto {count} filmy w kartach w tle | Otwarto {count} filmów w kartach w tle'
+  Search Platform: Szukaj w {platform} / Przejdź do adresu URL
+  Search All Platforms: Szukaj na wszystkich platformach / Przejdź do adresu URL
 
 Native Permissions:
   Local Network Denied: "Odmówiono uprawnienia do urządzeń w pobliżu."

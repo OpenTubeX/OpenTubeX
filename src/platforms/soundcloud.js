@@ -51,6 +51,9 @@ const CHANNEL_TAB_PATHS = {
   playlists: id => `/users/${id}/playlists`
 }
 
+/** The filters of the track search, by those of `searchFilters.js` */
+const SEARCH_CREATED_AT = /** @type {Record<string, string | undefined>} */ ({ today: 'last_day', week: 'last_week', month: 'last_month', year: 'last_year' })
+const SEARCH_DURATIONS = /** @type {Record<string, string | undefined>} */ ({ '-2': 'short', '2-10': 'medium', '10-30': 'long', '30-': 'epic' })
 /** @type {Record<string, string>} */
 const SEARCH_PATHS = {
   tracks: '/search/tracks',
@@ -448,14 +451,22 @@ async function getLatestItems(fetcher, channel, signal) {
  * @param {PlatformSearchType} type
  * @param {string | null} continuation
  * @param {AbortSignal} [signal]
+ * @param {import('./types.js').PlatformSearchOptions} [options]
  * @returns {Promise<PlatformPage>}
  */
-async function search(fetcher, query, type, continuation, signal) {
+async function search(fetcher, query, type, continuation, signal, options) {
   const path = Object.hasOwn(SEARCH_PATHS, type) ? SEARCH_PATHS[type] : null
   if (!path) throw new Error(`SoundCloud can't search for ${type}`)
   const q = typeof query === 'string' ? query.trim() : ''
   if (!q) return emptyPage()
-  return listPage(fetcher, path, { q }, continuation, signal)
+  const createdAt = type === 'tracks' ? SEARCH_CREATED_AT[options?.time ?? ''] : undefined
+  const duration = type === 'tracks' ? SEARCH_DURATIONS[options?.duration ?? ''] : undefined
+  // The addresses of the next pages keep the filters
+  return listPage(fetcher, path, {
+    q,
+    ...(createdAt ? { 'filter.created_at': createdAt } : {}),
+    ...(duration ? { 'filter.duration': duration } : {})
+  }, continuation, signal)
 }
 
 /**
@@ -518,7 +529,6 @@ async function getPlaylist(fetcher, id, continuation, signal) {
 /** @type {Platform} */
 export default {
   ...getPlatformMetadata(PLATFORM),
-  searchTypes: ['tracks', 'channels', 'playlists'],
   parseChannelUrl,
   getChannel,
   getChannelPage,

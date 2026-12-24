@@ -70,7 +70,7 @@
           ref="pinnedSearchTrigger"
           type="button"
           class="pinnedSearchTrigger"
-          :aria-label="pinnedSearchText ? `${t('Search / Go to URL')}: ${pinnedSearchText}` : t('Search / Go to URL')"
+          :aria-label="pinnedSearchText ? `${searchPlaceholder}: ${pinnedSearchText}` : searchPlaceholder"
           data-tutorial="search"
           @click="focusSearch"
         >
@@ -78,7 +78,7 @@
             :icon="['fas', 'magnifying-glass']"
             aria-hidden="true"
           />
-          <span class="pinnedSearchLabel">{{ pinnedSearchText || t('Search / Go to URL') }}</span>
+          <span class="pinnedSearchLabel">{{ pinnedSearchText || searchPlaceholder }}</span>
         </button>
         <div
           v-if="!hideSearchBar"
@@ -103,7 +103,7 @@
           </button>
           <FtInput
             ref="searchInput"
-            :placeholder="t('Search / Go to URL')"
+            :placeholder="searchPlaceholder"
             :show-label="false"
             class="searchInput"
             input-type="search"
@@ -375,8 +375,11 @@ import { invidiousFallbackSignal } from '../../helpers/api/fallback'
 import { getConfiguredKeyboardShortcuts, SEARCH_RESULTS_DISPLAY_LIMIT } from '../../../constants'
 import { matchesKeyboardShortcut } from '../../helpers/keyboardShortcuts'
 import { getDataScope } from '../../../datastores/handlers/index'
-import { getSearchFilterTabId, getSearchHistoryEntryQuery, getSearchSettingsFromRouteQuery } from '../../../search-history'
+import { getSearchFilterTabId, getSearchHistoryEntryQuery } from '../../../search-history'
+import { ALL_PLATFORMS, defaultSearchSettings, getSearchRouteQuery, getSearchSettingsFromRouteQuery, getSearchTypes, hasSearchFilters, YOUTUBE } from '../../../searchSettings.js'
 import { CHANNEL_HANDLE_REGEX, formatDurationAsTimestamp, formatSubscriberCount, isUnloadedBackgroundTabClick, localizeAndAddKeyboardShortcutToActionTitle, openInternalPath, searchFiltersMatch, showInvidiousFallbackToast } from '../../helpers/utils'
+import { getSearchDurationLabel, getSearchFilterLabels } from '../../helpers/searchFilterLabels'
+import { getAvailableSearchSettings, getSearchPlatformName } from '../../helpers/searchPlatforms'
 import { translateWindowTitle } from '../../helpers/strings'
 import { getChannelHandleFromUrl } from '../../helpers/feed-metadata'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious-image-url'
@@ -392,7 +395,7 @@ import { showsInAppNotifications } from '../../../notificationModes'
 import { waitForLoadedPageTitle } from '../../helpers/loadedPageTitles'
 import { getViewportWidth } from '../../helpers/viewport'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const syncing = computed(() => store.getters.getSyncServerStatus === 'syncing')
 const syncLabel = computed(() => syncProgressLabel(t, store.getters.getSyncServerProgress?.stage))
 const hideHeaderSyncIndicator = computed(() => store.getters.getHideHeaderSyncIndicator)
@@ -748,41 +751,7 @@ const activeSearchHistoryEntries = computed(() => usingOnlySearchHistoryResults.
   ? latestSearchHistoryEntries.value
   : latestMatchingSearchHistoryEntries.value)
 
-const searchFilterLabels = computed(() => ({
-  prioritize: {
-    popularity: t('Search Filters.Prioritize.Popularity'),
-  },
-  time: {
-    today: t('Search Filters.Time.Today'),
-    week: t('Search Filters.Time.This Week'),
-    month: t('Search Filters.Time.This Month'),
-    year: t('Search Filters.Time.This Year'),
-  },
-  type: {
-    video: t('Search Filters.Type.Videos'),
-    shorts: t('Global.Shorts'),
-    channel: t('Search Filters.Type.Channels'),
-    playlist: t('Playlists'),
-    movie: t('Search Filters.Type.Movies'),
-  },
-  duration: {
-    under_three_mins: t('Search Filters.Duration.< 3 minutes'),
-    three_to_twenty_mins: t('Search Filters.Duration.3 - 20 minutes'),
-    over_twenty_mins: t('Search Filters.Duration.> 20 minutes'),
-  },
-  features: {
-    live: t('Search Filters.Features.Live'),
-    '4k': t('Search Filters.Features.4K'),
-    hd: t('Search Filters.Features.HD'),
-    subtitles: t('Search Filters.Features.Subtitles'),
-    creative_commons: t('Search Filters.Features.Creative Commons'),
-    360: t('Search Filters.Features.360 Video'),
-    vr180: t('Search Filters.Features.VR180'),
-    '3d': t('Search Filters.Features.3D'),
-    hdr: t('Search Filters.Features.HDR'),
-    location: t('Search Filters.Features.Location'),
-  },
-}))
+const searchFilterLabels = computed(() => getSearchFilterLabels(t))
 
 /**
  * @param {{ query: string, searchSettings: object, linkType?: 'video' | 'channel', title?: string }} entry
@@ -792,13 +761,16 @@ function getSearchHistoryEntryDisplayText(entry) {
   if (entry.linkType != null) return entry.title ?? entry.query
 
   const settings = entry.searchSettings
-  const filterLabels = ['prioritize', 'time', 'type', 'duration']
-    .map(group => searchFilterLabels.value[group][settings[group]])
-    .filter(Boolean)
-
-  for (const feature of settings.features) {
-    filterLabels.push(searchFilterLabels.value.features[feature] ?? feature)
-  }
+  const platform = settings.platform ?? YOUTUBE
+  const labels = searchFilterLabels.value
+  const filterLabels = [
+    platform !== YOUTUBE && getSearchPlatformName(platform, t),
+    settings.prioritize !== 'relevance' && labels.prioritize[settings.prioritize],
+    labels.time[settings.time],
+    settings.type !== getSearchTypes(platform)[0] && labels.type[settings.type],
+    settings.duration !== '' && getSearchDurationLabel(settings.duration, t, locale.value),
+    ...settings.features.map(feature => labels.features[feature] ?? feature),
+  ].filter(Boolean)
 
   return filterLabels.length === 0
     ? entry.query
@@ -917,8 +889,15 @@ function toggleSideNav() {
   }
 }
 
-const searchFilterValueChanged = computed(() => {
-  return store.getters.getSearchFilterValueChanged(searchFilterTabId.value)
+const searchFilterValueChanged = computed(() => hasSearchFilters(searchSettings.value))
+
+/** Tells where a search goes, unless it goes to YouTube like in builds without other platforms */
+const searchPlaceholder = computed(() => {
+  const { platform } = searchSettings.value
+  if (platform === YOUTUBE) return t('Search / Go to URL')
+  return platform === ALL_PLATFORMS
+    ? t('Search Bar.Search All Platforms')
+    : t('Search Bar.Search Platform', { platform: getSearchPlatformName(platform, t) })
 })
 
 function showSearchFilters() {
@@ -926,13 +905,7 @@ function showSearchFilters() {
 }
 
 function clearSearchFilters() {
-  const tabId = searchFilterTabId.value
-  store.commit('setSearchPrioritize', { tabId, value: 'relevance' })
-  store.commit('setSearchTime', { tabId, value: '' })
-  store.commit('setSearchType', { tabId, value: 'all' })
-  store.commit('setSearchDuration', { tabId, value: '' })
-  store.commit('setSearchFeatures', { tabId, value: [] })
-  store.commit('setSearchFilterValueChanged', { tabId, value: false })
+  store.commit('setSearchSettings', { tabId: searchFilterTabId.value, value: defaultSearchSettings(searchSettings.value.platform) })
   rerunPresentedSearchWithFilters()
 }
 
@@ -949,7 +922,7 @@ function rerunPresentedSearchWithFilters() {
   const presented = presentedRoute.value
   const searchText = presented == null ? null : getSearchTextFromPath(presented.path)
   if (searchText == null ||
-    searchFiltersMatch(getSearchSettingsFromRouteQuery(presented.query), searchSettings.value)) {
+    searchFiltersMatch(getSearchSettingsFromRouteQuery(presented.query, store.getters.getLastSearchPlatform), searchSettings.value)) {
     return
   }
 
@@ -1121,20 +1094,21 @@ async function getSearchDestination(rawQueryText, selectedSearchSettings = null)
 }
 
 /**
+ * Entries of the search history run on the platform they were searched on.
+ * @param {object} entrySettings
+ */
+function getEntrySearchSettings(entrySettings) {
+  return getAvailableSearchSettings(entrySettings, store.getters.getDisabledPlatforms)
+}
+
+/**
  * @param {string} queryText
  * @param {object | null} selectedSearchSettings
  */
 function getTextSearchDestination(queryText, selectedSearchSettings) {
-  const settings = selectedSearchSettings ?? searchSettings.value
   return {
     path: `/search/${encodeURIComponent(queryText)}`,
-    query: {
-      prioritize: settings.prioritize,
-      time: settings.time,
-      type: settings.type,
-      duration: settings.duration,
-      features: [...settings.features],
-    },
+    query: getSearchRouteQuery(selectedSearchSettings ? getEntrySearchSettings(selectedSearchSettings) : searchSettings.value),
     searchQueryText: queryText
   }
 }
@@ -1251,20 +1225,7 @@ async function goToSearch(queryText, { event, dataListProperty }) {
 
   // A link opens the same page with any filters, so it keeps the current ones.
   if (selectedSearchSettings != null && selectedSearchHistoryEntry.linkType == null && !doCreateNewTab && !doCreateNewWindow) {
-    const tabId = searchFilterTabId.value
-    store.commit('setSearchPrioritize', { tabId, value: selectedSearchSettings.prioritize })
-    store.commit('setSearchTime', { tabId, value: selectedSearchSettings.time })
-    store.commit('setSearchType', { tabId, value: selectedSearchSettings.type })
-    store.commit('setSearchDuration', { tabId, value: selectedSearchSettings.duration })
-    store.commit('setSearchFeatures', { tabId, value: [...selectedSearchSettings.features] })
-    store.commit('setSearchFilterValueChanged', {
-      tabId,
-      value: selectedSearchSettings.prioritize !== 'relevance' ||
-      selectedSearchSettings.time !== '' ||
-      selectedSearchSettings.type !== 'all' ||
-      selectedSearchSettings.duration !== '' ||
-      selectedSearchSettings.features.length > 0
-    })
+    store.commit('setSearchSettings', { tabId: searchFilterTabId.value, value: getEntrySearchSettings(selectedSearchSettings) })
   }
 
   const { link, ...destination } = await getSearchDestination(queryText, selectedSearchSettings)

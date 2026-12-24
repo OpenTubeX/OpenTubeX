@@ -1,0 +1,136 @@
+// @ts-check
+import { appendPlatformResults } from './results.js'
+
+/**
+ * Searches several sources at once and lists their results together.
+ *
+ * @typedef {import('./types.js').MixedSearchResult} MixedSearchResult
+ * @typedef {object} SearchSource
+ * @property {string} id
+ * @property {(continuation: any, signal: AbortSignal) => Promise<{ results: MixedSearchResult[], continuation: any }>} search
+ *   Loads a page. The first has no continuation, and the last returns null as the next one.
+ * @typedef {object} MergedSearchState
+ * @property {MixedSearchResult[]} results
+ * @property {boolean} loading Whether the user waits for the first results of a page
+ * @property {string[]} pending The sources still loading
+ * @property {Map<string, unknown>} errors What failed the last page of a source, by its ID
+ * @property {boolean} hasMore Whether a source that isn't loading has another page
+ */
+
+/** How long a page waits for slow sources, whose results come after the others then */
+const PATIENCE_MS = 2500
+
+/**
+ * Takes the first result of each page, then the second of each, and so on, as
+ * the platforms' ranks don't compare.
+ * @param {MixedSearchResult[][]} pages
+ */
+function interleave(pages) {
+  /** @type {MixedSearchResult[]} */
+  const results = []
+  const length = Math.max(0, ...pages.map(page => page.length))
+  for (let index = 0; index < length; index++) {
+    for (const page of pages) if (index < page.length) results.push(page[index])
+  }
+  return results
+}
+
+/**
+ * Results that show stay where they are: later ones, also of slow sources,
+ * come after them. A source that fails leaves the others alone.
+ * @param {object} options
+ * @param {SearchSource[]} options.sources in the order that results of the same rank come in
+ * @param {AbortSignal} options.signal ends the search
+ * @param {(state: MergedSearchState) => void} options.onChange
+ */
+export function createMergedSearch({ sources, signal, onChange }) {
+  const states = sources.map(source => ({
+    source,
+    /** @type {any} undefined before the first page */
+    continuation: undefined,
+    loading: false,
+    /** @type {unknown} */
+    error: null
+  }))
+  /** @type {MixedSearchResult[]} */
+  let results = []
+  /** Pages that wait for the others, by the position of their source @type {Map<number, MixedSearchResult[]>} */
+  const arrived = new Map()
+  let loading = false
+  let patient = false
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer
+  signal.addEventListener('abort', () => clearTimeout(timer), { once: true })
+
+  const isLoading = () => states.some(state => state.loading)
+  const readyIndexes = () => [...states.keys()].filter(index => {
+    const { continuation, loading, error } = states[index]
+    return !loading && error === null && continuation !== null
+  })
+
+  function publish() {
+    onChange({
+      results,
+      loading,
+      pending: states.filter(state => state.loading).map(state => state.source.id),
+      errors: new Map(states.filter(state => state.error !== null).map(state => [state.source.id, state.error])),
+      hasMore: readyIndexes().length > 0
+    })
+  }
+
+  function showArrived() {
+    const shown = results
+    results = appendPlatformResults(results, interleave([...arrived].sort(([a], [b]) => a - b).map(([, page]) => page)))
+    arrived.clear()
+    if (results !== shown || !isLoading()) loading = false
+  }
+
+  /** @param {number} index */
+  async function loadPage(index) {
+    const state = states[index]
+    state.loading = true
+    state.error = null
+    try {
+      const page = await state.source.search(state.continuation ?? null, signal)
+      if (signal.aborted) return
+      state.continuation = page.continuation
+      arrived.set(index, page.results)
+    } catch (error) {
+      if (signal.aborted) return
+      console.error(`Failed to search ${state.source.id}`, error)
+      state.error = error ?? new Error('The search failed')
+    }
+    state.loading = false
+    if (!patient || !isLoading()) showArrived()
+    publish()
+  }
+
+  return {
+    /** Loads the next page of every source that has one, the first at the start */
+    loadMore() {
+      const indexes = readyIndexes()
+      if (indexes.length === 0) return
+      loading = true
+      patient = true
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        patient = false
+        if (arrived.size === 0) return
+        showArrived()
+        publish()
+      }, PATIENCE_MS)
+      for (const index of indexes) loadPage(index)
+      publish()
+    },
+    /**
+     * Loads the page again that failed a source.
+     * @param {string} id
+     */
+    retry(id) {
+      const index = states.findIndex(state => state.source.id === id && state.error !== null)
+      if (index === -1) return
+      loadPage(index)
+      publish()
+    }
+  }
+}

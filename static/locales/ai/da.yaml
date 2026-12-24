@@ -3632,6 +3632,8 @@ Search Bar:
   Videos Added to Queue: '{count} video føjet til køen | {count} videoer føjet til køen'
   Videos Failed to Load: '{count} video kunne ikke indlæses og blev udeladt | {count} videoer kunne ikke indlæses og blev udeladt'
   Opened Videos in Background Tabs: '{count} video åbnet i en baggrundsfane | {count} videoer åbnet i baggrundsfaner'
+  Search Platform: Søg på {platform} / gå til URL
+  Search All Platforms: Søg på alle platforme / gå til URL
 Theme Discovery:
   Discover Themes: "Find temaer"
   Refresh: "Opdater"
@@ -3726,6 +3728,10 @@ Search Filters:
   Including results for: "Inkluderer resultater for {query}"
   Search only for: "Søg kun efter {query}"
   Did you mean: "Mente du {query}?"
+  Included Platforms: Inkluderede platforme
+  Still Searching: "Søger stadig: {platforms}"
+  Prioritize:
+    Newest: Nyeste
 
 Storage Startup Error:
   Title: "Appdata kunne ikke indlæses"

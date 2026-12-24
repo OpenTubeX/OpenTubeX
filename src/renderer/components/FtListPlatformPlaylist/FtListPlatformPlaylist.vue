@@ -79,6 +79,8 @@
           v-if="platform"
           class="platformIcon"
           :icon="PLATFORM_ICONS[platform.id]"
+          role="img"
+          :aria-label="platform.name"
           :title="platform.name"
         />
       </div>
@@ -205,9 +207,6 @@ const {
 
 <style scoped>
 .platformIcon {
-  color: var(--tertiary-text-color);
-  flex: none;
-  font-size: 0.85em;
   margin-inline-start: 6px;
 }
 </style>

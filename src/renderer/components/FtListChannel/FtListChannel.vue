@@ -51,10 +51,21 @@
           class="infoLine"
           :class="{ metadataWrapped }"
         >
+          <span
+            v-if="showPlatformBadge"
+            class="platformName"
+          >
+            <FtIcon
+              :icon="['fab', 'youtube']"
+              aria-hidden="true"
+            />
+            {{ YOUTUBE_NAME }}
+          </span>
           <component
             :is="enableChannelLinks ? 'router-link' : 'span'"
             v-if="handle !== null"
             class="handle"
+            :class="{ hasMetadataSeparator: showPlatformBadge }"
             dir="auto"
             :to="`/channel/${id}`"
             :data-tab-title="name"
@@ -64,14 +75,14 @@
           <span
             v-if="subscriberCount !== null && !hideChannelSubscriptions"
             class="subscriberCount"
-            :class="{ hasMetadataSeparator: handle !== null }"
+            :class="{ hasMetadataSeparator: showPlatformBadge || handle !== null }"
           >
             {{ $t('Global.Counts.Subscriber Count', {count: formattedSubscriberCount}, subscriberCount) }}
           </span>
           <span
             v-if="handle == null && videoCount != null"
             class="videoCount"
-            :class="{ hasMetadataSeparator: subscriberCount !== null && !hideChannelSubscriptions }"
+            :class="{ hasMetadataSeparator: showPlatformBadge || (subscriberCount !== null && !hideChannelSubscriptions) }"
           >
             {{ $t('Global.Counts.Video Count', {count: formattedVideoCount}, videoCount) }}
           </span>
@@ -111,7 +122,7 @@
 <script setup>
 import FtRetryImage from '../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { isRendered } from '../../helpers/rendered'
 
 import FtSubscribeButton from '../FtSubscribeButton/FtSubscribeButton.vue'
@@ -124,8 +135,12 @@ import { useListType } from '../../composables/useListType'
 import { isOnAiSlopList } from '../../helpers/aiSlopList'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
 import { getOriginalChannelName } from '../../helpers/api/local'
+import { platformBadgesKey } from '../../helpers/subscribedBadges'
 import { labeledSubscribeButtonWidth } from '../../helpers/subscribeButton'
 import { formatNumber, formatSubscriberCount } from '../../helpers/utils'
+
+const YOUTUBE_NAME = 'YouTube'
+const showPlatformBadge = inject(platformBadgesKey, false)
 
 const props = defineProps({
   data: {

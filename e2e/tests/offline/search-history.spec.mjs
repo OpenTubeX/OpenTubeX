@@ -155,7 +155,7 @@ test.describe('search history suggestions', () => {
     await page.evaluate(() => {
       const store = window.$store
       const tabId = store.getters.getPresentedTabId ?? 'web'
-      store.commit('setSearchTime', { tabId, value: 'week' })
+      store.commit('setSearchSettings', { tabId, value: { ...store.getters.getSearchSettings(tabId), time: 'week' } })
     })
     await page.locator(sel.searchInput).press('Enter')
 
@@ -195,11 +195,10 @@ test.describe('search history suggestions', () => {
       const store = window.$store
       const tabId = store.getters.getPresentedTabId ?? 'web'
       store.commit('setSearchHistoryEntries', [])
-      store.commit('setSearchPrioritize', { tabId, value: 'popularity' })
-      store.commit('setSearchTime', { tabId, value: 'today' })
-      store.commit('setSearchType', { tabId, value: 'video' })
-      store.commit('setSearchDuration', { tabId, value: 'three_to_twenty_mins' })
-      store.commit('setSearchFeatures', { tabId, value: ['subtitles', 'hd'] })
+      store.commit('setSearchSettings', {
+        tabId,
+        value: { platform: 'youtube', prioritize: 'popularity', time: 'today', type: 'video', duration: 'three_to_twenty_mins', features: ['subtitles', 'hd'] }
+      })
     })
 
     await page.locator(sel.searchInput).fill('android tutorial')
@@ -378,7 +377,8 @@ test.describe('search history suggestions', () => {
     })
     await page.evaluate(() => {
       const store = window.$store
-      store.commit('setSearchType', { tabId: store.getters.getPresentedTabId ?? 'web', value: 'video' })
+      const tabId = store.getters.getPresentedTabId ?? 'web'
+      store.commit('setSearchSettings', { tabId, value: { ...store.getters.getSearchSettings(tabId), type: 'video' } })
     })
     await link.click()
     await expect(page).toHaveURL(new RegExp(`#/watch/${videoId}`))

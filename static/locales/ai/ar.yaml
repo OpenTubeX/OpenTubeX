@@ -3545,6 +3545,8 @@ Search Bar:
   Videos Added to Queue: 'تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديوهات إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار'
   Videos Failed to Load: 'تعذّر تحميل {count} فيديو وتم استبعادها | تعذّر تحميل {count} فيديو وتم استبعاده | تعذّر تحميل {count} فيديو وتم استبعادهما | تعذّر تحميل {count} فيديوهات وتم استبعادها | تعذّر تحميل {count} فيديو وتم استبعادها | تعذّر تحميل {count} فيديو وتم استبعادها'
   Opened Videos in Background Tabs: 'تم فتح {count} فيديو في علامات تبويب في الخلفية | تم فتح {count} فيديو في علامة تبويب في الخلفية | تم فتح {count} فيديو في علامتي تبويب في الخلفية | تم فتح {count} فيديوهات في علامات تبويب في الخلفية | تم فتح {count} فيديو في علامات تبويب في الخلفية | تم فتح {count} فيديو في علامات تبويب في الخلفية'
+  Search Platform: ابحث في {platform} / اذهب إلى رابط
+  Search All Platforms: ابحث في كل المنصات / اذهب إلى رابط
 Theme Discovery:
   Discover Themes: "استكشاف السمات"
   Refresh: "تحديث"
@@ -3639,6 +3641,10 @@ Search Filters:
   Including results for: "تتضمن نتائج لـ {query}"
   Search only for: "البحث فقط عن {query}"
   Did you mean: "هل تقصد {query}؟"
+  Included Platforms: المنصات المشمولة
+  Still Searching: "لا يزال البحث جاريًا: {platforms}"
+  Prioritize:
+    Newest: الأحدث
 
 Storage Startup Error:
   Title: "تعذر تحميل بيانات التطبيق"

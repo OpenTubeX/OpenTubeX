@@ -530,6 +530,7 @@ export const SYNC_SETTING_LABELS = {
   twitchLiveNotifications: 'Settings.Subscription Settings.Platforms.Notify When Live',
   twitchAutoplayLiveChannels: 'Subscriptions.Platforms.Play Live Streams Automatically',
   enableTwitchPage: 'Settings.Subscription Settings.Platforms.Enable Twitch Page',
+  searchExcludedSources: 'Search Filters.Included Platforms',
   peerTubeSearchServer: 'Settings.Subscription Settings.Platforms.PeerTube Search Server',
   disabledPlatforms: 'Settings.General Settings.Platforms You Use',
   uiDensity: 'Settings.Theme Settings.UI Density.UI Density',

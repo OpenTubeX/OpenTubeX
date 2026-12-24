@@ -117,6 +117,8 @@ Search Bar:
   Videos Added to Queue: '{count} ویڈیو قطار میں شامل کر دی گئی | {count} ویڈیوز قطار میں شامل کر دی گئیں'
   Videos Failed to Load: '{count} ویڈیو لوڈ نہیں ہو سکی اور چھوڑ دی گئی | {count} ویڈیوز لوڈ نہیں ہو سکیں اور چھوڑ دی گئیں'
   Opened Videos in Background Tabs: '{count} ویڈیو پس منظر کے ٹیب میں کھولی گئی | {count} ویڈیوز پس منظر کے ٹیبز میں کھولی گئیں'
+  Search Platform: "{platform} پر تلاش کریں / یو آر ایل پر جائیں"
+  Search All Platforms: تمام پلیٹ فارمز پر تلاش کریں / یو آر ایل پر جائیں
 Search Listing:
   Label:
     Members Only: صرف ممبران کے لیے
@@ -133,10 +135,13 @@ Search Filters:
   Prioritize:
     Prioritize: ترجیح دیں
     Popularity: مقبولیت
+    Newest: جدید ترین
   Duration:
     < 3 minutes: < 3 منٹ
     3 - 20 minutes: 3 - 20 منٹ
     '> 20 minutes': '> 20 منٹ'
+  Included Platforms: شامل پلیٹ فارمز
+  Still Searching: "ابھی تلاش جاری ہے: {platforms}"
 Stats:
   Left of daily limit: 'آپ کی {limit} کی روزانہ حد میں سے {duration} باقی ہے'
   Daily limit reached: '{limit} کی روزانہ حد پوری ہو گئی'

@@ -203,7 +203,6 @@ async function searchConferences(fetch, query, signal) {
 /** @type {Platform} */
 const mediaccc = {
   ...getPlatformMetadata(PLATFORM),
-  searchTypes: ['videos', 'channels'],
   parseChannelUrl,
 
   async getChannel(fetch, id, signal) {
