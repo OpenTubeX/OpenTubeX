@@ -60,7 +60,7 @@ final class SubscriptionRefreshScheduler {
         SubscriptionRefreshScheduleNames.replace(context, intervals.isEmpty() ? Set.of() : Set.of(WORK_NAME), workManager);
     }
 
-    /** The feed types to refresh now. */
+    /** The feed types to refresh now, with those whose own turn comes soon after. */
     static List<String> dueTypes(Context context, List<SubscriptionRefreshConfiguration.Feed> feeds) {
         SubscriptionRefreshDueTimes dueTimes = new SubscriptionRefreshDueTimes(context);
         Map<String, Long> intervals = intervals(feeds);
@@ -70,6 +70,16 @@ final class SubscriptionRefreshScheduler {
             if (dueTimes.isDue(entry.getKey(), entry.getValue(), Collections.min(intervals.values()), now)) types.add(entry.getKey());
         }
         return types;
+    }
+
+    /** Leaves the types whose turn has come to the open app, which refreshes by itself. */
+    static void skipDueTypes(Context context, List<SubscriptionRefreshConfiguration.Feed> feeds) {
+        SubscriptionRefreshDueTimes dueTimes = new SubscriptionRefreshDueTimes(context);
+        long now = System.currentTimeMillis();
+        intervals(feeds).forEach((type, interval) -> {
+            if (dueTimes.get(type, interval, now) <= now) dueTimes.onRefreshed(type, interval, now);
+        });
+        reconcile(context);
     }
 
     static void onRefreshed(Context context, List<SubscriptionRefreshConfiguration.Feed> feeds, String type) {

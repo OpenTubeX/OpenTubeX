@@ -110,7 +110,7 @@ public class MainActivity extends BridgeActivity {
         AppVisibility.setVisible(false);
         SubscriptionRefreshWorker.onAppVisibilityChanged(this);
         BackgroundSync.onAppVisibilityChanged(this);
-        HomeWidgets.saveWaiting(() -> {});
+        HomeWidgets.saveWaiting();
         super.onStop();
     }
 

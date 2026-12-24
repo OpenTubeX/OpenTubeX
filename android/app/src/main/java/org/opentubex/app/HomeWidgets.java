@@ -20,6 +20,7 @@ import android.icu.util.Measure;
 import android.icu.util.MeasureUnit;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -39,6 +40,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
@@ -72,6 +74,9 @@ final class HomeWidgets {
     private static final Object LOCK = new Object();
     /** The latest data of widgets that aren't on the home screen, by their provider. */
     private static final Map<Class<?>, Runnable> WAITING = new HashMap<>();
+    private static final long HIDDEN_SAVE_INTERVAL_MILLIS = TimeUnit.MINUTES.toMillis(1);
+    /** When the hidden app last saved data without a widget, by its provider. */
+    private static final Map<Class<?>, Long> HIDDEN_SAVES = new ConcurrentHashMap<>();
     private static OkHttpClient client;
 
     private HomeWidgets() {}
@@ -165,7 +170,7 @@ final class HomeWidgets {
 
     static void setWatchTime(Context context, Map<String, Long> days) {
         String json = new JSONObject(days).toString();
-        saveForWidget(context, WatchTimeWidgetProvider.class, () -> {
+        saveForWidget(context, WatchTimeWidgetProvider.class, days.isEmpty(), () -> {
             preferences(context).edit().putString(WATCH_TIME, json).commit();
             update(context, WatchTimeWidgetProvider.class);
         });
@@ -174,13 +179,18 @@ final class HomeWidgets {
     /**
      * Saves now if the widget is on the home screen. Most users never add it, and
      * playback changes its data every few seconds, so otherwise the data waits for
-     * {@link #saveWaiting}. Call off the main thread.
+     * {@link #saveWaiting}. The hidden app can end at any time, so it saves once a
+     * minute instead. Call off the main thread.
+     * @param cleared whether the user may have deleted the data, which is never kept longer
      */
-    private static void saveForWidget(Context context, Class<?> provider, Runnable save) {
+    private static void saveForWidget(Context context, Class<?> provider, boolean cleared, Runnable save) {
         synchronized (LOCK) {
-            AppWidgetManager manager = AppWidgetManager.getInstance(context);
-            // Devices without widgets, such as TVs, have no manager.
-            if (manager != null && manager.getAppWidgetIds(new ComponentName(context, provider)).length > 0) {
+            long now = SystemClock.elapsedRealtime();
+            Long hiddenSave = HIDDEN_SAVES.get(provider);
+            boolean hiddenSaveDue = !AppVisibility.isVisible() &&
+                (hiddenSave == null || now - hiddenSave >= HIDDEN_SAVE_INTERVAL_MILLIS);
+            if (cleared || hiddenSaveDue || isPlaced(context, provider)) {
+                if (hiddenSaveDue) HIDDEN_SAVES.put(provider, now);
                 WAITING.remove(provider);
                 save.run();
             } else {
@@ -189,12 +199,20 @@ final class HomeWidgets {
         }
     }
 
+    private static boolean isPlaced(Context context, Class<?> provider) {
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        // Devices without widgets, such as TVs, have no manager.
+        return manager != null && manager.getAppWidgetIds(new ComponentName(context, provider)).length > 0;
+    }
+
     /**
      * Saves the data that waits for a widget: once one is added, and when the app
-     * leaves the screen, as a widget added later may find the app closed.
-     * @param finished runs afterwards on the background thread
+     * leaves the screen, as a widget added later may find the app closed. Missing
+     * thumbnails can take a while to load, so no broadcast may wait for this.
      */
-    static void saveWaiting(Runnable finished) {
+    static void saveWaiting() {
+        // The renderer can send a last change right after the app left the screen
+        HIDDEN_SAVES.clear();
         new Thread(() -> {
             try {
                 synchronized (LOCK) {
@@ -203,8 +221,6 @@ final class HomeWidgets {
                 }
             } catch (RuntimeException error) {
                 Log.e("OpenTubeXWidgets", "Unable to save the data of home screen widgets", error);
-            } finally {
-                finished.run();
             }
         }, "otx-home-widgets").start();
     }
@@ -226,7 +242,7 @@ final class HomeWidgets {
     static void setContinueWatching(Context context, List<Video> videos, Authorization authorization) throws JSONException {
         JSONArray array = new JSONArray();
         for (Video video : videos) array.put(video.toJson());
-        saveForWidget(context, ContinueWatchingWidgetProvider.class, () -> {
+        saveForWidget(context, ContinueWatchingWidgetProvider.class, videos.isEmpty(), () -> {
             preferences(context).edit().putString(CONTINUE_WATCHING, array.toString()).commit();
             update(context, ContinueWatchingWidgetProvider.class);
             Map<File, String> thumbnails = new LinkedHashMap<>();
@@ -244,7 +260,7 @@ final class HomeWidgets {
     static void setDownloads(Context context, List<Download> downloads, Authorization authorization) throws JSONException {
         JSONArray array = new JSONArray();
         for (Download download : downloads) array.put(download.toJson());
-        saveForWidget(context, RecentDownloadsWidgetProvider.class, () -> {
+        saveForWidget(context, RecentDownloadsWidgetProvider.class, downloads.isEmpty(), () -> {
             preferences(context).edit().putString(DOWNLOADS, array.toString()).commit();
             update(context, RecentDownloadsWidgetProvider.class);
             Map<File, String> thumbnails = new LinkedHashMap<>();

@@ -362,6 +362,7 @@ public class SubscriptionRefreshBackgroundTest {
         assertFalse(AppVisibility.isVisible());
         String profileId = "background-test-types-" + UUID.randomUUID();
         List<String> requests = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+        AtomicReference<JSONObject> changedConfiguration = new AtomicReference<>();
         android.content.SharedPreferences preferences = context.getSharedPreferences("subscription-refresh", Context.MODE_PRIVATE);
         String savedConfiguration = SubscriptionRefreshConfiguration.read(context);
         File results = new File(context.getFilesDir(), "subscription-refresh-results");
@@ -383,6 +384,8 @@ public class SubscriptionRefreshBackgroundTest {
                         String path = input.readLine().split(" ")[1];
                         for (String line; (line = input.readLine()) != null && !line.isEmpty();) {}
                         requests.add(path);
+                        // The user switches to another server while the first type refreshes
+                        if (path.startsWith("/videos/")) SubscriptionRefreshConfiguration.save(context, changedConfiguration.get());
                         String body = "<feed xmlns=\"http://www.w3.org/2005/Atom\"></feed>";
                         // The videos fail
                         connection.getOutputStream().write((path.startsWith("/videos/")
@@ -403,8 +406,13 @@ public class SubscriptionRefreshBackgroundTest {
                 feedRequests.put(type, new JSONArray().put(new JSONObject()
                     .put("format", "rss").put("url", "http://127.0.0.1:" + server.getLocalPort() + "/" + type + "/%CHANNEL%")));
             }
-            SubscriptionRefreshConfiguration.save(context, new JSONObject().put("intervals", intervals).put("requests", feedRequests)
-                .put("profiles", new JSONArray().put(new JSONObject().put("id", profileId).put("channels", channels))));
+            JSONObject configuration = new JSONObject().put("intervals", intervals).put("requests", feedRequests)
+                .put("profiles", new JSONArray().put(new JSONObject().put("id", profileId).put("channels", channels)));
+            JSONObject changed = new JSONObject(configuration.toString());
+            changed.getJSONObject("requests").getJSONArray("live").getJSONObject(0)
+                .put("url", "http://127.0.0.1:" + server.getLocalPort() + "/new-live/%CHANNEL%");
+            changedConfiguration.set(changed);
+            SubscriptionRefreshConfiguration.save(context, configuration);
             SubscriptionRefreshScheduler.reconcile(context);
             makeDue(context, "videos", "live");
 
@@ -419,7 +427,7 @@ public class SubscriptionRefreshBackgroundTest {
             }
             assertEquals(androidx.work.WorkInfo.State.SUCCEEDED, info.getState());
             assertEquals("only the due types are refreshed, the failed channel twice",
-                List.of("/videos/UCa", "/videos/UCa", "/live/UCa"), new java.util.ArrayList<>(requests));
+                List.of("/videos/UCa", "/videos/UCa", "/new-live/UCa"), new java.util.ArrayList<>(requests));
             assertEquals("completion", savedResult(results, profileId + "\nlive\ncompletion").getString("kind"));
 
             List<androidx.work.WorkInfo> scheduled = workManager.getWorkInfosForUniqueWork(SubscriptionRefreshScheduler.WORK_NAME).get();

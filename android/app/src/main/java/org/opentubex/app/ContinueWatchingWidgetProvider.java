@@ -9,7 +9,7 @@ import android.os.Bundle;
 public class ContinueWatchingWidgetProvider extends AppWidgetProvider {
     @Override
     public void onEnabled(Context context) {
-        HomeWidgets.saveWaiting(goAsync()::finish);
+        HomeWidgets.saveWaiting();
     }
 
     @Override

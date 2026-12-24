@@ -10,7 +10,7 @@ import java.time.LocalDate;
 public class WatchTimeWidgetProvider extends AppWidgetProvider {
     @Override
     public void onEnabled(Context context) {
-        HomeWidgets.saveWaiting(goAsync()::finish);
+        HomeWidgets.saveWaiting();
     }
 
     @Override

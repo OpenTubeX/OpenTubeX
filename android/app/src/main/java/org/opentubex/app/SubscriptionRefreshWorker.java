@@ -195,11 +195,8 @@ public final class SubscriptionRefreshWorker extends Worker {
 
         List<SubscriptionRefreshConfiguration.Feed> feeds = SubscriptionRefreshConfiguration.readFeeds(context);
         if (feeds == null) return Result.retry();
-        List<String> feedTypes = SubscriptionRefreshScheduler.dueTypes(context, feeds);
         if (AppVisibility.isVisible()) {
-            // The open app refreshes by itself.
-            for (String feedType : feedTypes) SubscriptionRefreshScheduler.onRefreshed(context, feeds, feedType);
-            SubscriptionRefreshScheduler.reconcile(context);
+            SubscriptionRefreshScheduler.skipDueTypes(context, feeds);
             return Result.success();
         }
 
@@ -210,10 +207,14 @@ public final class SubscriptionRefreshWorker extends Worker {
         try {
             long batchStartedAt = SystemClock.elapsedRealtime();
             boolean cancelled = false;
-            for (String feedType : feedTypes) {
+            for (String feedType : SubscriptionRefreshScheduler.dueTypes(context, feeds)) {
+                // The settings can change during a refresh, such as to another API server.
+                feeds = SubscriptionRefreshConfiguration.readFeeds(context);
+                if (feeds == null) break;
+                List<SubscriptionRefreshConfiguration.Feed> typeFeeds = SubscriptionRefreshConfiguration.ofType(feeds, feedType);
+                if (typeFeeds.isEmpty()) continue;
                 // Cancelling the notification skips the types that would have followed, too.
-                Outcome outcome = cancelled ? Outcome.CANCELLED : refresh(
-                    context, token, SubscriptionRefreshConfiguration.ofType(feeds, feedType), feedType, batchStartedAt);
+                Outcome outcome = cancelled ? Outcome.CANCELLED : refresh(context, token, typeFeeds, feedType, batchStartedAt);
                 if (outcome == Outcome.UNFINISHED) break;
                 if (outcome == Outcome.FAILED) SubscriptionRefreshScheduler.onFailed(context, feedType);
                 else SubscriptionRefreshScheduler.onRefreshed(context, feeds, feedType);

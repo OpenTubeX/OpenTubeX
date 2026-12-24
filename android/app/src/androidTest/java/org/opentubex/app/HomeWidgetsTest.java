@@ -96,6 +96,44 @@ public class HomeWidgetsTest {
     }
 
     @Test
+    public void dataWithoutAWidgetWaitsWhileTheAppIsOpenButNotOnceItIsCleared() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        Map<String, Long> saved = HomeWidgets.watchTime(context);
+        try {
+            HomeWidgets.setWatchTime(context, Map.of());
+            AppVisibility.setVisible(true);
+            HomeWidgets.setWatchTime(context, Map.of("2026-03-03", 10L));
+            assertEquals("it waits for a widget", Map.of(), HomeWidgets.watchTime(context));
+            HomeWidgets.saveWaiting();
+            awaitWatchTime(context, Map.of("2026-03-03", 10L));
+
+            HomeWidgets.setWatchTime(context, Map.of("2026-03-03", 20L));
+            HomeWidgets.setWatchTime(context, Map.of());
+            assertEquals("cleared statistics are deleted at once", Map.of(), HomeWidgets.watchTime(context));
+            HomeWidgets.saveWaiting();
+            Thread.sleep(500);
+            assertEquals("and don't come back", Map.of(), HomeWidgets.watchTime(context));
+
+            // As when the app leaves the screen, after which the renderer can send a last change
+            AppVisibility.setVisible(false);
+            HomeWidgets.saveWaiting();
+            HomeWidgets.setWatchTime(context, Map.of("2026-03-03", 30L));
+            assertEquals("the hidden app saves right away", Map.of("2026-03-03", 30L), HomeWidgets.watchTime(context));
+            HomeWidgets.setWatchTime(context, Map.of("2026-03-03", 31L));
+            assertEquals("but only once a minute", Map.of("2026-03-03", 30L), HomeWidgets.watchTime(context));
+        } finally {
+            HomeWidgets.setWatchTime(context, saved);
+            AppVisibility.setVisible(false);
+            HomeWidgets.saveWaiting();
+        }
+    }
+
+    private static void awaitWatchTime(Context context, Map<String, Long> expected) throws Exception {
+        for (int attempt = 0; attempt < 50 && !expected.equals(HomeWidgets.watchTime(context)); attempt++) Thread.sleep(100);
+        assertEquals(expected, HomeWidgets.watchTime(context));
+    }
+
+    @Test
     public void storedVideosAreValidatedAndLimited() throws Exception {
         JSONArray videos = new JSONArray()
             .put(new JSONObject().put("videoId", "../../files").put("title", "Path"))

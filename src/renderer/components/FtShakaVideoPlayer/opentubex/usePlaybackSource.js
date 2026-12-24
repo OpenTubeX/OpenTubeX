@@ -683,11 +683,12 @@ export function usePlaybackSource({
           awaitingAutoplay: packetRestart === null && video_.paused && !pausedByUser,
           // Twitch's live playlist and the broadcast's recording have different timelines
           playbackPosition: switchStartTime === undefined ? getCurrentTime() : switchStartTime,
-          // The legacy formats don't have an ABR configuration to carry over,
+          // Only a DASH source has an ABR configuration to carry over. The legacy formats have
+          // none, and audio can have started while nobody saw the video, which turns it off,
           // so fall back to the user's preference when switching away from them.
-          useAutoQuality: oldFormat === 'legacy'
-            ? networkQuality.preferAutoQuality.value
-            : getPlayer().getConfiguration().abr.enabled,
+          useAutoQuality: oldFormat === 'dash'
+            ? getPlayer().getConfiguration().abr.enabled
+            : networkQuality.preferAutoQuality.value,
           audioBandwidth: typeof activeVariant?.audioBandwidth === 'number'
             ? activeVariant.audioBandwidth
             : undefined,

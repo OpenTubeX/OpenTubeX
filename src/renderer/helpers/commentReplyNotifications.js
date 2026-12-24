@@ -475,7 +475,10 @@ async function checkThreads() {
   // Watches expire from when the check started, so a reply found after one
   // ran out during the check still keeps it watched.
   const startedAt = Date.now()
-  for (const key of loadThreads(startedAt)) {
+  const watched = loadThreads(startedAt)
+  // Without those that expired, as Android's periodic job ends with the last one
+  watchedComments.value = watched
+  for (const key of watched) {
     if (!isCommentWatchingEnabled()) return
     // Reloaded for each thread, as comments watched meanwhile change the list.
     const thread = loadThreads(startedAt).find(item => isSameWatchedComment(item, key))
