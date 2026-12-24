@@ -1,0 +1,124 @@
+// @ts-check
+import { execFile, spawn } from 'child_process'
+import { createInterface } from 'readline'
+import { promisify } from 'util'
+
+const execFileAsync = promisify(execFile)
+
+// Collects the bursts of events that switching devices or dragging the system volume causes
+const REFRESH_DELAY_MS = 50
+
+/** @param {string[]} args */
+async function runPactl(args) {
+  const { stdout } = await execFileAsync('pactl', args, { env: { ...process.env, LC_ALL: 'C' }, timeout: 5000 })
+  return stdout
+}
+
+/**
+ * Names the default output device from pactl's output in the C locale. The
+ * name includes the port, since a laptop's speakers and its headphone jack
+ * are ports of the same device. It uses the description, because the internal
+ * name can change each time a USB device is connected.
+ * @param {string} info from `pactl info`
+ * @param {string} sinks from `pactl list sinks`
+ * @returns {string | null}
+ */
+export function parseAudioOutputDevice(info, sinks) {
+  const name = /^Default Sink: (.+)$/m.exec(info)?.[1]
+  const sink = sinks.split(/^Sink #/m).find(block => /^\tName: (.+)$/m.exec(block)?.[1] === name)
+  if (!name || !sink) return null
+
+  const description = /^\tDescription: (.+)$/m.exec(sink)?.[1] ?? name
+  const port = /^\tActive Port: (.+)$/m.exec(sink)?.[1]
+  return port ? `${description} | ${port}` : description
+}
+
+async function queryAudioOutputDevice() {
+  const [info, sinks] = await Promise.all([runPactl(['info']), runPactl(['list', 'sinks'])])
+  return parseAudioOutputDevice(info, sinks)
+}
+
+/**
+ * @param {() => void} onEvent
+ * @param {() => void} onExit
+ * @returns {() => void} stops the subscription
+ */
+function subscribeToAudioServer(onEvent, onExit) {
+  const child = spawn('pactl', ['subscribe'], { env: { ...process.env, LC_ALL: 'C' }, stdio: ['ignore', 'pipe', 'ignore'] })
+  // Without pactl, 'error' is emitted instead of 'exit'
+  child.once('error', onExit)
+  child.once('exit', onExit)
+  createInterface({ input: child.stdout }).on('line', line => {
+    if (/ on (?:server|sink) #/.test(line)) onEvent()
+  })
+  return () => { child.kill() }
+}
+
+/**
+ * Follows which device plays the audio on Linux, where Chromium only knows it
+ * as "Default" and doesn't notice when it changes. It asks the PulseAudio or
+ * PipeWire server through pactl. Without pactl, the device stays unknown.
+ *
+ * @param {{
+ *   onChange: (device: string) => void,
+ *   query?: () => Promise<string | null>,
+ *   subscribe?: (onEvent: () => void, onExit: () => void) => () => void
+ * }} options
+ */
+export function createAudioOutputDeviceWatcher({
+  onChange,
+  query = queryAudioOutputDevice,
+  subscribe = subscribeToAudioServer,
+}) {
+  /** @type {string | null} */
+  let device = null
+  /** @type {Promise<void> | null} */
+  let refreshing = null
+  let refreshAgain = false
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let refreshTimer
+  /** @type {(() => void) | null} */
+  let unsubscribe = null
+
+  function refresh() {
+    // An answer from before the latest change must not be the last one
+    if (refreshing) {
+      refreshAgain = true
+      return refreshing
+    }
+    refreshing = (async () => {
+      do {
+        refreshAgain = false
+        const current = await query().catch(() => null)
+        if (current !== null && current !== device) {
+          device = current
+          onChange(device)
+        }
+      } while (refreshAgain)
+    })().finally(() => { refreshing = null })
+    return refreshing
+  }
+
+  function handleEvent() {
+    refreshTimer ??= setTimeout(() => {
+      refreshTimer = undefined
+      refresh()
+    }, REFRESH_DELAY_MS)
+  }
+
+  return {
+    /**
+     * Also starts following the device, again if the audio server restarted.
+     * @returns {Promise<string | null>} `null` if the device is unknown
+     */
+    async getDevice() {
+      unsubscribe ??= subscribe(handleEvent, () => { unsubscribe = null })
+      await refresh()
+      return device
+    },
+    stop() {
+      clearTimeout(refreshTimer)
+      unsubscribe?.()
+    },
+  }
+}

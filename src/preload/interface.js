@@ -421,6 +421,18 @@ export default {
   handleSystemAccentColorUpdated: handler => subscribe(IpcChannels.SYSTEM_ACCENT_COLOR_UPDATED, handler),
 
   /**
+   * Also starts reporting changes to `handleAudioOutputDeviceChanged`.
+   * @returns {Promise<string | null>} `null` if the main process can't tell, such as on Windows and macOS
+   */
+  getAudioOutputDevice: () => ipcRenderer.invoke(IpcChannels.GET_AUDIO_OUTPUT_DEVICE),
+
+  /**
+   * @param {(device: string) => void} handler
+   * @returns {() => void}
+   */
+  handleAudioOutputDeviceChanged: handler => subscribe(IpcChannels.AUDIO_OUTPUT_DEVICE_CHANGED, handler),
+
+  /**
    * @returns {Promise<string>}
    */
   readClipboard: () => {

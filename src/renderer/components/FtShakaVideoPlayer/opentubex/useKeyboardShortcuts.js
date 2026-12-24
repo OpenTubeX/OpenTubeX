@@ -571,8 +571,8 @@ export function useKeyboardShortcuts({
         break
       case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.MUTE): {
         event.preventDefault()
-        const isMuted = !video_.muted
-        video_.muted = isMuted
+        playerVolume.toggleMuted()
+        const isMuted = video_.muted
 
         const messageIcon = isMuted ? 'volume-xmark' : 'volume-high'
         const message = isMuted ? '0%' : `${Math.round(video_.volume * 100)}%`

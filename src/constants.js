@@ -23,6 +23,8 @@ const IpcChannels = {
   NATIVE_THEME_UPDATE: 'native-theme-update',
   GET_SYSTEM_ACCENT_COLOR: 'get-system-accent-color',
   SYSTEM_ACCENT_COLOR_UPDATED: 'system-accent-color-updated',
+  GET_AUDIO_OUTPUT_DEVICE: 'get-audio-output-device',
+  AUDIO_OUTPUT_DEVICE_CHANGED: 'audio-output-device-changed',
   APP_READY: 'app-ready',
   RELAUNCH_REQUEST: 'relaunch-request',
   CONFIRM_RESTART: 'confirm-restart',

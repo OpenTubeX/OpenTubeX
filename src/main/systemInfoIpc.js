@@ -5,6 +5,7 @@ import { hostname, release } from 'node:os'
 
 import { IpcChannels } from '../constants'
 import { normalizeSystemAccentColor } from '../materialTheme.js'
+import { createAudioOutputDeviceWatcher } from './audioOutputDevice'
 import { handleTrusted, sendToAppWindows } from './ipc'
 import { getLinuxDistributionInfo } from './linuxDistribution'
 import { getPackageManagerUpdate } from './packageManagerUpdate'
@@ -20,8 +21,8 @@ export function getSystemAccentColor() {
 
 /**
  * Answers questions about the device for sync device names, diagnostics,
- * update prompts and font and accent color settings, and tells windows when
- * the accent color changes.
+ * update prompts, font and accent color settings and the volume of each audio
+ * output device, and tells windows when the accent color or that device changes.
  */
 export function setupSystemInfoIpc() {
   handleTrusted(IpcChannels.GET_DEVICE_NAME, () => hostname())
@@ -51,6 +52,14 @@ export function setupSystemInfoIpc() {
       .map(font => font.trim())
       .filter(Boolean))]
   }, [])
+
+  const audioOutputDevice = process.platform === 'linux'
+    ? createAudioOutputDeviceWatcher({
+        onChange: device => sendToAppWindows(IpcChannels.AUDIO_OUTPUT_DEVICE_CHANGED, device),
+      })
+    : null
+  handleTrusted(IpcChannels.GET_AUDIO_OUTPUT_DEVICE, () => audioOutputDevice?.getDevice() ?? null, null)
+  app.once('will-quit', () => audioOutputDevice?.stop())
 
   handleTrusted(IpcChannels.GET_SYSTEM_ACCENT_COLOR, getSystemAccentColor, null)
 

@@ -109,10 +109,11 @@ function markPinnedLayout(layout, player, pinned) {
  *   pictureInPictureActive: import('vue').Ref<boolean>,
  *   props: { format: string, videoId: string, miniPlayerStartHeight?: number },
  *   tabId?: string | null,
+ *   toggleMuted: () => void,
  *   video: import('vue').Ref<HTMLVideoElement | null>
  * }} options
  */
-export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreenOrFullWindow, inlineSixteenByNine, getUi, getSeekRange, isActiveTab, isPlayerSuspended = null, miniPlayerStartPending = null, pictureInPictureActive, props, tabId = null, video }) {
+export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreenOrFullWindow, inlineSixteenByNine, getUi, getSeekRange, isActiveTab, isPlayerSuspended = null, miniPlayerStartPending = null, pictureInPictureActive, props, tabId = null, toggleMuted, video }) {
   const watchNavigation = inject(watchNavigationKey, null)
   const playerSuspended = computed(() => isPlayerSuspended?.value === true)
   const scrollMiniVideoAspectRatio = ref(DEFAULT_ASPECT_RATIO)
@@ -1533,14 +1534,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
 
     showScrollMiniVolume()
 
-    if (videoElement.muted || videoElement.volume === 0) {
-      // Dragging the slider to 0 also mutes, so unmuting needs an audible volume.
-      if (videoElement.volume === 0) videoElement.volume = 1
-      videoElement.muted = false
-    } else {
-      videoElement.muted = true
-    }
-
+    toggleMuted()
     syncScrollMiniPlayerState()
   }
 
