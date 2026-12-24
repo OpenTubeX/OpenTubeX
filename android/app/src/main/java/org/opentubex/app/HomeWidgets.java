@@ -77,6 +77,8 @@ final class HomeWidgets {
     private static final long HIDDEN_SAVE_INTERVAL_MILLIS = TimeUnit.MINUTES.toMillis(1);
     /** When the hidden app last saved data without a widget, by its provider. */
     private static final Map<Class<?>, Long> HIDDEN_SAVES = new ConcurrentHashMap<>();
+    /** Counts how often data was stored. Only changes under the lock. */
+    private static volatile int stored;
     private static OkHttpClient client;
 
     private HomeWidgets() {}
@@ -171,7 +173,7 @@ final class HomeWidgets {
     static void setWatchTime(Context context, Map<String, Long> days) {
         String json = new JSONObject(days).toString();
         saveForWidget(context, WatchTimeWidgetProvider.class, days.isEmpty(), () -> {
-            preferences(context).edit().putString(WATCH_TIME, json).commit();
+            store(context, WATCH_TIME, json);
             update(context, WatchTimeWidgetProvider.class);
         });
     }
@@ -199,6 +201,23 @@ final class HomeWidgets {
         }
     }
 
+    private static void store(Context context, String key, String json) {
+        preferences(context).edit().putString(key, json).commit();
+        stored++;
+    }
+
+    /**
+     * Draws a provider's widgets from the stored data. Adding a widget also stores what
+     * waited for it, so this draws again if that happened since it read the data.
+     */
+    static void draw(Runnable draw) {
+        int before;
+        do {
+            before = stored;
+            draw.run();
+        } while (before != stored);
+    }
+
     private static boolean isPlaced(Context context, Class<?> provider) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         // Devices without widgets, such as TVs, have no manager.
@@ -209,11 +228,12 @@ final class HomeWidgets {
      * Saves the data that waits for a widget: once one is added, and when the app
      * leaves the screen, as a widget added later may find the app closed. Missing
      * thumbnails can take a while to load, so no broadcast may wait for this.
+     * @return the thread that saves it
      */
-    static void saveWaiting() {
+    static Thread saveWaiting() {
         // The renderer can send a last change right after the app left the screen
         HIDDEN_SAVES.clear();
-        new Thread(() -> {
+        Thread thread = new Thread(() -> {
             try {
                 synchronized (LOCK) {
                     for (Runnable save : WAITING.values()) save.run();
@@ -222,7 +242,9 @@ final class HomeWidgets {
             } catch (RuntimeException error) {
                 Log.e("OpenTubeXWidgets", "Unable to save the data of home screen widgets", error);
             }
-        }, "otx-home-widgets").start();
+        }, "otx-home-widgets");
+        thread.start();
+        return thread;
     }
 
     /** Credentials for an Invidious instance, sent only to that instance's origin. */
@@ -243,7 +265,7 @@ final class HomeWidgets {
         JSONArray array = new JSONArray();
         for (Video video : videos) array.put(video.toJson());
         saveForWidget(context, ContinueWatchingWidgetProvider.class, videos.isEmpty(), () -> {
-            preferences(context).edit().putString(CONTINUE_WATCHING, array.toString()).commit();
+            store(context, CONTINUE_WATCHING, array.toString());
             update(context, ContinueWatchingWidgetProvider.class);
             Map<File, String> thumbnails = new LinkedHashMap<>();
             for (Video video : videos) {
@@ -261,7 +283,7 @@ final class HomeWidgets {
         JSONArray array = new JSONArray();
         for (Download download : downloads) array.put(download.toJson());
         saveForWidget(context, RecentDownloadsWidgetProvider.class, downloads.isEmpty(), () -> {
-            preferences(context).edit().putString(DOWNLOADS, array.toString()).commit();
+            store(context, DOWNLOADS, array.toString());
             update(context, RecentDownloadsWidgetProvider.class);
             Map<File, String> thumbnails = new LinkedHashMap<>();
             for (Download download : downloads) {

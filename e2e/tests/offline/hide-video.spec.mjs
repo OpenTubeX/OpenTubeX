@@ -85,10 +85,13 @@ test('a hidden video streams its lowest quality without changing the audio or th
   const manifestUrl = 'https://hide-video.test/manifest.mpd'
   await mockPlayableWatchPage(app, page)
   await routePostLiveMedia(page)
-  await page.route(manifestUrl, route => route.fulfill({
-    contentType: 'application/dash+xml',
-    headers: { 'access-control-allow-origin': '*' },
-    body: `<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT2S" minBufferTime="PT0.1S">
+  let failing = false
+  await page.route(manifestUrl, route => failing
+    ? route.abort()
+    : route.fulfill({
+        contentType: 'application/dash+xml',
+        headers: { 'access-control-allow-origin': '*' },
+        body: `<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT2S" minBufferTime="PT0.1S">
       <Period>
         <AdaptationSet mimeType="video/mp4" codecs="avc1.42c00d">${representations([
     ['high', 'bandwidth="900000" width="1280" height="720"', POST_LIVE_VIDEO_URL],
@@ -102,7 +105,7 @@ test('a hidden video streams its lowest quality without changing the audio or th
         </AdaptationSet>
       </Period>
     </MPD>`
-  }))
+      }))
   const element = await openMockedVideo(page)
   await element.evaluate(media => media.pause())
   await page.evaluate(() => window.$store.dispatch('updateShowHideVideoToggle', true))
@@ -131,4 +134,26 @@ test('a hidden video streams its lowest quality without changing the audio or th
   await expect.poll(playing).toEqual({ height: 144, audio: 128000, chosen: '720' })
   await hideVideo(false)
   await expect.poll(playing).toEqual({ height: 720, audio: 128000, chosen: '720' })
+
+  // The lowest quality isn't what a format switch returns to, also when loading the other format fails.
+  await hideVideo(true)
+  await expect.poll(playing).toEqual({ height: 144, audio: 128000, chosen: '720' })
+  failing = true
+  const failed = page.waitForEvent('requestfailed', request => request.url() === manifestUrl)
+  await watchView.evaluate(view => { view.activeFormat = 'audio' })
+  await failed
+  await hideVideo(false)
+  failing = false
+  await watchView.evaluate(view => { view.activeFormat = 'dash' })
+  await expect.poll(playing).toEqual({ height: 720, audio: 128000, chosen: '720' })
+
+  // The audio of combined formats gets worse with the video.
+  await hideVideo(true)
+  await expect.poll(playing).toEqual({ height: 144, audio: 128000, chosen: '720' })
+  await watchView.evaluate(view => {
+    const [format] = view.legacyFormats
+    view.legacyFormats = [360, 144].map(height => ({ ...format, itag: height, height, width: height * 16 / 9, url: `${format.url}&height=${height}` }))
+    view.activeFormat = 'legacy'
+  })
+  await expect.poll(() => element.evaluate(media => new URL(media.currentSrc || 'about:blank').searchParams.get('height'))).toBe('360')
 })

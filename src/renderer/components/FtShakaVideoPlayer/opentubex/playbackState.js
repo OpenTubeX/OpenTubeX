@@ -9,8 +9,8 @@
  * @property {number | undefined} audioBandwidth
  * @property {string | undefined} label
  * @property {string | undefined} language
- * @property {number | undefined} previousQuality
- * @property {number | undefined} dashQuality
+ * @property {number | undefined} previousQuality for the legacy formats, `undefined` for the preferred one
+ * @property {number | null | undefined} dashQuality `null` when nobody saw the video, so it played a lower quality than preferred
  * @property {number} dashQualityLimit
  */
 

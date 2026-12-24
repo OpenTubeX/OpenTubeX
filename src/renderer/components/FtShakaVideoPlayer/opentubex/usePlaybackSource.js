@@ -670,6 +670,10 @@ export function usePlaybackSource({
           ? captionTracks.captionSources.get(getPlayer())?.get(getPlayer().getTextTracks()[activeCaptionIndex].id)
           : undefined
 
+        // The quality that plays while nobody sees the video isn't one to return to. The
+        // format has changed by now, so this asks about the source that is being replaced.
+        const playedLowestVideo = oldFormat === 'dash' && networkQuality.lowersDashVideo.value
+
         // Queue the current speed before unloading so later user choices
         // replace it instead of being overwritten by a pre-switch snapshot.
         playbackSpeed.queuePlaybackRateRestore()
@@ -683,23 +687,24 @@ export function usePlaybackSource({
           awaitingAutoplay: packetRestart === null && video_.paused && !pausedByUser,
           // Twitch's live playlist and the broadcast's recording have different timelines
           playbackPosition: switchStartTime === undefined ? getCurrentTime() : switchStartTime,
-          // Only a DASH source has an ABR configuration to carry over. The legacy formats have
-          // none, and audio can have started while nobody saw the video, which turns it off,
-          // so fall back to the user's preference when switching away from them.
-          useAutoQuality: oldFormat === 'dash'
+          // Only a DASH source has an ABR configuration to carry over, and not while nobody sees
+          // the video, which turns it off. Otherwise fall back to the user's preference.
+          useAutoQuality: oldFormat === 'dash' && !playedLowestVideo
             ? getPlayer().getConfiguration().abr.enabled
-            : networkQuality.preferAutoQuality.value,
+            : networkQuality.viewerPrefersAutoQuality.value,
           audioBandwidth: typeof activeVariant?.audioBandwidth === 'number'
             ? activeVariant.audioBandwidth
             : undefined,
           label: activeVariant?.label || undefined,
           language: activeVariant?.language || undefined,
-          previousQuality: oldFormat === 'dash' && activeVariant
+          previousQuality: oldFormat === 'dash' && activeVariant && !playedLowestVideo
             ? (activeVariant.height > activeVariant.width ? activeVariant.width : activeVariant.height)
             : undefined,
-          dashQuality: oldFormat === 'dash' && activeVariant
-            ? getDashQualityFromDimensions(activeVariant.width, activeVariant.height) ?? undefined
-            : undefined,
+          dashQuality: playedLowestVideo
+            ? null
+            : oldFormat === 'dash' && activeVariant
+              ? getDashQualityFromDimensions(activeVariant.width, activeVariant.height) ?? undefined
+              : undefined,
           dashQualityLimit: networkQuality.preferredVideoQuality.value
         }
 
@@ -738,7 +743,6 @@ export function usePlaybackSource({
       const {
         oldFormat: sourceFormat,
         playbackPosition,
-        useAutoQuality,
         audioBandwidth,
         label,
         language,
@@ -746,6 +750,8 @@ export function usePlaybackSource({
         dashQuality,
         dashQualityLimit
       } = playbackState.pendingFormatSwitchState
+      // It resumes once the video is seen again
+      const useAutoQuality = playbackState.pendingFormatSwitchState.useAutoQuality && !networkQuality.playsLowestVideo.value
       // Where the switch resumes, while the media element has no position
       playbackState.sourceStartTime = playbackPosition
 
@@ -766,7 +772,7 @@ export function usePlaybackSource({
 
         // A new source for the same format, such as refreshed streams
         if (sourceFormat === 'dash' && newFormat === 'dash' && !useAutoQuality) {
-          dimension = dashQuality
+          dimension = dashQuality === null ? networkQuality.preferredVideoQuality.value : dashQuality
         }
 
         await unloadForFormatSwitch()

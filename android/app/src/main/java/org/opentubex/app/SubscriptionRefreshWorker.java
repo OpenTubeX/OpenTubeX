@@ -210,15 +210,17 @@ public final class SubscriptionRefreshWorker extends Worker {
             for (String feedType : SubscriptionRefreshScheduler.dueTypes(context, feeds)) {
                 // The settings can change during a refresh, such as to another API server.
                 feeds = SubscriptionRefreshConfiguration.readFeeds(context);
-                if (feeds == null) break;
+                if (feeds == null) return Result.retry();
                 List<SubscriptionRefreshConfiguration.Feed> typeFeeds = SubscriptionRefreshConfiguration.ofType(feeds, feedType);
                 if (typeFeeds.isEmpty()) continue;
-                // Cancelling the notification skips the types that would have followed, too.
+                // Cancelling the notification skips the types that would have followed, too,
+                // also when the user cancels right as one of them finishes.
+                cancelled |= SubscriptionRefreshCoordinator.isCancelled(token);
                 Outcome outcome = cancelled ? Outcome.CANCELLED : refresh(context, token, typeFeeds, feedType, batchStartedAt);
                 if (outcome == Outcome.UNFINISHED) break;
                 if (outcome == Outcome.FAILED) SubscriptionRefreshScheduler.onFailed(context, feedType);
                 else SubscriptionRefreshScheduler.onRefreshed(context, feeds, feedType);
-                cancelled = outcome == Outcome.CANCELLED;
+                cancelled |= outcome == Outcome.CANCELLED;
             }
         } finally {
             completeWorker(context, token);

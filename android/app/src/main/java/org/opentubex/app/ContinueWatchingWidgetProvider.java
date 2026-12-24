@@ -14,7 +14,9 @@ public class ContinueWatchingWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
-        for (int id : ids) manager.updateAppWidget(id, HomeWidgets.continueWatching(context, manager.getAppWidgetOptions(id)));
+        HomeWidgets.draw(() -> {
+            for (int id : ids) manager.updateAppWidget(id, HomeWidgets.continueWatching(context, manager.getAppWidgetOptions(id)));
+        });
     }
 
     @Override

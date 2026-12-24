@@ -15,7 +15,9 @@ public class WatchTimeWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
-        for (int id : ids) manager.updateAppWidget(id, HomeWidgets.watchTime(context, LocalDate.now()));
+        HomeWidgets.draw(() -> {
+            for (int id : ids) manager.updateAppWidget(id, HomeWidgets.watchTime(context, LocalDate.now()));
+        });
         HomeWidgets.scheduleMidnightUpdate(context);
     }
 

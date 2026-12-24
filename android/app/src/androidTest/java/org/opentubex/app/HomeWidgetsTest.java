@@ -104,19 +104,18 @@ public class HomeWidgetsTest {
             AppVisibility.setVisible(true);
             HomeWidgets.setWatchTime(context, Map.of("2026-03-03", 10L));
             assertEquals("it waits for a widget", Map.of(), HomeWidgets.watchTime(context));
-            HomeWidgets.saveWaiting();
-            awaitWatchTime(context, Map.of("2026-03-03", 10L));
+            HomeWidgets.saveWaiting().join();
+            assertEquals(Map.of("2026-03-03", 10L), HomeWidgets.watchTime(context));
 
             HomeWidgets.setWatchTime(context, Map.of("2026-03-03", 20L));
             HomeWidgets.setWatchTime(context, Map.of());
             assertEquals("cleared statistics are deleted at once", Map.of(), HomeWidgets.watchTime(context));
-            HomeWidgets.saveWaiting();
-            Thread.sleep(500);
+            HomeWidgets.saveWaiting().join();
             assertEquals("and don't come back", Map.of(), HomeWidgets.watchTime(context));
 
             // As when the app leaves the screen, after which the renderer can send a last change
             AppVisibility.setVisible(false);
-            HomeWidgets.saveWaiting();
+            HomeWidgets.saveWaiting().join();
             HomeWidgets.setWatchTime(context, Map.of("2026-03-03", 30L));
             assertEquals("the hidden app saves right away", Map.of("2026-03-03", 30L), HomeWidgets.watchTime(context));
             HomeWidgets.setWatchTime(context, Map.of("2026-03-03", 31L));
@@ -124,13 +123,8 @@ public class HomeWidgetsTest {
         } finally {
             HomeWidgets.setWatchTime(context, saved);
             AppVisibility.setVisible(false);
-            HomeWidgets.saveWaiting();
+            HomeWidgets.saveWaiting().join();
         }
-    }
-
-    private static void awaitWatchTime(Context context, Map<String, Long> expected) throws Exception {
-        for (int attempt = 0; attempt < 50 && !expected.equals(HomeWidgets.watchTime(context)); attempt++) Thread.sleep(100);
-        assertEquals(expected, HomeWidgets.watchTime(context));
     }
 
     @Test

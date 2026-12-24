@@ -573,12 +573,12 @@ function checkOnce() {
  */
 export async function checkCommentRepliesInBackground() {
   watchedComments.value = loadThreads()
-  if (!checksWhileClosed()) {
-    setPeriodicBackgroundTask('commentReplies', false)
-    return
+  if (checksWhileClosed()) {
+    await migrateAndroidWatchedComments()
+    await checkOnce()
   }
-  await migrateAndroidWatchedComments()
-  await checkOnce()
+  // The check can also end the last watch
+  if (!checksWhileClosed()) setPeriodicBackgroundTask('commentReplies', false)
 }
 
 /**

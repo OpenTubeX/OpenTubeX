@@ -50,9 +50,11 @@ export function useNetworkQualityLimit({
   /** Whether every quality plays with the same audio. The lower qualities of HLS streams can come with worse audio. */
   const audioIsSeparate = computed(() => [MANIFEST_TYPE_DASH, MANIFEST_TYPE_SABR].includes(props.manifestMimeType))
 
-  /** Whether the video plays in its lowest quality, as nobody sees it. The audio doesn't get worse. */
-  const playsLowestVideo = computed(() => props.playsSilentlyInBackground ||
-    (videoUnseen.value && props.format === 'dash' && audioIsSeparate.value))
+  /** Whether a DASH source plays its lowest video quality, as nobody sees it. The audio doesn't get worse. */
+  const lowersDashVideo = computed(() => props.playsSilentlyInBackground || (videoUnseen.value && audioIsSeparate.value))
+
+  /** Whether the current format plays its lowest video quality */
+  const playsLowestVideo = computed(() => props.playsSilentlyInBackground || (lowersDashVideo.value && props.format === 'dash'))
 
   /**
    * The numeric quality that the user prefers, before the network quality limit lowers it.
@@ -305,9 +307,9 @@ export function useNetworkQualityLimit({
     if (activeVariant) getPlayer().selectVariantTrack(activeVariant, true)
   }
 
-  /** @type {import('vue').ComputedRef<boolean>} */
-  const preferAutoQuality = computed(() => {
-    if (!autoQualitySupported.value || playsLowestVideo.value) {
+  /** Whether the viewer prefers automatic quality, also while nobody sees the video and it plays the lowest one */
+  const viewerPrefersAutoQuality = computed(() => {
+    if (!autoQualitySupported.value) {
       return false
     }
 
@@ -320,6 +322,9 @@ export function useNetworkQualityLimit({
     return Number.isNaN(Number.parseInt(props.currentVideoQuality)) &&
       store.getters.getDefaultQuality === 'auto'
   })
+
+  /** @type {import('vue').ComputedRef<boolean>} */
+  const preferAutoQuality = computed(() => viewerPrefersAutoQuality.value && !playsLowestVideo.value)
 
   /** @type {import('vue').ComputedRef<boolean>} */
   const isSabrPlayback = computed(() => {
@@ -341,11 +346,13 @@ export function useNetworkQualityLimit({
     setLegacyNetworkLimitPending: value => { legacyNetworkLimitPending = value },
     applyPendingLegacyNetworkLimit,
     holdActiveCaptionForLegacyReload,
+    lowersDashVideo,
     playsLowestVideo,
     setVisibilityChangedWhileLoading: value => { visibilityChangedWhileLoading = value },
     applyVisibilityChange,
     reloadUnseenQuality,
     preferAutoQuality,
+    viewerPrefersAutoQuality,
     isSabrPlayback,
     autoQualitySupported,
   }
