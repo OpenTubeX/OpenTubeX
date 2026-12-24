@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
+import { toRaw } from 'vue'
 
 import { MAIN_PROFILE_ID } from '../../src/constants.js'
 import { SyncServerDataLossError } from '../../src/renderer/helpers/sync-server-errors.js'
@@ -12,7 +13,7 @@ import { isValidSeparateProfileId } from '../../src/datastores/profileDatastoreN
 
 // Run the real sync code, replacing bundler imports with its profile dependencies.
 const source = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
-const context = vm.createContext({ DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeSyncIds, syncVideoToRemote, MAIN_PROFILE_ID, SyncServerDataLossError, isValidSeparateProfileId, deepCopy: structuredClone, ...profileSync })
+const context = vm.createContext({ DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeSyncIds, syncVideoToRemote, MAIN_PROFILE_ID, SyncServerDataLossError, isValidSeparateProfileId, toRaw, deepCopy: structuredClone, ...profileSync })
 vm.runInContext(source
   .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
   .replace(/^export \{[\s\S]*?\}\n/gm, '')

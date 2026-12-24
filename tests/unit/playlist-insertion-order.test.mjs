@@ -25,6 +25,7 @@ const promptSaveSource = promptSource.slice(promptSource.search(/(?:async )?func
 // The prompt's save reads the playlists from the store, as it can finish after the prompt has closed.
 function promptSave({ allPlaylists, store, ...context }) {
   return vm.runInNewContext(promptSaveSource + '\naddSelectedToPlaylists', {
+    toRaw,
     pendingVideos: { value: null },
     playlistTakesVideo,
     ...context,

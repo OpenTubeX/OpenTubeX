@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import { reactive } from 'vue'
+import { reactive, toRaw } from 'vue'
 import { strToU8, zipSync } from 'fflate'
 
 import { DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeHistory, mergeIds as mergeSyncIds, videoToRemote as syncVideoToRemote } from '../../src/renderer/helpers/sync-history-merge.js'
@@ -15,6 +15,7 @@ import { isExternalMediaHistoryId, isValidExternalMediaId } from '../../src/rend
 
 const source = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
 const context = vm.createContext({
+  toRaw,
   DEFAULT_CHANNEL_AVATAR,
   UNKNOWN_SYNC_UPLOADER_ID,
   uploaderToLocal,

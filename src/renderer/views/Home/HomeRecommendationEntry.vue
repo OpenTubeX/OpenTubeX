@@ -53,45 +53,42 @@ onMounted(() => {
 })
 onBeforeUnmount(() => stopImpressions?.())
 
-const windowed = process.env.IS_NATIVE
-if (windowed) {
-  let windowItem = null
-  const isSuspended = useBrowsingSuspension({
-    suspend: () => windowItem?.suspend(),
-    resume: () => windowItem?.resume()
+let windowItem = null
+const isSuspended = useBrowsingSuspension({
+  suspend: () => windowItem?.suspend(),
+  resume: () => windowItem?.resume()
+})
+watch(shell, element => {
+  windowItem?.dispose()
+  windowItem = null
+  if (!element) return
+  windowItem = observeWindowedListItem(element, {
+    mount: () => { visible.value = true },
+    unmount: height => { shellHeight.value = height; visible.value = false },
+    isMounted: () => visible.value,
+    isProtected: () => {
+      if (!element.isConnected) return true
+      // KeepAlive can report an old intersection as Home reattaches.
+      const bounds = element.getBoundingClientRect()
+      return (bounds.bottom > -WINDOWED_LIST_OVERSCAN_PX && bounds.top < getViewportHeight() + WINDOWED_LIST_OVERSCAN_PX) ||
+        element.contains(document.activeElement) ||
+        !!element.querySelector('[aria-expanded="true"], [role="dialog"]')
+    },
+    suspended: isSuspended(),
   })
-  watch(shell, element => {
-    windowItem?.dispose()
-    windowItem = null
-    if (!element) return
-    windowItem = observeWindowedListItem(element, {
-      mount: () => { visible.value = true },
-      unmount: height => { shellHeight.value = height; visible.value = false },
-      isMounted: () => visible.value,
-      isProtected: () => {
-        if (!element.isConnected) return true
-        // KeepAlive can report an old intersection as Home reattaches.
-        const bounds = element.getBoundingClientRect()
-        return (bounds.bottom > -WINDOWED_LIST_OVERSCAN_PX && bounds.top < getViewportHeight() + WINDOWED_LIST_OVERSCAN_PX) ||
-          element.contains(document.activeElement) ||
-          !!element.querySelector('[aria-expanded="true"], [role="dialog"]')
-      },
-      suspended: isSuspended(),
-    })
-  }, { flush: 'post' })
-  watch(() => [props.data, props.layout], () => windowItem?.refresh(), { flush: 'post' })
-  // Title line limits, text settings and the recommendation details change
-  // card heights without a resize that remeasures shells.
-  watch(
-    [
-      () => store.getters.getTitleLineLimit,
-      () => store.getters.getFontSize,
-      () => store.getters.getAppFont,
-      () => store.getters.getHideRecommendationDetails
-    ],
-    () => windowItem?.remeasure(),
-    { flush: 'post' }
-  )
-  onBeforeUnmount(() => windowItem?.dispose())
-}
+}, { flush: 'post' })
+watch(() => [props.data, props.layout], () => windowItem?.refresh(), { flush: 'post' })
+// Title line limits, text settings and the recommendation details change
+// card heights without a resize that remeasures shells.
+watch(
+  [
+    () => store.getters.getTitleLineLimit,
+    () => store.getters.getFontSize,
+    () => store.getters.getAppFont,
+    () => store.getters.getHideRecommendationDetails
+  ],
+  () => windowItem?.remeasure(),
+  { flush: 'post' }
+)
+onBeforeUnmount(() => windowItem?.dispose())
 </script>

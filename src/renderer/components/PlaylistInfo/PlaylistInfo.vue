@@ -1418,10 +1418,11 @@ function handlePreloadPlaylistPromptAnswer(option) {
 
 /** @type {import('vue').ComputedRef<number>} */
 const userPlaylistWatchedVideoCount = computed(() => {
-  if (!isUserPlaylist.value || !userPlaylistAnyVideoWatched.value) { return false }
+  if (!isUserPlaylist.value || !userPlaylistAnyVideoWatched.value) { return 0 }
 
-  const historyCacheById_ = historyCacheById.value
-  return selectedUserPlaylist.value.videos.reduce((count, video) => {
+  store.state.history.historyEntriesRevision // eslint-disable-line no-unused-expressions
+  const historyCacheById_ = toRaw(historyCacheById.value)
+  return toRaw(selectedUserPlaylist.value.videos).reduce((count, video) => {
     return isHistoryEntryWatched(historyCacheById_[video.videoId]) ? count + 1 : count
   }, 0)
 })

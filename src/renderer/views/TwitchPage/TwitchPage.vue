@@ -306,6 +306,7 @@ async function loadFollowing(signal) {
     }
   })
   const avatars = new Map(latest.map(channel => [channel.id, channel.avatar]))
+  const collator = new Intl.Collator(locale.value, { sensitivity: 'base' })
   return {
     live: feed.live.map((item) => {
       const authorAvatar = avatars.get(item.channelId)
@@ -313,7 +314,7 @@ async function loadFollowing(signal) {
     }),
     offline: latest
       .filter(channel => !liveIds.has(channel.id))
-      .sort((a, b) => a.name.localeCompare(b.name, locale.value, { sensitivity: 'base' }))
+      .sort((a, b) => collator.compare(a.name, b.name))
       .map(channel => ({ kind: /** @type {const} */ ('channel'), channel }))
   }
 }

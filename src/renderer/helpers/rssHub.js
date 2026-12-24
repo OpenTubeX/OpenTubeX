@@ -142,6 +142,8 @@ function routeRequiresConfig(route) {
  * @returns {RssHubService[]}
  */
 export function parseRssHubNamespaces(namespaces) {
+  // localeCompare() with options would set up a new collator for every comparison
+  const collator = new Intl.Collator(undefined, { sensitivity: 'base' })
   return Object.entries(namespaces)
     .map(([id, namespace]) => {
       const entries = Object.entries(namespace.routes ?? {})
@@ -167,7 +169,7 @@ export function parseRssHubNamespaces(namespaces) {
       }
     })
     .filter(service => service.routes.length > 0)
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+    .sort((a, b) => collator.compare(a.name, b.name))
 }
 
 /** @type {Map<string, Promise<RssHubService[]>>} */

@@ -3692,7 +3692,9 @@ const displayedPlaylists = computed(() => {
   const local = playlistLocalSort.value !== null || playlistQuery.value.trim() !== ''
   let playlists = local ? withSavedItems(latestPlaylists.value, 'playlists', 'playlistId') : latestPlaylists.value
   playlists = applyIndexedPlaylistCounts(filterByIndexSearch(playlists, playlistQuery.value, locale.value), playlistCounts.value, hideMembersOnly.value)
-  const compareNames = (first, second) => first.title.localeCompare(second.title, locale.value, { sensitivity: 'base', numeric: true })
+  // localeCompare() with options would set up a new collator for every comparison
+  const collator = new Intl.Collator(locale.value, { sensitivity: 'base', numeric: true })
+  const compareNames = (first, second) => collator.compare(first.title, second.title)
   const videoCount = playlist => Number.isFinite(playlist.videoCount) ? playlist.videoCount : -1
   switch (playlistLocalSort.value) {
     case 'name_ascending': return playlists.toSorted(compareNames)

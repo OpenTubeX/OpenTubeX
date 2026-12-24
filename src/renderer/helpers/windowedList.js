@@ -46,6 +46,8 @@ function createRenderedChecker() {
 // viewport for a moment. Rows keep their state until the page is in place.
 let holds = 0
 const windows = new Set()
+/** @type {Set<() => void>} */
+const releaseListeners = new Set()
 
 /**
  * Keeps every windowed row as it is, without mounting or evicting it, until
@@ -59,8 +61,25 @@ export function holdWindowedLists() {
     if (!held) return
     held = false
     holds--
-    if (holds === 0) for (const list of windows) list.catchUp()
+    if (holds > 0) return
+    for (const list of windows) list.catchUp()
+    for (const listener of releaseListeners) listener()
   }
+}
+
+/** Whether windowed lists are held, for lists that window their rows themselves. */
+export function areWindowedListsHeld() {
+  return holds > 0
+}
+
+/**
+ * Runs a callback whenever the last hold on windowed lists is released.
+ * @param {() => void} listener
+ * @returns {() => void} stop
+ */
+export function onWindowedListsReleased(listener) {
+  releaseListeners.add(listener)
+  return () => { releaseListeners.delete(listener) }
 }
 
 /** @type {Element | null} */
@@ -243,7 +262,7 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
   })
 
   const listWindow = {
-    observe(element, { mount, unmount, isMounted, isProtected, suspended = false }) {
+    observe(element, { mount, unmount, isMounted, isProtected, suspended = false, height: shellHeight = 0 }) {
       let retry = null
       let retryDelay = 1000
       const item = {
@@ -251,7 +270,8 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
         near: true,
         hidden: false,
         width: null,
-        height: 0,
+        // A new shell can already have the height its row had before
+        height: shellHeight,
         // A suspended row keeps its content and size, such as in a page kept
         // hidden behind Watch, which owns the window's scroll position.
         suspended,

@@ -230,7 +230,8 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
     }
 
     if (gamepads.length > 0 || heldActions.size > 0) {
-      startPolling()
+      // Another window gets the input until this one has the focus again
+      if (document.hasFocus()) startPolling()
     } else {
       gamepadInputLast.value = false
     }
@@ -315,6 +316,7 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
 
   window.addEventListener('gamepadconnected', handleGamepadChange)
   window.addEventListener('gamepaddisconnected', handleGamepadChange)
+  window.addEventListener('focus', startPolling)
   window.addEventListener('pointerdown', handleOtherInput, true)
   window.addEventListener('keydown', handleOtherInput, true)
   window.addEventListener('focusin', rememberGamepadPageFocus)
@@ -329,6 +331,7 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
     window.removeEventListener('focusin', rememberGamepadPageFocus)
     window.removeEventListener('gamepadconnected', handleGamepadChange)
     window.removeEventListener('gamepaddisconnected', handleGamepadChange)
+    window.removeEventListener('focus', startPolling)
     window.removeEventListener('pointerdown', handleOtherInput, true)
     window.removeEventListener('keydown', handleOtherInput, true)
     if (animationFrame !== null) {

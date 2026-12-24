@@ -95,9 +95,16 @@ async function load() {
     await dataScopeSettled()
     emit('profileChanged', {})
   })
-  store.watch(() => store.getters.getProfileList, () => emit('profilesChanged', {}), { deep: true })
+  // Deep watchers would walk every subscription and saved video on each change,
+  // so these only read what the app shows. The store replaces the video lists,
+  // apart from metadata repairs, which it counts.
+  store.watch(() => store.getters.getProfileList.map(({ _id, name, bgColor, textColor }) => [_id, name, bgColor, textColor]),
+    () => emit('profilesChanged', {}))
   store.watch(() => store.getters.getHistoryCacheSorted, () => emit('historyChanged', {}))
-  store.watch(() => store.getters.getAllPlaylists, () => emit('playlistsChanged', {}), { deep: true })
+  store.watch(() => [
+    store.getters.getPlaylistMetadataVersion,
+    store.getters.getAllPlaylists.map(({ _id, playlistName, videos }) => [_id, playlistName, videos]),
+  ], () => emit('playlistsChanged', {}))
   store.watch(() => store.getters.getActiveProfile?.subscriptions, () => emit('subscriptionsChanged', {}))
   store.watch(() => store.getters.getSubscriptionVideosFeed, () => emit('feedChanged', {}))
   store.watch(() => store.state.settings.currentLocale, () => emit('localeChanged', {}))

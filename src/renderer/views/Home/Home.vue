@@ -835,6 +835,7 @@ import FtTabs from '../../components/FtTabs/FtTabs.vue'
 import FtTooltip from '../../components/FtTooltip/FtTooltip.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
+import { useToday } from '../../composables/useToday'
 import HomeShelf from './HomeShelf.vue'
 import HomeMediaDuration from './HomeMediaDuration.vue'
 import HomeSectionHeading from './HomeSectionHeading.vue'
@@ -1137,9 +1138,10 @@ const newSubscriptionFeedRoute = Object.freeze({
   query: { tab: 'new' },
 })
 const watchSecondsByDate = computed(() => store.getters.getWatchSecondsByDate)
-const todayWatchSeconds = computed(() => watchSecondsByDate.value[toDateKey(new Date())] ?? 0)
+const today = useToday()
+const todayWatchSeconds = computed(() => watchSecondsByDate.value[toDateKey(today.value)] ?? 0)
 const statsWeekStartsOn = computed(() => Number(store.getters.getStatsWeekStartsOn))
-const weekWatchSeconds = computed(() => currentWeekWatchSeconds(watchSecondsByDate.value, statsWeekStartsOn.value))
+const weekWatchSeconds = computed(() => currentWeekWatchSeconds(watchSecondsByDate.value, statsWeekStartsOn.value, today.value))
 const hasWatchStats = computed(() => Object.values(watchSecondsByDate.value)
   .some(seconds => seconds > 0))
 const watchStatsAvailable = computed(() => (

@@ -175,7 +175,7 @@ import { lightHaptic } from '../../helpers/mobileHaptics'
 import FtRetryImage from '../FtRetryImage.vue'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { FtIcon } from '@opentubex/icons'
-import { computed, inject, onBeforeUnmount, ref, toRef, useTemplateRef, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, ref, toRaw, toRef, useTemplateRef, watch } from 'vue'
 import WatchVideoDownloadPrompt from '../WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import { downloadMenuItem } from '../../helpers/templateDownloads'
 import { useI18n } from 'vue-i18n'
@@ -430,7 +430,7 @@ const currentInvidiousInstanceUrl = computed(() => store.getters.getCurrentInvid
 
 const isUserPlaylist = computed(() => props.data._id != null)
 // Playlist downloads take YouTube videos. Media from other sites downloads from its own menu.
-const downloadableVideos = computed(() => isUserPlaylist.value ? props.data.videos.filter(video => !isExternalMediaHistoryId(video.videoId)) : [])
+const downloadableVideos = computed(() => isUserPlaylist.value ? toRaw(props.data.videos).filter(video => !isExternalMediaHistoryId(video.videoId)) : [])
 const downloadVideoCount = computed(() => isUserPlaylist.value ? downloadableVideos.value.length : playlistMetadata.value.videoCount)
 const isPlaylistBookmark = computed(() => props.data.isPlaylistBookmark === true)
 const playlistTypeIcon = computed(() => {

@@ -32,12 +32,20 @@ function createSharedClock(intervalMs) {
   const tabClocks = new WeakMap()
   /** @type {Set<Clock>} Clocks with subscribers in a foreground tab */
   const activeClocks = new Set()
-  /** @type {ReturnType<typeof setInterval> | null} */
+  /** @type {ReturnType<typeof setTimeout> | null} */
   let ticker = null
 
   function tick() {
     const now = Date.now()
     for (const clock of activeClocks) clock.now.value = now
+  }
+
+  // In step with the wall clock, so that a new minute or day shows right away.
+  function scheduleTick() {
+    ticker = setTimeout(() => {
+      scheduleTick()
+      tick()
+    }, intervalMs - Date.now() % intervalMs)
   }
 
   // Nobody sees the timestamps while the app is hidden, so the clock only
@@ -47,9 +55,9 @@ function createSharedClock(intervalMs) {
     if (run) tick()
     if (run === (ticker !== null)) return
     if (run) {
-      ticker = setInterval(tick, intervalMs)
+      scheduleTick()
     } else {
-      clearInterval(ticker)
+      clearTimeout(ticker)
       ticker = null
     }
   }
