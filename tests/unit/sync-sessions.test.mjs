@@ -406,15 +406,6 @@ test('saved windows that are not open belong to the shared set, but not to the t
   assert.deepEqual(separate.sessionsToApply, [opened])
 })
 
-test('a tab that is in two windows after a failed save stays in the newer one', () => {
-  const { desktop: [first, second], shared, sync } = createSharedDevices()
-  const moved = { ...second, updatedAt: 15, tabs: [...second.tabs, ...first.tabs] }
-  const remote = { ...shared, shared: [moved] }
-  const result = sync('desktop', [first, moved], remote)
-  assert.deepEqual(result.document.shared, [moved])
-  assert.deepEqual(result.sessionsToApply, [moved])
-})
-
 test('a phone keeps the other windows of a set from a desktop without tab groups', () => {
   const { desktop, phone, phoneTab, shared, sync } = createSharedDevices()
   const ungrouped = { ...shared, shared: desktop.map(({ groups, ...item }) => item) }
