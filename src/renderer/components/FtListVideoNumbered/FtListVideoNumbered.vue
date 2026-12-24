@@ -317,6 +317,7 @@ watch(row, element => {
       element.contains(document.activeElement) ||
       !!element.querySelector('[aria-expanded="true"], [role="dialog"]'),
     suspended: isSuspended(),
+    height: shellHeight.value,
   })
 }, { flush: 'post' })
 // Title line limits, text settings, and list thumbnail sizes change row

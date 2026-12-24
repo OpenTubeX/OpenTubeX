@@ -2059,7 +2059,9 @@ function centerCurrentVideo() {
 }
 
 watch(isVideoDragging, dragging => {
-  if (!dragging && needsInitialCenter.value) centerCurrentVideo()
+  if (dragging) return
+  if (needsInitialCenter.value) centerCurrentVideo()
+  else renderVisibleRows()
 }, { flush: 'post' })
 
 function pausePlayer() {

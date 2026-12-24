@@ -1,5 +1,7 @@
 import { computed, onBeforeUnmount, shallowRef, watch } from 'vue'
 
+import { areWindowedListsHeld, onWindowedListsReleased } from '../helpers/windowedList'
+
 // Playlists up to this length render every row.
 const MAX_FULLY_RENDERED_ROWS = 400
 // Rows render well before they come into view, at least this far and twice the list's height.
@@ -150,7 +152,7 @@ export function usePlaylistRowWindow({ items, getKey, scroller, rowSelector, cur
 
   /** Renders the rows around the ones in view, for a list that scrolled or changed its layout. */
   function renderVisibleRows() {
-    if (!isPartlyRendered.value || isFrozen()) return
+    if (!isPartlyRendered.value || isFrozen() || areWindowedListsHeld()) return
     const { start, end } = range.value
     const { length } = items.value
     const rows = rowElements()
@@ -220,6 +222,8 @@ export function usePlaylistRowWindow({ items, getKey, scroller, rowSelector, cur
     else stopListening()
   }, { immediate: true })
   onBeforeUnmount(stopListening)
+  // Catches up with the scrolling and layout changes of the time lists were held
+  onBeforeUnmount(onWindowedListsReleased(renderVisibleRows))
 
   return { range, spaceBefore, spaceAfter, rememberedRowHeight, renderRow, renderVisibleRows, rowElement, rowElements, firstRow }
 }
