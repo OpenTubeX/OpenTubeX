@@ -1269,6 +1269,10 @@ test.describe('watch page', () => {
     await actions.evaluate((element) => {
       const sponsorBlockNotice = element.cloneNode(false)
       sponsorBlockNotice.className = 'skippedSegmentsWrapper'
+      // The styles of the real notices only apply to elements of their component.
+      const noticeScope = [...document.styleSheets].flatMap(sheet => [...sheet.cssRules])
+        .map(rule => /\.skippedSegmentsWrapper\[(data-v-\w+)\]/.exec(rule.selectorText)?.[1]).find(Boolean)
+      sponsorBlockNotice.setAttribute(noticeScope, '')
       element.parentElement.append(sponsorBlockNotice)
     })
     const sponsorBlockNotice = page.locator('.skippedSegmentsWrapper')
