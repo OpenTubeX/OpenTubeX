@@ -8,6 +8,7 @@ import { updateSponsorBlockSeekBarState } from '../../../helpers/player/sponsorB
  * @param {import('./playerContext').PlayerContext & {
  *   presentation: ReturnType<typeof import('./usePlayerPresentation').usePlayerPresentation>,
  *   toggleCaptions: () => boolean,
+ *   toggleMuted: () => void,
  *   togglePlayerFullScreen: () => void,
  * }} options
  */
@@ -22,6 +23,7 @@ export function useShortsControls({
   getUi,
   presentation,
   toggleCaptions,
+  toggleMuted,
   togglePlayerFullScreen,
 }) {
   const shortsMuted = ref(false)
@@ -79,10 +81,6 @@ export function useShortsControls({
     seekBar.value = clampedCurrentTime.toString()
     seekBarContainer.style.background = `linear-gradient(${gradient.join(', ')})`
     updateSponsorBlockSeekBarState(seekBarContainer)
-  }
-
-  function toggleShortsMuted() {
-    video.value.muted = !video.value.muted
   }
 
   function syncShortsCaptionsEnabled() {
@@ -262,7 +260,7 @@ export function useShortsControls({
     shortsCaptionsAvailable,
     shortsCaptionsEnabled,
     updateHiddenShortsSeekBar,
-    toggleShortsMuted,
+    toggleShortsMuted: toggleMuted,
     syncShortsCaptionsEnabled,
     toggleShortsCaptions,
     openShortsOverflowMenu,

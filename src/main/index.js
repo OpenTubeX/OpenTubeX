@@ -1110,6 +1110,8 @@ function runApp() {
     // - "clipboard-sanitized-write": To allow the user to copy video URLs and error messages
     // - "fileSystem" Needed for the Web File System API (e.g. importing and exporting data)
     // - video-only "media": To scan secure sync pairing QR codes
+    // - the audio "media" check on Windows and macOS: To read the name of the audio output device,
+    //   for its remembered volume. Recording audio needs a permission request, which is rejected.
 
     session.defaultSession.setPermissionCheckHandler((webContents, permission, requestingOrigin, details) => {
       if (!isOpenTubeXUrl(requestingOrigin)) {
@@ -1119,7 +1121,8 @@ function runApp() {
       return (
         permission === 'fullscreen' ||
         permission === 'clipboard-sanitized-write' ||
-        (permission === 'media' && details.mediaType === 'video') ||
+        (permission === 'media' &&
+          (details.mediaType === 'video' || (details.mediaType === 'audio' && process.platform !== 'linux'))) ||
         (permission === 'fileSystem' && !details.isDirectory)
       )
     })

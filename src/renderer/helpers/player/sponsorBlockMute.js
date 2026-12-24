@@ -16,7 +16,13 @@ export function createSponsorBlockMuteController({ getMuted, setMuted }) {
     setMuted(muted)
   }
 
+  // The player also calls this regularly during a segment
   function setSourceActive(source, active) {
+    // The viewer undid the last change before its volumechange, which then never arrives
+    if (getMuted() !== pendingMutedValue) {
+      pendingMutedValue = null
+    }
+
     const wasActive = sources.size > 0
     const wasMutedBySponsorBlock = shouldMute()
 
@@ -48,8 +54,10 @@ export function createSponsorBlockMuteController({ getMuted, setMuted }) {
 
   function handleVolumeChange() {
     const muted = getMuted()
-    if (pendingMutedValue !== null && muted === pendingMutedValue) {
-      pendingMutedValue = null
+    const isPendingChange = muted === pendingMutedValue
+    // Otherwise the viewer changed it back, so a later change to that value is the viewer's too
+    pendingMutedValue = null
+    if (isPendingChange) {
       mutedBySponsorBlock = muted
       return true
     }

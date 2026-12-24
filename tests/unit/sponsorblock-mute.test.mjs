@@ -97,3 +97,26 @@ test('tells its own mute apart from the viewer muting', () => {
   controller.handleVolumeChange()
   assert.equal(controller.isMutedBySponsorBlock(), false)
 })
+
+test('does not take a later mute for its own after the viewer unmuted right away', () => {
+  for (const isReported of [true, false]) {
+    let muted = false
+    const controller = createSponsorBlockMuteController({
+      getMuted: () => muted,
+      setMuted: value => { muted = value }
+    })
+
+    // The viewer unmutes before the volumechange. The player only reports that if the volume changed too.
+    controller.setSourceActive('segment', true)
+    muted = false
+    if (isReported) assert.equal(controller.handleVolumeChange(), false)
+    controller.setSourceActive('segment', true)
+
+    muted = true
+    assert.equal(controller.handleVolumeChange(), false)
+    assert.equal(controller.isMutedBySponsorBlock(), false)
+
+    controller.setSourceActive('segment', false)
+    assert.equal(muted, true)
+  }
+})
