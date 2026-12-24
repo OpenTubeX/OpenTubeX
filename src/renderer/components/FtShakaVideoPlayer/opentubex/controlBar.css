@@ -9,9 +9,9 @@
 }
 
 /* Until the player builds its own controls, Shaka has only a seek bar above an
-   empty button row, which would jump up once the buttons arrive. */
-/* stylelint-disable-next-line selector-max-compound-selectors */
-:deep(.shaka-controls-container:has(> .shaka-bottom-controls > .shaka-controls-button-panel:empty) > :is(.shaka-scrim-container, .shaka-bottom-controls)) {
+   empty button row, which would jump up once the buttons arrive. A `:has()` that
+   looks for the empty row would restyle the controls on every change in them. */
+.ftVideoPlayer.controlsPending :deep(:is(.shaka-scrim-container, .shaka-bottom-controls)) {
   visibility: hidden;
 }
 

@@ -1,6 +1,6 @@
 import { getFocusedControlPath, restoreControlFocus } from '../../../helpers/player/controlFocus'
 import { isRebuildingControls } from './customControlRegistry'
-import { computed, nextTick, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import shaka from 'shaka-player'
 import store from '../../../store/index'
 import { usesInvidiousInstance } from '../../../../apiBackends'
@@ -477,11 +477,15 @@ export function usePlayerUiConfiguration({
     restoreControlFocus(container.value, focusPath, OVERFLOW_MENU_BUTTON_SELECTOR)
   }
 
+  /** Whether the player built its own controls, which stay hidden until then */
+  const controlsBuilt = ref(false)
+
   /**
    * Fades in the controls once they are first built, like Shaka does when it
    * shows them again. Runs after the callbacks that add the icons in the same frame.
    */
   function fadeInControls() {
+    controlsBuilt.value = true
     requestAnimationFrame(() => {
       const controlsContainer = getUi()?.getControls()?.getControlsContainer()
       if (!controlsContainer?.hasAttribute('shown')) return
@@ -673,7 +677,7 @@ export function usePlayerUiConfiguration({
     }
   })
 
-  return { configureUI, configurePlayerControls }
+  return { controlsBuilt, configureUI, configurePlayerControls }
 }
 
 /** @typedef {ReturnType<typeof usePlayerUiConfiguration>} PlayerUiConfiguration */
