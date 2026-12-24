@@ -48,6 +48,7 @@ import { waitUnlessAborted } from '../abortable.js'
 import { avoidUnreachableGoogleVideoHost } from '../player/googleVideoFallback.js'
 import { clearMediaPrefixCache, prefetchVisionOsMedia, setMediaIntentVideo } from '../player/mediaPrefixCache.js'
 import { arePreloadsPausedByNetwork, getNetworkQualityLimit, limitQuality } from '../player/networkQualityLimit.js'
+import { videoOffScreen } from '../player/offScreenVideo.js'
 import { supportsYtDlp } from '../ytDlpCapabilities.js'
 import { getSavedChannelPreference } from '../channel-preferences.js'
 import { isSignedInToYouTube } from '../youtube-account-state.js'
@@ -1281,7 +1282,8 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
       startTime,
       exactStart: options.startTime !== undefined,
       indexOnly: options.indexOnly ?? (kind === 'upcoming' && saveData),
-      defaultQuality: limitQuality(quality, networkQualityLimit),
+      // Below every quality while nobody sees the video, which picks the lowest one
+      defaultQuality: videoOffScreen.value ? '1' : limitQuality(quality, networkQualityLimit),
       defaultVideoFormat: store.getters.getDefaultVideoFormat,
       preferredVideoCodec: store.getters.getPreferredVideoCodec,
       fallbackVideoCodec: store.getters.getFallbackVideoCodec,

@@ -8,6 +8,11 @@ import android.os.Bundle;
 /** Plays the newest downloads offline; the row count follows the widget's height. */
 public class RecentDownloadsWidgetProvider extends AppWidgetProvider {
     @Override
+    public void onEnabled(Context context) {
+        HomeWidgets.saveWaiting(goAsync()::finish);
+    }
+
+    @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         for (int id : ids) manager.updateAppWidget(id, HomeWidgets.recentDownloads(context, manager.getAppWidgetOptions(id)));
     }

@@ -1,5 +1,6 @@
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import store from '../../../store/index'
+import { MANIFEST_TYPE_DASH } from '../../../helpers/player/manifestTypes'
 import { MANIFEST_TYPE_SABR } from '../../../helpers/player/SabrManifestParser'
 import { getAutoQualityFallback, streamsSupportAutoQuality } from '../../../helpers/player/autoQuality'
 import {
@@ -20,19 +21,22 @@ function limitHeight(limit) {
 }
 
 /**
- * The preferred quality, which metered and roaming networks can limit. Follows network changes while a video plays, for adaptive and legacy formats.
+ * The preferred quality, which metered and roaming networks can limit, and which a video that nobody sees doesn't need.
+ * Follows network changes while a video plays, for adaptive and legacy formats.
  * @param {import('./playerContext').PlayerContext & {
  *   captionTracks: import('./useCaptionTracks').CaptionTracks,
  *   activeLegacyFormat: import('vue').ShallowRef<object | null>,
  *   getActiveVariantQuality: () => string | null,
  *   setRestoreCaptionIndex: (value: number | null) => void,
  *   setRestoreCaptionTranslation: (value: any) => void,
- *   setDashQuality: (quality: number, audioBandwidth?: number, label?: string, options?: { keepActiveQuality?: boolean, language?: string }) => void,
+ *   setDashQuality: import('./useQualitySelection').QualitySelection['setDashQuality'],
+ *   videoUnseen: import('vue').ComputedRef<boolean>,
  * }} options
  */
 export function useNetworkQualityLimit({
   props,
   events,
+  video,
   hasLoaded,
   getPlayer,
   captionTracks,
@@ -41,7 +45,15 @@ export function useNetworkQualityLimit({
   setRestoreCaptionIndex,
   setRestoreCaptionTranslation,
   setDashQuality,
+  videoUnseen,
 }) {
+  /** Whether every quality plays with the same audio. The lower qualities of HLS streams can come with worse audio. */
+  const audioIsSeparate = computed(() => [MANIFEST_TYPE_DASH, MANIFEST_TYPE_SABR].includes(props.manifestMimeType))
+
+  /** Whether the video plays in its lowest quality, as nobody sees it. The audio doesn't get worse. */
+  const playsLowestVideo = computed(() => props.playsSilentlyInBackground ||
+    (videoUnseen.value && props.format === 'dash' && audioIsSeparate.value))
+
   /**
    * The numeric quality that the user prefers, before the network quality limit lowers it.
    * Auto is handled separately by `preferAutoQuality`, so that the quality selection
@@ -82,7 +94,7 @@ export function useNetworkQualityLimit({
   /** @type {import('vue').ComputedRef<number>} */
   const preferredVideoQuality = computed(() => {
     // Below every quality, which picks the lowest one
-    if (props.playsSilentlyInBackground) {
+    if (playsLowestVideo.value) {
       return 0
     }
 
@@ -211,40 +223,91 @@ export function useNetworkQualityLimit({
     getPlayer().selectTextTrack(null, false)
   }
 
-  /** Whether the tab of media that played silently showed while a source switch loaded */
-  let restoresQualityAfterLoad = false
+  /** Whether the video became seen or unseen while a source loaded */
+  let visibilityChangedWhileLoading = false
+  /** Where the buffer continues in the lowest quality */
+  let lowestQualityStart = 0
+  /** @type {{ start: number, end: number } | null} the buffered part that stays in the lowest quality once the video is seen again */
+  let lowestQualityRange = null
 
-  // Media that played silently in a background tab plays the preferred quality once its tab shows
-  watch(() => props.playsSilentlyInBackground, (silent) => {
-    if (silent || !getPlayer() || props.format !== 'dash') {
-      return
-    }
-    if (!hasLoaded.value) {
-      // The first load uses the preferred quality on its own, a source switch doesn't
-      restoresQualityAfterLoad = true
-      return
-    }
-    restoreQualityAfterBackground()
+  watch(hasLoaded, (loaded) => {
+    if (loaded) return
+    // A new source starts with an empty buffer
+    lowestQualityStart = 0
+    lowestQualityRange = null
   })
 
-  function restoreQualityAfterBackground() {
-    if (preferAutoQuality.value) {
-      getPlayer().configure({ abr: { enabled: true } })
+  // Mounted, as whether the video is hidden depends on composables that are set up after this one
+  onMounted(() => {
+    watch(playsLowestVideo, () => {
+      if (!getPlayer() || props.format !== 'dash') {
+        return
+      }
+      if (!hasLoaded.value) {
+        // The first load uses the preferred quality on its own, a source switch doesn't
+        visibilityChangedWhileLoading = true
+        return
+      }
+      applyVideoVisibility()
+      // After the props, as the quality that the viewer picked can come with the change
+    }, { flush: 'post' })
+  })
+
+  /** Applies a change that a source switch missed while it loaded */
+  function applyVisibilityChange() {
+    if (!visibilityChangedWhileLoading) return
+    visibilityChangedWhileLoading = false
+    applyVideoVisibility()
+  }
+
+  function applyVideoVisibility() {
+    const { currentTime } = video.value
+    if (playsLowestVideo.value) {
+      // What is buffered plays first, as it no longer costs data
+      const buffered = getPlayer().getBufferedInfo().video.find(({ start, end }) => start <= currentTime && end > currentTime)
+      lowestQualityStart = buffered?.end ?? currentTime
+      lowestQualityRange = null
+      if (getPlayer().getConfiguration().abr.enabled) getPlayer().configure({ abr: { enabled: false } })
+      setDashQuality(preferredVideoQuality.value, undefined, undefined, { keepActiveQuality: true, keepActiveAudio: true })
       return
     }
 
+    // Replaces the lowest quality, but keeps a few seconds of it so playback doesn't stall
+    const safeMargin = Math.max(NETWORK_CHANGE_SAFE_MARGIN_SECONDS, lowestQualityStart - currentTime)
+    lowestQualityRange = { start: lowestQualityStart, end: currentTime + safeMargin }
+    lowestQualityStart = 0
+    // Before the quality, which automatic quality doesn't report as chosen. It adapts from there.
+    if (preferAutoQuality.value) getPlayer().configure({ abr: { enabled: true } })
     const activeVariant = getPlayer().getVariantTracks().find(track => track.active)
     setDashQuality(
       preferredVideoQuality.value,
       typeof activeVariant?.audioBandwidth === 'number' ? activeVariant.audioBandwidth : undefined,
       activeVariant?.label || undefined,
-      { keepActiveQuality: true, language: activeVariant?.language, clearBufferSafeMargin: NETWORK_CHANGE_SAFE_MARGIN_SECONDS }
+      {
+        keepActiveQuality: true,
+        keepActiveAudio: audioIsSeparate.value,
+        language: activeVariant?.language,
+        clearBufferSafeMargin: safeMargin
+      }
     )
+  }
+
+  /** Loads the preferred quality for a seek back into what played while nobody saw the video */
+  function reloadUnseenQuality() {
+    const { currentTime } = video.value
+    if (playsLowestVideo.value) {
+      lowestQualityStart = Math.min(lowestQualityStart, currentTime)
+      return
+    }
+    if (lowestQualityRange === null || currentTime < lowestQualityRange.start || currentTime >= lowestQualityRange.end) return
+    lowestQualityRange = null
+    const activeVariant = getPlayer()?.getVariantTracks().find(track => track.active)
+    if (activeVariant) getPlayer().selectVariantTrack(activeVariant, true)
   }
 
   /** @type {import('vue').ComputedRef<boolean>} */
   const preferAutoQuality = computed(() => {
-    if (!autoQualitySupported.value || props.playsSilentlyInBackground) {
+    if (!autoQualitySupported.value || playsLowestVideo.value) {
       return false
     }
 
@@ -278,9 +341,10 @@ export function useNetworkQualityLimit({
     setLegacyNetworkLimitPending: value => { legacyNetworkLimitPending = value },
     applyPendingLegacyNetworkLimit,
     holdActiveCaptionForLegacyReload,
-    getRestoresQualityAfterLoad: () => restoresQualityAfterLoad,
-    setRestoresQualityAfterLoad: value => { restoresQualityAfterLoad = value },
-    restoreQualityAfterBackground,
+    playsLowestVideo,
+    setVisibilityChangedWhileLoading: value => { visibilityChangedWhileLoading = value },
+    applyVisibilityChange,
+    reloadUnseenQuality,
     preferAutoQuality,
     isSabrPlayback,
     autoQualitySupported,

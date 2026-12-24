@@ -4,62 +4,88 @@ import android.content.Context;
 
 import androidx.work.BackoffPolicy;
 import androidx.work.Constraints;
-import androidx.work.Data;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.NetworkType;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 final class SubscriptionRefreshScheduler {
     private static final long MINIMUM_INTERVAL_MILLIS = TimeUnit.MINUTES.toMillis(15);
     private static final String SCHEDULE_TAG = "subscription-refresh-schedule";
+    // One job for all feed types. Earlier versions scheduled one for each, with the type at the end.
+    static final String WORK_NAME = "subscription-refresh-scheduled";
 
     private SubscriptionRefreshScheduler() {}
 
-    static void reconcile(Context context) {
+    /** Schedules the next refresh. The worker also calls this for the one after it. */
+    static synchronized void reconcile(Context context) {
+        List<SubscriptionRefreshConfiguration.Feed> feeds = SubscriptionRefreshConfiguration.readFeeds(context);
+        // Keep the schedule until the settings can be read again
+        if (feeds == null) return;
+
         WorkManager workManager = WorkManager.getInstance(context);
-        Set<String> wantedNames = new HashSet<>();
-        Constraints constraints = new Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .build();
+        Map<String, Long> intervals = intervals(feeds);
+        SubscriptionRefreshDueTimes dueTimes = new SubscriptionRefreshDueTimes(context);
+        long now = System.currentTimeMillis();
+        long nextRun = Long.MAX_VALUE;
+        for (String type : SubscriptionRefreshConfiguration.FEED_TYPES) {
+            Long interval = intervals.get(type);
+            if (interval == null) dueTimes.forget(type);
+            else nextRun = Math.min(nextRun, dueTimes.get(type, interval, now));
+        }
 
-        List<SubscriptionRefreshConfiguration.Feed> allFeeds = SubscriptionRefreshConfiguration.readFeeds(context);
-        // Keep the schedules until the settings can be read again
-        if (allFeeds == null) return;
-
-        for (String feedType : SubscriptionRefreshConfiguration.FEED_TYPES) {
-            List<SubscriptionRefreshConfiguration.Feed> feeds =
-                SubscriptionRefreshConfiguration.ofType(allFeeds, feedType);
-            if (feeds.isEmpty()) continue;
-            SubscriptionRefreshConfiguration.Feed feed = feeds.get(0);
-            String name = uniqueName(feedType);
-            wantedNames.add(name);
-            long interval = Math.max(MINIMUM_INTERVAL_MILLIS, feed.intervalMillis);
-            Data input = new Data.Builder()
-                .putString(SubscriptionRefreshWorker.FEED_TYPE_INPUT, feedType)
-                .build();
+        if (!intervals.isEmpty()) {
             PeriodicWorkRequest request = new PeriodicWorkRequest.Builder(
                 SubscriptionRefreshWorker.class,
-                interval,
+                Collections.min(intervals.values()),
                 TimeUnit.MILLISECONDS
             )
-                .setInputData(input)
-                .setConstraints(constraints)
+                .setNextScheduleTimeOverride(nextRun)
+                .setConstraints(new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.MINUTES)
                 .addTag(SCHEDULE_TAG)
                 .build();
-            workManager.enqueueUniquePeriodicWork(name, ExistingPeriodicWorkPolicy.UPDATE, request);
+            // Leaves a refresh that is running alone
+            workManager.enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request);
         }
 
-        SubscriptionRefreshScheduleNames.replace(context, wantedNames, workManager);
+        SubscriptionRefreshScheduleNames.replace(context, intervals.isEmpty() ? Set.of() : Set.of(WORK_NAME), workManager);
     }
 
-    static String uniqueName(String type) {
-        return "subscription-refresh-scheduled-" + type;
+    /** The feed types to refresh now. */
+    static List<String> dueTypes(Context context, List<SubscriptionRefreshConfiguration.Feed> feeds) {
+        SubscriptionRefreshDueTimes dueTimes = new SubscriptionRefreshDueTimes(context);
+        Map<String, Long> intervals = intervals(feeds);
+        long now = System.currentTimeMillis();
+        List<String> types = new ArrayList<>();
+        for (Map.Entry<String, Long> entry : intervals.entrySet()) {
+            if (dueTimes.isDue(entry.getKey(), entry.getValue(), Collections.min(intervals.values()), now)) types.add(entry.getKey());
+        }
+        return types;
+    }
+
+    static void onRefreshed(Context context, List<SubscriptionRefreshConfiguration.Feed> feeds, String type) {
+        new SubscriptionRefreshDueTimes(context).onRefreshed(type, intervals(feeds).get(type), System.currentTimeMillis());
+    }
+
+    static void onFailed(Context context, String type) {
+        new SubscriptionRefreshDueTimes(context).onFailed(type, System.currentTimeMillis());
+    }
+
+    private static Map<String, Long> intervals(List<SubscriptionRefreshConfiguration.Feed> feeds) {
+        Map<String, Long> intervals = new LinkedHashMap<>();
+        for (String type : SubscriptionRefreshConfiguration.FEED_TYPES) {
+            List<SubscriptionRefreshConfiguration.Feed> matches = SubscriptionRefreshConfiguration.ofType(feeds, type);
+            if (!matches.isEmpty()) intervals.put(type, Math.max(MINIMUM_INTERVAL_MILLIS, matches.get(0).intervalMillis));
+        }
+        return intervals;
     }
 }

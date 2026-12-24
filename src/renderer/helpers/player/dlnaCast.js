@@ -1,7 +1,7 @@
 import { registerPluginOnce } from '../capacitorPlugins.js'
 import { onBeforeUnmount, watch } from 'vue'
 import { isDlnaSourceUrl } from './dlnaSource.js'
-import { playbackScreenWake } from '../playbackScreenWake.js'
+import { castScreenWake } from '../playbackScreenWake.js'
 import { ensureAndroidLocalNetworkAccess } from '../androidLocalNetwork.js'
 import { createAvTransportBody, createDlnaMetadata, parseDlnaPosition, parseDlnaDevice, parseSsdpLocation, seekDlnaStart, serializeDlnaActions } from '../../../dlnaProtocol.js'
 
@@ -22,7 +22,7 @@ function scopedAuthorization(payload) {
 }
 
 /** Native networking keeps multicast and streaming bytes outside the WebView. */
-export function createMobileDlnaCast(native, screenWake = playbackScreenWake, seekOptions) {
+export function createMobileDlnaCast(native, screenWake = castScreenWake, seekOptions) {
   const devices = new Map()
   let activeCast = null
   let starting = false

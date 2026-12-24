@@ -3,7 +3,7 @@ import { ensureAndroidLocalNetworkAccess } from '../androidLocalNetwork.js'
 import { ChromecastSession } from '../../../chromecastSession.js'
 import { FcastSession } from '../../../fcastSession.js'
 import { rewriteCastDash, rewriteCastHls, hlsExtension, MIN_RESOURCE_GRACE_MS, hlsResourceGrace, dashResourceGrace } from '../../../castManifestRewrite.js'
-import { playbackScreenWake } from '../playbackScreenWake.js'
+import { castScreenWake } from '../playbackScreenWake.js'
 
 /** The native relay streams media; manifests come back here for shared rewriting. */
 function createMobileCastMedia(native, rewriteOptions = {}) {
@@ -184,7 +184,7 @@ function ownedSession(manager) {
 }
 
 /** Adapt the packaged Cast V2 transport to the shared desktop session logic. */
-export function createMobileChromecast(native, screenWake = playbackScreenWake) {
+export function createMobileChromecast(native, screenWake = castScreenWake) {
   class Sender {
     constructor(device) {
       this.device = device
@@ -240,12 +240,12 @@ export function createMobileChromecast(native, screenWake = playbackScreenWake) 
     createSender: device => new Sender(device),
     createMedia: createMobileCastMedia(native),
     randomId: () => crypto.randomUUID(),
-    powerSaveBlocker: screenWakeBlocker(screenWake)
+    powerSaveBlocker: screenWake && screenWakeBlocker(screenWake)
   }))
 }
 
 /** FCast shares the native Cast plugin, so its relay and foreground service apply too. */
-export function createMobileFcast(native, screenWake = playbackScreenWake) {
+export function createMobileFcast(native, screenWake = castScreenWake) {
   const disconnected = () => Object.assign(new Error('FCast receiver disconnected'), { code: 'CAST_DISCONNECTED' })
   class Connection {
     constructor(device, { onPacket, onClosed }) {
@@ -296,7 +296,7 @@ export function createMobileFcast(native, screenWake = playbackScreenWake) {
     createConnection: (device, handlers) => new Connection(device, handlers),
     createMedia: createMobileCastMedia(native, { singleVideoContainer: true }),
     randomId: () => crypto.randomUUID(),
-    powerSaveBlocker: screenWakeBlocker(screenWake)
+    powerSaveBlocker: screenWake && screenWakeBlocker(screenWake)
   }))
 }
 

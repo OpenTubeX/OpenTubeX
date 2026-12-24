@@ -18,6 +18,7 @@ import { playMedia } from './playMedia'
  *   mediaSession: import('./useMediaSession').MediaSession,
  *   miniPlayerButtons: import('./useMiniPlayerButtons').MiniPlayerButtons,
  *   paidPromotionBadge: import('./usePaidPromotion').PaidPromotion,
+ *   networkQuality: import('./useNetworkQualityLimit').NetworkQualityLimit,
  *   playbackIntent: import('./usePlaybackIntent').PlaybackIntent,
  *   playbackSpeed: import('./usePlayerPlaybackRate').PlayerPlaybackRate,
  *   playerInterface: import('./usePlayerInterface').PlayerInterface,
@@ -69,6 +70,7 @@ export function useMediaEvents({
   idleRefreshRate,
   mediaSession,
   miniPlayerButtons,
+  networkQuality,
   paidPromotionBadge,
   playbackIntent,
   playbackSpeed,
@@ -327,6 +329,7 @@ export function useMediaEvents({
 
   function handleSeeking() {
     if (shortsNavigationSuspended.value) return
+    if (hasLoaded.value) networkQuality.reloadUnseenQuality()
     seekRevealsFrame = mediaFrameLoaded && !playbackState.startPositionSeekPending
     playbackState.startPositionSeekPending = false
     hasPlaybackPosition.value = true

@@ -20,6 +20,7 @@ import android.icu.util.Measure;
 import android.icu.util.MeasureUnit;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -69,6 +70,8 @@ final class HomeWidgets {
     private static final int THUMBNAIL_WIDTH = 320;
     private static final int THUMBNAIL_HEIGHT = 180;
     private static final Object LOCK = new Object();
+    /** The latest data of widgets that aren't on the home screen, by their provider. */
+    private static final Map<Class<?>, Runnable> WAITING = new HashMap<>();
     private static OkHttpClient client;
 
     private HomeWidgets() {}
@@ -161,10 +164,49 @@ final class HomeWidgets {
     }
 
     static void setWatchTime(Context context, Map<String, Long> days) {
-        synchronized (LOCK) {
-            preferences(context).edit().putString(WATCH_TIME, new JSONObject(days).toString()).commit();
+        String json = new JSONObject(days).toString();
+        saveForWidget(context, WatchTimeWidgetProvider.class, () -> {
+            preferences(context).edit().putString(WATCH_TIME, json).commit();
             update(context, WatchTimeWidgetProvider.class);
+        });
+    }
+
+    /**
+     * Saves now if the widget is on the home screen. Most users never add it, and
+     * playback changes its data every few seconds, so otherwise the data waits for
+     * {@link #saveWaiting}. Call off the main thread.
+     */
+    private static void saveForWidget(Context context, Class<?> provider, Runnable save) {
+        synchronized (LOCK) {
+            AppWidgetManager manager = AppWidgetManager.getInstance(context);
+            // Devices without widgets, such as TVs, have no manager.
+            if (manager != null && manager.getAppWidgetIds(new ComponentName(context, provider)).length > 0) {
+                WAITING.remove(provider);
+                save.run();
+            } else {
+                WAITING.put(provider, save);
+            }
         }
+    }
+
+    /**
+     * Saves the data that waits for a widget: once one is added, and when the app
+     * leaves the screen, as a widget added later may find the app closed.
+     * @param finished runs afterwards on the background thread
+     */
+    static void saveWaiting(Runnable finished) {
+        new Thread(() -> {
+            try {
+                synchronized (LOCK) {
+                    for (Runnable save : WAITING.values()) save.run();
+                    WAITING.clear();
+                }
+            } catch (RuntimeException error) {
+                Log.e("OpenTubeXWidgets", "Unable to save the data of home screen widgets", error);
+            } finally {
+                finished.run();
+            }
+        }, "otx-home-widgets").start();
     }
 
     /** Credentials for an Invidious instance, sent only to that instance's origin. */
@@ -182,9 +224,9 @@ final class HomeWidgets {
 
     /** Stores the list, shows it at once, then adds missing thumbnails. Call off the main thread. */
     static void setContinueWatching(Context context, List<Video> videos, Authorization authorization) throws JSONException {
-        synchronized (LOCK) {
-            JSONArray array = new JSONArray();
-            for (Video video : videos) array.put(video.toJson());
+        JSONArray array = new JSONArray();
+        for (Video video : videos) array.put(video.toJson());
+        saveForWidget(context, ContinueWatchingWidgetProvider.class, () -> {
             preferences(context).edit().putString(CONTINUE_WATCHING, array.toString()).commit();
             update(context, ContinueWatchingWidgetProvider.class);
             Map<File, String> thumbnails = new LinkedHashMap<>();
@@ -195,14 +237,14 @@ final class HomeWidgets {
             if (cacheThumbnails(thumbnailDirectory(context), thumbnails, authorization)) {
                 update(context, ContinueWatchingWidgetProvider.class);
             }
-        }
+        });
     }
 
     /** Stores the downloads, shows them at once, then adds missing thumbnails. Call off the main thread. */
     static void setDownloads(Context context, List<Download> downloads, Authorization authorization) throws JSONException {
-        synchronized (LOCK) {
-            JSONArray array = new JSONArray();
-            for (Download download : downloads) array.put(download.toJson());
+        JSONArray array = new JSONArray();
+        for (Download download : downloads) array.put(download.toJson());
+        saveForWidget(context, RecentDownloadsWidgetProvider.class, () -> {
             preferences(context).edit().putString(DOWNLOADS, array.toString()).commit();
             update(context, RecentDownloadsWidgetProvider.class);
             Map<File, String> thumbnails = new LinkedHashMap<>();
@@ -213,7 +255,7 @@ final class HomeWidgets {
             if (cacheThumbnails(downloadThumbnailDirectory(context), thumbnails, authorization)) {
                 update(context, RecentDownloadsWidgetProvider.class);
             }
-        }
+        });
     }
 
     /** Downloads missing thumbnails and deletes the directory's other files. */

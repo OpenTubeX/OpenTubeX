@@ -8,6 +8,11 @@ import android.os.Bundle;
 /** Shows the most recent unfinished videos; the row count follows the widget's height. */
 public class ContinueWatchingWidgetProvider extends AppWidgetProvider {
     @Override
+    public void onEnabled(Context context) {
+        HomeWidgets.saveWaiting(goAsync()::finish);
+    }
+
+    @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         for (int id : ids) manager.updateAppWidget(id, HomeWidgets.continueWatching(context, manager.getAppWidgetOptions(id)));
     }

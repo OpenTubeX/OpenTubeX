@@ -254,13 +254,15 @@ export function usePlaybackSource({
           // Let shaka-player's ABR pick the variant when auto quality is preferred.
           // Otherwise playback already started in the chosen quality, see chooseStartVariant.
           if (!networkQuality.preferAutoQuality.value) {
+            // Nobody sees the video since it started loading
+            if (getPlayer().getConfiguration().abr.enabled) getPlayer().configure({ abr: { enabled: false } })
             qualitySelection.setDashQuality(networkQuality.preferredVideoQuality.value, undefined, undefined, { keepActiveQuality: true })
           } else {
-            // Media that played silently in a background tab while it loaded started without it
+            // Media that nobody saw while it loaded started without it
             if (!getPlayer().getConfiguration().abr.enabled) getPlayer().configure({ abr: { enabled: true } })
             audioTracks.selectAudioTrack()
           }
-          networkQuality.setRestoresQualityAfterLoad(false)
+          networkQuality.setVisibilityChangedWhileLoading(false)
         } else {
           let variants = getPlayer().getVariantTracks()
 
@@ -795,7 +797,8 @@ export function usePlaybackSource({
               audioTracks.selectAudioTrack()
             }
           } else {
-            if (dimension) {
+            // 0 for the lowest quality
+            if (dimension !== undefined) {
               // A network change while the source loaded skipped applying its quality limit
               qualitySelection.setDashQuality(dashQualityLimit === networkQuality.preferredVideoQuality.value ? dimension : networkQuality.preferredVideoQuality.value, audioBandwidth, label, { language })
             } else {
@@ -822,10 +825,7 @@ export function usePlaybackSource({
               }
             }
           }
-          if (networkQuality.getRestoresQualityAfterLoad() && newFormat === 'dash') {
-            networkQuality.setRestoresQualityAfterLoad(false)
-            networkQuality.restoreQualityAfterBackground()
-          }
+          if (newFormat === 'dash') networkQuality.applyVisibilityChange()
         } catch (error) {
           // The reload of the replaced playlist reuses the state from before the switch
           if (!isCurrentFormatSwitch() || twitchLiveAds.handleLoadError(error)) return

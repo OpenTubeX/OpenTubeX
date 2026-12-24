@@ -545,10 +545,12 @@ async function checkThreads() {
 
 /**
  * Whether Android checks while the app is hidden or closed, which it does when
- * it may refresh subscriptions then.
+ * it may refresh subscriptions then and there are comments to check. Each check
+ * of a closed app loads a renderer.
  */
 function checksWhileClosed() {
-  return isAndroid && isCommentWatchingEnabled() && store.getters.getEnableClosedAppSubscriptionRefresh
+  return isAndroid && watchedComments.value.length > 0 && isCommentWatchingEnabled() &&
+    store.getters.getEnableClosedAppSubscriptionRefresh
 }
 
 let activeCheck = null
@@ -567,6 +569,7 @@ function checkOnce() {
  * while the Android app is closed.
  */
 export async function checkCommentRepliesInBackground() {
+  watchedComments.value = loadThreads()
   if (!checksWhileClosed()) {
     setPeriodicBackgroundTask('commentReplies', false)
     return
@@ -585,6 +588,7 @@ export function startCommentReplyNotifications() {
   let stopped = false
   let timer = null
   let lastCheck = 0
+  watchedComments.value = loadThreads()
   // Also cancels the native checks of earlier versions, whether or not comments are watched.
   // Each check retries it after a failure.
   migrateAndroidWatchedComments()

@@ -16,7 +16,7 @@ public class HomeWidgetsPlugin extends Plugin {
     public void setContinueWatching(PluginCall call) {
         PluginWork.execute(executor, call, () -> {
             try {
-                HomeWidgets.setContinueWatching(getContext(), HomeWidgets.parse(call.getArray("videos")),
+                HomeWidgets.setContinueWatching(getContext().getApplicationContext(), HomeWidgets.parse(call.getArray("videos")),
                     HomeWidgets.Authorization.fromJson(call.getObject("authorization")));
                 call.resolve();
             } catch (Exception error) {
@@ -29,7 +29,7 @@ public class HomeWidgetsPlugin extends Plugin {
     public void setDownloads(PluginCall call) {
         PluginWork.execute(executor, call, () -> {
             try {
-                HomeWidgets.setDownloads(getContext(), HomeWidgets.parseDownloads(call.getArray("downloads")),
+                HomeWidgets.setDownloads(getContext().getApplicationContext(), HomeWidgets.parseDownloads(call.getArray("downloads")),
                     HomeWidgets.Authorization.fromJson(call.getObject("authorization")));
                 call.resolve();
             } catch (Exception error) {
@@ -42,7 +42,7 @@ public class HomeWidgetsPlugin extends Plugin {
     public void setWatchTime(PluginCall call) {
         PluginWork.execute(executor, call, () -> {
             try {
-                HomeWidgets.setWatchTime(getContext(), HomeWidgets.parseWatchTime(call.getObject("days")));
+                HomeWidgets.setWatchTime(getContext().getApplicationContext(), HomeWidgets.parseWatchTime(call.getObject("days")));
                 call.resolve();
             } catch (Exception error) {
                 call.reject("Unable to update home screen widgets", error);

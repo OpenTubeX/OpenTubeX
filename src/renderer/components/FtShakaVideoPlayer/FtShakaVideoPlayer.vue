@@ -529,6 +529,8 @@ import { usePauseWhenMuted } from './opentubex/usePauseWhenMuted'
 import { useVideoAnnotations } from './opentubex/useVideoAnnotations'
 import { useLiveEdge } from './opentubex/useLiveEdge'
 import { useNetworkQualityLimit } from './opentubex/useNetworkQualityLimit'
+import { useUnseenVideo } from './opentubex/useUnseenVideo'
+import { useOffScreenStallPause } from './opentubex/useOffScreenStallPause'
 import { usePlayerConfig } from './opentubex/usePlayerConfig'
 import { useVrLayout } from './opentubex/useVrLayout'
 import { useVideoGeometry } from './opentubex/useVideoGeometry'
@@ -1640,6 +1642,13 @@ const captionTracks = useCaptionTracks({
   showOverlayControls: (...args) => playerInterface.showOverlayControls(...args),
 })
 
+const unseenVideo = useUnseenVideo({
+  ...playerContext,
+  musicAudio,
+  pictureInPictureActive,
+  videoHidden,
+})
+
 const networkQuality = useNetworkQualityLimit({
   ...playerContext,
   captionTracks,
@@ -1648,6 +1657,7 @@ const networkQuality = useNetworkQualityLimit({
   setRestoreCaptionIndex: value => playbackSource.setRestoreCaptionIndex(value),
   setRestoreCaptionTranslation: value => playbackSource.setRestoreCaptionTranslation(value),
   setDashQuality: (...args) => qualitySelection.setDashQuality(...args),
+  videoUnseen: unseenVideo.videoUnseen,
 })
 const { autoQualitySupported } = networkQuality
 
@@ -2361,6 +2371,8 @@ const sponsorBlockMarkers = useSponsorBlockMarkers({
 const seekBarMarkers = useSeekBarMarkers({ ...playerContext })
 
 const bufferingSpinner = useBufferingSpinner({ waitCountdown })
+
+useOffScreenStallPause({ ...playerContext, bufferingSpinner, playbackIntent })
 const { bufferingSpinnerShown } = bufferingSpinner
 
 const mediaEvents = useMediaEvents({
@@ -2376,6 +2388,7 @@ const mediaEvents = useMediaEvents({
   idleRefreshRate,
   mediaSession,
   miniPlayerButtons,
+  networkQuality,
   paidPromotionBadge,
   playbackIntent,
   playbackSpeed,
@@ -2453,6 +2466,7 @@ const menuClicks = usePlayerMenuClicks({
   networkQuality,
   playbackSpeed,
   qualitySelection,
+  unseenVideo,
   videoPlaybackRateInterval,
 })
 
@@ -3023,10 +3037,12 @@ function getPlayerHandoffState() {
     localCaptions: captionTracks.localCaptions.value,
     playbackRate: playbackSpeed.getCurrentPlaybackRate(),
     // The preferred quality, which the reloaded player limits again on metered and roaming networks.
-    // Auto stays auto, as its fallback quality would become a fixed one.
-    videoQuality: networkQuality.preferredVideoQuality.value < networkQuality.unlimitedVideoQuality.value && props.currentVideoQuality !== 'auto'
-      ? `${networkQuality.unlimitedVideoQuality.value}`
-      : qualitySelection.getActiveVariantQuality(),
+    // Auto stays auto, as the quality it plays right now would become a fixed one.
+    videoQuality: props.currentVideoQuality === 'auto'
+      ? 'auto'
+      : networkQuality.preferredVideoQuality.value < networkQuality.unlimitedVideoQuality.value
+        ? `${networkQuality.unlimitedVideoQuality.value}`
+        : qualitySelection.getActiveVariantQuality(),
     networkQualityLimitOverridden: networkQuality.networkQualityLimitOverridden.value,
     limitedConnection: getLimitedConnection(),
     loopEnabled: video.value?.loop === true,

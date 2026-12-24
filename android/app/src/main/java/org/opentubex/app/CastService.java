@@ -22,6 +22,11 @@ public final class CastService extends Service {
     private PowerManager.WakeLock cpu;
     private WifiManager.WifiLock wifi;
 
+    /** Call on the main thread whenever a cast service starts or ends. */
+    static void onRunningChanged() {
+        SubscriptionRefreshWebView.setCastActive(running != null || DlnaCastService.isRunning());
+    }
+
     static synchronized void start(Context context, String id, Runnable stop) {
         pendingStop = stop;
         pendingId = id;
@@ -60,6 +65,7 @@ public final class CastService extends Service {
     @Override public void onCreate() {
         super.onCreate();
         running = this;
+        onRunningChanged();
         OpenTubeXNotificationChannels.createAll(this);
         cpu = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, getPackageName() + ":google-cast");
         cpu.setReferenceCounted(false);
@@ -81,6 +87,7 @@ public final class CastService extends Service {
 
     @Override public void onDestroy() {
         running = null;
+        onRunningChanged();
         Runnable stop;
         synchronized (CastService.class) {
             stop = stopSession;

@@ -67,3 +67,6 @@ export function createPlaybackScreenWake(plugin) {
 export const playbackScreenWake = process.env.IS_CAPACITOR
   ? createPlaybackScreenWake(KeepAwake)
   : null
+
+/** Android casts from a foreground service, which goes on with the screen off. */
+export const castScreenWake = process.env.IS_ANDROID ? null : playbackScreenWake
