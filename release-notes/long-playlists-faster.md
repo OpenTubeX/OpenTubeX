@@ -2,4 +2,4 @@
 category: improvement
 ---
 
-Videos from very long playlists open, advance, and reverse faster.
+Playing videos from very long playlists is faster, from opening one to skipping to the next and reversing the playlist.
