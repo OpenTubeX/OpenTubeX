@@ -353,6 +353,28 @@ export async function updatePlatformChannelNotifications(channel, notifications)
 }
 
 /**
+ * The IDs that some channels' items add to their history, in the order of the
+ * items. Grouping them once keeps thousands of channels from each scanning
+ * every item.
+ * @param {PlatformItem[]} items
+ * @param {ReadonlySet<string>} channelKeys
+ * @param {(item: PlatformItem) => string[]} idsOf
+ * @returns {Map<string, string[]>} by channel key
+ */
+function groupIdsByChannel(items, channelKeys, idsOf) {
+  /** @type {Map<string, string[]>} */
+  const byChannel = new Map()
+  for (const item of items) {
+    const key = itemChannelKey(item)
+    if (!channelKeys.has(key)) continue
+    const ids = byChannel.get(key)
+    if (ids) ids.push(...idsOf(item))
+    else byChannel.set(key, idsOf(item))
+  }
+  return byChannel
+}
+
+/**
  * Live streams and uploads that appeared since their channel loaded before are
  * new until they are seen. The first load of a channel has nothing to compare
  * to. The video that records a live stream isn't new again once the stream ends.
@@ -373,10 +395,9 @@ function reconcileNewItems(items, channelKeys) {
       ? Array.isArray(known) && (wasNew.has(key) || !known.includes(item.id))
       : !seen)
   })
+  const idsByChannel = groupIdsByChannel(items, new Set(channelKeys), item => item.archiveId ? [item.id, item.archiveId] : [item.id])
   for (const channelKey of channelKeys) {
-    const ids = items.filter(item => itemChannelKey(item) === channelKey)
-      .flatMap(item => item.archiveId ? [item.id, item.archiveId] : [item.id])
-    history[channelKey] = [...new Set([...ids, ...history[channelKey] ?? []])].slice(0, MAX_HISTORY_PER_CHANNEL)
+    history[channelKey] = [...new Set([...idsByChannel.get(channelKey) ?? [], ...history[channelKey] ?? []])].slice(0, MAX_HISTORY_PER_CHANNEL)
   }
   // Saved with the items
   channelHistory = history
@@ -662,15 +683,7 @@ const CLIP_HISTORY_PREFIX = 'clip:'
  */
 function recordClipHistory(channelKeys, clips) {
   if (channelKeys.size === 0) return
-  /** @type {Map<string, string[]>} */
-  const byChannel = new Map()
-  for (const item of clips) {
-    const key = itemChannelKey(item)
-    if (!channelKeys.has(key)) continue
-    const ids = byChannel.get(key)
-    if (ids) ids.push(CLIP_HISTORY_PREFIX + item.id)
-    else byChannel.set(key, [CLIP_HISTORY_PREFIX + item.id])
-  }
+  const byChannel = groupIdsByChannel(clips, channelKeys, item => [CLIP_HISTORY_PREFIX + item.id])
   const history = { ...channelHistory }
   for (const key of channelKeys) {
     history[key] = [...new Set([...byChannel.get(key) ?? [], CLIP_HISTORY_PREFIX, ...history[key] ?? []])].slice(0, MAX_HISTORY_PER_CHANNEL)
@@ -791,7 +804,10 @@ export async function refreshPlatformFeed() {
     /** @type {Map<string, FollowedChannel[]>} */
     const byPlatform = new Map()
     for (const channel of followed) {
-      if (getPlatform(channel.platform)) byPlatform.set(channel.platform, [...byPlatform.get(channel.platform) ?? [], channel])
+      if (!getPlatform(channel.platform)) continue
+      const channels = byPlatform.get(channel.platform)
+      if (channels) channels.push(channel)
+      else byPlatform.set(channel.platform, [channel])
     }
     /** @type {PlatformItem[]} */
     const items = []
@@ -960,7 +976,7 @@ export async function followPlatformChannel(platformId, id) {
         : [...followed, followedChannel]) !== false
     } finally {
       // The channel isn't followed, so it keeps neither the items cached for it nor their history
-      if (!saved) await forgetChannel(key)
+      if (!saved) await forgetChannels([key])
     }
     if (!saved) throw new Error('The channel could not be saved')
   } finally {
@@ -993,26 +1009,25 @@ export async function unfollowPlatformChannel(channel) {
 const timesForgotten = new Map()
 
 /**
- * Removes the cached items of a channel and their history, so that following
- * it again starts over.
- * @param {string} key
+ * Removes the cached items of channels and their history, so that following
+ * them again starts over. Together, as each removal goes through the whole feed.
+ * @param {string[]} keys
  */
-async function forgetChannel(key) {
-  timesForgotten.set(key, (timesForgotten.get(key) ?? 0) + 1)
+async function forgetChannels(keys) {
+  for (const key of keys) timesForgotten.set(key, (timesForgotten.get(key) ?? 0) + 1)
   await platformFeedCacheLoaded
-  const { [key]: _, ...history } = channelHistory
+  const history = { ...channelHistory }
+  for (const key of keys) delete history[key]
   channelHistory = history
-  return replaceChannelItems(new Set([key]), { live: [], videos: [], clips: [] }, false)
+  return replaceChannelItems(new Set(keys), { live: [], videos: [], clips: [] }, false)
 }
 
 // Channels also get unfollowed in other windows and on other devices, whose
 // changes arrive through settings sync
 store.watch((_, getters) => getters.getFollowedChannels, (channels, previous) => {
   const followed = new Set(channels.map(getPlatformChannelKey))
-  for (const channel of previous ?? []) {
-    const key = getPlatformChannelKey(channel)
-    if (!followed.has(key)) forgetChannel(key)
-  }
+  const unfollowed = (previous ?? []).map(getPlatformChannelKey).filter((/** @type {string} */ key) => !followed.has(key))
+  if (unfollowed.length > 0) forgetChannels(unfollowed)
 })
 
 export async function requestCapacitorNotificationPermission() {
