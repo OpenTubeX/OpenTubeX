@@ -639,7 +639,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
       store.getters.getEnableDownloads
   }
 
-  // The storage chart and the files that each app keeps
+  // The files that each app keeps
   if (sectionType === 'storage') {
     if ([
       'Downloaded Media',
@@ -649,22 +649,14 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
       'Clear HTTP Cache',
       'Playback Caches',
       'Playback URL Cache Entry Size',
-      'Clear Playback Caches',
-      'Other Profile Files'
+      'Clear Playback Caches'
     ].includes(group)) {
       return usingElectron
     }
-    if (['Unfinished Downloads', 'Other App Files'].includes(group)) return isCapacitor
+    // On desktop, the browser caches are only in the chart.
+    if (['Unfinished Downloads', 'Browser Caches'].includes(group)) return isCapacitor
     if (group === 'Delete Partial Files') return isCapacitor && !isLiteBuild
-    if ([
-      'Download Tools',
-      'Browser Caches',
-      'Browser Runtime Data',
-      'Tab Image Cache',
-      'Clear Tab Image Cache'
-    ].includes(group)) {
-      return usingElectron || isCapacitor
-    }
+    if (['Tab Image Cache', 'Clear Tab Image Cache'].includes(group)) return usingElectron || isCapacitor
   }
 
   // Only the desktop app caches video metadata.

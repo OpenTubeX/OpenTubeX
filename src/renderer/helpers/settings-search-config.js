@@ -945,7 +945,9 @@ export const SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS = {
   // Statuses, the chart's description, and the buttons of each storage item, which name no setting
   storage: new Set([
     'Shown Total', 'Everything Else', 'Calculating', 'Not Available', 'In Memory', 'Managed By Electron',
-    'Included In Category', 'Clear Records', 'Clear Cache', 'Storage Breakdown', 'Cleanup Complete'
+    'Included In Category', 'Clear Records', 'Clear Cache', 'Storage Breakdown', 'Cleanup Complete',
+    // Only in the chart, which hides them when empty and combines the smallest parts
+    'Download Tools', 'Browser Runtime Data', 'Other Profile Files', 'Other App Files'
   ]),
   player: new Set(['Playback Speed Name', 'Use Automatic Playback Speed Name']),
   'sponsor-block': new Set(['Generated SponsorBlock User ID Copy Button']),
