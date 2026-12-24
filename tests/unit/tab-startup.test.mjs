@@ -822,13 +822,14 @@ test('applied sessions open the pages of the mobile apps, keep other windows, an
 })
 
 test('tabs that another device moved to a synced window leave their previous one', async t => {
-  const managers = ['first', 'second', 'third', 'fourth'].map((id, index) => createManager(t, id, index + 1))
-  const [first, second, third, fourth] = managers
+  const managers = ['first', 'second', 'third', 'fourth', 'fifth'].map((id, index) => createManager(t, id, index + 1))
+  const [first, second, third, fourth, fifth] = managers
   const open = (manager, ...ids) => ids.forEach(id => manager.createTab({ id, route: '/history' }))
   open(first, 'a')
   open(second, 'b', 'kept')
   open(third, 'c')
-  open(fourth, 'd')
+  open(fourth, 'other', 'e')
+  open(fifth, 'd')
   for (const { browserWindow } of managers) {
     browserWindow.destroy = () => {
       browserWindow.isDestroyed = () => true
@@ -839,19 +840,27 @@ test('tabs that another device moved to a synced window leave their previous one
   const handlers = await setupIpc(t, managers)
   const sender = { senderFrame: APP_FRAME, sender: first.browserWindow.webContents }
   const tab = id => ({ id, url: 'app://bundle/index.html#/history', title: id })
-  assert.equal(await handlers.get(IpcChannels.TABS_APPLY_SYNC_SESSIONS)(sender, [
+  // The windows closed here stay saved until the new set is
+  const clear = t.mock.method(tabSession, 'clear')
+  const applying = handlers.get(IpcChannels.TABS_APPLY_SYNC_SESSIONS)(sender, [
     { sessionId: 'first', activeTabId: 'a', tabs: ['a', 'b', 'c'].map(tab) },
-    { sessionId: 'new', activeTabId: 'd', tabs: [tab('d')] },
-  ]), true)
+    { sessionId: 'new', activeTabId: 'd', tabs: ['d', 'e'].map(tab) },
+  ])
+  // Tabs that the user opens meanwhile
+  await Promise.resolve()
+  open(second, 'opened')
+  assert.equal(await applying, true)
+  assert.equal(clear.mock.callCount(), 0)
 
   const remaining = Array.from(TabManager.getAll()).filter(manager => managers.includes(manager))
   assert.deepEqual(remaining.map(manager => [manager.sessionId, [...manager.tabs.keys()]]), [
     ['first', ['a', 'b', 'c']],
-    ['second', ['kept']],
-    // The window follows its tab into the new one
-    ['new', ['d']],
+    ['second', ['kept', 'opened']],
+    ['fourth', ['other']],
+    // A window whose tabs all moved to a new one becomes that window
+    ['new', ['d', 'e']],
   ])
-  assert.deepEqual(tabSession.all.map(session => session.sessionId), ['first', 'new', 'second'])
+  assert.deepEqual(tabSession.all.map(session => session.sessionId), ['first', 'new', 'second', 'fourth'])
 })
 
 for (const initialization of ['creation', 'restore', 'sync replacement']) {

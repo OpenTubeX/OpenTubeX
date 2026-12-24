@@ -79,11 +79,12 @@ export async function setupTabsIPC(options = {}) {
         remaining.delete(liveManager.sessionId)
       }
     }
-    // Another device may have moved a window's tabs to a new one
+    // Another device may have moved all of a window's tabs to a new one
+    const syncedTabIds = new Set(validSessions.flatMap(session => session.tabs.map(tab => tab.id)))
     for (const liveManager of liveManagers) {
       if (assignments.has(liveManager)) continue
       const moved = Array.from(remaining.values()).find(session => session.tabs.some(tab => liveManager.tabs.has(tab.id)))
-      if (moved) {
+      if (moved && liveManager.getSyncSession().tabs.every(tab => syncedTabIds.has(tab.id))) {
         assignments.set(liveManager, moved)
         remaining.delete(moved.sessionId)
       }
@@ -112,9 +113,8 @@ export async function setupTabsIPC(options = {}) {
         [session.sessionId, liveManager._getCurrentBounds()]
       )))
       // Windows that got no synced session stay open, and keep the tabs that aren't in one
-      const syncedTabIds = new Set(validSessions.flatMap(session => session.tabs.map(tab => tab.id)))
       for (const liveManager of Array.from(TabManager.getAll())) {
-        if (!assignments.has(liveManager)) await liveManager.removeTabsMovedBySync(syncedTabIds)
+        if (!assignments.has(liveManager)) liveManager.removeTabsMovedBySync(syncedTabIds)
       }
       const otherWindows = Array.from(TabManager.getAll())
         .filter(liveManager => !assignments.has(liveManager) && !liveManager.browserWindow.isDestroyed())

@@ -2941,7 +2941,7 @@ export class TabManager {
 
   /**
    * Return the portable session state used by encrypted sync.
-   * @returns {object}
+   * @returns {{ sessionId: string, updatedAt: number, activeTabId: string | null, groups: object[], tabs: Array<{ id: string, url: string }> }}
    */
   getSyncSession() {
     this._resolveSessionTimestamp()
@@ -3029,8 +3029,7 @@ export class TabManager {
    * @returns {Promise<boolean>}
    */
   async replaceFromSyncData(sessionData) {
-    if (!sessionData || !Array.isArray(sessionData.tabs) ||
-        (sessionData.tabs.length === 0 && !Array.from(this.tabs.values()).some(tab => this._isKeptLocalTab(tab)))) {
+    if (!sessionData || !Array.isArray(sessionData.tabs) || sessionData.tabs.length === 0) {
       return false
     }
     this.claimSyncSession(sessionData.sessionId)
@@ -3121,7 +3120,8 @@ export class TabManager {
 
       // Incognito tabs and those that play live streams on their own are never
       // synced, so the remote session cannot close them. Ones already closing still close.
-      const localTabs = [...removedTabs].filter(tab => this._isKeptLocalTab(tab))
+      const localTabs = [...removedTabs]
+        .filter(tab => (tab.isIncognito || isLiveAutoplayTab(tab)) && !this._deferredCloseTabIds.has(tab.id))
       if (localTabs.length > 0) {
         const keptTabIds = new Set([...syncedTabs.keys(), ...localTabs.map(tab => tab.id)])
         for (const tab of localTabs) {
@@ -3191,23 +3191,26 @@ export class TabManager {
     }
   }
 
-  /** @param {TabInfo} tab */
-  _isKeptLocalTab(tab) {
-    return (tab.isIncognito || isLiveAutoplayTab(tab)) && !this._deferredCloseTabIds.has(tab.id)
-  }
-
   /**
    * Removes the tabs that are now in the synced session of another window, and
-   * closes this window when it has no others.
+   * closes this window when it has no others. Its saved session stays until
+   * the synced ones replace it.
    * @param {Set<string>} tabIds
    */
-  async removeTabsMovedBySync(tabIds) {
-    const session = this.getSyncSession()
-    const tabs = session.tabs.filter(tab => !tabIds.has(tab.id))
-    if (tabs.length === session.tabs.length || await this.replaceFromSyncData({ ...session, tabs })) return
+  removeTabsMovedBySync(tabIds) {
+    const moved = Array.from(this.tabs.values())
+      .filter(tab => tabIds.has(tab.id) && tab.isTransferStaged !== true)
+      // The active tab last, so only a tab that stays takes its place
+      .sort((a, b) => Number(a.id === this.activeTabId) - Number(b.id === this.activeTabId))
+    if (moved.length === 0) return
+    for (const { id, previewFileName, avatarFileName } of moved) {
+      this.detachTabForTransfer(id)
+      Promise.all([tabPreviewStorage.remove(previewFileName), this.previews.releaseAvatarFile(avatarFileName)]).catch(error => {
+        console.error('Failed to delete the images of a tab moved by sync:', error)
+      })
+    }
     // Skips the close handler, like for the last tab moved to a new window
-    this.browserWindow.destroy()
-    await this.clearSession()
+    if (Array.from(this.tabs.keys()).every(id => this._deferredCloseTabIds.has(id))) this.browserWindow.destroy()
   }
 
   _getCurrentBounds() {
