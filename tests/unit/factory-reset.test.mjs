@@ -88,13 +88,21 @@ test('a factory reset empties a library that a link moved to another drive, and 
     await writeFile(path.join(outside, name), name)
   }
   await symlink(path.join(outside, 'history.db'), path.join(profile, 'history.db'))
+  // Links that the app did not make point to the user's own files.
+  await mkdir(path.join(outside, 'folder'))
+  await writeFile(path.join(outside, 'folder', 'file'), 'file')
+  await writeFile(path.join(outside, 'contacts.db'), 'contacts')
+  await symlink(path.join(outside, 'folder'), path.join(profile, 'folder.db'))
+  await symlink(path.join(outside, 'contacts.db'), path.join(profile, 'contacts.db'))
   // The app resolves the library's place before the reset runs.
   const { filename } = desktopDatastorePaths(profile, 'history')
 
   await scheduleFactoryReset(profile, [])
   finishFactoryReset(profile)
 
-  assert.deepEqual(await readdir(outside), ['photo.jpg'])
+  assert.deepEqual((await readdir(outside)).sort(), ['contacts.db', 'folder', 'photo.jpg'])
+  assert.deepEqual(await readdir(path.join(outside, 'folder')), ['file'])
+  assert.deepEqual(await readdir(profile), ['history.db'])
   // Later starts find the data of the first one after the reset.
   assert.equal(desktopDatastorePaths(profile, 'history').filename, filename)
 })

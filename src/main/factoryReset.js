@@ -18,6 +18,10 @@ const SAVED_FILE = /\.(?:aac|ass|avif|flac|gif|jpe?g|jxl|lrc|m4a|m4v|mka|mkv|mov
 // The app's own entries with such files, see tabs/TabPreviewStorage.js, ytDlpBinaries.js, appIcon.js and tray.js
 const APP_ENTRY = /^(?:tab-previews|yt-dlp|(?:app-icon(?:-[\da-f]{16})?|tray-icon|tray-iconTemplate)\.png)$/
 
+// The datastores that can live beside the target of a link to their legacy file,
+// see src/datastores/index.js. Newer ones have no such file.
+const LINKABLE_DATASTORES = /^(?:feed-cache|history|live-reminders|playlists|profiles|recommendations|search-history|settings|subscription-cache|tab-session|video-metadata-cache|watch-stats)\.db$/
+
 /**
  * The profile folder's entries that hold the given files or folders.
  * @param {string} userDataPath
@@ -106,9 +110,10 @@ export function finishFactoryReset(userDataPath) {
       const kept = new Set([...keptEntries, ...INSTANCE_LOCK_ENTRIES, MARKER])
       for (const entry of readdirSync(userDataPath, { withFileTypes: true })) {
         if (kept.has(entry.name)) continue
-        if (entry.isSymbolicLink() && entry.name.endsWith('.db')) {
+        if (entry.isSymbolicLink() && LINKABLE_DATASTORES.test(entry.name)) {
           // The library lives beside the target of a link to another drive. The
-          // link stays, as the new library belongs there too.
+          // link stays, as the new library belongs there too. Of any other link,
+          // only the link itself goes.
           const { legacy, filename } = desktopDatastorePaths(userDataPath, entry.name.slice(0, -'.db'.length))
           for (const path of [filename, `${filename}-wal`, `${filename}-shm`, legacy, `${legacy}~`, `${legacy}.retired`]) remove(path)
           continue
