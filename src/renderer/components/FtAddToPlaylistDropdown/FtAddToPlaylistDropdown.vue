@@ -194,8 +194,10 @@ if (store.state.playlists.playlistsDeferred) {
   store.dispatch('ensurePlaylistsLoaded')
     .then(async () => {
       initialOrder.value = sortedPlaylistIds()
-      // The picker may have opened before it had a playlist to start on.
+      // The picker may have opened before it had a playlist to start on. Leave
+      // the focus alone once it moved into the picker, such as to the search.
       await nextTick()
+      if (root.value?.contains(document.activeElement)) return
       listContent.value?.querySelector('[autofocus]')?.focus({ preventScroll: true })
     })
     .catch(console.error)

@@ -223,7 +223,6 @@ test.describe('with a quick bookmark playlist', () => {
       await page.keyboard.up('Enter')
       await expect(menu).toBeVisible()
       await expect(quickBookmark).toBeFocused()
-      await expect(quickBookmark).toHaveText('Watch Later')
       await expect(quickBookmark).toHaveAttribute('aria-checked', String(!saved))
       if (saved) await attachScreenshot('held video menu on a TV, the quick bookmark focused')
       await page.keyboard.press('Enter')

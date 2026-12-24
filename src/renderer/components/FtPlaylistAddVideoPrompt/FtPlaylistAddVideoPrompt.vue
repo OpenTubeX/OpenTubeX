@@ -503,8 +503,11 @@ watch(showingCreatePlaylistPrompt, (val) => {
 })
 
 // Videos that finish loading can disable playlists selected in the meantime
-watch([addingDuplicateVideosEnabled, toBeAddedToPlaylistVideoList], () => {
+watch([addingDuplicateVideosEnabled, toBeAddedToPlaylistVideoList], async () => {
   selectedPlaylistIdList.value = selectedPlaylistIdList.value.filter(playlistId => !playlistDisabled(playlistId))
+  await nextTick()
+  // Such as the one a TV remote started on, where its center would do nothing
+  if (store.getters.getTelevision && document.activeElement?.closest('.playlist-selector-container.disabled')) focusStart()
 })
 
 function hide() {
