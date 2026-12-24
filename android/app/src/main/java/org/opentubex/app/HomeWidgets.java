@@ -225,19 +225,28 @@ final class HomeWidgets {
     }
 
     /**
-     * Saves the data that waits for a widget: once one is added, and when the app
-     * leaves the screen, as a widget added later may find the app closed. Missing
-     * thumbnails can take a while to load, so no broadcast may wait for this.
+     * Saves all data that waits for a widget when the app leaves the screen, as a widget
+     * added later may find the app closed.
      * @return the thread that saves it
      */
     static Thread saveWaiting() {
         // The renderer can send a last change right after the app left the screen
         HIDDEN_SAVES.clear();
+        return saveWaiting(List.of(PROVIDERS));
+    }
+
+    /**
+     * Saves the data that waits for these providers' widgets, such as once one is added.
+     * Missing thumbnails can take a while to load, so no broadcast may wait for this.
+     */
+    static Thread saveWaiting(List<Class<?>> providers) {
         Thread thread = new Thread(() -> {
             try {
                 synchronized (LOCK) {
-                    for (Runnable save : WAITING.values()) save.run();
-                    WAITING.clear();
+                    for (Class<?> provider : providers) {
+                        Runnable save = WAITING.remove(provider);
+                        if (save != null) save.run();
+                    }
                 }
             } catch (RuntimeException error) {
                 Log.e("OpenTubeXWidgets", "Unable to save the data of home screen widgets", error);

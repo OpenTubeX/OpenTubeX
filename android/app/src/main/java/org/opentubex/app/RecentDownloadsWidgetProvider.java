@@ -5,11 +5,13 @@ import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.os.Bundle;
 
+import java.util.List;
+
 /** Plays the newest downloads offline; the row count follows the widget's height. */
 public class RecentDownloadsWidgetProvider extends AppWidgetProvider {
     @Override
     public void onEnabled(Context context) {
-        HomeWidgets.saveWaiting();
+        HomeWidgets.saveWaiting(List.of(RecentDownloadsWidgetProvider.class));
     }
 
     @Override

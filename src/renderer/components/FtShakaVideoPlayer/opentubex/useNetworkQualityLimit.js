@@ -307,9 +307,13 @@ export function useNetworkQualityLimit({
     if (activeVariant) getPlayer().selectVariantTrack(activeVariant, true)
   }
 
-  /** Whether the viewer prefers automatic quality, also while nobody sees the video and it plays the lowest one */
-  const viewerPrefersAutoQuality = computed(() => {
-    if (!autoQualitySupported.value) {
+  /**
+   * Whether the viewer prefers automatic quality and a format of the current source supports it.
+   * Stays the same while nobody sees the video, which then plays its lowest quality.
+   * @param {'dash' | 'audio' | 'legacy'} format
+   */
+  function viewerPrefersAutoQuality(format) {
+    if (!streamsSupportAutoQuality(format, isSabrFormat(format))) {
       return false
     }
 
@@ -321,17 +325,20 @@ export function useNetworkQualityLimit({
     // e.g. before the watch page has resolved a channel specific one
     return Number.isNaN(Number.parseInt(props.currentVideoQuality)) &&
       store.getters.getDefaultQuality === 'auto'
-  })
+  }
 
   /** @type {import('vue').ComputedRef<boolean>} */
-  const preferAutoQuality = computed(() => viewerPrefersAutoQuality.value && !playsLowestVideo.value)
+  const preferAutoQuality = computed(() => viewerPrefersAutoQuality(props.format) && !playsLowestVideo.value)
 
-  /** @type {import('vue').ComputedRef<boolean>} */
-  const isSabrPlayback = computed(() => {
+  /** @param {'dash' | 'audio' | 'legacy'} format */
+  function isSabrFormat(format) {
     return !!process.env.SUPPORTS_LOCAL_API &&
-      props.format !== 'legacy' &&
+      format !== 'legacy' &&
       props.manifestMimeType === MANIFEST_TYPE_SABR
-  })
+  }
+
+  /** @type {import('vue').ComputedRef<boolean>} */
+  const isSabrPlayback = computed(() => isSabrFormat(props.format))
 
   /** @type {import('vue').ComputedRef<boolean>} */
   const autoQualitySupported = computed(() => {

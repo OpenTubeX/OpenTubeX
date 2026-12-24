@@ -93,7 +93,7 @@ for (const pauseDuringLoad of [false, true]) {
       playMedia: element => element?.play(),
       preferAutoQuality: { value: true },
       lowersDashVideo: { value: false },
-      viewerPrefersAutoQuality: { value: true },
+      viewerPrefersAutoQuality: () => true,
       playsLowestVideo: { value: false },
       preferredVideoQuality: { value: 1080 },
       restoreCaptionTranslation: null,

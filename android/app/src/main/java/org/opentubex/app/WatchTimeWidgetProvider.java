@@ -5,12 +5,13 @@ import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 
 import java.time.LocalDate;
+import java.util.List;
 
 /** Shows watch time for the last seven days and moves on to a new day at midnight. */
 public class WatchTimeWidgetProvider extends AppWidgetProvider {
     @Override
     public void onEnabled(Context context) {
-        HomeWidgets.saveWaiting();
+        HomeWidgets.saveWaiting(List.of(WatchTimeWidgetProvider.class));
     }
 
     @Override

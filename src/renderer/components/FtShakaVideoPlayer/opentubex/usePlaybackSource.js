@@ -691,7 +691,7 @@ export function usePlaybackSource({
           // the video, which turns it off. Otherwise fall back to the user's preference.
           useAutoQuality: oldFormat === 'dash' && !playedLowestVideo
             ? getPlayer().getConfiguration().abr.enabled
-            : networkQuality.viewerPrefersAutoQuality.value,
+            : networkQuality.viewerPrefersAutoQuality(playedLowestVideo ? 'dash' : newFormat),
           audioBandwidth: typeof activeVariant?.audioBandwidth === 'number'
             ? activeVariant.audioBandwidth
             : undefined,
