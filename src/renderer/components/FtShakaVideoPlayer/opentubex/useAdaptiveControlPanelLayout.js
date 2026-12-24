@@ -34,6 +34,8 @@ export function useAdaptiveControlPanelLayout({
 
   /** @type {number|null} */
   let controlPanelLayoutFrame = null
+  /** @type {(() => void)|null} */
+  let runControlPanelLayout = null
 
   // Whether the scheduled layout must measure again, rather than only check
   // that the panel's new size still fits the current compact modes.
@@ -408,7 +410,7 @@ export function useAdaptiveControlPanelLayout({
       cancelAnimationFrame(controlPanelLayoutFrame)
     }
 
-    controlPanelLayoutFrame = requestAnimationFrame(() => {
+    runControlPanelLayout = () => {
       controlPanelLayoutFrame = null
       // Native picture-in-picture hides the controls. Measuring a copy of the
       // hidden panel would only force style recalculations while the window
@@ -423,7 +425,15 @@ export function useAdaptiveControlPanelLayout({
         controlPanelMeasurementPending = false
         updateControlPanelLayout(controlPanel, measure)
       }
-    })
+    }
+    controlPanelLayoutFrame = requestAnimationFrame(runControlPanelLayout)
+  }
+
+  /** Runs a scheduled layout now, for callers that need its result in this frame. */
+  function flushControlPanelLayout() {
+    if (controlPanelLayoutFrame === null) return
+    cancelAnimationFrame(controlPanelLayoutFrame)
+    runControlPanelLayout()
   }
 
   function setupAdaptiveControlPanelLayout() {
@@ -611,6 +621,7 @@ export function useAdaptiveControlPanelLayout({
   return {
     cancelControlPanelLayout,
     destroyAdaptiveControlPanelLayout,
+    flushControlPanelLayout,
     scheduleControlPanelLayout,
     setupAdaptiveControlPanelLayout,
   }

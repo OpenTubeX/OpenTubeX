@@ -112,6 +112,7 @@ function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = {}) {
     syncPlayPauseControlIcons() {},
     syncMuteControlIcons() {},
     syncPipToggleState() {},
+    fadeInControls() {},
   }))
   vm.runInContext(configureSource, context)
   context.configureUI(true)
