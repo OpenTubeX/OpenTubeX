@@ -128,6 +128,27 @@ public class HomeWidgetsTest {
     }
 
     @Test
+    public void aWidgetIsDrawnAgainWhenItsDataIsStoredMeanwhile() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        Map<String, Long> saved = HomeWidgets.watchTime(context);
+        List<Map<String, Long>> drawn = new ArrayList<>();
+        try {
+            HomeWidgets.setWatchTime(context, Map.of("2026-03-03", 10L));
+            HomeWidgets.saveWaiting().join();
+            HomeWidgets.draw(() -> {
+                Map<String, Long> read = HomeWidgets.watchTime(context);
+                // Newer data is stored, and drawn by its own thread, before this drawing shows
+                if (drawn.isEmpty()) HomeWidgets.setWatchTime(context, Map.of());
+                drawn.add(read);
+            });
+            assertEquals("the older data is never drawn last", List.of(Map.of("2026-03-03", 10L), Map.of()), drawn);
+        } finally {
+            HomeWidgets.setWatchTime(context, saved);
+            HomeWidgets.saveWaiting().join();
+        }
+    }
+
+    @Test
     public void storedVideosAreValidatedAndLimited() throws Exception {
         JSONArray videos = new JSONArray()
             .put(new JSONObject().put("videoId", "../../files").put("title", "Path"))
