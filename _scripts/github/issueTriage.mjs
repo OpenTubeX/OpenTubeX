@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 
 import { eligibleAuthor, github, stripHtmlComments } from './issueTriageCommon.mjs'
 
-const MODEL = 'claude-opus-5-5'
+const MODEL = 'claude-opus-5-6'
 const WAITING_LABEL = 'U: Waiting for Response from Author'
 const MAINTAINERS = ['OWNER', 'MEMBER', 'COLLABORATOR']
 const MAX_QUESTIONS = 2
