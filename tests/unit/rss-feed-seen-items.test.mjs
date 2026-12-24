@@ -173,7 +173,8 @@ test('a delayed database reply keeps newer marks of the window', async () => {
 
 test('merges parse the saved list once, report only their changes and evict like the saved list', async () => {
   const { db, Settings } = await settingsDatabase()
-  const stored = Array.from({ length: MAX_RSS_FEED_SEEN_ITEMS }, (_, index) => ({ key: `feed\n${String(index).padStart(5, '0')}`, seenAt: 1000 + index }))
+  const margin = seenMarks.SEEN_MARKS_EVICTION_MARGIN
+  const stored = Array.from({ length: MAX_RSS_FEED_SEEN_ITEMS + margin }, (_, index) => ({ key: `feed\n${String(index).padStart(5, '0')}`, seenAt: 1000 + index }))
   await db.settings.insertAsync({ _id: 'rssFeedSeenItems', value: JSON.stringify(stored) })
   let indexed = 0
   const index = Settings._savedSeenMarks
@@ -184,13 +185,13 @@ test('merges parse the saved list once, report only their changes and evict like
     return marks
   }
   const shown = seenMarks.indexSeenMarks(RSS_FEED_SEEN_ITEM_MARKS, stored)
-  // Marking a saved item unseen changes only its mark, and a new item evicts the oldest.
+  // Marking a saved item unseen changes only its mark, and a new item evicts the oldest ones.
   const unseen = await Settings.mergeSeenRssItems({ keys: ['feed\n00005'], seen: false })
   assert.deepEqual(unseen.upserts.map(entry => entry.key), ['feed\n00005'])
   assert.deepEqual(unseen.removals, [])
   const seen = await Settings.mergeSeenRssItems({ keys: ['feed\nnew'], seen: true })
   assert.deepEqual(seen.upserts.map(entry => entry.key), ['feed\nnew'])
-  assert.deepEqual(seen.removals.map(entry => entry.key), ['feed\n00000'])
+  assert.deepEqual(seen.removals.map(entry => entry.key), stored.slice(0, margin + 2).map(entry => entry.key).filter(key => key !== 'feed\n00005'))
   for (const changes of [seen, unseen]) seenMarks.applySeenMarkChanges(RSS_FEED_SEEN_ITEM_MARKS, shown, changes)
   assert.equal(indexed, 1)
   const saved = mergeRssFeedSeenItems((await db.settings.findOneAsync({ _id: 'rssFeedSeenItems' })).value, [])

@@ -34,6 +34,13 @@
  */
 
 /**
+ * How many marks a saved list may have above its limit. Evicting goes through
+ * every mark, so a full list evicts this many at once instead of one with each
+ * new mark. Startup and syncs still use only the `max` most recent marks.
+ */
+export const SEEN_MARKS_EVICTION_MARGIN = 250
+
+/**
  * Whether a seen mark reverses an entry back to unseen.
  * @param {SeenMarkEntry | null | undefined} entry
  */
@@ -169,7 +176,7 @@ function isSameMark(a, b) {
  * @param {unknown} incoming see {@link entriesOf}
  * @param {(ids: string[]) => Promise<(entry: T) => boolean>} [keepFor] which
  *   of the marks of these items may stay at all. It gets the merged items, or
- *   every item once the list is full and evicts marks.
+ *   every item when the list evicts marks.
  * @returns {Promise<SeenMarkChanges<T>>}
  */
 export async function planSeenMarkChanges(kind, saved, incoming, keepFor = async () => () => true) {
@@ -181,14 +188,16 @@ export async function planSeenMarkChanges(kind, saved, incoming, keepFor = async
   }
   let size = saved.size
   for (const id of merged.keys()) if (!saved.has(id)) size++
-  const isFull = size > kind.max
-  const keep = await keepFor(isFull ? [...new Set([...saved.keys(), ...merged.keys()])] : [...merged.keys()])
+  const evicts = size > kind.max + SEEN_MARKS_EVICTION_MARGIN
+  const keep = await keepFor(evicts ? [...new Set([...saved.keys(), ...merged.keys()])] : [...merged.keys()])
 
-  const retained = retainSeenMarks(kind, [...(isFull ? new Map([...saved, ...merged]) : merged).values()], keep)
+  const retained = evicts
+    ? retainSeenMarks(kind, [...new Map([...saved, ...merged]).values()], keep)
+    : [...merged.values()].filter(keep)
   const retainedIds = new Set(retained.map(entry => entry[kind.idKey]))
   /** @type {SeenMarkChanges<T>} */
   const changes = { upserts: [], removals: [] }
-  for (const id of isFull ? saved.keys() : merged.keys()) {
+  for (const id of evicts ? saved.keys() : merged.keys()) {
     const previous = saved.get(id)
     if (previous && !retainedIds.has(id)) changes.removals.push(previous)
   }
