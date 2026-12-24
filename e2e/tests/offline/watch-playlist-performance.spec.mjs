@@ -40,5 +40,5 @@ test('a current video on a later page loads the playlist only until it is found'
   await expect(panel.locator('.playlistIndex label')).toHaveText('421 / 10000')
   await waitForPlaylistPagesIdle(watch)
   expect(requestedPages).toEqual([2, 3, 4, 5])
-  await expect(panel.locator('.playlistItem')).toHaveCount(500)
+  await expect(panel.locator('.playlistItem').last()).toHaveAttribute('data-video-id', pagedPlaylistVideoId(499, 420))
 })

@@ -190,6 +190,8 @@ const state = {
   // Monotonic counter bumped whenever any playlist's video membership changes,
   // letting watchers avoid `{ deep: 2 }` scans over large `playlistVideoCounts` Maps.
   playlistMembershipVersion: 0,
+  // Bumped when metadata repairs edit saved videos in place, for readers of the raw video lists
+  playlistMetadataVersion: 0,
   defaultPlaylists: [
     {
       playlistName: 'Favorites',
@@ -236,6 +238,7 @@ const getters = {
   // invalidate the answer for all of them at once.
   getPlaylistVideoCounts: (state) => state.playlistVideoCounts,
   getPlaylistMembershipVersion: (state) => state.playlistMembershipVersion,
+  getPlaylistMetadataVersion: (state) => state.playlistMetadataVersion,
   getPlaylistsById: (state) => {
     const map = new Map()
     for (const playlist of state.playlists) map.set(playlist._id, playlist)
@@ -918,6 +921,7 @@ function dropPlaylistVideos(state, playlist, matches) {
 const mutations = {
   applyPlaylistMetadataRepairs(state, update) {
     applyPlaylistRepairUpdate(state.playlists, update)
+    state.playlistMetadataVersion++
   },
 
   addPlaylist(state, payload) {

@@ -174,7 +174,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButtonGroup from '../FtButtonGroup/FtButtonGroup.vue'
@@ -384,7 +384,8 @@ const getPlaylistIdsFiltered = (filter) => {
   if (toBeAddedToPlaylistVideoIdList_.length === 0) return ids
 
   allPlaylists.value.forEach((playlist) => {
-    const playlistVideoIdSet = playlist.videos.reduce((s, v) => s.add(v.videoId), new Set())
+    // Playlists replace their video lists, so scan the raw one instead of tracking every video
+    const playlistVideoIdSet = new Set(toRaw(playlist.videos).map(video => video.videoId))
     // Playlists synced with YouTube leave out media from other sites.
     const videoIds = playlist.youTube ? toBeAddedToPlaylistVideoIdList_.filter(videoId => playlistTakesVideo(playlist, videoId)) : toBeAddedToPlaylistVideoIdList_
 
@@ -583,7 +584,7 @@ async function addVideosToPlaylists(playlistIds, videos, allowDuplicates) {
     let videosToBeAdded = videos.filter(video => playlistTakesVideo(playlist, video.videoId))
 
     if (!allowDuplicates) {
-      const playlistVideoIds = new Set(playlist.videos.map((v) => v.videoId))
+      const playlistVideoIds = new Set(toRaw(playlist.videos).map((v) => v.videoId))
       videosToBeAdded = videosToBeAdded.filter((v) => !playlistVideoIds.has(v.videoId))
     }
 

@@ -32,9 +32,13 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
     const sortOrder = getPlaylistSortOrder(current, store.getters.getUserPlaylistSortOrder)
     // Synced playlists are saved in the order YouTube lists them
     const order = isSortedByYouTube(current, sortOrder) ? SORT_BY_VALUES.Custom : sortOrder
+    // Read raw, as sorting thousands of videos through reactive proxies is slow.
+    // Repairs edit them in place, and everything else replaces the list.
+    store.getters.getPlaylistMetadataVersion // eslint-disable-line no-unused-expressions
+    const videos = toRaw(current.videos)
     const items = isDurationSortOrder(order)
-      ? fillMissingPlaylistVideoDurations(current.videos, toRaw(store.getters.getHistoryCacheById)).items
-      : current.videos
+      ? fillMissingPlaylistVideoDurations(videos, toRaw(store.getters.getHistoryCacheById)).items
+      : videos
     const reversed = store.getters.getPlaylistReverseStates?.[`user:${current._id}`] === true
     return getSortedPlaylistItems(items, order, locale.value, reversed)
   })

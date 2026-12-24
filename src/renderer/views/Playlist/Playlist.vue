@@ -291,7 +291,7 @@
 <script setup>
 import { FtIcon } from '@opentubex/icons'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isNavigationFailure, NavigationFailureType, onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { useOwnRoute } from '../../composables/useOwnRoute'
@@ -950,10 +950,9 @@ const sortedPlaylistItems = computed(() => {
 })
 
 const visiblePlaylistItems = computed(() => {
-  if (isUserPlaylistRequested.value && userPlaylistVisibleLimit.value < filteredPlaylistItems.value.length) {
-    return filteredPlaylistItems.value.slice(0, userPlaylistVisibleLimit.value)
-  }
-  return filteredPlaylistItems.value
+  if (!isUserPlaylistRequested.value) return filteredPlaylistItems.value
+  // Only the rendered cards follow edits of the saved videos themselves
+  return filteredPlaylistItems.value.slice(0, userPlaylistVisibleLimit.value).map(video => reactive(video))
 })
 
 // The search only sees loaded videos, so YouTube playlists load their remaining pages while searching
@@ -1495,8 +1494,9 @@ function parseUserPlaylist(playlist) {
   channelId.value = ''
   infoSource.value = 'user'
 
-  // Without undoing moves that are still being saved
-  playlistItems.value = withPendingOrder(playlist._id, playlist.videos)
+  // Without undoing moves that are still being saved. Raw, as sorting and
+  // adding up thousands of videos through reactive proxies is many times slower.
+  playlistItems.value = withPendingOrder(playlist._id, toRaw(playlist.videos))
 
   updatePageTitle()
 
@@ -1589,6 +1589,11 @@ watch(selectedUserPlaylistVideoCount, async () => {
   // MUST NOT use `getPlaylistInfoDebounce` as it will cause delay in data update
   // Causing deleted videos to reappear for one frame
   getPlaylistInfo()
+})
+
+// Repairs edit the saved videos in place, which can change their order and total duration
+watch(() => store.getters.getPlaylistMetadataVersion, () => {
+  if (isUserPlaylistRequested.value) playlistItems.value = playlistItems.value.slice()
 })
 
 const historyCacheById = computed(() => store.getters.getHistoryCacheById)

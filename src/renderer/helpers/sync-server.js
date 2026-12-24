@@ -1130,7 +1130,7 @@ export async function syncSubscriptions(client, store, previousIds = [], options
 }
 
 async function mergeSubscriptions(client, store, previousIds, options) {
-  const profiles = deepCopy(store.state.profiles.profileList)
+  const profiles = deepCopy(toRaw(store.state.profiles.profileList))
   const mainProfile = options.profileId == null
     ? profiles.find(profile => profile._id === MAIN_PROFILE_ID) ?? profiles[0]
     : profiles.find(profile => profile._id === options.profileId && profile.separate === true)
@@ -1259,7 +1259,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
     timesAdded: typeof client.supportsPlaylistVideoTimesAdded === 'function' && await client.supportsPlaylistVideoTimesAdded(),
   }
   // Playlists synced from YouTube come from YouTube on each signed-in device.
-  const localPlaylists = deepCopy(store.state.playlists.playlists.filter(playlist => !playlist.youTube))
+  const localPlaylists = deepCopy(toRaw(store.state.playlists.playlists).filter(playlist => !playlist.youTube))
   const localById = mapBy(localPlaylists, playlist => playlist._id)
   const remotePlaylistHeaders = await client.getPlaylists()
   const remotePlaylists = await Promise.all(
@@ -1708,7 +1708,7 @@ export async function syncProfiles(client, store, previous = {}, options = {}) {
   let baseline = previous
   let retryOptions = options
   for (let attempt = 0; attempt < 3; attempt++) {
-    const read = deepCopy(store.state.profiles.profileList)
+    const read = deepCopy(toRaw(store.state.profiles.profileList))
     const result = await mergeProfiles(client, store, baseline, retryOptions)
     if (result === null || !(PROFILES_CHANGED in result)) return result
     // Profiles the attempt already saved are in sync, so later edits to them are local
@@ -1744,7 +1744,7 @@ export async function syncProfiles(client, store, previous = {}, options = {}) {
 
 async function mergeProfiles(client, store, previous, options) {
   // A copy, because channels added meanwhile are pushed into the stored profile
-  const profiles = deepCopy(store.state.profiles.profileList)
+  const profiles = deepCopy(toRaw(store.state.profiles.profileList))
   // Separate profiles sync in their own collection. Older versions would show
   // their channels in every profile.
   const separateIds = new Set(profiles.filter(profile => profile.separate === true).map(profile => profile._id))

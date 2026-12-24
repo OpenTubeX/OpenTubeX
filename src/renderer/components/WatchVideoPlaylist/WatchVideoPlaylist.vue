@@ -225,6 +225,7 @@
             :name="animatePlaylistItems ? 'playlistItem' : undefined"
             :tag="animatePlaylistItems ? 'div' : undefined"
             :data-skip-move="isVideoDragging ? '' : null"
+            :data-first-row="renderedRange.start"
             class="playlistItemsWrapper"
             :style="{
               paddingBlockEnd: syncSpace ? `${syncSpace}px` : null,
@@ -238,8 +239,14 @@
             @touchmove.passive="handleTouchMove"
             @keydown="handleKeydown"
           >
+            <div
+              v-if="renderedRange.start > 0"
+              key="rowsBefore"
+              class="playlistItemsSpace"
+              :style="{ blockSize: `${renderedRange.start * PLACEHOLDER_ROW_SIZE}px` }"
+            />
             <FtListVideoNumbered
-              v-for="(item, index) in playlistItems"
+              v-for="{ item, index } in renderedRows"
               :key="playlistItemKey(item)"
               ref="playlistItem"
               class="playlistItem"
@@ -263,13 +270,19 @@
               :is-video-dragging="isVideoDragging"
               appearance="watchPlaylistItem"
               nested-scroller
-              :initial-visible-state="Math.abs(index - currentVideoIndexZeroBased) < 4 || (progressBarTargetIndex >= 0 && Math.abs(index - progressBarTargetIndex) < 4)"
+              :initial-visible-state="Math.abs(index - currentVideoIndexZeroBased) < 4 || (scrollTargetIndex >= 0 && Math.abs(index - scrollTargetIndex) < 4)"
               @move-video-up="moveVideoUp"
               @move-video-down="moveVideoDown"
-              @move-video-to-the-top="moveVideoToTheTop"
-              @move-video-to-the-bottom="moveVideoToTheBottom"
+              @move-video-to-the-top="moveRowToTheTop"
+              @move-video-to-the-bottom="moveRowToTheBottom"
               @remove-from-playlist="removeVideo"
               @pause-player="pausePlayer"
+            />
+            <div
+              v-if="renderedRange.end < playlistItems.length"
+              key="rowsAfter"
+              class="playlistItemsSpace"
+              :style="{ blockSize: `${(playlistItems.length - renderedRange.end) * PLACEHOLDER_ROW_SIZE}px` }"
             />
           </component>
           <WatchPanelSyncButton
@@ -312,7 +325,7 @@
 <script setup>
 import FtRetryImage from '../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, TransitionGroup, triggerRef, useTemplateRef, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, toRaw, TransitionGroup, triggerRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
@@ -353,6 +366,7 @@ import { isRendered } from '../../helpers/rendered'
 import { updateScrollFade } from '../../helpers/scrollFade'
 import { usePlaybackFollow } from '../../composables/usePlaybackFollow'
 import { usePanelSize } from '../../composables/usePanelSize'
+import { PLACEHOLDER_ROW_SIZE, usePlaylistRowWindow } from '../../composables/usePlaylistRowWindow'
 
 const props = defineProps({
   playlistId: {
@@ -428,9 +442,10 @@ const playlistPanelNearEnd = ref(false)
 const requestedPlaylistVideoCount = ref(0)
 /** @type {number | null} the progress bar position to scroll to once it loads */
 let pendingProgressBarIndex = null
-// Rows around the video picked on the progress bar render right away, like
-// those around the current video, so they do not grow after centering it.
-const progressBarTargetIndex = ref(-1)
+// Rows around the video that the list scrolls to, such as one picked on the
+// progress bar, render right away, like those around the current video, so they
+// do not grow after centering it.
+const scrollTargetIndex = ref(-1)
 const isCollapsed = ref(false)
 const playlistCollapsed = computed(() => isCollapsed.value && !props.fullscreenOverlay && !props.phonePanel)
 let savedScrollTop = 0
@@ -516,7 +531,8 @@ const userPlaylistWatchedVideoCount = computed(() => {
 
   store.getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
   const historyCacheById = toRaw(store.getters.getHistoryCacheById)
-  return selectedUserPlaylist.value?.videos.reduce((count, video) => {
+  // Playlists replace their video lists, so the raw one is enough to follow them
+  return toRaw(selectedUserPlaylist.value?.videos)?.reduce((count, video) => {
     return isHistoryEntryWatched(historyCacheById[video.videoId]) ? count + 1 : count
   }, 0) ?? 0
 })
@@ -697,6 +713,36 @@ const {
   reload: showSavedUserPlaylist,
 })
 
+/**
+ * A keyboard move keeps the focus on its row and shows it, so a row that moves
+ * past the rendered ones takes them along.
+ * @param {string} playlistItemId
+ */
+function followFocusedRow(playlistItemId) {
+  const index = playlistItems.value.findIndex(item => item.playlistItemId === playlistItemId)
+  const { start, end } = renderedRange.value
+  if (index === -1 || (index >= start && index < end) || !playlistScroller.value?.contains(document.activeElement)) return
+  scrollToTarget(index)
+}
+
+/**
+ * @param {string} videoId
+ * @param {string} playlistItemId
+ */
+function moveRowToTheTop(videoId, playlistItemId) {
+  moveVideoToTheTop(videoId, playlistItemId)
+  followFocusedRow(playlistItemId)
+}
+
+/**
+ * @param {string} videoId
+ * @param {string} playlistItemId
+ */
+function moveRowToTheBottom(videoId, playlistItemId) {
+  moveVideoToTheBottom(videoId, playlistItemId)
+  followFocusedRow(playlistItemId)
+}
+
 const previewStyle = computed(() => ({
   left: `${previewPositionPixels.value}px`,
   transform: 'none'
@@ -863,7 +909,7 @@ watch(() => props.playlistId, () => {
   lastScrollPosition = null
   requestedPlaylistVideoCount.value = 0
   pendingProgressBarIndex = null
-  progressBarTargetIndex.value = -1
+  scrollTargetIndex.value = -1
   resetUnavailableSkipChain()
   remotePlaylistSortOrder.value = !isUserPlaylist.value && isPlaylistSortOrder(props.playlistSortOrder)
     ? props.playlistSortOrder
@@ -1094,7 +1140,7 @@ function toggleReversePlaylist() {
 function showReversedPlaylistItems() {
   if (isUserPlaylist.value && selectedUserPlaylist.value != null) {
     // Sorted again, with the durations history has filled in since, like the media page orders it
-    playlistItems.value = sortPlaylistItemsForDisplay(withPendingOrder(selectedUserPlaylist.value._id, selectedUserPlaylist.value.videos), appliedSortOrder.value)
+    playlistItems.value = sortPlaylistItemsForDisplay(withPendingOrder(selectedUserPlaylist.value._id, toRaw(selectedUserPlaylist.value.videos)), appliedSortOrder.value)
   } else {
     // Create a new array to avoid changing array in data store state
     playlistItems.value = playlistItems.value.toReversed()
@@ -1489,7 +1535,7 @@ function loadCachedPlaylistInformation(cachedPlaylist) {
     : (!isUserPlaylist.value && isPlaylistSortOrder(props.playlistSortOrder) ? props.playlistSortOrder : SORT_BY_VALUES.Custom)
 
   const nextInvidiousPage = cachedPlaylist.nextInvidiousPage ?? null
-  const videos = cachedPlaylist.items.slice()
+  const videos = toRaw(cachedPlaylist.items).slice()
   if (nextInvidiousPage !== null) {
     setPlaylistPageLoader(invidiousPlaylistPageLoader(cachedPlaylist.id, videos, {
       videoCount: cachedPlaylist.totalVideoCount, pageNumber: nextInvidiousPage - 1,
@@ -1612,11 +1658,13 @@ async function getPlaylistInformationInvidious() {
 function parseUserPlaylist(playlist) {
   playlistTitle.value = playlist.playlistName
   // A YouTube playlist shown before must not count this one's videos as unavailable
-  playlistTotalVideoCount.value = playlist.videos.length
+  // Raw, as sorting and searching thousands of videos through reactive proxies is many times slower
+  const videos = toRaw(playlist.videos)
+  playlistTotalVideoCount.value = videos.length
   channelName.value = ''
   channelId.value = ''
 
-  const isCurrentVideoInParsedPlaylist = findIndexOfCurrentVideoInPlaylist(playlist.videos) !== -1
+  const isCurrentVideoInParsedPlaylist = findIndexOfCurrentVideoInPlaylist(videos) !== -1
   if (!isCurrentVideoInParsedPlaylist) {
     // grab 2nd video if the 1st one is current & deleted
     // or the prior video in the order the playlist plays before the current video's deletion
@@ -1626,7 +1674,7 @@ function parseUserPlaylist(playlist) {
   }
 
   // Without undoing moves that are still being saved
-  playlistItems.value = sortPlaylistItemsForDisplay(withPendingOrder(playlist._id, playlist.videos), appliedSortOrder.value)
+  playlistItems.value = sortPlaylistItemsForDisplay(withPendingOrder(playlist._id, videos), appliedSortOrder.value)
 
   isLoading.value = false
 }
@@ -1654,6 +1702,24 @@ function shufflePlaylistItems() {
 
 const playlistItemsWrapper = useTemplateRef('playlistItemsWrapper')
 const playlistScroller = computed(() => playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value ?? null)
+
+const { range: renderedRange, renderRow, renderVisibleRows, rowElement, rowElements, firstRow } = usePlaylistRowWindow({
+  items: playlistItems,
+  scroller: playlistScroller,
+  rowSelector: '.playlistItem',
+  currentIndex: () => currentVideoIndexZeroBased.value,
+  // A drag only reaches the rendered rows, so it gets more of them.
+  margin: () => canMoveVideos.value ? 500 : 100,
+  isFrozen: () => isVideoDragging.value,
+})
+
+const renderedRows = computed(() => {
+  const { start, end } = renderedRange.value
+  // Metadata repairs edit the saved videos in place, which only the rendered rows follow
+  return playlistItems.value.slice(start, end)
+    .map((item, offset) => ({ item: isUserPlaylist.value ? reactive(item) : item, index: start + offset }))
+})
+
 /** The list's height from the panel's resize handle, shared by later playlists */
 const listSize = usePanelSize('opentubex-playlist-panel-height')
 let playlistItemsObserver = null
@@ -1685,31 +1751,30 @@ let observedCurrentVideoRow = null
 const showJumpToCurrentVideo = computed(() => !followingCurrentVideo.value && !currentVideoInView.value &&
   !playlistCollapsed.value && playingVideoIndex.value >= 0)
 
-/** @param {ArrayLike<Element>} [rows] The list's rows, when the caller has them. */
-function observeCurrentVideoRow(rows) {
-  const container = playlistScroller.value
+function observeCurrentVideoRow() {
   // Unlike the current index, this skips the stand-in for a removed playing video.
-  const row = (rows ?? container?.querySelectorAll(':scope > .playlistItem'))?.[playingVideoIndex.value] ?? null
+  const row = rowElement(playingVideoIndex.value)
   if (row === observedCurrentVideoRow) return
   if (observedCurrentVideoRow) currentVideoObserver?.unobserve(observedCurrentVideoRow)
   observedCurrentVideoRow = row
   if (row) {
     currentVideoObserver?.observe(row)
   } else {
-    currentVideoInView.value = true
+    // A row that is not rendered is far from the ones in view
+    currentVideoInView.value = playingVideoIndex.value === -1
   }
 }
 
-watch(playingVideoIndex, () => observeCurrentVideoRow(), { flush: 'post' })
+watch([playingVideoIndex, renderedRange], () => observeCurrentVideoRow(), { flush: 'post' })
 
 /** @param {boolean} hadFocus */
 async function jumpToCurrentVideo(hadFocus) {
   followingCurrentVideo.value = true
+  const index = playingVideoIndex.value
+  renderRow(index)
   // Measure without the button's room below the last video.
   await nextTick()
-  const container = playlistScroller.value
-  const index = playingVideoIndex.value
-  const row = container?.querySelectorAll(':scope > .playlistItem')[index]
+  const row = rowElement(index)
   // Rows mounting on the way correct the offset, which would stop a smooth
   // scroll halfway, so jump like opening the video does.
   if (!row || !scrollToVideo(index)) return
@@ -1765,15 +1830,20 @@ watch(playlistItemsWrapper, (wrapper) => {
       // whole dock scroll, but rows above can be remeasured meanwhile.
       const scrollContainer = getComputedStyle(container).overflowY !== 'visible'
       if (scrollContainer && !wasScrollContainer && lastScrollPosition != null) {
-        applyScrollPosition(container, lastScrollPosition)
+        // The dock can have scrolled to other rows meanwhile
+        const position = lastScrollPosition
+        renderRow(position.index)
+        nextTick(() => applyScrollPosition(container, position))
+      } else if (!scrollContainer) {
+        // The dock starts at its top, away from the rows that the list showed
+        renderVisibleRows()
       }
       wasScrollContainer = scrollContainer
-      const items = container.querySelectorAll(':scope > .playlistItem')
       clampOverlayScrollTop(
         container,
-        items[items.length - 1] ?? null
+        [...container.querySelectorAll(':scope > :is(.playlistItem, .playlistItemsSpace)')].at(-1) ?? null
       )
-      observeCurrentVideoRow(items)
+      observeCurrentVideoRow()
       // Nothing is left to scroll away from, so there is nothing to jump back to.
       if (!followingCurrentVideo.value && isRendered(container) && container.clientHeight > 0 && !canScroll()) {
         followingCurrentVideo.value = true
@@ -1871,7 +1941,7 @@ function getScrollPosition() {
 
 function measureScrollPosition() {
   const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
-  const rows = container?.querySelectorAll(':scope > .playlistItem') ?? []
+  const rows = rowElements()
   if (rows.length === 0) return null
   // Layout offsets ignore the transforms of rows that are moving into place.
   // Overlay scrollbars keep the list positioned, so it is the rows' offset parent.
@@ -1883,13 +1953,14 @@ function measureScrollPosition() {
     if (rows[middle].offsetTop + rows[middle].offsetHeight > scrollTop) high = middle
     else low = middle + 1
   }
-  return { index: low, offset: rows[low].offsetTop - scrollTop }
+  return { index: firstRow() + low, offset: rows[low].offsetTop - scrollTop }
 }
 
 /** @param {{ index: number, offset: number, following: boolean }} position */
 function restoreScrollPosition(position) {
   // Before the offset, which can depend on the room kept for the jump button.
   followingCurrentVideo.value = position.following
+  renderRow(position.index)
   nextTick(() => {
     requestAnimationFrame(() => {
       const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
@@ -1897,11 +1968,11 @@ function restoreScrollPosition(position) {
       applyScrollPosition(container, position)
       // Reordering the list in the other layout can leave a followed position
       // away from the playing video, which must offer the jump back to it.
-      const row = container.querySelectorAll(':scope > .playlistItem')[playingVideoIndex.value]
-      if (followingCurrentVideo.value && row != null && isRendered(container) && container.clientHeight > 0) {
-        const rowBounds = row.getBoundingClientRect()
+      if (followingCurrentVideo.value && playingVideoIndex.value !== -1 && isRendered(container) && container.clientHeight > 0) {
+        // Without a row, the video is far from the ones in view
+        const rowBounds = rowElement(playingVideoIndex.value)?.getBoundingClientRect()
         const listBounds = container.getBoundingClientRect()
-        if (rowBounds.bottom <= listBounds.top || rowBounds.top >= listBounds.bottom) stopFollowing()
+        if (!rowBounds || rowBounds.bottom <= listBounds.top || rowBounds.top >= listBounds.bottom) stopFollowing()
       }
     })
   })
@@ -1912,7 +1983,7 @@ function restoreScrollPosition(position) {
  * @param {{ index: number, offset: number }} position
  */
 function applyScrollPosition(container, { index, offset }) {
-  const row = container.querySelectorAll(':scope > .playlistItem')[index]
+  const row = rowElement(index)
   if (row != null) restoreOverlayScrollTop(container, row.offsetTop - offset)
 }
 
@@ -1929,7 +2000,7 @@ function scrollToVideo(index) {
     return false
   }
 
-  const currentVideoItemEl = container.querySelectorAll(':scope > .playlistItem')[index]
+  const currentVideoItemEl = rowElement(index)
 
   if (currentVideoItemEl == null) {
     return false
@@ -1950,10 +2021,10 @@ function scrollToCurrentVideo() {
 
 function centerCurrentVideo() {
   followingCurrentVideo.value = true
+  renderRow(currentVideoIndexZeroBased.value)
   nextTick(() => {
     requestAnimationFrame(async () => {
-      const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
-      const item = container?.querySelectorAll(':scope > .playlistItem')[currentVideoIndexZeroBased.value]
+      const item = rowElement(currentVideoIndexZeroBased.value)
       // Move transitions can temporarily place a newly visible row outside the list.
       await Promise.allSettled((item?.getAnimations() ?? []).map(animation => animation.finished))
       if (scrollToCurrentVideo()) {
@@ -2046,7 +2117,7 @@ function handleProgressBarClick(event) {
     pendingProgressBarIndex = null
     // Stop loading towards an unloaded video chosen before.
     requestedPlaylistVideoCount.value = 0
-    scrollToProgressBarTarget(targetArrayIndex)
+    scrollToTarget(targetArrayIndex)
   } else {
     // Load the pages up to the chosen video, then show it.
     pendingProgressBarIndex = targetVideoIndex - 1
@@ -2070,14 +2141,15 @@ watch([() => playlistItems.value.length, canLoadMorePlaylistVideos], ([length, c
   // Hidden or unavailable videos can leave the playlist shorter than its total.
   const index = Math.max(0, Math.min(arrayIndex, length - 1))
   pendingProgressBarIndex = null
-  scrollToProgressBarTarget(index)
+  scrollToTarget(index)
 }, { flush: 'post' })
 
 /** @param {number} index */
-function scrollToProgressBarTarget(index) {
-  progressBarTargetIndex.value = index
+function scrollToTarget(index) {
+  scrollTargetIndex.value = index
   // Like scrolling by hand, this can leave the current video out of view.
   stopFollowing()
+  renderRow(index)
   nextTick(() => {
     requestAnimationFrame(() => {
       scrollToVideo(index)

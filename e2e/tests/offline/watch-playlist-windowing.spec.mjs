@@ -1,0 +1,163 @@
+import { test, expect, goTo, setPlayerFullscreen, setWindowSize } from '../../helpers/app.mjs'
+import { clickFullscreenAction, waitForPlayback } from '../../helpers/player.mjs'
+import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+
+const VIDEO_COUNT = 1000
+const PLAYABLE_VIDEO_ID = 'jNQXAC9IVRw'
+const now = Date.now()
+
+test.describe.configure({ timeout: 120_000 })
+
+const settings = {
+  animationSpeed: 0,
+  playlistViewType: 'list',
+  videoPlaybackEngine: 'built-in',
+  ytDlpPlaybackEngineDefaultMigration: true,
+}
+const playlist = {
+  _id: 'long',
+  playlistName: 'Long playlist',
+  protected: false,
+  description: '',
+  createdAt: now,
+  lastUpdatedAt: now,
+  // Newest first, so the first video is the first row in both sort orders
+  videos: Array.from({ length: VIDEO_COUNT }, (_, index) => ({
+    videoId: index === 0 ? PLAYABLE_VIDEO_ID : `longlist${String(index).padStart(3, '0')}`,
+    title: index % 3 === 0
+      ? `Long playlist video ${index + 1} with a title that wraps onto several lines in the narrow sidebar`
+      : `Long playlist video ${index + 1}`,
+    author: 'Playlist channel',
+    authorId: 'UCplaylistchannel',
+    lengthSeconds: 60,
+    timeAdded: now - index * 1000,
+    playlistItemId: `long-item-${index}`,
+    type: 'video',
+  })),
+}
+
+const rowOf = (scroller, index) => scroller.locator(`.playlistItem[data-playlist-item-id="long-item-${index}"]`)
+
+async function openLongPlaylist(app, page) {
+  await setWindowSize(app, page, { width: 1500, height: 1000 })
+  await mockPlayableWatchPage(app, page)
+  await goTo(page, 'userplaylists')
+  await page.getByText('Long playlist', { exact: true }).click()
+  await page.getByText(playlist.videos[0].title, { exact: true }).click()
+  await (await waitForPlayback(page)).evaluate(video => video.pause())
+  const scroller = page.locator('.watchVideoPlaylist .playlistItemsWrapper').filter({ visible: true })
+  await expect(rowOf(scroller, 0).locator('.ft-list-video')).toBeVisible()
+  return scroller
+}
+
+/** Rows fill the list's viewport, and only the ones around it are in the page. */
+async function expectFilledViewport(scroller) {
+  await expect.poll(() => scroller.evaluate(element => {
+    const { top, bottom } = element.getBoundingClientRect()
+    const rows = [...element.querySelectorAll(':scope > .playlistItem')]
+    const visible = rows.map(row => ({ row, bounds: row.getBoundingClientRect() }))
+      .filter(({ bounds }) => bounds.bottom > top && bounds.top < bottom)
+    return {
+      startsAtTop: visible.length > 0 && visible[0].bounds.top <= top + 3,
+      // The last row keeps a margin below it
+      reachesBottom: visible.length > 0 && visible.at(-1).bounds.bottom >= bottom - 20,
+      mounted: visible.every(({ row }) => row.querySelector('.ft-list-video') !== null),
+      windowed: rows.length < 700,
+    }
+  })).toEqual({ startsAtTop: true, reachesBottom: true, mounted: true, windowed: true })
+}
+
+test.describe('sorted by date', () => {
+  test.use({ seed: { settings, playlists: [playlist] } })
+
+  test('a long playlist shows rows wherever it is scrolled to', { tag: '@scale' }, async ({ app, page }) => {
+    const scroller = await openLongPlaylist(app, page)
+    const panel = page.locator('.watchVideoPlaylist')
+    await expectFilledViewport(scroller)
+
+    // Dragging the scrollbar jumps past the rendered rows
+    await expect.poll(() => scroller.evaluate(element => {
+      element.scrollTop = element.scrollHeight
+      return element.scrollTop + element.clientHeight >= element.scrollHeight - 1 &&
+        element.querySelector('[data-playlist-item-id="long-item-999"] .ft-list-video') !== null
+    })).toBe(true)
+    await expectFilledViewport(scroller)
+
+    await scroller.evaluate(element => { element.scrollTop = element.scrollHeight / 2 })
+    await expectFilledViewport(scroller)
+    // Scrolling on in small steps renders the next rows ahead of the viewport
+    for (let step = 0; step < 4; step++) {
+      await scroller.evaluate(element => element.scrollBy(0, element.clientHeight * 3))
+      await expectFilledViewport(scroller)
+    }
+    await expect(rowOf(scroller, 0)).toHaveCount(0)
+
+    // The progress bar shows the video it was clicked on
+    const progressBar = panel.locator('.playlistProgressBar')
+    const { width } = await progressBar.boundingBox()
+    await progressBar.click({ position: { x: width * 0.3, y: 1 } })
+    await expectFilledViewport(scroller)
+
+    // A distant current video still offers the way back, and the next one is followed
+    await panel.getByRole('button', { name: 'Jump to Current Video' }).click()
+    await expect(rowOf(scroller, 0)).toBeInViewport()
+    await expectFilledViewport(scroller)
+    const watch = await watchViewHandle(page)
+    await watch.evaluate(view => view.tabRouter.push({
+      path: '/watch/longlist700',
+      query: { playlistId: 'long', playlistType: 'user', playlistItemId: 'long-item-700' },
+    }))
+    await expect(panel.locator('.playlistIndex label')).toHaveText(`701 / ${VIDEO_COUNT}`)
+    await expect(rowOf(scroller, 700)).toBeInViewport()
+    await expectFilledViewport(scroller)
+  })
+})
+
+test.describe('in the fullscreen dock', () => {
+  test.use({ seed: { settings, playlists: [playlist] } })
+
+  test('a long playlist shows rows once a second panel makes the whole dock scroll', async ({ app, page }) => {
+    await openLongPlaylist(app, page)
+    await setPlayerFullscreen(page, true)
+    const player = page.locator('.ftVideoPlayer').first()
+    await clickFullscreenAction(player, '.fullscreenPlaylistToggle')
+    const scroller = player.locator('.playlistItemsWrapper')
+    await expect(rowOf(scroller, 0)).toBeInViewport()
+    await scroller.evaluate(element => { element.scrollTop = element.scrollHeight / 2 })
+    await expectFilledViewport(scroller)
+    const firstVisibleRow = () => scroller.evaluate(element => {
+      const { top } = element.getBoundingClientRect()
+      return [...element.querySelectorAll(':scope > .playlistItem')]
+        .find(row => row.getBoundingClientRect().bottom > top + 1)?.dataset.playlistItemId
+    })
+    const row = await firstVisibleRow()
+
+    // The dock starts at its top, far from the rows that the list showed
+    await clickFullscreenAction(player, '.fullscreenCommentsToggle')
+    await expect(scroller).toHaveCSS('overflow-y', 'visible')
+    await expect(rowOf(scroller, 0).locator('.ft-list-video')).toBeInViewport()
+
+    await clickFullscreenAction(player, '.fullscreenCommentsToggle')
+    await expect(scroller).not.toHaveCSS('overflow-y', 'visible')
+    await expectFilledViewport(scroller)
+    expect(await firstVisibleRow()).toBe(row)
+  })
+})
+
+test.describe('in a custom order', () => {
+  test.use({ seed: { settings: { ...settings, userPlaylistSortOrder: 'custom' }, playlists: [playlist] } })
+
+  test('a row moved to the other end of a long playlist keeps the focus', async ({ app, page }) => {
+    const scroller = await openLongPlaylist(app, page)
+    const handle = rowOf(scroller, 1).locator('.videoIndexArea')
+    await handle.focus()
+    await page.keyboard.press('End')
+    await expect(handle).toBeFocused()
+    await expect(rowOf(scroller, 1)).toBeInViewport()
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getPlaylist('long').videos.at(-1).playlistItemId)).toBe('long-item-1')
+    await page.keyboard.press('Home')
+    await expect(handle).toBeFocused()
+    await expect(rowOf(scroller, 1)).toBeInViewport()
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getPlaylist('long').videos[0].playlistItemId)).toBe('long-item-1')
+  })
+})

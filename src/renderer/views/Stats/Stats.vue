@@ -389,8 +389,9 @@ import store from '../../store'
 import { showToast } from '../../helpers/utils'
 import { parseChannelPreferences } from '../../helpers/channel-preferences'
 import { formatDate } from '../../helpers/dateFormat'
+import { useToday } from '../../composables/useToday'
 import { containsWatchStatsDevice, syncedWatchStatsAvailable, watchChannelsForDevice, watchSecondsForDevice } from '../../helpers/sync-watch-stats'
-import { WATCH_STATS_RANGES, currentWeekWatchSeconds, fromDateKey, startOfDay, startOfWeek as startOfWeekOn, toDateKey, watchStatsBucketKey, watchStatsPeriod } from '../../helpers/watchStatsPeriods'
+import { WATCH_STATS_RANGES, currentWeekWatchSeconds, fromDateKey, startOfWeek as startOfWeekOn, toDateKey, watchStatsBucketKey, watchStatsPeriod } from '../../helpers/watchStatsPeriods'
 import { clampOverlayScrollLeft } from '../../helpers/overlayScrollbars'
 import { formatWatchDuration, formatWholeMinutes as formatMinutes } from '../../helpers/digitalWellbeing'
 import { getCurrentSyncServerDeviceInfo, getSyncServerDeviceIcon } from '../../helpers/sync-server-sessions'
@@ -633,9 +634,10 @@ const totalSeconds = computed(() => {
   return Object.values(watchSecondsByDate.value).reduce((total, seconds) => total + seconds, 0)
 })
 
-const todaySeconds = computed(() => watchSecondsByDate.value[toDateKey(new Date())] ?? 0)
+const today = useToday()
+const todaySeconds = computed(() => watchSecondsByDate.value[toDateKey(today.value)] ?? 0)
 
-const currentWeekSeconds = computed(() => currentWeekWatchSeconds(watchSecondsByDate.value, statsWeekStartsOn.value))
+const currentWeekSeconds = computed(() => currentWeekWatchSeconds(watchSecondsByDate.value, statsWeekStartsOn.value, today.value))
 
 const dailyAverageSeconds = computed(() => {
   let firstDate = null
@@ -645,9 +647,8 @@ const dailyAverageSeconds = computed(() => {
   if (firstDate === null) { return 0 }
 
   const firstDay = fromDateKey(firstDate)
-  const today = startOfDay(new Date())
   const firstDayUtc = Date.UTC(firstDay.getFullYear(), firstDay.getMonth(), firstDay.getDate())
-  const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())
+  const todayUtc = Date.UTC(today.value.getFullYear(), today.value.getMonth(), today.value.getDate())
   const elapsedDays = Math.round((todayUtc - firstDayUtc) / (DAY_SECONDS * 1000)) + 1
   return totalSeconds.value / Math.max(elapsedDays, 1)
 })
@@ -661,7 +662,6 @@ const todayHint = computed(() => {
     return t('Stats.So far today')
   }
   // Match the playback limit, which also counts time the statistics did not record.
-  // The wellbeing day rolls over at midnight, while todaySeconds updates only with the statistics.
   const remaining = limitMinutes * 60 + extraSeconds.watch - (watchSecondsByDate.value[date] ?? 0) - unrecordedSeconds
   return remaining > 0
     ? t('Stats.Left of daily limit', { duration: formatDuration(remaining), limit: formatWholeMinutes(limitMinutes) })
@@ -679,7 +679,7 @@ const summaries = computed(() => [
     label: t('Stats.This week'),
     seconds: currentWeekSeconds.value,
     hint: t('Stats.Since', {
-      day: new Intl.DateTimeFormat(locale.value, { weekday: 'long' }).format(startOfWeek(new Date())),
+      day: new Intl.DateTimeFormat(locale.value, { weekday: 'long' }).format(startOfWeek(today.value)),
     }),
     icon: ['fas', 'calendar-days'],
   },
@@ -707,7 +707,7 @@ const rangeNames = computed(() => [
   t('Stats.All time'),
 ])
 const rangeLabel = computed(() => rangeNames.value[WATCH_STATS_RANGES.indexOf(selectedRange.value)])
-const period = computed(() => watchStatsPeriod(selectedRange.value, Object.keys(watchSecondsByDate.value), statsWeekStartsOn.value))
+const period = computed(() => watchStatsPeriod(selectedRange.value, Object.keys(watchSecondsByDate.value), statsWeekStartsOn.value, today.value))
 const periodEyebrow = computed(() => ({
   day: t('Stats.Day by day'),
   week: t('Stats.Week by week'),
@@ -859,7 +859,7 @@ function smoothPath(points) {
 
 const weeklyTotals = computed(() => {
   const labelFormatter = new Intl.DateTimeFormat(locale.value, { month: 'short', day: 'numeric' })
-  const currentWeek = startOfWeek(new Date())
+  const currentWeek = startOfWeek(today.value)
   const weeks = Array.from({ length: 8 }, (_, index) => {
     const date = new Date(currentWeek)
     date.setDate(date.getDate() - (7 - index) * 7)

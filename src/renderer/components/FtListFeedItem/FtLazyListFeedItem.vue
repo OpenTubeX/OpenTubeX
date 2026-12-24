@@ -1,7 +1,7 @@
 <template>
   <div
     ref="shell"
-    v-first-visible="(windowed && !deferWindowing) || windowItemObserved || visible ? false : onFirstVisible"
+    v-first-visible="!deferWindowing || windowItemObserved || visible ? false : onFirstVisible"
     :class="{
       grid: layout === 'grid',
       list: layout === 'list',
@@ -76,7 +76,6 @@ const props = defineProps({
 })
 
 const visible = ref(props.firstScreen)
-const windowed = process.env.IS_NATIVE
 const deferWindowing = process.env.IS_ELECTRON
 const shell = useTemplateRef('shell')
 const heightKey = () => `feed:${props.layout}:${props.itemKey}`
@@ -96,57 +95,55 @@ onBeforeUnmount(() => {
 
 const windowItemObserved = ref(false)
 let windowItem = null
-if (windowed) {
-  const isSuspended = useBrowsingSuspension({
-    suspend: () => windowItem?.suspend(),
-    resume: () => windowItem?.resume()
+const isSuspended = useBrowsingSuspension({
+  suspend: () => windowItem?.suspend(),
+  resume: () => windowItem?.resume()
+})
+function startWindowing(element) {
+  windowItem = observeWindowedListItem(element, {
+    mount: () => { visible.value = true },
+    unmount: height => { shellHeight.value = height; visible.value = false },
+    isMounted: () => visible.value,
+    isProtected: () => {
+      let nearViewport = false
+      if (deferWindowing) {
+        if (!element.isConnected) return true
+        // KeepAlive can report an old intersection as a feed tab reattaches.
+        const bounds = element.getBoundingClientRect()
+        nearViewport = bounds.bottom > -WINDOWED_LIST_OVERSCAN_PX &&
+          bounds.top < getViewportHeight() + WINDOWED_LIST_OVERSCAN_PX
+      }
+      // Menus, the download prompt and swipes keep their row.
+      return nearViewport || element.contains(document.activeElement) || isNextToFocus(element) ||
+        !!element.querySelector('[aria-expanded="true"], [role="dialog"], .videoSwipeActive')
+    },
+    suspended: isSuspended(),
   })
-  function startWindowing(element) {
-    windowItem = observeWindowedListItem(element, {
-      mount: () => { visible.value = true },
-      unmount: height => { shellHeight.value = height; visible.value = false },
-      isMounted: () => visible.value,
-      isProtected: () => {
-        let nearViewport = false
-        if (deferWindowing) {
-          if (!element.isConnected) return true
-          // KeepAlive can report an old intersection as a feed tab reattaches.
-          const bounds = element.getBoundingClientRect()
-          nearViewport = bounds.bottom > -WINDOWED_LIST_OVERSCAN_PX &&
-            bounds.top < getViewportHeight() + WINDOWED_LIST_OVERSCAN_PX
-        }
-        // Menus, the download prompt and swipes keep their row.
-        return nearViewport || element.contains(document.activeElement) || isNextToFocus(element) ||
-          !!element.querySelector('[aria-expanded="true"], [role="dialog"], .videoSwipeActive')
-      },
-      suspended: isSuspended(),
-    })
-    windowItemObserved.value = true
-  }
-  let stopNeighborFocus = null
-  watch(shell, element => {
-    windowItem?.dispose()
-    windowItem = null
-    windowItemObserved.value = false
-    stopNeighborFocus?.()
-    stopNeighborFocus = element ? onWindowedNeighborFocus(element, () => { visible.value = true }) : null
-    if (element && (!deferWindowing || visible.value)) startWindowing(element)
-  }, { flush: 'post' })
-  onBeforeUnmount(() => stopNeighborFocus?.())
-  if (deferWindowing) {
-    watch(visible, isVisible => {
-      if (isVisible && shell.value && !windowItem) startWindowing(shell.value)
-    }, { flush: 'post' })
-  }
-  watch(() => [props.data, props.layout], () => windowItem?.refresh(), { flush: 'post' })
-  // Title line limits and text settings change row heights without a resize that remeasures shells.
-  watch(
-    [() => store.getters.getTitleLineLimit, () => store.getters.getFontSize, () => store.getters.getAppFont],
-    () => windowItem?.remeasure(),
-    { flush: 'post' }
-  )
-  onBeforeUnmount(() => windowItem?.dispose())
+  windowItemObserved.value = true
 }
+let stopNeighborFocus = null
+watch(shell, element => {
+  windowItem?.dispose()
+  windowItem = null
+  windowItemObserved.value = false
+  stopNeighborFocus?.()
+  stopNeighborFocus = element ? onWindowedNeighborFocus(element, () => { visible.value = true }) : null
+  if (element && (!deferWindowing || visible.value)) startWindowing(element)
+}, { flush: 'post' })
+onBeforeUnmount(() => stopNeighborFocus?.())
+if (deferWindowing) {
+  watch(visible, isVisible => {
+    if (isVisible && shell.value && !windowItem) startWindowing(shell.value)
+  }, { flush: 'post' })
+}
+watch(() => [props.data, props.layout], () => windowItem?.refresh(), { flush: 'post' })
+// Title line limits and text settings change row heights without a resize that remeasures shells.
+watch(
+  [() => store.getters.getTitleLineLimit, () => store.getters.getFontSize, () => store.getters.getAppFont],
+  () => windowItem?.remeasure(),
+  { flush: 'post' }
+)
+onBeforeUnmount(() => windowItem?.dispose())
 
 function onFirstVisible() {
   visible.value = true

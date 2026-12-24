@@ -1,7 +1,6 @@
 <template>
   <div
     ref="row"
-    v-first-visible="windowed || visible ? false : onFirstVisible"
     :style="!visible && shellHeight ? { blockSize: `${shellHeight}px` } : undefined"
     :class="{
       placeholder: !visible,
@@ -119,7 +118,6 @@ import { useI18n } from 'vue-i18n'
 
 import { usePlaylistDrag } from '../../composables/usePlaylistDrag'
 import { useBrowsingSuspension } from '../../composables/useBrowsingSuspension'
-import { vFirstVisible } from '../../helpers/firstVisible'
 import { observeNestedWindowedListItem, observeWindowedListItem } from '../../helpers/windowedList'
 import store from '../../store/index'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
@@ -291,47 +289,44 @@ if (!props.initialVisibleState) {
 
 // Long playlists release distant rows to measured shells. Mounted rows would
 // otherwise accumulate while scrolling and slow down every style update.
-const windowed = process.env.IS_NATIVE
 const row = useTemplateRef('row')
 const shellHeight = ref(0)
 const thumbnailSizeSetting = inject(thumbnailSizeSettingKey, 'thumbnailSize')
 // Playlist page rows show 60% of the list thumbnail width. Watch page rows set their own.
 provide(thumbnailSizesKey, computed(() => getThumbnailListSizes(store.state.settings[thumbnailSizeSetting], 0.6)))
-if (windowed) {
-  let windowItem = null
-  const isSuspended = useBrowsingSuspension({
-    suspend: () => windowItem?.suspend(),
-    resume: () => windowItem?.resume()
+let windowItem = null
+const isSuspended = useBrowsingSuspension({
+  suspend: () => windowItem?.suspend(),
+  resume: () => windowItem?.resume()
+})
+watch(row, element => {
+  windowItem?.dispose()
+  windowItem = null
+  if (!element) return
+  const observe = props.nestedScroller ? observeNestedWindowedListItem : observeWindowedListItem
+  windowItem = observe(element, {
+    mount: onFirstVisible,
+    unmount: height => { shellHeight.value = height; visible.value = false },
+    isMounted: () => visible.value,
+    isProtected: () => props.isVideoDragging ||
+      element.contains(document.activeElement) ||
+      !!element.querySelector('[aria-expanded="true"], [role="dialog"]'),
+    suspended: isSuspended(),
   })
-  watch(row, element => {
-    windowItem?.dispose()
-    windowItem = null
-    if (!element) return
-    const observe = props.nestedScroller ? observeNestedWindowedListItem : observeWindowedListItem
-    windowItem = observe(element, {
-      mount: onFirstVisible,
-      unmount: height => { shellHeight.value = height; visible.value = false },
-      isMounted: () => visible.value,
-      isProtected: () => props.isVideoDragging ||
-        element.contains(document.activeElement) ||
-        !!element.querySelector('[aria-expanded="true"], [role="dialog"]'),
-      suspended: isSuspended(),
-    })
-  }, { flush: 'post' })
-  // Title line limits, text settings, and list thumbnail sizes change row
-  // heights without the width change that remeasures shells.
-  watch(
-    [
-      () => store.getters.getTitleLineLimit,
-      () => store.getters.getFontSize,
-      () => store.getters.getAppFont,
-      () => store.state.settings[thumbnailSizeSetting]
-    ],
-    () => windowItem?.remeasure(),
-    { flush: 'post' }
-  )
-  onBeforeUnmount(() => windowItem?.dispose())
-}
+}, { flush: 'post' })
+// Title line limits, text settings, and list thumbnail sizes change row
+// heights without the width change that remeasures shells.
+watch(
+  [
+    () => store.getters.getTitleLineLimit,
+    () => store.getters.getFontSize,
+    () => store.getters.getAppFont,
+    () => store.state.settings[thumbnailSizeSetting]
+  ],
+  () => windowItem?.remeasure(),
+  { flush: 'post' }
+)
+onBeforeUnmount(() => windowItem?.dispose())
 
 async function onFirstVisible() {
   if (visible.value) return

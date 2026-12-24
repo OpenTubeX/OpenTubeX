@@ -62,7 +62,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, ref } from 'vue'
+import { computed, ref, toRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { vFirstVisible } from '../../helpers/firstVisible'
 
@@ -137,7 +137,8 @@ const loneVideoPresenceCountInPlaylist = computed(() => {
 
   const loneToBeAddedToPlaylistVideoVideoId = toBeAddedToPlaylistVideoList.value[0].videoId
 
-  return props.playlist.videos.reduce((accumulator, video) => {
+  // Playlists replace their video lists, so scan the raw one instead of tracking every video
+  return toRaw(props.playlist.videos).reduce((accumulator, video) => {
     return video.videoId === loneToBeAddedToPlaylistVideoVideoId
       ? accumulator + 1
       : accumulator
@@ -159,7 +160,7 @@ const multiVideoPresenceCountInPlaylist = computed(() => {
   if (toBeAddedToPlaylistVideoList.value.length < 2) { return 0 }
 
   // Count of to be added videos already present in this playlist
-  const presentIds = new Set(props.playlist.videos.map(video => video.videoId))
+  const presentIds = new Set(toRaw(props.playlist.videos).map(video => video.videoId))
   return takenVideoList.value.reduce((accumulator, toBeAddedToVideo) => {
     return presentIds.has(toBeAddedToVideo.videoId)
       ? accumulator + 1

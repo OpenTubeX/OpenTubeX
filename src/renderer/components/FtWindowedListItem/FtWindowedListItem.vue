@@ -29,35 +29,32 @@ const props = defineProps({
   frozen: { type: Boolean, default: false },
 })
 
-const windowed = process.env.IS_NATIVE
-const visible = ref(!windowed || props.initiallyVisible || props.keepMounted)
+const visible = ref(props.initiallyVisible || props.keepMounted)
 const shellHeight = ref(0)
 const row = useTemplateRef('row')
 
-if (windowed) {
-  let windowItem = null
-  let mountWhenThawed = false
-  watch(row, element => {
-    windowItem?.dispose()
-    windowItem = null
-    if (!element) return
-    windowItem = observeNestedWindowedListItem(element, {
-      mount: () => {
-        if (props.frozen) mountWhenThawed = true
-        else visible.value = true
-      },
-      unmount: height => { shellHeight.value = height; visible.value = false },
-      isMounted: () => visible.value,
-      isProtected: () => props.keepMounted || props.frozen || element.contains(document.activeElement) ||
-        !!element.querySelector('[aria-expanded="true"], [role="dialog"]'),
-    })
-  }, { flush: 'post' })
-  onBeforeUnmount(() => windowItem?.dispose())
-  watch(() => props.keepMounted, keep => { if (keep) visible.value = true })
-  watch(() => props.frozen, frozen => {
-    if (frozen || !mountWhenThawed) return
-    mountWhenThawed = false
-    windowItem?.mountIfNear()
+let windowItem = null
+let mountWhenThawed = false
+watch(row, element => {
+  windowItem?.dispose()
+  windowItem = null
+  if (!element) return
+  windowItem = observeNestedWindowedListItem(element, {
+    mount: () => {
+      if (props.frozen) mountWhenThawed = true
+      else visible.value = true
+    },
+    unmount: height => { shellHeight.value = height; visible.value = false },
+    isMounted: () => visible.value,
+    isProtected: () => props.keepMounted || props.frozen || element.contains(document.activeElement) ||
+      !!element.querySelector('[aria-expanded="true"], [role="dialog"]'),
   })
-}
+}, { flush: 'post' })
+onBeforeUnmount(() => windowItem?.dispose())
+watch(() => props.keepMounted, keep => { if (keep) visible.value = true })
+watch(() => props.frozen, frozen => {
+  if (frozen || !mountWhenThawed) return
+  mountWhenThawed = false
+  windowItem?.mountIfNear()
+})
 </script>

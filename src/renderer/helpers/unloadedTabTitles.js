@@ -28,15 +28,20 @@ function findSavedVideoTitle(videoId) {
   const watchedTitle = store.getters.getHistoryCacheById[videoId]?.title
   if (watchedTitle) return watchedTitle
 
-  for (const cache of [store.getters.getVideoCache, store.getters.getShortsCache, store.getters.getLiveCache]) {
+  // Feeds and playlists replace their video lists, so this follows the lists
+  // without tracking the thousands of videos in them.
+  const { videoCache, shortsCache, liveCache } = store.state.subscriptionCache
+  for (const cache of [videoCache, shortsCache, liveCache]) {
     for (const entry of Object.values(cache)) {
-      const title = entry?.videos?.find(video => video.videoId === videoId)?.title
+      const title = toRaw(entry?.videos)?.find(video => video.videoId === videoId)?.title
       if (title) return title
     }
   }
 
+  // Metadata repairs edit saved videos in place
+  store.getters.getPlaylistMetadataVersion // eslint-disable-line no-unused-expressions
   for (const playlist of store.getters.getAllPlaylists) {
-    const title = playlist.videos?.find(video => video.videoId === videoId)?.title
+    const title = toRaw(playlist.videos)?.find(video => video.videoId === videoId)?.title
     if (title) return title
   }
 }
