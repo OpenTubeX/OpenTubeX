@@ -3688,8 +3688,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Dodatni argumenti ukazne vrstice, posredovani yt-dlp pri vsakem prenosu, na primer --cookies-from-browser firefox.
     Concurrent Downloads: Največje število opravil yt-dlp, ki se lahko izvajajo hkrati.
     Bandwidth Limit: Omeji skupno hitrost prenosa čakalne vrste tako, da omejitev razdeli med sočasna opravila. Za neomejeno hitrost vnesite 0.
-    Remove Listened Episodes: Epizoda se šteje za ogledano, ko ste jo poslušali dovolj daleč ali jo označite kot ogledano. Zgodovino gledanj in to, koliko morate poslušati, nastavite v nastavitvah zasebnosti. Med predvajanjem se nič ne odstrani, dokler ne zapustite strani. Drugi prenosi se ohranijo.
-    Remove Watched Videos: Prenos se šteje za ogledanega, ko ste ga gledali dovolj daleč ali ga označite kot ogledanega. Zgodovino gledanj in to, koliko morate gledati, nastavite v nastavitvah zasebnosti. Med predvajanjem se nič ne odstrani, dokler ne zapustite strani. Vključeni so tudi prenosi z drugih spletnih mest. Prenosi seznamov predvajanja, deli videoposnetkov in epizode RSS se ohranijo.
+    Remove Listened Episodes: Epizoda se šteje za ogledano, ko ste jo poslušali dovolj daleč ali jo označite kot ogledano. Zgodovino gledanj in to, koliko morate poslušati, nastavite v nastavitvah zasebnosti. Če se še predvaja, se odstrani, ko zapustite njeno stran. Drugi prenosi se ohranijo.
+    Remove Watched Videos: Prenos se šteje za ogledanega, ko ste ga gledali dovolj daleč ali ga označite kot ogledanega. Zgodovino gledanj in to, koliko morate gledati, nastavite v nastavitvah zasebnosti. Če se še predvaja, se odstrani, ko zapustite njegovo stran. Vključeni so tudi prenosi z drugih spletnih mest. Prenosi seznamov predvajanja, deli videoposnetkov in epizode RSS se ohranijo.
   External Software Settings:
     yt-dlp Source: OpenTubeX lahko uporabi yt-dlp, nameščen v sistemu, ali prenese in upravlja svojo kopijo yt-dlp, shranjeno v mapi z uporabniškimi podatki.
     yt-dlp Channel: Izberite kanal izdaj yt-dlp, ki ga OpenTubeX prenaša in upravlja. Za večino uporabnikov je priporočljiv stabilni kanal.
@@ -4190,8 +4190,7 @@ App Icon:
 App Lock:
   Title: "Zaklep aplikacije"
   Enable: "Zahtevaj zaklep zaslona"
-  Enable Description: Ob vrnitvi v OpenTubeX zahteva prstni odtis, obraz, PIN, vzorec ali geslo.
-  Enable Tooltip: V Androidu 13 in novejših tudi skrije predogled med nedavnimi aplikacijami.
+  Enable Tooltip: "Ob vrnitvi v OpenTubeX zahteva prstni odtis, obraz, PIN, vzorec ali geslo. V Androidu 13 in novejših tudi skrije predogled med nedavnimi aplikacijami."
   Lock After: "Zakleni po"
   Immediately: "Takoj"
   1 Minute: "1 minuti"

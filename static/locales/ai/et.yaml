@@ -3045,8 +3045,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Täiendavad käsureaargumendid, mis edastatakse iga allalaadimise puhul yt-dlp-le, näiteks --cookies-from-browser firefox.
     Concurrent Downloads: Korraga töötavate yt-dlp tööde suurim arv.
     Bandwidth Limit: Piirab järjekorra kogu edastuskiirust, jagades selle piirangu samaaegsete tööde vahel. Piirangu eemaldamiseks sisesta 0.
-    Remove Listened Episodes: Episood loetakse vaadatuks, kui oled seda piisavalt kaua kuulanud või märgid selle vaadatuks. Vaatamiste ajaloo ja selle, kui kaua pead kuulama, saad määrata privaatsusseadetes. Esituse ajal ei eemaldata midagi enne, kui lehelt lahkud. Muud allalaadimised jäävad alles.
-    Remove Watched Videos: Allalaadimine loetakse vaadatuks, kui oled seda piisavalt kaua vaadanud või märgid selle vaadatuks. Vaatamiste ajaloo ja selle, kui kaua pead vaatama, saad määrata privaatsusseadetes. Esituse ajal ei eemaldata midagi enne, kui lehelt lahkud. Kaasatud on ka allalaadimised teistelt saitidelt. Esitusloendite allalaadimised, videote osad ja RSS-episoodid jäävad alles.
+    Remove Listened Episodes: Episood loetakse vaadatuks, kui oled seda piisavalt kaua kuulanud või märgid selle vaadatuks. Vaatamiste ajaloo ja selle, kui kaua pead kuulama, saad määrata privaatsusseadetes. Kui seda veel esitatakse, eemaldatakse see, kui selle lehelt lahkud. Muud allalaadimised jäävad alles.
+    Remove Watched Videos: Allalaadimine loetakse vaadatuks, kui oled seda piisavalt kaua vaadanud või märgid selle vaadatuks. Vaatamiste ajaloo ja selle, kui kaua pead vaatama, saad määrata privaatsusseadetes. Kui seda veel esitatakse, eemaldatakse see, kui selle lehelt lahkud. Kaasatud on ka allalaadimised teistelt saitidelt. Esitusloendite allalaadimised, videote osad ja RSS-episoodid jäävad alles.
   External Software Settings:
     yt-dlp Source: OpenTubeX võib kasutada süsteemi paigaldatud yt-dlp-d või laadida alla ja hallata oma yt-dlp koopiat, mida hoitakse kasutajaandmete kaustas.
     yt-dlp Channel: Vali, millise yt-dlp väljalaskekanali OpenTubeX alla laadib ja haldab. Enamikule kasutajatele on soovitatav Stable.
@@ -3452,8 +3452,7 @@ App Icon:
 App Lock:
   Title: "Rakenduse lukk"
   Enable: "Nõua ekraanilukku"
-  Enable Description: Küsib OpenTubeX-i naasmisel sõrmejälge, nägu, PIN-koodi, mustrit või parooli.
-  Enable Tooltip: Androidi versioonis 13 ja uuemas peidab ka rakenduse eelvaate hiljutiste rakenduste vaates.
+  Enable Tooltip: "Küsib OpenTubeX-i naasmisel sõrmejälge, nägu, PIN-koodi, mustrit või parooli. Androidi versioonis 13 ja uuemas peidab ka rakenduse eelvaate hiljutiste rakenduste vaates."
   Lock After: "Lukusta pärast"
   Immediately: "Kohe"
   1 Minute: "1 minut"

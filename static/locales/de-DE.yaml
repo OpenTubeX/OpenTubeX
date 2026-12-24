@@ -4029,8 +4029,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Zusätzliche Befehlszeilenargumente, die bei jedem Download an yt-dlp übergeben werden, zum Beispiel --cookies-from-browser firefox.
     Concurrent Downloads: Die maximale Anzahl von yt-dlp-Downloads, die gleichzeitig ausgeführt werden dürfen.
     Bandwidth Limit: Begrenzt die gesamte Übertragungsrate der Warteschlange, indem das Limit auf parallele Downloads verteilt wird. Gib 0 für kein Limit ein.
-    Remove Listened Episodes: Eine Folge zählt als angesehen, wenn du weit genug zugehört oder sie als angesehen markiert hast. Den Wiedergabeverlauf und wie weit du zuhören musst, legst du in den Datenschutzeinstellungen fest. Während der Wiedergabe wird nichts entfernt, bis du die Seite verlässt. Andere Downloads bleiben erhalten.
-    Remove Watched Videos: Ein Download zählt als angesehen, wenn du weit genug geschaut oder ihn als angesehen markiert hast. Den Wiedergabeverlauf und wie weit du schauen musst, legst du in den Datenschutzeinstellungen fest. Während der Wiedergabe wird nichts entfernt, bis du die Seite verlässt. Downloads von anderen Websites gehören dazu. Playlist-Downloads, Teile von Videos und RSS-Folgen bleiben erhalten.
+    Remove Listened Episodes: Eine Folge zählt als angesehen, wenn du weit genug zugehört oder sie als angesehen markiert hast. Den Wiedergabeverlauf und wie weit du zuhören musst, legst du in den Datenschutzeinstellungen fest. Läuft sie noch, wird sie entfernt, sobald du ihre Seite verlässt. Andere Downloads bleiben erhalten.
+    Remove Watched Videos: Ein Download zählt als angesehen, wenn du weit genug geschaut oder ihn als angesehen markiert hast. Den Wiedergabeverlauf und wie weit du schauen musst, legst du in den Datenschutzeinstellungen fest. Läuft er noch, wird er entfernt, sobald du seine Seite verlässt. Downloads von anderen Websites gehören dazu. Playlist-Downloads, Teile von Videos und RSS-Folgen bleiben erhalten.
   External Software Settings:
     yt-dlp Source: OpenTubeX kann entweder das auf deinem System installierte yt-dlp verwenden oder eine eigene Kopie von yt-dlp herunterladen und verwalten, die im Benutzerdatenverzeichnis gespeichert wird.
     yt-dlp Channel: Wähle aus, welchen yt-dlp-Veröffentlichungskanal OpenTubeX herunterlädt und verwaltet. Für die meisten Benutzer wird „Stable“ empfohlen.
@@ -4967,8 +4967,7 @@ App Icon:
 App Lock:
   Title: "App-Sperre"
   Enable: "Displaysperre verlangen"
-  Enable Description: Fragt nach Fingerabdruck, Gesicht, PIN, Muster oder Passwort, wenn du zu OpenTubeX zurückkehrst.
-  Enable Tooltip: Ab Android 13 wird auch die Vorschau in den letzten Apps ausgeblendet.
+  Enable Tooltip: "Fragt nach Fingerabdruck, Gesicht, PIN, Muster oder Passwort, wenn du zu OpenTubeX zurückkehrst. Ab Android 13 wird auch die Vorschau in den letzten Apps ausgeblendet."
   Lock After: "Sperren nach"
   Immediately: "Sofort"
   1 Minute: "1 Minute"

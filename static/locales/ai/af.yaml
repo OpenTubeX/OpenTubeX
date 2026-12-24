@@ -3482,8 +3482,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Bykomende opdragreëlargumente wat vir elke aflaai aan yt-dlp deurgegee word, byvoorbeeld --cookies-from-browser firefox.
     Concurrent Downloads: Die maksimum aantal yt-dlp-take wat gelyktydig mag loop.
     Bandwidth Limit: Beperk die tou se gekombineerde oordragtempo deur hierdie limiet tussen gelyktydige take te verdeel. Voer 0 in vir geen limiet.
-    Remove Listened Episodes: '''n Episode tel as gekyk wanneer jy ver genoeg geluister het of dit as gekyk merk. Kykgeskiedenis en hoe ver jy moet luister, stel jy in die Privaatheid-instellings. Terwyl dit speel, word niks verwyder voordat jy die bladsy verlaat nie. Ander aflaaie bly.'
-    Remove Watched Videos: '''n Aflaai tel as gekyk wanneer jy ver genoeg gekyk het of dit as gekyk merk. Kykgeskiedenis en hoe ver jy moet kyk, stel jy in die Privaatheid-instellings. Terwyl dit speel, word niks verwyder voordat jy die bladsy verlaat nie. Aflaaie van ander webwerwe tel ook. Speellys-aflaaie, dele van video''s en RSS-episodes bly.'
+    Remove Listened Episodes: '''n Episode tel as gekyk wanneer jy ver genoeg geluister het of dit as gekyk merk. Kykgeskiedenis en hoe ver jy moet luister, stel jy in die Privaatheid-instellings. As dit nog speel, word dit verwyder wanneer jy sy bladsy verlaat. Ander aflaaie bly.'
+    Remove Watched Videos: '''n Aflaai tel as gekyk wanneer jy ver genoeg gekyk het of dit as gekyk merk. Kykgeskiedenis en hoe ver jy moet kyk, stel jy in die Privaatheid-instellings. As dit nog speel, word dit verwyder wanneer jy sy bladsy verlaat. Aflaaie van ander webwerwe tel ook. Speellys-aflaaie, dele van video''s en RSS-episodes bly.'
   External Software Settings:
     yt-dlp Source: OpenTubeX kan óf die yt-dlp gebruik wat op u stelsel geïnstalleer is, óf sy eie kopie van yt-dlp aflaai en bestuur, wat in die gebruikersdatagids gestoor word.
     yt-dlp Channel: Kies watter yt-dlp-vrystellingskanaal OpenTubeX aflaai en bestuur. Stable word vir die meeste gebruikers aanbeveel.
@@ -3881,8 +3881,7 @@ App Icon:
 App Lock:
   Title: "Toepslot"
   Enable: "Vereis skermslot"
-  Enable Description: Vra vir jou vingerafdruk, gesig, PIN, patroon of wagwoord wanneer jy na OpenTubeX terugkeer.
-  Enable Tooltip: Op Android 13 en later word sy voorskou ook in onlangse toepassings versteek.
+  Enable Tooltip: "Vra vir jou vingerafdruk, gesig, PIN, patroon of wagwoord wanneer jy na OpenTubeX terugkeer. Op Android 13 en later word sy voorskou ook in onlangse toepassings versteek."
   Lock After: "Sluit na"
   Immediately: "Onmiddellik"
   1 Minute: "1 minuut"

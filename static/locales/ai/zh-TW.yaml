@@ -3175,8 +3175,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: 每次下載時傳遞給 yt-dlp 的額外命令列引數，例如 --cookies-from-browser firefox。
     Concurrent Downloads: 可同時執行的 yt-dlp 工作數量上限。
     Bandwidth Limit: 將此上限分配給同時執行的工作，以限制佇列的總傳輸速率。輸入 0 表示不設限。
-    Remove Listened Episodes: 當你收聽得足夠多或將其標示為已觀看時，單集會計為已觀看。觀看紀錄以及需要收聽多少可在隱私設定中設定。播放期間，在你離開頁面之前不會移除任何內容。其他下載會保留。
-    Remove Watched Videos: 當你觀看得足夠多或將其標示為已觀看時，下載會計為已觀看。觀看紀錄以及需要觀看多少可在隱私設定中設定。播放期間，在你離開頁面之前不會移除任何內容。也包括來自其他網站的下載。播放清單下載、影片片段和 RSS 單集會保留。
+    Remove Listened Episodes: 當你收聽得足夠多或將其標示為已觀看時，單集會計為已觀看。觀看紀錄以及需要收聽多少可在隱私設定中設定。如果仍在播放，會在你離開其頁面時移除。其他下載會保留。
+    Remove Watched Videos: 當你觀看得足夠多或將其標示為已觀看時，下載會計為已觀看。觀看紀錄以及需要觀看多少可在隱私設定中設定。如果仍在播放，會在你離開其頁面時移除。也包括來自其他網站的下載。播放清單下載、影片片段和 RSS 單集會保留。
   External Software Settings:
     yt-dlp Source: OpenTubeX 可使用系統中安裝的 yt-dlp，也可下載並管理自己的 yt-dlp 副本。該副本會儲存在使用者資料目錄中。
     yt-dlp Channel: 選擇 OpenTubeX 要下載及管理的 yt-dlp 發行頻道。建議大多數使用者選用 Stable。
@@ -3582,8 +3582,7 @@ App Icon:
 App Lock:
   Title: "應用程式鎖定"
   Enable: "要求螢幕鎖定"
-  Enable Description: 返回 OpenTubeX 時，會要求驗證指紋、臉部、PIN 碼、圖案或密碼。
-  Enable Tooltip: 在 Android 13 及更新版本中，也會在最近使用的應用程式中隱藏其預覽。
+  Enable Tooltip: "返回 OpenTubeX 時，會要求驗證指紋、臉部、PIN 碼、圖案或密碼。在 Android 13 及更新版本中，也會在最近使用的應用程式中隱藏其預覽。"
   Lock After: "鎖定時間"
   Immediately: "立即"
   1 Minute: "1 分鐘"

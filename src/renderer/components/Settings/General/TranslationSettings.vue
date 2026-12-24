@@ -23,8 +23,8 @@
       </FtSettingsRow>
       <FtSettingsRow
         v-if="translationService === 'device'"
-        :description="t('Settings.General Settings.Comment Translation.Download Language Description')"
-        :tooltip="downloadLanguageTooltip"
+        :description="downloadLanguageTexts[0]"
+        :tooltip="downloadLanguageTexts.slice(1).join('\n')"
         :title="t('Settings.General Settings.Comment Translation.Download Language')"
         :icon="['fas', 'download']"
       >
@@ -357,10 +357,12 @@ const modelDownloadNames = computed(() => [
 ])
 const deviceTooltip = computed(() => t('Settings.General Settings.Comment Translation.Device Tooltip', { host: DOWNLOAD_HOST }))
 // Without the service select, this row also explains translating on this device.
-const downloadLanguageTooltip = computed(() => [
+// The first text is the visible description, the others are in the tooltip.
+const downloadLanguageTexts = computed(() => [
   ...(SUPPORTS_LOCAL_API ? [] : [t('Settings.General Settings.Comment Translation.Device Description'), deviceTooltip.value]),
+  t('Settings.General Settings.Comment Translation.Download Language Description'),
   t('Settings.General Settings.Comment Translation.Download Language Tooltip')
-].join('\n'))
+])
 
 /** @type {import('vue').ShallowRef<import('../../../helpers/translation/modelStorage').StoredModel[]>} */
 const storedModels = shallowRef([])

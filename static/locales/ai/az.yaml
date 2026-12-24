@@ -3203,8 +3203,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Hər endirmədə yt-dlp-yə ötürülən əlavə əmr sətri arqumentləri, məsələn --cookies-from-browser firefox.
     Concurrent Downloads: Eyni anda icra edilə bilən yt-dlp tapşırıqlarının maksimum sayı.
     Bandwidth Limit: Bu həddi eyni vaxtda işləyən tapşırıqlar arasında bölərək növbənin ümumi ötürmə sürətini məhdudlaşdırır. Məhdudiyyət qoymamaq üçün 0 daxil edin.
-    Remove Listened Episodes: Kifayət qədər dinlədikdə və ya baxılmış kimi işarələdikdə epizod baxılmış sayılır. Baxış tarixçəsi və nə qədər dinləməli olduğunuz Məxfilik ayarlarında təyin olunur. Oxutma zamanı siz səhifədən çıxana qədər heç nə silinmir. Digər yükləmələr qalır.
-    Remove Watched Videos: Kifayət qədər baxdıqda və ya baxılmış kimi işarələdikdə yükləmə baxılmış sayılır. Baxış tarixçəsi və nə qədər baxmalı olduğunuz Məxfilik ayarlarında təyin olunur. Oxutma zamanı siz səhifədən çıxana qədər heç nə silinmir. Başqa saytlardan olan yükləmələr də daxildir. Pleylist yükləmələri, video hissələri və RSS epizodları qalır.
+    Remove Listened Episodes: Kifayət qədər dinlədikdə və ya baxılmış kimi işarələdikdə epizod baxılmış sayılır. Baxış tarixçəsi və nə qədər dinləməli olduğunuz Məxfilik ayarlarında təyin olunur. Hələ oxudulursa, onun səhifəsindən çıxdıqda silinir. Digər yükləmələr qalır.
+    Remove Watched Videos: Kifayət qədər baxdıqda və ya baxılmış kimi işarələdikdə yükləmə baxılmış sayılır. Baxış tarixçəsi və nə qədər baxmalı olduğunuz Məxfilik ayarlarında təyin olunur. Hələ oxudulursa, onun səhifəsindən çıxdıqda silinir. Başqa saytlardan olan yükləmələr də daxildir. Pleylist yükləmələri, video hissələri və RSS epizodları qalır.
   External Software Settings:
     yt-dlp Source: OpenTubeX sisteminizdə quraşdırılmış yt-dlp-dən istifadə edə və ya istifadəçi məlumatları qovluğunda saxlanacaq öz yt-dlp nüsxəsini endirib idarə edə bilər.
     yt-dlp Channel: OpenTubeX-in endirib idarə edəcəyi yt-dlp buraxılış kanalını seçin. Əksər istifadəçilərə sabit kanal tövsiyə olunur.
@@ -3587,8 +3587,7 @@ App Icon:
 App Lock:
   Title: "Tətbiq kilidi"
   Enable: "Ekran kilidi tələb et"
-  Enable Description: OpenTubeX-ə qayıtdıqda barmaq izi, üz, PIN, qrafik açar və ya parol istəyir.
-  Enable Tooltip: Android 13 və sonrakı versiyalarda son tətbiqlərdə önizləməsini də gizlədir.
+  Enable Tooltip: "OpenTubeX-ə qayıtdıqda barmaq izi, üz, PIN, qrafik açar və ya parol istəyir. Android 13 və sonrakı versiyalarda son tətbiqlərdə önizləməsini də gizlədir."
   Lock After: "Bundan sonra kilidlə"
   Immediately: "Dərhal"
   1 Minute: "1 dəqiqə"

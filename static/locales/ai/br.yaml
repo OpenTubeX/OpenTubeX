@@ -3183,8 +3183,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: "Arventennoù arc'had ouzhpenn tremenet da yt-dlp evit pep pellgargadenn, da skouer --cookies-from-browser firefox."
     Concurrent Downloads: "Niver brasañ a labourioù yt-dlp a c'hall bezañ erounit war un dro."
     Bandwidth Limit: "Bevenniñ a ra fonnder treuzkas bodaet al lost en ur rannañ ar vevenn-mañ etre al labourioù war un dro. Lakait 0 evit chom hep bevenn."
-    Remove Listened Episodes: Kontet e vez ur rann evel gwelet pa hoc'h eus selaouet a-walc'h outi pe pa verkit anezhi evel gwelet. Ar roll istor ha pegement a rankit selaou a vez termenet en arventennoù Prevezded. E-pad al lenn ne vez dilamet netra betek ma kuitait ar bajenn. Ar pellgargadurioù all a chom.
-    Remove Watched Videos: Kontet e vez ur pellgargadur evel gwelet pa hoc'h eus sellet a-walc'h outañ pe pa verkit anezhañ evel gwelet. Ar roll istor ha pegement a rankit sellout a vez termenet en arventennoù Prevezded. E-pad al lenn ne vez dilamet netra betek ma kuitait ar bajenn. Pellgargadurioù eus lec'hiennoù all a zo e-barzh ivez. Pellgargadurioù ar rolloù-lenn, lodennoù ar videoioù hag ar rannoù RSS a chom.
+    Remove Listened Episodes: Kontet e vez ur rann evel gwelet pa hoc'h eus selaouet a-walc'h outi pe pa verkit anezhi evel gwelet. Ar roll istor ha pegement a rankit selaou a vez termenet en arventennoù Prevezded. Ma vez lennet c'hoazh, e vez dilamet pa kuitait he fajenn. Ar pellgargadurioù all a chom.
+    Remove Watched Videos: Kontet e vez ur pellgargadur evel gwelet pa hoc'h eus sellet a-walc'h outañ pe pa verkit anezhañ evel gwelet. Ar roll istor ha pegement a rankit sellout a vez termenet en arventennoù Prevezded. Ma vez lennet c'hoazh, e vez dilamet pa kuitait e bajenn. Pellgargadurioù eus lec'hiennoù all a zo e-barzh ivez. Pellgargadurioù ar rolloù-lenn, lodennoù ar videoioù hag ar rannoù RSS a chom.
   External Software Settings:
     yt-dlp Source: "Gallout a ra OpenTubeX implijout yt-dlp staliet war ho reizhiad, pe bellgargañ ha merañ e eiladenn dezhañ e-unan. Kadavet e vez e teuliad roadennoù an implijer."
     yt-dlp Channel: "Dibabit kanol stummoù yt-dlp pellgarget ha meret gant OpenTubeX. Ar ganol stabil zo erbedet evit an darn vrasañ eus an implijerien."
@@ -3590,8 +3590,7 @@ App Icon:
 App Lock:
   Title: "Prenañ an arload"
   Enable: "Goulenn prenañ ar skramm"
-  Enable Description: Goulenn ho siell-biz, ho fas, ho PIN, ho c'hoariad pe ho ger-tremen pa zistroit da OpenTubeX.
-  Enable Tooltip: Diwar Android 13 e kuzh ivez e rakwel e roll an arloadoù nevez.
+  Enable Tooltip: "Goulenn ho siell-biz, ho fas, ho PIN, ho c'hoariad pe ho ger-tremen pa zistroit da OpenTubeX. Diwar Android 13 e kuzh ivez e rakwel e roll an arloadoù nevez."
   Lock After: "Prenañ goude"
   Immediately: "Kerkent"
   1 Minute: "1 munut"

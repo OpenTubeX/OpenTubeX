@@ -3171,8 +3171,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Další argumenty příkazového řádku předávané nástroji yt-dlp při každém stahování, například --cookies-from-browser firefox.
     Concurrent Downloads: Maximální počet úloh yt-dlp, které mohou běžet současně.
     Bandwidth Limit: Omezí celkovou přenosovou rychlost fronty rozdělením limitu mezi souběžné úlohy. Hodnota 0 znamená bez omezení.
-    Remove Listened Episodes: Epizoda se započítá jako zhlédnutá, když z ní poslechnete dost nebo ji označíte jako zhlédnutou. Historii sledování a to, kolik je potřeba poslechnout, určíte v nastavení soukromí. Během přehrávání se nic neodstraní, dokud neopustíte stránku. Ostatní stažení zůstanou.
-    Remove Watched Videos: Stažený soubor se započítá jako zhlédnutý, když z něj zhlédnete dost nebo ho označíte jako zhlédnutý. Historii sledování a to, kolik je potřeba zhlédnout, určíte v nastavení soukromí. Během přehrávání se nic neodstraní, dokud neopustíte stránku. Platí to i pro soubory stažené z jiných webů. Stažené playlisty, části videí a epizody RSS zůstanou.
+    Remove Listened Episodes: Epizoda se započítá jako zhlédnutá, když z ní poslechnete dost nebo ji označíte jako zhlédnutou. Historii sledování a to, kolik je potřeba poslechnout, určíte v nastavení soukromí. Pokud se stále přehrává, odstraní se, až opustíte její stránku. Ostatní stažení zůstanou.
+    Remove Watched Videos: Stažený soubor se započítá jako zhlédnutý, když z něj zhlédnete dost nebo ho označíte jako zhlédnutý. Historii sledování a to, kolik je potřeba zhlédnout, určíte v nastavení soukromí. Pokud se stále přehrává, odstraní se, až opustíte jeho stránku. Platí to i pro soubory stažené z jiných webů. Stažené playlisty, části videí a epizody RSS zůstanou.
   External Software Settings:
     yt-dlp Source: OpenTubeX může použít nástroj yt-dlp nainstalovaný v systému nebo stáhnout a spravovat vlastní kopii uloženou ve složce uživatelských dat.
     yt-dlp Channel: Vyberte kanál vydání yt-dlp, který má OpenTubeX stahovat a spravovat. Pro většinu uživatelů se doporučuje stabilní kanál.
@@ -3578,8 +3578,7 @@ App Icon:
 App Lock:
   Title: "Zámek aplikace"
   Enable: "Vyžadovat zámek obrazovky"
-  Enable Description: Při návratu do OpenTubeX požádá o otisk prstu, obličej, PIN, gesto nebo heslo.
-  Enable Tooltip: V Androidu 13 a novějším také skryje svůj náhled v nedávných aplikacích.
+  Enable Tooltip: "Při návratu do OpenTubeX požádá o otisk prstu, obličej, PIN, gesto nebo heslo. V Androidu 13 a novějším také skryje svůj náhled v nedávných aplikacích."
   Lock After: "Zamknout po"
   Immediately: "Okamžitě"
   1 Minute: "1 minutě"

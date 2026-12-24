@@ -3210,8 +3210,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Ymresymiadau llinell orchymyn ychwanegol a drosglwyddir i yt-dlp ar gyfer pob lawrlwythiad, er enghraifft --cookies-from-browser firefox.
     Concurrent Downloads: Uchafswm nifer y tasgau yt-dlp a all redeg ar unwaith.
     Bandwidth Limit: Mae'n cyfyngu cyfradd drosglwyddo gyfun y ciw drwy rannu'r terfyn hwn rhwng tasgau cydamserol. Rhowch 0 am ddim terfyn.
-    Remove Listened Episodes: Mae pennod yn cyfrif fel wedi'i gwylio pan fyddwch yn gwrando'n ddigon pell neu'n ei marcio fel wedi'i gwylio. Caiff yr hanes gwylio a pha mor bell y mae angen i chi wrando eu gosod yng ngosodiadau Preifatrwydd. Wrth chwarae, ni chaiff dim ei dynnu nes i chi adael y dudalen. Mae llwythiadau eraill yn aros.
-    Remove Watched Videos: Mae llwythiad yn cyfrif fel wedi'i wylio pan fyddwch yn gwylio'n ddigon pell neu'n ei farcio fel wedi'i wylio. Caiff yr hanes gwylio a pha mor bell y mae angen i chi wylio eu gosod yng ngosodiadau Preifatrwydd. Wrth chwarae, ni chaiff dim ei dynnu nes i chi adael y dudalen. Mae llwythiadau o wefannau eraill wedi'u cynnwys. Mae llwythiadau rhestrau chwarae, rhannau o fideos a phenodau RSS yn aros.
+    Remove Listened Episodes: Mae pennod yn cyfrif fel wedi'i gwylio pan fyddwch yn gwrando'n ddigon pell neu'n ei marcio fel wedi'i gwylio. Caiff yr hanes gwylio a pha mor bell y mae angen i chi wrando eu gosod yng ngosodiadau Preifatrwydd. Os yw'n dal i chwarae, caiff ei thynnu pan fyddwch yn gadael ei thudalen. Mae llwythiadau eraill yn aros.
+    Remove Watched Videos: Mae llwythiad yn cyfrif fel wedi'i wylio pan fyddwch yn gwylio'n ddigon pell neu'n ei farcio fel wedi'i wylio. Caiff yr hanes gwylio a pha mor bell y mae angen i chi wylio eu gosod yng ngosodiadau Preifatrwydd. Os yw'n dal i chwarae, caiff ei dynnu pan fyddwch yn gadael ei dudalen. Mae llwythiadau o wefannau eraill wedi'u cynnwys. Mae llwythiadau rhestrau chwarae, rhannau o fideos a phenodau RSS yn aros.
   External Software Settings:
     yt-dlp Source: Gall OpenTubeX ddefnyddio'r yt-dlp sydd wedi'i osod ar eich system neu lawrlwytho a rheoli ei gopi ei hun o yt-dlp, a gaiff ei storio yng nghyfeiriadur data'r defnyddiwr.
     yt-dlp Channel: Dewiswch pa sianel ryddhau yt-dlp y mae OpenTubeX yn ei lawrlwytho a'i rheoli. Argymhellir Sefydlog ar gyfer y rhan fwyaf o ddefnyddwyr.
@@ -3629,8 +3629,7 @@ App Icon:
 App Lock:
   Title: "Clo ap"
   Enable: "Gofyn am glo sgrin"
-  Enable Description: Yn gofyn am eich olion bysedd, wyneb, PIN, patrwm neu gyfrinair pan fyddwch yn dychwelyd i OpenTubeX.
-  Enable Tooltip: Ar Android 13 a hwyrach, mae hefyd yn cuddio ei ragolwg mewn apiau diweddar.
+  Enable Tooltip: "Yn gofyn am eich olion bysedd, wyneb, PIN, patrwm neu gyfrinair pan fyddwch yn dychwelyd i OpenTubeX. Ar Android 13 a hwyrach, mae hefyd yn cuddio ei ragolwg mewn apiau diweddar."
   Lock After: "Cloi ar ôl"
   Immediately: "Ar unwaith"
   1 Minute: "1 munud"

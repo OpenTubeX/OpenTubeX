@@ -3172,8 +3172,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Extra kommandoradsargument som skickas till yt-dlp vid varje nedladdning, exempelvis --cookies-from-browser firefox.
     Concurrent Downloads: Det högsta antalet yt-dlp-jobb som får köras samtidigt.
     Bandwidth Limit: Begränsar köns sammanlagda överföringshastighet genom att dela gränsen mellan samtidiga jobb. Ange 0 för obegränsad hastighet.
-    Remove Listened Episodes: Ett avsnitt räknas som sett när du har lyssnat tillräckligt långt eller markerar det som sett. Visningshistorik och hur långt du behöver lyssna ställs in i integritetsinställningarna. Under uppspelning tas inget bort förrän du lämnar sidan. Andra nedladdningar behålls.
-    Remove Watched Videos: En nedladdning räknas som sedd när du har tittat tillräckligt långt eller markerar den som sedd. Visningshistorik och hur långt du behöver titta ställs in i integritetsinställningarna. Under uppspelning tas inget bort förrän du lämnar sidan. Nedladdningar från andra webbplatser ingår. Nedladdningar av spellistor, delar av videor och RSS-avsnitt behålls.
+    Remove Listened Episodes: Ett avsnitt räknas som sett när du har lyssnat tillräckligt långt eller markerar det som sett. Visningshistorik och hur långt du behöver lyssna ställs in i integritetsinställningarna. Om det fortfarande spelas tas det bort när du lämnar dess sida. Andra nedladdningar behålls.
+    Remove Watched Videos: En nedladdning räknas som sedd när du har tittat tillräckligt långt eller markerar den som sedd. Visningshistorik och hur långt du behöver titta ställs in i integritetsinställningarna. Om den fortfarande spelas tas den bort när du lämnar dess sida. Nedladdningar från andra webbplatser ingår. Nedladdningar av spellistor, delar av videor och RSS-avsnitt behålls.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan antingen använda yt-dlp som är installerat på systemet eller ladda ned och hantera en egen kopia som lagras i mappen för användardata.
     yt-dlp Channel: Välj vilken utgivningskanal för yt-dlp som OpenTubeX ska ladda ned och hantera. Stabil rekommenderas för de flesta användare.
@@ -3589,8 +3589,7 @@ App Icon:
 App Lock:
   Title: "Applås"
   Enable: "Kräv skärmlås"
-  Enable Description: Ber om ditt fingeravtryck, ansikte, din pinkod, ditt mönster eller ditt lösenord när du återvänder till OpenTubeX.
-  Enable Tooltip: På Android 13 och senare döljs även förhandsvisningen i senaste appar.
+  Enable Tooltip: "Ber om ditt fingeravtryck, ansikte, din pinkod, ditt mönster eller ditt lösenord när du återvänder till OpenTubeX. På Android 13 och senare döljs även förhandsvisningen i senaste appar."
   Lock After: "Lås efter"
   Immediately: "Direkt"
   1 Minute: "1 minut"

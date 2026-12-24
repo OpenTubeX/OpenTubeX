@@ -3274,8 +3274,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Aldonaj komandliniaj argumentoj donataj al yt-dlp por ĉiu elŝuto, ekzemple --cookies-from-browser firefox.
     Concurrent Downloads: La maksimuma nombro de yt-dlp-taskoj, kiuj povas ruliĝi samtempe.
     Bandwidth Limit: Limigas la kunigitan transigan rapidon de la vico dividante ĉi tiun limon inter samtempaj taskoj. Enigu 0 por neniu limo.
-    Remove Listened Episodes: Epizodo kalkuliĝas kiel spektita, kiam vi aŭskultis sufiĉe longe aŭ markas ĝin kiel spektitan. La videaĵa historio kaj kiom longe vi devas aŭskulti estas difinitaj en la agordoj de Privateco. Dum ludado nenio foriĝas, ĝis vi forlasas la paĝon. Aliaj elŝutoj restas.
-    Remove Watched Videos: Elŝuto kalkuliĝas kiel spektita, kiam vi spektis sufiĉe longe aŭ markas ĝin kiel spektitan. La videaĵa historio kaj kiom longe vi devas spekti estas difinitaj en la agordoj de Privateco. Dum ludado nenio foriĝas, ĝis vi forlasas la paĝon. Elŝutoj de aliaj retejoj estas inkluzivitaj. Elŝutoj de ludlistoj, partoj de videoj kaj RSS-epizodoj restas.
+    Remove Listened Episodes: Epizodo kalkuliĝas kiel spektita, kiam vi aŭskultis sufiĉe longe aŭ markas ĝin kiel spektitan. La videaĵa historio kaj kiom longe vi devas aŭskulti estas difinitaj en la agordoj de Privateco. Se ĝi ankoraŭ ludas, ĝi foriĝas, kiam vi forlasas ĝian paĝon. Aliaj elŝutoj restas.
+    Remove Watched Videos: Elŝuto kalkuliĝas kiel spektita, kiam vi spektis sufiĉe longe aŭ markas ĝin kiel spektitan. La videaĵa historio kaj kiom longe vi devas spekti estas difinitaj en la agordoj de Privateco. Se ĝi ankoraŭ ludas, ĝi foriĝas, kiam vi forlasas ĝian paĝon. Elŝutoj de aliaj retejoj estas inkluzivitaj. Elŝutoj de ludlistoj, partoj de videoj kaj RSS-epizodoj restas.
   External Software Settings:
     yt-dlp Source: OpenTubeX povas aŭ uzi la yt-dlp instalitan en via sistemo aŭ elŝuti kaj administri sian propran kopion de yt-dlp, kiu estas konservata en la dosierujo de uzantaj datumoj.
     yt-dlp Channel: Elektu kiun eldonkanalon de yt-dlp OpenTubeX elŝutas kaj administras. Stabila estas rekomendata por plej multaj uzantoj.
@@ -3669,8 +3669,7 @@ App Icon:
 App Lock:
   Title: "Aplika ŝloso"
   Enable: "Postuli ekranŝloson"
-  Enable Description: Petas vian fingrospuron, vizaĝon, PIN-kodon, ŝablonon aŭ pasvorton kiam vi revenas al OpenTubeX.
-  Enable Tooltip: En Android 13 kaj pli novaj, ankaŭ kaŝas ĝian antaŭrigardon en lastaj aplikaĵoj.
+  Enable Tooltip: "Petas vian fingrospuron, vizaĝon, PIN-kodon, ŝablonon aŭ pasvorton kiam vi revenas al OpenTubeX. En Android 13 kaj pli novaj, ankaŭ kaŝas ĝian antaŭrigardon en lastaj aplikaĵoj."
   Lock After: "Ŝlosi post"
   Immediately: "Tuj"
   1 Minute: "1 minuto"

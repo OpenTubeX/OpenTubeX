@@ -3189,8 +3189,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Đối số dòng lệnh bổ sung được chuyển cho yt-dlp trong mọi lượt tải, ví dụ --cookies-from-browser firefox.
     Concurrent Downloads: Số tác vụ yt-dlp tối đa có thể chạy cùng lúc.
     Bandwidth Limit: Giới hạn tổng tốc độ truyền của hàng đợi bằng cách chia giới hạn này cho các tác vụ đồng thời. Nhập 0 để không giới hạn.
-    Remove Listened Episodes: Một tập được tính là đã xem khi bạn đã nghe đủ lâu hoặc đánh dấu là đã xem. Lịch sử xem và thời lượng cần nghe được đặt trong cài đặt quyền riêng tư. Trong khi phát, không có gì bị xóa cho đến khi bạn rời khỏi trang. Các bản tải xuống khác được giữ lại.
-    Remove Watched Videos: Bản tải xuống được tính là đã xem khi bạn đã xem đủ lâu hoặc đánh dấu là đã xem. Lịch sử xem và thời lượng cần xem được đặt trong cài đặt quyền riêng tư. Trong khi phát, không có gì bị xóa cho đến khi bạn rời khỏi trang. Bao gồm cả bản tải xuống từ các trang khác. Bản tải xuống danh sách phát, các phần của video và các tập RSS được giữ lại.
+    Remove Listened Episodes: Một tập được tính là đã xem khi bạn đã nghe đủ lâu hoặc đánh dấu là đã xem. Lịch sử xem và thời lượng cần nghe được đặt trong cài đặt quyền riêng tư. Nếu tập đó vẫn đang phát, nó sẽ bị xóa khi bạn rời khỏi trang của nó. Các bản tải xuống khác được giữ lại.
+    Remove Watched Videos: Bản tải xuống được tính là đã xem khi bạn đã xem đủ lâu hoặc đánh dấu là đã xem. Lịch sử xem và thời lượng cần xem được đặt trong cài đặt quyền riêng tư. Nếu nội dung vẫn đang phát, nó sẽ bị xóa khi bạn rời khỏi trang của nó. Bao gồm cả bản tải xuống từ các trang khác. Bản tải xuống danh sách phát, các phần của video và các tập RSS được giữ lại.
   External Software Settings:
     yt-dlp Source: OpenTubeX có thể dùng yt-dlp đã cài trên hệ thống hoặc tải và quản lý bản yt-dlp riêng trong thư mục dữ liệu người dùng.
     yt-dlp Channel: Chọn kênh phát hành yt-dlp mà OpenTubeX sẽ tải và quản lý. Kênh ổn định phù hợp với hầu hết người dùng.
@@ -3608,8 +3608,7 @@ App Icon:
 App Lock:
   Title: "Khóa ứng dụng"
   Enable: "Yêu cầu khóa màn hình"
-  Enable Description: Yêu cầu vân tay, khuôn mặt, mã PIN, hình mở khóa hoặc mật khẩu khi bạn quay lại OpenTubeX.
-  Enable Tooltip: Trên Android 13 trở lên, cũng ẩn bản xem trước trong danh sách ứng dụng gần đây.
+  Enable Tooltip: "Yêu cầu vân tay, khuôn mặt, mã PIN, hình mở khóa hoặc mật khẩu khi bạn quay lại OpenTubeX. Trên Android 13 trở lên, cũng ẩn bản xem trước trong danh sách ứng dụng gần đây."
   Lock After: "Khóa sau"
   Immediately: "Ngay lập tức"
   1 Minute: "1 phút"

@@ -3188,8 +3188,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Argumen baris perintah tambahan yang diteruskan ke yt-dlp untuk setiap unduhan, misalnya --cookies-from-browser firefox.
     Concurrent Downloads: Jumlah maksimum tugas yt-dlp yang dapat berjalan sekaligus.
     Bandwidth Limit: Membatasi total laju transfer antrean dengan membagi batas ini di antara tugas yang berjalan serentak. Masukkan 0 untuk tanpa batas.
-    Remove Listened Episodes: Episode dianggap sudah ditonton saat Anda mendengarkannya cukup jauh atau menandainya sebagai sudah ditonton. Riwayat tontonan dan seberapa jauh Anda perlu mendengarkan diatur di pengaturan Privasi. Selama diputar, tidak ada yang dihapus sampai Anda meninggalkan halamannya. Unduhan lain tetap ada.
-    Remove Watched Videos: Unduhan dianggap sudah ditonton saat Anda menontonnya cukup jauh atau menandainya sebagai sudah ditonton. Riwayat tontonan dan seberapa jauh Anda perlu menonton diatur di pengaturan Privasi. Selama diputar, tidak ada yang dihapus sampai Anda meninggalkan halamannya. Unduhan dari situs lain juga termasuk. Unduhan daftar putar, bagian video, dan episode RSS tetap ada.
+    Remove Listened Episodes: Episode dianggap sudah ditonton saat Anda mendengarkannya cukup jauh atau menandainya sebagai sudah ditonton. Riwayat tontonan dan seberapa jauh Anda perlu mendengarkan diatur di pengaturan Privasi. Jika masih diputar, unduhan dihapus saat Anda meninggalkan halamannya. Unduhan lain tetap ada.
+    Remove Watched Videos: Unduhan dianggap sudah ditonton saat Anda menontonnya cukup jauh atau menandainya sebagai sudah ditonton. Riwayat tontonan dan seberapa jauh Anda perlu menonton diatur di pengaturan Privasi. Jika masih diputar, unduhan dihapus saat Anda meninggalkan halamannya. Unduhan dari situs lain juga termasuk. Unduhan daftar putar, bagian video, dan episode RSS tetap ada.
   External Software Settings:
     yt-dlp Source: OpenTubeX dapat menggunakan yt-dlp yang terpasang di sistem atau mengunduh dan mengelola salinan yt-dlp sendiri yang disimpan di direktori data pengguna.
     yt-dlp Channel: Pilih kanal rilis yt-dlp yang akan diunduh dan dikelola OpenTubeX. Stabil disarankan untuk sebagian besar pengguna.
@@ -3595,8 +3595,7 @@ App Icon:
 App Lock:
   Title: "Kunci aplikasi"
   Enable: "Wajibkan kunci layar"
-  Enable Description: Meminta sidik jari, wajah, PIN, pola, atau sandi Anda saat kembali ke OpenTubeX.
-  Enable Tooltip: Di Android 13 dan yang lebih baru, juga menyembunyikan pratinjau aplikasi di aplikasi terbaru.
+  Enable Tooltip: "Meminta sidik jari, wajah, PIN, pola, atau sandi Anda saat kembali ke OpenTubeX. Di Android 13 dan yang lebih baru, juga menyembunyikan pratinjau aplikasi di aplikasi terbaru."
   Lock After: "Kunci setelah"
   Immediately: "Segera"
   1 Minute: "1 menit"

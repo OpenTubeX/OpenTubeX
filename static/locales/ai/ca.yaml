@@ -3762,8 +3762,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Arguments addicionals de la línia d'ordres que es passen a yt-dlp per a cada baixada, per exemple --cookies-from-browser firefox.
     Concurrent Downloads: Nombre màxim de tasques de yt-dlp que es poden executar alhora.
     Bandwidth Limit: Limita la velocitat de transferència combinada de la cua dividint aquest límit entre les tasques simultànies. Introduïu 0 per no limitar-la.
-    Remove Listened Episodes: Un episodi compta com a vist quan n'has escoltat prou o el marques com a vist. L'historial i quant cal escoltar s'estableixen a la configuració de Privacitat. Durant la reproducció, no s'elimina res fins que surts de la pàgina. Les altres baixades es mantenen.
-    Remove Watched Videos: Una baixada compta com a vista quan n'has vist prou o la marques com a vista. L'historial i quant cal veure s'estableixen a la configuració de Privacitat. Durant la reproducció, no s'elimina res fins que surts de la pàgina. S'hi inclouen les baixades d'altres llocs. Les baixades de llistes de reproducció, les parts de vídeos i els episodis RSS es mantenen.
+    Remove Listened Episodes: Un episodi compta com a vist quan n'has escoltat prou o el marques com a vist. L'historial i quant cal escoltar s'estableixen a la configuració de Privacitat. Si encara s'està reproduint, s'elimina quan surts de la seva pàgina. Les altres baixades es mantenen.
+    Remove Watched Videos: Una baixada compta com a vista quan n'has vist prou o la marques com a vista. L'historial i quant cal veure s'estableixen a la configuració de Privacitat. Si encara s'està reproduint, s'elimina quan surts de la seva pàgina. S'hi inclouen les baixades d'altres llocs. Les baixades de llistes de reproducció, les parts de vídeos i els episodis RSS es mantenen.
   External Software Settings:
     yt-dlp Source: L'OpenTubeX pot utilitzar el yt-dlp instal·lat al sistema o baixar i gestionar-ne una còpia pròpia, que es desa al directori de dades de l'usuari.
     yt-dlp Channel: Seleccioneu quin canal de versions de yt-dlp baixa i gestiona l'OpenTubeX. Es recomana Estable per a la majoria d'usuaris.
@@ -4254,8 +4254,7 @@ App Icon:
 App Lock:
   Title: "Bloqueig de l'aplicació"
   Enable: "Exigeix el bloqueig de pantalla"
-  Enable Description: Demana l'empremta digital, la cara, el PIN, el patró o la contrasenya quan torneu a OpenTubeX.
-  Enable Tooltip: A Android 13 i posteriors, també n'amaga la previsualització a les aplicacions recents.
+  Enable Tooltip: "Demana l'empremta digital, la cara, el PIN, el patró o la contrasenya quan torneu a OpenTubeX. A Android 13 i posteriors, també n'amaga la previsualització a les aplicacions recents."
   Lock After: "Bloqueja després de"
   Immediately: "Immediatament"
   1 Minute: "1 minut"

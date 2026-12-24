@@ -3131,8 +3131,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Argumentos de línea de comandos adicionales que se pasan a yt-dlp en todas las descargas, por ejemplo, --cookies-from-browser firefox.
     Concurrent Downloads: Número máximo de tareas de yt-dlp que pueden ejecutarse a la vez.
     Bandwidth Limit: Limita la velocidad de transferencia combinada de la cola al dividir el límite entre las tareas simultáneas. Introduce 0 para no establecer ningún límite.
-    Remove Listened Episodes: Un episodio cuenta como visto cuando lo has escuchado lo suficiente o lo marcas como visto. El historial de visualizaciones y cuánto tienes que escuchar se definen en la configuración de Privacidad. Durante la reproducción no se elimina nada hasta que sales de la página. Las demás descargas se conservan.
-    Remove Watched Videos: Una descarga cuenta como vista cuando la has visto lo suficiente o la marcas como vista. El historial de visualizaciones y cuánto tienes que ver se definen en la configuración de Privacidad. Durante la reproducción no se elimina nada hasta que sales de la página. Se incluyen las descargas de otros sitios. Las descargas de listas de reproducción, las partes de vídeos y los episodios RSS se conservan.
+    Remove Listened Episodes: Un episodio cuenta como visto cuando lo has escuchado lo suficiente o lo marcas como visto. El historial de visualizaciones y cuánto tienes que escuchar se definen en la configuración de Privacidad. Si todavía se está reproduciendo, se elimina cuando sales de su página. Las demás descargas se conservan.
+    Remove Watched Videos: Una descarga cuenta como vista cuando la has visto lo suficiente o la marcas como vista. El historial de visualizaciones y cuánto tienes que ver se definen en la configuración de Privacidad. Si todavía se está reproduciendo, se elimina cuando sales de su página. Se incluyen las descargas de otros sitios. Las descargas de listas de reproducción, las partes de vídeos y los episodios RSS se conservan.
   External Software Settings:
     yt-dlp Source: OpenTubeX puede usar el yt-dlp instalado en el sistema o descargar y gestionar su propia copia, que se guarda en el directorio de datos del usuario.
     yt-dlp Channel: Selecciona el canal de versiones de yt-dlp que descargará y gestionará OpenTubeX. Se recomienda Stable para la mayoría de los usuarios.
@@ -3538,8 +3538,7 @@ App Icon:
 App Lock:
   Title: "Bloqueo de la aplicación"
   Enable: "Exigir bloqueo de pantalla"
-  Enable Description: Solicita tu huella, rostro, PIN, patrón o contraseña cuando vuelves a OpenTubeX.
-  Enable Tooltip: En Android 13 y versiones posteriores, también oculta su vista previa en las aplicaciones recientes.
+  Enable Tooltip: "Solicita tu huella, rostro, PIN, patrón o contraseña cuando vuelves a OpenTubeX. En Android 13 y versiones posteriores, también oculta su vista previa en las aplicaciones recientes."
   Lock After: "Bloquear después de"
   Immediately: "Inmediatamente"
   1 Minute: "1 minuto"

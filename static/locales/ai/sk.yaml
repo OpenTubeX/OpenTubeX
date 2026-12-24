@@ -3171,8 +3171,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Dodatočné argumenty príkazového riadka odovzdané nástroju yt-dlp pri každom sťahovaní, napríklad --cookies-from-browser firefox.
     Concurrent Downloads: Maximálny počet úloh yt-dlp, ktoré môžu bežať naraz.
     Bandwidth Limit: Obmedzí spoločnú prenosovú rýchlosť poradia rozdelením limitu medzi súbežné úlohy. Hodnota 0 znamená bez obmedzenia.
-    Remove Listened Episodes: Epizóda sa považuje za pozretú, keď ju počúvate dostatočne dlho alebo ju označíte ako pozretú. Históriu pozerania a to, ako dlho treba počúvať, nastavíte v nastaveniach súkromia. Počas prehrávania sa nič neodstráni, kým neopustíte stránku. Ostatné stiahnutia sa zachovajú.
-    Remove Watched Videos: Stiahnutý súbor sa považuje za pozretý, keď ho pozeráte dostatočne dlho alebo ho označíte ako pozretý. Históriu pozerania a to, ako dlho treba pozerať, nastavíte v nastaveniach súkromia. Počas prehrávania sa nič neodstráni, kým neopustíte stránku. Platí to aj pre súbory stiahnuté z iných stránok. Stiahnuté playlisty, časti videí a epizódy RSS sa zachovajú.
+    Remove Listened Episodes: Epizóda sa považuje za pozretú, keď ju počúvate dostatočne dlho alebo ju označíte ako pozretú. Históriu pozerania a to, ako dlho treba počúvať, nastavíte v nastaveniach súkromia. Ak sa ešte prehráva, odstráni sa, keď opustíte jej stránku. Ostatné stiahnutia sa zachovajú.
+    Remove Watched Videos: Stiahnutý súbor sa považuje za pozretý, keď ho pozeráte dostatočne dlho alebo ho označíte ako pozretý. Históriu pozerania a to, ako dlho treba pozerať, nastavíte v nastaveniach súkromia. Ak sa ešte prehráva, odstráni sa, keď opustíte jeho stránku. Platí to aj pre súbory stiahnuté z iných stránok. Stiahnuté playlisty, časti videí a epizódy RSS sa zachovajú.
   External Software Settings:
     yt-dlp Source: OpenTubeX môže použiť yt-dlp nainštalovaný v systéme alebo stiahnuť a spravovať vlastnú kópiu uloženú v priečinku používateľských údajov.
     yt-dlp Channel: Vyberte kanál vydaní yt-dlp, ktorý bude OpenTubeX sťahovať a spravovať. Pre väčšinu používateľov sa odporúča kanál Stable.
@@ -3578,8 +3578,7 @@ App Icon:
 App Lock:
   Title: "Zámok aplikácie"
   Enable: "Vyžadovať zámku obrazovky"
-  Enable Description: Pri návrate do OpenTubeX požiada o odtlačok prsta, tvár, PIN, vzor alebo heslo.
-  Enable Tooltip: V Androide 13 a novšom tiež skryje jeho ukážku v nedávnych aplikáciách.
+  Enable Tooltip: "Pri návrate do OpenTubeX požiada o odtlačok prsta, tvár, PIN, vzor alebo heslo. V Androide 13 a novšom tiež skryje jeho ukážku v nedávnych aplikáciách."
   Lock After: "Zamknúť po"
   Immediately: "Okamžite"
   1 Minute: "1 minúte"

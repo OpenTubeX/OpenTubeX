@@ -3173,8 +3173,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Argumentos adicionais da linha de comandos passados ao yt-dlp em cada descarga, por exemplo --cookies-from-browser firefox.
     Concurrent Downloads: O número máximo de tarefas do yt-dlp que podem ser executadas em simultâneo.
     Bandwidth Limit: Limita a velocidade de transferência combinada da fila ao dividir este limite pelas tarefas simultâneas. Introduza 0 para não aplicar qualquer limite.
-    Remove Listened Episodes: Um episódio conta como visto quando o ouviu o suficiente ou o marca como visto. O histórico de visualizações e quanto é preciso ouvir são definidos nas definições de privacidade. Durante a reprodução, nada é removido até sair da página. As outras transferências são mantidas.
-    Remove Watched Videos: Uma transferência conta como vista quando a viu o suficiente ou a marca como vista. O histórico de visualizações e quanto é preciso ver são definidos nas definições de privacidade. Durante a reprodução, nada é removido até sair da página. As transferências de outros sites estão incluídas. As transferências de listas de reprodução, as partes de vídeos e os episódios RSS são mantidas.
+    Remove Listened Episodes: Um episódio conta como visto quando o ouviu o suficiente ou o marca como visto. O histórico de visualizações e quanto é preciso ouvir são definidos nas definições de privacidade. Se ainda estiver em reprodução, é removido quando sai da respetiva página. As outras transferências são mantidas.
+    Remove Watched Videos: Uma transferência conta como vista quando a viu o suficiente ou a marca como vista. O histórico de visualizações e quanto é preciso ver são definidos nas definições de privacidade. Se ainda estiver em reprodução, é removida quando sai da respetiva página. As transferências de outros sites estão incluídas. As transferências de listas de reprodução, as partes de vídeos e os episódios RSS são mantidas.
   External Software Settings:
     yt-dlp Source: O OpenTubeX pode utilizar o yt-dlp instalado no sistema ou descarregar e gerir uma cópia própria, guardada no diretório de dados do utilizador.
     yt-dlp Channel: Selecione o canal de lançamento do yt-dlp que o OpenTubeX descarrega e gere. O canal Stable é recomendado para a maioria dos utilizadores.
@@ -3590,8 +3590,7 @@ App Icon:
 App Lock:
   Title: "Bloqueio da app"
   Enable: "Exigir bloqueio de ecrã"
-  Enable Description: Pede a sua impressão digital, rosto, PIN, padrão ou palavra-passe quando regressa ao OpenTubeX.
-  Enable Tooltip: No Android 13 e posterior, também oculta a pré-visualização nas apps recentes.
+  Enable Tooltip: "Pede a sua impressão digital, rosto, PIN, padrão ou palavra-passe quando regressa ao OpenTubeX. No Android 13 e posterior, também oculta a pré-visualização nas apps recentes."
   Lock After: "Bloquear após"
   Immediately: "Imediatamente"
   1 Minute: "1 minuto"

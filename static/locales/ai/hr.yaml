@@ -3206,8 +3206,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Dodatni argumenti naredbenog retka koji se prosljeđuju alatu yt-dlp pri svakom preuzimanju, primjerice --cookies-from-browser firefox.
     Concurrent Downloads: Najveći broj yt-dlp zadataka koji se mogu istodobno izvoditi.
     Bandwidth Limit: Ograničava ukupnu brzinu prijenosa reda čekanja dijeljenjem ovog ograničenja među istodobnim zadacima. Unesite 0 za neograničenu brzinu.
-    Remove Listened Episodes: Epizoda se smatra pogledanom kad ste je slušali dovoljno dugo ili je označite kao pogledanu. Povijest gledanja i koliko dugo trebate slušati postavljaju se u postavkama privatnosti. Tijekom reprodukcije ništa se ne uklanja dok ne napustite stranicu. Ostala preuzimanja ostaju.
-    Remove Watched Videos: Preuzimanje se smatra pogledanim kad ste ga gledali dovoljno dugo ili ga označite kao pogledano. Povijest gledanja i koliko dugo trebate gledati postavljaju se u postavkama privatnosti. Tijekom reprodukcije ništa se ne uklanja dok ne napustite stranicu. Uključena su i preuzimanja s drugih stranica. Preuzimanja popisa za reprodukciju, dijelovi videozapisa i RSS epizode ostaju.
+    Remove Listened Episodes: Epizoda se smatra pogledanom kad ste je slušali dovoljno dugo ili je označite kao pogledanu. Povijest gledanja i koliko dugo trebate slušati postavljaju se u postavkama privatnosti. Ako se još reproducira, uklanja se kad napustite njezinu stranicu. Ostala preuzimanja ostaju.
+    Remove Watched Videos: Preuzimanje se smatra pogledanim kad ste ga gledali dovoljno dugo ili ga označite kao pogledano. Povijest gledanja i koliko dugo trebate gledati postavljaju se u postavkama privatnosti. Ako se još reproducira, uklanja se kad napustite njegovu stranicu. Uključena su i preuzimanja s drugih stranica. Preuzimanja popisa za reprodukciju, dijelovi videozapisa i RSS epizode ostaju.
   External Software Settings:
     yt-dlp Source: OpenTubeX može upotrebljavati yt-dlp instaliran na sustavu ili preuzeti vlastitu kopiju alata yt-dlp, upravljati njome i pohraniti je u mapu korisničkih podataka.
     yt-dlp Channel: Odaberite kanal izdanja alata yt-dlp koji OpenTubeX preuzima i kojim upravlja. Stabilni kanal preporučuje se većini korisnika.
@@ -3625,8 +3625,7 @@ App Icon:
 App Lock:
   Title: "Zaključavanje aplikacije"
   Enable: "Zahtijevaj zaključavanje zaslona"
-  Enable Description: Traži otisak prsta, lice, PIN, uzorak ili lozinku kad se vratiš u OpenTubeX.
-  Enable Tooltip: Na Androidu 13 i novijima također skriva pregled aplikacije u nedavnim aplikacijama.
+  Enable Tooltip: "Traži otisak prsta, lice, PIN, uzorak ili lozinku kad se vratiš u OpenTubeX. Na Androidu 13 i novijima također skriva pregled aplikacije u nedavnim aplikacijama."
   Lock After: "Zaključaj nakon"
   Immediately: "Odmah"
   1 Minute: "1 minuta"

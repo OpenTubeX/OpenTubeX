@@ -3172,8 +3172,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Minden letöltésnél a yt-dlp számára átadott további parancssori argumentumok, például --cookies-from-browser firefox.
     Concurrent Downloads: Az egyszerre futtatható yt-dlp-feladatok legnagyobb száma.
     Bandwidth Limit: A várólista összesített átviteli sebességének korlátozása az érték egyidejű feladatok közötti elosztásával. A 0 korlátlan sebességet jelent.
-    Remove Listened Episodes: Egy epizód megtekintettnek számít, ha elég sokáig hallgatta, vagy megtekintettnek jelöli. A megtekintési előzmények és az, hogy meddig kell hallgatnia, az Adatvédelmi beállításokban állítható be. Lejátszás közben semmi sem törlődik, amíg el nem hagyja az oldalt. A többi letöltés megmarad.
-    Remove Watched Videos: Egy letöltés megtekintettnek számít, ha elég sokáig nézte, vagy megtekintettnek jelöli. A megtekintési előzmények és az, hogy meddig kell néznie, az Adatvédelmi beállításokban állítható be. Lejátszás közben semmi sem törlődik, amíg el nem hagyja az oldalt. A más oldalakról származó letöltésekre is vonatkozik. A lejátszási listák letöltései, a videórészletek és az RSS-epizódok megmaradnak.
+    Remove Listened Episodes: Egy epizód megtekintettnek számít, ha elég sokáig hallgatta, vagy megtekintettnek jelöli. A megtekintési előzmények és az, hogy meddig kell hallgatnia, az Adatvédelmi beállításokban állítható be. Ha még lejátszás alatt áll, akkor törlődik, amikor elhagyja az oldalát. A többi letöltés megmarad.
+    Remove Watched Videos: Egy letöltés megtekintettnek számít, ha elég sokáig nézte, vagy megtekintettnek jelöli. A megtekintési előzmények és az, hogy meddig kell néznie, az Adatvédelmi beállításokban állítható be. Ha még lejátszás alatt áll, akkor törlődik, amikor elhagyja az oldalát. A más oldalakról származó letöltésekre is vonatkozik. A lejátszási listák letöltései, a videórészletek és az RSS-epizódok megmaradnak.
   External Software Settings:
     yt-dlp Source: Az OpenTubeX használhatja a rendszerre telepített yt-dlp-t, vagy letöltheti és kezelheti a saját, a felhasználói adatok mappájában tárolt példányát.
     yt-dlp Channel: Válassza ki, melyik yt-dlp kiadási csatornát töltse le és kezelje az OpenTubeX. A legtöbb felhasználónak a Stable ajánlott.
@@ -3579,8 +3579,7 @@ App Icon:
 App Lock:
   Title: "Alkalmazászár"
   Enable: "Képernyőzár megkövetelése"
-  Enable Description: Ujjlenyomatot, arcot, PIN-kódot, mintát vagy jelszót kér, amikor visszatér az OpenTubeX-be.
-  Enable Tooltip: Android 13 és újabb rendszeren az alkalmazás előnézetét is elrejti a legutóbbi alkalmazások között.
+  Enable Tooltip: "Ujjlenyomatot, arcot, PIN-kódot, mintát vagy jelszót kér, amikor visszatér az OpenTubeX-be. Android 13 és újabb rendszeren az alkalmazás előnézetét is elrejti a legutóbbi alkalmazások között."
   Lock After: "Zárolás ennyi idő után"
   Immediately: "Azonnal"
   1 Minute: "1 perc"

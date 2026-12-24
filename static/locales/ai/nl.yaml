@@ -3240,8 +3240,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Aanvullende opdrachtregelargumenten die bij elke download aan yt-dlp worden doorgegeven, bijvoorbeeld --cookies-from-browser firefox.
     Concurrent Downloads: Het maximale aantal yt-dlp-taken dat tegelijk mag worden uitgevoerd.
     Bandwidth Limit: Beperkt de totale overdrachtssnelheid van de wachtrij door deze limiet over gelijktijdige taken te verdelen. Voer 0 in voor geen limiet.
-    Remove Listened Episodes: Een aflevering telt als bekeken wanneer je ver genoeg hebt geluisterd of hem als bekeken markeert. De kijkgeschiedenis en hoe ver je moet luisteren, stel je in bij de privacyinstellingen. Tijdens het afspelen wordt niets verwijderd totdat je de pagina verlaat. Andere downloads blijven.
-    Remove Watched Videos: Een download telt als bekeken wanneer je ver genoeg hebt gekeken of hem als bekeken markeert. De kijkgeschiedenis en hoe ver je moet kijken, stel je in bij de privacyinstellingen. Tijdens het afspelen wordt niets verwijderd totdat je de pagina verlaat. Downloads van andere sites tellen ook mee. Downloads van afspeellijsten, delen van video's en RSS-afleveringen blijven.
+    Remove Listened Episodes: Een aflevering telt als bekeken wanneer je ver genoeg hebt geluisterd of hem als bekeken markeert. De kijkgeschiedenis en hoe ver je moet luisteren, stel je in bij de privacyinstellingen. Als hij nog wordt afgespeeld, wordt hij verwijderd zodra je de pagina verlaat. Andere downloads blijven.
+    Remove Watched Videos: Een download telt als bekeken wanneer je ver genoeg hebt gekeken of hem als bekeken markeert. De kijkgeschiedenis en hoe ver je moet kijken, stel je in bij de privacyinstellingen. Als hij nog wordt afgespeeld, wordt hij verwijderd zodra je de pagina verlaat. Downloads van andere sites tellen ook mee. Downloads van afspeellijsten, delen van video's en RSS-afleveringen blijven.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan de yt-dlp-installatie op je systeem gebruiken of een eigen exemplaar van yt-dlp downloaden en beheren. Dit exemplaar wordt in de map met gebruikersgegevens bewaard.
     yt-dlp Channel: Selecteer welk releasekanaal van yt-dlp OpenTubeX downloadt en beheert. Stable wordt voor de meeste gebruikers aanbevolen.
@@ -3663,8 +3663,7 @@ App Icon:
 App Lock:
   Title: "App-vergrendeling"
   Enable: "Schermvergrendeling vereisen"
-  Enable Description: Vraagt om je vingerafdruk, gezicht, pincode, patroon of wachtwoord wanneer je terugkeert naar OpenTubeX.
-  Enable Tooltip: Op Android 13 en hoger wordt ook het voorbeeld in recente apps verborgen.
+  Enable Tooltip: "Vraagt om je vingerafdruk, gezicht, pincode, patroon of wachtwoord wanneer je terugkeert naar OpenTubeX. Op Android 13 en hoger wordt ook het voorbeeld in recente apps verborgen."
   Lock After: "Vergrendelen na"
   Immediately: "Onmiddellijk"
   1 Minute: "1 minuut"

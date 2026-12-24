@@ -3565,8 +3565,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: 모든 다운로드에서 yt-dlp에 전달할 추가 명령줄 인수입니다. 예를 들면 --cookies-from-browser firefox입니다.
     Concurrent Downloads: 동시에 실행할 수 있는 yt-dlp 작업의 최대 개수입니다.
     Bandwidth Limit: 이 제한을 동시 작업 간에 나누어 대기열의 총 전송 속도를 제한합니다. 제한하지 않으려면 0을 입력하세요.
-    Remove Listened Episodes: 충분히 듣거나 시청함으로 표시하면 에피소드가 시청한 것으로 간주됩니다. 기록과 얼마나 들어야 하는지는 개인정보 설정에서 지정합니다. 재생 중에는 해당 페이지를 나갈 때까지 아무것도 제거되지 않습니다. 다른 다운로드는 유지됩니다.
-    Remove Watched Videos: 충분히 시청하거나 시청함으로 표시하면 다운로드가 시청한 것으로 간주됩니다. 기록과 얼마나 시청해야 하는지는 개인정보 설정에서 지정합니다. 재생 중에는 해당 페이지를 나갈 때까지 아무것도 제거되지 않습니다. 다른 사이트의 다운로드도 포함됩니다. 재생목록 다운로드, 동영상의 일부, RSS 에피소드는 유지됩니다.
+    Remove Listened Episodes: 충분히 듣거나 시청함으로 표시하면 에피소드가 시청한 것으로 간주됩니다. 기록과 얼마나 들어야 하는지는 개인정보 설정에서 지정합니다. 아직 재생 중이면 해당 페이지를 나갈 때 제거됩니다. 다른 다운로드는 유지됩니다.
+    Remove Watched Videos: 충분히 시청하거나 시청함으로 표시하면 다운로드가 시청한 것으로 간주됩니다. 기록과 얼마나 시청해야 하는지는 개인정보 설정에서 지정합니다. 아직 재생 중이면 해당 페이지를 나갈 때 제거됩니다. 다른 사이트의 다운로드도 포함됩니다. 재생목록 다운로드, 동영상의 일부, RSS 에피소드는 유지됩니다.
   External Software Settings:
     yt-dlp Source: OpenTubeX는 시스템에 설치된 yt-dlp를 사용하거나 자체 yt-dlp 사본을 다운로드하여 관리할 수 있습니다. 자체 사본은 사용자 데이터 디렉터리에 저장됩니다.
     yt-dlp Channel: OpenTubeX에서 다운로드하고 관리할 yt-dlp 릴리스 채널을 선택하세요. 대부분의 사용자에게 안정 버전을 권장합니다.
@@ -4060,8 +4060,7 @@ App Icon:
 App Lock:
   Title: "앱 잠금"
   Enable: "화면 잠금 필요"
-  Enable Description: OpenTubeX로 돌아올 때 지문, 얼굴, PIN, 패턴 또는 비밀번호를 요청합니다.
-  Enable Tooltip: Android 13 이상에서는 최근 앱의 미리보기도 숨깁니다.
+  Enable Tooltip: "OpenTubeX로 돌아올 때 지문, 얼굴, PIN, 패턴 또는 비밀번호를 요청합니다. Android 13 이상에서는 최근 앱의 미리보기도 숨깁니다."
   Lock After: "잠금 시간"
   Immediately: "즉시"
   1 Minute: "1분"

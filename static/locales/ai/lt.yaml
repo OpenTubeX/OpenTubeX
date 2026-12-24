@@ -3602,8 +3602,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Papildomi komandų eilutės argumentai, perduodami yt-dlp kiekvienam atsisiuntimui, pavyzdžiui, --cookies-from-browser firefox.
     Concurrent Downloads: Didžiausias vienu metu vykdomų yt-dlp užduočių skaičius.
     Bandwidth Limit: Apriboja bendrą eilės perdavimo spartą, paskirstant šį limitą vienu metu vykdomoms užduotims. Jei apribojimo nereikia, įveskite 0.
-    Remove Listened Episodes: Epizodas laikomas peržiūrėtu, kai išklausote pakankamai arba pažymite jį kaip peržiūrėtą. Istorija ir tai, kiek reikia išklausyti, nustatomi privatumo nustatymuose. Atkūrimo metu niekas nepašalinama, kol nepaliekate puslapio. Kiti atsisiuntimai lieka.
-    Remove Watched Videos: Atsisiuntimas laikomas peržiūrėtu, kai peržiūrite pakankamai arba pažymite jį kaip peržiūrėtą. Istorija ir tai, kiek reikia peržiūrėti, nustatomi privatumo nustatymuose. Atkūrimo metu niekas nepašalinama, kol nepaliekate puslapio. Įtraukiami ir atsisiuntimai iš kitų svetainių. Grojaraščių atsisiuntimai, vaizdo įrašų dalys ir RSS epizodai lieka.
+    Remove Listened Episodes: Epizodas laikomas peržiūrėtu, kai išklausote pakankamai arba pažymite jį kaip peržiūrėtą. Istorija ir tai, kiek reikia išklausyti, nustatomi privatumo nustatymuose. Jei jis vis dar leidžiamas, pašalinamas, kai paliekate jo puslapį. Kiti atsisiuntimai lieka.
+    Remove Watched Videos: Atsisiuntimas laikomas peržiūrėtu, kai peržiūrite pakankamai arba pažymite jį kaip peržiūrėtą. Istorija ir tai, kiek reikia peržiūrėti, nustatomi privatumo nustatymuose. Jei jis vis dar leidžiamas, pašalinamas, kai paliekate jo puslapį. Įtraukiami ir atsisiuntimai iš kitų svetainių. Grojaraščių atsisiuntimai, vaizdo įrašų dalys ir RSS epizodai lieka.
   External Software Settings:
     yt-dlp Source: OpenTubeX gali naudoti sistemoje įdiegtą yt-dlp arba atsisiųsti ir tvarkyti savo yt-dlp kopiją, saugomą naudotojo duomenų kataloge.
     yt-dlp Channel: Pasirinkite, kurį yt-dlp leidimų kanalą OpenTubeX atsisiųs ir tvarkys. Daugumai naudotojų rekomenduojamas stabilus kanalas.
@@ -4106,8 +4106,7 @@ App Icon:
 App Lock:
   Title: "Programėlės užraktas"
   Enable: "Reikalauti ekrano užrakto"
-  Enable Description: Grįžus į „OpenTubeX“ paprašoma piršto antspaudo, veido, PIN kodo, atrakinimo piešinio arba slaptažodžio.
-  Enable Tooltip: „Android 13“ ir naujesnėse versijose peržiūra paslepiama ir paskutinių programėlių rodinyje.
+  Enable Tooltip: "Grįžus į „OpenTubeX“ paprašoma piršto antspaudo, veido, PIN kodo, atrakinimo piešinio arba slaptažodžio. „Android 13“ ir naujesnėse versijose peržiūra paslepiama ir paskutinių programėlių rodinyje."
   Lock After: "Užrakinti po"
   Immediately: "Iš karto"
   1 Minute: "1 minutės"

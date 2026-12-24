@@ -3054,8 +3054,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Additional command line arguments passed to yt-dlp for every download, for example --cookies-from-browser firefox.
     Concurrent Downloads: The maximum number of yt-dlp jobs that may run at once.
     Bandwidth Limit: Caps the queue's combined transfer rate by dividing this limit between concurrent jobs. Enter 0 for no limit.
-    Remove Listened Episodes: An episode counts as watched when you listen far enough or mark it as watched. Watch history and how far you need to listen are set in the Privacy settings. During playback, nothing is removed until you leave the page. Other downloads are kept.
-    Remove Watched Videos: A download counts as watched when you watch far enough or mark it as watched. Watch history and how far you need to watch are set in the Privacy settings. During playback, nothing is removed until you leave the page. Downloads from other sites are included. Playlist downloads, parts of videos, and RSS episodes are kept.
+    Remove Listened Episodes: An episode counts as watched when you listen far enough or mark it as watched. Watch history and how far you need to listen are set in the Privacy settings. If it is still playing, it is removed when you leave its page. Other downloads are kept.
+    Remove Watched Videos: A download counts as watched when you watch far enough or mark it as watched. Watch history and how far you need to watch are set in the Privacy settings. If it is still playing, it is removed when you leave its page. Downloads from other sites are included. Playlist downloads, parts of videos, and RSS episodes are kept.
   External Software Settings:
     yt-dlp Source: OpenTubeX can either use the yt-dlp installed on your system or download and manage its own copy of yt-dlp, which is stored in the user data directory.
     yt-dlp Channel: Select which yt-dlp release channel OpenTubeX downloads and manages. Stable is recommended for most users.
@@ -3448,8 +3448,7 @@ App Icon:
 App Lock:
   Title: "App lock"
   Enable: "Require screen lock"
-  Enable Description: Asks for your fingerprint, face, PIN, pattern, or password when you return to OpenTubeX.
-  Enable Tooltip: On Android 13 and later, also hides its preview in recent apps.
+  Enable Tooltip: "Asks for your fingerprint, face, PIN, pattern, or password when you return to OpenTubeX. On Android 13 and later, also hides its preview in recent apps."
   Lock After: "Lock after"
   Immediately: "Immediately"
   1 Minute: "1 minute"
