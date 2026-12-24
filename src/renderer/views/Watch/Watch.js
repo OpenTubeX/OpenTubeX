@@ -784,6 +784,11 @@ export default defineComponent({
     defaultInterval: function () {
       return this.$store.getters.getDefaultInterval
     },
+    // The placeholder of a video that starts in full window covers the
+    // window, so the page around the player never shows while it loads.
+    loadingInFullWindow: function () {
+      return this.isLoading && this.startNextVideoInFullwindow && !this.customShortsPlayerActive && this.isTabPresented
+    },
     defaultViewingMode: function () {
       // The TV layout plays every video over the whole screen.
       if (this.tvLayout) return 'fullwindow_always_on'
@@ -1199,6 +1204,12 @@ export default defineComponent({
         }
       }
     },
+    loadingInFullWindow: {
+      immediate: true,
+      handler(covers) {
+        this.setLoadingInFullWindow(covers)
+      }
+    },
     isTabPresented: {
       immediate: true,
       handler() {
@@ -1462,6 +1473,7 @@ export default defineComponent({
     if (isOverlayScrollTopOutOfBounds(rail, contentEnd)) clampOverlayScrollTop(rail, contentEnd)
   },
   beforeUnmount: function () {
+    this.setLoadingInFullWindow(false)
     // A load still in progress must not go on after the tab closes, and a
     // player still waiting for its turn must leave the queue
     this.videoLoadGeneration++
@@ -1858,6 +1870,20 @@ export default defineComponent({
       addAppExitTask(this.saveBeforeAppExit)
       if (!process.env.IS_ELECTRON) {
         this.activateWatchRuntime()
+      }
+    },
+
+    // Raises the page above the navigation, as the full-window player does
+    // once it replaces the placeholder. Another tab's Watch page may own the
+    // class by then.
+    setLoadingInFullWindow: function (covers) {
+      const owner = String(this.tabId)
+      if (covers) {
+        document.body.dataset.watchLoadingFullWindowOwner = owner
+        document.body.classList.add('watchLoadingFullWindow')
+      } else if (document.body.dataset.watchLoadingFullWindowOwner === owner) {
+        delete document.body.dataset.watchLoadingFullWindowOwner
+        document.body.classList.remove('watchLoadingFullWindow')
       }
     },
 

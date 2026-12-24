@@ -105,6 +105,7 @@
           <div
             v-else-if="isLoading"
             class="videoPlayer videoPlayerPlaceholder ft-shimmer"
+            :class="{ startsInFullWindow: loadingInFullWindow }"
             data-tab-loading-indicator
           >
             <div

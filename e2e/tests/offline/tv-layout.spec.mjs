@@ -144,12 +144,27 @@ test('a video plays on the whole screen, where Back shows what plays next and th
   await page.keyboard.press('ArrowRight')
   await pressUntilFocused(page, 'ArrowDown', page.locator(`${activeTab} [data-home-section="continueWatching"] .mediaGrid a`))
   await pressUntilFocused(page, 'ArrowLeft', card)
+  // The video never shows inside the page first: its loading placeholder and
+  // then its player fill the window on every frame.
+  await page.evaluate(selector => {
+    window.inlinePlayerFrames = 0
+    const countInlineFrame = () => {
+      const rect = document.querySelector(selector)?.getBoundingClientRect()
+      if (rect && (rect.width < window.innerWidth || rect.height < window.innerHeight)) window.inlinePlayerFrames++
+      window.inlinePlayerFrameRequest = requestAnimationFrame(countInlineFrame)
+    }
+    countInlineFrame()
+  }, `${activeTab} :is(.ftVideoPlayer, .videoPlayerPlaceholder)`)
   await page.keyboard.press('Enter')
 
   await expect(page).toHaveURL(new RegExp(`#/watch/${watchHistoryEntry.videoId}`))
   const player = page.locator(`${activeTab} .ftVideoPlayer`)
   await expect(player).toHaveClass(/\bfullWindow\b/)
   await waitForPlayback(page)
+  expect(await page.evaluate(() => {
+    cancelAnimationFrame(window.inlinePlayerFrameRequest)
+    return window.inlinePlayerFrames
+  })).toBe(0)
   await expect(player).toBeFocused()
 
   const watch = await page.evaluateHandle(findWatchComponent)

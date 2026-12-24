@@ -216,6 +216,19 @@
     border-radius: calc(12px * var(--ui-roundness));
   }
 
+  // A video that starts in full window loads there too, so the page around
+  // the player never shows. Matches the full-window player's box.
+  .videoPlayerPlaceholder.startsInFullWindow {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    aspect-ratio: auto;
+    inline-size: auto;
+    max-inline-size: none;
+    margin: 0;
+    border-radius: 0;
+  }
+
   .videoArea {
     .videoPlayer {
       .videoThumbnail {
@@ -2179,4 +2192,10 @@
 
 :global(:root[data-app-hidden] .videoLayout.shortsPlayerActive .shortsSkeleton::before) {
   animation-play-state: paused;
+}
+
+// Above the navigation, like the full-window player the placeholder stands in for
+:global(body.watchLoadingFullWindow .app > .routerView) {
+  position: relative;
+  z-index: 1000;
 }

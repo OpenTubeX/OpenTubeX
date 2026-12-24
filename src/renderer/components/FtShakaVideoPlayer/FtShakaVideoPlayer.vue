@@ -2534,6 +2534,8 @@ onMounted(async () => {
     if (presentation.androidFullscreenHostActive.value) presentationModes.setStartInFullscreen(false)
   }
 
+  fullWindow.registerFullWindowListener()
+
   screenWakeBinding = playbackScreenWake?.bindVideo(videoElement, () =>
     !musicAudio.audioPlayerMode.value && !scrollMiniPlayer.scrollMiniPlayerDismissed.value && (autoPictureInPicture.isActiveTab.value || isCrossTabMiniPlayerPresented.value)
   )

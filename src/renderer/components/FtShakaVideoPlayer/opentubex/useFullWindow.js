@@ -37,14 +37,24 @@ export function useFullWindow({
   const fullWindowPlaceholderHeight = ref(0)
   /** @type {Animation|null} */
   let fullWindowAnimation = null
-  // The setFullWindow listener is only attached once the shaka UI is built. An
+  // The setFullWindow listener is attached once the player is mounted. An
   // early isActiveTab tick can run applyPendingPresentationModes before then, so
   // gate the full-window request on the listener being ready to avoid consuming
   // (and dropping) the startup flag while nothing is listening for the event.
   let fullWindowListenerReady = false
+  // A video that starts in full window has no inline player to grow from.
+  let skipNextFullWindowAnimation = false
 
-  function registerFullWindowButton() {
+  /**
+   * Listens for full-window requests. The listener needs the mounted container
+   * but not the Shaka UI, so a video that starts in full window is laid out
+   * there before its first paint.
+   */
+  function registerFullWindowListener() {
     events.addEventListener('setFullWindow', async (/** @type {CustomEvent} */ event) => {
+      const skipAnimation = skipNextFullWindowAnimation
+      skipNextFullWindowAnimation = false
+
       // Moving the player while its overflow menu is open can leave both the
       // menu DOM and its submenu state stuck. Reset both synchronously; the
       // public hide method uses a timer and can otherwise lose a race with
@@ -55,7 +65,7 @@ export function useFullWindow({
       fullWindowAnimation = null
 
       const playerContainer = container.value
-      const shouldAnimate = playerContainer !== null && !isReducedMotionEnabled()
+      const shouldAnimate = !skipAnimation && playerContainer !== null && !isReducedMotionEnabled()
       const animationDuration = shouldAnimate
         ? FULL_WINDOW_ANIMATION_DURATION_MS / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed)
         : FULL_WINDOW_ANIMATION_DURATION_MS
@@ -124,10 +134,22 @@ export function useFullWindow({
       })
     })
 
-    // The handoff keeps watching for portrait until this player can handle rotation.
-    rotationFullscreen.adoptAndroidRotationFullscreen()
     fullWindowListenerReady = true
     applyPendingPresentationModes()
+  }
+
+  /** Enters full window for a video that starts there, without the animation. */
+  function startInFullWindow() {
+    skipNextFullWindowAnimation = true
+    events.dispatchEvent(new CustomEvent('setFullWindow', { detail: true }))
+  }
+
+  function registerFullWindowButton() {
+    // The handoff keeps watching for portrait until this player can handle rotation.
+    rotationFullscreen.adoptAndroidRotationFullscreen()
+    applyPendingPresentationModes()
+    // The chapters button did not exist yet when a video started in full window.
+    if (presentation.fullWindowEnabled.value) chaptersOverlay.syncChapterOverlayButton()
 
     /**
      * @implements {shaka.extern.IUIElement.Factory}
@@ -149,7 +171,9 @@ export function useFullWindow({
     getFullWindowAnimation: () => fullWindowAnimation,
     setFullWindowAnimation: value => { fullWindowAnimation = value },
     getFullWindowListenerReady: () => fullWindowListenerReady,
+    registerFullWindowListener,
     registerFullWindowButton,
+    startInFullWindow,
   }
 }
 
