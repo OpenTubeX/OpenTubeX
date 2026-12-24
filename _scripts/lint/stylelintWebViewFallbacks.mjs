@@ -241,24 +241,31 @@ precedingFallbackRule.messages = precedingFallbackMessages
 
 const linearEasingName = 'opentubex/linear-easing-fallback'
 const linearEasingMessages = stylelint.utils.ruleMessages(linearEasingName, {
-  rejected: prop => `WebViews before Chrome 113 drop every transition and animation that uses ${prop}. Declare it with a cubic-bezier() in @supports not (transition-timing-function: linear(0, 1)) in this file.`
+  rejected: prop => `WebViews before Chrome 113 drop every transition and animation that uses ${prop}. Declare it with a cubic-bezier() in @supports not (transition-timing-function: linear(0, 1)) after it, under the same selector.`
 })
 
 /** @type {import('stylelint').Rule} */
 const linearEasingRule = primary => (root, result) => {
   if (!stylelint.utils.validateOptions(result, linearEasingName, { actual: primary, possible: [true] })) return
-  const fallbacks = new Set()
-  root.walkAtRules('supports', rule => {
-    if (!/^not\s/i.test(rule.params) || !LINEAR_EASING.test(rule.params)) return
-    rule.walkDecls(decl => {
-      if (!LINEAR_EASING.test(decl.value)) fallbacks.add(decl.prop)
-    })
-  })
+  const isFallbackBlock = node => node.type === 'atrule' && node.name === 'supports' &&
+    /^not\s/i.test(node.params) && LINEAR_EASING.test(node.params)
+  /** Easings that still need a fallback, by property and the rules around them */
+  const missing = new Map()
   root.walkDecls(/^--/, decl => {
-    if (LINEAR_EASING.test(decl.value) && !fallbacks.has(decl.prop)) {
-      stylelint.utils.report({ ruleName: linearEasingName, result, node: decl, message: linearEasingMessages.rejected(decl.prop), word: decl.prop })
+    const scope = [decl.prop]
+    let isFallback = false
+    for (let node = decl.parent; node && node.type !== 'root'; node = node.parent) {
+      if (isFallbackBlock(node)) isFallback = true
+      else scope.push(node.type === 'atrule' ? `@${node.name} ${node.params}` : node.selector)
     }
+    const key = JSON.stringify(scope)
+    if (LINEAR_EASING.test(decl.value)) missing.set(key, [...missing.get(key) ?? [], decl])
+    // Only a later declaration overrides the easing
+    else if (isFallback) missing.delete(key)
   })
+  for (const decl of [...missing.values()].flat()) {
+    stylelint.utils.report({ ruleName: linearEasingName, result, node: decl, message: linearEasingMessages.rejected(decl.prop), word: decl.prop })
+  }
 }
 linearEasingRule.ruleName = linearEasingName
 linearEasingRule.messages = linearEasingMessages
