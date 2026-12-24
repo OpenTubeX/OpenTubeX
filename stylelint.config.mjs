@@ -133,6 +133,7 @@ export default {
     'opentubex/relative-color-fallback': true,
     'opentubex/popover-open-alone': true,
     'opentubex/preceding-fallback': true,
+    'opentubex/linear-easing-fallback': true,
     'opentubex/no-layout-animation-properties': [true, {
       ignoreProperties: ['display', 'visibility', 'content-visibility', 'overlay']
     }],
