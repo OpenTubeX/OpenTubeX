@@ -545,9 +545,13 @@ test.describe('fullscreen playlist dock', () => {
   })
 
   test('keeps compact watched labels and playlist menus clear of other controls', async ({ app, page }) => {
+    test.setTimeout(120_000)
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     await openFullscreenPlaylistVideo(page)
+    // Ending the 30-second demo on a slow run would play the queued video, and
+    // its row would leave the queue together with the open menu.
+    await (await waitForPlayback(page)).evaluate(video => video.pause())
 
     const playlist = page.locator('.watchVideoPlaylist.resizablePlaylist')
     const item = playlist.locator('.playlistItem').first()
