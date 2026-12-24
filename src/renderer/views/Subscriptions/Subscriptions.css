@@ -216,11 +216,12 @@
 }
 
 .subscriptionsHeader.singleRow .headerRow {
+  flex-wrap: nowrap;
   justify-content: flex-start;
 }
 
-/* Deciding whether everything fits onto one line relies on the natural widths,
-   so nothing may shrink or wrap while it does */
+/* Fitting everything onto one line relies on the natural widths, so nothing may
+   shrink or wrap, apart from a shortened refresh status (`fitHeaderActions`) */
 .subscriptionsHeader.singleRow .headerRow > * {
   flex-shrink: 0;
 }
@@ -229,6 +230,11 @@
 .subscriptionsHeader.singleRow .tabsRow,
 .subscriptionsHeader.singleRow .tabs {
   flex-wrap: nowrap;
+}
+
+/* As wide as the room beside the title, whatever the actions need */
+.subscriptionsHeader.singleRow .feedTabsControlsRow {
+  flex-basis: 0;
 }
 
 .subscriptionsHeader.singleRow .feedTabsControlsRow > * {
@@ -241,6 +247,14 @@
 
 .subscriptionsHeader.singleRow .headerActions {
   margin-inline-start: auto;
+}
+
+/* Names the row to outrank the rule for its children above */
+/* stylelint-disable-next-line selector-max-compound-selectors */
+.subscriptionsHeader.singleRow .feedTabsControlsRow > .headerActions[data-status-mode='date'],
+.subscriptionsHeader.singleRow .headerActions[data-status-mode='date'] .headerRefreshWidget {
+  flex-shrink: 1;
+  min-inline-size: 0;
 }
 
 .selectedTab {
@@ -692,6 +706,30 @@
   text-overflow: ellipsis;
 }
 
+/* Without its label, which only screen readers get then, like on phones
+   (`fitHeaderActions`) */
+.headerRow[data-select-mode='compact'] .headerControls .headerSortSelect {
+  flex-basis: 170px;
+  inline-size: 170px;
+}
+
+.headerRow[data-select-mode='compact'] .headerSortSelect :deep(.select-text) {
+  padding-inline-start: 36px;
+}
+
+.headerRow[data-select-mode='compact'] .headerSortSelect :deep(.select-label) {
+  max-inline-size: 16px;
+}
+
+.headerRow[data-select-mode='compact'] .headerSortSelect :deep(.select-label-text) {
+  position: absolute;
+  block-size: 1px;
+  inline-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* The platform names and icons explain the filter, so its label is only for
    screen readers, and the select fits its longest name */
 .headerControls .headerFilterSelect {
@@ -730,6 +768,11 @@
   .headerControls .headerFilterSelect {
     max-inline-size: 36px;
   }
+}
+
+/* Without room beside the tabs on wide screens (`fitHeaderActions`) */
+.headerRow[data-select-mode='compact'] .headerControls .headerFilterSelect {
+  max-inline-size: 36px;
 }
 
 /* Beside another button, Mark all as seen can leave less than its name needs */

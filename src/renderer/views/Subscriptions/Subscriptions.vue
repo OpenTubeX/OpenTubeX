@@ -1840,6 +1840,16 @@ const viewControlsBesideTitle = computed(() => narrowHeader.value && (currentTab
 const compactTabs = ref(false)
 // The width of the tabs at their full size, measured while they have it
 let fullTabsWidth = 0
+// The room for the actions beside the title and tabs
+let oneRowActionsRoom = 0
+/**
+ * The least room that puts the actions beside the tabs, which fits those of
+ * every feed at their smallest (`fitHeaderActions`): the icon of Mark all as
+ * seen, with a refresh status of 220px or the New feed's controls.
+ */
+const ONE_ROW_ACTIONS_MIN_WIDTH = 310
+/** The RSS and platform feeds have a button and a filter beside their status. */
+const ONE_ROW_FILTER_ACTIONS_MIN_WIDTH = 390
 const WIDE_HEADER_QUERY = '(width > 680px)'
 let headerResizeObserver = null
 
@@ -1875,20 +1885,20 @@ function contentBoxWidth(element) {
 
 /**
  * The tabs and actions sit next to the page title while all three fit onto one
- * line. Otherwise the tabs and actions move together below the title. The
- * single row layout doesn't let its children shrink and the tabs are measured
- * through their content, so the measurement is stable in both layouts.
+ * line. Otherwise the tabs and actions move together below the title. This only
+ * depends on the title and tabs, not on the actions of the current feed, so
+ * switching feeds doesn't move the tabs. The actions shrink into the room that
+ * is left (`fitHeaderActions`). The single row layout doesn't let the title and
+ * tabs shrink, so the measurement is stable in both layouts.
  */
 function updateHeaderFitsOneRow() {
   const row = headerRowRef.value
-  const feedTabsControlsRow = feedTabsControlsRowRef.value
-  const tabsRow = tabsRowRef.value
+  const title = row?.querySelector('.pageTitle')
   const tabs = tabsContainerRef.value?.$el
 
   if (
     !(row instanceof HTMLElement) ||
-    !(feedTabsControlsRow instanceof HTMLElement) ||
-    !(tabsRow instanceof HTMLElement) ||
+    !(title instanceof HTMLElement) ||
     !(tabs instanceof HTMLElement) ||
     row.getClientRects().length === 0
   ) {
@@ -1897,34 +1907,30 @@ function updateHeaderFitsOneRow() {
 
   // Phones only show the icon of Mark all as seen, unless its label fits beside the title
   row.dataset.markAllSeenLabel = mobileHeaderLayout.matches ? 'hidden' : 'shown'
+  row.dataset.selectMode = 'full'
 
   if (!compactTabs.value) {
     // At their full size, with icons and labels
     tabs.dataset.labelMode = 'full'
     fullTabsWidth = singleLineWidth(tabs)
   }
-  const tabsRowWidth = singleLineWidth(tabsRow, child => {
-    return child === tabs ? fullTabsWidth : child.getBoundingClientRect().width
-  })
-  const feedTabsControlsRowWidth = singleLineWidth(feedTabsControlsRow, child => {
-    if (child === tabsRow) return tabsRowWidth
-    return child.matches('.headerActions') ? actionsNaturalWidth(child) : child.getBoundingClientRect().width
-  })
-  const requiredWidth = singleLineWidth(row, child => {
-    // The grouped row stretches across the header in the split layout
-    return child === feedTabsControlsRow
-      ? feedTabsControlsRowWidth
-      : child.getBoundingClientRect().width
-  })
 
   // Fractional widths throughout, as rounding the available space up would let
-  // the single row layout overflow, which puts the tabs onto a second line again
+  // the single row layout overflow
+  const rowWidth = contentBoxWidth(row)
+  const columnGap = Number.parseFloat(getComputedStyle(row).columnGap) || 0
+  oneRowActionsRoom = rowWidth - title.getBoundingClientRect().width - fullTabsWidth - 2 * columnGap
+
   // Phones keep the tabs below the title, as only some feeds would fit there.
-  headerFitsOneRow.value = !mobileHeaderLayout.matches && requiredWidth <= contentBoxWidth(row)
-  // Below the title, the tabs and their row get a line of their own. The phone
-  // layout's tabs are compact already.
+  headerFitsOneRow.value = !mobileHeaderLayout.matches && oneRowActionsRoom >= (
+    visibleTabs.value.some(tab => tab === 'feeds' || tab === 'platforms')
+      ? ONE_ROW_FILTER_ACTIONS_MIN_WIDTH
+      : ONE_ROW_ACTIONS_MIN_WIDTH
+  )
+  // Below the title, the tabs get a line of their own. The phone layout's tabs
+  // are compact already.
   compactTabs.value = window.matchMedia(WIDE_HEADER_QUERY).matches && !headerFitsOneRow.value &&
-    tabsRowWidth > contentBoxWidth(feedTabsControlsRow)
+    fullTabsWidth > rowWidth
 
   updateActionsBesideTitle(row)
   updateMarkAllSeenBesideTitle(row)
@@ -1949,8 +1955,20 @@ function actionsNaturalWidth(actions) {
 }
 
 /**
+ * The natural width of the actions with Mark all as seen, wherever it is.
+ * @param {HTMLElement} row
+ * @param {HTMLElement} actions
+ */
+function actionsWidthWithMarkAllSeen(row, actions) {
+  const markAllSeen = row.querySelector('.markAllSeenButton')
+  const width = actionsNaturalWidth(actions)
+  if (markAllSeen === null || actions.contains(markAllSeen)) return width
+  return width + markAllSeen.getBoundingClientRect().width + (Number.parseFloat(getComputedStyle(actions).columnGap) || 0)
+}
+
+/**
  * The title and actions keep their natural widths beside each other, so they
- * measure the same in both layouts. Mark all as seen counts wherever it is.
+ * measure the same in both layouts.
  * @param {HTMLElement} row
  */
 function updateActionsBesideTitle(row) {
@@ -1967,12 +1985,8 @@ function updateActionsBesideTitle(row) {
   }
 
   const columnGap = Number.parseFloat(getComputedStyle(row).columnGap) || 0
-  let actionsWidth = actionsNaturalWidth(actions)
-  const markAllSeen = row.querySelector('.markAllSeenButton')
-  if (markAllSeen !== null && !actions.contains(markAllSeen)) {
-    actionsWidth += markAllSeen.getBoundingClientRect().width + (Number.parseFloat(getComputedStyle(actions).columnGap) || 0)
-  }
-  actionsBesideTitle.value = title.getBoundingClientRect().width + columnGap + actionsWidth <= contentBoxWidth(row)
+  actionsBesideTitle.value = title.getBoundingClientRect().width + columnGap +
+    actionsWidthWithMarkAllSeen(row, actions) <= contentBoxWidth(row)
 }
 
 /**
@@ -2078,18 +2092,30 @@ function fitTabLabels(tabs) {
 const PHONE_HEADER_LINE_SIZE = 48
 
 /**
- * On phones, the refresh status shows only the date of the next refresh once
- * its whole text would make the header taller, which would move the tabs when
- * switching between feeds.
+ * Shortens the actions where they would move the tabs, which stay in place when
+ * switching between feeds. On phones, the refresh status shows only the date of
+ * the next refresh once its whole text would make the header taller. Beside the
+ * tabs, Mark all as seen loses its label first, then the filter its name or the
+ * sort control its label, and then the status shortens.
  */
-function fitRefreshStatus() {
-  const actions = headerRowRef.value?.querySelector('.headerActions')
-  if (!(actions instanceof HTMLElement)) return
+function fitHeaderActions() {
+  const row = headerRowRef.value
+  const actions = row?.querySelector('.headerActions')
+  if (!(row instanceof HTMLElement) || !(actions instanceof HTMLElement)) return
 
   actions.dataset.statusMode = 'full'
-  if (mobileHeaderLayout.matches && actions.getBoundingClientRect().height > PHONE_HEADER_LINE_SIZE) {
-    actions.dataset.statusMode = 'date'
+  if (mobileHeaderLayout.matches) {
+    if (actions.getBoundingClientRect().height > PHONE_HEADER_LINE_SIZE) actions.dataset.statusMode = 'date'
+    return
   }
+  if (!headerFitsOneRow.value) return
+
+  row.dataset.markAllSeenLabel = 'shown'
+  row.dataset.selectMode = 'full'
+  const tooWide = () => actionsWidthWithMarkAllSeen(row, actions) > oneRowActionsRoom
+  if (tooWide()) row.dataset.markAllSeenLabel = 'hidden'
+  if (tooWide()) row.dataset.selectMode = 'compact'
+  if (tooWide()) actions.dataset.statusMode = 'date'
 }
 
 /**
@@ -2292,7 +2318,7 @@ function updateHeaderCollapse() {
 
 function updateHeaderLayout() {
   updateHeaderFitsOneRow()
-  fitRefreshStatus()
+  fitHeaderActions()
   updateGroupsBesideNewFeedTabs()
   for (const tabs of headerRef.value?.querySelectorAll('.tabs, .newFeedTabs') ?? []) {
     fitTabLabels(tabs)
@@ -2308,7 +2334,7 @@ watch(() => [...pageTabs.value, ...visibleNewFeedTabs.value, ...platformFeedTabs
 // A shortened status keeps the row's size when its text changes, which would
 // leave it shortened once the whole text fits again
 watch(() => [currentTabPanel.value?.lastRefreshTimestamp, currentTabPanel.value?.nextAutoRefreshTimestamp], () => {
-  nextTick(fitRefreshStatus)
+  nextTick(fitHeaderActions)
 })
 
 function observeHeaderRow() {
