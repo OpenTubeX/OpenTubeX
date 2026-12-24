@@ -92,13 +92,17 @@ test.describe('sorted by date', () => {
     })).toBe(true)
     await expectFilledViewport(scroller)
 
-    await scroller.evaluate(element => { element.scrollTop = element.scrollHeight / 2 })
+    // Scrolling on in steps renders rows ahead and leaves the ones behind, also
+    // the focused one, which a click on a video leaves behind
+    await scroller.evaluate(element => { element.scrollTop = 0 })
+    await rowOf(scroller, 0).locator('a[href]').first().focus()
+    await scroller.evaluate(async element => {
+      for (let step = 0; step < 60; step++) {
+        element.scrollBy(0, element.clientHeight * 2)
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      }
+    })
     await expectFilledViewport(scroller)
-    // Scrolling on in small steps renders the next rows ahead of the viewport
-    for (let step = 0; step < 4; step++) {
-      await scroller.evaluate(element => element.scrollBy(0, element.clientHeight * 3))
-      await expectFilledViewport(scroller)
-    }
     await expect(rowOf(scroller, 0)).toHaveCount(0)
 
     // The progress bar shows the video it was clicked on

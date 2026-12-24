@@ -176,6 +176,8 @@ export function usePlaylistRowWindow({ items, getKey, scroller, rowSelector, cur
       return
     }
 
+    // Trims also a focused row, as one that was clicked would keep every row
+    // after it. It is far out of view, and Tab continues in the list.
     const distance = Math.max(MIN_RENDER_DISTANCE, view.height * 2)
     const rowsAbove = countRowsAbove(rows, view.top)
     const rowsBelow = rows.length - countRowsAbove(rows, view.bottom)
@@ -184,9 +186,9 @@ export function usePlaylistRowWindow({ items, getKey, scroller, rowSelector, cur
     let nextStart = start
     let nextEnd = end
     if (view.top - renderedTop < distance) nextStart -= margin()
-    else if (rowsAbove > trimmed && !rows.slice(0, rowsAbove - kept).some(isInUse)) nextStart += rowsAbove - kept
+    else if (rowsAbove > trimmed) nextStart += rowsAbove - kept
     if (renderedBottom - view.bottom < distance) nextEnd += margin()
-    else if (rowsBelow > trimmed && !rows.slice(kept - rowsBelow).some(isInUse)) nextEnd -= rowsBelow - kept
+    else if (rowsBelow > trimmed) nextEnd -= rowsBelow - kept
     setRange(nextStart, nextEnd)
   }
 
@@ -204,11 +206,6 @@ export function usePlaylistRowWindow({ items, getKey, scroller, rowSelector, cur
       else low = middle + 1
     }
     return low
-  }
-
-  /** @param {HTMLElement} row */
-  function isInUse(row) {
-    return row.contains(document.activeElement) || row.querySelector('[aria-expanded="true"], [role="dialog"]') !== null
   }
 
   /** @param {Event} event */
