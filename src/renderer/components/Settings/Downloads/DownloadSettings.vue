@@ -46,8 +46,9 @@
         setting="deleteWatchedVideoDownloads"
         :title="t('Settings.Download Settings.Remove Watched Videos')"
         :description="isCapacitor
-          ? t('Tooltips.Download Settings.Remove Watched Videos')
-          : t('Tooltips.Download Settings.Remove Watched Videos To Trash')"
+          ? t('Settings.Download Settings.Remove Watched Videos Description')
+          : t('Settings.Download Settings.Remove Watched Videos To Trash Description')"
+        :tooltip="t('Tooltips.Download Settings.Remove Watched Videos')"
         :icon="['fas', 'eye']"
       />
       <FtSettingSwitchRow
@@ -55,8 +56,9 @@
         setting="deleteListenedEpisodeDownloads"
         :title="t('Settings.Download Settings.Remove Listened Episodes')"
         :description="isCapacitor
-          ? t('Tooltips.Download Settings.Remove Listened Episodes')
-          : t('Tooltips.Download Settings.Remove Listened Episodes To Trash')"
+          ? t('Settings.Download Settings.Remove Listened Episodes Description')
+          : t('Settings.Download Settings.Remove Listened Episodes To Trash Description')"
+        :tooltip="t('Tooltips.Download Settings.Remove Listened Episodes')"
         :icon="['fas', 'podcast']"
       />
     </div>

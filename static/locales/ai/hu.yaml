@@ -638,7 +638,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Vim-stílusú navigáció'
-      Description: 'Alapértelmezés szerint a J és a K görget, az F pedig címkéket jelenít meg, amelyek begépelésével megnyithat egy hivatkozást, ahogy a Vimiumban. A fókuszban lévő lejátszó megtartja a saját billentyűparancsait.'
+      Description: Alapértelmezés szerint a J és a K görget, az F pedig címkéket jelenít meg, amelyek begépelésével megnyithat egy hivatkozást, ahogy a Vimiumban.
+      Tooltip: A fókuszban lévő lejátszó megtartja a saját billentyűparancsait.
       Scroll Step: 'Vim-stílusú görgetési lépés'
       Scroll Step Description: 'Milyen messzire görget a J vagy a K (az alapértelmezett billentyűk) egyszeri lenyomása. Nagyobb lépés esetén a billentyű nyomva tartása is gyorsabban görget.'
     Open Profile List First:
@@ -669,6 +670,7 @@ Settings:
       Title Lines: "Cím sorainak száma"
       Unlimited: "Korlátlan"
     Switch to New Tabs: "Váltás az új lapokra"
+    Switch to New Tabs Description: A „Megnyitás új lapon” és a hivatkozásra {modifier}+kattintás az új lapra vált.
     Close Window With Last Tab: 'Ablak bezárása az utolsó lap bezárásakor'
     Preferred Video Codec: Előnyben részesített videokodek
     Fallback Video Codec: Tartalék videokodek
@@ -762,26 +764,30 @@ Settings:
       Auto-translate Descriptions: Leírások automatikus fordítása
       Auto-translate Posts: Bejegyzések automatikus fordítása
       Never Translate: Ne fordítsa az ilyen nyelvű szövegeket
+      Never Translate Tooltip: A fordítatlan videószövegek és az automatikus szinkronok is ezt a listát használják.
       Choose Language: Nyelv kiválasztása
-      Description: Az alkalmazás nyelvén írt szövegek már ki vannak zárva. Adja hozzá az összes többi nyelvet, amelyen tud olvasni. A fordítatlan videószövegek és az automatikus szinkronok is ezt a listát használják.
+      Description: Az alkalmazás nyelvén írt szövegek már ki vannak zárva. Adja hozzá az összes többi nyelvet, amelyen tud olvasni.
       Remove Language: A(z) {language} nyelvű szövegek ismételt fordítása
       Enable Live Chat Translations: "Élő csevegés fordításának engedélyezése"
       Auto-translate Live Chat: "Élő csevegés automatikus fordítása"
       Translation Service: "Fordítási szolgáltatás"
       YouTube: "YouTube"
       On This Device: "Ezen az eszközön"
-      Device Description: "A Mozilla nyelvi modelljeivel fordít, anélkül hogy bárhová szöveget küldene. Az egyes nyelvek modellje akkor töltődik le a(z) {host} címről, amikor először fordít az adott nyelvről."
+      Device Description: A Mozilla nyelvi modelljeivel fordít, anélkül hogy bárhová szöveget küldene.
+      Device Tooltip: Az egyes nyelvek modellje akkor töltődik le a(z) {host} címről, amikor először fordít az adott nyelvről.
       Language Models: "Letöltött nyelvi modellek"
       No Language Models: "Még nincs"
       Delete Language Model: "A(z) {source}–{target} nyelvi modell törlése"
       Download Language: "Nyelv letöltése"
-      Download Language Description: "Letölti a nyelv és az angol közötti modelleket, így a fordításához később nem kell letöltés. A két másik nyelv közötti fordítások az angolon keresztül történnek."
+      Download Language Description: Letölti a nyelv és az angol közötti modelleket, így a fordításához később nem kell letöltés.
+      Download Language Tooltip: A két másik nyelv közötti fordítások az angolon keresztül történnek.
       Downloading Language: "Letöltés: {language}"
       Keep Language Model Loaded: "A(z) {source}–{target} nyelvi modell betöltve tartása"
       Keep Loaded Description: "A kitűzött modellek az alkalmazás indulásakor betöltődnek és a memóriában maradnak, így a fordításaik azonnal elindulnak."
       Language Download Failed: "Nem sikerült letölteni a következő nyelv modelljeit: {language}"
       Download Models: "Nyelvi modellek letöltése"
-      Download Models Description: "Az „Amikor fordítok” csak az Ön által indított fordításokhoz tölt le, az automatikus fordítások pedig a letöltött modelleket használják. Az „Előbb rákérdez” a letöltött modellek frissítését is megakadályozza."
+      Download Models Description: Válassza ki, mikor tölthetők le és frissíthetők a nyelvi modellek.
+      Download Models Tooltip: Az „Amikor fordítok” csak az Ön által indított fordításokhoz tölt le, az automatikus fordítások pedig a letöltött modelleket használják. Az „Előbb rákérdez” a letöltött modellek frissítését is megakadályozza.
       Download Model Modes:
         Always: "Automatikusan"
         Manual: "Amikor fordítok"
@@ -856,7 +862,8 @@ Settings:
       Tooltip: Az animált képek lejátszása a hozzászólásokban és válaszokban anélkül, hogy föléjük kellene vinni az egeret. Csökkentett mozgásnál mozdulatlanok maradnak.
     Exact Publish Dates:
       Label: Pontos közzétételi dátumok megjelenítése
-      Description: Dátumok megjelenítése az olyan időpontok helyett, mint a „2 hete”. Azok a listák, amelyekhez a YouTube nem ad pontos dátumot, például a keresési találatok, megtartják a relatív időt. A feliratkozások hírfolyamaiban a legújabb videók a következő frissítéskor kapnak dátumot.
+      Description: Dátumok megjelenítése az olyan időpontok helyett, mint a „2 hete”.
+      Tooltip: Azok a listák, amelyekhez a YouTube nem ad pontos dátumot, például a keresési találatok, megtartják a relatív időt. A feliratkozások hírfolyamaiban a legújabb videók a következő frissítéskor kapnak dátumot.
     Days in Durations:
       Label: Napok megjelenítése a hosszú időtartamoknál
       Description: A legalább 24 órás idők megjelenítése „1:10:04:50” formában, elöl a napokkal, a „34:04:50” helyett.
@@ -1119,7 +1126,7 @@ Settings:
       Description: Válassza ki, hogy a lejátszó mennyit töltsön be előre a videóból, és mennyit tartson betöltve.
       Buffer Ahead Hint: A nagyobb előretöltési puffer hosszabb kapcsolatkiesések alatt is folytatja a lejátszást, de olyan videórészt is letölt, amelyet talán meg sem néz.
       Rewind Buffer Hint: A nagyobb visszatekerési puffer lehetővé teszi, hogy újbóli letöltés nélkül ugorjon vissza, de több memóriát használ.
-      Buffer Before Playing Hint: Ha lejátszás előtt megvárja, hogy az aktuális videóból nagyobb rész töltődjön be, az megelőzi az ismétlődő megakadásokat instabil kapcsolatnál, de a lejátszás lassabban indul, és tekerés után később folytatódik.
+      Buffer Before Playing Hint: Ha előbb több videó töltődik be, az megelőzi az ismétlődő megakadásokat, de a videók később indulnak, tekerés után is.
       Preset: Pufferelési előbeállítás
       Presets:
         Data Saver: Adattakarékos
@@ -1134,11 +1141,13 @@ Settings:
       Buffer Before Playing Tooltip: 'A videóból mennyinek kell betöltődnie, mielőtt a lejátszás elindul, vagy a puffer kiürülése után folytatódik. Alapértelmezett: {value}'
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Felbontáskorlát forgalomkorlátos hálózatokon"
+      Description: Mobilinterneten és más forgalomkorlátos hálózatokon a videók ezen a felbontáson vagy alacsonyabbon indulnak.
       No Limit: "Nincs korlát"
-      Tooltip: "Mobilinterneten és más forgalomkorlátos hálózatokon a videók ezen a felbontáson vagy alacsonyabbon indulnak. A lejátszóban továbbra is választhat magasabb felbontást."
+      Tooltip: A lejátszóban továbbra is választhat magasabb felbontást.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Felbontáskorlát roaming közben"
-      Tooltip: "Roaming közben a videók ezen a felbontáson vagy alacsonyabbon indulnak. Ha a hálózat forgalomkorlátos is, és a forgalomkorlátos hálózatok korlátja alacsonyabb, az érvényes. A lejátszóban továbbra is választhat magasabb felbontást."
+      Description: Roaming közben a videók ezen a felbontáson vagy alacsonyabbon indulnak.
+      Tooltip: Ha a hálózat forgalomkorlátos is, és a forgalomkorlátos hálózatok korlátja alacsonyabb, az érvényes. A lejátszóban továbbra is választhat magasabb felbontást.
     Enable DLNA Casting: "DLNA-átküldés engedélyezése"
     Skip Unavailable Playlist Videos: "Nem elérhető videók kihagyása a lejátszási listákban"
     Show Up Next Prompt: "Következő megjelenítése a videók vége előtt"
@@ -1259,6 +1268,7 @@ Settings:
     Upcoming Videos to Preload: "Előtöltendő videók száma"
     Upcoming RSS Episodes to Preload: "Előtöltendő RSS-epizódok száma"
     Concurrent Preloads: "Egyidejű előtöltések"
+    Concurrent Preloads Description: A videók és RSS-epizódok egyidejű előtöltésére használt yt-dlp-folyamatok legnagyobb száma.
     Ignore System Rotation Lock for Fullscreen: Rendszerszintű forgatászár figyelmen kívül hagyása teljes képernyőhöz
     Keep Status Bar Hidden in Fullscreen: "Állapotsor rejtve tartása teljes képernyőn"
     Swipe Left or Right to Seek in Fullscreen: Húzás balra vagy jobbra a tekeréshez teljes képernyőn
@@ -1403,7 +1413,11 @@ Settings:
       On Unmetered Networks: Nem forgalomkorlátos hálózaton
       While Charging: Töltés közben
     Remove Listened Episodes: Epizódletöltések eltávolítása meghallgatás után
+    Remove Listened Episodes Description: Törli az RSS- és podcastepizódok letöltéseit, amint megtekintettnek számítanak.
+    Remove Listened Episodes To Trash Description: A Lomtárba helyezi az RSS- és podcastepizódok letöltéseit, amint megtekintettnek számítanak.
     Remove Watched Videos: Letöltések eltávolítása megtekintés után
+    Remove Watched Videos Description: Törli a videó- és hangletöltéseket, amint megtekintettnek számítanak.
+    Remove Watched Videos To Trash Description: A Lomtárba helyezi a videó- és hangletöltéseket, amint megtekintettnek számítanak.
   Thumbnail Saving:
     Thumbnail Saving: Bélyegképek
     Enable: Bélyegképmentés engedélyezése
@@ -1604,7 +1618,7 @@ Settings:
     Cleanup Complete: Tárhelytisztítás befejezve
     Cleanup Failed: A tárhelytisztítás sikertelen
     Channel Index: Mentett csatornák
-    Channel Index Description: '{channels} adatai, videói, lejátszási listái és bejegyzései, amelyek a csatornaoldalakról, lejátszási listákból és a feliratkozások frissítéseiből lettek mentve offline használatra és keresésekhez.'
+    Channel Index Description: '{channels} adatai, videói, lejátszási listái és bejegyzései, offline használatra és keresésekhez mentve.'
     Clear Channel Index: Mentett csatornák törlése
     Clear Channel Index Confirmation: Törli a mentett csatornákat?
     Channel Index Effect: A csatornaoldalak többé nem nyílnak meg offline, és a parancspaletta nem találja meg a feliratkozásaid videóit, amíg újra nem lesznek mentve. A feliratkozásaid nem változnak.
@@ -1622,13 +1636,14 @@ Settings:
     Reset Recommendations Confirmation: Alaphelyzetbe állítod az ajánlásaidat?
     Reset Recommendations Effect: Az ajánlások elfelejtik, amit ezekből a videókból és a visszajelzéseidből tanultak. A megtekintési előzmények megmaradnak.
     Settings Data: Beállítások és fiókadatok
-    Settings Data Description: Alkalmazásbeállítások, egyéni témák, a szinkronizálási szerver állapota, valamint az itt leadott kedvelések, nemtetszések és szavazatok. Ellenőrzésükhöz vagy biztonsági mentésükhöz nyisd meg a profilmappát.
+    Settings Data Description: Alkalmazásbeállítások, egyéni témák, a szinkronizálási szerver állapota, valamint az itt leadott kedvelések, nemtetszések és szavazatok.
     Tab Sessions: Lapmunkamenetek
     Tab Sessions Description: A megnyitott lapok, amelyeket az OpenTubeX a következő indításkor visszaállít, és a nemrég bezártak, amelyeket újra megnyithatsz.
     Live Reminders: Élő közvetítések emlékeztetői
     Live Reminders Description: Ütemezett élő közvetítések és premierek, amelyekről értesítést kértél.
     Factory Reset: "Visszaállítás gyári állapotra"
-    Factory Reset Description: "Törli az összes beállítást, profilt, feliratkozást, lejátszási listát, előzményt, bejelentkezést, gyorsítótárat és befejezetlen letöltést erről az eszközről, így az OpenTubeX úgy indul, mint először."
+    Factory Reset Description: Törli az alkalmazás összes adatát erről az eszközről, a beállításokat, feliratkozásokat, lejátszási listákat és bejelentkezéseket is.
+    Factory Reset Effect: Törli az összes beállítást, profilt, feliratkozást, lejátszási listát, előzményt, bejelentkezést, gyorsítótárat és befejezetlen letöltést erről az eszközről, így az OpenTubeX úgy indul, mint először.
     Factory Reset Confirmation: "Visszaállítja az OpenTubeXet, és törli az összes adatát erről az eszközről?"
     Factory Reset Warning: "Ez nem vonható vissza, ezért előbb exportáljon biztonsági mentést, ha meg szeretné tartani az adatait. A befejezett letöltések, az egyéb mentett fájlok és a szinkronizálási kiszolgálón lévő adatok megmaradnak."
     Factory Reset Closing Hint: "Az OpenTubeX ezután bezárul. Nyissa meg újra a tiszta kezdéshez."
@@ -1676,6 +1691,7 @@ Settings:
     Hide Full Screen Video Title: Videó címének elrejtése teljes ablakos vagy teljes képernyős módban
     Blocked Items:
       Blocked Items: Letiltott elemek
+      Description: Válassza ki, mi történjen az alábbi listáknak megfelelő videókkal, lejátszási listákkal és csatornákkal.
       Hide: Elrejtés
       Blur: Elhomályosítás
       Show: Megjelenítés
@@ -2086,6 +2102,7 @@ Settings:
     Custom Color: Egyéni szín
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow-jelvény mindig látható
+    Always Show DeArrow Badge Description: A DeArrow gomb látható marad a DeArrow által módosított videókon, nem csak egérrel fölé mutatva.
     Segment Categories: Szegmenskategóriák
     Segment Categories Description: "Válassza ki minden szegmenstípushoz, hogy automatikusan kihagyja-e, előbb rákérdezzen-e, vagy csak megjelölje a tekerősávon, valamint a színét."
     Color Palette: "Színpaletta"
@@ -3053,9 +3070,9 @@ Tooltips:
     Add to YouTube Watch History: "Hozzáadja a lejátszott videókat a YouTube megtekintési előzményeihez, hogy az ajánlások tanuljanak belőlük, kivéve ha az előzmények szüneteltetve vannak a YouTube-on."
     YouTube Watch History: "Mentse-e a YouTube az ezzel a csatornával megnézett videókat minden eszközön. Ha kikapcsolja, a megtekintési előzmények szünetelnek a YouTube-on."
     Show Ratings From YouTube: "Az itt adott Tetszik és Nem tetszik értékelések mindig megjelennek. Ez a máshol adottakat is megjeleníti videóknál, hozzászólásoknál és egy csatorna legújabb bejegyzéseinél. Megtalálásukhoz a megnyitott videókat, hozzászólásokat és bejegyzéseket lekérdezi a YouTube-on a fiókoddal, így a YouTube megtudja, mit nyitsz meg, akkor is, ha az nem kerül be a megtekintési előzményeidbe. A szavazásokon leadott szavazatokat és a régebbi bejegyzések kedveléseit nem lehet lekérdezni."
-    Sync Subscriptions: "Mindkét irányban szinkronban tartja az „Összes csatorna” profilt és a YouTube-feliratkozásait. A YouTube-on való leiratkozás minden profilból eltávolítja a csatornát."
+    Sync Subscriptions: Mindkét irányban szinkronizálja az „Összes csatorna” profilt. A YouTube-on való leiratkozás minden profilból eltávolítja a csatornát.
     Sync Playlists: "A YouTube-lejátszási listái, a „Megnézendő” és a „Kedvelt videók” megjelennek a „Saját lejátszási listák” között, és az itt rajtuk végzett módosítások a YouTube-on is megtörténnek. Nem szinkronizálódnak a többi eszközére, és nem kerülnek bele, amikor az összes lejátszási listát exportálja, vagy biztonsági mentést készít az adatairól. Ha ezt kikapcsolja vagy kijelentkezik, hagyományos lejátszási listaként megtarthatja őket ezen az eszközön. A YouTube-on mindenképpen megmaradnak."
-    Play With Account: "A YouTube által bejelentkezés nélkül letiltott videókat, például a korhatárosakat, azonnal újra betölti a fiókoddal. A YouTube így látja, hogy lejátszod őket."
+    Play With Account: Bejelentkezést igénylő, például korhatáros videókhoz. A YouTube így látja, hogy lejátszod őket.
   General Settings:
     Translate Automatically: "Minden fordítás egy kérés a YouTube felé. Az automatikus fordítás sokkal több kérést küld, így nagyobb az esélye, hogy a YouTube ideiglenesen korlátozza a kapcsolatodról érkező kéréseket."
     Invidious Instance Credentials: 'Csak akkor szükséges, ha a példány felhasználónevet és jelszót kér. Csak ezen az eszközön tárolódnak, és csak ennek a példánynak lesznek elküldve.'
@@ -3064,7 +3081,7 @@ Tooltips:
       Az automatikus mód a legtöbb videót a YouTube visionOS-kliensével játssza le, amely gyorsabban indul és támogatja az automatikus minőséget. Az élő közvetítések és az általa nem lejátszható videók SABR-t használnak.
       A Csak SABR mindig a YouTube webes kliensét használja, amely lassabban indul, és nincs automatikus minősége.
     Title Lines: "A listákban és rácsokban a kiválasztott számú sorra rövidíti a videók és lejátszási listák címét három ponttal, hogy a kártyák egységesebbek legyenek. A teljes címet az egérmutatót fölé víve, vagy érintőképernyőn a videót, illetve a lejátszási listát megérintve és lenyomva tartva láthatja."
-    Switch to New Tabs: "A „Megnyitás új lapon” és a hivatkozásra {modifier}+kattintás az új lapra vált ahelyett, hogy a háttérben nyitná meg. Egy hivatkozásra középső gombbal kattintva továbbra is a háttérben nyílik meg."
+    Switch to New Tabs: Egy hivatkozásra középső gombbal kattintva továbbra is a háttérben nyílik meg.
     Close Window With Last Tab: 'Kikapcsolva az utolsó lap bezárása helyette új lapot nyit, így az ablak nyitva marad, amíg be nem zárod.'
     Preferred Video Codec: |
       Az automatikus mód azokat a kodekeket részesíti előnyben, amelyeket az eszköz hardveresen tud dekódolni.
@@ -3109,7 +3126,7 @@ Tooltips:
     IP Block Recovery Script Path: Az IP-cím letiltásának észlelésekor futtatandó parancsfájl elérési útja. Az OpenTubeX megvárja a befejezését, majd újratölti a videót. Ha a tartalék módszer engedélyezett, csak akkor fut le, ha az is sikertelen.
   Player Settings:
     Expanded Ambient Mode: "A fényt az egész ablakra kiterjeszti, és átengedi a navigáción és a lejátszó körüli kártyákon."
-    Navigation Keys Follow Focus: "A navigációs billentyűk, például a nyilak, a lejátszót vezérlik, amíg a lejátszón kívülre nem kattint, például a hozzászólásokra. Ezután az oldalt görgetik, amíg újra a lejátszóra nem kattint."
+    Navigation Keys Follow Focus: A nyilak és más navigációs billentyűk a lejátszót vezérlik, vagy az oldalt görgetik, miután a lejátszón kívülre kattintott.
     Video Volume Interval: "Mennyivel nő vagy csökken a hangerő minden alkalommal, amikor megnyomod a fel vagy le nyílbillentyűt, vagy görgetsz a módosításához."
     Rewind on Resume: "Szüneteltetett videó folytatásakor ennyi másodpercet ugrik vissza, hogy újra láthasd az utolsó pillanatokat. A kikapcsoláshoz állítsd 0-ra."
     Minimum Pause Before Rewinding: "Csak akkor teker vissza, ha a videó legalább ennyi ideig szünetelt. Állítsd 0-ra, hogy minden szünet után visszatekerjen."
@@ -3139,11 +3156,11 @@ Tooltips:
       Az egyszerre egy kérésre korlátozott adatfolyamok figyelmen kívül hagyják ezt a beállítást.
     Upcoming Videos to Preload: "Lekéri és gyorsítótárazza a yt-dlp adatfolyam-címeit legfeljebb ennyi következőként lejátszható videóhoz. A megtekintési várólista elsőbbséget élvez a lejátszási listákkal és ajánlásokkal szemben."
     Upcoming RSS Episodes to Preload: "Lekéri és gyorsítótárazza a yt-dlp adatfolyam-címeit legfeljebb ennyi, a megtekintési várólistából vagy egy lejátszási listából következőként lejátszható RSS-epizódhoz, hogy gyorsabban induljanak. A podcastszolgáltatók minden előtöltött epizódot letöltésnek számolhatnak."
-    Concurrent Preloads: "A videók és RSS-epizódok egyidejű előtöltésére használt yt-dlp-folyamatok legnagyobb száma. A magasabb értékek több processzort, memóriát és hálózati sávszélességet használnak."
+    Concurrent Preloads: A magasabb értékek több processzort, memóriát és hálózati sávszélességet használnak.
     Ignore System Rotation Lock for Fullscreen: A készülék fizikai elforgatásával léphet teljes képernyőre és ki onnan akkor is, ha az Android automatikus forgatása ki van kapcsolva.
     Keep Status Bar Hidden in Fullscreen: "Az állapotsor csak a képernyő széléről való húzáskor jelenjen meg, és egy pillanat múlva ismét rejtőzzön el. A lejátszó megérintése már nem jeleníti meg."
     Ask Before Preloading Large Playlists: "Megerősítést kér, mielőtt egy {count} videónál többet tartalmazó lejátszási lista összes videóját előtöltené."
-    Pause Preloading on Metered Networks: "Leállítja a következő videók és RSS-epizódok előtöltését, amíg mobilinternetet vagy más forgalomkorlátos hálózatot használ, és folytatja, amint a hálózat már nem forgalomkorlátos."
+    Pause Preloading on Metered Networks: Szünetelteti a következő videók és RSS-epizódok előtöltését mobilinterneten és más forgalomkorlátos hálózatokon.
     Enable Timestamp Notes: "Hozzáad a lejátszóhoz egy gombot, amely szünetelteti a videót, és megnyit egy jegyzetet, amely az aktuális pillanatra hivatkozik, valamint egy Jelölő hozzáadása gombot, amely szüneteltetés nélkül menti a pillanatot, így később fűzhetsz hozzá jegyzetet. Mindkettőhöz billentyűparancs is tartozik. A Jegyzetek oldal videók szerint gyűjti a jegyzeteket, ahol szerkesztheted őket, Markdownként másolhatod, fájlba mentheted, vagy asztali gépen hozzáadhatod az Obsidianhoz."
     Double-Tap the Sides to Skip: "Koppints duplán a videó jobb oldalára az előretekeréshez, vagy a bal oldalára a visszatekeréshez, a gyors előre- és visszatekerés időközével. Minden további koppintás ugyanazon az oldalon ismét teker."
     Double-Tap With Two Fingers to Skip Chapters: "Koppints duplán két ujjal a videó jobb oldalára a következő fejezetre ugráshoz, vagy a bal oldalára az aktuális fejezet elejére való visszatéréshez. Egy fejezet első 3 másodpercében a bal oldal ehelyett az előző fejezetre ugrik, így ismétléssel fejezetről fejezetre visszafelé haladhatsz."
@@ -3155,10 +3172,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Minden letöltésnél a yt-dlp számára átadott további parancssori argumentumok, például --cookies-from-browser firefox.
     Concurrent Downloads: Az egyszerre futtatható yt-dlp-feladatok legnagyobb száma.
     Bandwidth Limit: A várólista összesített átviteli sebességének korlátozása az érték egyidejű feladatok közötti elosztásával. A 0 korlátlan sebességet jelent.
-    Remove Listened Episodes: Törli egy RSS- vagy podcastepizód letöltését, amint a megtekintési előzmények megtekintettnek számítják, mert elég sokáig hallgatta, vagy megtekintettnek jelölte. A megtekintési előzmények és az, hogy meddig kell hallgatnia, az Adatvédelmi beállításokban állítható be. Ha még lejátszás alatt áll, akkor törlődik, amikor elhagyja az oldalát. A többi letöltés megmarad.
-    Remove Listened Episodes To Trash: A Lomtárba helyezi egy RSS- vagy podcastepizód letöltését, amint a megtekintési előzmények megtekintettnek számítják, mert elég sokáig hallgatta, vagy megtekintettnek jelölte. A megtekintési előzmények és az, hogy meddig kell hallgatnia, az Adatvédelmi beállításokban állítható be. Ha még lejátszás alatt áll, akkor kerül át, amikor elhagyja az oldalát. A többi letöltés megmarad.
-    Remove Watched Videos: Töröl egy videó- vagy hangletöltést, a más oldalakról származó médiát is beleértve, amint a megtekintési előzmények megtekintettnek számítják, mert elég sokáig nézte, vagy megtekintettnek jelölte. A megtekintési előzmények és az, hogy meddig kell néznie, az Adatvédelmi beállításokban állítható be. Ha még lejátszás alatt áll, akkor törlődik, amikor elhagyja az oldalát. A lejátszási listák letöltései, a videórészletek és az RSS-epizódok megmaradnak.
-    Remove Watched Videos To Trash: A Lomtárba helyez egy videó- vagy hangletöltést, a más oldalakról származó médiát is beleértve, amint a megtekintési előzmények megtekintettnek számítják, mert elég sokáig nézte, vagy megtekintettnek jelölte. A megtekintési előzmények és az, hogy meddig kell néznie, az Adatvédelmi beállításokban állítható be. Ha még lejátszás alatt áll, akkor kerül át, amikor elhagyja az oldalát. A lejátszási listák letöltései, a videórészletek és az RSS-epizódok megmaradnak.
+    Remove Listened Episodes: Egy epizód megtekintettnek számít, ha elég sokáig hallgatta, vagy megtekintettnek jelöli. A megtekintési előzmények és az, hogy meddig kell hallgatnia, az Adatvédelmi beállításokban állítható be. Lejátszás közben semmi sem törlődik, amíg el nem hagyja az oldalt. A többi letöltés megmarad.
+    Remove Watched Videos: Egy letöltés megtekintettnek számít, ha elég sokáig nézte, vagy megtekintettnek jelöli. A megtekintési előzmények és az, hogy meddig kell néznie, az Adatvédelmi beállításokban állítható be. Lejátszás közben semmi sem törlődik, amíg el nem hagyja az oldalt. A más oldalakról származó letöltésekre is vonatkozik. A lejátszási listák letöltései, a videórészletek és az RSS-epizódok megmaradnak.
   External Software Settings:
     yt-dlp Source: Az OpenTubeX használhatja a rendszerre telepített yt-dlp-t, vagy letöltheti és kezelheti a saját, a felhasználói adatok mappájában tárolt példányát.
     yt-dlp Channel: Válassza ki, melyik yt-dlp kiadási csatornát töltse le és kezelje az OpenTubeX. A legtöbb felhasználónak a Stable ajánlott.
@@ -3210,17 +3225,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Milyen gyakran frissíti automatikusan az OpenTubeX a más platformokon követett csatornáidat, amíg az alkalmazás nyitva van.
     Enable Twitch Page: "Twitch-oldalt ad a navigációhoz és a parancspalettához a kategóriák és élő csatornák böngészéséhez, valamint a Twitchen való kereséshez."
     PeerTube Search Server: Az a PeerTube-példány vagy keresőindex, amely Ön helyett keres a PeerTube-on, például az Ön által használt példány. Hagyja üresen, ha a SepiaSearch-csel, a példányokon átívelő keresőindexszel szeretne keresni.
-    Notify When Live: "Értesít, amikor egy követett Twitch- vagy Kick-csatornád adást indít. Néhány percenként ellenőriz, amíg az alkalmazás nyitva van, és bezárt alkalmazásnál is, ha a háttérfrissítés be van kapcsolva."
+    Notify When Live: Néhány percenként ellenőriz, amíg az alkalmazás nyitva van, és bezárt alkalmazásnál is, ha a háttérfrissítés be van kapcsolva.
     Track Removed Videos: Ha egy videó eltűnik egy feliratkozott csatorna legújabb feltöltései közül, az OpenTubeX kétszer ellenőrzi, és felveszi az Eltávolított videók közé, ha törölték, priváttá vagy listázatlanná tették, vagy már nem érhető el. Csak olyan videókat vehet észre, amelyeket a hírfolyamok korábban listáztak, a régebbieket pedig időnként ellenőrzi. Egy csatornánál kikapcsolhatod a feliratkozási beállításaiban. A metaadatok előzményeit igényli, amely vele együtt bekapcsol. Ez megőrzi a videók címét és bélyegképét, törlése pedig az eltávolított videókat is törli.
     Check Older Videos: Milyen gyakran ellenőrzi az OpenTubeX azon videók egy részét, amelyek már nincsenek a követett csatornák legújabb feltöltései között, valamint néhány csatorna összes megtekintésének számát. Ha egy csatorna megtekintéseinek száma csökken, a videóit hamarabb ellenőrzi, de csak az egyes videók ellenőrzése dönti el, hogy eltávolították-e őket.
-    Save Channel Data: "Menti az OpenTubeX által betöltött YouTube-csatornákat, lejátszási listákat és hírcsatornákat, hogy a csatornaoldalak offline is megnyíljanak, és a parancspaletta kereshessen a feliratkozásaid videóiban."
-    Index Subscribed Channels: "Egyenként menti minden feliratkozott csatorna videóit, lejátszási listáit és bejegyzéseit, majd legfeljebb naponta egyszer ellenőrzi mindegyiket új elemekért."
+    Save Channel Data: Menti a betöltött YouTube-csatornákat, lejátszási listákat és hírcsatornákat offline használatra és a parancspaletta kereséseihez.
+    Index Subscribed Channels: Menti minden feliratkozott csatorna videóit, lejátszási listáit és bejegyzéseit, és legfeljebb naponta egyszer keres újakat.
     Notify About Inactive Channels: "Értesítést küld, ha a feliratkozott csatornák és hírcsatornák ennyi ideig nem tesznek közzé semmit. A Csatornák oldalon az utolsó feltöltés szerint rendezhetők."
   Theme Settings:
     TV Layout: Nagy videósorokat jelenít meg, amelyek között távirányítóval mozoghat, az oldalakat egy oldalsávból nyitja meg, és a videókat teljes képernyőn játssza le. Android TV-n és Google TV-n eleve be van kapcsolva.
     TV Screen Margin: "Távol tartja a felületet a képernyő szélétől, amelyet sok tévé levág. Kapcsold ki, ha a tévéd a teljes képet mutatja."
     Toggle Playback With Tab Icon: Egy lejátszott vagy szüneteltetett videót tartalmazó lap ikonjára kattintva a videó szünetel vagy folytatódik anélkül, hogy arra a lapra váltana.
-    Switch Tabs on Mouse Release: "Egy lapra kattintva akkor vált rá, amikor felengedi az egérgombot, nem pedig amikor lenyomja, így a lap áthelyezéshez való húzása nem vált rá."
+    Switch Tabs on Mouse Release: Lehetővé teszi egy lap áthelyezését húzással anélkül, hogy arra váltana.
     Switch Tabs With Mouse Wheel: "Az egér görgőjének forgatása a lapsáv fölött az előző vagy a következő lapra vált. Tartsa lenyomva a(z) {modifier} billentyűt a lapok görgetéséhez."
     Only Show Important Notifications: Elrejti azokat az alkalmazáson belüli értesítéseket, amelyek csak egy műveletet erősítenek meg vagy állapotot jeleznek, beleértve a Visszavonás lehetőséget kínálókat is. A hibák, figyelmeztetések, az Ön által beállított emlékeztetők és a döntést kérő értesítések, például a frissítési felkérések, továbbra is megjelennek. A háttérfolyamatok, például a feliratkozások frissítésének állapota értesítés helyett a globális folyamatjelző sávon jelenik meg. A rendszerértesítéseket nem érinti.
     Visible Search Suggestions: "Megadja, hány keresési előzményt és javaslatot jelenít meg a keresősáv, mielőtt a listáját görgetni kellene. A lista soha nem nyúlik túl az ablak alsó szélén."
@@ -3236,7 +3251,7 @@ Tooltips:
     Modal Backdrop: "Beállítja, hogyan nézzen ki az alkalmazás a párbeszédablakok és menük mögött. Az elmosás lassú lehet kevésbé erős eszközökön."
     Click Scrollbar Track to Scroll: "Ha a görgetősávra a csúszkán kívül kattint, a tartalom nagyjából egy oldalnyit görgetődik a kattintás irányába. Amíg ez be van kapcsolva, a látható görgetősáv elfogja az alatta lévő elemeknek szánt kattintásokat. A lapsáv görgetősávja mindig így működik."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: A DeArrow gomb látható marad azokon a videókon, amelyek címét vagy bélyegképét a DeArrow lecserélte, nem csak egérrel fölé mutatva. Érintőképernyőn mindig látható.
+    Always Show DeArrow Badge: Érintőképernyőn mindig látható.
   Twitch Account Settings:
     Sync Follows: "Mindkét irányban szinkronban tartja az itt és a Twitchen követett csatornáit. Az első szinkronizálás csak hozzáadja ide a Twitchen követett csatornákat."
     Earn Channel Points: "Percenként jelzi a Twitchnek, melyik élő közvetítést nézed, kivéve az inkognitó lapokon, hogy csatornapontokat gyűjts, megtartsd a sorozataidat és beváltsd a bónuszokat."
@@ -3564,7 +3579,8 @@ App Icon:
 App Lock:
   Title: "Alkalmazászár"
   Enable: "Képernyőzár megkövetelése"
-  Enable Tooltip: "Ujjlenyomatot, arcot, PIN-kódot, mintát vagy jelszót kér, amikor visszatér az OpenTubeX-be. Android 13 és újabb rendszeren az alkalmazás előnézetét is elrejti a legutóbbi alkalmazások között."
+  Enable Description: Ujjlenyomatot, arcot, PIN-kódot, mintát vagy jelszót kér, amikor visszatér az OpenTubeX-be.
+  Enable Tooltip: Android 13 és újabb rendszeren az alkalmazás előnézetét is elrejti a legutóbbi alkalmazások között.
   Lock After: "Zárolás ennyi idő után"
   Immediately: "Azonnal"
   1 Minute: "1 perc"

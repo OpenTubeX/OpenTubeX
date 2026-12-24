@@ -638,7 +638,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Vim 风格导航'
-      Description: '默认情况下，J 和 K 用于滚动，F 会显示提示，输入提示即可打开链接，就像 Vimium 一样。获得焦点的播放器会保留自己的快捷键。'
+      Description: 默认情况下，J 和 K 用于滚动，F 会显示提示，输入提示即可打开链接，就像 Vimium 一样。
+      Tooltip: 获得焦点的播放器会保留自己的快捷键。
       Scroll Step: 'Vim 风格滚动步长'
       Scroll Step Description: '每按一次 J 或 K（默认按键）滚动的距离。步长越大，按住按键时的滚动速度也越快。'
     Open Profile List First:
@@ -669,6 +670,7 @@ Settings:
       Title Lines: "标题行数"
       Unlimited: "不限"
     Switch to New Tabs: "切换到新标签页"
+    Switch to New Tabs Description: “在新标签页中打开”和按住 {modifier} 点击链接会切换到新标签页。
     Close Window With Last Tab: '关闭最后一个标签页时关闭窗口'
     Preferred Video Codec: 首选视频编解码器
     Fallback Video Codec: 备用视频编解码器
@@ -762,26 +764,30 @@ Settings:
       Auto-translate Descriptions: 自动翻译简介
       Auto-translate Posts: 自动翻译帖子
       Never Translate: 不翻译以下语言的文本
+      Never Translate Tooltip: 未翻译的视频文本和自动配音也会使用此列表。
       Choose Language: 选择语言
-      Description: 已自动排除使用应用语言的文本。请添加您能读懂的其他语言。未翻译的视频文本和自动配音也会使用此列表。
+      Description: 已自动排除使用应用语言的文本。请添加您能读懂的其他语言。
       Remove Language: 重新翻译{language}文本
       Enable Live Chat Translations: "启用在线聊天翻译"
       Auto-translate Live Chat: "自动翻译在线聊天"
       Translation Service: "翻译服务"
       YouTube: "YouTube"
       On This Device: "在此设备上"
-      Device Description: "使用 Mozilla 的语言模型进行翻译，不会将文本发送到任何地方。首次翻译某种语言时，会从 {host} 下载该语言的模型。"
+      Device Description: 使用 Mozilla 的语言模型进行翻译，不会将文本发送到任何地方。
+      Device Tooltip: 首次翻译某种语言时，会从 {host} 下载该语言的模型。
       Language Models: "已下载的语言模型"
       No Language Models: "暂无"
       Delete Language Model: "删除{source}到{target}的语言模型"
       Download Language: "下载语言"
-      Download Language Description: "下载某种语言与英语之间的模型，这样以后翻译它就无需下载。两种其他语言之间的翻译会经过英语。"
+      Download Language Description: 下载某种语言与英语之间的模型，这样以后翻译它就无需下载。
+      Download Language Tooltip: 两种其他语言之间的翻译会经过英语。
       Downloading Language: "正在下载{language}"
       Keep Language Model Loaded: "保持{source}到{target}的语言模型处于加载状态"
       Keep Loaded Description: "固定的模型会在应用启动时加载并保留在内存中，因此它们的翻译会立即开始。"
       Language Download Failed: "无法下载{language}的语言模型"
       Download Models: "下载语言模型"
-      Download Models Description: "“在我翻译时”仅为您发起的翻译下载模型，自动翻译则使用已下载的模型。“先询问”还会阻止已下载的模型更新。"
+      Download Models Description: 选择何时可以下载和更新语言模型。
+      Download Models Tooltip: “在我翻译时”仅为您发起的翻译下载模型，自动翻译则使用已下载的模型。“先询问”还会阻止已下载的模型更新。
       Download Model Modes:
         Always: "自动"
         Manual: "在我翻译时"
@@ -856,7 +862,8 @@ Settings:
       Tooltip: 无需将鼠标悬停在上面，即可播放评论和回复中的动图。开启“减少动态效果”时，它们保持静止。
     Exact Publish Dates:
       Label: 显示准确的发布日期
-      Description: 显示日期，而不是“2 周前”这样的时间。对于 YouTube 不提供准确日期的列表（例如搜索结果），仍显示相对时间。在订阅源中，最新的视频会在下次刷新时获得日期。
+      Description: 显示日期，而不是“2 周前”这样的时间。
+      Tooltip: 对于 YouTube 不提供准确日期的列表（例如搜索结果），仍显示相对时间。在订阅源中，最新的视频会在下次刷新时获得日期。
     Days in Durations:
       Label: 在较长时长中显示天数
       Description: 将 24 小时及以上的时间显示为“1:10:04:50”（天数在前），而不是“34:04:50”。
@@ -1119,7 +1126,7 @@ Settings:
       Description: 选择播放器提前加载并保留多少视频内容。
       Buffer Ahead Hint: 前向缓冲越大，越能在较长时间断网时持续播放，但会下载你可能不会观看的视频。
       Rewind Buffer Hint: 回退缓冲越大，往回跳转时越无需重新下载，但占用的内存也越多。
-      Buffer Before Playing Hint: 播放前等待加载更多视频，可避免网络不稳定时反复卡顿，但视频开始播放以及跳转后恢复播放都会更慢。
+      Buffer Before Playing Hint: 先加载更多视频可避免反复卡顿，但视频会更晚开始播放，跳转后也是如此。
       Preset: 缓冲预设
       Presets:
         Data Saver: 省流量
@@ -1134,11 +1141,13 @@ Settings:
       Buffer Before Playing Tooltip: 开始播放前，或卡顿后恢复播放前，需要加载多少视频。默认值：{value}
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "按流量计费网络的质量上限"
+      Description: 使用移动数据和其他按流量计费的网络时，视频将以此质量或更低质量开始播放。
       No Limit: "无上限"
-      Tooltip: "使用移动数据和其他按流量计费的网络时，视频将以此质量或更低质量开始播放。你仍可以在播放器中选择更高的质量。"
+      Tooltip: 你仍可以在播放器中选择更高的质量。
     Quality Limit While Roaming:
       Quality Limit While Roaming: "漫游时的质量上限"
-      Tooltip: "漫游时，视频将以此质量或更低质量开始播放。如果网络同时按流量计费，且按流量计费网络的上限更低，则采用该上限。你仍可以在播放器中选择更高的质量。"
+      Description: 漫游时，视频将以此质量或更低质量开始播放。
+      Tooltip: 如果网络同时按流量计费，且按流量计费网络的上限更低，则采用该上限。你仍可以在播放器中选择更高的质量。
     Enable DLNA Casting: "启用 DLNA 投屏"
     Skip Unavailable Playlist Videos: "跳过播放列表中无法播放的视频"
     Show Up Next Prompt: "在视频结束前显示下一个"
@@ -1259,6 +1268,7 @@ Settings:
     Upcoming Videos to Preload: "要预加载的视频数量"
     Upcoming RSS Episodes to Preload: "要预加载的 RSS 单集数量"
     Concurrent Preloads: "并发预加载数"
+    Concurrent Preloads Description: 同时用于预加载视频和 RSS 单集的 yt-dlp 进程数上限。
     Ignore System Rotation Lock for Fullscreen: 全屏时忽略系统旋转锁定
     Keep Status Bar Hidden in Fullscreen: "全屏时保持状态栏隐藏"
     Swipe Left or Right to Seek in Fullscreen: 全屏时向左或向右滑动以快进或快退
@@ -1403,7 +1413,11 @@ Settings:
       On Unmetered Networks: 不按流量计费的网络
       While Charging: 充电时
     Remove Listened Episodes: 收听后移除单集下载
+    Remove Listened Episodes Description: RSS 和播客单集的下载计为已观看后，立即将其删除。
+    Remove Listened Episodes To Trash Description: RSS 和播客单集的下载计为已观看后，立即将其移到回收站。
     Remove Watched Videos: 观看后移除下载
+    Remove Watched Videos Description: 视频和音频下载计为已观看后，立即将其删除。
+    Remove Watched Videos To Trash Description: 视频和音频下载计为已观看后，立即将其移到回收站。
   Thumbnail Saving:
     Thumbnail Saving: 缩略图
     Enable: 启用缩略图保存
@@ -1604,7 +1618,7 @@ Settings:
     Cleanup Complete: 存储空间清理完成
     Cleanup Failed: 存储空间清理失败
     Channel Index: 已保存的频道
-    Channel Index Description: '{channels}的详细信息、视频、播放列表和帖子，从频道页面、播放列表和订阅刷新中保存，用于离线使用和搜索。'
+    Channel Index Description: '{channels}的详细信息、视频、播放列表和帖子，已保存用于离线使用和搜索。'
     Clear Channel Index: 清除已保存的频道
     Clear Channel Index Confirmation: 要清除已保存的频道吗？
     Channel Index Effect: 频道页面将无法再离线打开，命令面板在这些视频重新保存之前也找不到你订阅的视频。你的订阅不会改变。
@@ -1622,13 +1636,14 @@ Settings:
     Reset Recommendations Confirmation: 重置你的推荐吗？
     Reset Recommendations Effect: 推荐将忘记从这些视频和你的反馈中学到的内容。观看历史记录会保留。
     Settings Data: 设置和账号数据
-    Settings Data Description: 应用偏好设置、自定义主题、同步服务器状态，以及你在这里做出的喜欢、不喜欢和投票选择。打开配置文件文件夹可检查或备份它们。
+    Settings Data Description: 应用偏好设置、自定义主题、同步服务器状态，以及你在这里做出的喜欢、不喜欢和投票选择。
     Tab Sessions: 标签页会话
     Tab Sessions Description: OpenTubeX 在下次启动时恢复的已打开标签页，以及你可以重新打开的最近关闭的标签页。
     Live Reminders: 直播提醒
     Live Reminders Description: 你要求接收通知的已安排直播和首映。
     Factory Reset: "恢复出厂设置"
-    Factory Reset Description: "删除此设备上的所有设置、配置文件、订阅、播放列表、历史记录、登录信息、缓存和未完成的下载，让 OpenTubeX 像首次启动时一样。"
+    Factory Reset Description: 删除此设备上的所有应用数据，包括你的设置、订阅、播放列表和登录信息。
+    Factory Reset Effect: 删除此设备上的所有设置、配置文件、订阅、播放列表、历史记录、登录信息、缓存和未完成的下载，让 OpenTubeX 像首次启动时一样。
     Factory Reset Confirmation: "要重置 OpenTubeX 并删除其在此设备上的所有数据吗？"
     Factory Reset Warning: "此操作无法撤销。如果想保留数据，请先导出备份。已完成的下载、你保存的其他文件以及同步服务器上的数据会保留。"
     Factory Reset Closing Hint: "完成后 OpenTubeX 会关闭。再次打开即可重新开始。"
@@ -1676,6 +1691,7 @@ Settings:
     Hide Full Screen Video Title: 在全窗口或全屏时隐藏视频标题
     Blocked Items:
       Blocked Items: 已屏蔽的项目
+      Description: 选择如何处理与下方列表匹配的视频、播放列表和频道。
       Hide: 隐藏
       Blur: 模糊
       Show: 显示
@@ -2086,6 +2102,7 @@ Settings:
     Custom Color: 自定义颜色
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: 始终显示 DeArrow 标记
+    Always Show DeArrow Badge Description: 在 DeArrow 更改过的视频上始终显示 DeArrow 按钮，而不仅是在鼠标悬停时。
     Segment Categories: 片段类别
     Segment Categories Description: "为每种片段选择是自动跳过、先询问还是仅在进度条中标记，以及它的颜色。"
     Color Palette: "调色板"
@@ -3049,12 +3066,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "只要在通知设置中开启了回复通知，你在此处发布的评论就会自动关注回复。"
-    Sync Subscriptions: "双向同步“所有频道”和你的 YouTube 订阅。在 YouTube 上取消订阅会将频道从所有配置文件中移除。"
+    Sync Subscriptions: 双向同步“所有频道”。在 YouTube 上取消订阅会将频道从所有配置文件中移除。
     Sync Playlists: "你的 YouTube 播放列表、“稍后观看”和“赞过的视频”会显示在“您的播放列表”中，你在此处对它们所做的更改也会在 YouTube 上生效。它们不会同步到你的其他设备，在你导出所有播放列表或备份数据时也不会包含在内。关闭此选项或退出登录时，你可以将它们作为普通播放列表保留在此设备上。无论如何，它们都会保留在 YouTube 上。"
     Add to YouTube Watch History: "将你播放的视频添加到你的 YouTube 观看历史记录中，让推荐据此学习，除非你在 YouTube 上暂停了历史记录。"
     YouTube Watch History: "YouTube 是否在所有设备上保存你使用此频道观看的视频。关闭此选项会暂停 YouTube 上的观看历史记录。"
     Show Ratings From YouTube: "你在这里的顶和踩始终会显示。此选项还会显示你在其他地方对视频、评论和频道最新帖子的顶和踩。为了找到它们，你打开的视频、评论和帖子都会用你的账号在 YouTube 上查询，因此即使没有添加到观看记录中，YouTube 也会知道你打开了什么。你在投票中的选择和对较早帖子的顶无法查询。"
-    Play With Account: "对于 YouTube 在未登录时屏蔽的视频（例如有年龄限制的视频），立即使用你的账号重试。YouTube 会因此看到你播放了它们。"
+    Play With Account: 适用于需要登录的视频，例如有年龄限制的视频。YouTube 会因此看到你播放了它们。
   General Settings:
     Translate Automatically: "每次翻译都会向 YouTube 发送一个请求。自动翻译会发送多得多的请求，使 YouTube 更有可能暂时限制来自你的网络连接的请求。"
     Invidious Instance Credentials: '仅在实例要求用户名和密码时需要。它们只保存在此设备上，并且只发送到此实例。'
@@ -3063,7 +3080,7 @@ Tooltips:
       自动模式通过 YouTube 的 visionOS 客户端播放大多数视频，启动更快并支持自动画质。直播和它无法播放的视频使用 SABR。
       仅 SABR 始终使用 YouTube 的网页客户端，启动较慢且没有自动画质。
     Title Lines: "将列表和网格中的视频与播放列表标题缩短为所选行数并以省略号结尾，使卡片更整齐。用鼠标将指针悬停在标题上，或在触摸屏上长按视频或播放列表，即可查看完整标题。"
-    Switch to New Tabs: "“在新标签页中打开”和按住 {modifier} 点击链接会切换到新标签页，而不是在后台打开它。用鼠标中键点击链接仍会在后台打开。"
+    Switch to New Tabs: 用鼠标中键点击链接仍会在后台打开。
     Close Window With Last Tab: '关闭后，关闭最后一个标签页会改为打开一个新标签页，窗口会一直保持打开，直到你关闭它。'
     Preferred Video Codec: |
       自动模式优先使用设备可以硬件解码的编解码器。
@@ -3108,7 +3125,7 @@ Tooltips:
     IP Block Recovery Script Path: 检测到 IP 被封锁时要运行的脚本文件路径。OpenTubeX 会等待脚本运行完毕，然后重新加载视频。如果启用了备用方案，则仅在备用方案也失败时运行脚本。
   Player Settings:
     Expanded Ambient Mode: "将光晕扩展到整个窗口，并让它透过导航栏和播放器周围的卡片显示出来。"
-    Navigation Keys Follow Focus: "方向键等导航键会控制播放器，直到你在播放器外点击（例如在评论中）。之后它们会滚动页面，直到你再次点击播放器。"
+    Navigation Keys Follow Focus: 方向键等导航键会控制播放器；在播放器外点击后，则会滚动页面。
     Video Volume Interval: "每次按向上或向下方向键或滚动以调整音量时，音量升高或降低的幅度。"
     Rewind on Resume: "恢复播放已暂停的视频时后退这么多秒，方便你重新看到最后的片段。设为 0 可关闭此功能。"
     Minimum Pause Before Rewinding: "仅当视频暂停至少这么久时才后退。设为 0 则每次暂停后都后退。"
@@ -3138,11 +3155,11 @@ Tooltips:
       对于限制为一次只能发出一个请求的流，此设置无效。
     Upcoming Videos to Preload: "为最多这么多个可接着播放的视频获取并缓存 yt-dlp 流地址。观看队列优先于播放列表和推荐。"
     Upcoming RSS Episodes to Preload: "为最多这么多个可从观看队列或播放列表接着播放的 RSS 单集获取并缓存 yt-dlp 流地址，使其更快开始播放。播客托管平台可能会将每个预加载的单集计为一次下载。"
-    Concurrent Preloads: "同时用于预加载视频和 RSS 单集的 yt-dlp 进程数上限。数值越高，使用的 CPU、内存和网络带宽越多。"
+    Concurrent Preloads: 数值越高，使用的 CPU、内存和网络带宽越多。
     Ignore System Rotation Lock for Fullscreen: 通过转动设备进入和退出全屏，即使 Android 的自动旋转已关闭。
     Keep Status Bar Hidden in Fullscreen: "仅在从屏幕边缘滑动时显示状态栏，并在片刻后再次隐藏。点按播放器不再显示状态栏。"
     Ask Before Preloading Large Playlists: "预加载超过 {count} 个视频的播放列表中的所有视频前请求确认。"
-    Pause Preloading on Metered Networks: "使用移动数据或其他按流量计费的网络时，停止预加载即将播放的视频和 RSS 单集，网络不再按流量计费后继续。"
+    Pause Preloading on Metered Networks: 使用移动数据和其他按流量计费的网络时，暂停预加载即将播放的视频和 RSS 单集。
     Enable Timestamp Notes: '添加一个播放器按钮，用于暂停视频并打开一条链接到当前时刻的笔记，以及“添加标记”按钮，用于在不暂停的情况下保存当前时刻，方便你稍后补充笔记。两者也都有键盘快捷键。“笔记”页面按视频汇总你的笔记，你可以在其中编辑笔记、复制为 Markdown、保存到文件，或在桌面版中添加到 Obsidian。'
     Double-Tap the Sides to Skip: "双击视频右侧快进，双击左侧快退，跳转距离为快进/快退间隔。在同一侧继续轻点会再次跳转。"
     Double-Tap With Two Fingers to Skip Chapters: "用双指双击视频右侧可跳到下一章，双击左侧可返回当前章节开头。在章节开始后的3秒内，左侧会改为跳到上一章，因此重复操作即可逐章后退。"
@@ -3154,10 +3171,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: 每次下载时传递给 yt-dlp 的额外命令行参数，例如 --cookies-from-browser firefox。
     Concurrent Downloads: 可同时运行的 yt-dlp 任务数上限。
     Bandwidth Limit: 限制队列的总传输速率，此限制会在并发任务之间分配。输入 0 表示不限制。
-    Remove Listened Episodes: 当观看历史因你收听得足够多或将其标记为已观看而把 RSS 或播客单集计为已观看后，删除其下载。观看历史以及需要收听多少可在隐私设置中设置。如果仍在播放，会在你离开其页面时删除。其他下载会保留。
-    Remove Listened Episodes To Trash: 当观看历史因你收听得足够多或将其标记为已观看而把 RSS 或播客单集计为已观看后，将其下载移到回收站。观看历史以及需要收听多少可在隐私设置中设置。如果仍在播放，会在你离开其页面时移动。其他下载会保留。
-    Remove Watched Videos: 当观看历史因你观看得足够多或将其标记为已观看而把视频或音频下载（包括来自其他网站的媒体）计为已观看后，删除该下载。观看历史以及需要观看多少可在隐私设置中设置。如果仍在播放，会在你离开其页面时删除。播放列表下载、视频片段和 RSS 单集会保留。
-    Remove Watched Videos To Trash: 当观看历史因你观看得足够多或将其标记为已观看而把视频或音频下载（包括来自其他网站的媒体）计为已观看后，将该下载移到回收站。观看历史以及需要观看多少可在隐私设置中设置。如果仍在播放，会在你离开其页面时移动。播放列表下载、视频片段和 RSS 单集会保留。
+    Remove Listened Episodes: 当你收听得足够多或将其标记为已观看时，单集会计为已观看。观看历史以及需要收听多少可在隐私设置中设置。播放期间，在你离开页面之前不会移除任何内容。其他下载会保留。
+    Remove Watched Videos: 当你观看得足够多或将其标记为已观看时，下载会计为已观看。观看历史以及需要观看多少可在隐私设置中设置。播放期间，在你离开页面之前不会移除任何内容。也包括来自其他网站的下载。播放列表下载、视频片段和 RSS 单集会保留。
   External Software Settings:
     yt-dlp Source: OpenTubeX 可以使用系统中安装的 yt-dlp，也可以下载并管理自己的 yt-dlp 副本，该副本存储在用户数据目录中。
     yt-dlp Channel: 选择 OpenTubeX 下载并管理的 yt-dlp 发布渠道。建议大多数用户选择 Stable。
@@ -3209,17 +3224,17 @@ Tooltips:
     Platforms Auto Refresh Interval: 应用打开时 OpenTubeX 自动刷新你在其他平台上关注的频道的频率。
     Enable Twitch Page: "在导航和命令面板中添加 Twitch 页面，用于浏览分类和直播频道以及搜索 Twitch。"
     PeerTube Search Server: 代你搜索 PeerTube 的 PeerTube 实例或搜索索引,例如你使用的实例。留空则使用 SepiaSearch(跨实例的搜索索引)进行搜索。
-    Notify When Live: "你关注的 Twitch 或 Kick 频道开播时通知你。应用打开时每隔几分钟检查一次；如果开启了后台刷新，关闭时也会检查。"
+    Notify When Live: 应用打开时每隔几分钟检查一次；如果开启了后台刷新，关闭时也会检查。
     Track Removed Videos: 当某个视频从已订阅频道的最新上传中消失时，OpenTubeX 会检查两次；如果该视频已被删除、设为私密、设为不公开列出或已不可用，就会将其列入“已移除的视频”。它只能发现之前在订阅源中出现过的视频，并会不时检查较早的视频。你可以在频道的订阅设置中为该频道关闭此功能。需要元数据历史记录，开启此选项时会一并开启。元数据历史记录会保留视频的标题和缩略图，清除它也会清除已移除的视频。
     Check Older Videos: OpenTubeX 检查部分已不在所跟踪频道最新上传之列的视频以及部分频道总观看次数的频率。当某个频道的观看次数下降时，会更早检查其视频，但视频是否已被移除只由对每个视频的检查来决定。
-    Save Channel Data: "保存 OpenTubeX 加载的 YouTube 频道、播放列表和订阅源，以便离线打开频道页面，并且命令面板可以搜索已订阅频道的视频。"
-    Index Subscribed Channels: "逐个保存每个已订阅频道的视频、播放列表和帖子，之后每天最多检查一次每个频道是否有新内容。"
+    Save Channel Data: 保存你加载的 YouTube 频道、播放列表和订阅源，供离线使用和在命令面板中搜索。
+    Index Subscribed Channels: 保存每个已订阅频道的视频、播放列表和帖子，并且每天最多检查一次新内容。
     Notify About Inactive Channels: "当已订阅的频道和订阅源这么长时间没有发布任何内容时发出通知。频道页面可以按最近上传排序。"
   Theme Settings:
     TV Layout: 显示可用遥控器浏览的大型视频行，从侧边栏打开页面，并全屏播放视频。Android TV 和 Google TV 默认开启。
     TV Screen Margin: "让界面远离许多电视会裁掉的屏幕边缘。如果你的电视能显示完整画面，请将其关闭。"
     Toggle Playback With Tab Icon: 点击正在播放或已暂停视频的标签页图标，即可暂停或继续播放，而无需切换到该标签页。
-    Switch Tabs on Mouse Release: "点击标签页时，会在松开鼠标按键而不是按下时切换到该标签页，因此拖动标签页来移动它不会切换到该标签页。"
+    Switch Tabs on Mouse Release: 让你可以拖动标签页来移动它，而不会切换到该标签页。
     Switch Tabs With Mouse Wheel: "在标签栏上滚动鼠标滚轮会切换到上一个或下一个标签页。按住 {modifier} 可改为滚动标签页。"
     Only Show Important Notifications: 隐藏仅用于确认操作或报告状态的应用内通知，包括提供撤销的通知。错误、警告、你设置的提醒以及需要你做出决定的通知（如更新提示）仍会显示。后台操作（如刷新订阅）的进度会显示在全局进度条中，而不是通知中。系统通知不受影响。
     Visible Search Suggestions: "设置搜索栏在列表需要滚动之前显示的搜索历史记录和建议数量。列表绝不会超出窗口底部。"
@@ -3235,7 +3250,7 @@ Tooltips:
     Modal Backdrop: "设置对话框和菜单后方应用的显示效果。模糊效果在性能较弱的设备上可能会较慢。"
     Click Scrollbar Track to Scroll: "点击滚动条滑块以外的位置，会朝点击方向滚动约一页。启用此选项时，可见的滚动条会拦截原本针对其下方项目的点击。标签栏的滚动条始终以这种方式工作。"
   SponsorBlock Settings:
-    Always Show DeArrow Badge: 在标题或缩略图已被 DeArrow 替换的视频上始终显示 DeArrow 按钮，而不是仅在鼠标悬停时显示。在触摸屏上，该按钮始终显示。
+    Always Show DeArrow Badge: 在触摸屏上，该按钮始终显示。
   Twitch Account Settings:
     Sync Follows: "双向同步你在这里和在 Twitch 上关注的频道。首次同步只会将你在 Twitch 上关注的频道添加到这里。"
     Earn Channel Points: "每分钟向 Twitch 报告你正在观看的直播（无痕标签页除外），以赚取频道积分、保持连胜并领取奖励。"
@@ -3563,7 +3578,8 @@ App Icon:
 App Lock:
   Title: "应用锁"
   Enable: "要求屏幕锁定"
-  Enable Tooltip: "返回 OpenTubeX 时，要求验证指纹、面孔、PIN 码、图案或密码。在 Android 13 及更高版本中，还会在最近使用的应用中隐藏其预览。"
+  Enable Description: 返回 OpenTubeX 时，要求验证指纹、面孔、PIN 码、图案或密码。
+  Enable Tooltip: 在 Android 13 及更高版本中，还会在最近使用的应用中隐藏其预览。
   Lock After: "锁定时间"
   Immediately: "立即"
   1 Minute: "1 分钟"

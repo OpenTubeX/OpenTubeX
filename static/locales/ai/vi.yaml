@@ -638,7 +638,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Điều hướng kiểu Vim'
-      Description: 'Theo mặc định, J và K dùng để cuộn, còn F hiển thị các gợi ý giúp mở liên kết khi bạn gõ chúng, giống như Vimium. Trình phát đang có tiêu điểm vẫn giữ phím tắt riêng của nó.'
+      Description: Theo mặc định, J và K dùng để cuộn, còn F hiển thị các gợi ý giúp mở liên kết khi bạn gõ chúng, giống như Vimium.
+      Tooltip: Trình phát đang có tiêu điểm vẫn giữ phím tắt riêng của nó.
       Scroll Step: 'Bước cuộn kiểu Vim'
       Scroll Step Description: 'Khoảng cách cuộn mỗi khi nhấn J hoặc K (các phím mặc định). Với bước lớn hơn, việc giữ phím cũng cuộn nhanh hơn.'
     Open Profile List First:
@@ -669,6 +670,7 @@ Settings:
       Title Lines: "Số dòng tiêu đề"
       Unlimited: "Không giới hạn"
     Switch to New Tabs: "Chuyển sang thẻ mới"
+    Switch to New Tabs Description: '"Mở trong thẻ mới" và {modifier}+nhấp vào liên kết chuyển sang thẻ mới.'
     Close Window With Last Tab: 'Đóng cửa sổ khi đóng thẻ cuối cùng'
     Preferred Video Codec: Codec video ưu tiên
     Fallback Video Codec: Codec video dự phòng
@@ -762,26 +764,30 @@ Settings:
       Auto-translate Descriptions: Tự động dịch mô tả
       Auto-translate Posts: Tự động dịch bài đăng
       Never Translate: Không bao giờ dịch văn bản bằng
+      Never Translate Tooltip: Nội dung video chưa dịch và bản lồng tiếng tự động cũng dùng danh sách này.
       Choose Language: Chọn ngôn ngữ
-      Description: Văn bản bằng ngôn ngữ của ứng dụng đã được loại trừ. Hãy thêm các ngôn ngữ khác mà bạn đọc được. Nội dung video chưa dịch và bản lồng tiếng tự động cũng dùng danh sách này.
+      Description: Văn bản bằng ngôn ngữ của ứng dụng đã được loại trừ. Hãy thêm các ngôn ngữ khác mà bạn đọc được.
       Remove Language: Dịch lại văn bản bằng {language}
       Enable Live Chat Translations: "Bật dịch chat trực tiếp"
       Auto-translate Live Chat: "Tự động dịch chat trực tiếp"
       Translation Service: "Dịch vụ dịch"
       YouTube: "YouTube"
       On This Device: "Trên thiết bị này"
-      Device Description: "Dịch bằng các mô hình ngôn ngữ của Mozilla mà không gửi văn bản đi bất cứ đâu. Mô hình của mỗi ngôn ngữ được tải xuống từ {host} vào lần đầu bạn dịch ngôn ngữ đó."
+      Device Description: Dịch bằng các mô hình ngôn ngữ của Mozilla mà không gửi văn bản đi bất cứ đâu.
+      Device Tooltip: Mô hình của mỗi ngôn ngữ được tải xuống từ {host} vào lần đầu bạn dịch ngôn ngữ đó.
       Language Models: "Mô hình ngôn ngữ đã tải xuống"
       No Language Models: "Chưa có"
       Delete Language Model: "Xóa mô hình ngôn ngữ {source} sang {target}"
       Download Language: "Tải xuống ngôn ngữ"
-      Download Language Description: "Tải xuống các mô hình giữa một ngôn ngữ và tiếng Anh, để sau này dịch ngôn ngữ đó không cần tải xuống nữa. Bản dịch giữa hai ngôn ngữ khác đi qua tiếng Anh."
+      Download Language Description: Tải xuống các mô hình giữa một ngôn ngữ và tiếng Anh, để sau này dịch ngôn ngữ đó không cần tải xuống nữa.
+      Download Language Tooltip: Bản dịch giữa hai ngôn ngữ khác đi qua tiếng Anh.
       Downloading Language: "Đang tải xuống {language}"
       Keep Language Model Loaded: "Giữ mô hình ngôn ngữ {source} sang {target} luôn được tải"
       Keep Loaded Description: "Các mô hình đã ghim được tải khi ứng dụng khởi động và ở lại trong bộ nhớ, để bản dịch của chúng bắt đầu ngay."
       Language Download Failed: "Không thể tải xuống các mô hình ngôn ngữ {language}"
       Download Models: "Tải xuống mô hình ngôn ngữ"
-      Download Models Description: "“Khi tôi dịch” chỉ tải xuống cho các bản dịch do bạn bắt đầu, còn các bản dịch tự động sẽ dùng các mô hình đã tải xuống. “Hỏi trước” cũng ngăn các mô hình đã tải xuống được cập nhật."
+      Download Models Description: Chọn thời điểm mô hình ngôn ngữ được phép tải xuống và cập nhật.
+      Download Models Tooltip: “Khi tôi dịch” chỉ tải xuống cho các bản dịch do bạn bắt đầu, còn các bản dịch tự động sẽ dùng các mô hình đã tải xuống. “Hỏi trước” cũng ngăn các mô hình đã tải xuống được cập nhật.
       Download Model Modes:
         Always: "Tự động"
         Manual: "Khi tôi dịch"
@@ -856,7 +862,8 @@ Settings:
       Tooltip: Phát ảnh động trong bình luận và câu trả lời mà không cần di chuột lên. Giảm chuyển động sẽ giữ chúng đứng yên.
     Exact Publish Dates:
       Label: Hiển thị ngày phát hành chính xác
-      Description: Hiển thị ngày thay cho thời gian như “2 tuần trước”. Những danh sách mà YouTube không cung cấp ngày chính xác, chẳng hạn như kết quả tìm kiếm, vẫn giữ thời gian tương đối. Trong bảng tin đăng ký, các video mới nhất sẽ có ngày trong lần làm mới tiếp theo.
+      Description: Hiển thị ngày thay cho thời gian như “2 tuần trước”.
+      Tooltip: Những danh sách mà YouTube không cung cấp ngày chính xác, chẳng hạn như kết quả tìm kiếm, vẫn giữ thời gian tương đối. Trong bảng tin đăng ký, các video mới nhất sẽ có ngày trong lần làm mới tiếp theo.
     Days in Durations:
       Label: Hiển thị số ngày trong thời lượng dài
       Description: Hiển thị thời gian từ 24 giờ trở lên dưới dạng “1:10:04:50”, với số ngày ở đầu, thay vì “34:04:50”.
@@ -1120,7 +1127,7 @@ Settings:
       Description: Chọn lượng video mà trình phát tải trước và giữ lại.
       Buffer Ahead Hint: Bộ đệm phía trước lớn hơn giúp phát liên tục khi mất kết nối lâu hơn, nhưng sẽ tải cả phần video có thể bạn không xem.
       Rewind Buffer Hint: Bộ đệm tua lại lớn hơn giúp bạn tua lại mà không phải tải lại, nhưng dùng nhiều bộ nhớ hơn.
-      Buffer Before Playing Hint: Chờ tải thêm video trước khi phát giúp tránh bị dừng liên tục khi kết nối không ổn định, nhưng video sẽ bắt đầu chậm hơn và phát tiếp chậm hơn sau khi tua.
+      Buffer Before Playing Hint: Tải nhiều video hơn trước khi phát giúp tránh bị dừng liên tục, nhưng video bắt đầu chậm hơn, kể cả sau khi tua.
       Preset: Thiết lập sẵn bộ đệm
       Presets:
         Data Saver: Tiết kiệm dữ liệu
@@ -1135,11 +1142,13 @@ Settings:
       Buffer Before Playing Tooltip: 'Lượng video cần tải xong trước khi bắt đầu phát hoặc phát tiếp sau khi bị dừng. Mặc định: {value}'
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Giới hạn chất lượng trên mạng đo lưu lượng"
+      Description: Trên dữ liệu di động và các mạng đo lưu lượng khác, video bắt đầu ở chất lượng này hoặc thấp hơn.
       No Limit: "Không giới hạn"
-      Tooltip: "Trên dữ liệu di động và các mạng đo lưu lượng khác, video bắt đầu ở chất lượng này hoặc thấp hơn. Bạn vẫn có thể chọn chất lượng cao hơn trong trình phát."
+      Tooltip: Bạn vẫn có thể chọn chất lượng cao hơn trong trình phát.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Giới hạn chất lượng khi chuyển vùng"
-      Tooltip: "Khi chuyển vùng, video bắt đầu ở chất lượng này hoặc thấp hơn. Nếu mạng cũng là mạng đo lưu lượng và giới hạn trên mạng đo lưu lượng thấp hơn, giới hạn đó được áp dụng. Bạn vẫn có thể chọn chất lượng cao hơn trong trình phát."
+      Description: Khi chuyển vùng, video bắt đầu ở chất lượng này hoặc thấp hơn.
+      Tooltip: Nếu mạng cũng là mạng đo lưu lượng và giới hạn trên mạng đo lưu lượng thấp hơn, giới hạn đó được áp dụng. Bạn vẫn có thể chọn chất lượng cao hơn trong trình phát.
     Enable DLNA Casting: "Bật truyền phát DLNA"
     Skip Unavailable Playlist Videos: "Bỏ qua video không khả dụng trong danh sách phát"
     Show Up Next Prompt: "Hiển thị Tiếp theo trước khi video kết thúc"
@@ -1260,6 +1269,7 @@ Settings:
     Upcoming Videos to Preload: "Số video cần tải trước"
     Upcoming RSS Episodes to Preload: "Số tập RSS cần tải trước"
     Concurrent Preloads: "Số lượt tải trước đồng thời"
+    Concurrent Preloads Description: Số tiến trình yt-dlp tối đa được dùng để tải trước nhiều video và tập RSS cùng lúc.
     Ignore System Rotation Lock for Fullscreen: Bỏ qua khóa xoay của hệ thống cho toàn màn hình
     Keep Status Bar Hidden in Fullscreen: "Giữ thanh trạng thái ẩn khi toàn màn hình"
     Swipe Left or Right to Seek in Fullscreen: Vuốt sang trái hoặc phải để tua khi toàn màn hình
@@ -1404,7 +1414,11 @@ Settings:
       On Unmetered Networks: Trên mạng không đo lưu lượng
       While Charging: Khi đang sạc
     Remove Listened Episodes: Xóa bản tải xuống của tập sau khi nghe
+    Remove Listened Episodes Description: Xóa bản tải xuống của các tập RSS và podcast ngay khi chúng được tính là đã xem.
+    Remove Listened Episodes To Trash Description: Chuyển bản tải xuống của các tập RSS và podcast vào thùng rác ngay khi chúng được tính là đã xem.
     Remove Watched Videos: Xóa bản tải xuống sau khi xem
+    Remove Watched Videos Description: Xóa bản tải xuống video và âm thanh ngay khi chúng được tính là đã xem.
+    Remove Watched Videos To Trash Description: Chuyển bản tải xuống video và âm thanh vào thùng rác ngay khi chúng được tính là đã xem.
   Thumbnail Saving:
     Thumbnail Saving: Hình thu nhỏ
     Enable: Bật lưu hình thu nhỏ
@@ -1605,7 +1619,7 @@ Settings:
     Cleanup Complete: Đã dọn dẹp bộ nhớ
     Cleanup Failed: Không thể dọn dẹp bộ nhớ
     Channel Index: Kênh đã lưu
-    Channel Index Description: Thông tin, video, danh sách phát và bài đăng của {channels}, được lưu từ trang kênh, danh sách phát và các lần làm mới kênh đăng ký để dùng ngoại tuyến và tìm kiếm.
+    Channel Index Description: Thông tin, video, danh sách phát và bài đăng của {channels}, được lưu để dùng ngoại tuyến và tìm kiếm.
     Clear Channel Index: Xóa kênh đã lưu
     Clear Channel Index Confirmation: Xóa các kênh đã lưu?
     Channel Index Effect: Trang kênh sẽ không mở được khi ngoại tuyến nữa và bảng lệnh sẽ không tìm thấy video của các kênh đăng ký cho đến khi chúng được lưu lại. Các kênh đăng ký của bạn sẽ không bị thay đổi.
@@ -1623,13 +1637,14 @@ Settings:
     Reset Recommendations Confirmation: Đặt lại đề xuất của bạn?
     Reset Recommendations Effect: Đề xuất sẽ quên những gì đã học được từ các video này và phản hồi của bạn. Lịch sử xem vẫn được giữ lại.
     Settings Data: Cài đặt và dữ liệu tài khoản
-    Settings Data Description: Tùy chọn ứng dụng, chủ đề tùy chỉnh, trạng thái máy chủ đồng bộ, cùng các lượt thích, không thích và bình chọn thăm dò mà bạn đã thực hiện tại đây. Mở thư mục hồ sơ để kiểm tra hoặc sao lưu chúng.
+    Settings Data Description: Tùy chọn ứng dụng, chủ đề tùy chỉnh, trạng thái máy chủ đồng bộ, cùng các lượt thích, không thích và bình chọn thăm dò mà bạn đã thực hiện tại đây.
     Tab Sessions: Phiên thẻ
     Tab Sessions Description: Các thẻ đang mở mà OpenTubeX khôi phục ở lần khởi động tiếp theo và các thẻ đã đóng gần đây mà bạn có thể mở lại.
     Live Reminders: Lời nhắc luồng trực tiếp
     Live Reminders Description: Các luồng trực tiếp và buổi công chiếu đã lên lịch mà bạn yêu cầu được thông báo.
     Factory Reset: "Đặt lại về trạng thái ban đầu"
-    Factory Reset Description: "Xóa mọi cài đặt, hồ sơ, kênh đăng ký, danh sách phát, lịch sử, thông tin đăng nhập, bộ nhớ đệm và lượt tải xuống chưa hoàn tất trên thiết bị này để OpenTubeX khởi động như lần đầu tiên."
+    Factory Reset Description: Xóa mọi dữ liệu ứng dụng trên thiết bị này, bao gồm cài đặt, kênh đăng ký, danh sách phát và thông tin đăng nhập của bạn.
+    Factory Reset Effect: Xóa mọi cài đặt, hồ sơ, kênh đăng ký, danh sách phát, lịch sử, thông tin đăng nhập, bộ nhớ đệm và lượt tải xuống chưa hoàn tất trên thiết bị này để OpenTubeX khởi động như lần đầu tiên.
     Factory Reset Confirmation: "Đặt lại OpenTubeX và xóa mọi dữ liệu của ứng dụng trên thiết bị này?"
     Factory Reset Warning: "Không thể hoàn tác thao tác này, vì vậy hãy xuất bản sao lưu trước nếu bạn muốn giữ dữ liệu. Các lượt tải xuống đã hoàn tất, những tệp khác bạn đã lưu và dữ liệu trên máy chủ đồng bộ vẫn được giữ lại."
     Factory Reset Closing Hint: "Sau đó OpenTubeX sẽ đóng. Hãy mở lại để bắt đầu từ đầu."
@@ -1677,6 +1692,7 @@ Settings:
     Hide Full Screen Video Title: Ẩn tiêu đề video ở chế độ toàn cửa sổ / toàn màn hình
     Blocked Items:
       Blocked Items: Mục bị chặn
+      Description: Chọn cách xử lý video, danh sách phát và kênh khớp với các danh sách bên dưới.
       Hide: Ẩn
       Blur: Làm mờ
       Show: Hiện
@@ -2092,6 +2108,7 @@ Settings:
     Custom Color: Màu tùy chỉnh
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Luôn hiện huy hiệu DeArrow
+    Always Show DeArrow Badge Description: Giữ nút DeArrow luôn hiển thị trên các video mà DeArrow đã thay đổi, không chỉ khi di chuột qua.
     Segment Categories: Danh mục phân đoạn
     Segment Categories Description: "Chọn cho từng loại phân đoạn là tự động bỏ qua, hỏi trước hay chỉ đánh dấu trên thanh tiến trình, cùng với màu của nó."
     Color Palette: "Bảng màu"
@@ -3067,12 +3084,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Bình luận bạn đăng ở đây sẽ được tự động theo dõi phản hồi, miễn là thông báo phản hồi đang bật trong phần cài đặt thông báo."
-    Sync Subscriptions: "Đồng bộ hai chiều Tất cả kênh và các kênh đăng ký YouTube của bạn. Hủy đăng ký trên YouTube sẽ xóa kênh khỏi mọi hồ sơ."
+    Sync Subscriptions: Đồng bộ hai chiều Tất cả kênh. Hủy đăng ký trên YouTube sẽ xóa kênh khỏi mọi hồ sơ.
     Sync Playlists: "Danh sách phát YouTube, Xem sau và Video đã thích của bạn sẽ xuất hiện trong Danh sách phát của bạn, và những thay đổi bạn thực hiện với chúng tại đây cũng được áp dụng trên YouTube. Chúng không được đồng bộ sang các thiết bị khác của bạn và không được bao gồm khi bạn xuất tất cả danh sách phát hoặc sao lưu dữ liệu. Khi bạn tắt tùy chọn này hoặc đăng xuất, bạn có thể giữ chúng trên thiết bị này dưới dạng danh sách phát thông thường. Dù thế nào, chúng vẫn còn trên YouTube."
     Add to YouTube Watch History: "Thêm video bạn phát vào lịch sử xem YouTube của bạn để đề xuất học hỏi từ đó, trừ khi lịch sử đang bị tạm dừng trên YouTube."
     YouTube Watch History: "YouTube có lưu các video bạn xem bằng kênh này trên mọi thiết bị hay không. Tắt tùy chọn này sẽ tạm dừng lịch sử xem trên YouTube."
     Show Ratings From YouTube: "Lượt thích và không thích bạn thực hiện ở đây luôn hiển thị. Tùy chọn này cũng hiển thị những lượt bạn đã thực hiện ở nơi khác, trên video, bình luận và các bài đăng mới nhất của kênh. Để tìm chúng, các video, bình luận và bài đăng bạn mở sẽ được tra cứu trên YouTube bằng tài khoản của bạn, vì vậy YouTube biết bạn mở những gì, kể cả khi chúng không được thêm vào nhật ký xem. Không thể tra cứu phiếu bầu trong cuộc thăm dò ý kiến và lượt thích của các bài đăng cũ hơn."
-    Play With Account: "Thử lại ngay bằng tài khoản của bạn các video YouTube chặn khi chưa đăng nhập, như video giới hạn độ tuổi. Khi đó YouTube sẽ thấy bạn phát chúng."
+    Play With Account: Dành cho video yêu cầu đăng nhập, như video giới hạn độ tuổi. Khi đó YouTube sẽ thấy bạn phát chúng.
   General Settings:
     Translate Automatically: "Mỗi bản dịch là một yêu cầu gửi tới YouTube. Tự động dịch sẽ gửi nhiều yêu cầu hơn hẳn, khiến YouTube dễ tạm thời giới hạn các yêu cầu từ kết nối của bạn hơn."
     Invidious Instance Credentials: 'Chỉ cần khi máy chủ yêu cầu tên người dùng và mật khẩu. Chúng chỉ được lưu trên thiết bị này và chỉ được gửi đến máy chủ này.'
@@ -3081,7 +3098,7 @@ Tooltips:
       Tự động phát hầu hết video qua ứng dụng khách visionOS của YouTube, khởi động nhanh hơn và hỗ trợ chất lượng tự động. Các buổi phát trực tiếp và video mà nó không phát được sẽ dùng SABR.
       Chỉ SABR luôn dùng ứng dụng khách web của YouTube, khởi động chậm hơn và không có chất lượng tự động.
     Title Lines: "Rút gọn tiêu đề video và danh sách phát trong danh sách và lưới theo số dòng đã chọn kèm dấu chấm lửng, để các thẻ đồng đều hơn. Di chuột lên tiêu đề, hoặc nhấn giữ video hay danh sách phát trên màn hình cảm ứng, để xem đầy đủ."
-    Switch to New Tabs: "\"Mở trong thẻ mới\" và {modifier}+nhấp vào liên kết chuyển sang thẻ mới thay vì mở thẻ đó trong nền. Nhấp chuột giữa vào liên kết vẫn mở liên kết đó trong nền."
+    Switch to New Tabs: Nhấp chuột giữa vào liên kết vẫn mở liên kết đó trong nền.
     Close Window With Last Tab: 'Khi tắt, việc đóng thẻ cuối cùng sẽ mở một thẻ mới thay vào đó, nên cửa sổ vẫn mở cho đến khi bạn đóng nó.'
     Preferred Video Codec: |
       Chế độ tự động ưu tiên các codec mà thiết bị của bạn có thể giải mã bằng phần cứng.
@@ -3126,7 +3143,7 @@ Tooltips:
     IP Block Recovery Script Path: Đường dẫn tệp tập lệnh sẽ chạy khi phát hiện bị chặn IP. OpenTubeX chờ tập lệnh chạy xong rồi tải lại video. Nếu bật phương án dự phòng, tập lệnh chỉ chạy khi phương án đó cũng thất bại.
   Player Settings:
     Expanded Ambient Mode: "Lan tỏa ánh sáng ra toàn bộ cửa sổ và để nó hiện qua thanh điều hướng cùng các thẻ quanh trình phát."
-    Navigation Keys Follow Focus: "Các phím điều hướng, như phím mũi tên, điều khiển trình phát cho đến khi bạn nhấp ra ngoài nó, chẳng hạn vào phần bình luận. Sau đó chúng cuộn trang cho đến khi bạn nhấp lại vào trình phát."
+    Navigation Keys Follow Focus: Phím mũi tên và các phím điều hướng khác điều khiển trình phát, hoặc cuộn trang sau khi bạn nhấp ra ngoài trình phát.
     Video Volume Interval: "Mức âm lượng tăng hoặc giảm mỗi lần bạn nhấn phím mũi tên lên hoặc xuống hoặc cuộn để thay đổi."
     Rewind on Resume: "Lùi lại số giây này khi bạn tiếp tục một video đang tạm dừng, để bạn có thể xem lại những khoảnh khắc cuối. Đặt thành 0 để tắt."
     Minimum Pause Before Rewinding: "Chỉ tua lại khi video đã tạm dừng ít nhất trong khoảng thời gian này. Đặt thành 0 để tua lại sau mỗi lần tạm dừng."
@@ -3156,11 +3173,11 @@ Tooltips:
       Luồng bị giới hạn ở một yêu cầu mỗi lần sẽ bỏ qua cài đặt này.
     Upcoming Videos to Preload: "Lấy và lưu đệm URL luồng yt-dlp cho tối đa số video này có thể phát tiếp theo. Hàng đợi xem được ưu tiên hơn danh sách phát và đề xuất."
     Upcoming RSS Episodes to Preload: "Lấy và lưu đệm URL luồng yt-dlp cho tối đa số tập RSS này có thể phát tiếp theo từ hàng đợi xem hoặc danh sách phát, để chúng bắt đầu nhanh hơn. Dịch vụ lưu trữ podcast có thể tính mỗi tập được tải trước là một lượt tải xuống."
-    Concurrent Preloads: "Số tiến trình yt-dlp tối đa được dùng để tải trước nhiều video và tập RSS cùng lúc. Giá trị cao hơn sử dụng nhiều CPU, bộ nhớ và băng thông mạng hơn."
+    Concurrent Preloads: Giá trị cao hơn sử dụng nhiều CPU, bộ nhớ và băng thông mạng hơn.
     Ignore System Rotation Lock for Fullscreen: Xoay thiết bị để vào và thoát toàn màn hình ngay cả khi tính năng tự động xoay của Android đang tắt.
     Keep Status Bar Hidden in Fullscreen: "Chỉ hiển thị thanh trạng thái khi bạn vuốt từ cạnh màn hình, rồi ẩn lại sau một lát. Chạm vào trình phát sẽ không còn hiển thị nó nữa."
     Ask Before Preloading Large Playlists: "Yêu cầu xác nhận trước khi tải trước tất cả video của danh sách phát có hơn {count} video."
-    Pause Preloading on Metered Networks: "Ngừng tải trước các video và tập RSS sắp tới khi bạn dùng dữ liệu di động hoặc mạng đo lưu lượng khác, và tiếp tục khi mạng không còn đo lưu lượng."
+    Pause Preloading on Metered Networks: Tạm dừng tải trước các video và tập RSS sắp tới khi dùng dữ liệu di động và các mạng đo lưu lượng khác.
     Enable Timestamp Notes: 'Thêm một nút trình phát để tạm dừng video và mở một ghi chú liên kết đến thời điểm hiện tại, cùng nút Thêm điểm đánh dấu để lưu thời điểm mà không tạm dừng, để bạn thêm ghi chú sau. Cả hai đều có phím tắt. Trang Ghi chú gom ghi chú của bạn theo video, nơi bạn có thể sửa, sao chép dạng Markdown, lưu vào tệp hoặc, trên máy tính, thêm vào Obsidian.'
     Double-Tap the Sides to Skip: "Nhấn đúp vào bên phải video để tua đi hoặc bên trái để tua lại theo khoảng thời gian tua đi / tua lại. Mỗi lần nhấn thêm vào cùng bên sẽ tua tiếp."
     Double-Tap With Two Fingers to Skip Chapters: "Nhấn đúp bằng hai ngón tay vào bên phải video để chuyển sang chương tiếp theo, hoặc bên trái để quay lại đầu chương hiện tại. Trong 3 giây đầu của một chương, bên trái sẽ chuyển về chương trước thay vì đầu chương, vì vậy khi lặp lại bạn sẽ lùi dần qua từng chương."
@@ -3172,10 +3189,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Đối số dòng lệnh bổ sung được chuyển cho yt-dlp trong mọi lượt tải, ví dụ --cookies-from-browser firefox.
     Concurrent Downloads: Số tác vụ yt-dlp tối đa có thể chạy cùng lúc.
     Bandwidth Limit: Giới hạn tổng tốc độ truyền của hàng đợi bằng cách chia giới hạn này cho các tác vụ đồng thời. Nhập 0 để không giới hạn.
-    Remove Listened Episodes: Xóa bản tải xuống của một tập RSS hoặc podcast khi lịch sử xem tính tập đó là đã xem, vì bạn đã nghe đủ lâu hoặc đã đánh dấu là đã xem. Lịch sử xem và thời lượng cần nghe được đặt trong cài đặt quyền riêng tư. Nếu tập đó vẫn đang phát, nó sẽ bị xóa khi bạn rời khỏi trang của nó. Các bản tải xuống khác được giữ lại.
-    Remove Listened Episodes To Trash: Chuyển bản tải xuống của một tập RSS hoặc podcast vào thùng rác khi lịch sử xem tính tập đó là đã xem, vì bạn đã nghe đủ lâu hoặc đã đánh dấu là đã xem. Lịch sử xem và thời lượng cần nghe được đặt trong cài đặt quyền riêng tư. Nếu tập đó vẫn đang phát, nó sẽ được chuyển khi bạn rời khỏi trang của nó. Các bản tải xuống khác được giữ lại.
-    Remove Watched Videos: Xóa bản tải xuống video hoặc âm thanh, bao gồm cả nội dung đa phương tiện từ các trang khác, khi lịch sử xem tính nội dung đó là đã xem, vì bạn đã xem đủ lâu hoặc đã đánh dấu là đã xem. Lịch sử xem và thời lượng cần xem được đặt trong cài đặt quyền riêng tư. Nếu nội dung vẫn đang phát, nó sẽ bị xóa khi bạn rời khỏi trang của nó. Bản tải xuống danh sách phát, các phần của video và các tập RSS được giữ lại.
-    Remove Watched Videos To Trash: Chuyển bản tải xuống video hoặc âm thanh, bao gồm cả nội dung đa phương tiện từ các trang khác, vào thùng rác khi lịch sử xem tính nội dung đó là đã xem, vì bạn đã xem đủ lâu hoặc đã đánh dấu là đã xem. Lịch sử xem và thời lượng cần xem được đặt trong cài đặt quyền riêng tư. Nếu nội dung vẫn đang phát, nó sẽ được chuyển khi bạn rời khỏi trang của nó. Bản tải xuống danh sách phát, các phần của video và các tập RSS được giữ lại.
+    Remove Listened Episodes: Một tập được tính là đã xem khi bạn đã nghe đủ lâu hoặc đánh dấu là đã xem. Lịch sử xem và thời lượng cần nghe được đặt trong cài đặt quyền riêng tư. Trong khi phát, không có gì bị xóa cho đến khi bạn rời khỏi trang. Các bản tải xuống khác được giữ lại.
+    Remove Watched Videos: Bản tải xuống được tính là đã xem khi bạn đã xem đủ lâu hoặc đánh dấu là đã xem. Lịch sử xem và thời lượng cần xem được đặt trong cài đặt quyền riêng tư. Trong khi phát, không có gì bị xóa cho đến khi bạn rời khỏi trang. Bao gồm cả bản tải xuống từ các trang khác. Bản tải xuống danh sách phát, các phần của video và các tập RSS được giữ lại.
   External Software Settings:
     yt-dlp Source: OpenTubeX có thể dùng yt-dlp đã cài trên hệ thống hoặc tải và quản lý bản yt-dlp riêng trong thư mục dữ liệu người dùng.
     yt-dlp Channel: Chọn kênh phát hành yt-dlp mà OpenTubeX sẽ tải và quản lý. Kênh ổn định phù hợp với hầu hết người dùng.
@@ -3227,17 +3242,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Tần suất OpenTubeX tự động làm mới các kênh bạn theo dõi trên các nền tảng khác khi ứng dụng đang mở.
     Enable Twitch Page: "Thêm trang Twitch vào thanh điều hướng và bảng lệnh để duyệt danh mục, kênh đang phát trực tiếp và tìm kiếm trên Twitch."
     PeerTube Search Server: Máy chủ PeerTube hoặc chỉ mục tìm kiếm thay bạn tìm trên PeerTube, chẳng hạn máy chủ bạn đang dùng. Để trống để tìm bằng SepiaSearch, chỉ mục tìm kiếm trên nhiều máy chủ.
-    Notify When Live: "Thông báo khi một kênh Twitch hoặc Kick bạn theo dõi bắt đầu phát trực tiếp. Kiểm tra vài phút một lần khi ứng dụng đang mở, và cả khi đã đóng nếu bật làm mới trong nền."
+    Notify When Live: Kiểm tra vài phút một lần khi ứng dụng đang mở, và cả khi đã đóng nếu bật làm mới trong nền.
     Track Removed Videos: Khi một video biến mất khỏi nội dung tải lên mới nhất của kênh bạn đăng ký, OpenTubeX sẽ kiểm tra hai lần và liệt kê video đó trong Video đã bị gỡ nếu video đã bị xóa, chuyển sang riêng tư, không liệt kê hoặc không còn khả dụng. Tính năng này chỉ nhận ra được các video mà nguồn cấp đã liệt kê trước đó, và thỉnh thoảng kiểm tra các video cũ hơn. Bạn có thể tắt tính năng này cho một kênh trong phần cài đặt đăng ký của kênh đó. Cần có lịch sử siêu dữ liệu, tính năng này sẽ được bật cùng. Lịch sử này lưu tiêu đề và hình thu nhỏ của video, và khi xóa lịch sử thì các video đã bị gỡ cũng bị xóa.
     Check Older Videos: Tần suất OpenTubeX kiểm tra một số video không còn nằm trong nội dung tải lên mới nhất của các kênh được theo dõi, cùng tổng lượt xem của một số kênh. Khi lượt xem của một kênh giảm, video của kênh đó sẽ được kiểm tra sớm hơn, nhưng chỉ lần kiểm tra từng video mới quyết định video đó có bị gỡ hay không.
-    Save Channel Data: "Lưu các kênh YouTube, danh sách phát và nguồn cấp mà OpenTubeX tải, để trang kênh mở được khi ngoại tuyến và bảng lệnh có thể tìm kiếm video của các kênh đã đăng ký."
-    Index Subscribed Channels: "Lưu video, danh sách phát và bài đăng của mọi kênh đã đăng ký, lần lượt từng kênh, rồi kiểm tra mục mới của mỗi kênh tối đa một lần mỗi ngày."
+    Save Channel Data: Lưu các kênh YouTube, danh sách phát và nguồn cấp mà bạn tải để dùng ngoại tuyến và tìm kiếm trong bảng lệnh.
+    Index Subscribed Channels: Lưu video, danh sách phát và bài đăng của mọi kênh đã đăng ký, và tìm nội dung mới tối đa một lần mỗi ngày.
     Notify About Inactive Channels: "Thông báo khi các kênh đã đăng ký và nguồn cấp không đăng gì trong khoảng thời gian này. Trang Kênh có thể sắp xếp chúng theo lần tải lên gần nhất."
   Theme Settings:
     TV Layout: Hiển thị các hàng video lớn để di chuyển bằng điều khiển từ xa, mở trang từ thanh bên cạnh và phát video trên toàn màn hình. Android TV và Google TV bắt đầu với tùy chọn này được bật.
     TV Screen Margin: "Giữ giao diện cách xa các cạnh màn hình mà nhiều TV cắt mất. Hãy tắt nếu TV của bạn hiển thị toàn bộ hình ảnh."
     Toggle Playback With Tab Icon: Nhấp vào biểu tượng của thẻ có video đang phát hoặc đã tạm dừng sẽ tạm dừng hoặc tiếp tục video mà không chuyển sang thẻ đó.
-    Switch Tabs on Mouse Release: "Nhấp vào một thẻ sẽ chuyển sang thẻ đó khi bạn nhả nút chuột thay vì khi bạn nhấn, nên việc kéo một thẻ để di chuyển sẽ không chuyển sang thẻ đó."
+    Switch Tabs on Mouse Release: Cho phép bạn kéo một thẻ để di chuyển mà không chuyển sang thẻ đó.
     Switch Tabs With Mouse Wheel: "Lăn con lăn chuột trên thanh thẻ sẽ chuyển sang thẻ trước hoặc thẻ tiếp theo. Giữ {modifier} để cuộn các thẻ thay vào đó."
     Only Show Important Notifications: Ẩn các thông báo trong ứng dụng chỉ xác nhận một thao tác hoặc báo cáo trạng thái, kể cả những thông báo có Hoàn tác. Lỗi, cảnh báo, lời nhắc bạn đã thiết lập và các thông báo yêu cầu bạn đưa ra quyết định, chẳng hạn như đề nghị cập nhật, vẫn hiển thị. Tiến trình của các thao tác chạy nền, chẳng hạn như làm mới kênh đăng ký, được hiển thị trên thanh tiến trình chung thay vì trong thông báo. Thông báo hệ thống không bị ảnh hưởng.
     Visible Search Suggestions: "Đặt số mục lịch sử tìm kiếm và gợi ý mà thanh tìm kiếm hiển thị trước khi danh sách của nó phải cuộn. Danh sách không bao giờ vượt quá cạnh dưới của cửa sổ."
@@ -3255,7 +3270,7 @@ Tooltips:
   Experimental Settings:
     Disable Hardware Acceleration: Tắt tăng tốc phần cứng GPU. Có thể khắc phục sự cố đồ họa, nhưng có thể làm giảm hiệu suất.
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Giữ nút DeArrow luôn hiển thị trên video có tiêu đề hoặc ảnh thu nhỏ đã được DeArrow thay thế, thay vì chỉ khi di chuột qua. Trên màn hình cảm ứng, nút này luôn hiển thị.
+    Always Show DeArrow Badge: Trên màn hình cảm ứng, nút này luôn hiển thị.
   Twitch Account Settings:
     Sync Follows: "Đồng bộ hai chiều các kênh bạn theo dõi ở đây và trên Twitch. Lần đồng bộ đầu tiên chỉ thêm vào đây các kênh bạn theo dõi trên Twitch."
     Earn Channel Points: "Báo cho Twitch mỗi phút buổi phát trực tiếp bạn đang xem, trừ trong thẻ ẩn danh, để nhận điểm kênh, giữ chuỗi xem và nhận thưởng."
@@ -3593,7 +3608,8 @@ App Icon:
 App Lock:
   Title: "Khóa ứng dụng"
   Enable: "Yêu cầu khóa màn hình"
-  Enable Tooltip: "Yêu cầu vân tay, khuôn mặt, mã PIN, hình mở khóa hoặc mật khẩu khi bạn quay lại OpenTubeX. Trên Android 13 trở lên, cũng ẩn bản xem trước trong danh sách ứng dụng gần đây."
+  Enable Description: Yêu cầu vân tay, khuôn mặt, mã PIN, hình mở khóa hoặc mật khẩu khi bạn quay lại OpenTubeX.
+  Enable Tooltip: Trên Android 13 trở lên, cũng ẩn bản xem trước trong danh sách ứng dụng gần đây.
   Lock After: "Khóa sau"
   Immediately: "Ngay lập tức"
   1 Minute: "1 phút"

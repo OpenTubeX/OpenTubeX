@@ -915,7 +915,7 @@ const cleanupPrompt = computed(() => {
     'factory-reset': {
       label: t('Settings.Storage Settings.Factory Reset Confirmation'),
       extraLabels: [
-        t('Settings.Storage Settings.Factory Reset Description'),
+        t('Settings.Storage Settings.Factory Reset Effect'),
         t('Settings.Storage Settings.Factory Reset Warning'),
         // The desktop app and the web page start again by themselves.
         ...(IS_CAPACITOR ? [t('Settings.Storage Settings.Factory Reset Closing Hint')] : [])

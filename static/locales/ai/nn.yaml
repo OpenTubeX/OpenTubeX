@@ -651,7 +651,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navigasjon i Vim-stil'
-      Description: 'Som standard rullar J og K, og F viser etikettar som opnar ei lenke når du skriv dei inn, som i Vimium. Ein avspelar i fokus held på sine eigne snarvegar.'
+      Description: Som standard rullar J og K, og F viser etikettar som opnar ei lenke når du skriv dei inn, som i Vimium.
+      Tooltip: Ein avspelar i fokus held på sine eigne snarvegar.
       Scroll Step: 'Rullesteg i Vim-stil'
       Scroll Step Description: 'Kor langt eitt trykk på J eller K (standardtastane) rullar. Med eit større steg rullar sida òg raskare når du held tasten inne.'
     Open Profile List First:
@@ -682,6 +683,7 @@ Settings:
       Title Lines: "Tittellinjer"
       Unlimited: "Uavgrensa"
     Switch to New Tabs: "Byt til nye faner"
+    Switch to New Tabs Description: «Opna i ei ny fane» og {modifier}+klikk på ei lenkje byter til den nye fana.
     Close Window With Last Tab: 'Lukk vindauget når den siste fana vert lukka'
     Preferred Video Codec: Føretrekt videokodek
     Fallback Video Codec: Reservevideokodek
@@ -779,26 +781,30 @@ Settings:
       Auto-translate Descriptions: Omset skildringar automatisk
       Auto-translate Posts: Omset innlegg automatisk
       Never Translate: Omset aldri tekst på
+      Never Translate Tooltip: Uomsett videotekst og automatisk dubbing brukar òg denne lista.
       Choose Language: Vel eit språk
-      Description: Tekst på appspråket er allereie utelaten. Legg til andre språk du kan lese. Uomsett videotekst og automatisk dubbing brukar òg denne lista.
+      Description: Tekst på appspråket er allereie utelaten. Legg til andre språk du kan lese.
       Remove Language: Omset tekst på {language} igjen
       Enable Live Chat Translations: "Slå på omsetjing av direktechat"
       Auto-translate Live Chat: "Omset direktechat automatisk"
       Translation Service: "Omsetjingsteneste"
       YouTube: "YouTube"
       On This Device: "På denne eininga"
-      Device Description: "Omset utan å sende tekst nokon stad, med språkmodellane til Mozilla. Modellen for kvart språk vert lasta ned frå {host} første gongen du omset det språket."
+      Device Description: Omset utan å sende tekst nokon stad, med språkmodellane til Mozilla.
+      Device Tooltip: Modellen for kvart språk vert lasta ned frå {host} første gongen du omset det språket.
       Language Models: "Nedlasta språkmodellar"
       No Language Models: "Ingen enno"
       Delete Language Model: "Slett språkmodellen {source} til {target}"
       Download Language: "Last ned eit språk"
-      Download Language Description: "Lastar ned modellane mellom eit språk og engelsk, slik at omsetjing av det ikkje treng nedlasting seinare. Omsetjingar mellom to andre språk går via engelsk."
+      Download Language Description: Lastar ned modellane mellom eit språk og engelsk, slik at omsetjing av det ikkje treng nedlasting seinare.
+      Download Language Tooltip: Omsetjingar mellom to andre språk går via engelsk.
       Downloading Language: "Lastar ned {language}"
       Keep Language Model Loaded: "Hald språkmodellen {source} til {target} lasta inn"
       Keep Loaded Description: "Festa modellar vert lasta inn når appen startar og vert verande i minnet, slik at omsetjingane deira startar med ein gong."
       Language Download Failed: "Kunne ikkje laste ned språkmodellane for {language}"
       Download Models: "Last ned språkmodellar"
-      Download Models Description: "«Når eg omset» lastar berre ned for omsetjingar du startar sjølv, medan automatiske omsetjingar brukar dei nedlasta modellane. «Spør først» hindrar òg at nedlasta modellar vert oppdaterte."
+      Download Models Description: Vel når språkmodellar kan lastast ned og oppdaterast.
+      Download Models Tooltip: «Når eg omset» lastar berre ned for omsetjingar du startar sjølv, medan automatiske omsetjingar brukar dei nedlasta modellane. «Spør først» hindrar òg at nedlasta modellar vert oppdaterte.
       Download Model Modes:
         Always: "Automatisk"
         Manual: "Når eg omset"
@@ -874,7 +880,8 @@ Settings:
       Tooltip: Spel av animerte bilete i kommentarar og svar utan å halde peikaren over dei. Redusert rørsle held dei stille.
     Exact Publish Dates:
       Label: Vis nøyaktige publiseringsdatoar
-      Description: Vis datoar i staden for tider som «for 2 veker sidan». Lister der YouTube ikkje gjev ein nøyaktig dato, til dømes søkjeresultat, held på den relative tida. I abonnementsstraumar får dei nyaste videoane datoar ved neste oppdatering.
+      Description: Vis datoar i staden for tider som «for 2 veker sidan».
+      Tooltip: Lister der YouTube ikkje gjev ein nøyaktig dato, til dømes søkjeresultat, held på den relative tida. I abonnementsstraumar får dei nyaste videoane datoar ved neste oppdatering.
     Days in Durations:
       Label: Vis dagar i lange varigheiter
       Description: Vis tider på 24 timar eller meir som «1:10:04:50», med dagar først, i staden for «34:04:50».
@@ -1203,7 +1210,7 @@ Settings:
       Description: Vel kor mykje av videoen avspelaren lastar inn på førehand og held innlasta.
       Buffer Ahead Hint: Meir buffer framover held avspelinga i gang gjennom lengre brot i sambandet, men lastar ned video du kanskje ikkje ser.
       Rewind Buffer Hint: Ein større buffer bakover lèt deg hoppe tilbake utan å laste ned på nytt, men brukar meir minne.
-      Buffer Before Playing Hint: Å vente på meir video før avspeling hindrar gjentekne stopp på ustabile samband, men videoar brukar lengre tid på å starte og på å halde fram etter spoling.
+      Buffer Before Playing Hint: Å laste inn meir video først hindrar gjentekne stopp, men videoar startar seinare, òg etter spoling.
       Preset: Førehandsinnstilling for bufring
       Presets:
         Data Saver: Datasparing
@@ -1218,11 +1225,13 @@ Settings:
       Buffer Before Playing Tooltip: 'Kor mykje av videoen som må lastast inn før avspelinga startar, eller held fram etter at ho har stoppa opp. Standard: {value}'
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Kvalitetsgrense på nettverk med datamåling"
+      Description: På mobildata og andre nettverk med datamåling startar videoar i denne kvaliteten eller lågare.
       No Limit: "Inga grense"
-      Tooltip: "På mobildata og andre nettverk med datamåling startar videoar i denne kvaliteten eller lågare. Du kan framleis velje høgare kvalitet i avspelaren."
+      Tooltip: Du kan framleis velje høgare kvalitet i avspelaren.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Kvalitetsgrense ved roaming"
-      Tooltip: "Ved roaming startar videoar i denne kvaliteten eller lågare. Viss nettverket òg har datamåling og grensa for nettverk med datamåling er lågare, gjeld ho. Du kan framleis velje høgare kvalitet i avspelaren."
+      Description: Ved roaming startar videoar i denne kvaliteten eller lågare.
+      Tooltip: Viss nettverket òg har datamåling og grensa for nettverk med datamåling er lågare, gjeld ho. Du kan framleis velje høgare kvalitet i avspelaren.
     Enable DLNA Casting: "Aktiver DLNA-kasting"
     Skip Unavailable Playlist Videos: "Hopp over utilgjengelege videoar i spelelister"
     Show Up Next Prompt: "Vis Neste før videoar sluttar"
@@ -1360,6 +1369,7 @@ Settings:
     Upcoming Videos to Preload: "Talet på videoar som skal førehandslastast"
     Upcoming RSS Episodes to Preload: "Talet på RSS-episodar som skal førehandslastast"
     Concurrent Preloads: "Samstundes førehandslasting"
+    Concurrent Preloads Description: Det høgaste talet på yt-dlp-prosessar som blir brukte til å førehandslaste videoar og RSS-episodar samstundes.
     Ignore System Rotation Lock for Fullscreen: Ignorer rotasjonslåsen i systemet for fullskjerm
     Keep Status Bar Hidden in Fullscreen: "Hald statuslinja gøymd i fullskjerm"
     Swipe Left or Right to Seek in Fullscreen: Sveip til venstre eller høgre for å spole i fullskjerm
@@ -1503,7 +1513,11 @@ Settings:
       On Unmetered Networks: På nettverk utan datamåling
       While Charging: Under lading
     Remove Listened Episodes: Fjern episodenedlastingar etter lytting
+    Remove Listened Episodes Description: Slettar nedlastingar av RSS- og podkastepisodar når dei vert rekna som sette.
+    Remove Listened Episodes To Trash Description: Flyttar nedlastingar av RSS- og podkastepisodar til papirkorga når dei vert rekna som sette.
     Remove Watched Videos: Fjern nedlastingar etter vising
+    Remove Watched Videos Description: Slettar video- og lydnedlastingar når dei vert rekna som sette.
+    Remove Watched Videos To Trash Description: Flyttar video- og lydnedlastingar til papirkorga når dei vert rekna som sette.
   Thumbnail Saving:
     Thumbnail Saving: Miniatyrbilete
     Enable: Aktiver lagring av miniatyrbilete
@@ -1718,7 +1732,7 @@ Settings:
     Cleanup Complete: Lagringsoppryddinga er fullført
     Cleanup Failed: Lagringsoppryddinga mislykkast
     Channel Index: Lagra kanalar
-    Channel Index Description: Detaljar, videoar, spelelister og innlegg frå {channels}, lagra frå kanalsider, spelelister og oppdateringar av abonnement for bruk utan nettilgang og søk.
+    Channel Index Description: Detaljar, videoar, spelelister og innlegg frå {channels}, lagra for bruk utan nettilgang og søk.
     Clear Channel Index: Tøm lagra kanalar
     Clear Channel Index Confirmation: Vil du tømme dei lagra kanalane?
     Channel Index Effect: Kanalsider kan ikkje lenger opnast utan nettilgang, og kommandopaletten finn ikkje videoane frå abonnementa dine før dei er lagra på nytt. Abonnementa dine vert ikkje endra.
@@ -1736,13 +1750,14 @@ Settings:
     Reset Recommendations Confirmation: Nullstille tilrådingane dine?
     Reset Recommendations Effect: Tilrådingane gløymer det dei har lært av desse videoane og tilbakemeldingane dine. Visingshistorikken blir verande.
     Settings Data: Innstillingar og kontodata
-    Settings Data Description: Appinnstillingar, eigne tema, tilstanden til synkroniseringstenaren, og det du har likt, mislikt og røysta på i avstemmingar her. Opna profilmappa for å sjå gjennom eller tryggleikskopiera dei.
+    Settings Data Description: Appinnstillingar, eigne tema, tilstanden til synkroniseringstenaren, og det du har likt, mislikt og røysta på i avstemmingar her.
     Tab Sessions: Faneøkter
     Tab Sessions Description: Dei opne fanene som OpenTubeX gjenopprettar ved neste oppstart, og dei nyleg lukka fanene du kan opne att.
     Live Reminders: Påminningar om direktesendingar
     Live Reminders Description: Planlagde direktesendingar og premierar du har bede om å bli varsla om.
     Factory Reset: "Tilbakestill til fabrikkinnstillingar"
-    Factory Reset Description: "Slettar alle innstillingar, profilar, abonnement, spelelister, historikk, påloggingar, mellomlager og uferdige nedlastingar på denne eininga, slik at OpenTubeX startar som første gong."
+    Factory Reset Description: Slettar alle appdata på denne eininga, òg innstillingar, abonnement, spelelister og påloggingar.
+    Factory Reset Effect: Slettar alle innstillingar, profilar, abonnement, spelelister, historikk, påloggingar, mellomlager og uferdige nedlastingar på denne eininga, slik at OpenTubeX startar som første gong.
     Factory Reset Confirmation: "Tilbakestille OpenTubeX og slette alle data appen har på denne eininga?"
     Factory Reset Warning: "Dette kan ikkje angrast, så eksporter først ein tryggleikskopi om du vil ta vare på dataa dine. Ferdige nedlastingar, andre filer du har lagra, og data på ein synkroniseringstenar blir verande."
     Factory Reset Closing Hint: "OpenTubeX blir lukka etterpå. Opne det igjen for å starte på nytt."
@@ -1793,6 +1808,7 @@ Settings:
     Hide Full Screen Video Title: Skjul videotittel i fullt vindauge eller på fullskjerm
     Blocked Items:
       Blocked Items: Blokkerte element
+      Description: Vel kva som skjer med videoar, spelelister og kanalar som samsvarar med listene nedanfor.
       Hide: Gøym
       Blur: Gjer uskarp
       Show: Vis
@@ -2256,6 +2272,7 @@ Settings:
     Custom Color: Tilpassa farge
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vis alltid DeArrow-merke
+    Always Show DeArrow Badge Description: Held DeArrow-knappen synleg på videoar DeArrow har endra, ikkje berre når du held musepeikaren over.
     Segment Categories: Segmentkategoriar
     Segment Categories Description: "Vel for kvar type segment om det skal hoppast over automatisk, om du skal spørjast først eller om det berre skal merkast i tidslinja, og kva farge det skal ha."
     Color Palette: "Fargepalett"
@@ -3363,9 +3380,9 @@ Tooltips:
     Add to YouTube Watch History: "Legg til videoane du spelar av, i visingshistorikken din på YouTube, slik at tilrådingane lærer av dei, med mindre han er sett på pause på YouTube."
     YouTube Watch History: "Om YouTube lagrar videoane du ser med denne kanalen, på alle einingar. Om du slår av dette, blir visingshistorikken på YouTube sett på pause."
     Show Ratings From YouTube: "Det du likar og mislikar her, blir alltid vist. Dette viser også det du har likt og mislikt andre stader, på videoar, kommentarar og dei nyaste innlegga til ein kanal. For å finne dei blir videoane, kommentarane og innlegga du opnar, slått opp på YouTube med kontoen din, så YouTube får vite kva du opnar, også når det ikkje blir lagt til i sjåarloggen din. Røyster i avstemmingar og likarklikk på eldre innlegg kan ikkje slåast opp."
-    Sync Subscriptions: "Held «Alle kanalar» og YouTube-abonnementa dine synkroniserte, i begge retningar. Avsluttar du eit abonnement på YouTube, blir kanalen fjerna frå alle profilar."
+    Sync Subscriptions: Synkroniserer «Alle kanalar» i begge retningar. Avsluttar du eit abonnement på YouTube, blir kanalen fjerna frå alle profilar.
     Sync Playlists: "YouTube-spelelistene dine, «Sjå seinare» og «Lika videoar» blir viste i «Dine spelelistar», og endringar du gjer i dei her, blir òg gjorde på YouTube. Dei blir ikkje synkroniserte til dei andre einingane dine og blir ikkje tekne med når du eksporterer alle spelelistene eller tek sikkerheitskopi av dataa dine. Når du slår av dette eller loggar ut, kan du behalde dei på denne eininga som vanlege spelelister. Dei blir verande på YouTube uansett."
-    Play With Account: "Prøver videoar som YouTube blokkerer utan innlogging, til dømes aldersavgrensa videoar, på nytt med kontoen din med ein gong. YouTube ser då at du spelar dei av."
+    Play With Account: For videoar som krev innlogging, til dømes aldersavgrensa videoar. YouTube ser då at du spelar dei av.
   General Settings:
     Translate Automatically: "Kvar omsetjing er ein førespurnad til YouTube. Automatisk omsetjing sender mange fleire av dei, noko som gjer det meir sannsynleg at YouTube mellombels avgrensar førespurnader frå sambandet ditt."
     Invidious Instance Credentials: 'Berre naudsynt dersom instansen ber om brukarnamn og passord. Dei vert berre lagra på denne eininga og berre sende til denne instansen.'
@@ -3374,7 +3391,7 @@ Tooltips:
       Automatisk spelar dei fleste videoane via visionOS-klienten til YouTube, som startar raskare og støttar automatisk kvalitet. Direktesendingar og videoar han ikkje kan spela av, brukar SABR.
       Berre SABR brukar alltid nettklienten til YouTube, som startar seinare og ikkje har automatisk kvalitet.
     Title Lines: "Kortar ned video- og spelelistetitlar i lister og rutenett til valt tal på linjer med ein ellipse, for meir einsarta kort. Hald musepeikaren over ein tittel, eller trykk og hald på videoen eller spelelista på ein berøringsskjerm, for å sjå heile."
-    Switch to New Tabs: "«Opna i ei ny fane» og {modifier}+klikk på ei lenkje byter til den nye fana i staden for å opna henne i bakgrunnen. Midtklikk på ei lenkje opnar henne framleis i bakgrunnen."
+    Switch to New Tabs: Midtklikk på ei lenkje opnar henne framleis i bakgrunnen.
     Close Window With Last Tab: 'Når dette er av, opnar lukking av den siste fana ei ny fane i staden, slik at vindauget held seg ope til du lukkar det.'
     Preferred Video Codec: |
       Automatisk føretrekkjer kodekar som eininga di kan dekode med maskinvare.
@@ -3420,7 +3437,7 @@ Tooltips:
     IP Block Recovery Script Path: Filstien til skriptet som skal køyrast når ei IP-sperre vert oppdaga. OpenTubeX ventar til det er ferdig og lastar deretter inn videoen på nytt. Dersom reserveløysinga er slått på, køyrer skriptet berre når ho òg slår feil.
   Player Settings:
     Expanded Ambient Mode: "Spreier gløden over heile vindauget og lèt han skine gjennom navigasjonen og korta rundt spelaren."
-    Navigation Keys Follow Focus: "Navigasjonstastar som piltastane styrer avspelaren til du klikkar utanfor han, til dømes i kommentarane. Deretter rullar dei sida til du klikkar på avspelaren igjen."
+    Navigation Keys Follow Focus: Piltastar og andre navigasjonstastar styrer avspelaren, eller rullar sida etter at du har klikka utanfor han.
     Video Volume Interval: "Kor mykje volumet går opp eller ned kvar gong du trykkjer på pil opp eller pil ned eller rullar for å endre det."
     Rewind on Resume: "Hoppar så mange sekund tilbake når du held fram med ein video på pause, slik at du kan sjå dei siste augneblinka igjen. Set til 0 for å slå det av."
     Minimum Pause Before Rewinding: "Spolar berre tilbake når videoen har vore på pause minst så lenge. Set til 0 for å spole tilbake etter kvar pause."
@@ -3450,11 +3467,11 @@ Tooltips:
       Straumar som er avgrensa til éin førespurnad om gongen, ser bort frå denne innstillinga.
     Upcoming Videos to Preload: "Hentar og mellomlagrar yt-dlp-straumadresser for opptil så mange videoar som kan spelast av som neste. Sjåkøen har prioritet framfor spelelister og tilrådingar."
     Upcoming RSS Episodes to Preload: "Hentar og mellomlagrar yt-dlp-straumadresser for opptil så mange RSS-episodar som kan spelast av som neste frå sjåkøen eller ei speleliste, slik at dei startar raskare. Podkastvertar kan telje kvar førehandslasta episode som ei nedlasting."
-    Concurrent Preloads: "Det høgaste talet på yt-dlp-prosessar som blir brukte til å førehandslaste videoar og RSS-episodar samstundes. Høgare verdiar bruker meir prosessorkraft, minne og nettverksbandbreidd."
+    Concurrent Preloads: Høgare verdiar bruker meir prosessorkraft, minne og nettverksbandbreidd.
     Ignore System Rotation Lock for Fullscreen: Roter eininga fysisk for å opne og avslutte fullskjerm, sjølv når automatisk rotasjon er slått av i Android.
     Keep Status Bar Hidden in Fullscreen: "Vis statuslinja berre når du sveipar frå skjermkanten, og gøym ho igjen etter ei lita stund. Å trykkja på avspelaren viser ho ikkje lenger."
     Ask Before Preloading Large Playlists: "Ber om stadfesting før alle videoane i ei speleliste med meir enn {count} videoar vert førehandslasta."
-    Pause Preloading on Metered Networks: "Stoppar førehandslasting av komande videoar og RSS-episodar medan du brukar mobildata eller eit anna nettverk med datamåling, og held fram når nettverket ikkje lenger har datamåling."
+    Pause Preloading on Metered Networks: Set førehandslasting av komande videoar og RSS-episodar på pause på mobildata og andre nettverk med datamåling.
     Enable Timestamp Notes: 'Legg til ein avspelarknapp som set videoen på pause og opnar eit notat som lenkjer til den noverande augeblinken, og ein Legg til markør-knapp som lagrar augeblinken utan å setje på pause, slik at du kan leggje til eit notat seinare. Begge har òg hurtigtastar. Notatsida samlar notata dine per video, og der kan du redigere dei, kopiere dei som Markdown, lagre dei i ei fil eller, på datamaskina, leggje dei til i Obsidian.'
     Double-Tap the Sides to Skip: "Dobbelttrykk på høgre side av videoen for å spola framover eller på venstre side for å spola bakover med intervallet for framover- og bakoverspoling. Kvart nytt trykk på same side spolar igjen."
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingrar på høgre side av videoen for å hoppe til neste kapittel, eller på venstre side for å gå tilbake til starten av gjeldande kapittel. I dei første 3 sekunda av eit kapittel går venstre side i staden til førre kapittel, så når du gjentek det, går du bakover gjennom kapitla."
@@ -3468,10 +3485,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Ekstra kommandolinjeargument som vert sende til yt-dlp for kvar nedlasting, til dømes --cookies-from-browser firefox.
     Concurrent Downloads: Det høgaste talet på yt-dlp-jobbar som kan køyre samstundes.
     Bandwidth Limit: Avgrensar den samla overføringsfarten til køen ved å dele grensa mellom jobbar som køyrer samstundes. Skriv inn 0 for inga grense.
-    Remove Listened Episodes: Slettar nedlastinga av ein RSS- eller podkastepisode når historikken reknar han som sett fordi du har lytta langt nok eller merkt han som sett. Historikken og kor langt du må lytte, vel du i personverninnstillingane. Viss han framleis vert spelt av, vert han sletta når du forlèt sida. Andre nedlastingar vert verande.
-    Remove Listened Episodes To Trash: Flyttar nedlastinga av ein RSS- eller podkastepisode til papirkorga når historikken reknar han som sett fordi du har lytta langt nok eller merkt han som sett. Historikken og kor langt du må lytte, vel du i personverninnstillingane. Viss han framleis vert spelt av, vert han flytta når du forlèt sida. Andre nedlastingar vert verande.
-    Remove Watched Videos: Slettar ei video- eller lydnedlasting, òg medium frå andre nettstader, når historikken reknar ho som sett fordi du har sett langt nok eller merkt ho som sett. Historikken og kor langt du må sjå, vel du i personverninnstillingane. Viss ho framleis vert spelt av, vert ho sletta når du forlèt sida. Nedlastingar av spelelister, delar av videoar og RSS-episodar vert verande.
-    Remove Watched Videos To Trash: Flyttar ei video- eller lydnedlasting til papirkorga, òg medium frå andre nettstader, når historikken reknar ho som sett fordi du har sett langt nok eller merkt ho som sett. Historikken og kor langt du må sjå, vel du i personverninnstillingane. Viss ho framleis vert spelt av, vert ho flytta når du forlèt sida. Nedlastingar av spelelister, delar av videoar og RSS-episodar vert verande.
+    Remove Listened Episodes: Ein episode vert rekna som sett når du har lytta langt nok eller merkjer han som sett. Historikken og kor langt du må lytte, vel du i personverninnstillingane. Under avspeling vert ingenting fjerna før du forlèt sida. Andre nedlastingar vert verande.
+    Remove Watched Videos: Ei nedlasting vert rekna som sett når du har sett langt nok eller merkjer ho som sett. Historikken og kor langt du må sjå, vel du i personverninnstillingane. Under avspeling vert ingenting fjerna før du forlèt sida. Nedlastingar frå andre nettstader er òg med. Nedlastingar av spelelister, delar av videoar og RSS-episodar vert verande.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan anten bruke yt-dlp som er installert på systemet, eller laste ned og vedlikehalde sin eigen kopi av yt-dlp, som vert lagra i brukardatamappa.
     yt-dlp Channel: Vel kva utgjevingskanal for yt-dlp OpenTubeX skal laste ned og vedlikehalde. Stabil er tilrådd for dei fleste.
@@ -3526,17 +3541,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Kor ofte OpenTubeX automatisk oppdaterer kanalane du følgjer på andre plattformer medan appen er open.
     Enable Twitch Page: "Legg til ei Twitch-side i navigasjonen og kommandopaletten for å bla gjennom kategoriar og kanalar som sender direkte, og søkje på Twitch."
     PeerTube Search Server: PeerTube-instansen eller søkjeindeksen som søkjer i PeerTube for deg, til dømes instansen du brukar. La feltet stå tomt for å søkje med SepiaSearch, søkjeindeksen på tvers av instansar.
-    Notify When Live: "Varslar deg når ein Twitch- eller Kick-kanal du følgjer, går direkte. Sjekkar med nokre minutts mellomrom medan appen er open, og òg når appen er lukka dersom bakgrunnsoppdateringar er på."
+    Notify When Live: Sjekkar med nokre minutts mellomrom medan appen er open, og òg når appen er lukka dersom bakgrunnsoppdateringar er på.
     Track Removed Videos: Når ein video forsvinn frå dei nyaste opplastingane til ein kanal du abonnerer på, sjekkar OpenTubeX han to gonger og viser han under Fjerna videoar om han vart sletta, gjord privat eller ikkje oppført, eller ikkje lenger er tilgjengeleg. Det kan berre oppdage videoar som feedane viste tidlegare, og sjekkar dei eldre frå tid til anna. Du kan slå det av for ein kanal i abonnementsinnstillingane til kanalen. Krev metadatahistorikken, som blir slått på saman med denne. Han lagrar titlane og miniatyrbileta deira, og tømmer du han, blir òg dei fjerna videoane tømde.
     Check Older Videos: Kor ofte OpenTubeX sjekkar nokre av videoane som ikkje lenger er blant dei nyaste opplastingane til spora kanalar, og det totale talet på visingar for nokre kanalar. Når talet på visingar for ein kanal søkk, blir videoane til kanalen sjekka tidlegare, men berre sjekken av kvar video avgjer om han vart fjerna.
-    Save Channel Data: "Lagrar YouTube-kanalane, spelelistene og straumane OpenTubeX lastar inn, slik at kanalsider kan opnast utan nettilgang og kommandopaletten kan søkje i videoane til kanalane du abonnerer på."
-    Index Subscribed Channels: "Lagrar videoar, spelelister og innlegg frå alle abonnerte kanalar, éin kanal om gongen, og sjekkar deretter kvar av dei for nye element høgst éin gong om dagen."
+    Save Channel Data: Lagrar YouTube-kanalane, spelelistene og straumane du lastar inn, for bruk utan nettilgang og søk i kommandopaletten.
+    Index Subscribed Channels: Lagrar videoar, spelelister og innlegg frå alle abonnerte kanalar og ser etter nye høgst éin gong om dagen.
     Notify About Inactive Channels: "Varslar deg når abonnerte kanalar og straumar ikkje publiserer noko på så lang tid. Kanalar-sida kan sortere dei etter siste opplasting."
   Theme Settings:
     TV Layout: Viser store rader med videoar som du flyttar deg gjennom med ein fjernkontroll, opnar sider frå ein stolpe på sida og spelar av videoar på heile skjermen. Android TV og Google TV startar med dette slått på.
     TV Screen Margin: "Held grensesnittet unna kantane av skjermen, som mange TV-ar skjer bort. Slå det av viss TV-en din viser heile biletet."
     Toggle Playback With Tab Icon: Eit klikk på ikonet til ei fane med ein video som vert spelt av eller er sett på pause, set han på pause eller held fram utan å byte til fana.
-    Switch Tabs on Mouse Release: "Eit klikk på ei fane byter til ho når du slepper museknappen i staden for når du trykkjer han ned, så å dra ei fane for å flytte ho byter ikkje til ho."
+    Switch Tabs on Mouse Release: Lèt deg dra ei fane for å flytte ho utan å byte til ho.
     Switch Tabs With Mouse Wheel: "Når du rullar musehjulet over fanelinja, byter det til førre eller neste fane. Hald {modifier} nede for å rulle fanene i staden."
     Only Show Important Notifications: Gøymer varsel i appen som berre stadfestar ei handling eller melder ein status, inkludert dei som tilbyr Angre. Feil, åtvaringar, påminningar du har sett opp, og varsel som ber deg ta eit val, som oppdateringsførespurnader, blir framleis viste. Framdrift for bakgrunnsoperasjonar, som oppdatering av abonnement, blir vist i den globale framdriftslinja i staden for som eit varsel. Systemvarsel blir ikkje påverka.
     Visible Search Suggestions: "Set kor mange oppføringar frå søkjeloggen og forslag søkjefeltet viser før lista må rullast. Lista går aldri forbi nedkanten av vindauget."
@@ -3554,7 +3569,7 @@ Tooltips:
   SponsorBlock Settings:
     UseDeArrowTitles: Byt ut videotitlar med titlar som brukarar har sendt inn til DeArrow.
     UseDeArrowThumbnails: Byt ut videominiatyrar med miniatyrar frå DeArrow.
-    Always Show DeArrow Badge: Hald DeArrow-knappen synleg på videoar der tittelen eller miniatyrbiletet er bytt ut av DeArrow, i staden for berre når du held musepeikaren over. På berøringsskjermar er han alltid synleg.
+    Always Show DeArrow Badge: På berøringsskjermar er han alltid synleg.
   Experimental Settings:
     Disable Hardware Acceleration: Slår av GPU-maskinvareakselerasjon. Kan løyse grafikkproblem, men vil truleg redusere ytinga.
   Twitch Account Settings:
@@ -3960,7 +3975,8 @@ App Icon:
 App Lock:
   Title: "Applås"
   Enable: "Krev skjermlås"
-  Enable Tooltip: "Ber om fingeravtrykk, ansikt, PIN-kode, mønster eller passord når du kjem tilbake til OpenTubeX. På Android 13 og nyare blir òg førehandsvisinga i nylege appar skjult."
+  Enable Description: Ber om fingeravtrykk, ansikt, PIN-kode, mønster eller passord når du kjem tilbake til OpenTubeX.
+  Enable Tooltip: På Android 13 og nyare blir òg førehandsvisinga i nylege appar skjult.
   Lock After: "Lås etter"
   Immediately: "Med ein gong"
   1 Minute: "1 minutt"

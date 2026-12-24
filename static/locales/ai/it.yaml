@@ -638,7 +638,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navigazione in stile Vim'
-      Description: 'Per impostazione predefinita, J e K scorrono la pagina e F mostra etichette che aprono un link quando le digiti, come con Vimium. Un lettore con il focus mantiene le proprie scorciatoie.'
+      Description: Per impostazione predefinita, J e K scorrono la pagina e F mostra etichette che aprono un link quando le digiti, come con Vimium.
+      Tooltip: Un lettore con il focus mantiene le proprie scorciatoie.
       Scroll Step: 'Passo di scorrimento in stile Vim'
       Scroll Step Description: 'Di quanto scorre la pagina a ogni pressione di J o K (i tasti predefiniti). Con un passo maggiore, anche tenendo premuto il tasto lo scorrimento è più veloce.'
     Open Profile List First:
@@ -669,6 +670,7 @@ Settings:
       Title Lines: "Righe del titolo"
       Unlimited: "Illimitato"
     Switch to New Tabs: "Passa alle nuove schede"
+    Switch to New Tabs Description: «Apri in una nuova scheda» e {modifier}+clic su un link passano alla nuova scheda.
     Close Window With Last Tab: 'Chiudi la finestra alla chiusura dell’ultima scheda'
     Preferred Video Codec: Codec video preferito
     Fallback Video Codec: Codec video alternativo
@@ -762,26 +764,30 @@ Settings:
       Auto-translate Descriptions: Traduci automaticamente le descrizioni
       Auto-translate Posts: Traduci automaticamente i post
       Never Translate: Non tradurre mai il testo in
+      Never Translate Tooltip: Anche il testo non tradotto dei video e i doppiaggi automatici usano questo elenco.
       Choose Language: Scegli una lingua
-      Description: Il testo nella lingua dell'app è già escluso. Aggiungi le altre lingue che sai leggere. Anche il testo non tradotto dei video e i doppiaggi automatici usano questo elenco.
+      Description: Il testo nella lingua dell'app è già escluso. Aggiungi le altre lingue che sai leggere.
       Remove Language: Traduci di nuovo il testo in {language}
       Enable Live Chat Translations: "Abilita traduzione della chat dal vivo"
       Auto-translate Live Chat: "Traduci automaticamente la chat dal vivo"
       Translation Service: "Servizio di traduzione"
       YouTube: "YouTube"
       On This Device: "Su questo dispositivo"
-      Device Description: "Traduce senza inviare il testo da nessuna parte, usando i modelli linguistici di Mozilla. Il modello di ogni lingua viene scaricato da {host} la prima volta che traduci quella lingua."
+      Device Description: Traduce senza inviare il testo da nessuna parte, usando i modelli linguistici di Mozilla.
+      Device Tooltip: Il modello di ogni lingua viene scaricato da {host} la prima volta che traduci quella lingua.
       Language Models: "Modelli linguistici scaricati"
       No Language Models: "Ancora nessuno"
       Delete Language Model: "Elimina il modello linguistico {source} → {target}"
       Download Language: "Scarica una lingua"
-      Download Language Description: "Scarica i modelli tra una lingua e l’inglese, così tradurla in seguito non richiede download. Le traduzioni tra altre due lingue passano per l’inglese."
+      Download Language Description: Scarica i modelli tra una lingua e l’inglese, così tradurla in seguito non richiede download.
+      Download Language Tooltip: Le traduzioni tra altre due lingue passano per l’inglese.
       Downloading Language: "Download di {language}"
       Keep Language Model Loaded: "Mantieni caricato il modello linguistico {source} → {target}"
       Keep Loaded Description: "I modelli fissati si caricano all’avvio dell’app e restano in memoria, così le loro traduzioni iniziano subito."
       Language Download Failed: "Impossibile scaricare i modelli linguistici per {language}"
       Download Models: "Scarica i modelli linguistici"
-      Download Models Description: "«Quando traduco» scarica solo per le traduzioni che avvii tu, mentre quelle automatiche usano i modelli scaricati. «Chiedi prima» impedisce anche l’aggiornamento dei modelli scaricati."
+      Download Models Description: Scegli quando i modelli linguistici possono essere scaricati e aggiornati.
+      Download Models Tooltip: «Quando traduco» scarica solo per le traduzioni che avvii tu, mentre quelle automatiche usano i modelli scaricati. «Chiedi prima» impedisce anche l’aggiornamento dei modelli scaricati.
       Download Model Modes:
         Always: "Automaticamente"
         Manual: "Quando traduco"
@@ -856,7 +862,8 @@ Settings:
       Tooltip: Riproduci le immagini animate nei commenti e nelle risposte senza doverci passare sopra con il puntatore. Con Movimento ridotto restano ferme.
     Exact Publish Dates:
       Label: Mostra le date di pubblicazione esatte
-      Description: Mostra le date invece di tempi come “2 settimane fa”. Gli elenchi per cui YouTube non fornisce una data esatta, come i risultati di ricerca, mantengono il tempo relativo. Nei feed delle iscrizioni, i video più recenti ricevono le date al prossimo aggiornamento.
+      Description: Mostra le date invece di tempi come “2 settimane fa”.
+      Tooltip: Gli elenchi per cui YouTube non fornisce una data esatta, come i risultati di ricerca, mantengono il tempo relativo. Nei feed delle iscrizioni, i video più recenti ricevono le date al prossimo aggiornamento.
     Days in Durations:
       Label: Mostra i giorni nelle durate lunghe
       Description: Mostra i tempi di 24 ore o più come “1:10:04:50”, con i giorni all’inizio, invece di “34:04:50”.
@@ -1119,7 +1126,7 @@ Settings:
       Description: Scegli quanta parte del video il lettore carica in anticipo e mantiene caricata.
       Buffer Ahead Hint: Un buffer in avanti più ampio mantiene attiva la riproduzione durante interruzioni di connessione più lunghe, ma scarica video che potresti non guardare.
       Rewind Buffer Hint: Un buffer all'indietro più ampio ti permette di tornare indietro senza scaricare di nuovo, ma usa più memoria.
-      Buffer Before Playing Hint: Attendere più video prima della riproduzione evita pause ripetute con connessioni instabili, ma i video impiegano più tempo ad avviarsi e a riprendere dopo un salto.
+      Buffer Before Playing Hint: Caricare prima più video evita pause ripetute, ma i video iniziano più tardi, anche dopo un salto.
       Preset: Preimpostazione del buffering
       Presets:
         Data Saver: Risparmio dati
@@ -1134,11 +1141,13 @@ Settings:
       Buffer Before Playing Tooltip: 'Quanta parte del video deve essere caricata prima che la riproduzione inizi, o riprenda dopo un''interruzione. Predefinito: {value}'
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Limite di qualità sulle reti a consumo"
+      Description: Con i dati mobili e le altre reti a consumo, i video iniziano con questa qualità o inferiore.
       No Limit: "Nessun limite"
-      Tooltip: "Con i dati mobili e le altre reti a consumo, i video iniziano con questa qualità o inferiore. Puoi comunque scegliere una qualità più alta nel lettore."
+      Tooltip: Puoi comunque scegliere una qualità più alta nel lettore.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Limite di qualità in roaming"
-      Tooltip: "In roaming, i video iniziano con questa qualità o inferiore. Se la rete è anche a consumo e il limite sulle reti a consumo è più basso, si applica quello. Puoi comunque scegliere una qualità più alta nel lettore."
+      Description: In roaming, i video iniziano con questa qualità o inferiore.
+      Tooltip: Se la rete è anche a consumo e il limite sulle reti a consumo è più basso, si applica quello. Puoi comunque scegliere una qualità più alta nel lettore.
     Enable DLNA Casting: "Abilita la trasmissione DLNA"
     Skip Unavailable Playlist Videos: "Salta i video non disponibili nelle playlist"
     Show Up Next Prompt: "Mostra il prossimo video prima della fine dei video"
@@ -1259,6 +1268,7 @@ Settings:
     Upcoming Videos to Preload: "Numero di video da precaricare"
     Upcoming RSS Episodes to Preload: "Numero di episodi RSS da precaricare"
     Concurrent Preloads: "Precaricamenti simultanei"
+    Concurrent Preloads Description: Il numero massimo di processi yt-dlp usati per precaricare più video ed episodi RSS contemporaneamente.
     Ignore System Rotation Lock for Fullscreen: Ignora il blocco della rotazione del sistema per lo schermo intero
     Keep Status Bar Hidden in Fullscreen: "Mantieni nascosta la barra di stato a schermo intero"
     Swipe Left or Right to Seek in Fullscreen: Scorri a sinistra o a destra per avanzare o riavvolgere a schermo intero
@@ -1403,7 +1413,11 @@ Settings:
       On Unmetered Networks: Su reti non a consumo
       While Charging: Durante la ricarica
     Remove Listened Episodes: Rimuovi i download degli episodi dopo l'ascolto
+    Remove Listened Episodes Description: Elimina i download di episodi RSS e podcast non appena risultano visti.
+    Remove Listened Episodes To Trash Description: Sposta nel cestino i download di episodi RSS e podcast non appena risultano visti.
     Remove Watched Videos: Rimuovi i download dopo la visione
+    Remove Watched Videos Description: Elimina i download video e audio non appena risultano visti.
+    Remove Watched Videos To Trash Description: Sposta nel cestino i download video e audio non appena risultano visti.
   Thumbnail Saving:
     Thumbnail Saving: Miniature
     Enable: Abilita salvataggio miniature
@@ -1604,7 +1618,7 @@ Settings:
     Cleanup Complete: Pulizia dello spazio di archiviazione completata
     Cleanup Failed: Pulizia dello spazio di archiviazione non riuscita
     Channel Index: Canali salvati
-    Channel Index Description: Dettagli, video, playlist e post di {channels}, salvati dalle pagine dei canali, dalle playlist e dagli aggiornamenti delle iscrizioni per l'uso offline e le ricerche.
+    Channel Index Description: Dettagli, video, playlist e post di {channels}, salvati per l'uso offline e le ricerche.
     Clear Channel Index: Cancella i canali salvati
     Clear Channel Index Confirmation: Cancellare i canali salvati?
     Channel Index Effect: Le pagine dei canali non si apriranno più offline e la tavolozza dei comandi non troverà i video delle tue iscrizioni finché non verranno salvati di nuovo. Le tue iscrizioni non verranno modificate.
@@ -1622,13 +1636,14 @@ Settings:
     Reset Recommendations Confirmation: Reimpostare i tuoi consigli?
     Reset Recommendations Effect: I consigli dimenticheranno ciò che hanno imparato da questi video e dal tuo feedback. La cronologia delle visualizzazioni resterà.
     Settings Data: Impostazioni e dati dell'account
-    Settings Data Description: Preferenze dell'app, temi personalizzati, lo stato del server di sincronizzazione e i Mi piace, i Non mi piace e i voti nei sondaggi espressi qui. Apri la cartella del profilo per esaminarli o farne il backup.
+    Settings Data Description: Preferenze dell'app, temi personalizzati, lo stato del server di sincronizzazione e i Mi piace, i Non mi piace e i voti nei sondaggi espressi qui.
     Tab Sessions: Sessioni delle schede
     Tab Sessions Description: Le schede aperte che OpenTubeX ripristina al prossimo avvio e quelle chiuse di recente che puoi riaprire.
     Live Reminders: Promemoria delle dirette
     Live Reminders Description: Dirette e première programmate per cui hai chiesto di ricevere una notifica.
     Factory Reset: "Ripristino delle impostazioni di fabbrica"
-    Factory Reset Description: "Elimina tutte le impostazioni, i profili, le iscrizioni, le playlist, le cronologie, gli accessi, le cache e i download non completati su questo dispositivo, così OpenTubeX si avvia come la prima volta."
+    Factory Reset Description: Elimina tutti i dati dell'app su questo dispositivo, compresi impostazioni, iscrizioni, playlist e accessi.
+    Factory Reset Effect: Elimina tutte le impostazioni, i profili, le iscrizioni, le playlist, le cronologie, gli accessi, le cache e i download non completati su questo dispositivo, così OpenTubeX si avvia come la prima volta.
     Factory Reset Confirmation: "Ripristinare OpenTubeX ed eliminare tutti i suoi dati su questo dispositivo?"
     Factory Reset Warning: "L'operazione non può essere annullata, quindi esporta prima un backup se vuoi conservare i tuoi dati. I download completati, gli altri file che hai salvato e i dati su un server di sincronizzazione restano."
     Factory Reset Closing Hint: "OpenTubeX si chiude al termine. Riaprilo per ricominciare da zero."
@@ -1676,6 +1691,7 @@ Settings:
     Hide Full Screen Video Title: Nascondi il titolo del video in finestra intera o a schermo intero
     Blocked Items:
       Blocked Items: Elementi bloccati
+      Description: Scegli cosa succede a video, playlist e canali che corrispondono agli elenchi qui sotto.
       Hide: Nascondi
       Blur: Sfoca
       Show: Mostra
@@ -2086,6 +2102,7 @@ Settings:
     Custom Color: Colore personalizzato
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Mostra sempre il badge DeArrow
+    Always Show DeArrow Badge Description: Mantiene visibile il pulsante DeArrow sui video modificati da DeArrow, non solo al passaggio del mouse.
     Segment Categories: Categorie dei segmenti
     Segment Categories Description: "Scegli per ogni tipo di segmento se saltarlo automaticamente, chiedere prima o solo contrassegnarlo nella barra di avanzamento, e il suo colore."
     Color Palette: "Tavolozza dei colori"
@@ -3052,9 +3069,9 @@ Tooltips:
     Add to YouTube Watch History: "Aggiunge i video che riproduci alla tua cronologia visualizzazioni di YouTube, così i consigli imparano da essi, a meno che non sia in pausa su YouTube."
     YouTube Watch History: "Indica se YouTube salva i video che guardi con questo canale, su tutti i dispositivi. Disattivando questa opzione la cronologia delle visualizzazioni su YouTube viene messa in pausa."
     Show Ratings From YouTube: "I Mi piace e Non mi piace che metti qui si vedono sempre. Questa opzione mostra anche quelli che hai messo altrove, su video, commenti e i post più recenti di un canale. Per trovarli, i video, i commenti e i post che apri vengono cercati su YouTube con il tuo account, quindi YouTube sa cosa apri, anche quando non viene aggiunto alla cronologia visualizzazioni. I voti nei sondaggi e i Mi piace dei post più vecchi non possono essere cercati."
-    Sync Subscriptions: "Mantiene sincronizzati in entrambe le direzioni «Tutti i canali» e le tue iscrizioni YouTube. Annullare l'iscrizione su YouTube rimuove il canale da tutti i profili."
+    Sync Subscriptions: Sincronizza «Tutti i canali» in entrambe le direzioni. Annullare l'iscrizione su YouTube rimuove il canale da tutti i profili.
     Sync Playlists: "Le tue playlist di YouTube, «Guarda più tardi» e «Video piaciuti» compaiono in «Le tue playlist», e le modifiche che vi apporti qui vengono applicate anche su YouTube. Non vengono sincronizzate con gli altri tuoi dispositivi né incluse quando esporti tutte le playlist o esegui il backup dei tuoi dati. Quando disattivi questa opzione o esci, puoi mantenerle su questo dispositivo come playlist normali. In ogni caso, restano su YouTube."
-    Play With Account: "Riprova subito con il tuo account i video che YouTube blocca senza accesso, come quelli con limiti d'età. YouTube vede così che li riproduci."
+    Play With Account: Per i video che richiedono l'accesso, come quelli con limiti d'età. YouTube vede così che li riproduci.
   General Settings:
     Translate Automatically: "Ogni traduzione è una richiesta a YouTube. La traduzione automatica ne invia molte di più, aumentando la probabilità che YouTube limiti temporaneamente le richieste dalla tua connessione."
     Invidious Instance Credentials: 'Necessari solo se l''istanza richiede un nome utente e una password. Vengono salvati solo su questo dispositivo e inviati solo a questa istanza.'
@@ -3063,7 +3080,7 @@ Tooltips:
       Automatico riproduce la maggior parte dei video tramite il client visionOS di YouTube, che si avvia più rapidamente e supporta la qualità automatica. Le dirette e i video che non può riprodurre usano SABR.
       Solo SABR usa sempre il client web di YouTube, che si avvia più lentamente e non ha la qualità automatica.
     Title Lines: "Accorcia i titoli di video e playlist in elenchi e griglie al numero di righe scelto con i puntini di sospensione, per schede più uniformi. Passa il puntatore del mouse su un titolo, oppure tieni premuto il video o la playlist su un touchscreen, per vederlo per intero."
-    Switch to New Tabs: "«Apri in una nuova scheda» e {modifier}+clic su un link passano alla nuova scheda invece di aprirla in background. Il clic centrale su un link lo apre ancora in background."
+    Switch to New Tabs: Il clic centrale su un link lo apre ancora in background.
     Close Window With Last Tab: 'Se disattivato, chiudere l’ultima scheda ne apre una nuova e la finestra resta aperta finché non la chiudi.'
     Preferred Video Codec: |
       La modalità automatica preferisce i codec che il dispositivo può decodificare via hardware.
@@ -3108,7 +3125,7 @@ Tooltips:
     IP Block Recovery Script Path: Percorso del file di script da eseguire quando viene rilevato un blocco IP. OpenTubeX ne attende il completamento, quindi ricarica il video. Se è abilitato il metodo di riserva, lo script viene eseguito solo quando anche questo non riesce.
   Player Settings:
     Expanded Ambient Mode: "Estende il bagliore a tutta la finestra e lo lascia trasparire attraverso la navigazione e le schede intorno al lettore."
-    Navigation Keys Follow Focus: "I tasti di navigazione, come le frecce, controllano il lettore finché non fai clic fuori da esso, ad esempio nei commenti. Poi scorrono la pagina finché non fai di nuovo clic sul lettore."
+    Navigation Keys Follow Focus: Le frecce e gli altri tasti di navigazione controllano il lettore, o scorrono la pagina dopo un clic fuori da esso.
     Video Volume Interval: "Di quanto aumenta o diminuisce il volume ogni volta che premi il tasto freccia su o giù o scorri per modificarlo."
     Rewind on Resume: "Torna indietro di questo numero di secondi quando riprendi un video in pausa, così puoi rivedere gli ultimi istanti. Imposta 0 per disattivarlo."
     Minimum Pause Before Rewinding: "Riavvolge solo se il video è rimasto in pausa almeno per questo tempo. Imposta 0 per riavvolgere dopo ogni pausa."
@@ -3138,11 +3155,11 @@ Tooltips:
       I flussi limitati a una richiesta alla volta ignorano questa impostazione.
     Upcoming Videos to Preload: "Recupera e memorizza nella cache gli URL dei flussi yt-dlp fino a questo numero di video che possono essere riprodotti successivamente. La coda di visione ha la priorità su playlist e consigli."
     Upcoming RSS Episodes to Preload: "Recupera e memorizza nella cache gli URL dei flussi yt-dlp fino a questo numero di episodi RSS che possono essere riprodotti successivamente dalla coda di visione o da una playlist, così da avviarli più rapidamente. I servizi di hosting dei podcast potrebbero conteggiare ogni episodio precaricato come un download."
-    Concurrent Preloads: "Il numero massimo di processi yt-dlp usati per precaricare più video ed episodi RSS contemporaneamente. Valori più alti usano più CPU, memoria e larghezza di banda di rete."
+    Concurrent Preloads: Valori più alti usano più CPU, memoria e larghezza di banda di rete.
     Ignore System Rotation Lock for Fullscreen: Ruota fisicamente il dispositivo per entrare e uscire dallo schermo intero anche quando la rotazione automatica di Android è disattivata.
     Keep Status Bar Hidden in Fullscreen: "Mostra la barra di stato solo quando scorri dal bordo dello schermo e nascondila di nuovo dopo un istante. Toccare il lettore non la mostra più."
     Ask Before Preloading Large Playlists: "Chiede una conferma prima di precaricare tutti i video di una playlist con più di {count} video."
-    Pause Preloading on Metered Networks: "Interrompe il precaricamento dei prossimi video ed episodi RSS mentre usi i dati mobili o un'altra rete a consumo, e lo riprende quando la rete non è più a consumo."
+    Pause Preloading on Metered Networks: Sospende il precaricamento dei prossimi video ed episodi RSS con i dati mobili e altre reti a consumo.
     Enable Timestamp Notes: "Aggiunge al lettore un pulsante che mette in pausa il video e apre una nota con un collegamento al momento attuale, e un pulsante Aggiungi indicatore che salva il momento senza mettere in pausa, così puoi aggiungere una nota più tardi. Entrambi hanno anche una scorciatoia da tastiera. La pagina Note raccoglie le tue note per video: qui puoi modificarle, copiarle come Markdown, salvarle in un file o, su desktop, aggiungerle a Obsidian."
     Double-Tap the Sides to Skip: "Tocca due volte il lato destro del video per avanzare velocemente o il lato sinistro per riavvolgere, dell'intervallo di avanzamento veloce o riavvolgimento. Ogni ulteriore tocco sullo stesso lato salta di nuovo."
     Double-Tap With Two Fingers to Skip Chapters: "Tocca due volte con due dita il lato destro del video per passare al capitolo successivo, o il lato sinistro per tornare all'inizio del capitolo corrente. Nei primi 3 secondi di un capitolo, il lato sinistro porta invece al capitolo precedente, quindi ripetendo il gesto torni indietro un capitolo alla volta."
@@ -3154,10 +3171,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Argomenti aggiuntivi della riga di comando passati a yt-dlp per ogni download, ad esempio --cookies-from-browser firefox.
     Concurrent Downloads: Numero massimo di processi yt-dlp eseguibili contemporaneamente.
     Bandwidth Limit: Limita la velocità di trasferimento complessiva della coda dividendo questo valore tra i processi simultanei. Inserisci 0 per non imporre limiti.
-    Remove Listened Episodes: Elimina il download di un episodio RSS o podcast quando la cronologia delle visualizzazioni lo considera visto, perché lo hai ascoltato abbastanza o lo hai contrassegnato come visto. La cronologia delle visualizzazioni e quanto devi ascoltare si configurano nelle impostazioni Privacy. Se è ancora in riproduzione, viene eliminato quando lasci la sua pagina. Gli altri download restano.
-    Remove Listened Episodes To Trash: Sposta nel cestino il download di un episodio RSS o podcast quando la cronologia delle visualizzazioni lo considera visto, perché lo hai ascoltato abbastanza o lo hai contrassegnato come visto. La cronologia delle visualizzazioni e quanto devi ascoltare si configurano nelle impostazioni Privacy. Se è ancora in riproduzione, viene spostato quando lasci la sua pagina. Gli altri download restano.
-    Remove Watched Videos: Elimina un download video o audio, compresi i contenuti multimediali di altri siti, quando la cronologia delle visualizzazioni lo considera visto, perché lo hai guardato abbastanza o lo hai contrassegnato come visto. La cronologia delle visualizzazioni e quanto devi guardare si configurano nelle impostazioni Privacy. Se è ancora in riproduzione, viene eliminato quando lasci la sua pagina. I download di playlist, le parti di video e gli episodi RSS restano.
-    Remove Watched Videos To Trash: Sposta nel cestino un download video o audio, compresi i contenuti multimediali di altri siti, quando la cronologia delle visualizzazioni lo considera visto, perché lo hai guardato abbastanza o lo hai contrassegnato come visto. La cronologia delle visualizzazioni e quanto devi guardare si configurano nelle impostazioni Privacy. Se è ancora in riproduzione, viene spostato quando lasci la sua pagina. I download di playlist, le parti di video e gli episodi RSS restano.
+    Remove Listened Episodes: Un episodio risulta visto quando lo hai ascoltato abbastanza o lo contrassegni come visto. La cronologia delle visualizzazioni e quanto devi ascoltare si configurano nelle impostazioni Privacy. Durante la riproduzione non viene rimosso nulla finché non lasci la pagina. Gli altri download restano.
+    Remove Watched Videos: Un download risulta visto quando lo hai guardato abbastanza o lo contrassegni come visto. La cronologia delle visualizzazioni e quanto devi guardare si configurano nelle impostazioni Privacy. Durante la riproduzione non viene rimosso nulla finché non lasci la pagina. Sono inclusi i download da altri siti. I download di playlist, le parti di video e gli episodi RSS restano.
   External Software Settings:
     yt-dlp Source: OpenTubeX può usare yt-dlp installato nel sistema oppure scaricarne e gestirne una copia, salvata nella cartella dei dati utente.
     yt-dlp Channel: Seleziona il canale di rilascio di yt-dlp che OpenTubeX deve scaricare e gestire. Stabile è consigliato per la maggior parte degli utenti.
@@ -3209,17 +3224,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Ogni quanto OpenTubeX aggiorna automaticamente i canali che segui su altre piattaforme mentre l'app è aperta.
     Enable Twitch Page: "Aggiunge una pagina Twitch alla navigazione e alla tavolozza dei comandi per sfogliare categorie e canali in diretta e cercare su Twitch."
     PeerTube Search Server: L’istanza PeerTube o l’indice di ricerca che cerca su PeerTube per te, come l’istanza che usi. Lascia vuoto per cercare con SepiaSearch, l’indice di ricerca tra le istanze.
-    Notify When Live: "Ti avvisa quando un canale Twitch o Kick che segui va in diretta. Controlla ogni pochi minuti ad app aperta, e anche ad app chiusa se gli aggiornamenti in background sono attivi."
+    Notify When Live: Controlla ogni pochi minuti ad app aperta, e anche ad app chiusa se gli aggiornamenti in background sono attivi.
     Track Removed Videos: Quando un video scompare dagli ultimi caricamenti di un canale a cui sei iscritto, OpenTubeX lo controlla due volte e lo elenca in Video rimossi se è stato eliminato, reso privato o non elencato, oppure non è più disponibile. Può rilevare solo i video che i feed mostravano in precedenza, e controlla di tanto in tanto quelli meno recenti. Puoi disattivarlo per un canale nelle sue impostazioni di iscrizione. Richiede la cronologia dei metadati, che si attiva insieme a questa opzione. La cronologia conserva titoli e miniature, e cancellarla cancella anche i video rimossi.
     Check Older Videos: Con quale frequenza OpenTubeX controlla alcuni dei video che non sono più tra gli ultimi caricamenti dei canali monitorati, e le visualizzazioni totali di alcuni canali. Quando le visualizzazioni di un canale calano, i suoi video vengono controllati prima, ma solo il controllo di ciascun video stabilisce se è stato rimosso.
-    Save Channel Data: "Salva i canali YouTube, le playlist e i feed caricati da OpenTubeX, così le pagine dei canali si aprono offline e la tavolozza dei comandi può cercare nei video dei canali a cui sei iscritto."
-    Index Subscribed Channels: "Salva video, playlist e post di ogni canale a cui sei iscritto, un canale alla volta, poi controlla al massimo una volta al giorno se ciascuno ha nuovi elementi."
+    Save Channel Data: Salva i canali YouTube, le playlist e i feed che carichi, per l'uso offline e le ricerche nella tavolozza dei comandi.
+    Index Subscribed Channels: Salva video, playlist e post di ogni canale a cui sei iscritto e ne cerca di nuovi al massimo una volta al giorno.
     Notify About Inactive Channels: "Ti avvisa quando i canali a cui sei iscritto e i feed non pubblicano nulla per così tanto tempo. La pagina Canali può ordinarli per ultimo caricamento."
   Theme Settings:
     TV Layout: Mostra grandi righe di video da scorrere con il telecomando, apre le pagine da una barra laterale e riproduce i video a schermo intero. Android TV e Google TV partono con questa opzione attiva.
     TV Screen Margin: "Tiene l'interfaccia lontana dai bordi dello schermo, che molti televisori tagliano. Disattivalo se il tuo televisore mostra l'intera immagine."
     Toggle Playback With Tab Icon: Facendo clic sull’icona di una scheda con un video in riproduzione o in pausa, lo si mette in pausa o lo si riprende senza passare a quella scheda.
-    Switch Tabs on Mouse Release: "Facendo clic su una scheda, si passa a essa quando rilasci il pulsante del mouse anziché quando lo premi, quindi trascinare una scheda per spostarla non passa a essa."
+    Switch Tabs on Mouse Release: Ti permette di trascinare una scheda per spostarla senza passare a essa.
     Switch Tabs With Mouse Wheel: "Girando la rotellina del mouse sulla barra delle schede si passa alla scheda precedente o successiva. Tieni premuto {modifier} per scorrere le schede."
     Only Show Important Notifications: Nasconde le notifiche nell'app che si limitano a confermare un'azione o a segnalare uno stato, comprese quelle che offrono Annulla. Errori, avvisi, promemoria che hai impostato e notifiche che richiedono una decisione, come le richieste di aggiornamento, continuano a essere mostrati. L'avanzamento delle operazioni in background, come l'aggiornamento delle iscrizioni, viene mostrato nella barra di avanzamento globale anziché in una notifica. Le notifiche di sistema non sono interessate.
     Visible Search Suggestions: "Imposta quante voci della cronologia di ricerca e quanti suggerimenti mostra la barra di ricerca prima che il suo elenco scorra. L’elenco non si estende mai oltre il bordo inferiore della finestra."
@@ -3235,7 +3250,7 @@ Tooltips:
     Modal Backdrop: "Imposta l’aspetto dell’app dietro finestre di dialogo e menu. La sfocatura può essere lenta sui dispositivi meno potenti."
     Click Scrollbar Track to Scroll: "Un clic su una barra di scorrimento al di fuori del cursore scorre di circa una pagina verso il punto del clic. Quando questa opzione è attiva, una barra di scorrimento visibile intercetta i clic destinati agli elementi sottostanti. La barra di scorrimento della barra delle schede funziona sempre così."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Mantiene visibile il pulsante DeArrow sui video il cui titolo o la cui miniatura è stato sostituito da DeArrow, invece che solo al passaggio del mouse. Sugli schermi touch è sempre visibile.
+    Always Show DeArrow Badge: Sugli schermi touch è sempre visibile.
   Twitch Account Settings:
     Sync Follows: "Mantiene sincronizzati in entrambe le direzioni i canali che segui qui e su Twitch. La prima sincronizzazione aggiunge qui solo i canali che segui su Twitch."
     Earn Channel Points: "Comunica a Twitch ogni minuto la diretta che guardi, tranne nelle schede in incognito, per guadagnare punti canale, mantenere le serie e riscattare i bonus."
@@ -3563,7 +3578,8 @@ App Icon:
 App Lock:
   Title: "Blocco dell'app"
   Enable: "Richiedi il blocco schermo"
-  Enable Tooltip: "Richiede impronta, volto, PIN, sequenza o password quando torni su OpenTubeX. Su Android 13 e versioni successive nasconde anche l'anteprima nelle app recenti."
+  Enable Description: Richiede impronta, volto, PIN, sequenza o password quando torni su OpenTubeX.
+  Enable Tooltip: Su Android 13 e versioni successive nasconde anche l'anteprima nelle app recenti.
   Lock After: "Blocca dopo"
   Immediately: "Subito"
   1 Minute: "1 minuto"

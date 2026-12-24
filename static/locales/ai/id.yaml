@@ -638,7 +638,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navigasi gaya Vim'
-      Description: 'Secara default, J dan K menggulir, dan F menampilkan petunjuk yang membuka tautan saat Anda mengetiknya, seperti di Vimium. Pemutar yang sedang difokuskan tetap memakai pintasannya sendiri.'
+      Description: Secara default, J dan K menggulir, dan F menampilkan petunjuk yang membuka tautan saat Anda mengetiknya, seperti di Vimium.
+      Tooltip: Pemutar yang sedang difokuskan tetap memakai pintasannya sendiri.
       Scroll Step: 'Langkah gulir gaya Vim'
       Scroll Step Description: 'Seberapa jauh satu tekanan J atau K (tombol default) menggulir. Dengan langkah yang lebih besar, menahan tombol juga menggulir lebih cepat.'
     Open Profile List First:
@@ -669,6 +670,7 @@ Settings:
       Title Lines: "Baris judul"
       Unlimited: "Tanpa batas"
     Switch to New Tabs: "Beralih ke tab baru"
+    Switch to New Tabs Description: '"Buka di Tab Baru" dan {modifier}+klik pada tautan beralih ke tab baru.'
     Close Window With Last Tab: 'Tutup jendela saat menutup tab terakhir'
     Preferred Video Codec: Codec video pilihan
     Fallback Video Codec: Codec video cadangan
@@ -762,26 +764,30 @@ Settings:
       Auto-translate Descriptions: Terjemahkan deskripsi secara otomatis
       Auto-translate Posts: Terjemahkan postingan secara otomatis
       Never Translate: Jangan terjemahkan teks berbahasa
+      Never Translate Tooltip: Teks video tanpa terjemahan dan sulih suara otomatis juga menggunakan daftar ini.
       Choose Language: Pilih bahasa
-      Description: Teks dalam bahasa aplikasi sudah dikecualikan. Tambahkan bahasa lain yang dapat Anda baca. Teks video tanpa terjemahan dan sulih suara otomatis juga menggunakan daftar ini.
+      Description: Teks dalam bahasa aplikasi sudah dikecualikan. Tambahkan bahasa lain yang dapat Anda baca.
       Remove Language: Terjemahkan kembali teks berbahasa {language}
       Enable Live Chat Translations: "Aktifkan terjemahan obrolan langsung"
       Auto-translate Live Chat: "Terjemahkan obrolan langsung secara otomatis"
       Translation Service: "Layanan terjemahan"
       YouTube: "YouTube"
       On This Device: "Di perangkat ini"
-      Device Description: "Menerjemahkan tanpa mengirim teks ke mana pun, menggunakan model bahasa dari Mozilla. Model untuk setiap bahasa diunduh dari {host} saat pertama kali Anda menerjemahkan bahasa tersebut."
+      Device Description: Menerjemahkan tanpa mengirim teks ke mana pun, menggunakan model bahasa dari Mozilla.
+      Device Tooltip: Model untuk setiap bahasa diunduh dari {host} saat pertama kali Anda menerjemahkan bahasa tersebut.
       Language Models: "Model bahasa yang diunduh"
       No Language Models: "Belum ada"
       Delete Language Model: "Hapus model bahasa {source} ke {target}"
       Download Language: "Unduh bahasa"
-      Download Language Description: "Mengunduh model antara suatu bahasa dan bahasa Inggris, sehingga menerjemahkannya nanti tidak perlu mengunduh lagi. Terjemahan antara dua bahasa lain melalui bahasa Inggris."
+      Download Language Description: Mengunduh model antara suatu bahasa dan bahasa Inggris, sehingga menerjemahkannya nanti tidak perlu mengunduh lagi.
+      Download Language Tooltip: Terjemahan antara dua bahasa lain melalui bahasa Inggris.
       Downloading Language: "Mengunduh {language}"
       Keep Language Model Loaded: "Biarkan model bahasa {source} ke {target} tetap dimuat"
       Keep Loaded Description: "Model yang disematkan dimuat saat aplikasi dimulai dan tetap berada di memori, sehingga terjemahannya langsung dimulai."
       Language Download Failed: "Tidak dapat mengunduh model bahasa {language}"
       Download Models: "Unduh model bahasa"
-      Download Models Description: "“Saat saya menerjemahkan” hanya mengunduh untuk terjemahan yang Anda mulai, sedangkan terjemahan otomatis menggunakan model yang sudah diunduh. “Tanya dulu” juga mencegah model yang sudah diunduh diperbarui."
+      Download Models Description: Pilih kapan model bahasa boleh diunduh dan diperbarui.
+      Download Models Tooltip: “Saat saya menerjemahkan” hanya mengunduh untuk terjemahan yang Anda mulai, sedangkan terjemahan otomatis menggunakan model yang sudah diunduh. “Tanya dulu” juga mencegah model yang sudah diunduh diperbarui.
       Download Model Modes:
         Always: "Otomatis"
         Manual: "Saat saya menerjemahkan"
@@ -856,7 +862,8 @@ Settings:
       Tooltip: Putar gambar animasi di komentar dan balasan tanpa perlu mengarahkan kursor ke atasnya. Kurangi Gerakan membuatnya tetap diam.
     Exact Publish Dates:
       Label: Tampilkan tanggal publikasi yang tepat
-      Description: Tampilkan tanggal, bukan waktu seperti “2 minggu yang lalu”. Daftar yang tidak diberi tanggal tepat oleh YouTube, seperti hasil pencarian, tetap menampilkan waktu relatif. Di feed langganan, video terbaru mendapatkan tanggal pada penyegaran berikutnya.
+      Description: Tampilkan tanggal, bukan waktu seperti “2 minggu yang lalu”.
+      Tooltip: Daftar yang tidak diberi tanggal tepat oleh YouTube, seperti hasil pencarian, tetap menampilkan waktu relatif. Di feed langganan, video terbaru mendapatkan tanggal pada penyegaran berikutnya.
     Days in Durations:
       Label: Tampilkan hari pada durasi panjang
       Description: Tampilkan waktu 24 jam atau lebih sebagai “1:10:04:50”, dengan hari di depan, bukan “34:04:50”.
@@ -1120,7 +1127,7 @@ Settings:
       Description: Pilih seberapa banyak video yang dimuat pemutar lebih dahulu dan tetap dimuat.
       Buffer Ahead Hint: Buffer ke depan yang lebih besar menjaga pemutaran tetap berjalan saat koneksi terputus lebih lama, tetapi mengunduh video yang mungkin tidak Anda tonton.
       Rewind Buffer Hint: Buffer mundur yang lebih besar memungkinkan Anda melompat mundur tanpa mengunduh ulang, tetapi menggunakan lebih banyak memori.
-      Buffer Before Playing Hint: Menunggu hingga lebih banyak bagian dari video yang sedang ditonton dimuat sebelum memutar mencegah jeda berulang pada koneksi yang tidak stabil, tetapi pemutaran lebih lama dimulai dan dilanjutkan setelah melompat.
+      Buffer Before Playing Hint: Memuat lebih banyak video terlebih dahulu mencegah jeda berulang, tetapi video dimulai lebih lambat, juga setelah melompat.
       Preset: Prasetel Buffering
       Presets:
         Data Saver: Hemat Data
@@ -1135,11 +1142,13 @@ Settings:
       Buffer Before Playing Tooltip: 'Seberapa banyak video yang harus dimuat sebelum pemutaran dimulai, atau dilanjutkan setelah buffer habis. Default: {value}'
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Batas Kualitas di Jaringan Terukur"
+      Description: Pada data seluler dan jaringan terukur lainnya, video dimulai dengan kualitas ini atau lebih rendah.
       No Limit: "Tanpa Batas"
-      Tooltip: "Pada data seluler dan jaringan terukur lainnya, video dimulai dengan kualitas ini atau lebih rendah. Anda tetap dapat memilih kualitas yang lebih tinggi di pemutar."
+      Tooltip: Anda tetap dapat memilih kualitas yang lebih tinggi di pemutar.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Batas Kualitas saat Roaming"
-      Tooltip: "Saat roaming, video dimulai dengan kualitas ini atau lebih rendah. Jika jaringan juga terukur dan batas di jaringan terukur lebih rendah, batas itu yang berlaku. Anda tetap dapat memilih kualitas yang lebih tinggi di pemutar."
+      Description: Saat roaming, video dimulai dengan kualitas ini atau lebih rendah.
+      Tooltip: Jika jaringan juga terukur dan batas di jaringan terukur lebih rendah, batas itu yang berlaku. Anda tetap dapat memilih kualitas yang lebih tinggi di pemutar.
     Enable DLNA Casting: "Aktifkan transmisi DLNA"
     Skip Unavailable Playlist Videos: "Lewati video yang tidak tersedia dalam daftar putar"
     Show Up Next Prompt: "Tampilkan Berikutnya sebelum video berakhir"
@@ -1260,6 +1269,7 @@ Settings:
     Upcoming Videos to Preload: "Jumlah video yang dipramuat"
     Upcoming RSS Episodes to Preload: "Jumlah episode RSS yang dipramuat"
     Concurrent Preloads: "Prapemuatan serentak"
+    Concurrent Preloads Description: Jumlah maksimum proses yt-dlp yang digunakan untuk pramuat video dan episode RSS secara bersamaan.
     Ignore System Rotation Lock for Fullscreen: Abaikan kunci rotasi sistem untuk layar penuh
     Keep Status Bar Hidden in Fullscreen: "Tetap sembunyikan bilah status dalam layar penuh"
     Swipe Left or Right to Seek in Fullscreen: Geser ke kiri atau kanan untuk mencari posisi dalam layar penuh
@@ -1404,7 +1414,11 @@ Settings:
       On Unmetered Networks: Di jaringan tidak terukur
       While Charging: Saat mengisi daya
     Remove Listened Episodes: Hapus unduhan episode setelah didengarkan
+    Remove Listened Episodes Description: Menghapus unduhan episode RSS dan podcast setelah dianggap sudah ditonton.
+    Remove Listened Episodes To Trash Description: Memindahkan unduhan episode RSS dan podcast ke tempat sampah setelah dianggap sudah ditonton.
     Remove Watched Videos: Hapus unduhan setelah ditonton
+    Remove Watched Videos Description: Menghapus unduhan video dan audio setelah dianggap sudah ditonton.
+    Remove Watched Videos To Trash Description: Memindahkan unduhan video dan audio ke tempat sampah setelah dianggap sudah ditonton.
   Thumbnail Saving:
     Thumbnail Saving: Thumbnail
     Enable: Aktifkan Penyimpanan Thumbnail
@@ -1605,7 +1619,7 @@ Settings:
     Cleanup Complete: Pembersihan penyimpanan selesai
     Cleanup Failed: Pembersihan penyimpanan gagal
     Channel Index: Kanal tersimpan
-    Channel Index Description: Detail, video, daftar putar, dan pos dari {channels}, disimpan dari halaman kanal, daftar putar, dan penyegaran langganan untuk penggunaan luring dan pencarian.
+    Channel Index Description: Detail, video, daftar putar, dan pos dari {channels}, disimpan untuk penggunaan luring dan pencarian.
     Clear Channel Index: Hapus kanal tersimpan
     Clear Channel Index Confirmation: Hapus kanal tersimpan?
     Channel Index Effect: Halaman kanal tidak dapat dibuka secara luring lagi, dan palet perintah tidak akan menemukan video dari langganan Anda sampai disimpan kembali. Langganan Anda tidak akan diubah.
@@ -1623,13 +1637,14 @@ Settings:
     Reset Recommendations Confirmation: Atur ulang rekomendasi Anda?
     Reset Recommendations Effect: Rekomendasi akan melupakan apa yang dipelajari dari video ini dan masukan Anda. Riwayat tontonan akan tetap ada.
     Settings Data: Pengaturan dan data akun
-    Settings Data Description: Preferensi aplikasi, tema khusus, status server sinkronisasi, serta suka, tidak suka, dan suara jajak pendapat yang Anda berikan di sini. Buka direktori profil untuk memeriksa atau mencadangkannya.
+    Settings Data Description: Preferensi aplikasi, tema khusus, status server sinkronisasi, serta suka, tidak suka, dan suara jajak pendapat yang Anda berikan di sini.
     Tab Sessions: Sesi tab
     Tab Sessions Description: Tab terbuka yang dipulihkan OpenTubeX saat dimulai berikutnya, dan tab yang baru saja ditutup yang dapat Anda buka kembali.
     Live Reminders: Pengingat siaran langsung
     Live Reminders Description: Siaran langsung dan penayangan perdana terjadwal yang Anda minta untuk diberi tahu.
     Factory Reset: "Setel ulang ke setelan pabrik"
-    Factory Reset Description: "Menghapus semua setelan, profil, langganan, daftar putar, riwayat, proses masuk, cache, dan unduhan belum selesai di perangkat ini, sehingga OpenTubeX dimulai seperti pertama kali."
+    Factory Reset Description: Menghapus semua data aplikasi di perangkat ini, termasuk setelan, langganan, daftar putar, dan proses masuk Anda.
+    Factory Reset Effect: Menghapus semua setelan, profil, langganan, daftar putar, riwayat, proses masuk, cache, dan unduhan belum selesai di perangkat ini, sehingga OpenTubeX dimulai seperti pertama kali.
     Factory Reset Confirmation: "Setel ulang OpenTubeX dan hapus semua datanya di perangkat ini?"
     Factory Reset Warning: "Tindakan ini tidak dapat diurungkan, jadi ekspor cadangan terlebih dahulu jika ingin menyimpan data Anda. Unduhan yang selesai, berkas lain yang Anda simpan, dan data di server sinkronisasi tetap ada."
     Factory Reset Closing Hint: "OpenTubeX akan ditutup setelahnya. Buka lagi untuk memulai dari awal."
@@ -1677,6 +1692,7 @@ Settings:
     Hide Full Screen Video Title: Sembunyikan Judul Video dalam Jendela Penuh / Layar Penuh
     Blocked Items:
       Blocked Items: Item yang Diblokir
+      Description: Pilih apa yang terjadi pada video, daftar putar, dan saluran yang cocok dengan daftar di bawah.
       Hide: Sembunyikan
       Blur: Buramkan
       Show: Tampilkan
@@ -2088,6 +2104,7 @@ Settings:
     Custom Color: Warna khusus
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Selalu tampilkan lencana DeArrow
+    Always Show DeArrow Badge Description: Menjaga tombol DeArrow tetap terlihat pada video yang diubah DeArrow, bukan hanya saat kursor diarahkan ke atasnya.
     Segment Categories: Kategori segmen
     Segment Categories Description: "Pilih untuk setiap jenis segmen apakah akan dilewati secara otomatis, ditanyakan dulu, atau hanya ditandai di seek bar, serta warnanya."
     Color Palette: "Palet warna"
@@ -3069,9 +3086,9 @@ Tooltips:
     Add to YouTube Watch History: "Menambahkan video yang Anda putar ke riwayat tontonan YouTube Anda, sehingga rekomendasi belajar darinya, kecuali riwayat dijeda di YouTube."
     YouTube Watch History: "Apakah YouTube menyimpan video yang Anda tonton dengan kanal ini, di semua perangkat. Menonaktifkan ini akan menjeda riwayat tontonan di YouTube."
     Show Ratings From YouTube: "Suka dan tidak suka yang Anda berikan di sini selalu ditampilkan. Ini juga menampilkan yang Anda berikan di tempat lain, pada video, komentar, dan postingan terbaru kanal. Untuk menemukannya, video, komentar, dan postingan yang Anda buka dicari di YouTube dengan akun Anda, sehingga YouTube mengetahui apa yang Anda buka, meskipun tidak ditambahkan ke histori tontonan Anda. Suara dalam polling dan suka pada postingan lama tidak dapat dicari."
-    Sync Subscriptions: "Menyelaraskan “Semua Kanal” dan langganan YouTube Anda, ke dua arah. Berhenti berlangganan di YouTube menghapus kanal dari setiap profil."
+    Sync Subscriptions: Menyelaraskan “Semua Kanal” ke dua arah. Berhenti berlangganan di YouTube menghapus kanal dari setiap profil.
     Sync Playlists: "Daftar putar YouTube Anda, “Tonton Nanti”, dan “Video yang disukai” muncul di “Daftar Putar Anda”, dan perubahan yang Anda buat padanya di sini juga diterapkan di YouTube. Semuanya tidak diselaraskan ke perangkat Anda yang lain dan tidak disertakan saat Anda mengekspor semua daftar putar atau mencadangkan data Anda. Saat Anda menonaktifkan ini atau keluar, Anda dapat menyimpannya di perangkat ini sebagai daftar putar biasa. Apa pun pilihannya, semuanya tetap ada di YouTube."
-    Play With Account: "Langsung memuat ulang dengan akun Anda video yang diblokir YouTube tanpa masuk, seperti video dengan batasan usia. YouTube kemudian melihat bahwa Anda memutarnya."
+    Play With Account: Untuk video yang mengharuskan masuk, seperti video dengan batasan usia. YouTube kemudian melihat bahwa Anda memutarnya.
   General Settings:
     Translate Automatically: "Setiap terjemahan adalah permintaan ke YouTube. Menerjemahkan secara otomatis mengirim jauh lebih banyak permintaan, sehingga YouTube lebih mungkin membatasi sementara permintaan dari koneksi Anda."
     Invidious Instance Credentials: 'Hanya diperlukan jika instans meminta nama pengguna dan kata sandi. Keduanya hanya disimpan di perangkat ini dan hanya dikirim ke instans ini.'
@@ -3080,7 +3097,7 @@ Tooltips:
       Otomatis memutar sebagian besar video melalui klien visionOS YouTube, yang dimulai lebih cepat dan mendukung kualitas otomatis. Siaran langsung dan video yang tidak dapat diputarnya menggunakan SABR.
       Hanya SABR selalu menggunakan klien web YouTube, yang dimulai lebih lambat dan tidak memiliki kualitas otomatis.
     Title Lines: "Memendekkan judul video dan playlist di daftar dan kisi menjadi jumlah baris yang dipilih dengan elipsis, agar kartu lebih seragam. Arahkan kursor tetikus ke judul, atau sentuh lama video atau playlist di layar sentuh, untuk melihatnya secara lengkap."
-    Switch to New Tabs: "\"Buka di Tab Baru\" dan {modifier}+klik pada tautan beralih ke tab baru alih-alih membukanya di latar belakang. Klik tengah pada tautan tetap membukanya di latar belakang."
+    Switch to New Tabs: Klik tengah pada tautan tetap membukanya di latar belakang.
     Close Window With Last Tab: 'Jika dinonaktifkan, menutup tab terakhir akan membuka tab baru, sehingga jendela tetap terbuka sampai Anda menutupnya.'
     Preferred Video Codec: |
       Mode otomatis mengutamakan codec yang dapat didekode perangkat Anda secara hardware.
@@ -3125,7 +3142,7 @@ Tooltips:
     IP Block Recovery Script Path: Jalur berkas skrip yang dijalankan saat blokir IP terdeteksi. OpenTubeX menunggu skrip selesai, lalu memuat ulang video. Jika metode cadangan diaktifkan, skrip hanya berjalan ketika metode cadangan juga gagal.
   Player Settings:
     Expanded Ambient Mode: "Menyebarkan cahaya ke seluruh jendela dan membiarkannya terlihat melalui navigasi serta kartu di sekitar pemutar."
-    Navigation Keys Follow Focus: "Tombol navigasi, seperti tombol panah, mengendalikan pemutar sampai Anda mengeklik di luarnya, misalnya di komentar. Setelah itu, tombol tersebut menggulir halaman sampai Anda mengeklik pemutar lagi."
+    Navigation Keys Follow Focus: Tombol panah dan tombol navigasi lainnya mengendalikan pemutar, atau menggulir halaman setelah Anda mengeklik di luarnya.
     Video Volume Interval: "Seberapa banyak volume naik atau turun setiap kali Anda menekan tombol panah atas atau bawah atau menggulir untuk mengubahnya."
     Rewind on Resume: "Mundur sebanyak detik ini saat Anda melanjutkan video yang dijeda, agar Anda dapat melihat momen terakhir lagi. Atur ke 0 untuk menonaktifkan."
     Minimum Pause Before Rewinding: "Hanya mundur jika video dijeda setidaknya selama ini. Atur ke 0 untuk mundur setelah setiap jeda."
@@ -3155,11 +3172,11 @@ Tooltips:
       Stream yang dibatasi satu permintaan pada satu waktu mengabaikan pengaturan ini.
     Upcoming Videos to Preload: "Mengambil dan menyimpan URL stream yt-dlp untuk paling banyak sejumlah ini video yang dapat diputar berikutnya. Antrean tontonan didahulukan dari daftar putar dan rekomendasi."
     Upcoming RSS Episodes to Preload: "Mengambil dan menyimpan URL stream yt-dlp untuk paling banyak sejumlah ini episode RSS yang dapat diputar berikutnya dari antrean tontonan atau daftar putar, agar dapat dimulai lebih cepat. Penyedia hosting podcast mungkin menghitung setiap episode yang dipramuat sebagai satu unduhan."
-    Concurrent Preloads: "Jumlah maksimum proses yt-dlp yang digunakan untuk pramuat video dan episode RSS secara bersamaan. Nilai yang lebih tinggi menggunakan lebih banyak CPU, memori, dan bandwidth jaringan."
+    Concurrent Preloads: Nilai yang lebih tinggi menggunakan lebih banyak CPU, memori, dan bandwidth jaringan.
     Ignore System Rotation Lock for Fullscreen: Putar perangkat secara fisik untuk masuk dan keluar layar penuh meskipun rotasi otomatis Android dimatikan.
     Keep Status Bar Hidden in Fullscreen: "Tampilkan bilah status hanya saat Anda menggeser dari tepi layar, lalu sembunyikan lagi setelah beberapa saat. Mengetuk pemutar tidak lagi menampilkannya."
     Ask Before Preloading Large Playlists: "Meminta konfirmasi sebelum pramuat semua video dari daftar putar yang berisi lebih dari {count} video."
-    Pause Preloading on Metered Networks: "Menghentikan pramuat video dan episode RSS berikutnya saat Anda menggunakan data seluler atau jaringan terukur lainnya, dan melanjutkannya setelah jaringan tidak lagi terukur."
+    Pause Preloading on Metered Networks: Menjeda pramuat video dan episode RSS berikutnya pada data seluler dan jaringan terukur lainnya.
     Enable Timestamp Notes: "Menambahkan tombol pemutar yang menjeda video serta membuka catatan yang menautkan ke momen saat ini, serta tombol Tambah Penanda yang menyimpan momen tanpa menjeda, sehingga Anda dapat menambahkan catatan nanti. Keduanya juga memiliki pintasan papan ketik. Halaman Catatan mengumpulkan catatan Anda per video, tempat Anda dapat mengeditnya, menyalinnya sebagai Markdown, menyimpannya ke file, atau, di desktop, menambahkannya ke Obsidian."
     Double-Tap the Sides to Skip: "Ketuk dua kali sisi kanan video untuk maju cepat atau sisi kiri untuk mundur sesuai interval fast-forward / rewind. Setiap ketukan berikutnya di sisi yang sama melompat lagi."
     Double-Tap With Two Fingers to Skip Chapters: "Ketuk dua kali dengan dua jari di sisi kanan video untuk melompat ke bab berikutnya, atau di sisi kiri untuk kembali ke awal bab saat ini. Dalam 3 detik pertama sebuah bab, sisi kiri justru menuju bab sebelumnya, sehingga mengulanginya akan mundur melalui bab-bab satu per satu."
@@ -3171,10 +3188,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Argumen baris perintah tambahan yang diteruskan ke yt-dlp untuk setiap unduhan, misalnya --cookies-from-browser firefox.
     Concurrent Downloads: Jumlah maksimum tugas yt-dlp yang dapat berjalan sekaligus.
     Bandwidth Limit: Membatasi total laju transfer antrean dengan membagi batas ini di antara tugas yang berjalan serentak. Masukkan 0 untuk tanpa batas.
-    Remove Listened Episodes: Menghapus unduhan episode RSS atau podcast setelah riwayat tontonan Anda menganggapnya sudah ditonton karena Anda sudah mendengarkannya cukup jauh atau menandainya sebagai sudah ditonton. Riwayat tontonan dan seberapa jauh Anda perlu mendengarkan diatur di pengaturan Privasi. Jika masih diputar, unduhan dihapus saat Anda meninggalkan halamannya. Unduhan lain tetap ada.
-    Remove Listened Episodes To Trash: Memindahkan unduhan episode RSS atau podcast ke tempat sampah setelah riwayat tontonan Anda menganggapnya sudah ditonton karena Anda sudah mendengarkannya cukup jauh atau menandainya sebagai sudah ditonton. Riwayat tontonan dan seberapa jauh Anda perlu mendengarkan diatur di pengaturan Privasi. Jika masih diputar, unduhan dipindahkan saat Anda meninggalkan halamannya. Unduhan lain tetap ada.
-    Remove Watched Videos: Menghapus unduhan video atau audio, termasuk media dari situs lain, setelah riwayat tontonan Anda menganggapnya sudah ditonton karena Anda sudah menontonnya cukup jauh atau menandainya sebagai sudah ditonton. Riwayat tontonan dan seberapa jauh Anda perlu menonton diatur di pengaturan Privasi. Jika masih diputar, unduhan dihapus saat Anda meninggalkan halamannya. Unduhan daftar putar, bagian video, dan episode RSS tetap ada.
-    Remove Watched Videos To Trash: Memindahkan unduhan video atau audio ke tempat sampah, termasuk media dari situs lain, setelah riwayat tontonan Anda menganggapnya sudah ditonton karena Anda sudah menontonnya cukup jauh atau menandainya sebagai sudah ditonton. Riwayat tontonan dan seberapa jauh Anda perlu menonton diatur di pengaturan Privasi. Jika masih diputar, unduhan dipindahkan saat Anda meninggalkan halamannya. Unduhan daftar putar, bagian video, dan episode RSS tetap ada.
+    Remove Listened Episodes: Episode dianggap sudah ditonton saat Anda mendengarkannya cukup jauh atau menandainya sebagai sudah ditonton. Riwayat tontonan dan seberapa jauh Anda perlu mendengarkan diatur di pengaturan Privasi. Selama diputar, tidak ada yang dihapus sampai Anda meninggalkan halamannya. Unduhan lain tetap ada.
+    Remove Watched Videos: Unduhan dianggap sudah ditonton saat Anda menontonnya cukup jauh atau menandainya sebagai sudah ditonton. Riwayat tontonan dan seberapa jauh Anda perlu menonton diatur di pengaturan Privasi. Selama diputar, tidak ada yang dihapus sampai Anda meninggalkan halamannya. Unduhan dari situs lain juga termasuk. Unduhan daftar putar, bagian video, dan episode RSS tetap ada.
   External Software Settings:
     yt-dlp Source: OpenTubeX dapat menggunakan yt-dlp yang terpasang di sistem atau mengunduh dan mengelola salinan yt-dlp sendiri yang disimpan di direktori data pengguna.
     yt-dlp Channel: Pilih kanal rilis yt-dlp yang akan diunduh dan dikelola OpenTubeX. Stabil disarankan untuk sebagian besar pengguna.
@@ -3226,17 +3241,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Seberapa sering OpenTubeX memperbarui kanal yang Anda ikuti di platform lain secara otomatis saat aplikasi terbuka.
     Enable Twitch Page: "Menambahkan halaman Twitch ke navigasi dan palet perintah untuk menjelajahi kategori dan kanal langsung serta mencari di Twitch."
     PeerTube Search Server: Instans PeerTube atau indeks pencarian yang menelusuri PeerTube untuk Anda, seperti instans yang Anda gunakan. Biarkan kosong untuk mencari dengan SepiaSearch, indeks pencarian lintas instans.
-    Notify When Live: "Memberi tahu Anda saat kanal Twitch atau Kick yang Anda ikuti mulai bersiaran. Memeriksa setiap beberapa menit saat aplikasi terbuka, dan juga saat ditutup jika penyegaran latar belakang aktif."
+    Notify When Live: Memeriksa setiap beberapa menit saat aplikasi terbuka, dan juga saat ditutup jika penyegaran latar belakang aktif.
     Track Removed Videos: Saat sebuah video hilang dari unggahan terbaru kanal yang Anda langgani, OpenTubeX memeriksanya dua kali dan mencantumkannya di Video yang Hilang jika video tersebut dihapus, dijadikan pribadi, dijadikan tidak terdaftar, atau tidak tersedia lagi. Fitur ini hanya dapat mendeteksi video yang sebelumnya tercantum di feed, dan sesekali memeriksa video yang lebih lama. Anda dapat menonaktifkannya untuk suatu kanal di pengaturan langganannya. Memerlukan riwayat metadata, yang ikut diaktifkan bersamanya. Riwayat ini menyimpan judul dan thumbnail video, dan menghapusnya juga akan menghapus video yang hilang.
     Check Older Videos: Seberapa sering OpenTubeX memeriksa sebagian video yang tidak lagi termasuk unggahan terbaru kanal yang dilacak, serta total penayangan sebagian kanal. Saat jumlah penayangan suatu kanal turun, videonya diperiksa lebih cepat, tetapi hanya pemeriksaan tiap video yang menentukan apakah video tersebut hilang.
-    Save Channel Data: "Menyimpan kanal YouTube, daftar putar, dan umpan yang dimuat OpenTubeX, sehingga halaman kanal dapat dibuka secara luring dan palet perintah dapat mencari video dari langganan Anda."
-    Index Subscribed Channels: "Menyimpan video, daftar putar, dan pos dari setiap kanal langganan, satu kanal dalam satu waktu, lalu memeriksa item baru di setiap kanal paling banyak sekali sehari."
+    Save Channel Data: Menyimpan kanal YouTube, daftar putar, dan umpan yang Anda muat untuk penggunaan luring dan pencarian di palet perintah.
+    Index Subscribed Channels: Menyimpan video, daftar putar, dan pos dari setiap kanal langganan, dan mencari yang baru paling banyak sekali sehari.
     Notify About Inactive Channels: "Memberi tahu Anda saat kanal langganan dan umpan tidak menerbitkan apa pun selama itu. Halaman Kanal dapat mengurutkannya berdasarkan unggahan terakhir."
   Theme Settings:
     TV Layout: Menampilkan baris video besar yang dijelajahi dengan remote, membuka halaman dari bilah di samping, dan memutar video di seluruh layar. Android TV dan Google TV memulai dengan opsi ini aktif.
     TV Screen Margin: "Menjauhkan antarmuka dari tepi layar, yang dipotong oleh banyak TV. Matikan jika TV Anda menampilkan seluruh gambar."
     Toggle Playback With Tab Icon: Mengklik ikon tab yang berisi video yang sedang diputar atau dijeda akan menjeda atau melanjutkannya tanpa beralih ke tab tersebut.
-    Switch Tabs on Mouse Release: "Mengeklik tab akan beralih ke tab itu saat Anda melepas tombol mouse, bukan saat menekannya, sehingga menyeret tab untuk memindahkannya tidak beralih ke tab itu."
+    Switch Tabs on Mouse Release: Memungkinkan Anda menyeret tab untuk memindahkannya tanpa beralih ke tab itu.
     Switch Tabs With Mouse Wheel: "Memutar roda mouse di atas bilah tab akan beralih ke tab sebelumnya atau berikutnya. Tahan {modifier} untuk menggulir tab."
     Only Show Important Notifications: Menyembunyikan notifikasi dalam aplikasi yang hanya mengonfirmasi tindakan atau melaporkan status, termasuk yang menawarkan Urungkan. Kesalahan, peringatan, pengingat yang Anda atur, dan notifikasi yang meminta keputusan, seperti permintaan pembaruan, tetap muncul. Progres operasi latar belakang, seperti penyegaran langganan, ditampilkan di bilah progres global, bukan sebagai notifikasi. Notifikasi sistem tidak terpengaruh.
     Visible Search Suggestions: "Menentukan berapa banyak entri riwayat pencarian dan saran yang ditampilkan bilah pencarian sebelum daftarnya perlu digulir. Daftar tidak pernah melewati bagian bawah jendela."
@@ -3252,7 +3267,7 @@ Tooltips:
     Modal Backdrop: "Mengatur tampilan aplikasi di belakang dialog dan menu. Efek buram dapat lambat pada perangkat yang kurang bertenaga."
     Click Scrollbar Track to Scroll: "Mengeklik bilah gulir di luar pegangannya akan menggulir sekitar satu halaman ke arah klik. Selama ini aktif, bilah gulir yang terlihat menangkap klik yang ditujukan untuk item di bawahnya. Bilah gulir pada bilah tab selalu bekerja seperti ini."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Biarkan tombol DeArrow tetap terlihat pada video yang judul atau kelukunya diganti oleh DeArrow, bukan hanya saat kursor diarahkan ke atasnya. Di layar sentuh, tombol ini selalu terlihat.
+    Always Show DeArrow Badge: Di layar sentuh, tombol ini selalu terlihat.
   Twitch Account Settings:
     Sync Follows: "Menyelaraskan kanal yang Anda ikuti di sini dan di Twitch, ke dua arah. Penyelarasan pertama hanya menambahkan kanal yang Anda ikuti di Twitch ke sini."
     Earn Channel Points: "Melaporkan siaran langsung yang Anda tonton ke Twitch setiap menit, kecuali di tab penyamaran, untuk mendapatkan poin kanal, mempertahankan rentetan, dan mengklaim bonus."
@@ -3580,7 +3595,8 @@ App Icon:
 App Lock:
   Title: "Kunci aplikasi"
   Enable: "Wajibkan kunci layar"
-  Enable Tooltip: "Meminta sidik jari, wajah, PIN, pola, atau sandi Anda saat kembali ke OpenTubeX. Di Android 13 dan yang lebih baru, juga menyembunyikan pratinjau aplikasi di aplikasi terbaru."
+  Enable Description: Meminta sidik jari, wajah, PIN, pola, atau sandi Anda saat kembali ke OpenTubeX.
+  Enable Tooltip: Di Android 13 dan yang lebih baru, juga menyembunyikan pratinjau aplikasi di aplikasi terbaru.
   Lock After: "Kunci setelah"
   Immediately: "Segera"
   1 Minute: "1 menit"

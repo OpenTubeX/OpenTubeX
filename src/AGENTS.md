@@ -31,6 +31,8 @@ Build features fast from the start: most past performance fixes were in new feat
 - Before adding or changing Shaka player controls or how they are enabled, shown, or hidden, read `src/renderer/components/FtShakaVideoPlayer/README.md`.
 - Labeled action buttons, such as Enable, Load more, Refresh, and Reset, need a relevant icon from the registry beside their visible label; hide decorative icons from assistive technology.
 
+- Keep a settings row's visible `description` to one or two short sentences, about 100 characters in English (translations run up to a third longer), that say what the setting does. Shorten the text first, then put exceptions, conditions, and explanations of options in the row's `tooltip`. Deleted data and privacy effects, such as what a service learns, stay visible.
+
 ### Icons
 
 - Register new icons in the icon registry (`src/renderer/icons/iconMap.json`) and map them for every supported pack: Material and Remix. If neither pack has a suitable glyph, use a raw custom icon without a registry entry.

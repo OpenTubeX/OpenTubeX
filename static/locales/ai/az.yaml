@@ -660,7 +660,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Vim üslubunda naviqasiya'
-      Description: 'Defolt olaraq J və K sürüşdürür, F isə yazdığınız zaman linki açan ipuclarını göstərir, Vimium-da olduğu kimi. Fokuslanmış oynadıcı öz qısayollarını saxlayır.'
+      Description: Defolt olaraq J və K sürüşdürür, F isə yazdığınız zaman linki açan ipuclarını göstərir, Vimium-da olduğu kimi.
+      Tooltip: Fokuslanmış oynadıcı öz qısayollarını saxlayır.
       Scroll Step: 'Vim üslubunda sürüşdürmə addımı'
       Scroll Step Description: 'J və ya K düyməsinə (defolt düymələr) bir dəfə basmağın nə qədər sürüşdürdüyü. Daha böyük addımda düyməni basılı saxlamaq da daha sürətli sürüşdürür.'
     Open Profile List First:
@@ -691,6 +692,7 @@ Settings:
       Title Lines: "Başlıq sətirləri"
       Unlimited: "Limitsiz"
     Switch to New Tabs: "Yeni vərəqlərə keç"
+    Switch to New Tabs Description: “Yeni vərəqdə aç” və keçidə {modifier}+klik yeni vərəqə keçir.
     Close Window With Last Tab: 'Son tab bağlananda pəncərəni bağla'
     Preferred Video Codec: Üstünlük verilən video kodeki
     Fallback Video Codec: Ehtiyat video kodeki
@@ -789,26 +791,30 @@ Settings:
       Auto-translate Descriptions: Təsvirləri avtomatik tərcümə et
       Auto-translate Posts: Postları avtomatik tərcümə et
       Never Translate: Bu dillərdəki mətnləri heç vaxt tərcümə etmə
+      Never Translate Tooltip: Tərcümə edilməmiş video mətni və avtomatik dublyaj da bu siyahıdan istifadə edir.
       Choose Language: Dil seçin
-      Description: Tətbiq dilindəki mətnlər artıq istisna edilib. Oxuya bildiyiniz digər dilləri əlavə edin. Tərcümə edilməmiş video mətni və avtomatik dublyaj da bu siyahıdan istifadə edir.
+      Description: Tətbiq dilindəki mətnlər artıq istisna edilib. Oxuya bildiyiniz digər dilləri əlavə edin.
       Remove Language: '{language} dilindəki mətnləri yenidən tərcümə et'
       Enable Live Chat Translations: "Canlı söhbət tərcümələrini aktivləşdir"
       Auto-translate Live Chat: "Canlı söhbəti avtomatik tərcümə et"
       Translation Service: "Tərcümə xidməti"
       YouTube: "YouTube"
       On This Device: "Bu cihazda"
-      Device Description: "Mətni heç yerə göndərmədən, Mozilla-nın dil modelləri ilə tərcümə edir. Hər dilin modeli həmin dili ilk dəfə tərcümə etdiyiniz zaman {host} ünvanından endirilir."
+      Device Description: Mətni heç yerə göndərmədən, Mozilla-nın dil modelləri ilə tərcümə edir.
+      Device Tooltip: Hər dilin modeli həmin dili ilk dəfə tərcümə etdiyiniz zaman {host} ünvanından endirilir.
       Language Models: "Endirilmiş dil modelləri"
       No Language Models: "Hələ yoxdur"
       Delete Language Model: "{source} → {target} dil modelini sil"
       Download Language: "Dil endir"
-      Download Language Description: "Dil ilə ingilis dili arasındakı modelləri endirir ki, sonradan tərcümə üçün endirmə lazım olmasın. İki başqa dil arasındakı tərcümələr ingilis dili vasitəsilə aparılır."
+      Download Language Description: Dil ilə ingilis dili arasındakı modelləri endirir ki, sonradan tərcümə üçün endirmə lazım olmasın.
+      Download Language Tooltip: İki başqa dil arasındakı tərcümələr ingilis dili vasitəsilə aparılır.
       Downloading Language: "{language} endirilir"
       Keep Language Model Loaded: "{source} → {target} dil modelini yüklü saxla"
       Keep Loaded Description: "Bərkidilmiş modellər tətbiq açılanda yüklənir və yaddaşda qalır, beləliklə tərcümələri dərhal başlayır."
       Language Download Failed: "{language} dil modellərini endirmək mümkün olmadı"
       Download Models: "Dil modellərini endir"
-      Download Models Description: "“Tərcümə etdiyimdə” yalnız sizin başlatdığınız tərcümələr üçün endirir, avtomatik tərcümələr isə endirilmiş modellərdən istifadə edir. “Əvvəlcə soruş” həmçinin endirilmiş modellərin yenilənməsinin qarşısını alır."
+      Download Models Description: Dil modellərinin nə vaxt endirilib yenilənə biləcəyini seçin.
+      Download Models Tooltip: “Tərcümə etdiyimdə” yalnız sizin başlatdığınız tərcümələr üçün endirir, avtomatik tərcümələr isə endirilmiş modellərdən istifadə edir. “Əvvəlcə soruş” həmçinin endirilmiş modellərin yenilənməsinin qarşısını alır.
       Download Model Modes:
         Always: "Avtomatik"
         Manual: "Tərcümə etdiyimdə"
@@ -878,7 +884,8 @@ Settings:
       Tooltip: Şərhlərdəki və cavablardakı animasiyalı şəkilləri üzərinə gəlmədən oynat. Azaldılmış hərəkət onları hərəkətsiz saxlayır.
     Exact Publish Dates:
       Label: Dəqiq dərc tarixlərini göstər
-      Description: "“2 həftə əvvəl” kimi vaxtların əvəzinə tarixləri göstər. YouTube-un dəqiq tarix vermədiyi siyahılar, məsələn, axtarış nəticələri nisbi vaxtı saxlayır. Abunəlik lentlərində ən yeni videolar tarixləri növbəti yenilənmədə alır."
+      Description: “2 həftə əvvəl” kimi vaxtların əvəzinə tarixləri göstər.
+      Tooltip: YouTube-un dəqiq tarix vermədiyi siyahılar, məsələn, axtarış nəticələri nisbi vaxtı saxlayır. Abunəlik lentlərində ən yeni videolar tarixləri növbəti yenilənmədə alır.
     Days in Durations:
       Label: Uzun müddətlərdə günləri göstər
       Description: 24 saat və daha uzun müddətləri “34:04:50” əvəzinə günlər öndə olmaqla “1:10:04:50” kimi göstər.
@@ -1141,7 +1148,7 @@ Settings:
       Description: Pleyerin videonun nə qədərini əvvəlcədən yükləyəcəyini və yüklü saxlayacağını seçin.
       Buffer Ahead Hint: Daha böyük irəli bufer daha uzun bağlantı kəsilmələrində oynatmanı davam etdirir, lakin bəlkə də izləməyəcəyiniz videonu endirir.
       Rewind Buffer Hint: Daha böyük geri çevirmə buferi yenidən endirmədən geri qayıtmağa imkan verir, lakin daha çox yaddaş istifadə edir.
-      Buffer Before Playing Hint: Oynatmadan əvvəl videonun daha çox hissəsinin yüklənməsini gözləmək qeyri-sabit bağlantılarda təkrarlanan dayanmaların qarşısını alır, lakin videoların başlaması və keçiddən sonra davam etməsi daha uzun çəkir.
+      Buffer Before Playing Hint: Əvvəlcə daha çox video yükləmək təkrarlanan dayanmaların qarşısını alır, lakin videolar, keçiddən sonra da, daha gec başlayır.
       Preset: Buferləmə hazır ayarı
       Presets:
         Data Saver: Verilənlərə qənaət
@@ -1156,11 +1163,13 @@ Settings:
       Buffer Before Playing Tooltip: 'Oynatma başlamazdan əvvəl və ya dayandıqdan sonra davam etməzdən əvvəl videonun nə qədərinin yüklənməli olduğu. İlkin: {value}'
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Limitli şəbəkələrdə keyfiyyət həddi"
+      Description: Mobil internetdə və digər limitli şəbəkələrdə videolar bu və ya daha aşağı keyfiyyətlə başlayır.
       No Limit: "Məhdudiyyət yoxdur"
-      Tooltip: "Mobil internetdə və digər limitli şəbəkələrdə videolar bu və ya daha aşağı keyfiyyətlə başlayır. Pleyerdə yenə də daha yüksək keyfiyyət seçə bilərsiniz."
+      Tooltip: Pleyerdə yenə də daha yüksək keyfiyyət seçə bilərsiniz.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Rouminqdə keyfiyyət həddi"
-      Tooltip: "Rouminqdə videolar bu və ya daha aşağı keyfiyyətlə başlayır. Şəbəkə həm də limitlidirsə və limitli şəbəkələr üçün hədd daha aşağıdırsa, o tətbiq olunur. Pleyerdə yenə də daha yüksək keyfiyyət seçə bilərsiniz."
+      Description: Rouminqdə videolar bu və ya daha aşağı keyfiyyətlə başlayır.
+      Tooltip: Şəbəkə həm də limitlidirsə və limitli şəbəkələr üçün hədd daha aşağıdırsa, o tətbiq olunur. Pleyerdə yenə də daha yüksək keyfiyyət seçə bilərsiniz.
     Enable DLNA Casting: "DLNA yayımını aktivləşdir"
     Skip Unavailable Playlist Videos: "Pleylistdə əlçatan olmayan videoları keç"
     Show Up Next Prompt: "Videolar bitmədən növbətini göstər"
@@ -1245,6 +1254,7 @@ Settings:
     Upcoming Videos to Preload: Əvvəlcədən yüklənəcək növbəti videolar
     Upcoming RSS Episodes to Preload: "Əvvəlcədən yüklənəcək növbəti RSS epizodları"
     Concurrent Preloads: Eyni vaxtda əvvəlcədən yükləmələr
+    Concurrent Preloads Description: Videoları və RSS epizodlarını eyni anda öncədən yükləmək üçün istifadə olunan yt-dlp proseslərinin maksimum sayı.
     Remember Volume: Səs səviyyəsini yadda saxla
     Skip Silence: Səssiz hissələri keç
     Enable Skip Silence by Default: Səssiz hissələri keçməni ilkin olaraq aktivləşdir
@@ -1425,7 +1435,11 @@ Settings:
       On Unmetered Networks: Limitsiz şəbəkələrdə
       While Charging: Şarj olunarkən
     Remove Listened Episodes: Dinlədikdən sonra epizod yükləmələrini sil
+    Remove Listened Episodes Description: RSS və podkast epizodlarının yükləmələrini baxılmış sayılan kimi silir.
+    Remove Listened Episodes To Trash Description: RSS və podkast epizodlarının yükləmələrini baxılmış sayılan kimi zibil qutusuna köçürür.
     Remove Watched Videos: Baxdıqdan sonra yükləmələri sil
+    Remove Watched Videos Description: Video və audio yükləmələrini baxılmış sayılan kimi silir.
+    Remove Watched Videos To Trash Description: Video və audio yükləmələrini baxılmış sayılan kimi zibil qutusuna köçürür.
   Thumbnail Saving:
     Thumbnail Saving: Miniatürlər
     Enable: Miniatür Saxlamanı Aktivləşdir
@@ -1626,7 +1640,7 @@ Settings:
     Cleanup Complete: Yaddaşın təmizlənməsi tamamlandı
     Cleanup Failed: Yaddaşın təmizlənməsi alınmadı
     Channel Index: Saxlanılmış kanallar
-    Channel Index Description: '{channels} üçün təfərrüatlar, videolar, pleylistlər və paylaşımlar; oflayn istifadə və axtarışlar üçün kanal səhifələrindən, pleylistlərdən və abunəlik yeniləmələrindən saxlanılıb.'
+    Channel Index Description: '{channels} üçün təfərrüatlar, videolar, pleylistlər və paylaşımlar; oflayn istifadə və axtarışlar üçün saxlanılıb.'
     Clear Channel Index: Saxlanılmış kanalları təmizlə
     Clear Channel Index Confirmation: Saxlanılmış kanallar təmizlənsin?
     Channel Index Effect: Kanal səhifələri artıq oflayn açılmayacaq və əmr palitrası abunəliklərinizin videolarını yenidən saxlanılana qədər tapmayacaq. Abunəlikləriniz dəyişməyəcək.
@@ -1644,13 +1658,14 @@ Settings:
     Reset Recommendations Confirmation: Tövsiyələriniz sıfırlansın?
     Reset Recommendations Effect: Tövsiyələr bu videolardan və rəyinizdən öyrəndiklərini unudacaq. Baxış tarixçəsi qalacaq.
     Settings Data: Tənzimləmələr və hesab məlumatları
-    Settings Data Description: Tətbiq seçimləri, fərdi mövzular, sinxronizasiya serverinin vəziyyəti və burada etdiyiniz bəyənmələr, bəyənməmələr və sorğu səsləri. Onları yoxlamaq və ya ehtiyat nüsxəsini çıxarmaq üçün profil qovluğunu açın.
+    Settings Data Description: Tətbiq seçimləri, fərdi mövzular, sinxronizasiya serverinin vəziyyəti və burada etdiyiniz bəyənmələr, bəyənməmələr və sorğu səsləri.
     Tab Sessions: Vərəq sessiyaları
     Tab Sessions Description: OpenTubeX-in növbəti başlanğıcda bərpa etdiyi açıq vərəqlər və yenidən aça biləcəyiniz son bağlanmış vərəqlər.
     Live Reminders: Canlı yayım xatırlatmaları
     Live Reminders Description: Bildiriş almaq istədiyiniz planlaşdırılmış canlı yayımlar və premyeralar.
     Factory Reset: "Zavod parametrlərinə sıfırla"
-    Factory Reset Description: "Bu cihazdakı bütün ayarları, profilləri, abunəlikləri, pleylistləri, tarixçələri, hesab girişlərini, keşləri və yarımçıq endirmələri silir ki, OpenTubeX ilk dəfəki kimi başlasın."
+    Factory Reset Description: Ayarlarınız, abunəlikləriniz, pleylistləriniz və hesab girişləriniz daxil olmaqla bu cihazdakı bütün tətbiq məlumatlarını silir.
+    Factory Reset Effect: Bu cihazdakı bütün ayarları, profilləri, abunəlikləri, pleylistləri, tarixçələri, hesab girişlərini, keşləri və yarımçıq endirmələri silir ki, OpenTubeX ilk dəfəki kimi başlasın.
     Factory Reset Confirmation: "OpenTubeX sıfırlansın və bu cihazdakı bütün məlumatları silinsin?"
     Factory Reset Warning: "Bu geri qaytarıla bilməz, ona görə məlumatlarınızı saxlamaq istəyirsinizsə, əvvəlcə ehtiyat nüsxəni ixrac edin. Tamamlanmış endirmələr, saxladığınız digər fayllar və sinxronizasiya serverindəki məlumatlar qalır."
     Factory Reset Closing Hint: "OpenTubeX bundan sonra bağlanır. Yenidən başlamaq üçün onu təkrar açın."
@@ -1698,6 +1713,7 @@ Settings:
     Hide Full Screen Video Title: Tam pəncərədə / tam ekranda video başlığını gizlət
     Blocked Items:
       Blocked Items: Bloklanmış elementlər
+      Description: Aşağıdakı siyahılara uyğun gələn videolar, pleylistlər və kanallarla nə ediləcəyini seçin.
       Hide: Gizlət
       Blur: Bulanıqlaşdır
       Show: Göstər
@@ -2108,6 +2124,7 @@ Settings:
     Custom Color: Fərdi rəng
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow nişanını həmişə göstər
+    Always Show DeArrow Badge Description: DeArrow düyməsini onun dəyişdirdiyi videolarda yalnız üzərinə gəldikdə yox, həmişə görünən saxlayır.
     Segment Categories: Seqment kateqoriyaları
     Segment Categories Description: "Hər seqment növü üçün onun avtomatik ötürülməsini, əvvəlcə soruşulmasını və ya yalnız çəkmə cizgisində işarələnməsini, həmçinin rəngini seçin."
     Color Palette: "Rəng palitrası"
@@ -3081,12 +3098,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Bildiriş ayarlarında cavab bildirişləri aktiv olduqca, burada yazdığınız şərhlər cavablar üçün avtomatik izlənir."
-    Sync Subscriptions: "“Bütün Kanallar” bölməsini və YouTube abunəliklərinizi hər iki istiqamətdə sinxron saxlayır. YouTube-da abunəlikdən çıxmaq kanalı bütün profillərdən silir."
+    Sync Subscriptions: “Bütün Kanallar” bölməsini hər iki istiqamətdə sinxronlaşdırır. YouTube-da abunəlikdən çıxmaq kanalı bütün profillərdən silir.
     Sync Playlists: "YouTube pleylistləriniz, “Sonra baxın” və “Bəyənilən videolar” “Pleylistləriniz” bölməsində görünür və burada onlara etdiyiniz dəyişikliklər YouTube-da da edilir. Onlar digər cihazlarınızla sinxronlaşdırılmır və bütün pleylistləri ixrac etdikdə və ya məlumatlarınızın ehtiyat nüsxəsini çıxardıqda daxil edilmir. Bunu söndürdükdə və ya çıxış etdikdə onları bu cihazda adi pleylistlər kimi saxlaya bilərsiniz. Hər iki halda onlar YouTube-da qalır."
     Add to YouTube Watch History: "Oxutduğunuz videoları YouTube baxış tarixçənizə əlavə edir ki, tövsiyələr onlardan öyrənsin, əgər tarixçə YouTube-da dayandırılmayıbsa."
     YouTube Watch History: "YouTube-un bu kanalla baxdığınız videoları bütün cihazlarda yadda saxlayıb-saxlamaması. Bunu söndürmək YouTube-da baxış tarixçəsini dayandırır."
     Show Ratings From YouTube: "Burada etdiyiniz bəyənmə və bəyənməmələr həmişə göstərilir. Bu, başqa yerlərdə videolarda, şərhlərdə və kanalın ən yeni paylaşımlarında etdiklərinizi də göstərir. Onları tapmaq üçün açdığınız videolar, şərhlər və paylaşımlar hesabınızla YouTube-da yoxlanılır, buna görə YouTube nə açdığınızı öyrənir, hətta baxış tarixçənizə əlavə edilməsə belə. Sorğulardakı səslər və köhnə paylaşımların bəyənmələri yoxlanıla bilməz."
-    Play With Account: "YouTube-un daxil olmadan blokladığı videoları, məsələn yaş məhdudiyyətli olanları, dərhal hesabınızla yenidən sınayır. Bu zaman YouTube onları oynatdığınızı görür."
+    Play With Account: Yaş məhdudiyyətli olanlar kimi hesaba giriş tələb edən videolar üçün. Bu zaman YouTube onları oynatdığınızı görür.
   General Settings:
     Translate Automatically: "Hər tərcümə YouTube-a göndərilən bir sorğudur. Avtomatik tərcümə daha çox sorğu göndərir və bu, YouTube-un bağlantınızdan gələn sorğuları müvəqqəti məhdudlaşdırması ehtimalını artırır."
     Invidious Instance Credentials: 'Yalnız nümunə istifadəçi adı və parol tələb etdikdə lazımdır. Onlar yalnız bu cihazda saxlanılır və yalnız bu nümunəyə göndərilir.'
@@ -3095,7 +3112,7 @@ Tooltips:
       Avtomatik rejim əksər videoları YouTube-un visionOS müştərisi ilə oynadır; o, daha tez başlayır və avtomatik keyfiyyəti dəstəkləyir. Canlı yayımlar və onun oynada bilmədiyi videolar SABR istifadə edir.
       Yalnız SABR həmişə YouTube-un veb müştərisindən istifadə edir; o, daha gec başlayır və avtomatik keyfiyyət yoxdur.
     Title Lines: "Siyahı və şəbəkələrdəki video və pleylist başlıqlarını üç nöqtə ilə seçilmiş sətir sayına qədər qısaldır ki, kartlar daha vahid görünsün. Başlığın tam mətnini görmək üçün siçanın kursorunu onun üzərinə gətirin və ya toxunma ekranında videoya, yaxud pleylistə toxunub saxlayın."
-    Switch to New Tabs: "“Yeni vərəqdə aç” və keçidə {modifier}+klik yeni vərəqi arxa planda açmaq əvəzinə ona keçir. Keçidə orta düymə ilə klikləmək onu yenə də arxa planda açır."
+    Switch to New Tabs: Keçidə orta düymə ilə klikləmək onu yenə də arxa planda açır.
     Close Window With Last Tab: 'Söndürüldükdə son tabı bağlamaq əvəzinə yeni tab açır, beləliklə pəncərə siz onu bağlayana qədər açıq qalır.'
     Preferred Video Codec: |
       Avtomatik rejim cihazınızın aparat səviyyəsində deşifrə edə bildiyi kodekləri üstün tutur.
@@ -3140,7 +3157,7 @@ Tooltips:
     IP Block Recovery Script Path: IP bloklanması aşkarlandıqda icra ediləcək skript faylının yolu. OpenTubeX onun bitməsini gözləyir, sonra videonu yenidən yükləyir. Ehtiyat mənbəyə keçid aktivdirsə, skript yalnız həmin keçid də uğursuz olduqda icra edilir.
   Player Settings:
     Expanded Ambient Mode: "Parıltını bütün pəncərəyə yayır və onun naviqasiya ilə oynadıcı ətrafındakı kartlardan görünməsinə imkan verir."
-    Navigation Keys Follow Focus: "Ox düymələri kimi naviqasiya düymələri siz pleyerdən kənarda, məsələn, şərhlərdə klikləyənə qədər pleyeri idarə edir. Sonra yenidən pleyerə klikləyənə qədər səhifəni sürüşdürür."
+    Navigation Keys Follow Focus: Ox və digər naviqasiya düymələri pleyeri idarə edir, pleyerdən kənarda klikləsəniz, səhifəni sürüşdürür.
     Video Volume Interval: "Yuxarı və ya Aşağı ox düyməsini hər dəfə basdıqda və ya onu dəyişmək üçün sürüşdürdükdə səs səviyyəsinin nə qədər artıb-azalacağı."
     Rewind on Resume: "Fasilə verilmiş videonu davam etdirdikdə bu qədər saniyə geri qayıdır ki, son anları yenidən görə biləsiniz. Söndürmək üçün 0 təyin edin."
     Minimum Pause Before Rewinding: "Yalnız video ən azı bu qədər fasilədə olduqda geri çəkir. Hər fasilədən sonra geri çəkmək üçün 0 təyin edin."
@@ -3170,11 +3187,11 @@ Tooltips:
       Eyni anda yalnız bir sorğuya icazə verən axınlar bu tənzimləməni nəzərə almır.
     Upcoming Videos to Preload: Növbəti oynadıla biləcək bu qədər videoya qədər yt-dlp axın URL-lərini alır və keşdə saxlayır. Baxış növbəsinə pleylistlər və tövsiyələrdən daha çox üstünlük verilir.
     Upcoming RSS Episodes to Preload: "Baxış növbəsindən və ya pleylistdən növbəti oynadıla biləcək bu qədər RSS epizoduna qədər yt-dlp axın URL-lərini alır və keşdə saxlayır ki, onlar daha tez başlasın. Podkast hostinqləri əvvəlcədən yüklənmiş hər epizodu bir yükləmə kimi saya bilər."
-    Concurrent Preloads: "Videoları və RSS epizodlarını eyni anda öncədən yükləmək üçün istifadə olunan yt-dlp proseslərinin maksimum sayı. Yüksək dəyərlər daha çox prosessor, yaddaş və şəbəkə resursu istifadə edir."
+    Concurrent Preloads: Yüksək dəyərlər daha çox prosessor, yaddaş və şəbəkə resursu istifadə edir.
     Ignore System Rotation Lock for Fullscreen: Android-də avtomatik fırlanma söndürülsə belə, cihazı fiziki olaraq döndərərək tam ekrana keçin və çıxın.
     Keep Status Bar Hidden in Fullscreen: "Status panelini yalnız ekranın kənarından sürüşdürdükdə göstər və bir azdan yenidən gizlət. Pleyerə toxunmaq onu artıq göstərmir."
     Ask Before Preloading Large Playlists: "{count} videodan çox olan pleylistin bütün videolarını əvvəlcədən yükləməzdən əvvəl təsdiq istəyir."
-    Pause Preloading on Metered Networks: "Mobil internet və ya digər limitli şəbəkədən istifadə etdiyiniz müddətdə növbəti videoların və RSS epizodlarının əvvəlcədən yüklənməsini dayandırır və şəbəkə artıq limitli olmadıqda davam edir."
+    Pause Preloading on Metered Networks: Mobil internetdə və digər limitli şəbəkələrdə növbəti videoların və RSS epizodlarının əvvəlcədən yüklənməsini dayandırır.
     Enable Timestamp Notes: "Videonu dayandıran və cari ana keçid verən qeyd açan pleyer düyməsi, həmçinin anı dayandırmadan saxlayan Nişan əlavə et düyməsi əlavə edir ki, qeydi sonra əlavə edə biləsiniz. Hər ikisinin klaviatura qısayolları da var. Qeydlər səhifəsi qeydlərinizi videolara görə toplayır; orada onları redaktə edə, Markdown kimi kopyalaya, fayla saxlaya və ya masaüstündə Obsidian-a əlavə edə bilərsiniz."
     Double-Tap the Sides to Skip: "Sürətli irəli çəkmək üçün videonun sağ tərəfinə, geri çəkmək üçün isə sol tərəfinə iki dəfə toxunun; keçid sürətli irəli / geri çevirmə intervalı qədər olur. Eyni tərəfə hər əlavə toxunuş yenidən keçir."
     Double-Tap With Two Fingers to Skip Chapters: "Növbəti fəslə keçmək üçün videonun sağ tərəfinə, cari fəslin əvvəlinə qayıtmaq üçün isə sol tərəfinə iki barmaqla iki dəfə toxunun. Fəslin ilk 3 saniyəsində sol tərəf bunun əvəzinə əvvəlki fəslə keçir, belə ki, təkrarladıqca fəsillər üzrə bir-bir geri qayıdırsınız."
@@ -3186,10 +3203,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Hər endirmədə yt-dlp-yə ötürülən əlavə əmr sətri arqumentləri, məsələn --cookies-from-browser firefox.
     Concurrent Downloads: Eyni anda icra edilə bilən yt-dlp tapşırıqlarının maksimum sayı.
     Bandwidth Limit: Bu həddi eyni vaxtda işləyən tapşırıqlar arasında bölərək növbənin ümumi ötürmə sürətini məhdudlaşdırır. Məhdudiyyət qoymamaq üçün 0 daxil edin.
-    Remove Listened Episodes: RSS və ya podkast epizodu kifayət qədər dinlədiyiniz və ya baxılmış kimi işarələdiyiniz üçün baxış tarixçəsində baxılmış sayıldıqda onun yükləməsini silir. Baxış tarixçəsi və nə qədər dinləməli olduğunuz Məxfilik ayarlarında təyin olunur. Hələ oxudulursa, onun səhifəsindən çıxdıqda silinir. Digər yükləmələr qalır.
-    Remove Listened Episodes To Trash: RSS və ya podkast epizodu kifayət qədər dinlədiyiniz və ya baxılmış kimi işarələdiyiniz üçün baxış tarixçəsində baxılmış sayıldıqda onun yükləməsini zibil qutusuna köçürür. Baxış tarixçəsi və nə qədər dinləməli olduğunuz Məxfilik ayarlarında təyin olunur. Hələ oxudulursa, onun səhifəsindən çıxdıqda köçürülür. Digər yükləmələr qalır.
-    Remove Watched Videos: Video və ya audio, o cümlədən başqa saytlardan olan media, kifayət qədər baxdığınız və ya baxılmış kimi işarələdiyiniz üçün baxış tarixçəsində baxılmış sayıldıqda onun yükləməsini silir. Baxış tarixçəsi və nə qədər baxmalı olduğunuz Məxfilik ayarlarında təyin olunur. Hələ oxudulursa, onun səhifəsindən çıxdıqda silinir. Pleylist yükləmələri, video hissələri və RSS epizodları qalır.
-    Remove Watched Videos To Trash: Video və ya audio, o cümlədən başqa saytlardan olan media, kifayət qədər baxdığınız və ya baxılmış kimi işarələdiyiniz üçün baxış tarixçəsində baxılmış sayıldıqda onun yükləməsini zibil qutusuna köçürür. Baxış tarixçəsi və nə qədər baxmalı olduğunuz Məxfilik ayarlarında təyin olunur. Hələ oxudulursa, onun səhifəsindən çıxdıqda köçürülür. Pleylist yükləmələri, video hissələri və RSS epizodları qalır.
+    Remove Listened Episodes: Kifayət qədər dinlədikdə və ya baxılmış kimi işarələdikdə epizod baxılmış sayılır. Baxış tarixçəsi və nə qədər dinləməli olduğunuz Məxfilik ayarlarında təyin olunur. Oxutma zamanı siz səhifədən çıxana qədər heç nə silinmir. Digər yükləmələr qalır.
+    Remove Watched Videos: Kifayət qədər baxdıqda və ya baxılmış kimi işarələdikdə yükləmə baxılmış sayılır. Baxış tarixçəsi və nə qədər baxmalı olduğunuz Məxfilik ayarlarında təyin olunur. Oxutma zamanı siz səhifədən çıxana qədər heç nə silinmir. Başqa saytlardan olan yükləmələr də daxildir. Pleylist yükləmələri, video hissələri və RSS epizodları qalır.
   External Software Settings:
     yt-dlp Source: OpenTubeX sisteminizdə quraşdırılmış yt-dlp-dən istifadə edə və ya istifadəçi məlumatları qovluğunda saxlanacaq öz yt-dlp nüsxəsini endirib idarə edə bilər.
     yt-dlp Channel: OpenTubeX-in endirib idarə edəcəyi yt-dlp buraxılış kanalını seçin. Əksər istifadəçilərə sabit kanal tövsiyə olunur.
@@ -3241,17 +3256,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Tətbiq açıq olarkən OpenTubeX-in digər platformalarda izlədiyiniz kanalları nə qədər tez-tez avtomatik yenilədiyi.
     Enable Twitch Page: "Kateqoriyalara və canlı kanallara baxmaq və Twitch-də axtarış etmək üçün naviqasiyaya və əmr palitrasına Twitch səhifəsi əlavə edir."
     PeerTube Search Server: Sizin üçün PeerTube-da axtarış aparan PeerTube nümunəsi və ya axtarış indeksi, məsələn, istifadə etdiyiniz nümunə. Nümunələr üzrə axtarış indeksi olan SepiaSearch ilə axtarmaq üçün boş buraxın.
-    Notify When Live: "İzlədiyiniz Twitch və ya Kick kanalı yayına başlayanda sizə bildiriş göndərir. Açıq olarkən hər bir neçə dəqiqədən bir yoxlayır, arxa plan yeniləmələri aktivdirsə, bağlı olarkən də."
+    Notify When Live: Açıq olarkən hər bir neçə dəqiqədən bir yoxlayır, arxa plan yeniləmələri aktivdirsə, bağlı olarkən də.
     Track Removed Videos: Abunə olduğunuz kanalın son yükləmələrindən video yox olduqda, OpenTubeX onu iki dəfə yoxlayır və video silinibsə, şəxsi edilibsə, siyahıdan çıxarılıbsa və ya artıq mövcud deyilsə, onu Silinmiş videolar bölməsində göstərir. Yalnız lentlərin əvvəllər göstərdiyi videoları aşkar edə bilər və köhnələrini vaxtaşırı yoxlayır. Kanal üçün bunu onun abunəlik ayarlarında söndürə bilərsiniz. Metaməlumat tarixçəsi tələb olunur və bununla birlikdə aktivləşir. Tarixçə videoların başlıqlarını və miniatürlərini saxlayır, onu təmizləmək silinmiş videoları da təmizləyir.
     Check Older Videos: OpenTubeX-in izlənən kanalların son yükləmələri arasında artıq olmayan videoların bir qismini və bəzi kanalların ümumi baxış sayını nə qədər tez-tez yoxladığı. Kanalın baxış sayı azaldıqda onun videoları daha tez yoxlanılır, lakin videonun silinib-silinmədiyinə yalnız hər videonun öz yoxlanışı qərar verir.
-    Save Channel Data: "OpenTubeX-in yüklədiyi YouTube kanallarını, pleylistləri və axınları saxlayır ki, kanal səhifələri oflayn açılsın və əmr palitrası abunəliklərinizin videolarında axtarış edə bilsin."
-    Index Subscribed Channels: "Abunə olduğunuz hər kanalın videolarını, pleylistlərini və paylaşımlarını kanalları bir-bir keçərək saxlayır, sonra hər birini gündə ən çox bir dəfə yeni elementlər üçün yoxlayır."
+    Save Channel Data: Yüklədiyiniz YouTube kanallarını, pleylistləri və axınları oflayn istifadə və əmr palitrasında axtarış üçün saxlayır.
+    Index Subscribed Channels: Abunə olduğunuz hər kanalın videolarını, pleylistlərini və paylaşımlarını saxlayır və yenilərini gündə ən çox bir dəfə yoxlayır.
     Notify About Inactive Channels: "Abunə olduğunuz kanallar və axınlar bu qədər müddət heç nə dərc etmədikdə sizə bildiriş göndərir. Kanallar səhifəsi onları son yükləməyə görə sıralaya bilər."
   Theme Settings:
     TV Layout: Pultla gəzilən böyük video sıraları göstərir, səhifələri yan paneldən açır və videoları bütün ekranda oynadır. Android TV və Google TV bu seçim aktiv halda başlayır.
     TV Screen Margin: "İnterfeysi bir çox televizorun kəsdiyi ekran kənarlarından uzaq saxlayır. Televizorunuz bütün təsviri göstərirsə, onu söndürün."
     Toggle Playback With Tab Icon: Oxudulan və ya fasilə verilmiş videosu olan vərəqin ikonuna klikləmək, həmin vərəqə keçmədən videonu fasiləyə verir və ya davam etdirir.
-    Switch Tabs on Mouse Release: "Vərəqə klikləmək siçan düyməsini basanda deyil, buraxanda ona keçir, beləliklə vərəqi yerini dəyişmək üçün sürükləmək ona keçmir."
+    Switch Tabs on Mouse Release: Vərəqə keçmədən onu sürükləyib yerini dəyişməyə imkan verir.
     Switch Tabs With Mouse Wheel: "Vərəq zolağının üzərində siçan təkərini fırlatmaq əvvəlki və ya növbəti vərəqə keçir. Bunun əvəzinə vərəqləri sürüşdürmək üçün {modifier} düyməsini basılı saxlayın."
     Only Show Important Notifications: Yalnız əməliyyatı təsdiqləyən və ya vəziyyət bildirən tətbiqdaxili bildirişləri, o cümlədən Geri al təklif edənləri gizlədir. Xətalar, xəbərdarlıqlar, qurduğunuz xatırlatmalar və yeniləmə təklifləri kimi qərar tələb edən bildirişlər yenə də görünür. Abunəliklərin yenilənməsi kimi arxa fon əməliyyatlarının gedişatı bildiriş əvəzinə ümumi irəliləyiş zolağında göstərilir. Sistem bildirişlərinə təsir etmir.
     Visible Search Suggestions: "Axtarış panelinin siyahısı sürüşdürülməzdən əvvəl neçə axtarış tarixçəsi qeydi və təklif göstərdiyini müəyyən edir. Siyahı heç vaxt pəncərənin aşağı kənarından kənara çıxmır."
@@ -3267,7 +3282,7 @@ Tooltips:
     Modal Backdrop: "Dialoqların və menyuların arxasında tətbiqin necə görünəcəyini təyin edir. Bulanıqlaşdırma zəif cihazlarda yavaş işləyə bilər."
     Click Scrollbar Track to Scroll: "Sürüşdürmə zolağına tutacağından kənarda klikləmək klik istiqamətində təxminən bir səhifə sürüşdürür. Bu aktiv olduqda, görünən sürüşdürmə zolağı altındakı elementlər üçün nəzərdə tutulan klikləri tutur. Tab panelinin sürüşdürmə zolağı həmişə belə işləyir."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Başlığı və ya miniatürü DeArrow tərəfindən əvəz edilmiş videolarda DeArrow düyməsini yalnız üzərinə gəldikdə yox, həmişə görünən saxla. Toxunma ekranlarında o, həmişə görünür.
+    Always Show DeArrow Badge: Toxunma ekranlarında o, həmişə görünür.
   Twitch Account Settings:
     Sync Follows: "Burada və Twitch-də izlədiyiniz kanalları hər iki istiqamətdə sinxron saxlayır. İlk sinxronlaşdırma yalnız Twitch-də izlədiyiniz kanalları buraya əlavə edir."
     Earn Channel Points: "Kanal xalları qazanmaq, seriyaları qorumaq və bonusları götürmək üçün izlədiyiniz canlı yayımı hər dəqiqə Twitch-ə bildirir, gizli vərəqlər istisna olmaqla."
@@ -3572,7 +3587,8 @@ App Icon:
 App Lock:
   Title: "Tətbiq kilidi"
   Enable: "Ekran kilidi tələb et"
-  Enable Tooltip: "OpenTubeX-ə qayıtdıqda barmaq izi, üz, PIN, qrafik açar və ya parol istəyir. Android 13 və sonrakı versiyalarda son tətbiqlərdə önizləməsini də gizlədir."
+  Enable Description: OpenTubeX-ə qayıtdıqda barmaq izi, üz, PIN, qrafik açar və ya parol istəyir.
+  Enable Tooltip: Android 13 və sonrakı versiyalarda son tətbiqlərdə önizləməsini də gizlədir.
   Lock After: "Bundan sonra kilidlə"
   Immediately: "Dərhal"
   1 Minute: "1 dəqiqə"

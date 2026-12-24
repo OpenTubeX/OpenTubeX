@@ -638,7 +638,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Merdeiñ e doare Vim'
-      Description: 'Dre ziouer e tibun J ha K, hag e tiskouez F tikedennoù a zigor un ere pa vezont skrivet ganeoc''h, evel gant Vimium. Ul lenner gant ar fokus a vir e verradennoù dezhañ.'
+      Description: Dre ziouer e tibun J ha K, hag e tiskouez F tikedennoù a zigor un ere pa vezont skrivet ganeoc'h, evel gant Vimium.
+      Tooltip: Ul lenner gant ar fokus a vir e verradennoù dezhañ.
       Scroll Step: 'Paz dibunañ e doare Vim'
       Scroll Step Description: 'Pegen pell e tibun ur pouezadenn war J pe K (an touchennoù dre ziouer). Gant ur paz brasoc’h e tibun buanoc’h ivez pa zalc’her an douchenn pouezet.'
     Open Profile List First:
@@ -669,6 +670,7 @@ Settings:
       Title Lines: "Linennoù an titl"
       Unlimited: "Divevenn"
     Switch to New Tabs: "Mont d’an ivinelloù nevez"
+    Switch to New Tabs Description: “Digeriñ en un ivinell nevez” ha {modifier}+klik war ul liamm a ya d’an ivinell nevez.
     Close Window With Last Tab: 'Serriñ ar prenestr pa vez serret an ivinell ziwezhañ'
     Preferred Video Codec: Kodek video gwellañ karet
     Fallback Video Codec: Kodek video erlec'hiañ
@@ -762,26 +764,30 @@ Settings:
       Auto-translate Descriptions: Treiñ an deskrivadurioù ent emgefre
       Auto-translate Posts: Treiñ ar pennadoù ent emgefre
       Never Translate: "Na dreiñ morse an testennoù e"
+      Never Translate Tooltip: Testenn ar videoioù hep treiñ hag an advouezhiañ emgefreek a implij ar roll-mañ ivez.
       Choose Language: "Dibab ur yezh"
-      Description: "Laosket e vez a-gostez dija an testennoù e yezh an arload. Ouzhpennit ar yezhoù all a c'hallit lenn. Testenn ar videoioù hep treiñ hag an advouezhiañ emgefreek a implij ar roll-mañ ivez."
+      Description: Laosket e vez a-gostez dija an testennoù e yezh an arload. Ouzhpennit ar yezhoù all a c'hallit lenn.
       Remove Language: "Adkregiñ da dreiñ an testennoù e {language}"
       Enable Live Chat Translations: "Gweredekaat treiñ ar flapañ war-eeun"
       Auto-translate Live Chat: "Treiñ ar flapañ war-eeun ent emgefre"
       Translation Service: "Servij treiñ"
       YouTube: "YouTube"
       On This Device: "War ar benveg-mañ"
-      Device Description: "Treiñ a ra hep kas an destenn e lec'h ebet, gant patromoù yezh Mozilla. Patrom pep yezh a vez pellgarget eus {host} ar wech kentañ ma troit ar yezh-se."
+      Device Description: Treiñ a ra hep kas an destenn e lec'h ebet, gant patromoù yezh Mozilla.
+      Device Tooltip: Patrom pep yezh a vez pellgarget eus {host} ar wech kentañ ma troit ar yezh-se.
       Language Models: "Patromoù yezh pellgarget"
       No Language Models: "Hini ebet c'hoazh"
       Delete Language Model: "Dilemel ar patrom yezh eus {source} da {target}"
       Download Language: "Pellgargañ ur yezh"
-      Download Language Description: "Pellgargañ a ra ar patromoù etre ur yezh hag ar saozneg, evit ma ne vo ket ezhomm da bellgargañ pa vo troet diwezhatoc'h. An troidigezhioù etre div yezh all a dremen dre ar saozneg."
+      Download Language Description: Pellgargañ a ra ar patromoù etre ur yezh hag ar saozneg, evit ma ne vo ket ezhomm da bellgargañ pa vo troet diwezhatoc'h.
+      Download Language Tooltip: An troidigezhioù etre div yezh all a dremen dre ar saozneg.
       Downloading Language: "O pellgargañ {language}"
       Keep Language Model Loaded: "Mirout karget ar patrom yezh eus {source} da {target}"
       Keep Loaded Description: "Ar patromoù spilhennet a vez karget pa loc'h an arload hag a chom er memor, evit ma krogfe o zroidigezhioù diouzhtu."
       Language Download Failed: "N'eus ket bet gallet pellgargañ ar patromoù yezh {language}"
       Download Models: "Pellgargañ ar patromoù yezh"
-      Download Models Description: "«Pa droan» a bellgarg nemet evit an troidigezhioù a lañsit, tra ma implij an troidigezhioù emgefreek ar patromoù pellgarget. «Goulenn da gentañ» a vir ivez ouzh ar patromoù pellgarget a vezañ hizivaet."
+      Download Models Description: Dibabit pegoulz e c'hall ar patromoù yezh bezañ pellgarget hag hizivaet.
+      Download Models Tooltip: «Pa droan» a bellgarg nemet evit an troidigezhioù a lañsit, tra ma implij an troidigezhioù emgefreek ar patromoù pellgarget. «Goulenn da gentañ» a vir ivez ouzh ar patromoù pellgarget a vezañ hizivaet.
       Download Model Modes:
         Always: "Ent emgefreek"
         Manual: "Pa droan"
@@ -856,7 +862,8 @@ Settings:
       Tooltip: Lenn ar skeudennoù bev en evezhiadennoù hag er respontoù hep tremen warno. Gant « Fiñvoù digresket » e chomont difiñv.
     Exact Publish Dates:
       Label: Diskouez deiziadoù embann resis
-      Description: Diskouez deiziadoù e-lec’h amzerioù evel “2 sizhun zo”. Al listennoù ma ne ro ket YouTube un deiziad resis evito, evel disoc’hoù ar c’hlask, a vir an amzer relativel. E gwazhioù ar c’houmanantoù e resevo ar videoioù nevesañ deiziadoù pa vint freskaet ar wech a zeu.
+      Description: Diskouez deiziadoù e-lec’h amzerioù evel “2 sizhun zo”.
+      Tooltip: Al listennoù ma ne ro ket YouTube un deiziad resis evito, evel disoc’hoù ar c’hlask, a vir an amzer relativel. E gwazhioù ar c’houmanantoù e resevo ar videoioù nevesañ deiziadoù pa vint freskaet ar wech a zeu.
     Days in Durations:
       Label: Diskouez an deizioù er padoù hir
       Description: Diskouez an amzerioù a 24 eur pe muioc’h evel “1:10:04:50”, an deizioù da gentañ, e-lec’h “34:04:50”.
@@ -1120,7 +1127,7 @@ Settings:
       Description: Dibabit pegement a video a vez karget a-raok ha miret karget gant al lenner.
       Buffer Ahead Hint: Gant muioc'h a vemor c'hortoz a-raok e kendalc'h al lenn e-pad troc'hoù kennask hiroc'h, met pellgarget e vez video na sellot ket outañ marteze.
       Rewind Buffer Hint: Gant ur vemor c'hortoz brasoc'h evit mont war-gil e c'hallit lammat war-gil hep pellgargañ en-dro, met muioc'h a vemor a vez implijet.
-      Buffer Before Playing Hint: Gortoz ma vefe karget muioc'h a video a-raok al lenn a vir ouzh an ehanoù liesaet gant ur c'hennask diston, met hiroc'h e vez ar videoioù o loc'hañ hag oc'h adkregiñ goude lammat.
+      Buffer Before Playing Hint: Kargañ muioc'h a video da gentañ a vir ouzh an ehanoù liesaet, met diwezhatoc'h e loc'h ar videoioù, goude lammat ivez.
       Preset: Rakarventenn ar vemor c'hortoz
       Presets:
         Data Saver: Espern roadennoù
@@ -1135,11 +1142,13 @@ Settings:
       Buffer Before Playing Tooltip: 'Pegement a video a rank bezañ karget a-raok ma krog al lenn, pe ma kendalc''h goude bezañ ehanet. Dre ziouer: {value}'
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Bevenn ar galite war ar rouedadoù muzuliet"
+      Description: War ar roadennoù hezoug hag ar rouedadoù muzuliet all e krog ar videoioù gant ar galite-mañ pe unan izeloc'h.
       No Limit: "Bevenn ebet"
-      Tooltip: "War ar roadennoù hezoug hag ar rouedadoù muzuliet all e krog ar videoioù gant ar galite-mañ pe unan izeloc'h. Gallout a rit dibab ur galite uheloc'h el lenner c'hoazh."
+      Tooltip: Gallout a rit dibab ur galite uheloc'h el lenner c'hoazh.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Bevenn ar galite e-pad ar roaming"
-      Tooltip: "E-pad ar roaming e krog ar videoioù gant ar galite-mañ pe unan izeloc'h. Ma'z eo muzuliet ar rouedad ivez ha ma'z eo izeloc'h bevenn ar rouedadoù muzuliet e vez arloet hounnezh. Gallout a rit dibab ur galite uheloc'h el lenner c'hoazh."
+      Description: E-pad ar roaming e krog ar videoioù gant ar galite-mañ pe unan izeloc'h.
+      Tooltip: Ma'z eo muzuliet ar rouedad ivez ha ma'z eo izeloc'h bevenn ar rouedadoù muzuliet e vez arloet hounnezh. Gallout a rit dibab ur galite uheloc'h el lenner c'hoazh.
     Enable DLNA Casting: "Gweredekaat skignañ DLNA"
     Skip Unavailable Playlist Videos: "Tremen ar videoioù dizimplij er rolloù lenn"
     Show Up Next Prompt: "Diskouez Da-heul a-raok fin ar videoioù"
@@ -1260,6 +1269,7 @@ Settings:
     Upcoming Videos to Preload: "Niver a videoioù da rakgargañ"
     Upcoming RSS Episodes to Preload: "Niver a rannoù RSS da rakgargañ"
     Concurrent Preloads: "Rakgargadennoù war un dro"
+    Concurrent Preloads Description: Niver brasañ a argerzhioù yt-dlp a vez implijet evit rakgargañ videoioù ha rannoù RSS war un dro.
     Ignore System Rotation Lock for Fullscreen: Na ober van eus prenn troadur ar reizhiad evit ar skramm leun
     Keep Status Bar Hidden in Fullscreen: "Kuzhat ar varrenn-stad atav e skramm a-bezh"
     Swipe Left or Right to Seek in Fullscreen: Riklañ a-gleiz pe a-zehou evit mont war-raok pe war-gil e skramm leun
@@ -1404,7 +1414,11 @@ Settings:
       On Unmetered Networks: War ar rouedadoù hep muzuliañ
       While Charging: E-pad ar c'hargañ
     Remove Listened Episodes: Dilemel pellgargadurioù ar rannoù goude bezañ selaouet
+    Remove Listened Episodes Description: Dilemel a ra pellgargadurioù ar rannoù RSS ha podkast kerkent ha ma vezont kontet evel gwelet.
+    Remove Listened Episodes To Trash Description: Kas a ra pellgargadurioù ar rannoù RSS ha podkast d'ar boubellenn kerkent ha ma vezont kontet evel gwelet.
     Remove Watched Videos: Dilemel ar pellgargadurioù goude bezañ sellet outo
+    Remove Watched Videos Description: Dilemel a ra ar pellgargadurioù video ha son kerkent ha ma vezont kontet evel gwelet.
+    Remove Watched Videos To Trash Description: Kas a ra ar pellgargadurioù video ha son d'ar boubellenn kerkent ha ma vezont kontet evel gwelet.
   Thumbnail Saving:
     Thumbnail Saving: Skeudennoùigoù
     Enable: Gweredekaat enrolladur ar skeudennoùigoù
@@ -1605,7 +1619,7 @@ Settings:
     Cleanup Complete: "Echu eo naetaat ar c'hadaviñ"
     Cleanup Failed: "C'hwitet eo naetaat ar c'hadaviñ"
     Channel Index: Chadennoù enrollet
-    Channel Index Description: Munudoù, videoioù, rolloù-videoioù ha pennadoù {channels}, enrollet diwar pajennoù ar chadennoù, ar rolloù-videoioù hag adkargadurioù ar c'houmanantoù evit o implijout ezlinenn hag evit klask.
+    Channel Index Description: Munudoù, videoioù, rolloù-videoioù ha pennadoù {channels}, enrollet evit o implijout ezlinenn hag evit klask.
     Clear Channel Index: Skarzhañ ar chadennoù enrollet
     Clear Channel Index Confirmation: Skarzhañ ar chadennoù enrollet?
     Channel Index Effect: Ne vo ket mui digoret pajennoù ar chadennoù ezlinenn, ha ne gavo ket ar paled arc'hadoù videoioù ho koumanantoù betek ma vint enrollet en-dro. Ne vo ket kemmet ho koumanantoù.
@@ -1623,13 +1637,14 @@ Settings:
     Reset Recommendations Confirmation: Adderaouekaat hoc'h erbedadennoù?
     Reset Recommendations Effect: An erbedadennoù a ankouaio ar pezh o deus desket diwar ar videoioù-mañ hag hoc'h alioù. Chom a raio an istor sellout.
     Settings Data: Arventennoù ha roadennoù ar gont
-    Settings Data Description: Gwellvezioù an arload, an neuzioù personelaet, stad ar servijer goubredañ, hag ar « Plijout a ra din », « Ne blij ket din » hag ar votoù er sontadegoù ho peus graet amañ. Digerit teuliad ar profil evit o ensellet pe o gwarediñ.
+    Settings Data Description: Gwellvezioù an arload, an neuzioù personelaet, stad ar servijer goubredañ, hag ar « Plijout a ra din », « Ne blij ket din » hag ar votoù er sontadegoù ho peus graet amañ.
     Tab Sessions: Estezioù ivinelloù
     Tab Sessions Description: An ivinelloù digor a vez assavet gant OpenTubeX el loc'hadenn da-heul, hag ar re serret nevez zo a c'hallit addigeriñ.
     Live Reminders: Kounadurioù ar skignadoù war-eeun
     Live Reminders Description: Ar skignadoù war-eeun hag ar rakskignadennoù steuniet ho peus goulennet bezañ kemennet diwar o fenn.
     Factory Reset: "Adderaouekaat evel nevez"
-    Factory Reset Description: "Dilemel a ra an holl arventennoù, profiloù, koumanantoù, rolloù-videoioù, istorioù, kennaskoù, krubuilhoù ha pellgargadennoù n'int ket echu war ar benveg-mañ, evit ma loc'ho OpenTubeX evel ar wech kentañ."
+    Factory Reset Description: Dilemel a ra holl roadennoù an arload war ar benveg-mañ, ho arventennoù, koumanantoù, rolloù-videoioù ha kennaskoù en o zouez.
+    Factory Reset Effect: Dilemel a ra an holl arventennoù, profiloù, koumanantoù, rolloù-videoioù, istorioù, kennaskoù, krubuilhoù ha pellgargadennoù n'int ket echu war ar benveg-mañ, evit ma loc'ho OpenTubeX evel ar wech kentañ.
     Factory Reset Confirmation: "Adderaouekaat OpenTubeX ha dilemel e holl roadennoù war ar benveg-mañ?"
     Factory Reset Warning: "N'haller ket dizober kement-se, setu ezporzhit ur gwareziñ da gentañ ma fell deoc'h mirout ho roadennoù. Chom a ra ar pellgargadennoù echu, ar restroù all enrollet ganeoc'h hag ar roadennoù war ur servijer goubredañ."
     Factory Reset Closing Hint: "Serriñ a ra OpenTubeX goude. Digorit anezhañ en-dro evit adkregiñ adalek ar penn-kentañ."
@@ -1677,6 +1692,7 @@ Settings:
     Hide Full Screen Video Title: Kuzhat titl ar video er prenestr leun pe er skramm leun
     Blocked Items:
       Blocked Items: Elfennoù stanket
+      Description: Dibabit petra a c'hoarvez gant ar videoioù, ar rolloù lenn hag ar chadennoù a glot gant ar rolloù dindan.
       Hide: Kuzhat
       Blur: Dispisaat
       Show: Diskouez
@@ -2088,6 +2104,7 @@ Settings:
     Custom Color: "Liv personelaet"
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Diskouez atav ar badj DeArrow
+    Always Show DeArrow Badge Description: Derc'hel a ra afell DeArrow gwelus war ar videoioù kemmet gant DeArrow, ha n'eo ket hepken pa dremen al logodenn warnañ.
     Segment Categories: Rummadoù rannoù
     Segment Categories Description: "Dibabit evit pep seurt rann hag-eñ e vo lammet emgefreek, goulennet da gentañ pe merket hepken er varenn glask, hag e liv."
     Color Palette: "Livaoueg"
@@ -3061,12 +3078,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "An evezhiadennoù a embannit amañ a vez heuliet ent emgefreek evit ar respontoù, keit ha ma vez gweredekaet ar c'hemennoù respont e arventennoù ar c'hemennoù."
-    Sync Subscriptions: "Goubredañ a ra « An holl chadennoù » hag ho koumanantoù YouTube, en daou du. Digoumanantiñ war YouTube a lam ar chadenn eus an holl brofiloù."
+    Sync Subscriptions: Goubredañ a ra « An holl chadennoù » en daou du. Digoumanantiñ war YouTube a lam ar chadenn eus an holl brofiloù.
     Sync Playlists: "Ho rolloù-videoioù YouTube, « Da sellet diwezhatoc'h » ha « Videoioù a blij din » a zeu war wel en « Ho rolloù videoioù », hag ar c'hemmoù a rit dezho amañ a vez graet war YouTube ivez. N'int ket goubredet gant ho penvegoù all, ha n'int ket lakaet e-barzh pa ezporzhiit an holl rolloù-videoioù pe pa warezit ho roadennoù. Pa ziweredekait an dibarzh-mañ pe pa zigennaskit, e c'hallit o mirout war ar benveg-mañ evel rolloù-videoioù boutin. E pep doare e chomont war YouTube."
     Add to YouTube Watch History: "Ouzhpennañ a ra ar videoioù a lennit ouzh ho roll istor YouTube, evit ma c'hallfe an erbedadennoù deskiñ diouto, nemet ma vez ehanet war YouTube."
     YouTube Watch History: "Ma enroll YouTube ar videoioù a sellit outo gant ar chadenn-mañ, war an holl benvegoù. Diweredekaat an dibarzh-mañ a ehan ar roll istor sellet war YouTube."
     Show Ratings From YouTube: "Diskouezet e vez atav ar plijout ha displijout a roit amañ. Diskouez a ra ivez ar re ho peus roet e lec'h all, war videoioù, evezhiadennoù hag embannadurioù nevesañ ur chadenn. Evit o c'havout e vez klasket war YouTube gant ho kont ar videoioù, an evezhiadennoù hag an embannadurioù a zigorit, neuze e oar YouTube petra a zigorit, ha pa ne vez ket ouzhpennet d'ho roll-istor sellet zoken. Ne c'haller ket klask ar mouezhioù er sontadegoù nag ar plijout d'an embannadurioù koshoc'h."
-    Play With Account: "Klask a ra en-dro diouzhtu gant ho kont ar videoioù a stank YouTube hep kennaskañ, evel ar re gant ur vevenn oad. Neuze e wel YouTube e lennit anezho."
+    Play With Account: Evit ar videoioù a c'houlenn kennaskañ, evel ar re gant ur vevenn oad. Neuze e wel YouTube e lennit anezho.
   General Settings:
     Translate Automatically: "Pep troidigezh a zo ur reked kaset da YouTube. An treiñ emgefre a gas kalz muioc'h a rekedoù, ar pezh a lak YouTube da vezañ techetoc'h da vevenniñ ent padennek ar rekedoù eus ho kennask."
     Invidious Instance Credentials: 'Ret eo hepken ma c''houlenn an istañs un anv implijer hag ur ger-tremen. Enrollet int war an trevnad-mañ hepken ha kaset d''an istañs-mañ hepken.'
@@ -3075,7 +3092,7 @@ Tooltips:
       Emgefreek a lenn al lodenn vrasañ eus ar videoioù dre arval visionOS YouTube, a grog buanoc'h hag a skor ar perzhded emgefreek. Ar froudoù war-eeun hag ar videoioù n'hall ket lenn a implij SABR.
       SABR hepken a implij atav arval web YouTube, a grog gorrekoc'h ha n'en deus perzhded emgefreek ebet.
     Title Lines: "Berraat a ra titloù ar videoioù hag al listennoù lenn er rolloù hag er c'hrilhoù d'an niver a linennoù dibabet gant poentoù kendalc'h, evit kartennoù unvanoc'h. Lakait al logodenn war un titl, pe pouezit ha dalc'hit war ar video pe al listenn lenn war ur skramm stok, evit e welet en e bezh."
-    Switch to New Tabs: "“Digeriñ en un ivinell nevez” ha {modifier}+klik war ul liamm a ya d’an ivinell nevez e-lec’h he digeriñ en drekleur. Ur c’hlik kreiz war ul liamm a zigor anezhañ en drekleur c’hoazh."
+    Switch to New Tabs: Ur c’hlik kreiz war ul liamm a zigor anezhañ en drekleur c’hoazh.
     Close Window With Last Tab: 'Pa vez lazhet, serriñ an ivinell ziwezhañ a zigor un ivinell nevez e-lec’h, ha chom a ra digor ar prenestr betek ma vo serret ganeoc’h.'
     Preferred Video Codec: |
       Ar mod emgefreek a ro lañs d'ar c'hodekoù a c'hall bezañ digodet gant periant ho trevnad.
@@ -3120,7 +3137,7 @@ Tooltips:
     IP Block Recovery Script Path: "Hent ar restr skript da erounit pa vez dinoet ur stankadur IP. Gortoz a ra OpenTubeX ma vo echu, hag adkargañ a ra ar video. Ma vez gweredekaet an diskoulm erlec'hiañ ne vez erounit ar skript nemet pa c'hwit an diskoulm-se ivez."
   Player Settings:
     Expanded Ambient Mode: "Astenn a ra ar sked war ar prenestr a-bezh hag e lez da welet dre ar merdeiñ hag ar c'hartennoù tro-dro d'al lenner."
-    Navigation Keys Follow Focus: "An alc'hwezioù merdeiñ, evel ar biroù, a ren al lenner betek ma klikit er-maez anezhañ, da skouer en evezhiadennoù. Goude-se e tibunont ar bajenn betek ma klikit war al lenner en-dro."
+    Navigation Keys Follow Focus: Ar biroù hag an alc'hwezioù merdeiñ all a ren al lenner, pe a zibun ar bajenn goude ma klikit er-maez anezhañ.
     Video Volume Interval: "Pegement e kresk pe e tigresk an ampled bep tro ma pouezez war an alc'hwez bir d'an nec'h pe d'an traoñ pe ma ruilhez evit e cheñch."
     Rewind on Resume: "Distreiñ a ra kement-se a eilennoù pa adkregit gant ur video ehanet, evit gwelet ar mareoù diwezhañ en-dro. Lakait 0 evit e lazhañ."
     Minimum Pause Before Rewinding: "Distreiñ a ra hepken pa oa ehanet ar video da nebeutañ e-pad an amzer-se. Lakait 0 evit distreiñ goude pep ehan."
@@ -3150,11 +3167,11 @@ Tooltips:
       Ar gwazhioù bevennet d'un azgoulenn war un dro ne zalc'hont ket kont eus an arventenn-mañ.
     Upcoming Videos to Preload: "Kargañ ha krubuilhañ a ra liammoù gwazhioù yt-dlp betek an niver-mañ a videoioù a c'hall bezañ lennet da-heul. Ar steudad sellet a zo kentoc’h eget ar rolloù lenn hag an erbedadennoù."
     Upcoming RSS Episodes to Preload: "Kargañ ha krubuilhañ a ra liammoù gwazhioù yt-dlp betek an niver-mañ a rannoù RSS a c'hall bezañ lennet da-heul eus ar steudad sellet pe eus ur roll lenn, evit ma kregint buanoc'h. Gallout a ra herberc'hierien ar podkastoù kontañ pep rann rakgarget evel ur pellgargadur."
-    Concurrent Preloads: "Niver brasañ a argerzhioù yt-dlp a vez implijet evit rakgargañ videoioù ha rannoù RSS war un dro. An talvoudoù uheloc'h a implij muioc'h a c'halloud ar c'hewerier, a vemor hag a ledander rouedad."
+    Concurrent Preloads: An talvoudoù uheloc'h a implij muioc'h a c'halloud ar c'hewerier, a vemor hag a ledander rouedad.
     Ignore System Rotation Lock for Fullscreen: Troit an trevnad evit mont e skramm leun hag er-maez anezhañ, zoken pa vez diweredekaet an troadur emgefreek en Android.
     Keep Status Bar Hidden in Fullscreen: "Diskouez ar varrenn-stad pa riklit eus bord ar skramm hepken, ha kuzhat anezhi en-dro goude ur pennadig. Stokañ al lenner ne ziskouez ket anezhi ken."
     Ask Before Preloading Large Playlists: "Goulenn a ra ur gadarnaat a-raok rakgargañ holl videoioù ur roll-lenn gant muioc’h eget {count} video."
-    Pause Preloading on Metered Networks: "Paouez a ra da rakgargañ ar videoioù hag ar rannoù RSS da zont e-pad ma implijit roadennoù hezoug pe ur rouedad muzuliet all, hag adkregiñ a ra pa ne vez ket muzuliet ar rouedad ken."
+    Pause Preloading on Metered Networks: Ehanañ a ra da rakgargañ ar videoioù hag ar rannoù RSS da zont war ar roadennoù hezoug hag ar rouedadoù muzuliet all.
     Enable Timestamp Notes: "Ouzhpennañ a ra ur bouton el lenner a ehan ar video hag a zigor un notenn gant ul liamm d'ar mare-mañ, hag ur bouton Ouzhpennañ ur merker a enrol ar mare hep ehanañ, evit ma c'hallot ouzhpennañ un notenn diwezhatoc'h. Berradennoù klavier a zo ivez evit an daou. Er bajenn Notennoù e vez strollet ho notennoù dre video; gallout a rit kemmañ anezho, eilañ anezho e Markdown, enrollañ anezho en ur restr pe, war an urzhiataer, ouzhpennañ anezho da Obsidian."
     Double-Tap the Sides to Skip: "Daou-stokit war kostez dehou ar video evit mont war-raok pe war ar c'hostez kleiz evit mont war-gil, gant an esaouenn war-raok / war-gil. Pep stokadenn ouzhpenn war an hevelep kostez a lamm adarre."
     Double-Tap With Two Fingers to Skip Chapters: "Daou-stokit gant daou viz war tu dehou ar video evit mont d'ar chabistr da-heul, pe war an tu kleiz evit distreiñ da zeroù ar chabistr red. E-pad an 3 eilenn gentañ eus ur chabistr e ya an tu kleiz d'ar chabistr kent kentoc'h, neuze en ur adober e kilit a chabistr da chabistr."
@@ -3166,10 +3183,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: "Arventennoù arc'had ouzhpenn tremenet da yt-dlp evit pep pellgargadenn, da skouer --cookies-from-browser firefox."
     Concurrent Downloads: "Niver brasañ a labourioù yt-dlp a c'hall bezañ erounit war un dro."
     Bandwidth Limit: "Bevenniñ a ra fonnder treuzkas bodaet al lost en ur rannañ ar vevenn-mañ etre al labourioù war un dro. Lakait 0 evit chom hep bevenn."
-    Remove Listened Episodes: Dilemel a ra pellgargadur ur rann RSS pe podkast kerkent ha ma vez kontet evel gwelet en ho roll istor, peogwir hoc'h eus selaouet a-walc'h outi pe merket anezhi evel gwelet. Ar roll istor ha pegement a rankit selaou a vez termenet en arventennoù Prevezded. Ma vez lennet c'hoazh, e vez dilamet pa kuitait he fajenn. Ar pellgargadurioù all a chom.
-    Remove Listened Episodes To Trash: Kas a ra pellgargadur ur rann RSS pe podkast d'ar boubellenn kerkent ha ma vez kontet evel gwelet en ho roll istor, peogwir hoc'h eus selaouet a-walc'h outi pe merket anezhi evel gwelet. Ar roll istor ha pegement a rankit selaou a vez termenet en arventennoù Prevezded. Ma vez lennet c'hoazh, e vez kaset pa kuitait he fajenn. Ar pellgargadurioù all a chom.
-    Remove Watched Videos: Dilemel a ra ur pellgargadur video pe son, mediaoù eus lec'hiennoù all en o zouez, kerkent ha ma vez kontet evel gwelet en ho roll istor, peogwir hoc'h eus sellet a-walc'h outañ pe merket anezhañ evel gwelet. Ar roll istor ha pegement a rankit sellout a vez termenet en arventennoù Prevezded. Ma vez lennet c'hoazh, e vez dilamet pa kuitait e bajenn. Pellgargadurioù ar rolloù-lenn, lodennoù ar videoioù hag ar rannoù RSS a chom.
-    Remove Watched Videos To Trash: Kas a ra ur pellgargadur video pe son, mediaoù eus lec'hiennoù all en o zouez, d'ar boubellenn kerkent ha ma vez kontet evel gwelet en ho roll istor, peogwir hoc'h eus sellet a-walc'h outañ pe merket anezhañ evel gwelet. Ar roll istor ha pegement a rankit sellout a vez termenet en arventennoù Prevezded. Ma vez lennet c'hoazh, e vez kaset pa kuitait e bajenn. Pellgargadurioù ar rolloù-lenn, lodennoù ar videoioù hag ar rannoù RSS a chom.
+    Remove Listened Episodes: Kontet e vez ur rann evel gwelet pa hoc'h eus selaouet a-walc'h outi pe pa verkit anezhi evel gwelet. Ar roll istor ha pegement a rankit selaou a vez termenet en arventennoù Prevezded. E-pad al lenn ne vez dilamet netra betek ma kuitait ar bajenn. Ar pellgargadurioù all a chom.
+    Remove Watched Videos: Kontet e vez ur pellgargadur evel gwelet pa hoc'h eus sellet a-walc'h outañ pe pa verkit anezhañ evel gwelet. Ar roll istor ha pegement a rankit sellout a vez termenet en arventennoù Prevezded. E-pad al lenn ne vez dilamet netra betek ma kuitait ar bajenn. Pellgargadurioù eus lec'hiennoù all a zo e-barzh ivez. Pellgargadurioù ar rolloù-lenn, lodennoù ar videoioù hag ar rannoù RSS a chom.
   External Software Settings:
     yt-dlp Source: "Gallout a ra OpenTubeX implijout yt-dlp staliet war ho reizhiad, pe bellgargañ ha merañ e eiladenn dezhañ e-unan. Kadavet e vez e teuliad roadennoù an implijer."
     yt-dlp Channel: "Dibabit kanol stummoù yt-dlp pellgarget ha meret gant OpenTubeX. Ar ganol stabil zo erbedet evit an darn vrasañ eus an implijerien."
@@ -3221,17 +3236,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Pegen alies e vez adkarget ar chadennoù a heuliit war savennoù all ent emgefreek gant OpenTubeX e-pad ma vez digor an arload.
     Enable Twitch Page: "Ouzhpennañ a ra ur bajenn Twitch d'ar merdeiñ ha d'ar paled arc'hadoù evit furchal er rummadoù hag er chadennoù war-eeun ha klask war Twitch."
     PeerTube Search Server: An istañs PeerTube pe ar meneger klask a glask war PeerTube evidoc’h, evel an istañs a implijit. Lezit goullo evit klask gant SepiaSearch, ar meneger klask a-dreuz an istañsoù.
-    Notify When Live: "Ho kemenn a ra pa grog ur chadenn Twitch pe Kick heuliet da skignañ. Gwiriañ a ra bep un nebeud munutennoù e-keit ha ma vez digor, ha pa vez serret ma vez gweredekaet an hizivadurioù en drekleur."
+    Notify When Live: Gwiriañ a ra bep un nebeud munutennoù e-keit ha ma vez digor, ha pa vez serret ma vez gweredekaet an hizivadurioù en drekleur.
     Track Removed Videos: Pa steuz ur video eus pellgasadennoù nevesañ ur chadenn m'emaoc'h koumanantet dezhi, e wir OpenTubeX anezhañ div wech hag e laka anezhañ e-touez ar Videoioù dilamet m'eo bet diverket, lakaet prevez, anlistennet pe ma n'eo ket hegerz ken. N'hall merzout nemet ar videoioù a oa bet diskouezet gant ar gwazhioù a-raok, hag e wir ar re goshañ a-wechoù. Gallout a rit e lazhañ evit ur chadenn en he arventennoù koumanant. Ret eo kaout istor ar metaroadennoù, a vez gweredekaet gant an arc'hweladur-mañ. Mirout a ra o titloù hag o skeudennigoù, ha skarzhañ anezhañ a skarzh ivez ar videoioù dilamet.
     Check Older Videos: Pegen alies e wir OpenTubeX lod eus ar videoioù n'emaint ket ken e-touez pellgasadennoù nevesañ ar chadennoù heuliet, hag an niver a wellerezhioù en holl evit chadennoù zo. Pa zigresk niver a wellerezhioù ur chadenn, e vez gwiriet he videoioù abretoc'h, met gwiriadur pep video hepken a zivizo hag-eñ eo bet dilamet.
-    Save Channel Data: "Enrollañ a ra ar chadennoù YouTube, ar rolloù-videoioù hag ar gwazhioù a garg OpenTubeX, evit ma vefe digoret pajennoù ar chadennoù ezlinenn ha ma c'hallfe ar paled arc'hadoù klask e videoioù ho koumanantoù."
-    Index Subscribed Channels: "Enrollañ a ra videoioù, rolloù-videoioù ha pennadoù pep chadenn koumanantet, ur chadenn war-lerc'h eben, ha goude e wiri pep hini ur wech an deiz d'ar muiañ evit kavout elfennoù nevez."
+    Save Channel Data: Enrollañ a ra ar chadennoù YouTube, ar rolloù-videoioù hag ar gwazhioù a gargit evit o implijout ezlinenn ha klask er paled arc'hadoù.
+    Index Subscribed Channels: Enrollañ a ra videoioù, rolloù-videoioù ha pennadoù pep chadenn koumanantet, ha klask a ra re nevez ur wech an deiz d'ar muiañ.
     Notify About Inactive Channels: "Kemenn a ra deoc'h pa ne embann netra ar chadennoù koumanantet hag ar gwazhioù e-pad ken pell all. Pajenn ar chadennoù a c'hall o urzhiañ dre an embannadur diwezhañ."
   Theme Settings:
     TV Layout: Diskouez a ra renkennoù bras a videoioù da vont drezo gant ur pellurzhier, digeriñ a ra ar pajennoù diwar ur varrenn war an tu hag e lenn ar videoioù war ar skramm a-bezh. Android TV ha Google TV a grog gantañ gweredekaet.
     TV Screen Margin: "Derc'hel a ra an etrefas pell diouzh bevennoù ar skramm, a vez troc'het gant kalz skinweloù. Lazhit anezhañ ma ziskouez ho skinwel ar skeudenn a-bezh."
     Toggle Playback With Tab Icon: Klikañ war arlun un ivinell gant ur video o vezañ lennet pe ehanet a ehan pe a adlañs anezhañ hep mont d’an ivinell-se.
-    Switch Tabs on Mouse Release: "Ur c'hlik war un ivinell a gas ac'hanoc'h di pa laoskit bouton al logodenn e-lec'h pa bouezit warnañ, evel-se ne gas ket ac'hanoc'h di pa riklit un ivinell evit he dilec'hiañ."
+    Switch Tabs on Mouse Release: Gant se e c'hallit riklañ un ivinell evit he dilec'hiañ hep mont di.
     Switch Tabs With Mouse Wheel: "Treiñ rodig al logodenn a-us d'ar varrenn ivinelloù a gas ac'hanoc'h d'an ivinell a-raok pe d'an hini war-lerc'h. Derc'hit {modifier} pouezet evit dibunañ an ivinelloù e-lec'h-se."
     Only Show Important Notifications: Kuzhat a ra ar c'hemennoù en arload na reont nemet kadarnaat un ober pe reiñ ur stad, en o zouez ar re a ginnig Dizober. Diskouezet e vez c'hoazh ar fazioù, ar c'hemennoù-diwall, an degasoù-koun ho peus kefluniet hag ar c'hemennoù a c'houlenn un diviz, evel ar c'hinnigoù hizivaat. Diskouezet e vez araokadur an oberoù en drekleur, evel freskaat ar c'houmanantoù, er varrenn araokadur hollek e-lec'h en ur c'hemenn. Ar c'hemennoù reizhiad n'int ket tizhet.
     Visible Search Suggestions: "Termeniñ a ra pet enmont eus ar roll-istor klask ha pet kinnig a ziskouez ar varrenn glask a-raok ma ranker dibunañ he roll. Ne ya morse ar roll en tu all da draoñ ar prenestr."
@@ -3247,7 +3262,7 @@ Tooltips:
     Modal Backdrop: "Termeniñ a ra penaos e weler an arload a-dreñv ar boestoù-emziviz hag al lañserioù. Gorrek e c’hall bezañ an dispisaat war ar binvioù nebeutoc’h galloudek."
     Click Scrollbar Track to Scroll: "Klikañ war ur varrenn dibunañ er-maez eus he dorn a zibun war-dro ur bajenn war-du ar c'hlik. E-pad m'eo gweredekaet, ur varrenn dibunañ gwelus a dap ar c'hlikoù evit an elfennoù dindani. Barrenn dibunañ barrenn an ivinelloù a ya en doare-se bepred."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Lakaat afell DeArrow da chom gwelus war ar videoioù ma'z eo bet erlec'hiet o zitl pe o skeudennig gant DeArrow, e plas nemet pa dremen al logodenn warnañ. War ar skrammoù stok e chom gwelus bepred.
+    Always Show DeArrow Badge: War ar skrammoù stok e chom gwelus bepred.
   Twitch Account Settings:
     Sync Follows: "Goubredañ a ra ar chadennoù a heuliit amañ ha war Twitch, en daou du. Ar goubredañ kentañ ne ra nemet ouzhpennañ amañ ar chadennoù a heuliit war Twitch."
     Earn Channel Points: "Lavarout a ra da Twitch bep munutenn ouzh peseurt lusk war-eeun e sellit, nemet en ivinelloù kuzh, evit gounit poentoù chadenn, mirout an heuliadoù ha kaout ar bonusoù."
@@ -3575,7 +3590,8 @@ App Icon:
 App Lock:
   Title: "Prenañ an arload"
   Enable: "Goulenn prenañ ar skramm"
-  Enable Tooltip: "Goulenn ho siell-biz, ho fas, ho PIN, ho c'hoariad pe ho ger-tremen pa zistroit da OpenTubeX. Diwar Android 13 e kuzh ivez e rakwel e roll an arloadoù nevez."
+  Enable Description: Goulenn ho siell-biz, ho fas, ho PIN, ho c'hoariad pe ho ger-tremen pa zistroit da OpenTubeX.
+  Enable Tooltip: Diwar Android 13 e kuzh ivez e rakwel e roll an arloadoù nevez.
   Lock After: "Prenañ goude"
   Immediately: "Kerkent"
   1 Minute: "1 munut"

@@ -638,7 +638,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Vim estiloko nabigazioa'
-      Description: 'Modu lehenetsian, J eta K teklek korritzen dute, eta F-k etiketak erakusten ditu, idazten dituzunean esteka bat irekitzen dutenak, Vimium-en bezala. Fokuratutako erreproduzigailuak bere lasterbideak gordetzen ditu.'
+      Description: Modu lehenetsian, J eta K teklek korritzen dute, eta F-k etiketak erakusten ditu, idazten dituzunean esteka bat irekitzen dutenak, Vimium-en bezala.
+      Tooltip: Fokuratutako erreproduzigailuak bere lasterbideak gordetzen ditu.
       Scroll Step: 'Vim estiloko korritze-urratsa'
       Scroll Step Description: 'J edo K (tekla lehenetsiak) behin sakatzeak zenbat korritzen duen. Urrats handiagoarekin, tekla sakatuta edukitzeak ere azkarrago korritzen du.'
     Open Profile List First:
@@ -669,6 +670,7 @@ Settings:
       Title Lines: "Izenburuaren lerroak"
       Unlimited: "Mugagabea"
     Switch to New Tabs: "Aldatu fitxa berrietara"
+    Switch to New Tabs Description: «Ireki fitxa berri batean» aukerak eta esteka batean {modifier}+klik egiteak fitxa berrira aldatzen dute.
     Close Window With Last Tab: 'Itxi leihoa azken fitxa ixtean'
     Preferred Video Codec: Hobetsitako bideo-kodeka
     Fallback Video Codec: Ordezko bideo-kodeka
@@ -762,26 +764,30 @@ Settings:
       Auto-translate Descriptions: Itzuli deskribapenak automatikoki
       Auto-translate Posts: Itzuli argitalpenak automatikoki
       Never Translate: Ez itzuli hizkuntza honetako testua
+      Never Translate Tooltip: Itzuli gabeko bideo-testuak eta bikoizketa automatikoek ere zerrenda hau erabiltzen dute.
       Choose Language: Aukeratu hizkuntza
-      Description: Aplikazioaren hizkuntzako testua baztertuta dago dagoeneko. Gehitu irakur ditzakezun gainerako hizkuntzak. Itzuli gabeko bideo-testuak eta bikoizketa automatikoek ere zerrenda hau erabiltzen dute.
+      Description: Aplikazioaren hizkuntzako testua baztertuta dago dagoeneko. Gehitu irakur ditzakezun gainerako hizkuntzak.
       Remove Language: Itzuli berriro {language} hizkuntzako testua
       Enable Live Chat Translations: "Gaitu zuzeneko txataren itzulpena"
       Auto-translate Live Chat: "Itzuli zuzeneko txata automatikoki"
       Translation Service: "Itzulpen-zerbitzua"
       YouTube: "YouTube"
       On This Device: "Gailu honetan"
-      Device Description: "Testua inora bidali gabe itzultzen du, Mozillaren hizkuntza-ereduak erabiliz. Hizkuntza bakoitzaren eredua {host} gunetik deskargatzen da hizkuntza hori lehen aldiz itzultzen duzunean."
+      Device Description: Testua inora bidali gabe itzultzen du, Mozillaren hizkuntza-ereduak erabiliz.
+      Device Tooltip: Hizkuntza bakoitzaren eredua {host} gunetik deskargatzen da hizkuntza hori lehen aldiz itzultzen duzunean.
       Language Models: "Deskargatutako hizkuntza-ereduak"
       No Language Models: "Bat ere ez oraindik"
       Delete Language Model: "Ezabatu {source} → {target} hizkuntza-eredua"
       Download Language: "Deskargatu hizkuntza bat"
-      Download Language Description: "Hizkuntza baten eta ingelesaren arteko ereduak deskargatzen ditu, geroago itzultzeko deskargarik behar ez izateko. Beste bi hizkuntzen arteko itzulpenak ingelesaren bidez egiten dira."
+      Download Language Description: Hizkuntza baten eta ingelesaren arteko ereduak deskargatzen ditu, geroago itzultzeko deskargarik behar ez izateko.
+      Download Language Tooltip: Beste bi hizkuntzen arteko itzulpenak ingelesaren bidez egiten dira.
       Downloading Language: "{language} deskargatzen"
       Keep Language Model Loaded: "Mantendu kargatuta {source} → {target} hizkuntza-eredua"
       Keep Loaded Description: "Ainguratutako ereduak aplikazioa abiaraztean kargatzen dira eta memorian geratzen dira, haien itzulpenak berehala has daitezen."
       Language Download Failed: "Ezin izan dira deskargatu hizkuntza honen ereduak: {language}"
       Download Models: "Deskargatu hizkuntza-ereduak"
-      Download Models Description: "«Itzultzen dudanean» aukerak zuk hasitako itzulpenetarako bakarrik deskargatzen ditu ereduak, eta itzulpen automatikoek deskargatutako ereduak erabiltzen dituzte. «Galdetu lehenik» aukerak deskargatutako ereduak eguneratzea ere eragozten du."
+      Download Models Description: Aukeratu noiz deskarga eta egunera daitezkeen hizkuntza-ereduak.
+      Download Models Tooltip: «Itzultzen dudanean» aukerak zuk hasitako itzulpenetarako bakarrik deskargatzen ditu ereduak, eta itzulpen automatikoek deskargatutako ereduak erabiltzen dituzte. «Galdetu lehenik» aukerak deskargatutako ereduak eguneratzea ere eragozten du.
       Download Model Modes:
         Always: "Automatikoki"
         Manual: "Itzultzen dudanean"
@@ -856,7 +862,8 @@ Settings:
       Tooltip: Erreproduzitu iruzkinetako eta erantzunetako irudi animatuak gainetik pasatu beharrik gabe. Mugimendu murriztuarekin geldi geratzen dira.
     Exact Publish Dates:
       Label: Erakutsi argitaratze-data zehatzak
-      Description: Erakutsi datak “duela 2 aste” bezalako denboren ordez. YouTubek data zehatzik ematen ez duen zerrendek, hala nola bilaketa-emaitzek, denbora erlatiboa mantentzen dute. Harpidetzen jarioetan, bideo berrienek hurrengo eguneratzean jasoko dituzte datak.
+      Description: Erakutsi datak “duela 2 aste” bezalako denboren ordez.
+      Tooltip: YouTubek data zehatzik ematen ez duen zerrendek, hala nola bilaketa-emaitzek, denbora erlatiboa mantentzen dute. Harpidetzen jarioetan, bideo berrienek hurrengo eguneratzean jasoko dituzte datak.
     Days in Durations:
       Label: Erakutsi egunak iraupen luzeetan
       Description: Erakutsi 24 orduko edo gehiagoko denborak “1:10:04:50” gisa, egunak aurretik dituztela, “34:04:50” erakutsi ordez.
@@ -1120,7 +1127,7 @@ Settings:
       Description: Aukeratu erreproduzigailuak bideoaren zenbat kargatzen duen aldez aurretik eta zenbat mantentzen duen kargatuta.
       Buffer Ahead Hint: Aurrerako buffer handiagoak erreprodukzioari eusten dio konexio-eten luzeagoetan, baina agian ikusiko ez duzun bideoa deskargatzen du.
       Rewind Buffer Hint: Atzera egiteko buffer handiagoak atzera jauzi egiten uzten dizu berriro deskargatu gabe, baina memoria gehiago erabiltzen du.
-      Buffer Before Playing Hint: Erreproduzitu aurretik bideo gehiago itxaroteak konexio ezegonkorretan behin eta berriz gelditzea saihesten du, baina bideoek denbora gehiago behar dute hasteko eta beste puntu batera jauzi egin ondoren jarraitzeko.
+      Buffer Before Playing Hint: Aldez aurretik bideo gehiago kargatzeak behin eta berriz gelditzea saihesten du, baina bideoak beranduago hasten dira, jauzi egin ondoren ere bai.
       Preset: Bufferraren aurrezarpena
       Presets:
         Data Saver: Datuak aurreztea
@@ -1135,11 +1142,13 @@ Settings:
       Buffer Before Playing Tooltip: 'Bideoaren zenbat kargatu behar den erreprodukzioa hasi aurretik, edo bufferra agortu ondoren jarraitu aurretik. Lehenetsia: {value}'
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Kalitate-muga sare neurtuetan"
+      Description: Datu mugikorretan eta beste sare neurtu batzuetan, bideoak kalitate honetan edo txikiagoan hasten dira.
       No Limit: "Mugarik ez"
-      Tooltip: "Datu mugikorretan eta beste sare neurtu batzuetan, bideoak kalitate honetan edo txikiagoan hasten dira. Erreproduzigailuan kalitate handiagoa aukera dezakezu oraindik ere."
+      Tooltip: Erreproduzigailuan kalitate handiagoa aukera dezakezu oraindik ere.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Kalitate-muga ibiltaritzan"
-      Tooltip: "Ibiltaritzan, bideoak kalitate honetan edo txikiagoan hasten dira. Sarea neurtua ere bada eta sare neurtuetako muga txikiagoa bada, hori aplikatzen da. Erreproduzigailuan kalitate handiagoa aukera dezakezu oraindik ere."
+      Description: Ibiltaritzan, bideoak kalitate honetan edo txikiagoan hasten dira.
+      Tooltip: Sarea neurtua ere bada eta sare neurtuetako muga txikiagoa bada, hori aplikatzen da. Erreproduzigailuan kalitate handiagoa aukera dezakezu oraindik ere.
     Enable DLNA Casting: "Gaitu DLNA bidezko igorpena"
     Skip Unavailable Playlist Videos: "Saltatu erabilgarri ez dauden bideoak erreprodukzio-zerrendetan"
     Show Up Next Prompt: "Erakutsi hurrengoa bideoak amaitu aurretik"
@@ -1260,6 +1269,7 @@ Settings:
     Upcoming Videos to Preload: "Aurrekargatu beharreko bideo kopurua"
     Upcoming RSS Episodes to Preload: "Aurrekargatu beharreko RSS atal kopurua"
     Concurrent Preloads: "Aldibereko aurrekargak"
+    Concurrent Preloads Description: Bideoak eta RSS atalak aldi berean aurrekargatzeko erabilitako yt-dlp prozesuen gehieneko kopurua.
     Ignore System Rotation Lock for Fullscreen: Ez ikusi sistemaren biraketa-blokeoa pantaila osorako
     Keep Status Bar Hidden in Fullscreen: "Mantendu egoera-barra ezkutatuta pantaila osoan"
     Swipe Left or Right to Seek in Fullscreen: Irristatu ezkerrera edo eskuinera pantaila osoan aurrera edo atzera egiteko
@@ -1404,7 +1414,11 @@ Settings:
       On Unmetered Networks: Neurtu gabeko sareetan
       While Charging: Kargatzen ari denean
     Remove Listened Episodes: Kendu atalen deskargak entzun ondoren
+    Remove Listened Episodes Description: RSS eta podcast atalen deskargak ezabatzen ditu ikusitzat jotzen direnean.
+    Remove Listened Episodes To Trash Description: RSS eta podcast atalen deskargak zakarrontzira eramaten ditu ikusitzat jotzen direnean.
     Remove Watched Videos: Kendu deskargak ikusi ondoren
+    Remove Watched Videos Description: Bideo eta audio deskargak ezabatzen ditu ikusitzat jotzen direnean.
+    Remove Watched Videos To Trash Description: Bideo eta audio deskargak zakarrontzira eramaten ditu ikusitzat jotzen direnean.
   Thumbnail Saving:
     Thumbnail Saving: Miniaturak
     Enable: Gaitu miniaturak gordetzea
@@ -1605,7 +1619,7 @@ Settings:
     Cleanup Complete: Biltegiratzea garbitu da
     Cleanup Failed: Ezin izan da biltegiratzea garbitu
     Channel Index: Gordetako kanalak
-    Channel Index Description: Kanalen ({channels}) xehetasunak, bideoak, erreprodukzio-zerrendak eta argitalpenak, kanal-orrietatik, erreprodukzio-zerrendetatik eta harpidetzen freskatzeetatik gordeak, lineaz kanpo erabiltzeko eta bilaketetarako.
+    Channel Index Description: Kanalen ({channels}) xehetasunak, bideoak, erreprodukzio-zerrendak eta argitalpenak, lineaz kanpo erabiltzeko eta bilaketetarako gordeak.
     Clear Channel Index: Garbitu gordetako kanalak
     Clear Channel Index Confirmation: Gordetako kanalak garbitu?
     Channel Index Effect: Kanal-orriak ezingo dira lineaz kanpo ireki, eta komando-paletak ez ditu zure harpidetzen bideoak aurkituko berriro gorde arte. Zure harpidetzak ez dira aldatuko.
@@ -1623,13 +1637,14 @@ Settings:
     Reset Recommendations Confirmation: Zure gomendioak berrezarri?
     Reset Recommendations Effect: Gomendioek bideo hauetatik eta zure iritzietatik ikasitakoa ahaztuko dute. Ikustaldi-historia mantenduko da.
     Settings Data: Ezarpenak eta kontuaren datuak
-    Settings Data Description: Aplikazioaren hobespenak, gai pertsonalizatuak, sinkronizazio-zerbitzariaren egoera, eta hemen emandako gustukoak, ez gustukoak eta inkestetako botoak. Ireki profilaren direktorioa haiek aztertzeko edo babeskopia egiteko.
+    Settings Data Description: Aplikazioaren hobespenak, gai pertsonalizatuak, sinkronizazio-zerbitzariaren egoera, eta hemen emandako gustukoak, ez gustukoak eta inkestetako botoak.
     Tab Sessions: Fitxen saioak
     Tab Sessions Description: OpenTubeX-ek hurrengo abiaraztean leheneratzen dituen fitxa irekiak, eta berriro ireki ditzakezun duela gutxi itxitakoak.
     Live Reminders: Zuzeneko emanaldien gogorarazpenak
     Live Reminders Description: Jakinarazpena jasotzea eskatu duzun zuzeneko emanaldi eta estreinaldi programatuak.
     Factory Reset: "Fabrikako egoerara berrezarri"
-    Factory Reset Description: "Gailu honetako ezarpen, profil, harpidetza, erreprodukzio-zerrenda, historia, saio-hasiera, cache eta amaitu gabeko deskarga guztiak ezabatzen ditu, OpenTubeX lehen aldian bezala hasteko."
+    Factory Reset Description: Gailu honetako aplikazioaren datu guztiak ezabatzen ditu, ezarpenak, harpidetzak, erreprodukzio-zerrendak eta saio-hasierak barne.
+    Factory Reset Effect: Gailu honetako ezarpen, profil, harpidetza, erreprodukzio-zerrenda, historia, saio-hasiera, cache eta amaitu gabeko deskarga guztiak ezabatzen ditu, OpenTubeX lehen aldian bezala hasteko.
     Factory Reset Confirmation: "OpenTubeX berrezarri eta gailu honetan dituen datu guztiak ezabatu?"
     Factory Reset Warning: "Hau ezin da desegin; beraz, esportatu lehenik babeskopia bat datuak gorde nahi badituzu. Amaitutako deskargak, gordetako beste fitxategiak eta sinkronizazio-zerbitzariko datuak mantentzen dira."
     Factory Reset Closing Hint: "OpenTubeX itxi egiten da ondoren. Ireki berriro hutsetik hasteko."
@@ -1677,6 +1692,7 @@ Settings:
     Hide Full Screen Video Title: Ezkutatu bideoaren izenburua leiho osoan edo pantaila osoan
     Blocked Items:
       Blocked Items: Blokeatutako elementuak
+      Description: Aukeratu zer gertatzen den behean dauden zerrendekin bat datozen bideo, erreprodukzio-zerrenda eta kanalekin.
       Hide: Ezkutatu
       Blur: Lausotu
       Show: Erakutsi
@@ -2087,6 +2103,7 @@ Settings:
     Custom Color: Kolore pertsonalizatua
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Erakutsi beti DeArrow bereizgarria
+    Always Show DeArrow Badge Description: DeArrow botoia ikusgai mantentzen du DeArrow-ek aldatutako bideoetan, ez soilik kurtsorea gainetik pasatzean.
     Segment Categories: Segmentu-kategoriak
     Segment Categories Description: "Aukeratu segmentu mota bakoitzerako automatikoki saltatu, lehenik galdetu edo aurrerapen-barran soilik markatu behar den, eta haren kolorea."
     Color Palette: "Kolore-paleta"
@@ -3063,9 +3080,9 @@ Tooltips:
     Add to YouTube Watch History: "Erreproduzitzen dituzun bideoak zure YouTube-ko ikustaldi-historikora gehitzen ditu, gomendioek haietatik ikas dezaten, historikoa YouTube-n pausatuta ez badago."
     YouTube Watch History: "YouTube-k kanal honekin ikusten dituzun bideoak gordetzen dituen ala ez, gailu guztietan. Hau desaktibatzean, YouTube-ko ikustaldi-historikoa pausatu egiten da."
     Show Ratings From YouTube: "Hemen gustuko edo ez gustuko markatzen duzuna beti erakusten da. Honek beste leku batzuetan markatu dituzunak ere erakusten ditu, bideoetan, iruzkinetan eta kanal baten argitalpen berrienetan. Horiek aurkitzeko, irekitzen dituzun bideoak, iruzkinak eta argitalpenak zure kontuarekin bilatzen dira YouTuben, beraz YouTubek badaki zer irekitzen duzun, ikusitakoen historian gehitzen ez bada ere. Ezin dira bilatu inkestetako botoak eta argitalpen zaharragoetako gustuko markak."
-    Sync Subscriptions: "«Kanal guztiak» eta zure YouTube harpidetzak sinkronizatuta mantentzen ditu, bi norabideetan. YouTube-n harpidetza kentzeak kanala profil guztietatik kentzen du."
+    Sync Subscriptions: «Kanal guztiak» bi norabideetan sinkronizatzen du. YouTube-n harpidetza kentzeak kanala profil guztietatik kentzen du.
     Sync Playlists: "Zure YouTube-ko erreprodukzio-zerrendak, «Ikusi geroago» eta «Gustuko bideoak» «Zure erreprodukzio-zerrendak» atalean agertzen dira, eta hemen haietan egiten dituzun aldaketak YouTube-n ere egiten dira. Ez dira zure beste gailuekin sinkronizatzen, eta ez dira sartzen erreprodukzio-zerrenda guztiak esportatzen dituzunean edo zure datuen babeskopia egiten duzunean. Hau desaktibatzean edo saioa amaitzean, gailu honetan erreprodukzio-zerrenda arrunt gisa mantendu ditzakezu. Edonola ere, YouTube-n jarraitzen dute."
-    Play With Account: "YouTube-k saioa hasi gabe blokeatzen dituen bideoak, adibidez adin-murrizketa dutenak, berehala kargatzen ditu berriro zure kontuarekin. Orduan, YouTube-k ikusten du erreproduzitzen dituzula."
+    Play With Account: Saioa hastea eskatzen duten bideoetarako, adibidez adin-murrizketa dutenetarako. Orduan, YouTube-k ikusten du erreproduzitzen dituzula.
   General Settings:
     Translate Automatically: "Itzulpen bakoitza YouTuberi egindako eskaera bat da. Itzulpen automatikoak askoz eskaera gehiago bidaltzen ditu, eta horrek handitu egiten du YouTubek zure konexioko eskaerak aldi baterako mugatzeko aukera."
     Invidious Instance Credentials: 'Instantziak erabiltzaile-izena eta pasahitza eskatzen baditu bakarrik behar da. Gailu honetan bakarrik gordetzen dira eta instantzia honi bakarrik bidaltzen zaizkio.'
@@ -3074,7 +3091,7 @@ Tooltips:
       Automatikoak bideo gehienak YouTuberen visionOS bezeroaren bidez erreproduzitzen ditu; azkarrago hasten da eta kalitate automatikoa onartzen du. Zuzeneko emanaldiek eta erreproduzitu ezin dituen bideoek SABR erabiltzen dute.
       SABR soilik aukerak beti YouTuberen web bezeroa erabiltzen du; motelago hasten da eta ez du kalitate automatikorik.
     Title Lines: "Zerrenda eta saretetako bideo eta erreprodukzio-zerrenden izenburuak aukeratutako lerro kopurura laburtzen ditu eten-puntuekin, txartelak uniformeagoak izan daitezen. Pasatu saguaren kurtsorea izenburu baten gainetik, edo ukipen-pantailan sakatu eta eutsi bideoari edo erreprodukzio-zerrendari, osorik ikusteko."
-    Switch to New Tabs: "«Ireki fitxa berri batean» aukerak eta esteka batean {modifier}+klik egiteak fitxa berrira aldatzen dute, atzeko planoan ireki beharrean. Esteka batean erdiko botoiarekin klik eginez gero, atzeko planoan irekitzen da oraindik."
+    Switch to New Tabs: Esteka batean erdiko botoiarekin klik eginez gero, atzeko planoan irekitzen da oraindik.
     Close Window With Last Tab: 'Desaktibatuta dagoenean, azken fitxa itxiz gero fitxa berri bat irekitzen da, eta leihoak irekita jarraitzen du zuk itxi arte.'
     Preferred Video Codec: |
       Modu automatikoak zure gailuak hardware bidez deskodetu ditzakeen kodekak hobesten ditu.
@@ -3119,7 +3136,7 @@ Tooltips:
     IP Block Recovery Script Path: IP blokeoa hautematean exekutatuko den script-fitxategiaren bide-izena. OpenTubeX aplikazioak amaitu arte itxaroten du eta gero bideoa berriro kargatzen du. Ordezko motorra gaituta badago, hark ere huts egiten duenean soilik exekutatzen da.
   Player Settings:
     Expanded Ambient Mode: "Distira leiho osoan zehar hedatzen du eta nabigazioaren eta erreproduzigailuaren inguruko txartelen artetik ikusten uzten du."
-    Navigation Keys Follow Focus: "Nabigazio-teklek, geziek adibidez, erreproduzigailua kontrolatzen dute haren kanpoaldean klik egin arte, adibidez iruzkinetan. Ondoren, orria korritzen dute erreproduzigailuan berriro klik egin arte."
+    Navigation Keys Follow Focus: Geziek eta beste nabigazio-teklek erreproduzigailua kontrolatzen dute, edo orria korritzen dute kanpoan klik egin ondoren.
     Video Volume Interval: "Zenbat igotzen edo jaisten den bolumena gora edo behera gezi-tekla sakatzen duzun edo hura aldatzeko korritzen duzun bakoitzean."
     Rewind on Resume: "Pausatutako bideo bat berrekitean, segundo kopuru hori atzera egiten du azken uneak berriro ikus ditzazun. Ezarri 0 desaktibatzeko."
     Minimum Pause Before Rewinding: "Bideoa gutxienez denbora horretan pausatuta egon bada bakarrik egiten du atzera. Ezarri 0 pausa bakoitzaren ondoren atzera egiteko."
@@ -3149,11 +3166,11 @@ Tooltips:
       Aldiko eskaera bakarrera mugatutako korronteek ezarpen hau baztertzen dute.
     Upcoming Videos to Preload: "Hurrengo erreproduzi daitezkeen gehienez horrenbeste bideoren yt-dlp korronte-URLak eskuratu eta cachean gordetzen ditu. Ikusteko ilarak lehentasuna du erreprodukzio-zerrenden eta gomendioen aurretik."
     Upcoming RSS Episodes to Preload: "Ikusteko ilaratik edo erreprodukzio-zerrenda batetik hurrengo erreproduzi daitezkeen gehienez horrenbeste RSS atalen yt-dlp korronte-URLak eskuratu eta cachean gordetzen ditu, lehenago has daitezen. Podcast ostalariek aurrekargatutako atal bakoitza deskarga gisa zenbatu dezakete."
-    Concurrent Preloads: "Bideoak eta RSS atalak aldi berean aurrekargatzeko erabilitako yt-dlp prozesuen gehieneko kopurua. Balio handiagoek PUZ, memoria eta sareko banda-zabalera gehiago erabiltzen dute."
+    Concurrent Preloads: Balio handiagoek PUZ, memoria eta sareko banda-zabalera gehiago erabiltzen dute.
     Ignore System Rotation Lock for Fullscreen: Biratu gailua fisikoki pantaila osoan sartzeko eta irteteko, Androiden biraketa automatikoa desaktibatuta badago ere.
     Keep Status Bar Hidden in Fullscreen: "Erakutsi egoera-barra pantailaren ertzetik irristatzean soilik, eta ezkutatu berriro une baten ondoren. Erreproduzitzailea ukitzeak ez du gehiago erakusten."
     Ask Before Preloading Large Playlists: "Berrespena eskatzen du {count} bideo baino gehiagoko erreprodukzio-zerrenda baten bideo guztiak aurrekargatu aurretik."
-    Pause Preloading on Metered Networks: "Datu mugikorrak edo beste sare neurtu bat erabiltzen duzun bitartean, hurrengo bideoen eta RSS atalen aurrekarga gelditzen du, eta sarea neurtua izateari uzten dionean jarraitzen du."
+    Pause Preloading on Metered Networks: Hurrengo bideoen eta RSS atalen aurrekarga pausatzen du datu mugikorretan eta beste sare neurtuetan.
     Enable Timestamp Notes: "Erreproduzigailuari botoi bat gehitzen dio, bideoa pausatu eta uneko momentura estekatzen duen ohar bat irekitzen duena, eta Gehitu marka botoi bat, unea pausatu gabe gordetzen duena, geroago ohar bat gehitu ahal izateko. Biek teklatuko lasterbideak ere badituzte. Oharrak orriak zure oharrak bideoka biltzen ditu, eta bertan editatu, Markdown gisa kopiatu, fitxategi batean gorde edo, mahaigainean, Obsidian-era gehi ditzakezu."
     Double-Tap the Sides to Skip: "Sakatu birritan bideoaren eskuineko aldea aurrera egiteko edo ezkerrekoa atzera egiteko, aurrera / atzera egiteko tartearen arabera. Alde berean egindako sakatze bakoitzak berriro saltatzen du."
     Double-Tap With Two Fingers to Skip Chapters: "Sakatu birritan bi hatzekin bideoaren eskuineko aldea hurrengo kapitulura joateko, edo ezkerreko aldea uneko kapituluaren hasierara itzultzeko. Kapitulu baten lehen 3 segundoetan, ezkerreko aldeak aurreko kapitulura eramaten zaitu horren ordez; beraz, errepikatuz gero, kapituluetan atzera egingo duzu."
@@ -3165,10 +3182,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Deskarga bakoitzean yt-dlp-ri emandako komando-lerroko argumentu gehigarriak; adibidez, --cookies-from-browser firefox.
     Concurrent Downloads: Aldi berean exekuta daitezkeen yt-dlp lanen gehieneko kopurua.
     Bandwidth Limit: Ilararen transferentzia-tasa bateratua mugatzen du balio hau aldibereko lanen artean zatituta. Idatzi 0 mugarik ez ezartzeko.
-    Remove Listened Episodes: RSS edo podcast atal baten deskarga ezabatzen du ikusitakoaren historikoak ikusitzat jotzen duenean, nahikoa entzun duzulako edo ikusitzat markatu duzulako. Ikusitakoaren historikoa eta zenbat entzun behar duzun Pribatutasun-ezarpenetan ezartzen dira. Oraindik erreproduzitzen ari bada, haren orria uzten duzunean ezabatzen da. Beste deskargak mantentzen dira.
-    Remove Listened Episodes To Trash: RSS edo podcast atal baten deskarga zakarrontzira eramaten du ikusitakoaren historikoak ikusitzat jotzen duenean, nahikoa entzun duzulako edo ikusitzat markatu duzulako. Ikusitakoaren historikoa eta zenbat entzun behar duzun Pribatutasun-ezarpenetan ezartzen dira. Oraindik erreproduzitzen ari bada, haren orria uzten duzunean eramaten da. Beste deskargak mantentzen dira.
-    Remove Watched Videos: Bideo edo audio deskarga bat ezabatzen du, beste guneetako multimedia barne, ikusitakoaren historikoak ikusitzat jotzen duenean, nahikoa ikusi duzulako edo ikusitzat markatu duzulako. Ikusitakoaren historikoa eta zenbat ikusi behar duzun Pribatutasun-ezarpenetan ezartzen dira. Oraindik erreproduzitzen ari bada, haren orria uzten duzunean ezabatzen da. Erreprodukzio-zerrenden deskargak, bideoen zatiak eta RSS atalak mantentzen dira.
-    Remove Watched Videos To Trash: Bideo edo audio deskarga bat zakarrontzira eramaten du, beste guneetako multimedia barne, ikusitakoaren historikoak ikusitzat jotzen duenean, nahikoa ikusi duzulako edo ikusitzat markatu duzulako. Ikusitakoaren historikoa eta zenbat ikusi behar duzun Pribatutasun-ezarpenetan ezartzen dira. Oraindik erreproduzitzen ari bada, haren orria uzten duzunean eramaten da. Erreprodukzio-zerrenden deskargak, bideoen zatiak eta RSS atalak mantentzen dira.
+    Remove Listened Episodes: Atal bat ikusitzat jotzen da nahikoa entzun duzunean edo ikusitzat markatzen duzunean. Ikusitakoaren historikoa eta zenbat entzun behar duzun Pribatutasun-ezarpenetan ezartzen dira. Erreprodukzioan ez da ezer kentzen orria utzi arte. Beste deskargak mantentzen dira.
+    Remove Watched Videos: Deskarga bat ikusitzat jotzen da nahikoa ikusi duzunean edo ikusitzat markatzen duzunean. Ikusitakoaren historikoa eta zenbat ikusi behar duzun Pribatutasun-ezarpenetan ezartzen dira. Erreprodukzioan ez da ezer kentzen orria utzi arte. Beste guneetako deskargak ere barne daude. Erreprodukzio-zerrenden deskargak, bideoen zatiak eta RSS atalak mantentzen dira.
   External Software Settings:
     yt-dlp Source: OpenTubeX aplikazioak sisteman instalatutako yt-dlp erabil dezake, edo yt-dlp-ren berezko kopia deskargatu eta kudeatu. Kopia hori erabiltzaile-datuen direktorioan gordetzen da.
     yt-dlp Channel: Hautatu OpenTubeX aplikazioak deskargatu eta kudeatuko duen yt-dlp argitalpen-kanala. Stable kanala gomendatzen da erabiltzaile gehienentzat.
@@ -3220,17 +3235,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Aplikazioa irekita dagoen bitartean OpenTubeX-ek beste plataformetan jarraitzen dituzun kanalak zenbatero freskatzen dituen automatikoki.
     Enable Twitch Page: "Twitch orri bat gehitzen die nabigazioari eta komando-paletari, kategoriak eta zuzeneko kanalak arakatzeko eta Twitch-en bilatzeko."
     PeerTube Search Server: Zure ordez PeerTube-n bilatzen duen PeerTube instantzia edo bilaketa-indizea, adibidez erabiltzen duzun instantzia. Utzi hutsik SepiaSearch-ekin bilatzeko, instantzia askotako bilaketa-indizearekin.
-    Notify When Live: "Jakinarazi egiten dizu jarraitzen duzun Twitch edo Kick kanal batek emanaldia hasten duenean. Irekita dagoenean minutu gutxitik behin egiaztatzen du, baita itxita dagoenean ere, atzeko planoko freskatzeak aktibatuta badaude."
+    Notify When Live: Irekita dagoenean minutu gutxitik behin egiaztatzen du, baita itxita dagoenean ere, atzeko planoko freskatzeak aktibatuta badaude.
     Track Removed Videos: Harpidetutako kanal baten azken igoeretatik bideo bat desagertzen denean, OpenTubeX-ek bi aldiz egiaztatzen du eta Kendutako bideoak atalean zerrendatzen du ezabatu bada, pribatu bihurtu bada, zerrendatik kendu bada edo jada erabilgarri ez badago. Jarioek lehenago zerrendatu dituzten bideoak soilik antzeman ditzake, eta zaharragoak noizean behin egiaztatzen ditu. Kanal baterako desaktiba dezakezu haren harpidetza-ezarpenetan. Metadatuen historia behar du, eta harekin batera aktibatzen da. Historiak bideoen izenburuak eta miniaturak gordetzen ditu, eta hura garbitzeak kendutako bideoak ere garbitzen ditu.
     Check Older Videos: Zenbatetan egiaztatzen dituen OpenTubeX-ek jarraitutako kanalen azken igoeren artean jada ez dauden bideoetako batzuk, eta zenbait kanalen ikustaldi kopuru osoa. Kanal baten ikustaldi kopurua jaisten denean, haren bideoak lehenago egiaztatzen dira, baina bideo bakoitzaren egiaztapenak soilik erabakitzen du kendu den ala ez.
-    Save Channel Data: "OpenTubeX-ek kargatzen dituen YouTube kanalak, erreprodukzio-zerrendak eta jarioak gordetzen ditu, kanal-orriak lineaz kanpo irekitzeko eta komando-paletak zure harpidetzen bideoetan bilatu ahal izateko."
-    Index Subscribed Channels: "Harpidetutako kanal bakoitzaren bideoak, erreprodukzio-zerrendak eta argitalpenak gordetzen ditu, kanalez kanal, eta gero egunean behin gehienez egiaztatzen du bakoitzak elementu berririk duen."
+    Save Channel Data: Kargatzen dituzun YouTube kanalak, erreprodukzio-zerrendak eta jarioak gordetzen ditu, lineaz kanpo erabiltzeko eta komando-paletan bilatzeko.
+    Index Subscribed Channels: Harpidetutako kanal bakoitzaren bideoak, erreprodukzio-zerrendak eta argitalpenak gordetzen ditu, eta berriak egunean behin gehienez bilatzen ditu.
     Notify About Inactive Channels: "Jakinarazpena bidaltzen dizu harpidetutako kanalek eta jarioek denbora horretan ezer argitaratzen ez dutenean. Kanalak orriak azken igoeraren arabera ordena ditzake."
   Theme Settings:
     TV Layout: Urrutiko agintearekin zeharkatzen dituzun bideo-errenkada handiak erakusten ditu, orriak alboko barra batetik irekitzen ditu eta bideoak pantaila osoan erreproduzitzen ditu. Android TV-n eta Google TV-n lehenespenez aktibatuta dago.
     TV Screen Margin: "Interfazea telebista askok mozten dituzten pantailaren ertzetatik urrun mantentzen du. Desaktibatu zure telebistak irudi osoa erakusten badu."
     Toggle Playback With Tab Icon: Erreproduzitzen ari den edo pausatuta dagoen bideo bat duen fitxa baten ikonoan klik eginez gero, pausatu edo berrekin egiten da fitxa horretara aldatu gabe.
-    Switch Tabs on Mouse Release: "Fitxa batean klik eginez gero, saguaren botoia askatzean aldatzen da hartara, ez sakatzean; beraz, fitxa bat lekuz aldatzeko arrastatzeak ez du hartara aldatzen."
+    Switch Tabs on Mouse Release: Fitxa bat lekuz aldatzeko arrastatzen uzten dizu, hartara aldatu gabe.
     Switch Tabs With Mouse Wheel: "Fitxa-barraren gainean saguaren gurpila biratzean, aurreko edo hurrengo fitxara aldatzen da. Eutsi {modifier} sakatuta fitxak korritzeko."
     Only Show Important Notifications: Ekintza bat berretsi edo egoera bat jakinarazi besterik egiten ez duten aplikazioko jakinarazpenak ezkutatzen ditu, Desegin eskaintzen dutenak barne. Erroreak, abisuak, konfiguratu dituzun gogorarazpenak eta erabaki bat eskatzen duten jakinarazpenak, eguneratze-eskaerak adibidez, agertzen jarraitzen dute. Atzeko planoko eragiketen aurrerapena, harpidetzak freskatzea adibidez, aurrerapen-barra orokorrean erakusten da jakinarazpen baten ordez. Sistemaren jakinarazpenei ez die eragiten.
     Visible Search Suggestions: "Bilaketa-barrak bere zerrenda korritu aurretik zenbat bilaketa-historiako sarrera eta iradokizun erakusten dituen zehazten du. Zerrenda ez da inoiz leihoaren behealdetik haratago hedatzen."
@@ -3246,7 +3261,7 @@ Tooltips:
     Modal Backdrop: "Aplikazioa elkarrizketa-koadroen eta menuen atzean nola ikusten den ezartzen du. Lausotzea motela izan daiteke gailu ez hain ahaltsuetan."
     Click Scrollbar Track to Scroll: "Korritze-barra batean heldulekutik kanpo klik eginez gero, orrialde bat inguru korritzen da klikaren norabidean. Hau aktibatuta dagoen bitartean, korritze-barra ikusgai batek azpiko elementuentzako klikak harrapatzen ditu. Fitxa-barraren korritze-barrak beti horrela funtzionatzen du."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Mantendu DeArrow botoia ikusgai DeArrow-ek izenburua edo miniatura ordeztu dien bideoetan, kurtsorea gainetik pasatzen denean soilik erakutsi beharrean. Ukipen-pantailetan, beti dago ikusgai.
+    Always Show DeArrow Badge: Ukipen-pantailetan, beti dago ikusgai.
   Twitch Account Settings:
     Sync Follows: "Hemen eta Twitch-en jarraitzen dituzun kanalak sinkronizatuta mantentzen ditu, bi norabideetan. Lehen sinkronizazioak Twitch-en jarraitzen dituzun kanalak hona gehitu besterik ez du egiten."
     Earn Channel Points: "Minuturo jakinarazten dio Twitch-i zein zuzeneko emanaldi ikusten duzun, ezkutuko fitxetan izan ezik, kanaleko puntuak irabazteko, boladak mantentzeko eta bonusak eskuratzeko."
@@ -3574,7 +3589,8 @@ App Icon:
 App Lock:
   Title: "Aplikazioaren blokeoa"
   Enable: "Eskatu pantaila-blokeoa"
-  Enable Tooltip: "Hatz-marka, aurpegia, PINa, eredua edo pasahitza eskatzen du OpenTubeX-era itzultzean. Android 13 eta berriagoetan, aplikazioaren aurrebista ere ezkutatzen du azken aplikazioetan."
+  Enable Description: Hatz-marka, aurpegia, PINa, eredua edo pasahitza eskatzen du OpenTubeX-era itzultzean.
+  Enable Tooltip: Android 13 eta berriagoetan, aplikazioaren aurrebista ere ezkutatzen du azken aplikazioetan.
   Lock After: "Blokeatu hau igarotakoan"
   Immediately: "Berehala"
   1 Minute: "1 minutu"

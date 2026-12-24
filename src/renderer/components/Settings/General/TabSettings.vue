@@ -45,7 +45,8 @@
         <FtSettingSwitchRow
           v-if="store.getters.getTabsEnabled"
           setting="switchToNewTabs"
-          :description="t('Tooltips.General Settings.Switch to New Tabs', { modifier: getLocalizedShortcut('ctrl') })"
+          :description="t('Settings.General Settings.Switch to New Tabs Description', { modifier: getLocalizedShortcut('ctrl') })"
+          :tooltip="t('Tooltips.General Settings.Switch to New Tabs')"
           :title="t('Settings.General Settings.Switch to New Tabs')"
           :icon="['fas', 'arrow-up-right-from-square']"
         />

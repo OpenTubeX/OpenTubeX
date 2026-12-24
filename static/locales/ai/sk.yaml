@@ -638,7 +638,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Navigácia v štýle Vim'
-      Description: 'V predvolenom nastavení J a K posúvajú stránku a F zobrazí nápovedy, ktoré po napísaní otvoria odkaz, ako v rozšírení Vimium. Prehrávač s fokusom si ponecháva vlastné skratky.'
+      Description: V predvolenom nastavení J a K posúvajú stránku a F zobrazí nápovedy, ktoré po napísaní otvoria odkaz, ako v rozšírení Vimium.
+      Tooltip: Prehrávač s fokusom si ponecháva vlastné skratky.
       Scroll Step: 'Krok posúvania v štýle Vim'
       Scroll Step Description: 'Ako ďaleko posunie stránku jedno stlačenie J alebo K (predvolené klávesy). S väčším krokom sa stránka posúva rýchlejšie aj pri podržaní klávesu.'
     Open Profile List First:
@@ -669,6 +670,7 @@ Settings:
       Title Lines: "Riadky názvu"
       Unlimited: "Neobmedzene"
     Switch to New Tabs: "Prepnúť na nové karty"
+    Switch to New Tabs Description: „Otvoriť na novej karte“ a {modifier}+kliknutie na odkaz prepnú na novú kartu.
     Close Window With Last Tab: 'Zavrieť okno pri zatvorení poslednej karty'
     Preferred Video Codec: Preferovaný videokodek
     Fallback Video Codec: Záložný videokodek
@@ -762,26 +764,30 @@ Settings:
       Auto-translate Descriptions: Automaticky prekladať popisy
       Auto-translate Posts: Automaticky prekladať príspevky
       Never Translate: Nikdy neprekladať text v jazyku
+      Never Translate Tooltip: Tento zoznam používa aj nepreložený text videí a automatický dabing.
       Choose Language: Vyberte jazyk
-      Description: Text v jazyku aplikácie je už vynechaný. Pridajte ďalšie jazyky, ktorým rozumiete. Tento zoznam používa aj nepreložený text videí a automatický dabing.
+      Description: Text v jazyku aplikácie je už vynechaný. Pridajte ďalšie jazyky, ktorým rozumiete.
       Remove Language: Znova prekladať text v jazyku {language}
       Enable Live Chat Translations: "Zapnúť preklady živého chatu"
       Auto-translate Live Chat: "Automaticky prekladať živý chat"
       Translation Service: "Prekladová služba"
       YouTube: "YouTube"
       On This Device: "V tomto zariadení"
-      Device Description: "Prekladá pomocou jazykových modelov od Mozilly bez odosielania textu kamkoľvek. Model každého jazyka sa stiahne z {host}, keď z daného jazyka prvýkrát prekladáte."
+      Device Description: Prekladá pomocou jazykových modelov od Mozilly bez odosielania textu kamkoľvek.
+      Device Tooltip: Model každého jazyka sa stiahne z {host}, keď z daného jazyka prvýkrát prekladáte.
       Language Models: "Stiahnuté jazykové modely"
       No Language Models: "Zatiaľ žiadne"
       Delete Language Model: "Vymazať jazykový model {source} → {target}"
       Download Language: "Stiahnuť jazyk"
-      Download Language Description: "Stiahne modely medzi jazykom a angličtinou, aby jeho neskorší preklad nevyžadoval sťahovanie. Preklady medzi dvoma inými jazykmi idú cez angličtinu."
+      Download Language Description: Stiahne modely medzi jazykom a angličtinou, aby jeho neskorší preklad nevyžadoval sťahovanie.
+      Download Language Tooltip: Preklady medzi dvoma inými jazykmi idú cez angličtinu.
       Downloading Language: "Sťahuje sa: {language}"
       Keep Language Model Loaded: "Ponechať jazykový model {source} → {target} načítaný"
       Keep Loaded Description: "Pripnuté modely sa načítajú pri spustení aplikácie a zostanú v pamäti, takže ich preklady začnú okamžite."
       Language Download Failed: "Jazykové modely pre jazyk {language} sa nepodarilo stiahnuť"
       Download Models: "Sťahovať jazykové modely"
-      Download Models Description: "„Keď prekladám“ sťahuje len pre preklady, ktoré spustíte, zatiaľ čo automatické preklady používajú stiahnuté modely. „Najprv sa opýtať“ navyše bráni aktualizácii stiahnutých modelov."
+      Download Models Description: Vyberte, kedy sa môžu jazykové modely sťahovať a aktualizovať.
+      Download Models Tooltip: „Keď prekladám“ sťahuje len pre preklady, ktoré spustíte, zatiaľ čo automatické preklady používajú stiahnuté modely. „Najprv sa opýtať“ navyše bráni aktualizácii stiahnutých modelov.
       Download Model Modes:
         Always: "Automaticky"
         Manual: "Keď prekladám"
@@ -856,7 +862,8 @@ Settings:
       Tooltip: Prehrávať animované obrázky v komentároch a odpovediach bez toho, aby ste na ne museli prejsť myšou. Pri obmedzení pohybu zostanú nehybné.
     Exact Publish Dates:
       Label: Zobrazovať presné dátumy publikovania
-      Description: Zobrazovať dátumy namiesto údajov ako „pred 2 týždňami“. Zoznamy, pri ktorých YouTube neuvádza presný dátum, napríklad výsledky vyhľadávania, si ponechajú relatívny čas. V kanáloch odberov získajú najnovšie videá dátumy pri ďalšom obnovení.
+      Description: Zobrazovať dátumy namiesto údajov ako „pred 2 týždňami“.
+      Tooltip: Zoznamy, pri ktorých YouTube neuvádza presný dátum, napríklad výsledky vyhľadávania, si ponechajú relatívny čas. V kanáloch odberov získajú najnovšie videá dátumy pri ďalšom obnovení.
     Days in Durations:
       Label: Zobrazovať dni pri dlhom trvaní
       Description: Zobrazovať časy od 24 hodín ako „1:10:04:50“, s dňami na začiatku, namiesto „34:04:50“.
@@ -1119,7 +1126,7 @@ Settings:
       Description: Vyberte, koľko videa prehrávač načíta vopred a koľko ponechá načítaného.
       Buffer Ahead Hint: Väčšie načítanie vopred udrží prehrávanie aj počas dlhších výpadkov pripojenia, ale stiahne video, ktoré si možno nepozriete.
       Rewind Buffer Hint: Väčšia vyrovnávacia pamäť pre posun dozadu vám umožní skočiť späť bez opätovného sťahovania, ale využíva viac pamäte.
-      Buffer Before Playing Hint: Čakanie na načítanie väčšej časti videa pred prehrávaním zabraňuje opakovanému zastavovaniu pri nestabilnom pripojení, ale videá sa spúšťajú a po posune pokračujú pomalšie.
+      Buffer Before Playing Hint: Načítanie väčšej časti videa vopred zabraňuje opakovanému zastavovaniu, ale videá sa spúšťajú neskôr, aj po posune.
       Preset: Predvoľba vyrovnávacej pamäte
       Presets:
         Data Saver: Úspora dát
@@ -1134,11 +1141,13 @@ Settings:
       Buffer Before Playing Tooltip: 'Koľko videa sa musí načítať, kým sa prehrávanie spustí alebo obnoví po zastavení. Predvolené: {value}'
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Obmedzenie kvality v meraných sieťach"
+      Description: Pri mobilných dátach a iných meraných sieťach sa videá spúšťajú v tejto alebo nižšej kvalite.
       No Limit: "Bez obmedzenia"
-      Tooltip: "Pri mobilných dátach a iných meraných sieťach sa videá spúšťajú v tejto alebo nižšej kvalite. V prehrávači môžete stále zvoliť vyššiu kvalitu."
+      Tooltip: V prehrávači môžete stále zvoliť vyššiu kvalitu.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Obmedzenie kvality pri roamingu"
-      Tooltip: "Pri roamingu sa videá spúšťajú v tejto alebo nižšej kvalite. Ak je sieť zároveň meraná a obmedzenie pre merané siete je nižšie, platí to. V prehrávači môžete stále zvoliť vyššiu kvalitu."
+      Description: Pri roamingu sa videá spúšťajú v tejto alebo nižšej kvalite.
+      Tooltip: Ak je sieť zároveň meraná a obmedzenie pre merané siete je nižšie, platí to. V prehrávači môžete stále zvoliť vyššiu kvalitu.
     Enable DLNA Casting: "Povoliť vysielanie DLNA"
     Skip Unavailable Playlist Videos: "Preskakovať nedostupné videá v zoznamoch skladieb"
     Show Up Next Prompt: "Zobraziť Ďalšie pred koncom videí"
@@ -1259,6 +1268,7 @@ Settings:
     Upcoming Videos to Preload: "Počet videí na prednačítanie"
     Upcoming RSS Episodes to Preload: "Počet epizód RSS na prednačítanie"
     Concurrent Preloads: "Súbežné prednačítania"
+    Concurrent Preloads Description: Maximálny počet procesov yt-dlp použitých na súbežné prednačítanie videí a epizód RSS.
     Ignore System Rotation Lock for Fullscreen: Ignorovať systémový zámok otáčania pre celú obrazovku
     Keep Status Bar Hidden in Fullscreen: "Ponechať stavový riadok skrytý na celej obrazovke"
     Swipe Left or Right to Seek in Fullscreen: Potiahnutím doľava alebo doprava posúvať prehrávanie na celej obrazovke
@@ -1403,7 +1413,11 @@ Settings:
       On Unmetered Networks: V nemeraných sieťach
       While Charging: Počas nabíjania
     Remove Listened Episodes: Odstrániť stiahnuté epizódy po vypočutí
+    Remove Listened Episodes Description: Vymaže stiahnuté epizódy RSS a podcastov, len čo sa považujú za pozreté.
+    Remove Listened Episodes To Trash Description: Presunie stiahnuté epizódy RSS a podcastov do koša, len čo sa považujú za pozreté.
     Remove Watched Videos: Odstrániť stiahnutia po pozretí
+    Remove Watched Videos Description: Vymaže stiahnuté videá a audio, len čo sa považujú za pozreté.
+    Remove Watched Videos To Trash Description: Presunie stiahnuté videá a audio do koša, len čo sa považujú za pozreté.
   Thumbnail Saving:
     Thumbnail Saving: Miniatúry
     Enable: Povoliť ukladanie miniatúr
@@ -1604,7 +1618,7 @@ Settings:
     Cleanup Complete: Čistenie úložiska bolo dokončené
     Cleanup Failed: Čistenie úložiska zlyhalo
     Channel Index: Uložené kanály
-    Channel Index Description: Podrobnosti, videá, playlisty a príspevky kanálov ({channels}) uložené zo stránok kanálov, playlistov a obnovení odberov na použitie offline a vyhľadávanie.
+    Channel Index Description: Podrobnosti, videá, playlisty a príspevky kanálov ({channels}) uložené na použitie offline a vyhľadávanie.
     Clear Channel Index: Vymazať uložené kanály
     Clear Channel Index Confirmation: Vymazať uložené kanály?
     Channel Index Effect: Stránky kanálov sa už nebudú otvárať offline a paleta príkazov nenájde videá z vašich odberov, kým nebudú znova uložené. Vaše odbery sa nezmenia.
@@ -1622,13 +1636,14 @@ Settings:
     Reset Recommendations Confirmation: Obnoviť vaše odporúčania?
     Reset Recommendations Effect: Odporúčania zabudnú, čo sa naučili z týchto videí a vašej spätnej väzby. História pozerania zostane zachovaná.
     Settings Data: Nastavenia a údaje účtu
-    Settings Data Description: Nastavenia aplikácie, vlastné motívy, stav synchronizačného servera a hodnotenia Páči sa mi a Nepáči sa mi aj hlasy v anketách, ktoré ste tu udelili. Ak ich chcete skontrolovať alebo zálohovať, otvorte priečinok profilu.
+    Settings Data Description: Nastavenia aplikácie, vlastné motívy, stav synchronizačného servera a hodnotenia Páči sa mi a Nepáči sa mi aj hlasy v anketách, ktoré ste tu udelili.
     Tab Sessions: Relácie kariet
     Tab Sessions Description: Otvorené karty, ktoré OpenTubeX obnoví pri ďalšom spustení, a nedávno zavreté karty, ktoré môžete znova otvoriť.
     Live Reminders: Pripomienky živých prenosov
     Live Reminders Description: Naplánované živé prenosy a premiéry, na ktoré ste chceli byť upozornení.
     Factory Reset: "Obnovenie továrenských nastavení"
-    Factory Reset Description: "Odstráni všetky nastavenia, profily, odbery, zoznamy videí, histórie, prihlásenia, vyrovnávacie pamäte a nedokončené sťahovania v tomto zariadení, takže sa OpenTubeX spustí ako prvýkrát."
+    Factory Reset Description: Odstráni všetky údaje aplikácie v tomto zariadení vrátane nastavení, odberov, zoznamov videí a prihlásení.
+    Factory Reset Effect: Odstráni všetky nastavenia, profily, odbery, zoznamy videí, histórie, prihlásenia, vyrovnávacie pamäte a nedokončené sťahovania v tomto zariadení, takže sa OpenTubeX spustí ako prvýkrát.
     Factory Reset Confirmation: "Obnoviť OpenTubeX a odstrániť všetky jeho údaje v tomto zariadení?"
     Factory Reset Warning: "Túto akciu nemožno vrátiť späť, preto najprv exportujte zálohu, ak si chcete údaje ponechať. Dokončené sťahovania, ďalšie súbory, ktoré ste uložili, a údaje na synchronizačnom serveri zostanú zachované."
     Factory Reset Closing Hint: "OpenTubeX sa potom zatvorí. Otvorte ho znova a začnite od začiatku."
@@ -1676,6 +1691,7 @@ Settings:
     Hide Full Screen Video Title: Skryť názov videa v režime celého okna alebo celej obrazovky
     Blocked Items:
       Blocked Items: Blokované položky
+      Description: Vyberte, čo sa stane s videami, zoznamami skladieb a kanálmi, ktoré zodpovedajú zoznamom nižšie.
       Hide: Skryť
       Blur: Rozmazať
       Show: Zobraziť
@@ -2086,6 +2102,7 @@ Settings:
     Custom Color: Vlastná farba
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vždy zobraziť štítok DeArrow
+    Always Show DeArrow Badge Description: Ponechá tlačidlo DeArrow viditeľné na videách, ktoré DeArrow zmenil, nielen pri prechode myšou.
     Segment Categories: Kategórie segmentov
     Segment Categories Description: "Vyberte pre každý druh segmentu, či sa má preskočiť automaticky, najprv sa opýtať alebo ho len označiť na posúvači, a jeho farbu."
     Color Palette: "Farebná paleta"
@@ -3049,12 +3066,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Komentáre, ktoré tu uverejníte, sa automaticky sledujú kvôli odpovediam, pokiaľ máte v nastaveniach upozornení zapnuté upozornenia na odpovede."
-    Sync Subscriptions: "Synchronizuje profil Všetky kanály a vaše odbery na YouTube oboma smermi. Zrušenie odberu na YouTube odstráni kanál zo všetkých profilov."
+    Sync Subscriptions: Synchronizuje profil Všetky kanály oboma smermi. Zrušenie odberu na YouTube odstráni kanál zo všetkých profilov.
     Sync Playlists: "Vaše playlisty z YouTube, Pozrieť neskôr a Videá, ktoré sa mi páčia, sa zobrazia v sekcii Vaše playlisty a zmeny, ktoré v nich tu urobíte, sa urobia aj na YouTube. Nesynchronizujú sa s vašimi ďalšími zariadeniami a nie sú zahrnuté, keď exportujete všetky playlisty alebo zálohujete svoje údaje. Keď túto možnosť vypnete alebo sa odhlásite, môžete si ich v tomto zariadení ponechať ako bežné playlisty. Na YouTube zostanú v každom prípade."
     Add to YouTube Watch History: "Pridáva prehrávané videá do vašej histórie pozerania na YouTube, aby sa z nich učili odporúčania, pokiaľ nie je na YouTube pozastavená."
     YouTube Watch History: "Či YouTube ukladá videá, ktoré pozeráte s týmto kanálom, na všetkých zariadeniach. Vypnutím tejto možnosti sa história pozerania na YouTube pozastaví."
     Show Ratings From YouTube: "Hodnotenia Páči sa mi a Nepáči sa mi, ktoré zadáte tu, sa zobrazujú vždy. Táto možnosť zobrazí aj tie, ktoré ste zadali inde, pri videách, komentároch a najnovších príspevkoch kanála. Aby sa našli, otvorené videá, komentáre a príspevky sa vyhľadajú na YouTube s vaším účtom, takže YouTube zistí, čo otvárate, aj keď sa to nepridá do histórie pozerania. Hlasy v anketách a hodnotenia Páči sa mi pri starších príspevkoch sa vyhľadať nedajú."
-    Play With Account: "Videá, ktoré YouTube bez prihlásenia blokuje, napríklad s vekovým obmedzením, hneď skúsi znova s vaším účtom. YouTube potom vidí, že ich prehrávate."
+    Play With Account: Pre videá, ktoré vyžadujú prihlásenie, napríklad s vekovým obmedzením. YouTube potom vidí, že ich prehrávate.
   General Settings:
     Translate Automatically: "Každý preklad je požiadavka na YouTube. Automatické prekladanie ich odosiela oveľa viac, takže je pravdepodobnejšie, že YouTube dočasne obmedzí požiadavky z vášho pripojenia."
     Invidious Instance Credentials: 'Potrebné len vtedy, keď inštancia vyžaduje používateľské meno a heslo. Ukladajú sa len v tomto zariadení a odosielajú sa len tejto inštancii.'
@@ -3063,7 +3080,7 @@ Tooltips:
       Automatický režim prehráva väčšinu videí cez klienta visionOS od YouTube, ktorý sa spúšťa rýchlejšie a podporuje automatickú kvalitu. Živé prenosy a videá, ktoré nedokáže prehrať, používajú SABR.
       Iba SABR vždy používa webového klienta YouTube, ktorý sa spúšťa pomalšie a nemá automatickú kvalitu.
     Title Lines: "Skracuje názvy videí a playlistov v zoznamoch a mriežkach na zvolený počet riadkov s trojbodkou, aby karty pôsobili jednotnejšie. Celý názov zobrazíte prejdením kurzorom myši alebo na dotykovej obrazovke ťuknutím na video či playlist a jeho podržaním."
-    Switch to New Tabs: "„Otvoriť na novej karte“ a {modifier}+kliknutie na odkaz prepnú na novú kartu namiesto toho, aby ju otvorili na pozadí. Kliknutie stredným tlačidlom na odkaz ho stále otvorí na pozadí."
+    Switch to New Tabs: Kliknutie stredným tlačidlom na odkaz ho stále otvorí na pozadí.
     Close Window With Last Tab: 'Keď je vypnuté, zatvorenie poslednej karty namiesto toho otvorí novú kartu, takže okno zostane otvorené, kým ho nezatvoríte.'
     Preferred Video Codec: |
       Automatický režim uprednostňuje kodeky, ktoré vaše zariadenie dokáže dekódovať hardvérovo.
@@ -3108,7 +3125,7 @@ Tooltips:
     IP Block Recovery Script Path: Cesta k súboru skriptu, ktorý sa spustí po zistení zablokovania IP adresy. OpenTubeX počká na jeho dokončenie a potom znova načíta video. Ak je zapnutý záložný backend, skript sa spustí až po jeho zlyhaní.
   Player Settings:
     Expanded Ambient Mode: "Rozšíri žiaru na celé okno a nechá ju presvitať cez navigáciu a karty okolo prehrávača."
-    Navigation Keys Follow Focus: "Navigačné klávesy, napríklad šípky, ovládajú prehrávač, kým nekliknete mimo neho, napríklad do komentárov. Potom posúvajú stránku, kým znova nekliknete na prehrávač."
+    Navigation Keys Follow Focus: Šípky a ďalšie navigačné klávesy ovládajú prehrávač alebo posúvajú stránku po kliknutí mimo neho.
     Video Volume Interval: "O koľko sa hlasitosť zvýši alebo zníži pri každom stlačení šípky nahor alebo nadol alebo pri posúvaní na jej zmenu."
     Rewind on Resume: "Pri obnovení pozastaveného videa sa vráti o toľko sekúnd späť, aby ste znova videli posledné okamihy. Nastavením na 0 funkciu vypnete."
     Minimum Pause Before Rewinding: "Pretočí späť, len ak bolo video pozastavené aspoň takto dlho. Nastavením na 0 sa pretočí po každej pauze."
@@ -3138,11 +3155,11 @@ Tooltips:
       Streamy obmedzené na jednu požiadavku naraz toto nastavenie ignorujú.
     Upcoming Videos to Preload: "Načíta a uloží do vyrovnávacej pamäte adresy streamov yt-dlp až pre tento počet videí, ktoré sa môžu prehrať ako ďalšie. Front pozerania má prednosť pred zoznamami skladieb a odporúčaniami."
     Upcoming RSS Episodes to Preload: "Načíta a uloží do vyrovnávacej pamäte adresy streamov yt-dlp až pre tento počet epizód RSS, ktoré sa môžu prehrať ako ďalšie z frontu pozerania alebo zoznamu skladieb, aby sa spustili rýchlejšie. Hostingy podcastov môžu každú prednačítanú epizódu započítať ako stiahnutie."
-    Concurrent Preloads: "Maximálny počet procesov yt-dlp použitých na súbežné prednačítanie videí a epizód RSS. Vyššie hodnoty využívajú viac procesora, pamäte a šírky pásma siete."
+    Concurrent Preloads: Vyššie hodnoty využívajú viac procesora, pamäte a šírky pásma siete.
     Ignore System Rotation Lock for Fullscreen: Fyzickým otočením zariadenia zapnete a vypnete celú obrazovku, aj keď je automatické otáčanie v Androide vypnuté.
     Keep Status Bar Hidden in Fullscreen: "Zobraziť stavový riadok len pri potiahnutí od okraja obrazovky a po chvíli ho znova skryť. Ťuknutie na prehrávač ho už nezobrazí."
     Ask Before Preloading Large Playlists: "Pred prednačítaním všetkých videí playlistu s viac ako {count} videami požiada o potvrdenie."
-    Pause Preloading on Metered Networks: "Zastaví prednačítanie nadchádzajúcich videí a epizód RSS, kým používate mobilné dáta alebo inú meranú sieť, a pokračuje, keď sieť prestane byť meraná."
+    Pause Preloading on Metered Networks: Pozastaví prednačítanie nadchádzajúcich videí a epizód RSS na mobilných dátach a v iných meraných sieťach.
     Enable Timestamp Notes: 'Pridá do prehrávača tlačidlo, ktoré pozastaví video a otvorí poznámku s odkazom na aktuálny okamih, a tlačidlo Pridať značku, ktoré uloží okamih bez pozastavenia, aby ste poznámku mohli pridať neskôr. Obe majú aj klávesové skratky. Stránka Poznámky zhromažďuje vaše poznámky podľa videa, kde ich môžete upraviť, skopírovať ako Markdown, uložiť do súboru alebo na počítači pridať do Obsidianu.'
     Double-Tap the Sides to Skip: "Dvojitým ťuknutím na pravú stranu videa posuniete dopredu, na ľavú stranu dozadu, a to o interval rýchleho posunu dopredu / dozadu. Každé ďalšie ťuknutie na tú istú stranu posunie znova."
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým ťuknutím dvoma prstami na pravú stranu videa prejdete na ďalšiu kapitolu, na ľavú stranu sa vrátite na začiatok aktuálnej kapitoly. Počas prvých 3 sekúnd kapitoly vás ľavá strana namiesto toho presunie na predchádzajúcu kapitolu, takže opakovaním postupne prechádzate kapitolami späť."
@@ -3154,10 +3171,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Dodatočné argumenty príkazového riadka odovzdané nástroju yt-dlp pri každom sťahovaní, napríklad --cookies-from-browser firefox.
     Concurrent Downloads: Maximálny počet úloh yt-dlp, ktoré môžu bežať naraz.
     Bandwidth Limit: Obmedzí spoločnú prenosovú rýchlosť poradia rozdelením limitu medzi súbežné úlohy. Hodnota 0 znamená bez obmedzenia.
-    Remove Listened Episodes: Vymaže stiahnutie epizódy RSS alebo podcastu, keď ju história pozerania považuje za pozretú, pretože ste ju počúvali dostatočne dlho alebo ste ju označili ako pozretú. Históriu pozerania a to, ako dlho treba počúvať, nastavíte v nastaveniach súkromia. Ak sa ešte prehráva, vymaže sa, keď opustíte jej stránku. Ostatné stiahnutia sa zachovajú.
-    Remove Listened Episodes To Trash: Presunie stiahnutie epizódy RSS alebo podcastu do koša, keď ju história pozerania považuje za pozretú, pretože ste ju počúvali dostatočne dlho alebo ste ju označili ako pozretú. Históriu pozerania a to, ako dlho treba počúvať, nastavíte v nastaveniach súkromia. Ak sa ešte prehráva, presunie sa, keď opustíte jej stránku. Ostatné stiahnutia sa zachovajú.
-    Remove Watched Videos: Vymaže stiahnuté video alebo audio vrátane médií z iných stránok, keď ho história pozerania považuje za pozreté, pretože ste ho pozerali dostatočne dlho alebo ste ho označili ako pozreté. Históriu pozerania a to, ako dlho treba pozerať, nastavíte v nastaveniach súkromia. Ak sa ešte prehráva, vymaže sa, keď opustíte jeho stránku. Stiahnuté playlisty, časti videí a epizódy RSS sa zachovajú.
-    Remove Watched Videos To Trash: Presunie stiahnuté video alebo audio vrátane médií z iných stránok do koša, keď ho história pozerania považuje za pozreté, pretože ste ho pozerali dostatočne dlho alebo ste ho označili ako pozreté. Históriu pozerania a to, ako dlho treba pozerať, nastavíte v nastaveniach súkromia. Ak sa ešte prehráva, presunie sa, keď opustíte jeho stránku. Stiahnuté playlisty, časti videí a epizódy RSS sa zachovajú.
+    Remove Listened Episodes: Epizóda sa považuje za pozretú, keď ju počúvate dostatočne dlho alebo ju označíte ako pozretú. Históriu pozerania a to, ako dlho treba počúvať, nastavíte v nastaveniach súkromia. Počas prehrávania sa nič neodstráni, kým neopustíte stránku. Ostatné stiahnutia sa zachovajú.
+    Remove Watched Videos: Stiahnutý súbor sa považuje za pozretý, keď ho pozeráte dostatočne dlho alebo ho označíte ako pozretý. Históriu pozerania a to, ako dlho treba pozerať, nastavíte v nastaveniach súkromia. Počas prehrávania sa nič neodstráni, kým neopustíte stránku. Platí to aj pre súbory stiahnuté z iných stránok. Stiahnuté playlisty, časti videí a epizódy RSS sa zachovajú.
   External Software Settings:
     yt-dlp Source: OpenTubeX môže použiť yt-dlp nainštalovaný v systéme alebo stiahnuť a spravovať vlastnú kópiu uloženú v priečinku používateľských údajov.
     yt-dlp Channel: Vyberte kanál vydaní yt-dlp, ktorý bude OpenTubeX sťahovať a spravovať. Pre väčšinu používateľov sa odporúča kanál Stable.
@@ -3209,17 +3224,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Ako často OpenTubeX automaticky obnovuje kanály, ktoré sledujete na iných platformách, kým je aplikácia otvorená.
     Enable Twitch Page: "Pridá stránku Twitch do navigácie a palety príkazov na prehliadanie kategórií a kanálov naživo a vyhľadávanie na Twitchi."
     PeerTube Search Server: Inštancia PeerTube alebo vyhľadávací index, ktorý za vás prehľadáva PeerTube, napríklad inštancia, ktorú používate. Nechajte prázdne, ak chcete hľadať pomocou SepiaSearch, vyhľadávacieho indexu naprieč inštanciami.
-    Notify When Live: "Upozorní vás, keď sledovaný kanál na Twitchi alebo Kicku začne vysielať. Kontroluje každých pár minút, kým je aplikácia otvorená, a pri zatvorenej aplikácii, ak je zapnuté obnovovanie na pozadí."
+    Notify When Live: Kontroluje každých pár minút, kým je aplikácia otvorená, a pri zatvorenej aplikácii, ak je zapnuté obnovovanie na pozadí.
     Track Removed Videos: Keď video zmizne z najnovšieho obsahu odoberaného kanála, OpenTubeX ho dvakrát skontroluje a zobrazí v sekcii Odstránené videá, ak bolo odstránené, nastavené ako súkromné, zmenené na neuvedené alebo už nie je dostupné. Dokáže zaznamenať iba videá, ktoré už predtým boli v kanáloch obsahu, a staršie z času na čas skontroluje. Pre kanál to môžete vypnúť v jeho nastaveniach odberu. Vyžaduje históriu metaúdajov, ktorá sa zapne spolu s touto funkciou. Uchováva ich názvy a miniatúry a jej vymazanie vymaže aj odstránené videá.
     Check Older Videos: Ako často OpenTubeX kontroluje časť videí, ktoré už nepatria medzi najnovší obsah sledovaných kanálov, a celkový počet zhliadnutí niektorých kanálov. Keď počet zhliadnutí kanála klesne, jeho videá sa skontrolujú skôr, ale o tom, či bolo video odstránené, rozhoduje iba kontrola každého videa.
-    Save Channel Data: "Ukladá kanály YouTube, playlisty a informačné kanály, ktoré OpenTubeX načíta, aby sa stránky kanálov otvárali offline a paleta príkazov mohla vyhľadávať vo videách odoberaných kanálov."
-    Index Subscribed Channels: "Ukladá videá, playlisty a príspevky každého odoberaného kanála, jeden kanál po druhom, a potom každý najviac raz denne kontroluje, či nemá nové položky."
+    Save Channel Data: Ukladá kanály YouTube, playlisty a informačné kanály, ktoré načítate, na použitie offline a vyhľadávanie v palete príkazov.
+    Index Subscribed Channels: Ukladá videá, playlisty a príspevky každého odoberaného kanála a najviac raz denne hľadá nové.
     Notify About Inactive Channels: "Upozorní vás, keď odoberané kanály a informačné kanály tak dlho nič nezverejnia. Stránku Kanály môžete zoradiť podľa posledného nahrania."
   Theme Settings:
     TV Layout: Zobrazuje veľké rady videí, medzi ktorými sa pohybujete diaľkovým ovládačom, otvára stránky z bočnej lišty a prehráva videá na celej obrazovke. Na Android TV a Google TV je zapnuté od začiatku.
     TV Screen Margin: "Drží rozhranie ďalej od okrajov obrazovky, ktoré mnohé televízory orezávajú. Vypnite, ak váš televízor zobrazuje celý obraz."
     Toggle Playback With Tab Icon: Kliknutím na ikonu karty s prehrávaným alebo pozastaveným videom ho pozastavíte alebo obnovíte bez prepnutia na túto kartu.
-    Switch Tabs on Mouse Release: "Kliknutím na kartu sa na ňu prepnete až po uvoľnení tlačidla myši, nie pri jeho stlačení, takže presunutie karty potiahnutím na ňu neprepne."
+    Switch Tabs on Mouse Release: Umožňuje presunúť kartu potiahnutím bez toho, aby ste na ňu prepli.
     Switch Tabs With Mouse Wheel: "Otočenie kolieska myši nad lištou kariet prepne na predchádzajúcu alebo ďalšiu kartu. Podržaním {modifier} namiesto toho karty posuniete."
     Only Show Important Notifications: Skryje upozornenia v aplikácii, ktoré iba potvrdzujú akciu alebo hlásia stav, vrátane tých s možnosťou Vrátiť späť. Chyby, varovania, nastavené pripomienky a upozornenia vyžadujúce rozhodnutie, napríklad výzvy na aktualizáciu, sa zobrazujú aj naďalej. Priebeh operácií na pozadí, napríklad obnovovania odberov, sa namiesto upozornenia zobrazuje v globálnom ukazovateli priebehu. Systémové upozornenia nie sú ovplyvnené.
     Visible Search Suggestions: "Určuje, koľko položiek histórie vyhľadávania a návrhov zobrazí vyhľadávacie pole, kým sa jeho zoznam začne posúvať. Zoznam nikdy nepresiahne spodný okraj okna."
@@ -3235,7 +3250,7 @@ Tooltips:
     Modal Backdrop: "Určuje, ako aplikácia vyzerá za dialógmi a ponukami. Rozmazanie môže byť na menej výkonných zariadeniach pomalé."
     Click Scrollbar Track to Scroll: "Kliknutie na posúvač mimo jeho úchytu posunie obsah približne o jednu stránku smerom ku kliknutiu. Keď je táto možnosť zapnutá, viditeľný posúvač zachytáva kliknutia určené pre položky pod ním. Posúvač panela kariet takto funguje vždy."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Ponechá tlačidlo DeArrow viditeľné na videách, ktorých názov alebo náhľad nahradil DeArrow, namiesto zobrazenia len pri prechode myšou. Na dotykových obrazovkách je viditeľné vždy.
+    Always Show DeArrow Badge: Na dotykových obrazovkách je viditeľné vždy.
   Twitch Account Settings:
     Sync Follows: "Synchronizuje kanály, ktoré sledujete tu a na Twitchi, oboma smermi. Prvá synchronizácia sem iba pridá kanály sledované na Twitchi."
     Earn Channel Points: "Každú minútu oznamuje Twitchu, ktorý živý prenos sledujete (okrem anonymných kariet), aby ste získavali body kanála, udržali si série a vyzdvihli bonusy."
@@ -3563,7 +3578,8 @@ App Icon:
 App Lock:
   Title: "Zámok aplikácie"
   Enable: "Vyžadovať zámku obrazovky"
-  Enable Tooltip: "Pri návrate do OpenTubeX požiada o odtlačok prsta, tvár, PIN, vzor alebo heslo. V Androide 13 a novšom tiež skryje jeho ukážku v nedávnych aplikáciách."
+  Enable Description: Pri návrate do OpenTubeX požiada o odtlačok prsta, tvár, PIN, vzor alebo heslo.
+  Enable Tooltip: V Androide 13 a novšom tiež skryje jeho ukážku v nedávnych aplikáciách.
   Lock After: "Zamknúť po"
   Immediately: "Okamžite"
   1 Minute: "1 minúte"

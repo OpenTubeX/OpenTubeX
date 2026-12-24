@@ -5,7 +5,8 @@
   >
     <div class="settingsRows">
       <FtSettingsRow
-        :description="t('App Lock.Enable Tooltip')"
+        :description="t('App Lock.Enable Description')"
+        :tooltip="t('App Lock.Enable Tooltip')"
         :title="t('App Lock.Enable')"
         :icon="['fas', 'lock']"
       >

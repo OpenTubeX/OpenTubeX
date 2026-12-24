@@ -727,7 +727,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Vim-stila navigado'
-      Description: 'Defaŭlte J kaj K rulumas, kaj F montras etikedojn, kiuj malfermas ligilon, kiam vi tajpas ilin, kiel ĉe Vimium. Fokusita ludilo konservas siajn proprajn ŝparvojojn.'
+      Description: Defaŭlte J kaj K rulumas, kaj F montras etikedojn, kiuj malfermas ligilon, kiam vi tajpas ilin, kiel ĉe Vimium.
+      Tooltip: Fokusita ludilo konservas siajn proprajn ŝparvojojn.
       Scroll Step: 'Vim-stila ruluma paŝo'
       Scroll Step Description: 'Kiom malproksimen rulumas unu premo de J aŭ K (la defaŭltaj klavoj). Kun pli granda paŝo, ankaŭ teni la klavon premita rulumas pli rapide.'
     Open Profile List First:
@@ -815,6 +816,7 @@ Settings:
       Quitting With Running Downloads: 'Fermado aŭ restartigo dum elŝutoj funkcias'
     Always Use Backup Media Server: Ĉiam uzi rezervan medioservilon
     Switch to New Tabs: "Ŝalti al novaj langetoj"
+    Switch to New Tabs Description: “Malfermi en nova langeto” kaj {modifier}+klako sur ligilo ŝaltas al la nova langeto.
     Close Window With Last Tab: Fermi la fenestron kiam la lasta langeto estas fermita
     Remember Tab Navigation History: "Memori la historion de reen kaj antaŭen de langetoj"
     New Tab Position:
@@ -856,26 +858,30 @@ Settings:
       Auto-translate Descriptions: Aŭtomate traduki priskribojn
       Auto-translate Posts: Aŭtomate traduki afiŝojn
       Never Translate: Neniam traduki tekston en
+      Never Translate Tooltip: Netradukita teksto de videaĵoj kaj aŭtomataj dublaĵoj ankaŭ uzas ĉi tiun liston.
       Choose Language: Elektu lingvon
-      Description: Teksto en la lingvo de la aplikaĵo jam estas ekskluzivita. Aldonu aliajn lingvojn, kiujn vi povas legi. Netradukita teksto de videaĵoj kaj aŭtomataj dublaĵoj ankaŭ uzas ĉi tiun liston.
+      Description: Teksto en la lingvo de la aplikaĵo jam estas ekskluzivita. Aldonu aliajn lingvojn, kiujn vi povas legi.
       Remove Language: Denove traduki tekston en {language}
       Enable Live Chat Translations: "Ŝalti tradukojn de tujelsenda babilejo"
       Auto-translate Live Chat: "Aŭtomate traduki tujelsendan babilejon"
       Translation Service: "Traduka servo"
       YouTube: "YouTube"
       On This Device: "En ĉi tiu aparato"
-      Device Description: "Tradukas per la lingvomodeloj de Mozilla, sen sendi tekston ien ajn. La modelo de ĉiu lingvo elŝutiĝas de {host} la unuan fojon, kiam vi tradukas tiun lingvon."
+      Device Description: Tradukas per la lingvomodeloj de Mozilla, sen sendi tekston ien ajn.
+      Device Tooltip: La modelo de ĉiu lingvo elŝutiĝas de {host} la unuan fojon, kiam vi tradukas tiun lingvon.
       Language Models: "Elŝutitaj lingvomodeloj"
       No Language Models: "Ankoraŭ neniuj"
       Delete Language Model: "Forigi la lingvomodelon {source} → {target}"
       Download Language: "Elŝuti lingvon"
-      Download Language Description: "Elŝutas la modelojn inter lingvo kaj la angla, por ke ĝia traduko poste ne bezonu elŝuton. Tradukoj inter du aliaj lingvoj iras tra la angla."
+      Download Language Description: Elŝutas la modelojn inter lingvo kaj la angla, por ke ĝia traduko poste ne bezonu elŝuton.
+      Download Language Tooltip: Tradukoj inter du aliaj lingvoj iras tra la angla.
       Downloading Language: "Elŝutante: {language}"
       Keep Language Model Loaded: "Teni la lingvomodelon {source} → {target} ŝargita"
       Keep Loaded Description: "Alpinglitaj modeloj ŝargiĝas kiam la aplikaĵo startas kaj restas en la memoro, por ke iliaj tradukoj tuj komenciĝu."
       Language Download Failed: "Ne eblis elŝuti la lingvomodelojn por: {language}"
       Download Models: "Elŝuti lingvomodelojn"
-      Download Models Description: "“Kiam mi tradukas” elŝutas nur por tradukoj, kiujn vi komencas, dum aŭtomataj tradukoj uzas la elŝutitajn modelojn. “Unue demandi” ankaŭ malhelpas ĝisdatigon de elŝutitaj modeloj."
+      Download Models Description: Elektu, kiam lingvomodeloj rajtas elŝutiĝi kaj ĝisdatiĝi.
+      Download Models Tooltip: “Kiam mi tradukas” elŝutas nur por tradukoj, kiujn vi komencas, dum aŭtomataj tradukoj uzas la elŝutitajn modelojn. “Unue demandi” ankaŭ malhelpas ĝisdatigon de elŝutitaj modeloj.
       Download Model Modes:
         Always: "Aŭtomate"
         Manual: "Kiam mi tradukas"
@@ -945,7 +951,8 @@ Settings:
       Tooltip: Ludi movbildojn en komentoj kaj respondoj sen ŝvebi super ili. Malpliigita movo tenas ilin senmovaj.
     Exact Publish Dates:
       Label: Montri precizajn publikigajn datojn
-      Description: Montri datojn anstataŭ tempojn kiel “antaŭ 2 semajnoj”. Listoj, por kiuj YouTube ne donas precizan daton, ekzemple serĉrezultoj, konservas la relativan tempon. En abonfluoj, la plej novaj videoj ricevas datojn ĉe la sekva aktualigo.
+      Description: Montri datojn anstataŭ tempojn kiel “antaŭ 2 semajnoj”.
+      Tooltip: Listoj, por kiuj YouTube ne donas precizan daton, ekzemple serĉrezultoj, konservas la relativan tempon. En abonfluoj, la plej novaj videoj ricevas datojn ĉe la sekva aktualigo.
     Days in Durations:
       Label: Montri tagojn en longaj daŭroj
       Description: Montri tempojn de 24 horoj aŭ pli kiel “1:10:04:50”, kun la tagoj unue, anstataŭ “34:04:50”.
@@ -1295,6 +1302,7 @@ Settings:
     Upcoming Videos to Preload: Venontaj videaĵoj antaŭŝargotaj
     Upcoming RSS Episodes to Preload: "Venontaj RSS-epizodoj antaŭŝargotaj"
     Concurrent Preloads: Samtempaj antaŭŝargoj
+    Concurrent Preloads Description: La maksimuma nombro de yt-dlp-procezoj uzataj por samtempe antaŭŝargi videaĵojn kaj RSS-epizodojn.
     Remember Volume: Memori laŭtecon
     Mono Audio: Monofonia sono
     Normalize Loudness: 'Normigi laŭtecon'
@@ -1338,17 +1346,19 @@ Settings:
     Parallel Segment Loading: Paralela ŝargado de segmentoj
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: Kvalitlimo ĉe mezurataj retoj
+      Description: Ĉe poŝtelefonaj datumoj kaj aliaj mezurataj retoj, videaĵoj komenciĝas je ĉi tiu kvalito aŭ pli malalta.
       No Limit: Sen limo
-      Tooltip: Ĉe poŝtelefonaj datumoj kaj aliaj mezurataj retoj, videaĵoj komenciĝas je ĉi tiu kvalito aŭ pli malalta. Vi ankoraŭ povas elekti pli altan kvaliton en la ludilo.
+      Tooltip: Vi ankoraŭ povas elekti pli altan kvaliton en la ludilo.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Kvalitlimo dum vagado"
-      Tooltip: "Dum vagado, videaĵoj komenciĝas je ĉi tiu kvalito aŭ pli malalta. Se la reto ankaŭ estas mezurata kaj la limo por mezurataj retoj estas pli malalta, tiu validas. Vi ankoraŭ povas elekti pli altan kvaliton en la ludilo."
+      Description: Dum vagado, videaĵoj komenciĝas je ĉi tiu kvalito aŭ pli malalta.
+      Tooltip: Se la reto ankaŭ estas mezurata kaj la limo por mezurataj retoj estas pli malalta, tiu validas. Vi ankoraŭ povas elekti pli altan kvaliton en la ludilo.
     Buffering:
       Buffering: Bufrado
       Description: Elektu kiom da videaĵo la ludilo ŝargas anticipe kaj tenas ŝargita.
       Buffer Ahead Hint: Pli granda antaŭa bufro daŭrigas la ludadon dum pli longaj konektaj interrompoj, sed elŝutas videaĵon, kiun vi eble ne spektos.
       Rewind Buffer Hint: Pli granda revolva bufro ebligas salti reen sen reelŝuti, sed uzas pli da memoro.
-      Buffer Before Playing Hint: Atendi pli da videaĵo antaŭ ludado malhelpas ripetajn haltojn ĉe nestabilaj konektoj, sed videaĵoj bezonas pli longe por komenciĝi kaj daŭri post saltado.
+      Buffer Before Playing Hint: Unue ŝargi pli da videaĵo malhelpas ripetajn haltojn, sed videaĵoj komenciĝas pli malfrue, ankaŭ post saltado.
       Preset: Bufra antaŭagordo
       Presets:
         Data Saver: Datumŝparo
@@ -1492,7 +1502,11 @@ Settings:
     Title Excludes: Titolo ne enhavas
     Title Filter Hint: Apartigu plurajn titolajn terminojn per komoj. Videaĵo devas kongrui kun almenaŭ unu inkluzivita termino kaj kun neniu ekskluzivita termino.
     Remove Listened Episodes: Forigi elŝutitajn epizodojn post aŭskultado
+    Remove Listened Episodes Description: Forigas elŝutojn de RSS- kaj podkastaj epizodoj, kiam ili kalkuliĝas kiel spektitaj.
+    Remove Listened Episodes To Trash Description: Movas elŝutojn de RSS- kaj podkastaj epizodoj al la rubujo, kiam ili kalkuliĝas kiel spektitaj.
     Remove Watched Videos: Forigi elŝutojn post spektado
+    Remove Watched Videos Description: Forigas video- kaj sonelŝutojn, kiam ili kalkuliĝas kiel spektitaj.
+    Remove Watched Videos To Trash Description: Movas video- kaj sonelŝutojn al la rubujo, kiam ili kalkuliĝas kiel spektitaj.
   Thumbnail Saving:
     Thumbnail Saving: Bildetoj
     Enable: Ebligi konservadon de bildetoj
@@ -1693,7 +1707,7 @@ Settings:
     Cleanup Complete: Purigado de konservejo finiĝis
     Cleanup Failed: Purigado de konservejo malsukcesis
     Channel Index: Konservitaj kanaloj
-    Channel Index Description: Detaloj, videaĵoj, ludlistoj kaj afiŝoj de {channels}, konservitaj el kanalpaĝoj, ludlistoj kaj aktualigoj de abonoj por senkonekta uzo kaj serĉoj.
+    Channel Index Description: Detaloj, videaĵoj, ludlistoj kaj afiŝoj de {channels}, konservitaj por senkonekta uzo kaj serĉoj.
     Clear Channel Index: Viŝi konservitajn kanalojn
     Clear Channel Index Confirmation: Ĉu viŝi la konservitajn kanalojn?
     Channel Index Effect: Kanalpaĝoj ne plu malfermiĝos senkonekte, kaj la komanda paletro ne trovos la videaĵojn de viaj abonoj ĝis ili estos denove konservitaj. Viaj abonoj ne estos ŝanĝitaj.
@@ -1711,13 +1725,14 @@ Settings:
     Reset Recommendations Confirmation: Ĉu restarigi viajn rekomendojn?
     Reset Recommendations Effect: La rekomendoj forgesos tion, kion ili lernis el ĉi tiuj videaĵoj kaj via reago. La spekta historio restos.
     Settings Data: Agordoj kaj kontaj datumoj
-    Settings Data Description: Preferoj de la aplikaĵo, laŭmendaj etosoj, la stato de la sinkroniga servilo, kaj la ŝatoj, malŝatoj kaj enketaj voĉdonoj, kiujn vi faris ĉi tie. Malfermu la profilan dosierujon por ekzameni aŭ savkopii ilin.
+    Settings Data Description: Preferoj de la aplikaĵo, laŭmendaj etosoj, la stato de la sinkroniga servilo, kaj la ŝatoj, malŝatoj kaj enketaj voĉdonoj, kiujn vi faris ĉi tie.
     Tab Sessions: Langetaj seancoj
     Tab Sessions Description: La malfermitaj langetoj, kiujn OpenTubeX restarigas ĉe la sekva lanĉo, kaj la lastatempe fermitaj, kiujn vi povas remalfermi.
     Live Reminders: Memorigoj pri tujelsendoj
     Live Reminders Description: Planitaj tujelsendoj kaj premieroj, pri kiuj vi petis sciigon.
     Factory Reset: "Restarigo al la komenca stato"
-    Factory Reset Description: "Forigas ĉiujn agordojn, profilojn, abonojn, ludlistojn, historiojn, ensalutojn, kaŝmemorojn kaj nefinitajn elŝutojn sur ĉi tiu aparato, por ke OpenTubeX startu kiel la unuan fojon."
+    Factory Reset Description: Forigas ĉiujn datumojn de la aplikaĵo sur ĉi tiu aparato, inkluzive de viaj agordoj, abonoj, ludlistoj kaj ensalutoj.
+    Factory Reset Effect: Forigas ĉiujn agordojn, profilojn, abonojn, ludlistojn, historiojn, ensalutojn, kaŝmemorojn kaj nefinitajn elŝutojn sur ĉi tiu aparato, por ke OpenTubeX startu kiel la unuan fojon.
     Factory Reset Confirmation: "Ĉu restarigi OpenTubeX kaj forigi ĉiujn ĝiajn datumojn sur ĉi tiu aparato?"
     Factory Reset Warning: "Tio ne estas malfarebla, do unue elportu savkopion, se vi volas konservi viajn datumojn. Finitaj elŝutoj, aliaj dosieroj konservitaj de vi kaj datumoj sur sinkroniga servilo restas."
     Factory Reset Closing Hint: "OpenTubeX poste fermiĝas. Malfermu ĝin denove por rekomenci."
@@ -1765,6 +1780,7 @@ Settings:
     Hide Full Screen Video Title: Kaŝi titolon de videaĵo en plena fenestro / plena ekrano
     Blocked Items:
       Blocked Items: Blokitaj eroj
+      Description: Elektu, kio okazas al videaĵoj, ludlistoj kaj kanaloj, kiuj kongruas kun la subaj listoj.
       Hide: Kaŝi
       Blur: Nebuligi
       Show: Montri
@@ -2175,6 +2191,7 @@ Settings:
     DeArrow Settings: DeArrow
     Custom Color: Laŭmenda koloro
     Always Show DeArrow Badge: Ĉiam montri insignon de DeArrow
+    Always Show DeArrow Badge Description: Tenas la butonon de DeArrow videbla ĉe videaĵoj, kiujn DeArrow ŝanĝis, ne nur kiam la kursoro estas super ili.
     Segment Categories: Segmentaj kategorioj
     Segment Categories Description: "Elektu por ĉiu speco de segmento, ĉu salti ĝin aŭtomate, unue demandi aŭ nur marki ĝin en la progresbreto, kaj ĝian koloron."
     Color Palette: "Kolorpaletro"
@@ -3152,12 +3169,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Komentoj, kiujn vi afiŝas ĉi tie, estas aŭtomate observataj por respondoj, kondiĉe ke sciigoj pri respondoj estas ŝaltitaj en la sciigaj agordoj."
-    Sync Subscriptions: "Tenas sinkronigitaj ambaŭdirekte “Ĉiuj kanaloj” kaj viajn YouTube-abonojn. Malaboni ĉe YouTube forigas la kanalon el ĉiuj profiloj."
+    Sync Subscriptions: Sinkronigas “Ĉiuj kanaloj” ambaŭdirekte. Malaboni ĉe YouTube forigas la kanalon el ĉiuj profiloj.
     Sync Playlists: "Viaj YouTube-ludlistoj, “Spekti poste” kaj “Ŝatitaj videaĵoj” aperas en “Viaj ludlistoj”, kaj ŝanĝoj, kiujn vi faras al ili ĉi tie, fariĝas ankaŭ ĉe YouTube. Ili ne estas sinkronigataj al viaj aliaj aparatoj nek inkluzivataj, kiam vi eksportas ĉiujn ludlistojn aŭ savkopias viajn datumojn. Kiam vi malŝaltas ĉi tion aŭ elsalutas, vi povas teni ilin en ĉi tiu aparato kiel ordinarajn ludlistojn. Ĉiuokaze ili restas ĉe YouTube."
     Add to YouTube Watch History: "Aldonas la videaĵojn, kiujn vi ludas, al via YouTube-spekthistorio, por ke la rekomendoj lernu el ili, krom se ĝi estas paŭzigita ĉe YouTube."
     YouTube Watch History: "Ĉu YouTube konservas la videaĵojn, kiujn vi spektas per ĉi tiu kanalo, en ĉiuj aparatoj. Malŝalto de ĉi tio paŭzigas la spekthistorion ĉe YouTube."
     Show Ratings From YouTube: "Ŝatoj kaj malŝatoj, kiujn vi faras ĉi tie, ĉiam montriĝas. Ĉi tio montras ankaŭ tiujn, kiujn vi faris aliloke, ĉe videoj, komentoj kaj la plej novaj afiŝoj de kanalo. Por trovi ilin, la videoj, komentoj kaj afiŝoj, kiujn vi malfermas, estas serĉataj ĉe YouTube per via konto, do YouTube ekscias, kion vi malfermas, eĉ se ĝi ne estas aldonita al via spekta historio. Voĉdonoj en enketoj kaj ŝatoj de pli malnovaj afiŝoj ne estas serĉeblaj."
-    Play With Account: "Tuj reprovas per via konto videaĵojn, kiujn YouTube blokas sen ensaluto, ekzemple aĝolimigitajn. Tiam YouTube vidas, ke vi ludas ilin."
+    Play With Account: Por videaĵoj, kiuj postulas ensaluton, ekzemple aĝolimigitaj. Tiam YouTube vidas, ke vi ludas ilin.
   General Settings:
     Translate Automatically: "Ĉiu traduko estas peto al YouTube. Aŭtomata tradukado sendas multe pli da ili, kio pliigas la ŝancon, ke YouTube provizore limigos petojn de via konekto."
     Invidious Instance Credentials: 'Necesa nur se la nodo petas uzantnomon kaj pasvorton. Ili estas konservataj nur en ĉi tiu aparato kaj sendataj nur al ĉi tiu nodo.'
@@ -3198,7 +3215,7 @@ Tooltips:
       Ŝargi la lastan aktivan langeton restarigas la antaŭan seancon kun la aliaj langetoj malfermitaj sed malŝargitaj; ili ŝargiĝas kiam vi malfermas ilin.
       Ŝargi la ekan paĝon, lasi aliajn langetojn malŝargitaj malfermas vian ekan paĝon kaj restarigas la aliajn langetojn malŝargitaj.
       Komenci kun malplena seanco preterlasas la konservitajn langetojn kaj malfermas nur vian ekan paĝon.
-    Switch to New Tabs: "“Malfermi en nova langeto” kaj {modifier}+klako sur ligilo ŝaltas al la nova langeto anstataŭ malfermi ĝin fone. Meza klako sur ligilo ankoraŭ malfermas ĝin fone."
+    Switch to New Tabs: Meza klako sur ligilo ankoraŭ malfermas ĝin fone.
     Close Window With Last Tab: Kiam malŝaltita, fermi la lastan langeton anstataŭe malfermas novan langeton, do la fenestro restas malfermita ĝis vi fermas ĝin.
     Remember Tab Navigation History: La reena kaj antaŭena navigada historio de ĉiu langeto estas konservata kaj restarigata kiam OpenTubeX restartas.
     Notifications: Elektu kiel OpenTubeX sciigas vin pri rektaj elsendoj, novaj alŝutoj kaj aŭtomataj elŝutoj. Kun Sistemo kaj en la aplikaĵo, sciigoj aperas en OpenTubeX dum vi uzas ĝin kaj alie kiel sistemaj sciigoj, kaj la sonorilo konservas ilin. Kun Nur en la aplikaĵo, ili aperas nur en OpenTubeX, kaj la sonorilo konservas tiujn, kiujn vi maltrafis. Malŝaltitaj ankaŭ kaŝas la sciigajn agordojn.
@@ -3211,7 +3228,7 @@ Tooltips:
     IP Block Recovery Script Path: Vojo al skriptodosiero rulota kiam IP-bloko estas detektita. OpenTubeX atendas ĝis ĝi finiĝas, poste reŝargas la videaĵon. Se retropaŝo estas ŝaltita, ĝi ruliĝas nur kiam ankaŭ la retropaŝo malsukcesas.
   Player Settings:
     Expanded Ambient Mode: "Disvastigas la brilon tra la tuta fenestro kaj lasas ĝin videbli tra la navigado kaj la kartoj ĉirkaŭ la ludilo."
-    Navigation Keys Follow Focus: "Navigaj klavoj, kiel la sagoklavoj, regas la ludilon ĝis vi klakas ekster ĝi, ekzemple en la komentoj. Poste ili rulumas la paĝon ĝis vi denove klakas la ludilon."
+    Navigation Keys Follow Focus: Sagoklavoj kaj aliaj navigaj klavoj regas la ludilon, aŭ rulumas la paĝon post kiam vi klakas ekster ĝi.
     Video Volume Interval: "Kiom la laŭteco altiĝas aŭ malaltiĝas ĉiufoje kiam vi premas la sagoklavon supren aŭ malsupren aŭ rulumas por ŝanĝi ĝin."
     Rewind on Resume: "Saltas tiom da sekundoj malantaŭen kiam vi daŭrigas paŭzitan videon, por ke vi revidu la lastajn momentojn. Agordu al 0 por malŝalti."
     Minimum Pause Before Rewinding: "Malantaŭeniras nur kiam la video estis paŭzita almenaŭ tiom longe. Agordu al 0 por malantaŭeniri post ĉiu paŭzo."
@@ -3241,11 +3258,11 @@ Tooltips:
       Fluoj limigitaj al unu peto samtempe ignoras ĉi tiun agordon.
     Upcoming Videos to Preload: Venigas kaj kaŝmemorigas URL-ojn de yt-dlp-fluoj por ĝis tiom da videaĵoj, kiuj povas ludiĝi sekve. La spektovico havas prioritaton super ludlistoj kaj rekomendoj.
     Upcoming RSS Episodes to Preload: "Venigas kaj kaŝmemorigas URL-ojn de yt-dlp-fluoj por ĝis tiom da RSS-epizodoj, kiuj povas ludiĝi sekve el la spektovico aŭ ludlisto, por ke ili komenciĝu pli rapide. Podkastaj gastigantoj eble kalkulos ĉiun antaŭŝargitan epizodon kiel elŝuton."
-    Concurrent Preloads: "La maksimuma nombro de yt-dlp-procezoj uzataj por samtempe antaŭŝargi videaĵojn kaj RSS-epizodojn. Pli altaj valoroj uzas pli da CPU, memoro kaj reta kapacito."
+    Concurrent Preloads: Pli altaj valoroj uzas pli da CPU, memoro kaj reta kapacito.
     Ignore System Rotation Lock for Fullscreen: Uzi fizikan rotacion de la aparato por eniri kaj eliri el plenekrana reĝimo eĉ kiam la aŭtomata rotacio de Android estas malŝaltita.
     Keep Status Bar Hidden in Fullscreen: "Montri la statobreton nur kiam vi ŝovas de la ekranrando, kaj kaŝi ĝin denove post momento. Tuŝeti la ludilon ne plu montras ĝin."
     Ask Before Preloading Large Playlists: "Petas konfirmon antaŭ antaŭŝargi ĉiujn videaĵojn de ludlisto kun pli ol {count} videaĵoj."
-    Pause Preloading on Metered Networks: "Ĉesigas antaŭŝargadon de venontaj videaĵoj kaj RSS-epizodoj dum vi uzas poŝtelefonajn datumojn aŭ alian mezuratan reton, kaj daŭrigas ĝin, kiam la reto ne plu estas mezurata."
+    Pause Preloading on Metered Networks: Paŭzigas antaŭŝargadon de venontaj videaĵoj kaj RSS-epizodoj ĉe poŝtelefonaj datumoj kaj aliaj mezurataj retoj.
     Enable Timestamp Notes: "Aldonas ludilan butonon, kiu paŭzigas la videon kaj malfermas noton, kiu ligas al la nuna momento, kaj butonon Aldoni markon, kiu konservas la momenton sen paŭzigi, por ke vi povu aldoni noton poste. Ambaŭ ankaŭ havas klavkombinojn. La paĝo Notoj kolektas viajn notojn laŭ video, kie vi povas redakti ilin, kopii ilin kiel Markdown, konservi ilin en dosiero aŭ, ĉe labortablo, aldoni ilin al Obsidian."
     Double-Tap the Sides to Skip: "Duoble tuŝetu la dekstran flankon de la video por rapidpluigi aŭ la maldekstran por revolvi, laŭ la rapidpluiga/revolva intervalo. Ĉiu plia tuŝeto sur la sama flanko saltas denove."
     Double-Tap With Two Fingers to Skip Chapters: "Duoble tuŝetu per du fingroj la dekstran flankon de la video por salti al la sekva ĉapitro, aŭ la maldekstran flankon por reveni al la komenco de la nuna ĉapitro. Dum la unuaj 3 sekundoj de ĉapitro, la maldekstra flanko anstataŭe iras al la antaŭa ĉapitro, do ripetado paŝas malantaŭen tra la ĉapitroj."
@@ -3257,10 +3274,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Aldonaj komandliniaj argumentoj donataj al yt-dlp por ĉiu elŝuto, ekzemple --cookies-from-browser firefox.
     Concurrent Downloads: La maksimuma nombro de yt-dlp-taskoj, kiuj povas ruliĝi samtempe.
     Bandwidth Limit: Limigas la kunigitan transigan rapidon de la vico dividante ĉi tiun limon inter samtempaj taskoj. Enigu 0 por neniu limo.
-    Remove Listened Episodes: Forigas la elŝuton de RSS- aŭ podkasta epizodo, kiam via videaĵa historio kalkulas ĝin kiel spektitan, ĉar vi aŭskultis sufiĉe longe aŭ markis ĝin kiel spektitan. La videaĵa historio kaj kiom longe vi devas aŭskulti estas difinitaj en la agordoj de Privateco. Se ĝi ankoraŭ ludas, ĝi foriĝas, kiam vi forlasas ĝian paĝon. Aliaj elŝutoj restas.
-    Remove Listened Episodes To Trash: Movas la elŝuton de RSS- aŭ podkasta epizodo al la rubujo, kiam via videaĵa historio kalkulas ĝin kiel spektitan, ĉar vi aŭskultis sufiĉe longe aŭ markis ĝin kiel spektitan. La videaĵa historio kaj kiom longe vi devas aŭskulti estas difinitaj en la agordoj de Privateco. Se ĝi ankoraŭ ludas, ĝi moviĝas, kiam vi forlasas ĝian paĝon. Aliaj elŝutoj restas.
-    Remove Watched Videos: Forigas video- aŭ sonelŝuton, inkluzive de aŭdvidaĵoj de aliaj retejoj, kiam via videaĵa historio kalkulas ĝin kiel spektitan, ĉar vi spektis sufiĉe longe aŭ markis ĝin kiel spektitan. La videaĵa historio kaj kiom longe vi devas spekti estas difinitaj en la agordoj de Privateco. Se ĝi ankoraŭ ludas, ĝi foriĝas, kiam vi forlasas ĝian paĝon. Elŝutoj de ludlistoj, partoj de videoj kaj RSS-epizodoj restas.
-    Remove Watched Videos To Trash: Movas video- aŭ sonelŝuton, inkluzive de aŭdvidaĵoj de aliaj retejoj, al la rubujo, kiam via videaĵa historio kalkulas ĝin kiel spektitan, ĉar vi spektis sufiĉe longe aŭ markis ĝin kiel spektitan. La videaĵa historio kaj kiom longe vi devas spekti estas difinitaj en la agordoj de Privateco. Se ĝi ankoraŭ ludas, ĝi moviĝas, kiam vi forlasas ĝian paĝon. Elŝutoj de ludlistoj, partoj de videoj kaj RSS-epizodoj restas.
+    Remove Listened Episodes: Epizodo kalkuliĝas kiel spektita, kiam vi aŭskultis sufiĉe longe aŭ markas ĝin kiel spektitan. La videaĵa historio kaj kiom longe vi devas aŭskulti estas difinitaj en la agordoj de Privateco. Dum ludado nenio foriĝas, ĝis vi forlasas la paĝon. Aliaj elŝutoj restas.
+    Remove Watched Videos: Elŝuto kalkuliĝas kiel spektita, kiam vi spektis sufiĉe longe aŭ markas ĝin kiel spektitan. La videaĵa historio kaj kiom longe vi devas spekti estas difinitaj en la agordoj de Privateco. Dum ludado nenio foriĝas, ĝis vi forlasas la paĝon. Elŝutoj de aliaj retejoj estas inkluzivitaj. Elŝutoj de ludlistoj, partoj de videoj kaj RSS-epizodoj restas.
   External Software Settings:
     yt-dlp Source: OpenTubeX povas aŭ uzi la yt-dlp instalitan en via sistemo aŭ elŝuti kaj administri sian propran kopion de yt-dlp, kiu estas konservata en la dosierujo de uzantaj datumoj.
     yt-dlp Channel: Elektu kiun eldonkanalon de yt-dlp OpenTubeX elŝutas kaj administras. Stabila estas rekomendata por plej multaj uzantoj.
@@ -3312,17 +3327,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Kiom ofte OpenTubeX aŭtomate aktualigas la kanalojn, kiujn vi sekvas en aliaj platformoj, dum la aplikaĵo estas malfermita.
     Enable Twitch Page: "Aldonas Twitch-paĝon al la navigado kaj la komanda paletro por foliumi kategoriojn kaj rektajn kanalojn kaj serĉi en Twitch."
     PeerTube Search Server: La PeerTube-nodo aŭ serĉindekso, kiu serĉas en PeerTube por vi, ekzemple la nodo, kiun vi uzas. Lasu ĝin malplena por serĉi per SepiaSearch, la serĉindekso tra multaj nodoj.
-    Notify When Live: "Sciigas vin kiam sekvata Twitch- aŭ Kick-kanalo komencas elsendi. Kontrolas ĉiujn kelkajn minutojn dum malfermita, kaj dum fermita, se fonaj aktualigoj estas ŝaltitaj."
+    Notify When Live: Kontrolas ĉiujn kelkajn minutojn dum malfermita, kaj dum fermita, se fonaj aktualigoj estas ŝaltitaj.
     Track Removed Videos: Kiam videaĵo malaperas el la plej novaj alŝutoj de abonita kanalo, OpenTubeX kontrolas ĝin dufoje kaj listigas ĝin sub Forigitaj videaĵoj, se ĝi estis forviŝita, privatigita, nelistigita aŭ ne plu disponeblas. Ĝi povas rimarki nur videaĵojn, kiujn la fluoj antaŭe listigis, kaj de tempo al tempo kontrolas la pli malnovajn. Vi povas malŝalti ĝin por kanalo en ĝiaj abonaj agordoj. Postulas la historion de metadatumoj, kiu ŝaltiĝas kune. La historio konservas iliajn titolojn kaj bildetojn, kaj vakigi ĝin ankaŭ vakigas la forigitajn videaĵojn.
     Check Older Videos: Kiom ofte OpenTubeX kontrolas kelkajn el la videaĵoj, kiuj ne plu estas inter la plej novaj alŝutoj de spurataj kanaloj, kaj la tutan nombron de spektoj de kelkaj kanaloj. Kiam la nombro de spektoj de kanalo malpliiĝas, ĝiaj videaĵoj estas kontrolataj pli frue, sed nur la kontrolo de ĉiu videaĵo decidas, ĉu ĝi estis forigita.
-    Save Channel Data: "Konservas la YouTube-kanalojn, ludlistojn kaj fluojn, kiujn OpenTubeX ŝargas, por ke kanalaj paĝoj malfermiĝu senkonekte kaj la komanda paletro povu serĉi en la videaĵoj de viaj abonoj."
-    Index Subscribed Channels: "Konservas la videaĵojn, ludlistojn kaj afiŝojn de ĉiu abonata kanalo, po unu kanalo, poste kontrolas ĉiun pri novaj eroj maksimume unufoje tage."
+    Save Channel Data: Konservas la YouTube-kanalojn, ludlistojn kaj fluojn, kiujn vi ŝargas, por senkonekta uzo kaj serĉoj en la komanda paletro.
+    Index Subscribed Channels: Konservas la videaĵojn, ludlistojn kaj afiŝojn de ĉiu abonata kanalo kaj serĉas novajn maksimume unufoje tage.
     Notify About Inactive Channels: "Sciigas vin kiam abonataj kanaloj kaj fluoj publikigas nenion dum tiom longe. La paĝo Kanaloj povas ordigi ilin laŭ la lasta alŝuto."
   Theme Settings:
     TV Layout: Montras grandajn vicojn de videoj, tra kiuj vi moviĝas per teleregilo, malfermas paĝojn el flanka breto kaj ludas videojn sur la tuta ekrano. Android TV kaj Google TV komenciĝas kun ĝi ŝaltita.
     TV Screen Margin: "Tenas la fasadon for de la randoj de la ekrano, kiujn multaj televidiloj fortranĉas. Malŝaltu ĝin, se via televidilo montras la tutan bildon."
     Toggle Playback With Tab Icon: Alklako sur la piktogramo de langeto kun ludata aŭ paŭzigita video paŭzigas aŭ daŭrigas ĝin sen ŝanĝi al tiu langeto.
-    Switch Tabs on Mouse Release: "Alklako al langeto ŝanĝas al ĝi kiam vi malpremas la musbutonon anstataŭ kiam vi premas ĝin, do treni langeton por movi ĝin ne ŝanĝas al ĝi."
+    Switch Tabs on Mouse Release: Ebligas treni langeton por movi ĝin sen ŝalti al ĝi.
     Switch Tabs With Mouse Wheel: "Turni la musradon super la langetobreto ŝanĝas al la antaŭa aŭ sekva langeto. Tenu {modifier} por anstataŭe rulumi la langetojn."
     Only Show Important Notifications: Kaŝas sciigojn en la aplikaĵo, kiuj nur konfirmas agon aŭ raportas staton, inkluzive de tiuj, kiuj proponas Malfari. Eraroj, avertoj, memorigoj, kiujn vi agordis, kaj sciigoj, kiuj petas decidon, ekzemple ĝisdatigaj invitoj, ankoraŭ aperas. Fona progreso, ekzemple aktualigo de abonoj, montriĝas en la ĝenerala progresbreto anstataŭ kiel sciigo. Sistemaj sciigoj ne estas tuŝitaj.
     Thumbnail Size: "Skalas bildetojn de videaĵoj en kradoj kaj listoj. Kradoj kun fiksa nombro de kolumnoj aŭ la aranĝo \"Plena larĝo\" anstataŭe plenigas ĉiun vicon, do tie ĝi ŝanĝas nur listajn bildetojn kaj videaĵetojn. Telefongrandaj fenestroj limigas kradajn bildetojn al 100%."
@@ -3338,7 +3353,7 @@ Tooltips:
     Modal Backdrop: "Agordas, kiel la aplikaĵo aspektas malantaŭ dialogoj kaj menuoj. Malklarigo povas esti malrapida en malpli potencaj aparatoj."
     Click Scrollbar Track to Scroll: "Klako sur rulumskalo ekster ĝia tenilo rulumas proksimume unu paĝon al la direkto de la klako. Dum ĉi tio estas ŝaltita, videbla rulumskalo kaptas klakojn celitajn al eroj sub ĝi. La rulumskalo de la langeta breto ĉiam funkcias tiel."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Konservi la butonon de DeArrow videbla ĉe videaĵoj, kies titolon aŭ bildeton anstataŭigis DeArrow, anstataŭ nur kiam la kursoro estas super ili. Ĉe tuŝekranoj ĝi ĉiam estas videbla.
+    Always Show DeArrow Badge: Ĉe tuŝekranoj ĝi ĉiam estas videbla.
   Twitch Account Settings:
     Sync Follows: "Tenas sinkronigitaj ambaŭdirekte la kanalojn, kiujn vi sekvas ĉi tie kaj ĉe Twitch. La unua sinkronigo nur aldonas ĉi tien la kanalojn, kiujn vi sekvas ĉe Twitch."
     Earn Channel Points: "Ĉiuminute raportas al Twitch la rektan elsendon, kiun vi spektas, krom en inkognitaj langetoj, por gajni kanalpoentojn, konservi spektoseriojn kaj preni bonusojn."
@@ -3654,7 +3669,8 @@ App Icon:
 App Lock:
   Title: "Aplika ŝloso"
   Enable: "Postuli ekranŝloson"
-  Enable Tooltip: "Petas vian fingrospuron, vizaĝon, PIN-kodon, ŝablonon aŭ pasvorton kiam vi revenas al OpenTubeX. En Android 13 kaj pli novaj, ankaŭ kaŝas ĝian antaŭrigardon en lastaj aplikaĵoj."
+  Enable Description: Petas vian fingrospuron, vizaĝon, PIN-kodon, ŝablonon aŭ pasvorton kiam vi revenas al OpenTubeX.
+  Enable Tooltip: En Android 13 kaj pli novaj, ankaŭ kaŝas ĝian antaŭrigardon en lastaj aplikaĵoj.
   Lock After: "Ŝlosi post"
   Immediately: "Tuj"
   1 Minute: "1 minuto"

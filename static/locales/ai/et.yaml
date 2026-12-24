@@ -510,7 +510,8 @@ Settings:
   General Settings:
     Vim Navigation:
       Label: 'Vim-stiilis navigeerimine'
-      Description: 'Vaikimisi kerivad J ja K ning F kuvab vihjeid, mis avavad tippimisel lingi, nagu Vimiumis. Fookuses olev mängija säilitab oma otseteed.'
+      Description: Vaikimisi kerivad J ja K ning F kuvab vihjeid, mis avavad tippimisel lingi, nagu Vimiumis.
+      Tooltip: Fookuses olev mängija säilitab oma otseteed.
       Scroll Step: 'Vim-stiilis kerimissamm'
       Scroll Step Description: 'Kui kaugele üks J- või K-klahvi (vaikeklahvid) vajutus kerib. Suurema sammu korral kerib ka klahvi all hoidmine kiiremini.'
     Open Profile List First:
@@ -541,6 +542,7 @@ Settings:
       Title Lines: "Pealkirja read"
       Unlimited: "Piiramatu"
     Switch to New Tabs: "Lülitu uutele vahekaartidele"
+    Switch to New Tabs Description: „Ava uuel vahekaardil“ ja {modifier}+klõps lingil lülituvad uuele vahekaardile.
     Close Window With Last Tab: 'Sulge aken viimase vahekaardi sulgemisel'
     Preferred Video Codec: Eelistatud videokoodek
     Fallback Video Codec: Varuvideokoodek
@@ -634,26 +636,30 @@ Settings:
       Auto-translate Descriptions: Tõlgi kirjeldused automaatselt
       Auto-translate Posts: Tõlgi postitused automaatselt
       Never Translate: Ära tõlgi teksti järgmises keeles
+      Never Translate Tooltip: Seda loendit kasutavad ka tõlkimata videotekst ja automaatsed dublaažid.
       Choose Language: Vali keel
-      Description: Rakenduse keeles tekst on juba välja jäetud. Lisage muud keeled, mida oskate lugeda. Seda loendit kasutavad ka tõlkimata videotekst ja automaatsed dublaažid.
+      Description: Rakenduse keeles tekst on juba välja jäetud. Lisage muud keeled, mida oskate lugeda.
       Remove Language: Tõlgi jälle {language} keeles teksti
       Enable Live Chat Translations: "Luba otsevestluse tõlkimine"
       Auto-translate Live Chat: "Tõlgi otsevestlus automaatselt"
       Translation Service: "Tõlketeenus"
       YouTube: "YouTube"
       On This Device: "Selles seadmes"
-      Device Description: "Tõlgib Mozilla keelemudelitega, ilma teksti kuhugi saatmata. Iga keele mudel laaditakse alla aadressilt {host}, kui te seda keelt esimest korda tõlgite."
+      Device Description: Tõlgib Mozilla keelemudelitega, ilma teksti kuhugi saatmata.
+      Device Tooltip: Iga keele mudel laaditakse alla aadressilt {host}, kui te seda keelt esimest korda tõlgite.
       Language Models: "Allalaaditud keelemudelid"
       No Language Models: "Veel pole ühtegi"
       Delete Language Model: "Kustuta keelemudel {source} → {target}"
       Download Language: "Laadi keel alla"
-      Download Language Description: "Laadib alla mudelid keele ja inglise keele vahel, et selle tõlkimine ei vajaks hiljem allalaadimist. Tõlked kahe muu keele vahel käivad läbi inglise keele."
+      Download Language Description: Laadib alla mudelid keele ja inglise keele vahel, et selle tõlkimine ei vajaks hiljem allalaadimist.
+      Download Language Tooltip: Tõlked kahe muu keele vahel käivad läbi inglise keele.
       Downloading Language: "Allalaadimine: {language}"
       Keep Language Model Loaded: "Hoia keelemudel {source} → {target} laaditud"
       Keep Loaded Description: "Kinnitatud mudelid laaditakse rakenduse käivitumisel ja jäävad mällu, nii et nende tõlked algavad kohe."
       Language Download Failed: "Keele {language} mudeleid ei õnnestunud alla laadida"
       Download Models: "Laadi keelemudelid alla"
-      Download Models Description: "„Kui ma tõlgin“ laadib alla ainult teie alustatud tõlgete jaoks, automaatsed tõlked aga kasutavad allalaaditud mudeleid. „Küsi enne“ takistab ka allalaaditud mudelite uuendamist."
+      Download Models Description: Vali, millal tohib keelemudeleid alla laadida ja uuendada.
+      Download Models Tooltip: „Kui ma tõlgin“ laadib alla ainult teie alustatud tõlgete jaoks, automaatsed tõlked aga kasutavad allalaaditud mudeleid. „Küsi enne“ takistab ka allalaaditud mudelite uuendamist.
       Download Model Modes:
         Always: "Automaatselt"
         Manual: "Kui ma tõlgin"
@@ -728,7 +734,8 @@ Settings:
       Tooltip: Esita kommentaaride ja vastuste animeeritud pilte ilma kursorit nende kohale viimata. Vähendatud liikumine hoiab need paigal.
     Exact Publish Dates:
       Label: Näita täpseid avaldamiskuupäevi
-      Description: Näita kuupäevi aegade asemel, nagu „2 nädalat tagasi“. Loendid, mille puhul YouTube täpset kuupäeva ei anna, näiteks otsingutulemused, säilitavad suhtelise aja. Tellimuste voogudes saavad uusimad videod kuupäevad järgmisel värskendamisel.
+      Description: Näita kuupäevi aegade asemel, nagu „2 nädalat tagasi“.
+      Tooltip: Loendid, mille puhul YouTube täpset kuupäeva ei anna, näiteks otsingutulemused, säilitavad suhtelise aja. Tellimuste voogudes saavad uusimad videod kuupäevad järgmisel värskendamisel.
     Days in Durations:
       Label: Näita pikkades kestustes päevi
       Description: Näita vähemalt 24-tunniseid aegu kujul „1:10:04:50“, päevad ees, mitte kujul „34:04:50“.
@@ -991,7 +998,7 @@ Settings:
       Description: Vali, kui palju videost mängija ette laadib ja laadituna hoiab.
       Buffer Ahead Hint: Suurem ettepuhver hoiab esitust käigus ka pikemate ühenduskatkestuste ajal, kuid laadib alla videot, mida sa ei pruugi vaadata.
       Rewind Buffer Hint: Suurem tagasikerimise puhver võimaldab tagasi hüpata ilma uuesti alla laadimata, kuid kasutab rohkem mälu.
-      Buffer Before Playing Hint: Kui ootad enne esitust rohkem videot ära, hoiab see ebastabiilse ühenduse korral ära korduvad seisakud, kuid videod käivituvad ja jätkuvad pärast kerimist aeglasemalt.
+      Buffer Before Playing Hint: Rohkema video ette laadimine hoiab ära korduvad seisakud, kuid videod algavad hiljem, ka pärast kerimist.
       Preset: Puhverdamise eelseadistus
       Presets:
         Data Saver: Andmesääst
@@ -1006,11 +1013,13 @@ Settings:
       Buffer Before Playing Tooltip: 'Kui palju videost peab olema laaditud, enne kui esitus algab või pärast puhvri tühjenemist jätkub. Vaikimisi: {value}'
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Kvaliteedi piirang mahupiiranguga võrkudes"
+      Description: Mobiilse andmeside ja teiste mahupiiranguga võrkude korral algavad videod selles või madalamas kvaliteedis.
       No Limit: "Piirang puudub"
-      Tooltip: "Mobiilse andmeside ja teiste mahupiiranguga võrkude korral algavad videod selles või madalamas kvaliteedis. Pleieris saab siiski valida kõrgema kvaliteedi."
+      Tooltip: Pleieris saab siiski valida kõrgema kvaliteedi.
     Quality Limit While Roaming:
       Quality Limit While Roaming: "Kvaliteedi piirang rändluse ajal"
-      Tooltip: "Rändluse ajal algavad videod selles või madalamas kvaliteedis. Kui võrk on ka mahupiiranguga ja mahupiiranguga võrkude piirang on madalam, kehtib see. Pleieris saab siiski valida kõrgema kvaliteedi."
+      Description: Rändluse ajal algavad videod selles või madalamas kvaliteedis.
+      Tooltip: Kui võrk on ka mahupiiranguga ja mahupiiranguga võrkude piirang on madalam, kehtib see. Pleieris saab siiski valida kõrgema kvaliteedi.
     Enable DLNA Casting: "Luba DLNA edastamine"
     Skip Unavailable Playlist Videos: "Jäta esitusloendis kättesaamatud videod vahele"
     Show Up Next Prompt: "Näita järgmist enne videote lõppu"
@@ -1198,6 +1207,7 @@ Settings:
       Always: 'Alati'
       Fullscreen Button: 'Ainult täisekraaninupuga'
       Never: 'Mitte kunagi'
+    Concurrent Preloads Description: Suurim arv yt-dlp protsesse, mida kasutatakse videote ja RSS-episoodide samaaegseks eellaadimiseks.
   Channel Settings:
     Channel Settings: Kanali seaded
     Channel Settings Description: Jäta iga kanali jaoks eraldi meelde vaatamise ajal valitud seaded, et need rakenduksid uuesti, kui vaatad järgmisel korral selle kanali videot.
@@ -1274,7 +1284,11 @@ Settings:
       On Unmetered Networks: Mahupiiranguta võrkudes
       While Charging: Laadimise ajal
     Remove Listened Episodes: Eemalda episoodide allalaadimised pärast kuulamist
+    Remove Listened Episodes Description: Kustutab RSS- ja taskuhäälingu episoodide allalaadimised, kui need loetakse vaadatuks.
+    Remove Listened Episodes To Trash Description: Teisaldab RSS- ja taskuhäälingu episoodide allalaadimised prügikasti, kui need loetakse vaadatuks.
     Remove Watched Videos: Eemalda allalaadimised pärast vaatamist
+    Remove Watched Videos Description: Kustutab video ja heli allalaadimised, kui need loetakse vaadatuks.
+    Remove Watched Videos To Trash Description: Teisaldab video ja heli allalaadimised prügikasti, kui need loetakse vaadatuks.
   Thumbnail Saving:
     Thumbnail Saving: Pisipildid
     Enable: Luba pisipiltide salvestamine
@@ -1475,7 +1489,7 @@ Settings:
     Cleanup Complete: Salvestusruumi puhastamine on lõpetatud
     Cleanup Failed: Salvestusruumi puhastamine nurjus
     Channel Index: Salvestatud kanalid
-    Channel Index Description: Kanalite ({channels}) üksikasjad, videod, esitusloendid ja postitused, mis on salvestatud kanalilehtedelt, esitusloenditest ja tellimuste värskendustest võrguühenduseta kasutamiseks ja otsinguteks.
+    Channel Index Description: Kanalite ({channels}) üksikasjad, videod, esitusloendid ja postitused, mis on salvestatud võrguühenduseta kasutamiseks ja otsinguteks.
     Clear Channel Index: Tühjenda salvestatud kanalid
     Clear Channel Index Confirmation: Kas tühjendada salvestatud kanalid?
     Channel Index Effect: Kanalilehti ei saa enam võrguühenduseta avada ja käsupalett ei leia sinu tellimuste videoid enne, kui need on uuesti salvestatud. Sinu tellimusi ei muudeta.
@@ -1493,13 +1507,14 @@ Settings:
     Reset Recommendations Confirmation: Kas lähtestada sinu soovitused?
     Reset Recommendations Effect: Soovitused unustavad, mida nad nendest videotest ja sinu tagasisidest õppisid. Vaatamisajalugu jääb alles.
     Settings Data: Seaded ja kontoandmed
-    Settings Data Description: Rakenduse eelistused, kohandatud teemad, sünkroonimisserveri olek ning siin tehtud meeldimised, mittemeeldimised ja küsitluste hääled. Nende vaatamiseks või varundamiseks ava profiilikaust.
+    Settings Data Description: Rakenduse eelistused, kohandatud teemad, sünkroonimisserveri olek ning siin tehtud meeldimised, mittemeeldimised ja küsitluste hääled.
     Tab Sessions: Vahekaartide seansid
     Tab Sessions Description: Avatud vahekaardid, mille OpenTubeX järgmisel käivitamisel taastab, ja hiljuti suletud vahekaardid, mida saad uuesti avada.
     Live Reminders: Otseülekannete meeldetuletused
     Live Reminders Description: Ajastatud otseülekanded ja esilinastused, mille kohta palusid teavitust.
     Factory Reset: "Tehaseseadete taastamine"
-    Factory Reset Description: "Kustutab sellest seadmest kõik seaded, profiilid, tellimused, esitusloendid, ajalood, sisselogimised, vahemälud ja lõpetamata allalaadimised, nii et OpenTubeX käivitub nagu esimesel korral."
+    Factory Reset Description: Kustutab sellest seadmest kõik rakenduse andmed, sealhulgas seaded, tellimused, esitusloendid ja sisselogimised.
+    Factory Reset Effect: Kustutab sellest seadmest kõik seaded, profiilid, tellimused, esitusloendid, ajalood, sisselogimised, vahemälud ja lõpetamata allalaadimised, nii et OpenTubeX käivitub nagu esimesel korral.
     Factory Reset Confirmation: "Kas lähtestada OpenTubeX ja kustutada kõik selle andmed sellest seadmest?"
     Factory Reset Warning: "Seda ei saa tagasi võtta, seega ekspordi enne varukoopia, kui soovid oma andmed alles jätta. Lõpetatud allalaadimised, muud salvestatud failid ja andmed sünkroonimisserveris jäävad alles."
     Factory Reset Closing Hint: "OpenTubeX sulgub seejärel. Alustamiseks ava see uuesti."
@@ -1547,6 +1562,7 @@ Settings:
     Hide Full Screen Video Title: Peida video pealkiri täisaknas või täisekraanil
     Blocked Items:
       Blocked Items: Blokeeritud üksused
+      Description: Vali, mis juhtub videote, esitusloendite ja kanalitega, mis vastavad allolevatele loenditele.
       Hide: Peida
       Blur: Hägusta
       Show: Näita
@@ -1957,6 +1973,7 @@ Settings:
     Custom Color: Kohandatud värv
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Näita DeArrow märki alati
+    Always Show DeArrow Badge Description: Hoiab DeArrow nupu nähtaval videotel, mida DeArrow on muutnud, mitte ainult kursorit peale viies.
     Segment Categories: Segmendikategooriad
     Segment Categories Description: "Vali iga segmendiliigi jaoks, kas see jäetakse automaatselt vahele, kas enne küsitakse või märgitakse see ainult kerimisribal, ning selle värv."
     Color Palette: "Värvipalett"
@@ -2923,12 +2940,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Kommentaare, mille siin postitad, jälgitakse automaatselt uute vastuste suhtes, kui vastuste teavitused on teavituste seadetes sisse lülitatud."
-    Sync Subscriptions: "Hoiab jaotise „Kõik kanalid“ ja sinu YouTube'i tellimused mõlemas suunas sünkroonis. Tellimuse tühistamine YouTube'is eemaldab kanali kõigist profiilidest."
+    Sync Subscriptions: Sünkroonib jaotist „Kõik kanalid“ mõlemas suunas. Tellimuse tühistamine YouTube'is eemaldab kanali kõigist profiilidest.
     Sync Playlists: "Sinu YouTube'i esitusloendid, „Vaata hiljem“ ja „Meeldivad videod“ kuvatakse jaotises „Sinu esitusloendid“ ning neis siin tehtud muudatused tehakse ka YouTube'is. Neid ei sünkroonita sinu teistesse seadmetesse ega kaasata, kui ekspordid kõik esitusloendid või varundad oma andmed. Kui lülitad selle välja või logid välja, saad need sellesse seadmesse tavaliste esitusloenditena alles jätta. Igal juhul jäävad need YouTube'i alles."
     Add to YouTube Watch History: "Lisab esitatud videod sinu YouTube'i vaatamiste ajalukku, et soovitused neist õpiksid, välja arvatud siis, kui ajalugu on YouTube'is peatatud."
     YouTube Watch History: "Kas YouTube salvestab videod, mida sa selle kanaliga vaatad, kõigis seadmetes. Selle väljalülitamine peatab YouTube'is vaatamiste ajaloo."
     Show Ratings From YouTube: "Siin antud meeldimisi ja mittemeeldimisi näidatakse alati. See näitab ka neid, mille sa andsid mujal, videotel, kommentaaridel ja kanali uusimatel postitustel. Nende leidmiseks otsitakse sinu avatud videod, kommentaarid ja postitused sinu kontoga YouTube'ist üles, nii et YouTube saab teada, mida sa avad, isegi kui seda sinu vaatamisajalukku ei lisata. Hääli küsitlustes ja vanemate postituste meeldimisi ei saa üles otsida."
-    Play With Account: "Laadib videod, mida YouTube ilma sisselogimiseta blokeerib, näiteks vanusepiiranguga videod, kohe uuesti sinu kontoga. Siis näeb YouTube, et sa neid esitad."
+    Play With Account: Videotele, mis nõuavad sisselogimist, näiteks vanusepiiranguga videotele. Siis näeb YouTube, et sa neid esitad.
   General Settings:
     Translate Automatically: "Iga tõlge on päring YouTube'ile. Automaatne tõlkimine saadab neid palju rohkem, mistõttu on tõenäolisem, et YouTube piirab ajutiselt sinu ühenduse päringuid."
     Invidious Instance Credentials: 'Vajalik ainult siis, kui instants küsib kasutajanime ja parooli. Need salvestatakse ainult selles seadmes ja saadetakse ainult sellele instantsile.'
@@ -2937,7 +2954,7 @@ Tooltips:
       Automaatne esitab enamikku videoid YouTube'i visionOS-i kliendi kaudu, mis käivitub kiiremini ja toetab automaatset kvaliteeti. Otseülekanded ja videod, mida see esitada ei saa, kasutavad SABR-i.
       Ainult SABR kasutab alati YouTube'i veebiklienti, mis käivitub aeglasemalt ja millel pole automaatset kvaliteeti.
     Title Lines: "Lühendab loendites ja ruudustikes videote ja esitusloendite pealkirjad kolmikpunktiga valitud arvule ridadele, et kaardid oleksid ühtlasemad. Täispealkirja nägemiseks hoia hiirekursorit pealkirja kohal või puuduta puuteekraanil videot või esitusloendit pikalt."
-    Switch to New Tabs: "„Ava uuel vahekaardil“ ja {modifier}+klõps lingil lülituvad uuele vahekaardile, selle asemel et avada see taustal. Lingil keskmise nupuga klõpsamine avab selle endiselt taustal."
+    Switch to New Tabs: Lingil keskmise nupuga klõpsamine avab selle endiselt taustal.
     Close Window With Last Tab: 'Kui see on välja lülitatud, avab viimase vahekaardi sulgemine hoopis uue vahekaardi ja aken jääb avatuks, kuni selle sulgete.'
     Preferred Video Codec: |
       Automaatrežiim eelistab koodekeid, mida su seade saab riistvaraliselt dekodeerida.
@@ -2982,7 +2999,7 @@ Tooltips:
     IP Block Recovery Script Path: Skriptifaili asukoht, mida kasutatakse IP-blokeeringu tuvastamisel. OpenTubeX ootab skripti lõppemist ja laadib seejärel video uuesti. Kui varumeetod on lubatud, käivitatakse skript ainult siis, kui ka varumeetod nurjub.
   Player Settings:
     Expanded Ambient Mode: "Laotab kuma üle kogu akna ja laseb sel paista läbi navigeerimise ja pleieri ümber olevate kaartide."
-    Navigation Keys Follow Focus: "Navigeerimisklahvid, näiteks nooleklahvid, juhivad mängijat, kuni klõpsad sellest väljapoole, näiteks kommentaarides. Seejärel kerivad need lehte, kuni klõpsad uuesti mängijal."
+    Navigation Keys Follow Focus: Nooleklahvid ja muud navigeerimisklahvid juhivad mängijat või kerivad lehte, kui oled klõpsanud mängijast väljapoole.
     Video Volume Interval: "Kui palju helitugevus tõuseb või langeb iga kord, kui vajutad üles- või allanooleklahvi või kerid selle muutmiseks."
     Rewind on Resume: "Hüppab peatatud video jätkamisel nii mitu sekundit tagasi, et saaksid viimaseid hetki uuesti näha. Väljalülitamiseks määra 0."
     Minimum Pause Before Rewinding: "Kerib tagasi ainult siis, kui video oli vähemalt nii kaua peatatud. Iga pausi järel tagasikerimiseks määra 0."
@@ -3012,11 +3029,11 @@ Tooltips:
       Vood, mida saab laadida ainult ühe päringu kaupa, eiravad seda seadet.
     Upcoming Videos to Preload: "Hangib ja salvestab vahemällu yt-dlp voogedastusaadressid kuni nii paljudele videotele, mida saab järgmisena esitada. Vaatamisjärjekord on esitusloenditest ja soovitustest tähtsam."
     Upcoming RSS Episodes to Preload: "Hangib ja salvestab vahemällu yt-dlp voogedastusaadressid kuni nii paljudele RSS-episoodidele, mida saab järgmisena vaatamisjärjekorrast või esitusloendist esitada, et need algaksid kiiremini. Taskuhäälingu majutajad võivad iga eellaaditud episoodi lugeda allalaadimiseks."
-    Concurrent Preloads: "Suurim arv yt-dlp protsesse, mida kasutatakse videote ja RSS-episoodide samaaegseks eellaadimiseks. Suuremad väärtused kasutavad rohkem protsessorit, mälu ja võrgu läbilaskevõimet."
+    Concurrent Preloads: Suuremad väärtused kasutavad rohkem protsessorit, mälu ja võrgu läbilaskevõimet.
     Ignore System Rotation Lock for Fullscreen: Pööra seadet füüsiliselt täisekraani avamiseks ja sulgemiseks ka siis, kui Androidi automaatne pööramine on välja lülitatud.
     Keep Status Bar Hidden in Fullscreen: "Näita olekuriba ainult siis, kui pühid ekraani servast, ja peida see hetke pärast uuesti. Mängijale toksamine seda enam ei näita."
     Ask Before Preloading Large Playlists: "Küsib kinnitust enne, kui eellaaditakse kõik videod esitusloendist, milles on üle {count} video."
-    Pause Preloading on Metered Networks: "Peatab järgmiste videote ja RSS-episoodide eellaadimise mobiilse andmeside või muu mahupiiranguga võrgu kasutamise ajal ning jätkab, kui võrgul pole enam mahupiirangut."
+    Pause Preloading on Metered Networks: Peatab järgmiste videote ja RSS-episoodide eellaadimise mobiilse andmeside ja muude mahupiiranguga võrkude korral.
     Enable Timestamp Notes: "Lisab mängijasse nupu, mis peatab video ja avab märkme, mis viitab praegusele hetkele, ning nupu Lisa järjehoidja, mis salvestab hetke peatamata, et saaksid märkme hiljem lisada. Mõlemal on ka kiirklahvid. Leht Märkmed koondab sinu märkmed videote kaupa, kus saad neid muuta, kopeerida Markdownina, salvestada faili või arvutis Obsidiani lisada."
     Double-Tap the Sides to Skip: "Topeltpuuduta video paremat külge edasi kerimiseks või vasakut külge tagasi kerimiseks kiirkerimise välba võrra. Iga järgmine puudutus samal küljel kerib uuesti."
     Double-Tap With Two Fingers to Skip Chapters: "Järgmisele peatükile liikumiseks topeltpuuduta kahe sõrmega video paremat poolt või praeguse peatüki algusesse naasmiseks vasakut poolt. Peatüki esimese 3 sekundi jooksul viib vasak pool hoopis eelmisele peatükile, nii et kordamisel liigud peatükkide kaupa tagasi."
@@ -3028,10 +3045,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Täiendavad käsureaargumendid, mis edastatakse iga allalaadimise puhul yt-dlp-le, näiteks --cookies-from-browser firefox.
     Concurrent Downloads: Korraga töötavate yt-dlp tööde suurim arv.
     Bandwidth Limit: Piirab järjekorra kogu edastuskiirust, jagades selle piirangu samaaegsete tööde vahel. Piirangu eemaldamiseks sisesta 0.
-    Remove Listened Episodes: Kustutab RSS- või taskuhäälingu episoodi allalaadimise, kui vaatamiste ajalugu loeb selle vaadatuks, sest oled seda piisavalt kaua kuulanud või märkinud selle vaadatuks. Vaatamiste ajaloo ja selle, kui kaua pead kuulama, saad määrata privaatsusseadetes. Kui seda veel esitatakse, kustutatakse see, kui selle lehelt lahkud. Muud allalaadimised jäävad alles.
-    Remove Listened Episodes To Trash: Teisaldab RSS- või taskuhäälingu episoodi allalaadimise prügikasti, kui vaatamiste ajalugu loeb selle vaadatuks, sest oled seda piisavalt kaua kuulanud või märkinud selle vaadatuks. Vaatamiste ajaloo ja selle, kui kaua pead kuulama, saad määrata privaatsusseadetes. Kui seda veel esitatakse, teisaldatakse see, kui selle lehelt lahkud. Muud allalaadimised jäävad alles.
-    Remove Watched Videos: Kustutab video või heli allalaadimise, sealhulgas teiste saitide meedia, kui vaatamiste ajalugu loeb selle vaadatuks, sest oled seda piisavalt kaua vaadanud või märkinud selle vaadatuks. Vaatamiste ajaloo ja selle, kui kaua pead vaatama, saad määrata privaatsusseadetes. Kui seda veel esitatakse, kustutatakse see, kui selle lehelt lahkud. Esitusloendite allalaadimised, videote osad ja RSS-episoodid jäävad alles.
-    Remove Watched Videos To Trash: Teisaldab video või heli allalaadimise, sealhulgas teiste saitide meedia, prügikasti, kui vaatamiste ajalugu loeb selle vaadatuks, sest oled seda piisavalt kaua vaadanud või märkinud selle vaadatuks. Vaatamiste ajaloo ja selle, kui kaua pead vaatama, saad määrata privaatsusseadetes. Kui seda veel esitatakse, teisaldatakse see, kui selle lehelt lahkud. Esitusloendite allalaadimised, videote osad ja RSS-episoodid jäävad alles.
+    Remove Listened Episodes: Episood loetakse vaadatuks, kui oled seda piisavalt kaua kuulanud või märgid selle vaadatuks. Vaatamiste ajaloo ja selle, kui kaua pead kuulama, saad määrata privaatsusseadetes. Esituse ajal ei eemaldata midagi enne, kui lehelt lahkud. Muud allalaadimised jäävad alles.
+    Remove Watched Videos: Allalaadimine loetakse vaadatuks, kui oled seda piisavalt kaua vaadanud või märgid selle vaadatuks. Vaatamiste ajaloo ja selle, kui kaua pead vaatama, saad määrata privaatsusseadetes. Esituse ajal ei eemaldata midagi enne, kui lehelt lahkud. Kaasatud on ka allalaadimised teistelt saitidelt. Esitusloendite allalaadimised, videote osad ja RSS-episoodid jäävad alles.
   External Software Settings:
     yt-dlp Source: OpenTubeX võib kasutada süsteemi paigaldatud yt-dlp-d või laadida alla ja hallata oma yt-dlp koopiat, mida hoitakse kasutajaandmete kaustas.
     yt-dlp Channel: Vali, millise yt-dlp väljalaskekanali OpenTubeX alla laadib ja haldab. Enamikule kasutajatele on soovitatav Stable.
@@ -3083,17 +3098,17 @@ Tooltips:
     Platforms Auto Refresh Interval: Kui sageli OpenTubeX kanaleid, mida sa teistel platvormidel jälgid, automaatselt värskendab, kui rakendus on avatud.
     Enable Twitch Page: "Lisab navigeerimisse ja käsupaletti Twitchi lehe, kus saad sirvida kategooriaid ja otsekanaleid ning otsida Twitchist."
     PeerTube Search Server: PeerTube’i eksemplar või otsinguindeks, mis otsib sinu eest PeerTube’ist, näiteks eksemplar, mida kasutad. Jäta tühjaks, et otsida SepiaSearchiga, mis on mitme eksemplari otsinguindeks.
-    Notify When Live: "Teavitab sind, kui jälgitav Twitchi või Kicki kanal alustab otseülekannet. Kontrollib avatuna iga paari minuti järel ja suletuna siis, kui taustavärskendused on sisse lülitatud."
+    Notify When Live: Kontrollib avatuna iga paari minuti järel ja suletuna siis, kui taustavärskendused on sisse lülitatud.
     Track Removed Videos: Kui video kaob tellitud kanali viimaste üleslaadimiste hulgast, kontrollib OpenTubeX seda kaks korda ja lisab selle eemaldatud videote hulka, kui see on kustutatud, muudetud privaatseks või registriväliseks või pole enam saadaval. See märkab ainult videoid, mis olid varem voogudes, ja kontrollib vanemaid aeg-ajalt. Kanali jaoks saad selle välja lülitada kanali tellimuse seadetes. Vajab metaandmete ajalugu, mis lülitub sisse koos sellega. Ajalugu säilitab videote pealkirjad ja pisipildid ning selle tühjendamine kustutab ka eemaldatud videod.
     Check Older Videos: Kui sageli OpenTubeX kontrollib osa videoid, mis pole enam jälgitavate kanalite viimaste üleslaadimiste hulgas, ja mõne kanali vaatamiste koguarvu. Kui kanali vaatamiste arv langeb, kontrollitakse selle videoid varem, kuid ainult iga video enda kontroll otsustab, kas see eemaldati.
-    Save Channel Data: "Salvestab YouTube'i kanalid, esitusloendid ja vood, mida OpenTubeX laadib, et kanalilehed avaneksid võrguühenduseta ja käsupalett saaks otsida su tellimuste videotest."
-    Index Subscribed Channels: "Salvestab iga tellitud kanali videod, esitusloendid ja postitused, üks kanal korraga, ning kontrollib seejärel iga kanali uusi kirjeid kõige rohkem kord päevas."
+    Save Channel Data: Salvestab YouTube'i kanalid, esitusloendid ja vood, mida laadid, võrguühenduseta kasutamiseks ja käsupaletis otsimiseks.
+    Index Subscribed Channels: Salvestab iga tellitud kanali videod, esitusloendid ja postitused ning otsib uusi kõige rohkem kord päevas.
     Notify About Inactive Channels: "Teavitab sind, kui tellitud kanalid ja vood pole nii kaua midagi avaldanud. Kanalite lehte saab sorteerida viimase üleslaadimise järgi."
   Theme Settings:
     TV Layout: Näitab suuri videoridu, milles liigud puldiga, avab lehti küljeribalt ja esitab videoid kogu ekraanil. Android TV ja Google TV alustavad selle sisselülitatuna.
     TV Screen Margin: "Hoiab liidese eemal ekraani servadest, mida paljud telerid ära lõikavad. Lülita see välja, kui sinu teler näitab kogu pilti."
     Toggle Playback With Tab Icon: Klõps esitatava või peatatud videoga vahekaardi ikoonil peatab või jätkab video, ilma et vahekaardile lülitutaks.
-    Switch Tabs on Mouse Release: "Vahekaardil klõpsamine lülitub sellele hiirenupu vabastamisel, mitte vajutamisel, nii et vahekaardi lohistamine selle teisaldamiseks ei lülitu sellele."
+    Switch Tabs on Mouse Release: Võimaldab vahekaarti teisaldamiseks lohistada ilma sellele lülitumata.
     Switch Tabs With Mouse Wheel: "Hiireratta keeramine vahekaardiriba kohal lülitub eelmisele või järgmisele vahekaardile. Hoia all {modifier}, et selle asemel vahekaarte kerida."
     Only Show Important Notifications: Peidab rakendusesisesed teavitused, mis ainult kinnitavad toimingut või teatavad olekust, sealhulgas need, mis pakuvad valikut Võta tagasi. Vead, hoiatused, teie seadistatud meeldetuletused ja otsust nõudvad teavitused, nagu värskendusviibad, kuvatakse endiselt. Taustatoimingute edenemine, näiteks tellimuste värskendamine, kuvatakse teavituse asemel üldisel edenemisribal. Süsteemiteavitusi see ei mõjuta.
     Visible Search Suggestions: "Määrab, mitu otsinguajaloo kirjet ja soovitust otsinguriba näitab, enne kui selle loendit tuleb kerida. Loend ei ulatu kunagi akna alumisest servast kaugemale."
@@ -3109,7 +3124,7 @@ Tooltips:
     Modal Backdrop: "Määrab, kuidas rakendus dialoogide ja menüüde taga välja näeb. Hägustamine võib vähem võimsatel seadmetel aeglane olla."
     Click Scrollbar Track to Scroll: "Kerimisribal väljaspool selle pidet klõpsamine kerib umbes ühe lehekülje klõpsu suunas. Kui see on sees, püüab nähtav kerimisriba kinni klõpsud, mis on mõeldud selle all olevatele elementidele. Vahekaardiriba kerimisriba töötab alati nii."
   SponsorBlock Settings:
-    Always Show DeArrow Badge: Hoia DeArrow nupp nähtaval videotel, mille pealkirja või pisipildi on DeArrow asendanud, mitte ainult kursorit peale viies. Puuteekraanidel on see alati nähtaval.
+    Always Show DeArrow Badge: Puuteekraanidel on see alati nähtaval.
   Twitch Account Settings:
     Sync Follows: "Hoiab siin ja Twitchis jälgitavad kanalid mõlemas suunas sünkroonis. Esimene sünkroonimine lisab siia ainult su Twitchis jälgitavad kanalid."
     Earn Channel Points: "Teatab Twitchile iga minut, millist otseülekannet vaatad, välja arvatud inkognito vahekaartidel, et teenida kanalipunkte, hoida seeriaid ja lunastada boonuseid."
@@ -3437,7 +3452,8 @@ App Icon:
 App Lock:
   Title: "Rakenduse lukk"
   Enable: "Nõua ekraanilukku"
-  Enable Tooltip: "Küsib OpenTubeX-i naasmisel sõrmejälge, nägu, PIN-koodi, mustrit või parooli. Androidi versioonis 13 ja uuemas peidab ka rakenduse eelvaate hiljutiste rakenduste vaates."
+  Enable Description: Küsib OpenTubeX-i naasmisel sõrmejälge, nägu, PIN-koodi, mustrit või parooli.
+  Enable Tooltip: Androidi versioonis 13 ja uuemas peidab ka rakenduse eelvaate hiljutiste rakenduste vaates.
   Lock After: "Lukusta pärast"
   Immediately: "Kohe"
   1 Minute: "1 minut"
