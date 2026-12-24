@@ -1,6 +1,6 @@
 // @ts-check
 import { closeSync, existsSync, ftruncateSync, openSync, readdirSync, readFileSync, rmSync } from 'node:fs'
-import { realpath, rm } from 'node:fs/promises'
+import { realpath, rm, writeFile } from 'node:fs/promises'
 import { isAbsolute, join, relative, sep } from 'node:path'
 
 import { desktopDatastorePaths } from '../datastores/sqliteNode.js'
@@ -14,7 +14,7 @@ const INSTANCE_LOCK_ENTRIES = ['SingletonCookie', 'SingletonLock', 'SingletonSoc
 
 // Downloads, screenshots, thumbnails and backups, which the user can save in the
 // profile folder, or could before choosing another folder
-const SAVED_FILE = /\.(?:aac|avif|flac|gif|jpe?g|jxl|m4a|m4v|mka|mkv|mov|mp3|mp4|ogg|opus|png|srt|vtt|wav|weba|webm|webp|zip)$/i
+const SAVED_FILE = /\.(?:aac|ass|avif|flac|gif|jpe?g|jxl|lrc|m4a|m4v|mka|mkv|mov|mp3|mp4|ogg|opus|png|srt|vtt|wav|weba|webm|webp|zip)$/i
 // The app's own entries with such files, see tabs/TabPreviewStorage.js, ytDlpBinaries.js, appIcon.js and tray.js
 const APP_ENTRY = /^(?:tab-previews|yt-dlp|(?:app-icon(?:-[\da-f]{16})?|tray-icon|tray-iconTemplate)\.png)$/
 
@@ -51,8 +51,10 @@ export async function scheduleFactoryReset(userDataPath, savedPaths, undeletedPa
 }
 
 /** @param {string} userDataPath */
-export function cancelFactoryReset(userDataPath) {
-  return rm(join(userDataPath, MARKER), { force: true })
+export async function cancelFactoryReset(userDataPath) {
+  const marker = join(userDataPath, MARKER)
+  // The next start ignores an empty request, see finishFactoryReset.
+  await rm(marker, { force: true }).catch(() => writeFile(marker, ''))
 }
 
 /**
@@ -97,7 +99,7 @@ export function finishFactoryReset(userDataPath) {
     // as finished can't fail afterwards.
     request = openSync(marker, 'r+')
     const contents = readFileSync(request, 'utf8')
-    // An earlier start finished, but could not delete the marker.
+    // Empty when the reset finished or was canceled, but the marker could not be deleted
     if (contents !== '') {
       const { keptEntries, undeletedPaths: earlierPaths } = JSON.parse(contents)
       undeletedPaths.push(...earlierPaths)

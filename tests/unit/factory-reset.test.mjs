@@ -47,7 +47,7 @@ test('a factory reset keeps the files that the user saved in the profile folder'
       // Listed by the app, as the type of these files doesn't tell
       'Audio/Channel/song.custom', 'notes.custom',
       // In a folder that was chosen earlier, and in the profile folder itself
-      'Earlier/Channel/video.mp4', 'app-icon-example.png', 'opentubex-scheduled-backup.zip', 'screenshot.jxl', 'video.webm'
+      'Earlier/Channel/video.mp4', 'app-icon-example.png', 'Subtitles/video.ass', 'opentubex-scheduled-backup.zip', 'screenshot.jxl', 'video.lrc', 'video.webm'
     ],
     deleted: [
       'Cache/data_0', 'history.sqlite', 'unlisted.custom', 'tab-previews/1.jpg', 'yt-dlp/ffmpeg.zip',
@@ -120,10 +120,20 @@ test('a factory reset reports what it could not delete, and does not run again',
   assert.deepEqual((await readdir(profile)).sort(), ['locked', 'settings.sqlite'])
 })
 
+test('a canceled factory reset whose request cannot be deleted deletes nothing', { skip: process.platform === 'win32' || process.getuid() === 0 }, async t => {
+  const { profile } = await createFolders(t)
+  await writeFile(path.join(profile, 'settings.sqlite'), 'settings')
+  await scheduleFactoryReset(profile, [])
+  // Files in a read-only folder can change, but not go.
+  await chmod(profile, 0o500)
+  await cancelFactoryReset(profile).finally(() => chmod(profile, 0o700))
+  assert.deepEqual(finishFactoryReset(profile), [])
+  assert.deepEqual(await readdir(profile), ['settings.sqlite'])
+})
+
 test('a factory reset whose request cannot be deleted does not run again', { skip: process.platform === 'win32' || process.getuid() === 0 }, async t => {
   const { profile } = await createFolders(t)
   await scheduleFactoryReset(profile, [])
-  // Files in a read-only folder can change, but not go.
   await chmod(profile, 0o500)
   const undeletedPaths = finishFactoryReset(profile)
   await chmod(profile, 0o700)

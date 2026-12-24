@@ -13,6 +13,7 @@ import { isPortableBuild } from './applicationDataPaths'
 import path from 'path'
 import { createDesktopShareHandler, loadWindowsShare } from './desktopShare'
 import cp from 'child_process'
+import { once } from 'events'
 
 import {
   IpcChannels,
@@ -2090,13 +2091,19 @@ function runApp() {
     getAppUrl: (path, query) => createAppRouteUrl(ROOT_APP_URL, path, query)
   })
 
-  setupStorageIpc({ factoryReset })
+  setupStorageIpc({
+    // Windows that ask at the same time share one reset.
+    factoryReset: () => (factoryReset ??= startFactoryReset().catch(error => {
+      factoryReset = null
+      throw error
+    }))
+  })
 
   setupSubscriptionAutoRefreshIpc({ backgroundSubscriptions, updateBackgroundSubscriptionVisibility })
 
   let isRelaunching = false
 
-  function relaunch() {
+  async function relaunch() {
     // A second request would start a second instance
     if (isRelaunching) return
     isRelaunching = true
@@ -2129,6 +2136,8 @@ function runApp() {
         // `app.relaunch` doesn't work because of FUSE limitations
         // Spawn a new process using the APPIMAGE env variable
         const subprocess = cp.spawn(APPIMAGE, { detached: true, stdio: 'ignore' })
+        // Rejects if the AppImage is gone, for example after the user moved it
+        await once(subprocess, 'spawn')
         subprocess.unref()
       }
     } catch (error) {
@@ -2141,8 +2150,11 @@ function runApp() {
     app.quit()
   }
 
+  /** @type {Promise<boolean> | null} */
+  let factoryReset = null
+
   /** Restarts the app, which deletes its data before it opens it again. */
-  async function factoryReset() {
+  async function startFactoryReset() {
     // First, as a live recording that ends now becomes one of the user's files.
     const undeletedPaths = await discardUnfinishedYtDlpDownloads()
     try {
@@ -2152,16 +2164,18 @@ function runApp() {
       ], undeletedPaths)
       // Shortcuts outside the profile folder would keep pointing to an icon in it.
       await appIcon.set(null).catch(error => console.error('Could not restore the app icon', error))
-      relaunch()
+      await relaunch()
     } catch (error) {
-      await cancelFactoryReset(userDataPath)
       resumeYtDlpDownloads()
+      await cancelFactoryReset(userDataPath)
       throw error
     }
     return true
   }
 
-  onTrusted(IpcChannels.RELAUNCH_REQUEST, () => relaunch())
+  onTrusted(IpcChannels.RELAUNCH_REQUEST, () => {
+    relaunch().catch(error => console.error('Could not restart the app', error))
+  })
   handleTrusted(IpcChannels.CONFIRM_RESTART, (event) => (
     confirmRestartWithRunningDownloads(BrowserWindow.fromWebContents(event.sender))
   ))
@@ -2319,7 +2333,7 @@ function runApp() {
         } else {
           await asyncFs.writeFile(markerPath, '')
         }
-        relaunch()
+        await relaunch()
       } catch (error) {
         console.error(`Failed to toggle ${channel}`, error)
       }
