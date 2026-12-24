@@ -118,12 +118,15 @@ export async function setupTabsIPC(options = {}) {
     // Claim every session before the first replacement awaits, so a window
     // that opens meanwhile, such as a reopened closed window, takes none of
     // them, and no window saves its current tabs to the session it now has.
-    for (const [liveManager, session] of assignments) liveManager.claimSyncSession(session.sessionId)
+    // The other windows keep theirs, but don't save tabs that are about to move.
+    for (const liveManager of liveManagers) {
+      liveManager.claimSyncSession(assignments.get(liveManager)?.sessionId ?? liveManager.sessionId)
+    }
     // Turning tabs off or on meanwhile waits, so every window takes its session
     return TabManager.runSyncApply(async () => {
       const assignedManagers = new Map(Array.from(assignments, ([liveManager, session]) => [session.sessionId, liveManager]))
       // Windows that got no synced session stay open, and keep the tabs that aren't in one
-      const otherManagers = Array.from(TabManager.getAll()).filter(liveManager => !assignments.has(liveManager))
+      const otherManagers = liveManagers.filter(liveManager => !assignments.has(liveManager))
       try {
         // First, so that all windows change or none
         if (!await replaceAllTabSessions([
@@ -146,6 +149,10 @@ export async function setupTabsIPC(options = {}) {
         ])) return false
 
         const restoreNavigationHistory = await getStoredRememberTabNavigationHistory()
+        // The user reopened a window that tabs were about to move to. The next sync finds it open
+        if (Array.from(TabManager.getAll()).some(liveManager => !liveManagers.includes(liveManager) &&
+          validSessions.some(session => session.sessionId === liveManager.sessionId))) return false
+
         // All at once, so the user can't open a page in a tab that has left one window and not reached the other
         const shownSessions = withOpenedPages(validSessions)
         for (const session of shownSessions) {
@@ -163,11 +170,11 @@ export async function setupTabsIPC(options = {}) {
           ...shownSessions.filter(session => !openSessionIds.has(session.sessionId))
         ])
       } finally {
-        for (const liveManager of assignments.keys()) {
+        for (const liveManager of liveManagers) {
           // A failed replacement would otherwise keep holding the later windows' saves
           liveManager.releaseSyncSessionClaim()
           // What the claim held, and what a failed save left out
-          liveManager._scheduleSessionSave()
+          if (!liveManager.browserWindow.isDestroyed()) liveManager._scheduleSessionSave()
         }
       }
     })
