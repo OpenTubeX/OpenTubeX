@@ -460,7 +460,10 @@ watch([dialog, () => props.enabled, () => props.open, docked, fullscreenElement,
       updatePlayerCover()
       emit('resume')
     }
-    if (docked.value) element.querySelector('button')?.focus({ preventScroll: true })
+    if (docked.value) {
+      const start = element.querySelector('[autofocus]') ?? element.querySelector('button')
+      start?.focus({ preventScroll: true })
+    }
   } else if ((!enabled || !open) && !element.open && bottomSheetOpen.value) {
     // Closed again before the bottom sheet's dialog opened.
     bottomSheetOpen.value = false

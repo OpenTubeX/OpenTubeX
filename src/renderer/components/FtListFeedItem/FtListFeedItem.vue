@@ -1141,6 +1141,8 @@ const quickBookmarkItem = computed(() => showQuickBookmarkButton.value
       icon: playlistSaving.quickBookmarkIcon.value,
       pressed: playlistSaving.isQuickBookmarked.value,
       enabled: true,
+      // A held remote button starts here, as on YouTube videos.
+      televisionFocus: true,
       run: () => playlistSaving.toggleQuickBookmark()
     }
   : null)

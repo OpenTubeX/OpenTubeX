@@ -42,6 +42,7 @@
           role="listbox"
           :aria-label="t('User Playlists.Add to Playlist')"
         >
+          <!-- eslint-disable vuejs-accessibility/no-autofocus -->
           <li
             v-for="playlist in filteredPlaylists"
             :key="playlist._id"
@@ -51,6 +52,7 @@
             :aria-selected="containedIds.has(playlist._id)"
             :aria-disabled="refusesVideo(playlist)"
             tabindex="0"
+            :autofocus="playlist._id === televisionStartId"
             @click="togglePlaylist(playlist)"
             @keydown.enter.prevent="togglePlaylist(playlist)"
             @keydown.space.prevent="togglePlaylist(playlist)"
@@ -79,6 +81,7 @@
               fixed-width
             />
           </li>
+          <!-- eslint-enable vuejs-accessibility/no-autofocus -->
         </ul>
       </div>
       <button
@@ -99,7 +102,7 @@
 <script setup>
 import FtInput from '../FtInput/FtInput.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, inject, onBeforeUnmount, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
@@ -189,7 +192,14 @@ const initialOrder = shallowRef(sortedPlaylistIds())
 // Startup reads the playlists after the first paint, so the order is frozen once they are read.
 if (store.state.playlists.playlistsDeferred) {
   store.dispatch('ensurePlaylistsLoaded')
-    .then(() => { initialOrder.value = sortedPlaylistIds() })
+    .then(async () => {
+      initialOrder.value = sortedPlaylistIds()
+      // The picker may have opened before it had a playlist to start on. Leave
+      // the focus alone once it moved into the picker, such as to the search.
+      await nextTick()
+      if (root.value?.contains(document.activeElement)) return
+      listContent.value?.querySelector('[autofocus]')?.focus({ preventScroll: true })
+    })
     .catch(console.error)
 }
 
@@ -252,6 +262,11 @@ function playlistThumbnail(playlist) {
 function refusesVideo(playlist) {
   return !containedIds.value.has(playlist._id) && !playlistTakesVideo(playlist, props.videoData.videoId)
 }
+
+/** A TV remote starts on the first playlist, as typing a search takes it many presses. */
+const televisionStartId = computed(() => store.getters.getTelevision
+  ? filteredPlaylists.value.find(playlist => !refusesVideo(playlist))?._id
+  : null)
 
 /**
  * @param {object} playlist

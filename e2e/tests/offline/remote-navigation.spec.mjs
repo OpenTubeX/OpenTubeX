@@ -183,3 +183,84 @@ test.describe('with a watched video', () => {
     await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
   })
 })
+
+test.describe('with a quick bookmark playlist', () => {
+  test.use({
+    seed: {
+      history: [{
+        _id: 'jNQXAC9IVRw',
+        videoId: 'jNQXAC9IVRw',
+        title: 'Remote control test video',
+        author: 'Test Channel',
+        authorId: 'UC0000000000000000000000',
+        published: 1700000000000,
+        timeWatched: 1700000000000,
+        description: '',
+        viewCount: 1234,
+        lengthSeconds: 60,
+        watchProgress: 10,
+        isWatched: false,
+        isLive: false,
+        type: 'video'
+      }]
+    }
+  })
+
+  const watchLaterIds = page => page.evaluate(() => window.$store.getters.getPlaylist('watchLater').videos.map(video => video.videoId))
+
+  test('a held TV remote\'s center and one more press save a video to the quick bookmark playlist, and the same remove it', async ({ page, attachScreenshot }) => {
+    await goTo(page, 'history')
+    await page.evaluate(() => window.$store.dispatch('updateActiveQuickBookmarkTarget', 'watchLater'))
+    await useTelevision(page)
+    const title = page.locator('.ft-list-video .title').first()
+    const menu = page.locator('.mobileLinkActions')
+    const quickBookmark = menu.locator('.mobileThumbnailActionRow button[data-television-focus]')
+
+    for (const saved of [true, false]) {
+      await title.focus()
+      await page.keyboard.down('Enter')
+      await page.keyboard.down('Enter')
+      await page.keyboard.up('Enter')
+      await expect(menu).toBeVisible()
+      await expect(quickBookmark).toBeFocused()
+      await expect(quickBookmark).toHaveAttribute('aria-checked', String(!saved))
+      if (saved) await attachScreenshot('held video menu on a TV, the quick bookmark focused')
+      await page.keyboard.press('Enter')
+      await expect(menu).toHaveCount(0)
+      await expect.poll(() => watchLaterIds(page)).toEqual(saved ? ['jNQXAC9IVRw'] : [])
+    }
+  })
+
+  test('the playlist pickers on a TV start on the first playlist instead of the search', async ({ page }) => {
+    await goTo(page, 'history')
+    await useTelevision(page)
+
+    // Save in a held video's menu
+    await page.locator('.ft-list-video .title').first().focus()
+    await page.keyboard.down('Enter')
+    await page.keyboard.down('Enter')
+    await page.keyboard.up('Enter')
+    await page.locator('.mobileLinkActions').getByRole('menuitem', { name: 'Save, Add to Playlist' }).focus()
+    await page.keyboard.press('Enter')
+    const row = page.locator('.addToPlaylistDropdown').getByRole('option').first()
+    await expect(row).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(row).toHaveAttribute('aria-selected', 'true')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.addToPlaylistDropdown')).toHaveCount(0)
+
+    // The prompt for several videos, also after creating a playlist from it
+    await page.evaluate(() => window.$store.dispatch('showAddToPlaylistPromptForManyVideos', {
+      videos: ['aaaaaaaaaaa', 'bbbbbbbbbbb'].map(videoId => ({ videoId, title: videoId, author: 'Test Channel', lengthSeconds: 60 }))
+    }))
+    const first = page.locator('.playlists-container .ft-playlist-selector').first()
+    await expect(first).toBeFocused()
+    await page.getByRole('button', { name: 'Create New Playlist' }).focus()
+    await page.keyboard.press('Enter')
+    await page.locator('.playlistNameInput input').fill('Created on a TV')
+    await page.getByRole('button', { name: 'Create', exact: true }).focus()
+    await page.keyboard.press('Enter')
+    await expect(first).toContainText('Created on a TV')
+    await expect(first).toBeFocused()
+  })
+})
