@@ -10,6 +10,7 @@ import { isExternalMediaHistoryId } from '../renderer/helpers/externalMediaHisto
 import { setDataScope } from '../datastores/handlers/dataScope.js'
 import { dataScopeLoading } from '../renderer/helpers/sync-data-scope.js'
 import { refreshSubscriptionFeed } from '../renderer/helpers/subscriptionFeedRefresh.js'
+import { getSubscriptionsForFeed } from '../renderer/helpers/subscription-channels'
 import { subscribeToChannel, unsubscribeFromChannel } from '../renderer/helpers/channel-subscriptions.js'
 import { ToastEventBus } from '../renderer/helpers/utils'
 import { hasReachedWatchedThreshold, isHistoryEntryWatched } from '../history.js'
@@ -195,7 +196,7 @@ const triedChannels = new Set()
  * @param {{ refresh?: boolean }} input
  */
 export async function feed({ refresh = false }) {
-  const channelIds = store.getters.getActiveFeedSubscriptions.map(channel => channel.id)
+  const channelIds = getSubscriptionsForFeed(store.getters.getActiveFeedSubscriptions, 'videos').map(channel => channel.id)
   // The app asks again with every change, so a feed that stays empty loads once
   const isUnloaded = store.getters.getSubscriptionVideosFeed.videos.length === 0 &&
     channelIds.some(id => !triedChannels.has(id) && !store.getters.getVideoCache[id]?.videos)
