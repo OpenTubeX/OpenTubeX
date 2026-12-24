@@ -1627,6 +1627,11 @@ Settings:
     Tab Sessions Description: Filele deschise pe care OpenTubeX le restaurează la următoarea pornire și filele închise recent pe care le puteți redeschide.
     Live Reminders: Mementouri pentru transmisiuni în direct
     Live Reminders Description: Transmisiunile în direct și premierele programate pentru care ați cerut notificări.
+    Factory Reset: "Revenire la setările din fabrică"
+    Factory Reset Description: "Șterge toate setările, profilurile, abonamentele, playlisturile, istoricele, conectările, cache-urile și descărcările neterminate de pe acest dispozitiv, astfel încât OpenTubeX să pornească la fel ca prima dată."
+    Factory Reset Confirmation: "Resetezi OpenTubeX și ștergi toate datele sale de pe acest dispozitiv?"
+    Factory Reset Warning: "Acțiunea nu poate fi anulată, așa că exportă mai întâi o copie de rezervă dacă vrei să îți păstrezi datele. Descărcările finalizate, alte fișiere pe care le-ai salvat și datele de pe un server de sincronizare rămân."
+    Factory Reset Closing Hint: "OpenTubeX se închide apoi. Deschide-l din nou pentru a începe de la zero."
   Subscription Settings:
     Advanced: Avansat
     Pin Header While Scrolling: "Fixează antetul paginii la derulare"
@@ -2238,6 +2243,8 @@ Settings:
       Enable Sync: "alte dispozitive, telefon, calculator, sincronizare"
     Data Settings:
       Export backup: "mutare pe un dispozitiv nou, salvare date, copie de rezervă"
+    Storage Settings:
+      Factory Reset: "șterge tot, șterge toate datele, începe de la zero"
   Turn On Above: Activează „{setting}” mai sus pentru a modifica această opțiune.
 Tutorial:
   Skip: Omite

@@ -13,6 +13,7 @@ import { isPortableBuild } from './applicationDataPaths'
 import path from 'path'
 import { createDesktopShareHandler, loadWindowsShare } from './desktopShare'
 import cp from 'child_process'
+import { once } from 'events'
 
 import {
   IpcChannels,
@@ -52,7 +53,7 @@ import { createPlatformLiveNotifier, normalizeLiveConfiguration } from './platfo
 import { getTwitchLiveAutoplayRoute } from '../twitchFollows'
 import { parseTwitchChannelLogin } from '../twitchUrls'
 import { isLiveAutoplayTab } from './tabs/tabRoutes'
-import { getRunningYtDlpDownloadCount, isYtDlpStoryboardUrl, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, shutdownYtDlpDownloads } from './ytDlp'
+import { discardUnfinishedYtDlpDownloads, getRunningYtDlpDownloadCount, getYtDlpDownloadPaths, isYtDlpStoryboardUrl, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, resumeYtDlpDownloads, shutdownYtDlpDownloads } from './ytDlp'
 import { applyYtDlpPlaybackCacheSettings } from './ytDlpPlaybackCache'
 import { generatePoToken, mintPoTokenFromAttestation } from './poTokenGenerator'
 import { disableSpellChecker } from './spellChecker'
@@ -77,6 +78,7 @@ import { setupVideoMetadataCacheIpc } from './videoMetadataCache'
 import { setupRemovedVideosIpc } from './removedVideos'
 import { setupDockMedia } from './dockMedia'
 import { setupStorageIpc } from './storage'
+import { cancelFactoryReset, finishFactoryReset, scheduleFactoryReset } from './factoryReset'
 import {
   createKdeWaylandWindowStateBackend,
   isWaylandPlatform as detectWaylandPlatform,
@@ -144,9 +146,21 @@ if (process.argv.includes('--version')) {
   if (process.env.NODE_ENV !== 'development' && !app.requestSingleInstanceLock()) {
     app.exit()
   } else {
+    const undeletedPaths = finishFactoryReset(app.getPath('userData'))
     baseHandlers.loadDatastores()
     runApp()
+    if (undeletedPaths.length > 0) app.whenReady().then(() => showIncompleteFactoryReset(undeletedPaths))
   }
+}
+
+/** @param {string[]} undeletedPaths */
+async function showIncompleteFactoryReset(undeletedPaths) {
+  const t = await getMainTranslator()
+  await dialog.showMessageBox({
+    type: 'warning',
+    message: t('Settings.Storage Settings.Cleanup Failed'),
+    detail: undeletedPaths.join('\n')
+  })
 }
 
 function printHelp() {
@@ -2077,13 +2091,19 @@ function runApp() {
     getAppUrl: (path, query) => createAppRouteUrl(ROOT_APP_URL, path, query)
   })
 
-  setupStorageIpc()
+  setupStorageIpc({
+    // Windows that ask at the same time share one reset.
+    factoryReset: () => (factoryReset ??= startFactoryReset().catch(error => {
+      factoryReset = null
+      throw error
+    }))
+  })
 
   setupSubscriptionAutoRefreshIpc({ backgroundSubscriptions, updateBackgroundSubscriptionVisibility })
 
   let isRelaunching = false
 
-  function relaunch() {
+  async function relaunch() {
     // A second request would start a second instance
     if (isRelaunching) return
     isRelaunching = true
@@ -2116,6 +2136,8 @@ function runApp() {
         // `app.relaunch` doesn't work because of FUSE limitations
         // Spawn a new process using the APPIMAGE env variable
         const subprocess = cp.spawn(APPIMAGE, { detached: true, stdio: 'ignore' })
+        // Rejects if the AppImage is gone, for example after the user moved it
+        await once(subprocess, 'spawn')
         subprocess.unref()
       }
     } catch (error) {
@@ -2128,7 +2150,32 @@ function runApp() {
     app.quit()
   }
 
-  onTrusted(IpcChannels.RELAUNCH_REQUEST, () => relaunch())
+  /** @type {Promise<boolean> | null} */
+  let factoryReset = null
+
+  /** Restarts the app, which deletes its data before it opens it again. */
+  async function startFactoryReset() {
+    // First, as a live recording that ends now becomes one of the user's files.
+    const undeletedPaths = await discardUnfinishedYtDlpDownloads()
+    try {
+      await scheduleFactoryReset(userDataPath, [
+        ...Object.values(await readSettings(['ytDlpDownloadFolderPath', 'thumbnailFolderPath', 'screenshotFolderPath', 'scheduledBackupFolderPath'])),
+        ...await getYtDlpDownloadPaths()
+      ], undeletedPaths)
+      // Shortcuts outside the profile folder would keep pointing to an icon in it.
+      await appIcon.set(null).catch(error => console.error('Could not restore the app icon', error))
+      await relaunch()
+    } catch (error) {
+      resumeYtDlpDownloads()
+      await cancelFactoryReset(userDataPath)
+      throw error
+    }
+    return true
+  }
+
+  onTrusted(IpcChannels.RELAUNCH_REQUEST, () => {
+    relaunch().catch(error => console.error('Could not restart the app', error))
+  })
   handleTrusted(IpcChannels.CONFIRM_RESTART, (event) => (
     confirmRestartWithRunningDownloads(BrowserWindow.fromWebContents(event.sender))
   ))
@@ -2286,7 +2333,7 @@ function runApp() {
         } else {
           await asyncFs.writeFile(markerPath, '')
         }
-        relaunch()
+        await relaunch()
       } catch (error) {
         console.error(`Failed to toggle ${channel}`, error)
       }

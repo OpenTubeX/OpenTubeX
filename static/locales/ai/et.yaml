@@ -1498,6 +1498,11 @@ Settings:
     Tab Sessions Description: Avatud vahekaardid, mille OpenTubeX järgmisel käivitamisel taastab, ja hiljuti suletud vahekaardid, mida saad uuesti avada.
     Live Reminders: Otseülekannete meeldetuletused
     Live Reminders Description: Ajastatud otseülekanded ja esilinastused, mille kohta palusid teavitust.
+    Factory Reset: "Tehaseseadete taastamine"
+    Factory Reset Description: "Kustutab sellest seadmest kõik seaded, profiilid, tellimused, esitusloendid, ajalood, sisselogimised, vahemälud ja lõpetamata allalaadimised, nii et OpenTubeX käivitub nagu esimesel korral."
+    Factory Reset Confirmation: "Kas lähtestada OpenTubeX ja kustutada kõik selle andmed sellest seadmest?"
+    Factory Reset Warning: "Seda ei saa tagasi võtta, seega ekspordi enne varukoopia, kui soovid oma andmed alles jätta. Lõpetatud allalaadimised, muud salvestatud failid ja andmed sünkroonimisserveris jäävad alles."
+    Factory Reset Closing Hint: "OpenTubeX sulgub seejärel. Alustamiseks ava see uuesti."
   Subscription Settings:
     Advanced: Täpsemad seaded
     Pin Header While Scrolling: "Kinnita lehe päis kerimisel"
@@ -2107,6 +2112,8 @@ Settings:
       Enable Sync: "teised seadmed, telefon, arvuti"
     Data Settings:
       Export backup: "uude seadmesse kolimine, varukoopia, andmete salvestamine"
+    Storage Settings:
+      Factory Reset: "kustuta kõik, kustuta kõik andmed, alusta otsast"
   Turn On Above: Selle muutmiseks lülita ülal sisse „{setting}“.
 Tutorial:
   Skip: Jäta vahele

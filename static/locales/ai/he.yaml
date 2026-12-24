@@ -1643,6 +1643,11 @@ Settings:
     Tab Sessions Description: הכרטיסיות הפתוחות ש-OpenTubeX משחזר בהפעלה הבאה, והכרטיסיות שנסגרו לאחרונה שאפשר לפתוח מחדש.
     Live Reminders: תזכורות לשידורים חיים
     Live Reminders Description: שידורים חיים ובכורות מתוזמנים שביקשתם לקבל עליהם התראה.
+    Factory Reset: "איפוס להגדרות היצרן"
+    Factory Reset Description: "מוחק את כל ההגדרות, הפרופילים, המינויים, רשימות ההשמעה, ההיסטוריות, ההתחברויות, המטמונים וההורדות שלא הושלמו במכשיר הזה, כך ש-OpenTubeX יתחיל כמו בפעם הראשונה."
+    Factory Reset Confirmation: "לאפס את OpenTubeX ולמחוק את כל הנתונים שלו במכשיר הזה?"
+    Factory Reset Warning: "אי אפשר לבטל את הפעולה הזאת, לכן כדאי לייצא קודם גיבוי אם רוצים לשמור את הנתונים. הורדות שהושלמו, קבצים אחרים ששמרת ונתונים בשרת סנכרון יישארו."
+    Factory Reset Closing Hint: "OpenTubeX ייסגר לאחר מכן. יש לפתוח אותו שוב כדי להתחיל מחדש."
   Subscription Settings:
     Advanced: מתקדם
     Pin Header While Scrolling: "הצמדת כותרת העמוד בזמן גלילה"
@@ -2273,6 +2278,8 @@ Settings:
       Enable Sync: "מכשירים אחרים, טלפון, מחשב"
     Data Settings:
       Export backup: "מעבר למכשיר חדש, שמירת נתונים, גיבוי"
+    Storage Settings:
+      Factory Reset: "למחוק הכול, מחיקת כל הנתונים, להתחיל מחדש"
   Turn On Above: כדי לשנות זאת, יש להפעיל את "{setting}" למעלה.
 Tutorial:
   Skip: דילוג

@@ -1740,6 +1740,11 @@ Settings:
     Tab Sessions Description: وہ کھلے ٹیبز جنہیں OpenTubeX اگلی بار شروع ہونے پر بحال کرتا ہے، اور حال ہی میں بند کیے گئے ٹیبز جنہیں آپ دوبارہ کھول سکتے ہیں۔
     Live Reminders: لائیو اسٹریم کی یاد دہانیاں
     Live Reminders Description: طے شدہ لائیو اسٹریمز اور پریمیئرز جن کے بارے میں آپ نے مطلع کیے جانے کی درخواست کی۔
+    Factory Reset: "فیکٹری ری سیٹ"
+    Factory Reset Description: "اس ڈیوائس پر تمام ترتیبات، پروفائلز، سبسکرپشنز، پلے لسٹس، ہسٹریز، سائن اِنز، کیشے اور نامکمل ڈاؤن لوڈز حذف کرتا ہے تاکہ OpenTubeX پہلی بار کی طرح شروع ہو۔"
+    Factory Reset Confirmation: "OpenTubeX کو ری سیٹ کریں اور اس ڈیوائس پر اس کا تمام ڈیٹا حذف کریں؟"
+    Factory Reset Warning: "یہ عمل واپس نہیں ہو سکتا، اس لیے اگر آپ اپنا ڈیٹا رکھنا چاہتے ہیں تو پہلے بیک اپ ایکسپورٹ کریں۔ مکمل ڈاؤن لوڈز، آپ کی محفوظ کردہ دیگر فائلیں اور سنک سرور پر موجود ڈیٹا برقرار رہتا ہے۔"
+    Factory Reset Closing Hint: "اس کے بعد OpenTubeX بند ہو جاتا ہے۔ نئے سرے سے شروع کرنے کے لیے اسے دوبارہ کھولیں۔"
   Subscription Settings:
     Advanced: ایڈوانسڈ
     Pin Header While Scrolling: "اسکرول کرتے وقت صفحے کا ہیڈر پن کریں"
@@ -2374,6 +2379,8 @@ Settings:
       Enable Sync: "دوسرے آلات, فون, کمپیوٹر"
     Data Settings:
       Export backup: "نئے آلے پر منتقل کریں, ڈیٹا محفوظ کریں, بیک اپ"
+    Storage Settings:
+      Factory Reset: "سب کچھ مٹائیں, تمام ڈیٹا حذف کریں, نئے سرے سے شروع کریں"
   Turn On Above: اسے بدلنے کے لیے اوپر “{setting}” آن کریں۔
 Tutorial:
   Skip: چھوڑیں

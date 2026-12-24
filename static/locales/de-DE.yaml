@@ -1903,6 +1903,11 @@ Settings:
     Live Reminders Description: Geplante Livestreams und Premieren, über die du benachrichtigt werden möchtest.
     Cleanup Complete: Speicherbereinigung abgeschlossen
     Cleanup Failed: Speicherbereinigung fehlgeschlagen
+    Factory Reset: "Auf Werkseinstellungen zurücksetzen"
+    Factory Reset Description: "Löscht alle Einstellungen, Profile, Abos, Playlists, Verläufe, Anmeldungen, Caches und unfertigen Downloads auf diesem Gerät, sodass OpenTubeX wie beim ersten Mal startet."
+    Factory Reset Confirmation: "OpenTubeX zurücksetzen und alle seine Daten auf diesem Gerät löschen?"
+    Factory Reset Warning: "Das kann nicht rückgängig gemacht werden. Exportiere vorher eine Sicherung, wenn du deine Daten behalten möchtest. Fertige Downloads, andere von dir gespeicherte Dateien und Daten auf einem Sync-Server bleiben erhalten."
+    Factory Reset Closing Hint: "OpenTubeX wird danach geschlossen. Öffne es wieder, um neu anzufangen."
   Data Settings:
     Scheduled backups: "Geplante Sicherungen"
     Scheduled backup description: "Vollständige ZIP-Sicherungen erstellen, während OpenTubeX geöffnet ist. Verpasste Sicherungen werden beim Start nachgeholt. Die Begrenzung gilt nur für geplante Sicherungen in diesem Ordner."
@@ -2847,6 +2852,8 @@ Settings:
       Enable Sync: "andere geräte, handy, smartphone, computer"
     Data Settings:
       Export backup: "auf neues gerät umziehen, sichern, daten sichern"
+    Storage Settings:
+      Factory Reset: "alles löschen, alle daten löschen, werksreset, neu anfangen"
 About:
   #On About page
   About: Über

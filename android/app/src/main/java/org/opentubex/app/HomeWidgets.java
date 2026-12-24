@@ -255,6 +255,13 @@ final class HomeWidgets {
         }
     }
 
+    /** Removes what the widgets show of the library. Call off the main thread. */
+    static void clear(Context context) throws JSONException {
+        setContinueWatching(context, List.of(), null);
+        setDownloads(context, List.of(), null);
+        setWatchTime(context, Map.of());
+    }
+
     private static final Class<?>[] PROVIDERS = {
         ContinueWatchingWidgetProvider.class, QuickAccessWidgetProvider.class,
         WatchTimeWidgetProvider.class, RecentDownloadsWidgetProvider.class,

@@ -104,6 +104,15 @@ public class AppIconPlugin extends Plugin {
         }
     }
 
+    /** Selects the icon the app is installed with. */
+    static void reset(Context context) throws PackageManager.NameNotFoundException {
+        for (ActivityInfo alias : aliases(context)) {
+            String name = alias.name.substring(PREFIX.length());
+            // The manifest's state, which the app does not change
+            if (alias.enabled && !name.equals(current(context))) select(context, name);
+        }
+    }
+
     @SuppressWarnings("deprecation")
     static Drawable loadCurrentIcon(Context context) throws PackageManager.NameNotFoundException {
         return context.getPackageManager().getActivityInfo(

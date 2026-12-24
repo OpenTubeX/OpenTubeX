@@ -1631,6 +1631,11 @@ Settings:
     Tab Sessions Description: Y tabiau agored y mae OpenTubeX yn eu hadfer y tro nesaf y bydd yn cychwyn, a'r rhai a gaewyd yn ddiweddar y gallwch eu hailagor.
     Live Reminders: Nodiadau atgoffa ffrydiau byw
     Live Reminders Description: Ffrydiau byw a premières wedi'u hamserlennu y gofynnoch am gael eich hysbysu amdanynt.
+    Factory Reset: "Ailosod ffatri"
+    Factory Reset Description: "Mae'n dileu'r holl osodiadau, proffiliau, tanysgrifiadau, rhestrau chwarae, hanesion, mewngofnodion, storfeydd dros dro a lawrlwythiadau heb eu gorffen ar y ddyfais hon, fel bod OpenTubeX yn cychwyn fel y tro cyntaf."
+    Factory Reset Confirmation: "Ailosod OpenTubeX a dileu ei holl ddata ar y ddyfais hon?"
+    Factory Reset Warning: "Does dim modd dadwneud hyn, felly allforiwch gopi wrth gefn yn gyntaf os ydych am gadw eich data. Mae lawrlwythiadau gorffenedig, ffeiliau eraill a gadwoch a data ar weinydd cysoni yn aros."
+    Factory Reset Closing Hint: "Mae OpenTubeX yn cau wedyn. Agorwch ef eto i ddechrau o'r newydd."
   Subscription Settings:
     Advanced: Uwch
     Pin Header While Scrolling: "Pinio pennyn y dudalen wrth sgrolio"
@@ -2247,6 +2252,8 @@ Settings:
       Enable Sync: "dyfeisiau eraill, ffôn, cyfrifiadur"
     Data Settings:
       Export backup: "symud i ddyfais newydd, cadw data, copi wrth gefn"
+    Storage Settings:
+      Factory Reset: "dileu popeth, dileu'r holl ddata, dechrau eto"
   Turn On Above: Trowch ‘{setting}’ ymlaen uchod i newid hyn.
 Tutorial:
   Skip: Hepgor

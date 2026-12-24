@@ -23,7 +23,10 @@
       />
       <code dir="ltr">{{ location }}</code>
     </p>
-    <strong class="storageSize">{{ size }}</strong>
+    <strong
+      v-if="size"
+      class="storageSize"
+    >{{ size }}</strong>
     <div class="storageControls">
       <div
         v-if="$slots.setting"
@@ -44,7 +47,7 @@ import { FtIcon } from '@opentubex/icons'
 defineProps({
   icon: { type: Array, required: true },
   title: { type: String, required: true },
-  size: { type: String, required: true },
+  size: { type: String, default: '' },
   description: { type: String, required: true },
   location: { type: String, default: '' },
   locationIsDirectory: { type: Boolean, default: false }

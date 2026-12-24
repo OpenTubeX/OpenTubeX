@@ -1628,6 +1628,11 @@ Settings:
     Tab Sessions Description: OpenTubeX 會在下次啟動時還原的已開啟分頁，以及你可以重新開啟的最近關閉分頁。
     Live Reminders: 直播提醒
     Live Reminders Description: 你要求接收通知的已排定直播和首映。
+    Factory Reset: "恢復原廠設定"
+    Factory Reset Description: "刪除此裝置上的所有設定、設定檔、訂閱、播放清單、記錄、登入資訊、快取和未完成的下載，讓 OpenTubeX 像第一次啟動時一樣。"
+    Factory Reset Confirmation: "要重設 OpenTubeX 並刪除其在此裝置上的所有資料嗎？"
+    Factory Reset Warning: "此操作無法復原。如果想保留資料，請先匯出備份。已完成的下載、你儲存的其他檔案以及同步伺服器上的資料會保留。"
+    Factory Reset Closing Hint: "完成後 OpenTubeX 會關閉。再次開啟即可重新開始。"
   Subscription Settings:
     Advanced: 進階
     Pin Header While Scrolling: "捲動時固定頁面標題列"
@@ -2237,6 +2242,8 @@ Settings:
       Enable Sync: "其他裝置, 手機, 電腦"
     Data Settings:
       Export backup: "移轉到新裝置, 換機, 儲存資料, 備份"
+    Storage Settings:
+      Factory Reset: "清除全部, 刪除所有資料, 初始化, 重新開始"
   Turn On Above: 在上方開啟「{setting}」即可變更此項目。
 Tutorial:
   Skip: 略過

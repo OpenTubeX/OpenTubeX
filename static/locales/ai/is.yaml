@@ -1630,6 +1630,11 @@ Settings:
     Tab Sessions Description: Opnu fliparnir sem OpenTubeX endurheimtir við næstu ræsingu og nýlega lokaðir flipar sem þú getur opnað aftur.
     Live Reminders: Áminningar um beinar útsendingar
     Live Reminders Description: Áætlaðar beinar útsendingar og frumsýningar sem þú baðst um að fá tilkynningu um.
+    Factory Reset: "Núllstilla á upphafsstöðu"
+    Factory Reset Description: "Eyðir öllum stillingum, notandasniðum, áskriftum, spilunarlistum, ferlum, innskráningum, skyndiminni og ókláruðum niðurhölum á þessu tæki, svo að OpenTubeX ræsist eins og í fyrsta sinn."
+    Factory Reset Confirmation: "Núllstilla OpenTubeX og eyða öllum gögnum þess á þessu tæki?"
+    Factory Reset Warning: "Ekki er hægt að afturkalla þetta, svo flyttu fyrst út öryggisafrit ef þú vilt halda gögnunum þínum. Kláruð niðurhöl, aðrar skrár sem þú vistaðir og gögn á samstillingarþjóni haldast."
+    Factory Reset Closing Hint: "OpenTubeX lokast á eftir. Opnaðu það aftur til að byrja upp á nýtt."
   Subscription Settings:
     Advanced: Ítarlegt
     Pin Header While Scrolling: "Festa síðuhaus við skrun"
@@ -2243,6 +2248,8 @@ Settings:
       Enable Sync: "önnur tæki, sími, tölva"
     Data Settings:
       Export backup: "flytja í nýtt tæki, vista gögn, öryggisafrit"
+    Storage Settings:
+      Factory Reset: "eyða öllu, eyða öllum gögnum, byrja upp á nýtt"
   Turn On Above: Kveiktu á „{setting}“ hér fyrir ofan til að breyta þessu.
 Tutorial:
   Skip: Sleppa

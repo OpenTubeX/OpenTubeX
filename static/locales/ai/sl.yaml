@@ -1857,6 +1857,11 @@ Settings:
     Tab Sessions Description: Odprti zavihki, ki jih OpenTubeX obnovi ob naslednjem zagonu, in nedavno zaprti, ki jih lahko znova odprete.
     Live Reminders: Opomniki za prenose v živo
     Live Reminders Description: Načrtovani prenosi v živo in premiere, o katerih ste želeli prejeti obvestilo.
+    Factory Reset: "Ponastavitev na tovarniške nastavitve"
+    Factory Reset Description: "Izbriše vse nastavitve, profile, naročnine, sezname predvajanja, zgodovine, prijave, predpomnilnike in nedokončene prenose v tej napravi, da se OpenTubeX zažene kot prvič."
+    Factory Reset Confirmation: "Želite ponastaviti OpenTubeX in izbrisati vse njegove podatke v tej napravi?"
+    Factory Reset Warning: "Tega ni mogoče razveljaviti, zato najprej izvozite varnostno kopijo, če želite obdržati svoje podatke. Dokončani prenosi, druge datoteke, ki ste jih shranili, in podatki v strežniku za sinhronizacijo ostanejo."
+    Factory Reset Closing Hint: "OpenTubeX se nato zapre. Znova ga odprite, da začnete od začetka."
   Subscription Settings:
     Advanced: Napredno
     Pin Header While Scrolling: "Pripni glavo strani med drsenjem"
@@ -2565,6 +2570,8 @@ Settings:
       Enable Sync: "druge naprave, telefon, računalnik"
     Data Settings:
       Export backup: "prenos na novo napravo, shrani podatke, varnostna kopija"
+    Storage Settings:
+      Factory Reset: "izbriši vse, izbriši vse podatke, začni znova"
   Turn On Above: Če želite to spremeniti, zgoraj vklopite »{setting}«.
 Tutorial:
   Skip: Preskoči

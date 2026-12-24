@@ -1741,6 +1741,11 @@ Settings:
     Tab Sessions Description: Dei opne fanene som OpenTubeX gjenopprettar ved neste oppstart, og dei nyleg lukka fanene du kan opne att.
     Live Reminders: Påminningar om direktesendingar
     Live Reminders Description: Planlagde direktesendingar og premierar du har bede om å bli varsla om.
+    Factory Reset: "Tilbakestill til fabrikkinnstillingar"
+    Factory Reset Description: "Slettar alle innstillingar, profilar, abonnement, spelelister, historikk, påloggingar, mellomlager og uferdige nedlastingar på denne eininga, slik at OpenTubeX startar som første gong."
+    Factory Reset Confirmation: "Tilbakestille OpenTubeX og slette alle data appen har på denne eininga?"
+    Factory Reset Warning: "Dette kan ikkje angrast, så eksporter først ein tryggleikskopi om du vil ta vare på dataa dine. Ferdige nedlastingar, andre filer du har lagra, og data på ein synkroniseringstenar blir verande."
+    Factory Reset Closing Hint: "OpenTubeX blir lukka etterpå. Opne det igjen for å starte på nytt."
   Subscription Settings:
     Advanced: Avansert
     Pin Header While Scrolling: "Fest sidetoppen ved rulling"
@@ -2412,6 +2417,8 @@ Settings:
       Enable Sync: "andre einingar, telefon, datamaskin, synkronisere"
     Data Settings:
       Export backup: "flytte til ny eining, lagre data, tryggingskopi"
+    Storage Settings:
+      Factory Reset: "slett alt, slett alle data, start på nytt"
   Turn On Above: Slå på «{setting}» ovanfor for å endre dette.
 Tutorial:
   Skip: Hopp over

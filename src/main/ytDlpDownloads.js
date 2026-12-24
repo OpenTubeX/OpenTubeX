@@ -293,6 +293,44 @@ async function getTemporaryDownloadFolderSize(folder) {
 }
 
 /**
+ * Whether a path names a temporary folder with the file that the app writes
+ * into each one it makes, which also proves it after the download folder changed.
+ * @param {unknown} folder
+ * @returns {Promise<boolean>}
+ */
+async function isOwnedTemporaryDownloadFolder(folder) {
+  if (typeof folder !== 'string' || !isAbsolute(folder) || resolve(folder) !== folder ||
+    !basename(folder).replace(/^\./, '').startsWith(TEMPORARY_FOLDER_PREFIX)) return false
+  try {
+    return (await lstat(folder)).isDirectory() && (await lstat(join(folder, TEMPORARY_FOLDER_OWNER_FILE))).isFile()
+  } catch {
+    return false
+  }
+}
+
+/**
+ * @param {string} folder
+ * @returns {Promise<string | null>} the folder if it could not be deleted
+ */
+async function deleteTemporaryDownloadFolder(folder) {
+  try {
+    if (isTemporaryDownloadFolderPath(folder, await getDownloadFolder()) || await isOwnedTemporaryDownloadFolder(folder)) {
+      await rm(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+    }
+    return null
+  } catch (error) {
+    console.warn('Could not remove temporary download folder', error)
+    return folder
+  }
+}
+
+/**
+ * Running and failed deletions, which a factory reset waits for and reports
+ * @type {Set<Promise<string | null>>}
+ */
+const temporaryDownloadFolderDeletions = new Set()
+
+/**
  * Deletes the partial files of a download that will not continue.
  * @param {YtDlpDownloadStatus} record
  */
@@ -300,10 +338,11 @@ function discardTemporaryDownloadFolder(record) {
   const folder = record.temporaryFolder
   delete record.temporaryFolder
   if (folder === undefined) return
-  getDownloadFolder()
-    .then(downloadFolder => isTemporaryDownloadFolderPath(folder, downloadFolder) &&
-      rm(folder, { recursive: true, force: true }))
-    .catch(error => console.warn('Could not remove temporary download folder', error))
+  const deletion = deleteTemporaryDownloadFolder(folder)
+  temporaryDownloadFolderDeletions.add(deletion)
+  deletion.then(undeletedFolder => {
+    if (undeletedFolder === null) temporaryDownloadFolderDeletions.delete(deletion)
+  })
 }
 
 /**
@@ -755,6 +794,43 @@ export async function shutdownYtDlpDownloads() {
 
   await Promise.allSettled(settled)
   await saveDownloadRecords()
+}
+
+/**
+ * The files of every listed download, including those the user added.
+ * @returns {Promise<string[]>}
+ */
+export async function getYtDlpDownloadPaths() {
+  await loadDownloadRecords()
+  return [...downloadRecords.values()].flatMap(record => [
+    record.destination, record.chatFile, ...record.destinations ?? [], ...record.subtitleFiles ?? []
+  ].filter(path => typeof path === 'string'))
+}
+
+/**
+ * Stops all downloads until the next start and deletes their partial files,
+ * which no start could find anymore once the download history is gone.
+ * @returns {Promise<string[]>} the folders that could not be deleted
+ */
+export async function discardUnfinishedYtDlpDownloads() {
+  await loadDownloadRecords()
+  await shutdownYtDlpDownloads()
+    .catch(error => console.warn('Could not save download history', error))
+  const undeletedFolders = await Promise.all([
+    ...[...downloadRecords.values()].flatMap(({ temporaryFolder }) => temporaryFolder === undefined ? [] : deleteTemporaryDownloadFolder(temporaryFolder)),
+    // Downloads that ended, whose records no longer name their folder
+    ...temporaryDownloadFolderDeletions
+  ])
+  return undeletedFolders.filter(folder => folder !== null)
+}
+
+/** Continues the stopped downloads after all, without their deleted partial files. */
+export function resumeYtDlpDownloads() {
+  shuttingDownDownloads = false
+  persistedDownloadQueueRestorePromise = null
+  restoreYtDlpDownloadQueue()
+    .then(() => requestDownloadQueueDrain())
+    .catch(error => console.warn('Could not restore the download queue', error))
 }
 
 /**

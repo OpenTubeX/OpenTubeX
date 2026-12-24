@@ -1233,6 +1233,17 @@ final class YtDlpDownloads {
         for (long id : new ArrayList<>(records.keySet())) control(id, "cancel", 0);
     }
 
+    /** Cancels every download and waits a moment for the running ones to stop. Call off the main thread. */
+    void cancelAllAndWait() throws Exception {
+        cancelAll();
+        for (int attempt = 0; attempt < 100; attempt++) {
+            synchronized (this) {
+                if (running.isEmpty()) return;
+            }
+            Thread.sleep(50);
+        }
+    }
+
     synchronized void stopRunning() {
         for (long id : new ArrayList<>(running)) {
             if (isExecuting(id)) updateStatus(id, "queued", null);

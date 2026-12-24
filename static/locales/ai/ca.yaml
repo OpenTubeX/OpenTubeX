@@ -1925,6 +1925,11 @@ Settings:
     Tab Sessions Description: Les pestanyes obertes que l'OpenTubeX restaura en el pròxim inici i les tancades recentment que podeu tornar a obrir.
     Live Reminders: Recordatoris d'emissions en directe
     Live Reminders Description: Emissions en directe i estrenes programades de les quals heu demanat rebre avisos.
+    Factory Reset: "Restabliment de fàbrica"
+    Factory Reset Description: "Suprimeix tota la configuració, els perfils, les subscripcions, les llistes de reproducció, els historials, els inicis de sessió, les memòries cau i les baixades inacabades d'aquest dispositiu, perquè l'OpenTubeX comenci com la primera vegada."
+    Factory Reset Confirmation: "Voleu restablir l'OpenTubeX i suprimir totes les seves dades d'aquest dispositiu?"
+    Factory Reset Warning: "Això no es pot desfer, així que exporteu primer una còpia de seguretat si voleu conservar les dades. Les baixades completades, els altres fitxers que heu desat i les dades d'un servidor de sincronització es conserven."
+    Factory Reset Closing Hint: "Després, l'OpenTubeX es tanca. Torneu-lo a obrir per començar de nou."
   Subscription Settings:
     Advanced: Avançat
     Pin Header While Scrolling: "Fixa la capçalera de la pàgina en desplaçar-te"
@@ -2631,6 +2636,8 @@ Settings:
       Enable Sync: "altres dispositius, mòbil, telèfon, ordinador"
     Data Settings:
       Export backup: "passar a un dispositiu nou, desar dades, còpia de seguretat"
+    Storage Settings:
+      Factory Reset: "esborrar-ho tot, suprimir totes les dades, començar de nou"
   Turn On Above: Activa «{setting}» a dalt per canviar-ho.
 Tutorial:
   Skip: Omet

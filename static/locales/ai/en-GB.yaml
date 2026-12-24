@@ -1579,6 +1579,11 @@ Settings:
     Tab Sessions Description: The open tabs that OpenTubeX restores at the next start, and the recently closed ones you can reopen.
     Live Reminders: Live stream reminders
     Live Reminders Description: Scheduled live streams and premieres you asked to be notified about.
+    Factory Reset: "Factory reset"
+    Factory Reset Description: "Deletes all settings, profiles, subscriptions, playlists, histories, sign-ins, caches, and unfinished downloads on this device, so OpenTubeX starts like the first time."
+    Factory Reset Confirmation: "Reset OpenTubeX and delete all its data on this device?"
+    Factory Reset Warning: "This cannot be undone, so export a backup first if you want to keep your data. Finished downloads, other files you saved, and data on a sync server stay."
+    Factory Reset Closing Hint: "OpenTubeX closes afterwards. Open it again to start fresh."
   Subscription Settings:
     Advanced: Advanced
     Pin Header While Scrolling: "Pin page header while scrolling"
@@ -2114,6 +2119,8 @@ Settings:
       Hide Playlist Actions: "add to playlist, quick bookmark, bookmark, save, favourites, favorites"
     Theme Settings:
       TV Screen Margin: "overscan, edges, border, cut off, gap, safe area"
+    Storage Settings:
+      Factory Reset: "erase everything, delete all data, wipe, start over"
   Turn On Above: Turn on "{setting}" above to change this.
 Tutorial:
   Skip: Skip

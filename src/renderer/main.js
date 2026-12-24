@@ -36,6 +36,7 @@ import './helpers/panelMenu.css'
 import { FtIcon, FtIconLayers } from './icons/iconComponents'
 import { preloadStartupIconPack } from './icons/iconPackState'
 import { bufferYtDlpDownloadEvents } from './startup/ytDlpDownloadEvents'
+import { finishBrowserFactoryReset, isBrowserFactoryResetPending } from './helpers/factoryReset'
 
 // Before the first render, so no page is ever hidden with content-visibility there.
 if (AVOIDS_CONTENT_VISIBILITY) document.documentElement.classList.add('noContentVisibility')
@@ -75,6 +76,11 @@ if (isAndroidBackgroundRenderer) {
   // Loaded only here, as its datastore import would load NeDB at startup,
   // which throws in the desktop app.
   import('./startup/androidBackgroundTasks').then(({ runAndroidBackgroundTasks }) => runAndroidBackgroundTasks(store, androidBackgroundRendererReason()))
+} else if (!process.env.IS_NATIVE && isBrowserFactoryResetPending()) {
+  finishBrowserFactoryReset().catch(error => {
+    console.error('Could not finish the factory reset:', error)
+    return showStorageScreen({ error })
+  })
 } else {
   startApp()
 }

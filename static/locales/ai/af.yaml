@@ -1862,6 +1862,11 @@ Settings:
     Tab Sessions Description: Die oop oortjies wat OpenTubeX by die volgende begin herstel, en die onlangs geslote oortjies wat u weer kan oopmaak.
     Live Reminders: Herinneringe vir regstreekse uitsendings
     Live Reminders Description: Geskeduleerde regstreekse uitsendings en premières waaroor u in kennis gestel wou word.
+    Factory Reset: "Fabrieksterugstelling"
+    Factory Reset Description: "Skrap alle instellings, profiele, intekeninge, afspeellyste, geskiedenisse, aanmeldings, kasgeheues en onvoltooide aflaaie op hierdie toestel, sodat OpenTubeX soos die eerste keer begin."
+    Factory Reset Confirmation: "Stel OpenTubeX terug en skrap al sy data op hierdie toestel?"
+    Factory Reset Warning: "Dit kan nie ontdoen word nie, so stuur eers ’n rugsteun uit as jy jou data wil behou. Voltooide aflaaie, ander lêers wat jy gestoor het en data op ’n sinkroniseerbediener bly."
+    Factory Reset Closing Hint: "OpenTubeX sluit daarna. Maak dit weer oop om van voor af te begin."
   Subscription Settings:
     Advanced: Gevorderd
     Pin Header While Scrolling: "Speld bladsykop vas tydens blaai"
@@ -2508,6 +2513,8 @@ Settings:
       Enable Sync: "ander toestelle, foon, selfoon, rekenaar"
     Data Settings:
       Export backup: "skuif na nuwe toestel, rugsteun, stoor data, oordra"
+    Storage Settings:
+      Factory Reset: "vee alles uit, skrap alle data, begin oor"
   Turn On Above: Skakel “{setting}” hierbo aan om dit te verander.
 Tutorial:
   Skip: Slaan oor

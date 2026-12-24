@@ -212,3 +212,8 @@ export async function clearAndroidCache() {
   const result = await (AndroidStorage?.clearCache() ?? Promise.resolve({ cleared: false }))
   return result.cleared === true
 }
+
+/** Deletes all data of the app and closes it. Only settles if that fails. */
+export function factoryResetNativeApp() {
+  return AndroidStorage.factoryReset()
+}

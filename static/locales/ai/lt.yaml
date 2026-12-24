@@ -1846,6 +1846,11 @@ Settings:
     Tab Sessions Description: Atidarytos kortelės, kurias OpenTubeX atkuria kito paleidimo metu, ir neseniai uždarytos kortelės, kurias galite vėl atidaryti.
     Live Reminders: Tiesioginių transliacijų priminimai
     Live Reminders Description: Suplanuotos tiesioginės transliacijos ir premjeros, apie kurias paprašėte pranešti.
+    Factory Reset: "Gamyklinių nustatymų atkūrimas"
+    Factory Reset Description: "Ištrina visus šio įrenginio nustatymus, profilius, prenumeratas, grojaraščius, istorijas, prisijungimus, podėlius ir nebaigtus atsisiuntimus, kad „OpenTubeX“ pasileistų kaip pirmą kartą."
+    Factory Reset Confirmation: "Atkurti pradinę „OpenTubeX“ būseną ir ištrinti visus jos duomenis šiame įrenginyje?"
+    Factory Reset Warning: "To negalima anuliuoti, todėl pirmiausia eksportuokite atsarginę kopiją, jei norite išsaugoti savo duomenis. Baigti atsisiuntimai, kiti jūsų išsaugoti failai ir duomenys sinchronizavimo serveryje liks."
+    Factory Reset Closing Hint: "Po to „OpenTubeX“ užsidarys. Atverkite ją iš naujo ir pradėkite nuo pradžių."
   Subscription Settings:
     Advanced: Išplėstiniai
     Pin Header While Scrolling: "Prisegti puslapio antraštę slenkant"
@@ -2518,6 +2523,8 @@ Settings:
       Enable Sync: "kiti įrenginiai, telefonas, kompiuteris"
     Data Settings:
       Export backup: "perkelti į naują įrenginį, išsaugoti duomenis, atsarginė kopija"
+    Storage Settings:
+      Factory Reset: "ištrinti viską, ištrinti visus duomenis, pradėti iš naujo"
   Turn On Above: Kad tai pakeistumėte, aukščiau įjunkite „{setting}“.
 Tutorial:
   Skip: Praleisti

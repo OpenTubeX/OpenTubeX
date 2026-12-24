@@ -2,10 +2,12 @@ package org.opentubex.app;
 
 import android.content.Context;
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.util.AtomicFile;
 import android.util.Base64;
+import android.util.Log;
 import androidx.activity.result.ActivityResult;
 import androidx.documentfile.provider.DocumentFile;
 import com.getcapacitor.JSObject;
@@ -377,6 +379,36 @@ public class AndroidStoragePlugin extends Plugin {
         JSObject result = new JSObject();
         result.put("cleared", cleared);
         call.resolve(result);
+    }
+
+    /**
+     * Deletes all app data like Clear storage in Android's settings, which also
+     * cancels the background work and ends the app, so this only settles if it fails.
+     */
+    @PluginMethod
+    public void factoryReset(PluginCall call) {
+        // A canceled download deletes the file it is still saving to the user's folder.
+        beforeFactoryReset("cancel the downloads", () -> YtDlpDownloads.get(getContext()).cancelAllAndWait());
+        // Launchers keep the chosen icon and what the widgets last showed. The
+        // widgets come last, so that the app hardly has time to update them again.
+        beforeFactoryReset("reset the launcher icon", () -> AppIconPlugin.reset(getContext()));
+        beforeFactoryReset("clear the widgets", () -> HomeWidgets.clear(getContext()));
+        if (!getContext().getSystemService(ActivityManager.class).clearApplicationUserData()) {
+            call.reject("Unable to delete the app data");
+        }
+    }
+
+    private interface Step {
+        void run() throws Exception;
+    }
+
+    /** Runs a step whose failure must not keep the data from being deleted. */
+    private static void beforeFactoryReset(String action, Step step) {
+        try {
+            step.run();
+        } catch (Exception error) {
+            Log.w("OpenTubeXStorage", "Unable to " + action + " before the factory reset", error);
+        }
     }
 
     static AndroidStorage.Usage getUsage(Context context) {

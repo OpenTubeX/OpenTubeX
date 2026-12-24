@@ -454,6 +454,31 @@
       />
     </FtSettingsSection>
 
+    <FtSettingsSection
+      :title="t('Settings.Storage Settings.Factory Reset')"
+      hide-title
+    >
+      <StorageItem
+        :icon="['fas', 'arrow-rotate-left']"
+        :title="t('Settings.Storage Settings.Factory Reset')"
+        :description="t('Settings.Storage Settings.Factory Reset Description')"
+      >
+        <FtButton
+          :label="t('Settings.Data Settings.Export backup')"
+          :icon="['fas', 'export']"
+          @click="openDataSettings"
+        />
+        <FtButton
+          :label="t('Settings.Storage Settings.Factory Reset')"
+          theme="destructive"
+          variant="outlined"
+          :icon="['fas', 'arrow-rotate-left']"
+          :disabled="cleanupInProgress"
+          @click="requestCleanup('factory-reset')"
+        />
+      </StorageItem>
+    </FtSettingsSection>
+
     <FtPrompt
       v-if="pendingAction !== null"
       autosize
@@ -491,6 +516,7 @@ import {
   normalizeYtDlpPlaybackCacheMaxEntrySize
 } from '../../../../ytDlpPlaybackCacheSettings'
 import { clearAndroidCache, getAndroidStorageUsage } from '../../../helpers/androidStorage'
+import { factoryReset } from '../../../helpers/factoryReset'
 import { clearFeedCache } from '../../../helpers/feedCacheStore'
 import { clearChannelIndex, getChannelIndexStats } from '../../../helpers/channelIndex'
 import { clearCapacitorTabImages } from '../../../tabs/capacitorTabPreviews'
@@ -885,6 +911,17 @@ const cleanupPrompt = computed(() => {
       label: t('Settings.Privacy Settings.Are you sure you want to remove all your playlists?'),
       extraLabels: [t('Settings.Storage Settings.Playlists Effect')],
       confirm: t('Yes, Delete')
+    },
+    'factory-reset': {
+      label: t('Settings.Storage Settings.Factory Reset Confirmation'),
+      extraLabels: [
+        t('Settings.Storage Settings.Factory Reset Description'),
+        t('Settings.Storage Settings.Factory Reset Warning'),
+        // The desktop app and the web page start again by themselves.
+        ...(IS_CAPACITOR ? [t('Settings.Storage Settings.Factory Reset Closing Hint')] : [])
+      ],
+      confirm: t('Settings.Storage Settings.Factory Reset'),
+      icon: ['fas', 'arrow-rotate-left']
     }
   }
   return prompts[pendingAction.value] ?? { label: '', extraLabels: [], confirm: t('Yes, Delete') }
@@ -1075,7 +1112,8 @@ async function handleCleanupPrompt(option) {
 
   cleanupInProgress.value = true
   try {
-    await runCleanup(action)
+    if (action === 'factory-reset') await factoryReset()
+    else await runCleanup(action)
   } catch (error) {
     console.error(`Failed to clean storage category ${action}`, error)
     showToast({
@@ -1137,6 +1175,10 @@ function openDownloads() {
 
 function openLanguageSettings() {
   store.commit('setSettingsWindowSection', 'general-language')
+}
+
+function openDataSettings() {
+  store.commit('setSettingsWindowSection', { section: 'data', tab: 'data' })
 }
 
 function openProfileDirectory() {

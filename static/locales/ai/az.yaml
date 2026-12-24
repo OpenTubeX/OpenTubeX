@@ -1649,6 +1649,11 @@ Settings:
     Tab Sessions Description: OpenTubeX-in növbəti başlanğıcda bərpa etdiyi açıq vərəqlər və yenidən aça biləcəyiniz son bağlanmış vərəqlər.
     Live Reminders: Canlı yayım xatırlatmaları
     Live Reminders Description: Bildiriş almaq istədiyiniz planlaşdırılmış canlı yayımlar və premyeralar.
+    Factory Reset: "Zavod parametrlərinə sıfırla"
+    Factory Reset Description: "Bu cihazdakı bütün ayarları, profilləri, abunəlikləri, pleylistləri, tarixçələri, hesab girişlərini, keşləri və yarımçıq endirmələri silir ki, OpenTubeX ilk dəfəki kimi başlasın."
+    Factory Reset Confirmation: "OpenTubeX sıfırlansın və bu cihazdakı bütün məlumatları silinsin?"
+    Factory Reset Warning: "Bu geri qaytarıla bilməz, ona görə məlumatlarınızı saxlamaq istəyirsinizsə, əvvəlcə ehtiyat nüsxəni ixrac edin. Tamamlanmış endirmələr, saxladığınız digər fayllar və sinxronizasiya serverindəki məlumatlar qalır."
+    Factory Reset Closing Hint: "OpenTubeX bundan sonra bağlanır. Yenidən başlamaq üçün onu təkrar açın."
   Subscription Settings:
     Advanced: Qabaqcıl
     Pin Header While Scrolling: "Sürüşdürərkən səhifə başlığını sabitlə"
@@ -2258,6 +2263,8 @@ Settings:
       Enable Sync: "digər cihazlar, telefon, kompüter"
     Data Settings:
       Export backup: "yeni cihaza köçür, məlumatları saxla, ehtiyat nüsxə"
+    Storage Settings:
+      Factory Reset: "hər şeyi sil, bütün məlumatları sil, yenidən başla"
   Turn On Above: Bunu dəyişmək üçün yuxarıda «{setting}» ayarını aktivləşdirin.
 Tutorial:
   Skip: Ötür

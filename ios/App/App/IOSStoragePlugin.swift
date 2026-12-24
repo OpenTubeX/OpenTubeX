@@ -1,12 +1,14 @@
 import Capacitor
 import UniformTypeIdentifiers
+import UserNotifications
 import WebKit
+import WidgetKit
 
 @objc(IOSStoragePlugin)
 public class IOSStoragePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegate, UIAdaptivePresentationControllerDelegate {
     public let identifier = "IOSStoragePlugin"
     public let jsName = "IOSStorage"
-    public let pluginMethods: [CAPPluginMethod] = ["saveFile", "chooseDirectory", "getUsage", "clearCache"].map {
+    public let pluginMethods: [CAPPluginMethod] = ["saveFile", "chooseDirectory", "getUsage", "clearCache", "factoryReset"].map {
         CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise)
     }
     private var pending: CAPPluginCall?
@@ -172,6 +174,63 @@ public class IOSStoragePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDele
                 call.resolve(["cleared": true])
             }
         }
+    }
+
+    /// Ends the app, so the call never settles.
+    @objc func factoryReset(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { FactoryReset.start() }
+    }
+}
+
+/// Deletes all app data except the app's folder in Files, which holds finished
+/// downloads. iOS cannot restart an app, so a reset ends it.
+enum FactoryReset {
+    private static let pendingKey = "factoryResetPending"
+
+    static func start() {
+        // Only here, as the share extension can queue new actions until the next
+        // launch, and first, as that launch does not finish it.
+        empty(ShareActionStore.directory)
+        // Until the next launch, so that it finishes an interrupted reset.
+        UserDefaults.standard.set(true, forKey: pendingKey)
+        // WebKit has its data open in processes of its own.
+        WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) {
+            erase()
+            UserDefaults.standard.set(true, forKey: pendingKey)
+            UserDefaults.standard.synchronize()
+            WidgetCenter.shared.reloadAllTimelines()
+            exit(0)
+        }
+    }
+
+    /// Deletes what the app still wrote while the reset ended it. Runs before
+    /// anything opens the app's data.
+    static func finishIfPending() {
+        if UserDefaults.standard.bool(forKey: pendingKey) { erase() }
+    }
+
+    /// Keeps the folder itself, which belongs to iOS or is excluded from backups.
+    private static func empty(_ directory: URL?) {
+        guard let directory else { return }
+        for entry in (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? [] {
+            try? FileManager.default.removeItem(at: entry)
+        }
+    }
+
+    private static func erase() {
+        let manager = FileManager.default
+        let library = manager.urls(for: .libraryDirectory, in: .userDomainMask)[0]
+        for name in ["Application Support", "Caches", "Cookies", "HTTPStorages", "WebKit"] {
+            empty(library.appendingPathComponent(name, isDirectory: true))
+        }
+        empty(manager.temporaryDirectory)
+        empty(HomeWidgetStore.directory)
+        if let file = ShareActionStore.configurationFile { try? manager.removeItem(at: file) }
+        if let identifier = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: identifier) }
+        SecretStorage.deleteKey()
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        UIApplication.shared.shortcutItems = nil
     }
 }
 

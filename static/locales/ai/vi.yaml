@@ -1628,6 +1628,11 @@ Settings:
     Tab Sessions Description: Các thẻ đang mở mà OpenTubeX khôi phục ở lần khởi động tiếp theo và các thẻ đã đóng gần đây mà bạn có thể mở lại.
     Live Reminders: Lời nhắc luồng trực tiếp
     Live Reminders Description: Các luồng trực tiếp và buổi công chiếu đã lên lịch mà bạn yêu cầu được thông báo.
+    Factory Reset: "Đặt lại về trạng thái ban đầu"
+    Factory Reset Description: "Xóa mọi cài đặt, hồ sơ, kênh đăng ký, danh sách phát, lịch sử, thông tin đăng nhập, bộ nhớ đệm và lượt tải xuống chưa hoàn tất trên thiết bị này để OpenTubeX khởi động như lần đầu tiên."
+    Factory Reset Confirmation: "Đặt lại OpenTubeX và xóa mọi dữ liệu của ứng dụng trên thiết bị này?"
+    Factory Reset Warning: "Không thể hoàn tác thao tác này, vì vậy hãy xuất bản sao lưu trước nếu bạn muốn giữ dữ liệu. Các lượt tải xuống đã hoàn tất, những tệp khác bạn đã lưu và dữ liệu trên máy chủ đồng bộ vẫn được giữ lại."
+    Factory Reset Closing Hint: "Sau đó OpenTubeX sẽ đóng. Hãy mở lại để bắt đầu từ đầu."
   Subscription Settings:
     Advanced: Nâng cao
     Pin Header While Scrolling: "Ghim phần đầu trang khi cuộn"
@@ -2243,6 +2248,8 @@ Settings:
       Enable Sync: "thiết bị khác, điện thoại, máy tính"
     Data Settings:
       Export backup: "chuyển sang thiết bị mới, lưu dữ liệu, sao lưu"
+    Storage Settings:
+      Factory Reset: "xóa tất cả, xóa mọi dữ liệu, khôi phục cài đặt gốc, bắt đầu lại"
   Turn On Above: Bật “{setting}” ở trên để thay đổi mục này.
 Tutorial:
   Skip: Bỏ qua

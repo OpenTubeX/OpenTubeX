@@ -1405,7 +1405,13 @@ export default {
     clear: (category) => ipcRenderer.invoke(IpcChannels.STORAGE_CLEAR, category),
 
     /** @returns {Promise<boolean>} */
-    compactDatabases: () => ipcRenderer.invoke(IpcChannels.STORAGE_COMPACT_DATABASES)
+    compactDatabases: () => ipcRenderer.invoke(IpcChannels.STORAGE_COMPACT_DATABASES),
+
+    /**
+     * Deletes all app data and restarts the app.
+     * @returns {Promise<boolean>}
+     */
+    factoryReset: () => ipcRenderer.invoke(IpcChannels.STORAGE_FACTORY_RESET)
   },
 
   subscriptionAutoRefresh: {
