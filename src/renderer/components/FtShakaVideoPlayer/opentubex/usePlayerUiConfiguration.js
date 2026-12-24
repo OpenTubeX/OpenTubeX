@@ -478,6 +478,28 @@ export function usePlayerUiConfiguration({
   }
 
   /**
+   * Fades in the controls once they are first built, like Shaka does when it
+   * shows them again. Runs after the callbacks that add the icons in the same frame.
+   */
+  function fadeInControls() {
+    requestAnimationFrame(() => {
+      const controlsContainer = getUi()?.getControls()?.getControlsContainer()
+      if (!controlsContainer?.hasAttribute('shown')) return
+
+      // The icons scheduled another layout, which shows the glass behind the right buttons
+      controlPanelLayout.flushControlPanelLayout()
+
+      // Give the controls the style of hidden ones to fade from. They are shown
+      // again before anything observes it, so Shaka needs no `showingui` event.
+      controlsContainer.classList.add('ft-controls-without-transitions')
+      controlsContainer.removeAttribute('shown')
+      controlsContainer.getBoundingClientRect()
+      controlsContainer.classList.remove('ft-controls-without-transitions')
+      controlsContainer.setAttribute('shown', 'true')
+    })
+  }
+
+  /**
    * @param {boolean} firstTime
    * @param {ReturnType<typeof getFocusedControlPath>} [focusPath]
    */
@@ -600,6 +622,8 @@ export function usePlayerUiConfiguration({
     controlIcons.syncPlayPauseControlIcons()
     controlIcons.syncMuteControlIcons(video.value.muted || video.value.volume === 0)
     controlIcons.syncPipToggleState(document.pictureInPictureElement === video.value)
+
+    if (firstTime) fadeInControls()
   }
 
   watch(uiConfig, (newValue) => {

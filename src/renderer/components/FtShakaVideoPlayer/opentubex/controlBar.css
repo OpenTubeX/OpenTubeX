@@ -8,6 +8,18 @@
   background: none;
 }
 
+/* Until the player builds its own controls, Shaka has only a seek bar above an
+   empty button row, which would jump up once the buttons arrive. */
+/* stylelint-disable-next-line selector-max-compound-selectors */
+:deep(.shaka-controls-container:has(> .shaka-bottom-controls > .shaka-controls-button-panel:empty) > :is(.shaka-scrim-container, .shaka-bottom-controls)) {
+  visibility: hidden;
+}
+
+/* See `fadeInControls` in usePlayerUiConfiguration.js. */
+:deep(.ft-controls-without-transitions *) {
+  transition: none !important;
+}
+
 :deep(.shaka-seek-bar-container) {
   --ft-seekbar-radius: min(2.5px, calc(2px * var(--ui-roundness)));
 
