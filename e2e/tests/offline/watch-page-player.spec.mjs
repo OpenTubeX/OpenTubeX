@@ -1686,3 +1686,44 @@ test('desktop skip buttons flank the centered play button', { tag: '@scale' }, a
 
   await view.dispose()
 })
+
+test('the keyboard reaches only what shows while the player covers the page', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await openMockedVideo(page)
+  const player = page.locator(`${activeTab} .ftVideoPlayer`)
+  await page.locator('.topNav').getByRole('button', { name: 'Settings', exact: true }).focus()
+  await page.keyboard.press('s')
+  await expect(player).toHaveClass(/\bfullWindow\b/)
+  // Enter would press the hidden button.
+  await expect(player).toBeFocused()
+
+  // The toast above the player takes its turn, unlike the page and its header.
+  await page.evaluate(() => window.ftElectron.showToastOnAllTabs('Above the player', 60_000))
+  await expect(page.locator('.toast-holder .toast')).toBeVisible()
+  const focusedPart = () => page.evaluate(() => document.activeElement.closest('.ftVideoPlayer, .toast-holder')?.classList[0] ?? 'page')
+  for (const key of ['Tab', 'Shift+Tab']) {
+    const parts = []
+    for (let press = 0; press < 40 && !(parts.includes('toast-holder') && parts.at(-1) === 'ftVideoPlayer'); press++) {
+      await page.keyboard.press(key)
+      parts.push(await focusedPart())
+    }
+    expect(new Set(parts)).toEqual(new Set(['ftVideoPlayer', 'toast-holder']))
+    expect(parts.at(-1)).toBe('ftVideoPlayer')
+  }
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+
+  // The search lies in the header, so it leaves full window.
+  await page.keyboard.press('/')
+  await expect(player).not.toHaveClass(/\bfullWindow\b/)
+  await expect(page.locator(sel.searchInput)).toBeFocused()
+
+  // So does the settings window, also when it is already open behind the player.
+  await page.locator('.topNav').getByRole('button', { name: 'Settings', exact: true }).click()
+  await expect(page.locator('.settingsWindow')).toBeVisible()
+  await player.focus()
+  await page.keyboard.press('s')
+  await expect(player).toHaveClass(/\bfullWindow\b/)
+  await page.keyboard.press('Shift+?')
+  await expect(player).not.toHaveClass(/\bfullWindow\b/)
+  await expect(page.locator('.settingsWindow')).toBeVisible()
+})

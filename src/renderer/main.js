@@ -24,6 +24,7 @@ import './helpers/reducedTransparency'
 import './helpers/iosBoldText'
 import { AVOIDS_CONTENT_VISIBILITY } from './helpers/rendered'
 import { setNetworkState } from './helpers/player/networkQualityLimit'
+import { isPageCovered } from './helpers/player/fullWindowPage'
 import { androidBackgroundRendererReason, isAndroidBackgroundRenderer } from './helpers/androidBackgroundSync'
 // import the styles
 import './helpers/overlayScrollbars.css'
@@ -207,7 +208,7 @@ if (process.env.IS_ELECTRON) {
   window.ftElectron.handleShowSettingsWindow((view, toggle) => {
     const settingsWindowOpen = store.getters.getSettingsWindowOpen &&
       !['about', 'downloads'].includes(store.getters.getSettingsWindowView)
-    if (toggle && settingsWindowOpen) {
+    if (toggle && settingsWindowOpen && !isPageCovered()) {
       store.dispatch('hideSettingsWindow')
     } else {
       store.dispatch('showSettingsWindow', view)

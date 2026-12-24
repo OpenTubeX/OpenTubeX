@@ -443,20 +443,9 @@ export function useKeyboardShortcuts({
 
     const matches = shortcut => matchesKeyboardShortcut(event, shortcut)
 
-    // exit fullscreen and/or fullwindow if keyboard shortcut modal is opened
+    // The settings window that shows them ends fullscreen and full window.
     if (matches(KeyboardShortcuts.APP.GENERAL.SHOW_SHORTCUTS)) {
       event.preventDefault()
-
-      if (getUi().getControls().isFullScreenEnabled()) {
-        getUi().getControls().toggleFullScreen()
-      }
-
-      if (presentation.fullWindowEnabled.value) {
-        events.dispatchEvent(new CustomEvent('setFullWindow', {
-          detail: !presentation.fullWindowEnabled.value
-        }))
-      }
-
       return
     }
 

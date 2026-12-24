@@ -738,7 +738,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, provide, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
@@ -1042,15 +1042,16 @@ const startsInFullWindow = computed(() => !autoplaysInBackground.value && !leftF
 const loadingInFullWindow = computed(() => loading.value && startsInFullWindow.value && isTabPresented?.value !== false)
 const fullWindowCover = createFullWindowCover(tabId)
 watch(loadingInFullWindow, covers => {
-  if (covers) fullWindowCover.show(leaveFullWindowLoading)
+  if (covers) fullWindowCover.show(handleBackWhileLoading, startInline)
   else fullWindowCover.hide()
 }, { immediate: true })
 
-function leaveFullWindowLoading() {
-  if (store.getters.getTvLayout) {
-    leaveTvPlayback(tabId, router)
-    return
-  }
+function handleBackWhileLoading() {
+  if (store.getters.getTvLayout) leaveTvPlayback(tabId, router)
+  else startInline()
+}
+
+function startInline() {
   leftFullWindow.value = true
   releaseAndroidRotationFullscreenHandoff(videoLayout.value)
 }
@@ -1059,6 +1060,16 @@ function leaveFullWindowLoading() {
 function handleFullscreenHostToggle(event) {
   if (event.newState === 'closed' && loadingInFullWindow.value) leftFullWindow.value = true
 }
+
+// The player hands Android's rotation fullscreen to the next one in this
+// element. Once the element is gone, such as with the page, nothing adopts it.
+/** @type {HTMLElement | null} */
+let fullscreenHost = null
+watch(videoLayout, host => {
+  releaseAndroidRotationFullscreenHandoff(fullscreenHost)
+  fullscreenHost = host
+}, { flush: 'post' })
+onUnmounted(() => releaseAndroidRotationFullscreenHandoff(fullscreenHost))
 
 let theatreModeToggledManually = false
 const layoutAnimator = createWatchLayoutAnimator()

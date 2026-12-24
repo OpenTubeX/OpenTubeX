@@ -1,4 +1,4 @@
-// The mixins are included inside the pages' .videoLayout rules.
+// The mixins are included inside the pages' .videoLayout rules, unless they say otherwise.
 /* stylelint-disable nesting-selector-no-missing-scoping-root */
 
 // Layout shared by the watch and external media pages. Both pages use the
@@ -327,6 +327,64 @@
   @container route (inline-size >= 1051px) {
     .infoArea {
       scroll-margin-block-start: 76px;
+    }
+  }
+}
+
+// Include outside the page's .videoLayout rule.
+@mixin android-fullscreen-layout {
+  /* The Android fullscreen element contains the whole watch layout. Keep the
+     player over it even before Vue applies its fullWindow class.
+     WebViews before Chrome 114 drop a whole rule that names :popover-open, even
+     inside :is(), so each rule repeats for the popover polyfill's class. */
+  @each $open in ':popover-open', '.\\:popover-open' {
+    :global(.capacitorTabs .videoLayout:not(.shortsPlayerActive):is(:fullscreen, #{$open})) {
+      overflow: hidden;
+      background: #000;
+    }
+  }
+
+  /* Without native popover, the polyfill cannot use the top layer: the route's
+     container would contain the fixed layout, and the route would stay below the
+     navigation bars, like it does in full window mode. Only those WebViews get
+     the rule: with it, a class change anywhere in the page, such as Shaka
+     switching its options menu's views, restyles the route's descendants. */
+  @supports not selector(:popover-open) {
+    /* stylelint-disable-next-line opentubex/no-costly-has */
+    :global(.app.capacitorTabs > .routerView:has(.videoLayout.\:popover-open)) {
+      position: relative;
+      z-index: 1000;
+      container-type: normal;
+    }
+  }
+
+  @each $open in ':popover-open', '.\\:popover-open' {
+    :global(.capacitorTabs .videoLayout#{$open}) {
+      position: fixed;
+      inset: 0;
+      inline-size: 100vi;
+      block-size: 100vb;
+      max-inline-size: none;
+      max-block-size: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    :global(.capacitorTabs .videoLayout:not(.shortsPlayerActive):is(:fullscreen, #{$open}) .videoArea .videoPlayer) {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      inline-size: 100%;
+      block-size: 100%;
+      max-inline-size: none;
+      margin: 0;
+    }
+
+    :global(.capacitorTabs .videoLayout:not(.shortsPlayerActive):is(:fullscreen, #{$open}) .videoArea .videoPlayer .ftVideoPlayer) {
+      inline-size: 100%;
+      block-size: 100%;
+      aspect-ratio: auto;
     }
   }
 }

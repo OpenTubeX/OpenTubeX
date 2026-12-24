@@ -394,6 +394,7 @@ import { getNotificationThumbnailUrl, supportsNotificationHistory } from '../../
 import { showsInAppNotifications } from '../../../notificationModes'
 import { waitForLoadedPageTitle } from '../../helpers/loadedPageTitles'
 import { getViewportWidth } from '../../helpers/viewport'
+import { leaveFullWindow } from '../../helpers/player/fullWindowPage'
 
 const { t, locale } = useI18n()
 const syncing = computed(() => store.getters.getSyncServerStatus === 'syncing')
@@ -1657,6 +1658,7 @@ function removeSearchHistoryEntryInDbAndCache(query, { dataListIndex }) {
 
 async function focusSearch(selectText = false) {
   if (hideSearchBar.value) return
+  await leaveFullWindow()
   showSearchContainer.value = true
   await nextTick()
   searchInput.value?.focus()

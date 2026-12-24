@@ -1,9 +1,9 @@
-import { nextTick, ref } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import store from '../../../store/index'
 import { FullWindowButton } from '../player-components/FullWindowButton'
 import { applyAnimationSpeed, getAnimationSpeedMultiplier } from '../../../helpers/animationSpeed'
 import { updateOverlayScrollbars } from '../../../helpers/overlayScrollbars'
-import { coverPage, uncoverPage } from '../../../helpers/player/fullWindowPage'
+import { coverPage, keepFocusOffCoveredPage, uncoverPage } from '../../../helpers/player/fullWindowPage'
 import { isReducedMotionEnabled } from '../../../helpers/reducedMotion'
 import { shakaControls, shakaOverflowMenu } from './usePlayerControls'
 
@@ -20,12 +20,14 @@ const FULL_WINDOW_ANIMATION_DURATION_MS = 400
  *   rotationFullscreen: import('./useAndroidRotationFullscreen').AndroidRotationFullscreen,
  *   shortsControls: import('./useShortsControls').ShortsControls,
  *   applyPendingPresentationModes: () => void,
+ *   exitPresentationModes: () => Promise<void>,
  * }} options
  */
 export function useFullWindow({
   mediaTabId,
   events,
   container,
+  isActiveTab,
   chaptersOverlay,
   fullscreenPanels,
   gestures,
@@ -34,6 +36,7 @@ export function useFullWindow({
   rotationFullscreen,
   shortsControls,
   applyPendingPresentationModes,
+  exitPresentationModes,
 }) {
   const fullWindowPlaceholderHeight = ref(0)
   /** @type {Animation|null} */
@@ -45,6 +48,10 @@ export function useFullWindow({
   let fullWindowListenerReady = false
   // A video that starts in full window has no inline player to grow from.
   let skipNextFullWindowAnimation = false
+
+  watch(() => isActiveTab.value && (presentation.isFullscreen.value || presentation.fullWindowLayout.value), (covers, _, onCleanup) => {
+    if (covers) onCleanup(keepFocusOffCoveredPage(() => container.value, exitPresentationModes))
+  })
 
   /**
    * Listens for full-window requests. The listener needs the mounted container

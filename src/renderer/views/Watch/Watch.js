@@ -1217,7 +1217,7 @@ export default defineComponent({
     loadingInFullWindow: {
       immediate: true,
       handler(covers) {
-        if (covers) this.fullWindowCover.show(this.leaveFullWindowLoading)
+        if (covers) this.fullWindowCover.show(this.handleBackWhileLoading, this.startInline)
         else this.fullWindowCover.hide()
       }
     },
@@ -1885,11 +1885,13 @@ export default defineComponent({
     },
 
     /** Back while a video loads in full window, which starts it inline or, in the TV layout, leaves it. */
-    leaveFullWindowLoading: function () {
-      if (this.tvLayout) {
-        this.leaveTvPlayback()
-        return
-      }
+    handleBackWhileLoading: function () {
+      if (this.tvLayout) this.leaveTvPlayback()
+      else this.startInline()
+    },
+
+    /** Starts the video that loads in full window inline instead. */
+    startInline: function () {
       this.startNextVideoInFullwindow = false
       releaseAndroidRotationFullscreenHandoff(this.$el)
     },

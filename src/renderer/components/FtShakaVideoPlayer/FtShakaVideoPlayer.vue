@@ -2272,6 +2272,7 @@ const fullWindow = useFullWindow({
   rotationFullscreen,
   shortsControls,
   applyPendingPresentationModes: (...args) => presentationModes.applyPendingPresentationModes(...args),
+  exitPresentationModes: () => presentationModes.exitPresentationModes(),
 })
 const { fullWindowPlaceholderHeight } = fullWindow
 
