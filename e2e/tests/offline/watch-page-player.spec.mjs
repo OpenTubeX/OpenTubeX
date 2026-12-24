@@ -1716,4 +1716,14 @@ test('the keyboard reaches only what shows while the player covers the page', as
   await page.keyboard.press('/')
   await expect(player).not.toHaveClass(/\bfullWindow\b/)
   await expect(page.locator(sel.searchInput)).toBeFocused()
+
+  // So does the settings window, also when it is already open behind the player.
+  await page.locator('.topNav').getByRole('button', { name: 'Settings', exact: true }).click()
+  await expect(page.locator('.settingsWindow')).toBeVisible()
+  await player.focus()
+  await page.keyboard.press('s')
+  await expect(player).toHaveClass(/\bfullWindow\b/)
+  await page.keyboard.press('Shift+?')
+  await expect(player).not.toHaveClass(/\bfullWindow\b/)
+  await expect(page.locator('.settingsWindow')).toBeVisible()
 })

@@ -1042,15 +1042,16 @@ const startsInFullWindow = computed(() => !autoplaysInBackground.value && !leftF
 const loadingInFullWindow = computed(() => loading.value && startsInFullWindow.value && isTabPresented?.value !== false)
 const fullWindowCover = createFullWindowCover(tabId)
 watch(loadingInFullWindow, covers => {
-  if (covers) fullWindowCover.show(leaveFullWindowLoading)
+  if (covers) fullWindowCover.show(handleBackWhileLoading, startInline)
   else fullWindowCover.hide()
 }, { immediate: true })
 
-function leaveFullWindowLoading() {
-  if (store.getters.getTvLayout) {
-    leaveTvPlayback(tabId, router)
-    return
-  }
+function handleBackWhileLoading() {
+  if (store.getters.getTvLayout) leaveTvPlayback(tabId, router)
+  else startInline()
+}
+
+function startInline() {
   leftFullWindow.value = true
   releaseAndroidRotationFullscreenHandoff(videoLayout.value)
 }

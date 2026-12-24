@@ -85,6 +85,11 @@ export function isCovered(element, cover) {
 /** @type {(() => unknown) | null} */
 let leaveCover = null
 
+/** Whether a player in fullscreen or full window, or its placeholder, hides the page. */
+export function isPageCovered() {
+  return leaveCover !== null
+}
+
 /** Leaves fullscreen and full window for what they would hide, such as the header's search. */
 export async function leaveFullWindow() {
   await leaveCover?.()
@@ -131,14 +136,13 @@ export function keepFocusOffCoveredPage(getCover, leave) {
 
 /**
  * Lets the placeholder of a video that starts in full window (`.fullWindowCover`)
- * cover the page until its player does. Back or Escape leaves it, as no player
- * handles them yet.
+ * cover the page until its player does.
  * @param {string | null | undefined} tabId
  */
 export function createFullWindowCover(tabId) {
   // Not the player's owner: the previous video's player can end after this starts.
   const owner = `loading:${tabId ?? 'web'}`
-  let leave = () => {}
+  let handleBack = () => {}
   let stopKeepingFocus = () => {}
 
   /** @param {KeyboardEvent} event */
@@ -147,13 +151,16 @@ export function createFullWindowCover(tabId) {
     if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
       document.documentElement.classList.contains('appModalBackdrop')) return
     event.preventDefault()
-    leave()
+    handleBack()
   }
 
   return {
-    /** @param {() => void} onLeave */
-    show(onLeave) {
-      leave = onLeave
+    /**
+     * @param {() => void} onBack Called for Back or Escape, as no player handles them yet
+     * @param {() => void} leave Starts the video inline
+     */
+    show(onBack, leave) {
+      handleBack = onBack
       coverPage(owner)
       document.addEventListener('keydown', handleKeydown)
       stopKeepingFocus = keepFocusOffCoveredPage(() => document.querySelector('.fullWindowCover'), leave)
